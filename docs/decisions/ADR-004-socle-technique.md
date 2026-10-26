@@ -81,5 +81,5 @@ L'accessibilité est vérifiée par **axe-core dans Playwright** (WCAG 2.2 A et 
 | Événements Spring Modulith | tables `event_publication` et `event_publication_archive` créées par Flyway (V2), reprises du script officiel de Spring Modulith 2.1 |
 | PostgreSQL | script d'initialisation **exécutable** (sinon Docker Desktop sur macOS échoue en « bad interpreter ») ; délai de grâce de 60 s au premier démarrage |
 | Client de test Python | `httpx2` (successeur de httpx, recommandé par Starlette 1.10) |
-| MLflow | stockage SQLite et artefacts dans un volume : suffisant en développement |
+| MLflow | stockage SQLite et artefacts dans un volume ; un seul processus serveur et tâches serveur désactivées (`MLFLOW_SERVER_ENABLE_JOB_EXECUTION=false`) : 352 Mo au lieu de 2,1 Go, suivi des entraînements et registre intacts |
 | `task seed` | existe mais ne charge rien en Phase 1 (les comptes par rôle arrivent en Phase 2) ; la commande le dit clairement |

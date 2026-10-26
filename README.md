@@ -25,7 +25,7 @@ Projet Intégré ESPRIT · option Fintech · 2026-2027.
 | Outil | Version | Rôle |
 |---|---|---|
 | Git | récente | cloner le dépôt |
-| Docker Desktop (ou Docker Engine + Compose) | 29 / Compose 5 | faire tourner toute la plateforme ; **10 à 12 Go de mémoire** alloués |
+| Docker Desktop (ou Docker Engine + Compose) | 29 / Compose 5 | faire tourner toute la plateforme ; environ 2,2 Go utilisés en Phase 1, **10 à 12 Go conseillés** pour les phases d'IA |
 | Task | 3.54 | lancer les commandes du projet (`task …`) |
 | Node.js | 26 LTS | interface web (développement) |
 | JDK Eclipse Temurin | 21 LTS | `gateway`, `core-api` (développement) |
