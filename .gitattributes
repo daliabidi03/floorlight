@@ -1,0 +1,15 @@
+# Fins de ligne normalisées (LF) pour que les scripts marchent sous Windows comme sous macOS/Linux
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Fichiers binaires
+*.pdf binary
+*.png binary
+*.jpg binary
+*.woff2 binary
+*.jar binary
+
+# Fichiers générés : repliés dans les diffs GitHub
+**/uv.lock linguist-generated=true
+**/package-lock.json linguist-generated=true

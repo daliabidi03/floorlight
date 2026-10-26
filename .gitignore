@@ -11,3 +11,39 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Java (Maven)
+target/
+!.mvn/wrapper/maven-wrapper.jar
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+*.egg-info/
+
+# Node / web
+node_modules/
+dist/
+coverage/
+apps/web/src/shared/lib/api/generated/
+apps/web/test-results/
+apps/web/playwright-report/
+apps/web/blob-report/
+*.tsbuildinfo
+
+# Données : jamais de gros fichiers dans git (CLAUDE.md §10)
+data/raw/**
+data/processed/**
+!data/**/README.md
+!data/**/.gitkeep
+
+# Artefacts locaux
+mlruns/
+*.log

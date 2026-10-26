@@ -1,0 +1,18 @@
+# Contexte de build à la racine (images Python) : on n'envoie que le nécessaire
+.git
+.github
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/.mypy_cache
+**/.ruff_cache
+**/node_modules
+**/target
+**/dist
+apps
+docs
+data
+notebooks
+infra
+.env
+.env.*

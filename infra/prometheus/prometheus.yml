@@ -1,0 +1,35 @@
+# Collecte des métriques de chaque service (NFR-05).
+# Les points de collecte ne sont joignables que sur le réseau Docker interne.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: gateway
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["gateway:8090"]
+
+  - job_name: core-api
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["core-api:8081"]
+
+  - job_name: market-engine
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["market-engine:8000"]
+
+  - job_name: ai-service
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["ai-service:8000"]
+
+  - job_name: risk-lab
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["risk-lab:8000"]

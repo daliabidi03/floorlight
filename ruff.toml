@@ -1,0 +1,34 @@
+# Règles Ruff communes à tout le code Python du dépôt (services et libs).
+target-version = "py314"
+line-length = 100
+# Dossiers dont les paquets sont « internes » au dépôt (tri des imports)
+src = ["libs/*/src", "services/*"]
+
+[lint]
+select = [
+  "E", "W",   # style PEP 8
+  "F",        # erreurs (imports inutilisés, noms inconnus…)
+  "I",        # tri des imports
+  "N",        # conventions de nommage
+  "UP",       # syntaxe Python moderne
+  "B",        # pièges fréquents
+  "SIM",      # simplifications
+  "S",        # sécurité (bandit)
+  "BLE",      # pas de « except Exception » silencieux
+  "T20",      # pas de print() de debug (CLAUDE.md, règle d'or 3)
+  "ERA",      # pas de code commenté mort
+  "RUF",
+]
+
+[lint.isort]
+# Le dossier alembic/ des services contient les migrations, pas la bibliothèque Alembic
+known-third-party = ["alembic"]
+
+[lint.per-file-ignores]
+# Dans les tests, assert est l'outil normal
+"**/tests/**" = ["S101"]
+# Les migrations Alembic sont générées selon un modèle imposé
+"**/alembic/versions/**" = ["N999"]
+
+[format]
+quote-style = "double"
