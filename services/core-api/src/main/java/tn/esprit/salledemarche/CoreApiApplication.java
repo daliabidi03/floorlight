@@ -1,5 +1,8 @@
 package tn.esprit.salledemarche;
 
+import io.swagger.v3.oas.annotations.OpenAPIDefinition;
+import io.swagger.v3.oas.annotations.info.Info;
+import io.swagger.v3.oas.annotations.servers.Server;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
@@ -10,6 +13,15 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
  */
 @SpringBootApplication
 @ConfigurationPropertiesScan
+@OpenAPIDefinition(
+        info =
+                @Info(
+                        title = "Floorlight — core-api",
+                        version = "${floorlight.platform.version}",
+                        description = "Cœur métier de Floorlight : identité, ordres, portefeuilles, risque, "
+                                + "formation, concours, administration, audit."),
+        // Le navigateur appelle toujours le gateway, à la même adresse que l'interface
+        servers = @Server(url = "/", description = "Via le gateway"))
 public class CoreApiApplication {
 
     public static void main(String[] args) {

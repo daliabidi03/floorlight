@@ -6,6 +6,10 @@ spring:
     url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/floorlight}
     username: ${DATABASE_USERNAME:core_app}
     password: ${DATABASE_PASSWORD}
+    hikari:
+      # Base injoignable : échouer en 2 s plutôt qu'en 30 (défaut). /api/v1/health répond alors
+      # 503 « base en panne » bien avant que le gateway ne coupe la requête (10 s).
+      connection-timeout: 2000
   jpa:
     open-in-view: false
     hibernate:
