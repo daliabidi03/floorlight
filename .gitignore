@@ -12,8 +12,9 @@ Thumbs.db
 .env.*
 !.env.example
 
-# Java (Maven)
+# Java (Maven) et fichiers générés par l'IDE (ex. build/generated-spring-modulith)
 target/
+build/
 !.mvn/wrapper/maven-wrapper.jar
 
 # Python

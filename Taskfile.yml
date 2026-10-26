@@ -1,0 +1,190 @@
+# Commandes de Floorlight (CLAUDE.md §13), identiques sous macOS, Linux et Windows.
+# « task --list » affiche toutes les commandes et leur description.
+version: "3"
+
+vars:
+  JAVA_SERVICES: [gateway, core-api]
+  PYTHON_PROJECTS: [libs/observability, services/market-engine, services/ai-service, services/risk-lab]
+  PYTHON_SERVICES: [market-engine, ai-service, risk-lab]
+  MVNW: '{{if eq OS "windows"}}mvnw.cmd{{else}}./mvnw{{end}}'
+  WEB_DIR: apps/web
+
+tasks:
+  default:
+    desc: Afficher les commandes disponibles
+    cmds:
+      - task --list
+    silent: true
+
+  # --- Plateforme -----------------------------------------------------------------------
+  env:
+    desc: Créer .env à partir de .env.example s'il n'existe pas encore
+    status:
+      - test -f .env
+    cmds:
+      - cp .env.example .env
+      - echo "Fichier .env créé à partir de .env.example (valeurs de développement)."
+
+  up:
+    desc: Démarrer toute la plateforme (construit les images, attend que tout soit en bonne santé)
+    deps: [env]
+    cmds:
+      - docker compose up -d --build --wait
+      - task: urls
+
+  down:
+    desc: Arrêter la plateforme (les données sont conservées dans les volumes Docker)
+    cmds:
+      - docker compose down
+
+  ps:
+    desc: État de chaque conteneur
+    cmds:
+      - docker compose ps
+
+  logs:
+    desc: "Suivre les logs (ex. task logs -- core-api)"
+    cmds:
+      - docker compose logs -f {{.CLI_ARGS}}
+
+  urls:
+    desc: Adresses utiles une fois la plateforme démarrée
+    silent: true
+    cmds:
+      - echo "Interface       http://localhost:5173"
+      - echo "Gateway (API)   http://localhost:8080/api/v1/health"
+      - echo "Grafana         http://localhost:3000"
+      - echo "Prometheus      http://localhost:9090"
+      - echo "MLflow          http://localhost:5050"
+      - echo "Mailpit         http://localhost:8025"
+
+  seed:
+    desc: Charger les données et comptes de démonstration (un compte par rôle à partir de la Phase 2)
+    cmds:
+      - echo "Phase 1 - aucune donnée de démonstration à charger pour l'instant. Les comptes de démonstration (un par rôle) arrivent en Phase 2."
+
+  # --- Développement ----------------------------------------------------------------------
+  dev:web:
+    desc: Interface en mode développement (http://localhost:5174, relayée vers le gateway)
+    dir: "{{.WEB_DIR}}"
+    cmds:
+      - npm run dev
+
+  install:
+    desc: Installer les dépendances de développement (web, Python, Java)
+    cmds:
+      - cd {{.WEB_DIR}} && npm ci --no-audit --no-fund
+      - for: { var: PYTHON_PROJECTS }
+        cmd: cd {{.ITEM}} && uv sync --frozen
+      - for: { var: JAVA_SERVICES }
+        cmd: cd services/{{.ITEM}} && {{.MVNW}} -B -q dependency:resolve
+
+  api:export:
+    desc: Exporter les contrats OpenAPI des services vers apps/web/openapi (core-api doit tourner)
+    cmds:
+      - for: { var: PYTHON_SERVICES }
+        cmd: cd services/{{.ITEM}} && uv run -q python -m app.export_openapi ../../{{.WEB_DIR}}/openapi/{{.ITEM}}.json
+      - docker compose exec -T core-api curl -fsS http://localhost:8081/v3/api-docs -o /tmp/core-api.json
+      - docker compose cp core-api:/tmp/core-api.json {{.WEB_DIR}}/openapi/core-api.json
+      - task: api:generate
+
+  api:generate:
+    desc: Générer le client TypeScript depuis les contrats OpenAPI (orval)
+    dir: "{{.WEB_DIR}}"
+    cmds:
+      - npm run api:generate
+
+  # --- Qualité ------------------------------------------------------------------------------
+  lint:
+    desc: Linters et vérification du formatage de tout le code
+    cmds:
+      - task: lint:web
+      - task: lint:python
+      - task: lint:java
+
+  lint:web:
+    dir: "{{.WEB_DIR}}"
+    cmds:
+      - npm run lint
+      - npm run format:check
+
+  lint:python:
+    cmds:
+      - for: { var: PYTHON_PROJECTS }
+        cmd: cd {{.ITEM}} && uv run ruff check . && uv run ruff format --check .
+
+  lint:java:
+    cmds:
+      - for: { var: JAVA_SERVICES }
+        cmd: cd services/{{.ITEM}} && {{.MVNW}} -B -q spotless:check
+
+  format:
+    desc: Formater tout le code
+    cmds:
+      - cd {{.WEB_DIR}} && npm run format
+      - for: { var: PYTHON_PROJECTS }
+        cmd: cd {{.ITEM}} && uv run ruff check --fix . && uv run ruff format .
+      - for: { var: JAVA_SERVICES }
+        cmd: cd services/{{.ITEM}} && {{.MVNW}} -B -q spotless:apply
+
+  typecheck:
+    desc: Vérification des types (TypeScript strict, mypy strict)
+    cmds:
+      - cd {{.WEB_DIR}} && npm run typecheck
+      - cd libs/observability && uv run mypy src tests
+      - for: { var: PYTHON_SERVICES }
+        cmd: cd services/{{.ITEM}} && uv run mypy app tests alembic
+
+  test:
+    desc: Tous les tests unitaires et d'intégration (Docker requis pour Testcontainers)
+    cmds:
+      - task: test:web
+      - task: test:python
+      - task: test:java
+
+  test:web:
+    dir: "{{.WEB_DIR}}"
+    cmds:
+      - npm test
+
+  test:python:
+    cmds:
+      - for: { var: PYTHON_PROJECTS }
+        cmd: cd {{.ITEM}} && uv run pytest -q
+
+  test:java:
+    cmds:
+      - for: { var: JAVA_SERVICES }
+        cmd: cd services/{{.ITEM}} && {{.MVNW}} -B -q test
+
+  test:e2e:
+    desc: Tests de bout en bout sur l'interface seule (sans services)
+    dir: "{{.WEB_DIR}}"
+    cmds:
+      - npx playwright test
+
+  test:e2e:stack:
+    desc: Tests de bout en bout sur la plateforme démarrée (après task up)
+    dir: "{{.WEB_DIR}}"
+    env:
+      E2E_BASE_URL: http://localhost:5173
+    cmds:
+      - npx playwright test
+
+  build:
+    desc: Construire l'interface, les paquets Java et toutes les images Docker
+    deps: [env]
+    cmds:
+      - cd {{.WEB_DIR}} && npm run build
+      - for: { var: JAVA_SERVICES }
+        cmd: cd services/{{.ITEM}} && {{.MVNW}} -B -q package -DskipTests
+      - docker compose build
+
+  check:
+    desc: Tout vérifier avant un commit (lint, format, types, tests, build)
+    cmds:
+      - task: lint
+      - task: typecheck
+      - task: test
+      - task: test:e2e
+      - task: build
