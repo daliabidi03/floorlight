@@ -27,12 +27,15 @@ public class AccessLogWebFilter implements WebFilter {
 
     private static void log(ServerWebExchange exchange, long startedAt) {
         HttpStatusCode status = exchange.getResponse().getStatusCode();
+        // Variable typée volontairement : sans elle, Java choisit addKeyValue(String, Supplier)
+        // et la ligne n'est jamais écrite (ClassCastException avalée par Reactor).
+        String correlationId = exchange.getAttribute(CorrelationIdWebFilter.ATTRIBUTE);
         LOGGER.atInfo()
                 .addKeyValue("method", exchange.getRequest().getMethod().name())
                 .addKeyValue("path", exchange.getRequest().getPath().value())
                 .addKeyValue("status", status == null ? 0 : status.value())
                 .addKeyValue("durationMs", (System.nanoTime() - startedAt) / NANOSECONDS_PER_MILLISECOND)
-                .addKeyValue("correlationId", exchange.getAttribute(CorrelationIdWebFilter.ATTRIBUTE))
+                .addKeyValue("correlationId", correlationId)
                 .log("requête traitée");
     }
 }
