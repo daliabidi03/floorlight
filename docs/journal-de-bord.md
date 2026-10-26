@@ -30,6 +30,8 @@
 | Métriques Python étiquetées « UNKNOWN » | FastAPI 0.162 inclut les routeurs de façon paresseuse | préfixe porté par chaque `APIRouter` ; test dédié |
 | Conteneur web « unhealthy » | `localhost` = IPv6 dans le conteneur, Nginx n'écoutait qu'en IPv4 | écoute IPv4 + IPv6, healthcheck sur 127.0.0.1 |
 | Pages publiques trop larges sur mobile | en-tête sur une seule ligne | en-tête qui passe à la ligne ; `e2e/responsive.spec.ts` |
+| MLflow utilisait 2,1 Go de mémoire | 4 processus serveur + 6 consommateurs de tâches serveur inutiles ici | 1 processus, `MLFLOW_SERVER_ENABLE_JOB_EXECUTION=false` : 352 Mo ; plateforme entière ≈ 2,2 Go |
+| Jobs Python de la CI en échec | `astral-sh/setup-uv` ne publie pas d'étiquette `v10` | version complète `v10.3.2` ; CI verte (8 jobs) |
 
 ### Prochaine étape
 
