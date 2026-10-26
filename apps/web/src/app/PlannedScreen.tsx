@@ -1,0 +1,35 @@
+import { CalendarClock } from "lucide-react";
+
+import { EmptyState } from "@/shared/ui/EmptyState";
+
+import type { Screen } from "./navigation";
+
+/**
+ * Écran pas encore construit : on affiche honnêtement ce qu'il fera, ses exigences et la phase
+ * prévue, plutôt qu'une maquette remplie de fausses données.
+ */
+export function PlannedScreen({ screen }: { screen: Screen }) {
+  return (
+    <div className="mx-auto flex max-w-4xl flex-col gap-6">
+      <header>
+        <h1 className="text-2xl">{screen.title}</h1>
+        <p className="mt-2 text-text-muted">{screen.description}</p>
+        <ul aria-label="Exigences couvertes" className="mt-3 flex flex-wrap gap-2">
+          {screen.requirements.map((requirement) => (
+            <li
+              key={requirement}
+              className="rounded-field border border-border px-2 py-0.5 font-numeric text-xs text-text-muted"
+            >
+              {requirement}
+            </li>
+          ))}
+        </ul>
+      </header>
+      <EmptyState
+        icon={<CalendarClock size={32} aria-hidden="true" />}
+        title={`Écran prévu en Phase ${screen.phase}`}
+        description="Cet écran sera construit selon le plan de PROMPTS.md. Le calendrier est dans docs/planning.md."
+      />
+    </div>
+  );
+}

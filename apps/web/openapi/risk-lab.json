@@ -1,0 +1,97 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Floorlight — risk-lab",
+    "description": "Risk Lab de Floorlight : stress testing IA des banques conventionnelles et islamiques, actuariat (tarification, sinistralité, provisionnement), explications XAI.",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/risk-lab/health": {
+      "get": {
+        "tags": [
+          "Santé"
+        ],
+        "summary": "État du service et de ses dépendances",
+        "operationId": "getRiskLabHealth",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "HealthResponse": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "UP",
+              "DOWN"
+            ],
+            "title": "Status",
+            "description": "UP si le service et ses dépendances répondent"
+          },
+          "service": {
+            "type": "string",
+            "title": "Service",
+            "examples": [
+              "risk-lab"
+            ]
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "examples": [
+              "0.1.0"
+            ]
+          },
+          "checks": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "UP",
+                "DOWN"
+              ]
+            },
+            "type": "object",
+            "title": "Checks",
+            "description": "État de chaque dépendance",
+            "examples": [
+              {
+                "database": "UP"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "status",
+          "service",
+          "version",
+          "checks"
+        ],
+        "title": "HealthResponse"
+      }
+    }
+  }
+}

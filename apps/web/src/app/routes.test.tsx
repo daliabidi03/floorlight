@@ -1,0 +1,95 @@
+import { screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { renderAppAt } from "@/test/render";
+
+import { ALL_SCREENS, AUTHENTICATION_SCREENS, NAVIGATION } from "./navigation";
+
+describe("navigation de l'application", () => {
+  beforeEach(() => {
+    // Aucun service n'est démarré pendant ces tests : les appels réseau échouent.
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))),
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("présente Floorlight sur la page d'accueil, avec l'avertissement NFR-10", () => {
+    renderAppAt("/");
+
+    expect(screen.getByRole("heading", { level: 1, name: "Floorlight" })).toBeInTheDocument();
+    expect(screen.getByRole("note")).toHaveTextContent("aucun conseil en investissement");
+  });
+
+  it.each(
+    ALL_SCREENS.filter((screen) => !screen.path.includes(":")).map((screen) => [
+      screen.path,
+      screen,
+    ]),
+  )("ouvre l'écran %s dans le cadre de l'application", async (path, expected) => {
+    renderAppAt(path);
+
+    // Certains écrans sont chargés à la demande : on attend leur titre.
+    expect(
+      await screen.findByRole("heading", { level: 1, name: expected.title }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Navigation principale" })).toBeInTheDocument();
+    expect(screen.getByRole("note")).toHaveTextContent("Simulateur éducatif");
+  });
+
+  it("ouvre la fiche d'un actif depuis son symbole", () => {
+    renderAppAt("/markets/EURUSD");
+
+    expect(screen.getByRole("heading", { level: 1, name: "Fiche actif" })).toBeInTheDocument();
+  });
+
+  it.each(AUTHENTICATION_SCREENS.map((screen) => [screen.path, screen]))(
+    "annonce l'écran public %s",
+    (path, expected) => {
+      renderAppAt(path);
+
+      expect(screen.getByRole("heading", { level: 1, name: expected.title })).toBeInTheDocument();
+    },
+  );
+
+  it("indique la phase prévue des écrans pas encore construits", () => {
+    renderAppAt("/trade");
+
+    expect(screen.getByText("Écran prévu en Phase 4")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Exigences couvertes" })).toHaveTextContent("TRD-01");
+  });
+
+  it("regroupe la barre latérale comme docs/02 §5", () => {
+    renderAppAt("/dashboard");
+
+    // Un groupe (ex. « Marchés ») peut porter le même nom qu'un de ses écrans : on cherche le titre de groupe.
+    for (const group of NAVIGATION) {
+      const groupTitles = screen
+        .getAllByText(group.label)
+        .filter((element) => element.tagName === "P");
+      expect(groupTitles).toHaveLength(1);
+    }
+    expect(screen.getByRole("link", { name: "Tableau de bord" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+  });
+
+  it("répond par une page claire à une adresse inconnue", () => {
+    renderAppAt("/adresse-inconnue");
+
+    expect(screen.getByText("Cette page n'existe pas")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Revenir à l'accueil" })).toHaveAttribute("href", "/");
+  });
+
+  it("affiche un message d'erreur humain si la plateforme ne répond pas (page À propos)", async () => {
+    renderAppAt("/about");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent("core-api");
+    expect(screen.getByRole("button", { name: "Réessayer" })).toBeInTheDocument();
+  });
+});

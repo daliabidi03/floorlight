@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+
+// NFR-03 : bureau prioritaire (≥ 1280 px), tablette correcte, mobile en consultation.
+const VIEWPORTS = [
+  { name: "bureau", width: 1280, height: 800 },
+  { name: "tablette", width: 768, height: 1024 },
+  { name: "mobile", width: 390, height: 844 },
+];
+
+const PAGES = ["/", "/dashboard", "/admin/supervision", "/design", "/about"];
+
+for (const viewport of VIEWPORTS) {
+  test.describe(`affichage ${viewport.name} (${viewport.width} px)`, () => {
+    test.use({ viewport: { width: viewport.width, height: viewport.height } });
+
+    for (const path of PAGES) {
+      test(`${path} se lit sans défilement horizontal`, async ({ page }) => {
+        await page.goto(path);
+        await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow).toBeLessThanOrEqual(0);
+      });
+    }
+  });
+}
+
+test("sur tablette, la barre latérale est repliée en icônes et reste utilisable", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await page.goto("/dashboard");
+
+  const sidebar = page.getByRole("navigation", { name: "Navigation principale" });
+  expect((await sidebar.boundingBox())?.width).toBe(72);
+  await sidebar.getByRole("link", { name: "Portefeuilles" }).click();
+  await expect(page).toHaveURL(/\/portfolios$/);
+});

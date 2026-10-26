@@ -1,0 +1,49 @@
+import { type ReactNode, useId } from "react";
+
+import { classNames } from "@/shared/lib/class-names";
+
+interface CardProps {
+  title?: string;
+  description?: string;
+  /** Actions placées à droite du titre (boutons, filtres). */
+  actions?: ReactNode;
+  headingLevel?: 2 | 3;
+  className?: string;
+  children: ReactNode;
+}
+
+/** Carte : surface qui regroupe un contenu ; la profondeur vient de la couleur, pas d'ombres. */
+export function Card({
+  title,
+  description,
+  actions,
+  headingLevel = 2,
+  className,
+  children,
+}: CardProps) {
+  const titleId = useId();
+  const Heading = headingLevel === 2 ? "h2" : "h3";
+  return (
+    <section
+      aria-labelledby={title === undefined ? undefined : titleId}
+      className={classNames("rounded-card border border-border bg-surface-1 p-6", className)}
+    >
+      {(title !== undefined || actions !== undefined) && (
+        <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
+          <div>
+            {title !== undefined && (
+              <Heading id={titleId} className="text-lg text-text">
+                {title}
+              </Heading>
+            )}
+            {description !== undefined && (
+              <p className="mt-1 text-sm text-text-muted">{description}</p>
+            )}
+          </div>
+          {actions}
+        </header>
+      )}
+      {children}
+    </section>
+  );
+}

@@ -1,0 +1,17 @@
+import { classNames } from "@/shared/lib/class-names";
+
+/**
+ * Squelette de chargement : forme grise qui annonce le contenu à venir. Invisible pour les lecteurs
+ * d'écran (le conteneur parent porte aria-busy) ; immobile si l'utilisateur réduit les animations.
+ */
+export function Skeleton({ className }: { className?: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={classNames(
+        "animate-pulse rounded-field bg-surface-2 motion-reduce:animate-none",
+        className ?? "h-4 w-full",
+      )}
+    />
+  );
+}

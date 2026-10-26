@@ -1,0 +1,8 @@
+dist
+coverage
+node_modules
+package-lock.json
+openapi
+src/shared/lib/api/generated
+playwright-report
+test-results

@@ -1,0 +1,36 @@
+import { describe, expect, it } from "vitest";
+
+import { formatDateTime, formatMoney, formatNumber, formatPercent } from "./format";
+
+// Intl insère des espaces insécables (U+00A0 et U+202F) : on les normalise pour comparer.
+function normalizeSpaces(text: string): string {
+  return text.replace(/[\u00a0\u202f]/g, " ");
+}
+
+describe("formatage fr-FR", () => {
+  it("sépare les milliers par une espace et utilise la virgule décimale", () => {
+    expect(normalizeSpaces(formatNumber(1234.5))).toBe("1 234,50");
+  });
+
+  it("écrit toujours la devise en code ISO", () => {
+    expect(normalizeSpaces(formatMoney("1234.56", "USD"))).toBe("1 234,56 USD");
+    expect(normalizeSpaces(formatMoney(-50, "TND"))).toBe("-50,00 TND");
+  });
+
+  it("accepte les montants décimaux exacts reçus en chaîne", () => {
+    expect(normalizeSpaces(formatMoney("1000000.1", "EUR"))).toBe("1 000 000,10 EUR");
+  });
+
+  it("affiche le signe des pourcentages", () => {
+    expect(normalizeSpaces(formatPercent(0.024))).toBe("+2,4 %");
+    expect(normalizeSpaces(formatPercent(-0.031))).toBe("-3,1 %");
+    expect(normalizeSpaces(formatPercent(0))).toBe("0,0 %");
+  });
+
+  it("formate les dates en jour/mois/année heure:minute dans le fuseau demandé", () => {
+    const utcInstant = "2026-10-26T13:05:00Z";
+
+    expect(formatDateTime(utcInstant, "Africa/Tunis")).toBe("26/10/2026 14:05");
+    expect(formatDateTime(utcInstant, "UTC")).toBe("26/10/2026 13:05");
+  });
+});

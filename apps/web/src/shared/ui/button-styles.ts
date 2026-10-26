@@ -1,0 +1,31 @@
+import { classNames } from "@/shared/lib/class-names";
+
+export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
+export type ButtonSize = "sm" | "md";
+
+const BASE =
+  "inline-flex items-center justify-center gap-2 rounded-field font-medium whitespace-nowrap " +
+  "transition-[filter,background-color,border-color] duration-150 " +
+  "disabled:cursor-not-allowed disabled:opacity-50";
+
+const VARIANTS: Record<ButtonVariant, string> = {
+  primary: "bg-accent text-accent-contrast hover:brightness-110",
+  secondary: "border border-border bg-surface-2 text-text hover:border-text-muted",
+  ghost: "bg-transparent text-text hover:bg-surface-2",
+  danger: "border border-loss bg-transparent text-loss-text hover:bg-surface-2",
+};
+
+// Zones cliquables d'au moins 40 × 40 px (docs/02 §8)
+const SIZES: Record<ButtonSize, string> = {
+  sm: "min-h-10 min-w-10 px-3 text-sm",
+  md: "min-h-11 min-w-11 px-4 text-base",
+};
+
+/** Classes d'un bouton : partagées par <Button> et <ButtonLink> pour un rendu identique. */
+export function buttonClassNames(
+  variant: ButtonVariant = "primary",
+  size: ButtonSize = "md",
+  className?: string,
+): string {
+  return classNames(BASE, VARIANTS[variant], SIZES[size], className);
+}

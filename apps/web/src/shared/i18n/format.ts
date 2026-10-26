@@ -1,0 +1,61 @@
+/**
+ * Formatage des nombres, montants, pourcentages et dates au format fr-FR (CLAUDE.md §3).
+ * Les montants arrivent de l'API sous forme de chaînes décimales exactes ; la conversion en
+ * nombre ne sert qu'à l'affichage, jamais à un calcul.
+ */
+
+const LOCALE = "fr-FR";
+
+export type CurrencyCode = "USD" | "EUR" | "TND" | "GBP" | "JPY" | "CHF";
+
+type Numeric = number | string;
+
+function toNumber(value: Numeric): number {
+  return typeof value === "number" ? value : Number(value);
+}
+
+/** 1234.5 → « 1 234,50 » */
+export function formatNumber(value: Numeric, fractionDigits = 2): string {
+  return new Intl.NumberFormat(LOCALE, {
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(toNumber(value));
+}
+
+/** (1234.56, "USD") → « 1 234,56 USD » : la devise est toujours écrite en toutes lettres. */
+export function formatMoney(value: Numeric, currency: CurrencyCode, fractionDigits = 2): string {
+  return new Intl.NumberFormat(LOCALE, {
+    style: "currency",
+    currency,
+    currencyDisplay: "code",
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(toNumber(value));
+}
+
+/** 0.024 → « +2,4 % » ; -0.031 → « −3,1 % » ; 0 → « 0,0 % ». Le signe est toujours affiché. */
+export function formatPercent(ratio: Numeric, fractionDigits = 1): string {
+  return new Intl.NumberFormat(LOCALE, {
+    style: "percent",
+    signDisplay: "exceptZero",
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(toNumber(ratio));
+}
+
+/** Date UTC stockée → « 26/10/2026 14:05 » dans le fuseau de l'utilisateur. */
+export function formatDateTime(value: Date | string, timeZone?: string): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    dateStyle: "short",
+    timeStyle: "short",
+    ...(timeZone === undefined ? {} : { timeZone }),
+  }).format(typeof value === "string" ? new Date(value) : value);
+}
+
+/** Heure seule → « 14:05:09 » (horloge de séance). */
+export function formatTime(value: Date, timeZone?: string): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    timeStyle: "medium",
+    ...(timeZone === undefined ? {} : { timeZone }),
+  }).format(value);
+}

@@ -1,0 +1,87 @@
+/*
+ * Design tokens de Floorlight — valeurs exactes de docs/02-design-et-ux.md §3.
+ * Thème : <html data-theme="dark | light">. Palette : <html data-palette="standard | colorblind">.
+ *
+ * Les variables --*-text sont les teintes à utiliser quand une couleur sémantique colore du TEXTE.
+ * En thème sombre, elles sont identiques aux couleurs de base. En thème clair, les couleurs de
+ * docs/02 n'atteignent que 3:1 sur les fonds clairs (suffisant pour icônes, bordures, grands
+ * textes) : leurs variantes texte sont assombries jusqu'à 4,6:1 au moins (WCAG AA, ADR-004).
+ * Le test tokens.test.ts vérifie ces contrastes.
+ */
+
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0a0e14;
+  --surface-1: #11161f;
+  --surface-2: #171e2a;
+  --border: #243042;
+  --text: #e8edf4;
+  --text-muted: #93a1b5;
+  --accent: #f2b544;
+  --accent-contrast: #1a1406;
+  --gain: #2bd4a4;
+  --loss: #ff6b6b;
+  --warning: #ff9f43;
+  --info: #5aa9ff;
+
+  --accent-text: var(--accent);
+  --gain-text: var(--gain);
+  --loss-text: var(--loss);
+  --warning-text: var(--warning);
+  --info-text: var(--info);
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+
+  --bg: #f7f5f0;
+  --surface-1: #ffffff;
+  --surface-2: #f0ece3;
+  --border: #e3ded3;
+  --text: #141821;
+  --text-muted: #5b6474;
+  --accent: #b7791f;
+  --accent-contrast: #1a1406;
+  --gain: #0f8a6a;
+  --loss: #d64545;
+  --warning: #c76a12;
+  --info: #2f6fd1;
+
+  --accent-text: #905f18;
+  --gain-text: #0d785c;
+  --loss-text: #c62c2c;
+  --warning-text: #9f550e;
+  --info-text: #2b67c3;
+}
+
+/* Palette pour daltoniens (option du profil) : gain bleu, perte orange */
+[data-palette="colorblind"] {
+  --gain: #3b82f6;
+  --loss: #f97316;
+  --gain-text: #3b82f6;
+  --loss-text: #f97316;
+}
+
+/* Sur fond clair, l'orange #F97316 n'atteint que 2,4:1 : même les icônes utilisent la teinte foncée */
+[data-theme="light"][data-palette="colorblind"] {
+  --loss: #af4a04;
+  --gain-text: #0b5fe9;
+  --loss-text: #af4a04;
+}
+
+:root {
+  /* Séries de graphiques : palette Okabe-Ito, 6 séries au maximum */
+  --chart-1: #56b4e9;
+  --chart-2: #e69f00;
+  --chart-3: #009e73;
+  --chart-4: #cc79a7;
+  --chart-5: #0072b2;
+  --chart-6: #d55e00;
+
+  /* Grille et barre latérale */
+  --sidebar-width: 240px;
+  --sidebar-width-collapsed: 72px;
+  --grid-gutter: 24px;
+}

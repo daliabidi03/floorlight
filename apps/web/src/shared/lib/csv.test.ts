@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+
+import { type CsvColumn, toCsv } from "./csv";
+
+interface Trade {
+  symbol: string;
+  note: string;
+}
+
+const columns: CsvColumn<Trade>[] = [
+  { header: "Actif", value: (trade) => trade.symbol },
+  { header: "Note", value: (trade) => trade.note },
+];
+
+describe("export CSV", () => {
+  it("commence par la marque BOM pour qu'Excel lise les accents", () => {
+    expect(toCsv(columns, []).startsWith("﻿")).toBe(true);
+  });
+
+  it("sépare les colonnes par un point-virgule et les lignes par CRLF", () => {
+    const csv = toCsv(columns, [{ symbol: "EURUSD", note: "achat" }]);
+
+    expect(csv.slice(1)).toBe("Actif;Note\r\nEURUSD;achat");
+  });
+
+  it("protège les cellules qui contiennent un séparateur, un guillemet ou un retour à la ligne", () => {
+    const csv = toCsv(columns, [{ symbol: "AAPL", note: 'prix "limite"; 1 234,56\nsuite' }]);
+
+    expect(csv.split("\r\n")[1]).toBe('AAPL;"prix ""limite""; 1 234,56\nsuite"');
+  });
+});
