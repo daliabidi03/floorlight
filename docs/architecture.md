@@ -1,0 +1,321 @@
+# Architecture — Floorlight
+
+> Vue d'ensemble pour l'équipe et le jury. Les choix sont justifiés dans [ADR-002](decisions/ADR-002-architecture.md) ; les versions sont figées dans [ADR-001](decisions/ADR-001-stack.md) ; les tables sont décrites dans [`modele-de-donnees.md`](modele-de-donnees.md).
+>
+> Les diagrammes suivent le modèle **C4** (Contexte → Conteneurs → Composants) et sont écrits en Mermaid : ils s'affichent directement sur GitHub et dans VS Code.
+
+---
+
+## 1. En une phrase
+
+Le navigateur parle uniquement au **gateway** ; derrière lui, un cœur **Java** gère tout ce qui touche aux comptes et à l'argent virtuel, et trois services **Python** font les calculs (marché, IA, Risk Lab). Les prix circulent en temps réel par **Redis**, les calculs longs passent par des **jobs**.
+
+---
+
+## 2. C4 niveau 1 — Contexte
+
+Qui utilise le système, et avec quels systèmes externes il échange.
+
+```mermaid
+flowchart TB
+    classDef person fill:#08427b,stroke:#052e56,color:#ffffff
+    classDef system fill:#1168bd,stroke:#0b4884,color:#ffffff
+    classDef external fill:#8a8a8a,stroke:#5e5e5e,color:#ffffff
+
+    novice["Trader débutant<br/>[Personne · rôle TRADER]<br/>Apprend et s'exerce en Mode Découverte"]:::person
+    pro["Trader professionnel<br/>[Personne · rôle TRADER]<br/>S'entraîne en Mode Pro"]:::person
+    instructor["Formateur<br/>[Personne · rôle INSTRUCTOR]<br/>Gère contenus, quiz et concours"]:::person
+    analyst["Analyste risque<br/>[Personne · rôle ANALYST]<br/>Stress tests bancaires et actuariat"]:::person
+    admin["Administrateur<br/>[Personne · rôle ADMIN]<br/>Gère comptes, données, modèles, paramètres"]:::person
+
+    platform["Floorlight<br/>[Système logiciel · simulateur de salle de marché]<br/>Trading virtuel multi-actifs, risque, formation, IA,<br/>stress testing bancaire, XAI, actuariat"]:::system
+
+    provider["Fournisseur de données de marché gratuit<br/>[Système externe]<br/>Cotations en réel différé et historique"]:::external
+    rss["Flux d'actualités financières<br/>[Système externe · RSS]"]:::external
+    macro["Sources macroéconomiques et bancaires<br/>[Système externe]<br/>Banques centrales, rapports annuels, Banque mondiale"]:::external
+    datasets["Jeux de données et modèles publics<br/>[Système externe]<br/>OpenML freMTPL2, Hugging Face FinBERT"]:::external
+    mail["Serveur e-mail<br/>[Système externe · SMTP]<br/>Mailpit en développement"]:::external
+
+    novice -- "suit des leçons, passe des ordres" --> platform
+    pro -- "trade, backteste, consulte l'IA" --> platform
+    instructor -- "publie des parcours, crée des concours" --> platform
+    analyst -- "lance des stress tests, tarifie" --> platform
+    admin -- "administre et supervise" --> platform
+
+    platform -- "récupère cotations et historique" --> provider
+    platform -- "lit titres, sources, dates, liens" --> rss
+    platform -- "importe séries et indicateurs" --> macro
+    platform -- "télécharge à l'installation" --> datasets
+    platform -- "envoie vérification et réinitialisation" --> mail
+```
+
+Les comptes sont soit **collaborateurs**, soit **clients** de l'expert financier (CTX-01) ; ce type de compte s'ajoute au rôle.
+
+---
+
+## 3. C4 niveau 2 — Conteneurs
+
+```mermaid
+flowchart TB
+    classDef person fill:#08427b,stroke:#052e56,color:#ffffff
+    classDef container fill:#1168bd,stroke:#0b4884,color:#ffffff
+    classDef store fill:#2f6f4f,stroke:#1f4a35,color:#ffffff
+    classDef tool fill:#6b4f9e,stroke:#4a376d,color:#ffffff
+    classDef external fill:#8a8a8a,stroke:#5e5e5e,color:#ffffff
+
+    user["Utilisateur<br/>[Personne]"]:::person
+
+    subgraph platform["Floorlight"]
+        web["web<br/>[React + TypeScript, servi par Nginx]<br/>Interface, graphiques, WebSocket"]:::container
+        gateway["gateway<br/>[Spring Cloud Gateway]<br/>Routage, JWT, rate limiting, CORS, correlation-id"]:::container
+        core["core-api<br/>[Java · Spring Boot · Spring Modulith]<br/>Identité, ordres, portefeuilles, risque,<br/>formation, concours, admin, audit, WebSocket"]:::container
+        market["market-engine<br/>[Python · FastAPI + worker]<br/>Prix 3 modes, historique, indicateurs,<br/>modèle d'exécution, backtesting, actualités"]:::container
+        ai["ai-service<br/>[Python · FastAPI + worker]<br/>Prédiction, recommandations, anomalies,<br/>sentiment, agent RL, XAI"]:::container
+        risklab["risk-lab<br/>[Python · FastAPI + worker]<br/>Stress testing bancaire, actuariat, XAI"]:::container
+        postgres[("PostgreSQL<br/>[schémas core, market, ai, risklab]")]:::store
+        redis[("Redis<br/>[ticks, dernier prix, jobs.events,<br/>cache, rate limiting]")]:::store
+        mlflow["MLflow<br/>[suivi des entraînements,<br/>registre des modèles]"]:::tool
+        monitoring["Prometheus + Grafana<br/>[métriques et supervision]"]:::tool
+    end
+
+    provider["Fournisseur de données de marché"]:::external
+    rss["Flux RSS"]:::external
+    smtp["Serveur e-mail"]:::external
+
+    user -- "HTTPS" --> web
+    web -- "REST JSON + WebSocket STOMP" --> gateway
+    gateway -- "/api/v1/** et /ws/**" --> core
+    gateway -- "/api/v1/market/**" --> market
+    gateway -- "/api/v1/ai/**" --> ai
+    gateway -- "/api/v1/risk-lab/**" --> risklab
+    gateway -. "compteurs de rate limiting" .-> redis
+
+    market -- "PUBLISH market.ticks.SYMBOL" --> redis
+    redis -- "abonnement market.ticks.* et jobs.events" --> core
+    core -- "simule une exécution · REST interne" --> market
+    ai -- "historique et actualités · REST interne" --> market
+    ai -- "PUBLISH jobs.events" --> redis
+    risklab -- "PUBLISH jobs.events" --> redis
+
+    core -- "schéma core" --> postgres
+    market -- "schéma market" --> postgres
+    ai -- "schéma ai" --> postgres
+    risklab -- "schéma risklab" --> postgres
+
+    ai -- "runs, métriques, modèles" --> mlflow
+    risklab -- "runs, métriques, modèles" --> mlflow
+    monitoring -. "collecte /metrics" .-> core
+
+    market -- "réel différé" --> provider
+    market -- "actualités" --> rss
+    core -- "SMTP" --> smtp
+```
+
+### Responsabilités et données
+
+| Conteneur | Fait | Ne fait pas | Données possédées |
+|---|---|---|---|
+| `web` | affichage, saisie, graphiques, abonnement WebSocket | aucune règle métier, aucun calcul financier | — |
+| `gateway` | routage, vérification JWT, rate limiting, CORS, en-têtes de sécurité, correlation-id | aucune logique métier | compteurs Redis |
+| `core-api` | comptes, rôles, ordres, portefeuilles, risque pré/post-trade, formation, concours, administration, audit chaîné, WebSocket | génération de prix, ML | schéma `core` |
+| `market-engine` | prix (Simulé, Rejeu, Réel différé), bougies, indicateurs, fondamentaux, actualités, macro, **modèle d'exécution unique**, backtesting | gestion des comptes, argent des utilisateurs | schéma `market` |
+| `ai-service` | prédiction, recommandations, anomalies, sentiment, agent RL, explications XAI | exécution réelle des ordres (il recommande, l'utilisateur confirme) | schéma `ai` |
+| `risk-lab` | banques, scénarios, modèles satellites, résultats de stress test, tarification, provisionnement, XAI | trading | schéma `risklab` |
+
+### Ports prévus en développement
+
+Seuls le gateway et les outils de développement sont exposés sur la machine ; les services ne sont joignables que sur le réseau Docker.
+
+| Conteneur | Port interne | Exposé sur la machine |
+|---|---|---|
+| `web` (Vite en dev) | 5173 | oui |
+| `gateway` | 8080 | oui |
+| `core-api` | 8081 | non |
+| `market-engine` · `ai-service` · `risk-lab` | 8000 | non |
+| `postgres` · `redis` | 5432 · 6379 | non (oui seulement avec le profil `debug`) |
+| `mlflow` · `mailpit` · `grafana` · `prometheus` | 5000 · 8025 · 3000 · 9090 | oui (interfaces de développement) |
+
+---
+
+## 4. Flux des prix (temps réel)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant ME as market-engine
+    participant R as Redis
+    participant C as core-api
+    participant B as Navigateur
+
+    loop à chaque tick, quel que soit le mode : Simulé, Rejeu ou Réel différé
+        ME->>ME: produit le prix : modèle stochastique, rejeu ou fournisseur
+        ME->>R: SET quote:latest:EURUSD
+        ME->>R: PUBLISH market.ticks.EURUSD avec symbol, bid, ask, last, volume, ts UTC, mode, seq
+        R-->>C: message reçu par l'abonnement market.ticks.*
+        C->>C: met à jour le cache des cotations
+        C->>C: évalue les ordres en attente, stop-loss, take-profit et stops suiveurs de EURUSD
+        opt un ordre ou un stop est déclenché
+            C->>C: exécution, voir le flux d'un ordre étapes 13 à 19
+        end
+        C-->>B: STOMP /topic/quotes/EURUSD, au plus 4 messages par seconde
+        B->>B: TickerBand, PriceChart, flash de la cellule
+    end
+    Note over ME,B: NFR-01 : moins d'1 seconde entre la génération et l'affichage
+```
+
+- `market-engine` agrège aussi les ticks en bougies (1 min, 5 min, 1 h, 1 jour) et les enregistre dans le schéma `market`.
+- Le mode actif (`mode` dans chaque tick) alimente l'horloge de séance et les badges « Simulé » / « Rejeu » / « Réel différé ».
+- Si le fournisseur réel ne répond plus ou si le quota est atteint, `market-engine` bascule sur le mode Simulé et le signale dans le champ `mode`.
+
+---
+
+## 5. Flux d'un ordre
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Utilisateur
+    participant W as web
+    participant G as gateway
+    participant RK as core-api risk
+    participant T as core-api trading
+    participant P as core-api portfolio
+    participant ME as market-engine
+    participant DB as PostgreSQL core
+
+    U->>W: remplit le ticket d'ordre
+    W->>G: POST /api/v1/pre-trade-checks
+    G->>RK: JWT vérifié, correlation-id ajouté
+    RK->>P: lit liquidités, positions, limites
+    RK-->>W: score 0-100, VaR et exposition avant et après, 3 raisons, bloqué ou non
+    W->>U: affiche le feu de risque RSK-01
+    U->>W: confirme
+    W->>G: POST /api/v1/orders avec en-tête Idempotency-Key
+    G->>T: JWT vérifié
+    T->>T: clé déjà vue ? alors renvoie la réponse enregistrée
+    T->>RK: revérifie les limites, on ne fait jamais confiance à l'aperçu
+    alt limite violée
+        T-->>W: 422 avec les raisons en français simple
+    else ordre accepté
+        alt ordre au marché et séance ouverte
+            T->>ME: POST /internal/v1/executions/simulate avec ordre et cotation
+            ME-->>T: prix, quantité exécutée, frais, slippage
+            T->>DB: BEGIN puis SELECT portefeuille FOR UPDATE
+            T->>DB: INSERT ordre et exécutions
+            T->>P: applyExecution : liquidités, position, prix moyen, P&L réalisé
+            P->>DB: UPDATE positions, INSERT transactions
+            T->>DB: COMMIT
+            T-->>W: 201 ordre FILLED ou PARTIALLY_FILLED
+            T--)RK: événement OrderExecuted : vue avant et après, alertes RSK-04
+            T--)T: OrderExecuted vers audit chaîné, concours et défis
+            T--)W: STOMP /user/queue/orders
+        else ordre limite, stop, stop-limite ou séance fermée
+            T->>P: réserve les liquidités
+            T->>DB: INSERT ordre PENDING puis COMMIT
+            T-->>W: 201 ordre PENDING, évalué ensuite à chaque tick
+            T--)T: OrderPlaced vers audit chaîné
+        end
+    end
+```
+
+Garanties :
+- **Atomicité** : exécution, liquidités et position sont écrites dans la même transaction (ADR-002 D6).
+- **Pas de double dépense** : verrou `FOR UPDATE` sur le portefeuille ; deux ordres simultanés sont traités l'un après l'autre.
+- **Pas de double soumission** : la clé d'idempotence est unique par utilisateur.
+- **Même prix qu'en backtest** : le calcul d'exécution est celui de `libs/execution-model` (ADR-002 D7).
+
+---
+
+## 6. Flux d'un job long (exemple : stress test)
+
+Le même schéma sert au backtesting (`market-engine`), aux entraînements (`ai-service`), aux stress tests et au provisionnement (`risk-lab`).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Analyste
+    participant W as web
+    participant G as gateway
+    participant API as risk-lab API
+    participant DB as PostgreSQL risklab
+    participant WK as risk-lab worker
+    participant R as Redis
+    participant C as core-api
+
+    U->>W: clique sur Lancer le stress test
+    W->>G: POST /api/v1/risk-lab/stress-tests avec banques, scénarios, modèle
+    G->>API: JWT vérifié, correlation-id ajouté
+    API->>API: vérifie la permission et valide les paramètres
+    API->>DB: INSERT jobs, statut QUEUED
+    API-->>W: 202 Accepted, jobId, en-tête Location
+    WK->>DB: SELECT jobs FOR UPDATE SKIP LOCKED, statut RUNNING
+    loop chaque étape du calcul
+        WK->>DB: UPDATE progression et battement de cœur
+        WK->>R: PUBLISH jobs.events avec jobId, ownerId, progression
+        R-->>C: message reçu
+        C-->>W: STOMP /user/queue/jobs, barre JobProgress
+    end
+    WK->>DB: INSERT résultats puis statut SUCCEEDED
+    WK->>R: PUBLISH jobs.events avec statut SUCCEEDED
+    C-->>W: notification Résultats prêts
+    W->>G: GET /api/v1/risk-lab/stress-tests/ID/results
+    Note over W,C: Sans WebSocket, le web interroge GET /api/v1/risk-lab/jobs/ID toutes les 2 secondes
+```
+
+- Statuts d'un job : `QUEUED` → `RUNNING` → `SUCCEEDED` | `FAILED` | `CANCELLED`.
+- Un job sans battement de cœur depuis 2 minutes passe en `FAILED` (« interrompu ») et peut être relancé.
+- Chaque résultat est rouvrable et exportable depuis « Mes analyses » (UI-09).
+
+---
+
+## 7. C4 niveau 3 (aperçu) — Modules de `core-api`
+
+Dépendances autorisées entre modules Spring Modulith. Flèche pleine = appel de l'API publique du module ; pointillé = écoute d'événements.
+
+```mermaid
+flowchart LR
+    classDef module fill:#1168bd,stroke:#0b4884,color:#ffffff
+    classDef shared fill:#8a8a8a,stroke:#5e5e5e,color:#ffffff
+
+    identity["identity"]:::module
+    market["market<br/>cache des cotations, WebSocket"]:::module
+    trading["trading"]:::module
+    portfolio["portfolio"]:::module
+    risk["risk"]:::module
+    learning["learning"]:::module
+    challenges["challenges"]:::module
+    admin["admin"]:::module
+    audit["audit"]:::module
+    shared["shared<br/>Money, Currency, erreurs"]:::shared
+
+    trading --> portfolio
+    trading --> risk
+    trading --> market
+    risk --> portfolio
+    risk --> market
+    challenges --> portfolio
+    learning --> portfolio
+    admin --> identity
+    admin --> learning
+    admin --> challenges
+
+    trading -. "OrderExecuted" .-> audit
+    trading -. "OrderExecuted" .-> challenges
+    trading -. "OrderExecuted" .-> risk
+    identity -. "UserRegistered, RoleChanged, LoginSucceeded" .-> audit
+    admin -. "SettingChanged" .-> audit
+```
+
+Chaque module suit les couches `api → application → domain` et `infrastructure → domain` (CLAUDE.md §6). Le module `shared` ne dépend de personne.
+
+---
+
+## 8. Sécurité de bout en bout (résumé)
+
+| Couche | Mesure | Exigence |
+|---|---|---|
+| Navigateur | access token en mémoire, refresh token en cookie `httpOnly; Secure; SameSite=Strict` | SEC-01 |
+| Gateway | vérification JWT, rate limiting Redis, CORS strict, en-têtes de sécurité, `/internal/**` bloqué | SEC-06 |
+| Services | revérification JWT, permissions fines (`@PreAuthorize`, dépendances FastAPI), validation des entrées | SEC-02, SEC-06 |
+| Base | un rôle PostgreSQL par service, champs sensibles chiffrés en AES-GCM, montants en `numeric` | SEC-03, SEC-04 |
+| Audit | journal en ajout seul chaîné par hash, vérifiable par l'administrateur | SEC-07, EXT-07 |

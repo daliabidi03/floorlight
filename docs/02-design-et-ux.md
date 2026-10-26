@@ -1,0 +1,188 @@
+# Design & UX — Floorlight (Simulateur de Salle de Marché)
+
+> Référence visuelle et ergonomique du projet. Toute nouvelle page ou composant respecte ce document. En cas de doute : clarté d'abord, effet ensuite.
+
+---
+
+## 1. Intention
+
+Trois mots : **Clair · Vivant · Digne de confiance.**
+
+- **Clair** : un débutant comprend chaque écran sans aide (Mode Découverte).
+- **Vivant** : les prix bougent, les chiffres réagissent, l'utilisateur sent qu'il est dans une vraie salle de marché.
+- **Digne de confiance** : chiffres exacts, sources affichées, données simulées toujours signalées.
+
+Un professionnel doit aussi y être efficace (Mode Pro : plus dense, raccourcis clavier).
+
+---
+
+## 2. Concept visuel : « La salle de marché, le soir »
+
+Fond encre profond, les données s'allument comme des écrans de trading, un **seul accent ambre « signal »** pour guider l'œil. Inspiré des terminaux professionnels, avec la clarté d'un manuel bien fait. Le thème clair reprend la même logique sur un fond « papier chaud ».
+
+Le nom **Floorlight** (« la lumière du *trading floor* ») porte ce concept : la salle de marché s'allume quand les données arrivent.
+
+Ce que l'on veut éviter : le look « template SaaS » (dégradés violets, cartes toutes identiques, icônes génériques).
+
+---
+
+## 3. Design tokens (`apps/web/src/styles/tokens.css`)
+
+### Couleurs — thème sombre (par défaut)
+
+| Token | Valeur | Usage |
+|---|---|---|
+| `--bg` | `#0A0E14` | fond de page |
+| `--surface-1` | `#11161F` | cartes |
+| `--surface-2` | `#171E2A` | cartes imbriquées, survol |
+| `--border` | `#243042` | séparateurs |
+| `--text` | `#E8EDF4` | texte principal |
+| `--text-muted` | `#93A1B5` | texte secondaire |
+| `--accent` | `#F2B544` | accent « signal » : action principale, focus, élément actif |
+| `--accent-contrast` | `#1A1406` | texte sur accent |
+| `--gain` | `#2BD4A4` | hausse, gain |
+| `--loss` | `#FF6B6B` | baisse, perte |
+| `--warning` | `#FF9F43` | alerte, zone orange |
+| `--info` | `#5AA9FF` | information |
+
+### Couleurs — thème clair
+
+| Token | Valeur |
+|---|---|
+| `--bg` | `#F7F5F0` |
+| `--surface-1` | `#FFFFFF` |
+| `--surface-2` | `#F0ECE3` |
+| `--border` | `#E3DED3` |
+| `--text` | `#141821` |
+| `--text-muted` | `#5B6474` |
+| `--accent` | `#B7791F` |
+| `--gain` | `#0F8A6A` |
+| `--loss` | `#D64545` |
+| `--warning` | `#C76A12` |
+| `--info` | `#2F6FD1` |
+
+### Palette pour daltoniens (option du profil)
+
+Gain `#3B82F6` (bleu) · Perte `#F97316` (orange). Les flèches ▲ ▼ et les signes + / − restent toujours affichés.
+
+### Séries de graphiques (palette Okabe-Ito, lisible par les daltoniens)
+
+`#56B4E9` · `#E69F00` · `#009E73` · `#CC79A7` · `#0072B2` · `#D55E00` — 6 séries maximum par graphique.
+
+Vérifier tous les contrastes texte/fond au niveau WCAG AA dans les deux thèmes.
+
+### Typographie (Google Fonts)
+
+| Rôle | Police | Graisse |
+|---|---|---|
+| Titres | **Bricolage Grotesque** | 600, 700 |
+| Texte d'interface | **IBM Plex Sans** | 400, 500, 600 |
+| Chiffres, prix, code | **IBM Plex Mono** avec `font-variant-numeric: tabular-nums` | 400, 500 |
+
+Échelle : 12 · 14 · 16 · 20 · 24 · 32 · 44 px. Aucune donnée en dessous de 14 px.
+
+### Espacements, formes, grille
+
+- Base 4 px : 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64.
+- Rayons : 6 px (champs, boutons), 10 px (cartes), 16 px (fenêtres).
+- Ombres minimales : la profondeur vient de la couleur des surfaces.
+- Grille de 12 colonnes, gouttière 24 px. Barre latérale 240 px, repliable à 72 px.
+
+---
+
+## 4. Éléments signature
+
+1. **Bandeau des cotations** (ticker) en haut : défile, se met en pause au survol, désactivé si `prefers-reduced-motion`.
+2. **Horloge de séance** dans la barre du haut : état du marché simulé (Pré-ouverture / Séance / Clôture) + mode des données (Simulé / Rejeu / Réel différé), toujours visibles.
+3. **Feu de risque** (RSK-01) : avant la confirmation d'un ordre, carte avec jauge 0–100, couleur verte / orange / rouge, 3 raisons en une ligne chacune, VaR et exposition « avant → après ». Si un ordre est bloqué : message clair + bouton « Pourquoi ? ».
+4. **Bulle « C'est quoi ? »** (ⓘ) sur chaque indicateur : définition en une phrase, exemple chiffré, lien vers la leçon de l'Académie.
+5. **Ligne « À retenir »** sous chaque graphique : une phrase calculée à partir des données. Exemple : « Votre portefeuille a perdu 3,2 % cette semaine, surtout à cause du pétrole. »
+6. **Vue « Avant / Après »** côte à côte : post-trade (RSK-04) et stress tests (ST-RES-04).
+7. **Carte d'explication IA** (`ExplainCard`) : phrase d'explication, graphique des contributions, niveau de confiance, bascule local / global.
+8. **Flash des prix** : la cellule s'éclaire 300 ms en vert ou en rouge à chaque changement.
+9. **Badges de données** : « Simulé », « Synthétique », « Réel différé » sur tout graphique ou tableau concerné.
+
+---
+
+## 5. Carte des écrans
+
+Barre latérale groupée, libellés en français simple :
+
+| Groupe | Écran | Exigences principales |
+|---|---|---|
+| **Marchés** | Tableau de bord | UI-02, UI-03, UI-05, UI-08 |
+| | Marchés (liste par classe d'actif, recherche `Ctrl+K`) | UI-06, OBJ-02 |
+| | Fiche actif (graphique, technique, fondamental, actualités, sentiment, prédiction IA) | UI-07, ANA-01, ANA-02, IA-PRD-01, IA-SNT-01 |
+| | Trader (ticket d'ordre + feu de risque) | TRD-01, TRD-02, RSK-01 |
+| **Mon argent virtuel** | Portefeuilles (positions ouvertes / fermées, performance, risque) | UI-03, UI-04, UI-05, RSK-02, RSK-03, RSK-04, IA-PRD-02 |
+| | Historique des transactions | TRD-05 |
+| **Laboratoire** | Stratégies & backtesting | ANA-03, ANA-04, ANA-05 |
+| | Agent IA (configuration, journal des décisions, explications) | IA-AGT-* |
+| | Mes analyses | UI-09 |
+| **Apprendre** | Académie (parcours, leçons, exercices, quiz, scénarios, stratégies avancées, progression) | FOR-* |
+| | Arène (concours, défis, classements, badges) | FOR-06 |
+| **Risk Lab** (`ANALYST`, `ADMIN`) | Stress testing bancaire (banques, scénarios, modèles, résultats, questions XAI) | ST-*, XAI-ST-* |
+| | Actuariat (tarification, marges, sinistralité, provisionnement) | ACT-* |
+| **Administration** (`ADMIN`) | Utilisateurs & rôles · Données de marché & actualités · Contenus pédagogiques · Données IA · Modèles IA · Scénarios de marché · Scénarios de stress · Paramètres de simulation · Résultats · Statistiques · Supervision · Journal d'audit | ADM-*, SEC-07 |
+
+Écrans hors barre latérale : page d'accueil publique, connexion / inscription, profil (thème, Mode Découverte / Pro, palette daltonien, devise de référence, 2FA, export / suppression du compte), page `/design` (guide vivant du design system, utile en soutenance).
+
+---
+
+## 6. Règles des dashboards (lisibles par tout le monde)
+
+1. **Une question par dashboard**, écrite comme titre : « Comment va mon portefeuille ? », « Cette banque résiste-t-elle au scénario ? ».
+2. **Lecture du haut vers le bas** : 4 indicateurs clés maximum en haut, le graphique principal au centre, les détails en bas.
+3. **Carte d'indicateur** (`KpiCard`) : libellé simple, valeur, variation (signe + flèche + couleur), période, bulle ⓘ.
+4. **Chaque graphique** porte : titre, unité, période, source, badge de données, ligne « À retenir ». Légende directement sur les courbes quand c'est possible.
+5. **Le bon graphique pour la bonne question** :
+   - évolution dans le temps → ligne
+   - prix → chandeliers
+   - comparaison → barres horizontales triées
+   - composition → barres empilées ou treemap (jamais de camembert à plus de 5 parts)
+   - distribution (rendements, pertes) → histogramme
+   - corrélations, scénarios × indicateurs → carte de chaleur
+   - contributions XAI → waterfall ou barres divergentes
+6. **Couleurs sémantiques identiques partout** (gain, perte, alerte, info). La couleur n'est jamais le seul signal.
+7. **Tableaux** : chiffres alignés à droite en police mono, en-têtes fixes au défilement, tri, filtres, pagination, export CSV.
+8. **Tous les états sont dessinés** : chargement (squelettes), vide (explication + action proposée), erreur (message humain + « Réessayer »), données anciennes (badge avec l'heure).
+9. **Filtres globaux** en haut à droite (période, portefeuille, devise), mémorisés.
+10. **Zéro jargon non expliqué** en Mode Découverte.
+11. **Interdits** : 3D, axes tronqués trompeurs (les barres partent de 0), plus de 6 séries sur un graphique.
+
+---
+
+## 7. Composants du design system (`shared/ui`)
+
+`AppShell` · `Sidebar` · `TopBar` (horloge de séance, recherche d'actif `Ctrl+K`, notifications, profil) · `TickerBand` · `KpiCard` · `ChartCard` · `PriceChart` · `DataTable` · `OrderTicket` · `RiskLight` · `ExplainCard` · `InfoBubble` · `TakeawayLine` · `BeforeAfter` · `ScenarioEditor` (curseurs de chocs) · `ModelComparisonTable` · `JobProgress` · `ProgressRing` · `DataBadge` · `EmptyState` · `ErrorState` · `Skeleton` · `Toast` · `Modal` · `Tabs` · `Stepper` · `CommandPalette`.
+
+Chaque composant est montré sur la page `/design` avec ses variantes, dans les deux thèmes.
+
+---
+
+## 8. Accessibilité et mouvement
+
+- WCAG 2.2 AA ; navigation complète au clavier ; focus visible (anneau ambre) ; libellés ARIA sur les icônes et graphiques.
+- Zones cliquables d'au moins 40 × 40 px.
+- `prefers-reduced-motion` respecté : pas de défilement ni de flash.
+- Animations courtes (150–300 ms), uniquement pour aider à comprendre un changement.
+
+---
+
+## 9. Textes de l'interface
+
+- Vouvoiement, phrases courtes, vocabulaire simple.
+- Boutons = verbe d'action : « Passer l'ordre », « Lancer le stress test », « Comparer les modèles ».
+- Messages d'erreur = ce qui s'est passé + ce qu'il faut faire : « Liquidités insuffisantes : il vous manque 1 250,00 USD. Réduisez la quantité ou vendez une position. »
+- Chiffres au format `fr-FR`, devise toujours écrite.
+
+---
+
+## 10. Interdits « anti-template »
+
+- Dégradés violet / bleu génériques, effet verre partout, ombres lourdes.
+- Emojis à la place d'icônes (utiliser Lucide).
+- Cartes toutes identiques sans hiérarchie.
+- Lorem ipsum, texte gris sur fond gris.
+- Plus de 2 polices + la police mono.
+- Copier l'identité visuelle d'une marque existante.

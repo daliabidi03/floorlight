@@ -1,0 +1,136 @@
+# ADR-001 — Versions de la stack technique
+
+- **Statut :** accepté le 26/10/2026
+- **Date :** 26/10/2026 (versions relevées ce jour)
+- **Exigences concernées :** NFR-06, NFR-07, NFR-09 ; toute la stack de `CLAUDE.md` §4
+
+---
+
+## 1. Contexte
+
+`CLAUDE.md` §4 fixe les briques (React, Spring Boot, FastAPI, PostgreSQL, Redis, MLflow…) et demande de vérifier au démarrage les **dernières versions stables ou LTS** pour les figer ici.
+
+Méthode : API officielles (endoflife.date, Adoptium, api.spring.io, start.spring.io, Maven Central, PyPI, npm, Docker Hub, GHCR), puis contre-vérification des points critiques sur endoflife.date. Pour Python, une vraie résolution de dépendances (`uv pip compile`) a été lancée sur 3.12, 3.13, 3.14 et 3.15.
+
+Règle de choix : la version stable la plus récente **dont le support couvre toute l'année universitaire** (jusqu'à fin juillet 2027) et **compatible avec le reste de la stack**. Une version de moins d'une semaine n'est retenue que si c'est un correctif d'une branche déjà éprouvée.
+
+## 2. Écarts avec les documents initiaux du projet — validés
+
+| Document | Écrit | Proposé | Raison |
+|---|---|---|---|
+| `CLAUDE.md` §4 | « Spring Boot 3 » | **Spring Boot 4.1** | La branche 3.5 (dernière 3.x) n'a **plus de support open source depuis le 30/06/2026** : plus aucun correctif de sécurité gratuit. Boot 4.1 est supporté jusqu'au 31/07/2027. |
+| `PROMPTS.md` (prérequis) | « Python 3.12 » | **Python 3.14** | 3.12 ne reçoit plus que des correctifs de sécurité ; 3.14 est la version la plus récente supportée par **toutes** nos bibliothèques (torch, shap, chainladder…). 3.15 est exclue : pas de roue torch. |
+
+Java 21 est **conservé** comme l'impose `CLAUDE.md` (Temurin 21 supporté au moins jusqu'à fin 2029). Java 25 LTS serait possible (Boot 4.1 le supporte) mais n'apporte rien d'indispensable ici.
+
+Validé le 26/10/2026 : `CLAUDE.md` §4 et les prérequis de `PROMPTS.md` ont été mis à jour.
+
+**Règle de repli Python :** si une dépendance s'avère incompatible avec Python 3.14, on retient la version de Python la plus récente compatible avec **toutes** les dépendances, et on le consigne ici (section 6).
+
+## 3. Décision — versions figées
+
+### Environnement et outils
+
+| Outil | Version | Support | Remarque |
+|---|---|---|---|
+| JDK | **Eclipse Temurin 21** (LTS) — 21.0.13 publiée le 22/10/2026 ; Homebrew et Docker Hub diffusent encore 21.0.12, accepté | ≥ 31/12/2029 | Temurin plutôt qu'Oracle JDK (licence gratuite) |
+| Node.js | **26.x** (LTS à partir du 28/10/2026) | fin de vie 30/04/2029 | Node 24 est déjà en maintenance ; Node 26 est la dernière version de l'ancien calendrier |
+| Python | **3.14.10** | correctifs jusqu'au 01/10/2027 | |
+| uv (gestion Python) | **0.13.5** | — | installe, verrouille (`uv.lock`) et lance ; reproductibilité NFR-09 |
+| Maven | **3.9.16** (wrapper `mvnw`) | — | voir §4 (Maven ou Gradle) |
+| Task | **3.54.0** | — | `Taskfile.yml` multiplateforme |
+| Docker / Compose | 29.x / v5.x (installés) | — | |
+
+### Backend Java (`core-api`, `gateway`)
+
+| Composant | Version |
+|---|---|
+| Spring Boot | **4.1.2** (Spring Framework 7.0) |
+| Spring Cloud | **2025.1.4 « Oakwood »** — Gateway 5.0.4, starter `spring-cloud-starter-gateway-server-webflux` |
+| Spring Modulith | **2.1.2** |
+| springdoc-openapi | **3.2.0** |
+| Resilience4j | **2.4.0** (`resilience4j-spring-boot4`) — version alignée explicitement (le BOM Spring Cloud tire encore 2.3.0) |
+| Flyway · JUnit Jupiter · Testcontainers | versions **gérées par Boot 4.1.2** : 12.4.0 · 6.0.3 · 2.0.5 |
+| ArchUnit | **1.5.1** |
+| Spotless (`spotless-maven-plugin`) | **3.10.4** |
+
+Pourquoi la variante **WebFlux** du gateway : c'est celle qui documente le routage WebSocket (`/ws/**`) et le rate limiting adossé à Redis (`RequestRateLimiter`).
+
+### Services Python (`market-engine`, `ai-service`, `risk-lab`)
+
+| Domaine | Paquets |
+|---|---|
+| API | FastAPI **0.162.0** · Pydantic **2.14.1** · uvicorn **0.54.0** |
+| Base | SQLAlchemy **2.1.6** · Alembic **1.20.1** |
+| Calcul | NumPy **2.5.4** · pandas **3.1.0** · SciPy **1.18.1** · statsmodels **0.15.0** |
+| ML | scikit-learn **1.9.1** · `xgboost-cpu` **3.4.1** · torch **2.14.1+cpu** (index `download.pytorch.org/whl/cpu`) |
+| RL | Gymnasium **1.4.0** · Stable-Baselines3 **2.9.2** |
+| NLP | transformers **5.21.0** (FinBERT) |
+| XAI | shap **0.54.1** · lime **0.2.0.1** |
+| Actuariat | chainladder **0.10.1** |
+| MLOps | mlflow **3.17.2** |
+| Qualité | pytest **9.1.1** · hypothesis **6.170.12** · Ruff **0.17.2** · mypy **2.4.0** |
+
+Les versions exactes de toutes les dépendances (y compris indirectes) sont figées dans `uv.lock` de chaque service.
+
+### Frontend (`apps/web`)
+
+| Domaine | Paquets |
+|---|---|
+| Base | React **19.3.1** · Vite **8.3.5** + `@vitejs/plugin-react` 6.1.2 · TypeScript **6.0.3** |
+| Navigation et données | React Router **8.5.0** · TanStack Query **5.105.0** · Zustand **5.0.16** |
+| Formulaires | react-hook-form **7.91.0** · `@hookform/resolvers` 6.0.0 · zod **4.6.7** |
+| Interface | Tailwind CSS **4.3.3** (`@tailwindcss/vite`) · `radix-ui` **1.8.1** · lucide-react **1.61.0** |
+| Graphiques | lightweight-charts **5.2.1** · echarts **6.1.0** |
+| Client API | **orval 8.45.0** : génère depuis OpenAPI les hooks TanStack Query, les schémas zod et les mocks de test |
+| Qualité | Vitest **5.0.5** · Testing Library React 16.3.3 · jest-dom 7.0.1 · Playwright **1.64.1** · ESLint **10.13.0** + typescript-eslint 8.72.1 · Prettier **3.9.10** |
+
+Pourquoi TypeScript **6.0.3** et pas 7.0 : TypeScript 7 (nouveau compilateur en Go) ne fournit pas encore l'API utilisée par typescript-eslint, qui n'accepte que TypeScript < 6.1.
+
+**Attribution TradingView** (licence Apache-2.0 de lightweight-charts) : on garde le logo TradingView affiché par défaut sur les graphiques de prix (`attributionLogo: true`) et on ajoute la mention de la NOTICE sur la page « À propos ».
+
+### Infrastructure (images Docker)
+
+| Image | Tag | Support |
+|---|---|---|
+| PostgreSQL | `postgres:18.6-alpine` | jusqu'au 14/11/2030 ; fournit `uuidv7()` |
+| Redis | `redis:8.10.3-alpine` | licence AGPLv3 (libre, sans contrainte pour un usage non modifié) ; alternative Valkey 9.1 (BSD) notée |
+| MLflow | `ghcr.io/mlflow/mlflow:v3.17.2` | |
+| Mailpit | `axllent/mailpit:v1.32.0` | |
+| Prometheus | `prom/prometheus:v3.13.5` | **LTS** jusqu'au 31/07/2027 |
+| Grafana | `grafana/grafana:13.2.4` | |
+| Base Java | `eclipse-temurin:21-jre` (tag figé à la Phase 1) | |
+| Base Python | `python:3.14-slim` (tag figé à la Phase 1) | |
+| Base Node | `node:26-alpine` | |
+
+## 4. Maven ou Gradle
+
+| | Maven 3.9 | Gradle 9.8 |
+|---|---|---|
+| Lisibilité | `pom.xml` déclaratif, verbeux mais sans code | script Kotlin, plus court mais plus libre |
+| Habitude des étudiants | outil vu en cours de Spring Boot | moins courant |
+| Vitesse | correcte | plus rapide (cache, build incrémental) |
+
+**Choix : Maven** (wrapper `mvnw`, multi-modules `gateway` + `core-api`), pour que chaque membre de l'équipe lise la configuration sans apprendre un langage de build.
+
+## 5. Politique de mise à jour
+
+- Toutes les versions sont figées : `pom.xml` (BOM Boot et Cloud), `uv.lock`, `package-lock.json`, tags Docker exacts.
+- Dependabot (GitHub) propose chaque semaine les correctifs ; une montée de version **mineure** ou **majeure** passe par un nouvel ADR.
+- Boot 4.2 sort le 30/11/2026 : montée possible début 2027 quand Spring Cloud 2026.0 sera stable, **non obligatoire** (4.1 couvre l'année).
+
+## 6. Risques connus
+
+| Risque | Parade |
+|---|---|
+| `lime` n'est plus maintenu (dernière version 2020) | il s'installe en 3.14 ; LIME reste un complément de SHAP (CLAUDE.md §4), on l'isole dans un adaptateur remplaçable |
+| Stable-Baselines3 testé officiellement jusqu'à Python 3.13 | pur Python, s'installe en 3.14 ; test d'entraînement court dans la CI |
+| Images Python lourdes (CUDA tiré par défaut par torch et xgboost) | index CPU de PyTorch et `xgboost-cpu`, images multi-stage |
+| Le BOM Spring Cloud tire Resilience4j 2.3.0 | version 2.4.0 forcée dans le `pom.xml` parent |
+| Node 26 n'est LTS qu'à partir du 28/10/2026 | aucun impact pratique (2 jours) |
+| Docker Desktop limité à ~8 Go de mémoire | passer à 10–12 Go (la machine en a 24) |
+
+## 7. Conséquences
+
+- Phase 1 initialise chaque projet avec exactement ces versions.
+- Toute nouvelle dépendance est ajoutée à cet ADR (ou à un nouvel ADR si elle change un choix).

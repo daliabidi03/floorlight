@@ -1,0 +1,360 @@
+# Cahier des charges structuré — Floorlight (Simulateur de Salle de Marché)
+
+> Transcription exhaustive du sujet officiel (`docs/00-cahier-des-charges-original.pdf`), découpée en exigences identifiées. **Rien n'a été retiré.**
+> La section du PDF est indiquée entre crochets. Les **critères d'acceptation**, les **précisions techniques**, les fonctionnalités originales `EXT-*` et les exigences non fonctionnelles `NFR-*` sont des ajouts de l'équipe, signalés comme tels.
+>
+> **Toutes les exigences sont obligatoires**, y compris celles que le sujet formule au conditionnel (« pourra », « pourront ») : l'objectif est un projet complet (décision du 26/10/2026).
+>
+> Statuts dans la matrice : ⬜ à faire · 🟨 en cours · ✅ fait et testé.
+
+---
+
+## 0. Contexte [§1 Introduction + N.B.]
+
+- **CTX-01** — Le client est un expert financier. La plateforme s'adresse à **ses collaborateurs et à ses clients**.
+  *Acceptation :* les rôles et les parcours couvrent ces deux publics (comptes internes et comptes clients, gérés par l'administrateur).
+- **CTX-02** — Les utilisateurs sont **de nouveaux traders ou des traders professionnels**.
+  *Acceptation :* deux niveaux d'interface, « Mode Découverte » (guidé, vocabulaire expliqué) et « Mode Pro » (dense, rapide), choisis dans le profil (voir EXT-08).
+- **CTX-03** — Le simulateur permet de **comprendre ET de pratiquer** les opérations et les mécanismes de trading et d'investissement.
+  *Acceptation :* chaque mécanisme pratiqué dans le simulateur est relié à une explication dans l'Académie, et inversement.
+- **CTX-04** — Environnement interactif permettant de **simuler des opérations financières, d'analyser les marchés, de gérer des portefeuilles virtuels et d'évaluer les risques** des décisions d'investissement.
+  *Acceptation :* couvert par TRD, ANA, RSK, UI.
+- **CTX-05** — Une composante d'**intelligence artificielle** améliore les capacités d'**analyse, de prédiction et d'aide à la décision**.
+  *Acceptation :* couvert par IA, ST, XAI, ACT.
+- **CTX-06** — **N.B.** : le document peut être ajusté et accueillir de nouvelles idées et fonctionnalités proposées par l'équipe.
+  *Acceptation :* fonctionnalités originales listées en section 12 (`EXT-*`), présentées comme valeur ajoutée lors de la soutenance.
+
+---
+
+## 1. Objectifs du projet [§2]
+
+| ID | Objectif (sujet) | Réalisé par |
+|---|---|---|
+| **OBJ-01** | Créer une expérience interactive et pédagogique pour que les nouveaux utilisateurs apprennent le trading et l'investissement | FOR-*, UI-01, CTX-02, EXT-08 |
+| **OBJ-02** | S'exercer à la négociation d'actifs financiers : **actions, obligations, matières premières et devises** | TRD-01 à TRD-05 |
+| **OBJ-03** | Informations en temps réel : **cotations, graphiques et actualités** | UI-06, UI-07 |
+| **OBJ-04** | Construire et gérer un **portefeuille virtuel** | TRD-04, UI-03 |
+| **OBJ-05** | Outils d'**analyse technique et fondamentale** | ANA-01, ANA-02 |
+| **OBJ-06** | Évaluation et gestion des risques **avant et après** les transactions | RSK-01 à RSK-04 |
+| **OBJ-07** | IA pour **analyses, prédictions et recommandations** | IA-* |
+| **OBJ-08** | Module d'**AI Stress Testing** : résilience des établissements bancaires face à des scénarios économiques et financiers défavorables | ST-* |
+| **OBJ-09** | Stress Testing appliqué aux **banques conventionnelles et non conventionnelles** | ST-BNK-* |
+| **OBJ-10** | Techniques d'**Explainable AI (XAI)** pour rendre les résultats des modèles interprétables et compréhensibles | XAI-* |
+
+---
+
+## 2. Interface utilisateur [§3.1]
+
+- **UI-01** — Interface **conviviale et intuitive**.
+  *Acceptation :* respect de `docs/02-design-et-ux.md` ; les 5 tâches clés (passer un ordre, voir son portefeuille, lancer un backtest, suivre une leçon, lancer un stress test) se font en 3 clics maximum depuis le tableau de bord ; un utilisateur novice réussit chacune sans aide (test avec 3 personnes hors équipe, résultats notés).
+- **UI-02** — **Tableau de bord personnalisé** pour chaque utilisateur.
+  *Acceptation :* widgets ajoutables, retirables et réorganisables (glisser-déposer) ; disposition sauvegardée par utilisateur ; disposition par défaut différente selon le rôle.
+- **UI-03** — **Suivi du portefeuille virtuel** de chaque utilisateur.
+  *Acceptation :* valeur totale, liquidités, valeur investie, répartition par classe d'actif et par devise, mise à jour en temps réel.
+- **UI-04** — Affichage des **positions ouvertes et fermées**.
+  *Acceptation :* deux onglets ; ouvertes : quantité, prix moyen, prix actuel, P&L latent (montant et %), stop-loss / take-profit ; fermées : dates, prix d'entrée et de sortie, P&L réalisé, durée de détention.
+- **UI-05** — Affichage des **performances du portefeuille**.
+  *Acceptation :* courbe de valeur, rendement sur période (1J, 1S, 1M, 3M, 1A, depuis le début), P&L réalisé et latent, comparaison à un indice de référence.
+- **UI-06** — Accès à des **informations économiques et financières en temps réel**.
+  *Acceptation :* cotations en direct (WebSocket), fil d'actualités financières, indicateurs macroéconomiques (taux directeurs, inflation, chômage, PIB) avec date de mise à jour et source.
+- **UI-07** — **Visualisation graphique** des données financières.
+  *Acceptation :* graphiques en chandeliers et en ligne, plusieurs unités de temps (1 min à 1 mois), zoom, superposition d'indicateurs, volumes.
+- **UI-08** — Affichage des **indicateurs de performance et de risque**.
+  *Acceptation :* au minimum rendement, volatilité, Sharpe, max drawdown, VaR, exposition, avec bulle d'explication sur chacun.
+- **UI-09** — Espace pour consulter les **résultats des simulations et des analyses des modèles d'IA**.
+  *Acceptation :* écran « Mes analyses » listant backtests, prédictions, décisions de l'agent, stress tests, études actuarielles ; chaque résultat est rouvrable, comparable et exportable (CSV ou PDF).
+
+---
+
+## 3. Trading et investissement [§3.2]
+
+Le simulateur permet de réaliser des **opérations virtuelles sur différents marchés financiers**.
+
+### 3.1 Opérations
+
+- **TRD-01** — Passer des **ordres d'achat et de vente** sur une **variété d'actifs financiers**.
+  *Acceptation :* les 4 classes (actions, obligations, matières premières, devises) sont disponibles, avec plusieurs instruments par classe, cotés sur **plusieurs places de cotation** (au moins 3, chacune avec son fuseau horaire et ses horaires de séance, ex. une place européenne, une place américaine, le marché des devises) ; types d'ordres : au marché, à cours limité, stop, stop-limite ; durée de validité (jour, jusqu'à annulation) ; modification et annulation des ordres en attente.
+- **TRD-02** — **Simulation de l'exécution** des ordres.
+  *Acceptation :* modèle d'exécution réaliste et paramétrable : spread acheteur/vendeur, frais de courtage, slippage selon la taille de l'ordre et la liquidité, horaires de séance par marché, exécution partielle possible ; chaque exécution est enregistrée avec prix, quantité, frais et horodatage.
+- **TRD-03** — **Suivi des positions et des transactions**.
+  *Acceptation :* positions et transactions mises à jour en temps réel après chaque exécution, y compris celles déclenchées automatiquement (stop-loss, take-profit, ordres limites).
+- **TRD-04** — **Gestion d'un portefeuille virtuel**.
+  *Acceptation :* capital initial configurable, liquidités, devise de référence, conversions de devises tracées, plusieurs portefeuilles par utilisateur (ex. un par stratégie ou par concours), réinitialisation.
+- **TRD-05** — Consultation de l'**historique des transactions**.
+  *Acceptation :* liste filtrable (dates, actif, sens, type), triable, paginée, exportable en CSV.
+
+### 3.2 Gestion du risque
+
+- **RSK-01** — Logique d'**évaluation du risque avant chaque transaction**.
+  *Acceptation :* avant confirmation de tout ordre, une carte « feu de risque » affiche un score 0–100, l'impact sur la VaR et sur l'exposition (avant → après) et 3 raisons en langage simple ; ordre **bloqué** si une limite est violée (liquidités, exposition maximale, concentration), avec explication.
+- **RSK-02** — **Indicateurs de risque** d'une position ou d'un portefeuille.
+  *Acceptation :* volatilité, VaR (historique, paramétrique, Monte Carlo), CVaR / Expected Shortfall, bêta, ratio de Sharpe, ratio de Sortino, max drawdown, exposition, concentration (indice HHI), matrice de corrélation ; pour les obligations : duration et sensibilité aux taux.
+- **RSK-03** — **Mécanismes de gestion de portefeuille** : stop-loss, take-profit, gestion de l'exposition, diversification, etc.
+  *Acceptation :* stop-loss et take-profit attachés à une position ou à un ordre, déclenchés automatiquement ; stop suiveur ; limites d'exposition configurables (par actif, par classe, par devise) ; score de diversification avec alertes et suggestions.
+- **RSK-04** — Évaluation du risque **après** la transaction (issu de OBJ-06).
+  *Acceptation :* après exécution, vue « avant / après » des indicateurs du portefeuille ; alertes si un seuil est dépassé par l'évolution du marché.
+
+### 3.3 Analyse financière
+
+- **ANA-01** — Outils d'**analyse technique**.
+  *Acceptation :* moyennes mobiles (SMA, EMA), RSI, MACD, bandes de Bollinger, ATR, volumes, superposables au graphique, chacun avec une bulle d'explication.
+- **ANA-02** — Outils d'**analyse fondamentale**.
+  *Acceptation :* fiche par instrument : actions (chiffre d'affaires, bénéfice, BPA, PER, dividende, endettement) ; obligations (coupon, maturité, rendement actuariel, notation) ; devises (taux directeurs, inflation des deux pays) ; matières premières (facteurs d'offre et de demande) ; source et date affichées.
+- **ANA-03** — Accès à des **données historiques** pour des analyses rétrospectives, notamment le **backtesting**.
+  *Acceptation :* au moins 5 ans d'historique journalier pour les instruments principaux (réel si disponible, sinon simulé et étiqueté) ; moteur de backtesting sans biais d'anticipation, avec le même modèle de frais que TRD-02.
+- **ANA-04** — **Tester différentes stratégies** d'investissement.
+  *Acceptation :* bibliothèque de stratégies (buy & hold, croisement de moyennes mobiles, RSI, momentum, retour à la moyenne) + constructeur de stratégie sans code (conditions d'entrée et de sortie à partir d'indicateurs) ; paramètres modifiables.
+- **ANA-05** — **Comparer les performances** de plusieurs stratégies.
+  *Acceptation :* au moins 4 stratégies comparées côte à côte : courbes superposées, tableau de métriques (rendement, volatilité, Sharpe, max drawdown, nombre de transactions, frais payés).
+
+---
+
+## 4. Formation et apprentissage [§3.3]
+
+- **FOR-00** — Le simulateur constitue un **outil pédagogique** pour se familiariser avec les marchés financiers.
+- **FOR-01** — **Modules de formation interactifs** sur les concepts de trading et d'investissement.
+  *Acceptation :* parcours Débutant, Intermédiaire, Avancé ; leçons courtes avec schémas interactifs et lien direct « essayer dans le simulateur ».
+- **FOR-02** — **Explications sur les différents types d'actifs** financiers.
+  *Acceptation :* une fiche complète par classe (actions, obligations, matières premières, devises) : définition, fonctionnement, risques, exemple chiffré.
+- **FOR-03** — **Exercices pratiques**.
+  *Acceptation :* exercices réalisés dans le simulateur (ex. « place un stop-loss à −5 % ») et corrigés automatiquement avec explication.
+- **FOR-04** — **Simulateurs de stratégies de trading avancées**.
+  *Acceptation :* stratégies sur options (call couvert, straddle, spreads) avec diagramme de gain/perte et prix Black-Scholes, couverture (hedging), trading de paires.
+- **FOR-05** — **Scénarios de marché** plaçant l'utilisateur dans différentes situations.
+  *Acceptation :* au moins 5 scénarios jouables (krach, hausse brutale des taux, bulle, flash crash, crise de liquidité) avec objectif, durée et débriefing.
+- **FOR-06** — **Concours et défis** pour encourager l'engagement.
+  *Acceptation :* concours avec portefeuille dédié, dates, règles et classement ajusté au risque (pas seulement le rendement brut) ; défis individuels ; badges.
+- **FOR-07** — **Indicateurs de suivi de la progression**.
+  *Acceptation :* progression par parcours, scores aux quiz, compétences acquises, historique d'activité.
+- **FOR-08** — **Évaluations et quiz** pour vérifier les connaissances.
+  *Acceptation :* quiz par leçon (au moins 5 questions avec explication de la bonne réponse) et évaluation de fin de parcours.
+
+---
+
+## 5. Intelligence artificielle [§3.4]
+
+- **IA-00** — Fonctionnalités IA offrant **analyse avancée, automatisation et prédiction**.
+
+### 5.1 Prédiction et analyse des marchés [§3.4.1]
+
+- **IA-PRD-01** — **Prédictions des tendances** du marché à partir de données en temps réel et historiques.
+  *Acceptation :* au moins 3 modèles comparés (référence naïve ou ARIMA, XGBoost, LSTM) en validation walk-forward ; prédiction affichée avec intervalle d'incertitude et explication XAI.
+- **IA-PRD-02** — **Recommandations automatiques** pour optimiser les portefeuilles virtuels, basées sur l'apprentissage automatique.
+  *Acceptation :* propositions de rééquilibrage (Markowitz, parité de risque, rendements attendus estimés par ML) avec gain attendu en rendement et en risque, explication, et application en un clic après confirmation.
+- **IA-PRD-03** — **Identifier des tendances et des anomalies** dans les données financières.
+  *Acceptation :* détection de régimes de marché et d'anomalies (Isolation Forest, z-score) ; alertes visibles sur le graphique.
+- **IA-PRD-04** — Modèles de ML pour **analyser les performances et les risques des différents actifs**.
+  *Acceptation :* score de risque et de performance attendue par actif, avec explication.
+
+### 5.2 Agent intelligent de trading [§3.4.2]
+
+- **IA-AGT-01** — Agent utilisant des **algorithmes avancés d'IA** pour prendre des **décisions d'achat ou de vente** afin d'optimiser les rendements.
+  *Acceptation :* apprentissage par renforcement (au moins PPO et DQN) dans un environnement utilisant le même modèle d'exécution que TRD-02 ; récompense ajustée au risque.
+- **IA-AGT-02** — L'agent **analyse les données historiques et les informations disponibles** sur le marché.
+  *Acceptation :* état = prix, indicateurs techniques, sentiment, position courante.
+- **IA-AGT-03** — L'agent **propose des stratégies adaptées aux conditions** du marché.
+  *Acceptation :* détection du régime (tendance haussière, baissière, volatile) et stratégie recommandée par régime.
+- **IA-AGT-04** — Les décisions de l'agent peuvent être **analysées et évaluées par l'utilisateur**.
+  *Acceptation :* journal de chaque décision (date, état, action, confiance, explication XAI) ; comparaison aux références (buy & hold, croisement de moyennes) ; métriques de performance.
+
+### 5.3 Analyse des sentiments [§3.4.3]
+
+- **IA-SNT-01** — Analyse automatique des **sentiments du marché à partir des actualités financières**.
+  *Acceptation :* score positif / négatif / neutre par article et agrégé par actif et par jour (modèle FinBERT ou équivalent) ; traitement des actualités en français précisé dans un ADR.
+- **IA-SNT-02** — **Identifier les tendances émergentes**.
+  *Acceptation :* thèmes en hausse (regroupement de mots-clés ou de sujets) et évolution du sentiment dans le temps.
+- **IA-SNT-03** — **Intégrer** le sentiment aux modèles de prédiction et d'aide à la décision.
+  *Acceptation :* sentiment utilisé comme variable par IA-PRD-01 et IA-AGT ; comparaison « avec / sans sentiment » affichée.
+
+---
+
+## 6. AI Stress Testing des établissements bancaires [§3.5]
+
+- **ST-00** — Utiliser l'IA pour réaliser des stress tests sur des banques, afin d'**évaluer leur capacité de résistance** face à des situations économiques et financières défavorables.
+
+### 6.1 Génération de scénarios de stress [§3.5.1]
+
+- **ST-SCN-01** — **Définir** des scénarios défavorables.
+  *Acceptation :* éditeur de scénario (curseurs par variable macroéconomique et financière, horizon 1 à 3 ans, trajectoire année par année) ; scénarios enregistrables.
+- **ST-SCN-02** — **Générer** des scénarios défavorables.
+  *Acceptation :* génération automatique (Monte Carlo avec corrélations historiques ou copules, scénarios historiques comme 2008, COVID-19, hausse des taux de 2022, et stress test inversé : trouver le scénario plausible qui fait passer la banque sous un seuil).
+- **ST-SCN-03** — Scénario : **augmentation importante des taux d'intérêt**.
+- **ST-SCN-04** — Scénario : **baisse importante des marchés financiers**.
+- **ST-SCN-05** — Scénario : **augmentation du chômage**.
+- **ST-SCN-06** — Scénario : **récession économique**.
+- **ST-SCN-07** — Scénario : **augmentation du taux de défaut des emprunteurs**.
+- **ST-SCN-08** — Scénario : **dégradation de la qualité des actifs**.
+- **ST-SCN-09** — Scénario : **baisse importante des revenus**.
+- **ST-SCN-10** — Scénario : **chocs simultanés sur plusieurs facteurs** économiques.
+  *Acceptation (ST-SCN-03 à 10) :* chacun existe en modèle prédéfini, modifiable, et peut être combiné aux autres.
+- **ST-SCN-11** — L'IA **identifie les scénarios pertinents** et **analyse leurs conséquences** potentielles.
+  *Acceptation :* classement des scénarios par sévérité et plausibilité pour une banque donnée, avec résumé des conséquences.
+
+### 6.2 Banques conventionnelles et non conventionnelles [§3.5.2]
+
+- **ST-BNK-01** — Deux catégories d'établissements : **banques conventionnelles** et **banques non conventionnelles**.
+  *Acceptation :* le type est un attribut de chaque banque ; « non conventionnelle » désigne une « banque islamique » (décision de l'équipe du 26/10/2026, l'encadrant laissant le choix libre ; consignée dans l'ADR-003).
+- **ST-BNK-02** — **Analyse comparative** de leur comportement face aux différents scénarios.
+  *Acceptation :* même scénario appliqué aux deux catégories, résultats côte à côte.
+- **ST-BNK-03** — Prendre en compte les **spécificités des modèles bancaires** pour évaluer l'impact des chocs sur leurs **indicateurs financiers et de risque**.
+  *Précision technique :* conventionnelle → revenus d'intérêts, sensibilité directe aux taux, portefeuille obligataire ; islamique → financements Murabaha, Ijara, Musharaka, Moudaraba, comptes d'investissement participatifs (partage des pertes), sukuk, absence d'intérêt, risque commercial déplacé, concentration sectorielle. Référence méthodologique : principes de stress testing de l'IFSB pour les institutions financières islamiques.
+  *Acceptation :* ces mécanismes sont modélisés et documentés dans `docs/formules.md`.
+
+### 6.3 Modèles d'IA pour le stress testing [§3.5.3]
+
+Modèles de Machine Learning et/ou de Deep Learning pour :
+
+- **ST-MDL-01** — **Prédire l'évolution** de certains indicateurs financiers.
+  *Acceptation :* au minimum ratio de solvabilité, ratio de créances douteuses (NPL), coût du risque, ROA, ROE, marge nette d'intérêt ou de profit, ratio de liquidité, année par année sur l'horizon du scénario.
+- **ST-MDL-02** — **Identifier les facteurs** ayant le plus d'impact sur la situation financière de la banque.
+- **ST-MDL-03** — **Estimer les pertes potentielles**.
+  *Acceptation :* pertes de crédit, pertes de marché, baisse de revenus, et impact sur les fonds propres.
+- **ST-MDL-04** — **Détecter les situations de vulnérabilité**.
+  *Acceptation :* zones verte / orange / rouge selon des seuils réglementaires paramétrables par l'administrateur, avec alertes.
+- **ST-MDL-05** — **Évaluer la résilience** des établissements bancaires.
+  *Acceptation :* score de résilience, besoin en capital, nombre de périodes avant franchissement d'un seuil.
+- **ST-MDL-06** — **Comparer différents scénarios** de stress.
+- **ST-MDL-07** — **Comparer plusieurs modèles** pour identifier les approches les plus performantes.
+  *Acceptation :* au moins 3 familles (régression linéaire ou de panel en référence, Random Forest ou XGBoost, réseau de neurones ou LSTM), métriques (RMSE, MAE, R²) et validation sur une crise historique ; tableau comparatif dans l'interface et dans MLflow.
+
+### 6.4 Analyse des résultats [§3.5.4]
+
+Présentation des résultats sous forme de :
+
+- **ST-RES-01** — **Tableaux de bord**.
+- **ST-RES-02** — **Graphiques**.
+- **ST-RES-03** — **Indicateurs de risque**.
+- **ST-RES-04** — **Évolution des performances avant et après** le scénario de stress.
+- **ST-RES-05** — **Comparaison entre différents scénarios**.
+- **ST-RES-06** — **Comparaison entre banques conventionnelles et non conventionnelles**.
+- **ST-RES-07** — L'utilisateur **visualise clairement l'impact de chaque scénario sur les indicateurs étudiés**.
+  *Acceptation (ST-RES-01 à 07) :* écran de résultats avec vue « avant / après », trajectoires par indicateur, carte de chaleur scénarios × indicateurs, comparaison par type de banque, ligne « À retenir » sous chaque graphique, export PDF.
+
+---
+
+## 7. Explainable AI (XAI) [§3.6]
+
+- **XAI-00** — Permettre de comprendre **pourquoi un modèle d'IA produit une prédiction ou une évaluation de risque donnée**.
+  *Acceptation :* s'applique à **tous** les modèles de la plateforme : prédiction, recommandations, agent, anomalies, stress testing, actuariat.
+
+### 7.1 Interprétation des prédictions [§3.6.1]
+
+- **XAI-INT-01** — Les **variables ayant le plus contribué** à une prédiction.
+- **XAI-INT-02** — Le **sens de leur contribution** (augmente ou diminue le résultat).
+- **XAI-INT-03** — Les **facteurs expliquant une augmentation ou une diminution du risque**.
+- **XAI-INT-04** — Les **principales caractéristiques ayant influencé la décision** du modèle.
+  *Acceptation (XAI-INT) :* SHAP (et LIME en complément) calculés pour chaque prédiction affichée, avec une phrase d'explication en français simple.
+
+### 7.2 Explication des stress tests [§3.6.2]
+
+- **XAI-ST-01** — Les techniques XAI expliquent **les résultats du stress testing**.
+- **XAI-ST-02** — Quels facteurs ont le plus contribué à **l'augmentation du risque** ?
+- **XAI-ST-03** — Pourquoi **une banque est-elle plus vulnérable** à un scénario donné ?
+- **XAI-ST-04** — Quels **indicateurs ont le plus influencé la prédiction des pertes** ?
+- **XAI-ST-05** — Pourquoi **deux banques réagissent-elles différemment** au même scénario ?
+- **XAI-ST-06** — Quels facteurs expliquent la **différence entre une banque conventionnelle et une banque non conventionnelle** ?
+  *Acceptation (XAI-ST-02 à 06) :* panneau « Questions » dans les résultats : chaque question est une carte avec une réponse en une phrase et le graphique qui la justifie.
+
+### 7.3 Visualisation des explications [§3.6.3]
+
+- **XAI-VIS-01** — **Graphiques d'importance des variables**.
+- **XAI-VIS-02** — **Visualisations des contributions** des variables (ex. waterfall SHAP).
+- **XAI-VIS-03** — **Tableaux explicatifs**.
+- **XAI-VIS-04** — **Comparaisons entre scénarios**.
+- **XAI-VIS-05** — **Explications locales et/ou globales** des modèles.
+  *Acceptation (XAI-VIS) :* composant réutilisable `ExplainCard` avec bascule « cette prédiction » (local) / « le modèle en général » (global).
+
+---
+
+## 8. Module d'actuariat [§3.7]
+
+- **ACT-00** — Module permettant de **modéliser des produits d'assurance** et de **simuler les différents aspects de la gestion des risques**.
+  *Acceptation :* l'utilisateur **crée et modifie un produit d'assurance** (branche, garanties, franchise, plafond, chargements de frais et de bénéfice, devise), réutilisé par ACT-01 à ACT-03 ; simulation Monte Carlo de la charge totale de sinistres (fréquence × sévérité) et probabilité de ruine pour ce produit.
+- **ACT-01** — Les utilisateurs **créent des modèles prédictifs** pour **estimer les primes d'assurance** selon les caractéristiques des assurés et des risques sous-jacents.
+  *Acceptation :* l'utilisateur choisit les variables et l'algorithme (GLM Poisson pour la fréquence, Gamma pour le coût moyen, Tweedie, gradient boosting), entraîne, voit les métriques (déviance, courbe de Lorenz / Gini), compare et enregistre ; calcul prime pure = fréquence × coût moyen, puis prime commerciale avec chargements ; calculateur de prime pour un profil d'assuré, expliqué par XAI. Jeu de données : freMTPL2 (OpenML) ou équivalent documenté.
+- **ACT-02** — **Prédire les marges de prime** : différence entre primes collectées et sinistres attendus, pour évaluer la **rentabilité** des produits.
+  *Acceptation :* marge et ratio sinistres/primes par produit et par segment ; simulation « et si » (changement de tarif, de franchise).
+- **ACT-03** — Modéliser les **conditions de survenance de sinistres** : **probabilité** qu'un sinistre survienne selon les paramètres du contrat.
+  *Acceptation :* modèle de classification (régression logistique, gradient boosting) avec courbe de calibration ; probabilité affichée pour un contrat donné, expliquée par XAI.
+- **ACT-04** — Estimer le **montant des indemnisations (provisionnement des sinistres)** : l'argent à rembourser aux assurés.
+  *Acceptation :* triangles de développement, Chain-Ladder, Mack (incertitude), Bornhuetter-Ferguson, montant IBNR et provision totale ; approche ML optionnelle comparée.
+
+---
+
+## 9. Sécurité et confidentialité [§4]
+
+- **SEC-00** — La sécurité des données des utilisateurs est **une priorité**.
+- **SEC-01** — **Authentification sécurisée** des comptes.
+  *Acceptation :* inscription, vérification d'e-mail, connexion, mot de passe oublié, JWT + refresh rotatif, verrouillage après échecs, politique de mot de passe, 2FA TOTP optionnelle.
+- **SEC-02** — **Gestion des rôles et des autorisations**.
+  *Acceptation :* rôles `ADMIN`, `INSTRUCTOR`, `ANALYST`, `TRADER` et permissions fines, vérifiés côté serveur ; tests prouvant chaque refus d'accès.
+- **SEC-03** — **Chiffrement des données sensibles**.
+  *Acceptation :* HTTPS, mots de passe hachés (Argon2id ou BCrypt), champs sensibles chiffrés en AES-GCM, clés hors du code.
+- **SEC-04** — **Gestion sécurisée des données financières**.
+  *Acceptation :* transactions atomiques, verrouillage contre les doubles exécutions, clé d'idempotence sur les ordres, montants en décimal exact, aucune modification d'une transaction passée.
+- **SEC-05** — **Protection des données utilisateurs**.
+  *Acceptation :* minimisation des données collectées, export et suppression de son compte par l'utilisateur, aucune donnée personnelle dans les logs.
+- **SEC-06** — **Sécurisation des accès** aux différentes fonctionnalités.
+  *Acceptation :* chaque route, endpoint et événement WebSocket protégé par rôle et permission ; rate limiting ; validation de toutes les entrées.
+- **SEC-07** — **Traçabilité des opérations importantes**.
+  *Acceptation :* journal d'audit en ajout seul, chaîné par hash, consultable et filtrable par l'administrateur, avec vérification d'intégrité (voir EXT-07).
+
+---
+
+## 10. Administration et gestion [§5]
+
+L'administrateur gère efficacement :
+
+- **ADM-01** — Les **comptes utilisateurs et leurs autorisations**.
+- **ADM-02** — Les **données du marché et les actualités**.
+- **ADM-03** — Les **modules de formation et les contenus pédagogiques**.
+- **ADM-04** — Les **données utilisées par les modèles d'IA**.
+- **ADM-05** — Les **scénarios de stress testing**.
+- **ADM-06** — Les **paramètres des simulations**.
+- **ADM-07** — Les **modèles d'IA** utilisés par la plateforme.
+- **ADM-08** — Les **résultats des simulations**.
+- **ADM-09** — Les **utilisateurs et leurs performances**.
+- **ADM-10** — Les différents **scénarios de marché**.
+- **ADM-11** — Consulter les **statistiques globales** de la plateforme.
+- **ADM-12** — **Superviser le fonctionnement** de la plateforme.
+  *Acceptation (ADM) :* console d'administration avec un écran par élément (liste, recherche, création, modification, archivage) ; modèles IA : versions, métriques, activation, ré-entraînement ; statistiques : utilisateurs actifs, ordres, concours, usage des modules ; supervision : état des services, erreurs, latence (Grafana) ; chaque action d'administration est auditée.
+
+---
+
+## 11. Benchmark des simulateurs existants [fin du sujet]
+
+- **REF-01** — Se familiariser avec les salles de marché et les simulateurs en s'inscrivant à l'un des simulateurs recommandés.
+  - En français : goldenboys.fr · boursematch.com · fun-trades.com · traderon-line.com · nettrader.fr · jeudebourse.com · bourse-academie.com
+  - En anglais : stocktrak.com · virtualtrader.co.uk · vivatrader.com · marketwatch.com/game · howthemarketworks.com · optionshouse.com/virtual · weseed.com · nobletrading.com
+  *Acceptation :* `docs/benchmark.md` : pour chaque site, accessible ou non à ce jour, fonctionnalités, points forts, points faibles, ce que notre plateforme fait mieux ; si un site est fermé, le noter et ajouter une alternative actuelle. **Inscription effective sur au moins un simulateur actif**, avec date, captures d'écran (`docs/benchmark/`) et observations consignées dans `docs/benchmark.md`.
+
+---
+
+## 12. Fonctionnalités originales (ajouts de l'équipe — N.B. du sujet)
+
+À construire **après** la couverture complète des sections 0 à 11, sauf EXT-07 et EXT-08 intégrées dès le début.
+
+- **EXT-01 — Machine à remonter le temps** : rejouer une crise réelle (2008, mars 2020, hausse des taux de 2022) en accéléré et y trader. Renforce FOR-05, ANA-03.
+- **EXT-02 — Duel contre l'IA** : l'utilisateur et l'agent jouent le même scénario avec le même capital ; classement et débriefing. Renforce FOR-06, IA-AGT-04.
+- **EXT-03 — Coach de débriefing** : après chaque position fermée, explication simple de ce qui s'est passé et détection des biais (sur-trading, effet de disposition, absence de stop-loss). Renforce FOR-07, XAI.
+- **EXT-04 — Marché tunisien** : TUNINDEX, quelques valeurs de la BVMT et paires en dinar (TND), données historiques importées ou simulation calibrée étiquetée. Originalité locale.
+- **EXT-05 — Filtre de conformité islamique** des portefeuilles : filtrage inspiré des normes AAOIFI, seuils paramétrables, à valider avec l'encadrant. Relie le trading à ST-BNK.
+- **EXT-06 — Laboratoire de courbe des taux** : Nelson-Siegel et Vasicek pour pricer les obligations du simulateur. Renforce ANA-02, RSK-02.
+- **EXT-07 — Audit chaîné et vérifiable** : écran de vérification d'intégrité du journal d'audit. Renforce SEC-07.
+- **EXT-08 — Mode Découverte / Mode Pro**. Renforce CTX-02, UI-01.
+- **EXT-09 — Assistant pédagogique conversationnel** (optionnel, désactivable) : répond aux questions de vocabulaire en s'appuyant sur les leçons de l'Académie ; branché via un adaptateur, aucune dépendance obligatoire à un service payant.
+
+---
+
+## 13. Exigences non fonctionnelles (ajouts de l'équipe)
+
+- **NFR-01 — Performance** : prix affiché moins d'1 seconde après sa génération ; API p95 < 300 ms hors calculs longs ; calculs longs en jobs asynchrones avec barre de progression.
+- **NFR-02 — Accessibilité** : WCAG 2.2 niveau AA, navigation au clavier, information jamais portée par la couleur seule.
+- **NFR-03 — Responsive** : desktop prioritaire (≥ 1280 px), tablette correcte, mobile en consultation.
+- **NFR-04 — Thèmes** sombre et clair, et palette adaptée aux daltoniens.
+- **NFR-05 — Observabilité** : logs JSON, correlation-id de bout en bout, métriques Prometheus, tableau de bord Grafana, healthchecks.
+- **NFR-06 — Tests** : couverture ≥ 80 % sur le domaine et les formules, tests de bout en bout des parcours critiques, CI verte obligatoire.
+- **NFR-07 — Déploiement** : toute la plateforme démarre avec une commande ; données de démonstration et un compte par rôle via `task seed`.
+- **NFR-08 — Documentation** : README pas à pas, architecture (C4 niveaux 1 et 2), OpenAPI, ADR, formules, guide utilisateur, guide de soutenance.
+- **NFR-09 — Reproductibilité ML** : graines, versions des données et des modèles, suivi MLflow.
+- **NFR-10 — Avertissement** : mention visible « Simulateur éducatif — aucun conseil en investissement ».

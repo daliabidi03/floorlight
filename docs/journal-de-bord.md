@@ -1,0 +1,80 @@
+# Journal de bord
+
+> Mis à jour à la fin de chaque étape (CLAUDE.md, règle d'or 9). Entrée la plus récente en haut.
+> Structure de chaque entrée : **Fait** · **En cours** · **Prochaine étape** · **Problèmes ouverts**.
+
+---
+
+## 26/10/2026 — Validation de la Phase 0
+
+### Fait
+
+- **Nom de la plateforme : Floorlight**, intégré dans `CLAUDE.md`, `PROMPTS.md` et les documents de `docs/`.
+- ADR-001, ADR-002 et ADR-003 passés au statut **accepté** : Spring Boot 4.1, Python 3.14, Java 21 + Maven, D6, D7, D8 ; « banque non conventionnelle » = banque islamique (choix libre laissé par l'encadrant). Les autres questions de l'ADR-003 ont reçu un choix par défaut, à confirmer au début de la Phase 8.
+- `CLAUDE.md` (§0, §1, §4, §5, §6, §9, §14) et `PROMPTS.md` alignés sur ces décisions et sur le **mode autonome** (plan court puis exécution ; arrêt en fin de phase ou sur décision irréversible / réellement ambiguë).
+- `docs/01` complété (autorisation explicite) : plusieurs places de cotation (TRD-01), création d'un produit d'assurance (ACT-00), inscription sur un simulateur actif (REF-01), exigences au conditionnel déclarées obligatoires, ST-BNK-01 aligné sur l'ADR-003.
+- Matrice régénérée (150 identifiants). Calendrier prévisionnel pour un développeur seul : `docs/planning.md` (fin visée le 11/06/2027).
+- Copies en double supprimées du dossier parent `faculte projet/` (vérifiées identiques octet par octet avant suppression).
+- Outils installés par l'utilisateur et vérifiés : Temurin 21.0.13, Task 3.54.0, uv 0.13.5 ; identité git configurée ; `gh` authentifié.
+
+### Prochaine étape
+
+- Phase 1 — Socle technique et design system.
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | REF-01 : inscription sur un simulateur actif, avec captures | à faire par l'utilisateur (`docs/benchmark.md` §6) |
+| 2 | Date de soutenance inconnue | recaler `docs/planning.md` dès qu'elle est connue |
+
+---
+
+## 26/10/2026 — Phase 0 : comprendre, décider, planifier
+
+### Fait
+
+- Lecture complète de `CLAUDE.md`, `PROMPTS.md`, `docs/01`, `docs/02` et du PDF officiel (6 pages + 1 blanche).
+- **Couverture PDF → `docs/01` : chaque phrase du PDF est couverte par au moins un identifiant.** Observations (sans modification de `docs/01`) :
+  1. §3.2 « opérations virtuelles sur **différents marchés financiers** » : pas d'identifiant dédié ; couvert implicitement par TRD-01 (classes d'actifs) et TRD-02 (horaires par marché). Suggestion : préciser « plusieurs places de cotation » dans le critère de TRD-01.
+  2. §3.7 « **modéliser des produits d'assurance** » : le critère d'ACT-00 ne parle que de simulation Monte Carlo et de probabilité de ruine. Suggestion : ajouter « l'utilisateur crée un produit (garanties, franchise, plafond, chargements) ».
+  3. Fin du sujet « **vous inscrire** à l'un des simulateurs » : le critère de REF-01 ne couvre que `docs/benchmark.md`. Suggestion : ajouter « au moins un membre inscrit sur un simulateur actif, captures à l'appui ».
+  4. Le PDF écrit « pourra / pourront » (optionnel) pour 22 identifiants (IA-PRD-01/02/04, IA-AGT-02/03, IA-SNT-02/03, ST-SCN-11, ST-BNK-03, ST-MDL-01 à 07, XAI-ST-02 à 06, ACT-03) ; `docs/01` les rend tous obligatoires. Ce n'est pas un écart, mais c'est utile pour prioriser en cas de retard.
+- Outils de la machine vérifiés (macOS 27 arm64, 24 Go de RAM) :
+
+  | Outil | État |
+  |---|---|
+  | git 2.54 | ✅ — identité (`user.name`, `user.email`) **non configurée** |
+  | Docker 29.8.1 + Compose v5.5.1 | ✅ — seulement ~8 Go de mémoire alloués |
+  | Node.js 26.10 | ✅ (LTS le 28/10/2026) |
+  | Python 3.14.7 et 3.12.14 (Homebrew) | ✅ ; `python3` du système = 3.9 |
+  | Maven 3.9.16 · Gradle 9.8.0 | ✅ |
+  | JDK 21 | ❌ (seul OpenJDK 27 non LTS est présent, non lié au système) |
+  | Task | ❌ |
+  | uv | ❌ |
+
+- Rédigés : `ADR-001-stack.md`, `ADR-002-architecture.md`, `ADR-003-banques-non-conventionnelles.md`, `architecture.md`, `modele-de-donnees.md`, `benchmark.md`, `matrice-tracabilite.md` (150 identifiants), `formules.md` (modèle de fiche), ce journal.
+- Les 13 diagrammes Mermaid sont validés par le parseur officiel (Mermaid 11.17.2).
+- Recherche d'antériorité des noms de plateforme (9 candidats ; « Vigie » écarté, déjà utilisé par une agence d'assurance).
+
+### En cours
+
+- Validation par l'équipe des 3 ADR (statut « proposé ») et du choix du nom.
+
+### Prochaine étape
+
+- Après validation : `git init` + premier commit de la documentation, puis **Phase 1 — Socle technique et design system** (plan présenté avant tout code).
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | Spring Boot 3 n'a plus de support open source depuis le 30/06/2026 | valider Spring Boot 4.1 (ADR-001) puis mettre à jour `CLAUDE.md` §4 |
+| 2 | `PROMPTS.md` demande Python 3.12 | valider Python 3.14 (ADR-001) |
+| 3 | ADR-002 : mise à jour du portefeuille dans la transaction de l'ordre ; modèle d'exécution unique dans `libs/` ; jobs sans Celery | valider D6, D7, D8 |
+| 4 | Sens de « banques non conventionnelles » | poser les 9 questions de l'ADR-003 à l'encadrant |
+| 5 | JDK 21, Task et uv absents ; Docker Desktop limité à 8 Go | installer (commandes dans le résumé de phase), passer Docker à 10–12 Go |
+| 6 | Identité git non configurée : aucun commit possible | `git config --global user.name` / `user.email` |
+| 7 | Taille de l'équipe, contraintes des professeurs, dates de soutenance et des jalons inconnues | réponses de l'équipe |
+| 8 | REF-01 : personne n'est encore inscrit sur un simulateur | une inscription par membre (`docs/benchmark.md` §6) |
+| 9 | Copies identiques de `CLAUDE.md`, `PROMPTS.md`, `docs/01` et `docs/02` dans le dossier parent `faculte projet/` | garder une seule source (celle du dépôt) pour éviter qu'elles divergent |

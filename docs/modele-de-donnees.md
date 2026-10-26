@@ -1,0 +1,1133 @@
+# Modèle de données — Floorlight
+
+> Entités par service, relations et diagrammes ER (Mermaid). Ce document décrit la **cible** ; chaque phase crée les tables dont elle a besoin par migration (Flyway pour `core-api`, Alembic pour les services Python) et met ce document à jour.
+>
+> Règles d'architecture : [ADR-002](decisions/ADR-002-architecture.md) D9. Glossaire des noms : `CLAUDE.md` §8.
+
+---
+
+## 1. Conventions communes
+
+| Sujet | Règle |
+|---|---|
+| Schémas | `core` (core-api), `market` (market-engine), `ai` (ai-service), `risklab` (risk-lab). Un rôle PostgreSQL par service, sans droit sur les autres schémas. |
+| Références entre services | identifiant stocké dans une colonne `*_id` ou `*_symbol`, **sans clé étrangère** (ex. `market.backtests.owner_id` contient l'UUID d'un `core.users`). Marquées « réf. externe » ci-dessous. |
+| Identifiants | `uuid` pour toutes les entités ; `bigint` séquentiel uniquement pour `audit_logs` (l'ordre de la chaîne de hash compte). |
+| Argent | `numeric(19,4)` ; jamais `float` (CLAUDE.md §9). |
+| Prix et quantités | `numeric(20,8)` (les devises ont plus de 4 décimales ; certaines quantités sont fractionnaires). |
+| Taux de change, taux d'intérêt | `numeric(20,10)`. |
+| Devises | `text` de 3 lettres ISO 4217 (`USD`, `EUR`, `TND`) avec contrainte `CHECK`. |
+| Dates | `timestamptz` en UTC ; `date` pour les données journalières ou annuelles. |
+| Énumérations | `text` + contrainte `CHECK` (lisible, simple à migrer). Valeurs en anglais majuscule (`BUY`, `PENDING`). |
+| Archivage | colonne `status` (`ACTIVE`, `ARCHIVED`) plutôt que suppression, pour les écrans d'administration. |
+| Historique non modifiable | `core.transactions`, `core.executions` et `core.audit_logs` sont en **ajout seul** : un trigger refuse `UPDATE` et `DELETE` (SEC-04, SEC-07). |
+| Données personnelles | minimales (SEC-05) : e-mail chiffré + empreinte HMAC pour la recherche, pseudonyme d'affichage. Aucune donnée personnelle dans les services Python. |
+| Badges de données | toute table de données de marché ou bancaires porte `is_synthetic` ou `data_badge` pour l'affichage « Simulé » / « Synthétique » (règle d'or 6). |
+
+### Table `jobs` (identique dans `market`, `ai`, `risklab`)
+
+| Colonne | Type | Rôle |
+|---|---|---|
+| `id` | uuid PK | identifiant renvoyé par `202 Accepted` |
+| `type` | text | `BACKTEST`, `MODEL_TRAINING`, `AGENT_TRAINING`, `STRESS_TEST`, `RESERVING`… |
+| `owner_id` | uuid | réf. externe `core.users` |
+| `status` | text | `QUEUED`, `RUNNING`, `SUCCEEDED`, `FAILED`, `CANCELLED` |
+| `progress` | int | 0 à 100 |
+| `params` | jsonb | paramètres validés de la demande |
+| `error_message` | text | message lisible si échec |
+| `heartbeat_at` | timestamptz | détection des jobs interrompus |
+| `correlation_id` | text | traçabilité de bout en bout |
+| `created_at` · `started_at` · `finished_at` | timestamptz | |
+
+---
+
+## 2. Schéma `core` (core-api)
+
+### 2.1 Identité, préférences, administration, audit
+
+| Entité | Module | Rôle | Exigences |
+|---|---|---|---|
+| `users` | identity | compte : e-mail chiffré, pseudonyme, hash du mot de passe, type de compte, statut, verrouillage, 2FA | SEC-01, SEC-03, SEC-05, CTX-01 |
+| `roles` · `permissions` · `role_permissions` · `user_roles` | identity | RBAC à permissions fines | SEC-02, ADM-01 |
+| `refresh_tokens` | identity | jetons de rafraîchissement hachés, famille de rotation (détection de réutilisation) | SEC-01 |
+| `verification_tokens` | identity | vérification d'e-mail, mot de passe oublié | SEC-01 |
+| `user_preferences` | identity | thème, Mode Découverte / Pro, palette daltonien, devise de référence, fuseau | EXT-08, NFR-04 |
+| `dashboard_layouts` | identity | disposition des widgets par utilisateur | UI-02 |
+| `platform_settings` | admin | paramètres globaux (seuils, activation de l'assistant EXT-09…) | ADM-06 |
+| `audit_logs` | audit | journal en ajout seul chaîné par hash | SEC-07, EXT-07 |
+| `event_publication` | (Spring Modulith) | registre des événements publiés (outbox) | ADR-002 D6 |
+
+```mermaid
+erDiagram
+    users ||--o{ user_roles : "a"
+    roles ||--o{ user_roles : "attribué via"
+    roles ||--o{ role_permissions : "accorde"
+    permissions ||--o{ role_permissions : "incluse dans"
+    users ||--o{ refresh_tokens : "possède"
+    users ||--o{ verification_tokens : "reçoit"
+    users ||--|| user_preferences : "règle"
+    users ||--o{ dashboard_layouts : "personnalise"
+    users |o--o{ audit_logs : "acteur de"
+
+    users {
+        uuid id PK
+        text email_hmac UK "recherche sans déchiffrer"
+        bytea email_encrypted "AES-GCM"
+        text display_name "pseudonyme affiché"
+        text password_hash "Argon2id"
+        text account_type "COLLABORATOR ou CLIENT"
+        text status "PENDING_VERIFICATION, ACTIVE, LOCKED, DISABLED, DELETED"
+        int failed_login_count
+        timestamptz locked_until
+        bytea totp_secret_encrypted "AES-GCM, nul si 2FA inactive"
+        bool is_totp_enabled
+        timestamptz created_at
+    }
+    roles {
+        text code PK "ADMIN, INSTRUCTOR, ANALYST, TRADER"
+        text label
+    }
+    permissions {
+        text code PK "ex. order:place, stress_test:run"
+        text description
+    }
+    role_permissions {
+        text role_code PK, FK
+        text permission_code PK, FK
+    }
+    user_roles {
+        uuid user_id PK, FK
+        text role_code PK, FK
+        uuid granted_by
+        timestamptz granted_at
+    }
+    refresh_tokens {
+        uuid id PK
+        uuid user_id FK
+        text token_hash UK
+        uuid family_id "rotation"
+        timestamptz expires_at
+        timestamptz revoked_at
+    }
+    verification_tokens {
+        uuid id PK
+        uuid user_id FK
+        text purpose "EMAIL_VERIFICATION ou PASSWORD_RESET"
+        text token_hash UK
+        timestamptz expires_at
+        timestamptz used_at
+    }
+    user_preferences {
+        uuid user_id PK, FK
+        text theme "DARK, LIGHT, SYSTEM"
+        text interface_mode "DISCOVERY ou PRO"
+        bool is_colorblind_palette
+        text reference_currency
+        text timezone
+    }
+    dashboard_layouts {
+        uuid id PK
+        uuid user_id FK
+        jsonb widgets "type, position, taille"
+        timestamptz updated_at
+    }
+    audit_logs {
+        bigint id PK "ordre de la chaîne"
+        timestamptz occurred_at
+        uuid actor_id FK
+        text actor_role
+        text action "LOGIN_SUCCEEDED, ORDER_PLACED, ROLE_CHANGED…"
+        text target_type
+        text target_id
+        jsonb details "sans donnée personnelle"
+        text correlation_id
+        text previous_hash
+        text hash "SHA-256 de la ligne + previous_hash"
+    }
+```
+
+### 2.2 Trading, portefeuille, risque
+
+| Entité | Module | Rôle | Exigences |
+|---|---|---|---|
+| `portfolios` | portfolio | portefeuille virtuel : devise de référence, capital initial, usage (personnel, concours, stratégie) | TRD-04, UI-03 |
+| `cash_balances` | portfolio | liquidités disponibles et réservées par devise | TRD-04, SEC-04 |
+| `positions` | portfolio | positions ouvertes et fermées, prix moyen, P&L réalisé, stop-loss, take-profit, stop suiveur | UI-04, RSK-03 |
+| `transactions` | portfolio | grand livre en ajout seul (achat, vente, frais, conversion, réinitialisation) | TRD-03, TRD-05, SEC-04 |
+| `fx_conversions` | portfolio | chaque conversion avec taux, source et horodatage | TRD-04, CLAUDE.md §9 |
+| `portfolio_valuations` | portfolio | valeur quotidienne pour la courbe de performance | UI-05 |
+| `orders` | trading | ordre, type, validité, statut, clé d'idempotence | TRD-01, SEC-04 |
+| `executions` | trading | chaque exécution : prix, quantité, frais, slippage, version du modèle d'exécution | TRD-02 |
+| `risk_limits` | risk | limites d'exposition par actif, classe, devise ; bloquantes ou d'avertissement | RSK-01, RSK-03 |
+| `pre_trade_checks` | risk | trace de chaque feu de risque (score, VaR avant/après, raisons) | RSK-01 |
+| `risk_alerts` | risk | alertes post-trade et dépassements de seuil | RSK-04 |
+
+```mermaid
+erDiagram
+    portfolios ||--|{ cash_balances : "détient"
+    portfolios ||--o{ positions : "contient"
+    portfolios ||--o{ orders : "reçoit"
+    portfolios ||--o{ transactions : "enregistre"
+    portfolios ||--o{ fx_conversions : "convertit"
+    portfolios ||--o{ portfolio_valuations : "valorisé par"
+    portfolios ||--o{ risk_limits : "encadré par"
+    portfolios ||--o{ pre_trade_checks : "évalué par"
+    portfolios ||--o{ risk_alerts : "alerte"
+    orders ||--o{ executions : "exécuté en"
+    executions ||--o{ transactions : "génère"
+    fx_conversions ||--|| transactions : "tracée par"
+
+    portfolios {
+        uuid id PK
+        uuid user_id FK
+        text name
+        text purpose "PERSONAL, COMPETITION, STRATEGY"
+        uuid competition_id FK "nul sauf concours"
+        text reference_currency
+        numeric initial_capital "19,4"
+        text status "ACTIVE ou ARCHIVED"
+        int version "verrou optimiste"
+        timestamptz reset_at
+    }
+    cash_balances {
+        uuid portfolio_id PK, FK
+        text currency PK
+        numeric available "19,4"
+        numeric reserved "19,4 pour ordres en attente"
+    }
+    positions {
+        uuid id PK
+        uuid portfolio_id FK
+        text instrument_symbol "réf. externe market.instruments"
+        text asset_class "EQUITY, BOND, COMMODITY, FOREX"
+        numeric quantity "20,8"
+        numeric average_price "20,8"
+        text currency
+        numeric realized_pnl "19,4"
+        numeric stop_loss_price
+        numeric take_profit_price
+        numeric trailing_stop_distance
+        text status "OPEN ou CLOSED"
+        timestamptz opened_at
+        timestamptz closed_at
+    }
+    orders {
+        uuid id PK
+        uuid portfolio_id FK
+        uuid user_id FK
+        text instrument_symbol
+        text side "BUY ou SELL"
+        text type "MARKET, LIMIT, STOP, STOP_LIMIT"
+        numeric quantity
+        numeric limit_price
+        numeric stop_price
+        text time_in_force "DAY ou GTC"
+        text status "PENDING, PARTIALLY_FILLED, FILLED, CANCELLED, REJECTED, EXPIRED"
+        numeric filled_quantity
+        text source "MANUAL, STOP_LOSS, TAKE_PROFIT, TRAILING_STOP, AI_RECOMMENDATION"
+        text idempotency_key "unique par utilisateur"
+        int version
+        timestamptz created_at
+    }
+    executions {
+        uuid id PK
+        uuid order_id FK
+        numeric quantity
+        numeric price
+        numeric fee "19,4"
+        numeric slippage
+        text execution_model_version
+        timestamptz executed_at
+    }
+    transactions {
+        uuid id PK
+        uuid portfolio_id FK
+        uuid execution_id FK "nul si dépôt ou conversion"
+        text type "DEPOSIT, BUY, SELL, FEE, FX_CONVERSION, RESET"
+        numeric amount "19,4 signé"
+        text currency
+        numeric balance_after
+        timestamptz occurred_at
+    }
+    fx_conversions {
+        uuid id PK
+        uuid portfolio_id FK
+        uuid transaction_id FK
+        text from_currency
+        text to_currency
+        numeric from_amount
+        numeric to_amount
+        numeric rate "20,10"
+        text rate_source
+        timestamptz rate_timestamp
+    }
+    portfolio_valuations {
+        uuid portfolio_id PK, FK
+        date valued_on PK
+        numeric total_value
+        numeric cash_value
+        numeric invested_value
+    }
+    risk_limits {
+        uuid id PK
+        uuid portfolio_id FK "nul = limite de plateforme"
+        text limit_type "MAX_POSITION_WEIGHT, MAX_ASSET_CLASS_WEIGHT, MAX_CURRENCY_WEIGHT, MAX_VAR, MIN_CASH"
+        text target "classe, devise ou symbole"
+        numeric threshold
+        text severity "BLOCK ou WARN"
+    }
+    pre_trade_checks {
+        uuid id PK
+        uuid portfolio_id FK
+        uuid order_id FK "nul si simple aperçu"
+        int score "0 à 100"
+        bool is_blocked
+        numeric var_before
+        numeric var_after
+        jsonb reasons "3 raisons en français"
+        timestamptz created_at
+    }
+    risk_alerts {
+        uuid id PK
+        uuid portfolio_id FK
+        text alert_type
+        text severity
+        text message
+        timestamptz triggered_at
+        timestamptz acknowledged_at
+    }
+```
+
+### 2.3 Formation et concours
+
+| Entité | Module | Rôle | Exigences |
+|---|---|---|---|
+| `courses` · `lessons` | learning | parcours Débutant / Intermédiaire / Avancé, leçons avec lien « Essayer dans le simulateur » | FOR-01, FOR-02, ADM-03 |
+| `quizzes` · `quiz_questions` · `quiz_choices` · `quiz_attempts` | learning | quiz par leçon et évaluation de fin de parcours | FOR-08 |
+| `exercises` · `exercise_attempts` | learning | exercices réalisés dans le simulateur, corrigés automatiquement | FOR-03 |
+| `lesson_progress` · `skills` · `user_skills` | learning | progression et compétences acquises | FOR-07 |
+| `scenario_sessions` | learning | partie jouée d'un scénario de marché, objectif et débriefing | FOR-05 |
+| `competitions` · `competition_participants` · `leaderboard_entries` | challenges | concours avec portefeuille dédié et classement ajusté au risque | FOR-06 |
+| `challenges` · `challenge_progress` · `badges` · `user_badges` | challenges | défis individuels et badges | FOR-06 |
+
+```mermaid
+erDiagram
+    courses ||--|{ lessons : "contient"
+    courses ||--o| quizzes : "évaluation finale"
+    lessons ||--o| quizzes : "quiz de leçon"
+    quizzes ||--|{ quiz_questions : "pose"
+    quiz_questions ||--|{ quiz_choices : "propose"
+    quizzes ||--o{ quiz_attempts : "tenté"
+    lessons ||--o{ exercises : "propose"
+    exercises ||--o{ exercise_attempts : "tenté"
+    lessons ||--o{ lesson_progress : "suivie"
+    skills ||--o{ user_skills : "acquise"
+    competitions ||--o{ competition_participants : "réunit"
+    competitions ||--o{ leaderboard_entries : "classe"
+    badges |o--o{ challenges : "récompense"
+    challenges ||--o{ challenge_progress : "suivi"
+    badges ||--o{ user_badges : "attribué"
+
+    courses {
+        uuid id PK
+        text level "BEGINNER, INTERMEDIATE, ADVANCED"
+        text title
+        int position
+        text status "DRAFT, PUBLISHED, ARCHIVED"
+    }
+    lessons {
+        uuid id PK
+        uuid course_id FK
+        text slug UK "cible des bulles InfoBubble"
+        text title
+        text content_markdown
+        text simulator_link "Essayer dans le simulateur"
+        int position
+        text status
+    }
+    quizzes {
+        uuid id PK
+        uuid lesson_id FK
+        uuid course_id FK
+        text kind "LESSON ou FINAL"
+        int pass_score
+    }
+    quiz_questions {
+        uuid id PK
+        uuid quiz_id FK
+        text prompt
+        text explanation "pourquoi la bonne réponse"
+    }
+    quiz_choices {
+        uuid id PK
+        uuid question_id FK
+        text label
+        bool is_correct
+    }
+    quiz_attempts {
+        uuid id PK
+        uuid quiz_id FK
+        uuid user_id FK
+        int score
+        jsonb answers
+        timestamptz submitted_at
+    }
+    exercises {
+        uuid id PK
+        uuid lesson_id FK
+        text instructions
+        jsonb validation_rule "ex. stop-loss à -5 %"
+    }
+    exercise_attempts {
+        uuid id PK
+        uuid exercise_id FK
+        uuid user_id FK
+        text status "PASSED ou FAILED"
+        text feedback
+        uuid evidence_order_id
+    }
+    lesson_progress {
+        uuid user_id PK, FK
+        uuid lesson_id PK, FK
+        text status "STARTED ou COMPLETED"
+        timestamptz completed_at
+    }
+    skills {
+        text code PK
+        text label
+    }
+    user_skills {
+        uuid user_id PK, FK
+        text skill_code PK, FK
+        timestamptz acquired_at
+    }
+    scenario_sessions {
+        uuid id PK
+        uuid user_id FK
+        text scenario_code "réf. externe market.market_scenarios"
+        uuid portfolio_id FK
+        text status
+        numeric score
+        jsonb debrief
+    }
+    competitions {
+        uuid id PK
+        text title
+        text rules_markdown
+        timestamptz starts_at
+        timestamptz ends_at
+        numeric initial_capital
+        text ranking_metric "SHARPE, SORTINO, RETURN_OVER_MAX_DRAWDOWN"
+        text status
+    }
+    competition_participants {
+        uuid competition_id PK, FK
+        uuid user_id PK, FK
+        uuid portfolio_id FK "portefeuille dédié"
+    }
+    leaderboard_entries {
+        uuid competition_id PK, FK
+        uuid user_id PK, FK
+        int rank
+        numeric risk_adjusted_score
+        timestamptz computed_at
+    }
+    challenges {
+        uuid id PK
+        text title
+        jsonb rule
+        uuid badge_id FK
+    }
+    challenge_progress {
+        uuid challenge_id PK, FK
+        uuid user_id PK, FK
+        numeric progress
+        timestamptz completed_at
+    }
+    badges {
+        uuid id PK
+        text code UK
+        text title
+        text icon "nom d'icône Lucide"
+    }
+    user_badges {
+        uuid user_id PK, FK
+        uuid badge_id PK, FK
+        timestamptz awarded_at
+    }
+```
+
+Les tables `portfolios`, `users` et les tables de formation sont dans le même schéma : les clés étrangères entre modules de `core` sont autorisées (intégrité garantie par la base), mais le code d'un module n'accède aux tables d'un autre module que par l'API publique de ce module.
+
+---
+
+## 3. Schéma `market` (market-engine)
+
+| Entité | Rôle | Exigences |
+|---|---|---|
+| `markets` | places de cotation, fuseau et horaires de séance | TRD-02 |
+| `instruments` | instruments des 4 classes d'actifs, badge de données | TRD-01, OBJ-02 |
+| `data_sources` | fournisseurs, flux RSS, sources macro : licence et date de récupération | règle d'or 6, ADM-02 |
+| `candles` | bougies 1 min → 1 mois | UI-07, ANA-03 |
+| `fundamentals` | données fondamentales par instrument, source et date | ANA-02 |
+| `yield_curves` | paramètres Nelson-Siegel par date | EXT-06, RSK-02 |
+| `engine_settings` | mode actif, vitesse du rejeu | ADM-06 |
+| `simulation_parameters` · `correlation_matrices` | paramètres GBM, Merton, Vasicek ; matrice de corrélation (Cholesky) | ADM-06 |
+| `execution_parameters` | spread, frais, slippage, liquidité — versionnés | TRD-02, ADR-002 D7 |
+| `market_scenarios` | krach, hausse des taux, bulle, flash crash, crise de liquidité, rejeu de crise | FOR-05, ADM-10, EXT-01 |
+| `news_articles` | titre, source, date, lien — **jamais le texte intégral** | UI-06, CLAUDE.md §10 |
+| `macro_indicators` | taux directeurs, inflation, chômage, PIB | UI-06 |
+| `strategies` | stratégies de la bibliothèque et stratégies sans code | ANA-04 |
+| `backtests` · `backtest_trades` · `backtest_equity_points` | résultats de backtest | ANA-03, ANA-05, UI-09 |
+| `jobs` | voir §1 | |
+
+```mermaid
+erDiagram
+    markets ||--|{ instruments : "cote"
+    instruments ||--o{ candles : "agrégé en"
+    instruments ||--o{ fundamentals : "décrit par"
+    instruments ||--o{ simulation_parameters : "simulé avec"
+    data_sources ||--o{ candles : "fournit"
+    data_sources ||--o{ fundamentals : "fournit"
+    data_sources ||--o{ news_articles : "publie"
+    data_sources ||--o{ macro_indicators : "publie"
+    strategies ||--o{ backtests : "testée par"
+    jobs ||--o| backtests : "produit"
+    backtests ||--o{ backtest_trades : "contient"
+    backtests ||--o{ backtest_equity_points : "trace"
+    execution_parameters ||--o{ backtests : "appliqués à"
+
+    markets {
+        text code PK "NYSE, EURONEXT_PARIS, BVMT, FOREX, COMEX"
+        text name
+        text timezone
+        text open_time
+        text close_time
+    }
+    instruments {
+        uuid id PK
+        text symbol UK
+        text name
+        text asset_class "EQUITY, BOND, COMMODITY, FOREX"
+        text market_code FK
+        text currency
+        numeric lot_size
+        numeric tick_size
+        text data_badge "SIMULATED, SYNTHETIC, HISTORICAL, REAL_DELAYED"
+        jsonb attributes "coupon, maturité, notation, devise de base…"
+        bool is_active
+    }
+    data_sources {
+        uuid id PK
+        text name
+        text kind "PROVIDER, RSS, MACRO, DATASET"
+        text url
+        text licence
+        timestamptz retrieved_at
+    }
+    candles {
+        uuid instrument_id PK, FK
+        text timeframe PK "M1, M5, H1, D1, W1, MN1"
+        timestamptz open_time PK
+        numeric open
+        numeric high
+        numeric low
+        numeric close
+        numeric volume
+        uuid source_id FK
+        bool is_synthetic
+    }
+    fundamentals {
+        uuid id PK
+        uuid instrument_id FK
+        text period
+        jsonb metrics "CA, BPA, PER, coupon, taux directeurs…"
+        uuid source_id FK
+        date as_of
+    }
+    yield_curves {
+        uuid id PK
+        text currency
+        date curve_date
+        numeric beta0
+        numeric beta1
+        numeric beta2
+        numeric tau
+    }
+    engine_settings {
+        int id PK "ligne unique"
+        text mode "SIMULATED, HISTORICAL_REPLAY, REAL_DELAYED"
+        int replay_speed "1 à 1000"
+        int tick_interval_ms
+        uuid updated_by
+        timestamptz updated_at
+    }
+    simulation_parameters {
+        uuid id PK
+        uuid instrument_id FK
+        text model "GBM, MERTON, VASICEK, ORNSTEIN_UHLENBECK"
+        jsonb params "mu, sigma, lambda, kappa, theta…"
+        int version
+        bool is_active
+    }
+    correlation_matrices {
+        uuid id PK
+        int version
+        jsonb symbols
+        jsonb matrix
+        bool is_active
+    }
+    execution_parameters {
+        uuid id PK
+        text version UK
+        text asset_class
+        numeric spread_bps
+        numeric commission_rate
+        numeric min_commission
+        numeric slippage_coefficient
+        numeric max_participation_rate "exécution partielle"
+        bool is_active
+    }
+    market_scenarios {
+        uuid id PK
+        text code UK
+        text title
+        text kind "CRASH, RATE_HIKE, BUBBLE, FLASH_CRASH, LIQUIDITY_CRISIS, HISTORICAL_REPLAY"
+        jsonb shocks
+        int duration_minutes
+        text status
+    }
+    news_articles {
+        uuid id PK
+        uuid source_id FK
+        text title
+        text url UK
+        timestamptz published_at
+        text language
+        jsonb instrument_symbols
+    }
+    macro_indicators {
+        uuid id PK
+        text country
+        text indicator "POLICY_RATE, INFLATION, UNEMPLOYMENT, GDP_GROWTH"
+        date period
+        numeric value
+        text unit
+        uuid source_id FK
+    }
+    strategies {
+        uuid id PK
+        uuid owner_id "réf. externe core.users"
+        text name
+        text kind "LIBRARY ou CUSTOM"
+        jsonb rules "conditions d'entrée et de sortie"
+        jsonb parameters
+    }
+    backtests {
+        uuid id PK
+        uuid job_id FK
+        uuid owner_id
+        uuid strategy_id FK
+        uuid execution_parameters_id FK
+        date start_date
+        date end_date
+        numeric initial_capital
+        jsonb metrics "rendement, volatilité, Sharpe, max drawdown, transactions, frais"
+    }
+    backtest_trades {
+        uuid id PK
+        uuid backtest_id FK
+        text symbol
+        text side
+        numeric quantity
+        numeric price
+        numeric fee
+        timestamptz executed_at
+    }
+    backtest_equity_points {
+        uuid backtest_id PK, FK
+        timestamptz ts PK
+        numeric equity
+    }
+    jobs {
+        uuid id PK
+        text type
+        uuid owner_id
+        text status
+        int progress
+    }
+```
+
+---
+
+## 4. Schéma `ai` (ai-service)
+
+| Entité | Rôle | Exigences |
+|---|---|---|
+| `datasets` | jeux de données d'entraînement : source, licence, version, empreinte | ADM-04, NFR-09 |
+| `models` | modèles entraînés : algorithme, version, run MLflow, métriques, graine, actif ou non | ADM-07, NFR-09 |
+| `predictions` | prédiction avec intervalle d'incertitude, avec / sans sentiment | IA-PRD-01, IA-SNT-03 |
+| `explanations` | contributions SHAP / LIME, locales ou globales, phrase en français | XAI-INT-*, XAI-VIS-* |
+| `sentiment_scores` · `sentiment_daily` · `emerging_topics` | sentiment par article, par actif et par jour ; thèmes émergents | IA-SNT-01, IA-SNT-02 |
+| `anomalies` · `market_regimes` | anomalies et régimes de marché | IA-PRD-03, IA-AGT-03 |
+| `asset_scores` | score de risque et de performance attendue par actif | IA-PRD-04 |
+| `recommendations` | rééquilibrages proposés, gain attendu, statut | IA-PRD-02 |
+| `agents` · `agent_runs` · `agent_decisions` | agent RL : configuration, entraînements et évaluations, journal des décisions | IA-AGT-01 à 04 |
+| `jobs` | voir §1 | |
+
+```mermaid
+erDiagram
+    datasets ||--o{ models : "entraîne"
+    models ||--o{ predictions : "produit"
+    models ||--o{ sentiment_scores : "note"
+    models ||--o{ anomalies : "détecte"
+    models ||--o{ market_regimes : "classe"
+    models ||--o{ asset_scores : "évalue"
+    models ||--o{ recommendations : "propose"
+    agents ||--o{ agent_runs : "exécuté en"
+    models ||--o{ agent_runs : "politique utilisée"
+    jobs ||--o| agent_runs : "produit"
+    agent_runs ||--o{ agent_decisions : "journalise"
+    predictions ||--o{ explanations : "expliquée par"
+    agent_decisions |o--o| explanations : "expliquée par"
+
+    datasets {
+        uuid id PK
+        text name
+        text version
+        text source
+        text licence
+        text content_hash
+        bool is_synthetic
+        timestamptz retrieved_at
+    }
+    models {
+        uuid id PK
+        text task "TREND_PREDICTION, SENTIMENT, ANOMALY, REGIME, ASSET_SCORING, RECOMMENDATION, RL_AGENT"
+        text algorithm "NAIVE, ARIMA, XGBOOST, LSTM, FINBERT, ISOLATION_FOREST, PPO, DQN…"
+        text version
+        text mlflow_run_id
+        uuid dataset_id FK
+        jsonb metrics
+        int seed
+        bool is_active
+    }
+    predictions {
+        uuid id PK
+        uuid model_id FK
+        text instrument_symbol
+        text horizon
+        timestamptz predicted_at
+        numeric predicted_value
+        numeric interval_low
+        numeric interval_high
+        numeric confidence_level
+        bool uses_sentiment
+    }
+    explanations {
+        uuid id PK
+        text subject_type "PREDICTION, RECOMMENDATION, ANOMALY, ASSET_SCORE, AGENT_DECISION"
+        uuid subject_id
+        text method "SHAP ou LIME"
+        text scope "LOCAL ou GLOBAL"
+        jsonb contributions "variable, valeur, contribution"
+        numeric base_value
+        text sentence "phrase en français simple"
+    }
+    sentiment_scores {
+        uuid id PK
+        uuid article_id "réf. externe market.news_articles"
+        text instrument_symbol
+        text label "POSITIVE, NEGATIVE, NEUTRAL"
+        numeric score
+        uuid model_id FK
+    }
+    sentiment_daily {
+        text instrument_symbol PK
+        date day PK
+        numeric average_score
+        int article_count
+    }
+    emerging_topics {
+        uuid id PK
+        date period_start
+        date period_end
+        text topic_label
+        jsonb keywords
+        numeric trend_score
+    }
+    anomalies {
+        uuid id PK
+        uuid model_id FK
+        text instrument_symbol
+        timestamptz observed_at
+        text method "ISOLATION_FOREST ou Z_SCORE"
+        numeric score
+    }
+    market_regimes {
+        uuid id PK
+        uuid model_id FK
+        text instrument_symbol
+        timestamptz start_at
+        timestamptz end_at
+        text regime "BULL, BEAR, VOLATILE, SIDEWAYS"
+    }
+    asset_scores {
+        uuid id PK
+        uuid model_id FK
+        text instrument_symbol
+        numeric risk_score
+        numeric expected_performance_score
+        timestamptz computed_at
+    }
+    recommendations {
+        uuid id PK
+        uuid model_id FK
+        uuid owner_id "réf. externe core.users"
+        uuid portfolio_id "réf. externe core.portfolios"
+        text method "MARKOWITZ, RISK_PARITY, ML_EXPECTED_RETURNS"
+        jsonb current_weights
+        jsonb proposed_weights
+        numeric expected_return_delta
+        numeric expected_risk_delta
+        text status "PROPOSED, APPLIED, DISMISSED"
+    }
+    agents {
+        uuid id PK
+        uuid owner_id
+        text name
+        text algorithm "PPO ou DQN"
+        text reward_function
+        jsonb config
+        bool uses_sentiment
+    }
+    agent_runs {
+        uuid id PK
+        uuid agent_id FK
+        uuid job_id FK
+        uuid model_id FK
+        text kind "TRAINING, EVALUATION, DUEL"
+        text execution_parameters_version
+        jsonb metrics
+        jsonb baseline_metrics "buy and hold, croisement de moyennes"
+    }
+    agent_decisions {
+        uuid id PK
+        uuid run_id FK
+        timestamptz decided_at
+        jsonb state "prix, indicateurs, sentiment, position"
+        text action "BUY, SELL, HOLD"
+        numeric quantity
+        numeric confidence
+        text regime
+        uuid explanation_id FK
+    }
+    jobs {
+        uuid id PK
+        text type
+        uuid owner_id
+        text status
+        int progress
+    }
+```
+
+---
+
+## 5. Schéma `risklab` (risk-lab)
+
+### 5.1 Stress testing bancaire
+
+| Entité | Rôle | Exigences |
+|---|---|---|
+| `banks` | banque, type `CONVENTIONAL` ou `ISLAMIC`, réelle ou synthétique | ST-BNK-01 |
+| `bank_financials` · `bank_exposures` | bilan annuel et expositions par catégorie (crédits, Murabaha, Ijara, Musharaka, Moudaraba, sukuk, obligations…) | ST-BNK-03, ADR-003 |
+| `bank_indicators` | solvabilité, NPL, coût du risque, ROA, ROE, marge, liquidité | ST-MDL-01 |
+| `macro_series` | séries macroéconomiques annuelles utilisées par les modèles satellites | ST-SCN-02 |
+| `stress_scenarios` · `scenario_shocks` · `scenario_components` | scénarios prédéfinis, personnalisés, générés, historiques, inversés ; chocs année par année ; combinaisons | ST-SCN-01 à 11, ADM-05 |
+| `vulnerability_thresholds` | seuils verte / orange / rouge paramétrables | ST-MDL-04, ADM-05 |
+| `stress_models` | modèles comparés (régression de panel, XGBoost, réseau de neurones…) et leurs métriques | ST-MDL-07, ADM-07 |
+| `stress_test_runs` · `stress_results` · `stress_outcomes` | trajectoires des indicateurs, pertes, impact sur les fonds propres, score de résilience | ST-MDL-01 à 06, ST-RES-* |
+| `explanations` | explications XAI des résultats (même structure que `ai.explanations`) | XAI-ST-* |
+
+```mermaid
+erDiagram
+    banks ||--o{ bank_financials : "publie"
+    banks ||--o{ bank_exposures : "expose"
+    banks ||--o{ bank_indicators : "mesurée par"
+    stress_scenarios ||--|{ scenario_shocks : "définit"
+    stress_scenarios ||--o{ scenario_components : "combine"
+    stress_models ||--o{ stress_test_runs : "utilisé par"
+    jobs ||--o| stress_test_runs : "produit"
+    stress_test_runs ||--o{ stress_results : "produit"
+    stress_test_runs ||--o{ stress_outcomes : "résume"
+    banks ||--o{ stress_results : "concernée"
+    stress_scenarios ||--o{ stress_results : "appliqué"
+    banks ||--o{ stress_outcomes : "concernée"
+    stress_scenarios ||--o{ stress_outcomes : "appliqué"
+    stress_outcomes ||--o{ explanations : "expliqué par"
+
+    banks {
+        uuid id PK
+        text name "anonymisable : Banque A"
+        text bank_type "CONVENTIONAL ou ISLAMIC"
+        text country
+        bool is_synthetic
+        text data_source
+    }
+    bank_financials {
+        uuid id PK
+        uuid bank_id FK
+        int fiscal_year
+        numeric total_assets "19,4"
+        numeric deposits
+        numeric investment_accounts "comptes d'investissement participatifs, 0 si conventionnelle"
+        numeric tier1_capital
+        numeric total_capital
+        numeric risk_weighted_assets
+        numeric net_income
+        numeric interest_or_profit_income
+        text currency
+    }
+    bank_exposures {
+        uuid id PK
+        uuid bank_id FK
+        int fiscal_year
+        text category "RETAIL_LOANS, CORPORATE_LOANS, MURABAHA, IJARA, MUSHARAKA, MUDARABA, SUKUK, GOVERNMENT_BONDS…"
+        text sector
+        numeric amount
+        numeric risk_weight
+    }
+    bank_indicators {
+        uuid bank_id PK, FK
+        int fiscal_year PK
+        text indicator_code PK "SOLVENCY_RATIO, NPL_RATIO, COST_OF_RISK, ROA, ROE, NET_MARGIN, LIQUIDITY_RATIO"
+        numeric value
+    }
+    macro_series {
+        text country PK
+        text variable PK "GDP_GROWTH, UNEMPLOYMENT, POLICY_RATE, INFLATION, EQUITY_INDEX"
+        int year PK
+        numeric value
+        text source
+        bool is_synthetic
+    }
+    stress_scenarios {
+        uuid id PK
+        text name
+        text kind "PREDEFINED, CUSTOM, MONTE_CARLO, HISTORICAL, REVERSE"
+        text template_code "RATE_HIKE, MARKET_CRASH, UNEMPLOYMENT, RECESSION, DEFAULT_RATE, ASSET_QUALITY, REVENUE_DROP, MULTI_FACTOR"
+        int horizon_years "1 à 3"
+        numeric severity_score
+        numeric plausibility_score
+        uuid created_by
+        text status
+    }
+    scenario_shocks {
+        uuid id PK
+        uuid scenario_id FK
+        text variable
+        int year
+        numeric shock_value
+        text unit "PERCENTAGE_POINTS, PERCENT, LEVEL"
+    }
+    scenario_components {
+        uuid scenario_id PK, FK
+        uuid component_scenario_id PK, FK
+    }
+    vulnerability_thresholds {
+        uuid id PK
+        text indicator_code
+        text bank_type "nul = les deux"
+        numeric orange_threshold
+        numeric red_threshold
+        text direction "HIGHER_IS_BETTER ou LOWER_IS_BETTER"
+        text regulatory_reference
+    }
+    stress_models {
+        uuid id PK
+        text family "LINEAR_PANEL, RANDOM_FOREST, XGBOOST, NEURAL_NETWORK, LSTM"
+        text target_indicator
+        text version
+        text mlflow_run_id
+        jsonb metrics "RMSE, MAE, R2, validation sur crise"
+        bool is_active
+    }
+    stress_test_runs {
+        uuid id PK
+        uuid job_id FK
+        uuid model_id FK
+        uuid owner_id
+        jsonb bank_ids
+        jsonb scenario_ids
+    }
+    stress_results {
+        uuid id PK
+        uuid run_id FK
+        uuid bank_id FK
+        uuid scenario_id FK
+        text indicator_code
+        int year
+        numeric baseline_value
+        numeric stressed_value
+        text zone "GREEN, ORANGE, RED"
+    }
+    stress_outcomes {
+        uuid id PK
+        uuid run_id FK
+        uuid bank_id FK
+        uuid scenario_id FK
+        numeric credit_loss
+        numeric market_loss
+        numeric revenue_loss
+        numeric capital_impact
+        numeric capital_need
+        numeric resilience_score
+        int periods_before_breach
+    }
+    explanations {
+        uuid id PK
+        text subject_type "STRESS_OUTCOME, PREMIUM_QUOTE, CLAIM_PROBABILITY"
+        uuid subject_id
+        text method
+        text scope
+        jsonb contributions
+        text sentence
+    }
+    jobs {
+        uuid id PK
+        text type
+        uuid owner_id
+        text status
+        int progress
+    }
+```
+
+### 5.2 Actuariat
+
+| Entité | Rôle | Exigences |
+|---|---|---|
+| `insurance_products` | produit d'assurance : garanties, franchise, plafond, chargements | ACT-00, ACT-02 |
+| `actuarial_datasets` | freMTPL2 ou équivalent, triangles publics : source, licence, version | ACT-01 |
+| `actuarial_models` | modèles de fréquence, coût moyen, prime pure, probabilité de sinistre ; métriques (déviance, Gini, calibration) | ACT-01, ACT-03 |
+| `premium_quotes` | tarification d'un profil d'assuré : prime pure, prime commerciale, explication | ACT-01 |
+| `margin_simulations` | marge et ratio sinistres / primes, simulation « et si » | ACT-02 |
+| `development_triangles` · `reserving_runs` | triangles et provisionnement (Chain-Ladder, Mack, Bornhuetter-Ferguson, ML) | ACT-04 |
+| `ruin_simulations` | Monte Carlo de la charge totale et probabilité de ruine | ACT-00 |
+
+```mermaid
+erDiagram
+    insurance_products ||--o{ actuarial_models : "modélisé par"
+    actuarial_datasets ||--o{ actuarial_models : "entraîne"
+    insurance_products ||--o{ premium_quotes : "tarifé"
+    actuarial_models ||--o{ premium_quotes : "calcule"
+    insurance_products ||--o{ margin_simulations : "analysé"
+    development_triangles ||--o{ reserving_runs : "provisionné par"
+    insurance_products ||--o{ ruin_simulations : "simulé"
+    jobs ||--o| reserving_runs : "produit"
+    jobs ||--o| ruin_simulations : "produit"
+
+    insurance_products {
+        uuid id PK
+        text name
+        text line_of_business "MOTOR…"
+        jsonb guarantees
+        numeric deductible "19,4"
+        numeric coverage_limit "19,4"
+        numeric expense_loading "taux"
+        numeric profit_loading "taux"
+        text currency
+        text status
+    }
+    actuarial_datasets {
+        uuid id PK
+        text name "freMTPL2freq, freMTPL2sev…"
+        text source
+        text licence
+        text version
+        bool is_synthetic
+    }
+    actuarial_models {
+        uuid id PK
+        uuid product_id FK
+        uuid dataset_id FK
+        text target "FREQUENCY, SEVERITY, PURE_PREMIUM, CLAIM_OCCURRENCE"
+        text algorithm "GLM_POISSON, GLM_GAMMA, TWEEDIE, LOGISTIC_REGRESSION, GRADIENT_BOOSTING"
+        jsonb features
+        jsonb metrics "déviance, Gini, calibration"
+        text mlflow_run_id
+        text status
+    }
+    premium_quotes {
+        uuid id PK
+        uuid product_id FK
+        uuid frequency_model_id FK
+        uuid severity_model_id FK
+        jsonb policyholder_profile "profil fictif, aucune donnée réelle"
+        numeric expected_frequency
+        numeric expected_severity
+        numeric pure_premium "19,4"
+        numeric commercial_premium "19,4"
+    }
+    margin_simulations {
+        uuid id PK
+        uuid product_id FK
+        jsonb segment
+        numeric premium_change_pct
+        numeric deductible_change
+        numeric expected_premiums
+        numeric expected_claims
+        numeric margin
+        numeric loss_ratio
+    }
+    development_triangles {
+        uuid id PK
+        text name
+        text kind "PAID ou INCURRED"
+        jsonb cells "année d'origine x développement"
+        text source
+        bool is_synthetic
+        text currency
+    }
+    reserving_runs {
+        uuid id PK
+        uuid job_id FK
+        uuid triangle_id FK
+        text method "CHAIN_LADDER, MACK, BORNHUETTER_FERGUSON, ML"
+        jsonb parameters
+        numeric ibnr "19,4"
+        numeric total_reserve "19,4"
+        numeric standard_error
+        jsonb development_factors
+    }
+    ruin_simulations {
+        uuid id PK
+        uuid job_id FK
+        uuid product_id FK
+        numeric initial_surplus
+        jsonb frequency_params
+        jsonb severity_params
+        int simulation_count
+        int seed
+        numeric ruin_probability
+    }
+    jobs {
+        uuid id PK
+        text type
+        uuid owner_id
+        text status
+        int progress
+    }
+```
+
+---
+
+## 6. Références entre services (sans clé étrangère)
+
+| Colonne | Pointe vers | Remarque |
+|---|---|---|
+| `core.positions.instrument_symbol`, `core.orders.instrument_symbol` | `market.instruments.symbol` | `core-api` garde les instruments en cache, rechargés depuis `market-engine` |
+| `core.scenario_sessions.scenario_code` | `market.market_scenarios.code` | |
+| `market.strategies.owner_id`, `*.jobs.owner_id`, `ai.agents.owner_id` | `core.users.id` | UUID seul, aucune donnée personnelle copiée |
+| `ai.recommendations.portfolio_id` | `core.portfolios.id` | l'application d'une recommandation passe par `POST /api/v1/orders` (feu de risque compris) |
+| `ai.sentiment_scores.article_id` | `market.news_articles.id` | |
+| `market.backtests.execution_parameters_id`, `ai.agent_runs.execution_parameters_version` | `market.execution_parameters` | garantit le « même modèle d'exécution » |

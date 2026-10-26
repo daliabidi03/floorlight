@@ -1,0 +1,56 @@
+# Planning prévisionnel — Floorlight
+
+> Projet individuel (un seul développeur, assisté par Claude Code). Établi le 26/10/2026, **sans date de soutenance connue** : à recaler dès qu'elle sera fixée.
+> Revu à chaque fin de phase (rituel de fin de phase, `PROMPTS.md`).
+
+---
+
+## 1. Hypothèses
+
+- Environ **20 heures par semaine** sur le projet, en parallèle des cours.
+- Les durées comprennent : construction, tests, vérification manuelle, mise à jour de la documentation, et le temps de **comprendre ce qui a été fait** pour pouvoir le défendre.
+- Deux semaines tampons sont réservées aux examens et aux congés de fin d'année ; leurs dates sont **à caler sur le calendrier ESPRIT**.
+- Les phases les plus lourdes sont l'IA des marchés (P7) et le stress testing (P8) : modèles à entraîner, comparer et expliquer.
+
+## 2. Calendrier
+
+| Phase | Contenu | Durée | Semaines | Dates |
+|---|---|---|---|---|
+| P0 | Comprendre, décider, planifier | — | — | ✅ 26/10/2026 |
+| P1 | Socle technique et design system | 2 sem. | S1–S2 | 26/10 → 06/11/2026 |
+| P2 | Identité, sécurité, rôles, audit | 2 sem. | S3–S4 | 09/11 → 20/11/2026 |
+| P3 | Marchés et données | 2 sem. | S5–S6 | 23/11 → 04/12/2026 |
+| P4 | Trading, portefeuille et risque | 3 sem. | S7–S9 | 07/12 → 25/12/2026 |
+| — | **Tampon** : fin d'année, rattrapage | 2 sem. | S10–S11 | 28/12/2026 → 08/01/2027 |
+| P5 | Stratégies et backtesting | 2 sem. | S12–S13 | 11/01 → 22/01/2027 |
+| — | **Tampon** : examens du semestre 1 | 2 sem. | S14–S15 | 25/01 → 05/02/2027 |
+| P6 | Académie et Arène (contenus pédagogiques) | 3 sem. | S16–S18 | 08/02 → 26/02/2027 |
+| P7 | IA des marchés et XAI | 4 sem. | S19–S22 | 01/03 → 26/03/2027 |
+| P8 | Stress testing bancaire et XAI | 4 sem. | S23–S26 | 29/03 → 23/04/2027 |
+| P9 | Actuariat | 2 sem. | S27–S28 | 26/04 → 07/05/2027 |
+| P10 | Administration et supervision | 1 sem. | S29 | 10/05 → 14/05/2027 |
+| P11 | Fonctionnalités originales | 2 sem. | S30–S31 | 17/05 → 28/05/2027 |
+| P12 | Qualité finale et soutenance | 2 sem. | S32–S33 | 31/05 → 11/06/2027 |
+
+## 3. Jalons
+
+| Jalon | Date visée | Ce qu'on peut montrer |
+|---|---|---|
+| J1 — Socle | 06/11/2026 | `task up` démarre tout ; page `/design` en sombre, clair et daltonien ; CI verte |
+| J2 — MVP trading | 25/12/2026 | inscription → cotations en direct → ordre avec feu de risque → portefeuille |
+| J3 — Laboratoire et formation | 26/02/2027 | backtests comparés, académie avec quiz, concours |
+| J4 — IA et stress testing | 23/04/2027 | prédictions expliquées, agent RL, stress test conventionnel vs islamique |
+| J5 — Couverture complète | 14/05/2027 | toutes les exigences des sections 0 à 11 de `docs/01` ✅ |
+| J6 — Prêt pour la soutenance | 11/06/2027 | démo de 15 minutes, documentation finale, matrice à 100 % |
+
+## 4. Si la soutenance est plus tôt
+
+1. Réduire d'abord les **tampons**.
+2. Puis la **Phase 11** (fonctionnalités originales `EXT-*`), qui n'est faite qu'après la couverture complète du cahier des charges (EXT-07 et EXT-08 sont déjà intégrées en Phases 1–2).
+3. Ne jamais réduire la **Phase 12** (qualité, tests de bout en bout, préparation de la soutenance).
+
+## 5. Suivi
+
+| Phase | Début réel | Fin réelle | Écart | Commentaire |
+|---|---|---|---|---|
+| P0 | 26/10/2026 | 26/10/2026 | 0 | validée le 26/10/2026 |

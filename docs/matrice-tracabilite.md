@@ -1,0 +1,243 @@
+# Matrice de traçabilité — Floorlight
+
+> Exigence → phase → service et module → écran / endpoint → tests → statut.
+> Source des exigences : [`docs/01-cahier-des-charges.md`](01-cahier-des-charges.md) (150 identifiants, tous repris ici). Plan des phases : [`PROMPTS.md`](../PROMPTS.md).
+> Toutes les exigences sont obligatoires, y compris celles que le sujet formule au conditionnel (décision du 26/10/2026).
+> Mise à jour à chaque fin d'étape (CLAUDE.md, règle d'or 9). Une ligne ne passe à ✅ qu'avec une preuve dans la colonne « Tests » (test automatisé, commande ou capture).
+
+**Statuts :** ⬜ à faire · 🟨 en cours · ✅ fait et testé
+
+**Phases :** P0 Comprendre et planifier · P1 Socle et design system · P2 Identité, sécurité, audit · P3 Marchés et données · P4 Trading, portefeuille, risque · P5 Stratégies et backtesting · P6 Académie et Arène · P7 IA marchés et XAI · P8 Stress testing bancaire et XAI · P9 Actuariat · P10 Administration et supervision · P11 Fonctionnalités originales · P12 Qualité finale et soutenance.
+Quand deux phases sont indiquées, la première construit l'exigence, la seconde la complète ou la vérifie.
+
+Les colonnes « Service · module » et « Écran » indiquent la **cible prévue** (voir `docs/architecture.md` et `docs/02-design-et-ux.md` §5) ; elles sont corrigées si l'implémentation diffère. Les endpoints sont ajoutés au moment de l'implémentation.
+
+## Avancement
+
+| Statut | Nombre |
+|---|---|
+| ✅ fait et testé | 0 |
+| 🟨 en cours | 1 (REF-01 : `docs/benchmark.md` livré et validé ; reste l'inscription sur un simulateur actif, avec captures) |
+| ⬜ à faire | 149 |
+
+## Exigences
+
+### 0. Contexte
+
+| ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
+|---|---|---|---|---|---|---|
+| **CTX-01** | Le client est un expert financier. La plateforme s'adresse à ses collaborateurs et à ses… | P2 · P12 | core-api `identity` | Admin › Utilisateurs & rôles | — | ⬜ |
+| **CTX-02** | Les utilisateurs sont de nouveaux traders ou des traders professionnels | P6 · P1 | web · core-api `identity` | Profil (Mode Découverte / Pro) | — | ⬜ |
+| **CTX-03** | Le simulateur permet de comprendre ET de pratiquer les opérations et les mécanismes de trading… | P6 | core-api `learning` · web | Académie ↔ bulles InfoBubble | — | ⬜ |
+| **CTX-04** | Environnement interactif permettant de simuler des opérations financières, d'analyser les… | P3–P5 · P12 | transverse (TRD, ANA, RSK, UI) | — | — | ⬜ |
+| **CTX-05** | Une composante d'intelligence artificielle améliore les capacités d'analyse, de prédiction et… | P7–P9 · P12 | transverse (IA, ST, XAI, ACT) | — | — | ⬜ |
+| **CTX-06** | N.B. : le document peut être ajusté et accueillir de nouvelles idées et fonctionnalités… | P11 · P12 | transverse (EXT) | — | — | ⬜ |
+
+### 1. Objectifs du projet
+
+| ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
+|---|---|---|---|---|---|---|
+| **OBJ-01** | Créer une expérience interactive et pédagogique pour que les nouveaux utilisateurs apprennent… (via FOR-*, UI-01, CTX-02, EXT-08) | P6 | transverse | voir les exigences liées | — | ⬜ |
+| **OBJ-02** | S'exercer à la négociation d'actifs financiers : actions, obligations, matières premières et… (via TRD-01 à TRD-05) | P4 | transverse | voir les exigences liées | — | ⬜ |
+| **OBJ-03** | Informations en temps réel : cotations, graphiques et actualités (via UI-06, UI-07) | P3 | transverse | voir les exigences liées | — | ⬜ |
+| **OBJ-04** | Construire et gérer un portefeuille virtuel (via TRD-04, UI-03) | P4 | transverse | voir les exigences liées | — | ⬜ |
+| **OBJ-05** | Outils d'analyse technique et fondamentale (via ANA-01, ANA-02) | P5 · P3 | transverse | voir les exigences liées | — | ⬜ |
+| **OBJ-06** | Évaluation et gestion des risques avant et après les transactions (via RSK-01 à RSK-04) | P4 | transverse | voir les exigences liées | — | ⬜ |
+| **OBJ-07** | IA pour analyses, prédictions et recommandations (via IA-*) | P7 | transverse | voir les exigences liées | — | ⬜ |
+| **OBJ-08** | Module d'AI Stress Testing : résilience des établissements bancaires face à des scénarios… (via ST-*) | P8 | transverse | voir les exigences liées | — | ⬜ |
+| **OBJ-09** | Stress Testing appliqué aux banques conventionnelles et non conventionnelles (via ST-BNK-*) | P8 | transverse | voir les exigences liées | — | ⬜ |
+| **OBJ-10** | Techniques d'Explainable AI (XAI) pour rendre les résultats des modèles interprétables et… (via XAI-*) | P8 · P7 · P9 | transverse | voir les exigences liées | — | ⬜ |
+
+### 2. Interface utilisateur
+
+| ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
+|---|---|---|---|---|---|---|
+| **UI-01** | Interface conviviale et intuitive | P1 · P12 | web `shared/ui`, `app` | tous · page /design | — | ⬜ |
+| **UI-02** | Tableau de bord personnalisé pour chaque utilisateur | P4 | web `dashboard` · core-api `identity` | Tableau de bord | — | ⬜ |
+| **UI-03** | Suivi du portefeuille virtuel de chaque utilisateur | P4 | core-api `portfolio` | Portefeuilles · Tableau de bord | — | ⬜ |
+| **UI-04** | Affichage des positions ouvertes et fermées | P4 | core-api `portfolio` | Portefeuilles › positions ouvertes / fermées | — | ⬜ |
+| **UI-05** | Affichage des performances du portefeuille | P4 | core-api `portfolio` · market-engine | Portefeuilles › Performance | — | ⬜ |
+| **UI-06** | Accès à des informations économiques et financières en temps réel | P3 | market-engine · core-api `market` | Marchés · Fiche actif · TickerBand | — | ⬜ |
+| **UI-07** | Visualisation graphique des données financières | P3 | market-engine | Fiche actif (PriceChart) | — | ⬜ |
+| **UI-08** | Affichage des indicateurs de performance et de risque | P4 | core-api `risk` | Tableau de bord · Portefeuilles › Risque | — | ⬜ |
+| **UI-09** | Espace pour consulter les résultats des simulations et des analyses des modèles d'IA | P5 · P7 | market-engine · ai-service · risk-lab | Mes analyses | — | ⬜ |
+
+### 3. Trading et investissement
+
+| ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
+|---|---|---|---|---|---|---|
+| **TRD-01** | Passer des ordres d'achat et de vente sur une variété d'actifs financiers | P4 | core-api `trading` | Trader (OrderTicket) | — | ⬜ |
+| **TRD-02** | Simulation de l'exécution des ordres | P4 | core-api `trading` · market-engine `libs/execution-model` | Trader | — | ⬜ |
+| **TRD-03** | Suivi des positions et des transactions | P4 | core-api `trading`, `portfolio` | Portefeuilles | — | ⬜ |
+| **TRD-04** | Gestion d'un portefeuille virtuel | P4 | core-api `portfolio` | Portefeuilles | — | ⬜ |
+| **TRD-05** | Consultation de l'historique des transactions | P4 | core-api `portfolio` | Historique des transactions | — | ⬜ |
+| **RSK-01** | Logique d'évaluation du risque avant chaque transaction | P4 | core-api `risk` | Trader (RiskLight) | — | ⬜ |
+| **RSK-02** | Indicateurs de risque d'une position ou d'un portefeuille | P4 | core-api `risk` | Portefeuilles › Risque | — | ⬜ |
+| **RSK-03** | Mécanismes de gestion de portefeuille : stop-loss, take-profit, gestion de l'exposition,… | P4 | core-api `risk`, `portfolio` | Trader · Portefeuilles | — | ⬜ |
+| **RSK-04** | Évaluation du risque après la transaction (issu de OBJ-06) | P4 | core-api `risk` | Portefeuilles (BeforeAfter) | — | ⬜ |
+| **ANA-01** | Outils d'analyse technique | P3 | market-engine | Fiche actif › Technique | — | ⬜ |
+| **ANA-02** | Outils d'analyse fondamentale | P3 | market-engine | Fiche actif › Fondamental | — | ⬜ |
+| **ANA-03** | Accès à des données historiques pour des analyses rétrospectives, notamment le backtesting | P3 · P5 | market-engine | Stratégies & backtesting | — | ⬜ |
+| **ANA-04** | Tester différentes stratégies d'investissement | P5 | market-engine | Stratégies & backtesting | — | ⬜ |
+| **ANA-05** | Comparer les performances de plusieurs stratégies | P5 | market-engine | Stratégies & backtesting › Comparaison | — | ⬜ |
+
+### 4. Formation et apprentissage
+
+| ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
+|---|---|---|---|---|---|---|
+| **FOR-00** | Le simulateur constitue un outil pédagogique pour se familiariser avec les marchés financiers | P6 | core-api `learning` | Académie | — | ⬜ |
+| **FOR-01** | Modules de formation interactifs sur les concepts de trading et d'investissement | P6 | core-api `learning` | Académie › Parcours | — | ⬜ |
+| **FOR-02** | Explications sur les différents types d'actifs financiers | P6 | core-api `learning` | Académie › Fiches actifs | — | ⬜ |
+| **FOR-03** | Exercices pratiques | P6 | core-api `learning`, `trading` | Académie › Exercices | — | ⬜ |
+| **FOR-04** | Simulateurs de stratégies de trading avancées | P6 | core-api `learning` · market-engine | Académie › Stratégies avancées | — | ⬜ |
+| **FOR-05** | Scénarios de marché plaçant l'utilisateur dans différentes situations | P6 | core-api `learning` · market-engine | Académie › Scénarios | — | ⬜ |
+| **FOR-06** | Concours et défis pour encourager l'engagement | P6 | core-api `challenges` | Arène | — | ⬜ |
+| **FOR-07** | Indicateurs de suivi de la progression | P6 | core-api `learning` | Académie › Progression | — | ⬜ |
+| **FOR-08** | Évaluations et quiz pour vérifier les connaissances | P6 | core-api `learning` | Académie › Quiz | — | ⬜ |
+
+### 5. Intelligence artificielle
+
+| ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
+|---|---|---|---|---|---|---|
+| **IA-00** | Fonctionnalités IA offrant analyse avancée, automatisation et prédiction | P7 | ai-service | — | — | ⬜ |
+| **IA-PRD-01** | Prédictions des tendances du marché à partir de données en temps réel et historiques | P7 | ai-service | Fiche actif › Prédiction IA | — | ⬜ |
+| **IA-PRD-02** | Recommandations automatiques pour optimiser les portefeuilles virtuels, basées sur… | P7 | ai-service · core-api `trading` | Portefeuilles › Recommandations | — | ⬜ |
+| **IA-PRD-03** | Identifier des tendances et des anomalies dans les données financières | P7 | ai-service | Fiche actif (alertes sur le graphique) | — | ⬜ |
+| **IA-PRD-04** | Modèles de ML pour analyser les performances et les risques des différents actifs | P7 | ai-service | Marchés · Fiche actif | — | ⬜ |
+| **IA-AGT-01** | Agent utilisant des algorithmes avancés d'IA pour prendre des décisions d'achat ou de vente… | P7 | ai-service · `libs/execution-model` | Agent IA | — | ⬜ |
+| **IA-AGT-02** | L'agent analyse les données historiques et les informations disponibles sur le marché | P7 | ai-service | Agent IA | — | ⬜ |
+| **IA-AGT-03** | L'agent propose des stratégies adaptées aux conditions du marché | P7 | ai-service | Agent IA | — | ⬜ |
+| **IA-AGT-04** | Les décisions de l'agent peuvent être analysées et évaluées par l'utilisateur | P7 | ai-service | Agent IA › Journal des décisions | — | ⬜ |
+| **IA-SNT-01** | Analyse automatique des sentiments du marché à partir des actualités financières | P7 | ai-service · market-engine | Fiche actif › Sentiment | — | ⬜ |
+| **IA-SNT-02** | Identifier les tendances émergentes | P7 | ai-service | Fiche actif › Sentiment | — | ⬜ |
+| **IA-SNT-03** | Intégrer le sentiment aux modèles de prédiction et d'aide à la décision | P7 | ai-service | Fiche actif · Agent IA | — | ⬜ |
+
+### 6. AI Stress Testing des établissements bancaires
+
+| ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
+|---|---|---|---|---|---|---|
+| **ST-00** | Utiliser l'IA pour réaliser des stress tests sur des banques, afin d'évaluer leur capacité de… | P8 | risk-lab | Stress testing bancaire | — | ⬜ |
+| **ST-SCN-01** | Définir des scénarios défavorables | P8 | risk-lab | Stress testing › Scénarios (ScenarioEditor) | — | ⬜ |
+| **ST-SCN-02** | Générer des scénarios défavorables | P8 | risk-lab | Stress testing › Scénarios (ScenarioEditor) | — | ⬜ |
+| **ST-SCN-03** | Scénario : augmentation importante des taux d'intérêt | P8 | risk-lab | Stress testing › Scénarios (ScenarioEditor) | — | ⬜ |
+| **ST-SCN-04** | Scénario : baisse importante des marchés financiers | P8 | risk-lab | Stress testing › Scénarios (ScenarioEditor) | — | ⬜ |
+| **ST-SCN-05** | Scénario : augmentation du chômage | P8 | risk-lab | Stress testing › Scénarios (ScenarioEditor) | — | ⬜ |
+| **ST-SCN-06** | Scénario : récession économique | P8 | risk-lab | Stress testing › Scénarios (ScenarioEditor) | — | ⬜ |
+| **ST-SCN-07** | Scénario : augmentation du taux de défaut des emprunteurs | P8 | risk-lab | Stress testing › Scénarios (ScenarioEditor) | — | ⬜ |
+| **ST-SCN-08** | Scénario : dégradation de la qualité des actifs | P8 | risk-lab | Stress testing › Scénarios (ScenarioEditor) | — | ⬜ |
+| **ST-SCN-09** | Scénario : baisse importante des revenus | P8 | risk-lab | Stress testing › Scénarios (ScenarioEditor) | — | ⬜ |
+| **ST-SCN-10** | Scénario : chocs simultanés sur plusieurs facteurs économiques | P8 | risk-lab | Stress testing › Scénarios (ScenarioEditor) | — | ⬜ |
+| **ST-SCN-11** | L'IA identifie les scénarios pertinents et analyse leurs conséquences potentielles | P8 | risk-lab | Stress testing › Scénarios (ScenarioEditor) | — | ⬜ |
+| **ST-BNK-01** | Deux catégories d'établissements : banques conventionnelles et banques non conventionnelles | P8 | risk-lab | Stress testing › Banques | — | ⬜ |
+| **ST-BNK-02** | Analyse comparative de leur comportement face aux différents scénarios | P8 | risk-lab | Stress testing › Banques | — | ⬜ |
+| **ST-BNK-03** | Prendre en compte les spécificités des modèles bancaires pour évaluer l'impact des chocs sur… | P8 | risk-lab | Stress testing › Banques | — | ⬜ |
+| **ST-MDL-01** | Prédire l'évolution de certains indicateurs financiers | P8 | risk-lab | Stress testing › Modèles · Résultats | — | ⬜ |
+| **ST-MDL-02** | Identifier les facteurs ayant le plus d'impact sur la situation financière de la banque | P8 | risk-lab | Stress testing › Modèles · Résultats | — | ⬜ |
+| **ST-MDL-03** | Estimer les pertes potentielles | P8 | risk-lab | Stress testing › Modèles · Résultats | — | ⬜ |
+| **ST-MDL-04** | Détecter les situations de vulnérabilité | P8 | risk-lab | Stress testing › Modèles · Résultats | — | ⬜ |
+| **ST-MDL-05** | Évaluer la résilience des établissements bancaires | P8 | risk-lab | Stress testing › Modèles · Résultats | — | ⬜ |
+| **ST-MDL-06** | Comparer différents scénarios de stress | P8 | risk-lab | Stress testing › Modèles · Résultats | — | ⬜ |
+| **ST-MDL-07** | Comparer plusieurs modèles pour identifier les approches les plus performantes | P8 | risk-lab | Stress testing › Modèles · Résultats | — | ⬜ |
+| **ST-RES-01** | Tableaux de bord | P8 | risk-lab | Stress testing › Résultats | — | ⬜ |
+| **ST-RES-02** | Graphiques | P8 | risk-lab | Stress testing › Résultats | — | ⬜ |
+| **ST-RES-03** | Indicateurs de risque | P8 | risk-lab | Stress testing › Résultats | — | ⬜ |
+| **ST-RES-04** | Évolution des performances avant et après le scénario de stress | P8 | risk-lab | Stress testing › Résultats | — | ⬜ |
+| **ST-RES-05** | Comparaison entre différents scénarios | P8 | risk-lab | Stress testing › Résultats | — | ⬜ |
+| **ST-RES-06** | Comparaison entre banques conventionnelles et non conventionnelles | P8 | risk-lab | Stress testing › Résultats | — | ⬜ |
+| **ST-RES-07** | L'utilisateur visualise clairement l'impact de chaque scénario sur les indicateurs étudiés | P8 | risk-lab | Stress testing › Résultats | — | ⬜ |
+
+### 7. Explainable AI (XAI)
+
+| ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
+|---|---|---|---|---|---|---|
+| **XAI-00** | Permettre de comprendre pourquoi un modèle d'IA produit une prédiction ou une évaluation de… | P7 · P8 · P9 | ai-service · risk-lab | ExplainCard (tous les écrans IA) | — | ⬜ |
+| **XAI-INT-01** | Les variables ayant le plus contribué à une prédiction | P7 | ai-service · risk-lab `ml/` | ExplainCard | — | ⬜ |
+| **XAI-INT-02** | Le sens de leur contribution (augmente ou diminue le résultat) | P7 | ai-service · risk-lab `ml/` | ExplainCard | — | ⬜ |
+| **XAI-INT-03** | Les facteurs expliquant une augmentation ou une diminution du risque | P7 | ai-service · risk-lab `ml/` | ExplainCard | — | ⬜ |
+| **XAI-INT-04** | Les principales caractéristiques ayant influencé la décision du modèle | P7 | ai-service · risk-lab `ml/` | ExplainCard | — | ⬜ |
+| **XAI-ST-01** | Les techniques XAI expliquent les résultats du stress testing | P8 | risk-lab | Stress testing › Questions | — | ⬜ |
+| **XAI-ST-02** | Quels facteurs ont le plus contribué à l'augmentation du risque ? | P8 | risk-lab | Stress testing › Questions | — | ⬜ |
+| **XAI-ST-03** | Pourquoi une banque est-elle plus vulnérable à un scénario donné ? | P8 | risk-lab | Stress testing › Questions | — | ⬜ |
+| **XAI-ST-04** | Quels indicateurs ont le plus influencé la prédiction des pertes ? | P8 | risk-lab | Stress testing › Questions | — | ⬜ |
+| **XAI-ST-05** | Pourquoi deux banques réagissent-elles différemment au même scénario ? | P8 | risk-lab | Stress testing › Questions | — | ⬜ |
+| **XAI-ST-06** | Quels facteurs expliquent la différence entre une banque conventionnelle et une banque non… | P8 | risk-lab | Stress testing › Questions | — | ⬜ |
+| **XAI-VIS-01** | Graphiques d'importance des variables | P7 · P8 | web `shared/ui` · ai-service · risk-lab | ExplainCard | — | ⬜ |
+| **XAI-VIS-02** | Visualisations des contributions des variables (ex. waterfall SHAP) | P7 · P8 | web `shared/ui` · ai-service · risk-lab | ExplainCard | — | ⬜ |
+| **XAI-VIS-03** | Tableaux explicatifs | P7 · P8 | web `shared/ui` · ai-service · risk-lab | ExplainCard | — | ⬜ |
+| **XAI-VIS-04** | Comparaisons entre scénarios | P7 · P8 | web `shared/ui` · ai-service · risk-lab | ExplainCard | — | ⬜ |
+| **XAI-VIS-05** | Explications locales et/ou globales des modèles | P7 · P8 | web `shared/ui` · ai-service · risk-lab | ExplainCard | — | ⬜ |
+
+### 8. Module d'actuariat
+
+| ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
+|---|---|---|---|---|---|---|
+| **ACT-00** | Module permettant de modéliser des produits d'assurance et de simuler les différents aspects… | P9 | risk-lab | Actuariat › Gestion des risques | — | ⬜ |
+| **ACT-01** | Les utilisateurs créent des modèles prédictifs pour estimer les primes d'assurance selon les… | P9 | risk-lab | Actuariat › Tarification | — | ⬜ |
+| **ACT-02** | Prédire les marges de prime : différence entre primes collectées et sinistres attendus, pour… | P9 | risk-lab | Actuariat › Marges | — | ⬜ |
+| **ACT-03** | Modéliser les conditions de survenance de sinistres : probabilité qu'un sinistre survienne… | P9 | risk-lab | Actuariat › Sinistralité | — | ⬜ |
+| **ACT-04** | Estimer le montant des indemnisations (provisionnement des sinistres) : l'argent à rembourser… | P9 | risk-lab | Actuariat › Provisionnement | — | ⬜ |
+
+### 9. Sécurité et confidentialité
+
+| ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
+|---|---|---|---|---|---|---|
+| **SEC-00** | La sécurité des données des utilisateurs est une priorité | P2 | transverse | — | — | ⬜ |
+| **SEC-01** | Authentification sécurisée des comptes | P2 | core-api `identity` · gateway | Connexion · Inscription · Profil | — | ⬜ |
+| **SEC-02** | Gestion des rôles et des autorisations | P2 | core-api `identity` · tous les services | Admin › Utilisateurs & rôles | — | ⬜ |
+| **SEC-03** | Chiffrement des données sensibles | P2 | core-api `identity`, `shared` | — | — | ⬜ |
+| **SEC-04** | Gestion sécurisée des données financières | P2 | core-api `trading`, `portfolio` | Trader | — | ⬜ |
+| **SEC-05** | Protection des données utilisateurs | P2 | core-api `identity` | Profil (export / suppression) | — | ⬜ |
+| **SEC-06** | Sécurisation des accès aux différentes fonctionnalités | P2 | gateway · tous les services | — | — | ⬜ |
+| **SEC-07** | Traçabilité des opérations importantes | P2 | core-api `audit` | Admin › Journal d'audit | — | ⬜ |
+
+### 10. Administration et gestion
+
+| ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
+|---|---|---|---|---|---|---|
+| **ADM-01** | Les comptes utilisateurs et leurs autorisations | P2 · P10 | core-api `identity` | Admin › Utilisateurs & rôles | — | ⬜ |
+| **ADM-02** | Les données du marché et les actualités | P3 · P10 | market-engine | Admin › Données de marché & actualités | — | ⬜ |
+| **ADM-03** | Les modules de formation et les contenus pédagogiques | P6 · P10 | core-api `learning` | Admin › Contenus pédagogiques | — | ⬜ |
+| **ADM-04** | Les données utilisées par les modèles d'IA | P7 · P10 | ai-service | Admin › Données IA | — | ⬜ |
+| **ADM-05** | Les scénarios de stress testing | P8 · P10 | risk-lab | Admin › Scénarios de stress | — | ⬜ |
+| **ADM-06** | Les paramètres des simulations | P3 · P10 | market-engine · core-api `admin` | Admin › Paramètres de simulation | — | ⬜ |
+| **ADM-07** | Les modèles d'IA utilisés par la plateforme | P7 · P10 | ai-service · risk-lab · MLflow | Admin › Modèles IA | — | ⬜ |
+| **ADM-08** | Les résultats des simulations | P10 | market-engine · ai-service · risk-lab | Admin › Résultats | — | ⬜ |
+| **ADM-09** | Les utilisateurs et leurs performances | P10 | core-api `admin` | Admin › Utilisateurs & rôles (performances) | — | ⬜ |
+| **ADM-10** | Les différents scénarios de marché | P6 · P10 | market-engine · core-api `learning` | Admin › Scénarios de marché | — | ⬜ |
+| **ADM-11** | Consulter les statistiques globales de la plateforme | P10 | core-api `admin` | Admin › Statistiques | — | ⬜ |
+| **ADM-12** | Superviser le fonctionnement de la plateforme | P10 | Prometheus · Grafana · core-api `admin` | Admin › Supervision | — | ⬜ |
+
+### 11. Benchmark des simulateurs existants
+
+| ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
+|---|---|---|---|---|---|---|
+| **REF-01** | Se familiariser avec les salles de marché et les simulateurs en s'inscrivant à l'un des… | P0 | documentation | `docs/benchmark.md` | — | 🟨 |
+
+### 12. Fonctionnalités originales (ajouts de l'équipe — N.B. du sujet)
+
+| ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
+|---|---|---|---|---|---|---|
+| **EXT-01** | Machine à remonter le temps | P11 | market-engine · core-api `learning` | Académie › Scénarios | — | ⬜ |
+| **EXT-02** | Duel contre l'IA | P11 | ai-service · core-api `challenges` | Arène | — | ⬜ |
+| **EXT-03** | Coach de débriefing | P11 | core-api `learning`, `portfolio` | Portefeuilles (positions fermées) | — | ⬜ |
+| **EXT-04** | Marché tunisien | P11 | market-engine | Marchés | — | ⬜ |
+| **EXT-05** | Filtre de conformité islamique | P11 | core-api `risk` | Portefeuilles | — | ⬜ |
+| **EXT-06** | Laboratoire de courbe des taux | P11 | market-engine | Fiche actif (obligations) | — | ⬜ |
+| **EXT-07** | Audit chaîné et vérifiable | P2 | core-api `audit` | Admin › Journal d'audit | — | ⬜ |
+| **EXT-08** | Mode Découverte / Mode Pro | P1 · P6 | web · core-api `identity` | Profil · toute l'interface | — | ⬜ |
+| **EXT-09** | Assistant pédagogique conversationnel | P11 | ai-service (adaptateur) · core-api `learning` | Académie | — | ⬜ |
+
+### 13. Exigences non fonctionnelles (ajouts de l'équipe)
+
+| ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
+|---|---|---|---|---|---|---|
+| **NFR-01** | Performance | P4 · P3 | transverse | — | — | ⬜ |
+| **NFR-02** | Accessibilité | P12 (continu) | web | tous les écrans | — | ⬜ |
+| **NFR-03** | Responsive | P1 | web | tous les écrans | — | ⬜ |
+| **NFR-04** | Thèmes | P1 | web `styles/tokens.css` | Profil · page /design | — | ⬜ |
+| **NFR-05** | Observabilité | P1 · P10 | infra (Prometheus, Grafana) · tous les services | Admin › Supervision | — | ⬜ |
+| **NFR-06** | Tests | P1 (continu) | CI GitHub Actions | — | — | ⬜ |
+| **NFR-07** | Déploiement | P1 | Docker Compose · Taskfile | — | — | ⬜ |
+| **NFR-08** | Documentation | P1 · P12 | documentation | — | — | ⬜ |
+| **NFR-09** | Reproductibilité ML | P7 | ai-service · risk-lab · MLflow | Admin › Modèles IA | — | ⬜ |
+| **NFR-10** | Avertissement | P1 | web | bandeau global | — | ⬜ |
