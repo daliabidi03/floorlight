@@ -54,3 +54,4 @@
 | Phase | Début réel | Fin réelle | Écart | Commentaire |
 |---|---|---|---|---|
 | P0 | 26/10/2026 | 26/10/2026 | 0 | validée le 26/10/2026 |
+| P1 | 26/10/2026 | 26/10/2026 | 11 jours d'avance sur la fin prévue (06/11) | socle complet ; les phases suivantes gardent leurs dates prévues tant que la soutenance n'est pas fixée |

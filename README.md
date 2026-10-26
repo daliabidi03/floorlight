@@ -1,0 +1,168 @@
+# Floorlight
+
+**Simulateur de salle de marché pédagogique** — trading virtuel multi-actifs, gestion du risque, formation, IA expliquée (XAI), stress testing bancaire conventionnel et islamique, actuariat.
+
+Projet Intégré ESPRIT · option Fintech · 2026-2027.
+
+> Simulateur éducatif — aucun conseil en investissement. Toutes les opérations sont virtuelles.
+
+---
+
+## Sommaire
+
+1. [Prérequis](#1-prérequis)
+2. [Démarrer la plateforme](#2-démarrer-la-plateforme)
+3. [Commandes](#3-commandes)
+4. [Développer](#4-développer)
+5. [Organisation du dépôt](#5-organisation-du-dépôt)
+6. [Documentation](#6-documentation)
+7. [Dépannage](#7-dépannage)
+
+---
+
+## 1. Prérequis
+
+| Outil | Version | Rôle |
+|---|---|---|
+| Git | récente | cloner le dépôt |
+| Docker Desktop (ou Docker Engine + Compose) | 29 / Compose 5 | faire tourner toute la plateforme ; **10 à 12 Go de mémoire** alloués |
+| Task | 3.54 | lancer les commandes du projet (`task …`) |
+| Node.js | 26 LTS | interface web (développement) |
+| JDK Eclipse Temurin | 21 LTS | `gateway`, `core-api` (développement) |
+| Python + uv | 3.14 + uv 0.13 | `market-engine`, `ai-service`, `risk-lab` (développement) |
+
+Pour seulement **lancer** la plateforme, Git, Docker et Task suffisent : tout le reste est construit dans des conteneurs. Les autres outils servent à développer et à lancer les tests.
+
+Les versions exactes sont figées dans [`docs/decisions/ADR-001-stack.md`](docs/decisions/ADR-001-stack.md).
+
+### macOS (Homebrew)
+
+```bash
+brew install git go-task uv node
+brew install --cask docker temurin@21
+uv python install 3.14
+```
+
+### Linux (Ubuntu / Debian)
+
+```bash
+sudo apt-get install -y git curl
+# Docker Engine + Compose : https://docs.docker.com/engine/install/ubuntu/
+sh -c "$(curl --location https://taskfile.dev/install.sh)" -- -d -b ~/.local/bin   # Task
+curl -LsSf https://astral.sh/uv/install.sh | sh                                    # uv
+uv python install 3.14
+# Node.js 26 : https://nodejs.org (ou nvm install 26)
+# JDK Temurin 21 : https://adoptium.net/installation/linux/
+```
+
+### Windows (PowerShell, winget)
+
+```powershell
+winget install Git.Git Docker.DockerDesktop Task.Task astral-sh.uv OpenJS.NodeJS.LTS EclipseAdoptium.Temurin.21.JDK
+uv python install 3.14
+```
+
+Sous Windows, activez le moteur WSL 2 de Docker Desktop. Les fins de ligne sont normalisées par `.gitattributes` : les scripts fonctionnent sans réglage particulier.
+
+### Vérifier l'installation
+
+```bash
+git --version && docker compose version && task --version && node --version && java -version && uv --version
+```
+
+---
+
+## 2. Démarrer la plateforme
+
+```bash
+git clone https://github.com/MedAlli26/floorlight.git
+cd floorlight
+task up
+```
+
+`task up` crée `.env` à partir de `.env.example` s'il n'existe pas, construit les images et attend que **chaque conteneur soit en bonne santé**. La première fois, comptez une dizaine de minutes (téléchargement des images et des dépendances).
+
+| Adresse | Contenu |
+|---|---|
+| http://localhost:5173 | interface Floorlight |
+| http://localhost:5173/admin/supervision | état des 4 services, vérifié à travers le gateway |
+| http://localhost:5173/design | design system (thèmes sombre, clair, daltonien) |
+| http://localhost:8080/api/v1/health | gateway → `core-api` |
+| http://localhost:3000 | Grafana, tableau « Floorlight — Santé de la plateforme » (identifiants dans `.env`) |
+| http://localhost:9090 | Prometheus |
+| http://localhost:5050 | MLflow |
+| http://localhost:8025 | Mailpit (e-mails de développement) |
+
+Arrêter : `task down` (les données restent dans les volumes Docker).
+
+Les valeurs de `.env.example` sont des valeurs **de développement** : changez tous les mots de passe avant toute autre utilisation. `.env` n'est jamais commité.
+
+---
+
+## 3. Commandes
+
+| Commande | Effet |
+|---|---|
+| `task up` / `task down` | démarrer / arrêter toute la plateforme |
+| `task ps` · `task logs -- core-api` | état des conteneurs · logs d'un service |
+| `task dev:web` | interface en développement sur http://localhost:5174 (relayée vers le gateway) |
+| `task install` | installer les dépendances de développement |
+| `task lint` · `task format` · `task typecheck` | linters · formatage · types |
+| `task test` | tests unitaires et d'intégration (Docker requis pour Testcontainers) |
+| `task test:e2e` · `task test:e2e:stack` | tests Playwright sur l'interface seule · sur la plateforme démarrée |
+| `task check` | **tout vérifier avant un commit** |
+| `task api:export` | exporter les contrats OpenAPI puis régénérer le client TypeScript |
+| `task seed` | données et comptes de démonstration (à partir de la Phase 2) |
+
+`task --list` affiche toutes les commandes.
+
+---
+
+## 4. Développer
+
+- **Interface** : `task dev:web`, puis http://localhost:5174. La plateforme doit tourner (`task up`) pour que les appels à l'API aboutissent.
+- **Client API** : il est **généré** depuis les contrats OpenAPI (`apps/web/openapi/*.json`) par orval, jamais écrit à la main. Après un changement d'API : `task api:export`.
+- **Avant chaque commit** : `task check`, puis un message en Conventional Commits avec l'identifiant de l'exigence, ex. `feat(trading): ordres à cours limité [TRD-01]`.
+- **Règles du projet** : [`CLAUDE.md`](CLAUDE.md) ; plan de construction : [`PROMPTS.md`](PROMPTS.md).
+
+---
+
+## 5. Organisation du dépôt
+
+```
+apps/web/                 interface React + TypeScript (design system, écrans)
+services/gateway/         point d'entrée unique (Spring Cloud Gateway)
+services/core-api/        cœur métier (Java 21, Spring Boot 4.1, Spring Modulith)
+services/market-engine/   moteur de marché (Python 3.14, FastAPI)
+services/ai-service/      IA des marchés (Python 3.14, FastAPI)
+services/risk-lab/        stress testing bancaire et actuariat (Python 3.14, FastAPI)
+libs/observability/       logs JSON, correlation-id et métriques communs aux services Python
+infra/                    PostgreSQL, Prometheus, Grafana
+docs/                     cahier des charges, décisions (ADR), architecture, matrice, journal
+```
+
+---
+
+## 6. Documentation
+
+| Document | Contenu |
+|---|---|
+| [`docs/01-cahier-des-charges.md`](docs/01-cahier-des-charges.md) | les 150 exigences et leurs critères d'acceptation |
+| [`docs/02-design-et-ux.md`](docs/02-design-et-ux.md) | identité visuelle, carte des écrans |
+| [`docs/architecture.md`](docs/architecture.md) | diagrammes C4, flux des prix, d'un ordre, d'un job long |
+| [`docs/modele-de-donnees.md`](docs/modele-de-donnees.md) | entités par service |
+| [`docs/decisions/`](docs/decisions/) | décisions techniques (ADR) |
+| [`docs/matrice-tracabilite.md`](docs/matrice-tracabilite.md) | exigence → module → écran → test → statut |
+| [`docs/journal-de-bord.md`](docs/journal-de-bord.md) · [`docs/planning.md`](docs/planning.md) | avancement et calendrier |
+
+---
+
+## 7. Dépannage
+
+| Symptôme | Solution |
+|---|---|
+| `port is already allocated` | un autre programme utilise le port : changez `WEB_PORT`, `GATEWAY_PORT`… dans `.env` |
+| un conteneur reste `unhealthy` | `task logs -- <service>` ; vérifiez la mémoire de Docker Desktop (10 à 12 Go) |
+| la base garde d'anciens mots de passe | les rôles sont créés au premier démarrage : `docker compose down -v` efface les volumes (**toutes les données**) |
+| les tests Java échouent sur Testcontainers | Docker doit être démarré |
+| `task: command not found` | installez Task (section 1) et rouvrez le terminal |

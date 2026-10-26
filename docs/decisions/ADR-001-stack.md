@@ -73,6 +73,8 @@ Pourquoi la variante **WebFlux** du gateway : c'est celle qui documente le routa
 
 Les versions exactes de toutes les dépendances (y compris indirectes) sont figées dans `uv.lock` de chaque service.
 
+Ajoutées en Phase 1 (ADR-004) : pydantic-settings (configuration), psycopg 3 (pilote PostgreSQL), prometheus-client (métriques), **httpx2 2.16.0** (client de test recommandé par Starlette 1.10, remplace httpx), uv_build (construction de `libs/observability`).
+
 ### Frontend (`apps/web`)
 
 | Domaine | Paquets |
@@ -84,6 +86,8 @@ Les versions exactes de toutes les dépendances (y compris indirectes) sont fig�
 | Graphiques | lightweight-charts **5.2.1** · echarts **6.1.0** |
 | Client API | **orval 8.45.0** : génère depuis OpenAPI les hooks TanStack Query, les schémas zod et les mocks de test |
 | Qualité | Vitest **5.0.5** · Testing Library React 16.3.3 · jest-dom 7.0.1 · Playwright **1.64.1** · ESLint **10.13.0** + typescript-eslint 8.72.1 · Prettier **3.9.10** |
+
+Ajoutées en Phase 1 (ADR-004) : polices auto-hébergées `@fontsource-variable/bricolage-grotesque`, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono` **5.3.0** ; `@axe-core/playwright` **4.14.0** (accessibilité) ; jsdom **30.1.3**, `@testing-library/user-event` **14.6.8**, `@vitest/coverage-v8` **5.0.5** (tests) ; `eslint-plugin-react-hooks` **7.1.1**, `eslint-plugin-react-refresh` **0.5.7**, `globals` **17.13.0**. **Non utilisé :** `eslint-plugin-jsx-a11y` (6.10.2 n'accepte pas ESLint 10) — l'accessibilité est vérifiée par axe-core. react-hook-form, zod, lightweight-charts et echarts seront installés dans la phase qui les utilise, aux versions ci-dessus.
 
 Pourquoi TypeScript **6.0.3** et pas 7.0 : TypeScript 7 (nouveau compilateur en Go) ne fournit pas encore l'API utilisée par typescript-eslint, qui n'accepte que TypeScript < 6.1.
 
@@ -111,7 +115,7 @@ Pourquoi TypeScript **6.0.3** et pas 7.0 : TypeScript 7 (nouveau compilateur en 
 | Habitude des étudiants | outil vu en cours de Spring Boot | moins courant |
 | Vitesse | correcte | plus rapide (cache, build incrémental) |
 
-**Choix : Maven** (wrapper `mvnw`, multi-modules `gateway` + `core-api`), pour que chaque membre de l'équipe lise la configuration sans apprendre un langage de build.
+**Choix : Maven** (un projet par service, `gateway` et `core-api`, chacun avec son wrapper `mvnw` figé sur 3.9.16), pour lire la configuration sans apprendre un langage de build et construire chaque image indépendamment.
 
 ## 5. Politique de mise à jour
 

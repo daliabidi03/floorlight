@@ -1,0 +1,85 @@
+# ADR-004 — Socle technique de la Phase 1
+
+- **Statut :** accepté le 26/10/2026 (décisions prises en autonomie pendant la Phase 1, CLAUDE.md §14)
+- **Exigences concernées :** NFR-02, NFR-03, NFR-04, NFR-05, NFR-06, NFR-07, NFR-08, UI-01, SEC-06
+- **Documents liés :** [ADR-001](ADR-001-stack.md), [ADR-002](ADR-002-architecture.md), [`docs/architecture.md`](../architecture.md)
+
+Cet ADR regroupe les choix de mise en œuvre faits en construisant le socle. Aucun ne change l'architecture de l'ADR-002 ; tous sont réversibles.
+
+---
+
+## 1. Observabilité commune des services Python : `libs/observability`
+
+| | |
+|---|---|
+| **Problème** | Les trois services Python ont besoin exactement des mêmes logs JSON, du même correlation-id et des mêmes métriques (NFR-05). Les copier trois fois créerait trois versions qui divergent. |
+| **Options** | (a) copier le code dans chaque service ; (b) un paquet partagé dans `libs/`, comme le modèle d'exécution (ADR-002 D7) ; (c) une bibliothèque externe (structlog, prometheus-fastapi-instrumentator). |
+| **Choix** | **(b)** `libs/observability` : ~150 lignes lisibles, testées (22 tests), une ligne pour l'activer (`instrument_app(app)`). |
+| **Pourquoi pas (c)** | les noms de métriques ne seraient pas ceux de Spring Boot : il faudrait deux tableaux Grafana. |
+
+Conventions communes à **tous** les services, Java et Python :
+
+| Sujet | Convention |
+|---|---|
+| Logs | une ligne JSON par événement ; Java : format ECS de Spring Boot ; Python : `timestamp`, `level`, `service`, `logger`, `message` ; champ **`correlationId`** partout |
+| Journal d'accès | une ligne `floorlight.access` par requête : `method`, `path`, `status`, `durationMs` ; les appels `/health` et `/metrics` ne sont pas journalisés |
+| Correlation-id | en-tête `X-Correlation-Id` ; accepté seulement s'il contient lettres, chiffres et tirets (≤ 64 caractères), sinon remplacé : un client ne peut pas injecter de fausses lignes de log |
+| Métriques | histogramme **`http_server_requests_seconds`** (`method`, `uri`, `status`), nom identique à Spring Boot : un seul tableau Grafana |
+| État d'un service | `GET {préfixe}/health` → `{status, service, version, checks}` ; **503** si une dépendance est en panne ; même forme pour `core-api` (`/api/v1/health`) |
+
+Le routeur FastAPI déclare lui-même son préfixe (`APIRouter(prefix=...)`) : FastAPI 0.162 inclut les routeurs de façon paresseuse, et c'est la seule façon d'obtenir le chemin complet de la route dans les métriques.
+
+## 2. Pannes : des codes HTTP justes et rapides
+
+Vérifiés en arrêtant réellement la base puis un service (voir `docs/captures/phase-1/`) :
+
+| Situation | Avant correction | Après |
+|---|---|---|
+| Base arrêtée, `core-api` | réponse au bout de 30 s, le gateway coupait en **504** | **503** « base en panne » en 2 s (`hikari.connection-timeout: 2000`) |
+| Service arrêté | gateway : **500** Internal Server Error | **503** « momentanément indisponible » (`UpstreamUnavailableHandler`) |
+
+Chaque correction est couverte par un test qui reproduisait d'abord le problème (`DatabaseOutageIntegrationTest`, `GatewayUpstreamDownTest`).
+
+## 3. Interface web
+
+| Sujet | Choix | Raison |
+|---|---|---|
+| Accès à l'API | le conteneur **web (Nginx)** relaie `/api` et `/ws` vers le gateway ; en développement, Vite fait de même | une seule origine pour le navigateur : pas de CORS, cookies simples ; le navigateur ne parle toujours qu'au gateway |
+| Ports | conteneur web **5173**, Vite en développement **5174**, MLflow **5050** (5000 est souvent pris par AirPlay sur macOS) | éviter les conflits |
+| En-têtes | CSP stricte sur les pages (aucun script en ligne ; styles en ligne autorisés pour Radix UI), `X-Frame-Options: DENY`, `nosniff` | SEC-06 |
+| Polices | auto-hébergées (`@fontsource`), pas d'appel à Google Fonts | CSP `font-src 'self'`, aucune fuite vers un tiers, fonctionne hors ligne |
+| Client API | **orval** (hooks TanStack Query + `fetch`) ; contrats dans `apps/web/openapi/` (versionnés) ; code généré **non versionné**, régénéré avant lint, tests et build | CLAUDE.md §5 : jamais écrit à la main |
+| Erreurs API | `ApiError` (statut, corps, correlation-id) pour tout statut ≥ 400 **et** pour une réponse 200 qui n'est pas du JSON | un écran affiche un état d'erreur, jamais des données incohérentes |
+| Chargement | chaque écran construit est chargé à la demande (`lazy`) | le premier chargement reste léger (150 Ko compressés) |
+| Écrans pas encore construits | `PlannedScreen` : titre, exigences, phase prévue | aucune fausse donnée (règle d'or 6) |
+
+## 4. Accessibilité des couleurs (NFR-02, NFR-04)
+
+Le test `tokens.test.ts` calcule les contrastes WCAG de chaque thème. Constat : **en thème clair, les couleurs sémantiques de docs/02 (gain, perte, alerte, info, accent) n'atteignent que 3 à 4,1:1** sur les fonds clairs. C'est suffisant pour une icône ou un grand texte (3:1), pas pour du texte courant (4,5:1). L'orange daltonien `#F97316` n'atteint même que 2,4:1.
+
+**Choix :** les valeurs de docs/02 sont gardées telles quelles ; on ajoute des variantes **`--*-text`**, utilisées quand une de ces couleurs colore du texte. Elles sont identiques en thème sombre et assombries juste assez en thème clair (≥ 4,6:1). En thème clair daltonien, la perte utilise `#AF4A04` y compris pour les icônes.
+
+| Token texte (thème clair) | Valeur | Contraste minimal |
+|---|---|---|
+| `--accent-text` | `#905F18` | 4,64 |
+| `--gain-text` | `#0D785C` | 4,62 |
+| `--loss-text` | `#C62C2C` | 4,69 |
+| `--warning-text` | `#9F550E` | 4,71 |
+| `--info-text` | `#2B67C3` | 4,65 |
+| `--gain-text` / `--loss-text` daltonien | `#0B5FE9` / `#AF4A04` | 4,65 / 4,68 |
+
+**Proposition à valider :** ajouter ces variantes à `docs/02` §3 (que je ne modifie pas sans accord).
+
+L'accessibilité est vérifiée par **axe-core dans Playwright** (WCAG 2.2 A et AA, sur les 4 variantes de thème) plutôt que par `eslint-plugin-jsx-a11y`, qui ne prend pas encore en charge ESLint 10.
+
+## 5. Autres choix
+
+| Sujet | Choix |
+|---|---|
+| Java | un projet Maven **par service** (`gateway`, `core-api`), chacun avec son wrapper figé sur Maven 3.9.16 : chaque image se construit seule |
+| Format Java | Spotless + palantir-java-format, vérifié à chaque `verify` |
+| Événements Spring Modulith | tables `event_publication` et `event_publication_archive` créées par Flyway (V2), reprises du script officiel de Spring Modulith 2.1 |
+| PostgreSQL | script d'initialisation **exécutable** (sinon Docker Desktop sur macOS échoue en « bad interpreter ») ; délai de grâce de 60 s au premier démarrage |
+| Client de test Python | `httpx2` (successeur de httpx, recommandé par Starlette 1.10) |
+| MLflow | stockage SQLite et artefacts dans un volume : suffisant en développement |
+| `task seed` | existe mais ne charge rien en Phase 1 (les comptes par rôle arrivent en Phase 2) ; la commande le dit clairement |

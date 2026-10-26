@@ -5,6 +5,47 @@
 
 ---
 
+## 26/10/2026 — Phase 1 : socle technique et design system
+
+### Fait
+
+- **Plateforme complète en une commande** (`task up`) : 12 conteneurs avec healthcheck (PostgreSQL, Redis, MLflow, Mailpit, Prometheus, Grafana, gateway, core-api, market-engine, ai-service, risk-lab, web), tous en bonne santé.
+- **PostgreSQL** : un schéma et un rôle par service ; cloisonnement vérifié (le rôle de market-engine ne peut ni lire ni écrire dans `core` ni dans `public`).
+- **gateway** (Spring Cloud Gateway 5, WebFlux) : routes `/api/v1/market|ai|risk-lab/**` et `/api/v1/**`, préfixe conservé, `/internal` jamais routé, CORS strict, en-têtes de sécurité, correlation-id, journal d'accès, 503 clair si un service est arrêté — 25 tests.
+- **core-api** (Java 21, Spring Boot 4.1, Spring Modulith) : 10 modules vides aux frontières vérifiées, règles ArchUnit, Flyway (schéma `core` + registre des événements), springdoc, Actuator/Prometheus, logs JSON ECS avec correlation-id, `GET /api/v1/health` et `/api/v1/platform/info` — 29 tests dont 8 d'intégration sur PostgreSQL 18 (Testcontainers).
+- **3 services Python** (FastAPI, Python 3.14, uv) : état du service avec sonde de la base, Alembic dans le schéma du service, export OpenAPI sans démarrage, Ruff, mypy strict — 10 tests chacun ; **`libs/observability`** partagé (logs JSON, correlation-id, métriques au format Spring) — 22 tests.
+- **Interface** (React 19, TypeScript strict, Vite 8, Tailwind 4) : tokens exacts de docs/02, thèmes sombre / clair / daltonien, polices auto-hébergées, cadre avec barre latérale groupée, horloge de séance, bandeau NFR-10, une route par écran (écrans futurs annoncés avec leur phase), page `/design` avec les 13 composants, écran Supervision réel, page À propos — 128 tests Vitest, Playwright (axe-core WCAG 2.2 AA sur 4 thèmes, clavier, responsive 390 → 1280 px, plateforme réelle).
+- **Client TypeScript généré** par orval depuis les contrats OpenAPI (`task api:export`).
+- **CI GitHub Actions** : web, 4 projets Python, 2 services Java, images Docker.
+- `README.md` pas à pas (macOS, Linux, Windows), `Taskfile.yml`, ADR-004, captures dans `docs/captures/phase-1/`.
+
+### Problèmes rencontrés et corrigés (chacun avec un test qui le reproduisait d'abord)
+
+| Problème | Cause | Correction |
+|---|---|---|
+| Les rôles PostgreSQL n'étaient pas créés au premier démarrage | script d'initialisation non exécutable (« bad interpreter » avec Docker Desktop sur macOS) | script rendu exécutable ; vérifié sur une base neuve |
+| Le gateway n'écrivait jamais son journal d'accès | `addKeyValue` recevait un `Supplier` au lieu d'un `String` : `ClassCastException` avalée par Reactor | variable typée ; `AccessLogWebFilterTest` |
+| Base arrêtée : `/api/v1/health` de core-api répondait en 30 s, le gateway coupait en 504 | délai d'attente par défaut de HikariCP | délai de connexion de 2 s ; `DatabaseOutageIntegrationTest` |
+| Service arrêté : le gateway répondait 500 | aucune traduction des erreurs de connexion | 503 « momentanément indisponible » ; `GatewayUpstreamDownTest` |
+| Métriques Python étiquetées « UNKNOWN » | FastAPI 0.162 inclut les routeurs de façon paresseuse | préfixe porté par chaque `APIRouter` ; test dédié |
+| Conteneur web « unhealthy » | `localhost` = IPv6 dans le conteneur, Nginx n'écoutait qu'en IPv4 | écoute IPv4 + IPv6, healthcheck sur 127.0.0.1 |
+| Pages publiques trop larges sur mobile | en-tête sur une seule ligne | en-tête qui passe à la ligne ; `e2e/responsive.spec.ts` |
+
+### Prochaine étape
+
+- Phase 2 — Identité, sécurité, rôles, audit (après validation de la Phase 1).
+
+### Problèmes ouverts
+
+| # | Sujet | Action attendue |
+|---|---|---|
+| 1 | En thème clair, les couleurs sémantiques de docs/02 sont sous 4,5:1 pour du texte : variantes `--*-text` ajoutées (ADR-004 §4) | valider l'ajout de ces variantes dans `docs/02` §3 |
+| 2 | REF-01 : inscription sur un simulateur actif, avec captures | à faire par l'utilisateur |
+| 3 | `task seed` ne charge encore rien | comptes de démonstration en Phase 2 |
+| 4 | Date de soutenance inconnue | recaler `docs/planning.md` |
+
+---
+
 ## 26/10/2026 — Validation de la Phase 0
 
 ### Fait

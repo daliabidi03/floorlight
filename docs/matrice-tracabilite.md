@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 0 |
-| 🟨 en cours | 1 (REF-01 : `docs/benchmark.md` livré et validé ; reste l'inscription sur un simulateur actif, avec captures) |
-| ⬜ à faire | 149 |
+| ✅ fait et testé | 4 |
+| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 10 |
+| ⬜ à faire | 136 |
 
 ## Exigences
 
@@ -27,7 +27,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
 | **CTX-01** | Le client est un expert financier. La plateforme s'adresse à ses collaborateurs et à ses… | P2 · P12 | core-api `identity` | Admin › Utilisateurs & rôles | — | ⬜ |
-| **CTX-02** | Les utilisateurs sont de nouveaux traders ou des traders professionnels | P6 · P1 | web · core-api `identity` | Profil (Mode Découverte / Pro) | — | ⬜ |
+| **CTX-02** | Les utilisateurs sont de nouveaux traders ou des traders professionnels | P6 · P1 | web · core-api `identity` | Profil (Mode Découverte / Pro) | préférence Découverte / Pro enregistrée (P1) · différenciation de l'interface en P6 | 🟨 |
 | **CTX-03** | Le simulateur permet de comprendre ET de pratiquer les opérations et les mécanismes de trading… | P6 | core-api `learning` · web | Académie ↔ bulles InfoBubble | — | ⬜ |
 | **CTX-04** | Environnement interactif permettant de simuler des opérations financières, d'analyser les… | P3–P5 · P12 | transverse (TRD, ANA, RSK, UI) | — | — | ⬜ |
 | **CTX-05** | Une composante d'intelligence artificielle améliore les capacités d'analyse, de prédiction et… | P7–P9 · P12 | transverse (IA, ST, XAI, ACT) | — | — | ⬜ |
@@ -52,7 +52,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
-| **UI-01** | Interface conviviale et intuitive | P1 · P12 | web `shared/ui`, `app` | tous · page /design | — | ⬜ |
+| **UI-01** | Interface conviviale et intuitive | P1 · P12 | web `shared/ui`, `app` | tous · page /design | cadre AppShell, barre latérale de docs/02 §5, `routes.test.tsx` (toutes les routes) · test avec 3 utilisateurs en P12 | 🟨 |
 | **UI-02** | Tableau de bord personnalisé pour chaque utilisateur | P4 | web `dashboard` · core-api `identity` | Tableau de bord | — | ⬜ |
 | **UI-03** | Suivi du portefeuille virtuel de chaque utilisateur | P4 | core-api `portfolio` | Portefeuilles · Tableau de bord | — | ⬜ |
 | **UI-04** | Affichage des positions ouvertes et fermées | P4 | core-api `portfolio` | Portefeuilles › positions ouvertes / fermées | — | ⬜ |
@@ -187,7 +187,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **SEC-03** | Chiffrement des données sensibles | P2 | core-api `identity`, `shared` | — | — | ⬜ |
 | **SEC-04** | Gestion sécurisée des données financières | P2 | core-api `trading`, `portfolio` | Trader | — | ⬜ |
 | **SEC-05** | Protection des données utilisateurs | P2 | core-api `identity` | Profil (export / suppression) | — | ⬜ |
-| **SEC-06** | Sécurisation des accès aux différentes fonctionnalités | P2 | gateway · tous les services | — | — | ⬜ |
+| **SEC-06** | Sécurisation des accès aux différentes fonctionnalités | P2 | gateway · tous les services | — | `GatewayRoutingTest` (CORS, en-têtes, `/internal` 404) · `GatewayUpstreamDownTest` · CSP Nginx · rate limiting et contrôle par rôle en P2 | 🟨 |
 | **SEC-07** | Traçabilité des opérations importantes | P2 | core-api `audit` | Admin › Journal d'audit | — | ⬜ |
 
 ### 10. Administration et gestion
@@ -205,13 +205,13 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **ADM-09** | Les utilisateurs et leurs performances | P10 | core-api `admin` | Admin › Utilisateurs & rôles (performances) | — | ⬜ |
 | **ADM-10** | Les différents scénarios de marché | P6 · P10 | market-engine · core-api `learning` | Admin › Scénarios de marché | — | ⬜ |
 | **ADM-11** | Consulter les statistiques globales de la plateforme | P10 | core-api `admin` | Admin › Statistiques | — | ⬜ |
-| **ADM-12** | Superviser le fonctionnement de la plateforme | P10 | Prometheus · Grafana · core-api `admin` | Admin › Supervision | — | ⬜ |
+| **ADM-12** | Superviser le fonctionnement de la plateforme | P10 | Prometheus · Grafana · core-api `admin` | Admin › Supervision | écran `/admin/supervision` · `SupervisionPage.test.tsx` · `e2e/supervision.spec.ts` · captures de panne (base, service) · écran complet en P10 | 🟨 |
 
 ### 11. Benchmark des simulateurs existants
 
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
-| **REF-01** | Se familiariser avec les salles de marché et les simulateurs en s'inscrivant à l'un des… | P0 | documentation | `docs/benchmark.md` | — | 🟨 |
+| **REF-01** | Se familiariser avec les salles de marché et les simulateurs en s'inscrivant à l'un des… | P0 | documentation | `docs/benchmark.md` | `docs/benchmark.md` · inscription sur un simulateur actif à faire | 🟨 |
 
 ### 12. Fonctionnalités originales (ajouts de l'équipe — N.B. du sujet)
 
@@ -224,7 +224,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-05** | Filtre de conformité islamique | P11 | core-api `risk` | Portefeuilles | — | ⬜ |
 | **EXT-06** | Laboratoire de courbe des taux | P11 | market-engine | Fiche actif (obligations) | — | ⬜ |
 | **EXT-07** | Audit chaîné et vérifiable | P2 | core-api `audit` | Admin › Journal d'audit | — | ⬜ |
-| **EXT-08** | Mode Découverte / Mode Pro | P1 · P6 | web · core-api `identity` | Profil · toute l'interface | — | ⬜ |
+| **EXT-08** | Mode Découverte / Mode Pro | P1 · P6 | web · core-api `identity` | Profil · toute l'interface | `preferences-store.test.ts` · `e2e/navigation.spec.ts` (Mode Pro mémorisé) · application à toute l'interface en P6 | 🟨 |
 | **EXT-09** | Assistant pédagogique conversationnel | P11 | ai-service (adaptateur) · core-api `learning` | Académie | — | ⬜ |
 
 ### 13. Exigences non fonctionnelles (ajouts de l'équipe)
@@ -232,12 +232,12 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
 | **NFR-01** | Performance | P4 · P3 | transverse | — | — | ⬜ |
-| **NFR-02** | Accessibilité | P12 (continu) | web | tous les écrans | — | ⬜ |
-| **NFR-03** | Responsive | P1 | web | tous les écrans | — | ⬜ |
-| **NFR-04** | Thèmes | P1 | web `styles/tokens.css` | Profil · page /design | — | ⬜ |
-| **NFR-05** | Observabilité | P1 · P10 | infra (Prometheus, Grafana) · tous les services | Admin › Supervision | — | ⬜ |
-| **NFR-06** | Tests | P1 (continu) | CI GitHub Actions | — | — | ⬜ |
-| **NFR-07** | Déploiement | P1 | Docker Compose · Taskfile | — | — | ⬜ |
-| **NFR-08** | Documentation | P1 · P12 | documentation | — | — | ⬜ |
+| **NFR-02** | Accessibilité | P12 (continu) | web | tous les écrans | axe-core WCAG 2.2 AA (`e2e/design-system.spec.ts`, `e2e/navigation.spec.ts`) · navigation clavier · à refaire sur chaque nouvel écran | 🟨 |
+| **NFR-03** | Responsive | P1 | web | tous les écrans | `e2e/responsive.spec.ts` (1280, 768, 390 px : aucun défilement horizontal) · barre latérale repliée < 1024 px | ✅ |
+| **NFR-04** | Thèmes | P1 | web `styles/tokens.css` | Profil · page /design | `src/styles/tokens.test.ts` (contrastes WCAG des 4 variantes) · `e2e/design-system.spec.ts` (4 variantes + axe) · `docs/captures/phase-1/design-*.png` | ✅ |
+| **NFR-05** | Observabilité | P1 · P10 | infra (Prometheus, Grafana) · tous les services | Admin › Supervision | `libs/observability` (22 tests) · `AccessLogFilterTest` · `AccessLogWebFilterTest` · `CoreApiIntegrationTest` (Prometheus) · vérifié : même correlationId dans les logs gateway → core-api ; 6 cibles Prometheus up ; tableau Grafana provisionné ; 12 healthchecks | ✅ |
+| **NFR-06** | Tests | P1 (continu) | CI GitHub Actions | — | CI `.github/workflows/ci.yml` · 128 tests web, 29 core-api, 25 gateway, 52 Python, Playwright · couverture domaine et parcours critiques à venir | 🟨 |
+| **NFR-07** | Déploiement | P1 | Docker Compose · Taskfile | — | `task up` : 12 conteneurs en bonne santé · `task seed` sans données (comptes par rôle en P2) | 🟨 |
+| **NFR-08** | Documentation | P1 · P12 | documentation | — | `README.md` · `docs/architecture.md` (C4) · contrats `apps/web/openapi/` · ADR-001 à 004 · guides utilisateur et soutenance en P12 | 🟨 |
 | **NFR-09** | Reproductibilité ML | P7 | ai-service · risk-lab · MLflow | Admin › Modèles IA | — | ⬜ |
-| **NFR-10** | Avertissement | P1 | web | bandeau global | — | ⬜ |
+| **NFR-10** | Avertissement | P1 | web | bandeau global | `src/app/routes.test.tsx` (bandeau sur chaque écran) · `e2e/navigation.spec.ts` | ✅ |

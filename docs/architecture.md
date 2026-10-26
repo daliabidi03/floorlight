@@ -124,16 +124,19 @@ flowchart TB
 
 ### Ports prévus en développement
 
-Seuls le gateway et les outils de développement sont exposés sur la machine ; les services ne sont joignables que sur le réseau Docker.
+Seuls l'interface, le gateway et les outils de développement sont exposés sur la machine ; les services ne sont joignables que sur le réseau Docker.
 
-| Conteneur | Port interne | Exposé sur la machine |
+| Conteneur | Port interne | Sur la machine |
 |---|---|---|
-| `web` (Vite en dev) | 5173 | oui |
-| `gateway` | 8080 | oui |
-| `core-api` | 8081 | non |
-| `market-engine` · `ai-service` · `risk-lab` | 8000 | non |
-| `postgres` · `redis` | 5432 · 6379 | non (oui seulement avec le profil `debug`) |
-| `mlflow` · `mailpit` · `grafana` · `prometheus` | 5000 · 8025 · 3000 · 9090 | oui (interfaces de développement) |
+| `web` (Nginx : interface + relais `/api` et `/ws` vers le gateway) | 8080 | **5173** |
+| interface en développement (`task dev:web`, Vite) | — | **5174** |
+| `gateway` (actuator sur 8090, interne) | 8080 | **8080** |
+| `core-api` | 8081 | non exposé |
+| `market-engine` · `ai-service` · `risk-lab` | 8000 | non exposés |
+| `postgres` · `redis` | 5432 · 6379 | non exposés (`docker compose exec`) |
+| `mlflow` · `mailpit` · `grafana` · `prometheus` | 5000 · 8025 · 3000 · 9090 | 5050 · 8025 · 3000 · 9090 |
+
+Le navigateur charge l'interface et appelle l'API **sur la même origine** : Nginx (ou Vite en développement) relaie `/api` et `/ws` au gateway, sans logique (ADR-004 §3).
 
 ---
 

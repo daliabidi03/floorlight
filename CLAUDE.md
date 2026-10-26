@@ -132,7 +132,8 @@ simulateur-salle-marche/                # dépôt GitHub « floorlight »
 ├── CLAUDE.md · PROMPTS.md · README.md · Taskfile.yml · docker-compose.yml · .env.example
 ├── docs/                               # dont decisions/ (ADR)
 ├── libs/
-│   └── execution-model/                # paquet Python partagé : modèle d'exécution unique (ADR-002 D7)
+│   ├── execution-model/                # paquet Python partagé : modèle d'exécution unique (ADR-002 D7)
+│   └── observability/                  # logs JSON, correlation-id, métriques des services Python (ADR-004)
 ├── apps/
 │   └── web/src/
 │       ├── app/                    # routeur, providers, layout global
