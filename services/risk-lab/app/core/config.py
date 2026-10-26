@@ -1,0 +1,30 @@
+"""Configuration du service, lue dans les variables d'environnement (aucun secret dans le code)."""
+
+from functools import lru_cache
+
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+SERVICE_NAME = "risk-lab"
+# Préfixe public routé par le gateway (ADR-002 D2) : le service connaît ses propres chemins.
+API_PREFIX = "/api/v1/risk-lab"
+DATABASE_SCHEMA = "risklab"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(extra="ignore", populate_by_name=True)
+
+    service_name: str = SERVICE_NAME
+    version: str = Field(default="0.1.0", alias="APP_VERSION")
+    environment: str = Field(default="development", alias="APP_ENV")
+    log_level: str = Field(default="INFO", alias="LOG_LEVEL")
+    # Exemple : postgresql+psycopg://risklab_app:<mot de passe>@postgres:5432/floorlight
+    database_url: str = Field(alias="DATABASE_URL")
+    # Dans un conteneur, le service doit écouter toutes les interfaces du réseau Docker.
+    bind_host: str = Field(default="0.0.0.0", alias="BIND_HOST")  # noqa: S104
+    port: int = Field(default=8000, alias="PORT")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

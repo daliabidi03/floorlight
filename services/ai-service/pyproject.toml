@@ -1,0 +1,35 @@
+[project]
+name = "ai-service"
+version = "0.1.0"
+description = "Floorlight — IA des marchés : prédiction, recommandations, anomalies, sentiment, agent RL, XAI."
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+  "alembic>=1.20.1",
+  "fastapi>=0.162.0",
+  "floorlight-observability",
+  "psycopg[binary]>=3.2",
+  "pydantic>=2.14.1",
+  "pydantic-settings>=2.11",
+  "sqlalchemy>=2.1.6",
+  "uvicorn[standard]>=0.54.0",
+]
+
+[dependency-groups]
+dev = [
+  "httpx2>=2.16.0",
+  "mypy>=2.4.0",
+  "pytest>=9.1.1",
+  "ruff>=0.17.2",
+]
+
+[tool.uv.sources]
+floorlight-observability = { path = "../../libs/observability", editable = true }
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
