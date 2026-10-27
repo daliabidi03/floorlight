@@ -14,7 +14,7 @@
     <artifactId>gateway</artifactId>
     <version>0.1.0</version>
     <name>gateway</name>
-    <description>Floorlight — point d'entrée unique : routage, CORS, en-têtes de sécurité, correlation-id</description>
+    <description>Floorlight — point d'entrée unique : routage, vérification du JWT, rate limiting, CORS, en-têtes de sécurité, correlation-id</description>
 
     <!-- Versions figées dans docs/decisions/ADR-001-stack.md -->
     <properties>
@@ -27,6 +27,14 @@
         <dependency>
             <groupId>org.springframework.cloud</groupId>
             <artifactId>spring-cloud-starter-gateway-server-webflux</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis-reactive</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -46,6 +54,11 @@
         <dependency>
             <groupId>io.projectreactor</groupId>
             <artifactId>reactor-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>org.testcontainers</groupId>
+            <artifactId>testcontainers</artifactId>
             <scope>test</scope>
         </dependency>
     </dependencies>

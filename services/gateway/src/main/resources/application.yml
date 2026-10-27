@@ -1,9 +1,19 @@
 # Gateway : seule porte d'entrée de Floorlight (ADR-002 D2).
 # Le préfixe n'est jamais retiré : chaque service connaît ses propres chemins.
 # Tout ce qui n'est pas listé ici (dont /internal/**) répond 404.
+# Vérification du JWT, CORS et en-têtes de sécurité : SecurityConfiguration (ADR-005 §6).
 spring:
   application:
     name: gateway
+  data:
+    redis:
+      # Compteurs du rate limiting. Redis arrêté : les requêtes passent (choix de Spring Cloud
+      # Gateway, une erreur est journalisée) ; délais courts pour ne pas les ralentir.
+      host: ${REDIS_HOST:redis}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 500ms
+      timeout: 500ms
   cloud:
     gateway:
       server:
@@ -11,6 +21,7 @@ spring:
           httpclient:
             connect-timeout: 2000
             response-timeout: 10s
+          # Lue aussi par SecurityConfiguration, qui applique CORS avant l'authentification.
           globalcors:
             cors-configurations:
               "[/**]":
@@ -21,39 +32,105 @@ spring:
                 allow-credentials: true
                 max-age: 3600
           default-filters:
-            - SecureHeaders
             - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials X-Correlation-Id, RETAIN_FIRST
+          filter:
+            request-rate-limiter:
+              # Quota dépassé : erreur 429 transformée en Problem Details par RateLimitExceededHandler.
+              throw-on-limit: true
+          # Rate limiting (RequestRateLimiter) : chaque route nomme son quota et sa clé
+          # (RateLimitConfiguration). Toutes les routes hors authentification partagent le quota
+          # « api » d'un même utilisateur.
           routes:
+            # Authentification : quota strict par adresse IP (essais de mots de passe en masse).
+            - id: core-api-auth
+              uri: ${CORE_API_URL:http://core-api:8081}
+              order: 0
+              predicates:
+                - Path=/api/v1/auth/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    rate-limiter: "#{@authRateLimiter}"
+                    key-resolver: "#{@clientAddressKeyResolver}"
             - id: market-engine
               uri: ${MARKET_ENGINE_URL:http://market-engine:8000}
               order: 1
               predicates:
                 - Path=/api/v1/market/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    rate-limiter: "#{@apiRateLimiter}"
+                    key-resolver: "#{@userOrClientAddressKeyResolver}"
             - id: ai-service
               uri: ${AI_SERVICE_URL:http://ai-service:8000}
               order: 1
               predicates:
                 - Path=/api/v1/ai/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    rate-limiter: "#{@apiRateLimiter}"
+                    key-resolver: "#{@userOrClientAddressKeyResolver}"
             - id: risk-lab
               uri: ${RISK_LAB_URL:http://risk-lab:8000}
               order: 1
               predicates:
                 - Path=/api/v1/risk-lab/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    rate-limiter: "#{@apiRateLimiter}"
+                    key-resolver: "#{@userOrClientAddressKeyResolver}"
+            # Poignée de main WebSocket : limitée aussi (ADR-002 D4), par adresse IP faute de jeton.
             - id: core-api-websocket
               uri: ${CORE_API_WS_URL:ws://core-api:8081}
               order: 1
               predicates:
                 - Path=/ws/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    rate-limiter: "#{@apiRateLimiter}"
+                    key-resolver: "#{@userOrClientAddressKeyResolver}"
             # Tout le reste de /api/v1/** : en dernier, après les préfixes plus précis
             - id: core-api
               uri: ${CORE_API_URL:http://core-api:8081}
               order: 100
               predicates:
                 - Path=/api/v1/**
+              filters:
+                - name: RequestRateLimiter
+                  args:
+                    rate-limiter: "#{@apiRateLimiter}"
+                    key-resolver: "#{@userOrClientAddressKeyResolver}"
 
 server:
   port: 8080
   shutdown: graceful
+
+floorlight:
+  # Jeton d'accès émis par core-api (ADR-005 §1)
+  jwt:
+    jwks-uri: ${JWKS_URI:http://core-api:8081/internal/v1/auth/jwks}
+    issuer: ${JWT_ISSUER:floorlight-core-api}
+    audience: ${JWT_AUDIENCE:floorlight}
+    clock-skew: 30s
+    jwks-timeout: 3s
+  # Seaux à jetons (RateLimitProperties) : débit = replenish-rate / requested-tokens par seconde,
+  # rafale = burst-capacity / requested-tokens requêtes.
+  rate-limit:
+    # 10 requêtes par minute et par adresse IP, rafale de 10 : 1 jeton regagné par seconde,
+    # 6 jetons par requête (60 / 6 = 10 par minute), 60 jetons au plus.
+    auth:
+      replenish-rate: 1
+      burst-capacity: 60
+      requested-tokens: 6
+    # 20 requêtes par seconde, rafale de 40, par utilisateur (ou par adresse IP sans jeton).
+    api:
+      replenish-rate: 20
+      burst-capacity: 40
+      requested-tokens: 1
 
 # Santé et métriques sur un port séparé, jamais exposé hors du réseau Docker
 management:
@@ -67,6 +144,10 @@ management:
     health:
       probes:
         enabled: true
+  # Redis arrêté ne rend pas le gateway inutilisable (voir spring.data.redis) : il reste « UP ».
+  health:
+    redis:
+      enabled: false
   metrics:
     distribution:
       percentiles-histogram:

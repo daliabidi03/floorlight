@@ -64,4 +64,28 @@ class AccessLogWebFilterTest {
                 .extracting(KeyValuePair::toString)
                 .contains("correlationId=\"null\"");
     }
+
+    /**
+     * Les réponses 429 (rate limiting) et 503 (service arrêté) reçoivent leur statut d'un gestionnaire
+     * d'erreurs, après les filtres : la ligne d'accès doit tout de même porter ce statut.
+     */
+    @Test
+    void recordsTheStatusChosenByAnErrorHandlerAfterTheFilters() {
+        MockServerWebExchange exchange = MockServerWebExchange.from(MockServerHttpRequest.get("/api/v1/ai/health"));
+        exchange.getAttributes().put(CorrelationIdWebFilter.ATTRIBUTE, "trace-43");
+
+        new AccessLogWebFilter()
+                .filter(exchange, ignored -> Mono.error(new IllegalStateException("service injoignable")))
+                // Comme Spring WebFlux : le gestionnaire d'erreurs répond une fois les filtres terminés.
+                .onErrorResume(error -> {
+                    exchange.getResponse().setStatusCode(HttpStatus.SERVICE_UNAVAILABLE);
+                    return exchange.getResponse().setComplete();
+                })
+                .block();
+
+        assertThat(appender.list).hasSize(1);
+        Map<String, Object> fields = appender.list.getFirst().getKeyValuePairs().stream()
+                .collect(Collectors.toMap(pair -> pair.key, pair -> pair.value));
+        assertThat(fields).containsEntry("status", 503).containsEntry("correlationId", "trace-43");
+    }
 }
