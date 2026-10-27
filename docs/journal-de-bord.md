@@ -5,6 +5,53 @@
 
 ---
 
+## 27/10/2026 — Phase 3 : marchés et données (en cours)
+
+Plan en 7 tranches verticales (ADR-007).
+
+### Fait — tranche 1 : instruments
+
+- **market-engine**
+  - migration `0002` : 6 places de cotation, avec leur fuseau et leurs horaires (pré-ouverture comprise), et 21 instruments des 4 classes d'actifs ;
+  - domaine des séances avec les changements d'heure, testés à la main sur l'automne 2026 ;
+  - routes `GET /markets`, `/instruments` et `/instruments/{symbol}`, avec `market:read` ;
+  - erreurs Problem Details, contrat OpenAPI exact (pas de 422 fantôme, `application/problem+json`) ;
+  - tests d'intégration sur un vrai PostgreSQL (Testcontainers), avec le même rôle et les mêmes migrations qu'en production.
+- **Web**
+  - écran **Marchés** : onglets par classe, recherche sans accents, place et état de chaque instrument ;
+  - **Fiche actif** : caractéristiques par classe, horaires de séance et prochain changement dans le fuseau de l'utilisateur ;
+  - recherche d'actif **Ctrl+K** (palette accessible au clavier) ;
+  - barre du haut : heure dans le fuseau de l'utilisateur, places ouvertes et menu détaillé.
+- **Preuves**
+  - `e2e/markets.spec.ts` sur la plateforme réelle : nominal, vide, erreur, axe-core, console sans erreur ni avertissement ;
+  - responsive à 320 px sur tous les écrans.
+
+### Problèmes rencontrés et corrigés (chacun couvert par un test)
+
+| Problème | Cause | Correction |
+|---|---|---|
+| Après une déconnexion ou une suppression du compte, retour possible sur la connexion avec `?redirection=…` (défaut de la Phase 2, révélé par le nouveau `ResizeObserver` des tests) | React Router affiche la nouvelle adresse en transition (basse priorité) : la garde de l'écran quitté voyait la session fermée avant | état de session `signed-out` : une fermeture voulue ne déclenche jamais la garde ; la page publique la termine. Tests : `UserMenu.test.tsx` (nouveau), `ProfilePage.test.tsx` |
+| Le rendu des tests ignorait `flushSync` | `RouterProvider` importé de `react-router` au lieu de `react-router/dom` (celui de l'application) | même fournisseur que `src/main.tsx` |
+| Avertissement « No HydrateFallback element » à l'ouverture directe d'un écran | aucun écran d'attente au premier chargement | `PageLoading` (`hydrateFallbackElement`) |
+| Une erreur 404 était redemandée une fois | `retry: 1` pour toute erreur | `retry-policy.ts` : jamais pour une erreur 4xx (`retry-policy.test.ts`) |
+| Nom accessible du bouton « Marchés » différent du texte visible (axe : `label-content-name-mismatch`) | `aria-label` distinct du texte | texte visible inclus dans le nom (WCAG 2.5.3) |
+| `/markets` et `/admin/supervision` débordaient à 390 et 320 px | onglets sur une seule ligne ; cartes sans `min-w-0` pendant le chargement | rangée d'onglets défilante, cartes rétrécissables |
+| Popovers Radix en erreur dans les tests | jsdom ne fournit pas `ResizeObserver` | observateur vide dans `src/test/setup.ts` |
+
+### Problèmes ouverts
+
+| # | Sujet | Action attendue |
+|---|---|---|
+| 1 | SEC-04 (données financières) | Phase 4 |
+| 2 | Limite de l'audit : suppression des dernières lignes non détectable par la chaîne seule | Phase 10 |
+| 3 | Titre de `docs/01` et chemin des captures de REF-01 | sur demande uniquement |
+| 4 | Images Docker orphelines `floorlight/*:dev` · ancien dépôt `MedAlli26/floorlight` | utilisateur |
+| 5 | Date de soutenance inconnue | recaler `docs/planning.md` |
+
+Le problème n° 7 de la Phase 2 (barre du haut à 320 px) est **réglé**.
+
+---
+
 ## 27/10/2026 — Règles de qualité et parcours réels en CI
 
 ### Fait

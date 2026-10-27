@@ -17,8 +17,8 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | Statut | Nombre |
 |---|---|
 | ✅ fait et testé | 13 |
-| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 11 |
-| ⬜ à faire | 126 |
+| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 13 |
+| ⬜ à faire | 124 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -58,7 +58,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **UI-03** | Suivi du portefeuille virtuel de chaque utilisateur | P4 | core-api `portfolio` | Portefeuilles · Tableau de bord | — | ⬜ |
 | **UI-04** | Affichage des positions ouvertes et fermées | P4 | core-api `portfolio` | Portefeuilles › positions ouvertes / fermées | — | ⬜ |
 | **UI-05** | Affichage des performances du portefeuille | P4 | core-api `portfolio` · market-engine | Portefeuilles › Performance | — | ⬜ |
-| **UI-06** | Accès à des informations économiques et financières en temps réel | P3 | market-engine · core-api `market` | Marchés · Fiche actif · TickerBand | — | ⬜ |
+| **UI-06** | Accès à des informations économiques et financières en temps réel | P3 | market-engine · core-api `market` | Marchés · Fiche actif · TickerBand · `GET /api/v1/market/markets`, `/instruments`, `/instruments/{symbol}` | tranche 1 : catalogue, 6 places et leur état (heure d'été comprise), recherche Ctrl+K — `test_trading_session.py`, `test_catalogue_api.py` (PostgreSQL réel), `MarketsPage.test.tsx`, `InstrumentSearch.test.tsx`, `e2e/markets.spec.ts` (plateforme réelle) · à venir : cotations en direct (tranche 2), actualités et macroéconomie (tranche 5) | 🟨 |
 | **UI-07** | Visualisation graphique des données financières | P3 | market-engine | Fiche actif (PriceChart) | — | ⬜ |
 | **UI-08** | Affichage des indicateurs de performance et de risque | P4 | core-api `risk` | Tableau de bord · Portefeuilles › Risque | — | ⬜ |
 | **UI-09** | Espace pour consulter les résultats des simulations et des analyses des modèles d'IA | P5 · P7 | market-engine · ai-service · risk-lab | Mes analyses | — | ⬜ |
@@ -67,7 +67,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
-| **TRD-01** | Passer des ordres d'achat et de vente sur une variété d'actifs financiers | P4 | core-api `trading` | Trader (OrderTicket) | — | ⬜ |
+| **TRD-01** | Passer des ordres d'achat et de vente sur une variété d'actifs financiers | P3 · P4 | market-engine (catalogue) · core-api `trading` | Marchés · Trader (OrderTicket) | catalogue (P3, tranche 1) : 4 classes, 21 instruments, 6 places avec fuseau et horaires de séance (`test_catalogue_api.py`, ADR-007 D1-D2) · ordres, types, validité, modification et annulation en P4 | 🟨 |
 | **TRD-02** | Simulation de l'exécution des ordres | P4 | core-api `trading` · market-engine `libs/execution-model` | Trader | — | ⬜ |
 | **TRD-03** | Suivi des positions et des transactions | P4 | core-api `trading`, `portfolio` | Portefeuilles | — | ⬜ |
 | **TRD-04** | Gestion d'un portefeuille virtuel | P4 | core-api `portfolio` | Portefeuilles | — | ⬜ |
@@ -234,7 +234,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 |---|---|---|---|---|---|---|
 | **NFR-01** | Performance | P4 · P3 | transverse | — | — | ⬜ |
 | **NFR-02** | Accessibilité | P12 (continu) | web | tous les écrans | axe-core WCAG 2.2 AA (`e2e/design-system.spec.ts`, `e2e/navigation.spec.ts`, `e2e/identity.spec.ts` : connexion, inscription, profil, utilisateurs, journal d'audit) · navigation clavier · variantes `--*-text` ≥ 4,5:1 (`semantic-text-colors.test.ts`) · à refaire sur chaque nouvel écran | 🟨 |
-| **NFR-03** | Responsive | P1 | web | tous les écrans | `e2e/responsive.spec.ts` (1280, 768, 390 px : aucun défilement horizontal) · barre latérale repliée < 1024 px | ✅ |
+| **NFR-03** | Responsive | P1 · P3 | web | tous les écrans | `e2e/responsive.spec.ts` (1280, 768, 390 et 320 px : aucun défilement horizontal, Marchés compris) · barre latérale repliée < 1024 px · barre du haut compacte (ADR-007 D4) | ✅ |
 | **NFR-04** | Thèmes | P1 | web `styles/tokens.css` | Profil · page /design | `src/styles/tokens.test.ts` (contrastes WCAG des 4 variantes) · `src/styles/semantic-text-colors.test.ts` (aucune couleur de base sur du texte) · `e2e/design-system.spec.ts` (4 variantes + axe) · `docs/captures/phase-1/design-*.png` | ✅ |
 | **NFR-05** | Observabilité | P1 · P10 | infra (Prometheus, Grafana) · tous les services | Admin › Supervision | `libs/observability` (22 tests) · `AccessLogFilterTest` · `AccessLogWebFilterTest` · `CoreApiIntegrationTest` (Prometheus) · vérifié : même correlationId dans les logs gateway → core-api ; 6 cibles Prometheus up ; tableau Grafana provisionné ; 12 healthchecks | ✅ |
 | **NFR-06** | Tests | P1 (continu) | CI GitHub Actions | — | CI verte (9 jobs) · `task check` vert le 27/10/2026 : 173 tests web, 228 core-api, 82 gateway, 119 Python, 52 Playwright (+ 30 sur la plateforme, `task test:e2e:stack`) · couverture du domaine et parcours critiques à venir | 🟨 |

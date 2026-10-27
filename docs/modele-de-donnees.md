@@ -508,24 +508,28 @@ erDiagram
     execution_parameters ||--o{ backtests : "appliqués à"
 
     markets {
-        text code PK "NYSE, EURONEXT_PARIS, BVMT, FOREX, COMEX"
+        text code PK "NYSE, EURONEXT_PARIS, CME_GLOBEX, FOREX, BONDS_US, BONDS_EUR"
         text name
-        text timezone
-        text open_time
-        text close_time
+        text timezone "fuseau IANA de la place"
+        jsonb schedule "séances en heure locale : MON 09:30 → MON 16:00, pré-ouverture"
+        int display_order
     }
     instruments {
-        uuid id PK
-        text symbol UK
+        text symbol PK "KO, UST-2035, EURUSD (format vérifié par CHECK)"
         text name
         text asset_class "EQUITY, BOND, COMMODITY, FOREX"
         text market_code FK
         text currency
-        numeric lot_size
         numeric tick_size
-        text data_badge "SIMULATED, SYNTHETIC, HISTORICAL, REAL_DELAYED"
-        jsonb attributes "coupon, maturité, notation, devise de base…"
+        numeric lot_size
+        text description "une phrase pour le Mode Découverte"
+        jsonb attributes "secteur, coupon, échéance, devises, unité…"
+        text history_symbol "symbole chez le fournisseur d'historique"
+        numeric reference_price "départ de la simulation sans historique"
+        date reference_price_as_of
+        int display_order
         bool is_active
+        timestamptz updated_at
     }
     data_sources {
         uuid id PK

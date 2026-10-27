@@ -88,6 +88,14 @@ Ajoutées en Phase 1 (ADR-004) : pydantic-settings (configuration), psycopg 3 (p
 
 Ajoutées en Phase 2 (ADR-005) : **PyJWT 2.15.1** avec l'extra `crypto` (**cryptography 50.0.2**, cffi 2.1.1), dans le paquet partagé `libs/auth` (`floorlight-auth`) : vérification des jetons ES256 via le JWKS de core-api.
 
+Ajoutées en Phase 3 (ADR-007), dans `market-engine` :
+
+- **NumPy 2.5.4** : modèles de prix ;
+- **redis 8.1.0** (redis-py) : publication des cotations ;
+- **httpx2 2.16.0**, désormais aussi à l'exécution : téléchargements, flux RSS, fournisseur Réel différé.
+
+Pour les tests : **testcontainers 4.15.0** (PostgreSQL et Redis réels) et **hypothesis 6.170.12** (tests de propriétés des modèles).
+
 ### Frontend (`apps/web`)
 
 | Domaine | Paquets |
