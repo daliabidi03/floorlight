@@ -141,6 +141,21 @@ class WeeklySchedule:
     def is_open_at(self, at: datetime) -> bool:
         return self.status_at(at).state is SessionState.OPEN
 
+    def session_containing(self, at: datetime) -> SessionInterval | None:
+        """Séance en cours à l'instant `at`, ou None si le marché n'est pas en séance."""
+        return next(
+            (
+                interval
+                for interval in self.intervals_around(at)
+                if interval.opens_at <= at < interval.closes_at
+            ),
+            None,
+        )
+
+    def average_session_seconds(self) -> float:
+        """Durée moyenne d'une séance quotidienne (5 jours ouvrés par semaine)."""
+        return self.weekly_open_seconds() / TRADING_DAYS_PER_WEEK
+
     def weekly_open_seconds(self) -> float:
         """Durée totale des séances d'une semaine, en secondes (pré-ouverture exclue)."""
         reference_monday = date(2026, 1, 5)  # semaine sans changement d'heure
@@ -154,8 +169,7 @@ class WeeklySchedule:
 
         Sert à convertir une volatilité annuelle en volatilité par seconde de séance (ADR-007).
         """
-        seconds_per_trading_day = self.weekly_open_seconds() / TRADING_DAYS_PER_WEEK
-        return TRADING_DAYS_PER_YEAR * seconds_per_trading_day
+        return TRADING_DAYS_PER_YEAR * self.average_session_seconds()
 
     def _interval(self, window: SessionWindow, monday: date) -> SessionInterval:
         open_day = monday + timedelta(days=window.opens.weekday)

@@ -1,0 +1,16 @@
+"""Canaux et clés Redis des cotations, partagés avec core-api (ADR-002 D5 et D9)."""
+
+TICKS_CHANNEL_PREFIX = "market.ticks."
+LATEST_QUOTE_KEY_PREFIX = "quote:latest:"
+STATUS_CHANNEL = "market.status"
+STATUS_KEY = "market:status"
+# Au-delà, le fil est considéré comme arrêté (il publie son état toutes les 5 secondes).
+HEARTBEAT_TIMEOUT_SECONDS = 30
+
+
+def ticks_channel(symbol: str) -> str:
+    return f"{TICKS_CHANNEL_PREFIX}{symbol}"
+
+
+def latest_quote_key(symbol: str) -> str:
+    return f"{LATEST_QUOTE_KEY_PREFIX}{symbol}"

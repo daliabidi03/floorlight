@@ -146,3 +146,12 @@ def test_an_instant_without_timezone_is_refused() -> None:
 def test_a_schedule_without_session_is_refused() -> None:
     with pytest.raises(ValueError):
         WeeklySchedule(ZoneInfo("Europe/Paris"), ())
+
+
+def test_the_session_in_progress_is_known_and_none_when_closed() -> None:
+    session = NYSE.session_containing(utc(2026, 10, 27, 14))
+
+    assert session is not None
+    assert session.opens_at == utc(2026, 10, 27, 13, 30)
+    assert session.closes_at == utc(2026, 10, 27, 20)
+    assert NYSE.session_containing(utc(2026, 10, 27, 12)) is None  # pré-ouverture

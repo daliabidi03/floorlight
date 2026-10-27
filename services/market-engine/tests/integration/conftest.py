@@ -13,16 +13,21 @@ from alembic import command
 from alembic.config import Config
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from redis import Redis
 from sqlalchemy import Engine, create_engine, text
 from testcontainers.community.postgres import PostgresContainer
+from testcontainers.community.redis import RedisContainer
 
 from app.core.config import Settings, get_settings
+from app.core.redis_client import create_redis
 from app.main import create_app
 from floorlight_auth import get_access_token_verifier
 from floorlight_auth.testing import TokenFactory
 
-# Même image qu'en développement et que les tests de core-api (ADR-001).
+# Mêmes images qu'en développement et que les tests de core-api (ADR-001).
 POSTGRES_IMAGE = "postgres:18.6-alpine"
+REDIS_IMAGE = "redis:8.10.3-alpine"
+REDIS_PASSWORD = "redis-test"  # noqa: S105 : instance jetable, détruite après les tests
 SERVICE_ROLE_PASSWORD = "market-test"  # noqa: S105 : base jetable, détruite après les tests
 # Mardi 27/10/2026 14:00 UTC : toutes les places de cotation sont en séance.
 FIXED_NOW = datetime(2026, 10, 27, 14, tzinfo=UTC)
@@ -61,9 +66,34 @@ def database_engine(database_url: str) -> Iterator[Engine]:
     engine.dispose()
 
 
+@pytest.fixture(scope="session")
+def redis_address() -> Iterator[tuple[str, int]]:
+    with RedisContainer(REDIS_IMAGE, password=REDIS_PASSWORD) as redis:
+        yield redis.get_container_host_ip(), int(redis.get_exposed_port(6379))
+
+
 @pytest.fixture
-def integration_app(database_url: str, token_factory: TokenFactory) -> FastAPI:
-    app = create_app(Settings(DATABASE_URL=database_url))
+def service_settings(database_url: str, redis_address: tuple[str, int]) -> Settings:
+    host, port = redis_address
+    return Settings(
+        DATABASE_URL=database_url,
+        REDIS_HOST=host,
+        REDIS_PORT=port,
+        REDIS_PASSWORD=REDIS_PASSWORD,
+    )
+
+
+@pytest.fixture
+def redis_client(service_settings: Settings) -> Iterator[Redis]:
+    client = create_redis(service_settings)
+    client.flushdb()
+    yield client
+    client.close()
+
+
+@pytest.fixture
+def integration_app(service_settings: Settings, token_factory: TokenFactory) -> FastAPI:
+    app = create_app(service_settings)
     app.dependency_overrides[get_access_token_verifier] = token_factory.verifier
     app.state.clock = lambda: FIXED_NOW
     return app

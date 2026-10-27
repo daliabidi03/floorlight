@@ -5,12 +5,15 @@ from datetime import datetime
 from typing import Annotated
 
 from fastapi import Depends, Request
+from redis import Redis
 from sqlalchemy import Engine
 
 from app.core.config import Settings
 from app.core.database import DatabaseProbe
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.catalogue_service import CatalogueService
+from app.services.market_status_service import MarketStatusService
+from app.services.simulation_repository import SimulationRepository
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -28,6 +31,11 @@ def get_database_engine(request: Request) -> Engine:
     return engine
 
 
+def get_redis(request: Request) -> Redis:
+    redis: Redis = request.app.state.redis
+    return redis
+
+
 def get_clock(request: Request) -> Callable[[], datetime]:
     """Horloge du service (UTC) ; remplacée par une horloge fixe dans les tests."""
     clock: Callable[[], datetime] = request.app.state.clock
@@ -40,7 +48,15 @@ def get_catalogue_service(
     return CatalogueService(CatalogueRepository(engine))
 
 
+def get_market_status_service(
+    redis: Annotated[Redis, Depends(get_redis)],
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> MarketStatusService:
+    return MarketStatusService(redis, SimulationRepository(engine))
+
+
 AppSettings = Annotated[Settings, Depends(get_app_settings)]
 Database = Annotated[DatabaseProbe, Depends(get_database_probe)]
 Clock = Annotated[Callable[[], datetime], Depends(get_clock)]
 Catalogue = Annotated[CatalogueService, Depends(get_catalogue_service)]
+MarketStatus = Annotated[MarketStatusService, Depends(get_market_status_service)]

@@ -75,8 +75,15 @@ services:
       APP_PUBLIC_URL: ${APP_PUBLIC_URL:-https://localhost:5443}
       # Comptes de démonstration de « task seed » (développement uniquement)
       DEMO_ACCOUNTS_PASSWORD: ${DEMO_ACCOUNTS_PASSWORD:-}
+      # Cotations publiées par market-feed (ADR-002 D5), relayées par WebSocket
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-https://localhost:5443}
     depends_on:
       postgres:
+        condition: service_healthy
+      redis:
         condition: service_healthy
       mailpit:
         condition: service_healthy
@@ -90,15 +97,23 @@ services:
 
   market-engine:
     <<: *python-service
-    build:
+    build: &market-engine-build
       context: .
       dockerfile: services/python-service.Dockerfile
       args: { SERVICE: market-engine }
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
       DATABASE_URL: postgresql+psycopg://market_app:${MARKET_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
       APP_VERSION: ${APP_VERSION:-0.1.0}
       APP_ENV: ${APP_ENV:-development}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
       # Vérification des jetons d'accès : clé publique lue chez core-api (ADR-005 §1)
       CORE_API_JWKS_URL: http://core-api:8081/internal/v1/auth/jwks
       JWT_ISSUER: floorlight-core-api
@@ -108,6 +123,33 @@ services:
       interval: 10s
       timeout: 5s
       retries: 30
+      start_period: 15s
+
+  # Fil des prix (ADR-007 D5) : même image que market-engine, autre commande. Un seul fil publie
+  # les cotations sur Redis ; les migrations sont appliquées par market-engine, démarré avant.
+  market-feed:
+    <<: *python-service
+    build: *market-engine-build
+    command: ["python", "-m", "app.workers.price_feed_worker"]
+    depends_on:
+      market-engine:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://market_app:${MARKET_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      # « ignored » : marché ouvert 24 h/24 (CI, démonstration) ; vide : réglage de l'administrateur
+      MARKET_SESSION_HOURS: ${MARKET_SESSION_HOURS:-}
+      SIMULATION_SEED: ${SIMULATION_SEED:-}
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.workers.feed_healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
       start_period: 15s
 
   ai-service:

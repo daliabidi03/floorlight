@@ -1,0 +1,137 @@
+"""Fil des prix sur la vraie base et un vrai Redis : paramètres seedés, publication, reprise."""
+
+import asyncio
+import json
+from collections.abc import Callable
+from datetime import UTC, datetime
+from decimal import Decimal
+
+from fastapi.testclient import TestClient
+from redis import Redis
+from sqlalchemy import Engine
+
+from app.core.config import Settings
+from app.services.price_feed_builder import build_price_feed
+from app.services.quote_channels import STATUS_KEY, latest_quote_key
+from app.services.simulation_repository import SimulationRepository
+from app.workers.price_feed_worker import run_price_feed
+
+# Mardi 27/10/2026 14:00 UTC : les 6 places sont en séance.
+TUESDAY_SESSION = datetime(2026, 10, 27, 14, tzinfo=UTC)
+AuthorizationHeader = Callable[..., dict[str, str]]
+
+
+def test_the_migration_seeds_settings_parameters_and_curves(database_engine: Engine) -> None:
+    repository = SimulationRepository(database_engine)
+
+    settings = repository.engine_settings()
+    parameters = repository.model_parameters()
+    curves = repository.latest_yield_curves()
+
+    assert settings.mode.value == "SIMULATED"
+    assert settings.tick_interval_ms == 1000
+    assert settings.is_session_schedule_enforced is True
+    assert len(parameters) == 21
+    assert parameters["KO"].model == "MERTON"
+    assert parameters["GC"].model == "MEAN_REVERTING"
+    assert parameters["UST-2035"].model == "YIELD_CURVE"
+    assert set(curves) == {"USD", "EUR"}
+    assert "Trésor" in curves["USD"].source
+
+
+def test_every_instrument_moves_and_bonds_stay_close_to_their_reference(
+    database_engine: Engine,
+) -> None:
+    feed = build_price_feed(
+        database_engine, {}, TUESDAY_SESSION, seed=11, session_hours_override=None
+    )
+
+    quotes = {quote.symbol: quote for quote in feed.tick(TUESDAY_SESSION)}
+
+    assert len(quotes) == 21
+    assert len(feed.initial_quotes(TUESDAY_SESSION)) == 0  # déjà tous publiés par ce tick
+    reference = SimulationRepository(database_engine).reference_prices()
+    for symbol in ("UST-2028", "UST-2035", "UST-2055", "OAT-2036", "BUND-2035"):
+        # Prix calculé sur la courbe du jour de référence : à moins de 2 % du prix relevé.
+        assert abs(quotes[symbol].price / reference[symbol] - 1) < Decimal("0.02"), symbol
+    assert quotes["CL"].price.as_tuple().exponent == -2
+
+
+def test_the_worker_publishes_quotes_and_its_status_on_redis(
+    service_settings: Settings, redis_client: Redis
+) -> None:
+    settings = service_settings.model_copy(update={"market_session_hours": "ignored"})
+
+    async def run_briefly() -> None:
+        stop = asyncio.Event()
+        task = asyncio.create_task(run_price_feed(settings, stop))
+        await asyncio.sleep(2.5)
+        stop.set()
+        await task
+
+    asyncio.run(run_briefly())
+
+    latest = json.loads(str(redis_client.get(latest_quote_key("KO"))))
+    status = json.loads(str(redis_client.get(STATUS_KEY)))
+    assert latest["symbol"] == "KO"
+    assert latest["sequence"] >= 2
+    assert latest["source"] == "SIMULATED"
+    assert status["isSessionScheduleEnforced"] is False
+    assert len(redis_client.keys("quote:latest:*")) == 21
+
+
+def test_the_status_route_reports_a_stopped_feed_then_a_running_one(
+    api: TestClient, authorization: AuthorizationHeader, redis_client: Redis
+) -> None:
+    stopped = api.get("/api/v1/market/status", headers=authorization()).json()
+
+    redis_client.set(
+        STATUS_KEY,
+        json.dumps(
+            {
+                "schemaVersion": 1,
+                "mode": "SIMULATED",
+                "source": "SIMULATED",
+                "isSessionScheduleEnforced": True,
+                "tickIntervalMs": 1000,
+                "settingsVersion": 1,
+                "heartbeatAt": "2026-10-27T13:59:58Z",
+            }
+        ),
+    )
+    running = api.get("/api/v1/market/status", headers=authorization()).json()
+
+    assert stopped["isFeedRunning"] is False
+    assert stopped["heartbeatAt"] is None
+    assert stopped["mode"] == "SIMULATED"
+    assert running == {
+        "mode": "SIMULATED",
+        "source": "SIMULATED",
+        "isFeedRunning": True,
+        "isSessionScheduleEnforced": True,
+        "tickIntervalMs": 1000,
+        "heartbeatAt": "2026-10-27T13:59:58Z",
+    }
+
+
+def test_a_silent_feed_is_declared_stopped(
+    api: TestClient, authorization: AuthorizationHeader, redis_client: Redis
+) -> None:
+    redis_client.set(
+        STATUS_KEY,
+        json.dumps(
+            {
+                "schemaVersion": 1,
+                "mode": "SIMULATED",
+                "source": "SIMULATED",
+                "isSessionScheduleEnforced": True,
+                "tickIntervalMs": 1000,
+                "settingsVersion": 1,
+                "heartbeatAt": "2026-10-27T13:58:00Z",
+            }
+        ),
+    )
+
+    status = api.get("/api/v1/market/status", headers=authorization()).json()
+
+    assert status["isFeedRunning"] is False  # 2 minutes sans signe de vie

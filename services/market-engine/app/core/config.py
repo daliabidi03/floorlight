@@ -1,8 +1,9 @@
 """Configuration du service, lue dans les variables d'environnement (aucun secret dans le code)."""
 
 from functools import lru_cache
+from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from floorlight_auth import DEFAULT_AUDIENCE, DEFAULT_ISSUER, DEFAULT_JWKS_URL
@@ -29,6 +30,30 @@ class Settings(BaseSettings):
     core_api_jwks_url: str = Field(default=DEFAULT_JWKS_URL, alias="CORE_API_JWKS_URL")
     jwt_issuer: str = Field(default=DEFAULT_ISSUER, alias="JWT_ISSUER")
     jwt_audience: str = Field(default=DEFAULT_AUDIENCE, alias="JWT_AUDIENCE")
+    # Redis : publication des cotations (ADR-002 D5)
+    redis_host: str = Field(default="localhost", alias="REDIS_HOST")
+    redis_port: int = Field(default=6379, alias="REDIS_PORT")
+    redis_password: str | None = Field(default=None, alias="REDIS_PASSWORD")
+    # Horaires de séance imposés par la configuration, au-dessus du réglage de l'administrateur :
+    # « ignored » pour la CI et les démonstrations (le marché bouge 24 h sur 24). Vide : le réglage.
+    market_session_hours: Literal["enforced", "ignored"] | None = Field(
+        default=None, alias="MARKET_SESSION_HOURS"
+    )
+    # Graine du hasard de la simulation : fixée, deux lancements donnent les mêmes prix.
+    simulation_seed: int | None = Field(default=None, alias="SIMULATION_SEED")
+
+    @field_validator("market_session_hours", "simulation_seed", "redis_password", mode="before")
+    @classmethod
+    def empty_means_unset(cls, value: object) -> object:
+        """Une variable vide dans docker-compose (« ${X:-} ») vaut « non renseignée »."""
+        return None if value == "" else value
+
+    @property
+    def session_hours_override(self) -> bool | None:
+        """True / False si la configuration impose les horaires, None si le réglage décide."""
+        if self.market_session_hours is None:
+            return None
+        return self.market_session_hours == "enforced"
 
 
 @lru_cache

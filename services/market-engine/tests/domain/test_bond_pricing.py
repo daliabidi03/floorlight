@@ -1,0 +1,89 @@
+"""Prix d'une obligation : exemples calculés à la main (docs/formules.md)."""
+
+import math
+from collections.abc import Callable
+from datetime import date
+
+import pytest
+
+from app.domain.bond_pricing import (
+    FixedRateBond,
+    accrued_interest,
+    add_months,
+    clean_price,
+    coupon_dates_after,
+    dirty_price,
+    previous_coupon_date,
+)
+
+
+def flat(rate: float) -> Callable[[float], float]:
+    """Courbe plate : le même taux zéro pour toutes les maturités."""
+    return lambda _time: rate
+
+
+ANNUAL_4_PERCENT = FixedRateBond(coupon_rate=0.04, maturity=date(2027, 1, 1), coupon_frequency=1)
+SEMIANNUAL_3_PERCENT = FixedRateBond(0.03, date(2030, 11, 15), 2)
+
+
+def test_months_are_added_without_overflowing_the_month() -> None:
+    assert add_months(date(2026, 8, 31), 6) == date(2027, 2, 28)
+    assert add_months(date(2035, 11, 15), -6) == date(2035, 5, 15)
+    assert add_months(date(2026, 1, 31), -2) == date(2025, 11, 30)
+
+
+def test_remaining_coupons_go_back_from_maturity() -> None:
+    assert coupon_dates_after(SEMIANNUAL_3_PERCENT, date(2029, 8, 15)) == [
+        date(2029, 11, 15),
+        date(2030, 5, 15),
+        date(2030, 11, 15),
+    ]
+    assert previous_coupon_date(SEMIANNUAL_3_PERCENT, date(2029, 8, 15)) == date(2029, 5, 15)
+
+
+def test_a_matured_bond_has_no_cash_flow_left() -> None:
+    assert coupon_dates_after(ANNUAL_4_PERCENT, date(2027, 1, 1)) == []
+    assert dirty_price(ANNUAL_4_PERCENT, date(2027, 1, 2), flat(0.04)) == 0.0
+
+
+def test_dirty_price_of_a_two_year_bond_on_a_flat_curve() -> None:
+    # Du 01/01/2025 : coupon dans 365 j (t = 1), coupon + nominal dans 730 j (t = 2).
+    # 4 · e^-0,04 + 104 · e^-0,08 = 3,843 158 + 96,004 100 = 99,847 257
+    price = dirty_price(ANNUAL_4_PERCENT, date(2025, 1, 1), flat(0.04))
+
+    assert price == pytest.approx(4 * math.exp(-0.04) + 104 * math.exp(-0.08))
+    assert price == pytest.approx(99.847257, abs=1e-6)
+
+
+def test_on_a_coupon_date_nothing_has_accrued_and_clean_equals_dirty() -> None:
+    settlement = date(2025, 1, 1)
+    assert accrued_interest(ANNUAL_4_PERCENT, settlement) == 0.0
+    assert clean_price(ANNUAL_4_PERCENT, settlement, flat(0.04)) == pytest.approx(
+        99.847257, abs=1e-6
+    )
+
+
+def test_accrued_interest_is_the_elapsed_share_of_the_coupon() -> None:
+    # Coupon semestriel de 1,5 ; du 15/05 au 15/08 : 92 jours sur 184 → 0,75.
+    assert accrued_interest(SEMIANNUAL_3_PERCENT, date(2029, 8, 15)) == pytest.approx(0.75)
+
+
+def test_a_credit_spread_lowers_the_price() -> None:
+    # 75 points de base de plus : 4 · e^-0,0475 + 104 · e^-0,095 = 3,814 + 94,575 = 98,389 < 99,847
+    with_spread = dirty_price(ANNUAL_4_PERCENT, date(2025, 1, 1), flat(0.04), credit_spread_bps=75)
+
+    assert with_spread == pytest.approx(4 * math.exp(-0.0475) + 104 * math.exp(-0.095))
+    assert with_spread < dirty_price(ANNUAL_4_PERCENT, date(2025, 1, 1), flat(0.04))
+
+
+def test_price_falls_when_rates_rise() -> None:
+    settlement = date(2026, 10, 27)
+    low = clean_price(SEMIANNUAL_3_PERCENT, settlement, flat(0.03))
+    high = clean_price(SEMIANNUAL_3_PERCENT, settlement, flat(0.04))
+
+    assert high < low
+
+
+def test_unusual_coupon_frequencies_are_refused() -> None:
+    with pytest.raises(ValueError, match="fréquence"):
+        FixedRateBond(0.04, date(2030, 1, 1), 3)
