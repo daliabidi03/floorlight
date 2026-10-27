@@ -84,14 +84,16 @@ def downloaded(tmp_path_factory: pytest.TempPathFactory) -> Path:
             ],
         )
     )
-    # Le 27/12, ouverture = clôture alors que le cours a bougé : clôture à reconstruire.
+    # Les 27 et 29/12, ouverture = clôture alors que le cours a bougé : clôtures à reconstruire.
+    # Celle du 29 l'est avec l'ouverture du 30, journée du téléchargement ensuite écartée.
     (folder / "yahoo" / "GBPUSD.json").write_text(
         yahoo_chart(
             "Europe/London",
             [
                 (1672099200, 1.2030, 1.2080, 1.2010, 1.2030),
                 (1672185600, 1.2045, 1.2070, 1.1990, 1.2020),
-                (1672272000, 1.2020, 1.2090, 1.2000, 1.2070),
+                (1672272000, 1.2020, 1.2090, 1.2000, 1.2020),
+                (1672358400, 1.2055, 1.2060, 1.2040, 1.2050),
             ],
         )
     )
@@ -129,12 +131,15 @@ def test_real_daily_candles_replace_the_synthetic_history(
 def test_currency_corrections_are_applied_and_reported(
     report: ImportReport, database_engine: Engine
 ) -> None:
-    assert report.corrections["GBPUSD"] == [Correction(date(2022, 12, 27), "clôture reconstruite")]
-    assert history(database_engine, "GBPUSD")[0] == (
-        date(2022, 12, 27),
-        Decimal("1.2045"),  # ouverture du 28/12
-        "YAHOO_FINANCE",
-    )
+    assert report.corrections["GBPUSD"] == [
+        Correction(date(2022, 12, 27), "clôture reconstruite"),
+        Correction(date(2022, 12, 29), "clôture reconstruite"),
+    ]
+    assert history(database_engine, "GBPUSD") == [
+        (date(2022, 12, 27), Decimal("1.2045"), "YAHOO_FINANCE"),  # ouverture du 28/12
+        (date(2022, 12, 28), Decimal("1.2020"), "YAHOO_FINANCE"),
+        (date(2022, 12, 29), Decimal("1.2055"), "YAHOO_FINANCE"),  # ouverture du 30/12
+    ]
 
 
 def test_bonds_are_priced_on_the_real_curve_of_each_day(
@@ -185,7 +190,7 @@ def test_too_short_a_history_keeps_the_default_correlations(report: ImportReport
     assert report.correlation is None
     text_summary = summary(report)
     assert "AIR        28/12/2022 → 29/12/2022      2 jours  (YAHOO_FINANCE)" in text_summary
-    assert "Corrigé, GBPUSD : clôture reconstruite (27/12/2022)" in text_summary
+    assert "Corrigé, GBPUSD : clôture reconstruite (27/12/2022, 29/12/2022)" in text_summary
     assert "Corrélations : non estimées" in text_summary
 
 

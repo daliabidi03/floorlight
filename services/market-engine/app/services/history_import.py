@@ -115,13 +115,14 @@ def import_history(engine: Engine, folder: Path) -> ImportReport:
         if not path.exists():
             report.missing.append(instrument.symbol)
             continue
-        history = _before(
-            parse_yahoo_chart(json.loads(path.read_text()), instrument.tick_size), retrieved_at
-        )
+        history = parse_yahoo_chart(json.loads(path.read_text()), instrument.tick_size)
         if instrument.asset_class is AssetClass.FOREX:
+            # Avant d'écarter la journée en cours : son ouverture, déjà connue, sert à
+            # reconstruire la clôture de la veille (règle 2 de F-MKT-14).
             history, corrections = clean_currency_history(history)
             if corrections:
                 report.corrections[instrument.symbol] = corrections
+        history = _before(history, retrieved_at)
         _save(candles, report, instrument.symbol, history, PRICE_SOURCE)
         closes[instrument.symbol] = {c.open_time.date(): float(c.close) for c in history}
 

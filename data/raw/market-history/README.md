@@ -27,7 +27,7 @@ Colonne `history_symbol` de `market.instruments` : `KO`, `JPM`, `IBM` ; `TTE.PA`
 4. **Matières premières** : contrat à terme le plus proche, sans correction des changements d'échéance. Les valeurs réelles extrêmes sont gardées, dont le pétrole à **-37,63 USD le 20/04/2020**.
 5. **Devises** : trois corrections d'erreurs manifestes (F-MKT-14), listées une par une dans le rapport de `task data:import` :
    - journée isolée retirée (ex. EUR/USD à 1,49 le 08/12/2008, entre deux journées à 1,27 et 1,29) ;
-   - clôture reconstruite quand elle est égale à l'ouverture un jour où le cours a bougé (surtout de 2022 à 2025) : elle devient l'ouverture du lendemain ;
+   - clôture reconstruite quand elle est égale à l'ouverture un jour où le cours a bougé (surtout de 2022 à 2025) : elle devient l'ouverture du lendemain (pour la veille du téléchargement, l'ouverture du jour même, déjà connue ; la journée en cours est écartée ensuite) ;
    - mèche aberrante ramenée au corps de la bougie (ex. EUR/GBP à 0,0066 le 17/03/2008). Le record réel (USD/CHF, 15/01/2015, -28 %) est gardé.
 6. **Courbes des taux** : modèle de Nelson-Siegel ajusté chaque jour (F-MKT-04), avec **une échelle τ commune** à tout l'historique de la devise (2,05 ans sur les données du 27/10/2026). Les taux au pair du Trésor sont utilisés comme taux zéro (approximation). Courbes enregistrées dans `market.yield_curves`.
 7. **Obligations** : prix de chaque émission calculé sur la courbe réelle du jour, plus son écart de crédit (F-MKT-06), source « Prix calculé sur la courbe des taux réelle ».
