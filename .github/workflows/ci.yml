@@ -103,12 +103,39 @@ jobs:
       - name: Tests, ArchUnit, Spring Modulith, Spotless et build (Testcontainers)
         run: ./mvnw -B verify
 
-  docker:
-    name: Images Docker
+  # Construit toutes les images, démarre la plateforme comme sur un poste (task up) et y exécute
+  # les parcours Playwright réels : l'intégration complète est vérifiée à chaque push.
+  stack:
+    name: Plateforme réelle — images et parcours
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      - name: Configuration de développement
-        run: cp .env.example .env
-      - name: Construction de toutes les images
-        run: docker compose build
+      - uses: go-task/setup-task@v2
+        with:
+          version: "3.54.0"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - name: Construction des images et démarrage (clés générées pour cette exécution)
+        run: task up
+      - name: Comptes de démonstration
+        run: task seed
+      - name: Dépendances des tests
+        working-directory: apps/web
+        run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: Parcours réels (Playwright sur https://localhost:5443)
+        run: task test:e2e:stack
+      - name: Logs des conteneurs
+        if: failure()
+        run: docker compose logs --no-color --timestamps > stack-logs.txt
+      - name: Rapport et logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stack-report
+          path: |
+            apps/web/playwright-report
+            stack-logs.txt
+          retention-days: 7
