@@ -36,6 +36,9 @@ public class SecurityConfiguration {
             "/api/v1/auth/**",
             "/api/v1/health",
             "/api/v1/platform/info",
+            // Poignée de main WebSocket : le jeton arrive ensuite dans la trame STOMP CONNECT,
+            // vérifiée par StompAuthorizationInterceptor (ADR-002 D4)
+            "/ws",
             // Réseau Docker uniquement : jamais routé par le gateway (ADR-002 D2)
             "/internal/v1/auth/jwks",
             "/internal/v1/demo-accounts",
@@ -103,7 +106,7 @@ public class SecurityConfiguration {
         return converter;
     }
 
-    static Collection<GrantedAuthority> authoritiesOf(Jwt jwt) {
+    public static Collection<GrantedAuthority> authoritiesOf(Jwt jwt) {
         List<GrantedAuthority> authorities = new ArrayList<>();
         List<String> permissions = jwt.getClaimAsStringList(PERMISSIONS_CLAIM);
         if (permissions != null) {

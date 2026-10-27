@@ -22,6 +22,14 @@ spring:
   threads:
     virtual:
       enabled: true
+  # Cotations publiées par market-engine (ADR-002 D5) ; Redis arrêté : core-api démarre quand même
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      connect-timeout: 2s
+      timeout: 2s
   # E-mails de vérification, de réinitialisation et d'invitation (Mailpit en développement)
   mail:
     host: ${MAIL_HOST:localhost}
@@ -96,3 +104,6 @@ floorlight:
   # Comptes de démonstration créés par « task seed » (développement uniquement)
   demo:
     accounts-password: ${DEMO_ACCOUNTS_PASSWORD:}
+  # WebSocket STOMP (ADR-002 D4) : mêmes origines que CORS au gateway
+  websocket:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:https://localhost:5443}

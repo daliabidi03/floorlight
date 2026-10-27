@@ -70,6 +70,16 @@
             <artifactId>spring-boot-starter-mail</artifactId>
         </dependency>
 
+        <!-- Temps réel (ADR-007) : cotations reçues de Redis, poussées au navigateur en STOMP -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-redis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-websocket</artifactId>
+        </dependency>
+
         <!-- Modules métier dont les frontières sont vérifiées par des tests -->
         <dependency>
             <groupId>org.springframework.modulith</groupId>
