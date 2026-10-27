@@ -16,6 +16,15 @@ Object.defineProperty(window, "matchMedia", {
   })),
 });
 
+// jsdom ne fournit pas ResizeObserver, que les fenêtres flottantes de Radix (Popover) utilisent pour
+// se placer. Les tests ne mesurent rien : un observateur qui n'observe rien suffit.
+class NoResizeObserver {
+  observe = vi.fn();
+  unobserve = vi.fn();
+  disconnect = vi.fn();
+}
+Object.defineProperty(window, "ResizeObserver", { writable: true, value: NoResizeObserver });
+
 afterEach(() => {
   cleanup();
   localStorage.clear();

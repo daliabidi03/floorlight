@@ -1,8 +1,10 @@
+import { useEffect } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 
 import { useSession } from "@/features/auth/hooks/useSession";
 
 import { classNames } from "@/shared/lib/class-names";
+import { useSessionStore } from "@/shared/lib/session-store";
 
 import { BrandMark } from "./BrandMark";
 import { DisclaimerBanner } from "./DisclaimerBanner";
@@ -44,6 +46,12 @@ function AccountLinks() {
 
 /** Cadre des pages publiques : accueil, design system, à propos, connexion. */
 export function PublicLayout() {
+  const acknowledgeSignOut = useSessionStore((state) => state.acknowledgeSignOut);
+  // Une page publique est affichée : la déconnexion volontaire est terminée. Revenir ensuite sur
+  // un écran protégé renverra vers la connexion, comme pour toute session absente.
+  useEffect(() => {
+    acknowledgeSignOut();
+  }, [acknowledgeSignOut]);
   return (
     <div className="flex min-h-screen flex-col bg-bg text-text">
       <a

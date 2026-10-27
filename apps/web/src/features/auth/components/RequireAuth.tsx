@@ -20,6 +20,10 @@ export function RequireAuth({ children }: { children: ReactNode }) {
       </div>
     );
   }
+  if (status === "signed-out") {
+    // L'écran qui a fermé la session est en train d'en ouvrir un autre (accueil, connexion).
+    return null;
+  }
   if (status === "anonymous") {
     const redirection = encodeURIComponent(location.pathname + location.search);
     return <Navigate to={`/login?redirection=${redirection}`} replace />;

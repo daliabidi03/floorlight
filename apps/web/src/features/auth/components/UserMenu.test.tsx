@@ -1,0 +1,45 @@
+import { act, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { type FakeHandler, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
+import { renderAppAt } from "@/test/render";
+
+describe("Menu du compte (SEC-01)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("déconnecte et affiche la connexion, sans redirection vers l'écran quitté", async () => {
+    const logout = vi.fn<FakeHandler>(() => new Response(null, { status: 204 }));
+    stubPlatform({ ...sessionHandlers(fakeAccount()), "POST /api/v1/auth/logout": logout });
+    const { router } = renderAppAt("/profile");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Mon compte : Admin (démo)" }));
+    await user.click(screen.getByRole("button", { name: "Se déconnecter" }));
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Connexion" })).toBeInTheDocument();
+    expect(logout).toHaveBeenCalledTimes(1);
+    // La garde de /profile ne doit pas réagir à une déconnexion voulue (/login?redirection=…).
+    expect(router.state.location.pathname).toBe("/login");
+    expect(router.state.location.search).toBe("");
+  });
+
+  it("renvoie à la connexion si l'on revient ensuite sur un écran protégé", async () => {
+    stubPlatform({
+      ...sessionHandlers(fakeAccount()),
+      "POST /api/v1/auth/logout": () => new Response(null, { status: 204 }),
+    });
+    const { router } = renderAppAt("/profile");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Mon compte : Admin (démo)" }));
+    await user.click(screen.getByRole("button", { name: "Se déconnecter" }));
+    await screen.findByRole("heading", { level: 1, name: "Connexion" });
+
+    await act(() => router.navigate("/profile"));
+
+    expect(router.state.location.pathname).toBe("/login");
+    expect(router.state.location.search).toBe("?redirection=%2Fprofile");
+  });
+});

@@ -9,15 +9,23 @@ import { forgetSessionHint, rememberSessionHint } from "./session-hint";
  *
  * - « checking » : on ne sait pas encore (le renouvellement est en cours au chargement) ;
  * - « authenticated » : un jeton d'accès valide est en mémoire ;
- * - « anonymous » : pas de session (jamais connecté, déconnecté ou session expirée).
+ * - « anonymous » : pas de session (jamais connecté, ou session expirée) ;
+ * - « signed-out » : l'utilisateur vient de fermer sa session lui-même (déconnexion, suppression
+ *   du compte). L'écran qui l'a fermée choisit la destination : les gardes des écrans protégés
+ *   n'ajoutent aucune redirection. Dès qu'une page publique s'affiche, l'état devient « anonymous ».
  */
-export type SessionStatus = "checking" | "authenticated" | "anonymous";
+export type SessionStatus = "checking" | "authenticated" | "anonymous" | "signed-out";
 
 interface SessionState {
   status: SessionStatus;
   accessToken: string | null;
   startSession: (accessToken: string) => void;
+  /** Session expirée ou refusée par le serveur. */
   endSession: () => void;
+  /** Session fermée par l'utilisateur. */
+  signOut: () => void;
+  /** Une page publique est affichée : la fermeture volontaire est terminée. */
+  acknowledgeSignOut: () => void;
 }
 
 export const useSessionStore = create<SessionState>()((set) => ({
@@ -30,5 +38,12 @@ export const useSessionStore = create<SessionState>()((set) => ({
   endSession: () => {
     forgetSessionHint();
     set({ accessToken: null, status: "anonymous" });
+  },
+  signOut: () => {
+    forgetSessionHint();
+    set({ accessToken: null, status: "signed-out" });
+  },
+  acknowledgeSignOut: () => {
+    set((state) => (state.status === "signed-out" ? { status: "anonymous" } : state));
   },
 }));

@@ -11,13 +11,17 @@ import { useSessionStore } from "@/shared/lib/session-store";
 export function useLogout(): { logout: () => void; isPending: boolean } {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
-  const endSession = useSessionStore((state) => state.endSession);
+  const signOut = useSessionStore((state) => state.signOut);
   const request = useLogoutRequest();
 
-  /** D'abord quitter l'écran protégé, puis oublier la session et les données chargées. */
+  /**
+   * Aller à la connexion, puis oublier la session et les données chargées. Une session fermée par
+   * l'utilisateur (« signed-out ») ne déclenche pas la garde de l'écran quitté : pas de redirection
+   * ajoutée, quel que soit l'ordre dans lequel React affiche ces changements.
+   */
   function finish() {
     void Promise.resolve(navigate("/login", { replace: true })).then(() => {
-      endSession();
+      signOut();
       queryClient.clear();
     });
   }

@@ -25,7 +25,7 @@ const EXPORT_FILE_NAME = "floorlight-mes-donnees.json";
 export function PersonalDataCard({ account }: { account: AccountResponse }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-  const endSession = useSessionStore((state) => state.endSession);
+  const signOut = useSessionStore((state) => state.signOut);
   const [exportProblem, setExportProblem] = useState<ProblemDetails | null>(null);
   const [isExporting, setIsExporting] = useState(false);
   const [password, setPassword] = useState("");
@@ -33,10 +33,10 @@ export function PersonalDataCard({ account }: { account: AccountResponse }) {
   const remove = useDeleteMyAccount({
     mutation: {
       onSuccess: () => {
-        // D'abord quitter l'écran protégé : sinon sa garde, voyant la session fermée, renverrait vers
-        // la connexion au lieu de l'accueil.
+        // Retour à l'accueil. La session fermée par l'utilisateur (« signed-out ») ne déclenche pas
+        // la garde de l'écran quitté : elle ne renverra pas vers la connexion.
         void Promise.resolve(navigate("/", { replace: true })).then(() => {
-          endSession();
+          signOut();
           queryClient.clear();
         });
       },
