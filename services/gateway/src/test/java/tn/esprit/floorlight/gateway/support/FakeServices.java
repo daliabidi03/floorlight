@@ -24,6 +24,13 @@ public final class FakeServices {
 
     public static final String WEBSOCKET_GREETING = "connecté";
 
+    /**
+     * Adresse des faux services : 127.0.0.1 et non « localhost », que le résolveur DNS de Netty
+     * résout parfois mal quand plusieurs requêtes partent en même temps (erreur intermittente
+     * « DnsQueryContextMap already exists » vue en CI).
+     */
+    public static final String LOOPBACK = "127.0.0.1";
+
     private static final String CORE_API = "core-api";
     private static final JsonMapper JSON_MAPPER = JsonMapper.builder().build();
 
@@ -48,7 +55,7 @@ public final class FakeServices {
         registry.add("CORE_API_URL", () -> httpUrl(CORE_API));
         registry.add(
                 "CORE_API_WS_URL",
-                () -> "ws://localhost:" + servers.get(CORE_API).port());
+                () -> "ws://" + LOOPBACK + ":" + servers.get(CORE_API).port());
         registry.add("MARKET_ENGINE_URL", () -> httpUrl("market-engine"));
         registry.add("AI_SERVICE_URL", () -> httpUrl("ai-service"));
         registry.add("RISK_LAB_URL", () -> httpUrl("risk-lab"));
@@ -68,11 +75,12 @@ public final class FakeServices {
     }
 
     private String httpUrl(String serviceName) {
-        return "http://localhost:" + servers.get(serviceName).port();
+        return "http://" + LOOPBACK + ":" + servers.get(serviceName).port();
     }
 
     private DisposableServer startService(String serviceName) {
         return HttpServer.create()
+                .host(LOOPBACK)
                 .port(0)
                 .route(routes -> {
                     if (CORE_API.equals(serviceName)) {

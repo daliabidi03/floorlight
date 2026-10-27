@@ -7,10 +7,12 @@ WORKDIR /workspace
 COPY .mvn/ .mvn/
 COPY mvnw pom.xml ./
 # Les dépendances d'abord : cette couche reste en cache tant que pom.xml ne change pas.
-RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q dependency:go-offline
+# Cache Maven partagé entre les images, verrouillé : core-api et gateway se construisent en
+# parallèle, et le Maven Wrapper ne doit pas être décompressé deux fois en même temps.
+RUN --mount=type=cache,target=/root/.m2,sharing=locked ./mvnw -B -q dependency:go-offline
 COPY src/ src/
 # Les tests tournent dans « task check » et dans la CI, pas pendant la construction de l'image.
-RUN --mount=type=cache,target=/root/.m2 ./mvnw -B -q package -DskipTests -Dspotless.check.skip=true
+RUN --mount=type=cache,target=/root/.m2,sharing=locked ./mvnw -B -q package -DskipTests -Dspotless.check.skip=true
 
 # --- Étape 2 : exécuter ---------------------------------------------------------
 FROM eclipse-temurin:21.0.12.1_1-jre-noble

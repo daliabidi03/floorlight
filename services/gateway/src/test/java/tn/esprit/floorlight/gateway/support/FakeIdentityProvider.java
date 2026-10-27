@@ -47,6 +47,7 @@ public final class FakeIdentityProvider {
         signingKey = newSigningKey();
         publishedKeys.add(signingKey);
         jwksServer = HttpServer.create()
+                .host(FakeServices.LOOPBACK)
                 .port(0)
                 .route(routes -> routes.get(JWKS_PATH, (request, response) -> {
                     jwksRequestCount.incrementAndGet();
@@ -61,7 +62,7 @@ public final class FakeIdentityProvider {
     }
 
     public void registerJwksUri(DynamicPropertyRegistry registry) {
-        registry.add("JWKS_URI", () -> "http://localhost:" + jwksServer.port() + JWKS_PATH);
+        registry.add("JWKS_URI", () -> "http://" + FakeServices.LOOPBACK + ":" + jwksServer.port() + JWKS_PATH);
     }
 
     /** Nombre de fois où le gateway a lu les clés publiques. */

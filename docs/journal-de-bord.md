@@ -65,6 +65,8 @@ Plan en 7 tranches verticales (ADR-007).
 | Après un redémarrage du fil sans Redis, ses cotations auraient été ignorées | ordre fondé sur la séquence seule, qui repart de zéro | heure de génération d'abord, puis séquence, côté serveur et navigateur (`QuoteTest`, `quote-store.test.ts`) |
 | Symbole mal formé sur `/api/v1/quotes/{symbol}` : 500 au lieu de 400 | `@Validated` lève une exception non traitée | validation intégrée de Spring MVC (400 `VALIDATION_FAILED`, `QuoteRestIntegrationTest`) |
 | Un instrument dont la place est fermée n'avait aucun prix | le fil ne publiait que les instruments en séance | cotation initiale de chaque instrument au démarrage (`test_price_feed.py`) |
+| CI : image du gateway impossible à construire (« mvn: not found ») | gateway et core-api se construisent en parallèle et partagent le cache BuildKit `/root/.m2` : le Maven Wrapper s'y décompressait deux fois en même temps | cache verrouillé (`sharing=locked`) ; vérifié en construisant les deux images en parallèle depuis un cache vide |
+| CI : `GatewaySecurityTest.webSocketHandshakeNeedsNoToken` instable | le résolveur DNS de Netty échoue parfois sur `localhost` (« DnsQueryContextMap already exists ») | faux services des tests joints et liés sur `127.0.0.1` ; 3 exécutions complètes vertes |
 
 ### Problèmes ouverts
 
