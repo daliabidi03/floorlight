@@ -1,0 +1,30 @@
+"""Erreurs métier du service, traduites en réponses Problem Details par `app/api/problems.py`."""
+
+
+class ServiceError(Exception):
+    """Erreur expliquée à l'utilisateur : un code stable et une phrase en français."""
+
+    status = 400
+    title = "Requête refusée"
+
+    def __init__(self, code: str, detail: str) -> None:
+        super().__init__(detail)
+        self.code = code
+        self.detail = detail
+
+
+class NotFoundError(ServiceError):
+    status = 404
+    title = "Introuvable"
+
+
+class RuleViolationError(ServiceError):
+    """La demande est bien formée mais enfreint une règle métier."""
+
+    status = 422
+    title = "Règle non respectée"
+
+
+class InstrumentNotFoundError(NotFoundError):
+    def __init__(self, symbol: str) -> None:
+        super().__init__("INSTRUMENT_NOT_FOUND", f"Aucun instrument ne porte le symbole {symbol}.")

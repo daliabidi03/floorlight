@@ -1,0 +1,69 @@
+"""Routes du catalogue : places de cotation et instruments (TRD-01, OBJ-02, UI-06).
+
+Lecture réservée à la permission `market:read` (tous les rôles l'ont, ADR-005 §4).
+"""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Path, Query
+
+from app.api.dependencies import Catalogue, Clock
+from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
+from app.core.config import API_PREFIX
+from app.domain.instrument import SYMBOL_PATTERN, AssetClass
+from app.schemas.catalogue import (
+    InstrumentDetail,
+    InstrumentSummary,
+    MarketResponse,
+    to_instrument_detail,
+    to_instrument_summary,
+    to_market_response,
+)
+from floorlight_auth import PERMISSION_RESPONSES, require_permission
+
+router = APIRouter(
+    prefix=API_PREFIX,
+    tags=["Catalogue"],
+    dependencies=[Depends(require_permission("market:read"))],
+    responses=PERMISSION_RESPONSES,
+)
+
+SymbolPath = Annotated[str, Path(pattern=SYMBOL_PATTERN.pattern, description="Symbole, ex. KO")]
+
+
+@router.get(
+    "/markets",
+    operation_id="listMarkets",
+    summary="Places de cotation, leurs horaires et leur état maintenant",
+    response_model=list[MarketResponse],
+)
+def list_markets(catalogue: Catalogue, clock: Clock) -> list[MarketResponse]:
+    return [to_market_response(view) for view in catalogue.describe_markets(clock())]
+
+
+@router.get(
+    "/instruments",
+    operation_id="listInstruments",
+    summary="Instruments actifs, filtrés par classe d'actif ou par texte (symbole, nom)",
+    response_model=list[InstrumentSummary],
+    responses=VALIDATION_RESPONSES,
+)
+def list_instruments(
+    catalogue: Catalogue,
+    asset_class: Annotated[AssetClass | None, Query(alias="assetClass")] = None,
+    query: Annotated[str | None, Query(max_length=50, description="Texte recherché")] = None,
+) -> list[InstrumentSummary]:
+    return [
+        to_instrument_summary(item) for item in catalogue.search_instruments(asset_class, query)
+    ]
+
+
+@router.get(
+    "/instruments/{symbol}",
+    operation_id="getInstrument",
+    summary="Fiche d'un instrument et état de sa place de cotation",
+    response_model=InstrumentDetail,
+    responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
+)
+def get_instrument(symbol: SymbolPath, catalogue: Catalogue, clock: Clock) -> InstrumentDetail:
+    return to_instrument_detail(catalogue.get_instrument(symbol, clock()))

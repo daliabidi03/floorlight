@@ -1,0 +1,74 @@
+"""Instruments et places de cotation (TRD-01, OBJ-02) : règles pures, sans base ni réseau."""
+
+import re
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+from decimal import Decimal
+from enum import StrEnum
+
+from app.domain.trading_session import WeeklySchedule
+
+# Symbole interne : majuscules, chiffres et tirets (ex. KO, EURUSD, UST-2035). Il sert dans les
+# URL et dans les canaux Redis et WebSocket : aucun autre caractère n'est accepté.
+SYMBOL_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9-]{0,19}$")
+
+
+class AssetClass(StrEnum):
+    """Les 4 classes d'actifs du sujet (OBJ-02)."""
+
+    EQUITY = "EQUITY"
+    BOND = "BOND"
+    COMMODITY = "COMMODITY"
+    FOREX = "FOREX"
+
+
+def is_valid_symbol(symbol: str) -> bool:
+    return SYMBOL_PATTERN.fullmatch(symbol) is not None
+
+
+@dataclass(frozen=True, slots=True)
+class Market:
+    """Place de cotation : nom, fuseau et horaires de séance."""
+
+    code: str
+    name: str
+    schedule: WeeklySchedule
+
+
+@dataclass(frozen=True, slots=True)
+class Instrument:
+    """Actif négociable dans le simulateur.
+
+    `attributes` regroupe ce qui dépend de la classe d'actif : coupon et échéance d'une
+    obligation, devises d'une paire, unité d'une matière première…
+    """
+
+    symbol: str
+    name: str
+    asset_class: AssetClass
+    market_code: str
+    currency: str
+    tick_size: Decimal
+    lot_size: Decimal
+    description: str
+    is_active: bool = True
+    attributes: Mapping[str, object] = field(default_factory=dict)
+
+    def __post_init__(self) -> None:
+        if not is_valid_symbol(self.symbol):
+            raise ValueError(f"symbole invalide : {self.symbol!r}")
+        if self.tick_size <= 0:
+            raise ValueError("le pas de cotation doit être strictement positif")
+        if self.lot_size <= 0:
+            raise ValueError("la quotité doit être strictement positive")
+
+
+def matches_query(instrument: Instrument, query: str) -> bool:
+    """Recherche simple, sans accents ni casse : symbole ou nom contenant le texte saisi."""
+    needle = _normalize(query)
+    return needle in _normalize(instrument.symbol) or needle in _normalize(instrument.name)
+
+
+def _normalize(text: str) -> str:
+    replacements = str.maketrans("àâäéèêëîïôöùûüç", "aaaeeeeiioouuuc")
+    return text.casefold().translate(replacements).strip()

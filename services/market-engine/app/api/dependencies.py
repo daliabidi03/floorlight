@@ -1,11 +1,16 @@
 """Dépendances FastAPI partagées par les routes : elles lisent ce que `create_app` a préparé."""
 
+from collections.abc import Callable
+from datetime import datetime
 from typing import Annotated
 
 from fastapi import Depends, Request
+from sqlalchemy import Engine
 
 from app.core.config import Settings
 from app.core.database import DatabaseProbe
+from app.services.catalogue_repository import CatalogueRepository
+from app.services.catalogue_service import CatalogueService
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -18,5 +23,24 @@ def get_database_probe(request: Request) -> DatabaseProbe:
     return probe
 
 
+def get_database_engine(request: Request) -> Engine:
+    engine: Engine = request.app.state.database_engine
+    return engine
+
+
+def get_clock(request: Request) -> Callable[[], datetime]:
+    """Horloge du service (UTC) ; remplacée par une horloge fixe dans les tests."""
+    clock: Callable[[], datetime] = request.app.state.clock
+    return clock
+
+
+def get_catalogue_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> CatalogueService:
+    return CatalogueService(CatalogueRepository(engine))
+
+
 AppSettings = Annotated[Settings, Depends(get_app_settings)]
 Database = Annotated[DatabaseProbe, Depends(get_database_probe)]
+Clock = Annotated[Callable[[], datetime], Depends(get_clock)]
+Catalogue = Annotated[CatalogueService, Depends(get_catalogue_service)]

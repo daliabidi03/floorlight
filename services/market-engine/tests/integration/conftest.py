@@ -1,0 +1,87 @@
+"""Base PostgreSQL réelle pour les tests d'intégration (Testcontainers, Docker requis).
+
+Même mise en place qu'en production (infra/postgres/init) : un rôle `market_app` propriétaire du
+schéma `market` et rien d'autre, puis les migrations Alembic appliquées par ce rôle.
+"""
+
+import os
+from collections.abc import Callable, Iterator
+from datetime import UTC, datetime
+
+import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, create_engine, text
+from testcontainers.community.postgres import PostgresContainer
+
+from app.core.config import Settings, get_settings
+from app.main import create_app
+from floorlight_auth import get_access_token_verifier
+from floorlight_auth.testing import TokenFactory
+
+# Même image qu'en développement et que les tests de core-api (ADR-001).
+POSTGRES_IMAGE = "postgres:18.6-alpine"
+SERVICE_ROLE_PASSWORD = "market-test"  # noqa: S105 : base jetable, détruite après les tests
+# Mardi 27/10/2026 14:00 UTC : toutes les places de cotation sont en séance.
+FIXED_NOW = datetime(2026, 10, 27, 14, tzinfo=UTC)
+
+
+@pytest.fixture(scope="session")
+def database_url() -> Iterator[str]:
+    with PostgresContainer(POSTGRES_IMAGE, dbname="floorlight", driver="psycopg") as postgres:
+        administrator = create_engine(postgres.get_connection_url())
+        with administrator.begin() as connection:
+            connection.execute(
+                text(f"CREATE ROLE market_app LOGIN PASSWORD '{SERVICE_ROLE_PASSWORD}'")
+            )
+            connection.execute(text("CREATE SCHEMA market AUTHORIZATION market_app"))
+            connection.execute(text("ALTER ROLE market_app SET search_path = market"))
+        administrator.dispose()
+        host = postgres.get_container_host_ip()
+        port = postgres.get_exposed_port(5432)
+        url = f"postgresql+psycopg://market_app:{SERVICE_ROLE_PASSWORD}@{host}:{port}/floorlight"
+        _apply_migrations(url)
+        yield url
+
+
+def _apply_migrations(url: str) -> None:
+    """`alembic upgrade head`, comme au démarrage du conteneur."""
+    os.environ["DATABASE_URL"] = url
+    get_settings.cache_clear()
+    command.upgrade(Config("alembic.ini"), "head")
+    get_settings.cache_clear()
+
+
+@pytest.fixture(scope="session")
+def database_engine(database_url: str) -> Iterator[Engine]:
+    engine = create_engine(database_url)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def integration_app(database_url: str, token_factory: TokenFactory) -> FastAPI:
+    app = create_app(Settings(DATABASE_URL=database_url))
+    app.dependency_overrides[get_access_token_verifier] = token_factory.verifier
+    app.state.clock = lambda: FIXED_NOW
+    return app
+
+
+@pytest.fixture
+def api(integration_app: FastAPI) -> Iterator[TestClient]:
+    with TestClient(integration_app) as client:
+        yield client
+
+
+@pytest.fixture
+def authorization(token_factory: TokenFactory) -> Callable[..., dict[str, str]]:
+    """En-tête d'un trader (market:read) ; d'autres permissions peuvent être passées."""
+
+    def header(*permissions: str) -> dict[str, str]:
+        granted = list(permissions) or ["market:read", "order:place", "portfolio:manage"]
+        token = token_factory.issue(roles=["TRADER"], permissions=granted, accountType="CLIENT")
+        return {"Authorization": f"Bearer {token}"}
+
+    return header

@@ -27,7 +27,7 @@
           "503": {
             "description": "Service Unavailable",
             "content": {
-              "application/json": {
+              "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/HealthResponse"
                 }
@@ -168,6 +168,650 @@
           }
         ]
       }
+    },
+    "/api/v1/market/markets": {
+      "get": {
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Places de cotation, leurs horaires et leur état maintenant",
+        "operationId": "listMarkets",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MarketResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Listmarkets"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/market/instruments": {
+      "get": {
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Instruments actifs, filtrés par classe d'actif ou par texte (symbole, nom)",
+        "operationId": "listInstruments",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assetClass",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AssetClass"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assetclass"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Texte recherché",
+              "title": "Query"
+            },
+            "description": "Texte recherché"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/InstrumentSummary"
+                  },
+                  "title": "Response Listinstruments"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/market/instruments/{symbol}": {
+      "get": {
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Fiche d'un instrument et état de sa place de cotation",
+        "operationId": "getInstrument",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+              "description": "Symbole, ex. KO",
+              "title": "Symbol"
+            },
+            "description": "Symbole, ex. KO"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstrumentDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -239,6 +883,158 @@
         "title": "AccountType",
         "description": "Type de compte (CTX-01) : collaborateur interne ou client de l'expert financier."
       },
+      "AssetClass": {
+        "type": "string",
+        "enum": [
+          "EQUITY",
+          "BOND",
+          "COMMODITY",
+          "FOREX"
+        ],
+        "title": "AssetClass",
+        "description": "Les 4 classes d'actifs du sujet (OBJ-02)."
+      },
+      "BondTerms": {
+        "properties": {
+          "issuer": {
+            "type": "string",
+            "title": "Issuer",
+            "examples": [
+              "Trésor des États-Unis"
+            ]
+          },
+          "couponRate": {
+            "type": "string",
+            "title": "Couponrate",
+            "description": "Coupon annuel (0.0425 = 4,25 %)",
+            "examples": [
+              "0.0425"
+            ]
+          },
+          "maturityDate": {
+            "type": "string",
+            "format": "date",
+            "title": "Maturitydate"
+          },
+          "couponFrequency": {
+            "type": "integer",
+            "title": "Couponfrequency",
+            "description": "Coupons par an",
+            "examples": [
+              2
+            ]
+          },
+          "faceValue": {
+            "type": "string",
+            "title": "Facevalue",
+            "description": "Nominal de référence du prix",
+            "examples": [
+              "100"
+            ]
+          },
+          "creditSpreadBps": {
+            "type": "integer",
+            "title": "Creditspreadbps",
+            "description": "Écart de taux sur la courbe de référence, en points de base"
+          },
+          "isRepresentativeIssue": {
+            "type": "boolean",
+            "title": "Isrepresentativeissue",
+            "description": "Émission type, choisie pour l'apprentissage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "issuer",
+          "couponRate",
+          "maturityDate",
+          "couponFrequency",
+          "faceValue",
+          "creditSpreadBps",
+          "isRepresentativeIssue"
+        ],
+        "title": "BondTerms"
+      },
+      "CommodityTerms": {
+        "properties": {
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "description": "Unité de cotation",
+            "examples": [
+              "baril"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "unit"
+        ],
+        "title": "CommodityTerms"
+      },
+      "CurrencyPairTerms": {
+        "properties": {
+          "baseCurrency": {
+            "type": "string",
+            "title": "Basecurrency",
+            "examples": [
+              "EUR"
+            ]
+          },
+          "quoteCurrency": {
+            "type": "string",
+            "title": "Quotecurrency",
+            "examples": [
+              "USD"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "baseCurrency",
+          "quoteCurrency"
+        ],
+        "title": "CurrencyPairTerms"
+      },
+      "EquityProfile": {
+        "properties": {
+          "sector": {
+            "type": "string",
+            "title": "Sector",
+            "examples": [
+              "Consommation de base"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "sector"
+        ],
+        "title": "EquityProfile"
+      },
+      "FieldError": {
+        "properties": {
+          "field": {
+            "type": "string",
+            "title": "Field",
+            "description": "Paramètre ou champ en cause",
+            "examples": [
+              "assetClass"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "Ce qui ne va pas, en français"
+          }
+        },
+        "type": "object",
+        "required": [
+          "field",
+          "message"
+        ],
+        "title": "FieldError"
+      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -290,6 +1086,375 @@
           "checks"
         ],
         "title": "HealthResponse"
+      },
+      "InstrumentDetail": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol",
+            "examples": [
+              "KO"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Coca-Cola"
+            ]
+          },
+          "assetClass": {
+            "$ref": "#/components/schemas/AssetClass"
+          },
+          "marketCode": {
+            "type": "string",
+            "title": "Marketcode",
+            "examples": [
+              "NYSE"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "description": "Devise de cotation (ISO 4217)",
+            "examples": [
+              "USD"
+            ]
+          },
+          "tickSize": {
+            "type": "string",
+            "title": "Ticksize",
+            "description": "Plus petite variation de prix",
+            "examples": [
+              "0.01"
+            ]
+          },
+          "lotSize": {
+            "type": "string",
+            "title": "Lotsize",
+            "description": "Quantité minimale négociable",
+            "examples": [
+              "1"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "Explication en une phrase, pour le Mode Découverte"
+          },
+          "market": {
+            "$ref": "#/components/schemas/MarketResponse"
+          },
+          "equity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EquityProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bond": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BondTerms"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currencyPair": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyPairTerms"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commodity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CommodityTerms"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "name",
+          "assetClass",
+          "marketCode",
+          "currency",
+          "tickSize",
+          "lotSize",
+          "description",
+          "market",
+          "equity",
+          "bond",
+          "currencyPair",
+          "commodity"
+        ],
+        "title": "InstrumentDetail"
+      },
+      "InstrumentSummary": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol",
+            "examples": [
+              "KO"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Coca-Cola"
+            ]
+          },
+          "assetClass": {
+            "$ref": "#/components/schemas/AssetClass"
+          },
+          "marketCode": {
+            "type": "string",
+            "title": "Marketcode",
+            "examples": [
+              "NYSE"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "description": "Devise de cotation (ISO 4217)",
+            "examples": [
+              "USD"
+            ]
+          },
+          "tickSize": {
+            "type": "string",
+            "title": "Ticksize",
+            "description": "Plus petite variation de prix",
+            "examples": [
+              "0.01"
+            ]
+          },
+          "lotSize": {
+            "type": "string",
+            "title": "Lotsize",
+            "description": "Quantité minimale négociable",
+            "examples": [
+              "1"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "name",
+          "assetClass",
+          "marketCode",
+          "currency",
+          "tickSize",
+          "lotSize"
+        ],
+        "title": "InstrumentSummary"
+      },
+      "MarketResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "NYSE"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "New York Stock Exchange"
+            ]
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "description": "Fuseau horaire IANA de la place",
+            "examples": [
+              "America/New_York"
+            ]
+          },
+          "sessionState": {
+            "$ref": "#/components/schemas/SessionState",
+            "description": "État du marché maintenant"
+          },
+          "nextChangeAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Nextchangeat",
+            "description": "Prochain changement d'état (UTC)"
+          },
+          "nextSessionState": {
+            "$ref": "#/components/schemas/SessionState",
+            "description": "État après ce changement"
+          },
+          "sessions": {
+            "items": {
+              "$ref": "#/components/schemas/SessionWindowResponse"
+            },
+            "type": "array",
+            "title": "Sessions",
+            "description": "Séances de la semaine, en heure locale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "timezone",
+          "sessionState",
+          "nextChangeAt",
+          "nextSessionState",
+          "sessions"
+        ],
+        "title": "MarketResponse"
+      },
+      "ProblemDetail": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "Type d'erreur (RFC 9457)",
+            "default": "about:blank"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "Résumé de l'erreur, en français"
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Code de statut HTTP"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "Explication pour l'utilisateur, en français"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Code stable, lu par l'interface"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "status",
+          "detail",
+          "code"
+        ],
+        "title": "ProblemDetail",
+        "description": "Corps d'une réponse d'erreur (RFC 9457)."
+      },
+      "SessionState": {
+        "type": "string",
+        "enum": [
+          "PRE_OPEN",
+          "OPEN",
+          "CLOSED"
+        ],
+        "title": "SessionState",
+        "description": "État d'un marché : pré-ouverture (ordres acceptés, pas d'échange), séance, clôture."
+      },
+      "SessionWindowResponse": {
+        "properties": {
+          "opens": {
+            "type": "string",
+            "title": "Opens",
+            "description": "Ouverture, jour et heure locale",
+            "examples": [
+              "MON 09:30"
+            ]
+          },
+          "closes": {
+            "type": "string",
+            "title": "Closes",
+            "description": "Clôture, jour et heure locale",
+            "examples": [
+              "MON 16:00"
+            ]
+          },
+          "preOpenMinutes": {
+            "type": "integer",
+            "title": "Preopenminutes",
+            "description": "Durée de la pré-ouverture, en minutes",
+            "examples": [
+              180
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "opens",
+          "closes",
+          "preOpenMinutes"
+        ],
+        "title": "SessionWindowResponse"
+      },
+      "ValidationProblem": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "title": "Type",
+            "description": "Type d'erreur (RFC 9457)",
+            "default": "about:blank"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "Résumé de l'erreur, en français"
+          },
+          "status": {
+            "type": "integer",
+            "title": "Status",
+            "description": "Code de statut HTTP"
+          },
+          "detail": {
+            "type": "string",
+            "title": "Detail",
+            "description": "Explication pour l'utilisateur, en français"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "Code stable, lu par l'interface"
+          },
+          "errors": {
+            "items": {
+              "$ref": "#/components/schemas/FieldError"
+            },
+            "type": "array",
+            "title": "Errors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "status",
+          "detail",
+          "code",
+          "errors"
+        ],
+        "title": "ValidationProblem"
       }
     },
     "securitySchemes": {
