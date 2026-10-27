@@ -26,7 +26,8 @@ export function SelectField({ label, options, className, ref, ...selectProps }: 
       <select
         id={id}
         ref={ref}
-        className={classNames(FIELD_CLASSES, "border-border")}
+        // min-w-0 : une option très longue (ex. un fuseau horaire) n'élargit jamais la page
+        className={classNames(FIELD_CLASSES, "min-w-0 border-border")}
         {...selectProps}
       >
         {options.map((option) => (

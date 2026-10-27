@@ -34,7 +34,7 @@ export function PreferencesCard() {
       title="Préférences"
       description="Appliquées tout de suite et enregistrées dans votre profil, sur tous vos appareils."
     >
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SelectField
           label="Thème"
           value={preferences.theme}

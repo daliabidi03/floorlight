@@ -26,7 +26,7 @@ export function AuditFiltersBar({ actions, onApply }: AuditFiltersBarProps) {
         event.preventDefault();
         onApply(draft);
       }}
-      className="grid gap-3 md:grid-cols-[2fr_1fr_1fr_2fr_auto] md:items-end"
+      className="grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr_1fr_2fr_auto] md:items-end"
     >
       <SelectField
         label="Action"

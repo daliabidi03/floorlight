@@ -37,10 +37,10 @@ export function AccountCard({ account }: { account: AccountResponse }) {
 
   return (
     <Card title="Mon compte" description="Votre pseudonyme est affiché à la place de votre nom.">
-      <dl className="mb-6 grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+      <dl className="mb-6 grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-text-muted">Adresse e-mail</dt>
-          <dd>{account.email}</dd>
+          <dd className="break-all">{account.email}</dd>
         </div>
         <div>
           <dt className="text-text-muted">Type de compte</dt>

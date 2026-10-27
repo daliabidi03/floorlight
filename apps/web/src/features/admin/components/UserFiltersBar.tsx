@@ -26,7 +26,7 @@ export function UserFiltersBar({ onApply }: { onApply: (filters: UserFilters) =>
         event.preventDefault();
         onApply(draft);
       }}
-      className="grid gap-3 md:grid-cols-[2fr_1fr_1fr_1fr_auto] md:items-end"
+      className="grid grid-cols-1 gap-3 md:grid-cols-[2fr_1fr_1fr_1fr_auto] md:items-end"
     >
       <TextField
         label="Rechercher"

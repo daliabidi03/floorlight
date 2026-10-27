@@ -3,8 +3,10 @@ import { classNames } from "@/shared/lib/class-names";
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md";
 
+// Le libellé passe à la ligne s'il manque de place : un bouton long ne doit jamais élargir la page
+// sur un petit écran (NFR-03).
 const BASE =
-  "inline-flex items-center justify-center gap-2 rounded-field font-medium whitespace-nowrap " +
+  "inline-flex items-center justify-center gap-2 rounded-field text-center font-medium " +
   "transition-[filter,background-color,border-color] duration-150 " +
   "disabled:cursor-not-allowed disabled:opacity-50";
 
