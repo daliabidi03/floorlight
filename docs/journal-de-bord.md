@@ -50,10 +50,30 @@ Plan en 7 tranches verticales (ADR-007).
   - badge de mode (Simulé, Rejeu, Réel différé, Prix figés) mis à jour en direct.
 - **NFR-01 mesuré** dans le navigateur, sur la plateforme réelle : **14 à 28 ms** entre la génération d'un prix et son affichage, pour un objectif de moins de 1 000 ms (`e2e/realtime.spec.ts`).
 
+### En cours — tranche 3 : bougies, historique, rejeu, graphique
+
+Étape **3a, historique réel** (faite et vérifiée) :
+
+- **Bougies** M1, M5, H1 et D1 enregistrées par le fil toutes les 5 s (volume ajouté, sans perte ni double compte après redémarrage) ; W1 et MN1 calculées ; `GET /api/v1/market/instruments/{symbol}/candles` avec les sources citées (ADR-007 D8, F-MKT-11).
+- **Historique synthétique** de 5 ans créé au premier démarrage, raccordé au prix du jour (F-MKT-12).
+- **Historique réel** (ADR-007 D9) :
+  - `task data:download` : Yahoo Finance, Trésor américain, BCE, depuis 2007, avec `manifest.json` ;
+  - `task data:import` : il remplace le synthétique.
+  - Vérifié sur la plateforme le 27/10/2026 : 21 instruments de 4 958 à 5 158 jours, courbes de 4 959 jours (USD) et 5 063 jours (EUR), corrélations estimées sur 504 jours.
+- **Corrections des devises** (F-MKT-14), chacune listée dans le rapport d'import.
+- **τ commun** des courbes (F-MKT-04) et **corrélations estimées** utilisées par le mode Simulé (F-MKT-13).
+- README du jeu de données : `data/raw/market-history/README.md`.
+
+Reste : 3b graphique PriceChart sur la fiche actif ; 3c mode Rejeu historique (×1 à ×1000) et écran minimal « Paramètres de simulation », audité.
+
 ### Problèmes rencontrés et corrigés (chacun couvert par un test)
 
 | Problème | Cause | Correction |
 |---|---|---|
+| Historique réel : EUR/USD et USD/JPY décalés de +16 % le 08/12/2008, mèches impossibles (EUR/GBP à 0,0066), clôture égale à l'ouverture sur des centaines de jours de 2022 à 2025 | erreurs du fichier public de Yahoo (la valeur publiée ces jours-là est l'ouverture : vérifié à 74 % contre 44 %) | trois règles simples sur les devises, chaque correction listée (F-MKT-14, `test_history_cleaning.py`) |
+| Corrélation des niveaux de taux US et euro négative (−0,10), alors que les taux à 10 ans sont corrélés à +0,46 | échelle τ ajustée sur un seul jour : 10 ans pour l'euro (bord de la grille), niveau β0 mal défini et bruité | τ commun à tout l'historique de chaque devise (2,05 ans) : +0,48 (`fit_common_decay_time`, `TestNelsonSiegel`) |
+| Le README d'un jeu de données n'était pas versionné | `data/raw/**` excluait aussi les sous-dossiers ; git ne réinclut pas un fichier dont le dossier parent est exclu | sous-dossiers réinclus (`!data/raw/**/`), fichiers bruts toujours ignorés (`git check-ignore` vérifié) |
+| Parcours réels : test axe-core instable sur `/markets` (2 échecs sur 4 exécutions, `target-size`) | les cotations qui défilent passent sous le bouton pause du bandeau ; axe ignore le rognage et le juge recouvert (7,6 px visibles) | bouton placé au-dessus de la piste (`z-10`, fond opaque) ; test qui fige le défilement à 0, 30, 60 et 100 px (le défaut apparaissait à 30 px) ; 6 exécutions complètes vertes |
 | Après une déconnexion ou une suppression du compte, retour possible sur la connexion avec `?redirection=…` (défaut de la Phase 2, révélé par le nouveau `ResizeObserver` des tests) | React Router affiche la nouvelle adresse en transition (basse priorité) : la garde de l'écran quitté voyait la session fermée avant | état de session `signed-out` : une fermeture voulue ne déclenche jamais la garde ; la page publique la termine. Tests : `UserMenu.test.tsx` (nouveau), `ProfilePage.test.tsx` |
 | Le rendu des tests ignorait `flushSync` | `RouterProvider` importé de `react-router` au lieu de `react-router/dom` (celui de l'application) | même fournisseur que `src/main.tsx` |
 | Avertissement « No HydrateFallback element » à l'ouverture directe d'un écran | aucun écran d'attente au premier chargement | `PageLoading` (`hydrateFallbackElement`) |

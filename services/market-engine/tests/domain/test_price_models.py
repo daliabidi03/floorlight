@@ -10,6 +10,7 @@ from hypothesis import strategies as st
 from app.domain.price_models import (
     cholesky_factor,
     correlated_shocks,
+    fit_common_decay_time,
     fit_nelson_siegel,
     gbm_step,
     merton_jump_compensator,
@@ -102,6 +103,22 @@ class TestNelsonSiegel:
         assert (level, slope, curvature, decay_time) == pytest.approx(
             (0.045, -0.015, 0.02, 1.5), abs=1e-6
         )
+
+    def test_one_decay_time_is_found_for_a_whole_history(self) -> None:
+        # Trois jours générés avec τ = 2,5 ; le 3e n'a pas les mêmes maturités (comme le Trésor,
+        # qui a ajouté le 2 mois en 2018). Le τ commun est retrouvé exactement.
+        maturities = [0.25, 1, 2, 5, 10, 30]
+        other_maturities = [1 / 6, 0.5, 1, 3, 7, 20]
+        days = [
+            (maturities, [nelson_siegel_yield(m, 0.045, -0.015, 0.02, 2.5) for m in maturities]),
+            (maturities, [nelson_siegel_yield(m, 0.047, -0.020, 0.01, 2.5) for m in maturities]),
+            (
+                other_maturities,
+                [nelson_siegel_yield(m, 0.040, 0.005, -0.01, 2.5) for m in other_maturities],
+            ),
+        ]
+
+        assert fit_common_decay_time(days) == pytest.approx(2.5)
 
 
 class TestCholesky:

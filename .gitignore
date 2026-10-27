@@ -40,6 +40,10 @@ apps/web/blob-report/
 # Données : jamais de gros fichiers dans git (CLAUDE.md §10)
 data/raw/**
 data/processed/**
+# Les sous-dossiers restent visibles pour que leur README.md soit versionné (git ne réinclut pas
+# un fichier dont le dossier parent est exclu) ; leurs autres fichiers restent ignorés.
+!data/raw/**/
+!data/processed/**/
 !data/**/README.md
 !data/**/.gitkeep
 

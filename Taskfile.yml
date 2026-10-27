@@ -86,6 +86,27 @@ tasks:
       - echo "  analyste@floorlight.test     ANALYST     (collaborateur)"
       - echo "  trader@floorlight.test       TRADER      (client)"
 
+  # --- Données -----------------------------------------------------------------------------
+  data:download:
+    desc: Télécharger l'historique réel dans data/raw/market-history (plateforme démarrée, ADR-007 D9)
+    cmds:
+      # En root dans le conteneur pour écrire dans le dossier monté ; les fichiers sont ensuite
+      # rendus au propriétaire du dossier (voir app/commands/download_history.py).
+      - >-
+        docker compose run --rm --no-deps --user root
+        -v "{{.ROOT_DIR}}/data/raw/market-history:/data/market-history"
+        market-engine python -m app.commands.download_history --output /data/market-history
+
+  data:import:
+    desc: Importer l'historique réel téléchargé (remplace le synthétique), puis relancer le fil des prix
+    cmds:
+      - >-
+        docker compose run --rm --no-deps
+        -v "{{.ROOT_DIR}}/data/raw/market-history:/data/market-history:ro"
+        market-engine python -m app.commands.import_history --input /data/market-history
+      # Le fil relit les corrélations estimées au démarrage
+      - docker compose restart market-feed
+
   # --- Développement ----------------------------------------------------------------------
   dev:web:
     desc: Interface en mode développement (http://localhost:5174, relayée vers le gateway)

@@ -249,6 +249,56 @@ Précise ADR-002 D4.
 
 ---
 
+## D8 — Bougies : quatre unités enregistrées, deux calculées (tranche 3)
+
+**Contexte.** UI-07 demande des graphiques de 1 minute à 1 mois, avec volumes. Les bougies doivent survivre à un redémarrage du fil et rester légères en base (ADR-006 : hébergement gratuit, 500 Mo).
+
+**Choix.**
+
+- **Table `candles`** : M1, M5, H1 et D1, clé (symbole, unité, série, début). W1 et MN1 sont calculées à la demande à partir de D1 (F-MKT-11).
+- **Trois séries** : `LIVE` (prix du moteur), `HISTORICAL` (historique importé ou synthétique), `REPLAY` (rejeu en cours, D10). Le graphique journalier assemble l'historique puis les journées du moteur ; le même jour présent dans les deux, la bougie du moteur l'emporte.
+- **Agrégation dans le fil** (`CandleAggregator`) : bougies tenues en mémoire à chaque cotation, enregistrées toutes les 5 s avec le **volume ajouté depuis le dernier envoi**. L'enregistrement est un `INSERT … ON CONFLICT` qui additionne le volume et garde le plus haut et le plus bas : un redémarrage en pleine bougie ne perd ni ne double rien.
+- **Journée de bourse** dans le fuseau de la place ; sur le Forex et le CME, elle commence à 17:00 (colonne `tradingDayStartsAt` des horaires).
+- **Conservation** de la série `LIVE` : M1 7 jours, M5 60 jours, H1 2 ans, D1 sans limite (purge toutes les heures par le fil).
+- **Source citée** : chaque bougie porte le code de sa source (table `data_sources` : nom, adresse, licence, date de récupération) ; la réponse de `GET /api/v1/market/instruments/{symbol}/candles` liste les sources des bougies rendues (règle d'or 6).
+
+**Option écartée.** Une base de séries temporelles (TimescaleDB) : un service de plus à héberger, pour quelques centaines de milliers de lignes que PostgreSQL indexe très bien.
+
+## D9 — Historique : synthétique d'abord, réel importé ensuite (tranche 3)
+
+**Contexte.** ANA-03 : « au moins 5 ans d'historique journalier, réel si disponible, sinon simulé et étiqueté ». CLAUDE.md §10 : pas de gros fichiers dans git, un script de téléchargement, un README par jeu de données.
+
+**Choix.**
+
+- **Au démarrage du fil**, tout instrument sans historique reçoit **5 ans synthétiques** (1 260 jours ouvrés, F-MKT-12), construits à rebours depuis son prix de référence : la plateforme fonctionne sans aucun téléchargement, et le graphique se raccorde au prix du jour. Source « Synthétique ».
+- **`task data:download`** télécharge dans `data/raw/market-history` (ignoré par git), depuis le 01/01/2007 (5 ans exigés ; 2008 pour la future machine à remonter le temps, EXT-01) :
+  - Yahoo Finance (graphique journalier JSON) pour les actions, matières premières et devises ;
+  - Trésor américain (taux au pair, un CSV par an, domaine public) ;
+  - BCE (taux zéro de la courbe AAA, réutilisation avec mention de la source).
+
+  Un `manifest.json` garde l'adresse, la date et l'empreinte SHA-256 de chaque fichier. La commande tourne dans l'image du moteur (seul Docker est requis), en root pour écrire dans le dossier monté, puis rend les fichiers au propriétaire du dossier.
+- **`task data:import`** remplace l'historique synthétique, instrument par instrument :
+  - bougies Yahoo telles quelles, arrondies au pas ; la journée du téléchargement est écartée ;
+  - devises : trois corrections d'erreurs manifestes (F-MKT-14), **chacune listée** dans le rapport ;
+  - courbes : Nelson-Siegel ajusté chaque jour avec **une échelle τ commune** à tout l'historique de la devise (F-MKT-04) ;
+  - obligations : prix de l'émission sur la courbe réelle du jour (F-MKT-06), source « Prix calculé sur la courbe des taux réelle » ;
+  - corrélations estimées sur 2 ans (F-MKT-13), utilisées par le mode Simulé à son redémarrage (la commande relance le fil).
+- **Licences.** Yahoo n'autorise qu'un usage personnel : les fichiers restent sur le poste qui les a téléchargés, ne sont ni versionnés ni redistribués, et la licence est affichée à côté du graphique. Le Trésor et la BCE autorisent la réutilisation avec mention de la source.
+
+**Constats sur les données réelles (27/10/2026)**, qui ont guidé ces choix :
+
+- erreurs manifestes sur les devises : EUR/USD et USD/JPY décalés le 08/12/2008, mèches à 0,0066 (EUR/GBP), clôture égale à l'ouverture sur des centaines de jours de 2022 à 2025 ;
+- un τ ajusté sur un seul jour (10 ans pour l'euro, au bord de la grille) rendait le niveau de la courbe euro bruité et sa corrélation avec le niveau américain négative (−0,10), contre +0,46 pour les taux à 10 ans observés. Avec le τ commun (2,05 ans) : +0,48 ;
+- les valeurs extrêmes réelles sont gardées : pétrole à −37,63 USD le 20/04/2020, franc suisse le 15/01/2015, argent −32 % le 30/01/2026.
+
+**Options écartées.**
+
+- Versionner les fichiers : interdit par CLAUDE.md §10 et par les conditions de Yahoo.
+- Une API payante ou à clé (Alpha Vantage, Polygon) : quota gratuit trop bas pour 20 ans × 21 instruments, et une clé à gérer ; ce choix revient en tranche 6 pour le mode Réel différé.
+- Corriger toutes les classes d'actifs avec les mêmes seuils : les actions et matières premières ont de vrais mouvements de 25 à 40 % en une séance (IBM −25 % le 14/07/2026, cuivre −20 % le 31/07/2025).
+
+---
+
 ## Conséquences
 
 - Le moteur de marché lit désormais sa base. Ses tests d'intégration utilisent un vrai PostgreSQL (Testcontainers), avec le même rôle et les mêmes migrations qu'en production.

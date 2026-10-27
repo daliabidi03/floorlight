@@ -17,8 +17,8 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | Statut | Nombre |
 |---|---|
 | ✅ fait et testé | 14 |
-| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 14 |
-| ⬜ à faire | 122 |
+| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 15 |
+| ⬜ à faire | 121 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -78,7 +78,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **RSK-04** | Évaluation du risque après la transaction (issu de OBJ-06) | P4 | core-api `risk` | Portefeuilles (BeforeAfter) | — | ⬜ |
 | **ANA-01** | Outils d'analyse technique | P3 | market-engine | Fiche actif › Technique | — | ⬜ |
 | **ANA-02** | Outils d'analyse fondamentale | P3 | market-engine | Fiche actif › Fondamental | — | ⬜ |
-| **ANA-03** | Accès à des données historiques pour des analyses rétrospectives, notamment le backtesting | P3 · P5 | market-engine | Stratégies & backtesting | — | ⬜ |
+| **ANA-03** | Accès à des données historiques pour des analyses rétrospectives, notamment le backtesting | P3 · P5 | market-engine | Fiche actif (graphique) · Stratégies & backtesting | historique synthétique de 5 ans étiqueté (`test_synthetic_history.py`, `test_candles_integration.py`) · historique réel depuis 2007 par `task data:download` / `task data:import`, sources et licences citées (`test_history_download.py`, `test_history_import_integration.py`, `data/raw/market-history/README.md`) · corrections listées (`test_history_cleaning.py`) · `GET /instruments/{symbol}/candles` · backtesting : Phase 5 | 🟨 |
 | **ANA-04** | Tester différentes stratégies d'investissement | P5 | market-engine | Stratégies & backtesting | — | ⬜ |
 | **ANA-05** | Comparer les performances de plusieurs stratégies | P5 | market-engine | Stratégies & backtesting › Comparaison | — | ⬜ |
 

@@ -1,13 +1,16 @@
 """Construit le simulateur de marché à partir du catalogue et des paramètres en base."""
 
+import logging
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
 
 import numpy as np
+from numpy.typing import NDArray
 
 from app.domain.bond_pricing import FixedRateBond
 from app.domain.correlation_defaults import default_correlation
+from app.domain.correlation_estimate import CorrelationEstimate, correlation_for
 from app.domain.instrument import AssetClass, Instrument, Market
 from app.domain.market_simulator import (
     CURVE_FACTORS,
@@ -27,6 +30,8 @@ from app.services.simulation_repository import (
     YieldCurveRecord,
 )
 
+_logger = logging.getLogger(__name__)
+
 
 @dataclass(frozen=True, slots=True)
 class SimulationInputs:
@@ -36,6 +41,8 @@ class SimulationInputs:
     curves: Mapping[str, YieldCurveRecord]
     curve_parameters: Mapping[str, CurveParametersRecord]
     starting_prices: Mapping[str, float]
+    # Estimée sur l'historique réel (F-MKT-13) ; sinon, les corrélations par défaut.
+    estimated_correlation: CorrelationEstimate | None = None
 
 
 def build_simulator(inputs: SimulationInputs, random: np.random.Generator) -> MarketSimulator:
@@ -44,11 +51,6 @@ def build_simulator(inputs: SimulationInputs, random: np.random.Generator) -> Ma
     drivers = [i.symbol for i in simulated if not isinstance(i.model, BondModel)] + [
         curve_driver(curve.currency, factor) for curve in curves for factor in CURVE_FACTORS
     ]
-    correlation = default_correlation(
-        drivers,
-        {instrument.symbol: instrument.asset_class for instrument in inputs.instruments},
-        {instrument.symbol: instrument.market_code for instrument in inputs.instruments},
-    )
     return MarketSimulator(
         instruments=simulated,
         curves=curves,
@@ -56,9 +58,32 @@ def build_simulator(inputs: SimulationInputs, random: np.random.Generator) -> Ma
             curve.currency: CurveState(*_curve_record(inputs, curve.currency)) for curve in curves
         },
         drivers=drivers,
-        correlation=correlation,
+        correlation=simulation_correlation(drivers, inputs),
         prices=inputs.starting_prices,
         random=random,
+    )
+
+
+def simulation_correlation(drivers: list[str], inputs: SimulationInputs) -> NDArray[np.float64]:
+    """L'estimation sur l'historique si elle couvre tous les facteurs, sinon celle par défaut."""
+    estimate = inputs.estimated_correlation
+    if estimate is not None:
+        estimated = correlation_for(drivers, estimate)
+        if estimated is not None:
+            _logger.info(
+                "corrélations estimées sur l'historique",
+                extra={
+                    "estimatedFrom": estimate.first_day.isoformat(),
+                    "estimatedTo": estimate.last_day.isoformat(),
+                    "observations": estimate.observations,
+                },
+            )
+            return estimated
+    _logger.info("corrélations par défaut (aucune estimation ne couvre tous les facteurs)")
+    return default_correlation(
+        drivers,
+        {instrument.symbol: instrument.asset_class for instrument in inputs.instruments},
+        {instrument.symbol: instrument.market_code for instrument in inputs.instruments},
     )
 
 

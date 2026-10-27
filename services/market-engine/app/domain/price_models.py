@@ -9,10 +9,14 @@ les taux et volatilités sont annuels (0.20 = 20 %).
 """
 
 import math
+from collections import defaultdict
 from collections.abc import Sequence
 
 import numpy as np
 from numpy.typing import NDArray
+
+# Échelles τ essayées par les ajustements de Nelson-Siegel : de 0,1 à 10 ans, par pas de 0,05.
+DECAY_TIME_GRID = np.round(np.arange(0.1, 10.01, 0.05), 2)
 
 
 def gbm_step(price: float, drift: float, volatility: float, dt: float, shock: float) -> float:
@@ -109,9 +113,7 @@ def fit_nelson_siegel(
     """
     observed_maturities = np.asarray(maturities, dtype=np.float64)
     observed_yields = np.asarray(yields, dtype=np.float64)
-    candidates = (
-        decay_times if decay_times is not None else np.round(np.arange(0.1, 10.01, 0.05), 2)
-    )
+    candidates = decay_times if decay_times is not None else DECAY_TIME_GRID
     best: tuple[float, float, float, float] | None = None
     best_error = math.inf
     for decay_time in candidates:
@@ -124,6 +126,39 @@ def fit_nelson_siegel(
     if best is None:
         raise ValueError("aucune échelle τ à essayer")
     return best
+
+
+def fit_common_decay_time(
+    curves: Sequence[tuple[Sequence[float], Sequence[float]]],
+    decay_times: Sequence[float] | None = None,
+) -> float:
+    """Échelle τ commune à toutes les courbes d'un historique (une courbe = maturités, taux).
+
+    Chaque jour garde ses propres β ; τ est celui qui rend la plus petite la somme des erreurs au
+    carré de tous les jours. Un τ ajusté jour par jour change d'un jour à l'autre, et un τ ajusté
+    sur un seul jour peut tomber au bord de la grille : le niveau β0 devient alors mal défini et
+    ses variations journalières n'ont plus de sens (constaté sur la courbe euro, ADR-007 D9).
+    """
+    # Les jours qui ont les mêmes maturités partagent la même matrice des coefficients.
+    by_maturities: dict[tuple[float, ...], list[Sequence[float]]] = defaultdict(list)
+    for maturities, yields in curves:
+        by_maturities[tuple(maturities)].append(yields)
+    groups = [
+        (np.asarray(maturities, dtype=np.float64), np.asarray(rows, dtype=np.float64).T)
+        for maturities, rows in by_maturities.items()
+    ]
+    candidates = decay_times if decay_times is not None else DECAY_TIME_GRID
+    errors = []
+    for decay_time in candidates:
+        error = 0.0
+        for group_maturities, group_yields in groups:
+            loadings = nelson_siegel_loadings(group_maturities, float(decay_time))
+            betas, *_ = np.linalg.lstsq(loadings, group_yields, rcond=None)
+            error += float(np.sum((loadings @ betas - group_yields) ** 2))
+        errors.append(error)
+    if not errors:
+        raise ValueError("aucune échelle τ à essayer")
+    return float(candidates[int(np.argmin(errors))])
 
 
 def cholesky_factor(correlation: NDArray[np.float64]) -> NDArray[np.float64]:

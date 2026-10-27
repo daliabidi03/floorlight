@@ -62,13 +62,17 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-MKT-01 | Mouvement brownien géométrique (GBM) | UI-06, ADM-06 | `market-engine/app/domain/price_models.py::gbm_step` | `test_price_models.py::TestGeometricBrownianMotion` | ✅ |
 | F-MKT-02 | Diffusion à sauts de Merton | UI-06, ADM-06 | `price_models.py::merton_step`, `merton_jump_compensator` | `TestMertonJumpDiffusion` | ✅ |
 | F-MKT-03 | Ornstein-Uhlenbeck / Vasicek (pas exact) | UI-06, ADM-06 | `price_models.py::ornstein_uhlenbeck_step` | `TestOrnsteinUhlenbeck` | ✅ |
-| F-MKT-04 | Courbe de Nelson-Siegel et son ajustement | UI-06, EXT-06 | `price_models.py::nelson_siegel_yield`, `fit_nelson_siegel` | `TestNelsonSiegel` | ✅ |
+| F-MKT-04 | Courbe de Nelson-Siegel et son ajustement | UI-06, ANA-03, EXT-06 | `price_models.py::nelson_siegel_yield`, `fit_nelson_siegel`, `fit_common_decay_time` | `TestNelsonSiegel` | ✅ |
 | F-MKT-05 | Chocs corrélés par Cholesky | UI-06, ADM-06 | `price_models.py::cholesky_factor`, `correlation_defaults.py` | `TestCholesky`, `TestDefaultCorrelations` | ✅ |
 | F-MKT-06 | Prix d'une obligation à taux fixe | UI-06, ANA-02 | `bond_pricing.py::clean_price` | `test_bond_pricing.py` | ✅ |
 | F-MKT-07 | Temps de séance (annualisation) | UI-06 | `trading_session.py::trading_seconds_per_year` | `test_trading_session.py::test_trading_seconds_per_year_follows_the_length_of_a_session` | ✅ |
 | F-MKT-08 | Volume d'un tick | UI-06 | `quote.py::tick_volume` | `TestQuotes::test_tick_volume_is_the_share_of_the_average_daily_volume` | ✅ |
 | F-MKT-09 | Arrondi au pas de cotation | UI-06, TRD-02 | `quote.py::round_to_tick` | `TestQuotes::test_prices_are_rounded_to_the_tick_half_to_even` | ✅ |
 | F-MKT-10 | Variation depuis la clôture précédente | UI-06 | `core-api market/domain/Quote.java#changeRatio` | `QuoteTest#theChangeIsMeasuredFromThePreviousClose` | ✅ |
+| F-MKT-11 | Bougies : agrégation OHLCV et journée de bourse | UI-07, ANA-03 | `candles.py::CandleAggregator`, `bucket_start`, `trading_date`, `aggregate_daily` | `test_candles.py` | ✅ |
+| F-MKT-12 | Historique synthétique à rebours | ANA-03 | `synthetic_history.py::daily_closes_backward`, `candles_from_closes`, `factor_paths_backward` | `test_synthetic_history.py` | ✅ |
+| F-MKT-13 | Corrélations estimées sur l'historique | ANA-03, ADM-06 | `correlation_estimate.py::log_returns`, `daily_changes`, `estimate_correlation` | `test_correlation_estimate.py` | ✅ |
+| F-MKT-14 | Correction des erreurs de l'historique des devises | ANA-03 | `history_cleaning.py::clean_currency_history` | `test_history_cleaning.py` | ✅ |
 
 ---
 
@@ -153,11 +157,13 @@ Modèles du mode Simulé (ADR-007 D5). Les tirages aléatoires sont des paramèt
   $$ y(m) = \beta_0 + \beta_1\,\frac{1 - e^{-m/\tau}}{m/\tau} + \beta_2\left(\frac{1 - e^{-m/\tau}}{m/\tau} - e^{-m/\tau}\right), \qquad y(0) = \beta_0 + \beta_1 $$
 
   **Ajustement** sur des taux observés : à $\tau$ fixé, le modèle est linéaire en $\beta$ (moindres carrés ordinaires) ; on retient le $\tau$ de la grille 0,1 → 10 ans (pas de 0,05) dont l'erreur quadratique est la plus petite.
+
+  **Historique** (import, ANA-03) : un seul $\tau$ pour tous les jours d'une devise, celui qui minimise $\sum_{\text{jours}} \sum_m (y_{\text{obs}} - y_{\text{NS}})^2$, chaque jour gardant ses propres $\beta$. Un $\tau$ ajusté sur un seul jour peut tomber au bord de la grille (10 ans pour la courbe euro du 26/10/2026) : $\beta_0$ devient alors mal défini, ses variations journalières sont du bruit (écart-type 8,2 pb au lieu de 3,8) et la corrélation des niveaux US et euro sort négative (−0,10) alors que les taux à 10 ans observés sont corrélés à +0,46. Avec le $\tau$ commun (2,05 ans), elle vaut +0,48.
 - **Variables :** $\beta_0$ niveau (taux long), $\beta_1$ pente, $\beta_2$ courbure, $\tau$ échelle (années).
 - **Hypothèses et limites :** 4 paramètres : écart de l'ordre de 10 points de base sur les courbes réelles du 26-27/10/2026. Les taux au pair du Trésor américain sont utilisés comme taux zéro (approximation, ADR-007 D5).
 - **Source :** C. Nelson, A. Siegel, « Parsimonious Modeling of Yield Curves », *Journal of Business* 60(4), 1987, p. 473-489 ; F. Diebold, C. Li, « Forecasting the term structure of government bond yields », *Journal of Econometrics* 130, 2006 (facteurs dynamiques).
-- **Exemple calculé à la main :** $\beta_0 = 5\,\%$, $\beta_1 = -2\,\%$, $\beta_2 = 1\,\%$, $\tau = 2$, $m = 2$ : $(1 - e^{-1})/1 = 0{,}632\,121$ ; $0{,}05 - 0{,}02 \cdot 0{,}632\,121 + 0{,}01 \cdot (0{,}632\,121 - 0{,}367\,879) = $ **0,040 000**. Ajustement : des taux générés avec (4,5 % ; −1,5 % ; 2 % ; 1,5) sont retrouvés à $10^{-6}$ près.
-- **Implémentation :** `price_models.py::nelson_siegel_yield`, `fit_nelson_siegel`
+- **Exemple calculé à la main :** $\beta_0 = 5\,\%$, $\beta_1 = -2\,\%$, $\beta_2 = 1\,\%$, $\tau = 2$, $m = 2$ : $(1 - e^{-1})/1 = 0{,}632\,121$ ; $0{,}05 - 0{,}02 \cdot 0{,}632\,121 + 0{,}01 \cdot (0{,}632\,121 - 0{,}367\,879) = $ **0,040 000**. Ajustement : des taux générés avec (4,5 % ; −1,5 % ; 2 % ; 1,5) sont retrouvés à $10^{-6}$ près. $\tau$ commun : trois jours générés avec $\tau = 2{,}5$, dont un avec d'autres maturités, donnent exactement **2,5**.
+- **Implémentation :** `price_models.py::nelson_siegel_yield`, `fit_nelson_siegel`, `fit_common_decay_time`
 - **Test :** `test_price_models.py::TestNelsonSiegel`
 
 ### F-MKT-05 — Chocs corrélés par Cholesky
@@ -216,6 +222,64 @@ Modèles du mode Simulé (ADR-007 D5). Les tirages aléatoires sont des paramèt
 - **Définition :** $\Delta = P - P_{\text{clôture}}$ ; $\Delta\% = \Delta / P_{\text{clôture}}$ (6 décimales, HALF_EVEN ; 0 si la clôture est nulle).
 - **Exemple calculé à la main :** 91,41 − 91,18 = **0,23** ; 0,23 / 91,18 = 0,002 522 48… → **0,002522**, affiché « +0,25 % ».
 - **Implémentation :** `services/core-api/.../market/domain/Quote.java#changeRatio` — **Test :** `QuoteTest#theChangeIsMeasuredFromThePreviousClose`
+
+### F-MKT-11 — Bougies : agrégation OHLCV et journée de bourse
+
+- **Exigences :** UI-07 (graphiques de 1 minute à 1 mois), ANA-03.
+- **Définition :** une bougie résume les cotations d'une période $[t_0, t_0 + d)$ :
+
+  $$ O = P_{\text{première}},\quad H = \max P,\quad L = \min P,\quad C = P_{\text{dernière}},\quad V = \sum v $$
+
+  - M1, M5, H1 : périodes alignées sur l'heure UTC, $t_0 = \lfloor (t - 1970) / d \rfloor \cdot d$ ;
+  - D1 : la **journée de bourse** de la place, dans son fuseau ; sur le Forex et le CME, elle commence à 17:00 (New York, Chicago) : un prix du dimanche 18:00 compte pour lundi ;
+  - W1 (semaine du lundi) et MN1 (mois civil) : agrégées à partir des bougies D1, avec les mêmes règles.
+- **Enregistrement :** le fil envoie toutes les 5 s les bougies modifiées avec le **volume ajouté depuis le dernier envoi** ; la base additionne ($V_{\text{base}} + \Delta V$) et garde $\max(H)$ et $\min(L)$. Après un redémarrage en pleine bougie, rien n'est perdu ni compté deux fois.
+- **Conservation :** M1 7 jours, M5 60 jours, H1 2 ans ; D1 sans limite.
+- **Exemple calculé à la main :** KO, minute de 14:00 UTC, cotations 91,20 (volume 10), 91,40 (5), 91,10 (7), 91,30 (3) → $O$ = 91,20, $H$ = 91,40, $L$ = 91,10, $C$ = 91,30, $V$ = 10 + 5 + 7 + 3 = **25**. Enregistrée une fois avec 10, puis avec 4 de plus → **14** en base.
+- **Implémentation :** `market-engine/app/domain/candles.py` ; `services/candle_repository.py::save_aggregated`
+- **Test :** `test_candles.py::TestAggregator`, `test_a_stock_trading_day_is_the_local_date`, `test_the_forex_day_rolls_over_at_five_pm_in_new_york`, `test_weeks_and_months_are_computed_from_daily_candles` ; `test_candles_integration.py`
+
+### F-MKT-12 — Historique synthétique à rebours
+
+- **Exigences :** ANA-03 (« réel si disponible, sinon simulé et étiqueté »). Affiché « Synthétique ».
+- **Définition :** 1 260 jours ouvrés (5 × 252) **avant** la date de référence, construits à rebours depuis le prix de référence $P_N$, pour se raccorder exactement au prix de départ du mode Simulé :
+
+  $$ P_{t-1} = P_t \, e^{-r_t}, \qquad r_t \sim \mathcal{N}\!\left((\mu - \tfrac{\sigma^2}{2})\,\Delta t,\; \sigma\sqrt{\Delta t}\right), \quad \Delta t = \tfrac{1}{252} $$
+
+  Ouverture : clôture de la veille × $e^{\varepsilon}$, $\varepsilon \sim \mathcal{N}(0;\, 0{,}3\,\sigma_j)$ ; mèches : $\pm |\mathcal{N}(0;\, 0{,}5\,\sigma_j)|$ autour du corps, avec $\sigma_j = \sigma / \sqrt{252}$. Obligations : facteurs de la courbe remontés par le même processus de Vasicek (F-MKT-03, stationnaire : il se lit dans les deux sens du temps), puis prix de l'émission sur la courbe de chaque jour (F-MKT-06).
+- **Hypothèses et limites :** graine fixe (2026, CRC32 du symbole) : le même historique à chaque installation ; pas de jours fériés.
+- **Exemple calculé à la main :** volatilité nulle, dérive 25,2 %/an → 0,1 % par jour ; 4 jours avant 100 : $100 \cdot e^{-0{,}004} = $ **99,6008**.
+- **Implémentation :** `market-engine/app/domain/synthetic_history.py` ; `services/history_service.py::ensure_history`
+- **Test :** `test_synthetic_history.py::test_without_volatility_the_path_follows_the_drift_backward`, `test_the_path_ends_exactly_on_the_reference_price` ; `test_candles_integration.py`
+
+### F-MKT-13 — Corrélations estimées sur l'historique
+
+- **Exigences :** ANA-03, ADM-06 (corrélations du mode Simulé). Remplacent les corrélations par défaut (F-MKT-05) dès l'import de l'historique réel.
+- **Définition :** pour chaque facteur de risque du mode Simulé, une série journalière :
+  - action, devise, matière première : $r_t = \ln(P_t / P_{t-1})$ (jours où les deux prix sont positifs) ;
+  - facteur de courbe (niveau, pente, courbure, F-MKT-04) : $\Delta x_t = x_t - x_{t-1}$.
+
+  On garde les jours communs à toutes les séries, puis les 504 derniers (2 ans), et l'on calcule la corrélation de Pearson de chaque paire :
+
+  $$ \rho_{XY} = \frac{\sum (x_i - \bar x)(y_i - \bar y)}{\sqrt{\sum (x_i - \bar x)^2 \, \sum (y_i - \bar y)^2}} $$
+
+  La matrice est ensuite rendue définie positive si besoin (rapprochement de l'identité, F-MKT-05).
+- **Hypothèses et limites :** 60 jours communs au minimum. Les places ferment à des heures différentes (Paris avant New York) : les corrélations entre places sont un peu sous-estimées.
+- **Exemple calculé à la main :** $x = 1, 2, 3, 4$ ; $w = 1, 3, 2, 4$ ; $v = 1, 2, 4, 3$ (motif répété 15 fois). Écarts à la moyenne 2,5 : sommes des carrés = 5. $\text{cov}(x, w) = 2{,}25 - 0{,}25 - 0{,}25 + 2{,}25 = 4$ → $\rho$ = **0,8** ; $\text{cov}(x, v) = 4$ → **0,8** ; $\text{cov}(w, v) = 2$ → **0,4**. Rendements : $\ln(110/100)$ = **0,095 310** ; $\ln(99/110)$ = **−0,105 361**.
+- **Implémentation :** `market-engine/app/domain/correlation_estimate.py` ; `services/simulation_factory.py::simulation_correlation`
+- **Test :** `test_correlation_estimate.py`, `test_simulation_correlation.py`, `test_history_import_integration.py::test_only_the_latest_correlation_estimate_is_active`
+
+### F-MKT-14 — Correction des erreurs de l'historique des devises
+
+- **Exigences :** ANA-03 ; règle d'or 6 (chaque correction est listée dans le rapport d'import).
+- **Définition :** trois règles, appliquées aux seules devises, dans cet ordre :
+  1. **journée isolée** retirée si $|C_t / C_{t-1} - 1| > 10\,\%$ et $|C_t / C_{t+1} - 1| > 10\,\%$ alors que $|C_{t+1} / C_{t-1} - 1| < 3\,\%$ ;
+  2. **clôture reconstruite** si $O_t = C_t$ alors que $H_t > L_t$ : $C_t \leftarrow O_{t+1}$ (marché continu), et $H_t$, $L_t$ élargis si besoin ;
+  3. **mèche aberrante** : si $L_t < 0{,}65 \cdot \min(O_t, C_t)$ alors $L_t \leftarrow \min(O_t, C_t)$ ; si $0{,}65 \cdot H_t > \max(O_t, C_t)$ alors $H_t \leftarrow \max(O_t, C_t)$.
+- **Pourquoi ces seuils :** aucune devise majeure n'a perdu 35 % en une séance ; le record réel, USD/CHF le 15/01/2015 (plus bas à 71,9 % du corps), est gardé. Règle 2 : sur ces jours, le lendemain tombe dans la fourchette du jour dans 74 % des cas, la veille dans 44 % : la valeur publiée est l'ouverture.
+- **Exemple calculé à la main :** EUR/USD 05/12/2008 : 1,2717 ; 08/12 : 1,4918 ; 09/12 : 1,29261. $1{,}4918 / 1{,}2717 - 1 = +17{,}3\,\%$ et $1{,}4918 / 1{,}29261 - 1 = +15{,}4\,\%$ (> 10 %), $1{,}29261 / 1{,}2717 - 1 = +1{,}6\,\%$ (< 3 %) → le 08/12 est **retiré**. EUR/GBP 17/03/2008 : $L$ = 0,0066 < 0,65 × 0,78 = 0,507 → $L$ = **0,78**.
+- **Implémentation :** `market-engine/app/domain/history_cleaning.py`
+- **Test :** `test_history_cleaning.py`
 
 ## Trading (F-TRD)
 

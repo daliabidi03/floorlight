@@ -9,6 +9,7 @@ from sqlalchemy import Engine
 from app.domain.instrument import AssetClass
 from app.domain.quote import Quote
 from app.services.catalogue_repository import CatalogueRepository
+from app.services.correlation_repository import CorrelationRepository
 from app.services.price_feed import PriceFeed
 from app.services.simulation_factory import SimulationInputs, build_simulator
 from app.services.simulation_repository import SimulationRepository
@@ -46,6 +47,7 @@ def build_price_feed(
             curves=simulation.latest_yield_curves(),
             curve_parameters=simulation.curve_parameters(),
             starting_prices=starting_prices,
+            estimated_correlation=CorrelationRepository(engine).active(),
         ),
         random,
     )

@@ -100,10 +100,15 @@ class MarketStatus:
 
 @dataclass(frozen=True, slots=True)
 class WeeklySchedule:
-    """Horaires hebdomadaires d'une place de cotation."""
+    """Horaires hebdomadaires d'une place de cotation.
+
+    `trading_day_starts_at` : heure locale à laquelle commence une journée de bourse (minuit,
+    ou 17:00 sur le Forex et le CME, où un prix de dimanche soir compte pour lundi).
+    """
 
     timezone: ZoneInfo
     windows: tuple[SessionWindow, ...]
+    trading_day_starts_at: time = time(0)
 
     def __post_init__(self) -> None:
         if not self.windows:

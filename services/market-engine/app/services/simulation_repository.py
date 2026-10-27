@@ -1,7 +1,7 @@
 """Lecture des réglages et des paramètres de simulation dans le schéma `market`."""
 
-from collections.abc import Mapping
-from dataclasses import dataclass
+from collections.abc import Mapping, Sequence
+from dataclasses import asdict, dataclass
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -84,6 +84,23 @@ class SimulationRepository:
         with self.engine.connect() as connection:
             rows = connection.execute(query).mappings()
             return {row["currency"]: YieldCurveRecord(**row) for row in rows}
+
+    def save_yield_curves(self, curves: Sequence[YieldCurveRecord]) -> None:
+        """Enregistre des courbes datées ; une courbe déjà connue ce jour-là est remplacée."""
+        if not curves:
+            return
+        statement = text(
+            """
+            INSERT INTO yield_curves
+                (currency, curve_date, level, slope, curvature, decay_time, source)
+            VALUES (:currency, :curve_date, :level, :slope, :curvature, :decay_time, :source)
+            ON CONFLICT (currency, curve_date) DO UPDATE SET
+                level = EXCLUDED.level, slope = EXCLUDED.slope, curvature = EXCLUDED.curvature,
+                decay_time = EXCLUDED.decay_time, source = EXCLUDED.source
+            """
+        )
+        with self.engine.begin() as connection:
+            connection.execute(statement, [asdict(curve) for curve in curves])
 
     def curve_parameters(self) -> dict[str, CurveParametersRecord]:
         query = text(

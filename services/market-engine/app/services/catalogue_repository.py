@@ -5,6 +5,7 @@ réellement exécuté.
 """
 
 from collections.abc import Mapping
+from datetime import time
 from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -57,6 +58,20 @@ class CatalogueRepository:
             row = connection.execute(query, {"symbol": symbol}).mappings().first()
         return _to_instrument(row) if row is not None else None
 
+    def history_symbols(self) -> dict[str, str]:
+        """Symbole de chaque instrument actif chez le fournisseur d'historique (ex. KO → « KO »,
+        TTE → « TTE.PA ») ; les obligations n'en ont pas : leur prix vient de la courbe des taux."""
+        query = text(
+            """
+            SELECT symbol, history_symbol FROM instruments
+            WHERE is_active AND history_symbol IS NOT NULL
+            ORDER BY display_order
+            """
+        )
+        with self.engine.connect() as connection:
+            rows = connection.execute(query).mappings()
+            return {row["symbol"]: row["history_symbol"] for row in rows}
+
 
 def _to_market(row: RowMapping) -> Market:
     return Market(
@@ -67,7 +82,7 @@ def _to_market(row: RowMapping) -> Market:
 
 
 def schedule_from_json(timezone: str, schedule: Mapping[str, Any]) -> WeeklySchedule:
-    """Horaires stockés en JSON : {"windows": [{"opens": "MON 09:30", "closes": …}]}."""
+    """Horaires en JSON : {"windows": [{"opens": "MON 09:30", …}], "tradingDayStartsAt": …}."""
     windows = tuple(
         SessionWindow(
             opens=WeeklyTime.parse(window["opens"]),
@@ -76,7 +91,8 @@ def schedule_from_json(timezone: str, schedule: Mapping[str, Any]) -> WeeklySche
         )
         for window in schedule["windows"]
     )
-    return WeeklySchedule(ZoneInfo(timezone), windows)
+    day_starts_at = time.fromisoformat(str(schedule.get("tradingDayStartsAt", "00:00")))
+    return WeeklySchedule(ZoneInfo(timezone), windows, day_starts_at)
 
 
 def _to_instrument(row: RowMapping) -> Instrument:

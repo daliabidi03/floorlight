@@ -1,11 +1,12 @@
 """Fil des prix, tick par tick : séances, arrondi au pas, reprise après un redémarrage."""
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, time
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 
 import numpy as np
 
+from app.domain.candles import Timeframe
 from app.domain.engine_settings import EngineSettings, MarketMode
 from app.domain.instrument import AssetClass, Instrument, Market
 from app.domain.market_simulator import DiffusionModel, MarketSimulator, SimulatedInstrument
@@ -30,6 +31,7 @@ FOREX = Market(
     WeeklySchedule(
         ZoneInfo("America/New_York"),
         (SessionWindow(WeeklyTime.parse("SUN 17:00"), WeeklyTime.parse("FRI 17:00")),),
+        time(17),  # la journée de bourse commence à 17:00 à New York
     ),
 )
 COCA_COLA = Instrument(
@@ -203,3 +205,27 @@ def test_an_instrument_already_published_keeps_its_last_quote() -> None:
     initial = build_feed({"KO": known}).initial_quotes(TUESDAY_EVENING)
 
     assert [quote.symbol for quote in initial] == ["EURUSD"]
+
+
+def test_ticks_feed_the_candles_of_their_minute_hour_and_day() -> None:
+    feed = build_feed()
+    first = next(q for q in feed.tick(TUESDAY_SESSION) if q.symbol == "KO")
+    second = next(q for q in feed.tick(TUESDAY_SESSION.replace(second=30)) if q.symbol == "KO")
+
+    candles = {
+        timeframe: candle
+        for symbol, timeframe, candle, _ in feed.pending_candles()
+        if symbol == "KO"
+    }
+
+    minute = candles[Timeframe.M1]
+    assert minute.open_time == TUESDAY_SESSION
+    assert (minute.open, minute.close) == (first.price, second.price)
+    assert minute.high == max(first.price, second.price)
+    assert minute.volume == second.session.volume
+    assert candles[Timeframe.D1].open_time == datetime(2026, 10, 27, tzinfo=UTC)
+    # Forex : 10:00 à New York, avant 17:00 : encore la journée du mardi 27/10.
+    forex_day = next(
+        c for s, tf, c, _ in feed.pending_candles() if s == "EURUSD" and tf is Timeframe.D1
+    )
+    assert forex_day.open_time == datetime(2026, 10, 27, tzinfo=UTC)

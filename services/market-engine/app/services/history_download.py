@@ -1,0 +1,158 @@
+"""Téléchargement de l'historique réel (ANA-03, ADR-007 D9) : fichiers bruts, jamais versionnés.
+
+Trois sources gratuites, chacune citée à l'écran avec sa licence (table `data_sources`) :
+- Yahoo Finance : graphique journalier de chaque action, matière première et devise ;
+- Trésor américain : taux au pair quotidiens, un fichier CSV par année ;
+- BCE : taux zéro de la courbe AAA de la zone euro, un seul fichier CSV.
+
+Le dossier reçoit aussi `manifest.json` : adresse, date de récupération, taille et empreinte
+SHA-256 de chaque fichier. L'import (`history_import.py`) ne lit que ce dossier.
+"""
+
+import hashlib
+import json
+import logging
+import time
+from collections.abc import Callable, Mapping
+from dataclasses import asdict, dataclass
+from datetime import UTC, date, datetime
+from datetime import time as day_time
+from pathlib import Path
+
+import httpx2
+
+_logger = logging.getLogger(__name__)
+
+# Depuis 2007 : assez pour 5 ans (ANA-03) et pour rejouer la crise de 2008 (EXT-01).
+HISTORY_START = date(2007, 1, 1)
+YAHOO_CHART_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+TREASURY_PAR_YIELDS_URL = (
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+    "daily-treasury-rates.csv/{year}/all"
+)
+ECB_SPOT_RATES_URL = (
+    "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.{keys}"
+)
+ECB_TENORS = ("3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "15Y", "20Y", "30Y")
+MANIFEST = "manifest.json"
+# Un navigateur identifié : sans en-tête User-Agent, Yahoo refuse la requête.
+USER_AGENT = "Mozilla/5.0 (compatible; Floorlight educational simulator)"
+TIMEOUT_SECONDS = 30.0
+# Politesse envers les serveurs : une pause entre deux requêtes, et 3 essais au plus.
+PAUSE_SECONDS = 0.5
+MAX_ATTEMPTS = 3
+RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
+
+
+@dataclass(frozen=True, slots=True)
+class DownloadedFile:
+    path: str
+    url: str
+    source: str
+    bytes: int
+    sha256: str
+
+
+def yahoo_file(symbol: str) -> str:
+    return f"yahoo/{symbol}.json"
+
+
+def treasury_file(year: int) -> str:
+    return f"us-treasury/par-yields-{year}.csv"
+
+
+ECB_FILE = "ecb/aaa-spot-rates.csv"
+
+
+class HistoryDownloader:
+    """Télécharge les fichiers bruts dans `folder` ; `pause` est remplacée dans les tests."""
+
+    def __init__(
+        self,
+        client: httpx2.Client,
+        folder: Path,
+        pause: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self.client = client
+        self.folder = folder
+        self.pause = pause
+        self.files: list[DownloadedFile] = []
+
+    def download_all(
+        self, history_symbols: Mapping[str, str], since: date, today: date
+    ) -> list[DownloadedFile]:
+        start = int(datetime.combine(since, day_time(0), tzinfo=UTC).timestamp())
+        end = int(datetime.combine(today, day_time(0), tzinfo=UTC).timestamp())
+        for symbol, ticker in history_symbols.items():
+            self._fetch(
+                yahoo_file(symbol),
+                YAHOO_CHART_URL.format(ticker=ticker),
+                "YAHOO_FINANCE",
+                {"period1": start, "period2": end, "interval": "1d", "events": "history"},
+            )
+        for year in range(since.year, today.year + 1):
+            self._fetch(
+                treasury_file(year),
+                TREASURY_PAR_YIELDS_URL.format(year=year),
+                "US_TREASURY",
+                {
+                    "type": "daily_treasury_yield_curve",
+                    "field_tdr_date_value": year,
+                    "_format": "csv",
+                },
+            )
+        self._fetch(
+            ECB_FILE,
+            ECB_SPOT_RATES_URL.format(keys="+".join(f"SR_{tenor}" for tenor in ECB_TENORS)),
+            "ECB_YIELD_CURVE",
+            {"format": "csvdata", "detail": "dataonly", "startPeriod": since.isoformat()},
+        )
+        return self.files
+
+    def write_manifest(self, retrieved_at: datetime) -> Path:
+        manifest = self.folder / MANIFEST
+        content = {
+            "retrievedAt": retrieved_at.isoformat().replace("+00:00", "Z"),
+            "files": [asdict(file) for file in self.files],
+        }
+        manifest.write_text(json.dumps(content, indent=2, ensure_ascii=False) + "\n")
+        return manifest
+
+    def _fetch(
+        self, relative_path: str, url: str, source: str, parameters: Mapping[str, str | int]
+    ) -> None:
+        response = self._get_with_retries(url, parameters)
+        content = response.content
+        target = self.folder / relative_path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(content)
+        self.files.append(
+            DownloadedFile(
+                path=relative_path,
+                url=str(response.url),
+                source=source,
+                bytes=len(content),
+                sha256=hashlib.sha256(content).hexdigest(),
+            )
+        )
+        _logger.info("fichier téléchargé", extra={"path": relative_path, "bytes": len(content)})
+
+    def _get_with_retries(self, url: str, parameters: Mapping[str, str | int]) -> httpx2.Response:
+        for attempt in range(1, MAX_ATTEMPTS + 1):
+            self.pause(PAUSE_SECONDS * attempt)
+            response = self.client.get(url, params=dict(parameters))
+            if response.status_code not in RETRY_STATUSES or attempt == MAX_ATTEMPTS:
+                response.raise_for_status()
+                return response
+            _logger.warning(
+                "nouvel essai", extra={"url": url, "status": response.status_code, "try": attempt}
+            )
+        raise AssertionError("inatteignable : la boucle rend une réponse ou lève une erreur")
+
+
+def http_client() -> httpx2.Client:
+    return httpx2.Client(
+        headers={"User-Agent": USER_AGENT},
+        timeout=TIMEOUT_SECONDS,
+        follow_redirects=True,
+    )

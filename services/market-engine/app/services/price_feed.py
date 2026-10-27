@@ -11,6 +11,7 @@ from decimal import Decimal
 
 import numpy as np
 
+from app.domain.candles import Candle, CandleAggregator, Timeframe
 from app.domain.engine_settings import EngineSettings, MarketMode
 from app.domain.instrument import Instrument, Market
 from app.domain.market_simulator import MarketSimulator
@@ -77,6 +78,7 @@ class PriceFeed:
         self.session_hours_override = is_session_schedule_enforced
         self._sessions: dict[str, _InstrumentSession] = {}
         self._last_tick_at: datetime | None = None
+        self.candles = CandleAggregator()
 
     @property
     def is_session_schedule_enforced(self) -> bool:
@@ -89,6 +91,10 @@ class PriceFeed:
             return True
         market = self.markets[self.instruments[symbol].market_code]
         return market.schedule.is_open_at(now)
+
+    def candle_source(self) -> str:
+        """Source enregistrée avec les bougies du fil (table data_sources) : le mode des données."""
+        return SOURCE_OF_MODE[self.settings.mode].value
 
     def status(self, now: datetime) -> FeedStatus:
         return FeedStatus(
@@ -158,7 +164,18 @@ class PriceFeed:
             source=SOURCE_OF_MODE[self.settings.mode],
         )
         self.latest_quotes[symbol] = quote
+        schedule = self.markets[instrument.market_code].schedule
+        self.candles.add(
+            symbol, now, rounded, volume, schedule.timezone, schedule.trading_day_starts_at
+        )
         return quote
+
+    def pending_candles(self) -> list[tuple[str, Timeframe, Candle, int]]:
+        """Bougies modifiées depuis le dernier enregistrement (le worker les enregistre)."""
+        return self.candles.pending()
+
+    def mark_candles_saved(self, saved: list[tuple[str, Timeframe, Candle, int]]) -> None:
+        self.candles.mark_saved(saved)
 
     def _session(
         self, symbol: str, now: datetime, price: Decimal, volume: int

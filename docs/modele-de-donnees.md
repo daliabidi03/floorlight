@@ -478,9 +478,9 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `markets` | places de cotation, fuseau et horaires de séance | TRD-02 |
 | `instruments` | instruments des 4 classes d'actifs, badge de données | TRD-01, OBJ-02 |
 | `data_sources` | fournisseurs, flux RSS, sources macro : licence et date de récupération | règle d'or 6, ADM-02 |
-| `candles` | bougies 1 min → 1 mois | UI-07, ANA-03 |
+| `candles` | bougies M1, M5, H1, D1 par série (LIVE, HISTORICAL, REPLAY) ; W1 et MN1 calculées à partir de D1 (ADR-007 D8) | UI-07, ANA-03 |
 | `fundamentals` | données fondamentales par instrument, source et date | ANA-02 |
-| `yield_curves` | paramètres Nelson-Siegel par date | EXT-06, RSK-02 |
+| `yield_curves` | paramètres Nelson-Siegel par date : courbe de départ, puis historique réel importé (τ commun par devise, ADR-007 D9) | ANA-03, EXT-06, RSK-02 |
 | `engine_settings` | mode actif, vitesse du rejeu | ADM-06 |
 | `simulation_parameters` · `curve_parameters` · `correlation_matrices` | modèle et paramètres de chaque instrument (GBM, Merton, retour à la moyenne, courbe) ; dynamique de Vasicek des courbes ; matrice de corrélation estimée (tranche 3) | ADM-06 |
 | `execution_parameters` | spread, frais, slippage, liquidité — versionnés | TRD-02, ADR-002 D7 |
@@ -532,24 +532,24 @@ erDiagram
         timestamptz updated_at
     }
     data_sources {
-        uuid id PK
+        text code PK "SIMULATED, SYNTHETIC, YAHOO_FINANCE, US_TREASURY, ECB_YIELD_CURVE…"
         text name
-        text kind "PROVIDER, RSS, MACRO, DATASET"
+        text kind "MODEL, DATASET, PROVIDER, RSS, MACRO"
         text url
-        text licence
+        text licence "citée à l'écran"
         timestamptz retrieved_at
     }
     candles {
-        uuid instrument_id PK, FK
-        text timeframe PK "M1, M5, H1, D1, W1, MN1"
-        timestamptz open_time PK
+        text symbol PK, FK
+        text timeframe PK "M1, M5, H1, D1 (W1 et MN1 calculées)"
+        text series PK "LIVE, HISTORICAL, REPLAY"
+        timestamptz open_time PK "UTC ; D1 : date de la journée de bourse"
         numeric open
-        numeric high
+        numeric high "CHECK : encadre ouverture et clôture"
         numeric low
         numeric close
-        numeric volume
-        uuid source_id FK
-        bool is_synthetic
+        bigint volume
+        text source FK "data_sources.code"
     }
     fundamentals {
         uuid id PK
@@ -594,11 +594,14 @@ erDiagram
         float curvature_volatility
     }
     correlation_matrices {
-        uuid id PK
-        int version
-        jsonb symbols
-        jsonb matrix
-        bool is_active
+        int id PK
+        jsonb drivers "symboles et facteurs de courbe (CURVE-USD-LEVEL…)"
+        jsonb matrix "définie positive"
+        date estimated_from
+        date estimated_to
+        int observations
+        timestamptz created_at
+        bool is_active "une seule active"
     }
     execution_parameters {
         uuid id PK
