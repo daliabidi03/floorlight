@@ -118,4 +118,21 @@ class CoreApiIntegrationTest {
                 .asArray()
                 .containsExactly("string", "null");
     }
+
+    @Test
+    void openApiDescribesEveryErrorWithTheProblemDetailsFormat() {
+        var contract =
+                assertThat(mockMvc.get().uri("/v3/api-docs")).hasStatusOk().bodyJson();
+
+        contract.extractingPath(
+                        "$.paths['/api/v1/auth/login'].post.responses['401'].content['application/problem+json']"
+                                + ".schema.$ref")
+                .isEqualTo("#/components/schemas/ProblemDetail");
+        contract.extractingPath("$.components.schemas.ProblemDetail.required")
+                .asArray()
+                .contains("code", "detail", "status");
+        // La santé garde son propre corps en 503 : l'écran Supervision y lit l'état de chaque dépendance
+        contract.extractingPath("$.paths['/api/v1/health'].get.responses['503'].content['*/*'].schema.$ref")
+                .isEqualTo("#/components/schemas/ServiceHealthResponse");
+    }
 }
