@@ -32,6 +32,7 @@
 | Le client TypeScript typait toutes les réponses comme facultatives et les erreurs comme des succès | réglages par défaut de springdoc | `OpenApiConfiguration` ; 2 tests de contrat dans `CoreApiIntegrationTest` |
 | 503 « service indisponible » du gateway dans un ancien format | gestionnaire antérieur à la Phase 2 | Problem Details avec `instance` ; `GatewayUpstreamDownTest` |
 | Test de contrôleur avec les filtres de sécurité désactivés | raccourci pris pendant le développement | vraie configuration de sécurité importée, cas « jeton périmé ignoré » ajouté (règle d'or 12) |
+| CI : `/profile` dépassait de 1 px à 390 px sous Linux | bouton « Activer la double authentification » interdit de passer à la ligne ; grilles sans `minmax(0, 1fr)` | libellés de bouton autorisés à passer à la ligne, grilles et listes rétrécissables ; mesuré : 0 px de dépassement à 360 px |
 
 ### Prochaine étape
 
@@ -47,6 +48,7 @@
 | 4 | Titre de `docs/01` et chemin des captures de REF-01 | modification de `docs/01` sur demande uniquement |
 | 5 | Images Docker locales orphelines `floorlight/*:dev` · ancien dépôt `MedAlli26/floorlight` | à supprimer ou archiver par l'utilisateur |
 | 6 | Date de soutenance inconnue | recaler `docs/planning.md` |
+| 7 | À 320 px, la barre du haut (horloge, état du marché) dépasse de 27 px sur tous les écrans (Phase 1) ; la cible NFR-03 est 390 px | à revoir avec la barre du haut de la Phase 3 |
 
 ## 27/10/2026 — Migration du dépôt vers le compte daliabidi03
 
