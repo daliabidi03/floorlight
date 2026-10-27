@@ -1,16 +1,54 @@
-# Nginx du conteneur web : sert l'interface et relaie /api et /ws vers le gateway.
+# Nginx du conteneur web : sert l'interface en HTTPS et relaie /api et /ws vers le gateway.
 # Le navigateur ne voit qu'une seule origine (pas de CORS nécessaire) et ne parle qu'au gateway.
-# Les réponses /api portent les en-têtes de sécurité du gateway ; Nginx ajoute les siens aux pages.
+# Modèle : ${WEB_HTTPS_PORT} et ${HSTS_MAX_AGE} sont remplacés au démarrage (variables du conteneur).
+
+# --- HTTP : redirection vers HTTPS (SEC-03), sauf la sonde de santé du conteneur ---------------
 server {
     listen 8080;
     listen [::]:8080;
     server_name _;
+    server_tokens off;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok";
+    }
+
+    location / {
+        return 301 https://$host:${WEB_HTTPS_PORT}$request_uri;
+    }
+}
+
+# --- HTTPS ----------------------------------------------------------------------------------
+server {
+    listen 8443 ssl;
+    listen [::]:8443 ssl;
+    http2 on;
+    server_name _;
     root /usr/share/nginx/html;
     server_tokens off;
+
+    # Certificat autosigné généré au premier démarrage (docker-entrypoint.d/40-self-signed-certificate.sh)
+    ssl_certificate /etc/nginx/certs/localhost.crt;
+    ssl_certificate_key /etc/nginx/certs/localhost.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_prefer_server_ciphers off;
+    ssl_session_cache shared:SSL:1m;
+
+    # HSTS : max-age=0 en local (rien n'est retenu), 31536000 en production (ADR-005 §3)
+    add_header Strict-Transport-Security "max-age=${HSTS_MAX_AGE}" always;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok";
+    }
 
     location /api/ {
         proxy_pass http://gateway:8080;
         proxy_set_header Host $host;
+        # Seul proxy de confiance : le gateway lit l'adresse du client ici (rate limiting, ADR-005 §6)
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
@@ -21,6 +59,8 @@ server {
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";
         proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
         proxy_read_timeout 1h;
     }
 
@@ -29,6 +69,7 @@ server {
         expires 1y;
         add_header Cache-Control "public, immutable";
         add_header X-Content-Type-Options "nosniff" always;
+        add_header Strict-Transport-Security "max-age=${HSTS_MAX_AGE}" always;
     }
 
     # Application monopage : toute autre adresse renvoie index.html, jamais mis en cache.
@@ -42,5 +83,6 @@ server {
         add_header X-Frame-Options "DENY" always;
         add_header Referrer-Policy "strict-origin-when-cross-origin" always;
         add_header Permissions-Policy "camera=(), microphone=(), geolocation=()" always;
+        add_header Strict-Transport-Security "max-age=${HSTS_MAX_AGE}" always;
     }
 }

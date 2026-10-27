@@ -12,6 +12,17 @@ RUN npm run build
 
 # --- Étape 2 : servir les fichiers ----------------------------------------------
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine
-COPY nginx.conf /etc/nginx/conf.d/default.conf
+# OpenSSL pour générer le certificat HTTPS autosigné au premier démarrage ; dossier des certificats
+# appartenant à l'utilisateur non root de l'image (uid 101)
+USER root
+RUN apk add --no-cache openssl \
+    && mkdir -p /etc/nginx/certs \
+    && chown 101:101 /etc/nginx/certs
+USER 101
+# Modèle de configuration : ${WEB_HTTPS_PORT} et ${HSTS_MAX_AGE} remplacés au démarrage par l'image
+COPY nginx.conf.template /etc/nginx/templates/default.conf.template
+COPY --chmod=755 docker/40-self-signed-certificate.sh /docker-entrypoint.d/40-self-signed-certificate.sh
 COPY --from=build /app/dist /usr/share/nginx/html
-EXPOSE 8080
+ENV WEB_HTTPS_PORT=5443 \
+    HSTS_MAX_AGE=0
+EXPOSE 8080 8443

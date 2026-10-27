@@ -4,10 +4,12 @@ version: "3"
 
 vars:
   JAVA_SERVICES: [gateway, core-api]
-  PYTHON_PROJECTS: [libs/observability, services/market-engine, services/ai-service, services/risk-lab]
+  PYTHON_PROJECTS: [libs/observability, libs/auth, services/market-engine, services/ai-service, services/risk-lab]
   PYTHON_SERVICES: [market-engine, ai-service, risk-lab]
   MVNW: '{{if eq OS "windows"}}mvnw.cmd{{else}}./mvnw{{end}}'
   WEB_DIR: apps/web
+  # Même image que l'étape de build de services/core-api/Dockerfile : déjà présente après un build.
+  JDK_IMAGE: eclipse-temurin:21.0.12.1_1-jdk-noble
 
 tasks:
   default:
@@ -18,12 +20,25 @@ tasks:
 
   # --- Plateforme -----------------------------------------------------------------------
   env:
-    desc: Créer .env à partir de .env.example s'il n'existe pas encore
+    desc: Créer .env à partir de .env.example s'il manque, puis y ajouter les clés de sécurité manquantes (ADR-005 §3)
+    cmds:
+      - task: env:fichier
+      - task: env:cles
+
+  env:fichier:
+    internal: true
     status:
       - test -f .env
     cmds:
       - cp .env.example .env
       - echo "Fichier .env créé à partir de .env.example (valeurs de développement)."
+
+  env:cles:
+    internal: true
+    # Dans le conteneur JDK : Docker suffit, sur toutes les machines. Le programme lit .env et
+    # n'écrit que les lignes des clés manquantes, ajoutées à la fin de .env (rien n'est affiché).
+    cmds:
+      - docker run --rm -i -v "{{.ROOT_DIR}}/infra/env:/secrets:ro" {{.JDK_IMAGE}} java /secrets/GenerateSecrets.java < .env >> .env
 
   up:
     desc: Démarrer toute la plateforme (construit les images, attend que tout soit en bonne santé)
@@ -51,17 +66,25 @@ tasks:
     desc: Adresses utiles une fois la plateforme démarrée
     silent: true
     cmds:
-      - echo "Interface       http://localhost:5173"
-      - echo "Gateway (API)   http://localhost:8080/api/v1/health"
+      - 'echo "Interface       https://localhost:5443  (certificat autosigné : acceptez-le une fois)"'
+      - echo "Gateway (API)   http://localhost:8080/api/v1/health  (depuis cette machine seulement)"
       - echo "Grafana         http://localhost:3000"
       - echo "Prometheus      http://localhost:9090"
       - echo "MLflow          http://localhost:5050"
-      - echo "Mailpit         http://localhost:8025"
+      - 'echo "Mailpit         http://localhost:8025  (e-mails : vérification, mot de passe oublié)"'
 
   seed:
-    desc: Charger les données et comptes de démonstration (un compte par rôle à partir de la Phase 2)
+    desc: Créer les comptes de démonstration, un par rôle (plateforme démarrée, APP_ENV=development)
+    silent: true
     cmds:
-      - echo "Phase 1 - aucune donnée de démonstration à charger pour l'instant. Les comptes de démonstration (un par rôle) arrivent en Phase 2."
+      # Route interne, jamais routée par le gateway ; elle n'existe qu'en développement (ADR-005 §7)
+      - docker compose exec -T core-api curl -fsS -X POST http://localhost:8081/internal/v1/demo-accounts
+      - echo ""
+      - echo "Comptes de démonstration (mot de passe DEMO_ACCOUNTS_PASSWORD de .env) :"
+      - echo "  admin@floorlight.test        ADMIN       (collaborateur)"
+      - echo "  instructeur@floorlight.test  INSTRUCTOR  (collaborateur)"
+      - echo "  analyste@floorlight.test     ANALYST     (collaborateur)"
+      - echo "  trader@floorlight.test       TRADER      (client)"
 
   # --- Développement ----------------------------------------------------------------------
   dev:web:
@@ -132,6 +155,7 @@ tasks:
     cmds:
       - cd {{.WEB_DIR}} && npm run typecheck
       - cd libs/observability && uv run mypy src tests
+      - cd libs/auth && uv run mypy src tests
       - for: { var: PYTHON_SERVICES }
         cmd: cd services/{{.ITEM}} && uv run mypy app tests alembic
 
@@ -167,7 +191,7 @@ tasks:
     desc: Tests de bout en bout sur la plateforme démarrée (après task up)
     dir: "{{.WEB_DIR}}"
     env:
-      E2E_BASE_URL: http://localhost:5173
+      E2E_BASE_URL: https://localhost:5443
     cmds:
       - npx playwright test
 
