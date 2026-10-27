@@ -2,14 +2,19 @@ package tn.esprit.floorlight;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.micrometer.metrics.test.autoconfigure.AutoConfigureMetrics;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import tn.esprit.floorlight.identity.domain.AccessTokenIssuer;
+import tn.esprit.floorlight.identity.domain.AccountType;
 import tn.esprit.floorlight.shared.infrastructure.web.CorrelationIdFilter;
 
 /** core-api démarré en entier sur un vrai PostgreSQL : migrations, routes, santé, métriques, contrat. */
@@ -25,6 +30,9 @@ class CoreApiIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private AccessTokenIssuer accessTokenIssuer;
 
     @Test
     void flywayHasAppliedTheMigrationsInTheCoreSchema() {
@@ -77,8 +85,37 @@ class CoreApiIntegrationTest {
                 .isEqualTo("getCoreApiHealth");
     }
 
+    /** Sans jeton, une route inconnue répond 401 comme les autres : on ne révèle pas quelles routes existent. */
     @Test
-    void unknownRoutesAnswer404() {
-        assertThat(mockMvc.get().uri("/api/v1/does-not-exist")).hasStatus(404);
+    void unknownRoutesAnswer401WithoutTokenAnd404WithAValidToken() {
+        assertThat(mockMvc.get().uri("/api/v1/does-not-exist")).hasStatus(401);
+
+        String token = accessTokenIssuer
+                .issue(UUID.randomUUID(), Set.of("TRADER"), Set.of("market:read"), AccountType.CLIENT)
+                .value();
+        assertThat(mockMvc.get().uri("/api/v1/does-not-exist").header(HttpHeaders.AUTHORIZATION, "Bearer " + token))
+                .hasStatus(404)
+                .bodyJson()
+                .extractingPath("$.title")
+                .isEqualTo("Introuvable");
+    }
+
+    /** Contrat exact pour le client généré : champs des réponses obligatoires, valeurs absentes en null. */
+    @Test
+    void openApiDeclaresResponseFieldsAsAlwaysPresentAndSaysWhichMayBeNull() {
+        var contract =
+                assertThat(mockMvc.get().uri("/v3/api-docs")).hasStatusOk().bodyJson();
+
+        contract.extractingPath("$.components.schemas.AccountResponse.required")
+                .asArray()
+                .contains("id", "email", "roles", "permissions", "isTotpEnabled", "lastLoginAt");
+        contract.extractingPath("$.components.schemas.AccountResponse.properties.email.type")
+                .asArray()
+                .containsExactly("string", "null");
+        contract.extractingPath("$.components.schemas.AccountResponse.properties.id.type")
+                .isEqualTo("string");
+        contract.extractingPath("$.components.schemas.LoginResponse.properties.challengeToken.type")
+                .asArray()
+                .containsExactly("string", "null");
     }
 }

@@ -1,20 +1,97 @@
 package tn.esprit.floorlight;
 
+import java.security.GeneralSecurityException;
+import java.security.KeyPair;
+import java.security.KeyPairGenerator;
+import java.security.SecureRandom;
+import java.security.spec.ECGenParameterSpec;
+import java.util.Base64;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Primary;
+import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
+import tn.esprit.floorlight.support.RecordingIdentityMailer;
+import tn.esprit.floorlight.support.TestClock;
 
-/** Un vrai PostgreSQL, de la même version qu'en production (ADR-001), démarré par Testcontainers. */
+/**
+ * Un vrai PostgreSQL, de la même version qu'en production (ADR-001), démarré par Testcontainers, et des
+ * clés de sécurité générées pour la durée des tests (jamais écrites dans le code ni dans un fichier).
+ */
 @TestConfiguration(proxyBeanMethods = false)
 public class TestcontainersConfiguration {
 
     static final String POSTGRES_IMAGE = "postgres:18.6-alpine";
+    private static final int SECRET_KEY_BYTES = 32;
 
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgresContainer() {
         return new PostgreSQLContainer(DockerImageName.parse(POSTGRES_IMAGE));
+    }
+
+    /** Les e-mails sont enregistrés en mémoire au lieu d'être envoyés. */
+    @Bean
+    @Primary
+    RecordingIdentityMailer recordingIdentityMailer() {
+        return new RecordingIdentityMailer();
+    }
+
+    /** Horloge que les tests peuvent avancer ; elle suit l'heure réelle par défaut. */
+    @Bean
+    @Primary
+    TestClock testClock() {
+        return new TestClock();
+    }
+
+    @Bean
+    DynamicPropertyRegistrar securityKeys() {
+        KeyPair jwtKeys = TestKeys.EC_KEY_PAIR;
+        return registry -> {
+            registry.add(
+                    "floorlight.security.jwt.signing-key",
+                    () -> base64(jwtKeys.getPrivate().getEncoded()));
+            registry.add(
+                    "floorlight.security.jwt.public-key",
+                    () -> base64(jwtKeys.getPublic().getEncoded()));
+            registry.add("floorlight.security.field-encryption-key", () -> TestKeys.FIELD_ENCRYPTION_KEY);
+            registry.add("floorlight.security.email-lookup-key", () -> TestKeys.EMAIL_LOOKUP_KEY);
+            registry.add("floorlight.security.audit-chain-key", () -> TestKeys.AUDIT_CHAIN_KEY);
+            registry.add("floorlight.demo.accounts-password", () -> TestKeys.DEMO_ACCOUNTS_PASSWORD);
+        };
+    }
+
+    private static String base64(byte[] bytes) {
+        return Base64.getEncoder().encodeToString(bytes);
+    }
+
+    /** Clés tirées au hasard une fois par exécution des tests, partagées par tous les contextes Spring. */
+    public static final class TestKeys {
+
+        public static final KeyPair EC_KEY_PAIR = generateEcKeyPair();
+        public static final String FIELD_ENCRYPTION_KEY = randomKey();
+        public static final String EMAIL_LOOKUP_KEY = randomKey();
+        public static final String AUDIT_CHAIN_KEY = randomKey();
+        public static final String DEMO_ACCOUNTS_PASSWORD = "phrase de passe des tests " + randomKey();
+
+        private TestKeys() {}
+
+        private static String randomKey() {
+            byte[] key = new byte[SECRET_KEY_BYTES];
+            new SecureRandom().nextBytes(key);
+            return base64(key);
+        }
+
+        public static KeyPair generateEcKeyPair() {
+            try {
+                KeyPairGenerator generator = KeyPairGenerator.getInstance("EC");
+                generator.initialize(new ECGenParameterSpec("secp256r1"));
+                return generator.generateKeyPair();
+            } catch (GeneralSecurityException exception) {
+                throw new IllegalStateException(exception);
+            }
+        }
     }
 }

@@ -1,11 +1,11 @@
 /**
- * Module « Noyau partagé » : types communs à tous les modules (montants, devises, erreurs) et filtre du correlation-id.
+ * Module « Noyau partagé » : types communs à tous les modules (erreurs métier, données sensibles,
+ * actions auditables, correlation-id) et briques techniques transverses (chiffrement des champs,
+ * réponses d'erreur au format Problem Details).
  *
- * <p>Exigences : NFR-05. Construit en Phase 1.
+ * <p>Exigences : NFR-05, SEC-03, SEC-07. Construit en Phases 1 et 2.
  *
- * <p>Couches : {@code api} (contrôleurs REST et DTO) → {@code application} (cas d'usage) →
- * {@code domain} (règles métier, sans Spring) ; {@code infrastructure} (JPA, Redis, clients HTTP)
- * → {@code domain}.
+ * <p>Les types du paquet racine forment l'API publique du module, utilisable par tous les autres.
  */
 @ApplicationModule(displayName = "Noyau partagé")
 package tn.esprit.floorlight.shared;

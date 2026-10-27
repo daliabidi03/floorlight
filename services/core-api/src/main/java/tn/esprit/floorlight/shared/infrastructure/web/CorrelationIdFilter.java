@@ -12,6 +12,7 @@ import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import tn.esprit.floorlight.shared.RequestCorrelation;
 
 /**
  * Identifiant de corrélation de bout en bout (NFR-05, ADR-002 D11). Le gateway le crée ; ce filtre
@@ -23,7 +24,7 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class CorrelationIdFilter extends OncePerRequestFilter {
 
     public static final String HEADER = "X-Correlation-Id";
-    public static final String MDC_KEY = "correlationId";
+    public static final String MDC_KEY = RequestCorrelation.MDC_KEY;
 
     /** Lettres, chiffres et tirets uniquement : un identifiant reçu ne peut pas falsifier les logs. */
     private static final Pattern SAFE_IDENTIFIER = Pattern.compile("[A-Za-z0-9-]{1,64}");

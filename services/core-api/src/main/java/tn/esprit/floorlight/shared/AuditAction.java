@@ -1,0 +1,41 @@
+package tn.esprit.floorlight.shared;
+
+/**
+ * Catalogue des opérations importantes inscrites au journal d'audit (SEC-07). Chaque phase y ajoute
+ * les siennes ; le libellé français est affiché dans l'écran « Journal d'audit ».
+ */
+public enum AuditAction {
+    USER_REGISTERED("Inscription"),
+    EMAIL_VERIFIED("E-mail vérifié"),
+    LOGIN_SUCCEEDED("Connexion réussie"),
+    LOGIN_FAILED("Connexion refusée"),
+    ACCOUNT_LOCKED("Compte verrouillé après des échecs"),
+    LOGOUT("Déconnexion"),
+    REFRESH_TOKEN_REUSED("Réutilisation d'un jeton de session (session révoquée)"),
+    PASSWORD_RESET_REQUESTED("Mot de passe oublié"),
+    PASSWORD_RESET_COMPLETED("Mot de passe réinitialisé"),
+    PASSWORD_CHANGED("Mot de passe modifié"),
+    TOTP_ENABLED("Double authentification activée"),
+    TOTP_DISABLED("Double authentification désactivée"),
+    PROFILE_UPDATED("Profil modifié"),
+    ACCOUNT_EXPORTED("Données du compte exportées"),
+    ACCOUNT_DELETED("Compte supprimé"),
+    USER_INVITED("Collaborateur invité"),
+    INVITATION_ACCEPTED("Invitation acceptée"),
+    ROLES_CHANGED("Rôles modifiés"),
+    USER_STATUS_CHANGED("Statut du compte modifié"),
+    USER_UNLOCKED("Compte déverrouillé"),
+    TOTP_RESET_BY_ADMIN("Double authentification réinitialisée par un administrateur"),
+    ACCESS_DENIED("Accès refusé"),
+    AUDIT_VERIFIED("Intégrité du journal vérifiée");
+
+    private final String label;
+
+    AuditAction(String label) {
+        this.label = label;
+    }
+
+    public String label() {
+        return label;
+    }
+}

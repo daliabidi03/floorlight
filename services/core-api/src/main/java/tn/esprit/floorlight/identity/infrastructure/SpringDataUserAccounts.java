@@ -1,0 +1,37 @@
+package tn.esprit.floorlight.identity.infrastructure;
+
+import java.util.UUID;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import tn.esprit.floorlight.identity.domain.Role;
+import tn.esprit.floorlight.identity.domain.UserAccount;
+import tn.esprit.floorlight.identity.domain.UserAccounts;
+import tn.esprit.floorlight.identity.domain.UserSearchCriteria;
+import tn.esprit.floorlight.identity.domain.UserSearchResult;
+
+/**
+ * Implémentation du port {@link UserAccounts} par Spring Data JPA : les méthodes simples sont
+ * générées à partir de leur nom, la recherche est construite par {@link UserSearchSpecification}.
+ * Toutes les requêtes sont paramétrées (aucune concaténation de texte saisi dans du SQL).
+ */
+public interface SpringDataUserAccounts
+        extends JpaRepository<UserAccount, UUID>, JpaSpecificationExecutor<UserAccount>, UserAccounts {
+
+    @Override
+    default UserSearchResult search(UserSearchCriteria criteria, int page, int size) {
+        Page<UserAccount> result = findAll(
+                UserSearchSpecification.matching(criteria),
+                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
+        return new UserSearchResult(result.getContent(), result.getTotalElements());
+    }
+
+    @Override
+    @Query("select count(distinct u) from UserAccount u join u.roleGrants g"
+            + " where u.status = tn.esprit.floorlight.identity.domain.AccountStatus.ACTIVE and g.role = :role")
+    long countActiveWithRole(@Param("role") Role role);
+}
