@@ -131,7 +131,7 @@ Le mode actif est toujours affiché dans l'interface.
 ## 6. Arborescence
 
 ```
-simulateur-salle-marche/                # dossier local ; dépôt GitHub « floorlight »
+simulateur-salle-marche/                # dossier local ; dépôt GitHub privé daliabidi03/floorlight
 ├── CLAUDE.md · PROMPTS.md · README.md · Taskfile.yml · docker-compose.yml · .env.example
 ├── docs/                               # dont decisions/ (ADR)
 ├── libs/

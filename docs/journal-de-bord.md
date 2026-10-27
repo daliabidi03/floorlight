@@ -5,6 +5,18 @@
 
 ---
 
+## 27/10/2026 — Migration du dépôt vers le compte daliabidi03
+
+### Fait
+
+- Dépôt privé **`daliabidi03/floorlight`** créé (description : « Floorlight — simulateur de salle de marché pédagogique, projet intégré ESPRIT 2026-2027 ») ; `origin` pointe dessus ; `main` poussé (seule branche, aucun tag).
+- L'ancien dépôt `MedAlli26/floorlight` n'avait ni secret, ni variable, ni environnement GitHub Actions : rien à recréer. Il n'est **pas supprimé** (à archiver ou supprimer par son propriétaire).
+- GitHub Actions actif sur le nouveau dépôt ; CI relancée et vérifiée.
+- Références mises à jour : `README.md` (clonage), `CLAUDE.md` §6.
+- `CLAUDE.md` : règles d'or 11 à 13 (ordre strict, zéro raccourci, relecture du PDF d'origine à chaque fin de phase).
+
+---
+
 ## 27/10/2026 — Clôture des points ouverts de la Phase 1
 
 ### Fait
@@ -14,7 +26,7 @@
 - **REF-01 ✅** : inscription sur Investopedia Simulator (26/10/2026), 3 captures avec README (`docs/captures/ref-01/`), analyse dans `docs/benchmark.md` §6 (parcours, observations, 7 points forts, 9 points faibles, 12 réponses de Floorlight).
 - **Nom Floorlight** : package Java `tn.esprit.salledemarche` → `tn.esprit.floorlight` (core-api et gateway, `git mv`), titres de `CLAUDE.md` et `docs/02`. Aucune trace de « Halqa » ; conteneurs, images, Grafana, OpenAPI, pyproject et CI déjà nommés Floorlight. « Simulateur de salle de marché » ne reste qu'en description (sous-titre, sur-titre de l'accueil, À propos).
 - `task check` vert après le renommage (130 tests web, 29 core-api, 25 gateway, 52 Python, 32 Playwright, 6 images) ; plateforme redéployée, 12 conteneurs en bonne santé.
-- Dépôt GitHub vérifié : `MedAlli26/floorlight`, **privé**, nom déjà correct.
+- Dépôt GitHub vérifié : `MedAlli26/floorlight`, **privé**, nom déjà correct (migré le 27/10/2026 vers `daliabidi03/floorlight`, voir l'entrée suivante).
 
 ### Prochaine étape
 

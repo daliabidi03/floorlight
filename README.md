@@ -75,7 +75,7 @@ git --version && docker compose version && task --version && node --version && j
 ## 2. Démarrer la plateforme
 
 ```bash
-git clone https://github.com/MedAlli26/floorlight.git
+git clone https://github.com/daliabidi03/floorlight.git
 cd floorlight
 task up
 ```
