@@ -83,12 +83,63 @@ async function mockAdminSession(page: Page): Promise<void> {
       },
     }),
   );
+  await mockMarketData(page);
   await page.route("**/api/v1/me/preferences", async (route) => {
     if (route.request().method() === "PUT") {
       savedPreferences = route.request().postDataJSON() as typeof savedPreferences;
     }
     await route.fulfill({ json: savedPreferences });
   });
+}
+
+/** Extrait du catalogue du moteur de marché, pour l'interface seule (API simulée). */
+const INTERFACE_MARKETS = [
+  {
+    code: "NYSE",
+    name: "New York Stock Exchange",
+    timezone: "America/New_York",
+    sessionState: "OPEN",
+    nextChangeAt: "2099-01-01T00:00:00Z",
+    nextSessionState: "CLOSED",
+    sessions: [{ opens: "MON 09:30", closes: "MON 16:00", preOpenMinutes: 180 }],
+  },
+];
+const INTERFACE_INSTRUMENTS = [
+  {
+    symbol: "KO",
+    name: "Coca-Cola",
+    assetClass: "EQUITY",
+    marketCode: "NYSE",
+    currency: "USD",
+    tickSize: "0.01",
+    lotSize: "1",
+  },
+];
+
+async function mockMarketData(page: Page): Promise<void> {
+  await page.route("**/api/v1/market/markets", (route) =>
+    route.fulfill({ json: INTERFACE_MARKETS }),
+  );
+  await page.route("**/api/v1/market/instruments", (route) =>
+    route.fulfill({ json: INTERFACE_INSTRUMENTS }),
+  );
+}
+
+/**
+ * Relève les erreurs et avertissements de la console du navigateur (règle d'or 16 : une tranche
+ * n'est terminée que si la console reste propre).
+ */
+export function collectConsoleProblems(page: Page): string[] {
+  const problems: string[] = [];
+  page.on("console", (message) => {
+    if (message.type() === "error" || message.type() === "warning") {
+      problems.push(`${message.type()} : ${message.text()}`);
+    }
+  });
+  page.on("pageerror", (error) => {
+    problems.push(`exception : ${error.message}`);
+  });
+  return problems;
 }
 
 /** Connexion réelle avec un compte de démonstration (plateforme démarrée et task seed lancé). */

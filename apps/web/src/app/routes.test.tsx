@@ -2,6 +2,7 @@ import { screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ANONYMOUS_HANDLERS, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
+import { marketHandlers } from "@/test/fake-market";
 import { renderAppAt } from "@/test/render";
 
 import { ALL_SCREENS, AUTHENTICATION_SCREENS, NAVIGATION } from "./navigation";
@@ -40,10 +41,11 @@ describe("navigation de l'application", () => {
   });
 
   it("ouvre la fiche d'un actif depuis son symbole", async () => {
+    stubPlatform({ ...sessionHandlers(fakeAccount()), ...marketHandlers() });
     renderAppAt("/markets/EURUSD");
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Fiche actif" }),
+      await screen.findByRole("heading", { level: 1, name: /Euro \/ Dollar américain/ }),
     ).toBeInTheDocument();
   });
 

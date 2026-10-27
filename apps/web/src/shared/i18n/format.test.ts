@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { formatDateTime, formatMoney, formatNumber, formatPercent } from "./format";
+import {
+  formatDate,
+  formatDateTime,
+  formatMoney,
+  formatNumber,
+  formatPercent,
+  formatRate,
+} from "./format";
 
 // Intl insère des espaces insécables (U+00A0 et U+202F) : on les normalise pour comparer.
 function normalizeSpaces(text: string): string {
@@ -32,5 +39,14 @@ describe("formatage fr-FR", () => {
 
     expect(formatDateTime(utcInstant, "Africa/Tunis")).toBe("26/10/2026 14:05");
     expect(formatDateTime(utcInstant, "UTC")).toBe("26/10/2026 13:05");
+  });
+
+  it("formate une date seule sans la décaler d'un jour, quel que soit le fuseau", () => {
+    expect(formatDate("2035-11-15")).toBe("15/11/2035");
+  });
+
+  it("formate un taux sans signe, avec deux décimales", () => {
+    expect(normalizeSpaces(formatRate("0.0425"))).toBe("4,25 %");
+    expect(normalizeSpaces(formatRate(0.03))).toBe("3,00 %");
   });
 });

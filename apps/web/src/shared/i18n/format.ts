@@ -59,3 +59,21 @@ export function formatTime(value: Date, timeZone?: string): string {
     ...(timeZone === undefined ? {} : { timeZone }),
   }).format(value);
 }
+
+/** Date seule → « 15/11/2035 ». Une date sans heure (« 2035-11-15 ») reste ce jour-là partout. */
+export function formatDate(value: Date | string): string {
+  const isDateOnly = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+  return new Intl.DateTimeFormat(LOCALE, {
+    dateStyle: "short",
+    ...(isDateOnly ? { timeZone: "UTC" } : {}),
+  }).format(typeof value === "string" ? new Date(value) : value);
+}
+
+/** Taux (coupon, taux directeur) : 0.0425 → « 4,25 % », sans signe : ce n'est pas une variation. */
+export function formatRate(ratio: Numeric, fractionDigits = 2): string {
+  return new Intl.NumberFormat(LOCALE, {
+    style: "percent",
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(toNumber(ratio));
+}

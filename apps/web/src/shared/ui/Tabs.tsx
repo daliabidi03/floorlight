@@ -14,16 +14,22 @@ interface TabsProps {
   defaultValue?: string;
 }
 
-/** Onglets accessibles au clavier (flèches gauche / droite) grâce à Radix. */
+/**
+ * Onglets accessibles au clavier (flèches gauche / droite) grâce à Radix. Sur un écran étroit, la
+ * rangée d'onglets défile horizontalement dans sa propre zone : la page ne s'élargit jamais.
+ */
 export function Tabs({ label, items, defaultValue }: TabsProps) {
   return (
-    <RadixTabs.Root defaultValue={defaultValue ?? items[0]?.value}>
-      <RadixTabs.List aria-label={label} className="flex gap-1 border-b border-border">
+    <RadixTabs.Root defaultValue={defaultValue ?? items[0]?.value} className="min-w-0">
+      <RadixTabs.List
+        aria-label={label}
+        className="flex gap-1 overflow-x-auto border-b border-border"
+      >
         {items.map((item) => (
           <RadixTabs.Trigger
             key={item.value}
             value={item.value}
-            className="-mb-px min-h-10 border-b-2 border-transparent px-4 text-sm text-text-muted hover:text-text data-[state=active]:border-accent data-[state=active]:text-text"
+            className="-mb-px min-h-10 shrink-0 border-b-2 border-transparent px-4 text-sm whitespace-nowrap text-text-muted hover:text-text data-[state=active]:border-accent data-[state=active]:text-text"
           >
             {item.label}
           </RadixTabs.Trigger>

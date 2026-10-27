@@ -1,14 +1,22 @@
 import { UserMenu } from "@/features/auth/components/UserMenu";
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+import { InstrumentSearch } from "@/features/markets/components/InstrumentSearch";
 
 import { PreferencesMenu } from "./PreferencesMenu";
 import { SessionClock } from "./SessionClock";
 
-/** Barre du haut : horloge de séance à gauche, préférences et compte à droite (docs/02 §7). */
+/**
+ * Barre du haut (docs/02 §7) : horloge de séance et état des marchés à gauche ; recherche d'actif
+ * (Ctrl+K), préférences et compte à droite. Tient sans débordement dès 320 px de large.
+ */
 export function TopBar() {
+  const { hasPermission } = useCurrentUser();
+  const canReadMarkets = hasPermission("market:read");
   return (
-    <header className="flex h-14 items-center justify-between gap-4 border-b border-border bg-surface-1 px-4 lg:px-6">
-      <SessionClock />
-      <div className="flex items-center gap-1">
+    <header className="flex h-14 min-w-0 items-center justify-between gap-2 border-b border-border bg-surface-1 px-2 sm:px-4 lg:px-6">
+      <SessionClock canReadMarkets={canReadMarkets} />
+      <div className="flex shrink-0 items-center gap-1">
+        {canReadMarkets && <InstrumentSearch />}
         <PreferencesMenu />
         <UserMenu />
       </div>

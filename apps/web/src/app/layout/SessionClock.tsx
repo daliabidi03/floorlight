@@ -1,17 +1,19 @@
 import { Clock } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { MarketsStatusMenu } from "@/features/markets/components/MarketsStatusMenu";
 import { formatTime } from "@/shared/i18n/format";
+import { usePreferencesStore } from "@/shared/lib/preferences-store";
 
 const ONE_SECOND_MS = 1000;
 
 /**
- * Horloge de séance (docs/02 §4) : heure locale, état du marché et mode des données.
- * L'état du marché et le mode arrivent avec le moteur de marché (Phase 3) : en attendant,
- * l'horloge le dit clairement au lieu d'afficher une valeur inventée.
+ * Horloge de séance (docs/02 §4) : heure dans le fuseau de l'utilisateur et état des places de
+ * cotation, calculé par le moteur de marché. Le mode des données s'y ajoute avec les prix.
  */
-export function SessionClock() {
+export function SessionClock({ canReadMarkets }: { canReadMarkets: boolean }) {
   const [now, setNow] = useState(() => new Date());
+  const timezone = usePreferencesStore((state) => state.timezone);
 
   useEffect(() => {
     const timer = window.setInterval(() => {
@@ -23,15 +25,12 @@ export function SessionClock() {
   }, []);
 
   return (
-    <div role="group" aria-label="Horloge de séance" className="flex items-center gap-3 text-sm">
-      <Clock size={16} aria-hidden="true" className="text-text-muted" />
-      <time dateTime={now.toISOString()} className="font-numeric text-text">
-        {formatTime(now)}
+    <div role="group" aria-label="Horloge de séance" className="flex min-w-0 items-center gap-2">
+      <Clock size={16} aria-hidden="true" className="hidden shrink-0 text-text-muted sm:block" />
+      <time dateTime={now.toISOString()} className="font-numeric text-sm text-text">
+        {formatTime(now, timezone)}
       </time>
-      <span className="text-text-muted">Marché : non connecté</span>
-      <span className="hidden text-text-muted md:inline">
-        Données : moteur de marché en Phase 3
-      </span>
+      {canReadMarkets && <MarketsStatusMenu />}
     </div>
   );
 }

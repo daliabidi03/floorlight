@@ -9,6 +9,7 @@ const VIEWPORTS = [
   { name: "bureau", width: 1280, height: 800 },
   { name: "tablette", width: 768, height: 1024 },
   { name: "mobile", width: 390, height: 844 },
+  { name: "petit mobile", width: 320, height: 640 },
 ];
 
 const PAGES = [
@@ -16,6 +17,7 @@ const PAGES = [
   "/login",
   "/register",
   "/dashboard",
+  "/markets",
   "/profile",
   "/admin/users",
   "/admin/audit-log",

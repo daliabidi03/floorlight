@@ -9,6 +9,7 @@ import { AppShell } from "./layout/AppShell";
 import { PublicLayout } from "./layout/PublicLayout";
 import { ALL_SCREENS, type Screen } from "./navigation";
 import { NotFoundPage } from "./NotFoundPage";
+import { PageLoading } from "./PageLoading";
 import { PlannedScreen } from "./PlannedScreen";
 import { RouteErrorPage } from "./RouteErrorPage";
 
@@ -19,6 +20,9 @@ type ScreenLoader = () => Promise<ComponentType>;
  * séparé, téléchargé seulement quand on l'ouvre. Tous les autres affichent <PlannedScreen>.
  */
 const BUILT_SCREENS: Record<string, ScreenLoader> = {
+  "/markets": async () => (await import("@/features/markets/components/MarketsPage")).MarketsPage,
+  "/markets/:symbol": async () =>
+    (await import("@/features/markets/components/InstrumentPage")).InstrumentPage,
   "/admin/supervision": async () =>
     (await import("@/features/admin/components/SupervisionPage")).SupervisionPage,
   "/admin/users": async () => (await import("@/features/admin/components/UsersPage")).UsersPage,
@@ -72,6 +76,7 @@ function screenRoute(screen: Screen): RouteObject {
 export const ROUTES: RouteObject[] = [
   {
     errorElement: <RouteErrorPage />,
+    hydrateFallbackElement: <PageLoading />,
     children: [
       {
         element: <PublicLayout />,
