@@ -36,10 +36,209 @@
           }
         }
       }
+    },
+    "/api/v1/market/access": {
+      "get": {
+        "tags": [
+          "Accès"
+        ],
+        "summary": "Ce que le service sait de l'appelant : utilisateur, rôles, permissions",
+        "operationId": "getMarketEngineAccess",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccessResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
     "schemas": {
+      "AccessResponse": {
+        "properties": {
+          "service": {
+            "type": "string",
+            "title": "Service",
+            "examples": [
+              "market-engine"
+            ]
+          },
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Userid",
+            "description": "Identifiant de l'utilisateur (revendication sub du jeton)"
+          },
+          "roles": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Roles",
+            "description": "Rôles, triés",
+            "examples": [
+              [
+                "TRADER"
+              ]
+            ]
+          },
+          "permissions": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Permissions",
+            "description": "Permissions accordées par ces rôles, triées",
+            "examples": [
+              [
+                "market:read",
+                "order:place"
+              ]
+            ]
+          },
+          "accountType": {
+            "$ref": "#/components/schemas/AccountType",
+            "description": "Collaborateur interne ou client (CTX-01)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "service",
+          "userId",
+          "roles",
+          "permissions",
+          "accountType"
+        ],
+        "title": "AccessResponse",
+        "description": "Ce que le service a lu dans le jeton d'accès de l'appelant, après l'avoir vérifié."
+      },
+      "AccountType": {
+        "type": "string",
+        "enum": [
+          "COLLABORATOR",
+          "CLIENT"
+        ],
+        "title": "AccountType",
+        "description": "Type de compte (CTX-01) : collaborateur interne ou client de l'expert financier."
+      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -91,6 +290,14 @@
           "checks"
         ],
         "title": "HealthResponse"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "description": "Jeton d'accès émis par core-api (ES256, valable 15 minutes).",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
       }
     }
   }
