@@ -96,6 +96,10 @@ Ajoutées en Phase 3 (ADR-007), dans `market-engine` :
 
 Pour les tests : **testcontainers 4.15.0** (PostgreSQL et Redis réels) et **hypothesis 6.170.12** (tests de propriétés des modèles).
 
+Dans `core-api` : `spring-boot-starter-data-redis` (Lettuce **7.5.2**) pour l'abonnement aux cotations, et `spring-boot-starter-websocket` (Spring WebSocket **7.0.10**) pour STOMP. Les deux sont gérés par Boot 4.1.2.
+
+Dans `apps/web` : **`@stomp/stompjs` 7.5.0**, le client STOMP du navigateur.
+
 ### Frontend (`apps/web`)
 
 | Domaine | Paquets |

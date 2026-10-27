@@ -14,7 +14,7 @@ La phase est construite en **7 tranches verticales** (règle d'or 14). Chaque tr
 | Tranche | Contenu | Statut |
 |---|---|---|
 | 1 | Instruments, places de cotation, horaires, écran Marchés, recherche Ctrl+K | ✅ |
-| 2 | Prix en temps réel : modèles, Redis, core-api, WebSocket authentifié | à faire |
+| 2 | Prix en temps réel : modèles, Redis, core-api, WebSocket authentifié | ✅ |
 | 3 | Bougies, historique, Rejeu, Fiche actif avec graphique | à faire |
 | 4 | Analyse technique | à faire |
 | 5 | Fondamentaux, actualités, macroéconomie | à faire |
@@ -128,9 +128,128 @@ Le serveur calcule l'état et le prochain changement ; l'interface les affiche d
 - Elle montre l'heure dans le fuseau de l'utilisateur et le nombre de places en séance. Un menu détaille chaque place et son prochain changement.
 - Elle tient dès 320 px : la correction du problème ouvert n° 7 est vérifiée sur tous les écrans par `e2e/responsive.spec.ts`.
 
+## D5 — Le mode Simulé : modèles et fil des prix (tranche 2)
+
+**Un seul fil des prix, dans son propre conteneur.**
+
+- `market-feed` utilise la même image que market-engine, avec une autre commande.
+- Il génère tous les prix à chaque tick (1 seconde par défaut, de 250 ms à 10 s, ADM-06).
+- L'API reste disponible pendant les calculs, et un seul fil publie, même si l'API est démarrée plusieurs fois.
+
+**Modèles** (fiches F-MKT-01 à F-MKT-06) :
+
+| Classe | Modèle | Pourquoi |
+|---|---|---|
+| Actions | Merton (GBM et sauts) : dérive 6 %/an, volatilité réalisée sur 1 an, 0,5 saut par an de −4 % ± 6 % | des krachs possibles, comme sur un vrai marché |
+| Devises | GBM sans dérive | aucune tendance attendue d'une devise contre l'autre |
+| Matières premières | Ornstein-Uhlenbeck sur le log du prix (Schwartz à un facteur) | le prix revient vers un niveau de long terme (coûts de production) |
+| Obligations | courbe de Nelson-Siegel de leur devise, dont les 3 facteurs suivent un Vasicek ; écart de crédit par émetteur | un seul mouvement de taux fait bouger toutes les obligations de la devise de façon cohérente |
+
+**Chocs.**
+
+- Ils sont corrélés par Cholesky sur 22 facteurs : 16 instruments et 3 facteurs par courbe.
+- Corrélations par défaut :
+  - ordres de grandeur pédagogiques, réunis dans `correlation_defaults.py` ;
+  - rétrécies vers l'indépendance si elles sont incohérentes ;
+  - remplacées par une estimation sur l'historique en tranche 3.
+
+**Temps de séance.** Une volatilité annuelle s'étale sur 252 jours de séance (F-MKT-07). Un instrument dont la place est fermée ne bouge pas.
+
+**Calcul et arrondi.**
+
+- Le calcul se fait en `float`, ce qui est permis pour un modèle statistique (CLAUDE.md §9).
+- La cotation publiée est un `Decimal` arrondi au pas, HALF_EVEN (F-MKT-09).
+
+**Reprise.**
+
+- Au démarrage, le fil reprend le dernier prix publié s'il existe. Sinon, il part du prix de référence du catalogue (D1).
+- Il publie une cotation initiale pour chaque instrument : une place fermée a donc un dernier prix connu dès le premier affichage.
+
+**Reproductibilité.** La graine (`SIMULATION_SEED`) est facultative. Fixée, deux lancements donnent les mêmes prix.
+
+**Horaires de séance imposés par la configuration.**
+
+- `MARKET_SESSION_HOURS=ignored` ouvre le marché 24 h/24. Cette variable prime sur le réglage de l'administrateur (tranche 7).
+- La CI l'utilise pour mesurer la latence quel que soit le jour.
+- L'interface le signale.
+
+## D6 — Messages Redis et relais de core-api (tranche 2)
+
+**Messages publiés par le fil** (ADR-002 D5) :
+
+- canal `market.ticks.<SYMBOLE>` et clé `quote:latest:<SYMBOLE>` : JSON versionné (`schemaVersion: 1`), montants en texte, horodatage UTC ;
+- canal `market.status` et clé `market:status` : mode, horaires, cadence et battement de cœur toutes les 5 s.
+- Sans battement de cœur depuis 30 s, le fil est déclaré arrêté. L'interface affiche alors « Prix figés ».
+
+**core-api.**
+
+- Il s'abonne aux deux canaux. Chaque message devient un événement interne du domaine (`QuoteReceived`), traité par la couche application : les règles de couches interdisent à l'infrastructure d'appeler l'application.
+- Il garde la dernière cotation de chaque instrument (cache en mémoire). Au démarrage, il relit `quote:latest:*` par `SCAN`.
+- Il pousse vers `/topic/quotes/<SYMBOLE>` au plus 4 fois par seconde et par symbole. Une cotation arrivée trop tôt est différée, et seule la plus récente part.
+
+**Ordre des cotations.**
+
+- Une cotation est plus récente si elle a été générée plus tard, ou au même instant avec un numéro plus grand.
+- L'heure prime : si le fil redémarre sans ses dernières cotations (Redis vidé), ses numéros repartent de zéro, mais ses heures avancent.
+- La règle est la même dans core-api et dans le navigateur.
+
+**Même forme partout.**
+
+- Les messages WebSocket ont la même forme que `GET /api/v1/quotes`, vérifiée par un test.
+- L'interface n'a qu'un type, généré depuis OpenAPI.
+
+**Mesure de la latence (NFR-01).**
+
+- Côté serveur : `floorlight.quotes.delivery` (Prometheus), délai entre la génération et l'envoi au navigateur.
+- Bout à bout : `e2e/realtime.spec.ts` mesure dans le navigateur le délai jusqu'à l'affichage. Relevé le 27/10/2026 sur la plateforme locale : **14 à 28 ms**, pour un objectif de moins de 1 000 ms.
+
+## D7 — WebSocket sécurisé (SEC-06, tranche 2)
+
+Précise ADR-002 D4.
+
+**Poignée de main.**
+
+- `/ws` passe par Nginx, puis par le gateway (rate limiting), puis par core-api.
+- Elle est publique au niveau HTTP : le navigateur ne peut pas ajouter d'en-tête `Authorization` à la poignée de main, et un jeton dans l'URL finirait dans les logs.
+- L'origine est limitée aux origines de l'interface (`CORS_ALLOWED_ORIGINS`).
+
+**CONNECT.** Le jeton d'accès arrive dans l'en-tête de la trame. Il est vérifié par le même décodeur que l'API REST : ES256, émetteur, audience, dates.
+
+**SUBSCRIBE.** Liste fermée de destinations (`StompDestinationPolicy`) :
+
+- `/topic/quotes/<SYMBOLE>` et `/topic/market-status` exigent `market:read` ;
+- `/user/queue/<nom>` est ouvert à tout utilisateur connecté, qui ne reçoit que ses propres messages ;
+- toute autre destination est refusée.
+
+**SEND.** Refusé : l'interface ne fait que recevoir.
+
+**Refus.**
+
+- Trame ERROR avec la raison en français, puis connexion fermée.
+- Le refus est journalisé, sans donnée personnelle.
+
+**Expiration.**
+
+- Une connexion dont le jeton a expiré est fermée (vérification toutes les 15 s).
+- L'interface se reconnecte 30 s avant l'expiration, avec un jeton renouvelé : il n'y a aucune coupure visible.
+
+**Limites.** Messages de 16 Kio au plus, battement de cœur STOMP toutes les 10 s.
+
+**Preuves.** `QuoteWebSocketIntegrationTest` (9 cas, vrai client STOMP sur un vrai port) :
+
+- sans jeton, jeton falsifié ou expiré : refus ;
+- permission absente, destination inconnue ou SEND : refus ;
+- connexion fermée à l'expiration ;
+- origine étrangère : refus ;
+- cas nominal : la cotation est reçue.
+
+`StompDestinationPolicyTest` couvre aussi les chemins piégés.
+
 ---
 
 ## Conséquences
 
 - Le moteur de marché lit désormais sa base. Ses tests d'intégration utilisent un vrai PostgreSQL (Testcontainers), avec le même rôle et les mêmes migrations qu'en production.
 - Un instrument n'est jamais créé à la main en base : on l'ajoute par une migration, puis par l'administration en tranche 7.
+- Le broker STOMP reste en mémoire dans core-api (ADR-002 D12). Démarrer plusieurs core-api demanderait un relais (RabbitMQ), hors périmètre.
+- Le mode Simulé ne connaît pas les jours fériés (D2) : le fil continue un 25 décembre.

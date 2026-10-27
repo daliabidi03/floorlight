@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 13 |
-| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 13 |
-| ⬜ à faire | 124 |
+| ✅ fait et testé | 14 |
+| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 14 |
+| ⬜ à faire | 122 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -40,7 +40,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 |---|---|---|---|---|---|---|
 | **OBJ-01** | Créer une expérience interactive et pédagogique pour que les nouveaux utilisateurs apprennent… (via FOR-*, UI-01, CTX-02, EXT-08) | P6 | transverse | voir les exigences liées | — | ⬜ |
 | **OBJ-02** | S'exercer à la négociation d'actifs financiers : actions, obligations, matières premières et… (via TRD-01 à TRD-05) | P4 | transverse | voir les exigences liées | — | ⬜ |
-| **OBJ-03** | Informations en temps réel : cotations, graphiques et actualités (via UI-06, UI-07) | P3 | transverse | voir les exigences liées | — | ⬜ |
+| **OBJ-03** | Informations en temps réel : cotations, graphiques et actualités (via UI-06, UI-07) | P3 | transverse | voir les exigences liées | cotations en direct ✅ (tranche 2) · graphiques (tranche 3) · actualités (tranche 5) | 🟨 |
 | **OBJ-04** | Construire et gérer un portefeuille virtuel (via TRD-04, UI-03) | P4 | transverse | voir les exigences liées | — | ⬜ |
 | **OBJ-05** | Outils d'analyse technique et fondamentale (via ANA-01, ANA-02) | P5 · P3 | transverse | voir les exigences liées | — | ⬜ |
 | **OBJ-06** | Évaluation et gestion des risques avant et après les transactions (via RSK-01 à RSK-04) | P4 | transverse | voir les exigences liées | — | ⬜ |
@@ -58,7 +58,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **UI-03** | Suivi du portefeuille virtuel de chaque utilisateur | P4 | core-api `portfolio` | Portefeuilles · Tableau de bord | — | ⬜ |
 | **UI-04** | Affichage des positions ouvertes et fermées | P4 | core-api `portfolio` | Portefeuilles › positions ouvertes / fermées | — | ⬜ |
 | **UI-05** | Affichage des performances du portefeuille | P4 | core-api `portfolio` · market-engine | Portefeuilles › Performance | — | ⬜ |
-| **UI-06** | Accès à des informations économiques et financières en temps réel | P3 | market-engine · core-api `market` | Marchés · Fiche actif · TickerBand · `GET /api/v1/market/markets`, `/instruments`, `/instruments/{symbol}` | tranche 1 : catalogue, 6 places et leur état (heure d'été comprise), recherche Ctrl+K — `test_trading_session.py`, `test_catalogue_api.py` (PostgreSQL réel), `MarketsPage.test.tsx`, `InstrumentSearch.test.tsx`, `e2e/markets.spec.ts` (plateforme réelle) · à venir : cotations en direct (tranche 2), actualités et macroéconomie (tranche 5) | 🟨 |
+| **UI-06** | Accès à des informations économiques et financières en temps réel | P3 | market-engine (`market-feed`) · core-api `market` | Marchés · Fiche actif · bandeau des cotations · `GET /api/v1/quotes` · STOMP `/topic/quotes/{symbol}`, `/topic/market-status` · `GET /api/v1/market/status` | tranche 1 : catalogue, places et états (`test_catalogue_api.py`, `e2e/markets.spec.ts`) · **tranche 2 : cotations en direct** — modèles F-MKT-01 à 10 (`test_price_models.py`, `test_bond_pricing.py`, `test_market_simulator.py`, `test_price_feed.py`), publication Redis (`test_price_feed_integration.py`), relais et débit limité (`QuoteRestIntegrationTest`, `QuoteThrottleTest`), WebSocket (`QuoteWebSocketIntegrationTest`), interface (`TickerBand.test.tsx`, `MarketsLive.test.tsx`), parcours réel `e2e/realtime.spec.ts` · à venir : actualités et macroéconomie (tranche 5) | 🟨 |
 | **UI-07** | Visualisation graphique des données financières | P3 | market-engine | Fiche actif (PriceChart) | — | ⬜ |
 | **UI-08** | Affichage des indicateurs de performance et de risque | P4 | core-api `risk` | Tableau de bord · Portefeuilles › Risque | — | ⬜ |
 | **UI-09** | Espace pour consulter les résultats des simulations et des analyses des modèles d'IA | P5 · P7 | market-engine · ai-service · risk-lab | Mes analyses | — | ⬜ |
@@ -182,13 +182,13 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
-| **SEC-00** | La sécurité des données des utilisateurs est une priorité | P2 | transverse | — | SEC-01, 02, 03, 05, 07 ✅ ; reste SEC-04 (données financières, P4) et les événements WebSocket de SEC-06 (P3) · ADR-005 | 🟨 |
+| **SEC-00** | La sécurité des données des utilisateurs est une priorité | P2 | transverse | — | SEC-01, 02, 03, 05, 06, 07 ✅ (SEC-06 complétée en P3 : événements WebSocket) ; reste SEC-04 (données financières, P4) · ADR-005, ADR-007 D7 | 🟨 |
 | **SEC-01** | Authentification sécurisée des comptes | P2 | core-api `identity` · gateway | Connexion · Inscription · Vérification d'e-mail · Mot de passe oublié · Profil › 2FA · `/api/v1/auth/*` | `RegistrationAndSessionIntegrationTest` (inscription, vérification, cookie HttpOnly/Secure/Strict, rotation, réutilisation détectée, déconnexion) · `BruteForceProtectionIntegrationTest` · `TotpIntegrationTest` + `TotpTest` (RFC 6238) · `PasswordResetIntegrationTest` · `PasswordPolicyTest` · gateway `GatewaySecurityTest` · `LoginPage.test.tsx`, `RegisterPage.test.tsx` · `e2e/identity.spec.ts` (parcours réel avec Mailpit) · captures `docs/captures/phase-2/` | ✅ |
 | **SEC-02** | Gestion des rôles et des autorisations | P2 | core-api `identity` · tous les services | Admin › Utilisateurs & rôles (onglet Rôles et permissions) · `@PreAuthorize` · `require_permission` | 4 rôles, 25 permissions fines (V3) · `AccessControlMatrixIntegrationTest` (71 cas : chaque rôle × chaque zone protégée) · services Python : `test_access.py`, `test_route_protection.py` · `access-control.test.tsx` · `RolesMatrix` | ✅ |
 | **SEC-03** | Chiffrement des données sensibles | P2 | core-api `identity`, `shared` | — | HTTPS local (port 5443, certificat autosigné) · Argon2id · AES-256-GCM par convertisseur JPA (`AesGcmFieldCipherTest`, `SensitiveDataIntegrationTest`) · clés générées par `task env`, jamais dans git | ✅ |
 | **SEC-04** | Gestion sécurisée des données financières | P2 | core-api `trading`, `portfolio` | Trader | fondations : fonction d'ajout seul réutilisable (`reject_append_only_change`, V4), verrou pessimiste (rafraîchissement) · ordres, idempotence et montants en P4 | 🟨 |
 | **SEC-05** | Protection des données utilisateurs | P2 | core-api `identity` | Profil › Mes données · `GET /api/v1/me/export` · `POST /api/v1/me/deletion` | e-mail chiffré et pseudonyme seulement · export JSON et suppression (`AccountLifecycleIntegrationTest`, `ProfilePage.test.tsx`) · aucune donnée personnelle dans les logs ni le journal d'audit (`SensitiveDataIntegrationTest`) | ✅ |
-| **SEC-06** | Sécurisation des accès aux différentes fonctionnalités | P2 | gateway · tous les services | — | gateway : JWT, routes publiques explicites, rate limiting Redis (`GatewaySecurityTest`, `GatewayRateLimitTest`, 82 tests) · core-api : `AccessTokenSecurityIntegrationTest` (expiré, falsifié, alg none, HS256), `InjectionIntegrationTest` · services Python protégés par défaut · validation (Bean Validation, Pydantic, zod) · reste : événements WebSocket (STOMP CONNECT, P3) | 🟨 |
+| **SEC-06** | Sécurisation des accès aux différentes fonctionnalités | P2 · P3 | gateway · tous les services | — | gateway : JWT, routes publiques explicites, rate limiting Redis (`GatewaySecurityTest`, `GatewayRateLimitTest`) · core-api : `AccessTokenSecurityIntegrationTest`, `InjectionIntegrationTest` · **événements WebSocket (P3)** : jeton vérifié sur STOMP CONNECT, abonnements par permission sur liste fermée, SEND refusé, origine contrôlée, connexion fermée à l'expiration du jeton (`QuoteWebSocketIntegrationTest` 9 cas, `StompDestinationPolicyTest`, ADR-007 D7) · services Python protégés par défaut, `market:read` sur le catalogue et l'état du marché (`test_catalogue_api.py`) · validation (Bean Validation, Pydantic, zod) | ✅ |
 | **SEC-07** | Traçabilité des opérations importantes | P2 | core-api `audit` | Admin › Journal d'audit · `GET /api/v1/admin/audit-logs` · `POST …/verification` | `AuditTrailIntegrationTest` (ajout seul imposé par la base, même transaction, 16 écritures simultanées, ligne modifiée ou supprimée détectée trigger contourné) · `AuditChainTest` (HMAC calculé à la main), `AuditChainVerifierTest` · `AuditLogPage.test.tsx` · capture `journal-audit-verifie.png` | ✅ |
 
 ### 10. Administration et gestion
@@ -232,7 +232,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
-| **NFR-01** | Performance | P4 · P3 | transverse | — | — | ⬜ |
+| **NFR-01** | Performance | P3 · P4 | transverse | — | prix affiché moins d'1 s après sa génération : **mesuré dans le navigateur, 14 à 28 ms** (`e2e/realtime.spec.ts`, plateforme réelle, CI) ; métrique `floorlight.quotes.delivery` · à venir : API p95 < 300 ms (P4), jobs asynchrones (P5) | 🟨 |
 | **NFR-02** | Accessibilité | P12 (continu) | web | tous les écrans | axe-core WCAG 2.2 AA (`e2e/design-system.spec.ts`, `e2e/navigation.spec.ts`, `e2e/identity.spec.ts` : connexion, inscription, profil, utilisateurs, journal d'audit) · navigation clavier · variantes `--*-text` ≥ 4,5:1 (`semantic-text-colors.test.ts`) · à refaire sur chaque nouvel écran | 🟨 |
 | **NFR-03** | Responsive | P1 · P3 | web | tous les écrans | `e2e/responsive.spec.ts` (1280, 768, 390 et 320 px : aucun défilement horizontal, Marchés compris) · barre latérale repliée < 1024 px · barre du haut compacte (ADR-007 D4) | ✅ |
 | **NFR-04** | Thèmes | P1 | web `styles/tokens.css` | Profil · page /design | `src/styles/tokens.test.ts` (contrastes WCAG des 4 variantes) · `src/styles/semantic-text-colors.test.ts` (aucune couleur de base sur du texte) · `e2e/design-system.spec.ts` (4 variantes + axe) · `docs/captures/phase-1/design-*.png` | ✅ |

@@ -26,6 +26,30 @@ Plan en 7 tranches verticales (ADR-007).
   - `e2e/markets.spec.ts` sur la plateforme réelle : nominal, vide, erreur, axe-core, console sans erreur ni avertissement ;
   - responsive à 320 px sur tous les écrans.
 
+### Fait — tranche 2 : prix en temps réel
+
+- **Conteneur `market-feed`** : un worker de market-engine (même image, autre commande).
+  - Modèles F-MKT-01 à 10 : GBM, Merton, Ornstein-Uhlenbeck sur le log du prix, courbes de Nelson-Siegel ajustées sur les taux réels du 26-27/10/2026 avec des facteurs de Vasicek, prix des obligations, chocs corrélés par Cholesky, temps de séance, volume, arrondi au pas.
+  - Publication Redis à chaque tick ; reprise après redémarrage ; graine facultative.
+  - Horaires de séance imposables par la configuration (`MARKET_SESSION_HOURS=ignored`, utilisé par la CI).
+- **market-engine** : migration `0003` (réglages du moteur, paramètres par instrument, courbes, dynamique des courbes) et `GET /status` (mode, battement de cœur).
+- **core-api, module `market`**
+  - abonnement Redis, cache des dernières cotations relues au démarrage ;
+  - débit limité à 4 messages par seconde et par symbole ;
+  - `GET /api/v1/quotes` ;
+  - mesure `floorlight.quotes.delivery`.
+- **WebSocket STOMP sécurisé (SEC-06 complétée)**
+  - jeton vérifié sur CONNECT ;
+  - abonnements par permission sur une liste fermée, SEND refusé ;
+  - origine contrôlée, connexion fermée à l'expiration du jeton.
+- **Web**
+  - client STOMP unique : reconnexion, renouvellement du jeton 30 s avant l'expiration ;
+  - bandeau des cotations (pause au clavier, immobile si l'utilisateur réduit les animations) ;
+  - flash des prix, dernier cours et variation dans l'écran Marchés ;
+  - carte « Cotation » de la fiche actif ;
+  - badge de mode (Simulé, Rejeu, Réel différé, Prix figés) mis à jour en direct.
+- **NFR-01 mesuré** dans le navigateur, sur la plateforme réelle : **14 à 28 ms** entre la génération d'un prix et son affichage, pour un objectif de moins de 1 000 ms (`e2e/realtime.spec.ts`).
+
 ### Problèmes rencontrés et corrigés (chacun couvert par un test)
 
 | Problème | Cause | Correction |
@@ -37,6 +61,10 @@ Plan en 7 tranches verticales (ADR-007).
 | Nom accessible du bouton « Marchés » différent du texte visible (axe : `label-content-name-mismatch`) | `aria-label` distinct du texte | texte visible inclus dans le nom (WCAG 2.5.3) |
 | `/markets` et `/admin/supervision` débordaient à 390 et 320 px | onglets sur une seule ligne ; cartes sans `min-w-0` pendant le chargement | rangée d'onglets défilante, cartes rétrécissables |
 | Popovers Radix en erreur dans les tests | jsdom ne fournit pas `ResizeObserver` | observateur vide dans `src/test/setup.ts` |
+| Le WebSocket ne s'ouvrait pas (`wss://…/ws` : 301) | règle Nginx `location /ws/` : `/ws` était redirigé vers `/ws/`, ce qu'un WebSocket ne suit pas | `location = /ws` ; prouvé par `e2e/realtime.spec.ts` sur la plateforme réelle |
+| Après un redémarrage du fil sans Redis, ses cotations auraient été ignorées | ordre fondé sur la séquence seule, qui repart de zéro | heure de génération d'abord, puis séquence, côté serveur et navigateur (`QuoteTest`, `quote-store.test.ts`) |
+| Symbole mal formé sur `/api/v1/quotes/{symbol}` : 500 au lieu de 400 | `@Validated` lève une exception non traitée | validation intégrée de Spring MVC (400 `VALIDATION_FAILED`, `QuoteRestIntegrationTest`) |
+| Un instrument dont la place est fermée n'avait aucun prix | le fil ne publiait que les instruments en séance | cotation initiale de chaque instrument au démarrage (`test_price_feed.py`) |
 
 ### Problèmes ouverts
 

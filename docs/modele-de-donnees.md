@@ -482,7 +482,7 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `fundamentals` | données fondamentales par instrument, source et date | ANA-02 |
 | `yield_curves` | paramètres Nelson-Siegel par date | EXT-06, RSK-02 |
 | `engine_settings` | mode actif, vitesse du rejeu | ADM-06 |
-| `simulation_parameters` · `correlation_matrices` | paramètres GBM, Merton, Vasicek ; matrice de corrélation (Cholesky) | ADM-06 |
+| `simulation_parameters` · `curve_parameters` · `correlation_matrices` | modèle et paramètres de chaque instrument (GBM, Merton, retour à la moyenne, courbe) ; dynamique de Vasicek des courbes ; matrice de corrélation estimée (tranche 3) | ADM-06 |
 | `execution_parameters` | spread, frais, slippage, liquidité — versionnés | TRD-02, ADR-002 D7 |
 | `market_scenarios` | krach, hausse des taux, bulle, flash crash, crise de liquidité, rejeu de crise | FOR-05, ADM-10, EXT-01 |
 | `news_articles` | titre, source, date, lien — **jamais le texte intégral** | UI-06, CLAUDE.md §10 |
@@ -560,29 +560,38 @@ erDiagram
         date as_of
     }
     yield_curves {
-        uuid id PK
-        text currency
-        date curve_date
-        numeric beta0
-        numeric beta1
-        numeric beta2
-        numeric tau
+        text currency PK
+        date curve_date PK
+        float level "beta0"
+        float slope "beta1"
+        float curvature "beta2"
+        float decay_time "tau"
+        text source "Trésor US, BCE, date"
     }
     engine_settings {
-        int id PK "ligne unique"
+        smallint id PK "ligne unique (id = 1)"
         text mode "SIMULATED, HISTORICAL_REPLAY, REAL_DELAYED"
+        int tick_interval_ms "250 à 10 000"
+        bool is_session_schedule_enforced
         int replay_speed "1 à 1000"
-        int tick_interval_ms
+        date replay_start_date
+        int version
         uuid updated_by
         timestamptz updated_at
     }
     simulation_parameters {
-        uuid id PK
-        uuid instrument_id FK
-        text model "GBM, MERTON, VASICEK, ORNSTEIN_UHLENBECK"
-        jsonb params "mu, sigma, lambda, kappa, theta…"
+        text symbol PK, FK
+        text model "GBM, MERTON, MEAN_REVERTING, YIELD_CURVE"
+        jsonb parameters "drift, volatility, jumpIntensity, meanReversion, averageDailyVolume…"
         int version
-        bool is_active
+        timestamptz updated_at
+    }
+    curve_parameters {
+        text currency PK
+        float mean_reversion "Vasicek des facteurs"
+        float level_volatility
+        float slope_volatility
+        float curvature_volatility
     }
     correlation_matrices {
         uuid id PK

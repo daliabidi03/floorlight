@@ -69,7 +69,7 @@ flowchart TB
         web["web<br/>[React + TypeScript, servi par Nginx]<br/>Interface, graphiques, WebSocket"]:::container
         gateway["gateway<br/>[Spring Cloud Gateway]<br/>Routage, JWT, rate limiting, CORS, correlation-id"]:::container
         core["core-api<br/>[Java · Spring Boot · Spring Modulith]<br/>Identité, ordres, portefeuilles, risque,<br/>formation, concours, admin, audit, WebSocket"]:::container
-        market["market-engine<br/>[Python · FastAPI + worker]<br/>Prix 3 modes, historique, indicateurs,<br/>modèle d'exécution, backtesting, actualités"]:::container
+        market["market-engine<br/>[Python · FastAPI + workers]<br/>Prix 3 modes (worker market-feed), historique,<br/>indicateurs, modèle d'exécution, backtesting, actualités"]:::container
         ai["ai-service<br/>[Python · FastAPI + worker]<br/>Prédiction, recommandations, anomalies,<br/>sentiment, agent RL, XAI"]:::container
         risklab["risk-lab<br/>[Python · FastAPI + worker]<br/>Stress testing bancaire, actuariat, XAI"]:::container
         postgres[("PostgreSQL<br/>[schémas core, market, ai, risklab]")]:::store
@@ -140,35 +140,44 @@ Le navigateur charge l'interface et appelle l'API **sur la même origine** : Ngi
 
 ---
 
-## 4. Flux des prix (temps réel)
+## 4. Flux des prix (temps réel, Phase 3 — ADR-007 D5 à D7)
 
 ```mermaid
 sequenceDiagram
     autonumber
-    participant ME as market-engine
+    participant F as market-feed (worker de market-engine)
     participant R as Redis
     participant C as core-api
+    participant G as Nginx + gateway
     participant B as Navigateur
 
-    loop à chaque tick, quel que soit le mode : Simulé, Rejeu ou Réel différé
-        ME->>ME: produit le prix : modèle stochastique, rejeu ou fournisseur
-        ME->>R: SET quote:latest:EURUSD
-        ME->>R: PUBLISH market.ticks.EURUSD avec symbol, bid, ask, last, volume, ts UTC, mode, seq
+    B->>G: WebSocket /ws (poignée de main publique, origine contrôlée)
+    G->>C: relaie la connexion
+    B->>C: STOMP CONNECT, Authorization: Bearer jeton d'accès
+    C->>C: vérifie le jeton (ES256, iss, aud, dates)
+    B->>C: SUBSCRIBE /topic/quotes/EURUSD
+    C->>C: permission market:read et destination permise ?
+    loop à chaque tick (1 s par défaut), pour chaque instrument dont la place est en séance
+        F->>F: nouveau prix : modèle (Simulé), rejeu ou fournisseur, chocs corrélés (Cholesky)
+        F->>R: SET quote:latest:EURUSD
+        F->>R: PUBLISH market.ticks.EURUSD : prix, séance, volume, séquence, generatedAt UTC, source
         R-->>C: message reçu par l'abonnement market.ticks.*
-        C->>C: met à jour le cache des cotations
-        C->>C: évalue les ordres en attente, stop-loss, take-profit et stops suiveurs de EURUSD
-        opt un ordre ou un stop est déclenché
-            C->>C: exécution, voir le flux d'un ordre étapes 13 à 19
-        end
+        C->>C: met à jour le cache (cotation plus récente seulement)
+        Note over C: Phase 4 : évalue ici les ordres en attente, stop-loss, take-profit
         C-->>B: STOMP /topic/quotes/EURUSD, au plus 4 messages par seconde
-        B->>B: TickerBand, PriceChart, flash de la cellule
+        B->>B: bandeau des cotations, écran Marchés, fiche actif, flash du prix
     end
-    Note over ME,B: NFR-01 : moins d'1 seconde entre la génération et l'affichage
+    F->>R: toutes les 5 s, PUBLISH market.status : mode, horaires, battement de cœur
+    R-->>C: market.status
+    C-->>B: STOMP /topic/market-status : badge Simulé, Rejeu, Réel différé ou Prix figés
+    Note over F,B: NFR-01 : moins d'1 seconde entre la génération et l'affichage (mesuré : 14 à 28 ms en local)
 ```
 
-- `market-engine` agrège aussi les ticks en bougies (1 min, 5 min, 1 h, 1 jour) et les enregistre dans le schéma `market`.
-- Le mode actif (`mode` dans chaque tick) alimente l'horloge de séance et les badges « Simulé » / « Rejeu » / « Réel différé ».
-- Si le fournisseur réel ne répond plus ou si le quota est atteint, `market-engine` bascule sur le mode Simulé et le signale dans le champ `mode`.
+- Au démarrage, core-api relit les clés `quote:latest:*` : Redis pub/sub ne garde pas les messages publiés.
+- Le navigateur charge d'abord la photo des dernières cotations (`GET /api/v1/quotes`), puis suit les mouvements par WebSocket.
+- Une connexion dont le jeton expire est fermée. L'interface se reconnecte 30 s avant, avec un jeton renouvelé.
+- Tranche 3 : `market-feed` agrège aussi les ticks en bougies (1 min, 5 min, 1 h, 1 jour) dans le schéma `market`.
+- Tranche 6 : si le fournisseur réel ne répond plus, ou si le quota est atteint, le fil repasse en mode Simulé et le signale dans `market.status`.
 
 ---
 
