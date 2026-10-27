@@ -89,5 +89,18 @@ test.describe("marchés sur la plateforme démarrée", () => {
         path,
       ).toEqual([]);
     }
+
+    // Bandeau des cotations (WCAG 2.5.8) : les cotations qui défilent passent sous le bouton
+    // pause ; il doit rester entier quelle que soit leur position. Le défilement est figé à
+    // plusieurs positions, dont celle (30 px) où un lien le recouvrait avant la correction.
+    const track = page.getByRole("region", { name: "Bandeau des cotations" }).locator(".w-max");
+    for (const offset of [0, 30, 60, 100]) {
+      await track.evaluate((element, shift) => {
+        element.style.animation = "none";
+        element.style.transform = `translateX(-${String(shift)}px)`;
+      }, offset);
+      const results = await new AxeBuilder({ page }).withRules(["target-size"]).analyze();
+      expect(results.violations, `décalage de ${String(offset)} px`).toEqual([]);
+    }
   });
 });

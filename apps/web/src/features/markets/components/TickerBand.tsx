@@ -78,6 +78,8 @@ export function TickerBand() {
       className="group flex min-w-0 items-stretch border-b border-border bg-surface-1 text-sm"
     >
       {!prefersReducedMotion && (
+        // Au-dessus de la piste : les cotations qui sortent à gauche passent sous le bouton (rognées
+        // à l'écran, mais présentes dans la mise en page) ; elles ne doivent jamais le recouvrir.
         <button
           type="button"
           onClick={() => {
@@ -88,7 +90,7 @@ export function TickerBand() {
               ? "Reprendre le défilement des cotations"
               : "Mettre en pause le défilement des cotations"
           }
-          className="flex size-10 shrink-0 items-center justify-center border-r border-border text-text-muted hover:text-text"
+          className="relative z-10 flex size-10 shrink-0 items-center justify-center border-r border-border bg-surface-1 text-text-muted hover:text-text"
         >
           {isPaused ? (
             <Play size={14} aria-hidden="true" />
