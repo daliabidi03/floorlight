@@ -5,6 +5,25 @@
 
 ---
 
+## 27/10/2026 — Changement de plan : Phase 2B en attente, travail en local
+
+### Fait
+
+- **Phase 2B — Mise en ligne mise en attente** à la demande de l'utilisateur :
+  - elle sera lancée plus tard, probablement avant la soutenance ;
+  - aucun compte n'est créé et aucune valeur n'est attendue.
+- NFR-11, NFR-12 et NFR-13 sont marquées **⏸ reportées** dans la matrice. Ce sont des ajouts de l'équipe : elles ne bloquent pas les autres phases.
+- **Contrainte nouvelle : la mise en ligne devra coûter 0 €**, maintenant comme pour la soutenance. Option prioritaire : Oracle Cloud Always Free (ARM64), Supabase Free, Cloudflare Free, domaine `.me` du GitHub Student Pack, Brevo Free.
+  - Ajouté à l'ADR-006 §0, avec les points à traiter au lancement : ARM64, reprise des instances inactives, mémoire, plan B hors ligne.
+  - Les éléments payants de l'ADR-006 (Hetzner, `.com`, Supabase Pro, GitHub Pro payant) sont abandonnés.
+- `PROMPTS.md` et `docs/planning.md` mis à jour : la Phase 2B est hors enchaînement, et on passe directement à la Phase 3.
+
+### Prochaine étape
+
+- Règles de qualité (tranches verticales, tout relié, progression sûre, aucune régression, parcours réels en CI) dans CLAUDE.md, puis Phase 3.
+
+---
+
 ## 27/10/2026 — Étape 3 : nouvelles exigences de mise en ligne (Phase 2B)
 
 ### Fait
@@ -22,7 +41,7 @@
 
 ### En cours
 
-- Arrêt prévu : l'utilisateur crée les comptes et saisit les secrets (ADR-006 §8). Aucun mot de passe ne passe par la conversation.
+- Arrêt prévu pour la création des comptes : **annulé**, la Phase 2B est mise en attente (entrée ci-dessus).
 
 ### Prochaine étape
 

@@ -155,7 +155,17 @@ Termine par le rituel de fin de phase.
 
 **Identifiants :** NFR-11, NFR-12, NFR-13 (ajoutées le 27/10/2026)
 
-**Avant de lancer la phase** : créer soi-même les comptes listés dans `docs/decisions/ADR-006-mise-en-ligne.md` §8 et saisir les secrets dans `.env` et dans GitHub (Settings › Environments). Aucun mot de passe ne passe par la conversation.
+> **En attente (décision du 27/10/2026).**
+>
+> - Cette phase ne fait **pas** partie de l'enchaînement des phases. Après la Phase 2, on passe directement à la Phase 3.
+> - Elle se lance uniquement à ma demande, probablement avant la soutenance, au plus tard avant la Phase 12.
+> - **Coût imposé : 0 €.** Option prioritaire : Oracle Cloud Always Free (ARM64), Supabase Free, Cloudflare Free, domaine `.me` du GitHub Student Pack, Brevo Free (ADR-006 §0).
+
+**Avant de lancer la phase** :
+
+- Claude réécrit les §7 et §8 de l'ADR-006 pour l'option 0 €.
+- Je crée ensuite moi-même les comptes listés et je saisis les secrets dans `.env` et dans GitHub.
+- Aucun mot de passe ne passe par la conversation.
 
 ```
 Phase 2B — Mise en ligne. Présente ton plan en quelques lignes, puis exécute

@@ -1,6 +1,6 @@
 # ADR-006 — Mise en ligne : hébergement, Supabase, déploiement continu, SEO (Phase 2B)
 
-- **Statut :** proposé le 27/10/2026. Il doit être validé avant la Phase 2B, car il engage des achats et des comptes.
+- **Statut :** proposé le 27/10/2026, puis **en attente** le même jour : la Phase 2B est reportée et la mise en ligne doit coûter 0 € (voir §0). Les §7 et §8 seront réécrits pour l'option 0 € au lancement de la Phase 2B.
 - **Exigences concernées :** NFR-11 (Supabase), NFR-12 (mise en ligne, préprod), NFR-13 (SEO). Exigences touchées : NFR-07 (déploiement), SEC-03 (HTTPS, clés hors du code).
 - **Documents liés :**
   - [ADR-001](ADR-001-stack.md) : versions ;
@@ -8,6 +8,50 @@
   - [ADR-004](ADR-004-socle-technique.md) : observabilité ;
   - [ADR-005](ADR-005-securite-identite-audit.md) : sécurité.
 - **Offres vérifiées le 27/10/2026.** Les prix sont hors taxes. Une source secondaire (blog, comparateur) est signalée comme telle. Les liens sont au §10.
+
+---
+
+## 0. Mise à jour du 27/10/2026 : Phase 2B en attente, coût 0 €
+
+**Décision de l'utilisateur.**
+
+- La Phase 2B est **en attente**. Elle sera lancée plus tard, probablement avant la soutenance. Aucun compte n'est créé d'ici là.
+- NFR-11, NFR-12 et NFR-13 sont **reportées** dans la matrice. Ce sont des ajouts de l'équipe, pas des exigences du sujet : elles ne bloquent pas les autres phases.
+- **La mise en ligne doit coûter 0 €**, maintenant comme pour la soutenance. Aucun service payant n'est utilisé.
+
+**Conséquence : les éléments payants de la recommandation du §7 sont abandonnés.** L'option prioritaire devient :
+
+| Besoin | Option 0 € prioritaire | Remplace |
+|---|---|---|
+| Services (gateway, core-api, services Python, Redis, MLflow) | **Oracle Cloud Always Free**, VM Ampere A1 (**ARM64**) | Hetzner CX33 puis CX43 (D1) |
+| Base de données | **Supabase Free** (2 projets) | inchangé, mais sans passage en Pro pour la soutenance (D7) |
+| DNS, HTTPS, CDN | **Cloudflare Free** | inchangé |
+| Nom de domaine | **`.me` offert un an par le GitHub Student Pack** | `.com` payant (D6) |
+| E-mails | **Brevo Free** (300 par jour) | inchangé |
+| Minutes de CI, secrets par environnement | GitHub Pro offert par le Student Pack ; sinon, secrets de dépôt préfixés `PREPROD_` et `PROD_` | GitHub Pro payant (D5) |
+
+**Points à traiter au lancement de la Phase 2B.** Ce sont les risques de l'option D déjà relevés au §2.
+
+1. **ARM64.**
+   - Les images doivent être construites aussi pour `linux/arm64` (`docker buildx`).
+   - Vérifier que chaque dépendance a une version ARM64 (PyTorch et XGBoost en ont).
+   - Mesurer la durée de construction en CI : l'émulation est lente. Autre possibilité : construire sur la VM elle-même.
+2. **Reprise des instances peu utilisées par Oracle.**
+   - Relire la règle exacte au moment du lancement.
+   - Surveiller la VM.
+   - Écrire un script d'installation idempotent pour recréer le serveur en moins d'une heure.
+3. **Capacité ARM parfois introuvable dans une région.** Créer la VM dès le lancement de la 2B, bien avant la soutenance.
+4. **Mémoire limitée (12 Go signalés, à confirmer).**
+   - Prod et préprod ne tiennent pas ensemble à partir de la Phase 7 (6 à 8 Go chacune).
+   - La préprod ne sera donc démarrée que pendant les déploiements.
+5. **Supabase Free le jour de la soutenance** (pas de passage en Pro) :
+   - pause évitée par la tâche quotidienne ;
+   - sauvegarde chiffrée chaque nuit ;
+   - **plan B hors ligne obligatoire** : `task up` sur le portable avec la dernière sauvegarde.
+6. **Domaine `.me` gratuit la première année seulement.**
+   - Le prendre de façon que la soutenance tombe dans l'année gratuite.
+   - Si l'offre n'existe plus, utiliser un sous-domaine gratuit. Le SEO (NFR-13) en souffrira, ce qui sera signalé.
+7. **Oracle demande une carte bancaire** pour vérifier l'identité à l'inscription. Garder uniquement des ressources Always Free pour ne jamais être débité.
 
 ---
 
