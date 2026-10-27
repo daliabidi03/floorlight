@@ -37,7 +37,7 @@ import tn.esprit.floorlight.gateway.web.CorrelationIds;
         })
 class GatewayRateLimitTest {
 
-    private static final int LOGIN_ATTEMPTS_PER_MINUTE = 10;
+    private static final int LOGIN_ATTEMPTS_PER_MINUTE = 30;
 
     private static final FakeServices SERVICES = FakeServices.start();
     private static final FakeIdentityProvider IDENTITY_PROVIDER = FakeIdentityProvider.start();
@@ -99,7 +99,7 @@ class GatewayRateLimitTest {
     }
 
     @Test
-    void theEleventhLoginAttemptInAMinuteFromTheSameAddressIsRejected() {
+    void theThirtyFirstLoginAttemptInAMinuteFromTheSameAddressIsRejected() {
         String clientAddress = "203.0.113.10";
         for (int attempt = 1; attempt <= LOGIN_ATTEMPTS_PER_MINUTE; attempt++) {
             loginFrom(clientAddress).expectStatus().isOk();
@@ -111,7 +111,7 @@ class GatewayRateLimitTest {
                 .expectHeader()
                 .contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON)
                 .expectHeader()
-                .valueEquals(HttpHeaders.RETRY_AFTER, "6")
+                .valueEquals(HttpHeaders.RETRY_AFTER, "2")
                 .expectHeader()
                 .exists(CorrelationIds.HEADER)
                 .expectHeader()
@@ -133,6 +133,23 @@ class GatewayRateLimitTest {
                     assertThat(pair.key).isEqualTo("status");
                     assertThat(pair.value).isEqualTo(429);
                 }));
+    }
+
+    /** Renouveler sa session ne doit pas consommer le quota de connexion (une recharge de page = un appel). */
+    @Test
+    void refreshingTheSessionDoesNotUseTheLoginQuota() {
+        String clientAddress = "203.0.113.30";
+        for (int attempt = 1; attempt <= LOGIN_ATTEMPTS_PER_MINUTE; attempt++) {
+            loginFrom(clientAddress).expectStatus().isOk();
+        }
+        loginFrom(clientAddress).expectStatus().isEqualTo(429);
+
+        client().post()
+                .uri("/api/v1/auth/refresh")
+                .header("X-Forwarded-For", clientAddress)
+                .exchange()
+                .expectStatus()
+                .isOk();
     }
 
     @Test

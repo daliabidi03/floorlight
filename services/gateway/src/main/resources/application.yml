@@ -42,11 +42,14 @@ spring:
           # « api » d'un même utilisateur.
           routes:
             # Authentification : quota strict par adresse IP (essais de mots de passe en masse).
+            # Routes qui vérifient un mot de passe ou envoient un e-mail : quota strict par adresse IP.
+            # /auth/refresh et /auth/logout (cookie de session, impossible à deviner) suivent le
+            # quota général, sinon chaque chargement de page consommerait le quota de connexion.
             - id: core-api-auth
               uri: ${CORE_API_URL:http://core-api:8081}
               order: 0
               predicates:
-                - Path=/api/v1/auth/**
+                - Path=/api/v1/auth/login,/api/v1/auth/login/totp,/api/v1/auth/register,/api/v1/auth/password-reset/**,/api/v1/auth/email-verification/**,/api/v1/auth/invitations/**
               filters:
                 - name: RequestRateLimiter
                   args:
@@ -120,12 +123,13 @@ floorlight:
   # Seaux à jetons (RateLimitProperties) : débit = replenish-rate / requested-tokens par seconde,
   # rafale = burst-capacity / requested-tokens requêtes.
   rate-limit:
-    # 10 requêtes par minute et par adresse IP, rafale de 10 : 1 jeton regagné par seconde,
-    # 6 jetons par requête (60 / 6 = 10 par minute), 60 jetons au plus.
+    # 30 requêtes par minute et par adresse IP, rafale de 30 : 1 jeton regagné par seconde,
+    # 2 jetons par requête (60 / 2 = 30 par minute), 60 jetons au plus. Assez pour une classe
+    # derrière une même adresse (NAT de l'école) ; le verrouillage après 5 échecs protège chaque compte.
     auth:
       replenish-rate: 1
       burst-capacity: 60
-      requested-tokens: 6
+      requested-tokens: 2
     # 20 requêtes par seconde, rafale de 40, par utilisateur (ou par adresse IP sans jeton).
     api:
       replenish-rate: 20
