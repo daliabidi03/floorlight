@@ -95,3 +95,45 @@
     }
   }
 }
+
+/* Flash des prix (docs/02 §4, élément 8) : la cellule s'éclaire 300 ms en vert ou en rouge */
+@keyframes flash-up {
+  from {
+    background-color: color-mix(in oklab, var(--gain) 35%, transparent);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+@keyframes flash-down {
+  from {
+    background-color: color-mix(in oklab, var(--loss) 35%, transparent);
+  }
+  to {
+    background-color: transparent;
+  }
+}
+
+@utility animate-flash-up {
+  animation: flash-up 300ms ease-out;
+}
+
+@utility animate-flash-down {
+  animation: flash-down 300ms ease-out;
+}
+
+/* Bandeau des cotations (docs/02 §4, élément 1) : la piste contient les cotations deux fois ;
+   la décaler de la moitié de sa largeur ramène exactement au point de départ, sans à-coup. */
+@keyframes ticker-scroll {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@utility animate-ticker {
+  animation: ticker-scroll var(--ticker-duration, 60s) linear infinite;
+}

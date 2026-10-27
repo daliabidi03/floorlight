@@ -1,7 +1,9 @@
+import type { QuoteResponse } from "@/shared/lib/api/generated/core-api";
 import type {
   InstrumentDetail,
   InstrumentSummary,
   MarketResponse,
+  MarketStatusResponse,
 } from "@/shared/lib/api/generated/market-engine";
 
 import type { FakeHandler } from "./fake-api";
@@ -103,4 +105,66 @@ export function marketHandlers(
     handlers[`GET /api/v1/market/instruments/${detail.symbol}`] = () => jsonResponse(200, detail);
   }
   return handlers;
+}
+
+export function fakeQuote(overrides: Partial<QuoteResponse> = {}): QuoteResponse {
+  return {
+    symbol: "KO",
+    price: "91.41",
+    previousClose: "91.18",
+    open: "91.20",
+    high: "91.50",
+    low: "91.10",
+    change: "0.23",
+    changeRatio: "0.002522",
+    volume: 1_234_567,
+    sequence: 10,
+    generatedAt: "2026-10-27T14:00:00Z",
+    source: "SIMULATED",
+    ...overrides,
+  };
+}
+
+export const FAKE_QUOTES: QuoteResponse[] = [
+  fakeQuote(),
+  fakeQuote({
+    symbol: "AIR",
+    price: "190.50",
+    previousClose: "192.74",
+    change: "-2.24",
+    changeRatio: "-0.011622",
+  }),
+  fakeQuote({
+    symbol: "EURUSD",
+    price: "1.11306",
+    previousClose: "1.11300",
+    change: "0.00006",
+    changeRatio: "0.000054",
+    volume: 0,
+  }),
+];
+
+export function fakeMarketStatus(
+  overrides: Partial<MarketStatusResponse> = {},
+): MarketStatusResponse {
+  return {
+    mode: "SIMULATED",
+    source: "SIMULATED",
+    isFeedRunning: true,
+    isSessionScheduleEnforced: true,
+    tickIntervalMs: 1000,
+    heartbeatAt: "2026-10-27T14:00:00Z",
+    ...overrides,
+  };
+}
+
+/** Cotations (core-api) et état du fil des prix (market-engine). */
+export function quoteHandlers(
+  quotes: QuoteResponse[] = FAKE_QUOTES,
+  status: MarketStatusResponse = fakeMarketStatus(),
+): Record<string, FakeHandler> {
+  return {
+    "GET /api/v1/quotes": () => jsonResponse(200, quotes),
+    "GET /api/v1/market/status": () => jsonResponse(200, status),
+  };
 }

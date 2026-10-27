@@ -3,7 +3,13 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
+import { useQuoteStore } from "@/features/markets/api/quote-store";
 import { useSessionStore } from "@/shared/lib/session-store";
+
+import { resetFakeRealtime } from "./fake-realtime";
+
+// Le WebSocket STOMP est remplacé par un faux bus de messages (voir fake-realtime.ts)
+vi.mock("@/shared/lib/realtime/realtime-client", () => import("./fake-realtime"));
 
 // jsdom ne fournit pas matchMedia : on simule un écran large (barre latérale dépliée).
 Object.defineProperty(window, "matchMedia", {
@@ -28,6 +34,8 @@ Object.defineProperty(window, "ResizeObserver", { writable: true, value: NoResiz
 afterEach(() => {
   cleanup();
   localStorage.clear();
-  // Chaque test commence sans session, comme un premier chargement de page
+  // Chaque test commence sans session ni cotation, comme un premier chargement de page
   useSessionStore.setState({ status: "checking", accessToken: null });
+  useQuoteStore.setState({ quotes: {} });
+  resetFakeRealtime();
 });

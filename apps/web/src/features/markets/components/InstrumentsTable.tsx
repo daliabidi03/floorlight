@@ -4,19 +4,30 @@ import type { InstrumentSummary, MarketResponse } from "@/shared/lib/api/generat
 import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
 
+import type { LiveQuote } from "../api/quote-store";
+import { LivePrice } from "./LivePrice";
+import { PriceChange } from "./PriceChange";
 import { SessionStateBadge } from "./SessionStateBadge";
 
 interface InstrumentsTableProps {
   caption: string;
   instruments: InstrumentSummary[];
   marketsByCode: Map<string, MarketResponse>;
+  quotes: Record<string, LiveQuote>;
 }
+
+const NO_QUOTE = <span className="text-text-muted">—</span>;
 
 /** Tous les instruments tiennent sur une page : 21 au catalogue. */
 const PAGE_SIZE = 25;
 
-/** Liste d'instruments : nom, symbole, place de cotation et son état, devise. */
-export function InstrumentsTable({ caption, instruments, marketsByCode }: InstrumentsTableProps) {
+/** Liste d'instruments : nom, symbole, dernier cours en direct, variation, place et son état, devise. */
+export function InstrumentsTable({
+  caption,
+  instruments,
+  marketsByCode,
+  quotes,
+}: InstrumentsTableProps) {
   const columns: DataTableColumn<InstrumentSummary>[] = [
     {
       key: "instrument",
@@ -31,6 +42,29 @@ export function InstrumentsTable({ caption, instruments, marketsByCode }: Instru
           <span className="font-numeric text-xs text-text-muted">{instrument.symbol}</span>
         </Link>
       ),
+    },
+    {
+      key: "price",
+      header: "Dernier cours",
+      isNumeric: true,
+      render: (instrument) => {
+        const live = quotes[instrument.symbol];
+        return live === undefined ? (
+          NO_QUOTE
+        ) : (
+          <LivePrice live={live} tickSize={instrument.tickSize} />
+        );
+      },
+    },
+    {
+      key: "change",
+      header: "Variation",
+      isNumeric: true,
+      sortValue: (instrument) => Number(quotes[instrument.symbol]?.quote.changeRatio ?? 0),
+      render: (instrument) => {
+        const live = quotes[instrument.symbol];
+        return live === undefined ? NO_QUOTE : <PriceChange quote={live.quote} />;
+      },
     },
     {
       key: "market",

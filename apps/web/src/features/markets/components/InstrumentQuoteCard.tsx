@@ -1,0 +1,72 @@
+import type { InstrumentDetail } from "@/shared/lib/api/generated/market-engine";
+import { formatNumber, formatTime } from "@/shared/i18n/format";
+import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import { Card } from "@/shared/ui/Card";
+
+import { useLiveQuotes } from "../hooks/useLiveQuotes";
+import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
+import { formatPrice } from "../utils/price-format";
+import { DataModeBadge } from "./DataModeBadge";
+import { LivePrice } from "./LivePrice";
+import { PriceChange } from "./PriceChange";
+
+/** Cotation en direct d'un instrument (UI-06) : dernier prix, variation, séance en cours. */
+export function InstrumentQuoteCard({ instrument }: { instrument: InstrumentDetail }) {
+  const { quotes, isLoading } = useLiveQuotes([instrument.symbol]);
+  const { status } = useMarketFeedStatus();
+  const timezone = usePreferencesStore((state) => state.timezone);
+  const live = quotes[instrument.symbol];
+
+  if (live === undefined) {
+    return (
+      <Card title="Cotation">
+        <p className="text-sm text-text-muted">
+          {isLoading
+            ? "Chargement de la cotation…"
+            : "Pas encore de cotation : le prix apparaîtra dès que le moteur de marché en publiera un."}
+        </p>
+      </Card>
+    );
+  }
+
+  const quote = live.quote;
+  const figures = [
+    { label: "Ouverture", value: formatPrice(quote.open, instrument.tickSize) },
+    { label: "Plus haut", value: formatPrice(quote.high, instrument.tickSize) },
+    { label: "Plus bas", value: formatPrice(quote.low, instrument.tickSize) },
+    { label: "Clôture précédente", value: formatPrice(quote.previousClose, instrument.tickSize) },
+    {
+      label: "Volume de la séance",
+      value: quote.volume > 0 ? formatNumber(quote.volume, 0) : "non disponible",
+    },
+  ];
+
+  return (
+    <Card
+      title="Cotation"
+      actions={status === null ? undefined : <DataModeBadge status={status} />}
+    >
+      <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
+        <p className="text-2xl text-text" aria-live="off">
+          <LivePrice live={live} tickSize={instrument.tickSize} />{" "}
+          <span className="text-base text-text-muted">{instrument.currency}</span>
+        </p>
+        <PriceChange quote={quote} />
+        <p className="text-sm text-text-muted">
+          Mis à jour à{" "}
+          <time dateTime={quote.generatedAt} className="font-numeric">
+            {formatTime(new Date(quote.generatedAt), timezone)}
+          </time>
+        </p>
+      </div>
+      <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
+        {figures.map((figure) => (
+          <div key={figure.label} className="flex min-w-0 flex-col">
+            <dt className="text-sm text-text-muted">{figure.label}</dt>
+            <dd className="font-numeric text-text">{figure.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </Card>
+  );
+}

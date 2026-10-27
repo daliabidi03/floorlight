@@ -1,0 +1,113 @@
+import { act, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
+import {
+  fakeInstrumentDetail,
+  fakeMarketStatus,
+  fakeQuote,
+  marketHandlers,
+  quoteHandlers,
+} from "@/test/fake-market";
+import { emitRealtime } from "@/test/fake-realtime";
+import { renderAppAt } from "@/test/render";
+
+const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
+
+describe("Cotations en direct (UI-06)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("l'écran Marchés montre le dernier cours et la variation de chaque instrument", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers(), ...quoteHandlers() });
+    renderAppAt("/markets");
+
+    const table = await screen.findByRole("table", { name: "Tous les instruments" });
+    const coca = (await within(table).findByText("91,41")).closest("tr");
+    expect(coca).toHaveTextContent("+0,25 %");
+    const airbus = within(table).getByText("190,50").closest("tr");
+    expect(airbus).toHaveTextContent("-1,16 %");
+    expect(within(table).getByText("1,11306")).toBeInTheDocument();
+    expect(screen.getAllByText("Simulé").length).toBeGreaterThan(0);
+  });
+
+  it("la fiche actif détaille la séance et dit quand le volume n'existe pas", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers(), ...quoteHandlers() });
+    renderAppAt("/markets/EURUSD");
+
+    const card = await screen.findByRole("region", { name: "Cotation" });
+    expect(await within(card).findByText("1,11306")).toBeInTheDocument();
+    expect(within(card).getByText("Clôture précédente").nextElementSibling).toHaveTextContent(
+      "1,11300",
+    );
+    expect(within(card).getByText("Volume de la séance").nextElementSibling).toHaveTextContent(
+      "non disponible",
+    );
+    expect(within(card).getByText("Simulé")).toBeInTheDocument();
+  });
+
+  it("une action reçoit son volume et se met à jour en direct sur sa fiche", async () => {
+    const coca = fakeInstrumentDetail({
+      symbol: "KO",
+      name: "Coca-Cola",
+      assetClass: "EQUITY",
+      currency: "USD",
+      tickSize: "0.01",
+      currencyPair: null,
+      equity: { sector: "Consommation de base" },
+    });
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([coca]), ...quoteHandlers() });
+    renderAppAt("/markets/KO");
+    const card = await screen.findByRole("region", { name: "Cotation" });
+    await within(card).findByText("91,41");
+
+    act(() => {
+      emitRealtime(
+        "/topic/quotes/KO",
+        fakeQuote({
+          price: "91.30",
+          high: "91.50",
+          sequence: 12,
+          generatedAt: "2026-10-27T14:00:02Z",
+        }),
+      );
+    });
+
+    expect(within(card).getByText("91,30")).toHaveClass("animate-flash-down");
+    expect(within(card).getByText("Volume de la séance").nextElementSibling).toHaveTextContent(
+      "1 234 567",
+    );
+  });
+
+  it("le badge de mode passe en direct quand l'administrateur change de mode", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers(), ...quoteHandlers() });
+    renderAppAt("/dashboard");
+    const clock = await screen.findByRole("group", { name: "Horloge de séance" });
+    await within(clock).findByText("Simulé");
+
+    act(() => {
+      emitRealtime("/topic/market-status", {
+        mode: "HISTORICAL_REPLAY",
+        source: "HISTORICAL_REPLAY",
+        isSessionScheduleEnforced: true,
+        tickIntervalMs: 1000,
+        heartbeatAt: "2026-10-27T14:00:05Z",
+      });
+    });
+
+    expect(within(clock).getByText("Rejeu")).toBeInTheDocument();
+  });
+
+  it("signale un fil des prix arrêté : les prix affichés sont figés", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      ...quoteHandlers(undefined, fakeMarketStatus({ isFeedRunning: false })),
+    });
+    renderAppAt("/dashboard");
+
+    const clock = await screen.findByRole("group", { name: "Horloge de séance" });
+    expect(await within(clock).findByText("Prix figés")).toBeInTheDocument();
+  });
+});

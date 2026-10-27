@@ -1,15 +1,17 @@
 import { Clock } from "lucide-react";
 import { useEffect, useState } from "react";
 
+import { DataModeBadge } from "@/features/markets/components/DataModeBadge";
 import { MarketsStatusMenu } from "@/features/markets/components/MarketsStatusMenu";
+import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatus";
 import { formatTime } from "@/shared/i18n/format";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 
 const ONE_SECOND_MS = 1000;
 
 /**
- * Horloge de séance (docs/02 §4) : heure dans le fuseau de l'utilisateur et état des places de
- * cotation, calculé par le moteur de marché. Le mode des données s'y ajoute avec les prix.
+ * Horloge de séance (docs/02 §4) : heure dans le fuseau de l'utilisateur, état des places de
+ * cotation et mode des données (Simulé, Rejeu, Réel différé), toujours visibles (CLAUDE.md §5).
  */
 export function SessionClock({ canReadMarkets }: { canReadMarkets: boolean }) {
   const [now, setNow] = useState(() => new Date());
@@ -31,6 +33,12 @@ export function SessionClock({ canReadMarkets }: { canReadMarkets: boolean }) {
         {formatTime(now, timezone)}
       </time>
       {canReadMarkets && <MarketsStatusMenu />}
+      {canReadMarkets && <FeedMode />}
     </div>
   );
+}
+
+function FeedMode() {
+  const { status } = useMarketFeedStatus();
+  return status === null ? null : <DataModeBadge status={status} />;
 }

@@ -1,14 +1,22 @@
 import { Outlet } from "react-router";
 
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+import { TickerBand } from "@/features/markets/components/TickerBand";
 import { usePreferencesSync } from "@/features/profile/hooks/usePreferencesSync";
+import { useRealtimeConnection } from "@/shared/lib/realtime/use-realtime-connection";
 
 import { DisclaimerBanner } from "./DisclaimerBanner";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 
-/** Cadre de l'application connectée : barre latérale, avertissement, barre du haut, contenu. */
+/**
+ * Cadre de l'application connectée : barre latérale, avertissement, barre du haut, bandeau des
+ * cotations, contenu. La connexion temps réel (WebSocket) vit aussi longtemps que ce cadre.
+ */
 export function AppShell() {
   usePreferencesSync();
+  useRealtimeConnection();
+  const { hasPermission } = useCurrentUser();
   return (
     <div className="flex min-h-screen bg-bg text-text">
       <a
@@ -21,6 +29,7 @@ export function AppShell() {
       <div className="flex min-w-0 flex-1 flex-col">
         <DisclaimerBanner />
         <TopBar />
+        {hasPermission("market:read") && <TickerBand />}
         <main id="main-content" tabIndex={-1} className="flex-1 p-4 outline-none md:p-6 lg:p-8">
           <Outlet />
         </main>

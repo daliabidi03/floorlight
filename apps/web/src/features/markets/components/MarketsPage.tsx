@@ -7,15 +7,20 @@ import { Tabs } from "@/shared/ui/Tabs";
 import { TextField } from "@/shared/ui/TextField";
 
 import { useInstrumentCatalogue } from "../hooks/useInstrumentCatalogue";
+import { useLiveQuotes } from "../hooks/useLiveQuotes";
+import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
 import { useMarketStatuses } from "../hooks/useMarketStatuses";
 import { ASSET_CLASS_LABELS, ASSET_CLASSES } from "../utils/labels";
 import { filterInstruments } from "../utils/search";
+import { DataModeBadge } from "./DataModeBadge";
 import { InstrumentsTable } from "./InstrumentsTable";
 
 /** Marchés (UI-06, OBJ-02, TRD-01) : les instruments des 4 classes d'actifs et leurs places. */
 export function MarketsPage() {
   const catalogue = useInstrumentCatalogue();
   const markets = useMarketStatuses();
+  const { quotes } = useLiveQuotes(catalogue.instruments.map((instrument) => instrument.symbol));
+  const { status } = useMarketFeedStatus();
   const [query, setQuery] = useState("");
 
   const marketsByCode = new Map(markets.markets.map((market) => [market.code, market]));
@@ -33,16 +38,23 @@ export function MarketsPage() {
           Ctrl+K le retrouve depuis n'importe quel écran.
         </p>
       </header>
-      <div className="max-w-sm">
-        <TextField
-          label="Rechercher un instrument"
-          type="search"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-          }}
-          placeholder="Symbole ou nom : KO, Airbus, pétrole…"
-        />
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div className="w-full max-w-sm">
+          <TextField
+            label="Rechercher un instrument"
+            type="search"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+            }}
+            placeholder="Symbole ou nom : KO, Airbus, pétrole…"
+          />
+        </div>
+        {status !== null && (
+          <p className="flex items-center gap-2 text-sm text-text-muted">
+            Prix en direct <DataModeBadge status={status} />
+          </p>
+        )}
       </div>
       {(catalogue.isLoading || markets.isLoading) && error === null && (
         <div aria-busy="true">
@@ -71,6 +83,7 @@ export function MarketsPage() {
                   caption="Tous les instruments"
                   instruments={found}
                   marketsByCode={marketsByCode}
+                  quotes={quotes}
                 />
               ),
             },
@@ -85,6 +98,7 @@ export function MarketsPage() {
                     caption={label}
                     instruments={ofClass}
                     marketsByCode={marketsByCode}
+                    quotes={quotes}
                   />
                 ),
               };

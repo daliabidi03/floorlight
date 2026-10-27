@@ -84,6 +84,9 @@ async function mockAdminSession(page: Page): Promise<void> {
     }),
   );
   await mockMarketData(page);
+  // WebSocket simulé : la connexion s'ouvre sans serveur STOMP, donc sans cotation en direct
+  // (les parcours réels, eux, utilisent le vrai WebSocket : realtime.spec.ts).
+  await page.routeWebSocket("**/ws", () => undefined);
   await page.route("**/api/v1/me/preferences", async (route) => {
     if (route.request().method() === "PUT") {
       savedPreferences = route.request().postDataJSON() as typeof savedPreferences;
