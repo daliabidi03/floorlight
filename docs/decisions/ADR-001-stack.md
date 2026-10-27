@@ -56,6 +56,17 @@ Validé le 26/10/2026 : `CLAUDE.md` §4 et les prérequis de `PROMPTS.md` ont é
 
 Pourquoi la variante **WebFlux** du gateway : c'est celle qui documente le routage WebSocket (`/ws/**`) et le rate limiting adossé à Redis (`RequestRateLimiter`).
 
+Ajoutées en Phase 2 (ADR-005) :
+
+| Composant | Version | Service | Rôle |
+|---|---|---|---|
+| `spring-boot-starter-security-oauth2-resource-server` | 4.1.2 (Spring Security **7.1.2**, Nimbus JOSE **10.9.1**) | core-api, gateway | JWT ES256 : émission (core-api), vérification (les deux) ; le nom `spring-boot-starter-oauth2-resource-server` est déprécié en Boot 4 |
+| `org.bouncycastle:bcprov-jdk18on` | **1.86** | core-api | Argon2id (`Argon2PasswordEncoder`) |
+| `spring-boot-starter-mail` | 4.1.2 (Angus Mail 2.0.5) | core-api | e-mails de vérification, de réinitialisation, d'invitation (Mailpit en développement) |
+| `spring-boot-starter-security-test` | 4.1.2 | core-api (tests) | tests de sécurité |
+| `spring-boot-starter-data-redis-reactive` | 4.1.2 (Lettuce 7.5.2) | gateway | rate limiting adossé à Redis |
+| `org.testcontainers:testcontainers` | 2.0.5 (géré par Boot) | gateway (tests) | Redis réel dans les tests du rate limiting |
+
 ### Services Python (`market-engine`, `ai-service`, `risk-lab`)
 
 | Domaine | Paquets |
@@ -75,19 +86,23 @@ Les versions exactes de toutes les dépendances (y compris indirectes) sont fig�
 
 Ajoutées en Phase 1 (ADR-004) : pydantic-settings (configuration), psycopg 3 (pilote PostgreSQL), prometheus-client (métriques), **httpx2 2.16.0** (client de test recommandé par Starlette 1.10, remplace httpx), uv_build (construction de `libs/observability`).
 
+Ajoutées en Phase 2 (ADR-005) : **PyJWT 2.15.1** avec l'extra `crypto` (**cryptography 50.0.2**, cffi 2.1.1), dans le paquet partagé `libs/auth` (`floorlight-auth`) : vérification des jetons ES256 via le JWKS de core-api.
+
 ### Frontend (`apps/web`)
 
 | Domaine | Paquets |
 |---|---|
 | Base | React **19.3.1** · Vite **8.3.5** + `@vitejs/plugin-react` 6.1.2 · TypeScript **6.0.3** |
 | Navigation et données | React Router **8.5.0** · TanStack Query **5.105.0** · Zustand **5.0.16** |
-| Formulaires | react-hook-form **7.91.0** · `@hookform/resolvers` 6.0.0 · zod **4.6.7** |
+| Formulaires | react-hook-form **7.91.0** · `@hookform/resolvers` **5.9.2** · zod **4.6.7** |
 | Interface | Tailwind CSS **4.3.3** (`@tailwindcss/vite`) · `radix-ui` **1.8.1** · lucide-react **1.61.0** |
 | Graphiques | lightweight-charts **5.2.1** · echarts **6.1.0** |
 | Client API | **orval 8.45.0** : génère depuis OpenAPI les hooks TanStack Query, les schémas zod et les mocks de test |
 | Qualité | Vitest **5.0.5** · Testing Library React 16.3.3 · jest-dom 7.0.1 · Playwright **1.64.1** · ESLint **10.13.0** + typescript-eslint 8.72.1 · Prettier **3.9.10** |
 
-Ajoutées en Phase 1 (ADR-004) : polices auto-hébergées `@fontsource-variable/bricolage-grotesque`, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono` **5.3.0** ; `@axe-core/playwright` **4.14.0** (accessibilité) ; jsdom **30.1.3**, `@testing-library/user-event` **14.6.8**, `@vitest/coverage-v8` **5.0.5** (tests) ; `eslint-plugin-react-hooks` **7.1.1**, `eslint-plugin-react-refresh` **0.5.7**, `globals` **17.13.0**. **Non utilisé :** `eslint-plugin-jsx-a11y` (6.10.2 n'accepte pas ESLint 10) — l'accessibilité est vérifiée par axe-core. react-hook-form, zod, lightweight-charts et echarts seront installés dans la phase qui les utilise, aux versions ci-dessus.
+Ajoutées en Phase 1 (ADR-004) : polices auto-hébergées `@fontsource-variable/bricolage-grotesque`, `@fontsource/ibm-plex-sans`, `@fontsource/ibm-plex-mono` **5.3.0** ; `@axe-core/playwright` **4.14.0** (accessibilité) ; jsdom **30.1.3**, `@testing-library/user-event` **14.6.8**, `@vitest/coverage-v8` **5.0.5** (tests) ; `eslint-plugin-react-hooks` **7.1.1**, `eslint-plugin-react-refresh` **0.5.7**, `globals` **17.13.0**. **Non utilisé :** `eslint-plugin-jsx-a11y` (6.10.2 n'accepte pas ESLint 10) — l'accessibilité est vérifiée par axe-core. lightweight-charts et echarts seront installés dans la phase qui les utilise, aux versions ci-dessus.
+
+Ajoutées en Phase 2 : react-hook-form **7.91.0**, zod **4.6.7**, `@hookform/resolvers` **5.9.2** (et non 6.0.0, publiée le 19/10/2026 : trop récente pour être figée, la 5.9 prend déjà en charge zod 4) ; **qrcode 1.5.4** et `@types/qrcode` **1.5.6** (QR code de la double authentification, dessiné dans le navigateur : le secret ne passe par aucun service tiers).
 
 Pourquoi TypeScript **6.0.3** et pas 7.0 : TypeScript 7 (nouveau compilateur en Go) ne fournit pas encore l'API utilisée par typescript-eslint, qui n'accepte que TypeScript < 6.1.
 

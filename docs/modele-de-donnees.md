@@ -47,14 +47,14 @@
 
 | Entité | Module | Rôle | Exigences |
 |---|---|---|---|
-| `users` | identity | compte : e-mail chiffré, pseudonyme, hash du mot de passe, type de compte, statut, verrouillage, 2FA | SEC-01, SEC-03, SEC-05, CTX-01 |
-| `roles` · `permissions` · `role_permissions` · `user_roles` | identity | RBAC à permissions fines | SEC-02, ADM-01 |
-| `refresh_tokens` | identity | jetons de rafraîchissement hachés, famille de rotation (détection de réutilisation) | SEC-01 |
-| `verification_tokens` | identity | vérification d'e-mail, mot de passe oublié | SEC-01 |
-| `user_preferences` | identity | thème, Mode Découverte / Pro, palette daltonien, devise de référence, fuseau | EXT-08, NFR-04 |
+| `users` | identity | compte : e-mail chiffré + empreinte HMAC, pseudonyme, hash Argon2id, type de compte, statut, verrouillage, 2FA (V3) | SEC-01, SEC-03, SEC-05, CTX-01 |
+| `roles` · `permissions` · `role_permissions` · `user_roles` | identity | RBAC à permissions fines ; catalogue créé par la migration V3 (4 rôles, 25 permissions) | SEC-02, ADM-01 |
+| `refresh_tokens` | identity | jetons de rafraîchissement hachés, famille de rotation (détection de réutilisation) (V3) | SEC-01 |
+| `verification_tokens` | identity | jetons à usage unique hachés : vérification d'e-mail, mot de passe oublié, invitation, défi 2FA (V3) | SEC-01, CTX-01 |
+| `user_preferences` | identity | thème, Mode Découverte / Pro, palette daltonien, devise de référence, fuseau (V3) | EXT-08, NFR-04 |
 | `dashboard_layouts` | identity | disposition des widgets par utilisateur | UI-02 |
 | `platform_settings` | admin | paramètres globaux (seuils, activation de l'assistant EXT-09…) | ADM-06 |
-| `audit_logs` | audit | journal en ajout seul chaîné par hash | SEC-07, EXT-07 |
+| `audit_logs` | audit | journal en ajout seul (trigger), chaîné par HMAC-SHA256 (V4) | SEC-07, EXT-07 |
 | `event_publication` | (Spring Modulith) | registre des événements publiés (outbox) | ADR-002 D6 |
 
 ```mermaid
@@ -67,28 +67,35 @@ erDiagram
     users ||--o{ verification_tokens : "reçoit"
     users ||--|| user_preferences : "règle"
     users ||--o{ dashboard_layouts : "personnalise"
-    users |o--o{ audit_logs : "acteur de"
+    users |o--o{ audit_logs : "acteur de (UUID seul)"
 
     users {
         uuid id PK
-        text email_hmac UK "recherche sans déchiffrer"
-        bytea email_encrypted "AES-GCM"
-        text display_name "pseudonyme affiché"
-        text password_hash "Argon2id"
+        text email_lookup UK "HMAC-SHA256 de l'e-mail normalisé, NULL après suppression"
+        bytea email_encrypted "AES-256-GCM, NULL après suppression"
+        text display_name "pseudonyme affiché (1 à 40 caractères)"
+        text password_hash "Argon2id, NULL pour un invité ou après suppression"
         text account_type "COLLABORATOR ou CLIENT"
-        text status "PENDING_VERIFICATION, ACTIVE, LOCKED, DISABLED, DELETED"
+        text status "PENDING_VERIFICATION, INVITED, ACTIVE, DISABLED, DELETED"
         int failed_login_count
-        timestamptz locked_until
-        bytea totp_secret_encrypted "AES-GCM, nul si 2FA inactive"
+        timestamptz locked_until "verrouillage temporaire après 5 échecs"
         bool is_totp_enabled
+        bytea totp_secret_encrypted "AES-256-GCM"
+        bytea pending_totp_secret_encrypted "secret en attente du premier code"
+        bigint last_totp_time_step "anti-rejeu des codes TOTP"
         timestamptz created_at
+        timestamptz updated_at
+        timestamptz last_login_at
+        bigint version "verrou optimiste"
     }
     roles {
         text code PK "ADMIN, INSTRUCTOR, ANALYST, TRADER"
         text label
+        text description
+        bool is_reserved_for_collaborators "ADMIN, INSTRUCTOR"
     }
     permissions {
-        text code PK "ex. order:place, stress_test:run"
+        text code PK "ex. user:manage, stress_test:run"
         text description
     }
     role_permissions {
@@ -98,51 +105,54 @@ erDiagram
     user_roles {
         uuid user_id PK, FK
         text role_code PK, FK
-        uuid granted_by
+        uuid granted_by FK
         timestamptz granted_at
     }
     refresh_tokens {
         uuid id PK
         uuid user_id FK
-        text token_hash UK
+        text token_hash UK "SHA-256"
         uuid family_id "rotation"
+        timestamptz created_at
         timestamptz expires_at
         timestamptz revoked_at
     }
     verification_tokens {
         uuid id PK
         uuid user_id FK
-        text purpose "EMAIL_VERIFICATION ou PASSWORD_RESET"
-        text token_hash UK
+        text purpose "EMAIL_VERIFICATION, PASSWORD_RESET, INVITATION, TOTP_LOGIN"
+        text token_hash UK "SHA-256"
+        timestamptz created_at
         timestamptz expires_at
         timestamptz used_at
     }
     user_preferences {
         uuid user_id PK, FK
-        text theme "DARK, LIGHT, SYSTEM"
+        text theme "DARK ou LIGHT"
         text interface_mode "DISCOVERY ou PRO"
         bool is_colorblind_palette
-        text reference_currency
-        text timezone
+        text reference_currency "USD, EUR, TND"
+        text timezone "IANA, ex. Africa/Tunis"
+        timestamptz updated_at
     }
     dashboard_layouts {
         uuid id PK
         uuid user_id FK
-        jsonb widgets "type, position, taille"
+        jsonb widgets "type, position, taille (Phase 4)"
         timestamptz updated_at
     }
     audit_logs {
         bigint id PK "ordre de la chaîne"
-        timestamptz occurred_at
-        uuid actor_id FK
-        text actor_role
-        text action "LOGIN_SUCCEEDED, ORDER_PLACED, ROLE_CHANGED…"
+        timestamptz occurred_at "UTC, à la microseconde"
+        uuid actor_id "sans clé étrangère : survit à la suppression des données personnelles"
+        text actor_roles
+        text action "LOGIN_SUCCEEDED, ROLES_CHANGED…"
         text target_type
         text target_id
-        jsonb details "sans donnée personnelle"
+        jsonb details "valeurs texte, sans donnée personnelle"
         text correlation_id
-        text previous_hash
-        text hash "SHA-256 de la ligne + previous_hash"
+        text previous_hash "64 zéros pour la première ligne"
+        text hash UK "HMAC-SHA256 (contenu canonique + previous_hash)"
     }
 ```
 

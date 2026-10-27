@@ -313,12 +313,45 @@ Chaque module suit les couches `api → application → domain` et `infrastructu
 
 ---
 
-## 8. Sécurité de bout en bout (résumé)
+## 8. Sécurité de bout en bout (Phase 2, détail : ADR-005)
 
 | Couche | Mesure | Exigence |
 |---|---|---|
-| Navigateur | access token en mémoire, refresh token en cookie `httpOnly; Secure; SameSite=Strict` | SEC-01 |
-| Gateway | vérification JWT, rate limiting Redis, CORS strict, en-têtes de sécurité, `/internal/**` bloqué | SEC-06 |
-| Services | revérification JWT, permissions fines (`@PreAuthorize`, dépendances FastAPI), validation des entrées | SEC-02, SEC-06 |
-| Base | un rôle PostgreSQL par service, champs sensibles chiffrés en AES-GCM, montants en `numeric` | SEC-03, SEC-04 |
-| Audit | journal en ajout seul chaîné par hash, vérifiable par l'administrateur | SEC-07, EXT-07 |
+| Navigateur | HTTPS (port 5443) ; jeton d'accès en mémoire seulement ; cookie de rafraîchissement `HttpOnly; Secure; SameSite=Strict; Path=/api/v1/auth` ; un seul renouvellement à la fois, même entre onglets | SEC-01, SEC-03 |
+| Gateway | vérification du JWT ES256 (JWKS de core-api), routes publiques explicites, rate limiting Redis (30 connexions par minute et par IP), CORS strict, en-têtes de sécurité, `/internal/**` jamais routé | SEC-06 |
+| Services | chaque service revérifie le JWT ; permissions fines (`@PreAuthorize`, `require_permission`) ; validation des entrées ; erreurs Problem Details | SEC-02, SEC-06 |
+| Base | un rôle PostgreSQL par service ; e-mail et secret 2FA chiffrés en AES-256-GCM (convertisseur JPA) ; mots de passe Argon2id ; jetons stockés hachés | SEC-03, SEC-05 |
+| Audit | journal en ajout seul (trigger), chaîné par HMAC-SHA256 (clé hors base), écrit dans la transaction de l'action, vérifiable par l'administrateur | SEC-07, EXT-07 |
+
+### Connexion, rafraîchissement, appel protégé
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Utilisateur
+    participant W as Interface (navigateur)
+    participant N as Nginx (HTTPS)
+    participant G as gateway
+    participant C as core-api
+    participant R as risk-lab
+    U->>W: e-mail + mot de passe
+    W->>N: POST /api/v1/auth/login
+    N->>G: + X-Forwarded-For
+    G->>G: quota de connexions par IP (Redis)
+    G->>C: route publique
+    C->>C: Argon2id, verrouillage, 2FA ?, journal d'audit
+    C-->>W: jeton d'accès ES256 (15 min) + cookie HttpOnly (7 j)
+    W->>N: GET /api/v1/risk-lab/access (Authorization: Bearer)
+    N->>G: requête
+    G->>G: vérifie la signature via le JWKS de core-api (en cache)
+    G->>R: requête + Authorization
+    R->>R: revérifie le jeton, contrôle la permission
+    R-->>W: 200
+    Note over W: 15 minutes plus tard, le jeton expire
+    W->>G: requête protégée → 401
+    W->>G: POST /api/v1/auth/refresh (cookie, verrou Web Locks)
+    G->>C: route publique
+    C->>C: rotation : ancien jeton révoqué, nouveau de la même famille
+    C-->>W: nouveau jeton d'accès + nouveau cookie
+    W->>G: même requête, rejouée une fois
+```

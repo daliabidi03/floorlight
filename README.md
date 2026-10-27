@@ -80,18 +80,35 @@ cd floorlight
 task up
 ```
 
-`task up` crée `.env` à partir de `.env.example` s'il n'existe pas, construit les images et attend que **chaque conteneur soit en bonne santé**. La première fois, comptez une dizaine de minutes (téléchargement des images et des dépendances).
+`task up` crée `.env` à partir de `.env.example` s'il n'existe pas, y **génère les clés de sécurité** manquantes (chiffrement, signature des jetons, chaîne d'audit : jamais dans git), construit les images et attend que **chaque conteneur soit en bonne santé**. La première fois, comptez une dizaine de minutes (téléchargement des images et des dépendances).
+
+Puis créez les comptes de démonstration, un par rôle :
+
+```bash
+task seed
+```
+
+| Compte | Rôle | Type |
+|---|---|---|
+| `admin@floorlight.test` | Administrateur | collaborateur |
+| `instructeur@floorlight.test` | Formateur | collaborateur |
+| `analyste@floorlight.test` | Analyste | collaborateur |
+| `trader@floorlight.test` | Trader | client |
+
+Mot de passe : la valeur `DEMO_ACCOUNTS_PASSWORD` de votre `.env`. Le domaine `.test` est réservé : aucun e-mail ne peut partir vers une vraie personne.
 
 | Adresse | Contenu |
 |---|---|
-| http://localhost:5173 | interface Floorlight |
-| http://localhost:5173/admin/supervision | état des 4 services, vérifié à travers le gateway |
-| http://localhost:5173/design | design system (thèmes sombre, clair, daltonien) |
-| http://localhost:8080/api/v1/health | gateway → `core-api` |
+| https://localhost:5443 | interface Floorlight, en HTTPS (certificat **autosigné** créé au premier démarrage : acceptez-le une fois dans le navigateur) ; http://localhost:5173 y redirige |
+| https://localhost:5443/login | connexion ; « Créer un compte » pour une inscription client avec vérification de l'e-mail |
+| https://localhost:5443/admin/users | utilisateurs et rôles (compte administrateur) |
+| https://localhost:5443/admin/audit-log | journal d'audit et vérification d'intégrité |
+| https://localhost:5443/design | design system (thèmes sombre, clair, daltonien) |
+| http://localhost:8080/api/v1/health | gateway → `core-api` (depuis cette machine seulement) |
 | http://localhost:3000 | Grafana, tableau « Floorlight — Santé de la plateforme » (identifiants dans `.env`) |
 | http://localhost:9090 | Prometheus |
 | http://localhost:5050 | MLflow |
-| http://localhost:8025 | Mailpit (e-mails de développement) |
+| http://localhost:8025 | Mailpit : tous les e-mails envoyés (confirmation d'adresse, mot de passe oublié, invitation) |
 
 Arrêter : `task down` (les données restent dans les volumes Docker).
 
@@ -109,10 +126,11 @@ Les valeurs de `.env.example` sont des valeurs **de développement** : changez t
 | `task install` | installer les dépendances de développement |
 | `task lint` · `task format` · `task typecheck` | linters · formatage · types |
 | `task test` | tests unitaires et d'intégration (Docker requis pour Testcontainers) |
-| `task test:e2e` · `task test:e2e:stack` | tests Playwright sur l'interface seule · sur la plateforme démarrée |
+| `task test:e2e` · `task test:e2e:stack` | tests Playwright sur l'interface seule (API simulée) · parcours réels sur la plateforme démarrée (après `task seed`) |
 | `task check` | **tout vérifier avant un commit** |
 | `task api:export` | exporter les contrats OpenAPI puis régénérer le client TypeScript |
-| `task seed` | données et comptes de démonstration (à partir de la Phase 2) |
+| `task env` | créer `.env` et y générer les clés de sécurité manquantes (lancé par `task up`) |
+| `task seed` | comptes de démonstration, un par rôle |
 
 `task --list` affiche toutes les commandes.
 
@@ -137,6 +155,8 @@ services/market-engine/   moteur de marché (Python 3.14, FastAPI)
 services/ai-service/      IA des marchés (Python 3.14, FastAPI)
 services/risk-lab/        stress testing bancaire et actuariat (Python 3.14, FastAPI)
 libs/observability/       logs JSON, correlation-id et métriques communs aux services Python
+libs/auth/                vérification des jetons d'accès et des permissions pour les services Python
+infra/env/                générateur des clés de sécurité (task env)
 infra/                    PostgreSQL, Prometheus, Grafana
 docs/                     cahier des charges, décisions (ADR), architecture, matrice, journal
 ```
@@ -149,7 +169,7 @@ docs/                     cahier des charges, décisions (ADR), architecture, ma
 |---|---|
 | [`docs/01-cahier-des-charges.md`](docs/01-cahier-des-charges.md) | les 150 exigences et leurs critères d'acceptation |
 | [`docs/02-design-et-ux.md`](docs/02-design-et-ux.md) | identité visuelle, carte des écrans |
-| [`docs/architecture.md`](docs/architecture.md) | diagrammes C4, flux des prix, d'un ordre, d'un job long |
+| [`docs/architecture.md`](docs/architecture.md) | diagrammes C4, flux des prix, d'un ordre, d'un job long, de l'authentification |
 | [`docs/modele-de-donnees.md`](docs/modele-de-donnees.md) | entités par service |
 | [`docs/decisions/`](docs/decisions/) | décisions techniques (ADR) |
 | [`docs/matrice-tracabilite.md`](docs/matrice-tracabilite.md) | exigence → module → écran → test → statut |
@@ -166,3 +186,6 @@ docs/                     cahier des charges, décisions (ADR), architecture, ma
 | la base garde d'anciens mots de passe | les rôles sont créés au premier démarrage : `docker compose down -v` efface les volumes (**toutes les données**) |
 | les tests Java échouent sur Testcontainers | Docker doit être démarré |
 | `task: command not found` | installez Task (section 1) et rouvrez le terminal |
+| le navigateur signale un certificat non sûr sur https://localhost:5443 | normal en local (certificat autosigné) : « Paramètres avancés » puis « Continuer vers localhost » |
+| core-api ne démarre pas : « … est obligatoire (task env) » | une clé de sécurité manque dans `.env` : lancez `task env` |
+| connexion refusée avec « Trop de requêtes » | 30 tentatives par minute et par adresse IP au plus (ADR-005 §6) : patientez une minute |

@@ -55,3 +55,4 @@
 |---|---|---|---|---|
 | P0 | 26/10/2026 | 26/10/2026 | 0 | validée le 26/10/2026 |
 | P1 | 26/10/2026 | 26/10/2026 | 11 jours d'avance sur la fin prévue (06/11) | socle complet ; les phases suivantes gardent leurs dates prévues tant que la soutenance n'est pas fixée |
+| P2 | 27/10/2026 | 27/10/2026 | 24 jours d'avance sur la fin prévue (20/11) | identité, sécurité, rôles, audit ; SEC-04 et les événements WebSocket de SEC-06 se terminent en P4 et P3 ; une **Phase 2B — Mise en ligne** est ajoutée à la demande de l'utilisateur (étape 3) |

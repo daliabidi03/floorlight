@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 5 |
-| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 9 |
-| ⬜ à faire | 136 |
+| ✅ fait et testé | 13 |
+| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 11 |
+| ⬜ à faire | 126 |
 
 ## Exigences
 
@@ -26,7 +26,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
-| **CTX-01** | Le client est un expert financier. La plateforme s'adresse à ses collaborateurs et à ses… | P2 · P12 | core-api `identity` | Admin › Utilisateurs & rôles | — | ⬜ |
+| **CTX-01** | Le client est un expert financier. La plateforme s'adresse à ses collaborateurs et à ses… | P2 · P12 | core-api `identity` | Admin › Utilisateurs & rôles · `POST /api/v1/admin/users` (invitation) · `POST /api/v1/auth/register` | comptes `COLLABORATOR` (invités par l'administrateur) et `CLIENT` (inscrits eux-mêmes) ; ADMIN et INSTRUCTOR réservés aux collaborateurs : `UserAccountTest`, `UserAdministrationIntegrationTest`, `UsersPage.test.tsx` | ✅ |
 | **CTX-02** | Les utilisateurs sont de nouveaux traders ou des traders professionnels | P6 · P1 | web · core-api `identity` | Profil (Mode Découverte / Pro) | préférence Découverte / Pro enregistrée (P1) · différenciation de l'interface en P6 | 🟨 |
 | **CTX-03** | Le simulateur permet de comprendre ET de pratiquer les opérations et les mécanismes de trading… | P6 | core-api `learning` · web | Académie ↔ bulles InfoBubble | — | ⬜ |
 | **CTX-04** | Environnement interactif permettant de simuler des opérations financières, d'analyser les… | P3–P5 · P12 | transverse (TRD, ANA, RSK, UI) | — | — | ⬜ |
@@ -181,20 +181,20 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
-| **SEC-00** | La sécurité des données des utilisateurs est une priorité | P2 | transverse | — | — | ⬜ |
-| **SEC-01** | Authentification sécurisée des comptes | P2 | core-api `identity` · gateway | Connexion · Inscription · Profil | — | ⬜ |
-| **SEC-02** | Gestion des rôles et des autorisations | P2 | core-api `identity` · tous les services | Admin › Utilisateurs & rôles | — | ⬜ |
-| **SEC-03** | Chiffrement des données sensibles | P2 | core-api `identity`, `shared` | — | — | ⬜ |
-| **SEC-04** | Gestion sécurisée des données financières | P2 | core-api `trading`, `portfolio` | Trader | — | ⬜ |
-| **SEC-05** | Protection des données utilisateurs | P2 | core-api `identity` | Profil (export / suppression) | — | ⬜ |
-| **SEC-06** | Sécurisation des accès aux différentes fonctionnalités | P2 | gateway · tous les services | — | `GatewayRoutingTest` (CORS, en-têtes, `/internal` 404) · `GatewayUpstreamDownTest` · CSP Nginx · rate limiting et contrôle par rôle en P2 | 🟨 |
-| **SEC-07** | Traçabilité des opérations importantes | P2 | core-api `audit` | Admin › Journal d'audit | — | ⬜ |
+| **SEC-00** | La sécurité des données des utilisateurs est une priorité | P2 | transverse | — | SEC-01, 02, 03, 05, 07 ✅ ; reste SEC-04 (données financières, P4) et les événements WebSocket de SEC-06 (P3) · ADR-005 | 🟨 |
+| **SEC-01** | Authentification sécurisée des comptes | P2 | core-api `identity` · gateway | Connexion · Inscription · Vérification d'e-mail · Mot de passe oublié · Profil › 2FA · `/api/v1/auth/*` | `RegistrationAndSessionIntegrationTest` (inscription, vérification, cookie HttpOnly/Secure/Strict, rotation, réutilisation détectée, déconnexion) · `BruteForceProtectionIntegrationTest` · `TotpIntegrationTest` + `TotpTest` (RFC 6238) · `PasswordResetIntegrationTest` · `PasswordPolicyTest` · gateway `GatewaySecurityTest` · `LoginPage.test.tsx`, `RegisterPage.test.tsx` · `e2e/identity.spec.ts` (parcours réel avec Mailpit) · captures `docs/captures/phase-2/` | ✅ |
+| **SEC-02** | Gestion des rôles et des autorisations | P2 | core-api `identity` · tous les services | Admin › Utilisateurs & rôles (onglet Rôles et permissions) · `@PreAuthorize` · `require_permission` | 4 rôles, 25 permissions fines (V3) · `AccessControlMatrixIntegrationTest` (71 cas : chaque rôle × chaque zone protégée) · services Python : `test_access.py`, `test_route_protection.py` · `access-control.test.tsx` · `RolesMatrix` | ✅ |
+| **SEC-03** | Chiffrement des données sensibles | P2 | core-api `identity`, `shared` | — | HTTPS local (port 5443, certificat autosigné) · Argon2id · AES-256-GCM par convertisseur JPA (`AesGcmFieldCipherTest`, `SensitiveDataIntegrationTest`) · clés générées par `task env`, jamais dans git | ✅ |
+| **SEC-04** | Gestion sécurisée des données financières | P2 | core-api `trading`, `portfolio` | Trader | fondations : fonction d'ajout seul réutilisable (`reject_append_only_change`, V4), verrou pessimiste (rafraîchissement) · ordres, idempotence et montants en P4 | 🟨 |
+| **SEC-05** | Protection des données utilisateurs | P2 | core-api `identity` | Profil › Mes données · `GET /api/v1/me/export` · `POST /api/v1/me/deletion` | e-mail chiffré et pseudonyme seulement · export JSON et suppression (`AccountLifecycleIntegrationTest`, `ProfilePage.test.tsx`) · aucune donnée personnelle dans les logs ni le journal d'audit (`SensitiveDataIntegrationTest`) | ✅ |
+| **SEC-06** | Sécurisation des accès aux différentes fonctionnalités | P2 | gateway · tous les services | — | gateway : JWT, routes publiques explicites, rate limiting Redis (`GatewaySecurityTest`, `GatewayRateLimitTest`, 82 tests) · core-api : `AccessTokenSecurityIntegrationTest` (expiré, falsifié, alg none, HS256), `InjectionIntegrationTest` · services Python protégés par défaut · validation (Bean Validation, Pydantic, zod) · reste : événements WebSocket (STOMP CONNECT, P3) | 🟨 |
+| **SEC-07** | Traçabilité des opérations importantes | P2 | core-api `audit` | Admin › Journal d'audit · `GET /api/v1/admin/audit-logs` · `POST …/verification` | `AuditTrailIntegrationTest` (ajout seul imposé par la base, même transaction, 16 écritures simultanées, ligne modifiée ou supprimée détectée trigger contourné) · `AuditChainTest` (HMAC calculé à la main), `AuditChainVerifierTest` · `AuditLogPage.test.tsx` · capture `journal-audit-verifie.png` | ✅ |
 
 ### 10. Administration et gestion
 
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
-| **ADM-01** | Les comptes utilisateurs et leurs autorisations | P2 · P10 | core-api `identity` | Admin › Utilisateurs & rôles | — | ⬜ |
+| **ADM-01** | Les comptes utilisateurs et leurs autorisations | P2 · P10 | core-api `identity` | Admin › Utilisateurs & rôles · `/api/v1/admin/users` | liste, recherche (pseudonyme ou e-mail exact), filtres, invitation, rôles, désactivation (archivage), déverrouillage, 2FA réinitialisée, chaque action auditée : `UserAdministrationIntegrationTest`, `UsersPage.test.tsx`, `e2e/identity.spec.ts` | ✅ |
 | **ADM-02** | Les données du marché et les actualités | P3 · P10 | market-engine | Admin › Données de marché & actualités | — | ⬜ |
 | **ADM-03** | Les modules de formation et les contenus pédagogiques | P6 · P10 | core-api `learning` | Admin › Contenus pédagogiques | — | ⬜ |
 | **ADM-04** | Les données utilisées par les modèles d'IA | P7 · P10 | ai-service | Admin › Données IA | — | ⬜ |
@@ -223,8 +223,8 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-04** | Marché tunisien | P11 | market-engine | Marchés | — | ⬜ |
 | **EXT-05** | Filtre de conformité islamique | P11 | core-api `risk` | Portefeuilles | — | ⬜ |
 | **EXT-06** | Laboratoire de courbe des taux | P11 | market-engine | Fiche actif (obligations) | — | ⬜ |
-| **EXT-07** | Audit chaîné et vérifiable | P2 | core-api `audit` | Admin › Journal d'audit | — | ⬜ |
-| **EXT-08** | Mode Découverte / Mode Pro | P1 · P6 | web · core-api `identity` | Profil · toute l'interface | `preferences-store.test.ts` · `e2e/navigation.spec.ts` (Mode Pro mémorisé) · application à toute l'interface en P6 | 🟨 |
+| **EXT-07** | Audit chaîné et vérifiable | P2 | core-api `audit` | Admin › Journal d'audit | voir SEC-07 · bouton « Vérifier l'intégrité » : ligne altérée désignée et expliquée | ✅ |
+| **EXT-08** | Mode Découverte / Mode Pro | P1 · P6 | web · core-api `identity` | Profil · toute l'interface | `preferences-store.test.ts` · préférences enregistrées dans le profil (`/api/v1/me/preferences`, `usePreferencesSync`, `ProfilePage.test.tsx`) · `e2e/navigation.spec.ts` (Mode Pro mémorisé) · application à toute l'interface en P6 | 🟨 |
 | **EXT-09** | Assistant pédagogique conversationnel | P11 | ai-service (adaptateur) · core-api `learning` | Académie | — | ⬜ |
 
 ### 13. Exigences non fonctionnelles (ajouts de l'équipe)
@@ -232,12 +232,12 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
 | **NFR-01** | Performance | P4 · P3 | transverse | — | — | ⬜ |
-| **NFR-02** | Accessibilité | P12 (continu) | web | tous les écrans | axe-core WCAG 2.2 AA (`e2e/design-system.spec.ts`, `e2e/navigation.spec.ts`) · navigation clavier · variantes `--*-text` ≥ 4,5:1 pour tout texte coloré (docs/02 §3, `semantic-text-colors.test.ts`) · à refaire sur chaque nouvel écran | 🟨 |
+| **NFR-02** | Accessibilité | P12 (continu) | web | tous les écrans | axe-core WCAG 2.2 AA (`e2e/design-system.spec.ts`, `e2e/navigation.spec.ts`, `e2e/identity.spec.ts` : connexion, inscription, profil, utilisateurs, journal d'audit) · navigation clavier · variantes `--*-text` ≥ 4,5:1 (`semantic-text-colors.test.ts`) · à refaire sur chaque nouvel écran | 🟨 |
 | **NFR-03** | Responsive | P1 | web | tous les écrans | `e2e/responsive.spec.ts` (1280, 768, 390 px : aucun défilement horizontal) · barre latérale repliée < 1024 px | ✅ |
 | **NFR-04** | Thèmes | P1 | web `styles/tokens.css` | Profil · page /design | `src/styles/tokens.test.ts` (contrastes WCAG des 4 variantes) · `src/styles/semantic-text-colors.test.ts` (aucune couleur de base sur du texte) · `e2e/design-system.spec.ts` (4 variantes + axe) · `docs/captures/phase-1/design-*.png` | ✅ |
 | **NFR-05** | Observabilité | P1 · P10 | infra (Prometheus, Grafana) · tous les services | Admin › Supervision | `libs/observability` (22 tests) · `AccessLogFilterTest` · `AccessLogWebFilterTest` · `CoreApiIntegrationTest` (Prometheus) · vérifié : même correlationId dans les logs gateway → core-api ; 6 cibles Prometheus up ; tableau Grafana provisionné ; 12 healthchecks | ✅ |
-| **NFR-06** | Tests | P1 (continu) | CI GitHub Actions | — | CI verte, 8 jobs (exécution GitHub 40409139662) · `task check` vert · 130 tests web, 29 core-api, 25 gateway, 52 Python, 32 Playwright · couverture du domaine et parcours critiques à venir | 🟨 |
-| **NFR-07** | Déploiement | P1 | Docker Compose · Taskfile | — | `task up` : 12 conteneurs en bonne santé · `task seed` sans données (comptes par rôle en P2) | 🟨 |
-| **NFR-08** | Documentation | P1 · P12 | documentation | — | `README.md` · `docs/architecture.md` (C4) · contrats `apps/web/openapi/` · ADR-001 à 004 · guides utilisateur et soutenance en P12 | 🟨 |
+| **NFR-06** | Tests | P1 (continu) | CI GitHub Actions | — | CI verte (9 jobs) · `task check` vert le 27/10/2026 : 173 tests web, 228 core-api, 82 gateway, 119 Python, 52 Playwright (+ 30 sur la plateforme, `task test:e2e:stack`) · couverture du domaine et parcours critiques à venir | 🟨 |
+| **NFR-07** | Déploiement | P1 | Docker Compose · Taskfile | — | `task up` : 12 conteneurs en bonne santé, HTTPS · `task seed` : un compte par rôle (ADR-005 §7) · données de démonstration racontant une histoire en P12 | 🟨 |
+| **NFR-08** | Documentation | P1 · P12 | documentation | — | `README.md` · `docs/architecture.md` (C4, flux d'authentification) · contrats `apps/web/openapi/` · ADR-001 à 005 · guides utilisateur et soutenance en P12 | 🟨 |
 | **NFR-09** | Reproductibilité ML | P7 | ai-service · risk-lab · MLflow | Admin › Modèles IA | — | ⬜ |
 | **NFR-10** | Avertissement | P1 | web | bandeau global | `src/app/routes.test.tsx` (bandeau sur chaque écran) · `e2e/navigation.spec.ts` | ✅ |

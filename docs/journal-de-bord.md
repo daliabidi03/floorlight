@@ -5,6 +5,49 @@
 
 ---
 
+## 27/10/2026 — Phase 2 : identité, sécurité, rôles, audit
+
+### Fait
+
+- **core-api `identity`** : inscription avec vérification d'e-mail (Mailpit), connexion, verrouillage après 5 échecs (15 min), 2FA TOTP (RFC 6238) avec anti-rejeu, JWT ES256 de 15 min + cookie de rafraîchissement rotatif `HttpOnly; Secure; SameSite=Strict` avec détection de réutilisation, mot de passe oublié, invitation des collaborateurs, politique de mot de passe (NIST), Argon2id, e-mail et secret 2FA chiffrés en AES-256-GCM (convertisseur JPA) avec recherche par HMAC, profil, préférences, export et suppression des données, comptes de démonstration.
+- **Rôles et permissions** : ADMIN, INSTRUCTOR, ANALYST, TRADER, 25 permissions fines en base, `@PreAuthorize` ; ADMIN et INSTRUCTOR réservés aux collaborateurs (CTX-01) ; un administrateur ne peut ni se retirer le rôle ADMIN ni se désactiver ; le dernier administrateur ne peut pas supprimer son compte.
+- **core-api `audit`** : journal en ajout seul (trigger), chaîné par HMAC-SHA256 avec une clé hors base, écrit dans la transaction de l'action, vérification d'intégrité qui désigne la première ligne altérée.
+- **gateway** : vérification du JWT via JWKS, routes publiques explicites, rate limiting Redis, Problem Details partout.
+- **Services Python** : `libs/auth`, toutes les routes protégées par défaut sauf `/health`.
+- **Interface** : connexion (avec 2FA), inscription, confirmation d'e-mail, mot de passe oublié, invitation, garde des routes par permission, barre latérale filtrée, menu du compte, Profil (préférences enregistrées côté serveur, mot de passe, 2FA avec QR code, export, suppression), Admin › Utilisateurs & rôles, Admin › Journal d'audit.
+- **Infrastructure** : clés générées par `task env`, HTTPS local (5443), `task seed`, CI étendue à `libs/auth`.
+- Contrat OpenAPI exact (champs obligatoires, valeurs nulles déclarées, erreurs `ProblemDetail`) ; ADR-005 ; ADR-001, architecture et modèle de données mis à jour ; captures `docs/captures/phase-2/`.
+- `task check` vert : 173 tests web, 228 core-api, 82 gateway, 119 Python, 52 Playwright ; 30 tests Playwright sur la plateforme réelle (`task test:e2e:stack`).
+
+### Problèmes rencontrés et corrigés (chacun couvert par un test)
+
+| Problème | Cause | Correction |
+|---|---|---|
+| `Max-Age` du cookie à 604799 au lieu de 604800 | durée calculée entre deux horloges | durée de vie lue dans la configuration ; `RegistrationAndSessionIntegrationTest` |
+| Journal d'audit : « bad SQL grammar » sous Testcontainers | requêtes JDBC sans schéma (le `search_path` n'existe qu'en production) | tables qualifiées `core.` ; tests d'intégration |
+| Décodeur JWT : clé EC refusée | `NimbusJwtDecoder.withPublicKey` n'accepte que RSA | processeur Nimbus limité à ES256 |
+| Après suppression du compte, retour sur la connexion au lieu de l'accueil | la session était fermée avant la navigation : la garde de l'écran protégé redirigeait | navigation d'abord ; `ProfilePage.test.tsx` (le test a révélé le défaut) |
+| Chaque visiteur anonyme appelait `/auth/refresh` (401 dans la console) et consommait le quota de connexion | le cookie `HttpOnly` est invisible pour JavaScript | indice de session non secret ; `session-hint.test.ts`, test de console de `design-system.spec.ts` |
+| Les parcours réels recevaient 429 | le quota strict couvrait aussi `/auth/refresh` ; une classe derrière un NAT partage une IP | quota limité aux routes à mot de passe ou e-mail, 30/min/IP ; `GatewayRateLimitTest` |
+| Le client TypeScript typait toutes les réponses comme facultatives et les erreurs comme des succès | réglages par défaut de springdoc | `OpenApiConfiguration` ; 2 tests de contrat dans `CoreApiIntegrationTest` |
+| 503 « service indisponible » du gateway dans un ancien format | gestionnaire antérieur à la Phase 2 | Problem Details avec `instance` ; `GatewayUpstreamDownTest` |
+| Test de contrôleur avec les filtres de sécurité désactivés | raccourci pris pendant le développement | vraie configuration de sécurité importée, cas « jeton périmé ignoré » ajouté (règle d'or 12) |
+
+### Prochaine étape
+
+- Étape 3 : exigences NFR-11 à NFR-13 (Phase 2B — Mise en ligne), ADR-006, puis arrêt pour la création des comptes.
+
+### Problèmes ouverts
+
+| # | Sujet | Action attendue |
+|---|---|---|
+| 1 | SEC-04 (données financières) et événements WebSocket de SEC-06 | Phases 4 et 3 |
+| 2 | Les parcours réels (`task test:e2e:stack`) ne tournent pas en CI | à brancher sur l'environnement de préproduction (Phase 2B) |
+| 3 | Limite assumée de l'audit : la suppression des **dernières** lignes n'est pas détectable par la chaîne seule (le trigger l'empêche) | ancrage externe de la dernière empreinte à étudier (Phase 10) |
+| 4 | Titre de `docs/01` et chemin des captures de REF-01 | modification de `docs/01` sur demande uniquement |
+| 5 | Images Docker locales orphelines `floorlight/*:dev` · ancien dépôt `MedAlli26/floorlight` | à supprimer ou archiver par l'utilisateur |
+| 6 | Date de soutenance inconnue | recaler `docs/planning.md` |
+
 ## 27/10/2026 — Migration du dépôt vers le compte daliabidi03
 
 ### Fait
