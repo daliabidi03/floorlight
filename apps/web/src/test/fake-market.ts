@@ -1,9 +1,13 @@
 import type { QuoteResponse } from "@/shared/lib/api/generated/core-api";
 import type {
+  CandleResponse,
+  CandlesResponse,
+  DataSourceResponse,
   InstrumentDetail,
   InstrumentSummary,
   MarketResponse,
   MarketStatusResponse,
+  Timeframe,
 } from "@/shared/lib/api/generated/market-engine";
 
 import type { FakeHandler } from "./fake-api";
@@ -166,5 +170,109 @@ export function quoteHandlers(
   return {
     "GET /api/v1/quotes": () => jsonResponse(200, quotes),
     "GET /api/v1/market/status": () => jsonResponse(200, status),
+  };
+}
+
+export const YAHOO_SOURCE: DataSourceResponse = {
+  code: "YAHOO_FINANCE",
+  name: "Yahoo Finance (graphique journalier)",
+  url: "https://finance.yahoo.com",
+  licence: "Conditions d'utilisation de Yahoo : usage personnel",
+  retrievedAt: "2026-10-27T22:58:00Z",
+};
+
+export const SIMULATED_SOURCE: DataSourceResponse = {
+  code: "SIMULATED",
+  name: "Moteur de marché Floorlight (mode Simulé)",
+  url: null,
+  licence: "Données produites par un modèle mathématique (ADR-007 D5)",
+  retrievedAt: null,
+};
+
+/** Airbus : trois journées réelles (Yahoo), puis la journée du moteur (Simulé). */
+export const AIRBUS_DAILY_CANDLES: CandleResponse[] = [
+  {
+    time: "2026-10-22T00:00:00Z",
+    open: "170.20",
+    high: "176.10",
+    low: "169.80",
+    close: "175.00",
+    volume: 1_200_000,
+    source: "YAHOO_FINANCE",
+  },
+  {
+    time: "2026-10-23T00:00:00Z",
+    open: "175.00",
+    high: "175.40",
+    low: "168.40",
+    close: "172.00",
+    volume: 1_500_000,
+    source: "YAHOO_FINANCE",
+  },
+  {
+    time: "2026-10-26T00:00:00Z",
+    open: "172.00",
+    high: "193.60",
+    low: "171.50",
+    close: "193.40",
+    volume: 2_100_000,
+    source: "YAHOO_FINANCE",
+  },
+  {
+    time: "2026-10-27T00:00:00Z",
+    open: "192.74",
+    high: "192.90",
+    low: "190.10",
+    close: "190.50",
+    volume: 300_000,
+    source: "SIMULATED",
+  },
+];
+
+/** Bougies d'une minute, la dernière à 14:00 UTC (heure des cotations simulées des tests). */
+export const AIRBUS_MINUTE_CANDLES: CandleResponse[] = [
+  {
+    time: "2026-10-27T13:59:00Z",
+    open: "190.40",
+    high: "190.60",
+    low: "190.30",
+    close: "190.45",
+    volume: 2_000,
+    source: "SIMULATED",
+  },
+  {
+    time: "2026-10-27T14:00:00Z",
+    open: "190.45",
+    high: "190.55",
+    low: "190.40",
+    close: "190.50",
+    volume: 1_000,
+    source: "SIMULATED",
+  },
+];
+
+/**
+ * Bougies d'un instrument selon l'unité de temps demandée (?timeframe=…) ; une unité absente
+ * répond sans bougie. Les paramètres reçus sont gardés dans `requests`.
+ */
+export function candleHandlers(
+  symbol: string,
+  byTimeframe: Partial<Record<Timeframe, CandleResponse[]>>,
+  requests: URLSearchParams[] = [],
+): Record<string, FakeHandler> {
+  return {
+    [`GET /api/v1/market/instruments/${symbol}/candles`]: (_init, url) => {
+      requests.push(url.searchParams);
+      const timeframe = (url.searchParams.get("timeframe") ?? "D1") as Timeframe;
+      const candles = byTimeframe[timeframe] ?? [];
+      const codes = new Set(candles.map((candle) => candle.source));
+      const response: CandlesResponse = {
+        symbol,
+        timeframe,
+        candles,
+        sources: [YAHOO_SOURCE, SIMULATED_SOURCE].filter((source) => codes.has(source.code)),
+      };
+      return jsonResponse(200, response);
+    },
   };
 }

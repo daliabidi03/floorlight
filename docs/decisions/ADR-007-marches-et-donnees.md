@@ -15,7 +15,7 @@ La phase est construite en **7 tranches verticales** (règle d'or 14). Chaque tr
 |---|---|---|
 | 1 | Instruments, places de cotation, horaires, écran Marchés, recherche Ctrl+K | ✅ |
 | 2 | Prix en temps réel : modèles, Redis, core-api, WebSocket authentifié | ✅ |
-| 3 | Bougies, historique, Rejeu, Fiche actif avec graphique | à faire |
+| 3 | Bougies, historique, Rejeu, Fiche actif avec graphique | en cours (bougies, historique et graphique faits ; Rejeu à faire) |
 | 4 | Analyse technique | à faire |
 | 5 | Fondamentaux, actualités, macroéconomie | à faire |
 | 6 | Mode Réel différé | à faire |
@@ -296,6 +296,32 @@ Précise ADR-002 D4.
 - Versionner les fichiers : interdit par CLAUDE.md §10 et par les conditions de Yahoo.
 - Une API payante ou à clé (Alpha Vantage, Polygon) : quota gratuit trop bas pour 20 ans × 21 instruments, et une clé à gérer ; ce choix revient en tranche 6 pour le mode Réel différé.
 - Corriger toutes les classes d'actifs avec les mêmes seuils : les actions et matières premières ont de vrais mouvements de 25 à 40 % en une séance (IBM −25 % le 14/07/2026, cuivre −20 % le 31/07/2025).
+
+## D10 — Graphique de la fiche actif (PriceChart, tranche 3)
+
+**Contexte.** UI-07 : chandeliers et ligne, de 1 minute à 1 mois, zoom, volumes ; docs/02 §6 : titre, unité, période, source, badge et ligne « À retenir » sur chaque graphique.
+
+**Choix.**
+
+- **TradingView Lightweight Charts 5.2.1** (ADR-001), logo d'attribution gardé ; mention de la licence sur la page « À propos ».
+- **Volumes dans un second panneau**, masqué quand l'instrument n'en a pas (devises, obligations).
+- **Formats fr-FR portés par chaque série** : prix au pas de cotation, volumes en format court (« 1,1 M »). Un format global de la bibliothèque s'imposerait aussi aux volumes.
+- **Dates** : heures dans le fuseau de l'utilisateur pour 1 min à 1 h ; jour seul, en UTC, à partir de 1 j (une bougie journalière reste ce jour-là, même à New York).
+- **Direct** :
+  - de 1 min à 1 h, la bougie en cours est prolongée à chaque cotation reçue par WebSocket, avec le même découpage que le moteur (périodes alignées sur l'heure UTC, F-MKT-11) ; seule la dernière bougie est redessinée ;
+  - à partir de 1 j, les bougies sont relues chaque minute.
+- **Lisible par tous** :
+  - la période et la phrase « À retenir » portent sur les **bougies visibles** (zoom et défilement compris) ;
+  - un badge par nature de données (Historique réel, Synthétique, Simulé, Calculé, Rejeu) ;
+  - chaque source est citée avec sa licence et sa date de récupération.
+- **Accessibilité** :
+  - le canvas est dans une `figure` avec une légende pour les lecteurs d'écran ;
+  - unités de temps et type de graphique : groupes de boutons radio (flèches du clavier) ;
+  - zoom avant, zoom arrière et « Ajuster » au clavier ;
+  - couleurs relues dans les tokens à chaque changement de thème ou de palette.
+- **Tests** : jsdom n'a pas de canvas. Un faux graphique (`src/test/fake-chart.ts`) enregistre les appels ; le vrai rendu est vérifié sur la plateforme réelle (`e2e/markets.spec.ts`, axe-core compris).
+
+**Option écartée.** Apache ECharts pour les prix : moins adapté aux longues séries financières (défilement, échelle des prix) ; il reste prévu pour l'analytique (ADR-001).
 
 ---
 

@@ -8,6 +8,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useInstrumentSheet } from "../hooks/useInstrumentSheet";
 import { ASSET_CLASS_LABELS } from "../utils/labels";
+import { InstrumentChartCard } from "./InstrumentChartCard";
 import { InstrumentQuoteCard } from "./InstrumentQuoteCard";
 import { InstrumentTermsCard } from "./InstrumentTermsCard";
 import { SessionStateBadge } from "./SessionStateBadge";
@@ -68,6 +69,7 @@ export function InstrumentPage() {
             <SessionStateBadge state={sheet.instrument.market.sessionState} />
           </header>
           <InstrumentQuoteCard instrument={sheet.instrument} />
+          <InstrumentChartCard instrument={sheet.instrument} />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <InstrumentTermsCard instrument={sheet.instrument} />
             <TradingHoursCard market={sheet.instrument.market} />

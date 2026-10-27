@@ -70,6 +70,48 @@ test.describe("marchés sur la plateforme démarrée", () => {
     ]);
   });
 
+  test("un analyste lit le graphique d'un actif : unités de temps, ligne, zoom, sources", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "analyste@floorlight.test");
+
+    await page.goto("/markets/AIR");
+    const card = page.getByRole("region", { name: "Cours de Airbus" });
+    await expect(card.getByText(/En EUR, une bougie par 1 jour, du /)).toBeVisible();
+    // Historique de 5 ans au moins (ANA-03) : réel s'il a été importé, sinon synthétique
+    await expect(card.getByText(/Historique réel|Synthétique/).first()).toBeVisible();
+    await expect(card.locator("figure canvas").first()).toBeVisible();
+    await expect(card.getByRole("list", { name: "Sources des données" })).toBeVisible();
+    await expect(card.getByText(/le cours (a progressé|a reculé|n'a pas varié) /)).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("graphique-1j.png"), fullPage: true });
+
+    // Unités longues, calculées à partir des bougies journalières ; puis la ligne et le zoom
+    await card.getByRole("radio", { name: "1 semaine" }).click();
+    await expect(card.getByText(/En EUR, une bougie par 1 semaine, du /)).toBeVisible();
+    await card.getByRole("radio", { name: "Ligne" }).click();
+    await expect(card.getByRole("radio", { name: "Ligne" })).toBeChecked();
+    await card.getByRole("button", { name: "Zoom arrière" }).click();
+    await card.getByRole("button", { name: "Ajuster" }).click();
+    await page.screenshot({
+      path: testInfo.outputPath("graphique-1sem-ligne.png"),
+      fullPage: true,
+    });
+
+    // 1 minute sur le Forex : des bougies si le marché a coté depuis le démarrage du moteur,
+    // sinon (week-end) l'explication de l'état vide
+    await page.goto("/markets/EURUSD");
+    const forex = page.getByRole("region", { name: "Cours de Euro / Dollar américain" });
+    await forex.getByRole("radio", { name: "1 minute" }).click();
+    await expect(
+      forex.getByText(
+        /En USD, une bougie par 1 minute, du |Aucune bougie pour cette unité de temps/,
+      ),
+    ).toBeVisible();
+
+    expect(consoleProblems).toEqual([]);
+  });
+
   test("les écrans des marchés respectent WCAG 2.2 AA selon axe-core", async ({ page }) => {
     await signIn(page, "analyste@floorlight.test");
 

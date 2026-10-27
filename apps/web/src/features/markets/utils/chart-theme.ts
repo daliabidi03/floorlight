@@ -1,0 +1,49 @@
+/** Couleurs du graphique, lues dans les tokens CSS : elles suivent le thème et la palette. */
+export interface ChartColors {
+  background: string;
+  text: string;
+  grid: string;
+  gain: string;
+  loss: string;
+  line: string;
+  font: string;
+}
+
+const FALLBACK_FONT = "IBM Plex Mono, ui-monospace, monospace";
+
+/** Valeurs des tokens sur <html> au moment de l'appel (thème et palette déjà appliqués). */
+export function readChartColors(root: HTMLElement = document.documentElement): ChartColors {
+  const style = getComputedStyle(root);
+  const token = (name: string) => style.getPropertyValue(name).trim();
+  return {
+    background: token("--surface-1"),
+    text: token("--text-muted"),
+    grid: token("--border"),
+    gain: token("--gain"),
+    loss: token("--loss"),
+    line: token("--chart-1"),
+    font: token("--font-mono") || FALLBACK_FONT,
+  };
+}
+
+const HEX_COLOR = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i;
+const VOLUME_OPACITY = 0.45;
+
+/** « #2bd4a4 » et 0,45 → « rgba(43, 212, 164, 0.45) » ; une autre écriture est rendue telle quelle. */
+export function withOpacity(color: string, opacity: number): string {
+  const match = HEX_COLOR.exec(color);
+  if (match === null) {
+    return color;
+  }
+  const [red, green, blue] = match.slice(1).map((hex) => Number.parseInt(hex, 16));
+  return `rgba(${String(red)}, ${String(green)}, ${String(blue)}, ${String(opacity)})`;
+}
+
+/**
+ * Couleur d'une barre de volume : celle de sa bougie, à demi transparente (le volume reste
+ * secondaire). Le sens est aussi porté par la bougie elle-même : la couleur n'est jamais le seul
+ * signal (docs/02 §6).
+ */
+export function volumeColor(isUp: boolean, colors: ChartColors): string {
+  return withOpacity(isUp ? colors.gain : colors.loss, VOLUME_OPACITY);
+}

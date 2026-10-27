@@ -64,12 +64,24 @@ Plan en 7 tranches verticales (ADR-007).
 - **τ commun** des courbes (F-MKT-04) et **corrélations estimées** utilisées par le mode Simulé (F-MKT-13).
 - README du jeu de données : `data/raw/market-history/README.md`.
 
-Reste : 3b graphique PriceChart sur la fiche actif ; 3c mode Rejeu historique (×1 à ×1000) et écran minimal « Paramètres de simulation », audité.
+Étape **3b, graphique de la fiche actif** (faite et vérifiée, ADR-007 D10) :
+
+- PriceChart (Lightweight Charts 5.2.1) : chandeliers ou ligne, 1 min → 1 mois, zoom à la souris, au doigt et au clavier, volumes dans un second panneau ;
+- bougie en cours prolongée à chaque cotation reçue (1 min à 1 h) ; bougies journalières relues chaque minute ;
+- badges par nature de données, sources citées avec licence et date de récupération ;
+- période et phrase « À retenir » calculées sur les bougies visibles ;
+- thème clair, sombre et palette pour daltoniens appliqués en direct ;
+- vérifié sur la plateforme réelle (parcours, axe-core, console propre) et à 320 px.
+
+Reste : 3c mode Rejeu historique (×1 à ×1000) et écran minimal « Paramètres de simulation », audité.
 
 ### Problèmes rencontrés et corrigés (chacun couvert par un test)
 
 | Problème | Cause | Correction |
 |---|---|---|
+| Connexion : erreur 500 quand deux connexions au même compte arrivent en même temps (révélé par deux parcours réels en parallèle ; défaut de la Phase 2) | conflit de version (verrou optimiste) sur la ligne du compte, mise à jour par chaque connexion ; deux échecs simultanés n'étaient pas comptés tous les deux | ligne du compte réservée pendant la connexion (`SELECT … FOR UPDATE`) : les connexions passent l'une après l'autre, chaque échec compte. Test qui reproduisait le défaut : `ConcurrentLoginIntegrationTest` (4 connexions simultanées) |
+| Graphique : l'axe des volumes au format des prix (« 4 000 000,00 ») | le format global de la bibliothèque s'impose à toutes les séries | format porté par chaque série (`PriceChart.tsx`) ; vérifié sur capture |
+| Historique réel : la clôture de la veille du téléchargement n'était pas reconstruite | la journée en cours était écartée avant la correction des devises, alors que son ouverture sert à la reconstruire | correction d'abord, journée en cours écartée ensuite (`test_history_import_integration.py`) |
 | Historique réel : EUR/USD et USD/JPY décalés de +16 % le 08/12/2008, mèches impossibles (EUR/GBP à 0,0066), clôture égale à l'ouverture sur des centaines de jours de 2022 à 2025 | erreurs du fichier public de Yahoo (la valeur publiée ces jours-là est l'ouverture : vérifié à 74 % contre 44 %) | trois règles simples sur les devises, chaque correction listée (F-MKT-14, `test_history_cleaning.py`) |
 | Corrélation des niveaux de taux US et euro négative (−0,10), alors que les taux à 10 ans sont corrélés à +0,46 | échelle τ ajustée sur un seul jour : 10 ans pour l'euro (bord de la grille), niveau β0 mal défini et bruité | τ commun à tout l'historique de chaque devise (2,05 ans) : +0,48 (`fit_common_decay_time`, `TestNelsonSiegel`) |
 | Le README d'un jeu de données n'était pas versionné | `data/raw/**` excluait aussi les sous-dossiers ; git ne réinclut pas un fichier dont le dossier parent est exclu | sous-dossiers réinclus (`!data/raw/**/`), fichiers bruts toujours ignorés (`git check-ignore` vérifié) |

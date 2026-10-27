@@ -52,6 +52,8 @@ describe("DataBadge", () => {
     ["synthetic", "Synthétique"],
     ["replay", "Rejeu"],
     ["real-delayed", "Réel différé"],
+    ["historical", "Historique réel"],
+    ["computed", "Calculé"],
   ] as const)("signale les données de type %s par « %s »", (kind, label) => {
     render(<DataBadge kind={kind} />);
 

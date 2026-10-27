@@ -18,6 +18,7 @@ const PAGES = [
   "/register",
   "/dashboard",
   "/markets",
+  "/markets/KO",
   "/profile",
   "/admin/users",
   "/admin/audit-log",

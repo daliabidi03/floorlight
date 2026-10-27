@@ -1,6 +1,7 @@
-import { Clock, FlaskConical, History, Sparkles } from "lucide-react";
+import { Calculator, Clock, Database, FlaskConical, History, Sparkles } from "lucide-react";
 
-export type DataKind = "simulated" | "synthetic" | "replay" | "real-delayed";
+export type DataKind =
+  "simulated" | "synthetic" | "replay" | "real-delayed" | "historical" | "computed";
 
 const LABELS: Record<DataKind, { label: string; title: string; Icon: typeof Clock }> = {
   simulated: {
@@ -22,6 +23,16 @@ const LABELS: Record<DataKind, { label: string; title: string; Icon: typeof Cloc
     label: "Réel différé",
     title: "Données réelles, avec le délai imposé par le fournisseur gratuit.",
     Icon: Clock,
+  },
+  historical: {
+    label: "Historique réel",
+    title: "Cours réels du passé ; la source et la date de récupération sont citées.",
+    Icon: Database,
+  },
+  computed: {
+    label: "Calculé",
+    title: "Prix calculé par un modèle à partir de données réelles (courbe des taux du jour).",
+    Icon: Calculator,
   },
 };
 

@@ -54,6 +54,8 @@ export function IndicatorsGallery() {
         <DataBadge kind="synthetic" />
         <DataBadge kind="replay" />
         <DataBadge kind="real-delayed" />
+        <DataBadge kind="historical" />
+        <DataBadge kind="computed" />
         <span className="flex items-center gap-1 text-sm">
           Sharpe
           <InfoBubble

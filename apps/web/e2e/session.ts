@@ -119,12 +119,57 @@ const INTERFACE_INSTRUMENTS = [
   },
 ];
 
+const INTERFACE_COCA_COLA = {
+  ...INTERFACE_INSTRUMENTS[0],
+  description: "Action : une part du capital de l'entreprise, cotée en bourse.",
+  market: INTERFACE_MARKETS[0],
+  equity: { sector: "Consommation de base" },
+  bond: null,
+  currencyPair: null,
+  commodity: null,
+};
+
+/** Trois journées synthétiques de Coca-Cola, pour le graphique de la fiche actif. */
+const INTERFACE_CANDLES = {
+  symbol: "KO",
+  timeframe: "D1",
+  candles: [
+    ["2026-10-22", "90.10", "91.20", "89.80", "91.00"],
+    ["2026-10-23", "91.00", "91.60", "90.40", "90.70"],
+    ["2026-10-26", "90.70", "91.40", "90.50", "91.18"],
+  ].map(([day, open, high, low, close]) => ({
+    time: `${String(day)}T00:00:00Z`,
+    open,
+    high,
+    low,
+    close,
+    volume: 15_000_000,
+    source: "SYNTHETIC",
+  })),
+  sources: [
+    {
+      code: "SYNTHETIC",
+      name: "Historique synthétique Floorlight",
+      url: null,
+      licence: "Généré avec une graine fixe, calibré sur la volatilité réelle",
+      retrievedAt: null,
+    },
+  ],
+};
+
 async function mockMarketData(page: Page): Promise<void> {
   await page.route("**/api/v1/market/markets", (route) =>
     route.fulfill({ json: INTERFACE_MARKETS }),
   );
   await page.route("**/api/v1/market/instruments", (route) =>
     route.fulfill({ json: INTERFACE_INSTRUMENTS }),
+  );
+  await page.route("**/api/v1/market/instruments/KO", (route) =>
+    route.fulfill({ json: INTERFACE_COCA_COLA }),
+  );
+  await page.route(
+    (url) => url.pathname.endsWith("/api/v1/market/instruments/KO/candles"),
+    (route) => route.fulfill({ json: INTERFACE_CANDLES }),
   );
 }
 

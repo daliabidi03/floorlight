@@ -6,10 +6,19 @@ import { afterEach, vi } from "vitest";
 import { useQuoteStore } from "@/features/markets/api/quote-store";
 import { useSessionStore } from "@/shared/lib/session-store";
 
+import { resetFakeCharts } from "./fake-chart";
 import { resetFakeRealtime } from "./fake-realtime";
 
 // Le WebSocket STOMP est remplacé par un faux bus de messages (voir fake-realtime.ts)
 vi.mock("@/shared/lib/realtime/realtime-client", () => import("./fake-realtime"));
+
+// jsdom ne dessine pas sur un canvas : le graphique est remplacé par un faux qui enregistre
+// les appels (voir fake-chart.ts). Le reste de la bibliothèque (types de séries, énumérations)
+// est le vrai.
+vi.mock("lightweight-charts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("lightweight-charts")>()),
+  createChart: (await import("./fake-chart")).createChart,
+}));
 
 // jsdom ne fournit pas matchMedia : on simule un écran large (barre latérale dépliée).
 Object.defineProperty(window, "matchMedia", {
@@ -38,4 +47,5 @@ afterEach(() => {
   useSessionStore.setState({ status: "checking", accessToken: null });
   useQuoteStore.setState({ quotes: {} });
   resetFakeRealtime();
+  resetFakeCharts();
 });

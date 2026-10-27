@@ -1,0 +1,291 @@
+import {
+  CandlestickSeries,
+  ColorType,
+  createChart,
+  HistogramSeries,
+  type IChartApi,
+  type ISeriesApi,
+  LineSeries,
+  type UTCTimestamp,
+} from "lightweight-charts";
+import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
+import { useEffect, useEffectEvent, useRef } from "react";
+
+import type { Timeframe } from "@/shared/lib/api/generated/market-engine";
+import { Button } from "@/shared/ui/Button";
+
+import { type ChartBar, liveChange } from "../utils/chart-data";
+import {
+  crosshairTimeFormatter,
+  minimumMove,
+  priceFormatter,
+  tickMarkFormatter,
+} from "../utils/chart-format";
+import { type ChartColors, readChartColors, volumeColor } from "../utils/chart-theme";
+
+export type ChartType = "candles" | "line";
+
+interface PriceChartProps {
+  bars: ChartBar[];
+  chartType: ChartType;
+  timeframe: Timeframe;
+  tickSize: string;
+  timezone: string;
+  /** Bougies visibles à l'ouverture (les autres s'affichent en dézoomant) */
+  visibleBars: number;
+  /** Description pour les lecteurs d'écran : instrument, unité de temps, période */
+  description: string;
+  /** Première et dernière bougies visibles (indices dans `bars`), à chaque zoom ou défilement */
+  onVisibleRangeChange?: (range: VisibleRange) => void;
+}
+
+export interface VisibleRange {
+  first: number;
+  last: number;
+}
+
+const CHART_HEIGHT = 360;
+const VOLUME_PANE_HEIGHT = 80;
+const ZOOM_FACTOR = 2;
+const MIN_VISIBLE_BARS = 10;
+
+type PriceSeries = ISeriesApi<"Candlestick"> | ISeriesApi<"Line">;
+
+interface ChartParts {
+  chart: IChartApi;
+  price: PriceSeries;
+  volume: ISeriesApi<"Histogram"> | null;
+}
+
+function priceData(bar: ChartBar, chartType: ChartType) {
+  const time = bar.time as UTCTimestamp;
+  return chartType === "candles"
+    ? { time, open: bar.open, high: bar.high, low: bar.low, close: bar.close }
+    : { time, value: bar.close };
+}
+
+function volumeData(bar: ChartBar, colors: ChartColors) {
+  return {
+    time: bar.time as UTCTimestamp,
+    value: bar.volume,
+    color: volumeColor(bar.close >= bar.open, colors),
+  };
+}
+
+function seriesColors(chartType: ChartType, colors: ChartColors) {
+  return chartType === "candles"
+    ? {
+        upColor: colors.gain,
+        downColor: colors.loss,
+        borderUpColor: colors.gain,
+        borderDownColor: colors.loss,
+        wickUpColor: colors.gain,
+        wickDownColor: colors.loss,
+      }
+    : { color: colors.line };
+}
+
+function layoutColors(colors: ChartColors) {
+  return {
+    layout: {
+      background: { type: ColorType.Solid, color: colors.background },
+      textColor: colors.text,
+      fontFamily: colors.font,
+      panes: { separatorColor: colors.grid },
+    },
+    grid: { vertLines: { color: colors.grid }, horzLines: { color: colors.grid } },
+  };
+}
+
+/** Ce qui donne sa forme au graphique : le changer recrée le graphique. */
+interface ChartShape {
+  chartType: ChartType;
+  timeframe: Timeframe;
+  tickSize: string;
+  timezone: string;
+  hasVolume: boolean;
+}
+
+function buildChart(container: HTMLElement, shape: ChartShape, colors: ChartColors): ChartParts {
+  const { chartType, timeframe, tickSize, timezone, hasVolume } = shape;
+  const chart = createChart(container, {
+    height: CHART_HEIGHT,
+    autoSize: true,
+    // Logo TradingView gardé : attribution exigée par la licence (ADR-001)
+    layout: { ...layoutColors(colors).layout, attributionLogo: true },
+    grid: layoutColors(colors).grid,
+    // Pas de priceFormatter global : il s'imposerait aussi à l'axe des volumes. Chaque série
+    // porte son propre format (prix au pas de cotation, volumes en format court).
+    localization: {
+      locale: "fr-FR",
+      timeFormatter: crosshairTimeFormatter(timeframe, timezone),
+    },
+    timeScale: {
+      timeVisible: timeframe === "M1" || timeframe === "M5" || timeframe === "H1",
+      tickMarkFormatter: tickMarkFormatter(timeframe, timezone),
+    },
+  });
+  const priceFormat = {
+    type: "custom" as const,
+    minMove: minimumMove(tickSize),
+    formatter: priceFormatter(tickSize),
+  };
+  const price: PriceSeries =
+    chartType === "candles"
+      ? chart.addSeries(CandlestickSeries, { ...seriesColors("candles", colors), priceFormat })
+      : chart.addSeries(LineSeries, { ...seriesColors("line", colors), priceFormat });
+  let volume: ISeriesApi<"Histogram"> | null = null;
+  if (hasVolume) {
+    volume = chart.addSeries(
+      HistogramSeries,
+      { priceFormat: { type: "custom", minMove: 1, formatter: formatVolume } },
+      1,
+    );
+    chart.panes()[1]?.setHeight(VOLUME_PANE_HEIGHT);
+  }
+  return { chart, price, volume };
+}
+
+/** Volume de l'axe : « 4 M », « 850 k » (format court fr-FR). */
+const VOLUME_FORMAT = new Intl.NumberFormat("fr-FR", { notation: "compact" });
+
+function formatVolume(volume: number): string {
+  return VOLUME_FORMAT.format(volume);
+}
+
+/** Affiche les `count` dernières bougies (zoom de départ et bouton « Ajuster »). */
+function showLatest(chart: IChartApi, total: number, count: number) {
+  chart.timeScale().setVisibleLogicalRange({ from: Math.max(0, total - count), to: total });
+}
+
+function zoom(chart: IChartApi, factor: number) {
+  const range = chart.timeScale().getVisibleLogicalRange();
+  if (range === null) {
+    return;
+  }
+  const width = Math.max(MIN_VISIBLE_BARS, (range.to - range.from) * factor);
+  chart.timeScale().setVisibleLogicalRange({ from: range.to - width, to: range.to });
+}
+
+/**
+ * Graphique des prix (UI-07) : chandeliers ou ligne, volumes dans un panneau séparé, zoom à la
+ * souris, au doigt ou avec les boutons (clavier). Couleurs lues dans les tokens : le graphique
+ * suit le thème et la palette pour daltoniens, même changés pendant l'affichage.
+ */
+export function PriceChart(props: PriceChartProps) {
+  const { bars, chartType, timeframe, tickSize, timezone, visibleBars, description } = props;
+  const containerRef = useRef<HTMLDivElement>(null);
+  const partsRef = useRef<ChartParts | null>(null);
+  const drawnRef = useRef<ChartBar[]>([]);
+  const colorsRef = useRef<ChartColors | null>(null);
+  // Toujours la dernière fonction reçue, sans recréer le graphique quand elle change
+  const notifyVisibleRange = useEffectEvent((range: VisibleRange) => {
+    props.onVisibleRangeChange?.(range);
+  });
+  const hasVolume = bars.some((bar) => bar.volume > 0);
+
+  // Le graphique est recréé quand sa forme change ; les données suivent dans l'effet suivant.
+  useEffect(() => {
+    const container = containerRef.current;
+    if (container === null) {
+      return;
+    }
+    const colors = readChartColors();
+    colorsRef.current = colors;
+    const parts = buildChart(
+      container,
+      { chartType, timeframe, tickSize, timezone, hasVolume },
+      colors,
+    );
+    partsRef.current = parts;
+    drawnRef.current = [];
+    const themeObserver = new MutationObserver(() => {
+      const next = readChartColors();
+      colorsRef.current = next;
+      parts.chart.applyOptions(layoutColors(next));
+      parts.price.applyOptions(seriesColors(chartType, next));
+      parts.volume?.setData(drawnRef.current.map((bar) => volumeData(bar, next)));
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme", "data-palette"],
+    });
+    const reportVisibleRange = (range: { from: number; to: number } | null) => {
+      const total = drawnRef.current.length;
+      if (range === null || total === 0) {
+        return;
+      }
+      const first = Math.min(total - 1, Math.max(0, Math.ceil(range.from)));
+      const last = Math.min(total - 1, Math.max(first, Math.floor(range.to)));
+      notifyVisibleRange({ first, last });
+    };
+    parts.chart.timeScale().subscribeVisibleLogicalRangeChange(reportVisibleRange);
+    return () => {
+      parts.chart.timeScale().unsubscribeVisibleLogicalRangeChange(reportVisibleRange);
+      themeObserver.disconnect();
+      parts.chart.remove();
+      partsRef.current = null;
+    };
+  }, [chartType, timeframe, tickSize, timezone, hasVolume]);
+
+  // Après une recréation, drawnRef est vide : tout est redessiné. Sinon, seule la dernière
+  // bougie change en direct (update), sans redessiner l'historique.
+  useEffect(() => {
+    const parts = partsRef.current;
+    const colors = colorsRef.current;
+    if (parts === null || colors === null) {
+      return;
+    }
+    const changed = liveChange(drawnRef.current, bars);
+    if (changed !== null) {
+      parts.price.update(priceData(changed, chartType));
+      parts.volume?.update(volumeData(changed, colors));
+    } else {
+      parts.price.setData(bars.map((bar) => priceData(bar, chartType)));
+      parts.volume?.setData(bars.map((bar) => volumeData(bar, colors)));
+      showLatest(parts.chart, bars.length, visibleBars);
+    }
+    drawnRef.current = bars;
+  }, [bars, chartType, timeframe, tickSize, timezone, hasVolume, visibleBars]);
+
+  return (
+    <figure className="flex flex-col gap-2">
+      <figcaption className="sr-only">{description}</figcaption>
+      <div className="flex flex-wrap justify-end gap-1" role="group" aria-label="Zoom">
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label="Zoom avant"
+          onClick={() => {
+            if (partsRef.current !== null) zoom(partsRef.current.chart, 1 / ZOOM_FACTOR);
+          }}
+        >
+          <ZoomIn size={16} aria-hidden="true" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          aria-label="Zoom arrière"
+          onClick={() => {
+            if (partsRef.current !== null) zoom(partsRef.current.chart, ZOOM_FACTOR);
+          }}
+        >
+          <ZoomOut size={16} aria-hidden="true" />
+        </Button>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => {
+            if (partsRef.current !== null) {
+              showLatest(partsRef.current.chart, drawnRef.current.length, visibleBars);
+            }
+          }}
+        >
+          <Maximize2 size={16} aria-hidden="true" />
+          Ajuster
+        </Button>
+      </div>
+      <div ref={containerRef} className="min-w-0" style={{ height: CHART_HEIGHT }} />
+    </figure>
+  );
+}
