@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+import { INTERFACE_STRUCTURE_ONLY, isAgainstRunningStack, openAdminSession } from "./session";
+
+const PUBLIC_PAGES = new Set(["/", "/login", "/register", "/design", "/about"]);
+
 // NFR-03 : bureau prioritaire (≥ 1280 px), tablette correcte, mobile en consultation.
 const VIEWPORTS = [
   { name: "bureau", width: 1280, height: 800 },
@@ -7,7 +11,18 @@ const VIEWPORTS = [
   { name: "mobile", width: 390, height: 844 },
 ];
 
-const PAGES = ["/", "/dashboard", "/admin/supervision", "/design", "/about"];
+const PAGES = [
+  "/",
+  "/login",
+  "/register",
+  "/dashboard",
+  "/profile",
+  "/admin/users",
+  "/admin/audit-log",
+  "/admin/supervision",
+  "/design",
+  "/about",
+];
 
 for (const viewport of VIEWPORTS) {
   test.describe(`affichage ${viewport.name} (${viewport.width} px)`, () => {
@@ -15,6 +30,10 @@ for (const viewport of VIEWPORTS) {
 
     for (const path of PAGES) {
       test(`${path} se lit sans défilement horizontal`, async ({ page }) => {
+        test.skip(isAgainstRunningStack && !PUBLIC_PAGES.has(path), INTERFACE_STRUCTURE_ONLY);
+        if (!PUBLIC_PAGES.has(path)) {
+          await openAdminSession(page);
+        }
         await page.goto(path);
         await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
 
@@ -30,7 +49,9 @@ for (const viewport of VIEWPORTS) {
 test("sur tablette, la barre latérale est repliée en icônes et reste utilisable", async ({
   page,
 }) => {
+  test.skip(isAgainstRunningStack, INTERFACE_STRUCTURE_ONLY);
   await page.setViewportSize({ width: 768, height: 1024 });
+  await openAdminSession(page);
   await page.goto("/dashboard");
 
   const sidebar = page.getByRole("navigation", { name: "Navigation principale" });

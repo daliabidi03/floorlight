@@ -1,11 +1,14 @@
 import { Outlet } from "react-router";
 
+import { usePreferencesSync } from "@/features/profile/hooks/usePreferencesSync";
+
 import { DisclaimerBanner } from "./DisclaimerBanner";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 
 /** Cadre de l'application connectée : barre latérale, avertissement, barre du haut, contenu. */
 export function AppShell() {
+  usePreferencesSync();
   return (
     <div className="flex min-h-screen bg-bg text-text">
       <a

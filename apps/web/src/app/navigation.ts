@@ -41,12 +41,15 @@ export interface Screen {
   requirements: string[];
   phase: number;
   icon: LucideIcon;
+  /**
+   * Permission fine qui donne accès à l'écran (ADR-005 §4) ; absente : tout utilisateur connecté.
+   * L'interface masque l'écran sans elle, le serveur refuse ses appels (SEC-02).
+   */
+  permission?: string;
 }
 
 export interface NavigationGroup {
   label: string;
-  /** Rôles autorisés ; la vérification réelle est faite par le serveur (Phase 2). */
-  restrictedTo?: string;
   screens: Screen[];
 }
 
@@ -71,6 +74,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["UI-06", "OBJ-02"],
         phase: 3,
         icon: ChartCandlestick,
+        permission: "market:read",
       },
       {
         path: "/trade",
@@ -80,6 +84,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["TRD-01", "TRD-02", "RSK-01"],
         phase: 4,
         icon: ArrowLeftRight,
+        permission: "order:place",
       },
     ],
   },
@@ -94,6 +99,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["UI-03", "UI-04", "UI-05", "RSK-02", "RSK-03", "RSK-04", "IA-PRD-02"],
         phase: 4,
         icon: Wallet,
+        permission: "portfolio:manage",
       },
       {
         path: "/transactions",
@@ -103,6 +109,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["TRD-05"],
         phase: 4,
         icon: History,
+        permission: "portfolio:manage",
       },
     ],
   },
@@ -118,6 +125,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["ANA-03", "ANA-04", "ANA-05"],
         phase: 5,
         icon: FlaskConical,
+        permission: "strategy:run",
       },
       {
         path: "/ai-agent",
@@ -127,6 +135,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["IA-AGT-01", "IA-AGT-02", "IA-AGT-03", "IA-AGT-04"],
         phase: 7,
         icon: Bot,
+        permission: "ai:use",
       },
       {
         path: "/my-analyses",
@@ -160,6 +169,7 @@ export const NAVIGATION: NavigationGroup[] = [
         ],
         phase: 6,
         icon: GraduationCap,
+        permission: "academy:learn",
       },
       {
         path: "/arena",
@@ -169,12 +179,12 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["FOR-06"],
         phase: 6,
         icon: Trophy,
+        permission: "arena:compete",
       },
     ],
   },
   {
     label: "Risk Lab",
-    restrictedTo: "ANALYST, ADMIN",
     screens: [
       {
         path: "/stress-testing",
@@ -185,6 +195,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["ST-00", "ST-SCN-01", "ST-BNK-01", "ST-MDL-01", "ST-RES-01", "XAI-ST-01"],
         phase: 8,
         icon: Landmark,
+        permission: "stress_test:run",
       },
       {
         path: "/actuarial",
@@ -194,12 +205,12 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["ACT-00", "ACT-01", "ACT-02", "ACT-03", "ACT-04"],
         phase: 9,
         icon: Calculator,
+        permission: "actuarial:use",
       },
     ],
   },
   {
     label: "Administration",
-    restrictedTo: "ADMIN",
     screens: [
       {
         path: "/admin/users",
@@ -209,6 +220,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["ADM-01", "SEC-02", "CTX-01"],
         phase: 2,
         icon: Users,
+        permission: "user:read",
       },
       {
         path: "/admin/market-data",
@@ -218,6 +230,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["ADM-02"],
         phase: 3,
         icon: Database,
+        permission: "market_data:manage",
       },
       {
         path: "/admin/learning-content",
@@ -227,6 +240,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["ADM-03"],
         phase: 6,
         icon: BookOpen,
+        permission: "learning_content:manage",
       },
       {
         path: "/admin/ai-data",
@@ -236,6 +250,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["ADM-04"],
         phase: 7,
         icon: FileBarChart,
+        permission: "ai_data:manage",
       },
       {
         path: "/admin/ai-models",
@@ -245,6 +260,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["ADM-07"],
         phase: 7,
         icon: BrainCircuit,
+        permission: "ai_model:manage",
       },
       {
         path: "/admin/market-scenarios",
@@ -254,6 +270,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["ADM-10"],
         phase: 6,
         icon: Waves,
+        permission: "market_scenario:manage",
       },
       {
         path: "/admin/stress-scenarios",
@@ -263,6 +280,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["ADM-05"],
         phase: 8,
         icon: ShieldCheck,
+        permission: "stress_scenario:manage",
       },
       {
         path: "/admin/simulation-settings",
@@ -272,6 +290,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["ADM-06"],
         phase: 3,
         icon: SlidersHorizontal,
+        permission: "simulation_settings:manage",
       },
       {
         path: "/admin/results",
@@ -281,6 +300,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["ADM-08"],
         phase: 10,
         icon: FolderSearch,
+        permission: "results:read",
       },
       {
         path: "/admin/statistics",
@@ -290,6 +310,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["ADM-09", "ADM-11"],
         phase: 10,
         icon: ChartColumn,
+        permission: "statistics:read",
       },
       {
         path: "/admin/supervision",
@@ -299,6 +320,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["ADM-12", "NFR-05"],
         phase: 1,
         icon: Activity,
+        permission: "supervision:read",
       },
       {
         path: "/admin/audit-log",
@@ -308,6 +330,7 @@ export const NAVIGATION: NavigationGroup[] = [
         requirements: ["SEC-07", "EXT-07"],
         phase: 2,
         icon: ScrollText,
+        permission: "audit:read",
       },
     ],
   },
@@ -324,6 +347,7 @@ export const OTHER_SCREENS: Screen[] = [
     requirements: ["UI-07", "ANA-01", "ANA-02", "IA-PRD-01", "IA-SNT-01"],
     phase: 3,
     icon: ChartCandlestick,
+    permission: "market:read",
   },
   {
     path: "/profile",
@@ -343,7 +367,7 @@ export const ALL_SCREENS: Screen[] = [
   ...OTHER_SCREENS,
 ];
 
-/** Écrans publics d'authentification (Phase 2). */
+/** Écrans publics d'authentification (SEC-01) : présentés dans le cadre des pages publiques. */
 export const AUTHENTICATION_SCREENS: Screen[] = [
   {
     path: "/login",
@@ -364,3 +388,15 @@ export const AUTHENTICATION_SCREENS: Screen[] = [
     icon: UserPlus,
   },
 ];
+
+/** Écrans visibles pour un utilisateur, selon ses permissions ; les groupes vides disparaissent. */
+export function visibleNavigation(
+  hasPermission: (permission: string) => boolean,
+): NavigationGroup[] {
+  return NAVIGATION.map((group) => ({
+    ...group,
+    screens: group.screens.filter(
+      (screen) => screen.permission === undefined || hasPermission(screen.permission),
+    ),
+  })).filter((group) => group.screens.length > 0);
+}

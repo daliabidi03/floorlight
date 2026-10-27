@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
+import { isAgainstRunningStack, openAdminSession } from "./session";
+
 const SERVICES = ["core-api", "market-engine", "ai-service", "risk-lab"];
-const isAgainstRunningStack = process.env.E2E_BASE_URL !== undefined;
 
 test.describe("Supervision avec des réponses simulées", () => {
   test.skip(
@@ -31,6 +32,7 @@ test.describe("Supervision avec des réponses simulées", () => {
     await page.route("**/api/v1/risk-lab/health", (route) =>
       route.fulfill({ status: 502, body: "Bad Gateway" }),
     );
+    await openAdminSession(page);
 
     await page.goto("/admin/supervision");
 
@@ -49,6 +51,7 @@ test.describe("Supervision sur la plateforme démarrée (task up)", () => {
   test("les 4 services et leurs bases répondent à travers le gateway", async ({
     page,
   }, testInfo) => {
+    await openAdminSession(page);
     await page.goto("/admin/supervision");
 
     for (const service of SERVICES) {

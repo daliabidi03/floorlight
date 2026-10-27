@@ -3,7 +3,8 @@ import { defineConfig, devices } from "@playwright/test";
 /**
  * Tests de bout en bout.
  * - Par défaut : construit l'interface et la sert avec « vite preview » (aucun service démarré).
- * - Avec E2E_BASE_URL (ex. http://localhost:5173 après « task up ») : teste la plateforme complète.
+ * - Avec E2E_BASE_URL (ex. https://localhost:5443 après « task up » et « task seed ») : teste la
+ *   plateforme complète ; le certificat HTTPS local est autosigné, il est accepté ici.
  */
 const STACK_URL = process.env.E2E_BASE_URL;
 const PREVIEW_URL = "http://localhost:5174";
@@ -20,6 +21,7 @@ export default defineConfig({
     locale: "fr-FR",
     timezoneId: "Africa/Tunis",
     trace: "retain-on-failure",
+    ignoreHTTPSErrors: STACK_URL !== undefined,
   },
   projects: [
     {

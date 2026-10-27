@@ -1,6 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { INTERFACE_STRUCTURE_ONLY, isAgainstRunningStack, openAdminSession } from "./session";
+
 test("la page d'accueil présente Floorlight et l'avertissement", async ({ page }) => {
   await page.goto("/");
 
@@ -12,7 +14,11 @@ test("la page d'accueil présente Floorlight et l'avertissement", async ({ page 
 test("on parcourt l'application au clavier : lien d'évitement puis barre latérale", async ({
   page,
 }) => {
+  test.skip(isAgainstRunningStack, INTERFACE_STRUCTURE_ONLY);
+  await openAdminSession(page);
   await page.goto("/dashboard");
+  // La session est vérifiée au chargement : on attend l'écran, comme un utilisateur
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
   await page.keyboard.press("Tab");
   const skipLink = page.getByRole("link", { name: "Aller au contenu" });
@@ -30,6 +36,8 @@ test("on parcourt l'application au clavier : lien d'évitement puis barre latér
 });
 
 test("la barre latérale se replie et reste repliée après rechargement", async ({ page }) => {
+  test.skip(isAgainstRunningStack, INTERFACE_STRUCTURE_ONLY);
+  await openAdminSession(page);
   await page.goto("/dashboard");
   const sidebar = page.getByRole("navigation", { name: "Navigation principale" });
   const widthBefore = (await sidebar.boundingBox())?.width ?? 0;
@@ -45,6 +53,8 @@ test("la barre latérale se replie et reste repliée après rechargement", async
 });
 
 test("le Mode Pro choisi dans les préférences est mémorisé (EXT-08)", async ({ page }) => {
+  test.skip(isAgainstRunningStack, INTERFACE_STRUCTURE_ONLY);
+  await openAdminSession(page);
   await page.goto("/dashboard");
 
   await page.getByRole("button", { name: "Préférences d'affichage" }).click();
@@ -55,6 +65,8 @@ test("le Mode Pro choisi dans les préférences est mémorisé (EXT-08)", async 
 });
 
 test("le cadre de l'application respecte WCAG 2.2 AA", async ({ page }) => {
+  test.skip(isAgainstRunningStack, INTERFACE_STRUCTURE_ONLY);
+  await openAdminSession(page);
   await page.goto("/dashboard");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 

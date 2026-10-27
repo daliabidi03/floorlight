@@ -3,6 +3,8 @@ import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
 
+import { useSessionStore } from "@/shared/lib/session-store";
+
 // jsdom ne fournit pas matchMedia : on simule un écran large (barre latérale dépliée).
 Object.defineProperty(window, "matchMedia", {
   writable: true,
@@ -17,4 +19,6 @@ Object.defineProperty(window, "matchMedia", {
 afterEach(() => {
   cleanup();
   localStorage.clear();
+  // Chaque test commence sans session, comme un premier chargement de page
+  useSessionStore.setState({ status: "checking", accessToken: null });
 });

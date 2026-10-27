@@ -1,23 +1,73 @@
+import type { ComponentType } from "react";
 import type { RouteObject } from "react-router";
 
+import { RequireAuth } from "@/features/auth/components/RequireAuth";
+import { RequirePermission } from "@/features/auth/components/RequirePermission";
 import { HomePage } from "@/features/home/components/HomePage";
 
 import { AppShell } from "./layout/AppShell";
 import { PublicLayout } from "./layout/PublicLayout";
-import { ALL_SCREENS, AUTHENTICATION_SCREENS } from "./navigation";
+import { ALL_SCREENS, type Screen } from "./navigation";
 import { NotFoundPage } from "./NotFoundPage";
 import { PlannedScreen } from "./PlannedScreen";
 import { RouteErrorPage } from "./RouteErrorPage";
+
+type ScreenLoader = () => Promise<ComponentType>;
 
 /**
  * Écrans déjà construits, chargés à la demande : chaque écran devient un fichier JavaScript
  * séparé, téléchargé seulement quand on l'ouvre. Tous les autres affichent <PlannedScreen>.
  */
-const BUILT_SCREENS: Record<string, RouteObject["lazy"]> = {
-  "/admin/supervision": async () => ({
-    Component: (await import("@/features/admin/components/SupervisionPage")).SupervisionPage,
-  }),
+const BUILT_SCREENS: Record<string, ScreenLoader> = {
+  "/admin/supervision": async () =>
+    (await import("@/features/admin/components/SupervisionPage")).SupervisionPage,
+  "/admin/users": async () => (await import("@/features/admin/components/UsersPage")).UsersPage,
+  "/admin/audit-log": async () =>
+    (await import("@/features/admin/components/AuditLogPage")).AuditLogPage,
+  "/profile": async () => (await import("@/features/profile/components/ProfilePage")).ProfilePage,
 };
+
+/** Écrans publics d'authentification (SEC-01). */
+const AUTHENTICATION_ROUTES: Record<string, ScreenLoader> = {
+  "/login": async () => (await import("@/features/auth/components/LoginPage")).LoginPage,
+  "/register": async () => (await import("@/features/auth/components/RegisterPage")).RegisterPage,
+  "/verify-email": async () =>
+    (await import("@/features/auth/components/VerifyEmailPage")).VerifyEmailPage,
+  "/forgot-password": async () =>
+    (await import("@/features/auth/components/ForgotPasswordPage")).ForgotPasswordPage,
+  "/reset-password": async () =>
+    (await import("@/features/auth/components/ResetPasswordPage")).ResetPasswordPage,
+  "/accept-invitation": async () =>
+    (await import("@/features/auth/components/AcceptInvitationPage")).AcceptInvitationPage,
+};
+
+/** Écran de l'application connectée, protégé par sa permission (masqué sans elle). */
+function screenRoute(screen: Screen): RouteObject {
+  const load = BUILT_SCREENS[screen.path];
+  if (load === undefined) {
+    return {
+      path: screen.path,
+      element: (
+        <RequirePermission permission={screen.permission} title={screen.title}>
+          <PlannedScreen screen={screen} />
+        </RequirePermission>
+      ),
+    };
+  }
+  return {
+    path: screen.path,
+    lazy: async () => {
+      const Component = await load();
+      return {
+        element: (
+          <RequirePermission permission={screen.permission} title={screen.title}>
+            <Component />
+          </RequirePermission>
+        ),
+      };
+    },
+  };
+}
 
 export const ROUTES: RouteObject[] = [
   {
@@ -40,25 +90,20 @@ export const ROUTES: RouteObject[] = [
               Component: (await import("@/features/about/components/AboutPage")).AboutPage,
             }),
           },
-          ...AUTHENTICATION_SCREENS.map((screen) => ({
-            path: screen.path,
-            element: (
-              <div className="px-4 py-10">
-                <PlannedScreen screen={screen} />
-              </div>
-            ),
+          ...Object.entries(AUTHENTICATION_ROUTES).map(([path, load]) => ({
+            path,
+            lazy: async () => ({ Component: await load() }),
           })),
           { path: "*", element: <NotFoundPage /> },
         ],
       },
       {
-        element: <AppShell />,
-        children: ALL_SCREENS.map((screen) => {
-          const lazy = BUILT_SCREENS[screen.path];
-          return lazy === undefined
-            ? { path: screen.path, element: <PlannedScreen screen={screen} /> }
-            : { path: screen.path, lazy };
-        }),
+        element: (
+          <RequireAuth>
+            <AppShell />
+          </RequireAuth>
+        ),
+        children: ALL_SCREENS.map(screenRoute),
       },
     ],
   },

@@ -188,8 +188,10 @@ tasks:
       - npx playwright test
 
   test:e2e:stack:
-    desc: Tests de bout en bout sur la plateforme démarrée (après task up)
+    desc: Tests de bout en bout sur la plateforme démarrée (après task up et task seed)
     dir: "{{.WEB_DIR}}"
+    # Mot de passe des comptes de démonstration (DEMO_ACCOUNTS_PASSWORD), lu dans .env
+    dotenv: ["../../.env"]
     env:
       E2E_BASE_URL: https://localhost:5443
     cmds:

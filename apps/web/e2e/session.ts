@@ -1,0 +1,110 @@
+import { expect, type Page } from "@playwright/test";
+
+/** Plateforme réelle (task up) si E2E_BASE_URL est défini ; sinon interface seule, API simulée. */
+export const isAgainstRunningStack = process.env.E2E_BASE_URL !== undefined;
+
+/**
+ * Raison de réserver un test à l'interface seule : il vérifie la structure de l'interface (clavier,
+ * affichage, barre latérale), identique avec l'API simulée. Sur la plateforme réelle, chacun de ces
+ * tests demanderait une vraie connexion, au-delà du quota de connexions par adresse IP (ADR-005 §6).
+ * Ils tournent à chaque exécution de la CI ; les parcours réels sont dans identity.spec.ts.
+ */
+export const INTERFACE_STRUCTURE_ONLY =
+  "Structure de l'interface, vérifiée avec l'API simulée (CI) ; parcours réels dans identity.spec.ts.";
+
+/** Mot de passe des comptes de démonstration (task seed), lu dans .env par « task test:e2e:stack ». */
+const DEMO_PASSWORD = process.env.DEMO_ACCOUNTS_PASSWORD ?? "";
+
+const ADMIN_PERMISSIONS = [
+  "market:read",
+  "order:place",
+  "portfolio:manage",
+  "strategy:run",
+  "ai:use",
+  "academy:learn",
+  "arena:compete",
+  "stress_test:run",
+  "actuarial:use",
+  "learning_content:manage",
+  "competition:manage",
+  "market_scenario:manage",
+  "learner_progress:read",
+  "user:read",
+  "user:manage",
+  "audit:read",
+  "audit:verify",
+  "market_data:manage",
+  "simulation_settings:manage",
+  "ai_model:manage",
+  "ai_data:manage",
+  "stress_scenario:manage",
+  "results:read",
+  "statistics:read",
+  "supervision:read",
+];
+
+/**
+ * Session simulée d'un administrateur : renouvellement du jeton, profil, préférences. Les
+ * préférences enregistrées sont relues ensuite, comme le ferait le serveur.
+ */
+async function mockAdminSession(page: Page): Promise<void> {
+  let savedPreferences = {
+    theme: "DARK",
+    interfaceMode: "DISCOVERY",
+    isColorblindPalette: false,
+    referenceCurrency: "USD",
+    timezone: "Africa/Tunis",
+  };
+  // Ce navigateur a déjà ouvert une session : l'interface demande donc à la renouveler
+  await page.addInitScript(() => {
+    localStorage.setItem("floorlight.session", "1");
+  });
+  await page.route("**/api/v1/auth/refresh", (route) =>
+    route.fulfill({
+      json: { accessToken: "jeton-e2e", accessTokenExpiresAt: "2099-01-01T00:00:00Z" },
+    }),
+  );
+  await page.route("**/api/v1/me", (route) =>
+    route.fulfill({
+      json: {
+        id: "11111111-2222-3333-4444-555555555555",
+        email: "admin@floorlight.test",
+        displayName: "Admin (démo)",
+        accountType: "COLLABORATOR",
+        status: "ACTIVE",
+        roles: ["ADMIN"],
+        permissions: ADMIN_PERMISSIONS,
+        isTotpEnabled: false,
+        isLocked: false,
+        lockedUntil: null,
+        failedLoginCount: 0,
+        createdAt: "2026-10-27T08:00:00Z",
+        lastLoginAt: "2026-10-27T09:00:00Z",
+      },
+    }),
+  );
+  await page.route("**/api/v1/me/preferences", async (route) => {
+    if (route.request().method() === "PUT") {
+      savedPreferences = route.request().postDataJSON() as typeof savedPreferences;
+    }
+    await route.fulfill({ json: savedPreferences });
+  });
+}
+
+/** Connexion réelle avec un compte de démonstration (plateforme démarrée et task seed lancé). */
+export async function signIn(page: Page, email: string, password = DEMO_PASSWORD): Promise<void> {
+  await page.goto("/login");
+  await page.getByLabel("Adresse e-mail").fill(email);
+  await page.getByLabel("Mot de passe", { exact: true }).fill(password);
+  await page.getByRole("button", { name: "Se connecter" }).click();
+  await expect(page.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
+}
+
+/** Ouvre une session d'administrateur : réelle sur la plateforme, simulée sinon. */
+export async function openAdminSession(page: Page): Promise<void> {
+  if (isAgainstRunningStack) {
+    await signIn(page, "admin@floorlight.test");
+  } else {
+    await mockAdminSession(page);
+  }
+}

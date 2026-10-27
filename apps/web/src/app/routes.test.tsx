@@ -1,17 +1,15 @@
 import { screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ANONYMOUS_HANDLERS, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
 import { renderAppAt } from "@/test/render";
 
 import { ALL_SCREENS, AUTHENTICATION_SCREENS, NAVIGATION } from "./navigation";
 
 describe("navigation de l'application", () => {
   beforeEach(() => {
-    // Aucun service n'est démarré pendant ces tests : les appels réseau échouent.
-    vi.stubGlobal(
-      "fetch",
-      vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))),
-    );
+    // Session d'un administrateur, qui a toutes les permissions ; tout autre appel réseau échoue.
+    stubPlatform(sessionHandlers(fakeAccount()));
   });
 
   afterEach(() => {
@@ -41,30 +39,37 @@ describe("navigation de l'application", () => {
     expect(screen.getByRole("note")).toHaveTextContent("Simulateur éducatif");
   });
 
-  it("ouvre la fiche d'un actif depuis son symbole", () => {
+  it("ouvre la fiche d'un actif depuis son symbole", async () => {
     renderAppAt("/markets/EURUSD");
 
-    expect(screen.getByRole("heading", { level: 1, name: "Fiche actif" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Fiche actif" }),
+    ).toBeInTheDocument();
   });
 
   it.each(AUTHENTICATION_SCREENS.map((screen) => [screen.path, screen]))(
-    "annonce l'écran public %s",
-    (path, expected) => {
+    "annonce l'écran public %s à un visiteur sans session",
+    async (path, expected) => {
+      stubPlatform(ANONYMOUS_HANDLERS);
       renderAppAt(path);
 
-      expect(screen.getByRole("heading", { level: 1, name: expected.title })).toBeInTheDocument();
+      expect(
+        await screen.findByRole("heading", { level: 1, name: expected.title }),
+      ).toBeInTheDocument();
     },
   );
 
-  it("indique la phase prévue des écrans pas encore construits", () => {
+  it("indique la phase prévue des écrans pas encore construits", async () => {
     renderAppAt("/trade");
 
-    expect(screen.getByText("Écran prévu en Phase 4")).toBeInTheDocument();
+    expect(await screen.findByText("Écran prévu en Phase 4")).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Exigences couvertes" })).toHaveTextContent("TRD-01");
   });
 
-  it("regroupe la barre latérale comme docs/02 §5", () => {
+  it("regroupe la barre latérale comme docs/02 §5", async () => {
     renderAppAt("/dashboard");
+    // La barre latérale attend le profil (permissions) pour proposer les écrans réservés
+    await screen.findByRole("link", { name: "Utilisateurs & rôles" });
 
     // Un groupe (ex. « Marchés ») peut porter le même nom qu'un de ses écrans : on cherche le titre de groupe.
     for (const group of NAVIGATION) {
@@ -91,5 +96,13 @@ describe("navigation de l'application", () => {
 
     expect(await screen.findByRole("alert")).toHaveTextContent("core-api");
     expect(screen.getByRole("button", { name: "Réessayer" })).toBeInTheDocument();
+  });
+
+  it("envoie un utilisateur déjà connecté de la page de connexion vers son tableau de bord", async () => {
+    renderAppAt("/login");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Comment va mon portefeuille ?" }),
+    ).toBeInTheDocument();
   });
 });

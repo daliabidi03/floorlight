@@ -5,18 +5,26 @@ import { classNames } from "@/shared/lib/class-names";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 
-import { NAVIGATION } from "../navigation";
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+
+import { visibleNavigation } from "../navigation";
 import { BrandMark } from "./BrandMark";
 
 /** Écrans larges (≥ 1024 px) : barre latérale complète si l'utilisateur ne l'a pas repliée. */
 const WIDE_SCREEN_QUERY = "(min-width: 1024px)";
 
-/** Barre latérale groupée de docs/02 §5 ; 240 px, repliable à 72 px (icônes seules). */
+/**
+ * Barre latérale groupée de docs/02 §5 ; 240 px, repliable à 72 px (icônes seules). Elle ne montre
+ * que les écrans permis à l'utilisateur.
+ */
 export function Sidebar() {
   const isSidebarCollapsed = usePreferencesStore((state) => state.isSidebarCollapsed);
   const toggleSidebar = usePreferencesStore((state) => state.toggleSidebar);
   const isWideScreen = useMediaQuery(WIDE_SCREEN_QUERY);
   const isCollapsed = isSidebarCollapsed || !isWideScreen;
+  // Seuls les écrans permis sont proposés ; le serveur refuse de toute façon les autres (SEC-02)
+  const { hasPermission } = useCurrentUser();
+  const groups = visibleNavigation(hasPermission);
 
   return (
     <nav
@@ -35,7 +43,7 @@ export function Sidebar() {
       </Link>
 
       <div className="flex-1 overflow-y-auto py-3">
-        {NAVIGATION.map((group) => (
+        {groups.map((group) => (
           <div key={group.label} className="mb-3">
             <p
               className={classNames(
@@ -44,9 +52,6 @@ export function Sidebar() {
               )}
             >
               {group.label}
-              {group.restrictedTo !== undefined && (
-                <span className="ml-1 normal-case">({group.restrictedTo})</span>
-              )}
             </p>
             <ul>
               {group.screens.map(({ path, label, icon: Icon }) => (

@@ -1,4 +1,6 @@
-import { NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet } from "react-router";
+
+import { useSession } from "@/features/auth/hooks/useSession";
 
 import { classNames } from "@/shared/lib/class-names";
 
@@ -7,10 +9,38 @@ import { DisclaimerBanner } from "./DisclaimerBanner";
 import { PreferencesMenu } from "./PreferencesMenu";
 
 const PUBLIC_LINKS = [
-  { to: "/dashboard", label: "Simulateur" },
   { to: "/design", label: "Design system" },
   { to: "/about", label: "À propos" },
 ];
+
+const LINK_CLASSES = "inline-flex min-h-10 items-center rounded-field px-3 text-sm";
+
+/** Liens du compte : se connecter ou s'inscrire, ou ouvrir le simulateur si une session existe. */
+function AccountLinks() {
+  const status = useSession();
+  if (status === "authenticated") {
+    return (
+      <Link to="/dashboard" className={classNames(LINK_CLASSES, "text-text hover:underline")}>
+        Ouvrir le simulateur
+      </Link>
+    );
+  }
+  return (
+    <>
+      <NavLink
+        to="/login"
+        className={({ isActive }) =>
+          classNames(LINK_CLASSES, isActive ? "text-text" : "text-text-muted hover:text-text")
+        }
+      >
+        Se connecter
+      </NavLink>
+      <Link to="/register" className={classNames(LINK_CLASSES, "bg-accent text-accent-contrast")}>
+        Créer un compte
+      </Link>
+    </>
+  );
+}
 
 /** Cadre des pages publiques : accueil, design system, à propos, connexion. */
 export function PublicLayout() {
@@ -36,7 +66,7 @@ export function PublicLayout() {
                 to={to}
                 className={({ isActive }) =>
                   classNames(
-                    "inline-flex min-h-10 items-center rounded-field px-3 text-sm",
+                    LINK_CLASSES,
                     isActive ? "text-text" : "text-text-muted hover:text-text",
                   )
                 }
@@ -44,6 +74,7 @@ export function PublicLayout() {
                 {label}
               </NavLink>
             ))}
+            <AccountLinks />
             <PreferencesMenu />
           </nav>
         </div>
