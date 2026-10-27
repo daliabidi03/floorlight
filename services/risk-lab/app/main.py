@@ -5,9 +5,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import health
+from app.api.routers import protected_router, public_router
 from app.core.config import Settings, get_settings
 from app.core.database import SqlAlchemyDatabaseProbe, create_database_engine
+from app.core.security import build_access_token_verifier
+from floorlight_auth import install_authentication
 from floorlight_observability import instrument_app
 
 DESCRIPTION = (
@@ -34,6 +36,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = settings
-    app.include_router(health.router)
+    install_authentication(app, build_access_token_verifier(settings))
+    app.include_router(public_router)
+    app.include_router(protected_router)
     instrument_app(app)
     return app

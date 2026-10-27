@@ -5,6 +5,8 @@ from functools import lru_cache
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from floorlight_auth import DEFAULT_AUDIENCE, DEFAULT_ISSUER, DEFAULT_JWKS_URL
+
 SERVICE_NAME = "ai-service"
 # Préfixe public routé par le gateway (ADR-002 D2) : le service connaît ses propres chemins.
 API_PREFIX = "/api/v1/ai"
@@ -23,6 +25,10 @@ class Settings(BaseSettings):
     # Dans un conteneur, le service doit écouter toutes les interfaces du réseau Docker.
     bind_host: str = Field(default="0.0.0.0", alias="BIND_HOST")  # noqa: S104
     port: int = Field(default=8000, alias="PORT")
+    # Vérification des jetons d'accès émis par core-api (ADR-005 §1 et §6)
+    core_api_jwks_url: str = Field(default=DEFAULT_JWKS_URL, alias="CORE_API_JWKS_URL")
+    jwt_issuer: str = Field(default=DEFAULT_ISSUER, alias="JWT_ISSUER")
+    jwt_audience: str = Field(default=DEFAULT_AUDIENCE, alias="JWT_AUDIENCE")
 
 
 @lru_cache

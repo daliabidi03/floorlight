@@ -1,0 +1,29 @@
+[project]
+name = "floorlight-auth"
+version = "0.1.0"
+description = "Authentification et autorisation communes des services Python de Floorlight : vérification du JWT d'accès de core-api, permissions (SEC-02, SEC-06)."
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+  "fastapi>=0.162.0",
+  "pyjwt[crypto]>=2.15.1",
+]
+
+[dependency-groups]
+dev = [
+  "httpx2>=2.16.0",
+  "mypy>=2.4.0",
+  "pytest>=9.1.1",
+  "ruff>=0.17.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14"]
+build-backend = "uv_build"
+
+[tool.mypy]
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
