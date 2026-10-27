@@ -31,7 +31,8 @@ import tn.esprit.floorlight.shared.infrastructure.security.SecurityConfiguration
  *   <li>SEND : refusé (l'interface ne fait que recevoir).
  * </ul>
  *
- * Tout refus ferme la connexion avec une trame ERROR qui en donne la raison.
+ * Tout refus ferme la connexion avec le code 1008 et la raison en français
+ * ({@link WebSocketSessionRegistry#closeRefused}).
  */
 @Component
 class StompAuthorizationInterceptor implements ChannelInterceptor {
@@ -96,11 +97,16 @@ class StompAuthorizationInterceptor implements ChannelInterceptor {
                 });
     }
 
-    private static AccessDeniedException refusal(StompHeaderAccessor accessor, String reason) {
+    /**
+     * Refus : la connexion est fermée tout de suite (code 1008, raison en français), puis l'exception
+     * arrête le traitement de la trame.
+     */
+    private AccessDeniedException refusal(StompHeaderAccessor accessor, String reason) {
         LOGGER.atWarn()
                 .addKeyValue("command", accessor.getCommand())
                 .addKeyValue("destination", accessor.getDestination())
                 .log("Trame WebSocket refusée");
+        sessions.closeRefused(accessor.getSessionId(), reason);
         return new AccessDeniedException(reason);
     }
 }

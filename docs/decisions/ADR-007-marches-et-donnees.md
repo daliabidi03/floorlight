@@ -225,7 +225,8 @@ Précise ADR-002 D4.
 
 **Refus.**
 
-- Trame ERROR avec la raison en français, puis connexion fermée.
+- Connexion fermée tout de suite avec le code 1008 (*policy violation*) et la raison en français dans la trame de fermeture.
+- Pourquoi pas une trame STOMP ERROR : quand un autre envoi est en cours sur la connexion, Spring met la trame en attente, puis la connexion se ferme et la trame se perd (constaté en CI). La trame de fermeture, elle, arrive toujours.
 - Le refus est journalisé, sans donnée personnelle.
 
 **Expiration.**
@@ -241,6 +242,7 @@ Précise ADR-002 D4.
 - permission absente, destination inconnue ou SEND : refus ;
 - connexion fermée à l'expiration ;
 - origine étrangère : refus ;
+- chaque refus est vérifié par son code (1008) et sa raison exacte ;
 - cas nominal : la cotation est reçue.
 
 `StompDestinationPolicyTest` couvre aussi les chemins piégés.

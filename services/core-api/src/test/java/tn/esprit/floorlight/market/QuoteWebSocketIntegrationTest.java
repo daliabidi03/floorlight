@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.awaitility.Awaitility.await;
 
 import java.lang.reflect.Type;
+import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
@@ -16,6 +17,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,15 +30,19 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.messaging.Message;
 import org.springframework.messaging.MessageHeaders;
 import org.springframework.messaging.converter.AbstractMessageConverter;
-import org.springframework.messaging.simp.stomp.StompCommand;
 import org.springframework.messaging.simp.stomp.StompFrameHandler;
 import org.springframework.messaging.simp.stomp.StompHeaders;
 import org.springframework.messaging.simp.stomp.StompSession;
 import org.springframework.messaging.simp.stomp.StompSessionHandlerAdapter;
 import org.springframework.util.MimeTypeUtils;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.socket.CloseStatus;
+import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.WebSocketHttpHeaders;
+import org.springframework.web.socket.WebSocketSession;
+import org.springframework.web.socket.client.WebSocketClient;
 import org.springframework.web.socket.client.standard.StandardWebSocketClient;
+import org.springframework.web.socket.handler.WebSocketHandlerDecorator;
 import org.springframework.web.socket.messaging.WebSocketStompClient;
 import tn.esprit.floorlight.TestcontainersConfiguration;
 import tn.esprit.floorlight.identity.domain.AccessTokenIssuer;
@@ -81,10 +87,12 @@ class QuoteWebSocketIntegrationTest {
     private WebSocketSessionRegistry sessions;
 
     private WebSocketStompClient client;
+    private ClosingRecorder transport;
 
     @BeforeEach
     void createClient() {
-        client = new WebSocketStompClient(new StandardWebSocketClient());
+        transport = new ClosingRecorder();
+        client = new WebSocketStompClient(transport);
         client.setMessageConverter(new TextFrameConverter());
     }
 
@@ -92,6 +100,42 @@ class QuoteWebSocketIntegrationTest {
     void stopClient() {
         clock.reset();
         client.stop();
+    }
+
+    /** Client WebSocket qui retient la trame de fermeture (code et raison) envoyée par le serveur. */
+    static final class ClosingRecorder implements WebSocketClient {
+        final AtomicReference<CloseStatus> closeStatus = new AtomicReference<>();
+        private final StandardWebSocketClient delegate = new StandardWebSocketClient();
+
+        @Override
+        public CompletableFuture<WebSocketSession> execute(
+                WebSocketHandler handler, String uriTemplate, Object... uriVariables) {
+            return delegate.execute(recording(handler), uriTemplate, uriVariables);
+        }
+
+        @Override
+        public CompletableFuture<WebSocketSession> execute(
+                WebSocketHandler handler, WebSocketHttpHeaders headers, URI uri) {
+            return delegate.execute(recording(handler), headers, uri);
+        }
+
+        private WebSocketHandler recording(WebSocketHandler handler) {
+            return new WebSocketHandlerDecorator(handler) {
+                @Override
+                public void afterConnectionClosed(WebSocketSession session, CloseStatus status) throws Exception {
+                    closeStatus.set(status);
+                    super.afterConnectionClosed(session, status);
+                }
+            };
+        }
+    }
+
+    /** Le serveur a fermé la connexion avec le code 1008 et cette raison. */
+    private void assertClosedFor(String reason) {
+        await().atMost(WAIT).until(() -> transport.closeStatus.get() != null);
+        CloseStatus status = transport.closeStatus.get();
+        assertThat(status.getCode()).isEqualTo(CloseStatus.POLICY_VIOLATION.getCode());
+        assertThat(status.getReason()).isEqualTo(reason);
     }
 
     /** Lit chaque trame en texte brut, qu'elle soit en JSON (cotations) ou en texte (erreurs). */
@@ -117,20 +161,9 @@ class QuoteWebSocketIntegrationTest {
         }
     }
 
-    /** Ce que le serveur a envoyé à ce client : trames ERROR et coupure de connexion. */
+    /** Côté STOMP, la coupure de la connexion par le serveur. */
     static final class RecordingHandler extends StompSessionHandlerAdapter {
-        final List<String> errors = new CopyOnWriteArrayList<>();
         final AtomicBoolean isDisconnected = new AtomicBoolean();
-
-        @Override
-        public Type getPayloadType(StompHeaders headers) {
-            return String.class;
-        }
-
-        @Override
-        public void handleFrame(StompHeaders headers, Object payload) {
-            errors.add(String.valueOf(headers.getFirst("message")));
-        }
 
         @Override
         public void handleTransportError(StompSession session, Throwable exception) {
@@ -208,7 +241,7 @@ class QuoteWebSocketIntegrationTest {
 
         assertThatThrownBy(() -> connect(null, ALLOWED_ORIGIN, handler).get(WAIT.toSeconds(), TimeUnit.SECONDS))
                 .isInstanceOf(ExecutionException.class);
-        assertThat(handler.errors).containsExactly("Jeton d'accès absent : reconnectez-vous.");
+        assertClosedFor("Jeton d'accès absent : reconnectez-vous.");
     }
 
     @Test
@@ -220,7 +253,7 @@ class QuoteWebSocketIntegrationTest {
 
         assertThatThrownBy(() -> connect(expired, ALLOWED_ORIGIN, handler).get(WAIT.toSeconds(), TimeUnit.SECONDS))
                 .isInstanceOf(ExecutionException.class);
-        assertThat(handler.errors).containsExactly("Jeton d'accès expiré ou invalide : reconnectez-vous.");
+        assertClosedFor("Jeton d'accès expiré ou invalide : reconnectez-vous.");
     }
 
     @Test
@@ -230,7 +263,7 @@ class QuoteWebSocketIntegrationTest {
         assertThatThrownBy(() -> connect(token("market:read") + "x", ALLOWED_ORIGIN, handler)
                         .get(WAIT.toSeconds(), TimeUnit.SECONDS))
                 .isInstanceOf(ExecutionException.class);
-        assertThat(handler.errors).containsExactly("Jeton d'accès expiré ou invalide : reconnectez-vous.");
+        assertClosedFor("Jeton d'accès expiré ou invalide : reconnectez-vous.");
     }
 
     @Test
@@ -240,8 +273,8 @@ class QuoteWebSocketIntegrationTest {
 
         session.subscribe("/topic/quotes/KO", collectInto(new CopyOnWriteArrayList<>()));
 
+        assertClosedFor("Permission requise : market:read.");
         await().atMost(WAIT).until(() -> handler.isDisconnected.get());
-        assertThat(handler.errors).containsExactly("Permission requise : market:read.");
     }
 
     @Test
@@ -251,8 +284,7 @@ class QuoteWebSocketIntegrationTest {
 
         session.subscribe("/topic/admin", collectInto(new CopyOnWriteArrayList<>()));
 
-        await().atMost(WAIT).until(() -> handler.isDisconnected.get());
-        assertThat(handler.errors).containsExactly("Destination inconnue : /topic/admin.");
+        assertClosedFor("Destination inconnue : /topic/admin.");
     }
 
     @Test
@@ -262,9 +294,7 @@ class QuoteWebSocketIntegrationTest {
 
         session.send("/app/orders", "{}");
 
-        await().atMost(WAIT).until(() -> handler.isDisconnected.get());
-        assertThat(handler.errors).containsExactly("Cette action n'est pas autorisée sur le WebSocket.");
-        assertThat(StompCommand.SEND.isBodyAllowed()).isTrue();
+        assertClosedFor("Cette action n'est pas autorisée sur le WebSocket.");
     }
 
     @Test
@@ -275,6 +305,7 @@ class QuoteWebSocketIntegrationTest {
         clock.advance(Duration.ofMinutes(16));
         sessions.closeExpiredSessions();
 
+        assertClosedFor("Jeton expiré");
         await().atMost(WAIT).until(() -> handler.isDisconnected.get());
     }
 
@@ -285,6 +316,6 @@ class QuoteWebSocketIntegrationTest {
         assertThatThrownBy(() -> connect(token("market:read"), "https://evil.example", handler)
                         .get(WAIT.toSeconds(), TimeUnit.SECONDS))
                 .isInstanceOf(ExecutionException.class);
-        assertThat(handler.errors).isEmpty();
+        assertThat(transport.closeStatus.get()).isNull(); // la connexion ne s'est jamais ouverte
     }
 }

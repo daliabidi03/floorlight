@@ -67,6 +67,7 @@ Plan en 7 tranches verticales (ADR-007).
 | Un instrument dont la place est fermée n'avait aucun prix | le fil ne publiait que les instruments en séance | cotation initiale de chaque instrument au démarrage (`test_price_feed.py`) |
 | CI : image du gateway impossible à construire (« mvn: not found ») | gateway et core-api se construisent en parallèle et partagent le cache BuildKit `/root/.m2` : le Maven Wrapper s'y décompressait deux fois en même temps | cache verrouillé (`sharing=locked`) ; vérifié en construisant les deux images en parallèle depuis un cache vide |
 | CI : `GatewaySecurityTest.webSocketHandshakeNeedsNoToken` instable | le résolveur DNS de Netty échoue parfois sur `localhost` (« DnsQueryContextMap already exists ») | faux services des tests joints et liés sur `127.0.0.1` ; 3 exécutions complètes vertes |
+| CI : `QuoteWebSocketIntegrationTest.subscribingToQuotesRequiresTheMarketReadPermission` ne recevait pas la trame ERROR | Spring met une trame en attente quand un autre envoi est en cours, puis ferme la connexion : la trame ERROR se perd | tout refus ferme la connexion avec le code 1008 et la raison en français dans la trame de fermeture (ADR-007 D7) ; le test vérifie le code et la raison ; 5 exécutions vertes |
 
 ### Problèmes ouverts
 

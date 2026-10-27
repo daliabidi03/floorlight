@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.shared.infrastructure.websocket;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
@@ -26,6 +27,7 @@ public class WebSocketSessionRegistry {
     static final CloseStatus TOKEN_EXPIRED = CloseStatus.POLICY_VIOLATION.withReason("Jeton expiré");
 
     private static final Logger LOGGER = LoggerFactory.getLogger(WebSocketSessionRegistry.class);
+    private static final int MAX_CLOSE_REASON_BYTES = 123;
 
     private final Map<String, WebSocketSession> sessions = new ConcurrentHashMap<>();
     private final Map<String, Instant> expirations = new ConcurrentHashMap<>();
@@ -74,15 +76,37 @@ public class WebSocketSessionRegistry {
     }
 
     private void close(String sessionId) {
+        closeWithStatus(sessionId, TOKEN_EXPIRED);
+    }
+
+    /**
+     * Ferme une connexion refusée, avec le code 1008 et la raison en français. La raison voyage dans
+     * la trame de fermeture : elle arrive toujours, alors qu'une trame STOMP ERROR suivie d'une
+     * fermeture peut se perdre si un autre envoi est en cours sur la connexion (constaté en CI).
+     */
+    void closeRefused(String sessionId, String reason) {
+        closeWithStatus(sessionId, CloseStatus.POLICY_VIOLATION.withReason(fitToCloseFrame(reason)));
+    }
+
+    private void closeWithStatus(String sessionId, CloseStatus status) {
         expirations.remove(sessionId);
         WebSocketSession session = sessions.remove(sessionId);
         if (session == null || !session.isOpen()) {
             return;
         }
         try {
-            session.close(TOKEN_EXPIRED);
+            session.close(status);
         } catch (IOException error) {
-            LOGGER.atDebug().setCause(error).log("Fermeture d'une connexion expirée déjà interrompue");
+            LOGGER.atDebug().setCause(error).log("Fermeture d'une connexion déjà interrompue");
         }
+    }
+
+    /** Une raison de fermeture tient en 123 octets au plus (RFC 6455, §5.5). */
+    static String fitToCloseFrame(String reason) {
+        String fitted = reason;
+        while (fitted.getBytes(StandardCharsets.UTF_8).length > MAX_CLOSE_REASON_BYTES) {
+            fitted = fitted.substring(0, fitted.length() - 1);
+        }
+        return fitted;
     }
 }
