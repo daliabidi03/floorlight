@@ -19,6 +19,7 @@
 | P0 | Comprendre, décider, planifier | — | — | ✅ 26/10/2026 |
 | P1 | Socle technique et design system | 2 sem. | S1–S2 | 26/10 → 06/11/2026 |
 | P2 | Identité, sécurité, rôles, audit | 2 sem. | S3–S4 | 09/11 → 20/11/2026 |
+| P2B | Mise en ligne : Supabase, préprod et prod, SEO (ajoutée le 27/10/2026) | 1 sem. | prise sur l'avance de P1–P2 | dès que les comptes de l'ADR-006 §8 sont créés |
 | P3 | Marchés et données | 2 sem. | S5–S6 | 23/11 → 04/12/2026 |
 | P4 | Trading, portefeuille et risque | 3 sem. | S7–S9 | 07/12 → 25/12/2026 |
 | — | **Tampon** : fin d'année, rattrapage | 2 sem. | S10–S11 | 28/12/2026 → 08/01/2027 |

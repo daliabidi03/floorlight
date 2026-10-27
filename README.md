@@ -167,11 +167,11 @@ docs/                     cahier des charges, décisions (ADR), architecture, ma
 
 | Document | Contenu |
 |---|---|
-| [`docs/01-cahier-des-charges.md`](docs/01-cahier-des-charges.md) | les 150 exigences et leurs critères d'acceptation |
+| [`docs/01-cahier-des-charges.md`](docs/01-cahier-des-charges.md) | les 153 exigences et leurs critères d'acceptation |
 | [`docs/02-design-et-ux.md`](docs/02-design-et-ux.md) | identité visuelle, carte des écrans |
 | [`docs/architecture.md`](docs/architecture.md) | diagrammes C4, flux des prix, d'un ordre, d'un job long, de l'authentification |
 | [`docs/modele-de-donnees.md`](docs/modele-de-donnees.md) | entités par service |
-| [`docs/decisions/`](docs/decisions/) | décisions techniques (ADR) |
+| [`docs/decisions/`](docs/decisions/) | décisions techniques (ADR), dont la mise en ligne (ADR-006) |
 | [`docs/matrice-tracabilite.md`](docs/matrice-tracabilite.md) | exigence → module → écran → test → statut |
 | [`docs/journal-de-bord.md`](docs/journal-de-bord.md) · [`docs/planning.md`](docs/planning.md) | avancement et calendrier |
 

@@ -358,3 +358,9 @@ L'administrateur gère efficacement :
 - **NFR-08 — Documentation** : README pas à pas, architecture (C4 niveaux 1 et 2), OpenAPI, ADR, formules, guide utilisateur, guide de soutenance.
 - **NFR-09 — Reproductibilité ML** : graines, versions des données et des modèles, suivi MLflow.
 - **NFR-10 — Avertissement** : mention visible « Simulateur éducatif — aucun conseil en investissement ».
+- **NFR-11 — Base de données hébergée** : en préproduction et en production, PostgreSQL est hébergé sur **Supabase** (ajout du 27/10/2026, Phase 2B).
+  *Acceptation :* Supabase sert uniquement d'hébergeur PostgreSQL, l'authentification de la Phase 2 est conservée ; un schéma et un rôle par service conservés (`core`, `market`, `ai`, `risklab`) ; migrations Flyway et Alembic appliquées automatiquement au déploiement ; Data API de Supabase désactivée ; connexion chiffrée en TLS via le pooler ; identifiants uniquement en variables d'environnement et secrets ; sauvegarde et restauration documentées ; le développement local et les tests restent sur le PostgreSQL de Docker.
+- **NFR-12 — Mise en ligne** : la plateforme est accessible en ligne (ajout du 27/10/2026, Phase 2B).
+  *Acceptation :* URL publique en HTTPS ; déploiement automatique par GitHub Actions à chaque push sur `main`, seulement si la CI est verte ; un environnement de préproduction distinct de la production.
+- **NFR-13 — Référencement (SEO)** : les pages publiques sont trouvables par les moteurs de recherche (ajout du 27/10/2026, Phase 2B).
+  *Acceptation :* pages publiques (accueil, présentation, benchmark, aperçu de l'Académie) pré-rendues et indexables ; titre, meta description, Open Graph, données structurées, `sitemap.xml`, `robots.txt`, URL lisibles ; score Lighthouse SEO ≥ 95 ; pages connectées en `noindex` ; procédure Google Search Console documentée.

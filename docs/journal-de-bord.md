@@ -5,6 +5,36 @@
 
 ---
 
+## 27/10/2026 — Étape 3 : nouvelles exigences de mise en ligne (Phase 2B)
+
+### Fait
+
+- Exigences **NFR-11** (Supabase), **NFR-12** (mise en ligne, préprod) et **NFR-13** (SEO), avec leurs critères d'acceptation :
+  - ajoutées à `docs/01` §13, à la demande explicite de l'utilisateur ;
+  - ajoutées à la matrice, qui compte maintenant 153 identifiants.
+- **Phase 2B — Mise en ligne** ajoutée à `PROMPTS.md` après la Phase 2, et au planning ; elle est prise sur l'avance.
+- **ADR-006** (proposé) :
+  - 4 options d'hébergement des services et 3 de l'interface, offres vérifiées le 27/10/2026 et sourcées ;
+  - limites de Supabase Free et plan pour la soutenance ;
+  - recommandation : un VPS Hetzner CX33 avec Docker Compose, Supabase Free en deux organisations, déploiement GHCR → préprod → prod ;
+  - liste des comptes, achats et secrets à préparer (§8).
+- Constat : la version de PostgreSQL proposée par Supabase (17) diffère de celle du développement (18.6). Décision proposée : aligner la version locale sur Supabase (ADR-006 §4).
+
+### En cours
+
+- Arrêt prévu : l'utilisateur crée les comptes et saisit les secrets (ADR-006 §8). Aucun mot de passe ne passe par la conversation.
+
+### Prochaine étape
+
+- Phase 2B, après confirmation de l'utilisateur et réception des valeurs non secrètes (domaine, IP, références Supabase).
+
+### Problèmes ouverts
+
+| # | Sujet | Action attendue |
+|---|---|---|
+| 1 | Disponibilité des Hetzner CX à la commande (signalée indisponible les 13 et 20/10/2026, source secondaire) | si indisponible : OVHcloud ou Contabo (ADR-006 D1) |
+| 2 | Budget de minutes GitHub Actions (≈ 30 min par push sur `main` une fois le déploiement branché) | GitHub Pro via le Student Pack ; surveiller |
+
 ## 27/10/2026 — Phase 2 : identité, sécurité, rôles, audit
 
 ### Fait

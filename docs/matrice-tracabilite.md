@@ -1,13 +1,13 @@
 # Matrice de traçabilité — Floorlight
 
 > Exigence → phase → service et module → écran / endpoint → tests → statut.
-> Source des exigences : [`docs/01-cahier-des-charges.md`](01-cahier-des-charges.md) (150 identifiants, tous repris ici). Plan des phases : [`PROMPTS.md`](../PROMPTS.md).
+> Source des exigences : [`docs/01-cahier-des-charges.md`](01-cahier-des-charges.md) (153 identifiants, tous repris ici ; NFR-11 à NFR-13 ajoutées le 27/10/2026). Plan des phases : [`PROMPTS.md`](../PROMPTS.md).
 > Toutes les exigences sont obligatoires, y compris celles que le sujet formule au conditionnel (décision du 26/10/2026).
 > Mise à jour à chaque fin d'étape (CLAUDE.md, règle d'or 9). Une ligne ne passe à ✅ qu'avec une preuve dans la colonne « Tests » (test automatisé, commande ou capture).
 
 **Statuts :** ⬜ à faire · 🟨 en cours · ✅ fait et testé
 
-**Phases :** P0 Comprendre et planifier · P1 Socle et design system · P2 Identité, sécurité, audit · P3 Marchés et données · P4 Trading, portefeuille, risque · P5 Stratégies et backtesting · P6 Académie et Arène · P7 IA marchés et XAI · P8 Stress testing bancaire et XAI · P9 Actuariat · P10 Administration et supervision · P11 Fonctionnalités originales · P12 Qualité finale et soutenance.
+**Phases :** P0 Comprendre et planifier · P1 Socle et design system · P2 Identité, sécurité, audit · P2B Mise en ligne · P3 Marchés et données · P4 Trading, portefeuille, risque · P5 Stratégies et backtesting · P6 Académie et Arène · P7 IA marchés et XAI · P8 Stress testing bancaire et XAI · P9 Actuariat · P10 Administration et supervision · P11 Fonctionnalités originales · P12 Qualité finale et soutenance.
 Quand deux phases sont indiquées, la première construit l'exigence, la seconde la complète ou la vérifie.
 
 Les colonnes « Service · module » et « Écran » indiquent la **cible prévue** (voir `docs/architecture.md` et `docs/02-design-et-ux.md` §5) ; elles sont corrigées si l'implémentation diffère. Les endpoints sont ajoutés au moment de l'implémentation.
@@ -18,7 +18,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 |---|---|
 | ✅ fait et testé | 13 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 11 |
-| ⬜ à faire | 126 |
+| ⬜ à faire | 129 |
 
 ## Exigences
 
@@ -238,6 +238,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **NFR-05** | Observabilité | P1 · P10 | infra (Prometheus, Grafana) · tous les services | Admin › Supervision | `libs/observability` (22 tests) · `AccessLogFilterTest` · `AccessLogWebFilterTest` · `CoreApiIntegrationTest` (Prometheus) · vérifié : même correlationId dans les logs gateway → core-api ; 6 cibles Prometheus up ; tableau Grafana provisionné ; 12 healthchecks | ✅ |
 | **NFR-06** | Tests | P1 (continu) | CI GitHub Actions | — | CI verte (9 jobs) · `task check` vert le 27/10/2026 : 173 tests web, 228 core-api, 82 gateway, 119 Python, 52 Playwright (+ 30 sur la plateforme, `task test:e2e:stack`) · couverture du domaine et parcours critiques à venir | 🟨 |
 | **NFR-07** | Déploiement | P1 | Docker Compose · Taskfile | — | `task up` : 12 conteneurs en bonne santé, HTTPS · `task seed` : un compte par rôle (ADR-005 §7) · données de démonstration racontant une histoire en P12 | 🟨 |
-| **NFR-08** | Documentation | P1 · P12 | documentation | — | `README.md` · `docs/architecture.md` (C4, flux d'authentification) · contrats `apps/web/openapi/` · ADR-001 à 005 · guides utilisateur et soutenance en P12 | 🟨 |
+| **NFR-08** | Documentation | P1 · P12 | documentation | — | `README.md` · `docs/architecture.md` (C4, flux d'authentification) · contrats `apps/web/openapi/` · ADR-001 à 006 · guides utilisateur et soutenance en P12 | 🟨 |
 | **NFR-09** | Reproductibilité ML | P7 | ai-service · risk-lab · MLflow | Admin › Modèles IA | — | ⬜ |
 | **NFR-10** | Avertissement | P1 | web | bandeau global | `src/app/routes.test.tsx` (bandeau sur chaque écran) · `e2e/navigation.spec.ts` | ✅ |
+| **NFR-11** | Base PostgreSQL hébergée sur Supabase (préprod et prod), Data API désactivée | P2B | infra · tous les services | — | ADR-006 · à faire : migrations appliquées sur Supabase, Data API désactivée, TLS, sauvegarde | ⬜ |
+| **NFR-12** | Mise en ligne HTTPS, déploiement automatique depuis `main`, préproduction | P2B | GitHub Actions · infra | URL publique | ADR-006 · à faire : URL publique, déploiement préprod puis prod | ⬜ |
+| **NFR-13** | Référencement des pages publiques (SEO) | P2B | web | pages publiques · `sitemap.xml` · `robots.txt` | à faire : pré-rendu, Lighthouse SEO ≥ 95, `noindex` des pages connectées | ⬜ |

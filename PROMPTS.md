@@ -151,6 +151,42 @@ Termine par le rituel de fin de phase.
 
 ---
 
+## Phase 2B — Mise en ligne
+
+**Identifiants :** NFR-11, NFR-12, NFR-13 (ajoutées le 27/10/2026)
+
+**Avant de lancer la phase** : créer soi-même les comptes listés dans `docs/decisions/ADR-006-mise-en-ligne.md` §8 et saisir les secrets dans `.env` et dans GitHub (Settings › Environments). Aucun mot de passe ne passe par la conversation.
+
+```
+Phase 2B — Mise en ligne. Présente ton plan en quelques lignes, puis exécute
+sans attendre mon accord (CLAUDE.md §14). Les comptes et les secrets sont prêts
+(ADR-006 §8) ; ne me demande jamais de mot de passe.
+
+À construire (infra, .github/workflows, apps/web, services) :
+- Supabase comme simple hébergeur PostgreSQL (NFR-11) : un projet préprod et un
+  projet prod ; script idempotent qui crée les schémas core, market, ai, risklab et
+  un rôle par service ; Flyway et Alembic appliqués automatiquement au déploiement ;
+  Data API désactivée (preuve : l'URL REST du projet ne répond pas) ; connexion en
+  TLS via le pooler ; sauvegarde et restauration documentées et essayées une fois.
+  Le développement local et les tests restent sur PostgreSQL dans Docker.
+- Serveur selon ADR-006 : Docker Compose de production, reverse proxy HTTPS
+  (Let's Encrypt), aucun port interne exposé, pare-feu, mises à jour automatiques.
+- Déploiement continu (NFR-12) : à chaque push sur main et CI verte, images
+  poussées sur GHCR, déploiement en préprod, tests de fumée et tests de bout en bout
+  sur la préprod, puis production. Retour arrière documenté.
+- SEO (NFR-13) : pages publiques (accueil, présentation, benchmark, aperçu de
+  l'Académie) pré-rendues ; title, meta description, Open Graph, données
+  structurées, sitemap.xml, robots.txt, URL lisibles ; pages connectées en noindex ;
+  procédure Google Search Console dans la documentation.
+
+Preuves en ligne obligatoires : URL publique HTTPS, migrations appliquées sur
+Supabase, Data API désactivée, score Lighthouse SEO ≥ 95, sitemap.xml accessible.
+
+Termine par le rituel de fin de phase.
+```
+
+---
+
 ## Phase 3 — Marchés et données
 
 **Identifiants :** OBJ-03, UI-06, UI-07, ANA-01, ANA-02, ANA-03 (données historiques), ADM-02, ADM-06 (paramètres du moteur)
