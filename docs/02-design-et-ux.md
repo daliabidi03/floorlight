@@ -1,4 +1,4 @@
-# Design & UX — Floorlight (Simulateur de Salle de Marché)
+# Design & UX — Floorlight
 
 > Référence visuelle et ergonomique du projet. Toute nouvelle page ou composant respecte ce document. En cas de doute : clarté d'abord, effet ensuite.
 

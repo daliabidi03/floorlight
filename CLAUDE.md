@@ -1,6 +1,6 @@
-# CLAUDE.md — Floorlight · Simulateur de Salle de Marché
+# CLAUDE.md — Floorlight
 
-Projet Intégré ESPRIT · Option Fintech · Année 2026-2027 · Projet individuel
+Simulateur de salle de marché pédagogique · Projet Intégré ESPRIT · Option Fintech · Année 2026-2027 · Projet individuel
 
 > **À lire en entier au début de chaque session.** Ce fichier est la constitution du projet. Il prime sur tes habitudes par défaut.
 
@@ -128,7 +128,7 @@ Le mode actif est toujours affiché dans l'interface.
 ## 6. Arborescence
 
 ```
-simulateur-salle-marche/                # dépôt GitHub « floorlight »
+simulateur-salle-marche/                # dossier local ; dépôt GitHub « floorlight »
 ├── CLAUDE.md · PROMPTS.md · README.md · Taskfile.yml · docker-compose.yml · .env.example
 ├── docs/                               # dont decisions/ (ADR)
 ├── libs/
@@ -149,7 +149,7 @@ simulateur-salle-marche/                # dépôt GitHub « floorlight »
 │       └── styles/tokens.css
 ├── services/
 │   ├── gateway/
-│   ├── core-api/src/main/java/tn/esprit/salledemarche/
+│   ├── core-api/src/main/java/tn/esprit/floorlight/
 │   │   ├── identity/ market/ trading/ portfolio/ risk/
 │   │   ├── learning/ challenges/ admin/ audit/ shared/
 │   │   └── <module>/{api,application,domain,infrastructure}/
@@ -176,7 +176,7 @@ simulateur-salle-marche/                # dépôt GitHub « floorlight »
 | Élément | Convention | Exemple |
 |---|---|---|
 | Classe Java | PascalCase, nom métier + rôle | `PreTradeRiskChecker`, `OrderController` |
-| Package Java | minuscules, par fonctionnalité | `tn.esprit.salledemarche.trading.domain` |
+| Package Java | minuscules, par fonctionnalité | `tn.esprit.floorlight.trading.domain` |
 | Fichier / fonction Python | snake_case | `historical_var.py`, `compute_expected_shortfall()` |
 | Classe Python | PascalCase | `StressScenario`, `ChainLadderReserving` |
 | Composant React | PascalCase, un par fichier | `PortfolioSummaryCard.tsx` |
