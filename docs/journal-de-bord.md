@@ -5,6 +5,24 @@
 
 ---
 
+## 27/10/2026 — Règles de qualité et parcours réels en CI
+
+### Fait
+
+- **Règles d'or 14 à 17** ajoutées à CLAUDE.md (§2 et §14). Elles s'appliquent dès la Phase 3 :
+  - tranches verticales ;
+  - tout est relié ;
+  - progression sûre ;
+  - aucune régression.
+- **Job CI « Plateforme réelle — images et parcours »**. Il remplace « Images Docker », qui ne faisait que construire les images :
+  - il construit toutes les images ;
+  - il démarre la plateforme par `task up` et crée les comptes par `task seed` ;
+  - il exécute `task test:e2e:stack` ;
+  - en cas d'échec, il garde le rapport Playwright et les logs des conteneurs en artefact.
+- Vérifié : CI verte sur `2a9e806`, dont 30 parcours réels passés dans GitHub Actions. Le problème ouvert n° 2 de la Phase 2 (parcours réels absents de la CI) est réglé.
+
+---
+
 ## 27/10/2026 — Changement de plan : Phase 2B en attente, travail en local
 
 ### Fait
