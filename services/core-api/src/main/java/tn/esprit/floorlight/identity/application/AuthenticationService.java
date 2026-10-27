@@ -77,7 +77,8 @@ public class AuthenticationService {
     public LoginOutcome login(String email, String password) {
         Instant now = clock.instant();
         String lookup = emailFingerprint.of(EmailIdentity.normalize(email));
-        Optional<UserAccount> found = accounts.findByEmailLookup(lookup);
+        // Ligne réservée : deux connexions simultanées au même compte passent l'une après l'autre
+        Optional<UserAccount> found = accounts.findByEmailLookupForUpdate(lookup);
         String expectedHash = found.flatMap(UserAccount::passwordHash).orElse(unknownAccountHash);
         boolean isPasswordCorrect = passwordHasher.matches(password, expectedHash);
         if (found.isEmpty()) {
@@ -120,7 +121,8 @@ public class AuthenticationService {
         if (challenge.isEmpty()) {
             return new LoginOutcome.Rejected();
         }
-        UserAccount user = accounts.findById(challenge.get().userId()).orElseThrow(IdentityErrors::userNotFound);
+        UserAccount user =
+                accounts.findByIdForUpdate(challenge.get().userId()).orElseThrow(IdentityErrors::userNotFound);
         if (user.isLocked(now) || user.status() != AccountStatus.ACTIVE || !user.isTotpEnabled()) {
             return new LoginOutcome.Rejected();
         }

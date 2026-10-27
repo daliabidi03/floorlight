@@ -11,6 +11,16 @@ public interface UserAccounts {
 
     Optional<UserAccount> findByEmailLookup(String emailLookup);
 
+    /**
+     * Comme {@link #findByEmailLookup}, en réservant la ligne jusqu'à la fin de la transaction
+     * ({@code SELECT … FOR UPDATE}) : les connexions simultanées d'un même compte passent l'une
+     * après l'autre, sans conflit de version, et chaque échec compte pour le verrouillage.
+     */
+    Optional<UserAccount> findByEmailLookupForUpdate(String emailLookup);
+
+    /** Comme {@link #findById}, en réservant la ligne (seconde étape d'une connexion avec 2FA). */
+    Optional<UserAccount> findByIdForUpdate(UUID id);
+
     List<UserAccount> findAllById(Iterable<UUID> ids);
 
     UserAccount save(UserAccount account);

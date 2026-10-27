@@ -1,11 +1,14 @@
 package tn.esprit.floorlight.identity.infrastructure;
 
+import jakarta.persistence.LockModeType;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import tn.esprit.floorlight.identity.domain.Role;
@@ -29,6 +32,16 @@ public interface SpringDataUserAccounts
                 PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
         return new UserSearchResult(result.getContent(), result.getTotalElements());
     }
+
+    @Override
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from UserAccount u where u.emailLookup = :emailLookup")
+    Optional<UserAccount> findByEmailLookupForUpdate(@Param("emailLookup") String emailLookup);
+
+    @Override
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select u from UserAccount u where u.id = :id")
+    Optional<UserAccount> findByIdForUpdate(@Param("id") UUID id);
 
     @Override
     @Query("select count(distinct u) from UserAccount u join u.roleGrants g"
