@@ -61,9 +61,26 @@ Ce que l'on veut éviter : le look « template SaaS » (dégradés violets, cart
 | `--warning` | `#C76A12` |
 | `--info` | `#2F6FD1` |
 
+### Variantes pour le texte : `--*-text` (ADR-004 §4, validé le 27/10/2026)
+
+Les couleurs `--accent`, `--gain`, `--loss`, `--warning` et `--info` ci-dessus restent **inchangées** pour les graphiques, icônes, bordures, indicateurs et autres éléments visuels : elles atteignent 3:1, le seuil WCAG AA des éléments d'interface.
+Dès qu'une de ces couleurs colore du **texte** (variation en %, statut, lien, message), on utilise sa variante `--*-text`, qui atteint **4,5:1** (WCAG AA, texte normal) sur `--bg`, `--surface-1` et `--surface-2`. En Tailwind : `text-gain-text`, jamais `text-gain`.
+
+| Token | Thème sombre | Thème clair | Contraste minimal en clair (base → texte) |
+|---|---|---|---|
+| `--accent-text` | = `--accent` | `#905F18` | 3,09 → 4,64:1 |
+| `--gain-text` | = `--gain` | `#0D785C` | 3,66 → 4,62:1 |
+| `--loss-text` | = `--loss` | `#C62C2C` | 3,71 → 4,69:1 |
+| `--warning-text` | = `--warning` | `#9F550E` | 3,24 → 4,71:1 |
+| `--info-text` | = `--info` | `#2B67C3` | 4,13 → 4,65:1 |
+
+En thème sombre, les couleurs de base dépassent déjà 6:1 : les variantes leur sont identiques.
+
 ### Palette pour daltoniens (option du profil)
 
 Gain `#3B82F6` (bleu) · Perte `#F97316` (orange). Les flèches ▲ ▼ et les signes + / − restent toujours affichés.
+
+En thème clair, l'orange `#F97316` n'atteint que 2,4:1 sur fond clair, sous le seuil des éléments visuels : la perte y utilise `#AF4A04` (4,68:1) **pour le texte comme pour les icônes et graphiques**. Le gain garde `#3B82F6` pour les éléments visuels (3,1:1) et utilise `#0B5FE9` (4,65:1) pour le texte. En thème sombre, `--gain-text` et `--loss-text` sont égaux à `#3B82F6` (4,55:1) et `#F97316` (5,97:1).
 
 ### Séries de graphiques (palette Okabe-Ito, lisible par les daltoniens)
 

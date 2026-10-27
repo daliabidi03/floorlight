@@ -16,8 +16,10 @@ const COLOR_TOKENS = [
   { name: "--gain-text", usage: "hausse, gain (texte)", isText: true },
   { name: "--loss", usage: "baisse, perte (icônes, graphiques)", isText: false },
   { name: "--loss-text", usage: "baisse, perte (texte)", isText: true },
-  { name: "--warning", usage: "alerte, zone orange", isText: false },
-  { name: "--info", usage: "information", isText: false },
+  { name: "--warning", usage: "alerte, zone orange (icônes, graphiques)", isText: false },
+  { name: "--warning-text", usage: "alerte, zone orange (texte)", isText: true },
+  { name: "--info", usage: "information (icônes, graphiques)", isText: false },
+  { name: "--info-text", usage: "information (texte)", isText: true },
 ] as const;
 
 const CHART_TOKENS = [
