@@ -232,11 +232,11 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
 | **NFR-01** | Performance | P4 · P3 | transverse | — | — | ⬜ |
-| **NFR-02** | Accessibilité | P12 (continu) | web | tous les écrans | axe-core WCAG 2.2 AA (`e2e/design-system.spec.ts`, `e2e/navigation.spec.ts`) · navigation clavier · à refaire sur chaque nouvel écran | 🟨 |
+| **NFR-02** | Accessibilité | P12 (continu) | web | tous les écrans | axe-core WCAG 2.2 AA (`e2e/design-system.spec.ts`, `e2e/navigation.spec.ts`) · navigation clavier · variantes `--*-text` ≥ 4,5:1 pour tout texte coloré (docs/02 §3, `semantic-text-colors.test.ts`) · à refaire sur chaque nouvel écran | 🟨 |
 | **NFR-03** | Responsive | P1 | web | tous les écrans | `e2e/responsive.spec.ts` (1280, 768, 390 px : aucun défilement horizontal) · barre latérale repliée < 1024 px | ✅ |
-| **NFR-04** | Thèmes | P1 | web `styles/tokens.css` | Profil · page /design | `src/styles/tokens.test.ts` (contrastes WCAG des 4 variantes) · `e2e/design-system.spec.ts` (4 variantes + axe) · `docs/captures/phase-1/design-*.png` | ✅ |
+| **NFR-04** | Thèmes | P1 | web `styles/tokens.css` | Profil · page /design | `src/styles/tokens.test.ts` (contrastes WCAG des 4 variantes) · `src/styles/semantic-text-colors.test.ts` (aucune couleur de base sur du texte) · `e2e/design-system.spec.ts` (4 variantes + axe) · `docs/captures/phase-1/design-*.png` | ✅ |
 | **NFR-05** | Observabilité | P1 · P10 | infra (Prometheus, Grafana) · tous les services | Admin › Supervision | `libs/observability` (22 tests) · `AccessLogFilterTest` · `AccessLogWebFilterTest` · `CoreApiIntegrationTest` (Prometheus) · vérifié : même correlationId dans les logs gateway → core-api ; 6 cibles Prometheus up ; tableau Grafana provisionné ; 12 healthchecks | ✅ |
-| **NFR-06** | Tests | P1 (continu) | CI GitHub Actions | — | CI verte, 8 jobs (exécution GitHub 40409139662) · `task check` vert · 128 tests web, 29 core-api, 25 gateway, 52 Python, 32 Playwright · couverture du domaine et parcours critiques à venir | 🟨 |
+| **NFR-06** | Tests | P1 (continu) | CI GitHub Actions | — | CI verte, 8 jobs (exécution GitHub 40409139662) · `task check` vert · 130 tests web, 29 core-api, 25 gateway, 52 Python, 32 Playwright · couverture du domaine et parcours critiques à venir | 🟨 |
 | **NFR-07** | Déploiement | P1 | Docker Compose · Taskfile | — | `task up` : 12 conteneurs en bonne santé · `task seed` sans données (comptes par rôle en P2) | 🟨 |
 | **NFR-08** | Documentation | P1 · P12 | documentation | — | `README.md` · `docs/architecture.md` (C4) · contrats `apps/web/openapi/` · ADR-001 à 004 · guides utilisateur et soutenance en P12 | 🟨 |
 | **NFR-09** | Reproductibilité ML | P7 | ai-service · risk-lab · MLflow | Admin › Modèles IA | — | ⬜ |

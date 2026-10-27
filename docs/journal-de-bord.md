@@ -5,6 +5,32 @@
 
 ---
 
+## 27/10/2026 — Clôture des points ouverts de la Phase 1
+
+### Fait
+
+- **Contrastes du thème clair** : solution de l'ADR-004 §4 validée et reportée dans `docs/02` §3 (variantes `--*-text` pour le texte, couleurs de base pour les éléments visuels, cas du daltonien clair). Le code les utilisait déjà partout ; un test garde-fou (`semantic-text-colors.test.ts`) échoue désormais si une couleur de base colore du texte ailleurs que sur une icône décorative. La page `/design` montre aussi `--warning-text` et `--info-text`.
+- **`.gitignore`** : `.vscode/` ignoré en entier ; plus aucun fichier non suivi.
+- **REF-01 ✅** : inscription sur Investopedia Simulator (26/10/2026), 3 captures avec README (`docs/captures/ref-01/`), analyse dans `docs/benchmark.md` §6 (parcours, observations, 7 points forts, 9 points faibles, 12 réponses de Floorlight).
+- **Nom Floorlight** : package Java `tn.esprit.salledemarche` → `tn.esprit.floorlight` (core-api et gateway, `git mv`), titres de `CLAUDE.md` et `docs/02`. Aucune trace de « Halqa » ; conteneurs, images, Grafana, OpenAPI, pyproject et CI déjà nommés Floorlight. « Simulateur de salle de marché » ne reste qu'en description (sous-titre, sur-titre de l'accueil, À propos).
+- `task check` vert après le renommage (130 tests web, 29 core-api, 25 gateway, 52 Python, 32 Playwright, 6 images) ; plateforme redéployée, 12 conteneurs en bonne santé.
+- Dépôt GitHub vérifié : `MedAlli26/floorlight`, **privé**, nom déjà correct.
+
+### Prochaine étape
+
+- Phase 2 — Identité, sécurité, rôles, audit.
+
+### Problèmes ouverts
+
+| # | Sujet | Action attendue |
+|---|---|---|
+| 1 | Le titre de `docs/01` porte encore « Floorlight (Simulateur de Salle de Marché) » ; le critère de REF-01 cite `docs/benchmark/` alors que les captures sont dans `docs/captures/ref-01/` | modification de `docs/01` sur demande explicite uniquement (règle d'or 10) |
+| 2 | REF-01 : Investopedia ne fait pas partie de la liste du sujet (le critère « au moins un simulateur actif » est rempli) | facultatif : inscription complémentaire sur Boursematch ou HowTheMarketWorks si les professeurs l'exigent |
+| 3 | Images Docker locales orphelines `floorlight/{gateway,core-api,market-engine}:dev` (constructions manuelles de la Phase 1) | suppression à confirmer par l'utilisateur |
+| 4 | Date de soutenance inconnue | recaler `docs/planning.md` |
+
+---
+
 ## 26/10/2026 — Phase 1 : socle technique et design system
 
 ### Fait
