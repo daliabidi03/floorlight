@@ -16,8 +16,8 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 4 |
-| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 10 |
+| ✅ fait et testé | 5 |
+| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 9 |
 | ⬜ à faire | 136 |
 
 ## Exigences
@@ -211,7 +211,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
-| **REF-01** | Se familiariser avec les salles de marché et les simulateurs en s'inscrivant à l'un des… | P0 | documentation | `docs/benchmark.md` | `docs/benchmark.md` · inscription sur un simulateur actif à faire | 🟨 |
+| **REF-01** | Se familiariser avec les salles de marché et les simulateurs en s'inscrivant à l'un des… | P0 | documentation | `docs/benchmark.md` | `docs/benchmark.md` (15 sites du sujet + 13 alternatives) · inscription sur Investopedia Simulator le 26/10/2026, analyse §6, 3 captures `docs/captures/ref-01/` | ✅ |
 
 ### 12. Fonctionnalités originales (ajouts de l'équipe — N.B. du sujet)
 
