@@ -75,6 +75,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-MKT-14 | Correction des erreurs de l'historique des devises | ANA-03 | `history_cleaning.py::clean_currency_history` | `test_history_cleaning.py` | ✅ |
 | F-MKT-15 | Rejeu : chemin d'une journée contraint par ses prix réels | ANA-03, ADM-06 | `replay.py::intraday_path`, `price_at`, `extremes_in_order` | `test_replay.py` | ✅ |
 | F-MKT-16 | Rejeu : horloge virtuelle et avancement dans la journée | ANA-03, ADM-06 | `replay.py::ReplayClock`, `day_progress`, `next_opening`, `session_close` ; `replay_feed_builder.py::replay_start` | `test_replay.py`, `test_replay_feed.py` | ✅ |
+| F-MKT-17 | Corrélations complétées pour un facteur sans historique réel | ADM-02, ADM-06 | `correlation_completion.py::complete_correlation` ; `simulation_factory.py::simulation_correlation` | `test_correlation_completion.py`, `test_simulation_correlation.py` | ✅ |
 | F-ANA-01 | Moyennes mobiles simple (SMA) et exponentielle (EMA) | ANA-01, UI-07 | `indicators.py::sma`, `ema` | `test_indicators.py::TestMovingAverages` | ✅ |
 | F-ANA-02 | RSI de Wilder | ANA-01 | `indicators.py::rsi`, `wilder` | `TestRelativeStrengthIndex` | ✅ |
 | F-ANA-03 | MACD, signal et histogramme | ANA-01 | `indicators.py::macd` | `TestMacd` | ✅ |
@@ -333,6 +334,25 @@ Modèles du mode Simulé (ADR-007 D5). Les tirages aléatoires sont des paramèt
   - départ le 26/10/2026 : le Forex commence sa journée la veille à 17:00 à New York (heure d'été) → **25/10/2026 21:00 UTC**.
 - **Implémentation :** `market-engine/app/domain/replay.py`, `services/replay_feed.py`, `services/replay_feed_builder.py::replay_start` ; interface : `features/markets/utils/replay-clock.ts`
 - **Test :** `test_replay.py`, `test_replay_feed.py`, `replay-clock.test.ts`
+
+### F-MKT-17 — Corrélations complétées pour un facteur sans historique réel
+
+- **Exigences :** ADM-02 (instrument ajouté par l'administrateur), ADM-06 (corrélations du mode Simulé). ADR-007 D20.
+- **Problème :** l'estimation sur l'historique réel (F-MKT-13) ne couvre pas un instrument ajouté, qui n'a qu'un historique synthétique (F-MKT-12). Revenir aux corrélations par défaut (F-MKT-05) pour tout le marché perdrait les corrélations estimées.
+- **Définition :** facteurs couverts $A$ (estimation $E$), nouveaux facteurs $N$ (valeurs par défaut $F$), corrélations croisées par défaut $D$ :
+
+  $$ R(s) = \begin{pmatrix} E & s\,D \\ s\,D^\top & F \end{pmatrix}, \qquad s \in \{1;\ 0{,}95;\ \dots;\ 0\} $$
+
+  On garde le plus grand $s$ pour lequel $R(s)$ est définie positive (Cholesky réussit). $E$ et $F$ le sont : pour $s = 0$, $R(0)$ est diagonale par blocs, donc définie positive, et la recherche s'arrête toujours.
+- **Exemple calculé à la main :** $E_{AB} = 0{,}9$ ; le nouveau facteur $C$ est à $+0{,}5$ de $A$ et $-0{,}5$ de $B$ par défaut. Le déterminant de $R(s)$ vaut $1 + 2 \cdot 0{,}9 \cdot (0{,}5s)(-0{,}5s) - 0{,}81 - 2 \cdot 0{,}25 s^2 = 0{,}19 - 0{,}95 s^2$, positif si $s < 0{,}447$ :
+  - $s = 0{,}45$ donne $-0{,}0024$, refusé ;
+  - $s = 0{,}40$ donne $+0{,}038$, retenu.
+
+  Résultat : $C$ est à $+0{,}20$ de $A$ et $-0{,}20$ de $B$, et $A$–$B$ reste à $0{,}9$.
+- **Implémentation :** `market-engine/app/domain/correlation_completion.py::complete_correlation` ; `simulation_factory.py::simulation_correlation`
+- **Test :** `test_correlation_completion.py::test_the_estimate_is_kept_and_the_new_factor_is_attenuated_until_the_matrix_is_valid`, `test_simulation_correlation.py`
+
+---
 
 ## Analyse technique (F-ANA)
 

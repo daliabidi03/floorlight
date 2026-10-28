@@ -96,8 +96,17 @@ class InternalAuditIntegrationTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"NEWS_FEED_CREATED", "NEWS_FEED_UPDATED", "NEWS_FEED_STATUS_CHANGED"})
-    void theAdministrationOfNewsFeedsIsChained(String action) {
+    @ValueSource(
+            strings = {
+                "NEWS_FEED_CREATED",
+                "NEWS_FEED_UPDATED",
+                "NEWS_FEED_STATUS_CHANGED",
+                "INSTRUMENT_CREATED",
+                "INSTRUMENT_UPDATED",
+                "INSTRUMENT_STATUS_CHANGED",
+                "DATA_SOURCE_UPDATED"
+            })
+    void theAdministrationOfMarketDataIsChained(String action) {
         String count = "SELECT count(*) FROM core.audit_logs WHERE action = ?";
         int before = jdbcTemplate.queryForObject(count, Integer.class, action);
 

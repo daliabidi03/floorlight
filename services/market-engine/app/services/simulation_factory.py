@@ -8,6 +8,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from app.domain.bond_pricing import FixedRateBond
+from app.domain.correlation_completion import complete_correlation
 from app.domain.correlation_defaults import default_correlation
 from app.domain.correlation_estimate import CorrelationEstimate, correlation_for
 from app.domain.instrument import AssetClass, Instrument, Market
@@ -64,26 +65,31 @@ def build_simulator(inputs: SimulationInputs, random: np.random.Generator) -> Ma
 
 
 def simulation_correlation(drivers: list[str], inputs: SimulationInputs) -> NDArray[np.float64]:
-    """L'estimation sur l'historique si elle couvre tous les facteurs, sinon celle par défaut."""
-    estimate = inputs.estimated_correlation
-    if estimate is not None:
-        estimated = correlation_for(drivers, estimate)
-        if estimated is not None:
-            _logger.info(
-                "corrélations estimées sur l'historique",
-                extra={
-                    "estimatedFrom": estimate.first_day.isoformat(),
-                    "estimatedTo": estimate.last_day.isoformat(),
-                    "observations": estimate.observations,
-                },
-            )
-            return estimated
-    _logger.info("corrélations par défaut (aucune estimation ne couvre tous les facteurs)")
-    return default_correlation(
+    """L'estimation sur l'historique ; complétée par les corrélations par défaut pour les facteurs
+    qu'elle ne couvre pas (F-MKT-17) ; sans estimation, celles par défaut."""
+    defaults = default_correlation(
         drivers,
         {instrument.symbol: instrument.asset_class for instrument in inputs.instruments},
         {instrument.symbol: instrument.market_code for instrument in inputs.instruments},
     )
+    estimate = inputs.estimated_correlation
+    if estimate is None:
+        _logger.info("corrélations par défaut (aucune estimation sur l'historique)")
+        return defaults
+    estimated = correlation_for(drivers, estimate)
+    missing = [driver for driver in drivers if driver not in estimate.drivers]
+    _logger.info(
+        "corrélations estimées sur l'historique",
+        extra={
+            "estimatedFrom": estimate.first_day.isoformat(),
+            "estimatedTo": estimate.last_day.isoformat(),
+            "observations": estimate.observations,
+            "completedWithDefaults": missing,
+        },
+    )
+    if estimated is not None:
+        return estimated
+    return complete_correlation(drivers, estimate, defaults)
 
 
 def _simulated_instrument(instrument: Instrument, inputs: SimulationInputs) -> SimulatedInstrument:

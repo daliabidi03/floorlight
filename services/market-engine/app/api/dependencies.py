@@ -14,11 +14,13 @@ from app.services.candle_repository import CandleRepository
 from app.services.candle_service import CandleService
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.catalogue_service import CatalogueService
+from app.services.data_source_admin_service import DataSourceAdminService
 from app.services.data_source_repository import DataSourceRepository
 from app.services.engine_settings_service import EngineSettingsService
 from app.services.fundamentals_repository import FundamentalsRepository
 from app.services.fundamentals_service import FundamentalsService, RedisLatestQuotes
 from app.services.indicator_service import IndicatorService
+from app.services.instrument_admin_service import InstrumentAdminService
 from app.services.macro_repository import MacroRepository
 from app.services.macro_service import MacroService
 from app.services.market_status_service import MarketStatusService
@@ -136,6 +138,19 @@ def get_news_feed_admin_service(
     return NewsFeedAdminService(engine)
 
 
+def get_instrument_admin_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+) -> InstrumentAdminService:
+    return InstrumentAdminService(engine, lambda: clock().date())
+
+
+def get_data_source_admin_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> DataSourceAdminService:
+    return DataSourceAdminService(engine)
+
+
 def get_news_service(engine: Annotated[Engine, Depends(get_database_engine)]) -> NewsService:
     return NewsService(
         NewsRepository(engine), CatalogueRepository(engine), DataSourceRepository(engine)
@@ -156,3 +171,5 @@ Macro = Annotated[MacroService, Depends(get_macro_service)]
 Fundamentals = Annotated[FundamentalsService, Depends(get_fundamentals_service)]
 News = Annotated[NewsService, Depends(get_news_service)]
 NewsFeedAdmin = Annotated[NewsFeedAdminService, Depends(get_news_feed_admin_service)]
+InstrumentAdmin = Annotated[InstrumentAdminService, Depends(get_instrument_admin_service)]
+DataSourceAdmin = Annotated[DataSourceAdminService, Depends(get_data_source_admin_service)]

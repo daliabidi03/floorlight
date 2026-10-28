@@ -1,0 +1,389 @@
+"""Instruments gérés par l'administrateur (ADM-02, ADR-007 D20).
+
+Liste (archivés compris), ajout, modification des informations descriptives, archivage et
+réactivation. Chaque action :
+- respecte les règles de la classe d'actifs (`instrument_definition.py`) ;
+- est refusée si l'instrument a changé depuis sa lecture (version, 409) ;
+- est inscrite dans la boîte d'envoi du journal d'audit, dans la même transaction ;
+- fait reconstruire le fil des prix quand elle le concerne (version des paramètres, D18).
+
+Un instrument ajouté reçoit le modèle de prix de sa classe et 5 ans d'historique synthétique
+(F-MKT-12) ; ses caractéristiques financières (place, devise, pas, coupon, échéance) ne changent
+plus ensuite : l'historique et les cotations en dépendent.
+"""
+
+import json
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+from datetime import date, datetime
+from decimal import Decimal
+
+from sqlalchemy import Connection, Engine, RowMapping, text
+
+from app.domain.bond_pricing import FixedRateBond, clean_price
+from app.domain.instrument import AssetClass
+from app.domain.instrument_definition import (
+    MARKET_CURRENCY,
+    MARKETS_OF_CLASS,
+    PAIR_CURRENCIES,
+    NewInstrument,
+    attributes_of,
+    currency_of,
+    instrument_problem,
+    starting_model,
+)
+from app.domain.price_models import nelson_siegel_yield
+from app.domain.quote import round_to_tick
+from app.services.audit_outbox import Author, record_action
+from app.services.errors import ConflictError, InstrumentNotFoundError, RuleViolationError
+from app.services.history_service import ensure_history
+from app.services.simulation_repository import SimulationRepository
+
+AUDIT_TARGET_TYPE = "INSTRUMENT"
+CREATED = "INSTRUMENT_CREATED"
+UPDATED = "INSTRUMENT_UPDATED"
+STATUS_CHANGED = "INSTRUMENT_STATUS_CHANGED"
+NO_VALUE = "—"
+# Informations descriptives modifiables, par classe d'actifs (dans `attributes`)
+DESCRIPTIVE_ATTRIBUTES: Mapping[AssetClass, tuple[str, ...]] = {
+    AssetClass.EQUITY: ("sector",),
+    AssetClass.COMMODITY: ("unit",),
+    AssetClass.FOREX: (),
+    AssetClass.BOND: ("issuer", "issuerCountry"),
+}
+
+
+@dataclass(frozen=True, slots=True)
+class AdminInstrument:
+    symbol: str
+    name: str
+    asset_class: AssetClass
+    market_code: str
+    currency: str
+    tick_size: Decimal
+    lot_size: Decimal
+    description: str
+    history_symbol: str | None
+    attributes: Mapping[str, object]
+    reference_price: Decimal
+    is_active: bool
+    version: int
+    updated_at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class MarketChoice:
+    code: str
+    name: str
+    currency: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class InstrumentsView:
+    instruments: list[AdminInstrument]
+    markets: dict[AssetClass, list[MarketChoice]]
+    pair_currencies: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class InstrumentChanges:
+    """Ce qui se modifie : les informations descriptives, jamais les caractéristiques
+    financières."""
+
+    name: str
+    description: str
+    history_symbol: str | None
+    descriptive: Mapping[str, str | None]
+
+
+INSTRUMENT_QUERY = """
+    SELECT symbol, name, asset_class, market_code, currency, tick_size, lot_size, description,
+           history_symbol, attributes, reference_price, is_active, version, updated_at
+    FROM instruments
+"""
+
+
+class InstrumentAdminService:
+    def __init__(self, engine: Engine, today: Callable[[], date]) -> None:
+        self.engine = engine
+        self.today = today
+
+    def current(self) -> InstrumentsView:
+        with self.engine.connect() as connection:
+            rows = connection.execute(
+                text(INSTRUMENT_QUERY + " ORDER BY asset_class, display_order")
+            ).mappings()
+            instruments = [_to_instrument(row) for row in rows]
+            names: dict[str, str] = {
+                code: name
+                for code, name in connection.execute(text("SELECT code, name FROM markets"))
+            }
+        order = list(AssetClass)
+        return InstrumentsView(
+            instruments=sorted(instruments, key=lambda item: order.index(item.asset_class)),
+            markets={
+                asset_class: [
+                    MarketChoice(code, str(names.get(code, code)), MARKET_CURRENCY.get(code))
+                    for code in codes
+                ]
+                for asset_class, codes in MARKETS_OF_CLASS.items()
+            },
+            pair_currencies=PAIR_CURRENCIES,
+        )
+
+    def create(
+        self, instrument: NewInstrument, reference_price: Decimal | None, author: Author
+    ) -> AdminInstrument:
+        today = self.today()
+        problem = instrument_problem(instrument, today)
+        if problem is not None:
+            raise RuleViolationError(problem.code, problem.detail)
+        price = self._reference_price(instrument, reference_price, today)
+        model, parameters = starting_model(instrument.asset_class, price)
+        with self.engine.begin() as connection:
+            if _find(connection, instrument.symbol, lock=False) is not None:
+                raise ConflictError(
+                    "INSTRUMENT_SYMBOL_TAKEN",
+                    f"Un instrument porte déjà le symbole {instrument.symbol}.",
+                )
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO instruments
+                        (symbol, name, asset_class, market_code, currency, tick_size, lot_size,
+                         description, attributes, history_symbol, reference_price,
+                         reference_price_as_of, display_order, updated_by, updated_at)
+                    VALUES (:symbol, :name, :asset_class, :market_code, :currency, :tick_size,
+                            :lot_size, :description, CAST(:attributes AS jsonb),
+                            :history_symbol, :reference_price, :today,
+                            (SELECT COALESCE(MAX(display_order), 0) + 1 FROM instruments
+                             WHERE asset_class = :asset_class),
+                            :user_id, :now)
+                    """
+                ),
+                {
+                    "symbol": instrument.symbol,
+                    "name": instrument.name,
+                    "asset_class": instrument.asset_class.value,
+                    "market_code": instrument.market_code,
+                    "currency": currency_of(instrument),
+                    "tick_size": instrument.tick_size,
+                    "lot_size": instrument.lot_size,
+                    "description": instrument.description,
+                    "attributes": json.dumps(attributes_of(instrument)),
+                    "history_symbol": instrument.history_symbol,
+                    "reference_price": price,
+                    "today": today,
+                    "user_id": author.user.user_id,
+                    "now": author.now,
+                },
+            )
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO simulation_parameters (symbol, model, parameters, updated_by)
+                    VALUES (:symbol, :model, CAST(:parameters AS jsonb), :user_id)
+                    """
+                ),
+                {
+                    "symbol": instrument.symbol,
+                    "model": model.value,
+                    "parameters": json.dumps(parameters),
+                    "user_id": author.user.user_id,
+                },
+            )
+            _rebuild_price_feed(connection)
+            details = {
+                "name": instrument.name,
+                "assetClass": instrument.asset_class.value,
+                "marketCode": instrument.market_code,
+            }
+            record_action(
+                connection, author, CREATED, (AUDIT_TARGET_TYPE, instrument.symbol), details
+            )
+        # 5 ans d'historique synthétique, comme au premier démarrage (F-MKT-12)
+        ensure_history(self.engine, today)
+        return self._instrument(instrument.symbol)
+
+    def update(
+        self, symbol: str, changes: InstrumentChanges, expected_version: int, author: Author
+    ) -> AdminInstrument:
+        with self.engine.begin() as connection:
+            current = _existing(connection, symbol, expected_version)
+            allowed = DESCRIPTIVE_ATTRIBUTES[current.asset_class]
+            attributes = dict(current.attributes)
+            for name in allowed:
+                value = changes.descriptive.get(name)
+                if value:
+                    attributes[name] = value
+                else:
+                    attributes.pop(name, None)
+            details = _changes(current, changes, attributes, allowed)
+            if details:
+                connection.execute(
+                    text(
+                        """
+                        UPDATE instruments
+                        SET name = :name, description = :description,
+                            history_symbol = :history_symbol,
+                            attributes = CAST(:attributes AS jsonb), version = version + 1,
+                            updated_by = :user_id, updated_at = :now
+                        WHERE symbol = :symbol
+                        """
+                    ),
+                    {
+                        "name": changes.name,
+                        "description": changes.description,
+                        "history_symbol": changes.history_symbol,
+                        "attributes": json.dumps(attributes),
+                        "user_id": author.user.user_id,
+                        "now": author.now,
+                        "symbol": symbol,
+                    },
+                )
+                if "historySymbol" in details:
+                    # Le mode Réel différé demande au fournisseur le nouveau symbole
+                    _rebuild_price_feed(connection)
+                record_action(connection, author, UPDATED, (AUDIT_TARGET_TYPE, symbol), details)
+        return self._instrument(symbol)
+
+    def set_active(
+        self, symbol: str, is_active: bool, expected_version: int, author: Author
+    ) -> AdminInstrument:
+        """Archiver (`False`) retire l'instrument du catalogue et du fil des prix, sans rien
+        supprimer ; réactiver le rend."""
+        with self.engine.begin() as connection:
+            current = _existing(connection, symbol, expected_version)
+            if current.is_active != is_active:
+                connection.execute(
+                    text(
+                        """
+                        UPDATE instruments
+                        SET is_active = :is_active, version = version + 1,
+                            updated_by = :user_id, updated_at = :now
+                        WHERE symbol = :symbol
+                        """
+                    ),
+                    {
+                        "is_active": is_active,
+                        "user_id": author.user.user_id,
+                        "now": author.now,
+                        "symbol": symbol,
+                    },
+                )
+                _rebuild_price_feed(connection)
+                details = {"isActive": f"{_flag(current.is_active)} → {_flag(is_active)}"}
+                record_action(
+                    connection, author, STATUS_CHANGED, (AUDIT_TARGET_TYPE, symbol), details
+                )
+        return self._instrument(symbol)
+
+    def _instrument(self, symbol: str) -> AdminInstrument:
+        with self.engine.connect() as connection:
+            instrument = _find(connection, symbol, lock=False)
+        if instrument is None:
+            raise InstrumentNotFoundError(symbol)
+        return instrument
+
+    def _reference_price(
+        self, instrument: NewInstrument, entered: Decimal | None, today: date
+    ) -> Decimal:
+        """Prix de départ : saisi, sauf pour une obligation, dont le prix se déduit de la
+        courbe des taux de sa devise (F-MKT-07)."""
+        if instrument.asset_class is not AssetClass.BOND:
+            if entered is None:
+                raise RuleViolationError("REFERENCE_PRICE_REQUIRED", "Indiquez le prix de départ.")
+            return entered.quantize(instrument.tick_size)
+        curve = SimulationRepository(self.engine).latest_yield_curves().get(currency_of(instrument))
+        if curve is None:
+            raise RuleViolationError(
+                "NO_YIELD_CURVE", "Aucune courbe des taux n'est simulée dans cette devise."
+            )
+        bond = FixedRateBond.from_attributes(attributes_of(instrument))
+
+        def zero_rate(maturity: float) -> float:
+            return nelson_siegel_yield(
+                maturity, curve.level, curve.slope, curve.curvature, curve.decay_time
+            )
+
+        spread = float(instrument.terms.credit_spread_bps or 0)
+        return round_to_tick(clean_price(bond, today, zero_rate, spread), instrument.tick_size)
+
+
+def _find(connection: Connection, symbol: str, *, lock: bool) -> AdminInstrument | None:
+    query = INSTRUMENT_QUERY + " WHERE symbol = :symbol" + (" FOR UPDATE" if lock else "")
+    row = connection.execute(text(query), {"symbol": symbol}).mappings().one_or_none()
+    return None if row is None else _to_instrument(row)
+
+
+def _existing(connection: Connection, symbol: str, expected_version: int) -> AdminInstrument:
+    instrument = _find(connection, symbol, lock=True)
+    if instrument is None:
+        raise InstrumentNotFoundError(symbol)
+    if instrument.version != expected_version:
+        raise ConflictError(
+            "INSTRUMENT_CHANGED",
+            "L'instrument a été modifié entre-temps : rechargez la page, puis recommencez.",
+        )
+    return instrument
+
+
+def _rebuild_price_feed(connection: Connection) -> None:
+    connection.execute(
+        text("UPDATE engine_settings SET parameters_version = parameters_version + 1 WHERE id = 1")
+    )
+
+
+def _to_instrument(row: RowMapping) -> AdminInstrument:
+    tick_size = Decimal(row["tick_size"]).normalize()
+    return AdminInstrument(
+        symbol=row["symbol"],
+        name=row["name"],
+        asset_class=AssetClass(row["asset_class"]),
+        market_code=row["market_code"],
+        currency=row["currency"],
+        tick_size=tick_size,
+        lot_size=Decimal(row["lot_size"]).normalize(),
+        description=row["description"],
+        history_symbol=row["history_symbol"],
+        attributes=dict(row["attributes"]),
+        # Au pas de cotation, comme toute cotation (88.40 et non 88.4)
+        reference_price=Decimal(row["reference_price"]).quantize(tick_size),
+        is_active=row["is_active"],
+        version=row["version"],
+        updated_at=row["updated_at"],
+    )
+
+
+def _changes(
+    current: AdminInstrument,
+    changes: InstrumentChanges,
+    attributes: Mapping[str, object],
+    allowed: tuple[str, ...],
+) -> dict[str, str]:
+    """Champs modifiés, « avant → après » : détails de l'action d'audit."""
+    before = {
+        "name": current.name,
+        "description": current.description,
+        "historySymbol": current.history_symbol,
+        **{name: current.attributes.get(name) for name in allowed},
+    }
+    after = {
+        "name": changes.name,
+        "description": changes.description,
+        "historySymbol": changes.history_symbol,
+        **{name: attributes.get(name) for name in allowed},
+    }
+    return {
+        name: f"{_text(before[name])} → {_text(after[name])}"
+        for name in after
+        if _text(before[name]) != _text(after[name])
+    }
+
+
+def _text(value: object) -> str:
+    return NO_VALUE if value in (None, "") else str(value)
+
+
+def _flag(is_active: bool) -> str:
+    return "actif" if is_active else "archivé"

@@ -21,6 +21,7 @@ test.describe("flux d'actualités sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, "admin@floorlight.test");
     await page.goto("/admin/market-data");
+    await page.getByRole("tab", { name: "Flux d'actualités" }).click();
     const table = page.getByRole("table", { name: "Flux d'actualités" });
     await expect(table.getByRole("row", { name: /Banque nationale suisse/ })).toBeVisible();
     const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
@@ -70,6 +71,7 @@ test.describe("flux d'actualités sur la plateforme démarrée", () => {
     // Cas d'erreur : une adresse du réseau interne est refusée (SSRF), rien n'est créé. Le
     // navigateur journalise lui-même la réponse 422 : c'est la seule ligne admise, une seule fois.
     await page.goto("/admin/market-data");
+    await page.getByRole("tab", { name: "Flux d'actualités" }).click();
     await page.getByRole("button", { name: "Ajouter un flux" }).click();
     const dialog = page.getByRole("dialog", { name: "Ajouter un flux d'actualités" });
     await dialog.getByLabel("Code").fill("ESSAI_INTERNE");
@@ -84,6 +86,90 @@ test.describe("flux d'actualités sur la plateforme démarrée", () => {
     await expect(table.getByText("ESSAI_INTERNE")).toHaveCount(0);
     expect(consoleProblems).toEqual([
       "error : Failed to load resource: the server responded with a status of 422 ()",
+    ]);
+  });
+
+  test("l'administrateur modifie un instrument et une source puis les rétablit, audité", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "admin@floorlight.test");
+    await page.goto("/admin/market-data");
+    const table = page.getByRole("table", { name: "Instruments du catalogue" });
+    // Le cuivre : aucun autre parcours ne le lit pendant que celui-ci le renomme
+    await expect(table.getByRole("row", { name: /Cuivre/ })).toBeVisible();
+    const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    await page.screenshot({ path: testInfo.outputPath("instruments.png"), fullPage: true });
+
+    /** Renomme le cuivre et rend son nom précédent. */
+    async function renameCopper(name: string): Promise<string> {
+      await table.getByRole("button", { name: "Modifier HG" }).click();
+      const dialog = page.getByRole("dialog", { name: "Modifier HG" });
+      const previous = await dialog.getByLabel("Nom").inputValue();
+      await dialog.getByLabel("Nom").fill(name);
+      await dialog.getByRole("button", { name: "Enregistrer" }).click();
+      await expect(dialog).toBeHidden();
+      await expect(table.getByText(name, { exact: true })).toBeVisible();
+      return previous;
+    }
+    const copperName = await renameCopper("Cuivre (essai)");
+    await renameCopper(copperName);
+
+    // Sources : la licence de Yahoo Finance corrigée puis rétablie
+    await page.getByRole("tab", { name: "Sources de données" }).click();
+    const sources = page.getByRole("table", { name: "Sources de données citées" });
+    async function setYahooLicence(licence: string): Promise<string> {
+      await sources.getByRole("button", { name: "Modifier YAHOO_FINANCE" }).click();
+      const dialog = page.getByRole("dialog", { name: "Modifier YAHOO_FINANCE" });
+      const field = dialog.getByLabel("Licence ou conditions d'utilisation");
+      const before = await field.inputValue();
+      await field.fill(licence);
+      await dialog.getByRole("button", { name: "Enregistrer" }).click();
+      await expect(dialog).toBeHidden();
+      return before;
+    }
+    const licence = await setYahooLicence("Conditions de Yahoo (essai du parcours)");
+    await setYahooLicence(licence);
+    await expect(sources.getByText(licence)).toBeVisible();
+
+    // Les quatre actions sont dans le journal d'audit chaîné (livrées par market-engine)
+    const auditHeading = page.getByRole("heading", { level: 1, name: "Journal d'audit" });
+    await page.goto("/admin/audit-log");
+    await expect
+      .poll(
+        async () => {
+          await expect(auditHeading).toBeVisible();
+          await page.getByRole("table").first().waitFor();
+          const instruments = await page.getByText("Instrument modifié").count();
+          const changedSources = await page.getByText("Source de données modifiée").count();
+          if (instruments < 2 || changedSources < 2) {
+            await page.reload();
+          }
+          return Math.min(instruments, changedSources);
+        },
+        { timeout: AUDIT_DELIVERY_TIMEOUT_MS, intervals: [1_000] },
+      )
+      .toBeGreaterThanOrEqual(2);
+    expect(consoleProblems).toEqual([]);
+
+    // Cas d'erreur : un symbole déjà pris est refusé, rien n'est créé (seule la réponse 409 dans
+    // la console, journalisée par le navigateur)
+    await page.goto("/admin/market-data");
+    await page.getByRole("button", { name: "Ajouter un instrument" }).click();
+    const dialog = page.getByRole("dialog", { name: "Ajouter un instrument" });
+    await dialog.getByLabel("Symbole", { exact: true }).fill("KO");
+    await dialog.getByLabel("Nom").fill("Doublon");
+    await dialog.getByLabel("Description").fill("Essai d'un symbole déjà pris.");
+    await dialog.getByLabel("Secteur").fill("Essai");
+    await dialog.getByLabel("Prix de départ (USD)").fill("90");
+    await dialog.getByRole("button", { name: "Ajouter" }).click();
+    await expect(dialog.getByText("Un instrument porte déjà le symbole KO.")).toBeVisible();
+    await dialog.getByRole("button", { name: "Annuler" }).click();
+    await page.getByRole("radio", { name: "Tous" }).click();
+    await expect(table.getByText("Doublon")).toHaveCount(0);
+    expect(consoleProblems).toEqual([
+      "error : Failed to load resource: the server responded with a status of 409 ()",
     ]);
   });
 });

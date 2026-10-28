@@ -9,6 +9,9 @@ from sqlalchemy import Engine, text
 
 from app.domain.candles import LIVE_RETENTION, Candle, CandleSeries, Timeframe
 
+# Source de l'historique synthétique (F-MKT-12), créé quand aucune donnée réelle n'est importée
+SYNTHETIC_SOURCE = "SYNTHETIC"
+
 
 @dataclass(frozen=True, slots=True)
 class StoredCandle:
@@ -23,6 +26,8 @@ class HistoryRange:
     first_day: date
     last_day: date
     source: str
+    # Vrai si tout l'historique est synthétique (instrument sans données réelles importées)
+    is_synthetic: bool = False
 
 
 class CandleRepository:
@@ -165,14 +170,14 @@ class CandleRepository:
         query = text(
             """
             SELECT symbol, MIN(open_time)::date AS first_day, MAX(open_time)::date AS last_day,
-                   MIN(source) AS source
+                   MIN(source) AS source, bool_and(source = :synthetic) AS is_synthetic
             FROM candles
             WHERE timeframe = 'D1' AND series = 'HISTORICAL'
             GROUP BY symbol
             """
         )
         with self.engine.connect() as connection:
-            rows = connection.execute(query).mappings().all()
+            rows = connection.execute(query, {"synthetic": SYNTHETIC_SOURCE}).mappings().all()
         return {row["symbol"]: HistoryRange(**row) for row in rows}
 
     def daily_history_since(self, first_day: date) -> dict[str, dict[date, Candle]]:

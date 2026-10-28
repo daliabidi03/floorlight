@@ -1,13 +1,13 @@
 import type { FeedLanguage, NewsFeedResponse } from "@/shared/lib/api/generated/market-engine";
 import { normalizeForSearch } from "@/shared/lib/search-text";
 
+import { type StatusFilter, matchesStatus } from "./status-filter";
+
 export const LANGUAGE_LABELS: Record<FeedLanguage, string> = {
   en: "Anglais",
   fr: "Français",
   de: "Allemand",
 };
-
-export type FeedStatusFilter = "active" | "archived" | "all";
 
 /**
  * Flux affichés : ceux de l'état choisi dont le code, l'éditeur, l'adresse ou un instrument
@@ -16,12 +16,11 @@ export type FeedStatusFilter = "active" | "archived" | "all";
 export function filterFeeds(
   feeds: NewsFeedResponse[],
   query: string,
-  status: FeedStatusFilter,
+  status: StatusFilter,
 ): NewsFeedResponse[] {
   const needle = normalizeForSearch(query);
   return feeds.filter((feed) => {
-    const isShown = status === "all" || (status === "active" ? feed.isActive : !feed.isActive);
-    if (!isShown) {
+    if (!matchesStatus(feed.isActive, status)) {
       return false;
     }
     if (needle === "") {

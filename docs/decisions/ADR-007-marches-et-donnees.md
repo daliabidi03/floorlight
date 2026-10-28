@@ -19,7 +19,7 @@ La phase est construite en **7 tranches verticales** (règle d'or 14). Chaque tr
 | 4 | Analyse technique | ✅ |
 | 5 | Fondamentaux, actualités, macroéconomie | ✅ (5a macroéconomie, 5b fiche fondamentale, 5c actualités) |
 | 6 | Mode Réel différé | ✅ |
-| 7 | Administration (ADM-02, ADM-06) | en cours (7a paramètres des modèles ✅ ; 7b flux d'actualités ✅ ; 7c instruments et sources à faire) |
+| 7 | Administration (ADM-02, ADM-06) | ✅ (7a paramètres des modèles, 7b flux d'actualités, 7c instruments et sources) |
 
 ---
 
@@ -654,6 +654,46 @@ Précise ADR-002 D4.
 
 - Entre la résolution du nom et la connexion, le DNS pourrait changer (fenêtre de quelques millisecondes) : un défaut connu de ce type de contrôle. Le réseau `news-feed` n'a pas d'autre protection (pare-feu sortant) dans cette version locale.
 - Un flux ajouté n'est lu qu'à la collecte suivante (15 minutes au plus).
+
+---
+
+## D20 — Instruments et sources de données gérés par l'administrateur (tranche 7c)
+
+**Contexte.** ADM-02 demande de gérer « les données du marché » : pour chaque élément, liste, recherche, création, modification et archivage, chaque action auditée. Le catalogue (21 instruments, D1) et les sources citées (règle d'or 6) n'étaient modifiables que par migration. Un instrument est relié à beaucoup de choses : modèle de prix, historique, corrélations, cotations, fiche fondamentale.
+
+**Choix.**
+
+- **Routes** :
+  - `GET` et `POST /api/v1/market/admin/instruments`, `PUT …/{symbol}`, `PUT …/{symbol}/status` ;
+  - `GET /api/v1/market/data-sources`, `PUT …/{code}` ;
+  - permission `market_data:manage` ; versions (409) ; actions d'audit `INSTRUMENT_CREATED`, `INSTRUMENT_UPDATED`, `INSTRUMENT_STATUS_CHANGED`, `DATA_SOURCE_UPDATED`.
+- **Ajout d'un instrument, des 4 classes** (`instrument_definition.py`) :
+  - **chaque classe a ses places** (actions : New York ou Paris ; obligations : Trésor américain ou zone euro ; matières premières : CME ; devises : Forex), et **la place donne la devise** : l'administrateur ne peut pas saisir une devise incohérente ;
+  - une paire a pour symbole ses deux devises accolées, prises parmi les 5 zones suivies ; une obligation a un émetteur, un coupon de 0 à 20 %, une échéance dans les 50 ans, 1, 2 ou 4 coupons par an ;
+  - **son modèle de prix de départ** est celui de sa classe : actions Merton, devises GBM, matières premières retour à la moyenne (équilibre au prix de départ), obligations la courbe de leur devise. Ses paramètres se règlent ensuite (D18) ;
+  - **le prix d'une obligation se calcule** sur la courbe des taux de sa devise (F-MKT-07) : il n'est pas saisi ;
+  - **5 ans d'historique synthétique** (F-MKT-12) sont créés aussitôt ; le fil des prix se reconstruit (version des paramètres, D18) et le cote dans la seconde.
+- **Corrélations** : l'instrument ajouté n'a pas d'historique réel, donc l'estimation (F-MKT-13) ne le couvre pas. Elle est **complétée** par les valeurs par défaut, atténuées s'il le faut, au lieu d'être abandonnée pour tout le marché (F-MKT-17).
+- **Rejeu** : les dates de départ possibles sont celles de l'historique **réel** commun. Un instrument au seul historique synthétique ne raccourcit pas le rejeu ; il n'a simplement pas de prix les jours d'avant son historique.
+- **Modification** : seulement les informations descriptives (nom, description, secteur, unité, émetteur et pays, symbole chez Yahoo). La place, la devise, le pas de cotation, le coupon et l'échéance ne changent plus : l'historique et les cotations en dépendent.
+- **Archivage** :
+  - l'instrument quitte le catalogue (écran Marchés, bandeau, recherche, fiche en 404) et le fil des prix ;
+  - rien n'est supprimé, et réactivé, il revient.
+- **Sources** : leur nom, leur lien (http ou https seulement, comme les liens d'actualités) et leur licence se corrigent. La date de récupération vient des imports et des collectes, jamais d'une saisie.
+- **Écran** : onglets « Instruments », « Flux d'actualités », « Sources de données » ; formulaire d'ajout dont les champs suivent la classe choisie.
+
+**Options écartées.**
+
+- **Créer une seule classe d'actifs** (actions) : plus simple, mais ADM-02 ne fait pas d'exception.
+- **Permettre de modifier les caractéristiques financières** : un coupon modifié rendrait faux l'historique et les cotations passées.
+- **Corrélations par défaut pour tout le marché dès qu'un instrument manque à l'estimation** : c'était le comportement d'avant ; il effaçait les corrélations réelles pour un seul ajout.
+- **Supprimer un instrument** : irréversible ; l'archivage suffit (règle d'or 10).
+
+**Limites.**
+
+- Un instrument ajouté n'a pas de fiche fondamentale (comptes, notations, facteurs). Ces données, éditoriales ou importées, s'ajoutent par import.
+- Son historique réel n'existe qu'après un import (`task data:download`, puis migration ou import), s'il a un symbole Yahoo ; jusque-là, il est étiqueté « Synthétique ».
+- Les parcours réels n'ajoutent pas d'instrument : il resterait, archivé, dans la base locale. L'ajout est vérifié sur une vraie base par les tests d'intégration, et le refus d'un symbole déjà pris sur la plateforme réelle.
 
 ---
 

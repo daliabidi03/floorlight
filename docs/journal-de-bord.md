@@ -217,10 +217,33 @@ Plan en 7 tranches verticales (ADR-007).
   - adresse `https://core-api/…` refusée à l'écran, rien de créé, seule la réponse 422 dans la console ;
   - axe-core sans violation ; responsive de 1 280 à 320 px ; 46 parcours réels verts.
 
+### Fait — étape 7c : instruments et sources gérés par l'administrateur (ADM-02 ✅, ADM-06 ✅, ADR-007 D20) — 28/10/2026
+
+- **market-engine**
+  - instruments : `GET`, `POST /api/v1/market/admin/instruments`, `PUT …/{symbol}`, `…/{symbol}/status` ;
+  - ajout des 4 classes : la place donne la devise ; le modèle de prix est celui de la classe ; une obligation est pricée sur sa courbe ; 5 ans d'historique synthétique ;
+  - le fil des prix se reconstruit dans la seconde ;
+  - modification des seules informations descriptives ; archivage réversible ;
+  - sources : `GET /api/v1/market/data-sources`, `PUT …/{code}` (nom, lien, licence) ;
+  - migration 0013 ; 4 actions d'audit.
+- **Formule F-MKT-17** (corrélations complétées, exemple calculé à la main) : un instrument sans historique réel reçoit ses corrélations par défaut, atténuées si besoin. Les corrélations estimées des autres sont gardées (elles étaient abandonnées pour tout le marché).
+- **Rejeu** : un instrument au seul historique synthétique ne raccourcit plus les dates de départ possibles.
+- **Web** : écran « Données de marché et actualités » en 3 onglets :
+  - Instruments : recherche, filtre, formulaire d'ajout dont les champs suivent la classe, modification, archivage ;
+  - Flux d'actualités ;
+  - Sources de données.
+- **Vérifié sur la plateforme réelle**
+  - Cuivre renommé puis rétabli, licence de Yahoo corrigée puis rétablie : 4 lignes au journal d'audit.
+  - Symbole déjà pris refusé, rien de créé.
+  - Cuivre archivé : absent de l'écran Marchés, fil des prix reconstruit (version des paramètres 18) ; réactivé, de retour (version 19).
+  - axe-core sans violation ; 47 parcours réels verts.
+- **Constaté** : en enchaînant les pages très vite, un script de vérification a reçu « Trop de requêtes » (limite par utilisateur du gateway, ADR-005 §9) : le contrôle fonctionne, et l'écran l'explique.
+
 ### Problèmes rencontrés et corrigés (chacun couvert par un test)
 
 | Problème | Cause | Correction |
 |---|---|---|
+| Un test d'intégration des bougies échouait selon l'ordre d'exécution (vu pendant l'étape 7c) | il supposait être le premier à créer l'historique synthétique | son jeu de données vide l'historique avant de le créer : le résultat ne dépend plus de l'ordre ; vérifié dans les deux ordres |
 | CI rouge après l'étape 7a : `QuoteWebSocketIntegrationTest.theBrowserCannotSendMessages` reçoit 1006 au lieu de 1008, sans la raison du refus (défaut de la tranche 2, non reproduit en local : 300 exécutions vertes) | Tomcat n'attend que 50 ms pour envoyer une trame de fermeture autre que 1000 (`ABNORMAL_SESSION_CLOSE_SEND_TIMEOUT`). Sur la machine de CI chargée, ce délai passe : Tomcat coupe la connexion sans trame. C'était aussi la cause restante de l'échec de 1006 sur l'abonnement refusé | chaque connexion laisse 5 s à Tomcat pour envoyer sa trame de fermeture (`WebSocketSessionRegistry`) ; test écrit avant la correction (`WebSocketSessionRegistryTest`) |
 | En Rejeu, le graphique 1 min / 5 min / 1 h d'un passé rejoué recevait en direct des bougies datées d'aujourd'hui (défaut de la tranche 3, vu en concevant la tranche 6) | le navigateur datait la bougie en cours de l'heure de publication de la cotation (`generatedAt`), alors que les bougies du rejeu sont datées de l'instant rejoué | chaque cotation porte aussi `quotedAt`, l'instant du prix sur sa place (rejoué, ou différé) ; le navigateur date la bougie de cet instant et ne prolonge jamais une bougie d'une autre source (`chart-data.test.ts`, deux tests écrits avant la correction) |
 | Fiche fondamentale en Réel différé : « ratios au cours de 91,18 USD du 28/10/2026 05:03 », alors que ce cours date de la clôture de la veille à 21:00 (vu à l'écran pendant la tranche 6) | le cours et le taux de change utilisés étaient datés de leur publication | datés de leur instant sur leur place (`test_a_delayed_price_and_rate_are_dated_at_their_market_time_not_their_publication`, écrit avant la correction) |

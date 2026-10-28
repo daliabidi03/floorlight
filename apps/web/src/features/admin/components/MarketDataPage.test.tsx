@@ -3,7 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeAccount, sentJson, sessionHandlers, stubPlatform } from "@/test/fake-api";
-import { marketHandlers, newsFeedsHandlers, quoteHandlers } from "@/test/fake-market";
+import {
+  instrumentAdminHandlers,
+  marketHandlers,
+  newsFeedsHandlers,
+  quoteHandlers,
+} from "@/test/fake-market";
 import { useToastStore } from "@/shared/ui/toast-store";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
@@ -14,10 +19,16 @@ function openMarketData(handlers = newsFeedsHandlers()) {
     ...sessionHandlers(ADMIN),
     ...marketHandlers(),
     ...quoteHandlers(),
+    ...instrumentAdminHandlers(),
     ...handlers,
   });
   renderAppAt("/admin/market-data");
   return fetchSpy;
+}
+
+/** Ouvre l'onglet des flux d'actualités. */
+async function openNewsTab(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole("tab", { name: "Flux d'actualités" }));
 }
 
 function sentTo(fetchSpy: ReturnType<typeof stubPlatform>, method: string, path: string): unknown {
@@ -33,7 +44,9 @@ describe("Données de marché et actualités (ADM-02)", () => {
   });
 
   it("liste les flux actifs avec leur dernière lecture et leur erreur", async () => {
+    const user = userEvent.setup();
     openMarketData();
+    await openNewsTab(user);
 
     const table = await screen.findByRole("table", { name: "Flux d'actualités" });
     const ecb = within(table).getByText("Banque centrale européenne").closest("tr");
@@ -50,6 +63,7 @@ describe("Données de marché et actualités (ADM-02)", () => {
   it("cherche sans tenir compte des accents, et montre les flux archivés à la demande", async () => {
     const user = userEvent.setup();
     openMarketData();
+    await openNewsTab(user);
 
     await user.type(await screen.findByLabelText("Rechercher un flux"), "europeenne");
     const table = screen.getByRole("table", { name: "Flux d'actualités" });
@@ -65,6 +79,7 @@ describe("Données de marché et actualités (ADM-02)", () => {
   it("ajoute un flux : code, source, éditeur, adresse, langue, zones et instruments envoyés", async () => {
     const user = userEvent.setup();
     const fetchSpy = openMarketData();
+    await openNewsTab(user);
 
     await user.click(await screen.findByRole("button", { name: "Ajouter un flux" }));
     const dialog = await screen.findByRole("dialog", { name: "Ajouter un flux d'actualités" });
@@ -106,6 +121,7 @@ describe("Données de marché et actualités (ADM-02)", () => {
         }),
       ),
     );
+    await openNewsTab(user);
 
     await user.click(await screen.findByRole("button", { name: "Modifier ECB_PRESS" }));
     const dialog = await screen.findByRole("dialog", { name: "Modifier ECB_PRESS" });
@@ -120,6 +136,7 @@ describe("Données de marché et actualités (ADM-02)", () => {
   it("refuse une adresse sans https avant tout envoi", async () => {
     const user = userEvent.setup();
     const fetchSpy = openMarketData();
+    await openNewsTab(user);
 
     await user.click(await screen.findByRole("button", { name: "Ajouter un flux" }));
     const dialog = await screen.findByRole("dialog", { name: "Ajouter un flux d'actualités" });
@@ -135,6 +152,7 @@ describe("Données de marché et actualités (ADM-02)", () => {
   it("archive un flux en renvoyant la version lue", async () => {
     const user = userEvent.setup();
     const fetchSpy = openMarketData();
+    await openNewsTab(user);
 
     await user.click(await screen.findByRole("button", { name: "Archiver ECB_PRESS" }));
 
@@ -144,6 +162,198 @@ describe("Données de marché et actualités (ADM-02)", () => {
     expect(sentTo(fetchSpy, "PUT", "/news-feeds/ECB_PRESS/status")).toEqual({
       isActive: false,
       version: 2,
+    });
+  });
+});
+
+describe("Instruments et sources de données (ADM-02)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("liste les instruments actifs avec leur place, leurs caractéristiques et leur prix", async () => {
+    openMarketData();
+
+    const table = await screen.findByRole("table", { name: "Instruments du catalogue" });
+    const coca = within(table).getByText("Coca-Cola").closest("tr");
+    expect(coca).toHaveTextContent("KO · Action");
+    expect(coca).toHaveTextContent("New York Stock Exchange");
+    expect(coca).toHaveTextContent("Consommation de base");
+    expect(coca).toHaveTextContent("91,18 USD");
+    const bond = within(table).getByText("Trésor US 3,75 % 2028").closest("tr");
+    expect(bond).toHaveTextContent(/Coupon 3,75\s%, échéance 31\/10\/2028/);
+    // Sanofi est archivé : il n'apparaît qu'en choisissant « Archivés »
+    expect(within(table).queryByText("Sanofi")).not.toBeInTheDocument();
+  });
+
+  it("ajoute une action : la place donne la devise, seul le secteur de sa classe est envoyé", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = openMarketData();
+
+    await user.click(await screen.findByRole("button", { name: "Ajouter un instrument" }));
+    const dialog = await screen.findByRole("dialog", { name: "Ajouter un instrument" });
+    await user.selectOptions(within(dialog).getByLabelText("Place de cotation"), "EURONEXT_PARIS");
+    await user.type(within(dialog).getByLabelText("Symbole"), "NESN");
+    await user.type(within(dialog).getByLabelText("Nom"), "Nestlé");
+    await user.type(
+      within(dialog).getByLabelText("Description"),
+      "Action d'une entreprise suisse.",
+    );
+    await user.type(within(dialog).getByLabelText("Secteur"), "Consommation de base");
+    await user.type(within(dialog).getByLabelText("Prix de départ (EUR)"), "88.4");
+    await user.click(within(dialog).getByRole("button", { name: "Ajouter" }));
+
+    await waitFor(() => {
+      expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Instrument ajouté");
+    });
+    expect(sentTo(fetchSpy, "POST", "/admin/instruments")).toEqual({
+      symbol: "NESN",
+      name: "Nestlé",
+      assetClass: "EQUITY",
+      marketCode: "EURONEXT_PARIS",
+      tickSize: "0.01",
+      lotSize: "1",
+      description: "Action d'une entreprise suisse.",
+      historySymbol: null,
+      referencePrice: "88.4",
+      terms: { sector: "Consommation de base" },
+    });
+  });
+
+  it("ajoute une obligation : prix calculé sur la courbe, coupon envoyé en décimale", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = openMarketData();
+
+    await user.click(await screen.findByRole("button", { name: "Ajouter un instrument" }));
+    const dialog = await screen.findByRole("dialog", { name: "Ajouter un instrument" });
+    await user.selectOptions(within(dialog).getByLabelText("Classe d'actifs"), "BOND");
+    await user.selectOptions(within(dialog).getByLabelText("Place de cotation"), "BONDS_EUR");
+    expect(within(dialog).queryByLabelText(/Prix de départ/)).not.toBeInTheDocument();
+    expect(
+      within(dialog).getByText(/calculé sur la courbe des taux de sa devise \(EUR\)/),
+    ).toBeVisible();
+    await user.type(within(dialog).getByLabelText("Symbole"), "BUND-2030");
+    await user.type(within(dialog).getByLabelText("Nom"), "Bund 2,50 % 2030");
+    await user.type(within(dialog).getByLabelText("Description"), "Obligation d'État.");
+    await user.type(within(dialog).getByLabelText("Émetteur"), "Allemagne");
+    await user.type(within(dialog).getByLabelText("Coupon annuel (%)"), "2.5");
+    await user.type(within(dialog).getByLabelText("Échéance"), "2030-08-15");
+    await user.click(within(dialog).getByRole("button", { name: "Ajouter" }));
+
+    await waitFor(() => {
+      expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Instrument ajouté");
+    });
+    expect(sentTo(fetchSpy, "POST", "/admin/instruments")).toMatchObject({
+      assetClass: "BOND",
+      marketCode: "BONDS_EUR",
+      tickSize: "0.001",
+      referencePrice: null,
+      terms: {
+        issuer: "Allemagne",
+        issuerCountry: null,
+        couponRate: "0.025",
+        maturityDate: "2030-08-15",
+        couponFrequency: 1,
+        creditSpreadBps: 0,
+      },
+    });
+  });
+
+  it("explique dans la fenêtre un ajout refusé par le serveur", async () => {
+    const user = userEvent.setup();
+    openMarketData(
+      instrumentAdminHandlers(() =>
+        jsonResponse(409, {
+          status: 409,
+          code: "INSTRUMENT_SYMBOL_TAKEN",
+          detail: "Un instrument porte déjà le symbole KO.",
+        }),
+      ),
+    );
+
+    await user.click(await screen.findByRole("button", { name: "Ajouter un instrument" }));
+    const dialog = await screen.findByRole("dialog", { name: "Ajouter un instrument" });
+    await user.type(within(dialog).getByLabelText("Symbole"), "KO");
+    await user.type(within(dialog).getByLabelText("Nom"), "Coca");
+    await user.type(within(dialog).getByLabelText("Description"), "Action.");
+    await user.type(within(dialog).getByLabelText("Secteur"), "Boissons");
+    await user.type(within(dialog).getByLabelText("Prix de départ (USD)"), "90");
+    await user.click(within(dialog).getByRole("button", { name: "Ajouter" }));
+
+    expect(
+      await within(dialog).findByText("Un instrument porte déjà le symbole KO."),
+    ).toBeVisible();
+  });
+
+  it("modifie le secteur d'une action, sans toucher aux caractéristiques financières", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = openMarketData();
+
+    await user.click(await screen.findByRole("button", { name: "Modifier KO" }));
+    const dialog = await screen.findByRole("dialog", { name: "Modifier KO" });
+    expect(within(dialog).queryByLabelText(/Pas de cotation/)).not.toBeInTheDocument();
+    const sector = within(dialog).getByLabelText("Secteur");
+    await user.clear(sector);
+    await user.type(sector, "Boissons");
+    await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => {
+      expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Instrument modifié");
+    });
+    expect(sentTo(fetchSpy, "PUT", "/admin/instruments/KO")).toEqual({
+      name: "Coca-Cola",
+      description: "Action : une part du capital de l'entreprise, cotée en bourse.",
+      historySymbol: "KO",
+      sector: "Boissons",
+      unit: null,
+      issuer: null,
+      issuerCountry: null,
+      version: 1,
+    });
+  });
+
+  it("archive un instrument en renvoyant la version lue", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = openMarketData();
+
+    await user.click(await screen.findByRole("button", { name: "Archiver KO" }));
+
+    await waitFor(() => {
+      expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Instrument archivé");
+    });
+    expect(sentTo(fetchSpy, "PUT", "/admin/instruments/KO/status")).toEqual({
+      isActive: false,
+      version: 1,
+    });
+  });
+
+  it("corrige la licence d'une source citée", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = openMarketData();
+
+    await user.click(await screen.findByRole("tab", { name: "Sources de données" }));
+    const table = await screen.findByRole("table", { name: "Sources de données citées" });
+    expect(
+      within(table).getByText("Yahoo Finance (graphique journalier)").closest("tr"),
+    ).toHaveTextContent("YAHOO_FINANCE · Jeu de données");
+    expect(
+      within(table).getByText("Moteur de marché Floorlight (mode Simulé)").closest("tr"),
+    ).toHaveTextContent("Sans objet");
+    await user.click(within(table).getByRole("button", { name: "Modifier YAHOO_FINANCE" }));
+    const dialog = await screen.findByRole("dialog", { name: "Modifier YAHOO_FINANCE" });
+    const licence = within(dialog).getByLabelText("Licence ou conditions d'utilisation");
+    await user.clear(licence);
+    await user.type(licence, "Conditions de Yahoo, relues le 28/10/2026");
+    await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => {
+      expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Source modifiée");
+    });
+    expect(sentTo(fetchSpy, "PUT", "/data-sources/YAHOO_FINANCE")).toEqual({
+      name: "Yahoo Finance (graphique journalier)",
+      url: "https://finance.yahoo.com",
+      licence: "Conditions de Yahoo, relues le 28/10/2026",
+      version: 1,
     });
   });
 });

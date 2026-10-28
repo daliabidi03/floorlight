@@ -25,7 +25,10 @@ def simulated(symbol: str) -> str:
 
 @pytest.fixture(scope="module")
 def history(database_engine: Engine) -> int:
-    """Historique synthétique de tous les instruments (une seule fois pour ce module)."""
+    """Historique synthétique de tous les instruments (une seule fois pour ce module), créé ici
+    même si un autre module de tests l'a déjà créé : le résultat ne dépend pas de l'ordre."""
+    with database_engine.begin() as connection:
+        connection.execute(text("DELETE FROM candles WHERE series = 'HISTORICAL'"))
     return ensure_history(database_engine, TODAY)
 
 

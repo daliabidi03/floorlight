@@ -1,8 +1,12 @@
+import { Tabs } from "@/shared/ui/Tabs";
+
+import { DataSourcesPanel } from "./DataSourcesPanel";
+import { InstrumentsPanel } from "./InstrumentsPanel";
 import { NewsFeedsPanel } from "./NewsFeedsPanel";
 
 /**
- * Données de marché et actualités (ADM-02) : les flux d'actualités que la plateforme lit, avec
- * l'état de leur dernière lecture. Chaque action est inscrite au journal d'audit.
+ * Données de marché et actualités (ADM-02) : les instruments du catalogue, les flux d'actualités
+ * et les sources citées. Chaque action est inscrite au journal d'audit (ADR-007 D19, D20).
  */
 export function MarketDataPage() {
   return (
@@ -14,7 +18,14 @@ export function MarketDataPage() {
           au journal d'audit.
         </p>
       </header>
-      <NewsFeedsPanel />
+      <Tabs
+        label="Données gérées"
+        items={[
+          { value: "instruments", label: "Instruments", content: <InstrumentsPanel /> },
+          { value: "news", label: "Flux d'actualités", content: <NewsFeedsPanel /> },
+          { value: "sources", label: "Sources de données", content: <DataSourcesPanel /> },
+        ]}
+      />
     </div>
   );
 }

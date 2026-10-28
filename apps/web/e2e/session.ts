@@ -360,7 +360,68 @@ const INTERFACE_NEWS_FEEDS = {
   ],
 };
 
+/** Deux instruments gérés (une action, une obligation) et les places de chaque classe. */
+const INTERFACE_MANAGED_INSTRUMENTS = {
+  instruments: [
+    {
+      symbol: "KO",
+      name: "Coca-Cola",
+      assetClass: "EQUITY",
+      marketCode: "NYSE",
+      currency: "USD",
+      tickSize: "0.01",
+      lotSize: "1",
+      description: "Action : une part du capital de l'entreprise, cotée en bourse.",
+      historySymbol: "KO",
+      terms: { sector: "Consommation de base" },
+      referencePrice: "91.18",
+      isActive: true,
+      version: 1,
+      updatedAt: "2026-10-27T22:00:00Z",
+    },
+    {
+      symbol: "UST-2055",
+      name: "Trésor US 4,75 % 2055",
+      assetClass: "BOND",
+      marketCode: "BONDS_US",
+      currency: "USD",
+      tickSize: "0.001",
+      lotSize: "1",
+      description: "Obligation d'État.",
+      historySymbol: null,
+      terms: {
+        issuer: "Trésor des États-Unis",
+        couponRate: "0.0475",
+        maturityDate: "2055-05-15",
+        couponFrequency: 2,
+      },
+      referencePrice: "92.331",
+      isActive: true,
+      version: 1,
+      updatedAt: "2026-10-27T22:00:00Z",
+    },
+  ],
+  markets: [
+    {
+      assetClass: "EQUITY",
+      markets: [{ code: "NYSE", name: "New York Stock Exchange", currency: "USD" }],
+    },
+    {
+      assetClass: "BOND",
+      markets: [
+        { code: "BONDS_US", name: "Bons du Trésor américain (de gré à gré)", currency: "USD" },
+      ],
+    },
+    { assetClass: "COMMODITY", markets: [] },
+    { assetClass: "FOREX", markets: [] },
+  ],
+  pairCurrencies: ["USD", "EUR"],
+};
+
 async function mockMarketData(page: Page): Promise<void> {
+  await page.route("**/api/v1/market/admin/instruments", (route) =>
+    route.fulfill({ json: INTERFACE_MANAGED_INSTRUMENTS }),
+  );
   await page.route("**/api/v1/market/news-feeds", (route) =>
     route.fulfill({ json: INTERFACE_NEWS_FEEDS }),
   );

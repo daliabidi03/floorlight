@@ -18,6 +18,7 @@ from app.domain.synthetic_history import (
     daily_closes_backward,
     factor_paths_backward,
 )
+from app.services.candle_repository import SYNTHETIC_SOURCE as CANDLE_SYNTHETIC_SOURCE
 from app.services.candle_repository import CandleRepository
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.simulation_repository import (
@@ -31,7 +32,7 @@ _logger = logging.getLogger(__name__)
 
 # 5 ans de séances (ANA-03 : au moins 5 ans d'historique journalier).
 HISTORY_TRADING_DAYS = 5 * 252
-SYNTHETIC_SOURCE = "SYNTHETIC"
+SYNTHETIC_SOURCE = CANDLE_SYNTHETIC_SOURCE
 # Graine de l'historique synthétique : le même historique à chaque installation.
 SYNTHETIC_SEED = 2026
 

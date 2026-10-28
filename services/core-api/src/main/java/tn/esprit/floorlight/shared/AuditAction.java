@@ -32,7 +32,11 @@ public enum AuditAction {
     SIMULATION_PARAMETERS_CHANGED("Paramètres des modèles modifiés"),
     NEWS_FEED_CREATED("Flux d'actualités ajouté"),
     NEWS_FEED_UPDATED("Flux d'actualités modifié"),
-    NEWS_FEED_STATUS_CHANGED("Flux d'actualités archivé ou réactivé");
+    NEWS_FEED_STATUS_CHANGED("Flux d'actualités archivé ou réactivé"),
+    INSTRUMENT_CREATED("Instrument ajouté"),
+    INSTRUMENT_UPDATED("Instrument modifié"),
+    INSTRUMENT_STATUS_CHANGED("Instrument archivé ou réactivé"),
+    DATA_SOURCE_UPDATED("Source de données modifiée");
 
     private final String label;
 

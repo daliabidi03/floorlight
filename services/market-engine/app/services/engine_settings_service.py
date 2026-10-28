@@ -6,6 +6,7 @@ Chaque changement :
 - est suivi par le fil des prix dans la seconde (il relit la version chaque seconde).
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date, datetime
 
@@ -13,7 +14,7 @@ from sqlalchemy import Engine, RowMapping, text
 
 from app.domain.engine_settings import EngineSettings, MarketMode
 from app.services.audit_outbox import add_to_outbox, new_audit_event
-from app.services.candle_repository import CandleRepository
+from app.services.candle_repository import CandleRepository, HistoryRange
 from app.services.errors import ConflictError, RuleViolationError
 from app.services.simulation_repository import SimulationRepository
 from floorlight_auth import AuthenticatedUser
@@ -54,6 +55,21 @@ class SettingsView:
     replay_bounds: ReplayBounds
 
 
+def replay_bounds_of(ranges: Iterable[HistoryRange]) -> ReplayBounds:
+    """Dates communes à l'historique de tous les instruments. Ceux qui n'ont qu'un historique
+    synthétique (ajoutés par l'administrateur, D20) ne restreignent pas les autres : le rejeu les
+    laisse sans prix les jours où ils n'en ont pas. Sans aucun historique réel, tous comptent."""
+    all_ranges = list(ranges)
+    real = [item for item in all_ranges if not item.is_synthetic]
+    considered = real or all_ranges
+    if not considered:
+        return ReplayBounds(None, None)
+    return ReplayBounds(
+        first_day=max(item.first_day for item in considered),
+        last_day=min(item.last_day for item in considered),
+    )
+
+
 class EngineSettingsService:
     def __init__(self, engine: Engine) -> None:
         self.engine = engine
@@ -64,13 +80,7 @@ class EngineSettingsService:
         )
 
     def replay_bounds(self) -> ReplayBounds:
-        ranges = CandleRepository(self.engine).history_ranges().values()
-        if not ranges:
-            return ReplayBounds(None, None)
-        return ReplayBounds(
-            first_day=max(item.first_day for item in ranges),
-            last_day=min(item.last_day for item in ranges),
-        )
+        return replay_bounds_of(CandleRepository(self.engine).history_ranges().values())
 
     def update(
         self,

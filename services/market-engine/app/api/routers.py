@@ -17,6 +17,7 @@ from app.api import (
     fundamentals,
     health,
     indicators,
+    instrument_admin,
     macro,
     market_status,
     model_parameters,
@@ -42,3 +43,4 @@ protected_router.include_router(macro.router)
 protected_router.include_router(fundamentals.router)
 protected_router.include_router(news.router)
 protected_router.include_router(news_feeds.router)
+protected_router.include_router(instrument_admin.router)

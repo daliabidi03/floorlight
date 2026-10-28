@@ -1,5 +1,7 @@
 import type { QuoteResponse } from "@/shared/lib/api/generated/core-api";
 import type {
+  AdminDataSourceResponse,
+  AdminInstrumentResponse,
   CandleResponse,
   CandlesResponse,
   DataSourceResponse,
@@ -12,6 +14,7 @@ import type {
   IndicatorResponse,
   IndicatorsResponse,
   InstrumentDetail,
+  InstrumentsAdminResponse,
   InstrumentSummary,
   MacroIndicatorKind,
   MacroIndicatorResponse,
@@ -508,6 +511,135 @@ export function newsFeedsHandlers(
     "POST /api/v1/market/news-feeds": answer(201),
     "PUT /api/v1/market/news-feeds/ECB_PRESS": answer(200),
     "PUT /api/v1/market/news-feeds/ECB_PRESS/status": answer(200),
+  };
+}
+
+export function fakeManagedInstrument(
+  overrides: Partial<AdminInstrumentResponse> = {},
+): AdminInstrumentResponse {
+  return {
+    symbol: "KO",
+    name: "Coca-Cola",
+    assetClass: "EQUITY",
+    marketCode: "NYSE",
+    currency: "USD",
+    tickSize: "0.01",
+    lotSize: "1",
+    description: "Action : une part du capital de l'entreprise, cotée en bourse.",
+    historySymbol: "KO",
+    terms: { sector: "Consommation de base" },
+    referencePrice: "91.18",
+    isActive: true,
+    version: 1,
+    updatedAt: "2026-10-27T22:00:00Z",
+    ...overrides,
+  };
+}
+
+export const FAKE_MANAGED_INSTRUMENTS: InstrumentsAdminResponse = {
+  instruments: [
+    fakeManagedInstrument(),
+    fakeManagedInstrument({
+      symbol: "SAN",
+      name: "Sanofi",
+      marketCode: "EURONEXT_PARIS",
+      currency: "EUR",
+      historySymbol: "SAN.PA",
+      terms: { sector: "Santé" },
+      referencePrice: "75.15",
+      isActive: false,
+    }),
+    fakeManagedInstrument({
+      symbol: "UST-2028",
+      name: "Trésor US 3,75 % 2028",
+      assetClass: "BOND",
+      marketCode: "BONDS_US",
+      tickSize: "0.001",
+      historySymbol: null,
+      terms: {
+        issuer: "Trésor des États-Unis",
+        couponRate: "0.0375",
+        maturityDate: "2028-10-31",
+        couponFrequency: 2,
+      },
+      referencePrice: "98.278",
+    }),
+  ],
+  markets: [
+    {
+      assetClass: "EQUITY",
+      markets: [
+        { code: "NYSE", name: "New York Stock Exchange", currency: "USD" },
+        { code: "EURONEXT_PARIS", name: "Euronext Paris", currency: "EUR" },
+      ],
+    },
+    {
+      assetClass: "BOND",
+      markets: [
+        { code: "BONDS_US", name: "Bons du Trésor américain (de gré à gré)", currency: "USD" },
+        {
+          code: "BONDS_EUR",
+          name: "Emprunts d'État de la zone euro (de gré à gré)",
+          currency: "EUR",
+        },
+      ],
+    },
+    {
+      assetClass: "COMMODITY",
+      markets: [{ code: "CME_GLOBEX", name: "CME Globex", currency: "USD" }],
+    },
+    {
+      assetClass: "FOREX",
+      markets: [{ code: "FOREX", name: "Marché des changes", currency: null }],
+    },
+  ],
+  pairCurrencies: ["USD", "EUR", "GBP", "JPY", "CHF"],
+};
+
+export const FAKE_DATA_SOURCES: AdminDataSourceResponse[] = [
+  {
+    code: "YAHOO_FINANCE",
+    name: "Yahoo Finance (graphique journalier)",
+    kind: "DATASET",
+    url: "https://finance.yahoo.com",
+    licence: "Conditions d'utilisation de Yahoo : usage personnel et pédagogique",
+    retrievedAt: "2026-10-27T23:10:00Z",
+    version: 1,
+    updatedAt: "2026-10-27T22:00:00Z",
+  },
+  {
+    code: "SIMULATED",
+    name: "Moteur de marché Floorlight (mode Simulé)",
+    kind: "MODEL",
+    url: null,
+    licence: "Données produites par un modèle mathématique (ADR-007 D5)",
+    retrievedAt: null,
+    version: 1,
+    updatedAt: "2026-10-27T22:00:00Z",
+  },
+];
+
+/**
+ * Instruments et sources gérés (ADM-02) : chaque écriture est passée à `onWrite`, qui choisit la
+ * réponse (par défaut, l'instrument ou la source modifiés).
+ */
+export function instrumentAdminHandlers(
+  onWrite?: (body: unknown) => Response,
+): Record<string, FakeHandler> {
+  const instrumentAnswer = (status: number) => (init?: RequestInit) => {
+    const body = sentJson(init);
+    return onWrite === undefined
+      ? jsonResponse(status, fakeManagedInstrument(body as Partial<AdminInstrumentResponse>))
+      : onWrite(body);
+  };
+  return {
+    "GET /api/v1/market/admin/instruments": () => jsonResponse(200, FAKE_MANAGED_INSTRUMENTS),
+    "POST /api/v1/market/admin/instruments": instrumentAnswer(201),
+    "PUT /api/v1/market/admin/instruments/KO": instrumentAnswer(200),
+    "PUT /api/v1/market/admin/instruments/KO/status": instrumentAnswer(200),
+    "GET /api/v1/market/data-sources": () => jsonResponse(200, FAKE_DATA_SOURCES),
+    "PUT /api/v1/market/data-sources/YAHOO_FINANCE": (init) =>
+      jsonResponse(200, { ...FAKE_DATA_SOURCES[0], ...(sentJson(init) as object) }),
   };
 }
 

@@ -1,5 +1,6 @@
 """Choix des corrélations du mode Simulé : estimées sur l'historique, sinon celles par défaut."""
 
+from dataclasses import replace
 from datetime import date
 from decimal import Decimal
 
@@ -14,6 +15,9 @@ GOLD = Instrument(
 )
 SILVER = Instrument(
     "SI", "Argent", AssetClass.COMMODITY, "CME_GLOBEX", "USD", Decimal("0.005"), Decimal(1), ""
+)
+COPPER = Instrument(
+    "HG", "Cuivre", AssetClass.COMMODITY, "CME_GLOBEX", "USD", Decimal("0.0005"), Decimal(1), ""
 )
 
 
@@ -46,7 +50,16 @@ def test_without_estimate_the_default_correlations_apply() -> None:
     np.testing.assert_allclose(matrix, [[1, 0.75], [0.75, 1]])  # or et argent, par défaut
 
 
-def test_an_estimate_missing_a_driver_falls_back_to_the_defaults() -> None:
-    matrix = simulation_correlation(["GC", "SI"], inputs(estimate(["GC", "HG"], 0.3)))
+def test_a_driver_without_real_history_gets_the_defaults_and_the_estimate_is_kept() -> None:
+    # L'argent n'a qu'un historique synthétique (ajouté par l'administrateur) : l'estimation
+    # garde l'or et le cuivre (0,3), l'argent reçoit ses corrélations par défaut (F-MKT-17)
+    with_copper = replace(inputs(estimate(["GC", "HG"], 0.3)), instruments=[GOLD, SILVER, COPPER])
+    defaults = simulation_correlation(
+        ["GC", "SI", "HG"], replace(with_copper, estimated_correlation=None)
+    )
 
-    np.testing.assert_allclose(matrix, [[1, 0.75], [0.75, 1]])
+    matrix = simulation_correlation(["GC", "SI", "HG"], with_copper)
+
+    assert matrix[0, 2] == 0.3  # or et cuivre : l'estimation
+    np.testing.assert_allclose(matrix[1, [0, 2]], defaults[1, [0, 2]])  # argent : par défaut
+    assert np.all(np.linalg.eigvalsh(matrix) > 0)

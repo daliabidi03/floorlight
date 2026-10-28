@@ -14,16 +14,12 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { TextField } from "@/shared/ui/TextField";
 
 import { useNewsFeeds } from "../hooks/useNewsFeeds";
-import { type FeedStatusFilter, LANGUAGE_LABELS, filterFeeds } from "../utils/news-feeds";
+import { LANGUAGE_LABELS, filterFeeds } from "../utils/news-feeds";
+import { STATUS_FILTER_OPTIONS, type StatusFilter } from "../utils/status-filter";
 import { NewsFeedModal } from "./NewsFeedModal";
 import { NewsFeedStatusButton } from "./NewsFeedStatusButton";
 
 const PAGE_SIZE = 10;
-const STATUS_OPTIONS: { value: FeedStatusFilter; label: string }[] = [
-  { value: "active", label: "Actifs" },
-  { value: "archived", label: "Archivés" },
-  { value: "all", label: "Tous" },
-];
 
 /**
  * Flux d'actualités (ADM-02) : recherche, ajout, modification, archivage. Chaque flux montre sa
@@ -33,7 +29,7 @@ export function NewsFeedsPanel() {
   const { data, isLoading, error, retry } = useNewsFeeds();
   const timezone = usePreferencesStore((state) => state.timezone);
   const [query, setQuery] = useState("");
-  const [status, setStatus] = useState<FeedStatusFilter>("active");
+  const [status, setStatus] = useState<StatusFilter>("active");
 
   if (isLoading) {
     return <Skeleton className="h-96 w-full" />;
@@ -138,7 +134,7 @@ export function NewsFeedsPanel() {
           <SegmentedControl
             label="État des flux"
             value={status}
-            options={STATUS_OPTIONS.map((option) => ({ ...option, accessibleName: option.label }))}
+            options={STATUS_FILTER_OPTIONS}
             onChange={setStatus}
           />
         </div>

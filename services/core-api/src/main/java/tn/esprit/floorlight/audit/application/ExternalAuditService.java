@@ -31,7 +31,11 @@ public class ExternalAuditService {
             AuditAction.SIMULATION_PARAMETERS_CHANGED,
             AuditAction.NEWS_FEED_CREATED,
             AuditAction.NEWS_FEED_UPDATED,
-            AuditAction.NEWS_FEED_STATUS_CHANGED);
+            AuditAction.NEWS_FEED_STATUS_CHANGED,
+            AuditAction.INSTRUMENT_CREATED,
+            AuditAction.INSTRUMENT_UPDATED,
+            AuditAction.INSTRUMENT_STATUS_CHANGED,
+            AuditAction.DATA_SOURCE_UPDATED);
 
     private final InternalCallers internalCallers;
     private final ExternalAuditEvents receivedEvents;

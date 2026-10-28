@@ -477,8 +477,8 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | Entité | Rôle | Exigences |
 |---|---|---|
 | `markets` | places de cotation, fuseau et horaires de séance | TRD-02 |
-| `instruments` | instruments des 4 classes d'actifs, badge de données | TRD-01, OBJ-02 |
-| `data_sources` | fournisseurs, flux RSS, sources macro : licence et date de récupération | règle d'or 6, ADM-02 |
+| `instruments` | instruments des 4 classes d'actifs, badge de données ; ajoutés, modifiés (informations descriptives), archivés par l'administrateur, versionnés et audités (migration 0013, ADR-007 D20) | TRD-01, OBJ-02, ADM-02 |
+| `data_sources` | fournisseurs, flux RSS, sources macro : licence et date de récupération ; nom, lien et licence corrigés par l'administrateur, audités (ADR-007 D20) | règle d'or 6, ADM-02 |
 | `candles` | bougies M1, M5, H1, D1 par série (LIVE, HISTORICAL, REPLAY, REAL) ; W1 et MN1 calculées à partir de D1 (ADR-007 D8). REAL : mode Réel différé, cours du fournisseur ou, pour les obligations, prix simulés (source citée par bougie, ADR-007 D17) | UI-07, ANA-03 |
 | `company_fundamentals` | comptes annuels des actions (chiffre d'affaires, résultat, BPA dilué, dividende par action et sa nature, dette financière, trésorerie, capitaux propres, actif d'une banque), exercice publié et précédent, concepts XBRL et rapport d'origine ; instantané du 28/10/2026 (migration 0007), mis à jour par `task data:import` (ADR-007 D15) | ANA-02 |
 | `issuer_ratings` | notes S&P, Moody's, Fitch des États émetteurs (US, FR, DE) : note, perspective, dernière décision, source ; relevé du 28/10/2026 (migration 0008) | ANA-02 |
@@ -535,7 +535,9 @@ erDiagram
         numeric reference_price "départ de la simulation sans historique"
         date reference_price_as_of
         int display_order
-        bool is_active
+        bool is_active "faux : archivé, ni coté ni affiché"
+        int version "contrôle des conflits (ADM-02)"
+        uuid updated_by
         timestamptz updated_at
     }
     data_sources {
@@ -545,6 +547,9 @@ erDiagram
         text url
         text licence "citée à l'écran"
         timestamptz retrieved_at
+        int version "contrôle des conflits (ADM-02)"
+        uuid updated_by
+        timestamptz updated_at
     }
     candles {
         text symbol PK, FK
