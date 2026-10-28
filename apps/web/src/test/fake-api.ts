@@ -66,9 +66,7 @@ export function sessionHandlers(account: AccountResponse): Record<SessionRoute, 
     "GET /api/v1/me": () => jsonResponse(200, account),
     "GET /api/v1/me/preferences": () =>
       jsonResponse(200, {
-        theme: "DARK",
-        interfaceMode: "DISCOVERY",
-        isColorblindPalette: false,
+        theme: null,
         referenceCurrency: "USD",
         timezone: "Africa/Tunis",
       }),

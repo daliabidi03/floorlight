@@ -1,6 +1,7 @@
 /*
  * Design tokens de Floorlight — valeurs exactes de docs/02-design-et-ux.md §3.
- * Thème : <html data-theme="dark | light">. Palette : <html data-palette="standard | colorblind">.
+ * Thème : <html data-theme="dark | light">. Une seule palette gain / perte : la couleur n'est
+ * jamais le seul signal (flèches ▲ ▼ et signes + / −, NFR-02).
  *
  * Les variables --*-text sont les teintes à utiliser quand une couleur sémantique colore du TEXTE.
  * En thème sombre, elles sont identiques aux couleurs de base. En thème clair, les couleurs de
@@ -54,21 +55,6 @@
   --loss-text: #c62c2c;
   --warning-text: #9f550e;
   --info-text: #2b67c3;
-}
-
-/* Palette pour daltoniens (option du profil) : gain bleu, perte orange */
-[data-palette="colorblind"] {
-  --gain: #3b82f6;
-  --loss: #f97316;
-  --gain-text: #3b82f6;
-  --loss-text: #f97316;
-}
-
-/* Sur fond clair, l'orange #F97316 n'atteint que 2,4:1 : même les icônes utilisent la teinte foncée */
-[data-theme="light"][data-palette="colorblind"] {
-  --loss: #af4a04;
-  --gain-text: #0b5fe9;
-  --loss-text: #af4a04;
 }
 
 :root {

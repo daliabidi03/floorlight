@@ -14,7 +14,7 @@
 - **CTX-01** — Le client est un expert financier. La plateforme s'adresse à **ses collaborateurs et à ses clients**.
   *Acceptation :* les rôles et les parcours couvrent ces deux publics (comptes internes et comptes clients, gérés par l'administrateur).
 - **CTX-02** — Les utilisateurs sont **de nouveaux traders ou des traders professionnels**.
-  *Acceptation :* deux niveaux d'interface, « Mode Découverte » (guidé, vocabulaire expliqué) et « Mode Pro » (dense, rapide), choisis dans le profil (voir EXT-08).
+  *Acceptation :* une seule interface, guidée pour tous (décision du 28/10/2026, voir EXT-08) : vocabulaire simple, bulle « C'est quoi ? » sur chaque indicateur et chaque terme financier, ligne « À retenir » sous chaque graphique, états vides qui disent quoi faire, messages d'erreur qui disent ce qui s'est passé et comment le corriger ; n'importe qui comprend chaque écran sans aide, sans surcharge. Les utilisateurs avancés gagnent du temps grâce aux raccourcis clavier (`Ctrl+K`…).
 - **CTX-03** — Le simulateur permet de **comprendre ET de pratiquer** les opérations et les mécanismes de trading et d'investissement.
   *Acceptation :* chaque mécanisme pratiqué dans le simulateur est relié à une explication dans l'Académie, et inversement.
 - **CTX-04** — Environnement interactif permettant de **simuler des opérations financières, d'analyser les marchés, de gérer des portefeuilles virtuels et d'évaluer les risques** des décisions d'investissement.
@@ -341,7 +341,8 @@ L'administrateur gère efficacement :
 - **EXT-05 — Filtre de conformité islamique** des portefeuilles : filtrage inspiré des normes AAOIFI, seuils paramétrables, à valider avec l'encadrant. Relie le trading à ST-BNK.
 - **EXT-06 — Laboratoire de courbe des taux** : Nelson-Siegel et Vasicek pour pricer les obligations du simulateur. Renforce ANA-02, RSK-02.
 - **EXT-07 — Audit chaîné et vérifiable** : écran de vérification d'intégrité du journal d'audit. Renforce SEC-07.
-- **EXT-08 — Mode Découverte / Mode Pro**. Renforce CTX-02, UI-01.
+- **EXT-08 — Interface guidée et glossaire central** (remplace le « Mode Découverte / Mode Pro », décision du 28/10/2026). Renforce CTX-02, UI-01.
+  *Acceptation :* un seul mode, guidé ; un glossaire central (un seul endroit, en français simple, un exemple chiffré par terme) alimente toutes les bulles « C'est quoi ? » et sera réutilisé par l'Académie ; aucun réglage de mode ni de palette dans l'interface.
 - **EXT-09 — Assistant pédagogique conversationnel** (optionnel, désactivable) : répond aux questions de vocabulaire en s'appuyant sur les leçons de l'Académie ; branché via un adaptateur, aucune dépendance obligatoire à un service payant.
 
 ---
@@ -351,7 +352,7 @@ L'administrateur gère efficacement :
 - **NFR-01 — Performance** : prix affiché moins d'1 seconde après sa génération ; API p95 < 300 ms hors calculs longs ; calculs longs en jobs asynchrones avec barre de progression.
 - **NFR-02 — Accessibilité** : WCAG 2.2 niveau AA, navigation au clavier, information jamais portée par la couleur seule.
 - **NFR-03 — Responsive** : desktop prioritaire (≥ 1280 px), tablette correcte, mobile en consultation.
-- **NFR-04 — Thèmes** sombre et clair, et palette adaptée aux daltoniens.
+- **NFR-04 — Thèmes** sombre et clair, basculés en un clic par un bouton de la barre du haut (soleil / lune, libellé accessible) ; choix mémorisé dans le profil, côté serveur ; préférence du système utilisée tant que l'utilisateur n'a rien choisi (et avant la connexion). Une seule palette gain / perte (docs/02 §3) : la couleur n'est jamais le seul signal, flèches ▲ ▼ et signes + / − toujours affichés (NFR-02). *(Décision du 28/10/2026 : la palette pour daltoniens est retirée.)*
 - **NFR-05 — Observabilité** : logs JSON, correlation-id de bout en bout, métriques Prometheus, tableau de bord Grafana, healthchecks.
 - **NFR-06 — Tests** : couverture ≥ 80 % sur le domaine et les formules, tests de bout en bout des parcours critiques, CI verte obligatoire.
 - **NFR-07 — Déploiement** : toute la plateforme démarre avec une commande ; données de démonstration et un compte par rôle via `task seed`.

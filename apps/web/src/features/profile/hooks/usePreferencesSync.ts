@@ -8,34 +8,40 @@ import {
 import {
   type ProfilePreferences,
   profilePreferencesOf,
+  type Theme,
   usePreferencesStore,
 } from "@/shared/lib/preferences-store";
 import { useSessionStore } from "@/shared/lib/session-store";
 
+function themeFromPayload(theme: PreferencesPayload["theme"]): Theme | null {
+  if (theme === null) {
+    return null;
+  }
+  return theme === "LIGHT" ? "light" : "dark";
+}
+
 function fromPayload(payload: PreferencesPayload): ProfilePreferences {
   return {
-    theme: payload.theme === "LIGHT" ? "light" : "dark",
-    palette: payload.isColorblindPalette ? "colorblind" : "standard",
-    interfaceMode: payload.interfaceMode === "PRO" ? "pro" : "discovery",
+    theme: themeFromPayload(payload.theme),
     referenceCurrency: payload.referenceCurrency,
     timezone: payload.timezone,
   };
 }
 
 function toPayload(preferences: ProfilePreferences): PreferencesPayload {
+  const themes = { dark: "DARK", light: "LIGHT" } as const;
   return {
-    theme: preferences.theme === "light" ? "LIGHT" : "DARK",
-    interfaceMode: preferences.interfaceMode === "pro" ? "PRO" : "DISCOVERY",
-    isColorblindPalette: preferences.palette === "colorblind",
+    theme: preferences.theme === null ? null : themes[preferences.theme],
     referenceCurrency: preferences.referenceCurrency,
     timezone: preferences.timezone,
   };
 }
 
 /**
- * Préférences enregistrées dans le profil (EXT-08, NFR-04) : elles suivent l'utilisateur d'un
- * appareil à l'autre. À la connexion, celles du profil s'appliquent ; ensuite, chaque changement
- * (menu des préférences, page Profil) est enregistré.
+ * Préférences enregistrées dans le profil (NFR-04) : elles suivent l'utilisateur d'un appareil à
+ * l'autre. À la connexion, celles du profil s'appliquent ; un thème choisi avant la connexion, sur
+ * un profil qui n'en a pas encore, est gardé et enregistré. Ensuite, chaque changement (bouton de
+ * thème, page Profil) est enregistré.
  */
 export function usePreferencesSync(): void {
   const isAuthenticated = useSessionStore((state) => state.status === "authenticated");
@@ -48,9 +54,10 @@ export function usePreferencesSync(): void {
     if (saved.data?.status !== 200) {
       return;
     }
+    const fromProfile = fromPayload(saved.data.data);
+    lastSaved.current = JSON.stringify(profilePreferencesOf(fromProfile));
     const store = usePreferencesStore.getState();
-    store.applyProfilePreferences(fromPayload(saved.data.data));
-    lastSaved.current = JSON.stringify(profilePreferencesOf(usePreferencesStore.getState()));
+    store.applyProfilePreferences({ ...fromProfile, theme: fromProfile.theme ?? store.theme });
   }, [saved.data]);
 
   useEffect(() => {
@@ -58,7 +65,7 @@ export function usePreferencesSync(): void {
       lastSaved.current = null;
       return undefined;
     }
-    return usePreferencesStore.subscribe((state) => {
+    const saveIfChanged = (state: ProfilePreferences) => {
       const preferences = profilePreferencesOf(state);
       const serialized = JSON.stringify(preferences);
       // Avant la lecture du profil, ou sans changement : rien à enregistrer
@@ -67,6 +74,9 @@ export function usePreferencesSync(): void {
       }
       lastSaved.current = serialized;
       save({ data: toPayload(preferences) });
-    });
+    };
+    // Le profil a pu être lu avant cet abonnement (données déjà en cache) : écart rattrapé ici
+    saveIfChanged(usePreferencesStore.getState());
+    return usePreferencesStore.subscribe(saveIfChanged);
   }, [isAuthenticated, save]);
 }

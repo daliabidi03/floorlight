@@ -22,8 +22,8 @@ flowchart TB
     classDef system fill:#1168bd,stroke:#0b4884,color:#ffffff
     classDef external fill:#8a8a8a,stroke:#5e5e5e,color:#ffffff
 
-    novice["Trader débutant<br/>[Personne · rôle TRADER]<br/>Apprend et s'exerce en Mode Découverte"]:::person
-    pro["Trader professionnel<br/>[Personne · rôle TRADER]<br/>S'entraîne en Mode Pro"]:::person
+    novice["Trader débutant<br/>[Personne · rôle TRADER]<br/>Apprend et s'exerce, guidé à chaque écran"]:::person
+    pro["Trader professionnel<br/>[Personne · rôle TRADER]<br/>S'entraîne, avec les raccourcis clavier"]:::person
     instructor["Formateur<br/>[Personne · rôle INSTRUCTOR]<br/>Gère contenus, quiz et concours"]:::person
     analyst["Analyste risque<br/>[Personne · rôle ANALYST]<br/>Stress tests bancaires et actuariat"]:::person
     admin["Administrateur<br/>[Personne · rôle ADMIN]<br/>Gère comptes, données, modèles, paramètres"]:::person

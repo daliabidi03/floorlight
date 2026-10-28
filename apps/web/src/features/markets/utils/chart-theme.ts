@@ -1,4 +1,4 @@
-/** Couleurs du graphique, lues dans les tokens CSS : elles suivent le thème et la palette. */
+/** Couleurs du graphique, lues dans les tokens CSS : elles suivent le thème. */
 export interface ChartColors {
   background: string;
   text: string;
@@ -22,7 +22,7 @@ const PALETTE_TOKENS = [
 
 const FALLBACK_FONT = "IBM Plex Mono, ui-monospace, monospace";
 
-/** Valeurs des tokens sur <html> au moment de l'appel (thème et palette déjà appliqués). */
+/** Valeurs des tokens sur <html> au moment de l'appel (thème déjà appliqué). */
 export function readChartColors(root: HTMLElement = document.documentElement): ChartColors {
   const style = getComputedStyle(root);
   const token = (name: string) => style.getPropertyValue(name).trim();

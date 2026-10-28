@@ -3,28 +3,23 @@ import type { Page } from "@playwright/test";
 export interface ThemeVariant {
   name: string;
   theme: "dark" | "light";
-  palette: "standard" | "colorblind";
 }
 
+/** Les deux thèmes ; une seule palette gain / perte (étape A du 28/10/2026). */
 export const THEME_VARIANTS: ThemeVariant[] = [
-  { name: "sombre", theme: "dark", palette: "standard" },
-  { name: "clair", theme: "light", palette: "standard" },
-  { name: "sombre-daltonien", theme: "dark", palette: "colorblind" },
-  { name: "clair-daltonien", theme: "light", palette: "colorblind" },
+  { name: "sombre", theme: "dark" },
+  { name: "clair", theme: "light" },
 ];
 
-/** Enregistre les préférences avant le chargement de la page, comme si l'utilisateur les avait choisies. */
+/** Enregistre le thème avant le chargement de la page, comme si l'utilisateur l'avait choisi. */
 export async function usePreferences(page: Page, variant: ThemeVariant): Promise<void> {
   await page.addInitScript(
-    ({ theme, palette }) => {
+    ({ theme }) => {
       localStorage.setItem(
         "floorlight.preferences",
-        JSON.stringify({
-          state: { theme, palette, interfaceMode: "discovery", isSidebarCollapsed: false },
-          version: 1,
-        }),
+        JSON.stringify({ state: { theme, isSidebarCollapsed: false }, version: 2 }),
       );
     },
-    { theme: variant.theme, palette: variant.palette },
+    { theme: variant.theme },
   );
 }

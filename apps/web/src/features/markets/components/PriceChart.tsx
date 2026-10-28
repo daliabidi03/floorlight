@@ -193,7 +193,7 @@ function zoom(chart: IChartApi, factor: number) {
 /**
  * Graphique des prix (UI-07) : chandeliers ou ligne, volumes dans un panneau séparé, zoom à la
  * souris, au doigt ou avec les boutons (clavier). Couleurs lues dans les tokens : le graphique
- * suit le thème et la palette pour daltoniens, même changés pendant l'affichage.
+ * suit le thème, même changé pendant l'affichage.
  */
 export function PriceChart(props: PriceChartProps) {
   const { bars, chartType, timeframe, tickSize, timezone, visibleBars, description } = props;
@@ -238,7 +238,7 @@ export function PriceChart(props: PriceChartProps) {
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-theme", "data-palette"],
+      attributeFilter: ["data-theme"],
     });
     const reportVisibleRange = (range: { from: number; to: number } | null) => {
       const total = drawnRef.current.length;

@@ -52,16 +52,25 @@ test("la barre latérale se replie et reste repliée après rechargement", async
   expect(widthAfter).toBe(72);
 });
 
-test("le Mode Pro choisi dans les préférences est mémorisé (EXT-08)", async ({ page }) => {
+test("le thème suit le système, puis le choix fait par le bouton, mémorisé (NFR-04)", async ({
+  page,
+}) => {
   test.skip(isAgainstRunningStack, INTERFACE_STRUCTURE_ONLY);
+  await page.emulateMedia({ colorScheme: "light" });
   await openAdminSession(page);
   await page.goto("/dashboard");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
 
-  await page.getByRole("button", { name: "Préférences d'affichage" }).click();
-  await page.getByRole("radio", { name: "Pro (dense)" }).check();
+  await page.getByRole("button", { name: "Passer au thème sombre" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await page.reload();
 
-  await expect(page.locator("html")).toHaveAttribute("data-mode", "pro");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "Passer au thème clair" })).toBeVisible();
+  // Plus de panneau de préférences, ni de Mode Pro, ni de palette daltonien
+  await expect(page.getByRole("button", { name: "Préférences d'affichage" })).toHaveCount(0);
+  await expect(page.locator("html")).not.toHaveAttribute("data-mode", /.+/);
+  await expect(page.locator("html")).not.toHaveAttribute("data-palette", /.+/);
 });
 
 test("le cadre de l'application respecte WCAG 2.2 AA", async ({ page }) => {

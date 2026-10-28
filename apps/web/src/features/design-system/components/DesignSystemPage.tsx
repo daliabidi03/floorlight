@@ -1,3 +1,5 @@
+import { ThemeToggle } from "@/shared/ui/ThemeToggle";
+
 import { ActionsGallery } from "./ActionsGallery";
 import { ColorTokens } from "./ColorTokens";
 import { DataGallery } from "./DataGallery";
@@ -6,7 +8,6 @@ import { IndicatorsGallery } from "./IndicatorsGallery";
 import { OverlaysGallery } from "./OverlaysGallery";
 import { ShapeTokens } from "./ShapeTokens";
 import { StatesGallery } from "./StatesGallery";
-import { ThemeSwitcher } from "./ThemeSwitcher";
 import { TypographyScale } from "./TypographyScale";
 
 /** Guide vivant du design system (docs/02 §7) : tokens et composants, dans chaque thème. */
@@ -18,9 +19,13 @@ export function DesignSystemPage() {
         <p className="max-w-3xl text-text-muted">
           « La salle de marché, le soir » : fond encre, données qui s'allument, un seul accent
           ambre. Chaque élément ci-dessous s'affiche dans le thème choisi ; les couleurs indiquent
-          leur contraste WCAG.
+          leur contraste WCAG. Une seule palette gain / perte : la couleur n'est jamais le seul
+          signal (flèches ▲ ▼ et signes + / −).
         </p>
-        <ThemeSwitcher />
+        <p className="flex items-center gap-2 text-sm text-text-muted">
+          <ThemeToggle />
+          Thème sombre ou clair : ce bouton, aussi en haut de chaque page.
+        </p>
       </header>
 
       <GallerySection

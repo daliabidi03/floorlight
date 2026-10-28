@@ -48,10 +48,9 @@ const ADMIN_PERMISSIONS = [
  * préférences enregistrées sont relues ensuite, comme le ferait le serveur.
  */
 async function mockAdminSession(page: Page): Promise<void> {
-  let savedPreferences = {
-    theme: "DARK",
-    interfaceMode: "DISCOVERY",
-    isColorblindPalette: false,
+  // Nouveau compte : thème pas encore choisi, celui du système s'applique
+  let savedPreferences: { theme: string | null; referenceCurrency: string; timezone: string } = {
+    theme: null,
     referenceCurrency: "USD",
     timezone: "Africa/Tunis",
   };

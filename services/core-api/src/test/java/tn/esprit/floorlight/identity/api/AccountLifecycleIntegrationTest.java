@@ -46,30 +46,38 @@ class AccountLifecycleIntegrationTest {
         String email = api.registerVerifiedClient("preferences", "Preferences");
         String token = api.login(email, ApiClient.STRONG_PASSWORD).accessToken();
 
+        // Thème non choisi : l'interface suit la préférence du système (étape A, NFR-04)
         JsonNode defaults = api.body(api.get("/api/v1/me/preferences", token));
-        assertThat(defaults.get("theme").asString()).isEqualTo("DARK");
-        assertThat(defaults.get("interfaceMode").asString()).isEqualTo("DISCOVERY");
+        assertThat(defaults.get("theme").isNull()).isTrue();
         assertThat(defaults.get("referenceCurrency").asString()).isEqualTo("USD");
         assertThat(defaults.get("timezone").asString()).isEqualTo("Africa/Tunis");
+        // Un seul mode (guidé) et une seule palette : ces réglages n'existent plus
+        assertThat(defaults.has("interfaceMode")).isFalse();
+        assertThat(defaults.has("isColorblindPalette")).isFalse();
 
-        Map<String, Object> pro = Map.of(
-                "theme", "LIGHT",
-                "interfaceMode", "PRO",
-                "isColorblindPalette", true,
-                "referenceCurrency", "TND",
-                "timezone", "Europe/Paris");
-        assertThat(api.put("/api/v1/me/preferences", pro, token)).hasStatusOk();
+        Map<String, Object> light = Map.of("theme", "LIGHT", "referenceCurrency", "TND", "timezone", "Europe/Paris");
+        assertThat(api.put("/api/v1/me/preferences", light, token)).hasStatusOk();
         JsonNode saved = api.body(api.get("/api/v1/me/preferences", token));
-        assertThat(saved.get("interfaceMode").asString()).isEqualTo("PRO");
-        assertThat(saved.get("isColorblindPalette").asBoolean()).isTrue();
+        assertThat(saved.get("theme").asString()).isEqualTo("LIGHT");
         assertThat(saved.get("referenceCurrency").asString()).isEqualTo("TND");
 
-        Map<String, Object> badTimezone = new HashMap<>(pro);
+        Map<String, Object> backToSystem = new HashMap<>(light);
+        backToSystem.put("theme", null);
+        assertThat(api.put("/api/v1/me/preferences", backToSystem, token)).hasStatusOk();
+        assertThat(api.body(api.get("/api/v1/me/preferences", token))
+                        .get("theme")
+                        .isNull())
+                .isTrue();
+
+        Map<String, Object> badTimezone = new HashMap<>(light);
         badTimezone.put("timezone", "Lune/Tranquillité");
         assertThat(api.put("/api/v1/me/preferences", badTimezone, token)).hasStatus(400);
-        Map<String, Object> badCurrency = new HashMap<>(pro);
+        Map<String, Object> badCurrency = new HashMap<>(light);
         badCurrency.put("referenceCurrency", "BTC");
         assertThat(api.put("/api/v1/me/preferences", badCurrency, token)).hasStatus(400);
+        Map<String, Object> badTheme = new HashMap<>(light);
+        badTheme.put("theme", "DALTONIEN");
+        assertThat(api.put("/api/v1/me/preferences", badTheme, token)).hasStatus(400);
     }
 
     @Test
@@ -109,8 +117,11 @@ class AccountLifecycleIntegrationTest {
                 .contains("floorlight-mes-donnees.json");
         JsonNode body = api.body(export);
         assertThat(body.get("compte").get("email").asString()).isEqualTo(email);
-        assertThat(body.get("compte").get("preferences").get("theme").asString())
-                .isEqualTo("DARK");
+        assertThat(body.get("compte")
+                        .get("preferences")
+                        .get("referenceCurrency")
+                        .asString())
+                .isEqualTo("USD");
         assertThat(body.get("journalAudit").toString())
                 .contains("USER_REGISTERED")
                 .contains("LOGIN_SUCCEEDED");

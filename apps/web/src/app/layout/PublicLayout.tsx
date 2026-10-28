@@ -5,10 +5,10 @@ import { useSession } from "@/features/auth/hooks/useSession";
 
 import { classNames } from "@/shared/lib/class-names";
 import { useSessionStore } from "@/shared/lib/session-store";
+import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 
 import { BrandMark } from "./BrandMark";
 import { DisclaimerBanner } from "./DisclaimerBanner";
-import { PreferencesMenu } from "./PreferencesMenu";
 
 const PUBLIC_LINKS = [
   { to: "/design", label: "Design system" },
@@ -83,7 +83,7 @@ export function PublicLayout() {
               </NavLink>
             ))}
             <AccountLinks />
-            <PreferencesMenu />
+            <ThemeToggle />
           </nav>
         </div>
       </header>

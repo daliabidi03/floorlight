@@ -110,7 +110,7 @@ Mot de passe : la valeur `DEMO_ACCOUNTS_PASSWORD` de votre `.env`. Le domaine `.
 | https://localhost:5443/login | connexion ; « Créer un compte » pour une inscription client avec vérification de l'e-mail |
 | https://localhost:5443/admin/users | utilisateurs et rôles (compte administrateur) |
 | https://localhost:5443/admin/audit-log | journal d'audit et vérification d'intégrité |
-| https://localhost:5443/design | design system (thèmes sombre, clair, daltonien) |
+| https://localhost:5443/design | design system (thèmes sombre et clair) |
 | http://localhost:8080/api/v1/health | gateway → `core-api` (depuis cette machine seulement) |
 | http://localhost:3000 | Grafana, tableau « Floorlight — Santé de la plateforme » (identifiants dans `.env`) |
 | http://localhost:9090 | Prometheus |

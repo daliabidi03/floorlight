@@ -88,7 +88,7 @@
 | IA boîte noire | chaque prédiction affiche un intervalle d'incertitude, la version du modèle, une explication SHAP / LIME en une phrase, et une comparaison à une référence simple | IA-*, XAI-* |
 | Pas de stress testing | **stress testing IA** de banques conventionnelles et islamiques, scénarios générés, questions XAI (« Pourquoi cette banque est-elle plus vulnérable ? ») | ST-*, XAI-ST-* |
 | Pas d'actuariat | tarification (GLM, gradient boosting), marges, probabilité de sinistre, provisionnement (Chain-Ladder, Mack, Bornhuetter-Ferguson) | ACT-* |
-| Pédagogie séparée | chaque mécanisme du simulateur renvoie à sa leçon, chaque leçon à un exercice corrigé automatiquement dans le simulateur ; Mode Découverte / Mode Pro | CTX-03, FOR-01, FOR-03, EXT-08 |
+| Pédagogie séparée | chaque mécanisme du simulateur renvoie à sa leçon, chaque leçon à un exercice corrigé automatiquement dans le simulateur ; interface guidée et glossaire central | CTX-03, FOR-01, FOR-03, EXT-08 |
 | Classement au rendement brut | concours classés **ajusté au risque** (Sharpe, Sortino) | FOR-06 |
 | Actions seulement | 4 classes d'actifs, plusieurs places, devises de référence et conversions tracées | TRD-01, TRD-04 |
 | Marché tunisien absent | TUNINDEX, valeurs de la BVMT, paires en TND | EXT-04 |
@@ -160,7 +160,7 @@ Le sujet demande de « s'inscrire à l'un des simulateurs ». Inscription réali
 | Anglais, USD | interface en français, formats `fr-FR`, devise de référence au choix (USD, EUR, TND), conversions tracées | TRD-04, CLAUDE.md §3 |
 | Publicité, bouton flottant qui masque le contenu | aucune publicité ; aucune superposition sur les données | UI-01, docs/02 §10 |
 | Zéro affiché comme un gain | règle unique, déjà en place : une variation nulle s'affiche « 0,0 % », sans signe, avec un tiret et en couleur neutre (`formatPercent`, `KpiCard`, testés) | UI-01, NFR-02 |
-| Contenu pédagogique séparé du simulateur | chaque bulle renvoie à sa leçon, chaque leçon à un exercice corrigé dans le simulateur ; Mode Découverte / Pro | CTX-03, FOR-01, FOR-03, EXT-08 |
+| Contenu pédagogique séparé du simulateur | chaque bulle renvoie à sa leçon, chaque leçon à un exercice corrigé dans le simulateur ; interface guidée et glossaire central | CTX-03, FOR-01, FOR-03, EXT-08 |
 | Données sans origine affichée | badge « Simulé » / « Rejeu » / « Réel différé » et source sur chaque cotation | règle d'or 6, UI-06 |
 
 ### Pour aller plus loin (facultatif)

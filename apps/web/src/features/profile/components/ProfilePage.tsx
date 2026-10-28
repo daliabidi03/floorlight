@@ -16,8 +16,8 @@ export function ProfilePage() {
       <header>
         <h1 className="text-2xl">Mon profil</h1>
         <p className="mt-2 text-text-muted">
-          Thème, Mode Découverte / Pro, palette, devise de référence, double authentification,
-          export et suppression de vos données.
+          Devise de référence, fuseau horaire, double authentification, export et suppression de vos
+          données.
         </p>
       </header>
       {isLoading && (

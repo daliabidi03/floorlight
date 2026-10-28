@@ -55,9 +55,9 @@ Chaque correction est couverte par un test qui reproduisait d'abord le problème
 
 ## 4. Accessibilité des couleurs (NFR-02, NFR-04)
 
-Le test `tokens.test.ts` calcule les contrastes WCAG de chaque thème. Constat : **en thème clair, les couleurs sémantiques de docs/02 (gain, perte, alerte, info, accent) n'atteignent que 3 à 4,1:1** sur les fonds clairs. C'est suffisant pour une icône ou un grand texte (3:1), pas pour du texte courant (4,5:1). L'orange daltonien `#F97316` n'atteint même que 2,4:1.
+Le test `tokens.test.ts` calcule les contrastes WCAG de chaque thème. Constat : **en thème clair, les couleurs sémantiques de docs/02 (gain, perte, alerte, info, accent) n'atteignent que 3 à 4,1:1** sur les fonds clairs. C'est suffisant pour une icône ou un grand texte (3:1), pas pour du texte courant (4,5:1). 
 
-**Choix :** les valeurs de docs/02 sont gardées telles quelles ; on ajoute des variantes **`--*-text`**, utilisées quand une de ces couleurs colore du texte. Elles sont identiques en thème sombre et assombries juste assez en thème clair (≥ 4,6:1). En thème clair daltonien, la perte utilise `#AF4A04` y compris pour les icônes.
+**Choix :** les valeurs de docs/02 sont gardées telles quelles ; on ajoute des variantes **`--*-text`**, utilisées quand une de ces couleurs colore du texte. Elles sont identiques en thème sombre et assombries juste assez en thème clair (≥ 4,6:1). 
 
 | Token texte (thème clair) | Valeur | Contraste minimal |
 |---|---|---|
@@ -66,11 +66,18 @@ Le test `tokens.test.ts` calcule les contrastes WCAG de chaque thème. Constat :
 | `--loss-text` | `#C62C2C` | 4,69 |
 | `--warning-text` | `#9F550E` | 4,71 |
 | `--info-text` | `#2B67C3` | 4,65 |
-| `--gain-text` / `--loss-text` daltonien | `#0B5FE9` / `#AF4A04` | 4,65 / 4,68 |
 
 **Proposition à valider :** ajouter ces variantes à `docs/02` §3 (que je ne modifie pas sans accord).
 
-L'accessibilité est vérifiée par **axe-core dans Playwright** (WCAG 2.2 A et AA, sur les 4 variantes de thème) plutôt que par `eslint-plugin-jsx-a11y`, qui ne prend pas encore en charge ESLint 10.
+**Décision du 28/10/2026 (étape A, demandée par l'utilisateur) : interface simplifiée.**
+
+- La palette pour daltoniens, le Mode Pro et le panneau de préférences sont **retirés** : code, tokens, tests, API et base (migration Flyway `V7` qui supprime `interface_mode` et `is_colorblind_palette`). Les migrations déjà appliquées (`V3`) restent intactes : elles sont l'historique de la base, et les réécrire casserait les bases existantes.
+- **Une seule palette gain / perte** ; la couleur n'est jamais le seul signal (flèches ▲ ▼, signes + / −). Les variantes `--*-text` du thème clair restent.
+- **Un bouton de thème** (soleil / lune) dans la barre du haut et sur les pages publiques. Le choix est enregistré dans le navigateur et dans le profil (`theme` vide = pas encore choisi) ; sans choix, le thème du système s'applique, y compris avant la connexion. Un petit script externe (`public/theme-init.js`) applique le thème avant le premier affichage : la politique de sécurité interdit les scripts en ligne.
+- **Un seul mode, guidé** pour tous ; les raccourcis clavier restent pour les utilisateurs avancés. Les bulles « C'est quoi ? » lisent un glossaire central (EXT-08).
+- La palette Okabe-Ito des **séries** de graphiques (6 couleurs distinctes, aussi pour les daltoniens) est gardée : elle ne sert pas aux gains et pertes.
+
+L'accessibilité est vérifiée par **axe-core dans Playwright** (WCAG 2.2 A et AA, sur les deux thèmes) plutôt que par `eslint-plugin-jsx-a11y`, qui ne prend pas encore en charge ESLint 10.
 
 ## 5. Autres choix
 

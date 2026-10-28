@@ -13,12 +13,20 @@ import { RouterProvider } from "react-router/dom";
 
 import { Providers } from "./app/Providers";
 import { ROUTES } from "./app/routes";
-import { applyPreferencesToDocument, usePreferencesStore } from "./shared/lib/preferences-store";
+import {
+  applyPreferencesToDocument,
+  followSystemTheme,
+  usePreferencesStore,
+} from "./shared/lib/preferences-store";
 
-// Thème, palette et mode appliqués avant le premier affichage, puis à chaque changement.
+// Thème appliqué avant le premier affichage (public/theme-init.js, puis ici), à chaque choix de
+// l'utilisateur, et à chaque changement du thème du système tant que rien n'est choisi.
 applyPreferencesToDocument(usePreferencesStore.getState());
 usePreferencesStore.subscribe((preferences) => {
   applyPreferencesToDocument(preferences);
+});
+followSystemTheme(() => {
+  applyPreferencesToDocument(usePreferencesStore.getState());
 });
 
 const rootElement = document.getElementById("root");

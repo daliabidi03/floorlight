@@ -43,17 +43,13 @@ class IdentityPersonalData implements PersonalDataSection {
         account.put("isTotpEnabled", user.isTotpEnabled());
         account.put("createdAt", user.createdAt().toString());
         account.put("lastLoginAt", user.lastLoginAt().map(Object::toString).orElse(null));
-        preferencesStore
-                .findById(userId)
-                .ifPresent(preferences -> account.put(
-                        "preferences",
-                        Map.of(
-                                "theme", preferences.theme().name(),
-                                "interfaceMode", preferences.interfaceMode().name(),
-                                "isColorblindPalette", preferences.isColorblindPalette(),
-                                "referenceCurrency",
-                                        preferences.referenceCurrency().name(),
-                                "timezone", preferences.timezone())));
+        preferencesStore.findById(userId).ifPresent(preferences -> {
+            Map<String, Object> saved = new LinkedHashMap<>();
+            saved.put("theme", preferences.theme().map(Enum::name).orElse(null));
+            saved.put("referenceCurrency", preferences.referenceCurrency().name());
+            saved.put("timezone", preferences.timezone());
+            account.put("preferences", saved);
+        });
         List<Map<String, String>> sessions = refreshTokens.findByUserId(userId).stream()
                 .map(token -> Map.of(
                         "createdAt",

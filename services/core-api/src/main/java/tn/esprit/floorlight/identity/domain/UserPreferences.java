@@ -9,11 +9,16 @@ import jakarta.persistence.Table;
 import java.time.DateTimeException;
 import java.time.Instant;
 import java.time.ZoneId;
+import java.util.Optional;
 import java.util.UUID;
 import tn.esprit.floorlight.shared.BusinessException;
 import tn.esprit.floorlight.shared.BusinessException.Kind;
 
-/** Préférences d'affichage enregistrées dans le profil (NFR-04, EXT-08, CLAUDE.md §3). */
+/**
+ * Préférences enregistrées dans le profil (NFR-04, CLAUDE.md §3) : thème, devise de référence,
+ * fuseau horaire. Un thème vide signifie « pas encore choisi » : l'interface suit alors la
+ * préférence du système de l'utilisateur.
+ */
 @Entity
 @Table(name = "user_preferences")
 public class UserPreferences {
@@ -23,11 +28,6 @@ public class UserPreferences {
     public enum Theme {
         DARK,
         LIGHT
-    }
-
-    public enum InterfaceMode {
-        DISCOVERY,
-        PRO
     }
 
     public enum ReferenceCurrency {
@@ -44,13 +44,6 @@ public class UserPreferences {
     private Theme theme;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "interface_mode")
-    private InterfaceMode interfaceMode;
-
-    @Column(name = "is_colorblind_palette")
-    private boolean isColorblindPalette;
-
-    @Enumerated(EnumType.STRING)
     @Column(name = "reference_currency")
     private ReferenceCurrency referenceCurrency;
 
@@ -62,24 +55,17 @@ public class UserPreferences {
     /** Réservé à JPA. */
     protected UserPreferences() {}
 
-    /** Valeurs par défaut : thème sombre, Mode Découverte, palette standard, USD, heure de Tunis. */
+    /** Valeurs par défaut : thème du système, USD, heure de Tunis. */
     public static UserPreferences defaultsFor(UUID userId, Instant now) {
         UserPreferences preferences = new UserPreferences();
         preferences.userId = userId;
-        preferences.update(Theme.DARK, InterfaceMode.DISCOVERY, false, ReferenceCurrency.USD, DEFAULT_TIMEZONE, now);
+        preferences.update(null, ReferenceCurrency.USD, DEFAULT_TIMEZONE, now);
         return preferences;
     }
 
-    public void update(
-            Theme newTheme,
-            InterfaceMode newInterfaceMode,
-            boolean newIsColorblindPalette,
-            ReferenceCurrency newReferenceCurrency,
-            String newTimezone,
-            Instant now) {
+    /** {@code newTheme} vide : l'interface suivra la préférence du système. */
+    public void update(Theme newTheme, ReferenceCurrency newReferenceCurrency, String newTimezone, Instant now) {
         theme = newTheme;
-        interfaceMode = newInterfaceMode;
-        isColorblindPalette = newIsColorblindPalette;
         referenceCurrency = newReferenceCurrency;
         timezone = requireKnownTimezone(newTimezone);
         updatedAt = now;
@@ -98,16 +84,9 @@ public class UserPreferences {
         return userId;
     }
 
-    public Theme theme() {
-        return theme;
-    }
-
-    public InterfaceMode interfaceMode() {
-        return interfaceMode;
-    }
-
-    public boolean isColorblindPalette() {
-        return isColorblindPalette;
+    /** Thème choisi ; vide s'il n'a jamais été choisi (préférence du système). */
+    public Optional<Theme> theme() {
+        return Optional.ofNullable(theme);
     }
 
     public ReferenceCurrency referenceCurrency() {

@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   applyPreferencesToDocument,
@@ -6,25 +6,57 @@ import {
   usePreferencesStore,
 } from "./preferences-store";
 
-describe("préférences d'affichage", () => {
-  it("reporte thème, palette et mode sur l'élément racine", () => {
-    const root = document.createElement("html");
+function systemPrefersDark(isDark: boolean): void {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({
+      matches: query.includes("dark") ? isDark : !isDark,
+      media: query,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    })),
+  );
+}
 
-    applyPreferencesToDocument(
-      { theme: "light", palette: "colorblind", interfaceMode: "pro" },
-      root,
-    );
-
-    expect(root.dataset).toMatchObject({ theme: "light", palette: "colorblind", mode: "pro" });
+describe("thème", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    usePreferencesStore.setState({ theme: null });
   });
 
-  it("mémorise le choix dans le navigateur (EXT-08)", () => {
-    usePreferencesStore.getState().setInterfaceMode("pro");
+  it("suit la préférence du système tant que rien n'est choisi", () => {
+    const root = document.createElement("html");
+
+    systemPrefersDark(false);
+    applyPreferencesToDocument({ theme: null }, root);
+    expect(root.dataset.theme).toBe("light");
+
+    systemPrefersDark(true);
+    applyPreferencesToDocument({ theme: null }, root);
+    expect(root.dataset.theme).toBe("dark");
+  });
+
+  it("applique le thème choisi, quel que soit le système", () => {
+    const root = document.createElement("html");
+    systemPrefersDark(true);
+
+    applyPreferencesToDocument({ theme: "light" }, root);
+
+    expect(root.dataset.theme).toBe("light");
+    expect(root.dataset).not.toHaveProperty("palette");
+    expect(root.dataset).not.toHaveProperty("mode");
+  });
+
+  it("mémorise le choix dans le navigateur", () => {
     usePreferencesStore.getState().setTheme("light");
 
     const saved = JSON.parse(localStorage.getItem(PREFERENCES_STORAGE_KEY) ?? "{}") as {
-      state: { interfaceMode: string; theme: string };
+      state: Record<string, unknown>;
+      version: number;
     };
-    expect(saved.state).toMatchObject({ interfaceMode: "pro", theme: "light" });
+    expect(saved.version).toBe(2);
+    expect(saved.state).toMatchObject({ theme: "light" });
+    expect(saved.state).not.toHaveProperty("palette");
+    expect(saved.state).not.toHaveProperty("interfaceMode");
   });
 });

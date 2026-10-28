@@ -51,7 +51,7 @@
 | `roles` · `permissions` · `role_permissions` · `user_roles` | identity | RBAC à permissions fines ; catalogue créé par la migration V3 (4 rôles, 25 permissions) | SEC-02, ADM-01 |
 | `refresh_tokens` | identity | jetons de rafraîchissement hachés, famille de rotation (détection de réutilisation) (V3) | SEC-01 |
 | `verification_tokens` | identity | jetons à usage unique hachés : vérification d'e-mail, mot de passe oublié, invitation, défi 2FA (V3) | SEC-01, CTX-01 |
-| `user_preferences` | identity | thème, Mode Découverte / Pro, palette daltonien, devise de référence, fuseau (V3) | EXT-08, NFR-04 |
+| `user_preferences` | identity | thème (vide = celui du système), devise de référence, fuseau (V3, simplifiée par V7) | NFR-04 |
 | `dashboard_layouts` | identity | disposition des widgets par utilisateur | UI-02 |
 | `platform_settings` | admin | paramètres globaux (seuils, activation de l'assistant EXT-09…) | ADM-06 |
 | `audit_logs` | audit | journal en ajout seul (trigger), chaîné par HMAC-SHA256 (V4) | SEC-07, EXT-07 |
@@ -129,9 +129,7 @@ erDiagram
     }
     user_preferences {
         uuid user_id PK, FK
-        text theme "DARK ou LIGHT"
-        text interface_mode "DISCOVERY ou PRO"
-        bool is_colorblind_palette
+        text theme "DARK, LIGHT ou vide (système)"
         text reference_currency "USD, EUR, TND"
         text timezone "IANA, ex. Africa/Tunis"
         timestamptz updated_at

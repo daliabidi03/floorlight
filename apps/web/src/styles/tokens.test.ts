@@ -34,17 +34,7 @@ const block = (selector: string): Tokens => blocks.get(selector) ?? {};
 
 const dark = { ...block(':root, [data-theme="dark"]') };
 const light = { ...dark, ...block('[data-theme="light"]') };
-const colorblind = block('[data-palette="colorblind"]');
-const variants: Record<string, Tokens> = {
-  sombre: dark,
-  clair: light,
-  "sombre daltonien": { ...dark, ...colorblind },
-  "clair daltonien": {
-    ...light,
-    ...colorblind,
-    ...block('[data-theme="light"][data-palette="colorblind"]'),
-  },
-};
+const variants: Record<string, Tokens> = { sombre: dark, clair: light };
 
 const BACKGROUNDS = ["--bg", "--surface-1", "--surface-2"];
 const TEXT_TOKENS = [

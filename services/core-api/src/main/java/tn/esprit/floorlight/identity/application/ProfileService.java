@@ -17,7 +17,6 @@ import tn.esprit.floorlight.identity.domain.RoleCatalog;
 import tn.esprit.floorlight.identity.domain.UserAccount;
 import tn.esprit.floorlight.identity.domain.UserAccounts;
 import tn.esprit.floorlight.identity.domain.UserPreferences;
-import tn.esprit.floorlight.identity.domain.UserPreferences.InterfaceMode;
 import tn.esprit.floorlight.identity.domain.UserPreferences.ReferenceCurrency;
 import tn.esprit.floorlight.identity.domain.UserPreferences.Theme;
 import tn.esprit.floorlight.identity.domain.UserPreferencesStore;
@@ -111,14 +110,9 @@ public class ProfileService {
 
     @Transactional
     public UserPreferences updatePreferences(
-            UUID userId,
-            Theme theme,
-            InterfaceMode interfaceMode,
-            boolean isColorblindPalette,
-            ReferenceCurrency referenceCurrency,
-            String timezone) {
+            UUID userId, Theme theme, ReferenceCurrency referenceCurrency, String timezone) {
         UserPreferences preferences = preferences(userId);
-        preferences.update(theme, interfaceMode, isColorblindPalette, referenceCurrency, timezone, clock.instant());
+        preferences.update(theme, referenceCurrency, timezone, clock.instant());
         return preferences;
     }
 

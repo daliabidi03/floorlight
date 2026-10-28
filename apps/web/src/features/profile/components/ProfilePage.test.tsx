@@ -9,7 +9,7 @@ import { jsonResponse, renderAppAt } from "@/test/render";
 // jsdom ne dessine pas dans un canvas : le QR code est remplacé, le reste de la page est réel.
 vi.mock("qrcode", () => ({ default: { toCanvas: vi.fn(() => Promise.resolve()) } }));
 
-describe("Mon profil (EXT-08, SEC-01, SEC-05)", () => {
+describe("Mon profil (NFR-04, SEC-01, SEC-05)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -17,9 +17,7 @@ describe("Mon profil (EXT-08, SEC-01, SEC-05)", () => {
   it("enregistre dans le profil une préférence changée", async () => {
     const savePreferences = vi.fn<FakeHandler>(() =>
       jsonResponse(200, {
-        theme: "DARK",
-        interfaceMode: "PRO",
-        isColorblindPalette: false,
+        theme: null,
         referenceCurrency: "TND",
         timezone: "Africa/Tunis",
       }),

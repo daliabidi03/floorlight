@@ -5,6 +5,24 @@
 
 ---
 
+## 28/10/2026 — Étape A : interface simplifiée et toujours guidée
+
+Décision de l'utilisateur : supprimer le panneau de préférences (thème, couleurs gain / perte, mode) ; un bouton de thème, une seule palette, un seul mode, guidé ; un glossaire central. Trois tranches : A1 (thème, palette, mode), A2 (glossaire), A3 (écrans guidés).
+
+### Fait — tranche A1 : un bouton de thème, une seule palette, un seul mode
+
+- **core-api** : migration `V7` (colonnes `interface_mode` et `is_colorblind_palette` supprimées ; `theme` facultatif : vide = thème du système) ; `PreferencesPayload` réduit à `theme` (ou `null`), devise de référence, fuseau ; export des données personnelles adapté.
+- **Interface** :
+  - bouton soleil / lune dans la barre du haut et sur les pages publiques, libellé qui dit l'action (« Passer au thème clair ») ;
+  - thème du système tant que rien n'est choisi, suivi en direct ; script `public/theme-init.js` pour l'appliquer avant le premier affichage (la CSP interdit les scripts en ligne) ;
+  - choix mémorisé dans le navigateur et dans le profil ; un choix fait avant la connexion est gardé si le profil n'en a pas encore ;
+  - panneau de préférences, Mode Pro, palette daltonien et leurs tokens supprimés ; la page Profil ne garde que la devise et le fuseau.
+- **Documents** : `docs/01` (CTX-02, EXT-08, NFR-04), `docs/02` (§1, §3, §4, §5, §6, §7), ADR-004 §4, modèle de données, architecture, README, benchmark, matrice (NFR-04 ✅).
+- **Vérifié** : `AccountLifecycleIntegrationTest`, `ThemeToggle.test.tsx`, `preferences-store.test.ts`, parcours d'interface (système clair → bouton → choix gardé après rechargement ; plus de panneau, de `data-mode` ni de `data-palette`), parcours réel `e2e/theme.spec.ts` (le thème suit l'utilisateur dans un autre navigateur) ; écrans vus en sombre et en clair, console propre.
+- **Reste dans l'historique, volontairement** : la migration `V3` qui avait créé les deux colonnes (la réécrire casserait les bases existantes) ; les entrées passées de ce journal ; le texte des prompts de `PROMPTS.md` (Phases 1, 2 et 6), qui appartient à l'utilisateur et mentionne encore le Mode Découverte / Pro.
+
+---
+
 ## 28/10/2026 — HTTPS local sans avertissement (mkcert)
 
 ### Fait
@@ -29,10 +47,11 @@
 | Flux de la BNS resté archivé après un parcours interrompu ; l'exécution suivante échouait aussi | le parcours archive puis réactive le flux, sans rétablir l'état s'il s'arrête entre les deux | le flux est d'abord rétabli s'il est archivé (`e2e/market-data.spec.ts`) ; flux réactivé par l'API d'administration (version 53, audité) |
 | « deux rechargements à moins de 50 ms » : `page.reload` échouait parfois (« Not attached to an active page »), puis deux `page.goto` se gênaient (« interrupted by another navigation », CI) | deux navigations lancées par Playwright au même moment | le second rechargement part dans la page, à l'instant où le premier envoie son rafraîchissement ; intervalle mesuré entre les deux : 30 à 38 ms (`e2e/session-refresh.spec.ts`) |
 
-### Reste à faire
+### Validation de l'utilisateur (28/10/2026)
 
-- **Firefox** : il n'est pas installé sur le poste, et le Firefox de Playwright ne démarre pas dans le bac à sable de l'assistant (« Could not find profile folder »). Lancer Firefox hors du bac à sable a été refusé par le contrôle de sécurité de l'assistant. Vérification à faire par l'utilisateur, ou à autoriser.
-- **Safari lui-même** : vérifié par son moteur (WebKit) et par le magasin de confiance de macOS qu'il utilise, pas par l'application Safari.
+- **Safari** : https://localhost:5443 s'ouvre sans avertissement (vérifié par l'utilisateur).
+- **Firefox non vérifié : non installé, non requis** par le cahier des charges (décision de l'utilisateur).
+- Étape 2 validée.
 
 ---
 

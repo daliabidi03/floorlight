@@ -8,11 +8,11 @@
 
 Trois mots : **Clair · Vivant · Digne de confiance.**
 
-- **Clair** : un débutant comprend chaque écran sans aide (Mode Découverte).
+- **Clair** : n'importe qui comprend chaque écran sans aide : une seule interface, guidée.
 - **Vivant** : les prix bougent, les chiffres réagissent, l'utilisateur sent qu'il est dans une vraie salle de marché.
 - **Digne de confiance** : chiffres exacts, sources affichées, données simulées toujours signalées.
 
-Un professionnel doit aussi y être efficace (Mode Pro : plus dense, raccourcis clavier).
+Un professionnel doit aussi y être efficace : raccourcis clavier (`Ctrl+K`…), pages qui ne se surchargent pas. *(Décision du 28/10/2026 : un seul mode, guidé ; le Mode Pro et la palette pour daltoniens sont abandonnés.)*
 
 ---
 
@@ -76,11 +76,9 @@ Dès qu'une de ces couleurs colore du **texte** (variation en %, statut, lien, m
 
 En thème sombre, les couleurs de base dépassent déjà 6:1 : les variantes leur sont identiques.
 
-### Palette pour daltoniens (option du profil)
+### Une seule palette gain / perte
 
-Gain `#3B82F6` (bleu) · Perte `#F97316` (orange). Les flèches ▲ ▼ et les signes + / − restent toujours affichés.
-
-En thème clair, l'orange `#F97316` n'atteint que 2,4:1 sur fond clair, sous le seuil des éléments visuels : la perte y utilise `#AF4A04` (4,68:1) **pour le texte comme pour les icônes et graphiques**. Le gain garde `#3B82F6` pour les éléments visuels (3,1:1) et utilise `#0B5FE9` (4,65:1) pour le texte. En thème sombre, `--gain-text` et `--loss-text` sont égaux à `#3B82F6` (4,55:1) et `#F97316` (5,97:1).
+La palette ci-dessus est la seule (décision du 28/10/2026). La couleur n'est **jamais** le seul signal : flèche ▲ ou ▼ et signe + ou − accompagnent toujours un gain ou une perte (NFR-02, WCAG 1.4.1).
 
 ### Séries de graphiques (palette Okabe-Ito, lisible par les daltoniens)
 
@@ -112,7 +110,7 @@ Vérifier tous les contrastes texte/fond au niveau WCAG AA dans les deux thèmes
 1. **Bandeau des cotations** (ticker) en haut : défile, se met en pause au survol, désactivé si `prefers-reduced-motion`.
 2. **Horloge de séance** dans la barre du haut : état du marché simulé (Pré-ouverture / Séance / Clôture) + mode des données (Simulé / Rejeu / Réel différé), toujours visibles.
 3. **Feu de risque** (RSK-01) : avant la confirmation d'un ordre, carte avec jauge 0–100, couleur verte / orange / rouge, 3 raisons en une ligne chacune, VaR et exposition « avant → après ». Si un ordre est bloqué : message clair + bouton « Pourquoi ? ».
-4. **Bulle « C'est quoi ? »** (ⓘ) sur chaque indicateur : définition en une phrase, exemple chiffré, lien vers la leçon de l'Académie.
+4. **Bulle « C'est quoi ? »** (ⓘ) sur chaque indicateur et chaque terme financier : définition en une phrase et exemple chiffré, lus dans le **glossaire central** (un seul endroit, réutilisé par l'Académie), lien vers la leçon de l'Académie.
 5. **Ligne « À retenir »** sous chaque graphique : une phrase calculée à partir des données. Exemple : « Votre portefeuille a perdu 3,2 % cette semaine, surtout à cause du pétrole. »
 6. **Vue « Avant / Après »** côte à côte : post-trade (RSK-04) et stress tests (ST-RES-04).
 7. **Carte d'explication IA** (`ExplainCard`) : phrase d'explication, graphique des contributions, niveau de confiance, bascule local / global.
@@ -142,7 +140,7 @@ Barre latérale groupée, libellés en français simple :
 | | Actuariat (tarification, marges, sinistralité, provisionnement) | ACT-* |
 | **Administration** (`ADMIN`) | Utilisateurs & rôles · Données de marché & actualités · Contenus pédagogiques · Données IA · Modèles IA · Scénarios de marché · Scénarios de stress · Paramètres de simulation · Résultats · Statistiques · Supervision · Journal d'audit | ADM-*, SEC-07 |
 
-Écrans hors barre latérale : page d'accueil publique, connexion / inscription, profil (thème, Mode Découverte / Pro, palette daltonien, devise de référence, 2FA, export / suppression du compte), page `/design` (guide vivant du design system, utile en soutenance).
+Écrans hors barre latérale : page d'accueil publique, connexion / inscription, profil (devise de référence, fuseau horaire, 2FA, export / suppression du compte ; le thème se change par le bouton soleil / lune de la barre du haut), page `/design` (guide vivant du design system, utile en soutenance).
 
 ---
 
@@ -164,14 +162,14 @@ Barre latérale groupée, libellés en français simple :
 7. **Tableaux** : chiffres alignés à droite en police mono, en-têtes fixes au défilement, tri, filtres, pagination, export CSV.
 8. **Tous les états sont dessinés** : chargement (squelettes), vide (explication + action proposée), erreur (message humain + « Réessayer »), données anciennes (badge avec l'heure).
 9. **Filtres globaux** en haut à droite (période, portefeuille, devise), mémorisés.
-10. **Zéro jargon non expliqué** en Mode Découverte.
+10. **Zéro jargon non expliqué** : chaque terme financier affiché a sa bulle « C'est quoi ? », alimentée par le glossaire central.
 11. **Interdits** : 3D, axes tronqués trompeurs (les barres partent de 0), plus de 6 séries sur un graphique.
 
 ---
 
 ## 7. Composants du design system (`shared/ui`)
 
-`AppShell` · `Sidebar` · `TopBar` (horloge de séance, recherche d'actif `Ctrl+K`, notifications, profil) · `TickerBand` · `KpiCard` · `ChartCard` · `PriceChart` · `DataTable` · `OrderTicket` · `RiskLight` · `ExplainCard` · `InfoBubble` · `TakeawayLine` · `BeforeAfter` · `ScenarioEditor` (curseurs de chocs) · `ModelComparisonTable` · `JobProgress` · `ProgressRing` · `DataBadge` · `EmptyState` · `ErrorState` · `Skeleton` · `Toast` · `Modal` · `Tabs` · `Stepper` · `CommandPalette`.
+`AppShell` · `Sidebar` · `TopBar` (horloge de séance, recherche d'actif `Ctrl+K`, bouton de thème soleil / lune, notifications, profil) · `ThemeToggle` · `TickerBand` · `KpiCard` · `ChartCard` · `PriceChart` · `DataTable` · `OrderTicket` · `RiskLight` · `ExplainCard` · `InfoBubble` · `TakeawayLine` · `BeforeAfter` · `ScenarioEditor` (curseurs de chocs) · `ModelComparisonTable` · `JobProgress` · `ProgressRing` · `DataBadge` · `EmptyState` · `ErrorState` · `Skeleton` · `Toast` · `Modal` · `Tabs` · `Stepper` · `CommandPalette`.
 
 Chaque composant est montré sur la page `/design` avec ses variantes, dans les deux thèmes.
 

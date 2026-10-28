@@ -13,7 +13,6 @@ import tn.esprit.floorlight.identity.domain.AccountStatus;
 import tn.esprit.floorlight.identity.domain.AccountType;
 import tn.esprit.floorlight.identity.domain.UserAccount;
 import tn.esprit.floorlight.identity.domain.UserPreferences;
-import tn.esprit.floorlight.identity.domain.UserPreferences.InterfaceMode;
 import tn.esprit.floorlight.identity.domain.UserPreferences.ReferenceCurrency;
 import tn.esprit.floorlight.identity.domain.UserPreferences.Theme;
 
@@ -83,20 +82,19 @@ public final class AccountContracts {
         }
     }
 
+    /** {@code theme} vide : pas encore choisi, l'interface suit la préférence du système. */
     public record PreferencesPayload(
-            @NotNull Theme theme,
-            @NotNull InterfaceMode interfaceMode,
-            boolean isColorblindPalette,
+            @Schema(
+                    types = {"string", "null"},
+                    allowableValues = {"DARK", "LIGHT"})
+            Theme theme,
+
             @NotNull ReferenceCurrency referenceCurrency,
             @NotBlank @Size(max = 64) String timezone) {
 
         static PreferencesPayload from(UserPreferences preferences) {
             return new PreferencesPayload(
-                    preferences.theme(),
-                    preferences.interfaceMode(),
-                    preferences.isColorblindPalette(),
-                    preferences.referenceCurrency(),
-                    preferences.timezone());
+                    preferences.theme().orElse(null), preferences.referenceCurrency(), preferences.timezone());
         }
     }
 

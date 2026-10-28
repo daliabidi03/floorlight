@@ -1,10 +1,4 @@
-import {
-  type InterfaceMode,
-  type Palette,
-  type ReferenceCurrency,
-  type Theme,
-  usePreferencesStore,
-} from "@/shared/lib/preferences-store";
+import { type ReferenceCurrency, usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Card } from "@/shared/ui/Card";
 import { SelectField } from "@/shared/ui/SelectField";
 
@@ -24,50 +18,18 @@ function timezones(current: string): string[] {
 }
 
 /**
- * Préférences (NFR-04, EXT-08) : appliquées immédiatement et enregistrées dans le profil, elles
- * suivent l'utilisateur sur ses autres appareils.
+ * Préférences (CLAUDE.md §3) : devise dans laquelle les montants sont ramenés, fuseau des dates.
+ * Appliquées immédiatement et enregistrées dans le profil, elles suivent l'utilisateur sur ses
+ * autres appareils. Le thème se change par le bouton soleil / lune de la barre du haut.
  */
 export function PreferencesCard() {
   const preferences = usePreferencesStore();
   return (
     <Card
       title="Préférences"
-      description="Appliquées tout de suite et enregistrées dans votre profil, sur tous vos appareils."
+      description="Appliquées tout de suite et enregistrées dans votre profil, sur tous vos appareils. Le thème sombre ou clair se change avec le bouton soleil / lune, en haut de la page."
     >
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <SelectField
-          label="Thème"
-          value={preferences.theme}
-          onChange={(event) => {
-            preferences.setTheme(event.target.value as Theme);
-          }}
-          options={[
-            { value: "dark", label: "Sombre" },
-            { value: "light", label: "Clair" },
-          ]}
-        />
-        <SelectField
-          label="Couleurs gain / perte"
-          value={preferences.palette}
-          onChange={(event) => {
-            preferences.setPalette(event.target.value as Palette);
-          }}
-          options={[
-            { value: "standard", label: "Standard (vert / rouge)" },
-            { value: "colorblind", label: "Daltonien (bleu / orange)" },
-          ]}
-        />
-        <SelectField
-          label="Mode"
-          value={preferences.interfaceMode}
-          onChange={(event) => {
-            preferences.setInterfaceMode(event.target.value as InterfaceMode);
-          }}
-          options={[
-            { value: "discovery", label: "Découverte (guidé, vocabulaire expliqué)" },
-            { value: "pro", label: "Pro (dense, rapide)" },
-          ]}
-        />
         <SelectField
           label="Devise de référence"
           value={preferences.referenceCurrency}

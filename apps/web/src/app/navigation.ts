@@ -353,8 +353,7 @@ export const OTHER_SCREENS: Screen[] = [
     path: "/profile",
     label: "Profil",
     title: "Mon profil",
-    description:
-      "Thème, Mode Découverte / Pro, palette, devise de référence, 2FA, export et suppression.",
+    description: "Devise de référence, fuseau horaire, 2FA, export et suppression.",
     requirements: ["EXT-08", "NFR-04", "SEC-01", "SEC-05"],
     phase: 2,
     icon: Users,
