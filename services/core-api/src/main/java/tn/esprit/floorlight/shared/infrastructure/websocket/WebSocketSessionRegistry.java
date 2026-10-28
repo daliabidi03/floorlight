@@ -1,11 +1,13 @@
 package tn.esprit.floorlight.shared.infrastructure.websocket;
 
+import jakarta.websocket.Session;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+import org.apache.tomcat.websocket.Constants;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -13,6 +15,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.socket.CloseStatus;
 import org.springframework.web.socket.WebSocketHandler;
 import org.springframework.web.socket.WebSocketSession;
+import org.springframework.web.socket.adapter.NativeWebSocketSession;
 import org.springframework.web.socket.handler.WebSocketHandlerDecorator;
 
 /**
@@ -29,6 +32,13 @@ public class WebSocketSessionRegistry {
     private static final Logger LOGGER = LoggerFactory.getLogger(WebSocketSessionRegistry.class);
     private static final int MAX_CLOSE_REASON_BYTES = 123;
 
+    /**
+     * Délai laissé à Tomcat pour envoyer une trame de fermeture autre que 1000 (refus, jeton expiré).
+     * Par défaut 50 ms : passé ce délai, Tomcat coupe la connexion sans trame et le navigateur reçoit
+     * 1006, sans la raison du refus (constaté en CI, sur une machine chargée).
+     */
+    private static final long CLOSE_FRAME_SEND_TIMEOUT_MILLISECONDS = 5_000L;
+
     private final Map<String, WebSocketSession> sessions = new ConcurrentHashMap<>();
     private final Map<String, Instant> expirations = new ConcurrentHashMap<>();
     private final Clock clock;
@@ -42,6 +52,7 @@ public class WebSocketSessionRegistry {
         return new WebSocketHandlerDecorator(handler) {
             @Override
             public void afterConnectionEstablished(WebSocketSession session) throws Exception {
+                allowTimeToSendCloseFrame(session);
                 sessions.put(session.getId(), session);
                 super.afterConnectionEstablished(session);
             }
@@ -98,6 +109,19 @@ public class WebSocketSessionRegistry {
             session.close(status);
         } catch (IOException error) {
             LOGGER.atDebug().setCause(error).log("Fermeture d'une connexion déjà interrompue");
+        }
+    }
+
+    private static void allowTimeToSendCloseFrame(WebSocketSession session) {
+        if (session instanceof NativeWebSocketSession nativeSession) {
+            Session tomcatSession = nativeSession.getNativeSession(Session.class);
+            if (tomcatSession != null) {
+                tomcatSession
+                        .getUserProperties()
+                        .put(
+                                Constants.ABNORMAL_SESSION_CLOSE_SEND_TIMEOUT_PROPERTY,
+                                CLOSE_FRAME_SEND_TIMEOUT_MILLISECONDS);
+            }
         }
     }
 

@@ -228,6 +228,7 @@ Précise ADR-002 D4.
 - Connexion fermée tout de suite avec le code 1008 (*policy violation*) et la raison en français dans la trame de fermeture.
 - Pourquoi pas une trame STOMP ERROR : quand un autre envoi est en cours sur la connexion, Spring met la trame en attente, puis la connexion se ferme et la trame se perd (constaté en CI). La trame de fermeture, elle, arrive toujours.
 - Aucune trame ERROR n'est envoyée en plus : Spring referme la connexion (code 1002) après une trame ERROR, et les deux fermetures croisées coupaient parfois la connexion brutalement (code 1006, constaté en CI).
+- Tomcat a 5 s, au lieu de 50 ms par défaut, pour envoyer cette trame de fermeture (`ABNORMAL_SESSION_CLOSE_SEND_TIMEOUT`). Au-delà, il coupe la connexion sans trame : le navigateur recevrait 1006, sans la raison (constaté en CI, sur une machine chargée).
 - Le refus est journalisé, sans donnée personnelle.
 
 **Expiration.**
