@@ -151,9 +151,25 @@ C6c est découpée en deux : C6c-1 (vue avant / après de chaque exécution) et 
 - **Contrat** : les avant / après imbriqués sortaient optionnels dans le client TypeScript (seuls les records `…Response` sont marqués obligatoires) : renommés `DecimalChangeResponse` et `ScoreChangeResponse`.
 - **Erreur trouvée dans la documentation** (`architecture.md`, flux de l'ordre) : le feu de risque appelle `/internal/v1/risk/compare`, pas `/risk/report`, et la ligne « OrderExecuted : vue avant et après » décrivait un mécanisme jamais construit ; corrigé.
 
+### Fait — tranche C6c-2 : alertes de risque (RSK-04, OBJ-06)
+
+- **core-api, module `risk`** : migration `V22` (`risk_alerts`, une seule ouverte par limite et par cible) ; `LimitBreaches` (domaine pur : chaque instrument, classe, devise étrangère et la VaR face à sa règle), `RiskAlertReconciliation` (ouvrir, suivre, refermer ; une alerte de VaR ne se referme que si la VaR a été mesurée), `RiskAlertText` (la mesure face à la limite, puis quoi faire) ; `RiskAlertService` : contrôles après chaque exécution mesurée, après un changement de limites, après une réinitialisation, et veille du marché chaque minute, tous sur le fil unique des mesures de risque ; `GET /api/v1/portfolios/{id}/risk-alerts`, `POST …/risk-alerts/{alertId}/acknowledgement` (accusé ciblé qui change la version : un contrôle en cours ne peut pas l'effacer) ; avis `ALERT` sur `/user/queue/risk` (ADR-012 D17).
+- **core-api, module `portfolio`** : `PortfolioHoldings.withOpenPositions()` (portefeuilles que l'évolution des cours concerne).
+- **Interface** : carte « Alertes de risque » (gravité en mot, icône et couleur ; message et conseil du serveur ; ouverte quand, pourquoi, contrôlée, refermée ; « Marquer comme lue » ; « À retenir ») ; notification « Nouvelle alerte de risque » sur n'importe quel écran (nouveau ton « alerte » des notifications).
+- **Nettoyage** : la conversion portefeuille → composition → demande à market-engine, recopiée dans trois services, est réunie dans `RiskInputs`.
+- **Documents** : ADR-012 D17, modèle de données (`risk_alerts`), architecture (veille du risque), matrice (**RSK-04 ✅, OBJ-06 ✅** : ✅ 38, 🟨 10, ⬜ 102), capture `etape-c6c2-alerte.png`.
+- **Vérifié** : 451 tests core-api (dont `RiskAlertIntegrationTest` 6 : évolution des cours avec 1 500 / 10 500 = 0,142857 calculé à la main puis fermeture à 0,108911, après un ordre, limite abaissée, VaR non mesurée, lecture et propriétaire, réinitialisation ; `LimitBreachesTest` 4, `RiskAlertReconciliationTest` 4, `RiskAlertTextTest` 3), 87 tests gateway, 671 tests market-engine, 422 tests de l'interface, `task check` vert ; parcours réels 60, places ouvertes comme en CI (nouveau : limite abaissée → alerte par WebSocket, notification, lecture) ; 90 tests d'interface seule (accessibilité WCAG 2.2 AA en sombre et en clair, alertes comprises) ; console propre. Sur la plateforme réelle, la veille a bien recontrôlé l'alerte une minute après son ouverture.
+
+### Problèmes rencontrés et corrigés (C6c-2)
+
+- **Erreur trouvée dans du code existant** (tranche C6a) : les raisons du feu de risque écrivaient un seuil fractionnaire arrondi à l'unité, au plus proche pair : une limite de 2,5 % devenait « limite 2 % ». Test qui la reproduisait (`PreTradeEvaluationTest#aFractionalLimitIsWrittenWithItsDecimals`), puis correction : un seuil garde ses seules décimales utiles (`NumberText.compactPercent`).
+- **Requête refusée au démarrage** : une projection JPQL vers un record imbriqué n'était pas reconnue ; remplacée par la lecture des alertes ouvertes (peu nombreuses).
+- **Alertes restées ouvertes après une réinitialisation** (jusqu'à la veille suivante) : le module `risk` écoute maintenant `PortfolioReset` et recontrôle aussitôt.
+- **Capture** : une notification couvrait la carte ; le parcours les ferme avant la capture.
+
 ### Prochaine étape
 
-Tranche C6c-2 : alertes de risque (RSK-04) quand une limite est dépassée après un ordre ou par le seul mouvement des cours ; avis en direct, accusé de lecture.
+Tranche C7 : historique des ordres et des transactions (TRD-05), tableau de bord personnalisable (UI-02), performance et comparaison aux indices (UI-05), mesure du temps de réponse (NFR-01) ; puis le rituel de fin de Phase 4.
 
 ---
 

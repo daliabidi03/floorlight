@@ -2,6 +2,7 @@ import { Outlet } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { TickerBand } from "@/features/markets/components/TickerBand";
+import { useRiskAlertNotices } from "@/features/portfolios/hooks/useRiskAlertNotices";
 import { usePreferencesSync } from "@/features/profile/hooks/usePreferencesSync";
 import { useOrderUpdates } from "@/features/trading/hooks/useOrderUpdates";
 import { useRealtimeConnection } from "@/shared/lib/realtime/use-realtime-connection";
@@ -21,6 +22,8 @@ export function AppShell() {
   const { hasPermission } = useCurrentUser();
   // Exécutions en direct (TRD-03), où que l'on soit dans l'application
   useOrderUpdates(hasPermission("order:place"));
+  // Alertes de risque en direct (RSK-04) : le marché peut faire dépasser une limite à tout moment
+  useRiskAlertNotices(hasPermission("portfolio:manage"));
   return (
     <div className="flex min-h-screen bg-bg text-text">
       <a

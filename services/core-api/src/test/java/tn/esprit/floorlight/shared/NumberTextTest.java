@@ -27,4 +27,11 @@ class NumberTextTest {
         assertThat(NumberText.percent(new BigDecimal("0.4"), 0)).isEqualTo("40\u202f%");
         assertThat(NumberText.percent(new BigDecimal("0.00125"), 2)).isEqualTo("0,12\u202f%");
     }
+
+    @Test
+    void aThresholdKeepsOnlyItsUsefulDecimals() {
+        assertThat(NumberText.compactPercent(new BigDecimal("0.4000"))).isEqualTo("40\u202f%");
+        assertThat(NumberText.compactPercent(new BigDecimal("0.0250"))).isEqualTo("2,5\u202f%");
+        assertThat(NumberText.compactPercent(new BigDecimal("0.1234"))).isEqualTo("12,34\u202f%");
+    }
 }

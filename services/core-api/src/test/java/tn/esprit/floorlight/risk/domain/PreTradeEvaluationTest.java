@@ -119,6 +119,21 @@ class PreTradeEvaluationTest {
     }
 
     @Test
+    void aFractionalLimitIsWrittenWithItsDecimals() {
+        // Limite de VaR réglée à 2,5 % : écrite « 2,5 % », ni arrondie à « 2 % » ni à « 3 % »
+        List<LimitRule> rules = DefaultRiskLimits.completedWith(
+                List.of(LimitRule.general(RiskLimitKind.MAX_DAILY_VAR, "0.0250", LimitSeverity.WARN)));
+        VarChange var = new VarChange(
+                new BigDecimal("0.01"), new BigDecimal("0.035"), new BigDecimal("100"), new BigDecimal("350"));
+
+        PreTradeAssessment assessment =
+                PreTradeEvaluation.evaluate(PORTFOLIO, buy("AIR", "EUR", "1", "200"), rules, Optional.of(var));
+
+        assertThat(normalized(assessment.reasons().getFirst()))
+                .isEqualTo("VaR 95 % à 1 jour : 1,00 % → 3,50 % de la valeur (limite 2,5 %, alerte).");
+    }
+
+    @Test
     void aPortfolioRuleForOneInstrumentReplacesTheGeneralRule() {
         // Coca-Cola autorisée jusqu'à 60 % : 50 / 60 = 0,833 → score 83, sans blocage
         List<LimitRule> rules = DefaultRiskLimits.completedWith(List.of(new LimitRule(

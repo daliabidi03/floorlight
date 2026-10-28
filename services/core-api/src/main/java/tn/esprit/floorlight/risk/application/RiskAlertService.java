@@ -1,0 +1,197 @@
+package tn.esprit.floorlight.risk.application;
+
+import static tn.esprit.floorlight.risk.application.RiskInputs.compositionOf;
+import static tn.esprit.floorlight.risk.application.RiskInputs.historicalLoss;
+import static tn.esprit.floorlight.risk.application.RiskInputs.queryOf;
+import static tn.esprit.floorlight.risk.application.RiskInputs.ratio;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicBoolean;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.core.task.TaskExecutor;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.event.TransactionalEventListener;
+import org.springframework.transaction.support.TransactionTemplate;
+import tn.esprit.floorlight.portfolio.HoldingsSnapshot;
+import tn.esprit.floorlight.portfolio.PortfolioHoldings;
+import tn.esprit.floorlight.portfolio.PortfolioReset;
+import tn.esprit.floorlight.risk.domain.AlertCause;
+import tn.esprit.floorlight.risk.domain.Composition;
+import tn.esprit.floorlight.risk.domain.LimitBreaches;
+import tn.esprit.floorlight.risk.domain.RiskAlert;
+import tn.esprit.floorlight.risk.domain.RiskAlertReconciliation;
+import tn.esprit.floorlight.risk.domain.RiskAlertReconciliation.AlertChanges;
+import tn.esprit.floorlight.risk.domain.RiskAlerts;
+import tn.esprit.floorlight.risk.domain.RiskCalculator;
+import tn.esprit.floorlight.risk.domain.RiskCalculator.RiskCalculatorUnavailable;
+import tn.esprit.floorlight.risk.domain.RiskNotifier;
+import tn.esprit.floorlight.shared.BusinessException;
+import tn.esprit.floorlight.shared.BusinessException.Kind;
+
+/**
+ * Alertes de risque (RSK-04, ADR-012 D17) : les limites du portefeuille sont recontrôlées après
+ * chaque exécution mesurée, après chaque changement de limites, et régulièrement aux cours du moment
+ * (l'évolution du marché peut faire dépasser une limite sans aucun ordre). Tous les contrôles passent
+ * par le fil des mesures de risque, un seul : deux contrôles d'un même portefeuille ne se croisent
+ * jamais.
+ */
+@Service
+public class RiskAlertService {
+
+    static final int LISTED_ALERTS = 20;
+    private static final Logger LOGGER = LoggerFactory.getLogger(RiskAlertService.class);
+
+    private final PortfolioHoldings portfolios;
+    private final RiskLimitService limits;
+    private final RiskCalculator calculator;
+    private final RiskAlerts alerts;
+    private final RiskNotifier notifier;
+    private final TaskExecutor executor;
+    private final TransactionTemplate transactions;
+    private final Clock clock;
+    private final AtomicBoolean isSweepQueued = new AtomicBoolean();
+
+    RiskAlertService(
+            PortfolioHoldings portfolios,
+            RiskLimitService limits,
+            RiskCalculator calculator,
+            RiskAlerts alerts,
+            RiskNotifier notifier,
+            @Qualifier("riskReviewExecutor") TaskExecutor executor,
+            PlatformTransactionManager transactionManager,
+            Clock clock) {
+        this.portfolios = portfolios;
+        this.limits = limits;
+        this.calculator = calculator;
+        this.alerts = alerts;
+        this.notifier = notifier;
+        this.executor = executor;
+        this.transactions = new TransactionTemplate(transactionManager);
+        this.clock = clock;
+    }
+
+    /** Veille du marché : une seule à la fois dans la file, quel que soit le temps qu'elle prend. */
+    @Scheduled(
+            fixedDelayString = "${floorlight.risk.alert-sweep-interval:1m}",
+            initialDelayString = "${floorlight.risk.alert-sweep-interval:1m}")
+    void scheduleSweep() {
+        if (isSweepQueued.compareAndSet(false, true)) {
+            executor.execute(() -> {
+                isSweepQueued.set(false);
+                sweep();
+            });
+        }
+    }
+
+    /**
+     * Recontrôle, aux cours du moment, chaque portefeuille qui a une position ouverte ou une alerte
+     * encore ouverte (une réinitialisation doit pouvoir la refermer).
+     */
+    public void sweep() {
+        Map<UUID, UUID> owners = new LinkedHashMap<>();
+        portfolios.withOpenPositions().forEach(owned -> owners.put(owned.portfolioId(), owned.ownerId()));
+        alerts.findAllOpen().forEach(alert -> owners.putIfAbsent(alert.portfolioId(), alert.ownerId()));
+        owners.forEach((portfolioId, ownerId) -> check(portfolioId, ownerId, AlertCause.MARKET_MOVE));
+    }
+
+    @TransactionalEventListener
+    void onLimitsReplaced(RiskLimitsReplaced replaced) {
+        executor.execute(() -> check(replaced.portfolioId(), replaced.ownerId(), AlertCause.LIMIT_CHANGE));
+    }
+
+    /** Après une réinitialisation : plus aucune position, les alertes se referment sans attendre la veille. */
+    @TransactionalEventListener
+    void onPortfolioReset(PortfolioReset reset) {
+        executor.execute(() -> check(reset.portfolioId(), reset.ownerId(), AlertCause.MARKET_MOVE));
+    }
+
+    /** Juste après une exécution mesurée (D16) : la composition d'après et sa VaR sont déjà connues. */
+    void afterTrade(UUID portfolioId, UUID ownerId, Composition after, Optional<BigDecimal> varRatio) {
+        reconcile(portfolioId, ownerId, after, varRatio, AlertCause.AFTER_TRADE);
+    }
+
+    /** Les alertes ouvertes, puis celles refermées depuis la dernière réinitialisation. */
+    public List<RiskAlert> alertsOf(UUID ownerId, UUID portfolioId) {
+        HoldingsSnapshot holdings = owned(ownerId, portfolioId);
+        return alerts.findListed(portfolioId, holdings.resetAt().orElse(Instant.EPOCH), LISTED_ALERTS);
+    }
+
+    /** « J'ai compris » : l'alerte reste ouverte tant que la limite est dépassée. */
+    public RiskAlert acknowledge(UUID ownerId, UUID portfolioId, UUID alertId) {
+        owned(ownerId, portfolioId);
+        return transactions.execute(status -> {
+            if (alerts.acknowledge(alertId, portfolioId, ownerId, clock.instant()) == 0) {
+                throw new BusinessException(
+                        Kind.NOT_FOUND,
+                        "RISK_ALERT_NOT_FOUND",
+                        "Aucune alerte de ce portefeuille ne porte l'identifiant " + alertId + ".");
+            }
+            return alerts.findById(alertId).orElseThrow();
+        });
+    }
+
+    private void check(UUID portfolioId, UUID ownerId, AlertCause cause) {
+        portfolios.holdings(portfolioId, ownerId).ifPresent(holdings -> {
+            Composition composition = compositionOf(holdings);
+            reconcile(portfolioId, ownerId, composition, measuredVar(composition), cause);
+        });
+    }
+
+    /** VaR historique 95 % à 1 jour en part de la valeur ; nulle sans position ; vide si non mesurée. */
+    private Optional<BigDecimal> measuredVar(Composition composition) {
+        if (composition.holdings().isEmpty()) {
+            return Optional.of(BigDecimal.ZERO);
+        }
+        try {
+            return historicalLoss(calculator.report(queryOf(composition))).map(loss -> ratio(loss.valueAtRiskRatio()));
+        } catch (RiskCalculatorUnavailable unavailable) {
+            return Optional.empty();
+        }
+    }
+
+    private void reconcile(
+            UUID portfolioId, UUID ownerId, Composition composition, Optional<BigDecimal> varRatio, AlertCause cause) {
+        LimitBreaches.LimitEvaluation evaluation =
+                LimitBreaches.of(composition, limits.effectiveRules(portfolioId), varRatio);
+        AlertChanges changes;
+        try {
+            changes = transactions.execute(status -> {
+                AlertChanges found = RiskAlertReconciliation.reconcile(
+                        portfolioId, ownerId, alerts.findOpen(portfolioId), evaluation, cause, clock.instant());
+                found.opened().forEach(alerts::save);
+                found.updated().forEach(alerts::save);
+                found.resolved().forEach(alerts::save);
+                return found;
+            });
+        } catch (ObjectOptimisticLockingFailureException acknowledgedMeanwhile) {
+            LOGGER.atInfo()
+                    .addKeyValue("portfolioId", portfolioId)
+                    .log("Alerte lue pendant son contrôle : recontrôlée au prochain passage");
+            return;
+        }
+        if (changes != null && changes.isNoticeable()) {
+            notifier.alertsChanged(ownerId, portfolioId, changes.opened().size());
+        }
+    }
+
+    private HoldingsSnapshot owned(UUID ownerId, UUID portfolioId) {
+        return portfolios
+                .holdings(portfolioId, ownerId)
+                .orElseThrow(() -> new BusinessException(
+                        Kind.NOT_FOUND,
+                        "PORTFOLIO_NOT_FOUND",
+                        "Aucun de vos portefeuilles ne porte l'identifiant " + portfolioId + "."));
+    }
+}

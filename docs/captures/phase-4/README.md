@@ -145,3 +145,13 @@ Prise par le parcours réel `e2e/risk.spec.ts` (5 Coca-Cola dans 100 000 USD), �
 
 La console du navigateur est restée vide dans les deux onglets.
 
+## Étape C, tranche C6c-2 — alertes de risque (28/10/2026)
+
+Prise par le parcours réel `e2e/risk-limits.spec.ts` (5 Coca-Cola dans 100 000 USD, puis une limite pour KO abaissée à 0,2 %), à 21:17 UTC, en thème clair, places ouvertes comme en CI (`MARKET_SESSION_HOURS=ignored`). Les notifications sont fermées avant la capture.
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `etape-c6c2-alerte.png` | carte « Alertes de risque » : limite bloquante dépassée, « KO : 0,5 % du portefeuille, au-delà de la limite de 0,2 % (bloquante) » ; ce que le client peut faire ; ouverte après un changement de limites, contrôlée, lue ; « À retenir » : un achat qui aggraverait la limite sera refusé |
+
+Pendant le parcours, la notification « Nouvelle alerte de risque » s'est affichée ; une minute plus tard, la veille du marché a recontrôlé l'alerte sur la plateforme réelle (`checked_at` 21:17:05 pour une ouverture à 21:16:16). La console du navigateur est restée vide.
+

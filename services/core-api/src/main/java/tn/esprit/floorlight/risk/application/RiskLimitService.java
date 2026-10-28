@@ -83,6 +83,7 @@ public class RiskLimitService {
                 PORTFOLIO_TARGET,
                 portfolioId.toString(),
                 Map.of("limits", String.valueOf(rules.size()))));
+        events.publishEvent(new RiskLimitsReplaced(portfolioId, ownerId));
         return new PortfolioLimits(account.referenceCurrency(), rules, DefaultRiskLimits.completedWith(rules));
     }
 

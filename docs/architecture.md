@@ -275,6 +275,31 @@ Garanties :
 - **Pas de double soumission** : la clé d'idempotence est unique par utilisateur.
 - **Même prix qu'en backtest** : le calcul d'exécution est celui de `libs/execution-model` (ADR-002 D7).
 
+### Veille du risque : alertes par l'évolution des cours (RSK-04, ADR-012 D17)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant S as core-api tâche planifiée
+    participant RK as core-api risk, fil « risque après ordre »
+    participant P as core-api portfolio
+    participant ME as market-engine
+    participant DB as PostgreSQL core
+    participant W as web
+
+    S->>RK: chaque minute, une veille au plus dans la file
+    RK->>P: portefeuilles avec une position ouverte ; composition aux cours du moment
+    RK->>DB: portefeuilles avec une alerte ouverte
+    loop chaque portefeuille
+        RK->>ME: POST /internal/v1/risk/report : VaR historique 95 % à 1 jour
+        RK->>RK: limites dépassées : instrument, classe, devise, VaR
+        RK->>DB: ouvre, met à jour ou referme les alertes (une transaction)
+        RK--)W: STOMP /user/queue/risk ALERT : notification et carte relue
+    end
+```
+
+Les mêmes contrôles ont lieu après chaque exécution mesurée, après un changement de limites et après une réinitialisation, sur le même fil.
+
 ---
 
 ## 6. Flux d'un job long (exemple : stress test)

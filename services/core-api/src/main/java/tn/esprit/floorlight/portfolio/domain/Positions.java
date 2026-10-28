@@ -18,4 +18,7 @@ public interface Positions {
 
     /** Ouvertes et fermées, de la plus récente à la plus ancienne. */
     List<Position> findByPortfolio(UUID portfolioId);
+
+    /** Les portefeuilles qui ont au moins une position ouverte. */
+    List<UUID> findPortfolioIdsWithOpenPositions();
 }

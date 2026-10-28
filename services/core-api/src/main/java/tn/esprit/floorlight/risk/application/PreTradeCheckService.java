@@ -1,5 +1,10 @@
 package tn.esprit.floorlight.risk.application;
 
+import static tn.esprit.floorlight.risk.application.RiskInputs.compositionOf;
+import static tn.esprit.floorlight.risk.application.RiskInputs.historicalLoss;
+import static tn.esprit.floorlight.risk.application.RiskInputs.queryOf;
+import static tn.esprit.floorlight.risk.application.RiskInputs.ratio;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Currency;
@@ -26,12 +31,9 @@ import tn.esprit.floorlight.risk.domain.RiskCalculator;
 import tn.esprit.floorlight.risk.domain.RiskCalculator.RiskCalculatorUnavailable;
 import tn.esprit.floorlight.risk.domain.RiskComparison;
 import tn.esprit.floorlight.risk.domain.RiskLimitKind;
-import tn.esprit.floorlight.risk.domain.RiskQuery;
-import tn.esprit.floorlight.risk.domain.RiskQuery.RiskHolding;
 import tn.esprit.floorlight.risk.domain.RiskReport;
 import tn.esprit.floorlight.risk.domain.RiskReport.Loss;
 import tn.esprit.floorlight.risk.domain.RiskReport.RiskStatus;
-import tn.esprit.floorlight.risk.domain.RiskReport.VarMethod;
 import tn.esprit.floorlight.risk.domain.TradeIntent;
 import tn.esprit.floorlight.risk.domain.VarChange;
 import tn.esprit.floorlight.shared.BusinessException;
@@ -44,8 +46,6 @@ import tn.esprit.floorlight.shared.BusinessException.Kind;
  */
 @Service
 public class PreTradeCheckService implements PreTradeRisk {
-
-    private static final int RATIO_SCALE = 6;
 
     private final PortfolioHoldings portfolios;
     private final InstrumentCatalogue catalogue;
@@ -144,20 +144,6 @@ public class PreTradeCheckService implements PreTradeRisk {
                 amount);
     }
 
-    private static Composition compositionOf(HoldingsSnapshot snapshot) {
-        return new Composition(
-                snapshot.referenceCurrency(),
-                snapshot.cash(),
-                snapshot.holdings().stream()
-                        .map(holding -> new Composition.Holding(
-                                holding.symbol(),
-                                holding.assetClass(),
-                                holding.exposureCurrency(),
-                                holding.quantity(),
-                                holding.value()))
-                        .toList());
-    }
-
     /**
      * Avant et après chez market-engine ; vide si l'achat dépasse les liquidités (il est bloqué) ou
      * si market-engine ne répond pas : le feu le dit sans inventer.
@@ -190,25 +176,5 @@ public class PreTradeCheckService implements PreTradeRisk {
 
     private static Optional<Integer> score(RiskReport report) {
         return report.diversification().map(RiskReport.Diversification::score);
-    }
-
-    private static Optional<Loss> historicalLoss(RiskReport report) {
-        return report.portfolio()
-                .flatMap(indicators -> indicators.losses().stream()
-                        .filter(loss -> loss.method() == VarMethod.HISTORICAL)
-                        .findFirst());
-    }
-
-    private static BigDecimal ratio(double value) {
-        return BigDecimal.valueOf(value).setScale(RATIO_SCALE, RoundingMode.HALF_EVEN);
-    }
-
-    private static RiskQuery queryOf(Composition composition) {
-        return new RiskQuery(
-                composition.referenceCurrency(),
-                composition.cash(),
-                composition.holdings().stream()
-                        .map(holding -> new RiskHolding(holding.symbol(), holding.quantity(), holding.value()))
-                        .toList());
     }
 }

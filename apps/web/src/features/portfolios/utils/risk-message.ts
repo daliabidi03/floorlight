@@ -1,7 +1,11 @@
-/** Message de core-api sur /user/queue/risk : la mesure après un ordre est prête (RSK-04). */
+/**
+ * Message de core-api sur /user/queue/risk (RSK-04) : REVIEW, la mesure après un ordre est prête ;
+ * ALERT, des alertes se sont ouvertes (newAlerts) ou refermées.
+ */
 export interface RiskMessage {
   kind: string;
   portfolioId: string;
+  newAlerts?: number;
 }
 
 /** Message WebSocket → avis de risque ; un message incomplet est ignoré. */

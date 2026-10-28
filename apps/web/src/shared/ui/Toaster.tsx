@@ -1,4 +1,4 @@
-import { CircleAlert, CircleCheck, Info, X } from "lucide-react";
+import { CircleAlert, CircleCheck, Info, TriangleAlert, X } from "lucide-react";
 import { Toast } from "radix-ui";
 
 import { classNames } from "@/shared/lib/class-names";
@@ -8,6 +8,7 @@ import { type ToastTone, useToastStore } from "./toast-store";
 const TONES: Record<ToastTone, { Icon: typeof Info; className: string }> = {
   info: { Icon: Info, className: "text-info-text" },
   success: { Icon: CircleCheck, className: "text-gain-text" },
+  warning: { Icon: TriangleAlert, className: "text-warning-text" },
   error: { Icon: CircleAlert, className: "text-loss-text" },
 };
 
@@ -24,7 +25,7 @@ export function Toaster() {
         return (
           <Toast.Root
             key={id}
-            type={tone === "error" ? "foreground" : "background"}
+            type={tone === "error" || tone === "warning" ? "foreground" : "background"}
             onOpenChange={(open) => {
               if (!open) {
                 dismiss(id);

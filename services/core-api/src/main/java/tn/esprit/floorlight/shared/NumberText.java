@@ -28,6 +28,11 @@ public final class NumberText {
         return of(value.stripTrailingZeros());
     }
 
+    /** Un seuil en pourcentage, avec ses seules décimales utiles : 0,40 → « 40 % », 0,0250 → « 2,5 % ». */
+    public static String compactPercent(BigDecimal ratio) {
+        return compact(ratio.movePointRight(2)) + "\u202f%";
+    }
+
     /** Une part en pourcentage, arrondie au plus proche pair : 0,3249 → « 32,5 % » (1 décimale). */
     public static String percent(BigDecimal ratio, int decimals) {
         return of(ratio.movePointRight(2).setScale(decimals, RoundingMode.HALF_EVEN)) + "\u202f%";

@@ -170,7 +170,7 @@ erDiagram
 | `risk_limits` ✅ | risk | limites du portefeuille, par type (part d'un instrument, d'une classe, d'une devise étrangère, VaR 95 % à 1 jour), générales ou pour une cible, bloquantes ou d'alerte ; sans règle générale, la limite de la plateforme s'applique (ADR-012 D14) | RSK-01, RSK-03 |
 | ~~`pre_trade_checks`~~ | risk | écartée (ADR-012 D14) : le feu de risque est recalculé à chaque saisie sans être enregistré ; seule la tentative bloquée est tracée, au journal d'audit (`ORDER_BLOCKED_BY_RISK`) | RSK-01 |
 | `risk_snapshots` ✅ | risk | effet de chaque exécution sur le risque, en **ajout seul** (déclencheur PostgreSQL), une ligne par exécution : valeur totale, part sur les marchés, poids de l'instrument, VaR historique 95 % à 1 jour (part et montant), volatilité annualisée et score de diversification, juste avant et juste après (ADR-012 D16) | RSK-04, OBJ-06 |
-| `risk_alerts` | risk | alertes post-trade et dépassements de seuil | RSK-04 |
+| `risk_alerts` ✅ | risk | limites dépassées : une ligne par dépassement, de son ouverture (cause : après un ordre, par l'évolution des cours, après un changement de limites) à sa fermeture quand la mesure repasse sous le seuil ; une seule ouverte par limite et par cible (index unique partiel) ; dernière mesure, accusé de lecture, verrou optimiste (ADR-012 D17) | RSK-04, OBJ-06 |
 
 Indicateurs de risque (RSK-02, UI-08) : calculés à la demande par market-engine sur l'historique des cours, à partir de la composition du moment ; rien n'est enregistré (ADR-012 D13).
 
@@ -332,11 +332,19 @@ erDiagram
     risk_alerts {
         uuid id PK
         uuid portfolio_id FK
-        text alert_type
-        text severity
-        text message
-        timestamptz triggered_at
-        timestamptz acknowledged_at
+        uuid owner_id FK "users"
+        text kind "MAX_POSITION_WEIGHT, MAX_ASSET_CLASS_WEIGHT, MAX_CURRENCY_WEIGHT, MAX_DAILY_VAR"
+        text subject "instrument, classe ou devise ; nul pour la VaR"
+        text severity "BLOCK ou WARN, celle de la règle du moment"
+        numeric threshold "6,4"
+        numeric observed_at_opening "10,6"
+        numeric latest_observed "10,6 ; au dernier contrôle"
+        text cause "AFTER_TRADE, MARKET_MOVE, LIMIT_CHANGE"
+        timestamptz opened_at
+        timestamptz checked_at
+        timestamptz resolved_at "nul : ouverte ; une seule ouverte par limite et cible"
+        timestamptz acknowledged_at "nul : pas encore lue"
+        bigint version "verrou optimiste"
     }
 ```
 

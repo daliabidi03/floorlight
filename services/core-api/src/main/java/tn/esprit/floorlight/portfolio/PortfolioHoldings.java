@@ -1,5 +1,6 @@
 package tn.esprit.floorlight.portfolio;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -11,4 +12,7 @@ public interface PortfolioHoldings {
 
     /** La composition de ce portefeuille, vide s'il n'appartient pas à ce propriétaire. */
     Optional<HoldingsSnapshot> holdings(UUID portfolioId, UUID ownerId);
+
+    /** Les portefeuilles qui ont au moins une position ouverte : ceux que l'évolution des cours concerne. */
+    List<OwnedPortfolio> withOpenPositions();
 }

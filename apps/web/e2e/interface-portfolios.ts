@@ -207,6 +207,48 @@ const INTERFACE_RISK_SNAPSHOTS = {
   ],
 };
 
+/** Une alerte ouverte par l'évolution des cours, puis une refermée (RSK-04). */
+const INTERFACE_RISK_ALERTS = {
+  alerts: [
+    {
+      id: "a1a1a1a1-0000-0000-0000-000000000001",
+      kind: "MAX_POSITION_WEIGHT",
+      subject: "AAPL",
+      severity: "BLOCK",
+      threshold: "0.4000",
+      observedAtOpening: "0.452000",
+      latestObserved: "0.461000",
+      cause: "MARKET_MOVE",
+      openedAt: "2026-10-28T14:05:00Z",
+      checkedAt: "2026-10-28T14:20:00Z",
+      resolvedAt: null,
+      acknowledgedAt: null,
+      isOpen: true,
+      message: "AAPL : 46,1\u202f% du portefeuille, au-delà de la limite de 40\u202f% (bloquante).",
+      advice:
+        "Tant qu'elle dépasse, tout achat de AAPL est refusé ; vendez-en une partie, ou relevez la limite.",
+    },
+    {
+      id: "a1a1a1a1-0000-0000-0000-000000000002",
+      kind: "MAX_DAILY_VAR",
+      subject: null,
+      severity: "WARN",
+      threshold: "0.0300",
+      observedAtOpening: "0.031200",
+      latestObserved: "0.031200",
+      cause: "AFTER_TRADE",
+      openedAt: "2026-10-28T10:00:00Z",
+      checkedAt: "2026-10-28T11:00:00Z",
+      resolvedAt: "2026-10-28T11:00:00Z",
+      acknowledgedAt: "2026-10-28T10:05:00Z",
+      isOpen: false,
+      message:
+        "VaR 95\u202f% à 1 jour : 3,12\u202f% de la valeur, au-delà de la limite de 3\u202f% (alerte). Depuis, la limite est de nouveau respectée.",
+      advice: null,
+    },
+  ],
+};
+
 /** Réponses simulées des portefeuilles (TRD-04) pour vérifier la structure des écrans. */
 export async function mockPortfolios(page: Page): Promise<void> {
   await page.route(
@@ -234,6 +276,9 @@ export async function mockPortfolios(page: Page): Promise<void> {
   );
   await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/risk`, (route) =>
     route.fulfill({ json: INTERFACE_RISK }),
+  );
+  await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/risk-alerts`, (route) =>
+    route.fulfill({ json: INTERFACE_RISK_ALERTS }),
   );
   await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/risk-snapshots`, (route) =>
     route.fulfill({ json: INTERFACE_RISK_SNAPSHOTS }),

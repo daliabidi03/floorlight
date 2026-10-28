@@ -16,14 +16,14 @@ import tn.esprit.floorlight.shared.NumberText;
  */
 final class LimitReasons {
 
-    private static final Map<String, String> ASSET_CLASS_NAMES = Map.of(
+    static final Map<String, String> ASSET_CLASS_NAMES = Map.of(
             "EQUITY", "Actions",
             "BOND", "Obligations",
             "COMMODITY", "Matières premières",
             "FOREX", "Devises");
 
     /** La VaR des limites : historique, 95 % à 1 jour (F-RSK-02). */
-    private static final BigDecimal VAR_CONFIDENCE = new BigDecimal("0.95");
+    static final BigDecimal VAR_CONFIDENCE = new BigDecimal("0.95");
 
     private LimitReasons() {}
 
@@ -42,7 +42,7 @@ final class LimitReasons {
     }
 
     static String sentence(LimitUsage usage) {
-        String limit = " (limite " + NumberText.percent(usage.rule().threshold(), 0) + ", "
+        String limit = " (limite " + NumberText.compactPercent(usage.rule().threshold()) + ", "
                 + (usage.rule().severity() == LimitSeverity.BLOCK ? "bloquante" : "alerte") + ")";
         String subject = usage.subject().orElse("");
         String change = NumberText.percent(usage.before(), 1) + " → " + NumberText.percent(usage.after(), 1);

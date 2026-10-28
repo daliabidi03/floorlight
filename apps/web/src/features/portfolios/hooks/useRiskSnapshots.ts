@@ -19,7 +19,8 @@ export function useRiskSnapshots(portfolioId: string) {
   useEffect(
     () =>
       subscribeRealtime("/user/queue/risk", (body) => {
-        if (parseRiskMessage(body)?.portfolioId === portfolioId) {
+        const message = parseRiskMessage(body);
+        if (message?.kind === "REVIEW" && message.portfolioId === portfolioId) {
           void queryClient.invalidateQueries({
             queryKey: getListRiskSnapshotsQueryKey(portfolioId),
           });

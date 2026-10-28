@@ -2,6 +2,7 @@ import type {
   AllocationResponse,
   PortfolioResponse,
   PortfolioRiskResponse,
+  RiskAlertResponse,
   RiskLimitsResponse,
   RiskSnapshotResponse,
   PortfolioTransactionResponse,
@@ -279,6 +280,29 @@ export function fakeRiskSnapshot(
     varAmount: { before: null, after: "120.00" },
     volatility: { before: null, after: "0.150000" },
     diversification: { before: null, after: 18 },
+    ...overrides,
+  };
+}
+
+/** Apple au-delà de la limite de la plateforme (40 %, bloquante) après une hausse des cours (RSK-04). */
+export function fakeRiskAlert(overrides: Partial<RiskAlertResponse> = {}): RiskAlertResponse {
+  return {
+    id: "a1a1a1a1-0000-0000-0000-000000000001",
+    kind: "MAX_POSITION_WEIGHT",
+    subject: "AAPL",
+    severity: "BLOCK",
+    threshold: "0.4000",
+    observedAtOpening: "0.452000",
+    latestObserved: "0.461000",
+    cause: "MARKET_MOVE",
+    openedAt: "2026-10-28T14:05:00Z",
+    checkedAt: "2026-10-28T14:20:00Z",
+    resolvedAt: null,
+    acknowledgedAt: null,
+    isOpen: true,
+    message: "AAPL : 46,1\u202f% du portefeuille, au-delà de la limite de 40\u202f% (bloquante).",
+    advice:
+      "Tant qu'elle dépasse, tout achat de AAPL est refusé ; vendez-en une partie, ou relevez la limite.",
     ...overrides,
   };
 }

@@ -81,4 +81,74 @@ test.describe("limites de risque sur la plateforme démarrée", () => {
 
     expect(consoleProblems).toEqual([]);
   });
+
+  test("une limite abaissée sous le poids d'une position ouvre une alerte, que le client marque comme lue", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signInAsNewClient(page, "alertes");
+    await page
+      .getByRole("navigation", { name: "Navigation principale" })
+      .getByRole("link", { name: "Portefeuilles" })
+      .click();
+    await page.getByRole("button", { name: "Ouvrir mon premier portefeuille" }).click();
+    const opening = page.getByRole("dialog", { name: "Ouvrir un portefeuille" });
+    await opening.getByLabel("Nom").fill("Alertes");
+    await opening.getByLabel("Devise de référence", { exact: true }).selectOption("USD");
+    await opening.getByRole("button", { name: "Ouvrir" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Alertes" })).toBeVisible();
+
+    // Cas vide : aucune limite dépassée
+    const alertsCard = page.getByRole("region", { name: "Alertes de risque" });
+    await expect(alertsCard).toContainText("Aucune alerte");
+
+    await prepareCocaColaPurchase(page, "5");
+    await page.getByRole("button", { name: "Acheter 5 KO" }).click();
+    const outcome = page
+      .getByRole("status")
+      .filter({ hasText: /Ordre exécuté|Ordre en attente/ })
+      .last();
+    await expect(outcome).toBeVisible();
+    test.skip(
+      !((await outcome.textContent()) ?? "").includes("Ordre exécuté"),
+      "Place fermée à cette heure : l'ordre attend l'ouverture (vérifié par trading.spec.ts).",
+    );
+
+    // Le client abaisse sa limite pour Coca-Cola sous le poids de sa position (environ 0,3 %)
+    await page
+      .getByRole("navigation", { name: "Navigation principale" })
+      .getByRole("link", { name: "Portefeuilles" })
+      .click();
+    await page.getByRole("link", { name: "Alertes" }).click();
+    await page.getByRole("button", { name: "Modifier les limites" }).click();
+    const editing = page.getByRole("dialog", { name: "Limites de risque" });
+    await editing.getByRole("button", { name: "Ajouter une exception" }).click();
+    await editing.getByLabel("Exception 1 : symbole (KO…)").fill("KO");
+    await editing.getByLabel("Exception 1 : seuil en %").fill("0,2");
+    await editing.getByRole("button", { name: "Enregistrer" }).click();
+
+    // Le contrôle a lieu après l'enregistrement ; l'alerte arrive par WebSocket (RSK-04)
+    const alert = alertsCard.getByRole("listitem").first();
+    await expect(alert).toContainText(/Limite (bloquante|d'alerte) dépassée/, { timeout: 15_000 });
+    await expect(alert).toContainText(
+      /KO : 0,\d\s%\sdu portefeuille, au-delà de la limite de 0,2\s%\s\((bloquante|alerte)\)\./,
+    );
+    await expect(alert).toContainText("après un changement de limites");
+    await expect(
+      page.getByRole("status").filter({ hasText: "Nouvelle alerte de risque" }),
+    ).toBeVisible();
+    await alert.getByRole("button", { name: "Marquer comme lue" }).click();
+    await expect(alert).toContainText(/Lue le \d\d\/\d\d\/\d{4}/);
+    await expect(alertsCard).toContainText("À retenir : une limite est dépassée en ce moment");
+    await expectNoAccessibilityViolation(page);
+    // La capture montre la carte seule : les notifications sont fermées une à une
+    const closeButtons = page.getByRole("button", { name: "Fermer la notification" });
+    for (let remaining = await closeButtons.count(); remaining > 0; remaining -= 1) {
+      await closeButtons.first().click();
+      await expect(closeButtons).toHaveCount(remaining - 1);
+    }
+    await alertsCard.screenshot({ path: testInfo.outputPath("alerte.png") });
+
+    expect(consoleProblems).toEqual([]);
+  });
 });

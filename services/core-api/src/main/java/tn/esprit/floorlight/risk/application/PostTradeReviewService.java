@@ -1,5 +1,10 @@
 package tn.esprit.floorlight.risk.application;
 
+import static tn.esprit.floorlight.risk.application.RiskInputs.compositionOf;
+import static tn.esprit.floorlight.risk.application.RiskInputs.historicalLoss;
+import static tn.esprit.floorlight.risk.application.RiskInputs.queryOf;
+import static tn.esprit.floorlight.risk.application.RiskInputs.ratio;
+
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -21,11 +26,7 @@ import tn.esprit.floorlight.risk.domain.RiskCalculator;
 import tn.esprit.floorlight.risk.domain.RiskCalculator.RiskCalculatorUnavailable;
 import tn.esprit.floorlight.risk.domain.RiskComparison;
 import tn.esprit.floorlight.risk.domain.RiskNotifier;
-import tn.esprit.floorlight.risk.domain.RiskQuery;
-import tn.esprit.floorlight.risk.domain.RiskQuery.RiskHolding;
 import tn.esprit.floorlight.risk.domain.RiskReport;
-import tn.esprit.floorlight.risk.domain.RiskReport.Loss;
-import tn.esprit.floorlight.risk.domain.RiskReport.VarMethod;
 import tn.esprit.floorlight.risk.domain.RiskSnapshot;
 import tn.esprit.floorlight.risk.domain.RiskSnapshot.Change;
 import tn.esprit.floorlight.risk.domain.RiskSnapshots;
@@ -44,7 +45,6 @@ import tn.esprit.floorlight.shared.BusinessException.Kind;
 public class PostTradeReviewService {
 
     static final int RECENT_REVIEWS = 10;
-    private static final int RATIO_SCALE = 6;
     private static final int AMOUNT_SCALE = 8;
 
     private final PortfolioHoldings portfolios;
@@ -52,6 +52,7 @@ public class PostTradeReviewService {
     private final RiskCalculator calculator;
     private final RiskSnapshots snapshots;
     private final RiskNotifier notifier;
+    private final RiskAlertService alerts;
     private final TaskExecutor executor;
     private final Clock clock;
 
@@ -61,6 +62,7 @@ public class PostTradeReviewService {
             RiskCalculator calculator,
             RiskSnapshots snapshots,
             RiskNotifier notifier,
+            RiskAlertService alerts,
             @Qualifier("riskReviewExecutor") TaskExecutor executor,
             Clock clock) {
         this.portfolios = portfolios;
@@ -68,6 +70,7 @@ public class PostTradeReviewService {
         this.calculator = calculator;
         this.snapshots = snapshots;
         this.notifier = notifier;
+        this.alerts = alerts;
         this.executor = executor;
         this.clock = clock;
     }
@@ -111,10 +114,19 @@ public class PostTradeReviewService {
                         comparison,
                         report -> report.portfolio()
                                 .flatMap(RiskReport.PortfolioIndicators::annualizedVolatility)
-                                .map(PostTradeReviewService::ratio)),
+                                .map(RiskInputs::ratio)),
                 change(comparison, report -> report.diversification().map(RiskReport.Diversification::score)),
                 clock.instant()));
         notifier.reviewReady(trade.ownerId(), trade.portfolioId());
+        alerts.afterTrade(trade.portfolioId(), trade.ownerId(), after, varAfter(after, comparison));
+    }
+
+    /** VaR d'après en part de la valeur, pour les alertes ; nulle sans position ; vide si non mesurée. */
+    private static Optional<BigDecimal> varAfter(Composition after, Optional<RiskComparison> comparison) {
+        if (after.holdings().isEmpty()) {
+            return Optional.of(BigDecimal.ZERO);
+        }
+        return comparison.flatMap(found -> historicalLoss(found.after())).map(loss -> ratio(loss.valueAtRiskRatio()));
     }
 
     /** Les dernières exécutions de ce portefeuille et leur effet, depuis la dernière réinitialisation. */
@@ -171,41 +183,7 @@ public class PostTradeReviewService {
                 .orElseGet(Change::none);
     }
 
-    private static Optional<Loss> historicalLoss(RiskReport report) {
-        return report.portfolio()
-                .flatMap(indicators -> indicators.losses().stream()
-                        .filter(loss -> loss.method() == VarMethod.HISTORICAL)
-                        .findFirst());
-    }
-
-    private static BigDecimal ratio(double value) {
-        return BigDecimal.valueOf(value).setScale(RATIO_SCALE, RoundingMode.HALF_EVEN);
-    }
-
     private static BigDecimal amount(double value) {
         return BigDecimal.valueOf(value).setScale(AMOUNT_SCALE, RoundingMode.HALF_EVEN);
-    }
-
-    private static Composition compositionOf(HoldingsSnapshot snapshot) {
-        return new Composition(
-                snapshot.referenceCurrency(),
-                snapshot.cash(),
-                snapshot.holdings().stream()
-                        .map(holding -> new Composition.Holding(
-                                holding.symbol(),
-                                holding.assetClass(),
-                                holding.exposureCurrency(),
-                                holding.quantity(),
-                                holding.value()))
-                        .toList());
-    }
-
-    private static RiskQuery queryOf(Composition composition) {
-        return new RiskQuery(
-                composition.referenceCurrency(),
-                composition.cash(),
-                composition.holdings().stream()
-                        .map(holding -> new RiskHolding(holding.symbol(), holding.quantity(), holding.value()))
-                        .toList());
     }
 }
