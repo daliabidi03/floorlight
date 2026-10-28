@@ -24,13 +24,13 @@ from app.core.database import create_database_engine
 from app.core.redis_client import create_redis
 from app.services.history_download import http_client
 from app.services.news_collector import NewsCollectionReport, collect_news
+from app.workers.news_status import NEWS_STATUS_KEY
 from floorlight_observability import build_logging_config
 
 _logger = logging.getLogger(__name__)
 
 COLLECTION_INTERVAL_SECONDS = 900.0
 HEARTBEAT_INTERVAL_SECONDS = 15.0
-NEWS_STATUS_KEY = "news:status"
 
 
 def run_news_feed(settings: Settings, stop: threading.Event) -> None:
