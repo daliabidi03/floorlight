@@ -3002,7 +3002,7 @@
         "tags": [
           "Actualités"
         ],
-        "summary": "Actualités financières : titres, dates et liens, de tous les flux ou d'un instrument",
+        "summary": "Actualités financières : titres, dates et liens, filtrés par source, langue, thème, classe d'actifs ou instrument",
         "operationId": "getNews",
         "security": [
           {
@@ -3028,6 +3028,79 @@
               "title": "Symbol"
             },
             "description": "Instrument (facultatif), ex. KO"
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z_]{1,39}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Source citée, ex. BBC_RSS",
+              "title": "Source"
+            },
+            "description": "Source citée, ex. BBC_RSS"
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/FeedLanguage"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Langue des titres",
+              "title": "Language"
+            },
+            "description": "Langue des titres"
+          },
+          {
+            "name": "theme",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/NewsTheme"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Thème des flux",
+              "title": "Theme"
+            },
+            "description": "Thème des flux"
+          },
+          {
+            "name": "assetClass",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AssetClass"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Titres d'une classe d'actifs",
+              "title": "Assetclass"
+            },
+            "description": "Titres d'une classe d'actifs"
           },
           {
             "name": "limit",
@@ -3235,6 +3308,191 @@
             }
           }
         }
+      }
+    },
+    "/api/v1/market/news/filters": {
+      "get": {
+        "tags": [
+          "Actualités"
+        ],
+        "summary": "Valeurs possibles des filtres des actualités : sources et langues des flux actifs",
+        "operationId": "getNewsFilters",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NewsFiltersResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
       }
     },
     "/api/v1/market/news-feeds": {
@@ -8320,6 +8578,14 @@
               "ECB_RSS"
             ]
           },
+          "attribution": {
+            "type": "string",
+            "title": "Attribution",
+            "description": "Mention exigée par l'éditeur, affichée avec le titre",
+            "examples": [
+              "© The Financial Times Limited 2026"
+            ]
+          },
           "language": {
             "type": "string",
             "title": "Language",
@@ -8327,6 +8593,10 @@
             "examples": [
               "en"
             ]
+          },
+          "theme": {
+            "$ref": "#/components/schemas/NewsTheme",
+            "description": "Thème du flux"
           },
           "symbols": {
             "items": {
@@ -8362,7 +8632,9 @@
           "publishedAt",
           "publisher",
           "source",
+          "attribution",
           "language",
+          "theme",
           "symbols",
           "zones"
         ],
@@ -8407,10 +8679,14 @@
           },
           "zones": {
             "items": {
-              "$ref": "#/components/schemas/Zone"
+              "$ref": "#/components/schemas/NewsZone"
             },
             "type": "array",
             "title": "Zones"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/NewsTheme",
+            "description": "De quoi parlent les titres"
           },
           "code": {
             "type": "string",
@@ -8427,6 +8703,7 @@
           "publisher",
           "url",
           "language",
+          "theme",
           "code"
         ],
         "title": "NewsFeedCreate"
@@ -8472,11 +8749,15 @@
           },
           "zones": {
             "items": {
-              "$ref": "#/components/schemas/Zone"
+              "$ref": "#/components/schemas/NewsZone"
             },
             "type": "array",
             "title": "Zones",
             "description": "Zones monétaires concernées par les titres"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/NewsTheme",
+            "description": "De quoi parlent les titres"
           },
           "isActive": {
             "type": "boolean",
@@ -8533,6 +8814,7 @@
           "language",
           "symbols",
           "zones",
+          "theme",
           "isActive",
           "lastFetchedAt",
           "lastError",
@@ -8601,10 +8883,14 @@
           },
           "zones": {
             "items": {
-              "$ref": "#/components/schemas/Zone"
+              "$ref": "#/components/schemas/NewsZone"
             },
             "type": "array",
             "title": "Zones"
+          },
+          "theme": {
+            "$ref": "#/components/schemas/NewsTheme",
+            "description": "De quoi parlent les titres"
           },
           "version": {
             "type": "integer",
@@ -8619,6 +8905,7 @@
           "publisher",
           "url",
           "language",
+          "theme",
           "version"
         ],
         "title": "NewsFeedUpdate"
@@ -8647,6 +8934,47 @@
           "sources"
         ],
         "title": "NewsFeedsResponse"
+      },
+      "NewsFiltersResponse": {
+        "properties": {
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/NewsSourceChoiceResponse"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "Sources des flux actifs"
+          },
+          "languages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Languages",
+            "description": "Langues des flux actifs",
+            "examples": [
+              [
+                "en",
+                "fr"
+              ]
+            ]
+          },
+          "themes": {
+            "items": {
+              "$ref": "#/components/schemas/NewsTheme"
+            },
+            "type": "array",
+            "title": "Themes",
+            "description": "Thèmes possibles"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sources",
+          "languages",
+          "themes"
+        ],
+        "title": "NewsFiltersResponse"
       },
       "NewsResponse": {
         "properties": {
@@ -8686,6 +9014,59 @@
           "lastCollectedAt"
         ],
         "title": "NewsResponse"
+      },
+      "NewsSourceChoiceResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "BBC_RSS"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "BBC News (flux RSS)"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name"
+        ],
+        "title": "NewsSourceChoiceResponse"
+      },
+      "NewsTheme": {
+        "type": "string",
+        "enum": [
+          "MARKETS",
+          "ECONOMY",
+          "COMPANIES",
+          "COMMODITIES",
+          "CURRENCIES",
+          "CENTRAL_BANKS",
+          "AFRICA",
+          "TUNISIA"
+        ],
+        "title": "NewsTheme",
+        "description": "De quoi parlent les titres d'un flux."
+      },
+      "NewsZone": {
+        "type": "string",
+        "enum": [
+          "US",
+          "EA",
+          "GB",
+          "JP",
+          "CH",
+          "CA",
+          "TN"
+        ],
+        "title": "NewsZone",
+        "description": "Zones monétaires dont parlent des flux : celles des banques centrales suivies, et la\nTunisie (actualité économique tunisienne)."
       },
       "ParameterLimitsResponse": {
         "properties": {

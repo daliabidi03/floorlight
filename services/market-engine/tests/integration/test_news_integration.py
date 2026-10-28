@@ -23,16 +23,20 @@ FEED_FILES = {
     "https://feeds.finance.yahoo.com/rss/2.0/headline?s=KO&region=US&lang=en-US": "yahoo-KO.xml",
     # Le même article dans le flux de JPMorgan : ses étiquettes s'ajoutent, sans doublon
     "https://feeds.finance.yahoo.com/rss/2.0/headline?s=JPM&region=US&lang=en-US": "yahoo-KO.xml",
+    # Exemples inventés aux formats du FT (RSS 2.0), de la BRI (RSS 1.0) et d'AllAfrica
+    "https://www.ft.com/markets?format=rss": "ft-markets.xml",
+    "https://www.bis.org/doclist/cbspeeches.rss": "bis-speeches.rdf",
+    "https://fr.allafrica.com/tools/headlines/rdf/tunisia/headlines.rdf": "allafrica-tunisie.xml",
 }
 
 
-def serve_feeds(requests: list[str]) -> httpx2.Client:
-    """Les extraits réels pour 5 flux ; tous les autres répondent 404 (flux en panne)."""
+def serve_feeds(requests: list[str], files: dict[str, str] = FEED_FILES) -> httpx2.Client:
+    """Les extraits pour 8 flux ; tous les autres répondent 404 (flux en panne)."""
 
     def handler(request: httpx2.Request) -> httpx2.Response:
         url = str(request.url)
         requests.append(url)
-        name = FEED_FILES.get(url)
+        name = files.get(url)
         if name is None:
             return httpx2.Response(404, content=b"introuvable")
         return httpx2.Response(200, content=(FIXTURES / name).read_bytes())
@@ -62,16 +66,20 @@ def collected(database_engine: Engine) -> Iterator[Collection]:
 def test_every_active_feed_is_read_and_a_broken_one_does_not_stop_the_others(
     collected: Collection, database_engine: Engine
 ) -> None:
-    # 5 banques centrales + 16 instruments avec un symbole Yahoo
-    assert len(collected.requests) == 21
+    # 5 banques centrales, 16 flux d'éditeurs (BBC, FT, BRI, AllAfrica, African Manager,
+    # Banque du Canada) et un flux Yahoo pour chacun des 53 instruments qui y ont un symbole
+    assert len(collected.requests) == 74
     assert collected.report.articles == {
+        "ALLAFRICA_TUNISIE_FR": 2,
+        "BIS_SPEECHES": 2,
         "ECB_PRESS": 2,
         "FED_PRESS": 2,
+        "FT_MARKETS": 2,
         "SNB_NEWS": 2,
         "YAHOO_JPM": 3,
         "YAHOO_KO": 3,
     }
-    assert len(collected.report.failures) == 16
+    assert len(collected.report.failures) == 66
     with database_engine.connect() as connection:
         errors: dict[str, str | None] = {
             row.code: row.last_error
@@ -99,25 +107,34 @@ def test_the_latest_headlines_come_with_their_publisher_and_sources(
 ) -> None:
     body = api.get(ROUTE, headers=authorization()).json()
 
-    assert len(body["articles"]) == 9
+    assert len(body["articles"]) == 15
     dates = [article["publishedAt"] for article in body["articles"]]
     assert dates == sorted(dates, reverse=True)
     first = body["articles"][0]
-    assert first["title"] == "Coca-Cola CEO: 'We have the momentum' amid North America dip"
-    assert first["publisher"] == "Yahoo Finance"
-    assert first["language"] == "en"
-    assert set(first) == {
-        "title",
-        "link",
-        "publishedAt",
-        "publisher",
-        "source",
-        "language",
-        "symbols",
-        "zones",
+    assert first == {
+        "title": "Exemple inventé : la Bourse de Tunis termine en hausse, le TUNINDEX gagne 0,4 %",
+        "link": "https://fr.allafrica.com/stories/exemple-tunindex.html",
+        "publishedAt": "2026-10-28T02:50:00Z",
+        "publisher": "AllAfrica",
+        "source": "ALLAFRICA_RSS",
+        "attribution": "AllAfrica",
+        "language": "fr",
+        "theme": "TUNISIA",
+        "symbols": ["TUNINDEX"],
+        "zones": ["TN"],
     }
     sources = {source["code"]: source for source in body["sources"]}
-    assert set(sources) == {"YAHOO_FINANCE_RSS", "ECB_RSS", "FED_RSS", "SNB_RSS"}
+    assert set(sources) == {
+        "YAHOO_FINANCE_RSS",
+        "ECB_RSS",
+        "FED_RSS",
+        "SNB_RSS",
+        "FT_RSS",
+        "BIS_RSS",
+        "ALLAFRICA_RSS",
+    }
+    # AllAfrica exige un lien vers sa page d'accueil : celui de la source citée
+    assert sources["ALLAFRICA_RSS"]["url"] == "https://allafrica.com"
     assert sources["ECB_RSS"]["retrievedAt"] == "2026-10-28T03:00:00Z"
     assert body["lastCollectedAt"] == "2026-10-28T03:00:00Z"
 
@@ -138,9 +155,12 @@ def test_a_currency_pair_gets_the_news_of_both_central_banks(
 ) -> None:
     body = api.get(ROUTE, params={"symbol": "EURUSD"}, headers=authorization()).json()
 
+    # Les deux banques centrales, et les titres qui citent l'euro
     assert {article["publisher"] for article in body["articles"]} == {
         "Banque centrale européenne",
         "Réserve fédérale",
+        "Banque des règlements internationaux",
+        "AllAfrica",
     }
 
 
@@ -152,6 +172,104 @@ def test_a_bond_gets_the_news_of_the_central_bank_of_its_currency(
 
     assert {article["zones"][0] for article in body["articles"]} == {"US"}
     assert len(body["articles"]) == 2
+
+
+@pytest.mark.usefixtures("collected")
+def test_a_headline_is_linked_to_the_instruments_it_names(database_engine: Engine) -> None:
+    with database_engine.connect() as connection:
+        rows = connection.execute(text("SELECT title, symbols FROM news_articles")).all()
+    symbols: dict[str, list[str]] = {row.title: row.symbols for row in rows}
+
+    assert symbols["Exemple inventé : Brent climbs as supply tightens"] == ["BZ"]
+    # « Goldman » n'est pas de l'or
+    assert symbols["Exemple inventé : Airbus and Goldman Sachs lift European stocks"] == ["AIR"]
+    assert symbols["Exemple inventé : le dinar se stabilise face à l\u2019euro"] == [
+        "EURTND",
+        "EURUSD",
+        "USDTND",
+    ]
+    assert symbols["Exemple inventé : the outlook for the euro and the Swiss franc"] == [
+        "EURUSD",
+        "USDCHF",
+    ]
+
+
+@pytest.mark.usefixtures("collected")
+def test_the_headlines_are_filtered_by_source_language_theme_and_asset_class(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    def titles(**params: str) -> list[str]:
+        body = api.get(ROUTE, params={**params, "limit": 50}, headers=authorization()).json()
+        return [article["title"] for article in body["articles"]]
+
+    ft = api.get(ROUTE, params={"source": "FT_RSS"}, headers=authorization()).json()["articles"]
+    assert {article["attribution"] for article in ft} == {"© The Financial Times Limited 2026"}
+    assert len(ft) == 2
+    assert len(titles(language="fr")) == 2
+    assert len(titles(theme="TUNISIA")) == 2
+    # Les matières premières : le titre qui cite le Brent (et aucun flux du thème ici)
+    assert titles(assetClass="COMMODITY") == ["Exemple inventé : Brent climbs as supply tightens"]
+    # Une action : son flux Yahoo, et le titre qui la cite
+    assert titles(assetClass="EQUITY", language="en", source="FT_RSS") == [
+        "Exemple inventé : Airbus and Goldman Sachs lift European stocks"
+    ]
+
+
+@pytest.mark.usefixtures("collected")
+def test_the_dinar_and_the_tunindex_get_the_tunisian_news(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    def publishers(symbol: str) -> list[str]:
+        body = api.get(ROUTE, params={"symbol": symbol}, headers=authorization()).json()
+        return sorted(article["publisher"] for article in body["articles"])
+
+    # Zone tunisienne (AllAfrica Tunisie) ; et pour USD/TND, la Réserve fédérale
+    assert publishers("TUNINDEX") == ["AllAfrica", "AllAfrica"]
+    assert publishers("USDTND") == [
+        "AllAfrica",
+        "AllAfrica",
+        "Réserve fédérale",
+        "Réserve fédérale",
+    ]
+
+
+def test_a_publisher_that_forbids_archiving_keeps_only_its_current_headlines(
+    api: TestClient, authorization: AuthorizationHeader, database_engine: Engine
+) -> None:
+    ft = "https://www.ft.com/markets?format=rss"
+    later = {ft: "ft-markets-later.xml"}
+    try:
+        with serve_feeds([], {ft: "ft-markets.xml"}) as client:
+            collect_news(database_engine, client, COLLECTED_AT, pause=lambda _: None)
+        with serve_feeds([], later) as client:
+            report = collect_news(database_engine, client, COLLECTED_AT, pause=lambda _: None)
+
+        body = api.get(ROUTE, params={"source": "FT_RSS"}, headers=authorization()).json()
+        # Le titre sur Airbus est sorti du flux du FT : il n'est plus gardé
+        assert [article["title"] for article in body["articles"]] == [
+            "Exemple inventé : gold steadies after Fed decision",
+            "Exemple inventé : Brent climbs as supply tightens",
+        ]
+        assert report.purged >= 1
+    finally:
+        with database_engine.begin() as connection:
+            connection.execute(text("DELETE FROM news_articles"))
+            connection.execute(
+                text("UPDATE news_feeds SET last_fetched_at = NULL, last_error = NULL")
+            )
+
+
+def test_the_filters_offer_the_sources_and_languages_of_the_active_feeds(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    body = api.get(f"{ROUTE}/filters", headers=authorization()).json()
+
+    assert len(body["sources"]) == 12
+    assert {"BBC_RSS", "FT_RSS", "ALLAFRICA_RSS", "AFRICAN_MANAGER_RSS"} <= {
+        source["code"] for source in body["sources"]
+    }
+    assert body["languages"] == ["en", "fr"]
+    assert "TUNISIA" in body["themes"]
 
 
 def test_without_any_collection_the_feed_is_empty(

@@ -6,6 +6,9 @@ import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 // Le worker livre les actions d'audit toutes les 2 secondes (ADR-007 D12)
 const AUDIT_DELIVERY_TIMEOUT_MS = 20_000;
+// Le journal se recharge toutes les 2,5 s : chaque rechargement coûte une dizaine de requêtes, et
+// les parcours d'administration, en parallèle, partagent le quota du compte (20 requêtes/s)
+const AUDIT_POLL_INTERVAL_MS = 2_500;
 
 /**
  * Étape 7b de la Phase 3 sur la plateforme réelle : l'administrateur modifie un flux
@@ -14,6 +17,9 @@ const AUDIT_DELIVERY_TIMEOUT_MS = 20_000;
  */
 test.describe("flux d'actualités sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
+  // Les deux parcours changent les données d'administration avec le même compte, dont le quota
+  // de requêtes est partagé (20/s, rafale de 40) : l'un après l'autre
+  test.describe.configure({ mode: "serial" });
 
   test("l'administrateur modifie, archive et réactive un flux, audité", async ({
     page,
@@ -25,6 +31,8 @@ test.describe("flux d'actualités sur la plateforme démarrée", () => {
     const table = page.getByRole("table", { name: "Flux d'actualités" });
     // Un parcours interrompu peut avoir laissé le flux archivé : il est d'abord rétabli
     await page.getByRole("radio", { name: "Tous" }).click();
+    // 74 flux, 10 par page : la recherche amène celui de la Banque nationale suisse
+    await page.getByLabel("Rechercher un flux").fill("SNB");
     await expect(table.getByRole("row", { name: /SNB_NEWS/ })).toBeVisible();
     const reactivate = table.getByRole("button", { name: "Réactiver SNB_NEWS" });
     if ((await reactivate.count()) > 0) {
@@ -72,7 +80,7 @@ test.describe("flux d'actualités sur la plateforme démarrée", () => {
           }
           return Math.min(renamed, archived);
         },
-        { timeout: AUDIT_DELIVERY_TIMEOUT_MS, intervals: [1_000] },
+        { timeout: AUDIT_DELIVERY_TIMEOUT_MS, intervals: [AUDIT_POLL_INTERVAL_MS] },
       )
       .toBeGreaterThanOrEqual(2);
     expect(consoleProblems).toEqual([]);
@@ -160,7 +168,7 @@ test.describe("flux d'actualités sur la plateforme démarrée", () => {
           }
           return Math.min(instruments, changedSources);
         },
-        { timeout: AUDIT_DELIVERY_TIMEOUT_MS, intervals: [1_000] },
+        { timeout: AUDIT_DELIVERY_TIMEOUT_MS, intervals: [AUDIT_POLL_INTERVAL_MS] },
       )
       .toBeGreaterThanOrEqual(2);
     expect(consoleProblems).toEqual([]);

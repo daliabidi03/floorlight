@@ -1,20 +1,32 @@
-"""Actualités affichées (UI-06, OBJ-03) : les plus récentes, ou celles d'un instrument.
+"""Actualités affichées (UI-06, OBJ-03, ADR-011) : les plus récentes, filtrées.
 
-Pour un instrument : les titres de son flux Yahoo Finance ; pour une paire de devises, aussi les
-communiqués des banques centrales de ses deux devises ; pour une obligation (sans flux Yahoo),
-ceux de la banque centrale de sa devise.
+Filtres : source, langue, thème, classe d'actifs, instrument. Pour un instrument : les titres de
+son flux Yahoo Finance et ceux qui le citent ; pour une paire de devises ou une obligation, aussi
+les communiqués des banques centrales de ses devises (et l'actualité tunisienne pour le dinar).
+Pour une classe d'actifs : les titres qui citent un de ses instruments, et ceux des thèmes qui
+en parlent (matières premières, devises…).
 """
 
 from dataclasses import dataclass
 from datetime import datetime
 
 from app.domain.instrument import AssetClass, Instrument
-from app.domain.news import NewsArticle
+from app.domain.news import NEWS_ZONE_OF_CURRENCY, THEMES_OF_CLASS, NewsArticle, NewsTheme
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.data_source_repository import DataSource, DataSourceRepository
 from app.services.errors import InstrumentNotFoundError
-from app.services.fundamentals_service import ZONE_OF_CURRENCY
-from app.services.news_repository import NewsRepository
+from app.services.news_repository import NewsFilters, NewsRepository, NewsSourceChoice
+
+
+@dataclass(frozen=True, slots=True)
+class NewsQuery:
+    """Les filtres demandés par le lecteur ; vides par défaut."""
+
+    symbol: str | None = None
+    source: str | None = None
+    language: str | None = None
+    theme: NewsTheme | None = None
+    asset_class: AssetClass | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -22,6 +34,14 @@ class NewsOverview:
     articles: list[NewsArticle]
     sources: list[DataSource]
     last_collected_at: datetime | None
+
+
+@dataclass(frozen=True, slots=True)
+class NewsChoices:
+    """Valeurs possibles des filtres : sources et langues des flux actifs."""
+
+    sources: list[NewsSourceChoice]
+    languages: list[str]
 
 
 class NewsService:
@@ -32,26 +52,50 @@ class NewsService:
         self.catalogue = catalogue
         self.sources = sources
 
-    def headlines(self, limit: int, symbol: str | None = None) -> NewsOverview:
-        if symbol is None:
-            articles = self.news.latest(limit)
-        else:
-            instrument = self.catalogue.find_instrument(symbol)
-            if instrument is None:
-                raise InstrumentNotFoundError(symbol)
-            articles = self.news.latest(limit, symbol, _zones_of(instrument))
+    def headlines(self, limit: int, query: NewsQuery) -> NewsOverview:
+        articles = self.news.latest(limit, self._filters(query))
         cited = {article.source for article in articles}
         return NewsOverview(articles, self.sources.find_all(cited), self.news.last_collected_at())
 
+    def choices(self) -> NewsChoices:
+        return NewsChoices(self.news.source_choices(), self.news.languages())
 
-def _zones_of(instrument: Instrument) -> list[str]:
+    def _filters(self, query: NewsQuery) -> NewsFilters:
+        zones: tuple[str, ...] = ()
+        if query.symbol is not None:
+            instrument = self.catalogue.find_instrument(query.symbol)
+            if instrument is None:
+                raise InstrumentNotFoundError(query.symbol)
+            zones = _zones_of(instrument)
+        class_symbols: tuple[str, ...] = ()
+        class_themes: tuple[NewsTheme, ...] = ()
+        if query.asset_class is not None:
+            class_symbols = tuple(
+                instrument.symbol
+                for instrument in self.catalogue.list_instruments(query.asset_class)
+            )
+            class_themes = THEMES_OF_CLASS[query.asset_class]
+        return NewsFilters(
+            symbol=query.symbol,
+            zones=zones,
+            source=query.source,
+            language=query.language,
+            theme=query.theme,
+            class_symbols=class_symbols,
+            class_themes=class_themes,
+        )
+
+
+def _zones_of(instrument: Instrument) -> tuple[str, ...]:
     """Zones monétaires dont les communiqués concernent l'instrument."""
     attributes = instrument.attributes
     if instrument.asset_class is AssetClass.FOREX:
         currencies = [str(attributes["baseCurrency"]), str(attributes["quoteCurrency"])]
     elif instrument.asset_class is AssetClass.BOND:
         currencies = [str(attributes["curveCurrency"])]
+    elif instrument.asset_class is AssetClass.INDEX:
+        currencies = [instrument.currency]
     else:
-        return []
-    zones = (ZONE_OF_CURRENCY.get(currency) for currency in currencies)
-    return [zone.value for zone in zones if zone is not None]
+        return ()
+    zones = (NEWS_ZONE_OF_CURRENCY.get(currency) for currency in currencies)
+    return tuple(zone.value for zone in zones if zone is not None)

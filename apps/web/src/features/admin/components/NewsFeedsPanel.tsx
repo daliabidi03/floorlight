@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { ZONE_LABELS } from "@/features/markets/utils/macro";
+import { NEWS_ZONE_LABELS } from "@/features/markets/utils/news";
 import type { NewsFeedResponse } from "@/shared/lib/api/generated/market-engine";
 import { formatDateTime } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
@@ -67,7 +67,7 @@ export function NewsFeedsPanel() {
       key: "subjects",
       header: "Concerne",
       render: (feed) => {
-        const subjects = [...feed.zones.map((zone) => ZONE_LABELS[zone]), ...feed.symbols];
+        const subjects = [...feed.zones.map((zone) => NEWS_ZONE_LABELS[zone]), ...feed.symbols];
         return subjects.length === 0 ? (
           <span className="text-text-muted">Fil général</span>
         ) : (

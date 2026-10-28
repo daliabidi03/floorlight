@@ -13,6 +13,7 @@ function feed(overrides: Partial<NewsFeedResponse>): NewsFeedResponse {
     language: "en",
     symbols: [],
     zones: ["EA"],
+    theme: "CENTRAL_BANKS",
     isActive: true,
     lastFetchedAt: null,
     lastError: null,

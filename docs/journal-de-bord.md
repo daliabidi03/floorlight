@@ -39,9 +39,21 @@ Demande de l'utilisateur : catalogue élargi sur plusieurs places, mode Réel di
 - **Correction** : les cotations d'un même tick sont regroupées 50 ms puis appliquées d'un coup (`quote-batch.ts`) ; mesuré : 190 à 270 ms dans les mêmes conditions ; tests du regroupement et du magasin.
 - **Erreur de méthode, de ma part** : le parcours d'administration avait échoué en CI après B1 parce que je n'avais relancé que deux fichiers de parcours avant de pousser (règle d'or 17). Depuis, la suite complète des parcours réels passe avant chaque commit.
 
-### En cours
+### Fait — tranche B3 : actualités de 12 éditeurs, filtres, liens avec les instruments (ADR-011)
 
-- Tranche B3 : actualités (au moins 12 sources RSS publiques, licences vérifiées, filtres, lien avec les instruments).
+- **Sources** : plus de 50 flux vérifiés et leurs conditions lues ; retenus seulement les éditeurs qui autorisent explicitement titre + lien : BBC (3 flux, dont BBC Afrique en français), Financial Times (4, sous conditions), BRI (2), AllAfrica (4, dont Tunisie en français et en anglais), African Manager (2), Banque du Canada ; avec les 5 banques centrales et Yahoo, **12 éditeurs**, 21 flux généraux et 53 flux d'instruments. Écartés et cités dans l'ADR : les médias qui l'interdisent, ceux qui ne disent rien, l'OMC (exige un e-mail), la RBA (403).
+- **Conditions dans les données** : mention exigée affichée avec chaque titre ; FT : titres retirés dès qu'ils sortent de son flux, et marqué « pas d'IA » pour la Phase 5.
+- **Thèmes, zones Tunisie et Canada, liens titre → instruments** (mots entiers, en anglais et en français) ; **filtres** source, langue, classe d'actifs, instrument ; lecture RSS 1.0 (RDF).
+- **Vérifié** : 598 tests du moteur, 344 de l'interface, parcours réel « Marchés → fiche actif → actualités » ; collecte réelle : 1 491 titres, aucun flux en échec ; captures `etape-b3-*.png`, console vide.
+
+### Problème rencontré et corrigé : parcours d'administration refusés par le quota (429)
+
+- **Constat** : deux parcours d'administration en parallèle, même compte, ≈ 20 requêtes chacun au démarrage : la rafale de 40 requêtes par compte était dépassée ; ils rechargeaient aussi le journal d'audit chaque seconde (10 requêtes par rechargement).
+- **Correction** (sans toucher au quota du gateway) : ces deux parcours, qui modifient les mêmes données, passent en série ; le journal est relu toutes les 2,5 s (il est livré toutes les 2 s). Suite complète verte deux fois de suite (48).
+
+### Étape B terminée
+
+B1, B2 et B3 sont faites ; le parcours « Marchés → fiche actif → actualités » est vert. Prochaine étape : **étape C (Phase 4)**.
 
 ---
 

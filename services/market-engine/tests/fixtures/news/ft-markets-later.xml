@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Markets, une heure plus tard (exemple inventé pour les tests)</title>
+    <link>https://www.ft.com/markets</link>
+    <item>
+      <title>Exemple inventé : gold steadies after Fed decision</title>
+      <link>https://www.ft.com/content/exemple-or</link>
+      <pubDate>Wed, 28 Oct 2026 03:40:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Exemple inventé : Brent climbs as supply tightens</title>
+      <link>https://www.ft.com/content/exemple-brent</link>
+      <pubDate>Wed, 28 Oct 2026 02:30:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

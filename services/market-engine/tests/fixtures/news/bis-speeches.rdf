@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" xmlns="http://purl.org/rss/1.0/" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel rdf:about="https://www.bis.org/doclist/cbspeeches.rss">
+    <title>Discours (exemple inventé pour les tests, format RSS 1.0)</title>
+    <link>https://www.bis.org</link>
+  </channel>
+  <item rdf:about="https://www.bis.org/review/exemple-1.htm">
+    <title>Exemple inventé : the outlook for the euro and the Swiss franc</title>
+    <link>https://www.bis.org/review/exemple-1.htm</link>
+    <dc:date>2026-10-27T00:00:00Z</dc:date>
+  </item>
+  <item rdf:about="https://www.bis.org/review/exemple-2.htm">
+    <title>Exemple inventé : payment systems and financial stability</title>
+    <link>https://www.bis.org/review/exemple-2.htm</link>
+    <dc:date>2026-10-26T00:00:00Z</dc:date>
+  </item>
+</rdf:RDF>

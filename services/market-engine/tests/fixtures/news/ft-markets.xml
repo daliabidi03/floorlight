@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Markets (exemple inventé pour les tests)</title>
+    <link>https://www.ft.com/markets</link>
+    <item>
+      <title>Exemple inventé : Brent climbs as supply tightens</title>
+      <link>https://www.ft.com/content/exemple-brent</link>
+      <description>Résumé de l'éditeur absent : Floorlight ne le lit ni ne le garde.</description>
+      <pubDate>Wed, 28 Oct 2026 02:30:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Exemple inventé : Airbus and Goldman Sachs lift European stocks</title>
+      <link>https://www.ft.com/content/exemple-airbus</link>
+      <pubDate>Wed, 28 Oct 2026 02:10:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

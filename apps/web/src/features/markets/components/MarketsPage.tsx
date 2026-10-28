@@ -85,7 +85,8 @@ export function MarketsPage() {
       )}
       <NewsCard
         title="Actualités financières"
-        description="Derniers communiqués des banques centrales des devises cotées, et titres de Yahoo Finance sur les instruments du catalogue."
+        description="Titres de 12 éditeurs en français et en anglais : banques centrales, BBC, Financial Times, BRI, AllAfrica, African Manager, et Yahoo Finance pour chaque instrument."
+        filterInstruments={catalogue.instruments}
       />
       <MacroIndicatorsCard />
     </div>

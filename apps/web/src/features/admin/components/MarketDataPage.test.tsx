@@ -76,7 +76,7 @@ describe("Données de marché et actualités (ADM-02)", () => {
     expect(within(archived).getByRole("button", { name: "Réactiver YAHOO_KO" })).toBeVisible();
   });
 
-  it("ajoute un flux : code, source, éditeur, adresse, langue, zones et instruments envoyés", async () => {
+  it("ajoute un flux : code, source, éditeur, adresse, langue, thème, zones et instruments envoyés", async () => {
     const user = userEvent.setup();
     const fetchSpy = openMarketData();
     await openNewsTab(user);
@@ -92,7 +92,9 @@ describe("Données de marché et actualités (ADM-02)", () => {
       within(dialog).getByLabelText("Adresse du flux RSS"),
       "https://www.bis.org/doclist/all_pressrels.rss",
     );
+    await user.selectOptions(within(dialog).getByLabelText("Thème des titres"), "CENTRAL_BANKS");
     await user.click(within(dialog).getByLabelText("Zone euro"));
+    await user.click(within(dialog).getByLabelText("Tunisie"));
     await user.click(await within(dialog).findByRole("checkbox", { name: /EURUSD/ }));
     await user.click(within(dialog).getByRole("button", { name: "Ajouter" }));
 
@@ -105,7 +107,8 @@ describe("Données de marché et actualités (ADM-02)", () => {
       publisher: "Banque des règlements internationaux",
       url: "https://www.bis.org/doclist/all_pressrels.rss",
       language: "en",
-      zones: ["EA"],
+      theme: "CENTRAL_BANKS",
+      zones: ["EA", "TN"],
       symbols: ["EURUSD"],
     });
   });

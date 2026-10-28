@@ -304,7 +304,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     expect(consoleProblems).toEqual([]);
   });
 
-  test("un trader lit les actualités, sur la page Marchés et sur une fiche", async ({
+  test("Marchés → fiche actif → actualités : un trader filtre le fil puis lit celui d'une paire", async ({
     page,
   }, testInfo) => {
     const consoleProblems = collectConsoleProblems(page);
@@ -326,11 +326,50 @@ test.describe("marchés sur la plateforme démarrée", () => {
     }
     await card.screenshot({ path: testInfo.outputPath("actualites.png") });
 
-    // Une paire : ses titres et les communiqués des banques centrales de ses devises
-    await page.goto("/markets/EURUSD");
+    // Filtres : 12 éditeurs au moins, en français et en anglais (ADR-011)
+    const filters = card.getByRole("group", { name: "Filtrer les actualités" });
+    const sources = filters.getByRole("combobox", { name: "Source" }).locator("option");
+    await expect(sources.filter({ hasText: "BBC News" })).toHaveCount(1);
+    // « Toutes les sources » et au moins 11 éditeurs (un autre parcours archive un flux un moment)
+    expect(await sources.count()).toBeGreaterThanOrEqual(12);
+    await filters.getByRole("combobox", { name: "Langue" }).selectOption("fr");
+    const frenchOrNone = list
+      .getByRole("link")
+      .first()
+      .or(card.getByText("Aucune actualité ne correspond à ces filtres"));
+    await expect(frenchOrNone).toBeVisible();
+    if (await list.isVisible()) {
+      await expect(list.getByRole("link").first()).toHaveAttribute("lang", "fr");
+      await expect(list.getByRole("listitem").first()).toContainText("en français");
+    }
+    await filters.getByRole("combobox", { name: "Classe d'actifs" }).selectOption("COMMODITY");
+    await expect(frenchOrNone).toBeVisible();
+    const accessibility = await new AxeBuilder({ page })
+      .include("#main-content")
+      .withTags(WCAG_TAGS)
+      .analyze();
+    expect(accessibility.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
+      [],
+    );
+    await card.screenshot({ path: testInfo.outputPath("actualites-filtres.png") });
+
+    // De la liste des marchés à la fiche du dollar face au dinar, puis à ses actualités
+    await page.getByLabel("Rechercher un instrument").fill("dinar");
+    await page
+      .getByRole("table", { name: "Tous les instruments" })
+      .getByRole("link", { name: /Dollar américain \/ Dinar tunisien/ })
+      .click();
+    await expect(page).toHaveURL(/\/markets\/USDTND$/);
+    const pairNews = page.getByRole("region", {
+      name: "Actualités : Dollar américain / Dinar tunisien",
+    });
+    await expect(pairNews).toContainText("pour le dinar, l'actualité tunisienne");
     await expect(
-      page.getByRole("region", { name: "Actualités : Euro / Dollar américain" }),
-    ).toContainText("communiqués des banques centrales de ses deux devises");
+      pairNews
+        .getByRole("list", { name: "Actualités : Dollar américain / Dinar tunisien" })
+        .or(pairNews.getByText("Aucune actualité pour l'instant")),
+    ).toBeVisible();
+    await pairNews.screenshot({ path: testInfo.outputPath("fiche-actualites.png") });
     expect(consoleProblems).toEqual([]);
   });
 

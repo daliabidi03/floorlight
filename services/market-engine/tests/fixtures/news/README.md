@@ -1,1 +1,3 @@
 Extraits des flux RSS récupérés le 28/10/2026 vers 02:46 UTC (BCE, BNS, Fed, Yahoo Finance pour Coca-Cola), réduits à 2 ou 3 articles. Les résumés des éditeurs (`<description>`) sont remplacés par une mention neutre : Floorlight ne garde que le titre, la date et le lien (CLAUDE.md §10), et les tests vérifient que ce champ est ignoré.
+
+`ft-markets.xml`, `ft-markets-later.xml`, `bis-speeches.rdf` et `allafrica-tunisie.xml` sont des **exemples inventés** (titres préfixés « Exemple inventé »), écrits au format de ces flux (RSS 2.0, RSS 1.0 / RDF) : le Financial Times interdit d'archiver son flux, aucun extrait réel n'est donc gardé. `ft-markets-later.xml` est le même flux une heure plus tard : un titre en est sorti, il doit disparaître de Floorlight.

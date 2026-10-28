@@ -7,8 +7,16 @@ from fastapi import APIRouter, Depends, Query
 from app.api.dependencies import News
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
-from app.domain.instrument import SYMBOL_PATTERN
-from app.schemas.news import NewsResponse, to_news_response
+from app.domain.instrument import SYMBOL_PATTERN, AssetClass
+from app.domain.news import FeedLanguage, NewsTheme
+from app.schemas.news import (
+    NewsFiltersResponse,
+    NewsResponse,
+    to_news_filters_response,
+    to_news_response,
+)
+from app.schemas.news_feeds import SOURCE_CODE_PATTERN
+from app.services.news_service import NewsQuery
 from floorlight_auth import PERMISSION_RESPONSES, require_permission
 
 router = APIRouter(
@@ -25,7 +33,8 @@ MAX_ARTICLES = 100
 @router.get(
     "/news",
     operation_id="getNews",
-    summary="Actualités financières : titres, dates et liens, de tous les flux ou d'un instrument",
+    summary="Actualités financières : titres, dates et liens, filtrés par source, langue, thème, "
+    "classe d'actifs ou instrument",
     response_model=NewsResponse,
     responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
 )
@@ -35,8 +44,35 @@ def get_news(
         str | None,
         Query(pattern=SYMBOL_PATTERN.pattern, description="Instrument (facultatif), ex. KO"),
     ] = None,
+    source: Annotated[
+        str | None,
+        Query(pattern=SOURCE_CODE_PATTERN, description="Source citée, ex. BBC_RSS"),
+    ] = None,
+    language: Annotated[FeedLanguage | None, Query(description="Langue des titres")] = None,
+    theme: Annotated[NewsTheme | None, Query(description="Thème des flux")] = None,
+    asset_class: Annotated[
+        AssetClass | None,
+        Query(alias="assetClass", description="Titres d'une classe d'actifs"),
+    ] = None,
     limit: Annotated[
         int, Query(ge=1, le=MAX_ARTICLES, description="Nombre d'articles")
     ] = DEFAULT_ARTICLES,
 ) -> NewsResponse:
-    return to_news_response(news.headlines(limit, symbol))
+    query = NewsQuery(
+        symbol=symbol,
+        source=source,
+        language=None if language is None else language.value,
+        theme=theme,
+        asset_class=asset_class,
+    )
+    return to_news_response(news.headlines(limit, query))
+
+
+@router.get(
+    "/news/filters",
+    operation_id="getNewsFilters",
+    summary="Valeurs possibles des filtres des actualités : sources et langues des flux actifs",
+    response_model=NewsFiltersResponse,
+)
+def get_news_filters(news: News) -> NewsFiltersResponse:
+    return to_news_filters_response(news.choices())

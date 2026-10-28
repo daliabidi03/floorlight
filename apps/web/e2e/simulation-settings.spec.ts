@@ -8,6 +8,9 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 const MODE_SWITCH_TIMEOUT_MS = 10_000;
 // Le worker livre les actions d'audit toutes les 2 secondes (ADR-007 D12)
 const AUDIT_DELIVERY_TIMEOUT_MS = 20_000;
+// Le journal se recharge toutes les 2,5 s : chaque rechargement coûte une dizaine de requêtes, et
+// les parcours d'administration, en parallèle, partagent le quota du compte (20 requêtes/s)
+const AUDIT_POLL_INTERVAL_MS = 2_500;
 
 /**
  * Tranches 3 et 6 de la Phase 3 sur la plateforme réelle : l'administrateur passe en Rejeu
@@ -109,7 +112,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", () => {
           }
           return count;
         },
-        { timeout: AUDIT_DELIVERY_TIMEOUT_MS, intervals: [1_000] },
+        { timeout: AUDIT_DELIVERY_TIMEOUT_MS, intervals: [AUDIT_POLL_INTERVAL_MS] },
       )
       .toBeGreaterThanOrEqual(4);
     await page.screenshot({ path: testInfo.outputPath("journal-audit.png"), fullPage: true });
@@ -174,7 +177,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", () => {
           }
           return count;
         },
-        { timeout: AUDIT_DELIVERY_TIMEOUT_MS, intervals: [1_000] },
+        { timeout: AUDIT_DELIVERY_TIMEOUT_MS, intervals: [AUDIT_POLL_INTERVAL_MS] },
       )
       .toBeGreaterThanOrEqual(2);
 

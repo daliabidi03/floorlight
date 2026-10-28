@@ -128,3 +128,20 @@ class TestTitles:
 )
 def test_only_web_links_are_kept(link: str, is_safe: bool) -> None:
     assert is_safe_link(link) is is_safe
+
+
+def test_an_rss_1_feed_gives_its_titles_links_and_dublin_core_dates() -> None:
+    # Format de la Banque des règlements internationaux et de la Banque du Canada (RDF)
+    items = parse_rss((FIXTURES / "bis-speeches.rdf").read_bytes())
+
+    assert [(item.title, item.published_at) for item in items] == [
+        (
+            "Exemple inventé : the outlook for the euro and the Swiss franc",
+            datetime(2026, 10, 27, tzinfo=UTC),
+        ),
+        (
+            "Exemple inventé : payment systems and financial stability",
+            datetime(2026, 10, 26, tzinfo=UTC),
+        ),
+    ]
+    assert items[0].link == "https://www.bis.org/review/exemple-1.htm"

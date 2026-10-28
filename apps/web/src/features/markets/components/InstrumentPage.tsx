@@ -27,12 +27,13 @@ import { TradingHoursCard } from "./TradingHoursCard";
 
 /** D'où viennent les actualités de la fiche, selon la classe d'actif. */
 const NEWS_DESCRIPTIONS: Record<AssetClass, string> = {
-  EQUITY: "Titres de Yahoo Finance sur la société.",
-  COMMODITY: "Titres de Yahoo Finance sur le contrat.",
+  EQUITY: "Titres de Yahoo Finance sur la société, et ceux des autres éditeurs qui la citent.",
+  COMMODITY: "Titres de Yahoo Finance sur le contrat, et ceux des autres éditeurs qui le citent.",
   FOREX:
-    "Titres de Yahoo Finance sur la paire, et communiqués des banques centrales de ses deux devises.",
+    "Titres sur la paire, communiqués des banques centrales de ses deux devises et, pour le dinar, l'actualité tunisienne.",
   BOND: "Communiqués de la banque centrale de sa devise : ses décisions font bouger les taux.",
-  INDEX: "Titres de Yahoo Finance sur l'indice, quand la source en publie.",
+  INDEX:
+    "Titres sur l'indice et sur sa place ; pour le TUNINDEX, l'actualité économique tunisienne.",
 };
 
 /**

@@ -92,6 +92,8 @@ def collect_news(
 ) -> NewsCollectionReport:
     report = NewsCollectionReport()
     news = NewsRepository(engine)
+    keywords = news.keywords()
+    without_archiving = news.sources_without_archiving()
     read_sources = set()
     for feed in news.active_feeds():
         pause(PAUSE_SECONDS)
@@ -107,14 +109,17 @@ def collect_news(
                 "flux d'actualités en échec", extra={"feed": feed.code, "error": message}
             )
             continue
-        news.save(feed, items, now)
+        news.save(feed, items, now, keywords)
+        if feed.source in without_archiving:
+            # L'éditeur interdit d'archiver son flux : seuls ses titres actuels restent
+            report.purged += news.keep_only(feed.code, [item.link for item in items])
         news.record_fetch(feed.code, now, None)
         report.articles[feed.code] = len(items)
         read_sources.add(feed.source)
     sources = DataSourceRepository(engine)
     for code in sorted(read_sources):
         sources.mark_retrieved(code, now)
-    report.purged = news.purge_published_before(now - RETENTION)
+    report.purged += news.purge_published_before(now - RETENTION)
     _logger.info(
         "actualités collectées",
         extra={

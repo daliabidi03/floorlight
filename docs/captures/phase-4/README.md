@@ -40,3 +40,15 @@ Prises sur la plateforme démarrée en mode Réel différé, à 13:22 UTC (14:22
 | `etape-b2-fournisseurs.png` | Paramètres de simulation : les deux fournisseurs et leur dernière réponse |
 
 La console du navigateur est restée vide pendant ces captures.
+
+## Étape B3 — actualités de 12 éditeurs, filtres et liens avec les instruments (28/10/2026)
+
+Prises par le parcours réel « Marchés → fiche actif → actualités » (`e2e/markets.spec.ts`), à 13:40 UTC, après une collecte réelle (1 491 titres, aucun flux en échec).
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `etape-b3-actualites.png` | fil de l'écran Marchés : titres de plusieurs éditeurs, chacun avec la mention exigée, sa date, son thème et sa langue ; dernière lecture et sources citées |
+| `etape-b3-actualites-filtres.png` | filtres : en français, matières premières → deux titres d'AllAfrica (Brent, or), avec le lien vers AllAfrica que ses conditions exigent |
+| `etape-b3-fiche-usdtnd-actualites.png` | fiche USD/TND : titres de la paire, communiqués des banques centrales et actualité tunisienne |
+
+La console du navigateur est restée vide pendant ce parcours.

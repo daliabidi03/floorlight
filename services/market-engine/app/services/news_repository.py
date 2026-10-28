@@ -1,11 +1,46 @@
 """Flux et articles d'actualité enregistrés (tables `news_feeds`, `news_articles`)."""
 
 from collections.abc import Sequence
+from dataclasses import dataclass, field
 from datetime import datetime
 
 from sqlalchemy import Engine, RowMapping, text
 
-from app.domain.news import FeedItem, NewsArticle, NewsFeed
+from app.domain.news import (
+    FeedItem,
+    NewsArticle,
+    NewsFeed,
+    NewsKeyword,
+    NewsTheme,
+    instruments_cited,
+)
+
+
+@dataclass(frozen=True, slots=True)
+class NewsFilters:
+    """Ce que le lecteur a choisi ; un filtre vide ne restreint rien.
+
+    `symbol` et `zones` : les titres d'un instrument (son flux, ou cité dans le titre) ou de ses
+    zones monétaires. `class_symbols` et `class_themes` : ceux d'une classe d'actifs.
+    """
+
+    symbol: str | None = None
+    zones: tuple[str, ...] = ()
+    source: str | None = None
+    language: str | None = None
+    theme: NewsTheme | None = None
+    class_symbols: tuple[str, ...] = field(default_factory=tuple)
+    class_themes: tuple[NewsTheme, ...] = field(default_factory=tuple)
+
+    @property
+    def is_by_class(self) -> bool:
+        return bool(self.class_symbols or self.class_themes)
+
+
+@dataclass(frozen=True, slots=True)
+class NewsSourceChoice:
+    code: str
+    name: str
 
 
 class NewsRepository:
@@ -15,7 +50,7 @@ class NewsRepository:
     def active_feeds(self) -> list[NewsFeed]:
         query = text(
             """
-            SELECT code, source, publisher, url, language, symbols, zones
+            SELECT code, source, publisher, url, language, symbols, zones, theme
             FROM news_feeds WHERE is_active ORDER BY code
             """
         )
@@ -30,13 +65,55 @@ class NewsRepository:
                 language=row["language"],
                 symbols=tuple(row["symbols"]),
                 zones=tuple(row["zones"]),
+                theme=NewsTheme(row["theme"]),
             )
             for row in rows
         ]
 
-    def save(self, feed: NewsFeed, items: Sequence[FeedItem], fetched_at: datetime) -> None:
-        """Enregistre les articles du flux. Un article déjà connu (même lien, souvent repris
-        par plusieurs flux Yahoo) garde sa première version et réunit les étiquettes."""
+    def keywords(self) -> list[NewsKeyword]:
+        """Mots qui relient un titre aux instruments actifs qu'il cite."""
+        query = text(
+            """
+            SELECT k.symbol, k.keyword, k.is_case_sensitive
+            FROM news_keywords k JOIN instruments i ON i.symbol = k.symbol
+            WHERE i.is_active ORDER BY k.symbol, k.keyword
+            """
+        )
+        with self.engine.connect() as connection:
+            rows = connection.execute(query).all()
+        return [
+            NewsKeyword(symbol, keyword, is_case_sensitive)
+            for symbol, keyword, is_case_sensitive in rows
+        ]
+
+    def sources_without_archiving(self) -> set[str]:
+        """Sources dont l'éditeur interdit d'archiver le flux (le FT)."""
+        query = text("SELECT code FROM data_sources WHERE NOT is_archiving_allowed")
+        with self.engine.connect() as connection:
+            return set(connection.execute(query).scalars())
+
+    def keep_only(self, feed_code: str, links: Sequence[str]) -> int:
+        """Retire les titres du flux qui n'y sont plus (éditeur qui interdit l'archivage)."""
+        with self.engine.begin() as connection:
+            result = connection.execute(
+                text(
+                    "DELETE FROM news_articles WHERE feed_code = :feed "
+                    "AND NOT (link = ANY(CAST(:links AS text[])))"
+                ),
+                {"feed": feed_code, "links": list(links)},
+            )
+        return result.rowcount
+
+    def save(
+        self,
+        feed: NewsFeed,
+        items: Sequence[FeedItem],
+        fetched_at: datetime,
+        keywords: Sequence[NewsKeyword] = (),
+    ) -> None:
+        """Enregistre les articles du flux, reliés aux instruments du flux et à ceux que cite
+        leur titre. Un article déjà connu (même lien, souvent repris par plusieurs flux Yahoo)
+        garde sa première version et réunit les étiquettes."""
         if not items:
             return
         statement = text(
@@ -62,7 +139,9 @@ class NewsRepository:
                         "title": item.title,
                         "published_at": item.published_at,
                         "feed_code": feed.code,
-                        "symbols": list(feed.symbols),
+                        "symbols": sorted(
+                            {*feed.symbols, *instruments_cited(item.title, keywords)}
+                        ),
                         "zones": list(feed.zones),
                         "fetched_at": fetched_at,
                     }
@@ -89,28 +168,62 @@ class NewsRepository:
             )
         return result.rowcount
 
-    def latest(
-        self, limit: int, symbol: str | None = None, zones: Sequence[str] = ()
-    ) -> list[NewsArticle]:
-        """Articles les plus récents ; avec `symbol`, ceux de l'instrument ou de ses zones."""
+    def latest(self, limit: int, filters: NewsFilters) -> list[NewsArticle]:
+        """Articles les plus récents qui passent les filtres."""
         query = text(
             """
             SELECT a.title, a.link, a.published_at, a.feed_code, a.symbols, a.zones,
-                   f.publisher, f.source, f.language
-            FROM news_articles a JOIN news_feeds f ON f.code = a.feed_code
+                   f.publisher, f.source, f.language, f.theme,
+                   coalesce(s.attribution, f.publisher) AS attribution
+            FROM news_articles a
+            JOIN news_feeds f ON f.code = a.feed_code
+            JOIN data_sources s ON s.code = f.source
             WHERE f.is_active
               AND (CAST(:symbol AS text) IS NULL
                    OR a.symbols @> ARRAY[CAST(:symbol AS text)]
                    OR a.zones && CAST(:zones AS text[]))
+              AND (CAST(:source AS text) IS NULL OR f.source = :source)
+              AND (CAST(:language AS text) IS NULL OR f.language = :language)
+              AND (CAST(:theme AS text) IS NULL OR f.theme = :theme)
+              AND (NOT :is_by_class
+                   OR a.symbols && CAST(:class_symbols AS text[])
+                   OR f.theme = ANY(CAST(:class_themes AS text[])))
             ORDER BY a.published_at DESC, a.id DESC
             LIMIT :limit
             """
         )
+        parameters = {
+            "symbol": filters.symbol,
+            "zones": list(filters.zones),
+            "source": filters.source,
+            "language": filters.language,
+            "theme": None if filters.theme is None else filters.theme.value,
+            "is_by_class": filters.is_by_class,
+            "class_symbols": list(filters.class_symbols),
+            "class_themes": [theme.value for theme in filters.class_themes],
+            "limit": limit,
+        }
         with self.engine.connect() as connection:
-            rows = connection.execute(
-                query, {"symbol": symbol, "zones": list(zones), "limit": limit}
-            ).mappings()
+            rows = connection.execute(query, parameters).mappings()
             return [_to_article(row) for row in rows]
+
+    def source_choices(self) -> list[NewsSourceChoice]:
+        """Sources des flux actifs, pour le filtre « Source »."""
+        query = text(
+            """
+            SELECT DISTINCT s.code, s.name FROM news_feeds f
+            JOIN data_sources s ON s.code = f.source
+            WHERE f.is_active ORDER BY s.name
+            """
+        )
+        with self.engine.connect() as connection:
+            return [NewsSourceChoice(code, name) for code, name in connection.execute(query)]
+
+    def languages(self) -> list[str]:
+        """Langues des flux actifs, pour le filtre « Langue »."""
+        query = text("SELECT DISTINCT language FROM news_feeds WHERE is_active ORDER BY language")
+        with self.engine.connect() as connection:
+            return list(connection.execute(query).scalars())
 
     def last_collected_at(self) -> datetime | None:
         with self.engine.connect() as connection:
@@ -128,7 +241,9 @@ def _to_article(row: RowMapping) -> NewsArticle:
         feed_code=row["feed_code"],
         publisher=row["publisher"],
         source=row["source"],
+        attribution=row["attribution"],
         language=row["language"],
+        theme=NewsTheme(row["theme"]),
         symbols=tuple(row["symbols"]),
         zones=tuple(row["zones"]),
     )

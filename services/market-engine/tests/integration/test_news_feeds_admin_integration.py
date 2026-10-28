@@ -13,14 +13,16 @@ from floorlight_auth.testing import TokenFactory
 
 AuthorizationHeader = Callable[..., dict[str, str]]
 ROUTE = "/api/v1/market/news-feeds"
-BIS = {
-    "code": "BIS_PRESS",
+# Un flux qui n'est pas au catalogue (la création ne le lit pas encore)
+IMF = {
+    "code": "IMF_NEWS",
     "source": "ECB_RSS",
-    "publisher": "Banque des règlements internationaux",
-    "url": "https://www.bis.org/doclist/all_pressrels.rss",
+    "publisher": "Fonds monétaire international",
+    "url": "https://www.imf.org/en/News/RSS?language=eng",
     "language": "en",
     "symbols": ["EURUSD"],
     "zones": ["EA", "US"],
+    "theme": "ECONOMY",
 }
 
 
@@ -43,7 +45,7 @@ def original_feeds(database_engine: Engine) -> Iterator[None]:
     with database_engine.begin() as connection:
         connection.execute(text("DELETE FROM news_articles"))
         connection.execute(text("DELETE FROM audit_outbox"))
-        connection.execute(text("DELETE FROM news_feeds WHERE code = 'BIS_PRESS'"))
+        connection.execute(text("DELETE FROM news_feeds WHERE code = 'IMF_NEWS'"))
         for feed in feeds:
             connection.execute(
                 text(
@@ -51,7 +53,7 @@ def original_feeds(database_engine: Engine) -> Iterator[None]:
                     UPDATE news_feeds
                     SET source = :source, publisher = :publisher, url = :url,
                         language = :language, symbols = :symbols, zones = :zones,
-                        is_active = :is_active, version = :version
+                        theme = :theme, is_active = :is_active, version = :version
                     WHERE code = :code
                     """
                 ),
@@ -72,7 +74,7 @@ def outbox(engine: Engine) -> list[dict[str, Any]]:
 
 def editable(item: dict[str, Any], **changes: Any) -> dict[str, Any]:
     """Corps d'une modification : la définition lue, quelques champs changés, la version lue."""
-    fields = ("source", "publisher", "url", "language", "symbols", "zones", "version")
+    fields = ("source", "publisher", "url", "language", "symbols", "zones", "theme", "version")
     return {**{name: item[name] for name in fields}, **changes}
 
 
@@ -81,7 +83,7 @@ def test_every_feed_is_listed_with_its_state_and_the_sources_it_can_cite(
 ) -> None:
     body = api.get(ROUTE, headers=admin).json()
 
-    assert len(body["feeds"]) == 21
+    assert len(body["feeds"]) == 74
     ecb = feed(body, "ECB_PRESS")
     assert (ecb["publisher"], ecb["zones"], ecb["isActive"]) == (
         "Banque centrale européenne",
@@ -89,6 +91,9 @@ def test_every_feed_is_listed_with_its_state_and_the_sources_it_can_cite(
         True,
     )
     assert ecb["articleCount"] == 0
+    assert ecb["theme"] == "CENTRAL_BANKS"
+    assert feed(body, "AFRICAN_MANAGER_FR")["zones"] == ["TN"]
+    # 12 éditeurs : Yahoo, 5 banques centrales, BBC, FT, BRI, AllAfrica, African Manager, BdC
     assert {source["code"] for source in body["sources"]} == {
         "YAHOO_FINANCE_RSS",
         "ECB_RSS",
@@ -96,32 +101,38 @@ def test_every_feed_is_listed_with_its_state_and_the_sources_it_can_cite(
         "BOE_RSS",
         "BOJ_RSS",
         "SNB_RSS",
+        "BBC_RSS",
+        "FT_RSS",
+        "BIS_RSS",
+        "ALLAFRICA_RSS",
+        "AFRICAN_MANAGER_RSS",
+        "BOC_RSS",
     }
 
 
 def test_a_new_feed_is_saved_audited_and_read_at_the_next_collection(
     api: TestClient, admin: dict[str, str], database_engine: Engine
 ) -> None:
-    response = api.post(ROUTE, json=BIS, headers=admin)
+    response = api.post(ROUTE, json=IMF, headers=admin)
 
     assert response.status_code == 201
     created = response.json()
-    assert (created["code"], created["version"], created["isActive"]) == ("BIS_PRESS", 1, True)
+    assert (created["code"], created["version"], created["isActive"]) == ("IMF_NEWS", 1, True)
     assert created["zones"] == ["EA", "US"]
     [event] = outbox(database_engine)
     assert (event["action"], event["target_type"], event["target_id"]) == (
         "NEWS_FEED_CREATED",
         "NEWS_FEED",
-        "BIS_PRESS",
+        "IMF_NEWS",
     )
-    assert event["details"] == {"publisher": BIS["publisher"], "url": BIS["url"]}
-    assert "BIS_PRESS" in {item.code for item in NewsRepository(database_engine).active_feeds()}
+    assert event["details"] == {"publisher": IMF["publisher"], "url": IMF["url"]}
+    assert "IMF_NEWS" in {item.code for item in NewsRepository(database_engine).active_feeds()}
 
 
 @pytest.mark.parametrize(
     ("changes", "status", "code"),
     [
-        ({"url": "http://www.bis.org/rss"}, 422, "FEED_ADDRESS_NOT_ALLOWED"),
+        ({"url": "http://www.imf.org/rss"}, 422, "FEED_ADDRESS_NOT_ALLOWED"),
         ({"url": "https://core-api/internal/v1/audit-events"}, 422, "FEED_ADDRESS_NOT_ALLOWED"),
         ({"source": "SIMULATED"}, 422, "SOURCE_NOT_RSS"),
         ({"symbols": ["ZZZ"]}, 422, "UNKNOWN_SYMBOL"),
@@ -151,12 +162,12 @@ def test_a_feed_that_breaks_a_rule_is_refused_and_nothing_is_written(
     status: int,
     code: str,
 ) -> None:
-    response = api.post(ROUTE, json={**BIS, **changes}, headers=admin)
+    response = api.post(ROUTE, json={**IMF, **changes}, headers=admin)
 
     assert response.status_code == status
     assert response.json()["code"] == code
     assert outbox(database_engine) == []
-    assert len(api.get(ROUTE, headers=admin).json()["feeds"]) == 21
+    assert len(api.get(ROUTE, headers=admin).json()["feeds"]) == 74
 
 
 def test_a_feed_is_changed_with_each_change_audited(
@@ -241,4 +252,4 @@ def test_only_the_administrator_manages_the_feeds(
     api: TestClient, authorization: AuthorizationHeader
 ) -> None:
     assert api.get(ROUTE, headers=authorization()).status_code == 403
-    assert api.post(ROUTE, json=BIS, headers=authorization()).status_code == 403
+    assert api.post(ROUTE, json=IMF, headers=authorization()).status_code == 403

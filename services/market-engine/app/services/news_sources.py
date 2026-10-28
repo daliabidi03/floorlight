@@ -1,5 +1,7 @@
-"""Lecture d'un flux RSS 2.0 (ADR-007 D16) : titre, lien et date de chaque article.
+"""Lecture d'un flux RSS (ADR-007 D16, ADR-011) : titre, lien et date de chaque article.
 
+Deux formats : RSS 2.0 (`<rss>`, la plupart des éditeurs) et RSS 1.0 (`<rdf:RDF>`, Banque des
+règlements internationaux, Banque du Canada).
 Le XML vient d'Internet : il est lu avec `defusedxml`, qui refuse les entités (« billion
 laughs », entités externes). Le résumé (`description`) et le contenu ne sont jamais lus.
 Date de l'article, dans cet ordre : `pubDate` (RFC 822), `dc:date`, puis la date d'événement des
@@ -18,10 +20,12 @@ from app.domain.news import FeedItem, clean_title, is_safe_link
 
 DUBLIN_CORE = "{http://purl.org/dc/elements/1.1/}"
 CENTRAL_BANK_RSS = "{http://www.cbwiki.net/wiki/index.php/Specification_1.2/}"
+RDF_ROOT = "{http://www.w3.org/1999/02/22-rdf-syntax-ns#}RDF"
+RSS_1 = "{http://purl.org/rss/1.0/}"
 
 
 class NewsFormatError(ValueError):
-    """Le document reçu n'est pas un flux RSS 2.0 lisible."""
+    """Le document reçu n'est pas un flux RSS lisible."""
 
 
 def parse_rss(content: bytes) -> list[FeedItem]:
@@ -29,19 +33,23 @@ def parse_rss(content: bytes) -> list[FeedItem]:
         root = fromstring(content)
     except (ParseError, DefusedXmlException) as error:
         raise NewsFormatError(f"flux illisible : {error}") from error
-    if root.tag != "rss":
+    if root.tag == "rss":
+        namespace = ""
+    elif root.tag == RDF_ROOT:
+        namespace = RSS_1
+    else:
         raise NewsFormatError(f"format non pris en charge : <{root.tag}> au lieu de <rss>")
     items = []
-    for element in root.iter("item"):
-        item = _item(element)
+    for element in root.iter(f"{namespace}item"):
+        item = _item(element, namespace)
         if item is not None:
             items.append(item)
     return items
 
 
-def _item(element: Element) -> FeedItem | None:
-    title = clean_title(element.findtext("title") or "")
-    link = (element.findtext("link") or "").strip()
+def _item(element: Element, namespace: str) -> FeedItem | None:
+    title = clean_title(element.findtext(f"{namespace}title") or "")
+    link = (element.findtext(f"{namespace}link") or "").strip()
     published_at = _published_at(element)
     if not title or not is_safe_link(link) or published_at is None:
         return None

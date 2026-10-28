@@ -6,12 +6,13 @@ import { z } from "zod";
 
 import { ProblemNotice } from "@/features/auth/components/ProblemNotice";
 import { useInstrumentCatalogue } from "@/features/markets/hooks/useInstrumentCatalogue";
-import { ZONE_LABELS } from "@/features/markets/utils/macro";
+import { NEWS_THEME_LABELS, NEWS_ZONE_LABELS } from "@/features/markets/utils/news";
 import {
   FeedLanguage,
   type NewsFeedResponse,
+  NewsTheme,
+  NewsZone,
   type RssSourceResponse,
-  Zone,
 } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
@@ -37,7 +38,17 @@ const feedSchema = z.object({
     .max(MAX_PUBLISHER_LENGTH, `${String(MAX_PUBLISHER_LENGTH)} caractères au plus.`),
   url: z.string().trim().startsWith("https://", "L'adresse doit commencer par https://."),
   language: z.enum(["en", "fr", "de"]),
-  zones: z.array(z.enum(["US", "EA", "GB", "JP", "CH"])),
+  zones: z.array(z.enum(["US", "EA", "GB", "JP", "CH", "CA", "TN"])),
+  theme: z.enum([
+    "MARKETS",
+    "ECONOMY",
+    "COMPANIES",
+    "COMMODITIES",
+    "CURRENCIES",
+    "CENTRAL_BANKS",
+    "AFRICA",
+    "TUNISIA",
+  ]),
   symbols: z.array(z.string()),
 });
 type FeedValues = z.infer<typeof feedSchema>;
@@ -69,6 +80,7 @@ export function NewsFeedModal({ feed, sources }: NewsFeedModalProps) {
       language: feed?.language ?? "en",
       zones: feed?.zones ?? [],
       symbols: feed?.symbols ?? [],
+      theme: feed?.theme ?? "MARKETS",
     },
   });
   const errors = form.formState.errors;
@@ -164,13 +176,21 @@ export function NewsFeedModal({ feed, sources }: NewsFeedModalProps) {
             }))}
             {...form.register("language")}
           />
+          <SelectField
+            label="Thème des titres"
+            options={Object.values(NewsTheme).map((theme) => ({
+              value: theme,
+              label: NEWS_THEME_LABELS[theme],
+            }))}
+            {...form.register("theme")}
+          />
         </div>
         <fieldset className="flex flex-col gap-2">
           <legend className="mb-1 text-sm font-medium text-text">
             Zones monétaires concernées
           </legend>
           <div className="flex flex-wrap gap-x-4 gap-y-2">
-            {Object.values(Zone).map((zone) => (
+            {Object.values(NewsZone).map((zone) => (
               <label key={zone} className="flex min-h-10 items-center gap-2 text-sm">
                 <input
                   type="checkbox"
@@ -178,7 +198,7 @@ export function NewsFeedModal({ feed, sources }: NewsFeedModalProps) {
                   className="size-4 accent-[var(--accent)]"
                   {...form.register("zones")}
                 />
-                {ZONE_LABELS[zone]}
+                {NEWS_ZONE_LABELS[zone]}
               </label>
             ))}
           </div>

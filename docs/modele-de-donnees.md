@@ -489,7 +489,8 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `execution_parameters` | spread, frais, slippage, liquidité — versionnés | TRD-02, ADR-002 D7 |
 | `market_scenarios` | krach, hausse des taux, bulle, flash crash, crise de liquidité, rejeu de crise | FOR-05, ADM-10, EXT-01 |
 | `news_feeds` | flux RSS lus par le processus `news-feed` : 5 banques centrales (étiquetés par zone) et Yahoo Finance par instrument (étiquetés par symbole), état de la dernière lecture (migration 0009, ADR-007 D16) ; ajoutés, modifiés, archivés par l'administrateur, versionnés et audités (migration 0012, ADR-007 D19) | UI-06, ADM-02 |
-| `news_articles` | titre, lien, date, flux, instruments et zones concernés — **jamais le texte ni le résumé** ; un lien n'est gardé qu'une fois, ses étiquettes réunies ; 90 jours de conservation | UI-06, OBJ-03, CLAUDE.md §10 |
+| `news_articles` | titre, lien, date, flux, instruments et zones concernés — **jamais le texte ni le résumé** ; un lien n'est gardé qu'une fois, ses étiquettes réunies ; 90 jours de conservation, sauf éditeur qui interdit l'archivage (FT : titres retirés dès qu'ils sortent du flux) | UI-06, OBJ-03, CLAUDE.md §10 |
+| `news_keywords` | mots qui relient un titre aux instruments qu'il cite (« Airbus », « Brent », « dinar »), sensibles ou non à la casse (migration 0016, ADR-011) | UI-06 |
 | `macro_indicators` | taux directeurs, inflation, chômage, croissance du PIB des 5 zones des devises, en taux décimaux, par période publiée ; instantané du 28/10/2026 dans la migration 0006, historique depuis 2007 par `task data:import` (ADR-007 D14) | UI-06, ANA-02 |
 | `strategies` | stratégies de la bibliothèque et stratégies sans code | ANA-04 |
 | `backtests` · `backtest_trades` · `backtest_equity_points` | résultats de backtest | ANA-03, ANA-05, UI-09 |

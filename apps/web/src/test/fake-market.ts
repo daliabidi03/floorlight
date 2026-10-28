@@ -25,6 +25,7 @@ import type {
   NewsArticleResponse,
   NewsFeedResponse,
   NewsFeedsResponse,
+  NewsFiltersResponse,
   NewsResponse,
   ParametersUpdate,
   Timeframe,
@@ -154,6 +155,7 @@ export function marketHandlers(
     "GET /api/v1/market/instruments": () => jsonResponse(200, FAKE_INSTRUMENTS),
     "GET /api/v1/market/macro-indicators": () => jsonResponse(200, FAKE_MACRO_RESPONSE),
     "GET /api/v1/market/news": (_init, url) => jsonResponse(200, fakeNews(url.searchParams)),
+    "GET /api/v1/market/news/filters": () => jsonResponse(200, FAKE_NEWS_FILTERS),
   };
   for (const detail of details) {
     handlers[`GET /api/v1/market/instruments/${detail.symbol}`] = () => jsonResponse(200, detail);
@@ -484,6 +486,7 @@ export function fakeNewsFeed(overrides: Partial<NewsFeedResponse> = {}): NewsFee
     language: "en",
     symbols: [],
     zones: ["EA"],
+    theme: "CENTRAL_BANKS",
     isActive: true,
     lastFetchedAt: "2026-10-28T03:00:00Z",
     lastError: null,
@@ -1014,7 +1017,10 @@ export const FAKE_OIL_FUNDAMENTALS: CommodityFundamentalsResponse = {
   ],
 };
 
-/** Trois titres réels du 27/10/2026 (extraits des flux, voir tests/fixtures/news du moteur). */
+/**
+ * Trois titres réels du 27/10/2026 (extraits des flux, voir tests/fixtures/news du moteur), et un
+ * titre inventé en français, marqué comme tel.
+ */
 export const FAKE_NEWS: NewsArticleResponse[] = [
   {
     title: "Coca-Cola CEO: 'We have the momentum' amid North America dip",
@@ -1022,7 +1028,9 @@ export const FAKE_NEWS: NewsArticleResponse[] = [
     publishedAt: "2026-10-27T21:04:54Z",
     publisher: "Yahoo Finance",
     source: "YAHOO_FINANCE_RSS",
+    attribution: "Yahoo Finance",
     language: "en",
+    theme: "COMPANIES",
     symbols: ["KO"],
     zones: [],
   },
@@ -1032,7 +1040,9 @@ export const FAKE_NEWS: NewsArticleResponse[] = [
     publishedAt: "2026-10-27T00:00:00Z",
     publisher: "Banque centrale européenne",
     source: "ECB_RSS",
+    attribution: "Banque centrale européenne",
     language: "en",
+    theme: "CENTRAL_BANKS",
     symbols: [],
     zones: ["EA"],
   },
@@ -1042,9 +1052,23 @@ export const FAKE_NEWS: NewsArticleResponse[] = [
     publishedAt: "2026-10-13T18:00:00Z",
     publisher: "Réserve fédérale",
     source: "FED_RSS",
+    attribution: "Réserve fédérale",
     language: "en",
+    theme: "CENTRAL_BANKS",
     symbols: [],
     zones: ["US"],
+  },
+  {
+    title: "Exemple inventé : la Bourse de Tunis termine en hausse, le TUNINDEX gagne 0,4 %",
+    link: "https://fr.allafrica.com/stories/exemple-tunindex.html",
+    publishedAt: "2026-10-27T10:00:00Z",
+    publisher: "AllAfrica",
+    source: "ALLAFRICA_RSS",
+    attribution: "AllAfrica",
+    language: "fr",
+    theme: "TUNISIA",
+    symbols: ["TUNINDEX"],
+    zones: ["TN"],
   },
 ];
 
@@ -1058,10 +1082,35 @@ const NEWS_SOURCES: DataSourceResponse[] = [
   },
 ];
 
-/** Les titres de l'instrument demandé (par symbole), ou tous. */
+/** Les titres qui passent les filtres demandés (instrument, source, langue), ou tous. */
 export function fakeNews(parameters: URLSearchParams): NewsResponse {
   const symbol = parameters.get("symbol");
-  const articles =
-    symbol === null ? FAKE_NEWS : FAKE_NEWS.filter((article) => article.symbols.includes(symbol));
+  const source = parameters.get("source");
+  const language = parameters.get("language");
+  const articles = FAKE_NEWS.filter(
+    (article) =>
+      (symbol === null || article.symbols.includes(symbol)) &&
+      (source === null || article.source === source) &&
+      (language === null || article.language === language),
+  );
   return { articles, sources: NEWS_SOURCES, lastCollectedAt: "2026-10-28T03:00:00Z" };
 }
+
+export const FAKE_NEWS_FILTERS: NewsFiltersResponse = {
+  sources: [
+    { code: "ALLAFRICA_RSS", name: "AllAfrica, titres de l'actualité africaine (flux RSS)" },
+    { code: "ECB_RSS", name: "Banque centrale européenne, communiqués de presse (flux RSS)" },
+    { code: "YAHOO_FINANCE_RSS", name: "Yahoo Finance, titres par instrument (flux RSS)" },
+  ],
+  languages: ["en", "fr"],
+  themes: [
+    "MARKETS",
+    "ECONOMY",
+    "COMPANIES",
+    "COMMODITIES",
+    "CURRENCIES",
+    "CENTRAL_BANKS",
+    "AFRICA",
+    "TUNISIA",
+  ],
+};

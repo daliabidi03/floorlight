@@ -126,7 +126,7 @@ Barre latérale groupée, libellés en français simple :
 | Groupe | Écran | Exigences principales |
 |---|---|---|
 | **Marchés** | Tableau de bord | UI-02, UI-03, UI-05, UI-08 |
-| | Marchés (liste par classe d'actif, recherche `Ctrl+K`) | UI-06, OBJ-02 |
+| | Marchés (liste par classe d'actif dont les indices, délai de chaque cotation, recherche `Ctrl+K`, actualités filtrées par source, langue, classe et instrument) | UI-06, OBJ-02 |
 | | Fiche actif (graphique, technique, fondamental, actualités, sentiment, prédiction IA) | UI-07, ANA-01, ANA-02, IA-PRD-01, IA-SNT-01 |
 | | Trader (ticket d'ordre + feu de risque) | TRD-01, TRD-02, RSK-01 |
 | **Mon argent virtuel** | Portefeuilles (positions ouvertes / fermées, performance, risque) | UI-03, UI-04, UI-05, RSK-02, RSK-03, RSK-04, IA-PRD-02 |

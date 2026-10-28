@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>Tunisie (exemple inventé pour les tests)</title>
+    <link>https://fr.allafrica.com/tunisie/</link>
+    <item>
+      <title>Exemple inventé : la Bourse de Tunis termine en hausse, le TUNINDEX gagne 0,4 %</title>
+      <link>https://fr.allafrica.com/stories/exemple-tunindex.html</link>
+      <pubDate>Wed, 28 Oct 2026 02:50:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Exemple inventé : le dinar se stabilise face à l’euro</title>
+      <link>https://fr.allafrica.com/stories/exemple-dinar.html</link>
+      <pubDate>Wed, 28 Oct 2026 01:15:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

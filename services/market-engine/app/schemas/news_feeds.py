@@ -7,8 +7,7 @@ from pydantic import Field
 
 from app.domain.feed_address import FEED_CODE_PATTERN, MAX_FEED_ADDRESS_LENGTH
 from app.domain.instrument import SYMBOL_PATTERN
-from app.domain.macro import Zone
-from app.domain.news import FeedLanguage
+from app.domain.news import FeedLanguage, NewsTheme, NewsZone
 from app.schemas.catalogue import CamelModel
 from app.services.news_feed_admin_service import AdminFeed, FeedDefinition, FeedsView
 
@@ -25,7 +24,8 @@ class NewsFeedResponse(CamelModel):
     url: str = Field(examples=["https://www.ecb.europa.eu/rss/press.html"])
     language: FeedLanguage
     symbols: list[str] = Field(description="Instruments concernés par les titres")
-    zones: list[Zone] = Field(description="Zones monétaires concernées par les titres")
+    zones: list[NewsZone] = Field(description="Zones monétaires concernées par les titres")
+    theme: NewsTheme = Field(description="De quoi parlent les titres")
     is_active: bool = Field(description="Faux : flux archivé, ni lu ni affiché")
     last_fetched_at: datetime | None = Field(description="Dernière lecture (toutes les 15 min)")
     last_error: str | None = Field(description="Erreur de la dernière lecture, s'il y en a une")
@@ -50,7 +50,8 @@ class NewsFeedDefinition(CamelModel):
     url: str = Field(min_length=1, max_length=MAX_FEED_ADDRESS_LENGTH)
     language: FeedLanguage
     symbols: list[SymbolText] = Field(default_factory=list, max_length=MAX_FEED_SYMBOLS)
-    zones: list[Zone] = Field(default_factory=list)
+    zones: list[NewsZone] = Field(default_factory=list)
+    theme: NewsTheme = Field(description="De quoi parlent les titres")
 
     def definition(self) -> FeedDefinition:
         return FeedDefinition(
@@ -60,6 +61,7 @@ class NewsFeedDefinition(CamelModel):
             language=self.language,
             symbols=tuple(dict.fromkeys(self.symbols)),
             zones=tuple(dict.fromkeys(self.zones)),
+            theme=self.theme,
         )
 
 
@@ -86,6 +88,7 @@ def to_feed_response(feed: AdminFeed) -> NewsFeedResponse:
         language=definition.language,
         symbols=list(definition.symbols),
         zones=list(definition.zones),
+        theme=definition.theme,
         is_active=feed.is_active,
         last_fetched_at=feed.last_fetched_at,
         last_error=feed.last_error,

@@ -30,7 +30,7 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
 
     const list = await screen.findByRole("list", { name: "Actualités financières" });
     const items = within(list).getAllByRole("listitem");
-    expect(items).toHaveLength(3);
+    expect(items).toHaveLength(4);
     const link = within(list).getByRole("link", { name: /We have the momentum/ });
     expect(link).toHaveAttribute(
       "href",
@@ -41,11 +41,37 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
     // Titre en anglais : déclaré comme tel pour la synthèse vocale (WCAG 3.1.2)
     expect(link).toHaveAttribute("lang", "en");
     expect(link).toHaveAccessibleName(/\(nouvel onglet\)$/);
-    // 21:04 UTC = 22:04 à Tunis (fuseau des préférences de test)
-    expect(items[0]).toHaveTextContent("Yahoo Finance · 27/10/2026 22:04");
+    // 21:04 UTC = 22:04 à Tunis (fuseau des préférences de test) ; thème et langue du titre
+    expect(items[0]).toHaveTextContent(
+      "Yahoo Finance · 27/10/2026 22:04 · Entreprises · en anglais",
+    );
     const card = screen.getByRole("region", { name: "Actualités financières" });
     expect(card).toHaveTextContent("n'en garde pas le texte");
     expect(card).toHaveTextContent("dernière lecture le 28/10/2026 04:00");
+  });
+
+  it("filtre le fil par langue et par source, et explique un filtre sans résultat", async () => {
+    const user = userEvent.setup();
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
+    renderAppAt("/markets");
+    const card = await screen.findByRole("region", { name: "Actualités financières" });
+    await within(card).findByRole("list", { name: "Actualités financières" });
+
+    await user.selectOptions(await within(card).findByLabelText("Langue"), "fr");
+
+    const french = await within(card).findByRole("link", { name: /TUNINDEX gagne 0,4 %/ });
+    expect(french).toHaveAttribute("lang", "fr");
+    const headlines = within(card).getByRole("list", { name: "Actualités financières" });
+    expect(within(headlines).getAllByRole("listitem")).toHaveLength(1);
+    expect(french.closest("li")).toHaveTextContent(
+      "AllAfrica · 27/10/2026 11:00 · Tunisie · en français",
+    );
+
+    await user.selectOptions(within(card).getByLabelText("Source"), "ECB_RSS");
+    expect(
+      await within(card).findByText("Aucune actualité ne correspond à ces filtres"),
+    ).toBeInTheDocument();
+    expect(within(card).getByLabelText("Instrument")).toHaveDisplayValue("Tous les instruments");
   });
 
   it("ne garde sur la fiche d'un instrument que ses actualités", async () => {
@@ -55,7 +81,7 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
     const list = await screen.findByRole("list", { name: "Actualités : Coca-Cola" });
     expect(within(list).getAllByRole("listitem")).toHaveLength(1);
     expect(screen.getByRole("region", { name: "Actualités : Coca-Cola" })).toHaveTextContent(
-      "Titres de Yahoo Finance sur la société.",
+      "Titres de Yahoo Finance sur la société, et ceux des autres éditeurs qui la citent.",
     );
   });
 

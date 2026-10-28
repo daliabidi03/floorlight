@@ -14,8 +14,7 @@ from sqlalchemy import Connection, Engine, RowMapping, text
 from sqlalchemy.exc import IntegrityError
 
 from app.domain.feed_address import feed_address_problem
-from app.domain.macro import Zone
-from app.domain.news import FeedLanguage
+from app.domain.news import FeedLanguage, NewsTheme, NewsZone
 from app.services.audit_outbox import Author, record_action
 from app.services.errors import ConflictError, NotFoundError, RuleViolationError
 
@@ -37,7 +36,8 @@ class FeedDefinition:
     url: str
     language: FeedLanguage
     symbols: tuple[str, ...]
-    zones: tuple[Zone, ...]
+    zones: tuple[NewsZone, ...]
+    theme: NewsTheme = NewsTheme.MARKETS
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,7 +65,8 @@ class FeedsView:
 
 
 FEED_QUERY = """
-    SELECT f.code, f.source, f.publisher, f.url, f.language, f.symbols, f.zones, f.is_active,
+    SELECT f.code, f.source, f.publisher, f.url, f.language, f.symbols, f.zones, f.theme,
+           f.is_active,
            f.last_fetched_at, f.last_error, f.version, f.updated_at,
            (SELECT count(*) FROM news_articles a WHERE a.feed_code = f.code) AS article_count
     FROM news_feeds f
@@ -102,9 +103,9 @@ class NewsFeedAdminService:
                     text(
                         """
                         INSERT INTO news_feeds (code, source, publisher, url, language, symbols,
-                                                zones, updated_by, updated_at)
+                                                zones, theme, updated_by, updated_at)
                         VALUES (:code, :source, :publisher, :url, :language, :symbols,
-                                :zones, :user_id, :now)
+                                :zones, :theme, :user_id, :now)
                         """
                     ),
                     {
@@ -140,6 +141,7 @@ class NewsFeedAdminService:
                         UPDATE news_feeds
                         SET source = :source, publisher = :publisher, url = :url,
                             language = :language, symbols = :symbols, zones = :zones,
+                            theme = :theme,
                             last_error = NULL, version = version + 1, updated_by = :user_id,
                             updated_at = :now
                         WHERE code = :code
@@ -254,6 +256,7 @@ def _columns(definition: FeedDefinition) -> dict[str, object]:
         "language": definition.language.value,
         "symbols": list(definition.symbols),
         "zones": [zone.value for zone in definition.zones],
+        "theme": definition.theme.value,
     }
 
 
@@ -266,7 +269,8 @@ def _to_feed(row: RowMapping) -> AdminFeed:
             url=row["url"],
             language=FeedLanguage(row["language"]),
             symbols=tuple(row["symbols"]),
-            zones=tuple(Zone(zone) for zone in row["zones"]),
+            zones=tuple(NewsZone(zone) for zone in row["zones"]),
+            theme=NewsTheme(row["theme"]),
         ),
         is_active=row["is_active"],
         last_fetched_at=row["last_fetched_at"],
