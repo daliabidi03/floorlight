@@ -5,6 +5,7 @@ import type {
   SessionState,
 } from "@/shared/lib/api/generated/market-engine";
 import type { DataKind } from "@/shared/ui/DataBadge";
+import type { GlossaryCode } from "@/shared/lib/glossary";
 
 /** Libellés des classes d'actifs, au pluriel (onglets) et au singulier (fiche). */
 export const ASSET_CLASS_LABELS: Record<AssetClass, { plural: string; singular: string }> = {
@@ -14,6 +15,14 @@ export const ASSET_CLASS_LABELS: Record<AssetClass, { plural: string; singular: 
   FOREX: { plural: "Devises", singular: "Paire de devises" },
 };
 
+/** Terme du glossaire central qui explique chaque classe d'actifs (EXT-08). */
+export const ASSET_CLASS_GLOSSARY_CODES: Record<AssetClass, GlossaryCode> = {
+  EQUITY: "equity",
+  BOND: "bond",
+  COMMODITY: "commodity",
+  FOREX: "currency-pair",
+};
+
 export const ASSET_CLASSES: AssetClass[] = ["EQUITY", "BOND", "COMMODITY", "FOREX"];
 
 /** États d'une place de cotation (docs/02 §4 : Pré-ouverture / Séance / Clôture). */
@@ -21,6 +30,13 @@ export const SESSION_STATE_LABELS: Record<SessionState, string> = {
   OPEN: "En séance",
   PRE_OPEN: "Pré-ouverture",
   CLOSED: "Fermé",
+};
+
+/** Terme du glossaire central qui explique chaque état de séance (EXT-08). */
+export const SESSION_STATE_GLOSSARY_CODES: Record<SessionState, GlossaryCode> = {
+  OPEN: "trading-session",
+  PRE_OPEN: "pre-open",
+  CLOSED: "market-closed",
 };
 
 /** Les 3 modes du moteur de marché (CLAUDE.md §5). */

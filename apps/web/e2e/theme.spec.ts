@@ -17,8 +17,15 @@ test.describe("thème enregistré dans le profil (plateforme réelle)", () => {
     await page.goto("/");
     // Avant la connexion : le thème du système
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    // Le profil peut déjà avoir un thème (exécution précédente) : il s'applique après sa lecture
+    const profileRead = page.waitForResponse(
+      (response) =>
+        response.url().endsWith("/api/v1/me/preferences") && response.request().method() === "GET",
+    );
     await signIn(page, "instructeur@floorlight.test");
+    await profileRead;
     const html = page.locator("html");
+    await expect(page.getByRole("button", { name: /Passer au thème/ })).toBeVisible();
     const toggle = page.getByRole("button", { name: /Passer au thème/ });
     const chosen = (await html.getAttribute("data-theme")) === "dark" ? "light" : "dark";
     const saved = page.waitForResponse(

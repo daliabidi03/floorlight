@@ -38,12 +38,12 @@ describe("Cotations en direct (UI-06)", () => {
 
     const card = await screen.findByRole("region", { name: "Cotation" });
     expect(await within(card).findByText("1,11306")).toBeInTheDocument();
-    expect(within(card).getByText("Clôture précédente").nextElementSibling).toHaveTextContent(
-      "1,11300",
-    );
-    expect(within(card).getByText("Volume de la séance").nextElementSibling).toHaveTextContent(
-      "non disponible",
-    );
+    expect(
+      within(card).getByText("Clôture précédente").closest("div")?.querySelector("dd"),
+    ).toHaveTextContent("1,11300");
+    expect(
+      within(card).getByText("Volume de la séance").closest("div")?.querySelector("dd"),
+    ).toHaveTextContent("non disponible");
     expect(within(card).getByText("Simulé")).toBeInTheDocument();
   });
 
@@ -75,9 +75,9 @@ describe("Cotations en direct (UI-06)", () => {
     });
 
     expect(within(card).getByText("91,30")).toHaveClass("animate-flash-down");
-    expect(within(card).getByText("Volume de la séance").nextElementSibling).toHaveTextContent(
-      "1 234 567",
-    );
+    expect(
+      within(card).getByText("Volume de la séance").closest("div")?.querySelector("dd"),
+    ).toHaveTextContent("1 234 567");
   });
 
   it("le badge de mode passe en direct quand l'administrateur change de mode", async () => {

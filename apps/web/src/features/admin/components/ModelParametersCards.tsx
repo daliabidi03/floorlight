@@ -140,7 +140,7 @@ export function ModelParametersCards() {
         {tabs.length === 0 ? (
           <EmptyState
             title="Aucun instrument actif"
-            description="Les instruments archivés ne sont plus simulés."
+            description="Les instruments archivés ne sont plus simulés : réactivez-en un dans « Données de marché et actualités »."
           />
         ) : (
           <Tabs
@@ -184,7 +184,7 @@ export function ModelParametersCards() {
           emptyState={
             <EmptyState
               title="Aucune courbe des taux"
-              description="Aucune obligation n'est simulée."
+              description="Aucune obligation n'est simulée : ajoutez-en une dans « Données de marché et actualités », sa courbe apparaîtra ici."
             />
           }
         />

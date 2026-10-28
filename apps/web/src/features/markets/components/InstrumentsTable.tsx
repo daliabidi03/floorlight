@@ -40,6 +40,7 @@ export function InstrumentsTable({
     {
       key: "instrument",
       header: "Instrument",
+      glossaryCode: "instrument",
       sortValue: (instrument) => instrument.name,
       render: (instrument) => (
         <Link
@@ -54,6 +55,7 @@ export function InstrumentsTable({
     {
       key: "price",
       header: "Dernier cours",
+      glossaryCode: "last-price",
       isNumeric: true,
       render: (instrument) => {
         const live = quotes[instrument.symbol];
@@ -70,6 +72,7 @@ export function InstrumentsTable({
     {
       key: "change",
       header: "Variation",
+      glossaryCode: "price-change",
       isNumeric: true,
       sortValue: (instrument) => Number(quotes[instrument.symbol]?.quote.changeRatio ?? 0),
       render: (instrument) => {
@@ -80,6 +83,7 @@ export function InstrumentsTable({
     {
       key: "market",
       header: "Place de cotation",
+      glossaryCode: "exchange",
       sortValue: (instrument) => marketsByCode.get(instrument.marketCode)?.name ?? "",
       render: (instrument) => {
         const market = marketsByCode.get(instrument.marketCode);
@@ -94,6 +98,7 @@ export function InstrumentsTable({
     {
       key: "currency",
       header: "Devise",
+      glossaryCode: "quote-currency",
       sortValue: (instrument) => instrument.currency,
       render: (instrument) => <span className="font-numeric">{instrument.currency}</span>,
     },

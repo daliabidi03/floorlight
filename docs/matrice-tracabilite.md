@@ -16,8 +16,8 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 22 |
-| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 13 |
+| ✅ fait et testé | 24 |
+| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 11 |
 | ⬜ à faire | 115 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
@@ -28,7 +28,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
 | **CTX-01** | Le client est un expert financier. La plateforme s'adresse à ses collaborateurs et à ses… | P2 · P12 | core-api `identity` | Admin › Utilisateurs & rôles · `POST /api/v1/admin/users` (invitation) · `POST /api/v1/auth/register` | comptes `COLLABORATOR` (invités par l'administrateur) et `CLIENT` (inscrits eux-mêmes) ; ADMIN et INSTRUCTOR réservés aux collaborateurs : `UserAccountTest`, `UserAdministrationIntegrationTest`, `UsersPage.test.tsx` | ✅ |
-| **CTX-02** | Les utilisateurs sont de nouveaux traders ou des traders professionnels | étape A · P6 | web · core-api `learning` | toute l'interface (guidée), raccourcis clavier (`Ctrl+K`) | une seule interface, guidée (étape A, 28/10/2026) : A1 fait (un seul mode) · glossaire et écrans guidés : A2, A3 | 🟨 |
+| **CTX-02** | Les utilisateurs sont de nouveaux traders ou des traders professionnels | étape A · P6 · P12 | web · core-api `learning` | toute l'interface (guidée), raccourcis clavier (`Ctrl+K`) | une seule interface, guidée (étape A, 28/10/2026) : vocabulaire simple, bulle du glossaire sur chaque terme financier, lignes « À retenir », états vides et erreurs qui disent quoi faire (voir EXT-08) ; raccourcis clavier pour les utilisateurs avancés · test avec des utilisateurs novices : P12 (UI-01) | ✅ |
 | **CTX-03** | Le simulateur permet de comprendre ET de pratiquer les opérations et les mécanismes de trading… | P6 | core-api `learning` · web | Académie ↔ bulles InfoBubble | — | ⬜ |
 | **CTX-04** | Environnement interactif permettant de simuler des opérations financières, d'analyser les… | P3–P5 · P12 | transverse (TRD, ANA, RSK, UI) | — | — | ⬜ |
 | **CTX-05** | Une composante d'intelligence artificielle améliore les capacités d'analyse, de prédiction et… | P7–P9 · P12 | transverse (IA, ST, XAI, ACT) | — | — | ⬜ |
@@ -225,7 +225,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-05** | Filtre de conformité islamique | P11 | core-api `risk` | Portefeuilles | — | ⬜ |
 | **EXT-06** | Laboratoire de courbe des taux | P11 | market-engine | Fiche actif (obligations) | — | ⬜ |
 | **EXT-07** | Audit chaîné et vérifiable | P2 | core-api `audit` | Admin › Journal d'audit | voir SEC-07 · bouton « Vérifier l'intégrité » : ligne altérée désignée et expliquée | ✅ |
-| **EXT-08** | Interface guidée et glossaire central (remplace le Mode Découverte / Pro, 28/10/2026) | P1 · étape A · P6 | web · core-api `learning` | toute l'interface · bulles « C'est quoi ? » · `GET /api/v1/glossary` (public) | étape A1 : Mode Pro, palette daltonien et panneau de préférences retirés (V7, `e2e/navigation.spec.ts`) · **étape A2 : glossaire central** (table `glossary_terms`, V8, 80 termes, exemple chiffré imposé par la base ; `GlossaryIntegrationTest`, `GatewaySecurityTest` (route publique), `glossary.test.ts` (codes de l'interface = codes du glossaire), `KpiCard.test.tsx`, `InstrumentChartCard.test.tsx`, parcours réel `e2e/markets.spec.ts`), ADR-008 · écrans guidés : étape A3 | 🟨 |
+| **EXT-08** | Interface guidée et glossaire central (remplace le Mode Découverte / Pro, 28/10/2026) | P1 · étape A · P6 | web · core-api `learning` | toute l'interface · bulles « C'est quoi ? » · `GET /api/v1/glossary` (public) | **A1** : Mode Pro, palette daltonien et panneau de préférences retirés (V7, `e2e/navigation.spec.ts`) · **A2** : glossaire central, 85 termes en 8 rubriques (V8, V9), exemple chiffré imposé par la base (`GlossaryIntegrationTest`, `GatewaySecurityTest`, `glossary.test.ts` : codes de l'interface = codes du glossaire) · **A3** : bulle sur chaque terme financier des écrans (`InfoBubble.test.tsx`, `MarketsPage.test.tsx`, `InstrumentPage.test.tsx`, `KpiCard.test.tsx`, `states.test.tsx`), états vides qui disent quoi faire, parcours réels `e2e/markets.spec.ts`, `e2e/simulation-settings.spec.ts` · captures `docs/captures/phase-4/etape-a-*.png` · ADR-008 · lien de chaque terme vers sa leçon : Phase 6 (CTX-03) | ✅ |
 | **EXT-09** | Assistant pédagogique conversationnel | P11 | ai-service (adaptateur) · core-api `learning` | Académie | — | ⬜ |
 
 ### 13. Exigences non fonctionnelles (ajouts de l'équipe)

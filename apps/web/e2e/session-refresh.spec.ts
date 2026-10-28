@@ -94,16 +94,23 @@ test.describe("rafraîchissements simultanés de la session (plateforme réelle)
     await page.goto(PROTECTED_PAGE);
     await expectSignedIn(page);
     const oldCookie = await refreshCookieOf(context);
+    let markCut: () => void = () => undefined;
+    const cut = new Promise<void>((resolve) => {
+      markCut = resolve;
+    });
     await page.route(
       REFRESH_URL,
       async (route) => {
         await route.fetch(); // le serveur fait la rotation…
         await context.addCookies([oldCookie]); // …le navigateur garde l'ancien cookie…
         await route.abort("aborted"); // …et ne reçoit jamais la réponse
+        markCut();
       },
       { times: 1 },
     );
     await page.reload();
+    // La coupure est terminée avant le rechargement suivant : aucune course entre les deux
+    await cut;
     await expect(page.getByRole("heading", { level: 1, name: "Marchés" })).toBeHidden();
 
     const replay = page.waitForResponse((response) =>

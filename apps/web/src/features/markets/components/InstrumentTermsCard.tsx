@@ -1,41 +1,60 @@
 import type { InstrumentDetail } from "@/shared/lib/api/generated/market-engine";
 import { formatDate, formatNumber, formatRate } from "@/shared/i18n/format";
+import type { GlossaryCode } from "@/shared/lib/glossary";
 import { Card } from "@/shared/ui/Card";
+import { TermLabel } from "@/shared/ui/TermLabel";
 
 interface Term {
   label: string;
+  /** Terme du glossaire central qui l'explique (EXT-08). */
+  code: GlossaryCode;
   value: string;
 }
 
 /** Caractéristiques propres à la classe d'actif, lues dans la fiche envoyée par le serveur. */
 function termsOf(instrument: InstrumentDetail): Term[] {
   const common: Term[] = [
-    { label: "Devise de cotation", value: instrument.currency },
-    { label: "Pas de cotation", value: instrument.tickSize },
+    { label: "Devise de cotation", code: "quote-currency", value: instrument.currency },
+    { label: "Pas de cotation", code: "tick-size", value: instrument.tickSize },
   ];
   if (instrument.equity !== null) {
-    return [{ label: "Secteur", value: instrument.equity.sector }, ...common];
+    return [{ label: "Secteur", code: "sector", value: instrument.equity.sector }, ...common];
   }
   if (instrument.bond !== null) {
     const bond = instrument.bond;
     return [
-      { label: "Émetteur", value: bond.issuer },
-      { label: "Coupon annuel", value: formatRate(bond.couponRate) },
-      { label: "Échéance", value: formatDate(bond.maturityDate) },
-      { label: "Coupons par an", value: String(bond.couponFrequency) },
-      { label: "Prix exprimé pour un nominal de", value: formatNumber(bond.faceValue, 0) },
+      { label: "Émetteur", code: "issuer", value: bond.issuer },
+      { label: "Coupon annuel", code: "coupon", value: formatRate(bond.couponRate) },
+      { label: "Échéance", code: "maturity", value: formatDate(bond.maturityDate) },
+      { label: "Coupons par an", code: "coupon-frequency", value: String(bond.couponFrequency) },
+      {
+        label: "Prix exprimé pour un nominal de",
+        code: "par-value",
+        value: formatNumber(bond.faceValue, 0),
+      },
       ...common,
     ];
   }
   if (instrument.currencyPair !== null) {
     return [
-      { label: "Devise de base", value: instrument.currencyPair.baseCurrency },
-      { label: "Devise de cotation", value: instrument.currencyPair.quoteCurrency },
-      { label: "Pas de cotation", value: instrument.tickSize },
+      {
+        label: "Devise de base",
+        code: "currency-pair",
+        value: instrument.currencyPair.baseCurrency,
+      },
+      {
+        label: "Devise de cotation",
+        code: "quote-currency",
+        value: instrument.currencyPair.quoteCurrency,
+      },
+      { label: "Pas de cotation", code: "tick-size", value: instrument.tickSize },
     ];
   }
   if (instrument.commodity !== null) {
-    return [{ label: "Unité", value: instrument.commodity.unit }, ...common];
+    return [
+      { label: "Unité", code: "commodity-unit", value: instrument.commodity.unit },
+      ...common,
+    ];
   }
   return common;
 }
@@ -47,7 +66,9 @@ export function InstrumentTermsCard({ instrument }: { instrument: InstrumentDeta
       <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
         {termsOf(instrument).map((term) => (
           <div key={term.label} className="flex min-w-0 flex-col">
-            <dt className="text-sm text-text-muted">{term.label}</dt>
+            <dt className="text-sm text-text-muted">
+              <TermLabel label={term.label} code={term.code} />
+            </dt>
             <dd className="font-numeric text-text">{term.value}</dd>
           </div>
         ))}

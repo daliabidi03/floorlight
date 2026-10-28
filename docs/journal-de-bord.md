@@ -7,7 +7,7 @@
 
 ## 28/10/2026 — Étape A : interface simplifiée et toujours guidée
 
-Décision de l'utilisateur : supprimer le panneau de préférences (thème, couleurs gain / perte, mode) ; un bouton de thème, une seule palette, un seul mode, guidé ; un glossaire central. Trois tranches : A1 (thème, palette, mode), A2 (glossaire), A3 (écrans guidés).
+Décision de l'utilisateur : supprimer le panneau de préférences (thème, couleurs gain / perte, mode) ; un bouton de thème, une seule palette, un seul mode, guidé ; un glossaire central. Trois tranches : A1 (thème, palette, mode), A2 (glossaire), A3 (écrans guidés). **Étape A terminée.**
 
 ### Fait — tranche A1 : un bouton de thème, une seule palette, un seul mode
 
@@ -28,6 +28,23 @@ Décision de l'utilisateur : supprimer le panneau de préférences (thème, coul
 - **Garde-fou** : `glossary.test.ts` vérifie que les codes connus de l'interface sont exactement ceux du glossaire ; le glossaire réel est exporté par `task api:export` pour les tests.
 - **Vérifié** : `GlossaryIntegrationTest`, `GatewaySecurityTest`, tests de l'interface (319, avec 2 processus, voir ci-dessous), 74 parcours d'interface, 47 parcours réels (bulles du RSI, de l'inflation et du PER lues dans le vrai glossaire).
 - **Constaté** : pendant cette tranche, un autre projet de l'utilisateur (`mytrainia`) faisait tourner une douzaine de processus de test : charge de la machine entre 40 et 126. Six tests de l'interface sans lien avec le glossaire (délai d'attente de 1 s) échouaient alors en parallèle complet, **avant comme après** la modification (vérifié en remettant le code d'avant). Ils passent tous avec 2 processus ; la CI, sur une machine non partagée, fait foi.
+
+### Fait — tranche A3 : écrans guidés
+
+- **Glossaire** : 5 termes de plus (migration `V9` : mode des données, devise de référence, historique réel, prix calculé, contenu pédagogique), soit 85.
+- **Une bulle sur chaque terme financier affiché** :
+  - Marchés : en-têtes du tableau, mode des données ;
+  - fiche actif : classe d'actifs, place, état de séance, cotation (dernier cours, variation, ouverture, plus haut, plus bas, clôture précédente, volume), caractéristiques, horaires, unité de temps et chandeliers, obligation (coupon, échéance, prix pour 100, perspective de la note), offre et demande des matières premières ;
+  - Paramètres de simulation : mode, date de départ et vitesse du rejeu ;
+  - journal d'audit (empreinte) ;
+  - profil (devise de référence).
+- **Composants partagés** : `TermLabel` (libellé + bulle), bulle facultative dans les en-têtes de `DataTable` (à côté du bouton de tri, jamais dedans) et dans `TextField` / `SelectField` (à côté du libellé). Les badges de données prennent leur définition au survol dans le glossaire.
+- **États vides** qui disent quoi faire : journal d'audit, sources, paramètres des modèles, écrans pas encore construits (« Voir les marchés » au lieu d'un renvoi vers `PROMPTS.md`).
+- **Vérifié** : `InfoBubble.test.tsx` (définition, exemple, précision de l'écran ; glossaire injoignable), `MarketsPage.test.tsx` et `InstrumentPage.test.tsx` (chaque en-tête, chaque caractéristique a sa bulle), 74 parcours d'interface, parcours réels ; captures `docs/captures/phase-4/etape-a-*.png`, console vide.
+- **Corrigé au passage** :
+  - dans les parcours réels, `getByLabel("Date de départ")` trouvait aussi la nouvelle bulle (« C'est quoi : Date de départ ? ») ; recherches rendues exactes ;
+  - deux courses dans mes parcours de l'étape 1 et de A1, révélées par l'exécution en parallèle : le parcours du thème lisait le thème affiché avant que le profil soit appliqué (il attend maintenant sa lecture) ; celui du rafraîchissement coupé pouvait recharger avant la fin de la coupure simulée (il l'attend). 3 exécutions vertes de ces parcours, puis 2 de la suite complète (47).
+- **Matrice** : CTX-02 et EXT-08 ✅ ; ✅ 24, 🟨 11, ⬜ 115, ⏸ 3.
 
 ---
 

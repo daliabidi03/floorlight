@@ -1,6 +1,9 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { stubPlatform } from "@/test/fake-api";
+import { renderWithQueryClient } from "@/test/render";
 
 import { Button } from "./Button";
 import { DataBadge } from "./DataBadge";
@@ -47,6 +50,22 @@ describe("ErrorState", () => {
 });
 
 describe("DataBadge", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("donne au survol la définition du glossaire central", async () => {
+    stubPlatform({});
+    renderWithQueryClient(<DataBadge kind="simulated" />);
+
+    await waitFor(() => {
+      expect(screen.getByText("Simulé").closest("span")).toHaveAttribute(
+        "title",
+        expect.stringMatching(/^Prix calculé par le moteur de Floorlight/) as string,
+      );
+    });
+  });
+
   it.each([
     ["simulated", "Simulé"],
     ["synthetic", "Synthétique"],
@@ -55,7 +74,7 @@ describe("DataBadge", () => {
     ["historical", "Historique réel"],
     ["computed", "Calculé"],
   ] as const)("signale les données de type %s par « %s »", (kind, label) => {
-    render(<DataBadge kind={kind} />);
+    renderWithQueryClient(<DataBadge kind={kind} />);
 
     expect(screen.getByText(label)).toBeInTheDocument();
   });

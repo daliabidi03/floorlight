@@ -6,9 +6,16 @@ import { toProblem } from "@/shared/lib/api/problem";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { InfoBubble } from "@/shared/ui/InfoBubble";
+import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { useInstrumentSheet } from "../hooks/useInstrumentSheet";
-import { ASSET_CLASS_LABELS } from "../utils/labels";
+import {
+  ASSET_CLASS_GLOSSARY_CODES,
+  ASSET_CLASS_LABELS,
+  SESSION_STATE_GLOSSARY_CODES,
+  SESSION_STATE_LABELS,
+} from "../utils/labels";
 import { InstrumentChartCard } from "./InstrumentChartCard";
 import { InstrumentFundamentalsCard } from "./InstrumentFundamentalsCard";
 import { NewsCard } from "./NewsCard";
@@ -71,9 +78,13 @@ export function InstrumentPage() {
       {sheet.instrument !== null && (
         <>
           <header className="flex flex-col gap-2">
-            <p className="text-sm text-text-muted">
-              {ASSET_CLASS_LABELS[sheet.instrument.assetClass].singular} ·{" "}
-              {sheet.instrument.market.name}
+            <p className="flex flex-wrap items-center gap-x-1 text-sm text-text-muted">
+              <TermLabel
+                label={ASSET_CLASS_LABELS[sheet.instrument.assetClass].singular}
+                code={ASSET_CLASS_GLOSSARY_CODES[sheet.instrument.assetClass]}
+              />
+              ·
+              <TermLabel label={sheet.instrument.market.name} code="exchange" />
             </p>
             <h1 className="flex flex-wrap items-baseline gap-3 text-2xl">
               {sheet.instrument.name}
@@ -81,7 +92,13 @@ export function InstrumentPage() {
                 {sheet.instrument.symbol}
               </span>
             </h1>
-            <SessionStateBadge state={sheet.instrument.market.sessionState} />
+            <span className="inline-flex items-center gap-1">
+              <SessionStateBadge state={sheet.instrument.market.sessionState} />
+              <InfoBubble
+                code={SESSION_STATE_GLOSSARY_CODES[sheet.instrument.market.sessionState]}
+                label={SESSION_STATE_LABELS[sheet.instrument.market.sessionState]}
+              />
+            </span>
           </header>
           <InstrumentQuoteCard instrument={sheet.instrument} />
           <InstrumentChartCard instrument={sheet.instrument} />

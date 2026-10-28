@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
@@ -41,9 +41,26 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
       await screen.findByRole("heading", { level: 1, name: /Trésor US 4,25 % 2035/ }),
     ).toBeInTheDocument();
     expect(screen.getByText("Trésor des États-Unis")).toBeInTheDocument();
-    expect(screen.getByText("Coupon annuel").nextElementSibling).toHaveTextContent(/^4,25\s%$/);
-    expect(screen.getByText("Échéance").nextElementSibling).toHaveTextContent("15/11/2035");
+    expect(screen.getByText("Coupon annuel").closest("div")?.querySelector("dd")).toHaveTextContent(
+      /^4,25\s%$/,
+    );
+    expect(screen.getByText("Échéance").closest("div")?.querySelector("dd")).toHaveTextContent(
+      "15/11/2035",
+    );
     expect(screen.getByText(/Émission type/)).toBeInTheDocument();
+  });
+
+  it("explique chaque caractéristique par une bulle du glossaire central (EXT-08)", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([TREASURY_2035]) });
+    renderAppAt("/markets/UST-2035");
+
+    const terms = await screen.findByRole("region", { name: "Caractéristiques" });
+    const labels = within(terms).getAllByRole("term");
+    expect(labels.length).toBeGreaterThanOrEqual(6);
+    for (const label of labels) {
+      expect(within(label).getByRole("button", { name: /^C'est quoi : .+ \?$/ })).toBeVisible();
+    }
+    expect(screen.getByRole("button", { name: "C'est quoi : Obligation ?" })).toBeVisible();
   });
 
   it("donne les horaires de séance en heure locale et le prochain changement dans le fuseau de l'utilisateur", async () => {

@@ -32,6 +32,7 @@ export function PreferencesCard() {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <SelectField
           label="Devise de référence"
+          glossaryCode="reference-currency"
           value={preferences.referenceCurrency}
           onChange={(event) => {
             preferences.setReferenceCurrency(event.target.value as ReferenceCurrency);

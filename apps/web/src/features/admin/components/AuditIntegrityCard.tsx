@@ -11,6 +11,7 @@ import type { UseMutationResult } from "@tanstack/react-query";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { Notice } from "@/shared/ui/Notice";
 
 type Verification = UseMutationResult<verifyAuditLogResponse, unknown, void>;
@@ -30,7 +31,8 @@ function ResultNotice({
       <Notice tone="success" title="Journal intact">
         <p>{result.explanation}</p>
         <p className="mt-1 text-xs text-text-muted">
-          Vérifié le {verifiedAt}. Dernière empreinte :{" "}
+          Vérifié le {verifiedAt}. Dernière empreinte{" "}
+          <InfoBubble code="audit-fingerprint" label="Empreinte" /> :{" "}
           <span className="font-numeric break-all">{result.lastHash}</span> — notez-la : la
           prochaine vérification doit la retrouver dans la chaîne.
         </p>

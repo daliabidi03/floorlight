@@ -78,6 +78,13 @@
       "category": "DATA"
     },
     {
+      "code": "educational-content",
+      "term": "Contenu pédagogique",
+      "definition": "Texte rédigé pour expliquer, et non donnée de marché : il ne change pas avec les prix.",
+      "example": "Les 4 facteurs qui font bouger le prix du pétrole, avec la publication à suivre pour chacun.",
+      "category": "DATA"
+    },
+    {
       "code": "coupon",
       "term": "Coupon",
       "definition": "Intérêt versé par une obligation, en pourcentage de sa valeur nominale (le montant prêté).",
@@ -124,6 +131,13 @@
       "term": "Devise de cotation",
       "definition": "Monnaie dans laquelle le prix d'un instrument est donné.",
       "example": "Airbus est cotée en EUR : à 190 EUR l'action, 5 actions coûtent 950 EUR.",
+      "category": "MARKETS"
+    },
+    {
+      "code": "reference-currency",
+      "term": "Devise de référence",
+      "definition": "Monnaie dans laquelle vos montants sont additionnés et comparés : un portefeuille en USD affiche sa valeur totale en dollars, même s'il contient des actions cotées en euros.",
+      "example": "10 actions Airbus à 190 EUR, avec 1 EUR = 1,08 USD : 2 052 USD dans un portefeuille en USD.",
       "category": "MARKETS"
     },
     {
@@ -204,6 +218,13 @@
       "category": "SIMULATION"
     },
     {
+      "code": "historical-data",
+      "term": "Historique réel",
+      "definition": "Cours réels du passé, importés d'une source citée avec sa licence et sa date de récupération.",
+      "example": "Clôtures journalières de Coca-Cola depuis le 03/01/2007, récupérées sur Yahoo Finance le 27/10/2026.",
+      "category": "DATA"
+    },
+    {
       "code": "synthetic-history",
       "term": "Historique synthétique",
       "definition": "Passé reconstruit par calcul quand aucun historique réel n'est importé ; il est toujours étiqueté comme tel.",
@@ -258,6 +279,13 @@
       "definition": "Produit de base échangé en grande quantité : pétrole, gaz, métaux, produits agricoles. Son prix dépend de l'offre, de la demande et des stocks.",
       "example": "Un baril de pétrole WTI à 70 USD : 100 barils valent 7 000 USD.",
       "category": "MARKETS"
+    },
+    {
+      "code": "data-mode",
+      "term": "Mode des données",
+      "definition": "D'où viennent les prix affichés : Simulé (calculés par le moteur), Rejeu historique (vrais prix du passé rejoués) ou Réel différé (vrais cours, avec un retard). Le mode est toujours affiché en haut de l'écran.",
+      "example": "En Réel différé, Coca-Cola affiche son vrai cours de 21:00, reçu 15 minutes plus tard.",
+      "category": "DATA"
     },
     {
       "code": "ema",
@@ -363,6 +391,13 @@
       "definition": "Moment avant la séance où la place reçoit les ordres sans les exécuter ; le premier cours de la séance en sort.",
       "example": "Euronext Paris : pré-ouverture de 7:15 à 9:00, puis ouverture de la séance à 9:00.",
       "category": "MARKETS"
+    },
+    {
+      "code": "computed-price",
+      "term": "Prix calculé",
+      "definition": "Prix obtenu par une formule à partir de données réelles, quand aucun cours n'est publié : par exemple le prix d'une obligation, calculé sur la courbe des taux réelle du jour.",
+      "example": "Une obligation à 4 % sur 10 ans, actualisée au taux de 4,5 % de la courbe : prix d'environ 96,0.",
+      "category": "DATA"
     },
     {
       "code": "long-term-price",

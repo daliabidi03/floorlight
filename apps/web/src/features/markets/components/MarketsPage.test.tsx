@@ -29,6 +29,24 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     expect(cocaCola.closest("tr")).toHaveTextContent("En séance");
   });
 
+  it("explique chaque colonne par une bulle du glossaire central (EXT-08)", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
+    renderAppAt("/markets");
+
+    const table = await screen.findByRole("table", { name: "Tous les instruments" });
+    for (const header of [
+      "Instrument",
+      "Dernier cours",
+      "Variation",
+      "Place de cotation",
+      "Devise",
+    ]) {
+      expect(within(table).getByRole("button", { name: `C'est quoi : ${header} ?` })).toBeVisible();
+    }
+    await userEvent.click(within(table).getByRole("button", { name: "C'est quoi : Variation ?" }));
+    expect(await screen.findByText(/Écart entre le dernier cours et la clôture/)).toBeVisible();
+  });
+
   it("range les instruments par classe d'actif dans des onglets", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
     renderAppAt("/markets");

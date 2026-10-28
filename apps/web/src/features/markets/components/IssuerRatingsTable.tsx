@@ -37,7 +37,10 @@ export function IssuerRatingsTable({
               </span>
             </th>
             <th scope="col" className={`${HEADER} text-left`}>
-              Perspective
+              <span className="inline-flex items-center gap-1">
+                Perspective
+                <InfoBubble code="rating-outlook" label="Perspective" />
+              </span>
             </th>
             <th scope="col" className={`${HEADER} text-left`}>
               Dernière décision

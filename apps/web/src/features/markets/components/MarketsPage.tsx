@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { toProblem } from "@/shared/lib/api/problem";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TextField } from "@/shared/ui/TextField";
 
@@ -54,6 +55,7 @@ export function MarketsPage() {
         {status !== null && (
           <p className="flex items-center gap-2 text-sm text-text-muted">
             Prix en direct <DataModeBadge status={status} />
+            <InfoBubble code="data-mode" label="Mode des données" />
           </p>
         )}
       </div>

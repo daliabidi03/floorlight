@@ -1,5 +1,6 @@
 import { CalendarClock } from "lucide-react";
 
+import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { EmptyState } from "@/shared/ui/EmptyState";
 
 import type { Screen } from "./navigation";
@@ -28,7 +29,12 @@ export function PlannedScreen({ screen }: { screen: Screen }) {
       <EmptyState
         icon={<CalendarClock size={32} aria-hidden="true" />}
         title={`Écran prévu en Phase ${screen.phase}`}
-        description="Cet écran sera construit selon le plan de PROMPTS.md. Le calendrier est dans docs/planning.md."
+        description="Cet écran n'est pas encore ouvert : il arrive dans une prochaine étape du projet. En attendant, suivez les marchés en direct."
+        action={
+          <ButtonLink to="/markets" variant="secondary">
+            Voir les marchés
+          </ButtonLink>
+        }
       />
     </div>
   );

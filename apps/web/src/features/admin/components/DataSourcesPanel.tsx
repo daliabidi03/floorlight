@@ -92,7 +92,12 @@ export function DataSourcesPanel() {
         rows={sources}
         getRowId={(source) => source.code}
         pageSize={PAGE_SIZE}
-        emptyState={<EmptyState title="Aucune source" description="Aucune donnée n'est citée." />}
+        emptyState={
+          <EmptyState
+            title="Aucune source"
+            description="Les sources apparaissent avec le premier import ou la première collecte de données (task data:import)."
+          />
+        }
       />
     </Card>
   );

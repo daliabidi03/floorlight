@@ -1,9 +1,14 @@
 import { type InputHTMLAttributes, type Ref, useId } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
+import type { GlossaryCode } from "@/shared/lib/glossary";
+
+import { InfoBubble } from "./InfoBubble";
 
 export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
+  /** Terme financier du libellé : bulle « C'est quoi ? » à côté (EXT-08). */
+  glossaryCode?: GlossaryCode;
   /** Aide affichée sous le champ (ex. « 12 caractères au moins »). */
   hint?: string;
   /** Message d'erreur : le champ est alors marqué invalide et l'erreur annoncée. */
@@ -16,7 +21,15 @@ export const FIELD_CLASSES =
   "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
 
 /** Champ de saisie avec libellé, aide et erreur reliés au champ pour les lecteurs d'écran (docs/02 §8). */
-export function TextField({ label, hint, error, className, ref, ...inputProps }: TextFieldProps) {
+export function TextField({
+  label,
+  glossaryCode,
+  hint,
+  error,
+  className,
+  ref,
+  ...inputProps
+}: TextFieldProps) {
   const id = useId();
   const hintId = `${id}-aide`;
   const errorId = `${id}-erreur`;
@@ -25,9 +38,12 @@ export function TextField({ label, hint, error, className, ref, ...inputProps }:
     .join(" ");
   return (
     <div className={classNames("flex flex-col gap-1", className)}>
-      <label htmlFor={id} className="text-sm font-medium text-text">
-        {label}
-      </label>
+      <span className="inline-flex items-center gap-1">
+        <label htmlFor={id} className="text-sm font-medium text-text">
+          {label}
+        </label>
+        {glossaryCode !== undefined && <InfoBubble code={glossaryCode} label={label} />}
+      </span>
       <input
         id={id}
         ref={ref}

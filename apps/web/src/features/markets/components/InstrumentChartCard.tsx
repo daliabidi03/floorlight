@@ -8,6 +8,7 @@ import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Notice } from "@/shared/ui/Notice";
+import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
@@ -68,25 +69,31 @@ export function InstrumentChartCard({ instrument }: { instrument: InstrumentDeta
       }
     >
       <div className="mb-3 flex flex-wrap items-center gap-3">
-        <SegmentedControl
-          label="Unité de temps"
-          value={timeframe}
-          options={TIMEFRAMES.map((item) => ({
-            value: item.value,
-            label: item.label,
-            accessibleName: item.name,
-          }))}
-          onChange={(next) => {
-            setTimeframe(next);
-            setVisibleRange(null);
-          }}
-        />
-        <SegmentedControl
-          label="Type de graphique"
-          value={chartType}
-          options={CHART_TYPES}
-          onChange={setChartType}
-        />
+        <span className="inline-flex items-center gap-1">
+          <SegmentedControl
+            label="Unité de temps"
+            value={timeframe}
+            options={TIMEFRAMES.map((item) => ({
+              value: item.value,
+              label: item.label,
+              accessibleName: item.name,
+            }))}
+            onChange={(next) => {
+              setTimeframe(next);
+              setVisibleRange(null);
+            }}
+          />
+          <InfoBubble code="timeframe" label="Unité de temps" />
+        </span>
+        <span className="inline-flex items-center gap-1">
+          <SegmentedControl
+            label="Type de graphique"
+            value={chartType}
+            options={CHART_TYPES}
+            onChange={setChartType}
+          />
+          <InfoBubble code="candlestick" label="Chandeliers" />
+        </span>
         <IndicatorPicker selected={specs} onChange={setSpecs} />
       </div>
       <IndicatorLegend

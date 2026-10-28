@@ -3,12 +3,16 @@ import { type ReactNode, useMemo, useState } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
 import { downloadCsv, toCsv } from "@/shared/lib/csv";
+import type { GlossaryCode } from "@/shared/lib/glossary";
 
 import { Button } from "./Button";
+import { InfoBubble } from "./InfoBubble";
 
 export interface DataTableColumn<Row> {
   key: string;
   header: string;
+  /** Terme financier de l'en-tête : bulle « C'est quoi ? » à côté (EXT-08). */
+  glossaryCode?: GlossaryCode;
   /** Chiffres : alignés à droite, en police mono (docs/02 §6, règle 7). */
   isNumeric?: boolean;
   render: (row: Row) => ReactNode;
@@ -121,20 +125,25 @@ export function DataTable<Row>({
                       column.isNumeric === true ? "text-right" : "text-left",
                     )}
                   >
-                    {column.sortValue === undefined ? (
-                      column.header
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          toggleSort(column.key);
-                        }}
-                        className="inline-flex min-h-10 items-center gap-1 hover:text-text"
-                      >
-                        {column.header}
-                        <SortIcon direction={direction} />
-                      </button>
-                    )}
+                    <span className="inline-flex items-center gap-1">
+                      {column.sortValue === undefined ? (
+                        column.header
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            toggleSort(column.key);
+                          }}
+                          className="inline-flex min-h-10 items-center gap-1 hover:text-text"
+                        >
+                          {column.header}
+                          <SortIcon direction={direction} />
+                        </button>
+                      )}
+                      {column.glossaryCode !== undefined && (
+                        <InfoBubble code={column.glossaryCode} label={column.header} />
+                      )}
+                    </span>
                   </th>
                 );
               })}

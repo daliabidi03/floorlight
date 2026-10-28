@@ -31,6 +31,7 @@ export const GLOSSARY_CODES = [
   "sector",
   "candlestick",
   "timeframe",
+  "reference-currency",
   // Analyse technique
   "sma",
   "ema",
@@ -94,6 +95,10 @@ export const GLOSSARY_CODES = [
   "official-statistic",
   "published-accounts",
   "audit-fingerprint",
+  "data-mode",
+  "historical-data",
+  "computed-price",
+  "educational-content",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

@@ -46,14 +46,16 @@ export function BondFundamentals({ terms, bond, timezone }: BondFundamentalsProp
             ? {}
             : { badge: <DataBadge kind={DATA_KIND_OF_PRICE[price.source]} /> })}
         />
-        <KpiCard label="Coupon annuel" value={formatRate(terms.couponRate)} />
+        <KpiCard label="Coupon annuel" value={formatRate(terms.couponRate)} glossaryCode="coupon" />
         <KpiCard
           label={`Échéance, dans ${formatNumber(bond.yearsToMaturity, 1)} ans`}
           value={formatDate(terms.maturityDate)}
+          glossaryCode="maturity"
         />
         <KpiCard
           label="Prix (pour 100)"
           value={price === null ? "—" : formatNumber(price.value, 3)}
+          glossaryCode="par-value"
         />
       </div>
       {price === null ? (

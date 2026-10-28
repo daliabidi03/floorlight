@@ -36,8 +36,8 @@ test.describe("paramètres de simulation sur la plateforme démarrée", () => {
 
     // Rejeu historique à la vitesse maximale, depuis la première date proposée
     await page.getByRole("radio", { name: /Rejeu historique/ }).check();
-    await expect(page.getByLabel("Date de départ")).not.toHaveValue("");
-    await page.getByLabel("Vitesse du rejeu").fill("1000");
+    await expect(page.getByLabel("Date de départ", { exact: true })).not.toHaveValue("");
+    await page.getByLabel("Vitesse du rejeu", { exact: true }).fill("1000");
     await page.getByRole("button", { name: "Appliquer" }).click();
 
     const clock = page.getByRole("group", { name: "Horloge de séance" });

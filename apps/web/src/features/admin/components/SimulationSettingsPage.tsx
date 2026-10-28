@@ -12,6 +12,7 @@ import { formatDate, formatDateTime } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Button } from "@/shared/ui/Button";
+import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -102,7 +103,12 @@ function SettingsForm({ settings }: { settings: EngineSettingsResponse }) {
   return (
     <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-5">
       <fieldset className="flex flex-col gap-3">
-        <legend className="mb-2 text-sm font-medium text-text">Mode des données</legend>
+        <legend className="mb-2 text-sm font-medium text-text">
+          <span className="inline-flex items-center gap-1">
+            Mode des données
+            <InfoBubble code="data-mode" label="Mode des données" />
+          </span>
+        </legend>
         {(["SIMULATED", "HISTORICAL_REPLAY", "REAL_DELAYED"] as const).map((option) => {
           const isAvailable = settings.availableModes.includes(option);
           return (
@@ -129,6 +135,7 @@ function SettingsForm({ settings }: { settings: EngineSettingsResponse }) {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <TextField
             label="Date de départ"
+            glossaryCode="historical-replay"
             type="date"
             min={settings.replayAvailableFrom ?? undefined}
             max={settings.replayAvailableTo ?? undefined}
@@ -142,6 +149,7 @@ function SettingsForm({ settings }: { settings: EngineSettingsResponse }) {
           />
           <TextField
             label="Vitesse du rejeu"
+            glossaryCode="replay-speed"
             type="number"
             inputMode="numeric"
             min={MIN_SPEED}

@@ -37,7 +37,7 @@ export function AuditLogTable({ entries }: { entries: AuditLogEntryResponse[] })
       emptyState={
         <EmptyState
           title="Aucune ligne"
-          description="Aucune opération ne correspond à ces filtres."
+          description="Aucune opération ne correspond à ces filtres : élargissez la période ou retirez un filtre."
         />
       }
       columns={[

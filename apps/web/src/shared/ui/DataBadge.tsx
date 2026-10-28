@@ -10,6 +10,8 @@ import {
   Sparkles,
 } from "lucide-react";
 
+import { type GlossaryCode, useGlossaryTerm } from "@/shared/lib/glossary";
+
 export type DataKind =
   | "simulated"
   | "synthetic"
@@ -21,62 +23,66 @@ export type DataKind =
   | "reported"
   | "editorial";
 
-const LABELS: Record<DataKind, { label: string; title: string; Icon: typeof Clock }> = {
-  simulated: {
-    label: "Simulé",
-    title: "Données produites par un modèle mathématique, pas par un marché réel.",
-    Icon: FlaskConical,
-  },
-  synthetic: {
-    label: "Synthétique",
-    title: "Données fabriquées pour l'apprentissage, calibrées sur des données réelles.",
-    Icon: Sparkles,
-  },
-  replay: {
-    label: "Rejeu",
-    title: "Données historiques réelles rejouées en accéléré.",
-    Icon: History,
-  },
-  "real-delayed": {
-    label: "Réel différé",
-    title: "Données réelles, avec le délai imposé par le fournisseur gratuit.",
-    Icon: Clock,
-  },
-  historical: {
-    label: "Historique réel",
-    title: "Cours réels du passé ; la source et la date de récupération sont citées.",
-    Icon: Database,
-  },
-  computed: {
-    label: "Calculé",
-    title: "Prix calculé par un modèle à partir de données réelles (courbe des taux du jour).",
-    Icon: Calculator,
-  },
-  official: {
-    label: "Statistique officielle",
-    title:
-      "Chiffre publié par une banque centrale ou un organisme international ; la source et la date de récupération sont citées.",
-    Icon: Landmark,
-  },
-  reported: {
-    label: "Comptes publiés",
-    title:
-      "Chiffres des rapports annuels déposés par la société auprès de son régulateur ; le rapport est cité.",
-    Icon: FileText,
-  },
-  editorial: {
-    label: "Contenu pédagogique",
-    title: "Rédigé pour l'apprentissage ; chaque point renvoie à sa publication de référence.",
-    Icon: BookOpen,
-  },
-};
+/** Libellé court, terme du glossaire central qui l'explique (EXT-08), icône. */
+const LABELS: Record<DataKind, { label: string; glossaryCode: GlossaryCode; Icon: typeof Clock }> =
+  {
+    simulated: {
+      label: "Simulé",
+      glossaryCode: "simulated-price",
+      Icon: FlaskConical,
+    },
+    synthetic: {
+      label: "Synthétique",
+      glossaryCode: "synthetic-history",
+      Icon: Sparkles,
+    },
+    replay: {
+      label: "Rejeu",
+      glossaryCode: "historical-replay",
+      Icon: History,
+    },
+    "real-delayed": {
+      label: "Réel différé",
+      glossaryCode: "real-delayed",
+      Icon: Clock,
+    },
+    historical: {
+      label: "Historique réel",
+      glossaryCode: "historical-data",
+      Icon: Database,
+    },
+    computed: {
+      label: "Calculé",
+      glossaryCode: "computed-price",
+      Icon: Calculator,
+    },
+    official: {
+      label: "Statistique officielle",
+      glossaryCode: "official-statistic",
+      Icon: Landmark,
+    },
+    reported: {
+      label: "Comptes publiés",
+      glossaryCode: "published-accounts",
+      Icon: FileText,
+    },
+    editorial: {
+      label: "Contenu pédagogique",
+      glossaryCode: "educational-content",
+      Icon: BookOpen,
+    },
+  };
 
-/** Badge de données (règle d'or 6) : toute donnée simulée ou synthétique est signalée. */
+/**
+ * Badge de données (règle d'or 6) : toute donnée simulée ou synthétique est signalée. Au survol,
+ * la définition du glossaire central ; la bulle « Mode des données » de l'écran l'explique aussi.
+ */
 export function DataBadge({ kind }: { kind: DataKind }) {
-  const { label, title, Icon } = LABELS[kind];
+  const { label, glossaryCode, Icon } = LABELS[kind];
+  const { term } = useGlossaryTerm(glossaryCode);
   return (
     <span
-      title={title}
+      title={term?.definition ?? label}
       className="inline-flex items-center gap-1 rounded-field border border-info px-2 py-0.5 text-xs font-medium text-info-text"
     >
       <Icon size={12} aria-hidden="true" />

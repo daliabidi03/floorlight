@@ -1,7 +1,10 @@
 import type { InstrumentDetail } from "@/shared/lib/api/generated/market-engine";
 import { formatNumber, formatTime } from "@/shared/i18n/format";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import type { GlossaryCode } from "@/shared/lib/glossary";
 import { Card } from "@/shared/ui/Card";
+import { InfoBubble } from "@/shared/ui/InfoBubble";
+import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { useLiveQuotes } from "../hooks/useLiveQuotes";
 import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
@@ -30,13 +33,18 @@ export function InstrumentQuoteCard({ instrument }: { instrument: InstrumentDeta
   }
 
   const quote = live.quote;
-  const figures = [
-    { label: "Ouverture", value: formatPrice(quote.open, instrument.tickSize) },
-    { label: "Plus haut", value: formatPrice(quote.high, instrument.tickSize) },
-    { label: "Plus bas", value: formatPrice(quote.low, instrument.tickSize) },
-    { label: "Clôture précédente", value: formatPrice(quote.previousClose, instrument.tickSize) },
+  const figures: { label: string; code: GlossaryCode; value: string }[] = [
+    { label: "Ouverture", code: "open-price", value: formatPrice(quote.open, instrument.tickSize) },
+    { label: "Plus haut", code: "day-high", value: formatPrice(quote.high, instrument.tickSize) },
+    { label: "Plus bas", code: "day-low", value: formatPrice(quote.low, instrument.tickSize) },
+    {
+      label: "Clôture précédente",
+      code: "previous-close",
+      value: formatPrice(quote.previousClose, instrument.tickSize),
+    },
     {
       label: "Volume de la séance",
+      code: "volume",
       value: quote.volume > 0 ? formatNumber(quote.volume, 0) : "non disponible",
     },
   ];
@@ -45,9 +53,18 @@ export function InstrumentQuoteCard({ instrument }: { instrument: InstrumentDeta
     <Card
       title="Cotation"
       actions={
-        status === null ? undefined : <DataModeBadge status={status} source={quote.source} />
+        status === null ? undefined : (
+          <span className="inline-flex items-center gap-1">
+            <DataModeBadge status={status} source={quote.source} />
+            <InfoBubble code="data-mode" label="Mode des données" />
+          </span>
+        )
       }
     >
+      <p className="flex flex-wrap items-center gap-x-4 text-sm text-text-muted">
+        <TermLabel label="Dernier cours" code="last-price" />
+        <TermLabel label="Variation depuis la clôture précédente" code="price-change" />
+      </p>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
         <p className="text-2xl text-text" aria-live="off">
           <LivePrice live={live} tickSize={instrument.tickSize} />{" "}
@@ -74,7 +91,9 @@ export function InstrumentQuoteCard({ instrument }: { instrument: InstrumentDeta
       <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
         {figures.map((figure) => (
           <div key={figure.label} className="flex min-w-0 flex-col">
-            <dt className="text-sm text-text-muted">{figure.label}</dt>
+            <dt className="text-sm text-text-muted">
+              <TermLabel label={figure.label} code={figure.code} />
+            </dt>
             <dd className="font-numeric text-text">{figure.value}</dd>
           </div>
         ))}
