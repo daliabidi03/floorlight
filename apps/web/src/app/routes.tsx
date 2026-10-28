@@ -28,6 +28,8 @@ const BUILT_SCREENS: Record<string, ScreenLoader> = {
   "/admin/users": async () => (await import("@/features/admin/components/UsersPage")).UsersPage,
   "/admin/audit-log": async () =>
     (await import("@/features/admin/components/AuditLogPage")).AuditLogPage,
+  "/admin/market-data": async () =>
+    (await import("@/features/admin/components/MarketDataPage")).MarketDataPage,
   "/admin/simulation-settings": async () =>
     (await import("@/features/admin/components/SimulationSettingsPage")).SimulationSettingsPage,
   "/profile": async () => (await import("@/features/profile/components/ProfilePage")).ProfilePage,

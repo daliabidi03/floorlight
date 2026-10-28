@@ -1,0 +1,89 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
+
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+// Le worker livre les actions d'audit toutes les 2 secondes (ADR-007 D12)
+const AUDIT_DELIVERY_TIMEOUT_MS = 20_000;
+
+/**
+ * Étape 7b de la Phase 3 sur la plateforme réelle : l'administrateur modifie un flux
+ * d'actualités puis le rétablit, l'archive puis le réactive ; chaque action est inscrite au
+ * journal d'audit chaîné (ADM-02, SEC-07). Aucun flux n'est créé : il resterait après le test.
+ */
+test.describe("flux d'actualités sur la plateforme démarrée", () => {
+  test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
+
+  test("l'administrateur modifie, archive et réactive un flux, audité", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "admin@floorlight.test");
+    await page.goto("/admin/market-data");
+    const table = page.getByRole("table", { name: "Flux d'actualités" });
+    await expect(table.getByRole("row", { name: /Banque nationale suisse/ })).toBeVisible();
+    const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    await page.screenshot({ path: testInfo.outputPath("flux.png"), fullPage: true });
+
+    async function renameSnb(publisher: string): Promise<void> {
+      await table.getByRole("button", { name: "Modifier SNB_NEWS" }).click();
+      const dialog = page.getByRole("dialog", { name: "Modifier SNB_NEWS" });
+      await dialog.getByLabel("Éditeur").fill(publisher);
+      await dialog.getByRole("button", { name: "Enregistrer" }).click();
+      await expect(dialog).toBeHidden();
+      await expect(table.getByText(publisher, { exact: true })).toBeVisible();
+    }
+    await renameSnb("BNS (essai)");
+    await renameSnb("Banque nationale suisse");
+
+    // Archivé : il quitte la liste des flux actifs et rejoint celle des archivés
+    await table.getByRole("button", { name: "Archiver SNB_NEWS" }).click();
+    await expect(table.getByRole("button", { name: "Archiver SNB_NEWS" })).toHaveCount(0);
+    await page.getByRole("radio", { name: "Archivés" }).click();
+    await table.getByRole("button", { name: "Réactiver SNB_NEWS" }).click();
+    await expect(table.getByRole("button", { name: "Réactiver SNB_NEWS" })).toHaveCount(0);
+    await page.getByRole("radio", { name: "Actifs" }).click();
+    await expect(table.getByRole("button", { name: "Archiver SNB_NEWS" })).toBeVisible();
+
+    // Les quatre actions sont dans le journal d'audit chaîné (livrées par market-engine)
+    const auditHeading = page.getByRole("heading", { level: 1, name: "Journal d'audit" });
+    await page.goto("/admin/audit-log");
+    await expect
+      .poll(
+        async () => {
+          await expect(auditHeading).toBeVisible();
+          await page.getByRole("table").first().waitFor();
+          const renamed = await page.getByText("Flux d'actualités modifié").count();
+          const archived = await page.getByText("Flux d'actualités archivé ou réactivé").count();
+          if (renamed < 2 || archived < 2) {
+            await page.reload();
+          }
+          return Math.min(renamed, archived);
+        },
+        { timeout: AUDIT_DELIVERY_TIMEOUT_MS, intervals: [1_000] },
+      )
+      .toBeGreaterThanOrEqual(2);
+    expect(consoleProblems).toEqual([]);
+
+    // Cas d'erreur : une adresse du réseau interne est refusée (SSRF), rien n'est créé. Le
+    // navigateur journalise lui-même la réponse 422 : c'est la seule ligne admise, une seule fois.
+    await page.goto("/admin/market-data");
+    await page.getByRole("button", { name: "Ajouter un flux" }).click();
+    const dialog = page.getByRole("dialog", { name: "Ajouter un flux d'actualités" });
+    await dialog.getByLabel("Code").fill("ESSAI_INTERNE");
+    await dialog.getByLabel("Éditeur").fill("Essai");
+    await dialog
+      .getByLabel("Adresse du flux RSS")
+      .fill("https://core-api/internal/v1/audit-events");
+    await dialog.getByRole("button", { name: "Ajouter" }).click();
+    await expect(dialog.getByText(/pas un service du réseau interne/)).toBeVisible();
+    await dialog.getByRole("button", { name: "Annuler" }).click();
+    await page.getByRole("radio", { name: "Tous" }).click();
+    await expect(table.getByText("ESSAI_INTERNE")).toHaveCount(0);
+    expect(consoleProblems).toEqual([
+      "error : Failed to load resource: the server responded with a status of 422 ()",
+    ]);
+  });
+});

@@ -489,7 +489,7 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `simulation_parameters` · `curve_parameters` · `correlation_matrices` | modèle et paramètres de chaque instrument (GBM, Merton, retour à la moyenne, courbe) ; dynamique de Vasicek des courbes ; réglés par l'administrateur, versionnés et audités (ADR-007 D18) ; matrice de corrélation estimée (tranche 3) | ADM-06 |
 | `execution_parameters` | spread, frais, slippage, liquidité — versionnés | TRD-02, ADR-002 D7 |
 | `market_scenarios` | krach, hausse des taux, bulle, flash crash, crise de liquidité, rejeu de crise | FOR-05, ADM-10, EXT-01 |
-| `news_feeds` | flux RSS lus par le processus `news-feed` : 5 banques centrales (étiquetés par zone) et Yahoo Finance par instrument (étiquetés par symbole), état de la dernière lecture (migration 0009, ADR-007 D16) | UI-06, ADM-02 |
+| `news_feeds` | flux RSS lus par le processus `news-feed` : 5 banques centrales (étiquetés par zone) et Yahoo Finance par instrument (étiquetés par symbole), état de la dernière lecture (migration 0009, ADR-007 D16) ; ajoutés, modifiés, archivés par l'administrateur, versionnés et audités (migration 0012, ADR-007 D19) | UI-06, ADM-02 |
 | `news_articles` | titre, lien, date, flux, instruments et zones concernés — **jamais le texte ni le résumé** ; un lien n'est gardé qu'une fois, ses étiquettes réunies ; 90 jours de conservation | UI-06, OBJ-03, CLAUDE.md §10 |
 | `macro_indicators` | taux directeurs, inflation, chômage, croissance du PIB des 5 zones des devises, en taux décimaux, par période publiée ; instantané du 28/10/2026 dans la migration 0006, historique depuis 2007 par `task data:import` (ADR-007 D14) | UI-06, ANA-02 |
 | `strategies` | stratégies de la bibliothèque et stratégies sans code | ANA-04 |
@@ -680,9 +680,12 @@ erDiagram
         text language "en, fr, de"
         text_array symbols "instruments concernés"
         text_array zones "zones monétaires concernées"
-        boolean is_active
+        boolean is_active "faux : archivé, ni lu ni affiché"
         timestamptz last_fetched_at
         text last_error "vue par l'administrateur"
+        int version "contrôle des conflits (ADM-02)"
+        uuid updated_by
+        timestamptz updated_at
     }
     news_articles {
         bigint id PK

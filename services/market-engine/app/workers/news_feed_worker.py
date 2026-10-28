@@ -22,8 +22,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import Settings, get_settings
 from app.core.database import create_database_engine
 from app.core.redis_client import create_redis
-from app.services.history_download import http_client
-from app.services.news_collector import NewsCollectionReport, collect_news
+from app.services.news_collector import NewsCollectionReport, collect_news, news_http_client
 from app.workers.news_status import NEWS_STATUS_KEY
 from floorlight_observability import build_logging_config
 
@@ -39,7 +38,7 @@ def run_news_feed(settings: Settings, stop: threading.Event) -> None:
     last: NewsCollectionReport | None = None
     last_run_at: datetime | None = None
     try:
-        with http_client() as client:
+        with news_http_client() as client:
             while not stop.is_set():
                 _heartbeat(redis, last_run_at, last)
                 try:

@@ -320,7 +320,50 @@ const INTERFACE_MODEL_PARAMETERS = {
   ],
 };
 
+/** Deux flux d'actualités, dont un en erreur, pour la page des données de marché. */
+const INTERFACE_NEWS_FEEDS = {
+  feeds: [
+    {
+      code: "ECB_PRESS",
+      source: "ECB_RSS",
+      publisher: "Banque centrale européenne",
+      url: "https://www.ecb.europa.eu/rss/press.html",
+      language: "en",
+      symbols: [],
+      zones: ["EA"],
+      isActive: true,
+      lastFetchedAt: "2026-10-28T03:00:00Z",
+      lastError: null,
+      articleCount: 15,
+      version: 1,
+      updatedAt: "2026-10-27T22:00:00Z",
+    },
+    {
+      code: "YAHOO_KO",
+      source: "YAHOO_FINANCE_RSS",
+      publisher: "Yahoo Finance",
+      url: "https://feeds.finance.yahoo.com/rss/2.0/headline?s=KO&region=US&lang=en-US",
+      language: "en",
+      symbols: ["KO"],
+      zones: [],
+      isActive: true,
+      lastFetchedAt: "2026-10-28T03:00:00Z",
+      lastError:
+        "Client error '404 Not Found' for url 'https://feeds.finance.yahoo.com/rss/2.0/headline?s=KO&region=US&lang=en-US'",
+      articleCount: 0,
+      version: 1,
+      updatedAt: "2026-10-27T22:00:00Z",
+    },
+  ],
+  sources: [
+    { code: "ECB_RSS", name: "Banque centrale européenne, communiqués de presse (flux RSS)" },
+  ],
+};
+
 async function mockMarketData(page: Page): Promise<void> {
+  await page.route("**/api/v1/market/news-feeds", (route) =>
+    route.fulfill({ json: INTERFACE_NEWS_FEEDS }),
+  );
   await page.route("**/api/v1/market/engine-settings", (route) =>
     route.fulfill({ json: INTERFACE_ENGINE_SETTINGS }),
   );

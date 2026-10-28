@@ -19,7 +19,7 @@ La phase est construite en **7 tranches verticales** (règle d'or 14). Chaque tr
 | 4 | Analyse technique | ✅ |
 | 5 | Fondamentaux, actualités, macroéconomie | ✅ (5a macroéconomie, 5b fiche fondamentale, 5c actualités) |
 | 6 | Mode Réel différé | ✅ |
-| 7 | Administration (ADM-02, ADM-06) | en cours (7a paramètres des modèles ✅ ; 7b actualités, 7c données de marché à faire) |
+| 7 | Administration (ADM-02, ADM-06) | en cours (7a paramètres des modèles ✅ ; 7b flux d'actualités ✅ ; 7c instruments et sources à faire) |
 
 ---
 
@@ -612,6 +612,48 @@ Précise ADR-002 D4.
 
 - Un changement de paramètres ne recalcule pas l'historique synthétique (F-MKT-12) : il ne touche que les prix à venir.
 - Les corrélations (F-MKT-13) ne se règlent pas : elles sont estimées sur l'historique réel.
+
+---
+
+## D19 — Flux d'actualités gérés par l'administrateur, sans falsification de requête (tranche 7b)
+
+**Contexte.** ADM-02 : l'administrateur gère « les données du marché et les actualités ». Le critère d'acceptation d'ADM demande un écran par élément : liste, recherche, création, modification, archivage, et chaque action auditée. Les flux RSS (D16) n'étaient modifiables que par migration. Or une adresse saisie, lue ensuite par le serveur à l'intérieur du réseau Docker, est le cas typique de la **falsification de requête côté serveur** (SSRF) : elle pourrait faire lire core-api, PostgreSQL ou les métadonnées de l'hébergeur.
+
+**Choix.**
+
+- **Routes** `GET`, `POST /api/v1/market/news-feeds`, `PUT …/{code}` et `PUT …/{code}/status`, permission `market_data:manage`. Chaque flux a une version : une modification croisée donne un 409.
+- **Règles d'un flux**, vérifiées par le serveur (422) :
+  - il cite une source de flux RSS de la table des sources ;
+  - ses instruments existent et sont actifs ;
+  - son code est unique (409), et son adresse n'est pas déjà lue par un autre flux (409).
+- **Adresse publique, à deux moments :**
+  - **À la saisie** (`feed_address.py`) :
+    - HTTPS seulement ;
+    - pas d'adresse IP, pas de port, pas d'identifiants ;
+    - pas de nom interne à un seul mot (`core-api`), ni `localhost`, ni suffixe privé (`.internal`, `.local`…).
+  - **À la lecture**, dans le processus `news-feed` : avant chaque requête, redirections comprises, le nom est résolu, et toutes ses adresses doivent être publiques. Sont refusées les adresses privées, de bouclage, de lien local (169.254.x.x, métadonnées) et réservées. La règle tient même si un nom public mène à une adresse privée (DNS piégé), ou si une redirection mène ailleurs.
+  - Une requête refusée n'est jamais envoyée. L'erreur est notée sur le flux, comme une panne.
+- **Archiver plutôt que supprimer** :
+  - un flux archivé n'est plus lu, et ses titres quittent le fil ;
+  - réactivé, il les rend.
+
+  Aucune suppression depuis l'interface (règle d'or 10) : les titres gardés le restent, puis la conservation de 90 jours les retire.
+- **Audit** : actions `NEWS_FEED_CREATED`, `NEWS_FEED_UPDATED` (champs « avant → après ») et `NEWS_FEED_STATUS_CHANGED`, par la boîte d'envoi (D12).
+- **Écran** « Données de marché et actualités » :
+  - recherche sans accents (éditeur, code, adresse, symbole) et filtre Actifs, Archivés, Tous ;
+  - pour chaque flux, la dernière lecture, l'erreur éventuelle et les titres gardés ;
+  - formulaire d'ajout et de modification, et bouton Archiver ou Réactiver.
+
+**Options écartées.**
+
+- **Liste blanche de domaines** (BCE, Fed, Yahoo…) : sûre, mais elle empêcherait l'administrateur d'ajouter un éditeur, ce qu'ADM-02 demande.
+- **Contrôle à la saisie seulement** : un nom public peut ensuite mener à une adresse privée, ou rediriger vers un service interne.
+- **Suppression d'un flux** : irréversible, et sans intérêt pédagogique face à l'archivage.
+
+**Limites.**
+
+- Entre la résolution du nom et la connexion, le DNS pourrait changer (fenêtre de quelques millisecondes) : un défaut connu de ce type de contrôle. Le réseau `news-feed` n'a pas d'autre protection (pare-feu sortant) dans cette version locale.
+- Un flux ajouté n'est lu qu'à la collecte suivante (15 minutes au plus).
 
 ---
 

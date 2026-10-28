@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import java.util.Map;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -91,6 +93,18 @@ class InternalAuditIntegrationTest {
 
         assertThat(jdbcTemplate.queryForObject(count, Integer.class)).isEqualTo(before + 1);
         assertThat(AuditAction.SIMULATION_PARAMETERS_CHANGED.label()).isEqualTo("Paramètres des modèles modifiés");
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"NEWS_FEED_CREATED", "NEWS_FEED_UPDATED", "NEWS_FEED_STATUS_CHANGED"})
+    void theAdministrationOfNewsFeedsIsChained(String action) {
+        String count = "SELECT count(*) FROM core.audit_logs WHERE action = ?";
+        int before = jdbcTemplate.queryForObject(count, Integer.class, action);
+
+        assertThat(send(event(UUID.randomUUID(), action), TestKeys.INTERNAL_API_TOKEN))
+                .hasStatus(202);
+
+        assertThat(jdbcTemplate.queryForObject(count, Integer.class, action)).isEqualTo(before + 1);
     }
 
     @Test

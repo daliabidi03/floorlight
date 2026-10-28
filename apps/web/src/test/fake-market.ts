@@ -20,6 +20,8 @@ import type {
   MarketStatusResponse,
   ModelParametersResponse,
   NewsArticleResponse,
+  NewsFeedResponse,
+  NewsFeedsResponse,
   NewsResponse,
   ParametersUpdate,
   Timeframe,
@@ -440,6 +442,72 @@ export function modelParametersHandlers(
       const body = sentJson(init) as ParametersUpdate;
       return jsonResponse(200, { ...parameters.curves[0], parameters: body.parameters });
     },
+  };
+}
+
+export function fakeNewsFeed(overrides: Partial<NewsFeedResponse> = {}): NewsFeedResponse {
+  return {
+    code: "ECB_PRESS",
+    source: "ECB_RSS",
+    publisher: "Banque centrale européenne",
+    url: "https://www.ecb.europa.eu/rss/press.html",
+    language: "en",
+    symbols: [],
+    zones: ["EA"],
+    isActive: true,
+    lastFetchedAt: "2026-10-28T03:00:00Z",
+    lastError: null,
+    articleCount: 15,
+    version: 2,
+    updatedAt: "2026-10-27T22:00:00Z",
+    ...overrides,
+  };
+}
+
+export const FAKE_NEWS_FEEDS: NewsFeedsResponse = {
+  feeds: [
+    fakeNewsFeed(),
+    fakeNewsFeed({
+      code: "BOE_NEWS",
+      source: "BOE_RSS",
+      publisher: "Banque d'Angleterre",
+      url: "https://www.bankofengland.co.uk/rss/news",
+      zones: ["GB"],
+      lastError: "HTTP 404",
+      articleCount: 0,
+    }),
+    fakeNewsFeed({
+      code: "YAHOO_KO",
+      source: "YAHOO_FINANCE_RSS",
+      publisher: "Yahoo Finance",
+      url: "https://feeds.finance.yahoo.com/rss/2.0/headline?s=KO&region=US&lang=en-US",
+      symbols: ["KO"],
+      zones: [],
+      isActive: false,
+    }),
+  ],
+  sources: [
+    { code: "ECB_RSS", name: "Banque centrale européenne, communiqués de presse (flux RSS)" },
+    { code: "YAHOO_FINANCE_RSS", name: "Yahoo Finance, titres par instrument (flux RSS)" },
+  ],
+};
+
+/** Flux d'actualités (ADM-02) : chaque écriture est passée à `onWrite`, qui choisit la réponse. */
+export function newsFeedsHandlers(
+  feeds: NewsFeedsResponse = FAKE_NEWS_FEEDS,
+  onWrite?: (body: unknown) => Response,
+): Record<string, FakeHandler> {
+  const answer = (status: number) => (init?: RequestInit) => {
+    const body = sentJson(init);
+    return onWrite === undefined
+      ? jsonResponse(status, fakeNewsFeed(body as Partial<NewsFeedResponse>))
+      : onWrite(body);
+  };
+  return {
+    "GET /api/v1/market/news-feeds": () => jsonResponse(200, feeds),
+    "POST /api/v1/market/news-feeds": answer(201),
+    "PUT /api/v1/market/news-feeds/ECB_PRESS": answer(200),
+    "PUT /api/v1/market/news-feeds/ECB_PRESS/status": answer(200),
   };
 }
 

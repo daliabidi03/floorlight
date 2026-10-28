@@ -8,6 +8,8 @@ from uuid import UUID, uuid4
 
 from sqlalchemy import Connection, Engine, text
 
+from floorlight_auth import AuthenticatedUser
+
 # Nom du service, inscrit dans chaque ligne du journal (core-api sait d'où vient l'action).
 AUDIT_SOURCE_SERVICE = "market-engine"
 
@@ -39,6 +41,35 @@ class AuditEvent:
             "targetId": self.target_id,
             "details": dict(self.details),
         }
+
+
+@dataclass(frozen=True, slots=True)
+class Author:
+    """Qui fait l'action d'administration, quand, et dans quelle requête (correlation-id)."""
+
+    user: AuthenticatedUser
+    correlation_id: str | None
+    now: datetime
+
+
+def record_action(
+    connection: Connection,
+    author: Author,
+    action: str,
+    target: tuple[str, str],
+    details: Mapping[str, str],
+) -> None:
+    """Inscrit l'action dans la boîte d'envoi, dans la transaction du changement."""
+    event = new_audit_event(
+        author.now,
+        author.user.user_id,
+        sorted(author.user.roles),
+        action,
+        target,
+        details,
+        author.correlation_id,
+    )
+    add_to_outbox(connection, event)
 
 
 def new_audit_event(

@@ -23,14 +23,13 @@ from app.domain.model_parameters import (
     SimulationModel,
     check_parameters,
 )
-from app.services.audit_outbox import add_to_outbox, new_audit_event
+from app.services.audit_outbox import Author, record_action
 from app.services.errors import (
     ConflictError,
     InstrumentNotFoundError,
     NotFoundError,
     RuleViolationError,
 )
-from floorlight_auth import AuthenticatedUser
 
 AUDIT_ACTION = "SIMULATION_PARAMETERS_CHANGED"
 ASSET_CLASS_ORDER = list(AssetClass)
@@ -76,13 +75,6 @@ class ParametersView:
 class ParametersChange:
     values: Mapping[ParameterName, float]
     expected_version: int
-
-
-@dataclass(frozen=True, slots=True)
-class Author:
-    user: AuthenticatedUser
-    correlation_id: str | None
-    now: datetime
 
 
 class ModelParametersService:
@@ -264,13 +256,4 @@ def _record(
     connection.execute(
         text("UPDATE engine_settings SET parameters_version = parameters_version + 1 WHERE id = 1")
     )
-    event = new_audit_event(
-        author.now,
-        author.user.user_id,
-        sorted(author.user.roles),
-        AUDIT_ACTION,
-        target,
-        details,
-        author.correlation_id,
-    )
-    add_to_outbox(connection, event)
+    record_action(connection, author, AUDIT_ACTION, target, details)

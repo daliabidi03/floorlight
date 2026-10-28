@@ -17,8 +17,8 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | Statut | Nombre |
 |---|---|
 | ✅ fait et testé | 20 |
-| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 14 |
-| ⬜ à faire | 116 |
+| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 15 |
+| ⬜ à faire | 115 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -196,7 +196,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
 | **ADM-01** | Les comptes utilisateurs et leurs autorisations | P2 · P10 | core-api `identity` | Admin › Utilisateurs & rôles · `/api/v1/admin/users` | liste, recherche (pseudonyme ou e-mail exact), filtres, invitation, rôles, désactivation (archivage), déverrouillage, 2FA réinitialisée, chaque action auditée : `UserAdministrationIntegrationTest`, `UsersPage.test.tsx`, `e2e/identity.spec.ts` | ✅ |
-| **ADM-02** | Les données du marché et les actualités | P3 · P10 | market-engine | Admin › Données de marché & actualités | — | ⬜ |
+| **ADM-02** | Les données du marché et les actualités | P3 · P10 | market-engine · core-api `audit` | Admin › Données de marché & actualités · `GET`/`POST /api/v1/market/news-feeds` · `PUT …/{code}`, `…/{code}/status` | **flux d'actualités** (étape 7b, ADR-007 D19) : liste, recherche, ajout, modification, archivage et réactivation, audités ; adresse publique en HTTPS vérifiée à la saisie et à chaque requête, redirections comprises (`test_feed_address.py`, `test_news_collector_guard.py`, `test_news_feeds_admin_integration.py`, `news-feeds.test.ts`, `MarketDataPage.test.tsx`, parcours réel `e2e/market-data.spec.ts`) · instruments et sources de données : étape 7c | 🟨 |
 | **ADM-03** | Les modules de formation et les contenus pédagogiques | P6 · P10 | core-api `learning` | Admin › Contenus pédagogiques | — | ⬜ |
 | **ADM-04** | Les données utilisées par les modèles d'IA | P7 · P10 | ai-service | Admin › Données IA | — | ⬜ |
 | **ADM-05** | Les scénarios de stress testing | P8 · P10 | risk-lab | Admin › Scénarios de stress | — | ⬜ |

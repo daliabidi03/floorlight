@@ -21,6 +21,7 @@ from app.api import (
     market_status,
     model_parameters,
     news,
+    news_feeds,
 )
 from floorlight_auth import AUTHENTICATION_RESPONSES, get_authenticated_user
 
@@ -40,3 +41,4 @@ protected_router.include_router(indicators.router)
 protected_router.include_router(macro.router)
 protected_router.include_router(fundamentals.router)
 protected_router.include_router(news.router)
+protected_router.include_router(news_feeds.router)

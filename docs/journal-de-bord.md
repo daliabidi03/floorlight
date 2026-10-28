@@ -195,6 +195,28 @@ Plan en 7 tranches verticales (ADR-007).
   - Captures à 1 440 et 390 px, console propre.
   - Responsive sans défilement horizontal de 1 280 à 320 px ; 45 parcours réels verts.
 
+### Fait — étape 7b : flux d'actualités gérés par l'administrateur (ADM-02 🟨, ADR-007 D19) — 28/10/2026
+
+- **market-engine**
+  - `GET`, `POST /api/v1/market/news-feeds`, `PUT …/{code}` et `PUT …/{code}/status`, permission `market_data:manage` ;
+  - règles : source RSS citée, instruments actifs, code et adresse uniques, version (409) ;
+  - migration 0012 : version, auteur et date des flux ;
+  - archiver un flux arrête sa lecture et retire ses titres du fil ; réactivé, il les rend ;
+  - audit : ajout, modification (« avant → après »), archivage ou réactivation.
+- **Sécurité (SSRF)**
+  - adresse publique en HTTPS vérifiée à la saisie ;
+  - dans `news-feed`, chaque requête, redirections comprises, n'est envoyée que si son nom mène uniquement à des adresses publiques ;
+  - vérifié sur la collecte réelle : 398 titres, 0 échec.
+- **core-api** : 3 actions d'audit acceptées depuis market-engine.
+- **Web** : écran « Données de marché et actualités » :
+  - recherche sans accents, filtre Actifs, Archivés, Tous ;
+  - dernière lecture, erreur et titres gardés pour chaque flux ;
+  - formulaire d'ajout et de modification, bouton Archiver ou Réactiver.
+- **Vérifié sur la plateforme réelle**
+  - SNB renommée puis rétablie, archivée puis réactivée : 4 lignes au journal d'audit ;
+  - adresse `https://core-api/…` refusée à l'écran, rien de créé, seule la réponse 422 dans la console ;
+  - axe-core sans violation ; responsive de 1 280 à 320 px ; 46 parcours réels verts.
+
 ### Problèmes rencontrés et corrigés (chacun couvert par un test)
 
 | Problème | Cause | Correction |

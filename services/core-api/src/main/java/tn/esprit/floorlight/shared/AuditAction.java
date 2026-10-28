@@ -29,7 +29,10 @@ public enum AuditAction {
     ACCESS_DENIED("Accès refusé"),
     AUDIT_VERIFIED("Intégrité du journal vérifiée"),
     SIMULATION_SETTINGS_CHANGED("Paramètres de simulation modifiés"),
-    SIMULATION_PARAMETERS_CHANGED("Paramètres des modèles modifiés");
+    SIMULATION_PARAMETERS_CHANGED("Paramètres des modèles modifiés"),
+    NEWS_FEED_CREATED("Flux d'actualités ajouté"),
+    NEWS_FEED_UPDATED("Flux d'actualités modifié"),
+    NEWS_FEED_STATUS_CHANGED("Flux d'actualités archivé ou réactivé");
 
     private final String label;
 

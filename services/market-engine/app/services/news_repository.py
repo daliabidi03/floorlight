@@ -98,9 +98,10 @@ class NewsRepository:
             SELECT a.title, a.link, a.published_at, a.feed_code, a.symbols, a.zones,
                    f.publisher, f.source, f.language
             FROM news_articles a JOIN news_feeds f ON f.code = a.feed_code
-            WHERE CAST(:symbol AS text) IS NULL
-               OR a.symbols @> ARRAY[CAST(:symbol AS text)]
-               OR a.zones && CAST(:zones AS text[])
+            WHERE f.is_active
+              AND (CAST(:symbol AS text) IS NULL
+                   OR a.symbols @> ARRAY[CAST(:symbol AS text)]
+                   OR a.zones && CAST(:zones AS text[]))
             ORDER BY a.published_at DESC, a.id DESC
             LIMIT :limit
             """

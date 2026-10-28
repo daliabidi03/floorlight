@@ -22,7 +22,8 @@ from app.schemas.model_parameters import (
     to_instrument_response,
     to_model_parameters_response,
 )
-from app.services.model_parameters_service import Author, ParametersChange
+from app.services.audit_outbox import Author
+from app.services.model_parameters_service import ParametersChange
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, ProblemDetail, require_permission
 from floorlight_observability import current_correlation_id
 

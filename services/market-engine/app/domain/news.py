@@ -9,6 +9,7 @@ import html
 import re
 from dataclasses import dataclass
 from datetime import datetime
+from enum import StrEnum
 from urllib.parse import urlsplit
 
 # Un titre plus long est coupé : c'est un titre, pas un texte.
@@ -55,6 +56,14 @@ def is_safe_link(link: str) -> bool:
         return False
     parts = urlsplit(link)
     return parts.scheme.lower() in SAFE_LINK_SCHEMES and bool(parts.netloc)
+
+
+class FeedLanguage(StrEnum):
+    """Langues des titres acceptées (ISO 639-1)."""
+
+    ENGLISH = "en"
+    FRENCH = "fr"
+    GERMAN = "de"
 
 
 @dataclass(frozen=True, slots=True)

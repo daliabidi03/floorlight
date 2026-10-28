@@ -23,6 +23,7 @@ from app.services.macro_repository import MacroRepository
 from app.services.macro_service import MacroService
 from app.services.market_status_service import MarketStatusService
 from app.services.model_parameters_service import ModelParametersService
+from app.services.news_feed_admin_service import NewsFeedAdminService
 from app.services.news_repository import NewsRepository
 from app.services.news_service import NewsService
 from app.services.reference_repository import ReferenceRepository
@@ -129,6 +130,12 @@ def get_fundamentals_service(
     )
 
 
+def get_news_feed_admin_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> NewsFeedAdminService:
+    return NewsFeedAdminService(engine)
+
+
 def get_news_service(engine: Annotated[Engine, Depends(get_database_engine)]) -> NewsService:
     return NewsService(
         NewsRepository(engine), CatalogueRepository(engine), DataSourceRepository(engine)
@@ -148,3 +155,4 @@ Indicators = Annotated[IndicatorService, Depends(get_indicator_service)]
 Macro = Annotated[MacroService, Depends(get_macro_service)]
 Fundamentals = Annotated[FundamentalsService, Depends(get_fundamentals_service)]
 News = Annotated[NewsService, Depends(get_news_service)]
+NewsFeedAdmin = Annotated[NewsFeedAdminService, Depends(get_news_feed_admin_service)]
