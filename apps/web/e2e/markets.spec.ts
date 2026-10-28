@@ -103,10 +103,10 @@ test.describe("marchés sur la plateforme démarrée", () => {
     const legend = card.getByRole("list", { name: "Indicateurs affichés" });
     await expect(legend).toContainText(/RSI 14\s*\d+,\d \((surachat|survente|zone neutre)\)/);
     await expect(legend).toContainText(/Moyenne mobile 20\s*\d/);
-    await legend
-      .getByRole("button", { name: "C'est quoi : Indice de force relative (RSI) ?" })
-      .click();
+    // Définition lue dans le glossaire central de core-api, puis le réglage de ce choix
+    await legend.getByRole("button", { name: "C'est quoi : RSI 14 ?" }).click();
     await expect(page.getByText(/Force des hausses face aux baisses/)).toBeVisible();
+    await expect(page.getByText(/Ici : calculé sur 14 bougies/)).toBeVisible();
     await page.keyboard.press("Escape");
     const withIndicators = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(withIndicators.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
@@ -195,7 +195,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(card.getByRole("list", { name: "Sources des données" })).toContainText(
       "U.S. Securities and Exchange Commission",
     );
-    await card.getByRole("button", { name: "C'est quoi : PER (cours / bénéfice) ?" }).click();
+    await card.getByRole("button", { name: "C'est quoi : PER ?" }).click();
     await expect(page.getByText(/Combien d'années de bénéfice actuel/)).toBeVisible();
     await page.keyboard.press("Escape");
     const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();

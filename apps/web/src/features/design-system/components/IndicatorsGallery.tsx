@@ -5,7 +5,10 @@ import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { KpiCard } from "@/shared/ui/KpiCard";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
-/** Indicateurs : cartes KPI (hausse, baisse, stable), badges de données, bulle « C'est quoi ? ». */
+/**
+ * Indicateurs : cartes KPI (hausse, baisse, stable), badges de données, bulle « C'est quoi ? »
+ * (définitions lues dans le glossaire central).
+ */
 export function IndicatorsGallery() {
   return (
     <div className="flex flex-col gap-6">
@@ -14,22 +17,19 @@ export function IndicatorsGallery() {
       </p>
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
-          label="Valeur du portefeuille"
-          value={formatMoney("102450.75", "USD")}
+          label="Dernier cours"
+          value={formatMoney("91.16", "USD")}
           change={0.024}
-          period="sur 1 mois"
+          period="depuis la clôture"
           badge={<DataBadge kind="simulated" />}
-          info={{
-            term: "Valeur du portefeuille",
-            definition: "Liquidités plus valeur de marché de toutes les positions ouvertes.",
-            example: "10 000 USD de liquidités + 5 actions à 200 USD = 11 000 USD.",
-          }}
+          glossaryCode="last-price"
         />
         <KpiCard
-          label="P&L latent"
-          value={formatMoney("-1230.4", "EUR")}
+          label="Rendement du dividende"
+          value="2,91 %"
           change={-0.031}
-          period="depuis l'achat"
+          period="sur un an"
+          glossaryCode="dividend-yield"
         />
         <KpiCard
           label="Liquidités"
@@ -37,17 +37,7 @@ export function IndicatorsGallery() {
           change={0}
           period="aujourd'hui"
         />
-        <KpiCard
-          label="VaR 95 % à 1 jour"
-          value={formatMoney("1840", "USD")}
-          info={{
-            term: "VaR 95 % à 1 jour",
-            definition:
-              "Perte qui ne devrait être dépassée qu'un jour sur vingt, si le marché se comporte comme par le passé.",
-            example:
-              "Une VaR de 1 840 USD : 95 jours sur 100, la perte du jour reste sous 1 840 USD.",
-          }}
-        />
+        <KpiCard label="PER" value="23,0" glossaryCode="price-earnings" />
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <DataBadge kind="simulated" />
@@ -60,12 +50,8 @@ export function IndicatorsGallery() {
         <DataBadge kind="reported" />
         <DataBadge kind="editorial" />
         <span className="flex items-center gap-1 text-sm">
-          Sharpe
-          <InfoBubble
-            term="Ratio de Sharpe"
-            definition="Rendement obtenu en plus du taux sans risque, pour chaque unité de volatilité supportée."
-            example="Rendement 8 %, taux sans risque 3 %, volatilité 10 % : Sharpe = (8 − 3) / 10 = 0,5."
-          />
+          Volatilité
+          <InfoBubble code="volatility" label="Volatilité" context="Ici : une valeur d'exemple." />
         </span>
       </div>
       <Card

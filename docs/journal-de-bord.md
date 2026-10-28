@@ -21,6 +21,14 @@ Décision de l'utilisateur : supprimer le panneau de préférences (thème, coul
 - **Vérifié** : `AccountLifecycleIntegrationTest`, `ThemeToggle.test.tsx`, `preferences-store.test.ts`, parcours d'interface (système clair → bouton → choix gardé après rechargement ; plus de panneau, de `data-mode` ni de `data-palette`), parcours réel `e2e/theme.spec.ts` (le thème suit l'utilisateur dans un autre navigateur) ; écrans vus en sombre et en clair, console propre.
 - **Reste dans l'historique, volontairement** : la migration `V3` qui avait créé les deux colonnes (la réécrire casserait les bases existantes) ; les entrées passées de ce journal ; le texte des prompts de `PROMPTS.md` (Phases 1, 2 et 6), qui appartient à l'utilisateur et mentionne encore le Mode Découverte / Pro.
 
+### Fait — tranche A2 : glossaire central (ADR-008)
+
+- **core-api, module `learning`** : table `glossary_terms` (migration `V8`) avec 80 termes en 8 rubriques ; la base refuse un exemple sans chiffre. Route publique `GET /api/v1/glossary` (pages sans compte comprises), gardée 5 min par le navigateur, triée en ordre alphabétique français ; route ajoutée aux routes publiques du gateway et de core-api.
+- **Interface** : `InfoBubble` reçoit le code du terme et le libellé affiché ; définition et exemple viennent du glossaire, avec une précision propre à l'écran (« Ici : calculé sur 14 bougies »). Les définitions dispersées dans 4 fichiers et 3 composants sont supprimées. Bulle qui annonce son chargement, ou l'indisponibilité de la plateforme.
+- **Garde-fou** : `glossary.test.ts` vérifie que les codes connus de l'interface sont exactement ceux du glossaire ; le glossaire réel est exporté par `task api:export` pour les tests.
+- **Vérifié** : `GlossaryIntegrationTest`, `GatewaySecurityTest`, tests de l'interface (319, avec 2 processus, voir ci-dessous), 74 parcours d'interface, 47 parcours réels (bulles du RSI, de l'inflation et du PER lues dans le vrai glossaire).
+- **Constaté** : pendant cette tranche, un autre projet de l'utilisateur (`mytrainia`) faisait tourner une douzaine de processus de test : charge de la machine entre 40 et 126. Six tests de l'interface sans lien avec le glossaire (délai d'attente de 1 s) échouaient alors en parallèle complet, **avant comme après** la modification (vérifié en remettant le code d'avant). Ils passent tous avec 2 processus ; la CI, sur une machine non partagée, fait foi.
+
 ---
 
 ## 28/10/2026 — HTTPS local sans avertissement (mkcert)

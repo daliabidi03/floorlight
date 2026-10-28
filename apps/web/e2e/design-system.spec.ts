@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 import { THEME_VARIANTS, usePreferences } from "./preferences";
+import { isAgainstRunningStack, mockGlossary } from "./session";
 
 // Règles WCAG 2.2 niveaux A et AA (NFR-02)
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
@@ -10,6 +11,9 @@ for (const variant of THEME_VARIANTS) {
   test.describe(`page /design — thème ${variant.name}`, () => {
     test.beforeEach(async ({ page }) => {
       await usePreferences(page, variant);
+      if (!isAgainstRunningStack) {
+        await mockGlossary(page);
+      }
     });
 
     test("s'affiche dans le bon thème, sans erreur dans la console", async ({ page }, testInfo) => {
@@ -49,6 +53,9 @@ for (const variant of THEME_VARIANTS) {
 test("les couleurs affichées sur /design suivent le système, puis le thème choisi", async ({
   page,
 }) => {
+  if (!isAgainstRunningStack) {
+    await mockGlossary(page);
+  }
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/design");
   const background = page.getByText("--bg", { exact: true }).locator("..");

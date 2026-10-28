@@ -15,8 +15,6 @@ import {
   formatAccountAmount,
   formatMultiple,
   formatRatioPercent,
-  METRIC_LABELS,
-  RATIO_EXPLANATIONS,
 } from "../utils/fundamentals";
 import { MODE_LABELS } from "../utils/labels";
 import { EquityAccountsTable } from "./EquityAccountsTable";
@@ -66,13 +64,13 @@ export function EquityFundamentals({ name, equity, timezone }: EquityFundamental
         <KpiCard
           label="PER"
           value={ratios.priceEarnings === null ? "—" : formatMultiple(ratios.priceEarnings)}
-          info={RATIO_EXPLANATIONS.priceEarnings}
+          glossaryCode="price-earnings"
           badge={priceBadge}
         />
         <KpiCard
           label="Rendement du dividende"
           value={ratios.dividendYield === null ? "—" : formatRatioPercent(ratios.dividendYield)}
-          info={RATIO_EXPLANATIONS.dividendYield}
+          glossaryCode="dividend-yield"
           badge={priceBadge}
         />
         {eps !== undefined && (
@@ -80,24 +78,20 @@ export function EquityFundamentals({ name, equity, timezone }: EquityFundamental
             label={`BPA dilué ${String(equity.fiscalYear)}`}
             value={formatAccountAmount(eps.metric, eps.value, eps.currency)}
             {...(eps.growth === null ? {} : { change: Number(eps.growth), period: "sur un an" })}
-            info={{
-              term: METRIC_LABELS.DILUTED_EPS.label,
-              definition: METRIC_LABELS.DILUTED_EPS.definition,
-              example: METRIC_LABELS.DILUTED_EPS.example,
-            }}
+            glossaryCode="earnings-per-share"
           />
         )}
         {isBank ? (
           <KpiCard
             label="Levier bancaire"
             value={formatMultiple(ratios.bankLeverage ?? "0")}
-            info={RATIO_EXPLANATIONS.bankLeverage}
+            glossaryCode="bank-leverage"
           />
         ) : (
           <KpiCard
             label="Endettement"
             value={ratios.gearing === null ? "—" : formatRatioPercent(ratios.gearing)}
-            info={RATIO_EXPLANATIONS.gearing}
+            glossaryCode="gearing"
           />
         )}
       </div>

@@ -41,13 +41,13 @@ export function EquityAccountsTable({ equity }: { equity: EquityFundamentalsResp
         </thead>
         <tbody>
           {equity.figures.map((figure) => {
-            const { label, definition, example } = METRIC_LABELS[figure.metric];
+            const { label, glossaryCode } = METRIC_LABELS[figure.metric];
             return (
               <tr key={figure.metric} className="border-b border-border last:border-b-0">
                 <th scope="row" className="px-4 py-2 text-left font-normal text-text">
                   <span className="inline-flex items-center gap-1">
                     {label}
-                    <InfoBubble term={label} definition={definition} example={example} />
+                    <InfoBubble code={glossaryCode} label={label} />
                   </span>
                   {figure.dividendBasis !== null && (
                     <span className="block text-xs text-text-muted">

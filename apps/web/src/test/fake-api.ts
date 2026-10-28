@@ -4,6 +4,7 @@ import { ALL_SCREENS } from "@/app/navigation";
 import type { AccountResponse } from "@/shared/lib/api/generated/core-api";
 import { rememberSessionHint } from "@/shared/lib/session-hint";
 
+import glossary from "./fixtures/glossary.json";
 import { jsonResponse } from "./render";
 
 /** Réponse simulée à un appel « MÉTHODE /chemin » (sans les paramètres de requête). */
@@ -84,9 +85,14 @@ export const ANONYMOUS_HANDLERS: Record<string, FakeHandler> = {
  * échouent comme si le réseau était coupé. Renvoie l'espion pour vérifier les appels.
  */
 export function stubPlatform(handlers: Record<string, FakeHandler>) {
+  // Le glossaire central (bulles « C'est quoi ? ») répond toujours, sauf s'il est remplacé
+  const withGlossary: Record<string, FakeHandler> = {
+    "GET /api/v1/glossary": () => jsonResponse(200, glossary),
+    ...handlers,
+  };
   const fetchSpy = vi.fn((input: string, init?: RequestInit) => {
     const url = new URL(input, "http://localhost");
-    const handler = handlers[`${init?.method ?? "GET"} ${url.pathname}`];
+    const handler = withGlossary[`${init?.method ?? "GET"} ${url.pathname}`];
     return handler === undefined
       ? Promise.reject(new TypeError("Failed to fetch"))
       : Promise.resolve(handler(init, url));

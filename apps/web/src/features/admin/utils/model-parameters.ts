@@ -4,6 +4,7 @@ import type {
   SimulationModel,
 } from "@/shared/lib/api/generated/market-engine";
 import { formatNumber, formatRate } from "@/shared/i18n/format";
+import type { GlossaryCode } from "@/shared/lib/glossary";
 
 /**
  * Unité affichée d'un paramètre. Le moteur reçoit des décimales (0.19) ; l'administrateur saisit
@@ -14,70 +15,60 @@ type DisplayUnit = "percent" | "points" | "per-year" | "price";
 interface ParameterDisplay {
   label: string;
   unit: DisplayUnit;
-  definition: string;
-  example: string;
+  /** Définition et exemple : glossaire central (EXT-08). */
+  glossaryCode: GlossaryCode;
 }
 
 export const PARAMETER_DISPLAY: Record<ParameterName, ParameterDisplay> = {
   drift: {
     label: "Dérive annuelle",
     unit: "percent",
-    definition: "Tendance moyenne du prix sur un an (μ).",
-    example: "6 % : le prix monte en moyenne de 6 % par an, hors hasard.",
+    glossaryCode: "drift",
   },
   volatility: {
     label: "Volatilité annuelle",
     unit: "percent",
-    definition: "Ampleur des variations du prix sur un an (σ).",
-    example: "19 % : sur un an, le prix s'écarte typiquement de 19 % de sa tendance.",
+    glossaryCode: "volatility",
   },
   jumpIntensity: {
     label: "Fréquence des sauts",
     unit: "per-year",
-    definition: "Nombre moyen de chocs soudains par an (λ, modèle de Merton).",
-    example: "0,5 : un saut tous les deux ans en moyenne.",
+    glossaryCode: "jump-intensity",
   },
   jumpMean: {
     label: "Saut moyen",
     unit: "percent",
-    definition: "Taille moyenne d'un saut, en logarithme du prix.",
-    example: "−4 % : un saut fait en moyenne baisser le prix d'environ 4 %.",
+    glossaryCode: "jump-mean",
   },
   jumpVolatility: {
     label: "Dispersion des sauts",
     unit: "percent",
-    definition: "Écart-type de la taille des sauts.",
-    example: "6 % : la plupart des sauts vont de −10 % à +2 % si le saut moyen est de −4 %.",
+    glossaryCode: "jump-volatility",
   },
   meanReversion: {
     label: "Vitesse de retour",
     unit: "per-year",
-    definition: "Force qui ramène vers l'équilibre (κ, Ornstein-Uhlenbeck ou Vasicek).",
-    example: "1 : un écart à l'équilibre diminue de moitié en 8 mois environ (ln 2 / κ ans).",
+    glossaryCode: "mean-reversion",
   },
   longTermPrice: {
     label: "Prix d'équilibre",
     unit: "price",
-    definition: "Prix vers lequel la matière première revient à long terme.",
-    example: "100 USD le baril : un pétrole à 120 USD tend à redescendre.",
+    glossaryCode: "long-term-price",
   },
   levelVolatility: {
     label: "Volatilité du niveau",
     unit: "points",
-    definition: "Variation annuelle typique du niveau des taux (β0 de Nelson-Siegel).",
-    example: "0,80 point : tous les taux bougent ensemble d'environ 0,8 point par an.",
+    glossaryCode: "level-volatility",
   },
   slopeVolatility: {
     label: "Volatilité de la pente",
     unit: "points",
-    definition: "Variation annuelle typique de l'écart entre taux courts et longs (β1).",
-    example: "1 point : la courbe se pentifie ou s'aplatit d'environ 1 point par an.",
+    glossaryCode: "slope-volatility",
   },
   curvatureVolatility: {
     label: "Volatilité de la courbure",
     unit: "points",
-    definition: "Variation annuelle typique de la bosse des taux moyens (β2).",
-    example: "1,5 point : les taux à 2-5 ans s'écartent des autres d'environ 1,5 point par an.",
+    glossaryCode: "curvature-volatility",
   },
 };
 

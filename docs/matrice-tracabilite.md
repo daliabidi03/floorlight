@@ -225,7 +225,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-05** | Filtre de conformité islamique | P11 | core-api `risk` | Portefeuilles | — | ⬜ |
 | **EXT-06** | Laboratoire de courbe des taux | P11 | market-engine | Fiche actif (obligations) | — | ⬜ |
 | **EXT-07** | Audit chaîné et vérifiable | P2 | core-api `audit` | Admin › Journal d'audit | voir SEC-07 · bouton « Vérifier l'intégrité » : ligne altérée désignée et expliquée | ✅ |
-| **EXT-08** | Interface guidée et glossaire central (remplace le Mode Découverte / Pro, 28/10/2026) | P1 · étape A · P6 | web · core-api `learning` | toute l'interface · bulles « C'est quoi ? » | étape A1 : Mode Pro, palette daltonien et panneau de préférences retirés (V7, `e2e/navigation.spec.ts`) · glossaire central : étape A2 · écrans guidés : étape A3 | 🟨 |
+| **EXT-08** | Interface guidée et glossaire central (remplace le Mode Découverte / Pro, 28/10/2026) | P1 · étape A · P6 | web · core-api `learning` | toute l'interface · bulles « C'est quoi ? » · `GET /api/v1/glossary` (public) | étape A1 : Mode Pro, palette daltonien et panneau de préférences retirés (V7, `e2e/navigation.spec.ts`) · **étape A2 : glossaire central** (table `glossary_terms`, V8, 80 termes, exemple chiffré imposé par la base ; `GlossaryIntegrationTest`, `GatewaySecurityTest` (route publique), `glossary.test.ts` (codes de l'interface = codes du glossaire), `KpiCard.test.tsx`, `InstrumentChartCard.test.tsx`, parcours réel `e2e/markets.spec.ts`), ADR-008 · écrans guidés : étape A3 | 🟨 |
 | **EXT-09** | Assistant pédagogique conversationnel | P11 | ai-service (adaptateur) · core-api `learning` | Académie | — | ⬜ |
 
 ### 13. Exigences non fonctionnelles (ajouts de l'équipe)

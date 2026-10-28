@@ -1,5 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
+import glossary from "../src/test/fixtures/glossary.json" with { type: "json" };
+
 /** Plateforme réelle (task up) si E2E_BASE_URL est défini ; sinon interface seule, API simulée. */
 export const isAgainstRunningStack = process.env.E2E_BASE_URL !== undefined;
 
@@ -417,7 +419,13 @@ const INTERFACE_MANAGED_INSTRUMENTS = {
   pairCurrencies: ["USD", "EUR"],
 };
 
+/** Glossaire central (bulles « C'est quoi ? »), tel qu'exporté de core-api, pour l'interface seule. */
+export async function mockGlossary(page: Page): Promise<void> {
+  await page.route("**/api/v1/glossary", (route) => route.fulfill({ json: glossary }));
+}
+
 async function mockMarketData(page: Page): Promise<void> {
+  await mockGlossary(page);
   await page.route("**/api/v1/market/admin/instruments", (route) =>
     route.fulfill({ json: INTERFACE_MANAGED_INSTRUMENTS }),
   );

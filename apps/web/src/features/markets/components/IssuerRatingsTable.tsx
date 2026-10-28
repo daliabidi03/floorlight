@@ -2,7 +2,7 @@ import type { IssuerRatingResponse } from "@/shared/lib/api/generated/market-eng
 import { formatDate } from "@/shared/i18n/format";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
 
-import { AGENCY_LABELS, BOND_EXPLANATIONS, OUTLOOK_LABELS } from "../utils/fundamentals";
+import { AGENCY_LABELS, OUTLOOK_LABELS } from "../utils/fundamentals";
 
 const HEADER = "border-b border-border bg-surface-2 px-4 py-2 font-medium text-text-muted";
 const CELL = "px-4 py-2 text-text";
@@ -33,7 +33,7 @@ export function IssuerRatingsTable({
             <th scope="col" className={`${HEADER} text-left`}>
               <span className="inline-flex items-center gap-1">
                 Note
-                <InfoBubble {...BOND_EXPLANATIONS.rating} />
+                <InfoBubble code="credit-rating" label="Note" />
               </span>
             </th>
             <th scope="col" className={`${HEADER} text-left`}>

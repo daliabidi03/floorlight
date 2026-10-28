@@ -9,6 +9,7 @@ import type {
   Zone,
 } from "@/shared/lib/api/generated/market-engine";
 import { formatNumber } from "@/shared/i18n/format";
+import type { GlossaryCode } from "@/shared/lib/glossary";
 
 import { formatPointChange } from "./macro";
 
@@ -18,83 +19,45 @@ const MILLION = 1_000_000;
 
 interface MetricChoice {
   label: string;
-  definition: string;
-  example: string;
+  /** Définition et exemple : glossaire central (EXT-08). */
+  glossaryCode: GlossaryCode;
 }
 
 /** Libellés et bulles « C'est quoi ? » des chiffres des comptes annuels (ANA-02). */
 export const METRIC_LABELS: Record<FundamentalMetric, MetricChoice> = {
   REVENUE: {
     label: "Chiffre d'affaires",
-    definition: "Total des ventes de l'année, avant toute dépense.",
-    example: "47,94 Md USD : Coca-Cola a vendu pour 47,94 milliards de dollars en 2025.",
+    glossaryCode: "revenue",
   },
   NET_INCOME: {
     label: "Résultat net part du groupe",
-    definition:
-      "Bénéfice de l'année qui revient aux actionnaires, après toutes les dépenses et les impôts.",
-    example: "13,11 Md USD de bénéfice sur 47,94 Md USD de ventes : 27 USD gagnés pour 100 vendus.",
+    glossaryCode: "net-income",
   },
   DILUTED_EPS: {
     label: "Bénéfice par action (BPA) dilué",
-    definition:
-      "Résultat net divisé par le nombre d'actions, en comptant celles qui pourraient être créées (options, actions gratuites).",
-    example: "3,04 USD : chaque action Coca-Cola a « gagné » 3,04 USD en 2025.",
+    glossaryCode: "earnings-per-share",
   },
   DIVIDEND_PER_SHARE: {
     label: "Dividende par action",
-    definition: "Part du bénéfice versée en argent à chaque actionnaire, pour une action détenue.",
-    example: "2,04 USD par action : 100 actions ont rapporté 204 USD en 2025.",
+    glossaryCode: "dividend-per-share",
   },
   FINANCIAL_DEBT: {
     label: "Dette financière",
-    definition: "Argent emprunté par la société : prêts bancaires et obligations émises.",
-    example: "45,49 Md USD à rembourser, à court et à long terme.",
+    glossaryCode: "financial-debt",
   },
   CASH: {
     label: "Trésorerie",
-    definition: "Argent disponible tout de suite sur les comptes de la société.",
-    example: "10,27 Md USD : de quoi rembourser une partie de la dette sans attendre.",
+    glossaryCode: "cash",
   },
   EQUITY: {
     label: "Capitaux propres",
-    definition:
-      "Ce qui appartient aux actionnaires : ce que vaut la société dans ses comptes, une fois ses dettes retirées.",
-    example: "32,17 Md USD de capitaux propres pour 45,49 Md USD de dette.",
+    glossaryCode: "shareholders-equity",
   },
   TOTAL_ASSETS: {
     label: "Total de l'actif",
-    definition: "Tout ce que la société possède : pour une banque, surtout les prêts accordés.",
-    example: "4 424,90 Md USD pour JPMorgan Chase fin 2025.",
+    glossaryCode: "total-assets",
   },
 };
-
-export const RATIO_EXPLANATIONS = {
-  priceEarnings: {
-    term: "PER (cours / bénéfice)",
-    definition:
-      "Combien d'années de bénéfice actuel le cours représente : plus il est élevé, plus le marché attend de croissance.",
-    example: "un cours de 70 USD pour un BPA de 3,04 USD donne un PER de 23,0.",
-  },
-  dividendYield: {
-    term: "Rendement du dividende",
-    definition:
-      "Dividende par action divisé par le cours : ce que l'action rapporte en argent par an.",
-    example: "2,04 USD de dividende pour un cours de 70 USD : 2,91 % par an.",
-  },
-  gearing: {
-    term: "Endettement (dette nette / capitaux propres)",
-    definition:
-      "Dette financière moins la trésorerie, rapportée aux capitaux propres. Négatif : la société a plus de trésorerie que de dette.",
-    example: "(45,49 - 10,27) / 32,17 = 109 % : la dette nette dépasse les capitaux propres.",
-  },
-  bankLeverage: {
-    term: "Levier bancaire (actif / capitaux propres)",
-    definition:
-      "Pour une banque, les dettes sont l'activité elle-même (dépôts, financements) : on regarde plutôt combien d'actifs chaque dollar de fonds propres porte.",
-    example: "4 424,90 / 362,44 = 12,2 : 12,2 USD d'actifs pour 1 USD de fonds propres.",
-  },
-} as const;
 
 const PER_SHARE_METRICS = new Set<FundamentalMetric>(["DILUTED_EPS", "DIVIDEND_PER_SHARE"]);
 
@@ -261,23 +224,6 @@ export const FACTOR_SIDE_LABELS: Record<FactorSide, string> = {
   STOCKS: "Stocks",
   FINANCIAL: "Facteur financier",
 };
-
-export const BOND_EXPLANATIONS = {
-  yieldToMaturity: {
-    term: "Rendement actuariel",
-    definition:
-      "Taux annuel qui, appliqué à tous les flux restants (coupons et remboursement), redonne le prix payé : ce que rapporte l'obligation par an si on la garde jusqu'à l'échéance.",
-    example:
-      "achetée 98 pour 100, une obligation à 4 % sur 2 ans rapporte 5,08 % par an : les coupons, plus le gain de 2 au remboursement.",
-  },
-  rating: {
-    term: "Notation de l'émetteur",
-    definition:
-      "Avis d'une agence sur la capacité de l'État à rembourser. AAA (S&P, Fitch) ou Aaa (Moody's) est la meilleure note ; chaque cran plus bas (AA+, AA, AA-…) signale un risque un peu plus grand.",
-    example:
-      "une perspective négative annonce une baisse possible de la note dans les 12 à 24 mois.",
-  },
-} as const;
 
 /**
  * Ligne « À retenir » d'une obligation : son rendement face à son coupon. Sous le pair (prix

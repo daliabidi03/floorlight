@@ -262,8 +262,16 @@ describe("Graphique de la fiche actif (UI-07)", () => {
       const user = await chooseIndicators("MACD (12, 26, 9)");
       const legend = await screen.findByRole("list", { name: "Indicateurs affichés" });
 
-      await user.click(within(legend).getByRole("button", { name: "C'est quoi : MACD ?" }));
-      expect(await screen.findByText(/Écart entre une moyenne rapide \(12\)/)).toBeInTheDocument();
+      // Définition du glossaire central, puis le réglage propre à ce choix
+      await user.click(
+        within(legend).getByRole("button", { name: "C'est quoi : MACD (12, 26, 9) ?" }),
+      );
+      expect(
+        await screen.findByText(/Écart entre une moyenne rapide et une moyenne lente/),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByText("Ici : moyennes de 12 et 26 bougies, ligne de signal sur 9."),
+      ).toBeInTheDocument();
       await user.keyboard("{Escape}");
       await user.click(within(legend).getByRole("button", { name: "Retirer MACD (12, 26, 9)" }));
 

@@ -1,0 +1,117 @@
+import { type GlossaryTermResponse, useGetGlossary } from "./api/generated/core-api";
+
+/**
+ * Glossaire central (EXT-08) : les définitions et les exemples chiffrés sont écrits une seule fois,
+ * dans core-api (migration V8, GET /api/v1/glossary). L'interface ne connaît que les codes des
+ * termes ; un test vérifie qu'ils correspondent exactement à ceux du glossaire.
+ */
+export const GLOSSARY_CODES = [
+  // Marchés et cotations
+  "instrument",
+  "symbol",
+  "asset-class",
+  "equity",
+  "bond",
+  "commodity",
+  "currency-pair",
+  "exchange",
+  "quote-currency",
+  "last-price",
+  "price-change",
+  "previous-close",
+  "open-price",
+  "day-high",
+  "day-low",
+  "volume",
+  "tick-size",
+  "lot-size",
+  "trading-session",
+  "pre-open",
+  "market-closed",
+  "sector",
+  "candlestick",
+  "timeframe",
+  // Analyse technique
+  "sma",
+  "ema",
+  "bollinger-bands",
+  "rsi",
+  "macd",
+  "atr",
+  // Analyse fondamentale
+  "fiscal-year",
+  "revenue",
+  "net-income",
+  "earnings-per-share",
+  "dividend-per-share",
+  "financial-debt",
+  "cash",
+  "shareholders-equity",
+  "total-assets",
+  "annual-growth",
+  "price-earnings",
+  "dividend-yield",
+  "gearing",
+  "bank-leverage",
+  // Obligations et taux
+  "issuer",
+  "coupon",
+  "coupon-frequency",
+  "maturity",
+  "par-value",
+  "yield-to-maturity",
+  "credit-rating",
+  "rating-outlook",
+  "yield-curve",
+  // Macroéconomie
+  "central-bank",
+  "policy-rate",
+  "inflation",
+  "unemployment",
+  "gdp-growth",
+  "percentage-point",
+  "rate-differential",
+  // Matières premières
+  "supply-demand",
+  "commodity-unit",
+  // Simulation des prix
+  "drift",
+  "volatility",
+  "jump-intensity",
+  "jump-mean",
+  "jump-volatility",
+  "mean-reversion",
+  "long-term-price",
+  "level-volatility",
+  "slope-volatility",
+  "curvature-volatility",
+  "replay-speed",
+  // Données et sources
+  "simulated-price",
+  "synthetic-history",
+  "real-delayed",
+  "historical-replay",
+  "official-statistic",
+  "published-accounts",
+  "audit-fingerprint",
+] as const;
+
+export type GlossaryCode = (typeof GLOSSARY_CODES)[number];
+
+export interface GlossaryEntry {
+  /** Terme trouvé, ou absent pendant le chargement et si le glossaire est injoignable. */
+  term: GlossaryTermResponse | undefined;
+  isLoading: boolean;
+  isError: boolean;
+}
+
+/** Un terme du glossaire. Le glossaire est lu une seule fois et gardé tant que la page reste ouverte. */
+export function useGlossaryTerm(code: GlossaryCode): GlossaryEntry {
+  const glossary = useGetGlossary({ query: { staleTime: Infinity, gcTime: Infinity } });
+  const terms = glossary.data?.status === 200 ? glossary.data.data.terms : [];
+  return {
+    term: terms.find((candidate) => candidate.code === code),
+    isLoading: glossary.isPending,
+    isError: glossary.isError,
+  };
+}

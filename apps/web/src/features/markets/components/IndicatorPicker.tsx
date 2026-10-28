@@ -6,7 +6,7 @@ import { InfoBubble } from "@/shared/ui/InfoBubble";
 
 import {
   INDICATOR_CHOICES,
-  INDICATOR_EXPLANATIONS,
+  INDICATOR_GLOSSARY_CODES,
   MAX_SELECTED_INDICATORS,
 } from "../utils/indicator-catalogue";
 
@@ -38,7 +38,6 @@ export function IndicatorPicker({ selected, onChange }: IndicatorPickerProps) {
             <legend className="mb-2 font-semibold">Indicateurs techniques</legend>
             {INDICATOR_CHOICES.map((choice) => {
               const isChecked = selected.includes(choice.spec);
-              const explanation = INDICATOR_EXPLANATIONS[choice.kind];
               return (
                 <div key={choice.spec} className="flex items-center justify-between gap-2">
                   <label className="flex min-h-10 flex-1 items-center gap-2">
@@ -58,9 +57,9 @@ export function IndicatorPicker({ selected, onChange }: IndicatorPickerProps) {
                     {choice.label}
                   </label>
                   <InfoBubble
-                    term={explanation.term}
-                    definition={explanation.definition}
-                    example={explanation.example}
+                    code={INDICATOR_GLOSSARY_CODES[choice.kind]}
+                    label={choice.label}
+                    context={choice.context}
                   />
                 </div>
               );

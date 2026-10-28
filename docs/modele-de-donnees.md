@@ -311,6 +311,7 @@ erDiagram
 
 | Entité | Module | Rôle | Exigences |
 |---|---|---|---|
+| `glossary_terms` | learning | **glossaire central** : terme, définition en français simple, exemple chiffré, rubrique ; source unique des bulles « C'est quoi ? » et, en Phase 6, des leçons (V8, étape A) | EXT-08, CTX-02 |
 | `courses` · `lessons` | learning | parcours Débutant / Intermédiaire / Avancé, leçons avec lien « Essayer dans le simulateur » | FOR-01, FOR-02, ADM-03 |
 | `quizzes` · `quiz_questions` · `quiz_choices` · `quiz_attempts` | learning | quiz par leçon et évaluation de fin de parcours | FOR-08 |
 | `exercises` · `exercise_attempts` | learning | exercices réalisés dans le simulateur, corrigés automatiquement | FOR-03 |

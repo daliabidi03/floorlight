@@ -2,7 +2,7 @@ import { X } from "lucide-react";
 
 import { InfoBubble } from "@/shared/ui/InfoBubble";
 
-import { indicatorChoice, INDICATOR_EXPLANATIONS } from "../utils/indicator-catalogue";
+import { INDICATOR_GLOSSARY_CODES, indicatorChoice } from "../utils/indicator-catalogue";
 import {
   type ChartIndicator,
   formatIndicatorValue,
@@ -24,9 +24,9 @@ export function IndicatorLegend({ indicators, tickSize, onRemove }: IndicatorLeg
   return (
     <ul aria-label="Indicateurs affichés" className="flex flex-wrap gap-2">
       {indicators.map((indicator) => {
-        const label = indicatorChoice(indicator.spec)?.label ?? indicator.spec;
+        const choice = indicatorChoice(indicator.spec);
+        const label = choice?.label ?? indicator.spec;
         const value = latestValue(indicator);
-        const explanation = INDICATOR_EXPLANATIONS[indicator.kind];
         return (
           <li
             key={indicator.spec}
@@ -40,9 +40,9 @@ export function IndicatorLegend({ indicators, tickSize, onRemove }: IndicatorLeg
               </span>
             )}
             <InfoBubble
-              term={explanation.term}
-              definition={explanation.definition}
-              example={explanation.example}
+              code={INDICATOR_GLOSSARY_CODES[indicator.kind]}
+              label={label}
+              {...(choice === undefined ? {} : { context: choice.context })}
             />
             <button
               type="button"

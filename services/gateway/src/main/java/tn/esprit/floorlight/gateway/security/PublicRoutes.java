@@ -11,13 +11,15 @@ import reactor.core.publisher.Mono;
 final class PublicRoutes {
 
     /**
-     * Authentification, santé des services, informations de la plateforme et WebSocket (le jeton
-     * arrive dans la trame STOMP CONNECT, vérifiée par core-api, ADR-002 D4).
+     * Authentification, santé des services, informations de la plateforme, glossaire (bulles des
+     * pages publiques) et WebSocket (le jeton arrive dans la trame STOMP CONNECT, vérifiée par
+     * core-api, ADR-002 D4).
      */
     static final String[] PATHS = {
         "/api/v1/auth/**",
         "/api/v1/health",
         "/api/v1/platform/info",
+        "/api/v1/glossary",
         "/api/v1/market/health",
         "/api/v1/ai/health",
         "/api/v1/risk-lab/health",

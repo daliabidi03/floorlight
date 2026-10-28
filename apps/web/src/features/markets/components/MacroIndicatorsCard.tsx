@@ -83,11 +83,7 @@ export function MacroIndicatorsCard() {
                     >
                       <span className="inline-flex items-center gap-1">
                         {choice.label}
-                        <InfoBubble
-                          term={choice.label}
-                          definition={choice.definition}
-                          example={choice.example}
-                        />
+                        <InfoBubble code={choice.glossaryCode} label={choice.label} />
                       </span>
                     </th>
                   ))}

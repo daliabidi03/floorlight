@@ -99,11 +99,7 @@ export function ParametersForm({
               {...form.register(name, { valueAsNumber: true })}
             />
             <div className="mt-7">
-              <InfoBubble
-                term={display.label}
-                definition={display.definition}
-                example={display.example}
-              />
+              <InfoBubble code={display.glossaryCode} label={display.label} />
             </div>
           </div>
         );

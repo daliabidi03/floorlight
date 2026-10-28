@@ -235,6 +235,7 @@ class GatewaySecurityTest {
         "/api/v1/auth/login, core-api",
         "/api/v1/health, core-api",
         "/api/v1/platform/info, core-api",
+        "/api/v1/glossary, core-api",
         "/api/v1/market/health, market-engine",
         "/api/v1/ai/health, ai-service",
         "/api/v1/risk-lab/health, risk-lab"

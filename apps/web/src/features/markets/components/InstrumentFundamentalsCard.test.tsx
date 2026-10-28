@@ -56,9 +56,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
     );
     expect(within(card).getByText("Comptes publiés")).toBeInTheDocument();
     const user = userEvent.setup();
-    await user.click(
-      within(card).getByRole("button", { name: "C'est quoi : PER (cours / bénéfice) ?" }),
-    );
+    await user.click(within(card).getByRole("button", { name: "C'est quoi : PER ?" }));
     expect(await screen.findByText(/Combien d'années de bénéfice actuel/)).toBeInTheDocument();
   });
 

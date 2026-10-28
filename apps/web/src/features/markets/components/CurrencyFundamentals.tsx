@@ -14,12 +14,6 @@ const ROWS: { kind: MacroIndicatorKind; zoneKey: "policyRate" | "inflation" }[] 
   { kind: "POLICY_RATE", zoneKey: "policyRate" },
   { kind: "INFLATION", zoneKey: "inflation" },
 ];
-const DIFFERENTIAL = {
-  term: "Écart entre les deux zones",
-  definition:
-    "Taux de la devise de base moins celui de la devise de cotation. À risque égal, l'argent va vers la devise la mieux rémunérée : c'est le « portage » (carry trade).",
-  example: "2,50 % pour l'euro, 3,875 % pour le dollar : -1,375 point, en faveur du dollar.",
-};
 
 /**
  * Fiche fondamentale d'une paire de devises (ANA-02) : taux directeur et inflation des deux
@@ -55,7 +49,7 @@ export function CurrencyFundamentals({ pair }: { pair: CurrencyFundamentalsRespo
               <th scope="col" className={`${HEADER} text-right`}>
                 <span className="inline-flex items-center gap-1">
                   Écart
-                  <InfoBubble {...DIFFERENTIAL} />
+                  <InfoBubble code="rate-differential" label="Écart" />
                 </span>
               </th>
             </tr>
@@ -70,11 +64,7 @@ export function CurrencyFundamentals({ pair }: { pair: CurrencyFundamentalsRespo
                     <span className="inline-flex items-center gap-1">
                       {choice?.label}
                       {choice !== undefined && (
-                        <InfoBubble
-                          term={choice.label}
-                          definition={choice.definition}
-                          example={choice.example}
-                        />
+                        <InfoBubble code={choice.glossaryCode} label={choice.label} />
                       )}
                     </span>
                   </th>

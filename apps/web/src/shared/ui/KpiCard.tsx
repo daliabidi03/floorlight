@@ -3,8 +3,9 @@ import type { ReactNode } from "react";
 
 import { formatPercent } from "@/shared/i18n/format";
 import { classNames } from "@/shared/lib/class-names";
+import type { GlossaryCode } from "@/shared/lib/glossary";
 
-import { InfoBubble, type InfoBubbleProps } from "./InfoBubble";
+import { InfoBubble } from "./InfoBubble";
 
 interface KpiCardProps {
   label: string;
@@ -14,7 +15,8 @@ interface KpiCardProps {
   change?: number;
   /** Période de la variation, ex. « sur 1 mois ». */
   period?: string;
-  info?: InfoBubbleProps;
+  /** Terme du glossaire expliqué par la bulle « C'est quoi ? » à côté du libellé. */
+  glossaryCode?: GlossaryCode;
   /** Badge de données (« Simulé »…) si la valeur n'est pas réelle. */
   badge?: ReactNode;
 }
@@ -44,13 +46,13 @@ function ChangeLine({ change, period }: { change: number; period?: string }) {
  * Carte d'indicateur (docs/02 §6) : libellé simple, valeur, variation signée avec flèche et couleur
  * (la couleur n'est jamais le seul signal), période et bulle d'explication.
  */
-export function KpiCard({ label, value, change, period, info, badge }: KpiCardProps) {
+export function KpiCard({ label, value, change, period, glossaryCode, badge }: KpiCardProps) {
   return (
     <div className="rounded-card border border-border bg-surface-1 p-5">
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-1 text-sm text-text-muted">
           {label}
-          {info !== undefined && <InfoBubble {...info} />}
+          {glossaryCode !== undefined && <InfoBubble code={glossaryCode} label={label} />}
         </p>
         {badge}
       </div>

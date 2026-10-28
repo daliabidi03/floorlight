@@ -5,12 +5,7 @@ import { KpiCard } from "@/shared/ui/KpiCard";
 import { Notice } from "@/shared/ui/Notice";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
-import {
-  BOND_EXPLANATIONS,
-  bondTakeaway,
-  formatRatioPercent,
-  ISSUER_COUNTRY_LABELS,
-} from "../utils/fundamentals";
+import { bondTakeaway, formatRatioPercent, ISSUER_COUNTRY_LABELS } from "../utils/fundamentals";
 import { MODE_LABELS } from "../utils/labels";
 import { IssuerRatingsTable } from "./IssuerRatingsTable";
 
@@ -46,7 +41,7 @@ export function BondFundamentals({ terms, bond, timezone }: BondFundamentalsProp
           value={
             bond.yieldToMaturity === null ? "—" : formatRatioPercent(String(bond.yieldToMaturity))
           }
-          info={BOND_EXPLANATIONS.yieldToMaturity}
+          glossaryCode="yield-to-maturity"
           {...(price === null
             ? {}
             : { badge: <DataBadge kind={DATA_KIND_OF_PRICE[price.source]} /> })}

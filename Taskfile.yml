@@ -163,6 +163,9 @@ tasks:
         cmd: cd services/{{.ITEM}} && uv run -q python -m app.export_openapi ../../{{.WEB_DIR}}/openapi/{{.ITEM}}.json
       - docker compose exec -T core-api curl -fsS http://localhost:8081/v3/api-docs -o /tmp/core-api.json
       - docker compose cp core-api:/tmp/core-api.json {{.WEB_DIR}}/openapi/core-api.json
+      # Glossaire central (EXT-08) : données des bulles « C'est quoi ? » pour les tests de l'interface
+      - docker compose exec -T core-api curl -fsS http://localhost:8081/api/v1/glossary -o /tmp/glossary.json
+      - docker compose cp core-api:/tmp/glossary.json {{.WEB_DIR}}/src/test/fixtures/glossary.json
       - task: api:generate
 
   api:generate:

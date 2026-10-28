@@ -3,6 +3,7 @@ import type {
   MacroIndicatorResponse,
   Zone,
 } from "@/shared/lib/api/generated/market-engine";
+import type { GlossaryCode } from "@/shared/lib/glossary";
 
 const LOCALE = "fr-FR";
 /** L'API donne des taux décimaux (0.03875) ; l'écran, des pourcentages et des points. */
@@ -28,8 +29,8 @@ export const CENTRAL_BANKS: Record<Zone, string> = {
 export interface MacroIndicatorChoice {
   kind: MacroIndicatorKind;
   label: string;
-  definition: string;
-  example: string;
+  /** Définition et exemple : glossaire central (EXT-08). */
+  glossaryCode: GlossaryCode;
   /** Décimales affichées : un taux directeur bouge par quart de point (3,875 %). */
   fractionDigits: number;
 }
@@ -39,33 +40,25 @@ export const MACRO_INDICATORS: MacroIndicatorChoice[] = [
   {
     kind: "POLICY_RATE",
     label: "Taux directeur",
-    definition:
-      "Taux auquel la banque centrale prête aux banques. Il guide le coût du crédit dans tout le pays et pèse sur la devise.",
-    example:
-      "un taux qui passe de 3,625 % à 3,875 % monte de 0,25 point : emprunter coûte plus cher, la devise est souvent soutenue.",
+    glossaryCode: "policy-rate",
     fractionDigits: 2,
   },
   {
     kind: "INFLATION",
     label: "Inflation sur un an",
-    definition: "Hausse des prix à la consommation sur les 12 derniers mois.",
-    example: "3,4 % : un panier qui coûtait 100 USD il y a un an en coûte 103,40 USD.",
+    glossaryCode: "inflation",
     fractionDigits: 1,
   },
   {
     kind: "UNEMPLOYMENT",
     label: "Chômage",
-    definition:
-      "Part des actifs sans emploi qui en cherchent un, corrigée des variations saisonnières.",
-    example: "4,2 % : sur 1 000 actifs, 42 cherchent un emploi.",
+    glossaryCode: "unemployment",
     fractionDigits: 1,
   },
   {
     kind: "GDP_GROWTH",
     label: "Croissance du PIB sur un an",
-    definition:
-      "Variation de la production du pays, hors effet des prix, par rapport au même trimestre de l'année précédente.",
-    example: "2,2 % : l'économie a produit 2,2 % de plus qu'un an plus tôt.",
+    glossaryCode: "gdp-growth",
     fractionDigits: 1,
   },
 ];
