@@ -129,6 +129,11 @@ C6 est découpée en trois tranches : C6a (limites et feu de risque), C6b (score
 
 - **Erreur trouvée dans des tests existants** (tranches C3 à C5) : les parcours réels de positions, de protections et de risque devaient se mettre de côté quand une place est fermée, mais vérifiaient le mot « exécuté » dans tout le message ; or le message d'un ordre en attente dit « … l'ordre sera exécuté à son ouverture ». Le soir, ils échouaient au lieu d'être sautés (en CI, les places sont ouvertes : jamais vu). Ils vérifient maintenant le titre « Ordre exécuté ».
 
+### Corrigé — modification d'un ordre refusée à tort (trouvé par la CI de C6b)
+
+- **Constat** : un parcours réel a dû être rejoué (run 40760521662) : la modification d'un ordre à cours limité a reçu 409 « L'ordre a changé entre-temps ». La trace montre qu'aucun changement réel n'avait eu lieu : à chaque nouveau prix, l'ordre en attente était réévalué et réécrit (heure de mise à jour), sa version augmentait et le client était prévenu, alors que sa raison d'attendre restait la même.
+- **Correction à la cause** (tranche C2) : une réévaluation qui ne change rien laisse l'ordre tel quel, sans écriture ni avis temps réel ; test `PendingOrdersIntegrationTest#aNewPriceThatChangesNothingLeavesTheOrderUntouched` qui reproduisait le conflit. Effet secondaire utile : plus de relecture des ordres à chaque cotation.
+
 ### Prochaine étape
 
 Tranche C6c : vue « avant / après » des indicateurs après chaque exécution, et alertes quand l'évolution du marché fait dépasser une limite (RSK-04).

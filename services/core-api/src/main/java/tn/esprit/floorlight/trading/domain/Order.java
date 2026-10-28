@@ -132,13 +132,21 @@ public class Order {
         return order;
     }
 
-    /** Le marché ne permet pas d'exécuter maintenant : l'ordre attend, et dit pourquoi. */
-    public void waitFor(String reason, String detail, boolean stopTriggered, Instant now) {
+    /**
+     * Le marché ne permet pas d'exécuter maintenant : l'ordre attend, et dit pourquoi. Rend faux si
+     * rien ne change (même raison, même seuil) : l'ordre reste alors tel quel, version comprise, pour
+     * qu'une modification préparée par son propriétaire ne soit pas refusée à tort.
+     */
+    public boolean waitFor(String reason, String detail, boolean stopTriggered, Instant now) {
         requireActive();
+        if (reason.equals(statusReason) && detail.equals(statusDetail) && stopTriggered == isStopTriggered) {
+            return false;
+        }
         statusReason = reason;
         statusDetail = detail;
         isStopTriggered = stopTriggered;
         updatedAt = now;
+        return true;
     }
 
     /** Une exécution : quantité exécutée et prix moyen mis à jour. */

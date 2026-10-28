@@ -190,17 +190,17 @@ class OrderExecution {
             String detail = outcome.waitReason()
                     .map(WaitingReasons::explain)
                     .orElse(WaitingReasons.priceUnavailable(order.symbol()));
-            order.waitFor(reason, detail, outcome.isStopTriggered(), now);
-            return finish(order);
+            // Rien de nouveau : ni écriture ni avis (un nouvel ordre change toujours : il n'avait pas de raison)
+            return order.waitFor(reason, detail, outcome.isStopTriggered(), now) ? finish(order) : order;
         }
         Optional<ExchangeRate> rate = exchangeRates.rate(terms.currency(), account.referenceCurrency());
         if (rate.isEmpty()) {
-            order.waitFor(
+            boolean isChanged = order.waitFor(
                     WaitingReasons.EXCHANGE_RATE_UNAVAILABLE,
                     WaitingReasons.exchangeRateUnavailable(terms.currency(), account.referenceCurrency()),
                     outcome.isStopTriggered(),
                     now);
-            return finish(order);
+            return isChanged ? finish(order) : order;
         }
         SimulatedFill fill = outcome.fill().get();
         UUID executionId = UUID.randomUUID();

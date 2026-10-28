@@ -76,6 +76,9 @@ class PendingOrdersIntegrationTest {
     @Autowired
     private RecordingOrderUpdates orderUpdates;
 
+    @Autowired
+    private OrderExecution execution;
+
     private OrderOwner owner;
     private UUID portfolioId;
 
@@ -142,6 +145,25 @@ class PendingOrdersIntegrationTest {
                 .hasValueSatisfying(price -> assertThat(price).isEqualByComparingTo("94.50"));
         // TRD-03 : l'exécution automatique est annoncée en direct au propriétaire
         assertThat(isAnnouncedAfterWaiting(order.id(), OrderStatus.FILLED)).isTrue();
+    }
+
+    @Test
+    void aNewPriceThatChangesNothingLeavesTheOrderUntouched() {
+        // Limite 95 jamais atteinte : un nouveau prix ne change rien, l'ordre garde sa version et
+        // personne n'est prévenu ; la modification préparée avant ce prix passe donc sans conflit
+        Order order = placeLimitBuy(TimeInForce.GTC);
+        long announced = orderUpdates.announcementsOf(order.id());
+        model.thenWait("AIR", WaitReason.LIMIT_NOT_REACHED);
+        MarketQuotes.publish(quotes, "AIR", "99");
+
+        execution.retry(order.id());
+
+        Order unchanged = orders.findById(order.id()).orElseThrow();
+        assertThat(unchanged.version()).isEqualTo(order.version());
+        assertThat(orderUpdates.announcementsOf(order.id())).isEqualTo(announced);
+        Order modified = orderService.modify(
+                owner, order.id(), new OrderChange(new BigDecimal("12"), new BigDecimal("95"), null, order.version()));
+        assertThat(modified.quantity()).isEqualByComparingTo("12");
     }
 
     @Test
