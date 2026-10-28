@@ -1,3 +1,5 @@
+import { availableParallelism } from "node:os";
+
 import { defineConfig, devices } from "@playwright/test";
 
 /**
@@ -10,20 +12,22 @@ import { defineConfig, devices } from "@playwright/test";
 const STACK_URL = process.env.E2E_BASE_URL;
 const PREVIEW_URL = "http://localhost:5174";
 const isContinuousIntegration = process.env.CI !== undefined;
+/** Valeur par défaut de Playwright : un navigateur pour deux cœurs (1 en CI, sur 2 processeurs). */
+const DEFAULT_WORKERS = Math.max(1, Math.floor(availableParallelism() / 2));
 /**
- * Navigateurs en parallèle sur la plateforme réelle. Ils tournent sur la même machine que ses
- * conteneurs : avec 5 navigateurs (la moitié des cœurs, valeur par défaut), le processeur saturé
- * retardait la plateforme elle-même (constaté le 28/10/2026 : prix livrés en 1 à 3 s au lieu de
- * 10 à 40 ms, requêtes du moteur de marché jusqu'à 5,7 s). La CI en lance 2 aussi.
+ * Navigateurs en parallèle sur la plateforme réelle : 2 au plus. Ils tournent sur la même machine
+ * que ses conteneurs : avec 5 navigateurs (sur un poste à 10 cœurs), le processeur saturé retardait
+ * la plateforme elle-même (constaté le 28/10/2026 : prix livrés en 1 à 3 s au lieu de 10 à 40 ms,
+ * requêtes du moteur de marché jusqu'à 5,7 s).
  */
-const STACK_WORKERS = 2;
+const MAX_STACK_WORKERS = 2;
 
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   forbidOnly: isContinuousIntegration,
   retries: isContinuousIntegration ? 1 : 0,
-  ...(STACK_URL === undefined ? {} : { workers: STACK_WORKERS }),
+  ...(STACK_URL === undefined ? {} : { workers: Math.min(MAX_STACK_WORKERS, DEFAULT_WORKERS) }),
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: STACK_URL ?? PREVIEW_URL,

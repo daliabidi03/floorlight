@@ -37,15 +37,46 @@ test.describe("rafraîchissements simultanés de la session (plateforme réelle)
     await signIn(page, "instructeur@floorlight.test");
     await page.goto(PROTECTED_PAGE);
     await expectSignedIn(page);
+    // Le second rechargement part dans la page, à l'instant où le premier envoie son
+    // rafraîchissement : le cas qui fermait la session (le serveur fait la rotation, la réponse
+    // n'arrive jamais). Deux navigations lancées par Playwright se gênaient l'une l'autre.
+    await page.addInitScript(() => {
+      if (sessionStorage.getItem("e2e.second-reload") !== "armed") {
+        return;
+      }
+      const originalFetch = window.fetch.bind(window);
+      window.fetch = (input, init) => {
+        const answer = originalFetch(input, init);
+        const url = input instanceof Request ? input.url : String(input);
+        if (url.endsWith("/api/v1/auth/refresh")) {
+          sessionStorage.setItem("e2e.second-reload", String(Date.now()));
+          window.location.reload();
+        }
+        return answer;
+      };
+    });
+    const refreshes: string[] = [];
+    page.on("request", (request) => {
+      if (request.url().endsWith("/api/v1/auth/refresh")) {
+        refreshes.push(request.url());
+      }
+    });
 
-    // Second chargement 20 ms après le premier, qu'il interrompt (navigations et non page.reload :
-    // le rechargement interrompu détache parfois la page, et page.reload échoue alors)
-    const firstLoad = page.goto(PROTECTED_PAGE).catch((error: unknown) => error);
-    await page.waitForTimeout(20);
-    await page.goto(PROTECTED_PAGE);
-    await firstLoad;
+    const firstReloadAt = await page.evaluate(() => {
+      sessionStorage.setItem("e2e.second-reload", "armed");
+      window.location.reload();
+      return Date.now();
+    });
 
+    await expect.poll(() => refreshes.length).toBeGreaterThanOrEqual(2);
     await expectSignedIn(page);
+    const secondReloadAt = Number(
+      await page.evaluate(() => sessionStorage.getItem("e2e.second-reload")),
+    );
+    test.info().annotations.push({
+      type: "intervalle entre les deux rechargements",
+      description: `${String(secondReloadAt - firstReloadAt)} ms`,
+    });
     // Et la session survit encore à un rechargement ordinaire
     await page.reload();
     await expectSignedIn(page);
