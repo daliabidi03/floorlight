@@ -1,5 +1,6 @@
 package tn.esprit.floorlight.identity.domain;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -10,9 +11,14 @@ public interface RefreshTokens {
     /** Lu avec un verrou : deux rafraîchissements simultanés du même jeton s'exécutent l'un après l'autre. */
     Optional<RefreshToken> findByTokenHash(String tokenHash);
 
+    Optional<RefreshToken> findById(UUID id);
+
     List<RefreshToken> findByFamilyId(UUID familyId);
 
     List<RefreshToken> findByUserId(UUID userId);
+
+    /** Jetons remplacés avant {@code limit} qui gardent encore la paire remise à leur rotation. */
+    List<RefreshToken> findHoldingAnIssuedPairRotatedBefore(Instant limit);
 
     RefreshToken save(RefreshToken token);
 }

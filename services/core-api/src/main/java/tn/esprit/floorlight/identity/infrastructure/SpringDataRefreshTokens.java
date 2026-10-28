@@ -1,10 +1,14 @@
 package tn.esprit.floorlight.identity.infrastructure;
 
 import jakarta.persistence.LockModeType;
+import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import tn.esprit.floorlight.identity.domain.RefreshToken;
 import tn.esprit.floorlight.identity.domain.RefreshTokens;
 
@@ -15,4 +19,9 @@ public interface SpringDataRefreshTokens extends JpaRepository<RefreshToken, UUI
     @Override
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<RefreshToken> findByTokenHash(String tokenHash);
+
+    @Override
+    @Query(
+            "SELECT token FROM RefreshToken token WHERE token.issuedRefreshToken IS NOT NULL AND token.revokedAt < :limit")
+    List<RefreshToken> findHoldingAnIssuedPairRotatedBefore(@Param("limit") Instant limit);
 }

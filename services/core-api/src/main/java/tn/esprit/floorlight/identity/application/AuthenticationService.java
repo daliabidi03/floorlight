@@ -157,8 +157,9 @@ public class AuthenticationService {
     }
 
     /**
-     * Rafraîchissement avec rotation. Un jeton déjà révoqué qui revient signale un vol probable : toute
-     * la famille est révoquée et l'incident est journalisé (ADR-005 §1).
+     * Rafraîchissement avec rotation (ADR-005 §1). Un jeton remplacé pendant la fenêtre de grâce
+     * rend la même paire (deux rechargements rapprochés). Au-delà, un jeton déjà révoqué
+     * qui revient signale un vol probable : toute la famille est révoquée et l'incident est journalisé.
      */
     @Transactional
     public Optional<SessionTokens> refresh(String rawRefreshToken) {
@@ -170,6 +171,10 @@ public class AuthenticationService {
         RefreshToken presented = found.get();
         Optional<UserAccount> user = accounts.findById(presented.userId());
         if (presented.isRevoked()) {
+            Optional<SessionTokens> replayed = sessions.replayRotation(presented, now);
+            if (replayed.isPresent()) {
+                return replayed;
+            }
             sessions.revokeFamily(presented.familyId(), now);
             user.ifPresent(account -> audit.ownAction(account, AuditAction.REFRESH_TOKEN_REUSED));
             return Optional.empty();

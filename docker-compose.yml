@@ -77,6 +77,8 @@ services:
       APP_PUBLIC_URL: ${APP_PUBLIC_URL:-https://localhost:5443}
       # Comptes de démonstration de « task seed » (développement uniquement)
       DEMO_ACCOUNTS_PASSWORD: ${DEMO_ACCOUNTS_PASSWORD:-}
+      # Fenêtre de grâce du jeton de rafraîchissement (ADR-005 §10)
+      REFRESH_TOKEN_GRACE_PERIOD: ${REFRESH_TOKEN_GRACE_PERIOD:-10s}
       # Cotations publiées par market-feed (ADR-002 D5), relayées par WebSocket
       REDIS_HOST: redis
       REDIS_PORT: 6379

@@ -5,6 +5,33 @@
 
 ---
 
+## 28/10/2026 — Session : rafraîchissements simultanés (problème ouvert n° 6 réglé)
+
+### Fait
+
+- **Décision de l'utilisateur** : garder la rotation stricte avec détection de réutilisation, et ajouter deux protections (ADR-005 §10).
+- **Serveur (core-api, `identity`)**
+  - fenêtre de grâce de 10 s : un jeton remplacé, présenté de nouveau dans ce délai, rend la même paire, sans nouvelle session ni alerte ;
+  - après 10 s, réutilisation comme avant : session révoquée, ligne `REFRESH_TOKEN_REUSED` au journal d'audit ;
+  - paire gardée chiffrée (AES-GCM), effacée chaque minute après la fenêtre (migration `V6`, `IssuedPairPurge`) ;
+  - durée réglable et bornée (`REFRESH_TOKEN_GRACE_PERIOD`, de 0 à 1 minute).
+- **Navigateur** : un seul renouvellement à la fois, y compris entre onglets (Web Locks). L'onglet qui renouvelle annonce le résultat aux autres (`BroadcastChannel`) avant de rendre le verrou ; repli sûr sans ces API.
+- **Preuves**
+  - `RefreshTokenTest` (6), `RefreshGracePeriodIntegrationTest` (5), `session-refresh.test.ts` (6) ;
+  - parcours réel `e2e/session-refresh.spec.ts` (3) : il **échouait avant la correction** (session fermée, 401 sur l'ancien cookie, 2 requêtes pour 2 onglets), et passe 3 fois de suite après.
+
+### Problème rencontré et corrigé (défaut existant, Phase 2)
+
+| Problème | Cause | Correction |
+|---|---|---|
+| Écran protégé en chargement sans fin, sans message ni bouton, quand `/api/v1/me` répond « Trop de requêtes » (429), vu pendant les essais du parcours | `RequirePermission` n'affichait que deux états, chargement et refus ; une erreur 4xx n'est pas réessayée (`retry-policy.ts`) : le chargement restait affiché | message « Impossible de vérifier vos accès », avec la raison du serveur et « Réessayer » ; test écrit avant la correction (`access-control.test.tsx`) ; vérifié à l'écran sur la plateforme réelle |
+
+### Prochaine étape
+
+Étape 2 : HTTPS local sans avertissement (mkcert).
+
+---
+
 ## 28/10/2026 — Fin de la Phase 3 : rituel de fin de phase
 
 ### Fait
@@ -19,7 +46,7 @@
 
 ### Problèmes ouverts
 
-Inchangés (tableau ci-dessous), dont le n° 6 (rotation stricte du jeton de rafraîchissement ou fenêtre de grâce), qui attend la décision de l'utilisateur.
+Inchangés (tableau ci-dessous). Le n° 6 (rotation stricte du jeton de rafraîchissement ou fenêtre de grâce) est réglé le 28/10/2026 (entrée ci-dessus).
 
 ### Prochaine étape
 
@@ -320,7 +347,7 @@ Plan en 7 tranches verticales (ADR-007).
 | 3 | Titre de `docs/01` et chemin des captures de REF-01 | sur demande uniquement |
 | 4 | Images Docker orphelines `floorlight/*:dev` · ancien dépôt `MedAlli26/floorlight` | utilisateur |
 | 5 | Date de soutenance inconnue | recaler `docs/planning.md` |
-| 6 | Deux rechargements de page à moins de 50 ms ferment la session : le second présente l'ancien jeton de rafraîchissement, et la rotation stricte y voit une réutilisation (ADR-005 §1). Constaté par un parcours qui rechargeait trop tôt (corrigé dans le test). | décision : garder la rotation stricte, ou accepter l'ancien jeton pendant quelques secondes (fenêtre de grâce, ADR à écrire) |
+| 6 | ~~Deux rechargements de page à moins de 50 ms ferment la session~~ | **réglé le 28/10/2026** : fenêtre de grâce et un seul renouvellement entre onglets (ADR-005 §10) |
 
 Le problème n° 7 de la Phase 2 (barre du haut à 320 px) est **réglé**.
 

@@ -100,6 +100,9 @@ floorlight:
       access-token-lifetime: 15m
   identity:
     refresh-token-lifetime: 7d
+    # Fenêtre de grâce (ADR-005 §1) : un jeton remplacé depuis moins de 10 s, présenté de nouveau
+    # (deux rechargements rapprochés), rend la même paire ; au-delà, c'est une réutilisation
+    refresh-token-grace-period: ${REFRESH_TOKEN_GRACE_PERIOD:10s}
     max-failed-logins: 5
     lock-duration: 15m
     totp-issuer: Floorlight

@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import jakarta.servlet.http.Cookie;
 import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,10 +12,12 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import tn.esprit.floorlight.identity.application.IdentityProperties;
 import tn.esprit.floorlight.support.ApiClient;
 import tn.esprit.floorlight.support.ApiClient.Session;
 import tn.esprit.floorlight.support.IntegrationTest;
 import tn.esprit.floorlight.support.RecordingIdentityMailer;
+import tn.esprit.floorlight.support.TestClock;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -36,11 +39,22 @@ class RegistrationAndSessionIntegrationTest {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
+    @Autowired
+    private TestClock clock;
+
+    @Autowired
+    private IdentityProperties properties;
+
     private ApiClient api;
 
     @BeforeEach
     void createClient() {
         api = new ApiClient(mockMvc, jsonMapper, mailer);
+    }
+
+    @AfterEach
+    void resetClock() {
+        clock.reset();
     }
 
     @Test
@@ -110,7 +124,8 @@ class RegistrationAndSessionIntegrationTest {
         assertThat(api.get("/api/v1/me", api.body(refreshed).get("accessToken").asString()))
                 .hasStatusOk();
 
-        // Un voleur rejoue l'ancien cookie : refusé, et toute la famille est révoquée
+        // Un voleur rejoue l'ancien cookie après la fenêtre de grâce : refusé, et toute la famille est révoquée
+        clock.advance(properties.refreshTokenGracePeriod());
         assertThat(api.refresh(session.refreshToken()))
                 .hasStatus(401)
                 .bodyJson()
