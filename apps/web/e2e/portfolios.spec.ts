@@ -60,6 +60,15 @@ test.describe("écrans des portefeuilles (interface seule)", () => {
       ).toBeVisible();
       await expectNoAccessibilityViolation(page);
 
+      // Tableau de bord (UI-02) : widgets du portefeuille, puis le mode « Personnaliser »
+      await page.goto("/dashboard");
+      await expect(page.getByRole("list", { name: "Widgets du tableau de bord" })).toContainText(
+        "Dernières transactions",
+      );
+      await page.getByRole("button", { name: "Personnaliser" }).click();
+      await expect(page.getByRole("button", { name: "Monter « Performance »" })).toBeVisible();
+      await expectNoAccessibilityViolation(page);
+
       // Historique des transactions (TRD-05)
       await page.goto("/transactions");
       await expect(page.getByRole("table", { name: "Historique des transactions" })).toContainText(

@@ -21,9 +21,12 @@ import {
   useResetPortfolio,
 } from "@/shared/lib/api/generated/core-api";
 
-/** Les portefeuilles de l'utilisateur connecté (TRD-04), du plus ancien au plus récent. */
-export function usePortfolios() {
-  const query = useListPortfolios();
+/**
+ * Les portefeuilles de l'utilisateur connecté (TRD-04), du plus ancien au plus récent ; rien n'est
+ * demandé si `isEnabled` est faux (utilisateur sans la permission de gérer des portefeuilles).
+ */
+export function usePortfolios(isEnabled = true) {
+  const query = useListPortfolios({ query: { enabled: isEnabled } });
   return {
     portfolios: query.data?.status === 200 ? query.data.data : null,
     isLoading: query.isPending,

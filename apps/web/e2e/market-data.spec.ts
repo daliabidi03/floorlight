@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
+import { ADMIN_ACCOUNT, collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 // Le worker livre les actions d'audit toutes les 2 secondes (ADR-007 D12)
@@ -15,7 +15,7 @@ const AUDIT_POLL_INTERVAL_MS = 2_500;
  * d'actualités puis le rétablit, l'archive puis le réactive ; chaque action est inscrite au
  * journal d'audit chaîné (ADM-02, SEC-07). Aucun flux n'est créé : il resterait après le test.
  */
-test.describe("flux d'actualités sur la plateforme démarrée", () => {
+test.describe("flux d'actualités sur la plateforme démarrée", ADMIN_ACCOUNT, () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
   // Les deux parcours changent les données d'administration avec le même compte, dont le quota
   // de requêtes est partagé (20/s, rafale de 40) : l'un après l'autre

@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { isAgainstRunningStack, openAdminSession } from "./session";
+import { ADMIN_ACCOUNT, isAgainstRunningStack, openAdminSession } from "./session";
 
 const SERVICES = ["core-api", "market-engine", "ai-service", "risk-lab"];
 
@@ -45,7 +45,7 @@ test.describe("Supervision avec des réponses simulées", () => {
   });
 });
 
-test.describe("Supervision sur la plateforme démarrée (task up)", () => {
+test.describe("Supervision sur la plateforme démarrée (task up)", ADMIN_ACCOUNT, () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple http://localhost:5173.");
 
   test("les 4 services et leurs bases répondent à travers le gateway", async ({

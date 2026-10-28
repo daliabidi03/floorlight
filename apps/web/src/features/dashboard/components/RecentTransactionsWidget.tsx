@@ -1,0 +1,73 @@
+import { Link } from "react-router";
+
+import { ORDER_TYPE_LABELS, SIDE_LABELS } from "@/features/trading/utils/labels";
+import { formatDateTime, formatPlainNumber } from "@/shared/i18n/format";
+import { useListExecutions } from "@/shared/lib/api/generated/core-api";
+import { toProblem } from "@/shared/lib/api/problem";
+import { Card } from "@/shared/ui/Card";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { ErrorState } from "@/shared/ui/ErrorState";
+import { Skeleton } from "@/shared/ui/Skeleton";
+
+const RECENT_COUNT = 5;
+
+/** Les cinq dernières exécutions du portefeuille choisi (TRD-05) ; l'historique complet à côté. */
+export function RecentTransactionsWidget({ portfolioId }: { portfolioId: string }) {
+  const query = useListExecutions({ portfolioId, page: 0, size: RECENT_COUNT });
+  const items = query.data?.status === 200 ? query.data.data.items : null;
+  const problem = query.error === null ? null : toProblem(query.error);
+  return (
+    <Card
+      title="Dernières transactions"
+      description="Les cinq dernières exécutions de ce portefeuille."
+      actions={
+        <Link
+          to={`/transactions?portfolio=${portfolioId}`}
+          className="text-sm font-medium text-accent-text underline"
+        >
+          Tout l'historique
+        </Link>
+      }
+    >
+      {query.isPending && <Skeleton className="h-24 w-full" />}
+      {problem !== null && (
+        <ErrorState
+          message={problem.detail}
+          correlationId={problem.correlationId}
+          onRetry={() => void query.refetch()}
+        />
+      )}
+      {items !== null && items.length === 0 && (
+        <EmptyState
+          title="Aucune transaction"
+          description="Vos ordres exécutés apparaîtront ici."
+          action={
+            <Link to="/trade" className="font-medium text-accent-text underline">
+              Passer un ordre
+            </Link>
+          }
+        />
+      )}
+      {items !== null && items.length > 0 && (
+        <ul aria-label="Dernières transactions" className="flex flex-col divide-y divide-border">
+          {items.map((item) => (
+            <li
+              key={item.executionId}
+              className="flex flex-wrap items-baseline justify-between gap-2 py-2 text-sm"
+            >
+              <span>
+                {SIDE_LABELS[item.side]} de {formatPlainNumber(item.quantity)} {item.symbol}
+                <span className="block text-xs text-text-muted">
+                  {formatDateTime(item.executedAt)} · {ORDER_TYPE_LABELS[item.orderType]}
+                </span>
+              </span>
+              <span className="font-numeric whitespace-nowrap">
+                {formatPlainNumber(item.notional)} {item.currency}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
+  );
+}

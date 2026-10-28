@@ -21,6 +21,7 @@ const DEFAULT_WORKERS = Math.max(1, Math.floor(availableParallelism() / 2));
  * requêtes du moteur de marché jusqu'à 5,7 s).
  */
 const MAX_STACK_WORKERS = 2;
+const DESKTOP = { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } };
 
 export default defineConfig({
   testDir: "./e2e",
@@ -36,12 +37,15 @@ export default defineConfig({
     trace: "retain-on-failure",
     ignoreHTTPSErrors: STACK_URL !== undefined,
   },
-  projects: [
-    {
-      name: "chromium",
-      use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } },
-    },
-  ],
+  // Sur la plateforme réelle, les parcours du compte administrateur partagent son quota : un à la
+  // fois (ADMIN_ACCOUNT, e2e/session.ts) ; les autres comptes restent en parallèle.
+  projects:
+    STACK_URL === undefined
+      ? [{ name: "chromium", use: DESKTOP }]
+      : [
+          { name: "chromium", use: DESKTOP, grepInvert: /@admin/ },
+          { name: "chromium-admin", use: DESKTOP, grep: /@admin/, workers: 1 },
+        ],
   ...(STACK_URL === undefined
     ? {
         webServer: {

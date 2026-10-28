@@ -205,6 +205,35 @@ class RiskAlertIntegrationTest {
     }
 
     @Test
+    void aSweepBetweenALimitChangeAndItsCheckLeavesTheCauseToTheCheck() {
+        buyTenApples();
+        riskThread.runPending();
+        limitApple("0.08");
+
+        // La veille passe avant le contrôle du changement de limites, encore en file
+        alertService.sweep();
+        riskThread.runPending();
+
+        assertThat(alerts())
+                .singleElement()
+                .satisfies(alert -> assertThat(alert.get("cause").asString()).isEqualTo("LIMIT_CHANGE"));
+    }
+
+    @Test
+    void aSweepBetweenATradeAndItsReviewLeavesTheCauseToTheReview() {
+        limitApple("0.05");
+        riskThread.runPending();
+        buyTenApples();
+
+        alertService.sweep();
+        riskThread.runPending();
+
+        assertThat(alerts())
+                .singleElement()
+                .satisfies(alert -> assertThat(alert.get("cause").asString()).isEqualTo("AFTER_TRADE"));
+    }
+
+    @Test
     void aVarAlertStaysOpenWhileTheVarCannotBeMeasured() {
         buyTenApples();
         riskThread.runPending();

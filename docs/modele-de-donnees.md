@@ -52,7 +52,7 @@
 | `refresh_tokens` | identity | jetons de rafraîchissement hachés, famille de rotation (détection de réutilisation) (V3) | SEC-01 |
 | `verification_tokens` | identity | jetons à usage unique hachés : vérification d'e-mail, mot de passe oublié, invitation, défi 2FA (V3) | SEC-01, CTX-01 |
 | `user_preferences` | identity | thème (vide = celui du système), devise de référence, fuseau (V3, simplifiée par V7) | NFR-04 |
-| `dashboard_layouts` | identity | disposition des widgets par utilisateur | UI-02 |
+| `dashboard_layouts` ✅ | identity | widgets choisis par un utilisateur, dans leur ordre (12 au plus) ; sans ligne, la disposition par défaut de son rôle (ADR-012 D20) | UI-02 |
 | `platform_settings` | admin | paramètres globaux (seuils, activation de l'assistant EXT-09…) | ADM-06 |
 | `audit_logs` | audit | journal en ajout seul (trigger), chaîné par HMAC-SHA256 (V4) | SEC-07, EXT-07 |
 | `audit_external_events` | audit | identifiants des actions reçues des autres services : chacune n'est inscrite qu'une fois (V5, ADR-007 D12) | SEC-07 |
@@ -135,9 +135,8 @@ erDiagram
         timestamptz updated_at
     }
     dashboard_layouts {
-        uuid id PK
-        uuid user_id FK
-        jsonb widgets "type, position, taille (Phase 4)"
+        uuid user_id PK, FK "users"
+        text widgets "codes dans l'ordre, séparés par des virgules"
         timestamptz updated_at
     }
     audit_logs {

@@ -285,6 +285,24 @@ const INTERFACE_PERFORMANCE = {
   hasSyntheticHistory: false,
 };
 
+/** Tableau de bord (UI-02) : les widgets du portefeuille, dans l'ordre par défaut d'un trader. */
+const INTERFACE_DASHBOARD = {
+  widgets: [
+    { code: "PORTFOLIO_SUMMARY", label: "Mon portefeuille" },
+    { code: "PERFORMANCE", label: "Performance" },
+    { code: "RISK_ALERTS", label: "Alertes de risque" },
+    { code: "RECENT_TRANSACTIONS", label: "Dernières transactions" },
+  ],
+  isDefault: true,
+  available: [
+    { code: "PORTFOLIO_SUMMARY", label: "Mon portefeuille" },
+    { code: "PERFORMANCE", label: "Performance" },
+    { code: "RISK_ALERTS", label: "Alertes de risque" },
+    { code: "RECENT_TRANSACTIONS", label: "Dernières transactions" },
+    { code: "NEWS", label: "Actualités" },
+  ],
+};
+
 /** Réponses simulées des portefeuilles (TRD-04) pour vérifier la structure des écrans. */
 export async function mockPortfolios(page: Page): Promise<void> {
   await page.route(
@@ -312,6 +330,9 @@ export async function mockPortfolios(page: Page): Promise<void> {
   );
   await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/risk`, (route) =>
     route.fulfill({ json: INTERFACE_RISK }),
+  );
+  await page.route("**/api/v1/me/dashboard", (route) =>
+    route.fulfill({ json: INTERFACE_DASHBOARD }),
   );
   await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/performance`, (route) =>
     route.fulfill({ json: INTERFACE_PERFORMANCE }),

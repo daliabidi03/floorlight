@@ -13,9 +13,13 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.task.TaskExecutor;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import tn.esprit.floorlight.market.InstrumentCatalogue;
 import tn.esprit.floorlight.market.InstrumentTerms;
@@ -46,6 +50,8 @@ import tn.esprit.floorlight.shared.BusinessException.Kind;
 @Service
 public class PostTradeReviewService {
 
+    private static final Logger LOGGER = LoggerFactory.getLogger(PostTradeReviewService.class);
+
     static final int RECENT_REVIEWS = 10;
     private static final int AMOUNT_SCALE = 8;
 
@@ -56,6 +62,7 @@ public class PostTradeReviewService {
     private final RiskNotifier notifier;
     private final RiskAlertService alerts;
     private final TaskExecutor executor;
+    private final PendingChecks pendingChecks;
     private final Clock clock;
 
     PostTradeReviewService(
@@ -66,6 +73,7 @@ public class PostTradeReviewService {
             RiskNotifier notifier,
             RiskAlertService alerts,
             @Qualifier("riskReviewExecutor") TaskExecutor executor,
+            PendingChecks pendingChecks,
             Clock clock) {
         this.portfolios = portfolios;
         this.catalogue = catalogue;
@@ -74,14 +82,39 @@ public class PostTradeReviewService {
         this.notifier = notifier;
         this.alerts = alerts;
         this.executor = executor;
+        this.pendingChecks = pendingChecks;
         this.clock = clock;
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
+    void markReviewPending(TradeRecorded trade) {
+        pendingChecks.add(trade.portfolioId());
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_ROLLBACK)
+    void forgetReview(TradeRecorded trade) {
+        pendingChecks.remove(trade.portfolioId());
     }
 
     /** Les limites sont lues tout de suite : l'ordre sera jugé avec celles de son exécution. */
     @TransactionalEventListener
     void onTradeRecorded(TradeRecorded trade) {
         List<LimitRule> limitsAtExecution = alerts.limitsInForce(trade.portfolioId());
-        executor.execute(() -> review(trade, limitsAtExecution));
+        try {
+            executor.execute(() -> {
+                try {
+                    review(trade, limitsAtExecution);
+                } finally {
+                    pendingChecks.remove(trade.portfolioId());
+                }
+            });
+        } catch (TaskRejectedException queueFull) {
+            // File pleine : le contrôle n'aura pas lieu, la veille du marché reprend ce portefeuille
+            pendingChecks.remove(trade.portfolioId());
+            LOGGER.atWarn()
+                    .addKeyValue("portfolioId", trade.portfolioId())
+                    .log("File des mesures de risque pleine : contrôle laissé à la veille du marché");
+        }
     }
 
     /** Mesure et enregistre l'effet d'une exécution ; une seule fois par exécution. */

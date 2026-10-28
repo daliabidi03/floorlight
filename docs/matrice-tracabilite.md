@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 40 |
+| ✅ fait et testé | 41 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 10 |
-| ⬜ à faire | 100 |
+| ⬜ à faire | 99 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -54,7 +54,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
 | **UI-01** | Interface conviviale et intuitive | P1 · P12 | web `shared/ui`, `app` | tous · page /design | cadre AppShell, barre latérale de docs/02 §5, `routes.test.tsx` (toutes les routes) · test avec 3 utilisateurs en P12 | 🟨 |
-| **UI-02** | Tableau de bord personnalisé pour chaque utilisateur | P4 | web `dashboard` · core-api `identity` | Tableau de bord | — | ⬜ |
+| **UI-02** | Tableau de bord personnalisé pour chaque utilisateur | P4 | web `dashboard` · core-api `identity` (`DashboardService`, `DashboardDefaults`, `dashboard_layouts`, ADR-012 D20) | Tableau de bord (`/dashboard`) · `GET` / `PUT` / `DELETE /api/v1/me/dashboard` | `DashboardDefaultsTest` (3) · `DashboardApiIntegrationTest` (5 : défaut du trader, ordre gardé puis défaut, tableau vide, droits / doublon / code inconnu, défaut de l'administrateur) · `dashboard-layout.test.ts` (3) · `DashboardPage.test.tsx` (7 : défaut, clavier, glisser-déposer, ajout et retour au défaut, échec d'enregistrement, vide, erreur) · parcours réel `dashboard.spec.ts` (clavier et souris, gardé après rechargement, défaut de l'administrateur) · accessibilité `portfolios.spec.ts` | ✅ |
 | **UI-03** | Suivi du portefeuille virtuel de chaque utilisateur | P4 | core-api `portfolio` | Portefeuilles (`/portfolios`, `/portfolios/:id`) · Tableau de bord | valeur totale, liquidités, valeur investie au dernier cours converti, gain depuis le début (C1, C2, F-TRD-02) ; répartition par classe d'actifs et par devise d'exposition, liquidités comprises (C3, `GET /api/v1/portfolios/{id}/allocation`, F-TRD-10) ; mise à jour en temps réel : chaque cours reçu pour un instrument détenu fait relire la valeur, calculée par le serveur (`useLiveValuation`) (`PositionsApiIntegrationTest`, `PortfolioPage.test.tsx`, parcours réels `portfolios.spec.ts`, `positions.spec.ts`) | ✅ |
 | **UI-04** | Affichage des positions ouvertes et fermées | P4 | core-api `portfolio` | Portefeuilles › Positions | tranche C3 : deux onglets ; ouvertes avec quantité, prix moyen, dernier cours (heure, source), valeur, P&L latent en montant et en % (F-TRD-11) ; fermées avec dates, prix d'entrée et de sortie, P&L réalisé, durée de détention, motif (`GET /api/v1/portfolios/{id}/positions?status=OPEN|CLOSED`, `PositionsApiIntegrationTest`, `PortfolioPage.test.tsx`, parcours réel `positions.spec.ts`) · tranche C4 : colonne « Protection » des positions ouvertes (stop-loss, take-profit, stop suiveur et son seuil du moment), bouton « Protéger » / « Modifier » (`GET /api/v1/protections`, `PortfolioPage.test.tsx`, parcours réel `protections.spec.ts`, capture `etape-c4-protection.png`) | ✅ |
 | **UI-05** | Affichage des performances du portefeuille | P4 | core-api `portfolio` (`JournalReplay`, `PerformanceService`) · market-engine `portfolio_performance` (ADR-012 D19, F-PRF-01 à 03) | Portefeuille : carte « Performance » (courbe face à l'indice, rendements 1 jour à depuis le début, P&L réalisé et latent) · `GET /api/v1/portfolios/{id}/performance` · `POST /internal/v1/performance` | `JournalReplayTest` (2) · `PerformanceApiIntegrationTest` (5) · `test_portfolio_performance.py` (7) · `test_risk_integration.py::TestPerformance` (3) · `performance-curve.test.ts` (3) · `PerformanceCard.test.tsx` (3) · parcours réel `risk.spec.ts` · accessibilité `portfolios.spec.ts` | ✅ |

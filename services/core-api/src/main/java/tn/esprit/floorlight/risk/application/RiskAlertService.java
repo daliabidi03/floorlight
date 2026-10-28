@@ -18,10 +18,12 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.task.TaskExecutor;
+import org.springframework.core.task.TaskRejectedException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.transaction.support.TransactionTemplate;
 import tn.esprit.floorlight.portfolio.HoldingsSnapshot;
@@ -60,6 +62,7 @@ public class RiskAlertService {
     private final RiskAlerts alerts;
     private final RiskNotifier notifier;
     private final TaskExecutor executor;
+    private final PendingChecks pendingChecks;
     private final TransactionTemplate transactions;
     private final Clock clock;
     private final AtomicBoolean isSweepQueued = new AtomicBoolean();
@@ -71,6 +74,7 @@ public class RiskAlertService {
             RiskAlerts alerts,
             RiskNotifier notifier,
             @Qualifier("riskReviewExecutor") TaskExecutor executor,
+            PendingChecks pendingChecks,
             PlatformTransactionManager transactionManager,
             Clock clock) {
         this.portfolios = portfolios;
@@ -79,6 +83,7 @@ public class RiskAlertService {
         this.alerts = alerts;
         this.notifier = notifier;
         this.executor = executor;
+        this.pendingChecks = pendingChecks;
         this.transactions = new TransactionTemplate(transactionManager);
         this.clock = clock;
     }
@@ -104,12 +109,39 @@ public class RiskAlertService {
         Map<UUID, UUID> owners = new LinkedHashMap<>();
         portfolios.withOpenPositions().forEach(owned -> owners.put(owned.portfolioId(), owned.ownerId()));
         alerts.findAllOpen().forEach(alert -> owners.putIfAbsent(alert.portfolioId(), alert.ownerId()));
-        owners.forEach((portfolioId, ownerId) -> check(portfolioId, ownerId, AlertCause.MARKET_MOVE));
+        // Un contrôle déjà en file (exécution, changement de limites) jugera ce portefeuille
+        owners.entrySet().stream()
+                .filter(owned -> !pendingChecks.isPending(owned.getKey()))
+                .forEach(owned -> check(owned.getKey(), owned.getValue(), AlertCause.MARKET_MOVE));
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
+    void markLimitCheckPending(RiskLimitsReplaced replaced) {
+        pendingChecks.add(replaced.portfolioId());
+    }
+
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_ROLLBACK)
+    void forgetLimitCheck(RiskLimitsReplaced replaced) {
+        pendingChecks.remove(replaced.portfolioId());
     }
 
     @TransactionalEventListener
     void onLimitsReplaced(RiskLimitsReplaced replaced) {
-        executor.execute(() -> check(replaced.portfolioId(), replaced.ownerId(), AlertCause.LIMIT_CHANGE));
+        try {
+            executor.execute(() -> {
+                try {
+                    check(replaced.portfolioId(), replaced.ownerId(), AlertCause.LIMIT_CHANGE);
+                } finally {
+                    pendingChecks.remove(replaced.portfolioId());
+                }
+            });
+        } catch (TaskRejectedException queueFull) {
+            // File pleine : le contrôle n'aura pas lieu, la veille du marché reprend ce portefeuille
+            pendingChecks.remove(replaced.portfolioId());
+            LOGGER.atWarn()
+                    .addKeyValue("portfolioId", replaced.portfolioId())
+                    .log("File des mesures de risque pleine : contrôle laissé à la veille du marché");
+        }
     }
 
     /** Après une réinitialisation : plus aucune position, les alertes se referment sans attendre la veille. */

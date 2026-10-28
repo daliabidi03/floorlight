@@ -206,9 +206,25 @@ C7 est découpée en quatre : C7a (historique, TRD-05), C7b (performance et comp
 - **Parcours instable en CI** (trouvé sur le run 40776961085, réussi au second essai) : la notification « Nouvelle alerte de risque » dure 6 s, la carte des alertes paraît après sa relecture ; sur une machine chargée, la notification avait disparu quand le test la cherchait. Le parcours la vérifie maintenant en premier (les deux restent vérifiées).
 - **Portefeuille d'un jour** : la courbe à un seul point et la mention répétée sur chaque période n'apprenaient rien ; la courbe attend le deuxième jour, la mention est expliquée une fois.
 
+### Fait — tranche C7c : tableau de bord personnalisé (UI-02)
+
+- **core-api, module `identity`** : migration `V24` (`dashboard_layouts`) ; sept widgets, chacun réservé à une permission ; disposition par défaut selon le rôle (trader, analyste, formateur, administrateur ; le rôle le plus large l'emporte) ; `GET`, `PUT`, `DELETE /api/v1/me/dashboard`, rôles et permissions lus dans le jeton signé ; widget hors des droits refusé (403), doublon refusé (422) (ADR-012 D20).
+- **Interface** : écran « Comment va mon portefeuille ? » : widgets du portefeuille choisi (résumé, performance, alertes, dernières transactions), actualités, indicateurs macroéconomiques, état des services ; mode « Personnaliser » : glisser-déposer par une poignée, et les mêmes gestes au clavier (Monter, Descendre, Retirer, Ajouter) ; enregistrement immédiat, retour en arrière si l'enregistrement échoue ; retour à la disposition par défaut.
+- **Documents** : ADR-012 D20, modèle de données (`dashboard_layouts`), matrice (**UI-02 ✅** : ✅ 41, 🟨 10, ⬜ 99), capture `etape-c7c-tableau-de-bord.png`.
+- **Vérifié** : 475 tests core-api (dont `DashboardApiIntegrationTest` 5, `DashboardDefaultsTest` 3, `RiskAlertIntegrationTest` 9), 681 tests market-engine, 455 tests de l'interface (dont `DashboardPage.test.tsx` 7, glisser-déposer compris), `task check` vert ; parcours réels 63, places ouvertes comme en CI ; 90 tests d'interface seule (accessibilité WCAG 2.2 AA en sombre et en clair, affichage à 320 px) ; console propre.
+
+### Problèmes rencontrés et corrigés (C7c)
+
+- **403 pour les analystes et les formateurs** : le tableau de bord demandait la liste des portefeuilles à tout le monde ; elle n'est plus demandée sans la permission `portfolio:manage`.
+- **Débordement à 320 px** : les cartes d'indicateur du widget « Mon portefeuille », dans une seconde carte, n'avaient plus la place d'un montant ; le widget n'a plus de cadre de carte.
+- **Glisser-déposer** : le geste ne partait que de la carte entière (un lien ou un texte pouvaient le capter) ; une poignée le lance désormais, et le widget glissé est retenu hors du rendu (un lâcher rapide ne voit jamais une valeur périmée). Le bouton « Personnaliser / Terminer » garde un seul style (contraste mesuré en pleine transition de couleur).
+- **Erreur trouvée dans du code existant** (tranche C6c-2) : la veille du marché pouvait passer entre un changement de limites (ou une exécution) et son contrôle, et attribuer l'alerte à l'évolution des cours ; le portefeuille est désormais marqué « contrôle en attente » avant la validation, et la veille le laisse à ce contrôle. Deux tests reproduisaient le défaut (ADR-012 D17).
+- **Lectures refusées par le quota (429)** : une erreur 4xx n'était jamais réessayée, or un 429 se lève en un instant ; l'application réessaie un 429 jusqu'à trois fois, après 1, 2 puis 3 s (test unitaire).
+- **Parcours réels et quotas** (ADR-005 §6, quotas inchangés) : les parcours qui utilisent le compte administrateur de démonstration partagent son quota ; ils passent un par un (projet Playwright « chromium-admin », étiquette `@admin`). L'inscription, la confirmation et la connexion des parcours, toutes depuis la même adresse IP, attendent comme un utilisateur patient quand le quota d'authentification est atteint : la réponse 429 de l'appel lui-même fait foi, le mot de passe effacé par l'écran est ressaisi, la page de confirmation est rechargée, le temps imparti au parcours est prolongé de l'attente, et seuls ces refus attendus ne comptent pas comme erreurs de console.
+
 ### Prochaine étape
 
-Tranche C7c : tableau de bord personnalisable (UI-02 : widgets ajoutés, retirés, réordonnés par glisser-déposer, disposition gardée par utilisateur, disposition par défaut selon le rôle). Puis C7d (temps de réponse, NFR-01) et le rituel de fin de Phase 4.
+Tranche C7d : temps de réponse de l'API mesuré (NFR-01 : p95 < 300 ms hors calculs longs). Puis le rituel de fin de Phase 4.
 
 ---
 

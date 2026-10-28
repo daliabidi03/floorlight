@@ -2,6 +2,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
 import {
+  ADMIN_ACCOUNT,
   E2E_PASSPHRASE,
   isAgainstRunningStack,
   linkFromMailpit,
@@ -89,21 +90,23 @@ test.describe("parcours réel sur la plateforme démarrée (task up, task seed)"
     await expect(page.getByRole("heading", { level: 1, name: "Connexion" })).toBeVisible();
   });
 
-  test("l'administrateur gère les comptes et vérifie le journal d'audit", async ({
-    page,
-  }, testInfo) => {
-    await signIn(page, "admin@floorlight.test");
+  test(
+    "l'administrateur gère les comptes et vérifie le journal d'audit",
+    ADMIN_ACCOUNT,
+    async ({ page }, testInfo) => {
+      await signIn(page, "admin@floorlight.test");
 
-    await page.goto("/admin/users");
-    await page.getByLabel("Rechercher").fill("trader@floorlight.test");
-    await page.getByRole("button", { name: "Filtrer" }).click();
-    const table = page.getByRole("table", { name: "Comptes utilisateurs" });
-    await expect(table.getByText("Trader (démo)")).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath("utilisateurs.png"), fullPage: true });
+      await page.goto("/admin/users");
+      await page.getByLabel("Rechercher").fill("trader@floorlight.test");
+      await page.getByRole("button", { name: "Filtrer" }).click();
+      const table = page.getByRole("table", { name: "Comptes utilisateurs" });
+      await expect(table.getByText("Trader (démo)")).toBeVisible();
+      await page.screenshot({ path: testInfo.outputPath("utilisateurs.png"), fullPage: true });
 
-    await page.goto("/admin/audit-log");
-    await page.getByRole("button", { name: "Vérifier l'intégrité" }).click();
-    await expect(page.getByText("Journal intact")).toBeVisible();
-    await page.screenshot({ path: testInfo.outputPath("journal-audit.png"), fullPage: true });
-  });
+      await page.goto("/admin/audit-log");
+      await page.getByRole("button", { name: "Vérifier l'intégrité" }).click();
+      await expect(page.getByText("Journal intact")).toBeVisible();
+      await page.screenshot({ path: testInfo.outputPath("journal-audit.png"), fullPage: true });
+    },
+  );
 });

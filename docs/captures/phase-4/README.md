@@ -175,3 +175,13 @@ Prise par le parcours réel `e2e/risk.spec.ts` (1 000 EUR/USD et 5 Coca-Cola dan
 
 La courbe à deux séries (portefeuille en trait plein, indice en tirets) apparaît dès le deuxième jour ouvré ; elle est vérifiée par les tests d'écran (`PerformanceCard.test.tsx`) et par le test d'accessibilité de l'interface seule (`portfolios.spec.ts`, données de deux jours). La console du navigateur est restée vide.
 
+## Étape C, tranche C7c — tableau de bord personnalisé (29/10/2026)
+
+Prise par le parcours réel `e2e/dashboard.spec.ts` (nouveau client, portefeuille de 100 000 USD), en thème clair, écran haut de 2 000 px pour le glisser-déposer.
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `etape-c7c-tableau-de-bord.png` | tableau de bord en mode « Personnaliser » : ajout d'un widget, retour à la disposition par défaut ; chaque widget avec sa poignée de glisser, « Monter », « Descendre », « Retirer » ; ordre choisi au clavier (Actualités retirées, Alertes montées) puis à la souris (Alertes glissées en tête) ; données réelles du portefeuille |
+
+Le parcours vérifie aussi que l'ordre est gardé après rechargement, le retour au défaut, et que l'administrateur commence par « État des services ». La console du navigateur est restée vide.
+

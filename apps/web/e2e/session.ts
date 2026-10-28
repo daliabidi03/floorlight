@@ -1,10 +1,17 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 
 import glossary from "../src/test/fixtures/glossary.json" with { type: "json" };
 import { mockPortfolios } from "./interface-portfolios";
 import { mockTrading } from "./interface-trading";
 
 /** Plateforme réelle (task up) si E2E_BASE_URL est défini ; sinon interface seule, API simulée. */
+/**
+ * Parcours réels connectés avec le compte administrateur de démonstration. Ils partagent le quota
+ * de requêtes de ce compte (20 par seconde, rafale de 40, ADR-005 §6) : ils passent un par un, dans
+ * le projet « chromium-admin » (playwright.config.ts), sans jamais relever le quota.
+ */
+export const ADMIN_ACCOUNT = { tag: "@admin" };
+
 export const isAgainstRunningStack = process.env.E2E_BASE_URL !== undefined;
 
 /**
@@ -471,9 +478,31 @@ async function mockMarketData(page: Page): Promise<void> {
  * Relève les erreurs et avertissements de la console du navigateur (règle d'or 16 : une tranche
  * n'est terminée que si la console reste propre).
  */
+const TOO_MANY_REQUESTS = 429;
+
+/**
+ * Les seuls refus attendus : un 429 sur une route d'authentification, que patientStep attend puis
+ * recommence (et fait échouer le parcours s'il persiste). Tout autre refus reste un problème.
+ */
+const AUTHENTICATION_ROUTES = [
+  "/api/v1/auth/register",
+  "/api/v1/auth/email-verification",
+  "/api/v1/auth/login",
+];
+
+function isHandledQuotaRefusal(text: string, url: string): boolean {
+  return (
+    text.includes(`status of ${String(TOO_MANY_REQUESTS)}`) &&
+    AUTHENTICATION_ROUTES.some((route) => new URL(url, "https://localhost").pathname === route)
+  );
+}
+
 export function collectConsoleProblems(page: Page): string[] {
   const problems: string[] = [];
   page.on("console", (message) => {
+    if (isHandledQuotaRefusal(message.text(), message.location().url)) {
+      return;
+    }
     if (message.type() === "error" || message.type() === "warning") {
       problems.push(`${message.type()} : ${message.text()}`);
     }
@@ -506,6 +535,41 @@ export async function linkFromMailpit(page: Page, email: string): Promise<string
   return String(link);
 }
 
+/** Attente avant de recommencer un pas refusé par le quota d'authentification (2 jetons regagnés en 2 s). */
+const RATE_LIMIT_PAUSE_MS = 3_000;
+const MAX_AUTH_ATTEMPTS = 10;
+/** Marge pour l'affichage du refus et la nouvelle soumission. */
+const REFUSAL_DISPLAY_MS = 5_000;
+
+/**
+ * Un pas d'authentification (inscription, confirmation, connexion) mené comme un utilisateur
+ * patient : tous les parcours partent de la même adresse IP, donc du même quota (30 requêtes par
+ * minute, ADR-005 §6). C'est la réponse de l'appel lui-même qui fait foi : refusé (429), le pas
+ * est recommencé un peu plus tard ; le quota n'est jamais relevé pour les tests.
+ */
+async function patientStep(
+  page: Page,
+  endpoint: string,
+  act: () => Promise<void>,
+  success: Locator,
+): Promise<void> {
+  for (let attempt = 1; attempt <= MAX_AUTH_ATTEMPTS; attempt += 1) {
+    const answered = page.waitForResponse(
+      (response) => response.url().includes(endpoint) && response.request().method() !== "OPTIONS",
+    );
+    await act();
+    const response = await answered;
+    if (response.status() !== TOO_MANY_REQUESTS) {
+      await expect(success).toBeVisible();
+      return;
+    }
+    // L'attente du quota ne compte pas dans le temps imparti au parcours, qui mesure l'application
+    test.setTimeout(test.info().timeout + RATE_LIMIT_PAUSE_MS + REFUSAL_DISPLAY_MS);
+    await new Promise((resolve) => setTimeout(resolve, RATE_LIMIT_PAUSE_MS));
+  }
+  throw new Error("Quota d'authentification toujours dépassé après plusieurs essais");
+}
+
 /**
  * Nouveau client (rôle trader), adresse confirmée et connecté : un compte neuf par parcours, qui
  * part d'un état vide (aucun portefeuille) et peut être rejoué sans limite.
@@ -517,10 +581,23 @@ export async function signInAsNewClient(page: Page, prefix: string): Promise<str
   await page.getByLabel("Adresse e-mail").fill(email);
   await page.getByLabel("Mot de passe", { exact: true }).fill(E2E_PASSPHRASE);
   await page.getByLabel("Confirmation du mot de passe").fill(E2E_PASSPHRASE);
-  await page.getByRole("button", { name: "Créer mon compte" }).click();
-  await expect(page.getByText("Vérifiez votre boîte aux lettres")).toBeVisible();
-  await page.goto(await linkFromMailpit(page, email));
-  await expect(page.getByText("Adresse confirmée")).toBeVisible();
+  await patientStep(
+    page,
+    "/api/v1/auth/register",
+    () => page.getByRole("button", { name: "Créer mon compte" }).click(),
+    page.getByText("Vérifiez votre boîte aux lettres"),
+  );
+  const link = await linkFromMailpit(page, email);
+  await patientStep(
+    page,
+    "/api/v1/auth/email-verification",
+    async () => {
+      // Le jeton est dans le fragment (#) : rouvrir le même lien ne recharge pas la page
+      await page.goto("about:blank");
+      await page.goto(link);
+    },
+    page.getByText("Adresse confirmée"),
+  );
   await signIn(page, email, E2E_PASSPHRASE);
   return email;
 }
@@ -529,9 +606,16 @@ export async function signInAsNewClient(page: Page, prefix: string): Promise<str
 export async function signIn(page: Page, email: string, password = DEMO_PASSWORD): Promise<void> {
   await page.goto("/login");
   await page.getByLabel("Adresse e-mail").fill(email);
-  await page.getByLabel("Mot de passe", { exact: true }).fill(password);
-  await page.getByRole("button", { name: "Se connecter" }).click();
-  await expect(page.getByRole("navigation", { name: "Navigation principale" })).toBeVisible();
+  await patientStep(
+    page,
+    "/api/v1/auth/login",
+    async () => {
+      // Après un refus, l'écran efface le mot de passe : il est ressaisi à chaque essai
+      await page.getByLabel("Mot de passe", { exact: true }).fill(password);
+      await page.getByRole("button", { name: "Se connecter" }).click();
+    },
+    page.getByRole("navigation", { name: "Navigation principale" }),
+  );
 }
 
 /** Ouvre une session d'administrateur : réelle sur la plateforme, simulée sinon. */

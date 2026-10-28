@@ -20,6 +20,8 @@ type ScreenLoader = () => Promise<ComponentType>;
  * séparé, téléchargé seulement quand on l'ouvre. Tous les autres affichent <PlannedScreen>.
  */
 const BUILT_SCREENS: Record<string, ScreenLoader> = {
+  "/dashboard": async () =>
+    (await import("@/features/dashboard/components/DashboardPage")).DashboardPage,
   "/markets": async () => (await import("@/features/markets/components/MarketsPage")).MarketsPage,
   "/markets/:symbol": async () =>
     (await import("@/features/markets/components/InstrumentPage")).InstrumentPage,

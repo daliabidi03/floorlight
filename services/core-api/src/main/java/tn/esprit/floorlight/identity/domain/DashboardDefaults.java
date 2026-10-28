@@ -1,0 +1,39 @@
+package tn.esprit.floorlight.identity.domain;
+
+import java.util.Collection;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * Disposition par défaut du tableau de bord, selon le rôle (UI-02, ADR-012 D20). Un utilisateur qui a
+ * plusieurs rôles reçoit celle de son rôle le plus large : administrateur, formateur, analyste, trader.
+ */
+public final class DashboardDefaults {
+
+    private static final List<Role> PRIORITY = List.of(Role.ADMIN, Role.INSTRUCTOR, Role.ANALYST, Role.TRADER);
+
+    private static final Map<Role, List<DashboardWidget>> BY_ROLE = Map.of(
+            Role.TRADER,
+            List.of(
+                    DashboardWidget.PORTFOLIO_SUMMARY,
+                    DashboardWidget.PERFORMANCE,
+                    DashboardWidget.RISK_ALERTS,
+                    DashboardWidget.RECENT_TRANSACTIONS,
+                    DashboardWidget.NEWS),
+            Role.ANALYST,
+            List.of(DashboardWidget.MACRO_INDICATORS, DashboardWidget.NEWS),
+            Role.INSTRUCTOR,
+            List.of(DashboardWidget.NEWS, DashboardWidget.MACRO_INDICATORS),
+            Role.ADMIN,
+            List.of(DashboardWidget.SERVICES_HEALTH, DashboardWidget.NEWS, DashboardWidget.MACRO_INDICATORS));
+
+    private DashboardDefaults() {}
+
+    public static List<DashboardWidget> forRoles(Collection<Role> roles) {
+        return PRIORITY.stream()
+                .filter(roles::contains)
+                .findFirst()
+                .map(BY_ROLE::get)
+                .orElse(List.of(DashboardWidget.NEWS));
+    }
+}

@@ -1,7 +1,12 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-import { INTERFACE_STRUCTURE_ONLY, isAgainstRunningStack, openAdminSession } from "./session";
+import {
+  ADMIN_ACCOUNT,
+  INTERFACE_STRUCTURE_ONLY,
+  isAgainstRunningStack,
+  openAdminSession,
+} from "./session";
 
 test("la page d'accueil présente Floorlight et l'avertissement", async ({ page }) => {
   await page.goto("/");
@@ -11,18 +16,25 @@ test("la page d'accueil présente Floorlight et l'avertissement", async ({ page 
   await expect(page.getByRole("note")).toContainText("aucun conseil en investissement");
 });
 
-test("une fois connecté, le bandeau dit d'où viennent les prix", async ({ page }) => {
-  // Le mode vient du vrai moteur de marché ; l'interface seule ne le simule pas (texte neutre)
-  test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
-  await openAdminSession(page);
-  await page.goto("/dashboard");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+test(
+  "une fois connecté, le bandeau dit d'où viennent les prix",
+  ADMIN_ACCOUNT,
+  async ({ page }) => {
+    // Le mode vient du vrai moteur de marché ; l'interface seule ne le simule pas (texte neutre)
+    test.skip(
+      !isAgainstRunningStack,
+      "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.",
+    );
+    await openAdminSession(page);
+    await page.goto("/dashboard");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-  // Selon le mode du moteur : réels de sources publiques, simulés, ou historiques rejoués (NFR-10)
-  await expect(page.getByRole("note")).toHaveText(
-    /^Prix (réels de sources publiques, en direct ou différés|simulés|historiques rejoués).* · argent virtuel · aucun conseil en investissement$/,
-  );
-});
+    // Selon le mode du moteur : réels de sources publiques, simulés, ou historiques rejoués (NFR-10)
+    await expect(page.getByRole("note")).toHaveText(
+      /^Prix (réels de sources publiques, en direct ou différés|simulés|historiques rejoués).* · argent virtuel · aucun conseil en investissement$/,
+    );
+  },
+);
 
 test("on parcourt l'application au clavier : lien d'évitement puis barre latérale", async ({
   page,

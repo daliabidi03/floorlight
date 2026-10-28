@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
+import { ADMIN_ACCOUNT, collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 // Le fil des prix relit les réglages chaque seconde, puis publie son état (ADR-007 D11)
@@ -18,7 +18,7 @@ const AUDIT_POLL_INTERVAL_MS = 2_500;
  * depuis l'étape B, ADR-010) ; toute la plateforme suit dans la seconde, et chaque changement est
  * inscrit au journal d'audit chaîné de core-api (ADM-06, OBJ-03, SEC-07).
  */
-test.describe("paramètres de simulation sur la plateforme démarrée", () => {
+test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_ACCOUNT, () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
   // Ces parcours changent le même moteur et lisent son journal : l'un après l'autre
   test.describe.configure({ mode: "serial" });
