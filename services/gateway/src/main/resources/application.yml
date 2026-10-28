@@ -21,6 +21,12 @@ spring:
           httpclient:
             connect-timeout: 2000
             response-timeout: 10s
+            pool:
+              # Une connexion inactive est jetée avant que le service ne la ferme lui-même
+              # (uvicorn : 15 s, KEEP_ALIVE_SECONDS des services Python ; Tomcat de core-api :
+              # plus longtemps). Sinon une requête peut partir sur une connexion que le service
+              # ferme au même instant : 500 (constaté le 28/10/2026, GatewayIdleConnectionTest).
+              max-idle-time: 10s
           # Lue aussi par SecurityConfiguration, qui applique CORS avant l'authentification.
           globalcors:
             cors-configurations:
