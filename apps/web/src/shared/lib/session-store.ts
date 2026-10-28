@@ -22,6 +22,11 @@ interface SessionState {
   startSession: (accessToken: string) => void;
   /** Session expirée ou refusée par le serveur. */
   endSession: () => void;
+  /**
+   * Serveur sans réponse (plateforme injoignable, requête interrompue par un rechargement) : pas
+   * de jeton en mémoire, mais l'indice de session reste, pour redemander la session ensuite.
+   */
+  suspendSession: () => void;
   /** Session fermée par l'utilisateur. */
   signOut: () => void;
   /** Une page publique est affichée : la fermeture volontaire est terminée. */
@@ -37,6 +42,9 @@ export const useSessionStore = create<SessionState>()((set) => ({
   },
   endSession: () => {
     forgetSessionHint();
+    set({ accessToken: null, status: "anonymous" });
+  },
+  suspendSession: () => {
     set({ accessToken: null, status: "anonymous" });
   },
   signOut: () => {

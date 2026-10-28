@@ -40,7 +40,7 @@ function isAccessTokenBody(body: unknown): body is { accessToken: string } {
 }
 
 async function requestNewAccessToken(): Promise<string | null> {
-  const { startSession, endSession } = useSessionStore.getState();
+  const { startSession, endSession, suspendSession } = useSessionStore.getState();
   if (!hasSessionHint()) {
     // Jamais connecté dans ce navigateur (ou déconnecté) : inutile de demander au serveur.
     endSession();
@@ -60,8 +60,10 @@ async function requestNewAccessToken(): Promise<string | null> {
     startSession(body.accessToken);
     return body.accessToken;
   } catch {
-    // Plateforme injoignable : sans jeton vérifiable, l'utilisateur est considéré comme déconnecté.
-    endSession();
+    // Aucune réponse (plateforme injoignable, requête interrompue par un rechargement) : sans
+    // jeton, l'utilisateur est déconnecté pour l'instant, mais sa session existe peut-être encore.
+    // L'indice reste : le prochain chargement la redemandera au lieu d'imposer une reconnexion.
+    suspendSession();
     return null;
   }
 }

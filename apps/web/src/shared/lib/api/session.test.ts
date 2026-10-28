@@ -1,9 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { hasSessionHint, rememberSessionHint } from "@/shared/lib/session-hint";
 import { useSessionStore } from "@/shared/lib/session-store";
 import { jsonResponse } from "@/test/render";
 
 import { ApiError, httpClient } from "./http-client";
+import { refreshAccessToken } from "./session-refresh";
 
 type FetchMock = ReturnType<typeof vi.fn<(url: string, init: RequestInit) => Promise<Response>>>;
 
@@ -100,5 +102,22 @@ describe("session dans le client HTTP (ADR-005 §1)", () => {
     await expect(failure).rejects.toBeInstanceOf(ApiError);
     await expect(failure).rejects.toMatchObject({ status: 401 });
     expect(useSessionStore.getState()).toMatchObject({ status: "anonymous", accessToken: null });
+    expect(hasSessionHint()).toBe(false); // le serveur a dit non : plus de session à redemander
+  });
+
+  it("garde l'indice de session quand le renouvellement n'obtient aucune réponse", async () => {
+    // Plateforme injoignable, ou requête interrompue par un rechargement de la page : la session
+    // existe peut-être encore. Le prochain chargement doit la redemander, pas renvoyer à la
+    // connexion (défaut constaté en Phase 3 sur la plateforme réelle).
+    rememberSessionHint();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(() => Promise.reject(new TypeError("Failed to fetch"))),
+    );
+
+    expect(await refreshAccessToken()).toBeNull();
+
+    expect(useSessionStore.getState()).toMatchObject({ status: "anonymous", accessToken: null });
+    expect(hasSessionHint()).toBe(true);
   });
 });
