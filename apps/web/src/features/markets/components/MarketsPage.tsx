@@ -3,17 +3,14 @@ import { useState } from "react";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
-import { Tabs } from "@/shared/ui/Tabs";
 import { TextField } from "@/shared/ui/TextField";
 
 import { useInstrumentCatalogue } from "../hooks/useInstrumentCatalogue";
-import { useLiveQuotes } from "../hooks/useLiveQuotes";
 import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
 import { useMarketStatuses } from "../hooks/useMarketStatuses";
-import { ASSET_CLASS_LABELS, ASSET_CLASSES } from "../utils/labels";
 import { filterInstruments } from "../utils/search";
 import { DataModeBadge } from "./DataModeBadge";
-import { InstrumentsTable } from "./InstrumentsTable";
+import { InstrumentTabs } from "./InstrumentTabs";
 import { MacroIndicatorsCard } from "./MacroIndicatorsCard";
 import { NewsCard } from "./NewsCard";
 
@@ -24,7 +21,6 @@ import { NewsCard } from "./NewsCard";
 export function MarketsPage() {
   const catalogue = useInstrumentCatalogue();
   const markets = useMarketStatuses();
-  const { quotes } = useLiveQuotes(catalogue.instruments.map((instrument) => instrument.symbol));
   const { status } = useMarketFeedStatus();
   const [query, setQuery] = useState("");
 
@@ -77,38 +73,10 @@ export function MarketsPage() {
         />
       )}
       {!catalogue.isLoading && !markets.isLoading && error === null && (
-        <Tabs
-          label="Classes d'actifs"
-          items={[
-            {
-              value: "ALL",
-              label: `Tous (${String(found.length)})`,
-              content: (
-                <InstrumentsTable
-                  caption="Tous les instruments"
-                  instruments={found}
-                  marketsByCode={marketsByCode}
-                  quotes={quotes}
-                />
-              ),
-            },
-            ...ASSET_CLASSES.map((assetClass) => {
-              const ofClass = found.filter((instrument) => instrument.assetClass === assetClass);
-              const label = ASSET_CLASS_LABELS[assetClass].plural;
-              return {
-                value: assetClass,
-                label: `${label} (${String(ofClass.length)})`,
-                content: (
-                  <InstrumentsTable
-                    caption={label}
-                    instruments={ofClass}
-                    marketsByCode={marketsByCode}
-                    quotes={quotes}
-                  />
-                ),
-              };
-            }),
-          ]}
+        <InstrumentTabs
+          instruments={found}
+          catalogueSymbols={catalogue.instruments.map((instrument) => instrument.symbol)}
+          marketsByCode={marketsByCode}
         />
       )}
       <NewsCard

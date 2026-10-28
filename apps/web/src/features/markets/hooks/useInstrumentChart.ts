@@ -9,7 +9,7 @@ import {
 import { useQuoteStore } from "../api/quote-store";
 import { type ChartBar, toChartBars, withQuote } from "../utils/chart-data";
 import { isIntraday, timeframeChoice } from "../utils/timeframes";
-import { useLiveQuotes } from "./useLiveQuotes";
+import { useQuoteSubscriptions } from "./useLiveQuotes";
 
 /** Les bougies journalières et plus longues sont relues chaque minute (la journée avance). */
 const DAILY_REFRESH_MS = 60_000;
@@ -25,7 +25,7 @@ interface LiveBars {
  * 1 min, 5 min et 1 h, la bougie en cours mise à jour à chaque cotation reçue par WebSocket.
  */
 export function useInstrumentChart(symbol: string, timeframe: Timeframe) {
-  useLiveQuotes([symbol]);
+  useQuoteSubscriptions([symbol]);
   const query = useGetCandles(
     symbol,
     { timeframe, limit: timeframeChoice(timeframe).limit },
