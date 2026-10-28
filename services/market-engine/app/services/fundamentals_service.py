@@ -230,7 +230,7 @@ class FundamentalsService:
         price = (
             None
             if quote is None
-            else PriceUsed(quote.price, instrument.currency, quote.source, quote.generated_at)
+            else PriceUsed(quote.price, instrument.currency, quote.source, quote.market_time)
         )
         return BondSheet(
             issuer_country=None if country is None else str(country),
@@ -264,7 +264,7 @@ class FundamentalsService:
             return EquitySheet(
                 fiscal_year, lines, None, None, balance_ratios, RatiosStatus.NO_PRICE
             )
-        price = PriceUsed(quote.price, instrument.currency, quote.source, quote.generated_at)
+        price = PriceUsed(quote.price, instrument.currency, quote.source, quote.market_time)
         if quote.source is QuoteSource.HISTORICAL_REPLAY:
             return EquitySheet(fiscal_year, lines, price, None, balance_ratios, RatiosStatus.REPLAY)
         conversion = None
@@ -289,7 +289,7 @@ class FundamentalsService:
             if quote is None:
                 return None
             rate = FxRate(base, quote_currency, quote.price)
-            return Conversion(pair.symbol, rate, quote.generated_at)
+            return Conversion(pair.symbol, rate, quote.market_time)
         return None
 
     def _currency(self, instrument: Instrument) -> CurrencySheet:

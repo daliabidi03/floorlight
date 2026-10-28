@@ -1,12 +1,17 @@
 import { Link } from "react-router";
 
-import type { InstrumentSummary, MarketResponse } from "@/shared/lib/api/generated/market-engine";
+import type {
+  DataSource,
+  InstrumentSummary,
+  MarketResponse,
+} from "@/shared/lib/api/generated/market-engine";
 import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
 
 import type { LiveQuote } from "../api/quote-store";
 import { LivePrice } from "./LivePrice";
 import { PriceChange } from "./PriceChange";
+import { QuoteSourceMark } from "./QuoteSourceMark";
 import { SessionStateBadge } from "./SessionStateBadge";
 
 interface InstrumentsTableProps {
@@ -14,6 +19,8 @@ interface InstrumentsTableProps {
   instruments: InstrumentSummary[];
   marketsByCode: Map<string, MarketResponse>;
   quotes: Record<string, LiveQuote>;
+  /** Origine des prix affichée pour toute la plateforme : une ligne qui en diffère le dit. */
+  platformSource: DataSource | undefined;
 }
 
 const NO_QUOTE = <span className="text-text-muted">—</span>;
@@ -27,6 +34,7 @@ export function InstrumentsTable({
   instruments,
   marketsByCode,
   quotes,
+  platformSource,
 }: InstrumentsTableProps) {
   const columns: DataTableColumn<InstrumentSummary>[] = [
     {
@@ -52,7 +60,10 @@ export function InstrumentsTable({
         return live === undefined ? (
           NO_QUOTE
         ) : (
-          <LivePrice live={live} tickSize={instrument.tickSize} />
+          <span className="flex flex-col items-end gap-1">
+            <LivePrice live={live} tickSize={instrument.tickSize} />
+            <QuoteSourceMark source={live.quote.source} platformSource={platformSource} />
+          </span>
         );
       },
     },

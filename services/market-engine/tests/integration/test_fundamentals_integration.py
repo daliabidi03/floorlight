@@ -31,7 +31,11 @@ def route(symbol: str) -> str:
 
 
 def publish(
-    redis: Redis, symbol: str, price: str, source: DataSource = DataSource.SIMULATED
+    redis: Redis,
+    symbol: str,
+    price: str,
+    source: DataSource = DataSource.SIMULATED,
+    quoted_at: datetime | None = None,
 ) -> None:
     """Dernière cotation, comme le fil des prix l'enregistre."""
     amount = Decimal(price)
@@ -42,6 +46,7 @@ def publish(
         sequence=1,
         generated_at=QUOTE_TIME,
         source=source,
+        quoted_at=quoted_at,
     )
     redis.set(latest_quote_key(symbol), json.dumps(quote.to_message()))
 
@@ -90,6 +95,20 @@ def test_coca_cola_accounts_and_ratios_at_the_current_price(
     sources = {source["code"]: source for source in body["sources"]}
     assert set(sources) == {"SEC_EDGAR", "SIMULATED"}
     assert sources["SEC_EDGAR"]["retrievedAt"] == SNAPSHOT_RETRIEVED_AT
+
+
+def test_a_delayed_price_and_rate_are_dated_at_their_market_time_not_their_publication(
+    api: TestClient, authorization: AuthorizationHeader, quotes: Redis
+) -> None:
+    # Cours de clôture de la veille, reçu du fournisseur (mode Réel différé) ce matin
+    closed_at = datetime(2026, 10, 26, 20, 0, 2, tzinfo=UTC)
+    publish(quotes, "TTE", "55.00", DataSource.REAL_DELAYED, quoted_at=closed_at)
+    publish(quotes, "EURUSD", "1.1650", DataSource.REAL_DELAYED, quoted_at=closed_at)
+
+    equity = api.get(route("TTE"), headers=authorization()).json()["equity"]
+
+    assert equity["price"]["at"] == "2026-10-26T20:00:02Z"
+    assert equity["conversion"]["at"] == "2026-10-26T20:00:02Z"
 
 
 def test_earnings_in_dollars_are_converted_at_the_current_euro_dollar_rate(

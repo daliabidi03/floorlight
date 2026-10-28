@@ -15,6 +15,8 @@ from enum import StrEnum
 from typing import Self
 from zoneinfo import ZoneInfo
 
+from app.domain.engine_settings import MarketMode
+
 
 class Timeframe(StrEnum):
     """Unités de temps des graphiques (UI-07 : de 1 minute à 1 mois)."""
@@ -28,11 +30,23 @@ class Timeframe(StrEnum):
 
 
 class CandleSeries(StrEnum):
-    """Série d'une bougie : prix du moteur, historique importé (ou synthétique), rejeu en cours."""
+    """Série d'une bougie : prix du moteur (mode Simulé), historique importé (ou synthétique),
+    rejeu en cours, cotations réelles différées. Une série par origine : un graphique ne mélange
+    jamais deux origines dans une même bougie."""
 
     LIVE = "LIVE"
     HISTORICAL = "HISTORICAL"
     REPLAY = "REPLAY"
+    REAL = "REAL"
+
+
+def series_of_mode(mode: MarketMode) -> CandleSeries:
+    """Série des bougies construites en direct dans ce mode."""
+    if mode is MarketMode.HISTORICAL_REPLAY:
+        return CandleSeries.REPLAY
+    if mode is MarketMode.REAL_DELAYED:
+        return CandleSeries.REAL
+    return CandleSeries.LIVE
 
 
 # Durée de conservation des bougies de la série LIVE (taille de la base, ADR-006 §4, ADR-007 D8) ;

@@ -249,6 +249,11 @@ Modèles du mode Simulé (ADR-007 D5). Les tirages aléatoires sont des paramèt
   - D1 : la **journée de bourse** de la place, dans son fuseau ; sur le Forex et le CME, elle commence à 17:00 (New York, Chicago) : un prix du dimanche 18:00 compte pour lundi ;
   - W1 (semaine du lundi) et MN1 (mois civil) : agrégées à partir des bougies D1, avec les mêmes règles.
   - l'historique importé (Yahoo Finance) suit la même règle : sur le CME, la séance du soir publiée par Yahoo (horodatée à l'heure du téléchargement) compte pour la journée suivante.
+- **Mode Réel différé (ADR-007 D17)** :
+  - la bougie est datée de l'heure du cours chez le fournisseur (`quotedAt`), pas de sa réception ;
+  - son volume est l'écart du volume cumulé de la séance publié par le fournisseur, $\Delta V = V_{\text{cumulé}}(t) - V_{\text{cumulé}}(t^-)$ ;
+  - il est nul pour la première cotation reçue d'une séance, car on ignore comment ce volume s'est réparti dans la journée.
+  - Exemple : 1 000 000 puis 1 250 000 dans la même minute → bougie de **250 000** (`test_only_real_quotes_make_candles_dated_at_the_provider_time`).
 - **Enregistrement :** le fil envoie toutes les 5 s les bougies modifiées avec le **volume ajouté depuis le dernier envoi** ; la base additionne ($V_{\text{base}} + \Delta V$) et garde $\max(H)$ et $\min(L)$. Après un redémarrage en pleine bougie, rien n'est perdu ni compté deux fois.
 - **Conservation :** M1 7 jours, M5 60 jours, H1 2 ans ; D1 sans limite.
 - **Exemple calculé à la main :** KO, minute de 14:00 UTC, cotations 91,20 (volume 10), 91,40 (5), 91,10 (7), 91,30 (3) → $O$ = 91,20, $H$ = 91,40, $L$ = 91,10, $C$ = 91,30, $V$ = 10 + 5 + 7 + 3 = **25**. Enregistrée une fois avec 10, puis avec 4 de plus → **14** en base.

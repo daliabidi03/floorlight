@@ -86,6 +86,31 @@ describe("withQuote", () => {
     expect(updated.at(-1)).toEqual({ ...bar(T_1400 + 300, 91.25, 91.25), volume: 3 });
   });
 
+  it("date la bougie à l'instant du prix sur sa place : un prix rejoué prolonge le passé", () => {
+    // Rejeu : bougies du lundi 26/10 ; cotation publiée le 28/10, au prix de 16:45:30 rejoué
+    const T_REPLAYED = Date.UTC(2026, 9, 26, 16, 45) / 1_000;
+    const replayed = [bar(T_REPLAYED, 91.0, 91.1, { source: "HISTORICAL_REPLAY" })];
+    const quote = fakeQuote({
+      price: "91.15",
+      generatedAt: "2026-10-28T10:00:00Z",
+      quotedAt: "2026-10-26T16:45:30Z",
+      source: "HISTORICAL_REPLAY",
+    });
+
+    const updated = withQuote(replayed, quote, "M1", 0);
+
+    expect(updated).toEqual([
+      { ...bar(T_REPLAYED, 91.0, 91.15, { source: "HISTORICAL_REPLAY" }), volume: 10 },
+    ]);
+  });
+
+  it("ne mêle jamais deux sources : un prix simulé de repli ne prolonge pas des bougies réelles", () => {
+    const real = [bar(T_1400, 91.2, 91.3, { source: "REAL_DELAYED" })];
+    const fallback = fakeQuote({ price: "91.40", generatedAt: "2026-10-27T14:00:42Z" });
+
+    expect(withQuote(real, fallback, "M1", 1)).toBe(real);
+  });
+
   it("ignore une cotation plus ancienne que la dernière bougie, et les unités journalières", () => {
     const old = fakeQuote({ price: "50", generatedAt: "2026-10-27T13:00:00Z" });
 

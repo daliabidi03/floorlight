@@ -117,6 +117,7 @@ def test_the_status_route_reports_a_stopped_feed_then_a_running_one(
         "tickIntervalMs": 1000,
         "heartbeatAt": "2026-10-27T13:59:58Z",
         "replay": None,
+        "realDelayed": None,
     }
 
 

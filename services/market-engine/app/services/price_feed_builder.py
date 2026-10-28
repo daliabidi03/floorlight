@@ -16,6 +16,8 @@ from app.services.price_feed import PriceFeed
 from app.services.simulation_factory import SimulationInputs, build_simulator
 from app.services.simulation_repository import SimulationRepository
 
+CURRENT_PRICE_SOURCES = (DataSource.SIMULATED, DataSource.REAL_DELAYED)
+
 
 def build_price_feed(
     engine: Engine,
@@ -30,15 +32,15 @@ def build_price_feed(
     instruments = catalogue.list_instruments()
     markets = {market.code: market for market in catalogue.list_markets()}
     parameters = simulation.model_parameters()
-    # Seuls les prix du mode Simulé servent de reprise : après un rejeu, les dernières cotations
-    # publiées sont des prix du passé.
+    # Reprise sur les prix actuels, simulés ou réels différés (le simulé continue alors sans
+    # saut depuis le dernier prix réel) ; jamais sur un rejeu, dont les prix sont du passé.
     simulated_quotes = {
         symbol: quote
         for symbol, quote in latest_quotes.items()
-        if quote.source is DataSource.SIMULATED
+        if quote.source in CURRENT_PRICE_SOURCES
     }
-    # Reprise : le dernier prix simulé publié, sinon la dernière bougie du mode Simulé, sinon le
-    # prix de référence du catalogue.
+    # Reprise : le dernier prix publié, sinon la dernière bougie du mode Simulé, sinon le prix de
+    # référence du catalogue.
     known_prices = {
         **simulation.reference_prices(),
         **CandleRepository(engine).last_live_closes(),

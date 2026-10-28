@@ -3,7 +3,7 @@
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
 
-from app.domain.candles import Candle, CandleSeries, Timeframe, aggregate_daily
+from app.domain.candles import Candle, CandleSeries, Timeframe, aggregate_daily, series_of_mode
 from app.domain.engine_settings import EngineSettings, MarketMode
 from app.services.candle_repository import CandleRepository, StoredCandle
 from app.services.catalogue_repository import CatalogueRepository
@@ -49,7 +49,7 @@ class CandleService:
             raise InstrumentNotFoundError(symbol)
         settings = self.simulation.engine_settings()
         if timeframe in (Timeframe.M1, Timeframe.M5, Timeframe.H1):
-            stored = self.candles.load(symbol, timeframe, [_live_series(settings.mode)], limit)
+            stored = self.candles.load(symbol, timeframe, [series_of_mode(settings.mode)], limit)
             chart = [ChartCandle(item.candle, item.source) for item in stored]
         else:
             daily = self._daily(symbol, settings, _daily_needed(timeframe, limit))
@@ -72,7 +72,7 @@ class CandleService:
             *self.candles.load(
                 symbol, Timeframe.D1, [CandleSeries.HISTORICAL], needed, before=replay_start
             ),
-            *self.candles.load(symbol, Timeframe.D1, [_live_series(settings.mode)], needed),
+            *self.candles.load(symbol, Timeframe.D1, [series_of_mode(settings.mode)], needed),
         ]
         by_day: dict[datetime, StoredCandle] = {}
         for item in stored:
@@ -88,10 +88,6 @@ def _replay_start(settings: EngineSettings) -> datetime | None:
     if settings.mode is not MarketMode.HISTORICAL_REPLAY or settings.replay_start_date is None:
         return None
     return datetime.combine(settings.replay_start_date, time(0), tzinfo=UTC)
-
-
-def _live_series(mode: MarketMode) -> CandleSeries:
-    return CandleSeries.REPLAY if mode is MarketMode.HISTORICAL_REPLAY else CandleSeries.LIVE
 
 
 def _daily_needed(timeframe: Timeframe, limit: int) -> int:

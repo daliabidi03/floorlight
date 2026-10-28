@@ -130,6 +130,7 @@ def test_a_session_ending_between_two_ticks_publishes_its_real_close() -> None:
 
     closing = next(quote for quote in after_close if quote.symbol == "KO")
     assert closing.price == Decimal("91.18")
+    assert closing.quoted_at == datetime(2026, 10, 26, 19, 59, 59, tzinfo=UTC)
     assert closing.session.volume == 13_000_000
     assert closing.session.high == Decimal("91.40")
     assert [quote.symbol for quote in feed.tick(REAL_NOW + timedelta(seconds=21))] == ["EURUSD"]
@@ -164,7 +165,29 @@ def test_candles_are_dated_in_the_replayed_past() -> None:
         if timeframe is Timeframe.M1
     }
     assert minutes["KO"].open_time == datetime(2026, 10, 26, 16, 45, tzinfo=UTC)
-    assert feed.candle_source() == "HISTORICAL_REPLAY"
+    assert feed.candle_source("KO") == "HISTORICAL_REPLAY"
+
+
+def test_a_replayed_price_is_quoted_at_its_replayed_moment_and_published_now() -> None:
+    feed = build_feed(datetime(2026, 10, 26, 16, 45, tzinfo=UTC))
+
+    coca_cola = next(quote for quote in feed.tick(REAL_NOW) if quote.symbol == "KO")
+
+    # L'instant rejoué date la bougie en cours dans le navigateur ; l'heure réelle ordonne
+    assert coca_cola.quoted_at == datetime(2026, 10, 26, 16, 45, tzinfo=UTC)
+    assert coca_cola.generated_at == REAL_NOW
+
+
+def test_a_closed_market_is_quoted_at_the_last_second_of_its_last_session() -> None:
+    before_the_bell = build_feed(datetime(2026, 10, 26, 12, tzinfo=UTC))
+    after_the_bell = build_feed(datetime(2026, 10, 26, 22, tzinfo=UTC))
+
+    friday = next(q for q in before_the_bell.initial_quotes(REAL_NOW) if q.symbol == "KO")
+    monday = next(q for q in after_the_bell.initial_quotes(REAL_NOW) if q.symbol == "KO")
+
+    # New York ferme à 20:00 UTC (16:00 à New York, heure d'été jusqu'au 1er novembre)
+    assert friday.quoted_at == datetime(2026, 10, 23, 19, 59, 59, tzinfo=UTC)
+    assert monday.quoted_at == datetime(2026, 10, 26, 19, 59, 59, tzinfo=UTC)
 
 
 def test_days_before_the_start_date_are_history_not_replayed() -> None:

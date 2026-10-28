@@ -1,6 +1,15 @@
 import type { QuoteResponse } from "@/shared/lib/api/generated/core-api";
 
-const QUOTE_FIELDS = ["symbol", "price", "previousClose", "change", "changeRatio", "generatedAt"];
+const QUOTE_FIELDS = [
+  "symbol",
+  "price",
+  "previousClose",
+  "change",
+  "changeRatio",
+  "generatedAt",
+  "quotedAt",
+  "source",
+];
 
 /**
  * Message WebSocket /topic/quotes/<SYMBOLE> → cotation. Même forme que GET /api/v1/quotes (vérifié

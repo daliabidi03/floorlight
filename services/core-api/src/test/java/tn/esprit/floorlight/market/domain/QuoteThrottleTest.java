@@ -15,7 +15,7 @@ class QuoteThrottleTest {
 
     static Quote quote(String symbol, long sequence) {
         BigDecimal price = new BigDecimal("91.18");
-        return new Quote(symbol, price, price, price, price, price, 0, sequence, NOW, QuoteSource.SIMULATED);
+        return new Quote(symbol, price, price, price, price, price, 0, sequence, NOW, NOW, QuoteSource.SIMULATED);
     }
 
     @Test

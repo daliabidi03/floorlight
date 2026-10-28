@@ -58,7 +58,9 @@ class PriceUsedResponse(CamelModel):
     value: Decimal = Field(examples=["70.00"])
     currency: str = Field(examples=["USD"])
     source: QuoteSource = Field(description="Mode des données du cours")
-    at: datetime = Field(description="Heure de la cotation (UTC)")
+    at: datetime = Field(
+        description="Instant du cours sur sa place (UTC) : rejoué en Rejeu, différé en Réel différé"
+    )
 
 
 class ConversionResponse(CamelModel):
@@ -66,7 +68,7 @@ class ConversionResponse(CamelModel):
     base_currency: str = Field(examples=["EUR"])
     quote_currency: str = Field(examples=["USD"])
     rate: Decimal = Field(description="Unités de la devise de cotation pour 1 unité de base")
-    at: datetime
+    at: datetime = Field(description="Instant du cours de la paire sur sa place (UTC)")
 
 
 class EquityRatiosResponse(CamelModel):

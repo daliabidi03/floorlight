@@ -10,14 +10,15 @@ const MODE_SWITCH_TIMEOUT_MS = 10_000;
 const AUDIT_DELIVERY_TIMEOUT_MS = 20_000;
 
 /**
- * Tranche 3 de la Phase 3 sur la plateforme réelle : l'administrateur passe en Rejeu historique,
- * toute la plateforme suit dans la seconde, puis il revient au mode Simulé ; chaque changement
- * est inscrit au journal d'audit chaîné de core-api (ADM-06, OBJ-03, SEC-07).
+ * Tranches 3 et 6 de la Phase 3 sur la plateforme réelle : l'administrateur passe en Rejeu
+ * historique, puis en Réel différé, et revient chaque fois au mode Simulé ; toute la plateforme
+ * suit dans la seconde, et chaque changement est inscrit au journal d'audit chaîné de core-api
+ * (ADM-06, OBJ-03, SEC-07).
  */
 test.describe("paramètres de simulation sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
 
-  test("l'administrateur rejoue l'historique en accéléré puis revient au mode Simulé, audité", async ({
+  test("l'administrateur rejoue l'historique, passe en Réel différé, revient au Simulé, audité", async ({
     page,
   }, testInfo) => {
     const consoleProblems = collectConsoleProblems(page);
@@ -27,7 +28,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Quelles données font bouger les marchés ?" }),
     ).toBeVisible();
-    await expect(page.getByRole("radio", { name: /Réel différé/ })).toBeDisabled();
+    await expect(page.getByRole("radio", { name: /Réel différé/ })).toBeEnabled();
     const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
 
@@ -44,12 +45,30 @@ test.describe("paramètres de simulation sur la plateforme démarrée", () => {
     await page.screenshot({ path: testInfo.outputPath("rejeu.png"), fullPage: true });
 
     // Retour au mode Simulé : le badge suit, sans recharger la page
-    await page.getByRole("radio", { name: /Simulé/ }).check();
+    await page.getByRole("radio", { name: /^Simulé/ }).check();
     await page.getByRole("button", { name: "Appliquer" }).click();
-    await expect(clock.getByText("Simulé")).toBeVisible({ timeout: MODE_SWITCH_TIMEOUT_MS });
+    await expect(clock.getByText("Simulé", { exact: true })).toBeVisible({
+      timeout: MODE_SWITCH_TIMEOUT_MS,
+    });
     await expect(clock.getByLabel(/^Heure rejouée : /)).toHaveCount(0);
 
-    // Les deux changements sont dans le journal d'audit chaîné (livrés par market-engine). On ne
+    // Réel différé : cotations du fournisseur, ou repli annoncé s'il ne répond pas (ADR-007 D17)
+    await page.getByRole("radio", { name: /Réel différé/ }).check();
+    await page.getByRole("button", { name: "Appliquer" }).click();
+    await expect(clock.getByText(/^(Réel différé|Simulé \(repli\))$/)).toBeVisible({
+      timeout: MODE_SWITCH_TIMEOUT_MS,
+    });
+    await expect(page.getByText("Fournisseur des cotations réelles")).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("reel-differe.png"), fullPage: true });
+
+    await page.getByRole("radio", { name: /^Simulé/ }).check();
+    await page.getByRole("button", { name: "Appliquer" }).click();
+    await expect(clock.getByText("Simulé", { exact: true })).toBeVisible({
+      timeout: MODE_SWITCH_TIMEOUT_MS,
+    });
+    await expect(page.getByText("Fournisseur des cotations réelles")).toHaveCount(0);
+
+    // Les quatre changements sont dans le journal d'audit chaîné (livrés par market-engine). On ne
     // recharge qu'une page entièrement chargée : interrompre le renouvellement de la session
     // ferait présenter deux fois le même jeton, ce que la rotation stricte refuse (ADR-005 §1).
     const auditHeading = page.getByRole("heading", { level: 1, name: "Journal d'audit" });
@@ -61,14 +80,14 @@ test.describe("paramètres de simulation sur la plateforme démarrée", () => {
           await expect(auditHeading).toBeVisible();
           await auditTable.waitFor();
           const count = await page.getByText("Paramètres de simulation modifiés").count();
-          if (count < 2) {
+          if (count < 4) {
             await page.reload();
           }
           return count;
         },
         { timeout: AUDIT_DELIVERY_TIMEOUT_MS, intervals: [1_000] },
       )
-      .toBeGreaterThanOrEqual(2);
+      .toBeGreaterThanOrEqual(4);
     await page.screenshot({ path: testInfo.outputPath("journal-audit.png"), fullPage: true });
 
     expect(consoleProblems).toEqual([]);

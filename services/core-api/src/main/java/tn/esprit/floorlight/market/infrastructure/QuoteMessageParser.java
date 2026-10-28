@@ -6,6 +6,7 @@ import java.time.LocalDate;
 import tn.esprit.floorlight.market.domain.MarketFeedStatus;
 import tn.esprit.floorlight.market.domain.Quote;
 import tn.esprit.floorlight.market.domain.QuoteSource;
+import tn.esprit.floorlight.market.domain.RealDelayedState;
 import tn.esprit.floorlight.market.domain.ReplayProgress;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -25,6 +26,8 @@ final class QuoteMessageParser {
     Quote parseQuote(String message) {
         try {
             JsonNode node = jsonMapper.readTree(message);
+            Instant generatedAt = Instant.parse(text(node, "generatedAt"));
+            Instant quotedAt = instantOrNull(node, "quotedAt");
             return new Quote(
                     text(node, "symbol"),
                     decimal(node, "price"),
@@ -34,7 +37,9 @@ final class QuoteMessageParser {
                     decimal(node, "low"),
                     node.path("volume").asLong(),
                     node.path("sequence").asLong(),
-                    Instant.parse(text(node, "generatedAt")),
+                    generatedAt,
+                    // Message d'un market-engine antérieur à quotedAt : le prix date de sa publication
+                    quotedAt == null ? generatedAt : quotedAt,
                     QuoteSource.valueOf(text(node, "source")));
         } catch (RuntimeException error) {
             throw new IllegalArgumentException("cotation illisible", error);
@@ -50,7 +55,8 @@ final class QuoteMessageParser {
                     node.path("isSessionScheduleEnforced").asBoolean(),
                     node.path("tickIntervalMs").asInt(),
                     Instant.parse(text(node, "heartbeatAt")),
-                    replayOf(node.get("replay")));
+                    replayOf(node.get("replay")),
+                    realDelayedOf(node.get("realDelayed")));
         } catch (RuntimeException error) {
             throw new IllegalArgumentException("état du fil illisible", error);
         }
@@ -66,6 +72,29 @@ final class QuoteMessageParser {
                 replay.path("speed").asInt(),
                 LocalDate.parse(text(replay, "startDate")),
                 replay.path("isFinished").asBoolean());
+    }
+
+    /** État du fournisseur ; absent ou nul hors du mode Réel différé. */
+    private static RealDelayedState realDelayedOf(JsonNode realDelayed) {
+        if (realDelayed == null || realDelayed.isNull()) {
+            return null;
+        }
+        return new RealDelayedState(
+                text(realDelayed, "provider"),
+                instantOrNull(realDelayed, "lastSuccessAt"),
+                textOrNull(realDelayed, "fallbackReason"),
+                instantOrNull(realDelayed, "fallbackSince"),
+                instantOrNull(realDelayed, "retryAt"));
+    }
+
+    private static String textOrNull(JsonNode node, String field) {
+        JsonNode value = node.get(field);
+        return value == null || value.isNull() ? null : text(node, field);
+    }
+
+    private static Instant instantOrNull(JsonNode node, String field) {
+        String value = textOrNull(node, field);
+        return value == null ? null : Instant.parse(value);
     }
 
     private static String text(JsonNode node, String field) {

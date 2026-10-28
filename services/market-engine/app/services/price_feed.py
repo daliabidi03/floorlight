@@ -15,6 +15,7 @@ from app.domain.candles import Candle, CandleAggregator, Timeframe
 from app.domain.engine_settings import EngineSettings, MarketMode
 from app.domain.instrument import Instrument, Market
 from app.domain.market_simulator import MarketSimulator
+from app.domain.provider_health import FallbackReason
 from app.domain.quote import DataSource, Quote, SessionStatistics, round_to_tick, tick_volume
 
 SOURCE_OF_MODE = {
@@ -48,6 +49,29 @@ class ReplayStatus:
 
 
 @dataclass(frozen=True, slots=True)
+class RealDelayedStatus:
+    """Où en est le fournisseur : publié avec l'état du fil, affiché par l'interface."""
+
+    provider: str
+    last_success_at: datetime | None
+    fallback_reason: FallbackReason | None
+    fallback_since: datetime | None
+    retry_at: datetime | None
+
+    def to_message(self) -> dict[str, object]:
+        def moment(value: datetime | None) -> str | None:
+            return None if value is None else iso_utc(value)
+
+        return {
+            "provider": self.provider,
+            "lastSuccessAt": moment(self.last_success_at),
+            "fallbackReason": None if self.fallback_reason is None else self.fallback_reason.value,
+            "fallbackSince": moment(self.fallback_since),
+            "retryAt": moment(self.retry_at),
+        }
+
+
+@dataclass(frozen=True, slots=True)
 class FeedStatus:
     """État du fil, publié régulièrement (battement de cœur) et à chaque changement de réglage."""
 
@@ -58,6 +82,7 @@ class FeedStatus:
     settings_version: int
     heartbeat_at: datetime
     replay: ReplayStatus | None = None
+    real_delayed: RealDelayedStatus | None = None
 
     def to_message(self) -> dict[str, object]:
         return {
@@ -69,6 +94,7 @@ class FeedStatus:
             "settingsVersion": self.settings_version,
             "heartbeatAt": iso_utc(self.heartbeat_at),
             "replay": None if self.replay is None else self.replay.to_message(),
+            "realDelayed": None if self.real_delayed is None else self.real_delayed.to_message(),
         }
 
 
@@ -117,7 +143,7 @@ class PriceFeed:
         market = self.markets[self.instruments[symbol].market_code]
         return market.schedule.is_open_at(now)
 
-    def candle_source(self) -> str:
+    def candle_source(self, symbol: str) -> str:
         """Source enregistrée avec les bougies du fil (table data_sources) : le mode des données."""
         return SOURCE_OF_MODE[self.settings.mode].value
 

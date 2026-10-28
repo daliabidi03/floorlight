@@ -55,7 +55,7 @@ class QuoteRestIntegrationTest {
                 .isLenientlyEqualTo("""
                         {"symbol": "JPM", "price": "335.80", "previousClose": "335.79", "change": "0.01",
                          "changeRatio": "0.000030", "volume": 2500, "sequence": 7, "source": "SIMULATED",
-                         "generatedAt": "2026-10-27T14:00:01Z"}
+                         "generatedAt": "2026-10-27T14:00:01Z", "quotedAt": "2026-10-27T14:00:01Z"}
                         """);
     }
 

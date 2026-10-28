@@ -18,7 +18,7 @@ La phase est construite en **7 tranches verticales** (règle d'or 14). Chaque tr
 | 3 | Bougies, historique, Rejeu, Fiche actif avec graphique, mode des données audité | ✅ |
 | 4 | Analyse technique | ✅ |
 | 5 | Fondamentaux, actualités, macroéconomie | ✅ (5a macroéconomie, 5b fiche fondamentale, 5c actualités) |
-| 6 | Mode Réel différé | à faire |
+| 6 | Mode Réel différé | ✅ |
 | 7 | Administration (ADM-02, ADM-06) | à faire |
 
 ---
@@ -513,6 +513,58 @@ Précise ADR-002 D4.
 - Les titres sont en anglais, comme leurs sources (traduction hors périmètre).
 - Les conditions d'utilisation des flux de la Banque d'Angleterre, de la Banque du Japon et de la BNS ne sont pas vérifiées en détail. Seuls des titres, dates et liens vers leur site sont repris, sans aucun texte.
 - Pour Yahoo, aucune condition propre à ses flux n'a été trouvée : on applique l'ancienne licence de Yahoo News (usage non commercial, attribution).
+
+---
+
+## D17 — Mode Réel différé : Yahoo Finance minute par minute, repli automatique sur le Simulé (tranche 6)
+
+**Contexte.** CLAUDE.md §5, troisième mode du moteur : un adaptateur vers un fournisseur gratuit, derrière une interface `MarketDataProvider`, avec cache et **repli automatique sur le mode Simulé** si le quota est atteint ou la source indisponible. Le mode actif est toujours affiché. Exigences : UI-06 et OBJ-03 (informations en temps réel), ADM-06 (choix du mode). Contraintes du projet : coût nul, aucun compte, aucune clé.
+
+**Choix.**
+
+- **Fournisseur : Yahoo Finance**, graphique journalier v8 (`/v8/finance/chart/{symbole}?interval=1d&range=1d`), sans clé.
+  - Sa partie `meta` donne le dernier cours et son heure, la clôture de la veille, le plus haut, le plus bas et le volume de la séance ; l'ouverture vient de la dernière barre (sur le CME, celle de la séance du soir).
+  - C'est déjà la source de l'historique réel (D9) : les instruments ont déjà leur symbole Yahoo (`history_symbol`).
+  - Le moteur ne connaît que l'interface `MarketDataProvider` (`latest_quote(symbole)`), avec deux erreurs : **quota** (HTTP 429) et **indisponible** (réseau, autre statut, réponse illisible). Un autre fournisseur gratuit pourrait remplacer Yahoo sans toucher au fil des prix.
+- **Rythme et cache.**
+  - Chaque instrument est demandé **une fois par minute**, à tour de rôle, avec **au moins 2 s** entre deux questions : 16 symboles, une question toutes les 3,75 s.
+  - Le dernier cours reçu sert de cache : il n'est publié que s'il a changé (heure ou prix) ; il est repris au redémarrage, comme toute cotation (Redis).
+- **Ce qui reste simulé.**
+  - Les **5 obligations**, sans cotation gratuite en séance, gardent leur prix simulé et leur badge « Simulé » : sur leur ligne de l'écran Marchés, dans le bandeau, sur leur fiche.
+  - Une ligne ne montre un badge que si son prix diffère du mode affiché en tête (`QuoteSourceMark`).
+- **Repli automatique (`ProviderHealth`).**
+  - **3 échecs de suite** : repli « indisponible », nouvel essai **5 minutes** plus tard.
+  - **Quota atteint** (429) : repli immédiat, nouvel essai **15 minutes** plus tard.
+  - Pendant le repli, les instruments repassent au simulé **sans saut**, car le simulateur repart du dernier cours réel reçu. L'état publié (`market.status`) donne la raison, le début du repli et l'heure du prochain essai.
+  - Le badge de la plateforme devient **« Simulé (repli) »** ; sa bulle et la page Paramètres de simulation expliquent la raison et le prochain essai.
+  - La première réponse réussie met fin au repli.
+- **Deux heures par cotation** (`Quote`, message Redis, `QuoteResponse`, WebSocket) :
+  - `generatedAt` : l'heure de publication, qui ordonne les cotations chez core-api et dans le navigateur ;
+  - `quotedAt` : l'instant du prix sur sa place. C'est l'heure du cours chez le fournisseur en Réel différé, l'instant rejoué en Rejeu, et `generatedAt` en Simulé.
+  - La fiche actif affiche « cours de 21:00:02 sur sa place, différé par le fournisseur » ; la fiche fondamentale date ses ratios de cet instant.
+- **Bougies : série `REAL`** (migration 0010), à part.
+  - Instruments servis par le fournisseur : bougies de **ses seuls cours**, datées de `quotedAt`. Volume : l'écart du volume cumulé de la séance (F-MKT-11), nul à la première cotation reçue d'une séance.
+  - Obligations : leurs bougies simulées, enregistrées avec la source « Simulé ».
+  - **Un graphique ne mêle jamais deux sources.** Le navigateur ne prolonge la dernière bougie qu'avec une cotation de même source : un prix de repli ne s'ajoute pas à des bougies réelles.
+- **Audit** : entrer en Réel différé et en sortir s'inscrit au journal, comme tout changement de mode (D12).
+
+**Options écartées.**
+
+- **Fournisseurs à clé** (Alpha Vantage, Finnhub, Twelve Data, Polygon) : compte et clé obligatoires, alors que le projet n'en crée aucun ; quotas gratuits à surveiller.
+- **Yahoo `v7/finance/quote`** (plusieurs symboles par requête) : exige désormais un jeton de session (« crumb ») et un cookie. C'est fragile.
+- **Repli au premier échec** : une seule erreur réseau ferait clignoter le mode de toute la plateforme.
+- **Bougies réelles et simulées dans une même série** : le graphique d'un instrument mêlerait des prix de natures différentes.
+
+**Défaut corrigé au passage (tranche 3).** En Rejeu, la bougie en cours du navigateur était datée de l'heure réelle de publication : le graphique d'un passé rejoué recevait des bougies datées d'aujourd'hui. Elle est désormais datée de `quotedAt`, l'instant rejoué (`chart-data.test.ts`, écrit avant la correction).
+
+**Limites.**
+
+- Yahoo n'a pas d'API officielle : son format peut changer sans préavis. Le repli protège la plateforme ; les tests, sur des réponses réelles enregistrées, montrent un changement de format.
+- Le délai dépend de la place, et c'est Yahoo et les bourses qui le fixent : l'heure du cours est donc toujours affichée.
+- La bougie journalière du jour commence au premier cours reçu, pas à l'ouverture de la séance ; la carte « Cotation » donne l'ouverture exacte.
+- À l'entrée en Réel différé, les premiers cours réels arrivent en une minute ; jusque-là, chaque ligne garde son badge « Simulé ».
+- Les obligations repartent d'une série vide : pas de graphique intrajournalier avant leur prochaine séance.
+- Un symbole que Yahoo ne connaîtrait plus échouerait seul, entre des réponses réussies : il ne déclencherait pas le repli. Il resterait simulé, et étiqueté comme tel.
 
 ---
 

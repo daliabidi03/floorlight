@@ -130,6 +130,7 @@ export function marketHandlers(
 }
 
 export function fakeQuote(overrides: Partial<QuoteResponse> = {}): QuoteResponse {
+  const generatedAt = overrides.generatedAt ?? "2026-10-27T14:00:00Z";
   return {
     symbol: "KO",
     price: "91.41",
@@ -141,7 +142,9 @@ export function fakeQuote(overrides: Partial<QuoteResponse> = {}): QuoteResponse
     changeRatio: "0.002522",
     volume: 1_234_567,
     sequence: 10,
-    generatedAt: "2026-10-27T14:00:00Z",
+    generatedAt,
+    // Prix simulé : daté de sa publication
+    quotedAt: generatedAt,
     source: "SIMULATED",
     ...overrides,
   };
@@ -177,6 +180,7 @@ export function fakeMarketStatus(
     tickIntervalMs: 1000,
     heartbeatAt: "2026-10-27T14:00:00Z",
     replay: null,
+    realDelayed: null,
     ...overrides,
   };
 }
@@ -301,7 +305,7 @@ export function fakeEngineSettings(
 ): EngineSettingsResponse {
   return {
     mode: "SIMULATED",
-    availableModes: ["SIMULATED", "HISTORICAL_REPLAY"],
+    availableModes: ["SIMULATED", "HISTORICAL_REPLAY", "REAL_DELAYED"],
     replaySpeed: 60,
     replayStartDate: null,
     replayAvailableFrom: "2007-01-03",

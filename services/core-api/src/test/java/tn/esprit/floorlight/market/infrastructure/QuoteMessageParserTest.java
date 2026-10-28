@@ -9,6 +9,7 @@ import org.junit.jupiter.api.Test;
 import tn.esprit.floorlight.market.domain.MarketFeedStatus;
 import tn.esprit.floorlight.market.domain.Quote;
 import tn.esprit.floorlight.market.domain.QuoteSource;
+import tn.esprit.floorlight.market.domain.RealDelayedState;
 import tn.esprit.floorlight.market.domain.ReplayProgress;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -39,6 +40,26 @@ class QuoteMessageParserTest {
     }
 
     @Test
+    void aDelayedQuoteKeepsTheTimeOfItsMarket() {
+        Quote quote = parser.parseQuote("""
+                {"schemaVersion": 1, "symbol": "KO", "price": "91.18", "previousClose": "92.70",
+                 "open": "92.10", "high": "92.95", "low": "90.81", "volume": 1000000, "sequence": 3,
+                 "generatedAt": "2026-10-27T14:00:01Z", "quotedAt": "2026-10-27T13:45:00Z",
+                 "source": "REAL_DELAYED"}
+                """);
+
+        assertThat(quote.generatedAt()).isEqualTo(Instant.parse("2026-10-27T14:00:01Z"));
+        assertThat(quote.quotedAt()).isEqualTo(Instant.parse("2026-10-27T13:45:00Z"));
+    }
+
+    @Test
+    void aQuoteWithoutMarketTimeIsDatedAtItsPublication() {
+        Quote quote = parser.parseQuote(KO_MESSAGE);
+
+        assertThat(quote.quotedAt()).isEqualTo(quote.generatedAt());
+    }
+
+    @Test
     void theFeedStatusIsRead() {
         MarketFeedStatus status = parser.parseStatus("""
                 {"schemaVersion": 1, "mode": "SIMULATED", "source": "SIMULATED",
@@ -48,7 +69,13 @@ class QuoteMessageParserTest {
 
         assertThat(status)
                 .isEqualTo(new MarketFeedStatus(
-                        "SIMULATED", QuoteSource.SIMULATED, false, 1000, Instant.parse("2026-10-27T14:00:00Z"), null));
+                        "SIMULATED",
+                        QuoteSource.SIMULATED,
+                        false,
+                        1000,
+                        Instant.parse("2026-10-27T14:00:00Z"),
+                        null,
+                        null));
     }
 
     @Test
@@ -65,6 +92,44 @@ class QuoteMessageParserTest {
                 .isEqualTo(new ReplayProgress(
                         Instant.parse("2020-03-02T14:35:00Z"), 1000, LocalDate.parse("2020-03-02"), false));
         assertThat(status.source()).isEqualTo(QuoteSource.HISTORICAL_REPLAY);
+    }
+
+    @Test
+    void theProviderStateIsReadInRealDelayedModeIncludingAFallback() {
+        MarketFeedStatus status = parser.parseStatus("""
+                {"schemaVersion": 1, "mode": "REAL_DELAYED", "source": "SIMULATED",
+                 "isSessionScheduleEnforced": true, "tickIntervalMs": 1000, "settingsVersion": 4,
+                 "heartbeatAt": "2026-10-28T14:00:13Z", "replay": null,
+                 "realDelayed": {"provider": "Yahoo Finance", "lastSuccessAt": "2026-10-28T14:00:00Z",
+                                 "fallbackReason": "UNAVAILABLE", "fallbackSince": "2026-10-28T14:00:12Z",
+                                 "retryAt": "2026-10-28T14:05:12Z"}}
+                """);
+
+        assertThat(status.mode()).isEqualTo("REAL_DELAYED");
+        // Pendant le repli, les prix publiés sont simulés : le badge le dit
+        assertThat(status.source()).isEqualTo(QuoteSource.SIMULATED);
+        assertThat(status.realDelayed())
+                .isEqualTo(new RealDelayedState(
+                        "Yahoo Finance",
+                        Instant.parse("2026-10-28T14:00:00Z"),
+                        "UNAVAILABLE",
+                        Instant.parse("2026-10-28T14:00:12Z"),
+                        Instant.parse("2026-10-28T14:05:12Z")));
+    }
+
+    @Test
+    void aHealthyProviderHasNoFallbackDates() {
+        MarketFeedStatus status = parser.parseStatus("""
+                {"schemaVersion": 1, "mode": "REAL_DELAYED", "source": "REAL_DELAYED",
+                 "isSessionScheduleEnforced": true, "tickIntervalMs": 1000, "settingsVersion": 4,
+                 "heartbeatAt": "2026-10-28T14:00:13Z", "replay": null,
+                 "realDelayed": {"provider": "Yahoo Finance", "lastSuccessAt": "2026-10-28T14:00:00Z",
+                                 "fallbackReason": null, "fallbackSince": null, "retryAt": null}}
+                """);
+
+        assertThat(status.realDelayed())
+                .isEqualTo(
+                        new RealDelayedState("Yahoo Finance", Instant.parse("2026-10-28T14:00:00Z"), null, null, null));
     }
 
     @Test

@@ -6,6 +6,7 @@ import { ProblemNotice } from "@/features/auth/components/ProblemNotice";
 import { DataModeBadge } from "@/features/markets/components/DataModeBadge";
 import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatus";
 import { MODE_LABELS } from "@/features/markets/utils/labels";
+import { fallbackExplanation } from "@/features/markets/utils/real-delayed";
 import type { EngineSettingsResponse, MarketMode } from "@/shared/lib/api/generated/market-engine";
 import { formatDate, formatDateTime } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
@@ -27,7 +28,8 @@ const MODE_DESCRIPTIONS: Record<MarketMode, string> = {
     "Prix produits par les modèles mathématiques (GBM, Merton, Vasicek), au rythme des séances.",
   HISTORICAL_REPLAY:
     "L'historique journalier rejoué en accéléré, à partir d'une date : les prix suivent l'ouverture, le plus haut, le plus bas et la clôture réels de chaque journée.",
-  REAL_DELAYED: "Données réelles, avec le délai du fournisseur gratuit (tranche 6).",
+  REAL_DELAYED:
+    "Cotations réelles de Yahoo Finance, relevées chaque minute et différées selon la place ; les obligations restent simulées. Si la source ne répond plus, repli automatique sur le mode Simulé.",
 };
 
 const settingsSchema = z
@@ -147,6 +149,7 @@ function SettingsForm({ settings }: { settings: EngineSettingsResponse }) {
 function CurrentMode({ settings }: { settings: EngineSettingsResponse }) {
   const { status } = useMarketFeedStatus();
   const timezone = usePreferencesStore((state) => state.timezone);
+  const fallback = fallbackExplanation(status?.realDelayed, timezone);
   return (
     <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-2">
       <div>
@@ -161,14 +164,25 @@ function CurrentMode({ settings }: { settings: EngineSettingsResponse }) {
           {formatDateTime(settings.updatedAt, timezone)}
         </dd>
       </div>
+      {status?.realDelayed != null && (
+        <div className="sm:col-span-2">
+          <dt className="text-text-muted">Fournisseur des cotations réelles</dt>
+          <dd className="mt-1 text-text">
+            {status.realDelayed.provider}
+            {status.realDelayed.lastSuccessAt !== null &&
+              ` : dernière réponse à ${formatDateTime(status.realDelayed.lastSuccessAt, timezone)}`}
+            {fallback !== null && <p className="mt-1 text-warning-text">{fallback}</p>}
+          </dd>
+        </div>
+      )}
     </dl>
   );
 }
 
 /**
- * Paramètres de simulation (ADM-06, première version) : le mode des données du moteur de marché
- * et le rejeu historique. Chaque changement est inscrit au journal d'audit ; volatilités, dérives
- * et sauts arrivent en tranche 7.
+ * Paramètres de simulation (ADM-06, première version) : le mode des données du moteur de marché,
+ * le rejeu historique et l'état du fournisseur en Réel différé. Chaque changement est inscrit au
+ * journal d'audit ; volatilités, dérives et sauts arrivent en tranche 7.
  */
 export function SimulationSettingsPage() {
   const { settings, isLoading, error, retry } = useEngineSettings();

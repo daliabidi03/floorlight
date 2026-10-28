@@ -162,7 +162,7 @@ sequenceDiagram
     loop à chaque tick (1 s par défaut), pour chaque instrument dont la place est en séance
         F->>F: nouveau prix : modèle (Simulé), rejeu ou fournisseur, chocs corrélés (Cholesky)
         F->>R: SET quote:latest:EURUSD
-        F->>R: PUBLISH market.ticks.EURUSD : prix, séance, volume, séquence, generatedAt UTC, source
+        F->>R: PUBLISH market.ticks.EURUSD : prix, séance, volume, séquence, generatedAt et quotedAt UTC, source
         R-->>C: message reçu par l'abonnement market.ticks.*
         C->>C: met à jour le cache (cotation plus récente seulement)
         Note over C: Phase 4 : évalue ici les ordres en attente, stop-loss, take-profit
@@ -180,7 +180,10 @@ sequenceDiagram
 - Une connexion dont le jeton expire est fermée. L'interface se reconnecte 30 s avant, avec un jeton renouvelé.
 - Tranche 5c : un second processus du moteur, `news-feed` (même image, conteneur à part), lit toutes les 15 minutes les flux RSS configurés (`market.news_feeds`), enregistre titres, dates et liens dans `market.news_articles` et écrit son battement de cœur dans Redis (`news:status`) pour la vérification de santé. Un flux en panne n'arrête ni les autres, ni l'API, ni le fil des prix (ADR-007 D16).
 - Tranche 3 : `market-feed` agrège aussi les ticks en bougies (1 min, 5 min, 1 h, 1 jour) dans le schéma `market` (ADR-007 D8). En mode Rejeu historique, `market.status` porte en plus l'instant rejoué et la vitesse (ADR-007 D11).
-- Tranche 6 : si le fournisseur réel ne répond plus, ou si le quota est atteint, le fil repasse en mode Simulé et le signale dans `market.status`.
+- **Tranche 6, mode Réel différé (ADR-007 D17).**
+  - `market-feed` demande à Yahoo Finance le cours de chaque instrument une fois par minute, à tour de rôle ; les obligations restent simulées.
+  - Chaque cotation porte deux heures : `generatedAt`, la publication, qui ordonne les cotations ; `quotedAt`, l'instant du prix sur sa place (cours différé, ou instant rejoué en Rejeu), qui date les bougies.
+  - Si le fournisseur ne répond plus (3 échecs) ou refuse (quota), le fil repasse en mode Simulé sans saut, et `market.status` donne la raison et l'heure du prochain essai. Le badge affiche « Simulé (repli) ».
 
 ### Changement de mode par l'administrateur, audité (tranche 3, ADR-007 D12)
 

@@ -47,10 +47,12 @@ export function withQuote(
 ): ChartBar[] {
   const length = INTRADAY_SECONDS[timeframe];
   const last = bars.at(-1);
-  if (length === undefined || last === undefined) {
+  // Un graphique ne mêle jamais deux sources (ex. le repli simulé du mode Réel différé)
+  if (length === undefined || last?.source !== quote.source) {
     return bars;
   }
-  const start = Math.floor(Date.parse(quote.generatedAt) / 1_000 / length) * length;
+  // Instant du prix sur sa place (rejoué, ou différé chez le fournisseur), comme ses bougies
+  const start = Math.floor(Date.parse(quote.quotedAt) / 1_000 / length) * length;
   const price = Number(quote.price);
   if (start < last.time) {
     return bars;

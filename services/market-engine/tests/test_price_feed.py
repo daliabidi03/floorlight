@@ -176,6 +176,7 @@ def test_the_status_describes_the_mode_and_the_heartbeat() -> None:
         "settingsVersion": 1,
         "heartbeatAt": "2026-10-27T14:00:00Z",
         "replay": None,  # pas de passé rejoué en mode Simulé
+        "realDelayed": None,  # ni fournisseur de cotations réelles
     }
 
 

@@ -44,7 +44,9 @@ export function InstrumentQuoteCard({ instrument }: { instrument: InstrumentDeta
   return (
     <Card
       title="Cotation"
-      actions={status === null ? undefined : <DataModeBadge status={status} />}
+      actions={
+        status === null ? undefined : <DataModeBadge status={status} source={quote.source} />
+      }
     >
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
         <p className="text-2xl text-text" aria-live="off">
@@ -57,6 +59,16 @@ export function InstrumentQuoteCard({ instrument }: { instrument: InstrumentDeta
           <time dateTime={quote.generatedAt} className="font-numeric">
             {formatTime(new Date(quote.generatedAt), timezone)}
           </time>
+          {quote.source === "REAL_DELAYED" && (
+            <>
+              {" "}
+              · cours de{" "}
+              <time dateTime={quote.quotedAt} className="font-numeric">
+                {formatTime(new Date(quote.quotedAt), timezone)}
+              </time>{" "}
+              sur sa place, différé par le fournisseur
+            </>
+          )}
         </p>
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">

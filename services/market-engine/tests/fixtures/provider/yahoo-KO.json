@@ -1,0 +1,46 @@
+{
+ "chart": {
+  "result": [
+   {
+    "meta": {
+     "currency": "USD",
+     "symbol": "KO",
+     "exchangeName": "NYQ",
+     "exchangeTimezoneName": "America/New_York",
+     "instrumentType": "EQUITY",
+     "regularMarketTime": 1793131202,
+     "regularMarketPrice": 91.18,
+     "regularMarketDayHigh": 92.945,
+     "regularMarketDayLow": 90.81,
+     "regularMarketVolume": 17631460,
+     "chartPreviousClose": 92.7
+    },
+    "timestamp": [
+     1793107800
+    ],
+    "indicators": {
+     "quote": [
+      {
+       "high": [
+        92.94999694824219
+       ],
+       "close": [
+        91.18000030517578
+       ],
+       "open": [
+        90.81999969482422
+       ],
+       "volume": [
+        17669000
+       ],
+       "low": [
+        90.80999755859375
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "error": null
+ }
+}

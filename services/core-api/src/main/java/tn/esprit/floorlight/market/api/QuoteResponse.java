@@ -40,8 +40,14 @@ public record QuoteResponse(
         @Schema(description = "Numéro de la cotation, croissant pour un même instrument")
         long sequence,
 
-        @Schema(description = "Heure de génération du prix (UTC)")
+        @Schema(description = "Heure de génération du prix (UTC), qui ordonne les cotations")
         Instant generatedAt,
+
+        @Schema(
+                description = "Instant du prix sur sa place (UTC) : l'instant rejoué en Rejeu historique, "
+                        + "l'heure de la cotation chez le fournisseur en Réel différé, l'heure de "
+                        + "génération sinon")
+        Instant quotedAt,
 
         @Schema(description = "Origine du prix, pour le badge de données")
         QuoteSource source) {
@@ -59,6 +65,7 @@ public record QuoteResponse(
                 quote.volume(),
                 quote.sequence(),
                 quote.generatedAt(),
+                quote.quotedAt(),
                 quote.source());
     }
 }

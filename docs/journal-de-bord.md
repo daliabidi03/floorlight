@@ -145,10 +145,42 @@ Plan en 7 tranches verticales (ADR-007).
   - écrans en sombre et clair, à 320 px ; titres atteignables au clavier ; console propre ;
   - 44 parcours réels verts.
 
+### Fait — tranche 6 : mode Réel différé (UI-06, OBJ-03, ADM-06, ADR-007 D17) — 28/10/2026
+
+- **market-engine**
+  - interface `MarketDataProvider` et fournisseur Yahoo Finance (graphique journalier, sans clé) : quota (429) et indisponibilité distingués ;
+  - santé du fournisseur : repli sur le mode Simulé après 3 échecs de suite (nouvel essai dans 5 min) ou dès un quota atteint (15 min) ;
+  - fil `RealDelayedFeed` :
+    - chaque instrument est demandé une fois par minute, à tour de rôle, 2 s au moins entre deux questions ;
+    - les obligations restent simulées ;
+    - pendant un repli, le simulateur repart du dernier cours réel, sans saut ;
+  - bougies réelles dans leur propre série `REAL` (migration 0010), datées de l'heure du cours ; les obligations y gardent leurs bougies simulées, étiquetées ;
+  - l'état publié donne le fournisseur, la dernière réponse, la raison du repli et l'heure du prochain essai ;
+  - le mode Réel différé est proposé à l'administrateur, et le changement est audité.
+- **Toutes les couches : deux heures par cotation.** `generatedAt` ordonne les cotations ; `quotedAt` est l'instant du prix sur sa place. Il est lu par core-api et exposé dans `QuoteResponse` et sur le WebSocket.
+- **Web**
+  - badge « Simulé (repli) » avec la raison et le prochain essai ;
+  - badge « Simulé » sur chaque prix qui diffère du mode affiché (obligations en Réel différé) : écran Marchés, bandeau, fiche ;
+  - heure du cours différé sur la fiche ;
+  - état du fournisseur sur la page Paramètres de simulation ;
+  - le graphique ne mêle jamais deux sources.
+- **Vérifié sur la plateforme réelle**
+  - Cas nominal : passage en Réel différé.
+    - Après une minute, seules les 5 obligations sont marquées « Simulé ».
+    - Coca-Cola affiche 91,18 USD, « cours de 21:00:02 sur sa place » ; son graphique 1 min ne montre que la bougie réelle, et ses ratios sont calculés à ce cours.
+  - Cas d'erreur : fournisseur rendu injoignable par une surcharge Docker temporaire (fichier hors du dépôt, `market-feed` remis à l'identique ensuite).
+    - Repli annoncé « Simulé (repli) : le fournisseur ne répond plus », avec le prochain essai.
+    - Retour au mode Simulé.
+  - Console propre.
+  - Parcours réel `e2e/simulation-settings.spec.ts` étendu : Rejeu, Simulé, Réel différé, Simulé, audités ; 44 parcours réels verts.
+
 ### Problèmes rencontrés et corrigés (chacun couvert par un test)
 
 | Problème | Cause | Correction |
 |---|---|---|
+| En Rejeu, le graphique 1 min / 5 min / 1 h d'un passé rejoué recevait en direct des bougies datées d'aujourd'hui (défaut de la tranche 3, vu en concevant la tranche 6) | le navigateur datait la bougie en cours de l'heure de publication de la cotation (`generatedAt`), alors que les bougies du rejeu sont datées de l'instant rejoué | chaque cotation porte aussi `quotedAt`, l'instant du prix sur sa place (rejoué, ou différé) ; le navigateur date la bougie de cet instant et ne prolonge jamais une bougie d'une autre source (`chart-data.test.ts`, deux tests écrits avant la correction) |
+| Fiche fondamentale en Réel différé : « ratios au cours de 91,18 USD du 28/10/2026 05:03 », alors que ce cours date de la clôture de la veille à 21:00 (vu à l'écran pendant la tranche 6) | le cours et le taux de change utilisés étaient datés de leur publication | datés de leur instant sur leur place (`test_a_delayed_price_and_rate_are_dated_at_their_market_time_not_their_publication`, écrit avant la correction) |
+| Phrase du repli trop large : « les prix affichés sont simulés », alors que les places fermées gardent leur dernier cours réel, étiqueté « Réel différé » (vu sur la plateforme réelle) | phrase écrite pour le cas où toutes les places sont en séance | « les nouveaux prix sont simulés, à partir des derniers cours réels » |
 | CI rouge après la tranche 5c : test axe-core de la page Marchés au-delà de 30 s, et un échec du parcours macroéconomique masqué par la relance automatique au run d'avant (défaut de la tranche 2, aggravé par les nouvelles cartes) | `useLiveQuotes` s'abonnait à toute la table des cotations : chaque cotation de chaque instrument redessinait toute la page Marchés (actualités et macroéconomie comprises), le graphique d'une fiche et les 42 éléments du bandeau. Sur la machine de CI (4 processeurs pour la plateforme et deux navigateurs), le fil principal saturait : une évaluation triviale y prenait 5 s | chaque composant ne lit que les cotations de ses instruments (`useShallow`) ; abonnement séparé de la lecture (`useQuoteSubscriptions`) ; un élément du bandeau ne se redessine que pour son instrument (`TickerItem`) ; seuls les onglets d'instruments suivent les cotations sur la page Marchés (`InstrumentTabs`). Test écrit avant la correction (`useLiveQuotes.test.tsx`). Temps de calcul du navigateur sur 10 s : Marchés 1 310 → 648 ms, fiche 760 → 324 ms, tableau de bord 628 → 284 ms. Vérification de santé de `news-feed` allégée (549 → 425 ms par appel) |
 | Parcours réels instables : « Trop de requêtes » sur la fiche actif, et un clic du parcours du graphique qui n'aboutissait plus (vu en ajoutant le parcours de la fiche fondamentale) | trois parcours ouvraient des fiches en même temps avec le même compte `analyste` ; la limite du gateway est par utilisateur (20 requêtes par seconde, rafale de 40, ADR-005 §9) et la fiche actif fait désormais une requête de plus | le parcours de la fiche fondamentale utilise le compte `instructeur` (la limite, contrôle de sécurité, est inchangée) ; 3 exécutions complètes vertes de suite |
 | Tableau des notes intitulé « Notation de l'émetteur : Agence France Trésor » (avant le commit, vu à l'écran) | l'AFT emprunte au nom de l'État : c'est la France qui est notée | l'État est nommé d'après son code pays (`ISSUER_COUNTRY_LABELS`) |

@@ -1,4 +1,5 @@
-"""Ce que le worker attend d'un fil des prix, quel que soit le mode (Simulé, Rejeu historique)."""
+"""Ce que le worker attend d'un fil des prix, quel que soit le mode (Simulé, Rejeu historique,
+Réel différé)."""
 
 from datetime import datetime
 from typing import Protocol
@@ -29,5 +30,5 @@ class MarketFeed(Protocol):
     def mark_candles_saved(self, saved: PendingCandles) -> None:
         """Bougies enregistrées : leur volume n'est plus à envoyer."""
 
-    def candle_source(self) -> str:
-        """Source enregistrée avec les bougies (table `data_sources`)."""
+    def candle_source(self, symbol: str) -> str:
+        """Source enregistrée avec les bougies de l'instrument (table `data_sources`)."""

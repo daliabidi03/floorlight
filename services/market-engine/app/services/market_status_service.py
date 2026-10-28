@@ -8,6 +8,7 @@ from redis import Redis
 from redis.exceptions import RedisError
 
 from app.domain.engine_settings import MarketMode
+from app.domain.provider_health import FallbackReason
 from app.domain.quote import DataSource
 from app.services.price_feed import SOURCE_OF_MODE
 from app.services.quote_channels import HEARTBEAT_TIMEOUT_SECONDS, STATUS_KEY
@@ -25,6 +26,17 @@ class ReplayClockView:
 
 
 @dataclass(frozen=True, slots=True)
+class RealDelayedView:
+    """État du fournisseur publié par le fil en mode Réel différé (ADR-007 D17)."""
+
+    provider: str
+    last_success_at: datetime | None
+    fallback_reason: FallbackReason | None
+    fallback_since: datetime | None
+    retry_at: datetime | None
+
+
+@dataclass(frozen=True, slots=True)
 class MarketStatusView:
     mode: MarketMode
     source: DataSource
@@ -33,6 +45,7 @@ class MarketStatusView:
     tick_interval_ms: int
     heartbeat_at: datetime | None
     replay: ReplayClockView | None = None
+    real_delayed: RealDelayedView | None = None
 
     def market_time(self, now: datetime) -> datetime:
         """Heure des marchés : l'instant virtuel en rejeu (prolongé depuis le dernier battement
@@ -64,6 +77,7 @@ class MarketStatusService:
                 tick_interval_ms=int(str(published["tickIntervalMs"])),
                 heartbeat_at=heartbeat_at,
                 replay=_replay_clock(published.get("replay")),
+                real_delayed=_real_delayed(published.get("realDelayed")),
             )
         settings = self.repository.engine_settings()
         return MarketStatusView(
@@ -94,4 +108,22 @@ def _replay_clock(published: object) -> ReplayClockView | None:
         speed=int(str(published["speed"])),
         start_date=date.fromisoformat(str(published["startDate"])),
         is_finished=bool(published["isFinished"]),
+    )
+
+
+def _real_delayed(published: object) -> RealDelayedView | None:
+    if not isinstance(published, dict):
+        return None
+
+    def moment(key: str) -> datetime | None:
+        value = published.get(key)
+        return None if value is None else datetime.fromisoformat(str(value))
+
+    reason = published.get("fallbackReason")
+    return RealDelayedView(
+        provider=str(published["provider"]),
+        last_success_at=moment("lastSuccessAt"),
+        fallback_reason=None if reason is None else FallbackReason(str(reason)),
+        fallback_since=moment("fallbackSince"),
+        retry_at=moment("retryAt"),
     )

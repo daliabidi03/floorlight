@@ -72,16 +72,26 @@ class SessionStatistics:
 
 @dataclass(frozen=True, slots=True)
 class Quote:
+    """`generated_at` : heure de publication, qui ordonne les cotations d'un instrument.
+    `quoted_at` : instant du prix sur sa place, quand il en diffère (instant rejoué en Rejeu,
+    heure de la cotation chez le fournisseur en Réel différé) ; il date la bougie en cours."""
+
     symbol: str
     price: Decimal
     session: SessionStatistics
     sequence: int
     generated_at: datetime
     source: DataSource
+    quoted_at: datetime | None = None
 
     @property
     def change(self) -> Decimal:
         return self.price - self.session.previous_close
+
+    @property
+    def market_time(self) -> datetime:
+        """Instant du prix sur sa place : l'heure de publication pour un prix simulé."""
+        return self.generated_at if self.quoted_at is None else self.quoted_at
 
     def to_message(self) -> dict[str, object]:
         """Message JSON publié sur Redis : montants en texte, horodatage UTC ISO 8601."""
@@ -95,13 +105,20 @@ class Quote:
             "low": str(self.session.low),
             "volume": self.session.volume,
             "sequence": self.sequence,
-            "generatedAt": self.generated_at.isoformat().replace("+00:00", "Z"),
+            "generatedAt": _iso(self.generated_at),
+            "quotedAt": _iso(self.market_time),
             "source": self.source.value,
         }
 
 
+def _iso(moment: datetime) -> str:
+    return moment.isoformat().replace("+00:00", "Z")
+
+
 def quote_from_message(message: dict[str, object]) -> Quote:
     """Relit une cotation publiée (`to_message`), par exemple la dernière connue au redémarrage."""
+    generated_at = datetime.fromisoformat(str(message["generatedAt"]))
+    quoted_at = datetime.fromisoformat(str(message.get("quotedAt", message["generatedAt"])))
     return Quote(
         symbol=str(message["symbol"]),
         price=Decimal(str(message["price"])),
@@ -113,6 +130,8 @@ def quote_from_message(message: dict[str, object]) -> Quote:
             volume=int(str(message["volume"])),
         ),
         sequence=int(str(message["sequence"])),
-        generated_at=datetime.fromisoformat(str(message["generatedAt"])),
+        generated_at=generated_at,
         source=DataSource(str(message["source"])),
+        # Message publié avant l'ajout de quotedAt : le prix date de sa publication
+        quoted_at=None if quoted_at == generated_at else quoted_at,
     )

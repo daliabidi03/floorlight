@@ -21,6 +21,7 @@ class QuoteTest {
                 100,
                 sequence,
                 generatedAt,
+                generatedAt,
                 QuoteSource.SIMULATED);
     }
 

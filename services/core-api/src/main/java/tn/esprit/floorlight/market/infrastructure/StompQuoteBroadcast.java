@@ -7,6 +7,7 @@ import tn.esprit.floorlight.market.domain.MarketFeedStatus;
 import tn.esprit.floorlight.market.domain.Quote;
 import tn.esprit.floorlight.market.domain.QuoteBroadcast;
 import tn.esprit.floorlight.market.domain.QuoteSource;
+import tn.esprit.floorlight.market.domain.RealDelayedState;
 import tn.esprit.floorlight.market.domain.ReplayProgress;
 
 /**
@@ -50,6 +51,7 @@ class StompQuoteBroadcast implements QuoteBroadcast {
             long volume,
             long sequence,
             Instant generatedAt,
+            Instant quotedAt,
             QuoteSource source) {
 
         static QuotePayload of(Quote quote) {
@@ -65,6 +67,7 @@ class StompQuoteBroadcast implements QuoteBroadcast {
                     quote.volume(),
                     quote.sequence(),
                     quote.generatedAt(),
+                    quote.quotedAt(),
                     quote.source());
         }
     }
@@ -76,7 +79,8 @@ class StompQuoteBroadcast implements QuoteBroadcast {
             boolean isSessionScheduleEnforced,
             int tickIntervalMs,
             Instant heartbeatAt,
-            ReplayProgress replay) {
+            ReplayProgress replay,
+            RealDelayedState realDelayed) {
 
         static MarketStatusPayload of(MarketFeedStatus status) {
             return new MarketStatusPayload(
@@ -85,7 +89,8 @@ class StompQuoteBroadcast implements QuoteBroadcast {
                     status.isSessionScheduleEnforced(),
                     status.tickIntervalMs(),
                     status.heartbeatAt(),
-                    status.replay());
+                    status.replay(),
+                    status.realDelayed());
         }
     }
 }

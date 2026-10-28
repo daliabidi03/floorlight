@@ -6,6 +6,7 @@ import { fakeAccount, sentJson, sessionHandlers, stubPlatform } from "@/test/fak
 import {
   engineSettingsHandlers,
   fakeEngineSettings,
+  fakeMarketStatus,
   marketHandlers,
   quoteHandlers,
 } from "@/test/fake-market";
@@ -35,15 +36,68 @@ describe("Paramètres de simulation (ADM-06)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("montre le mode actif et les modes possibles ; le Réel différé n'est pas encore proposé", async () => {
+  it("montre le mode actif et les trois modes possibles", async () => {
     openSettings();
 
     expect(
       await screen.findByRole("heading", { name: "Quelles données font bouger les marchés ?" }),
     ).toBeInTheDocument();
-    expect(await screen.findByRole("radio", { name: /Simulé/ })).toBeChecked();
-    expect(screen.getByRole("radio", { name: /Réel différé/ })).toBeDisabled();
+    expect(await screen.findByRole("radio", { name: /^Simulé/ })).toBeChecked();
+    expect(screen.getByRole("radio", { name: /Rejeu historique/ })).toBeEnabled();
+    expect(screen.getByRole("radio", { name: /Réel différé/ })).toBeEnabled();
     expect(screen.queryByLabelText("Vitesse du rejeu")).not.toBeInTheDocument();
+  });
+
+  it("passe en Réel différé : aucun réglage de rejeu, la version lue est envoyée", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = openSettings();
+
+    const realDelayed = await screen.findByRole("radio", { name: /Réel différé/ });
+    expect(realDelayed.closest("label")).toHaveTextContent(/repli automatique sur le mode Simulé/);
+    await user.click(realDelayed);
+    expect(screen.queryByLabelText("Vitesse du rejeu")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Appliquer" }));
+
+    await waitFor(() => {
+      expect(useToastStore.getState().toasts.at(-1)?.description).toMatch(/^Réel différé/);
+    });
+    expect(sentUpdate(fetchSpy)).toEqual({
+      mode: "REAL_DELAYED",
+      replaySpeed: 60,
+      replayStartDate: null,
+      version: 4,
+    });
+  });
+
+  it("donne l'état du fournisseur et explique un repli en cours", async () => {
+    stubPlatform({
+      ...sessionHandlers(ADMIN),
+      ...marketHandlers(),
+      ...quoteHandlers(
+        undefined,
+        fakeMarketStatus({
+          mode: "REAL_DELAYED",
+          source: "SIMULATED",
+          realDelayed: {
+            provider: "Yahoo Finance",
+            lastSuccessAt: "2026-10-27T14:00:00Z",
+            fallbackReason: "QUOTA",
+            fallbackSince: "2026-10-27T14:00:12Z",
+            retryAt: "2026-10-27T14:15:12Z",
+          },
+        }),
+      ),
+      ...engineSettingsHandlers(fakeEngineSettings({ mode: "REAL_DELAYED" })),
+    });
+    renderAppAt("/admin/simulation-settings");
+
+    const provider = await screen.findByText("Fournisseur des cotations réelles");
+    const details = provider.nextElementSibling;
+    // 14:00 UTC = 15:00 à Tunis (fuseau des préférences de test)
+    expect(details).toHaveTextContent("Yahoo Finance : dernière réponse à 27/10/2026 15:00");
+    expect(details).toHaveTextContent(
+      /Repli sur le mode Simulé : le fournisseur refuse de nouvelles questions \(quota atteint\)\..*Prochain essai à 15:15:12\./,
+    );
   });
 
   it("passe en rejeu historique : date de départ dans l'historique, vitesse, version lue", async () => {

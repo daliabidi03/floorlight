@@ -18,8 +18,8 @@ from app.services.errors import ConflictError, RuleViolationError
 from app.services.simulation_repository import SimulationRepository
 from floorlight_auth import AuthenticatedUser
 
-# Modes proposés à l'administrateur : le Réel différé arrive en tranche 6.
-AVAILABLE_MODES = (MarketMode.SIMULATED, MarketMode.HISTORICAL_REPLAY)
+# Modes proposés à l'administrateur : les trois (CLAUDE.md §5).
+AVAILABLE_MODES = tuple(MarketMode)
 AUDIT_ACTION = "SIMULATION_SETTINGS_CHANGED"
 AUDIT_TARGET = ("ENGINE_SETTINGS", "market-engine")
 NO_VALUE = "—"
@@ -131,11 +131,6 @@ class EngineSettingsService:
         return self.current()
 
     def _check_rules(self, change: SettingsChange) -> None:
-        if change.mode not in AVAILABLE_MODES:
-            raise RuleViolationError(
-                "MODE_NOT_AVAILABLE",
-                "Le mode Réel différé n'est pas encore disponible (tranche 6 de la Phase 3).",
-            )
         if change.mode is not MarketMode.HISTORICAL_REPLAY:
             return
         if change.replay_start_date is None:

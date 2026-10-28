@@ -1,8 +1,10 @@
 import type {
   AssetClass,
+  DataSource,
   MarketMode,
   SessionState,
 } from "@/shared/lib/api/generated/market-engine";
+import type { DataKind } from "@/shared/ui/DataBadge";
 
 /** Libellés des classes d'actifs, au pluriel (onglets) et au singulier (fiche). */
 export const ASSET_CLASS_LABELS: Record<AssetClass, { plural: string; singular: string }> = {
@@ -43,3 +45,10 @@ export function formatWeeklyTime(weeklyTime: string): string {
   const [day = "", time = ""] = weeklyTime.split(" ");
   return `${WEEKDAY_LABELS[day] ?? day} ${time}`;
 }
+
+/** Badge de l'origine d'un prix (règle d'or 6). */
+export const DATA_KIND_OF_SOURCE: Record<DataSource, DataKind> = {
+  SIMULATED: "simulated",
+  HISTORICAL_REPLAY: "replay",
+  REAL_DELAYED: "real-delayed",
+};

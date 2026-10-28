@@ -16,7 +16,6 @@ import logging
 import logging.config
 import signal
 import time
-from dataclasses import replace
 from datetime import UTC, datetime
 
 from redis.exceptions import RedisError
@@ -26,14 +25,21 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import Settings, get_settings
 from app.core.database import create_database_engine
 from app.core.redis_client import create_async_redis
-from app.domain.candles import CandleSeries
+from app.domain.candles import CandleSeries, series_of_mode
 from app.domain.engine_settings import MarketMode
 from app.services.audit_delivery import deliver_audit_events_forever
 from app.services.candle_repository import CandleRepository
 from app.services.catalogue_repository import CatalogueRepository
+from app.services.history_download import http_client
 from app.services.history_service import ensure_history
+from app.services.market_data_provider import YahooChartProvider
 from app.services.market_feed import MarketFeed
 from app.services.price_feed_builder import build_price_feed
+from app.services.real_delayed_feed import (
+    RealDelayedFeed,
+    poll_provider_once,
+    simulated_settings,
+)
 from app.services.redis_quote_publisher import RedisQuotePublisher
 from app.services.replay_feed_builder import build_replay_feed
 from app.services.simulation_repository import SimulationRepository
@@ -45,6 +51,11 @@ STATUS_INTERVAL_SECONDS = 5.0
 CANDLE_FLUSH_SECONDS = 5.0
 PURGE_INTERVAL_SECONDS = 3600.0
 SETTINGS_CHECK_SECONDS = 1.0
+# Réel différé : chaque instrument est demandé une fois par minute, une question toutes les
+# 2 secondes au plus ; pendant un repli, l'heure du nouvel essai est vérifiée chaque seconde.
+PROVIDER_CYCLE_SECONDS = 60.0
+MIN_PROVIDER_SPACING_SECONDS = 2.0
+PROVIDER_RETRY_CHECK_SECONDS = 1.0
 
 
 async def run_price_feed(settings: Settings, stop: asyncio.Event) -> None:
@@ -58,7 +69,12 @@ async def run_price_feed(settings: Settings, stop: asyncio.Event) -> None:
         _logger.info("historique vérifié", extra={"syntheticHistoryCreated": created})
         feed = await _start_feed(engine, publisher, settings)
         while not stop.is_set():
-            has_settings_changed = await _run_ticks(feed, publisher, engine, stop)
+            poller = _start_provider_polling(feed, stop)
+            try:
+                has_settings_changed = await _run_ticks(feed, publisher, engine, stop)
+            finally:
+                if poller is not None:
+                    poller.cancel()
             await _save_candles(feed, candles)
             if has_settings_changed:
                 feed = await _start_feed(engine, publisher, settings)
@@ -89,21 +105,24 @@ async def _start_feed(
             settings.session_hours_override,
         )
     else:
-        if engine_settings.mode is MarketMode.REAL_DELAYED:
-            # Prix simulés, étiquetés Simulé : jamais présentés comme réels (règle d'or 6)
-            _logger.warning("mode Réel différé pas encore disponible (tranche 6) : mode Simulé")
-            engine_settings = replace(engine_settings, mode=MarketMode.SIMULATED)
-        symbols = [i.symbol for i in CatalogueRepository(engine).list_instruments()]
+        is_real_delayed = engine_settings.mode is MarketMode.REAL_DELAYED
+        catalogue = CatalogueRepository(engine)
+        symbols = [i.symbol for i in catalogue.list_instruments()]
         latest = await publisher.latest_quotes(symbols)
-        feed = await asyncio.to_thread(
+        simulated = await asyncio.to_thread(
             build_price_feed,
             engine,
-            engine_settings,
+            simulated_settings(engine_settings) if is_real_delayed else engine_settings,
             latest,
             now,
             settings.simulation_seed,
             settings.session_hours_override,
         )
+        feed = simulated
+        if is_real_delayed:
+            # Les obligations n'ont pas de symbole chez le fournisseur : elles restent simulées
+            tickers = await asyncio.to_thread(catalogue.history_symbols)
+            feed = RealDelayedFeed(simulated, tickers, engine_settings)
     _logger.info(
         "fil des prix démarré",
         extra={
@@ -164,16 +183,30 @@ async def _has_new_settings(simulation: SimulationRepository, feed: MarketFeed) 
     return version != feed.settings.version
 
 
+def _start_provider_polling(feed: MarketFeed, stop: asyncio.Event) -> asyncio.Task[None] | None:
+    """En Réel différé : tâche qui interroge le fournisseur pendant que le fil tourne."""
+    if not isinstance(feed, RealDelayedFeed):
+        return None
+    return asyncio.create_task(_poll_provider_forever(feed, stop))
+
+
+async def _poll_provider_forever(feed: RealDelayedFeed, stop: asyncio.Event) -> None:
+    """Un instrument à la fois, chacun une fois par minute (politesse envers le fournisseur
+    gratuit) ; pendant un repli, `poll_provider_once` attend l'heure du nouvel essai."""
+    spacing = max(PROVIDER_CYCLE_SECONDS / max(len(feed.tickers), 1), MIN_PROVIDER_SPACING_SECONDS)
+    with http_client() as client:
+        provider = YahooChartProvider(client)
+        while not stop.is_set():
+            asked = await asyncio.to_thread(poll_provider_once, feed, provider, datetime.now(UTC))
+            await _wait(stop, spacing if asked is not None else PROVIDER_RETRY_CHECK_SECONDS)
+
+
 async def _save_candles(feed: MarketFeed, candles: CandleRepository) -> None:
     """Enregistre les bougies modifiées ; en cas d'échec, elles repartent au prochain tour."""
     pending = feed.pending_candles()
-    series = (
-        CandleSeries.REPLAY
-        if feed.settings.mode is MarketMode.HISTORICAL_REPLAY
-        else CandleSeries.LIVE
-    )
+    series = series_of_mode(feed.settings.mode)
     try:
-        await asyncio.to_thread(candles.save_aggregated, pending, series, feed.candle_source())
+        await asyncio.to_thread(candles.save_aggregated, pending, series, feed.candle_source)
     except SQLAlchemyError as error:
         _logger.warning("bougies non enregistrées", extra={"error": type(error).__name__})
         return

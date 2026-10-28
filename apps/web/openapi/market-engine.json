@@ -3501,6 +3501,14 @@
         ],
         "title": "FactorSide"
       },
+      "FallbackReason": {
+        "type": "string",
+        "enum": [
+          "QUOTA",
+          "UNAVAILABLE"
+        ],
+        "title": "FallbackReason"
+      },
       "FieldError": {
         "properties": {
           "field": {
@@ -4302,6 +4310,17 @@
               }
             ],
             "description": "Horloge du rejeu (mode Rejeu historique seulement)"
+          },
+          "realDelayed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RealDelayedResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "État du fournisseur (mode Réel différé seulement)"
           }
         },
         "type": "object",
@@ -4537,6 +4556,76 @@
           "REPLAY"
         ],
         "title": "RatiosStatus"
+      },
+      "RealDelayedResponse": {
+        "properties": {
+          "provider": {
+            "type": "string",
+            "title": "Provider",
+            "description": "Fournisseur des cotations réelles",
+            "examples": [
+              "Yahoo Finance"
+            ]
+          },
+          "lastSuccessAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastsuccessat",
+            "description": "Dernière réponse du fournisseur"
+          },
+          "fallbackReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FallbackReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Repli sur le mode Simulé en cours : quota atteint ou source indisponible"
+          },
+          "fallbackSince": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallbacksince"
+          },
+          "retryAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retryat",
+            "description": "Prochain essai du fournisseur pendant le repli"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "lastSuccessAt",
+          "fallbackReason",
+          "fallbackSince",
+          "retryAt"
+        ],
+        "title": "RealDelayedResponse"
       },
       "ReplayClockResponse": {
         "properties": {

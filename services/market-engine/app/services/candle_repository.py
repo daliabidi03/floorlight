@@ -1,6 +1,6 @@
 """Bougies en base (schéma `market`) : enregistrement, lecture, conservation (ADR-007 D8)."""
 
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
@@ -33,9 +33,11 @@ class CandleRepository:
         self,
         pending: Sequence[tuple[str, Timeframe, Candle, int]],
         series: CandleSeries,
-        source: str,
+        source_of: Callable[[str], str],
     ) -> None:
-        """Bougies en cours du fil : le volume reçu s'ajoute à celui déjà enregistré."""
+        """Bougies en cours du fil : le volume reçu s'ajoute à celui déjà enregistré.
+        `source_of` : la source de chaque instrument (en Réel différé, une obligation reste
+        simulée)."""
         if not pending:
             return
         statement = text(
@@ -63,7 +65,7 @@ class CandleRepository:
                 "low": candle.low,
                 "close": candle.close,
                 "volume": added_volume,
-                "source": source,
+                "source": source_of(symbol),
             }
             for symbol, timeframe, candle, added_volume in pending
         ]
@@ -220,7 +222,8 @@ class CandleRepository:
         return {row["symbol"]: Decimal(row["close"]) for row in rows}
 
     def purge_live(self, now: datetime) -> int:
-        """Supprime les bougies LIVE trop anciennes (M1 : 7 jours, M5 : 60 jours, H1 : 2 ans)."""
+        """Supprime les bougies en direct trop anciennes, du mode Simulé (LIVE) comme du Réel
+        différé (REAL) : M1 après 7 jours, M5 après 60 jours, H1 après 2 ans."""
         deleted = 0
         with self.engine.begin() as connection:
             for timeframe, retention in LIVE_RETENTION.items():
@@ -228,7 +231,8 @@ class CandleRepository:
                     text(
                         """
                         DELETE FROM candles
-                        WHERE series = 'LIVE' AND timeframe = :timeframe AND open_time < :limit
+                        WHERE series IN ('LIVE', 'REAL') AND timeframe = :timeframe
+                          AND open_time < :limit
                         """
                     ),
                     {"timeframe": timeframe, "limit": now - retention},

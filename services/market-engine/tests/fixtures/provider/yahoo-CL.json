@@ -1,0 +1,52 @@
+{
+ "chart": {
+  "result": [
+   {
+    "meta": {
+     "currency": "USD",
+     "symbol": "CL=F",
+     "exchangeName": "NYM",
+     "exchangeTimezoneName": "America/New_York",
+     "instrumentType": "FUTURE",
+     "regularMarketTime": 1793157888,
+     "regularMarketPrice": 101.2,
+     "regularMarketDayHigh": 101.43,
+     "regularMarketDayLow": 99.75,
+     "regularMarketVolume": 19473,
+     "chartPreviousClose": 99.9
+    },
+    "timestamp": [
+     1793073600,
+     1793157888
+    ],
+    "indicators": {
+     "quote": [
+      {
+       "low": [
+        99.44000244140625,
+        99.75
+       ],
+       "high": [
+        102.81999969482422,
+        101.43000030517578
+       ],
+       "close": [
+        99.9000015258789,
+        101.19999694824219
+       ],
+       "open": [
+        101.29000091552734,
+        100.16999816894531
+       ],
+       "volume": [
+        266519,
+        19473
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "error": null
+ }
+}

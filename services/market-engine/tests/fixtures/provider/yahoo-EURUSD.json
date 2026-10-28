@@ -1,0 +1,46 @@
+{
+ "chart": {
+  "result": [
+   {
+    "meta": {
+     "currency": "USD",
+     "symbol": "EURUSD=X",
+     "exchangeName": "CCY",
+     "exchangeTimezoneName": "Europe/London",
+     "instrumentType": "CURRENCY",
+     "regularMarketTime": 1793158486,
+     "regularMarketPrice": 1.1126,
+     "regularMarketDayHigh": 1.1135,
+     "regularMarketDayLow": 1.1123,
+     "regularMarketVolume": 0,
+     "chartPreviousClose": 1.1131
+    },
+    "timestamp": [
+     1793158486
+    ],
+    "indicators": {
+     "quote": [
+      {
+       "open": [
+        1.1132138967514038
+       ],
+       "volume": [
+        0
+       ],
+       "high": [
+        1.1134617328643799
+       ],
+       "low": [
+        1.1123470067977905
+       ],
+       "close": [
+        1.1125946044921875
+       ]
+      }
+     ]
+    }
+   }
+  ],
+  "error": null
+ }
+}

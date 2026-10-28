@@ -8,6 +8,10 @@ import java.util.Objects;
 /**
  * Dernière cotation d'un instrument, publiée par market-engine (ADR-002 D5). Montants exacts en
  * {@link BigDecimal} (CLAUDE.md §9). La séquence augmente à chaque cotation d'un même instrument.
+ *
+ * <p>{@code generatedAt} est l'heure de publication, qui ordonne les cotations ; {@code quotedAt}
+ * est l'instant du prix sur sa place (l'instant rejoué en Rejeu historique, l'heure de la cotation
+ * chez le fournisseur en Réel différé, l'heure de publication sinon).
  */
 public record Quote(
         String symbol,
@@ -19,6 +23,7 @@ public record Quote(
         long volume,
         long sequence,
         Instant generatedAt,
+        Instant quotedAt,
         QuoteSource source) {
 
     private static final int RATIO_SCALE = 6;
@@ -28,6 +33,7 @@ public record Quote(
         Objects.requireNonNull(price, "price");
         Objects.requireNonNull(previousClose, "previousClose");
         Objects.requireNonNull(generatedAt, "generatedAt");
+        Objects.requireNonNull(quotedAt, "quotedAt");
         Objects.requireNonNull(source, "source");
     }
 

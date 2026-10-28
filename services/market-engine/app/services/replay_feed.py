@@ -69,7 +69,7 @@ class ReplayFeed:
             return self.session_hours_override
         return self.settings.is_session_schedule_enforced
 
-    def candle_source(self) -> str:
+    def candle_source(self, symbol: str) -> str:
         return REPLAY_SOURCE.value
 
     def status(self, now: datetime) -> FeedStatus:
@@ -182,7 +182,7 @@ class ReplayFeed:
             schedule.trading_day_starts_at,
         )
         self._progress[symbol] = (day, min(1.0, progress))
-        return self._new_quote(symbol, price, session, now)
+        return self._new_quote(symbol, price, session, now, virtual)
 
     def _closing_quote(self, symbol: str, virtual: datetime, now: datetime) -> Quote | None:
         """La clôture réelle, publiée quand une séance s'est finie entre deux pas.
@@ -216,7 +216,7 @@ class ReplayFeed:
             schedule.trading_day_starts_at,
         )
         self._progress[symbol] = (day, 1.0)
-        return self._new_quote(symbol, candle.close, session, now)
+        return self._new_quote(symbol, candle.close, session, now, last_open_instant)
 
     def _session_close(self, symbol: str, day: date) -> datetime | None:
         schedule = self.markets[self.instruments[symbol].market_code].schedule
@@ -234,18 +234,35 @@ class ReplayFeed:
         if today is not None and closes_at is not None and virtual >= closes_at:
             self._progress[symbol] = (day, 1.0)
             return self._new_quote(
-                symbol, today.close, SessionStatistics.opening(today.close, today.close, 0), now
+                symbol,
+                today.close,
+                SessionStatistics.opening(today.close, today.close, 0),
+                now,
+                closes_at - LAST_SESSION_INSTANT,
             )
         days = self.days.get(symbol, [])
         index = bisect.bisect_left(days, day) - 1
         if index < 0:
             return None
         close = self.history[symbol][days[index]].close
-        return self._new_quote(symbol, close, SessionStatistics.opening(close, close, 0), now)
+        previous_close_at = self._session_close(symbol, days[index])
+        return self._new_quote(
+            symbol,
+            close,
+            SessionStatistics.opening(close, close, 0),
+            now,
+            virtual if previous_close_at is None else previous_close_at - LAST_SESSION_INSTANT,
+        )
 
     def _new_quote(
-        self, symbol: str, price: Decimal, session: SessionStatistics, now: datetime
+        self,
+        symbol: str,
+        price: Decimal,
+        session: SessionStatistics,
+        now: datetime,
+        virtual: datetime,
     ) -> Quote:
+        """`now` : heure de publication ; `virtual` : instant rejoué du prix (sa bougie)."""
         sequence = self._sequences.get(symbol, 0) + 1
         self._sequences[symbol] = sequence
         return Quote(
@@ -255,6 +272,7 @@ class ReplayFeed:
             sequence=sequence,
             generated_at=now,
             source=REPLAY_SOURCE,
+            quoted_at=virtual,
         )
 
     def _previous_close(self, symbol: str, day: date, candle: Candle) -> Decimal:

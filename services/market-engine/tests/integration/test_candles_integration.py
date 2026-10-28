@@ -18,6 +18,11 @@ AuthorizationHeader = Callable[..., dict[str, str]]
 TODAY = date(2026, 10, 27)
 
 
+def simulated(symbol: str) -> str:
+    """Source des bougies du fil simulé, quel que soit l'instrument."""
+    return "SIMULATED"
+
+
 @pytest.fixture(scope="module")
 def history(database_engine: Engine) -> int:
     """Historique synthétique de tous les instruments (une seule fois pour ce module)."""
@@ -105,11 +110,11 @@ def test_live_candles_are_saved_with_their_added_volume_and_shown_after_the_hist
         40,
     )
 
-    repository.save_aggregated([("JPM", Timeframe.M1, first, 25)], CandleSeries.LIVE, "SIMULATED")
+    repository.save_aggregated([("JPM", Timeframe.M1, first, 25)], CandleSeries.LIVE, simulated)
     repository.save_aggregated(
         [("JPM", Timeframe.M1, later, 15), ("JPM", Timeframe.D1, today, 40)],
         CandleSeries.LIVE,
-        "SIMULATED",
+        simulated,
     )
 
     minutes = api.get(
@@ -145,7 +150,7 @@ def test_old_live_minutes_are_purged(database_engine: Engine) -> None:
     repository.save_aggregated(
         [("EURUSD", Timeframe.M1, Candle(old, price, price, price, price, 0), 0)],
         CandleSeries.LIVE,
-        "SIMULATED",
+        simulated,
     )
 
     deleted = repository.purge_live(old + timedelta(days=8))

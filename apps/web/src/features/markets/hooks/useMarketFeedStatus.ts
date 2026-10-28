@@ -17,6 +17,8 @@ interface StatusMessage {
   heartbeatAt: string;
   /** Horloge du rejeu (mode Rejeu historique), null sinon */
   replay?: MarketStatusResponse["replay"];
+  /** État du fournisseur (mode Réel différé), null sinon */
+  realDelayed?: MarketStatusResponse["realDelayed"];
 }
 
 function parseStatusMessage(body: string): StatusMessage | null {
@@ -63,7 +65,16 @@ export function useMarketFeedStatus(): {
   const isLiveNewer =
     live !== null && (fetched.heartbeatAt === null || live.heartbeatAt > fetched.heartbeatAt);
   return {
-    status: isLiveNewer ? { ...fetched, ...live, isFeedRunning: true } : fetched,
+    status: isLiveNewer
+      ? {
+          ...fetched,
+          ...live,
+          // Absents du message : ils ne valent plus (le mode a changé depuis la lecture)
+          replay: live.replay ?? null,
+          realDelayed: live.realDelayed ?? null,
+          isFeedRunning: true,
+        }
+      : fetched,
     isUnavailable: false,
   };
 }

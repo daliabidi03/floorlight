@@ -2,11 +2,12 @@ import { Pause, Play } from "lucide-react";
 import type { CSSProperties } from "react";
 import { useState } from "react";
 
-import type { InstrumentSummary } from "@/shared/lib/api/generated/market-engine";
+import type { DataSource, InstrumentSummary } from "@/shared/lib/api/generated/market-engine";
 import { classNames } from "@/shared/lib/class-names";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 
 import { useInstrumentCatalogue } from "../hooks/useInstrumentCatalogue";
+import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
 import { useQuotedSymbols, useQuoteSubscriptions } from "../hooks/useLiveQuotes";
 import { TickerItem } from "./TickerItem";
 
@@ -16,15 +17,22 @@ const SECONDS_PER_ITEM = 4;
 function TickerItems({
   instruments,
   isRepeat,
+  platformSource,
 }: {
   instruments: InstrumentSummary[];
   isRepeat: boolean;
+  platformSource: DataSource | undefined;
 }) {
   return (
     // La seconde copie ne sert qu'au défilement continu : cachée aux lecteurs d'écran et au clavier
     <ul aria-hidden={isRepeat || undefined} className="flex shrink-0">
       {instruments.map((instrument) => (
-        <TickerItem key={instrument.symbol} instrument={instrument} isRepeat={isRepeat} />
+        <TickerItem
+          key={instrument.symbol}
+          instrument={instrument}
+          isRepeat={isRepeat}
+          platformSource={platformSource}
+        />
       ))}
     </ul>
   );
@@ -37,6 +45,7 @@ function TickerItems({
  */
 export function TickerBand() {
   const catalogue = useInstrumentCatalogue();
+  const platformSource = useMarketFeedStatus().status?.source;
   const symbols = catalogue.instruments.map((instrument) => instrument.symbol);
   // Chaque élément lit sa propre cotation : une cotation ne redessine que son élément (NFR-01)
   useQuoteSubscriptions(symbols);
@@ -92,8 +101,10 @@ export function TickerBand() {
               "animate-ticker group-hover:[animation-play-state:paused] group-focus-within:[animation-play-state:paused]",
           )}
         >
-          <TickerItems instruments={quoted} isRepeat={false} />
-          {isMoving && <TickerItems instruments={quoted} isRepeat />}
+          <TickerItems instruments={quoted} isRepeat={false} platformSource={platformSource} />
+          {isMoving && (
+            <TickerItems instruments={quoted} isRepeat platformSource={platformSource} />
+          )}
         </div>
       </div>
     </section>

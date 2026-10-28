@@ -69,7 +69,7 @@ def test_an_administrator_reads_the_mode_and_the_replay_dates(
 
     ranges = CandleRepository(database_engine).history_ranges().values()
     assert body["mode"] == "SIMULATED"
-    assert body["availableModes"] == ["SIMULATED", "HISTORICAL_REPLAY"]
+    assert body["availableModes"] == ["SIMULATED", "HISTORICAL_REPLAY", "REAL_DELAYED"]
     assert body["replayAvailableFrom"] == max(item.first_day for item in ranges).isoformat()
     assert body["replayAvailableTo"] == min(item.last_day for item in ranges).isoformat()
 
@@ -107,6 +107,21 @@ def test_switching_to_replay_is_versioned_and_audited_in_the_same_transaction(
     assert event["delivered_at"] is None
 
 
+def test_switching_to_real_delayed_is_audited(
+    api: TestClient, admin: dict[str, str], database_engine: Engine
+) -> None:
+    version = api.get(ROUTE, headers=admin).json()["version"]
+
+    response = api.put(
+        ROUTE, json={"mode": "REAL_DELAYED", "replaySpeed": 60, "version": version}, headers=admin
+    )
+
+    assert response.status_code == 200
+    assert response.json()["mode"] == "REAL_DELAYED"
+    [event] = outbox_rows(database_engine)
+    assert event["details"] == {"mode": "SIMULATED → REAL_DELAYED"}
+
+
 def test_the_same_values_change_nothing(
     api: TestClient, admin: dict[str, str], database_engine: Engine
 ) -> None:
@@ -141,7 +156,6 @@ def test_a_change_made_on_stale_settings_is_refused(api: TestClient, admin: dict
 @pytest.mark.parametrize(
     ("change", "status", "code"),
     [
-        ({"mode": "REAL_DELAYED", "replaySpeed": 60}, 422, "MODE_NOT_AVAILABLE"),
         ({"mode": "HISTORICAL_REPLAY", "replaySpeed": 60}, 422, "REPLAY_START_DATE_REQUIRED"),
         (
             {"mode": "HISTORICAL_REPLAY", "replaySpeed": 60, "replayStartDate": "1990-01-02"},
@@ -252,7 +266,7 @@ def test_a_replay_shows_the_past_up_to_its_clock_never_the_future(
     for second in range(1, 200):  # 200 s réelles à x1000 : un peu plus de deux jours rejoués
         feed.tick(real_now + timedelta(seconds=second))
     CandleRepository(database_engine).save_aggregated(
-        feed.pending_candles(), CandleSeries.REPLAY, feed.candle_source()
+        feed.pending_candles(), CandleSeries.REPLAY, feed.candle_source
     )
 
     body = api.get(
