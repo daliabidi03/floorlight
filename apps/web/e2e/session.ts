@@ -241,7 +241,29 @@ const INTERFACE_KO_FUNDAMENTALS = {
   sources: [],
 };
 
+/** Un titre réel du 27/10/2026 (flux Yahoo Finance de Coca-Cola). */
+const INTERFACE_NEWS = {
+  articles: [
+    {
+      title: "Coca-Cola CEO: 'We have the momentum' amid North America dip",
+      link: "https://finance.yahoo.com/video/coca-cola-ceo-we-have-the-momentum",
+      publishedAt: "2026-10-27T21:04:54Z",
+      publisher: "Yahoo Finance",
+      source: "YAHOO_FINANCE_RSS",
+      language: "en",
+      symbols: ["KO"],
+      zones: [],
+    },
+  ],
+  sources: [],
+  lastCollectedAt: "2026-10-28T03:00:00Z",
+};
+
 async function mockMarketData(page: Page): Promise<void> {
+  await page.route(
+    (url) => url.pathname.endsWith("/api/v1/market/news"),
+    (route) => route.fulfill({ json: INTERFACE_NEWS }),
+  );
   await page.route("**/api/v1/market/instruments/KO/fundamentals", (route) =>
     route.fulfill({ json: INTERFACE_KO_FUNDAMENTALS }),
   );

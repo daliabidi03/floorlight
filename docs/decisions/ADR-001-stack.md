@@ -93,6 +93,7 @@ Ajoutées en Phase 3 (ADR-007), dans `market-engine` :
 - **NumPy 2.5.4** : modèles de prix ;
 - **redis 8.1.0** (redis-py) : publication des cotations ;
 - **httpx2 2.16.0**, désormais aussi à l'exécution : téléchargements, flux RSS, fournisseur Réel différé.
+- **defusedxml 0.7.1** (tranche 5c) : lecture des flux RSS d'Internet, protégée contre les bombes d'entités et les entités externes (ADR-007 D16) ; ses annotations de type **types-defusedxml 0.7.0.20260504** pour mypy.
 
 Pour les tests : **testcontainers 4.15.0** (PostgreSQL et Redis réels) et **hypothesis 6.170.12** (tests de propriétés des modèles).
 

@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:cb="http://www.cbwiki.net/wiki/index.php/Specification_1.2/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#" version="2.0">
+  <channel>
+    <atom:link href="https://www.snb.ch/en/news-publications/news" rel="self" type="application/rss+xml" />
+    <title>New on the website</title>
+    <link>https://www.snb.ch/en/news-publications/news</link>
+    <description>News on the Swiss National Bank (SNB) website</description>
+    <dc:publisher>SNB</dc:publisher>
+    <dc:date>2026-10-28T02:39:00Z</dc:date>
+    <dc:rights>Copyright © Swiss National Bank, Zurich (Switzerland) 2026</dc:rights>
+    <dcterms:created>2026-10-28T02:39:00Z</dcterms:created>
+    <dcterms:license>https://www.snb.ch/en/srv/disclaimer</dcterms:license>
+    <item>
+      <title>2026-10-26 - Data portal - Important monetary policy data, 26 October 2026</title>
+      <link>https://www.snb.ch/en/publications/statistical-publications/data-portal/2026/10/statpub_news_20261026_gwd</link>
+      <guid>https://www.snb.ch/en/publications/statistical-publications/data-portal/2026/10/statpub_news_20261026_gwd</guid>
+      <cb:news rdf:parseType="Resource">
+        <rdf:type rdf:resource="http://www.cbwiki.net/wiki/index.php/RSS-CB_1.2_RDF_Schema#Announcement" />
+        <cb:simpleTitle>Important monetary policy data, 26 October 2026</cb:simpleTitle>
+        <cb:occurrenceDate>2026-10-26T09:00:00Z</cb:occurrenceDate>
+        <cb:institutionAbbrev>SNB</cb:institutionAbbrev>
+        <cb:resource rdf:parseType="Resource">
+          <rdf:type rdf:resource="http://www.cbwiki.net/wiki/index.php/RSS-CB_1.2_RDF_Schema#Resource" />
+          <cb:title>Important monetary policy data, 26 October 2026</cb:title>
+          <cb:link>https://www.snb.ch/en/publications/statistical-publications/data-portal/2026/10/statpub_news_20261026_gwd</cb:link>
+        </cb:resource>
+      </cb:news>
+      <dc:date>2026-10-26T09:00:00Z</dc:date>
+      <dc:language>en</dc:language>
+    </item>
+<item>
+      <title>WP - 2026-10-23 - Severin Joho and Enzo Rossi: The evolution of frequency, language complexity and policy narrative: benchmarking Python-based NLP and ChatGPT on a century of SNB rhetoric</title>
+      <link>https://www.snb.ch/en/publications/research/working-papers/2026/working_paper_2026_13</link>
+      <description>Résumé de l'éditeur retiré de l'extrait : Floorlight ne le lit ni ne le garde.</description>
+      <guid>https://www.snb.ch/en/publications/research/working-papers/2026/working_paper_2026_13</guid>
+      <cb:paper rdf:parseType="Resource">
+        <rdf:type rdf:resource="http://www.cbwiki.net/wiki/index.php/RSS-CB_1.2_RDF_Schema#Paper" />
+        <cb:simpleTitle>The evolution of frequency, language complexity and policy narrative: benchmarking Python-based NLP and ChatGPT on a century of SNB rhetoric</cb:simpleTitle>
+        <cb:occurrenceDate>2026-10-22T22:00:00Z</cb:occurrenceDate>
+        <cb:institutionAbbrev>SNB</cb:institutionAbbrev>
+        <cb:keyword>Central bank speeches</cb:keyword>
+        <cb:keyword>Linguistic Analysis</cb:keyword>
+        <cb:keyword>Natural Language Processing (NLP)</cb:keyword>
+        <cb:keyword>ChatGPT</cb:keyword>
+        <cb:resource rdf:parseType="Resource">
+          <rdf:type rdf:resource="http://www.cbwiki.net/wiki/index.php/RSS-CB_1.2_RDF_Schema#Resource" />
+          <cb:title>The evolution of frequency, language complexity and policy narrative: benchmarking Python-based NLP and ChatGPT on a century of SNB rhetoric</cb:title>
+          <cb:link>https://www.snb.ch/en/publications/research/working-papers/2026/working_paper_2026_13</cb:link>
+          <cb:description>We compiled and processed a novel, comprehensive dataset of 1,063 speeches delivered by high-ranking Swiss National Bank officials between 1928 and 2024. Beyond tracking their quantitative evolution, we conducted an in-depth analysis of the length, readability and thematic content. To ensure robust results, we benchmarked traditional Python-based NLP text mining against generative artificial intelligence using ChatGPT. Our findings highlight four primary policy insights. First, the frequency of annual speeches has followed an upward trajectory since the mid-1950s, accelerating notably after the transition to flexible exchange rates. Second, a clear shift toward brevity is evident. Third, the language has become increasingly accessible since the 1960s. Fourth, inflation has moved to the forefront of the thematic discourse in the era of flexible exchange rates, while cyclical economic development and unemployment have received less emphasis. Finally, we outline key methodological lessons for deploying LLMs to analyze central bank communication, emphasizing the complementary relationship between probabilistic language models and deterministic Python frameworks, while addressing inherent algorithmic pitfalls and identifying critical open questions for future research.</cb:description>
+        </cb:resource>
+        <cb:person rdf:parseType="Resource">
+          <rdf:type rdf:resource="http://www.cbwiki.net/wiki/index.php/RSS-CB_1.2_RDF_Schema#Person" />
+          <cb:givenName>Severin</cb:givenName>
+          <cb:surname>Joho</cb:surname>
+          <cb:nameAsWritten>Severin Joho</cb:nameAsWritten>
+        </cb:person>
+        <cb:person rdf:parseType="Resource">
+          <rdf:type rdf:resource="http://www.cbwiki.net/wiki/index.php/RSS-CB_1.2_RDF_Schema#Person" />
+          <cb:givenName>Enzo</cb:givenName>
+          <cb:surname>Rossi</cb:surname>
+          <cb:nameAsWritten>Enzo Rossi</cb:nameAsWritten>
+        </cb:person>
+        <cb:byline>Severin Joho and Enzo Rossi</cb:byline>
+        <cb:publicationDate>2026</cb:publicationDate>
+        <cb:publication>SNB Working Papers</cb:publication>
+        <cb:issue>2026-13</cb:issue>
+        <cb:JELCode>E52</cb:JELCode>
+        <cb:JELCode>E58</cb:JELCode>
+        <cb:JELCode>D83</cb:JELCode>
+      </cb:paper>
+      <dc:date>2026-10-22T22:00:00Z</dc:date>
+      <dc:language>en</dc:language>
+    </item>
+  </channel>
+</rss>

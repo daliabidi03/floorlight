@@ -245,6 +245,36 @@ test.describe("marchés sur la plateforme démarrée", () => {
     expect(consoleProblems).toEqual([]);
   });
 
+  test("un trader lit les actualités, sur la page Marchés et sur une fiche", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "trader@floorlight.test");
+
+    await page.goto("/markets");
+    const card = page.getByRole("region", { name: "Actualités financières" });
+    await expect(card).toBeVisible();
+    // Les titres viennent des flux RSS d'Internet, lus par le conteneur news-feed : la liste,
+    // ou, si aucun flux n'a encore répondu, l'état vide expliqué
+    const list = card.getByRole("list", { name: "Actualités financières" });
+    await expect(list.or(card.getByText("Aucune actualité pour l'instant"))).toBeVisible();
+    if (await list.isVisible()) {
+      const firstLink = list.getByRole("link").first();
+      await expect(firstLink).toHaveAttribute("target", "_blank");
+      await expect(firstLink).toHaveAttribute("rel", "noopener noreferrer");
+      await expect(firstLink).toHaveAttribute("href", /^https?:\/\//);
+      await expect(card).toContainText("n'en garde pas le texte");
+    }
+    await card.screenshot({ path: testInfo.outputPath("actualites.png") });
+
+    // Une paire : ses titres et les communiqués des banques centrales de ses devises
+    await page.goto("/markets/EURUSD");
+    await expect(
+      page.getByRole("region", { name: "Actualités : Euro / Dollar américain" }),
+    ).toContainText("communiqués des banques centrales de ses deux devises");
+    expect(consoleProblems).toEqual([]);
+  });
+
   test("les écrans des marchés respectent WCAG 2.2 AA selon axe-core", async ({ page }) => {
     await signIn(page, "analyste@floorlight.test");
 

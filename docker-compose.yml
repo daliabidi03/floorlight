@@ -157,6 +157,29 @@ services:
       retries: 12
       start_period: 15s
 
+  news-feed:
+    <<: *python-service
+    build: *market-engine-build
+    # Collecte des actualités financières toutes les 15 minutes (ADR-007 D16)
+    command: ["python", "-m", "app.workers.news_feed_worker"]
+    depends_on:
+      market-engine:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://market_app:${MARKET_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.workers.news_feed_healthcheck"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 20s
+
   ai-service:
     <<: *python-service
     build:

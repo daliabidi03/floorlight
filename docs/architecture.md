@@ -71,7 +71,7 @@ flowchart TB
         web["web<br/>[React + TypeScript, servi par Nginx]<br/>Interface, graphiques, WebSocket"]:::container
         gateway["gateway<br/>[Spring Cloud Gateway]<br/>Routage, JWT, rate limiting, CORS, correlation-id"]:::container
         core["core-api<br/>[Java · Spring Boot · Spring Modulith]<br/>Identité, ordres, portefeuilles, risque,<br/>formation, concours, admin, audit, WebSocket"]:::container
-        market["market-engine<br/>[Python · FastAPI + workers]<br/>Prix 3 modes (worker market-feed), historique,<br/>indicateurs, modèle d'exécution, backtesting, actualités"]:::container
+        market["market-engine<br/>[Python · FastAPI + workers]<br/>Prix 3 modes (worker market-feed), historique,<br/>indicateurs, fondamentaux, modèle d'exécution, backtesting,<br/>actualités (worker news-feed, toutes les 15 min)"]:::container
         ai["ai-service<br/>[Python · FastAPI + worker]<br/>Prédiction, recommandations, anomalies,<br/>sentiment, agent RL, XAI"]:::container
         risklab["risk-lab<br/>[Python · FastAPI + worker]<br/>Stress testing bancaire, actuariat, XAI"]:::container
         postgres[("PostgreSQL<br/>[schémas core, market, ai, risklab]")]:::store
@@ -178,6 +178,7 @@ sequenceDiagram
 - Au démarrage, core-api relit les clés `quote:latest:*` : Redis pub/sub ne garde pas les messages publiés.
 - Le navigateur charge d'abord la photo des dernières cotations (`GET /api/v1/quotes`), puis suit les mouvements par WebSocket.
 - Une connexion dont le jeton expire est fermée. L'interface se reconnecte 30 s avant, avec un jeton renouvelé.
+- Tranche 5c : un second processus du moteur, `news-feed` (même image, conteneur à part), lit toutes les 15 minutes les flux RSS configurés (`market.news_feeds`), enregistre titres, dates et liens dans `market.news_articles` et écrit son battement de cœur dans Redis (`news:status`) pour la vérification de santé. Un flux en panne n'arrête ni les autres, ni l'API, ni le fil des prix (ADR-007 D16).
 - Tranche 3 : `market-feed` agrège aussi les ticks en bougies (1 min, 5 min, 1 h, 1 jour) dans le schéma `market` (ADR-007 D8). En mode Rejeu historique, `market.status` porte en plus l'instant rejoué et la vitesse (ADR-007 D11).
 - Tranche 6 : si le fournisseur réel ne répond plus, ou si le quota est atteint, le fil repasse en mode Simulé et le signale dans `market.status`.
 

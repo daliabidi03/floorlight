@@ -61,7 +61,8 @@ describe("Indicateurs macroéconomiques sur la page Marchés (UI-06)", () => {
       "À retenir : En septembre 2026, 3 banques centrales sur 5 ont relevé leur taux directeur : " +
         "la Fed (+0,25 pt), la BCE (+0,25 pt) et la Banque du Japon (+0,25 pt).",
     );
-    const sources = screen.getByRole("list", { name: "Sources des données" });
+    const card = screen.getByRole("region", { name: "Indicateurs macroéconomiques" });
+    const sources = within(card).getByRole("list", { name: "Sources des données" });
     expect(within(sources).getAllByRole("listitem")).toHaveLength(3);
     expect(within(sources).getByRole("link", { name: /OCDE, Data Explorer/ })).toHaveAttribute(
       "href",

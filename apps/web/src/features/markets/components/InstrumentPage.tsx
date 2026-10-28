@@ -1,6 +1,7 @@
 import { ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router";
 
+import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -10,13 +11,23 @@ import { useInstrumentSheet } from "../hooks/useInstrumentSheet";
 import { ASSET_CLASS_LABELS } from "../utils/labels";
 import { InstrumentChartCard } from "./InstrumentChartCard";
 import { InstrumentFundamentalsCard } from "./InstrumentFundamentalsCard";
+import { NewsCard } from "./NewsCard";
 import { InstrumentQuoteCard } from "./InstrumentQuoteCard";
 import { InstrumentTermsCard } from "./InstrumentTermsCard";
 import { SessionStateBadge } from "./SessionStateBadge";
 import { TradingHoursCard } from "./TradingHoursCard";
 
+/** D'où viennent les actualités de la fiche, selon la classe d'actif. */
+const NEWS_DESCRIPTIONS: Record<AssetClass, string> = {
+  EQUITY: "Titres de Yahoo Finance sur la société.",
+  COMMODITY: "Titres de Yahoo Finance sur le contrat.",
+  FOREX:
+    "Titres de Yahoo Finance sur la paire, et communiqués des banques centrales de ses deux devises.",
+  BOND: "Communiqués de la banque centrale de sa devise : ses décisions font bouger les taux.",
+};
+
 /**
- * Fiche actif (UI-07, ANA-01, ANA-02) : identité de l'instrument, graphique, analyse
+ * Fiche actif (UI-07, ANA-01, ANA-02, UI-06) : identité de l'instrument, graphique, analyse
  * fondamentale et horaires de sa place.
  */
 export function InstrumentPage() {
@@ -75,6 +86,11 @@ export function InstrumentPage() {
           <InstrumentQuoteCard instrument={sheet.instrument} />
           <InstrumentChartCard instrument={sheet.instrument} />
           <InstrumentFundamentalsCard instrument={sheet.instrument} />
+          <NewsCard
+            symbol={sheet.instrument.symbol}
+            title={`Actualités : ${sheet.instrument.name}`}
+            description={NEWS_DESCRIPTIONS[sheet.instrument.assetClass]}
+          />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <InstrumentTermsCard instrument={sheet.instrument} />
             <TradingHoursCard market={sheet.instrument.market} />

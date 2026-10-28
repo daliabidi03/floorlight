@@ -489,7 +489,8 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `simulation_parameters` · `curve_parameters` · `correlation_matrices` | modèle et paramètres de chaque instrument (GBM, Merton, retour à la moyenne, courbe) ; dynamique de Vasicek des courbes ; matrice de corrélation estimée (tranche 3) | ADM-06 |
 | `execution_parameters` | spread, frais, slippage, liquidité — versionnés | TRD-02, ADR-002 D7 |
 | `market_scenarios` | krach, hausse des taux, bulle, flash crash, crise de liquidité, rejeu de crise | FOR-05, ADM-10, EXT-01 |
-| `news_articles` | titre, source, date, lien — **jamais le texte intégral** | UI-06, CLAUDE.md §10 |
+| `news_feeds` | flux RSS lus par le processus `news-feed` : 5 banques centrales (étiquetés par zone) et Yahoo Finance par instrument (étiquetés par symbole), état de la dernière lecture (migration 0009, ADR-007 D16) | UI-06, ADM-02 |
+| `news_articles` | titre, lien, date, flux, instruments et zones concernés — **jamais le texte ni le résumé** ; un lien n'est gardé qu'une fois, ses étiquettes réunies ; 90 jours de conservation | UI-06, OBJ-03, CLAUDE.md §10 |
 | `macro_indicators` | taux directeurs, inflation, chômage, croissance du PIB des 5 zones des devises, en taux décimaux, par période publiée ; instantané du 28/10/2026 dans la migration 0006, historique depuis 2007 par `task data:import` (ADR-007 D14) | UI-06, ANA-02 |
 | `strategies` | stratégies de la bibliothèque et stratégies sans code | ANA-04 |
 | `backtests` · `backtest_trades` · `backtest_equity_points` | résultats de backtest | ANA-03, ANA-05, UI-09 |
@@ -504,7 +505,8 @@ erDiagram
     instruments ||--o{ simulation_parameters : "simulé avec"
     data_sources ||--o{ candles : "fournit"
     data_sources ||--o{ company_fundamentals : "fournit"
-    data_sources ||--o{ news_articles : "publie"
+    data_sources ||--o{ news_feeds : "publie"
+    news_feeds ||--o{ news_articles : "apporte"
     data_sources ||--o{ macro_indicators : "publie"
     strategies ||--o{ backtests : "testée par"
     jobs ||--o| backtests : "produit"
@@ -665,14 +667,27 @@ erDiagram
         int duration_minutes
         text status
     }
+    news_feeds {
+        text code PK "ECB_PRESS, YAHOO_KO…"
+        text source FK "data_sources.code (sorte RSS)"
+        text publisher "éditeur affiché"
+        text url UK "https seulement"
+        text language "en, fr, de"
+        text_array symbols "instruments concernés"
+        text_array zones "zones monétaires concernées"
+        boolean is_active
+        timestamptz last_fetched_at
+        text last_error "vue par l'administrateur"
+    }
     news_articles {
-        uuid id PK
-        uuid source_id FK
-        text title
-        text url UK
+        bigint id PK
+        text link UK "http ou https seulement"
+        text title "300 caractères au plus"
         timestamptz published_at
-        text language
-        jsonb instrument_symbols
+        text feed_code FK "news_feeds.code"
+        text_array symbols
+        text_array zones
+        timestamptz fetched_at
     }
     macro_indicators {
         text zone PK "US, EA (zone euro), GB, JP, CH"
@@ -804,7 +819,7 @@ erDiagram
     }
     sentiment_scores {
         uuid id PK
-        uuid article_id "réf. externe market.news_articles"
+        bigint article_id "réf. externe market.news_articles"
         text instrument_symbol
         text label "POSITIVE, NEGATIVE, NEUTRAL"
         numeric score

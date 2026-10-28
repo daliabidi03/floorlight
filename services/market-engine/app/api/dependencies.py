@@ -22,6 +22,8 @@ from app.services.indicator_service import IndicatorService
 from app.services.macro_repository import MacroRepository
 from app.services.macro_service import MacroService
 from app.services.market_status_service import MarketStatusService
+from app.services.news_repository import NewsRepository
+from app.services.news_service import NewsService
 from app.services.reference_repository import ReferenceRepository
 from app.services.simulation_repository import SimulationRepository
 
@@ -120,6 +122,12 @@ def get_fundamentals_service(
     )
 
 
+def get_news_service(engine: Annotated[Engine, Depends(get_database_engine)]) -> NewsService:
+    return NewsService(
+        NewsRepository(engine), CatalogueRepository(engine), DataSourceRepository(engine)
+    )
+
+
 AppSettings = Annotated[Settings, Depends(get_app_settings)]
 Database = Annotated[DatabaseProbe, Depends(get_database_probe)]
 Clock = Annotated[Callable[[], datetime], Depends(get_clock)]
@@ -131,3 +139,4 @@ MarketClock = Annotated[Callable[[], datetime], Depends(get_market_clock)]
 Indicators = Annotated[IndicatorService, Depends(get_indicator_service)]
 Macro = Annotated[MacroService, Depends(get_macro_service)]
 Fundamentals = Annotated[FundamentalsService, Depends(get_fundamentals_service)]
+News = Annotated[NewsService, Depends(get_news_service)]

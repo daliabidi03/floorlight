@@ -129,6 +129,22 @@ Plan en 7 tranches verticales (ADR-007).
   - écrans en sombre et clair, à 320 px ; console propre ;
   - 43 parcours réels verts trois fois de suite.
 
+### Fait — étape 5c : fil d'actualités (UI-06 ✅, OBJ-03 ✅, ADR-007 D16) — 28/10/2026
+
+- **market-engine** :
+  - nouveau processus `news-feed` (conteneur à part) : lecture toutes les 15 minutes des flux RSS des 5 banques centrales et de Yahoo Finance pour 16 instruments ;
+  - titres, dates et liens seulement, lus avec `defusedxml`, liens http(s) seulement ;
+  - un article gardé une fois, avec les étiquettes réunies ; flux en panne notés sans arrêter les autres ;
+  - `GET /api/v1/market/news`, avec un filtre par instrument (banques centrales des zones pour les devises et les obligations).
+- **Web** : cartes « Actualités financières » (page Marchés) et « Actualités » (fiche actif) :
+  - titres-liens vers l'article d'origine (nouvel onglet), langue déclarée, éditeur et date ;
+  - mention « titres et liens seulement », dernière lecture, sources.
+- **Vérifié** sur la plateforme réelle :
+  - première collecte : 21 flux lus sans échec, 396 titres ;
+  - route par le gateway : filtres, 404, 400 ;
+  - écrans en sombre et clair, à 320 px ; titres atteignables au clavier ; console propre ;
+  - 44 parcours réels verts.
+
 ### Problèmes rencontrés et corrigés (chacun couvert par un test)
 
 | Problème | Cause | Correction |

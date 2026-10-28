@@ -15,10 +15,11 @@ import { filterInstruments } from "../utils/search";
 import { DataModeBadge } from "./DataModeBadge";
 import { InstrumentsTable } from "./InstrumentsTable";
 import { MacroIndicatorsCard } from "./MacroIndicatorsCard";
+import { NewsCard } from "./NewsCard";
 
 /**
- * Marchés (UI-06, OBJ-02, TRD-01) : les instruments des 4 classes d'actifs et leurs places, puis
- * les indicateurs macroéconomiques des zones de leurs devises.
+ * Marchés (UI-06, OBJ-02, OBJ-03, TRD-01) : les instruments des 4 classes d'actifs et leurs
+ * places, les actualités, puis les indicateurs macroéconomiques des zones de leurs devises.
  */
 export function MarketsPage() {
   const catalogue = useInstrumentCatalogue();
@@ -110,6 +111,10 @@ export function MarketsPage() {
           ]}
         />
       )}
+      <NewsCard
+        title="Actualités financières"
+        description="Derniers communiqués des banques centrales des devises cotées, et titres de Yahoo Finance sur les instruments du catalogue."
+      />
       <MacroIndicatorsCard />
     </div>
   );

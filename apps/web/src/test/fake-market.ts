@@ -18,6 +18,8 @@ import type {
   MacroIndicatorsResponse,
   MarketResponse,
   MarketStatusResponse,
+  NewsArticleResponse,
+  NewsResponse,
   Timeframe,
   Zone,
 } from "@/shared/lib/api/generated/market-engine";
@@ -117,6 +119,7 @@ export function marketHandlers(
     "GET /api/v1/market/markets": () => jsonResponse(200, FAKE_MARKETS),
     "GET /api/v1/market/instruments": () => jsonResponse(200, FAKE_INSTRUMENTS),
     "GET /api/v1/market/macro-indicators": () => jsonResponse(200, FAKE_MACRO_RESPONSE),
+    "GET /api/v1/market/news": (_init, url) => jsonResponse(200, fakeNews(url.searchParams)),
   };
   for (const detail of details) {
     handlers[`GET /api/v1/market/instruments/${detail.symbol}`] = () => jsonResponse(200, detail);
@@ -682,3 +685,55 @@ export const FAKE_OIL_FUNDAMENTALS: CommodityFundamentalsResponse = {
     },
   ],
 };
+
+/** Trois titres réels du 27/10/2026 (extraits des flux, voir tests/fixtures/news du moteur). */
+export const FAKE_NEWS: NewsArticleResponse[] = [
+  {
+    title: "Coca-Cola CEO: 'We have the momentum' amid North America dip",
+    link: "https://finance.yahoo.com/video/coca-cola-ceo-we-have-the-momentum",
+    publishedAt: "2026-10-27T21:04:54Z",
+    publisher: "Yahoo Finance",
+    source: "YAHOO_FINANCE_RSS",
+    language: "en",
+    symbols: ["KO"],
+    zones: [],
+  },
+  {
+    title: "October 2026 euro area bank lending survey",
+    link: "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261027~506ef03145.en.html",
+    publishedAt: "2026-10-27T00:00:00Z",
+    publisher: "Banque centrale européenne",
+    source: "ECB_RSS",
+    language: "en",
+    symbols: [],
+    zones: ["EA"],
+  },
+  {
+    title: "Minutes of the Board's discount rate meetings",
+    link: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261013a.htm",
+    publishedAt: "2026-10-13T18:00:00Z",
+    publisher: "Réserve fédérale",
+    source: "FED_RSS",
+    language: "en",
+    symbols: [],
+    zones: ["US"],
+  },
+];
+
+const NEWS_SOURCES: DataSourceResponse[] = [
+  {
+    code: "YAHOO_FINANCE_RSS",
+    name: "Yahoo Finance, titres par instrument (flux RSS)",
+    url: "https://finance.yahoo.com",
+    licence: "Flux RSS de Yahoo : usage non commercial, avec attribution",
+    retrievedAt: "2026-10-28T03:00:00Z",
+  },
+];
+
+/** Les titres de l'instrument demandé (par symbole), ou tous. */
+export function fakeNews(parameters: URLSearchParams): NewsResponse {
+  const symbol = parameters.get("symbol");
+  const articles =
+    symbol === null ? FAKE_NEWS : FAKE_NEWS.filter((article) => article.symbols.includes(symbol));
+  return { articles, sources: NEWS_SOURCES, lastCollectedAt: "2026-10-28T03:00:00Z" };
+}

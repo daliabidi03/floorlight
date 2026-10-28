@@ -1,0 +1,91 @@
+"""Processus `news-feed` : collecte les actualités toutes les 15 minutes (ADR-007 D16).
+
+Lancé par `python -m app.workers.news_feed_worker`, dans la même image que l'API mais dans un
+conteneur à part : un flux en panne ou lent ne ralentit ni l'API ni le fil des prix.
+Toutes les 15 secondes, un battement de cœur est écrit dans Redis (`news:status`) : la
+vérification de santé de Docker le lit (`news_feed_healthcheck.py`).
+"""
+
+import json
+import logging
+import logging.config
+import signal
+import threading
+import time
+from datetime import UTC, datetime
+from types import FrameType
+
+from redis import Redis
+from redis.exceptions import RedisError
+from sqlalchemy.exc import SQLAlchemyError
+
+from app.core.config import Settings, get_settings
+from app.core.database import create_database_engine
+from app.core.redis_client import create_redis
+from app.services.history_download import http_client
+from app.services.news_collector import NewsCollectionReport, collect_news
+from floorlight_observability import build_logging_config
+
+_logger = logging.getLogger(__name__)
+
+COLLECTION_INTERVAL_SECONDS = 900.0
+HEARTBEAT_INTERVAL_SECONDS = 15.0
+NEWS_STATUS_KEY = "news:status"
+
+
+def run_news_feed(settings: Settings, stop: threading.Event) -> None:
+    engine = create_database_engine(settings.database_url)
+    redis = create_redis(settings)
+    last: NewsCollectionReport | None = None
+    last_run_at: datetime | None = None
+    try:
+        with http_client() as client:
+            while not stop.is_set():
+                _heartbeat(redis, last_run_at, last)
+                try:
+                    # La pause de politesse entre deux flux s'interrompt si le conteneur s'arrête
+                    last = collect_news(engine, client, datetime.now(UTC), stop.wait)
+                    last_run_at = datetime.now(UTC)
+                except SQLAlchemyError:
+                    # Base momentanément indisponible : nouvel essai à la prochaine collecte
+                    _logger.exception("collecte des actualités interrompue")
+                next_run = time.monotonic() + COLLECTION_INTERVAL_SECONDS
+                while not stop.is_set() and time.monotonic() < next_run:
+                    _heartbeat(redis, last_run_at, last)
+                    stop.wait(HEARTBEAT_INTERVAL_SECONDS)
+    finally:
+        redis.close()
+        engine.dispose()
+        _logger.info("collecte des actualités arrêtée")
+
+
+def _heartbeat(
+    redis: Redis, last_run_at: datetime | None, report: NewsCollectionReport | None
+) -> None:
+    status = {
+        "heartbeatAt": datetime.now(UTC).isoformat(),
+        "lastRunAt": None if last_run_at is None else last_run_at.isoformat(),
+        "feedsRead": None if report is None else len(report.articles),
+        "feedsFailed": None if report is None else sorted(report.failures),
+    }
+    try:
+        redis.set(NEWS_STATUS_KEY, json.dumps(status))
+    except RedisError:
+        _logger.warning("battement de cœur non écrit (Redis indisponible)")
+
+
+def main() -> None:
+    settings = get_settings()
+    logging.config.dictConfig(build_logging_config("news-feed", settings.log_level))
+    stop = threading.Event()
+
+    def request_stop(_signal: int, _frame: FrameType | None) -> None:
+        stop.set()
+
+    for stop_signal in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(stop_signal, request_stop)
+    run_news_feed(settings, stop)
+
+
+if __name__ == "__main__":
+    main()

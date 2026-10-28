@@ -19,6 +19,7 @@ from app.api import (
     indicators,
     macro,
     market_status,
+    news,
 )
 from floorlight_auth import AUTHENTICATION_RESPONSES, get_authenticated_user
 
@@ -36,3 +37,4 @@ protected_router.include_router(engine_settings.router)
 protected_router.include_router(indicators.router)
 protected_router.include_router(macro.router)
 protected_router.include_router(fundamentals.router)
+protected_router.include_router(news.router)

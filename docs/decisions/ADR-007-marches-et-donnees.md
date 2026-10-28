@@ -17,7 +17,7 @@ La phase est construite en **7 tranches verticales** (règle d'or 14). Chaque tr
 | 2 | Prix en temps réel : modèles, Redis, core-api, WebSocket authentifié | ✅ |
 | 3 | Bougies, historique, Rejeu, Fiche actif avec graphique, mode des données audité | ✅ |
 | 4 | Analyse technique | ✅ |
-| 5 | Fondamentaux, actualités, macroéconomie | en cours (5a macroéconomie ✅, 5b fiche fondamentale ✅, 5c actualités à faire) |
+| 5 | Fondamentaux, actualités, macroéconomie | ✅ (5a macroéconomie, 5b fiche fondamentale, 5c actualités) |
 | 6 | Mode Réel différé | à faire |
 | 7 | Administration (ADM-02, ADM-06) | à faire |
 
@@ -478,6 +478,41 @@ Précise ADR-002 D4.
 - La table de correspondance est à revoir si une société change ses concepts XBRL : l'import signale alors un indicateur manquant.
 - Les notations sont un relevé daté, pas un flux : une décision d'agence postérieure au 28/10/2026 n'apparaît qu'après sa saisie (ADM-02).
 - Le rendement actuariel est calculé sur le prix du moteur (simulé, rejoué ou calculé sur la courbe réelle) : c'est le rendement à ce prix, pas une cotation du marché.
+
+## D16 — Fil d'actualités : flux RSS, titres et liens seulement (tranche 5c)
+
+**Contexte.** UI-06 et OBJ-03 demandent un fil d'actualités financières en temps réel. CLAUDE.md §10 : stocker titre, source, date et lien, **jamais le texte intégral**. ADM-02 demande des flux configurables. Contrainte du projet : coût nul, aucun compte.
+
+**Choix.**
+
+- **Flux RSS gratuits, sans clé**, configurés dans `news_feeds` (migration 0009) :
+  - communiqués des 5 banques centrales des devises cotées (BCE, Fed, Banque d'Angleterre, Banque du Japon, BNS), étiquetés par zone ;
+  - titres de Yahoo Finance pour chaque instrument qui a un symbole Yahoo (16 flux), étiquetés par instrument.
+- **Processus à part, `news-feed`** (même image que le moteur, autre commande, comme `market-feed`) : lecture de tous les flux actifs **toutes les 15 minutes**, une demi-seconde de pause entre deux flux. Un flux en panne (réseau, format) est noté (`last_error`, pour l'administrateur) sans arrêter les autres. Un battement de cœur Redis toutes les 15 s sert à la vérification de santé de Docker.
+- **Lecture XML sûre** : `defusedxml` refuse les bombes d'entités (« billion laughs ») et les entités externes ; seul le RSS 2.0 est accepté. Date : `pubDate`, sinon `dc:date`, sinon la date d'événement RSS-CB des banques centrales (BNS) ; une date sans fuseau est refusée plutôt que devinée.
+- **Rien d'autre que le titre, le lien et la date** : le résumé et le contenu ne sont jamais lus. **Seuls les liens http(s)** sont gardés : un lien `javascript:` glissé dans un flux s'exécuterait au clic.
+- **Un article n'est gardé qu'une fois** (lien unique) : repris par plusieurs flux Yahoo, il réunit leurs étiquettes. Conservation : 90 jours.
+- **`GET /api/v1/market/news`** (permission `market:read`), avec un `symbol` facultatif :
+  - action, matière première : titres de son flux ;
+  - paire de devises : aussi les communiqués des banques centrales de ses deux devises ;
+  - obligation : ceux de la banque centrale de sa devise.
+- **Interface** : carte « Actualités financières » de la page Marchés et carte « Actualités » de chaque fiche actif :
+  - titre-lien vers l'article d'origine (nouvel onglet, `noopener noreferrer`), éditeur et date ;
+  - langue du titre déclarée (`lang="en"`, WCAG 3.1.2) ;
+  - mention « titres et liens seulement », heure de la dernière lecture, sources citées.
+
+**Options écartées.**
+
+- **API d'actualités** (NewsAPI, Finnhub, Alpha Vantage News) : clé et compte obligatoires, quotas, et souvent le texte des articles, que l'on ne veut pas.
+- **Lecture des flux par l'API à chaque affichage** : lent, et chaque visiteur solliciterait les éditeurs.
+- **Collecte dans le processus `market-feed`** : un flux lent retarderait les prix.
+
+**Limites.**
+
+- La pertinence des titres Yahoo par instrument est celle de Yahoo : certains parlent du marché en général.
+- Les titres sont en anglais, comme leurs sources (traduction hors périmètre).
+- Les conditions d'utilisation des flux de la Banque d'Angleterre, de la Banque du Japon et de la BNS ne sont pas vérifiées en détail. Seuls des titres, dates et liens vers leur site sont repris, sans aucun texte.
+- Pour Yahoo, aucune condition propre à ses flux n'a été trouvée : on applique l'ancienne licence de Yahoo News (usage non commercial, attribution).
 
 ---
 

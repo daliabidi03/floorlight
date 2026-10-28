@@ -1,0 +1,1 @@
+Extraits des flux RSS récupérés le 28/10/2026 vers 02:46 UTC (BCE, BNS, Fed, Yahoo Finance pour Coca-Cola), réduits à 2 ou 3 articles. Les résumés des éditeurs (`<description>`) sont remplacés par une mention neutre : Floorlight ne garde que le titre, la date et le lien (CLAUDE.md §10), et les tests vérifient que ce champ est ignoré.
