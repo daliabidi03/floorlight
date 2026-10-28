@@ -36,6 +36,13 @@
       "category": "FUNDAMENTAL_ANALYSIS"
     },
     {
+      "code": "beta",
+      "term": "Bêta",
+      "definition": "Sensibilité à l'indice de référence : de combien le portefeuille bouge, en moyenne, quand l'indice bouge de 1 %.",
+      "example": "Bêta de 1,2 : quand le S&P 500 monte de 1 %, le portefeuille monte en moyenne de 1,2 % (et baisse d'autant).",
+      "category": "RISK"
+    },
+    {
       "code": "candlestick",
       "term": "Bougie (chandelier)",
       "definition": "Résume une période du graphique : le corps va de l'ouverture à la clôture, les mèches jusqu'au plus haut et au plus bas. Sa couleur dit si le prix a monté ou baissé.",
@@ -92,11 +99,25 @@
       "category": "DATA"
     },
     {
+      "code": "concentration-index",
+      "term": "Concentration (indice HHI)",
+      "definition": "Somme des parts au carré : de 1/n quand n positions ont la même taille, à 1 quand tout est sur une seule. Plus il est haut, moins le portefeuille est diversifié.",
+      "example": "Parts de 50 %, 30 % et 20 % : 0,25 + 0,09 + 0,04 = 0,38, comme 2,6 positions égales.",
+      "category": "RISK"
+    },
+    {
       "code": "educational-content",
       "term": "Contenu pédagogique",
       "definition": "Texte rédigé pour expliquer, et non donnée de marché : il ne change pas avec les prix.",
       "example": "Les 4 facteurs qui font bouger le prix du pétrole, avec la publication à suivre pour chacun.",
       "category": "DATA"
+    },
+    {
+      "code": "correlation",
+      "term": "Corrélation",
+      "definition": "Nombre de −1 à +1 qui dit si deux prix bougent ensemble : +1 toujours dans le même sens, 0 sans lien, −1 en sens contraire. Des positions peu corrélées se compensent et réduisent le risque.",
+      "example": "Corrélation de 0,9 entre deux banques : quand l'une baisse, l'autre baisse presque toujours aussi.",
+      "category": "RISK"
     },
     {
       "code": "coupon",
@@ -169,6 +190,20 @@
       "category": "FUNDAMENTAL_ANALYSIS"
     },
     {
+      "code": "max-drawdown",
+      "term": "Drawdown maximal",
+      "definition": "Plus forte baisse entre un sommet et le creux qui suit : la pire perte qu'aurait subie quelqu'un qui aurait acheté au plus haut.",
+      "example": "100 → 120 → 90 : baisse de 30 depuis le sommet de 120, soit un drawdown maximal de 25 %.",
+      "category": "RISK"
+    },
+    {
+      "code": "duration",
+      "term": "Duration",
+      "definition": "Durée de vie moyenne d'une obligation, en années, chaque flux pesant sa valeur actuelle. La duration modifiée dit de combien de pour cent le prix baisse quand les taux montent d'un point.",
+      "example": "Duration modifiée de 4,3 : si les taux montent de 1 point, le prix baisse d'environ 4,3 %.",
+      "category": "RISK"
+    },
+    {
       "code": "rate-differential",
       "term": "Écart de taux entre deux zones",
       "definition": "Taux de la devise de base moins celui de la devise de cotation. À risque égal, l'argent va vers la devise la mieux rémunérée : c'est le « portage » (carry trade).",
@@ -223,6 +258,20 @@
       "definition": "Période de 12 mois couverte par les comptes annuels d'une entreprise, souvent l'année civile.",
       "example": "Exercice 2025 : du 1er janvier au 31 décembre 2025.",
       "category": "FUNDAMENTAL_ANALYSIS"
+    },
+    {
+      "code": "expected-shortfall",
+      "term": "Expected Shortfall (CVaR)",
+      "definition": "Perte moyenne des pires journées, celles qui dépassent la VaR : ce que l'on perd en moyenne quand cela va vraiment mal.",
+      "example": "VaR 1 500 USD, Expected Shortfall 2 100 USD : les mauvais jours, la perte moyenne est de 2 100 USD.",
+      "category": "RISK"
+    },
+    {
+      "code": "market-exposure",
+      "term": "Exposition",
+      "definition": "Part de la valeur du portefeuille engagée sur les marchés ; le reste est en liquidités et ne bouge pas avec les cours.",
+      "example": "8 000 USD de positions sur 10 000 USD : exposition de 80 %.",
+      "category": "RISK"
     },
     {
       "code": "bid-ask-spread",
@@ -293,6 +342,13 @@
       "definition": "Force des hausses face aux baisses, de 0 à 100 : au-dessus de 70, le marché est en surachat ; au-dessous de 30, en survente.",
       "example": "Hausses moyennes 2/3, baisses moyennes 1/3 : RS = 2, RSI = 100 − 100 / 3 = 66,7.",
       "category": "TECHNICAL_ANALYSIS"
+    },
+    {
+      "code": "benchmark-index",
+      "term": "Indice de référence",
+      "definition": "Indice auquel on compare le portefeuille : S&P 500 pour le dollar, Euro Stoxx 50 pour l'euro, TUNINDEX pour le dinar ; le plus proche pour les autres devises.",
+      "example": "Portefeuille en livres sterling : comparé à l'Euro Stoxx 50, l'indice suivi le plus proche.",
+      "category": "RISK"
     },
     {
       "code": "inflation",
@@ -384,6 +440,13 @@
       "definition": "Moyenne des clôtures des N dernières bougies : elle lisse les à-coups et montre la tendance.",
       "example": "SMA 3 de 10, 11 et 12 : (10 + 11 + 12) / 3 = 11.",
       "category": "TECHNICAL_ANALYSIS"
+    },
+    {
+      "code": "confidence-level",
+      "term": "Niveau de confiance",
+      "definition": "Part des journées couvertes par la VaR : à 95 %, une journée sur vingt peut faire pire que la VaR.",
+      "example": "Sur 252 séances, à 95 %, environ 13 séances dépassent la VaR.",
+      "category": "RISK"
     },
     {
       "code": "credit-rating",
@@ -603,6 +666,20 @@
       "category": "MARKETS"
     },
     {
+      "code": "sharpe-ratio",
+      "term": "Ratio de Sharpe",
+      "definition": "Rendement au-delà du taux sans risque, divisé par la volatilité : ce qu'a rapporté chaque unité de risque prise. Au-dessus de 1, c'est très bien.",
+      "example": "Rendement 8 %, taux sans risque 3 %, volatilité 10 % : (8 % − 3 %) / 10 % = 0,5.",
+      "category": "RISK"
+    },
+    {
+      "code": "sortino-ratio",
+      "term": "Ratio de Sortino",
+      "definition": "Comme le ratio de Sharpe, mais seule la volatilité des mauvaises journées compte : les hausses ne sont pas pénalisées.",
+      "example": "Même rendement que l'exemple de Sharpe, volatilité des baisses de 6 % : (8 % − 3 %) / 6 % = 0,83.",
+      "category": "RISK"
+    },
+    {
       "code": "real-delayed",
       "term": "Réel différé",
       "definition": "Vrai cours d'un marché, transmis avec un retard fixé par la source (souvent 15 minutes) ; l'heure du cours est toujours affichée.",
@@ -638,6 +715,13 @@
       "category": "FUNDAMENTAL_ANALYSIS"
     },
     {
+      "code": "period-return",
+      "term": "Rendement sur la période",
+      "definition": "Variation de la valeur entre le début et la fin de la période, en pourcentage de la valeur de départ.",
+      "example": "10 000 USD il y a un an, 10 800 USD aujourd'hui : rendement de +8 %.",
+      "category": "RISK"
+    },
+    {
       "code": "net-income",
       "term": "Résultat net part du groupe",
       "definition": "Bénéfice de l'année qui revient aux actionnaires, après toutes les dépenses et les impôts.",
@@ -671,6 +755,20 @@
       "definition": "Domaine économique d'une entreprise (énergie, banque, santé…). Les entreprises d'un même secteur réagissent souvent aux mêmes nouvelles.",
       "example": "TotalEnergies est dans l'énergie : un pétrole qui passe de 70 à 80 USD le baril l'aide souvent.",
       "category": "MARKETS"
+    },
+    {
+      "code": "rate-sensitivity",
+      "term": "Sensibilité aux taux (DV01)",
+      "definition": "Perte, en montant, d'une obligation ou d'un portefeuille d'obligations quand les taux montent d'un point de base (0,01 %).",
+      "example": "10 000 USD d'obligations de duration modifiée 4,3 : DV01 ≈ 4,30 USD ; +1 point de taux ≈ −430 USD.",
+      "category": "RISK"
+    },
+    {
+      "code": "historical-simulation",
+      "term": "Simulation historique",
+      "definition": "On rejoue la dernière année avec le portefeuille d'aujourd'hui : mêmes quantités, cours de chaque séance passée, convertis au taux du jour. Les indicateurs décrivent ainsi le risque de la composition actuelle.",
+      "example": "10 Apple détenues aujourd'hui : leur valeur est recalculée pour chacune des 252 dernières séances, au cours de ce jour-là.",
+      "category": "RISK"
     },
     {
       "code": "official-statistic",
@@ -729,6 +827,13 @@
       "category": "MACROECONOMICS"
     },
     {
+      "code": "risk-free-rate",
+      "term": "Taux sans risque",
+      "definition": "Rendement d'un placement sans risque, ici le taux directeur de la banque centrale de la devise du portefeuille : le minimum qu'un placement risqué doit battre.",
+      "example": "Taux directeur de la Fed à 3,75 % : un portefeuille en dollars qui rapporte 3 % a fait moins bien que le placement sans risque.",
+      "category": "RISK"
+    },
+    {
       "code": "total-assets",
       "term": "Total de l'actif",
       "definition": "Tout ce que l'entreprise possède ; pour une banque, surtout les prêts qu'elle a accordés.",
@@ -771,6 +876,20 @@
       "category": "TRADING"
     },
     {
+      "code": "value-at-risk",
+      "term": "VaR (Value at Risk)",
+      "definition": "Perte d'une journée qui n'est dépassée qu'une fois sur vingt, au niveau de confiance de 95 %. Toujours écrite en positif : c'est une perte.",
+      "example": "VaR 95 % à 1 jour de 1 500 USD : 19 jours sur 20, la perte de la journée reste sous 1 500 USD.",
+      "category": "RISK"
+    },
+    {
+      "code": "historical-var",
+      "term": "VaR historique",
+      "definition": "VaR lue sur les journées réellement observées : les 252 derniers rendements sont rangés du pire au meilleur, et la VaR à 95 % est le 13e pire.",
+      "example": "13e pire rendement de l'année : −1,8 % ; sur 10 000 USD, VaR historique de 180 USD.",
+      "category": "RISK"
+    },
+    {
       "code": "price-change",
       "term": "Variation",
       "definition": "Écart entre le dernier cours et la clôture de la séance précédente, en pourcentage. Le signe et la flèche disent s'il s'agit d'une hausse ou d'une baisse.",
@@ -783,6 +902,20 @@
       "definition": "Évolution d'un chiffre des comptes par rapport à l'exercice précédent, en pourcentage.",
       "example": "Ventes de 47,06 Md USD puis de 47,94 Md USD : +1,87 % en un an.",
       "category": "FUNDAMENTAL_ANALYSIS"
+    },
+    {
+      "code": "monte-carlo-var",
+      "term": "VaR Monte Carlo",
+      "definition": "VaR lue sur 10 000 journées tirées au hasard, qui respectent la volatilité de chaque instrument et leurs corrélations. La graine du tirage est fixe : le même portefeuille donne le même résultat.",
+      "example": "500e pire journée simulée sur 10 000 : −1,7 % ; c'est la VaR Monte Carlo à 95 %.",
+      "category": "RISK"
+    },
+    {
+      "code": "parametric-var",
+      "term": "VaR paramétrique",
+      "definition": "VaR calculée comme si les rendements suivaient une loi normale (courbe en cloche) de même moyenne et de même volatilité. Simple, mais elle sous-estime les krachs.",
+      "example": "Écart-type journalier de 1 % : VaR 95 % ≈ 1,645 × 1 % = 1,6 % de la valeur.",
+      "category": "RISK"
     },
     {
       "code": "short-selling",

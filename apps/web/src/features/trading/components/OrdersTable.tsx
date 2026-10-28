@@ -4,12 +4,10 @@ import { useTickSizes } from "@/features/markets/hooks/useInstrumentCatalogue";
 import { formatPrice } from "@/features/markets/utils/price-format";
 import { formatDateTime, formatPlainNumber } from "@/shared/i18n/format";
 import type { OrderResponse } from "@/shared/lib/api/generated/core-api";
-import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Button } from "@/shared/ui/Button";
 import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
-import { useToastStore } from "@/shared/ui/toast-store";
 
 import { useCancelOrderAction } from "../hooks/useOrders";
 import { ORDER_TYPE_LABELS, SIDE_LABELS, SOURCE_LABELS, isActive } from "../utils/labels";
@@ -18,7 +16,6 @@ import { OrderStatusBadge } from "./OrderStatusBadge";
 
 function CancelOrderButton({ order }: { order: OrderResponse }) {
   const cancel = useCancelOrderAction();
-  const notify = useToastStore((state) => state.notify);
   return (
     <Button
       variant="danger"
@@ -27,25 +24,7 @@ function CancelOrderButton({ order }: { order: OrderResponse }) {
       aria-label={`Annuler l'ordre ${order.symbol}`}
       disabled={cancel.isPending}
       onClick={() => {
-        cancel.mutate(
-          { orderId: order.id },
-          {
-            onSuccess: () => {
-              notify({
-                tone: "success",
-                title: "Ordre annulé",
-                description: `${order.symbol} : ce qui restait est annulé.`,
-              });
-            },
-            onError: (error) => {
-              notify({
-                tone: "error",
-                title: "Annulation impossible",
-                description: toProblem(error).detail,
-              });
-            },
-          },
-        );
+        cancel.mutate({ orderId: order.id });
       }}
     >
       Annuler

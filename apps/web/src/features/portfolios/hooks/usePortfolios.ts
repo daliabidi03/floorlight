@@ -1,7 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
+  getGetPortfolioAllocationQueryKey,
   getGetPortfolioQueryKey,
+  getGetPortfolioRiskQueryKey,
+  getListPortfolioPositionsQueryKey,
   getListPortfoliosQueryKey,
   getListPortfolioTransactionsQueryKey,
   type ListPortfolioPositionsStatus,
@@ -109,8 +112,24 @@ export function useRenamePortfolioAction() {
   });
 }
 
-export function useResetPortfolioAction() {
+/**
+ * Après une réinitialisation, en plus : les positions (retirées), la répartition et le risque
+ * (tout est en liquidités).
+ */
+function useRefreshAfterReset() {
+  const queryClient = useQueryClient();
   const refresh = useRefreshPortfolio();
+  return (portfolioId: string) =>
+    Promise.all([
+      refresh(portfolioId),
+      queryClient.invalidateQueries({ queryKey: getListPortfolioPositionsQueryKey(portfolioId) }),
+      queryClient.invalidateQueries({ queryKey: getGetPortfolioAllocationQueryKey(portfolioId) }),
+      queryClient.invalidateQueries({ queryKey: getGetPortfolioRiskQueryKey(portfolioId) }),
+    ]);
+}
+
+export function useResetPortfolioAction() {
+  const refresh = useRefreshAfterReset();
   return useResetPortfolio({
     mutation: { onSuccess: (_, { portfolioId }) => refresh(portfolioId) },
   });

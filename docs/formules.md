@@ -101,6 +101,16 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-TRD-10 | Répartition par classe d'actifs et par devise d'exposition | UI-03 | `core-api portfolio/application/PortfolioValuation.java#allocate`, `#exposureCurrency` | `PositionsApiIntegrationTest#theAllocationSplitsTheValueByAssetClassAndByCurrency`, `#aPortfolioWithoutPositionIsAllCash` | ✅ |
 | F-TRD-11 | P&L latent d'une position, en montant et en pourcentage | UI-04 | `PortfolioValuation.java#value` ; `PositionView.java#unrealizedPnlRatio` | `PositionsApiIntegrationTest#anOpenPositionShowsItsLastPriceAndItsUnrealizedResultInPercent`, `OrderApiIntegrationTest#theOpenPositionIsValuedAtTheLastPriceConverted` | ✅ |
 | F-TRD-12 | Stop-loss, take-profit et stop suiveur : seuils et déclenchement | RSK-03, TRD-03, UI-04 | `core-api trading/domain/Protection.java#observe`, `#trailingStopPrice` ; `ProtectionLevels.java#check` | `ProtectionTest`, `ProtectionsIntegrationTest` | ✅ |
+| F-RSK-01 | Simulation historique du portefeuille d'aujourd'hui, rendements, volatilité annualisée | RSK-02, UI-08 | `market-engine domain/portfolio_history.py` ; `risk_metrics.py::simple_returns`, `period_return`, `annualized_volatility` | `test_portfolio_history.py`, `test_risk_metrics.py::TestReturnsAndVolatility`, `test_risk_integration.py` | ✅ |
+| F-RSK-02 | VaR et Expected Shortfall historiques | RSK-02, UI-08 | `value_at_risk.py::tail_size`, `historical_loss` | `test_value_at_risk.py::TestTail`, `TestHistorical`, `test_risk_integration.py::test_the_three_var_methods_with_95_percent_and_one_day` | ✅ |
+| F-RSK-03 | VaR et Expected Shortfall paramétriques (loi normale) | RSK-02 | `value_at_risk.py::parametric_loss` | `test_value_at_risk.py::TestParametric` | ✅ |
+| F-RSK-04 | VaR et Expected Shortfall Monte Carlo (Cholesky, graine fixe) | RSK-02 | `value_at_risk.py::monte_carlo_loss`, `covariance_factor` | `test_value_at_risk.py::TestMonteCarlo` | ✅ |
+| F-RSK-05 | Ratios de Sharpe et de Sortino | RSK-02, UI-08 | `risk_metrics.py::sharpe_ratio`, `sortino_ratio`, `downside_deviation` | `test_risk_metrics.py::TestRiskAdjustedReturns` | ✅ |
+| F-RSK-06 | Drawdown maximal | RSK-02, UI-08 | `risk_metrics.py::max_drawdown` | `test_risk_metrics.py::TestDrawdown`, `test_risk_integration.py` | ✅ |
+| F-RSK-07 | Bêta face à l'indice de référence | RSK-02 | `risk_metrics.py::beta` ; indice `risk_service.py::BENCHMARK_OF_CURRENCY` | `test_risk_metrics.py::TestBeta`, `test_risk_integration.py` | ✅ |
+| F-RSK-08 | Exposition et concentration (indice de Herfindahl-Hirschman) | RSK-02, UI-08 | `risk_metrics.py::herfindahl_index` ; `risk_service.py::_exposure` | `test_risk_metrics.py::TestConcentration` (propriété `hypothesis`), `test_risk_integration.py` | ✅ |
+| F-RSK-09 | Matrice de corrélation des rendements | RSK-02 | `risk_metrics.py::correlation_matrix` ; interface `risk.ts::correlationMatrix` | `test_risk_metrics.py::TestCorrelation`, `risk.test.ts` | ✅ |
+| F-RSK-10 | Duration de Macaulay, duration modifiée, DV01 et choc de taux | RSK-02 | `bond_pricing.py::macaulay_duration`, `modified_duration` ; `risk_service.py::_bond_risk` | `test_bond_pricing.py::TestDuration`, `test_risk_integration.py::test_a_bond_shows_its_duration_and_rate_sensitivity` | ✅ |
 
 ---
 
@@ -652,7 +662,135 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
 
 ## Risque (F-RSK)
 
-*Prévu en Phase 4 : volatilité, VaR historique / paramétrique / Monte Carlo, CVaR, bêta, Sharpe, Sortino, max drawdown, HHI, corrélation, duration, sensibilité, score du feu de risque.*
+Indicateurs d'un portefeuille tel qu'il est aujourd'hui, calculés par market-engine sur l'historique des cours (ADR-012 D13). Conventions communes : rendements simples journaliers (`simpleReturn`), 252 séances par an (`TRADING_DAYS_PER_YEAR`), fenêtre des 252 derniers rendements, au moins 60 rendements (`MIN_RISK_OBSERVATIONS`, sinon « historique trop court », rien n'est inventé), VaR et ES positives = pertes, niveau de confiance 95 %, horizon 1 jour. Nombres à virgule flottante (CLAUDE.md §9) ; les montants sont arrondis aux décimales de la devise par core-api (F-TRD-03).
+
+### F-RSK-01 — Simulation historique du portefeuille d'aujourd'hui, rendements, volatilité annualisée
+
+- **Exigences :** RSK-02 (volatilité), UI-08 (rendement, volatilité).
+- **Définition :** chaque position $k$ garde sa quantité d'aujourd'hui ; son cours de chaque séance $t$ est converti au taux de la même séance (F-TRD-01 : paire directe, inverse ou croisée par le dollar), puis ramené à sa valeur d'aujourd'hui $v_k$ :
+
+  $$ v_{k,t} = \frac{P_{k,t}\,X_{k,t}}{P_{k,T}\,X_{k,T}}\, v_k \qquad V_t = L + \sum_k v_{k,t} $$
+
+  avec $L$ les liquidités. Seules les séances où tous les instruments détenus, les taux utiles et l'indice de référence ont coté sont gardées. Puis
+
+  $$ r_t = \frac{V_t}{V_{t-1}} - 1 \qquad R_{\text{période}} = \frac{V_T}{V_0} - 1 \qquad \sigma_{\text{an}} = s(r)\,\sqrt{252} $$
+
+  avec $s$ l'écart-type sans biais ($n - 1$).
+- **Hypothèses et limites :** décrit le risque de la composition actuelle, pas la performance passée réelle du portefeuille (courbe de valeur : tranche C7) ; les liquidités ne rapportent pas d'intérêts ; une séance fériée sur une place est écartée pour toutes.
+- **Source :** méthode de la simulation historique (Jorion, *Value at Risk*, 3ᵉ éd., chap. 10) ; annualisation en racine du temps.
+- **Exemple calculé à la main :** valeurs 100 → 110 → 99 → 108,9 : rendements +10 %, −10 %, +10 % ; moyenne 0,033333 ; écarts² 0,004444 + 0,017778 + 0,004444 = 0,026667, divisés par 2 → $s = 0{,}115470$ ; $\sigma_{\text{an}} = 0{,}115470 \times 15{,}874508 = $ **1,833030** ; rendement de la période **+8,9 %**. Conversion : Toyota reste à 3 000 JPY, 1 USD = 150 puis 165 JPY : en dollars, −9,090909 % puis +10 % ; écarts ±0,0954545 sur 252 rendements → $\sigma_{\text{an}} = \sqrt{252 \times 0{,}0954545^2 / 251} \times \sqrt{252} = $ **1,518309** (0 en yens).
+- **Implémentation :** `market-engine app/domain/portfolio_history.py` ; `app/domain/risk_metrics.py::simple_returns`, `period_return`, `annualized_volatility` ; `app/services/risk_service.py`
+- **Test :** `test_portfolio_history.py`, `test_risk_metrics.py::TestReturnsAndVolatility`, `test_risk_integration.py::test_a_yen_stock_moves_in_dollars_with_the_exchange_rate`
+
+### F-RSK-02 — VaR et Expected Shortfall historiques
+
+- **Exigences :** RSK-02 (VaR historique, CVaR / Expected Shortfall), UI-08 (VaR).
+- **Définition :** les $n$ rendements rangés du pire au meilleur $r_{(1)} \le \dots \le r_{(n)}$, la queue compte $k = \lceil n\,(1 - \alpha) \rceil$ séances (au moins 1, $\alpha$ = 95 %) :
+
+  $$ \text{VaR}_\alpha = -\,r_{(k)} \qquad \text{ES}_\alpha = -\frac{1}{k}\sum_{i=1}^{k} r_{(i)} \qquad \text{montant} = \text{part} \times V_T $$
+
+- **Hypothèses et limites :** l'avenir ressemble à l'année écoulée ; $n \times 5\,\%$ est arrondi à $10^{-9}$ avant l'entier supérieur (100 × 0,05 s'écrit 5,000000000000004 en flottant).
+- **Source :** définitions usuelles (Jorion, chap. 5 ; Acerbi et Tasche, 2002, pour l'Expected Shortfall).
+- **Exemple calculé à la main :** 40 rendements : −5 %, −3 %, −2 % et 37 fois +1 % ; $k = \lceil 40 \times 0{,}05 \rceil = 2$ ; VaR = **3 %**, ES = (5 % + 3 %) / 2 = **4 %**. Portefeuille qui alterne 10 000 et 10 600 USD : 126 séances à +6 %, 126 à −5,660377 % ; $k = \lceil 12{,}6 \rceil = 13$ séances, toutes à −5,660377 % : VaR = ES = **566,04 USD**.
+- **Implémentation :** `market-engine app/domain/value_at_risk.py::tail_size`, `historical_loss`
+- **Test :** `test_value_at_risk.py::TestTail`, `TestHistorical` (dont la propriété ES ≥ VaR, `hypothesis`) ; `test_risk_integration.py::test_the_three_var_methods_with_95_percent_and_one_day`
+
+### F-RSK-03 — VaR et Expected Shortfall paramétriques (loi normale)
+
+- **Exigences :** RSK-02 (VaR paramétrique, ES).
+- **Définition :** rendements supposés normaux, de moyenne $m$ et d'écart-type $s$ ; $z = \Phi^{-1}(\alpha)$ (1,644854 à 95 %), $\varphi$ la densité normale :
+
+  $$ \text{VaR}_\alpha = z\,s - m \qquad \text{ES}_\alpha = \frac{s\,\varphi(z)}{1 - \alpha} - m $$
+
+- **Hypothèses et limites :** queues plus minces que celles des marchés : sous-estime les krachs (c'est dit dans la bulle du glossaire).
+- **Source :** méthode variance-covariance (RiskMetrics, J.P. Morgan, 1996).
+- **Exemple calculé à la main :** $m = 0{,}1\,\%$, $s = 2\,\%$ : VaR = 1,644854 × 0,02 − 0,001 = **3,1897 %** ; $\varphi(z) = 0{,}103136$, ES = 0,02 × 0,103136 / 0,05 − 0,001 = **4,0254 %**.
+- **Implémentation :** `market-engine app/domain/value_at_risk.py::parametric_loss`
+- **Test :** `test_value_at_risk.py::TestParametric`
+
+### F-RSK-04 — VaR et Expected Shortfall Monte Carlo
+
+- **Exigences :** RSK-02 (VaR Monte Carlo).
+- **Définition :** moyennes $\mu$ et covariance $\Sigma$ des rendements des instruments ; $L$ tel que $L L^\top = \Sigma$ (Cholesky ; valeurs propres négatives ramenées à 0 si $\Sigma$ n'est que semi-définie) ; 10 000 séances $z \sim \mathcal{N}(0, I)$, graine fixe 20 261 028 :
+
+  $$ r = \mu + L\,z \qquad G = \sum_k v_k\, r_k $$
+
+  VaR et ES lues sur les gains simulés $G$ comme en F-RSK-02 (en montant).
+- **Hypothèses et limites :** loi normale multivariée (corrélations prises en compte, queues minces) ; graine fixe : même portefeuille, même résultat.
+- **Source :** Glasserman, *Monte Carlo Methods in Financial Engineering*, chap. 9 ; décomposition de Cholesky comme pour les prix corrélés du mode Simulé (F-MKT-05).
+- **Exemple / vérification :** une seule position, 10 000 USD : la VaR simulée rejoint la VaR paramétrique × 10 000 à 3 % près ; deux instruments identiques (covariance singulière) = une seule position de même valeur ; deux instruments indépendants : VaR plus faible qu'une seule position (diversification).
+- **Implémentation :** `market-engine app/domain/value_at_risk.py::monte_carlo_loss`, `covariance_factor`
+- **Test :** `test_value_at_risk.py::TestMonteCarlo`
+
+### F-RSK-05 — Ratios de Sharpe et de Sortino
+
+- **Exigences :** RSK-02, UI-08 (Sharpe).
+- **Définition :** $\bar r$ moyenne des rendements journaliers, $r_f$ taux sans risque annuel (taux directeur de la devise du portefeuille ; 0 sans taux suivi, dit à l'écran) :
+
+  $$ \text{Sharpe} = \frac{252\,\bar r - r_f}{\sigma_{\text{an}}} \qquad \text{DD} = \sqrt{\tfrac{1}{n}\sum_t \min\!\left(r_t - \tfrac{r_f}{252},\,0\right)^2}\;\sqrt{252} \qquad \text{Sortino} = \frac{252\,\bar r - r_f}{\text{DD}} $$
+
+  Aucun ratio si la volatilité (ou l'écart à la baisse) est nulle.
+- **Hypothèses et limites :** les liquidités ne rapportent rien dans le simulateur : face au taux sans risque, un portefeuille surtout en liquidités a un ratio très négatif (expliqué à l'écran).
+- **Source :** Sharpe (1966, 1994) ; Sortino et Price (1994).
+- **Exemple calculé à la main :** rendements +10 %, −10 %, +10 %, $r_f$ = 2,52 % (0,01 % par séance) : $252\,\bar r = 8{,}4$ ; Sharpe = 8,3748 / 1,833030 = **4,568828** ; seule −10 % passe sous 0,01 % : écart −0,1001, $\sqrt{0{,}1001^2/3} \times \sqrt{252} = 0{,}917432$ ; Sortino = 8,3748 / 0,917432 = **9,128527**.
+- **Implémentation :** `market-engine app/domain/risk_metrics.py::sharpe_ratio`, `downside_deviation`, `sortino_ratio` ; taux `risk_service.py::_risk_free_rate`
+- **Test :** `test_risk_metrics.py::TestRiskAdjustedReturns` ; `test_risk_integration.py::test_the_risk_free_rate_is_the_policy_rate_of_the_currency`
+
+### F-RSK-06 — Drawdown maximal
+
+- **Exigences :** RSK-02, UI-08 (max drawdown).
+- **Définition :** $\text{MDD} = \max_t \dfrac{\max_{s \le t} V_s - V_t}{\max_{s \le t} V_s}$, positif (0,25 = baisse de 25 % depuis un sommet).
+- **Source :** définition usuelle (Magdon-Ismail et Atiya, 2004).
+- **Exemple calculé à la main :** 100 → 120 → 90 → 130 → 104 : 120 → 90 = 25 %, 130 → 104 = 20 % → **25 %**. Portefeuille 10 000 ↔ 10 600 : 600 / 10 600 = **5,660377 %**.
+- **Implémentation :** `market-engine app/domain/risk_metrics.py::max_drawdown`
+- **Test :** `test_risk_metrics.py::TestDrawdown`, `test_risk_integration.py::test_portfolio_indicators_match_the_hand_calculation`
+
+### F-RSK-07 — Bêta face à l'indice de référence
+
+- **Exigences :** RSK-02 (bêta).
+- **Définition :** $\beta = \dfrac{\operatorname{cov}(r, r_I)}{\operatorname{var}(r_I)}$ (estimateurs $n - 1$), $r_I$ les rendements de l'indice dans sa devise : S&P 500 (USD), Euro Stoxx 50 (EUR), TUNINDEX (TND) ; le plus proche sinon (GBP, CHF : Euro Stoxx 50 ; JPY : S&P 500), dit à l'écran (ADR-012 D3).
+- **Hypothèses et limites :** clôtures non simultanées (Tokyo, Paris, New York) : le bêta d'un instrument d'une autre place est sous-estimé.
+- **Source :** modèle de marché (Sharpe, 1963).
+- **Exemple calculé à la main :** écarts de l'actif 0,01, −0,02, 0,02, −0,01 ; de l'indice 0,005, −0,015, 0,015, −0,005 : Σ produits 0,0007, Σ carrés 0,0005 → **β = 1,4**. Coca-Cola qui bouge exactement comme l'indice : **β = 1**. Portefeuille à deux états : β = (6 % + 5,660377 %) / (10 % + 9,090909 %) = **0,610782**.
+- **Implémentation :** `market-engine app/domain/risk_metrics.py::beta` ; `risk_service.py::_benchmark`
+- **Test :** `test_risk_metrics.py::TestBeta`, `test_risk_integration.py`
+
+### F-RSK-08 — Exposition et concentration (indice de Herfindahl-Hirschman)
+
+- **Exigences :** RSK-02 (exposition, concentration HHI), UI-08 (exposition).
+- **Définition :** $\text{exposition brute} = \sum_k |v_k| / V$, nette $= \sum_k v_k / V$ ; avec $w_k = |v_k| / \sum_j |v_j|$ :
+
+  $$ \text{HHI} = \sum_k w_k^2 \in \left[\tfrac{1}{n},\,1\right] \qquad n_{\text{effectif}} = 1/\text{HHI} $$
+
+- **Source :** indice de Herfindahl-Hirschman (mesure de concentration usuelle).
+- **Exemple calculé à la main :** parts 50 %, 30 %, 20 % : 0,25 + 0,09 + 0,04 = **0,38**, soit ≈ **2,6** positions de même taille. 6 000 et 4 000 USD sans liquidités : exposition **100 %**, HHI 0,36 + 0,16 = **0,52**.
+- **Implémentation :** `market-engine app/domain/risk_metrics.py::herfindahl_index` ; `risk_service.py::_exposure`
+- **Test :** `test_risk_metrics.py::TestConcentration` (propriété $1/n \le$ HHI $\le 1$, `hypothesis`) ; `test_risk_integration.py::test_positions_exposure_and_correlations`
+
+### F-RSK-09 — Matrice de corrélation des rendements
+
+- **Exigences :** RSK-02 (matrice de corrélation).
+- **Définition :** corrélation de Pearson des rendements journaliers (dans la devise du portefeuille) de chaque paire d'instruments ; aucune pour une série sans variation (jamais un chiffre inventé). À l'écran : carte de chaleur divergente, chiffre écrit dans chaque case ; une paire est dite « presque sans lien » sous 0,3 en valeur absolue.
+- **Source :** coefficient de Pearson.
+- **Exemple calculé à la main :** deux séries de rendements 1 %, 2 %, −1 % et −2 %, −4 %, 2 % : **−1** ; série constante : **aucune corrélation**.
+- **Implémentation :** `market-engine app/domain/risk_metrics.py::correlation_matrix` ; interface `features/portfolios/utils/risk.ts::correlationMatrix`, `summarizeCorrelations`
+- **Test :** `test_risk_metrics.py::TestCorrelation`, `risk.test.ts`, `RiskCard.test.tsx`
+
+### F-RSK-10 — Duration de Macaulay, duration modifiée, DV01 et choc de taux
+
+- **Exigences :** RSK-02 (duration et sensibilité aux taux des obligations).
+- **Définition :** au rendement actuariel $y$ (F-ANA-11), flux restants $F_i$ à $t_i$ années (ACT/365) :
+
+  $$ D = \frac{\sum_i t_i\,F_i\,(1+y)^{-t_i}}{\sum_i F_i\,(1+y)^{-t_i}} \qquad D_{\text{mod}} = \frac{D}{1+y} \qquad \text{DV01} = D_{\text{mod}} \times v \times 0{,}0001 \qquad \text{choc}_{+1\,\text{pt}} = D_{\text{mod}} \times v \times 0{,}01 $$
+
+  Portefeuille : $D_{\text{mod}}$ moyenne pondérée par la valeur des obligations, DV01 et choc additionnés.
+- **Hypothèses et limites :** approximation du premier ordre (sans convexité) ; rendement lu sur le dernier cours pied de coupon.
+- **Source :** Macaulay (1938) ; Fabozzi, *Bond Markets, Analysis and Strategies*, chap. 4.
+- **Exemple calculé à la main :** 2 ans, coupon annuel 5 %, acheté au pair un jour de coupon ($y$ = 5 %) : 5 / 1,05 = 4,761905 à 1 an, 105 / 1,05² = 95,238095 à 2 ans ; $D = (4{,}761905 + 2 \times 95{,}238095) / 100 = $ **1,952381** an ; $D_{\text{mod}} = $ **1,859410** : +1 point de base → prix ≈ −0,0186 % (vérifié par le prix exact à 1e-3 près). Zéro-coupon : $D$ = son échéance.
+- **Implémentation :** `market-engine app/domain/bond_pricing.py::macaulay_duration`, `modified_duration` ; `risk_service.py::_bond_risk`
+- **Test :** `test_bond_pricing.py::TestDuration`, `test_risk_integration.py::test_a_bond_shows_its_duration_and_rate_sensitivity`
+
+*Prévu en tranche C6 : score du feu de risque, score de diversification.*
 
 ## Stratégies et backtesting (F-STR)
 

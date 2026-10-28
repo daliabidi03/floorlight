@@ -233,6 +233,8 @@ sequenceDiagram
     W->>G: POST /api/v1/pre-trade-checks
     G->>RK: JWT vérifié, correlation-id ajouté
     RK->>P: lit liquidités, positions, limites
+    RK->>ME: POST /internal/v1/risk/report avec la composition avant et après l'ordre
+    ME-->>RK: VaR, volatilité, exposition, concentration (ADR-012 D13)
     RK-->>W: score 0-100, VaR et exposition avant et après, 3 raisons, bloqué ou non
     W->>U: affiche le feu de risque RSK-01
     U->>W: confirme

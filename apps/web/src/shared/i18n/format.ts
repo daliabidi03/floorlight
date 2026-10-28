@@ -14,9 +14,16 @@ function toNumber(value: Numeric): number {
   return typeof value === "number" ? value : Number(value);
 }
 
+/**
+ * Signe seulement pour un nombre négatif après l'arrondi : -0,001 s'écrit « 0,00 », jamais « -0,00 »
+ * (un bêta de -0,0018 n'est pas négatif à deux décimales).
+ */
+const NO_NEGATIVE_ZERO = "negative";
+
 /** 1234.5 → « 1 234,50 » */
 export function formatNumber(value: Numeric, fractionDigits = 2): string {
   return new Intl.NumberFormat(LOCALE, {
+    signDisplay: NO_NEGATIVE_ZERO,
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
   }).format(toNumber(value));
@@ -24,7 +31,10 @@ export function formatNumber(value: Numeric, fractionDigits = 2): string {
 
 /** Nombre sans décimales imposées : 0.0001 → « 0,0001 », 1000000 → « 1 000 000 ». */
 export function formatPlainNumber(value: Numeric, maximumFractionDigits = 4): string {
-  return new Intl.NumberFormat(LOCALE, { maximumFractionDigits }).format(toNumber(value));
+  return new Intl.NumberFormat(LOCALE, {
+    signDisplay: NO_NEGATIVE_ZERO,
+    maximumFractionDigits,
+  }).format(toNumber(value));
 }
 
 /** (1234.56, "USD") → « 1 234,56 USD » : la devise est toujours écrite en toutes lettres. */
@@ -33,6 +43,7 @@ export function formatMoney(value: Numeric, currency: CurrencyCode, fractionDigi
     style: "currency",
     currency,
     currencyDisplay: "code",
+    signDisplay: NO_NEGATIVE_ZERO,
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
   }).format(toNumber(value));
@@ -114,6 +125,7 @@ export function formatDate(value: Date | string): string {
 export function formatRate(ratio: Numeric, fractionDigits = 2): string {
   return new Intl.NumberFormat(LOCALE, {
     style: "percent",
+    signDisplay: NO_NEGATIVE_ZERO,
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
   }).format(toNumber(ratio));

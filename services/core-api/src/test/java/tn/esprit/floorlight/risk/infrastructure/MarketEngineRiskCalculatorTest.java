@@ -1,0 +1,132 @@
+package tn.esprit.floorlight.risk.infrastructure;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+import com.sun.net.httpserver.HttpServer;
+import java.io.IOException;
+import java.io.OutputStream;
+import java.math.BigDecimal;
+import java.net.InetSocketAddress;
+import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
+import java.time.Duration;
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.http.client.JdkClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
+import tn.esprit.floorlight.risk.domain.RiskCalculator.RiskCalculatorUnavailable;
+import tn.esprit.floorlight.risk.domain.RiskQuery;
+import tn.esprit.floorlight.risk.domain.RiskQuery.RiskHolding;
+import tn.esprit.floorlight.risk.domain.RiskReport;
+import tn.esprit.floorlight.risk.domain.RiskReport.RiskStatus;
+import tn.esprit.floorlight.risk.domain.RiskReport.VarMethod;
+
+/** Rapport de risque demandé à un faux market-engine local (ADR-012 D13, CLAUDE.md §5). */
+class MarketEngineRiskCalculatorTest {
+
+    private static final RiskQuery KO_AND_BOND = new RiskQuery(
+            "USD",
+            new BigDecimal("1000.00"),
+            List.of(
+                    new RiskHolding("KO", new BigDecimal("60"), new BigDecimal("6000.00")),
+                    new RiskHolding("UST-2031", new BigDecimal("40"), new BigDecimal("3940.00"))));
+    /** Réponse de market-engine, au format de son schéma (camelCase, null pour un indicateur absent). */
+    private static final String COMPLETE = """
+            {"referenceCurrency": "USD", "status": "COMPLETE", "confidence": 0.95, "horizonDays": 1,
+             "observations": 252, "firstDay": "2025-10-24", "lastDay": "2026-10-26",
+             "exposure": {"totalValue": 10940.0, "investedValue": 9940.0, "grossExposure": 0.9086,
+                          "netExposure": 0.9086, "herfindahlIndex": 0.5214, "effectivePositions": 1.918},
+             "portfolio": {"periodReturn": 0.0812, "annualizedVolatility": 0.1534, "sharpeRatio": 0.31,
+                           "sortinoRatio": null, "maxDrawdown": 0.1123, "beta": 0.64,
+                           "losses": [{"method": "HISTORICAL", "valueAtRisk": 152.345, "valueAtRiskRatio": 0.0139,
+                                       "expectedShortfall": 201.1, "expectedShortfallRatio": 0.0184}]},
+             "positions": [
+               {"symbol": "KO", "assetClass": "EQUITY", "value": 6000.0, "weight": 0.5484,
+                "annualizedVolatility": 0.18, "valueAtRisk": 98.1, "beta": 0.71, "bond": null},
+               {"symbol": "UST-2031", "assetClass": "BOND", "value": 3940.0, "weight": 0.3601,
+                "annualizedVolatility": 0.05, "valueAtRisk": 21.0, "beta": 0.02,
+                "bond": {"yieldToMaturity": 0.0412, "macaulayDuration": 4.51, "modifiedDuration": 4.33,
+                         "dv01": 1.706, "rateShockLoss": 170.6}}],
+             "correlations": {"symbols": ["KO", "UST-2031"], "matrix": [[1.0, -0.12], [-0.12, null]]},
+             "bonds": {"value": 3940.0, "modifiedDuration": 4.33, "dv01": 1.706, "rateShockLoss": 170.6},
+             "benchmark": {"symbol": "SPX", "name": "S&P 500", "isClosestAvailable": false},
+             "riskFreeRate": {"rate": 0.0375, "zone": "US", "period": "2026-09", "source": "FRED"},
+             "marketMode": "REAL_DELAYED",
+             "sources": [{"code": "SYNTHETIC", "name": "Historique synthétique", "url": null,
+                          "licence": "Données synthétiques", "retrievedAt": null}],
+             "hasSyntheticHistory": true, "simulations": 10000, "seed": 20261028}
+            """;
+
+    private final AtomicReference<String> receivedBody = new AtomicReference<>();
+    private HttpServer server;
+
+    private MarketEngineRiskCalculator calculatorAnswering(int status, String body) throws IOException {
+        server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext(MarketEngineRiskCalculator.REPORT_PATH, exchange -> {
+            receivedBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
+            byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
+            exchange.getResponseHeaders().add("Content-Type", "application/json");
+            exchange.sendResponseHeaders(status, bytes.length);
+            try (OutputStream output = exchange.getResponseBody()) {
+                output.write(bytes);
+            }
+        });
+        server.start();
+        JdkClientHttpRequestFactory factory = new JdkClientHttpRequestFactory(HttpClient.newHttpClient());
+        factory.setReadTimeout(Duration.ofSeconds(1));
+        RestClient client = RestClient.builder()
+                .baseUrl("http://127.0.0.1:" + server.getAddress().getPort())
+                .requestFactory(factory)
+                .build();
+        return new MarketEngineRiskCalculator(client);
+    }
+
+    @AfterEach
+    void stopServer() {
+        if (server != null) {
+            server.stop(0);
+        }
+    }
+
+    @Test
+    void theCompositionIsSentInDecimalTextAndTheReportIsRead() throws IOException {
+        RiskReport report = calculatorAnswering(200, COMPLETE).report(KO_AND_BOND);
+
+        assertThat(receivedBody.get())
+                .isEqualTo("{\"referenceCurrency\":\"USD\",\"cash\":\"1000.00\",\"holdings\":["
+                        + "{\"symbol\":\"KO\",\"quantity\":\"60\",\"value\":\"6000.00\"},"
+                        + "{\"symbol\":\"UST-2031\",\"quantity\":\"40\",\"value\":\"3940.00\"}]}");
+        assertThat(report.status()).isEqualTo(RiskStatus.COMPLETE);
+        assertThat(report.lastDay()).contains(LocalDate.of(2026, 10, 26));
+        assertThat(report.portfolio()).hasValueSatisfying(indicators -> {
+            assertThat(indicators.sharpeRatio()).contains(0.31);
+            assertThat(indicators.sortinoRatio()).isEmpty();
+            assertThat(indicators.losses())
+                    .singleElement()
+                    .satisfies(loss -> assertThat(loss.method()).isEqualTo(VarMethod.HISTORICAL));
+        });
+        assertThat(report.positions().get(0).bond()).isEmpty();
+        assertThat(report.positions().get(1).bond())
+                .hasValueSatisfying(bond -> assertThat(bond.modifiedDuration()).isEqualTo(4.33));
+        assertThat(report.correlations())
+                .hasValueSatisfying(
+                        correlations -> assertThat(correlations.matrix().get(1)).isEqualTo(Arrays.asList(-0.12, null)));
+        assertThat(report.riskFreeRate())
+                .hasValueSatisfying(rate -> assertThat(rate.zone()).isEqualTo("US"));
+        assertThat(report.sources())
+                .singleElement()
+                .satisfies(source -> assertThat(source.url()).isEmpty());
+    }
+
+    @Test
+    void aServerErrorMakesTheCalculatorUnavailable() throws IOException {
+        MarketEngineRiskCalculator calculator = calculatorAnswering(503, "{}");
+
+        assertThatThrownBy(() -> calculator.report(KO_AND_BOND)).isInstanceOf(RiskCalculatorUnavailable.class);
+    }
+}

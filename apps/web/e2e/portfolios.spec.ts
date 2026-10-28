@@ -36,6 +36,14 @@ test.describe("écrans des portefeuilles (interface seule)", () => {
       await expect(
         page.getByRole("table", { name: "Journal des mouvements de liquidités" }),
       ).toBeVisible();
+      // Risque (RSK-02, UI-08) : indicateurs, VaR par méthode, positions et carte des corrélations
+      await expect(
+        page.getByRole("region", { name: "Indicateurs de risque essentiels" }),
+      ).toBeVisible();
+      await expect(page.getByRole("table", { name: "Risque de chaque position" })).toBeVisible();
+      await expect(
+        page.getByRole("table", { name: "Corrélations des rendements journaliers" }),
+      ).toBeVisible();
       await expectNoAccessibilityViolation(page);
     });
   }

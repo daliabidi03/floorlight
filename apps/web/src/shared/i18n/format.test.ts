@@ -10,6 +10,7 @@ import {
   formatMoney,
   formatNumber,
   formatPercent,
+  formatPlainNumber,
   formatRate,
 } from "./format";
 
@@ -30,6 +31,14 @@ describe("formatage fr-FR", () => {
 
   it("accepte les montants décimaux exacts reçus en chaîne", () => {
     expect(normalizeSpaces(formatMoney("1000000.1", "EUR"))).toBe("1 000 000,10 EUR");
+  });
+
+  it("n'écrit jamais un zéro négatif après l'arrondi", () => {
+    expect(normalizeSpaces(formatNumber(-0.001))).toBe("0,00");
+    expect(normalizeSpaces(formatMoney(-0.001, "USD"))).toBe("0,00 USD");
+    expect(normalizeSpaces(formatRate(-0.00001, 1))).toBe("0,0 %");
+    expect(normalizeSpaces(formatPlainNumber(-0.00001))).toBe("0");
+    expect(normalizeSpaces(formatNumber(-0.02))).toBe("-0,02");
   });
 
   it("affiche le signe des pourcentages", () => {

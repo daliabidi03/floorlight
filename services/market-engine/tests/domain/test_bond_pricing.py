@@ -13,6 +13,8 @@ from app.domain.bond_pricing import (
     clean_price,
     coupon_dates_after,
     dirty_price,
+    macaulay_duration,
+    modified_duration,
     previous_coupon_date,
     year_fraction,
     yield_to_maturity,
@@ -148,3 +150,35 @@ class TestYieldToMaturity:
 
         with pytest.raises(ValueError, match="hors des rendements possibles"):
             yield_to_maturity(bond, date(2026, 1, 15), 1000.0)
+
+
+class TestDuration:
+    """F-RSK-10 : 2 ans, coupon annuel 5 %, acheté au pair un jour de coupon (rendement 5 %)."""
+
+    BOND = FixedRateBond(coupon_rate=0.05, maturity=date(2027, 1, 1), coupon_frequency=1)
+    SETTLEMENT = date(2025, 1, 1)
+
+    def test_macaulay_duration_is_the_weighted_mean_date_of_the_flows(self) -> None:
+        # 5 / 1,05 = 4,761905 à 1 an ; 105 / 1,05² = 95,238095 à 2 ans ; prix 100
+        # D = (1 x 4,761905 + 2 x 95,238095) / 100 = 1,952381 an
+        rate = yield_to_maturity(self.BOND, self.SETTLEMENT, 100.0)
+
+        assert rate == pytest.approx(0.05)
+        assert macaulay_duration(self.BOND, self.SETTLEMENT, rate) == pytest.approx(
+            1.952381, abs=1e-6
+        )
+
+    def test_modified_duration_gives_the_price_change_for_one_point_of_rate(self) -> None:
+        # D_mod = 1,952381 / 1,05 = 1,859410 : +1 point de taux → prix ≈ -1,86 %
+        modified = modified_duration(self.BOND, self.SETTLEMENT, 0.05)
+        assert modified == pytest.approx(1.859410, abs=1e-6)
+
+        def price_at(rate: float) -> float:
+            return 5 / (1 + rate) + 105 / (1 + rate) ** 2
+
+        exact_change = price_at(0.0501) / price_at(0.05) - 1
+        assert exact_change == pytest.approx(-modified * 0.0001, rel=1e-3)
+
+    def test_a_zero_coupon_bond_lasts_until_its_maturity(self) -> None:
+        zero = FixedRateBond(coupon_rate=0.0, maturity=date(2027, 1, 1), coupon_frequency=1)
+        assert macaulay_duration(zero, self.SETTLEMENT, 0.03) == pytest.approx(2.0)

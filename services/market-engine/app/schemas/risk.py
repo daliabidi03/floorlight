@@ -1,0 +1,220 @@
+"""Schémas du rapport de risque, demandé par core-api (RSK-02, UI-08, ADR-012 D13).
+
+La composition arrive en texte décimal (montants, CLAUDE.md §9) ; les indicateurs repartent en
+nombres : ce sont des estimations statistiques (rendements, volatilité, VaR), que core-api arrondit
+aux décimales de la devise avant de les afficher.
+"""
+
+from datetime import date
+from decimal import Decimal
+from typing import Annotated
+
+from pydantic import Field
+
+from app.domain.engine_settings import MarketMode
+from app.domain.instrument import AssetClass
+from app.domain.macro import Zone
+from app.domain.value_at_risk import VarMethod
+from app.schemas.candles import DataSourceResponse, to_source_response
+from app.schemas.catalogue import CamelModel
+from app.services.risk_service import (
+    HoldingInput,
+    LossLine,
+    PositionRisk,
+    RiskReport,
+    RiskRequest,
+    RiskStatus,
+)
+
+MAX_HOLDINGS = 200
+
+Amount = Annotated[Decimal, Field(ge=0, max_digits=24, decimal_places=10)]
+
+
+class RiskHoldingRequest(CamelModel):
+    symbol: str = Field(examples=["AAPL"])
+    quantity: Annotated[Decimal, Field(gt=0, max_digits=24, decimal_places=10)]
+    value: Amount = Field(description="Valeur du moment, dans la devise du portefeuille")
+
+
+class RiskReportRequest(CamelModel):
+    reference_currency: str = Field(pattern=r"^[A-Z]{3}$", examples=["USD"])
+    cash: Amount = Field(description="Liquidités, dans la devise du portefeuille")
+    holdings: list[RiskHoldingRequest] = Field(max_length=MAX_HOLDINGS)
+
+    def to_request(self) -> RiskRequest:
+        return RiskRequest(
+            reference_currency=self.reference_currency,
+            cash=self.cash,
+            holdings=[
+                HoldingInput(holding.symbol, holding.quantity, holding.value)
+                for holding in self.holdings
+            ],
+        )
+
+
+class LossResponse(CamelModel):
+    method: VarMethod
+    value_at_risk: float = Field(description="Perte positive, dans la devise du portefeuille")
+    value_at_risk_ratio: float = Field(description="Même perte, en part de la valeur totale")
+    expected_shortfall: float = Field(description="Perte moyenne au-delà de la VaR")
+    expected_shortfall_ratio: float
+
+
+class PortfolioIndicatorsResponse(CamelModel):
+    period_return: float = Field(description="Rendement simple sur la fenêtre")
+    annualized_volatility: float | None
+    sharpe_ratio: float | None
+    sortino_ratio: float | None
+    max_drawdown: float = Field(description="Positif : 0.25 = baisse de 25 % depuis un sommet")
+    beta: float | None
+    losses: list[LossResponse]
+
+
+class ExposureResponse(CamelModel):
+    total_value: float
+    invested_value: float
+    gross_exposure: float | None = Field(description="Σ |valeur des positions| / valeur totale")
+    net_exposure: float | None = Field(description="Σ valeur des positions / valeur totale")
+    herfindahl_index: float | None = Field(description="Concentration : Σ part², de 1/n à 1")
+    effective_positions: float | None = Field(description="1 / indice de concentration")
+
+
+class BondRiskResponse(CamelModel):
+    yield_to_maturity: float
+    macaulay_duration: float = Field(description="En années")
+    modified_duration: float
+    dv01: float = Field(description="Perte pour +1 point de base, devise du portefeuille")
+    rate_shock_loss: float = Field(description="Perte pour +1 point de taux (100 points de base)")
+
+
+class PositionRiskResponse(CamelModel):
+    symbol: str
+    asset_class: AssetClass
+    value: float
+    weight: float | None
+    annualized_volatility: float | None
+    value_at_risk: float | None = Field(description="VaR historique de la position seule")
+    beta: float | None
+    bond: BondRiskResponse | None
+
+
+class BondSummaryResponse(CamelModel):
+    value: float
+    modified_duration: float = Field(description="Moyenne pondérée par la valeur")
+    dv01: float
+    rate_shock_loss: float
+
+
+class BenchmarkResponse(CamelModel):
+    symbol: str = Field(examples=["SPX"])
+    name: str
+    is_closest_available: bool = Field(
+        description="Vrai : pas d'indice suivi dans la devise du portefeuille, le plus proche"
+    )
+
+
+class RiskFreeRateResponse(CamelModel):
+    rate: float = Field(description="Taux annuel décimal : 0.0375 = 3,75 %")
+    zone: Zone
+    period: str = Field(examples=["2026-09"])
+    source: str
+
+
+class CorrelationsResponse(CamelModel):
+    symbols: list[str]
+    matrix: list[list[float | None]] = Field(description="Même ordre que `symbols`")
+
+
+class RiskReportResponse(CamelModel):
+    reference_currency: str
+    status: RiskStatus
+    confidence: float = Field(examples=[0.95])
+    horizon_days: int = Field(examples=[1])
+    observations: int = Field(description="Rendements journaliers utilisés")
+    first_day: date | None
+    last_day: date | None
+    exposure: ExposureResponse
+    portfolio: PortfolioIndicatorsResponse | None
+    positions: list[PositionRiskResponse]
+    correlations: CorrelationsResponse | None
+    bonds: BondSummaryResponse | None
+    benchmark: BenchmarkResponse
+    risk_free_rate: RiskFreeRateResponse | None = Field(
+        description="Aucun : pas de taux directeur suivi pour cette devise, taux nul"
+    )
+    market_mode: MarketMode
+    sources: list[DataSourceResponse]
+    has_synthetic_history: bool
+    simulations: int = Field(description="Journées tirées pour la VaR Monte Carlo")
+    seed: int = Field(description="Graine du tirage : même résultat à chaque calcul")
+
+
+def to_risk_response(report: RiskReport) -> RiskReportResponse:
+    portfolio = report.portfolio
+    return RiskReportResponse(
+        reference_currency=report.reference_currency,
+        status=report.status,
+        confidence=report.confidence,
+        horizon_days=report.horizon_days,
+        observations=report.observations,
+        first_day=report.first_day,
+        last_day=report.last_day,
+        exposure=ExposureResponse.model_validate(report.exposure, from_attributes=True),
+        portfolio=(
+            None
+            if portfolio is None
+            else PortfolioIndicatorsResponse(
+                period_return=portfolio.period_return,
+                annualized_volatility=portfolio.annualized_volatility,
+                sharpe_ratio=portfolio.sharpe_ratio,
+                sortino_ratio=portfolio.sortino_ratio,
+                max_drawdown=portfolio.max_drawdown,
+                beta=portfolio.beta,
+                losses=[_loss(line) for line in portfolio.losses],
+            )
+        ),
+        positions=[_position(position) for position in report.positions],
+        correlations=(
+            None
+            if report.correlations is None
+            else CorrelationsResponse.model_validate(report.correlations, from_attributes=True)
+        ),
+        bonds=(
+            None
+            if report.bonds is None
+            else BondSummaryResponse.model_validate(report.bonds, from_attributes=True)
+        ),
+        benchmark=BenchmarkResponse.model_validate(report.benchmark, from_attributes=True),
+        risk_free_rate=(
+            None
+            if report.risk_free_rate is None
+            else RiskFreeRateResponse.model_validate(report.risk_free_rate, from_attributes=True)
+        ),
+        market_mode=report.market_mode,
+        sources=[to_source_response(source) for source in report.sources],
+        has_synthetic_history=report.has_synthetic_history,
+        simulations=report.simulations,
+        seed=report.seed,
+    )
+
+
+def _loss(line: LossLine) -> LossResponse:
+    return LossResponse.model_validate(line, from_attributes=True)
+
+
+def _position(position: PositionRisk) -> PositionRiskResponse:
+    return PositionRiskResponse(
+        symbol=position.symbol,
+        asset_class=position.asset_class,
+        value=position.value,
+        weight=position.weight,
+        annualized_volatility=position.annualized_volatility,
+        value_at_risk=position.value_at_risk,
+        beta=position.beta,
+        bond=(
+            None
+            if position.bond is None
+            else BondRiskResponse.model_validate(position.bond, from_attributes=True)
+        ),
+    )

@@ -100,3 +100,15 @@ Prises par le parcours réel `e2e/protections.spec.ts` (un client neuf), à 16:1
 | `etape-c4-protection-refusee.png` | fenêtre « Protéger » : un stop-loss au-dessus du dernier cours est refusé, avec la raison et le cours à respecter, écrit à la française (« 91,88 ») |
 
 Le déclenchement automatique n'est pas montré par une capture : les cours réels ne se pilotent pas. Il est prouvé par les tests d'intégration qui publient des cours choisis (`ProtectionsIntegrationTest`). La console du navigateur est restée vide pendant ce parcours, sauf la réponse 422 attendue du refus.
+
+## Étape C, tranche C5 — indicateurs de risque et de performance (28/10/2026)
+
+Prises par le parcours réel `e2e/risk.spec.ts` (un client neuf : 1 000 EUR/USD et 5 Coca-Cola dans un portefeuille de 100 000 USD), à 18:38 UTC, en thème clair.
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `etape-c5-risque.png` | carte « Risque et performance » : VaR 95 % à 1 jour (historique), volatilité, drawdown maximal, exposition ; rendement, Sharpe et Sortino avec le taux sans risque à côté, bêta face au S&P 500, Expected Shortfall, concentration ; VaR par les trois méthodes ; « À retenir » ; méthode, indice, taux directeur et sources citées avec leur licence ; badges « Synthétique » et « Réel différé » |
+| `etape-c5-risque-positions.png` | carte « Risque de chaque position » : part, volatilité, VaR, bêta (duration et choc de taux vides : aucune obligation) ; carte de chaleur des corrélations, chiffre écrit dans chaque case ; « À retenir » : positions presque sans lien (−0,04) |
+
+Les ratios très négatifs viennent du portefeuille presque tout en liquidités, non rémunérées dans le simulateur, face au taux directeur américain : l'écran l'explique. La console du navigateur est restée vide pendant ce parcours.
+

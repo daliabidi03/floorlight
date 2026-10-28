@@ -17,7 +17,10 @@ async function expectNoAccessibilityViolation(page: Page) {
   expect(results.violations).toEqual([]);
 }
 
-/** Dernier message affiché (« Ordre exécuté », « Ordre en attente »…). */
+/**
+ * Dernier message affiché (« Ordre exécuté », « Ordre en attente »…), lu puis fermé comme le ferait
+ * l'utilisateur : en bas à droite, il cacherait sinon les boutons de la liste des ordres.
+ */
 async function lastToastTitle(page: Page, titles: string[]): Promise<string> {
   const toast = page
     .getByRole("status")
@@ -25,7 +28,15 @@ async function lastToastTitle(page: Page, titles: string[]): Promise<string> {
     .last();
   await expect(toast).toBeVisible();
   const text = (await toast.textContent()) ?? "";
-  return titles.find((title) => text.includes(title)) ?? "";
+  const title = titles.find((candidate) => text.includes(candidate)) ?? "";
+  await page
+    .getByRole("region", { name: /^Notifications/ })
+    .getByRole("listitem")
+    .filter({ hasText: title })
+    .last()
+    .getByRole("button", { name: "Fermer la notification" })
+    .click();
+  return title;
 }
 
 test.describe("écran Trader (interface seule)", () => {
@@ -59,10 +70,13 @@ test.describe("écran Trader (interface seule)", () => {
 test.describe("ordres sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
 
-  /** Un client neuf et son portefeuille en dollars. */
+  /** Un client neuf et son portefeuille en dollars, ouvert depuis la navigation de l'application. */
   async function openDollarPortfolio(page: Page, prefix: string, name: string) {
     await signInAsNewClient(page, prefix);
-    await page.goto("/portfolios");
+    await page
+      .getByRole("navigation", { name: "Navigation principale" })
+      .getByRole("link", { name: "Portefeuilles" })
+      .click();
     await page.getByRole("button", { name: "Ouvrir mon premier portefeuille" }).click();
     const opening = page.getByRole("dialog", { name: "Ouvrir un portefeuille" });
     await opening.getByLabel("Nom").fill(name);
@@ -116,7 +130,11 @@ test.describe("ordres sur la plateforme démarrée", () => {
     await openDollarPortfolio(page, "limite", "Ordre limité");
 
     // Ordre à cours limité très bas : il attend ; modifié, puis annulé
-    await page.goto("/trade?symbol=AIR");
+    await page
+      .getByRole("navigation", { name: "Navigation principale" })
+      .getByRole("link", { name: "Trader" })
+      .click();
+    await page.getByLabel("Instrument", { exact: true }).selectOption("AIR");
     await page.getByLabel("Type d'ordre", { exact: true }).selectOption("LIMIT");
     await page.getByLabel("Quantité", { exact: true }).fill("5");
     await page.getByLabel("Cours limite (EUR)", { exact: true }).fill("1");

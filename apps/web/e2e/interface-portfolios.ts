@@ -71,6 +71,108 @@ const INTERFACE_ALLOCATION = {
   isValuationComplete: true,
 };
 
+/** Rapport de risque (RSK-02) d'une action et d'une obligation, pour la structure de l'écran. */
+const INTERFACE_RISK = {
+  portfolioId: INTERFACE_PORTFOLIO_ID,
+  referenceCurrency: "USD",
+  status: "COMPLETE",
+  confidence: 0.95,
+  horizonDays: 1,
+  observations: 252,
+  firstDay: "2025-10-24",
+  lastDay: "2026-10-26",
+  totalValue: "100000.00",
+  isValuationComplete: true,
+  exposure: {
+    grossExposure: 0.05,
+    netExposure: 0.05,
+    herfindahlIndex: 0.52,
+    effectivePositions: 1.92,
+  },
+  periodReturn: 0.0812,
+  annualizedVolatility: 0.1534,
+  sharpeRatio: 0.31,
+  sortinoRatio: 0.47,
+  maxDrawdown: 0.1123,
+  beta: 0.64,
+  losses: [
+    {
+      method: "HISTORICAL",
+      valueAtRisk: "152.34",
+      valueAtRiskRatio: 0.0015,
+      expectedShortfall: "201.12",
+      expectedShortfallRatio: 0.002,
+    },
+    {
+      method: "PARAMETRIC",
+      valueAtRisk: "148.90",
+      valueAtRiskRatio: 0.0015,
+      expectedShortfall: "186.70",
+      expectedShortfallRatio: 0.0019,
+    },
+    {
+      method: "MONTE_CARLO",
+      valueAtRisk: "150.10",
+      valueAtRiskRatio: 0.0015,
+      expectedShortfall: "190.45",
+      expectedShortfallRatio: 0.0019,
+    },
+  ],
+  positions: [
+    {
+      symbol: "KO",
+      assetClass: "EQUITY",
+      value: "914.10",
+      weight: 0.0091,
+      annualizedVolatility: 0.18,
+      valueAtRisk: "16.20",
+      beta: 0.71,
+      yieldToMaturity: null,
+      macaulayDuration: null,
+      modifiedDuration: null,
+      dv01: null,
+      rateShockLoss: null,
+    },
+    {
+      symbol: "UST-2031",
+      assetClass: "BOND",
+      value: "3940.00",
+      weight: 0.0394,
+      annualizedVolatility: 0.052,
+      valueAtRisk: "21.00",
+      beta: 0.02,
+      yieldToMaturity: 0.0412,
+      macaulayDuration: 4.51,
+      modifiedDuration: 4.33,
+      dv01: "1.71",
+      rateShockLoss: "170.60",
+    },
+  ],
+  correlations: [{ first: "KO", second: "UST-2031", coefficient: -0.12 }],
+  bondValue: "3940.00",
+  bondModifiedDuration: 4.33,
+  bondDv01: "1.71",
+  bondRateShockLoss: "170.60",
+  benchmark: { symbol: "SPX", name: "S&P 500", isClosestAvailable: false },
+  riskFreeRate: 0.0375,
+  riskFreeRateZone: "US",
+  riskFreeRatePeriod: "2026-09",
+  riskFreeRateSource: "BIS_STATISTICS",
+  marketMode: "REAL_DELAYED",
+  hasSyntheticHistory: true,
+  sources: [
+    {
+      code: "BIS_STATISTICS",
+      name: "Banque des règlements internationaux",
+      url: "https://data.bis.org",
+      licence: "Réutilisation avec mention de la source",
+      retrievedAt: "2026-10-28T01:00:00Z",
+    },
+  ],
+  simulations: 10000,
+  seed: 20261028,
+};
+
 /** Réponses simulées des portefeuilles (TRD-04) pour vérifier la structure des écrans. */
 export async function mockPortfolios(page: Page): Promise<void> {
   await page.route(
@@ -95,5 +197,8 @@ export async function mockPortfolios(page: Page): Promise<void> {
   );
   await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/allocation`, (route) =>
     route.fulfill({ json: INTERFACE_ALLOCATION }),
+  );
+  await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/risk`, (route) =>
+    route.fulfill({ json: INTERFACE_RISK }),
   );
 }

@@ -138,6 +138,26 @@ export const GLOSSARY_CODES = [
   "stop-loss",
   "take-profit",
   "trailing-stop",
+  // Indicateurs de risque et de performance (Phase 4)
+  "historical-simulation",
+  "period-return",
+  "value-at-risk",
+  "expected-shortfall",
+  "confidence-level",
+  "historical-var",
+  "parametric-var",
+  "monte-carlo-var",
+  "beta",
+  "sharpe-ratio",
+  "sortino-ratio",
+  "max-drawdown",
+  "market-exposure",
+  "concentration-index",
+  "correlation",
+  "duration",
+  "rate-sensitivity",
+  "risk-free-rate",
+  "benchmark-index",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

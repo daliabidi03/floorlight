@@ -1,7 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
+  getGetPortfolioAllocationQueryKey,
   getGetPortfolioQueryKey,
+  getGetPortfolioRiskQueryKey,
   getListOrdersQueryKey,
   getListPortfolioPositionsQueryKey,
   getListPortfoliosQueryKey,
@@ -13,6 +15,8 @@ import {
   usePlaceOrder,
   usePreviewOrder,
 } from "@/shared/lib/api/generated/core-api";
+import { toProblem } from "@/shared/lib/api/problem";
+import { useToastStore } from "@/shared/ui/toast-store";
 
 /** Ordres d'un portefeuille, du plus récent au plus ancien (TRD-01). */
 export function useOrders(portfolioId: string | null) {
@@ -36,7 +40,7 @@ const KEEP_RUNNING_REFETCH = { cancelRefetch: false };
 
 /**
  * Après un ordre (passé, exécuté, annulé), tout ce qui en dépend est relu : les ordres, le
- * portefeuille, ses positions et son journal.
+ * portefeuille, ses positions, sa répartition, son journal et son risque.
  */
 export function useRefreshAfterOrder() {
   const queryClient = useQueryClient();
@@ -47,8 +51,10 @@ export function useRefreshAfterOrder() {
         getListPortfoliosQueryKey(),
         getGetPortfolioQueryKey(portfolioId),
         getListPortfolioPositionsQueryKey(portfolioId),
+        getGetPortfolioAllocationQueryKey(portfolioId),
         getListPortfolioTransactionsQueryKey(portfolioId),
         getListProtectionsQueryKey({ portfolioId }),
+        getGetPortfolioRiskQueryKey(portfolioId),
       ].map((queryKey) => queryClient.invalidateQueries({ queryKey }, KEEP_RUNNING_REFETCH)),
     );
 }
@@ -65,10 +71,31 @@ export function useOrderPreview() {
   return usePreviewOrder();
 }
 
+/**
+ * Annulation d'un ordre. Le message est donné ici, pas par le bouton : l'avis temps réel peut relire
+ * la liste avant la réponse et retirer le bouton, dont les rappels ne seraient alors plus appelés.
+ */
 export function useCancelOrderAction() {
   const refresh = useRefreshAfterOrder();
+  const notify = useToastStore((state) => state.notify);
   return useCancelOrder({
-    mutation: { onSuccess: (response) => refresh(response.data.portfolioId) },
+    mutation: {
+      onSuccess: (response) => {
+        notify({
+          tone: "success",
+          title: "Ordre annulé",
+          description: `${response.data.symbol} : ce qui restait est annulé.`,
+        });
+        return refresh(response.data.portfolioId);
+      },
+      onError: (error) => {
+        notify({
+          tone: "error",
+          title: "Annulation impossible",
+          description: toProblem(error).detail,
+        });
+      },
+    },
   });
 }
 

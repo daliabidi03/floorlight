@@ -17,6 +17,7 @@ import {
   fakeJournalLine,
   fakePortfolio,
   fakePosition,
+  fakeRisk,
 } from "@/test/fake-portfolios";
 import { emitRealtime } from "@/test/fake-realtime";
 import { jsonResponse, renderAppAt } from "@/test/render";
@@ -74,20 +75,32 @@ describe("Un portefeuille (UI-03, TRD-04)", () => {
     );
   });
 
-  it("réinitialise après confirmation, puis relit le portefeuille", async () => {
+  it("réinitialise après confirmation, puis relit le portefeuille, ses positions, sa répartition et son risque", async () => {
     const reset = vi.fn<FakeHandler>(() =>
       jsonResponse(200, fakePortfolio({ resetAt: "2026-10-28T11:00:00Z" })),
     );
     const read = vi.fn<FakeHandler>(() => jsonResponse(200, PORTFOLIO));
+    const readPositions = vi.fn<FakeHandler>(() => jsonResponse(200, [fakePosition()]));
+    const readAllocation = vi.fn<FakeHandler>(() => jsonResponse(200, fakeAllocation()));
+    const readRisk = vi.fn<FakeHandler>(() => jsonResponse(200, fakeRisk()));
     stubPlatform({
       ...sessionHandlers(TRADER),
+      ...marketHandlers(),
       [`GET ${ROUTE}`]: read,
       [`GET ${ROUTE}/transactions`]: () => jsonResponse(200, [fakeJournalLine()]),
+      [`GET ${ROUTE}/positions`]: readPositions,
+      [`GET ${ROUTE}/allocation`]: readAllocation,
+      [`GET ${ROUTE}/risk`]: readRisk,
+      "GET /api/v1/protections": () => jsonResponse(200, []),
       [`POST ${ROUTE}/reset`]: reset,
     });
     renderAppAt(`/portfolios/${PORTFOLIO.id}`);
     const user = userEvent.setup();
 
+    await screen.findByRole("table", { name: /Risque de chaque position/ });
+    const readsBefore = [readPositions, readAllocation, readRisk].map(
+      (spy) => spy.mock.calls.length,
+    );
     await user.click(await screen.findByRole("button", { name: "Réinitialiser" }));
     const dialog = await screen.findByRole("dialog", { name: "Réinitialiser « Croissance » ?" });
     expect(normalizeSpaces(dialog.textContent)).toContain("repart de 100 000,00 USD");
@@ -100,7 +113,45 @@ describe("Un portefeuille (UI-03, TRD-04)", () => {
     await waitFor(() => {
       expect(read.mock.calls.length).toBeGreaterThanOrEqual(2);
     });
+    // Les positions retirées par la réinitialisation ne restent pas à l'écran
+    await waitFor(() => {
+      [readPositions, readAllocation, readRisk].forEach((spy, index) => {
+        expect(spy.mock.calls.length).toBeGreaterThan(readsBefore[index] ?? 0);
+      });
+    });
     expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Portefeuille réinitialisé");
+  });
+
+  it("relit la répartition et le risque quand un ordre de ce portefeuille change, même en arrière-plan", async () => {
+    const readAllocation = vi.fn<FakeHandler>(() => jsonResponse(200, fakeAllocation()));
+    const readRisk = vi.fn<FakeHandler>(() => jsonResponse(200, fakeRisk()));
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      [`GET ${ROUTE}`]: () => jsonResponse(200, PORTFOLIO),
+      [`GET ${ROUTE}/transactions`]: () => jsonResponse(200, []),
+      [`GET ${ROUTE}/positions`]: () => jsonResponse(200, [fakePosition()]),
+      [`GET ${ROUTE}/allocation`]: readAllocation,
+      [`GET ${ROUTE}/risk`]: readRisk,
+      "GET /api/v1/protections": () => jsonResponse(200, []),
+    });
+    renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+    await screen.findByRole("table", { name: /Risque de chaque position/ });
+    const readsBefore = [readAllocation, readRisk].map((spy) => spy.mock.calls.length);
+
+    // Un ordre limité exécuté par le serveur pendant que l'écran est ouvert (TRD-03)
+    emitRealtime("/user/queue/orders", {
+      orderId: "cccccccc-0000-0000-0000-000000000001",
+      portfolioId: PORTFOLIO.id,
+      symbol: "KO",
+      status: "FILLED",
+    });
+
+    await waitFor(() => {
+      expect([readAllocation, readRisk].map((spy) => spy.mock.calls.length)).toEqual(
+        readsBefore.map((count) => count + 1),
+      );
+    });
   });
 
   it("dit qu'un portefeuille est introuvable sans révéler à qui il appartient", async () => {

@@ -18,6 +18,7 @@ import tn.esprit.floorlight.support.FakeInstrumentCatalogue;
 import tn.esprit.floorlight.support.RecordingIdentityMailer;
 import tn.esprit.floorlight.support.RecordingOrderUpdates;
 import tn.esprit.floorlight.support.ScriptedExecutionModel;
+import tn.esprit.floorlight.support.ScriptedRiskCalculator;
 import tn.esprit.floorlight.support.TestClock;
 
 /**
@@ -71,6 +72,13 @@ public class TestcontainersConfiguration {
     @Primary
     ScriptedExecutionModel scriptedExecutionModel() {
         return new ScriptedExecutionModel();
+    }
+
+    /** Calcul du risque scriptable (le vrai est en Python, dans market-engine). */
+    @Bean
+    @Primary
+    ScriptedRiskCalculator scriptedRiskCalculator() {
+        return new ScriptedRiskCalculator();
     }
 
     /** Horloge que les tests peuvent avancer ; elle suit l'heure réelle par défaut. */

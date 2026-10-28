@@ -1,6 +1,7 @@
 import type {
   AllocationResponse,
   PortfolioResponse,
+  PortfolioRiskResponse,
   PortfolioTransactionResponse,
   PositionResponse,
 } from "@/shared/lib/api/generated/core-api";
@@ -89,6 +90,121 @@ export function fakeAllocation(overrides: Partial<AllocationResponse> = {}): All
       { key: "EUR", value: "1100.00", share: "0.1100" },
     ],
     isValuationComplete: true,
+    ...overrides,
+  };
+}
+
+/**
+ * Rapport de risque de test (RSK-02) : 10 000 USD, Coca-Cola et une obligation du Trésor, sur
+ * 252 séances ; historique en partie synthétique, en mode Réel différé.
+ */
+export function fakeRisk(overrides: Partial<PortfolioRiskResponse> = {}): PortfolioRiskResponse {
+  return {
+    portfolioId: "aaaaaaaa-0000-0000-0000-000000000001",
+    referenceCurrency: "USD",
+    status: "COMPLETE",
+    confidence: 0.95,
+    horizonDays: 1,
+    observations: 252,
+    firstDay: "2025-10-24",
+    lastDay: "2026-10-26",
+    totalValue: "10000.00",
+    isValuationComplete: true,
+    exposure: {
+      grossExposure: 0.8,
+      netExposure: 0.8,
+      herfindahlIndex: 0.52,
+      effectivePositions: 1.923,
+    },
+    periodReturn: 0.0812,
+    annualizedVolatility: 0.1534,
+    sharpeRatio: 0.31,
+    sortinoRatio: 0.47,
+    maxDrawdown: 0.1123,
+    beta: 0.64,
+    losses: [
+      {
+        method: "HISTORICAL",
+        valueAtRisk: "152.34",
+        valueAtRiskRatio: 0.0152,
+        expectedShortfall: "201.12",
+        expectedShortfallRatio: 0.0201,
+      },
+      {
+        method: "PARAMETRIC",
+        valueAtRisk: "148.90",
+        valueAtRiskRatio: 0.0149,
+        expectedShortfall: "186.70",
+        expectedShortfallRatio: 0.0187,
+      },
+      {
+        method: "MONTE_CARLO",
+        valueAtRisk: "150.10",
+        valueAtRiskRatio: 0.015,
+        expectedShortfall: "190.45",
+        expectedShortfallRatio: 0.019,
+      },
+    ],
+    positions: [
+      {
+        symbol: "KO",
+        assetClass: "EQUITY",
+        value: "4800.00",
+        weight: 0.48,
+        annualizedVolatility: 0.18,
+        valueAtRisk: "81.20",
+        beta: 0.71,
+        yieldToMaturity: null,
+        macaulayDuration: null,
+        modifiedDuration: null,
+        dv01: null,
+        rateShockLoss: null,
+      },
+      {
+        symbol: "UST-2031",
+        assetClass: "BOND",
+        value: "3200.00",
+        weight: 0.32,
+        annualizedVolatility: 0.052,
+        valueAtRisk: "17.60",
+        beta: 0.02,
+        yieldToMaturity: 0.0412,
+        macaulayDuration: 4.51,
+        modifiedDuration: 4.33,
+        dv01: "1.39",
+        rateShockLoss: "138.56",
+      },
+    ],
+    correlations: [{ first: "KO", second: "UST-2031", coefficient: -0.12 }],
+    bondValue: "3200.00",
+    bondModifiedDuration: 4.33,
+    bondDv01: "1.39",
+    bondRateShockLoss: "138.56",
+    benchmark: { symbol: "SPX", name: "S&P 500", isClosestAvailable: false },
+    riskFreeRate: 0.0375,
+    riskFreeRateZone: "US",
+    riskFreeRatePeriod: "2026-09",
+    riskFreeRateSource: "BIS_STATISTICS",
+    marketMode: "REAL_DELAYED",
+    hasSyntheticHistory: true,
+    sources: [
+      {
+        code: "BIS_STATISTICS",
+        name: "Banque des règlements internationaux",
+        url: "https://data.bis.org",
+        licence: "Conditions de la BRI : réutilisation avec mention de la source",
+        retrievedAt: "2026-10-28T01:00:00Z",
+      },
+      {
+        code: "SYNTHETIC",
+        name: "Historique synthétique Floorlight",
+        url: null,
+        licence: "Données synthétiques générées par le simulateur",
+        retrievedAt: null,
+      },
+    ],
+    simulations: 10000,
+    seed: 20261028,
     ...overrides,
   };
 }

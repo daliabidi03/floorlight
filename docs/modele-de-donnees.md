@@ -171,6 +171,8 @@ erDiagram
 | `pre_trade_checks` | risk | trace de chaque feu de risque (score, VaR avant/après, raisons) | RSK-01 |
 | `risk_alerts` | risk | alertes post-trade et dépassements de seuil | RSK-04 |
 
+Indicateurs de risque (RSK-02, UI-08) : calculés à la demande par market-engine sur l'historique des cours, à partir de la composition du moment ; rien n'est enregistré (ADR-012 D13).
+
 ```mermaid
 erDiagram
     portfolios ||--o{ positions : "contient"

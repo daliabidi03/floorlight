@@ -17,9 +17,11 @@ import { usePortfolio, usePortfolioPositions } from "../hooks/usePortfolios";
 import { cashShare, profitRatio } from "../utils/performance";
 import { AllocationCard } from "./AllocationCard";
 import { PortfolioJournalCard } from "./PortfolioJournalCard";
+import { PositionRiskCard } from "./PositionRiskCard";
 import { PositionsCard } from "./PositionsCard";
 import { RenamePortfolioModal } from "./RenamePortfolioModal";
 import { ResetPortfolioModal } from "./ResetPortfolioModal";
+import { RiskCard } from "./RiskCard";
 
 /** Phrase « À retenir » sous les indicateurs : où est l'argent du portefeuille. */
 function summarize(portfolio: PortfolioResponse): string {
@@ -132,6 +134,8 @@ export function PortfolioPage() {
           </section>
           <PositionsCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
           <AllocationCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
+          <RiskCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
+          <PositionRiskCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
           <PortfolioJournalCard portfolioId={portfolio.id} />
         </>
       )}

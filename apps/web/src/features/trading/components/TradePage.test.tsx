@@ -197,6 +197,60 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     expect(await screen.findByText(/La vente à découvert n'est pas ouverte/)).toBeInTheDocument();
   });
 
+  it("confirme l'annulation même si l'avis temps réel a déjà retiré le bouton", async () => {
+    // Le serveur prévient par WebSocket avant que la réponse HTTP n'arrive : la liste est relue,
+    // l'ordre n'est plus en attente, son bouton « Annuler » disparaît
+    const pending = fakeOrder({
+      status: "PENDING",
+      filledQuantity: "0",
+      remainingQuantity: "10",
+      averageFillPrice: null,
+      orderType: "LIMIT",
+      limitPrice: "90",
+    });
+    const cancelled = {
+      ...pending,
+      status: "CANCELLED" as const,
+      statusDetail: "Annulé par vous.",
+    };
+    const state = { isCancelled: false, answer: undefined as (() => void) | undefined };
+    stubPlatform(
+      tradingHandlers({
+        "GET /api/v1/orders": () => jsonResponse(200, [state.isCancelled ? cancelled : pending]),
+        [`POST /api/v1/orders/${pending.id}/cancel`]: () =>
+          new Promise<Response>((resolve) => {
+            state.answer = () => {
+              resolve(jsonResponse(200, cancelled));
+            };
+          }),
+      }),
+    );
+    renderAppAt("/trade");
+    const user = userEvent.setup();
+
+    const table = await screen.findByRole("table", { name: "Ordres du portefeuille" });
+    await user.click(within(table).getByRole("button", { name: "Annuler l'ordre KO" }));
+    state.isCancelled = true;
+    act(() => {
+      emitRealtime("/user/queue/orders", {
+        orderId: pending.id,
+        portfolioId: PORTFOLIO.id,
+        symbol: "KO",
+        status: "CANCELLED",
+      });
+    });
+    await waitFor(() => {
+      expect(within(table).queryByRole("button", { name: "Annuler l'ordre KO" })).toBeNull();
+    });
+    act(() => {
+      state.answer?.();
+    });
+
+    await waitFor(() => {
+      expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Ordre annulé");
+    });
+  });
+
   it("annule un ordre en attente depuis la liste", async () => {
     const pending = fakeOrder({
       status: "PENDING",

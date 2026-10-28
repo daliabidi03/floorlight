@@ -1,0 +1,263 @@
+"""Rapport de risque sur une vraie base (RSK-02, UI-08, ADR-012 D13) : historique choisi pour
+que les résultats se vérifient à la main.
+
+253 séances jusqu'au lundi 26/10/2026 : Coca-Cola (KO) alterne 100 et 110 USD, comme le S&P 500
+(5 000 et 5 500) ; Airbus (AIR) reste à 200 EUR et l'euro à 1,10 USD. Portefeuille en dollars,
+sans liquidités : KO vaut 6 000 aujourd'hui (60 titres à 100), AIR 4 000. Le portefeuille alterne
+donc entre 10 000 et 10 600 USD : +6 %, puis -5,660377 %.
+"""
+
+from collections.abc import Iterator
+from datetime import UTC, date, datetime
+from decimal import Decimal
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, text
+
+from app.core.config import Settings
+from app.domain.candles import Candle
+from app.domain.synthetic_history import business_days_before
+from app.main import create_app
+from app.services.candle_repository import CandleRepository
+from app.services.history_service import ensure_history
+from tests.integration.conftest import FIXED_NOW
+
+SERVICE_TOKEN = "jeton-de-service-des-tests"  # noqa: S105 : jeton jetable des tests
+REPORT = "/internal/v1/risk/report"
+INTERNAL = {"Authorization": f"Bearer {SERVICE_TOKEN}"}
+TODAY = date(2026, 10, 27)
+SESSIONS = 253
+SEEDED = ("KO", "SPX", "AIR", "EURUSD", "SX5E", "UST-2031", "JPM", "7203", "USDJPY")
+
+
+def alternating(low: str, high: str) -> list[Decimal]:
+    """Bas, haut, bas… en finissant sur le bas (séance d'indice pair)."""
+    return [Decimal(low) if index % 2 == 0 else Decimal(high) for index in range(SESSIONS)]
+
+
+def constant(value: str, count: int = SESSIONS) -> list[Decimal]:
+    return [Decimal(value)] * count
+
+
+def seed(engine: Engine, symbol: str, closes: list[Decimal]) -> None:
+    days = business_days_before(TODAY, len(closes))
+    candles = [
+        Candle(
+            open_time=datetime(day.year, day.month, day.day, tzinfo=UTC),
+            open=close,
+            high=close,
+            low=close,
+            close=close,
+            volume=1_000,
+        )
+        for day, close in zip(days, closes, strict=True)
+    ]
+    CandleRepository(engine).replace_history(symbol, candles, "SYNTHETIC")
+
+
+@pytest.fixture(scope="module")
+def chosen_history(database_engine: Engine) -> Iterator[None]:
+    """Historique choisi pour ces tests, puis l'historique synthétique remis pour les suivants."""
+    with database_engine.begin() as connection:
+        connection.execute(
+            text("DELETE FROM candles WHERE symbol = ANY(:symbols) AND series <> 'HISTORICAL'"),
+            {"symbols": list(SEEDED)},
+        )
+    seed(database_engine, "KO", alternating("100", "110"))
+    seed(database_engine, "SPX", alternating("5000", "5500"))
+    seed(database_engine, "AIR", constant("200"))
+    seed(database_engine, "EURUSD", constant("1.10"))
+    seed(database_engine, "SX5E", alternating("5000", "5100"))
+    seed(database_engine, "UST-2031", constant("98.5"))
+    seed(database_engine, "JPM", constant("300", count=30))  # un mois et demi : trop court
+    seed(database_engine, "7203", constant("3000"))
+    seed(database_engine, "USDJPY", alternating("150", "165"))
+    yield
+    for symbol in SEEDED:
+        CandleRepository(database_engine).replace_history(symbol, [], "SYNTHETIC")
+    ensure_history(database_engine, TODAY)
+
+
+@pytest.fixture
+def engine_api(service_settings: Settings, chosen_history: None) -> Iterator[TestClient]:
+    settings = service_settings.model_copy(update={"internal_api_token": SERVICE_TOKEN})
+    app = create_app(settings)
+    app.state.clock = lambda: FIXED_NOW
+    with TestClient(app) as client:
+        yield client
+
+
+def report(api: TestClient, currency: str, cash: str, **holdings: tuple[str, str]) -> Any:
+    response = api.post(
+        REPORT,
+        json={
+            "referenceCurrency": currency,
+            "cash": cash,
+            "holdings": [
+                {"symbol": symbol, "quantity": quantity, "value": value}
+                for symbol, (quantity, value) in holdings.items()
+            ],
+        },
+        headers=INTERNAL,
+    )
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+class TestCompleteReport:
+    def test_portfolio_indicators_match_the_hand_calculation(self, engine_api: TestClient) -> None:
+        body = report(engine_api, "USD", "0", KO=("60", "6000"), AIR=("20", "4000"))
+
+        assert body["status"] == "COMPLETE"
+        assert body["confidence"] == 0.95
+        assert body["horizonDays"] == 1
+        assert body["observations"] == 252
+        assert body["lastDay"] == "2026-10-26"
+        portfolio = body["portfolio"]
+        # Retour au point de départ : 10 000 → 10 000
+        assert portfolio["periodReturn"] == pytest.approx(0.0)
+        # Sommet 10 600, creux 10 000 : 600 / 10 600 = 5,660377 %
+        assert portfolio["maxDrawdown"] == pytest.approx(0.05660377, abs=1e-8)
+        # Écarts à la moyenne ±0,0583019 ; √(252 x 0,0583019² / 251) x √252 = 0,927356
+        assert portfolio["annualizedVolatility"] == pytest.approx(0.927356, abs=1e-6)
+        # Deux points seulement : β = (6 % + 5,660377 %) / (10 % + 9,090909 %) = 0,610782
+        assert portfolio["beta"] == pytest.approx(0.610782, abs=1e-6)
+
+    def test_the_three_var_methods_with_95_percent_and_one_day(
+        self, engine_api: TestClient
+    ) -> None:
+        body = report(engine_api, "USD", "0", KO=("60", "6000"), AIR=("20", "4000"))
+
+        losses = {line["method"]: line for line in body["portfolio"]["losses"]}
+        assert set(losses) == {"HISTORICAL", "PARAMETRIC", "MONTE_CARLO"}
+        # Historique : 13 pires journées sur 252 (⌈12,6⌉), toutes à -5,660377 % de 10 000 USD
+        assert losses["HISTORICAL"]["valueAtRisk"] == pytest.approx(566.0377, abs=1e-3)
+        assert losses["HISTORICAL"]["expectedShortfall"] == pytest.approx(566.0377, abs=1e-3)
+        for line in losses.values():
+            assert line["valueAtRisk"] > 0
+            assert line["expectedShortfall"] >= line["valueAtRisk"]
+        assert body["simulations"] == 10_000
+
+    def test_positions_exposure_and_correlations(self, engine_api: TestClient) -> None:
+        body = report(engine_api, "USD", "0", KO=("60", "6000"), AIR=("20", "4000"))
+
+        exposure = body["exposure"]
+        assert exposure["totalValue"] == 10_000
+        assert exposure["grossExposure"] == pytest.approx(1.0)
+        assert exposure["herfindahlIndex"] == pytest.approx(0.52)  # 0,6² + 0,4²
+        positions = {position["symbol"]: position for position in body["positions"]}
+        assert positions["KO"]["weight"] == pytest.approx(0.6)
+        assert positions["KO"]["beta"] == pytest.approx(1.0)  # mêmes mouvements que l'indice
+        assert positions["AIR"]["annualizedVolatility"] == 0.0  # cours et taux constants
+        assert body["correlations"]["symbols"] == ["KO", "AIR"]
+        assert body["correlations"]["matrix"] == [[1.0, None], [None, None]]
+        assert body["benchmark"] == {
+            "symbol": "SPX",
+            "name": body["benchmark"]["name"],
+            "isClosestAvailable": False,
+        }
+        assert body["hasSyntheticHistory"] is True
+        assert "SYNTHETIC" in [source["code"] for source in body["sources"]]
+
+    def test_the_risk_free_rate_is_the_policy_rate_of_the_currency(
+        self, engine_api: TestClient, database_engine: Engine
+    ) -> None:
+        with database_engine.connect() as connection:
+            latest = connection.execute(
+                text(
+                    "SELECT value FROM macro_indicators WHERE zone = 'US' AND kind = 'POLICY_RATE'"
+                    " ORDER BY period_end DESC LIMIT 1"
+                )
+            ).scalar_one()
+
+        body = report(engine_api, "USD", "0", KO=("60", "6000"))
+
+        assert body["riskFreeRate"]["zone"] == "US"
+        assert body["riskFreeRate"]["rate"] == pytest.approx(float(latest))
+        # La source du taux est citée avec les autres, nom et licence compris
+        cited = {source["code"]: source for source in body["sources"]}
+        assert cited[body["riskFreeRate"]["source"]]["licence"]
+
+
+class TestCurrencies:
+    def test_a_yen_stock_moves_in_dollars_with_the_exchange_rate(
+        self, engine_api: TestClient
+    ) -> None:
+        # Toyota reste à 3 000 JPY ; 1 USD = 150 puis 165 JPY : en dollars, -9,090909 % puis +10 %
+        # écarts ±0,0954545 → √(252 x 0,0954545² / 251) x √252 = 1,518309
+        in_dollars = report(engine_api, "USD", "0", **{"7203": ("100", "2000")})
+        in_yen = report(engine_api, "JPY", "0", **{"7203": ("100", "300000")})
+
+        assert in_dollars["positions"][0]["annualizedVolatility"] == pytest.approx(
+            1.518309, abs=1e-6
+        )
+        assert in_yen["positions"][0]["annualizedVolatility"] == 0.0
+        assert in_yen["benchmark"]["symbol"] == "SPX"
+        assert in_yen["benchmark"]["isClosestAvailable"] is True
+
+    def test_a_euro_portfolio_is_measured_against_the_euro_stoxx_50(
+        self, engine_api: TestClient
+    ) -> None:
+        body = report(engine_api, "EUR", "1000", AIR=("20", "4000"))
+
+        assert body["positions"][0]["annualizedVolatility"] == 0.0  # 200 EUR chaque jour
+        assert body["benchmark"]["symbol"] == "SX5E"
+        assert body["benchmark"]["isClosestAvailable"] is False
+
+    def test_a_pound_portfolio_uses_the_closest_index(self, engine_api: TestClient) -> None:
+        body = report(engine_api, "GBP", "1000")
+
+        assert body["benchmark"] == {
+            "symbol": "SX5E",
+            "name": body["benchmark"]["name"],
+            "isClosestAvailable": True,
+        }
+
+
+class TestPartialReports:
+    def test_cash_only_has_no_position_and_no_concentration(self, engine_api: TestClient) -> None:
+        body = report(engine_api, "USD", "5000")
+
+        assert body["status"] == "NO_POSITION"
+        assert body["portfolio"] is None
+        assert body["exposure"]["grossExposure"] == 0.0
+        assert body["exposure"]["herfindahlIndex"] is None
+
+    def test_a_short_history_is_said_rather_than_guessed(self, engine_api: TestClient) -> None:
+        body = report(engine_api, "USD", "0", JPM=("10", "3000"))
+
+        assert body["status"] == "HISTORY_TOO_SHORT"
+        assert body["observations"] == 29
+        assert body["portfolio"] is None
+        assert body["positions"][0]["weight"] == 1.0
+        assert body["positions"][0]["annualizedVolatility"] is None
+
+    def test_a_bond_shows_its_duration_and_rate_sensitivity(self, engine_api: TestClient) -> None:
+        body = report(engine_api, "USD", "0", **{"UST-2031": ("100", "9850")})
+
+        bond = body["positions"][0]["bond"]
+        assert 4 < bond["modifiedDuration"] < bond["macaulayDuration"] < 5
+        assert bond["dv01"] == pytest.approx(bond["modifiedDuration"] * 9850 * 0.0001)
+        assert bond["rateShockLoss"] == pytest.approx(bond["dv01"] * 100)
+        assert body["bonds"]["modifiedDuration"] == pytest.approx(bond["modifiedDuration"])
+
+
+class TestAccess:
+    def test_the_route_needs_the_service_token(self, engine_api: TestClient) -> None:
+        response = engine_api.post(REPORT, json={"referenceCurrency": "USD", "cash": "0"})
+        assert response.status_code == 401
+
+    def test_an_unknown_instrument_is_refused(self, engine_api: TestClient) -> None:
+        response = engine_api.post(
+            REPORT,
+            json={
+                "referenceCurrency": "USD",
+                "cash": "0",
+                "holdings": [{"symbol": "NOPE", "quantity": "1", "value": "10"}],
+            },
+            headers=INTERNAL,
+        )
+        assert response.status_code == 404
+        assert response.json()["code"] == "INSTRUMENT_NOT_FOUND"

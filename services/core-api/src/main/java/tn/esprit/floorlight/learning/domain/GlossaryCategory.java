@@ -4,6 +4,7 @@ package tn.esprit.floorlight.learning.domain;
 public enum GlossaryCategory {
     MARKETS,
     TRADING,
+    RISK,
     TECHNICAL_ANALYSIS,
     FUNDAMENTAL_ANALYSIS,
     BONDS,

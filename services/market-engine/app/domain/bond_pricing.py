@@ -124,6 +124,20 @@ def clean_price(
     )
 
 
+def remaining_flows(bond: FixedRateBond, settlement: date) -> list[tuple[float, float]]:
+    """Flux encore à recevoir : (années jusqu'au paiement, montant), coupon et remboursement."""
+    flows = [
+        (
+            year_fraction(settlement, payment_date),
+            bond.coupon_amount + (bond.face_value if payment_date == bond.maturity else 0.0),
+        )
+        for payment_date in coupon_dates_after(bond, settlement)
+    ]
+    if not flows:
+        raise ValueError("obligation échue : plus aucun flux à recevoir")
+    return flows
+
+
 # Bornes de recherche du rendement actuariel : de -50 % à +100 % par an couvrent tous les prix
 # réalistes ; la recherche s'arrête quand l'intervalle est plus petit que 10⁻¹² (F-ANA-11).
 YIELD_SEARCH_LOW = -0.5
@@ -140,15 +154,7 @@ def yield_to_maturity(bond: FixedRateBond, settlement: date, clean: float) -> fl
     C'est le rendement par an d'un achat à ce prix gardé jusqu'à l'échéance, coupons réinvestis
     au même taux. Recherche par dichotomie : le prix baisse quand le taux monte.
     """
-    flows = [
-        (
-            year_fraction(settlement, payment_date),
-            bond.coupon_amount + (bond.face_value if payment_date == bond.maturity else 0.0),
-        )
-        for payment_date in coupon_dates_after(bond, settlement)
-    ]
-    if not flows:
-        raise ValueError("obligation échue : plus aucun flux à recevoir")
+    flows = remaining_flows(bond, settlement)
     target = clean + accrued_interest(bond, settlement)
 
     def price_at(rate: float) -> float:
@@ -166,3 +172,18 @@ def yield_to_maturity(bond: FixedRateBond, settlement: date, clean: float) -> fl
         if high - low < YIELD_TOLERANCE:
             break
     return round((low + high) / 2, YIELD_DECIMALS)
+
+
+def macaulay_duration(bond: FixedRateBond, settlement: date, annual_yield: float) -> float:
+    """Duration de Macaulay (F-RSK-10) : date moyenne des flux restants, en années, chaque flux
+    pesant sa valeur actuelle au rendement actuariel : D = Σ t·F·(1+y)^(-t) / Σ F·(1+y)^(-t)."""
+    flows = remaining_flows(bond, settlement)
+    present_values = [(time, amount * math.pow(1 + annual_yield, -time)) for time, amount in flows]
+    price = sum(value for _, value in present_values)
+    return sum(time * value for time, value in present_values) / price
+
+
+def modified_duration(bond: FixedRateBond, settlement: date, annual_yield: float) -> float:
+    """Duration modifiée : D / (1 + y). Le prix baisse d'environ D_mod % quand le taux monte d'un
+    point (sensibilité aux taux, F-RSK-10)."""
+    return macaulay_duration(bond, settlement, annual_yield) / (1 + annual_yield)

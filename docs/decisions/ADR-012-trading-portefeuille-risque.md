@@ -1,6 +1,6 @@
 # ADR-012 — Trading, portefeuilles et risque (Phase 4)
 
-- **Statut :** accepté le 28/10/2026 (décisions D1 à D5 : utilisateur ; D6 à D12 : choix techniques en autonomie). Complété tranche par tranche.
+- **Statut :** accepté le 28/10/2026 (décisions D1 à D5 : utilisateur ; D6 à D13 : choix techniques en autonomie). Complété tranche par tranche.
 - **Exigences :** OBJ-02, OBJ-04, OBJ-06, TRD-01 à TRD-05, RSK-01 à RSK-04, UI-02 à UI-05, UI-08, NFR-01, SEC-04
 - **Documents liés :** [ADR-002](ADR-002-architecture.md) D6, D7 ; [ADR-009](ADR-009-catalogue-elargi-et-calendriers.md) ; [ADR-010](ADR-010-sources-temps-reel.md) ; `docs/formules.md`
 
@@ -93,3 +93,14 @@ Chaque écran de la Phase 4 suit l'étape A : vocabulaire simple, bulle « C'est
 - **Audit** : protection posée ou modifiée, retirée, déclenchée (SEC-07).
 - **Preuves** : le déclenchement est prouvé par des tests d'intégration qui publient des cours choisis (`ProtectionsIntegrationTest`) ; le parcours réel pose des seuils lointains (prix réels non pilotables) et vérifie pose, affichage, modification et retrait.
 - Écarté : un ordre stop en attente par seuil (ordres liés « OCO » à annuler entre eux, plus difficile à expliquer et à garder cohérent quand la position change) ; vendre au prix du seuil (irréaliste : un écart de cours passe sous le seuil).
+
+### D13 — Indicateurs de risque : calculés par market-engine, demandés par core-api
+
+- **Où** : les formules (F-RSK-01 à F-RSK-10) sont en Python dans market-engine (`domain/risk_metrics.py`, `value_at_risk.py`, `portfolio_history.py`, duration dans `bond_pricing.py`), à côté de l'historique des cours, des taux de change, des indices, des taux directeurs et de la courbe des obligations ; NumPy pour les matrices et le tirage Monte Carlo. Le backtesting (Phase 5, même service) réutilisera Sharpe, Sortino et drawdown tels quels.
+- **Calcul pur, sans état** : `POST /internal/v1/risk/report` (jeton de service, absent de l'OpenAPI public) reçoit une composition — devise, liquidités, et pour chaque position sa quantité et sa **valeur du moment calculée par core-api** (D11) — et rend le rapport. La même route servira à la vue « avant / après » d'un ordre (RSK-01, RSK-04, tranche C6) avec une composition hypothétique.
+- **core-api, module `risk`** : `GET /api/v1/portfolios/{id}/risk` (permission `portfolio:manage`) lit la composition par une API publique du module `portfolio` (`PortfolioHoldings`), appelle market-engine (délais, nouvelle tentative, disjoncteur, comme D9) et arrondit les montants aux décimales de la devise (au plus proche pair) ; sans market-engine : 503 « Le calcul du risque est indisponible pour le moment ».
+- **Méthode** : simulation historique de la composition d'aujourd'hui sur les 252 derniers rendements communs (au moins 60, sinon « historique trop court » et aucun chiffre inventé) ; VaR et ES à 95 % et 1 jour par trois méthodes ; Monte Carlo de 10 000 tirages à graine fixe (même résultat à chaque calcul) ; indice de référence de D3 ; taux sans risque = taux directeur de la devise (aucun pour le dinar : 0 %, dit à l'écran).
+- **Honnêteté des données** : sources de l'historique et du taux citées avec leur licence ; badge « Synthétique » dès qu'une série l'est, badge du mode du moteur.
+- **Contrat à plat** : pas d'objet imbriqué facultatif (le client généré reste simple) ; corrélations en paires, chaque coefficient facultatif (série sans variation).
+- **Temps de réponse** mesuré sur la plateforme réelle : 78 à 102 ms par la passerelle (NFR-01 : < 300 ms).
+- Écarté : calcul en Java dans core-api (l'historique est chez market-engine ; Cholesky et quantiles réécrits à la main) ; job asynchrone (calcul de moins de 100 ms) ; recalcul à chaque cotation (relu après chaque ordre et à l'ouverture de l'écran).
