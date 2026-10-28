@@ -20,12 +20,10 @@ const AUDIT_POLL_INTERVAL_MS = 2_500;
  */
 test.describe("paramètres de simulation sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
-  // Les deux parcours changent le même moteur : l'un après l'autre
+  // Ces parcours changent le même moteur et lisent son journal : l'un après l'autre
   test.describe.configure({ mode: "serial" });
 
-  test("l'administrateur rejoue l'historique, passe en Simulé puis en Réel différé, audité", async ({
-    page,
-  }, testInfo) => {
+  test("l'écran des paramètres de simulation respecte WCAG 2.2 AA", async ({ page }) => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, "admin@floorlight.test");
 
@@ -33,10 +31,23 @@ test.describe("paramètres de simulation sur la plateforme démarrée", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Quelles données font bouger les marchés ?" }),
     ).toBeVisible();
-    await expect(page.getByRole("radio", { name: /Réel différé/ })).toBeEnabled();
-    const wasRealDelayed = await page.getByRole("radio", { name: /Réel différé/ }).isChecked();
+    await expect(
+      page.getByRole("table", { name: "Coûts d'exécution par classe d'actifs" }),
+    ).toBeVisible();
     const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("l'administrateur rejoue l'historique, passe en Simulé puis en Réel différé", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "admin@floorlight.test");
+
+    await page.goto("/admin/simulation-settings");
+    await expect(page.getByRole("radio", { name: /Réel différé/ })).toBeEnabled();
+    const wasRealDelayed = await page.getByRole("radio", { name: /Réel différé/ }).isChecked();
 
     // Rejeu historique à la vitesse maximale, depuis la première date proposée
     await page.getByRole("radio", { name: /Rejeu historique/ }).check();
@@ -95,9 +106,27 @@ test.describe("paramètres de simulation sur la plateforme démarrée", () => {
     });
     await expect(providers).toHaveCount(0);
 
-    // Les quatre changements sont dans le journal d'audit chaîné (livrés par market-engine). On ne
-    // recharge qu'une page entièrement chargée : interrompre le renouvellement de la session
-    // ferait présenter deux fois le même jeton, ce que la rotation stricte refuse (ADR-005 §1).
+    // Le mode d'origine est rétabli : les autres parcours trouvent la plateforme comme avant
+    if (wasRealDelayed) {
+      await page.getByRole("radio", { name: /Réel différé/ }).check();
+      await page.getByRole("button", { name: "Appliquer" }).click();
+      await expect(clock.getByText(/^(Réel différé|Simulé \(repli\))$/)).toBeVisible({
+        timeout: MODE_SWITCH_TIMEOUT_MS,
+      });
+    }
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("chaque changement de mode est inscrit au journal d'audit chaîné", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "admin@floorlight.test");
+
+    // Les quatre changements du parcours précédent sont dans le journal d'audit chaîné (livrés par
+    // market-engine). On ne recharge qu'une page entièrement chargée : interrompre le
+    // renouvellement de la session ferait présenter deux fois le même jeton, ce que la rotation
+    // stricte refuse (ADR-005 §1).
     const auditHeading = page.getByRole("heading", { level: 1, name: "Journal d'audit" });
     const auditTable = page.getByRole("table").first();
     await page.goto("/admin/audit-log");
@@ -116,18 +145,6 @@ test.describe("paramètres de simulation sur la plateforme démarrée", () => {
       )
       .toBeGreaterThanOrEqual(4);
     await page.screenshot({ path: testInfo.outputPath("journal-audit.png"), fullPage: true });
-
-    // Le mode d'origine est rétabli : les autres parcours trouvent la plateforme comme avant
-    if (wasRealDelayed) {
-      await page.goto("/admin/simulation-settings");
-      await page.getByRole("radio", { name: /Réel différé/ }).check();
-      await page.getByRole("button", { name: "Appliquer" }).click();
-      await expect(
-        page
-          .getByRole("group", { name: "Horloge de séance" })
-          .getByText(/^(Réel différé|Simulé \(repli\))$/),
-      ).toBeVisible({ timeout: MODE_SWITCH_TIMEOUT_MS });
-    }
     expect(consoleProblems).toEqual([]);
   });
 

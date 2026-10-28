@@ -43,10 +43,22 @@ Décisions de l'utilisateur (ADR-012 D1 à D5) : pas de vente à découvert ni d
 - Un second exécuteur de tâches rendait ambigu celui de l'envoi des e-mails : déclaré `defaultCandidate = false`, injecté seulement par son nom.
 - Tests : le modèle scripté était partagé et une évaluation en arrière-plan d'un test prenait les réponses d'un autre ; réponses rangées par instrument, et suppression du délai minimal entre deux évaluations (la file regroupe déjà les prix).
 - Captures : symbole mis en minuscules dans le libellé des frais, prix sans les décimales du pas (« 191,6 ») et menu des instruments vide pendant le chargement du catalogue : corrigés et vérifiés sur de nouvelles captures.
+- CI de la tranche C2 (run 40716284103) : le parcours réel « paramètres de simulation » a dépassé de peu son délai de 30 s (toutes ses vérifications passaient ; la page, plus longue avec les coûts d'exécution, rallonge l'analyse d'accessibilité et les captures). Découpé en trois tests successifs — accessibilité, changements de mode, journal d'audit — sans rien retirer ni allonger le délai.
+
+### Fait — tranche C3 : positions et répartition (UI-03, UI-04, OBJ-04)
+
+- **core-api** : `GET /api/v1/portfolios/{id}/positions?status=OPEN|CLOSED` (dernier cours, heure et source ; P&L latent en montant et en %, F-TRD-11 ; positions fermées avec prix de sortie, P&L réalisé, motif) ; `GET /api/v1/portfolios/{id}/allocation` (par classe d'actifs, liquidités comprises, et par devise d'exposition, F-TRD-10).
+- **Interface** : page d'un portefeuille avec la carte « Positions » (onglets Ouvertes / Fermées, durée de détention) et la carte « Répartition » (une barre par part, valeur et pourcentage écrits, liquidités en gris) ; valeur relue à chaque cours reçu pour un instrument détenu, au plus toutes les 2 s (ADR-012 D11).
+- **Documents** : ADR-012 D11, `docs/formules.md` (F-TRD-10, F-TRD-11), matrice (UI-03 et OBJ-04 ✅, UI-04 en cours : stop-loss et take-profit en C4), captures `etape-c3-*.png`.
+- **Vérifié** : `PositionsApiIntegrationTest` (4, dont la répartition calculée à la main), `PortfolioPage.test.tsx` (positions, onglet des fermées, répartition, relecture sur un nouveau cours), parcours réel `positions.spec.ts` (EUR/USD et Coca-Cola achetés, Coca-Cola revendue), accessibilité WCAG 2.2 AA ; console propre.
+
+### Problèmes rencontrés et corrigés (C3)
+
+- La capture montrait une position EUR/USD comptée en dollars dans la répartition par devise : une paire expose à sa devise de base. Corrigé, avec le test calculé à la main mis à jour (USD 78 %, EUR 22 %).
 
 ### Prochaine étape
 
-Tranche C3 : positions et P&L à l'écran (UI-04 : onglets ouvertes et fermées, P&L latent en direct ; UI-03 : répartition par classe d'actifs et par devise).
+Tranche C4 : stop-loss, take-profit et stop suiveur, attachés à une position ou à un ordre, déclenchés automatiquement (RSK-03, TRD-03).
 
 ---
 
