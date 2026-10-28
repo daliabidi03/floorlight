@@ -22,7 +22,7 @@
 
 ## Modèle de fiche
 
-Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (domaines : `MKT` marché, `TRD` trading, `RSK` risque, `STR` stratégies, `OPT` options, `AI` IA, `ST` stress testing, `ACT` actuariat).
+Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (domaines : `MKT` marché, `ANA` analyse technique, `MAC` macroéconomie, `TRD` trading, `RSK` risque, `STR` stratégies, `OPT` options, `AI` IA, `ST` stress testing, `ACT` actuariat).
 
 ```markdown
 ### F-XXX-00 — Nom de la formule
@@ -80,6 +80,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ANA-03 | MACD, signal et histogramme | ANA-01 | `indicators.py::macd` | `TestMacd` | ✅ |
 | F-ANA-04 | Bandes de Bollinger | ANA-01 | `indicators.py::bollinger` | `TestBollinger` | ✅ |
 | F-ANA-05 | Étendue vraie et ATR de Wilder | ANA-01 | `indicators.py::true_ranges`, `atr` | `TestAverageTrueRange` | ✅ |
+| F-MAC-01 | Indicateur macroéconomique : taux décimal et écart avec le chiffre précédent | UI-06, ANA-02 | `macro.py::rate_from_percent`, `MacroReading.change` ; interface `macro.ts::formatPointChange`, `macroTrend` | `test_macro.py`, `macro.test.ts` | ✅ |
 
 ---
 
@@ -363,6 +364,25 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
 - **Exemple calculé à la main (n = 3) :** $H = 11, 12, 13, 12{,}5, 14$ ; $L = 9, 10, 11, 10{,}5, 11$ ; $C = 10, 11, 12, 11, 13$ → $TR = 2, 2, 2, 2, 3$ (dernier jour : $\max(3, |14-11|, |11-11|) = 3$) ; ATR **2** ; **2** ; $(2 \times 2 + 3)/3 = $ **2,3333**.
 - **Source :** J. W. Wilder, 1978.
 - **Test :** `TestAverageTrueRange`
+
+## Macroéconomie (F-MAC)
+
+### F-MAC-01 — Indicateur macroéconomique : taux décimal et écart avec le chiffre précédent
+
+- **Exigences :** UI-06 (indicateurs macroéconomiques), ANA-02 (devises : taux directeurs et inflation des deux pays).
+- **Définition :** les sources publient un pourcentage $p$ ; le code garde le taux décimal $x = p / 100$, arrondi à 8 décimales (6 en pourcentage, la précision des sources). L'écart avec le chiffre de la période précédente est
+  $$ \Delta = x_t - x_{t-1} $$
+  arrondi à 8 décimales. À l'écran, $\Delta \times 100$ s'écrit en **points de pourcentage** (« pt »), au centième pour un taux directeur, au dixième sinon. Un écart qui s'affiche $0{,}0$ est « stable » (flèche horizontale).
+- **Pourquoi des points et pas un pourcentage ?** Un taux qui passe de 3,625 % à 3,875 % monte de **0,25 point**, mais de $0{,}25 / 3{,}625 = 6{,}9\,\%$ en variation relative : deux nombres très différents. Les banques centrales et la presse financière parlent en points.
+- **Exemple calculé à la main :**
+  - taux directeur américain (BRI, fin août et fin septembre 2026) : $x_{t-1} = 3{,}625 / 100 = 0{,}03625$ ; $x_t = 0{,}03875$ ; $\Delta = 0{,}0025$, affiché **+0,25 pt** ;
+  - inflation de la zone euro (juillet et août 2026) : $0{,}03248577 - 0{,}02942874 = 0{,}00305703$, affiché **+0,3 pt** (et non $0{,}0030570300000000006$ : l'arrondi retire le bruit de la virgule flottante) ;
+  - chômage suisse (T1 et T2 2026) : $0{,}05032409 - 0{,}05066556 = -0{,}00034147$, soit $-0{,}034$ point, affiché **0,0 pt**, tendance stable ;
+  - taux négatif : $-0{,}75\,\%$ (taux directeur suisse de 2015 à 2022) → $-0{,}0075$.
+- **Source :** définitions des séries de la BRI (`WS_CBPOL`, `WS_LONG_CPI`), de l'OCDE et de la BCE (ADR-007 D14).
+- **Implémentation :** `services/market-engine/app/domain/macro.py::rate_from_percent`, `MacroReading.change` ; `apps/web/src/features/markets/utils/macro.ts::formatPointChange`, `macroTrend`.
+- **Tests :** `tests/domain/test_macro.py` (`test_a_published_percentage_becomes_a_decimal_rate`, `test_the_change_is_the_difference_of_the_rates`, `test_a_change_is_rounded_like_the_stored_values`) ; `macro.test.ts` (« écrit l'écart décimal en points de pourcentage »).
+- **Affichage :** carte « Indicateurs macroéconomiques » de la page Marchés (badge « Statistique officielle »).
 
 ## Trading (F-TRD)
 

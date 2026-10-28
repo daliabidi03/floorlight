@@ -1909,6 +1909,191 @@
           }
         }
       }
+    },
+    "/api/v1/market/macro-indicators": {
+      "get": {
+        "tags": [
+          "Macroéconomie"
+        ],
+        "summary": "Derniers chiffres macroéconomiques des zones des devises, avec leurs sources",
+        "operationId": "getMacroIndicators",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MacroIndicatorsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2419,6 +2604,15 @@
         ],
         "title": "FieldError"
       },
+      "Frequency": {
+        "type": "string",
+        "enum": [
+          "M",
+          "Q",
+          "A"
+        ],
+        "title": "Frequency"
+      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -2790,6 +2984,148 @@
         ],
         "title": "InstrumentSummary"
       },
+      "MacroFigureResponse": {
+        "properties": {
+          "period": {
+            "type": "string",
+            "title": "Period",
+            "description": "Période publiée : mois (2026-09), trimestre (2026-Q2) ou année (2025)",
+            "examples": [
+              "2026-09"
+            ]
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date",
+            "title": "Periodend",
+            "description": "Dernier jour de la période"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value",
+            "description": "Taux décimal : 0.03875 = 3,875 % (docs/formules.md, conventions)",
+            "examples": [
+              0.03875
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "period",
+          "periodEnd",
+          "value"
+        ],
+        "title": "MacroFigureResponse"
+      },
+      "MacroIndicatorKind": {
+        "type": "string",
+        "enum": [
+          "POLICY_RATE",
+          "INFLATION",
+          "UNEMPLOYMENT",
+          "GDP_GROWTH"
+        ],
+        "title": "MacroIndicatorKind"
+      },
+      "MacroIndicatorResponse": {
+        "properties": {
+          "zone": {
+            "$ref": "#/components/schemas/Zone",
+            "description": "Zone économique : US, EA (zone euro), GB, JP, CH"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "description": "Devise de la zone",
+            "examples": [
+              "USD"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/MacroIndicatorKind"
+          },
+          "frequency": {
+            "$ref": "#/components/schemas/Frequency",
+            "description": "M : mensuel, Q : trimestriel, A : annuel"
+          },
+          "latest": {
+            "$ref": "#/components/schemas/MacroFigureResponse",
+            "description": "Dernier chiffre publié"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroFigureResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Chiffre de la période précédente"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Change",
+            "description": "Écart avec le chiffre précédent, décimal (F-MAC-01) : 0.0025 = +0,25 point",
+            "examples": [
+              0.0025
+            ]
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "Code de la source (voir `sources`)",
+            "examples": [
+              "BIS_STATISTICS"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "zone",
+          "currency",
+          "kind",
+          "frequency",
+          "latest",
+          "previous",
+          "change",
+          "source"
+        ],
+        "title": "MacroIndicatorResponse"
+      },
+      "MacroIndicatorsResponse": {
+        "properties": {
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/MacroIndicatorResponse"
+            },
+            "type": "array",
+            "title": "Indicators",
+            "description": "Une ligne par zone et indicateur, dans l'ordre des zones puis des indicateurs"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DataSourceResponse"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "Sources citées, avec leur licence et leur date de récupération"
+          }
+        },
+        "type": "object",
+        "required": [
+          "indicators",
+          "sources"
+        ],
+        "title": "MacroIndicatorsResponse"
+      },
       "MarketMode": {
         "type": "string",
         "enum": [
@@ -3102,6 +3438,17 @@
           "errors"
         ],
         "title": "ValidationProblem"
+      },
+      "Zone": {
+        "type": "string",
+        "enum": [
+          "US",
+          "EA",
+          "GB",
+          "JP",
+          "CH"
+        ],
+        "title": "Zone"
       }
     },
     "securitySchemes": {

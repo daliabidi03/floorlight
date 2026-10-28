@@ -7,7 +7,8 @@ const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 /**
  * Tranche 1 de la Phase 3 sur la plateforme réelle (task up, task seed) : catalogue des
- * instruments, places de cotation, recherche Ctrl+K et fiche actif (TRD-01, OBJ-02, UI-06).
+ * instruments, places de cotation, recherche Ctrl+K et fiche actif (TRD-01, OBJ-02, UI-06) ;
+ * puis graphiques (UI-07, ANA-01) et indicateurs macroéconomiques (UI-06, tranche 5).
  */
 test.describe("marchés sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
@@ -131,6 +132,42 @@ test.describe("marchés sur la plateforme démarrée", () => {
       ),
     ).toBeVisible();
 
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("un trader lit les indicateurs macroéconomiques, leur tendance et leurs sources", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "trader@floorlight.test");
+
+    await page.goto("/markets");
+    const card = page.getByRole("region", { name: "Indicateurs macroéconomiques" });
+    const table = card.getByRole("table", { name: "Derniers chiffres macroéconomiques par zone" });
+    // UI-06 : taux directeurs, inflation, chômage et PIB des 5 zones des devises cotées
+    for (const zone of ["États-Unis", "Zone euro", "Royaume-Uni", "Japon", "Suisse"]) {
+      const row = table
+        .getByRole("row")
+        .filter({ has: page.getByRole("rowheader", { name: zone }) });
+      await expect(row.getByRole("cell")).toHaveCount(4);
+      await expect(row).toContainText(/\d+,\d+\s%/);
+    }
+    await expect(card.getByText("Statistique officielle")).toBeVisible();
+    // Ligne « À retenir » calculée à partir des taux directeurs du dernier mois publié
+    await expect(card.getByText(/^À retenir : En \p{L}+ \d{4}, .*taux directeur/u)).toBeVisible();
+    // Source et date de mise à jour de chaque chiffre
+    const sources = card.getByRole("list", { name: "Sources des données" });
+    await expect(sources).toContainText("Banque des règlements internationaux");
+    await expect(sources).toContainText("OCDE");
+    await expect(sources).toContainText("Banque centrale européenne");
+    await expect(sources).toContainText(/récupéré le \d{2}\/\d{2}\/\d{4}/);
+    await card.getByRole("button", { name: "C'est quoi : Inflation sur un an ?" }).click();
+    await expect(page.getByText(/Hausse des prix à la consommation/)).toBeVisible();
+    await page.keyboard.press("Escape");
+
+    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(results.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    await card.screenshot({ path: testInfo.outputPath("indicateurs-macro.png") });
     expect(consoleProblems).toEqual([]);
   });
 

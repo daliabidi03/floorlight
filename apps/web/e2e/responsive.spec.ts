@@ -27,6 +27,14 @@ const PAGES = [
   "/about",
 ];
 
+/**
+ * Tableaux chargés après le titre, attendus avant de mesurer : un contenu arrivé après coup peut
+ * élargir la page (constaté : textes pour lecteurs d'écran du tableau macroéconomique).
+ */
+const TABLES_LOADED_AFTER_TITLE: Record<string, string> = {
+  "/markets": "Derniers chiffres macroéconomiques par zone",
+};
+
 for (const viewport of VIEWPORTS) {
   test.describe(`affichage ${viewport.name} (${viewport.width} px)`, () => {
     test.use({ viewport: { width: viewport.width, height: viewport.height } });
@@ -39,6 +47,10 @@ for (const viewport of VIEWPORTS) {
         }
         await page.goto(path);
         await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+        const loadedTable = TABLES_LOADED_AFTER_TITLE[path];
+        if (loadedTable !== undefined) {
+          await expect(page.getByRole("table", { name: loadedTable })).toBeVisible();
+        }
 
         const overflow = await page.evaluate(
           () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

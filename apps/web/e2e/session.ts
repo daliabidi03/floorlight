@@ -157,7 +157,55 @@ const INTERFACE_CANDLES = {
   ],
 };
 
+/** Dernier jour d'une période « 2026-09 » ou « 2026-Q2 », comme le renvoie l'API. */
+function periodEnd(period: string): string {
+  const quarter = /^(\d{4})-Q([1-4])$/.exec(period);
+  const [year, month] =
+    quarter === null ? period.split("-").map(Number) : [Number(quarter[1]), Number(quarter[2]) * 3];
+  return new Date(Date.UTC(year ?? 0, month ?? 0, 0)).toISOString().slice(0, 10);
+}
+
+/** Deux zones de l'instantané macroéconomique du 28/10/2026 (migration 0006 du moteur). */
+const INTERFACE_MACRO = {
+  indicators: [
+    ["US", "USD", "POLICY_RATE", "2026-09", 3.875, "2026-08", 3.625, "BIS_STATISTICS"],
+    ["US", "USD", "INFLATION", "2026-08", 3.396548, "2026-07", 3.364825, "BIS_STATISTICS"],
+    ["US", "USD", "UNEMPLOYMENT", "2026-09", 4.2, "2026-08", 4.1, "OECD_DATA"],
+    ["US", "USD", "GDP_GROWTH", "2026-Q2", 2.191575, "2026-Q1", 2.639173, "OECD_DATA"],
+    ["EA", "EUR", "POLICY_RATE", "2026-09", 2.5, "2026-08", 2.25, "BIS_STATISTICS"],
+    ["EA", "EUR", "INFLATION", "2026-08", 3.248577, "2026-07", 2.942874, "BIS_STATISTICS"],
+    ["EA", "EUR", "UNEMPLOYMENT", "2026-08", 6.5, "2026-07", 6.5, "ECB_DATA"],
+    ["EA", "EUR", "GDP_GROWTH", "2026-Q1", 0.488933, "2025-Q4", 1.065884, "ECB_DATA"],
+  ].map(([zone, currency, kind, period, percent, previousPeriod, previousPercent, source]) => ({
+    zone,
+    currency,
+    kind,
+    frequency: String(period).includes("-Q") ? "Q" : "M",
+    // Publiés en % ; l'API donne des taux décimaux arrondis à 8 décimales
+    latest: { period, periodEnd: periodEnd(String(period)), value: Number(percent) / 100 },
+    previous: {
+      period: previousPeriod,
+      periodEnd: periodEnd(String(previousPeriod)),
+      value: Number(previousPercent) / 100,
+    },
+    change: Math.round((Number(percent) - Number(previousPercent)) * 1e6) / 1e8,
+    source,
+  })),
+  sources: [
+    {
+      code: "BIS_STATISTICS",
+      name: "Banque des règlements internationaux (BRI), taux directeurs et prix à la consommation",
+      url: "https://data.bis.org",
+      licence: "Réutilisation libre en citant la BRI comme source",
+      retrievedAt: "2026-10-28T01:00:00Z",
+    },
+  ],
+};
+
 async function mockMarketData(page: Page): Promise<void> {
+  await page.route("**/api/v1/market/macro-indicators", (route) =>
+    route.fulfill({ json: INTERFACE_MACRO }),
+  );
   await page.route("**/api/v1/market/markets", (route) =>
     route.fulfill({ json: INTERFACE_MARKETS }),
   );

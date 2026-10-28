@@ -1,7 +1,15 @@
-import { Calculator, Clock, Database, FlaskConical, History, Sparkles } from "lucide-react";
+import {
+  Calculator,
+  Clock,
+  Database,
+  FlaskConical,
+  History,
+  Landmark,
+  Sparkles,
+} from "lucide-react";
 
 export type DataKind =
-  "simulated" | "synthetic" | "replay" | "real-delayed" | "historical" | "computed";
+  "simulated" | "synthetic" | "replay" | "real-delayed" | "historical" | "computed" | "official";
 
 const LABELS: Record<DataKind, { label: string; title: string; Icon: typeof Clock }> = {
   simulated: {
@@ -33,6 +41,12 @@ const LABELS: Record<DataKind, { label: string; title: string; Icon: typeof Cloc
     label: "Calculé",
     title: "Prix calculé par un modèle à partir de données réelles (courbe des taux du jour).",
     Icon: Calculator,
+  },
+  official: {
+    label: "Statistique officielle",
+    title:
+      "Chiffre publié par une banque centrale ou un organisme international ; la source et la date de récupération sont citées.",
+    Icon: Landmark,
   },
 };
 

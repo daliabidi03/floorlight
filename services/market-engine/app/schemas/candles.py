@@ -54,11 +54,11 @@ def to_candles_response(chart: ChartCandles) -> CandlesResponse:
             )
             for item in chart.candles
         ],
-        sources=[_to_source_response(source) for source in chart.sources],
+        sources=[to_source_response(source) for source in chart.sources],
     )
 
 
-def _to_source_response(source: DataSource) -> DataSourceResponse:
+def to_source_response(source: DataSource) -> DataSourceResponse:
     return DataSourceResponse(
         code=source.code,
         name=source.name,

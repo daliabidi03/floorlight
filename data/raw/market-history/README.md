@@ -1,4 +1,4 @@
-# Historique de marché réel (ANA-03)
+# Historique de marché réel (ANA-03) et indicateurs macroéconomiques (UI-06)
 
 Fichiers bruts téléchargés par `task data:download`, puis importés par `task data:import` (plateforme démarrée). **Ils ne sont jamais versionnés** (`.gitignore`) : chaque poste les télécharge lui-même. Décision : [ADR-007 D9](../../../docs/decisions/ADR-007-marches-et-donnees.md).
 
@@ -11,9 +11,14 @@ Sans ces fichiers, la plateforme fonctionne avec un **historique synthétique** 
 | `yahoo/<SYMBOLE>.json` | Yahoo Finance, graphique journalier (`query1.finance.yahoo.com/v8/finance/chart`) | ouverture, plus haut, plus bas, clôture, volume de chaque journée depuis le 01/01/2007 : 6 actions, 5 matières premières (contrats à terme continus), 5 paires de devises | conditions d'utilisation de Yahoo : **usage personnel et pédagogique** ; données gardées sur le poste, jamais redistribuées |
 | `us-treasury/par-yields-<ANNÉE>.csv` | U.S. Department of the Treasury, *Daily Treasury Par Yield Curve Rates* | taux au pair quotidiens, de 1 mois à 30 ans, en % | **domaine public** (œuvre du gouvernement fédéral des États-Unis) |
 | `ecb/aaa-spot-rates.csv` | Banque centrale européenne, courbe des taux AAA de la zone euro (jeu `YC`) | taux zéro-coupon quotidiens, de 3 mois à 30 ans, en % | réutilisation libre **avec mention de la source** (politique de la BCE) |
+| `macro/bis-policy-rates.csv` | Banque des règlements internationaux (BRI), série `WS_CBPOL` | taux directeur de fin de mois des 5 zones des devises (États-Unis, zone euro, Royaume-Uni, Japon, Suisse), en % | conditions d'utilisation des statistiques de la BRI : réutilisation libre **en citant la BRI comme source** |
+| `macro/bis-inflation.csv` | BRI, série `WS_LONG_CPI` (unité 771) | hausse des prix à la consommation sur un an, mensuelle, 5 zones, en % | idem |
+| `macro/oecd-unemployment.csv` | OCDE, `DF_IALFS_UNE_M` | taux de chômage corrigé des variations saisonnières (États-Unis, Royaume-Uni, Japon : mensuel ; Suisse : trimestriel), en % | accès ouvert de l'OCDE, licence **CC BY 4.0** par défaut depuis le 01/07/2024 : citation de la source |
+| `macro/oecd-gdp-growth.csv` | OCDE, `DF_QNA_EXPENDITURE_GROWTH_OECD` (mesure `GY`) | croissance du PIB en volume sur un an, trimestrielle, 4 pays, en % | idem |
+| `macro/ecb-unemployment.csv` · `macro/ecb-gdp-growth.csv` | BCE, séries `LFSI` et `MNA` | chômage mensuel et croissance du PIB trimestrielle de la zone euro, en % | réutilisation libre **avec mention de la source** (politique de la BCE) |
 | `manifest.json` | — | date de récupération, adresse, taille et empreinte SHA-256 de chaque fichier | — |
 
-Les dates de récupération sont enregistrées dans la table `market.data_sources` et affichées à côté de chaque graphique.
+Les dates de récupération sont enregistrées dans la table `market.data_sources` et affichées à côté de chaque graphique et du tableau macroéconomique.
 
 ## Correspondance des symboles
 
@@ -32,13 +37,14 @@ Colonne `history_symbol` de `market.instruments` : `KO`, `JPM`, `IBM` ; `TTE.PA`
 6. **Courbes des taux** : modèle de Nelson-Siegel ajusté chaque jour (F-MKT-04), avec **une échelle τ commune** à tout l'historique de la devise (2,05 ans sur les données du 27/10/2026). Les taux au pair du Trésor sont utilisés comme taux zéro (approximation). Courbes enregistrées dans `market.yield_curves`.
 7. **Obligations** : prix de chaque émission calculé sur la courbe réelle du jour, plus son écart de crédit (F-MKT-06), source « Prix calculé sur la courbe des taux réelle ».
 8. **Corrélations** : estimées sur les 2 dernières années de rendements journaliers (F-MKT-13), enregistrées dans `market.correlation_matrices`, utilisées par le mode Simulé à son redémarrage.
+9. **Indicateurs macroéconomiques** (ADR-007 D14) : pourcentages convertis en taux décimaux (3,875 → 0.03875, F-MAC-01) ; pour l'OCDE, seule la fréquence la plus fine de chaque pays est gardée ; une observation manquante (« NaN », ex. inflation américaine d'octobre 2025, non publiée) est ignorée. Enregistrés dans `market.macro_indicators` ; chaque fichier remplace les séries qu'il contient. Sans ces fichiers, l'écran affiche l'instantané du 28/10/2026 (migration 0006).
 
 ## Reproduire
 
 ```bash
 task up              # la plateforme doit tourner (base de données)
-task data:download   # ~40 s, ~15 Mo
-task data:import     # ~10 s, puis redémarrage du fil des prix
+task data:download   # ~40 s, ~17 Mo (dont ~1,4 Mo de séries macroéconomiques)
+task data:import     # ~10 s, puis redémarrage du fil des prix (≈ 3 700 chiffres macroéconomiques)
 ```
 
 Relancer les deux commandes met l'historique à jour ; l'import remplace l'historique précédent de chaque instrument.

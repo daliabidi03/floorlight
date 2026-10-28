@@ -9,9 +9,13 @@ import type {
   IndicatorsResponse,
   InstrumentDetail,
   InstrumentSummary,
+  MacroIndicatorKind,
+  MacroIndicatorResponse,
+  MacroIndicatorsResponse,
   MarketResponse,
   MarketStatusResponse,
   Timeframe,
+  Zone,
 } from "@/shared/lib/api/generated/market-engine";
 
 import { type FakeHandler, sentJson } from "./fake-api";
@@ -108,6 +112,7 @@ export function marketHandlers(
   const handlers: Record<string, FakeHandler> = {
     "GET /api/v1/market/markets": () => jsonResponse(200, FAKE_MARKETS),
     "GET /api/v1/market/instruments": () => jsonResponse(200, FAKE_INSTRUMENTS),
+    "GET /api/v1/market/macro-indicators": () => jsonResponse(200, FAKE_MACRO_RESPONSE),
   };
   for (const detail of details) {
     handlers[`GET /api/v1/market/instruments/${detail.symbol}`] = () => jsonResponse(200, detail);
@@ -384,3 +389,115 @@ export function indicatorHandlers(
     },
   };
 }
+
+const ZONE_CURRENCIES: Record<Zone, string> = {
+  US: "USD",
+  EA: "EUR",
+  GB: "GBP",
+  JP: "JPY",
+  CH: "CHF",
+};
+
+/** Dernier jour d'une période « 2026-09 » ou « 2026-Q2 » (au format de l'API). */
+function periodEnd(period: string): string {
+  const quarter = /^(\d{4})-Q([1-4])$/.exec(period);
+  const [year, month] =
+    quarter === null ? period.split("-").map(Number) : [Number(quarter[1]), Number(quarter[2]) * 3];
+  return new Date(Date.UTC(year ?? 0, month ?? 0, 0)).toISOString().slice(0, 10);
+}
+
+/** Taux directeur américain de septembre 2026, sauf ce qui est précisé. */
+export function fakeMacroIndicator(
+  zone: Zone,
+  kind: MacroIndicatorKind,
+  overrides: Partial<MacroIndicatorResponse> = {},
+): MacroIndicatorResponse {
+  return {
+    zone,
+    currency: ZONE_CURRENCIES[zone],
+    kind,
+    frequency: "M",
+    latest: { period: "2026-09", periodEnd: "2026-09-30", value: 0.03875 },
+    previous: { period: "2026-08", periodEnd: "2026-08-31", value: 0.03625 },
+    change: 0.0025,
+    source: "BIS_STATISTICS",
+    ...overrides,
+  };
+}
+
+type MacroRow = [Zone, MacroIndicatorKind, string, number, string, number, string];
+
+/** L'instantané de la migration 0006 (chiffres récupérés le 28/10/2026), publiés en %. */
+const MACRO_ROWS: MacroRow[] = [
+  ["US", "POLICY_RATE", "2026-09", 3.875, "2026-08", 3.625, "BIS_STATISTICS"],
+  ["US", "INFLATION", "2026-08", 3.396548, "2026-07", 3.364825, "BIS_STATISTICS"],
+  ["US", "UNEMPLOYMENT", "2026-09", 4.2, "2026-08", 4.1, "OECD_DATA"],
+  ["US", "GDP_GROWTH", "2026-Q2", 2.191575, "2026-Q1", 2.639173, "OECD_DATA"],
+  ["EA", "POLICY_RATE", "2026-09", 2.5, "2026-08", 2.25, "BIS_STATISTICS"],
+  ["EA", "INFLATION", "2026-08", 3.248577, "2026-07", 2.942874, "BIS_STATISTICS"],
+  ["EA", "UNEMPLOYMENT", "2026-08", 6.5, "2026-07", 6.5, "ECB_DATA"],
+  ["EA", "GDP_GROWTH", "2026-Q1", 0.488933, "2025-Q4", 1.065884, "ECB_DATA"],
+  ["GB", "POLICY_RATE", "2026-09", 3.75, "2026-08", 3.75, "BIS_STATISTICS"],
+  ["GB", "INFLATION", "2026-08", 3.086863, "2026-07", 2.805755, "BIS_STATISTICS"],
+  ["GB", "UNEMPLOYMENT", "2026-07", 4.7, "2026-06", 4.9, "OECD_DATA"],
+  ["GB", "GDP_GROWTH", "2026-Q2", 1.372599, "2026-Q1", 0.842683, "OECD_DATA"],
+  ["JP", "POLICY_RATE", "2026-09", 1.25, "2026-08", 1, "BIS_STATISTICS"],
+  ["JP", "INFLATION", "2026-07", 1.898102, "2026-06", 1.701702, "BIS_STATISTICS"],
+  ["JP", "UNEMPLOYMENT", "2026-08", 2.5, "2026-07", 2.4, "OECD_DATA"],
+  ["JP", "GDP_GROWTH", "2026-Q2", 0.726654, "2026-Q1", 0.48884, "OECD_DATA"],
+  ["CH", "POLICY_RATE", "2026-09", 0, "2026-08", 0, "BIS_STATISTICS"],
+  ["CH", "INFLATION", "2026-08", 0.807246, "2026-07", 0.354234, "BIS_STATISTICS"],
+  ["CH", "UNEMPLOYMENT", "2026-Q2", 5.032409, "2026-Q1", 5.066556, "OECD_DATA"],
+  ["CH", "GDP_GROWTH", "2026-Q2", 2.632421, "2026-Q1", 0.716614, "OECD_DATA"],
+];
+
+/** Taux décimal de l'API, arrondi à 8 décimales : 3.875 (%) → 0.03875. */
+function rateFromPercent(percent: number): number {
+  return Math.round(percent * 1e6) / 1e8;
+}
+
+export const FAKE_MACRO_INDICATORS: MacroIndicatorResponse[] = MACRO_ROWS.map(
+  ([zone, kind, period, percent, previousPeriod, previousPercent, source]) =>
+    fakeMacroIndicator(zone, kind, {
+      frequency: period.includes("-Q") ? "Q" : "M",
+      latest: { period, periodEnd: periodEnd(period), value: rateFromPercent(percent) },
+      previous: {
+        period: previousPeriod,
+        periodEnd: periodEnd(previousPeriod),
+        value: rateFromPercent(previousPercent),
+      },
+      change: rateFromPercent(percent - previousPercent),
+      source,
+    }),
+);
+
+export const MACRO_SOURCES: DataSourceResponse[] = [
+  {
+    code: "BIS_STATISTICS",
+    name: "Banque des règlements internationaux (BRI), taux directeurs et prix à la consommation",
+    url: "https://data.bis.org",
+    licence:
+      "Conditions d'utilisation des statistiques de la BRI : réutilisation libre en citant la BRI comme source",
+    retrievedAt: "2026-10-28T01:00:00Z",
+  },
+  {
+    code: "ECB_DATA",
+    name: "Banque centrale européenne, portail de données : chômage et PIB de la zone euro",
+    url: "https://data.ecb.europa.eu",
+    licence: "Réutilisation libre avec mention de la source (politique de la BCE)",
+    retrievedAt: "2026-10-28T01:00:00Z",
+  },
+  {
+    code: "OECD_DATA",
+    name: "OCDE, Data Explorer : taux de chômage et croissance du PIB",
+    url: "https://data-explorer.oecd.org",
+    licence:
+      "Accès ouvert de l'OCDE (licence CC BY 4.0 par défaut depuis le 01/07/2024) : citation de la source obligatoire",
+    retrievedAt: "2026-10-28T01:00:00Z",
+  },
+];
+
+export const FAKE_MACRO_RESPONSE: MacroIndicatorsResponse = {
+  indicators: FAKE_MACRO_INDICATORS,
+  sources: MACRO_SOURCES,
+};

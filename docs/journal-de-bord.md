@@ -89,10 +89,19 @@ Plan en 7 tranches verticales (ADR-007).
 - **Web** : choix de 4 indicateurs au plus, superposés aux prix (moyennes, Bollinger) ou dans leur panneau (RSI avec ses seuils, MACD, ATR) ; légende avec la dernière valeur et la lecture du RSI ; bulle « C'est quoi ? » sur chacun.
 - **Vérifié** sur la plateforme réelle (parcours, axe-core avec les indicateurs, console propre), en thème sombre et clair.
 
+### Fait — tranche 5a : indicateurs macroéconomiques (UI-06, ADR-007 D14) — 28/10/2026
+
+- **market-engine** : taux directeur, inflation, chômage et croissance du PIB des 5 zones des devises, lus dans les fichiers de la BRI, de l'OCDE et de la BCE (sans clé ni compte) ; taux décimaux (F-MAC-01) ; table `macro_indicators` avec l'instantané du 28/10/2026 (migration 0006) ; `GET /api/v1/market/macro-indicators` ; séries ajoutées à `task data:download` et `task data:import` (3 724 chiffres depuis 2007).
+- **Web** : carte « Indicateurs macroéconomiques » de la page Marchés : valeur, écart en points (flèche et signe), période, bulle « C'est quoi ? », badge « Statistique officielle », sources et date de récupération, ligne « À retenir » sur les décisions de taux.
+- **Vérifié** sur la plateforme réelle : route par le gateway (200 en 25 ms ; 401 sans jeton ; 403 sans `market:read` en test d'intégration), téléchargement et import réels, écran en thème sombre et clair, à 320 px (tableau qui défile au clavier), cas vide, vraie panne du moteur (message et « Réessayer »), console propre ; 42 parcours réels et 70 parcours d'interface verts.
+
 ### Problèmes rencontrés et corrigés (chacun couvert par un test)
 
 | Problème | Cause | Correction |
 |---|---|---|
+| Import macroéconomique : une valeur `NaN` enregistrée (inflation américaine d'octobre 2025, non publiée ; défaut de la tranche 5a, vu avant le commit sur les vraies données) | la BRI écrit « NaN » pour une observation manquante, et `float("NaN")` l'accepte | observation ignorée à la lecture, et refusée par la table (`CHECK`) ; test écrit avant la correction (`test_a_missing_observation_written_nan_is_skipped`) |
+| Page Marchés plus large que l'écran à 390 et 320 px (+419 px) une fois le tableau macroéconomique chargé (tranche 5a, avant le commit) | les textes pour lecteurs d'écran (`sr-only`, en position absolue) n'avaient pas d'ancêtre positionné : ils sortaient de la zone qui défile | zone qui défile positionnée (`relative`) ; le test de mise en page attend désormais le tableau avant de mesurer (il passait avant son chargement) ; échec reproduit puis corrigé |
+| Taux macroéconomiques d'abord enregistrés en pourcentage (3.875), contrairement à la convention des taux décimaux (`docs/formules.md`) | lecture directe des fichiers, publiés en % | conversion à la lecture (F-MAC-01) ; base de développement convertie sur place, sans suppression ; pourcentages et points seulement à l'écran |
 | CI : `QuoteWebSocketIntegrationTest.subscribingToQuotesRequiresTheMarketReadPermission` reçoit parfois 1006 au lieu de 1008 | après notre fermeture (1008), Spring envoyait encore une trame ERROR puis refermait en 1002 : les deux fermetures se croisaient | aucune trame ERROR pour un refus, déjà fermé avec sa raison (`StompErrorHandlerTest`, écrit avant la correction) ; 6 exécutions vertes |
 | Graphique : panneau du RSI écrasé (quelques pixels) | hauteurs de panneaux fixées à la création, redistribuées au premier redimensionnement automatique | proportions (`setStretchFactor`) au lieu de hauteurs ; vérifié sur capture |
 | Erreur de validation d'un paramètre en liste nommée « 0 » au lieu de « specs » | le champ était le dernier élément de la localisation, ici le rang dans la liste | dernier nom de la localisation (`test_indicators_integration.py`) |

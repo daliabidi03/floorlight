@@ -16,6 +16,7 @@ from app.api import (
     engine_settings,
     health,
     indicators,
+    macro,
     market_status,
 )
 from floorlight_auth import AUTHENTICATION_RESPONSES, get_authenticated_user
@@ -32,3 +33,4 @@ protected_router.include_router(market_status.router)
 protected_router.include_router(candles.router)
 protected_router.include_router(engine_settings.router)
 protected_router.include_router(indicators.router)
+protected_router.include_router(macro.router)

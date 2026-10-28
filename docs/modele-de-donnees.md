@@ -488,7 +488,7 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `execution_parameters` | spread, frais, slippage, liquidité — versionnés | TRD-02, ADR-002 D7 |
 | `market_scenarios` | krach, hausse des taux, bulle, flash crash, crise de liquidité, rejeu de crise | FOR-05, ADM-10, EXT-01 |
 | `news_articles` | titre, source, date, lien — **jamais le texte intégral** | UI-06, CLAUDE.md §10 |
-| `macro_indicators` | taux directeurs, inflation, chômage, PIB | UI-06 |
+| `macro_indicators` | taux directeurs, inflation, chômage, croissance du PIB des 5 zones des devises, en taux décimaux, par période publiée ; instantané du 28/10/2026 dans la migration 0006, historique depuis 2007 par `task data:import` (ADR-007 D14) | UI-06, ANA-02 |
 | `strategies` | stratégies de la bibliothèque et stratégies sans code | ANA-04 |
 | `backtests` · `backtest_trades` · `backtest_equity_points` | résultats de backtest | ANA-03, ANA-05, UI-09 |
 | `jobs` | voir §1 | |
@@ -534,7 +534,7 @@ erDiagram
         timestamptz updated_at
     }
     data_sources {
-        text code PK "SIMULATED, SYNTHETIC, YAHOO_FINANCE, US_TREASURY, ECB_YIELD_CURVE…"
+        text code PK "SIMULATED, SYNTHETIC, YAHOO_FINANCE, US_TREASURY, ECB_YIELD_CURVE, BIS_STATISTICS, OECD_DATA, ECB_DATA…"
         text name
         text kind "MODEL, DATASET, PROVIDER, RSS, MACRO"
         text url
@@ -649,13 +649,13 @@ erDiagram
         jsonb instrument_symbols
     }
     macro_indicators {
-        uuid id PK
-        text country
-        text indicator "POLICY_RATE, INFLATION, UNEMPLOYMENT, GDP_GROWTH"
-        date period
-        numeric value
-        text unit
-        uuid source_id FK
+        text zone PK "US, EA (zone euro), GB, JP, CH"
+        text kind PK "POLICY_RATE, INFLATION, UNEMPLOYMENT, GDP_GROWTH"
+        text period PK "2026-09 (mois), 2026-Q2 (trimestre), 2025 (année)"
+        text frequency "M, Q, A : la plus fine publiée"
+        date period_end "dernier jour de la période"
+        numeric value "taux décimal, 8 décimales, jamais NaN"
+        text source FK "data_sources.code : BIS_STATISTICS, OECD_DATA, ECB_DATA"
     }
     strategies {
         uuid id PK

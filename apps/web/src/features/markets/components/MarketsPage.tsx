@@ -14,8 +14,12 @@ import { ASSET_CLASS_LABELS, ASSET_CLASSES } from "../utils/labels";
 import { filterInstruments } from "../utils/search";
 import { DataModeBadge } from "./DataModeBadge";
 import { InstrumentsTable } from "./InstrumentsTable";
+import { MacroIndicatorsCard } from "./MacroIndicatorsCard";
 
-/** Marchés (UI-06, OBJ-02, TRD-01) : les instruments des 4 classes d'actifs et leurs places. */
+/**
+ * Marchés (UI-06, OBJ-02, TRD-01) : les instruments des 4 classes d'actifs et leurs places, puis
+ * les indicateurs macroéconomiques des zones de leurs devises.
+ */
 export function MarketsPage() {
   const catalogue = useInstrumentCatalogue();
   const markets = useMarketStatuses();
@@ -106,6 +110,7 @@ export function MarketsPage() {
           ]}
         />
       )}
+      <MacroIndicatorsCard />
     </div>
   );
 }

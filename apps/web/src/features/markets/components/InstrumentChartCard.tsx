@@ -1,11 +1,6 @@
 import { useState } from "react";
 
-import type {
-  DataSourceResponse,
-  InstrumentDetail,
-  Timeframe,
-} from "@/shared/lib/api/generated/market-engine";
-import { formatDateTime } from "@/shared/i18n/format";
+import type { InstrumentDetail, Timeframe } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Card } from "@/shared/ui/Card";
@@ -24,40 +19,12 @@ import { DEFAULT_TIMEFRAME, TIMEFRAMES, timeframeChoice } from "../utils/timefra
 import { IndicatorLegend } from "./IndicatorLegend";
 import { IndicatorPicker } from "./IndicatorPicker";
 import { type ChartType, PriceChart, type VisibleRange } from "./PriceChart";
+import { SourcesLine } from "./SourcesLine";
 
 const CHART_TYPES = [
   { value: "candles" as const, label: "Chandeliers" },
   { value: "line" as const, label: "Ligne" },
 ];
-
-function SourcesLine({ sources, timezone }: { sources: DataSourceResponse[]; timezone: string }) {
-  if (sources.length === 0) {
-    return null;
-  }
-  return (
-    <ul
-      aria-label="Sources des données"
-      className="mt-3 flex flex-col gap-1 text-xs text-text-muted"
-    >
-      {sources.map((source) => (
-        <li key={source.code}>
-          <span className="font-medium text-text">
-            {source.url === null ? (
-              source.name
-            ) : (
-              <a href={source.url} target="_blank" rel="noreferrer" className="underline">
-                {source.name}
-              </a>
-            )}
-          </span>
-          {source.retrievedAt !== null &&
-            ` — récupéré le ${formatDateTime(source.retrievedAt, timezone)}`}
-          {` — ${source.licence}`}
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 /**
  * Graphique de la fiche actif (UI-07, ANA-01) : unité de temps de 1 minute à 1 mois, chandeliers

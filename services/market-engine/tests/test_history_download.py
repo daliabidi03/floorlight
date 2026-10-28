@@ -15,6 +15,7 @@ from app.services.history_download import (
     treasury_file,
     yahoo_file,
 )
+from app.services.macro_sources import MACRO_DATASETS
 
 TODAY = date(2026, 10, 27)
 SINCE = date(2025, 1, 1)
@@ -49,6 +50,7 @@ def test_every_file_is_written_with_its_source_and_fingerprint(tmp_path: Path) -
         treasury_file(2025),
         treasury_file(2026),
         ECB_FILE,
+        *(dataset.file for dataset in MACRO_DATASETS),
     ]
     assert (tmp_path / "yahoo" / "TTE.json").read_text() == "contenu de /v8/finance/chart/TTE.PA"
     manifest = json.loads((tmp_path / MANIFEST).read_text())
@@ -56,6 +58,11 @@ def test_every_file_is_written_with_its_source_and_fingerprint(tmp_path: Path) -
     assert manifest["files"][0]["source"] == "YAHOO_FINANCE"
     assert manifest["files"][2]["source"] == "US_TREASURY"
     assert manifest["files"][4]["source"] == "ECB_YIELD_CURVE"
+    assert {file["source"] for file in manifest["files"][5:]} == {
+        "BIS_STATISTICS",
+        "OECD_DATA",
+        "ECB_DATA",
+    }
     assert len(manifest["files"][0]["sha256"]) == 64
     assert all(request.headers["User-Agent"] == USER_AGENT for request in received)
 
@@ -67,7 +74,7 @@ def test_the_requested_periods_follow_the_dates(tmp_path: Path) -> None:
         {"KO": "KO"}, SINCE, TODAY
     )
 
-    yahoo, treasury_2025, _, ecb = received
+    yahoo, treasury_2025, _, ecb, bis_policy_rates, *_ = received
     # 01/01/2025 00:00 UTC = 1735689600 ; 27/10/2026 00:00 UTC = 1793059200
     assert yahoo.url.params["period1"] == "1735689600"
     assert yahoo.url.params["period2"] == "1793059200"
@@ -76,6 +83,10 @@ def test_the_requested_periods_follow_the_dates(tmp_path: Path) -> None:
     assert ecb.url.params["startPeriod"] == "2025-01-01"
     assert ecb.url.params["detail"] == "dataonly"
     assert "SR_10Y" in ecb.url.path
+    # Une année : convient aux séries mensuelles comme trimestrielles (macro_sources.py)
+    assert bis_policy_rates.url.params["startPeriod"] == "2025"
+    assert bis_policy_rates.url.params["format"] == "csv"
+    assert "WS_CBPOL" in bis_policy_rates.url.path
 
 
 def test_a_busy_server_is_tried_again_after_a_longer_pause(tmp_path: Path) -> None:

@@ -1,0 +1,1 @@
+Extraits fidèles aux fichiers réels récupérés le 28/10/2026 à 01:00 UTC (BRI, OCDE, BCE), réduits aux deux dernières observations de chaque série (plus, pour l'OCDE, les lignes trimestrielles et annuelles, afin de tester le choix de la fréquence). Sources et licences : `data/raw/market-history/README.md` ; l'instantané de la migration 0006 reprend ces chiffres.

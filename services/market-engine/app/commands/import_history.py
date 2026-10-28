@@ -1,7 +1,8 @@
 """`task data:import` : importe l'historique réel téléchargé (ADR-007 D9).
 
 Usage : `python -m app.commands.import_history --input /data/market-history`
-Remplace l'historique synthétique, enregistre les courbes et les corrélations estimées.
+Remplace l'historique synthétique, enregistre les courbes, les corrélations estimées et les
+indicateurs macroéconomiques.
 Le fil des prix les prend en compte à son prochain démarrage.
 """
 
@@ -17,6 +18,7 @@ from app.core.config import get_settings
 from app.core.database import create_database_engine
 from app.domain.history_cleaning import Correction
 from app.services.history_import import ImportReport, import_history
+from app.services.macro_import import MacroImportReport, import_macro
 from floorlight_observability import build_logging_config
 
 # Au-delà, le résumé donne le nombre de jours corrigés plutôt que leur liste.
@@ -32,9 +34,10 @@ def main() -> None:
     engine = create_database_engine(settings.database_url)
     try:
         report = import_history(engine, arguments.input)
+        macro_report = import_macro(engine, arguments.input, report.retrieved_at)
     finally:
         engine.dispose()
-    sys.stdout.write(summary(report) + "\n")
+    sys.stdout.write(summary(report) + "\n" + macro_summary(macro_report) + "\n")
 
 
 def summary(report: ImportReport) -> str:
@@ -63,6 +66,17 @@ def summary(report: ImportReport) -> str:
             f"{correlation.first_day:%d/%m/%Y} au {correlation.last_day:%d/%m/%Y}"
         )
     return "\n".join(lines)
+
+
+def macro_summary(report: MacroImportReport) -> str:
+    """« Macroéconomie : 4 812 chiffres importés (6 fichiers) »."""
+    total = sum(report.observations.values())
+    line = (
+        f"  Macroéconomie : {total:,} chiffres importés ({len(report.observations)} fichiers)"
+    ).replace(",", "\u202f")
+    if report.missing:
+        line += f" ; absents (chiffres déjà enregistrés conservés) : {', '.join(report.missing)}"
+    return line
 
 
 def _by_rule(corrections: list[Correction]) -> str:

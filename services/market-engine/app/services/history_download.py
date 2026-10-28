@@ -1,9 +1,10 @@
 """Téléchargement de l'historique réel (ANA-03, ADR-007 D9) : fichiers bruts, jamais versionnés.
 
-Trois sources gratuites, chacune citée à l'écran avec sa licence (table `data_sources`) :
+Des sources gratuites, chacune citée à l'écran avec sa licence (table `data_sources`) :
 - Yahoo Finance : graphique journalier de chaque action, matière première et devise ;
 - Trésor américain : taux au pair quotidiens, un fichier CSV par année ;
-- BCE : taux zéro de la courbe AAA de la zone euro, un seul fichier CSV.
+- BCE : taux zéro de la courbe AAA de la zone euro, un seul fichier CSV ;
+- BRI, OCDE et BCE : indicateurs macroéconomiques des zones des devises (`macro_sources.py`).
 
 Le dossier reçoit aussi `manifest.json` : adresse, date de récupération, taille et empreinte
 SHA-256 de chaque fichier. L'import (`history_import.py`) ne lit que ce dossier.
@@ -20,6 +21,8 @@ from datetime import time as day_time
 from pathlib import Path
 
 import httpx2
+
+from app.services.macro_sources import MACRO_DATASETS
 
 _logger = logging.getLogger(__name__)
 
@@ -107,6 +110,13 @@ class HistoryDownloader:
             "ECB_YIELD_CURVE",
             {"format": "csvdata", "detail": "dataonly", "startPeriod": since.isoformat()},
         )
+        for dataset in MACRO_DATASETS:
+            self._fetch(
+                dataset.file,
+                dataset.url,
+                dataset.source,
+                {**dataset.parameters, "startPeriod": since.year},
+            )
         return self.files
 
     def write_manifest(self, retrieved_at: datetime) -> Path:

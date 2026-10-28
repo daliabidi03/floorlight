@@ -12,7 +12,10 @@ interface CardProps {
   children: ReactNode;
 }
 
-/** Carte : surface qui regroupe un contenu ; la profondeur vient de la couleur, pas d'ombres. */
+/**
+ * Carte : surface qui regroupe un contenu ; la profondeur vient de la couleur, pas d'ombres.
+ * Titre avec césure française : un long mot (« macroéconomiques ») ne déborde pas à 320 px.
+ */
 export function Card({
   title,
   description,
@@ -32,7 +35,7 @@ export function Card({
         <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
             {title !== undefined && (
-              <Heading id={titleId} className="text-lg text-text">
+              <Heading id={titleId} className="text-lg text-text hyphens-auto">
                 {title}
               </Heading>
             )}

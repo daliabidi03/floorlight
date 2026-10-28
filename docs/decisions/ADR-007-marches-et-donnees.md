@@ -17,7 +17,7 @@ La phase est construite en **7 tranches verticales** (règle d'or 14). Chaque tr
 | 2 | Prix en temps réel : modèles, Redis, core-api, WebSocket authentifié | ✅ |
 | 3 | Bougies, historique, Rejeu, Fiche actif avec graphique, mode des données audité | ✅ |
 | 4 | Analyse technique | ✅ |
-| 5 | Fondamentaux, actualités, macroéconomie | à faire |
+| 5 | Fondamentaux, actualités, macroéconomie | en cours (5a macroéconomie ✅) |
 | 6 | Mode Réel différé | à faire |
 | 7 | Administration (ADM-02, ADM-06) | à faire |
 
@@ -396,6 +396,40 @@ Précise ADR-002 D4.
 - Bibliothèque d'analyse technique (TA-Lib) : dépendance native difficile à installer, alors que six formules courtes, testées à la main, suffisent.
 
 **Limite.** La bulle n'a pas encore de lien vers une leçon : l'Académie arrive en Phase 6. Le lien sera ajouté avec les leçons.
+
+## D14 — Indicateurs macroéconomiques : trois sources officielles, sans clé (tranche 5a)
+
+**Contexte.** UI-06 demande les taux directeurs, l'inflation, le chômage et le PIB, avec date de mise à jour et source. ANA-02 en aura besoin pour les devises (taux directeurs et inflation des deux pays). Les zones utiles sont celles des devises cotées : États-Unis, zone euro, Royaume-Uni, Japon, Suisse. Contrainte du projet : coût nul, aucun compte à créer.
+
+**Choix.**
+
+- **Trois fournisseurs publics, sans clé ni compte**, interrogés en SDMX (format CSV) :
+
+  | Indicateur | Zones | Source | Série |
+  |---|---|---|---|
+  | Taux directeur (fin de mois) | les 5 | BRI | `WS_CBPOL` |
+  | Inflation sur un an | les 5 | BRI | `WS_LONG_CPI`, unité 771 |
+  | Chômage (corrigé des variations saisonnières) | US, GB, JP, CH | OCDE | `DF_IALFS_UNE_M` |
+  | Croissance du PIB en volume sur un an | US, GB, JP, CH | OCDE | `DF_QNA_EXPENDITURE_GROWTH_OECD`, mesure `GY` |
+  | Chômage, croissance du PIB | zone euro | BCE | `LFSI`, `MNA` |
+
+- **La fréquence la plus fine** de chaque pays est gardée (mensuelle, sinon trimestrielle, sinon annuelle) : la Suisse ne publie pas de chômage mensuel à l'OCDE, son chiffre est trimestriel.
+- **Taux décimaux** dans le code, la base et l'API (0.03875), comme tous les taux (`docs/formules.md`, conventions) ; pourcentages et points à l'écran seulement. L'écart avec le chiffre précédent est un écart de taux (F-MAC-01), affiché en points.
+- **Instantané dans la migration 0006** : les deux derniers chiffres de chaque indicateur, récupérés le 28/10/2026 à 01:00 UTC. L'écran fonctionne dès `task up`, sans réseau. `task data:download` puis `task data:import` les remplacent par l'historique complet depuis 2007 (3 724 chiffres au 28/10/2026) et mettent à jour la date de récupération citée.
+- **Observation manquante** (« NaN » dans le fichier, ex. : inflation américaine d'octobre 2025, non publiée) : ignorée à la lecture, et refusée par la table (`CHECK`).
+- **`GET /api/v1/market/macro-indicators`** (permission `market:read`) : pour chaque zone et indicateur, le dernier chiffre, le précédent, l'écart et la source ; puis les sources avec licence et date de récupération.
+- **Interface** : carte « Indicateurs macroéconomiques » sous la liste des instruments (page Marchés) :
+  - tableau zones × indicateurs : valeur, écart avec flèche et signe (jamais la couleur seule, et ni vert ni rouge : une hausse n'est ni bonne ni mauvaise en soi), période publiée ;
+  - bulle « C'est quoi ? » par indicateur, badge « Statistique officielle », sources citées ;
+  - ligne « À retenir » : les banques centrales qui ont changé leur taux le dernier mois publié.
+
+**Options écartées.**
+
+- **FRED** (Réserve fédérale de Saint-Louis) : clé d'API obligatoire (donc un compte), et le service ne répond pas depuis le poste de développement.
+- **Banque mondiale** : chiffres annuels seulement, trop lents pour une salle de marché.
+- **Saisie manuelle** des chiffres : pas de source vérifiable, ni d'historique pour les phases suivantes (analyses, stress tests).
+
+**Limite.** Les chiffres macroéconomiques sont publiés une fois par mois ou par trimestre : « en temps réel » signifie ici le dernier chiffre publié, daté et sourcé ; l'écran le dit. L'actualisation est manuelle (`task data:download`, `task data:import`) ; l'écran d'administration des données (ADM-02, tranche 7) la proposera.
 
 ---
 

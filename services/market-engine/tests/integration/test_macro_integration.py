@@ -1,0 +1,139 @@
+"""Indicateurs macroéconomiques sur une vraie base : instantané de la migration, import, route."""
+
+import shutil
+from collections.abc import Callable, Iterator
+from datetime import UTC, datetime
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine, text
+
+from app.commands.import_history import macro_summary
+from app.services.macro_import import import_macro
+from app.services.macro_sources import MACRO_DATASETS
+
+AuthorizationHeader = Callable[..., dict[str, str]]
+ROUTE = "/api/v1/market/macro-indicators"
+FIXTURES = Path(__file__).parents[1] / "fixtures" / "macro"
+SNAPSHOT_RETRIEVED_AT = "2026-10-28T01:00:00Z"
+BIS_HEADER = "FREQ,REF_AREA,TIME_PERIOD,OBS_VALUE\n"
+
+
+@pytest.fixture
+def restore_macro(database_engine: Engine) -> Iterator[None]:
+    """La base est partagée par tous les tests : l'instantané est remis après un import."""
+    with database_engine.connect() as connection:
+        rows = connection.execute(text("SELECT * FROM macro_indicators")).mappings().all()
+        dates = connection.execute(
+            text("SELECT code, retrieved_at FROM data_sources WHERE kind = 'MACRO'")
+        ).all()
+    yield
+    with database_engine.begin() as connection:
+        connection.execute(text("DELETE FROM macro_indicators"))
+        connection.execute(
+            text(
+                """
+                INSERT INTO macro_indicators
+                    (zone, kind, frequency, period, period_end, value, source)
+                VALUES (:zone, :kind, :frequency, :period, :period_end, :value, :source)
+                """
+            ),
+            [dict(row) for row in rows],
+        )
+        for code, retrieved_at in dates:
+            connection.execute(
+                text("UPDATE data_sources SET retrieved_at = :at WHERE code = :code"),
+                {"at": retrieved_at, "code": code},
+            )
+
+
+def indicator(body: dict[str, Any], zone: str, kind: str) -> dict[str, Any]:
+    """La ligne d'une zone et d'un indicateur dans la réponse JSON."""
+    [found] = [i for i in body["indicators"] if i["zone"] == zone and i["kind"] == kind]
+    return dict(found)
+
+
+def test_the_snapshot_is_served_with_its_trend_and_sources(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    response = api.get(ROUTE, headers=authorization())
+
+    assert response.status_code == 200
+    body = response.json()
+    # 5 zones x 4 indicateurs, dans l'ordre des zones puis des indicateurs
+    assert len(body["indicators"]) == 20
+    assert [(i["zone"], i["kind"]) for i in body["indicators"][:5]] == [
+        ("US", "POLICY_RATE"),
+        ("US", "INFLATION"),
+        ("US", "UNEMPLOYMENT"),
+        ("US", "GDP_GROWTH"),
+        ("EA", "POLICY_RATE"),
+    ]
+    assert body["indicators"][0] == {
+        "zone": "US",
+        "currency": "USD",
+        "kind": "POLICY_RATE",
+        "frequency": "M",
+        "latest": {"period": "2026-09", "periodEnd": "2026-09-30", "value": 0.03875},
+        "previous": {"period": "2026-08", "periodEnd": "2026-08-31", "value": 0.03625},
+        "change": 0.0025,
+        "source": "BIS_STATISTICS",
+    }
+    swiss_unemployment = indicator(body, "CH", "UNEMPLOYMENT")
+    assert swiss_unemployment["frequency"] == "Q"
+    assert swiss_unemployment["latest"]["periodEnd"] == "2026-06-30"
+    assert swiss_unemployment["change"] == -0.00034147
+    sources = {source["code"]: source for source in body["sources"]}
+    assert set(sources) == {"BIS_STATISTICS", "OECD_DATA", "ECB_DATA"}
+    assert all(s["retrievedAt"] == SNAPSHOT_RETRIEVED_AT for s in sources.values())
+    assert "CC BY 4.0" in sources["OECD_DATA"]["licence"]
+
+
+def test_reading_the_indicators_requires_the_market_permission(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    response = api.get(ROUTE, headers=authorization("portfolio:manage"))
+
+    assert response.status_code == 403
+
+
+@pytest.mark.usefixtures("restore_macro")
+def test_importing_the_retrieved_files_gives_the_snapshot_back(
+    api: TestClient, authorization: AuthorizationHeader, database_engine: Engine, tmp_path: Path
+) -> None:
+    before = api.get(ROUTE, headers=authorization()).json()["indicators"]
+    shutil.copytree(FIXTURES, tmp_path / "macro")
+
+    report = import_macro(database_engine, tmp_path, datetime(2026, 10, 28, 1, tzinfo=UTC))
+
+    # Les fichiers de l'instantané : l'import donne exactement les chiffres de la migration
+    assert api.get(ROUTE, headers=authorization()).json()["indicators"] == before
+    assert report.missing == []
+    assert macro_summary(report) == "  Macroéconomie : 40 chiffres importés (6 fichiers)"
+
+
+@pytest.mark.usefixtures("restore_macro")
+def test_an_import_replaces_the_series_it_contains_and_dates_its_source(
+    api: TestClient, authorization: AuthorizationHeader, database_engine: Engine, tmp_path: Path
+) -> None:
+    (tmp_path / "macro").mkdir()
+    (tmp_path / "macro" / "bis-policy-rates.csv").write_text(
+        BIS_HEADER + "M,US,2026-09,3.875\nM,US,2026-10,4.125\n"
+    )
+
+    report = import_macro(database_engine, tmp_path, datetime(2026, 11, 2, 7, tzinfo=UTC))
+
+    body = api.get(ROUTE, headers=authorization()).json()
+    us_rate = indicator(body, "US", "POLICY_RATE")
+    assert us_rate["latest"] == {"period": "2026-10", "periodEnd": "2026-10-31", "value": 0.04125}
+    assert us_rate["change"] == 0.0025
+    # Les séries absentes du fichier gardent leurs chiffres
+    assert indicator(body, "EA", "POLICY_RATE")["latest"]["value"] == 0.025
+    sources = {source["code"]: source["retrievedAt"] for source in body["sources"]}
+    assert sources["BIS_STATISTICS"] == "2026-11-02T07:00:00Z"
+    assert sources["OECD_DATA"] == SNAPSHOT_RETRIEVED_AT
+    assert report.missing == [
+        dataset.file for dataset in MACRO_DATASETS if dataset.file != "macro/bis-policy-rates.csv"
+    ]
