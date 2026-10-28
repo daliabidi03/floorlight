@@ -1,6 +1,6 @@
 """Bougies sur une vraie base : historique synthétique, enregistrement du direct, graphique."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
@@ -21,6 +21,17 @@ TODAY = date(2026, 10, 27)
 def simulated(symbol: str) -> str:
     """Source des bougies du fil simulé, quel que soit l'instrument."""
     return "SIMULATED"
+
+
+@pytest.fixture
+def simulated_mode(database_engine: Engine) -> Iterator[None]:
+    """Mode Simulé le temps du test : le graphique montre alors la série du fil simulé (LIVE)."""
+    with database_engine.begin() as connection:
+        original = connection.execute(text("SELECT mode FROM engine_settings")).scalar_one()
+        connection.execute(text("UPDATE engine_settings SET mode = 'SIMULATED'"))
+    yield
+    with database_engine.begin() as connection:
+        connection.execute(text("UPDATE engine_settings SET mode = :mode"), {"mode": original})
 
 
 @pytest.fixture(scope="module")
@@ -90,6 +101,7 @@ def test_weeks_and_months_are_built_from_the_five_years(
     assert {candle["volume"] for candle in weeks} == {0}  # Forex : pas de volume
 
 
+@pytest.mark.usefixtures("simulated_mode")
 def test_live_candles_are_saved_with_their_added_volume_and_shown_after_the_history(
     history: int,
     database_engine: Engine,

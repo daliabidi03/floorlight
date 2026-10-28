@@ -7,9 +7,9 @@ import java.time.Instant;
 import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import tn.esprit.floorlight.market.domain.MarketFeedStatus;
+import tn.esprit.floorlight.market.domain.ProviderState;
 import tn.esprit.floorlight.market.domain.Quote;
 import tn.esprit.floorlight.market.domain.QuoteSource;
-import tn.esprit.floorlight.market.domain.RealDelayedState;
 import tn.esprit.floorlight.market.domain.ReplayProgress;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -95,41 +95,47 @@ class QuoteMessageParserTest {
     }
 
     @Test
-    void theProviderStateIsReadInRealDelayedModeIncludingAFallback() {
-        MarketFeedStatus status = parser.parseStatus("""
-                {"schemaVersion": 1, "mode": "REAL_DELAYED", "source": "SIMULATED",
-                 "isSessionScheduleEnforced": true, "tickIntervalMs": 1000, "settingsVersion": 4,
-                 "heartbeatAt": "2026-10-28T14:00:13Z", "replay": null,
-                 "realDelayed": {"provider": "Yahoo Finance", "lastSuccessAt": "2026-10-28T14:00:00Z",
-                                 "fallbackReason": "UNAVAILABLE", "fallbackSince": "2026-10-28T14:00:12Z",
-                                 "retryAt": "2026-10-28T14:05:12Z"}}
-                """);
-
-        assertThat(status.mode()).isEqualTo("REAL_DELAYED");
-        // Pendant le repli, les prix publiés sont simulés : le badge le dit
-        assertThat(status.source()).isEqualTo(QuoteSource.SIMULATED);
-        assertThat(status.realDelayed())
-                .isEqualTo(new RealDelayedState(
-                        "Yahoo Finance",
-                        Instant.parse("2026-10-28T14:00:00Z"),
-                        "UNAVAILABLE",
-                        Instant.parse("2026-10-28T14:00:12Z"),
-                        Instant.parse("2026-10-28T14:05:12Z")));
-    }
-
-    @Test
-    void aHealthyProviderHasNoFallbackDates() {
+    void eachProviderStateIsReadInRealDelayedModeIncludingAFallback() {
         MarketFeedStatus status = parser.parseStatus("""
                 {"schemaVersion": 1, "mode": "REAL_DELAYED", "source": "REAL_DELAYED",
                  "isSessionScheduleEnforced": true, "tickIntervalMs": 1000, "settingsVersion": 4,
                  "heartbeatAt": "2026-10-28T14:00:13Z", "replay": null,
-                 "realDelayed": {"provider": "Yahoo Finance", "lastSuccessAt": "2026-10-28T14:00:00Z",
-                                 "fallbackReason": null, "fallbackSince": null, "retryAt": null}}
+                 "realDelayed": {"providers": [
+                   {"provider": "BCT", "name": "Banque centrale de Tunisie",
+                    "lastSuccessAt": "2026-10-28T13:55:00Z", "fallbackReason": null,
+                    "fallbackSince": null, "retryAt": null},
+                   {"provider": "YAHOO_FINANCE", "name": "Yahoo Finance",
+                    "lastSuccessAt": "2026-10-28T14:00:00Z", "fallbackReason": "UNAVAILABLE",
+                    "fallbackSince": "2026-10-28T14:00:12Z", "retryAt": "2026-10-28T14:05:12Z"}]}}
                 """);
 
-        assertThat(status.realDelayed())
-                .isEqualTo(
-                        new RealDelayedState("Yahoo Finance", Instant.parse("2026-10-28T14:00:00Z"), null, null, null));
+        assertThat(status.mode()).isEqualTo("REAL_DELAYED");
+        // La BCT répond encore : la plateforme reste en Réel différé, Yahoo est en repli
+        assertThat(status.source()).isEqualTo(QuoteSource.REAL_DELAYED);
+        assertThat(status.realDelayed().providers())
+                .containsExactly(
+                        new ProviderState(
+                                "BCT",
+                                "Banque centrale de Tunisie",
+                                Instant.parse("2026-10-28T13:55:00Z"),
+                                null,
+                                null,
+                                null),
+                        new ProviderState(
+                                "YAHOO_FINANCE",
+                                "Yahoo Finance",
+                                Instant.parse("2026-10-28T14:00:00Z"),
+                                "UNAVAILABLE",
+                                Instant.parse("2026-10-28T14:00:12Z"),
+                                Instant.parse("2026-10-28T14:05:12Z")));
+    }
+
+    @Test
+    void aRealDelayedStateWithoutItsProvidersIsRejected() {
+        assertThatThrownBy(() -> parser.parseStatus("""
+                        {"mode": "REAL_DELAYED", "source": "REAL_DELAYED", "heartbeatAt": "2026-10-28T14:00:13Z",
+                         "realDelayed": {"provider": "Yahoo Finance"}}
+                        """)).isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

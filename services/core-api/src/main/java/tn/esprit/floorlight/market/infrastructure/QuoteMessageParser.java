@@ -3,7 +3,10 @@ package tn.esprit.floorlight.market.infrastructure;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 import tn.esprit.floorlight.market.domain.MarketFeedStatus;
+import tn.esprit.floorlight.market.domain.ProviderState;
 import tn.esprit.floorlight.market.domain.Quote;
 import tn.esprit.floorlight.market.domain.QuoteSource;
 import tn.esprit.floorlight.market.domain.RealDelayedState;
@@ -74,17 +77,26 @@ final class QuoteMessageParser {
                 replay.path("isFinished").asBoolean());
     }
 
-    /** État du fournisseur ; absent ou nul hors du mode Réel différé. */
+    /** État des fournisseurs ; absent ou nul hors du mode Réel différé. */
     private static RealDelayedState realDelayedOf(JsonNode realDelayed) {
         if (realDelayed == null || realDelayed.isNull()) {
             return null;
         }
-        return new RealDelayedState(
-                text(realDelayed, "provider"),
-                instantOrNull(realDelayed, "lastSuccessAt"),
-                textOrNull(realDelayed, "fallbackReason"),
-                instantOrNull(realDelayed, "fallbackSince"),
-                instantOrNull(realDelayed, "retryAt"));
+        JsonNode providers = realDelayed.get("providers");
+        if (providers == null || !providers.isArray()) {
+            throw new IllegalArgumentException("liste des fournisseurs manquante");
+        }
+        List<ProviderState> states = new ArrayList<>();
+        for (JsonNode provider : providers) {
+            states.add(new ProviderState(
+                    text(provider, "provider"),
+                    text(provider, "name"),
+                    instantOrNull(provider, "lastSuccessAt"),
+                    textOrNull(provider, "fallbackReason"),
+                    instantOrNull(provider, "fallbackSince"),
+                    instantOrNull(provider, "retryAt")));
+        }
+        return new RealDelayedState(states);
     }
 
     private static String textOrNull(JsonNode node, String field) {

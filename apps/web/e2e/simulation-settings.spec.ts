@@ -11,16 +11,16 @@ const AUDIT_DELIVERY_TIMEOUT_MS = 20_000;
 
 /**
  * Tranches 3 et 6 de la Phase 3 sur la plateforme réelle : l'administrateur passe en Rejeu
- * historique, puis en Réel différé, et revient chaque fois au mode Simulé ; toute la plateforme
- * suit dans la seconde, et chaque changement est inscrit au journal d'audit chaîné de core-api
- * (ADM-06, OBJ-03, SEC-07).
+ * historique, en Simulé, en Réel différé, puis rétablit le mode d'origine (Réel différé par défaut
+ * depuis l'étape B, ADR-010) ; toute la plateforme suit dans la seconde, et chaque changement est
+ * inscrit au journal d'audit chaîné de core-api (ADM-06, OBJ-03, SEC-07).
  */
 test.describe("paramètres de simulation sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
   // Les deux parcours changent le même moteur : l'un après l'autre
   test.describe.configure({ mode: "serial" });
 
-  test("l'administrateur rejoue l'historique, passe en Réel différé, revient au Simulé, audité", async ({
+  test("l'administrateur rejoue l'historique, passe en Simulé puis en Réel différé, audité", async ({
     page,
   }, testInfo) => {
     const consoleProblems = collectConsoleProblems(page);
@@ -31,6 +31,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", () => {
       page.getByRole("heading", { level: 1, name: "Quelles données font bouger les marchés ?" }),
     ).toBeVisible();
     await expect(page.getByRole("radio", { name: /Réel différé/ })).toBeEnabled();
+    const wasRealDelayed = await page.getByRole("radio", { name: /Réel différé/ }).isChecked();
     const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
 
@@ -60,15 +61,36 @@ test.describe("paramètres de simulation sur la plateforme démarrée", () => {
     await expect(clock.getByText(/^(Réel différé|Simulé \(repli\))$/)).toBeVisible({
       timeout: MODE_SWITCH_TIMEOUT_MS,
     });
-    await expect(page.getByText("Fournisseur des cotations réelles")).toBeVisible();
+    // Chaque fournisseur et sa santé : Yahoo Finance et la Banque centrale de Tunisie (ADR-010)
+    const providers = page.getByRole("list", { name: "Fournisseurs des cotations réelles" });
+    await expect(providers).toContainText("Yahoo Finance", { timeout: MODE_SWITCH_TIMEOUT_MS });
+    await expect(providers).toContainText("Banque centrale de Tunisie");
     await page.screenshot({ path: testInfo.outputPath("reel-differe.png"), fullPage: true });
+
+    // Chaque cotation dit d'où elle vient, avec quel délai, ou pourquoi elle est simulée
+    const quoteCard = page.getByRole("region", { name: "Cotation", exact: true });
+    await page.goto("/markets/AIR");
+    await expect(
+      quoteCard.getByText(
+        /^(Différé de 15 min par Yahoo Finance : cours du \d{2}\/\d{2}\/\d{4} \d{2}:\d{2}:\d{2}\.|Prix simulé (en attendant la première cotation de la source : Yahoo Finance\.|: Yahoo Finance .+))$/,
+      ),
+    ).toBeVisible({ timeout: MODE_SWITCH_TIMEOUT_MS });
+    await page.screenshot({ path: testInfo.outputPath("fiche-reel-differe.png"), fullPage: true });
+    await page.goto("/markets/USDTND");
+    await expect(
+      quoteCard.getByText(
+        /^(Cours officiel de la Banque centrale de Tunisie, journée du \d{2}\/\d{2}\/\d{4}.+|Prix simulé (en attendant la première cotation de la source : Banque centrale de Tunisie\.|: Banque centrale de Tunisie .+))$/,
+      ),
+    ).toBeVisible({ timeout: MODE_SWITCH_TIMEOUT_MS });
+    await page.screenshot({ path: testInfo.outputPath("fiche-usdtnd-bct.png"), fullPage: true });
+    await page.goto("/admin/simulation-settings");
 
     await page.getByRole("radio", { name: /^Simulé/ }).check();
     await page.getByRole("button", { name: "Appliquer" }).click();
     await expect(clock.getByText("Simulé", { exact: true })).toBeVisible({
       timeout: MODE_SWITCH_TIMEOUT_MS,
     });
-    await expect(page.getByText("Fournisseur des cotations réelles")).toHaveCount(0);
+    await expect(providers).toHaveCount(0);
 
     // Les quatre changements sont dans le journal d'audit chaîné (livrés par market-engine). On ne
     // recharge qu'une page entièrement chargée : interrompre le renouvellement de la session
@@ -92,6 +114,17 @@ test.describe("paramètres de simulation sur la plateforme démarrée", () => {
       .toBeGreaterThanOrEqual(4);
     await page.screenshot({ path: testInfo.outputPath("journal-audit.png"), fullPage: true });
 
+    // Le mode d'origine est rétabli : les autres parcours trouvent la plateforme comme avant
+    if (wasRealDelayed) {
+      await page.goto("/admin/simulation-settings");
+      await page.getByRole("radio", { name: /Réel différé/ }).check();
+      await page.getByRole("button", { name: "Appliquer" }).click();
+      await expect(
+        page
+          .getByRole("group", { name: "Horloge de séance" })
+          .getByText(/^(Réel différé|Simulé \(repli\))$/),
+      ).toBeVisible({ timeout: MODE_SWITCH_TIMEOUT_MS });
+    }
     expect(consoleProblems).toEqual([]);
   });
 

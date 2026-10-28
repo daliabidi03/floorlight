@@ -1,7 +1,7 @@
 import type {
-  DataSource,
   InstrumentSummary,
   MarketResponse,
+  MarketStatusResponse,
 } from "@/shared/lib/api/generated/market-engine";
 import { Tabs } from "@/shared/ui/Tabs";
 
@@ -15,8 +15,8 @@ interface InstrumentTabsProps {
   /** Tout le catalogue : les cotations restent suivies pendant une recherche. */
   catalogueSymbols: string[];
   marketsByCode: Map<string, MarketResponse>;
-  /** Origine des prix affichée pour toute la plateforme (badge « Prix en direct »). */
-  platformSource: DataSource | undefined;
+  /** État du fil : origine des prix de la plateforme (badge « Prix en direct ») et fournisseurs. */
+  feedStatus: MarketStatusResponse | null;
 }
 
 /**
@@ -28,7 +28,7 @@ export function InstrumentTabs({
   instruments,
   catalogueSymbols,
   marketsByCode,
-  platformSource,
+  feedStatus,
 }: InstrumentTabsProps) {
   const { quotes } = useLiveQuotes(catalogueSymbols);
   return (
@@ -44,7 +44,7 @@ export function InstrumentTabs({
               instruments={instruments}
               marketsByCode={marketsByCode}
               quotes={quotes}
-              platformSource={platformSource}
+              feedStatus={feedStatus}
             />
           ),
         },
@@ -60,7 +60,7 @@ export function InstrumentTabs({
                 instruments={ofClass}
                 marketsByCode={marketsByCode}
                 quotes={quotes}
-                platformSource={platformSource}
+                feedStatus={feedStatus}
               />
             ),
           };

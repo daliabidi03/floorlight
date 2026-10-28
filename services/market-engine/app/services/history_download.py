@@ -50,8 +50,9 @@ ECB_TENORS = ("3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "15Y", "20Y", "30
 MANIFEST = "manifest.json"
 # Les derniers dépôts ESEF d'une société : le plus récent en fait partie.
 ESEF_LISTING_SIZE = 5
-# Un navigateur identifié : sans en-tête User-Agent, Yahoo refuse la requête.
-USER_AGENT = "Mozilla/5.0 (compatible; Floorlight educational simulator)"
+# Floorlight se présente sous son propre nom, sans imiter un navigateur (ADR-010) : sans en-tête
+# User-Agent, ou avec celui d'une bibliothèque Python, Yahoo refuse la requête (HTTP 429).
+USER_AGENT = "Floorlight/0.1 (educational market simulator)"
 TIMEOUT_SECONDS = 30.0
 # Politesse envers les serveurs : une pause entre deux requêtes, et 3 essais au plus.
 PAUSE_SECONDS = 0.5

@@ -1,0 +1,50 @@
+"""D'où viennent les cotations réelles de chaque instrument (mode Réel différé, ADR-010).
+
+Chaque instrument coté par un fournisseur gratuit a sa route : le fournisseur, son symbole chez
+lui, et le délai que ce fournisseur publie pour la place (0 = temps réel ; inconnu = None). Un
+instrument sans route reste simulé, et le dit.
+"""
+
+from dataclasses import dataclass
+from enum import StrEnum
+
+
+class QuoteProvider(StrEnum):
+    YAHOO_FINANCE = "YAHOO_FINANCE"
+    BCT = "BCT"
+
+
+PROVIDER_NAMES = {
+    QuoteProvider.YAHOO_FINANCE: "Yahoo Finance",
+    QuoteProvider.BCT: "Banque centrale de Tunisie",
+}
+
+
+@dataclass(frozen=True, slots=True)
+class QuoteRoute:
+    provider: QuoteProvider
+    ticker: str
+    delay_minutes: int | None = None
+
+
+# Délai publié par Yahoo Finance pour chaque place (page d'aide « Exchanges and data providers on
+# Yahoo Finance », relevée le 28/10/2026). Le NYSE et les indices STOXX n'y figurent pas : délai
+# inconnu, l'écran le dit et affiche l'heure de la cotation.
+YAHOO_DELAY_MINUTES: dict[str, int] = {
+    "NASDAQ": 0,
+    "EURONEXT_PARIS": 15,
+    "EURONEXT_AMSTERDAM": 15,
+    "XETRA": 15,
+    "SIX": 30,
+    "TSE": 20,
+    "HKEX": 15,
+    "TWSE": 20,
+    "KRX": 20,
+    "NSE": 0,
+    "SAO_PAULO": 15,
+    "CME_GLOBEX": 30,
+    "CBOT_GRAINS": 10,
+    "ICE_US_COFFEE": 30,
+    "ICE_US_SUGAR": 30,
+    "FOREX": 0,
+}

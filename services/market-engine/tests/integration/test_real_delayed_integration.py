@@ -11,6 +11,7 @@ from redis import Redis
 from sqlalchemy import Engine, text
 
 from app.domain.candles import CandleSeries
+from app.domain.quote_route import QuoteProvider, QuoteRoute
 from app.services.candle_repository import CandleRepository
 from app.services.history_service import ensure_history
 from app.services.market_data_provider import ProviderQuote, ProviderUnavailableError
@@ -43,14 +44,19 @@ class AnsweringProvider:
         return answer
 
 
+YAHOO = QuoteProvider.YAHOO_FINANCE
+KO_ROUTE = QuoteRoute(YAHOO, "KO", None)
+
+
 @pytest.fixture
 def real_delayed_mode(database_engine: Engine) -> Iterator[None]:
     ensure_history(database_engine, date(2026, 10, 27))
     with database_engine.begin() as connection:
+        original = connection.execute(text("SELECT mode FROM engine_settings")).scalar_one()
         connection.execute(text("UPDATE engine_settings SET mode = 'REAL_DELAYED'"))
     yield
     with database_engine.begin() as connection:
-        connection.execute(text("UPDATE engine_settings SET mode = 'SIMULATED'"))
+        connection.execute(text("UPDATE engine_settings SET mode = :mode"), {"mode": original})
         connection.execute(text("DELETE FROM candles WHERE series = 'REAL'"))
 
 
@@ -59,7 +65,7 @@ def real_feed(database_engine: Engine) -> RealDelayedFeed:
     simulated = build_price_feed(
         database_engine, simulated_settings(settings), {}, NOW, seed=7, session_hours_override=False
     )
-    return RealDelayedFeed(simulated, {"KO": "KO"}, settings)
+    return RealDelayedFeed(simulated, {"KO": KO_ROUTE}, settings)
 
 
 @pytest.mark.usefixtures("real_delayed_mode")
@@ -72,18 +78,23 @@ def test_the_status_route_says_when_the_platform_falls_back_to_simulated(
     feed = real_feed(database_engine)
     provider = AnsweringProvider(KO_QUOTE, *[ProviderUnavailableError("panne")] * 3)
     for second in (0, 4, 8, 12):
-        poll_provider_once(feed, provider, NOW + timedelta(seconds=second))
+        poll_provider_once(feed, YAHOO, provider, NOW + timedelta(seconds=second))
     redis_client.set(STATUS_KEY, json.dumps(feed.status(NOW + timedelta(seconds=13)).to_message()))
 
     body = api.get("/api/v1/market/status", headers=authorization()).json()
 
     assert (body["mode"], body["source"]) == ("REAL_DELAYED", "SIMULATED")
     assert body["realDelayed"] == {
-        "provider": "Yahoo Finance",
-        "lastSuccessAt": "2026-10-27T14:00:00Z",
-        "fallbackReason": "UNAVAILABLE",
-        "fallbackSince": "2026-10-27T14:00:12Z",
-        "retryAt": "2026-10-27T14:05:12Z",
+        "providers": [
+            {
+                "provider": "YAHOO_FINANCE",
+                "name": "Yahoo Finance",
+                "lastSuccessAt": "2026-10-27T14:00:00Z",
+                "fallbackReason": "UNAVAILABLE",
+                "fallbackSince": "2026-10-27T14:00:12Z",
+                "retryAt": "2026-10-27T14:05:12Z",
+            }
+        ]
     }
 
 
@@ -92,7 +103,7 @@ def test_the_chart_shows_real_candles_and_never_the_simulated_ones(
     api: TestClient, authorization: AuthorizationHeader, database_engine: Engine
 ) -> None:
     feed = real_feed(database_engine)
-    poll_provider_once(feed, AnsweringProvider(KO_QUOTE), NOW)
+    poll_provider_once(feed, YAHOO, AnsweringProvider(KO_QUOTE), NOW)
     feed.tick(NOW + timedelta(seconds=1))
     for second in range(2, 30):  # le fil simulé interne tourne aussi : ses bougies sont oubliées
         feed.tick(NOW + timedelta(seconds=second))
@@ -110,7 +121,8 @@ def test_the_chart_shows_real_candles_and_never_the_simulated_ones(
     ]
     sources = {source["code"]: source for source in body["sources"]}
     assert (
-        sources["REAL_DELAYED"]["name"] == "Yahoo Finance, cotations différées (mode Réel différé)"
+        sources["REAL_DELAYED"]["name"]
+        == "Yahoo Finance et Banque centrale de Tunisie (mode Réel différé)"
     )
 
 
@@ -138,7 +150,7 @@ def test_a_bond_chart_stays_simulated_and_says_so(
 @pytest.mark.usefixtures("real_delayed_mode")
 def test_old_real_minute_candles_are_purged_like_simulated_ones(database_engine: Engine) -> None:
     feed = real_feed(database_engine)
-    poll_provider_once(feed, AnsweringProvider(KO_QUOTE), NOW)
+    poll_provider_once(feed, YAHOO, AnsweringProvider(KO_QUOTE), NOW)
     feed.tick(NOW + timedelta(seconds=1))
     candles = CandleRepository(database_engine)
     candles.save_aggregated(feed.pending_candles(), CandleSeries.REAL, feed.candle_source)

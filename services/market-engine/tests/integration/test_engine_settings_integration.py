@@ -68,7 +68,8 @@ def test_an_administrator_reads_the_mode_and_the_replay_dates(
     body = api.get(ROUTE, headers=admin).json()
 
     ranges = CandleRepository(database_engine).history_ranges().values()
-    assert body["mode"] == "SIMULATED"
+    # Jamais réglée par un administrateur, l'installation est en Réel différé (ADR-010)
+    assert body["mode"] == "REAL_DELAYED"
     assert body["availableModes"] == ["SIMULATED", "HISTORICAL_REPLAY", "REAL_DELAYED"]
     # Le lendemain du premier jour commun : chaque instrument y a une clôture de veille
     first_common = max(item.first_day for item in ranges)

@@ -68,7 +68,8 @@ def original_catalogue(database_engine: Engine) -> Iterator[None]:
         instruments = (
             connection.execute(
                 text(
-                    "SELECT symbol, name, description, history_symbol, attributes FROM instruments"
+                    "SELECT symbol, name, description, history_symbol, attributes, quote_provider, "
+                    "quote_delay_minutes FROM instruments"
                 )
             )
             .mappings()
@@ -89,7 +90,8 @@ def original_catalogue(database_engine: Engine) -> Iterator[None]:
                     """
                     UPDATE instruments
                     SET name = :name, description = :description,
-                        history_symbol = :history_symbol,
+                        history_symbol = :history_symbol, quote_provider = :quote_provider,
+                        quote_delay_minutes = :quote_delay_minutes,
                         attributes = CAST(:attributes AS jsonb), is_active = true, version = 1
                     WHERE symbol = :symbol
                     """
@@ -267,6 +269,36 @@ def test_the_descriptive_information_changes_and_is_audited(
         "name": "Coca-Cola → The Coca-Cola Company",
         "sector": "Consommation de base → Boissons",
     }
+
+
+def test_the_provider_symbol_decides_who_quotes_the_instrument(
+    api: TestClient, admin: dict[str, str], authorization: AuthorizationHeader
+) -> None:
+    def route_of(symbol: str) -> tuple[object, object]:
+        catalogue = api.get("/api/v1/market/instruments", headers=authorization()).json()
+        found = next(item for item in catalogue if item["symbol"] == symbol)
+        return found["quoteProvider"], found["quoteDelayMinutes"]
+
+    def set_history_symbol(symbol: str, history_symbol: str | None) -> None:
+        current = instrument(api.get(ROUTE, headers=admin).json(), symbol)
+        update = {
+            "name": current["name"],
+            "description": current["description"],
+            "historySymbol": history_symbol,
+            "version": current["version"],
+            **{key: value for key, value in current["terms"].items() if value is not None},
+        }
+        assert api.put(f"{ROUTE}/{symbol}", json=update, headers=admin).status_code == 200
+
+    # Sans symbole chez Yahoo, Airbus reste simulé en Réel différé ; avec, il retrouve Yahoo et
+    # le délai de sa place (Euronext Paris : 15 min)
+    set_history_symbol("AIR", None)
+    assert route_of("AIR") == (None, None)
+    set_history_symbol("AIR", "AIR.PA")
+    assert route_of("AIR") == ("YAHOO_FINANCE", 15)
+    # Le dinar reste à la BCT, même si son symbole d'historique change
+    set_history_symbol("USDTND", "USDTND=X")
+    assert route_of("USDTND") == ("BCT", None)
 
 
 def test_a_change_meanwhile_is_a_conflict_and_an_unknown_symbol_is_not_found(

@@ -7186,6 +7186,32 @@
             "title": "Istradable",
             "description": "Faux pour un indice : on le suit sans l'acheter"
           },
+          "quoteProvider": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuoteProvider"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fournisseur de ses cotations réelles (mode Réel différé) ; vide : toujours simulé"
+          },
+          "quoteDelayMinutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quotedelayminutes",
+            "description": "Délai publié par ce fournisseur pour la place, en minutes (0 : temps réel) ; vide s'il ne le publie pas",
+            "examples": [
+              15
+            ]
+          },
           "description": {
             "type": "string",
             "title": "Description",
@@ -7249,6 +7275,8 @@
           "tickSize",
           "lotSize",
           "isTradable",
+          "quoteProvider",
+          "quoteDelayMinutes",
           "description",
           "market",
           "referencePrice",
@@ -7367,6 +7395,32 @@
             "type": "boolean",
             "title": "Istradable",
             "description": "Faux pour un indice : on le suit sans l'acheter"
+          },
+          "quoteProvider": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuoteProvider"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fournisseur de ses cotations réelles (mode Réel différé) ; vide : toujours simulé"
+          },
+          "quoteDelayMinutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quotedelayminutes",
+            "description": "Délai publié par ce fournisseur pour la place, en minutes (0 : temps réel) ; vide s'il ne le publie pas",
+            "examples": [
+              15
+            ]
           }
         },
         "type": "object",
@@ -7378,7 +7432,9 @@
           "currency",
           "tickSize",
           "lotSize",
-          "isTradable"
+          "isTradable",
+          "quoteProvider",
+          "quoteDelayMinutes"
         ],
         "title": "InstrumentSummary"
       },
@@ -8790,6 +8846,89 @@
         "title": "ProblemDetail",
         "description": "Corps d'une réponse d'erreur (RFC 9457)."
       },
+      "ProviderStatusResponse": {
+        "properties": {
+          "provider": {
+            "$ref": "#/components/schemas/QuoteProvider",
+            "description": "Fournisseur des cotations réelles"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Nom affiché",
+            "examples": [
+              "Yahoo Finance"
+            ]
+          },
+          "lastSuccessAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastsuccessat",
+            "description": "Dernière réponse du fournisseur"
+          },
+          "fallbackReason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FallbackReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Repli de ses instruments sur le mode Simulé : quota atteint ou source indisponible"
+          },
+          "fallbackSince": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fallbacksince"
+          },
+          "retryAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retryat",
+            "description": "Prochain essai du fournisseur pendant le repli"
+          }
+        },
+        "type": "object",
+        "required": [
+          "provider",
+          "name",
+          "lastSuccessAt",
+          "fallbackReason",
+          "fallbackSince",
+          "retryAt"
+        ],
+        "title": "ProviderStatusResponse"
+      },
+      "QuoteProvider": {
+        "type": "string",
+        "enum": [
+          "YAHOO_FINANCE",
+          "BCT"
+        ],
+        "title": "QuoteProvider"
+      },
       "RatingAgency": {
         "type": "string",
         "enum": [
@@ -8821,71 +8960,18 @@
       },
       "RealDelayedResponse": {
         "properties": {
-          "provider": {
-            "type": "string",
-            "title": "Provider",
-            "description": "Fournisseur des cotations réelles",
-            "examples": [
-              "Yahoo Finance"
-            ]
-          },
-          "lastSuccessAt": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Lastsuccessat",
-            "description": "Dernière réponse du fournisseur"
-          },
-          "fallbackReason": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FallbackReason"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Repli sur le mode Simulé en cours : quota atteint ou source indisponible"
-          },
-          "fallbackSince": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Fallbacksince"
-          },
-          "retryAt": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Retryat",
-            "description": "Prochain essai du fournisseur pendant le repli"
+          "providers": {
+            "items": {
+              "$ref": "#/components/schemas/ProviderStatusResponse"
+            },
+            "type": "array",
+            "title": "Providers",
+            "description": "Chaque fournisseur du mode Réel différé et sa santé"
           }
         },
         "type": "object",
         "required": [
-          "provider",
-          "lastSuccessAt",
-          "fallbackReason",
-          "fallbackSince",
-          "retryAt"
+          "providers"
         ],
         "title": "RealDelayedResponse"
       },

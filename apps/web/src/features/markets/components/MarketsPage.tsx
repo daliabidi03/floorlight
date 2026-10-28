@@ -80,7 +80,7 @@ export function MarketsPage() {
           instruments={found}
           catalogueSymbols={catalogue.instruments.map((instrument) => instrument.symbol)}
           marketsByCode={marketsByCode}
-          platformSource={status?.source}
+          feedStatus={status}
         />
       )}
       <NewsCard

@@ -17,6 +17,7 @@ from app.domain.instrument import Instrument, Market
 from app.domain.market_simulator import MarketSimulator
 from app.domain.provider_health import FallbackReason
 from app.domain.quote import DataSource, Quote, SessionStatistics, round_to_tick, tick_volume
+from app.domain.quote_route import PROVIDER_NAMES, QuoteProvider
 
 SOURCE_OF_MODE = {
     MarketMode.SIMULATED: DataSource.SIMULATED,
@@ -49,10 +50,10 @@ class ReplayStatus:
 
 
 @dataclass(frozen=True, slots=True)
-class RealDelayedStatus:
-    """Où en est le fournisseur : publié avec l'état du fil, affiché par l'interface."""
+class ProviderStatus:
+    """Où en est un fournisseur : publié avec l'état du fil, affiché par l'interface."""
 
-    provider: str
+    provider: QuoteProvider
     last_success_at: datetime | None
     fallback_reason: FallbackReason | None
     fallback_since: datetime | None
@@ -63,12 +64,23 @@ class RealDelayedStatus:
             return None if value is None else iso_utc(value)
 
         return {
-            "provider": self.provider,
+            "provider": self.provider.value,
+            "name": PROVIDER_NAMES[self.provider],
             "lastSuccessAt": moment(self.last_success_at),
             "fallbackReason": None if self.fallback_reason is None else self.fallback_reason.value,
             "fallbackSince": moment(self.fallback_since),
             "retryAt": moment(self.retry_at),
         }
+
+
+@dataclass(frozen=True, slots=True)
+class RealDelayedStatus:
+    """État de chaque fournisseur du mode Réel différé (ADR-010)."""
+
+    providers: tuple[ProviderStatus, ...]
+
+    def to_message(self) -> dict[str, object]:
+        return {"providers": [provider.to_message() for provider in self.providers]}
 
 
 @dataclass(frozen=True, slots=True)

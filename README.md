@@ -119,6 +119,8 @@ Mot de passe : la valeur `DEMO_ACCOUNTS_PASSWORD` de votre `.env`. Le domaine `.
 
 Arrêter : `task down` (les données restent dans les volumes Docker).
 
+**Données de marché.** Une nouvelle installation démarre en mode **Réel différé** : cours de Yahoo Finance (différés selon la place) et cours officiels du dinar de la Banque centrale de Tunisie ; obligations et TUNINDEX simulés. Sans accès à ces sources, les instruments repassent automatiquement au mode Simulé, et l'écran le dit. Les conditions de Yahoo n'autorisent pas la collecte automatisée : ce mode convient à un usage pédagogique local, **pas à une mise en ligne** (ADR-010). Le mode se change dans Administration › Paramètres de simulation.
+
 Les valeurs de `.env.example` sont des valeurs **de développement** : changez tous les mots de passe avant toute autre utilisation. `.env` n'est jamais commité.
 
 ---

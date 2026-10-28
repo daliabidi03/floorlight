@@ -27,3 +27,16 @@ Prises par le parcours réel `e2e/markets.spec.ts` (« un trader suit les indice
 | `etape-b1-fiche-usdtnd.png` | fiche USD/TND : la zone du dinar n'est pas suivie, l'écran le dit et n'affiche aucun écart de taux inventé |
 
 La console du navigateur est restée vide pendant ce parcours.
+
+## Étape B2 — Réel différé par défaut, deux fournisseurs, délai de chaque cotation (28/10/2026)
+
+Prises sur la plateforme démarrée en mode Réel différé, à 13:22 UTC (14:22 à Tunis, fuseau du compte).
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `etape-b2-marches-reel-differe.png` | écran Marchés : sous chaque dernier cours, le délai publié par la source (« délai non publié » pour le NYSE, que Yahoo ne précise pas) ; une ligne encore simulée porte le badge « Simulé » |
+| `etape-b2-fiche-airbus.png` | fiche d'Airbus : « Différé de 15 min par Yahoo Finance : cours du 28/10/2026 14:06:10 », badge « Réel différé » |
+| `etape-b2-fiche-usdtnd-bct.png` | fiche USD/TND : cours officiel de la Banque centrale de Tunisie, daté de sa journée |
+| `etape-b2-fournisseurs.png` | Paramètres de simulation : les deux fournisseurs et leur dernière réponse |
+
+La console du navigateur est restée vide pendant ces captures.

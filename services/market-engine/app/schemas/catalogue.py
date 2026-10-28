@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 from app.domain.instrument import AssetClass, Instrument
+from app.domain.quote_route import QuoteProvider
 from app.domain.trading_session import SessionState
 from app.services.catalogue_service import InstrumentView, MarketView
 
@@ -74,6 +75,15 @@ class InstrumentSummary(CamelModel):
     tick_size: Decimal = Field(description="Plus petite variation de prix", examples=["0.01"])
     lot_size: Decimal = Field(description="Quantité minimale négociable", examples=["1"])
     is_tradable: bool = Field(description="Faux pour un indice : on le suit sans l'acheter")
+    quote_provider: QuoteProvider | None = Field(
+        description="Fournisseur de ses cotations réelles (mode Réel différé) ; vide : toujours "
+        "simulé"
+    )
+    quote_delay_minutes: int | None = Field(
+        description="Délai publié par ce fournisseur pour la place, en minutes (0 : temps réel) ; "
+        "vide s'il ne le publie pas",
+        examples=[15],
+    )
 
 
 class EquityProfile(CamelModel):
@@ -154,6 +164,7 @@ def to_market_response(view: MarketView) -> MarketResponse:
 
 
 def to_instrument_summary(instrument: Instrument) -> InstrumentSummary:
+    route = instrument.quote_route
     return InstrumentSummary(
         symbol=instrument.symbol,
         name=instrument.name,
@@ -163,6 +174,8 @@ def to_instrument_summary(instrument: Instrument) -> InstrumentSummary:
         tick_size=instrument.tick_size,
         lot_size=instrument.lot_size,
         is_tradable=instrument.is_tradable,
+        quote_provider=None if route is None else route.provider,
+        quote_delay_minutes=None if route is None else route.delay_minutes,
     )
 
 

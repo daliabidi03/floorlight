@@ -535,6 +535,8 @@ erDiagram
         date reference_price_as_of
         text reference_price_source "d'où vient ce prix (fiche de l'instrument)"
         numeric provider_price_scale "0,01 : cotation du fournisseur en cents américains"
+        text quote_provider "YAHOO_FINANCE, BCT ou vide (toujours simulé) — ADR-010"
+        int quote_delay_minutes "délai publié par le fournisseur pour la place ; 0 = temps réel"
         int display_order
         bool is_active "faux : archivé, ni coté ni affiché"
         int version "contrôle des conflits (ADM-02)"
@@ -542,7 +544,7 @@ erDiagram
         timestamptz updated_at
     }
     data_sources {
-        text code PK "SIMULATED, SYNTHETIC, YAHOO_FINANCE, US_TREASURY, ECB_YIELD_CURVE, BIS_STATISTICS, OECD_DATA, ECB_DATA, SEC_EDGAR, ESEF_FILINGS…"
+        text code PK "SIMULATED, SYNTHETIC, YAHOO_FINANCE, BCT_RATES, US_TREASURY, ECB_YIELD_CURVE, BIS_STATISTICS, OECD_DATA, ECB_DATA, SEC_EDGAR, ESEF_FILINGS…"
         text name
         text kind "MODEL, DATASET, PROVIDER, RSS, MACRO, EDITORIAL"
         text url

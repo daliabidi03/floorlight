@@ -83,6 +83,13 @@ export function formatClock(value: Date | string, timeZone?: string): string {
   }).format(typeof value === "string" ? new Date(value) : value);
 }
 
+/** Jour d'un instant dans un fuseau donné → « 26/10/2026 » (ex. journée d'un cours officiel). */
+export function formatDayIn(value: Date | string, timeZone: string): string {
+  return new Intl.DateTimeFormat(LOCALE, { dateStyle: "short", timeZone }).format(
+    typeof value === "string" ? new Date(value) : value,
+  );
+}
+
 /** Jour sans heure (« 2026-11-26 ») → « jeudi 26/11/2026 », le même jour partout. */
 export function formatDayWithWeekday(day: string): string {
   return new Intl.DateTimeFormat(LOCALE, {

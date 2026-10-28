@@ -1,16 +1,18 @@
 import { Link } from "react-router";
 
 import type {
-  DataSource,
   InstrumentSummary,
   MarketResponse,
+  MarketStatusResponse,
 } from "@/shared/lib/api/generated/market-engine";
+import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
 
 import type { LiveQuote } from "../api/quote-store";
 import { LivePrice } from "./LivePrice";
 import { NonTradableBadge } from "./NonTradableBadge";
+import { quoteFreshness } from "../utils/quote-freshness";
 import { PriceChange } from "./PriceChange";
 import { QuoteSourceMark } from "./QuoteSourceMark";
 import { SessionStateBadge } from "./SessionStateBadge";
@@ -20,8 +22,8 @@ interface InstrumentsTableProps {
   instruments: InstrumentSummary[];
   marketsByCode: Map<string, MarketResponse>;
   quotes: Record<string, LiveQuote>;
-  /** Origine des prix affichée pour toute la plateforme : une ligne qui en diffère le dit. */
-  platformSource: DataSource | undefined;
+  /** État du fil : origine des prix de la plateforme et santé des fournisseurs. */
+  feedStatus: MarketStatusResponse | null;
 }
 
 const NO_QUOTE = <span className="text-text-muted">—</span>;
@@ -35,8 +37,9 @@ export function InstrumentsTable({
   instruments,
   marketsByCode,
   quotes,
-  platformSource,
+  feedStatus,
 }: InstrumentsTableProps) {
+  const timezone = usePreferencesStore((state) => state.timezone);
   const columns: DataTableColumn<InstrumentSummary>[] = [
     {
       key: "instrument",
@@ -68,7 +71,10 @@ export function InstrumentsTable({
         ) : (
           <span className="flex flex-col items-end gap-1">
             <LivePrice live={live} tickSize={instrument.tickSize} />
-            <QuoteSourceMark source={live.quote.source} platformSource={platformSource} />
+            <QuoteSourceMark source={live.quote.source} platformSource={feedStatus?.source} />
+            <span className="text-xs whitespace-nowrap text-text-muted">
+              {quoteFreshness(instrument, live.quote, feedStatus?.realDelayed, timezone).short}
+            </span>
           </span>
         );
       },

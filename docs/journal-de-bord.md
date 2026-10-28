@@ -24,9 +24,24 @@ Demande de l'utilisateur : catalogue élargi sur plusieurs places, mode Réel di
 - **Cause** : le résolveur DNS de Netty gardait l'ancienne adresse pendant la durée de vie annoncée par le DNS de Docker (600 s).
 - **Correction** : durée de vie bornée à 5 s (`UpstreamAddressConfiguration`) ; test `GatewayUpstreamAddressTest` ; vérifié sur la plateforme : core-api recréé avec une autre adresse (172.18.0.11 → 172.18.0.16), le gateway répond 200 aussitôt.
 
+### Fait — tranche B2 : Réel différé par défaut, deux fournisseurs (ADR-010)
+
+- **Comparaison des sources** (Yahoo, Finnhub, Twelve Data, Alpha Vantage, FMP, Tiingo, EODHD, Massive, BCT, BCE, Bundesbank, Trésor US, EIA, Bourse de Tunis) : aucune offre gratuite avec clé n'autorise l'affichage à d'autres utilisateurs ; seul Yahoo couvre tout le catalogue en séance. Choix : Yahoo pour 51 instruments, la **Banque centrale de Tunisie** pour USD/TND et EUR/TND (cours officiel du jour), 9 instruments toujours simulés (obligations, TUNINDEX).
+- **Mode par défaut Réel différé** (migration `0015`), sauf installation déjà réglée par un administrateur. Risque assumé et écrit : les conditions de Yahoo interdisent la collecte automatisée ; à revoir avant toute mise en ligne. Floorlight se présente sous son nom (`Floorlight/0.1`) au lieu d'imiter un navigateur.
+- **Santé et repli par fournisseur** : si Yahoo tombe, seuls ses instruments repassent au simulé ; la plateforme reste « Réel différé » tant qu'une source répond. Statut publié et relayé par core-api fournisseur par fournisseur.
+- **Écran** : chaque cotation dit sa source, le délai publié pour sa place et la date et l'heure du cours (« temps réel », « différé de 15 min », « délai non publié », cours BCT du jour), ou pourquoi elle est simulée ; l'administration liste les fournisseurs et leur santé.
+- **Vérifié** : 581 tests du moteur (fournisseur BCT : succès, cache, quota, panne, réseau, page inattendue, devise absente ; fil à deux fournisseurs ; routes et délais du catalogue), core-api (`QuoteMessageParserTest`), 343 tests de l'interface (`quote-freshness.test.ts`, `RealDelayedMode.test.tsx`), parcours réels (48) ; en réel : USD/TND 2,9997 et EUR/TND 3,3595 (BCT, journée du 26/10/2026), blé 6,1125 USD (cents convertis), Airbus différé de 15 min ; captures `etape-b2-*.png`, console vide.
+
+### Problème rencontré et corrigé : écran Marchés saturé par 62 cotations par seconde (NFR-01)
+
+- **Constat** : CI rouge après B1 (2c47c27) : parcours des marchés en délai dépassé, 8,6 min au lieu de 3,3. Reproduit en local, processeur bridé ×6 et tous les marchés ouverts en Simulé : 3,99 s pour ouvrir une fiche par Ctrl+K.
+- **Cause** : chaque cotation reçue redessinait l'écran ; avec 62 instruments, 62 rendus par seconde.
+- **Correction** : les cotations d'un même tick sont regroupées 50 ms puis appliquées d'un coup (`quote-batch.ts`) ; mesuré : 190 à 270 ms dans les mêmes conditions ; tests du regroupement et du magasin.
+- **Erreur de méthode, de ma part** : le parcours d'administration avait échoué en CI après B1 parce que je n'avais relancé que deux fichiers de parcours avant de pousser (règle d'or 17). Depuis, la suite complète des parcours réels passe avant chaque commit.
+
 ### En cours
 
-- Tranche B2 : fournisseurs de cotations (comparaison, ADR), Réel différé par défaut, délai affiché par cotation.
+- Tranche B3 : actualités (au moins 12 sources RSS publiques, licences vérifiées, filtres, lien avec les instruments).
 
 ---
 

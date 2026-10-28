@@ -120,6 +120,9 @@ def test_the_catalogue_covers_every_asset_class_on_several_markets(
         "tickSize": "0.01",
         "lotSize": "1",
         "isTradable": True,
+        # Yahoo ne publie pas le délai du NYSE : l'écran affichera l'heure de la cotation
+        "quoteProvider": "YAHOO_FINANCE",
+        "quoteDelayMinutes": None,
     }
 
 
@@ -149,6 +152,28 @@ def test_equities_are_spread_across_regions_and_sectors(
         "BRL": 2,
     }
     assert len(sectors) >= 10
+
+
+def test_each_instrument_says_who_quotes_it_and_with_what_delay(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    instruments = api.get("/api/v1/market/instruments", headers=authorization()).json()
+    routes = {i["symbol"]: (i["quoteProvider"], i["quoteDelayMinutes"]) for i in instruments}
+
+    assert routes["AAPL"] == ("YAHOO_FINANCE", 0)  # Nasdaq : temps réel
+    assert routes["AIR"] == ("YAHOO_FINANCE", 15)  # Euronext Paris
+    assert routes["NESN"] == ("YAHOO_FINANCE", 30)  # SIX
+    assert routes["7203"] == ("YAHOO_FINANCE", 20)  # Tokyo
+    assert routes["ZW"] == ("YAHOO_FINANCE", 10)  # CBOT
+    assert routes["CL"] == ("YAHOO_FINANCE", 30)  # NYMEX
+    assert routes["EURUSD"] == ("YAHOO_FINANCE", 0)  # devises : temps réel
+    assert routes["SPX"] == ("YAHOO_FINANCE", 0)  # indices S&P : temps réel
+    assert routes["SX5E"] == ("YAHOO_FINANCE", None)  # STOXX : délai non publié
+    assert routes["USDTND"] == ("BCT", None)  # cours officiel du jour
+    assert routes["EURTND"] == ("BCT", None)
+    # Sans fournisseur : toujours simulés
+    assert routes["UST-2035"] == (None, None)
+    assert routes["TUNINDEX"] == (None, None)
 
 
 def test_an_index_is_followed_but_not_tradable(

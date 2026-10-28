@@ -9,6 +9,7 @@ import { TermLabel } from "@/shared/ui/TermLabel";
 import { useLiveQuotes } from "../hooks/useLiveQuotes";
 import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
 import { formatPrice } from "../utils/price-format";
+import { quoteFreshness } from "../utils/quote-freshness";
 import { DataModeBadge } from "./DataModeBadge";
 import { LivePrice } from "./LivePrice";
 import { PriceChange } from "./PriceChange";
@@ -76,16 +77,9 @@ export function InstrumentQuoteCard({ instrument }: { instrument: InstrumentDeta
           <time dateTime={quote.generatedAt} className="font-numeric">
             {formatTime(new Date(quote.generatedAt), timezone)}
           </time>
-          {quote.source === "REAL_DELAYED" && (
-            <>
-              {" "}
-              · cours de{" "}
-              <time dateTime={quote.quotedAt} className="font-numeric">
-                {formatTime(new Date(quote.quotedAt), timezone)}
-              </time>{" "}
-              sur sa place, différé par le fournisseur
-            </>
-          )}
+        </p>
+        <p className="w-full text-sm text-text-muted">
+          {quoteFreshness(instrument, quote, status?.realDelayed, timezone).long}
         </p>
       </div>
       <dl className="mt-4 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">

@@ -1,17 +1,17 @@
-"""Fil du mode Réel différé (ADR-007 D17) : cotations réelles, repli automatique sur le simulé.
+"""Fil du mode Réel différé (ADR-007 D17, ADR-010) : cotations réelles, repli automatique.
 
-- Les instruments qui ont un symbole chez le fournisseur (actions, matières premières,
-  devises) publient ses cotations, différées selon la place, dès qu'elles changent.
-- Les obligations, sans cotation gratuite en séance, restent simulées et étiquetées « Simulé ».
-- Si le fournisseur ne répond plus (quota, panne), tous les instruments repassent au simulé,
-  sans saut : le simulateur repart du dernier prix réel reçu. L'état publié le dit.
-- Les bougies du mode vont dans leur propre série (`REAL`) : celles des instruments servis par
-  le fournisseur ne viennent que de ses cotations (jamais du repli) ; celles des obligations
-  restent simulées et étiquetées comme telles. Un graphique ne mélange jamais prix réels et
-  simulés.
+- Chaque instrument qui a une route (`QuoteRoute`) publie les cotations de son fournisseur :
+  Yahoo Finance pour la plupart, la Banque centrale de Tunisie pour USD/TND et EUR/TND.
+- Les instruments sans route (obligations, TUNINDEX) restent simulés et étiquetés « Simulé ».
+- Chaque fournisseur a sa propre santé : si Yahoo ne répond plus (quota, panne), ses instruments
+  repassent au simulé, sans saut (le simulateur repart du dernier prix réel reçu), pendant que la
+  BCT continue de servir le dinar. L'état publié le dit, fournisseur par fournisseur.
+- Les bougies du mode vont dans leur propre série (`REAL`) : celles d'un instrument servi par un
+  fournisseur ne viennent que de ses cotations (jamais du repli) ; celles des autres restent
+  simulées et étiquetées comme telles. Un graphique ne mélange jamais prix réels et simulés.
 
-Aucune entrée-sortie ici : le worker interroge le fournisseur (`poll_provider_once`) et appelle
-`tick()` ; le fil se teste avec un faux fournisseur et une horloge fixée.
+Aucune entrée-sortie ici : le worker interroge les fournisseurs (`poll_provider_once`) et appelle
+`tick()` ; le fil se teste avec de faux fournisseurs et une horloge fixée.
 """
 
 from collections.abc import Mapping
@@ -23,53 +23,70 @@ from app.domain.candles import Candle, CandleAggregator, Timeframe, trading_date
 from app.domain.engine_settings import EngineSettings, MarketMode
 from app.domain.provider_health import FallbackReason, ProviderHealth
 from app.domain.quote import DataSource, Quote, SessionStatistics, round_to_tick
+from app.domain.quote_route import QuoteProvider, QuoteRoute
 from app.services.market_data_provider import (
     MarketDataProvider,
     ProviderQuotaError,
     ProviderQuote,
     ProviderUnavailableError,
 )
-from app.services.price_feed import FeedStatus, PriceFeed, RealDelayedStatus
-
-PROVIDER_NAME = "Yahoo Finance"
+from app.services.price_feed import (
+    FeedStatus,
+    PriceFeed,
+    ProviderStatus,
+    RealDelayedStatus,
+)
 
 
 class RealDelayedFeed:
     def __init__(
         self,
         simulated: PriceFeed,
-        tickers: Mapping[str, str],
+        routes: Mapping[str, QuoteRoute],
         settings: EngineSettings,
         price_scales: Mapping[str, Decimal] | None = None,
     ) -> None:
-        """`simulated` : fil du mode Simulé (obligations, repli) ; `tickers` : symbole Floorlight →
-        symbole chez le fournisseur ; `settings` : réglages du mode Réel différé ;
+        """`simulated` : fil du mode Simulé (instruments sans route, repli) ; `routes` : symbole
+        Floorlight → fournisseur et symbole chez lui ; `settings` : réglages du mode Réel différé ;
         `price_scales` : facteur des prix du fournisseur quand il n'est pas 1 (cents → dollars)."""
         self.simulated = simulated
-        self.tickers = dict(tickers)
+        self.routes = dict(routes)
         self.settings = settings
         self.price_scales = dict(price_scales or {})
-        self.health = ProviderHealth()
+        self.health = {route.provider: ProviderHealth() for route in self.routes.values()}
         self.candles = CandleAggregator()
         self._received: dict[str, ProviderQuote] = {}
         self._published: dict[str, ProviderQuote] = {}
         self._sequences: dict[str, int] = {}
-        self._turn = 0
+        self._turns: dict[QuoteProvider, int] = {}
+
+    @property
+    def providers(self) -> list[QuoteProvider]:
+        """Fournisseurs utilisés, dans un ordre stable."""
+        return sorted(self.health)
 
     # --- Ce que le worker appelle -------------------------------------------------------------
 
-    def next_ticker(self) -> tuple[str, str] | None:
-        """Prochain instrument à demander au fournisseur, à tour de rôle."""
-        if not self.tickers:
+    def tickers_of(self, provider: QuoteProvider) -> list[tuple[str, str]]:
+        """Instruments servis par ce fournisseur : (symbole Floorlight, symbole chez lui)."""
+        return sorted(
+            (symbol, route.ticker)
+            for symbol, route in self.routes.items()
+            if route.provider is provider
+        )
+
+    def next_ticker(self, provider: QuoteProvider) -> tuple[str, str] | None:
+        """Prochain instrument à demander à ce fournisseur, à tour de rôle."""
+        tickers = self.tickers_of(provider)
+        if not tickers:
             return None
-        symbols = sorted(self.tickers)
-        symbol = symbols[self._turn % len(symbols)]
-        self._turn += 1
-        return symbol, self.tickers[symbol]
+        turn = self._turns.get(provider, 0)
+        self._turns[provider] = turn + 1
+        return tickers[turn % len(tickers)]
 
     def record_quote(self, symbol: str, quote: ProviderQuote, now: datetime) -> None:
         """Cotation reçue : publiée au prochain tick si elle a changé depuis la dernière."""
-        self.health.record_success(now)
+        self.health[self.routes[symbol].provider].record_success(now)
         quote = quote.scaled(self.price_scales.get(symbol, Decimal(1)))
         published = self._published.get(symbol)
         if published is None or (quote.quoted_at, quote.price) != (
@@ -78,8 +95,10 @@ class RealDelayedFeed:
         ):
             self._received[symbol] = quote
 
-    def record_failure(self, reason: FallbackReason, now: datetime) -> None:
-        self.health.record_failure(reason, now)
+    def record_failure(
+        self, provider: QuoteProvider, reason: FallbackReason, now: datetime
+    ) -> None:
+        self.health[provider].record_failure(reason, now)
 
     # --- MarketFeed ---------------------------------------------------------------------------
 
@@ -88,57 +107,66 @@ class RealDelayedFeed:
 
     def tick(self, now: datetime) -> list[Quote]:
         simulated = self.simulated.tick(now)
-        # Bougies simulées d'un instrument servi par le fournisseur : oubliées aussitôt
+        # Bougies simulées d'un instrument servi par un fournisseur : oubliées aussitôt
         self.simulated.mark_candles_saved(
-            [item for item in self.simulated.pending_candles() if item[0] in self.tickers]
+            [item for item in self.simulated.pending_candles() if item[0] in self.routes]
         )
         quotes = [quote for quote in simulated if not self._is_real(quote.symbol)]
-        if not self.health.is_falling_back:
-            quotes.extend(
-                self._real_quote(symbol, received, now)
-                for symbol, received in sorted(self._received.items())
-            )
+        quotes.extend(
+            self._real_quote(symbol, received, now)
+            for symbol, received in sorted(self._received.items())
+            if not self._is_falling_back(symbol)
+        )
         self._received.clear()
         return quotes
 
     def status(self, now: datetime) -> FeedStatus:
-        health = self.health
+        """Source du fil : Réel différé tant qu'un fournisseur au moins répond."""
+        is_all_falling_back = all(health.is_falling_back for health in self.health.values())
         return FeedStatus(
             mode=MarketMode.REAL_DELAYED,
-            source=DataSource.SIMULATED if health.is_falling_back else DataSource.REAL_DELAYED,
+            source=DataSource.SIMULATED if is_all_falling_back else DataSource.REAL_DELAYED,
             is_session_schedule_enforced=self.simulated.is_session_schedule_enforced,
             tick_interval_ms=self.settings.tick_interval_ms,
             settings_version=self.settings.version,
             heartbeat_at=now,
             real_delayed=RealDelayedStatus(
-                provider=PROVIDER_NAME,
-                last_success_at=health.last_success_at,
-                fallback_reason=health.fallback_reason,
-                fallback_since=health.fallback_since,
-                retry_at=health.retry_at,
+                tuple(
+                    ProviderStatus(
+                        provider=provider,
+                        last_success_at=self.health[provider].last_success_at,
+                        fallback_reason=self.health[provider].fallback_reason,
+                        fallback_since=self.health[provider].fallback_since,
+                        retry_at=self.health[provider].retry_at,
+                    )
+                    for provider in self.providers
+                )
             ),
         )
 
     def pending_candles(self) -> list[tuple[str, Timeframe, Candle, int]]:
         """Bougies réelles, puis les bougies simulées des instruments sans fournisseur."""
         simulated = [
-            item for item in self.simulated.pending_candles() if item[0] not in self.tickers
+            item for item in self.simulated.pending_candles() if item[0] not in self.routes
         ]
         return [*self.candles.pending(), *simulated]
 
     def mark_candles_saved(self, saved: list[tuple[str, Timeframe, Candle, int]]) -> None:
-        self.candles.mark_saved([item for item in saved if item[0] in self.tickers])
-        self.simulated.mark_candles_saved([item for item in saved if item[0] not in self.tickers])
+        self.candles.mark_saved([item for item in saved if item[0] in self.routes])
+        self.simulated.mark_candles_saved([item for item in saved if item[0] not in self.routes])
 
     def candle_source(self, symbol: str) -> str:
-        source = DataSource.REAL_DELAYED if symbol in self.tickers else DataSource.SIMULATED
+        source = DataSource.REAL_DELAYED if symbol in self.routes else DataSource.SIMULATED
         return source.value
 
     # --- Détails ------------------------------------------------------------------------------
 
+    def _is_falling_back(self, symbol: str) -> bool:
+        return self.health[self.routes[symbol].provider].is_falling_back
+
     def _is_real(self, symbol: str) -> bool:
-        """Instrument servi par le fournisseur : il a déjà reçu une cotation réelle, hors repli."""
-        if self.health.is_falling_back:
+        """Instrument servi par un fournisseur : il a déjà reçu une cotation réelle, hors repli."""
+        if symbol not in self.routes or self._is_falling_back(symbol):
             return False
         return symbol in self._published or symbol in self._received
 
@@ -190,22 +218,25 @@ def simulated_settings(settings: EngineSettings) -> EngineSettings:
 
 
 def poll_provider_once(
-    feed: RealDelayedFeed, provider: MarketDataProvider, now: datetime
+    feed: RealDelayedFeed,
+    provider_code: QuoteProvider,
+    provider: MarketDataProvider,
+    now: datetime,
 ) -> str | None:
-    """Une question au fournisseur (l'instrument suivant), si sa santé le permet. Renvoie le
+    """Une question au fournisseur (son instrument suivant), si sa santé le permet. Renvoie le
     symbole demandé, None si rien n'a été demandé (repli en attente du prochain essai)."""
-    if not feed.health.can_ask(now):
+    if not feed.health[provider_code].can_ask(now):
         return None
-    target = feed.next_ticker()
+    target = feed.next_ticker(provider_code)
     if target is None:
         return None
     symbol, ticker = target
     try:
         quote = provider.latest_quote(ticker)
     except ProviderQuotaError:
-        feed.record_failure(FallbackReason.QUOTA, now)
+        feed.record_failure(provider_code, FallbackReason.QUOTA, now)
     except ProviderUnavailableError:
-        feed.record_failure(FallbackReason.UNAVAILABLE, now)
+        feed.record_failure(provider_code, FallbackReason.UNAVAILABLE, now)
     else:
         feed.record_quote(symbol, quote, now)
     return symbol

@@ -1,11 +1,14 @@
 package tn.esprit.floorlight.market.domain;
 
-import java.time.Instant;
+import java.util.List;
 
 /**
- * État du fournisseur de cotations réelles publié par market-engine en mode Réel différé (ADR-007
- * D17). Pendant un repli sur le mode Simulé, {@code fallbackReason} vaut {@code QUOTA} ou
- * {@code UNAVAILABLE} et {@code retryAt} donne le prochain essai ; hors repli, ces champs sont nuls.
+ * État des fournisseurs de cotations réelles publié par market-engine en mode Réel différé
+ * (ADR-007 D17, ADR-010) : Yahoo Finance et la Banque centrale de Tunisie, chacun avec sa santé.
  */
-public record RealDelayedState(
-        String provider, Instant lastSuccessAt, String fallbackReason, Instant fallbackSince, Instant retryAt) {}
+public record RealDelayedState(List<ProviderState> providers) {
+
+    public RealDelayedState {
+        providers = List.copyOf(providers);
+    }
+}

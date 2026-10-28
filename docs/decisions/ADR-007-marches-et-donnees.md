@@ -520,6 +520,8 @@ Précise ADR-002 D4.
 
 ## D17 — Mode Réel différé : Yahoo Finance minute par minute, repli automatique sur le Simulé (tranche 6)
 
+> Complété par [ADR-010](ADR-010-sources-temps-reel.md) (étape B2) : deux fournisseurs (Yahoo Finance, Banque centrale de Tunisie), santé et repli par fournisseur, délai publié par place, Réel différé par défaut.
+
 **Contexte.** CLAUDE.md §5, troisième mode du moteur : un adaptateur vers un fournisseur gratuit, derrière une interface `MarketDataProvider`, avec cache et **repli automatique sur le mode Simulé** si le quota est atteint ou la source indisponible. Le mode actif est toujours affiché. Exigences : UI-06 et OBJ-03 (informations en temps réel), ADM-06 (choix du mode). Contraintes du projet : coût nul, aucun compte, aucune clé.
 
 **Choix.**

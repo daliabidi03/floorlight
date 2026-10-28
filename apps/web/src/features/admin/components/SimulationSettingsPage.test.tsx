@@ -55,7 +55,9 @@ describe("Paramètres de simulation (ADM-06)", () => {
     const fetchSpy = openSettings();
 
     const realDelayed = await screen.findByRole("radio", { name: /Réel différé/ });
-    expect(realDelayed.closest("label")).toHaveTextContent(/repli automatique sur le mode Simulé/);
+    expect(realDelayed.closest("label")).toHaveTextContent(
+      /Mode par défaut\..*Banque centrale de Tunisie.*ses instruments repassent au mode Simulé/,
+    );
     await user.click(realDelayed);
     expect(screen.queryByLabelText("Vitesse du rejeu")).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Appliquer" }));
@@ -81,11 +83,24 @@ describe("Paramètres de simulation (ADM-06)", () => {
           mode: "REAL_DELAYED",
           source: "SIMULATED",
           realDelayed: {
-            provider: "Yahoo Finance",
-            lastSuccessAt: "2026-10-27T14:00:00Z",
-            fallbackReason: "QUOTA",
-            fallbackSince: "2026-10-27T14:00:12Z",
-            retryAt: "2026-10-27T14:15:12Z",
+            providers: [
+              {
+                provider: "BCT",
+                name: "Banque centrale de Tunisie",
+                lastSuccessAt: null,
+                fallbackReason: "QUOTA",
+                fallbackSince: "2026-10-27T14:00:10Z",
+                retryAt: "2026-10-27T14:15:10Z",
+              },
+              {
+                provider: "YAHOO_FINANCE",
+                name: "Yahoo Finance",
+                lastSuccessAt: "2026-10-27T14:00:00Z",
+                fallbackReason: "QUOTA",
+                fallbackSince: "2026-10-27T14:00:12Z",
+                retryAt: "2026-10-27T14:15:12Z",
+              },
+            ],
           },
         }),
       ),
@@ -94,12 +109,19 @@ describe("Paramètres de simulation (ADM-06)", () => {
     });
     renderAppAt("/admin/simulation-settings");
 
-    const provider = await screen.findByText("Fournisseur des cotations réelles");
-    const details = provider.nextElementSibling;
+    const providers = await screen.findByRole("list", {
+      name: "Fournisseurs des cotations réelles",
+    });
+    const [bct, yahoo] = within(providers).getAllByRole("listitem");
     // 14:00 UTC = 15:00 à Tunis (fuseau des préférences de test)
-    expect(details).toHaveTextContent("Yahoo Finance : dernière réponse à 27/10/2026 15:00");
-    expect(details).toHaveTextContent(
-      /Repli sur le mode Simulé : le fournisseur refuse de nouvelles questions \(quota atteint\)\..*Prochain essai à 15:15:12\./,
+    expect(yahoo).toHaveTextContent("Yahoo Finance : dernière réponse à 27/10/2026 15:00");
+    expect(yahoo).toHaveTextContent(
+      "repli de ses instruments sur le mode Simulé, prochain essai à 15:15:12",
+    );
+    expect(bct).toHaveTextContent("Banque centrale de Tunisie : aucune réponse pour l'instant");
+    // Les deux en repli : toute la plateforme est simulée, premier essai à 15:15:10
+    expect(providers.parentElement).toHaveTextContent(
+      /Repli sur le mode Simulé : Banque centrale de Tunisie refuse de nouvelles questions \(quota atteint\) ; Yahoo Finance refuse de nouvelles questions \(quota atteint\)\..*Prochain essai à 15:15:10\./,
     );
   });
 

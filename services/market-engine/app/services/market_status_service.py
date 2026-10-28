@@ -10,6 +10,7 @@ from redis.exceptions import RedisError
 from app.domain.engine_settings import MarketMode
 from app.domain.provider_health import FallbackReason
 from app.domain.quote import DataSource
+from app.domain.quote_route import QuoteProvider
 from app.services.price_feed import SOURCE_OF_MODE
 from app.services.quote_channels import HEARTBEAT_TIMEOUT_SECONDS, STATUS_KEY
 from app.services.simulation_repository import SimulationRepository
@@ -26,14 +27,20 @@ class ReplayClockView:
 
 
 @dataclass(frozen=True, slots=True)
-class RealDelayedView:
-    """État du fournisseur publié par le fil en mode Réel différé (ADR-007 D17)."""
+class ProviderView:
+    """État d'un fournisseur publié par le fil en mode Réel différé (ADR-007 D17, ADR-010)."""
 
-    provider: str
+    provider: QuoteProvider
+    name: str
     last_success_at: datetime | None
     fallback_reason: FallbackReason | None
     fallback_since: datetime | None
     retry_at: datetime | None
+
+
+@dataclass(frozen=True, slots=True)
+class RealDelayedView:
+    providers: list[ProviderView]
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,14 +121,21 @@ def _replay_clock(published: object) -> ReplayClockView | None:
 def _real_delayed(published: object) -> RealDelayedView | None:
     if not isinstance(published, dict):
         return None
+    providers = published.get("providers")
+    if not isinstance(providers, list):
+        return None
+    return RealDelayedView([_provider(item) for item in providers if isinstance(item, dict)])
 
+
+def _provider(published: dict[str, object]) -> ProviderView:
     def moment(key: str) -> datetime | None:
         value = published.get(key)
         return None if value is None else datetime.fromisoformat(str(value))
 
     reason = published.get("fallbackReason")
-    return RealDelayedView(
-        provider=str(published["provider"]),
+    return ProviderView(
+        provider=QuoteProvider(str(published["provider"])),
+        name=str(published["name"]),
         last_success_at=moment("lastSuccessAt"),
         fallback_reason=None if reason is None else FallbackReason(str(reason)),
         fallback_since=moment("fallbackSince"),

@@ -8,7 +8,7 @@ import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatu
 import { MODE_LABELS } from "@/features/markets/utils/labels";
 import { fallbackExplanation } from "@/features/markets/utils/real-delayed";
 import type { EngineSettingsResponse, MarketMode } from "@/shared/lib/api/generated/market-engine";
-import { formatDate, formatDateTime } from "@/shared/i18n/format";
+import { formatDate, formatDateTime, formatTime } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Button } from "@/shared/ui/Button";
@@ -31,7 +31,7 @@ const MODE_DESCRIPTIONS: Record<MarketMode, string> = {
   HISTORICAL_REPLAY:
     "L'historique journalier rejoué en accéléré, à partir d'une date : les prix suivent l'ouverture, le plus haut, le plus bas et la clôture réels de chaque journée.",
   REAL_DELAYED:
-    "Cotations réelles de Yahoo Finance, relevées chaque minute et différées selon la place ; les obligations restent simulées. Si la source ne répond plus, repli automatique sur le mode Simulé.",
+    "Mode par défaut. Cotations réelles de Yahoo Finance, différées selon la place, et cours officiels du dinar publiés par la Banque centrale de Tunisie ; les obligations et le TUNINDEX restent simulés. Si une source ne répond plus, ses instruments repassent au mode Simulé.",
 };
 
 const settingsSchema = z
@@ -188,11 +188,26 @@ function CurrentMode({ settings }: { settings: EngineSettingsResponse }) {
       </div>
       {status?.realDelayed != null && (
         <div className="sm:col-span-2">
-          <dt className="text-text-muted">Fournisseur des cotations réelles</dt>
+          <dt className="text-text-muted">Fournisseurs des cotations réelles</dt>
           <dd className="mt-1 text-text">
-            {status.realDelayed.provider}
-            {status.realDelayed.lastSuccessAt !== null &&
-              ` : dernière réponse à ${formatDateTime(status.realDelayed.lastSuccessAt, timezone)}`}
+            <ul aria-label="Fournisseurs des cotations réelles" className="flex flex-col gap-1">
+              {status.realDelayed.providers.map((provider) => (
+                <li key={provider.provider}>
+                  {provider.name}
+                  {provider.lastSuccessAt === null
+                    ? " : aucune réponse pour l'instant"
+                    : ` : dernière réponse à ${formatDateTime(provider.lastSuccessAt, timezone)}`}
+                  {provider.fallbackReason !== null && (
+                    <span className="text-warning-text">
+                      {" "}
+                      ; repli de ses instruments sur le mode Simulé
+                      {provider.retryAt !== null &&
+                        `, prochain essai à ${formatTime(new Date(provider.retryAt), timezone)}`}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
             {fallback !== null && <p className="mt-1 text-warning-text">{fallback}</p>}
           </dd>
         </div>

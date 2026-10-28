@@ -8,6 +8,7 @@ from app.domain.candles import Timeframe
 from app.domain.engine_settings import MarketMode
 from app.domain.provider_health import FallbackReason
 from app.domain.quote import DataSource
+from app.domain.quote_route import QuoteProvider, QuoteRoute
 from app.services.market_data_provider import (
     ProviderQuotaError,
     ProviderQuote,
@@ -17,6 +18,9 @@ from app.services.real_delayed_feed import RealDelayedFeed, poll_provider_once
 from tests.test_price_feed import SETTINGS, TUESDAY_SESSION, build_feed
 
 REAL_SETTINGS = replace(SETTINGS, mode=MarketMode.REAL_DELAYED, version=2)
+YAHOO = QuoteProvider.YAHOO_FINANCE
+BCT = QuoteProvider.BCT
+KO_ROUTE = QuoteRoute(YAHOO, "KO", None)
 # Cotation de Coca-Cola chez le fournisseur : 10:00:02 à New York, différée
 KO_AT_10 = ProviderQuote(
     price=Decimal("91.183"),
@@ -49,7 +53,7 @@ def real_feed() -> RealDelayedFeed:
     obligation) : il reste simulé."""
     simulated = build_feed()
     simulated.settings = replace(REAL_SETTINGS, mode=MarketMode.SIMULATED)
-    return RealDelayedFeed(simulated, {"KO": "KO"}, REAL_SETTINGS)
+    return RealDelayedFeed(simulated, {"KO": KO_ROUTE}, REAL_SETTINGS)
 
 
 def test_before_the_first_answer_every_instrument_is_simulated_and_labelled_so() -> None:
@@ -62,7 +66,7 @@ def test_before_the_first_answer_every_instrument_is_simulated_and_labelled_so()
 
 def test_a_real_quote_replaces_the_simulated_one_with_its_session() -> None:
     feed = real_feed()
-    poll_provider_once(feed, FakeProvider(KO_AT_10), TUESDAY_SESSION)
+    poll_provider_once(feed, YAHOO, FakeProvider(KO_AT_10), TUESDAY_SESSION)
 
     quotes = {quote.symbol: quote for quote in feed.tick(TUESDAY_SESSION + timedelta(seconds=1))}
 
@@ -85,10 +89,10 @@ def test_a_real_quote_replaces_the_simulated_one_with_its_session() -> None:
 def test_an_unchanged_answer_is_not_published_again_and_no_simulated_price_comes_back() -> None:
     feed = real_feed()
     provider = FakeProvider(KO_AT_10, KO_AT_10)
-    poll_provider_once(feed, provider, TUESDAY_SESSION)
+    poll_provider_once(feed, YAHOO, provider, TUESDAY_SESSION)
     feed.tick(TUESDAY_SESSION + timedelta(seconds=1))
 
-    poll_provider_once(feed, provider, TUESDAY_SESSION + timedelta(seconds=4))
+    poll_provider_once(feed, YAHOO, provider, TUESDAY_SESSION + timedelta(seconds=4))
     later = feed.tick(TUESDAY_SESSION + timedelta(seconds=5))
 
     assert [quote.symbol for quote in later] == ["EURUSD"]
@@ -98,22 +102,27 @@ def test_after_three_failures_everything_falls_back_to_simulated_without_a_jump(
     feed = real_feed()
     failures = [ProviderUnavailableError("panne")] * 3
     provider = FakeProvider(KO_AT_10, *failures)
-    poll_provider_once(feed, provider, TUESDAY_SESSION)
+    poll_provider_once(feed, YAHOO, provider, TUESDAY_SESSION)
     feed.tick(TUESDAY_SESSION + timedelta(seconds=1))
 
     for second in (4, 8, 12):
-        poll_provider_once(feed, provider, TUESDAY_SESSION + timedelta(seconds=second))
+        poll_provider_once(feed, YAHOO, provider, TUESDAY_SESSION + timedelta(seconds=second))
     quotes = {quote.symbol: quote for quote in feed.tick(TUESDAY_SESSION + timedelta(seconds=13))}
 
     status = feed.status(TUESDAY_SESSION + timedelta(seconds=13))
     assert status.source is DataSource.SIMULATED
     assert status.mode is MarketMode.REAL_DELAYED
     assert status.to_message()["realDelayed"] == {
-        "provider": "Yahoo Finance",
-        "lastSuccessAt": "2026-10-27T14:00:00Z",
-        "fallbackReason": "UNAVAILABLE",
-        "fallbackSince": "2026-10-27T14:00:12Z",
-        "retryAt": "2026-10-27T14:05:12Z",
+        "providers": [
+            {
+                "provider": "YAHOO_FINANCE",
+                "name": "Yahoo Finance",
+                "lastSuccessAt": "2026-10-27T14:00:00Z",
+                "fallbackReason": "UNAVAILABLE",
+                "fallbackSince": "2026-10-27T14:00:12Z",
+                "retryAt": "2026-10-27T14:05:12Z",
+            }
+        ]
     }
     coca_cola = quotes["KO"]
     assert coca_cola.source is DataSource.SIMULATED
@@ -126,12 +135,14 @@ def test_a_reached_quota_falls_back_at_once_and_the_provider_waits_15_minutes() 
     feed = real_feed()
     provider = FakeProvider(ProviderQuotaError("429"))
 
-    poll_provider_once(feed, provider, TUESDAY_SESSION)
+    poll_provider_once(feed, YAHOO, provider, TUESDAY_SESSION)
 
     real_delayed = feed.status(TUESDAY_SESSION).real_delayed
     assert real_delayed is not None
-    assert real_delayed.fallback_reason is FallbackReason.QUOTA
-    assert poll_provider_once(feed, provider, TUESDAY_SESSION + timedelta(minutes=14)) is None
+    assert real_delayed.providers[0].fallback_reason is FallbackReason.QUOTA
+    assert (
+        poll_provider_once(feed, YAHOO, provider, TUESDAY_SESSION + timedelta(minutes=14)) is None
+    )
     assert provider.asked == ["KO"]
 
 
@@ -141,9 +152,9 @@ def test_the_first_success_after_the_wait_brings_real_quotes_back() -> None:
         KO_AT_10, price=Decimal("91.60"), quoted_at=KO_AT_10.quoted_at + timedelta(minutes=16)
     )
     provider = FakeProvider(ProviderQuotaError("429"), later)
-    poll_provider_once(feed, provider, TUESDAY_SESSION)
+    poll_provider_once(feed, YAHOO, provider, TUESDAY_SESSION)
 
-    poll_provider_once(feed, provider, TUESDAY_SESSION + timedelta(minutes=15))
+    poll_provider_once(feed, YAHOO, provider, TUESDAY_SESSION + timedelta(minutes=15))
     quotes = {q.symbol: q for q in feed.tick(TUESDAY_SESSION + timedelta(minutes=15, seconds=1))}
 
     assert feed.status(TUESDAY_SESSION).source is DataSource.REAL_DELAYED
@@ -160,9 +171,9 @@ def test_only_real_quotes_make_candles_dated_at_the_provider_time() -> None:
         quoted_at=KO_AT_10.quoted_at + timedelta(seconds=30),
     )
     provider = FakeProvider(KO_AT_10, second)
-    poll_provider_once(feed, provider, TUESDAY_SESSION)
+    poll_provider_once(feed, YAHOO, provider, TUESDAY_SESSION)
     feed.tick(TUESDAY_SESSION + timedelta(seconds=1))
-    poll_provider_once(feed, provider, TUESDAY_SESSION + timedelta(seconds=40))
+    poll_provider_once(feed, YAHOO, provider, TUESDAY_SESSION + timedelta(seconds=40))
     feed.tick(TUESDAY_SESSION + timedelta(seconds=41))
 
     pending = feed.pending_candles()
@@ -195,9 +206,11 @@ def test_an_instrument_without_provider_keeps_its_simulated_candles_labelled_so(
 
 def test_instruments_are_asked_in_turn() -> None:
     simulated = build_feed()
-    feed = RealDelayedFeed(simulated, {"KO": "KO", "EURUSD": "EURUSD=X"}, REAL_SETTINGS)
+    feed = RealDelayedFeed(
+        simulated, {"KO": KO_ROUTE, "EURUSD": QuoteRoute(YAHOO, "EURUSD=X", 0)}, REAL_SETTINGS
+    )
 
-    asked = [feed.next_ticker() for _ in range(3)]
+    asked = [feed.next_ticker(YAHOO) for _ in range(3)]
 
     assert asked == [("EURUSD", "EURUSD=X"), ("KO", "KO"), ("EURUSD", "EURUSD=X")]
 
@@ -215,11 +228,73 @@ def test_a_quote_in_us_cents_is_published_in_dollars() -> None:
     )
     simulated = build_feed()
     simulated.settings = replace(REAL_SETTINGS, mode=MarketMode.SIMULATED)
-    feed = RealDelayedFeed(simulated, {"KO": "KO"}, REAL_SETTINGS, {"KO": Decimal("0.01")})
-    poll_provider_once(feed, FakeProvider(in_cents), TUESDAY_SESSION)
+    feed = RealDelayedFeed(simulated, {"KO": KO_ROUTE}, REAL_SETTINGS, {"KO": Decimal("0.01")})
+    poll_provider_once(feed, YAHOO, FakeProvider(in_cents), TUESDAY_SESSION)
 
     quotes = {quote.symbol: quote for quote in feed.tick(TUESDAY_SESSION + timedelta(seconds=1))}
 
     assert quotes["KO"].price == Decimal("91.18")
     assert quotes["KO"].session.high == Decimal("92.94")
     assert quotes["KO"].session.previous_close == Decimal("92.70")
+
+
+# --- Plusieurs fournisseurs (ADR-010) -----------------------------------------------------------
+# Cours officiel de la BCT pour USD/TND : journée du 26/10/2026, datée de son début à Tunis.
+TND_ON_26 = ProviderQuote(
+    price=Decimal("2.9997"),
+    previous_close=Decimal("2.9969"),
+    open=Decimal("2.9997"),
+    high=Decimal("2.9997"),
+    low=Decimal("2.9997"),
+    volume=0,
+    quoted_at=datetime(2026, 10, 25, 23, 0, tzinfo=UTC),
+)
+
+
+def two_provider_feed() -> RealDelayedFeed:
+    """Coca-Cola chez Yahoo, EUR/USD (ici dans le rôle d'USD/TND) chez la BCT."""
+    simulated = build_feed()
+    simulated.settings = replace(REAL_SETTINGS, mode=MarketMode.SIMULATED)
+    routes = {"KO": KO_ROUTE, "EURUSD": QuoteRoute(BCT, "USD", None)}
+    return RealDelayedFeed(simulated, routes, REAL_SETTINGS)
+
+
+def test_each_provider_is_asked_for_its_own_instruments_only() -> None:
+    feed = two_provider_feed()
+
+    assert feed.providers == [BCT, YAHOO]
+    assert feed.next_ticker(YAHOO) == ("KO", "KO")
+    assert feed.next_ticker(BCT) == ("EURUSD", "USD")
+
+
+def test_a_provider_down_falls_back_alone_the_other_keeps_its_real_quotes() -> None:
+    feed = two_provider_feed()
+    poll_provider_once(feed, BCT, FakeProvider(TND_ON_26), TUESDAY_SESSION)
+    for second in (0, 4, 8):
+        poll_provider_once(
+            feed,
+            YAHOO,
+            FakeProvider(ProviderUnavailableError("panne")),
+            TUESDAY_SESSION + timedelta(seconds=second),
+        )
+
+    quotes = {quote.symbol: quote for quote in feed.tick(TUESDAY_SESSION + timedelta(seconds=9))}
+    status = feed.status(TUESDAY_SESSION + timedelta(seconds=9))
+
+    assert quotes["KO"].source is DataSource.SIMULATED
+    assert quotes["EURUSD"].source is DataSource.REAL_DELAYED
+    assert quotes["EURUSD"].price == Decimal("2.99970")
+    assert quotes["EURUSD"].quoted_at == TND_ON_26.quoted_at
+    # Un fournisseur répond encore : la plateforme reste en Réel différé, et dit qui est en repli
+    assert status.source is DataSource.REAL_DELAYED
+    assert status.real_delayed is not None
+    reasons = {p.provider: p.fallback_reason for p in status.real_delayed.providers}
+    assert reasons == {BCT: None, YAHOO: FallbackReason.UNAVAILABLE}
+
+
+def test_when_every_provider_falls_back_the_platform_says_simulated() -> None:
+    feed = two_provider_feed()
+    poll_provider_once(feed, BCT, FakeProvider(ProviderQuotaError("429")), TUESDAY_SESSION)
+    poll_provider_once(feed, YAHOO, FakeProvider(ProviderQuotaError("429")), TUESDAY_SESSION)
+
+    assert feed.status(TUESDAY_SESSION).source is DataSource.SIMULATED

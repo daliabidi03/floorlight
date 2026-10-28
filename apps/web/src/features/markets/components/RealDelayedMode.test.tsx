@@ -20,11 +20,16 @@ const REAL_DELAYED = fakeMarketStatus({
   mode: "REAL_DELAYED",
   source: "REAL_DELAYED",
   realDelayed: {
-    provider: "Yahoo Finance",
-    lastSuccessAt: "2026-10-27T14:00:00Z",
-    fallbackReason: null,
-    fallbackSince: null,
-    retryAt: null,
+    providers: [
+      {
+        provider: "YAHOO_FINANCE",
+        name: "Yahoo Finance",
+        lastSuccessAt: "2026-10-27T14:00:00Z",
+        fallbackReason: null,
+        fallbackSince: null,
+        retryAt: null,
+      },
+    ],
   },
 });
 
@@ -32,11 +37,42 @@ const FALLING_BACK = fakeMarketStatus({
   mode: "REAL_DELAYED",
   source: "SIMULATED",
   realDelayed: {
-    provider: "Yahoo Finance",
-    lastSuccessAt: "2026-10-27T14:00:00Z",
-    fallbackReason: "UNAVAILABLE",
-    fallbackSince: "2026-10-27T14:00:12Z",
-    retryAt: "2026-10-27T14:05:12Z",
+    providers: [
+      {
+        provider: "YAHOO_FINANCE",
+        name: "Yahoo Finance",
+        lastSuccessAt: "2026-10-27T14:00:00Z",
+        fallbackReason: "UNAVAILABLE",
+        fallbackSince: "2026-10-27T14:00:12Z",
+        retryAt: "2026-10-27T14:05:12Z",
+      },
+    ],
+  },
+});
+
+/** La BCT répond, Yahoo non : la plateforme reste en Réel différé. */
+const FALLING_BACK_YAHOO_ONLY = fakeMarketStatus({
+  mode: "REAL_DELAYED",
+  source: "REAL_DELAYED",
+  realDelayed: {
+    providers: [
+      {
+        provider: "BCT",
+        name: "Banque centrale de Tunisie",
+        lastSuccessAt: "2026-10-27T13:55:00Z",
+        fallbackReason: null,
+        fallbackSince: null,
+        retryAt: null,
+      },
+      {
+        provider: "YAHOO_FINANCE",
+        name: "Yahoo Finance",
+        lastSuccessAt: "2026-10-27T14:00:00Z",
+        fallbackReason: "UNAVAILABLE",
+        fallbackSince: "2026-10-27T14:00:12Z",
+        retryAt: "2026-10-27T14:05:12Z",
+      },
+    ],
   },
 });
 
@@ -49,6 +85,8 @@ const TREASURY_2028: InstrumentSummary = {
   tickSize: "0.001",
   lotSize: "1",
   isTradable: true,
+  quoteProvider: null,
+  quoteDelayMinutes: null,
 };
 
 /** Coca-Cola coté par le fournisseur, cours de 13:45 UTC reçu à 14:00:01 ; l'obligation, simulée. */
@@ -78,7 +116,7 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
     // 14:05:12 UTC = 15:05:12 à Tunis (fuseau des préférences de test)
     expect(badge).toHaveAttribute(
       "title",
-      expect.stringMatching(/le fournisseur ne répond plus.*Prochain essai à 15:05:12\./),
+      expect.stringMatching(/Yahoo Finance ne répond plus.*Prochain essai à 15:05:12\./),
     );
   });
 
@@ -124,6 +162,37 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
     expect(screen.getByText("Prix en direct")).toHaveTextContent("Réel différé");
   });
 
+  it("chaque ligne du tableau dit le délai de sa cotation, ou pourquoi elle est simulée", async () => {
+    const airbusReal = fakeQuote({
+      symbol: "AIR",
+      price: "192.74",
+      quotedAt: "2026-10-27T13:44:00Z",
+      source: "REAL_DELAYED",
+    });
+    const euroReal = fakeQuote({
+      symbol: "EURUSD",
+      price: "1.11300",
+      quotedAt: "2026-10-27T13:59:59Z",
+      source: "REAL_DELAYED",
+    });
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      "GET /api/v1/market/instruments": () =>
+        jsonResponse(200, [...FAKE_INSTRUMENTS, TREASURY_2028]),
+      ...quoteHandlers([KO_REAL, airbusReal, euroReal, BOND_SIMULATED], FALLING_BACK_YAHOO_ONLY),
+    });
+    renderAppAt("/markets");
+
+    const table = await screen.findByRole("table", { name: "Tous les instruments" });
+    const row = async (price: string) => (await within(table).findByText(price)).closest("tr");
+    expect(await row("192,74")).toHaveTextContent("différé 15 min");
+    expect(await row("1,11300")).toHaveTextContent("temps réel");
+    // Yahoo ne publie pas le délai du NYSE : la ligne le dit, la fiche donne l'heure du cours
+    expect(await row("91,62")).toHaveTextContent("délai non publié");
+    expect(await row("98,512")).toHaveTextContent("Simulé");
+  });
+
   it("la fiche d'un cours réel donne son heure sur sa place et le badge Réel différé", async () => {
     const coca = fakeInstrumentDetail({
       symbol: "KO",
@@ -133,6 +202,7 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
       tickSize: "0.01",
       currencyPair: null,
       equity: { sector: "Consommation de base" },
+      quoteDelayMinutes: null,
     });
     stubPlatform({
       ...sessionHandlers(TRADER),
@@ -144,9 +214,49 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
     const card = await screen.findByRole("region", { name: "Cotation" });
     expect(await within(card).findByText("91,62")).toBeInTheDocument();
     expect(within(card).getByText("Réel différé")).toBeInTheDocument();
-    // 13:45 UTC = 14:45 à Tunis ; reçu à 14:00:01 UTC = 15:00:01
+    // 13:45 UTC = 14:45 à Tunis ; reçu à 14:00:01 UTC = 15:00:01. Yahoo ne publie pas le délai
+    // du NYSE : l'écran le dit et donne l'heure du cours
+    expect(card).toHaveTextContent("Mis à jour à 15:00:01");
     expect(card).toHaveTextContent(
-      /Mis à jour à 15:00:01 · cours de 14:45:00 sur sa place, différé par le fournisseur/,
+      "Yahoo Finance ne publie pas le délai de cette place : cours du 27/10/2026 14:45:00.",
     );
+  });
+});
+
+describe("Paires du dinar : cours officiel de la BCT (ADR-010)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("la fiche USD/TND date le cours officiel de sa journée, et la plateforme reste réelle si Yahoo seul est en repli", async () => {
+    const dinar = fakeInstrumentDetail({
+      symbol: "USDTND",
+      name: "Dollar américain / Dinar tunisien",
+      currency: "TND",
+      tickSize: "0.0001",
+      currencyPair: { baseCurrency: "USD", quoteCurrency: "TND" },
+      quoteProvider: "BCT",
+      quoteDelayMinutes: null,
+    });
+    const official = fakeQuote({
+      symbol: "USDTND",
+      price: "2.9997",
+      quotedAt: "2026-10-25T23:00:00Z",
+      source: "REAL_DELAYED",
+    });
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers([dinar]),
+      ...quoteHandlers([official], FALLING_BACK_YAHOO_ONLY),
+    });
+    renderAppAt("/markets/USDTND");
+
+    const card = await screen.findByRole("region", { name: "Cotation" });
+    expect(await within(card).findByText("2,9997")).toBeInTheDocument();
+    expect(card).toHaveTextContent(
+      "Cours officiel de la Banque centrale de Tunisie, journée du 26/10/2026",
+    );
+    const clock = screen.getByRole("group", { name: "Horloge de séance" });
+    expect(within(clock).getByText("Réel différé")).toBeInTheDocument();
   });
 });

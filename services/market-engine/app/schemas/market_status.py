@@ -7,6 +7,7 @@ from pydantic import Field
 from app.domain.engine_settings import MarketMode
 from app.domain.provider_health import FallbackReason
 from app.domain.quote import DataSource
+from app.domain.quote_route import QuoteProvider
 from app.schemas.catalogue import CamelModel
 from app.services.market_status_service import MarketStatusView
 
@@ -18,16 +19,22 @@ class ReplayClockResponse(CamelModel):
     is_finished: bool = Field(description="Le rejeu a atteint la fin de l'historique")
 
 
-class RealDelayedResponse(CamelModel):
-    provider: str = Field(
-        description="Fournisseur des cotations réelles", examples=["Yahoo Finance"]
-    )
+class ProviderStatusResponse(CamelModel):
+    provider: QuoteProvider = Field(description="Fournisseur des cotations réelles")
+    name: str = Field(description="Nom affiché", examples=["Yahoo Finance"])
     last_success_at: datetime | None = Field(description="Dernière réponse du fournisseur")
     fallback_reason: FallbackReason | None = Field(
-        description="Repli sur le mode Simulé en cours : quota atteint ou source indisponible"
+        description="Repli de ses instruments sur le mode Simulé : quota atteint ou source "
+        "indisponible"
     )
     fallback_since: datetime | None
     retry_at: datetime | None = Field(description="Prochain essai du fournisseur pendant le repli")
+
+
+class RealDelayedResponse(CamelModel):
+    providers: list[ProviderStatusResponse] = Field(
+        description="Chaque fournisseur du mode Réel différé et sa santé"
+    )
 
 
 class MarketStatusResponse(CamelModel):
@@ -68,10 +75,16 @@ def to_market_status_response(view: MarketStatusView) -> MarketStatusResponse:
         real_delayed=None
         if view.real_delayed is None
         else RealDelayedResponse(
-            provider=view.real_delayed.provider,
-            last_success_at=view.real_delayed.last_success_at,
-            fallback_reason=view.real_delayed.fallback_reason,
-            fallback_since=view.real_delayed.fallback_since,
-            retry_at=view.real_delayed.retry_at,
+            providers=[
+                ProviderStatusResponse(
+                    provider=provider.provider,
+                    name=provider.name,
+                    last_success_at=provider.last_success_at,
+                    fallback_reason=provider.fallback_reason,
+                    fallback_since=provider.fallback_since,
+                    retry_at=provider.retry_at,
+                )
+                for provider in view.real_delayed.providers
+            ]
         ),
     )

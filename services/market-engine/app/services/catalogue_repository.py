@@ -14,11 +14,12 @@ from zoneinfo import ZoneInfo
 from sqlalchemy import Engine, RowMapping, text
 
 from app.domain.instrument import AssetClass, Instrument, Market
+from app.domain.quote_route import QuoteProvider, QuoteRoute
 from app.domain.trading_session import SessionWindow, WeeklySchedule, WeeklyTime
 
 _INSTRUMENT_COLUMNS = """
     symbol, name, asset_class, market_code, currency, tick_size, lot_size, description,
-    attributes, is_active
+    attributes, is_active, history_symbol, quote_provider, quote_delay_minutes
 """
 
 
@@ -85,6 +86,14 @@ class CatalogueRepository:
             row["reference_price_as_of"],
             row["reference_price_source"],
         )
+
+    def quote_routes(self) -> dict[str, QuoteRoute]:
+        """Route de chaque instrument actif coté par un fournisseur (mode Réel différé)."""
+        return {
+            instrument.symbol: instrument.quote_route
+            for instrument in self.list_instruments()
+            if instrument.quote_route is not None
+        }
 
     def provider_price_scales(self) -> dict[str, Decimal]:
         """Facteur à appliquer aux prix du fournisseur, pour les instruments où il n'est pas 1
@@ -160,4 +169,21 @@ def _to_instrument(row: RowMapping) -> Instrument:
         description=row["description"],
         is_active=row["is_active"],
         attributes=dict(row["attributes"]),
+        quote_route=_quote_route(row),
     )
+
+
+def _quote_route(row: RowMapping) -> QuoteRoute | None:
+    """Yahoo est interrogé avec le symbole d'historique ; la BCT avec le sigle de la devise de
+    base de la paire (le cours est en dinars)."""
+    provider = row["quote_provider"]
+    if provider is None:
+        return None
+    match QuoteProvider(provider):
+        case QuoteProvider.YAHOO_FINANCE:
+            ticker = row["history_symbol"]
+        case QuoteProvider.BCT:
+            ticker = row["attributes"].get("baseCurrency")
+    if not ticker:
+        return None
+    return QuoteRoute(QuoteProvider(provider), str(ticker), row["quote_delay_minutes"])

@@ -7,6 +7,7 @@ from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 
+from app.domain.quote_route import QuoteRoute
 from app.domain.trading_session import WeeklySchedule
 
 # Symbole interne : majuscules, chiffres et tirets (ex. KO, EURUSD, UST-2035). Il sert dans les
@@ -67,6 +68,8 @@ class Instrument:
     description: str
     is_active: bool = True
     attributes: Mapping[str, object] = field(default_factory=dict)
+    # Fournisseur de ses cotations réelles (mode Réel différé) ; aucun : toujours simulé
+    quote_route: QuoteRoute | None = None
 
     @property
     def is_tradable(self) -> bool:

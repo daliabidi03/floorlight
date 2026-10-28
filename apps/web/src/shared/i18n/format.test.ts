@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatClock,
   formatDate,
+  formatDayIn,
   formatDayWithWeekday,
   formatDateTime,
   formatDateTimeSeconds,
@@ -68,6 +69,12 @@ describe("heures et jours des calendriers de place", () => {
     // 18:00 UTC = 13:00 à New York (UTC-5 en novembre) = 19:00 à Paris (UTC+1)
     expect(formatClock("2026-11-27T18:00:00Z", "America/New_York")).toBe("13:00");
     expect(formatClock("2026-11-27T18:00:00Z", "Europe/Paris")).toBe("19:00");
+  });
+
+  it("donne le jour d'un instant dans le fuseau demandé", () => {
+    // 25/10/2026 23:00 UTC = 26/10/2026 00:00 à Tunis (UTC+1)
+    expect(formatDayIn("2026-10-25T23:00:00Z", "Africa/Tunis")).toBe("26/10/2026");
+    expect(formatDayIn("2026-10-25T23:00:00Z", "America/New_York")).toBe("25/10/2026");
   });
 
   it("nomme le jour de la semaine d'une date sans heure, le même partout", () => {

@@ -56,7 +56,7 @@
 - **UI-05** — Affichage des **performances du portefeuille**.
   *Acceptation :* courbe de valeur, rendement sur période (1J, 1S, 1M, 3M, 1A, depuis le début), P&L réalisé et latent, comparaison à un indice de référence.
 - **UI-06** — Accès à des **informations économiques et financières en temps réel**.
-  *Acceptation :* cotations en direct (WebSocket), fil d'actualités financières, indicateurs macroéconomiques (taux directeurs, inflation, chômage, PIB) avec date de mise à jour et source.
+  *Acceptation :* cotations en direct (WebSocket), fil d'actualités financières, indicateurs macroéconomiques (taux directeurs, inflation, chômage, PIB) avec date de mise à jour et source. Par défaut, mode **Réel différé** pour les instruments qui ont une source gratuite, avec repli automatique sur le Simulé ; chaque cotation affiche honnêtement son heure, son fournisseur et son délai (« temps réel », « différé de 15 min », cours officiel du jour, « Simulé ») : jamais un prix simulé présenté comme réel.
 - **UI-07** — **Visualisation graphique** des données financières.
   *Acceptation :* graphiques en chandeliers et en ligne, plusieurs unités de temps (1 min à 1 mois), zoom, superposition d'indicateurs, volumes.
 - **UI-08** — Affichage des **indicateurs de performance et de risque**.

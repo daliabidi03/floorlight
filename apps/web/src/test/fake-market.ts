@@ -89,6 +89,8 @@ export const FAKE_INSTRUMENTS: InstrumentSummary[] = [
     tickSize: "0.01",
     lotSize: "1",
     isTradable: true,
+    quoteProvider: "YAHOO_FINANCE",
+    quoteDelayMinutes: null,
   },
   {
     symbol: "AIR",
@@ -99,6 +101,8 @@ export const FAKE_INSTRUMENTS: InstrumentSummary[] = [
     tickSize: "0.01",
     lotSize: "1",
     isTradable: true,
+    quoteProvider: "YAHOO_FINANCE",
+    quoteDelayMinutes: 15,
   },
   {
     symbol: "EURUSD",
@@ -109,6 +113,8 @@ export const FAKE_INSTRUMENTS: InstrumentSummary[] = [
     tickSize: "0.00001",
     lotSize: "1",
     isTradable: true,
+    quoteProvider: "YAHOO_FINANCE",
+    quoteDelayMinutes: 0,
   },
 ];
 
@@ -122,6 +128,8 @@ export function fakeInstrumentDetail(overrides: Partial<InstrumentDetail> = {}):
     tickSize: "0.00001",
     lotSize: "1",
     isTradable: true,
+    quoteProvider: "YAHOO_FINANCE",
+    quoteDelayMinutes: 0,
     description: "Paire de devises : prix d'1 EUR exprimé en USD.",
     market: FAKE_MARKETS[2] ?? fakeMarket(),
     referencePrice: {

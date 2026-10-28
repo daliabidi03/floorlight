@@ -34,6 +34,7 @@ from app.domain.instrument_definition import (
 )
 from app.domain.price_models import nelson_siegel_yield
 from app.domain.quote import round_to_tick
+from app.domain.quote_route import YAHOO_DELAY_MINUTES, QuoteProvider
 from app.services.audit_outbox import Author, record_action
 from app.services.errors import ConflictError, InstrumentNotFoundError, RuleViolationError
 from app.services.history_service import ensure_history
@@ -153,11 +154,12 @@ class InstrumentAdminService:
                     INSERT INTO instruments
                         (symbol, name, asset_class, market_code, currency, tick_size, lot_size,
                          description, attributes, history_symbol, reference_price,
-                         reference_price_as_of, reference_price_source, display_order,
-                         updated_by, updated_at)
+                         reference_price_as_of, reference_price_source, quote_provider,
+                         quote_delay_minutes, display_order, updated_by, updated_at)
                     VALUES (:symbol, :name, :asset_class, :market_code, :currency, :tick_size,
                             :lot_size, :description, CAST(:attributes AS jsonb),
                             :history_symbol, :reference_price, :today, :reference_source,
+                            :quote_provider, :quote_delay_minutes,
                             (SELECT COALESCE(MAX(display_order), 0) + 1 FROM instruments
                              WHERE asset_class = :asset_class),
                             :user_id, :now)
@@ -176,6 +178,13 @@ class InstrumentAdminService:
                     "history_symbol": instrument.history_symbol,
                     "reference_price": price,
                     "reference_source": _reference_source(instrument.asset_class, today),
+                    # Avec un symbole chez Yahoo, l'instrument suit ses cotations en Réel différé
+                    "quote_provider": None
+                    if instrument.history_symbol is None
+                    else QuoteProvider.YAHOO_FINANCE.value,
+                    "quote_delay_minutes": None
+                    if instrument.history_symbol is None
+                    else YAHOO_DELAY_MINUTES.get(instrument.market_code),
                     "today": today,
                     "user_id": author.user.user_id,
                     "now": author.now,
@@ -229,6 +238,15 @@ class InstrumentAdminService:
                         UPDATE instruments
                         SET name = :name, description = :description,
                             history_symbol = :history_symbol,
+                            -- La BCT garde le dinar ; sinon, Yahoo suit le symbole saisi
+                            quote_provider = CASE
+                                WHEN quote_provider = 'BCT' THEN 'BCT'
+                                WHEN CAST(:history_symbol AS text) IS NULL THEN NULL
+                                ELSE 'YAHOO_FINANCE' END,
+                            quote_delay_minutes = CASE
+                                WHEN quote_provider = 'BCT' THEN quote_delay_minutes
+                                WHEN CAST(:history_symbol AS text) IS NULL THEN NULL
+                                ELSE CAST(:yahoo_delay AS integer) END,
                             attributes = CAST(:attributes AS jsonb), version = version + 1,
                             updated_by = :user_id, updated_at = :now
                         WHERE symbol = :symbol
@@ -238,6 +256,7 @@ class InstrumentAdminService:
                         "name": changes.name,
                         "description": changes.description,
                         "history_symbol": changes.history_symbol,
+                        "yahoo_delay": YAHOO_DELAY_MINUTES.get(current.market_code),
                         "attributes": json.dumps(attributes),
                         "user_id": author.user.user_id,
                         "now": author.now,

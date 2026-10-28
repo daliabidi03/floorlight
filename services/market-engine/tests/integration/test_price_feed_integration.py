@@ -8,7 +8,7 @@ from decimal import Decimal
 
 from fastapi.testclient import TestClient
 from redis import Redis
-from sqlalchemy import Engine
+from sqlalchemy import Engine, text
 
 from app.core.config import Settings
 from app.services.price_feed_builder import build_price_feed
@@ -28,7 +28,17 @@ def test_the_migration_seeds_settings_parameters_and_curves(database_engine: Eng
     parameters = repository.model_parameters()
     curves = repository.latest_yield_curves()
 
-    assert settings.mode.value == "SIMULATED"
+    # Nouvelle installation : Réel différé par défaut (migration 0015, ADR-010) ; les autres
+    # tests changent le mode, la valeur par défaut de la colonne fait foi
+    with database_engine.connect() as connection:
+        default = connection.execute(
+            text(
+                "SELECT column_default FROM information_schema.columns "
+                "WHERE table_name = 'engine_settings' AND column_name = 'mode'"
+            )
+        ).scalar_one()
+    assert default.startswith("'REAL_DELAYED'")
+    assert settings.mode.value in {"SIMULATED", "REAL_DELAYED"}
     assert settings.tick_interval_ms == 1000
     assert settings.is_session_schedule_enforced is True
     assert len(parameters) == 62
