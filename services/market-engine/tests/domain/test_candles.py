@@ -108,7 +108,8 @@ class TestAggregator:
         aggregator.add("KO", utc(27, 14, 0, 59), Decimal("91.30"), 3, NEW_YORK)
         aggregator.add("KO", utc(27, 14, 1, 0), Decimal("91.35"), 4, NEW_YORK)
 
-        minute = next(c for s, tf, c, _ in aggregator.pending() if tf is Timeframe.M1)
+        # La minute en cours est la dernière ; la minute finie (14:00) attend son enregistrement
+        minute = [c for s, tf, c, _ in aggregator.pending() if tf is Timeframe.M1][-1]
         hour = next(c for s, tf, c, _ in aggregator.pending() if tf is Timeframe.H1)
 
         assert minute.open_time == utc(27, 14, 1)
@@ -127,6 +128,32 @@ class TestAggregator:
         assert all(added == 10 for *_, added in first)
         assert second[Timeframe.M1][1] == 4  # en base : 10 + 4 = 14
         assert second[Timeframe.M1][0].volume == 14
+
+    def test_a_candle_finished_before_its_save_is_still_saved(self) -> None:
+        # 14:00:58 puis 14:01:02, sans enregistrement entre les deux (il a lieu toutes les 5 s)
+        aggregator = CandleAggregator()
+        aggregator.add("KO", utc(27, 14, 0, 58), Decimal("91.30"), 3, NEW_YORK)
+        aggregator.add("KO", utc(27, 14, 1, 2), Decimal("91.35"), 4, NEW_YORK)
+
+        minutes = [
+            (candle.open_time, candle.close, added)
+            for _, timeframe, candle, added in aggregator.pending()
+            if timeframe is Timeframe.M1
+        ]
+
+        assert minutes == [
+            (utc(27, 14, 0), Decimal("91.30"), 3),  # la minute finie n'est pas perdue
+            (utc(27, 14, 1), Decimal("91.35"), 4),
+        ]
+
+    def test_a_saved_finished_candle_is_not_sent_again(self) -> None:
+        aggregator = CandleAggregator()
+        aggregator.add("KO", utc(27, 14, 0, 58), Decimal("91.30"), 3, NEW_YORK)
+        aggregator.add("KO", utc(27, 14, 1, 2), Decimal("91.35"), 4, NEW_YORK)
+
+        aggregator.mark_saved(aggregator.pending())
+
+        assert aggregator.pending() == []
 
     def test_nothing_is_pending_after_a_save(self) -> None:
         aggregator = CandleAggregator()

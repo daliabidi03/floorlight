@@ -135,11 +135,15 @@ class CandleAggregator:
     `pending()` rend les bougies modifiées depuis le dernier enregistrement, avec le volume ajouté
     depuis : l'enregistrement additionne ce volume à celui déjà en base. Après un redémarrage en
     pleine bougie, rien n'est perdu ni compté deux fois.
+
+    Une bougie qui se termine avant d'être enregistrée (nouvelle minute entre deux
+    enregistrements) est gardée à part jusqu'à son enregistrement : sa fin n'est pas perdue.
     """
 
     def __init__(self) -> None:
         self._open: dict[tuple[str, Timeframe], _OpenCandle] = {}
         self._changed: set[tuple[str, Timeframe]] = set()
+        self._finished: list[tuple[str, Timeframe, Candle, int]] = []
 
     def add(
         self,
@@ -155,6 +159,10 @@ class CandleAggregator:
             start = bucket_start(at, timeframe, timezone, day_starts_at)
             current = self._open.get(key)
             if current is None or current.candle.open_time != start:
+                if current is not None and key in self._changed:
+                    self._finished.append(
+                        (symbol, timeframe, current.candle, current.unsaved_volume)
+                    )
                 self._open[key] = _OpenCandle(
                     Candle(start, price, price, price, price, volume), volume
                 )
@@ -165,7 +173,7 @@ class CandleAggregator:
 
     def pending(self) -> list[tuple[str, Timeframe, Candle, int]]:
         """Bougies à enregistrer : (symbole, période, bougie, volume ajouté depuis l'envoi)."""
-        pending = []
+        pending = list(self._finished)
         for symbol, timeframe in sorted(self._changed):
             open_candle = self._open[(symbol, timeframe)]
             pending.append((symbol, timeframe, open_candle.candle, open_candle.unsaved_volume))
@@ -173,6 +181,7 @@ class CandleAggregator:
 
     def mark_saved(self, saved: Sequence[tuple[str, Timeframe, Candle, int]]) -> None:
         """Retire le volume enregistré ; une bougie modifiée entre-temps reste à enregistrer."""
+        self._finished = [item for item in self._finished if not any(item is s for s in saved)]
         for symbol, timeframe, candle, saved_volume in saved:
             current = self._open.get((symbol, timeframe))
             if current is None or current.candle.open_time != candle.open_time:
