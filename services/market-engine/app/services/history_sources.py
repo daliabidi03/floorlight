@@ -16,20 +16,24 @@ from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from app.domain.candles import Candle
+from app.domain.candles import Candle, trading_date
 from app.domain.quote import round_to_tick
 
 PERCENT = 100
 MONTHS_PER_YEAR = 12
 
 
-def parse_yahoo_chart(document: Mapping[str, Any], tick_size: Decimal) -> list[Candle]:
-    """Bougies D1 d'un graphique journalier Yahoo : une par journée de bourse, datée localement.
+def parse_yahoo_chart(
+    document: Mapping[str, Any], tick_size: Decimal, timezone: ZoneInfo, day_starts_at: time
+) -> list[Candle]:
+    """Bougies D1 d'un graphique journalier Yahoo : une par journée de bourse de la place
+    (`timezone`, `day_starts_at`), comme les bougies en direct (F-MKT-11).
 
-    Les jours incomplets (valeur manquante) sont ignorés ; les prix sont arrondis au pas.
+    Sur le CME, Yahoo ajoute le soir la séance en cours, horodatée à l'heure du téléchargement :
+    elle appartient à la journée de bourse suivante (ouverte à 17:00 à Chicago), pas au jour
+    civil. Les jours incomplets (valeur manquante) sont ignorés ; les prix sont arrondis au pas.
     """
     result = document["chart"]["result"][0]
-    timezone = ZoneInfo(result["meta"].get("exchangeTimezoneName", "UTC"))
     quote = result["indicators"]["quote"][0]
     candles = []
     for index, timestamp in enumerate(result.get("timestamp", [])):
@@ -37,7 +41,7 @@ def parse_yahoo_chart(document: Mapping[str, Any], tick_size: Decimal) -> list[C
         if any(value is None for value in values):
             continue
         open_price, high, low, close = (round_to_tick(float(value), tick_size) for value in values)
-        day = datetime.fromtimestamp(timestamp, tz=UTC).astimezone(timezone).date()
+        day = trading_date(datetime.fromtimestamp(timestamp, tz=UTC), timezone, day_starts_at)
         volume = quote.get("volume", [None] * (index + 1))[index]
         candles.append(
             Candle(

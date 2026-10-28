@@ -106,6 +106,7 @@ def import_history(engine: Engine, folder: Path) -> ImportReport:
     simulation = SimulationRepository(engine)
     instruments = catalogue.list_instruments()
     history_symbols = catalogue.history_symbols()
+    schedules = {market.code: market.schedule for market in catalogue.list_markets()}
     closes: dict[str, dict[date, float]] = {}
 
     for instrument in instruments:
@@ -115,7 +116,13 @@ def import_history(engine: Engine, folder: Path) -> ImportReport:
         if not path.exists():
             report.missing.append(instrument.symbol)
             continue
-        history = parse_yahoo_chart(json.loads(path.read_text()), instrument.tick_size)
+        schedule = schedules[instrument.market_code]
+        history = parse_yahoo_chart(
+            json.loads(path.read_text()),
+            instrument.tick_size,
+            schedule.timezone,
+            schedule.trading_day_starts_at,
+        )
         if instrument.asset_class is AssetClass.FOREX:
             # Avant d'écarter la journée en cours : son ouverture, déjà connue, sert à
             # reconstruire la clôture de la veille (règle 2 de F-MKT-14).

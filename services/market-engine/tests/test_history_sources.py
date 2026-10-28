@@ -1,9 +1,10 @@
 """Lecture des fichiers d'historique réel, sur des extraits fidèles aux fichiers téléchargés."""
 
 import json
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, time
 from decimal import Decimal
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import pytest
 
@@ -17,10 +18,10 @@ from app.services.history_sources import (
 FIXTURES = Path(__file__).parent / "fixtures" / "history"
 
 
-def test_a_yahoo_daily_chart_becomes_candles_dated_in_the_exchange_timezone() -> None:
+def test_a_yahoo_daily_chart_becomes_candles_dated_by_trading_day() -> None:
     document = json.loads((FIXTURES / "yahoo-KO.json").read_text())
 
-    candles = parse_yahoo_chart(document, Decimal("0.01"))
+    candles = parse_yahoo_chart(document, Decimal("0.01"), ZoneInfo("America/New_York"), time(0))
 
     # 1761658200 = mardi 28/10/2025 13:30 UTC = 09:30 à New York ; le 3e jour est incomplet.
     assert [candle.open_time for candle in candles] == [
@@ -32,6 +33,46 @@ def test_a_yahoo_daily_chart_becomes_candles_dated_in_the_exchange_timezone() ->
     assert candles[0].close == Decimal("70.16")
     assert candles[1].low == Decimal("68.16")
     assert candles[0].volume == 12_730_500
+
+
+def cme_chart(timestamps: list[int]) -> dict[str, object]:
+    """Graphique journalier Yahoo d'un contrat du CME : bougies datées de 00:00 à New York."""
+    size = len(timestamps)
+    return {
+        "chart": {
+            "result": [
+                {
+                    "meta": {"exchangeTimezoneName": "America/New_York"},
+                    "timestamp": timestamps,
+                    "indicators": {
+                        "quote": [
+                            {
+                                "open": [101.29, 100.17][:size],
+                                "high": [102.82, 101.32][:size],
+                                "low": [99.44, 99.75][:size],
+                                "close": [99.90, 101.16][:size],
+                                "volume": [266519, 14033][:size],
+                            }
+                        ]
+                    },
+                }
+            ]
+        }
+    }
+
+
+def test_the_evening_session_of_a_cme_contract_belongs_to_the_next_trading_day() -> None:
+    # Pétrole WTI téléchargé le 28/10/2026 à 01:53 UTC : la bougie du 27/10 (00:00 à New York),
+    # puis la séance en cours, rouverte à 17:00 à Chicago et horodatée 27/10 21:53 à New York.
+    # Datées au jour civil, les deux tombaient le 27/10 : doublon, import interrompu (constaté).
+    document = cme_chart([1793073600, 1793152409])
+
+    candles = parse_yahoo_chart(document, Decimal("0.01"), ZoneInfo("America/Chicago"), time(17, 0))
+
+    assert [candle.open_time for candle in candles] == [
+        datetime(2026, 10, 27, tzinfo=UTC),
+        datetime(2026, 10, 28, tzinfo=UTC),
+    ]
 
 
 @pytest.mark.parametrize(
