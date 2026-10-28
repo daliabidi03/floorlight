@@ -136,6 +136,19 @@ describe("Paramètres de simulation (ADM-06)", () => {
     });
   });
 
+  it("propose la première date possible quand la date enregistrée n'est plus dans l'historique", async () => {
+    const user = userEvent.setup();
+    openSettings(
+      engineSettingsHandlers(
+        fakeEngineSettings({ replayStartDate: "2007-01-03", replayAvailableFrom: "2007-01-04" }),
+      ),
+    );
+
+    await user.click(await screen.findByRole("radio", { name: /Rejeu historique/ }));
+
+    expect(screen.getByLabelText("Date de départ")).toHaveValue("2007-01-04");
+  });
+
   it("explique une vitesse hors limites ou une date manquante, sans rien envoyer", async () => {
     const user = userEvent.setup();
     const fetchSpy = openSettings();

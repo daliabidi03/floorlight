@@ -70,7 +70,9 @@ def test_an_administrator_reads_the_mode_and_the_replay_dates(
     ranges = CandleRepository(database_engine).history_ranges().values()
     assert body["mode"] == "SIMULATED"
     assert body["availableModes"] == ["SIMULATED", "HISTORICAL_REPLAY", "REAL_DELAYED"]
-    assert body["replayAvailableFrom"] == max(item.first_day for item in ranges).isoformat()
+    # Le lendemain du premier jour commun : chaque instrument y a une clôture de veille
+    first_common = max(item.first_day for item in ranges)
+    assert body["replayAvailableFrom"] == (first_common + timedelta(days=1)).isoformat()
     assert body["replayAvailableTo"] == min(item.last_day for item in ranges).isoformat()
 
 

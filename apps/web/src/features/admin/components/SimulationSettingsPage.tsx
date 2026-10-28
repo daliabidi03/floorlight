@@ -49,6 +49,19 @@ const settingsSchema = z
   });
 type SettingsValues = z.infer<typeof settingsSchema>;
 
+/**
+ * Date de départ proposée : celle enregistrée si elle est encore dans l'historique disponible,
+ * sinon la première date possible (l'historique ou ses bornes ont pu changer depuis).
+ */
+function proposedReplayDate(settings: EngineSettingsResponse): string {
+  const from = settings.replayAvailableFrom;
+  const to = settings.replayAvailableTo;
+  const saved = settings.replayStartDate;
+  const isStillPossible =
+    saved !== null && (from === null || saved >= from) && (to === null || saved <= to);
+  return isStillPossible ? saved : (from ?? "");
+}
+
 function SettingsForm({ settings }: { settings: EngineSettingsResponse }) {
   const { update } = useEngineSettings();
   const notify = useToastStore((state) => state.notify);
@@ -57,7 +70,7 @@ function SettingsForm({ settings }: { settings: EngineSettingsResponse }) {
     defaultValues: {
       mode: settings.mode,
       replaySpeed: settings.replaySpeed,
-      replayStartDate: settings.replayStartDate ?? settings.replayAvailableFrom ?? "",
+      replayStartDate: proposedReplayDate(settings),
     },
   });
   const mode = useWatch({ control: form.control, name: "mode" });

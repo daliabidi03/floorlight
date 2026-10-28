@@ -5,7 +5,29 @@
 
 ---
 
-## 27/10/2026 — Phase 3 : marchés et données (en cours)
+## 28/10/2026 — Fin de la Phase 3 : rituel de fin de phase
+
+### Fait
+
+- Exigences de la phase relues dans `docs/01` et dans le sujet d'origine (`docs/00`, objectifs, §3.1, §3.2 « Analyse financière », §5) :
+  - OBJ-03, OBJ-05, UI-06, UI-07, ANA-01, ANA-02, ADM-02 et ADM-06 sont ✅ ;
+  - SEC-06 (événements WebSocket) et NFR-03 (320 px, barre du haut comprise) sont ✅ ;
+  - ANA-03 reste 🟨 : l'historique est fait, le backtesting arrive en P5 ;
+  - NFR-01 et TRD-01 se terminent en P4.
+- 16 captures dans `docs/captures/phase-3/`, sur la plateforme réelle (README).
+- Matrice : ✅ 22, 🟨 13, ⬜ 115, ⏸ 3. Planning : P3 terminée le 28/10/2026.
+
+### Problèmes ouverts
+
+Inchangés (tableau ci-dessous), dont le n° 6 (rotation stricte du jeton de rafraîchissement ou fenêtre de grâce), qui attend la décision de l'utilisateur.
+
+### Prochaine étape
+
+Phase 4 (trading, portefeuille et risque), **après accord de l'utilisateur**.
+
+---
+
+## 27/10/2026 — Phase 3 : marchés et données
 
 Plan en 7 tranches verticales (ADR-007).
 
@@ -243,6 +265,8 @@ Plan en 7 tranches verticales (ADR-007).
 
 | Problème | Cause | Correction |
 |---|---|---|
+| Rejeu lancé au premier jour possible (03/01/2007) : les actions gardaient leur dernier prix d'un autre mode (« Réel différé » de 2026), et le graphique journalier était vide (vu sur les captures du rituel ; défaut de la tranche 3) | le premier jour commun d'historique n'a pas de clôture de veille : avant l'ouverture, le rejeu n'avait aucun prix à publier | départ au plus tôt le lendemain du premier jour commun ; le formulaire propose cette date si celle enregistrée n'est plus possible ; tests écrits avant la correction (`test_from_the_first_possible_start_every_instrument_has_a_replayed_price`, `SimulationSettingsPage.test.tsx`) |
+| Graphique journalier vide : « … ou choisissez « 1 j » », alors que « 1 j » était choisi | message prévu pour les seules unités de moins d'un jour | message propre aux unités journalières et plus longues (`InstrumentChartCard.test.tsx`, écrit avant la correction) |
 | Un test d'intégration des bougies échouait selon l'ordre d'exécution (vu pendant l'étape 7c) | il supposait être le premier à créer l'historique synthétique | son jeu de données vide l'historique avant de le créer : le résultat ne dépend plus de l'ordre ; vérifié dans les deux ordres |
 | CI rouge après l'étape 7a : `QuoteWebSocketIntegrationTest.theBrowserCannotSendMessages` reçoit 1006 au lieu de 1008, sans la raison du refus (défaut de la tranche 2, non reproduit en local : 300 exécutions vertes) | Tomcat n'attend que 50 ms pour envoyer une trame de fermeture autre que 1000 (`ABNORMAL_SESSION_CLOSE_SEND_TIMEOUT`). Sur la machine de CI chargée, ce délai passe : Tomcat coupe la connexion sans trame. C'était aussi la cause restante de l'échec de 1006 sur l'abonnement refusé | chaque connexion laisse 5 s à Tomcat pour envoyer sa trame de fermeture (`WebSocketSessionRegistry`) ; test écrit avant la correction (`WebSocketSessionRegistryTest`) |
 | En Rejeu, le graphique 1 min / 5 min / 1 h d'un passé rejoué recevait en direct des bougies datées d'aujourd'hui (défaut de la tranche 3, vu en concevant la tranche 6) | le navigateur datait la bougie en cours de l'heure de publication de la cotation (`generatedAt`), alors que les bougies du rejeu sont datées de l'instant rejoué | chaque cotation porte aussi `quotedAt`, l'instant du prix sur sa place (rejoué, ou différé) ; le navigateur date la bougie de cet instant et ne prolonge jamais une bougie d'une autre source (`chart-data.test.ts`, deux tests écrits avant la correction) |

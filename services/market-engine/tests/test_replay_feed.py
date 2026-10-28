@@ -8,6 +8,8 @@ from app.domain.candles import Candle, Timeframe
 from app.domain.engine_settings import MarketMode
 from app.domain.quote import DataSource
 from app.domain.replay import ReplayClock
+from app.services.candle_repository import HistoryRange
+from app.services.engine_settings_service import replay_bounds_of
 from app.services.replay_feed import ReplayFeed
 from app.services.replay_feed_builder import replay_start
 from tests.test_price_feed import COCA_COLA, EURO_DOLLAR, FOREX, NYSE, SETTINGS
@@ -203,3 +205,29 @@ def test_a_replay_starts_at_the_first_trading_day_of_its_start_date() -> None:
     start = replay_start([NYSE, FOREX], date(2026, 10, 26))
 
     assert start == datetime(2026, 10, 25, 21, tzinfo=UTC)
+
+
+def test_from_the_first_possible_start_every_instrument_has_a_replayed_price() -> None:
+    # Coca-Cola n'a d'historique qu'à partir du 23/10 : partir ce jour-là le laisserait sans
+    # prix avant l'ouverture, et le dernier prix d'un autre mode resterait affiché (défaut
+    # constaté pendant le rituel de fin de phase). Le premier départ possible est le lendemain.
+    history = {"KO": {d: c for d, c in HISTORY["KO"].items() if d >= date(2026, 10, 23)}}
+    history["EURUSD"] = HISTORY["EURUSD"]
+    ranges = [
+        HistoryRange(symbol, min(days), max(days), "YAHOO_FINANCE")
+        for symbol, days in history.items()
+    ]
+    first_day = replay_bounds_of(ranges).first_day
+    assert first_day is not None
+    start = replay_start([NYSE, FOREX], first_day)
+    feed = ReplayFeed(
+        instruments=[COCA_COLA, EURO_DOLLAR],
+        markets={"NYSE": NYSE, "FOREX": FOREX},
+        settings=replace(REPLAY_SETTINGS, replay_start_date=first_day),
+        history=history,
+        clock=ReplayClock(start, REAL_NOW, speed=60),
+    )
+
+    initial = {quote.symbol for quote in feed.initial_quotes(REAL_NOW)}
+
+    assert initial == {"KO", "EURUSD"}

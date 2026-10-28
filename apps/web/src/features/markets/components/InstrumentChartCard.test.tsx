@@ -181,6 +181,22 @@ describe("Graphique de la fiche actif (UI-07)", () => {
     await user.click(screen.getByRole("radio", { name: "1 heure" }));
 
     expect(await screen.findByText("Aucune bougie pour cette unité de temps")).toBeInTheDocument();
+    expect(screen.getByText(/revenez pendant sa séance, ou choisissez « 1 j »/)).toBeVisible();
+  });
+
+  it("n'invite pas à choisir « 1 j » quand l'unité journalière ou plus longue est vide", async () => {
+    // Ex. un rejeu qui vient de commencer : aucune journée n'est encore terminée
+    const user = userEvent.setup();
+    openAirbus();
+    await chartCard();
+
+    await user.click(screen.getByRole("radio", { name: "1 mois" }));
+
+    expect(await screen.findByText("Aucune bougie pour cette unité de temps")).toBeInTheDocument();
+    expect(screen.queryByText(/choisissez « 1 j »/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/aucune journée de cet instrument n'est encore terminée/),
+    ).toBeVisible();
   });
 
   it("propose de réessayer quand le moteur de marché ne répond pas", async () => {

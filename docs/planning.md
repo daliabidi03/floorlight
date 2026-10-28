@@ -58,3 +58,4 @@
 | P1 | 26/10/2026 | 26/10/2026 | 11 jours d'avance sur la fin prévue (06/11) | socle complet ; les phases suivantes gardent leurs dates prévues tant que la soutenance n'est pas fixée |
 | P2 | 27/10/2026 | 27/10/2026 | 24 jours d'avance sur la fin prévue (20/11) | identité, sécurité, rôles, audit ; SEC-04 et les événements WebSocket de SEC-06 se terminent en P4 et P3 ; une **Phase 2B — Mise en ligne** est ajoutée à la demande de l'utilisateur (étape 3) |
 | P2B | — | — | — | **en attente** depuis le 27/10/2026 : reportée par l'utilisateur, coût 0 € imposé (ADR-006 §0) ; on enchaîne sur P3 |
+| P3 | 27/10/2026 | 28/10/2026 | 37 jours d'avance sur la fin prévue (04/12) | marchés et données en 7 tranches verticales (ADR-007) : 3 modes du moteur, graphiques et indicateurs, fondamentaux, actualités, macroéconomie, administration des données et des paramètres ; ANA-03 (backtesting), NFR-01 et TRD-01 se terminent en P4–P5 |

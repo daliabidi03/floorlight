@@ -8,7 +8,7 @@ Chaque changement :
 
 from collections.abc import Iterable
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 
 from sqlalchemy import Engine, RowMapping, text
 
@@ -56,18 +56,23 @@ class SettingsView:
 
 
 def replay_bounds_of(ranges: Iterable[HistoryRange]) -> ReplayBounds:
-    """Dates communes à l'historique de tous les instruments. Ceux qui n'ont qu'un historique
-    synthétique (ajoutés par l'administrateur, D20) ne restreignent pas les autres : le rejeu les
-    laisse sans prix les jours où ils n'en ont pas. Sans aucun historique réel, tous comptent."""
+    """Dates de départ possibles, communes à l'historique de tous les instruments.
+
+    - Au plus tôt le lendemain du premier jour commun : chaque instrument a alors une clôture
+      de veille, donc un prix dès le départ ; aucun prix d'un autre mode ne reste affiché.
+    - Les instruments au seul historique synthétique (ajoutés par l'administrateur, D20) ne
+      restreignent pas les autres. Sans aucun historique réel, tous comptent.
+    """
     all_ranges = list(ranges)
     real = [item for item in all_ranges if not item.is_synthetic]
     considered = real or all_ranges
     if not considered:
         return ReplayBounds(None, None)
-    return ReplayBounds(
-        first_day=max(item.first_day for item in considered),
-        last_day=min(item.last_day for item in considered),
-    )
+    first_day = max(item.first_day for item in considered) + timedelta(days=1)
+    last_day = min(item.last_day for item in considered)
+    if first_day > last_day:
+        return ReplayBounds(None, None)
+    return ReplayBounds(first_day, last_day)
 
 
 class EngineSettingsService:

@@ -343,6 +343,7 @@ Précise ADR-002 D4.
   - avant la séance, le dernier prix est la clôture de la veille (jamais l'ouverture à venir) ;
   - une séance finie entre deux pas publie sa clôture réelle ;
   - les journées d'avant le départ restent de l'historique ;
+  - le départ est au plus tôt le lendemain du premier jour d'historique réel commun : chaque instrument a alors une clôture de veille, donc un prix dès le départ ; aucun prix d'un autre mode ne reste affiché (corrigé au rituel de fin de phase) ;
   - le graphique journalier montre l'historique jusqu'à la date de départ, puis les journées déjà rejouées (série `REPLAY`), jamais les journées réelles qui suivent.
 - **Reprise** : après un redémarrage du fil, un rejeu aux mêmes réglages reprend à l'instant publié ; un nouveau rejeu repart d'une série `REPLAY` vide.
 - **Retour au mode Simulé** : il repart de ses propres derniers prix (dernières cotations simulées, sinon dernières bougies `LIVE`), jamais d'un prix du passé rejoué.

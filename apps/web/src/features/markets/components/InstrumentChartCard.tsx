@@ -15,7 +15,7 @@ import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 import { useInstrumentChart } from "../hooks/useInstrumentChart";
 import { useInstrumentIndicators } from "../hooks/useInstrumentIndicators";
 import { chartTakeaway, dataKindsOf, formatBarTime, visibleBarsOf } from "../utils/chart-data";
-import { DEFAULT_TIMEFRAME, TIMEFRAMES, timeframeChoice } from "../utils/timeframes";
+import { DEFAULT_TIMEFRAME, TIMEFRAMES, isIntraday, timeframeChoice } from "../utils/timeframes";
 import { IndicatorLegend } from "./IndicatorLegend";
 import { IndicatorPicker } from "./IndicatorPicker";
 import { type ChartType, PriceChart, type VisibleRange } from "./PriceChart";
@@ -112,7 +112,11 @@ export function InstrumentChartCard({ instrument }: { instrument: InstrumentDeta
       {!chart.isLoading && problem === null && chart.bars.length === 0 && (
         <EmptyState
           title="Aucune bougie pour cette unité de temps"
-          description="Les bougies de moins d'un jour apparaissent dès que le marché de cet instrument cote : revenez pendant sa séance, ou choisissez « 1 j »."
+          description={
+            isIntraday(timeframe)
+              ? "Les bougies de moins d'un jour apparaissent dès que le marché de cet instrument cote : revenez pendant sa séance, ou choisissez « 1 j »."
+              : "Pas encore de bougie : aucune journée de cet instrument n'est encore terminée sur cette période (en rejeu, la première journée est en cours)."
+          }
         />
       )}
       {chart.bars.length > 0 && (

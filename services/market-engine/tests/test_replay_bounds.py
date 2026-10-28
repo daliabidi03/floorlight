@@ -11,14 +11,21 @@ TTE = HistoryRange("TTE", date(2007, 1, 2), date(2026, 10, 24), "YAHOO_FINANCE")
 NESN = HistoryRange("NESN", date(2021, 11, 1), date(2026, 10, 27), "SYNTHETIC", is_synthetic=True)
 
 
-def test_the_replay_covers_the_days_every_real_history_shares() -> None:
-    assert replay_bounds_of([KO, TTE]) == ReplayBounds(date(2007, 1, 3), date(2026, 10, 24))
+def test_the_replay_starts_the_day_after_the_first_day_every_real_history_shares() -> None:
+    # Premier jour commun : le 03/01/2007 ; le lendemain, chacun a une clôture de veille
+    assert replay_bounds_of([KO, TTE]) == ReplayBounds(date(2007, 1, 4), date(2026, 10, 24))
 
 
 def test_an_added_instrument_with_a_synthetic_history_does_not_shorten_the_replay() -> None:
-    assert replay_bounds_of([KO, TTE, NESN]) == ReplayBounds(date(2007, 1, 3), date(2026, 10, 24))
+    assert replay_bounds_of([KO, TTE, NESN]) == ReplayBounds(date(2007, 1, 4), date(2026, 10, 24))
 
 
 def test_without_real_history_the_synthetic_histories_are_used() -> None:
-    assert replay_bounds_of([NESN]) == ReplayBounds(date(2021, 11, 1), date(2026, 10, 27))
+    assert replay_bounds_of([NESN]) == ReplayBounds(date(2021, 11, 2), date(2026, 10, 27))
     assert replay_bounds_of([]) == ReplayBounds(None, None)
+
+
+def test_a_single_common_day_leaves_no_possible_start() -> None:
+    one_day = HistoryRange("KO", date(2026, 10, 26), date(2026, 10, 26), "YAHOO_FINANCE")
+
+    assert replay_bounds_of([one_day]) == ReplayBounds(None, None)
