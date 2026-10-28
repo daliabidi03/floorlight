@@ -30,6 +30,7 @@ from app.services.model_parameters_service import ModelParametersService
 from app.services.news_feed_admin_service import NewsFeedAdminService
 from app.services.news_repository import NewsRepository
 from app.services.news_service import NewsService
+from app.services.performance_service import PerformanceService
 from app.services.reference_repository import ReferenceRepository
 from app.services.risk_history import RiskHistoryLoader
 from app.services.risk_service import RiskService
@@ -184,6 +185,17 @@ def get_risk_service(
     )
 
 
+def get_performance_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    candles: Annotated[CandleService, Depends(get_candle_service)],
+    market_time: Annotated[Callable[[], datetime], Depends(get_market_clock)],
+) -> PerformanceService:
+    catalogue = CatalogueRepository(engine)
+    return PerformanceService(
+        catalogue, RiskHistoryLoader(candles, catalogue), SimulationRepository(engine), market_time
+    )
+
+
 def get_news_service(engine: Annotated[Engine, Depends(get_database_engine)]) -> NewsService:
     return NewsService(
         NewsRepository(engine), CatalogueRepository(engine), DataSourceRepository(engine)
@@ -211,3 +223,4 @@ ExecutionParametersManager = Annotated[
 ]
 ExecutionSimulator = Annotated[ExecutionService, Depends(get_execution_service)]
 RiskReporter = Annotated[RiskService, Depends(get_risk_service)]
+PerformanceReporter = Annotated[PerformanceService, Depends(get_performance_service)]

@@ -1,0 +1,85 @@
+package tn.esprit.floorlight.portfolio.application;
+
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.util.List;
+import java.util.UUID;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.floorlight.portfolio.domain.DayState;
+import tn.esprit.floorlight.portfolio.domain.JournalReplay;
+import tn.esprit.floorlight.portfolio.domain.PerformanceCalculator;
+import tn.esprit.floorlight.portfolio.domain.PerformanceCalculator.PerformanceUnavailable;
+import tn.esprit.floorlight.portfolio.domain.PerformanceCurve;
+import tn.esprit.floorlight.portfolio.domain.Portfolio;
+import tn.esprit.floorlight.portfolio.domain.PortfolioTransactions;
+import tn.esprit.floorlight.portfolio.domain.Portfolios;
+import tn.esprit.floorlight.portfolio.domain.Position;
+import tn.esprit.floorlight.portfolio.domain.Positions;
+import tn.esprit.floorlight.shared.BusinessException;
+import tn.esprit.floorlight.shared.BusinessException.Kind;
+
+/**
+ * Performance d'un portefeuille (UI-05, ADR-012 D19) : le journal est rejoué en états de fin de
+ * journée, que market-engine valorise aux clôtures historiques ; le P&L vient des positions.
+ */
+@Service
+public class PerformanceService {
+
+    private final Portfolios portfolios;
+    private final PortfolioTransactions transactions;
+    private final Positions positions;
+    private final PortfolioValuation valuation;
+    private final PerformanceCalculator calculator;
+
+    PerformanceService(
+            Portfolios portfolios,
+            PortfolioTransactions transactions,
+            Positions positions,
+            PortfolioValuation valuation,
+            PerformanceCalculator calculator) {
+        this.portfolios = portfolios;
+        this.transactions = transactions;
+        this.positions = positions;
+        this.valuation = valuation;
+        this.calculator = calculator;
+    }
+
+    @Transactional(readOnly = true)
+    public PortfolioPerformance performanceOf(UUID ownerId, UUID portfolioId) {
+        Portfolio portfolio = portfolios
+                .findById(portfolioId)
+                .filter(found -> found.isOwnedBy(ownerId))
+                .orElseThrow(() -> new BusinessException(
+                        Kind.NOT_FOUND,
+                        "PORTFOLIO_NOT_FOUND",
+                        "Aucun de vos portefeuilles ne porte l'identifiant " + portfolioId + "."));
+        List<DayState> states = JournalReplay.dayStates(transactions.findByPortfolio(portfolioId));
+        PerformanceCurve curve;
+        try {
+            curve = calculator.curve(portfolio.referenceCurrency().name(), states);
+        } catch (PerformanceUnavailable unavailable) {
+            throw new BusinessException(
+                    Kind.UNAVAILABLE,
+                    "PERFORMANCE_UNAVAILABLE",
+                    "Le calcul de la performance est indisponible pour le moment : réessayez dans un instant.");
+        }
+        List<PositionView> open = valuation.valueOpenPositions(portfolio);
+        BigDecimal unrealized =
+                open.stream().flatMap(view -> view.unrealizedPnl().stream()).reduce(BigDecimal.ZERO, BigDecimal::add);
+        return new PortfolioPerformance(
+                portfolio.referenceCurrency(),
+                curve,
+                realizedSince(portfolioId, portfolio.resetAt().orElse(Instant.EPOCH)),
+                unrealized,
+                open.stream().allMatch(view -> view.unrealizedPnl().isPresent()));
+    }
+
+    /** P&L réalisé des positions ouvertes depuis la dernière réinitialisation, fermées ou non. */
+    private BigDecimal realizedSince(UUID portfolioId, Instant since) {
+        return positions.findByPortfolio(portfolioId).stream()
+                .filter(position -> position.openedAt().isAfter(since))
+                .map(Position::realizedPnl)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+}

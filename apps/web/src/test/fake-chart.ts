@@ -22,6 +22,8 @@ export interface FakeChart {
   paneStretchFactors: number[];
   visibleRange: LogicalRange;
   isRemoved: boolean;
+  /** Nombre d'appels à fitContent (tout l'historique visible) */
+  fitCount: number;
 }
 
 export const fakeCharts: FakeChart[] = [];
@@ -74,6 +76,7 @@ export function createChart(_container: HTMLElement, options: Record<string, unk
     paneStretchFactors: [],
     visibleRange: null,
     isRemoved: false,
+    fitCount: 0,
   };
   fakeCharts.push(chart);
   const listeners = new Set<RangeListener>();
@@ -85,6 +88,9 @@ export function createChart(_container: HTMLElement, options: Record<string, unk
       });
     },
     getVisibleLogicalRange: () => chart.visibleRange,
+    fitContent: () => {
+      chart.fitCount += 1;
+    },
     subscribeVisibleLogicalRangeChange: (listener: RangeListener) => listeners.add(listener),
     unsubscribeVisibleLogicalRangeChange: (listener: RangeListener) => listeners.delete(listener),
   };

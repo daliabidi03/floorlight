@@ -21,6 +21,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tn.esprit.floorlight.portfolio.api.PerformanceContracts.PortfolioPerformanceResponse;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.AllocationResponse;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.OpenPortfolioRequest;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.PortfolioResponse;
@@ -28,6 +29,7 @@ import tn.esprit.floorlight.portfolio.api.PortfolioContracts.PortfolioTransactio
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.PositionResponse;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.PositionStatus;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.RenamePortfolioRequest;
+import tn.esprit.floorlight.portfolio.application.PerformanceService;
 import tn.esprit.floorlight.portfolio.application.PortfolioOwner;
 import tn.esprit.floorlight.portfolio.application.PortfolioService;
 import tn.esprit.floorlight.portfolio.application.PositionView;
@@ -44,9 +46,11 @@ import tn.esprit.floorlight.portfolio.application.PositionView;
 public class PortfolioController {
 
     private final PortfolioService portfolios;
+    private final PerformanceService performance;
 
-    public PortfolioController(PortfolioService portfolios) {
+    public PortfolioController(PortfolioService portfolios, PerformanceService performance) {
         this.portfolios = portfolios;
+        this.performance = performance;
     }
 
     @GetMapping
@@ -91,6 +95,17 @@ public class PortfolioController {
             summary = "Réinitialiser : liquidités remises au capital initial, journal conservé")
     public PortfolioResponse resetPortfolio(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID portfolioId) {
         return PortfolioResponse.from(portfolios.reset(ownerOf(jwt), portfolioId));
+    }
+
+    @GetMapping("/{portfolioId}/performance")
+    @Operation(
+            operationId = "getPortfolioPerformance",
+            summary = "Performance : courbe de valeur, rendements 1J à depuis le début, P&L réalisé et latent,"
+                    + " comparaison à l'indice de référence (UI-05)")
+    public PortfolioPerformanceResponse getPortfolioPerformance(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable UUID portfolioId) {
+        return PortfolioPerformanceResponse.from(
+                performance.performanceOf(ownerOf(jwt).id(), portfolioId));
     }
 
     @GetMapping("/{portfolioId}/positions")

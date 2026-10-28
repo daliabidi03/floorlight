@@ -163,7 +163,7 @@ erDiagram
 | `positions` ✅ | portfolio | une ligne par position, de l'ouverture au retour à zéro : quantité **signée** (ADR-012 D1), prix moyen, base de coût et P&L réalisé en devise du portefeuille, prix de sortie moyen, fermeture (vente ou réinitialisation) | UI-04, TRD-03 |
 | `portfolio_transactions` ✅ | portfolio | journal des mouvements de liquidités en **ajout seul** (déclencheur PostgreSQL) : capital initial, réinitialisation, achat, vente, frais ; montant signé et liquidités après, dans la devise du portefeuille | TRD-03, TRD-05, SEC-04 |
 | ~~`fx_conversions`~~ | portfolio | remplacée par les colonnes de conversion de `portfolio_transactions` (taux, paires, source, heure, montant avant conversion) : chaque ligne du journal porte sa conversion (ADR-012 D9) | TRD-04, CLAUDE.md §9 |
-| `portfolio_valuations` | portfolio | valeur quotidienne pour la courbe de performance | UI-05 |
+| ~~`portfolio_valuations`~~ | portfolio | écartée (ADR-012 D19) : la courbe de performance est reconstruite à partir du journal, valorisé par market-engine aux clôtures historiques | UI-05 |
 | `orders` ✅ | trading | ordre, type, validité (fin d'un ordre « jour »), statut et sa raison expliquée, quantité exécutée et prix moyen, clé d'idempotence unique par utilisateur, verrou optimiste | TRD-01, SEC-04 |
 | `executions` ✅ | trading | chaque exécution, en ajout seul : prix, quantité, montant, frais, coûts de fourchette et de glissement, dernier prix donné au modèle, versions du modèle et de ses paramètres | TRD-02 |
 | `protections` ✅ | trading | stop-loss, take-profit et stop suiveur d'une position (ou de l'ordre d'achat qui l'ouvrira) : seuils, plus haut cours vu, statut, déclenchement (source, cours, ordre de vente) ; une seule vivante par instrument et par portefeuille (index unique partiel), verrou optimiste (ADR-012 D12) | RSK-03, TRD-03, UI-04 |
@@ -181,7 +181,6 @@ erDiagram
     portfolios ||--o{ positions : "contient"
     portfolios ||--o{ orders : "reçoit"
     portfolios ||--o{ portfolio_transactions : "enregistre"
-    portfolios ||--o{ portfolio_valuations : "valorisé par"
     portfolios ||--o{ risk_limits : "encadré par"
     portfolios ||--o{ risk_snapshots : "mesuré après chaque exécution"
     portfolios ||--o{ risk_alerts : "alerte"
@@ -296,13 +295,6 @@ erDiagram
         timestamptz exchange_rate_at
         text description
         timestamptz occurred_at
-    }
-    portfolio_valuations {
-        uuid portfolio_id PK, FK
-        date valued_on PK
-        numeric total_value
-        numeric cash_value
-        numeric invested_value
     }
     risk_limits {
         uuid id PK

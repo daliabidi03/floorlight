@@ -213,6 +213,16 @@ class RiskReport:
     seed: int
 
 
+def benchmark_for(reference_currency: str, catalogue: CatalogueRepository) -> Benchmark:
+    """L'indice de la devise du portefeuille, sinon le plus proche disponible (ADR-012 D3)."""
+    own = BENCHMARK_OF_CURRENCY.get(reference_currency)
+    symbol = own or CLOSEST_BENCHMARK.get(reference_currency, BENCHMARK_OF_CURRENCY["USD"])
+    index = catalogue.find_instrument(symbol)
+    if index is None:
+        raise InstrumentNotFoundError(symbol)
+    return Benchmark(symbol=symbol, name=index.name, is_closest_available=own is None)
+
+
 class RiskService:
     def __init__(
         self,
@@ -382,10 +392,7 @@ class RiskService:
         return instrument
 
     def _benchmark(self, reference_currency: str) -> Benchmark:
-        own = BENCHMARK_OF_CURRENCY.get(reference_currency)
-        symbol = own or CLOSEST_BENCHMARK.get(reference_currency, BENCHMARK_OF_CURRENCY["USD"])
-        index = self._instrument(symbol)
-        return Benchmark(symbol=symbol, name=index.name, is_closest_available=own is None)
+        return benchmark_for(reference_currency, self.catalogue)
 
     def _risk_free_rate(self, reference_currency: str) -> RiskFreeRate | None:
         zone = POLICY_RATE_ZONE.get(reference_currency)

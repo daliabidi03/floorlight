@@ -165,3 +165,13 @@ Prise par le parcours réel `e2e/history.spec.ts` (5 Coca-Cola et 1 000 EUR/USD 
 
 Pendant le parcours : historique vide au départ, filtre « KO » gardé après rechargement de la page, fichier CSV téléchargé et relu. La console du navigateur est restée vide.
 
+## Étape C, tranche C7b — performance du portefeuille (28/10/2026)
+
+Prise par le parcours réel `e2e/risk.spec.ts` (1 000 EUR/USD et 5 Coca-Cola dans 100 000 USD), à 22:50 UTC, en thème clair, places ouvertes comme en CI.
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `etape-c7b-performance.png` | carte « Performance » d'un portefeuille ouvert le jour même : badges des données (synthétique, réel différé), P&L réalisé et latent (frais et fourchette de l'achat), « une seule journée pour l'instant », rendements de 1 jour à depuis le début face au S&P 500 (« dès l'ouverture », expliqué une fois), phrase « À retenir », sources citées |
+
+La courbe à deux séries (portefeuille en trait plein, indice en tirets) apparaît dès le deuxième jour ouvré ; elle est vérifiée par les tests d'écran (`PerformanceCard.test.tsx`) et par le test d'accessibilité de l'interface seule (`portfolios.spec.ts`, données de deux jours). La console du navigateur est restée vide.
+

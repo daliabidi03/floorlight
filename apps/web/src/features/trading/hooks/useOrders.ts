@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import {
   getGetPortfolioAllocationQueryKey,
+  getGetPortfolioPerformanceQueryKey,
   getGetPortfolioQueryKey,
   getGetPortfolioRiskQueryKey,
   getListExecutionsQueryKey,
@@ -56,6 +57,7 @@ export function useRefreshAfterOrder() {
         getListPortfolioTransactionsQueryKey(portfolioId),
         getListProtectionsQueryKey({ portfolioId }),
         getGetPortfolioRiskQueryKey(portfolioId),
+        getGetPortfolioPerformanceQueryKey(portfolioId),
         // Historique des transactions (TRD-05), toutes pages et tous filtres confondus
         getListExecutionsQueryKey(),
       ].map((queryKey) => queryClient.invalidateQueries({ queryKey }, KEEP_RUNNING_REFETCH)),

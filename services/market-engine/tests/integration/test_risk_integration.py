@@ -305,3 +305,72 @@ class TestAccess:
         )
         assert response.status_code == 404
         assert response.json()["code"] == "INSTRUMENT_NOT_FOUND"
+
+
+class TestPerformance:
+    """Courbe de valeur (UI-05, F-PRF-01 à 03) : jeudi 22/10, 10 000 USD ; vendredi 23/10, 10 KO
+    achetées à 110 (liquidités 8 900) ; KO clôture à 110 le 23 et à 100 le lundi 26."""
+
+    PERFORMANCE = "/internal/v1/performance"
+
+    def performance(self, api: TestClient, currency: str, states: list[dict[str, Any]]) -> Any:
+        response = api.post(
+            self.PERFORMANCE,
+            json={"referenceCurrency": currency, "states": states},
+            headers=INTERNAL,
+        )
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    def test_the_curve_values_each_working_day_at_its_close(self, engine_api: TestClient) -> None:
+        body = self.performance(
+            engine_api,
+            "USD",
+            [
+                {"day": "2026-10-22", "cash": "10000", "holdings": []},
+                {
+                    "day": "2026-10-23",
+                    "cash": "8900",
+                    "holdings": [{"symbol": "KO", "quantity": "10"}],
+                },
+            ],
+        )
+
+        # 22 : 10 000 ; 23 : 8 900 + 10 x 110 ; 26 : 8 900 + 10 x 100 ; 27 : dernière clôture (26)
+        assert [(point["day"], point["value"]) for point in body["points"]] == [
+            ("2026-10-22", 10_000.0),
+            ("2026-10-23", 10_000.0),
+            ("2026-10-26", 9_900.0),
+            ("2026-10-27", 9_900.0),
+        ]
+        returns = {line["period"]: line for line in body["returns"]}
+        # Depuis le début : 9 900 / 10 000 - 1 = -1 % ; un jour : 9 900 / 9 900 - 1 = 0
+        assert returns["SINCE_START"]["simpleReturn"] == pytest.approx(-0.01)
+        assert returns["ONE_DAY"]["simpleReturn"] == pytest.approx(0.0)
+        assert returns["ONE_MONTH"]["isSinceStart"] is True
+        # S&P 500 ramené à 10 000 le 22 (5 000) : 11 000 le 23 (5 500), 10 000 ensuite
+        assert body["benchmark"]["symbol"] == "SPX"
+        assert [point["value"] for point in body["benchmarkPoints"]] == pytest.approx(
+            [10_000.0, 11_000.0, 10_000.0, 10_000.0]
+        )
+        assert body["hasSyntheticHistory"] is True
+
+    def test_a_foreign_holding_is_converted_at_the_rate_of_each_day(
+        self, engine_api: TestClient
+    ) -> None:
+        body = self.performance(
+            engine_api,
+            "USD",
+            [{"day": "2026-10-26", "cash": "0", "holdings": [{"symbol": "AIR", "quantity": "5"}]}],
+        )
+
+        # 5 Airbus x 200 EUR x 1,10 USD = 1 100 USD
+        assert body["points"][0]["value"] == pytest.approx(1_100.0)
+
+    def test_an_empty_journal_is_refused(self, engine_api: TestClient) -> None:
+        response = engine_api.post(
+            self.PERFORMANCE, json={"referenceCurrency": "USD", "states": []}, headers=INTERNAL
+        )
+
+        assert response.status_code == 400
+        assert response.json()["code"] == "VALIDATION_FAILED"

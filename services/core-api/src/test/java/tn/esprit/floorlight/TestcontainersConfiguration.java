@@ -20,6 +20,7 @@ import tn.esprit.floorlight.support.ManualTaskExecutor;
 import tn.esprit.floorlight.support.RecordingIdentityMailer;
 import tn.esprit.floorlight.support.RecordingOrderUpdates;
 import tn.esprit.floorlight.support.ScriptedExecutionModel;
+import tn.esprit.floorlight.support.ScriptedPerformanceCalculator;
 import tn.esprit.floorlight.support.ScriptedRiskCalculator;
 import tn.esprit.floorlight.support.TestClock;
 
@@ -81,6 +82,13 @@ public class TestcontainersConfiguration {
     @Primary
     ScriptedRiskCalculator scriptedRiskCalculator() {
         return new ScriptedRiskCalculator();
+    }
+
+    /** Calcul de la performance scriptable (le vrai est en Python, dans market-engine). */
+    @Bean
+    @Primary
+    ScriptedPerformanceCalculator scriptedPerformanceCalculator() {
+        return new ScriptedPerformanceCalculator();
     }
 
     /**

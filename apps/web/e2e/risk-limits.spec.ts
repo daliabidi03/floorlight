@@ -127,16 +127,17 @@ test.describe("limites de risque sur la plateforme démarrée", () => {
     await editing.getByLabel("Exception 1 : seuil en %").fill("0,2");
     await editing.getByRole("button", { name: "Enregistrer" }).click();
 
-    // Le contrôle a lieu après l'enregistrement ; l'alerte arrive par WebSocket (RSK-04)
+    // Le contrôle a lieu après l'enregistrement ; l'alerte arrive par WebSocket (RSK-04). La
+    // notification paraît dès l'avis (6 s), la carte après sa relecture : la notification d'abord.
+    await expect(
+      page.getByRole("status").filter({ hasText: "Nouvelle alerte de risque" }),
+    ).toBeVisible({ timeout: 15_000 });
     const alert = alertsCard.getByRole("listitem").first();
     await expect(alert).toContainText(/Limite (bloquante|d'alerte) dépassée/, { timeout: 15_000 });
     await expect(alert).toContainText(
       /KO : 0,\d\s%\sdu portefeuille, au-delà de la limite de 0,2\s%\s\((bloquante|alerte)\)\./,
     );
     await expect(alert).toContainText("après un changement de limites");
-    await expect(
-      page.getByRole("status").filter({ hasText: "Nouvelle alerte de risque" }),
-    ).toBeVisible();
     await alert.getByRole("button", { name: "Marquer comme lue" }).click();
     await expect(alert).toContainText(/Lue le \d\d\/\d\d\/\d{4}/);
     await expect(alertsCard).toContainText("À retenir : une limite est dépassée en ce moment");

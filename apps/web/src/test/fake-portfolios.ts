@@ -1,5 +1,6 @@
 import type {
   AllocationResponse,
+  PortfolioPerformanceResponse,
   PortfolioResponse,
   PortfolioRiskResponse,
   RiskAlertResponse,
@@ -303,6 +304,62 @@ export function fakeRiskAlert(overrides: Partial<RiskAlertResponse> = {}): RiskA
     message: "AAPL : 46,1\u202f% du portefeuille, au-delà de la limite de 40\u202f% (bloquante).",
     advice:
       "Tant qu'elle dépasse, tout achat de AAPL est refusé ; vendez-en une partie, ou relevez la limite.",
+    ...overrides,
+  };
+}
+
+/** Deux jours : 10 000 puis 10 290 USD ; S&P 500 ramené au même départ, 10 200 (UI-05). */
+export function fakePerformance(
+  overrides: Partial<PortfolioPerformanceResponse> = {},
+): PortfolioPerformanceResponse {
+  return {
+    referenceCurrency: "USD",
+    points: [
+      { day: "2026-10-27", value: "10000.00" },
+      { day: "2026-10-28", value: "10290.00" },
+    ],
+    benchmark: { symbol: "SPX", name: "S&P 500", isClosestAvailable: false },
+    benchmarkPoints: [
+      { day: "2026-10-27", value: "10000.00" },
+      { day: "2026-10-28", value: "10200.00" },
+    ],
+    returns: [
+      {
+        period: "SINCE_START",
+        startDay: "2026-10-27",
+        portfolioReturn: 0.029,
+        benchmarkReturn: 0.02,
+        isSinceStart: true,
+      },
+      {
+        period: "ONE_DAY",
+        startDay: "2026-10-27",
+        portfolioReturn: 0.029,
+        benchmarkReturn: 0.02,
+        isSinceStart: false,
+      },
+      {
+        period: "ONE_MONTH",
+        startDay: "2026-10-27",
+        portfolioReturn: 0.029,
+        benchmarkReturn: 0.02,
+        isSinceStart: true,
+      },
+    ],
+    realizedPnl: "39.10",
+    unrealizedPnl: "-12.40",
+    isUnrealizedComplete: true,
+    marketMode: "REAL_DELAYED",
+    sources: [
+      {
+        code: "SYNTHETIC",
+        name: "Historique synthétique",
+        url: null,
+        licence: "Données synthétiques",
+        retrievedAt: null,
+      },
+    ],
+    hasSyntheticHistory: true,
     ...overrides,
   };
 }

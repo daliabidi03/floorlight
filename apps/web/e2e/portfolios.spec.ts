@@ -47,6 +47,10 @@ test.describe("écrans des portefeuilles (interface seule)", () => {
       await expect(
         page.getByRole("table", { name: "Corrélations des rendements journaliers" }),
       ).toBeVisible();
+      // Performance (UI-05) : rendements par période face à l'indice
+      await expect(
+        page.getByRole("table", { name: "Rendement du portefeuille et de l'indice par période" }),
+      ).toContainText("Depuis le début");
       // Après l'ordre (RSK-04) : alertes et effet des dernières exécutions
       await expect(page.getByRole("list", { name: "Alertes du portefeuille" })).toContainText(
         "Limite bloquante dépassée",

@@ -80,7 +80,19 @@ test.describe("risque du portefeuille sur la plateforme démarrée", () => {
     await expect(
       page.getByRole("table", { name: "Corrélations des rendements journaliers" }),
     ).toBeVisible();
+    // Performance (UI-05) : courbe et rendements calculés depuis le journal, face au S&P 500
+    const performance = page.getByRole("region", { name: "Performance", exact: true });
+    const returns = performance.getByRole("table", {
+      name: "Rendement du portefeuille et de l'indice par période",
+    });
+    await expect(returns).toContainText("Depuis le début");
+    await expect(returns).toContainText(/[+-]?\d+,\d\s%/);
+    await expect(performance).toContainText("P&L latent");
+    // Portefeuille ouvert aujourd'hui : un seul jour, la courbe attend le deuxième
+    await expect(performance).toContainText("Une seule journée pour l'instant");
+    await expect(performance).toContainText("pour le S&P 500");
     await expectNoAccessibilityViolation(page);
+    await performance.screenshot({ path: testInfo.outputPath("performance.png") });
     await card.screenshot({ path: testInfo.outputPath("risque.png") });
     await diversification.screenshot({ path: testInfo.outputPath("diversification.png") });
     await page

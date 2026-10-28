@@ -192,9 +192,23 @@ C7 est découpée en quatre : C7a (historique, TRD-05), C7b (performance et comp
 - **Constat** (tranche C6c-2) : le client achète, puis abaisse sa limite avant que la mesure de l'achat ait eu lieu ; la mesure, lue avec la nouvelle limite, ouvrait l'alerte « après un ordre », alors que l'achat respectait la limite en vigueur à son exécution.
 - **Correction à la cause** : les limites en vigueur sont lues dès l'événement d'exécution et l'ordre est jugé avec elles ; le contrôle qui suit le changement de limites ouvre l'alerte, avec la bonne cause. Test `RiskAlertIntegrationTest#aTradeMeasuredAfterALimitChangeIsJudgedByTheLimitsOfItsTime`, qui échouait avant la correction (ADR-012 D17).
 
+### Fait — tranche C7b : performance du portefeuille (UI-05)
+
+- **core-api, module `portfolio`** : `JournalReplay` (domaine pur) rejoue le journal en états de fin de journée depuis la dernière réinitialisation ; `PerformanceService` appelle market-engine (`MarketEnginePerformanceCalculator` : délais, nouvelle tentative, disjoncteur) et ajoute le P&L réalisé et latent des positions ; `GET /api/v1/portfolios/{id}/performance` (503 `PERFORMANCE_UNAVAILABLE` si market-engine ne répond pas).
+- **market-engine** : `domain/portfolio_performance.py` (F-PRF-01 à 03 : valeur de chaque jour ouvré aux clôtures converties, rendement simple par période, indice ramené au même départ) ; `POST /internal/v1/performance`, avec les historiques déjà chargés pour le risque ; choix de l'indice partagé avec le rapport de risque (`benchmark_for`).
+- **Interface** : carte « Performance » en haut du portefeuille (P&L réalisé et latent, courbe portefeuille / indice dès le deuxième jour, rendements 1 jour à depuis le début, « dès l'ouverture » expliqué une fois, écart en points dans « À retenir », sources) ; relue après chaque ordre et après une réinitialisation.
+- **Documents** : ADR-012 D19 (table `portfolio_valuations` écartée : la courbe se reconstruit à partir du journal), `docs/formules.md` (F-PRF-01 à 03), modèle de données, matrice (**UI-05 ✅** : ✅ 40, 🟨 10, ⬜ 100), capture `etape-c7b-performance.png`.
+- **Vérifié** : 465 tests core-api (dont `JournalReplayTest` 2 et `PerformanceApiIntegrationTest` 5 sur des exemples calculés à la main : liquidités 9 438,50 ; P&L réalisé 39,10 ; latent 59,40 ; arrondi au plus proche pair 10 290,125 → 10 290,12), 681 tests market-engine (dont `test_portfolio_performance.py` 7 et `TestPerformance` 3 sur une vraie base), 444 tests de l'interface, `task check` vert ; parcours réels 61, places ouvertes comme en CI ; 90 tests d'interface seule (accessibilité WCAG 2.2 AA en sombre et en clair, courbe comprise) ; console propre.
+
+### Problèmes rencontrés et corrigés (C7b)
+
+- **Accessibilité** : le conteneur du graphique portait le rôle « image », or la bibliothèque y place le lien d'attribution TradingView (un lien dans une image : refusé par axe sur tous les écrans du portefeuille) ; légende cachée en `figcaption`, comme le graphique des cours.
+- **Parcours instable en CI** (trouvé sur le run 40776961085, réussi au second essai) : la notification « Nouvelle alerte de risque » dure 6 s, la carte des alertes paraît après sa relecture ; sur une machine chargée, la notification avait disparu quand le test la cherchait. Le parcours la vérifie maintenant en premier (les deux restent vérifiées).
+- **Portefeuille d'un jour** : la courbe à un seul point et la mention répétée sur chaque période n'apprenaient rien ; la courbe attend le deuxième jour, la mention est expliquée une fois.
+
 ### Prochaine étape
 
-Tranche C7b : performance du portefeuille (UI-05) : courbe de valeur reconstruite à partir du journal, rendements 1J à depuis le début, P&L réalisé et latent, comparaison à l'indice de référence. Puis C7c, C7d et le rituel de fin de Phase 4.
+Tranche C7c : tableau de bord personnalisable (UI-02 : widgets ajoutés, retirés, réordonnés par glisser-déposer, disposition gardée par utilisateur, disposition par défaut selon le rôle). Puis C7d (temps de réponse, NFR-01) et le rituel de fin de Phase 4.
 
 ---
 

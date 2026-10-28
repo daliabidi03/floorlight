@@ -23,6 +23,7 @@ from app.api import (
     instrument_admin,
     internal_catalogue,
     internal_executions,
+    internal_performance,
     internal_risk,
     macro,
     market_status,
@@ -61,3 +62,4 @@ internal_router = APIRouter(
 internal_router.include_router(internal_catalogue.router)
 internal_router.include_router(internal_executions.router)
 internal_router.include_router(internal_risk.router)
+internal_router.include_router(internal_performance.router)

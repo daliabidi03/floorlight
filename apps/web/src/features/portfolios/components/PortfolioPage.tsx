@@ -16,6 +16,7 @@ import { useLiveValuation } from "../hooks/useLiveValuation";
 import { usePortfolio, usePortfolioPositions } from "../hooks/usePortfolios";
 import { cashShare, profitRatio } from "../utils/performance";
 import { AllocationCard } from "./AllocationCard";
+import { PerformanceCard } from "./PerformanceCard";
 import { PortfolioJournalCard } from "./PortfolioJournalCard";
 import { PositionRiskCard } from "./PositionRiskCard";
 import { PositionsCard } from "./PositionsCard";
@@ -135,6 +136,7 @@ export function PortfolioPage() {
             )}
             <TakeawayLine>{summarize(portfolio)}</TakeawayLine>
           </section>
+          <PerformanceCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
           <PositionsCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
           <AllocationCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
           <RiskCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />

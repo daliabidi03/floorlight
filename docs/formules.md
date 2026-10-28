@@ -825,6 +825,40 @@ Indicateurs d'un portefeuille tel qu'il est aujourd'hui, calculés par market-en
 - **Implémentation :** `market-engine app/domain/diversification.py` ; `app/services/risk_service.py` ; conseils `core-api risk/domain/DiversificationAdvice.java`
 - **Test :** `test_diversification.py` (4 exemples ci-dessus), `test_risk_integration.py::test_positions_exposure_and_correlations` ; `DiversificationAdviceTest` (3) ; `RiskApiIntegrationTest` ; interface `RiskCard.test.tsx`
 
+## Performance du portefeuille (F-PRF)
+
+### F-PRF-01 — Valeur du portefeuille chaque jour ouvré
+
+- **Exigences :** UI-05 (courbe de valeur).
+- **Définition :** le journal du portefeuille est rejoué depuis la dernière réinitialisation (ou l'ouverture) en états de fin de journée UTC : liquidités $C_d$ et quantités $q_{i,d}$. Pour chaque jour ouvré $d$ (le premier jour toujours compris) :
+
+  $$ V_d = C_d + \sum_i q_{i,d} \times P_{i,d} \times X_{i,d} $$
+
+  avec $P_{i,d}$ la dernière clôture connue de l'instrument à cette date et $X_{i,d}$ le dernier taux connu de sa devise vers celle du portefeuille (1 si c'est la même ; croisé par le dollar sinon, comme F-TRD-01).
+- **Hypothèses et limites :** un jour où un instrument détenu n'a encore aucune clôture connue est écarté (sa valeur serait inventée) ; le jour même, la clôture est le dernier cours de la journée ; les clôtures chargées couvrent environ 400 séances.
+- **Source :** valorisation au prix de marché (*mark-to-market*).
+- **Exemple calculé à la main :** 19/10, 10 000 USD ; 20/10, 8 760 + 20 KO × 62 = **10 000** ; 21/10, KO garde sa clôture du 20 : **10 000** ; 22/10, 7 110 + 20 × 63 + 10 AIR × 150 EUR × 1,20 = **10 170** ; 23/10, 7 110 + 1 260 + 10 × 160 × 1,20 = **10 290**.
+- **Implémentation :** `core-api portfolio/domain/JournalReplay.java` ; `market-engine app/domain/portfolio_performance.py` (`value_curve`).
+- **Test :** `JournalReplayTest` (2) ; `test_portfolio_performance.py` ; `test_risk_integration.py::TestPerformance` ; `PerformanceApiIntegrationTest`.
+
+### F-PRF-02 — Rendement sur une période
+
+- **Exigences :** UI-05 (rendement 1J, 1S, 1M, 3M, 1A, depuis le début).
+- **Définition :** rendement simple $R = V_{\text{fin}} / V_{\text{début}} - 1$, où $V_{\text{fin}}$ est la dernière valeur et $V_{\text{début}}$ la dernière valeur connue au premier jour de la période : la veille (1 jour), 7 jours avant (1 semaine), le même jour 1, 3 ou 12 mois plus tôt (le dernier jour du mois s'il n'existe pas : 31/03 → 28/02), ou le premier jour.
+- **Hypothèses et limites :** aucun apport ni retrait d'argent après l'ouverture (seule la réinitialisation remet le capital, et l'historique repart d'elle) : le rendement simple suffit, sans pondération par les flux. Un portefeuille plus jeune que la période part de son premier jour, et l'écran le dit.
+- **Exemple calculé à la main :** 10 000 le 19/10, 10 170 le 22, 10 290 le 23 : 1 jour, 10 290 / 10 170 − 1 = **+1,1799 %** ; depuis le début, 10 290 / 10 000 − 1 = **+2,9 %** ; 1 mois : portefeuille plus jeune, **+2,9 %** depuis le 19/10.
+- **Implémentation :** `market-engine app/domain/portfolio_performance.py` (`period_return`, `period_start_day`).
+- **Test :** `test_portfolio_performance.py` ; `performance-curve.test.ts`.
+
+### F-PRF-03 — Indice de référence ramené au même départ
+
+- **Exigences :** UI-05 (comparaison à un indice de référence).
+- **Définition :** $B'_d = V_{d_0} \times I_d / I_{d_0}$, avec $I$ la dernière clôture connue de l'indice (S&P 500 pour le dollar, Euro Stoxx 50 pour l'euro, TUNINDEX pour le dinar ; le plus proche sinon, ADR-012 D3) et $d_0$ le premier jour de la courbe. Les deux courbes partent de la même valeur ; leurs rendements (F-PRF-02) se comparent en points.
+- **Hypothèses et limites :** l'indice est pris dans sa devise, sans l'effet du change quand il n'est pas dans celle du portefeuille (signalé à l'écran) ; indices de prix, sans dividendes.
+- **Exemple calculé à la main :** portefeuille 10 000 le 19/10 ; S&P 500 à 5 000 le 19 et 5 100 le 22 : le 23, 10 000 × 5 100 / 5 000 = **10 200**.
+- **Implémentation :** `market-engine app/domain/portfolio_performance.py` (`rebased`).
+- **Test :** `test_portfolio_performance.py` ; `test_risk_integration.py::TestPerformance`.
+
 ## Stratégies et backtesting (F-STR)
 
 *Prévu en Phase 5 : métriques de backtest, règles des stratégies de la bibliothèque.*

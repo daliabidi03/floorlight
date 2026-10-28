@@ -249,6 +249,42 @@ const INTERFACE_RISK_ALERTS = {
   ],
 };
 
+/** Performance (UI-05) : deux jours, et l'indice ramené au même départ. */
+const INTERFACE_PERFORMANCE = {
+  referenceCurrency: "USD",
+  points: [
+    { day: "2026-10-27", value: "100000.00" },
+    { day: "2026-10-28", value: "100290.00" },
+  ],
+  benchmark: { symbol: "SPX", name: "S&P 500", isClosestAvailable: false },
+  benchmarkPoints: [
+    { day: "2026-10-27", value: "100000.00" },
+    { day: "2026-10-28", value: "100200.00" },
+  ],
+  returns: [
+    {
+      period: "ONE_DAY",
+      startDay: "2026-10-27",
+      portfolioReturn: 0.0029,
+      benchmarkReturn: 0.002,
+      isSinceStart: false,
+    },
+    {
+      period: "SINCE_START",
+      startDay: "2026-10-27",
+      portfolioReturn: 0.0029,
+      benchmarkReturn: 0.002,
+      isSinceStart: true,
+    },
+  ],
+  realizedPnl: "39.10",
+  unrealizedPnl: "250.90",
+  isUnrealizedComplete: true,
+  marketMode: "REAL_DELAYED",
+  sources: [],
+  hasSyntheticHistory: false,
+};
+
 /** Réponses simulées des portefeuilles (TRD-04) pour vérifier la structure des écrans. */
 export async function mockPortfolios(page: Page): Promise<void> {
   await page.route(
@@ -276,6 +312,9 @@ export async function mockPortfolios(page: Page): Promise<void> {
   );
   await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/risk`, (route) =>
     route.fulfill({ json: INTERFACE_RISK }),
+  );
+  await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/performance`, (route) =>
+    route.fulfill({ json: INTERFACE_PERFORMANCE }),
   );
   await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/risk-alerts`, (route) =>
     route.fulfill({ json: INTERFACE_RISK_ALERTS }),

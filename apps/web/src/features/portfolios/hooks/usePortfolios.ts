@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 
 import {
   getGetPortfolioAllocationQueryKey,
+  getGetPortfolioPerformanceQueryKey,
   getGetPortfolioQueryKey,
   getGetPortfolioRiskQueryKey,
   getListRiskAlertsQueryKey,
@@ -127,6 +128,7 @@ function useRefreshAfterReset() {
       queryClient.invalidateQueries({ queryKey: getListPortfolioPositionsQueryKey(portfolioId) }),
       queryClient.invalidateQueries({ queryKey: getGetPortfolioAllocationQueryKey(portfolioId) }),
       queryClient.invalidateQueries({ queryKey: getGetPortfolioRiskQueryKey(portfolioId) }),
+      queryClient.invalidateQueries({ queryKey: getGetPortfolioPerformanceQueryKey(portfolioId) }),
       queryClient.invalidateQueries({ queryKey: getListRiskSnapshotsQueryKey(portfolioId) }),
       queryClient.invalidateQueries({ queryKey: getListRiskAlertsQueryKey(portfolioId) }),
     ]);
