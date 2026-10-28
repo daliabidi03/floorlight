@@ -89,10 +89,14 @@ export function formatMacroValue(kind: MacroIndicatorKind, rate: number): string
   }).format(rate);
 }
 
-/** Écart en points, arrondi aux décimales affichées : un écart qui s'affiche « 0,0 » est stable. */
+/**
+ * Écart en points, arrondi aux décimales affichées : un écart qui s'affiche « 0,0 » est stable.
+ * La moitié s'éloigne de zéro dans les deux sens (-1,375 → -1,38 comme 1,375 → 1,38) :
+ * `Math.round` seul arrondirait -1,375 à -1,37.
+ */
 function roundedPoints(kind: MacroIndicatorKind, change: number): number {
   const factor = 10 ** choiceOf(kind).fractionDigits;
-  return Math.round(change * PERCENT * factor) / factor;
+  return (Math.sign(change) * Math.round(Math.abs(change) * PERCENT * factor)) / factor;
 }
 
 export type MacroTrend = "up" | "down" | "stable";
