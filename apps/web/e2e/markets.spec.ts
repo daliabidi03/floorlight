@@ -93,6 +93,28 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(card.getByRole("radio", { name: "Ligne" })).toBeChecked();
     await card.getByRole("button", { name: "Zoom arrière" }).click();
     await card.getByRole("button", { name: "Ajuster" }).click();
+
+    // Analyse technique (ANA-01) : indicateurs calculés par le serveur, expliqués
+    await card.getByRole("button", { name: /^Indicateurs \(/ }).click();
+    await page.getByRole("checkbox", { name: "RSI 14" }).check();
+    await page.getByRole("checkbox", { name: "Moyenne mobile 20", exact: true }).check();
+    await page.keyboard.press("Escape");
+    const legend = card.getByRole("list", { name: "Indicateurs affichés" });
+    await expect(legend).toContainText(/RSI 14\s*\d+,\d \((surachat|survente|zone neutre)\)/);
+    await expect(legend).toContainText(/Moyenne mobile 20\s*\d/);
+    await legend
+      .getByRole("button", { name: "C'est quoi : Indice de force relative (RSI) ?" })
+      .click();
+    await expect(page.getByText(/Force des hausses face aux baisses/)).toBeVisible();
+    await page.keyboard.press("Escape");
+    const withIndicators = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(withIndicators.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
+      [],
+    );
+    await page.screenshot({
+      path: testInfo.outputPath("graphique-indicateurs.png"),
+      fullPage: true,
+    });
     await page.screenshot({
       path: testInfo.outputPath("graphique-1sem-ligne.png"),
       fullPage: true,

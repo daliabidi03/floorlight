@@ -5,6 +5,8 @@ import type {
   DataSourceResponse,
   EngineSettingsResponse,
   EngineSettingsUpdate,
+  IndicatorResponse,
+  IndicatorsResponse,
   InstrumentDetail,
   InstrumentSummary,
   MarketResponse,
@@ -322,6 +324,63 @@ export function engineSettingsHandlers(
         version: current.version + 1,
       };
       return jsonResponse(200, current);
+    },
+  };
+}
+
+/** Courbe d'indicateur sur les bougies d'Airbus (valeurs choisies pour les tests). */
+function indicatorLine(key: string, label: string, values: number[]) {
+  return {
+    key,
+    label,
+    points: AIRBUS_DAILY_CANDLES.slice(-values.length).map((candle, index) => ({
+      time: candle.time,
+      value: values[index] ?? 0,
+    })),
+  };
+}
+
+export const FAKE_INDICATORS: Record<string, IndicatorResponse> = {
+  "SMA:20": {
+    spec: "SMA:20",
+    kind: "SMA",
+    pane: "PRICE",
+    lines: [indicatorLine("sma", "SMA 20", [180.1, 182.4, 185.0, 186.2])],
+  },
+  "RSI:14": {
+    spec: "RSI:14",
+    kind: "RSI",
+    pane: "OWN",
+    lines: [indicatorLine("rsi", "RSI 14", [55.0, 61.2, 68.4, 72.34])],
+  },
+  "MACD:12:26:9": {
+    spec: "MACD:12:26:9",
+    kind: "MACD",
+    pane: "OWN",
+    lines: [
+      indicatorLine("macd", "MACD", [1.2, 1.5]),
+      indicatorLine("signal", "Signal 9", [1.0, 1.3]),
+      indicatorLine("histogram", "Histogramme", [0.2, -0.1]),
+    ],
+  },
+};
+
+/** Indicateurs d'un instrument : un par écriture demandée (?specs=…), dans l'ordre demandé. */
+export function indicatorHandlers(
+  symbol: string,
+  requests: URLSearchParams[] = [],
+): Record<string, FakeHandler> {
+  return {
+    [`GET /api/v1/market/instruments/${symbol}/indicators`]: (_init, url) => {
+      requests.push(url.searchParams);
+      const response: IndicatorsResponse = {
+        symbol,
+        timeframe: (url.searchParams.get("timeframe") ?? "D1") as Timeframe,
+        indicators: url.searchParams
+          .getAll("specs")
+          .flatMap((spec) => (FAKE_INDICATORS[spec] === undefined ? [] : [FAKE_INDICATORS[spec]])),
+      };
+      return jsonResponse(200, response);
     },
   };
 }

@@ -12,12 +12,14 @@ export interface FakeSeries {
   options: Record<string, unknown>[];
   data: unknown[];
   updates: unknown[];
+  /** Lignes horizontales (ex. seuils 30 et 70 du RSI) */
+  priceLines: Record<string, unknown>[];
 }
 
 export interface FakeChart {
   options: Record<string, unknown>[];
   series: FakeSeries[];
-  paneHeights: number[];
+  paneStretchFactors: number[];
   visibleRange: LogicalRange;
   isRemoved: boolean;
 }
@@ -44,6 +46,7 @@ function fakeSeries(definition: { type: string }, options: unknown, pane: number
     options: [options as Record<string, unknown>],
     data: [],
     updates: [],
+    priceLines: [],
   };
   return {
     record: series,
@@ -57,6 +60,9 @@ function fakeSeries(definition: { type: string }, options: unknown, pane: number
       applyOptions: (next: Record<string, unknown>) => {
         series.options.push(next);
       },
+      createPriceLine: (options: Record<string, unknown>) => {
+        series.priceLines.push(options);
+      },
     },
   };
 }
@@ -65,7 +71,7 @@ export function createChart(_container: HTMLElement, options: Record<string, unk
   const chart: FakeChart = {
     options: [options],
     series: [],
-    paneHeights: [],
+    paneStretchFactors: [],
     visibleRange: null,
     isRemoved: false,
   };
@@ -90,8 +96,8 @@ export function createChart(_container: HTMLElement, options: Record<string, unk
     },
     panes: () =>
       chart.series.map((_, index) => ({
-        setHeight: (height: number) => {
-          chart.paneHeights[index] = height;
+        setStretchFactor: (factor: number) => {
+          chart.paneStretchFactors[index] = factor;
         },
       })),
     timeScale: () => timeScale,

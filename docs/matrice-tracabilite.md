@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 14 |
+| ✅ fait et testé | 16 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 17 |
-| ⬜ à faire | 119 |
+| ⬜ à faire | 117 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -42,7 +42,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **OBJ-02** | S'exercer à la négociation d'actifs financiers : actions, obligations, matières premières et… (via TRD-01 à TRD-05) | P4 | transverse | voir les exigences liées | — | ⬜ |
 | **OBJ-03** | Informations en temps réel : cotations, graphiques et actualités (via UI-06, UI-07) | P3 | transverse | voir les exigences liées | cotations en direct ✅ (tranche 2) · graphiques 🟨 (tranche 3 : chandeliers, ligne, 1 min → 1 mois, zoom, volumes ; indicateurs en tranche 4) · actualités (tranche 5) | 🟨 |
 | **OBJ-04** | Construire et gérer un portefeuille virtuel (via TRD-04, UI-03) | P4 | transverse | voir les exigences liées | — | ⬜ |
-| **OBJ-05** | Outils d'analyse technique et fondamentale (via ANA-01, ANA-02) | P5 · P3 | transverse | voir les exigences liées | — | ⬜ |
+| **OBJ-05** | Outils d'analyse technique et fondamentale (via ANA-01, ANA-02) | P5 · P3 | transverse | voir les exigences liées | analyse technique ✅ (tranche 4) · fondamentale (tranche 5) | 🟨 |
 | **OBJ-06** | Évaluation et gestion des risques avant et après les transactions (via RSK-01 à RSK-04) | P4 | transverse | voir les exigences liées | — | ⬜ |
 | **OBJ-07** | IA pour analyses, prédictions et recommandations (via IA-*) | P7 | transverse | voir les exigences liées | — | ⬜ |
 | **OBJ-08** | Module d'AI Stress Testing : résilience des établissements bancaires face à des scénarios… (via ST-*) | P8 | transverse | voir les exigences liées | — | ⬜ |
@@ -59,7 +59,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **UI-04** | Affichage des positions ouvertes et fermées | P4 | core-api `portfolio` | Portefeuilles › positions ouvertes / fermées | — | ⬜ |
 | **UI-05** | Affichage des performances du portefeuille | P4 | core-api `portfolio` · market-engine | Portefeuilles › Performance | — | ⬜ |
 | **UI-06** | Accès à des informations économiques et financières en temps réel | P3 | market-engine (`market-feed`) · core-api `market` | Marchés · Fiche actif · bandeau des cotations · `GET /api/v1/quotes` · STOMP `/topic/quotes/{symbol}`, `/topic/market-status` · `GET /api/v1/market/status` | tranche 1 : catalogue, places et états (`test_catalogue_api.py`, `e2e/markets.spec.ts`) · **tranche 2 : cotations en direct** — modèles F-MKT-01 à 10 (`test_price_models.py`, `test_bond_pricing.py`, `test_market_simulator.py`, `test_price_feed.py`), publication Redis (`test_price_feed_integration.py`), relais et débit limité (`QuoteRestIntegrationTest`, `QuoteThrottleTest`), WebSocket (`QuoteWebSocketIntegrationTest`), interface (`TickerBand.test.tsx`, `MarketsLive.test.tsx`), parcours réel `e2e/realtime.spec.ts` · à venir : actualités et macroéconomie (tranche 5) | 🟨 |
-| **UI-07** | Visualisation graphique des données financières | P3 | market-engine · web | Fiche actif (PriceChart) · `GET /api/v1/market/instruments/{symbol}/candles` | chandeliers et ligne, unités 1 min → 1 mois, zoom (souris, doigt, clavier), volumes, bougie en cours prolongée en direct, badges et sources (`InstrumentChartCard.test.tsx`, `chart-data.test.ts`, `chart-format.test.ts`, `SegmentedControl.test.tsx`, `test_candles.py`, `test_candles_integration.py`) · parcours réel `e2e/markets.spec.ts` (graphique, axe-core) · 320 px (`e2e/responsive.spec.ts`) · superposition d'indicateurs : tranche 4 | 🟨 |
+| **UI-07** | Visualisation graphique des données financières | P3 | market-engine · web | Fiche actif (PriceChart) · `GET /api/v1/market/instruments/{symbol}/candles` | chandeliers et ligne, unités 1 min → 1 mois, zoom (souris, doigt, clavier), volumes, bougie en cours prolongée en direct, badges et sources (`InstrumentChartCard.test.tsx`, `chart-data.test.ts`, `chart-format.test.ts`, `SegmentedControl.test.tsx`, `test_candles.py`, `test_candles_integration.py`) · parcours réel `e2e/markets.spec.ts` (graphique, axe-core) · 320 px (`e2e/responsive.spec.ts`) · superposition d'indicateurs (`InstrumentChartCard.test.tsx`, parcours réel `e2e/markets.spec.ts`) | ✅ |
 | **UI-08** | Affichage des indicateurs de performance et de risque | P4 | core-api `risk` | Tableau de bord · Portefeuilles › Risque | — | ⬜ |
 | **UI-09** | Espace pour consulter les résultats des simulations et des analyses des modèles d'IA | P5 · P7 | market-engine · ai-service · risk-lab | Mes analyses | — | ⬜ |
 
@@ -76,7 +76,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **RSK-02** | Indicateurs de risque d'une position ou d'un portefeuille | P4 | core-api `risk` | Portefeuilles › Risque | — | ⬜ |
 | **RSK-03** | Mécanismes de gestion de portefeuille : stop-loss, take-profit, gestion de l'exposition,… | P4 | core-api `risk`, `portfolio` | Trader · Portefeuilles | — | ⬜ |
 | **RSK-04** | Évaluation du risque après la transaction (issu de OBJ-06) | P4 | core-api `risk` | Portefeuilles (BeforeAfter) | — | ⬜ |
-| **ANA-01** | Outils d'analyse technique | P3 | market-engine | Fiche actif › Technique | — | ⬜ |
+| **ANA-01** | Outils d'analyse technique | P3 | market-engine · web | Fiche actif (graphique) · `GET /api/v1/market/instruments/{symbol}/indicators` | SMA, EMA, RSI, MACD, Bollinger, ATR calculés par le serveur, bougies de chauffe (F-ANA-01 à 05 : `test_indicators.py`, `test_indicator_specs.py`, `test_indicators_integration.py`) · volumes (UI-07) · superposés aux prix ou en panneau, légende, bulle « C'est quoi ? » sur chacun (`InstrumentChartCard.test.tsx`, `indicator-data.test.ts`) · parcours réel avec axe-core (`e2e/markets.spec.ts`) · lien vers la leçon : Phase 6 (Académie) | ✅ |
 | **ANA-02** | Outils d'analyse fondamentale | P3 | market-engine | Fiche actif › Fondamental | — | ⬜ |
 | **ANA-03** | Accès à des données historiques pour des analyses rétrospectives, notamment le backtesting | P3 · P5 | market-engine | Fiche actif (graphique) · Stratégies & backtesting | historique synthétique de 5 ans étiqueté (`test_synthetic_history.py`, `test_candles_integration.py`) · historique réel depuis 2007 par `task data:download` / `task data:import`, sources et licences citées (`test_history_download.py`, `test_history_import_integration.py`, `data/raw/market-history/README.md`) · corrections listées (`test_history_cleaning.py`) · `GET /instruments/{symbol}/candles` · rejeu historique sans anticipation (`test_replay.py`, `test_replay_feed.py`) · backtesting : Phase 5 | 🟨 |
 | **ANA-04** | Tester différentes stratégies d'investissement | P5 | market-engine | Stratégies & backtesting | — | ⬜ |

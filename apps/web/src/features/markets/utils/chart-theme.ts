@@ -7,7 +7,18 @@ export interface ChartColors {
   loss: string;
   line: string;
   font: string;
+  /** Palette des séries (Okabe-Ito, lisible par les daltoniens, docs/02 §3) : 6 couleurs */
+  palette: string[];
 }
+
+const PALETTE_TOKENS = [
+  "--chart-1",
+  "--chart-2",
+  "--chart-3",
+  "--chart-4",
+  "--chart-5",
+  "--chart-6",
+];
 
 const FALLBACK_FONT = "IBM Plex Mono, ui-monospace, monospace";
 
@@ -23,6 +34,7 @@ export function readChartColors(root: HTMLElement = document.documentElement): C
     loss: token("--loss"),
     line: token("--chart-1"),
     font: token("--font-mono") || FALLBACK_FONT,
+    palette: PALETTE_TOKENS.map(token),
   };
 }
 

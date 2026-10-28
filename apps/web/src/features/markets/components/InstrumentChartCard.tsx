@@ -12,13 +12,17 @@ import { Card } from "@/shared/ui/Card";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { Notice } from "@/shared/ui/Notice";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { useInstrumentChart } from "../hooks/useInstrumentChart";
+import { useInstrumentIndicators } from "../hooks/useInstrumentIndicators";
 import { chartTakeaway, dataKindsOf, formatBarTime, visibleBarsOf } from "../utils/chart-data";
 import { DEFAULT_TIMEFRAME, TIMEFRAMES, timeframeChoice } from "../utils/timeframes";
+import { IndicatorLegend } from "./IndicatorLegend";
+import { IndicatorPicker } from "./IndicatorPicker";
 import { type ChartType, PriceChart, type VisibleRange } from "./PriceChart";
 
 const CHART_TYPES = [
@@ -56,15 +60,19 @@ function SourcesLine({ sources, timezone }: { sources: DataSourceResponse[]; tim
 }
 
 /**
- * Graphique de la fiche actif (UI-07) : unité de temps de 1 minute à 1 mois, chandeliers ou
- * ligne, zoom, volumes ; badge et source de chaque donnée (règle d'or 6), ligne « À retenir ».
+ * Graphique de la fiche actif (UI-07, ANA-01) : unité de temps de 1 minute à 1 mois, chandeliers
+ * ou ligne, zoom, volumes, indicateurs techniques ; badge et source de chaque donnée (règle
+ * d'or 6), ligne « À retenir ».
  */
 export function InstrumentChartCard({ instrument }: { instrument: InstrumentDetail }) {
   const [timeframe, setTimeframe] = useState<Timeframe>(DEFAULT_TIMEFRAME);
   const [chartType, setChartType] = useState<ChartType>("candles");
   const [visibleRange, setVisibleRange] = useState<VisibleRange | null>(null);
+  const [specs, setSpecs] = useState<string[]>([]);
   const timezone = usePreferencesStore((state) => state.timezone);
   const chart = useInstrumentChart(instrument.symbol, timeframe);
+  const studies = useInstrumentIndicators(instrument.symbol, timeframe, specs);
+  const studiesProblem = studies.error === null ? null : toProblem(studies.error);
   const problem = chart.error === null ? null : toProblem(chart.error);
   const choice = timeframeChoice(timeframe);
   // Période et phrase « À retenir » : celles des bougies affichées (zoom, défilement compris)
@@ -112,7 +120,20 @@ export function InstrumentChartCard({ instrument }: { instrument: InstrumentDeta
           options={CHART_TYPES}
           onChange={setChartType}
         />
+        <IndicatorPicker selected={specs} onChange={setSpecs} />
       </div>
+      <IndicatorLegend
+        indicators={studies.indicators}
+        tickSize={instrument.tickSize}
+        onRemove={(spec) => {
+          setSpecs(specs.filter((item) => item !== spec));
+        }}
+      />
+      {studiesProblem !== null && (
+        <Notice tone="error" title="Indicateurs indisponibles">
+          {studiesProblem.detail}
+        </Notice>
+      )}
       {chart.isLoading && <Skeleton className="h-[360px] w-full" />}
       {problem !== null && (
         <ErrorState
@@ -136,6 +157,7 @@ export function InstrumentChartCard({ instrument }: { instrument: InstrumentDeta
             tickSize={instrument.tickSize}
             timezone={timezone}
             visibleBars={choice.visible}
+            indicators={studies.indicators}
             description={`Graphique en ${chartType === "candles" ? "chandeliers" : "ligne"} du cours de ${instrument.name}, une bougie par ${choice.name}, ${period}.`}
             onVisibleRangeChange={setVisibleRange}
           />

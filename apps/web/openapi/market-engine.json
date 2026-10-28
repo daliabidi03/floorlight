@@ -1649,6 +1649,266 @@
           }
         ]
       }
+    },
+    "/api/v1/market/instruments/{symbol}/indicators": {
+      "get": {
+        "tags": [
+          "Graphiques"
+        ],
+        "summary": "Indicateurs techniques d'un instrument : SMA, EMA, Bollinger, RSI, MACD, ATR",
+        "operationId": "getIndicators",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+              "description": "Symbole, ex. KO",
+              "title": "Symbol"
+            },
+            "description": "Symbole, ex. KO"
+          },
+          {
+            "name": "specs",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1,
+              "maxItems": 4,
+              "description": "Indicateurs demandés, ex. SMA:20, BOLLINGER:20:2, RSI:14, MACD:12:26:9",
+              "title": "Specs"
+            },
+            "description": "Indicateurs demandés, ex. SMA:20, BOLLINGER:20:2, RSI:14, MACD:12:26:9"
+          },
+          {
+            "name": "timeframe",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Timeframe",
+              "description": "Unité de temps",
+              "default": "D1"
+            },
+            "description": "Unité de temps"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2000,
+              "minimum": 1,
+              "description": "Bougies affichées",
+              "default": 500,
+              "title": "Limit"
+            },
+            "description": "Bougies affichées"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IndicatorsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2210,6 +2470,145 @@
           "checks"
         ],
         "title": "HealthResponse"
+      },
+      "IndicatorKind": {
+        "type": "string",
+        "enum": [
+          "SMA",
+          "EMA",
+          "BOLLINGER",
+          "RSI",
+          "MACD",
+          "ATR"
+        ],
+        "title": "IndicatorKind"
+      },
+      "IndicatorLineResponse": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "title": "Key",
+            "description": "Courbe : sma, ema, upper, middle, lower…",
+            "examples": [
+              "sma"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "examples": [
+              "SMA 20"
+            ]
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/IndicatorPoint"
+            },
+            "type": "array",
+            "title": "Points",
+            "description": "Seulement là où l'indicateur est défini"
+          }
+        },
+        "type": "object",
+        "required": [
+          "key",
+          "label",
+          "points"
+        ],
+        "title": "IndicatorLineResponse"
+      },
+      "IndicatorPane": {
+        "type": "string",
+        "enum": [
+          "PRICE",
+          "OWN"
+        ],
+        "title": "IndicatorPane",
+        "description": "PRICE : tracé sur les prix ; OWN : dans un panneau à part, avec sa propre échelle."
+      },
+      "IndicatorPoint": {
+        "properties": {
+          "time": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Time",
+            "description": "Début de la bougie (UTC), comme dans `/candles`"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value",
+            "description": "Valeur de l'indicateur (unité du prix, ou 0 à 100 pour le RSI)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "time",
+          "value"
+        ],
+        "title": "IndicatorPoint"
+      },
+      "IndicatorResponse": {
+        "properties": {
+          "spec": {
+            "type": "string",
+            "title": "Spec",
+            "description": "Indicateur et paramètres",
+            "examples": [
+              "MACD:12:26:9"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/IndicatorKind"
+          },
+          "pane": {
+            "$ref": "#/components/schemas/IndicatorPane",
+            "description": "PRICE : sur les prix ; OWN : panneau à part"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/IndicatorLineResponse"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "spec",
+          "kind",
+          "pane",
+          "lines"
+        ],
+        "title": "IndicatorResponse"
+      },
+      "IndicatorsResponse": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol",
+            "examples": [
+              "KO"
+            ]
+          },
+          "timeframe": {
+            "$ref": "#/components/schemas/Timeframe"
+          },
+          "indicators": {
+            "items": {
+              "$ref": "#/components/schemas/IndicatorResponse"
+            },
+            "type": "array",
+            "title": "Indicators",
+            "description": "Dans l'ordre demandé"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "timeframe",
+          "indicators"
+        ],
+        "title": "IndicatorsResponse"
       },
       "InstrumentDetail": {
         "properties": {

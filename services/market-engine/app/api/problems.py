@@ -45,7 +45,7 @@ async def _validation_error_response(
         detail="Un paramètre de la requête est invalide.",
         code="VALIDATION_FAILED",
         errors=[
-            FieldError(field=str(issue["loc"][-1]), message=_french_message(issue))
+            FieldError(field=_field_name(issue["loc"]), message=_french_message(issue))
             for issue in error.errors()
         ],
     )
@@ -54,6 +54,12 @@ async def _validation_error_response(
         status_code=problem.status,
         media_type=PROBLEM_JSON_MEDIA_TYPE,
     )
+
+
+def _field_name(location: tuple[Any, ...]) -> str:
+    """Nom du paramètre en cause : « specs » pour un élément de liste (pas son rang « 0 »)."""
+    names = [str(part) for part in location if isinstance(part, str)]
+    return names[-1] if names else str(location[-1])
 
 
 def _french_message(issue: Any) -> str:
@@ -65,6 +71,9 @@ def _french_message(issue: Any) -> str:
         return f"Valeur inconnue (attendu : {expected})."
     if kind == "missing":
         return "Valeur obligatoire."
+    if kind == "value_error":
+        # Message écrit en français par le validateur (ex. un indicateur mal écrit)
+        return str(issue.get("msg", "")).removeprefix("Value error, ")
     return "Valeur invalide."
 
 

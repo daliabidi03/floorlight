@@ -83,10 +83,18 @@ Plan en 7 tranches verticales (ADR-007).
 - **Audit des services Python** : boîte d'envoi écrite dans la transaction du changement, livrée par le worker à `POST /internal/v1/audit-events` (jeton de service `INTERNAL_API_TOKEN`, liste fermée d'actions, déduplication).
 - **Vérifié sur la plateforme réelle** (`e2e/simulation-settings.spec.ts`) : passage en rejeu à ×1000, horloge au 02/01/2007 et prix de 2007, retour au mode Simulé, deux lignes « Paramètres de simulation modifiés » dans le journal chaîné ; axe-core ; console propre. 41 parcours réels verts, deux fois.
 
+### Fait — tranche 4 : analyse technique (ANA-01, ADR-007 D13)
+
+- **market-engine** : SMA, EMA, RSI et ATR de Wilder, MACD, Bollinger (F-ANA-01 à 05, exemples calculés à la main et propriétés) ; `GET /instruments/{symbol}/indicators` avec écriture vérifiée (`SMA:20`…) et bougies de chauffe.
+- **Web** : choix de 4 indicateurs au plus, superposés aux prix (moyennes, Bollinger) ou dans leur panneau (RSI avec ses seuils, MACD, ATR) ; légende avec la dernière valeur et la lecture du RSI ; bulle « C'est quoi ? » sur chacun.
+- **Vérifié** sur la plateforme réelle (parcours, axe-core avec les indicateurs, console propre), en thème sombre et clair.
+
 ### Problèmes rencontrés et corrigés (chacun couvert par un test)
 
 | Problème | Cause | Correction |
 |---|---|---|
+| Graphique : panneau du RSI écrasé (quelques pixels) | hauteurs de panneaux fixées à la création, redistribuées au premier redimensionnement automatique | proportions (`setStretchFactor`) au lieu de hauteurs ; vérifié sur capture |
+| Erreur de validation d'un paramètre en liste nommée « 0 » au lieu de « specs » | le champ était le dernier élément de la localisation, ici le rang dans la liste | dernier nom de la localisation (`test_indicators_integration.py`) |
 | Bougies : la fin d'une bougie terminée entre deux enregistrements était perdue (jusqu'à 5 s en direct, une bougie entière en rejeu rapide ; défaut de l'étape 3a) | l'agrégateur remplaçait la bougie en cours sans garder ses mises à jour non enregistrées | bougies terminées gardées jusqu'à leur enregistrement (`TestAggregator::test_a_candle_finished_before_its_save_is_still_saved`, écrit avant la correction) |
 | Après une coupure réseau ou un rechargement pendant le renouvellement de session, retour forcé à la connexion (défaut de la Phase 2) | une requête sans réponse effaçait l'indice de session : le chargement suivant ne redemandait plus la session | seul un refus du serveur efface l'indice ; sans réponse, la session est suspendue en mémoire (`session.test.ts`, écrit avant la correction) |
 | Contrat OpenAPI : une erreur métier 422 déclarée n'apparaissait pas (le client généré ne la connaissait pas) | le nettoyage retirait toute réponse 422, pas seulement celle ajoutée d'office par FastAPI | seule la 422 `HTTPValidationError` est retirée (`test_openapi_contract.py`) |

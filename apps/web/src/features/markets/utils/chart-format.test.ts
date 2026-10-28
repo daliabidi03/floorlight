@@ -53,6 +53,7 @@ describe("couleurs", () => {
       loss: "#d64545",
       line: "",
       font: "",
+      palette: [],
     };
     expect(volumeColor(true, colors)).toBe("rgba(15, 138, 106, 0.45)");
     expect(volumeColor(false, colors)).toBe("rgba(214, 69, 69, 0.45)");

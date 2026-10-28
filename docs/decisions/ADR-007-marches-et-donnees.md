@@ -16,7 +16,7 @@ La phase est construite en **7 tranches verticales** (règle d'or 14). Chaque tr
 | 1 | Instruments, places de cotation, horaires, écran Marchés, recherche Ctrl+K | ✅ |
 | 2 | Prix en temps réel : modèles, Redis, core-api, WebSocket authentifié | ✅ |
 | 3 | Bougies, historique, Rejeu, Fiche actif avec graphique, mode des données audité | ✅ |
-| 4 | Analyse technique | à faire |
+| 4 | Analyse technique | ✅ |
 | 5 | Fondamentaux, actualités, macroéconomie | à faire |
 | 6 | Mode Réel différé | à faire |
 | 7 | Administration (ADM-02, ADM-06) | à faire |
@@ -370,6 +370,31 @@ Précise ADR-002 D4.
 
 - Appel synchrone à core-api pendant le changement : une panne de core-api bloquerait l'administration du moteur, ou laisserait un changement sans trace.
 - Un journal d'audit par service : il y aurait plusieurs chaînes à vérifier, alors que SEC-07 demande un journal unique, consultable et vérifiable.
+
+## D13 — Indicateurs techniques calculés par le serveur (tranche 4)
+
+**Contexte.** ANA-01 : SMA, EMA, RSI, MACD, Bollinger, ATR et volumes, superposables au graphique, chacun avec une bulle d'explication. CLAUDE.md §5 confie les indicateurs au moteur de marché, et la règle d'or 15 interdit tout calcul de donnée affichée côté interface.
+
+**Choix.**
+
+- **`GET /api/v1/market/instruments/{symbol}/indicators`** avec `specs` répété (`SMA:20`, `BOLLINGER:20:2`, `RSI:14`, `MACD:12:26:9`, `ATR:14`) :
+  - écriture vérifiée et expliquée en français (période de 2 à 400, rapide < lente pour la MACD, largeur des bandes de 0,5 à 4) ;
+  - 4 indicateurs au plus.
+- **Mêmes bougies que le graphique** (historique, direct ou rejeu, D8 à D11). Des **bougies de chauffe** sont chargées en plus, puis écartées : $n - 1$ pour une moyenne simple, $3n$ pour un lissage exponentiel, $3 \times$ lente $+$ signal pour la MACD. La première valeur affichée est déjà juste.
+- **Courbes seulement là où l'indicateur est défini** : jamais de valeur inventée avant d'avoir assez de bougies.
+- **Interface** :
+  - moyennes et Bollinger sur les prix ;
+  - RSI (seuils 30 et 70), MACD (signal, histogramme) et ATR chacun dans son panneau ;
+  - couleurs de la palette Okabe-Ito, lisible par les daltoniens ;
+  - légende avec la dernière valeur (et la lecture du RSI : surachat, survente, zone neutre), une bulle « C'est quoi ? » avec définition et exemple chiffré, et un bouton « retirer ».
+- **Mise à jour** : courbes relues toutes les 10 s de 1 min à 1 h, chaque minute à partir de 1 j.
+
+**Options écartées.**
+
+- Calcul dans le navigateur, directement sur les bougies affichées : formules écrites deux fois (Python pour le backtesting en Phase 5, TypeScript ici), au risque qu'elles divergent.
+- Bibliothèque d'analyse technique (TA-Lib) : dépendance native difficile à installer, alors que six formules courtes, testées à la main, suffisent.
+
+**Limite.** La bulle n'a pas encore de lien vers une leçon : l'Académie arrive en Phase 6. Le lien sera ajouté avec les leçons.
 
 ---
 

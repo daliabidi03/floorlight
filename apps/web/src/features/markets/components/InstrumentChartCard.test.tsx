@@ -11,6 +11,7 @@ import {
   FAKE_MARKETS,
   fakeInstrumentDetail,
   fakeQuote,
+  indicatorHandlers,
   marketHandlers,
   quoteHandlers,
 } from "@/test/fake-market";
@@ -37,12 +38,13 @@ function normalizeSpaces(text: string | null): string {
   return (text ?? "").replace(/[\u00a0\u202f]/g, " ");
 }
 
-function openAirbus(requests: URLSearchParams[] = []) {
+function openAirbus(requests: URLSearchParams[] = [], indicatorRequests: URLSearchParams[] = []) {
   stubPlatform({
     ...sessionHandlers(TRADER),
     ...marketHandlers([AIRBUS]),
     ...quoteHandlers([fakeQuote({ symbol: "AIR", price: "190.50", volume: 300_000 })]),
     ...candleHandlers("AIR", { D1: AIRBUS_DAILY_CANDLES, M1: AIRBUS_MINUTE_CANDLES }, requests),
+    ...indicatorHandlers("AIR", indicatorRequests),
   });
   renderAppAt("/markets/AIR");
 }
@@ -199,5 +201,96 @@ describe("Graphique de la fiche actif (UI-07)", () => {
       await screen.findByText(/Le moteur de marché est momentanément indisponible/),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Réessayer" })).toBeInTheDocument();
+  });
+
+  describe("indicateurs techniques (ANA-01)", () => {
+    async function chooseIndicators(...labels: string[]) {
+      const user = userEvent.setup();
+      await user.click(await screen.findByRole("button", { name: /^Indicateurs \(/ }));
+      for (const label of labels) {
+        await user.click(screen.getByRole("checkbox", { name: label }));
+      }
+      await user.keyboard("{Escape}");
+      return user;
+    }
+
+    it("superpose la moyenne aux prix et donne au RSI son panneau, avec ses seuils 30 et 70", async () => {
+      const indicatorRequests: URLSearchParams[] = [];
+      openAirbus([], indicatorRequests);
+      await chartCard();
+
+      await chooseIndicators("Moyenne mobile 20", "RSI 14");
+
+      await waitFor(() => {
+        expect(currentChart().series.map((series) => [series.type, series.pane])).toEqual([
+          ["Candlestick", 0],
+          ["Histogram", 1], // volumes
+          ["Line", 0], // SMA 20 sur les prix
+          ["Line", 2], // RSI 14 dans son panneau
+        ]);
+      });
+      expect(indicatorRequests.at(-1)?.getAll("specs")).toEqual(["SMA:20", "RSI:14"]);
+      const rsiSeries = currentChart().series[3];
+      expect(rsiSeries?.priceLines.map((line) => line.price)).toEqual([70, 30]);
+      await waitFor(() => {
+        expect(rsiSeries?.data).toHaveLength(4);
+      });
+      const legend = screen.getByRole("list", { name: "Indicateurs affichés" });
+      expect(normalizeSpaces(legend.textContent)).toContain("Moyenne mobile 20186,20");
+      expect(normalizeSpaces(legend.textContent)).toContain("RSI 1472,3 (surachat)");
+    });
+
+    it("explique chaque indicateur et le retire d'un clic", async () => {
+      openAirbus();
+      await chartCard();
+      const user = await chooseIndicators("MACD (12, 26, 9)");
+      const legend = await screen.findByRole("list", { name: "Indicateurs affichés" });
+
+      await user.click(within(legend).getByRole("button", { name: "C'est quoi : MACD ?" }));
+      expect(await screen.findByText(/Écart entre une moyenne rapide \(12\)/)).toBeInTheDocument();
+      await user.keyboard("{Escape}");
+      await user.click(within(legend).getByRole("button", { name: "Retirer MACD (12, 26, 9)" }));
+
+      expect(screen.queryByRole("list", { name: "Indicateurs affichés" })).not.toBeInTheDocument();
+      await waitFor(() => {
+        expect(currentChart().series.map((series) => series.type)).toEqual([
+          "Candlestick",
+          "Histogram",
+        ]);
+      });
+    });
+
+    it("signale des indicateurs indisponibles sans cacher le graphique", async () => {
+      stubPlatform({
+        ...sessionHandlers(TRADER),
+        ...marketHandlers([AIRBUS]),
+        ...quoteHandlers(),
+        ...candleHandlers("AIR", { D1: AIRBUS_DAILY_CANDLES }),
+        "GET /api/v1/market/instruments/AIR/indicators": () =>
+          jsonResponse(503, {
+            status: 503,
+            code: "SERVICE_UNAVAILABLE",
+            detail: "Le moteur de marché est momentanément indisponible.",
+          }),
+      });
+      renderAppAt("/markets/AIR");
+      await chartCard();
+
+      await chooseIndicators("RSI 14");
+
+      expect(await screen.findByText("Indicateurs indisponibles")).toBeInTheDocument();
+      expect(currentChart().series[0]?.data).toHaveLength(4); // le prix reste affiché
+    });
+
+    it("propose 4 indicateurs au plus à la fois", async () => {
+      openAirbus();
+      await chartCard();
+
+      await chooseIndicators("Moyenne mobile 20", "Moyenne mobile 50", "RSI 14", "ATR 14");
+      await userEvent.setup().click(screen.getByRole("button", { name: "Indicateurs (4)" }));
+
+      expect(screen.getByRole("checkbox", { name: "MACD (12, 26, 9)" })).toBeDisabled();
+      expect(screen.getByRole("checkbox", { name: "ATR 14" })).toBeChecked();
+    });
   });
 });

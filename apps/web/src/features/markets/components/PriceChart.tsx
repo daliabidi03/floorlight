@@ -21,7 +21,16 @@ import {
   priceFormatter,
   tickMarkFormatter,
 } from "../utils/chart-format";
+import {
+  addIndicatorSeries,
+  type DrawnIndicatorLine,
+  INDICATOR_PANE_HEIGHT,
+  indicatorLayout,
+  ownPaneCount,
+  setIndicatorData,
+} from "../utils/chart-indicators";
 import { type ChartColors, readChartColors, volumeColor } from "../utils/chart-theme";
+import type { ChartIndicator } from "../utils/indicator-data";
 
 export type ChartType = "candles" | "line";
 
@@ -35,9 +44,13 @@ interface PriceChartProps {
   visibleBars: number;
   /** Description pour les lecteurs d'écran : instrument, unité de temps, période */
   description: string;
+  /** Indicateurs techniques (ANA-01) : sur les prix ou chacun dans son panneau */
+  indicators?: ChartIndicator[];
   /** Première et dernière bougies visibles (indices dans `bars`), à chaque zoom ou défilement */
   onVisibleRangeChange?: (range: VisibleRange) => void;
 }
+
+const NO_INDICATORS: ChartIndicator[] = [];
 
 export interface VisibleRange {
   first: number;
@@ -45,7 +58,8 @@ export interface VisibleRange {
 }
 
 const CHART_HEIGHT = 360;
-const VOLUME_PANE_HEIGHT = 80;
+// Part du panneau des volumes face à celui des prix (1)
+const VOLUME_STRETCH_FACTOR = 0.25;
 const ZOOM_FACTOR = 2;
 const MIN_VISIBLE_BARS = 10;
 
@@ -55,6 +69,7 @@ interface ChartParts {
   chart: IChartApi;
   price: PriceSeries;
   volume: ISeriesApi<"Histogram"> | null;
+  indicators: DrawnIndicatorLine[];
 }
 
 function priceData(bar: ChartBar, chartType: ChartType) {
@@ -106,7 +121,12 @@ interface ChartShape {
   hasVolume: boolean;
 }
 
-function buildChart(container: HTMLElement, shape: ChartShape, colors: ChartColors): ChartParts {
+function buildChart(
+  container: HTMLElement,
+  shape: ChartShape,
+  indicators: ChartIndicator[],
+  colors: ChartColors,
+): ChartParts {
   const { chartType, timeframe, tickSize, timezone, hasVolume } = shape;
   const chart = createChart(container, {
     height: CHART_HEIGHT,
@@ -141,9 +161,12 @@ function buildChart(container: HTMLElement, shape: ChartShape, colors: ChartColo
       { priceFormat: { type: "custom", minMove: 1, formatter: formatVolume } },
       1,
     );
-    chart.panes()[1]?.setHeight(VOLUME_PANE_HEIGHT);
+    // Proportions plutôt que hauteurs : elles tiennent quand le graphique change de taille
+    chart.panes()[1]?.setStretchFactor(VOLUME_STRETCH_FACTOR);
   }
-  return { chart, price, volume };
+  const firstOwnPane = hasVolume ? 2 : 1;
+  const drawn = addIndicatorSeries(chart, indicators, firstOwnPane, colors, tickSize);
+  return { chart, price, volume, indicators: drawn };
 }
 
 /** Volume de l'axe : « 4 M », « 850 k » (format court fr-FR). */
@@ -174,6 +197,9 @@ function zoom(chart: IChartApi, factor: number) {
  */
 export function PriceChart(props: PriceChartProps) {
   const { bars, chartType, timeframe, tickSize, timezone, visibleBars, description } = props;
+  const indicators = props.indicators ?? NO_INDICATORS;
+  const layout = indicatorLayout(indicators);
+  const height = CHART_HEIGHT + ownPaneCount(indicators) * INDICATOR_PANE_HEIGHT;
   const containerRef = useRef<HTMLDivElement>(null);
   const partsRef = useRef<ChartParts | null>(null);
   const drawnRef = useRef<ChartBar[]>([]);
@@ -182,6 +208,8 @@ export function PriceChart(props: PriceChartProps) {
   const notifyVisibleRange = useEffectEvent((range: VisibleRange) => {
     props.onVisibleRangeChange?.(range);
   });
+  // Indicateurs reçus au moment où le graphique est (re)créé : seule leur forme le recrée
+  const currentIndicators = useEffectEvent(() => indicators);
   const hasVolume = bars.some((bar) => bar.volume > 0);
 
   // Le graphique est recréé quand sa forme change ; les données suivent dans l'effet suivant.
@@ -195,6 +223,7 @@ export function PriceChart(props: PriceChartProps) {
     const parts = buildChart(
       container,
       { chartType, timeframe, tickSize, timezone, hasVolume },
+      currentIndicators(),
       colors,
     );
     partsRef.current = parts;
@@ -205,6 +234,7 @@ export function PriceChart(props: PriceChartProps) {
       parts.chart.applyOptions(layoutColors(next));
       parts.price.applyOptions(seriesColors(chartType, next));
       parts.volume?.setData(drawnRef.current.map((bar) => volumeData(bar, next)));
+      setIndicatorData(parts.indicators, currentIndicators(), next);
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -226,7 +256,7 @@ export function PriceChart(props: PriceChartProps) {
       parts.chart.remove();
       partsRef.current = null;
     };
-  }, [chartType, timeframe, tickSize, timezone, hasVolume]);
+  }, [chartType, timeframe, tickSize, timezone, hasVolume, layout]);
 
   // Après une recréation, drawnRef est vide : tout est redessiné. Sinon, seule la dernière
   // bougie change en direct (update), sans redessiner l'historique.
@@ -246,7 +276,16 @@ export function PriceChart(props: PriceChartProps) {
       showLatest(parts.chart, bars.length, visibleBars);
     }
     drawnRef.current = bars;
-  }, [bars, chartType, timeframe, tickSize, timezone, hasVolume, visibleBars]);
+  }, [bars, chartType, timeframe, tickSize, timezone, hasVolume, layout, visibleBars]);
+
+  // Courbes des indicateurs, relues avec les bougies (ou recréées avec le graphique)
+  useEffect(() => {
+    const parts = partsRef.current;
+    const colors = colorsRef.current;
+    if (parts !== null && colors !== null) {
+      setIndicatorData(parts.indicators, indicators, colors);
+    }
+  }, [indicators, chartType, timeframe, tickSize, timezone, hasVolume, layout]);
 
   return (
     <figure className="flex flex-col gap-2">
@@ -285,7 +324,7 @@ export function PriceChart(props: PriceChartProps) {
           Ajuster
         </Button>
       </div>
-      <div ref={containerRef} className="min-w-0" style={{ height: CHART_HEIGHT }} />
+      <div ref={containerRef} className="min-w-0" style={{ height }} />
     </figure>
   );
 }

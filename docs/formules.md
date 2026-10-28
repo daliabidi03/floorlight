@@ -75,6 +75,11 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-MKT-14 | Correction des erreurs de l'historique des devises | ANA-03 | `history_cleaning.py::clean_currency_history` | `test_history_cleaning.py` | ✅ |
 | F-MKT-15 | Rejeu : chemin d'une journée contraint par ses prix réels | ANA-03, ADM-06 | `replay.py::intraday_path`, `price_at`, `extremes_in_order` | `test_replay.py` | ✅ |
 | F-MKT-16 | Rejeu : horloge virtuelle et avancement dans la journée | ANA-03, ADM-06 | `replay.py::ReplayClock`, `day_progress`, `next_opening`, `session_close` ; `replay_feed_builder.py::replay_start` | `test_replay.py`, `test_replay_feed.py` | ✅ |
+| F-ANA-01 | Moyennes mobiles simple (SMA) et exponentielle (EMA) | ANA-01, UI-07 | `indicators.py::sma`, `ema` | `test_indicators.py::TestMovingAverages` | ✅ |
+| F-ANA-02 | RSI de Wilder | ANA-01 | `indicators.py::rsi`, `wilder` | `TestRelativeStrengthIndex` | ✅ |
+| F-ANA-03 | MACD, signal et histogramme | ANA-01 | `indicators.py::macd` | `TestMacd` | ✅ |
+| F-ANA-04 | Bandes de Bollinger | ANA-01 | `indicators.py::bollinger` | `TestBollinger` | ✅ |
+| F-ANA-05 | Étendue vraie et ATR de Wilder | ANA-01 | `indicators.py::true_ranges`, `atr` | `TestAverageTrueRange` | ✅ |
 
 ---
 
@@ -314,6 +319,50 @@ Modèles du mode Simulé (ADR-007 D5). Les tirages aléatoires sont des paramèt
   - départ le 26/10/2026 : le Forex commence sa journée la veille à 17:00 à New York (heure d'été) → **25/10/2026 21:00 UTC**.
 - **Implémentation :** `market-engine/app/domain/replay.py`, `services/replay_feed.py`, `services/replay_feed_builder.py::replay_start` ; interface : `features/markets/utils/replay-clock.ts`
 - **Test :** `test_replay.py`, `test_replay_feed.py`, `replay-clock.test.ts`
+
+## Analyse technique (F-ANA)
+
+Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêmes bougies que le graphique, avec des bougies de chauffe chargées en plus (ADR-007 D13) : la première valeur affichée est déjà juste. Statistiques en `float64` (CLAUDE.md §9). Exemple commun : clôtures $10, 11, 12, 11, 13, 12$.
+
+### F-ANA-01 — Moyennes mobiles simple (SMA) et exponentielle (EMA)
+
+- **Exigences :** ANA-01, UI-07 (superposées aux prix).
+- **Définition :** $\text{SMA}_n(t) = \frac{1}{n}\sum_{k=0}^{n-1} C_{t-k}$ ; $\text{EMA}_n(t) = \alpha\, C_t + (1-\alpha)\,\text{EMA}_n(t-1)$, avec $\alpha = \frac{2}{n+1}$, amorcée par la SMA des $n$ premières clôtures. Indéfinie (rien n'est affiché) avant $n$ bougies.
+- **Exemple calculé à la main :** SMA 3 : $(10+11+12)/3 = $ **11** ; puis **11,3333** ; **12** ; **12**. EMA 3 ($\alpha = 0{,}5$) : départ **11**, puis $0{,}5 \times 11 + 0{,}5 \times 11 = $ **11**, $0{,}5 \times 13 + 0{,}5 \times 11 = $ **12**, $0{,}5 \times 12 + 0{,}5 \times 12 = $ **12**.
+- **Source :** J. Murphy, *Technical Analysis of the Financial Markets*, 1999, chap. 9.
+- **Test :** `test_indicators.py::TestMovingAverages`, propriété « la moyenne d'un prix constant est ce prix »
+
+### F-ANA-02 — RSI de Wilder
+
+- **Exigences :** ANA-01.
+- **Définition :** variations $\Delta_t = C_t - C_{t-1}$ ; hausses $G_t = \max(\Delta_t, 0)$, baisses $L_t = \max(-\Delta_t, 0)$ ; moyennes de Wilder ($\alpha = 1/n$, amorcées par la moyenne des $n$ premières) $\bar G$, $\bar L$ ; $RS = \bar G / \bar L$ ; $RSI = 100 - \frac{100}{1 + RS}$ (100 sans aucune baisse). Lecture : au-dessus de 70, surachat ; au-dessous de 30, survente.
+- **Exemple calculé à la main (n = 3) :** variations $+1, +1, -1, +2, -1$ ; $\bar G = 2/3$, $\bar L = 1/3$, $RS = 2$ → **66,667** ; $\bar G = (2/3 \times 2 + 2)/3 = 1{,}1111$, $\bar L = 0{,}2222$, $RS = 5$ → **83,333** ; $\bar G = 0{,}7407$, $\bar L = 0{,}4815$ → **60,606**.
+- **Source :** J. W. Wilder, *New Concepts in Technical Trading Systems*, 1978.
+- **Test :** `TestRelativeStrengthIndex`, propriété « le RSI reste entre 0 et 100 »
+
+### F-ANA-03 — MACD, signal et histogramme
+
+- **Exigences :** ANA-01.
+- **Définition :** $\text{MACD} = \text{EMA}_{rapide} - \text{EMA}_{lente}$ ; signal $= \text{EMA}_{s}(\text{MACD})$ ; histogramme $= \text{MACD} - \text{signal}$. Réglage usuel (12, 26, 9).
+- **Exemple calculé à la main (2, 3, 2) :** EMA 2 : 10,5 ; 11,5 ; 11,1667 ; 12,3889 ; 12,1296 — EMA 3 : 11 ; 11 ; 12 ; 12 → MACD **0,5 ; 0,1667 ; 0,3889 ; 0,1296** ; signal **0,3333 ; 0,3704 ; 0,2099** ; dernier histogramme $0{,}1296 - 0{,}2099 = $ **−0,0802**.
+- **Source :** G. Appel, *Technical Analysis: Power Tools for Active Investors*, 2005.
+- **Test :** `TestMacd`
+
+### F-ANA-04 — Bandes de Bollinger
+
+- **Exigences :** ANA-01.
+- **Définition :** milieu $= \text{SMA}_n$ ; bandes $= \text{SMA}_n \pm k\,\sigma_n$, avec $\sigma_n$ l'écart-type **de la population** des $n$ dernières clôtures (convention de Bollinger). Réglage usuel (20, 2).
+- **Exemple calculé à la main (3, 2) :** 10, 11, 12 : moyenne **11**, $\sigma = \sqrt{2/3} = 0{,}8165$ → haute **12,633**, basse **9,367**.
+- **Source :** J. Bollinger, *Bollinger on Bollinger Bands*, 2001.
+- **Test :** `TestBollinger`, propriété « bande basse ≤ milieu ≤ bande haute »
+
+### F-ANA-05 — Étendue vraie et ATR de Wilder
+
+- **Exigences :** ANA-01.
+- **Définition :** $TR_t = \max(H_t - L_t,\ |H_t - C_{t-1}|,\ |L_t - C_{t-1}|)$ (le premier jour : $H - L$) ; $ATR_n$ = moyenne de Wilder des $TR$. Dans l'unité du prix.
+- **Exemple calculé à la main (n = 3) :** $H = 11, 12, 13, 12{,}5, 14$ ; $L = 9, 10, 11, 10{,}5, 11$ ; $C = 10, 11, 12, 11, 13$ → $TR = 2, 2, 2, 2, 3$ (dernier jour : $\max(3, |14-11|, |11-11|) = 3$) ; ATR **2** ; **2** ; $(2 \times 2 + 3)/3 = $ **2,3333**.
+- **Source :** J. W. Wilder, 1978.
+- **Test :** `TestAverageTrueRange`
 
 ## Trading (F-TRD)
 
