@@ -105,11 +105,14 @@ test.describe("flux d'actualités sur la plateforme démarrée", () => {
     await signIn(page, "admin@floorlight.test");
     await page.goto("/admin/market-data");
     const table = page.getByRole("table", { name: "Instruments du catalogue" });
-    // Le cuivre : aucun autre parcours ne le lit pendant que celui-ci le renomme
-    await expect(table.getByRole("row", { name: /Cuivre/ })).toBeVisible();
+    // 62 instruments, 25 par page : la recherche amène le cuivre. Aucun autre parcours ne le lit
+    // pendant que celui-ci le renomme.
+    await expect(table.getByRole("row", { name: /Coca-Cola/ })).toBeVisible();
     const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath("instruments.png"), fullPage: true });
+    await page.getByLabel("Rechercher un instrument").fill("HG");
+    await expect(table.getByRole("row", { name: /Cuivre/ })).toBeVisible();
 
     /** Renomme le cuivre et rend son nom précédent. */
     async function renameCopper(name: string): Promise<string> {
