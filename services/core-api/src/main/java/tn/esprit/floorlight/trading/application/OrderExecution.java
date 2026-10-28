@@ -32,6 +32,7 @@ import tn.esprit.floorlight.trading.domain.OrderUpdated;
 import tn.esprit.floorlight.trading.domain.Orders;
 import tn.esprit.floorlight.trading.domain.Protection;
 import tn.esprit.floorlight.trading.domain.ProtectionLevels;
+import tn.esprit.floorlight.trading.domain.ProtectionStatus;
 import tn.esprit.floorlight.trading.domain.Protections;
 import tn.esprit.floorlight.trading.domain.SimulatedFill;
 import tn.esprit.floorlight.trading.domain.SimulationOutcome;
@@ -98,14 +99,38 @@ class OrderExecution {
             LatestPrice price,
             SimulationOutcome outcome,
             Set<String> roles,
-            Optional<ProtectionLevels> protection) {
+            Optional<ProtectionLevels> protection,
+            Optional<ProtectionSale> protectionSale) {
         return transaction.execute(status -> {
             TradingAccount account = lock(order);
             Order saved = orders.save(order);
             audit(saved, roles, AuditAction.ORDER_PLACED, placementDetails(saved));
             protection.ifPresent(levels -> attachProtection(saved, levels));
+            protectionSale.ifPresent(sale -> markTriggered(saved, sale));
             return apply(saved, account, terms, price, outcome, roles);
         });
+    }
+
+    /** La protection qui lance cette vente est déclenchée dans la même transaction (RSK-03). */
+    private void markTriggered(Order sale, ProtectionSale trigger) {
+        protections
+                .findById(trigger.protectionId())
+                .filter(protection -> protection.status() == ProtectionStatus.ACTIVE)
+                .ifPresent(protection -> {
+                    protection.markTriggered(sale.source(), trigger.triggerPrice(), sale.id(), clock.instant());
+                    protections.save(protection);
+                    events.publishEvent(new AuditableAction(
+                            protection.ownerId(),
+                            Set.of(),
+                            AuditAction.PROTECTION_TRIGGERED,
+                            ProtectionService.PROTECTION_TARGET,
+                            protection.id().toString(),
+                            Map.of(
+                                    "symbol", protection.symbol(),
+                                    "trigger", sale.source().name(),
+                                    "price", trigger.triggerPrice().toPlainString(),
+                                    "orderId", sale.id().toString())));
+                });
     }
 
     private void attachProtection(Order order, ProtectionLevels levels) {

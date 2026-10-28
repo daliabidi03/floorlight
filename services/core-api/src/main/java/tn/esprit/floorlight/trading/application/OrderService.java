@@ -117,7 +117,7 @@ public class OrderService {
                     "PROTECTION_ON_SELL",
                     "Une protection s'attache à un achat : la vente à découvert est fermée (ADR-012 D1).");
         }
-        return submit(owner, portfolioId, ticket, idempotencyKey, OrderSource.MANUAL, protection);
+        return submit(owner, portfolioId, ticket, idempotencyKey, OrderSource.MANUAL, protection, Optional.empty());
     }
 
     /**
@@ -125,7 +125,12 @@ public class OrderService {
      * au marché, valable jusqu'à annulation. La clé d'idempotence est la protection elle-même : un
      * même déclenchement ne vend jamais deux fois.
      */
-    Order sellForProtection(Protection protection, BigDecimal heldQuantity, OrderSource source) {
+    /**
+     * Vente au marché de toute la position, lancée par sa protection ; la protection est marquée
+     * déclenchée dans la transaction qui enregistre la vente : jamais l'une sans l'autre.
+     */
+    Order sellForProtection(
+            Protection protection, BigDecimal heldQuantity, OrderSource source, BigDecimal triggerPrice) {
         OrderTicket ticket = new OrderTicket(
                 protection.symbol(), OrderSide.SELL, OrderType.MARKET, heldQuantity, null, null, TimeInForce.GTC);
         return submit(
@@ -134,7 +139,8 @@ public class OrderService {
                 ticket,
                 protection.id(),
                 source,
-                Optional.empty());
+                Optional.empty(),
+                Optional.of(new ProtectionSale(protection.id(), triggerPrice)));
     }
 
     private Order submit(
@@ -143,7 +149,8 @@ public class OrderService {
             OrderTicket ticket,
             UUID idempotencyKey,
             OrderSource source,
-            Optional<ProtectionLevels> protection) {
+            Optional<ProtectionLevels> protection,
+            Optional<ProtectionSale> protectionSale) {
         Optional<Order> already = orders.findByOwnerAndIdempotencyKey(owner.id(), idempotencyKey);
         if (already.isPresent()) {
             return sameRequest(already.get(), portfolioId, ticket);
@@ -178,7 +185,7 @@ public class OrderService {
                 now);
         Order placed;
         try {
-            placed = execution.recordNew(draft, terms, price, outcome, owner.roles(), protection);
+            placed = execution.recordNew(draft, terms, price, outcome, owner.roles(), protection, protectionSale);
         } catch (DataIntegrityViolationException sameKeyAtTheSameTime) {
             // Deux envois simultanés de la même clé : le premier a gagné, le second rend son ordre
             return orders.findByOwnerAndIdempotencyKey(owner.id(), idempotencyKey)

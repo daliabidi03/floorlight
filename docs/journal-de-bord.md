@@ -182,6 +182,16 @@ C7 est découpée en quatre : C7a (historique, TRD-05), C7b (performance et comp
 - **Historique figé après un ordre** (trouvé par le parcours réel) : l'écran gardait la liste vide de la visite précédente. Toute exécution annoncée, y compris en arrière-plan, relit maintenant l'historique ; test qui reproduisait le défaut.
 - Sélecteur ambigu dans le parcours (« 2 transactions » figure aussi dans la pagination) : sélection exacte.
 
+### Corrigé — protection encore « active » juste après sa vente (trouvé par la CI de C7a)
+
+- **Constat** : le job Java de la CI (run 40773961240) a échoué sur `ProtectionsIntegrationTest#aStopLossSellsTheWholePositionWhenThePriceFallsToIt` : la vente du stop-loss était déjà exécutée, mais la protection apparaissait encore active. La vente et le marquage « déclenchée » étaient deux transactions successives (tranche C4) ; une lecture tombée entre les deux voyait un état incohérent.
+- **Correction à la cause** : la protection est marquée déclenchée, et l'action auditée, dans la transaction qui enregistre la vente (`OrderExecution.recordNew`) ; l'appel au modèle d'exécution reste hors transaction (ADR-012 D12, amendement). Le test passe cinq fois de suite en local, et toute la chaîne de vérification a été relancée.
+
+### Corrigé — cause d'une alerte attribuée au mauvais événement (trouvé par le parcours réel)
+
+- **Constat** (tranche C6c-2) : le client achète, puis abaisse sa limite avant que la mesure de l'achat ait eu lieu ; la mesure, lue avec la nouvelle limite, ouvrait l'alerte « après un ordre », alors que l'achat respectait la limite en vigueur à son exécution.
+- **Correction à la cause** : les limites en vigueur sont lues dès l'événement d'exécution et l'ordre est jugé avec elles ; le contrôle qui suit le changement de limites ouvre l'alerte, avec la bonne cause. Test `RiskAlertIntegrationTest#aTradeMeasuredAfterALimitChangeIsJudgedByTheLimitsOfItsTime`, qui échouait avant la correction (ADR-012 D17).
+
 ### Prochaine étape
 
 Tranche C7b : performance du portefeuille (UI-05) : courbe de valeur reconstruite à partir du journal, rendements 1J à depuis le début, P&L réalisé et latent, comparaison à l'indice de référence. Puis C7c, C7d et le rituel de fin de Phase 4.

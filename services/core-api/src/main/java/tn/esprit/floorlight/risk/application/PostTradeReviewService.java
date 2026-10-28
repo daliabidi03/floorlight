@@ -9,6 +9,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
@@ -22,6 +23,7 @@ import tn.esprit.floorlight.portfolio.HoldingsSnapshot;
 import tn.esprit.floorlight.portfolio.PortfolioHoldings;
 import tn.esprit.floorlight.portfolio.TradeRecorded;
 import tn.esprit.floorlight.risk.domain.Composition;
+import tn.esprit.floorlight.risk.domain.LimitRule;
 import tn.esprit.floorlight.risk.domain.RiskCalculator;
 import tn.esprit.floorlight.risk.domain.RiskCalculator.RiskCalculatorUnavailable;
 import tn.esprit.floorlight.risk.domain.RiskComparison;
@@ -75,13 +77,15 @@ public class PostTradeReviewService {
         this.clock = clock;
     }
 
+    /** Les limites sont lues tout de suite : l'ordre sera jugé avec celles de son exécution. */
     @TransactionalEventListener
     void onTradeRecorded(TradeRecorded trade) {
-        executor.execute(() -> review(trade));
+        List<LimitRule> limitsAtExecution = alerts.limitsInForce(trade.portfolioId());
+        executor.execute(() -> review(trade, limitsAtExecution));
     }
 
     /** Mesure et enregistre l'effet d'une exécution ; une seule fois par exécution. */
-    void review(TradeRecorded trade) {
+    void review(TradeRecorded trade, List<LimitRule> limitsAtExecution) {
         if (snapshots.existsByExecutionId(trade.executionId())) {
             return;
         }
@@ -118,7 +122,7 @@ public class PostTradeReviewService {
                 change(comparison, report -> report.diversification().map(RiskReport.Diversification::score)),
                 clock.instant()));
         notifier.reviewReady(trade.ownerId(), trade.portfolioId());
-        alerts.afterTrade(trade.portfolioId(), trade.ownerId(), after, varAfter(after, comparison));
+        alerts.afterTrade(trade.portfolioId(), trade.ownerId(), after, varAfter(after, comparison), limitsAtExecution);
     }
 
     /** VaR d'après en part de la valeur, pour les alertes ; nulle sans position ; vide si non mesurée. */

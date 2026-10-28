@@ -192,6 +192,19 @@ class RiskAlertIntegrationTest {
     }
 
     @Test
+    void aTradeMeasuredAfterALimitChangeIsJudgedByTheLimitsOfItsTime() {
+        // L'achat (10 %) respecte la limite de la plateforme ; la limite est abaissée avant sa mesure
+        buyTenApples();
+        limitApple("0.08");
+
+        riskThread.runPending();
+
+        assertThat(alerts())
+                .singleElement()
+                .satisfies(alert -> assertThat(alert.get("cause").asString()).isEqualTo("LIMIT_CHANGE"));
+    }
+
+    @Test
     void aVarAlertStaysOpenWhileTheVarCannotBeMeasured() {
         buyTenApples();
         riskThread.runPending();

@@ -3,17 +3,11 @@ package tn.esprit.floorlight.trading.application;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
-import java.util.Map;
 import java.util.Optional;
-import java.util.Set;
 import java.util.UUID;
-import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.support.TransactionTemplate;
 import tn.esprit.floorlight.portfolio.PortfolioLedger;
-import tn.esprit.floorlight.shared.AuditAction;
-import tn.esprit.floorlight.shared.AuditableAction;
-import tn.esprit.floorlight.trading.domain.Order;
 import tn.esprit.floorlight.trading.domain.OrderSource;
 import tn.esprit.floorlight.trading.domain.Protection;
 import tn.esprit.floorlight.trading.domain.ProtectionStatus;
@@ -25,8 +19,8 @@ import tn.esprit.floorlight.trading.domain.Protections;
  * <ol>
  *   <li>le plus haut du stop suiveur est mis à jour, les seuils comparés au cours ;
  *   <li>un seuil franchi : ordre de vente au marché de toute la position, par le chemin normal des
- *       ordres (modèle d'exécution, transaction verrouillée) ;
- *   <li>la protection est marquée déclenchée, avec l'ordre qui a vendu.
+ *       ordres (modèle d'exécution, transaction verrouillée) ; la protection est marquée déclenchée
+ *       dans la transaction qui enregistre la vente, jamais l'une sans l'autre.
  * </ol>
  *
  * Une position déjà fermée (vendue à la main) retire sa protection.
@@ -37,7 +31,6 @@ class ProtectionTrigger {
     private final Protections protections;
     private final PortfolioLedger ledger;
     private final OrderService orders;
-    private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
     private final Clock clock;
 
@@ -45,13 +38,11 @@ class ProtectionTrigger {
             Protections protections,
             PortfolioLedger ledger,
             OrderService orders,
-            ApplicationEventPublisher events,
             TransactionTemplate transaction,
             Clock clock) {
         this.protections = protections;
         this.ledger = ledger;
         this.orders = orders;
-        this.events = events;
         this.transaction = transaction;
         this.clock = clock;
     }
@@ -65,25 +56,7 @@ class ProtectionTrigger {
             return;
         }
         Decision triggered = decision.get();
-        Order sale = orders.sellForProtection(triggered.protection(), triggered.heldQuantity(), triggered.trigger());
-        transaction.executeWithoutResult(status -> protections
-                .findById(protectionId)
-                .filter(protection -> protection.status() == ProtectionStatus.ACTIVE)
-                .ifPresent(protection -> {
-                    protection.markTriggered(triggered.trigger(), price, sale.id(), clock.instant());
-                    protections.save(protection);
-                    events.publishEvent(new AuditableAction(
-                            protection.ownerId(),
-                            Set.of(),
-                            AuditAction.PROTECTION_TRIGGERED,
-                            ProtectionService.PROTECTION_TARGET,
-                            protection.id().toString(),
-                            Map.of(
-                                    "symbol", protection.symbol(),
-                                    "trigger", triggered.trigger().name(),
-                                    "price", price.toPlainString(),
-                                    "orderId", sale.id().toString())));
-                }));
+        orders.sellForProtection(triggered.protection(), triggered.heldQuantity(), triggered.trigger(), price);
     }
 
     private Optional<Decision> observe(UUID protectionId, BigDecimal price) {

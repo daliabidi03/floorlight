@@ -30,6 +30,7 @@ import tn.esprit.floorlight.portfolio.PortfolioReset;
 import tn.esprit.floorlight.risk.domain.AlertCause;
 import tn.esprit.floorlight.risk.domain.Composition;
 import tn.esprit.floorlight.risk.domain.LimitBreaches;
+import tn.esprit.floorlight.risk.domain.LimitRule;
 import tn.esprit.floorlight.risk.domain.RiskAlert;
 import tn.esprit.floorlight.risk.domain.RiskAlertReconciliation;
 import tn.esprit.floorlight.risk.domain.RiskAlertReconciliation.AlertChanges;
@@ -117,9 +118,23 @@ public class RiskAlertService {
         executor.execute(() -> check(reset.portfolioId(), reset.ownerId(), AlertCause.MARKET_MOVE));
     }
 
-    /** Juste après une exécution mesurée (D16) : la composition d'après et sa VaR sont déjà connues. */
-    void afterTrade(UUID portfolioId, UUID ownerId, Composition after, Optional<BigDecimal> varRatio) {
-        reconcile(portfolioId, ownerId, after, varRatio, AlertCause.AFTER_TRADE);
+    /** Les limites en vigueur maintenant, celles de la plateforme comprises. */
+    List<LimitRule> limitsInForce(UUID portfolioId) {
+        return limits.effectiveRules(portfolioId);
+    }
+
+    /**
+     * Juste après une exécution mesurée (D16) : la composition d'après et sa VaR sont déjà connues.
+     * L'ordre est jugé avec les limites en vigueur à son exécution : abaissée entre-temps, une limite
+     * relève du contrôle qui suit son changement, pas de l'ordre.
+     */
+    void afterTrade(
+            UUID portfolioId,
+            UUID ownerId,
+            Composition after,
+            Optional<BigDecimal> varRatio,
+            List<LimitRule> limitsAtExecution) {
+        reconcile(portfolioId, ownerId, after, varRatio, limitsAtExecution, AlertCause.AFTER_TRADE);
     }
 
     /** Les alertes ouvertes, puis celles refermées depuis la dernière réinitialisation. */
@@ -145,7 +160,13 @@ public class RiskAlertService {
     private void check(UUID portfolioId, UUID ownerId, AlertCause cause) {
         portfolios.holdings(portfolioId, ownerId).ifPresent(holdings -> {
             Composition composition = compositionOf(holdings);
-            reconcile(portfolioId, ownerId, composition, measuredVar(composition), cause);
+            reconcile(
+                    portfolioId,
+                    ownerId,
+                    composition,
+                    measuredVar(composition),
+                    limits.effectiveRules(portfolioId),
+                    cause);
         });
     }
 
@@ -162,9 +183,13 @@ public class RiskAlertService {
     }
 
     private void reconcile(
-            UUID portfolioId, UUID ownerId, Composition composition, Optional<BigDecimal> varRatio, AlertCause cause) {
-        LimitBreaches.LimitEvaluation evaluation =
-                LimitBreaches.of(composition, limits.effectiveRules(portfolioId), varRatio);
+            UUID portfolioId,
+            UUID ownerId,
+            Composition composition,
+            Optional<BigDecimal> varRatio,
+            List<LimitRule> rules,
+            AlertCause cause) {
+        LimitBreaches.LimitEvaluation evaluation = LimitBreaches.of(composition, rules, varRatio);
         AlertChanges changes;
         try {
             changes = transactions.execute(status -> {
