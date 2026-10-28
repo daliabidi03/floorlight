@@ -227,6 +227,7 @@ Précise ADR-002 D4.
 
 - Connexion fermée tout de suite avec le code 1008 (*policy violation*) et la raison en français dans la trame de fermeture.
 - Pourquoi pas une trame STOMP ERROR : quand un autre envoi est en cours sur la connexion, Spring met la trame en attente, puis la connexion se ferme et la trame se perd (constaté en CI). La trame de fermeture, elle, arrive toujours.
+- Aucune trame ERROR n'est envoyée en plus : Spring referme la connexion (code 1002) après une trame ERROR, et les deux fermetures croisées coupaient parfois la connexion brutalement (code 1006, constaté en CI).
 - Le refus est journalisé, sans donnée personnelle.
 
 **Expiration.**

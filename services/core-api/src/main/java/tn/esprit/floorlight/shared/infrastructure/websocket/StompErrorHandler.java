@@ -8,8 +8,16 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.socket.messaging.StompSubProtocolErrorHandler;
 
 /**
- * Trame ERROR envoyée au navigateur : la raison du refus en français, sans détail technique
- * (ni trace, ni nom de classe).
+ * Erreurs d'une trame reçue du navigateur.
+ *
+ * <ul>
+ *   <li>Refus (jeton, permission, destination, envoi) : aucune trame ERROR. La connexion est déjà
+ *       fermée par {@link StompAuthorizationInterceptor}, avec le code 1008 et la raison en français
+ *       (ADR-007 D7). Une trame ERROR ferait refermer la connexion par Spring (code 1002) pendant cette
+ *       fermeture : elle était alors coupée brutalement (code 1006, constaté en CI).
+ *   <li>Toute autre erreur : trame ERROR avec un message générique, sans détail technique (ni trace, ni
+ *       nom de classe).
+ * </ul>
  */
 class StompErrorHandler extends StompSubProtocolErrorHandler {
 
@@ -17,18 +25,21 @@ class StompErrorHandler extends StompSubProtocolErrorHandler {
 
     @Override
     public Message<byte[]> handleClientMessageProcessingError(Message<byte[]> clientMessage, Throwable error) {
+        if (isRefusal(error)) {
+            return null;
+        }
         StompHeaderAccessor accessor = StompHeaderAccessor.create(StompCommand.ERROR);
-        accessor.setMessage(reasonOf(error));
+        accessor.setMessage(GENERIC_MESSAGE);
         accessor.setLeaveMutable(true);
         return MessageBuilder.createMessage(new byte[0], accessor.getMessageHeaders());
     }
 
-    private static String reasonOf(Throwable error) {
+    private static boolean isRefusal(Throwable error) {
         for (Throwable cause = error; cause != null; cause = cause.getCause()) {
-            if (cause instanceof AccessDeniedException denied && denied.getMessage() != null) {
-                return denied.getMessage();
+            if (cause instanceof AccessDeniedException) {
+                return true;
             }
         }
-        return GENERIC_MESSAGE;
+        return false;
     }
 }

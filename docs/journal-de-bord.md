@@ -93,6 +93,7 @@ Plan en 7 tranches verticales (ADR-007).
 
 | Problème | Cause | Correction |
 |---|---|---|
+| CI : `QuoteWebSocketIntegrationTest.subscribingToQuotesRequiresTheMarketReadPermission` reçoit parfois 1006 au lieu de 1008 | après notre fermeture (1008), Spring envoyait encore une trame ERROR puis refermait en 1002 : les deux fermetures se croisaient | aucune trame ERROR pour un refus, déjà fermé avec sa raison (`StompErrorHandlerTest`, écrit avant la correction) ; 6 exécutions vertes |
 | Graphique : panneau du RSI écrasé (quelques pixels) | hauteurs de panneaux fixées à la création, redistribuées au premier redimensionnement automatique | proportions (`setStretchFactor`) au lieu de hauteurs ; vérifié sur capture |
 | Erreur de validation d'un paramètre en liste nommée « 0 » au lieu de « specs » | le champ était le dernier élément de la localisation, ici le rang dans la liste | dernier nom de la localisation (`test_indicators_integration.py`) |
 | Bougies : la fin d'une bougie terminée entre deux enregistrements était perdue (jusqu'à 5 s en direct, une bougie entière en rejeu rapide ; défaut de l'étape 3a) | l'agrégateur remplaçait la bougie en cours sans garder ses mises à jour non enregistrées | bougies terminées gardées jusqu'à leur enregistrement (`TestAggregator::test_a_candle_finished_before_its_save_is_still_saved`, écrit avant la correction) |
