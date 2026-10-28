@@ -20,5 +20,9 @@ Preuves visuelles du rituel de fin de phase, prises le 28/10/2026 sur la platefo
 | `donnees-de-marche-flux.png` | onglet Flux d'actualités : dernière lecture et erreur de chaque flux (ADM-02) |
 | `donnees-de-marche-sources.png` | onglet Sources de données : nature, lien, licence, dernière récupération (ADM-02, règle d'or 6) |
 | `fiche-320px.png` | fiche actif sur un écran de 320 px de large : rien ne déborde (NFR-03) |
+| `https-local-chrome.png` | https://localhost:5443 ouvert dans **Google Chrome 156** (le navigateur installé), **sans** accepter d'erreur de certificat : certificat de `localhost` émis par l'autorité locale mkcert, TLS 1.3 (ADR-005 §3) |
+| `https-local-safari-webkit.png` | la même page dans **WebKit 27.2**, le moteur de Safari (Playwright), sans accepter d'erreur de certificat : TLS 1.3, certificat de `localhost` |
+
+**Certificat HTTPS local (28/10/2026).** Les deux captures ont été prises par Playwright, sans option `ignoreHTTPSErrors` : un certificat non reconnu aurait fait échouer le chargement. Elles montrent la page, pas la barre d'adresse (navigateurs sans fenêtre). Le magasin de confiance de macOS, utilisé par Safari et Chrome, valide aussi le certificat (`security verify-cert -c infra/certs/localhost.crt -p ssl -s localhost` : « certificate verification successful »).
 
 Le repli du mode Réel différé (« Simulé (repli) ») a été provoqué sur la plateforme réelle, en rendant le fournisseur injoignable, pendant la tranche 6 (journal de bord). Il n'a pas été refait pour ces captures : il demande de redémarrer `market-feed` avec une surcharge temporaire.

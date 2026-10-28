@@ -40,6 +40,7 @@ Validé le 26/10/2026 : `CLAUDE.md` §4 et les prérequis de `PROMPTS.md` ont é
 | Maven | **3.9.16** (wrapper `mvnw`) | — | voir §4 (Maven ou Gradle) |
 | Task | **3.54.0** | — | `Taskfile.yml` multiplateforme |
 | Docker / Compose | 29.x / v5.x (installés) | — | |
+| mkcert | **1.4.4** (ajouté le 28/10/2026) | — | certificat HTTPS de `localhost` reconnu par le système (`task cert`, ADR-005 §3) ; inutile en CI |
 
 ### Backend Java (`core-api`, `gateway`)
 

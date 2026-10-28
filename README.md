@@ -27,20 +27,22 @@ Projet Intégré ESPRIT · option Fintech · 2026-2027.
 | Git | récente | cloner le dépôt |
 | Docker Desktop (ou Docker Engine + Compose) | 29 / Compose 5 | faire tourner toute la plateforme ; environ 2,2 Go utilisés en Phase 1, **10 à 12 Go conseillés** pour les phases d'IA |
 | Task | 3.54 | lancer les commandes du projet (`task …`) |
+| mkcert | 1.4 | certificat HTTPS de `localhost` reconnu par le navigateur, sans avertissement (`task cert`) |
 | Node.js | 26 LTS | interface web (développement) |
 | JDK Eclipse Temurin | 21 LTS | `gateway`, `core-api` (développement) |
 | Python + uv | 3.14 + uv 0.13 | `market-engine`, `ai-service`, `risk-lab` (développement) |
 
-Pour seulement **lancer** la plateforme, Git, Docker et Task suffisent : tout le reste est construit dans des conteneurs. Les autres outils servent à développer et à lancer les tests.
+Pour seulement **lancer** la plateforme, Git, Docker, Task et mkcert suffisent : tout le reste est construit dans des conteneurs. Les autres outils servent à développer et à lancer les tests.
 
 Les versions exactes sont figées dans [`docs/decisions/ADR-001-stack.md`](docs/decisions/ADR-001-stack.md).
 
 ### macOS (Homebrew)
 
 ```bash
-brew install git go-task uv node
+brew install git go-task uv node mkcert nss   # nss : pour que Firefox reconnaisse le certificat local
 brew install --cask docker temurin@21
 uv python install 3.14
+mkcert -install                               # une seule fois : mot de passe macOS demandé
 ```
 
 ### Linux (Ubuntu / Debian)
@@ -53,13 +55,16 @@ curl -LsSf https://astral.sh/uv/install.sh | sh                                 
 uv python install 3.14
 # Node.js 26 : https://nodejs.org (ou nvm install 26)
 # JDK Temurin 21 : https://adoptium.net/installation/linux/
+sudo apt-get install -y mkcert libnss3-tools                                       # mkcert (+ Firefox, Chrome)
+mkcert -install                                                                    # une seule fois
 ```
 
 ### Windows (PowerShell, winget)
 
 ```powershell
-winget install Git.Git Docker.DockerDesktop Task.Task astral-sh.uv OpenJS.NodeJS.LTS EclipseAdoptium.Temurin.21.JDK
+winget install Git.Git Docker.DockerDesktop Task.Task astral-sh.uv OpenJS.NodeJS.LTS EclipseAdoptium.Temurin.21.JDK FiloSottile.mkcert
 uv python install 3.14
+mkcert -install   # une seule fois : Windows demande de confirmer l'ajout de l'autorité locale
 ```
 
 Sous Windows, activez le moteur WSL 2 de Docker Desktop. Les fins de ligne sont normalisées par `.gitattributes` : les scripts fonctionnent sans réglage particulier.
@@ -67,8 +72,10 @@ Sous Windows, activez le moteur WSL 2 de Docker Desktop. Les fins de ligne sont 
 ### Vérifier l'installation
 
 ```bash
-git --version && docker compose version && task --version && node --version && java -version && uv --version
+git --version && docker compose version && task --version && node --version && java -version && uv --version && mkcert -CAROOT
 ```
+
+**Pourquoi mkcert ?** `mkcert -install` crée sur votre poste une petite autorité de certification et la fait reconnaître par le système et par les navigateurs. `task cert` (lancée par `task up`) l'utilise pour créer le certificat de `localhost` dans `infra/certs/` (jamais dans git). https://localhost:5443 s'ouvre alors sans avertissement, dans Safari, Chrome et Firefox. Ne copiez ni ne partagez jamais le fichier `rootCA-key.pem` du dossier donné par `mkcert -CAROOT`.
 
 ---
 
@@ -80,7 +87,7 @@ cd floorlight
 task up
 ```
 
-`task up` crée `.env` à partir de `.env.example` s'il n'existe pas, y **génère les clés de sécurité** manquantes (chiffrement, signature des jetons, chaîne d'audit : jamais dans git), construit les images et attend que **chaque conteneur soit en bonne santé**. La première fois, comptez une dizaine de minutes (téléchargement des images et des dépendances).
+`task up` crée `.env` à partir de `.env.example` s'il n'existe pas, y **génère les clés de sécurité** manquantes (chiffrement, signature des jetons, chaîne d'audit : jamais dans git), crée le **certificat HTTPS local** s'il manque (`task cert`), construit les images et attend que **chaque conteneur soit en bonne santé**. La première fois, comptez une dizaine de minutes (téléchargement des images et des dépendances).
 
 Puis créez les comptes de démonstration, un par rôle :
 
@@ -99,7 +106,7 @@ Mot de passe : la valeur `DEMO_ACCOUNTS_PASSWORD` de votre `.env`. Le domaine `.
 
 | Adresse | Contenu |
 |---|---|
-| https://localhost:5443 | interface Floorlight, en HTTPS (certificat **autosigné** créé au premier démarrage : acceptez-le une fois dans le navigateur) ; http://localhost:5173 y redirige |
+| https://localhost:5443 | interface Floorlight, en HTTPS, sans avertissement (certificat de `task cert`, reconnu grâce à `mkcert -install`) ; http://localhost:5173 y redirige |
 | https://localhost:5443/login | connexion ; « Créer un compte » pour une inscription client avec vérification de l'e-mail |
 | https://localhost:5443/admin/users | utilisateurs et rôles (compte administrateur) |
 | https://localhost:5443/admin/audit-log | journal d'audit et vérification d'intégrité |
@@ -130,6 +137,7 @@ Les valeurs de `.env.example` sont des valeurs **de développement** : changez t
 | `task check` | **tout vérifier avant un commit** |
 | `task api:export` | exporter les contrats OpenAPI puis régénérer le client TypeScript |
 | `task env` | créer `.env` et y générer les clés de sécurité manquantes (lancé par `task up`) |
+| `task cert` | créer le certificat HTTPS de `localhost` avec mkcert, s'il manque (lancé par `task up`) |
 | `task seed` | comptes de démonstration, un par rôle |
 
 `task --list` affiche toutes les commandes.
@@ -186,6 +194,7 @@ docs/                     cahier des charges, décisions (ADR), architecture, ma
 | la base garde d'anciens mots de passe | les rôles sont créés au premier démarrage : `docker compose down -v` efface les volumes (**toutes les données**) |
 | les tests Java échouent sur Testcontainers | Docker doit être démarré |
 | `task: command not found` | installez Task (section 1) et rouvrez le terminal |
-| le navigateur signale un certificat non sûr sur https://localhost:5443 | normal en local (certificat autosigné) : « Paramètres avancés » puis « Continuer vers localhost » |
+| `task up` s'arrête : « mkcert est introuvable » ou « autorité … pas installée » | installez mkcert (section 1), lancez une fois `mkcert -install`, puis `task up` |
+| le navigateur signale un certificat non sûr sur https://localhost:5443 | lancez `mkcert -install`, puis supprimez `infra/certs/localhost.*` et relancez `task up` (puis `docker compose restart web`) ; Firefox sous Linux : installez `libnss3-tools` avant `mkcert -install` |
 | core-api ne démarre pas : « … est obligatoire (task env) » | une clé de sécurité manque dans `.env` : lancez `task env` |
 | connexion refusée avec « Trop de requêtes » | 30 tentatives par minute et par adresse IP au plus (ADR-005 §6) : patientez une minute |

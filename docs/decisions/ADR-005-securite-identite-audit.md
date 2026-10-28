@@ -65,7 +65,23 @@ Protection CSRF : le cookie n'est envoyé que par des requêtes du même site (`
 | Logs | aucun e-mail, mot de passe ou jeton ; vérifié par un test |
 | Export | `GET /api/v1/me/export` : toutes les données du titulaire en JSON |
 | Suppression | `DELETE /api/v1/me` : données personnelles effacées (e-mail, pseudonyme, mot de passe, 2FA), jetons révoqués, statut `DELETED` ; l'UUID reste dans le journal d'audit, qui ne contient aucune donnée personnelle |
-| HTTPS | le conteneur web sert l'interface en HTTPS (port 5443, certificat autosigné généré au premier démarrage) et redirige HTTP vers HTTPS ; les appels internes restent en HTTP sur le réseau Docker isolé. `Strict-Transport-Security` n'est envoyé qu'en production : sur `localhost`, il forcerait HTTPS sur tous les autres ports (Grafana, Mailpit, MLflow) |
+| HTTPS | le conteneur web sert l'interface en HTTPS (port 5443) et redirige HTTP vers HTTPS ; les appels internes restent en HTTP sur le réseau Docker isolé. `Strict-Transport-Security` n'est envoyé qu'en production : sur `localhost`, il forcerait HTTPS sur tous les autres ports (Grafana, Mailpit, MLflow). Certificat : voir ci-dessous |
+
+**Certificat HTTPS local reconnu par le système (décision du 28/10/2026).**
+
+- **Contexte.** Le certificat autosigné créé par le conteneur web faisait afficher « Cette connexion n'est pas privée » par Safari, Chrome et Firefox. Accepter cet avertissement habitue à l'ignorer, ce qui est le contraire de ce qu'enseigne la sécurité.
+- **Choix : mkcert** (1.4.4, ADR-001).
+  - `mkcert -install`, lancé **une fois** par le développeur (mot de passe administrateur), crée une autorité de certification locale et l'ajoute aux magasins de confiance du système et de Firefox.
+  - `task cert`, appelée par `task up`, crée le certificat de `localhost`, `127.0.0.1` et `::1` dans `infra/certs/`, **seulement s'il manque**.
+  - Si mkcert est absent, ou si son autorité n'est pas installée, la commande s'arrête avec un message qui dit quoi installer ou lancer.
+  - Le conteneur web lit `infra/certs/` en lecture seule (`/etc/nginx/local-certs`) et sert ce certificat. Sans lui, il crée un certificat autosigné, comme avant.
+- **Jamais dans git** : `infra/certs/*` est ignoré, sauf son README. La clé de l'autorité (`rootCA-key.pem`) reste dans le dossier de mkcert (`mkcert -CAROOT`) et n'est jamais copiée : elle permettrait de créer un certificat reconnu par la machine pour n'importe quel site.
+- **Clé lisible par le conteneur** : `task cert` la rend lisible par tous (`chmod 644`, sauf sous Windows). Sous Linux, le conteneur (utilisateur 101) ne lirait pas une clé en 0600 appartenant au développeur ; Docker Desktop pour macOS, lui, la présente comme appartenant au conteneur. Cette clé ne protège que `localhost` sur ce poste.
+- **CI sans mkcert** : GitHub Actions définit `CI=true`. `task cert` ne fait alors rien, et le conteneur web crée son certificat autosigné ; les parcours Playwright l'acceptent (`ignoreHTTPSErrors`).
+- **Options écartées.**
+  - Garder le certificat autosigné : avertissement à chaque nouveau navigateur.
+  - Ajouter soi-même le certificat autosigné au trousseau : à refaire à chaque certificat, et différent sur chaque système.
+  - Un vrai domaine avec Let's Encrypt : demande un nom public et un réseau ; c'est le sujet de la mise en ligne (Phase 2B).
 
 ## 4. Rôles, permissions, types de compte (SEC-02, CTX-01)
 

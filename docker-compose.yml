@@ -267,8 +267,10 @@ services:
       - "${WEB_PORT:-5173}:8080"
       - "${WEB_HTTPS_PORT:-5443}:8443"
     volumes:
-      # Certificat autosigné généré au premier démarrage, conservé entre deux redémarrages
+      # Certificat servi : celui de « task cert » (mkcert, reconnu par le système) s'il existe,
+      # sinon un certificat autosigné généré au premier démarrage (CI). Conservé entre deux démarrages.
       - web-certificates:/etc/nginx/certs
+      - ./infra/certs:/etc/nginx/local-certs:ro
     depends_on:
       gateway: { condition: service_healthy }
     healthcheck:

@@ -47,6 +47,10 @@ data/processed/**
 !data/**/README.md
 !data/**/.gitkeep
 
+# Certificat HTTPS local créé par « task cert » (mkcert) et sa clé privée : jamais dans git
+infra/certs/*
+!infra/certs/README.md
+
 # Artefacts locaux
 mlruns/
 *.log

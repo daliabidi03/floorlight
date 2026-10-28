@@ -8,6 +8,8 @@ vars:
   PYTHON_SERVICES: [market-engine, ai-service, risk-lab]
   MVNW: '{{if eq OS "windows"}}mvnw.cmd{{else}}./mvnw{{end}}'
   WEB_DIR: apps/web
+  # Certificat HTTPS de localhost créé par « task cert » (mkcert), lu par le conteneur web
+  CERT_DIR: infra/certs
   # Même image que l'étape de build de services/core-api/Dockerfile : déjà présente après un build.
   JDK_IMAGE: eclipse-temurin:21.0.12.1_1-jdk-noble
 
@@ -40,10 +42,41 @@ tasks:
     cmds:
       - docker run --rm -i -v "{{.ROOT_DIR}}/infra/env:/secrets:ro" {{.JDK_IMAGE}} java /secrets/GenerateSecrets.java < .env >> .env
 
+  cert:
+    desc: Créer le certificat HTTPS de localhost reconnu par le système (mkcert), seulement s'il manque
+    status:
+      - test -s {{.CERT_DIR}}/localhost.crt
+      - test -s {{.CERT_DIR}}/localhost.key
+    cmds:
+      # Silencieuse : seuls les messages destinés à l'utilisateur s'affichent
+      - silent: true
+        cmd: |
+          if [ -n "${CI:-}" ]; then
+            echo "CI : mkcert n'est pas utilisé ; le conteneur web crée un certificat autosigné pour les tests."
+            exit 0
+          fi
+          if ! command -v mkcert > /dev/null 2>&1; then
+            echo "mkcert est introuvable. Il crée le certificat HTTPS local que le navigateur reconnaît." >&2
+            echo "Installez-le (README, section 1), puis lancez une seule fois « mkcert -install » :" >&2
+            echo "  macOS   : brew install mkcert nss" >&2
+            echo "  Linux   : sudo apt-get install -y mkcert libnss3-tools" >&2
+            echo "  Windows : winget install FiloSottile.mkcert" >&2
+            exit 1
+          fi
+          if [ ! -s "$(mkcert -CAROOT)/rootCA.pem" ]; then
+            echo "L'autorité de certification locale de mkcert n'est pas installée." >&2
+            echo "Lancez une seule fois « mkcert -install » (mot de passe administrateur demandé), puis relancez « task up »." >&2
+            exit 1
+          fi
+          mkcert -cert-file {{.CERT_DIR}}/localhost.crt -key-file {{.CERT_DIR}}/localhost.key localhost 127.0.0.1 ::1
+          {{if ne OS "windows"}}chmod 644 {{.CERT_DIR}}/localhost.key{{end}}
+          echo "Redémarrez le conteneur web s'il tourne déjà : docker compose restart web"
+
   up:
     desc: Démarrer toute la plateforme (construit les images, attend que tout soit en bonne santé)
     deps: [env]
     cmds:
+      - task: cert
       - docker compose up -d --build --wait
       - task: urls
 

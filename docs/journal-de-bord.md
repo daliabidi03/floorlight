@@ -5,6 +5,36 @@
 
 ---
 
+## 28/10/2026 — HTTPS local sans avertissement (mkcert)
+
+### Fait
+
+- **`task cert`** (lancée par `task up`) crée avec mkcert le certificat de `localhost`, `127.0.0.1` et `::1` dans `infra/certs/`, seulement s'il manque. Trois cas vérifiés :
+  - mkcert absent : arrêt, avec les commandes d'installation pour macOS, Linux et Windows ;
+  - autorité locale absente : arrêt, avec « lancez une fois `mkcert -install` » ;
+  - CI (`CI=true`) : rien à faire.
+- **Conteneur web** : il sert le certificat de `infra/certs/` (lecture seule) s'il existe, sinon un certificat autosigné, comme avant (cas de la CI, vérifié en lançant le conteneur sans certificat).
+- **Jamais dans git** : `infra/certs/*` ignoré sauf son README (`git check-ignore` vérifié, `rootCA-key.pem` compris).
+- **Vérifié le 28/10/2026** après `mkcert -install` (lancé par l'utilisateur) :
+  - magasin de confiance de macOS : `security verify-cert` réussit ;
+  - **Google Chrome 156** (navigateur installé) et **WebKit 27.2** (moteur de Safari), sans accepter d'erreur de certificat : page chargée, TLS 1.3, autorité mkcert ; captures `docs/captures/phase-3/https-local-*.png`.
+- README (prérequis par système, `task cert`, dépannage), ADR-001 (mkcert 1.4.4), ADR-005 §3.
+
+### Problèmes rencontrés et corrigés
+
+| Problème | Cause | Correction |
+|---|---|---|
+| Parcours réels instables après le redémarrage de la plateforme : prix affiché en 1,1 à 1,2 s (NFR-01), graphique et fiche d'Airbus sans réponse en 5 s, flux de la BNS non réactivé | Playwright lançait en local 5 navigateurs en parallèle (la moitié des cœurs) sur la machine qui héberge aussi les conteneurs : le processeur saturé (charge moyenne 13,8 sur 10 cœurs) retardait la plateforme. Mesuré dans Prometheus : livraison des prix au 99e centile 1,2 s, maximum 3,0 s pendant la suite, contre 11 à 41 ms au repos ; requêtes du moteur de marché jusqu'à 5,7 s, contre 7 à 31 ms au repos | 2 navigateurs en parallèle pour les parcours réels, comme en CI (`playwright.config.ts`) : livraison des prix de 42 à 154 ms pendant la suite, 50 parcours verts deux fois de suite. Aucun seuil ni délai d'attente modifié |
+| Flux de la BNS resté archivé après un parcours interrompu ; l'exécution suivante échouait aussi | le parcours archive puis réactive le flux, sans rétablir l'état s'il s'arrête entre les deux | le flux est d'abord rétabli s'il est archivé (`e2e/market-data.spec.ts`) ; flux réactivé par l'API d'administration (version 53, audité) |
+| « deux rechargements à moins de 50 ms » : `page.reload` échouait parfois (« Not attached to an active page ») | le rechargement interrompu détache la page dans Chromium | deux navigations successives, la première interrompue par la seconde (`e2e/session-refresh.spec.ts`) |
+
+### Reste à faire
+
+- **Firefox** : il n'est pas installé sur le poste, et le Firefox de Playwright ne démarre pas dans le bac à sable de l'assistant (« Could not find profile folder »). Lancer Firefox hors du bac à sable a été refusé par le contrôle de sécurité de l'assistant. Vérification à faire par l'utilisateur, ou à autoriser.
+- **Safari lui-même** : vérifié par son moteur (WebKit) et par le magasin de confiance de macOS qu'il utilise, pas par l'application Safari.
+
+---
+
 ## 28/10/2026 — Session : rafraîchissements simultanés (problème ouvert n° 6 réglé)
 
 ### Fait
@@ -28,7 +58,7 @@
 
 ### Prochaine étape
 
-Étape 2 : HTTPS local sans avertissement (mkcert).
+Étape 2 : HTTPS local sans avertissement (mkcert). CI verte sur `d6adbf7`.
 
 ---
 
