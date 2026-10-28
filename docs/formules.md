@@ -80,7 +80,13 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ANA-03 | MACD, signal et histogramme | ANA-01 | `indicators.py::macd` | `TestMacd` | ✅ |
 | F-ANA-04 | Bandes de Bollinger | ANA-01 | `indicators.py::bollinger` | `TestBollinger` | ✅ |
 | F-ANA-05 | Étendue vraie et ATR de Wilder | ANA-01 | `indicators.py::true_ranges`, `atr` | `TestAverageTrueRange` | ✅ |
+| F-ANA-06 | PER (cours / BPA dilué), devise convertie au cours du moment | ANA-02 | `fundamentals.py::price_earnings_ratio`, `convert` | `test_fundamentals.py::TestPriceEarningsRatio`, `TestConversion` | ✅ |
+| F-ANA-07 | Rendement du dividende | ANA-02 | `fundamentals.py::dividend_yield` | `test_fundamentals.py::test_the_dividend_yield_is_the_dividend_over_the_price` | ✅ |
+| F-ANA-08 | Dette nette et endettement (dette nette / capitaux propres) | ANA-02 | `fundamentals.py::net_debt`, `gearing` | `test_fundamentals.py::TestDebt` | ✅ |
+| F-ANA-09 | Levier d'une banque (actif / capitaux propres) | ANA-02 | `fundamentals.py::bank_leverage` | `TestDebt::test_a_bank_is_measured_by_its_leverage` | ✅ |
+| F-ANA-10 | Croissance sur un an (simpleReturn) | ANA-02 | `fundamentals.py::simple_growth` | `test_fundamentals.py::TestGrowth` | ✅ |
 | F-MAC-01 | Indicateur macroéconomique : taux décimal et écart avec le chiffre précédent | UI-06, ANA-02 | `macro.py::rate_from_percent`, `MacroReading.change` ; interface `macro.ts::formatPointChange`, `macroTrend` | `test_macro.py`, `macro.test.ts` | ✅ |
+| F-MAC-02 | Écart de taux entre deux zones (taux directeur, inflation) | ANA-02 | `fundamentals_service.py::_differential` ; interface `fundamentals.ts::currencyTakeaway` | `test_fundamentals_integration.py::test_a_currency_pair_compares_the_two_zones`, `fundamentals.test.ts` | ✅ |
 
 ---
 
@@ -241,6 +247,7 @@ Modèles du mode Simulé (ADR-007 D5). Les tirages aléatoires sont des paramèt
   - M1, M5, H1 : périodes alignées sur l'heure UTC, $t_0 = \lfloor (t - 1970) / d \rfloor \cdot d$ ;
   - D1 : la **journée de bourse** de la place, dans son fuseau ; sur le Forex et le CME, elle commence à 17:00 (New York, Chicago) : un prix du dimanche 18:00 compte pour lundi ;
   - W1 (semaine du lundi) et MN1 (mois civil) : agrégées à partir des bougies D1, avec les mêmes règles.
+  - l'historique importé (Yahoo Finance) suit la même règle : sur le CME, la séance du soir publiée par Yahoo (horodatée à l'heure du téléchargement) compte pour la journée suivante.
 - **Enregistrement :** le fil envoie toutes les 5 s les bougies modifiées avec le **volume ajouté depuis le dernier envoi** ; la base additionne ($V_{\text{base}} + \Delta V$) et garde $\max(H)$ et $\min(L)$. Après un redémarrage en pleine bougie, rien n'est perdu ni compté deux fois.
 - **Conservation :** M1 7 jours, M5 60 jours, H1 2 ans ; D1 sans limite.
 - **Exemple calculé à la main :** KO, minute de 14:00 UTC, cotations 91,20 (volume 10), 91,40 (5), 91,10 (7), 91,30 (3) → $O$ = 91,20, $H$ = 91,40, $L$ = 91,10, $C$ = 91,30, $V$ = 10 + 5 + 7 + 3 = **25**. Enregistrée une fois avec 10, puis avec 4 de plus → **14** en base.
@@ -365,6 +372,44 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
 - **Source :** J. W. Wilder, 1978.
 - **Test :** `TestAverageTrueRange`
 
+### F-ANA-06 — PER (cours / bénéfice par action dilué)
+
+- **Exigences :** ANA-02 (actions : BPA, PER).
+- **Définition :** $\text{PER} = P / \text{BPA}_{\text{dilué}}$, les deux dans la même devise ; arrondi à 4 décimales (au dixième à l'écran). Sans bénéfice ($\text{BPA} \le 0$), pas de PER.
+- **Devise :** quand les comptes ne sont pas publiés dans la devise du cours, le BPA est converti au cours **du moment** de la paire qui relie les deux devises : une paire $B/Q$ cotée $x$ vaut $x$ unités de $Q$ pour 1 unité de $B$ ; un montant en $Q$ vaut donc $m / x$ en $B$. La paire et son cours sont renvoyés avec la fiche (traçabilité, CLAUDE.md §9).
+- **Exemples calculés à la main :**
+  - Coca-Cola 2025, BPA dilué 3,04 USD, cours 70,00 USD : $70 / 3{,}04 = $ **23,0263** ;
+  - TotalEnergies 2025, BPA dilué 5,78 USD, cours 55,00 EUR, EUR/USD à 1,1650 : $5{,}78 / 1{,}1650 = 4{,}961\,373$ EUR, puis $55 / 4{,}961\,373 = $ **11,0856**.
+- **Limite :** le BPA est celui publié, opérations abandonnées comprises (Sanofi 2025 : 6,37 EUR dont 2,34 EUR de la cession d'Opella). Ni retraitement ni BPA « courant ».
+- **Hors rejeu :** un cours rejoué (2008, par exemple) n'est pas rapporté aux comptes de 2025 : la fiche l'explique et ne calcule pas le PER.
+- **Test :** `TestPriceEarningsRatio`, `TestConversion` ; `test_fundamentals_integration.py`.
+
+### F-ANA-07 — Rendement du dividende
+
+- **Définition :** $\text{dividende par action} / P$, décimal (0,0291 = 2,91 %), même règle de devise que F-ANA-06.
+- **Nature du dividende :** chaque société balise un dividende différent, affiché tel quel : *versé* pendant l'exercice (Coca-Cola, IBM, Sanofi), *déclaré* pendant l'exercice (JPMorgan Chase), *proposé* au titre de l'exercice (TotalEnergies, Airbus).
+- **Exemple calculé à la main :** Coca-Cola, 2,04 USD versés en 2025, cours 70,00 USD : $2{,}04 / 70 = 0{,}029\,14$ → **0,0291**.
+- **Test :** `test_the_dividend_yield_is_the_dividend_over_the_price`.
+
+### F-ANA-08 — Dette nette et endettement
+
+- **Définition :** dette nette $=$ dette financière $-$ trésorerie ; endettement $=$ dette nette $/$ capitaux propres part du groupe. Négative : la société a plus de trésorerie que de dette. Sans capitaux propres positifs, pas d'endettement.
+- **Dette financière :** somme des concepts XBRL de la société (emprunts à court et à long terme ; `fundamentals_sources.py`). Ni dettes locatives séparées, ni placements financiers déduits : la définition est simple et identique pour tous, elle peut différer du « gearing » publié par la société.
+- **Exemple calculé à la main :** Coca-Cola fin 2025 (millions d'USD) : $1\,551 + 1\,822 + 42\,119 = 45\,492$ ; $45\,492 - 10\,270 = 35\,222$ ; $35\,222 / 32\,169 = $ **1,0949** (109,49 %).
+- **Test :** `TestDebt`.
+
+### F-ANA-09 — Levier d'une banque
+
+- **Définition :** total de l'actif $/$ capitaux propres. Pour une banque, les dettes (dépôts, financements) sont l'activité elle-même : la dette nette n'a pas de sens ; on mesure combien d'actifs chaque unité de fonds propres porte.
+- **Exemple calculé à la main :** JPMorgan Chase fin 2025 (millions d'USD) : $4\,424\,900 / 362\,438 = $ **12,2087**.
+- **Test :** `TestDebt::test_a_bank_is_measured_by_its_leverage`.
+
+### F-ANA-10 — Croissance sur un an
+
+- **Définition :** `simpleReturn` $= X_t / X_{t-1} - 1$ pour les flux de l'exercice (chiffre d'affaires, résultat, BPA, dividende), même devise ; pas de croissance depuis une perte ($X_{t-1} \le 0$).
+- **Exemple calculé à la main :** Coca-Cola, chiffre d'affaires 47 941 puis 47 061 (millions d'USD) en 2024 : $47\,941 / 47\,061 - 1 = $ **0,0187** (+1,87 %).
+- **Test :** `TestGrowth`.
+
 ## Macroéconomie (F-MAC)
 
 ### F-MAC-01 — Indicateur macroéconomique : taux décimal et écart avec le chiffre précédent
@@ -383,6 +428,13 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
 - **Implémentation :** `services/market-engine/app/domain/macro.py::rate_from_percent`, `MacroReading.change` ; `apps/web/src/features/markets/utils/macro.ts::formatPointChange`, `macroTrend`.
 - **Tests :** `tests/domain/test_macro.py` (`test_a_published_percentage_becomes_a_decimal_rate`, `test_the_change_is_the_difference_of_the_rates`, `test_a_change_is_rounded_like_the_stored_values`) ; `macro.test.ts` (« écrit l'écart décimal en points de pourcentage »).
 - **Affichage :** carte « Indicateurs macroéconomiques » de la page Marchés (badge « Statistique officielle »).
+
+### F-MAC-02 — Écart de taux entre deux zones
+
+- **Exigences :** ANA-02 (devises : taux directeurs et inflation des deux pays).
+- **Définition :** pour une paire $B/Q$ : écart $= x_B - x_Q$ (taux directeur, puis inflation), décimal comme les taux, affiché en points (F-MAC-01). À risque égal, l'argent va vers la devise la mieux rémunérée : c'est le principe du « portage » (*carry trade*), qui soutient souvent la devise au taux le plus haut ; l'écart d'inflation, lui, use le pouvoir d'achat de la devise la plus inflationniste.
+- **Exemple calculé à la main :** EUR/USD fin septembre 2026 : $0{,}025 - 0{,}03875 = $ **-0,01375**, affiché **-1,38 pt** (la moitié s'éloigne de zéro, comme pour +1,375 → +1,38).
+- **Test :** `test_fundamentals_integration.py::test_a_currency_pair_compares_the_two_zones` ; `macro.test.ts` (arrondi des écarts négatifs), `fundamentals.test.ts`.
 
 ## Trading (F-TRD)
 

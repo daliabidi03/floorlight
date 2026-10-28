@@ -202,7 +202,47 @@ const INTERFACE_MACRO = {
   ],
 };
 
+/** Fiche fondamentale de Coca-Cola : comptes 2025 (migration 0007), cours simulé de 70 USD. */
+const INTERFACE_KO_FUNDAMENTALS = {
+  symbol: "KO",
+  assetClass: "EQUITY",
+  equity: {
+    fiscalYear: 2025,
+    figures: [
+      ["REVENUE", "47941000000", "47061000000", "0.0187"],
+      ["DILUTED_EPS", "3.04", "2.46", "0.2358"],
+      ["DIVIDEND_PER_SHARE", "2.04", "1.94", "0.0515"],
+    ].map(([metric, value, previousValue, growth]) => ({
+      metric,
+      value,
+      currency: "USD",
+      periodEnd: "2025-12-31",
+      previousValue,
+      growth,
+      dividendBasis: metric === "DIVIDEND_PER_SHARE" ? "PAID" : null,
+      concepts: "us-gaap:Revenues",
+      source: "SEC_EDGAR",
+      filingUrl: "https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/",
+    })),
+    price: { value: "70.00", currency: "USD", source: "SIMULATED", at: "2026-10-27T14:00:00Z" },
+    conversion: null,
+    ratios: {
+      priceEarnings: "23.0263",
+      dividendYield: "0.0291",
+      netDebt: "35222000000",
+      gearing: "1.0949",
+      bankLeverage: null,
+    },
+    ratiosStatus: "COMPUTED",
+  },
+  currencyPair: null,
+  sources: [],
+};
+
 async function mockMarketData(page: Page): Promise<void> {
+  await page.route("**/api/v1/market/instruments/KO/fundamentals", (route) =>
+    route.fulfill({ json: INTERFACE_KO_FUNDAMENTALS }),
+  );
   await page.route("**/api/v1/market/macro-indicators", (route) =>
     route.fulfill({ json: INTERFACE_MACRO }),
   );

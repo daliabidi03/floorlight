@@ -171,6 +171,53 @@ test.describe("marchés sur la plateforme démarrée", () => {
     expect(consoleProblems).toEqual([]);
   });
 
+  test("un analyste lit la fiche fondamentale d'une action, puis d'une paire de devises", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "analyste@floorlight.test");
+
+    // ANA-02 : comptes 2025 publiés à la SEC, ratios au cours du moment
+    await page.goto("/markets/KO");
+    const card = page.getByRole("region", { name: "Analyse fondamentale" });
+    const accounts = card.getByRole("table", { name: "Comptes de l'exercice 2025 et de 2024" });
+    await expect(accounts.getByRole("row", { name: /Chiffre d'affaires/ })).toContainText(
+      /47,94\sMd\sUSD/,
+    );
+    await expect(accounts.getByRole("row", { name: /Dividende par action/ })).toContainText(
+      "versé en 2025",
+    );
+    await expect(card.getByText("Comptes publiés")).toBeVisible();
+    await expect(card.getByText(/^PER/).first()).toBeVisible();
+    await expect(card.getByRole("list", { name: "Sources des données" })).toContainText(
+      "U.S. Securities and Exchange Commission",
+    );
+    await card.getByRole("button", { name: "C'est quoi : PER (cours / bénéfice) ?" }).click();
+    await expect(page.getByText(/Combien d'années de bénéfice actuel/)).toBeVisible();
+    await page.keyboard.press("Escape");
+    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(results.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    await card.screenshot({ path: testInfo.outputPath("fondamental-action.png") });
+
+    // TotalEnergies publie en USD et cote en EUR : rapport ESEF, BPA converti
+    await page.goto("/markets/TTE");
+    await expect(
+      card.getByRole("table", { name: "Comptes de l'exercice 2025 et de 2024" }),
+    ).toContainText("proposé au titre de 2025");
+    await expect(card.getByRole("list", { name: "Sources des données" })).toContainText(
+      "filings.xbrl.org",
+    );
+
+    // Une paire : taux directeur et inflation des deux zones, et leur écart
+    await page.goto("/markets/EURUSD");
+    const zones = card.getByRole("table", { name: "Taux directeur et inflation des deux zones" });
+    await expect(zones.getByRole("columnheader", { name: "Zone euro (EUR)" })).toBeVisible();
+    await expect(zones.getByRole("row", { name: /Taux directeur/ })).toContainText(/pt/);
+    await expect(card.getByText(/^À retenir : /)).toBeVisible();
+    await card.screenshot({ path: testInfo.outputPath("fondamental-devises.png") });
+    expect(consoleProblems).toEqual([]);
+  });
+
   test("les écrans des marchés respectent WCAG 2.2 AA selon axe-core", async ({ page }) => {
     await signIn(page, "analyste@floorlight.test");
 

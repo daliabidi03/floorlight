@@ -18,7 +18,25 @@ from app.services.history_download import (
 from app.services.macro_sources import MACRO_DATASETS
 
 TODAY = date(2026, 10, 27)
+AIRBUS = "MINO79WLOO247M1IL051"
 SINCE = date(2025, 1, 1)
+
+
+def esef_listing(request: httpx2.Request) -> dict[str, object]:
+    """Liste des dépôts ESEF d'une société : un rapport 2024, puis le rapport 2025."""
+    lei = request.url.params["filter[entity.identifier]"]
+    return {
+        "data": [
+            {
+                "attributes": {
+                    "period_end": f"{year}-12-31",
+                    "json_url": f"/{lei}/{year}-12-31/report.json",
+                    "report_url": f"/{lei}/{year}-12-31/report.xhtml",
+                }
+            }
+            for year in (2024, 2025)
+        ]
+    }
 
 
 def serve(responses: dict[str, list[int]]) -> tuple[httpx2.Client, list[httpx2.Request]]:
@@ -29,6 +47,8 @@ def serve(responses: dict[str, list[int]]) -> tuple[httpx2.Client, list[httpx2.R
         received.append(request)
         statuses = responses.get(request.url.host, [])
         status = statuses.pop(0) if statuses else 200
+        if request.url.path == "/api/filings":
+            return httpx2.Response(status, json=esef_listing(request))
         return httpx2.Response(status, content=f"contenu de {request.url.path}".encode())
 
     client = httpx2.Client(
@@ -51,6 +71,15 @@ def test_every_file_is_written_with_its_source_and_fingerprint(tmp_path: Path) -
         treasury_file(2026),
         ECB_FILE,
         *(dataset.file for dataset in MACRO_DATASETS),
+        "fundamentals/sec-KO.json",
+        "fundamentals/sec-JPM.json",
+        "fundamentals/sec-IBM.json",
+        "fundamentals/esef-TTE-filings.json",
+        "fundamentals/esef-TTE.json",
+        "fundamentals/esef-SAN-filings.json",
+        "fundamentals/esef-SAN.json",
+        "fundamentals/esef-AIR-filings.json",
+        "fundamentals/esef-AIR.json",
     ]
     assert (tmp_path / "yahoo" / "TTE.json").read_text() == "contenu de /v8/finance/chart/TTE.PA"
     manifest = json.loads((tmp_path / MANIFEST).read_text())
@@ -62,6 +91,8 @@ def test_every_file_is_written_with_its_source_and_fingerprint(tmp_path: Path) -
         "BIS_STATISTICS",
         "OECD_DATA",
         "ECB_DATA",
+        "SEC_EDGAR",
+        "ESEF_FILINGS",
     }
     assert len(manifest["files"][0]["sha256"]) == 64
     assert all(request.headers["User-Agent"] == USER_AGENT for request in received)
@@ -119,3 +150,19 @@ def test_a_missing_page_is_not_tried_again(tmp_path: Path) -> None:
             {"ZZZ": "ZZZ"}, date(2026, 1, 1), TODAY
         )
     assert len(received) == 1
+
+
+def test_company_reports_come_from_the_sec_and_from_the_latest_esef_filing(tmp_path: Path) -> None:
+    client, received = serve({})
+
+    HistoryDownloader(client, tmp_path, pause=lambda _: None).download_all({}, SINCE, TODAY)
+
+    paths = [(request.url.host, request.url.path) for request in received]
+    assert ("data.sec.gov", "/api/xbrl/companyfacts/CIK0000021344.json") in paths
+    [listing] = [r for r in received if r.url.params.get("filter[entity.identifier]") == AIRBUS]
+    # Sans tri, l'API rendait les dépôts les plus anciens : le rapport 2025 manquait (constaté)
+    assert listing.url.params["sort"] == "-date_added"
+    assert ("filings.xbrl.org", f"/{AIRBUS}/2025-12-31/report.json") in paths
+    assert (tmp_path / "fundamentals" / "esef-AIR.json").read_text() == (
+        f"contenu de /{AIRBUS}/2025-12-31/report.json"
+    )

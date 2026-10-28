@@ -1,0 +1,197 @@
+{
+ "documentInfo": {
+  "documentType": "https://xbrl.org/2021/xbrl-json"
+ },
+ "facts": {
+  "reg-ix-1": {
+   "value": "73420000000.0",
+   "decimals": -6,
+   "dimensions": {
+    "concept": "ifrs-full:Revenue",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2025-01-01T00:00:00/2026-01-01T00:00:00",
+    "unit": "iso4217:EUR"
+   }
+  },
+  "reg-ix-2": {
+   "value": "69230000000.0",
+   "decimals": -6,
+   "dimensions": {
+    "concept": "ifrs-full:Revenue",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2024-01-01T00:00:00/2025-01-01T00:00:00",
+    "unit": "iso4217:EUR"
+   }
+  },
+  "reg-ix-35": {
+   "value": "5221000000.0",
+   "decimals": -6,
+   "dimensions": {
+    "concept": "ifrs-full:ProfitLossAttributableToOwnersOfParent",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2025-01-01T00:00:00/2026-01-01T00:00:00",
+    "unit": "iso4217:EUR"
+   }
+  },
+  "reg-ix-36": {
+   "value": "4232000000.0",
+   "decimals": -6,
+   "dimensions": {
+    "concept": "ifrs-full:ProfitLossAttributableToOwnersOfParent",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2024-01-01T00:00:00/2025-01-01T00:00:00",
+    "unit": "iso4217:EUR"
+   }
+  },
+  "reg-ix-41": {
+   "value": "6.6",
+   "decimals": 2,
+   "dimensions": {
+    "concept": "ifrs-full:DilutedEarningsLossPerShare",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2025-01-01T00:00:00/2026-01-01T00:00:00",
+    "unit": "iso4217:EUR/xbrli:shares"
+   }
+  },
+  "reg-ix-42": {
+   "value": "5.35",
+   "decimals": 2,
+   "dimensions": {
+    "concept": "ifrs-full:DilutedEarningsLossPerShare",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2024-01-01T00:00:00/2025-01-01T00:00:00",
+    "unit": "iso4217:EUR/xbrli:shares"
+   }
+  },
+  "reg-ix-113": {
+   "value": "14128000000.0",
+   "decimals": -6,
+   "dimensions": {
+    "concept": "ifrs-full:CashAndCashEquivalents",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2026-01-01T00:00:00",
+    "unit": "iso4217:EUR"
+   }
+  },
+  "reg-ix-114": {
+   "value": "15003000000.0",
+   "decimals": -6,
+   "dimensions": {
+    "concept": "ifrs-full:CashAndCashEquivalents",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2025-01-01T00:00:00",
+    "unit": "iso4217:EUR"
+   }
+  },
+  "reg-ix-131": {
+   "value": "26104000000.0",
+   "decimals": -6,
+   "dimensions": {
+    "concept": "ifrs-full:EquityAttributableToOwnersOfParent",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2026-01-01T00:00:00",
+    "unit": "iso4217:EUR"
+   }
+  },
+  "reg-ix-132": {
+   "value": "19606000000.0",
+   "decimals": -6,
+   "dimensions": {
+    "concept": "ifrs-full:EquityAttributableToOwnersOfParent",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2025-01-01T00:00:00",
+    "unit": "iso4217:EUR"
+   }
+  },
+  "reg-ix-139": {
+   "value": "9063000000.0",
+   "decimals": -6,
+   "dimensions": {
+    "concept": "airbus:LongtermFinancingLiabilities",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2026-01-01T00:00:00",
+    "unit": "iso4217:EUR"
+   }
+  },
+  "reg-ix-140": {
+   "value": "10355000000.0",
+   "decimals": -6,
+   "dimensions": {
+    "concept": "airbus:LongtermFinancingLiabilities",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2025-01-01T00:00:00",
+    "unit": "iso4217:EUR"
+   }
+  },
+  "reg-ix-155": {
+   "value": "5186000000.0",
+   "decimals": -6,
+   "dimensions": {
+    "concept": "airbus:ShorttermFinancingLiabilities",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2026-01-01T00:00:00",
+    "unit": "iso4217:EUR"
+   }
+  },
+  "reg-ix-156": {
+   "value": "3924000000.0",
+   "decimals": -6,
+   "dimensions": {
+    "concept": "airbus:ShorttermFinancingLiabilities",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2025-01-01T00:00:00",
+    "unit": "iso4217:EUR"
+   }
+  },
+  "reg-ix-177": {
+   "value": "5221000000.0",
+   "decimals": -6,
+   "dimensions": {
+    "concept": "ifrs-full:ProfitLossAttributableToOwnersOfParent",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2025-01-01T00:00:00/2026-01-01T00:00:00",
+    "unit": "iso4217:EUR"
+   }
+  },
+  "reg-ix-178": {
+   "value": "4232000000.0",
+   "decimals": -6,
+   "dimensions": {
+    "concept": "ifrs-full:ProfitLossAttributableToOwnersOfParent",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2024-01-01T00:00:00/2025-01-01T00:00:00",
+    "unit": "iso4217:EUR"
+   }
+  },
+  "reg-ix-263": {
+   "value": "14128000000.0",
+   "decimals": -6,
+   "dimensions": {
+    "concept": "ifrs-full:CashAndCashEquivalents",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2026-01-01T00:00:00",
+    "unit": "iso4217:EUR"
+   }
+  },
+  "reg-ix-264": {
+   "value": "15003000000.0",
+   "decimals": -6,
+   "dimensions": {
+    "concept": "ifrs-full:CashAndCashEquivalents",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2025-01-01T00:00:00",
+    "unit": "iso4217:EUR"
+   }
+  },
+  "reg-ix-574": {
+   "value": "3.2",
+   "decimals": 2,
+   "dimensions": {
+    "concept": "ifrs-full:DividendsProposedOrDeclaredBeforeFinancialStatementsAuthorisedForIssueButNotRecognisedAsDistributionToOwnersPerShare",
+    "entity": "scheme:MINO79WLOO247M1IL051",
+    "period": "2025-01-01T00:00:00/2026-01-01T00:00:00",
+    "unit": "iso4217:EUR/xbrli:shares"
+   }
+  }
+ }
+}

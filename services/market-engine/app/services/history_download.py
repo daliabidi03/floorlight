@@ -4,7 +4,8 @@ Des sources gratuites, chacune citée à l'écran avec sa licence (table `data_s
 - Yahoo Finance : graphique journalier de chaque action, matière première et devise ;
 - Trésor américain : taux au pair quotidiens, un fichier CSV par année ;
 - BCE : taux zéro de la courbe AAA de la zone euro, un seul fichier CSV ;
-- BRI, OCDE et BCE : indicateurs macroéconomiques des zones des devises (`macro_sources.py`).
+- BRI, OCDE et BCE : indicateurs macroéconomiques des zones des devises (`macro_sources.py`) ;
+- SEC EDGAR et filings.xbrl.org : comptes annuels des actions (`fundamentals_sources.py`).
 
 Le dossier reçoit aussi `manifest.json` : adresse, date de récupération, taille et empreinte
 SHA-256 de chaque fichier. L'import (`history_import.py`) ne lit que ce dossier.
@@ -22,6 +23,15 @@ from pathlib import Path
 
 import httpx2
 
+from app.services.fundamentals_sources import (
+    COMPANY_FILINGS,
+    ESEF_FILINGS_API,
+    ESEF_SOURCE,
+    SEC_SOURCE,
+    CompanyFiling,
+    esef_report_location,
+    sec_company_facts_url,
+)
 from app.services.macro_sources import MACRO_DATASETS
 
 _logger = logging.getLogger(__name__)
@@ -38,6 +48,8 @@ ECB_SPOT_RATES_URL = (
 )
 ECB_TENORS = ("3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "15Y", "20Y", "30Y")
 MANIFEST = "manifest.json"
+# Les derniers dépôts ESEF d'une société : le plus récent en fait partie.
+ESEF_LISTING_SIZE = 5
 # Un navigateur identifié : sans en-tête User-Agent, Yahoo refuse la requête.
 USER_AGENT = "Mozilla/5.0 (compatible; Floorlight educational simulator)"
 TIMEOUT_SECONDS = 30.0
@@ -117,7 +129,29 @@ class HistoryDownloader:
                 dataset.source,
                 {**dataset.parameters, "startPeriod": since.year},
             )
+        for company in COMPANY_FILINGS:
+            self._fetch_company_report(company)
         return self.files
+
+    def _fetch_company_report(self, company: CompanyFiling) -> None:
+        """Comptes annuels : `companyfacts` de la SEC, ou dernier rapport ESEF (deux requêtes :
+        la liste des dépôts de la société, puis le rapport le plus récent)."""
+        if company.source == SEC_SOURCE:
+            self._fetch(company.download_file, sec_company_facts_url(company), SEC_SOURCE, {})
+            return
+        listing = self._fetch(
+            company.listing_file,
+            ESEF_FILINGS_API,
+            ESEF_SOURCE,
+            {
+                "filter[entity.identifier]": company.identifier,
+                # Sans tri, l'API rend les dépôts les plus anciens d'abord
+                "sort": "-date_added",
+                "page[size]": ESEF_LISTING_SIZE,
+            },
+        )
+        report_json_url, _ = esef_report_location(json.loads(listing))
+        self._fetch(company.download_file, report_json_url, ESEF_SOURCE, {})
 
     def write_manifest(self, retrieved_at: datetime) -> Path:
         manifest = self.folder / MANIFEST
@@ -130,7 +164,7 @@ class HistoryDownloader:
 
     def _fetch(
         self, relative_path: str, url: str, source: str, parameters: Mapping[str, str | int]
-    ) -> None:
+    ) -> bytes:
         response = self._get_with_retries(url, parameters)
         content = response.content
         target = self.folder / relative_path
@@ -146,6 +180,7 @@ class HistoryDownloader:
             )
         )
         _logger.info("fichier téléchargé", extra={"path": relative_path, "bytes": len(content)})
+        return content
 
     def _get_with_retries(self, url: str, parameters: Mapping[str, str | int]) -> httpx2.Response:
         for attempt in range(1, MAX_ATTEMPTS + 1):

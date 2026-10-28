@@ -17,7 +17,7 @@ La phase est construite en **7 tranches verticales** (règle d'or 14). Chaque tr
 | 2 | Prix en temps réel : modèles, Redis, core-api, WebSocket authentifié | ✅ |
 | 3 | Bougies, historique, Rejeu, Fiche actif avec graphique, mode des données audité | ✅ |
 | 4 | Analyse technique | ✅ |
-| 5 | Fondamentaux, actualités, macroéconomie | en cours (5a macroéconomie ✅) |
+| 5 | Fondamentaux, actualités, macroéconomie | en cours (5a macroéconomie ✅, 5b-1 actions et devises ✅) |
 | 6 | Mode Réel différé | à faire |
 | 7 | Administration (ADM-02, ADM-06) | à faire |
 
@@ -430,6 +430,42 @@ Précise ADR-002 D4.
 - **Saisie manuelle** des chiffres : pas de source vérifiable, ni d'historique pour les phases suivantes (analyses, stress tests).
 
 **Limite.** Les chiffres macroéconomiques sont publiés une fois par mois ou par trimestre : « en temps réel » signifie ici le dernier chiffre publié, daté et sourcé ; l'écran le dit. L'actualisation est manuelle (`task data:download`, `task data:import`) ; l'écran d'administration des données (ADM-02, tranche 7) la proposera.
+
+## D15 — Fiche fondamentale : comptes officiels lus en XBRL, ratios au cours du moment (tranche 5b)
+
+**Contexte.** ANA-02 demande une fiche par instrument : pour une action, chiffre d'affaires, bénéfice, BPA, PER, dividende et endettement ; pour une paire de devises, taux directeurs et inflation des deux pays ; la source et la date. Contrainte du projet : coût nul, aucun compte à créer.
+
+**Choix (étape 5b-1 : actions et devises).**
+
+- **Comptes lus dans les rapports officiels, au format XBRL**, sans clé :
+  - sociétés américaines (Coca-Cola, JPMorgan Chase, IBM) : SEC EDGAR, API `companyfacts` (rapports 10-K) ;
+  - sociétés européennes (TotalEnergies, Sanofi, Airbus) : filings.xbrl.org, rapports annuels ESEF au format xBRL-JSON (déposés à l'AMF et à l'AFM).
+- **Une table de correspondance par société** (`fundamentals_sources.py`) : chaque société balise ses comptes à sa façon. Pour chaque indicateur, la table dit quels concepts XBRL lire, et les additionne pour la dette. Exemples :
+  - TotalEnergies : chiffre d'affaires hors droits d'accises ;
+  - Sanofi : ventes nettes ;
+  - Airbus : dette sous ses propres concepts.
+
+  Chaque chiffre garde ses concepts et le lien du rapport d'origine.
+- **Exercice publié et précédent** (les comparatifs du même rapport) : croissance sur un an (F-ANA-10). Seuls les faits annuels et sans axe sont lus (ni trimestres, ni ventilations).
+- **Dividende par action tel que publié**, avec sa nature (proposé au titre de l'exercice, versé ou déclaré pendant l'exercice) : les sociétés ne balisent pas la même chose, l'écran le dit.
+- **Ratios au dernier cours** du fil des prix (Redis) : PER, rendement du dividende (F-ANA-06, F-ANA-07). Si les comptes sont dans une autre devise que le cours (TotalEnergies : USD contre EUR), conversion au cours du moment de la paire, renvoyée avec la fiche.
+- **Endettement** (dette nette / capitaux propres, F-ANA-08) ; pour une banque, **levier** (actif / capitaux propres, F-ANA-09).
+- **Pas de ratio au cours pendant un rejeu** : un cours de 2008 rapporté aux comptes de 2025 mélangerait deux époques ; l'écran l'explique.
+- **Paire de devises** : taux directeur et inflation des deux zones (D14), et leurs écarts (F-MAC-02), avec la ligne « À retenir » sur le portage.
+- **Instantané dans la migration 0007** (comptes 2025 et 2024, rapports récupérés le 28/10/2026 à 01:51 UTC) ; `task data:download` puis `task data:import` le remplacent par les derniers rapports (environ 50 Mo de plus à télécharger).
+- **`GET /api/v1/market/instruments/{symbol}/fundamentals`** (permission `market:read`) ; carte « Analyse fondamentale » de la fiche actif (badge « Comptes publiés » ou « Statistique officielle »).
+
+**Options écartées.**
+
+- **Fournisseurs de données financières gratuits** (Alpha Vantage, Financial Modeling Prep…) : clé et compte obligatoires, quotas, conditions de réutilisation restrictives.
+- **Chiffres recopiés à la main** depuis les rapports PDF : pas de mise à jour automatique, risque d'erreur de recopie, provenance moins vérifiable qu'un concept XBRL.
+- **Retraitements d'analyste** (BPA courant, dette locative, placements déduits) : chaque société a les siens. On garde une définition simple, la même pour tous, écrite dans les fiches de formules.
+
+**Limites.**
+
+- Le BPA publié comprend les opérations abandonnées (Sanofi 2025 : cession d'Opella), ce qui gonfle le bénéfice et abaisse le PER.
+- L'endettement calculé peut différer du « gearing » publié par la société (définitions différentes).
+- La table de correspondance est à revoir si une société change ses concepts XBRL : l'import signale alors un indicateur manquant.
 
 ---
 

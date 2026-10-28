@@ -480,7 +480,7 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `instruments` | instruments des 4 classes d'actifs, badge de données | TRD-01, OBJ-02 |
 | `data_sources` | fournisseurs, flux RSS, sources macro : licence et date de récupération | règle d'or 6, ADM-02 |
 | `candles` | bougies M1, M5, H1, D1 par série (LIVE, HISTORICAL, REPLAY) ; W1 et MN1 calculées à partir de D1 (ADR-007 D8) | UI-07, ANA-03 |
-| `fundamentals` | données fondamentales par instrument, source et date | ANA-02 |
+| `company_fundamentals` | comptes annuels des actions (chiffre d'affaires, résultat, BPA dilué, dividende par action et sa nature, dette financière, trésorerie, capitaux propres, actif d'une banque), exercice publié et précédent, concepts XBRL et rapport d'origine ; instantané du 28/10/2026 (migration 0007), mis à jour par `task data:import` (ADR-007 D15) | ANA-02 |
 | `yield_curves` | paramètres Nelson-Siegel par date : courbe de départ, puis historique réel importé (τ commun par devise, ADR-007 D9) | ANA-03, EXT-06, RSK-02 |
 | `engine_settings` | mode actif, vitesse et date de départ du rejeu, version (contrôle des conflits), auteur du dernier changement | ADM-06 |
 | `audit_outbox` | actions d'administration en attente de livraison au journal chaîné de core-api, écrites dans la transaction du changement (0005, ADR-007 D12) | ADM-06, SEC-07 |
@@ -497,10 +497,10 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 erDiagram
     markets ||--|{ instruments : "cote"
     instruments ||--o{ candles : "agrégé en"
-    instruments ||--o{ fundamentals : "décrit par"
+    instruments ||--o{ company_fundamentals : "décrit par"
     instruments ||--o{ simulation_parameters : "simulé avec"
     data_sources ||--o{ candles : "fournit"
-    data_sources ||--o{ fundamentals : "fournit"
+    data_sources ||--o{ company_fundamentals : "fournit"
     data_sources ||--o{ news_articles : "publie"
     data_sources ||--o{ macro_indicators : "publie"
     strategies ||--o{ backtests : "testée par"
@@ -534,7 +534,7 @@ erDiagram
         timestamptz updated_at
     }
     data_sources {
-        text code PK "SIMULATED, SYNTHETIC, YAHOO_FINANCE, US_TREASURY, ECB_YIELD_CURVE, BIS_STATISTICS, OECD_DATA, ECB_DATA…"
+        text code PK "SIMULATED, SYNTHETIC, YAHOO_FINANCE, US_TREASURY, ECB_YIELD_CURVE, BIS_STATISTICS, OECD_DATA, ECB_DATA, SEC_EDGAR, ESEF_FILINGS…"
         text name
         text kind "MODEL, DATASET, PROVIDER, RSS, MACRO"
         text url
@@ -553,13 +553,17 @@ erDiagram
         bigint volume
         text source FK "data_sources.code"
     }
-    fundamentals {
-        uuid id PK
-        uuid instrument_id FK
-        text period
-        jsonb metrics "CA, BPA, PER, coupon, taux directeurs…"
-        uuid source_id FK
-        date as_of
+    company_fundamentals {
+        text symbol PK, FK "instruments.symbol"
+        text metric PK "REVENUE, NET_INCOME, DILUTED_EPS, DIVIDEND_PER_SHARE, FINANCIAL_DEBT, CASH, EQUITY, TOTAL_ASSETS"
+        integer fiscal_year PK
+        date period_end
+        numeric value "montant publié, jamais NaN"
+        text currency "devise de chaque chiffre (TotalEnergies : USD, dividende en EUR)"
+        text dividend_basis "PROPOSED, PAID, DECLARED (dividende seulement)"
+        text concepts "concepts XBRL lus, additionnés"
+        text source FK "SEC_EDGAR, ESEF_FILINGS"
+        text filing_url "rapport annuel d'origine"
     }
     yield_curves {
         text currency PK

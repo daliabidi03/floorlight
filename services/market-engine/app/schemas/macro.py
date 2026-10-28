@@ -56,12 +56,12 @@ class MacroIndicatorsResponse(CamelModel):
 
 def to_macro_indicators_response(overview: MacroOverview) -> MacroIndicatorsResponse:
     return MacroIndicatorsResponse(
-        indicators=[_to_indicator(reading) for reading in overview.readings],
+        indicators=[to_macro_indicator(reading) for reading in overview.readings],
         sources=[to_source_response(source) for source in overview.sources],
     )
 
 
-def _to_indicator(reading: MacroReading) -> MacroIndicatorResponse:
+def to_macro_indicator(reading: MacroReading) -> MacroIndicatorResponse:
     latest = reading.latest
     return MacroIndicatorResponse(
         zone=latest.zone,

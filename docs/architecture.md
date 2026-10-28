@@ -33,6 +33,7 @@ flowchart TB
     provider["Fournisseur de données de marché gratuit<br/>[Système externe]<br/>Cotations en réel différé et historique"]:::external
     rss["Flux d'actualités financières<br/>[Système externe · RSS]"]:::external
     macro["Sources macroéconomiques et bancaires<br/>[Système externe]<br/>BRI, OCDE, BCE (SDMX, sans clé) ; rapports annuels des banques"]:::external
+    filings["Rapports annuels des sociétés<br/>[Système externe]<br/>SEC EDGAR, filings.xbrl.org (XBRL, sans clé)"]:::external
     datasets["Jeux de données et modèles publics<br/>[Système externe]<br/>OpenML freMTPL2, Hugging Face FinBERT"]:::external
     mail["Serveur e-mail<br/>[Système externe · SMTP]<br/>Mailpit en développement"]:::external
 
@@ -45,6 +46,7 @@ flowchart TB
     platform -- "récupère cotations et historique" --> provider
     platform -- "lit titres, sources, dates, liens" --> rss
     platform -- "importe séries et indicateurs" --> macro
+    platform -- "lit les comptes annuels" --> filings
     platform -- "télécharge à l'installation" --> datasets
     platform -- "envoie vérification et réinitialisation" --> mail
 ```

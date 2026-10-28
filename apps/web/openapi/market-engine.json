@@ -2094,6 +2094,225 @@
           }
         ]
       }
+    },
+    "/api/v1/market/instruments/{symbol}/fundamentals": {
+      "get": {
+        "tags": [
+          "Analyse fondamentale"
+        ],
+        "summary": "Fiche fondamentale : comptes et ratios d'une action, macroéconomie d'une paire",
+        "operationId": "getFundamentals",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+              "description": "Symbole, ex. KO",
+              "title": "Symbol"
+            },
+            "description": "Symbole, ex. KO"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FundamentalsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2342,6 +2561,189 @@
         ],
         "title": "CommodityTerms"
       },
+      "CompanyFigureResponse": {
+        "properties": {
+          "metric": {
+            "$ref": "#/components/schemas/FundamentalMetric"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value",
+            "description": "Montant publié (unités, pas millions)",
+            "examples": [
+              "47941000000"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "examples": [
+              "USD"
+            ]
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date",
+            "title": "Periodend",
+            "description": "Clôture de l'exercice"
+          },
+          "previousValue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previousvalue",
+            "description": "Même chiffre, exercice précédent"
+          },
+          "growth": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Growth",
+            "description": "Croissance sur un an, décimale (0.0187 = +1,87 %) ; flux seulement"
+          },
+          "dividendBasis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DividendBasis"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dividende par action : proposé au titre de l'exercice, versé ou déclaré"
+          },
+          "concepts": {
+            "type": "string",
+            "title": "Concepts",
+            "description": "Concepts XBRL lus, additionnés s'il y en a plusieurs"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "Code de la source (voir `sources`)",
+            "examples": [
+              "SEC_EDGAR"
+            ]
+          },
+          "filingUrl": {
+            "type": "string",
+            "title": "Filingurl",
+            "description": "Rapport annuel d'origine"
+          }
+        },
+        "type": "object",
+        "required": [
+          "metric",
+          "value",
+          "currency",
+          "periodEnd",
+          "previousValue",
+          "growth",
+          "dividendBasis",
+          "concepts",
+          "source",
+          "filingUrl"
+        ],
+        "title": "CompanyFigureResponse"
+      },
+      "ConversionResponse": {
+        "properties": {
+          "pairSymbol": {
+            "type": "string",
+            "title": "Pairsymbol",
+            "examples": [
+              "EURUSD"
+            ]
+          },
+          "baseCurrency": {
+            "type": "string",
+            "title": "Basecurrency",
+            "examples": [
+              "EUR"
+            ]
+          },
+          "quoteCurrency": {
+            "type": "string",
+            "title": "Quotecurrency",
+            "examples": [
+              "USD"
+            ]
+          },
+          "rate": {
+            "type": "string",
+            "title": "Rate",
+            "description": "Unités de la devise de cotation pour 1 unité de base"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "pairSymbol",
+          "baseCurrency",
+          "quoteCurrency",
+          "rate",
+          "at"
+        ],
+        "title": "ConversionResponse"
+      },
+      "CurrencyFundamentalsResponse": {
+        "properties": {
+          "base": {
+            "$ref": "#/components/schemas/ZoneFundamentalsResponse",
+            "description": "Zone de la devise de base"
+          },
+          "quote": {
+            "$ref": "#/components/schemas/ZoneFundamentalsResponse",
+            "description": "Zone de la devise de cotation"
+          },
+          "policyRateDifferential": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policyratedifferential",
+            "description": "Taux directeur de la base - celui de la cotation, décimal (0.006 = 0,60 pt)"
+          },
+          "inflationDifferential": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Inflationdifferential",
+            "description": "Inflation de la base - celle de la cotation, décimale"
+          }
+        },
+        "type": "object",
+        "required": [
+          "base",
+          "quote",
+          "policyRateDifferential",
+          "inflationDifferential"
+        ],
+        "title": "CurrencyFundamentalsResponse"
+      },
       "CurrencyPairTerms": {
         "properties": {
           "baseCurrency": {
@@ -2428,6 +2830,16 @@
           "retrievedAt"
         ],
         "title": "DataSourceResponse"
+      },
+      "DividendBasis": {
+        "type": "string",
+        "enum": [
+          "PROPOSED",
+          "PAID",
+          "DECLARED"
+        ],
+        "title": "DividendBasis",
+        "description": "Ce que désigne le dividende par action publié : chaque société balise le sien."
       },
       "EngineSettingsResponse": {
         "properties": {
@@ -2565,6 +2977,64 @@
         ],
         "title": "EngineSettingsUpdate"
       },
+      "EquityFundamentalsResponse": {
+        "properties": {
+          "fiscalYear": {
+            "type": "integer",
+            "title": "Fiscalyear",
+            "examples": [
+              2025
+            ]
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/CompanyFigureResponse"
+            },
+            "type": "array",
+            "title": "Figures",
+            "description": "Chiffres du dernier exercice publié"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceUsedResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cours utilisé pour les ratios"
+          },
+          "conversion": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ConversionResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Paire utilisée quand les comptes ne sont pas dans la devise du cours"
+          },
+          "ratios": {
+            "$ref": "#/components/schemas/EquityRatiosResponse"
+          },
+          "ratiosStatus": {
+            "$ref": "#/components/schemas/RatiosStatus",
+            "description": "COMPUTED, ou pourquoi les ratios au cours manquent : NO_PRICE, NO_CONVERSION, REPLAY (cours d'une autre époque que les comptes)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "fiscalYear",
+          "figures",
+          "price",
+          "conversion",
+          "ratios",
+          "ratiosStatus"
+        ],
+        "title": "EquityFundamentalsResponse"
+      },
       "EquityProfile": {
         "properties": {
           "sector": {
@@ -2580,6 +3050,79 @@
           "sector"
         ],
         "title": "EquityProfile"
+      },
+      "EquityRatiosResponse": {
+        "properties": {
+          "priceEarnings": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Priceearnings",
+            "description": "PER : cours / BPA dilué (F-ANA-06)"
+          },
+          "dividendYield": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Dividendyield",
+            "description": "Rendement du dividende, décimal : dividende par action / cours (F-ANA-07)"
+          },
+          "netDebt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Netdebt",
+            "description": "Dette financière - trésorerie, devise des comptes (F-ANA-08)"
+          },
+          "gearing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gearing",
+            "description": "Dette nette / capitaux propres (F-ANA-08)"
+          },
+          "bankLeverage": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bankleverage",
+            "description": "Banque : total de l'actif / capitaux propres (F-ANA-09)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "priceEarnings",
+          "dividendYield",
+          "netDebt",
+          "gearing",
+          "bankLeverage"
+        ],
+        "title": "EquityRatiosResponse"
       },
       "FieldError": {
         "properties": {
@@ -2612,6 +3155,73 @@
           "A"
         ],
         "title": "Frequency"
+      },
+      "FundamentalMetric": {
+        "type": "string",
+        "enum": [
+          "REVENUE",
+          "NET_INCOME",
+          "DILUTED_EPS",
+          "DIVIDEND_PER_SHARE",
+          "FINANCIAL_DEBT",
+          "CASH",
+          "EQUITY",
+          "TOTAL_ASSETS"
+        ],
+        "title": "FundamentalMetric"
+      },
+      "FundamentalsResponse": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol",
+            "examples": [
+              "KO"
+            ]
+          },
+          "assetClass": {
+            "$ref": "#/components/schemas/AssetClass"
+          },
+          "equity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EquityFundamentalsResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Action : comptes annuels et ratios ; absent sans comptes enregistrés"
+          },
+          "currencyPair": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyFundamentalsResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Paire de devises : macroéconomie des deux zones"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DataSourceResponse"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "Sources citées, avec leur licence et leur date de récupération"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "assetClass",
+          "equity",
+          "currencyPair",
+          "sources"
+        ],
+        "title": "FundamentalsResponse"
       },
       "HealthResponse": {
         "properties": {
@@ -3259,6 +3869,42 @@
         ],
         "title": "MarketStatusResponse"
       },
+      "PriceUsedResponse": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value",
+            "examples": [
+              "70.00"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "examples": [
+              "USD"
+            ]
+          },
+          "source": {
+            "$ref": "#/components/schemas/DataSource",
+            "description": "Mode des données du cours"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At",
+            "description": "Heure de la cotation (UTC)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "currency",
+          "source",
+          "at"
+        ],
+        "title": "PriceUsedResponse"
+      },
       "ProblemDetail": {
         "properties": {
           "type": {
@@ -3297,6 +3943,16 @@
         ],
         "title": "ProblemDetail",
         "description": "Corps d'une réponse d'erreur (RFC 9457)."
+      },
+      "RatiosStatus": {
+        "type": "string",
+        "enum": [
+          "COMPUTED",
+          "NO_PRICE",
+          "NO_CONVERSION",
+          "REPLAY"
+        ],
+        "title": "RatiosStatus"
       },
       "ReplayClockResponse": {
         "properties": {
@@ -3449,6 +4105,48 @@
           "CH"
         ],
         "title": "Zone"
+      },
+      "ZoneFundamentalsResponse": {
+        "properties": {
+          "zone": {
+            "$ref": "#/components/schemas/Zone"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "examples": [
+              "EUR"
+            ]
+          },
+          "policyRate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroIndicatorResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inflation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MacroIndicatorResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "zone",
+          "currency",
+          "policyRate",
+          "inflation"
+        ],
+        "title": "ZoneFundamentalsResponse"
       }
     },
     "securitySchemes": {

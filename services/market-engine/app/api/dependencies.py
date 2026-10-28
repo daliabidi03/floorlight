@@ -16,6 +16,8 @@ from app.services.catalogue_repository import CatalogueRepository
 from app.services.catalogue_service import CatalogueService
 from app.services.data_source_repository import DataSourceRepository
 from app.services.engine_settings_service import EngineSettingsService
+from app.services.fundamentals_repository import FundamentalsRepository
+from app.services.fundamentals_service import FundamentalsService, RedisLatestQuotes
 from app.services.indicator_service import IndicatorService
 from app.services.macro_repository import MacroRepository
 from app.services.macro_service import MacroService
@@ -101,6 +103,19 @@ def get_macro_service(engine: Annotated[Engine, Depends(get_database_engine)]) -
     return MacroService(MacroRepository(engine), DataSourceRepository(engine))
 
 
+def get_fundamentals_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    redis: Annotated[Redis, Depends(get_redis)],
+) -> FundamentalsService:
+    return FundamentalsService(
+        CatalogueRepository(engine),
+        FundamentalsRepository(engine),
+        MacroRepository(engine),
+        DataSourceRepository(engine),
+        RedisLatestQuotes(redis),
+    )
+
+
 AppSettings = Annotated[Settings, Depends(get_app_settings)]
 Database = Annotated[DatabaseProbe, Depends(get_database_probe)]
 Clock = Annotated[Callable[[], datetime], Depends(get_clock)]
@@ -111,3 +126,4 @@ EngineSettingsManager = Annotated[EngineSettingsService, Depends(get_engine_sett
 MarketClock = Annotated[Callable[[], datetime], Depends(get_market_clock)]
 Indicators = Annotated[IndicatorService, Depends(get_indicator_service)]
 Macro = Annotated[MacroService, Depends(get_macro_service)]
+Fundamentals = Annotated[FundamentalsService, Depends(get_fundamentals_service)]

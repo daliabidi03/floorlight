@@ -95,10 +95,33 @@ Plan en 7 tranches verticales (ADR-007).
 - **Web** : carte « Indicateurs macroéconomiques » de la page Marchés : valeur, écart en points (flèche et signe), période, bulle « C'est quoi ? », badge « Statistique officielle », sources et date de récupération, ligne « À retenir » sur les décisions de taux.
 - **Vérifié** sur la plateforme réelle : route par le gateway (200 en 25 ms ; 401 sans jeton ; 403 sans `market:read` en test d'intégration), téléchargement et import réels, écran en thème sombre et clair, à 320 px (tableau qui défile au clavier), cas vide, vraie panne du moteur (message et « Réessayer »), console propre ; 42 parcours réels et 70 parcours d'interface verts.
 
+### Fait — étape 5b-1 : fiche fondamentale des actions et des devises (ANA-02, ADR-007 D15) — 28/10/2026
+
+- **market-engine** :
+  - comptes 2025 et 2024 des 6 actions, lus dans les rapports officiels au format XBRL (SEC EDGAR pour les sociétés américaines, filings.xbrl.org pour les européennes), avec une table de correspondance par société ;
+  - instantané dans la migration 0007, mis à jour par `task data:download` et `task data:import` ;
+  - PER, rendement du dividende, endettement ou levier bancaire au dernier cours, devise convertie au besoin (F-ANA-06 à 10) ;
+  - pour une paire de devises, taux directeurs, inflation et écarts des deux zones (F-MAC-02) ;
+  - route `GET /api/v1/market/instruments/{symbol}/fundamentals`.
+- **Web** : carte « Analyse fondamentale » de la fiche actif :
+  - 4 indicateurs clés et comptes des deux exercices, avec leurs bulles ;
+  - nature du dividende, lien vers le rapport annuel, sources datées ;
+  - explication quand les ratios manquent (rejeu, cours absent) ;
+  - ligne « À retenir ».
+- **Vérifié** sur la plateforme réelle :
+  - route par le gateway : 200 sur les 4 cas, 404 sur un symbole inconnu ;
+  - téléchargement et import réels (80 chiffres) ;
+  - écran en sombre et clair, à 320 px, cas vide, erreur et « Réessayer » ;
+  - console propre ; 43 parcours réels verts.
+
 ### Problèmes rencontrés et corrigés (chacun couvert par un test)
 
 | Problème | Cause | Correction |
 |---|---|---|
+| Import de l'historique réel interrompu (`candles_pkey` en double) pour les 5 matières premières, sur un téléchargement fait le soir (défaut de la tranche 3) | sur le CME, Yahoo ajoute après la réouverture du soir (17:00 à Chicago) la séance en cours, horodatée à l'heure du téléchargement ; le lecteur la datait du jour civil, comme la bougie de la veille | chaque bougie est datée de la journée de bourse de sa place, avec la même règle que les bougies en direct (F-MKT-11) ; test écrit avant la correction avec les deux horodatages réels (`test_the_evening_session_of_a_cme_contract_belongs_to_the_next_trading_day`) ; nouvel import réel : mêmes nombres de jours et mêmes corrections qu'avant |
+| Écart négatif arrondi vers zéro : -1,375 point affiché « -1,37 pt » dans le tableau, « 1,38 pt » dans la phrase « À retenir » (défaut de la tranche 5a) | `Math.round` arrondit les moitiés vers +∞ | arrondi de la valeur absolue, signe remis ensuite (moitié éloignée de zéro dans les deux sens) ; test écrit avant la correction (`macro.test.ts`) |
+| Comptes européens : le rapport 2024 lu au lieu du rapport 2025 (TotalEnergies, Sanofi ; avant le commit) | la liste des dépôts ESEF, sans tri, rend les plus anciens d'abord | liste triée du plus récent au plus ancien, puis la période la plus récente (`test_company_reports_come_from_the_sec_and_from_the_latest_esef_filing`) |
+| Fiche de TotalEnergies : « BPA et dividende ramenés en EUR », alors que le dividende est déjà publié en EUR (avant le commit, vu à l'écran) | phrase fixe | seuls les chiffres publiés dans une autre devise sont nommés (`conversionSentence`, test) |
 | Import macroéconomique : une valeur `NaN` enregistrée (inflation américaine d'octobre 2025, non publiée ; défaut de la tranche 5a, vu avant le commit sur les vraies données) | la BRI écrit « NaN » pour une observation manquante, et `float("NaN")` l'accepte | observation ignorée à la lecture, et refusée par la table (`CHECK`) ; test écrit avant la correction (`test_a_missing_observation_written_nan_is_skipped`) |
 | Page Marchés plus large que l'écran à 390 et 320 px (+419 px) une fois le tableau macroéconomique chargé (tranche 5a, avant le commit) | les textes pour lecteurs d'écran (`sr-only`, en position absolue) n'avaient pas d'ancêtre positionné : ils sortaient de la zone qui défile | zone qui défile positionnée (`relative`) ; le test de mise en page attend désormais le tableau avant de mesurer (il passait avant son chargement) ; échec reproduit puis corrigé |
 | Taux macroéconomiques d'abord enregistrés en pourcentage (3.875), contrairement à la convention des taux décimaux (`docs/formules.md`) | lecture directe des fichiers, publiés en % | conversion à la lecture (F-MAC-01) ; base de développement convertie sur place, sans suppression ; pourcentages et points seulement à l'écran |

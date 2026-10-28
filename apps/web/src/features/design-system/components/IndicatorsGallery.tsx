@@ -57,6 +57,7 @@ export function IndicatorsGallery() {
         <DataBadge kind="historical" />
         <DataBadge kind="computed" />
         <DataBadge kind="official" />
+        <DataBadge kind="reported" />
         <span className="flex items-center gap-1 text-sm">
           Sharpe
           <InfoBubble

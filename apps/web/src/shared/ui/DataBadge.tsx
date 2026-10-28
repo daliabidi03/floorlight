@@ -2,6 +2,7 @@ import {
   Calculator,
   Clock,
   Database,
+  FileText,
   FlaskConical,
   History,
   Landmark,
@@ -9,7 +10,14 @@ import {
 } from "lucide-react";
 
 export type DataKind =
-  "simulated" | "synthetic" | "replay" | "real-delayed" | "historical" | "computed" | "official";
+  | "simulated"
+  | "synthetic"
+  | "replay"
+  | "real-delayed"
+  | "historical"
+  | "computed"
+  | "official"
+  | "reported";
 
 const LABELS: Record<DataKind, { label: string; title: string; Icon: typeof Clock }> = {
   simulated: {
@@ -47,6 +55,12 @@ const LABELS: Record<DataKind, { label: string; title: string; Icon: typeof Cloc
     title:
       "Chiffre publié par une banque centrale ou un organisme international ; la source et la date de récupération sont citées.",
     Icon: Landmark,
+  },
+  reported: {
+    label: "Comptes publiés",
+    title:
+      "Chiffres des rapports annuels déposés par la société auprès de son régulateur ; le rapport est cité.",
+    Icon: FileText,
   },
 };
 

@@ -7,14 +7,19 @@ import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useInstrumentSheet } from "../hooks/useInstrumentSheet";
+import { hasFundamentals } from "../utils/fundamentals";
 import { ASSET_CLASS_LABELS } from "../utils/labels";
 import { InstrumentChartCard } from "./InstrumentChartCard";
+import { InstrumentFundamentalsCard } from "./InstrumentFundamentalsCard";
 import { InstrumentQuoteCard } from "./InstrumentQuoteCard";
 import { InstrumentTermsCard } from "./InstrumentTermsCard";
 import { SessionStateBadge } from "./SessionStateBadge";
 import { TradingHoursCard } from "./TradingHoursCard";
 
-/** Fiche actif (UI-07, ANA-01, ANA-02) : identité de l'instrument et horaires de sa place. */
+/**
+ * Fiche actif (UI-07, ANA-01, ANA-02) : identité de l'instrument, graphique, analyse
+ * fondamentale et horaires de sa place.
+ */
 export function InstrumentPage() {
   const { symbol = "" } = useParams();
   const sheet = useInstrumentSheet(symbol);
@@ -70,6 +75,9 @@ export function InstrumentPage() {
           </header>
           <InstrumentQuoteCard instrument={sheet.instrument} />
           <InstrumentChartCard instrument={sheet.instrument} />
+          {hasFundamentals(sheet.instrument) && (
+            <InstrumentFundamentalsCard instrument={sheet.instrument} />
+          )}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <InstrumentTermsCard instrument={sheet.instrument} />
             <TradingHoursCard market={sheet.instrument.market} />

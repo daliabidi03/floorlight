@@ -14,6 +14,7 @@ from app.api import (
     candles,
     catalogue,
     engine_settings,
+    fundamentals,
     health,
     indicators,
     macro,
@@ -34,3 +35,4 @@ protected_router.include_router(candles.router)
 protected_router.include_router(engine_settings.router)
 protected_router.include_router(indicators.router)
 protected_router.include_router(macro.router)
+protected_router.include_router(fundamentals.router)

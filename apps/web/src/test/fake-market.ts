@@ -5,6 +5,8 @@ import type {
   DataSourceResponse,
   EngineSettingsResponse,
   EngineSettingsUpdate,
+  EquityFundamentalsResponse,
+  FundamentalsResponse,
   IndicatorResponse,
   IndicatorsResponse,
   InstrumentDetail,
@@ -116,6 +118,8 @@ export function marketHandlers(
   };
   for (const detail of details) {
     handlers[`GET /api/v1/market/instruments/${detail.symbol}`] = () => jsonResponse(200, detail);
+    handlers[`GET /api/v1/market/instruments/${detail.symbol}/fundamentals`] = () =>
+      jsonResponse(200, fakeFundamentals(detail));
   }
   return handlers;
 }
@@ -501,3 +505,106 @@ export const FAKE_MACRO_RESPONSE: MacroIndicatorsResponse = {
   indicators: FAKE_MACRO_INDICATORS,
   sources: MACRO_SOURCES,
 };
+
+const SEC_SOURCE: DataSourceResponse = {
+  code: "SEC_EDGAR",
+  name: "U.S. Securities and Exchange Commission, EDGAR : comptes XBRL des rapports annuels 10-K",
+  url: "https://www.sec.gov/search-filings",
+  licence:
+    "Informations publiques de la SEC : copie et diffusion libres, en citant la SEC comme source",
+  retrievedAt: "2026-10-28T01:51:18Z",
+};
+
+const KO_10K = "https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/";
+
+type FigureRow = [
+  EquityFundamentalsResponse["figures"][number]["metric"],
+  string,
+  string,
+  string | null,
+];
+
+/** Comptes 2025 et 2024 de Coca-Cola (migration 0007), au cours simulé de 70,00 USD. */
+const KO_FIGURES: FigureRow[] = [
+  ["REVENUE", "47941000000", "47061000000", "0.0187"],
+  ["NET_INCOME", "13107000000", "10631000000", "0.2329"],
+  ["DILUTED_EPS", "3.04", "2.46", "0.2358"],
+  ["DIVIDEND_PER_SHARE", "2.04", "1.94", "0.0515"],
+  ["FINANCIAL_DEBT", "45492000000", "44522000000", null],
+  ["CASH", "10270000000", "10828000000", null],
+  ["EQUITY", "32169000000", "24856000000", null],
+];
+
+export const KO_EQUITY_FUNDAMENTALS: EquityFundamentalsResponse = {
+  fiscalYear: 2025,
+  figures: KO_FIGURES.map(([metric, value, previousValue, growth]) => ({
+    metric,
+    value,
+    currency: "USD",
+    periodEnd: "2025-12-31",
+    previousValue,
+    growth,
+    dividendBasis: metric === "DIVIDEND_PER_SHARE" ? "PAID" : null,
+    concepts: "us-gaap:Revenues",
+    source: "SEC_EDGAR",
+    filingUrl: KO_10K,
+  })),
+  price: { value: "70.00", currency: "USD", source: "SIMULATED", at: "2026-10-27T14:00:00Z" },
+  conversion: null,
+  ratios: {
+    priceEarnings: "23.0263",
+    dividendYield: "0.0291",
+    netDebt: "35222000000",
+    gearing: "1.0949",
+    bankLeverage: null,
+  },
+  ratiosStatus: "COMPUTED",
+};
+
+/** Fiche fondamentale d'un instrument du faux catalogue : Coca-Cola, ou une paire de devises. */
+export function fakeFundamentals(detail: InstrumentDetail): FundamentalsResponse {
+  const empty: FundamentalsResponse = {
+    symbol: detail.symbol,
+    assetClass: detail.assetClass,
+    equity: null,
+    currencyPair: null,
+    sources: [],
+  };
+  if (detail.assetClass === "EQUITY" && detail.symbol === "KO") {
+    return { ...empty, equity: KO_EQUITY_FUNDAMENTALS, sources: [SEC_SOURCE, SIMULATED_SOURCE] };
+  }
+  const pair = detail.currencyPair;
+  if (pair === null) {
+    return empty;
+  }
+  const zoneOf = (currency: string) =>
+    FAKE_MACRO_INDICATORS.find((indicator) => indicator.currency === currency)?.zone ?? "US";
+  const zoneSheet = (currency: string) => ({
+    zone: zoneOf(currency),
+    currency,
+    policyRate:
+      FAKE_MACRO_INDICATORS.find((i) => i.currency === currency && i.kind === "POLICY_RATE") ??
+      null,
+    inflation:
+      FAKE_MACRO_INDICATORS.find((i) => i.currency === currency && i.kind === "INFLATION") ?? null,
+  });
+  const base = zoneSheet(pair.baseCurrency);
+  const quote = zoneSheet(pair.quoteCurrency);
+  const differential = (kind: "policyRate" | "inflation") => {
+    const first = base[kind];
+    const second = quote[kind];
+    return first === null || second === null
+      ? null
+      : Math.round((first.latest.value - second.latest.value) * 1e8) / 1e8;
+  };
+  return {
+    ...empty,
+    currencyPair: {
+      base,
+      quote,
+      policyRateDifferential: differential("policyRate"),
+      inflationDifferential: differential("inflation"),
+    },
+    sources: MACRO_SOURCES.filter((source) => source.code === "BIS_STATISTICS"),
+  };
+}

@@ -1,4 +1,4 @@
-# Historique de marché réel (ANA-03) et indicateurs macroéconomiques (UI-06)
+# Historique de marché réel (ANA-03), indicateurs macroéconomiques (UI-06) et comptes annuels (ANA-02)
 
 Fichiers bruts téléchargés par `task data:download`, puis importés par `task data:import` (plateforme démarrée). **Ils ne sont jamais versionnés** (`.gitignore`) : chaque poste les télécharge lui-même. Décision : [ADR-007 D9](../../../docs/decisions/ADR-007-marches-et-donnees.md).
 
@@ -16,6 +16,8 @@ Sans ces fichiers, la plateforme fonctionne avec un **historique synthétique** 
 | `macro/oecd-unemployment.csv` | OCDE, `DF_IALFS_UNE_M` | taux de chômage corrigé des variations saisonnières (États-Unis, Royaume-Uni, Japon : mensuel ; Suisse : trimestriel), en % | accès ouvert de l'OCDE, licence **CC BY 4.0** par défaut depuis le 01/07/2024 : citation de la source |
 | `macro/oecd-gdp-growth.csv` | OCDE, `DF_QNA_EXPENDITURE_GROWTH_OECD` (mesure `GY`) | croissance du PIB en volume sur un an, trimestrielle, 4 pays, en % | idem |
 | `macro/ecb-unemployment.csv` · `macro/ecb-gdp-growth.csv` | BCE, séries `LFSI` et `MNA` | chômage mensuel et croissance du PIB trimestrielle de la zone euro, en % | réutilisation libre **avec mention de la source** (politique de la BCE) |
+| `fundamentals/sec-<SYMBOLE>.json` | SEC EDGAR, API `companyfacts` (Coca-Cola, JPMorgan Chase, IBM) | tous les chiffres XBRL des rapports déposés à la SEC (10-K, 10-Q) | informations publiques de la SEC : copie et diffusion libres, **en citant la SEC** ; au plus 10 requêtes par seconde |
+| `fundamentals/esef-<SYMBOLE>.json` · `fundamentals/esef-<SYMBOLE>-filings.json` | filings.xbrl.org (XBRL International) : dernier rapport ESEF de TotalEnergies, Sanofi, Airbus, et la liste de leurs dépôts | rapport financier annuel au format xBRL-JSON | « aucune restriction » d'utilisation des données selon filings.xbrl.org ; rapports publics déposés à l'AMF et à l'AFM |
 | `manifest.json` | — | date de récupération, adresse, taille et empreinte SHA-256 de chaque fichier | — |
 
 Les dates de récupération sont enregistrées dans la table `market.data_sources` et affichées à côté de chaque graphique et du tableau macroéconomique.
@@ -26,7 +28,7 @@ Colonne `history_symbol` de `market.instruments` : `KO`, `JPM`, `IBM` ; `TTE.PA`
 
 ## Transformations à l'import
 
-1. **Dates** : chaque bougie est datée de sa journée de bourse, dans le fuseau de la place (`exchangeTimezoneName`). La bougie du jour du téléchargement est écartée : la journée n'était pas finie.
+1. **Dates** : chaque bougie est datée de sa journée de bourse, dans le fuseau de la place (voir le point 11). La bougie du jour du téléchargement est écartée : la journée n'était pas finie.
 2. **Arrondi** : prix arrondis au pas de cotation de l'instrument (F-MKT-09) ; le plus haut et le plus bas encadrent toujours l'ouverture et la clôture.
 3. **Actions** : cours ajustés des divisions d'actions (*splits*), pas des dividendes (valeurs `close` de Yahoo).
 4. **Matières premières** : contrat à terme le plus proche, sans correction des changements d'échéance. Les valeurs réelles extrêmes sont gardées, dont le pétrole à **-37,63 USD le 20/04/2020**.
@@ -38,12 +40,14 @@ Colonne `history_symbol` de `market.instruments` : `KO`, `JPM`, `IBM` ; `TTE.PA`
 7. **Obligations** : prix de chaque émission calculé sur la courbe réelle du jour, plus son écart de crédit (F-MKT-06), source « Prix calculé sur la courbe des taux réelle ».
 8. **Corrélations** : estimées sur les 2 dernières années de rendements journaliers (F-MKT-13), enregistrées dans `market.correlation_matrices`, utilisées par le mode Simulé à son redémarrage.
 9. **Indicateurs macroéconomiques** (ADR-007 D14) : pourcentages convertis en taux décimaux (3,875 → 0.03875, F-MAC-01) ; pour l'OCDE, seule la fréquence la plus fine de chaque pays est gardée ; une observation manquante (« NaN », ex. inflation américaine d'octobre 2025, non publiée) est ignorée. Enregistrés dans `market.macro_indicators` ; chaque fichier remplace les séries qu'il contient. Sans ces fichiers, l'écran affiche l'instantané du 28/10/2026 (migration 0006).
+10. **Comptes annuels** (ADR-007 D15) : pour chaque société, les concepts XBRL de sa table de correspondance (`fundamentals_sources.py`), additionnés pour la dette ; exercice publié et précédent ; seuls les faits annuels et sans axe sont lus. Enregistrés dans `market.company_fundamentals` ; chaque rapport remplace les chiffres de sa société. Sans ces fichiers, l'écran affiche l'instantané du 28/10/2026 (migration 0007).
+11. **Journée de bourse** : chaque bougie est datée de la journée de bourse de sa place (F-MKT-11). Sur le CME, la séance du soir que Yahoo ajoute après la réouverture (17:00 à Chicago) compte pour le lendemain, puis est écartée avec la journée du téléchargement.
 
 ## Reproduire
 
 ```bash
 task up              # la plateforme doit tourner (base de données)
-task data:download   # ~40 s, ~17 Mo (dont ~1,4 Mo de séries macroéconomiques)
+task data:download   # ~60 s, ~67 Mo (dont ~1,4 Mo de séries macroéconomiques et ~51 Mo de rapports annuels)
 task data:import     # ~10 s, puis redémarrage du fil des prix (≈ 3 700 chiffres macroéconomiques)
 ```
 

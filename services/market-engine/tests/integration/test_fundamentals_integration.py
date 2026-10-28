@@ -1,0 +1,255 @@
+"""Fiche fondamentale sur une vraie base et un vrai Redis : instantané, ratios au cours, import."""
+
+import json
+import shutil
+from collections.abc import Callable, Iterator
+from datetime import UTC, datetime
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from redis import Redis
+from sqlalchemy import Engine, text
+
+from app.domain.quote import DataSource, Quote, SessionStatistics
+from app.services.fundamentals_import import import_fundamentals
+from app.services.quote_channels import latest_quote_key
+
+AuthorizationHeader = Callable[..., dict[str, str]]
+FIXTURES = Path(__file__).parents[1] / "fixtures" / "fundamentals"
+SNAPSHOT_RETRIEVED_AT = "2026-10-28T01:51:18Z"
+QUOTE_TIME = datetime(2026, 10, 27, 14, tzinfo=UTC)
+
+
+def route(symbol: str) -> str:
+    return f"/api/v1/market/instruments/{symbol}/fundamentals"
+
+
+def publish(
+    redis: Redis, symbol: str, price: str, source: DataSource = DataSource.SIMULATED
+) -> None:
+    """Dernière cotation, comme le fil des prix l'enregistre."""
+    amount = Decimal(price)
+    quote = Quote(
+        symbol=symbol,
+        price=amount,
+        session=SessionStatistics(amount, amount, amount, amount, 0),
+        sequence=1,
+        generated_at=QUOTE_TIME,
+        source=source,
+    )
+    redis.set(latest_quote_key(symbol), json.dumps(quote.to_message()))
+
+
+def figures_by_metric(body: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Les chiffres de la réponse JSON, par indicateur."""
+    return {figure["metric"]: figure for figure in body["equity"]["figures"]}
+
+
+@pytest.fixture
+def quotes(redis_client: Redis) -> Redis:
+    """Redis vidé avant chaque test : aucune cotation tant que le test n'en publie pas."""
+    return redis_client
+
+
+def test_coca_cola_accounts_and_ratios_at_the_current_price(
+    api: TestClient, authorization: AuthorizationHeader, quotes: Redis
+) -> None:
+    publish(quotes, "KO", "70.00")
+
+    response = api.get(route("KO"), headers=authorization())
+
+    assert response.status_code == 200
+    body = response.json()
+    equity = body["equity"]
+    assert body["assetClass"] == "EQUITY"
+    assert equity["fiscalYear"] == 2025
+    revenue = figures_by_metric(body)["REVENUE"]
+    assert Decimal(revenue["value"]) == Decimal(47941000000)
+    assert Decimal(revenue["previousValue"]) == Decimal(47061000000)
+    assert revenue["growth"] == "0.0187"
+    assert revenue["filingUrl"].startswith("https://www.sec.gov/Archives/edgar/data/21344/")
+    assert figures_by_metric(body)["DIVIDEND_PER_SHARE"]["dividendBasis"] == "PAID"
+    # 70 / 3,04 = 23,0263 ; 2,04 / 70 = 2,91 % ; (45 492 - 10 270) / 32 169 = 109,49 %
+    assert equity["ratios"]["priceEarnings"] == "23.0263"
+    assert equity["ratios"]["dividendYield"] == "0.0291"
+    assert Decimal(equity["ratios"]["netDebt"]) == Decimal(35222000000)
+    assert equity["ratios"]["gearing"] == "1.0949"
+    assert equity["ratiosStatus"] == "COMPUTED"
+    assert equity["price"] == {
+        "value": "70.00",
+        "currency": "USD",
+        "source": "SIMULATED",
+        "at": "2026-10-27T14:00:00Z",
+    }
+    sources = {source["code"]: source for source in body["sources"]}
+    assert set(sources) == {"SEC_EDGAR", "SIMULATED"}
+    assert sources["SEC_EDGAR"]["retrievedAt"] == SNAPSHOT_RETRIEVED_AT
+
+
+def test_earnings_in_dollars_are_converted_at_the_current_euro_dollar_rate(
+    api: TestClient, authorization: AuthorizationHeader, quotes: Redis
+) -> None:
+    publish(quotes, "TTE", "55.00")
+    publish(quotes, "EURUSD", "1.1650")
+
+    equity = api.get(route("TTE"), headers=authorization()).json()["equity"]
+
+    # BPA 5,78 USD / 1,1650 = 4,961 373 EUR ; 55 / 4,961 373 = 11,0856 ; dividende 3,40 EUR
+    assert equity["ratios"]["priceEarnings"] == "11.0856"
+    assert equity["ratios"]["dividendYield"] == "0.0618"
+    assert equity["conversion"] == {
+        "pairSymbol": "EURUSD",
+        "baseCurrency": "EUR",
+        "quoteCurrency": "USD",
+        "rate": "1.1650",
+        "at": "2026-10-27T14:00:00Z",
+    }
+
+
+def test_without_the_currency_pair_price_the_ratios_wait(
+    api: TestClient, authorization: AuthorizationHeader, quotes: Redis
+) -> None:
+    publish(quotes, "TTE", "55.00")
+
+    equity = api.get(route("TTE"), headers=authorization()).json()["equity"]
+
+    assert equity["ratiosStatus"] == "NO_CONVERSION"
+    assert equity["ratios"]["priceEarnings"] is None
+    # L'endettement ne dépend pas du cours : (61 033 - 26 202) / 114 883 = 30,32 %
+    assert equity["ratios"]["gearing"] == "0.3032"
+
+
+def test_without_a_price_only_balance_sheet_ratios_are_given(
+    api: TestClient, authorization: AuthorizationHeader, quotes: Redis
+) -> None:
+    equity = api.get(route("KO"), headers=authorization()).json()["equity"]
+
+    assert equity["ratiosStatus"] == "NO_PRICE"
+    assert equity["price"] is None
+    assert equity["ratios"]["priceEarnings"] is None
+    assert equity["ratios"]["gearing"] == "1.0949"
+
+
+def test_a_replayed_price_is_not_compared_with_this_year_accounts(
+    api: TestClient, authorization: AuthorizationHeader, quotes: Redis
+) -> None:
+    publish(quotes, "KO", "42.10", DataSource.HISTORICAL_REPLAY)
+
+    equity = api.get(route("KO"), headers=authorization()).json()["equity"]
+
+    assert equity["ratiosStatus"] == "REPLAY"
+    assert equity["price"]["source"] == "HISTORICAL_REPLAY"
+    assert equity["ratios"]["priceEarnings"] is None
+
+
+def test_a_bank_is_read_through_its_leverage(
+    api: TestClient, authorization: AuthorizationHeader, quotes: Redis
+) -> None:
+    publish(quotes, "JPM", "300.00")
+
+    equity = api.get(route("JPM"), headers=authorization()).json()["equity"]
+
+    assert equity["ratios"]["bankLeverage"] == "12.2087"
+    assert equity["ratios"]["gearing"] is None
+    assert figures_by_metric({"equity": equity})["DIVIDEND_PER_SHARE"]["dividendBasis"] == (
+        "DECLARED"
+    )
+
+
+def test_a_currency_pair_compares_the_two_zones(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    body = api.get(route("EURUSD"), headers=authorization()).json()
+
+    pair = body["currencyPair"]
+    assert body["equity"] is None
+    assert (pair["base"]["zone"], pair["quote"]["zone"]) == ("EA", "US")
+    assert pair["base"]["policyRate"]["latest"]["value"] == 0.025
+    assert pair["quote"]["inflation"]["latest"]["value"] == 0.03396548
+    # 2,50 % - 3,875 % = -1,375 point ; 3,248577 % - 3,396548 % = -0,147971 point
+    assert pair["policyRateDifferential"] == -0.01375
+    assert pair["inflationDifferential"] == -0.00147971
+    assert {source["code"] for source in body["sources"]} == {"BIS_STATISTICS"}
+
+
+def test_a_bond_has_no_equity_nor_currency_section_yet(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    body = api.get(route("UST-2035"), headers=authorization()).json()
+
+    assert body["assetClass"] == "BOND"
+    assert (body["equity"], body["currencyPair"]) == (None, None)
+
+
+def test_an_unknown_symbol_is_not_found(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    response = api.get(route("ZZZ"), headers=authorization())
+
+    assert response.status_code == 404
+    assert response.json()["code"] == "INSTRUMENT_NOT_FOUND"
+
+
+def test_reading_the_sheet_requires_the_market_permission(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    assert api.get(route("KO"), headers=authorization("portfolio:manage")).status_code == 403
+
+
+@pytest.fixture
+def restore_fundamentals(database_engine: Engine) -> Iterator[None]:
+    """La base est partagée par tous les tests : l'instantané est remis après un import."""
+    with database_engine.connect() as connection:
+        rows = connection.execute(text("SELECT * FROM company_fundamentals")).mappings().all()
+        dates = connection.execute(
+            text(
+                "SELECT code, retrieved_at FROM data_sources "
+                "WHERE code IN ('SEC_EDGAR', 'ESEF_FILINGS')"
+            )
+        ).all()
+    yield
+    with database_engine.begin() as connection:
+        connection.execute(text("DELETE FROM company_fundamentals"))
+        connection.execute(
+            text(
+                """
+                INSERT INTO company_fundamentals (symbol, metric, fiscal_year, period_end, value,
+                    currency, dividend_basis, concepts, source, filing_url)
+                VALUES (:symbol, :metric, :fiscal_year, :period_end, :value, :currency,
+                    :dividend_basis, :concepts, :source, :filing_url)
+                """
+            ),
+            [dict(row) for row in rows],
+        )
+        for code, retrieved_at in dates:
+            connection.execute(
+                text("UPDATE data_sources SET retrieved_at = :at WHERE code = :code"),
+                {"at": retrieved_at, "code": code},
+            )
+
+
+@pytest.mark.usefixtures("restore_fundamentals")
+def test_importing_the_retrieved_reports_gives_the_snapshot_back(
+    database_engine: Engine, tmp_path: Path
+) -> None:
+    def stored() -> list[tuple[object, ...]]:
+        with database_engine.connect() as connection:
+            return [
+                tuple(row)
+                for row in connection.execute(
+                    text("SELECT * FROM company_fundamentals ORDER BY symbol, metric, fiscal_year")
+                )
+            ]
+
+    snapshot = stored()
+    shutil.copytree(FIXTURES, tmp_path, dirs_exist_ok=True)
+
+    report = import_fundamentals(database_engine, tmp_path, datetime(2026, 10, 28, 2, tzinfo=UTC))
+
+    # Les extraits des rapports du 28/10/2026 : l'import redonne exactement la migration 0007
+    assert stored() == snapshot
+    assert report.figures == {"KO": 14, "JPM": 12, "IBM": 14, "TTE": 13, "SAN": 14, "AIR": 13}
+    assert report.missing == []

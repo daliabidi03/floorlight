@@ -1,0 +1,323 @@
+"""Fiche fondamentale d'un instrument (ANA-02, ADR-007 D15).
+
+- Action : comptes du dernier exercice publié, croissance sur un an, et ratios au dernier cours
+  (PER, rendement du dividende, endettement ; levier pour une banque), devise convertie au cours
+  du moment quand les comptes ne sont pas publiés dans la devise de cotation.
+- Paire de devises : taux directeur et inflation des deux zones, et leurs écarts (UI-06).
+
+Les ratios ne sont pas calculés pendant un rejeu : un cours de 2008 rapporté aux comptes de 2025
+mélangerait deux époques.
+"""
+
+import json
+from dataclasses import dataclass
+from datetime import datetime
+from decimal import Decimal
+from enum import StrEnum
+from typing import Protocol
+
+from redis import Redis
+
+from app.domain.fundamentals import (
+    CompanyFigure,
+    FundamentalMetric,
+    FxRate,
+    bank_leverage,
+    convert,
+    dividend_yield,
+    gearing,
+    net_debt,
+    price_earnings_ratio,
+    simple_growth,
+)
+from app.domain.instrument import AssetClass, Instrument
+from app.domain.macro import RATE_DECIMALS, MacroIndicatorKind, MacroReading, Zone, latest_readings
+from app.domain.quote import DataSource as QuoteSource
+from app.domain.quote import Quote, quote_from_message
+from app.services.catalogue_repository import CatalogueRepository
+from app.services.data_source_repository import DataSource, DataSourceRepository
+from app.services.errors import InstrumentNotFoundError
+from app.services.fundamentals_repository import FundamentalsRepository
+from app.services.macro_repository import MacroRepository
+from app.services.macro_service import FIGURES_PER_INDICATOR
+from app.services.quote_channels import latest_quote_key
+
+Metric = FundamentalMetric
+# Indicateurs dont la croissance sur un an se lit (les flux de l'exercice)
+GROWTH_METRICS = (
+    Metric.REVENUE,
+    Metric.NET_INCOME,
+    Metric.DILUTED_EPS,
+    Metric.DIVIDEND_PER_SHARE,
+)
+ZONE_OF_CURRENCY = {"USD": Zone.US, "EUR": Zone.EUROZONE, "GBP": Zone.UNITED_KINGDOM}
+ZONE_OF_CURRENCY |= {"JPY": Zone.JAPAN, "CHF": Zone.SWITZERLAND}
+
+
+class RatiosStatus(StrEnum):
+    COMPUTED = "COMPUTED"
+    NO_PRICE = "NO_PRICE"  # aucun cours publié pour l'instant
+    NO_CONVERSION = "NO_CONVERSION"  # aucun cours de la paire de devises nécessaire
+    REPLAY = "REPLAY"  # cours rejoué : d'une autre époque que les comptes
+
+
+class LatestQuotes(Protocol):
+    def latest(self, symbol: str) -> Quote | None: ...
+
+
+class RedisLatestQuotes:
+    """Dernière cotation publiée par le fil des prix (clé `quote:latest:<SYMBOLE>`)."""
+
+    def __init__(self, redis: Redis) -> None:
+        self.redis = redis
+
+    def latest(self, symbol: str) -> Quote | None:
+        message = self.redis.get(latest_quote_key(symbol))
+        if message is None:
+            return None
+        return quote_from_message(json.loads(message))
+
+
+@dataclass(frozen=True, slots=True)
+class FigureLine:
+    """Un chiffre de l'exercice, avec celui de l'exercice précédent et la croissance."""
+
+    figure: CompanyFigure
+    previous: CompanyFigure | None
+    growth: Decimal | None
+
+
+@dataclass(frozen=True, slots=True)
+class PriceUsed:
+    value: Decimal
+    currency: str
+    source: QuoteSource
+    at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class Conversion:
+    pair_symbol: str
+    rate: FxRate
+    at: datetime
+
+
+@dataclass(frozen=True, slots=True)
+class EquityRatios:
+    price_earnings: Decimal | None = None
+    dividend_yield: Decimal | None = None
+    net_debt: Decimal | None = None
+    gearing: Decimal | None = None
+    bank_leverage: Decimal | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class EquitySheet:
+    fiscal_year: int
+    lines: list[FigureLine]
+    price: PriceUsed | None
+    conversion: Conversion | None
+    ratios: EquityRatios
+    ratios_status: RatiosStatus
+
+
+@dataclass(frozen=True, slots=True)
+class ZoneSheet:
+    zone: Zone
+    currency: str
+    policy_rate: MacroReading | None
+    inflation: MacroReading | None
+
+
+@dataclass(frozen=True, slots=True)
+class CurrencySheet:
+    base: ZoneSheet
+    quote: ZoneSheet
+    policy_rate_differential: float | None
+    inflation_differential: float | None
+
+
+@dataclass(frozen=True, slots=True)
+class FundamentalsSheet:
+    instrument: Instrument
+    equity: EquitySheet | None
+    currency: CurrencySheet | None
+    sources: list[DataSource]
+
+
+class FundamentalsService:
+    def __init__(
+        self,
+        catalogue: CatalogueRepository,
+        fundamentals: FundamentalsRepository,
+        macro: MacroRepository,
+        sources: DataSourceRepository,
+        quotes: LatestQuotes,
+    ) -> None:
+        self.catalogue = catalogue
+        self.fundamentals = fundamentals
+        self.macro = macro
+        self.sources = sources
+        self.quotes = quotes
+
+    def sheet(self, symbol: str) -> FundamentalsSheet:
+        instrument = self.catalogue.find_instrument(symbol)
+        if instrument is None:
+            raise InstrumentNotFoundError(symbol)
+        if instrument.asset_class is AssetClass.EQUITY:
+            equity = self._equity(instrument)
+            cited = set() if equity is None else {line.figure.source for line in equity.lines}
+            if equity is not None and equity.price is not None:
+                cited.add(equity.price.source.value)
+            return FundamentalsSheet(instrument, equity, None, self.sources.find_all(cited))
+        if instrument.asset_class is AssetClass.FOREX:
+            currency = self._currency(instrument)
+            cited = {
+                reading.latest.source
+                for zone in (currency.base, currency.quote)
+                for reading in (zone.policy_rate, zone.inflation)
+                if reading is not None
+            }
+            return FundamentalsSheet(instrument, None, currency, self.sources.find_all(cited))
+        return FundamentalsSheet(instrument, None, None, [])
+
+    def _equity(self, instrument: Instrument) -> EquitySheet | None:
+        figures = self.fundamentals.figures_of(instrument.symbol)
+        if not figures:
+            return None
+        fiscal_year = max(figure.fiscal_year for figure in figures)
+        latest = {f.metric: f for f in figures if f.fiscal_year == fiscal_year}
+        previous = {f.metric: f for f in figures if f.fiscal_year == fiscal_year - 1}
+        lines = [
+            FigureLine(
+                figure,
+                previous.get(metric),
+                _growth(figure, previous.get(metric)) if metric in GROWTH_METRICS else None,
+            )
+            for metric, figure in sorted(
+                latest.items(), key=lambda item: list(Metric).index(item[0])
+            )
+        ]
+        balance_ratios = _balance_ratios(latest)
+        quote = self.quotes.latest(instrument.symbol)
+        if quote is None:
+            return EquitySheet(
+                fiscal_year, lines, None, None, balance_ratios, RatiosStatus.NO_PRICE
+            )
+        price = PriceUsed(quote.price, instrument.currency, quote.source, quote.generated_at)
+        if quote.source is QuoteSource.HISTORICAL_REPLAY:
+            return EquitySheet(fiscal_year, lines, price, None, balance_ratios, RatiosStatus.REPLAY)
+        conversion = None
+        reported = _foreign_currency(latest, instrument.currency)
+        if reported is not None:
+            conversion = self._conversion(reported, instrument.currency)
+            if conversion is None:
+                return EquitySheet(
+                    fiscal_year, lines, price, None, balance_ratios, RatiosStatus.NO_CONVERSION
+                )
+        ratios = _market_ratios(latest, price, conversion, balance_ratios)
+        return EquitySheet(fiscal_year, lines, price, conversion, ratios, RatiosStatus.COMPUTED)
+
+    def _conversion(self, reported: str, price_currency: str) -> Conversion | None:
+        """Cours du moment de la paire qui relie les deux devises ; None sans cours publié."""
+        for pair in self.catalogue.list_instruments(AssetClass.FOREX):
+            base = str(pair.attributes["baseCurrency"])
+            quote_currency = str(pair.attributes["quoteCurrency"])
+            if {base, quote_currency} != {reported, price_currency}:
+                continue
+            quote = self.quotes.latest(pair.symbol)
+            if quote is None:
+                return None
+            rate = FxRate(base, quote_currency, quote.price)
+            return Conversion(pair.symbol, rate, quote.generated_at)
+        return None
+
+    def _currency(self, instrument: Instrument) -> CurrencySheet:
+        readings = latest_readings(self.macro.latest(FIGURES_PER_INDICATOR))
+        by_key = {(r.latest.zone, r.latest.kind): r for r in readings}
+
+        def zone_sheet(currency: str) -> ZoneSheet:
+            zone = ZONE_OF_CURRENCY[currency]
+            return ZoneSheet(
+                zone,
+                currency,
+                by_key.get((zone, MacroIndicatorKind.POLICY_RATE)),
+                by_key.get((zone, MacroIndicatorKind.INFLATION)),
+            )
+
+        base = zone_sheet(str(instrument.attributes["baseCurrency"]))
+        quote = zone_sheet(str(instrument.attributes["quoteCurrency"]))
+        return CurrencySheet(
+            base,
+            quote,
+            _differential(base.policy_rate, quote.policy_rate),
+            _differential(base.inflation, quote.inflation),
+        )
+
+
+def _foreign_currency(
+    latest: dict[FundamentalMetric, CompanyFigure], price_currency: str
+) -> str | None:
+    """Devise du BPA ou du dividende quand elle diffère de celle du cours (TotalEnergies publie
+    en USD, cote en EUR) ; None si tout est déjà dans la devise du cours."""
+    currencies = {
+        latest[metric].currency
+        for metric in (Metric.DILUTED_EPS, Metric.DIVIDEND_PER_SHARE)
+        if metric in latest
+    } - {price_currency}
+    return next(iter(currencies), None)
+
+
+def _growth(figure: CompanyFigure, previous: CompanyFigure | None) -> Decimal | None:
+    if previous is None or previous.currency != figure.currency:
+        return None
+    return simple_growth(figure.value, previous.value)
+
+
+def _balance_ratios(latest: dict[FundamentalMetric, CompanyFigure]) -> EquityRatios:
+    """Ratios du bilan, sans le cours : endettement, ou levier pour une banque."""
+    equity = latest.get(Metric.EQUITY)
+    if equity is None:
+        return EquityRatios()
+    if Metric.TOTAL_ASSETS in latest:
+        return EquityRatios(
+            bank_leverage=bank_leverage(latest[Metric.TOTAL_ASSETS].value, equity.value)
+        )
+    debt, cash = latest.get(Metric.FINANCIAL_DEBT), latest.get(Metric.CASH)
+    if debt is None or cash is None:
+        return EquityRatios()
+    amount = net_debt(debt.value, cash.value)
+    return EquityRatios(net_debt=amount, gearing=gearing(amount, equity.value))
+
+
+def _market_ratios(
+    latest: dict[FundamentalMetric, CompanyFigure],
+    price: PriceUsed,
+    conversion: Conversion | None,
+    balance: EquityRatios,
+) -> EquityRatios:
+    def in_price_currency(figure: CompanyFigure) -> Decimal:
+        if figure.currency == price.currency or conversion is None:
+            return figure.value
+        return convert(figure.value, figure.currency, price.currency, conversion.rate)
+
+    eps = latest.get(Metric.DILUTED_EPS)
+    dividend = latest.get(Metric.DIVIDEND_PER_SHARE)
+    return EquityRatios(
+        price_earnings=None
+        if eps is None
+        else price_earnings_ratio(price.value, in_price_currency(eps)),
+        dividend_yield=None
+        if dividend is None
+        else dividend_yield(in_price_currency(dividend), price.value),
+        net_debt=balance.net_debt,
+        gearing=balance.gearing,
+        bank_leverage=balance.bank_leverage,
+    )
+
+
+def _differential(base: MacroReading | None, quote: MacroReading | None) -> float | None:
+    """Écart de taux entre les deux zones (base - cotation), décimal comme les taux."""
+    if base is None or quote is None:
+        return None
+    return round(base.latest.value - quote.latest.value, RATE_DECIMALS)
