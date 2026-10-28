@@ -12,6 +12,7 @@ import tn.esprit.floorlight.market.ExchangeRate;
 import tn.esprit.floorlight.market.ExchangeRates;
 import tn.esprit.floorlight.market.LatestPrice;
 import tn.esprit.floorlight.market.LatestPrices;
+import tn.esprit.floorlight.portfolio.HoldingsSnapshot;
 import tn.esprit.floorlight.portfolio.domain.Portfolio;
 import tn.esprit.floorlight.portfolio.domain.Position;
 import tn.esprit.floorlight.portfolio.domain.Positions;
@@ -29,10 +30,6 @@ class PortfolioValuation {
     static final String CASH = "CASH";
     /** Décimales d'une part (0,2534 = 25,34 %). */
     static final int SHARE_SCALE = 4;
-
-    private static final String FOREX = "FOREX";
-    /** Une paire du catalogue s'écrit avec ses deux codes ISO 4217 accolés : EURUSD. */
-    private static final int CURRENCY_CODE_LENGTH = 3;
 
     private final Positions positions;
     private final LatestPrices latestPrices;
@@ -92,9 +89,7 @@ class PortfolioValuation {
      * devises, où l'on détient la devise de base (acheter EUR/USD, c'est détenir des euros).
      */
     static String exposureCurrency(Position position) {
-        return FOREX.equals(position.assetClass())
-                ? position.symbol().substring(0, CURRENCY_CODE_LENGTH)
-                : position.currency();
+        return HoldingsSnapshot.exposureCurrencyOf(position.symbol(), position.assetClass(), position.currency());
     }
 
     private static List<AllocationSlice> slices(Map<String, BigDecimal> values, BigDecimal total) {

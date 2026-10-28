@@ -20,4 +20,11 @@ class NumberTextTest {
         assertThat(NumberText.compact(new BigDecimal("0.0100"))).isEqualTo("0,01");
         assertThat(NumberText.compact(new BigDecimal("1000"))).isEqualTo("1 000");
     }
+
+    @Test
+    void aShareIsWrittenAsAFrenchPercentage() {
+        assertThat(NumberText.percent(new BigDecimal("0.3249"), 1)).isEqualTo("32,5\u202f%");
+        assertThat(NumberText.percent(new BigDecimal("0.4"), 0)).isEqualTo("40\u202f%");
+        assertThat(NumberText.percent(new BigDecimal("0.00125"), 2)).isEqualTo("0,12\u202f%");
+    }
 }

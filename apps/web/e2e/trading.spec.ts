@@ -52,6 +52,11 @@ test.describe("écran Trader (interface seule)", () => {
       await page.goto("/trade?symbol=KO");
       await page.getByLabel("Quantité", { exact: true }).fill("10");
       await expect(page.getByRole("region", { name: "Coût estimé" })).toContainText("Prix estimé");
+      // Feu de risque (RSK-01) : bloqué, avec ses raisons ; le bouton d'envoi est désactivé
+      await expect(page.getByRole("region", { name: "Feu de risque" })).toContainText(
+        "Ordre bloqué par une limite de risque",
+      );
+      await expect(page.getByRole("button", { name: "Acheter 10 KO" })).toBeDisabled();
       await expect(page.getByRole("table", { name: "Ordres du portefeuille" })).toContainText(
         "Le cours n'a pas encore atteint votre limite.",
       );

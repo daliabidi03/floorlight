@@ -53,6 +53,38 @@ class RiskReportRequest(CamelModel):
         )
 
 
+class CompositionRequest(CamelModel):
+    """Une composition : liquidités et positions, dans la devise du portefeuille."""
+
+    cash: Amount = Field(description="Liquidités, dans la devise du portefeuille")
+    holdings: list[RiskHoldingRequest] = Field(max_length=MAX_HOLDINGS)
+
+
+class RiskCompareRequest(CamelModel):
+    """Le portefeuille avant et après un ordre envisagé (RSK-01, vue « avant / après »)."""
+
+    reference_currency: str = Field(pattern=r"^[A-Z]{3}$", examples=["USD"])
+    before: CompositionRequest
+    after: CompositionRequest
+
+    def requests(self) -> tuple[RiskRequest, RiskRequest]:
+        return (
+            _risk_request(self.reference_currency, self.before),
+            _risk_request(self.reference_currency, self.after),
+        )
+
+
+def _risk_request(currency: str, composition: CompositionRequest) -> RiskRequest:
+    return RiskRequest(
+        reference_currency=currency,
+        cash=composition.cash,
+        holdings=[
+            HoldingInput(holding.symbol, holding.quantity, holding.value)
+            for holding in composition.holdings
+        ],
+    )
+
+
 class LossResponse(CamelModel):
     method: VarMethod
     value_at_risk: float = Field(description="Perte positive, dans la devise du portefeuille")
@@ -148,6 +180,11 @@ class RiskReportResponse(CamelModel):
     has_synthetic_history: bool
     simulations: int = Field(description="Journées tirées pour la VaR Monte Carlo")
     seed: int = Field(description="Graine du tirage : même résultat à chaque calcul")
+
+
+class RiskCompareResponse(CamelModel):
+    before: RiskReportResponse
+    after: RiskReportResponse
 
 
 def to_risk_response(report: RiskReport) -> RiskReportResponse:

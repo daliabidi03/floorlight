@@ -14,7 +14,7 @@ import {
 import { marketHandlers, quoteHandlers } from "@/test/fake-market";
 import { fakePortfolio } from "@/test/fake-portfolios";
 import { emitRealtime } from "@/test/fake-realtime";
-import { fakeOrder, fakePreview } from "@/test/fake-trading";
+import { fakeOrder, fakePreTradeCheck, fakePreview } from "@/test/fake-trading";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -30,8 +30,13 @@ function tradingHandlers(overrides: Record<string, FakeHandler> = {}): Record<st
     [`GET /api/v1/portfolios/${PORTFOLIO.id}/positions`]: () => jsonResponse(200, []),
     "GET /api/v1/orders": () => jsonResponse(200, []),
     "POST /api/v1/orders/preview": () => jsonResponse(200, fakePreview()),
+    "POST /api/v1/pre-trade-checks": () => jsonResponse(200, fakePreTradeCheck()),
     ...overrides,
   };
+}
+
+function normalizeSpaces(text: string | null): string {
+  return (text ?? "").replace(/[\u00a0\u202f]/g, " ");
 }
 
 function headerOf(init: RequestInit | undefined, name: string): string | undefined {
@@ -315,5 +320,74 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
 
     const table = await screen.findByRole("table", { name: "Ordres du portefeuille" });
     expect(table).toHaveTextContent("Déclenché par le stop-loss");
+  });
+
+  it("montre le feu de risque avant de confirmer : score, avant → après, raisons", async () => {
+    const check = vi.fn<FakeHandler>(() => jsonResponse(200, fakePreTradeCheck()));
+    stubPlatform(tradingHandlers({ "POST /api/v1/pre-trade-checks": check }));
+    renderAppAt("/trade?symbol=KO");
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText("Quantité"), "10");
+    const light = await screen.findByRole("region", { name: "Feu de risque" });
+
+    expect(await within(light).findByText(/Feu orange · score 75 sur 100/)).toBeInTheDocument();
+    const text = normalizeSpaces(light.textContent);
+    expect(text).toContain("400,00 USD → 600,00 USD");
+    expect(text).toContain("20,0 % → 30,0 %");
+    expect(
+      within(light).getByRole("list", { name: "Raisons du feu de risque" }).children,
+    ).toHaveLength(2);
+    expect(sentJson(check.mock.calls[0]?.[0])).toEqual({
+      portfolioId: PORTFOLIO.id,
+      symbol: "KO",
+      side: "BUY",
+      quantity: "10",
+    });
+    expect(screen.getByRole("button", { name: "Acheter 10 KO" })).toBeEnabled();
+  });
+
+  it("bloque l'envoi quand une limite bloquante serait dépassée, et dit pourquoi", async () => {
+    stubPlatform(
+      tradingHandlers({
+        "POST /api/v1/pre-trade-checks": () =>
+          jsonResponse(
+            200,
+            fakePreTradeCheck({
+              score: 100,
+              light: "RED",
+              isBlocked: true,
+              reasons: ["Bloqué : KO : 20,0 % → 50,0 % du portefeuille (limite 40 %, bloquante)."],
+              usages: [
+                {
+                  kind: "MAX_POSITION_WEIGHT",
+                  subject: "KO",
+                  threshold: "0.4000",
+                  severity: "BLOCK",
+                  before: "0.200000",
+                  after: "0.500000",
+                  utilization: "1.2500",
+                  isBlocking: true,
+                },
+              ],
+            }),
+          ),
+      }),
+    );
+    renderAppAt("/trade?symbol=KO");
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText("Quantité"), "40");
+    const light = await screen.findByRole("region", { name: "Feu de risque" });
+
+    expect(
+      await within(light).findByText("Ordre bloqué par une limite de risque"),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Acheter 40 KO" })).toBeDisabled();
+    await user.click(within(light).getByRole("button", { name: "Pourquoi ?" }));
+    const details = await screen.findByRole("dialog", { name: "Pourquoi ce feu ?" });
+    expect(normalizeSpaces(details.textContent)).toContain("Part d'un instrument");
+    expect(normalizeSpaces(details.textContent)).toContain("20,0 % → 50,0 %");
+    expect(normalizeSpaces(details.textContent)).toContain("bloque l'ordre");
   });
 });

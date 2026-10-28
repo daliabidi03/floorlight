@@ -3,7 +3,13 @@
 from fastapi import APIRouter
 
 from app.api.dependencies import RiskReporter
-from app.schemas.risk import RiskReportRequest, RiskReportResponse, to_risk_response
+from app.schemas.risk import (
+    RiskCompareRequest,
+    RiskCompareResponse,
+    RiskReportRequest,
+    RiskReportResponse,
+    to_risk_response,
+)
 
 router = APIRouter(tags=["Interne"])
 
@@ -16,3 +22,18 @@ router = APIRouter(tags=["Interne"])
 )
 def report_risk(request: RiskReportRequest, reporter: RiskReporter) -> RiskReportResponse:
     return to_risk_response(reporter.report(request.to_request()))
+
+
+@router.post(
+    "/risk/compare",
+    operation_id="compareRisk",
+    summary="Indicateurs de risque avant et après un ordre envisagé (calcul pur)",
+    response_model=RiskCompareResponse,
+)
+def compare_risk(request: RiskCompareRequest, reporter: RiskReporter) -> RiskCompareResponse:
+    """Les deux rapports partagent les historiques déjà lus : un seul passage par la base."""
+    before, after = request.requests()
+    return RiskCompareResponse(
+        before=to_risk_response(reporter.report(before)),
+        after=to_risk_response(reporter.report(after)),
+    )

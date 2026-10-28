@@ -42,6 +42,7 @@ class PortfolioHoldingsService implements PortfolioHoldings {
                         .map(view -> new Holding(
                                 view.position().symbol(),
                                 view.position().assetClass(),
+                                PortfolioValuation.exposureCurrency(view.position()),
                                 view.position().quantity(),
                                 view.marketValue().orElse(view.position().costBasis())))
                         .toList(),

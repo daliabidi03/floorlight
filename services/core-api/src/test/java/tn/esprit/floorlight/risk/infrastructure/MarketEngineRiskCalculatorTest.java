@@ -20,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
 import tn.esprit.floorlight.risk.domain.RiskCalculator.RiskCalculatorUnavailable;
+import tn.esprit.floorlight.risk.domain.RiskComparison;
 import tn.esprit.floorlight.risk.domain.RiskQuery;
 import tn.esprit.floorlight.risk.domain.RiskQuery.RiskHolding;
 import tn.esprit.floorlight.risk.domain.RiskReport;
@@ -66,8 +67,12 @@ class MarketEngineRiskCalculatorTest {
     private HttpServer server;
 
     private MarketEngineRiskCalculator calculatorAnswering(int status, String body) throws IOException {
+        return calculatorAnswering(MarketEngineRiskCalculator.REPORT_PATH, status, body);
+    }
+
+    private MarketEngineRiskCalculator calculatorAnswering(String path, int status, String body) throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-        server.createContext(MarketEngineRiskCalculator.REPORT_PATH, exchange -> {
+        server.createContext(path, exchange -> {
             receivedBody.set(new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8));
             byte[] bytes = body.getBytes(StandardCharsets.UTF_8);
             exchange.getResponseHeaders().add("Content-Type", "application/json");
@@ -121,6 +126,28 @@ class MarketEngineRiskCalculatorTest {
         assertThat(report.sources())
                 .singleElement()
                 .satisfies(source -> assertThat(source.url()).isEmpty());
+    }
+
+    @Test
+    void beforeAndAfterAreAskedInOneCall() throws IOException {
+        RiskQuery after = new RiskQuery(
+                "USD",
+                new BigDecimal("0.00"),
+                List.of(new RiskHolding("KO", new BigDecimal("100"), new BigDecimal("10000.00"))));
+
+        RiskComparison comparison = calculatorAnswering(
+                        MarketEngineRiskCalculator.COMPARE_PATH,
+                        200,
+                        "{\"before\": " + COMPLETE + ", \"after\": " + COMPLETE + "}")
+                .compare(KO_AND_BOND, after);
+
+        assertThat(receivedBody.get())
+                .isEqualTo("{\"referenceCurrency\":\"USD\",\"before\":{\"cash\":\"1000.00\",\"holdings\":["
+                        + "{\"symbol\":\"KO\",\"quantity\":\"60\",\"value\":\"6000.00\"},"
+                        + "{\"symbol\":\"UST-2031\",\"quantity\":\"40\",\"value\":\"3940.00\"}]},"
+                        + "\"after\":{\"cash\":\"0.00\",\"holdings\":["
+                        + "{\"symbol\":\"KO\",\"quantity\":\"100\",\"value\":\"10000.00\"}]}}");
+        assertThat(comparison.after().status()).isEqualTo(RiskStatus.COMPLETE);
     }
 
     @Test

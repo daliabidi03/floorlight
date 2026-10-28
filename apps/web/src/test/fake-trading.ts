@@ -1,4 +1,8 @@
-import type { OrderPreviewResponse, OrderResponse } from "@/shared/lib/api/generated/core-api";
+import type {
+  OrderPreviewResponse,
+  OrderResponse,
+  PreTradeCheckResponse,
+} from "@/shared/lib/api/generated/core-api";
 
 /** Ordre de test : achat au marché de 10 KO, exécuté, sauf ce qui est précisé. */
 export function fakeOrder(overrides: Partial<OrderResponse> = {}): OrderResponse {
@@ -47,6 +51,56 @@ export function fakePreview(overrides: Partial<OrderPreviewResponse> = {}): Orde
     settlement: "914.40",
     fee: "0.91",
     cashAfter: "99084.69",
+    ...overrides,
+  };
+}
+
+/**
+ * Feu de risque de test (RSK-01) : 10 Coca-Cola dans un portefeuille de 100 000 USD, feu orange
+ * (score 75 : la part de KO approche sa limite de 40 %).
+ */
+export function fakePreTradeCheck(
+  overrides: Partial<PreTradeCheckResponse> = {},
+): PreTradeCheckResponse {
+  return {
+    referenceCurrency: "USD",
+    score: 75,
+    light: "ORANGE",
+    isBlocked: false,
+    reasons: [
+      "KO : 20,0 % → 30,0 % du portefeuille (limite 40 %, bloquante).",
+      "Actions : 20,0 % → 30,0 % du portefeuille (limite 80 %, alerte).",
+    ],
+    usages: [
+      {
+        kind: "MAX_POSITION_WEIGHT",
+        subject: "KO",
+        threshold: "0.4000",
+        severity: "BLOCK",
+        before: "0.200000",
+        after: "0.300000",
+        utilization: "0.7500",
+        isBlocking: false,
+      },
+      {
+        kind: "MAX_ASSET_CLASS_WEIGHT",
+        subject: "EQUITY",
+        threshold: "0.8000",
+        severity: "WARN",
+        before: "0.200000",
+        after: "0.300000",
+        utilization: "0.3750",
+        isBlocking: false,
+      },
+    ],
+    tradeAmount: "914.40",
+    exposureBefore: "0.200000",
+    exposureAfter: "0.300000",
+    varBeforeRatio: "0.004000",
+    varAfterRatio: "0.006000",
+    varBeforeAmount: "400.00",
+    varAfterAmount: "600.00",
+    cashShortfall: null,
     ...overrides,
   };
 }

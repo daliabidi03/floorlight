@@ -8,6 +8,9 @@ public interface RiskCalculator {
 
     RiskReport report(RiskQuery query);
 
+    /** Avant et après un ordre envisagé, en un seul calcul (historiques lus une fois). */
+    RiskComparison compare(RiskQuery before, RiskQuery after);
+
     /** market-engine ne répond pas, ou pas à temps : rien n'est inventé à la place. */
     class RiskCalculatorUnavailable extends RuntimeException {
 

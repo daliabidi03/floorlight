@@ -1,6 +1,6 @@
 # ADR-012 — Trading, portefeuilles et risque (Phase 4)
 
-- **Statut :** accepté le 28/10/2026 (décisions D1 à D5 : utilisateur ; D6 à D13 : choix techniques en autonomie). Complété tranche par tranche.
+- **Statut :** accepté le 28/10/2026 (décisions D1 à D5 : utilisateur ; D6 à D14 : choix techniques en autonomie). Complété tranche par tranche.
 - **Exigences :** OBJ-02, OBJ-04, OBJ-06, TRD-01 à TRD-05, RSK-01 à RSK-04, UI-02 à UI-05, UI-08, NFR-01, SEC-04
 - **Documents liés :** [ADR-002](ADR-002-architecture.md) D6, D7 ; [ADR-009](ADR-009-catalogue-elargi-et-calendriers.md) ; [ADR-010](ADR-010-sources-temps-reel.md) ; `docs/formules.md`
 
@@ -104,3 +104,13 @@ Chaque écran de la Phase 4 suit l'étape A : vocabulaire simple, bulle « C'est
 - **Contrat à plat** : pas d'objet imbriqué facultatif (le client généré reste simple) ; corrélations en paires, chaque coefficient facultatif (série sans variation).
 - **Temps de réponse** mesuré sur la plateforme réelle : 78 à 102 ms par la passerelle (NFR-01 : < 300 ms).
 - Écarté : calcul en Java dans core-api (l'historique est chez market-engine ; Cholesky et quantiles réécrits à la main) ; job asynchrone (calcul de moins de 100 ms) ; recalcul à chaque cotation (relu après chaque ordre et à l'ouverture de l'écran).
+
+### D14 — Limites de risque et feu de risque avant l'ordre
+
+- **Limites** (table `risk_limits`, module `risk`) : réglées par le propriétaire de chaque portefeuille, par type — part d'un instrument, d'une classe d'actifs, d'une devise étrangère, VaR 95 % à 1 jour — en règle générale ou pour une cible précise, bloquantes ou d'alerte. Sans règle générale pour un type, la limite de la plateforme s'applique : **40 % par instrument (bloquante)**, 80 % par classe, 60 % par devise étrangère, VaR de 3 % de la valeur (alertes). La concentration bloque par défaut : c'est la leçon de diversification du simulateur ; chacun peut la relever. Changements audités.
+- **Feu de risque** (`POST /api/v1/pre-trade-checks`, F-RSK-11) : la composition du moment et la même après l'ordre (prix de l'ordre, ou dernier cours), sans rien enregistrer ; score = la limite la plus sollicitée après l'ordre ; VaR avant et après en un seul appel à market-engine (`/internal/v1/risk/compare`, historiques lus une fois) ; trois raisons écrites par le serveur.
+- **Blocage** : une limite bloquante dépassée **et aggravée** par l'ordre, ou des liquidités insuffisantes. Une vente qui allège une position trop lourde passe toujours.
+- **Revérifié au passage de l'ordre** (et à sa modification) : le module `trading` appelle l'API publique `PreTradeRisk` du module `risk` ; un ordre bloqué n'est pas créé (422 `RISK_LIMIT_EXCEEDED`) et la tentative est auditée (`ORDER_BLOCKED_BY_RISK`). La VaR n'est demandée à market-engine que si une limite de VaR bloque : sinon les parts, calculées sur place, suffisent. Les ventes automatiques (protections) ne sont pas contrôlées : elles réduisent le risque.
+- **Dépendances** : `risk` lit `portfolio` (composition, `PortfolioHoldings`) et `market` (cours, taux, catalogue) ; `trading` dépend de `risk` ; `risk` ne dépend jamais de `trading` (pas de cycle, vérifié par Spring Modulith).
+- Écarté : réserver les liquidités des ordres en attente (D9) ; enregistrer chaque feu calculé pendant la saisie (un calcul par frappe : seule la tentative bloquée est tracée) ; un score pondéré de plusieurs indicateurs (poids arbitraires, difficiles à défendre) au profit de l'utilisation des limites que le client a lui-même fixées.
+

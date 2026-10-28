@@ -158,6 +158,10 @@ export const GLOSSARY_CODES = [
   "rate-sensitivity",
   "risk-free-rate",
   "benchmark-index",
+  // Limites de risque et feu de risque (Phase 4)
+  "risk-limit",
+  "risk-light",
+  "pre-trade-check",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

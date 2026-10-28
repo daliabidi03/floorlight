@@ -98,9 +98,27 @@ Décisions de l'utilisateur (ADR-012 D1 à D5) : pas de vente à découvert ni d
 - **Documents** : `docs/01` (NFR-10 et son critère d'acceptation, avec le texte prévu une fois les sources officielles branchées), matrice, README.
 - **Vérifié** : `disclaimer.test.ts` (six cas), `routes.test.tsx` (bandeau sur chaque écran, mode Simulé), parcours `navigation.spec.ts` (page d'accueil, et une fois connecté sur la plateforme réelle).
 
+### Fait — tranche C6a : limites de risque et feu de risque avant l'ordre (RSK-01, RSK-03)
+
+C6 est découpée en trois tranches : C6a (limites et feu de risque), C6b (score de diversification, alertes et suggestions), C6c (vue « avant / après » après exécution et alertes de marché).
+
+- **core-api, module `risk`** : migration `V18` (`risk_limits`) ; limites par type — part d'un instrument, d'une classe d'actifs, d'une devise étrangère, VaR 95 % à 1 jour —, générales ou pour une cible, bloquantes ou d'alerte ; limites de la plateforme par défaut (40 % par instrument, bloquante ; 80 % par classe, 60 % par devise, VaR 3 %, alertes) ; `GET`/`PUT /api/v1/portfolios/{id}/risk-limits` (validées, auditées) ; `POST /api/v1/pre-trade-checks` : composition avant et après l'ordre, score 0-100, feu, 3 raisons écrites par le serveur, VaR avant et après (F-RSK-11, ADR-012 D14).
+- **core-api, module `trading`** : chaque ordre passé ou modifié à la main est revérifié par l'API publique `PreTradeRisk` ; un ordre bloqué n'est pas créé (422 `RISK_LIMIT_EXCEEDED`), la tentative est auditée (`ORDER_BLOCKED_BY_RISK`). Les ventes automatiques des protections ne sont pas contrôlées (elles réduisent le risque).
+- **market-engine** : `POST /internal/v1/risk/compare`, avant et après en un seul calcul (historiques lus une fois).
+- **Glossaire** : `V19`, limite de risque, feu de risque, contrôle avant l'ordre (142 termes).
+- **Interface** : carte « Feu de risque » dans le ticket (score, mot et icône, VaR et exposition avant → après, part de l'instrument, raisons, « Pourquoi ? », envoi désactivé si l'ordre est bloqué) ; carte « Limites de risque » du portefeuille (origine de chaque limite, fenêtre de réglage avec exceptions par instrument, classe ou devise).
+- **Documents** : ADR-012 D14, `docs/formules.md` (F-RSK-11), modèle de données (`risk_limits` ; `pre_trade_checks` écartée), matrice (RSK-01 ✅, RSK-03 en cours : diversification en C6b), captures `etape-c6a-*.png`.
+- **Vérifié** : 420 tests core-api (dont `PreTradeEvaluationTest` 8 sur des exemples calculés à la main, `RiskLimitsApiIntegrationTest` 7 : feu orange puis rouge, VaR avant et après, ordre refusé, audité, puis accepté après avoir relevé la limite), 667 tests market-engine (avant / après en un calcul), 400 tests de l'interface, `task check` vert ; parcours réels (58) dont `risk-limits.spec.ts` ; 90 tests d'interface seule (accessibilité WCAG 2.2 AA en sombre et en clair, feu de risque et limites compris) ; console propre.
+
+### Problèmes rencontrés et corrigés (C6a)
+
+- Score 52,5 arrondi au plus proche pair (52), règle du projet (CLAUDE.md §9), et non 53 comme dans mon premier calcul à la main.
+- Migration `V19` refusée par la base : un exemple du glossaire doit contenir un chiffre (exemple chiffré imposé, EXT-08) ; corrigée avant d'être appliquée nulle part.
+- Captures : limites listées dans l'ordre alphabétique de la base (l'exception pour KO avant la règle générale) : triées par type, la règle générale d'abord.
+
 ### Prochaine étape
 
-Tranche C6 : risque avant et après l'ordre (RSK-01, RSK-04) : limites d'exposition configurables, score de diversification avec alertes et suggestions (RSK-03), feu de risque, vue « avant / après », alertes.
+Tranche C6b : score de diversification avec alertes et suggestions (RSK-03).
 
 ---
 

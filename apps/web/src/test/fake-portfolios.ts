@@ -2,6 +2,7 @@ import type {
   AllocationResponse,
   PortfolioResponse,
   PortfolioRiskResponse,
+  RiskLimitsResponse,
   PortfolioTransactionResponse,
   PositionResponse,
 } from "@/shared/lib/api/generated/core-api";
@@ -205,6 +206,44 @@ export function fakeRisk(overrides: Partial<PortfolioRiskResponse> = {}): Portfo
     ],
     simulations: 10000,
     seed: 20261028,
+    ...overrides,
+  };
+}
+
+/** Limites de la plateforme, telles que les rend un portefeuille neuf (RSK-03, ADR-012 D14). */
+export function fakeRiskLimits(overrides: Partial<RiskLimitsResponse> = {}): RiskLimitsResponse {
+  return {
+    referenceCurrency: "USD",
+    rules: [
+      {
+        kind: "MAX_POSITION_WEIGHT",
+        target: null,
+        threshold: "0.40",
+        severity: "BLOCK",
+        isPlatformDefault: true,
+      },
+      {
+        kind: "MAX_ASSET_CLASS_WEIGHT",
+        target: null,
+        threshold: "0.80",
+        severity: "WARN",
+        isPlatformDefault: true,
+      },
+      {
+        kind: "MAX_CURRENCY_WEIGHT",
+        target: null,
+        threshold: "0.60",
+        severity: "WARN",
+        isPlatformDefault: true,
+      },
+      {
+        kind: "MAX_DAILY_VAR",
+        target: null,
+        threshold: "0.03",
+        severity: "WARN",
+        isPlatformDefault: true,
+      },
+    ],
     ...overrides,
   };
 }

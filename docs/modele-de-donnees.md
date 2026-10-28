@@ -167,8 +167,8 @@ erDiagram
 | `orders` ✅ | trading | ordre, type, validité (fin d'un ordre « jour »), statut et sa raison expliquée, quantité exécutée et prix moyen, clé d'idempotence unique par utilisateur, verrou optimiste | TRD-01, SEC-04 |
 | `executions` ✅ | trading | chaque exécution, en ajout seul : prix, quantité, montant, frais, coûts de fourchette et de glissement, dernier prix donné au modèle, versions du modèle et de ses paramètres | TRD-02 |
 | `protections` ✅ | trading | stop-loss, take-profit et stop suiveur d'une position (ou de l'ordre d'achat qui l'ouvrira) : seuils, plus haut cours vu, statut, déclenchement (source, cours, ordre de vente) ; une seule vivante par instrument et par portefeuille (index unique partiel), verrou optimiste (ADR-012 D12) | RSK-03, TRD-03, UI-04 |
-| `risk_limits` | risk | limites d'exposition par actif, classe, devise ; bloquantes ou d'avertissement | RSK-01, RSK-03 |
-| `pre_trade_checks` | risk | trace de chaque feu de risque (score, VaR avant/après, raisons) | RSK-01 |
+| `risk_limits` ✅ | risk | limites du portefeuille, par type (part d'un instrument, d'une classe, d'une devise étrangère, VaR 95 % à 1 jour), générales ou pour une cible, bloquantes ou d'alerte ; sans règle générale, la limite de la plateforme s'applique (ADR-012 D14) | RSK-01, RSK-03 |
+| ~~`pre_trade_checks`~~ | risk | écartée (ADR-012 D14) : le feu de risque est recalculé à chaque saisie sans être enregistré ; seule la tentative bloquée est tracée, au journal d'audit (`ORDER_BLOCKED_BY_RISK`) | RSK-01 |
 | `risk_alerts` | risk | alertes post-trade et dépassements de seuil | RSK-04 |
 
 Indicateurs de risque (RSK-02, UI-08) : calculés à la demande par market-engine sur l'historique des cours, à partir de la composition du moment ; rien n'est enregistré (ADR-012 D13).
@@ -180,7 +180,6 @@ erDiagram
     portfolios ||--o{ portfolio_transactions : "enregistre"
     portfolios ||--o{ portfolio_valuations : "valorisé par"
     portfolios ||--o{ risk_limits : "encadré par"
-    portfolios ||--o{ pre_trade_checks : "évalué par"
     portfolios ||--o{ risk_alerts : "alerte"
     orders ||--o{ executions : "exécuté en"
     portfolios ||--o{ protections : "protégé par"
@@ -303,22 +302,12 @@ erDiagram
     }
     risk_limits {
         uuid id PK
-        uuid portfolio_id FK "nul = limite de plateforme"
-        text limit_type "MAX_POSITION_WEIGHT, MAX_ASSET_CLASS_WEIGHT, MAX_CURRENCY_WEIGHT, MAX_VAR, MIN_CASH"
-        text target "classe, devise ou symbole"
-        numeric threshold
-        text severity "BLOCK ou WARN"
-    }
-    pre_trade_checks {
-        uuid id PK
         uuid portfolio_id FK
-        uuid order_id FK "nul si simple aperçu"
-        int score "0 à 100"
-        bool is_blocked
-        numeric var_before
-        numeric var_after
-        jsonb reasons "3 raisons en français"
-        timestamptz created_at
+        text kind "MAX_POSITION_WEIGHT, MAX_ASSET_CLASS_WEIGHT, MAX_CURRENCY_WEIGHT, MAX_DAILY_VAR"
+        text target "symbole, classe ou devise ; nul : règle générale ; unique par type"
+        numeric threshold "6,4 ; part de 0 exclu à 1"
+        text severity "BLOCK ou WARN"
+        timestamptz updated_at
     }
     risk_alerts {
         uuid id PK

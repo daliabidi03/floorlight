@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import tn.esprit.floorlight.risk.domain.RiskCalculator;
+import tn.esprit.floorlight.risk.domain.RiskComparison;
 import tn.esprit.floorlight.risk.domain.RiskQuery;
 import tn.esprit.floorlight.risk.domain.RiskReport;
 import tn.esprit.floorlight.risk.domain.RiskReport.Benchmark;
@@ -19,6 +20,7 @@ public class ScriptedRiskCalculator implements RiskCalculator {
 
     private final AtomicReference<RiskQuery> lastQuery = new AtomicReference<>();
     private final AtomicReference<RiskReport> nextReport = new AtomicReference<>();
+    private final AtomicReference<RiskComparison> nextComparison = new AtomicReference<>();
     private volatile boolean isUnavailable;
 
     @Override
@@ -29,6 +31,21 @@ public class ScriptedRiskCalculator implements RiskCalculator {
         }
         RiskReport planned = nextReport.get();
         return planned != null ? planned : emptyReport();
+    }
+
+    @Override
+    public RiskComparison compare(RiskQuery before, RiskQuery after) {
+        lastQuery.set(after);
+        if (isUnavailable) {
+            throw new RiskCalculatorUnavailable("panne simulée", null);
+        }
+        RiskComparison planned = nextComparison.get();
+        return planned != null ? planned : new RiskComparison(emptyReport(), emptyReport());
+    }
+
+    /** Prochaine réponse de la comparaison avant / après. */
+    public void thenCompare(RiskComparison comparison) {
+        nextComparison.set(comparison);
     }
 
     public void thenAnswer(RiskReport report) {
@@ -46,6 +63,7 @@ public class ScriptedRiskCalculator implements RiskCalculator {
     public void reset() {
         lastQuery.set(null);
         nextReport.set(null);
+        nextComparison.set(null);
         isUnavailable = false;
     }
 

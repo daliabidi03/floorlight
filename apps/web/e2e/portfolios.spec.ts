@@ -42,6 +42,9 @@ test.describe("écrans des portefeuilles (interface seule)", () => {
       ).toBeVisible();
       await expect(page.getByRole("table", { name: "Risque de chaque position" })).toBeVisible();
       await expect(
+        page.getByRole("table", { name: "Limites de risque du portefeuille" }),
+      ).toContainText("Votre règle");
+      await expect(
         page.getByRole("table", { name: "Corrélations des rendements journaliers" }),
       ).toBeVisible();
       await expectNoAccessibilityViolation(page);

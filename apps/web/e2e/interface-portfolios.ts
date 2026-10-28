@@ -201,4 +201,48 @@ export async function mockPortfolios(page: Page): Promise<void> {
   await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/risk`, (route) =>
     route.fulfill({ json: INTERFACE_RISK }),
   );
+  await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/risk-limits`, (route) =>
+    route.fulfill({
+      json: {
+        referenceCurrency: "USD",
+        rules: [
+          {
+            kind: "MAX_POSITION_WEIGHT",
+            target: null,
+            threshold: "0.40",
+            severity: "BLOCK",
+            isPlatformDefault: true,
+          },
+          {
+            kind: "MAX_ASSET_CLASS_WEIGHT",
+            target: null,
+            threshold: "0.80",
+            severity: "WARN",
+            isPlatformDefault: true,
+          },
+          {
+            kind: "MAX_CURRENCY_WEIGHT",
+            target: null,
+            threshold: "0.60",
+            severity: "WARN",
+            isPlatformDefault: true,
+          },
+          {
+            kind: "MAX_DAILY_VAR",
+            target: null,
+            threshold: "0.03",
+            severity: "WARN",
+            isPlatformDefault: true,
+          },
+          {
+            kind: "MAX_POSITION_WEIGHT",
+            target: "KO",
+            threshold: "0.60",
+            severity: "BLOCK",
+            isPlatformDefault: false,
+          },
+        ],
+      },
+    }),
+  );
 }

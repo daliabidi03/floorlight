@@ -22,10 +22,12 @@ import { Card } from "@/shared/ui/Card";
 import { Notice } from "@/shared/ui/Notice";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { SelectField } from "@/shared/ui/SelectField";
+import { TermLabel } from "@/shared/ui/TermLabel";
 import { TextField } from "@/shared/ui/TextField";
 import { useToastStore } from "@/shared/ui/toast-store";
 
 import { useOrderPreview, usePlaceOrderAction } from "../hooks/useOrders";
+import { usePreTradeCheck } from "../hooks/usePreTradeCheck";
 import {
   ORDER_TYPE_GLOSSARY_CODES,
   ORDER_TYPE_LABELS,
@@ -35,9 +37,16 @@ import {
   needsLimit,
   needsStop,
 } from "../utils/labels";
-import { type OrderValues, orderProblems, orderSchema, toRequest } from "../utils/order-form";
+import {
+  type OrderValues,
+  orderProblems,
+  orderSchema,
+  riskRequest,
+  toRequest,
+} from "../utils/order-form";
 import { OrderEstimate } from "./OrderEstimate";
 import { ProtectionFields } from "./ProtectionFields";
+import { RiskLight } from "./RiskLight";
 
 /** Attente après la dernière frappe avant d'estimer l'ordre : pas un appel par touche. */
 const PREVIEW_DELAY_MS = 400;
@@ -132,6 +141,7 @@ export function OrderTicket({
     instrument !== undefined && portfolio !== undefined && Object.keys(problems).length === 0;
   const requestText = isComplete ? JSON.stringify(toRequest(values)) : "";
   const currentEstimate = estimate?.request === requestText ? estimate : null;
+  const risk = usePreTradeCheck(isComplete ? riskRequest(values) : null);
 
   useEffect(() => {
     if (requestText === "") {
@@ -351,9 +361,26 @@ export function OrderTicket({
             tickSize={instrument?.tickSize ?? "0.01"}
           />
         </section>
+        <section
+          aria-label="Feu de risque"
+          className="rounded-card border border-border bg-surface-2 p-4"
+        >
+          <h3 className="mb-3 text-base">
+            <TermLabel label="Feu de risque" code="risk-light" />
+          </h3>
+          <RiskLight
+            check={risk.check}
+            problem={risk.problem}
+            isLoading={risk.isLoading}
+            symbol={instrument?.symbol ?? ""}
+          />
+        </section>
         {place.isError && <ProblemNotice problem={toProblem(place.error)} />}
         <div className="flex justify-end">
-          <Button type="submit" disabled={place.isPending || instrument === undefined}>
+          <Button
+            type="submit"
+            disabled={place.isPending || instrument === undefined || risk.check?.isBlocked === true}
+          >
             {values.side === "BUY" ? "Acheter" : "Vendre"}
             {instrument === undefined || values.quantity === ""
               ? ""

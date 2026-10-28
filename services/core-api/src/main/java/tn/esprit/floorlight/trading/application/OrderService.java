@@ -22,6 +22,8 @@ import tn.esprit.floorlight.market.LatestPrice;
 import tn.esprit.floorlight.market.LatestPrices;
 import tn.esprit.floorlight.portfolio.PortfolioLedger;
 import tn.esprit.floorlight.portfolio.TradingAccount;
+import tn.esprit.floorlight.risk.PlannedTrade;
+import tn.esprit.floorlight.risk.PreTradeRisk;
 import tn.esprit.floorlight.shared.AuditAction;
 import tn.esprit.floorlight.shared.AuditableAction;
 import tn.esprit.floorlight.shared.BusinessException;
@@ -52,12 +54,16 @@ import tn.esprit.floorlight.trading.domain.TimeInForce;
 @Service
 public class OrderService {
 
+    /** Cible d'audit d'un ordre bloqué avant d'exister : le portefeuille. */
+    static final String RISK_TARGET = "PORTFOLIO";
+
     private final Orders orders;
     private final Executions executions;
     private final PortfolioLedger ledger;
     private final InstrumentCatalogue catalogue;
     private final LatestPrices latestPrices;
     private final ExchangeRates exchangeRates;
+    private final PreTradeRisk preTradeRisk;
     private final ExecutionModel model;
     private final OrderExecution execution;
     private final PendingOrders pending;
@@ -72,6 +78,7 @@ public class OrderService {
             InstrumentCatalogue catalogue,
             LatestPrices latestPrices,
             ExchangeRates exchangeRates,
+            PreTradeRisk preTradeRisk,
             ExecutionModel model,
             OrderExecution execution,
             PendingOrders pending,
@@ -84,6 +91,7 @@ public class OrderService {
         this.catalogue = catalogue;
         this.latestPrices = latestPrices;
         this.exchangeRates = exchangeRates;
+        this.preTradeRisk = preTradeRisk;
         this.model = model;
         this.execution = execution;
         this.pending = pending;
@@ -153,6 +161,9 @@ public class OrderService {
         });
         if (exchangeRates.rate(terms.currency(), account.referenceCurrency()).isEmpty()) {
             throw rateUnavailable(terms.currency(), account.referenceCurrency());
+        }
+        if (source == OrderSource.MANUAL) {
+            requireWithinRiskLimits(owner, portfolioId, ticket, ticket.quantity());
         }
         SimulationOutcome outcome = simulate(ExecutionQuery.of(ticket, ticket.quantity(), false, price.price()));
         Instant now = clock.instant();
@@ -265,6 +276,10 @@ public class OrderService {
         OrderRules.check(ticket, terms.tickSize(), terms.lotSize()).ifPresent(problem -> {
             throw new BusinessException(Kind.RULE_VIOLATION, problem.code(), problem.detail());
         });
+        if (order.source() == OrderSource.MANUAL) {
+            requireWithinRiskLimits(
+                    owner, order.portfolioId(), ticket, change.quantity().subtract(order.filledQuantity()));
+        }
         Order modified = transaction.execute(status -> {
             ledger.lockForTrading(order.portfolioId(), owner.id());
             Order current = orders.findById(orderId).orElseThrow(() -> orderNotFound(orderId));
@@ -364,6 +379,36 @@ public class OrderService {
             throw new BusinessException(
                     Kind.CONFLICT, "ORDER_NOT_ACTIVE", "Cet ordre est déjà terminé : il ne peut plus être changé.");
         }
+    }
+
+    /**
+     * Les limites de risque du portefeuille, revérifiées au passage de l'ordre (RSK-01, ADR-012 D14) :
+     * l'aperçu de l'écran n'est jamais pris pour acquis. Un ordre bloqué n'est pas créé ; la tentative
+     * est inscrite au journal d'audit.
+     */
+    private void requireWithinRiskLimits(
+            OrderOwner owner, UUID portfolioId, OrderTicket ticket, BigDecimal remainingQuantity) {
+        Optional<BigDecimal> price =
+                Optional.ofNullable(ticket.limitPrice()).or(() -> Optional.ofNullable(ticket.stopPrice()));
+        PlannedTrade trade =
+                new PlannedTrade(ticket.symbol(), ticket.side() == OrderSide.BUY, remainingQuantity, price);
+        preTradeRisk.blockingReason(owner.id(), portfolioId, trade).ifPresent(reason -> {
+            events.publishEvent(new AuditableAction(
+                    owner.id(),
+                    owner.roles(),
+                    AuditAction.ORDER_BLOCKED_BY_RISK,
+                    RISK_TARGET,
+                    portfolioId.toString(),
+                    Map.of(
+                            "symbol", ticket.symbol(),
+                            "side", ticket.side().name(),
+                            "quantity", remainingQuantity.toPlainString())));
+            throw new BusinessException(
+                    Kind.RULE_VIOLATION,
+                    "RISK_LIMIT_EXCEEDED",
+                    "Ordre refusé. " + reason
+                            + " Réduisez la quantité, ou modifiez les limites de risque du portefeuille.");
+        });
     }
 
     private void audit(OrderOwner owner, Order order, AuditAction action, Map<String, String> details) {

@@ -112,3 +112,15 @@ Prises par le parcours réel `e2e/risk.spec.ts` (un client neuf : 1 000 EUR/USD 
 
 Les ratios très négatifs viennent du portefeuille presque tout en liquidités, non rémunérées dans le simulateur, face au taux directeur américain : l'écran l'explique. La console du navigateur est restée vide pendant ce parcours.
 
+## Étape C, tranche C6a — limites de risque et feu de risque (28/10/2026)
+
+Prises par le parcours réel `e2e/risk-limits.spec.ts` (un client neuf, 100 000 USD, 700 Coca-Cola envisagées), à 19:39 UTC, en thème clair.
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `etape-c6a-feu-rouge.png` | feu rouge, score 100 : Coca-Cola passerait de 0 % à 64 % du portefeuille, au-delà de la limite de 40 % (bloquante) ; VaR et exposition avant → après ; trois raisons ; « Ordre bloqué par une limite de risque » ; bouton « Pourquoi ? » ; l'envoi est désactivé |
+| `etape-c6a-limites.png` | carte « Limites de risque » après réglage : règle générale par instrument (40 %), exception pour KO (80 %), classes, devises, VaR ; origine de chaque limite |
+| `etape-c6a-feu-orange.png` | même ordre après avoir relevé la limite de Coca-Cola à 80 % : feu orange (64 / 80 = 0,80, score 80), l'ordre est permis |
+
+La console du navigateur est restée vide pendant ce parcours.
+

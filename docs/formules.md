@@ -111,6 +111,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-RSK-08 | Exposition et concentration (indice de Herfindahl-Hirschman) | RSK-02, UI-08 | `risk_metrics.py::herfindahl_index` ; `risk_service.py::_exposure` | `test_risk_metrics.py::TestConcentration` (propriété `hypothesis`), `test_risk_integration.py` | ✅ |
 | F-RSK-09 | Matrice de corrélation des rendements | RSK-02 | `risk_metrics.py::correlation_matrix` ; interface `risk.ts::correlationMatrix` | `test_risk_metrics.py::TestCorrelation`, `risk.test.ts` | ✅ |
 | F-RSK-10 | Duration de Macaulay, duration modifiée, DV01 et choc de taux | RSK-02 | `bond_pricing.py::macaulay_duration`, `modified_duration` ; `risk_service.py::_bond_risk` | `test_bond_pricing.py::TestDuration`, `test_risk_integration.py::test_a_bond_shows_its_duration_and_rate_sensitivity` | ✅ |
+| F-RSK-11 | Feu de risque d'un ordre : parts avant et après, utilisation des limites, score 0-100 | RSK-01, RSK-03 | `core-api risk/domain/Composition.java#after`, `PreTradeEvaluation.java#evaluate`, `LimitUsage.java` | `PreTradeEvaluationTest`, `RiskLimitsApiIntegrationTest` | ✅ |
 
 ---
 
@@ -790,7 +791,25 @@ Indicateurs d'un portefeuille tel qu'il est aujourd'hui, calculés par market-en
 - **Implémentation :** `market-engine app/domain/bond_pricing.py::macaulay_duration`, `modified_duration` ; `risk_service.py::_bond_risk`
 - **Test :** `test_bond_pricing.py::TestDuration`, `test_risk_integration.py::test_a_bond_shows_its_duration_and_rate_sensitivity`
 
-*Prévu en tranche C6 : score du feu de risque, score de diversification.*
+### F-RSK-11 — Feu de risque d'un ordre : parts avant et après, utilisation des limites, score
+
+- **Exigences :** RSK-01 (score 0-100, avant → après, 3 raisons, blocage), RSK-03 (limites configurables par actif, classe, devise).
+- **Définition :** composition $V = L + \sum_k v_k$ (liquidités et valeurs du moment, devise du portefeuille). Un ordre envisagé vaut $m = q \times P \times X$ (quantité, prix de l'ordre ou dernier cours, taux du moment, arrondi aux décimales de la devise) :
+  - achat : $v_s \leftarrow v_s + m$, $L \leftarrow L - m$ ;
+  - vente de $q$ sur $Q$ détenus : $v_s \leftarrow v_s\,(Q - q)/Q$, $L \leftarrow L + v_s\,q/Q$ (en proportion, sans les frais).
+
+  Pour chaque limite concernée (l'instrument, sa classe, sa devise d'exposition si elle est étrangère, la VaR historique F-RSK-02) : part avant $w_0$, après $w_1$ (6 décimales) et utilisation $u = w_1 / \text{seuil}$ (4 décimales). Puis
+
+  $$ \text{score} = \min\left(100,\ \operatorname{arrondi}(100 \times \max u)\right) \quad (\text{au plus proche pair}) $$
+
+  100 si les liquidités ne suffisent pas à un achat. Feu **vert** sous 60, **orange** de 60 à 99, **rouge** à 100 ou si l'ordre est bloqué. **Bloqué** si une limite bloquante est dépassée après l'ordre ($w_1 > \text{seuil}$) **et** aggravée ($w_1 > w_0$), ou si les liquidités manquent. Trois raisons : d'abord ce qui bloque, puis les limites les plus sollicitées.
+- **Limites de la plateforme** (ADR-012 D14), tant que le portefeuille n'a pas sa règle générale : 40 % par instrument (bloquante), 80 % par classe d'actifs, 60 % par devise étrangère, VaR 95 % à 1 jour de 3 % de la valeur (alertes). Une règle visant une cible (un instrument, une classe, une devise) l'emporte sur la règle générale.
+- **Hypothèses et limites :** sans les frais ni le glissement (l'estimation du coût est à côté) ; la vente ne bloque jamais quand elle réduit une part déjà trop lourde.
+- **Exemple calculé à la main :** 10 000 USD : 6 000 de liquidités, Coca-Cola 3 000, Airbus 1 000 (en euros). Achat de 2 000 USD de Coca-Cola : 30 % → 50 %, $u = 50/40 = 1{,}25$ → **bloqué**, score **100**, rouge ; raisons « Bloqué : KO : 30,0 % → 50,0 % du portefeuille (limite 40 %, bloquante). » puis « Actions : 40,0 % → 60,0 % du portefeuille (limite 80 %, alerte). ». Achat de 500 USD : 35 / 40 = 0,875 → score **88**, **orange**. Achat de 200 USD d'Airbus : Airbus 10 % → 12 % (0,30), actions 40 % → 42 % (0,525), euro 10 % → 12 % pour 60 % (0,20) : 52,5 arrondi au plus proche pair → score **52**, **vert**. Achat de 7 000 USD avec 6 000 de liquidités : **bloqué**, « il manque » 1 000 USD.
+- **Implémentation :** `core-api risk/domain/Composition.java#after`, `PreTradeEvaluation.java#evaluate`, `LimitUsage.java`, `LimitReasons.java`, `DefaultRiskLimits.java` ; revérification au passage de l'ordre `trading/application/OrderService.java#requireWithinRiskLimits`
+- **Test :** `PreTradeEvaluationTest` (8 cas, exemples ci-dessus) ; `RiskLimitsApiIntegrationTest` (feu orange puis rouge, VaR avant et après, ordre refusé puis accepté après avoir relevé la limite)
+
+*Prévu en tranche C6b : score de diversification.*
 
 ## Stratégies et backtesting (F-STR)
 

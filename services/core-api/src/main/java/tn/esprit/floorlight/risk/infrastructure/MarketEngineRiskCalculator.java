@@ -14,6 +14,7 @@ import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 import tn.esprit.floorlight.risk.domain.RiskCalculator;
+import tn.esprit.floorlight.risk.domain.RiskComparison;
 import tn.esprit.floorlight.risk.domain.RiskQuery;
 import tn.esprit.floorlight.risk.domain.RiskReport;
 
@@ -27,6 +28,7 @@ import tn.esprit.floorlight.risk.domain.RiskReport;
 class MarketEngineRiskCalculator implements RiskCalculator {
 
     static final String REPORT_PATH = "/internal/v1/risk/report";
+    static final String COMPARE_PATH = "/internal/v1/risk/compare";
     private static final String NAME = "market-engine-risk";
 
     private final RestClient client;
@@ -55,22 +57,41 @@ class MarketEngineRiskCalculator implements RiskCalculator {
 
     record HoldingRequest(String symbol, String quantity, String value) {}
 
+    record CompositionRequest(String cash, List<HoldingRequest> holdings) {}
+
+    record CompareRequest(String referenceCurrency, CompositionRequest before, CompositionRequest after) {}
+
     @Override
     public RiskReport report(RiskQuery query) {
-        Supplier<RiskReport> call = () ->
-                client.post().uri(REPORT_PATH).body(requestOf(query)).retrieve().body(RiskReport.class);
-        Supplier<RiskReport> protectedCall =
+        return protectedPost(REPORT_PATH, requestOf(query), RiskReport.class);
+    }
+
+    @Override
+    public RiskComparison compare(RiskQuery before, RiskQuery after) {
+        CompareRequest request =
+                new CompareRequest(before.referenceCurrency(), compositionOf(before), compositionOf(after));
+        return protectedPost(COMPARE_PATH, request, RiskComparison.class);
+    }
+
+    private <T> T protectedPost(String path, Object body, Class<T> type) {
+        Supplier<T> call = () -> client.post().uri(path).body(body).retrieve().body(type);
+        Supplier<T> protectedCall =
                 CircuitBreaker.decorateSupplier(circuitBreaker, Retry.decorateSupplier(retry, call));
-        RiskReport report;
+        T answer;
         try {
-            report = protectedCall.get();
+            answer = protectedCall.get();
         } catch (RestClientException | CallNotPermittedException failure) {
             throw new RiskCalculatorUnavailable(failure.getClass().getSimpleName(), failure);
         }
-        if (report == null) {
+        if (answer == null) {
             throw new RiskCalculatorUnavailable("réponse vide", null);
         }
-        return report;
+        return answer;
+    }
+
+    private static CompositionRequest compositionOf(RiskQuery query) {
+        ReportRequest request = requestOf(query);
+        return new CompositionRequest(request.cash(), request.holdings());
     }
 
     private static ReportRequest requestOf(RiskQuery query) {

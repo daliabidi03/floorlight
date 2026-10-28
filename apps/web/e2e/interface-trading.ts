@@ -70,6 +70,38 @@ const INTERFACE_EXECUTION_MODEL = {
   ],
 };
 
+/** Feu de risque (RSK-01) bloqué : la structure de l'écran, avertissement compris. */
+const INTERFACE_PRE_TRADE_CHECK = {
+  referenceCurrency: "USD",
+  score: 100,
+  light: "RED",
+  isBlocked: true,
+  reasons: [
+    "Bloqué : KO : 20,0 % → 50,0 % du portefeuille (limite 40 %, bloquante).",
+    "Actions : 20,0 % → 50,0 % du portefeuille (limite 80 %, alerte).",
+  ],
+  usages: [
+    {
+      kind: "MAX_POSITION_WEIGHT",
+      subject: "KO",
+      threshold: "0.4000",
+      severity: "BLOCK",
+      before: "0.200000",
+      after: "0.500000",
+      utilization: "1.2500",
+      isBlocking: true,
+    },
+  ],
+  tradeAmount: "914.40",
+  exposureBefore: "0.200000",
+  exposureAfter: "0.500000",
+  varBeforeRatio: "0.004000",
+  varAfterRatio: "0.010000",
+  varBeforeAmount: "400.00",
+  varAfterAmount: "1000.00",
+  cashShortfall: null,
+};
+
 /** Réponses simulées des ordres (TRD-01) et des coûts d'exécution (TRD-02). */
 export async function mockTrading(page: Page): Promise<void> {
   await page.route(
@@ -78,6 +110,9 @@ export async function mockTrading(page: Page): Promise<void> {
   );
   await page.route("**/api/v1/orders/preview", (route) =>
     route.fulfill({ json: INTERFACE_PREVIEW }),
+  );
+  await page.route("**/api/v1/pre-trade-checks", (route) =>
+    route.fulfill({ json: INTERFACE_PRE_TRADE_CHECK }),
   );
   await page.route("**/api/v1/market/execution-parameters", (route) =>
     route.fulfill({ json: INTERFACE_EXECUTION_MODEL }),

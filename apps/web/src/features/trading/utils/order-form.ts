@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { decimalsOfStep, normalizeDecimalInput } from "@/shared/i18n/decimal-input";
-import type { PlaceOrderRequest } from "@/shared/lib/api/generated/core-api";
+import type { PlaceOrderRequest, PreTradeCheckRequest } from "@/shared/lib/api/generated/core-api";
 
 import { needsLimit, needsStop } from "./labels";
 import { protectionProblems, protectionRequest } from "./protection-form";
@@ -107,5 +107,18 @@ export function toRequest(values: OrderValues): PlaceOrderRequest {
     ...(needsStop(values.orderType) ? { stopPrice: normalizeDecimalInput(values.stopPrice) } : {}),
     timeInForce: values.timeInForce,
     ...(values.side === "BUY" ? protectionRequest(values) : {}),
+  };
+}
+
+/** Ce que le feu de risque évalue (RSK-01) : l'ordre et son prix, sans validité ni protection. */
+export function riskRequest(values: OrderValues): PreTradeCheckRequest {
+  const request = toRequest(values);
+  return {
+    portfolioId: request.portfolioId,
+    symbol: request.symbol,
+    side: request.side,
+    quantity: request.quantity,
+    ...(request.limitPrice === undefined ? {} : { limitPrice: request.limitPrice }),
+    ...(request.stopPrice === undefined ? {} : { stopPrice: request.stopPrice }),
   };
 }

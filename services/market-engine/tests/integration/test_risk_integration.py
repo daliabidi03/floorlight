@@ -244,6 +244,43 @@ class TestPartialReports:
         assert body["bonds"]["modifiedDuration"] == pytest.approx(bond["modifiedDuration"])
 
 
+class TestBeforeAndAfter:
+    def test_an_envisaged_purchase_is_measured_before_and_after(
+        self, engine_api: TestClient
+    ) -> None:
+        # Avant : 6 000 USD de Coca-Cola et 4 000 de liquidités ; après : 4 000 USD d'Airbus achetés
+        response = engine_api.post(
+            "/internal/v1/risk/compare",
+            json={
+                "referenceCurrency": "USD",
+                "before": {
+                    "cash": "4000",
+                    "holdings": [{"symbol": "KO", "quantity": "60", "value": "6000"}],
+                },
+                "after": {
+                    "cash": "0",
+                    "holdings": [
+                        {"symbol": "KO", "quantity": "60", "value": "6000"},
+                        {"symbol": "AIR", "quantity": "20", "value": "4000"},
+                    ],
+                },
+            },
+            headers=INTERNAL,
+        )
+
+        assert response.status_code == 200, response.text
+        body = response.json()
+        alone = report(engine_api, "USD", "0", KO=("60", "6000"), AIR=("20", "4000"))
+        # « Après » est exactement le rapport de la composition d'après
+        assert body["after"]["portfolio"] == alone["portfolio"]
+        # Airbus ne bouge pas (200 EUR, 1,10 USD) : remplacer des liquidités par Airbus ne change
+        # pas le risque ; l'exposition passe de 60 % à 100 %
+        assert body["before"]["exposure"]["grossExposure"] == pytest.approx(0.6)
+        assert body["after"]["exposure"]["grossExposure"] == pytest.approx(1.0)
+        before_var = body["before"]["portfolio"]["losses"][0]["valueAtRisk"]
+        assert body["after"]["portfolio"]["losses"][0]["valueAtRisk"] == pytest.approx(before_var)
+
+
 class TestAccess:
     def test_the_route_needs_the_service_token(self, engine_api: TestClient) -> None:
         response = engine_api.post(REPORT, json={"referenceCurrency": "USD", "cash": "0"})

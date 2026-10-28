@@ -113,6 +113,13 @@
       "category": "DATA"
     },
     {
+      "code": "pre-trade-check",
+      "term": "Contrôle avant l'ordre",
+      "definition": "Vérification faite avant de passer l'ordre, puis refaite par le serveur au moment où il est passé : l'aperçu de l'écran ne suffit jamais à l'autoriser.",
+      "example": "Feu vert quand Coca-Cola pesait 30 % ; entre-temps, un ordre limité l'a portée à 38 % : l'achat qui la porterait à 45 % est refusé au passage (limite 40 %).",
+      "category": "RISK"
+    },
+    {
       "code": "correlation",
       "term": "Corrélation",
       "definition": "Nombre de −1 à +1 qui dit si deux prix bougent ensemble : +1 toujours dans le même sens, 0 sans lien, −1 en sens contraire. Des positions peu corrélées se compensent et réduisent le risque.",
@@ -274,6 +281,13 @@
       "category": "RISK"
     },
     {
+      "code": "risk-light",
+      "term": "Feu de risque",
+      "definition": "Avant chaque ordre, un score de 0 à 100 : la part de la limite la plus sollicitée après l'ordre. Vert sous 60, orange de 60 à 99, rouge à 100 ou si l'ordre est bloqué. Trois raisons disent pourquoi.",
+      "example": "Coca-Cola passerait de 30 % à 35 % du portefeuille pour une limite de 40 % : 35 / 40 = 0,875, score 88, feu orange.",
+      "category": "RISK"
+    },
+    {
       "code": "bid-ask-spread",
       "term": "Fourchette (spread)",
       "definition": "Écart entre le prix acheteur (bid, ce que l'on reçoit en vendant) et le prix vendeur (ask, ce que l'on paie en achetant) : un coût caché de chaque ordre.",
@@ -391,6 +405,13 @@
       "definition": "Pour une banque, les dettes sont l'activité elle-même (dépôts, financements) : on regarde plutôt combien d'actifs chaque unité de fonds propres porte.",
       "example": "4 424,90 / 362,44 = 12,2 : 12,2 USD d'actifs pour 1 USD de fonds propres.",
       "category": "FUNDAMENTAL_ANALYSIS"
+    },
+    {
+      "code": "risk-limit",
+      "term": "Limite de risque",
+      "definition": "Part maximale de la valeur du portefeuille qu'un instrument, une classe d'actifs, une devise ou la VaR peut atteindre. Une limite bloquante empêche l'ordre qui la franchirait ; une limite d'alerte prévient seulement.",
+      "example": "Limite de 40 % par instrument : avec 10 000 USD, un achat qui porterait Coca-Cola à 5 000 USD (50 %) est bloqué.",
+      "category": "RISK"
     },
     {
       "code": "available-cash",

@@ -48,7 +48,9 @@ public enum AuditAction {
     ORDER_EXPIRED("Ordre expiré"),
     PROTECTION_SET("Protection d'une position réglée"),
     PROTECTION_REMOVED("Protection d'une position retirée"),
-    PROTECTION_TRIGGERED("Protection déclenchée");
+    PROTECTION_TRIGGERED("Protection déclenchée"),
+    RISK_LIMITS_CHANGED("Limites de risque d'un portefeuille modifiées"),
+    ORDER_BLOCKED_BY_RISK("Ordre bloqué par une limite de risque");
 
     private final String label;
 
