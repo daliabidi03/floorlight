@@ -4,7 +4,9 @@ import {
   getGetPortfolioQueryKey,
   getListPortfoliosQueryKey,
   getListPortfolioTransactionsQueryKey,
+  type ListPortfolioPositionsStatus,
   useGetPortfolio,
+  useGetPortfolioAllocation,
   useListPortfolioPositions,
   useListPortfolios,
   useListPortfolioTransactions,
@@ -46,14 +48,33 @@ export function usePortfolioJournal(portfolioId: string) {
   };
 }
 
-/** Positions ouvertes d'un portefeuille, au dernier cours et au taux du moment (UI-04). */
-export function usePortfolioPositions(portfolioId: string | null) {
-  const query = useListPortfolioPositions(portfolioId ?? "", {
-    query: { enabled: portfolioId !== null },
-  });
+/**
+ * Positions d'un portefeuille (UI-04) : ouvertes, au dernier cours et au taux du moment ; ou
+ * fermées, avec leur prix de sortie et leur P&L réalisé.
+ */
+export function usePortfolioPositions(
+  portfolioId: string | null,
+  status: ListPortfolioPositionsStatus = "OPEN",
+) {
+  const query = useListPortfolioPositions(
+    portfolioId ?? "",
+    { status },
+    { query: { enabled: portfolioId !== null } },
+  );
   return {
     positions: query.data?.status === 200 ? query.data.data : null,
     isLoading: portfolioId !== null && query.isPending,
+    error: query.error,
+    retry: () => void query.refetch(),
+  };
+}
+
+/** Répartition par classe d'actifs et par devise, liquidités comprises (UI-03). */
+export function usePortfolioAllocation(portfolioId: string) {
+  const query = useGetPortfolioAllocation(portfolioId);
+  return {
+    allocation: query.data?.status === 200 ? query.data.data : null,
+    isLoading: query.isPending,
     error: query.error,
     retry: () => void query.refetch(),
   };

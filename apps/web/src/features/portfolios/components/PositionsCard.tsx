@@ -1,0 +1,268 @@
+import { DataBadge } from "@/shared/ui/DataBadge";
+import { useTickSizes } from "@/features/markets/hooks/useInstrumentCatalogue";
+import { ASSET_CLASS_LABELS, DATA_KIND_OF_SOURCE } from "@/features/markets/utils/labels";
+import { formatPrice } from "@/features/markets/utils/price-format";
+import { formatAmount, type ReferenceCurrency } from "@/shared/i18n/currencies";
+import { formatDateTime, formatPercent, formatPlainNumber, formatTime } from "@/shared/i18n/format";
+import type { PositionResponse } from "@/shared/lib/api/generated/core-api";
+import type { AssetClass, DataSource } from "@/shared/lib/api/generated/market-engine";
+import { toProblem } from "@/shared/lib/api/problem";
+import { classNames } from "@/shared/lib/class-names";
+import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import { ButtonLink } from "@/shared/ui/ButtonLink";
+import { Card } from "@/shared/ui/Card";
+import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { ErrorState } from "@/shared/ui/ErrorState";
+import { Skeleton } from "@/shared/ui/Skeleton";
+import { Tabs } from "@/shared/ui/Tabs";
+
+import { usePortfolioPositions } from "../hooks/usePortfolios";
+import { formatHoldingDuration } from "../utils/holding";
+
+/** Un prix aux décimales du pas de l'instrument (« 191,60 »). */
+function priceText(price: string, tickSize: string | undefined): string {
+  return tickSize === undefined ? formatPlainNumber(price, 10) : formatPrice(price, tickSize);
+}
+
+/** Montant signé et coloré, avec son signe écrit : la couleur n'est jamais le seul signal. */
+function SignedAmount({ amount, currency }: { amount: string; currency: ReferenceCurrency }) {
+  const value = Number(amount);
+  return (
+    <span
+      className={classNames(
+        "whitespace-nowrap",
+        value > 0 && "text-gain-text",
+        value < 0 && "text-loss-text",
+      )}
+    >
+      {value > 0 ? "+" : ""}
+      {formatAmount(amount, currency)}
+    </span>
+  );
+}
+
+function instrumentCell(position: PositionResponse) {
+  return (
+    <span className="flex flex-col">
+      <span className="font-numeric">{position.symbol}</span>
+      <span className="text-xs text-text-muted">
+        {ASSET_CLASS_LABELS[position.assetClass as AssetClass].singular}
+      </span>
+    </span>
+  );
+}
+
+function openColumns(
+  currency: ReferenceCurrency,
+  timezone: string,
+  tickSizes: Record<string, string>,
+): DataTableColumn<PositionResponse>[] {
+  return [
+    { key: "symbol", header: "Instrument", render: instrumentCell, sortValue: (row) => row.symbol },
+    {
+      key: "quantity",
+      header: "Quantité",
+      isNumeric: true,
+      render: (row) => formatPlainNumber(row.quantity, 8),
+      sortValue: (row) => Number(row.quantity),
+    },
+    {
+      key: "averagePrice",
+      header: "Prix moyen",
+      glossaryCode: "average-price",
+      isNumeric: true,
+      render: (row) => `${priceText(row.averagePrice, tickSizes[row.symbol])} ${row.currency}`,
+    },
+    {
+      key: "lastPrice",
+      header: "Dernier cours",
+      glossaryCode: "last-price",
+      isNumeric: true,
+      render: (row) =>
+        row.lastPrice === null ? (
+          <span className="text-text-muted">pas encore reçu</span>
+        ) : (
+          <span className="flex flex-col items-end gap-1">
+            <span className="whitespace-nowrap">
+              {priceText(row.lastPrice, tickSizes[row.symbol])} {row.currency}
+            </span>
+            <span className="flex items-center gap-1 text-xs text-text-muted">
+              {row.lastPriceAt !== null && formatTime(new Date(row.lastPriceAt), timezone)}
+              {row.lastPriceSource !== null && row.lastPriceSource !== "REAL_DELAYED" && (
+                <DataBadge kind={DATA_KIND_OF_SOURCE[row.lastPriceSource as DataSource]} />
+              )}
+            </span>
+          </span>
+        ),
+    },
+    {
+      key: "marketValue",
+      header: "Valeur",
+      isNumeric: true,
+      render: (row) => (row.marketValue === null ? "—" : formatAmount(row.marketValue, currency)),
+      sortValue: (row) => Number(row.marketValue ?? row.costBasis),
+    },
+    {
+      key: "unrealizedPnl",
+      header: "P&L latent",
+      glossaryCode: "unrealized-pnl",
+      isNumeric: true,
+      render: (row) =>
+        row.unrealizedPnl === null ? (
+          "—"
+        ) : (
+          <span className="flex flex-col items-end">
+            <SignedAmount amount={row.unrealizedPnl} currency={currency} />
+            {row.unrealizedPnlRatio !== null && (
+              <span className="text-xs text-text-muted">
+                {formatPercent(row.unrealizedPnlRatio, 2)}
+              </span>
+            )}
+          </span>
+        ),
+      sortValue: (row) => Number(row.unrealizedPnl ?? 0),
+    },
+  ];
+}
+
+function closedColumns(
+  currency: ReferenceCurrency,
+  timezone: string,
+  tickSizes: Record<string, string>,
+): DataTableColumn<PositionResponse>[] {
+  return [
+    { key: "symbol", header: "Instrument", render: instrumentCell, sortValue: (row) => row.symbol },
+    {
+      key: "dates",
+      header: "Ouverte → fermée",
+      render: (row) => (
+        <span className="flex flex-col font-numeric text-sm whitespace-nowrap">
+          <span>{formatDateTime(row.openedAt, timezone)}</span>
+          <span className="text-text-muted">
+            {row.closedAt === null ? "" : formatDateTime(row.closedAt, timezone)}
+          </span>
+        </span>
+      ),
+      sortValue: (row) => row.closedAt ?? "",
+    },
+    {
+      key: "holding",
+      header: "Détention",
+      render: (row) =>
+        row.closedAt === null ? "—" : formatHoldingDuration(row.openedAt, row.closedAt),
+      sortValue: (row) =>
+        row.closedAt === null ? 0 : Date.parse(row.closedAt) - Date.parse(row.openedAt),
+    },
+    {
+      key: "closedQuantity",
+      header: "Quantité",
+      isNumeric: true,
+      render: (row) =>
+        formatPlainNumber(row.closeReason === "RESET" ? row.quantity : row.closedQuantity, 8),
+    },
+    {
+      key: "entryExit",
+      header: "Prix d'entrée → de sortie",
+      isNumeric: true,
+      render: (row) => (
+        <span className="whitespace-nowrap">
+          {priceText(row.averagePrice, tickSizes[row.symbol])} →{" "}
+          {row.averageExitPrice === null
+            ? "retirée"
+            : priceText(row.averageExitPrice, tickSizes[row.symbol])}{" "}
+          {row.currency}
+        </span>
+      ),
+    },
+    {
+      key: "realizedPnl",
+      header: "P&L réalisé",
+      glossaryCode: "realized-pnl",
+      isNumeric: true,
+      render: (row) => <SignedAmount amount={row.realizedPnl} currency={currency} />,
+      sortValue: (row) => Number(row.realizedPnl),
+    },
+    {
+      key: "closeReason",
+      header: "Fermée par",
+      render: (row) => (row.closeReason === "RESET" ? "Réinitialisation" : "Vente"),
+    },
+  ];
+}
+
+/**
+ * Positions du portefeuille (UI-04) : ouvertes, au dernier cours, avec leur P&L latent ; fermées,
+ * avec leurs dates, prix d'entrée et de sortie, P&L réalisé et durée de détention.
+ */
+export function PositionsCard({
+  portfolioId,
+  currency,
+}: {
+  portfolioId: string;
+  currency: ReferenceCurrency;
+}) {
+  const open = usePortfolioPositions(portfolioId, "OPEN");
+  const closed = usePortfolioPositions(portfolioId, "CLOSED");
+  const timezone = usePreferencesStore((state) => state.timezone);
+  const tickSizes = useTickSizes();
+  const problem = open.error ?? closed.error;
+
+  return (
+    <Card
+      title="Positions"
+      description="Ce que contient le portefeuille, mis à jour à chaque nouveau cours."
+      actions={
+        <ButtonLink to={`/trade?portfolioId=${portfolioId}`} variant="secondary" size="sm">
+          Passer un ordre
+        </ButtonLink>
+      }
+    >
+      {(open.isLoading || closed.isLoading) && <Skeleton className="h-40 w-full" />}
+      {problem !== null && <ErrorState message={toProblem(problem).detail} onRetry={open.retry} />}
+      {open.positions !== null && closed.positions !== null && (
+        <Tabs
+          label="Positions ouvertes ou fermées"
+          items={[
+            {
+              value: "open",
+              label: `Ouvertes (${String(open.positions.length)})`,
+              content: (
+                <DataTable
+                  caption="Positions ouvertes"
+                  columns={openColumns(currency, timezone, tickSizes)}
+                  rows={open.positions}
+                  getRowId={(row) => row.symbol}
+                  emptyState={
+                    <EmptyState
+                      title="Aucune position ouverte"
+                      description="Achetez un instrument depuis l'écran Trader : il apparaîtra ici, au dernier cours."
+                    />
+                  }
+                />
+              ),
+            },
+            {
+              value: "closed",
+              label: `Fermées (${String(closed.positions.length)})`,
+              content: (
+                <DataTable
+                  caption="Positions fermées"
+                  columns={closedColumns(currency, timezone, tickSizes)}
+                  rows={closed.positions}
+                  getRowId={(row) => `${row.symbol}-${row.openedAt}`}
+                  emptyState={
+                    <EmptyState
+                      title="Aucune position fermée"
+                      description="Une position se ferme quand vous en vendez toute la quantité : son résultat apparaît alors ici."
+                    />
+                  }
+                />
+              ),
+            },
+          ]}
+        />
+      )}
+    </Card>
+  );
+}

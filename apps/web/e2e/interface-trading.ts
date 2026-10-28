@@ -72,9 +72,6 @@ const INTERFACE_EXECUTION_MODEL = {
 
 /** Réponses simulées des ordres (TRD-01) et des coûts d'exécution (TRD-02). */
 export async function mockTrading(page: Page): Promise<void> {
-  await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/positions`, (route) =>
-    route.fulfill({ json: [] }),
-  );
   await page.route(
     (url) => url.pathname.endsWith("/api/v1/orders"),
     (route) => route.fulfill({ json: [INTERFACE_PENDING_ORDER] }),

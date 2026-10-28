@@ -3,9 +3,9 @@ package tn.esprit.floorlight.portfolio.application;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
@@ -133,14 +133,25 @@ public class PortfolioService {
     /** Positions ouvertes, valorisées au dernier cours et au taux du moment (UI-04, F-TRD-02). */
     @Transactional(readOnly = true)
     public List<PositionView> openPositions(PortfolioOwner owner, UUID portfolioId) {
-        Portfolio portfolio = owned(owner, portfolioId);
-        return positions.findOpenByPortfolio(portfolio.id()).stream()
-                .map(position -> {
-                    Optional<BigDecimal> value = valuation.marketValue(position, portfolio.referenceCurrency());
-                    return new PositionView(
-                            position, value, value.map(amount -> amount.subtract(position.costBasis())));
-                })
+        return valuation.valueOpenPositions(owned(owner, portfolioId));
+    }
+
+    /** Positions fermées, de la plus récente à la plus ancienne (UI-04). */
+    @Transactional(readOnly = true)
+    public List<PositionView> closedPositions(PortfolioOwner owner, UUID portfolioId) {
+        return positions.findByPortfolio(owned(owner, portfolioId).id()).stream()
+                .filter(Position::isClosed)
+                .sorted(Comparator.comparing(
+                                (Position position) -> position.closedAt().orElseThrow())
+                        .reversed())
+                .map(PositionView::closed)
                 .toList();
+    }
+
+    /** Répartition par classe d'actifs et par devise (UI-03, F-TRD-10). */
+    @Transactional(readOnly = true)
+    public Allocation allocation(PortfolioOwner owner, UUID portfolioId) {
+        return valuation.allocate(owned(owner, portfolioId));
     }
 
     @Transactional(readOnly = true)

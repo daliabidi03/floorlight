@@ -78,3 +78,14 @@ Prises par le parcours réel `e2e/trading.spec.ts` (un client neuf), à 15:20 UT
 | `etape-c2-vente-a-decouvert.png` | cas d'erreur : vendre 1 000 AIR quand on en détient 10 est refusé et expliqué (vente à découvert fermée, ADR-012 D1) |
 
 La console du navigateur n'a montré que la réponse 422 attendue du cas d'erreur.
+
+## Étape C, tranche C3 — positions et répartition (28/10/2026)
+
+Prises par le parcours réel `e2e/positions.spec.ts` (un client neuf), à 15:40 UTC, en thème clair.
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `etape-c3-positions-ouvertes.png` | portefeuille en dollars : position EUR/USD au dernier cours (heure), valeur et P&L latent en montant et en % ; répartition par classe (liquidités en gris, devises) et par devise (dollar, euro : la paire expose à sa devise de base) |
+| `etape-c3-positions-fermees.png` | onglet « Fermées » : Coca-Cola achetée puis revendue, dates, prix d'entrée et de sortie, P&L réalisé (les coûts de fourchette et de frais), durée de détention |
+
+La console du navigateur est restée vide pendant ce parcours.

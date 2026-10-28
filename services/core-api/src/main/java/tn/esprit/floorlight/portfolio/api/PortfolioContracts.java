@@ -7,9 +7,14 @@ import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
+import tn.esprit.floorlight.market.LatestPrice;
+import tn.esprit.floorlight.portfolio.application.Allocation;
+import tn.esprit.floorlight.portfolio.application.AllocationSlice;
 import tn.esprit.floorlight.portfolio.application.PortfolioSummary;
 import tn.esprit.floorlight.portfolio.application.PositionView;
+import tn.esprit.floorlight.portfolio.domain.CloseReason;
 import tn.esprit.floorlight.portfolio.domain.PortfolioTransaction;
 import tn.esprit.floorlight.portfolio.domain.Position;
 import tn.esprit.floorlight.portfolio.domain.ReferenceCurrency;
@@ -186,6 +191,9 @@ final class PortfolioContracts {
             @Schema(description = "EQUITY, BOND, COMMODITY ou FOREX")
             String assetClass,
 
+            @Schema(description = "OPEN : ouverte ; CLOSED : revenue à zéro, ou retirée par la réinitialisation")
+            PositionStatus status,
+
             @Schema(description = "Quantité signée : positive pour une position acheteuse", example = "10")
             String quantity,
 
@@ -199,6 +207,22 @@ final class PortfolioContracts {
             String costBasis,
 
             @Schema(
+                    description = "Dernier cours reçu, devise de cotation ; vide sans cours",
+                    types = {"string", "null"})
+            String lastPrice,
+
+            @Schema(
+                    description = "Instant de ce cours sur sa place",
+                    types = {"string", "null"},
+                    format = "date-time")
+            Instant lastPriceAt,
+
+            @Schema(
+                    description = "SIMULATED, HISTORICAL_REPLAY ou REAL_DELAYED",
+                    types = {"string", "null"})
+            String lastPriceSource,
+
+            @Schema(
                     description = "Valeur au dernier cours, convertie ; vide sans cours ou sans taux",
                     types = {"string", "null"})
             String marketValue,
@@ -208,24 +232,111 @@ final class PortfolioContracts {
                     types = {"string", "null"})
             String unrealizedPnl,
 
-            @Schema(description = "Déjà réalisé par les ventes partielles, en devise du portefeuille")
+            @Schema(
+                    description = "P&L latent en part de la base de coût (0.0512 = +5,12 %)",
+                    types = {"string", "null"})
+            String unrealizedPnlRatio,
+
+            @Schema(description = "Réalisé par les ventes, en devise du portefeuille")
             String realizedPnl,
 
-            Instant openedAt) {
+            @Schema(description = "Quantité déjà sortie de la position (ventes)")
+            String closedQuantity,
+
+            @Schema(
+                    description = "Prix moyen de sortie, devise de cotation ; vide sans vente",
+                    types = {"string", "null"})
+            String averageExitPrice,
+
+            Instant openedAt,
+
+            @Schema(
+                    types = {"string", "null"},
+                    format = "date-time")
+            Instant closedAt,
+
+            @Schema(
+                    description = "TRADED : revenue à zéro par les ordres ; RESET : retirée par la réinitialisation",
+                    types = {"string", "null"})
+            CloseReason closeReason) {
 
         static PositionResponse from(PositionView view) {
             Position position = view.position();
             return new PositionResponse(
                     position.symbol(),
                     position.assetClass(),
+                    position.isClosed() ? PositionStatus.CLOSED : PositionStatus.OPEN,
                     position.quantity().toPlainString(),
                     position.averagePrice().toPlainString(),
                     position.currency(),
                     position.costBasis().toPlainString(),
+                    view.lastPrice().map(price -> plain(price.price())).orElse(null),
+                    view.lastPrice().map(LatestPrice::quotedAt).orElse(null),
+                    view.lastPrice().map(LatestPrice::source).orElse(null),
                     view.marketValue().map(BigDecimal::toPlainString).orElse(null),
                     view.unrealizedPnl().map(BigDecimal::toPlainString).orElse(null),
+                    view.unrealizedPnlRatio().map(BigDecimal::toPlainString).orElse(null),
                     position.realizedPnl().toPlainString(),
-                    position.openedAt());
+                    plain(position.closedQuantity()),
+                    position.averageExitPrice().map(BigDecimal::toPlainString).orElse(null),
+                    position.openedAt(),
+                    position.closedAt().orElse(null),
+                    position.closeReason().orElse(null));
+        }
+
+        private static String plain(BigDecimal value) {
+            return value.stripTrailingZeros().toPlainString();
+        }
+    }
+
+    enum PositionStatus {
+        OPEN,
+        CLOSED
+    }
+
+    record AllocationSliceResponse(
+            @Schema(
+                    description = "Classe d'actifs (EQUITY…, CASH pour les liquidités) ou devise (USD…)",
+                    example = "EQUITY")
+            String key,
+
+            @Schema(description = "Valeur du moment, en devise du portefeuille", example = "61500.00")
+            String value,
+
+            @Schema(description = "Part de la valeur totale (0.6059 = 60,59 %)", example = "0.6059")
+            String share) {
+
+        static AllocationSliceResponse from(AllocationSlice slice) {
+            return new AllocationSliceResponse(
+                    slice.key(), slice.value().toPlainString(), slice.share().toPlainString());
+        }
+    }
+
+    record AllocationResponse(
+            @Schema(description = "Valeur totale, en devise du portefeuille")
+            String totalValue,
+
+            @Schema(description = "Par classe d'actifs, liquidités comprises (CASH)")
+            List<AllocationSliceResponse> byAssetClass,
+
+            @Schema(
+                    description =
+                            "Par devise d'exposition (devise de base pour une paire) ; les liquidités comptent dans la devise du portefeuille")
+            List<AllocationSliceResponse> byCurrency,
+
+            @Schema(description = "Faux si un cours ou un taux manque : la position compte pour sa base de coût")
+            boolean isValuationComplete) {
+
+        static AllocationResponse from(Allocation allocation) {
+            return new AllocationResponse(
+                    allocation.totalValue().toPlainString(),
+                    allocation.byAssetClass().stream()
+                            .map(AllocationSliceResponse::from)
+                            .toList(),
+                    allocation.byCurrency().stream()
+                            .map(AllocationSliceResponse::from)
+                            .toList(),
+                    allocation.isValuationComplete());
         }
     }
 }

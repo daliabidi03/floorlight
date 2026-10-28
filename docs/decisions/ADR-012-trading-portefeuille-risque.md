@@ -1,6 +1,6 @@
 # ADR-012 — Trading, portefeuilles et risque (Phase 4)
 
-- **Statut :** accepté le 28/10/2026 (décisions D1 à D5 : utilisateur ; D6 à D10 : choix techniques en autonomie). Complété tranche par tranche.
+- **Statut :** accepté le 28/10/2026 (décisions D1 à D5 : utilisateur ; D6 à D11 : choix techniques en autonomie). Complété tranche par tranche.
 - **Exigences :** OBJ-02, OBJ-04, OBJ-06, TRD-01 à TRD-05, RSK-01 à RSK-04, UI-02 à UI-05, UI-08, NFR-01, SEC-04
 - **Documents liés :** [ADR-002](ADR-002-architecture.md) D6, D7 ; [ADR-009](ADR-009-catalogue-elargi-et-calendriers.md) ; [ADR-010](ADR-010-sources-temps-reel.md) ; `docs/formules.md`
 
@@ -74,3 +74,10 @@ Chaque écran de la Phase 4 suit l'étape A : vocabulaire simple, bulle « C'est
 - Réglables par l'administrateur (`PUT /api/v1/market/execution-parameters/{classe}`, permission `simulation_settings:manage`, écran « Paramètres de simulation »), versionnés (conflit 409), audités (`EXECUTION_PARAMETERS_CHANGED`).
 - Chaque exécution garde la **version du modèle** et la **version des paramètres** qui l'ont calculée, ainsi que le dernier prix donné au modèle (TRD-02 : exécution enregistrée avec prix, quantité, frais et horodatage).
 - Les types d'ordres et leurs règles (limite jamais dépassée, déclenchement d'un stop, exécution partielle) sont dans le même paquet : le backtesting (Phase 5) et l'agent (Phase 7) les appliqueront tels quels.
+
+### D11 — Valeur en temps réel calculée par le serveur ; exposition de change d'une paire
+
+- Le serveur calcule toute la valeur (cours × taux, F-TRD-02, F-TRD-10, F-TRD-11) ; l'écran ne fait aucun calcul financier (règle d'or 15). Pour le temps réel (UI-03), l'écran d'un portefeuille s'abonne aux cotations des instruments détenus et, à chaque cours reçu, relit le portefeuille, ses positions et sa répartition, au plus une fois toutes les 2 secondes.
+- Écarté : recalculer la valeur dans le navigateur à chaque cours (plus réactif, mais la conversion et les arrondis seraient écrits deux fois) ; pousser la valeur depuis le serveur à chaque cours (un calcul par portefeuille et par cotation, inutile quand personne ne regarde).
+- Répartition par devise : une position expose à sa devise de cotation, sauf une paire de devises, qui expose à sa **devise de base** (EUR/USD : on détient des euros). Constaté sur la capture de la tranche C3, corrigé et couvert par un test calculé à la main.
+- Positions fermées gardées (une ligne par position, de l'ouverture au retour à zéro) : l'onglet « Fermées » montre dates, prix d'entrée et de sortie, P&L réalisé et durée de détention (UI-04).

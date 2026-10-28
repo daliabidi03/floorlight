@@ -18,15 +18,19 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
+import tn.esprit.floorlight.portfolio.api.PortfolioContracts.AllocationResponse;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.OpenPortfolioRequest;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.PortfolioResponse;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.PortfolioTransactionResponse;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.PositionResponse;
+import tn.esprit.floorlight.portfolio.api.PortfolioContracts.PositionStatus;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.RenamePortfolioRequest;
 import tn.esprit.floorlight.portfolio.application.PortfolioOwner;
 import tn.esprit.floorlight.portfolio.application.PortfolioService;
+import tn.esprit.floorlight.portfolio.application.PositionView;
 
 /**
  * Portefeuilles virtuels de l'utilisateur connecté (TRD-04, OBJ-04, UI-03). Chaque route agit sur
@@ -92,12 +96,24 @@ public class PortfolioController {
     @GetMapping("/{portfolioId}/positions")
     @Operation(
             operationId = "listPortfolioPositions",
-            summary = "Positions ouvertes, au dernier cours et au taux du moment")
+            summary = "Positions ouvertes (au dernier cours et au taux du moment) ou fermées")
     public List<PositionResponse> listPortfolioPositions(
-            @AuthenticationPrincipal Jwt jwt, @PathVariable UUID portfolioId) {
-        return portfolios.openPositions(ownerOf(jwt), portfolioId).stream()
-                .map(PositionResponse::from)
-                .toList();
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID portfolioId,
+            @RequestParam(defaultValue = "OPEN") PositionStatus status) {
+        PortfolioOwner owner = ownerOf(jwt);
+        List<PositionView> positions = status == PositionStatus.OPEN
+                ? portfolios.openPositions(owner, portfolioId)
+                : portfolios.closedPositions(owner, portfolioId);
+        return positions.stream().map(PositionResponse::from).toList();
+    }
+
+    @GetMapping("/{portfolioId}/allocation")
+    @Operation(
+            operationId = "getPortfolioAllocation",
+            summary = "Répartition par classe d'actifs et par devise, liquidités comprises")
+    public AllocationResponse getPortfolioAllocation(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID portfolioId) {
+        return AllocationResponse.from(portfolios.allocation(ownerOf(jwt), portfolioId));
     }
 
     @GetMapping("/{portfolioId}/transactions")

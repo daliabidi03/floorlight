@@ -10,7 +10,14 @@ import {
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
 import { useToastStore } from "@/shared/ui/toast-store";
-import { fakeJournalLine, fakePortfolio } from "@/test/fake-portfolios";
+import { marketHandlers } from "@/test/fake-market";
+import {
+  fakeAllocation,
+  fakeJournalLine,
+  fakePortfolio,
+  fakePosition,
+} from "@/test/fake-portfolios";
+import { emitRealtime } from "@/test/fake-realtime";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -109,5 +116,103 @@ describe("Un portefeuille (UI-03, TRD-04)", () => {
 
     expect(await screen.findByText("Portefeuille introuvable")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Voir mes portefeuilles" })).toBeInTheDocument();
+  });
+});
+
+describe("Positions et répartition (UI-03, UI-04)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  function stubPortfolio(overrides: Record<string, FakeHandler> = {}) {
+    return stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      [`GET ${ROUTE}`]: () => jsonResponse(200, PORTFOLIO),
+      [`GET ${ROUTE}/transactions`]: () => jsonResponse(200, [fakeJournalLine()]),
+      [`GET ${ROUTE}/positions`]: (_init, url) =>
+        jsonResponse(
+          200,
+          url.searchParams.get("status") === "CLOSED"
+            ? [
+                fakePosition({
+                  status: "CLOSED",
+                  quantity: "0",
+                  closedQuantity: "10",
+                  averageExitPrice: "105",
+                  realizedPnl: "50.00",
+                  lastPrice: null,
+                  lastPriceAt: null,
+                  lastPriceSource: null,
+                  marketValue: null,
+                  unrealizedPnl: null,
+                  unrealizedPnlRatio: null,
+                  closedAt: "2026-10-29T14:30:00Z",
+                  closeReason: "TRADED",
+                }),
+              ]
+            : [fakePosition()],
+        ),
+      [`GET ${ROUTE}/allocation`]: () => jsonResponse(200, fakeAllocation()),
+      ...overrides,
+    });
+  }
+
+  it("montre les positions ouvertes au dernier cours, avec leur P&L latent en montant et en pourcentage", async () => {
+    stubPortfolio();
+    renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+
+    const table = await screen.findByRole("table", { name: "Positions ouvertes" });
+    const row = normalizeSpaces(within(table).getAllByRole("row")[1]?.textContent ?? null);
+    expect(row).toContain("KO");
+    expect(row).toContain("112,00 USD");
+    expect(row).toContain("+120,00 USD");
+    expect(row).toContain("+12,00 %");
+  });
+
+  it("montre les positions fermées : dates, prix d'entrée et de sortie, P&L réalisé, durée de détention", async () => {
+    stubPortfolio();
+    renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("tab", { name: "Fermées (1)" }));
+
+    const table = await screen.findByRole("table", { name: "Positions fermées" });
+    const row = normalizeSpaces(within(table).getAllByRole("row")[1]?.textContent ?? null);
+    expect(row).toContain("100,00 → 105,00 USD");
+    expect(row).toContain("+50,00 USD");
+    expect(row).toContain("3 j 4 h");
+    expect(row).toContain("Vente");
+  });
+
+  it("répartit la valeur par classe d'actifs et par devise, liquidités comprises", async () => {
+    stubPortfolio();
+    renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+
+    const byClass = await screen.findByRole("list", { name: "Par classe d'actifs" });
+    expect(normalizeSpaces(byClass.textContent)).toContain("Liquidités6 800,00 USD · 68,0 %");
+    expect(normalizeSpaces(byClass.textContent)).toContain("Actions2 100,00 USD · 21,0 %");
+    const byCurrency = screen.getByRole("list", { name: "Par devise" });
+    expect(normalizeSpaces(byCurrency.textContent)).toContain("Euro (EUR)1 100,00 USD · 11,0 %");
+    expect(
+      screen.getByText(/68 % en liquidités ; la plus grosse part investie : actions \(21 %\)/),
+    ).toBeInTheDocument();
+  });
+
+  it("relit la valeur quand un nouveau cours arrive pour un instrument détenu", async () => {
+    const readPositions = vi.fn<FakeHandler>(() => jsonResponse(200, [fakePosition()]));
+    stubPortfolio({ [`GET ${ROUTE}/positions`]: readPositions });
+    renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+    await screen.findByRole("table", { name: "Positions ouvertes" });
+    const readsBefore = readPositions.mock.calls.length;
+
+    emitRealtime("/topic/quotes/KO", { symbol: "KO", price: "113" });
+
+    await waitFor(
+      () => {
+        expect(readPositions.mock.calls.length).toBeGreaterThan(readsBefore);
+      },
+      { timeout: 4_000 },
+    );
   });
 });

@@ -98,6 +98,8 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-TRD-07 | Exécution partielle, limite et déclenchement d'un stop | TRD-01, TRD-02 | `costs.py::fillable_quantity` ; `execution.py::simulate_execution`, `is_stop_reached` | `test_execution.py::TestLimitOrders`, `TestStopOrders`, propriété `hypothesis` | ✅ |
 | F-TRD-08 | Prix moyen pondéré d'une position | UI-04, TRD-03 | `core-api portfolio/domain/Position.java#apply` | `PositionTest$ALongPosition#twoBuysAverageThePriceAndAddTheirCostWithFees` | ✅ |
 | F-TRD-09 | Base de coût et P&L réalisé (quantités signées) | UI-04, TRD-03, TRD-04 | `Position.java#apply` ; conversion `PortfolioLedgerService` | `PositionTest`, `OrderApiIntegrationTest#theProfitOfARoundTripIncludesTheCurrencyEffect` | ✅ |
+| F-TRD-10 | Répartition par classe d'actifs et par devise d'exposition | UI-03 | `core-api portfolio/application/PortfolioValuation.java#allocate`, `#exposureCurrency` | `PositionsApiIntegrationTest#theAllocationSplitsTheValueByAssetClassAndByCurrency`, `#aPortfolioWithoutPositionIsAllCash` | ✅ |
+| F-TRD-11 | P&L latent d'une position, en montant et en pourcentage | UI-04 | `PortfolioValuation.java#value` ; `PositionView.java#unrealizedPnlRatio` | `PositionsApiIntegrationTest#anOpenPositionShowsItsLastPriceAndItsUnrealizedResultInPercent`, `OrderApiIntegrationTest#theOpenPositionIsValuedAtTheLastPriceConverted` | ✅ |
 
 ---
 
@@ -605,7 +607,31 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
 - **Implémentation :** `core-api portfolio/domain/Position.java#apply`, `Trade#cashFlow` ; conversion et journal `portfolio/application/PortfolioLedgerService.java`
 - **Test :** `PositionTest` (achats, vente partielle, fermeture, rachat d'une vente à découvert, retournement) ; `OrderApiIntegrationTest#theProfitOfARoundTripIncludesTheCurrencyEffect` (+188,90 EUR), `#theOpenPositionIsValuedAtTheLastPriceConverted`
 
-*Prévu dans la suite de la Phase 4 : P&L latent et répartition (tranche C3), stop-loss, take-profit et stop suiveur (C4).*
+### F-TRD-10 — Répartition par classe d'actifs et par devise d'exposition
+
+- **Exigences :** UI-03 (répartition par classe d'actif et par devise).
+- **Définition :** avec $v_k$ la valeur du moment de chaque position (F-TRD-02 ; sa base de coût si un cours ou un taux manque) et $L$ les liquidités, $V = L + \sum_k v_k$, et la part d'un groupe $G$ :
+
+  $$ w_G = \frac{\sum_{k \in G} v_k}{V} \quad (\text{4 décimales, arrondi au plus proche pair}) $$
+
+  Groupes : par **classe d'actifs** (les liquidités forment leur propre part, « Liquidités ») ; par **devise d'exposition** — la devise de cotation, sauf pour une paire de devises, où l'on détient la **devise de base** (acheter EUR/USD, c'est détenir des euros) ; les liquidités comptent dans la devise du portefeuille.
+- **Hypothèses et limites :** une obligation ou une matière première expose à sa devise de cotation ; pas de décomposition plus fine (pays, secteur).
+- **Source :** définition usuelle de l'allocation d'actifs et de l'exposition de change d'un portefeuille.
+- **Exemple calculé à la main :** 10 000 USD ; achats de 10 Apple à 100 USD (1 000), de 1 000 EUR/USD à 1,10 (1 100 USD) et de 10 Airbus à 100 EUR (1 100 USD) ; liquidités 6 800. Par classe : liquidités **68 %**, actions 2 100 → **21 %**, devises **11 %**. Par devise : USD 6 800 + 1 000 = 7 800 → **78 %** ; EUR 1 100 + 1 100 = 2 200 → **22 %**.
+- **Implémentation :** `core-api portfolio/application/PortfolioValuation.java#allocate`, `#exposureCurrency`
+- **Test :** `PositionsApiIntegrationTest#theAllocationSplitsTheValueByAssetClassAndByCurrency`, `#aPortfolioWithoutPositionIsAllCash` ; `PortfolioPage.test.tsx` (affichage) ; parcours réel `positions.spec.ts`
+
+### F-TRD-11 — P&L latent d'une position, en montant et en pourcentage
+
+- **Exigences :** UI-04 (P&L latent, montant et %).
+- **Définition :** $U = v - C$ (valeur du moment moins base de coût, frais d'achat compris, F-TRD-09) et $u = U / |C|$ (6 décimales, arrondi au plus proche pair) ; vide sans cours ou sans taux. Pour une position vendeuse, $C < 0$ et $v < 0$ : $U$ est positif quand le cours baisse.
+- **Hypothèses et limites :** le P&L latent n'est pas réalisé : il bouge avec chaque cours ; les frais de la vente future ne sont pas déduits d'avance.
+- **Source :** définition usuelle du résultat latent (*unrealized P&L*).
+- **Exemple calculé à la main :** 10 actions achetées 100 USD sans frais ($C = 1\,000$), dernier cours 112 : $v = 1\,120$, $U = $ **+120 USD**, $u = 120 / 1\,000 = $ **+12 %**. En euros, 10 Apple achetées 909,09 EUR, dernier cours 121 USD avec 1 EUR = 1,10 USD : $v = 10 \times 121 / 1{,}10 = 1\,100{,}00$ EUR, $U = $ **+190,91 EUR**.
+- **Implémentation :** `core-api portfolio/application/PortfolioValuation.java#value` ; `PositionView.java#unrealizedPnlRatio`
+- **Test :** `PositionsApiIntegrationTest#anOpenPositionShowsItsLastPriceAndItsUnrealizedResultInPercent` ; `OrderApiIntegrationTest#theOpenPositionIsValuedAtTheLastPriceConverted`
+
+*Prévu dans la suite de la Phase 4 : stop-loss, take-profit et stop suiveur (tranche C4).*
 
 ## Risque (F-RSK)
 

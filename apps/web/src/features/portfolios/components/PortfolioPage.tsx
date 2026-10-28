@@ -12,9 +12,12 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
-import { usePortfolio } from "../hooks/usePortfolios";
+import { useLiveValuation } from "../hooks/useLiveValuation";
+import { usePortfolio, usePortfolioPositions } from "../hooks/usePortfolios";
 import { cashShare, profitRatio } from "../utils/performance";
+import { AllocationCard } from "./AllocationCard";
 import { PortfolioJournalCard } from "./PortfolioJournalCard";
+import { PositionsCard } from "./PositionsCard";
 import { RenamePortfolioModal } from "./RenamePortfolioModal";
 import { ResetPortfolioModal } from "./ResetPortfolioModal";
 
@@ -31,6 +34,11 @@ function summarize(portfolio: PortfolioResponse): string {
 export function PortfolioPage() {
   const { portfolioId = "" } = useParams();
   const { portfolio, isLoading, error, retry } = usePortfolio(portfolioId);
+  const { positions } = usePortfolioPositions(portfolio === null ? null : portfolioId, "OPEN");
+  useLiveValuation(
+    portfolioId,
+    (positions ?? []).map((position) => position.symbol),
+  );
   const problem = error === null ? null : toProblem(error);
 
   return (
@@ -114,8 +122,16 @@ export function PortfolioPage() {
                 value={formatAmount(portfolio.investedValue, portfolio.referenceCurrency)}
               />
             </div>
+            {!portfolio.isValuationComplete && (
+              <p className="mt-3 text-xs text-text-muted">
+                Valeur estimée : un cours ou un taux manque, la position concernée compte pour ce
+                qu'elle a coûté.
+              </p>
+            )}
             <TakeawayLine>{summarize(portfolio)}</TakeawayLine>
           </section>
+          <PositionsCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
+          <AllocationCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
           <PortfolioJournalCard portfolioId={portfolio.id} />
         </>
       )}
