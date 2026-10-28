@@ -4,17 +4,26 @@ import { defineConfig, devices } from "@playwright/test";
  * Tests de bout en bout.
  * - Par défaut : construit l'interface et la sert avec « vite preview » (aucun service démarré).
  * - Avec E2E_BASE_URL (ex. https://localhost:5443 après « task up » et « task seed ») : teste la
- *   plateforme complète ; le certificat HTTPS local est autosigné, il est accepté ici.
+ *   plateforme complète. En CI, le certificat HTTPS est autosigné (pas de mkcert, ADR-005 §3) :
+ *   il est accepté ici. Sur un poste, celui de « task cert » est reconnu par le système.
  */
 const STACK_URL = process.env.E2E_BASE_URL;
 const PREVIEW_URL = "http://localhost:5174";
 const isContinuousIntegration = process.env.CI !== undefined;
+/**
+ * Navigateurs en parallèle sur la plateforme réelle. Ils tournent sur la même machine que ses
+ * conteneurs : avec 5 navigateurs (la moitié des cœurs, valeur par défaut), le processeur saturé
+ * retardait la plateforme elle-même (constaté le 28/10/2026 : prix livrés en 1 à 3 s au lieu de
+ * 10 à 40 ms, requêtes du moteur de marché jusqu'à 5,7 s). La CI en lance 2 aussi.
+ */
+const STACK_WORKERS = 2;
 
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   forbidOnly: isContinuousIntegration,
   retries: isContinuousIntegration ? 1 : 0,
+  ...(STACK_URL === undefined ? {} : { workers: STACK_WORKERS }),
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: STACK_URL ?? PREVIEW_URL,

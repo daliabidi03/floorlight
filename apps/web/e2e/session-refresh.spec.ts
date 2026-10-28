@@ -38,12 +38,12 @@ test.describe("rafraîchissements simultanés de la session (plateforme réelle)
     await page.goto(PROTECTED_PAGE);
     await expectSignedIn(page);
 
-    // Second rechargement 20 ms après le premier, sans attendre la fin du premier
-    await page.evaluate(() => {
-      window.location.reload();
-    });
+    // Second chargement 20 ms après le premier, qu'il interrompt (navigations et non page.reload :
+    // le rechargement interrompu détache parfois la page, et page.reload échoue alors)
+    const firstLoad = page.goto(PROTECTED_PAGE).catch((error: unknown) => error);
     await page.waitForTimeout(20);
-    await page.reload();
+    await page.goto(PROTECTED_PAGE);
+    await firstLoad;
 
     await expectSignedIn(page);
     // Et la session survit encore à un rechargement ordinaire

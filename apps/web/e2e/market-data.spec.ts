@@ -23,6 +23,15 @@ test.describe("flux d'actualités sur la plateforme démarrée", () => {
     await page.goto("/admin/market-data");
     await page.getByRole("tab", { name: "Flux d'actualités" }).click();
     const table = page.getByRole("table", { name: "Flux d'actualités" });
+    // Un parcours interrompu peut avoir laissé le flux archivé : il est d'abord rétabli
+    await page.getByRole("radio", { name: "Tous" }).click();
+    await expect(table.getByRole("row", { name: /SNB_NEWS/ })).toBeVisible();
+    const reactivate = table.getByRole("button", { name: "Réactiver SNB_NEWS" });
+    if ((await reactivate.count()) > 0) {
+      await reactivate.click();
+      await expect(table.getByRole("button", { name: "Archiver SNB_NEWS" })).toBeVisible();
+    }
+    await page.getByRole("radio", { name: "Actifs" }).click();
     await expect(table.getByRole("row", { name: /Banque nationale suisse/ })).toBeVisible();
     const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
