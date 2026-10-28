@@ -208,7 +208,7 @@ erDiagram
         uuid id PK
         uuid portfolio_id FK
         text instrument_symbol "réf. externe market.instruments"
-        text asset_class "EQUITY, BOND, COMMODITY, FOREX"
+        text asset_class "EQUITY, BOND, COMMODITY, FOREX, INDEX (indice, non négociable)"
         numeric quantity "20,8"
         numeric average_price "20,8"
         text currency
@@ -475,8 +475,8 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 
 | Entité | Rôle | Exigences |
 |---|---|---|
-| `markets` | places de cotation, fuseau et horaires de séance | TRD-02 |
-| `instruments` | instruments des 4 classes d'actifs, badge de données ; ajoutés, modifiés (informations descriptives), archivés par l'administrateur, versionnés et audités (migration 0013, ADR-007 D20) | TRD-01, OBJ-02, ADM-02 |
+| `markets` | places de cotation, fuseau, horaires de séance, jours fériés et séances écourtées avec leur source (migration 0014, ADR-009) | TRD-01, TRD-02 |
+| `instruments` | instruments des 4 classes d'actifs et indices de référence non négociables (62 au catalogue, migration 0014, ADR-009), prix de départ et sa source ; ajoutés, modifiés (informations descriptives), archivés par l'administrateur, versionnés et audités (migration 0013, ADR-007 D20) | TRD-01, OBJ-02, ADM-02 |
 | `data_sources` | fournisseurs, flux RSS, sources macro : licence et date de récupération ; nom, lien et licence corrigés par l'administrateur, audités (ADR-007 D20) | règle d'or 6, ADM-02 |
 | `candles` | bougies M1, M5, H1, D1 par série (LIVE, HISTORICAL, REPLAY, REAL) ; W1 et MN1 calculées à partir de D1 (ADR-007 D8). REAL : mode Réel différé, cours du fournisseur ou, pour les obligations, prix simulés (source citée par bougie, ADR-007 D17) | UI-07, ANA-03 |
 | `company_fundamentals` | comptes annuels des actions (chiffre d'affaires, résultat, BPA dilué, dividende par action et sa nature, dette financière, trésorerie, capitaux propres, actif d'une banque), exercice publié et précédent, concepts XBRL et rapport d'origine ; instantané du 28/10/2026 (migration 0007), mis à jour par `task data:import` (ADR-007 D15) | ANA-02 |
@@ -514,25 +514,27 @@ erDiagram
     execution_parameters ||--o{ backtests : "appliqués à"
 
     markets {
-        text code PK "NYSE, EURONEXT_PARIS, CME_GLOBEX, FOREX, BONDS_US, BONDS_EUR"
+        text code PK "21 places : NYSE, NASDAQ, XETRA, TSE, HKEX, BVMT, CME_GLOBEX, FOREX, BONDS_TND…"
         text name
         text timezone "fuseau IANA de la place"
-        jsonb schedule "séances en heure locale : MON 09:30 → MON 16:00, pré-ouverture"
+        jsonb schedule "séances en heure locale (deux par jour à Tokyo, Hong Kong), pré-ouverture, closedDates, earlyCloses, calendarSource, calendarUntil, note"
         int display_order
     }
     instruments {
         text symbol PK "KO, UST-2035, EURUSD (format vérifié par CHECK)"
         text name
-        text asset_class "EQUITY, BOND, COMMODITY, FOREX"
+        text asset_class "EQUITY, BOND, COMMODITY, FOREX, INDEX (indice, non négociable)"
         text market_code FK
         text currency
         numeric tick_size
         numeric lot_size
-        text description "une phrase pour le Mode Découverte"
+        text description "une phrase, affichée sur la fiche"
         jsonb attributes "secteur, coupon, échéance, devises, unité…"
         text history_symbol "symbole chez le fournisseur d'historique"
         numeric reference_price "départ de la simulation sans historique"
         date reference_price_as_of
+        text reference_price_source "d'où vient ce prix (fiche de l'instrument)"
+        numeric provider_price_scale "0,01 : cotation du fournisseur en cents américains"
         int display_order
         bool is_active "faux : archivé, ni coté ni affiché"
         int version "contrôle des conflits (ADM-02)"

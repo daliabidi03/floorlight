@@ -102,3 +102,18 @@ def test_ecb_spot_rates_are_grouped_by_day() -> None:
         [0.028, 0.028826178014, 0.033735503672]
     )
     assert [rate for _, rate in curves[date(2026, 10, 23)]] == pytest.approx([0.033694058329])
+
+
+def test_a_chart_in_us_cents_is_converted_to_dollars_then_rounded_to_the_tick() -> None:
+    # Blé coté en cents par boisseau (USX) : 101,29 cents = 1,0129 USD, arrondi au pas de
+    # 0,0025 USD (un quart de cent) = 1,0125 ; 99,44 cents = 0,9944 USD → 0,9950 ;
+    # 99,90 cents = 0,9990 USD, soit 399,6 quarts de cent → 400 quarts = 1,0000
+    document = cme_chart([1793073600])
+
+    [candle] = parse_yahoo_chart(
+        document, Decimal("0.0025"), ZoneInfo("America/Chicago"), time(19, 0), Decimal("0.01")
+    )
+
+    assert candle.open == Decimal("1.0125")
+    assert candle.low == Decimal("0.9950")
+    assert candle.close == Decimal("1.0000")

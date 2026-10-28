@@ -122,7 +122,8 @@ async def _start_feed(
         if is_real_delayed:
             # Les obligations n'ont pas de symbole chez le fournisseur : elles restent simulées
             tickers = await asyncio.to_thread(catalogue.history_symbols)
-            feed = RealDelayedFeed(simulated, tickers, engine_settings)
+            scales = await asyncio.to_thread(catalogue.provider_price_scales)
+            feed = RealDelayedFeed(simulated, tickers, engine_settings, scales)
     _logger.info(
         "fil des prix démarré",
         extra={

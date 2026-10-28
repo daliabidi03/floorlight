@@ -4,6 +4,8 @@ import type { GlossaryCode } from "@/shared/lib/glossary";
 import { Card } from "@/shared/ui/Card";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
+import { formatPrice } from "../utils/price-format";
+
 interface Term {
   label: string;
   /** Terme du glossaire central qui l'explique (EXT-08). */
@@ -56,6 +58,12 @@ function termsOf(instrument: InstrumentDetail): Term[] {
       ...common,
     ];
   }
+  if (!instrument.isTradable) {
+    return [
+      { label: "Négociable", code: "stock-index", value: "Non : point de comparaison" },
+      ...common,
+    ];
+  }
   return common;
 }
 
@@ -73,6 +81,14 @@ export function InstrumentTermsCard({ instrument }: { instrument: InstrumentDeta
           </div>
         ))}
       </dl>
+      <p className="mt-4 text-sm text-text-muted">
+        <TermLabel label="Prix de départ" code="reference-price" /> :{" "}
+        <span className="font-numeric text-text">
+          {formatPrice(instrument.referencePrice.value, instrument.tickSize)} {instrument.currency}
+        </span>{" "}
+        au {formatDate(instrument.referencePrice.asOf)}. Source : {instrument.referencePrice.source}
+        .
+      </p>
       {instrument.bond?.isRepresentativeIssue === true && (
         <p className="mt-4 text-sm text-text-muted">
           Émission type : ses caractéristiques sont choisies pour l'apprentissage ; son prix suit la

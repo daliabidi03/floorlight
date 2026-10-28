@@ -50,6 +50,7 @@ DESCRIPTIVE_ATTRIBUTES: Mapping[AssetClass, tuple[str, ...]] = {
     AssetClass.COMMODITY: ("unit",),
     AssetClass.FOREX: (),
     AssetClass.BOND: ("issuer", "issuerCountry"),
+    AssetClass.INDEX: (),
 }
 
 
@@ -152,10 +153,11 @@ class InstrumentAdminService:
                     INSERT INTO instruments
                         (symbol, name, asset_class, market_code, currency, tick_size, lot_size,
                          description, attributes, history_symbol, reference_price,
-                         reference_price_as_of, display_order, updated_by, updated_at)
+                         reference_price_as_of, reference_price_source, display_order,
+                         updated_by, updated_at)
                     VALUES (:symbol, :name, :asset_class, :market_code, :currency, :tick_size,
                             :lot_size, :description, CAST(:attributes AS jsonb),
-                            :history_symbol, :reference_price, :today,
+                            :history_symbol, :reference_price, :today, :reference_source,
                             (SELECT COALESCE(MAX(display_order), 0) + 1 FROM instruments
                              WHERE asset_class = :asset_class),
                             :user_id, :now)
@@ -173,6 +175,7 @@ class InstrumentAdminService:
                     "attributes": json.dumps(attributes_of(instrument)),
                     "history_symbol": instrument.history_symbol,
                     "reference_price": price,
+                    "reference_source": _reference_source(instrument.asset_class, today),
                     "today": today,
                     "user_id": author.user.user_id,
                     "now": author.now,
@@ -308,6 +311,14 @@ class InstrumentAdminService:
 
         spread = float(instrument.terms.credit_spread_bps or 0)
         return round_to_tick(clean_price(bond, today, zero_rate, spread), instrument.tick_size)
+
+
+def _reference_source(asset_class: AssetClass, today: date) -> str:
+    """D'où vient le prix de départ, affiché sur la fiche de l'instrument."""
+    day = today.strftime("%d/%m/%Y")
+    if asset_class is AssetClass.BOND:
+        return f"Calculé sur la courbe des taux le {day}, à l'ajout par l'administrateur"
+    return f"Saisi par l'administrateur le {day}"
 
 
 def _find(connection: Connection, symbol: str, *, lock: bool) -> AdminInstrument | None:

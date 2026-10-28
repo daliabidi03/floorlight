@@ -74,6 +74,26 @@ export function formatTime(value: Date, timeZone?: string): string {
   }).format(value);
 }
 
+/** Heure sans secondes → « 13:00 », dans le fuseau donné (celui de l'utilisateur par défaut). */
+export function formatClock(value: Date | string, timeZone?: string): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    hour: "2-digit",
+    minute: "2-digit",
+    ...(timeZone === undefined ? {} : { timeZone }),
+  }).format(typeof value === "string" ? new Date(value) : value);
+}
+
+/** Jour sans heure (« 2026-11-26 ») → « jeudi 26/11/2026 », le même jour partout. */
+export function formatDayWithWeekday(day: string): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    weekday: "long",
+    day: "2-digit",
+    month: "2-digit",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(new Date(day));
+}
+
 /** Date seule → « 15/11/2035 ». Une date sans heure (« 2035-11-15 ») reste ce jour-là partout. */
 export function formatDate(value: Date | string): string {
   const isDateOnly = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);

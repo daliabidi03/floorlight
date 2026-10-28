@@ -27,20 +27,22 @@ const DEFAULT_TICK: Record<AssetClass, string> = {
   BOND: "0.001",
   COMMODITY: "0.01",
   FOREX: "0.00001",
+  INDEX: "0.01",
 };
 /** Exemple de symbole, par classe. */
 const SYMBOL_HINT: Record<AssetClass, string> = {
-  EQUITY: "Ex. NESN.",
+  EQUITY: "Ex. OR pour L'Oréal.",
   BOND: "Ex. BUND-2030 : l'émetteur et l'échéance.",
   COMMODITY: "Ex. ZW pour le blé.",
   FOREX: "Les deux devises accolées, ex. GBPJPY.",
+  INDEX: "Ex. N225 pour le Nikkei 225.",
 };
 const COUPON_FREQUENCIES = ["1", "2", "4"];
 const MAX_TEXT = 80;
 
 const instrumentSchema = z
   .object({
-    assetClass: z.enum(["EQUITY", "BOND", "COMMODITY", "FOREX"]),
+    assetClass: z.enum(["EQUITY", "BOND", "COMMODITY", "FOREX", "INDEX"]),
     marketCode: z.string().min(1, "Choisissez la place de cotation."),
     symbol: z
       .string()
@@ -115,6 +117,8 @@ function toRequest(values: InstrumentValues): InstrumentCreate {
         referencePrice: price,
         terms: { baseCurrency: values.baseCurrency, quoteCurrency: values.quoteCurrency },
       };
+    case "INDEX":
+      return { ...common, referencePrice: price, terms: {} };
     case "BOND":
       return {
         ...common,

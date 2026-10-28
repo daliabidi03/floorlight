@@ -31,12 +31,13 @@ def test_the_migration_seeds_settings_parameters_and_curves(database_engine: Eng
     assert settings.mode.value == "SIMULATED"
     assert settings.tick_interval_ms == 1000
     assert settings.is_session_schedule_enforced is True
-    assert len(parameters) == 21
+    assert len(parameters) == 62
     assert parameters["KO"].model == "MERTON"
     assert parameters["GC"].model == "MEAN_REVERTING"
     assert parameters["UST-2035"].model == "YIELD_CURVE"
-    assert set(curves) == {"USD", "EUR"}
+    assert set(curves) == {"USD", "EUR", "TND"}
     assert "Trésor" in curves["USD"].source
+    assert "SYNTHÉTIQUE" in curves["TND"].source
 
 
 def test_every_instrument_moves_and_bonds_stay_close_to_their_reference(
@@ -52,11 +53,14 @@ def test_every_instrument_moves_and_bonds_stay_close_to_their_reference(
     )
 
     quotes = {quote.symbol: quote for quote in feed.tick(TUESDAY_SESSION)}
+    waiting = {quote.symbol for quote in feed.initial_quotes(TUESDAY_SESSION)}
 
-    assert len(quotes) == 21
-    assert len(feed.initial_quotes(TUESDAY_SESSION)) == 0  # déjà tous publiés par ce tick
+    # Mardi 27/10/2026 14:00 UTC : l'Amérique et l'Europe sont en séance, l'Asie et Tunis non
+    assert {"KO", "AAPL", "SAP", "NESN", "EURUSD", "CL", "SPX", "SX5E"} <= set(quotes)
+    assert {"7203", "0700", "2330", "005930", "RELIANCE", "TUNINDEX", "TN-2033"} <= waiting
+    assert len(quotes) + len(waiting) == 62
     reference = SimulationRepository(database_engine).reference_prices()
-    for symbol in ("UST-2028", "UST-2035", "UST-2055", "OAT-2036", "BUND-2035"):
+    for symbol in ("UST-2028", "UST-2031", "UST-2035", "UST-2055", "OAT-2036", "BUND-2035"):
         # Prix calculé sur la courbe du jour de référence : à moins de 2 % du prix relevé.
         assert abs(quotes[symbol].price / reference[symbol] - 1) < Decimal("0.02"), symbol
     assert quotes["CL"].price.as_tuple().exponent == -2
@@ -82,7 +86,7 @@ def test_the_worker_publishes_quotes_and_its_status_on_redis(
     assert latest["sequence"] >= 2
     assert latest["source"] == "SIMULATED"
     assert status["isSessionScheduleEnforced"] is False
-    assert len(redis_client.keys("quote:latest:*")) == 21
+    assert len(redis_client.keys("quote:latest:*")) == 62
 
 
 def test_the_status_route_reports_a_stopped_feed_then_a_running_one(

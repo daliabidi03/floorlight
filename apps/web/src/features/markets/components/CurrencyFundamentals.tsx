@@ -22,6 +22,9 @@ const ROWS: { kind: MacroIndicatorKind; zoneKey: "policyRate" | "inflation" }[] 
 export function CurrencyFundamentals({ pair }: { pair: CurrencyFundamentalsResponse }) {
   const caption = "Taux directeur et inflation des deux zones";
   const takeaway = currencyTakeaway(pair);
+  const unfollowed = [pair.base, pair.quote]
+    .filter((zone) => zone.zone === null)
+    .map((zone) => zone.currency);
   const differentials = {
     policyRate: pair.policyRateDifferential,
     inflation: pair.inflationDifferential,
@@ -43,7 +46,9 @@ export function CurrencyFundamentals({ pair }: { pair: CurrencyFundamentalsRespo
               </th>
               {[pair.base, pair.quote].map((zone) => (
                 <th key={zone.currency} scope="col" className={`${HEADER} text-right`}>
-                  {ZONE_LABELS[zone.zone]} ({zone.currency})
+                  {zone.zone === null
+                    ? zone.currency
+                    : `${ZONE_LABELS[zone.zone]} (${zone.currency})`}
                 </th>
               ))}
               <th scope="col" className={`${HEADER} text-right`}>
@@ -79,6 +84,12 @@ export function CurrencyFundamentals({ pair }: { pair: CurrencyFundamentalsRespo
           </tbody>
         </table>
       </div>
+      {unfollowed.length > 0 && (
+        <p className="text-sm text-text-muted">
+          Floorlight ne suit pas encore le taux directeur ni l'inflation de cette zone :{" "}
+          {unfollowed.join(", ")}.
+        </p>
+      )}
       {takeaway !== null && <TakeawayLine>{takeaway}</TakeawayLine>}
     </div>
   );

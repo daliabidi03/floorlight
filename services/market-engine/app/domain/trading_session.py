@@ -1,11 +1,12 @@
 """Horaires de séance d'une place de cotation et état du marché à un instant donné (TRD-01).
 
 Chaque séance est écrite dans l'heure locale de la place (fuseau IANA, ex. America/New_York) :
-les changements d'heure d'été sont calculés par `zoneinfo`, jamais à la main.
-Limite assumée (ADR-007) : les jours fériés ne sont pas modélisés.
+les changements d'heure d'été sont calculés par `zoneinfo`, jamais à la main. Les jours fériés
+et les séances écourtées viennent du calendrier de la place quand une source le donne (étape B).
 """
 
-from dataclasses import dataclass
+from collections.abc import Mapping
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
 from enum import IntEnum, StrEnum
 from typing import Self
@@ -90,6 +91,18 @@ class SessionInterval:
 
 
 @dataclass(frozen=True, slots=True)
+class CalendarDay:
+    """Un jour hors de l'ordinaire : férié (`closes_at` vide) ou séance écourtée."""
+
+    day: date
+    closes_at: time | None
+
+    @property
+    def is_closed(self) -> bool:
+        return self.closes_at is None
+
+
+@dataclass(frozen=True, slots=True)
 class MarketStatus:
     """État d'un marché à un instant, et le prochain changement d'état (en UTC)."""
 
@@ -104,15 +117,26 @@ class WeeklySchedule:
 
     `trading_day_starts_at` : heure locale à laquelle commence une journée de bourse (minuit,
     ou 17:00 sur le Forex et le CME, où un prix de dimanche soir compte pour lundi).
+
+    `closed_dates` : jours fériés, en date locale ; `early_closes` : séances écourtées et leur
+    heure de clôture locale. Une séance appartient au jour où elle se termine (la séance du CME
+    du jeudi 17:00 au vendredi 16:00 est celle du vendredi).
     """
 
     timezone: ZoneInfo
     windows: tuple[SessionWindow, ...]
     trading_day_starts_at: time = time(0)
+    closed_dates: frozenset[date] = frozenset()
+    early_closes: Mapping[date, time] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         if not self.windows:
             raise ValueError("une place de cotation a au moins une séance par semaine")
+        both = self.closed_dates & set(self.early_closes)
+        if both:
+            raise ValueError(
+                f"un jour ne peut pas être fermé et écourté à la fois : {sorted(both)}"
+            )
 
     def intervals_around(self, at: datetime) -> list[SessionInterval]:
         """Séances datées de la semaine précédente à deux semaines plus tard, triées."""
@@ -124,7 +148,39 @@ class WeeklySchedule:
             for week_offset in (-1, 0, 1, 2)
             for window in self.windows
         ]
-        return sorted(intervals, key=lambda interval: interval.opens_at)
+        dated = (self._with_calendar(interval) for interval in intervals)
+        return sorted(
+            (interval for interval in dated if interval is not None),
+            key=lambda interval: interval.opens_at,
+        )
+
+    def calendar_days_between(self, start: date, end: date) -> list[CalendarDay]:
+        """Jours fériés et séances écourtées du calendrier entre deux dates locales, incluses."""
+        closed = [CalendarDay(day, None) for day in self.closed_dates if start <= day <= end]
+        early = [
+            CalendarDay(day, closes_at)
+            for day, closes_at in self.early_closes.items()
+            if start <= day <= end
+        ]
+        return sorted([*closed, *early], key=lambda calendar_day: calendar_day.day)
+
+    def _closing_day(self, interval: SessionInterval) -> date:
+        return interval.closes_at.astimezone(self.timezone).date()
+
+    def _with_calendar(self, interval: SessionInterval) -> SessionInterval | None:
+        """La séance telle que le calendrier la prévoit : aucune un jour férié ; un jour écourté,
+        elle se termine plus tôt, et la séance de l'après-midi disparaît si la clôture anticipée
+        tombe avant son ouverture (ex. Hong Kong : clôture à 12:00, pas de séance à 13:00)."""
+        closing_day = self._closing_day(interval)
+        if closing_day in self.closed_dates:
+            return None
+        early_close = self.early_closes.get(closing_day)
+        if early_close is None:
+            return interval
+        closes_at = min(_to_utc(closing_day, early_close, self.timezone), interval.closes_at)
+        if closes_at <= interval.opens_at:
+            return None
+        return SessionInterval(interval.pre_opens_at, interval.opens_at, closes_at)
 
     def status_at(self, at: datetime) -> MarketStatus:
         """État du marché à l'instant `at` (avec fuseau) et prochain changement."""

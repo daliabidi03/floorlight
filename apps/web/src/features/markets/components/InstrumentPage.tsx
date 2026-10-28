@@ -19,6 +19,7 @@ import {
 import { InstrumentChartCard } from "./InstrumentChartCard";
 import { InstrumentFundamentalsCard } from "./InstrumentFundamentalsCard";
 import { NewsCard } from "./NewsCard";
+import { NonTradableBadge } from "./NonTradableBadge";
 import { InstrumentQuoteCard } from "./InstrumentQuoteCard";
 import { InstrumentTermsCard } from "./InstrumentTermsCard";
 import { SessionStateBadge } from "./SessionStateBadge";
@@ -31,6 +32,7 @@ const NEWS_DESCRIPTIONS: Record<AssetClass, string> = {
   FOREX:
     "Titres de Yahoo Finance sur la paire, et communiqués des banques centrales de ses deux devises.",
   BOND: "Communiqués de la banque centrale de sa devise : ses décisions font bouger les taux.",
+  INDEX: "Titres de Yahoo Finance sur l'indice, quand la source en publie.",
 };
 
 /**
@@ -92,12 +94,20 @@ export function InstrumentPage() {
                 {sheet.instrument.symbol}
               </span>
             </h1>
-            <span className="inline-flex items-center gap-1">
-              <SessionStateBadge state={sheet.instrument.market.sessionState} />
-              <InfoBubble
-                code={SESSION_STATE_GLOSSARY_CODES[sheet.instrument.market.sessionState]}
-                label={SESSION_STATE_LABELS[sheet.instrument.market.sessionState]}
-              />
+            <span className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-1">
+                <SessionStateBadge state={sheet.instrument.market.sessionState} />
+                <InfoBubble
+                  code={SESSION_STATE_GLOSSARY_CODES[sheet.instrument.market.sessionState]}
+                  label={SESSION_STATE_LABELS[sheet.instrument.market.sessionState]}
+                />
+              </span>
+              {!sheet.instrument.isTradable && (
+                <span className="inline-flex items-center gap-1">
+                  <NonTradableBadge />
+                  <InfoBubble code="stock-index" label="Non négociable" />
+                </span>
+              )}
             </span>
           </header>
           <InstrumentQuoteCard instrument={sheet.instrument} />

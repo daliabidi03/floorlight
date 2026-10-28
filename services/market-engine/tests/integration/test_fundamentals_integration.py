@@ -269,6 +269,55 @@ def test_a_commodity_lists_its_supply_and_demand_factors(
     assert {source["code"] for source in body["sources"]} == {"FLOORLIGHT_EDITORIAL"}
 
 
+def test_a_pair_with_the_dinar_says_its_zone_is_not_followed(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    pair = api.get(route("USDTND"), headers=authorization()).json()["currencyPair"]
+
+    assert (pair["base"]["zone"], pair["quote"]["zone"]) == ("US", None)
+    assert pair["quote"] == {"zone": None, "currency": "TND", "policyRate": None, "inflation": None}
+    assert (pair["policyRateDifferential"], pair["inflationDifferential"]) == (None, None)
+
+
+def test_the_tunisian_and_italian_bonds_show_their_ratings(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    tunisia = api.get(route("TN-2033"), headers=authorization()).json()["bond"]
+    italy = api.get(route("BTP-2036"), headers=authorization()).json()["bond"]
+
+    assert [(r["agency"], r["rating"]) for r in tunisia["ratings"]] == [
+        ("MOODYS", "Caa1"),
+        ("FITCH", "B-"),
+    ]
+    assert [(r["agency"], r["rating"], r["outlook"]) for r in italy["ratings"]] == [
+        ("SP_GLOBAL", "BBB+", "POSITIVE"),
+        ("MOODYS", "Baa2", "STABLE"),
+        ("FITCH", "BBB+", "STABLE"),
+    ]
+
+
+def test_new_commodities_explain_their_factors(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    for symbol in ("BZ", "ZW", "ZC", "KC", "SB"):
+        factors = api.get(route(symbol), headers=authorization()).json()["commodity"]["factors"]
+        assert len(factors) >= 2, symbol
+
+
+def test_an_index_has_no_accounts_nor_coupon(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    body = api.get(route("SPX"), headers=authorization()).json()
+
+    assert (body["equity"], body["bond"], body["currencyPair"], body["commodity"]) == (
+        None,
+        None,
+        None,
+        None,
+    )
+    assert body["sources"] == []
+
+
 def test_an_unknown_symbol_is_not_found(
     api: TestClient, authorization: AuthorizationHeader
 ) -> None:

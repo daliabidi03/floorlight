@@ -5,6 +5,31 @@
 
 ---
 
+## 28/10/2026 — Étape B : marchés plus riches et alignés sur l'heure réelle
+
+Demande de l'utilisateur : catalogue élargi sur plusieurs places, mode Réel différé par défaut avec plusieurs fournisseurs gratuits, heure de chaque cotation affichée honnêtement, actualités de 12 sources au moins. Quatre tranches : B1 (catalogue et calendriers), B2 (fournisseurs et délais), B3 (actualités), B4 (parcours « Marchés → fiche actif → actualités »).
+
+### Fait — tranche B1 : catalogue élargi, indices et calendriers des places (ADR-009)
+
+- **market-engine** : migration `0014` : 15 places de plus (21), 41 instruments de plus (62 : 27 actions, 8 obligations, 10 matières premières, 14 paires, 3 indices) ; classe `INDEX`, non négociable (`isTradable`) ; prix de départ, volatilités et volumes relevés sur Yahoo le 28/10/2026, chacun avec sa source affichée ; courbe du dinar synthétique et dite telle ; notes de l'Italie et de la Tunisie ; facteurs des 5 nouvelles matières premières ; prix en cents américains convertis en dollars (`provider_price_scale`).
+- **Calendriers** : pauses de midi (Tokyo, Hong Kong) ; jours fériés et séances écourtées 2026-2027 (instantané `exchange_calendars` 4.13.2, liste officielle de la Bourse de Tunis), avec leur source et leur date de fin ; une clôture anticipée à midi supprime la séance de l'après-midi. Simplifications signalées à l'écran (B3 l'hiver, Tunis l'été).
+- **Corrélations par défaut** par place et par région (F-MKT-05) ; zone non suivie (dinar) dite à l'écran au lieu d'un écart inventé.
+- **Interface** : onglet « Indices », badge « Non négociable », prix de départ et sa source sur la fiche, horaires triés par jour, jours fériés des 60 prochains jours dans l'heure de la place et la sienne ; 5 termes de plus au glossaire (`V10`, 90 termes).
+- **Documents** : `docs/01` (TRD-01 : contenu du catalogue), ADR-009, `docs/formules.md` (F-MKT-05), modèle de données, matrice (TRD-01), README des données de migration, captures `docs/captures/phase-4/etape-b1-*.png`.
+- **Vérifié** : 567 tests du moteur de marché (horaires sur dates connues : Thanksgiving, lendemain écourté, Noël, pause de Tokyo, veille de Noël à Hong Kong), 331 tests de l'interface, `task check` vert, parcours réels `markets.spec.ts` et `realtime.spec.ts` (9) ; écrans ouverts (cas nominal, recherche vide, symbole inconnu), console vide.
+
+### Problème rencontré et corrigé (défaut existant, Phase 2) : 503 après la recréation d'un service
+
+- **Constat** : après `task up`, qui a recréé core-api (nouvelle adresse IP), le gateway a répondu « 503 service indisponible » à toutes les requêtes de 12:34 à 12:42 UTC, puis s'est rétabli seul.
+- **Cause** : le résolveur DNS de Netty gardait l'ancienne adresse pendant la durée de vie annoncée par le DNS de Docker (600 s).
+- **Correction** : durée de vie bornée à 5 s (`UpstreamAddressConfiguration`) ; test `GatewayUpstreamAddressTest` ; vérifié sur la plateforme : core-api recréé avec une autre adresse (172.18.0.11 → 172.18.0.16), le gateway répond 200 aussitôt.
+
+### En cours
+
+- Tranche B2 : fournisseurs de cotations (comparaison, ADR), Réel différé par défaut, délai affiché par cotation.
+
+---
+
 ## 28/10/2026 — Étape A : interface simplifiée et toujours guidée
 
 Décision de l'utilisateur : supprimer le panneau de préférences (thème, couleurs gain / perte, mode) ; un bouton de thème, une seule palette, un seul mode, guidé ; un glossaire central. Trois tranches : A1 (thème, palette, mode), A2 (glossaire), A3 (écrans guidés). **Étape A terminée.**

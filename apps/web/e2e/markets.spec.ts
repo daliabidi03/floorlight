@@ -24,9 +24,16 @@ test.describe("marchés sur la plateforme démarrée", () => {
       .getByRole("link", { name: "Marchés" })
       .click();
     await expect(page.getByRole("heading", { level: 1, name: "Marchés" })).toBeVisible();
-    // Au moins 5 instruments par classe d'actif (TRD-01)
-    await expect(page.getByRole("tab", { name: "Tous (21)" })).toBeVisible();
-    for (const tab of ["Actions (6)", "Obligations (5)", "Matières premières (5)", "Devises (5)"]) {
+    // Catalogue élargi (TRD-01, étape B) : 27 actions, 8 obligations, 10 matières premières,
+    // 14 paires de devises et 3 indices non négociables
+    await expect(page.getByRole("tab", { name: "Tous (62)" })).toBeVisible();
+    for (const tab of [
+      "Actions (27)",
+      "Obligations (8)",
+      "Matières premières (10)",
+      "Devises (14)",
+      "Indices (3)",
+    ]) {
       await expect(page.getByRole("tab", { name: tab })).toBeVisible();
     }
     const table = page.getByRole("table", { name: "Tous les instruments" });
@@ -36,8 +43,9 @@ test.describe("marchés sur la plateforme démarrée", () => {
 
     // Recherche dans la liste : sans accents ni majuscules
     await page.getByLabel("Rechercher un instrument").fill("PETROLE");
-    await expect(page.getByRole("tab", { name: "Tous (1)" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Tous (2)" })).toBeVisible();
     await expect(table.getByRole("link", { name: /Pétrole brut WTI/ })).toBeVisible();
+    await expect(table.getByRole("link", { name: /Pétrole brut Brent/ })).toBeVisible();
     // Cas vide : une recherche sans résultat est expliquée
     await page.getByLabel("Rechercher un instrument").fill("zzzz");
     await expect(page.getByText("Aucun instrument ne correspond")).toBeVisible();
@@ -56,7 +64,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await page.screenshot({ path: testInfo.outputPath("fiche-actif.png"), fullPage: true });
 
     // Les places de cotation dans la barre du haut
-    await page.getByRole("button", { name: /^Marchés : \d\/6 ouverts$/ }).click();
+    await page.getByRole("button", { name: /^Marchés : \d+\/21 ouverts$/ }).click();
     await expect(page.getByText("CME Globex (NYMEX, COMEX)")).toBeVisible();
     await page.keyboard.press("Escape");
 
@@ -69,6 +77,57 @@ test.describe("marchés sur la plateforme démarrée", () => {
     expect(consoleProblems).toEqual([
       "error : Failed to load resource: the server responded with a status of 404 ()",
     ]);
+  });
+
+  test("un trader suit les indices, les places d'Asie et les calendriers des places", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "trader@floorlight.test");
+
+    // Indices de référence : suivis, jamais négociables (étape B)
+    await page.goto("/markets");
+    await page.getByRole("tab", { name: "Indices (3)" }).click();
+    const indices = page.getByRole("table", { name: "Indices" });
+    for (const name of ["S&P 500", "Euro Stoxx 50", "TUNINDEX"]) {
+      await expect(indices.getByRole("link", { name: new RegExp(name) })).toBeVisible();
+    }
+    await page.screenshot({ path: testInfo.outputPath("indices.png"), fullPage: true });
+    await indices.getByRole("link", { name: /TUNINDEX/ }).click();
+    await expect(page.getByRole("heading", { level: 1, name: /TUNINDEX/ })).toBeVisible();
+    await expect(page.getByText("Non négociable", { exact: true })).toBeVisible();
+    await expect(
+      page.getByText(/Source : Clôture du 02\/10\/2026 \(Tunisie Valeurs/),
+    ).toBeVisible();
+    await expect(page.getByText(/Source : Bourse de Tunis, « Jours fériés » 2026/)).toBeVisible();
+    const accessibility = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(accessibility.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
+      [],
+    );
+    await page.screenshot({ path: testInfo.outputPath("fiche-indice.png"), fullPage: true });
+
+    // Tokyo : deux séances par jour, séparées par la pause de midi
+    await page.goto("/markets/7203");
+    await expect(page.getByRole("heading", { level: 1, name: /Toyota Motor/ })).toBeVisible();
+    const sessions = page.getByRole("list", { name: "Séances de la semaine" });
+    await expect(sessions).toContainText("lundi 09:00 → lundi 11:30");
+    await expect(sessions).toContainText("lundi 12:30 → lundi 15:30");
+    await expect(page.getByRole("button", { name: "C'est quoi : Pause de midi ?" })).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("fiche-tokyo.png"), fullPage: true });
+
+    // New York : jours fériés et séances écourtées, avec la source du calendrier
+    await page.goto("/markets/KO");
+    await expect(page.getByText(/Source : exchange_calendars .*calendrier XNYS/)).toBeVisible();
+
+    // Une paire avec le dinar : la zone non suivie est dite, aucun écart inventé
+    await page.goto("/markets/USDTND");
+    await expect(
+      page.getByText(
+        "Floorlight ne suit pas encore le taux directeur ni l'inflation de cette zone : TND.",
+      ),
+    ).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("fiche-usdtnd.png"), fullPage: true });
+    expect(consoleProblems).toEqual([]);
   });
 
   test("un analyste lit le graphique d'un actif : unités de temps, ligne, zoom, sources", async ({

@@ -22,6 +22,7 @@ const DESCRIPTIONS: Record<AssetClass, string> = {
   BOND: "Ce que rapporte l'obligation au prix du moment, et ce que les agences pensent de son émetteur.",
   COMMODITY:
     "Ce qui fait monter ou baisser le prix : l'offre, la demande, les stocks, et les publications à suivre.",
+  INDEX: "Un indice n'a ni comptes ni coupon : il résume les actions qui le composent.",
 };
 
 const BADGES: Record<AssetClass, DataKind> = {
@@ -29,6 +30,7 @@ const BADGES: Record<AssetClass, DataKind> = {
   FOREX: "official",
   BOND: "official",
   COMMODITY: "editorial",
+  INDEX: "editorial",
 };
 
 const EMPTY_TITLES: Record<AssetClass, string> = {
@@ -36,6 +38,19 @@ const EMPTY_TITLES: Record<AssetClass, string> = {
   FOREX: "Aucun indicateur enregistré",
   BOND: "Aucune donnée pour cette obligation",
   COMMODITY: "Aucun facteur enregistré",
+  INDEX: "Pas d'analyse fondamentale pour un indice",
+};
+
+const IMPORT_PENDING =
+  "Les chiffres apparaîtront après le prochain import des données par l'administrateur.";
+const EMPTY_DESCRIPTIONS: Record<AssetClass, string> = {
+  EQUITY:
+    "Floorlight lit les comptes publiés à la SEC (sociétés américaines) et au format ESEF (sociétés européennes) ; ceux de cette société ne sont pas encore importés.",
+  FOREX: IMPORT_PENDING,
+  BOND: IMPORT_PENDING,
+  COMMODITY: IMPORT_PENDING,
+  INDEX:
+    "Pour comprendre un indice, regardez les grandes entreprises qui le composent : chacune a sa fiche.",
 };
 
 /** Fiche fondamentale de la fiche actif (ANA-02) : sa section dépend de la classe d'actif. */
@@ -70,10 +85,7 @@ export function InstrumentFundamentalsCard({ instrument }: { instrument: Instrum
         />
       )}
       {isEmpty && (
-        <EmptyState
-          title={EMPTY_TITLES[assetClass]}
-          description="Les chiffres apparaîtront après le prochain import des données par l'administrateur."
-        />
+        <EmptyState title={EMPTY_TITLES[assetClass]} description={EMPTY_DESCRIPTIONS[assetClass]} />
       )}
       {fundamentals?.equity != null && (
         <EquityFundamentals

@@ -24,14 +24,19 @@ MONTHS_PER_YEAR = 12
 
 
 def parse_yahoo_chart(
-    document: Mapping[str, Any], tick_size: Decimal, timezone: ZoneInfo, day_starts_at: time
+    document: Mapping[str, Any],
+    tick_size: Decimal,
+    timezone: ZoneInfo,
+    day_starts_at: time,
+    price_scale: Decimal = Decimal(1),
 ) -> list[Candle]:
     """Bougies D1 d'un graphique journalier Yahoo : une par journée de bourse de la place
     (`timezone`, `day_starts_at`), comme les bougies en direct (F-MKT-11).
 
     Sur le CME, Yahoo ajoute le soir la séance en cours, horodatée à l'heure du téléchargement :
     elle appartient à la journée de bourse suivante (ouverte à 17:00 à Chicago), pas au jour
-    civil. Les jours incomplets (valeur manquante) sont ignorés ; les prix sont arrondis au pas.
+    civil. Les jours incomplets (valeur manquante) sont ignorés ; les prix sont multipliés par
+    `price_scale` (0,01 pour une cotation en cents américains), puis arrondis au pas.
     """
     result = document["chart"]["result"][0]
     quote = result["indicators"]["quote"][0]
@@ -40,7 +45,9 @@ def parse_yahoo_chart(
         values = [quote[field][index] for field in ("open", "high", "low", "close")]
         if any(value is None for value in values):
             continue
-        open_price, high, low, close = (round_to_tick(float(value), tick_size) for value in values)
+        open_price, high, low, close = (
+            round_to_tick(float(value) * float(price_scale), tick_size) for value in values
+        )
         day = trading_date(datetime.fromtimestamp(timestamp, tz=UTC), timezone, day_starts_at)
         volume = quote.get("volume", [None] * (index + 1))[index]
         candles.append(

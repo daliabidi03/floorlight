@@ -91,9 +91,10 @@ def test_every_instrument_lists_the_parameters_of_its_model(
 ) -> None:
     body = api.get(ROUTE, headers=admin).json()
 
-    assert len(body["instruments"]) == 21
-    # Actions d'abord, puis obligations, matières premières et devises (ordre des classes)
-    assert [item["assetClass"] for item in body["instruments"][:7]] == ["EQUITY"] * 6 + ["BOND"]
+    assert len(body["instruments"]) == 62
+    # Actions d'abord, puis obligations, matières premières, devises et indices (ordre des classes)
+    assert [item["assetClass"] for item in body["instruments"][:28]] == ["EQUITY"] * 27 + ["BOND"]
+    assert body["instruments"][-1]["assetClass"] == "INDEX"
     coca_cola = instrument(body, "KO")
     assert (coca_cola["model"], coca_cola["currency"]) == ("MERTON", "USD")
     assert values(coca_cola) == {
@@ -106,7 +107,7 @@ def test_every_instrument_lists_the_parameters_of_its_model(
     assert values(instrument(body, "CL")).keys() == {"meanReversion", "longTermPrice", "volatility"}
     assert values(instrument(body, "EURUSD")).keys() == {"drift", "volatility"}
     assert instrument(body, "UST-2028")["parameters"] == []
-    assert [curve["currency"] for curve in body["curves"]] == ["EUR", "USD"]
+    assert [curve["currency"] for curve in body["curves"]] == ["EUR", "TND", "USD"]
     limits = {limit["name"]: limit for limit in body["limits"]}
     assert (limits["volatility"]["minimum"], limits["volatility"]["maximum"]) == (0.01, 2.0)
 

@@ -5,7 +5,8 @@ réellement exécuté.
 """
 
 from collections.abc import Mapping
-from datetime import time
+from dataclasses import dataclass
+from datetime import date, time
 from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
@@ -19,6 +20,15 @@ _INSTRUMENT_COLUMNS = """
     symbol, name, asset_class, market_code, currency, tick_size, lot_size, description,
     attributes, is_active
 """
+
+
+@dataclass(frozen=True, slots=True)
+class ReferencePrice:
+    """Prix de départ de la simulation quand aucun historique n'est importé, et sa source."""
+
+    value: Decimal
+    as_of: date
+    source: str
 
 
 class CatalogueRepository:
@@ -58,6 +68,34 @@ class CatalogueRepository:
             row = connection.execute(query, {"symbol": symbol}).mappings().first()
         return _to_instrument(row) if row is not None else None
 
+    def reference_of(self, symbol: str) -> ReferencePrice | None:
+        """Prix de départ de l'instrument : sa valeur, sa date et sa source."""
+        query = text(
+            """
+            SELECT reference_price, reference_price_as_of, reference_price_source
+            FROM instruments WHERE symbol = :symbol
+            """
+        )
+        with self.engine.connect() as connection:
+            row = connection.execute(query, {"symbol": symbol}).mappings().first()
+        if row is None:
+            return None
+        return ReferencePrice(
+            Decimal(row["reference_price"]).normalize(),
+            row["reference_price_as_of"],
+            row["reference_price_source"],
+        )
+
+    def provider_price_scales(self) -> dict[str, Decimal]:
+        """Facteur à appliquer aux prix du fournisseur, pour les instruments où il n'est pas 1
+        (ex. le blé, coté en cents américains par Yahoo : 0,01)."""
+        query = text(
+            "SELECT symbol, provider_price_scale FROM instruments WHERE provider_price_scale <> 1"
+        )
+        with self.engine.connect() as connection:
+            rows = connection.execute(query).mappings()
+            return {row["symbol"]: Decimal(row["provider_price_scale"]) for row in rows}
+
     def history_symbols(self) -> dict[str, str]:
         """Symbole de chaque instrument actif chez le fournisseur d'historique (ex. KO → « KO »,
         TTE → « TTE.PA ») ; les obligations n'en ont pas : leur prix vient de la courbe des taux."""
@@ -74,15 +112,21 @@ class CatalogueRepository:
 
 
 def _to_market(row: RowMapping) -> Market:
+    schedule = row["schedule"]
+    until = schedule.get("calendarUntil")
     return Market(
         code=row["code"],
         name=row["name"],
-        schedule=schedule_from_json(row["timezone"], row["schedule"]),
+        schedule=schedule_from_json(row["timezone"], schedule),
+        calendar_source=schedule.get("calendarSource"),
+        calendar_until=date.fromisoformat(until) if until else None,
+        schedule_note=schedule.get("note"),
     )
 
 
 def schedule_from_json(timezone: str, schedule: Mapping[str, Any]) -> WeeklySchedule:
-    """Horaires en JSON : {"windows": [{"opens": "MON 09:30", …}], "tradingDayStartsAt": …}."""
+    """Horaires en JSON : {"windows": [{"opens": "MON 09:30", …}], "tradingDayStartsAt": …,
+    "closedDates": ["2026-12-25", …], "earlyCloses": {"2026-12-24": "13:00", …}}."""
     windows = tuple(
         SessionWindow(
             opens=WeeklyTime.parse(window["opens"]),
@@ -92,7 +136,16 @@ def schedule_from_json(timezone: str, schedule: Mapping[str, Any]) -> WeeklySche
         for window in schedule["windows"]
     )
     day_starts_at = time.fromisoformat(str(schedule.get("tradingDayStartsAt", "00:00")))
-    return WeeklySchedule(ZoneInfo(timezone), windows, day_starts_at)
+    return WeeklySchedule(
+        ZoneInfo(timezone),
+        windows,
+        day_starts_at,
+        closed_dates=frozenset(date.fromisoformat(day) for day in schedule.get("closedDates", [])),
+        early_closes={
+            date.fromisoformat(day): time.fromisoformat(closes_at)
+            for day, closes_at in schedule.get("earlyCloses", {}).items()
+        },
+    )
 
 
 def _to_instrument(row: RowMapping) -> Instrument:

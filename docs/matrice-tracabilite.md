@@ -67,7 +67,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
-| **TRD-01** | Passer des ordres d'achat et de vente sur une variété d'actifs financiers | P3 · P4 | market-engine (catalogue) · core-api `trading` | Marchés · Trader (OrderTicket) | catalogue (P3, tranche 1) : 4 classes, 21 instruments, 6 places avec fuseau et horaires de séance (`test_catalogue_api.py`, ADR-007 D1-D2) · ordres, types, validité, modification et annulation en P4 | 🟨 |
+| **TRD-01** | Passer des ordres d'achat et de vente sur une variété d'actifs financiers | P3 · P4 | market-engine (catalogue) · core-api `trading` | Marchés · Trader (OrderTicket) | catalogue (P3, tranche 1) : 4 classes, 21 instruments, 6 places avec fuseau et horaires de séance (`test_catalogue_api.py`, ADR-007 D1-D2) · catalogue élargi (étape B1, ADR-009) : 62 instruments (27 actions, 14 paires dont USD/TND et EUR/TND, 10 matières premières, 8 obligations, 3 indices non négociables) sur 21 places, pauses de midi, jours fériés et séances écourtées avec leur source, prix de départ cité (`test_catalogue_api.py`, `test_trading_session.py`, `InstrumentPage.test.tsx`, parcours réel `markets.spec.ts`) · ordres, types, validité, modification et annulation en P4 | 🟨 |
 | **TRD-02** | Simulation de l'exécution des ordres | P4 | core-api `trading` · market-engine `libs/execution-model` | Trader | — | ⬜ |
 | **TRD-03** | Suivi des positions et des transactions | P4 | core-api `trading`, `portfolio` | Portefeuilles | — | ⬜ |
 | **TRD-04** | Gestion d'un portefeuille virtuel | P4 | core-api `portfolio` | Portefeuilles | — | ⬜ |

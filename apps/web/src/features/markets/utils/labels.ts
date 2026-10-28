@@ -13,6 +13,7 @@ export const ASSET_CLASS_LABELS: Record<AssetClass, { plural: string; singular: 
   BOND: { plural: "Obligations", singular: "Obligation" },
   COMMODITY: { plural: "Matières premières", singular: "Matière première" },
   FOREX: { plural: "Devises", singular: "Paire de devises" },
+  INDEX: { plural: "Indices", singular: "Indice" },
 };
 
 /** Terme du glossaire central qui explique chaque classe d'actifs (EXT-08). */
@@ -21,9 +22,10 @@ export const ASSET_CLASS_GLOSSARY_CODES: Record<AssetClass, GlossaryCode> = {
   BOND: "bond",
   COMMODITY: "commodity",
   FOREX: "currency-pair",
+  INDEX: "stock-index",
 };
 
-export const ASSET_CLASSES: AssetClass[] = ["EQUITY", "BOND", "COMMODITY", "FOREX"];
+export const ASSET_CLASSES: AssetClass[] = ["EQUITY", "BOND", "COMMODITY", "FOREX", "INDEX"];
 
 /** États d'une place de cotation (docs/02 §4 : Pré-ouverture / Séance / Clôture). */
 export const SESSION_STATE_LABELS: Record<SessionState, string> = {

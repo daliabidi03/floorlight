@@ -74,6 +74,90 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     expect(screen.getByText("27/10/2026 21:00")).toBeInTheDocument();
   });
 
+  it("annonce les jours fériés et séances écourtées dans l'heure de la place et la sienne", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([TREASURY_2035]) });
+    renderAppAt("/markets/UST-2035");
+
+    const days = await screen.findByRole("list", { name: "Jours fériés et séances écourtées" });
+    expect(days).toHaveTextContent("jeudi 26/11/2026 : fermé toute la journée");
+    // 18:00 UTC = 13:00 à New York (UTC-5) = 19:00 à Tunis (UTC+1)
+    expect(days).toHaveTextContent(
+      "vendredi 27/11/2026 : clôture à 13:00 heure de la place (19:00 chez vous)",
+    );
+    expect(screen.getByText(/Source : exchange_calendars 4\.13\.2/)).toHaveTextContent(
+      "calendrier connu jusqu'au 31/12/2027",
+    );
+    expect(screen.getByRole("button", { name: "C'est quoi : Jours fériés ?" })).toBeVisible();
+  });
+
+  it("montre la pause de midi de Tokyo et signale une simplification des horaires", async () => {
+    const toyota = fakeInstrumentDetail({
+      symbol: "7203",
+      name: "Toyota Motor",
+      assetClass: "EQUITY",
+      marketCode: "TSE",
+      currency: "JPY",
+      tickSize: "1",
+      currencyPair: null,
+      equity: { sector: "Automobile" },
+      market: fakeMarket({
+        code: "TSE",
+        name: "Bourse de Tokyo",
+        timezone: "Asia/Tokyo",
+        sessions: [
+          { opens: "MON 12:30", closes: "MON 15:30", preOpenMinutes: 25 },
+          { opens: "MON 09:00", closes: "MON 11:30", preOpenMinutes: 60 },
+        ],
+        upcomingCalendarDays: [],
+        scheduleNote: "Horaires simplifiés pour l'exemple.",
+      }),
+    });
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([toyota]) });
+    renderAppAt("/markets/7203");
+
+    const sessions = await screen.findByRole("list", { name: "Séances de la semaine" });
+    // Le matin avant l'après-midi, même si le serveur les envoie dans l'autre ordre
+    expect(sessions.textContent).toMatch(/lundi 09:00 → lundi 11:30.*lundi 12:30 → lundi 15:30/);
+    expect(screen.getByRole("button", { name: "C'est quoi : Pause de midi ?" })).toBeVisible();
+    expect(screen.getByText("Horaires simplifiés pour l'exemple.")).toBeInTheDocument();
+    expect(screen.getByText("Aucun : la place suit ses horaires habituels.")).toBeInTheDocument();
+  });
+
+  it("dit qu'un indice se suit sans se négocier, et d'où vient son prix de départ", async () => {
+    const tunindex = fakeInstrumentDetail({
+      symbol: "TUNINDEX",
+      name: "TUNINDEX",
+      assetClass: "INDEX",
+      marketCode: "BVMT",
+      currency: "TND",
+      tickSize: "0.01",
+      isTradable: false,
+      currencyPair: null,
+      description: "Indice : la valeur moyenne d'un panier d'actions.",
+      market: fakeMarket({
+        code: "BVMT",
+        name: "Bourse de Tunis (BVMT)",
+        timezone: "Africa/Tunis",
+      }),
+      referencePrice: {
+        value: "18703.05",
+        asOf: "2026-10-02",
+        source: "Clôture du 02/10/2026 (Tunisie Valeurs, citée par AllAfrica le 03/10/2026)",
+      },
+    });
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([tunindex]) });
+    renderAppAt("/markets/TUNINDEX");
+
+    expect(await screen.findByText("Non négociable")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "C'est quoi : Non négociable ?" })).toBeVisible();
+    expect(screen.getByText("Négociable").closest("div")?.querySelector("dd")).toHaveTextContent(
+      "Non : point de comparaison",
+    );
+    expect(
+      screen.getByText(/au 02\/10\/2026\. Source : Clôture du 02\/10\/2026/),
+    ).toHaveTextContent(/18\s703,05 TND/);
+  });
+
   it("explique qu'un symbole inconnu n'existe pas, avec un lien vers les marchés", async () => {
     stubPlatform({
       ...sessionHandlers(TRADER),

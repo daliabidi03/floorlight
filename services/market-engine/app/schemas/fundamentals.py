@@ -100,7 +100,7 @@ class EquityFundamentalsResponse(CamelModel):
 
 
 class ZoneFundamentalsResponse(CamelModel):
-    zone: Zone
+    zone: Zone | None = Field(description="Zone suivie ; vide si ses indicateurs ne le sont pas")
     currency: str = Field(examples=["EUR"])
     policy_rate: MacroIndicatorResponse | None
     inflation: MacroIndicatorResponse | None

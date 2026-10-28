@@ -200,3 +200,26 @@ def test_instruments_are_asked_in_turn() -> None:
     asked = [feed.next_ticker() for _ in range(3)]
 
     assert asked == [("EURUSD", "EURUSD=X"), ("KO", "KO"), ("EURUSD", "EURUSD=X")]
+
+
+def test_a_quote_in_us_cents_is_published_in_dollars() -> None:
+    # Le fournisseur cote Coca-Cola en cents dans cet exemple : 9 118,3 cents = 91,183 USD
+    in_cents = ProviderQuote(
+        price=Decimal("9118.3"),
+        previous_close=Decimal("9270"),
+        open=Decimal("9210"),
+        high=Decimal("9294.5"),
+        low=Decimal("9081"),
+        volume=1_000_000,
+        quoted_at=KO_AT_10.quoted_at,
+    )
+    simulated = build_feed()
+    simulated.settings = replace(REAL_SETTINGS, mode=MarketMode.SIMULATED)
+    feed = RealDelayedFeed(simulated, {"KO": "KO"}, REAL_SETTINGS, {"KO": Decimal("0.01")})
+    poll_provider_once(feed, FakeProvider(in_cents), TUESDAY_SESSION)
+
+    quotes = {quote.symbol: quote for quote in feed.tick(TUESDAY_SESSION + timedelta(seconds=1))}
+
+    assert quotes["KO"].price == Decimal("91.18")
+    assert quotes["KO"].session.high == Decimal("92.94")
+    assert quotes["KO"].session.previous_close == Decimal("92.70")

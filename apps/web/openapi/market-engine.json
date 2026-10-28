@@ -5687,10 +5687,11 @@
           "EQUITY",
           "BOND",
           "COMMODITY",
-          "FOREX"
+          "FOREX",
+          "INDEX"
         ],
         "title": "AssetClass",
-        "description": "Les 4 classes d'actifs du sujet (OBJ-02)."
+        "description": "Les 4 classes d'actifs négociables du sujet (OBJ-02), et les indices de référence.\n\nUn indice (S&P 500, Euro Stoxx 50, TUNINDEX) se suit comme un instrument (cotation, graphique,\nfiche) mais ne se négocie pas : il sert de point de comparaison (UI-05, Phase 4)."
       },
       "AssetClassMarketsResponse": {
         "properties": {
@@ -5843,6 +5844,44 @@
           "isRepresentativeIssue"
         ],
         "title": "BondTerms"
+      },
+      "CalendarDayResponse": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day",
+            "description": "Jour, dans le fuseau de la place"
+          },
+          "isClosed": {
+            "type": "boolean",
+            "title": "Isclosed",
+            "description": "Vrai : jour férié ; faux : séance écourtée"
+          },
+          "closesAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Closesat",
+            "description": "Clôture anticipée (UTC), vide un jour férié",
+            "examples": [
+              null
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "isClosed",
+          "closesAt"
+        ],
+        "title": "CalendarDayResponse"
       },
       "CandleResponse": {
         "properties": {
@@ -7142,13 +7181,22 @@
               "1"
             ]
           },
+          "isTradable": {
+            "type": "boolean",
+            "title": "Istradable",
+            "description": "Faux pour un indice : on le suit sans l'acheter"
+          },
           "description": {
             "type": "string",
             "title": "Description",
-            "description": "Explication en une phrase, pour le Mode Découverte"
+            "description": "Explication en une phrase, affichée sur la fiche"
           },
           "market": {
             "$ref": "#/components/schemas/MarketResponse"
+          },
+          "referencePrice": {
+            "$ref": "#/components/schemas/ReferencePriceResponse",
+            "description": "Prix de départ quand aucun historique n'est importé, et sa source"
           },
           "equity": {
             "anyOf": [
@@ -7200,8 +7248,10 @@
           "currency",
           "tickSize",
           "lotSize",
+          "isTradable",
           "description",
           "market",
+          "referencePrice",
           "equity",
           "bond",
           "currencyPair",
@@ -7312,6 +7362,11 @@
             "examples": [
               "1"
             ]
+          },
+          "isTradable": {
+            "type": "boolean",
+            "title": "Istradable",
+            "description": "Faux pour un indice : on le suit sans l'acheter"
           }
         },
         "type": "object",
@@ -7322,7 +7377,8 @@
           "marketCode",
           "currency",
           "tickSize",
-          "lotSize"
+          "lotSize",
+          "isTradable"
         ],
         "title": "InstrumentSummary"
       },
@@ -7999,6 +8055,57 @@
             "type": "array",
             "title": "Sessions",
             "description": "Séances de la semaine, en heure locale"
+          },
+          "upcomingCalendarDays": {
+            "items": {
+              "$ref": "#/components/schemas/CalendarDayResponse"
+            },
+            "type": "array",
+            "title": "Upcomingcalendardays",
+            "description": "Jours fériés et séances écourtées des 60 prochains jours"
+          },
+          "calendarSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calendarsource",
+            "description": "Source des jours fériés ; vide quand la place n'en publie pas",
+            "examples": [
+              "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XNYS"
+            ]
+          },
+          "calendarUntil": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Calendaruntil",
+            "description": "Dernier jour couvert par ce calendrier"
+          },
+          "scheduleNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Schedulenote",
+            "description": "Simplification des horaires simulés, à signaler",
+            "examples": [
+              "Horaires d'hiver (09:00-14:00)."
+            ]
           }
         },
         "type": "object",
@@ -8009,7 +8116,11 @@
           "sessionState",
           "nextChangeAt",
           "nextSessionState",
-          "sessions"
+          "sessions",
+          "upcomingCalendarDays",
+          "calendarSource",
+          "calendarUntil",
+          "scheduleNote"
         ],
         "title": "MarketResponse"
       },
@@ -8778,6 +8889,38 @@
         ],
         "title": "RealDelayedResponse"
       },
+      "ReferencePriceResponse": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value",
+            "description": "Prix de départ de la simulation",
+            "examples": [
+              "91.18"
+            ]
+          },
+          "asOf": {
+            "type": "string",
+            "format": "date",
+            "title": "Asof",
+            "description": "Date de ce prix"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "examples": [
+              "Yahoo Finance, dernier cours du 27/10/2026"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "asOf",
+          "source"
+        ],
+        "title": "ReferencePriceResponse"
+      },
       "ReplayClockResponse": {
         "properties": {
           "simulatedAt": {
@@ -8982,7 +9125,15 @@
       "ZoneFundamentalsResponse": {
         "properties": {
           "zone": {
-            "$ref": "#/components/schemas/Zone"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Zone"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Zone suivie ; vide si ses indicateurs ne le sont pas"
           },
           "currency": {
             "type": "string",

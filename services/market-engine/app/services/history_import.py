@@ -17,6 +17,7 @@ import logging
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from decimal import Decimal
 from pathlib import Path
 
 from sqlalchemy import Engine
@@ -106,6 +107,7 @@ def import_history(engine: Engine, folder: Path) -> ImportReport:
     simulation = SimulationRepository(engine)
     instruments = catalogue.list_instruments()
     history_symbols = catalogue.history_symbols()
+    price_scales = catalogue.provider_price_scales()
     schedules = {market.code: market.schedule for market in catalogue.list_markets()}
     closes: dict[str, dict[date, float]] = {}
 
@@ -122,6 +124,7 @@ def import_history(engine: Engine, folder: Path) -> ImportReport:
             instrument.tick_size,
             schedule.timezone,
             schedule.trading_day_starts_at,
+            price_scales.get(instrument.symbol, Decimal(1)),
         )
         if instrument.asset_class is AssetClass.FOREX:
             # Avant d'écarter la journée en cours : son ouverture, déjà connue, sert à

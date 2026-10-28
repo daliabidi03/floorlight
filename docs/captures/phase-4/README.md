@@ -14,3 +14,16 @@ Preuves visuelles, prises sur la plateforme démarrée (`task up`, `task seed`),
 | `etape-a-parametres-simulation.png` | Paramètres de simulation (administrateur) : bulle « Mode des données » ouverte |
 
 La console du navigateur est restée vide pendant ces captures (aucune erreur, aucun avertissement).
+
+## Étape B1 — catalogue élargi, indices et calendriers des places (28/10/2026)
+
+Prises par le parcours réel `e2e/markets.spec.ts` (« un trader suit les indices, les places d'Asie et les calendriers des places »), à 12:44 UTC, en mode Simulé.
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `etape-b1-indices.png` | écran Marchés, onglet « Indices (3) » : S&P 500, Euro Stoxx 50 et TUNINDEX, chacun avec sa place et son état (New York en pré-ouverture, Francfort et Tunis en séance) ; onglets Tous (62), Actions (27), Obligations (8), Matières premières (10), Devises (14) |
+| `etape-b1-fiche-tunindex.png` | fiche du TUNINDEX : badge « Non négociable » avec sa bulle, cotation « Simulé », historique « Synthétique », prix de départ cité (clôture du 02/10/2026, Tunisie Valeurs via AllAfrica), horaires d'hiver signalés, jour férié du 17/12/2026 avec la source (Bourse de Tunis) |
+| `etape-b1-fiche-tokyo.png` | fiche de Toyota Motor : deux séances par jour à Tokyo (09:00-11:30, 12:30-15:30) et la bulle « Pause de midi » |
+| `etape-b1-fiche-usdtnd.png` | fiche USD/TND : la zone du dinar n'est pas suivie, l'écran le dit et n'affiche aucun écart de taux inventé |
+
+La console du navigateur est restée vide pendant ce parcours.

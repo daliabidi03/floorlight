@@ -232,6 +232,13 @@
       "category": "DATA"
     },
     {
+      "code": "stock-index",
+      "term": "Indice boursier",
+      "definition": "Valeur moyenne d'un panier d'actions, pondérée par leur taille en bourse : il résume l'humeur d'un marché. Il se suit mais ne s'achète pas directement ; il sert de point de comparaison pour un portefeuille.",
+      "example": "Le S&P 500 passe de 7 700 à 7 777 points : les 500 grandes entreprises américaines ont gagné 1 % en moyenne.",
+      "category": "MARKETS"
+    },
+    {
       "code": "rsi",
       "term": "Indice de force relative (RSI)",
       "definition": "Force des hausses face aux baisses, de 0 à 100 : au-dessus de 70, le marché est en surachat ; au-dessous de 30, en survente.",
@@ -250,6 +257,13 @@
       "term": "Instrument financier",
       "definition": "Tout ce qui s'achète et se vend sur un marché : une action, une obligation, une matière première ou une paire de devises.",
       "example": "Acheter 10 actions Coca-Cola, c'est acheter 10 unités de l'instrument KO.",
+      "category": "MARKETS"
+    },
+    {
+      "code": "market-holiday",
+      "term": "Jour férié de bourse",
+      "definition": "Jour de semaine où une place reste fermée (fête nationale ou religieuse) : aucun échange, les ordres attendent la séance suivante. Chaque place a son calendrier.",
+      "example": "Le jeudi 26/11/2026 (Thanksgiving), New York est fermé alors que Paris est ouvert.",
       "category": "MARKETS"
     },
     {
@@ -344,6 +358,13 @@
       "category": "MARKETS"
     },
     {
+      "code": "lunch-break",
+      "term": "Pause de midi",
+      "definition": "Interruption de la séance à la mi-journée, sur certaines places d'Asie : le marché ferme entre la séance du matin et celle de l'après-midi.",
+      "example": "Tokyo : séance de 09:00 à 11:30, pause, puis de 12:30 à 15:30, soit 5 h 30 d'échanges.",
+      "category": "MARKETS"
+    },
+    {
       "code": "price-earnings",
       "term": "PER (cours / bénéfice)",
       "definition": "Combien d'années de bénéfice actuel le cours représente : plus il est élevé, plus le marché attend de croissance.",
@@ -405,6 +426,13 @@
       "definition": "Prix vers lequel la matière première revient à long terme, par exemple son coût de production.",
       "example": "100 USD le baril : un pétrole à 120 USD tend à redescendre.",
       "category": "SIMULATION"
+    },
+    {
+      "code": "reference-price",
+      "term": "Prix de départ",
+      "definition": "Dernier cours réel relevé, d'où la simulation repart quand aucun historique n'a été importé. Sa date et sa source sont affichées sur la fiche.",
+      "example": "Coca-Cola démarre à 91,18 USD, son dernier cours du 27/10/2026 relevé sur Yahoo Finance.",
+      "category": "DATA"
     },
     {
       "code": "par-value",
@@ -474,6 +502,13 @@
       "term": "Séance",
       "definition": "Période pendant laquelle une place de cotation accepte les ordres et fixe des prix.",
       "example": "Euronext Paris : séance de 9:00 à 17:30, heure de Paris.",
+      "category": "MARKETS"
+    },
+    {
+      "code": "early-close",
+      "term": "Séance écourtée",
+      "definition": "Séance qui se termine plus tôt que d'habitude, souvent la veille ou le lendemain d'un jour férié.",
+      "example": "Le vendredi 27/11/2026, New York ferme à 13:00 au lieu de 16:00 : 3 h 30 de séance au lieu de 6 h 30.",
       "category": "MARKETS"
     },
     {

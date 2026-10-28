@@ -3,6 +3,7 @@
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 
@@ -14,12 +15,17 @@ SYMBOL_PATTERN = re.compile(r"^[A-Z0-9][A-Z0-9-]{0,19}$")
 
 
 class AssetClass(StrEnum):
-    """Les 4 classes d'actifs du sujet (OBJ-02)."""
+    """Les 4 classes d'actifs négociables du sujet (OBJ-02), et les indices de référence.
+
+    Un indice (S&P 500, Euro Stoxx 50, TUNINDEX) se suit comme un instrument (cotation, graphique,
+    fiche) mais ne se négocie pas : il sert de point de comparaison (UI-05, Phase 4).
+    """
 
     EQUITY = "EQUITY"
     BOND = "BOND"
     COMMODITY = "COMMODITY"
     FOREX = "FOREX"
+    INDEX = "INDEX"
 
 
 def is_valid_symbol(symbol: str) -> bool:
@@ -28,11 +34,19 @@ def is_valid_symbol(symbol: str) -> bool:
 
 @dataclass(frozen=True, slots=True)
 class Market:
-    """Place de cotation : nom, fuseau et horaires de séance."""
+    """Place de cotation : nom, fuseau, horaires de séance et calendrier.
+
+    `calendar_source` : d'où viennent les jours fériés (None : aucun calendrier connu, comme sur
+    le Forex) ; `calendar_until` : dernier jour couvert par ce calendrier ; `schedule_note` :
+    simplification des horaires à signaler (ex. horaires d'hiver seulement).
+    """
 
     code: str
     name: str
     schedule: WeeklySchedule
+    calendar_source: str | None = None
+    calendar_until: date | None = None
+    schedule_note: str | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -53,6 +67,11 @@ class Instrument:
     description: str
     is_active: bool = True
     attributes: Mapping[str, object] = field(default_factory=dict)
+
+    @property
+    def is_tradable(self) -> bool:
+        """Faux pour un indice : on le suit, on ne l'achète pas."""
+        return self.asset_class is not AssetClass.INDEX
 
     def __post_init__(self) -> None:
         if not is_valid_symbol(self.symbol):

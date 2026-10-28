@@ -36,7 +36,8 @@ export function MarketsPage() {
         <p className="mt-2 text-text-muted">
           Actions, obligations, matières premières et devises, cotées sur{" "}
           {markets.markets.length > 0 ? markets.markets.length : "plusieurs"} places, chacune avec
-          son fuseau horaire et ses heures de séance. Ouvrez un instrument pour voir sa fiche ;
+          son fuseau horaire, ses heures de séance et ses jours fériés ; les indices servent de
+          points de comparaison et ne se négocient pas. Ouvrez un instrument pour voir sa fiche ;
           Ctrl+K le retrouve depuis n'importe quel écran.
         </p>
       </header>

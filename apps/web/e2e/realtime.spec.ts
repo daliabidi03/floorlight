@@ -72,7 +72,7 @@ test.describe("cotations en temps réel sur la plateforme démarrée", () => {
     expect(consoleProblems).toEqual([]);
   });
 
-  test("l'écran Marchés et le bandeau affichent les cotations des 21 instruments", async ({
+  test("l'écran Marchés et le bandeau affichent les cotations en direct du catalogue", async ({
     page,
   }, testInfo) => {
     const consoleProblems = collectConsoleProblems(page);
@@ -80,9 +80,10 @@ test.describe("cotations en temps réel sur la plateforme démarrée", () => {
 
     await page.goto("/markets");
     const table = page.getByRole("table", { name: "Tous les instruments" });
-    await expect(table.locator("[data-generated-at]")).toHaveCount(21);
+    // 62 instruments au catalogue, 25 par page dans le tableau, tous dans le bandeau
+    await expect(table.locator("[data-generated-at]")).toHaveCount(25);
     const band = page.getByRole("region", { name: "Bandeau des cotations" });
-    await expect(band.getByRole("link")).toHaveCount(21);
+    await expect(band.getByRole("link")).toHaveCount(62);
     await page.screenshot({ path: testInfo.outputPath("marches-en-direct.png"), fullPage: true });
     expect(consoleProblems).toEqual([]);
   });

@@ -19,15 +19,15 @@ AuthorizationHeader = Callable[..., dict[str, str]]
 ROUTE = "/api/v1/market/admin/instruments"
 SOURCES = "/api/v1/market/data-sources"
 NOW = datetime(2026, 10, 27, 14, tzinfo=UTC)
-NESTLE = {
-    "symbol": "NESN",
-    "name": "Nestlé",
+LOREAL = {
+    "symbol": "OR",
+    "name": "L'Oréal",
     "assetClass": "EQUITY",
     "marketCode": "EURONEXT_PARIS",
     "tickSize": "0.01",
     "lotSize": "1",
     "description": "Action : une part du capital de l'entreprise, cotée en bourse.",
-    "referencePrice": "88.40",
+    "referencePrice": "355.40",
     "terms": {"sector": "Consommation de base"},
 }
 BUND = {
@@ -47,7 +47,7 @@ BUND = {
         "creditSpreadBps": 0,
     },
 }
-ADDED = ("NESN", "BUND-2030")
+ADDED = ("OR", "BUND-2030")
 
 
 @pytest.fixture
@@ -123,7 +123,7 @@ def test_every_instrument_is_listed_with_the_markets_of_each_class(
 ) -> None:
     body = api.get(ROUTE, headers=admin).json()
 
-    assert len(body["instruments"]) == 21
+    assert len(body["instruments"]) == 62
     ko = instrument(body, "KO")
     assert (ko["currency"], ko["terms"]["sector"], ko["isActive"]) == (
         "USD",
@@ -132,11 +132,17 @@ def test_every_instrument_is_listed_with_the_markets_of_each_class(
     )
     assert instrument(body, "UST-2028")["terms"]["couponFrequency"] == 2
     markets = {item["assetClass"]: item["markets"] for item in body["markets"]}
-    assert [(m["code"], m["currency"]) for m in markets["EQUITY"]] == [
+    assert [(m["code"], m["currency"]) for m in markets["EQUITY"]][:4] == [
         ("NYSE", "USD"),
+        ("NASDAQ", "USD"),
         ("EURONEXT_PARIS", "EUR"),
+        ("EURONEXT_AMSTERDAM", "EUR"),
     ]
-    assert body["pairCurrencies"] == ["USD", "EUR", "GBP", "JPY", "CHF"]
+    assert ("BVMT", "TND") in [(m["code"], m["currency"]) for m in markets["EQUITY"]]
+    assert [m["code"] for m in markets["BOND"]] == ["BONDS_US", "BONDS_EUR", "BONDS_TND"]
+    assert markets["INDEX"] == markets["EQUITY"]
+    assert body["pairCurrencies"][:5] == ["USD", "EUR", "GBP", "JPY", "CHF"]
+    assert "TND" in body["pairCurrencies"]
 
 
 def test_a_new_equity_gets_its_model_its_history_and_joins_the_price_feed(
@@ -148,37 +154,39 @@ def test_a_new_equity_gets_its_model_its_history_and_joins_the_price_feed(
     repository = SimulationRepository(database_engine)
     before = repository.versions()
 
-    response = api.post(ROUTE, json=NESTLE, headers=admin)
+    response = api.post(ROUTE, json=LOREAL, headers=admin)
 
     assert response.status_code == 201
     created = response.json()
     assert (created["currency"], created["referencePrice"], created["version"]) == (
         "EUR",
-        "88.40",
+        "355.40",
         1,
     )
     model = api.get("/api/v1/market/model-parameters", headers=admin).json()
-    nestle = next(item for item in model["instruments"] if item["symbol"] == "NESN")
-    assert nestle["model"] == "MERTON"
+    loreal = next(item for item in model["instruments"] if item["symbol"] == "OR")
+    assert loreal["model"] == "MERTON"
     with database_engine.connect() as connection:
         days = connection.execute(
             text(
-                "SELECT count(*) FROM candles WHERE symbol = 'NESN' AND series = 'HISTORICAL' "
+                "SELECT count(*) FROM candles WHERE symbol = 'OR' AND series = 'HISTORICAL' "
                 "AND timeframe = 'D1'"
             )
         ).scalar_one()
     assert days == 1_260  # 5 ans de séances, synthétiques
     assert repository.versions().parameters == before.parameters + 1
     catalogue = api.get("/api/v1/market/instruments", headers=authorization()).json()
-    assert "NESN" in {item["symbol"] for item in catalogue}
+    assert "OR" in {item["symbol"] for item in catalogue}
+    sheet = api.get("/api/v1/market/instruments/OR", headers=authorization()).json()
+    assert sheet["referencePrice"]["source"].startswith("Saisi par l'administrateur le ")
     feed = build_price_feed(
         database_engine, repository.engine_settings(), {}, NOW, seed=7, session_hours_override=False
     )
-    assert "NESN" in {item.symbol for item in feed.simulator.instruments}
+    assert "OR" in {item.symbol for item in feed.simulator.instruments}
     [event] = outbox(database_engine)
-    assert (event["action"], event["target_id"]) == ("INSTRUMENT_CREATED", "NESN")
+    assert (event["action"], event["target_id"]) == ("INSTRUMENT_CREATED", "OR")
     assert event["details"] == {
-        "name": "Nestlé",
+        "name": "L'Oréal",
         "assetClass": "EQUITY",
         "marketCode": "EURONEXT_PARIS",
     }
@@ -204,7 +212,7 @@ def test_a_new_bond_is_priced_on_the_curve_of_its_currency(
         ({"referencePrice": None}, 422, "REFERENCE_PRICE_REQUIRED"),
         ({"terms": {}}, 422, "TERMS_INCOMPLETE"),
         ({"symbol": "KO"}, 409, "INSTRUMENT_SYMBOL_TAKEN"),
-        ({"symbol": "nesn"}, 400, "VALIDATION_FAILED"),
+        ({"symbol": "or"}, 400, "VALIDATION_FAILED"),
         ({"tickSize": "0"}, 400, "VALIDATION_FAILED"),
     ],
     ids=[
@@ -224,12 +232,12 @@ def test_an_inconsistent_instrument_is_refused_and_nothing_is_written(
     status: int,
     code: str,
 ) -> None:
-    response = api.post(ROUTE, json={**NESTLE, **changes}, headers=admin)
+    response = api.post(ROUTE, json={**LOREAL, **changes}, headers=admin)
 
     assert response.status_code == status
     assert response.json()["code"] == code
     assert outbox(database_engine) == []
-    assert len(api.get(ROUTE, headers=admin).json()["instruments"]) == 21
+    assert len(api.get(ROUTE, headers=admin).json()["instruments"]) == 62
 
 
 def test_the_descriptive_information_changes_and_is_audited(
@@ -339,5 +347,5 @@ def test_only_the_administrator_manages_instruments_and_sources(
     api: TestClient, authorization: AuthorizationHeader
 ) -> None:
     assert api.get(ROUTE, headers=authorization()).status_code == 403
-    assert api.post(ROUTE, json=NESTLE, headers=authorization()).status_code == 403
+    assert api.post(ROUTE, json=LOREAL, headers=authorization()).status_code == 403
     assert api.get(SOURCES, headers=authorization()).status_code == 403

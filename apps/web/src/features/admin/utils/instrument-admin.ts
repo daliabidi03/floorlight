@@ -56,6 +56,8 @@ export function termsSummary(instrument: AdminInstrumentResponse): string {
           : formatDate(terms.maturityDate);
       return `Coupon ${coupon}, échéance ${maturity}`;
     }
+    case "INDEX":
+      return "Non négociable : point de comparaison";
   }
 }
 

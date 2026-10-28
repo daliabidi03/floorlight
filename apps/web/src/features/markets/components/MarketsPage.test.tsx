@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
-import { marketHandlers } from "@/test/fake-market";
+import { FAKE_INSTRUMENTS, marketHandlers } from "@/test/fake-market";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -59,6 +59,37 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     expect(table).toHaveTextContent("Euro / Dollar américain");
     expect(screen.getByRole("tab", { name: "Actions (2)" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Obligations (0)" })).toBeInTheDocument();
+  });
+
+  it("range les indices dans leur onglet, marqués non négociables", async () => {
+    const instruments = [
+      ...FAKE_INSTRUMENTS,
+      {
+        symbol: "SPX",
+        name: "S&P 500",
+        assetClass: "INDEX" as const,
+        marketCode: "NYSE",
+        currency: "USD",
+        tickSize: "0.01",
+        lotSize: "1",
+        isTradable: false,
+      },
+    ];
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      "GET /api/v1/market/instruments": () => jsonResponse(200, instruments),
+    });
+    renderAppAt("/markets");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("tab", { name: "Indices (1)" }));
+
+    const row = within(screen.getByRole("table", { name: "Indices" }))
+      .getByRole("link", { name: /S&P 500/ })
+      .closest("tr");
+    expect(row).toHaveTextContent("Non négociable");
+    expect(row).toHaveTextContent("New York Stock Exchange");
   });
 
   it("recherche par nom ou symbole, et explique une recherche sans résultat", async () => {

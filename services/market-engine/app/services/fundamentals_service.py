@@ -134,7 +134,10 @@ class EquitySheet:
 
 @dataclass(frozen=True, slots=True)
 class ZoneSheet:
-    zone: Zone
+    """Taux directeur et inflation de la zone d'une devise ; `zone` vide quand Floorlight ne
+    suit pas ses indicateurs (ex. le dinar tunisien)."""
+
+    zone: Zone | None
     currency: str
     policy_rate: MacroReading | None
     inflation: MacroReading | None
@@ -208,6 +211,9 @@ class FundamentalsService:
                 if reading is not None
             }
             return FundamentalsSheet(instrument, self.sources.find_all(cited), currency=currency)
+        if instrument.asset_class is AssetClass.INDEX:
+            # Un indice n'a ni comptes, ni coupon : sa fiche explique ce qu'il mesure
+            return FundamentalsSheet(instrument, [])
         if instrument.asset_class is AssetClass.BOND:
             bond = self._bond(instrument)
             cited = {RATINGS_SOURCE} if bond.ratings else set()
@@ -297,7 +303,9 @@ class FundamentalsService:
         by_key = {(r.latest.zone, r.latest.kind): r for r in readings}
 
         def zone_sheet(currency: str) -> ZoneSheet:
-            zone = ZONE_OF_CURRENCY[currency]
+            zone = ZONE_OF_CURRENCY.get(currency)
+            if zone is None:
+                return ZoneSheet(None, currency, None, None)
             return ZoneSheet(
                 zone,
                 currency,

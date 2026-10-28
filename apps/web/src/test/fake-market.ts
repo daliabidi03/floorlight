@@ -47,6 +47,13 @@ export function fakeMarket(overrides: Partial<MarketResponse> = {}): MarketRespo
     nextChangeAt: "2026-10-27T20:00:00Z",
     nextSessionState: "CLOSED",
     sessions: [{ opens: "MON 09:30", closes: "MON 16:00", preOpenMinutes: 180 }],
+    upcomingCalendarDays: [
+      { day: "2026-11-26", isClosed: true, closesAt: null },
+      { day: "2026-11-27", isClosed: false, closesAt: "2026-11-27T18:00:00Z" },
+    ],
+    calendarSource: "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XNYS",
+    calendarUntil: "2027-12-31",
+    scheduleNote: null,
     ...overrides,
   };
 }
@@ -66,6 +73,9 @@ export const FAKE_MARKETS: MarketResponse[] = [
     name: "Marché des changes (Forex, de gré à gré)",
     nextChangeAt: "2026-10-30T21:00:00Z",
     sessions: [{ opens: "SUN 17:00", closes: "FRI 17:00", preOpenMinutes: 0 }],
+    upcomingCalendarDays: [],
+    calendarSource: null,
+    calendarUntil: null,
   }),
 ];
 
@@ -78,6 +88,7 @@ export const FAKE_INSTRUMENTS: InstrumentSummary[] = [
     currency: "USD",
     tickSize: "0.01",
     lotSize: "1",
+    isTradable: true,
   },
   {
     symbol: "AIR",
@@ -87,6 +98,7 @@ export const FAKE_INSTRUMENTS: InstrumentSummary[] = [
     currency: "EUR",
     tickSize: "0.01",
     lotSize: "1",
+    isTradable: true,
   },
   {
     symbol: "EURUSD",
@@ -96,6 +108,7 @@ export const FAKE_INSTRUMENTS: InstrumentSummary[] = [
     currency: "USD",
     tickSize: "0.00001",
     lotSize: "1",
+    isTradable: true,
   },
 ];
 
@@ -108,8 +121,14 @@ export function fakeInstrumentDetail(overrides: Partial<InstrumentDetail> = {}):
     currency: "USD",
     tickSize: "0.00001",
     lotSize: "1",
+    isTradable: true,
     description: "Paire de devises : prix d'1 EUR exprimé en USD.",
     market: FAKE_MARKETS[2] ?? fakeMarket(),
+    referencePrice: {
+      value: "1.113",
+      asOf: "2026-10-27",
+      source: "Yahoo Finance, dernier cours du 27/10/2026",
+    },
     equity: null,
     bond: null,
     currencyPair: { baseCurrency: "EUR", quoteCurrency: "USD" },
@@ -896,7 +915,7 @@ export function fakeFundamentals(detail: InstrumentDetail): FundamentalsResponse
     return empty;
   }
   const zoneOf = (currency: string) =>
-    FAKE_MACRO_INDICATORS.find((indicator) => indicator.currency === currency)?.zone ?? "US";
+    FAKE_MACRO_INDICATORS.find((indicator) => indicator.currency === currency)?.zone ?? null;
   const zoneSheet = (currency: string) => ({
     zone: zoneOf(currency),
     currency,

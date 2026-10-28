@@ -41,8 +41,8 @@ def test_every_instrument_gets_five_years_of_synthetic_history(
         "KO", Timeframe.D1, [CandleSeries.HISTORICAL], 1
     )
 
-    assert history == 21
-    assert len(ranges) == 21
+    assert history == 62
+    assert len(ranges) == 62
     assert ranges["KO"].last_day == date(2026, 10, 26)  # veille de la date de référence
     assert ranges["KO"].source == "SYNTHETIC"
     assert last_close[0].candle.close == reference["KO"]  # raccord exact

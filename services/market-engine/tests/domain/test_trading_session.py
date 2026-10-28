@@ -183,3 +183,118 @@ def test_open_seconds_count_only_the_session() -> None:
     assert NYSE.open_seconds_between(utc(2026, 10, 27, 4), utc(2026, 10, 27, 14)) == 1800
     assert NYSE.open_seconds_between(utc(2026, 10, 27, 14), utc(2026, 10, 27, 16)) == 7200
     assert NYSE.open_seconds_between(utc(2026, 10, 27, 16), utc(2026, 10, 27, 14)) == 0
+
+
+# --- Jours fériés et séances écourtées (étape B, données des calendriers de place) ------------
+# Repères de 2026 : Thanksgiving le jeudi 26/11 (NYSE fermé) et séance écourtée le vendredi 27/11
+# (clôture à 13:00, New York = UTC-5) ; Noël le vendredi 25/12 (Euronext fermé, Paris = UTC+1).
+
+NYSE_2026 = replace(
+    NYSE,
+    closed_dates=frozenset({date(2026, 11, 26)}),
+    early_closes={date(2026, 11, 27): time(13, 0)},
+)
+
+
+def test_a_holiday_closes_the_market_all_day() -> None:
+    # Jeudi 26/11/2026 15:30 UTC = 10:30 à New York : jour férié
+    status = NYSE_2026.status_at(utc(2026, 11, 26, 15, 30))
+
+    assert status.state is SessionState.CLOSED
+    # Prochain changement : pré-ouverture du vendredi 27/11 à 06:30 (11:30 UTC)
+    assert status.next_change_at == utc(2026, 11, 27, 11, 30)
+    assert status.next_state is SessionState.PRE_OPEN
+
+
+def test_an_early_close_ends_the_session_sooner() -> None:
+    # Vendredi 27/11/2026 17:30 UTC = 12:30 à New York : encore en séance, clôture à 13:00
+    status = NYSE_2026.status_at(utc(2026, 11, 27, 17, 30))
+
+    assert status.state is SessionState.OPEN
+    assert status.next_change_at == utc(2026, 11, 27, 18, 0)
+    assert NYSE_2026.status_at(utc(2026, 11, 27, 18, 30)).state is SessionState.CLOSED
+
+
+def test_holidays_and_early_closes_are_not_counted_as_open_time() -> None:
+    # Du lundi 23/11 au samedi 28/11/2026 : 3 séances de 6 h 30, Thanksgiving fermé, vendredi
+    # de 09:30 à 13:00 (3 h 30) : 3 fois 6,5 h + 3,5 h = 23 h
+    seconds = NYSE_2026.open_seconds_between(utc(2026, 11, 23, 5), utc(2026, 11, 28, 5))
+
+    assert seconds == 23 * 3600
+
+
+def test_a_holiday_at_euronext_on_christmas_day() -> None:
+    paris = replace(EURONEXT_PARIS, closed_dates=frozenset({date(2026, 12, 25)}))
+
+    # Vendredi 25/12/2026 10:00 UTC = 11:00 à Paris
+    assert paris.status_at(utc(2026, 12, 25, 10)).state is SessionState.CLOSED
+    # Lundi 28/12/2026 : séance normale
+    assert paris.status_at(utc(2026, 12, 28, 10)).state is SessionState.OPEN
+
+
+def test_an_overnight_session_belongs_to_the_day_it_closes() -> None:
+    # CME : la séance du jeudi 17:00 au vendredi 16:00 compte pour le vendredi. Fermer le
+    # vendredi 27/11/2026 supprime cette séance-là, pas celle qui se termine le jeudi.
+    cme = replace(CME_GLOBEX, closed_dates=frozenset({date(2026, 11, 27)}))
+
+    # Jeudi 26/11/2026 20:00 UTC = 14:00 à Chicago (UTC-6) : séance qui se termine le jeudi
+    assert cme.status_at(utc(2026, 11, 26, 20)).state is SessionState.OPEN
+    # Vendredi 27/11/2026 02:00 UTC = jeudi 20:00 à Chicago : séance du vendredi, fermée
+    assert cme.status_at(utc(2026, 11, 27, 2)).state is SessionState.CLOSED
+
+
+def test_a_day_cannot_be_both_closed_and_shortened() -> None:
+    with pytest.raises(ValueError, match="fermé et écourté"):
+        replace(
+            NYSE,
+            closed_dates=frozenset({date(2026, 11, 26)}),
+            early_closes={date(2026, 11, 26): time(13, 0)},
+        )
+
+
+# --- Séances avec pause de midi (Tokyo, Hong Kong) ---------------------------------------------
+# Tokyo (UTC+9, sans heure d'été) : 09:00-11:30 puis 12:30-15:30. Hong Kong (UTC+8) :
+# 09:30-12:00 puis 13:00-16:00 ; la veille de Noël, clôture anticipée à 12:00.
+
+TOKYO = WeeklySchedule(
+    ZoneInfo("Asia/Tokyo"), (*weekdays("09:00", "11:30"), *weekdays("12:30", "15:30"))
+)
+HONG_KONG = WeeklySchedule(
+    ZoneInfo("Asia/Hong_Kong"),
+    (*weekdays("09:30", "12:00", 30), *weekdays("13:00", "16:00")),
+    early_closes={date(2026, 12, 24): time(12, 0)},
+)
+
+
+def test_the_lunch_break_closes_the_market_until_the_afternoon_session() -> None:
+    # Mercredi 28/10/2026 03:00 UTC = 12:00 à Tokyo : pause de midi
+    status = TOKYO.status_at(utc(2026, 10, 28, 3))
+
+    assert status.state is SessionState.CLOSED
+    # Réouverture à 12:30 (03:30 UTC)
+    assert status.next_change_at == utc(2026, 10, 28, 3, 30)
+    assert status.next_state is SessionState.OPEN
+
+
+def test_a_day_with_a_lunch_break_counts_five_hours_of_trading() -> None:
+    # 2 h 30 le matin + 3 h l'après-midi
+    assert TOKYO.average_session_seconds() == 5.5 * 3600
+
+
+def test_an_early_close_at_noon_removes_the_afternoon_session() -> None:
+    # Jeudi 24/12/2026 05:00 UTC = 13:00 à Hong Kong : pas de séance l'après-midi
+    status = HONG_KONG.status_at(utc(2026, 12, 24, 5))
+
+    assert status.state is SessionState.CLOSED
+    # Prochain changement : pré-ouverture du vendredi 25/12 à 09:00 (01:00 UTC)
+    assert status.next_change_at == utc(2026, 12, 25, 1)
+
+
+def test_calendar_days_lists_holidays_and_early_closes_in_order() -> None:
+    days = NYSE_2026.calendar_days_between(date(2026, 11, 1), date(2026, 11, 30))
+
+    assert [(day.day, day.closes_at, day.is_closed) for day in days] == [
+        (date(2026, 11, 26), None, True),
+        (date(2026, 11, 27), time(13, 0), False),
+    ]
+    assert NYSE_2026.calendar_days_between(date(2026, 12, 1), date(2026, 12, 31)) == []

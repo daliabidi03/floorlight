@@ -13,21 +13,67 @@ from decimal import Decimal
 from app.domain.instrument import AssetClass
 from app.domain.model_parameters import SimulationModel
 
+EQUITY_MARKETS = (
+    "NYSE",
+    "NASDAQ",
+    "EURONEXT_PARIS",
+    "EURONEXT_AMSTERDAM",
+    "XETRA",
+    "SIX",
+    "TSE",
+    "HKEX",
+    "TWSE",
+    "KRX",
+    "NSE",
+    "SAO_PAULO",
+    "BVMT",
+)
 MARKETS_OF_CLASS: dict[AssetClass, tuple[str, ...]] = {
-    AssetClass.EQUITY: ("NYSE", "EURONEXT_PARIS"),
-    AssetClass.BOND: ("BONDS_US", "BONDS_EUR"),
-    AssetClass.COMMODITY: ("CME_GLOBEX",),
+    AssetClass.EQUITY: EQUITY_MARKETS,
+    AssetClass.BOND: ("BONDS_US", "BONDS_EUR", "BONDS_TND"),
+    AssetClass.COMMODITY: ("CME_GLOBEX", "CBOT_GRAINS", "ICE_US_COFFEE", "ICE_US_SUGAR"),
     AssetClass.FOREX: ("FOREX",),
+    # Un indice se suit aux heures de la place de ses actions
+    AssetClass.INDEX: EQUITY_MARKETS,
 }
 MARKET_CURRENCY = {
     "NYSE": "USD",
+    "NASDAQ": "USD",
     "EURONEXT_PARIS": "EUR",
+    "EURONEXT_AMSTERDAM": "EUR",
+    "XETRA": "EUR",
+    "SIX": "CHF",
+    "TSE": "JPY",
+    "HKEX": "HKD",
+    "TWSE": "TWD",
+    "KRX": "KRW",
+    "NSE": "INR",
+    "SAO_PAULO": "BRL",
+    "BVMT": "TND",
     "CME_GLOBEX": "USD",
+    "CBOT_GRAINS": "USD",
+    "ICE_US_COFFEE": "USD",
+    "ICE_US_SUGAR": "USD",
     "BONDS_US": "USD",
     "BONDS_EUR": "EUR",
+    "BONDS_TND": "TND",
 }
-# Devises des 5 zones suivies (indicateurs macroéconomiques, banques centrales)
-PAIR_CURRENCIES = ("USD", "EUR", "GBP", "JPY", "CHF")
+# Devises des places du catalogue, et celles des grandes paires (AUD, CAD)
+PAIR_CURRENCIES = (
+    "USD",
+    "EUR",
+    "GBP",
+    "JPY",
+    "CHF",
+    "AUD",
+    "CAD",
+    "HKD",
+    "TWD",
+    "KRW",
+    "INR",
+    "BRL",
+    "TND",
+)
 COUPON_FREQUENCIES = (1, 2, 4)
 MAX_COUPON_RATE = Decimal("0.2")
 MAX_CREDIT_SPREAD_BPS = 2_000
@@ -45,6 +91,14 @@ EQUITY_START = {
 COMMODITY_MEAN_REVERSION = 1.0
 COMMODITY_VOLATILITY = 0.30
 FOREX_START = {"drift": 0.0, "volatility": 0.08}
+# Un indice diversifié bouge moins qu'une action seule, mais connaît aussi les krachs
+INDEX_START = {
+    "drift": 0.06,
+    "volatility": 0.18,
+    "jumpIntensity": 0.3,
+    "jumpMean": -0.05,
+    "jumpVolatility": 0.05,
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -107,6 +161,9 @@ def instrument_problem(instrument: NewInstrument, today: date) -> InstrumentProb
             return _pair_problem(instrument)
         case AssetClass.BOND:
             return _bond_problem(terms, today)
+        case AssetClass.INDEX:
+            # Aucune caractéristique propre : nom, description et place suffisent
+            return None
 
 
 def attributes_of(instrument: NewInstrument) -> dict[str, object]:
@@ -134,6 +191,8 @@ def attributes_of(instrument: NewInstrument) -> dict[str, object]:
             if terms.issuer_country:
                 attributes["issuerCountry"] = terms.issuer_country
             return attributes
+        case AssetClass.INDEX:
+            return {}
 
 
 def starting_model(
@@ -155,6 +214,8 @@ def starting_model(
             return SimulationModel.GBM, {**FOREX_START, **no_volume}
         case AssetClass.BOND:
             return SimulationModel.YIELD_CURVE, no_volume
+        case AssetClass.INDEX:
+            return SimulationModel.MERTON, {**INDEX_START, **no_volume}
 
 
 def _required(value: str | None, message: str) -> InstrumentProblem | None:

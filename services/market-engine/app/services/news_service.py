@@ -53,4 +53,5 @@ def _zones_of(instrument: Instrument) -> list[str]:
         currencies = [str(attributes["curveCurrency"])]
     else:
         return []
-    return [ZONE_OF_CURRENCY[currency].value for currency in currencies]
+    zones = (ZONE_OF_CURRENCY.get(currency) for currency in currencies)
+    return [zone.value for zone in zones if zone is not None]

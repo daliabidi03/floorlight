@@ -7,7 +7,7 @@ indisponible.
 """
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any, Protocol
@@ -29,6 +29,19 @@ class ProviderQuote:
     low: Decimal
     volume: int
     quoted_at: datetime
+
+    def scaled(self, factor: Decimal) -> ProviderQuote:
+        """Les prix multipliés par `factor` : 0,01 pour passer de cents américains à dollars."""
+        if factor == 1:
+            return self
+        return replace(
+            self,
+            price=self.price * factor,
+            previous_close=self.previous_close * factor,
+            open=self.open * factor,
+            high=self.high * factor,
+            low=self.low * factor,
+        )
 
 
 class ProviderUnavailableError(Exception):

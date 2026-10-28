@@ -10,6 +10,7 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 
 import type { LiveQuote } from "../api/quote-store";
 import { LivePrice } from "./LivePrice";
+import { NonTradableBadge } from "./NonTradableBadge";
 import { PriceChange } from "./PriceChange";
 import { QuoteSourceMark } from "./QuoteSourceMark";
 import { SessionStateBadge } from "./SessionStateBadge";
@@ -25,7 +26,7 @@ interface InstrumentsTableProps {
 
 const NO_QUOTE = <span className="text-text-muted">—</span>;
 
-/** Tous les instruments tiennent sur une page : 21 au catalogue. */
+/** 25 lignes par page : le catalogue compte plus de 60 instruments. */
 const PAGE_SIZE = 25;
 
 /** Liste d'instruments : nom, symbole, dernier cours en direct, variation, place et son état, devise. */
@@ -48,7 +49,10 @@ export function InstrumentsTable({
           className="flex flex-col font-medium text-text hover:text-accent-text"
         >
           {instrument.name}
-          <span className="font-numeric text-xs text-text-muted">{instrument.symbol}</span>
+          <span className="flex flex-wrap items-center gap-2">
+            <span className="font-numeric text-xs text-text-muted">{instrument.symbol}</span>
+            {!instrument.isTradable && <NonTradableBadge />}
+          </span>
         </Link>
       ),
     },

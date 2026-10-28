@@ -48,6 +48,7 @@ const TREASURY_2028: InstrumentSummary = {
   currency: "USD",
   tickSize: "0.001",
   lotSize: "1",
+  isTradable: true,
 };
 
 /** Coca-Cola coté par le fournisseur, cours de 13:45 UTC reçu à 14:00:01 ; l'obligation, simulée. */

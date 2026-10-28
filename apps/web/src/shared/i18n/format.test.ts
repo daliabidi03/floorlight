@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatClock,
   formatDate,
+  formatDayWithWeekday,
   formatDateTime,
   formatDateTimeSeconds,
   formatMoney,
@@ -58,5 +60,17 @@ describe("formatDateTimeSeconds", () => {
     expect(formatDateTimeSeconds(new Date("2020-03-02T14:35:09Z"), "Africa/Tunis")).toBe(
       "02/03/2020 15:35:09",
     );
+  });
+});
+
+describe("heures et jours des calendriers de place", () => {
+  it("donne l'heure sans secondes dans le fuseau demandé", () => {
+    // 18:00 UTC = 13:00 à New York (UTC-5 en novembre) = 19:00 à Paris (UTC+1)
+    expect(formatClock("2026-11-27T18:00:00Z", "America/New_York")).toBe("13:00");
+    expect(formatClock("2026-11-27T18:00:00Z", "Europe/Paris")).toBe("19:00");
+  });
+
+  it("nomme le jour de la semaine d'une date sans heure, le même partout", () => {
+    expect(formatDayWithWeekday("2026-11-26")).toBe("jeudi 26/11/2026");
   });
 });

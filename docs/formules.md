@@ -190,11 +190,11 @@ Modèles du mode Simulé (ADR-007 D5). Les tirages aléatoires sont des paramèt
   $$ Z = L\,\varepsilon, \quad \varepsilon \sim \mathcal{N}(0, I) \;\Rightarrow\; \operatorname{Corr}(Z) = R $$
 
   Une matrice incohérente est **rétrécie** vers l'indépendance, $R' = (1 - a)\,R + a\,I$, avec $a$ augmenté par pas de 5 % jusqu'à ce qu'elle soit définie positive (les signes sont conservés).
-- **Hypothèses et limites :** corrélations constantes. Les corrélations par défaut sont des ordres de grandeur pédagogiques (ADR-007 D5) ; elles seront estimées sur l'historique en tranche 3.
+- **Hypothèses et limites :** corrélations constantes. Les corrélations par défaut sont des ordres de grandeur pédagogiques (ADR-007 D5, ADR-009 D5), remplacées par l'estimation sur l'historique dès son import (F-MKT-13) : paires connues (or et argent 0,75, WTI et Brent 0,90, EUR/USD et USD/TND −0,60…), puis, pour deux actions ou indices, 0,45 sur la même place, 0,40 dans la même région, 0,30 entre régions, 0,70 entre un indice et une action de sa région, 0,10 entre la Bourse de Tunis et une autre région ; 0 sinon.
 - **Source :** Glasserman, 2003, §2.3.3 ; O. Ledoit, M. Wolf, « A well-conditioned estimator for large-dimensional covariance matrices », *Journal of Multivariate Analysis* 88, 2004 (idée du rétrécissement).
 - **Exemple calculé à la main :** $R = \begin{pmatrix}1 & 0{,}5\\ 0{,}5 & 1\end{pmatrix}$ ⇒ $L = \begin{pmatrix}1 & 0\\ 0{,}5 & \sqrt{0{,}75}\end{pmatrix}$ ; $L \cdot (1, 1)^\top = (1 ;\; 0{,}5 + 0{,}866\,025) = $ **(1 ; 1,366 025)**. Sur 50 000 tirages, la corrélation empirique retrouve la cible à 0,02 près.
 - **Implémentation :** `price_models.py::cholesky_factor`, `correlated_shocks` ; `correlation_defaults.py::default_correlation`, `shrink_until_positive_definite`
-- **Test :** `test_price_models.py::TestCholesky`, `test_market_simulator.py::TestDefaultCorrelations`
+- **Test :** `test_price_models.py::TestCholesky`, `test_market_simulator.py::TestDefaultCorrelations` (dont `test_regions_indices_and_the_tunis_market`)
 
 ### F-MKT-06 — Prix d'une obligation à taux fixe
 

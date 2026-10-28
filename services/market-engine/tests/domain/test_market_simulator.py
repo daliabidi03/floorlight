@@ -151,6 +151,37 @@ class TestDefaultCorrelations:
         assert matrix[0, 3] == 0.0
         assert is_positive_definite(matrix)
 
+    def test_regions_indices_and_the_tunis_market(self) -> None:
+        drivers = ["SAP", "TTE", "SX5E", "SPX", "KO", "TUNINDEX", "7203"]
+        classes = {
+            "SAP": AssetClass.EQUITY,
+            "TTE": AssetClass.EQUITY,
+            "KO": AssetClass.EQUITY,
+            "7203": AssetClass.EQUITY,
+            "SX5E": AssetClass.INDEX,
+            "SPX": AssetClass.INDEX,
+            "TUNINDEX": AssetClass.INDEX,
+        }
+        markets = {
+            "SAP": "XETRA",
+            "TTE": "EURONEXT_PARIS",
+            "SX5E": "XETRA",
+            "SPX": "NYSE",
+            "KO": "NYSE",
+            "TUNINDEX": "BVMT",
+            "7203": "TSE",
+        }
+
+        matrix = default_correlation(drivers, classes, markets)
+
+        assert matrix[0, 1] == pytest.approx(0.40)  # Francfort et Paris : même région
+        assert matrix[1, 2] == pytest.approx(0.70)  # Euro Stoxx 50 et une action européenne
+        assert matrix[2, 3] == pytest.approx(0.60)  # Euro Stoxx 50 et S&P 500 : paire connue
+        assert matrix[3, 4] == pytest.approx(0.70)  # S&P 500 et Coca-Cola
+        assert matrix[0, 6] == pytest.approx(0.30)  # Europe et Asie
+        assert matrix[5, 3] == pytest.approx(0.10)  # TUNINDEX et le reste du monde
+        assert is_positive_definite(matrix)
+
     def test_an_impossible_matrix_is_shrunk_toward_independence(self) -> None:
         impossible = np.array([[1.0, 0.9, 0.9], [0.9, 1.0, -0.9], [0.9, -0.9, 1.0]])
 

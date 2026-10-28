@@ -191,6 +191,10 @@ export function currencyTakeaway(pair: CurrencyFundamentalsResponse): string | n
     return "Les deux banques centrales ont le même taux directeur : l'écart de taux ne favorise aucune des deux devises.";
   }
   const [higher, lower] = differential > 0 ? [pair.base, pair.quote] : [pair.quote, pair.base];
+  // Un écart de taux suppose deux zones suivies (un taux directeur publié de chaque côté)
+  if (higher.zone === null || lower.zone === null) {
+    return null;
+  }
   const points = formatPointChange("POLICY_RATE", Math.abs(differential)).replace("+", "");
   return (
     `Le taux directeur ${ZONE_IN_SENTENCE[higher.zone]} dépasse celui ${ZONE_IN_SENTENCE_OF[lower.zone]} de ${points} : ` +

@@ -4,7 +4,7 @@ Montants et pas de cotation en `Decimal` : ils voyagent en JSON sous forme de te
 jamais en nombre à virgule flottante (CLAUDE.md §9).
 """
 
-from datetime import date, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -31,6 +31,14 @@ class SessionWindowResponse(CamelModel):
     )
 
 
+class CalendarDayResponse(CamelModel):
+    day: date = Field(description="Jour, dans le fuseau de la place")
+    is_closed: bool = Field(description="Vrai : jour férié ; faux : séance écourtée")
+    closes_at: datetime | None = Field(
+        description="Clôture anticipée (UTC), vide un jour férié", examples=[None]
+    )
+
+
 class MarketResponse(CamelModel):
     code: str = Field(examples=["NYSE"])
     name: str = Field(examples=["New York Stock Exchange"])
@@ -43,6 +51,18 @@ class MarketResponse(CamelModel):
     sessions: list[SessionWindowResponse] = Field(
         description="Séances de la semaine, en heure locale"
     )
+    upcoming_calendar_days: list[CalendarDayResponse] = Field(
+        description="Jours fériés et séances écourtées des 60 prochains jours"
+    )
+    calendar_source: str | None = Field(
+        description="Source des jours fériés ; vide quand la place n'en publie pas",
+        examples=["exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XNYS"],
+    )
+    calendar_until: date | None = Field(description="Dernier jour couvert par ce calendrier")
+    schedule_note: str | None = Field(
+        description="Simplification des horaires simulés, à signaler",
+        examples=["Horaires d'hiver (09:00-14:00)."],
+    )
 
 
 class InstrumentSummary(CamelModel):
@@ -53,6 +73,7 @@ class InstrumentSummary(CamelModel):
     currency: str = Field(description="Devise de cotation (ISO 4217)", examples=["USD"])
     tick_size: Decimal = Field(description="Plus petite variation de prix", examples=["0.01"])
     lot_size: Decimal = Field(description="Quantité minimale négociable", examples=["1"])
+    is_tradable: bool = Field(description="Faux pour un indice : on le suit sans l'acheter")
 
 
 class EquityProfile(CamelModel):
@@ -80,9 +101,18 @@ class CommodityTerms(CamelModel):
     unit: str = Field(description="Unité de cotation", examples=["baril"])
 
 
+class ReferencePriceResponse(CamelModel):
+    value: Decimal = Field(description="Prix de départ de la simulation", examples=["91.18"])
+    as_of: date = Field(description="Date de ce prix")
+    source: str = Field(examples=["Yahoo Finance, dernier cours du 27/10/2026"])
+
+
 class InstrumentDetail(InstrumentSummary):
-    description: str = Field(description="Explication en une phrase, pour le Mode Découverte")
+    description: str = Field(description="Explication en une phrase, affichée sur la fiche")
     market: MarketResponse
+    reference_price: ReferencePriceResponse = Field(
+        description="Prix de départ quand aucun historique n'est importé, et sa source"
+    )
     equity: EquityProfile | None
     bond: BondTerms | None
     currency_pair: CurrencyPairTerms | None
@@ -105,6 +135,21 @@ def to_market_response(view: MarketView) -> MarketResponse:
             )
             for window in view.market.schedule.windows
         ],
+        upcoming_calendar_days=[
+            CalendarDayResponse(
+                day=day.day,
+                is_closed=day.is_closed,
+                closes_at=None
+                if day.closes_at is None
+                else datetime.combine(
+                    day.day, day.closes_at, view.market.schedule.timezone
+                ).astimezone(UTC),
+            )
+            for day in view.upcoming_days
+        ],
+        calendar_source=view.market.calendar_source,
+        calendar_until=view.market.calendar_until,
+        schedule_note=view.market.schedule_note,
     )
 
 
@@ -117,6 +162,7 @@ def to_instrument_summary(instrument: Instrument) -> InstrumentSummary:
         currency=instrument.currency,
         tick_size=instrument.tick_size,
         lot_size=instrument.lot_size,
+        is_tradable=instrument.is_tradable,
     )
 
 
@@ -129,6 +175,9 @@ def to_instrument_detail(view: InstrumentView) -> InstrumentDetail:
         **to_instrument_summary(instrument).model_dump(),
         description=instrument.description,
         market=to_market_response(view.market),
+        reference_price=ReferencePriceResponse(
+            value=view.reference.value, as_of=view.reference.as_of, source=view.reference.source
+        ),
         equity=EquityProfile.model_validate(attributes)
         if asset_class is AssetClass.EQUITY
         else None,

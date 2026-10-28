@@ -139,6 +139,32 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
     expect(normalizeSpaces(card.textContent)).toContain("attire les capitaux vers le dollar");
   });
 
+  it("dit quand la zone d'une devise n'est pas suivie, sans inventer d'écart", async () => {
+    const dinar = fakeInstrumentDetail({
+      symbol: "USDTND",
+      name: "Dollar américain / Dinar tunisien",
+      currency: "TND",
+      currencyPair: { baseCurrency: "USD", quoteCurrency: "TND" },
+    });
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([dinar]) });
+    renderAppAt("/markets/USDTND");
+
+    const table = await screen.findByRole("table", {
+      name: "Taux directeur et inflation des deux zones",
+    });
+    const headers = within(table)
+      .getAllByRole("columnheader")
+      .map((header) => header.textContent);
+    expect(headers).toEqual(["Indicateur", "États-Unis (USD)", "TND", "Écart"]);
+    const card = await findCard();
+    expect(
+      within(card).getByText(
+        "Floorlight ne suit pas encore le taux directeur ni l'inflation de cette zone : TND.",
+      ),
+    ).toBeInTheDocument();
+    expect(normalizeSpaces(card.textContent)).not.toContain("attire les capitaux");
+  });
+
   it("explique une fiche sans comptes enregistrés", async () => {
     stubPlatform({
       ...sessionHandlers(TRADER),
@@ -150,6 +176,9 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
 
     const card = await findCard();
     expect(await within(card).findByText("Aucun compte annuel enregistré")).toBeInTheDocument();
+    expect(
+      within(card).getByText(/Floorlight lit les comptes publiés à la SEC/),
+    ).toBeInTheDocument();
   });
 
   it("affiche une erreur compréhensible et permet de réessayer", async () => {

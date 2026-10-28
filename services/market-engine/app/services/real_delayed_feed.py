@@ -36,13 +36,19 @@ PROVIDER_NAME = "Yahoo Finance"
 
 class RealDelayedFeed:
     def __init__(
-        self, simulated: PriceFeed, tickers: Mapping[str, str], settings: EngineSettings
+        self,
+        simulated: PriceFeed,
+        tickers: Mapping[str, str],
+        settings: EngineSettings,
+        price_scales: Mapping[str, Decimal] | None = None,
     ) -> None:
         """`simulated` : fil du mode Simulé (obligations, repli) ; `tickers` : symbole Floorlight →
-        symbole chez le fournisseur ; `settings` : réglages du mode Réel différé."""
+        symbole chez le fournisseur ; `settings` : réglages du mode Réel différé ;
+        `price_scales` : facteur des prix du fournisseur quand il n'est pas 1 (cents → dollars)."""
         self.simulated = simulated
         self.tickers = dict(tickers)
         self.settings = settings
+        self.price_scales = dict(price_scales or {})
         self.health = ProviderHealth()
         self.candles = CandleAggregator()
         self._received: dict[str, ProviderQuote] = {}
@@ -64,6 +70,7 @@ class RealDelayedFeed:
     def record_quote(self, symbol: str, quote: ProviderQuote, now: datetime) -> None:
         """Cotation reçue : publiée au prochain tick si elle a changé depuis la dernière."""
         self.health.record_success(now)
+        quote = quote.scaled(self.price_scales.get(symbol, Decimal(1)))
         published = self._published.get(symbol)
         if published is None or (quote.quoted_at, quote.price) != (
             published.quoted_at,

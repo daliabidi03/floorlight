@@ -98,6 +98,12 @@ export const GLOSSARY_CODES = [
   "data-mode",
   "historical-data",
   "computed-price",
+  // Catalogue élargi (étape B) : indices, calendriers des places, prix de départ
+  "stock-index",
+  "market-holiday",
+  "early-close",
+  "lunch-break",
+  "reference-price",
   "educational-content",
 ] as const;
 

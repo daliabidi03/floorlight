@@ -51,3 +51,24 @@ def test_search_ignores_accents() -> None:
 
 def test_search_rejects_unrelated_text() -> None:
     assert not matches_query(make_instrument(), "pétrole")
+
+
+def test_an_index_is_a_benchmark_that_cannot_be_traded() -> None:
+    # Indices de référence (étape B) : S&P 500, Euro Stoxx 50, TUNINDEX
+    index = Instrument(
+        "SPX", "S&P 500", AssetClass.INDEX, "NYSE", "USD", Decimal("0.01"), Decimal(1), "Indice"
+    )
+
+    assert not index.is_tradable
+    assert make_instrument().is_tradable
+
+
+@pytest.mark.parametrize(
+    "asset_class", [AssetClass.EQUITY, AssetClass.BOND, AssetClass.COMMODITY, AssetClass.FOREX]
+)
+def test_the_four_asset_classes_of_the_subject_are_tradable(asset_class: AssetClass) -> None:
+    instrument = Instrument(
+        "X1", "Exemple", asset_class, "NYSE", "USD", Decimal("0.01"), Decimal(1), ""
+    )
+
+    assert instrument.is_tradable
