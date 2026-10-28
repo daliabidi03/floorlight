@@ -3,11 +3,12 @@ import type { ReactNode } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
 
-type NoticeTone = "success" | "info" | "error";
+type NoticeTone = "success" | "info" | "warning" | "error";
 
 const TONES: Record<NoticeTone, { border: string; text: string; Icon: typeof Info }> = {
   success: { border: "border-gain", text: "text-gain-text", Icon: CircleCheck },
   info: { border: "border-info", text: "text-info-text", Icon: Info },
+  warning: { border: "border-warning", text: "text-warning-text", Icon: TriangleAlert },
   error: { border: "border-loss", text: "text-loss-text", Icon: TriangleAlert },
 };
 
@@ -18,7 +19,7 @@ interface NoticeProps {
 }
 
 /**
- * Message dans la page (résultat d'un formulaire). Les erreurs sont annoncées immédiatement
+ * Message dans la page (résultat d'un formulaire, alerte). Les erreurs sont annoncées immédiatement
  * (role="alert"), les autres poliment (role="status").
  */
 export function Notice({ tone, title, children }: NoticeProps) {

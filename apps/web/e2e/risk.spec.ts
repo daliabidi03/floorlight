@@ -57,7 +57,7 @@ test.describe("risque du portefeuille sur la plateforme démarrée", () => {
     const cola = await buy(page, "KO", "5");
     // Le parcours a besoin des deux places ouvertes : la CI les ouvre toujours (MARKET_SESSION_HOURS)
     test.skip(
-      !euros.includes("exécuté") || !cola.includes("exécuté"),
+      !euros.includes("Ordre exécuté") || !cola.includes("Ordre exécuté"),
       "Place fermée à cette heure : les ordres attendent l'ouverture (vérifié par trading.spec.ts).",
     );
 
@@ -71,11 +71,18 @@ test.describe("risque du portefeuille sur la plateforme démarrée", () => {
     const positions = page.getByRole("table", { name: "Risque de chaque position" });
     await expect(positions).toContainText("EURUSD");
     await expect(positions).toContainText("KO");
+    // Diversification (RSK-03) : deux positions, deux classes d'actifs, score sur 100 et conseils
+    const diversification = card.getByRole("region", { name: "Diversification" });
+    await expect(diversification).toContainText(
+      /(Diversification faible|Diversification moyenne|Bonne diversification) · \d+ sur 100/,
+    );
+    await expect(diversification).toContainText("2 sur 4");
     await expect(
       page.getByRole("table", { name: "Corrélations des rendements journaliers" }),
     ).toBeVisible();
     await expectNoAccessibilityViolation(page);
     await card.screenshot({ path: testInfo.outputPath("risque.png") });
+    await diversification.screenshot({ path: testInfo.outputPath("diversification.png") });
     await page
       .getByRole("region", { name: "Risque de chaque position" })
       .screenshot({ path: testInfo.outputPath("risque-positions.png") });

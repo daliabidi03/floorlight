@@ -757,6 +757,13 @@
       "category": "SIMULATION"
     },
     {
+      "code": "diversification-score",
+      "term": "Score de diversification",
+      "definition": "Note sur 100 de la façon dont le risque est réparti : 50 points pour le nombre de positions de même taille équivalent (jusqu'à 10), 25 pour le nombre de classes d'actifs détenues, 25 pour des positions peu corrélées entre elles. Faible sous 40, bon à partir de 70.",
+      "example": "Trois positions (50 %, 30 %, 20 %) en actions et obligations, corrélation moyenne 0,13 : 13 + 8 + 22 = 43 sur 100, diversification moyenne.",
+      "category": "RISK"
+    },
+    {
       "code": "trading-session",
       "term": "Séance",
       "definition": "Période pendant laquelle une place de cotation accepte les ordres et fixe des prix.",

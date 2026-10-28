@@ -15,8 +15,12 @@ import java.util.stream.Collectors;
 import tn.esprit.floorlight.portfolio.HoldingsSnapshot;
 import tn.esprit.floorlight.portfolio.HoldingsSnapshot.Holding;
 import tn.esprit.floorlight.risk.application.PortfolioRisk;
+import tn.esprit.floorlight.risk.domain.DiversificationAdvice;
 import tn.esprit.floorlight.risk.domain.RiskReport;
 import tn.esprit.floorlight.risk.domain.RiskReport.BondRisk;
+import tn.esprit.floorlight.risk.domain.RiskReport.Diversification;
+import tn.esprit.floorlight.risk.domain.RiskReport.DiversificationLevel;
+import tn.esprit.floorlight.risk.domain.RiskReport.LargestPosition;
 import tn.esprit.floorlight.risk.domain.RiskReport.Loss;
 import tn.esprit.floorlight.risk.domain.RiskReport.PortfolioIndicators;
 import tn.esprit.floorlight.risk.domain.RiskReport.PositionRisk;
@@ -129,6 +133,55 @@ final class RiskContracts {
                     types = {"string", "null"})
             String bondRateShockLoss,
 
+            @Schema(
+                    description = "Score de diversification, de 0 à 100 (F-RSK-12)",
+                    types = {"integer", "null"})
+            Integer diversificationScore,
+
+            @Schema(
+                    description = "Faible sous 40, moyen de 40 à 69, bon à partir de 70",
+                    types = {"string", "null"},
+                    allowableValues = {"LOW", "MEDIUM", "HIGH"})
+            DiversificationLevel diversificationLevel,
+
+            @Schema(
+                    description = "Classes d'actifs détenues, de 1 à 4",
+                    types = {"integer", "null"})
+            Integer diversificationAssetClasses,
+
+            @Schema(
+                    description = "Moyenne des corrélations des paires de positions",
+                    types = {"number", "null"})
+            Double diversificationAverageCorrelation,
+
+            @Schema(
+                    description = "Part du score due au nombre de positions, sur 50",
+                    types = {"number", "null"})
+            Double diversificationPositionsPoints,
+
+            @Schema(
+                    description = "Part due aux classes d'actifs, sur 25",
+                    types = {"number", "null"})
+            Double diversificationClassesPoints,
+
+            @Schema(
+                    description = "Part due aux corrélations, sur 25",
+                    types = {"number", "null"})
+            Double diversificationCorrelationPoints,
+
+            @Schema(
+                    description = "La position la plus lourde",
+                    types = {"string", "null"})
+            String largestPositionSymbol,
+
+            @Schema(
+                    description = "Sa part de la valeur investie (hors liquidités)",
+                    types = {"number", "null"})
+            Double largestPositionShare,
+
+            @Schema(description = "Alertes et suggestions de diversification, trois au plus")
+            List<String> diversificationAdvice,
+
             RiskBenchmarkResponse benchmark,
 
             @Schema(
@@ -173,6 +226,7 @@ final class RiskContracts {
             RiskReport report = risk.report();
             int decimals = Currency.getInstance(holdings.referenceCurrency()).getDefaultFractionDigits();
             Optional<PortfolioIndicators> indicators = report.portfolio();
+            Optional<Diversification> diversification = report.diversification();
             Map<String, BigDecimal> values =
                     holdings.holdings().stream().collect(Collectors.toMap(Holding::symbol, Holding::value));
             return new PortfolioRiskResponse(
@@ -211,6 +265,18 @@ final class RiskContracts {
                     report.bonds()
                             .map(bonds -> amount(bonds.rateShockLoss(), decimals))
                             .orElse(null),
+                    diversification.map(Diversification::score).orElse(null),
+                    diversification.map(Diversification::level).orElse(null),
+                    diversification.map(Diversification::assetClasses).orElse(null),
+                    diversification.flatMap(Diversification::averageCorrelation).orElse(null),
+                    diversification.map(Diversification::positionsPoints).orElse(null),
+                    diversification.map(Diversification::classesPoints).orElse(null),
+                    diversification.map(Diversification::correlationPoints).orElse(null),
+                    report.largestPosition().map(LargestPosition::symbol).orElse(null),
+                    report.largestPosition()
+                            .map(LargestPosition::shareOfInvested)
+                            .orElse(null),
+                    DiversificationAdvice.of(report),
                     RiskBenchmarkResponse.from(report.benchmark()),
                     report.riskFreeRate().map(RiskReport.RiskFreeRate::rate).orElse(null),
                     report.riskFreeRate().map(RiskReport.RiskFreeRate::zone).orElse(null),

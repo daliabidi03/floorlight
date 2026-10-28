@@ -9,6 +9,7 @@ import java.math.RoundingMode;
 import java.util.Currency;
 import java.util.List;
 import java.util.UUID;
+import tn.esprit.floorlight.risk.application.PreTradeCheck;
 import tn.esprit.floorlight.risk.domain.LimitSeverity;
 import tn.esprit.floorlight.risk.domain.LimitUsage;
 import tn.esprit.floorlight.risk.domain.PreTradeAssessment;
@@ -138,9 +139,20 @@ final class PreTradeContracts {
             @Schema(
                     description = "Ce qui manque pour un achat, en devise du portefeuille",
                     types = {"string", "null"})
-            String cashShortfall) {
+            String cashShortfall,
 
-        static PreTradeCheckResponse from(PreTradeAssessment assessment) {
+            @Schema(
+                    description = "Score de diversification avant l'ordre (F-RSK-12)",
+                    types = {"integer", "null"})
+            Integer diversificationBefore,
+
+            @Schema(
+                    description = "Score de diversification après l'ordre",
+                    types = {"integer", "null"})
+            Integer diversificationAfter) {
+
+        static PreTradeCheckResponse from(PreTradeCheck check) {
+            PreTradeAssessment assessment = check.assessment();
             String currency = assessment.before().referenceCurrency();
             int decimals = Currency.getInstance(currency).getDefaultFractionDigits();
             return new PreTradeCheckResponse(
@@ -174,7 +186,9 @@ final class PreTradeContracts {
                     assessment
                             .cashShortfall()
                             .map(missing -> amount(missing, decimals))
-                            .orElse(null));
+                            .orElse(null),
+                    check.diversificationBefore().orElse(null),
+                    check.diversificationAfter().orElse(null));
         }
 
         private static String amount(BigDecimal value, int decimals) {

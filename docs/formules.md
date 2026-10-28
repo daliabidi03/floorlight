@@ -112,6 +112,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-RSK-09 | Matrice de corrélation des rendements | RSK-02 | `risk_metrics.py::correlation_matrix` ; interface `risk.ts::correlationMatrix` | `test_risk_metrics.py::TestCorrelation`, `risk.test.ts` | ✅ |
 | F-RSK-10 | Duration de Macaulay, duration modifiée, DV01 et choc de taux | RSK-02 | `bond_pricing.py::macaulay_duration`, `modified_duration` ; `risk_service.py::_bond_risk` | `test_bond_pricing.py::TestDuration`, `test_risk_integration.py::test_a_bond_shows_its_duration_and_rate_sensitivity` | ✅ |
 | F-RSK-11 | Feu de risque d'un ordre : parts avant et après, utilisation des limites, score 0-100 | RSK-01, RSK-03 | `core-api risk/domain/Composition.java#after`, `PreTradeEvaluation.java#evaluate`, `LimitUsage.java` | `PreTradeEvaluationTest`, `RiskLimitsApiIntegrationTest` | ✅ |
+| F-RSK-12 | Score de diversification : positions, classes d'actifs, corrélations | RSK-03 | `market-engine domain/diversification.py` ; conseils `core-api risk/domain/DiversificationAdvice.java` | `test_diversification.py`, `DiversificationAdviceTest`, `test_risk_integration.py` | ✅ |
 
 ---
 
@@ -809,7 +810,20 @@ Indicateurs d'un portefeuille tel qu'il est aujourd'hui, calculés par market-en
 - **Implémentation :** `core-api risk/domain/Composition.java#after`, `PreTradeEvaluation.java#evaluate`, `LimitUsage.java`, `LimitReasons.java`, `DefaultRiskLimits.java` ; revérification au passage de l'ordre `trading/application/OrderService.java#requireWithinRiskLimits`
 - **Test :** `PreTradeEvaluationTest` (8 cas, exemples ci-dessus) ; `RiskLimitsApiIntegrationTest` (feu orange puis rouge, VaR avant et après, ordre refusé puis accepté après avoir relevé la limite)
 
-*Prévu en tranche C6b : score de diversification.*
+### F-RSK-12 — Score de diversification : positions, classes d'actifs, corrélations
+
+- **Exigences :** RSK-03 (score de diversification avec alertes et suggestions).
+- **Définition :** avec $n_{\text{eff}} = 1/\text{HHI}$ (F-RSK-08, positions seules), $k$ le nombre de classes d'actifs détenues (1 à 4) et $\bar\rho$ la moyenne simple des corrélations des paires de positions (F-RSK-09) :
+
+  $$ D = \underbrace{50 \times \frac{\min(n_{\text{eff}},\,10)}{10}}_{\text{positions}} + \underbrace{25 \times \frac{k - 1}{3}}_{\text{classes}} + \underbrace{25 \times \left(1 - \max(\bar\rho,\,0)\right)}_{\text{corrélations}} $$
+
+  arrondi au plus proche pair ; la part des corrélations vaut 0 avec une seule position ou sans corrélation connue (historique trop court, séries sans variation). Niveau **faible** sous 40 (alerte), **moyen** de 40 à 69, **bon** à partir de 70.
+- **Alertes et suggestions** (trois au plus, dans cet ordre) : diversification faible ; une position au-delà de 25 % de la valeur investie ; une seule classe d'actifs ; corrélation moyenne au-delà de 0,6 ; moins de 3 positions de même taille équivalentes.
+- **Hypothèses et limites :** une corrélation négative ne rapporte pas plus que nulle ; moyenne simple, non pondérée par la valeur ; les liquidités ne comptent pas (elles sont mesurées par l'exposition, F-RSK-08).
+- **Source :** nombre effectif de positions (inverse de l'indice de Herfindahl-Hirschman) ; principe de diversification de Markowitz (1952) : le risque baisse avec le nombre de positions et leur faible corrélation.
+- **Exemple calculé à la main :** parts 50 %, 30 %, 20 % (HHI 0,38, $n_{\text{eff}} = 2{,}6316$) : 50 × 0,26316 = **13,158** ; actions et obligations : 25 × 1/3 = **8,333** ; corrélations 0,5, 0,1, −0,2, moyenne 0,1333 : 25 × 0,8667 = **21,667** ; total 43,158 → **43, moyen**. Une seule position : 50 × 1/10 = **5, faible**. Dix positions égales dans les quatre classes, corrélation moyenne négative : **100, bon**. Coca-Cola 6 000 et Airbus 4 000 USD, corrélation inconnue : 1/0,52 = 1,923 → 9,615 ; une classe : 0 ; **10, faible**.
+- **Implémentation :** `market-engine app/domain/diversification.py` ; `app/services/risk_service.py` ; conseils `core-api risk/domain/DiversificationAdvice.java`
+- **Test :** `test_diversification.py` (4 exemples ci-dessus), `test_risk_integration.py::test_positions_exposure_and_correlations` ; `DiversificationAdviceTest` (3) ; `RiskApiIntegrationTest` ; interface `RiskCard.test.tsx`
 
 ## Stratégies et backtesting (F-STR)
 

@@ -10,6 +10,7 @@ import { Notice } from "@/shared/ui/Notice";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { usePortfolioRisk } from "../hooks/usePortfolioRisk";
+import { DiversificationPanel } from "./DiversificationPanel";
 import { RiskDataBadges } from "./RiskDataBadges";
 import { RiskMethodNote } from "./RiskMethodNote";
 import { RiskOverview } from "./RiskOverview";
@@ -71,6 +72,7 @@ export function RiskCard({
               value={formatRate(risk.exposure.grossExposure, 1)}
             />
           )}
+          <DiversificationPanel risk={risk} />
           <RiskMethodNote risk={risk} currency={currency} />
         </div>
       )}

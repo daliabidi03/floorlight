@@ -24,6 +24,11 @@ from app.domain.bond_pricing import (
     modified_duration,
     yield_to_maturity,
 )
+from app.domain.diversification import (
+    Diversification,
+    average_correlation,
+    diversification_score,
+)
 from app.domain.engine_settings import MarketMode
 from app.domain.instrument import AssetClass, Instrument
 from app.domain.macro import MacroIndicatorKind, MacroObservation, Zone
@@ -176,6 +181,14 @@ class Correlations:
 
 
 @dataclass(frozen=True, slots=True)
+class LargestPosition:
+    """La position la plus lourde, en part de la valeur investie (hors liquidités)."""
+
+    symbol: str
+    share_of_invested: float
+
+
+@dataclass(frozen=True, slots=True)
 class RiskReport:
     reference_currency: str
     status: RiskStatus
@@ -189,6 +202,8 @@ class RiskReport:
     positions: list[PositionRisk]
     correlations: Correlations | None
     bonds: BondSummary | None
+    diversification: Diversification | None
+    largest_position: LargestPosition | None
     benchmark: Benchmark
     risk_free_rate: RiskFreeRate | None
     market_mode: MarketMode
@@ -228,6 +243,8 @@ class RiskService:
         ]
         if not request.holdings:
             return self._report(request, RiskStatus.NO_POSITION, exposure, benchmark, risk_free)
+        classes = [instrument.asset_class.value for instrument in instruments]
+        largest = _largest_position(instruments, values)
 
         series = [
             in_reference_currency(
@@ -252,6 +269,8 @@ class RiskService:
                 observations=observations,
                 positions=positions_without_history,
                 bonds=_bond_summary(values, bond_lines),
+                diversification=diversification_score(list(values), classes, None),
+                largest_position=largest,
             )
 
         prices = history.prices[:, : len(instruments)]
@@ -289,6 +308,8 @@ class RiskService:
             for column, instrument in enumerate(instruments)
         ]
         symbols = [instrument.symbol for instrument in instruments]
+        matrix = correlation_matrix(instrument_returns) if len(symbols) > 1 else None
+        mean_correlation = None if matrix is None else average_correlation(matrix)
         return self._report(
             request,
             RiskStatus.COMPLETE,
@@ -300,12 +321,10 @@ class RiskService:
             last_day=history.days[-1],
             indicators=indicators,
             positions=positions,
-            correlations=(
-                Correlations(symbols, correlation_matrix(instrument_returns))
-                if len(symbols) > 1
-                else None
-            ),
+            correlations=None if matrix is None else Correlations(symbols, matrix),
             bonds=_bond_summary(values, bond_lines),
+            diversification=diversification_score(list(values), classes, mean_correlation),
+            largest_position=largest,
         )
 
     def _report(
@@ -323,6 +342,8 @@ class RiskService:
         positions: list[PositionRisk] | None = None,
         correlations: Correlations | None = None,
         bonds: BondSummary | None = None,
+        diversification: Diversification | None = None,
+        largest_position: LargestPosition | None = None,
     ) -> RiskReport:
         history_sources = self.histories.sources()
         cited = {source.code: source for source in history_sources}
@@ -343,6 +364,8 @@ class RiskService:
             positions=positions or [],
             correlations=correlations,
             bonds=bonds,
+            diversification=diversification,
+            largest_position=largest_position,
             benchmark=benchmark,
             risk_free_rate=risk_free,
             market_mode=self.simulation.engine_settings().mode,
@@ -485,4 +508,14 @@ def _bond_summary(values: np.ndarray, bonds: list[BondRisk | None]) -> BondSumma
         modified_duration=sum(value * bond.modified_duration for value, bond in held) / bond_value,
         dv01=sum(bond.dv01 for _, bond in held),
         rate_shock_loss=sum(bond.rate_shock_loss for _, bond in held),
+    )
+
+
+def _largest_position(instruments: list[Instrument], values: np.ndarray) -> LargestPosition | None:
+    invested = float(np.abs(values).sum())
+    if invested == 0:
+        return None
+    column = int(np.argmax(np.abs(values)))
+    return LargestPosition(
+        symbol=instruments[column].symbol, share_of_invested=float(abs(values[column])) / invested
     )

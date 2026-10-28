@@ -135,6 +135,50 @@ describe("Risque et performance du portefeuille (RSK-02, UI-08)", () => {
     );
   });
 
+  it("note la diversification sur 100, avec ses trois parts et des suggestions (RSK-03)", async () => {
+    showPortfolioWithRisk(() => jsonResponse(200, fakeRisk()));
+
+    const card = await completeRiskCard();
+    const panel = within(card).getByRole("region", { name: "Diversification" });
+    const text = normalizeSpaces(panel.textContent);
+    expect(text).toContain("Diversification moyenne · 43 sur 100");
+    expect(text).toContain("9,6 sur 50 · ≈ 1,9 de même taille");
+    expect(text).toContain("8,3 sur 25 · 2 sur 4");
+    expect(text).toContain("25,0 sur 25 · moyenne -0,12");
+    expect(
+      within(panel).getByRole("list", { name: "Suggestions de diversification" }).children,
+    ).toHaveLength(2);
+    expect(within(panel).queryByText("Alerte : diversification faible")).toBeNull();
+  });
+
+  it("alerte quand la diversification est faible", async () => {
+    showPortfolioWithRisk(() =>
+      jsonResponse(
+        200,
+        fakeRisk({
+          diversificationScore: 5,
+          diversificationLevel: "LOW",
+          diversificationAdvice: [
+            "Diversification faible : 5 sur 100. Un accident sur une seule position pèserait lourd.",
+            "KO pèse 100 % de vos positions : allégez-la, ou ajoutez d'autres positions.",
+          ],
+        }),
+      ),
+    );
+
+    const card = await completeRiskCard();
+    const panel = within(card).getByRole("region", { name: "Diversification" });
+    expect(within(panel).getByText("Alerte : diversification faible")).toBeInTheDocument();
+    expect(
+      within(panel).getByText(
+        "Diversification faible : 5 sur 100. Un accident sur une seule position pèserait lourd.",
+      ),
+    ).toBeInTheDocument();
+    expect(
+      within(panel).getByRole("list", { name: "Suggestions de diversification" }).children,
+    ).toHaveLength(1);
+  });
+
   it("invite à acheter quand le portefeuille n'est qu'en liquidités", async () => {
     showPortfolioWithRisk(() =>
       jsonResponse(

@@ -69,9 +69,16 @@ public class PreTradeCheckService implements PreTradeRisk {
         this.calculator = calculator;
     }
 
-    /** Le feu de risque complet, VaR avant et après comprise (affiché avant de confirmer l'ordre). */
-    public PreTradeAssessment assess(UUID ownerId, UUID portfolioId, PlannedTrade trade) {
-        return assess(ownerId, portfolioId, trade, true);
+    /**
+     * Le feu de risque complet, VaR et diversification avant et après comprises (affiché avant de
+     * confirmer l'ordre).
+     */
+    public PreTradeCheck assess(UUID ownerId, UUID portfolioId, PlannedTrade trade) {
+        Measured measured = measure(ownerId, portfolioId, trade, true);
+        return new PreTradeCheck(
+                measured.assessment(),
+                measured.comparison().flatMap(comparison -> score(comparison.before())),
+                measured.comparison().flatMap(comparison -> score(comparison.after())));
     }
 
     /**
@@ -82,10 +89,13 @@ public class PreTradeCheckService implements PreTradeRisk {
     public Optional<String> blockingReason(UUID ownerId, UUID portfolioId, PlannedTrade trade) {
         boolean isVarBlocking = limits.effectiveRules(portfolioId).stream()
                 .anyMatch(rule -> rule.kind() == RiskLimitKind.MAX_DAILY_VAR && rule.severity() == LimitSeverity.BLOCK);
-        return assess(ownerId, portfolioId, trade, isVarBlocking).blockingReason();
+        return measure(ownerId, portfolioId, trade, isVarBlocking).assessment().blockingReason();
     }
 
-    private PreTradeAssessment assess(UUID ownerId, UUID portfolioId, PlannedTrade trade, boolean withVar) {
+    /** Le feu, et ce que market-engine a mesuré avant et après (vide sans appel ou sans réponse). */
+    private record Measured(PreTradeAssessment assessment, Optional<RiskComparison> comparison) {}
+
+    private Measured measure(UUID ownerId, UUID portfolioId, PlannedTrade trade, boolean withMarketEngine) {
         HoldingsSnapshot snapshot = portfolios
                 .holdings(portfolioId, ownerId)
                 .orElseThrow(() -> new BusinessException(
@@ -95,8 +105,10 @@ public class PreTradeCheckService implements PreTradeRisk {
         TradeIntent intent = intentOf(trade, snapshot.referenceCurrency());
         Composition before = compositionOf(snapshot);
         List<LimitRule> rules = limits.effectiveRules(portfolioId);
-        Optional<VarChange> var = withVar ? varChange(before, before.after(intent)) : Optional.empty();
-        return PreTradeEvaluation.evaluate(before, intent, rules, var);
+        Optional<RiskComparison> comparison =
+                withMarketEngine ? compare(before, before.after(intent)) : Optional.empty();
+        Optional<VarChange> var = comparison.flatMap(PreTradeCheckService::varChange);
+        return new Measured(PreTradeEvaluation.evaluate(before, intent, rules, var), comparison);
     }
 
     private TradeIntent intentOf(PlannedTrade trade, String referenceCurrency) {
@@ -147,19 +159,22 @@ public class PreTradeCheckService implements PreTradeRisk {
     }
 
     /**
-     * VaR historique avant et après ; vide si l'achat dépasse les liquidités (il est bloqué), si
-     * l'historique est trop court, ou si market-engine ne répond pas : le feu le dit sans inventer.
+     * Avant et après chez market-engine ; vide si l'achat dépasse les liquidités (il est bloqué) ou
+     * si market-engine ne répond pas : le feu le dit sans inventer.
      */
-    private Optional<VarChange> varChange(Composition before, Composition after) {
+    private Optional<RiskComparison> compare(Composition before, Composition after) {
         if (after.cash().signum() < 0) {
             return Optional.empty();
         }
-        RiskComparison comparison;
         try {
-            comparison = calculator.compare(queryOf(before), queryOf(after));
+            return Optional.of(calculator.compare(queryOf(before), queryOf(after)));
         } catch (RiskCalculatorUnavailable unavailable) {
             return Optional.empty();
         }
+    }
+
+    /** VaR historique avant et après ; vide si l'historique est trop court. */
+    private static Optional<VarChange> varChange(RiskComparison comparison) {
         Optional<Loss> beforeLoss = historicalLoss(comparison.before());
         Optional<Loss> afterLoss = historicalLoss(comparison.after());
         boolean isBeforeEmpty = comparison.before().status() == RiskStatus.NO_POSITION;
@@ -171,6 +186,10 @@ public class PreTradeCheckService implements PreTradeRisk {
                 ratio(afterLoss.get().valueAtRiskRatio()),
                 beforeLoss.map(loss -> BigDecimal.valueOf(loss.valueAtRisk())).orElse(BigDecimal.ZERO),
                 BigDecimal.valueOf(afterLoss.get().valueAtRisk())));
+    }
+
+    private static Optional<Integer> score(RiskReport report) {
+        return report.diversification().map(RiskReport.Diversification::score);
     }
 
     private static Optional<Loss> historicalLoss(RiskReport report) {

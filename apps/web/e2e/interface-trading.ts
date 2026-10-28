@@ -100,6 +100,8 @@ const INTERFACE_PRE_TRADE_CHECK = {
   varBeforeAmount: "400.00",
   varAfterAmount: "1000.00",
   cashShortfall: null,
+  diversificationBefore: 5,
+  diversificationAfter: 9,
 };
 
 /** Réponses simulées des ordres (TRD-01) et des coûts d'exécution (TRD-02). */

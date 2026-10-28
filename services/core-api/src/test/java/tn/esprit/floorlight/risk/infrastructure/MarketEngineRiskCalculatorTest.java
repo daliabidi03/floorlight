@@ -55,6 +55,10 @@ class MarketEngineRiskCalculatorTest {
                          "dv01": 1.706, "rateShockLoss": 170.6}}],
              "correlations": {"symbols": ["KO", "UST-2031"], "matrix": [[1.0, -0.12], [-0.12, null]]},
              "bonds": {"value": 3940.0, "modifiedDuration": 4.33, "dv01": 1.706, "rateShockLoss": 170.6},
+             "diversification": {"score": 43, "level": "MEDIUM", "effectivePositions": 1.918,
+                                 "assetClasses": 2, "averageCorrelation": -0.12, "positionsPoints": 9.59,
+                                 "classesPoints": 8.333, "correlationPoints": 25.0},
+             "largestPosition": {"symbol": "KO", "shareOfInvested": 0.6036},
              "benchmark": {"symbol": "SPX", "name": "S&P 500", "isClosestAvailable": false},
              "riskFreeRate": {"rate": 0.0375, "zone": "US", "period": "2026-09", "source": "FRED"},
              "marketMode": "REAL_DELAYED",
@@ -123,6 +127,12 @@ class MarketEngineRiskCalculatorTest {
                         correlations -> assertThat(correlations.matrix().get(1)).isEqualTo(Arrays.asList(-0.12, null)));
         assertThat(report.riskFreeRate())
                 .hasValueSatisfying(rate -> assertThat(rate.zone()).isEqualTo("US"));
+        assertThat(report.diversification()).hasValueSatisfying(diversification -> {
+            assertThat(diversification.score()).isEqualTo(43);
+            assertThat(diversification.averageCorrelation()).contains(-0.12);
+        });
+        assertThat(report.largestPosition())
+                .hasValueSatisfying(largest -> assertThat(largest.symbol()).isEqualTo("KO"));
         assertThat(report.sources())
                 .singleElement()
                 .satisfies(source -> assertThat(source.url()).isEmpty());

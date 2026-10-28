@@ -60,7 +60,7 @@ test.describe("positions et répartition sur la plateforme démarrée", () => {
     const bought = await marketOrder(page, "Acheter", "KO", "2");
     // Le parcours a besoin des deux places ouvertes : la CI les ouvre toujours (MARKET_SESSION_HOURS)
     test.skip(
-      !euros.includes("exécuté") || !bought.includes("exécuté"),
+      !euros.includes("Ordre exécuté") || !bought.includes("Ordre exécuté"),
       "Place fermée à cette heure : les ordres attendent l'ouverture (vérifié par trading.spec.ts).",
     );
     await marketOrder(page, "Vendre", "KO", "2");

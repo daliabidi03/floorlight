@@ -101,6 +101,8 @@ export function fakePreTradeCheck(
     varBeforeAmount: "400.00",
     varAfterAmount: "600.00",
     cashShortfall: null,
+    diversificationBefore: 5,
+    diversificationAfter: 43,
     ...overrides,
   };
 }

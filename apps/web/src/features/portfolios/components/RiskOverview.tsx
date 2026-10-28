@@ -5,6 +5,7 @@ import { KpiCard } from "@/shared/ui/KpiCard";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { historicalLoss, summarizeRisk, varTitle } from "../utils/risk";
+import { DiversificationPanel } from "./DiversificationPanel";
 import { RiskLossTable } from "./RiskLossTable";
 import { RiskMethodNote } from "./RiskMethodNote";
 import { RiskValue } from "./RiskValue";
@@ -110,6 +111,7 @@ export function RiskOverview({
       </dl>
       <RiskLossTable risk={risk} currency={currency} />
       <TakeawayLine>{summarizeRisk(risk, currency)}</TakeawayLine>
+      <DiversificationPanel risk={risk} />
       <RiskMethodNote risk={risk} currency={currency} />
     </div>
   );

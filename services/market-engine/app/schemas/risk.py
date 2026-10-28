@@ -11,6 +11,7 @@ from typing import Annotated
 
 from pydantic import Field
 
+from app.domain.diversification import DiversificationLevel
 from app.domain.engine_settings import MarketMode
 from app.domain.instrument import AssetClass
 from app.domain.macro import Zone
@@ -138,6 +139,24 @@ class BondSummaryResponse(CamelModel):
     rate_shock_loss: float
 
 
+class DiversificationResponse(CamelModel):
+    score: int = Field(description="De 0 à 100 (F-RSK-12)")
+    level: DiversificationLevel
+    effective_positions: float = Field(
+        description="Positions de même taille équivalentes : 1 / HHI"
+    )
+    asset_classes: int = Field(description="Classes d'actifs détenues, de 1 à 4")
+    average_correlation: float | None = Field(description="Moyenne des corrélations des paires")
+    positions_points: float = Field(description="Sur 50")
+    classes_points: float = Field(description="Sur 25")
+    correlation_points: float = Field(description="Sur 25")
+
+
+class LargestPositionResponse(CamelModel):
+    symbol: str
+    share_of_invested: float = Field(description="Part de la valeur investie, hors liquidités")
+
+
 class BenchmarkResponse(CamelModel):
     symbol: str = Field(examples=["SPX"])
     name: str
@@ -171,6 +190,8 @@ class RiskReportResponse(CamelModel):
     positions: list[PositionRiskResponse]
     correlations: CorrelationsResponse | None
     bonds: BondSummaryResponse | None
+    diversification: DiversificationResponse | None
+    largest_position: LargestPositionResponse | None
     benchmark: BenchmarkResponse
     risk_free_rate: RiskFreeRateResponse | None = Field(
         description="Aucun : pas de taux directeur suivi pour cette devise, taux nul"
@@ -221,6 +242,20 @@ def to_risk_response(report: RiskReport) -> RiskReportResponse:
             None
             if report.bonds is None
             else BondSummaryResponse.model_validate(report.bonds, from_attributes=True)
+        ),
+        diversification=(
+            None
+            if report.diversification is None
+            else DiversificationResponse.model_validate(
+                report.diversification, from_attributes=True
+            )
+        ),
+        largest_position=(
+            None
+            if report.largest_position is None
+            else LargestPositionResponse.model_validate(
+                report.largest_position, from_attributes=True
+            )
         ),
         benchmark=BenchmarkResponse.model_validate(report.benchmark, from_attributes=True),
         risk_free_rate=(

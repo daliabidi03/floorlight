@@ -335,6 +335,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     const text = normalizeSpaces(light.textContent);
     expect(text).toContain("400,00 USD → 600,00 USD");
     expect(text).toContain("20,0 % → 30,0 %");
+    expect(text).toContain("5 → 43 sur 100");
     expect(
       within(light).getByRole("list", { name: "Raisons du feu de risque" }).children,
     ).toHaveLength(2);

@@ -116,9 +116,22 @@ C6 est découpée en trois tranches : C6a (limites et feu de risque), C6b (score
 - Migration `V19` refusée par la base : un exemple du glossaire doit contenir un chiffre (exemple chiffré imposé, EXT-08) ; corrigée avant d'être appliquée nulle part.
 - Captures : limites listées dans l'ordre alphabétique de la base (l'exception pour KO avant la règle générale) : triées par type, la règle générale d'abord.
 
+### Fait — tranche C6b : score de diversification, alertes et suggestions (RSK-03)
+
+- **market-engine** : `domain/diversification.py` (F-RSK-12 : positions de même taille équivalentes sur 50, classes d'actifs sur 25, faible corrélation sur 25 ; faible, moyen, bon) ; ajouté au rapport de risque avec la position la plus lourde.
+- **core-api** : alertes et suggestions écrites par le serveur (`DiversificationAdvice` : diversification faible, position au-delà de 25 % de la valeur investie, une seule classe, corrélation moyenne au-delà de 0,6, moins de 3 positions équivalentes ; trois au plus) ; diversification avant et après dans le feu de risque (ADR-012 D15).
+- **Glossaire** : `V20`, score de diversification (143 termes).
+- **Interface** : bloc « Diversification » de la carte « Risque et performance » (note, mot et icône, trois parts, alerte si faible, suggestions) ; avant → après dans le feu de risque ; ton « alerte » (orange) ajouté aux messages de la page.
+- **Documents** : ADR-012 D15, `docs/formules.md` (F-RSK-12), matrice (RSK-03 ✅), captures `etape-c6b-*.png`.
+- **Vérifié** : core-api (`DiversificationAdviceTest` 3, `RiskApiIntegrationTest`, `MarketEngineRiskCalculatorTest` : contrat entre les services), 671 tests market-engine (dont `test_diversification.py`, 4 exemples calculés à la main), 402 tests de l'interface, `task check` vert ; parcours réels : 55 à l'heure normale (trois parcours sautés : New York fermé), puis les quatre parcours de positions, protections, risque et limites avec les places ouvertes comme en CI (`MARKET_SESSION_HOURS=ignored` le temps du test, puis remis) ; 90 tests d'interface seule (accessibilité WCAG 2.2 AA, alerte de diversification comprise) ; console propre.
+
+### Problèmes rencontrés et corrigés (C6b)
+
+- **Erreur trouvée dans des tests existants** (tranches C3 à C5) : les parcours réels de positions, de protections et de risque devaient se mettre de côté quand une place est fermée, mais vérifiaient le mot « exécuté » dans tout le message ; or le message d'un ordre en attente dit « … l'ordre sera exécuté à son ouverture ». Le soir, ils échouaient au lieu d'être sautés (en CI, les places sont ouvertes : jamais vu). Ils vérifient maintenant le titre « Ordre exécuté ».
+
 ### Prochaine étape
 
-Tranche C6b : score de diversification avec alertes et suggestions (RSK-03).
+Tranche C6c : vue « avant / après » des indicateurs après chaque exécution, et alertes quand l'évolution du marché fait dépasser une limite (RSK-04).
 
 ---
 

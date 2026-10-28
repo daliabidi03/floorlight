@@ -48,7 +48,7 @@ test.describe("protections sur la plateforme démarrée", () => {
       .last();
     await expect(toast).toBeVisible();
     test.skip(
-      !((await toast.textContent()) ?? "").includes("exécuté"),
+      !((await toast.textContent()) ?? "").includes("Ordre exécuté"),
       "Place fermée à cette heure : l'achat attend l'ouverture (vérifié par trading.spec.ts).",
     );
 

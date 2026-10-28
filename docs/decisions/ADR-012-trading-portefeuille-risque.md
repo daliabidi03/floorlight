@@ -1,6 +1,6 @@
 # ADR-012 — Trading, portefeuilles et risque (Phase 4)
 
-- **Statut :** accepté le 28/10/2026 (décisions D1 à D5 : utilisateur ; D6 à D14 : choix techniques en autonomie). Complété tranche par tranche.
+- **Statut :** accepté le 28/10/2026 (décisions D1 à D5 : utilisateur ; D6 à D15 : choix techniques en autonomie). Complété tranche par tranche.
 - **Exigences :** OBJ-02, OBJ-04, OBJ-06, TRD-01 à TRD-05, RSK-01 à RSK-04, UI-02 à UI-05, UI-08, NFR-01, SEC-04
 - **Documents liés :** [ADR-002](ADR-002-architecture.md) D6, D7 ; [ADR-009](ADR-009-catalogue-elargi-et-calendriers.md) ; [ADR-010](ADR-010-sources-temps-reel.md) ; `docs/formules.md`
 
@@ -113,4 +113,11 @@ Chaque écran de la Phase 4 suit l'étape A : vocabulaire simple, bulle « C'est
 - **Revérifié au passage de l'ordre** (et à sa modification) : le module `trading` appelle l'API publique `PreTradeRisk` du module `risk` ; un ordre bloqué n'est pas créé (422 `RISK_LIMIT_EXCEEDED`) et la tentative est auditée (`ORDER_BLOCKED_BY_RISK`). La VaR n'est demandée à market-engine que si une limite de VaR bloque : sinon les parts, calculées sur place, suffisent. Les ventes automatiques (protections) ne sont pas contrôlées : elles réduisent le risque.
 - **Dépendances** : `risk` lit `portfolio` (composition, `PortfolioHoldings`) et `market` (cours, taux, catalogue) ; `trading` dépend de `risk` ; `risk` ne dépend jamais de `trading` (pas de cycle, vérifié par Spring Modulith).
 - Écarté : réserver les liquidités des ordres en attente (D9) ; enregistrer chaque feu calculé pendant la saisie (un calcul par frappe : seule la tentative bloquée est tracée) ; un score pondéré de plusieurs indicateurs (poids arbitraires, difficiles à défendre) au profit de l'utilisation des limites que le client a lui-même fixées.
+
+### D15 — Score de diversification, alertes et suggestions
+
+- **Score sur 100** (F-RSK-12) en trois parts lisibles : nombre de positions de même taille équivalent (50), classes d'actifs détenues (25), faible corrélation entre positions (25). Chaque part s'explique en une phrase et se défend sans paramètre arbitraire autre que ses plafonds (10 positions, 4 classes).
+- **Calculé par market-engine** avec le rapport de risque (les corrélations y sont) ; les **alertes et suggestions** sont écrites par core-api, en langage simple, comme les raisons du feu de risque. Seuils : 25 % de la valeur investie sur une position, une seule classe, corrélation moyenne au-delà de 0,6, moins de 3 positions de même taille équivalentes.
+- **Affiché** sur la page du portefeuille (carte « Risque et performance ») et, avant / après, dans le feu de risque de chaque ordre.
+- Écarté : un score par optimisation (frontière efficiente de Markowitz : Phase 7, recommandations) ; une corrélation pondérée par la valeur (moins facile à expliquer pour un gain faible).
 

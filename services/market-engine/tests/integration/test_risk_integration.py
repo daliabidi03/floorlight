@@ -160,6 +160,13 @@ class TestCompleteReport:
         }
         assert body["hasSyntheticHistory"] is True
         assert "SYNTHETIC" in [source["code"] for source in body["sources"]]
+        # Diversification (F-RSK-12) : 1 / 0,52 = 1,923 positions → 50 x 0,1923 = 9,615 ;
+        # une classe : 0 ; corrélation inconnue (Airbus ne bouge pas) : 0 → 10, faible
+        diversification = body["diversification"]
+        assert diversification["score"] == 10
+        assert diversification["level"] == "LOW"
+        assert diversification["averageCorrelation"] is None
+        assert body["largestPosition"] == {"symbol": "KO", "shareOfInvested": pytest.approx(0.6)}
 
     def test_the_risk_free_rate_is_the_policy_rate_of_the_currency(
         self, engine_api: TestClient, database_engine: Engine

@@ -32,6 +32,8 @@ public record RiskReport(
         List<PositionRisk> positions,
         Optional<Correlations> correlations,
         Optional<BondSummary> bonds,
+        Optional<Diversification> diversification,
+        Optional<LargestPosition> largestPosition,
         Benchmark benchmark,
         Optional<RiskFreeRate> riskFreeRate,
         String marketMode,
@@ -103,6 +105,29 @@ public record RiskReport(
             Optional<BondRisk> bond) {}
 
     public record BondSummary(double value, double modifiedDuration, double dv01, double rateShockLoss) {}
+
+    public enum DiversificationLevel {
+        LOW,
+        MEDIUM,
+        HIGH
+    }
+
+    /**
+     * Score de diversification (F-RSK-12) et ses trois parts : positions (sur 50), classes d'actifs
+     * (sur 25), corrélation (sur 25).
+     */
+    public record Diversification(
+            int score,
+            DiversificationLevel level,
+            double effectivePositions,
+            int assetClasses,
+            Optional<Double> averageCorrelation,
+            double positionsPoints,
+            double classesPoints,
+            double correlationPoints) {}
+
+    /** La position la plus lourde, en part de la valeur investie (hors liquidités). */
+    public record LargestPosition(String symbol, double shareOfInvested) {}
 
     public record Correlations(List<String> symbols, List<List<Double>> matrix) {}
 

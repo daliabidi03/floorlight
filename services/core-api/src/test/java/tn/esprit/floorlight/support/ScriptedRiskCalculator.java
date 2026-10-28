@@ -81,6 +81,8 @@ public class ScriptedRiskCalculator implements RiskCalculator {
                 List.of(),
                 Optional.empty(),
                 Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
                 new Benchmark("SPX", "S&P 500", false),
                 Optional.empty(),
                 "SIMULATED",

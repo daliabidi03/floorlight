@@ -162,6 +162,7 @@ export const GLOSSARY_CODES = [
   "risk-limit",
   "risk-light",
   "pre-trade-check",
+  "diversification-score",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

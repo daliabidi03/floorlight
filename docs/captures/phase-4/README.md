@@ -124,3 +124,14 @@ Prises par le parcours réel `e2e/risk-limits.spec.ts` (un client neuf, 100 000 
 
 La console du navigateur est restée vide pendant ce parcours.
 
+## Étape C, tranche C6b — score de diversification (28/10/2026)
+
+Prises par le parcours réel `e2e/risk.spec.ts` (1 000 EUR/USD et 5 Coca-Cola dans 100 000 USD), à 20:05 UTC, en thème clair, places ouvertes comme en CI (`MARKET_SESSION_HOURS=ignored`).
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `etape-c6b-diversification.png` | bloc « Diversification » : 42 sur 100, moyenne ; positions 8,5 sur 50 (≈ 1,7 de même taille), classes 8,3 sur 25 (2 sur 4), corrélations 25 sur 25 (moyenne −0,04) ; deux suggestions ; position la plus lourde |
+| `etape-c6b-risque.png` | carte « Risque et performance » complète, le bloc de diversification entre la VaR par méthode et la note de méthode |
+
+La console du navigateur est restée vide pendant ce parcours.
+

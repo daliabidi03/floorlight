@@ -86,7 +86,7 @@ export function RiskLight({
           />
         </div>
       </div>
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <BeforeAfter
           label={<TermLabel label="VaR 95 % à 1 jour" code="value-at-risk" />}
           value={var95}
@@ -99,6 +99,12 @@ export function RiskLight({
           <BeforeAfter
             label={`Part de ${symbol}`}
             value={`${formatRate(position.before, 1)} → ${formatRate(position.after, 1)}`}
+          />
+        )}
+        {check.diversificationAfter !== null && (
+          <BeforeAfter
+            label={<TermLabel label="Diversification" code="diversification-score" />}
+            value={`${check.diversificationBefore === null ? "aucune" : String(check.diversificationBefore)} → ${String(check.diversificationAfter)} sur 100`}
           />
         )}
       </dl>

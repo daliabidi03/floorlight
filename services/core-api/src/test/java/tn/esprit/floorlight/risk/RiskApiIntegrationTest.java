@@ -23,7 +23,10 @@ import tn.esprit.floorlight.risk.domain.RiskReport.Benchmark;
 import tn.esprit.floorlight.risk.domain.RiskReport.BondSummary;
 import tn.esprit.floorlight.risk.domain.RiskReport.Correlations;
 import tn.esprit.floorlight.risk.domain.RiskReport.DataSource;
+import tn.esprit.floorlight.risk.domain.RiskReport.Diversification;
+import tn.esprit.floorlight.risk.domain.RiskReport.DiversificationLevel;
 import tn.esprit.floorlight.risk.domain.RiskReport.Exposure;
+import tn.esprit.floorlight.risk.domain.RiskReport.LargestPosition;
 import tn.esprit.floorlight.risk.domain.RiskReport.Loss;
 import tn.esprit.floorlight.risk.domain.RiskReport.PortfolioIndicators;
 import tn.esprit.floorlight.risk.domain.RiskReport.PositionRisk;
@@ -143,6 +146,9 @@ class RiskApiIntegrationTest {
                         List.of("AAPL", "UST-2031", "AIR"),
                         List.of(List.of(1.0, -0.12, 0.4), List.of(-0.12, 1.0, 0.05), Arrays.asList(0.4, 0.05, null)))),
                 Optional.of(new BondSummary(3940.0, 4.33, 1.7063, 170.625)),
+                Optional.of(new Diversification(
+                        43, DiversificationLevel.MEDIUM, 2.6316, 2, Optional.of(0.1333), 13.158, 8.333, 21.667)),
+                Optional.of(new LargestPosition("AAPL", 0.5)),
                 new Benchmark("SPX", "S&P 500", false),
                 Optional.of(new RiskFreeRate(0.0375, "US", "2026-09", "FRED")),
                 "REAL_DELAYED",
@@ -185,6 +191,12 @@ class RiskApiIntegrationTest {
         assertThat(body.get("benchmark").get("symbol").asString()).isEqualTo("SPX");
         assertThat(body.get("riskFreeRateZone").asString()).isEqualTo("US");
         assertThat(body.get("hasSyntheticHistory").asBoolean()).isTrue();
+        // Diversification (F-RSK-12) et conseils écrits par le serveur
+        assertThat(body.get("diversificationScore").asInt()).isEqualTo(43);
+        assertThat(body.get("diversificationLevel").asString()).isEqualTo("MEDIUM");
+        assertThat(body.get("largestPositionSymbol").asString()).isEqualTo("AAPL");
+        assertThat(body.get("diversificationAdvice").get(0).asString().replace('\u202f', ' '))
+                .isEqualTo("AAPL pèse 50 % de vos positions : allégez-la, ou ajoutez d'autres positions.");
     }
 
     @Test
