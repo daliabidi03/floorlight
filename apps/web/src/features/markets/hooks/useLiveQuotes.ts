@@ -4,6 +4,7 @@ import { useShallow } from "zustand/react/shallow";
 import { useListQuotes } from "@/shared/lib/api/generated/core-api";
 import { subscribeRealtime } from "@/shared/lib/realtime/realtime-client";
 
+import { createQuoteBatcher } from "../api/quote-batch";
 import { type LiveQuote, useQuoteStore } from "../api/quote-store";
 import { parseQuoteMessage } from "../utils/quote-message";
 
@@ -26,16 +27,18 @@ function pickQuotes(quotes: Record<string, LiveQuote>, symbols: string): Record<
  */
 export function useQuoteSubscriptions(symbols: string[]): { isLoading: boolean } {
   const subscriptionKey = [...symbols].sort().join(",");
-  const applyQuote = useQuoteStore((state) => state.applyQuote);
+  const applyQuotes = useQuoteStore((state) => state.applyQuotes);
   const snapshot = useListQuotes({ query: { staleTime: Infinity } });
 
   useEffect(() => {
     if (snapshot.data?.status === 200) {
-      snapshot.data.data.forEach(applyQuote);
+      applyQuotes(snapshot.data.data);
     }
-  }, [snapshot.data, applyQuote]);
+  }, [snapshot.data, applyQuotes]);
 
   useEffect(() => {
+    // Les cotations d'un même tick arrivent ensemble : un seul rendu pour toutes (NFR-01)
+    const batcher = createQuoteBatcher(applyQuotes);
     const unsubscribers = subscriptionKey
       .split(",")
       .filter((symbol) => symbol !== "")
@@ -43,7 +46,7 @@ export function useQuoteSubscriptions(symbols: string[]): { isLoading: boolean }
         subscribeRealtime(`/topic/quotes/${symbol}`, (body) => {
           const quote = parseQuoteMessage(body);
           if (quote !== null) {
-            applyQuote(quote);
+            batcher.add(quote);
           }
         }),
       );
@@ -51,8 +54,9 @@ export function useQuoteSubscriptions(symbols: string[]): { isLoading: boolean }
       unsubscribers.forEach((unsubscribe) => {
         unsubscribe();
       });
+      batcher.cancel();
     };
-  }, [subscriptionKey, applyQuote]);
+  }, [subscriptionKey, applyQuotes]);
 
   return { isLoading: snapshot.isPending };
 }

@@ -9,7 +9,7 @@ import {
   marketHandlers,
   quoteHandlers,
 } from "@/test/fake-market";
-import { emitRealtime } from "@/test/fake-realtime";
+import { emitQuote, emitRealtime } from "@/test/fake-realtime";
 import { renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -62,17 +62,15 @@ describe("Cotations en direct (UI-06)", () => {
     const card = await screen.findByRole("region", { name: "Cotation" });
     await within(card).findByText("91,41");
 
-    act(() => {
-      emitRealtime(
-        "/topic/quotes/KO",
-        fakeQuote({
-          price: "91.30",
-          high: "91.50",
-          sequence: 12,
-          generatedAt: "2026-10-27T14:00:02Z",
-        }),
-      );
-    });
+    await emitQuote(
+      "/topic/quotes/KO",
+      fakeQuote({
+        price: "91.30",
+        high: "91.50",
+        sequence: 12,
+        generatedAt: "2026-10-27T14:00:02Z",
+      }),
+    );
 
     expect(within(card).getByText("91,30")).toHaveClass("animate-flash-down");
     expect(

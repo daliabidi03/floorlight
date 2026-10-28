@@ -1,3 +1,7 @@
+import { act } from "@testing-library/react";
+
+import { QUOTE_BATCH_DELAY_MS } from "@/features/markets/api/quote-batch";
+
 /**
  * Faux client temps réel des tests (jsdom n'a pas de serveur STOMP) : même interface que
  * shared/lib/realtime/realtime-client.ts ; `emitRealtime` y pousse un message comme le serveur.
@@ -32,4 +36,15 @@ export function emitRealtime(destination: string, message: unknown): void {
 
 export function resetFakeRealtime(): void {
   listeners.clear();
+}
+
+/**
+ * Pousse une cotation, puis laisse passer le délai de regroupement des cotations : l'écran l'a
+ * alors appliquée (NFR-01).
+ */
+export async function emitQuote(destination: string, message: unknown): Promise<void> {
+  await act(async () => {
+    emitRealtime(destination, message);
+    await new Promise((resolve) => setTimeout(resolve, QUOTE_BATCH_DELAY_MS + 10));
+  });
 }

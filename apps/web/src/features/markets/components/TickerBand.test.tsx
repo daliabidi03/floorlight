@@ -1,10 +1,10 @@
-import { act, screen, within } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
 import { fakeQuote, marketHandlers, quoteHandlers } from "@/test/fake-market";
-import { emitRealtime } from "@/test/fake-realtime";
+import { emitQuote } from "@/test/fake-realtime";
 import { renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -37,12 +37,10 @@ describe("Bandeau des cotations (docs/02 §4, UI-06)", () => {
     const band = await screen.findByRole("region", { name: "Bandeau des cotations" });
     await within(band).findByRole("link", { name: /KO 91,41/ });
 
-    act(() => {
-      emitRealtime(
-        "/topic/quotes/KO",
-        fakeQuote({ price: "91.52", sequence: 11, generatedAt: "2026-10-27T14:00:01Z" }),
-      );
-    });
+    await emitQuote(
+      "/topic/quotes/KO",
+      fakeQuote({ price: "91.52", sequence: 11, generatedAt: "2026-10-27T14:00:01Z" }),
+    );
 
     // La liste lue par les lecteurs d'écran (la copie de défilement est cachée)
     const [visibleList] = within(band).getAllByRole("list");

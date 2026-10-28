@@ -1,9 +1,8 @@
-import { act } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { stubPlatform } from "@/test/fake-api";
 import { fakeQuote, quoteHandlers } from "@/test/fake-market";
-import { emitRealtime } from "@/test/fake-realtime";
+import { emitQuote } from "@/test/fake-realtime";
 import { renderWithQueryClient } from "@/test/render";
 
 import { useQuoteStore } from "../api/quote-store";
@@ -33,17 +32,13 @@ describe("Abonnement aux cotations (UI-06, NFR-01)", () => {
 
     // Une cotation d'Airbus : la fiche de Coca-Cola n'a rien à redessiner (constaté : chaque
     // cotation de chaque instrument redessinait toute la page, graphique compris)
-    act(() => {
-      emitRealtime(
-        "/topic/quotes/AIR",
-        fakeQuote({ symbol: "AIR", price: "191.00", sequence: 99 }),
-      );
-    });
+    await emitQuote(
+      "/topic/quotes/AIR",
+      fakeQuote({ symbol: "AIR", price: "191.00", sequence: 99 }),
+    );
     expect(renders.length).toBe(before);
 
-    act(() => {
-      emitRealtime("/topic/quotes/KO", fakeQuote({ symbol: "KO", price: "91.50", sequence: 99 }));
-    });
+    await emitQuote("/topic/quotes/KO", fakeQuote({ symbol: "KO", price: "91.50", sequence: 99 }));
     expect(renders.length).toBe(before + 1);
   });
 });

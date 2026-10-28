@@ -12,8 +12,11 @@ export interface LiveQuote {
 
 interface QuoteState {
   quotes: Record<string, LiveQuote>;
-  /** Garde une cotation si elle est plus récente que celle connue. */
-  applyQuote: (quote: QuoteResponse) => void;
+  /**
+   * Garde chaque cotation plus récente que celle connue de son instrument ; toutes d'un coup, en
+   * un seul rendu (NFR-01).
+   */
+  applyQuotes: (quotes: QuoteResponse[]) => void;
 }
 
 /**
@@ -37,18 +40,28 @@ function moveBetween(previous: QuoteResponse | undefined, next: QuoteResponse): 
   return difference > 0 ? "up" : difference < 0 ? "down" : "unchanged";
 }
 
+/** Les cotations connues, mises à jour par celles reçues qui sont plus récentes. */
+function withNewer(
+  quotes: Record<string, LiveQuote>,
+  received: QuoteResponse[],
+): Record<string, LiveQuote> {
+  let updated = quotes;
+  for (const quote of received) {
+    const known = updated[quote.symbol]?.quote;
+    if (known === undefined || isNewer(quote, known)) {
+      updated = { ...updated, [quote.symbol]: { quote, move: moveBetween(known, quote) } };
+    }
+  }
+  return updated;
+}
+
 /** Dernière cotation reçue de chaque instrument (photo REST, puis WebSocket). */
 export const useQuoteStore = create<QuoteState>()((set) => ({
   quotes: {},
-  applyQuote: (quote) => {
+  applyQuotes: (received) => {
     set((state) => {
-      const known = state.quotes[quote.symbol]?.quote;
-      if (known !== undefined && !isNewer(quote, known)) {
-        return state;
-      }
-      return {
-        quotes: { ...state.quotes, [quote.symbol]: { quote, move: moveBetween(known, quote) } },
-      };
+      const quotes = withNewer(state.quotes, received);
+      return quotes === state.quotes ? state : { quotes };
     });
   },
 }));
