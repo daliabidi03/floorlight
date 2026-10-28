@@ -1,7 +1,9 @@
 package tn.esprit.floorlight.portfolio;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -10,13 +12,15 @@ import java.util.UUID;
  * @param referenceCurrency devise du portefeuille (ISO 4217)
  * @param isValuationComplete faux si un cours ou un taux manque : la position compte alors pour sa
  *     base de coût
+ * @param resetAt dernière réinitialisation : ce qui précède appartient à une autre partie
  */
 public record HoldingsSnapshot(
         UUID portfolioId,
         String referenceCurrency,
         BigDecimal cash,
         List<Holding> holdings,
-        boolean isValuationComplete) {
+        boolean isValuationComplete,
+        Optional<Instant> resetAt) {
 
     private static final String FOREX = "FOREX";
     private static final int CURRENCY_CODE_LENGTH = 3;

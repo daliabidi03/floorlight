@@ -1,10 +1,12 @@
 package tn.esprit.floorlight.portfolio.application;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,6 +14,7 @@ import tn.esprit.floorlight.market.ExchangeRate;
 import tn.esprit.floorlight.portfolio.ExecutedTrade;
 import tn.esprit.floorlight.portfolio.LedgerOutcome;
 import tn.esprit.floorlight.portfolio.PortfolioLedger;
+import tn.esprit.floorlight.portfolio.TradeRecorded;
 import tn.esprit.floorlight.portfolio.TradeSide;
 import tn.esprit.floorlight.portfolio.TradingAccount;
 import tn.esprit.floorlight.portfolio.domain.ConversionTrace;
@@ -36,14 +39,23 @@ import tn.esprit.floorlight.shared.NumberText;
 @Component
 class PortfolioLedgerService implements PortfolioLedger {
 
+    /** Décimales de la valeur d'une unité exécutée, dans la devise du portefeuille. */
+    private static final int UNIT_VALUE_SCALE = 10;
+
     private final Portfolios portfolios;
     private final Positions positions;
     private final PortfolioTransactions transactions;
+    private final ApplicationEventPublisher events;
 
-    PortfolioLedgerService(Portfolios portfolios, Positions positions, PortfolioTransactions transactions) {
+    PortfolioLedgerService(
+            Portfolios portfolios,
+            Positions positions,
+            PortfolioTransactions transactions,
+            ApplicationEventPublisher events) {
         this.portfolios = portfolios;
         this.positions = positions;
         this.transactions = transactions;
+        this.events = events;
     }
 
     @Override
@@ -79,12 +91,28 @@ class PortfolioLedgerService implements PortfolioLedger {
         if (refusal.isPresent()) {
             return refusal.get();
         }
+        BigDecimal cashBefore = portfolio.cash();
+        // Lue avant l'exécution : la position ouverte est modifiée sur place
+        BigDecimal quantityBefore = open.map(Position::quantity).orElse(BigDecimal.ZERO);
         moveCash(portfolio, trade, conversion, settlement, fee);
         BigDecimal signedQuantity = trade.side() == TradeSide.BUY
                 ? trade.quantity()
                 : trade.quantity().negate();
         Trade domainTrade = new Trade(signedQuantity, trade.price(), settlement, fee, trade.executedAt());
         BigDecimal realized = updatePosition(portfolio, trade, open, domainTrade);
+        events.publishEvent(new TradeRecorded(
+                portfolio.id(),
+                portfolio.ownerId(),
+                trade.executionId(),
+                trade.symbol(),
+                trade.side(),
+                trade.quantity(),
+                settlement.divide(trade.quantity(), UNIT_VALUE_SCALE, RoundingMode.HALF_EVEN),
+                cashBefore,
+                portfolio.cash(),
+                quantityBefore,
+                quantityBefore.add(signedQuantity),
+                trade.executedAt()));
         return new LedgerOutcome.Recorded(settlement, fee, portfolio.cash(), realized);
     }
 

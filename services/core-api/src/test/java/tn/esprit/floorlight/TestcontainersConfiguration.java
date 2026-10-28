@@ -6,6 +6,7 @@ import java.security.KeyPairGenerator;
 import java.security.SecureRandom;
 import java.security.spec.ECGenParameterSpec;
 import java.util.Base64;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.boot.testcontainers.service.connection.ServiceConnection;
 import org.springframework.context.annotation.Bean;
@@ -15,6 +16,7 @@ import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 import tn.esprit.floorlight.support.FakeInstrumentCatalogue;
+import tn.esprit.floorlight.support.ManualTaskExecutor;
 import tn.esprit.floorlight.support.RecordingIdentityMailer;
 import tn.esprit.floorlight.support.RecordingOrderUpdates;
 import tn.esprit.floorlight.support.ScriptedExecutionModel;
@@ -79,6 +81,18 @@ public class TestcontainersConfiguration {
     @Primary
     ScriptedRiskCalculator scriptedRiskCalculator() {
         return new ScriptedRiskCalculator();
+    }
+
+    /**
+     * Fil des mesures de risque après exécution, déroulé quand le test le demande : la mesure d'un
+     * test ne peut pas tomber au milieu d'un autre. Le remplace seulement là où il est demandé par
+     * son nom.
+     */
+    @Bean(defaultCandidate = false)
+    @Primary
+    @Qualifier("riskReviewExecutor")
+    ManualTaskExecutor manualRiskReviewExecutor() {
+        return new ManualTaskExecutor();
     }
 
     /** Horloge que les tests peuvent avancer ; elle suit l'heure réelle par défaut. */

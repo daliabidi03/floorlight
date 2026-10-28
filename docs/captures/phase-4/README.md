@@ -135,3 +135,13 @@ Prises par le parcours réel `e2e/risk.spec.ts` (1 000 EUR/USD et 5 Coca-Cola da
 
 La console du navigateur est restée vide pendant ce parcours.
 
+## Étape C, tranche C6c-1 — effet de chaque ordre sur le risque (28/10/2026)
+
+Prise par le parcours réel `e2e/risk.spec.ts` (5 Coca-Cola dans 100 000 USD), à 20:54 UTC, en thème clair, places ouvertes comme en CI (`MARKET_SESSION_HOURS=ignored`). L'ordre est passé depuis un second onglet : la carte de l'onglet du portefeuille s'est remplie seule, par WebSocket, sans rechargement.
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `etape-c6c1-effet-ordres.png` | carte « Effet de vos derniers ordres » : achat de 5 KO ; part sur les marchés et poids de l'instrument 0,0 % → 0,5 % ; VaR 95 % à 1 jour aucune → 6,41 USD ; volatilité aucune → 0,1 % ; diversification aucune → 5 ; « À retenir » : l'ordre augmente le risque, VaR de 0,00 USD à 6,41 USD |
+
+La console du navigateur est restée vide dans les deux onglets.
+

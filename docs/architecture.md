@@ -233,7 +233,7 @@ sequenceDiagram
     W->>G: POST /api/v1/pre-trade-checks
     G->>RK: JWT vérifié, correlation-id ajouté
     RK->>P: lit liquidités, positions, limites
-    RK->>ME: POST /internal/v1/risk/report avec la composition avant et après l'ordre
+    RK->>ME: POST /internal/v1/risk/compare avec la composition avant et après l'ordre
     ME-->>RK: VaR, volatilité, exposition, concentration (ADR-012 D13)
     RK-->>W: score 0-100, VaR et exposition avant et après, 3 raisons, bloqué ou non
     W->>U: affiche le feu de risque RSK-01
@@ -254,7 +254,10 @@ sequenceDiagram
             P->>DB: UPDATE positions, INSERT transactions
             T->>DB: COMMIT
             T-->>W: 201 ordre FILLED ou PARTIALLY_FILLED
-            T--)RK: événement OrderExecuted : vue avant et après, alertes RSK-04
+            P--)RK: après le COMMIT, TradeRecorded vers le fil « risque après ordre » (ADR-012 D16)
+            RK->>ME: POST /internal/v1/risk/compare : juste avant et juste après l'exécution
+            RK->>DB: INSERT risk_snapshots (RSK-04)
+            RK--)W: STOMP /user/queue/risk : la carte « Effet de vos derniers ordres » se relit
             T--)T: OrderExecuted vers audit chaîné, concours et défis
             T--)W: STOMP /user/queue/orders
         else ordre limite, stop, stop-limite ou séance fermée

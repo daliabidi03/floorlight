@@ -46,6 +46,7 @@ class PortfolioHoldingsService implements PortfolioHoldings {
                                 view.position().quantity(),
                                 view.marketValue().orElse(view.position().costBasis())))
                         .toList(),
-                open.stream().allMatch(view -> view.marketValue().isPresent()));
+                open.stream().allMatch(view -> view.marketValue().isPresent()),
+                portfolio.resetAt());
     }
 }

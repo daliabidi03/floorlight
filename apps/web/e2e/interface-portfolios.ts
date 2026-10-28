@@ -186,6 +186,27 @@ const INTERFACE_RISK = {
   seed: 20261028,
 };
 
+/** Un achat mesuré juste avant et juste après (RSK-04). */
+const INTERFACE_RISK_SNAPSHOTS = {
+  referenceCurrency: "USD",
+  snapshots: [
+    {
+      executionId: "eeeeeeee-0000-0000-0000-000000000001",
+      symbol: "AAPL",
+      side: "BUY",
+      quantity: "10",
+      executedAt: "2026-10-28T14:05:00Z",
+      value: { before: "100000.00", after: "99999.00" },
+      exposure: { before: "0.000000", after: "0.010000" },
+      weight: { before: "0.000000", after: "0.010000" },
+      varRatio: { before: null, after: "0.000300" },
+      varAmount: { before: null, after: "30.00" },
+      volatility: { before: null, after: "0.240000" },
+      diversification: { before: null, after: 12 },
+    },
+  ],
+};
+
 /** Réponses simulées des portefeuilles (TRD-04) pour vérifier la structure des écrans. */
 export async function mockPortfolios(page: Page): Promise<void> {
   await page.route(
@@ -213,6 +234,9 @@ export async function mockPortfolios(page: Page): Promise<void> {
   );
   await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/risk`, (route) =>
     route.fulfill({ json: INTERFACE_RISK }),
+  );
+  await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/risk-snapshots`, (route) =>
+    route.fulfill({ json: INTERFACE_RISK_SNAPSHOTS }),
   );
   await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/risk-limits`, (route) =>
     route.fulfill({

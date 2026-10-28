@@ -67,6 +67,20 @@ public record Composition(String referenceCurrency, BigDecimal cash, List<Holdin
     }
 
     /**
+     * La même composition avec une autre position pour cet instrument (aucune si sa quantité est
+     * nulle) et d'autres liquidités : l'état juste avant une exécution (RSK-04).
+     */
+    public Composition with(Holding replacement, BigDecimal newCash) {
+        List<Holding> next = new ArrayList<>(holdings.stream()
+                .filter(holding -> !holding.symbol().equals(replacement.symbol()))
+                .toList());
+        if (replacement.quantity().signum() != 0) {
+            next.add(replacement);
+        }
+        return new Composition(referenceCurrency, newCash, next);
+    }
+
+    /**
      * Après un ordre envisagé, au prix du moment, sans les frais : un achat transforme des liquidités
      * en position ; une vente rend des liquidités, en proportion de la quantité vendue.
      */

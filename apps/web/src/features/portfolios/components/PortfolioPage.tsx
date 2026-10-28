@@ -23,6 +23,7 @@ import { RenamePortfolioModal } from "./RenamePortfolioModal";
 import { ResetPortfolioModal } from "./ResetPortfolioModal";
 import { RiskCard } from "./RiskCard";
 import { RiskLimitsCard } from "./RiskLimitsCard";
+import { RiskSnapshotsCard } from "./RiskSnapshotsCard";
 
 /** Phrase « À retenir » sous les indicateurs : où est l'argent du portefeuille. */
 function summarize(portfolio: PortfolioResponse): string {
@@ -138,6 +139,7 @@ export function PortfolioPage() {
           <RiskCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
           <PositionRiskCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
           <RiskLimitsCard portfolioId={portfolio.id} />
+          <RiskSnapshotsCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
           <PortfolioJournalCard portfolioId={portfolio.id} />
         </>
       )}

@@ -89,4 +89,45 @@ test.describe("risque du portefeuille sur la plateforme démarrée", () => {
 
     expect(consoleProblems).toEqual([]);
   });
+
+  test("après chaque ordre, le portefeuille montre son effet sur le risque, sans recharger", async ({
+    page,
+    context,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signInAsNewClient(page, "effet");
+    await page.goto("/portfolios");
+    await page.getByRole("button", { name: "Ouvrir mon premier portefeuille" }).click();
+    const opening = page.getByRole("dialog", { name: "Ouvrir un portefeuille" });
+    await opening.getByLabel("Nom").fill("Effet");
+    await opening.getByLabel("Devise de référence", { exact: true }).selectOption("USD");
+    await opening.getByRole("button", { name: "Ouvrir" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Effet" })).toBeVisible();
+
+    // Cas vide : aucun ordre exécuté
+    const effects = page.getByRole("region", { name: "Effet de vos derniers ordres" });
+    await expect(effects).toContainText("Aucun ordre exécuté");
+
+    // L'ordre part d'un autre onglet : celui du portefeuille reste ouvert, sans recharger
+    const tradingTab = await context.newPage();
+    const tradingProblems = collectConsoleProblems(tradingTab);
+    const cola = await buy(tradingTab, "KO", "5");
+    test.skip(
+      !cola.includes("Ordre exécuté"),
+      "Place fermée à cette heure : l'ordre attend l'ouverture (vérifié par trading.spec.ts).",
+    );
+
+    // La mesure arrive par WebSocket (/user/queue/risk), juste après l'exécution (RSK-04)
+    const table = effects.getByRole("table", {
+      name: "Effet des dernières exécutions sur le risque",
+    });
+    await expect(table).toContainText("Achat de 5 KO", { timeout: 15_000 });
+    await expect(table).toContainText(/0,0\s%\s→\s\d+,\d\s%/);
+    await expect(effects).toContainText("À retenir : votre dernier ordre (achat de 5 KO)");
+    await expectNoAccessibilityViolation(page);
+    await effects.screenshot({ path: testInfo.outputPath("effet-ordres.png") });
+
+    expect(consoleProblems).toEqual([]);
+    expect(tradingProblems).toEqual([]);
+  });
 });

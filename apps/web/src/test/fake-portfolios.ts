@@ -3,6 +3,7 @@ import type {
   PortfolioResponse,
   PortfolioRiskResponse,
   RiskLimitsResponse,
+  RiskSnapshotResponse,
   PortfolioTransactionResponse,
   PositionResponse,
 } from "@/shared/lib/api/generated/core-api";
@@ -257,6 +258,27 @@ export function fakeRiskLimits(overrides: Partial<RiskLimitsResponse> = {}): Ris
         isPlatformDefault: true,
       },
     ],
+    ...overrides,
+  };
+}
+
+/** Un achat de 10 AAPL mesuré juste avant et juste après (RSK-04) : 10 000 USD au départ. */
+export function fakeRiskSnapshot(
+  overrides: Partial<RiskSnapshotResponse> = {},
+): RiskSnapshotResponse {
+  return {
+    executionId: "eeeeeeee-0000-0000-0000-000000000001",
+    symbol: "AAPL",
+    side: "BUY",
+    quantity: "10",
+    executedAt: "2026-10-28T14:05:00Z",
+    value: { before: "10000.00", after: "9999.00" },
+    exposure: { before: "0.000000", after: "0.100010" },
+    weight: { before: "0.000000", after: "0.100010" },
+    varRatio: { before: null, after: "0.012000" },
+    varAmount: { before: null, after: "120.00" },
+    volatility: { before: null, after: "0.150000" },
+    diversification: { before: null, after: 18 },
     ...overrides,
   };
 }

@@ -4,6 +4,7 @@ import {
   getGetPortfolioAllocationQueryKey,
   getGetPortfolioQueryKey,
   getGetPortfolioRiskQueryKey,
+  getListRiskSnapshotsQueryKey,
   getListPortfolioPositionsQueryKey,
   getListPortfoliosQueryKey,
   getListPortfolioTransactionsQueryKey,
@@ -125,6 +126,7 @@ function useRefreshAfterReset() {
       queryClient.invalidateQueries({ queryKey: getListPortfolioPositionsQueryKey(portfolioId) }),
       queryClient.invalidateQueries({ queryKey: getGetPortfolioAllocationQueryKey(portfolioId) }),
       queryClient.invalidateQueries({ queryKey: getGetPortfolioRiskQueryKey(portfolioId) }),
+      queryClient.invalidateQueries({ queryKey: getListRiskSnapshotsQueryKey(portfolioId) }),
     ]);
 }
 

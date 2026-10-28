@@ -169,6 +169,7 @@ erDiagram
 | `protections` ✅ | trading | stop-loss, take-profit et stop suiveur d'une position (ou de l'ordre d'achat qui l'ouvrira) : seuils, plus haut cours vu, statut, déclenchement (source, cours, ordre de vente) ; une seule vivante par instrument et par portefeuille (index unique partiel), verrou optimiste (ADR-012 D12) | RSK-03, TRD-03, UI-04 |
 | `risk_limits` ✅ | risk | limites du portefeuille, par type (part d'un instrument, d'une classe, d'une devise étrangère, VaR 95 % à 1 jour), générales ou pour une cible, bloquantes ou d'alerte ; sans règle générale, la limite de la plateforme s'applique (ADR-012 D14) | RSK-01, RSK-03 |
 | ~~`pre_trade_checks`~~ | risk | écartée (ADR-012 D14) : le feu de risque est recalculé à chaque saisie sans être enregistré ; seule la tentative bloquée est tracée, au journal d'audit (`ORDER_BLOCKED_BY_RISK`) | RSK-01 |
+| `risk_snapshots` ✅ | risk | effet de chaque exécution sur le risque, en **ajout seul** (déclencheur PostgreSQL), une ligne par exécution : valeur totale, part sur les marchés, poids de l'instrument, VaR historique 95 % à 1 jour (part et montant), volatilité annualisée et score de diversification, juste avant et juste après (ADR-012 D16) | RSK-04, OBJ-06 |
 | `risk_alerts` | risk | alertes post-trade et dépassements de seuil | RSK-04 |
 
 Indicateurs de risque (RSK-02, UI-08) : calculés à la demande par market-engine sur l'historique des cours, à partir de la composition du moment ; rien n'est enregistré (ADR-012 D13).
@@ -180,6 +181,7 @@ erDiagram
     portfolios ||--o{ portfolio_transactions : "enregistre"
     portfolios ||--o{ portfolio_valuations : "valorisé par"
     portfolios ||--o{ risk_limits : "encadré par"
+    portfolios ||--o{ risk_snapshots : "mesuré après chaque exécution"
     portfolios ||--o{ risk_alerts : "alerte"
     orders ||--o{ executions : "exécuté en"
     portfolios ||--o{ protections : "protégé par"
@@ -308,6 +310,24 @@ erDiagram
         numeric threshold "6,4 ; part de 0 exclu à 1"
         text severity "BLOCK ou WARN"
         timestamptz updated_at
+    }
+    risk_snapshots {
+        uuid id PK
+        uuid portfolio_id FK
+        uuid owner_id FK "users"
+        uuid execution_id UK "une mesure par exécution"
+        text symbol
+        text side "BUY ou SELL"
+        numeric quantity "24,8 ; > 0"
+        timestamptz executed_at
+        timestamptz measured_at
+        numeric value_before "24,8 ; et value_after"
+        numeric exposure_before "10,6 ; part sur les marchés ; et exposure_after"
+        numeric weight_before "10,6 ; poids de l'instrument ; et weight_after"
+        numeric var_ratio_before "10,6 ; vide si non mesurée ; et var_ratio_after"
+        numeric var_amount_before "24,8 ; et var_amount_after"
+        numeric volatility_before "10,6 ; et volatility_after"
+        integer diversification_before "0 à 100 ; et diversification_after"
     }
     risk_alerts {
         uuid id PK

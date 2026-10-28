@@ -134,9 +134,26 @@ C6 est découpée en trois tranches : C6a (limites et feu de risque), C6b (score
 - **Constat** : un parcours réel a dû être rejoué (run 40760521662) : la modification d'un ordre à cours limité a reçu 409 « L'ordre a changé entre-temps ». La trace montre qu'aucun changement réel n'avait eu lieu : à chaque nouveau prix, l'ordre en attente était réévalué et réécrit (heure de mise à jour), sa version augmentait et le client était prévenu, alors que sa raison d'attendre restait la même.
 - **Correction à la cause** (tranche C2) : une réévaluation qui ne change rien laisse l'ordre tel quel, sans écriture ni avis temps réel ; test `PendingOrdersIntegrationTest#aNewPriceThatChangesNothingLeavesTheOrderUntouched` qui reproduisait le conflit. Effet secondaire utile : plus de relecture des ordres à chaque cotation.
 
+### Fait — tranche C6c-1 : effet de chaque exécution sur le risque (RSK-04, OBJ-06)
+
+C6c est découpée en deux : C6c-1 (vue avant / après de chaque exécution) et C6c-2 (alertes quand une limite est dépassée, après un ordre ou par le seul mouvement des cours).
+
+- **core-api, module `portfolio`** : événement public `TradeRecorded`, publié dans la transaction de chaque exécution (à la main, ordre en attente, protection) : liquidités et quantité avant et après, valeur d'une unité.
+- **core-api, module `risk`** : migration `V21` (`risk_snapshots`, ajout seul, une ligne par exécution) ; `PostTradeReviewService` écoute l'événement **après le commit** et mesure sur son propre fil (`risque-apres-ordre-`) : l'exécution n'attend jamais market-engine. Avant et après sont reconstruits à partir de l'exécution (liquidités, quantité), les autres positions et les cours étant ceux du moment de la mesure ; valeur, part sur les marchés et poids calculés sur place ; VaR historique 95 % à 1 jour, volatilité et diversification en un appel à `/internal/v1/risk/compare` (vides si market-engine ne répond pas). `GET /api/v1/portfolios/{id}/risk-snapshots` (10 dernières depuis la réinitialisation) ; avis sur `/user/queue/risk` (ADR-012 D16).
+- **Interface** : carte « Effet de vos derniers ordres » (avant → après pour cinq indicateurs, « aucune » quand tout était en liquidités, « non mesurée » sinon ; « À retenir » : le dernier ordre augmente, réduit ou ne change pas la VaR) ; relue dès l'avis du serveur et après une réinitialisation.
+- **Documents** : ADR-012 D16, modèle de données (`risk_snapshots`), architecture (flux de l'ordre : mesure après le commit), matrice (RSK-04 en cours : alertes en C6c-2), capture `etape-c6c1-effet-ordres.png`.
+- **Vérifié** : 432 tests core-api (dont `PostTradeReviewIntegrationTest` 5 sur des exemples calculés à la main : 1 000 / 9 999 = 0,100010 ; vente qui ferme la position, 1 100 / 10 100 = 0,108911 ; market-engine absent ; réinitialisation ; portefeuille d'un autre client ; `CompositionTest` 3), 87 tests gateway, 671 tests market-engine, 413 tests de l'interface (dont la carte : nominal, vide, erreur puis « Réessayer », mise à jour par l'avis), `task check` vert ; parcours réels 59, places ouvertes comme en CI (nouveau : l'ordre passé dans un second onglet remplit la carte du premier sans rechargement) ; 90 tests d'interface seule (accessibilité WCAG 2.2 AA en sombre et en clair) ; console propre dans les deux onglets.
+
+### Problèmes rencontrés et corrigés (C6c-1)
+
+- **Mesure faussée par un ordre suivant** (premier jet, avant tout test) : l'« après » était lu au moment de la mesure ; un second ordre passé entre-temps s'y serait ajouté. Avant et après sont désormais reconstruits à partir des chiffres de l'exécution elle-même.
+- **Tests qui se seraient gênés** : le calcul de risque simulé des tests retient sa dernière demande, et les mesures en arrière-plan d'un test auraient pu l'écraser pendant un autre. Le fil de mesure est remplacé, dans les tests, par un exécuteur que le test déroule lui-même ; le test prouve en plus que la mesure a lieu après la réponse.
+- **Contrat** : les avant / après imbriqués sortaient optionnels dans le client TypeScript (seuls les records `…Response` sont marqués obligatoires) : renommés `DecimalChangeResponse` et `ScoreChangeResponse`.
+- **Erreur trouvée dans la documentation** (`architecture.md`, flux de l'ordre) : le feu de risque appelle `/internal/v1/risk/compare`, pas `/risk/report`, et la ligne « OrderExecuted : vue avant et après » décrivait un mécanisme jamais construit ; corrigé.
+
 ### Prochaine étape
 
-Tranche C6c : vue « avant / après » des indicateurs après chaque exécution, et alertes quand l'évolution du marché fait dépasser une limite (RSK-04).
+Tranche C6c-2 : alertes de risque (RSK-04) quand une limite est dépassée après un ordre ou par le seul mouvement des cours ; avis en direct, accusé de lecture.
 
 ---
 
