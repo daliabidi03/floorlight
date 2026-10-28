@@ -16,6 +16,9 @@ import tn.esprit.floorlight.trading.domain.OrderSource;
 import tn.esprit.floorlight.trading.domain.OrderStatus;
 import tn.esprit.floorlight.trading.domain.OrderTicket;
 import tn.esprit.floorlight.trading.domain.OrderType;
+import tn.esprit.floorlight.trading.domain.Protection;
+import tn.esprit.floorlight.trading.domain.ProtectionLevels;
+import tn.esprit.floorlight.trading.domain.ProtectionStatus;
 import tn.esprit.floorlight.trading.domain.SimulatedFill;
 import tn.esprit.floorlight.trading.domain.TimeInForce;
 import tn.esprit.floorlight.trading.domain.WaitReason;
@@ -29,6 +32,10 @@ final class OrderContracts {
     static final String QUANTITY_PATTERN = "^\\d{1,15}(\\.\\d{1,8})?$";
     static final String PRICE_PATTERN = "^\\d{1,14}(\\.\\d{1,10})?$";
     static final String QUANTITY_MESSAGE = "une quantité positive, 8 décimales au plus";
+    /** Une part entre 0 et 1, 4 décimales au plus : « 0.05 » = 5 %. */
+    static final String PERCENT_PATTERN = "^0(\\.\\d{1,4})?$";
+
+    static final String PERCENT_MESSAGE = "une part entre 0 et 1, ex. 0.05 pour 5 %";
     static final String PRICE_MESSAGE = "un prix positif, 10 décimales au plus";
 
     private OrderContracts() {}
@@ -54,7 +61,30 @@ final class OrderContracts {
             String stopPrice,
 
             @Schema(description = "DAY : jusqu'à la clôture de la séance ; GTC : jusqu'à annulation") @NotNull
-            TimeInForce timeInForce) {
+            TimeInForce timeInForce,
+
+            @Schema(
+                    description = "Protection d'un achat (RSK-03) : vendre si le cours descend à ce prix",
+                    example = "240.00")
+            @Pattern(regexp = PRICE_PATTERN, message = PRICE_MESSAGE)
+            String stopLossPrice,
+
+            @Schema(description = "Protection d'un achat : vendre si le cours monte à ce prix", example = "280.00")
+            @Pattern(regexp = PRICE_PATTERN, message = PRICE_MESSAGE)
+            String takeProfitPrice,
+
+            @Schema(
+                    description = "Stop suiveur : vendre si le cours recule de cette part depuis son plus haut",
+                    example = "0.05")
+            @Pattern(regexp = PERCENT_PATTERN, message = PERCENT_MESSAGE)
+            String trailingPercent) {
+
+        /** Protection jointe à l'ordre, s'il en a une. */
+        Optional<ProtectionLevels> protection() {
+            ProtectionLevels levels =
+                    new ProtectionLevels(decimal(stopLossPrice), decimal(takeProfitPrice), decimal(trailingPercent));
+            return levels.isEmpty() ? Optional.empty() : Optional.of(levels);
+        }
 
         OrderTicket ticket() {
             return new OrderTicket(
@@ -295,5 +325,89 @@ final class OrderContracts {
 
     static BigDecimal decimal(String text) {
         return text == null || text.isBlank() ? null : new BigDecimal(text);
+    }
+
+    record ProtectPositionRequest(
+            @NotNull UUID portfolioId,
+
+            @Schema(example = "AAPL") @NotBlank String symbol,
+
+            @Schema(description = "Vendre si le cours descend à ce prix", example = "240.00")
+            @Pattern(regexp = PRICE_PATTERN, message = PRICE_MESSAGE)
+            String stopLossPrice,
+
+            @Schema(description = "Vendre si le cours monte à ce prix", example = "280.00")
+            @Pattern(regexp = PRICE_PATTERN, message = PRICE_MESSAGE)
+            String takeProfitPrice,
+
+            @Schema(description = "Vendre si le cours recule de cette part depuis son plus haut", example = "0.05")
+            @Pattern(regexp = PERCENT_PATTERN, message = PERCENT_MESSAGE)
+            String trailingPercent) {
+
+        ProtectionLevels levels() {
+            return new ProtectionLevels(decimal(stopLossPrice), decimal(takeProfitPrice), decimal(trailingPercent));
+        }
+    }
+
+    record ProtectionResponse(
+            UUID id,
+            UUID portfolioId,
+            String symbol,
+            @Schema(types = {"string", "null"}) String stopLossPrice,
+            @Schema(types = {"string", "null"}) String takeProfitPrice,
+
+            @Schema(
+                    description = "0.05 = 5 % sous le plus haut",
+                    types = {"string", "null"})
+            String trailingPercent,
+
+            @Schema(
+                    description = "Plus haut vu depuis la pose du stop suiveur",
+                    types = {"string", "null"})
+            String trailingPeak,
+
+            @Schema(
+                    description = "Seuil actuel du stop suiveur : plus haut × (1 − part)",
+                    types = {"string", "null"})
+            String trailingStopPrice,
+
+            @Schema(
+                    description =
+                            "WAITING_FOR_POSITION : attend l'exécution de l'ordre d'achat ; ACTIVE ; TRIGGERED ; CANCELLED")
+            ProtectionStatus status,
+
+            @Schema(types = {"string", "null"}) OrderSource triggeredBy,
+
+            @Schema(
+                    types = {"string", "null"},
+                    format = "uuid")
+            UUID closingOrderId,
+
+            @Schema(types = {"string", "null"}) String statusDetail,
+            Instant updatedAt,
+            long version) {
+
+        static ProtectionResponse from(Protection protection) {
+            ProtectionLevels levels = protection.levels();
+            return new ProtectionResponse(
+                    protection.id(),
+                    protection.portfolioId(),
+                    protection.symbol(),
+                    nullablePlain(levels.stopLossPrice()),
+                    nullablePlain(levels.takeProfitPrice()),
+                    nullablePlain(levels.trailingPercent()),
+                    protection.trailingPeak().map(OrderContracts::plain).orElse(null),
+                    protection.trailingStopPrice().map(OrderContracts::plain).orElse(null),
+                    protection.status(),
+                    protection.triggeredBy().orElse(null),
+                    protection.closingOrderId().orElse(null),
+                    protection.statusDetail().orElse(null),
+                    protection.updatedAt(),
+                    protection.version());
+        }
+
+        private static String nullablePlain(BigDecimal value) {
+            return value == null ? null : plain(value);
+        }
     }
 }

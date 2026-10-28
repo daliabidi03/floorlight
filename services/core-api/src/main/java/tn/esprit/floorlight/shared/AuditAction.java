@@ -45,7 +45,10 @@ public enum AuditAction {
     ORDER_REJECTED("Ordre refusé"),
     ORDER_MODIFIED("Ordre modifié"),
     ORDER_CANCELLED("Ordre annulé"),
-    ORDER_EXPIRED("Ordre expiré");
+    ORDER_EXPIRED("Ordre expiré"),
+    PROTECTION_SET("Protection d'une position réglée"),
+    PROTECTION_REMOVED("Protection d'une position retirée"),
+    PROTECTION_TRIGGERED("Protection déclenchée");
 
     private final String label;
 

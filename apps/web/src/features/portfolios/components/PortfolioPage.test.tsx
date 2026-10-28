@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   fakeAccount,
   type FakeHandler,
+  sentJson,
   sessionHandlers,
   stubPlatform,
   TRADER_PERMISSIONS,
@@ -195,7 +196,7 @@ describe("Positions et répartition (UI-03, UI-04)", () => {
     const byCurrency = screen.getByRole("list", { name: "Par devise" });
     expect(normalizeSpaces(byCurrency.textContent)).toContain("Euro (EUR)1 100,00 USD · 11,0 %");
     expect(
-      screen.getByText(/68 % en liquidités ; la plus grosse part investie : actions \(21 %\)/),
+      screen.getByText(/68,0 % en liquidités ; la plus grosse part investie : actions \(21,0 %\)/),
     ).toBeInTheDocument();
   });
 
@@ -214,5 +215,50 @@ describe("Positions et répartition (UI-03, UI-04)", () => {
       },
       { timeout: 4_000 },
     );
+  });
+
+  it("protège une position : stop suiveur saisi en pourcentage, envoyé en part", async () => {
+    const protect = vi.fn<FakeHandler>((init) =>
+      jsonResponse(200, {
+        id: "dddddddd-0000-0000-0000-000000000001",
+        portfolioId: PORTFOLIO.id,
+        symbol: "KO",
+        stopLossPrice: "95",
+        takeProfitPrice: null,
+        trailingPercent: (sentJson(init) as { trailingPercent: string }).trailingPercent,
+        trailingPeak: "112",
+        trailingStopPrice: "106.4",
+        status: "ACTIVE",
+        triggeredBy: null,
+        closingOrderId: null,
+        statusDetail: null,
+        updatedAt: "2026-10-28T14:00:00Z",
+        version: 0,
+      }),
+    );
+    stubPortfolio({
+      "GET /api/v1/protections": () => jsonResponse(200, []),
+      "PUT /api/v1/protections": protect,
+    });
+    renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+    const user = userEvent.setup();
+
+    const table = await screen.findByRole("table", { name: "Positions ouvertes" });
+    expect(within(table).getByText("Aucune")).toBeInTheDocument();
+    await user.click(within(table).getByRole("button", { name: "Protéger la position KO" }));
+    const dialog = await screen.findByRole("dialog", { name: "Protéger la position KO" });
+    await user.type(within(dialog).getByLabelText("Stop-loss (USD)", { exact: true }), "95");
+    await user.type(within(dialog).getByLabelText("Stop suiveur (%)", { exact: true }), "5");
+    await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => {
+      expect(protect).toHaveBeenCalledTimes(1);
+    });
+    expect(sentJson(protect.mock.calls[0]?.[0])).toEqual({
+      portfolioId: PORTFOLIO.id,
+      symbol: "KO",
+      stopLossPrice: "95",
+      trailingPercent: "0.05",
+    });
   });
 });

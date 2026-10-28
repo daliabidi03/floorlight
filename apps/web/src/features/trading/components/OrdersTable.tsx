@@ -12,7 +12,7 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { useToastStore } from "@/shared/ui/toast-store";
 
 import { useCancelOrderAction } from "../hooks/useOrders";
-import { ORDER_TYPE_LABELS, SIDE_LABELS, isActive } from "../utils/labels";
+import { ORDER_TYPE_LABELS, SIDE_LABELS, SOURCE_LABELS, isActive } from "../utils/labels";
 import { ModifyOrderModal } from "./ModifyOrderModal";
 import { OrderStatusBadge } from "./OrderStatusBadge";
 
@@ -99,6 +99,9 @@ function columns(
       render: (order) => (
         <span>
           {ORDER_TYPE_LABELS[order.orderType]}
+          {order.source !== "MANUAL" && (
+            <span className="block text-xs text-text-muted">{SOURCE_LABELS[order.source]}</span>
+          )}
           {prices(order, tickSizes[order.symbol]) !== "" && (
             <span className="block text-xs text-text-muted">
               {prices(order, tickSizes[order.symbol])}

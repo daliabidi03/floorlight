@@ -100,6 +100,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-TRD-09 | Base de coût et P&L réalisé (quantités signées) | UI-04, TRD-03, TRD-04 | `Position.java#apply` ; conversion `PortfolioLedgerService` | `PositionTest`, `OrderApiIntegrationTest#theProfitOfARoundTripIncludesTheCurrencyEffect` | ✅ |
 | F-TRD-10 | Répartition par classe d'actifs et par devise d'exposition | UI-03 | `core-api portfolio/application/PortfolioValuation.java#allocate`, `#exposureCurrency` | `PositionsApiIntegrationTest#theAllocationSplitsTheValueByAssetClassAndByCurrency`, `#aPortfolioWithoutPositionIsAllCash` | ✅ |
 | F-TRD-11 | P&L latent d'une position, en montant et en pourcentage | UI-04 | `PortfolioValuation.java#value` ; `PositionView.java#unrealizedPnlRatio` | `PositionsApiIntegrationTest#anOpenPositionShowsItsLastPriceAndItsUnrealizedResultInPercent`, `OrderApiIntegrationTest#theOpenPositionIsValuedAtTheLastPriceConverted` | ✅ |
+| F-TRD-12 | Stop-loss, take-profit et stop suiveur : seuils et déclenchement | RSK-03, TRD-03, UI-04 | `core-api trading/domain/Protection.java#observe`, `#trailingStopPrice` ; `ProtectionLevels.java#check` | `ProtectionTest`, `ProtectionsIntegrationTest` | ✅ |
 
 ---
 
@@ -631,7 +632,23 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
 - **Implémentation :** `core-api portfolio/application/PortfolioValuation.java#value` ; `PositionView.java#unrealizedPnlRatio`
 - **Test :** `PositionsApiIntegrationTest#anOpenPositionShowsItsLastPriceAndItsUnrealizedResultInPercent` ; `OrderApiIntegrationTest#theOpenPositionIsValuedAtTheLastPriceConverted`
 
-*Prévu dans la suite de la Phase 4 : stop-loss, take-profit et stop suiveur (tranche C4).*
+### F-TRD-12 — Stop-loss, take-profit et stop suiveur : seuils et déclenchement
+
+- **Exigences :** RSK-03 (stop-loss, take-profit, stop suiveur), TRD-03 (gestion des positions), UI-04 (SL/TP affichés).
+- **Définition :** pour une position acheteuse (ADR-012 D1), à chaque nouveau dernier cours $P$ :
+  - stop suiveur de part $p$ ($0{,}1\,\% \le p \le 50\,\%$) : le plus haut $H$ monte d'abord, $H \leftarrow \max(H, P)$, puis
+
+    $$ S_{\text{suiveur}} = H \times (1 - p) \quad (\text{10 décimales, arrondi au plus proche pair}) $$
+
+  - déclenchement, dans cet ordre de priorité : **stop-loss** si $P \le S$, puis **stop suiveur** si $P \le S_{\text{suiveur}}$, puis **take-profit** si $P \ge T$. Un seul déclenchement : les stops passent avant l'objectif, si un écart brutal franchit plusieurs seuils à la fois.
+  - effet : un ordre de **vente au marché** de toute la quantité détenue, exécuté par le modèle d'exécution unique (F-TRD-04 à F-TRD-07) ; le prix obtenu peut donc être moins bon que le seuil (fourchette, glissement), comme sur un vrai marché.
+
+  Le plus haut part du dernier cours à la pose sur une position ouverte, ou du prix d'exécution quand la protection a été posée avec l'ordre d'achat. Changer les seuils fait repartir le plus haut du dernier cours.
+- **Hypothèses et limites :** cohérence exigée à la pose ($0 < S < P$, $T > P$) ; seuil comparé au dernier cours, pas au prix acheteur ou vendeur ; pas de protection d'une position vendeuse tant que la vente à découvert est fermée.
+- **Source :** définition usuelle des ordres stop-loss, take-profit et *trailing stop* des plateformes de courtage (le seuil suit le plus haut à distance fixe en pourcentage, ne redescend jamais).
+- **Exemple calculé à la main :** stop suiveur à 5 % posé à 100 : $S_{\text{suiveur}} = 100 \times 0{,}95 = $ **95** ; le cours monte à 110 : $H = 110$, $S_{\text{suiveur}} = 110 \times 0{,}95 = $ **104,50** ; le cours recule à 105 : rien ($105 > 104{,}50$, et $H$ reste 110) ; à 104,50 : **vente**. Stop-loss 90, take-profit 120 et stop suiveur 10 % posés à 100 : un cours qui tombe à 89 déclenche le **stop-loss**, jamais l'objectif.
+- **Implémentation :** `core-api trading/domain/Protection.java#observe`, `#trailingStopPrice` ; contrôles `ProtectionLevels.java#check` ; déclenchement `trading/application/PendingOrders.java`, `ProtectionTrigger.java`
+- **Test :** `ProtectionTest` (stop-loss, take-profit, stop suiveur 100 → 110 → 104,50, priorité des stops, attente de la position, seuils incohérents) ; `ProtectionsIntegrationTest` (vente de toute la position, stop suiveur, take-profit posé avec l'achat, annulations) ; parcours réel `protections.spec.ts`
 
 ## Risque (F-RSK)
 

@@ -160,12 +160,13 @@ erDiagram
 | Entité | Module | Rôle | Exigences |
 |---|---|---|---|
 | `portfolios` ✅ | portfolio | portefeuille virtuel : nom unique par utilisateur (majuscules comprises), devise de référence parmi 6, capital initial, **liquidités dans la devise de référence** (jamais négatives, ADR-012 D1, D7) | TRD-04, UI-03 |
-| `positions` ✅ | portfolio | une ligne par position, de l'ouverture au retour à zéro : quantité **signée** (ADR-012 D1), prix moyen, base de coût et P&L réalisé en devise du portefeuille, prix de sortie moyen, fermeture (vente ou réinitialisation) ; stop-loss, take-profit, stop suiveur en tranche C4 | UI-04, RSK-03 |
+| `positions` ✅ | portfolio | une ligne par position, de l'ouverture au retour à zéro : quantité **signée** (ADR-012 D1), prix moyen, base de coût et P&L réalisé en devise du portefeuille, prix de sortie moyen, fermeture (vente ou réinitialisation) | UI-04, TRD-03 |
 | `portfolio_transactions` ✅ | portfolio | journal des mouvements de liquidités en **ajout seul** (déclencheur PostgreSQL) : capital initial, réinitialisation, achat, vente, frais ; montant signé et liquidités après, dans la devise du portefeuille | TRD-03, TRD-05, SEC-04 |
 | ~~`fx_conversions`~~ | portfolio | remplacée par les colonnes de conversion de `portfolio_transactions` (taux, paires, source, heure, montant avant conversion) : chaque ligne du journal porte sa conversion (ADR-012 D9) | TRD-04, CLAUDE.md §9 |
 | `portfolio_valuations` | portfolio | valeur quotidienne pour la courbe de performance | UI-05 |
 | `orders` ✅ | trading | ordre, type, validité (fin d'un ordre « jour »), statut et sa raison expliquée, quantité exécutée et prix moyen, clé d'idempotence unique par utilisateur, verrou optimiste | TRD-01, SEC-04 |
 | `executions` ✅ | trading | chaque exécution, en ajout seul : prix, quantité, montant, frais, coûts de fourchette et de glissement, dernier prix donné au modèle, versions du modèle et de ses paramètres | TRD-02 |
+| `protections` ✅ | trading | stop-loss, take-profit et stop suiveur d'une position (ou de l'ordre d'achat qui l'ouvrira) : seuils, plus haut cours vu, statut, déclenchement (source, cours, ordre de vente) ; une seule vivante par instrument et par portefeuille (index unique partiel), verrou optimiste (ADR-012 D12) | RSK-03, TRD-03, UI-04 |
 | `risk_limits` | risk | limites d'exposition par actif, classe, devise ; bloquantes ou d'avertissement | RSK-01, RSK-03 |
 | `pre_trade_checks` | risk | trace de chaque feu de risque (score, VaR avant/après, raisons) | RSK-01 |
 | `risk_alerts` | risk | alertes post-trade et dépassements de seuil | RSK-04 |
@@ -180,6 +181,8 @@ erDiagram
     portfolios ||--o{ pre_trade_checks : "évalué par"
     portfolios ||--o{ risk_alerts : "alerte"
     orders ||--o{ executions : "exécuté en"
+    portfolios ||--o{ protections : "protégé par"
+    orders |o--o{ protections : "ouvre ou ferme"
     executions ||--o{ portfolio_transactions : "génère"
 
     portfolios {
@@ -248,6 +251,25 @@ erDiagram
         text model_version
         int parameters_version
         timestamptz executed_at
+    }
+    protections {
+        uuid id PK
+        uuid portfolio_id FK
+        uuid owner_id FK
+        text symbol "une seule vivante par portefeuille et par instrument"
+        numeric stop_loss_price "24,10 ; sous le cours à la pose"
+        numeric take_profit_price "24,10 ; au-dessus du cours à la pose"
+        numeric trailing_percent "6,4 ; de 0,001 à 0,5"
+        numeric trailing_peak "24,10 ; plus haut cours vu (F-TRD-12)"
+        text status "WAITING_FOR_POSITION, ACTIVE, TRIGGERED, CANCELLED"
+        uuid opening_order_id FK "ordre d'achat attendu"
+        text triggered_by "STOP_LOSS, TAKE_PROFIT, TRAILING_STOP"
+        numeric trigger_price "24,10"
+        uuid closing_order_id FK "vente automatique"
+        text status_detail "raison d'une annulation"
+        bigint version "verrou optimiste"
+        timestamptz created_at
+        timestamptz updated_at
     }
     portfolio_transactions {
         uuid id PK

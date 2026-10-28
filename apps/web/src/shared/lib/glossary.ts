@@ -134,6 +134,10 @@ export const GLOSSARY_CODES = [
   "cost-basis",
   "realized-pnl",
   "unrealized-pnl",
+  // Protections d'une position (Phase 4)
+  "stop-loss",
+  "take-profit",
+  "trailing-stop",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

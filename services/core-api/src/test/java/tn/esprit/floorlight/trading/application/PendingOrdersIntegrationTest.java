@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterEach;
@@ -20,6 +21,7 @@ import tn.esprit.floorlight.support.ApiClient;
 import tn.esprit.floorlight.support.IntegrationTest;
 import tn.esprit.floorlight.support.MarketQuotes;
 import tn.esprit.floorlight.support.RecordingIdentityMailer;
+import tn.esprit.floorlight.support.RecordingOrderUpdates;
 import tn.esprit.floorlight.support.ScriptedExecutionModel;
 import tn.esprit.floorlight.support.TestClock;
 import tn.esprit.floorlight.trading.domain.Order;
@@ -71,6 +73,9 @@ class PendingOrdersIntegrationTest {
     @Autowired
     private TestClock clock;
 
+    @Autowired
+    private RecordingOrderUpdates orderUpdates;
+
     private OrderOwner owner;
     private UUID portfolioId;
 
@@ -102,7 +107,7 @@ class PendingOrdersIntegrationTest {
         model.thenWait("AIR", WaitReason.LIMIT_NOT_REACHED);
         OrderTicket ticket = new OrderTicket(
                 "AIR", OrderSide.BUY, OrderType.LIMIT, new BigDecimal("10"), new BigDecimal("95"), null, validity);
-        return orderService.place(owner, portfolioId, ticket, UUID.randomUUID());
+        return orderService.place(owner, portfolioId, ticket, UUID.randomUUID(), Optional.empty());
     }
 
     private OrderStatus statusAfterWaiting(UUID orderId, OrderStatus expected) throws InterruptedException {
@@ -113,6 +118,14 @@ class PendingOrdersIntegrationTest {
             status = orders.findById(orderId).orElseThrow().status();
         }
         return status;
+    }
+
+    private boolean isAnnouncedAfterWaiting(UUID orderId, OrderStatus status) throws InterruptedException {
+        Instant deadline = Instant.now().plus(PATIENCE);
+        while (!orderUpdates.hasAnnounced(orderId, status) && Instant.now().isBefore(deadline)) {
+            Thread.sleep(50);
+        }
+        return orderUpdates.hasAnnounced(orderId, status);
     }
 
     @Test
@@ -127,6 +140,8 @@ class PendingOrdersIntegrationTest {
         assertThat(statusAfterWaiting(order.id(), OrderStatus.FILLED)).isEqualTo(OrderStatus.FILLED);
         assertThat(orders.findById(order.id()).orElseThrow().averageFillPrice())
                 .hasValueSatisfying(price -> assertThat(price).isEqualByComparingTo("94.50"));
+        // TRD-03 : l'exécution automatique est annoncée en direct au propriétaire
+        assertThat(isAnnouncedAfterWaiting(order.id(), OrderStatus.FILLED)).isTrue();
     }
 
     @Test

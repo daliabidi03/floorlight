@@ -30,6 +30,9 @@ import tn.esprit.floorlight.trading.domain.Order;
 import tn.esprit.floorlight.trading.domain.OrderSide;
 import tn.esprit.floorlight.trading.domain.OrderUpdated;
 import tn.esprit.floorlight.trading.domain.Orders;
+import tn.esprit.floorlight.trading.domain.Protection;
+import tn.esprit.floorlight.trading.domain.ProtectionLevels;
+import tn.esprit.floorlight.trading.domain.Protections;
 import tn.esprit.floorlight.trading.domain.SimulatedFill;
 import tn.esprit.floorlight.trading.domain.SimulationOutcome;
 
@@ -55,6 +58,7 @@ class OrderExecution {
     private final LatestPrices latestPrices;
     private final ExchangeRates exchangeRates;
     private final ExecutionModel model;
+    private final Protections protections;
     private final ApplicationEventPublisher events;
     private final TransactionTemplate transaction;
     private final Clock clock;
@@ -67,6 +71,7 @@ class OrderExecution {
             LatestPrices latestPrices,
             ExchangeRates exchangeRates,
             ExecutionModel model,
+            Protections protections,
             ApplicationEventPublisher events,
             TransactionTemplate transaction,
             Clock clock) {
@@ -77,20 +82,53 @@ class OrderExecution {
         this.latestPrices = latestPrices;
         this.exchangeRates = exchangeRates;
         this.model = model;
+        this.protections = protections;
         this.events = events;
         this.transaction = transaction;
         this.clock = clock;
     }
 
-    /** Nouvel ordre : enregistré avec ce que le modèle a calculé, dans une seule transaction. */
+    /**
+     * Nouvel ordre : enregistré avec ce que le modèle a calculé, dans une seule transaction. Une
+     * protection posée avec un achat remplace celle de l'instrument et attend l'exécution (RSK-03).
+     */
     Order recordNew(
-            Order order, InstrumentTerms terms, LatestPrice price, SimulationOutcome outcome, Set<String> roles) {
+            Order order,
+            InstrumentTerms terms,
+            LatestPrice price,
+            SimulationOutcome outcome,
+            Set<String> roles,
+            Optional<ProtectionLevels> protection) {
         return transaction.execute(status -> {
             TradingAccount account = lock(order);
             Order saved = orders.save(order);
             audit(saved, roles, AuditAction.ORDER_PLACED, placementDetails(saved));
+            protection.ifPresent(levels -> attachProtection(saved, levels));
             return apply(saved, account, terms, price, outcome, roles);
         });
+    }
+
+    private void attachProtection(Order order, ProtectionLevels levels) {
+        Instant now = clock.instant();
+        protections.findLive(order.portfolioId(), order.symbol()).ifPresent(previous -> {
+            previous.cancel("Remplacée par la protection d'un nouvel ordre d'achat.", now);
+            protections.save(previous);
+        });
+        protections.save(Protection.withOrder(
+                UUID.randomUUID(), order.portfolioId(), order.ownerId(), order.symbol(), levels, order.id(), now));
+    }
+
+    /**
+     * Un ordre d'achat terminé sans aucune exécution (annulé, refusé, expiré) : sa protection en
+     * attente n'a plus de position à protéger.
+     */
+    void endWaitingProtections(Order order, Instant now) {
+        if (order.filledQuantity().signum() == 0) {
+            for (Protection waiting : protections.findWaitingForOrder(order.id())) {
+                waiting.cancel("L'ordre d'achat n'a pas été exécuté.", now);
+                protections.save(waiting);
+            }
+        }
     }
 
     /** Un ordre actif, de nouveau face au marché (nouveau prix reçu, ou ordre modifié). */
@@ -132,6 +170,7 @@ class OrderExecution {
                 .ifPresent(order -> {
                     lock(order);
                     order.expire(clock.instant());
+                    endWaitingProtections(order, clock.instant());
                     orders.save(order);
                     audit(order, Set.of(), AuditAction.ORDER_EXPIRED, Map.of("symbol", order.symbol()));
                     notifyOwner(order);
@@ -184,9 +223,16 @@ class OrderExecution {
                         Execution.of(executionId, order, terms.currency(), fill, price.price(), outcome, now));
                 order.recordFill(fill.quantity(), fill.price(), outcome.isStopTriggered(), now);
                 audit(order, roles, AuditAction.ORDER_EXECUTED, executionDetails(fill, terms, entry));
+                if (order.side() == OrderSide.BUY) {
+                    protections.findWaitingForOrder(order.id()).forEach(waiting -> {
+                        waiting.activate(fill.price(), now);
+                        protections.save(waiting);
+                    });
+                }
             }
             case LedgerOutcome.Refused refusal -> {
                 order.reject(refusal.code(), refusal.detail(), now);
+                endWaitingProtections(order, now);
                 audit(
                         order,
                         roles,

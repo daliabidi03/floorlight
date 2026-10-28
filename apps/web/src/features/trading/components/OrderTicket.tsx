@@ -37,6 +37,7 @@ import {
 } from "../utils/labels";
 import { type OrderValues, orderProblems, orderSchema, toRequest } from "../utils/order-form";
 import { OrderEstimate } from "./OrderEstimate";
+import { ProtectionFields } from "./ProtectionFields";
 
 /** Attente après la dernière frappe avant d'estimer l'ordre : pas un appel par touche. */
 const PREVIEW_DELAY_MS = 400;
@@ -114,6 +115,9 @@ export function OrderTicket({
       limitPrice: "",
       stopPrice: "",
       timeInForce: "DAY",
+      stopLossPrice: "",
+      takeProfitPrice: "",
+      trailingPercent: "",
     },
   });
   const values = useWatch({ control: form.control }) as OrderValues;
@@ -311,6 +315,29 @@ export function OrderTicket({
             {...form.register("timeInForce")}
           />
         </div>
+        {values.side === "BUY" && (
+          <fieldset className="flex flex-col gap-3 rounded-card border border-border p-4">
+            <legend className="px-1 text-sm font-medium text-text">
+              Protéger la position (facultatif)
+            </legend>
+            <p className="text-sm text-text-muted">
+              Active dès l'exécution de l'achat : un seuil franchi vend toute la position au marché.
+            </p>
+            <ProtectionFields
+              register={(name) => form.register(name)}
+              currency={instrument?.currency ?? ""}
+              errors={{
+                ...(values.stopLossPrice === "" ? {} : { stopLossPrice: problems.stopLossPrice }),
+                ...(values.takeProfitPrice === ""
+                  ? {}
+                  : { takeProfitPrice: problems.takeProfitPrice }),
+                ...(values.trailingPercent === ""
+                  ? {}
+                  : { trailingPercent: problems.trailingPercent }),
+              }}
+            />
+          </fieldset>
+        )}
         <section
           aria-label="Coût estimé"
           className="rounded-card border border-border bg-surface-2 p-4"

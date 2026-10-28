@@ -56,9 +56,26 @@ Décisions de l'utilisateur (ADR-012 D1 à D5) : pas de vente à découvert ni d
 
 - La capture montrait une position EUR/USD comptée en dollars dans la répartition par devise : une paire expose à sa devise de base. Corrigé, avec le test calculé à la main mis à jour (USD 78 %, EUR 22 %).
 
+### Fait — tranche C4 : stop-loss, take-profit et stop suiveur (RSK-03, TRD-03, UI-04)
+
+- **core-api, module `trading`** : migration `V15` (table `protections`, une seule vivante par instrument et par portefeuille) ; protection posée sur une position (`PUT /api/v1/protections`, retirée par `DELETE`) ou avec un ordre d'achat (champs `stopLossPrice`, `takeProfitPrice`, `trailingPercent` de `POST /api/v1/orders`) : elle attend l'exécution, s'active au prix obtenu, s'annule si l'ordre finit sans exécution ; évaluée à chaque cours après les ordres en attente ; un seuil franchi vend toute la position au marché, par le chemin normal des ordres, une seule fois (clé d'idempotence = la protection) ; terminée si la position est vendue à la main ou le portefeuille réinitialisé ; auditée (posée, retirée, déclenchée). Règles et priorité : F-TRD-12, ADR-012 D12.
+- **Glossaire** : `V16`, stop-loss, take-profit, stop suiveur (120 termes).
+- **Interface** : ticket d'ordre avec une partie « Protéger cet achat » (seuils dans la devise de cotation, stop suiveur en %) ; colonne « Protection » des positions ouvertes (seuils et seuil du moment du stop suiveur), fenêtre « Protéger » / « Modifier la protection » ; liste des ordres : source d'un ordre automatique (« Stop-loss », « Take-profit », « Stop suiveur »).
+- **Documents** : ADR-012 D12, `docs/formules.md` (F-TRD-12), modèle de données, matrice (UI-04 et TRD-03 ✅, RSK-03 en cours : limites et diversification en C6), captures `etape-c4-*.png`.
+- **Vérifié** : 394 tests core-api (dont `ProtectionTest` 7 : stop suiveur 100 → 110 → seuil 104,50 calculé à la main, priorité des stops ; `ProtectionsIntegrationTest` 6 : vente de toute la position au stop-loss, au journal et annoncée en direct, stop suiveur, take-profit posé avec l'achat, annulations ; `PendingOrdersIntegrationTest` : ordre limité exécuté et annoncé en direct), 372 tests de l'interface, `task check` vert ; parcours réels (55) dont `protections.spec.ts` (achat protégé, protection posée, modifiée, retirée, seuil incohérent refusé) et `trading.spec.ts` en deux tests ; 90 tests d'interface seule (accessibilité WCAG 2.2 AA en sombre et en clair, affichage du bureau au petit mobile) ; console propre (seule la réponse 422 attendue).
+
+### Problèmes rencontrés et corrigés (C4)
+
+- Un take-profit posé avec un achat exécuté tout de suite ne se déclenchait jamais : l'instrument n'était pas encore suivi par la file des ordres en attente. Il l'est dès qu'une protection est posée ; test d'intégration `aTakeProfitPlacedWithTheBuyStartsWithItsExecution`.
+- Accessibilité (WCAG 2.5.3, nom visible contenu dans le nom accessible) : le bouton « Modifier » d'une ligne de position portait un nom accessible sans ce mot. Nom : « Modifier la protection de KO ».
+- **Erreur trouvée dans du code existant** (tranche C2) : les messages du serveur écrivaient les nombres à l'anglaise (« 92.06 », « vous détenez 5.00000000 AAPL »), contre CLAUDE.md §3. Tests qui le reproduisaient (`ProtectionTest#theRefusalWritesTheLastPriceTheFrenchWay`, `OrderRulesTest`, `OrderApiIntegrationTest#sellingMoreThanHeldIsRefusedBecauseShortSellingIsClosed`), puis `NumberText` dans le noyau partagé : « 1 092,10 », « 0,01 », « 5 ».
+- Capture : la phrase « À retenir » arrondissait les parts à l'unité (« 100 % en liquidités » pour 99,7 %) ; elle écrit maintenant une décimale, comme les barres.
+- CI de la tranche C3 (run 40719040094) : le parcours réel « trading » a dépassé une fois son délai de 30 s (réussi au second essai). Découpé en deux tests — achat depuis une fiche actif et journal converti ; ordre limité posé, modifié, annulé et vente à découvert refusée — sans rien retirer ni allonger le délai.
+- Après ce découpage, le second test échouait parfois sur la plateforme réelle : l'annulation recevait 429 (quota du gateway : 40 requêtes d'un coup par utilisateur, 20 par seconde ensuite). La trace montrait 48 requêtes en moins d'une seconde, dont des relectures en double : chaque changement d'ordre est annoncé deux fois, par la réponse de l'action et par l'avis temps réel, et la seconde relecture annulait puis relançait la première. Correction à la cause, sans toucher au quota : une relecture déjà en cours sert aux deux avis (`cancelRefetch: false`) ; test `TradePage.test.tsx` qui comptait 3 relectures au lieu de 2.
+
 ### Prochaine étape
 
-Tranche C4 : stop-loss, take-profit et stop suiveur, attachés à une position ou à un ordre, déclenchés automatiquement (RSK-03, TRD-03).
+Tranche C5 : indicateurs de risque du portefeuille (RSK-02), chacun vérifié sur un exemple de référence calculé à la main.
 
 ---
 

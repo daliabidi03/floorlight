@@ -6,6 +6,7 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -261,10 +262,10 @@ class OrderApiIntegrationTest {
         OrderOwner owner = new OrderOwner(ownerId, Set.of("TRADER"));
         ExecutorService threads = Executors.newFixedThreadPool(2);
         try {
-            Future<Order> first = threads.submit(
-                    () -> orderService.place(owner, UUID.fromString(portfolioId), ticket, UUID.randomUUID()));
-            Future<Order> second = threads.submit(
-                    () -> orderService.place(owner, UUID.fromString(portfolioId), ticket, UUID.randomUUID()));
+            Future<Order> first = threads.submit(() -> orderService.place(
+                    owner, UUID.fromString(portfolioId), ticket, UUID.randomUUID(), Optional.empty()));
+            Future<Order> second = threads.submit(() -> orderService.place(
+                    owner, UUID.fromString(portfolioId), ticket, UUID.randomUUID(), Optional.empty()));
             List<OrderStatus> statuses = List.of(
                     first.get(10, TimeUnit.SECONDS).status(),
                     second.get(10, TimeUnit.SECONDS).status());
@@ -302,6 +303,7 @@ class OrderApiIntegrationTest {
 
         assertThat(sale).hasStatus(422);
         assertThat(api.body(sale).get("code").asString()).isEqualTo("SHORT_SELLING_NOT_OPEN");
+        assertThat(api.body(sale).get("detail").asString()).endsWith("vous détenez 5 AAPL.");
     }
 
     @Test

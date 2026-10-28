@@ -4,6 +4,7 @@ import { decimalsOfStep, normalizeDecimalInput } from "@/shared/i18n/decimal-inp
 import type { PlaceOrderRequest } from "@/shared/lib/api/generated/core-api";
 
 import { needsLimit, needsStop } from "./labels";
+import { protectionProblems, protectionRequest } from "./protection-form";
 
 /** Caractéristiques de l'instrument choisi, pour vérifier la saisie avant l'envoi. */
 export interface TradingTerms {
@@ -22,6 +23,10 @@ export const orderSchema = z.object({
   limitPrice: z.string(),
   stopPrice: z.string(),
   timeInForce: z.enum(["DAY", "GTC"]),
+  // Protection d'un achat (RSK-03), facultative
+  stopLossPrice: z.string(),
+  takeProfitPrice: z.string(),
+  trailingPercent: z.string(),
 });
 export type OrderValues = z.infer<typeof orderSchema>;
 
@@ -82,6 +87,9 @@ export function orderProblems(
       problems.stopPrice = problem;
     }
   }
+  if (values.side === "BUY") {
+    Object.assign(problems, protectionProblems(values));
+  }
   return problems;
 }
 
@@ -98,5 +106,6 @@ export function toRequest(values: OrderValues): PlaceOrderRequest {
       : {}),
     ...(needsStop(values.orderType) ? { stopPrice: normalizeDecimalInput(values.stopPrice) } : {}),
     timeInForce: values.timeInForce,
+    ...(values.side === "BUY" ? protectionRequest(values) : {}),
   };
 }

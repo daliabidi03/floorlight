@@ -6,6 +6,7 @@ import {
   getListPortfolioPositionsQueryKey,
   getListPortfoliosQueryKey,
   getListPortfolioTransactionsQueryKey,
+  getListProtectionsQueryKey,
   useCancelOrder,
   useListOrders,
   useModifyOrder,
@@ -28,21 +29,28 @@ export function useOrders(portfolioId: string | null) {
 }
 
 /**
+ * Une relecture déjà en cours sert aussi au second avis du même changement : la réponse de l'action
+ * et l'avis temps réel arrivent presque ensemble, une seule requête part (quota du gateway).
+ */
+const KEEP_RUNNING_REFETCH = { cancelRefetch: false };
+
+/**
  * Après un ordre (passé, exécuté, annulé), tout ce qui en dépend est relu : les ordres, le
  * portefeuille, ses positions et son journal.
  */
 export function useRefreshAfterOrder() {
   const queryClient = useQueryClient();
   return (portfolioId: string) =>
-    Promise.all([
-      queryClient.invalidateQueries({ queryKey: getListOrdersQueryKey({ portfolioId }) }),
-      queryClient.invalidateQueries({ queryKey: getListPortfoliosQueryKey() }),
-      queryClient.invalidateQueries({ queryKey: getGetPortfolioQueryKey(portfolioId) }),
-      queryClient.invalidateQueries({ queryKey: getListPortfolioPositionsQueryKey(portfolioId) }),
-      queryClient.invalidateQueries({
-        queryKey: getListPortfolioTransactionsQueryKey(portfolioId),
-      }),
-    ]);
+    Promise.all(
+      [
+        getListOrdersQueryKey({ portfolioId }),
+        getListPortfoliosQueryKey(),
+        getGetPortfolioQueryKey(portfolioId),
+        getListPortfolioPositionsQueryKey(portfolioId),
+        getListPortfolioTransactionsQueryKey(portfolioId),
+        getListProtectionsQueryKey({ portfolioId }),
+      ].map((queryKey) => queryClient.invalidateQueries({ queryKey }, KEEP_RUNNING_REFETCH)),
+    );
 }
 
 export function usePlaceOrderAction() {

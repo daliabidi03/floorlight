@@ -2,6 +2,7 @@ package tn.esprit.floorlight.trading.domain;
 
 import java.math.BigDecimal;
 import java.util.Optional;
+import tn.esprit.floorlight.shared.NumberText;
 
 /**
  * Règles d'un ordre bien formé (TRD-01) : quantité en lots entiers, cours au pas de cotation, cours
@@ -15,8 +16,7 @@ public final class OrderRules {
         if (ticket.quantity().signum() <= 0 || !isMultipleOf(ticket.quantity(), lotSize)) {
             return Optional.of(new OrderProblem(
                     "QUANTITY_NOT_A_LOT_MULTIPLE",
-                    "La quantité doit être un multiple positif de la quotité ("
-                            + lotSize.stripTrailingZeros().toPlainString() + ")."));
+                    "La quantité doit être un multiple positif de la quotité (" + NumberText.compact(lotSize) + ")."));
         }
         if (ticket.hasLimit() && !isValidPrice(ticket.limitPrice(), tickSize)) {
             return Optional.of(new OrderProblem("LIMIT_PRICE_INVALID", priceRule("cours limite", tickSize)));
@@ -36,7 +36,6 @@ public final class OrderRules {
     }
 
     private static String priceRule(String label, BigDecimal tickSize) {
-        return "Indiquez un " + label + " positif, multiple du pas de cotation ("
-                + tickSize.stripTrailingZeros().toPlainString() + ").";
+        return "Indiquez un " + label + " positif, multiple du pas de cotation (" + NumberText.compact(tickSize) + ").";
     }
 }

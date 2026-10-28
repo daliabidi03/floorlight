@@ -16,6 +16,7 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
 import tn.esprit.floorlight.support.FakeInstrumentCatalogue;
 import tn.esprit.floorlight.support.RecordingIdentityMailer;
+import tn.esprit.floorlight.support.RecordingOrderUpdates;
 import tn.esprit.floorlight.support.ScriptedExecutionModel;
 import tn.esprit.floorlight.support.TestClock;
 
@@ -50,6 +51,12 @@ public class TestcontainersConfiguration {
     @Primary
     RecordingIdentityMailer recordingIdentityMailer() {
         return new RecordingIdentityMailer();
+    }
+
+    /** Avis « ordre mis à jour » envoyés aux propriétaires, gardés pour les vérifier. */
+    @Bean
+    RecordingOrderUpdates recordingOrderUpdates() {
+        return new RecordingOrderUpdates();
     }
 
     /** Catalogue des instruments : market-engine ne tourne pas pendant ces tests. */

@@ -680,11 +680,32 @@
       "category": "DATA"
     },
     {
+      "code": "stop-loss",
+      "term": "Stop-loss",
+      "definition": "Seuil de perte : si le cours descend jusqu'à lui, toute la position est vendue au marché, automatiquement. Il limite la perte, sans garantir le prix exact.",
+      "example": "Action achetée 100 USD, stop-loss à 95 USD : à 95 USD, elle est vendue ; perte limitée vers −5 %, plus les frais.",
+      "category": "TRADING"
+    },
+    {
+      "code": "trailing-stop",
+      "term": "Stop suiveur",
+      "definition": "Stop-loss qui monte avec le cours : il reste à une distance fixe, en pourcentage, sous le plus haut atteint, et ne redescend jamais.",
+      "example": "Stop suiveur à 5 % : achat à 100 USD, seuil 95 ; le cours monte à 110, le seuil passe à 104,50 ; à 104,50 la position est vendue.",
+      "category": "TRADING"
+    },
+    {
       "code": "symbol",
       "term": "Symbole",
       "definition": "Code court et unique qui désigne un instrument dans Floorlight.",
       "example": "KO pour Coca-Cola, EURUSD pour l'euro contre le dollar, UST-2035 pour une obligation du Trésor américain qui arrive à échéance en 2035.",
       "category": "MARKETS"
+    },
+    {
+      "code": "take-profit",
+      "term": "Take-profit",
+      "definition": "Objectif de gain : si le cours monte jusqu'à lui, toute la position est vendue au marché, automatiquement, pour encaisser le gain.",
+      "example": "Action achetée 100 USD, take-profit à 120 USD : à 120 USD, elle est vendue ; gain d'environ +20 %, moins les frais.",
+      "category": "TRADING"
     },
     {
       "code": "cross-rate",

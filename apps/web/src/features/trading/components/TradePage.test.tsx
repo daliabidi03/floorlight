@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -13,6 +13,7 @@ import {
 } from "@/test/fake-api";
 import { marketHandlers, quoteHandlers } from "@/test/fake-market";
 import { fakePortfolio } from "@/test/fake-portfolios";
+import { emitRealtime } from "@/test/fake-realtime";
 import { fakeOrder, fakePreview } from "@/test/fake-trading";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
@@ -81,6 +82,52 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     await waitFor(() => {
       expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Ordre exécuté");
     });
+  });
+
+  it("relit les ordres une seule fois quand la réponse et le temps réel annoncent le même ordre", async () => {
+    // La relecture lancée par la réponse est encore en cours quand l'avis temps réel arrive
+    const pendingList: { calls: number; release?: () => void } = { calls: 0 };
+    const listOrders = vi.fn<FakeHandler>(() => {
+      pendingList.calls += 1;
+      return pendingList.calls === 1
+        ? jsonResponse(200, [])
+        : new Promise<Response>((resolve) => {
+            pendingList.release = () => {
+              resolve(jsonResponse(200, [fakeOrder()]));
+            };
+          });
+    });
+    stubPlatform(
+      tradingHandlers({
+        "GET /api/v1/orders": listOrders,
+        "POST /api/v1/orders": () => jsonResponse(201, fakeOrder()),
+      }),
+    );
+    renderAppAt("/trade?symbol=KO");
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText("Quantité"), "10");
+    await user.click(screen.getByRole("button", { name: "Acheter 10 KO" }));
+    await waitFor(() => {
+      expect(listOrders).toHaveBeenCalledTimes(2);
+    });
+    act(() => {
+      emitRealtime("/user/queue/orders", {
+        orderId: fakeOrder().id,
+        portfolioId: PORTFOLIO.id,
+        symbol: "KO",
+        status: "FILLED",
+      });
+    });
+    act(() => {
+      pendingList.release?.();
+    });
+
+    const orders = await screen.findByRole("table", { name: "Ordres du portefeuille" });
+    await waitFor(() => {
+      expect(orders).toHaveTextContent("Exécuté");
+    });
+    expect(listOrders).toHaveBeenCalledTimes(2);
   });
 
   it("garde la même clé si l'envoi du même ordre est répété après une coupure", async () => {
@@ -180,5 +227,39 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     await waitFor(() => {
       expect(cancel).toHaveBeenCalledTimes(1);
     });
+  });
+
+  it("joint une protection à un achat : stop-loss et take-profit envoyés avec l'ordre", async () => {
+    const place = vi.fn<FakeHandler>(() => jsonResponse(201, fakeOrder()));
+    stubPlatform(tradingHandlers({ "POST /api/v1/orders": place }));
+    renderAppAt("/trade?symbol=KO");
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText("Quantité", { exact: true }), "10");
+    await user.type(screen.getByLabelText("Stop-loss (USD)", { exact: true }), "85");
+    await user.type(screen.getByLabelText("Take-profit (USD)", { exact: true }), "100");
+    await user.click(screen.getByRole("button", { name: "Acheter 10 KO" }));
+
+    await waitFor(() => {
+      expect(place).toHaveBeenCalledTimes(1);
+    });
+    expect(sentJson(place.mock.calls[0]?.[0])).toMatchObject({
+      side: "BUY",
+      stopLossPrice: "85",
+      takeProfitPrice: "100",
+    });
+  });
+
+  it("signale les ventes déclenchées par une protection", async () => {
+    stubPlatform(
+      tradingHandlers({
+        "GET /api/v1/orders": () =>
+          jsonResponse(200, [fakeOrder({ side: "SELL", source: "STOP_LOSS" })]),
+      }),
+    );
+    renderAppAt("/trade");
+
+    const table = await screen.findByRole("table", { name: "Ordres du portefeuille" });
+    expect(table).toHaveTextContent("Déclenché par le stop-loss");
   });
 });

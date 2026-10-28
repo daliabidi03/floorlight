@@ -60,7 +60,8 @@ public class OrderController {
                     @RequestHeader(IDEMPOTENCY_HEADER)
                     UUID idempotencyKey,
             @Valid @RequestBody PlaceOrderRequest request) {
-        return OrderResponse.from(orders.place(ownerOf(jwt), request.portfolioId(), request.ticket(), idempotencyKey));
+        return OrderResponse.from(orders.place(
+                ownerOf(jwt), request.portfolioId(), request.ticket(), idempotencyKey, request.protection()));
     }
 
     @PostMapping("/preview")
@@ -114,7 +115,7 @@ public class OrderController {
         return OrderResponse.from(orders.cancel(ownerOf(jwt), orderId));
     }
 
-    private static OrderOwner ownerOf(Jwt jwt) {
+    static OrderOwner ownerOf(Jwt jwt) {
         List<String> roles = jwt.getClaimAsStringList("roles");
         return new OrderOwner(UUID.fromString(jwt.getSubject()), roles == null ? Set.of() : Set.copyOf(roles));
     }

@@ -1,6 +1,6 @@
 # ADR-012 — Trading, portefeuilles et risque (Phase 4)
 
-- **Statut :** accepté le 28/10/2026 (décisions D1 à D5 : utilisateur ; D6 à D11 : choix techniques en autonomie). Complété tranche par tranche.
+- **Statut :** accepté le 28/10/2026 (décisions D1 à D5 : utilisateur ; D6 à D12 : choix techniques en autonomie). Complété tranche par tranche.
 - **Exigences :** OBJ-02, OBJ-04, OBJ-06, TRD-01 à TRD-05, RSK-01 à RSK-04, UI-02 à UI-05, UI-08, NFR-01, SEC-04
 - **Documents liés :** [ADR-002](ADR-002-architecture.md) D6, D7 ; [ADR-009](ADR-009-catalogue-elargi-et-calendriers.md) ; [ADR-010](ADR-010-sources-temps-reel.md) ; `docs/formules.md`
 
@@ -81,3 +81,15 @@ Chaque écran de la Phase 4 suit l'étape A : vocabulaire simple, bulle « C'est
 - Écarté : recalculer la valeur dans le navigateur à chaque cours (plus réactif, mais la conversion et les arrondis seraient écrits deux fois) ; pousser la valeur depuis le serveur à chaque cours (un calcul par portefeuille et par cotation, inutile quand personne ne regarde).
 - Répartition par devise : une position expose à sa devise de cotation, sauf une paire de devises, qui expose à sa **devise de base** (EUR/USD : on détient des euros). Constaté sur la capture de la tranche C3, corrigé et couvert par un test calculé à la main.
 - Positions fermées gardées (une ligne par position, de l'ouverture au retour à zéro) : l'onglet « Fermées » montre dates, prix d'entrée et de sortie, P&L réalisé et durée de détention (UI-04).
+
+### D12 — Protections : stop-loss, take-profit et stop suiveur
+
+- **Une entité `Protection`** dans le module `trading` (table `protections`), distincte des ordres : elle porte jusqu'à trois seuils (stop-loss, take-profit, stop suiveur en pourcentage) et le plus haut cours vu. **Une seule protection vivante par instrument et par portefeuille** (index unique partiel) : la position est protégée comme un tout, pas lot par lot.
+- **Deux façons de la poser** : sur une position ouverte (onglet « Ouvertes » du portefeuille, active tout de suite), ou avec un ordre d'achat (ticket d'ordre) ; elle attend alors l'exécution (`WAITING_FOR_POSITION`), s'active au prix obtenu, et s'annule si l'ordre se termine sans aucune exécution (annulé, refusé, expiré).
+- **Évaluation à chaque cours** (`PriceChanged`), sur le même fil que les ordres en attente, après eux : le plus haut monte, les seuils sont comparés au dernier cours (F-TRD-12). Les stops passent avant l'objectif.
+- **Déclenchement** : un ordre de **vente au marché** « jusqu'à annulation » de toute la quantité détenue, par le chemin normal (modèle d'exécution unique, transaction verrouillée, D9), avec pour clé d'idempotence l'identifiant de la protection : deux cours rapprochés ne vendent jamais deux fois. L'ordre indique sa source (`STOP_LOSS`, `TAKE_PROFIT`, `TRAILING_STOP`), visible dans la liste des ordres.
+- **Fin de vie** : la protection se termine quand elle a vendu (`TRIGGERED`, avec l'ordre et le cours), quand la position est vendue à la main, quand l'utilisateur la retire, ou à la réinitialisation du portefeuille (`CANCELLED`, avec la raison).
+- **Positions acheteuses seulement** tant que la vente à découvert est fermée (D1) ; seuils vérifiés contre le dernier cours à la pose (stop sous le cours, objectif au-dessus, stop suiveur de 0,1 % à 50 %).
+- **Audit** : protection posée ou modifiée, retirée, déclenchée (SEC-07).
+- **Preuves** : le déclenchement est prouvé par des tests d'intégration qui publient des cours choisis (`ProtectionsIntegrationTest`) ; le parcours réel pose des seuils lointains (prix réels non pilotables) et vérifie pose, affichage, modification et retrait.
+- Écarté : un ordre stop en attente par seuil (ordres liés « OCO » à annuler entre eux, plus difficile à expliquer et à garder cohérent quand la position change) ; vendre au prix du seuil (irréaliste : un écart de cours passe sous le seuil).

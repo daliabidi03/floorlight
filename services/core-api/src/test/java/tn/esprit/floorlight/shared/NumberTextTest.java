@@ -1,0 +1,23 @@
+package tn.esprit.floorlight.shared;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.math.BigDecimal;
+import org.junit.jupiter.api.Test;
+
+/** Nombres écrits à la française dans les messages (CLAUDE.md §3). */
+class NumberTextTest {
+
+    @Test
+    void aPriceKeepsItsDecimalsWithAFrenchCommaAndThousandsSpace() {
+        assertThat(NumberText.of(new BigDecimal("1092.10"))).isEqualTo("1 092,10");
+        assertThat(NumberText.of(new BigDecimal("3450"))).isEqualTo("3 450");
+    }
+
+    @Test
+    void aCompactNumberDropsUselessZeros() {
+        assertThat(NumberText.compact(new BigDecimal("5.00000000"))).isEqualTo("5");
+        assertThat(NumberText.compact(new BigDecimal("0.0100"))).isEqualTo("0,01");
+        assertThat(NumberText.compact(new BigDecimal("1000"))).isEqualTo("1 000");
+    }
+}

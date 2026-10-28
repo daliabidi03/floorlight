@@ -8,7 +8,8 @@ import glossary from "./fixtures/glossary.json";
 import { jsonResponse } from "./render";
 
 /** Réponse simulée à un appel « MÉTHODE /chemin » (sans les paramètres de requête). */
-export type FakeHandler = (init: RequestInit | undefined, url: URL) => Response;
+/** Réponse d'une route ; une promesse laisse la requête en cours tant que le test ne la résout pas. */
+export type FakeHandler = (init: RequestInit | undefined, url: URL) => Response | Promise<Response>;
 
 /** Toutes les permissions que l'interface utilise : celles des écrans et des actions d'administration. */
 export const EVERY_PERMISSION = [

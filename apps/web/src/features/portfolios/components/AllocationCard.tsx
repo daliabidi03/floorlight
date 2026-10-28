@@ -31,9 +31,9 @@ function summarize(allocation: AllocationResponse): string {
     return "tout est en liquidités : rien n'est encore exposé aux marchés.";
   }
   const cashPart =
-    cash === undefined ? "aucune liquidité" : `${formatRate(cash.share, 0)} en liquidités`;
+    cash === undefined ? "aucune liquidité" : `${formatRate(cash.share, 1)} en liquidités`;
   const currencies = allocation.byCurrency.length;
-  return `${cashPart} ; la plus grosse part investie : ${assetClassLabel(largest.key).toLowerCase()} (${formatRate(largest.share, 0)}) ; ${String(currencies)} devise${currencies > 1 ? "s" : ""} au total.`;
+  return `${cashPart} ; la plus grosse part investie : ${assetClassLabel(largest.key).toLowerCase()} (${formatRate(largest.share, 1)}) ; ${String(currencies)} devise${currencies > 1 ? "s" : ""} au total.`;
 }
 
 /** Répartition du portefeuille par classe d'actifs et par devise (UI-03), liquidités comprises. */

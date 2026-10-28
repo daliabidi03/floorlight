@@ -27,7 +27,7 @@ function summarize(portfolio: PortfolioResponse): string {
   if (share >= 1) {
     return "tout le portefeuille est en liquidités : rien n'est encore exposé aux variations des marchés.";
   }
-  return `${formatRate(share, 0)} du portefeuille est en liquidités, le reste suit les marchés.`;
+  return `${formatRate(share, 1)} du portefeuille est en liquidités, le reste suit les marchés.`;
 }
 
 /** Un portefeuille (UI-03, TRD-04) : sa valeur, ses liquidités, son gain et son journal. */

@@ -17,6 +17,11 @@ import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { Tabs } from "@/shared/ui/Tabs";
 
+import { ProtectionModal } from "@/features/trading/components/ProtectionModal";
+import { ProtectionSummary } from "@/features/trading/components/ProtectionSummary";
+import { useProtections } from "@/features/trading/hooks/useProtections";
+import type { ProtectionResponse } from "@/shared/lib/api/generated/core-api";
+
 import { usePortfolioPositions } from "../hooks/usePortfolios";
 import { formatHoldingDuration } from "../utils/holding";
 
@@ -54,9 +59,11 @@ function instrumentCell(position: PositionResponse) {
 }
 
 function openColumns(
+  portfolioId: string,
   currency: ReferenceCurrency,
   timezone: string,
   tickSizes: Record<string, string>,
+  protections: Record<string, ProtectionResponse>,
 ): DataTableColumn<PositionResponse>[] {
   return [
     { key: "symbol", header: "Instrument", render: instrumentCell, sortValue: (row) => row.symbol },
@@ -122,6 +129,25 @@ function openColumns(
           </span>
         ),
       sortValue: (row) => Number(row.unrealizedPnl ?? 0),
+    },
+    {
+      key: "protection",
+      header: "Protection",
+      glossaryCode: "stop-loss",
+      render: (row) => (
+        <span className="flex flex-col items-start gap-2">
+          <ProtectionSummary
+            protection={protections[row.symbol]}
+            tickSize={tickSizes[row.symbol] ?? "0.01"}
+          />
+          <ProtectionModal
+            portfolioId={portfolioId}
+            symbol={row.symbol}
+            currency={row.currency}
+            protection={protections[row.symbol]}
+          />
+        </span>
+      ),
     },
   ];
 }
@@ -206,6 +232,10 @@ export function PositionsCard({
   const closed = usePortfolioPositions(portfolioId, "CLOSED");
   const timezone = usePreferencesStore((state) => state.timezone);
   const tickSizes = useTickSizes();
+  const { protections } = useProtections(portfolioId);
+  const protectionBySymbol = Object.fromEntries(
+    (protections ?? []).map((protection) => [protection.symbol, protection]),
+  );
   const problem = open.error ?? closed.error;
 
   return (
@@ -230,7 +260,13 @@ export function PositionsCard({
               content: (
                 <DataTable
                   caption="Positions ouvertes"
-                  columns={openColumns(currency, timezone, tickSizes)}
+                  columns={openColumns(
+                    portfolioId,
+                    currency,
+                    timezone,
+                    tickSizes,
+                    protectionBySymbol,
+                  )}
                   rows={open.positions}
                   getRowId={(row) => row.symbol}
                   emptyState={

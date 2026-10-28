@@ -1,0 +1,24 @@
+package tn.esprit.floorlight.trading.domain;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+/** Les protections des positions (port ; implémentation JPA dans {@code infrastructure}). */
+public interface Protections {
+
+    Protection save(Protection protection);
+
+    Optional<Protection> findById(UUID id);
+
+    /** La protection vivante (en attente ou active) d'un instrument dans un portefeuille. */
+    Optional<Protection> findLive(UUID portfolioId, String symbol);
+
+    List<Protection> findLiveByPortfolio(UUID portfolioId);
+
+    List<UUID> findActiveIdsBySymbol(String symbol);
+
+    List<String> findActiveSymbols();
+
+    List<Protection> findWaitingForOrder(UUID orderId);
+}

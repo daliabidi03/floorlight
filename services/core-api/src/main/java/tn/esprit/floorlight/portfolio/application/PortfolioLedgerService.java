@@ -27,6 +27,7 @@ import tn.esprit.floorlight.portfolio.domain.Positions;
 import tn.esprit.floorlight.portfolio.domain.ReferenceCurrency;
 import tn.esprit.floorlight.portfolio.domain.Trade;
 import tn.esprit.floorlight.portfolio.domain.TransactionKind;
+import tn.esprit.floorlight.shared.NumberText;
 
 /**
  * Grand livre des portefeuilles (ADR-002 D6) : chaque exécution débite ou crédite les liquidités,
@@ -96,8 +97,8 @@ class PortfolioLedgerService implements PortfolioLedger {
                 return Optional.of(new LedgerOutcome.Refused(
                         "SHORT_SELLING_NOT_OPEN",
                         "La vente à découvert n'est pas ouverte dans cette version : vous détenez "
-                                + held.toPlainString() + " " + trade.symbol() + ", l'ordre en vend "
-                                + trade.quantity().stripTrailingZeros().toPlainString() + "."));
+                                + NumberText.compact(held) + " " + trade.symbol() + ", l'ordre en vend "
+                                + NumberText.compact(trade.quantity()) + "."));
             }
             return Optional.empty();
         }

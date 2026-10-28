@@ -89,3 +89,14 @@ Prises par le parcours réel `e2e/positions.spec.ts` (un client neuf), à 15:40 
 | `etape-c3-positions-fermees.png` | onglet « Fermées » : Coca-Cola achetée puis revendue, dates, prix d'entrée et de sortie, P&L réalisé (les coûts de fourchette et de frais), durée de détention |
 
 La console du navigateur est restée vide pendant ce parcours.
+
+## Étape C, tranche C4 — stop-loss, take-profit et stop suiveur (28/10/2026)
+
+Prises par le parcours réel `e2e/protections.spec.ts` (un client neuf), à 16:16 UTC, en thème clair.
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `etape-c4-protection.png` | position protégée : colonne « Protection » avec l'objectif (take-profit) et le stop suiveur à 5 %, son seuil du moment écrit en clair (« seuil 87,29 », 5 % sous le plus haut), message « Position protégée » ; phrases « À retenir » à une décimale (99,7 % en liquidités) |
+| `etape-c4-protection-refusee.png` | fenêtre « Protéger » : un stop-loss au-dessus du dernier cours est refusé, avec la raison et le cours à respecter, écrit à la française (« 91,88 ») |
+
+Le déclenchement automatique n'est pas montré par une capture : les cours réels ne se pilotent pas. Il est prouvé par les tests d'intégration qui publient des cours choisis (`ProtectionsIntegrationTest`). La console du navigateur est restée vide pendant ce parcours, sauf la réponse 422 attendue du refus.

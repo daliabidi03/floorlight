@@ -50,28 +50,32 @@ test.describe("écran Trader (interface seule)", () => {
 });
 
 /**
- * Tranche C2 de la Phase 4 sur la plateforme réelle (TRD-01, TRD-02, TRD-04) : un client neuf
- * achète Airbus (en euros) depuis un portefeuille en dollars, puis pose, modifie et annule un ordre
- * à cours limité. Le modèle d'exécution est le vrai (market-engine) ; selon l'heure, Euronext Paris
- * est ouvert (exécution, conversion tracée au journal) ou fermé (ordre en attente).
+ * Tranche C2 de la Phase 4 sur la plateforme réelle (TRD-01, TRD-02, TRD-04), en deux parcours
+ * indépendants : un client neuf achète Airbus (en euros) depuis un portefeuille en dollars ; un
+ * autre pose, modifie et annule un ordre à cours limité. Le modèle d'exécution est le vrai
+ * (market-engine) ; selon l'heure, Euronext Paris est ouvert (exécution, conversion tracée au
+ * journal) ou fermé (ordre en attente).
  */
 test.describe("ordres sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
 
-  test("un client achète depuis une fiche actif, puis gère un ordre à cours limité", async ({
-    page,
-  }, testInfo) => {
-    const consoleProblems = collectConsoleProblems(page);
-    await signInAsNewClient(page, "ordres");
-
-    // Un portefeuille en dollars
+  /** Un client neuf et son portefeuille en dollars. */
+  async function openDollarPortfolio(page: Page, prefix: string, name: string) {
+    await signInAsNewClient(page, prefix);
     await page.goto("/portfolios");
     await page.getByRole("button", { name: "Ouvrir mon premier portefeuille" }).click();
     const opening = page.getByRole("dialog", { name: "Ouvrir un portefeuille" });
-    await opening.getByLabel("Nom").fill("Ordres en dollars");
+    await opening.getByLabel("Nom").fill(name);
     await opening.getByLabel("Devise de référence", { exact: true }).selectOption("USD");
     await opening.getByRole("button", { name: "Ouvrir" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Ordres en dollars" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
+  }
+
+  test("un client achète depuis une fiche actif ; le journal trace la conversion", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await openDollarPortfolio(page, "ordres", "Ordres en dollars");
 
     // Depuis la fiche d'Airbus, le bouton Trader ouvre le ticket sur l'instrument
     await page.goto("/markets/AIR");
@@ -99,20 +103,27 @@ test.describe("ordres sur la plateforme démarrée", () => {
         path: testInfo.outputPath("journal-conversion.png"),
         fullPage: true,
       });
-      await page.goto("/trade?symbol=AIR");
     } else {
       await expect(orders).toContainText("La place est fermée");
-      await orders.getByRole("button", { name: "Annuler l'ordre AIR" }).first().click();
-      await lastToastTitle(page, ["Ordre annulé"]);
     }
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("un client pose, modifie et annule un ordre à cours limité ; la vente à découvert est refusée", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await openDollarPortfolio(page, "limite", "Ordre limité");
 
     // Ordre à cours limité très bas : il attend ; modifié, puis annulé
+    await page.goto("/trade?symbol=AIR");
     await page.getByLabel("Type d'ordre", { exact: true }).selectOption("LIMIT");
     await page.getByLabel("Quantité", { exact: true }).fill("5");
     await page.getByLabel("Cours limite (EUR)", { exact: true }).fill("1");
     await page.getByLabel("Validité", { exact: true }).selectOption("GTC");
     await page.getByRole("button", { name: "Acheter 5 AIR" }).click();
     await lastToastTitle(page, ["Ordre en attente"]);
+    const orders = page.getByRole("table", { name: "Ordres du portefeuille" });
     const pendingRow = orders.getByRole("row").filter({ hasText: "limite 1" });
     await expect(pendingRow).toContainText("En attente");
     await pendingRow.getByRole("button", { name: "Modifier l'ordre AIR" }).click();

@@ -8,6 +8,7 @@ import java.util.Currency;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -25,6 +26,7 @@ import tn.esprit.floorlight.shared.AuditAction;
 import tn.esprit.floorlight.shared.AuditableAction;
 import tn.esprit.floorlight.shared.BusinessException;
 import tn.esprit.floorlight.shared.BusinessException.Kind;
+import tn.esprit.floorlight.shared.NumberText;
 import tn.esprit.floorlight.trading.domain.Execution;
 import tn.esprit.floorlight.trading.domain.ExecutionModel;
 import tn.esprit.floorlight.trading.domain.ExecutionModel.ExecutionModelUnavailable;
@@ -35,9 +37,13 @@ import tn.esprit.floorlight.trading.domain.OrderRules;
 import tn.esprit.floorlight.trading.domain.OrderSide;
 import tn.esprit.floorlight.trading.domain.OrderSource;
 import tn.esprit.floorlight.trading.domain.OrderTicket;
+import tn.esprit.floorlight.trading.domain.OrderType;
 import tn.esprit.floorlight.trading.domain.OrderUpdated;
 import tn.esprit.floorlight.trading.domain.Orders;
+import tn.esprit.floorlight.trading.domain.Protection;
+import tn.esprit.floorlight.trading.domain.ProtectionLevels;
 import tn.esprit.floorlight.trading.domain.SimulationOutcome;
+import tn.esprit.floorlight.trading.domain.TimeInForce;
 
 /**
  * Ordres de l'utilisateur connecté (TRD-01) : passer, suivre, modifier, annuler. Un utilisateur ne
@@ -88,9 +94,48 @@ public class OrderService {
 
     /**
      * Passe un ordre. La clé d'idempotence (SEC-04) rend l'envoi sans risque à répéter : le même
-     * envoi rend le même ordre, sans en créer un second.
+     * envoi rend le même ordre, sans en créer un second. Un achat peut porter une protection
+     * (stop-loss, take-profit, stop suiveur), active dès son exécution (RSK-03).
      */
-    public Order place(OrderOwner owner, UUID portfolioId, OrderTicket ticket, UUID idempotencyKey) {
+    public Order place(
+            OrderOwner owner,
+            UUID portfolioId,
+            OrderTicket ticket,
+            UUID idempotencyKey,
+            Optional<ProtectionLevels> protection) {
+        if (protection.isPresent() && ticket.side() != OrderSide.BUY) {
+            throw new BusinessException(
+                    Kind.RULE_VIOLATION,
+                    "PROTECTION_ON_SELL",
+                    "Une protection s'attache à un achat : la vente à découvert est fermée (ADR-012 D1).");
+        }
+        return submit(owner, portfolioId, ticket, idempotencyKey, OrderSource.MANUAL, protection);
+    }
+
+    /**
+     * Vente automatique de toute la position quand sa protection se déclenche (RSK-03) : un ordre
+     * au marché, valable jusqu'à annulation. La clé d'idempotence est la protection elle-même : un
+     * même déclenchement ne vend jamais deux fois.
+     */
+    Order sellForProtection(Protection protection, BigDecimal heldQuantity, OrderSource source) {
+        OrderTicket ticket = new OrderTicket(
+                protection.symbol(), OrderSide.SELL, OrderType.MARKET, heldQuantity, null, null, TimeInForce.GTC);
+        return submit(
+                new OrderOwner(protection.ownerId(), Set.of()),
+                protection.portfolioId(),
+                ticket,
+                protection.id(),
+                source,
+                Optional.empty());
+    }
+
+    private Order submit(
+            OrderOwner owner,
+            UUID portfolioId,
+            OrderTicket ticket,
+            UUID idempotencyKey,
+            OrderSource source,
+            Optional<ProtectionLevels> protection) {
         Optional<Order> already = orders.findByOwnerAndIdempotencyKey(owner.id(), idempotencyKey);
         if (already.isPresent()) {
             return sameRequest(already.get(), portfolioId, ticket);
@@ -103,6 +148,9 @@ public class OrderService {
         });
         requireHeldQuantity(account, ticket);
         LatestPrice price = latestPrices.latest(ticket.symbol()).orElseThrow(() -> priceUnavailable(ticket.symbol()));
+        protection.flatMap(levels -> levels.check(price.price())).ifPresent(problem -> {
+            throw new BusinessException(Kind.RULE_VIOLATION, problem.code(), problem.detail());
+        });
         if (exchangeRates.rate(terms.currency(), account.referenceCurrency()).isEmpty()) {
             throw rateUnavailable(terms.currency(), account.referenceCurrency());
         }
@@ -114,18 +162,22 @@ public class OrderService {
                 owner.id(),
                 idempotencyKey,
                 ticket,
-                OrderSource.MANUAL,
+                source,
                 outcome.sessionClosesAt(),
                 now);
         Order placed;
         try {
-            placed = execution.recordNew(draft, terms, price, outcome, owner.roles());
+            placed = execution.recordNew(draft, terms, price, outcome, owner.roles(), protection);
         } catch (DataIntegrityViolationException sameKeyAtTheSameTime) {
             // Deux envois simultanés de la même clé : le premier a gagné, le second rend son ordre
             return orders.findByOwnerAndIdempotencyKey(owner.id(), idempotencyKey)
                     .orElseThrow(() -> sameKeyAtTheSameTime);
         }
         pending.watch(placed);
+        if (protection.isPresent()) {
+            // La protection doit voir les cours dès l'exécution de l'achat, même immédiate
+            pending.watchSymbol(placed.symbol());
+        }
         return placed;
     }
 
@@ -189,6 +241,7 @@ public class OrderService {
             Order current = orders.findById(orderId).orElseThrow(() -> orderNotFound(orderId));
             requireActive(current);
             current.cancel("CANCELLED_BY_USER", "Annulé par vous.", clock.instant());
+            execution.endWaitingProtections(current, clock.instant());
             audit(owner, current, AuditAction.ORDER_CANCELLED, Map.of("symbol", current.symbol()));
             events.publishEvent(new OrderUpdated(
                     current.ownerId(), current.id(), current.portfolioId(), current.symbol(), current.status()));
@@ -226,8 +279,8 @@ public class OrderService {
                 throw new BusinessException(
                         Kind.RULE_VIOLATION,
                         "QUANTITY_BELOW_FILLED",
-                        "La quantité doit dépasser celle déjà exécutée ("
-                                + current.filledQuantity().stripTrailingZeros().toPlainString() + ").");
+                        "La quantité doit dépasser celle déjà exécutée (" + NumberText.compact(current.filledQuantity())
+                                + ").");
             }
             current.modify(change.quantity(), change.limitPrice(), change.stopPrice(), clock.instant());
             audit(
@@ -280,7 +333,7 @@ public class OrderService {
                     Kind.RULE_VIOLATION,
                     "SHORT_SELLING_NOT_OPEN",
                     "La vente à découvert n'est pas ouverte dans cette version : vous détenez "
-                            + account.heldQuantity(ticket.symbol()).toPlainString() + " " + ticket.symbol() + ".");
+                            + NumberText.compact(account.heldQuantity(ticket.symbol())) + " " + ticket.symbol() + ".");
         }
     }
 

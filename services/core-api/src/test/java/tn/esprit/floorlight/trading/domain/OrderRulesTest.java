@@ -31,7 +31,10 @@ class OrderRulesTest {
     @Test
     void theQuantityIsAWholeNumberOfLots() {
         assertThat(OrderRules.check(ticket(OrderType.MARKET, "25", null, null), TICK, LOT))
-                .hasValueSatisfying(problem -> assertThat(problem.code()).isEqualTo("QUANTITY_NOT_A_LOT_MULTIPLE"));
+                .hasValueSatisfying(problem -> {
+                    assertThat(problem.code()).isEqualTo("QUANTITY_NOT_A_LOT_MULTIPLE");
+                    assertThat(problem.detail()).contains("(10)");
+                });
     }
 
     @Test
@@ -39,7 +42,7 @@ class OrderRulesTest {
         assertThat(OrderRules.check(ticket(OrderType.LIMIT, "10", null, null), TICK, LOT))
                 .hasValueSatisfying(problem -> assertThat(problem.code()).isEqualTo("LIMIT_PRICE_INVALID"));
         assertThat(OrderRules.check(ticket(OrderType.LIMIT, "10", "250.005", null), TICK, LOT))
-                .hasValueSatisfying(problem -> assertThat(problem.detail()).contains("0.01"));
+                .hasValueSatisfying(problem -> assertThat(problem.detail()).contains("(0,01)"));
     }
 
     @Test

@@ -1,6 +1,7 @@
 import type {
   OrderResponseOrderType,
   OrderResponseSide,
+  OrderResponseSource,
   OrderResponseStatus,
   OrderResponseTimeInForce,
 } from "@/shared/lib/api/generated/core-api";
@@ -57,3 +58,11 @@ export function needsLimit(type: OrderResponseOrderType): boolean {
 export function needsStop(type: OrderResponseOrderType): boolean {
   return type === "STOP" || type === "STOP_LIMIT";
 }
+
+/** Qui a passé l'ordre : vous, ou une protection de la position (RSK-03). */
+export const SOURCE_LABELS: Record<OrderResponseSource, string> = {
+  MANUAL: "Passé par vous",
+  STOP_LOSS: "Déclenché par le stop-loss",
+  TAKE_PROFIT: "Déclenché par le take-profit",
+  TRAILING_STOP: "Déclenché par le stop suiveur",
+};
