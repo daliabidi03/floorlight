@@ -1,3 +1,4 @@
+import { csvDecimal } from "@/shared/lib/csv";
 import { useTickSizes } from "@/features/markets/hooks/useInstrumentCatalogue";
 import { DATA_KIND_OF_SOURCE } from "@/features/markets/utils/labels";
 import { formatPrice } from "@/features/markets/utils/price-format";
@@ -97,7 +98,7 @@ function journalColumns(
       csvValue: (line) =>
         line.exchangeRate === null
           ? ""
-          : `${line.exchangeRate} ${line.exchangePairs ?? ""} ${line.exchangeRateSource ?? ""}`,
+          : `${csvDecimal(line.exchangeRate)} ${line.exchangePairs ?? ""} ${line.exchangeRateSource ?? ""}`,
     },
     {
       key: "amount",
@@ -115,7 +116,7 @@ function journalColumns(
         </span>
       ),
       sortValue: (line) => Number(line.amount),
-      csvValue: (line) => line.amount,
+      csvValue: (line) => csvDecimal(line.amount),
     },
     {
       key: "cashAfter",
@@ -126,7 +127,7 @@ function journalColumns(
         <span className="whitespace-nowrap">{formatAmount(line.cashAfter, line.currency)}</span>
       ),
       sortValue: (line) => Number(line.cashAfter),
-      csvValue: (line) => line.cashAfter,
+      csvValue: (line) => csvDecimal(line.cashAfter),
     },
     {
       key: "description",

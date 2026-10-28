@@ -1,3 +1,4 @@
+import { csvDecimal } from "@/shared/lib/csv";
 import { type ReferenceCurrency, formatAmount } from "@/shared/i18n/currencies";
 import { formatRate } from "@/shared/i18n/format";
 import type { LossResponse, PortfolioRiskResponse } from "@/shared/lib/api/generated/core-api";
@@ -57,7 +58,7 @@ export function RiskLossTable({
             </span>
           ),
           sortValue: (loss) => loss.valueAtRiskRatio,
-          csvValue: (loss) => loss.valueAtRisk,
+          csvValue: (loss) => csvDecimal(loss.valueAtRisk),
         },
         {
           key: "expected-shortfall",
@@ -73,7 +74,7 @@ export function RiskLossTable({
             </span>
           ),
           sortValue: (loss) => loss.expectedShortfallRatio,
-          csvValue: (loss) => loss.expectedShortfall,
+          csvValue: (loss) => csvDecimal(loss.expectedShortfall),
         },
       ]}
     />

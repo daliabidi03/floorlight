@@ -4,6 +4,7 @@ import {
   getGetPortfolioAllocationQueryKey,
   getGetPortfolioQueryKey,
   getGetPortfolioRiskQueryKey,
+  getListExecutionsQueryKey,
   getListOrdersQueryKey,
   getListPortfolioPositionsQueryKey,
   getListPortfoliosQueryKey,
@@ -55,6 +56,8 @@ export function useRefreshAfterOrder() {
         getListPortfolioTransactionsQueryKey(portfolioId),
         getListProtectionsQueryKey({ portfolioId }),
         getGetPortfolioRiskQueryKey(portfolioId),
+        // Historique des transactions (TRD-05), toutes pages et tous filtres confondus
+        getListExecutionsQueryKey(),
       ].map((queryKey) => queryClient.invalidateQueries({ queryKey }, KEEP_RUNNING_REFETCH)),
     );
 }

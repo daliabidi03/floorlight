@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { type CsvColumn, toCsv } from "./csv";
+import { csvDecimal, type CsvColumn, toCsv } from "./csv";
 
 interface Trade {
   symbol: string;
@@ -27,5 +27,12 @@ describe("export CSV", () => {
     const csv = toCsv(columns, [{ symbol: "AAPL", note: 'prix "limite"; 1 234,56\nsuite' }]);
 
     expect(csv.split("\r\n")[1]).toBe('AAPL;"prix ""limite""; 1 234,56\nsuite"');
+  });
+
+  it("écrit les nombres avec une virgule décimale, pour qu'Excel en français les lise comme des nombres", () => {
+    expect(csvDecimal("1823.50")).toBe("1823,50");
+    expect(csvDecimal(-0.1534)).toBe("-0,1534");
+    expect(csvDecimal("12")).toBe("12");
+    expect(csvDecimal(null)).toBe("");
   });
 });

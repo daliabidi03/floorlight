@@ -27,6 +27,17 @@ export function toCsv<Row>(columns: CsvColumn<Row>[], rows: Row[]): string {
   return UTF8_BOM + lines.join("\r\n");
 }
 
+/**
+ * Un nombre pour Excel en français : virgule décimale, sans espace ni devise (« 1234,56 ») ; sans
+ * cela, Excel le lit comme du texte. Vide si la valeur manque.
+ */
+export function csvDecimal(value: string | number | null | undefined): string {
+  if (value === null || value === undefined || value === "") {
+    return "";
+  }
+  return String(value).replace(".", ",");
+}
+
 /** Déclenche le téléchargement d'un fichier CSV dans le navigateur. */
 export function downloadCsv(fileName: string, content: string): void {
   const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));

@@ -167,9 +167,24 @@ C6c est découpée en deux : C6c-1 (vue avant / après de chaque exécution) et 
 - **Alertes restées ouvertes après une réinitialisation** (jusqu'à la veille suivante) : le module `risk` écoute maintenant `PortfolioReset` et recontrôle aussitôt.
 - **Capture** : une notification couvrait la carte ; le parcours les ferme avant la capture.
 
+### Fait — tranche C7a : historique des transactions (TRD-05)
+
+C7 est découpée en quatre : C7a (historique, TRD-05), C7b (performance et comparaison à un indice, UI-05), C7c (tableau de bord personnalisable, UI-02), C7d (temps de réponse mesuré, NFR-01).
+
+- **core-api, module `trading`** : `GET /api/v1/executions` : les exécutions de l'utilisateur, tous portefeuilles ou un seul, filtrées par période, instrument, sens et type d'ordre, triées (date, instrument, quantité, prix, montant) et paginées par le serveur ; requête SQL paramétrée, colonne de tri prise dans une liste fermée ; index `orders (owner_id)` (`V23`) ; période à l'envers refusée (`INVALID_PERIOD`) ; ADR-012 D18.
+- **Interface** : écran « Historique des transactions » (filtres, tri par en-tête, pages, origine de l'ordre, bulle « frais ») ; la vue vit dans l'adresse (rechargement, partage) ; export CSV de tous les résultats des filtres (5 000 au plus, signalé).
+- **Documents** : ADR-012 D18, modèle de données, matrice (**TRD-05 ✅** : ✅ 39, 🟨 10, ⬜ 101), capture `etape-c7a-historique.png`.
+- **Vérifié** : 457 tests core-api (dont `ExecutionHistoryIntegrationTest` 6), 671 tests market-engine, 437 tests de l'interface (dont `TransactionsPage.test.tsx` 9), `task check` vert ; parcours réels 61, places ouvertes comme en CI (nouveau : `history.spec.ts`) ; 90 tests d'interface seule (accessibilité de l'historique en sombre et en clair) ; console propre.
+
+### Problèmes rencontrés et corrigés (C7a)
+
+- **Erreur trouvée dans du code existant** (tranches C1 à C5) : les exports CSV écrivaient les nombres avec un point décimal, lus comme du texte par Excel en français alors que le fichier vise justement Excel en français ; `csvDecimal` (testé) corrige les quatre tableaux concernés.
+- **Historique figé après un ordre** (trouvé par le parcours réel) : l'écran gardait la liste vide de la visite précédente. Toute exécution annoncée, y compris en arrière-plan, relit maintenant l'historique ; test qui reproduisait le défaut.
+- Sélecteur ambigu dans le parcours (« 2 transactions » figure aussi dans la pagination) : sélection exacte.
+
 ### Prochaine étape
 
-Tranche C7 : historique des ordres et des transactions (TRD-05), tableau de bord personnalisable (UI-02), performance et comparaison aux indices (UI-05), mesure du temps de réponse (NFR-01) ; puis le rituel de fin de Phase 4.
+Tranche C7b : performance du portefeuille (UI-05) : courbe de valeur reconstruite à partir du journal, rendements 1J à depuis le début, P&L réalisé et latent, comparaison à l'indice de référence. Puis C7c, C7d et le rituel de fin de Phase 4.
 
 ---
 

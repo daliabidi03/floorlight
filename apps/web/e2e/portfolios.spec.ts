@@ -47,6 +47,20 @@ test.describe("écrans des portefeuilles (interface seule)", () => {
       await expect(
         page.getByRole("table", { name: "Corrélations des rendements journaliers" }),
       ).toBeVisible();
+      // Après l'ordre (RSK-04) : alertes et effet des dernières exécutions
+      await expect(page.getByRole("list", { name: "Alertes du portefeuille" })).toContainText(
+        "Limite bloquante dépassée",
+      );
+      await expect(
+        page.getByRole("table", { name: "Effet des dernières exécutions sur le risque" }),
+      ).toBeVisible();
+      await expectNoAccessibilityViolation(page);
+
+      // Historique des transactions (TRD-05)
+      await page.goto("/transactions");
+      await expect(page.getByRole("table", { name: "Historique des transactions" })).toContainText(
+        "Déclenché par le stop-loss",
+      );
       await expectNoAccessibilityViolation(page);
     });
   }

@@ -104,6 +104,45 @@ const INTERFACE_PRE_TRADE_CHECK = {
   diversificationAfter: 9,
 };
 
+/** Historique des transactions (TRD-05) : un achat à la main, une vente par un stop-loss. */
+const INTERFACE_EXECUTIONS = {
+  items: [
+    {
+      executionId: "e0000000-0000-0000-0000-000000000002",
+      orderId: "o0000000-0000-0000-0000-000000000002",
+      portfolioId: INTERFACE_PORTFOLIO_ID,
+      executedAt: "2026-10-28T15:30:00Z",
+      symbol: "KO",
+      side: "SELL",
+      orderType: "MARKET",
+      source: "STOP_LOSS",
+      quantity: "5",
+      price: "61.2",
+      currency: "USD",
+      notional: "306",
+      commission: "0.31",
+    },
+    {
+      executionId: "e0000000-0000-0000-0000-000000000001",
+      orderId: "o0000000-0000-0000-0000-000000000001",
+      portfolioId: INTERFACE_PORTFOLIO_ID,
+      executedAt: "2026-10-28T14:05:00Z",
+      symbol: "AAPL",
+      side: "BUY",
+      orderType: "LIMIT",
+      source: "MANUAL",
+      quantity: "10",
+      price: "182.35",
+      currency: "USD",
+      notional: "1823.5",
+      commission: "1.82",
+    },
+  ],
+  page: 0,
+  size: 25,
+  totalCount: 2,
+};
+
 /** Réponses simulées des ordres (TRD-01) et des coûts d'exécution (TRD-02). */
 export async function mockTrading(page: Page): Promise<void> {
   await page.route(
@@ -118,5 +157,9 @@ export async function mockTrading(page: Page): Promise<void> {
   );
   await page.route("**/api/v1/market/execution-parameters", (route) =>
     route.fulfill({ json: INTERFACE_EXECUTION_MODEL }),
+  );
+  await page.route(
+    (url) => url.pathname.endsWith("/api/v1/executions"),
+    (route) => route.fulfill({ json: INTERFACE_EXECUTIONS }),
   );
 }

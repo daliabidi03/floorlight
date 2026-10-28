@@ -1,0 +1,174 @@
+import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
+import type { ReactNode } from "react";
+
+import { ORDER_TYPE_LABELS, SIDE_LABELS, SOURCE_LABELS } from "@/features/trading/utils/labels";
+import { formatDateTime, formatPlainNumber } from "@/shared/i18n/format";
+import type {
+  ExecutionHistoryItemResponse,
+  ListExecutionsSort,
+} from "@/shared/lib/api/generated/core-api";
+import { classNames } from "@/shared/lib/class-names";
+import type { GlossaryCode } from "@/shared/lib/glossary";
+import { InfoBubble } from "@/shared/ui/InfoBubble";
+
+interface HistoryTableProps {
+  items: ExecutionHistoryItemResponse[];
+  portfolioNames: Map<string, string>;
+  sort: ListExecutionsSort;
+  isAscending: boolean;
+  onSort: (sort: ListExecutionsSort) => void;
+}
+
+interface Column {
+  header: string;
+  sort?: ListExecutionsSort;
+  /** Terme financier de l'en-tête : bulle « C'est quoi ? » (EXT-08). */
+  glossaryCode?: GlossaryCode;
+  isNumeric?: boolean;
+  render: (item: ExecutionHistoryItemResponse) => ReactNode;
+}
+
+/** Un montant dans la devise de cotation : « 1 823,5 USD ». */
+function money(value: string, currency: string): string {
+  return `${formatPlainNumber(value)} ${currency}`;
+}
+
+/** Transactions d'une page, triées par le serveur (TRD-05) ; chiffres à droite, en police mono. */
+export function HistoryTable({
+  items,
+  portfolioNames,
+  sort,
+  isAscending,
+  onSort,
+}: HistoryTableProps) {
+  const columns: Column[] = [
+    {
+      header: "Exécutée le",
+      sort: "EXECUTED_AT",
+      render: (item) => (
+        <span className="whitespace-nowrap">{formatDateTime(item.executedAt)}</span>
+      ),
+    },
+    { header: "Portefeuille", render: (item) => portfolioNames.get(item.portfolioId) ?? "—" },
+    { header: "Instrument", sort: "SYMBOL", render: (item) => item.symbol },
+    { header: "Sens", render: (item) => SIDE_LABELS[item.side] },
+    {
+      header: "Type d'ordre",
+      render: (item) => (
+        <>
+          <span className="block">{ORDER_TYPE_LABELS[item.orderType]}</span>
+          {item.source !== "MANUAL" && (
+            <span className="block text-xs text-text-muted">{SOURCE_LABELS[item.source]}</span>
+          )}
+        </>
+      ),
+    },
+    {
+      header: "Quantité",
+      sort: "QUANTITY",
+      isNumeric: true,
+      render: (item) => formatPlainNumber(item.quantity),
+    },
+    {
+      header: "Prix",
+      sort: "PRICE",
+      isNumeric: true,
+      render: (item) => (
+        <span className="whitespace-nowrap">{money(item.price, item.currency)}</span>
+      ),
+    },
+    {
+      header: "Montant",
+      sort: "NOTIONAL",
+      isNumeric: true,
+      render: (item) => (
+        <span className="whitespace-nowrap">{money(item.notional, item.currency)}</span>
+      ),
+    },
+    {
+      header: "Frais",
+      glossaryCode: "brokerage-fee",
+      isNumeric: true,
+      render: (item) => (
+        <span className="whitespace-nowrap">{money(item.commission, item.currency)}</span>
+      ),
+    },
+  ];
+
+  return (
+    <div className="max-h-[36rem] overflow-auto rounded-card border border-border">
+      <table className="w-full border-collapse text-sm">
+        <caption className="sr-only">Historique des transactions</caption>
+        <thead>
+          <tr>
+            {columns.map((column) => {
+              const isSorted = column.sort === sort;
+              const Icon = isSorted ? (isAscending ? ArrowUp : ArrowDown) : ArrowUpDown;
+              return (
+                <th
+                  key={column.header}
+                  scope="col"
+                  aria-sort={
+                    column.sort === undefined
+                      ? undefined
+                      : isSorted
+                        ? isAscending
+                          ? "ascending"
+                          : "descending"
+                        : "none"
+                  }
+                  className={classNames(
+                    "sticky top-0 border-b border-border bg-surface-2 px-4 py-2 font-medium text-text-muted",
+                    column.isNumeric === true ? "text-right" : "text-left",
+                  )}
+                >
+                  <span className="inline-flex items-center gap-1">
+                    {column.sort === undefined ? (
+                      column.header
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (column.sort !== undefined) {
+                            onSort(column.sort);
+                          }
+                        }}
+                        className="inline-flex min-h-10 items-center gap-1 hover:text-text"
+                      >
+                        {column.header}
+                        <Icon size={14} aria-hidden="true" />
+                      </button>
+                    )}
+                    {column.glossaryCode !== undefined && (
+                      <InfoBubble code={column.glossaryCode} label={column.header} />
+                    )}
+                  </span>
+                </th>
+              );
+            })}
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((item) => (
+            <tr
+              key={item.executionId}
+              className="border-b border-border last:border-b-0 hover:bg-surface-2"
+            >
+              {columns.map((column) => (
+                <td
+                  key={column.header}
+                  className={classNames(
+                    "px-4 py-2 text-text",
+                    column.isNumeric === true ? "text-right font-numeric" : "text-left",
+                  )}
+                >
+                  {column.render(item)}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

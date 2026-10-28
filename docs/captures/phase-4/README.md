@@ -155,3 +155,13 @@ Prise par le parcours réel `e2e/risk-limits.spec.ts` (5 Coca-Cola dans 100 000 
 
 Pendant le parcours, la notification « Nouvelle alerte de risque » s'est affichée ; une minute plus tard, la veille du marché a recontrôlé l'alerte sur la plateforme réelle (`checked_at` 21:17:05 pour une ouverture à 21:16:16). La console du navigateur est restée vide.
 
+## Étape C, tranche C7a — historique des transactions (28/10/2026)
+
+Prise par le parcours réel `e2e/history.spec.ts` (5 Coca-Cola et 1 000 EUR/USD dans 100 000 USD), à 21:40 UTC, en thème clair, places ouvertes comme en CI (`MARKET_SESSION_HOURS=ignored`).
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `etape-c7a-historique.png` | historique trié par montant (flèche sur « Montant ») : date, portefeuille, instrument, sens, type d'ordre, quantité, prix, montant et frais dans la devise de cotation ; « Exporter en CSV » ; pagination |
+
+Pendant le parcours : historique vide au départ, filtre « KO » gardé après rechargement de la page, fichier CSV téléchargé et relu. La console du navigateur est restée vide.
+

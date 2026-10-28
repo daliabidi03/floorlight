@@ -28,6 +28,8 @@ const BUILT_SCREENS: Record<string, ScreenLoader> = {
     (await import("@/features/portfolios/components/PortfoliosPage")).PortfoliosPage,
   "/portfolios/:portfolioId": async () =>
     (await import("@/features/portfolios/components/PortfolioPage")).PortfolioPage,
+  "/transactions": async () =>
+    (await import("@/features/transactions/components/TransactionsPage")).TransactionsPage,
   "/admin/supervision": async () =>
     (await import("@/features/admin/components/SupervisionPage")).SupervisionPage,
   "/admin/users": async () => (await import("@/features/admin/components/UsersPage")).UsersPage,

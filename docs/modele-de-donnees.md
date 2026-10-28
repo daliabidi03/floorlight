@@ -174,6 +174,8 @@ erDiagram
 
 Indicateurs de risque (RSK-02, UI-08) : calculés à la demande par market-engine sur l'historique des cours, à partir de la composition du moment ; rien n'est enregistré (ADR-012 D13).
 
+Historique des transactions (TRD-05) : lu dans `executions` jointe à `orders` par le propriétaire de l'ordre, filtré et trié par le serveur ; index `orders (owner_id)` (migration `V23`, ADR-012 D18).
+
 ```mermaid
 erDiagram
     portfolios ||--o{ positions : "contient"

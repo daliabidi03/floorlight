@@ -1,3 +1,4 @@
+import { csvDecimal } from "@/shared/lib/csv";
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
 import { type ReferenceCurrency, formatAmount } from "@/shared/i18n/currencies";
 import { formatNumber, formatRate } from "@/shared/i18n/format";
@@ -78,7 +79,7 @@ export function PositionRiskCard({
               render: (position) =>
                 position.weight === null ? NOT_COMPUTABLE : formatRate(position.weight, 1),
               sortValue: (position) => position.weight ?? 0,
-              csvValue: (position) => String(position.weight ?? ""),
+              csvValue: (position) => csvDecimal(position.weight),
             },
             {
               key: "volatility",
@@ -90,7 +91,7 @@ export function PositionRiskCard({
                   ? NOT_COMPUTABLE
                   : formatRate(position.annualizedVolatility, 1),
               sortValue: (position) => position.annualizedVolatility ?? 0,
-              csvValue: (position) => String(position.annualizedVolatility ?? ""),
+              csvValue: (position) => csvDecimal(position.annualizedVolatility),
             },
             {
               key: "value-at-risk",
@@ -102,7 +103,7 @@ export function PositionRiskCard({
                   ? NOT_COMPUTABLE
                   : formatAmount(position.valueAtRisk, currency),
               sortValue: (position) => Number(position.valueAtRisk ?? 0),
-              csvValue: (position) => position.valueAtRisk ?? "",
+              csvValue: (position) => csvDecimal(position.valueAtRisk),
             },
             {
               key: "beta",
@@ -112,7 +113,7 @@ export function PositionRiskCard({
               render: (position) =>
                 position.beta === null ? NOT_COMPUTABLE : formatNumber(position.beta, 2),
               sortValue: (position) => position.beta ?? 0,
-              csvValue: (position) => String(position.beta ?? ""),
+              csvValue: (position) => csvDecimal(position.beta),
             },
             {
               key: "duration",
@@ -124,7 +125,7 @@ export function PositionRiskCard({
                   ? NOT_COMPUTABLE
                   : formatNumber(position.modifiedDuration, 2),
               sortValue: (position) => position.modifiedDuration ?? 0,
-              csvValue: (position) => String(position.modifiedDuration ?? ""),
+              csvValue: (position) => csvDecimal(position.modifiedDuration),
             },
             {
               key: "rate-shock",
@@ -136,7 +137,7 @@ export function PositionRiskCard({
                   ? NOT_COMPUTABLE
                   : `−${formatAmount(position.rateShockLoss, currency)}`,
               sortValue: (position) => Number(position.rateShockLoss ?? 0),
-              csvValue: (position) => position.rateShockLoss ?? "",
+              csvValue: (position) => csvDecimal(position.rateShockLoss),
             },
           ]}
         />
