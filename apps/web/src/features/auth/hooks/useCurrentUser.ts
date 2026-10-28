@@ -1,9 +1,13 @@
 import { type AccountResponse, useGetMyProfile } from "@/shared/lib/api/generated/core-api";
+import { type ProblemDetails, toProblem } from "@/shared/lib/api/problem";
 import { useSessionStore } from "@/shared/lib/session-store";
 
 export interface CurrentUser {
   account: AccountResponse | null;
   isLoading: boolean;
+  /** Profil impossible à lire (ex. trop de requêtes, plateforme injoignable) ; null sinon. */
+  loadingProblem: ProblemDetails | null;
+  reload: () => void;
   /**
    * Vrai si l'utilisateur a cette permission. L'interface s'en sert seulement pour masquer ce qui
    * est inutile : le serveur vérifie chaque appel lui-même (SEC-02).
@@ -19,6 +23,10 @@ export function useCurrentUser(): CurrentUser {
   return {
     account,
     isLoading: isAuthenticated && profile.isPending,
+    loadingProblem: isAuthenticated && profile.isError ? toProblem(profile.error) : null,
+    reload: () => {
+      void profile.refetch();
+    },
     hasPermission: (permission) => account?.permissions.includes(permission) ?? false,
   };
 }

@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -8,7 +9,7 @@ import {
   stubPlatform,
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
-import { renderAppAt } from "@/test/render";
+import { jsonResponse, renderAppAt } from "@/test/render";
 
 /**
  * Ce que l'interface montre selon la session et les permissions (SEC-02). Elle ne fait que masquer :
@@ -86,5 +87,31 @@ describe("accès aux écrans selon la session et les permissions", () => {
 
     expect(await screen.findByText("Accès réservé")).toBeInTheDocument();
     expect(screen.getByText(/audit:read/)).toBeInTheDocument();
+  });
+
+  it("explique un profil impossible à lire, et le relit sur demande, au lieu de charger sans fin", async () => {
+    // Défaut constaté sur la plateforme réelle : « Trop de requêtes » (429) sur /api/v1/me
+    // laissait l'écran protégé en chargement, sans message ni bouton
+    const account = fakeAccount({ permissions: TRADER_PERMISSIONS });
+    let isRateLimited = true;
+    stubPlatform({
+      ...sessionHandlers(account),
+      "GET /api/v1/me": () =>
+        isRateLimited
+          ? jsonResponse(429, {
+              status: 429,
+              code: "RATE_LIMITED",
+              detail: "Trop de requêtes : patientez un instant avant de réessayer.",
+            })
+          : jsonResponse(200, account),
+    });
+
+    renderAppAt("/markets");
+
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByText(/Trop de requêtes/)).toBeInTheDocument();
+    isRateLimited = false;
+    await userEvent.click(within(alert).getByRole("button", { name: "Réessayer" }));
+    expect(await screen.findByRole("heading", { level: 1, name: "Marchés" })).toBeInTheDocument();
   });
 });

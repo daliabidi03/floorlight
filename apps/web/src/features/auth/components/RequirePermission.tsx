@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { EmptyState } from "@/shared/ui/EmptyState";
+import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useCurrentUser } from "../hooks/useCurrentUser";
@@ -20,9 +21,22 @@ interface RequirePermissionProps {
  * appel non autorisé (403) : cette garde évite seulement d'afficher un écran inutilisable.
  */
 export function RequirePermission({ permission, title, children }: RequirePermissionProps) {
-  const { account, isLoading, hasPermission } = useCurrentUser();
+  const { account, isLoading, loadingProblem, reload, hasPermission } = useCurrentUser();
   if (permission === undefined) {
     return children;
+  }
+  if (loadingProblem !== null) {
+    return (
+      <div className="mx-auto flex max-w-3xl flex-col gap-6">
+        <h1 className="text-2xl">{title}</h1>
+        <ErrorState
+          title="Impossible de vérifier vos accès"
+          message={loadingProblem.detail}
+          correlationId={loadingProblem.correlationId}
+          onRetry={reload}
+        />
+      </div>
+    );
   }
   if (isLoading || account === null) {
     return (
