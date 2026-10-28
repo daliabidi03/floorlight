@@ -28,3 +28,10 @@ class RuleViolationError(ServiceError):
 class InstrumentNotFoundError(NotFoundError):
     def __init__(self, symbol: str) -> None:
         super().__init__("INSTRUMENT_NOT_FOUND", f"Aucun instrument ne porte le symbole {symbol}.")
+
+
+class ConflictError(ServiceError):
+    """La ressource a changé depuis sa lecture : relire, puis recommencer."""
+
+    status = 409
+    title = "Conflit"

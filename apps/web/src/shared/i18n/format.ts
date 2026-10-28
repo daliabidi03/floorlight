@@ -52,6 +52,15 @@ export function formatDateTime(value: Date | string, timeZone?: string): string 
   }).format(typeof value === "string" ? new Date(value) : value);
 }
 
+/** Date et heure à la seconde → « 02/03/2020 15:35:09 » (horloge du rejeu). */
+export function formatDateTimeSeconds(value: Date, timeZone?: string): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    dateStyle: "short",
+    timeStyle: "medium",
+    ...(timeZone === undefined ? {} : { timeZone }),
+  }).format(value);
+}
+
 /** Heure seule → « 14:05:09 » (horloge de séance). */
 export function formatTime(value: Date, timeZone?: string): string {
   return new Intl.DateTimeFormat(LOCALE, {

@@ -1,0 +1,95 @@
+package tn.esprit.floorlight.audit.application;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.floorlight.audit.domain.ExternalAuditEvents;
+import tn.esprit.floorlight.audit.domain.InternalCallers;
+import tn.esprit.floorlight.shared.AuditAction;
+import tn.esprit.floorlight.shared.AuditableAction;
+import tn.esprit.floorlight.shared.BusinessException;
+import tn.esprit.floorlight.shared.BusinessException.Kind;
+
+/**
+ * Actions d'audit des autres services (ADR-007 D12) : inscrites dans le même journal chaîné que
+ * celles de core-api, une seule fois chacune, sur une liste fermée d'actions autorisées.
+ */
+@Service
+public class ExternalAuditService {
+
+    /** Actions qu'un autre service peut inscrire ; les suivantes arrivent phase par phase. */
+    static final Set<AuditAction> EXTERNAL_ACTIONS = EnumSet.of(AuditAction.SIMULATION_SETTINGS_CHANGED);
+
+    private final InternalCallers internalCallers;
+    private final ExternalAuditEvents receivedEvents;
+    private final ApplicationEventPublisher events;
+    private final Clock clock;
+
+    ExternalAuditService(
+            InternalCallers internalCallers,
+            ExternalAuditEvents receivedEvents,
+            ApplicationEventPublisher events,
+            Clock clock) {
+        this.internalCallers = internalCallers;
+        this.receivedEvents = receivedEvents;
+        this.events = events;
+        this.clock = clock;
+    }
+
+    /** Action reçue d'un service ; {@code occurredAt} est l'instant de l'action chez lui. */
+    public record ExternalAuditEvent(
+            UUID eventId,
+            String service,
+            Instant occurredAt,
+            UUID actorId,
+            List<String> actorRoles,
+            String action,
+            String targetType,
+            String targetId,
+            Map<String, String> details) {}
+
+    /**
+     * Inscrit l'action au journal (dans la même transaction que la trace de sa réception) ; faux si
+     * elle avait déjà été reçue.
+     */
+    @Transactional
+    public boolean record(String presentedToken, ExternalAuditEvent event) {
+        if (!internalCallers.isTrusted(presentedToken)) {
+            throw new BusinessException(
+                    Kind.AUTHENTICATION_FAILED, "INTERNAL_CALLER_UNKNOWN", "Appelant interne inconnu.");
+        }
+        AuditAction action = allowedAction(event.action());
+        if (!receivedEvents.registerIfNew(event.eventId(), event.service(), clock.instant())) {
+            return false;
+        }
+        Map<String, String> details = new HashMap<>(event.details());
+        details.put("service", event.service());
+        details.put("occurredAt", event.occurredAt().toString());
+        events.publishEvent(new AuditableAction(
+                event.actorId(),
+                Set.copyOf(event.actorRoles()),
+                action,
+                event.targetType(),
+                event.targetId(),
+                details));
+        return true;
+    }
+
+    private static AuditAction allowedAction(String name) {
+        return EXTERNAL_ACTIONS.stream()
+                .filter(action -> action.name().equals(name))
+                .findFirst()
+                .orElseThrow(() -> new BusinessException(
+                        Kind.INVALID_REQUEST,
+                        "AUDIT_ACTION_NOT_ALLOWED",
+                        "Action d'audit non autorisée pour un autre service : " + name + "."));
+    }
+}

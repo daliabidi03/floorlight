@@ -24,6 +24,29 @@ SOURCE_OF_MODE = {
 }
 
 
+def iso_utc(moment: datetime) -> str:
+    """« 2026-10-27T14:00:00Z » : l'horodatage des messages publiés."""
+    return moment.isoformat().replace("+00:00", "Z")
+
+
+@dataclass(frozen=True, slots=True)
+class ReplayStatus:
+    """Horloge du mode Rejeu : où en est le passé rejoué (ADR-007 D11)."""
+
+    simulated_at: datetime
+    speed: int
+    start_date: date
+    is_finished: bool
+
+    def to_message(self) -> dict[str, object]:
+        return {
+            "simulatedAt": iso_utc(self.simulated_at),
+            "speed": self.speed,
+            "startDate": self.start_date.isoformat(),
+            "isFinished": self.is_finished,
+        }
+
+
 @dataclass(frozen=True, slots=True)
 class FeedStatus:
     """État du fil, publié régulièrement (battement de cœur) et à chaque changement de réglage."""
@@ -34,6 +57,7 @@ class FeedStatus:
     tick_interval_ms: int
     settings_version: int
     heartbeat_at: datetime
+    replay: ReplayStatus | None = None
 
     def to_message(self) -> dict[str, object]:
         return {
@@ -43,7 +67,8 @@ class FeedStatus:
             "isSessionScheduleEnforced": self.is_session_schedule_enforced,
             "tickIntervalMs": self.tick_interval_ms,
             "settingsVersion": self.settings_version,
-            "heartbeatAt": self.heartbeat_at.isoformat().replace("+00:00", "Z"),
+            "heartbeatAt": iso_utc(self.heartbeat_at),
+            "replay": None if self.replay is None else self.replay.to_message(),
         }
 
 

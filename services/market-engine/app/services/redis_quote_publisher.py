@@ -6,6 +6,7 @@ dernier prix connu après un redémarrage, et au fil de reprendre là où il s'�
 
 import json
 from collections.abc import Iterable, Sequence
+from datetime import datetime
 
 from redis.asyncio import Redis
 
@@ -39,6 +40,21 @@ class RedisQuotePublisher:
             pipeline.set(STATUS_KEY, message)
             pipeline.publish(STATUS_CHANNEL, message)
             await pipeline.execute()
+
+    async def replay_position(self, settings_version: int) -> datetime | None:
+        """Instant virtuel du rejeu en cours, s'il a été publié avec ces mêmes réglages.
+
+        Après un redémarrage du fil, le rejeu reprend là où il s'était arrêté ; après un
+        changement de réglages, il repart de la date choisie.
+        """
+        message = await self.redis.get(STATUS_KEY)
+        if message is None:
+            return None
+        status = json.loads(message)
+        replay = status.get("replay")
+        if status.get("settingsVersion") != settings_version or not isinstance(replay, dict):
+            return None
+        return datetime.fromisoformat(str(replay["simulatedAt"]))
 
     async def latest_quotes(self, symbols: Iterable[str]) -> dict[str, Quote]:
         """Dernières cotations publiées (avant un redémarrage du fil), par symbole."""

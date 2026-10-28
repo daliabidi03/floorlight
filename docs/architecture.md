@@ -176,8 +176,36 @@ sequenceDiagram
 - Au démarrage, core-api relit les clés `quote:latest:*` : Redis pub/sub ne garde pas les messages publiés.
 - Le navigateur charge d'abord la photo des dernières cotations (`GET /api/v1/quotes`), puis suit les mouvements par WebSocket.
 - Une connexion dont le jeton expire est fermée. L'interface se reconnecte 30 s avant, avec un jeton renouvelé.
-- Tranche 3 : `market-feed` agrège aussi les ticks en bougies (1 min, 5 min, 1 h, 1 jour) dans le schéma `market`.
+- Tranche 3 : `market-feed` agrège aussi les ticks en bougies (1 min, 5 min, 1 h, 1 jour) dans le schéma `market` (ADR-007 D8). En mode Rejeu historique, `market.status` porte en plus l'instant rejoué et la vitesse (ADR-007 D11).
 - Tranche 6 : si le fournisseur réel ne répond plus, ou si le quota est atteint, le fil repasse en mode Simulé et le signale dans `market.status`.
+
+### Changement de mode par l'administrateur, audité (tranche 3, ADR-007 D12)
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant B as Navigateur (administrateur)
+    participant G as Gateway
+    participant M as market-engine (API)
+    participant DB as PostgreSQL (schéma market)
+    participant F as market-feed (worker)
+    participant C as core-api (module audit)
+
+    B->>G: PUT /api/v1/market/engine-settings (mode, vitesse, date, version)
+    G->>M: jeton vérifié, routé vers market-engine
+    M->>M: permission simulation_settings:manage, règles (date dans l'historique…)
+    M->>DB: une transaction : réglages (version + 1) et action dans audit_outbox
+    M-->>B: 200 (ou 409 si les réglages ont changé entre-temps)
+    F->>DB: chaque seconde : version des réglages
+    F->>F: nouvelle version : arrête le fil en cours, démarre le fil du nouveau mode
+    F-->>B: (via Redis et core-api) market.status : badge et horloge du rejeu
+    F->>DB: toutes les 2 s : actions en attente
+    F->>C: POST /internal/v1/audit-events, X-Internal-Token (réseau Docker)
+    C->>C: jeton de service, action autorisée, événement jamais reçu ?
+    C->>C: ligne chaînée dans core.audit_logs (même transaction que la trace de réception)
+    C-->>F: 202 (ou 200 si déjà reçue)
+    F->>DB: action marquée livrée
+```
 
 ---
 

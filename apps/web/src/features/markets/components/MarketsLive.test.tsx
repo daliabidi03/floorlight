@@ -99,6 +99,34 @@ describe("Cotations en direct (UI-06)", () => {
     expect(within(clock).getByText("Rejeu")).toBeInTheDocument();
   });
 
+  it("en rejeu, l'horloge donne la date et l'heure du passé rejoué, et sa vitesse", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers(), ...quoteHandlers() });
+    renderAppAt("/dashboard");
+    const clock = await screen.findByRole("group", { name: "Horloge de séance" });
+    await within(clock).findByText("Simulé");
+
+    act(() => {
+      emitRealtime("/topic/market-status", {
+        mode: "HISTORICAL_REPLAY",
+        source: "HISTORICAL_REPLAY",
+        isSessionScheduleEnforced: true,
+        tickIntervalMs: 1000,
+        // Battement de cœur dans le futur : l'horloge rejouée ne peut pas encore avoir avancé
+        heartbeatAt: "2099-01-01T00:00:00Z",
+        replay: {
+          simulatedAt: "2020-03-02T14:35:00Z",
+          speed: 1000,
+          startDate: "2020-03-02",
+          isFinished: false,
+        },
+      });
+    });
+
+    // 14:35 UTC = 15:35 à Tunis (fuseau des préférences de test)
+    expect(within(clock).getByLabelText("Heure rejouée : 02/03/2020 15:35:00")).toBeInTheDocument();
+    expect(within(clock).getByText("×1000")).toBeInTheDocument();
+  });
+
   it("signale un fil des prix arrêté : les prix affichés sont figés", async () => {
     stubPlatform({
       ...sessionHandlers(TRADER),

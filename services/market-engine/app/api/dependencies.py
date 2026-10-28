@@ -15,6 +15,7 @@ from app.services.candle_service import CandleService
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.catalogue_service import CatalogueService
 from app.services.data_source_repository import DataSourceRepository
+from app.services.engine_settings_service import EngineSettingsService
 from app.services.market_status_service import MarketStatusService
 from app.services.simulation_repository import SimulationRepository
 
@@ -58,6 +59,26 @@ def get_market_status_service(
     return MarketStatusService(redis, SimulationRepository(engine))
 
 
+def get_market_clock(
+    status: Annotated[MarketStatusService, Depends(get_market_status_service)],
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+) -> Callable[[], datetime]:
+    """Heure des marchés : virtuelle en mode Rejeu (états des places au même instant que les
+    prix rejoués), réelle sinon."""
+
+    def market_time() -> datetime:
+        now = clock()
+        return status.current(now).market_time(now)
+
+    return market_time
+
+
+def get_engine_settings_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> EngineSettingsService:
+    return EngineSettingsService(engine)
+
+
 def get_candle_service(engine: Annotated[Engine, Depends(get_database_engine)]) -> CandleService:
     return CandleService(
         CandleRepository(engine),
@@ -73,3 +94,5 @@ Clock = Annotated[Callable[[], datetime], Depends(get_clock)]
 Catalogue = Annotated[CatalogueService, Depends(get_catalogue_service)]
 MarketStatus = Annotated[MarketStatusService, Depends(get_market_status_service)]
 Candles = Annotated[CandleService, Depends(get_candle_service)]
+EngineSettingsManager = Annotated[EngineSettingsService, Depends(get_engine_settings_service)]
+MarketClock = Annotated[Callable[[], datetime], Depends(get_market_clock)]

@@ -42,6 +42,8 @@ public class SecurityConfiguration {
             // Réseau Docker uniquement : jamais routé par le gateway (ADR-002 D2)
             "/internal/v1/auth/jwks",
             "/internal/v1/demo-accounts",
+            // Actions d'audit des autres services : jeton de service vérifié par le contrôleur
+            "/internal/v1/audit-events",
             "/actuator/**",
             "/v3/api-docs/**",
             "/swagger-ui/**",

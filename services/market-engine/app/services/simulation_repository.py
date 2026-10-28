@@ -62,6 +62,14 @@ class SimulationRepository:
             updated_at=row["updated_at"],
         )
 
+    def settings_version(self) -> int:
+        """Version des réglages : le fil la relit chaque seconde pour suivre un changement."""
+        with self.engine.connect() as connection:
+            version: int = connection.execute(
+                text("SELECT version FROM engine_settings WHERE id = 1")
+            ).scalar_one()
+        return version
+
     def model_parameters(self) -> dict[str, ModelParameters]:
         query = text("SELECT symbol, model, parameters FROM simulation_parameters")
         with self.engine.connect() as connection:

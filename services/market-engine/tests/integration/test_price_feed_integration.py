@@ -43,7 +43,12 @@ def test_every_instrument_moves_and_bonds_stay_close_to_their_reference(
     database_engine: Engine,
 ) -> None:
     feed = build_price_feed(
-        database_engine, {}, TUESDAY_SESSION, seed=11, session_hours_override=None
+        database_engine,
+        SimulationRepository(database_engine).engine_settings(),
+        {},
+        TUESDAY_SESSION,
+        seed=11,
+        session_hours_override=None,
     )
 
     quotes = {quote.symbol: quote for quote in feed.tick(TUESDAY_SESSION)}
@@ -111,6 +116,7 @@ def test_the_status_route_reports_a_stopped_feed_then_a_running_one(
         "isSessionScheduleEnforced": True,
         "tickIntervalMs": 1000,
         "heartbeatAt": "2026-10-27T13:59:58Z",
+        "replay": None,
     }
 
 

@@ -67,6 +67,8 @@ services:
       FIELD_ENCRYPTION_KEY: ${FIELD_ENCRYPTION_KEY:-}
       EMAIL_LOOKUP_KEY: ${EMAIL_LOOKUP_KEY:-}
       AUDIT_CHAIN_KEY: ${AUDIT_CHAIN_KEY:-}
+      # Jeton des appels internes : market-feed livre ses actions d'audit (ADR-007 D12)
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
       JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-}
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-}
       # E-mails de vérification, de réinitialisation et d'invitation, capturés par Mailpit
@@ -145,6 +147,9 @@ services:
       # « ignored » : marché ouvert 24 h/24 (CI, démonstration) ; vide : réglage de l'administrateur
       MARKET_SESSION_HOURS: ${MARKET_SESSION_HOURS:-}
       SIMULATION_SEED: ${SIMULATION_SEED:-}
+      # Livraison du journal d'audit à core-api (ADR-007 D12)
+      CORE_API_INTERNAL_URL: http://core-api:8081
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
     healthcheck:
       test: ["CMD", "python", "-m", "app.workers.feed_healthcheck"]
       interval: 10s

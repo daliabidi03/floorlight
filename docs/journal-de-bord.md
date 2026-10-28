@@ -50,7 +50,7 @@ Plan en 7 tranches verticales (ADR-007).
   - badge de mode (Simulé, Rejeu, Réel différé, Prix figés) mis à jour en direct.
 - **NFR-01 mesuré** dans le navigateur, sur la plateforme réelle : **14 à 28 ms** entre la génération d'un prix et son affichage, pour un objectif de moins de 1 000 ms (`e2e/realtime.spec.ts`).
 
-### En cours — tranche 3 : bougies, historique, rejeu, graphique
+### Fait — tranche 3 : bougies, historique, rejeu, graphique
 
 Étape **3a, historique réel** (faite et vérifiée) :
 
@@ -73,12 +73,24 @@ Plan en 7 tranches verticales (ADR-007).
 - thème clair, sombre et palette pour daltoniens appliqués en direct ;
 - vérifié sur la plateforme réelle (parcours, axe-core, console propre) et à 320 px.
 
-Reste : 3c mode Rejeu historique (×1 à ×1000) et écran minimal « Paramètres de simulation », audité.
+Étape **3c, mode Rejeu historique et paramètres de simulation** (faite et vérifiée, ADR-007 D11 et D12) :
+
+- **Rejeu historique** de ×1 à ×1000 : horloge virtuelle (F-MKT-16), chemin de chaque journée contraint par ses prix réels (F-MKT-15) ; aucune anticipation (clôture de la veille avant la séance, clôture réelle publiée, graphique sans journées à venir) ; reprise après redémarrage.
+- **Écran « Paramètres de simulation »** (ADM-06, première version) :
+  - mode des données, date de départ (dans l'historique de tous les instruments) et vitesse ;
+  - contrôle des conflits (409) ;
+  - le fil des prix bascule dans la seconde, et l'horloge de la barre du haut affiche l'heure rejouée.
+- **Audit des services Python** : boîte d'envoi écrite dans la transaction du changement, livrée par le worker à `POST /internal/v1/audit-events` (jeton de service `INTERNAL_API_TOKEN`, liste fermée d'actions, déduplication).
+- **Vérifié sur la plateforme réelle** (`e2e/simulation-settings.spec.ts`) : passage en rejeu à ×1000, horloge au 02/01/2007 et prix de 2007, retour au mode Simulé, deux lignes « Paramètres de simulation modifiés » dans le journal chaîné ; axe-core ; console propre. 41 parcours réels verts, deux fois.
 
 ### Problèmes rencontrés et corrigés (chacun couvert par un test)
 
 | Problème | Cause | Correction |
 |---|---|---|
+| Bougies : la fin d'une bougie terminée entre deux enregistrements était perdue (jusqu'à 5 s en direct, une bougie entière en rejeu rapide ; défaut de l'étape 3a) | l'agrégateur remplaçait la bougie en cours sans garder ses mises à jour non enregistrées | bougies terminées gardées jusqu'à leur enregistrement (`TestAggregator::test_a_candle_finished_before_its_save_is_still_saved`, écrit avant la correction) |
+| Après une coupure réseau ou un rechargement pendant le renouvellement de session, retour forcé à la connexion (défaut de la Phase 2) | une requête sans réponse effaçait l'indice de session : le chargement suivant ne redemandait plus la session | seul un refus du serveur efface l'indice ; sans réponse, la session est suspendue en mémoire (`session.test.ts`, écrit avant la correction) |
+| Contrat OpenAPI : une erreur métier 422 déclarée n'apparaissait pas (le client généré ne la connaissait pas) | le nettoyage retirait toute réponse 422, pas seulement celle ajoutée d'office par FastAPI | seule la 422 `HTTPValidationError` est retirée (`test_openapi_contract.py`) |
+| Rejeu (pendant la construction) : clôture d'une journée jamais atteinte à grande vitesse ; dernier prix au départ pris sur la date UTC (biais d'anticipation) ; journée antérieure au départ rejouée à moitié | pas de plusieurs minutes entre deux ticks ; date UTC au lieu de la journée de bourse locale ; départ à minuit UTC | cotation de clôture publiée ; journée de bourse locale ; départ au début de la première journée de bourse, journées d'avant le départ jamais rejouées (`test_replay_feed.py`) |
 | Connexion : erreur 500 quand deux connexions au même compte arrivent en même temps (révélé par deux parcours réels en parallèle ; défaut de la Phase 2) | conflit de version (verrou optimiste) sur la ligne du compte, mise à jour par chaque connexion ; deux échecs simultanés n'étaient pas comptés tous les deux | ligne du compte réservée pendant la connexion (`SELECT … FOR UPDATE`) : les connexions passent l'une après l'autre, chaque échec compte. Test qui reproduisait le défaut : `ConcurrentLoginIntegrationTest` (4 connexions simultanées) |
 | Graphique : l'axe des volumes au format des prix (« 4 000 000,00 ») | le format global de la bibliothèque s'impose à toutes les séries | format porté par chaque série (`PriceChart.tsx`) ; vérifié sur capture |
 | Historique réel : la clôture de la veille du téléchargement n'était pas reconstruite | la journée en cours était écartée avant la correction des devises, alors que son ouverture sert à la reconstruire | correction d'abord, journée en cours écartée ensuite (`test_history_import_integration.py`) |
@@ -110,6 +122,7 @@ Reste : 3c mode Rejeu historique (×1 à ×1000) et écran minimal « Paramètre
 | 3 | Titre de `docs/01` et chemin des captures de REF-01 | sur demande uniquement |
 | 4 | Images Docker orphelines `floorlight/*:dev` · ancien dépôt `MedAlli26/floorlight` | utilisateur |
 | 5 | Date de soutenance inconnue | recaler `docs/planning.md` |
+| 6 | Deux rechargements de page à moins de 50 ms ferment la session : le second présente l'ancien jeton de rafraîchissement, et la rotation stricte y voit une réutilisation (ADR-005 §1). Constaté par un parcours qui rechargeait trop tôt (corrigé dans le test). | décision : garder la rotation stricte, ou accepter l'ancien jeton pendant quelques secondes (fenêtre de grâce, ADR à écrire) |
 
 Le problème n° 7 de la Phase 2 (barre du haut à 320 px) est **réglé**.
 

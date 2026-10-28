@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   formatDate,
   formatDateTime,
+  formatDateTimeSeconds,
   formatMoney,
   formatNumber,
   formatPercent,
@@ -48,5 +49,14 @@ describe("formatage fr-FR", () => {
   it("formate un taux sans signe, avec deux décimales", () => {
     expect(normalizeSpaces(formatRate("0.0425"))).toBe("4,25 %");
     expect(normalizeSpaces(formatRate(0.03))).toBe("3,00 %");
+  });
+});
+
+describe("formatDateTimeSeconds", () => {
+  it("donne la date et l'heure à la seconde dans le fuseau choisi", () => {
+    // 14:35:09 UTC = 15:35:09 à Tunis (UTC+1)
+    expect(formatDateTimeSeconds(new Date("2020-03-02T14:35:09Z"), "Africa/Tunis")).toBe(
+      "02/03/2020 15:35:09",
+    );
   });
 });

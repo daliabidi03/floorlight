@@ -7,7 +7,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query
 
-from app.api.dependencies import Catalogue, Clock
+from app.api.dependencies import Catalogue, MarketClock
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.domain.instrument import SYMBOL_PATTERN, AssetClass
@@ -37,7 +37,7 @@ SymbolPath = Annotated[str, Path(pattern=SYMBOL_PATTERN.pattern, description="Sy
     summary="Places de cotation, leurs horaires et leur état maintenant",
     response_model=list[MarketResponse],
 )
-def list_markets(catalogue: Catalogue, clock: Clock) -> list[MarketResponse]:
+def list_markets(catalogue: Catalogue, clock: MarketClock) -> list[MarketResponse]:
     return [to_market_response(view) for view in catalogue.describe_markets(clock())]
 
 
@@ -65,5 +65,7 @@ def list_instruments(
     response_model=InstrumentDetail,
     responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
 )
-def get_instrument(symbol: SymbolPath, catalogue: Catalogue, clock: Clock) -> InstrumentDetail:
+def get_instrument(
+    symbol: SymbolPath, catalogue: Catalogue, clock: MarketClock
+) -> InstrumentDetail:
     return to_instrument_detail(catalogue.get_instrument(symbol, clock()))

@@ -110,8 +110,12 @@ class CandleRepository:
         series: Sequence[CandleSeries],
         limit: int,
         since: datetime | None = None,
+        before: datetime | None = None,
     ) -> list[StoredCandle]:
-        """Les `limit` bougies les plus récentes des séries demandées, triées dans le temps."""
+        """Les `limit` bougies les plus récentes des séries demandées, triées dans le temps.
+
+        `before` exclut les bougies à partir de cet instant (le rejeu ne montre pas l'avenir).
+        """
         query = text(
             """
             SELECT open_time, open, high, low, close, volume, series, source
@@ -121,6 +125,7 @@ class CandleRepository:
                   AND timeframe = :timeframe
                   AND series = ANY(:series)
                   AND (CAST(:since AS timestamptz) IS NULL OR open_time >= :since)
+                  AND (CAST(:before AS timestamptz) IS NULL OR open_time < :before)
                 ORDER BY open_time DESC
                 LIMIT :limit
             ) AS latest
@@ -132,6 +137,7 @@ class CandleRepository:
             "timeframe": timeframe.value,
             "series": [item.value for item in series],
             "since": since,
+            "before": before,
             "limit": limit,
         }
         with self.engine.connect() as connection:
@@ -166,6 +172,38 @@ class CandleRepository:
         with self.engine.connect() as connection:
             rows = connection.execute(query).mappings().all()
         return {row["symbol"]: HistoryRange(**row) for row in rows}
+
+    def daily_history_since(self, first_day: date) -> dict[str, dict[date, Candle]]:
+        """Bougies journalières de l'historique à partir de `first_day`, par symbole et par jour."""
+        query = text(
+            """
+            SELECT symbol, open_time, open, high, low, close, volume
+            FROM candles
+            WHERE timeframe = 'D1' AND series = 'HISTORICAL' AND open_time >= :first_day
+            ORDER BY symbol, open_time
+            """
+        )
+        history: dict[str, dict[date, Candle]] = {}
+        with self.engine.connect() as connection:
+            for row in connection.execute(query, {"first_day": first_day}).mappings():
+                candle = Candle(
+                    open_time=row["open_time"],
+                    open=Decimal(row["open"]).normalize(),
+                    high=Decimal(row["high"]).normalize(),
+                    low=Decimal(row["low"]).normalize(),
+                    close=Decimal(row["close"]).normalize(),
+                    volume=row["volume"],
+                )
+                history.setdefault(row["symbol"], {})[candle.open_time.date()] = candle
+        return history
+
+    def purge_series(self, series: CandleSeries) -> int:
+        """Supprime toute une série (un nouveau rejeu repart d'une série REPLAY vide)."""
+        with self.engine.begin() as connection:
+            result = connection.execute(
+                text("DELETE FROM candles WHERE series = :series"), {"series": series.value}
+            )
+        return result.rowcount
 
     def last_live_closes(self) -> dict[str, Decimal]:
         """Dernière clôture LIVE de chaque instrument (reprise du mode Simulé après un rejeu)."""

@@ -15,7 +15,7 @@ La phase est construite en **7 tranches verticales** (règle d'or 14). Chaque tr
 |---|---|---|
 | 1 | Instruments, places de cotation, horaires, écran Marchés, recherche Ctrl+K | ✅ |
 | 2 | Prix en temps réel : modèles, Redis, core-api, WebSocket authentifié | ✅ |
-| 3 | Bougies, historique, Rejeu, Fiche actif avec graphique | en cours (bougies, historique et graphique faits ; Rejeu à faire) |
+| 3 | Bougies, historique, Rejeu, Fiche actif avec graphique, mode des données audité | ✅ |
 | 4 | Analyse technique | à faire |
 | 5 | Fondamentaux, actualités, macroéconomie | à faire |
 | 6 | Mode Réel différé | à faire |
@@ -323,6 +323,54 @@ Précise ADR-002 D4.
 
 **Option écartée.** Apache ECharts pour les prix : moins adapté aux longues séries financières (défilement, échelle des prix) ; il reste prévu pour l'analytique (ADR-001).
 
+## D11 — Mode Rejeu historique (tranche 3)
+
+**Contexte.** CLAUDE.md §5 : « rejoue des données réelles à vitesse réglable (×1 à ×1000) ». L'historique est journalier (D9) ; un rejeu doit pourtant bouger seconde après seconde, sans jamais montrer l'avenir.
+
+**Choix.**
+
+- **Horloge virtuelle** (F-MKT-16) :
+  - elle part du début de la première journée de bourse de la date choisie (le Forex commence la sienne la veille à 17:00 à New York) ;
+  - elle avance de `vitesse` secondes par seconde réelle ;
+  - quand toutes les places sont fermées, elle saute à la prochaine ouverture (un week-end ne dure pas deux jours à ×1) ;
+  - elle s'arrête à la fin de l'historique.
+
+  Le fil publie l'instant rejoué dans son état (`replay.simulatedAt`). Core-api le relaie et l'interface le prolonge à la vitesse du rejeu entre deux battements de cœur. L'horloge de la barre du haut affiche ainsi la date et l'heure rejouées, et l'état des places suit l'heure virtuelle.
+- **Prix dans la journée** (F-MKT-15) : un chemin passe par l'ouverture, le plus haut, le plus bas et la clôture réels (pont brownien, graine par instrument et par jour). L'avancement dans la journée est la part du temps de séance écoulé ; marché ouvert 24 h/24, la part de la journée.
+- **Aucune anticipation** :
+  - avant la séance, le dernier prix est la clôture de la veille (jamais l'ouverture à venir) ;
+  - une séance finie entre deux pas publie sa clôture réelle ;
+  - les journées d'avant le départ restent de l'historique ;
+  - le graphique journalier montre l'historique jusqu'à la date de départ, puis les journées déjà rejouées (série `REPLAY`), jamais les journées réelles qui suivent.
+- **Reprise** : après un redémarrage du fil, un rejeu aux mêmes réglages reprend à l'instant publié ; un nouveau rejeu repart d'une série `REPLAY` vide.
+- **Retour au mode Simulé** : il repart de ses propres derniers prix (dernières cotations simulées, sinon dernières bougies `LIVE`), jamais d'un prix du passé rejoué.
+
+**Option écartée.** Télécharger des données intrajournalières réelles : gratuites sur quelques semaines seulement, et sous licence restrictive. Le chemin reconstruit est signalé « Rejeu » et documenté (F-MKT-15).
+
+## D12 — Réglages du moteur et journal d'audit des services Python (tranche 3)
+
+**Contexte.** ADM-06 et SEC-07 : chaque action d'administration est inscrite au journal d'audit chaîné, qui vit dans core-api (ADR-005 §5). Le changement de mode se fait dans market-engine, qui possède ses réglages (une base par service, ADR-002).
+
+**Choix.**
+
+- **`GET` et `PUT /api/v1/market/engine-settings`**, permission `simulation_settings:manage` :
+  - mode, vitesse (1 à 1000) et date de départ, que l'historique de tous les instruments doit couvrir ;
+  - contrôle de version : un changement sur des réglages périmés répond 409 ;
+  - erreurs métier en 422 (mode Réel différé pas encore disponible, date hors de l'historique).
+
+  Le fil relit la version chaque seconde et bascule de mode dans la seconde.
+- **Boîte d'envoi (outbox)** : l'action d'audit est écrite dans `market.audit_outbox`, dans la **même transaction** que le changement. Le worker `market-feed` la livre toutes les 2 s à `POST /internal/v1/audit-events` de core-api. Livraison au moins une fois : core-api retient l'identifiant de chaque événement (`core.audit_external_events`) et n'inscrit jamais deux fois la même action.
+- **Sécurité de la route interne** :
+  - jamais routée par le gateway (ADR-002 D2) ;
+  - l'appelant présente le jeton de service `INTERNAL_API_TOKEN` (ADR-002 D10), généré par `task env`, comparé en temps constant ;
+  - liste fermée des actions qu'un autre service peut inscrire (aujourd'hui `SIMULATION_SETTINGS_CHANGED`) : un service ne peut pas écrire, par exemple, un changement de rôles.
+- **Ligne du journal** : acteur et rôles (lus dans le jeton de l'administrateur), cible `ENGINE_SETTINGS`, détails « avant → après », service d'origine, instant de l'action, correlation-id de la requête d'origine (NFR-05).
+
+**Options écartées.**
+
+- Appel synchrone à core-api pendant le changement : une panne de core-api bloquerait l'administration du moteur, ou laisserait un changement sans trace.
+- Un journal d'audit par service : il y aurait plusieurs chaînes à vérifier, alors que SEC-07 demande un journal unique, consultable et vérifiable.
+
 ---
 
 ## Conséquences
@@ -330,4 +378,5 @@ Précise ADR-002 D4.
 - Le moteur de marché lit désormais sa base. Ses tests d'intégration utilisent un vrai PostgreSQL (Testcontainers), avec le même rôle et les mêmes migrations qu'en production.
 - Un instrument n'est jamais créé à la main en base : on l'ajoute par une migration, puis par l'administration en tranche 7.
 - Le broker STOMP reste en mémoire dans core-api (ADR-002 D12). Démarrer plusieurs core-api demanderait un relais (RabbitMQ), hors périmètre.
-- Le mode Simulé ne connaît pas les jours fériés (D2) : le fil continue un 25 décembre.
+- Le mode Simulé ne connaît pas les jours fériés (D2) : le fil continue un 25 décembre. Le Rejeu, lui, suit l'historique réel : un jour sans cotation ne bouge pas.
+- Les autres services Python (ai-service, risk-lab) inscriront leurs actions d'administration par la même boîte d'envoi (D12) ; la logique de livraison sera alors partagée dans une bibliothèque commune.

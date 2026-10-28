@@ -27,7 +27,8 @@ public enum AuditAction {
     USER_UNLOCKED("Compte déverrouillé"),
     TOTP_RESET_BY_ADMIN("Double authentification réinitialisée par un administrateur"),
     ACCESS_DENIED("Accès refusé"),
-    AUDIT_VERIFIED("Intégrité du journal vérifiée");
+    AUDIT_VERIFIED("Intégrité du journal vérifiée"),
+    SIMULATION_SETTINGS_CHANGED("Paramètres de simulation modifiés");
 
     private final String label;
 

@@ -41,8 +41,21 @@ class Settings(BaseSettings):
     )
     # Graine du hasard de la simulation : fixée, deux lancements donnent les mêmes prix.
     simulation_seed: int | None = Field(default=None, alias="SIMULATION_SEED")
+    # Livraison du journal d'audit à core-api (ADR-007 D12) : adresse interne et jeton de service
+    # (ADR-002 D10), généré par « task env ». Sans jeton, les actions attendent dans la boîte
+    # d'envoi : rien n'est perdu.
+    core_api_internal_url: str = Field(
+        default="http://core-api:8081", alias="CORE_API_INTERNAL_URL"
+    )
+    internal_api_token: str | None = Field(default=None, alias="INTERNAL_API_TOKEN")
 
-    @field_validator("market_session_hours", "simulation_seed", "redis_password", mode="before")
+    @field_validator(
+        "market_session_hours",
+        "simulation_seed",
+        "redis_password",
+        "internal_api_token",
+        mode="before",
+    )
     @classmethod
     def empty_means_unset(cls, value: object) -> object:
         """Une variable vide dans docker-compose (« ${X:-} ») vaut « non renseignée »."""

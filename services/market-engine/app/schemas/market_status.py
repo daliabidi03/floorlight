@@ -1,6 +1,6 @@
 """Schéma de `GET /status` : mode du moteur de marché et état du fil des prix."""
 
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import Field
 
@@ -8,6 +8,13 @@ from app.domain.engine_settings import MarketMode
 from app.domain.quote import DataSource
 from app.schemas.catalogue import CamelModel
 from app.services.market_status_service import MarketStatusView
+
+
+class ReplayClockResponse(CamelModel):
+    simulated_at: datetime = Field(description="Instant du passé rejoué, au dernier battement")
+    speed: int = Field(description="Secondes rejouées par seconde réelle", examples=[60])
+    start_date: date = Field(description="Date de départ du rejeu")
+    is_finished: bool = Field(description="Le rejeu a atteint la fin de l'historique")
 
 
 class MarketStatusResponse(CamelModel):
@@ -21,6 +28,9 @@ class MarketStatusResponse(CamelModel):
         description="Intervalle entre deux mouvements de prix", examples=[1000]
     )
     heartbeat_at: datetime | None = Field(description="Dernier signe de vie du fil (UTC)")
+    replay: ReplayClockResponse | None = Field(
+        default=None, description="Horloge du rejeu (mode Rejeu historique seulement)"
+    )
 
 
 def to_market_status_response(view: MarketStatusView) -> MarketStatusResponse:
@@ -31,4 +41,12 @@ def to_market_status_response(view: MarketStatusView) -> MarketStatusResponse:
         is_session_schedule_enforced=view.is_session_schedule_enforced,
         tick_interval_ms=view.tick_interval_ms,
         heartbeat_at=view.heartbeat_at,
+        replay=None
+        if view.replay is None
+        else ReplayClockResponse(
+            simulated_at=view.replay.simulated_at,
+            speed=view.replay.speed,
+            start_date=view.replay.start_date,
+            is_finished=view.replay.is_finished,
+        ),
     )

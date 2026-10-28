@@ -2,7 +2,7 @@
 
 import json
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 from redis import Redis
 from redis.exceptions import RedisError
@@ -15,6 +15,16 @@ from app.services.simulation_repository import SimulationRepository
 
 
 @dataclass(frozen=True, slots=True)
+class ReplayClockView:
+    """Horloge du rejeu publiée par le fil : instant virtuel au dernier battement de cœur."""
+
+    simulated_at: datetime
+    speed: int
+    start_date: date
+    is_finished: bool
+
+
+@dataclass(frozen=True, slots=True)
 class MarketStatusView:
     mode: MarketMode
     source: DataSource
@@ -22,6 +32,17 @@ class MarketStatusView:
     is_session_schedule_enforced: bool
     tick_interval_ms: int
     heartbeat_at: datetime | None
+    replay: ReplayClockView | None = None
+
+    def market_time(self, now: datetime) -> datetime:
+        """Heure des marchés : l'instant virtuel en rejeu (prolongé depuis le dernier battement
+        de cœur, à la vitesse du rejeu), sinon l'heure réelle."""
+        if self.replay is None or self.heartbeat_at is None or not self.is_feed_running:
+            return now
+        if self.replay.is_finished:
+            return self.replay.simulated_at
+        elapsed = (now - self.heartbeat_at).total_seconds()
+        return self.replay.simulated_at + timedelta(seconds=elapsed * self.replay.speed)
 
 
 class MarketStatusService:
@@ -42,6 +63,7 @@ class MarketStatusService:
                 is_session_schedule_enforced=bool(published["isSessionScheduleEnforced"]),
                 tick_interval_ms=int(str(published["tickIntervalMs"])),
                 heartbeat_at=heartbeat_at,
+                replay=_replay_clock(published.get("replay")),
             )
         settings = self.repository.engine_settings()
         return MarketStatusView(
@@ -62,3 +84,14 @@ class MarketStatusService:
             return None
         status: dict[str, object] = json.loads(message)
         return status
+
+
+def _replay_clock(published: object) -> ReplayClockView | None:
+    if not isinstance(published, dict):
+        return None
+    return ReplayClockView(
+        simulated_at=datetime.fromisoformat(str(published["simulatedAt"])),
+        speed=int(str(published["speed"])),
+        start_date=date.fromisoformat(str(published["startDate"])),
+        is_finished=bool(published["isFinished"]),
+    )

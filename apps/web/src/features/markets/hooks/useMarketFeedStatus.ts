@@ -15,6 +15,8 @@ interface StatusMessage {
   isSessionScheduleEnforced: boolean;
   tickIntervalMs: number;
   heartbeatAt: string;
+  /** Horloge du rejeu (mode Rejeu historique), null sinon */
+  replay?: MarketStatusResponse["replay"];
 }
 
 function parseStatusMessage(body: string): StatusMessage | null {

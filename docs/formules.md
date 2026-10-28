@@ -73,6 +73,8 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-MKT-12 | Historique synthétique à rebours | ANA-03 | `synthetic_history.py::daily_closes_backward`, `candles_from_closes`, `factor_paths_backward` | `test_synthetic_history.py` | ✅ |
 | F-MKT-13 | Corrélations estimées sur l'historique | ANA-03, ADM-06 | `correlation_estimate.py::log_returns`, `daily_changes`, `estimate_correlation` | `test_correlation_estimate.py` | ✅ |
 | F-MKT-14 | Correction des erreurs de l'historique des devises | ANA-03 | `history_cleaning.py::clean_currency_history` | `test_history_cleaning.py` | ✅ |
+| F-MKT-15 | Rejeu : chemin d'une journée contraint par ses prix réels | ANA-03, ADM-06 | `replay.py::intraday_path`, `price_at`, `extremes_in_order` | `test_replay.py` | ✅ |
+| F-MKT-16 | Rejeu : horloge virtuelle et avancement dans la journée | ANA-03, ADM-06 | `replay.py::ReplayClock`, `day_progress`, `next_opening`, `session_close` ; `replay_feed_builder.py::replay_start` | `test_replay.py`, `test_replay_feed.py` | ✅ |
 
 ---
 
@@ -280,6 +282,38 @@ Modèles du mode Simulé (ADR-007 D5). Les tirages aléatoires sont des paramèt
 - **Exemple calculé à la main :** EUR/USD 05/12/2008 : 1,2717 ; 08/12 : 1,4918 ; 09/12 : 1,29261. $1{,}4918 / 1{,}2717 - 1 = +17{,}3\,\%$ et $1{,}4918 / 1{,}29261 - 1 = +15{,}4\,\%$ (> 10 %), $1{,}29261 / 1{,}2717 - 1 = +1{,}6\,\%$ (< 3 %) → le 08/12 est **retiré**. EUR/GBP 17/03/2008 : $L$ = 0,0066 < 0,65 × 0,78 = 0,507 → $L$ = **0,78**.
 - **Implémentation :** `market-engine/app/domain/history_cleaning.py`
 - **Test :** `test_history_cleaning.py`
+
+### F-MKT-15 — Rejeu : chemin d'une journée contraint par ses prix réels
+
+- **Exigences :** ANA-03, ADM-06 (mode Rejeu historique, CLAUDE.md §5).
+- **Définition :** pour une journée réelle $(O, H, L, C)$, un chemin de $N = 390$ prix (une minute de séance à New York) :
+  1. ordre des extrêmes : journée haussière ($C \ge O$) → le plus bas d'abord ; baissière → le plus haut d'abord ;
+  2. instants des extrêmes : $t_1 \sim \mathcal{U}(0{,}15 ; 0{,}45)$ et $t_2 \sim \mathcal{U}(0{,}55 ; 0{,}85)$ (part de la journée) ;
+  3. entre deux points imposés $(a \to b)$ sur $n$ pas, un **pont brownien** : $B_k = a + (b-a)\frac{k}{n} + W_k - \frac{k}{n} W_n$, avec $W$ une marche gaussienne d'écart-type $0{,}15\,(H-L)/\sqrt{N}$ par pas ;
+  4. rognage dans $[L, H]$ : le chemin ne sort jamais de la journée réelle.
+
+  Prix à l'avancement $p \in [0, 1]$ : interpolation linéaire entre les deux points voisins de la position $p\,(N-1)$.
+- **Hypothèses et limites :** seuls $O$, $H$, $L$, $C$ sont réels ; le chemin entre eux est reconstruit (badge « Rejeu »). Même graine pour un instrument et un jour : un rejeu se répète à l'identique. Prix négatifs acceptés (pétrole, 20/04/2020).
+- **Exemple calculé à la main :** chemin $[10, 20, 30]$ ; avancement 0,25 → position $0{,}25 \times 2 = 0{,}5$ → $10 + 0{,}5 \times (20 - 10) = $ **15**. Journée $O = 100$, $H = 105$, $L = 98$, $C = 104$ (haussière) : premier prix **100**, dernier **104**, maximum **105**, minimum **98**, le plus bas avant le plus haut.
+- **Implémentation :** `market-engine/app/domain/replay.py`
+- **Test :** `test_replay.py`
+
+### F-MKT-16 — Rejeu : horloge virtuelle et avancement dans la journée
+
+- **Exigences :** ANA-03, ADM-06 (vitesse ×1 à ×1000).
+- **Définition :**
+  - instant rejoué : $t_v = t_{v,0} + s \cdot (t_r - t_{r,0})$, avec $s$ la vitesse ; quand toutes les places sont fermées, $t_v$ saute à la prochaine ouverture et l'horloge repart de là ;
+  - départ : $t_{v,0} = \min_{\text{places}} \text{début de la journée de bourse de la date choisie}$ ;
+  - avancement de la journée $d$ : $p = \dfrac{\text{secondes de séance entre le début de } d \text{ et } t_v}{\text{secondes de séance de } d}$ ; marché ouvert 24 h/24 : part de la journée écoulée ;
+  - volume à l'avancement $p$ : $V_d \cdot p$ (arrondi) ;
+  - dans l'interface, entre deux battements de cœur : $t_v + s \cdot (\text{maintenant} - \text{battement})$.
+- **Exemple calculé à la main :**
+  - 10 s réelles à ×60 → **10 minutes** rejouées ;
+  - NYSE, mardi 27/10/2026, séance de 13:30 à 20:00 UTC (6 h 30) ; à 16:45 UTC, 3 h 15 sont écoulées → $p$ = **0,5**, volume 13 000 000 × 0,5 = **6 500 000** ;
+  - samedi 07/03/2020 12:00 UTC → saut au dimanche 08/03, 17:00 à New York (passage à l'heure d'été ce jour-là, UTC-4) = **21:00 UTC** ;
+  - départ le 26/10/2026 : le Forex commence sa journée la veille à 17:00 à New York (heure d'été) → **25/10/2026 21:00 UTC**.
+- **Implémentation :** `market-engine/app/domain/replay.py`, `services/replay_feed.py`, `services/replay_feed_builder.py::replay_start` ; interface : `features/markets/utils/replay-clock.ts`
+- **Test :** `test_replay.py`, `test_replay_feed.py`, `replay-clock.test.ts`
 
 ## Trading (F-TRD)
 

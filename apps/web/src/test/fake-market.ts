@@ -3,6 +3,8 @@ import type {
   CandleResponse,
   CandlesResponse,
   DataSourceResponse,
+  EngineSettingsResponse,
+  EngineSettingsUpdate,
   InstrumentDetail,
   InstrumentSummary,
   MarketResponse,
@@ -10,7 +12,7 @@ import type {
   Timeframe,
 } from "@/shared/lib/api/generated/market-engine";
 
-import type { FakeHandler } from "./fake-api";
+import { type FakeHandler, sentJson } from "./fake-api";
 import { jsonResponse } from "./render";
 
 /**
@@ -158,6 +160,7 @@ export function fakeMarketStatus(
     isSessionScheduleEnforced: true,
     tickIntervalMs: 1000,
     heartbeatAt: "2026-10-27T14:00:00Z",
+    replay: null,
     ...overrides,
   };
 }
@@ -273,6 +276,52 @@ export function candleHandlers(
         sources: [YAHOO_SOURCE, SIMULATED_SOURCE].filter((source) => codes.has(source.code)),
       };
       return jsonResponse(200, response);
+    },
+  };
+}
+
+export function fakeEngineSettings(
+  overrides: Partial<EngineSettingsResponse> = {},
+): EngineSettingsResponse {
+  return {
+    mode: "SIMULATED",
+    availableModes: ["SIMULATED", "HISTORICAL_REPLAY"],
+    replaySpeed: 60,
+    replayStartDate: null,
+    replayAvailableFrom: "2007-01-03",
+    replayAvailableTo: "2026-10-26",
+    tickIntervalMs: 1000,
+    isSessionScheduleEnforced: true,
+    version: 4,
+    updatedAt: "2026-10-27T22:00:00Z",
+    ...overrides,
+  };
+}
+
+/**
+ * Réglages du moteur (ADM-06) : la lecture rend `settings` ; une modification est passée à
+ * `onUpdate`, qui choisit la réponse (par défaut, les réglages modifiés, version suivante).
+ */
+export function engineSettingsHandlers(
+  settings: EngineSettingsResponse = fakeEngineSettings(),
+  onUpdate?: (body: EngineSettingsUpdate) => Response,
+): Record<string, FakeHandler> {
+  let current = settings;
+  return {
+    "GET /api/v1/market/engine-settings": () => jsonResponse(200, current),
+    "PUT /api/v1/market/engine-settings": (init) => {
+      const body = sentJson(init) as EngineSettingsUpdate;
+      if (onUpdate !== undefined) {
+        return onUpdate(body);
+      }
+      current = {
+        ...current,
+        mode: body.mode,
+        replaySpeed: body.replaySpeed,
+        replayStartDate: body.replayStartDate ?? null,
+        version: current.version + 1,
+      };
+      return jsonResponse(200, current);
     },
   };
 }

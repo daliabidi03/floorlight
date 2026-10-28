@@ -55,6 +55,7 @@
 | `dashboard_layouts` | identity | disposition des widgets par utilisateur | UI-02 |
 | `platform_settings` | admin | paramètres globaux (seuils, activation de l'assistant EXT-09…) | ADM-06 |
 | `audit_logs` | audit | journal en ajout seul (trigger), chaîné par HMAC-SHA256 (V4) | SEC-07, EXT-07 |
+| `audit_external_events` | audit | identifiants des actions reçues des autres services : chacune n'est inscrite qu'une fois (V5, ADR-007 D12) | SEC-07 |
 | `event_publication` | (Spring Modulith) | registre des événements publiés (outbox) | ADR-002 D6 |
 
 ```mermaid
@@ -481,7 +482,8 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `candles` | bougies M1, M5, H1, D1 par série (LIVE, HISTORICAL, REPLAY) ; W1 et MN1 calculées à partir de D1 (ADR-007 D8) | UI-07, ANA-03 |
 | `fundamentals` | données fondamentales par instrument, source et date | ANA-02 |
 | `yield_curves` | paramètres Nelson-Siegel par date : courbe de départ, puis historique réel importé (τ commun par devise, ADR-007 D9) | ANA-03, EXT-06, RSK-02 |
-| `engine_settings` | mode actif, vitesse du rejeu | ADM-06 |
+| `engine_settings` | mode actif, vitesse et date de départ du rejeu, version (contrôle des conflits), auteur du dernier changement | ADM-06 |
+| `audit_outbox` | actions d'administration en attente de livraison au journal chaîné de core-api, écrites dans la transaction du changement (0005, ADR-007 D12) | ADM-06, SEC-07 |
 | `simulation_parameters` · `curve_parameters` · `correlation_matrices` | modèle et paramètres de chaque instrument (GBM, Merton, retour à la moyenne, courbe) ; dynamique de Vasicek des courbes ; matrice de corrélation estimée (tranche 3) | ADM-06 |
 | `execution_parameters` | spread, frais, slippage, liquidité — versionnés | TRD-02, ADR-002 D7 |
 | `market_scenarios` | krach, hausse des taux, bulle, flash crash, crise de liquidité, rejeu de crise | FOR-05, ADM-10, EXT-01 |
@@ -592,6 +594,20 @@ erDiagram
         float level_volatility
         float slope_volatility
         float curvature_volatility
+    }
+    audit_outbox {
+        uuid id PK "identifiant de l'événement (déduplication chez core-api)"
+        timestamptz occurred_at
+        uuid actor_id "réf. externe core.users"
+        text_array actor_roles
+        text action "SIMULATION_SETTINGS_CHANGED…"
+        text target_type
+        text target_id
+        jsonb details "avant → après, sans donnée personnelle"
+        text correlation_id
+        int attempts
+        text last_error
+        timestamptz delivered_at "null : en attente"
     }
     correlation_matrices {
         int id PK

@@ -7,6 +7,7 @@ import tn.esprit.floorlight.market.domain.MarketFeedStatus;
 import tn.esprit.floorlight.market.domain.Quote;
 import tn.esprit.floorlight.market.domain.QuoteBroadcast;
 import tn.esprit.floorlight.market.domain.QuoteSource;
+import tn.esprit.floorlight.market.domain.ReplayProgress;
 
 /**
  * Envoi aux navigateurs abonnés (STOMP, ADR-002 D4) :
@@ -68,12 +69,14 @@ class StompQuoteBroadcast implements QuoteBroadcast {
         }
     }
 
+    /** Même forme que la réponse de {@code GET /api/v1/market/status} (market-engine). */
     record MarketStatusPayload(
             String mode,
             QuoteSource source,
             boolean isSessionScheduleEnforced,
             int tickIntervalMs,
-            Instant heartbeatAt) {
+            Instant heartbeatAt,
+            ReplayProgress replay) {
 
         static MarketStatusPayload of(MarketFeedStatus status) {
             return new MarketStatusPayload(
@@ -81,7 +84,8 @@ class StompQuoteBroadcast implements QuoteBroadcast {
                     status.source(),
                     status.isSessionScheduleEnforced(),
                     status.tickIntervalMs(),
-                    status.heartbeatAt());
+                    status.heartbeatAt(),
+                    status.replay());
         }
     }
 }

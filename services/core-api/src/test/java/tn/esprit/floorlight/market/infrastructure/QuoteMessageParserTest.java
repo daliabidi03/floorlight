@@ -4,10 +4,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import org.junit.jupiter.api.Test;
 import tn.esprit.floorlight.market.domain.MarketFeedStatus;
 import tn.esprit.floorlight.market.domain.Quote;
 import tn.esprit.floorlight.market.domain.QuoteSource;
+import tn.esprit.floorlight.market.domain.ReplayProgress;
 import tools.jackson.databind.json.JsonMapper;
 
 /** Messages de market-engine, tels qu'écrits par `Quote.to_message()` (Python). */
@@ -46,7 +48,23 @@ class QuoteMessageParserTest {
 
         assertThat(status)
                 .isEqualTo(new MarketFeedStatus(
-                        "SIMULATED", QuoteSource.SIMULATED, false, 1000, Instant.parse("2026-10-27T14:00:00Z")));
+                        "SIMULATED", QuoteSource.SIMULATED, false, 1000, Instant.parse("2026-10-27T14:00:00Z"), null));
+    }
+
+    @Test
+    void theReplayClockIsReadInReplayMode() {
+        MarketFeedStatus status = parser.parseStatus("""
+                {"schemaVersion": 1, "mode": "HISTORICAL_REPLAY", "source": "HISTORICAL_REPLAY",
+                 "isSessionScheduleEnforced": true, "tickIntervalMs": 1000, "settingsVersion": 3,
+                 "heartbeatAt": "2026-10-28T10:00:00Z",
+                 "replay": {"simulatedAt": "2020-03-02T14:35:00Z", "speed": 1000,
+                            "startDate": "2020-03-02", "isFinished": false}}
+                """);
+
+        assertThat(status.replay())
+                .isEqualTo(new ReplayProgress(
+                        Instant.parse("2020-03-02T14:35:00Z"), 1000, LocalDate.parse("2020-03-02"), false));
+        assertThat(status.source()).isEqualTo(QuoteSource.HISTORICAL_REPLAY);
     }
 
     @Test

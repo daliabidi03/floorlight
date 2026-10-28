@@ -34,7 +34,9 @@ public class GenerateSecrets {
             // HMAC-SHA256 de l'e-mail normalisé (recherche sans déchiffrer)
             "EMAIL_LOOKUP_KEY",
             // HMAC-SHA256 de la chaîne du journal d'audit
-            "AUDIT_CHAIN_KEY");
+            "AUDIT_CHAIN_KEY",
+            // Jeton de service des appels internes entre services (ADR-002 D10, ADR-007 D12)
+            "INTERNAL_API_TOKEN");
     private static final String JWT_SIGNING_KEY = "JWT_SIGNING_KEY";
     private static final String JWT_PUBLIC_KEY = "JWT_PUBLIC_KEY";
 

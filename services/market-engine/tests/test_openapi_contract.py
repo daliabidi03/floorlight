@@ -8,8 +8,19 @@ def test_no_route_announces_the_default_422_response(app: FastAPI) -> None:
 
     for path, operations in contract["paths"].items():
         for method, operation in operations.items():
-            assert "422" not in operation["responses"], f"{method.upper()} {path}"
+            declared = operation["responses"].get("422")
+            if declared is not None:
+                # Seule une règle métier non respectée répond 422, en Problem Details
+                schema = declared["content"]["application/problem+json"]["schema"]
+                assert schema == {"$ref": "#/components/schemas/ProblemDetail"}, f"{method} {path}"
     assert "HTTPValidationError" not in contract["components"]["schemas"]
+
+
+def test_a_business_rule_violation_is_documented_as_422(app: FastAPI) -> None:
+    responses = app.openapi()["paths"]["/api/v1/market/engine-settings"]["put"]["responses"]
+
+    assert set(responses) >= {"200", "400", "403", "409", "422"}
+    assert "/ValidationProblem" in str(responses["400"])
 
 
 def test_routes_with_parameters_announce_the_400_validation_problem(app: FastAPI) -> None:

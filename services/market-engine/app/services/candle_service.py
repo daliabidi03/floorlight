@@ -1,10 +1,10 @@
 """Bougies d'un graphique (UI-07) : historique et direct assemblés selon le mode du moteur."""
 
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 
 from app.domain.candles import Candle, CandleSeries, Timeframe, aggregate_daily
-from app.domain.engine_settings import MarketMode
+from app.domain.engine_settings import EngineSettings, MarketMode
 from app.services.candle_repository import CandleRepository, StoredCandle
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.data_source_repository import DataSource, DataSourceRepository
@@ -47,12 +47,12 @@ class CandleService:
         instrument = self.catalogue.find_instrument(symbol)
         if instrument is None or not instrument.is_active:
             raise InstrumentNotFoundError(symbol)
-        mode = self.simulation.engine_settings().mode
+        settings = self.simulation.engine_settings()
         if timeframe in (Timeframe.M1, Timeframe.M5, Timeframe.H1):
-            stored = self.candles.load(symbol, timeframe, [_live_series(mode)], limit)
+            stored = self.candles.load(symbol, timeframe, [_live_series(settings.mode)], limit)
             chart = [ChartCandle(item.candle, item.source) for item in stored]
         else:
-            daily = self._daily(symbol, mode, _daily_needed(timeframe, limit))
+            daily = self._daily(symbol, settings, _daily_needed(timeframe, limit))
             chart = _aggregate(daily, timeframe)[-limit:]
         return ChartCandles(
             symbol=symbol,
@@ -61,18 +61,33 @@ class CandleService:
             sources=self.sources.find_all(item.source for item in chart),
         )
 
-    def _daily(self, symbol: str, mode: MarketMode, needed: int) -> list[ChartCandle]:
-        """Historique journalier, puis les journées du moteur (direct ou rejeu) qui suivent."""
-        series = [CandleSeries.HISTORICAL, _live_series(mode)]
-        stored = self.candles.load(symbol, Timeframe.D1, series, needed)
+    def _daily(self, symbol: str, settings: EngineSettings, needed: int) -> list[ChartCandle]:
+        """Historique journalier, puis les journées du moteur (direct ou rejeu) qui suivent.
+
+        En rejeu, l'historique s'arrête à la date de départ : les journées qui suivent sont
+        celles déjà rejouées, jamais les journées réelles à venir.
+        """
+        replay_start = _replay_start(settings)
+        stored = [
+            *self.candles.load(
+                symbol, Timeframe.D1, [CandleSeries.HISTORICAL], needed, before=replay_start
+            ),
+            *self.candles.load(symbol, Timeframe.D1, [_live_series(settings.mode)], needed),
+        ]
         by_day: dict[datetime, StoredCandle] = {}
         for item in stored:
             known = by_day.get(item.candle.open_time)
             # Le même jour en historique et en direct : la bougie du moteur est la plus à jour.
             if known is None or item.series is not CandleSeries.HISTORICAL:
                 by_day[item.candle.open_time] = item
-        ordered = sorted(by_day.values(), key=lambda item: item.candle.open_time)
+        ordered = sorted(by_day.values(), key=lambda item: item.candle.open_time)[-needed:]
         return [ChartCandle(item.candle, item.source) for item in ordered]
+
+
+def _replay_start(settings: EngineSettings) -> datetime | None:
+    if settings.mode is not MarketMode.HISTORICAL_REPLAY or settings.replay_start_date is None:
+        return None
+    return datetime.combine(settings.replay_start_date, time(0), tzinfo=UTC)
 
 
 def _live_series(mode: MarketMode) -> CandleSeries:

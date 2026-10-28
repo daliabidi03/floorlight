@@ -6,7 +6,8 @@ Repères de l'automne 2026 :
   UTC-5 après ; Chicago = UTC-5 avant, UTC-6 après).
 """
 
-from datetime import UTC, datetime, time
+from dataclasses import replace
+from datetime import UTC, date, datetime, time
 from zoneinfo import ZoneInfo
 
 import pytest
@@ -155,3 +156,30 @@ def test_the_session_in_progress_is_known_and_none_when_closed() -> None:
     assert session.opens_at == utc(2026, 10, 27, 13, 30)
     assert session.closes_at == utc(2026, 10, 27, 20)
     assert NYSE.session_containing(utc(2026, 10, 27, 12)) is None  # pré-ouverture
+
+
+def test_a_stock_trading_day_runs_from_midnight_to_midnight_in_new_york() -> None:
+    start, end = NYSE.trading_day_bounds(date(2026, 10, 27))
+
+    # Heure d'été à New York (UTC-4) : minuit local = 04:00 UTC
+    assert (start, end) == (utc(2026, 10, 27, 4), utc(2026, 10, 28, 4))
+    assert NYSE.open_seconds_between(start, end) == 6.5 * 3600  # 09:30 → 16:00
+
+
+def test_a_forex_trading_day_starts_at_five_pm_the_day_before() -> None:
+    forex = replace(FOREX, trading_day_starts_at=time(17))  # comme en base (migration 0004)
+
+    start, end = forex.trading_day_bounds(date(2026, 10, 27))
+
+    # Mardi 27/10 : de lundi 17:00 à mardi 17:00 à New York (21:00 UTC), 24 h de séance
+    assert (start, end) == (utc(2026, 10, 26, 21), utc(2026, 10, 27, 21))
+    assert forex.open_seconds_between(start, end) == 24 * 3600
+    saturday_start, saturday_end = forex.trading_day_bounds(date(2026, 10, 31))
+    assert forex.open_seconds_between(saturday_start, saturday_end) == 0
+
+
+def test_open_seconds_count_only_the_session() -> None:
+    # Mardi 27/10, NYSE ouvert de 13:30 à 20:00 UTC
+    assert NYSE.open_seconds_between(utc(2026, 10, 27, 4), utc(2026, 10, 27, 14)) == 1800
+    assert NYSE.open_seconds_between(utc(2026, 10, 27, 14), utc(2026, 10, 27, 16)) == 7200
+    assert NYSE.open_seconds_between(utc(2026, 10, 27, 16), utc(2026, 10, 27, 14)) == 0

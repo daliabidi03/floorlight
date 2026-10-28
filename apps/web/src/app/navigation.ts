@@ -285,7 +285,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/admin/simulation-settings",
         label: "Paramètres de simulation",
-        title: "Paramètres de simulation",
+        title: "Quelles données font bouger les marchés ?",
         description: "Mode du moteur de marché, volatilités, dérives, sauts, vitesse du rejeu.",
         requirements: ["ADM-06"],
         phase: 3,

@@ -6,8 +6,10 @@ from datetime import datetime
 import numpy as np
 from sqlalchemy import Engine
 
+from app.domain.engine_settings import EngineSettings
 from app.domain.instrument import AssetClass
-from app.domain.quote import Quote
+from app.domain.quote import DataSource, Quote
+from app.services.candle_repository import CandleRepository
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.correlation_repository import CorrelationRepository
 from app.services.price_feed import PriceFeed
@@ -17,6 +19,7 @@ from app.services.simulation_repository import SimulationRepository
 
 def build_price_feed(
     engine: Engine,
+    settings: EngineSettings,
     latest_quotes: Mapping[str, Quote],
     now: datetime,
     seed: int | None,
@@ -27,14 +30,22 @@ def build_price_feed(
     instruments = catalogue.list_instruments()
     markets = {market.code: market for market in catalogue.list_markets()}
     parameters = simulation.model_parameters()
-    reference_prices = simulation.reference_prices()
-    # Reprise : le dernier prix publié s'il existe, sinon le prix de référence du catalogue.
+    # Seuls les prix du mode Simulé servent de reprise : après un rejeu, les dernières cotations
+    # publiées sont des prix du passé.
+    simulated_quotes = {
+        symbol: quote
+        for symbol, quote in latest_quotes.items()
+        if quote.source is DataSource.SIMULATED
+    }
+    # Reprise : le dernier prix simulé publié, sinon la dernière bougie du mode Simulé, sinon le
+    # prix de référence du catalogue.
+    known_prices = {
+        **simulation.reference_prices(),
+        **CandleRepository(engine).last_live_closes(),
+        **{symbol: quote.price for symbol, quote in simulated_quotes.items()},
+    }
     starting_prices = {
-        instrument.symbol: float(
-            latest_quotes[instrument.symbol].price
-            if instrument.symbol in latest_quotes
-            else reference_prices[instrument.symbol]
-        )
+        instrument.symbol: float(known_prices[instrument.symbol])
         for instrument in instruments
         if instrument.asset_class is not AssetClass.BOND
     }
@@ -55,8 +66,8 @@ def build_price_feed(
         simulator=simulator,
         instruments=instruments,
         markets=markets,
-        settings=simulation.engine_settings(),
-        latest_quotes=latest_quotes,
+        settings=settings,
+        latest_quotes=simulated_quotes,
         average_daily_volumes={
             symbol: float(values.values.get("averageDailyVolume", 0))
             for symbol, values in parameters.items()

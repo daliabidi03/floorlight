@@ -17,8 +17,8 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | Statut | Nombre |
 |---|---|
 | ✅ fait et testé | 14 |
-| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 16 |
-| ⬜ à faire | 120 |
+| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 17 |
+| ⬜ à faire | 119 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -78,7 +78,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **RSK-04** | Évaluation du risque après la transaction (issu de OBJ-06) | P4 | core-api `risk` | Portefeuilles (BeforeAfter) | — | ⬜ |
 | **ANA-01** | Outils d'analyse technique | P3 | market-engine | Fiche actif › Technique | — | ⬜ |
 | **ANA-02** | Outils d'analyse fondamentale | P3 | market-engine | Fiche actif › Fondamental | — | ⬜ |
-| **ANA-03** | Accès à des données historiques pour des analyses rétrospectives, notamment le backtesting | P3 · P5 | market-engine | Fiche actif (graphique) · Stratégies & backtesting | historique synthétique de 5 ans étiqueté (`test_synthetic_history.py`, `test_candles_integration.py`) · historique réel depuis 2007 par `task data:download` / `task data:import`, sources et licences citées (`test_history_download.py`, `test_history_import_integration.py`, `data/raw/market-history/README.md`) · corrections listées (`test_history_cleaning.py`) · `GET /instruments/{symbol}/candles` · backtesting : Phase 5 | 🟨 |
+| **ANA-03** | Accès à des données historiques pour des analyses rétrospectives, notamment le backtesting | P3 · P5 | market-engine | Fiche actif (graphique) · Stratégies & backtesting | historique synthétique de 5 ans étiqueté (`test_synthetic_history.py`, `test_candles_integration.py`) · historique réel depuis 2007 par `task data:download` / `task data:import`, sources et licences citées (`test_history_download.py`, `test_history_import_integration.py`, `data/raw/market-history/README.md`) · corrections listées (`test_history_cleaning.py`) · `GET /instruments/{symbol}/candles` · rejeu historique sans anticipation (`test_replay.py`, `test_replay_feed.py`) · backtesting : Phase 5 | 🟨 |
 | **ANA-04** | Tester différentes stratégies d'investissement | P5 | market-engine | Stratégies & backtesting | — | ⬜ |
 | **ANA-05** | Comparer les performances de plusieurs stratégies | P5 | market-engine | Stratégies & backtesting › Comparaison | — | ⬜ |
 
@@ -189,7 +189,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **SEC-04** | Gestion sécurisée des données financières | P2 | core-api `trading`, `portfolio` | Trader | fondations : fonction d'ajout seul réutilisable (`reject_append_only_change`, V4), verrou pessimiste (rafraîchissement) · ordres, idempotence et montants en P4 | 🟨 |
 | **SEC-05** | Protection des données utilisateurs | P2 | core-api `identity` | Profil › Mes données · `GET /api/v1/me/export` · `POST /api/v1/me/deletion` | e-mail chiffré et pseudonyme seulement · export JSON et suppression (`AccountLifecycleIntegrationTest`, `ProfilePage.test.tsx`) · aucune donnée personnelle dans les logs ni le journal d'audit (`SensitiveDataIntegrationTest`) | ✅ |
 | **SEC-06** | Sécurisation des accès aux différentes fonctionnalités | P2 · P3 | gateway · tous les services | — | gateway : JWT, routes publiques explicites, rate limiting Redis (`GatewaySecurityTest`, `GatewayRateLimitTest`) · core-api : `AccessTokenSecurityIntegrationTest`, `InjectionIntegrationTest` · **événements WebSocket (P3)** : jeton vérifié sur STOMP CONNECT, abonnements par permission sur liste fermée, SEND refusé, origine contrôlée, connexion fermée à l'expiration du jeton (`QuoteWebSocketIntegrationTest` 9 cas, `StompDestinationPolicyTest`, ADR-007 D7) · services Python protégés par défaut, `market:read` sur le catalogue et l'état du marché (`test_catalogue_api.py`) · validation (Bean Validation, Pydantic, zod) | ✅ |
-| **SEC-07** | Traçabilité des opérations importantes | P2 | core-api `audit` | Admin › Journal d'audit · `GET /api/v1/admin/audit-logs` · `POST …/verification` | `AuditTrailIntegrationTest` (ajout seul imposé par la base, même transaction, 16 écritures simultanées, ligne modifiée ou supprimée détectée trigger contourné) · `AuditChainTest` (HMAC calculé à la main), `AuditChainVerifierTest` · `AuditLogPage.test.tsx` · capture `journal-audit-verifie.png` | ✅ |
+| **SEC-07** | Traçabilité des opérations importantes | P2 | core-api `audit` | Admin › Journal d'audit · `GET /api/v1/admin/audit-logs` · `POST …/verification` | `AuditTrailIntegrationTest` (ajout seul imposé par la base, même transaction, 16 écritures simultanées, ligne modifiée ou supprimée détectée trigger contourné) · `AuditChainTest` (HMAC calculé à la main), `AuditChainVerifierTest` · `AuditLogPage.test.tsx` · capture `journal-audit-verifie.png` · actions des autres services par boîte d'envoi et jeton de service, une seule fois chacune (`InternalAuditIntegrationTest`, ADR-007 D12) | ✅ |
 
 ### 10. Administration et gestion
 
@@ -200,7 +200,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **ADM-03** | Les modules de formation et les contenus pédagogiques | P6 · P10 | core-api `learning` | Admin › Contenus pédagogiques | — | ⬜ |
 | **ADM-04** | Les données utilisées par les modèles d'IA | P7 · P10 | ai-service | Admin › Données IA | — | ⬜ |
 | **ADM-05** | Les scénarios de stress testing | P8 · P10 | risk-lab | Admin › Scénarios de stress | — | ⬜ |
-| **ADM-06** | Les paramètres des simulations | P3 · P10 | market-engine · core-api `admin` | Admin › Paramètres de simulation | — | ⬜ |
+| **ADM-06** | Les paramètres des simulations | P3 · P10 | market-engine · core-api `audit` | Admin › Paramètres de simulation · `GET`/`PUT /api/v1/market/engine-settings` | mode des données, date de départ et vitesse du rejeu, conflit 409, changement suivi par le fil dans la seconde, audité (`SimulationSettingsPage.test.tsx`, `test_engine_settings_integration.py`, `InternalAuditIntegrationTest`, parcours réel `e2e/simulation-settings.spec.ts`) · volatilités, dérives, sauts : tranche 7 | 🟨 |
 | **ADM-07** | Les modèles d'IA utilisés par la plateforme | P7 · P10 | ai-service · risk-lab · MLflow | Admin › Modèles IA | — | ⬜ |
 | **ADM-08** | Les résultats des simulations | P10 | market-engine · ai-service · risk-lab | Admin › Résultats | — | ⬜ |
 | **ADM-09** | Les utilisateurs et leurs performances | P10 | core-api `admin` | Admin › Utilisateurs & rôles (performances) | — | ⬜ |

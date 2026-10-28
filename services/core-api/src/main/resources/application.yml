@@ -90,6 +90,8 @@ floorlight:
     field-encryption-key: ${FIELD_ENCRYPTION_KEY:}
     email-lookup-key: ${EMAIL_LOOKUP_KEY:}
     audit-chain-key: ${AUDIT_CHAIN_KEY:}
+    # Jeton de service des appels internes (ADR-002 D10), généré par « task env »
+    internal-api-token: ${INTERNAL_API_TOKEN:}
     jwt:
       signing-key: ${JWT_SIGNING_KEY:}
       public-key: ${JWT_PUBLIC_KEY:}

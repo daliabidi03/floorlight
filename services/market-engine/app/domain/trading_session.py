@@ -157,6 +157,30 @@ class WeeklySchedule:
             None,
         )
 
+    def trading_day_bounds(self, day: date) -> tuple[datetime, datetime]:
+        """Début et fin (UTC) de la journée de bourse `day`, dans le fuseau de la place.
+
+        De minuit à minuit ; sur le Forex et le CME, de 17:00 la veille à 17:00 (même règle que
+        `candles.trading_date`).
+        """
+        first_day = day if self.trading_day_starts_at == time(0) else day - timedelta(days=1)
+        start = _to_utc(first_day, self.trading_day_starts_at, self.timezone)
+        end = _to_utc(first_day + timedelta(days=1), self.trading_day_starts_at, self.timezone)
+        return start, end
+
+    def open_seconds_between(self, start: datetime, end: datetime) -> float:
+        """Secondes de séance entre deux instants (une semaine d'écart au plus).
+
+        La pré-ouverture n'est pas comptée : on n'y échange pas.
+        """
+        _require_aware(start)
+        if end <= start:
+            return 0.0
+        return sum(
+            max(0.0, (min(end, interval.closes_at) - max(start, interval.opens_at)).total_seconds())
+            for interval in self.intervals_around(start)
+        )
+
     def average_session_seconds(self) -> float:
         """Durée moyenne d'une séance quotidienne (5 jours ouvrés par semaine)."""
         return self.weekly_open_seconds() / TRADING_DAYS_PER_WEEK

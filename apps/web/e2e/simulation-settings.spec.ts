@@ -1,0 +1,76 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
+
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+// Le fil des prix relit les réglages chaque seconde, puis publie son état (ADR-007 D11)
+const MODE_SWITCH_TIMEOUT_MS = 10_000;
+// Le worker livre les actions d'audit toutes les 2 secondes (ADR-007 D12)
+const AUDIT_DELIVERY_TIMEOUT_MS = 20_000;
+
+/**
+ * Tranche 3 de la Phase 3 sur la plateforme réelle : l'administrateur passe en Rejeu historique,
+ * toute la plateforme suit dans la seconde, puis il revient au mode Simulé ; chaque changement
+ * est inscrit au journal d'audit chaîné de core-api (ADM-06, OBJ-03, SEC-07).
+ */
+test.describe("paramètres de simulation sur la plateforme démarrée", () => {
+  test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
+
+  test("l'administrateur rejoue l'historique en accéléré puis revient au mode Simulé, audité", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "admin@floorlight.test");
+
+    await page.goto("/admin/simulation-settings");
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Quelles données font bouger les marchés ?" }),
+    ).toBeVisible();
+    await expect(page.getByRole("radio", { name: /Réel différé/ })).toBeDisabled();
+    const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+
+    // Rejeu historique à la vitesse maximale, depuis la première date proposée
+    await page.getByRole("radio", { name: /Rejeu historique/ }).check();
+    await expect(page.getByLabel("Date de départ")).not.toHaveValue("");
+    await page.getByLabel("Vitesse du rejeu").fill("1000");
+    await page.getByRole("button", { name: "Appliquer" }).click();
+
+    const clock = page.getByRole("group", { name: "Horloge de séance" });
+    await expect(clock.getByText("Rejeu")).toBeVisible({ timeout: MODE_SWITCH_TIMEOUT_MS });
+    await expect(clock.getByLabel(/^Heure rejouée : /)).toBeVisible();
+    await expect(clock.getByText("×1000")).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("rejeu.png"), fullPage: true });
+
+    // Retour au mode Simulé : le badge suit, sans recharger la page
+    await page.getByRole("radio", { name: /Simulé/ }).check();
+    await page.getByRole("button", { name: "Appliquer" }).click();
+    await expect(clock.getByText("Simulé")).toBeVisible({ timeout: MODE_SWITCH_TIMEOUT_MS });
+    await expect(clock.getByLabel(/^Heure rejouée : /)).toHaveCount(0);
+
+    // Les deux changements sont dans le journal d'audit chaîné (livrés par market-engine). On ne
+    // recharge qu'une page entièrement chargée : interrompre le renouvellement de la session
+    // ferait présenter deux fois le même jeton, ce que la rotation stricte refuse (ADR-005 §1).
+    const auditHeading = page.getByRole("heading", { level: 1, name: "Journal d'audit" });
+    const auditTable = page.getByRole("table").first();
+    await page.goto("/admin/audit-log");
+    await expect
+      .poll(
+        async () => {
+          await expect(auditHeading).toBeVisible();
+          await auditTable.waitFor();
+          const count = await page.getByText("Paramètres de simulation modifiés").count();
+          if (count < 2) {
+            await page.reload();
+          }
+          return count;
+        },
+        { timeout: AUDIT_DELIVERY_TIMEOUT_MS, intervals: [1_000] },
+      )
+      .toBeGreaterThanOrEqual(2);
+    await page.screenshot({ path: testInfo.outputPath("journal-audit.png"), fullPage: true });
+
+    expect(consoleProblems).toEqual([]);
+  });
+});

@@ -2,9 +2,11 @@ package tn.esprit.floorlight.market.infrastructure;
 
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import tn.esprit.floorlight.market.domain.MarketFeedStatus;
 import tn.esprit.floorlight.market.domain.Quote;
 import tn.esprit.floorlight.market.domain.QuoteSource;
+import tn.esprit.floorlight.market.domain.ReplayProgress;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -47,10 +49,23 @@ final class QuoteMessageParser {
                     QuoteSource.valueOf(text(node, "source")),
                     node.path("isSessionScheduleEnforced").asBoolean(),
                     node.path("tickIntervalMs").asInt(),
-                    Instant.parse(text(node, "heartbeatAt")));
+                    Instant.parse(text(node, "heartbeatAt")),
+                    replayOf(node.get("replay")));
         } catch (RuntimeException error) {
             throw new IllegalArgumentException("état du fil illisible", error);
         }
+    }
+
+    /** Horloge du rejeu ; absente ou nulle hors du mode Rejeu historique. */
+    private static ReplayProgress replayOf(JsonNode replay) {
+        if (replay == null || replay.isNull()) {
+            return null;
+        }
+        return new ReplayProgress(
+                Instant.parse(text(replay, "simulatedAt")),
+                replay.path("speed").asInt(),
+                LocalDate.parse(text(replay, "startDate")),
+                replay.path("isFinished").asBoolean());
     }
 
     private static String text(JsonNode node, String field) {

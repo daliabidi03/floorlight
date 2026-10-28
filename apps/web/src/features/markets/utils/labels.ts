@@ -1,4 +1,8 @@
-import type { AssetClass, SessionState } from "@/shared/lib/api/generated/market-engine";
+import type {
+  AssetClass,
+  MarketMode,
+  SessionState,
+} from "@/shared/lib/api/generated/market-engine";
 
 /** Libellés des classes d'actifs, au pluriel (onglets) et au singulier (fiche). */
 export const ASSET_CLASS_LABELS: Record<AssetClass, { plural: string; singular: string }> = {
@@ -15,6 +19,13 @@ export const SESSION_STATE_LABELS: Record<SessionState, string> = {
   OPEN: "En séance",
   PRE_OPEN: "Pré-ouverture",
   CLOSED: "Fermé",
+};
+
+/** Les 3 modes du moteur de marché (CLAUDE.md §5). */
+export const MODE_LABELS: Record<MarketMode, string> = {
+  SIMULATED: "Simulé",
+  HISTORICAL_REPLAY: "Rejeu historique",
+  REAL_DELAYED: "Réel différé",
 };
 
 const WEEKDAY_LABELS: Record<string, string> = {

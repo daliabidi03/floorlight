@@ -71,6 +71,7 @@ public class TestcontainersConfiguration {
             registry.add("floorlight.security.email-lookup-key", () -> TestKeys.EMAIL_LOOKUP_KEY);
             registry.add("floorlight.security.audit-chain-key", () -> TestKeys.AUDIT_CHAIN_KEY);
             registry.add("floorlight.demo.accounts-password", () -> TestKeys.DEMO_ACCOUNTS_PASSWORD);
+            registry.add("floorlight.security.internal-api-token", () -> TestKeys.INTERNAL_API_TOKEN);
         };
     }
 
@@ -86,6 +87,7 @@ public class TestcontainersConfiguration {
         public static final String EMAIL_LOOKUP_KEY = randomKey();
         public static final String AUDIT_CHAIN_KEY = randomKey();
         public static final String DEMO_ACCOUNTS_PASSWORD = "phrase de passe des tests " + randomKey();
+        public static final String INTERNAL_API_TOKEN = randomKey();
 
         private TestKeys() {}
 

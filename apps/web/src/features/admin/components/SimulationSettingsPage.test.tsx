@@ -1,0 +1,116 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { fakeAccount, sentJson, sessionHandlers, stubPlatform } from "@/test/fake-api";
+import {
+  engineSettingsHandlers,
+  fakeEngineSettings,
+  marketHandlers,
+  quoteHandlers,
+} from "@/test/fake-market";
+import { useToastStore } from "@/shared/ui/toast-store";
+import { jsonResponse, renderAppAt } from "@/test/render";
+
+const ADMIN = fakeAccount();
+
+function openSettings(handlers = engineSettingsHandlers()) {
+  const fetchSpy = stubPlatform({
+    ...sessionHandlers(ADMIN),
+    ...marketHandlers(),
+    ...quoteHandlers(),
+    ...handlers,
+  });
+  renderAppAt("/admin/simulation-settings");
+  return fetchSpy;
+}
+
+function sentUpdate(fetchSpy: ReturnType<typeof stubPlatform>): unknown {
+  const call = fetchSpy.mock.calls.find(([, init]) => init?.method === "PUT");
+  return sentJson(call?.[1]);
+}
+
+describe("Paramètres de simulation (ADM-06)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("montre le mode actif et les modes possibles ; le Réel différé n'est pas encore proposé", async () => {
+    openSettings();
+
+    expect(
+      await screen.findByRole("heading", { name: "Quelles données font bouger les marchés ?" }),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole("radio", { name: /Simulé/ })).toBeChecked();
+    expect(screen.getByRole("radio", { name: /Réel différé/ })).toBeDisabled();
+    expect(screen.queryByLabelText("Vitesse du rejeu")).not.toBeInTheDocument();
+  });
+
+  it("passe en rejeu historique : date de départ dans l'historique, vitesse, version lue", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = openSettings();
+
+    await user.click(await screen.findByRole("radio", { name: /Rejeu historique/ }));
+    const date = screen.getByLabelText("Date de départ");
+    expect(date).toHaveAttribute("min", "2007-01-03");
+    expect(date).toHaveAttribute("max", "2026-10-26");
+    expect(
+      screen.getByText(/Historique de tous les instruments du 03\/01\/2007 au 26\/10\/2026/),
+    ).toBeInTheDocument();
+    await user.clear(date);
+    await user.type(date, "2020-03-02");
+    const speed = screen.getByLabelText("Vitesse du rejeu");
+    await user.clear(speed);
+    await user.type(speed, "1000");
+    await user.click(screen.getByRole("button", { name: "Appliquer" }));
+
+    await waitFor(() => {
+      expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Mode des données appliqué");
+    });
+    expect(sentUpdate(fetchSpy)).toEqual({
+      mode: "HISTORICAL_REPLAY",
+      replaySpeed: 1000,
+      replayStartDate: "2020-03-02",
+      version: 4,
+    });
+    // Le formulaire repart des réglages enregistrés (nouvelle version)
+    await waitFor(() => {
+      expect(screen.getByRole("radio", { name: /Rejeu historique/ })).toBeChecked();
+    });
+  });
+
+  it("explique une vitesse hors limites ou une date manquante, sans rien envoyer", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = openSettings();
+
+    await user.click(await screen.findByRole("radio", { name: /Rejeu historique/ }));
+    await user.clear(screen.getByLabelText("Date de départ"));
+    await user.clear(screen.getByLabelText("Vitesse du rejeu"));
+    await user.type(screen.getByLabelText("Vitesse du rejeu"), "5000");
+    await user.click(screen.getByRole("button", { name: "Appliquer" }));
+
+    expect(await screen.findByText("1000 au plus.")).toBeInTheDocument();
+    expect(screen.getByText("Choisissez la date de départ du rejeu.")).toBeInTheDocument();
+    expect(sentUpdate(fetchSpy)).toBeNull();
+  });
+
+  it("signale des réglages modifiés entre-temps par un autre administrateur", async () => {
+    const user = userEvent.setup();
+    openSettings(
+      engineSettingsHandlers(fakeEngineSettings(), () =>
+        jsonResponse(409, {
+          status: 409,
+          code: "SETTINGS_CHANGED",
+          detail:
+            "Les réglages ont été modifiés entre-temps : rechargez la page, puis recommencez.",
+        }),
+      ),
+    );
+
+    await user.click(await screen.findByRole("radio", { name: /Rejeu historique/ }));
+    await user.click(screen.getByRole("button", { name: "Appliquer" }));
+
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByText(/modifiés entre-temps/)).toBeInTheDocument();
+  });
+});
