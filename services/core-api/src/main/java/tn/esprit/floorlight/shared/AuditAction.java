@@ -30,6 +30,7 @@ public enum AuditAction {
     AUDIT_VERIFIED("Intégrité du journal vérifiée"),
     SIMULATION_SETTINGS_CHANGED("Paramètres de simulation modifiés"),
     SIMULATION_PARAMETERS_CHANGED("Paramètres des modèles modifiés"),
+    EXECUTION_PARAMETERS_CHANGED("Paramètres d'exécution modifiés"),
     NEWS_FEED_CREATED("Flux d'actualités ajouté"),
     NEWS_FEED_UPDATED("Flux d'actualités modifié"),
     NEWS_FEED_STATUS_CHANGED("Flux d'actualités archivé ou réactivé"),
@@ -38,7 +39,13 @@ public enum AuditAction {
     INSTRUMENT_STATUS_CHANGED("Instrument archivé ou réactivé"),
     DATA_SOURCE_UPDATED("Source de données modifiée"),
     PORTFOLIO_OPENED("Portefeuille ouvert"),
-    PORTFOLIO_RESET("Portefeuille réinitialisé");
+    PORTFOLIO_RESET("Portefeuille réinitialisé"),
+    ORDER_PLACED("Ordre passé"),
+    ORDER_EXECUTED("Ordre exécuté"),
+    ORDER_REJECTED("Ordre refusé"),
+    ORDER_MODIFIED("Ordre modifié"),
+    ORDER_CANCELLED("Ordre annulé"),
+    ORDER_EXPIRED("Ordre expiré");
 
     private final String label;
 

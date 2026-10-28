@@ -18,8 +18,12 @@ public class BusinessException extends RuntimeException {
         FORBIDDEN,
         /** 404 : la ressource n'existe pas. */
         NOT_FOUND,
+        /** 409 : la ressource a changé entre-temps (ex. ordre exécuté pendant son annulation). */
+        CONFLICT,
         /** 422 : la demande est comprise mais enfreint une règle métier. */
-        RULE_VIOLATION
+        RULE_VIOLATION,
+        /** 503 : un service nécessaire ne répond pas (ex. service d'exécution) ; réessayer plus tard. */
+        UNAVAILABLE
     }
 
     private final Kind kind;

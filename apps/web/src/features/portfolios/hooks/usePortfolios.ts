@@ -5,6 +5,7 @@ import {
   getListPortfoliosQueryKey,
   getListPortfolioTransactionsQueryKey,
   useGetPortfolio,
+  useListPortfolioPositions,
   useListPortfolios,
   useListPortfolioTransactions,
   useOpenPortfolio,
@@ -40,6 +41,19 @@ export function usePortfolioJournal(portfolioId: string) {
   return {
     lines: query.data?.status === 200 ? query.data.data : null,
     isLoading: query.isPending,
+    error: query.error,
+    retry: () => void query.refetch(),
+  };
+}
+
+/** Positions ouvertes d'un portefeuille, au dernier cours et au taux du moment (UI-04). */
+export function usePortfolioPositions(portfolioId: string | null) {
+  const query = useListPortfolioPositions(portfolioId ?? "", {
+    query: { enabled: portfolioId !== null },
+  });
+  return {
+    positions: query.data?.status === 200 ? query.data.data : null,
+    isLoading: portfolioId !== null && query.isPending,
     error: query.error,
     retry: () => void query.refetch(),
   };

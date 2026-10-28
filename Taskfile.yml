@@ -4,7 +4,7 @@ version: "3"
 
 vars:
   JAVA_SERVICES: [gateway, core-api]
-  PYTHON_PROJECTS: [libs/observability, libs/auth, services/market-engine, services/ai-service, services/risk-lab]
+  PYTHON_PROJECTS: [libs/observability, libs/auth, libs/execution-model, services/market-engine, services/ai-service, services/risk-lab]
   PYTHON_SERVICES: [market-engine, ai-service, risk-lab]
   MVNW: '{{if eq OS "windows"}}mvnw.cmd{{else}}./mvnw{{end}}'
   WEB_DIR: apps/web
@@ -215,6 +215,7 @@ tasks:
       - cd {{.WEB_DIR}} && npm run typecheck
       - cd libs/observability && uv run mypy src tests
       - cd libs/auth && uv run mypy src tests
+      - cd libs/execution-model && uv run mypy src tests
       - for: { var: PYTHON_SERVICES }
         cmd: cd services/{{.ITEM}} && uv run mypy app tests alembic
 

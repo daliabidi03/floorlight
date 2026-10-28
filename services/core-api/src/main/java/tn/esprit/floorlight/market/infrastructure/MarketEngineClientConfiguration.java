@@ -18,7 +18,10 @@ class MarketEngineClientConfiguration {
     RestClient marketEngineRestClient(
             MarketEngineProperties properties,
             @Value("${floorlight.security.internal-api-token:}") String internalApiToken) {
+        // HTTP/1.1 : sans cela, le client du JDK tente de passer en HTTP/2 (« Upgrade: h2c ») et
+        // uvicorn, côté market-engine, reçoit alors un corps de requête vide
         HttpClient httpClient = HttpClient.newBuilder()
+                .version(HttpClient.Version.HTTP_1_1)
                 .connectTimeout(properties.connectTimeout())
                 .build();
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);

@@ -1,8 +1,10 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, ArrowLeftRight } from "lucide-react";
 import { Link, useParams } from "react-router";
 
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
+import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -43,6 +45,7 @@ const NEWS_DESCRIPTIONS: Record<AssetClass, string> = {
 export function InstrumentPage() {
   const { symbol = "" } = useParams();
   const sheet = useInstrumentSheet(symbol);
+  const { hasPermission } = useCurrentUser();
   const problem = sheet.error === null ? null : toProblem(sheet.error);
 
   return (
@@ -80,36 +83,46 @@ export function InstrumentPage() {
       )}
       {sheet.instrument !== null && (
         <>
-          <header className="flex flex-col gap-2">
-            <p className="flex flex-wrap items-center gap-x-1 text-sm text-text-muted">
-              <TermLabel
-                label={ASSET_CLASS_LABELS[sheet.instrument.assetClass].singular}
-                code={ASSET_CLASS_GLOSSARY_CODES[sheet.instrument.assetClass]}
-              />
-              ·
-              <TermLabel label={sheet.instrument.market.name} code="exchange" />
-            </p>
-            <h1 className="flex flex-wrap items-baseline gap-3 text-2xl">
-              {sheet.instrument.name}
-              <span className="font-numeric text-base text-text-muted">
-                {sheet.instrument.symbol}
-              </span>
-            </h1>
-            <span className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-1">
-                <SessionStateBadge state={sheet.instrument.market.sessionState} />
-                <InfoBubble
-                  code={SESSION_STATE_GLOSSARY_CODES[sheet.instrument.market.sessionState]}
-                  label={SESSION_STATE_LABELS[sheet.instrument.market.sessionState]}
+          <header className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-col gap-2">
+              <p className="flex flex-wrap items-center gap-x-1 text-sm text-text-muted">
+                <TermLabel
+                  label={ASSET_CLASS_LABELS[sheet.instrument.assetClass].singular}
+                  code={ASSET_CLASS_GLOSSARY_CODES[sheet.instrument.assetClass]}
                 />
-              </span>
-              {!sheet.instrument.isTradable && (
-                <span className="inline-flex items-center gap-1">
-                  <NonTradableBadge />
-                  <InfoBubble code="stock-index" label="Non négociable" />
+                ·
+                <TermLabel label={sheet.instrument.market.name} code="exchange" />
+              </p>
+              <h1 className="flex flex-wrap items-baseline gap-3 text-2xl">
+                {sheet.instrument.name}
+                <span className="font-numeric text-base text-text-muted">
+                  {sheet.instrument.symbol}
                 </span>
-              )}
-            </span>
+              </h1>
+              <span className="flex flex-wrap items-center gap-3">
+                <span className="inline-flex items-center gap-1">
+                  <SessionStateBadge state={sheet.instrument.market.sessionState} />
+                  <InfoBubble
+                    code={SESSION_STATE_GLOSSARY_CODES[sheet.instrument.market.sessionState]}
+                    label={SESSION_STATE_LABELS[sheet.instrument.market.sessionState]}
+                  />
+                </span>
+                {!sheet.instrument.isTradable && (
+                  <span className="inline-flex items-center gap-1">
+                    <NonTradableBadge />
+                    <InfoBubble code="stock-index" label="Non négociable" />
+                  </span>
+                )}
+              </span>
+            </div>
+            {sheet.instrument.isTradable && hasPermission("order:place") && (
+              <ButtonLink
+                to={`/trade?symbol=${encodeURIComponent(sheet.instrument.symbol)}`}
+                icon={<ArrowLeftRight size={16} aria-hidden="true" />}
+              >
+                Trader {sheet.instrument.symbol}
+              </ButtonLink>
+            )}
           </header>
           <InstrumentQuoteCard instrument={sheet.instrument} />
           <InstrumentChartCard instrument={sheet.instrument} />

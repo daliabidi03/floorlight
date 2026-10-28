@@ -1,0 +1,59 @@
+import type {
+  OrderResponseOrderType,
+  OrderResponseSide,
+  OrderResponseStatus,
+  OrderResponseTimeInForce,
+} from "@/shared/lib/api/generated/core-api";
+import type { GlossaryCode } from "@/shared/lib/glossary";
+
+export const SIDE_LABELS: Record<OrderResponseSide, string> = {
+  BUY: "Achat",
+  SELL: "Vente",
+};
+
+export const ORDER_TYPE_LABELS: Record<OrderResponseOrderType, string> = {
+  MARKET: "Au marché",
+  LIMIT: "À cours limité",
+  STOP: "Stop",
+  STOP_LIMIT: "Stop-limite",
+};
+
+export const ORDER_TYPE_GLOSSARY_CODES: Record<OrderResponseOrderType, GlossaryCode> = {
+  MARKET: "market-order",
+  LIMIT: "limit-order",
+  STOP: "stop-order",
+  STOP_LIMIT: "stop-limit-order",
+};
+
+export const TIME_IN_FORCE_LABELS: Record<OrderResponseTimeInForce, string> = {
+  DAY: "Jour (jusqu'à la clôture)",
+  GTC: "Jusqu'à annulation",
+};
+
+export const TIME_IN_FORCE_GLOSSARY_CODES: Record<OrderResponseTimeInForce, GlossaryCode> = {
+  DAY: "day-order",
+  GTC: "good-till-cancelled",
+};
+
+export const STATUS_LABELS: Record<OrderResponseStatus, string> = {
+  PENDING: "En attente",
+  PARTIALLY_FILLED: "Exécuté en partie",
+  FILLED: "Exécuté",
+  CANCELLED: "Annulé",
+  REJECTED: "Refusé",
+  EXPIRED: "Expiré",
+};
+
+/** Ordres que l'on peut encore modifier ou annuler. */
+export function isActive(status: OrderResponseStatus): boolean {
+  return status === "PENDING" || status === "PARTIALLY_FILLED";
+}
+
+/** Types qui demandent un cours limite, ou un seuil de déclenchement. */
+export function needsLimit(type: OrderResponseOrderType): boolean {
+  return type === "LIMIT" || type === "STOP_LIMIT";
+}
+
+export function needsStop(type: OrderResponseOrderType): boolean {
+  return type === "STOP" || type === "STOP_LIMIT";
+}

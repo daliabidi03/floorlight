@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 
 import glossary from "../src/test/fixtures/glossary.json" with { type: "json" };
 import { mockPortfolios } from "./interface-portfolios";
+import { mockTrading } from "./interface-trading";
 
 /** Plateforme réelle (task up) si E2E_BASE_URL est défini ; sinon interface seule, API simulée. */
 export const isAgainstRunningStack = process.env.E2E_BASE_URL !== undefined;
@@ -87,6 +88,7 @@ async function mockAdminSession(page: Page): Promise<void> {
   );
   await mockMarketData(page);
   await mockPortfolios(page);
+  await mockTrading(page);
   // WebSocket simulé : la connexion s'ouvre sans serveur STOMP, donc sans cotation en direct
   // (les parcours réels, eux, utilisent le vrai WebSocket : realtime.spec.ts).
   await page.routeWebSocket("**/ws", () => undefined);

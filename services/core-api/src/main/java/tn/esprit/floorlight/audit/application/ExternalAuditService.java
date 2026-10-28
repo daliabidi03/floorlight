@@ -29,6 +29,7 @@ public class ExternalAuditService {
     static final Set<AuditAction> EXTERNAL_ACTIONS = EnumSet.of(
             AuditAction.SIMULATION_SETTINGS_CHANGED,
             AuditAction.SIMULATION_PARAMETERS_CHANGED,
+            AuditAction.EXECUTION_PARAMETERS_CHANGED,
             AuditAction.NEWS_FEED_CREATED,
             AuditAction.NEWS_FEED_UPDATED,
             AuditAction.NEWS_FEED_STATUS_CHANGED,

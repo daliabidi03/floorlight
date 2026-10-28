@@ -55,6 +55,25 @@ public class PortfolioTransaction {
     @Column(name = "occurred_at")
     private Instant occurredAt;
 
+    @Column(name = "execution_id")
+    private UUID executionId;
+
+    /** Montant dans la devise de cotation de l'instrument, avant conversion. */
+    @Column(name = "instrument_amount")
+    private BigDecimal instrumentAmount;
+
+    @Column(name = "exchange_rate")
+    private BigDecimal exchangeRate;
+
+    @Column(name = "exchange_pairs")
+    private String exchangePairs;
+
+    @Column(name = "exchange_rate_source")
+    private String exchangeRateSource;
+
+    @Column(name = "exchange_rate_at")
+    private Instant exchangeRateAt;
+
     /** Réservé à JPA. */
     protected PortfolioTransaction() {}
 
@@ -78,6 +97,31 @@ public class PortfolioTransaction {
                 portfolio.cash().subtract(cashBefore),
                 "Portefeuille réinitialisé : liquidités remises au capital initial",
                 now);
+    }
+
+    /**
+     * Mouvement d'une exécution : achat (montant négatif), vente (positif) ou frais (négatif), avec
+     * l'instrument, le montant avant conversion et la conversion tracée.
+     */
+    public static PortfolioTransaction ofExecution(
+            UUID id,
+            Portfolio portfolio,
+            TransactionKind kind,
+            BigDecimal amount,
+            ExecutionLine line,
+            String description) {
+        PortfolioTransaction transaction = cashOnly(id, portfolio, kind, amount, description, line.executedAt());
+        transaction.executionId = line.executionId();
+        transaction.symbol = line.symbol();
+        transaction.quantity = line.quantity();
+        transaction.price = line.price();
+        transaction.priceCurrency = line.priceCurrency();
+        transaction.instrumentAmount = line.instrumentAmount();
+        transaction.exchangeRate = line.conversion().rate();
+        transaction.exchangePairs = line.conversion().pairs();
+        transaction.exchangeRateSource = line.conversion().source();
+        transaction.exchangeRateAt = line.conversion().quotedAt();
+        return transaction;
     }
 
     private static PortfolioTransaction cashOnly(
@@ -120,6 +164,30 @@ public class PortfolioTransaction {
 
     public String symbol() {
         return symbol;
+    }
+
+    public UUID executionId() {
+        return executionId;
+    }
+
+    public BigDecimal instrumentAmount() {
+        return instrumentAmount;
+    }
+
+    public BigDecimal exchangeRate() {
+        return exchangeRate;
+    }
+
+    public String exchangePairs() {
+        return exchangePairs;
+    }
+
+    public String exchangeRateSource() {
+        return exchangeRateSource;
+    }
+
+    public Instant exchangeRateAt() {
+        return exchangeRateAt;
     }
 
     public BigDecimal quantity() {

@@ -16,11 +16,13 @@ from app.api import (
     candles,
     catalogue,
     engine_settings,
+    execution_parameters,
     fundamentals,
     health,
     indicators,
     instrument_admin,
     internal_catalogue,
+    internal_executions,
     macro,
     market_status,
     model_parameters,
@@ -42,6 +44,7 @@ protected_router.include_router(market_status.router)
 protected_router.include_router(candles.router)
 protected_router.include_router(engine_settings.router)
 protected_router.include_router(model_parameters.router)
+protected_router.include_router(execution_parameters.router)
 protected_router.include_router(indicators.router)
 protected_router.include_router(macro.router)
 protected_router.include_router(fundamentals.router)
@@ -55,3 +58,4 @@ internal_router = APIRouter(
     include_in_schema=False,
 )
 internal_router.include_router(internal_catalogue.router)
+internal_router.include_router(internal_executions.router)

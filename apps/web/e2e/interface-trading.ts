@@ -1,0 +1,88 @@
+import type { Page } from "@playwright/test";
+
+import { INTERFACE_PORTFOLIO_ID } from "./interface-portfolios";
+
+/** Ordres et coûts de l'interface seule (API simulée) : données de test, jamais montrées en vrai. */
+const INTERFACE_PENDING_ORDER = {
+  id: "cccccccc-0000-0000-0000-000000000001",
+  portfolioId: INTERFACE_PORTFOLIO_ID,
+  symbol: "KO",
+  side: "BUY",
+  orderType: "LIMIT",
+  quantity: "10",
+  filledQuantity: "0",
+  remainingQuantity: "10",
+  averageFillPrice: null,
+  limitPrice: "90",
+  stopPrice: null,
+  isStopTriggered: false,
+  timeInForce: "GTC",
+  status: "PENDING",
+  statusReason: "LIMIT_NOT_REACHED",
+  statusDetail: "Le cours n'a pas encore atteint votre limite.",
+  source: "MANUAL",
+  expiresAt: null,
+  createdAt: "2026-10-28T09:00:00Z",
+  updatedAt: "2026-10-28T09:00:00Z",
+  version: 0,
+};
+
+const INTERFACE_PREVIEW = {
+  quantity: "10",
+  price: "91.44",
+  notional: "914.4",
+  commission: "0.9144",
+  spreadCost: "0.2285",
+  impactCost: "0.0715",
+  waitReason: null,
+  sessionClosesAt: "2026-10-28T20:00:00Z",
+  referenceCurrency: "USD",
+  cash: "100000.00",
+  exchangeRate: "1",
+  exchangePairs: "",
+  exchangeRateSource: "REAL_DELAYED",
+  settlement: "914.40",
+  fee: "0.91",
+  cashAfter: "99084.69",
+};
+
+function executionClass(assetClass: string, spreadBps: string, commissionBps: string) {
+  return {
+    assetClass,
+    spreadBps,
+    commissionBps,
+    impactCoefficient: "0.5",
+    maxParticipation: "0.05",
+    defaultAnnualVolatility: "0.25",
+    defaultDailyVolume: "1000000",
+    version: 1,
+    updatedAt: "2026-10-28T09:00:00Z",
+  };
+}
+
+const INTERFACE_EXECUTION_MODEL = {
+  modelVersion: "1.0.0",
+  assetClasses: [
+    executionClass("EQUITY", "5", "10"),
+    executionClass("BOND", "4", "5"),
+    executionClass("COMMODITY", "5", "5"),
+    executionClass("FOREX", "2", "0"),
+  ],
+};
+
+/** Réponses simulées des ordres (TRD-01) et des coûts d'exécution (TRD-02). */
+export async function mockTrading(page: Page): Promise<void> {
+  await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/positions`, (route) =>
+    route.fulfill({ json: [] }),
+  );
+  await page.route(
+    (url) => url.pathname.endsWith("/api/v1/orders"),
+    (route) => route.fulfill({ json: [INTERFACE_PENDING_ORDER] }),
+  );
+  await page.route("**/api/v1/orders/preview", (route) =>
+    route.fulfill({ json: INTERFACE_PREVIEW }),
+  );
+  await page.route("**/api/v1/market/execution-parameters", (route) =>
+    route.fulfill({ json: INTERFACE_EXECUTION_MODEL }),
+  );
+}

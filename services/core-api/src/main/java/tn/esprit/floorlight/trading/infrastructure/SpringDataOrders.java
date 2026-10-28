@@ -1,0 +1,64 @@
+package tn.esprit.floorlight.trading.infrastructure;
+
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import tn.esprit.floorlight.trading.domain.Order;
+import tn.esprit.floorlight.trading.domain.OrderStatus;
+import tn.esprit.floorlight.trading.domain.Orders;
+
+/**
+ * Implémentation du port {@link Orders} par Spring Data JPA. L'entité s'appelle « TradingOrder » en
+ * JPQL : « Order » y est un mot réservé (ORDER BY).
+ */
+public interface SpringDataOrders extends JpaRepository<Order, UUID>, Orders {
+
+    List<OrderStatus> ACTIVE = List.of(OrderStatus.PENDING, OrderStatus.PARTIALLY_FILLED);
+
+    @Override
+    @Query("SELECT o FROM TradingOrder o WHERE o.ownerId = :ownerId AND o.idempotencyKey = :key")
+    Optional<Order> findByOwnerAndIdempotencyKey(@Param("ownerId") UUID ownerId, @Param("key") UUID idempotencyKey);
+
+    @Override
+    @Query("SELECT o FROM TradingOrder o WHERE o.portfolioId = :portfolioId ORDER BY o.createdAt DESC")
+    List<Order> findByPortfolio(@Param("portfolioId") UUID portfolioId);
+
+    @Query("SELECT o.id FROM TradingOrder o WHERE o.symbol = :symbol AND o.status IN :statuses ORDER BY o.createdAt")
+    List<UUID> findIdsBySymbolAndStatus(
+            @Param("symbol") String symbol, @Param("statuses") Collection<OrderStatus> statuses);
+
+    @Query("SELECT o.id FROM TradingOrder o WHERE o.portfolioId = :portfolioId AND o.status IN :statuses")
+    List<UUID> findIdsByPortfolioAndStatus(
+            @Param("portfolioId") UUID portfolioId, @Param("statuses") Collection<OrderStatus> statuses);
+
+    @Query("SELECT DISTINCT o.symbol FROM TradingOrder o WHERE o.status IN :statuses")
+    List<String> findSymbolsByStatus(@Param("statuses") Collection<OrderStatus> statuses);
+
+    @Query("SELECT o.id FROM TradingOrder o WHERE o.status IN :statuses AND o.expiresAt <= :now")
+    List<UUID> findIdsByStatusExpiredAt(@Param("statuses") Collection<OrderStatus> statuses, @Param("now") Instant now);
+
+    @Override
+    default List<UUID> findActiveIdsBySymbol(String symbol) {
+        return findIdsBySymbolAndStatus(symbol, ACTIVE);
+    }
+
+    @Override
+    default List<UUID> findActiveIdsByPortfolio(UUID portfolioId) {
+        return findIdsByPortfolioAndStatus(portfolioId, ACTIVE);
+    }
+
+    @Override
+    default List<String> findActiveSymbols() {
+        return findSymbolsByStatus(ACTIVE);
+    }
+
+    @Override
+    default List<UUID> findActiveIdsExpiredAt(Instant now) {
+        return findIdsByStatusExpiredAt(ACTIVE, now);
+    }
+}

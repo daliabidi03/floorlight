@@ -13,3 +13,11 @@ export function useInstrumentCatalogue() {
     retry: () => void result.refetch(),
   };
 }
+
+/** Pas de cotation de chaque instrument, pour écrire ses prix avec leurs décimales (« 191,60 »). */
+export function useTickSizes(): Record<string, string> {
+  const { instruments } = useInstrumentCatalogue();
+  return Object.fromEntries(
+    instruments.map((instrument) => [instrument.symbol, instrument.tickSize]),
+  );
+}

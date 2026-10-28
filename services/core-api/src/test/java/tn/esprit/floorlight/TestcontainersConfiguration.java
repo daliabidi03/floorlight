@@ -14,7 +14,9 @@ import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
+import tn.esprit.floorlight.support.FakeInstrumentCatalogue;
 import tn.esprit.floorlight.support.RecordingIdentityMailer;
+import tn.esprit.floorlight.support.ScriptedExecutionModel;
 import tn.esprit.floorlight.support.TestClock;
 
 /**
@@ -48,6 +50,20 @@ public class TestcontainersConfiguration {
     @Primary
     RecordingIdentityMailer recordingIdentityMailer() {
         return new RecordingIdentityMailer();
+    }
+
+    /** Catalogue des instruments : market-engine ne tourne pas pendant ces tests. */
+    @Bean
+    @Primary
+    FakeInstrumentCatalogue fakeInstrumentCatalogue() {
+        return new FakeInstrumentCatalogue();
+    }
+
+    /** Modèle d'exécution scriptable (le vrai est en Python, dans market-engine). */
+    @Bean
+    @Primary
+    ScriptedExecutionModel scriptedExecutionModel() {
+        return new ScriptedExecutionModel();
     }
 
     /** Horloge que les tests peuvent avancer ; elle suit l'heure réelle par défaut. */

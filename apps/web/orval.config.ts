@@ -18,6 +18,8 @@ export default defineConfig(
           mode: "single",
           client: "react-query",
           httpClient: "fetch",
+          // Paramètres d'en-tête déclarés par le contrat (ex. Idempotency-Key d'un ordre) : obligatoires
+          headers: true,
           override: {
             mutator: { path: "./src/shared/lib/api/http-client.ts", name: "httpClient" },
           },

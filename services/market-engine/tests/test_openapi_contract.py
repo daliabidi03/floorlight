@@ -40,3 +40,11 @@ def test_every_error_response_is_documented_as_problem_json(app: FastAPI) -> Non
                     assert list(response["content"]) == ["application/problem+json"], (
                         f"{method.upper()} {path} {status_code}"
                     )
+
+
+def test_every_schema_has_a_short_name_for_the_generated_client(app: FastAPI) -> None:
+    """Deux classes de même nom dans deux modules donneraient « app__domain__…__AssetClass » :
+    le client TypeScript généré perdrait son type (constaté avec le modèle d'exécution)."""
+    names = list(app.openapi()["components"]["schemas"])
+
+    assert [name for name in names if "__" in name] == []

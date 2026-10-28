@@ -65,3 +65,16 @@ Prises par le parcours réel `e2e/portfolios.spec.ts` (un client neuf, inscrit e
 | `etape-c1-portefeuille-nom-pris.png` | cas d'erreur : un nom déjà pris, majuscules comprises, est refusé et expliqué |
 
 La console du navigateur n'a montré que la réponse 422 attendue du cas d'erreur.
+
+## Étape C, tranche C2 — ordres et exécution (28/10/2026)
+
+Prises par le parcours réel `e2e/trading.spec.ts` (un client neuf), à 15:20 UTC, Euronext Paris en séance, en thème clair.
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `etape-c2-ticket.png` | ticket d'ordre ouvert depuis la fiche d'Airbus : dernier prix en direct, place « En séance », coût estimé par le modèle d'exécution (prix, fourchette, glissement, frais), total converti en dollars avec le taux EUR/USD et sa source |
+| `etape-c2-journal-conversion.png` | journal du portefeuille en dollars après l'achat : ligne d'achat et ligne de frais, chacune avec « 10 AIR à 191,78 EUR » et « 1 EUR = 1,1137 USD (EURUSD) », source « Réel différé » |
+| `etape-c2-ordres.png` | liste des ordres : achat au marché exécuté ; ordre à cours limité posé à 1,00 EUR, modifié à 6 titres, puis annulé |
+| `etape-c2-vente-a-decouvert.png` | cas d'erreur : vendre 1 000 AIR quand on en détient 10 est refusé et expliqué (vente à découvert fermée, ADR-012 D1) |
+
+La console du navigateur n'a montré que la réponse 422 attendue du cas d'erreur.

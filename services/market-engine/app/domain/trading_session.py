@@ -202,6 +202,19 @@ class WeeklySchedule:
     def is_open_at(self, at: datetime) -> bool:
         return self.status_at(at).state is SessionState.OPEN
 
+    def current_or_next_close(self, at: datetime) -> datetime:
+        """Clôture de la journée de bourse en cours, ou de la prochaine si la place est fermée :
+        c'est là qu'expire un ordre « jour » (ADR-012 D4). Une pause de midi ne la termine pas :
+        à Tokyo, la clôture est celle de l'après-midi."""
+        intervals = self.intervals_around(at)
+        upcoming = next((interval for interval in intervals if interval.closes_at > at), None)
+        if upcoming is None:
+            raise ValueError(f"aucune séance dans les deux semaines qui suivent {at.isoformat()}")
+        day = self._closing_day(upcoming)
+        return max(
+            interval.closes_at for interval in intervals if self._closing_day(interval) == day
+        )
+
     def session_containing(self, at: datetime) -> SessionInterval | None:
         """Séance en cours à l'instant `at`, ou None si le marché n'est pas en séance."""
         return next(

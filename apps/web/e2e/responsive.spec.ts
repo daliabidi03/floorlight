@@ -20,6 +20,7 @@ const PAGES = [
   "/dashboard",
   "/markets",
   "/markets/KO",
+  "/trade",
   "/portfolios",
   `/portfolios/${INTERFACE_PORTFOLIO_ID}`,
   "/profile",
@@ -41,6 +42,7 @@ const TABLES_LOADED_AFTER_TITLE: Record<string, string> = {
   "/admin/simulation-settings": "Paramètres des modèles de prix : Actions",
   "/admin/market-data": "Instruments du catalogue",
   [`/portfolios/${INTERFACE_PORTFOLIO_ID}`]: "Journal des mouvements de liquidités",
+  "/trade": "Ordres du portefeuille",
 };
 
 for (const viewport of VIEWPORTS) {

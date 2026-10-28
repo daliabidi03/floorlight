@@ -9,9 +9,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Component;
+import tn.esprit.floorlight.market.PriceChanged;
 import tn.esprit.floorlight.market.domain.LatestQuotes;
 import tn.esprit.floorlight.market.domain.MarketFeedStatusReceived;
 import tn.esprit.floorlight.market.domain.Quote;
@@ -37,6 +39,7 @@ class QuoteRelay {
     private final LatestQuotes latestQuotes;
     private final TaskScheduler scheduler;
     private final Clock clock;
+    private final ApplicationEventPublisher events;
     private final QuoteThrottle throttle = new QuoteThrottle(MINIMUM_INTERVAL);
     private final Timer deliveryDelay;
 
@@ -46,12 +49,14 @@ class QuoteRelay {
             LatestQuotes latestQuotes,
             @Qualifier("taskScheduler") TaskScheduler scheduler,
             Clock clock,
+            ApplicationEventPublisher events,
             MeterRegistry meterRegistry) {
         this.cache = cache;
         this.broadcast = broadcast;
         this.latestQuotes = latestQuotes;
         this.scheduler = scheduler;
         this.clock = clock;
+        this.events = events;
         this.deliveryDelay = Timer.builder("floorlight.quotes.delivery")
                 .description("Délai entre la génération d'un prix et son envoi au navigateur")
                 .publishPercentileHistogram()
@@ -76,6 +81,7 @@ class QuoteRelay {
         if (!cache.update(quote)) {
             return;
         }
+        events.publishEvent(new PriceChanged(quote.symbol(), quote.price(), quote.quotedAt()));
         switch (throttle.offer(quote, clock.instant())) {
             case QuoteThrottle.Decision.SendNow sendNow -> send(sendNow.quote());
             case QuoteThrottle.Decision.Deferred deferred -> {

@@ -1,0 +1,310 @@
+package tn.esprit.floorlight.trading.domain;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+
+/**
+ * Ordre d'achat ou de vente (TRD-01) et sa vie : en attente, exécuté en une ou plusieurs fois,
+ * refusé, annulé ou expiré. Les montants des exécutions sont dans {@code executions} ; l'ordre
+ * garde la quantité exécutée et son prix moyen.
+ */
+@Entity(name = "TradingOrder")
+@Table(name = "orders")
+public class Order {
+
+    private static final int PRICE_SCALE = 10;
+
+    @Id
+    private UUID id;
+
+    @Column(name = "portfolio_id")
+    private UUID portfolioId;
+
+    @Column(name = "owner_id")
+    private UUID ownerId;
+
+    @Column(name = "idempotency_key")
+    private UUID idempotencyKey;
+
+    private String symbol;
+
+    @Enumerated(EnumType.STRING)
+    private OrderSide side;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "order_type")
+    private OrderType type;
+
+    private BigDecimal quantity;
+
+    @Column(name = "filled_quantity")
+    private BigDecimal filledQuantity;
+
+    @Column(name = "average_fill_price")
+    private BigDecimal averageFillPrice;
+
+    @Column(name = "limit_price")
+    private BigDecimal limitPrice;
+
+    @Column(name = "stop_price")
+    private BigDecimal stopPrice;
+
+    @Column(name = "is_stop_triggered")
+    private boolean isStopTriggered;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "time_in_force")
+    private TimeInForce timeInForce;
+
+    @Enumerated(EnumType.STRING)
+    private OrderStatus status;
+
+    @Column(name = "status_reason")
+    private String statusReason;
+
+    @Column(name = "status_detail")
+    private String statusDetail;
+
+    @Enumerated(EnumType.STRING)
+    private OrderSource source;
+
+    @Column(name = "expires_at")
+    private Instant expiresAt;
+
+    @Column(name = "created_at")
+    private Instant createdAt;
+
+    @Column(name = "updated_at")
+    private Instant updatedAt;
+
+    /**
+     * Verrou optimiste : une annulation et une exécution simultanées ne s'écrasent pas. Vide avant
+     * le premier enregistrement (l'ordre est alors inséré, jamais fusionné).
+     */
+    @Version
+    private Long version;
+
+    /** Réservé à JPA. */
+    protected Order() {}
+
+    /**
+     * Nouvel ordre, en attente.
+     *
+     * @param expiresAt clôture de la séance pour un ordre « jour » ; ignorée sinon
+     */
+    public static Order place(
+            UUID id,
+            UUID portfolioId,
+            UUID ownerId,
+            UUID idempotencyKey,
+            OrderTicket ticket,
+            OrderSource source,
+            Instant expiresAt,
+            Instant now) {
+        Order order = new Order();
+        order.id = id;
+        order.portfolioId = portfolioId;
+        order.ownerId = ownerId;
+        order.idempotencyKey = idempotencyKey;
+        order.symbol = ticket.symbol();
+        order.side = ticket.side();
+        order.type = ticket.type();
+        order.quantity = ticket.quantity();
+        order.filledQuantity = BigDecimal.ZERO;
+        order.limitPrice = ticket.hasLimit() ? ticket.limitPrice() : null;
+        order.stopPrice = ticket.hasStop() ? ticket.stopPrice() : null;
+        order.timeInForce = ticket.timeInForce();
+        order.status = OrderStatus.PENDING;
+        order.source = source;
+        order.expiresAt = ticket.timeInForce() == TimeInForce.DAY ? expiresAt : null;
+        order.createdAt = now;
+        order.updatedAt = now;
+        return order;
+    }
+
+    /** Le marché ne permet pas d'exécuter maintenant : l'ordre attend, et dit pourquoi. */
+    public void waitFor(String reason, String detail, boolean stopTriggered, Instant now) {
+        requireActive();
+        statusReason = reason;
+        statusDetail = detail;
+        isStopTriggered = stopTriggered;
+        updatedAt = now;
+    }
+
+    /** Une exécution : quantité exécutée et prix moyen mis à jour. */
+    public void recordFill(BigDecimal fillQuantity, BigDecimal fillPrice, boolean stopTriggered, Instant now) {
+        requireActive();
+        if (fillQuantity.signum() <= 0 || fillQuantity.compareTo(remainingQuantity()) > 0) {
+            throw new IllegalArgumentException("quantité exécutée hors de l'ordre : " + fillQuantity);
+        }
+        averageFillPrice = averageFillPrice == null
+                ? fillPrice
+                : filledQuantity
+                        .multiply(averageFillPrice)
+                        .add(fillQuantity.multiply(fillPrice))
+                        .divide(filledQuantity.add(fillQuantity), PRICE_SCALE, RoundingMode.HALF_EVEN);
+        filledQuantity = filledQuantity.add(fillQuantity);
+        isStopTriggered = stopTriggered;
+        status = remainingQuantity().signum() == 0 ? OrderStatus.FILLED : OrderStatus.PARTIALLY_FILLED;
+        statusReason = null;
+        statusDetail = null;
+        updatedAt = now;
+    }
+
+    /** Refusé : la suite de l'ordre ne s'exécutera pas (ce qui est déjà exécuté le reste). */
+    public void reject(String reason, String detail, Instant now) {
+        finish(OrderStatus.REJECTED, reason, detail, now);
+    }
+
+    public void cancel(String reason, String detail, Instant now) {
+        finish(OrderStatus.CANCELLED, reason, detail, now);
+    }
+
+    public void expire(Instant now) {
+        finish(OrderStatus.EXPIRED, "DAY_ENDED", "La séance s'est terminée avant que l'ordre soit exécuté.", now);
+    }
+
+    /** Nouvelle quantité ou nouveaux cours d'un ordre encore actif (TRD-01). */
+    public void modify(BigDecimal newQuantity, BigDecimal newLimitPrice, BigDecimal newStopPrice, Instant now) {
+        requireActive();
+        if (newQuantity.compareTo(filledQuantity) <= 0) {
+            throw new IllegalArgumentException("la quantité doit dépasser celle déjà exécutée");
+        }
+        quantity = newQuantity;
+        if (limitPrice != null) {
+            limitPrice = newLimitPrice;
+        }
+        if (stopPrice != null && !isStopTriggered) {
+            stopPrice = newStopPrice;
+        }
+        updatedAt = now;
+    }
+
+    public boolean isActive() {
+        return status.isActive();
+    }
+
+    public boolean hasExpiredAt(Instant now) {
+        return expiresAt != null && !now.isBefore(expiresAt);
+    }
+
+    public BigDecimal remainingQuantity() {
+        return quantity.subtract(filledQuantity);
+    }
+
+    public OrderTicket ticket() {
+        return new OrderTicket(symbol, side, type, quantity, limitPrice, stopPrice, timeInForce);
+    }
+
+    private void finish(OrderStatus finalStatus, String reason, String detail, Instant now) {
+        requireActive();
+        status = finalStatus;
+        statusReason = reason;
+        statusDetail = detail;
+        updatedAt = now;
+    }
+
+    private void requireActive() {
+        if (!isActive()) {
+            throw new IllegalStateException("ordre déjà terminé : " + status);
+        }
+    }
+
+    public UUID id() {
+        return id;
+    }
+
+    public UUID portfolioId() {
+        return portfolioId;
+    }
+
+    public UUID ownerId() {
+        return ownerId;
+    }
+
+    public UUID idempotencyKey() {
+        return idempotencyKey;
+    }
+
+    public String symbol() {
+        return symbol;
+    }
+
+    public OrderSide side() {
+        return side;
+    }
+
+    public OrderType type() {
+        return type;
+    }
+
+    public BigDecimal quantity() {
+        return quantity;
+    }
+
+    public BigDecimal filledQuantity() {
+        return filledQuantity;
+    }
+
+    public Optional<BigDecimal> averageFillPrice() {
+        return Optional.ofNullable(averageFillPrice);
+    }
+
+    public Optional<BigDecimal> limitPrice() {
+        return Optional.ofNullable(limitPrice);
+    }
+
+    public Optional<BigDecimal> stopPrice() {
+        return Optional.ofNullable(stopPrice);
+    }
+
+    public boolean isStopTriggered() {
+        return isStopTriggered;
+    }
+
+    public TimeInForce timeInForce() {
+        return timeInForce;
+    }
+
+    public OrderStatus status() {
+        return status;
+    }
+
+    public Optional<String> statusReason() {
+        return Optional.ofNullable(statusReason);
+    }
+
+    public Optional<String> statusDetail() {
+        return Optional.ofNullable(statusDetail);
+    }
+
+    public OrderSource source() {
+        return source;
+    }
+
+    public Optional<Instant> expiresAt() {
+        return Optional.ofNullable(expiresAt);
+    }
+
+    public Instant createdAt() {
+        return createdAt;
+    }
+
+    public Instant updatedAt() {
+        return updatedAt;
+    }
+
+    public long version() {
+        return version == null ? 0 : version;
+    }
+}

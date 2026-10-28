@@ -92,6 +92,12 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-TRD-01 | Taux de change : paire directe, inverse ou croisée par le dollar | TRD-04 | `core-api market/domain/CurrencyCrossing.java#rate` | `CurrencyCrossingTest` | ✅ |
 | F-TRD-02 | Valeur totale et gain depuis le début | TRD-04, UI-03 | `core-api portfolio/application/PortfolioSummary.java` ; interface `performance.ts::profitRatio`, `cashShare` | `PortfolioApiIntegrationTest`, `PortfolioPage.test.tsx` | ✅ |
 | F-TRD-03 | Arrondi d'un montant aux décimales de sa devise | TRD-04 | `core-api portfolio/domain/ReferenceCurrency.java#round` ; interface `currencies.ts::MINOR_UNITS` | `ReferenceCurrencyTest`, `PortfolioApiIntegrationTest#amountsKeepTheDecimalsOfTheirCurrency` | ✅ |
+| F-TRD-04 | Prix acheteur et vendeur : la fourchette | TRD-02 | `libs/execution-model costs.py::bid_and_ask` | `test_costs.py::test_the_spread_is_split_on_both_sides_of_the_last_price` | ✅ |
+| F-TRD-05 | Glissement : impact de la taille en racine carrée | TRD-02 | `costs.py::market_impact`, `daily_volatility`, `round_to_tick_against_trader` | `test_costs.py`, `test_execution.py::TestMarketOrders` | ✅ |
+| F-TRD-06 | Frais de courtage | TRD-02 | `costs.py::commission` | `test_costs.py::test_the_commission_is_a_share_of_the_amount` | ✅ |
+| F-TRD-07 | Exécution partielle, limite et déclenchement d'un stop | TRD-01, TRD-02 | `costs.py::fillable_quantity` ; `execution.py::simulate_execution`, `is_stop_reached` | `test_execution.py::TestLimitOrders`, `TestStopOrders`, propriété `hypothesis` | ✅ |
+| F-TRD-08 | Prix moyen pondéré d'une position | UI-04, TRD-03 | `core-api portfolio/domain/Position.java#apply` | `PositionTest$ALongPosition#twoBuysAverageThePriceAndAddTheirCostWithFees` | ✅ |
+| F-TRD-09 | Base de coût et P&L réalisé (quantités signées) | UI-04, TRD-03, TRD-04 | `Position.java#apply` ; conversion `PortfolioLedgerService` | `PositionTest`, `OrderApiIntegrationTest#theProfitOfARoundTripIncludesTheCurrencyEffect` | ✅ |
 
 ---
 
@@ -505,7 +511,7 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
 
   $$ V = L + I, \qquad G = V - K, \qquad g = \frac{G}{K} $$
 
-  avec $L$ les liquidités, $I$ la valeur investie (positions au dernier cours, converties par F-TRD-01 ; nulle tant qu'aucune position n'est ouverte, tranche C3), $K$ le capital initial, $G$ le gain depuis le début (réalisé + latent, frais déduits) et $g$ ce gain en part du capital (un `simpleReturn`). Après une réinitialisation, $L = K$ et $I = 0$ : $G$ repart de zéro.
+  avec $L$ les liquidités, $I = \sum q_k \times \text{dernier cours}_k \times \text{taux}_k$ la valeur investie (positions ouvertes au dernier cours, converties par F-TRD-01 ; sans cours ou sans taux, une position compte pour sa base de coût et la valeur est dite « estimée »), $K$ le capital initial, $G$ le gain depuis le début (réalisé + latent, frais déduits) et $g$ ce gain en part du capital (un `simpleReturn`). Après une réinitialisation, $L = K$ et $I = 0$ : $G$ repart de zéro.
 - **Hypothèses et limites :** pas d'apport ni de retrait d'argent en cours de route : $g$ est donc aussi le rendement depuis l'ouverture. Les rendements sur période et la comparaison à un indice (UI-05) viendront avec la courbe de valeur.
 - **Source :** CFA Institute, *Global Investment Performance Standards* (GIPS), 2020 — rendement simple d'un portefeuille sans flux externe.
 - **Exemple calculé à la main :** $L = 40\,000$ USD, $I = 61\,500$ USD, $K = 100\,000$ USD : $V = $ **101 500 USD**, $G = $ **+1 500 USD**, $g = $ **+1,5 %**. Portefeuille tombé à 82 000 USD : $G = $ **−18 000 USD**, $g = $ **−18,0 %**.
@@ -522,7 +528,84 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
 - **Implémentation :** `core-api portfolio/domain/ReferenceCurrency.java#round`, `#minorUnits` ; interface `shared/i18n/currencies.ts::MINOR_UNITS`, `formatAmount`
 - **Test :** `ReferenceCurrencyTest` ; `PortfolioApiIntegrationTest#amountsKeepTheDecimalsOfTheirCurrency`
 
-*Prévu dans la suite de la Phase 4 : modèle d'exécution (spread, frais, slippage, exécution partielle), prix moyen pondéré, P&L réalisé et latent.*
+### F-TRD-04 — Prix acheteur et vendeur : la fourchette
+
+- **Exigences :** TRD-02 (spread acheteur / vendeur), ADR-002 D7.
+- **Définition :** autour du dernier prix $m$ (milieu de fourchette), avec une fourchette complète $s$ en points de base ($1\ \text{pb} = 0{,}0001$) :
+
+  $$ \text{bid} = m \left(1 - \frac{s}{2 \times 10\,000}\right), \qquad \text{ask} = m \left(1 + \frac{s}{2 \times 10\,000}\right) $$
+
+  On achète à l'ask, on vend au bid ; le coût de la demi-fourchette est $q \times |\text{ask ou bid} - m|$.
+- **Hypothèses et limites :** fourchette fixe par classe d'actif, réglable par l'administrateur (`execution_parameters`, ADM-06) ; elle ne s'élargit pas avec la volatilité ni à l'ouverture. Valeurs de départ (ordres de grandeur pédagogiques) : actions 5 pb, obligations 4 pb, matières premières 5 pb, devises 2 pb.
+- **Source :** définition usuelle du *bid-ask spread* (cotation acheteur / vendeur d'un teneur de marché).
+- **Exemple calculé à la main :** $m = 250$ USD, $s = 5$ pb : demi-fourchette $250 \times 0{,}00025 = 0{,}0625$ ; bid **249,9375**, ask **250,0625** ; pour 400 titres, **25 USD** de coût de fourchette.
+- **Implémentation :** `libs/execution-model/src/floorlight_execution_model/costs.py::bid_and_ask`
+- **Test :** `test_costs.py::test_the_spread_is_split_on_both_sides_of_the_last_price` ; `test_execution.py::TestMarketOrders` (25 USD)
+
+### F-TRD-05 — Glissement : impact de la taille en racine carrée
+
+- **Exigences :** TRD-02 (slippage selon la taille de l'ordre et la liquidité).
+- **Définition :** pour une quantité exécutée $q$, un volume quotidien moyen $V$ et une volatilité annuelle $\sigma$ :
+
+  $$ \sigma_j = \frac{\sigma}{\sqrt{252}}, \qquad i = \min\left(k\, \sigma_j \sqrt{\frac{q}{V}},\ 5\ \%\right) $$
+
+  Prix d'achat $= \text{ask} \times (1 + i)$, prix de vente $= \text{bid} \times (1 - i)$, puis arrondi au pas de cotation **contre le client** (vers le haut à l'achat, vers le bas à la vente, jamais sous un pas). L'impact croît comme la racine carrée de la part du volume : 4 fois plus gros, 2 fois plus d'impact.
+- **Hypothèses et limites :** $k$ réglable par classe d'actif (0,5 ; 0,3 pour les devises) ; $V$ et $\sigma$ de l'instrument (paramètres de simulation), sinon ceux de sa classe (devises et obligations n'ont pas de volume publié) ; impact plafonné à 5 % ; pas d'impact temporaire ni de reprise du prix après l'ordre.
+- **Source :** R. Almgren, C. Thum, E. Hauptmann, H. Li, « Direct Estimation of Equity Market Impact », *Risk*, 2005 (loi en racine carrée).
+- **Exemple calculé à la main :** Apple, $\sigma = 0{,}24$, $V = 41\,000\,000$, $q = 400$, $k = 0{,}5$ : $\sigma_j = 0{,}24 / 15{,}8745 = 0{,}015\,118\,6$ ; $\sqrt{400 / 41\,000\,000} = 0{,}003\,123\,5$ ; $i = 0{,}5 \times 0{,}015\,118\,6 \times 0{,}003\,123\,5 = $ **0,000 023 6** ; $250{,}0625 \times 1{,}000\,023\,6 = 250{,}068\,4$ → **250,07 USD** ; glissement et arrondi : $400 \times 0{,}0075 = $ **3 USD**. Euro/dollar vendu : bid 1,112 888 7, $i = 0{,}000\,004\,8$ → 1,112 883 4 → **1,1128**.
+- **Implémentation :** `costs.py::daily_volatility`, `market_impact`, `round_to_tick_against_trader`
+- **Test :** `test_costs.py::test_the_impact_grows_with_the_square_root_of_the_size`, `test_the_impact_is_capped_at_five_percent`, `test_prices_are_rounded_to_the_tick_against_the_trader` ; `test_execution.py` (250,07 USD ; 1,1128) ; `test_executions_integration.py` (par l'API interne)
+
+### F-TRD-06 — Frais de courtage
+
+- **Exigences :** TRD-02 (frais de courtage).
+- **Définition :** $f = \text{montant} \times c / 10\,000$, avec $c$ en points de base et montant $= \text{prix} \times q$, dans la devise de cotation, à 8 décimales (arrondi au plus proche pair) ; converti ensuite dans la devise du portefeuille (F-TRD-01, F-TRD-03).
+- **Hypothèses et limites :** pas de minimum par ordre ; 10 pb pour les actions, 5 pb pour les obligations et matières premières, 0 pour les devises (leur coût est dans la fourchette).
+- **Source :** grilles tarifaires de courtage en pourcentage du montant (ordre de grandeur des courtiers en ligne).
+- **Exemple calculé à la main :** 400 × 250,07 = 100 028 USD ; 10 pb : **100,028 USD** ; dans un portefeuille en euros avec 1 EUR = 1,10 USD, 1 USD de frais = **0,91 EUR**.
+- **Implémentation :** `costs.py::commission` ; conversion `core-api PortfolioLedgerService` (ligne « Frais » du journal)
+- **Test :** `test_costs.py::test_the_commission_is_a_share_of_the_amount` ; `OrderApiIntegrationTest#theProfitOfARoundTripIncludesTheCurrencyEffect` (0,91 EUR)
+
+### F-TRD-07 — Exécution partielle, limite et déclenchement d'un stop
+
+- **Exigences :** TRD-01 (types d'ordres), TRD-02 (exécution partielle possible, horaires de séance).
+- **Définition :**
+  - **Séance :** place fermée → aucun calcul, l'ordre attend (`MARKET_CLOSED`, ADR-012 D4).
+  - **Stop :** un stop d'achat se déclenche quand $m \ge$ seuil, un stop de vente quand $m \le$ seuil ; il devient alors un ordre au marché (stop) ou à cours limité (stop-limite), et le reste.
+  - **Limite :** un achat limité à $L$ attend tant que $\text{ask} > L$ ; exécuté, son prix est $\min(\text{prix}, L)$ (jamais au-delà de la limite) ; symétrique à la vente ($\text{bid} \ge L$, prix $\max(\text{prix}, L)$).
+  - **Quantité :** en un passage, au plus $\lfloor p\,V / \text{lot} \rfloor \times \text{lot}$ (au moins un lot), avec $p$ la part du volume quotidien ($5\ \%$) ; le reste attend le prix suivant (`PARTIALLY_FILLED`).
+- **Hypothèses et limites :** le carnet d'ordres n'est pas simulé ; un passage par prix reçu, au plus un à la fois par instrument (core-api, `PendingOrders`) ; la vente à découvert est refusée par core-api (ADR-012 D1), pas par le modèle.
+- **Source :** définitions des ordres au marché, à cours limité, stop et stop-limite des places de cotation (ex. règles de négociation d'Euronext).
+- **Exemple calculé à la main :** action peu échangée, $V = 20\,000$ : 5 % = **1 000** titres par passage ; un ordre de 3 000 en exécute 1 000 (impact $0{,}5 \times 0{,}0126 \times \sqrt{0{,}05} = 0{,}001\,41$ ; $10{,}0025 \times 1{,}001\,41 = 10{,}0166$ → **10,02 TND**), 2 000 attendent. Achat limité à 250,20 USD de 4 000 000 Apple : 2 050 000 exécutables, prix calculé 250,49 ramené à **250,20**. Stop de vente à 245 : attend à 250, se déclenche à 244,90 (vendu **244,83**).
+- **Implémentation :** `costs.py::fillable_quantity` ; `execution.py::simulate_execution`, `is_stop_reached`
+- **Test :** `test_execution.py::TestLimitOrders`, `TestStopOrders`, `test_a_large_order_on_an_illiquid_share_is_executed_in_part`, `test_an_execution_always_costs_the_client_something` (propriété : on n'achète jamais sous le dernier prix, on ne vend jamais au-dessus, quantité exécutée entre 0 et la quantité demandée) ; `PendingOrdersIntegrationTest`
+
+### F-TRD-08 — Prix moyen pondéré d'une position
+
+- **Exigences :** UI-04 (prix moyen), TRD-03.
+- **Définition :** quand la position grandit, $\bar P' = \dfrac{|Q|\,\bar P + |q|\,p}{|Q| + |q|}$, sans les frais (10 décimales, arrondi au plus proche pair) ; quand elle diminue, $\bar P$ ne change pas. Le prix de sortie moyen des quantités fermées se calcule de la même façon.
+- **Hypothèses et limites :** une position par instrument et par portefeuille ; elle se ferme quand sa quantité revient à zéro, une nouvelle s'ouvre au rachat (historique des positions fermées, UI-04).
+- **Source :** méthode du coût moyen pondéré (normes comptables, ex. IAS 2 pour la méthode du coût moyen).
+- **Exemple calculé à la main :** 10 à 100 USD puis 10 à 120 USD : $(1\,000 + 1\,200) / 20 = $ **110 USD** ; ventes de 5 à 130 puis de 15 à 90 : prix de sortie moyen $(650 + 1\,350) / 20 = $ **100 USD**.
+- **Implémentation :** `core-api portfolio/domain/Position.java#apply`, `#grow`
+- **Test :** `PositionTest$ALongPosition#twoBuysAverageThePriceAndAddTheirCostWithFees`, `#sellingEverythingClosesThePositionWithItsTotalResult`
+
+### F-TRD-09 — Base de coût et P&L réalisé (quantités signées)
+
+- **Exigences :** UI-04 (P&L réalisé), TRD-03, TRD-04 (devises) ; ADR-012 D1 (domaine prêt pour la vente à découvert).
+- **Définition :** en devise du portefeuille, avec la quantité signée $Q$ (positive = acheteuse) et le flux de liquidités d'une exécution $F$ ($-(\text{montant} + \text{frais})$ à l'achat, $+(\text{montant} - \text{frais})$ à la vente, montants convertis au taux du moment) :
+  - la position grandit : base de coût $C' = C - F$ ;
+  - elle diminue de $c = \min(|q|, |Q|)$ : part libérée $C_c = C \times c / |Q|$ (toute la base si $c = |Q|$), part du flux $F_c = F \times c / |q|$, **P&L réalisé** $R = F_c - C_c$, puis $C' = C - C_c$ ;
+  - si $|q| > |Q|$, la position se ferme et le reste ouvre une position de sens contraire, avec sa part du montant et des frais.
+
+  Le P&L réalisé comprend donc les frais et l'**effet de change** entre l'achat et la vente.
+- **Hypothèses et limites :** montants arrondis aux décimales de la devise (F-TRD-03) à chaque étape ; une position entièrement fermée libère exactement sa base. La vente à découvert reste fermée en Phase 4 : refus explicite (`SHORT_SELLING_NOT_OPEN`) avant tout calcul.
+- **Source :** méthode du coût moyen pondéré appliquée au résultat de cession ; convention des quantités signées des systèmes de tenue de position.
+- **Exemple calculé à la main :** en dollars : achats 10 à 100 (frais 1) et 10 à 120 (frais 1,20) → $C = 1\,001 + 1\,201{,}20 = 2\,202{,}20$ ; vente de 5 à 130 (frais 0,65) → $F_c = 649{,}35$, $C_c = 2\,202{,}20 \times 5/20 = 550{,}55$, $R = $ **+98,80** ; vente de 15 à 90 (frais 1,35) → $F_c = 1\,348{,}65$, $C_c = 1\,651{,}65$, $R = $ **−303,00** ; total **−204,20 USD** = liquidités reçues − payées. Vente à découvert (domaine prêt) : vendre 10 à 100 (frais 1) puis racheter à 90 (frais 0,90) → $R = -900{,}90 - (-999) = $ **+98,10**. En euros, Apple en dollars : achat de 10 à 100 USD (frais 1 USD) avec 1 EUR = 1,10 USD → 909,09 + 0,91 = **910,00 EUR** ; revente de 10 à 110 USD (frais 1,10 USD) avec 1 EUR = 1,00 USD → $1\,100 - 1{,}10 = 1\,098{,}90$ EUR ; $R = $ **+188,90 EUR**, effet de change compris.
+- **Implémentation :** `core-api portfolio/domain/Position.java#apply`, `Trade#cashFlow` ; conversion et journal `portfolio/application/PortfolioLedgerService.java`
+- **Test :** `PositionTest` (achats, vente partielle, fermeture, rachat d'une vente à découvert, retournement) ; `OrderApiIntegrationTest#theProfitOfARoundTripIncludesTheCurrencyEffect` (+188,90 EUR), `#theOpenPositionIsValuedAtTheLastPriceConverted`
+
+*Prévu dans la suite de la Phase 4 : P&L latent et répartition (tranche C3), stop-loss, take-profit et stop suiveur (C4).*
 
 ## Risque (F-RSK)
 

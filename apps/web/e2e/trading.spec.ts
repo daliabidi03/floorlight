@@ -1,0 +1,142 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+
+import { THEME_VARIANTS, usePreferences } from "./preferences";
+import {
+  collectConsoleProblems,
+  INTERFACE_STRUCTURE_ONLY,
+  isAgainstRunningStack,
+  openAdminSession,
+  signInAsNewClient,
+} from "./session";
+
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+async function expectNoAccessibilityViolation(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  expect(results.violations).toEqual([]);
+}
+
+/** Dernier message affiché (« Ordre exécuté », « Ordre en attente »…). */
+async function lastToastTitle(page: Page, titles: string[]): Promise<string> {
+  const toast = page
+    .getByRole("status")
+    .filter({ hasText: new RegExp(titles.join("|")) })
+    .last();
+  await expect(toast).toBeVisible();
+  const text = (await toast.textContent()) ?? "";
+  return titles.find((title) => text.includes(title)) ?? "";
+}
+
+test.describe("écran Trader (interface seule)", () => {
+  test.skip(isAgainstRunningStack, INTERFACE_STRUCTURE_ONLY);
+
+  for (const variant of THEME_VARIANTS) {
+    test(`le ticket, l'estimation et les ordres respectent WCAG 2.2 AA en thème ${variant.name}`, async ({
+      page,
+    }) => {
+      await usePreferences(page, variant);
+      await openAdminSession(page);
+
+      await page.goto("/trade?symbol=KO");
+      await page.getByLabel("Quantité", { exact: true }).fill("10");
+      await expect(page.getByRole("region", { name: "Coût estimé" })).toContainText("Prix estimé");
+      await expect(page.getByRole("table", { name: "Ordres du portefeuille" })).toContainText(
+        "Le cours n'a pas encore atteint votre limite.",
+      );
+      await expectNoAccessibilityViolation(page);
+    });
+  }
+});
+
+/**
+ * Tranche C2 de la Phase 4 sur la plateforme réelle (TRD-01, TRD-02, TRD-04) : un client neuf
+ * achète Airbus (en euros) depuis un portefeuille en dollars, puis pose, modifie et annule un ordre
+ * à cours limité. Le modèle d'exécution est le vrai (market-engine) ; selon l'heure, Euronext Paris
+ * est ouvert (exécution, conversion tracée au journal) ou fermé (ordre en attente).
+ */
+test.describe("ordres sur la plateforme démarrée", () => {
+  test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
+
+  test("un client achète depuis une fiche actif, puis gère un ordre à cours limité", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signInAsNewClient(page, "ordres");
+
+    // Un portefeuille en dollars
+    await page.goto("/portfolios");
+    await page.getByRole("button", { name: "Ouvrir mon premier portefeuille" }).click();
+    const opening = page.getByRole("dialog", { name: "Ouvrir un portefeuille" });
+    await opening.getByLabel("Nom").fill("Ordres en dollars");
+    await opening.getByLabel("Devise de référence", { exact: true }).selectOption("USD");
+    await opening.getByRole("button", { name: "Ouvrir" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Ordres en dollars" })).toBeVisible();
+
+    // Depuis la fiche d'Airbus, le bouton Trader ouvre le ticket sur l'instrument
+    await page.goto("/markets/AIR");
+    await page.getByRole("link", { name: "Trader AIR" }).click();
+    await expect(page).toHaveURL(/\/trade\?symbol=AIR$/);
+    await page.getByLabel("Quantité", { exact: true }).fill("10");
+    const estimate = page.getByRole("region", { name: "Coût estimé" });
+    await expect(estimate).toContainText(/Prix estimé|L'ordre attendrait/);
+    await expectNoAccessibilityViolation(page);
+    await page.screenshot({ path: testInfo.outputPath("ticket.png"), fullPage: true });
+
+    await page.getByRole("button", { name: "Acheter 10 AIR" }).click();
+    const outcome = await lastToastTitle(page, ["Ordre exécuté", "Ordre en attente"]);
+    const orders = page.getByRole("table", { name: "Ordres du portefeuille" });
+    if (outcome === "Ordre exécuté") {
+      await expect(orders).toContainText("Exécuté");
+      // Au journal : l'achat en dollars, converti depuis l'euro au taux du moment
+      await page.goto("/portfolios");
+      await page.getByRole("link", { name: "Ordres en dollars" }).click();
+      const journal = page.getByRole("table", { name: "Journal des mouvements de liquidités" });
+      await expect(journal).toContainText("Achat de 10 AIR");
+      await expect(journal).toContainText(/1 EUR = [\d\s,]+ USD/);
+      await expect(journal).toContainText("EURUSD");
+      await page.screenshot({
+        path: testInfo.outputPath("journal-conversion.png"),
+        fullPage: true,
+      });
+      await page.goto("/trade?symbol=AIR");
+    } else {
+      await expect(orders).toContainText("La place est fermée");
+      await orders.getByRole("button", { name: "Annuler l'ordre AIR" }).first().click();
+      await lastToastTitle(page, ["Ordre annulé"]);
+    }
+
+    // Ordre à cours limité très bas : il attend ; modifié, puis annulé
+    await page.getByLabel("Type d'ordre", { exact: true }).selectOption("LIMIT");
+    await page.getByLabel("Quantité", { exact: true }).fill("5");
+    await page.getByLabel("Cours limite (EUR)", { exact: true }).fill("1");
+    await page.getByLabel("Validité", { exact: true }).selectOption("GTC");
+    await page.getByRole("button", { name: "Acheter 5 AIR" }).click();
+    await lastToastTitle(page, ["Ordre en attente"]);
+    const pendingRow = orders.getByRole("row").filter({ hasText: "limite 1" });
+    await expect(pendingRow).toContainText("En attente");
+    await pendingRow.getByRole("button", { name: "Modifier l'ordre AIR" }).click();
+    const modify = page.getByRole("dialog", { name: "Modifier l'ordre AIR" });
+    await modify.getByLabel("Quantité totale").fill("6");
+    await modify.getByRole("button", { name: "Enregistrer" }).click();
+    await lastToastTitle(page, ["Ordre modifié"]);
+    await expect(pendingRow).toContainText("0 / 6");
+    await pendingRow.getByRole("button", { name: "Annuler l'ordre AIR" }).click();
+    await lastToastTitle(page, ["Ordre annulé"]);
+    await expect(orders.getByRole("row").filter({ hasText: "limite 1" })).toContainText("Annulé");
+    await page.screenshot({ path: testInfo.outputPath("ordres.png"), fullPage: true });
+
+    expect(consoleProblems).toEqual([]);
+
+    // Cas d'erreur : vendre ce que l'on ne détient pas (vente à découvert fermée, ADR-012 D1). Le
+    // navigateur journalise lui-même la réponse 422 de l'estimation : seule ligne admise.
+    await page.getByLabel("Type d'ordre", { exact: true }).selectOption("MARKET");
+    await page.getByRole("radio", { name: "Vendre" }).click();
+    await page.getByLabel("Quantité", { exact: true }).fill("1000");
+    await expect(page.getByText(/La vente à découvert n'est pas ouverte/)).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("vente-a-decouvert.png") });
+    expect(new Set(consoleProblems)).toEqual(
+      new Set(["error : Failed to load resource: the server responded with a status of 422 ()"]),
+    );
+  });
+});

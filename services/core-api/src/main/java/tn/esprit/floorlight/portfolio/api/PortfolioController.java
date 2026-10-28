@@ -23,6 +23,7 @@ import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.OpenPortfolioRequest;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.PortfolioResponse;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.PortfolioTransactionResponse;
+import tn.esprit.floorlight.portfolio.api.PortfolioContracts.PositionResponse;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.RenamePortfolioRequest;
 import tn.esprit.floorlight.portfolio.application.PortfolioOwner;
 import tn.esprit.floorlight.portfolio.application.PortfolioService;
@@ -86,6 +87,17 @@ public class PortfolioController {
             summary = "Réinitialiser : liquidités remises au capital initial, journal conservé")
     public PortfolioResponse resetPortfolio(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID portfolioId) {
         return PortfolioResponse.from(portfolios.reset(ownerOf(jwt), portfolioId));
+    }
+
+    @GetMapping("/{portfolioId}/positions")
+    @Operation(
+            operationId = "listPortfolioPositions",
+            summary = "Positions ouvertes, au dernier cours et au taux du moment")
+    public List<PositionResponse> listPortfolioPositions(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable UUID portfolioId) {
+        return portfolios.openPositions(ownerOf(jwt), portfolioId).stream()
+                .map(PositionResponse::from)
+                .toList();
     }
 
     @GetMapping("/{portfolioId}/transactions")

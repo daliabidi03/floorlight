@@ -3,6 +3,7 @@ import { Outlet } from "react-router";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { TickerBand } from "@/features/markets/components/TickerBand";
 import { usePreferencesSync } from "@/features/profile/hooks/usePreferencesSync";
+import { useOrderUpdates } from "@/features/trading/hooks/useOrderUpdates";
 import { useRealtimeConnection } from "@/shared/lib/realtime/use-realtime-connection";
 
 import { DisclaimerBanner } from "./DisclaimerBanner";
@@ -17,6 +18,8 @@ export function AppShell() {
   usePreferencesSync();
   useRealtimeConnection();
   const { hasPermission } = useCurrentUser();
+  // Exécutions en direct (TRD-03), où que l'on soit dans l'application
+  useOrderUpdates(hasPermission("order:place"));
   return (
     <div className="flex min-h-screen bg-bg text-text">
       <a

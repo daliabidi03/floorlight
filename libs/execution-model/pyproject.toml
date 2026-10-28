@@ -1,0 +1,26 @@
+[project]
+name = "floorlight-execution-model"
+version = "0.1.0"
+description = "Modèle d'exécution unique de Floorlight : spread, frais, slippage et exécution partielle, pour le trading manuel, le backtesting et l'agent IA (TRD-02, ADR-002 D7)."
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = []
+
+[dependency-groups]
+dev = [
+  "hypothesis>=6.170.12",
+  "mypy>=2.4.0",
+  "pytest>=9.1.1",
+  "ruff>=0.17.2",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14"]
+build-backend = "uv_build"
+
+[tool.mypy]
+strict = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"

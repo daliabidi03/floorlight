@@ -21,6 +21,9 @@ import type {
   MacroIndicatorsResponse,
   MarketResponse,
   MarketStatusResponse,
+  ExecutionModelResponse,
+  ExecutionParametersResponse,
+  ExecutionParametersUpdate,
   ModelParametersResponse,
   NewsArticleResponse,
   NewsFeedResponse,
@@ -473,6 +476,52 @@ export function modelParametersHandlers(
     "PUT /api/v1/market/model-parameters/curves/USD": (init) => {
       const body = sentJson(init) as ParametersUpdate;
       return jsonResponse(200, { ...parameters.curves[0], parameters: body.parameters });
+    },
+  };
+}
+
+function executionClass(
+  assetClass: ExecutionParametersResponse["assetClass"],
+  spreadBps: string,
+  commissionBps: string,
+  defaultDailyVolume: string,
+): ExecutionParametersResponse {
+  return {
+    assetClass,
+    spreadBps,
+    commissionBps,
+    impactCoefficient: "0.5",
+    maxParticipation: "0.05",
+    defaultAnnualVolatility: "0.25",
+    defaultDailyVolume,
+    version: 1,
+    updatedAt: "2026-10-28T09:00:00Z",
+  };
+}
+
+export const FAKE_EXECUTION_MODEL: ExecutionModelResponse = {
+  modelVersion: "1.0.0",
+  assetClasses: [
+    executionClass("EQUITY", "5", "10", "1000000"),
+    executionClass("BOND", "4", "5", "100000"),
+    executionClass("COMMODITY", "5", "5", "200000"),
+    executionClass("FOREX", "2", "0", "1000000000"),
+  ],
+};
+
+/** Coûts d'exécution (TRD-02, ADM-06) : lecture, et modification des actions. */
+export function executionParametersHandlers(
+  model: ExecutionModelResponse = FAKE_EXECUTION_MODEL,
+  onUpdate?: (body: ExecutionParametersUpdate) => Response,
+): Record<string, FakeHandler> {
+  return {
+    "GET /api/v1/market/execution-parameters": () => jsonResponse(200, model),
+    "PUT /api/v1/market/execution-parameters/EQUITY": (init) => {
+      const body = sentJson(init) as ExecutionParametersUpdate;
+      if (onUpdate !== undefined) {
+        return onUpdate(body);
+      }
+      return jsonResponse(200, { ...model.assetClasses[0], ...body, version: body.version + 1 });
     },
   };
 }

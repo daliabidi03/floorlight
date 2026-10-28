@@ -361,6 +361,21 @@ dev = [
 ]
 
 [[package]]
+name = "floorlight-execution-model"
+version = "0.1.0"
+source = { editable = "../../libs/execution-model" }
+
+[package.metadata]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "hypothesis", specifier = ">=6.170.12" },
+    { name = "mypy", specifier = ">=2.4.0" },
+    { name = "pytest", specifier = ">=9.1.1" },
+    { name = "ruff", specifier = ">=0.17.2" },
+]
+
+[[package]]
 name = "floorlight-observability"
 version = "0.1.0"
 source = { editable = "../../libs/observability" }
@@ -604,6 +619,7 @@ dependencies = [
     { name = "defusedxml" },
     { name = "fastapi" },
     { name = "floorlight-auth" },
+    { name = "floorlight-execution-model" },
     { name = "floorlight-observability" },
     { name = "httpx2" },
     { name = "numpy" },
@@ -632,6 +648,7 @@ requires-dist = [
     { name = "defusedxml", specifier = ">=0.7.1" },
     { name = "fastapi", specifier = ">=0.162.0" },
     { name = "floorlight-auth", editable = "../../libs/auth" },
+    { name = "floorlight-execution-model", editable = "../../libs/execution-model" },
     { name = "floorlight-observability", editable = "../../libs/observability" },
     { name = "httpx2", specifier = ">=2.16.0" },
     { name = "numpy", specifier = ">=2.5.4" },

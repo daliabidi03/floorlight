@@ -1,0 +1,111 @@
+package tn.esprit.floorlight.trading.application;
+
+import java.time.Clock;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.core.task.TaskExecutor;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Component;
+import tn.esprit.floorlight.market.PriceChanged;
+import tn.esprit.floorlight.trading.domain.ExecutionModel.ExecutionModelUnavailable;
+import tn.esprit.floorlight.trading.domain.Order;
+import tn.esprit.floorlight.trading.domain.Orders;
+
+/**
+ * Ordres en attente évalués à chaque prix reçu (TRD-03) : limite, stop, place fermée qui ouvre,
+ * reste d'une exécution partielle.
+ *
+ * <ul>
+ *   <li>seuls les instruments qui ont un ordre actif sont suivis ;
+ *   <li>l'évaluation se fait sur un fil à part, jamais sur celui qui reçoit les prix ; les prix
+ *       reçus pendant qu'une évaluation attend son tour n'en ajoutent pas une autre ;
+ *   <li>toutes les 30 secondes, les ordres « jour » dont la séance est finie expirent.
+ * </ul>
+ */
+@Component
+class PendingOrders {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(PendingOrders.class);
+
+    private final Orders orders;
+    private final OrderExecution execution;
+    private final TaskExecutor executor;
+    private final Clock clock;
+    private final Set<String> watchedSymbols = ConcurrentHashMap.newKeySet();
+    private final Set<String> queuedSymbols = ConcurrentHashMap.newKeySet();
+
+    PendingOrders(
+            Orders orders,
+            OrderExecution execution,
+            @Qualifier("pendingOrdersExecutor") TaskExecutor executor,
+            Clock clock) {
+        this.orders = orders;
+        this.execution = execution;
+        this.executor = executor;
+        this.clock = clock;
+    }
+
+    @EventListener(ApplicationReadyEvent.class)
+    void watchActiveOrders() {
+        watchedSymbols.addAll(orders.findActiveSymbols());
+    }
+
+    void watch(Order order) {
+        if (order.isActive()) {
+            watchedSymbols.add(order.symbol());
+        }
+    }
+
+    @EventListener
+    void onPrice(PriceChanged event) {
+        if (watchedSymbols.contains(event.symbol())) {
+            evaluateSoon(event.symbol());
+        }
+    }
+
+    /** Une seule évaluation en file par instrument : les prix reçus entre-temps n'en ajoutent pas. */
+    void evaluateSoon(String symbol) {
+        if (queuedSymbols.add(symbol)) {
+            executor.execute(() -> evaluate(symbol));
+        }
+    }
+
+    private void evaluate(String symbol) {
+        queuedSymbols.remove(symbol);
+        List<UUID> active = orders.findActiveIdsBySymbol(symbol);
+        if (active.isEmpty()) {
+            watchedSymbols.remove(symbol);
+            return;
+        }
+        for (UUID orderId : active) {
+            try {
+                execution.retry(orderId);
+            } catch (ExecutionModelUnavailable unavailable) {
+                LOGGER.atWarn()
+                        .addKeyValue("symbol", symbol)
+                        .log("Service d'exécution indisponible : ordres réévalués au prochain prix");
+                return;
+            } catch (ObjectOptimisticLockingFailureException changedMeanwhile) {
+                LOGGER.atInfo()
+                        .addKeyValue("orderId", orderId)
+                        .log("Ordre modifié pendant son évaluation : réévalué au prochain prix");
+            }
+        }
+    }
+
+    @Scheduled(fixedDelayString = "${floorlight.trading.expiry-check:30s}")
+    void expireEndedDayOrders() {
+        for (UUID orderId : orders.findActiveIdsExpiredAt(clock.instant())) {
+            execution.expire(orderId);
+        }
+        watchedSymbols.addAll(orders.findActiveSymbols());
+    }
+}

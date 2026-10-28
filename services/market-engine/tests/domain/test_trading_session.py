@@ -298,3 +298,36 @@ def test_calendar_days_lists_holidays_and_early_closes_in_order() -> None:
         (date(2026, 11, 27), time(13, 0), False),
     ]
     assert NYSE_2026.calendar_days_between(date(2026, 12, 1), date(2026, 12, 31)) == []
+
+
+class TestDayOrderExpiry:
+    """Un ordre « jour » expire à la clôture de la séance en cours ou suivante (ADR-012 D4)."""
+
+    def test_during_the_session_it_is_today_s_close(self) -> None:
+        # Mardi 27/10/2026 14:00 UTC : New York ouvert, clôture 16:00 (UTC-4) = 20:00 UTC
+        assert NYSE.current_or_next_close(utc(2026, 10, 27, 14)) == utc(2026, 10, 27, 20)
+
+    def test_after_the_close_it_is_the_next_session_s_close(self) -> None:
+        assert NYSE.current_or_next_close(utc(2026, 10, 27, 21)) == utc(2026, 10, 28, 20)
+
+    def test_over_the_weekend_and_the_clock_change_it_is_monday_s_close(self) -> None:
+        # Samedi 31/10 ; lundi 02/11, New York est passé à UTC-5 : 16:00 = 21:00 UTC
+        assert NYSE.current_or_next_close(utc(2026, 10, 31, 12)) == utc(2026, 11, 2, 21)
+
+    def test_a_holiday_is_skipped(self) -> None:
+        # Jeudi 26/11/2026 (Thanksgiving) fermé : l'ordre vaut pour le vendredi
+        thanksgiving = replace(NYSE, closed_dates=frozenset({date(2026, 11, 26)}))
+
+        assert thanksgiving.current_or_next_close(utc(2026, 11, 26, 15)) == utc(2026, 11, 27, 21)
+
+    def test_a_lunch_break_does_not_end_the_day(self) -> None:
+        # Tokyo (UTC+9) : 09:00-11:30 puis 12:30-15:30 ; à 10:00 (01:00 UTC), clôture à 06:30 UTC
+        tokyo = WeeklySchedule(
+            ZoneInfo("Asia/Tokyo"), weekdays("09:00", "11:30") + weekdays("12:30", "15:30")
+        )
+
+        assert tokyo.current_or_next_close(utc(2026, 10, 28, 1)) == utc(2026, 10, 28, 6, 30)
+
+    def test_on_forex_it_is_friday_17_00_in_new_york(self) -> None:
+        # Séance du dimanche 17:00 au vendredi 17:00 (New York, UTC-4 le 30/10) : 21:00 UTC
+        assert FOREX.current_or_next_close(utc(2026, 10, 27, 14)) == utc(2026, 10, 30, 21)

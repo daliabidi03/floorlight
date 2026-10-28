@@ -1,10 +1,15 @@
+import { useTickSizes } from "@/features/markets/hooks/useInstrumentCatalogue";
+import { DATA_KIND_OF_SOURCE } from "@/features/markets/utils/labels";
+import { formatPrice } from "@/features/markets/utils/price-format";
 import { formatAmount } from "@/shared/i18n/currencies";
-import { formatDateTime } from "@/shared/i18n/format";
+import { formatDateTime, formatPlainNumber } from "@/shared/i18n/format";
 import type { PortfolioTransactionResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
 import { classNames } from "@/shared/lib/class-names";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Card } from "@/shared/ui/Card";
+import type { DataSource } from "@/shared/lib/api/generated/market-engine";
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -14,13 +19,50 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { usePortfolioJournal } from "../hooks/usePortfolios";
 import { TRANSACTION_KIND_LABELS } from "../utils/labels";
 
+/** « 10 AAPL à 250,07 USD » : l'instrument d'un achat, d'une vente ou de leurs frais. */
+function instrumentOf(
+  line: PortfolioTransactionResponse,
+  tickSizes: Record<string, string>,
+): string {
+  if (line.symbol === null || line.quantity === null || line.price === null) {
+    return "";
+  }
+  const tickSize = tickSizes[line.symbol];
+  const price =
+    tickSize === undefined ? formatPlainNumber(line.price, 10) : formatPrice(line.price, tickSize);
+  return `${formatPlainNumber(line.quantity, 8)} ${line.symbol} à ${price} ${line.priceCurrency ?? ""}`;
+}
+
+/** Conversion tracée (TRD-04) : « 1 USD = 0,9091 EUR (EURUSD) », vide pour une même devise. */
+function ConversionCell({ line }: { line: PortfolioTransactionResponse }) {
+  if (line.exchangeRate === null || line.exchangePairs === null || line.exchangePairs === "") {
+    return <span className="text-text-muted">{line.symbol === null ? "" : "même devise"}</span>;
+  }
+  return (
+    <span className="flex flex-col items-start gap-1">
+      <span className="font-numeric whitespace-nowrap">
+        1 {line.priceCurrency} = {formatPlainNumber(line.exchangeRate, 6)} {line.currency}
+      </span>
+      <span className="flex items-center gap-1 text-xs text-text-muted">
+        {line.exchangePairs.replace(" ", " puis ")}
+        {line.exchangeRateSource !== null && (
+          <DataBadge kind={DATA_KIND_OF_SOURCE[line.exchangeRateSource as DataSource]} />
+        )}
+      </span>
+    </span>
+  );
+}
+
 /** Montant signé : « +100 000,00 USD » en entrée, « −2 502,00 USD » en sortie. */
 function signedAmount(line: PortfolioTransactionResponse): string {
   const amount = formatAmount(line.amount, line.currency);
   return Number(line.amount) > 0 ? `+${amount}` : amount;
 }
 
-function journalColumns(timezone: string): DataTableColumn<PortfolioTransactionResponse>[] {
+function journalColumns(
+  timezone: string,
+  tickSizes: Record<string, string>,
+): DataTableColumn<PortfolioTransactionResponse>[] {
   return [
     {
       key: "occurredAt",
@@ -39,6 +81,23 @@ function journalColumns(timezone: string): DataTableColumn<PortfolioTransactionR
       render: (line) => TRANSACTION_KIND_LABELS[line.kind],
       sortValue: (line) => TRANSACTION_KIND_LABELS[line.kind],
       csvValue: (line) => TRANSACTION_KIND_LABELS[line.kind],
+    },
+    {
+      key: "instrument",
+      header: "Instrument",
+      render: (line) => <span className="whitespace-nowrap">{instrumentOf(line, tickSizes)}</span>,
+      sortValue: (line) => line.symbol ?? "",
+      csvValue: (line) => instrumentOf(line, tickSizes),
+    },
+    {
+      key: "conversion",
+      header: "Conversion",
+      glossaryCode: "exchange-rate",
+      render: (line) => <ConversionCell line={line} />,
+      csvValue: (line) =>
+        line.exchangeRate === null
+          ? ""
+          : `${line.exchangeRate} ${line.exchangePairs ?? ""} ${line.exchangeRateSource ?? ""}`,
     },
     {
       key: "amount",
@@ -85,6 +144,7 @@ function journalColumns(timezone: string): DataTableColumn<PortfolioTransactionR
 export function PortfolioJournalCard({ portfolioId }: { portfolioId: string }) {
   const { lines, isLoading, error, retry } = usePortfolioJournal(portfolioId);
   const timezone = usePreferencesStore((state) => state.timezone);
+  const tickSizes = useTickSizes();
   const problem = error === null ? null : toProblem(error);
 
   return (
@@ -105,7 +165,7 @@ export function PortfolioJournalCard({ portfolioId }: { portfolioId: string }) {
       {lines !== null && (
         <DataTable
           caption="Journal des mouvements de liquidités"
-          columns={journalColumns(timezone)}
+          columns={journalColumns(timezone, tickSizes)}
           rows={[...lines].reverse()}
           getRowId={(line) => line.id}
           csvFileName={`floorlight-journal-${portfolioId}.csv`}

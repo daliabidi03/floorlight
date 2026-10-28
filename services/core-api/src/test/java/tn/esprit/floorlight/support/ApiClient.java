@@ -64,6 +64,16 @@ public class ApiClient {
                 .exchange();
     }
 
+    public MvcTestResult post(String uri, Object body, String accessToken, String header, String value) {
+        return mockMvc.post()
+                .uri(uri)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
+                .header(header, value)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(json(body))
+                .exchange();
+    }
+
     public MvcTestResult patch(String uri, Object body, String accessToken) {
         return mockMvc.patch()
                 .uri(uri)

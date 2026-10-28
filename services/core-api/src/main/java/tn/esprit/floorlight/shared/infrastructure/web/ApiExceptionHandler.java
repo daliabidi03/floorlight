@@ -73,6 +73,7 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             case 415 -> "Format non pris en charge";
             case 422 -> "Règle métier non respectée";
             case 429 -> "Trop de requêtes";
+            case 503 -> "Service indisponible";
             default -> status.is5xxServerError() ? "Erreur interne" : "Erreur";
         };
     }
@@ -83,7 +84,9 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
             case AUTHENTICATION_FAILED -> HttpStatus.UNAUTHORIZED;
             case FORBIDDEN -> HttpStatus.FORBIDDEN;
             case NOT_FOUND -> HttpStatus.NOT_FOUND;
+            case CONFLICT -> HttpStatus.CONFLICT;
             case RULE_VIOLATION -> HttpStatus.UNPROCESSABLE_CONTENT;
+            case UNAVAILABLE -> HttpStatus.SERVICE_UNAVAILABLE;
         };
     }
 

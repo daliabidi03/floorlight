@@ -1,0 +1,337 @@
+package tn.esprit.floorlight.trading.application;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Currency;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+import tn.esprit.floorlight.market.ExchangeRate;
+import tn.esprit.floorlight.market.ExchangeRates;
+import tn.esprit.floorlight.market.InstrumentCatalogue;
+import tn.esprit.floorlight.market.InstrumentTerms;
+import tn.esprit.floorlight.market.LatestPrice;
+import tn.esprit.floorlight.market.LatestPrices;
+import tn.esprit.floorlight.portfolio.PortfolioLedger;
+import tn.esprit.floorlight.portfolio.TradingAccount;
+import tn.esprit.floorlight.shared.AuditAction;
+import tn.esprit.floorlight.shared.AuditableAction;
+import tn.esprit.floorlight.shared.BusinessException;
+import tn.esprit.floorlight.shared.BusinessException.Kind;
+import tn.esprit.floorlight.trading.domain.Execution;
+import tn.esprit.floorlight.trading.domain.ExecutionModel;
+import tn.esprit.floorlight.trading.domain.ExecutionModel.ExecutionModelUnavailable;
+import tn.esprit.floorlight.trading.domain.ExecutionQuery;
+import tn.esprit.floorlight.trading.domain.Executions;
+import tn.esprit.floorlight.trading.domain.Order;
+import tn.esprit.floorlight.trading.domain.OrderRules;
+import tn.esprit.floorlight.trading.domain.OrderSide;
+import tn.esprit.floorlight.trading.domain.OrderSource;
+import tn.esprit.floorlight.trading.domain.OrderTicket;
+import tn.esprit.floorlight.trading.domain.OrderUpdated;
+import tn.esprit.floorlight.trading.domain.Orders;
+import tn.esprit.floorlight.trading.domain.SimulationOutcome;
+
+/**
+ * Ordres de l'utilisateur connecté (TRD-01) : passer, suivre, modifier, annuler. Un utilisateur ne
+ * voit que les ordres de ses portefeuilles ; ceux d'un autre sont « introuvables ».
+ */
+@Service
+public class OrderService {
+
+    private final Orders orders;
+    private final Executions executions;
+    private final PortfolioLedger ledger;
+    private final InstrumentCatalogue catalogue;
+    private final LatestPrices latestPrices;
+    private final ExchangeRates exchangeRates;
+    private final ExecutionModel model;
+    private final OrderExecution execution;
+    private final PendingOrders pending;
+    private final ApplicationEventPublisher events;
+    private final TransactionTemplate transaction;
+    private final Clock clock;
+
+    OrderService(
+            Orders orders,
+            Executions executions,
+            PortfolioLedger ledger,
+            InstrumentCatalogue catalogue,
+            LatestPrices latestPrices,
+            ExchangeRates exchangeRates,
+            ExecutionModel model,
+            OrderExecution execution,
+            PendingOrders pending,
+            ApplicationEventPublisher events,
+            TransactionTemplate transaction,
+            Clock clock) {
+        this.orders = orders;
+        this.executions = executions;
+        this.ledger = ledger;
+        this.catalogue = catalogue;
+        this.latestPrices = latestPrices;
+        this.exchangeRates = exchangeRates;
+        this.model = model;
+        this.execution = execution;
+        this.pending = pending;
+        this.events = events;
+        this.transaction = transaction;
+        this.clock = clock;
+    }
+
+    /**
+     * Passe un ordre. La clé d'idempotence (SEC-04) rend l'envoi sans risque à répéter : le même
+     * envoi rend le même ordre, sans en créer un second.
+     */
+    public Order place(OrderOwner owner, UUID portfolioId, OrderTicket ticket, UUID idempotencyKey) {
+        Optional<Order> already = orders.findByOwnerAndIdempotencyKey(owner.id(), idempotencyKey);
+        if (already.isPresent()) {
+            return sameRequest(already.get(), portfolioId, ticket);
+        }
+        TradingAccount account =
+                ledger.account(portfolioId, owner.id()).orElseThrow(() -> portfolioNotFound(portfolioId));
+        InstrumentTerms terms = tradableTerms(ticket.symbol());
+        OrderRules.check(ticket, terms.tickSize(), terms.lotSize()).ifPresent(problem -> {
+            throw new BusinessException(Kind.RULE_VIOLATION, problem.code(), problem.detail());
+        });
+        requireHeldQuantity(account, ticket);
+        LatestPrice price = latestPrices.latest(ticket.symbol()).orElseThrow(() -> priceUnavailable(ticket.symbol()));
+        if (exchangeRates.rate(terms.currency(), account.referenceCurrency()).isEmpty()) {
+            throw rateUnavailable(terms.currency(), account.referenceCurrency());
+        }
+        SimulationOutcome outcome = simulate(ExecutionQuery.of(ticket, ticket.quantity(), false, price.price()));
+        Instant now = clock.instant();
+        Order draft = Order.place(
+                UUID.randomUUID(),
+                portfolioId,
+                owner.id(),
+                idempotencyKey,
+                ticket,
+                OrderSource.MANUAL,
+                outcome.sessionClosesAt(),
+                now);
+        Order placed;
+        try {
+            placed = execution.recordNew(draft, terms, price, outcome, owner.roles());
+        } catch (DataIntegrityViolationException sameKeyAtTheSameTime) {
+            // Deux envois simultanés de la même clé : le premier a gagné, le second rend son ordre
+            return orders.findByOwnerAndIdempotencyKey(owner.id(), idempotencyKey)
+                    .orElseThrow(() -> sameKeyAtTheSameTime);
+        }
+        pending.watch(placed);
+        return placed;
+    }
+
+    /** Ce que donnerait l'ordre maintenant, sans rien enregistrer : prix, frais, total converti. */
+    public OrderPreview preview(OrderOwner owner, UUID portfolioId, OrderTicket ticket) {
+        TradingAccount account =
+                ledger.account(portfolioId, owner.id()).orElseThrow(() -> portfolioNotFound(portfolioId));
+        InstrumentTerms terms = tradableTerms(ticket.symbol());
+        OrderRules.check(ticket, terms.tickSize(), terms.lotSize()).ifPresent(problem -> {
+            throw new BusinessException(Kind.RULE_VIOLATION, problem.code(), problem.detail());
+        });
+        requireHeldQuantity(account, ticket);
+        LatestPrice price = latestPrices.latest(ticket.symbol()).orElseThrow(() -> priceUnavailable(ticket.symbol()));
+        ExchangeRate rate = exchangeRates
+                .rate(terms.currency(), account.referenceCurrency())
+                .orElseThrow(() -> rateUnavailable(terms.currency(), account.referenceCurrency()));
+        SimulationOutcome outcome = simulate(ExecutionQuery.of(ticket, ticket.quantity(), false, price.price()));
+        int decimals = Currency.getInstance(account.referenceCurrency()).getDefaultFractionDigits();
+        Optional<BigDecimal> settlement = outcome.fill().map(fill -> convert(fill.notional(), rate, decimals));
+        Optional<BigDecimal> fee = outcome.fill().map(fill -> convert(fill.commission(), rate, decimals));
+        Optional<BigDecimal> cashAfter = settlement.flatMap(amount -> fee.map(fees -> ticket.side() == OrderSide.BUY
+                ? account.cash().subtract(amount).subtract(fees)
+                : account.cash().add(amount).subtract(fees)));
+        return new OrderPreview(outcome, account.referenceCurrency(), account.cash(), rate, settlement, fee, cashAfter);
+    }
+
+    private static BigDecimal convert(BigDecimal amount, ExchangeRate rate, int decimals) {
+        return amount.multiply(rate.rate()).setScale(decimals, RoundingMode.HALF_EVEN);
+    }
+
+    private static BusinessException priceUnavailable(String symbol) {
+        return new BusinessException(
+                Kind.RULE_VIOLATION,
+                "PRICE_UNAVAILABLE",
+                "Aucun prix n'a encore été reçu pour " + symbol + " : réessayez dans un instant.");
+    }
+
+    private static BusinessException rateUnavailable(String from, String to) {
+        return new BusinessException(
+                Kind.RULE_VIOLATION, "EXCHANGE_RATE_UNAVAILABLE", WaitingReasons.exchangeRateUnavailable(from, to));
+    }
+
+    public List<Order> list(OrderOwner owner, UUID portfolioId) {
+        ledger.account(portfolioId, owner.id()).orElseThrow(() -> portfolioNotFound(portfolioId));
+        return orders.findByPortfolio(portfolioId);
+    }
+
+    public Order get(OrderOwner owner, UUID orderId) {
+        return owned(owner, orderId);
+    }
+
+    public List<Execution> executionsOf(OrderOwner owner, UUID orderId) {
+        return executions.findByOrder(owned(owner, orderId).id());
+    }
+
+    /** Annule ce qui reste d'un ordre actif ; ce qui est déjà exécuté le reste. */
+    public Order cancel(OrderOwner owner, UUID orderId) {
+        Order order = owned(owner, orderId);
+        Order cancelled = transaction.execute(status -> {
+            ledger.lockForTrading(order.portfolioId(), owner.id());
+            Order current = orders.findById(orderId).orElseThrow(() -> orderNotFound(orderId));
+            requireActive(current);
+            current.cancel("CANCELLED_BY_USER", "Annulé par vous.", clock.instant());
+            audit(owner, current, AuditAction.ORDER_CANCELLED, Map.of("symbol", current.symbol()));
+            events.publishEvent(new OrderUpdated(
+                    current.ownerId(), current.id(), current.portfolioId(), current.symbol(), current.status()));
+            return orders.save(current);
+        });
+        return cancelled;
+    }
+
+    /** Nouvelle quantité ou nouveaux cours d'un ordre actif, puis nouvel essai au prix du moment. */
+    public Order modify(OrderOwner owner, UUID orderId, OrderChange change) {
+        Order order = owned(owner, orderId);
+        InstrumentTerms terms = tradableTerms(order.symbol());
+        OrderTicket ticket = new OrderTicket(
+                order.symbol(),
+                order.side(),
+                order.type(),
+                change.quantity(),
+                change.limitPrice(),
+                change.stopPrice(),
+                order.timeInForce());
+        OrderRules.check(ticket, terms.tickSize(), terms.lotSize()).ifPresent(problem -> {
+            throw new BusinessException(Kind.RULE_VIOLATION, problem.code(), problem.detail());
+        });
+        Order modified = transaction.execute(status -> {
+            ledger.lockForTrading(order.portfolioId(), owner.id());
+            Order current = orders.findById(orderId).orElseThrow(() -> orderNotFound(orderId));
+            requireActive(current);
+            if (current.version() != change.expectedVersion()) {
+                throw new BusinessException(
+                        Kind.CONFLICT,
+                        "ORDER_CHANGED",
+                        "L'ordre a changé entre-temps (exécution partielle ?) : rechargez-le, puis recommencez.");
+            }
+            if (change.quantity().compareTo(current.filledQuantity()) <= 0) {
+                throw new BusinessException(
+                        Kind.RULE_VIOLATION,
+                        "QUANTITY_BELOW_FILLED",
+                        "La quantité doit dépasser celle déjà exécutée ("
+                                + current.filledQuantity().stripTrailingZeros().toPlainString() + ").");
+            }
+            current.modify(change.quantity(), change.limitPrice(), change.stopPrice(), clock.instant());
+            audit(
+                    owner,
+                    current,
+                    AuditAction.ORDER_MODIFIED,
+                    Map.of(
+                            "quantity", change.quantity().toPlainString(),
+                            "limitPrice", String.valueOf(change.limitPrice()),
+                            "stopPrice", String.valueOf(change.stopPrice())));
+            return orders.save(current);
+        });
+        pending.watch(modified);
+        pending.evaluateSoon(modified.symbol());
+        return modified;
+    }
+
+    private SimulationOutcome simulate(ExecutionQuery query) {
+        try {
+            return model.simulate(query);
+        } catch (ExecutionModelUnavailable unavailable) {
+            throw new BusinessException(
+                    Kind.UNAVAILABLE,
+                    "EXECUTION_UNAVAILABLE",
+                    "Service d'exécution indisponible, réessayez dans un instant.");
+        }
+    }
+
+    private InstrumentTerms tradableTerms(String symbol) {
+        InstrumentTerms terms = catalogue
+                .find(symbol)
+                .orElseThrow(() -> new BusinessException(
+                        Kind.RULE_VIOLATION,
+                        "INSTRUMENT_UNKNOWN",
+                        "Aucun instrument du catalogue n'a le symbole " + symbol + "."));
+        if (!terms.isTradable()) {
+            throw new BusinessException(
+                    Kind.RULE_VIOLATION,
+                    "INSTRUMENT_NOT_TRADABLE",
+                    terms.name() + " est un indice : il se suit, il ne s'achète pas.");
+        }
+        return terms;
+    }
+
+    /** Vente à découvert fermée en Phase 4 (ADR-012 D1) : on ne vend que ce que l'on détient. */
+    private static void requireHeldQuantity(TradingAccount account, OrderTicket ticket) {
+        if (ticket.side() == OrderSide.SELL
+                && account.heldQuantity(ticket.symbol()).compareTo(ticket.quantity()) < 0) {
+            throw new BusinessException(
+                    Kind.RULE_VIOLATION,
+                    "SHORT_SELLING_NOT_OPEN",
+                    "La vente à découvert n'est pas ouverte dans cette version : vous détenez "
+                            + account.heldQuantity(ticket.symbol()).toPlainString() + " " + ticket.symbol() + ".");
+        }
+    }
+
+    private static Order sameRequest(Order existing, UUID portfolioId, OrderTicket ticket) {
+        OrderTicket stored = existing.ticket();
+        boolean isSame = existing.portfolioId().equals(portfolioId)
+                && stored.symbol().equals(ticket.symbol())
+                && stored.side() == ticket.side()
+                && stored.type() == ticket.type()
+                && stored.quantity().compareTo(ticket.quantity()) == 0;
+        if (!isSame) {
+            throw new BusinessException(
+                    Kind.RULE_VIOLATION,
+                    "IDEMPOTENCY_KEY_REUSED",
+                    "Cette clé d'envoi a déjà servi pour un autre ordre : générez-en une nouvelle.");
+        }
+        return existing;
+    }
+
+    private Order owned(OrderOwner owner, UUID orderId) {
+        return orders.findById(orderId)
+                .filter(order -> order.ownerId().equals(owner.id()))
+                .orElseThrow(() -> orderNotFound(orderId));
+    }
+
+    private static void requireActive(Order order) {
+        if (!order.isActive()) {
+            throw new BusinessException(
+                    Kind.CONFLICT, "ORDER_NOT_ACTIVE", "Cet ordre est déjà terminé : il ne peut plus être changé.");
+        }
+    }
+
+    private void audit(OrderOwner owner, Order order, AuditAction action, Map<String, String> details) {
+        events.publishEvent(new AuditableAction(
+                owner.id(),
+                owner.roles(),
+                action,
+                OrderExecution.ORDER_TARGET,
+                order.id().toString(),
+                details));
+    }
+
+    private static BusinessException portfolioNotFound(UUID portfolioId) {
+        return new BusinessException(
+                Kind.NOT_FOUND,
+                "PORTFOLIO_NOT_FOUND",
+                "Aucun de vos portefeuilles ne porte l'identifiant " + portfolioId + ".");
+    }
+
+    private static BusinessException orderNotFound(UUID orderId) {
+        return new BusinessException(
+                Kind.NOT_FOUND, "ORDER_NOT_FOUND", "Aucun de vos ordres ne porte l'identifiant " + orderId + ".");
+    }
+}

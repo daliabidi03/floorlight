@@ -20,6 +20,7 @@ import { TextField } from "@/shared/ui/TextField";
 import { useToastStore } from "@/shared/ui/toast-store";
 
 import { useEngineSettings } from "../hooks/useEngineSettings";
+import { ExecutionParametersCard } from "./ExecutionParametersCard";
 import { ModelParametersCards } from "./ModelParametersCards";
 
 const MIN_SPEED = 1;
@@ -251,6 +252,7 @@ export function SimulationSettingsPage() {
             <SettingsForm key={settings.version} settings={settings} />
           </Card>
           <ModelParametersCards />
+          <ExecutionParametersCard />
         </>
       )}
     </div>

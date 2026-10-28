@@ -116,6 +116,24 @@ export const GLOSSARY_CODES = [
   "transaction-journal",
   "exchange-rate",
   "cross-rate",
+  // Ordres et exécution (Phase 4)
+  "market-order",
+  "limit-order",
+  "stop-order",
+  "stop-limit-order",
+  "day-order",
+  "good-till-cancelled",
+  "pending-order",
+  "partial-fill",
+  "bid-ask-spread",
+  "brokerage-fee",
+  "slippage",
+  "basis-point",
+  "short-selling",
+  "average-price",
+  "cost-basis",
+  "realized-pnl",
+  "unrealized-pnl",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

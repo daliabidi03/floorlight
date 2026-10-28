@@ -19,21 +19,29 @@ public record PortfolioSummary(
         BigDecimal investedValue,
         BigDecimal totalValue,
         BigDecimal profitSinceStart,
+        boolean isValuationComplete,
+        int openPositionCount,
         Instant createdAt,
         Instant resetAt) {
 
-    /** Sans position : tout est en liquidités. */
-    static PortfolioSummary cashOnly(Portfolio portfolio) {
-        BigDecimal invested = BigDecimal.ZERO.setScale(portfolio.cash().scale());
+    /**
+     * @param investedValue positions au dernier cours, converties (F-TRD-02)
+     * @param isValuationComplete faux si un cours ou un taux manque : la valeur est alors estimée
+     */
+    static PortfolioSummary of(
+            Portfolio portfolio, BigDecimal investedValue, boolean isValuationComplete, int openPositionCount) {
+        BigDecimal total = portfolio.cash().add(investedValue);
         return new PortfolioSummary(
                 portfolio.id(),
                 portfolio.name(),
                 portfolio.referenceCurrency(),
                 portfolio.initialCapital(),
                 portfolio.cash(),
-                invested,
-                portfolio.cash(),
-                portfolio.cash().subtract(portfolio.initialCapital()),
+                investedValue,
+                total,
+                total.subtract(portfolio.initialCapital()),
+                isValuationComplete,
+                openPositionCount,
                 portfolio.createdAt(),
                 portfolio.resetAt().orElse(null));
     }

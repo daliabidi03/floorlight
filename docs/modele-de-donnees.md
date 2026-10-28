@@ -160,12 +160,12 @@ erDiagram
 | Entité | Module | Rôle | Exigences |
 |---|---|---|---|
 | `portfolios` ✅ | portfolio | portefeuille virtuel : nom unique par utilisateur (majuscules comprises), devise de référence parmi 6, capital initial, **liquidités dans la devise de référence** (jamais négatives, ADR-012 D1, D7) | TRD-04, UI-03 |
-| `positions` | portfolio | positions ouvertes et fermées, prix moyen, P&L réalisé, stop-loss, take-profit, stop suiveur | UI-04, RSK-03 |
+| `positions` ✅ | portfolio | une ligne par position, de l'ouverture au retour à zéro : quantité **signée** (ADR-012 D1), prix moyen, base de coût et P&L réalisé en devise du portefeuille, prix de sortie moyen, fermeture (vente ou réinitialisation) ; stop-loss, take-profit, stop suiveur en tranche C4 | UI-04, RSK-03 |
 | `portfolio_transactions` ✅ | portfolio | journal des mouvements de liquidités en **ajout seul** (déclencheur PostgreSQL) : capital initial, réinitialisation, achat, vente, frais ; montant signé et liquidités après, dans la devise du portefeuille | TRD-03, TRD-05, SEC-04 |
-| `fx_conversions` | portfolio | chaque conversion avec taux, paires, source et horodatage (tranche C2) | TRD-04, CLAUDE.md §9 |
+| ~~`fx_conversions`~~ | portfolio | remplacée par les colonnes de conversion de `portfolio_transactions` (taux, paires, source, heure, montant avant conversion) : chaque ligne du journal porte sa conversion (ADR-012 D9) | TRD-04, CLAUDE.md §9 |
 | `portfolio_valuations` | portfolio | valeur quotidienne pour la courbe de performance | UI-05 |
-| `orders` | trading | ordre, type, validité, statut, clé d'idempotence | TRD-01, SEC-04 |
-| `executions` | trading | chaque exécution : prix, quantité, frais, slippage, version du modèle d'exécution | TRD-02 |
+| `orders` ✅ | trading | ordre, type, validité (fin d'un ordre « jour »), statut et sa raison expliquée, quantité exécutée et prix moyen, clé d'idempotence unique par utilisateur, verrou optimiste | TRD-01, SEC-04 |
+| `executions` ✅ | trading | chaque exécution, en ajout seul : prix, quantité, montant, frais, coûts de fourchette et de glissement, dernier prix donné au modèle, versions du modèle et de ses paramètres | TRD-02 |
 | `risk_limits` | risk | limites d'exposition par actif, classe, devise ; bloquantes ou d'avertissement | RSK-01, RSK-03 |
 | `pre_trade_checks` | risk | trace de chaque feu de risque (score, VaR avant/après, raisons) | RSK-01 |
 | `risk_alerts` | risk | alertes post-trade et dépassements de seuil | RSK-04 |
@@ -175,14 +175,12 @@ erDiagram
     portfolios ||--o{ positions : "contient"
     portfolios ||--o{ orders : "reçoit"
     portfolios ||--o{ portfolio_transactions : "enregistre"
-    portfolios ||--o{ fx_conversions : "convertit"
     portfolios ||--o{ portfolio_valuations : "valorisé par"
     portfolios ||--o{ risk_limits : "encadré par"
     portfolios ||--o{ pre_trade_checks : "évalué par"
     portfolios ||--o{ risk_alerts : "alerte"
     orders ||--o{ executions : "exécuté en"
     executions ||--o{ portfolio_transactions : "génère"
-    fx_conversions ||--|| portfolio_transactions : "tracée par"
 
     portfolios {
         uuid id PK
@@ -197,45 +195,58 @@ erDiagram
     positions {
         uuid id PK
         uuid portfolio_id FK
-        text instrument_symbol "réf. externe market.instruments"
-        text asset_class "EQUITY, BOND, COMMODITY, FOREX, INDEX (indice, non négociable)"
-        numeric quantity "20,8"
-        numeric average_price "20,8"
-        text currency
-        numeric realized_pnl "19,4"
-        numeric stop_loss_price
-        numeric take_profit_price
-        numeric trailing_stop_distance
-        text status "OPEN ou CLOSED"
+        text symbol "réf. externe market.instruments ; une seule ouverte par portefeuille"
+        text asset_class "EQUITY, BOND, COMMODITY, FOREX"
+        text currency "devise de cotation"
+        text reference_currency "devise du portefeuille"
+        numeric quantity "24,8 signée (ADR-012 D1)"
+        numeric average_price "24,10 ; sans les frais (F-TRD-08)"
+        numeric cost_basis "24,8 ; frais compris, devise du portefeuille (F-TRD-09)"
+        numeric realized_pnl "24,8"
+        numeric closed_quantity "24,8"
+        numeric average_exit_price "24,10"
         timestamptz opened_at
-        timestamptz closed_at
+        timestamptz closed_at "nul : ouverte"
+        text close_reason "TRADED ou RESET"
     }
     orders {
         uuid id PK
         uuid portfolio_id FK
-        uuid user_id FK
-        text instrument_symbol
+        uuid owner_id FK
+        uuid idempotency_key "unique par utilisateur (SEC-04)"
+        text symbol
         text side "BUY ou SELL"
-        text type "MARKET, LIMIT, STOP, STOP_LIMIT"
-        numeric quantity
-        numeric limit_price
-        numeric stop_price
+        text order_type "MARKET, LIMIT, STOP, STOP_LIMIT"
+        numeric quantity "24,8"
+        numeric filled_quantity "24,8"
+        numeric average_fill_price "24,10"
+        numeric limit_price "24,10 ; limite et stop-limite"
+        numeric stop_price "24,10 ; stop et stop-limite"
+        bool is_stop_triggered
         text time_in_force "DAY ou GTC"
         text status "PENDING, PARTIALLY_FILLED, FILLED, CANCELLED, REJECTED, EXPIRED"
-        numeric filled_quantity
-        text source "MANUAL, STOP_LOSS, TAKE_PROFIT, TRAILING_STOP, AI_RECOMMENDATION"
-        text idempotency_key "unique par utilisateur"
-        int version
+        text status_reason "MARKET_CLOSED, LIMIT_NOT_REACHED, INSUFFICIENT_CASH, DAY_ENDED…"
+        text status_detail "explication en français"
+        text source "MANUAL, STOP_LOSS, TAKE_PROFIT, TRAILING_STOP"
+        timestamptz expires_at "ordre jour : clôture de sa séance"
+        bigint version "verrou optimiste"
         timestamptz created_at
     }
     executions {
         uuid id PK
         uuid order_id FK
-        numeric quantity
-        numeric price
-        numeric fee "19,4"
-        numeric slippage
-        text execution_model_version
+        uuid portfolio_id FK
+        text side
+        numeric quantity "24,8"
+        numeric price "24,10"
+        text currency "devise de cotation"
+        numeric notional "24,8"
+        numeric commission "24,8"
+        numeric spread_cost "24,8"
+        numeric impact_cost "24,8"
+        numeric reference_price "dernier prix donné au modèle"
+        text model_version
+        int parameters_version
         timestamptz executed_at
     }
     portfolio_transactions {
@@ -250,20 +261,14 @@ erDiagram
         numeric quantity "nul sans instrument"
         numeric price "24,10 ; dans la devise de cotation"
         text price_currency
+        uuid execution_id "réf. executions (même transaction)"
+        numeric instrument_amount "24,8 ; avant conversion"
+        numeric exchange_rate "24,10 ; 1 devise de cotation = x devise du portefeuille"
+        text exchange_pairs "EURUSD ou GBPUSD USDTND ; vide : même devise"
+        text exchange_rate_source "SIMULATED, HISTORICAL_REPLAY, REAL_DELAYED"
+        timestamptz exchange_rate_at
         text description
         timestamptz occurred_at
-    }
-    fx_conversions {
-        uuid id PK
-        uuid portfolio_id FK
-        uuid transaction_id FK
-        text from_currency
-        text to_currency
-        numeric from_amount
-        numeric to_amount
-        numeric rate "20,10"
-        text rate_source
-        timestamptz rate_timestamp
     }
     portfolio_valuations {
         uuid portfolio_id PK, FK
@@ -480,6 +485,7 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `yield_curves` | paramètres Nelson-Siegel par date : courbe de départ, puis historique réel importé (τ commun par devise, ADR-007 D9) | ANA-03, EXT-06, RSK-02 |
 | `engine_settings` | mode actif, vitesse et date de départ du rejeu, version (contrôle des conflits), version des paramètres des modèles (le fil se reconstruit, ADR-007 D18), auteur du dernier changement | ADM-06 |
 | `audit_outbox` | actions d'administration en attente de livraison au journal chaîné de core-api, écrites dans la transaction du changement (0005, ADR-007 D12) | ADM-06, SEC-07 |
+| `execution_parameters` ✅ | coûts du modèle d'exécution par classe d'actifs (fourchette, frais, impact, part du volume par passage, volatilité et volume par défaut), réglés par l'administrateur, versionnés et audités (ADR-012 D10) | TRD-02, ADM-06 |
 | `simulation_parameters` · `curve_parameters` · `correlation_matrices` | modèle et paramètres de chaque instrument (GBM, Merton, retour à la moyenne, courbe) ; dynamique de Vasicek des courbes ; réglés par l'administrateur, versionnés et audités (ADR-007 D18) ; matrice de corrélation estimée (tranche 3) | ADM-06 |
 | `execution_parameters` | spread, frais, slippage, liquidité — versionnés | TRD-02, ADR-002 D7 |
 | `market_scenarios` | krach, hausse des taux, bulle, flash crash, crise de liquidité, rejeu de crise | FOR-05, ADM-10, EXT-01 |

@@ -1,0 +1,184 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { useToastStore } from "@/shared/ui/toast-store";
+import {
+  fakeAccount,
+  type FakeHandler,
+  sentJson,
+  sessionHandlers,
+  stubPlatform,
+  TRADER_PERMISSIONS,
+} from "@/test/fake-api";
+import { marketHandlers, quoteHandlers } from "@/test/fake-market";
+import { fakePortfolio } from "@/test/fake-portfolios";
+import { fakeOrder, fakePreview } from "@/test/fake-trading";
+import { jsonResponse, renderAppAt } from "@/test/render";
+
+const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
+const PORTFOLIO = fakePortfolio();
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
+function tradingHandlers(overrides: Record<string, FakeHandler> = {}): Record<string, FakeHandler> {
+  return {
+    ...sessionHandlers(TRADER),
+    ...marketHandlers(),
+    ...quoteHandlers(),
+    "GET /api/v1/portfolios": () => jsonResponse(200, [PORTFOLIO]),
+    [`GET /api/v1/portfolios/${PORTFOLIO.id}/positions`]: () => jsonResponse(200, []),
+    "GET /api/v1/orders": () => jsonResponse(200, []),
+    "POST /api/v1/orders/preview": () => jsonResponse(200, fakePreview()),
+    ...overrides,
+  };
+}
+
+function headerOf(init: RequestInit | undefined, name: string): string | undefined {
+  return new Headers(init?.headers).get(name) ?? undefined;
+}
+
+describe("Passer un ordre (TRD-01, TRD-02)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("demande d'abord un portefeuille", async () => {
+    stubPlatform(tradingHandlers({ "GET /api/v1/portfolios": () => jsonResponse(200, []) }));
+    renderAppAt("/trade");
+
+    expect(await screen.findByText("Ouvrez d'abord un portefeuille")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ouvrir un portefeuille" })).toHaveAttribute(
+      "href",
+      "/portfolios",
+    );
+  });
+
+  it("estime le coût, puis envoie l'ordre avec une clé d'envoi unique et annonce son exécution", async () => {
+    const place = vi.fn<FakeHandler>(() => jsonResponse(201, fakeOrder()));
+    stubPlatform(tradingHandlers({ "POST /api/v1/orders": place }));
+    renderAppAt("/trade?symbol=KO");
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText("Quantité"), "10");
+    const estimate = await screen.findByRole("region", { name: "Coût estimé" });
+    expect(await within(estimate).findByText("Prix estimé")).toBeInTheDocument();
+    expect(estimate).toHaveTextContent("91,44 USD");
+    await user.click(screen.getByRole("button", { name: "Acheter 10 KO" }));
+
+    await waitFor(() => {
+      expect(place).toHaveBeenCalledTimes(1);
+    });
+    const [init] = place.mock.calls[0] ?? [];
+    expect(headerOf(init, "Idempotency-Key")).toMatch(UUID_PATTERN);
+    expect(sentJson(init)).toEqual({
+      portfolioId: PORTFOLIO.id,
+      symbol: "KO",
+      side: "BUY",
+      orderType: "MARKET",
+      quantity: "10",
+      timeInForce: "DAY",
+    });
+    await waitFor(() => {
+      expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Ordre exécuté");
+    });
+  });
+
+  it("garde la même clé si l'envoi du même ordre est répété après une coupure", async () => {
+    const place = vi
+      .fn<FakeHandler>()
+      .mockImplementationOnce(() => {
+        throw new TypeError("Failed to fetch");
+      })
+      .mockImplementation(() => jsonResponse(201, fakeOrder()));
+    stubPlatform(tradingHandlers({ "POST /api/v1/orders": place }));
+    renderAppAt("/trade?symbol=KO");
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText("Quantité"), "10");
+    const button = screen.getByRole("button", { name: "Acheter 10 KO" });
+    await user.click(button);
+    await screen.findByText(/La plateforme ne répond pas/);
+    await user.click(button);
+
+    await waitFor(() => {
+      expect(place).toHaveBeenCalledTimes(2);
+    });
+    const keys = place.mock.calls.map(([init]) => headerOf(init, "Idempotency-Key"));
+    expect(keys[0]).toBe(keys[1]);
+  });
+
+  it("prévient qu'une place fermée fera attendre l'ordre", async () => {
+    stubPlatform(tradingHandlers());
+    renderAppAt("/trade?symbol=AIR");
+
+    expect(await screen.findByText("Euronext Paris est fermée")).toBeInTheDocument();
+  });
+
+  it("vérifie le cours limite au pas de cotation avant tout envoi", async () => {
+    const preview = vi.fn<FakeHandler>(() => jsonResponse(200, fakePreview()));
+    stubPlatform(tradingHandlers({ "POST /api/v1/orders/preview": preview }));
+    renderAppAt("/trade?symbol=KO");
+    const user = userEvent.setup();
+
+    await user.selectOptions(await screen.findByLabelText("Type d'ordre"), "LIMIT");
+    await user.type(screen.getByLabelText("Quantité"), "10");
+    await user.type(screen.getByLabelText("Cours limite (USD)"), "91,005");
+
+    expect(
+      await screen.findByText("Le cours limite doit être un multiple de 0,01."),
+    ).toBeInTheDocument();
+    expect(preview).not.toHaveBeenCalled();
+  });
+
+  it("explique le refus de l'estimation : vente à découvert fermée", async () => {
+    stubPlatform(
+      tradingHandlers({
+        "POST /api/v1/orders/preview": () =>
+          jsonResponse(422, {
+            status: 422,
+            code: "SHORT_SELLING_NOT_OPEN",
+            detail:
+              "La vente à découvert n'est pas ouverte dans cette version : vous détenez 0 KO.",
+          }),
+      }),
+    );
+    renderAppAt("/trade?symbol=KO&side=SELL");
+    const user = userEvent.setup();
+
+    await user.type(await screen.findByLabelText("Quantité"), "5");
+
+    expect(await screen.findByText(/La vente à découvert n'est pas ouverte/)).toBeInTheDocument();
+  });
+
+  it("annule un ordre en attente depuis la liste", async () => {
+    const pending = fakeOrder({
+      status: "PENDING",
+      filledQuantity: "0",
+      remainingQuantity: "10",
+      averageFillPrice: null,
+      orderType: "LIMIT",
+      limitPrice: "90",
+      statusReason: "LIMIT_NOT_REACHED",
+      statusDetail: "Le cours n'a pas encore atteint votre limite.",
+    });
+    const cancel = vi.fn<FakeHandler>(() =>
+      jsonResponse(200, { ...pending, status: "CANCELLED", statusDetail: "Annulé par vous." }),
+    );
+    stubPlatform(
+      tradingHandlers({
+        "GET /api/v1/orders": () => jsonResponse(200, [pending]),
+        [`POST /api/v1/orders/${pending.id}/cancel`]: cancel,
+      }),
+    );
+    renderAppAt("/trade");
+    const user = userEvent.setup();
+
+    const table = await screen.findByRole("table", { name: "Ordres du portefeuille" });
+    expect(table).toHaveTextContent("Le cours n'a pas encore atteint votre limite.");
+    await user.click(within(table).getByRole("button", { name: "Annuler l'ordre KO" }));
+
+    await waitFor(() => {
+      expect(cancel).toHaveBeenCalledTimes(1);
+    });
+  });
+});

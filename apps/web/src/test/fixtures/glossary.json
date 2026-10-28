@@ -22,6 +22,13 @@
       "category": "MACROECONOMICS"
     },
     {
+      "code": "cost-basis",
+      "term": "Base de coût",
+      "definition": "Ce qu'a coûté la quantité encore détenue, frais d'achat compris, dans la devise du portefeuille.",
+      "example": "10 actions à 100 USD et 1 USD de frais : base de coût de 1 001 USD.",
+      "category": "TRADING"
+    },
+    {
       "code": "earnings-per-share",
       "term": "Bénéfice par action (BPA) dilué",
       "definition": "Résultat net divisé par le nombre d'actions, en comptant celles qui pourraient être créées (options, actions gratuites).",
@@ -204,11 +211,32 @@
       "category": "TECHNICAL_ANALYSIS"
     },
     {
+      "code": "partial-fill",
+      "term": "Exécution partielle",
+      "definition": "Une partie seulement de l'ordre est exécutée ; le reste attend la suite du marché.",
+      "example": "Ordre de 3 000 titres sur une action qui en échange 20 000 par jour : 1 000 exécutés tout de suite, 2 000 en attente.",
+      "category": "TRADING"
+    },
+    {
       "code": "fiscal-year",
       "term": "Exercice",
       "definition": "Période de 12 mois couverte par les comptes annuels d'une entreprise, souvent l'année civile.",
       "example": "Exercice 2025 : du 1er janvier au 31 décembre 2025.",
       "category": "FUNDAMENTAL_ANALYSIS"
+    },
+    {
+      "code": "bid-ask-spread",
+      "term": "Fourchette (spread)",
+      "definition": "Écart entre le prix acheteur (bid, ce que l'on reçoit en vendant) et le prix vendeur (ask, ce que l'on paie en achetant) : un coût caché de chaque ordre.",
+      "example": "Dernier prix 250 USD, fourchette de 5 points de base : bid 249,94 USD, ask 250,06 USD.",
+      "category": "TRADING"
+    },
+    {
+      "code": "brokerage-fee",
+      "term": "Frais de courtage",
+      "definition": "Commission prélevée sur chaque exécution, en part du montant échangé.",
+      "example": "10 points de base (0,10 %) de 100 028 USD : 100,03 USD de frais.",
+      "category": "TRADING"
     },
     {
       "code": "coupon-frequency",
@@ -229,6 +257,13 @@
       "term": "Gain depuis le début",
       "definition": "Valeur totale moins capital initial : gains des ventes et des positions encore ouvertes, frais déduits. Il repart de zéro après une réinitialisation.",
       "example": "Valeur totale 101 500 USD, capital initial 100 000 USD : +1 500 USD, soit +1,5 %.",
+      "category": "TRADING"
+    },
+    {
+      "code": "slippage",
+      "term": "Glissement (slippage)",
+      "definition": "Écart entre le prix attendu et le prix obtenu, d'autant plus grand que l'ordre est gros face aux échanges du jour.",
+      "example": "Acheter 5 % du volume quotidien d'une action peu échangée fait monter le prix payé d'environ 0,14 %.",
       "category": "TRADING"
     },
     {
@@ -285,6 +320,13 @@
       "term": "Journal des mouvements",
       "definition": "Chaque entrée et sortie de liquidités (capital, achats, ventes, frais, réinitialisation), dans l'ordre. Une ligne écrite ne peut plus être modifiée ni effacée.",
       "example": "Ligne 2 : achat de 10 AAPL, −2 502,00 USD ; liquidités après le mouvement : 97 498,00 USD.",
+      "category": "TRADING"
+    },
+    {
+      "code": "good-till-cancelled",
+      "term": "Jusqu'à annulation",
+      "definition": "L'ordre reste actif tant que vous ne l'annulez pas, séance après séance.",
+      "example": "Achat limité à 90 USD posé lundi : toujours actif vendredi tant que le cours n'est pas descendu à 90 USD.",
       "category": "TRADING"
     },
     {
@@ -365,11 +407,67 @@
       "category": "COMMODITIES"
     },
     {
+      "code": "limit-order",
+      "term": "Ordre à cours limité",
+      "definition": "Achète au plus à votre limite, ou vend au moins à votre limite. Il attend tant que le marché ne l'atteint pas.",
+      "example": "Achat limité à 245 USD : rien ne se passe à 250 USD ; exécuté quand le prix vendeur descend à 245 USD ou moins.",
+      "category": "TRADING"
+    },
+    {
+      "code": "market-order",
+      "term": "Ordre au marché",
+      "definition": "S'exécute tout de suite au meilleur prix disponible : le prix vendeur à l'achat, le prix acheteur à la vente. Rapide, mais le prix n'est pas garanti.",
+      "example": "Achat au marché de 10 actions quand le prix vendeur est 250,06 USD : exécuté vers 250,07 USD.",
+      "category": "TRADING"
+    },
+    {
+      "code": "pending-order",
+      "term": "Ordre en attente",
+      "definition": "Ordre accepté mais pas encore exécuté : place fermée, limite ou seuil pas atteint. On peut le modifier ou l'annuler.",
+      "example": "Achat limité à 245 USD alors que le cours est à 250 USD : l'ordre attend.",
+      "category": "TRADING"
+    },
+    {
+      "code": "day-order",
+      "term": "Ordre jour",
+      "definition": "Valable jusqu'à la clôture de la séance de sa place ; non exécuté, il expire. Passé place fermée, il vaut pour la séance suivante.",
+      "example": "Passé à 15:00 à Paris, où la séance ferme à 17:30 : s'il n'est pas exécuté, il expire à 17:30.",
+      "category": "TRADING"
+    },
+    {
+      "code": "stop-order",
+      "term": "Ordre stop",
+      "definition": "Dort jusqu'à ce que le cours touche un seuil, puis devient un ordre au marché. Sert surtout à couper une perte.",
+      "example": "Stop de vente à 240 USD sur une action achetée 250 USD : vendue au marché si le cours tombe à 240 USD, perte limitée vers −4 %.",
+      "category": "TRADING"
+    },
+    {
+      "code": "stop-limit-order",
+      "term": "Ordre stop-limite",
+      "definition": "Comme un ordre stop, mais il devient un ordre à cours limité une fois le seuil touché : le prix est garanti, l'exécution ne l'est pas.",
+      "example": "Seuil 240 USD, limite 238 USD : déclenché à 240 USD, vendu seulement à 238 USD ou plus.",
+      "category": "TRADING"
+    },
+    {
       "code": "open-price",
       "term": "Ouverture",
       "definition": "Premier cours de la séance du jour.",
       "example": "Ouverture à 190 EUR, cours actuel à 192 EUR : +2 EUR depuis le début de la séance.",
       "category": "MARKETS"
+    },
+    {
+      "code": "unrealized-pnl",
+      "term": "P&L latent",
+      "definition": "Gain ou perte d'une position encore ouverte, au dernier cours : il bouge avec le marché tant que l'on ne vend pas.",
+      "example": "10 actions payées 1 001 USD frais compris, qui valent 1 210 USD au dernier cours : +209 USD latents.",
+      "category": "TRADING"
+    },
+    {
+      "code": "realized-pnl",
+      "term": "P&L réalisé",
+      "definition": "Gain ou perte devenu définitif par une vente : liquidités reçues moins ce qu'avait coûté la part vendue, frais compris.",
+      "example": "Vente de 5 actions pour 649,35 USD nets, qui avaient coûté 550,55 USD : +98,80 USD réalisés.",
+      "category": "TRADING"
     },
     {
       "code": "currency-pair",
@@ -428,6 +526,13 @@
       "category": "MARKETS"
     },
     {
+      "code": "basis-point",
+      "term": "Point de base",
+      "definition": "Un centième de pour cent (0,01 %) : l'unité des petits écarts de prix et de taux.",
+      "example": "5 points de base de 250 USD : 0,05 % × 250 = 0,125 USD.",
+      "category": "TRADING"
+    },
+    {
       "code": "percentage-point",
       "term": "Point de pourcentage",
       "definition": "Écart entre deux pourcentages, compté en points : à ne pas confondre avec une variation en pourcentage.",
@@ -475,6 +580,13 @@
       "definition": "Le prix d'une obligation s'exprime en pourcentage de sa valeur nominale : 100, c'est le montant prêté (le « pair »).",
       "example": "Prix de 98 : on paie 980 USD une obligation qui rendra 1 000 USD à l'échéance.",
       "category": "BONDS"
+    },
+    {
+      "code": "average-price",
+      "term": "Prix moyen",
+      "definition": "Prix d'achat moyen d'une position, pondéré par les quantités, sans les frais.",
+      "example": "10 actions à 100 USD puis 10 à 120 USD : prix moyen de 110 USD.",
+      "category": "TRADING"
     },
     {
       "code": "simulated-price",
@@ -650,6 +762,13 @@
       "definition": "Évolution d'un chiffre des comptes par rapport à l'exercice précédent, en pourcentage.",
       "example": "Ventes de 47,06 Md USD puis de 47,94 Md USD : +1,87 % en un an.",
       "category": "FUNDAMENTAL_ANALYSIS"
+    },
+    {
+      "code": "short-selling",
+      "term": "Vente à découvert",
+      "definition": "Vendre un titre que l'on ne possède pas, pour le racheter plus tard moins cher. Fermée dans cette version du simulateur.",
+      "example": "Vendre 10 actions à 100 USD sans les avoir, les racheter à 90 USD : gain de 100 USD, hors frais.",
+      "category": "TRADING"
     },
     {
       "code": "mean-reversion",

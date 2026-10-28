@@ -5,15 +5,19 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.floorlight.portfolio.PortfolioReset;
 import tn.esprit.floorlight.portfolio.domain.Portfolio;
 import tn.esprit.floorlight.portfolio.domain.PortfolioRules;
 import tn.esprit.floorlight.portfolio.domain.PortfolioTransaction;
 import tn.esprit.floorlight.portfolio.domain.PortfolioTransactions;
 import tn.esprit.floorlight.portfolio.domain.Portfolios;
+import tn.esprit.floorlight.portfolio.domain.Position;
+import tn.esprit.floorlight.portfolio.domain.Positions;
 import tn.esprit.floorlight.portfolio.domain.ReferenceCurrency;
 import tn.esprit.floorlight.shared.AuditAction;
 import tn.esprit.floorlight.shared.AuditableAction;
@@ -31,13 +35,22 @@ public class PortfolioService {
 
     private final Portfolios portfolios;
     private final PortfolioTransactions transactions;
+    private final Positions positions;
+    private final PortfolioValuation valuation;
     private final ApplicationEventPublisher events;
     private final Clock clock;
 
     PortfolioService(
-            Portfolios portfolios, PortfolioTransactions transactions, ApplicationEventPublisher events, Clock clock) {
+            Portfolios portfolios,
+            PortfolioTransactions transactions,
+            Positions positions,
+            PortfolioValuation valuation,
+            ApplicationEventPublisher events,
+            Clock clock) {
         this.portfolios = portfolios;
         this.transactions = transactions;
+        this.positions = positions;
+        this.valuation = valuation;
         this.events = events;
         this.clock = clock;
     }
@@ -66,19 +79,19 @@ public class PortfolioService {
                         currency.name(),
                         "initialCapital",
                         portfolio.initialCapital().toPlainString()));
-        return PortfolioSummary.cashOnly(portfolio);
+        return valuation.summarize(portfolio);
     }
 
     @Transactional(readOnly = true)
     public List<PortfolioSummary> list(PortfolioOwner owner) {
         return portfolios.findByOwner(owner.id()).stream()
-                .map(PortfolioSummary::cashOnly)
+                .map(valuation::summarize)
                 .toList();
     }
 
     @Transactional(readOnly = true)
     public PortfolioSummary get(PortfolioOwner owner, UUID portfolioId) {
-        return PortfolioSummary.cashOnly(owned(owner, portfolioId));
+        return valuation.summarize(owned(owner, portfolioId));
     }
 
     @Transactional
@@ -88,10 +101,14 @@ public class PortfolioService {
             requireFreeName(owner, name);
         }
         portfolio.rename(name);
-        return PortfolioSummary.cashOnly(portfolio);
+        return valuation.summarize(portfolio);
     }
 
-    /** Liquidités remises au capital initial ; le journal garde tout et note la réinitialisation. */
+    /**
+     * Liquidités remises au capital initial, positions retirées sans être vendues, ordres actifs
+     * annulés par le trading (événement {@link PortfolioReset}, même transaction) ; le journal garde
+     * tout et note la réinitialisation (ADR-012 D7).
+     */
     @Transactional
     public PortfolioSummary reset(PortfolioOwner owner, UUID portfolioId) {
         Portfolio portfolio = portfolios
@@ -101,9 +118,29 @@ public class PortfolioService {
         BigDecimal cashBefore = portfolio.cash();
         Instant now = clock.instant();
         portfolio.reset(now);
+        List<Position> removed = positions.findOpenByPortfolio(portfolio.id());
+        removed.forEach(position -> position.closeForReset(now));
         transactions.append(PortfolioTransaction.reset(UUID.randomUUID(), portfolio, cashBefore, now));
-        audit(owner, AuditAction.PORTFOLIO_RESET, portfolio, Map.of("cashBefore", cashBefore.toPlainString()));
-        return PortfolioSummary.cashOnly(portfolio);
+        events.publishEvent(new PortfolioReset(portfolio.id(), owner.id(), now));
+        audit(
+                owner,
+                AuditAction.PORTFOLIO_RESET,
+                portfolio,
+                Map.of("cashBefore", cashBefore.toPlainString(), "positionsRemoved", String.valueOf(removed.size())));
+        return valuation.summarize(portfolio);
+    }
+
+    /** Positions ouvertes, valorisées au dernier cours et au taux du moment (UI-04, F-TRD-02). */
+    @Transactional(readOnly = true)
+    public List<PositionView> openPositions(PortfolioOwner owner, UUID portfolioId) {
+        Portfolio portfolio = owned(owner, portfolioId);
+        return positions.findOpenByPortfolio(portfolio.id()).stream()
+                .map(position -> {
+                    Optional<BigDecimal> value = valuation.marketValue(position, portfolio.referenceCurrency());
+                    return new PositionView(
+                            position, value, value.map(amount -> amount.subtract(position.costBasis())));
+                })
+                .toList();
     }
 
     @Transactional(readOnly = true)

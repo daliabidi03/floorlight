@@ -25,9 +25,28 @@ Décisions de l'utilisateur (ADR-012 D1 à D5) : pas de vente à découvert ni d
 - Montants relus de la base à 8 décimales (« 50000.00000000 ») : le domaine les rend aux décimales de leur devise ; test d'intégration qui le reproduisait d'abord.
 - Écrire `\u00a0` dans un fichier par un script Python passé en heredoc produit un vrai espace insécable, refusé par ESLint (`no-irregular-whitespace`) : les échappements sont écrits caractère par caractère.
 
+### Fait — tranche C2 : ordres et exécution (TRD-01, TRD-02, TRD-04, SEC-04)
+
+- **`libs/execution-model`** (nouveau paquet Python, sans dépendance, ADR-002 D7) : fourchette, glissement en racine carrée de la taille face au volume quotidien (plafonné à 5 %), arrondi au pas contre le client, frais, exécution partielle (5 % du volume par passage, au moins un lot), règles des ordres limite, stop et stop-limite, place fermée ; version du modèle 1.0.0 ; 18 tests dont une propriété `hypothesis` (F-TRD-04 à 07). Branché au Taskfile et à la CI.
+- **market-engine** : migration `0017` (`execution_parameters` par classe d'actifs) ; route interne `POST /internal/v1/executions/simulate` (calcul pur, avec la clôture de la journée de bourse pour les ordres « jour », pause de midi comprise) ; `GET`/`PUT /api/v1/market/execution-parameters` (administrateur, versionnés, audités) ; test qui interdit deux schémas OpenAPI de même nom.
+- **core-api, module `trading`** : migration `V13` (ordres, exécutions en ajout seul, positions, colonnes de conversion du journal) ; ordre passé avec clé d'idempotence ; calcul chez market-engine (Resilience4j : délais, nouvelle tentative, disjoncteur ; HTTP/1.1), puis une seule transaction sous verrou du portefeuille ; ordres en attente réévalués à chaque prix reçu (`PriceChanged`), expirés à la clôture, modifiables et annulables (verrou optimiste) ; réinitialisation qui annule les ordres actifs et retire les positions ; exécutions poussées en direct (`/user/queue/orders`) ; audit de chaque étape d'un ordre.
+- **core-api, module `portfolio`** : positions à quantité signée (prix moyen, base de coût, P&L réalisé, retournement : F-TRD-08, F-TRD-09) ; grand livre `PortfolioLedger` (refus expliqués : liquidités insuffisantes, vente à découvert fermée) ; valeur investie au dernier cours converti (F-TRD-02) ; `GET /api/v1/portfolios/{id}/positions`.
+- **Glossaire** : `V14`, 17 termes (types d'ordres, validité, fourchette, frais, glissement, point de base, exécution partielle, prix moyen, base de coût, P&L réalisé et latent, vente à découvert).
+- **Interface** : écran « Trader » (ticket, prix en direct et état de la place, coût estimé au prix du moment avec conversion et source du taux, clé d'envoi gardée si l'envoi est répété, liste des ordres avec modification et annulation) ; bouton « Trader » sur les fiches actif ; journal du portefeuille avec l'instrument et la conversion ; coûts d'exécution dans « Paramètres de simulation » ; orval génère les en-têtes déclarés (`Idempotency-Key`).
+- **Documents** : ADR-012 (D9, D10), ADR-001 (Resilience4j, paquet d'exécution, option orval), `docs/formules.md` (F-TRD-02 complété, F-TRD-04 à 09), modèle de données, matrice (TRD-01, TRD-02, TRD-04, SEC-04 ✅ ; TRD-03, OBJ-02 en cours), captures `etape-c2-*.png`.
+- **Vérifié** : 621 tests market-engine, 18 du paquet d'exécution, 368 core-api (dont deux ordres simultanés sans double dépense, P&L aller-retour en deux devises calculé à la main, idempotence, exécution d'un ordre limite au prix suivant, expiration), 361 de l'interface, `task check` vert ; essai réel par la passerelle (Apple au cours différé, conversion EUR/USD tracée) ; parcours réels (50) dont `trading.spec.ts` (fiche Airbus → Trader → achat exécuté → journal converti → ordre limité posé, modifié, annulé → vente à découvert refusée), 90 tests d'interface seule (accessibilité WCAG 2.2 AA en sombre et en clair, affichage du bureau au petit mobile) ; console propre (seule la réponse 422 attendue).
+
+### Problèmes rencontrés et corrigés
+
+- core-api recevait 400 de market-engine : le client HTTP du JDK tentait de passer en HTTP/2 (« h2c ») et uvicorn recevait un corps vide. Client forcé en HTTP/1.1 ; le test du client vérifie le corps JSON exact envoyé.
+- Deux classes `AssetClass` (catalogue et modèle d'exécution) donnaient au contrat OpenAPI des noms à rallonge : le client TypeScript perdait son type. Schéma dédié `ExecutionAssetClass` et test qui interdit ces noms.
+- Un second exécuteur de tâches rendait ambigu celui de l'envoi des e-mails : déclaré `defaultCandidate = false`, injecté seulement par son nom.
+- Tests : le modèle scripté était partagé et une évaluation en arrière-plan d'un test prenait les réponses d'un autre ; réponses rangées par instrument, et suppression du délai minimal entre deux évaluations (la file regroupe déjà les prix).
+- Captures : symbole mis en minuscules dans le libellé des frais, prix sans les décimales du pas (« 191,6 ») et menu des instruments vide pendant le chargement du catalogue : corrigés et vérifiés sur de nouvelles captures.
+
 ### Prochaine étape
 
-Tranche C2 : ordres et exécution (`libs/execution-model`, `POST /internal/v1/executions/simulate`, ADR-002 D6-D7).
+Tranche C3 : positions et P&L à l'écran (UI-04 : onglets ouvertes et fermées, P&L latent en direct ; UI-03 : répartition par classe d'actifs et par devise).
 
 ---
 

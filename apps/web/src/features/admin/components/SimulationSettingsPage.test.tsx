@@ -2,9 +2,17 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { fakeAccount, sentJson, sessionHandlers, stubPlatform } from "@/test/fake-api";
+import {
+  fakeAccount,
+  type FakeHandler,
+  sentJson,
+  sessionHandlers,
+  stubPlatform,
+} from "@/test/fake-api";
 import {
   engineSettingsHandlers,
+  executionParametersHandlers,
+  FAKE_EXECUTION_MODEL,
   fakeEngineSettings,
   fakeMarketStatus,
   marketHandlers,
@@ -22,6 +30,7 @@ function openSettings(handlers = engineSettingsHandlers()) {
     ...marketHandlers(),
     ...quoteHandlers(),
     ...modelParametersHandlers(),
+    ...executionParametersHandlers(),
     ...handlers,
   });
   renderAppAt("/admin/simulation-settings");
@@ -312,5 +321,48 @@ describe("Paramètres de simulation (ADM-06)", () => {
     const dialog = await screen.findByRole("dialog", { name: "Pétrole WTI (CL)" });
 
     expect(within(dialog).getByLabelText("Prix d'équilibre (USD)")).toHaveValue(100.15);
+  });
+});
+
+describe("Coûts d'exécution (TRD-02, ADM-06)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("affiche les coûts de chaque classe et règle ceux des actions", async () => {
+    const update = vi.fn<FakeHandler>((init) => {
+      const body = sentJson(init) as { version: number };
+      return jsonResponse(200, {
+        ...FAKE_EXECUTION_MODEL.assetClasses[0],
+        spreadBps: "6",
+        version: body.version + 1,
+      });
+    });
+    openSettings({
+      ...engineSettingsHandlers(),
+      "PUT /api/v1/market/execution-parameters/EQUITY": update,
+    });
+    const user = userEvent.setup();
+
+    const table = await screen.findByRole("table", {
+      name: "Coûts d'exécution par classe d'actifs",
+    });
+    expect(table).toHaveTextContent("Actions");
+    expect(table).toHaveTextContent("Devises");
+    await user.click(within(table).getByRole("button", { name: "Régler les coûts : Actions" }));
+    const dialog = await screen.findByRole("dialog", { name: "Coûts d'exécution : Actions" });
+    const spread = within(dialog).getByLabelText("Fourchette");
+    await user.clear(spread);
+    await user.type(spread, "6");
+    await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }));
+
+    await waitFor(() => {
+      expect(update).toHaveBeenCalledTimes(1);
+    });
+    expect(sentJson(update.mock.calls[0]?.[0])).toMatchObject({
+      spreadBps: "6",
+      commissionBps: "10",
+      version: 1,
+    });
   });
 });

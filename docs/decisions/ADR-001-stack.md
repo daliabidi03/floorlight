@@ -68,6 +68,14 @@ Ajoutées en Phase 2 (ADR-005) :
 | `spring-boot-starter-data-redis-reactive` | 4.1.2 (Lettuce 7.5.2) | gateway | rate limiting adossé à Redis |
 | `org.testcontainers:testcontainers` | 2.0.5 (géré par Boot) | gateway (tests) | Redis réel dans les tests du rate limiting |
 
+Ajoutées en Phase 4 (ADR-012) :
+
+| Composant | Version | Service | Rôle |
+|---|---|---|---|
+| `io.github.resilience4j:resilience4j-circuitbreaker` · `resilience4j-retry` | **2.4.0** (celle retenue plus haut) | core-api | appels au modèle d'exécution de market-engine : disjoncteur et nouvelle tentative, sans annotation (décorateurs explicites, lisibles) |
+| `floorlight-execution-model` (paquet du dépôt, `libs/execution-model`) | 0.1.0, aucune dépendance | market-engine (puis backtesting, agent IA) | modèle d'exécution unique (ADR-002 D7) |
+| orval, option `headers: true` | (version inchangée) | interface | les en-têtes déclarés par le contrat (ex. `Idempotency-Key`) deviennent des paramètres obligatoires du client généré |
+
 ### Services Python (`market-engine`, `ai-service`, `risk-lab`)
 
 | Domaine | Paquets |

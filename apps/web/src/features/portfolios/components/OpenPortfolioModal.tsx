@@ -12,6 +12,7 @@ import {
   MINOR_UNITS,
   REFERENCE_CURRENCIES,
 } from "@/shared/i18n/currencies";
+import { normalizeDecimalInput } from "@/shared/i18n/decimal-input";
 import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Button } from "@/shared/ui/Button";
@@ -26,7 +27,6 @@ import {
   MAX_INITIAL_CAPITAL,
   MAX_PORTFOLIO_NAME_LENGTH,
   MIN_INITIAL_CAPITAL,
-  normalizeAmount,
   SUGGESTED_INITIAL_CAPITAL,
 } from "../utils/capital";
 
@@ -41,7 +41,7 @@ const openSchema = z
     initialCapital: z.string(),
   })
   .superRefine(({ referenceCurrency, initialCapital }, context) => {
-    const amount = normalizeAmount(initialCapital);
+    const amount = normalizeDecimalInput(initialCapital);
     const decimals = MINOR_UNITS[referenceCurrency];
     const pattern = decimals === 0 ? /^\d+$/ : new RegExp(`^\\d+(\\.\\d{1,${String(decimals)}})?$`);
     const value = Number(amount);
@@ -92,7 +92,7 @@ export function OpenPortfolioModal({
 
   const submit = form.handleSubmit(({ name, referenceCurrency, initialCapital }) => {
     open.mutate(
-      { data: { name, referenceCurrency, initialCapital: normalizeAmount(initialCapital) } },
+      { data: { name, referenceCurrency, initialCapital: normalizeDecimalInput(initialCapital) } },
       {
         onSuccess: ({ data: portfolio }) => {
           notify({

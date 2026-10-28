@@ -1,0 +1,93 @@
+import { Wallet } from "lucide-react";
+import { useSearchParams } from "react-router";
+
+import { useInstrumentCatalogue } from "@/features/markets/hooks/useInstrumentCatalogue";
+import { usePortfolioPositions, usePortfolios } from "@/features/portfolios/hooks/usePortfolios";
+import { toProblem } from "@/shared/lib/api/problem";
+import { ButtonLink } from "@/shared/ui/ButtonLink";
+import { Card } from "@/shared/ui/Card";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { ErrorState } from "@/shared/ui/ErrorState";
+import { Skeleton } from "@/shared/ui/Skeleton";
+import { TakeawayLine } from "@/shared/ui/TakeawayLine";
+
+import { useOrders } from "../hooks/useOrders";
+import { OrdersTable } from "./OrdersTable";
+import { OrderTicket } from "./OrderTicket";
+
+/**
+ * Passer un ordre (TRD-01, TRD-02) : le ticket, son coût estimé par le modèle d'exécution, et les
+ * ordres du portefeuille. Ouvert depuis une fiche actif : `?symbol=AIR` choisit l'instrument.
+ */
+export function TradePage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const { portfolios, isLoading, error, retry } = usePortfolios();
+  const catalogue = useInstrumentCatalogue();
+  const requestedPortfolio = searchParams.get("portfolioId");
+  const portfolio =
+    portfolios?.find((item) => item.id === requestedPortfolio) ?? portfolios?.[0] ?? null;
+  const portfolioId = portfolio?.id ?? null;
+  const { positions } = usePortfolioPositions(portfolioId);
+  const orders = useOrders(portfolioId);
+  const problem = error === null ? null : toProblem(error);
+  const side = searchParams.get("side") === "SELL" ? "SELL" : "BUY";
+
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+      <header>
+        <h1 className="text-2xl">Passer un ordre</h1>
+        <p className="mt-2 max-w-2xl text-text-muted">
+          Choisissez l'instrument, le sens et le type d'ordre : le coût estimé (fourchette,
+          glissement, frais, conversion) s'affiche avant l'envoi.
+        </p>
+      </header>
+      {(isLoading || catalogue.isLoading) && <Skeleton className="h-96 w-full" />}
+      {problem !== null && (
+        <ErrorState
+          message={problem.detail}
+          correlationId={problem.correlationId}
+          onRetry={retry}
+        />
+      )}
+      {portfolios !== null && portfolios.length === 0 && (
+        <EmptyState
+          icon={<Wallet size={32} aria-hidden="true" />}
+          title="Ouvrez d'abord un portefeuille"
+          description="Un ordre se passe toujours dans un portefeuille : c'est lui qui paie l'achat et reçoit la vente."
+          action={<ButtonLink to="/portfolios">Ouvrir un portefeuille</ButtonLink>}
+        />
+      )}
+      {portfolios !== null && portfolio !== null && !catalogue.isLoading && (
+        <>
+          <OrderTicket
+            key={portfolio.id}
+            portfolios={portfolios}
+            instruments={catalogue.instruments}
+            positions={positions ?? []}
+            defaults={{ portfolioId: portfolio.id, symbol: searchParams.get("symbol") ?? "", side }}
+            onPortfolioChange={(next) => {
+              setSearchParams((current) => {
+                current.set("portfolioId", next);
+                return current;
+              });
+            }}
+          />
+          <Card
+            title={`Ordres de « ${portfolio.name} »`}
+            description="Les ordres en attente s'exécutent seuls quand le marché le permet ; vous êtes prévenu en direct."
+          >
+            {orders.isLoading && <Skeleton className="h-32 w-full" />}
+            {orders.error !== null && (
+              <ErrorState message={toProblem(orders.error).detail} onRetry={orders.retry} />
+            )}
+            {orders.orders !== null && <OrdersTable orders={orders.orders} />}
+            <TakeawayLine>
+              un ordre au marché s'exécute tout de suite au meilleur prix disponible ; un ordre à
+              cours limité ne s'exécute jamais au-delà de sa limite.
+            </TakeawayLine>
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}

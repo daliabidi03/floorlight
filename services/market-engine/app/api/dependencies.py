@@ -17,6 +17,8 @@ from app.services.catalogue_service import CatalogueService
 from app.services.data_source_admin_service import DataSourceAdminService
 from app.services.data_source_repository import DataSourceRepository
 from app.services.engine_settings_service import EngineSettingsService
+from app.services.execution_parameters_service import ExecutionParametersService
+from app.services.execution_service import ExecutionService
 from app.services.fundamentals_repository import FundamentalsRepository
 from app.services.fundamentals_service import FundamentalsService, RedisLatestQuotes
 from app.services.indicator_service import IndicatorService
@@ -151,6 +153,19 @@ def get_data_source_admin_service(
     return DataSourceAdminService(engine)
 
 
+def get_execution_parameters_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> ExecutionParametersService:
+    return ExecutionParametersService(engine)
+
+
+def get_execution_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    parameters: Annotated[ExecutionParametersService, Depends(get_execution_parameters_service)],
+) -> ExecutionService:
+    return ExecutionService(CatalogueRepository(engine), SimulationRepository(engine), parameters)
+
+
 def get_news_service(engine: Annotated[Engine, Depends(get_database_engine)]) -> NewsService:
     return NewsService(
         NewsRepository(engine), CatalogueRepository(engine), DataSourceRepository(engine)
@@ -173,3 +188,7 @@ News = Annotated[NewsService, Depends(get_news_service)]
 NewsFeedAdmin = Annotated[NewsFeedAdminService, Depends(get_news_feed_admin_service)]
 InstrumentAdmin = Annotated[InstrumentAdminService, Depends(get_instrument_admin_service)]
 DataSourceAdmin = Annotated[DataSourceAdminService, Depends(get_data_source_admin_service)]
+ExecutionParametersManager = Annotated[
+    ExecutionParametersService, Depends(get_execution_parameters_service)
+]
+ExecutionSimulator = Annotated[ExecutionService, Depends(get_execution_service)]

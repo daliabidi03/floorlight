@@ -62,10 +62,10 @@ describe("navigation de l'application", () => {
   );
 
   it("indique la phase prévue des écrans pas encore construits", async () => {
-    renderAppAt("/trade");
+    renderAppAt("/transactions");
 
     expect(await screen.findByText("Écran prévu en Phase 4")).toBeInTheDocument();
-    expect(screen.getByRole("list", { name: "Exigences couvertes" })).toHaveTextContent("TRD-01");
+    expect(screen.getByRole("list", { name: "Exigences couvertes" })).toHaveTextContent("TRD-05");
   });
 
   it("regroupe la barre latérale comme docs/02 §5", async () => {

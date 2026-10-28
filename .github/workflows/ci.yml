@@ -57,6 +57,8 @@ jobs:
             mypy-paths: src tests
           - project: libs/auth
             mypy-paths: src tests
+          - project: libs/execution-model
+            mypy-paths: src tests
           - project: services/market-engine
             mypy-paths: app tests alembic
           - project: services/ai-service

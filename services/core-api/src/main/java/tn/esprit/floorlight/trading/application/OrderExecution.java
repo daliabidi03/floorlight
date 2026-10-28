@@ -1,0 +1,239 @@
+package tn.esprit.floorlight.trading.application;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.support.TransactionTemplate;
+import tn.esprit.floorlight.market.ExchangeRate;
+import tn.esprit.floorlight.market.ExchangeRates;
+import tn.esprit.floorlight.market.InstrumentCatalogue;
+import tn.esprit.floorlight.market.InstrumentTerms;
+import tn.esprit.floorlight.market.LatestPrice;
+import tn.esprit.floorlight.market.LatestPrices;
+import tn.esprit.floorlight.portfolio.ExecutedTrade;
+import tn.esprit.floorlight.portfolio.LedgerOutcome;
+import tn.esprit.floorlight.portfolio.PortfolioLedger;
+import tn.esprit.floorlight.portfolio.TradeSide;
+import tn.esprit.floorlight.portfolio.TradingAccount;
+import tn.esprit.floorlight.shared.AuditAction;
+import tn.esprit.floorlight.shared.AuditableAction;
+import tn.esprit.floorlight.trading.domain.Execution;
+import tn.esprit.floorlight.trading.domain.ExecutionModel;
+import tn.esprit.floorlight.trading.domain.ExecutionQuery;
+import tn.esprit.floorlight.trading.domain.Executions;
+import tn.esprit.floorlight.trading.domain.Order;
+import tn.esprit.floorlight.trading.domain.OrderSide;
+import tn.esprit.floorlight.trading.domain.OrderUpdated;
+import tn.esprit.floorlight.trading.domain.Orders;
+import tn.esprit.floorlight.trading.domain.SimulatedFill;
+import tn.esprit.floorlight.trading.domain.SimulationOutcome;
+
+/**
+ * Exécution d'un ordre (TRD-02, ADR-002 D6) en deux temps :
+ *
+ * <ol>
+ *   <li>le modèle d'exécution calcule, sans rien enregistrer (appel à market-engine, hors transaction) ;
+ *   <li>une seule transaction, sous verrou du portefeuille : ligne de l'exécution, liquidités,
+ *       position, journal et ordre. Deux ordres simultanés sur un même portefeuille passent l'un
+ *       après l'autre et le second voit les liquidités laissées par le premier (SEC-04).
+ * </ol>
+ */
+@Component
+class OrderExecution {
+
+    static final String ORDER_TARGET = "ORDER";
+
+    private final Orders orders;
+    private final Executions executions;
+    private final PortfolioLedger ledger;
+    private final InstrumentCatalogue catalogue;
+    private final LatestPrices latestPrices;
+    private final ExchangeRates exchangeRates;
+    private final ExecutionModel model;
+    private final ApplicationEventPublisher events;
+    private final TransactionTemplate transaction;
+    private final Clock clock;
+
+    OrderExecution(
+            Orders orders,
+            Executions executions,
+            PortfolioLedger ledger,
+            InstrumentCatalogue catalogue,
+            LatestPrices latestPrices,
+            ExchangeRates exchangeRates,
+            ExecutionModel model,
+            ApplicationEventPublisher events,
+            TransactionTemplate transaction,
+            Clock clock) {
+        this.orders = orders;
+        this.executions = executions;
+        this.ledger = ledger;
+        this.catalogue = catalogue;
+        this.latestPrices = latestPrices;
+        this.exchangeRates = exchangeRates;
+        this.model = model;
+        this.events = events;
+        this.transaction = transaction;
+        this.clock = clock;
+    }
+
+    /** Nouvel ordre : enregistré avec ce que le modèle a calculé, dans une seule transaction. */
+    Order recordNew(
+            Order order, InstrumentTerms terms, LatestPrice price, SimulationOutcome outcome, Set<String> roles) {
+        return transaction.execute(status -> {
+            TradingAccount account = lock(order);
+            Order saved = orders.save(order);
+            audit(saved, roles, AuditAction.ORDER_PLACED, placementDetails(saved));
+            return apply(saved, account, terms, price, outcome, roles);
+        });
+    }
+
+    /** Un ordre actif, de nouveau face au marché (nouveau prix reçu, ou ordre modifié). */
+    void retry(UUID orderId) {
+        Optional<Order> found = orders.findById(orderId).filter(Order::isActive);
+        if (found.isEmpty()) {
+            return;
+        }
+        Order order = found.get();
+        Instant now = clock.instant();
+        if (order.hasExpiredAt(now)) {
+            expire(orderId);
+            return;
+        }
+        Optional<InstrumentTerms> terms = catalogue.find(order.symbol());
+        Optional<LatestPrice> price = latestPrices.latest(order.symbol());
+        if (terms.isEmpty() || price.isEmpty()) {
+            return;
+        }
+        SimulationOutcome outcome = model.simulate(ExecutionQuery.of(
+                order.ticket(),
+                order.remainingQuantity(),
+                order.isStopTriggered(),
+                price.get().price()));
+        transaction.executeWithoutResult(status -> {
+            TradingAccount account = lock(order);
+            // Relu sous verrou : une annulation ou une autre exécution a pu passer entre-temps
+            orders.findById(orderId)
+                    .filter(Order::isActive)
+                    .filter(current -> current.remainingQuantity().compareTo(order.remainingQuantity()) == 0)
+                    .ifPresent(current -> apply(current, account, terms.get(), price.get(), outcome, Set.of()));
+        });
+    }
+
+    /** Ordre « jour » dont la séance est terminée (ADR-012 D4). */
+    void expire(UUID orderId) {
+        transaction.executeWithoutResult(status -> orders.findById(orderId)
+                .filter(Order::isActive)
+                .ifPresent(order -> {
+                    lock(order);
+                    order.expire(clock.instant());
+                    orders.save(order);
+                    audit(order, Set.of(), AuditAction.ORDER_EXPIRED, Map.of("symbol", order.symbol()));
+                    notifyOwner(order);
+                }));
+    }
+
+    private Order apply(
+            Order order,
+            TradingAccount account,
+            InstrumentTerms terms,
+            LatestPrice price,
+            SimulationOutcome outcome,
+            Set<String> roles) {
+        Instant now = clock.instant();
+        if (outcome.fill().isEmpty()) {
+            String reason = outcome.waitReason().map(Enum::name).orElse(WaitingReasons.PRICE_UNAVAILABLE);
+            String detail = outcome.waitReason()
+                    .map(WaitingReasons::explain)
+                    .orElse(WaitingReasons.priceUnavailable(order.symbol()));
+            order.waitFor(reason, detail, outcome.isStopTriggered(), now);
+            return finish(order);
+        }
+        Optional<ExchangeRate> rate = exchangeRates.rate(terms.currency(), account.referenceCurrency());
+        if (rate.isEmpty()) {
+            order.waitFor(
+                    WaitingReasons.EXCHANGE_RATE_UNAVAILABLE,
+                    WaitingReasons.exchangeRateUnavailable(terms.currency(), account.referenceCurrency()),
+                    outcome.isStopTriggered(),
+                    now);
+            return finish(order);
+        }
+        SimulatedFill fill = outcome.fill().get();
+        UUID executionId = UUID.randomUUID();
+        LedgerOutcome recorded = ledger.record(new ExecutedTrade(
+                order.portfolioId(),
+                executionId,
+                order.symbol(),
+                terms.assetClass(),
+                order.side() == OrderSide.BUY ? TradeSide.BUY : TradeSide.SELL,
+                fill.quantity(),
+                fill.price(),
+                terms.currency(),
+                fill.notional(),
+                fill.commission(),
+                rate.get(),
+                now));
+        switch (recorded) {
+            case LedgerOutcome.Recorded entry -> {
+                executions.append(
+                        Execution.of(executionId, order, terms.currency(), fill, price.price(), outcome, now));
+                order.recordFill(fill.quantity(), fill.price(), outcome.isStopTriggered(), now);
+                audit(order, roles, AuditAction.ORDER_EXECUTED, executionDetails(fill, terms, entry));
+            }
+            case LedgerOutcome.Refused refusal -> {
+                order.reject(refusal.code(), refusal.detail(), now);
+                audit(
+                        order,
+                        roles,
+                        AuditAction.ORDER_REJECTED,
+                        Map.of("symbol", order.symbol(), "reason", refusal.code()));
+            }
+        }
+        return finish(order);
+    }
+
+    private TradingAccount lock(Order order) {
+        return ledger.lockForTrading(order.portfolioId(), order.ownerId())
+                .orElseThrow(() -> new IllegalStateException("portefeuille absent : " + order.portfolioId()));
+    }
+
+    private Order finish(Order order) {
+        Order saved = orders.save(order);
+        notifyOwner(saved);
+        return saved;
+    }
+
+    private void notifyOwner(Order order) {
+        events.publishEvent(
+                new OrderUpdated(order.ownerId(), order.id(), order.portfolioId(), order.symbol(), order.status()));
+    }
+
+    private void audit(Order order, Set<String> roles, AuditAction action, Map<String, String> details) {
+        events.publishEvent(new AuditableAction(
+                order.ownerId(), roles, action, ORDER_TARGET, order.id().toString(), details));
+    }
+
+    private static Map<String, String> placementDetails(Order order) {
+        return Map.of(
+                "symbol", order.symbol(),
+                "side", order.side().name(),
+                "type", order.type().name(),
+                "quantity", order.quantity().toPlainString(),
+                "portfolioId", order.portfolioId().toString());
+    }
+
+    private static Map<String, String> executionDetails(
+            SimulatedFill fill, InstrumentTerms terms, LedgerOutcome.Recorded entry) {
+        return Map.of(
+                "quantity", fill.quantity().toPlainString(),
+                "price", fill.price().toPlainString() + " " + terms.currency(),
+                "commission", fill.commission().toPlainString() + " " + terms.currency(),
+                "cashAfter", entry.cashAfter().toPlainString(),
+                "realizedPnl", entry.realizedPnl().toPlainString());
+    }
+}
