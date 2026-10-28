@@ -22,6 +22,7 @@ from app.services.indicator_service import IndicatorService
 from app.services.macro_repository import MacroRepository
 from app.services.macro_service import MacroService
 from app.services.market_status_service import MarketStatusService
+from app.services.model_parameters_service import ModelParametersService
 from app.services.news_repository import NewsRepository
 from app.services.news_service import NewsService
 from app.services.reference_repository import ReferenceRepository
@@ -87,6 +88,12 @@ def get_engine_settings_service(
     return EngineSettingsService(engine)
 
 
+def get_model_parameters_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> ModelParametersService:
+    return ModelParametersService(engine)
+
+
 def get_candle_service(engine: Annotated[Engine, Depends(get_database_engine)]) -> CandleService:
     return CandleService(
         CandleRepository(engine),
@@ -135,6 +142,7 @@ Catalogue = Annotated[CatalogueService, Depends(get_catalogue_service)]
 MarketStatus = Annotated[MarketStatusService, Depends(get_market_status_service)]
 Candles = Annotated[CandleService, Depends(get_candle_service)]
 EngineSettingsManager = Annotated[EngineSettingsService, Depends(get_engine_settings_service)]
+ModelParametersManager = Annotated[ModelParametersService, Depends(get_model_parameters_service)]
 MarketClock = Annotated[Callable[[], datetime], Depends(get_market_clock)]
 Indicators = Annotated[IndicatorService, Depends(get_indicator_service)]
 Macro = Annotated[MacroService, Depends(get_macro_service)]

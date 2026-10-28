@@ -19,7 +19,7 @@ La phase est construite en **7 tranches verticales** (règle d'or 14). Chaque tr
 | 4 | Analyse technique | ✅ |
 | 5 | Fondamentaux, actualités, macroéconomie | ✅ (5a macroéconomie, 5b fiche fondamentale, 5c actualités) |
 | 6 | Mode Réel différé | ✅ |
-| 7 | Administration (ADM-02, ADM-06) | à faire |
+| 7 | Administration (ADM-02, ADM-06) | en cours (7a paramètres des modèles ✅ ; 7b actualités, 7c données de marché à faire) |
 
 ---
 
@@ -565,6 +565,52 @@ Précise ADR-002 D4.
 - À l'entrée en Réel différé, les premiers cours réels arrivent en une minute ; jusque-là, chaque ligne garde son badge « Simulé ».
 - Les obligations repartent d'une série vide : pas de graphique intrajournalier avant leur prochaine séance.
 - Un symbole que Yahoo ne connaîtrait plus échouerait seul, entre des réponses réussies : il ne déclencherait pas le repli. Il resterait simulé, et étiqueté comme tel.
+- Après un retour au mode Simulé, une place fermée garde son dernier cours réel, étiqueté « Réel différé » sur sa ligne, jusqu'à sa prochaine séance : le prix affiché est bien ce cours réel.
+
+---
+
+## D18 — Paramètres des modèles de prix réglés par l'administrateur (tranche 7a)
+
+**Contexte.** ADM-06 et PROMPTS.md (Phase 3) : l'administrateur règle les paramètres des simulations, dont « volatilités, dérives, sauts » et la vitesse du rejeu. Le mode et le rejeu sont faits (D11, D12, D17). Restaient les paramètres des modèles (F-MKT-01 à 08), en base depuis la tranche 2 (`simulation_parameters`, `curve_parameters`), mais modifiables seulement par migration.
+
+**Choix.**
+
+- **Le modèle d'un instrument est fixe ; ses paramètres se règlent.**
+
+  | Modèle | Instruments | Paramètres réglables |
+  |---|---|---|
+  | Merton (avec sauts) | actions | dérive, volatilité, fréquence, taille moyenne et dispersion des sauts |
+  | Brownien géométrique | devises | dérive, volatilité |
+  | Retour à la moyenne | matières premières | vitesse de retour, prix d'équilibre, volatilité |
+  | Courbe des taux | obligations | aucun : elles suivent la courbe de leur devise |
+
+  Courbes des taux (une par devise) : vitesse de retour de Vasicek et volatilités du niveau, de la pente et de la courbure de Nelson-Siegel. Le volume quotidien moyen, mesuré sur les données réelles, n'est pas réglable.
+- **Bornes larges mais jamais absurdes**, écrites une fois dans le domaine (`model_parameters.py`) :
+  - dérive de −50 % à +50 % par an ; volatilité de 1 % à 200 % ;
+  - 0 à 50 sauts par an, de taille moyenne −50 % à +50 %, dispersion jusqu'à 100 % ;
+  - vitesse de retour de 0,01 à 50 par an ; volatilités des facteurs de courbe jusqu'à 5 points par an.
+
+  L'API les envoie avec les paramètres (`limits`) : le formulaire et le serveur appliquent les mêmes bornes. Une valeur hors bornes, ou un paramètre qui n'est pas celui du modèle (des sauts sur une devise), est refusée (422) ; des paramètres modifiés entre-temps aussi (409).
+- **Saisie dans l'unité de l'administrateur.** Il saisit des pourcentages (19 %), des points de taux (0,80) ou des fréquences par an ; le moteur reçoit des décimales (0.19), comme partout dans le code. Une bulle « C'est quoi ? » définit chaque paramètre avec un exemple chiffré.
+- **Suivi dans la seconde, sans casser un rejeu.**
+  - Une nouvelle version des paramètres (`engine_settings.parameters_version`) est écrite dans la même transaction que le changement.
+  - Le fil des prix la relit chaque seconde. Hors rejeu, il se reconstruit avec les nouveaux paramètres, en repartant des derniers prix publiés : aucun saut de prix.
+  - Le rejeu n'utilise pas ces paramètres, et sa position est liée à la version des réglages (inchangée) : il continue sans repartir de zéro.
+- **Audit** : action `SIMULATION_PARAMETERS_CHANGED` (« Paramètres des modèles modifiés »), avec chaque valeur « avant → après », par la boîte d'envoi (D12). Rien n'est inscrit si rien ne change.
+- **Écran** : page Paramètres de simulation.
+  - Un onglet par classe d'actifs, une colonne par paramètre, et un bouton « Régler » qui ouvre le formulaire.
+  - Les courbes des taux ont leur propre tableau.
+
+**Options écartées.**
+
+- **Augmenter la version des réglages à chaque paramètre modifié** : simple, mais un rejeu en cours repartirait de sa date de départ.
+- **Choisir le modèle de chaque instrument** : changer le modèle d'une action en retour à la moyenne n'a pas de sens pédagogique ici, et chaque modèle a ses propres paramètres.
+- **Bornes écrites aussi dans l'interface** : deux sources de vérité qui finiraient par différer.
+
+**Limites.**
+
+- Un changement de paramètres ne recalcule pas l'historique synthétique (F-MKT-12) : il ne touche que les prix à venir.
+- Les corrélations (F-MKT-13) ne se règlent pas : elles sont estimées sur l'historique réel.
 
 ---
 

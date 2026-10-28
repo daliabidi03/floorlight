@@ -8,7 +8,7 @@ from typing import Any
 
 from sqlalchemy import Engine, text
 
-from app.domain.engine_settings import EngineSettings, MarketMode
+from app.domain.engine_settings import EngineSettings, MarketMode, SettingsVersions
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,7 +45,7 @@ class SimulationRepository:
         query = text(
             """
             SELECT mode, tick_interval_ms, is_session_schedule_enforced, replay_speed,
-                   replay_start_date, version, updated_at
+                   replay_start_date, version, updated_at, parameters_version
             FROM engine_settings
             WHERE id = 1
             """
@@ -60,15 +60,20 @@ class SimulationRepository:
             replay_start_date=row["replay_start_date"],
             version=row["version"],
             updated_at=row["updated_at"],
+            parameters_version=row["parameters_version"],
         )
 
-    def settings_version(self) -> int:
-        """Version des réglages : le fil la relit chaque seconde pour suivre un changement."""
+    def versions(self) -> SettingsVersions:
+        """Versions des réglages et des paramètres : le fil les relit chaque seconde."""
         with self.engine.connect() as connection:
-            version: int = connection.execute(
-                text("SELECT version FROM engine_settings WHERE id = 1")
-            ).scalar_one()
-        return version
+            row = (
+                connection.execute(
+                    text("SELECT version, parameters_version FROM engine_settings WHERE id = 1")
+                )
+                .mappings()
+                .one()
+            )
+        return SettingsVersions(row["version"], row["parameters_version"])
 
     def model_parameters(self) -> dict[str, ModelParameters]:
         query = text("SELECT symbol, model, parameters FROM simulation_parameters")

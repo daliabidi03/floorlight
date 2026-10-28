@@ -128,6 +128,7 @@ async def _start_feed(
         extra={
             "mode": engine_settings.mode.value,
             "settingsVersion": engine_settings.version,
+            "parametersVersion": engine_settings.parameters_version,
             "replaySpeed": engine_settings.replay_speed,
             "replayStartDate": str(engine_settings.replay_start_date),
         },
@@ -176,11 +177,11 @@ async def _run_ticks(
 
 async def _has_new_settings(simulation: SimulationRepository, feed: MarketFeed) -> bool:
     try:
-        version = await asyncio.to_thread(simulation.settings_version)
+        latest = await asyncio.to_thread(simulation.versions)
     except SQLAlchemyError as error:
         _logger.warning("réglages illisibles", extra={"error": type(error).__name__})
         return False
-    return version != feed.settings.version
+    return feed.settings.is_outdated_by(latest)
 
 
 def _start_provider_polling(feed: MarketFeed, stop: asyncio.Event) -> asyncio.Task[None] | None:

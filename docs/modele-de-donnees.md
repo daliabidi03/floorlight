@@ -484,9 +484,9 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `issuer_ratings` | notes S&P, Moody's, Fitch des États émetteurs (US, FR, DE) : note, perspective, dernière décision, source ; relevé du 28/10/2026 (migration 0008) | ANA-02 |
 | `commodity_factors` | facteurs d'offre, de demande, de stocks ou financiers de chaque matière première, leur effet sur le prix et la publication à suivre (contenu pédagogique, migration 0008) | ANA-02 |
 | `yield_curves` | paramètres Nelson-Siegel par date : courbe de départ, puis historique réel importé (τ commun par devise, ADR-007 D9) | ANA-03, EXT-06, RSK-02 |
-| `engine_settings` | mode actif, vitesse et date de départ du rejeu, version (contrôle des conflits), auteur du dernier changement | ADM-06 |
+| `engine_settings` | mode actif, vitesse et date de départ du rejeu, version (contrôle des conflits), version des paramètres des modèles (le fil se reconstruit, ADR-007 D18), auteur du dernier changement | ADM-06 |
 | `audit_outbox` | actions d'administration en attente de livraison au journal chaîné de core-api, écrites dans la transaction du changement (0005, ADR-007 D12) | ADM-06, SEC-07 |
-| `simulation_parameters` · `curve_parameters` · `correlation_matrices` | modèle et paramètres de chaque instrument (GBM, Merton, retour à la moyenne, courbe) ; dynamique de Vasicek des courbes ; matrice de corrélation estimée (tranche 3) | ADM-06 |
+| `simulation_parameters` · `curve_parameters` · `correlation_matrices` | modèle et paramètres de chaque instrument (GBM, Merton, retour à la moyenne, courbe) ; dynamique de Vasicek des courbes ; réglés par l'administrateur, versionnés et audités (ADR-007 D18) ; matrice de corrélation estimée (tranche 3) | ADM-06 |
 | `execution_parameters` | spread, frais, slippage, liquidité — versionnés | TRD-02, ADR-002 D7 |
 | `market_scenarios` | krach, hausse des taux, bulle, flash crash, crise de liquidité, rejeu de crise | FOR-05, ADM-10, EXT-01 |
 | `news_feeds` | flux RSS lus par le processus `news-feed` : 5 banques centrales (étiquetés par zone) et Yahoo Finance par instrument (étiquetés par symbole), état de la dernière lecture (migration 0009, ADR-007 D16) | UI-06, ADM-02 |
@@ -605,7 +605,8 @@ erDiagram
         bool is_session_schedule_enforced
         int replay_speed "1 à 1000"
         date replay_start_date
-        int version
+        int version "réglages : le rejeu reprend sa position avec elle"
+        int parameters_version "paramètres des modèles : le fil se reconstruit (hors rejeu)"
         uuid updated_by
         timestamptz updated_at
     }
@@ -614,6 +615,7 @@ erDiagram
         text model "GBM, MERTON, MEAN_REVERTING, YIELD_CURVE"
         jsonb parameters "drift, volatility, jumpIntensity, meanReversion, averageDailyVolume…"
         int version
+        uuid updated_by
         timestamptz updated_at
     }
     curve_parameters {
@@ -622,6 +624,9 @@ erDiagram
         float level_volatility
         float slope_volatility
         float curvature_volatility
+        int version
+        uuid updated_by
+        timestamptz updated_at
     }
     audit_outbox {
         uuid id PK "identifiant de l'événement (déduplication chez core-api)"

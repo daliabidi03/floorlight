@@ -14,6 +14,14 @@ class MarketMode(StrEnum):
 
 
 @dataclass(frozen=True, slots=True)
+class SettingsVersions:
+    """Versions relues chaque seconde par le fil des prix : réglages, paramètres des modèles."""
+
+    settings: int
+    parameters: int
+
+
+@dataclass(frozen=True, slots=True)
 class EngineSettings:
     mode: MarketMode
     tick_interval_ms: int
@@ -22,7 +30,18 @@ class EngineSettings:
     replay_start_date: date | None
     version: int
     updated_at: datetime
+    parameters_version: int = 1
 
     @property
     def tick_interval_seconds(self) -> float:
         return self.tick_interval_ms / 1000
+
+    def is_outdated_by(self, latest: SettingsVersions) -> bool:
+        """Vrai si le fil doit se reconstruire : réglages changés, ou paramètres des modèles
+        changés hors rejeu. Le rejeu ne s'en sert pas : il continue, sans perdre sa position."""
+        if latest.settings != self.version:
+            return True
+        return (
+            self.mode is not MarketMode.HISTORICAL_REPLAY
+            and latest.parameters != self.parameters_version
+        )

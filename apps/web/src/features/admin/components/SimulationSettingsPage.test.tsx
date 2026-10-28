@@ -8,6 +8,7 @@ import {
   fakeEngineSettings,
   fakeMarketStatus,
   marketHandlers,
+  modelParametersHandlers,
   quoteHandlers,
 } from "@/test/fake-market";
 import { useToastStore } from "@/shared/ui/toast-store";
@@ -20,6 +21,7 @@ function openSettings(handlers = engineSettingsHandlers()) {
     ...sessionHandlers(ADMIN),
     ...marketHandlers(),
     ...quoteHandlers(),
+    ...modelParametersHandlers(),
     ...handlers,
   });
   renderAppAt("/admin/simulation-settings");
@@ -88,6 +90,7 @@ describe("Paramètres de simulation (ADM-06)", () => {
         }),
       ),
       ...engineSettingsHandlers(fakeEngineSettings({ mode: "REAL_DELAYED" })),
+      ...modelParametersHandlers(),
     });
     renderAppAt("/admin/simulation-settings");
 
@@ -166,5 +169,113 @@ describe("Paramètres de simulation (ADM-06)", () => {
 
     const alert = await screen.findByRole("alert");
     expect(within(alert).getByText(/modifiés entre-temps/)).toBeInTheDocument();
+  });
+
+  it("règle la volatilité de Coca-Cola en pourcentage ; la décimale et la version lue sont envoyées", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = openSettings();
+
+    // Un onglet par classe d'actifs, une colonne par paramètre de son modèle
+    const table = await screen.findByRole("table", {
+      name: "Paramètres des modèles de prix : Actions",
+    });
+    expect(within(table).getByRole("columnheader", { name: "Volatilité annuelle" })).toBeVisible();
+    expect(screen.getByText("Modèle : Merton (avec sauts)")).toBeVisible();
+    const coca = within(table).getByText("Coca-Cola").closest("tr");
+    expect(coca).toHaveTextContent("19,00 %");
+    await user.click(within(table).getByRole("button", { name: "Régler Coca-Cola" }));
+    const dialog = await screen.findByRole("dialog", { name: "Coca-Cola (KO)" });
+    const volatility = within(dialog).getByLabelText("Volatilité annuelle (%)");
+    expect(volatility).toHaveValue(19);
+    expect(within(dialog).getByText("Entre 1 et 200 %.")).toBeInTheDocument();
+    await user.clear(volatility);
+    await user.type(volatility, "25");
+    await user.click(within(dialog).getByRole("button", { name: "Appliquer" }));
+
+    await waitFor(() => {
+      expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Paramètres appliqués");
+    });
+    const call = fetchSpy.mock.calls.find(([url]) =>
+      url.endsWith("/model-parameters/instruments/KO"),
+    );
+    expect(sentJson(call?.[1])).toEqual({
+      parameters: [
+        { name: "drift", value: 0.06 },
+        { name: "volatility", value: 0.25 },
+        { name: "jumpIntensity", value: 0.5 },
+        { name: "jumpMean", value: -0.04 },
+        { name: "jumpVolatility", value: 0.06 },
+      ],
+      version: 3,
+    });
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("refuse une valeur hors des bornes, sans rien envoyer", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = openSettings();
+
+    await user.click(await screen.findByRole("button", { name: "Régler Coca-Cola" }));
+    const dialog = await screen.findByRole("dialog", { name: "Coca-Cola (KO)" });
+    const volatility = within(dialog).getByLabelText("Volatilité annuelle (%)");
+    await user.clear(volatility);
+    await user.type(volatility, "250");
+    await user.click(within(dialog).getByRole("button", { name: "Appliquer" }));
+
+    expect(await within(dialog).findByText("200 au plus.")).toBeInTheDocument();
+    expect(fetchSpy.mock.calls.some(([url]) => url.includes("/model-parameters/instruments"))).toBe(
+      false,
+    );
+  });
+
+  it("explique dans la fenêtre des paramètres modifiés entre-temps", async () => {
+    const user = userEvent.setup();
+    openSettings({
+      ...engineSettingsHandlers(),
+      ...modelParametersHandlers(undefined, () =>
+        jsonResponse(409, {
+          status: 409,
+          code: "PARAMETERS_CHANGED",
+          detail:
+            "Les paramètres ont été modifiés entre-temps : rechargez la page, puis recommencez.",
+        }),
+      ),
+    });
+
+    await user.click(await screen.findByRole("button", { name: "Régler Coca-Cola" }));
+    const dialog = await screen.findByRole("dialog", { name: "Coca-Cola (KO)" });
+    await user.click(within(dialog).getByRole("button", { name: "Appliquer" }));
+
+    expect(await within(dialog).findByText(/modifiés entre-temps/)).toBeInTheDocument();
+  });
+
+  it("une obligation suit sa courbe ; la courbe se règle en points de taux", async () => {
+    const user = userEvent.setup();
+    openSettings();
+
+    await user.click(await screen.findByRole("tab", { name: "Obligations (1)" }));
+    const table = screen.getByRole("table", {
+      name: "Paramètres des modèles de prix : Obligations",
+    });
+    const bond = within(table).getByText("Trésor US 3,75 % 2028").closest("tr");
+    expect(bond).toHaveTextContent("Suit la courbe des taux en USD : réglez-la ci-dessous");
+    expect(within(bond as HTMLElement).queryByRole("button")).not.toBeInTheDocument();
+    const curves = screen.getByRole("table", { name: "Dynamique des courbes des taux" });
+    expect(curves).toHaveTextContent("Volatilité du niveau : 0,80 pt");
+    await user.click(within(curves).getByRole("button", { name: "Régler la courbe en USD" }));
+    const dialog = await screen.findByRole("dialog", { name: "Courbe des taux en USD" });
+    expect(within(dialog).getByLabelText("Volatilité du niveau (points)")).toHaveValue(0.8);
+    expect(within(dialog).getByLabelText("Vitesse de retour (par an)")).toHaveValue(0.5);
+  });
+
+  it("le prix d'équilibre d'une matière première se règle dans sa devise", async () => {
+    const user = userEvent.setup();
+    openSettings();
+
+    await user.click(await screen.findByRole("tab", { name: "Matières premières (1)" }));
+    await user.click(screen.getByRole("button", { name: "Régler Pétrole WTI" }));
+    const dialog = await screen.findByRole("dialog", { name: "Pétrole WTI (CL)" });
+
+    expect(within(dialog).getByLabelText("Prix d'équilibre (USD)")).toHaveValue(100.15);
   });
 });

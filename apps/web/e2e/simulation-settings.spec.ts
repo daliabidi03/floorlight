@@ -17,6 +17,8 @@ const AUDIT_DELIVERY_TIMEOUT_MS = 20_000;
  */
 test.describe("paramètres de simulation sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
+  // Les deux parcours changent le même moteur : l'un après l'autre
+  test.describe.configure({ mode: "serial" });
 
   test("l'administrateur rejoue l'historique, passe en Réel différé, revient au Simulé, audité", async ({
     page,
@@ -89,6 +91,59 @@ test.describe("paramètres de simulation sur la plateforme démarrée", () => {
       )
       .toBeGreaterThanOrEqual(4);
     await page.screenshot({ path: testInfo.outputPath("journal-audit.png"), fullPage: true });
+
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("l'administrateur règle la volatilité de Coca-Cola puis la rétablit, audité", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "admin@floorlight.test");
+    await page.goto("/admin/simulation-settings");
+    const table = page.getByRole("table", { name: "Paramètres des modèles de prix : Actions" });
+    await expect(page.getByText("Modèle : Merton (avec sauts)")).toBeVisible();
+
+    async function setVolatility(value: string): Promise<void> {
+      await table.getByRole("button", { name: "Régler Coca-Cola" }).click();
+      const dialog = page.getByRole("dialog", { name: "Coca-Cola (KO)" });
+      await dialog.getByLabel("Volatilité annuelle (%)").fill(value);
+      await dialog.getByRole("button", { name: "Appliquer" }).click();
+      await expect(dialog).toBeHidden();
+    }
+
+    await table.getByRole("button", { name: "Régler Coca-Cola" }).click();
+    const dialog = page.getByRole("dialog", { name: "Coca-Cola (KO)" });
+    const original = await dialog.getByLabel("Volatilité annuelle (%)").inputValue();
+    const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    await page.screenshot({ path: testInfo.outputPath("parametres-modele.png") });
+    await dialog.getByRole("button", { name: "Annuler" }).click();
+
+    const changed = original === "21" ? "22" : "21";
+    await setVolatility(changed);
+    const cocaCola = table.getByRole("row", { name: /Coca-Cola/ });
+    await expect(cocaCola).toContainText(`${changed},00 %`);
+    await setVolatility(original);
+    await expect(cocaCola).not.toContainText(`${changed},00 %`);
+
+    // Les deux réglages sont dans le journal d'audit chaîné (livrés par market-engine)
+    const auditHeading = page.getByRole("heading", { level: 1, name: "Journal d'audit" });
+    await page.goto("/admin/audit-log");
+    await expect
+      .poll(
+        async () => {
+          await expect(auditHeading).toBeVisible();
+          await page.getByRole("table").first().waitFor();
+          const count = await page.getByText("Paramètres des modèles modifiés").count();
+          if (count < 2) {
+            await page.reload();
+          }
+          return count;
+        },
+        { timeout: AUDIT_DELIVERY_TIMEOUT_MS, intervals: [1_000] },
+      )
+      .toBeGreaterThanOrEqual(2);
 
     expect(consoleProblems).toEqual([]);
   });

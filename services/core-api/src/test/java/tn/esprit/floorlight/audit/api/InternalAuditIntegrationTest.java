@@ -11,6 +11,7 @@ import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
 import tn.esprit.floorlight.TestcontainersConfiguration.TestKeys;
+import tn.esprit.floorlight.shared.AuditAction;
 import tn.esprit.floorlight.support.IntegrationTest;
 
 /**
@@ -78,6 +79,18 @@ class InternalAuditIntegrationTest {
         assertThat(entry.get("actor_id")).hasToString(ADMIN_ID);
         assertThat(entry).containsEntry("actor_roles", "ADMIN").containsEntry("target_type", "ENGINE_SETTINGS");
         assertThat(entry).containsEntry("occurred_at", "2026-10-28T10:00:00Z");
+    }
+
+    @Test
+    void aChangeOfModelParametersIsChainedWithItsLabel() {
+        String count = "SELECT count(*) FROM core.audit_logs WHERE action = 'SIMULATION_PARAMETERS_CHANGED'";
+        int before = jdbcTemplate.queryForObject(count, Integer.class);
+
+        assertThat(send(event(UUID.randomUUID(), "SIMULATION_PARAMETERS_CHANGED"), TestKeys.INTERNAL_API_TOKEN))
+                .hasStatus(202);
+
+        assertThat(jdbcTemplate.queryForObject(count, Integer.class)).isEqualTo(before + 1);
+        assertThat(AuditAction.SIMULATION_PARAMETERS_CHANGED.label()).isEqualTo("Paramètres des modèles modifiés");
     }
 
     @Test

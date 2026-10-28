@@ -22,6 +22,11 @@ export function formatNumber(value: Numeric, fractionDigits = 2): string {
   }).format(toNumber(value));
 }
 
+/** Nombre sans décimales imposées : 0.0001 → « 0,0001 », 1000000 → « 1 000 000 ». */
+export function formatPlainNumber(value: Numeric, maximumFractionDigits = 4): string {
+  return new Intl.NumberFormat(LOCALE, { maximumFractionDigits }).format(toNumber(value));
+}
+
 /** (1234.56, "USD") → « 1 234,56 USD » : la devise est toujours écrite en toutes lettres. */
 export function formatMoney(value: Numeric, currency: CurrencyCode, fractionDigits = 2): string {
   return new Intl.NumberFormat(LOCALE, {

@@ -259,7 +259,74 @@ const INTERFACE_NEWS = {
   lastCollectedAt: "2026-10-28T03:00:00Z",
 };
 
+/** Réglages du moteur et paramètres de deux modèles (ADM-06), pour la page des paramètres. */
+const INTERFACE_ENGINE_SETTINGS = {
+  mode: "SIMULATED",
+  availableModes: ["SIMULATED", "HISTORICAL_REPLAY", "REAL_DELAYED"],
+  replaySpeed: 60,
+  replayStartDate: null,
+  replayAvailableFrom: "2007-01-03",
+  replayAvailableTo: "2026-10-26",
+  tickIntervalMs: 1000,
+  isSessionScheduleEnforced: true,
+  version: 4,
+  updatedAt: "2026-10-27T22:00:00Z",
+};
+const INTERFACE_MODEL_PARAMETERS = {
+  instruments: [
+    {
+      symbol: "KO",
+      name: "Coca-Cola",
+      assetClass: "EQUITY",
+      currency: "USD",
+      model: "MERTON",
+      parameters: [
+        { name: "drift", value: 0.06 },
+        { name: "volatility", value: 0.19 },
+        { name: "jumpIntensity", value: 0.5 },
+        { name: "jumpMean", value: -0.04 },
+        { name: "jumpVolatility", value: 0.06 },
+      ],
+      version: 1,
+      updatedAt: "2026-10-27T22:00:00Z",
+    },
+    {
+      symbol: "UST-2028",
+      name: "Trésor US 3,75 % 2028",
+      assetClass: "BOND",
+      currency: "USD",
+      model: "YIELD_CURVE",
+      parameters: [],
+      version: 1,
+      updatedAt: "2026-10-27T22:00:00Z",
+    },
+  ],
+  curves: [
+    {
+      currency: "USD",
+      parameters: [
+        { name: "meanReversion", value: 0.5 },
+        { name: "levelVolatility", value: 0.008 },
+        { name: "slopeVolatility", value: 0.01 },
+        { name: "curvatureVolatility", value: 0.015 },
+      ],
+      version: 1,
+      updatedAt: "2026-10-27T22:00:00Z",
+    },
+  ],
+  limits: [
+    { name: "drift", minimum: -0.5, maximum: 0.5 },
+    { name: "volatility", minimum: 0.01, maximum: 2 },
+  ],
+};
+
 async function mockMarketData(page: Page): Promise<void> {
+  await page.route("**/api/v1/market/engine-settings", (route) =>
+    route.fulfill({ json: INTERFACE_ENGINE_SETTINGS }),
+  );
+  await page.route("**/api/v1/market/model-parameters", (route) =>
+    route.fulfill({ json: INTERFACE_MODEL_PARAMETERS }),
+  );
   await page.route(
     (url) => url.pathname.endsWith("/api/v1/market/news"),
     (route) => route.fulfill({ json: INTERFACE_NEWS }),

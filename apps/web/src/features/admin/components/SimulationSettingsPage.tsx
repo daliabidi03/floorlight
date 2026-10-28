@@ -19,6 +19,7 @@ import { TextField } from "@/shared/ui/TextField";
 import { useToastStore } from "@/shared/ui/toast-store";
 
 import { useEngineSettings } from "../hooks/useEngineSettings";
+import { ModelParametersCards } from "./ModelParametersCards";
 
 const MIN_SPEED = 1;
 const MAX_SPEED = 1000;
@@ -180,15 +181,15 @@ function CurrentMode({ settings }: { settings: EngineSettingsResponse }) {
 }
 
 /**
- * Paramètres de simulation (ADM-06, première version) : le mode des données du moteur de marché,
- * le rejeu historique et l'état du fournisseur en Réel différé. Chaque changement est inscrit au
- * journal d'audit ; volatilités, dérives et sauts arrivent en tranche 7.
+ * Paramètres de simulation (ADM-06) : le mode des données du moteur de marché, le rejeu historique,
+ * l'état du fournisseur en Réel différé, puis les paramètres des modèles de prix (volatilités,
+ * dérives, sauts, courbes des taux). Chaque changement est inscrit au journal d'audit.
  */
 export function SimulationSettingsPage() {
   const { settings, isLoading, error, retry } = useEngineSettings();
   const problem = error === null ? null : toProblem(error);
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
+    <div className="mx-auto flex max-w-5xl flex-col gap-6">
       <header>
         <h1 className="text-2xl">Quelles données font bouger les marchés ?</h1>
         <p className="mt-2 text-text-muted">
@@ -213,6 +214,7 @@ export function SimulationSettingsPage() {
             {/* Recréé à chaque nouvelle version : le formulaire repart des réglages enregistrés */}
             <SettingsForm key={settings.version} settings={settings} />
           </Card>
+          <ModelParametersCards />
         </>
       )}
     </div>

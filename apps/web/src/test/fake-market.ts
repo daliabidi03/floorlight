@@ -18,8 +18,10 @@ import type {
   MacroIndicatorsResponse,
   MarketResponse,
   MarketStatusResponse,
+  ModelParametersResponse,
   NewsArticleResponse,
   NewsResponse,
+  ParametersUpdate,
   Timeframe,
   Zone,
 } from "@/shared/lib/api/generated/market-engine";
@@ -342,6 +344,101 @@ export function engineSettingsHandlers(
         version: current.version + 1,
       };
       return jsonResponse(200, current);
+    },
+  };
+}
+
+export const FAKE_MODEL_PARAMETERS: ModelParametersResponse = {
+  instruments: [
+    {
+      symbol: "KO",
+      name: "Coca-Cola",
+      assetClass: "EQUITY",
+      currency: "USD",
+      model: "MERTON",
+      parameters: [
+        { name: "drift", value: 0.06 },
+        { name: "volatility", value: 0.19 },
+        { name: "jumpIntensity", value: 0.5 },
+        { name: "jumpMean", value: -0.04 },
+        { name: "jumpVolatility", value: 0.06 },
+      ],
+      version: 3,
+      updatedAt: "2026-10-27T22:00:00Z",
+    },
+    {
+      symbol: "UST-2028",
+      name: "Trésor US 3,75 % 2028",
+      assetClass: "BOND",
+      currency: "USD",
+      model: "YIELD_CURVE",
+      parameters: [],
+      version: 1,
+      updatedAt: "2026-10-27T22:00:00Z",
+    },
+    {
+      symbol: "CL",
+      name: "Pétrole WTI",
+      assetClass: "COMMODITY",
+      currency: "USD",
+      model: "MEAN_REVERTING",
+      parameters: [
+        { name: "meanReversion", value: 1 },
+        { name: "longTermPrice", value: 100.15 },
+        { name: "volatility", value: 0.4 },
+      ],
+      version: 1,
+      updatedAt: "2026-10-27T22:00:00Z",
+    },
+  ],
+  curves: [
+    {
+      currency: "USD",
+      parameters: [
+        { name: "meanReversion", value: 0.5 },
+        { name: "levelVolatility", value: 0.008 },
+        { name: "slopeVolatility", value: 0.01 },
+        { name: "curvatureVolatility", value: 0.015 },
+      ],
+      version: 1,
+      updatedAt: "2026-10-27T22:00:00Z",
+    },
+  ],
+  limits: [
+    { name: "drift", minimum: -0.5, maximum: 0.5 },
+    { name: "volatility", minimum: 0.01, maximum: 2 },
+    { name: "jumpIntensity", minimum: 0, maximum: 50 },
+    { name: "jumpMean", minimum: -0.5, maximum: 0.5 },
+    { name: "jumpVolatility", minimum: 0, maximum: 1 },
+    { name: "meanReversion", minimum: 0.01, maximum: 50 },
+    { name: "longTermPrice", minimum: 0.0001, maximum: 1_000_000 },
+    { name: "levelVolatility", minimum: 0, maximum: 0.05 },
+    { name: "slopeVolatility", minimum: 0, maximum: 0.05 },
+    { name: "curvatureVolatility", minimum: 0, maximum: 0.05 },
+  ],
+};
+
+/**
+ * Paramètres des modèles (ADM-06) : la lecture rend `parameters` ; une modification d'instrument
+ * est passée à `onUpdate`, qui choisit la réponse (par défaut, l'instrument avec ces valeurs).
+ */
+export function modelParametersHandlers(
+  parameters: ModelParametersResponse = FAKE_MODEL_PARAMETERS,
+  onUpdate?: (body: ParametersUpdate) => Response,
+): Record<string, FakeHandler> {
+  return {
+    "GET /api/v1/market/model-parameters": () => jsonResponse(200, parameters),
+    "PUT /api/v1/market/model-parameters/instruments/KO": (init) => {
+      const body = sentJson(init) as ParametersUpdate;
+      if (onUpdate !== undefined) {
+        return onUpdate(body);
+      }
+      const coca = parameters.instruments[0];
+      return jsonResponse(200, { ...coca, parameters: body.parameters, version: body.version + 1 });
+    },
+    "PUT /api/v1/market/model-parameters/curves/USD": (init) => {
+      const body = sentJson(init) as ParametersUpdate;
+      return jsonResponse(200, { ...parameters.curves[0], parameters: body.parameters });
     },
   };
 }

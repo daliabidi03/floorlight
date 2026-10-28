@@ -23,6 +23,7 @@ const PAGES = [
   "/admin/users",
   "/admin/audit-log",
   "/admin/supervision",
+  "/admin/simulation-settings",
   "/design",
   "/about",
 ];
@@ -33,6 +34,7 @@ const PAGES = [
  */
 const TABLES_LOADED_AFTER_TITLE: Record<string, string> = {
   "/markets": "Derniers chiffres macroéconomiques par zone",
+  "/admin/simulation-settings": "Paramètres des modèles de prix : Actions",
 };
 
 for (const viewport of VIEWPORTS) {

@@ -26,7 +26,8 @@ import tn.esprit.floorlight.shared.BusinessException.Kind;
 public class ExternalAuditService {
 
     /** Actions qu'un autre service peut inscrire ; les suivantes arrivent phase par phase. */
-    static final Set<AuditAction> EXTERNAL_ACTIONS = EnumSet.of(AuditAction.SIMULATION_SETTINGS_CHANGED);
+    static final Set<AuditAction> EXTERNAL_ACTIONS =
+            EnumSet.of(AuditAction.SIMULATION_SETTINGS_CHANGED, AuditAction.SIMULATION_PARAMETERS_CHANGED);
 
     private final InternalCallers internalCallers;
     private final ExternalAuditEvents receivedEvents;

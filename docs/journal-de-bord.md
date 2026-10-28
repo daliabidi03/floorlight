@@ -174,6 +174,27 @@ Plan en 7 tranches verticales (ADR-007).
   - Console propre.
   - Parcours réel `e2e/simulation-settings.spec.ts` étendu : Rejeu, Simulé, Réel différé, Simulé, audités ; 44 parcours réels verts.
 
+### Fait — étape 7a : paramètres des modèles de prix (ADM-06, ADR-007 D18) — 28/10/2026
+
+- **market-engine**
+  - `GET /api/v1/market/model-parameters`, `PUT …/instruments/{symbol}` et `PUT …/curves/{currency}`, permission `simulation_settings:manage` ;
+  - bornes de chaque paramètre dans le domaine, envoyées avec les paramètres ;
+  - 422 hors bornes ou hors modèle, 409 si modifiés entre-temps ;
+  - migration 0011 : version des paramètres, auteur, version des courbes ;
+  - le fil des prix se reconstruit dans la seconde (hors rejeu, qui garde sa position) ;
+  - action d'audit `SIMULATION_PARAMETERS_CHANGED` avec « avant → après ».
+- **core-api** : action acceptée depuis market-engine, libellé « Paramètres des modèles modifiés ».
+- **Web**, page Paramètres de simulation :
+  - un onglet par classe d'actifs, une colonne par paramètre ;
+  - formulaire en pourcentages, points de taux ou fréquences, avec ses bornes et une bulle « C'est quoi ? » par paramètre ;
+  - tableau des courbes des taux.
+- **Corrigé au passage** : la fenêtre modale partagée ne défilait pas. Sur un petit écran, un long formulaire était coupé sous l'écran, sans accès au bouton « Appliquer ».
+- **Vérifié sur la plateforme réelle**
+  - Volatilité de Coca-Cola changée puis rétablie, puis lue dans le journal d'audit ; axe-core sur la fenêtre ouverte.
+  - Le fil s'est reconstruit avec la même version des réglages.
+  - Captures à 1 440 et 390 px, console propre.
+  - Responsive sans défilement horizontal de 1 280 à 320 px ; 45 parcours réels verts.
+
 ### Problèmes rencontrés et corrigés (chacun couvert par un test)
 
 | Problème | Cause | Correction |
