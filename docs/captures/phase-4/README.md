@@ -52,3 +52,16 @@ Prises par le parcours réel « Marchés → fiche actif → actualités » (`e2
 | `etape-b3-fiche-usdtnd-actualites.png` | fiche USD/TND : titres de la paire, communiqués des banques centrales et actualité tunisienne |
 
 La console du navigateur est restée vide pendant ce parcours.
+
+## Étape C, tranche C1 — portefeuilles (28/10/2026)
+
+Prises par le parcours réel `e2e/portfolios.spec.ts` (un client neuf, inscrit et confirmé par Mailpit), à 14:23 UTC, en thème clair.
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `etape-c1-portefeuilles-vide.png` | aucun portefeuille : l'écran explique ce qu'est un portefeuille et propose d'en ouvrir un |
+| `etape-c1-portefeuille.png` | « Actions européennes », 25 000 EUR : 4 indicateurs avec leur bulle « C'est quoi ? », phrase « À retenir », journal des mouvements exportable en CSV |
+| `etape-c1-portefeuilles.png` | deux portefeuilles, chacun dans sa devise : 25 000,00 EUR et 50 000,500 TND (le millime), le second réinitialisé |
+| `etape-c1-portefeuille-nom-pris.png` | cas d'erreur : un nom déjà pris, majuscules comprises, est refusé et expliqué |
+
+La console du navigateur n'a montré que la réponse 422 attendue du cas d'erreur.

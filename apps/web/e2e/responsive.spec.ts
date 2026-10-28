@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 
+import { INTERFACE_PORTFOLIO_ID } from "./interface-portfolios";
 import { INTERFACE_STRUCTURE_ONLY, isAgainstRunningStack, openAdminSession } from "./session";
 
 const PUBLIC_PAGES = new Set(["/", "/login", "/register", "/design", "/about"]);
@@ -19,6 +20,8 @@ const PAGES = [
   "/dashboard",
   "/markets",
   "/markets/KO",
+  "/portfolios",
+  `/portfolios/${INTERFACE_PORTFOLIO_ID}`,
   "/profile",
   "/admin/users",
   "/admin/audit-log",
@@ -37,6 +40,7 @@ const TABLES_LOADED_AFTER_TITLE: Record<string, string> = {
   "/markets": "Derniers chiffres macroéconomiques par zone",
   "/admin/simulation-settings": "Paramètres des modèles de prix : Actions",
   "/admin/market-data": "Instruments du catalogue",
+  [`/portfolios/${INTERFACE_PORTFOLIO_ID}`]: "Journal des mouvements de liquidités",
 };
 
 for (const viewport of VIEWPORTS) {

@@ -1,0 +1,82 @@
+import { useQueryClient } from "@tanstack/react-query";
+
+import {
+  getGetPortfolioQueryKey,
+  getListPortfoliosQueryKey,
+  getListPortfolioTransactionsQueryKey,
+  useGetPortfolio,
+  useListPortfolios,
+  useListPortfolioTransactions,
+  useOpenPortfolio,
+  useRenamePortfolio,
+  useResetPortfolio,
+} from "@/shared/lib/api/generated/core-api";
+
+/** Les portefeuilles de l'utilisateur connecté (TRD-04), du plus ancien au plus récent. */
+export function usePortfolios() {
+  const query = useListPortfolios();
+  return {
+    portfolios: query.data?.status === 200 ? query.data.data : null,
+    isLoading: query.isPending,
+    error: query.error,
+    retry: () => void query.refetch(),
+  };
+}
+
+/** Un portefeuille : liquidités, valeur investie, valeur totale et gain depuis le début (UI-03). */
+export function usePortfolio(portfolioId: string) {
+  const query = useGetPortfolio(portfolioId, { query: { retry: false } });
+  return {
+    portfolio: query.data?.status === 200 ? query.data.data : null,
+    isLoading: query.isPending,
+    error: query.error,
+    retry: () => void query.refetch(),
+  };
+}
+
+/** Journal des mouvements de liquidités d'un portefeuille, dans l'ordre où ils ont eu lieu. */
+export function usePortfolioJournal(portfolioId: string) {
+  const query = useListPortfolioTransactions(portfolioId);
+  return {
+    lines: query.data?.status === 200 ? query.data.data : null,
+    isLoading: query.isPending,
+    error: query.error,
+    retry: () => void query.refetch(),
+  };
+}
+
+/** Après une action, la liste, le portefeuille et son journal sont relus. */
+function useRefreshPortfolio() {
+  const queryClient = useQueryClient();
+  return (portfolioId: string) =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: getListPortfoliosQueryKey() }),
+      queryClient.invalidateQueries({ queryKey: getGetPortfolioQueryKey(portfolioId) }),
+      queryClient.invalidateQueries({
+        queryKey: getListPortfolioTransactionsQueryKey(portfolioId),
+      }),
+    ]);
+}
+
+export function useOpenPortfolioAction() {
+  const queryClient = useQueryClient();
+  return useOpenPortfolio({
+    mutation: {
+      onSuccess: () => queryClient.invalidateQueries({ queryKey: getListPortfoliosQueryKey() }),
+    },
+  });
+}
+
+export function useRenamePortfolioAction() {
+  const refresh = useRefreshPortfolio();
+  return useRenamePortfolio({
+    mutation: { onSuccess: (_, { portfolioId }) => refresh(portfolioId) },
+  });
+}
+
+export function useResetPortfolioAction() {
+  const refresh = useRefreshPortfolio();
+  return useResetPortfolio({
+    mutation: { onSuccess: (_, { portfolioId }) => refresh(portfolioId) },
+  });
+}

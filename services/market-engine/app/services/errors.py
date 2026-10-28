@@ -35,3 +35,17 @@ class ConflictError(ServiceError):
 
     status = 409
     title = "Conflit"
+
+
+class ServiceTokenError(ServiceError):
+    """Appel interne sans le jeton de service attendu (ADR-002 D10)."""
+
+    status = 401
+    title = "Appel interne refusé"
+
+
+class ServiceTokenNotConfiguredError(ServiceError):
+    """Le jeton de service n'est pas configuré : les appels internes sont impossibles."""
+
+    status = 503
+    title = "Service non configuré"

@@ -339,6 +339,16 @@ export const NAVIGATION: NavigationGroup[] = [
 /** Écrans accessibles par lien mais absents de la barre latérale. */
 export const OTHER_SCREENS: Screen[] = [
   {
+    path: "/portfolios/:portfolioId",
+    label: "Portefeuille",
+    title: "Mon portefeuille",
+    description: "Valeur, liquidités, gain depuis le début et journal des mouvements.",
+    requirements: ["UI-03", "TRD-04"],
+    phase: 4,
+    icon: Wallet,
+    permission: "portfolio:manage",
+  },
+  {
     path: "/markets/:symbol",
     label: "Fiche actif",
     title: "Fiche actif",

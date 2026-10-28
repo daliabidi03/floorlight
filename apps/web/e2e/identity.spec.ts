@@ -1,11 +1,15 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
-import { isAgainstRunningStack, openAdminSession, signIn } from "./session";
+import {
+  E2E_PASSPHRASE,
+  isAgainstRunningStack,
+  linkFromMailpit,
+  openAdminSession,
+  signIn,
+} from "./session";
 
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-const MAILPIT_URL = "http://localhost:8025";
-const PASSPHRASE = "les cours montent au printemps";
 
 async function expectNoAccessibilityViolation(page: Page) {
   const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
@@ -50,22 +54,6 @@ test.describe("écrans d'identité, accessibles (NFR-02)", () => {
 test.describe("parcours réel sur la plateforme démarrée (task up, task seed)", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
 
-  /** Lien reçu par e-mail, lu dans Mailpit (les e-mails ne quittent jamais la machine). */
-  async function linkFromMailpit(page: Page, email: string): Promise<string> {
-    let link: string | undefined;
-    await expect(async () => {
-      const search = await page.request.get(`${MAILPIT_URL}/api/v1/search?query=to:${email}`);
-      const { messages } = (await search.json()) as { messages: { ID: string }[] };
-      const id = messages[0]?.ID;
-      expect(id).toBeDefined();
-      const message = await page.request.get(`${MAILPIT_URL}/api/v1/message/${String(id)}`);
-      const { Text } = (await message.json()) as { Text: string };
-      link = /https:\/\/\S+#token=[\w-]+/.exec(Text)?.[0];
-      expect(link).toBeDefined();
-    }).toPass({ timeout: 10_000 });
-    return String(link);
-  }
-
   test("inscription, confirmation par e-mail, connexion, profil, déconnexion", async ({
     page,
   }, testInfo) => {
@@ -74,8 +62,8 @@ test.describe("parcours réel sur la plateforme démarrée (task up, task seed)"
     await page.goto("/register");
     await page.getByLabel("Pseudonyme").fill("Parcours e2e");
     await page.getByLabel("Adresse e-mail").fill(email);
-    await page.getByLabel("Mot de passe", { exact: true }).fill(PASSPHRASE);
-    await page.getByLabel("Confirmation du mot de passe").fill(PASSPHRASE);
+    await page.getByLabel("Mot de passe", { exact: true }).fill(E2E_PASSPHRASE);
+    await page.getByLabel("Confirmation du mot de passe").fill(E2E_PASSPHRASE);
     await page.getByRole("button", { name: "Créer mon compte" }).click();
     await expect(page.getByText("Vérifiez votre boîte aux lettres")).toBeVisible();
 
@@ -83,7 +71,7 @@ test.describe("parcours réel sur la plateforme démarrée (task up, task seed)"
     await expect(page.getByText("Adresse confirmée")).toBeVisible();
     expect(page.url()).not.toContain("token=");
 
-    await signIn(page, email, PASSPHRASE);
+    await signIn(page, email, E2E_PASSPHRASE);
     await page.goto("/profile");
     await expect(page.getByText(email)).toBeVisible();
     await expect(page.getByText("Client", { exact: true })).toBeVisible();

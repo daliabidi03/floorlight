@@ -1,0 +1,124 @@
+import { ArrowLeft } from "lucide-react";
+import { Link, useParams } from "react-router";
+
+import { formatAmount } from "@/shared/i18n/currencies";
+import { formatDate, formatRate } from "@/shared/i18n/format";
+import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
+import { toProblem } from "@/shared/lib/api/problem";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { ErrorState } from "@/shared/ui/ErrorState";
+import { KpiCard } from "@/shared/ui/KpiCard";
+import { Skeleton } from "@/shared/ui/Skeleton";
+import { TakeawayLine } from "@/shared/ui/TakeawayLine";
+import { TermLabel } from "@/shared/ui/TermLabel";
+
+import { usePortfolio } from "../hooks/usePortfolios";
+import { cashShare, profitRatio } from "../utils/performance";
+import { PortfolioJournalCard } from "./PortfolioJournalCard";
+import { RenamePortfolioModal } from "./RenamePortfolioModal";
+import { ResetPortfolioModal } from "./ResetPortfolioModal";
+
+/** Phrase « À retenir » sous les indicateurs : où est l'argent du portefeuille. */
+function summarize(portfolio: PortfolioResponse): string {
+  const share = cashShare(portfolio);
+  if (share >= 1) {
+    return "tout le portefeuille est en liquidités : rien n'est encore exposé aux variations des marchés.";
+  }
+  return `${formatRate(share, 0)} du portefeuille est en liquidités, le reste suit les marchés.`;
+}
+
+/** Un portefeuille (UI-03, TRD-04) : sa valeur, ses liquidités, son gain et son journal. */
+export function PortfolioPage() {
+  const { portfolioId = "" } = useParams();
+  const { portfolio, isLoading, error, retry } = usePortfolio(portfolioId);
+  const problem = error === null ? null : toProblem(error);
+
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+      <Link
+        to="/portfolios"
+        className="inline-flex w-fit items-center gap-1 text-sm text-text-muted hover:text-text"
+      >
+        <ArrowLeft size={16} aria-hidden="true" />
+        Tous mes portefeuilles
+      </Link>
+      {isLoading && (
+        <div aria-busy="true" className="flex flex-col gap-4">
+          <Skeleton className="h-10 w-64" />
+          <Skeleton className="h-28 w-full" />
+        </div>
+      )}
+      {problem?.status === 404 && (
+        <EmptyState
+          title="Portefeuille introuvable"
+          description="Il n'existe pas, ou il appartient à quelqu'un d'autre. Choisissez-en un dans la liste."
+          action={
+            <Link to="/portfolios" className="font-medium text-accent-text underline">
+              Voir mes portefeuilles
+            </Link>
+          }
+        />
+      )}
+      {problem !== null && problem.status !== 404 && (
+        <ErrorState
+          message={problem.detail}
+          correlationId={problem.correlationId}
+          onRetry={retry}
+        />
+      )}
+      {portfolio !== null && (
+        <>
+          <header className="flex flex-wrap items-end justify-between gap-4">
+            <div className="flex flex-col gap-2">
+              <p className="text-sm text-text-muted">
+                <TermLabel
+                  label={`Portefeuille en ${portfolio.referenceCurrency}`}
+                  code="reference-currency"
+                />
+              </p>
+              <h1 className="text-2xl hyphens-auto">{portfolio.name}</h1>
+              <p className="text-sm text-text-muted">
+                Ouvert le {formatDate(portfolio.createdAt)} avec{" "}
+                {formatAmount(portfolio.initialCapital, portfolio.referenceCurrency)}
+                {portfolio.resetAt !== null &&
+                  ` · réinitialisé le ${formatDate(portfolio.resetAt)}`}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <RenamePortfolioModal portfolio={portfolio} />
+              <ResetPortfolioModal portfolio={portfolio} />
+            </div>
+          </header>
+          <section aria-label="Indicateurs du portefeuille">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <KpiCard
+                label="Valeur totale"
+                glossaryCode="total-value"
+                value={formatAmount(portfolio.totalValue, portfolio.referenceCurrency)}
+              />
+              <KpiCard
+                label="Gain depuis le début"
+                glossaryCode="profit-since-start"
+                value={formatAmount(portfolio.profitSinceStart, portfolio.referenceCurrency)}
+                change={profitRatio(portfolio)}
+                period="du capital initial"
+              />
+              <KpiCard
+                label="Liquidités"
+                glossaryCode="available-cash"
+                value={formatAmount(portfolio.cash, portfolio.referenceCurrency)}
+              />
+              <KpiCard
+                label="Valeur investie"
+                glossaryCode="invested-value"
+                value={formatAmount(portfolio.investedValue, portfolio.referenceCurrency)}
+              />
+            </div>
+            <TakeawayLine>{summarize(portfolio)}</TakeawayLine>
+          </section>
+          <PortfolioJournalCard portfolioId={portfolio.id} />
+        </>
+      )}
+    </div>
+  );
+}

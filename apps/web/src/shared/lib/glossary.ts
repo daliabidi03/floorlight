@@ -105,6 +105,17 @@ export const GLOSSARY_CODES = [
   "lunch-break",
   "reference-price",
   "educational-content",
+  // Portefeuilles (Phase 4)
+  "portfolio",
+  "initial-capital",
+  "available-cash",
+  "invested-value",
+  "total-value",
+  "profit-since-start",
+  "portfolio-reset",
+  "transaction-journal",
+  "exchange-rate",
+  "cross-rate",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

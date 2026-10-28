@@ -1,0 +1,106 @@
+package tn.esprit.floorlight.portfolio.api;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.Valid;
+import java.math.BigDecimal;
+import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import tn.esprit.floorlight.portfolio.api.PortfolioContracts.OpenPortfolioRequest;
+import tn.esprit.floorlight.portfolio.api.PortfolioContracts.PortfolioResponse;
+import tn.esprit.floorlight.portfolio.api.PortfolioContracts.PortfolioTransactionResponse;
+import tn.esprit.floorlight.portfolio.api.PortfolioContracts.RenamePortfolioRequest;
+import tn.esprit.floorlight.portfolio.application.PortfolioOwner;
+import tn.esprit.floorlight.portfolio.application.PortfolioService;
+
+/**
+ * Portefeuilles virtuels de l'utilisateur connecté (TRD-04, OBJ-04, UI-03). Chaque route agit sur
+ * les portefeuilles du compte désigné par le jeton d'accès ; celui d'un autre est introuvable.
+ */
+@RestController
+@RequestMapping("/api/v1/portfolios")
+@Tag(name = "Portefeuilles")
+@SecurityRequirement(name = "bearerAuth")
+@PreAuthorize("hasAuthority('portfolio:manage')")
+public class PortfolioController {
+
+    private final PortfolioService portfolios;
+
+    public PortfolioController(PortfolioService portfolios) {
+        this.portfolios = portfolios;
+    }
+
+    @GetMapping
+    @Operation(operationId = "listPortfolios", summary = "Mes portefeuilles, du plus ancien au plus récent")
+    public List<PortfolioResponse> listPortfolios(@AuthenticationPrincipal Jwt jwt) {
+        return portfolios.list(ownerOf(jwt)).stream()
+                .map(PortfolioResponse::from)
+                .toList();
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    @Operation(
+            operationId = "openPortfolio",
+            summary = "Ouvrir un portefeuille : nom, devise de référence, capital initial")
+    public PortfolioResponse openPortfolio(
+            @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody OpenPortfolioRequest request) {
+        return PortfolioResponse.from(portfolios.open(
+                ownerOf(jwt), request.name(), request.referenceCurrency(), new BigDecimal(request.initialCapital())));
+    }
+
+    @GetMapping("/{portfolioId}")
+    @Operation(
+            operationId = "getPortfolio",
+            summary = "Un de mes portefeuilles : liquidités, valeur investie, valeur totale")
+    public PortfolioResponse getPortfolio(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID portfolioId) {
+        return PortfolioResponse.from(portfolios.get(ownerOf(jwt), portfolioId));
+    }
+
+    @PatchMapping("/{portfolioId}")
+    @Operation(operationId = "renamePortfolio", summary = "Renommer un de mes portefeuilles")
+    public PortfolioResponse renamePortfolio(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID portfolioId,
+            @Valid @RequestBody RenamePortfolioRequest request) {
+        return PortfolioResponse.from(portfolios.rename(ownerOf(jwt), portfolioId, request.name()));
+    }
+
+    @PostMapping("/{portfolioId}/reset")
+    @Operation(
+            operationId = "resetPortfolio",
+            summary = "Réinitialiser : liquidités remises au capital initial, journal conservé")
+    public PortfolioResponse resetPortfolio(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID portfolioId) {
+        return PortfolioResponse.from(portfolios.reset(ownerOf(jwt), portfolioId));
+    }
+
+    @GetMapping("/{portfolioId}/transactions")
+    @Operation(
+            operationId = "listPortfolioTransactions",
+            summary = "Journal des mouvements de liquidités, du plus ancien au plus récent")
+    public List<PortfolioTransactionResponse> listPortfolioTransactions(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable UUID portfolioId) {
+        return portfolios.transactions(ownerOf(jwt), portfolioId).stream()
+                .map(PortfolioTransactionResponse::from)
+                .toList();
+    }
+
+    private static PortfolioOwner ownerOf(Jwt jwt) {
+        List<String> roles = jwt.getClaimAsStringList("roles");
+        return new PortfolioOwner(UUID.fromString(jwt.getSubject()), roles == null ? Set.of() : Set.copyOf(roles));
+    }
+}

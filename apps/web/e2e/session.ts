@@ -1,6 +1,7 @@
 import { expect, type Page } from "@playwright/test";
 
 import glossary from "../src/test/fixtures/glossary.json" with { type: "json" };
+import { mockPortfolios } from "./interface-portfolios";
 
 /** Plateforme réelle (task up) si E2E_BASE_URL est défini ; sinon interface seule, API simulée. */
 export const isAgainstRunningStack = process.env.E2E_BASE_URL !== undefined;
@@ -85,6 +86,7 @@ async function mockAdminSession(page: Page): Promise<void> {
     }),
   );
   await mockMarketData(page);
+  await mockPortfolios(page);
   // WebSocket simulé : la connexion s'ouvre sans serveur STOMP, donc sans cotation en direct
   // (les parcours réels, eux, utilisent le vrai WebSocket : realtime.spec.ts).
   await page.routeWebSocket("**/ws", () => undefined);
@@ -478,6 +480,47 @@ export function collectConsoleProblems(page: Page): string[] {
     problems.push(`exception : ${error.message}`);
   });
   return problems;
+}
+
+/** Boîte aux lettres de développement : les e-mails ne quittent jamais la machine. */
+const MAILPIT_URL = "http://localhost:8025";
+
+/** Phrase de passe des comptes créés par les parcours réels. */
+export const E2E_PASSPHRASE = "les cours montent au printemps";
+
+/** Lien reçu par e-mail (confirmation, mot de passe oublié), lu dans Mailpit. */
+export async function linkFromMailpit(page: Page, email: string): Promise<string> {
+  let link: string | undefined;
+  await expect(async () => {
+    const search = await page.request.get(`${MAILPIT_URL}/api/v1/search?query=to:${email}`);
+    const { messages } = (await search.json()) as { messages: { ID: string }[] };
+    const id = messages[0]?.ID;
+    expect(id).toBeDefined();
+    const message = await page.request.get(`${MAILPIT_URL}/api/v1/message/${String(id)}`);
+    const { Text } = (await message.json()) as { Text: string };
+    link = /https:\/\/\S+#token=[\w-]+/.exec(Text)?.[0];
+    expect(link).toBeDefined();
+  }).toPass({ timeout: 10_000 });
+  return String(link);
+}
+
+/**
+ * Nouveau client (rôle trader), adresse confirmée et connecté : un compte neuf par parcours, qui
+ * part d'un état vide (aucun portefeuille) et peut être rejoué sans limite.
+ */
+export async function signInAsNewClient(page: Page, prefix: string): Promise<string> {
+  const email = `${prefix}-${String(Date.now())}@floorlight.test`;
+  await page.goto("/register");
+  await page.getByLabel("Pseudonyme").fill(`Parcours ${prefix}`);
+  await page.getByLabel("Adresse e-mail").fill(email);
+  await page.getByLabel("Mot de passe", { exact: true }).fill(E2E_PASSPHRASE);
+  await page.getByLabel("Confirmation du mot de passe").fill(E2E_PASSPHRASE);
+  await page.getByRole("button", { name: "Créer mon compte" }).click();
+  await expect(page.getByText("Vérifiez votre boîte aux lettres")).toBeVisible();
+  await page.goto(await linkFromMailpit(page, email));
+  await expect(page.getByText("Adresse confirmée")).toBeVisible();
+  await signIn(page, email, E2E_PASSPHRASE);
+  return email;
 }
 
 /** Connexion réelle avec un compte de démonstration (plateforme démarrée et task seed lancé). */

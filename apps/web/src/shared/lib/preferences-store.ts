@@ -1,6 +1,8 @@
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
 
+import type { ReferenceCurrency } from "@/shared/i18n/currencies";
+
 /**
  * Préférences de l'utilisateur (NFR-04), mémorisées dans le navigateur pour un affichage
  * immédiat, et enregistrées dans le profil de l'utilisateur connecté (usePreferencesSync).
@@ -11,7 +13,7 @@ import { createJSONStorage, persist } from "zustand/middleware";
  */
 
 export type Theme = "dark" | "light";
-export type ReferenceCurrency = "USD" | "EUR" | "TND";
+export type { ReferenceCurrency };
 
 export const DEFAULT_TIMEZONE = "Africa/Tunis";
 const DARK_SYSTEM_QUERY = "(prefers-color-scheme: dark)";

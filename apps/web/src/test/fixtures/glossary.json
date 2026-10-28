@@ -36,6 +36,13 @@
       "category": "MARKETS"
     },
     {
+      "code": "initial-capital",
+      "term": "Capital initial",
+      "definition": "Somme virtuelle déposée à l'ouverture du portefeuille, dans sa devise de référence : le point de départ pour mesurer le gain ou la perte.",
+      "example": "Capital initial 100 000 USD, valeur totale 104 500 USD : gain de 4 500 USD, soit +4,5 %.",
+      "category": "TRADING"
+    },
+    {
       "code": "shareholders-equity",
       "term": "Capitaux propres",
       "definition": "Ce qui appartient aux actionnaires : ce que vaut l'entreprise dans ses comptes, une fois ses dettes retirées.",
@@ -218,6 +225,13 @@
       "category": "SIMULATION"
     },
     {
+      "code": "profit-since-start",
+      "term": "Gain depuis le début",
+      "definition": "Valeur totale moins capital initial : gains des ventes et des positions encore ouvertes, frais déduits. Il repart de zéro après une réinitialisation.",
+      "example": "Valeur totale 101 500 USD, capital initial 100 000 USD : +1 500 USD, soit +1,5 %.",
+      "category": "TRADING"
+    },
+    {
       "code": "historical-data",
       "term": "Historique réel",
       "definition": "Cours réels du passé, importés d'une source citée avec sa licence et sa date de récupération.",
@@ -267,11 +281,25 @@
       "category": "MARKETS"
     },
     {
+      "code": "transaction-journal",
+      "term": "Journal des mouvements",
+      "definition": "Chaque entrée et sortie de liquidités (capital, achats, ventes, frais, réinitialisation), dans l'ordre. Une ligne écrite ne peut plus être modifiée ni effacée.",
+      "example": "Ligne 2 : achat de 10 AAPL, −2 502,00 USD ; liquidités après le mouvement : 97 498,00 USD.",
+      "category": "TRADING"
+    },
+    {
       "code": "bank-leverage",
       "term": "Levier bancaire (actif / capitaux propres)",
       "definition": "Pour une banque, les dettes sont l'activité elle-même (dépôts, financements) : on regarde plutôt combien d'actifs chaque unité de fonds propres porte.",
       "example": "4 424,90 / 362,44 = 12,2 : 12,2 USD d'actifs pour 1 USD de fonds propres.",
       "category": "FUNDAMENTAL_ANALYSIS"
+    },
+    {
+      "code": "available-cash",
+      "term": "Liquidités",
+      "definition": "Argent du portefeuille qui n'est pas placé : il paie les achats et les frais et reçoit le produit des ventes. Jamais négatif : ni découvert, ni effet de levier.",
+      "example": "100 000 USD de liquidités ; achat de 10 actions à 250 USD avec 2 USD de frais : il reste 97 498 USD.",
+      "category": "TRADING"
     },
     {
       "code": "macd",
@@ -407,6 +435,13 @@
       "category": "MACROECONOMICS"
     },
     {
+      "code": "portfolio",
+      "term": "Portefeuille",
+      "definition": "Argent virtuel et titres détenus pour une même stratégie : des liquidités dans une devise de référence et des positions sur des instruments. On peut en ouvrir plusieurs.",
+      "example": "« Croissance » : 100 000 USD au départ, dont 60 000 USD placés en actions et 40 000 USD gardés en liquidités.",
+      "category": "TRADING"
+    },
+    {
       "code": "pre-open",
       "term": "Pré-ouverture",
       "definition": "Moment avant la séance où la place reçoit les ordres sans les exécuter ; le premier cours de la séance en sort.",
@@ -461,6 +496,13 @@
       "definition": "Vrai cours d'un marché, transmis avec un retard fixé par la source (souvent 15 minutes) ; l'heure du cours est toujours affichée.",
       "example": "Cours de 21:00:02 affiché à 21:15 : il est différé de 15 minutes.",
       "category": "DATA"
+    },
+    {
+      "code": "portfolio-reset",
+      "term": "Réinitialisation",
+      "definition": "Remet le portefeuille à son capital initial : ordres en attente annulés, positions retirées sans être vendues. Le journal garde tout l'historique.",
+      "example": "Un portefeuille tombé à 82 000 USD repart à 100 000 USD ; la ligne « Réinitialisation, +18 000 USD » reste au journal.",
+      "category": "TRADING"
     },
     {
       "code": "historical-replay",
@@ -533,6 +575,20 @@
       "category": "MARKETS"
     },
     {
+      "code": "cross-rate",
+      "term": "Taux croisé",
+      "definition": "Taux entre deux devises calculé en passant par le dollar, quand aucune paire du catalogue ne les relie directement.",
+      "example": "GBP/USD = 1,27 et USD/TND = 3,10 : 1 GBP = 1,27 × 3,10 = 3,937 TND.",
+      "category": "TRADING"
+    },
+    {
+      "code": "exchange-rate",
+      "term": "Taux de change",
+      "definition": "Prix d'une devise dans une autre. Un achat dans une autre devise que celle du portefeuille est converti au taux du moment, noté au journal avec sa source.",
+      "example": "EUR/USD = 1,0800 : 1 000 EUR valent 1 080 USD ; un achat de 1 000 EUR coûte 1 080 USD à un portefeuille en dollars.",
+      "category": "TRADING"
+    },
+    {
       "code": "policy-rate",
       "term": "Taux directeur",
       "definition": "Taux auquel la banque centrale prête aux banques. Il guide le coût du crédit dans tout le pays et pèse sur la devise.",
@@ -566,6 +622,20 @@
       "definition": "Durée résumée par chaque bougie du graphique, de 1 minute à 1 mois.",
       "example": "En unité « 1 j », chaque bougie résume une journée de bourse : 20 bougies couvrent environ un mois.",
       "category": "MARKETS"
+    },
+    {
+      "code": "invested-value",
+      "term": "Valeur investie",
+      "definition": "Ce que valent les positions au dernier cours, converti dans la devise de référence du portefeuille.",
+      "example": "10 actions Airbus à 180 EUR, avec 1 EUR = 1,08 USD : 10 × 180 × 1,08 = 1 944 USD investis.",
+      "category": "TRADING"
+    },
+    {
+      "code": "total-value",
+      "term": "Valeur totale",
+      "definition": "Liquidités + valeur investie : ce que vaudrait le portefeuille si tout était vendu au dernier cours, sans frais.",
+      "example": "40 000 USD de liquidités + 61 500 USD investis = 101 500 USD.",
+      "category": "TRADING"
     },
     {
       "code": "price-change",

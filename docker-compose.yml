@@ -122,6 +122,8 @@ services:
       CORE_API_JWKS_URL: http://core-api:8081/internal/v1/auth/jwks
       JWT_ISSUER: floorlight-core-api
       JWT_AUDIENCE: floorlight
+      # Routes internes (/internal/v1/**) appelées par core-api : catalogue, exécutions (ADR-012 D6)
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/market/health', timeout=3)"]
       interval: 10s

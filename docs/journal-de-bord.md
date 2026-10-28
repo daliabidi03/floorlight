@@ -5,6 +5,32 @@
 
 ---
 
+## 28/10/2026 — Étape C : Phase 4 (trading, portefeuille, risque)
+
+Décisions de l'utilisateur (ADR-012 D1 à D5) : pas de vente à découvert ni de levier, domaine prêt ; six devises de référence ; indices de référence S&P 500, Euro Stoxx 50, TUNINDEX ; ordre en attente si la place est fermée, ordre « jour » expiré à sa clôture ; écrans guidés. Sept tranches : C1 portefeuilles, C2 ordres et exécution, C3 positions et P&L, C4 stop-loss / take-profit / stop suiveur, C5 indicateurs de risque, C6 risque avant et après l'ordre, C7 historique et tableau de bord.
+
+### Fait — tranche C1 : portefeuilles (TRD-04, OBJ-04, UI-03)
+
+- **market-engine** : route interne `GET /internal/v1/instruments` (jeton de service, absente de l'OpenAPI public) ; le service reçoit désormais `INTERNAL_API_TOKEN` (docker-compose).
+- **core-api, module `market`** : catalogue gardé en cache, relu chaque minute (`CatalogueCache`, dernier catalogue servi si market-engine ne répond pas) ; taux de change lus dans le cache des cotations, directs, inverses ou croisés par le dollar, avec leur source et leur heure (`CurrencyCrossing`, F-TRD-01). Interfaces publiques `InstrumentCatalogue`, `ExchangeRates`, `LatestPrices` (ADR-012 D6).
+- **core-api, module `portfolio`** : migration `V11` (tables `portfolios` et `portfolio_transactions`, journal en ajout seul par déclencheur, six devises aussi pour le profil) ; jusqu'à 10 portefeuilles par utilisateur, capital de 100 à 10⁹, nom unique sans tenir compte des majuscules ; réinitialisation sous verrou, notée au journal et au journal d'audit ; portefeuille d'un autre = 404 ; section « portefeuilles » dans l'export des données personnelles (SEC-05). Montants aux décimales de leur devise : 0 pour le yen, 3 pour le dinar (ADR-012 D8, F-TRD-03).
+- **Glossaire** : rubrique « Trading » et 10 termes (`V12`, 100 termes) : portefeuille, capital initial, liquidités, valeur investie, valeur totale, gain depuis le début, réinitialisation, journal des mouvements, taux de change, taux croisé.
+- **Interface** : écrans « Mes portefeuilles » (cartes, phrase « À retenir », état vide qui guide) et « Mon portefeuille » (4 indicateurs avec bulles, journal triable et exportable en CSV, renommage, réinitialisation confirmée) ; profil : 6 devises ; saisie française des montants (« 50 000,500 »), décimales de la devise vérifiées avant l'envoi.
+- **Outillage** : `task api:export` met le glossaire exporté au format Prettier (il tenait sur une ligne et faisait échouer `task check`) ; aide `signInAsNewClient` des parcours réels (compte neuf confirmé par Mailpit : parcours rejouable sans limite de portefeuilles).
+- **Documents** : ADR-012 (D6 complété, D7 limites, D8 décimales), `docs/formules.md` (F-TRD-01 à 03), modèle de données, matrice (TRD-04, UI-03, OBJ-04 en cours), captures `docs/captures/phase-4/etape-c1-*.png`.
+- **Vérifié** : 337 tests core-api (dont `PortfolioApiIntegrationTest` 11, `CurrencyCrossingTest` 6, `ReferenceCurrencyTest` 2, `MarketEngineInstrumentSourceTest` 4 : succès, panne, format inattendu, moteur absent), 353 tests de l'interface, `task check` vert, parcours réels (49) dont `portfolios.spec.ts` (cas vide, euros, dinars au millime, réinitialisation, renommage, nom déjà pris), 84 tests d'interface seule (accessibilité WCAG 2.2 AA en sombre et en clair, affichage du bureau au petit mobile) ; console propre (seule la réponse 422 attendue).
+
+### Problèmes rencontrés et corrigés
+
+- Montants relus de la base à 8 décimales (« 50000.00000000 ») : le domaine les rend aux décimales de leur devise ; test d'intégration qui le reproduisait d'abord.
+- Écrire `\u00a0` dans un fichier par un script Python passé en heredoc produit un vrai espace insécable, refusé par ESLint (`no-irregular-whitespace`) : les échappements sont écrits caractère par caractère.
+
+### Prochaine étape
+
+Tranche C2 : ordres et exécution (`libs/execution-model`, `POST /internal/v1/executions/simulate`, ADR-002 D6-D7).
+
+---
+
 ## 28/10/2026 — Étape B : marchés plus riches et alignés sur l'heure réelle
 
 Demande de l'utilisateur : catalogue élargi sur plusieurs places, mode Réel différé par défaut avec plusieurs fournisseurs gratuits, heure de chaque cotation affichée honnêtement, actualités de 12 sources au moins. Quatre tranches : B1 (catalogue et calendriers), B2 (fournisseurs et délais), B3 (actualités), B4 (parcours « Marchés → fiche actif → actualités »).

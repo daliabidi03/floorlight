@@ -36,7 +36,9 @@ public enum AuditAction {
     INSTRUMENT_CREATED("Instrument ajouté"),
     INSTRUMENT_UPDATED("Instrument modifié"),
     INSTRUMENT_STATUS_CHANGED("Instrument archivé ou réactivé"),
-    DATA_SOURCE_UPDATED("Source de données modifiée");
+    DATA_SOURCE_UPDATED("Source de données modifiée"),
+    PORTFOLIO_OPENED("Portefeuille ouvert"),
+    PORTFOLIO_RESET("Portefeuille réinitialisé");
 
     private final String label;
 

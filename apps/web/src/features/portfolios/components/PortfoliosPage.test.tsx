@@ -1,0 +1,205 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import {
+  fakeAccount,
+  type FakeHandler,
+  sentJson,
+  sessionHandlers,
+  stubPlatform,
+  TRADER_PERMISSIONS,
+} from "@/test/fake-api";
+import { fakeJournalLine, fakePortfolio } from "@/test/fake-portfolios";
+import { jsonResponse, renderAppAt } from "@/test/render";
+
+const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
+const ANALYST = fakeAccount({ roles: ["ANALYST"], permissions: ["market:read"] });
+const LIST_ROUTE = "GET /api/v1/portfolios";
+
+function normalizeSpaces(text: string | null): string {
+  return (text ?? "").replace(/[\u00a0\u202f]/g, " ").replace(/\u2212/g, "-");
+}
+
+describe("Mes portefeuilles (TRD-04, UI-03)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("explique la liste vide et ouvre un premier portefeuille en dinars, puis affiche sa page", async () => {
+    const opened = fakePortfolio({
+      id: "aaaaaaaa-0000-0000-0000-000000000002",
+      name: "Bourse de Tunis",
+      referenceCurrency: "TND",
+      initialCapital: "50000.500",
+      cash: "50000.500",
+      investedValue: "0.000",
+      totalValue: "50000.500",
+      profitSinceStart: "0.000",
+    });
+    const open = vi.fn<FakeHandler>(() => jsonResponse(201, opened));
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      [LIST_ROUTE]: () => jsonResponse(200, []),
+      "POST /api/v1/portfolios": open,
+      [`GET /api/v1/portfolios/${opened.id}`]: () => jsonResponse(200, opened),
+      [`GET /api/v1/portfolios/${opened.id}/transactions`]: () =>
+        jsonResponse(200, [
+          fakeJournalLine({ currency: "TND", amount: "50000.500", cashAfter: "50000.500" }),
+        ]),
+    });
+    renderAppAt("/portfolios");
+    const user = userEvent.setup();
+
+    expect(await screen.findByText("Aucun portefeuille pour l'instant")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Ouvrir mon premier portefeuille" }));
+    const dialog = await screen.findByRole("dialog", { name: "Ouvrir un portefeuille" });
+    await user.type(within(dialog).getByLabelText("Nom"), "Bourse de Tunis");
+    await user.selectOptions(within(dialog).getByLabelText("Devise de référence"), "TND");
+    const capital = within(dialog).getByLabelText("Capital initial (TND)");
+    await user.clear(capital);
+    await user.type(capital, "50 000,500");
+    await user.click(within(dialog).getByRole("button", { name: "Ouvrir" }));
+
+    await waitFor(() => {
+      expect(open).toHaveBeenCalled();
+    });
+    expect(sentJson(open.mock.calls[0]?.[0])).toEqual({
+      name: "Bourse de Tunis",
+      referenceCurrency: "TND",
+      initialCapital: "50000.500",
+    });
+    expect(await screen.findByRole("heading", { name: "Bourse de Tunis" })).toBeInTheDocument();
+    const indicators = screen.getByRole("region", { name: "Indicateurs du portefeuille" });
+    expect(normalizeSpaces(indicators.textContent)).toContain("50 000,500 TND");
+    expect(normalizeSpaces(indicators.textContent)).toContain(
+      "tout le portefeuille est en liquidités",
+    );
+    const journal = await screen.findByRole("table", {
+      name: "Journal des mouvements de liquidités",
+    });
+    expect(normalizeSpaces(journal.textContent)).toContain("+50 000,500 TND");
+  });
+
+  it("refuse un capital hors bornes ou avec des décimales que la devise n'a pas", async () => {
+    const open = vi.fn<FakeHandler>(() => jsonResponse(201, fakePortfolio()));
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      [LIST_ROUTE]: () => jsonResponse(200, []),
+      "POST /api/v1/portfolios": open,
+    });
+    renderAppAt("/portfolios");
+    const user = userEvent.setup();
+
+    await user.click(
+      await screen.findByRole("button", { name: "Ouvrir mon premier portefeuille" }),
+    );
+    const dialog = await screen.findByRole("dialog", { name: "Ouvrir un portefeuille" });
+    await user.type(within(dialog).getByLabelText("Nom"), "Yens");
+    await user.selectOptions(within(dialog).getByLabelText("Devise de référence"), "JPY");
+    const capital = within(dialog).getByLabelText("Capital initial (JPY)");
+    await user.clear(capital);
+    await user.type(capital, "1000000,5");
+    await user.click(within(dialog).getByRole("button", { name: "Ouvrir" }));
+    expect(
+      await within(dialog).findByText(/sans décimale/, { selector: "[id$='-erreur']" }),
+    ).toBeInTheDocument();
+
+    await user.clear(capital);
+    await user.type(capital, "50");
+    await user.click(within(dialog).getByRole("button", { name: "Ouvrir" }));
+    expect(
+      normalizeSpaces(
+        (await within(dialog).findByText(/^De 100/, { selector: "[id$='-erreur']" })).textContent,
+      ),
+    ).toBe("De 100 JPY à 1 000 000 000 JPY.");
+    expect(open).not.toHaveBeenCalled();
+  });
+
+  it("affiche le refus du serveur : un nom déjà pris", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      [LIST_ROUTE]: () => jsonResponse(200, [fakePortfolio()]),
+      "POST /api/v1/portfolios": () =>
+        jsonResponse(422, {
+          status: 422,
+          code: "PORTFOLIO_NAME_TAKEN",
+          detail: "Vous avez déjà un portefeuille de ce nom.",
+        }),
+    });
+    renderAppAt("/portfolios");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Ouvrir un portefeuille" }));
+    const dialog = await screen.findByRole("dialog", { name: "Ouvrir un portefeuille" });
+    await user.type(within(dialog).getByLabelText("Nom"), "croissance");
+    await user.click(within(dialog).getByRole("button", { name: "Ouvrir" }));
+
+    expect(
+      await within(dialog).findByText("Vous avez déjà un portefeuille de ce nom."),
+    ).toBeInTheDocument();
+  });
+
+  it("liste chaque portefeuille dans sa devise, avec son gain signé et la phrase « À retenir »", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      [LIST_ROUTE]: () =>
+        jsonResponse(200, [
+          fakePortfolio({
+            cash: "40000.00",
+            investedValue: "61500.00",
+            totalValue: "101500.00",
+            profitSinceStart: "1500.00",
+          }),
+          fakePortfolio({
+            id: "aaaaaaaa-0000-0000-0000-000000000003",
+            name: "Yens",
+            referenceCurrency: "JPY",
+            initialCapital: "10000000",
+            cash: "10000000",
+            investedValue: "0",
+            totalValue: "10000000",
+            profitSinceStart: "0",
+          }),
+        ]),
+    });
+    renderAppAt("/portfolios");
+
+    const growth = await screen.findByRole("link", { name: "Croissance" });
+    const growthCard = normalizeSpaces(growth.closest("article")?.textContent ?? null);
+    expect(growthCard).toContain("101 500,00 USD");
+    expect(growthCard).toContain("+1 500,00 USD (+1,5 %)");
+    const yen = normalizeSpaces(
+      screen.getByRole("link", { name: "Yens" }).closest("article")?.textContent ?? null,
+    );
+    expect(yen).toContain("10 000 000 JPY");
+    expect(yen).not.toContain("10 000 000,00");
+    expect(
+      screen.getByText(/« Croissance » fait le meilleur parcours : \+1,5 %/),
+    ).toBeInTheDocument();
+  });
+
+  it("explique une panne et propose de réessayer", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      [LIST_ROUTE]: () =>
+        jsonResponse(503, {
+          status: 503,
+          code: "SERVICE_UNAVAILABLE",
+          detail: "Le service est momentanément indisponible.",
+        }),
+    });
+    renderAppAt("/portfolios");
+
+    const alert = await screen.findByRole("alert");
+    expect(within(alert).getByText("Impossible d'afficher vos portefeuilles")).toBeInTheDocument();
+    expect(within(alert).getByRole("button", { name: "Réessayer" })).toBeInTheDocument();
+  });
+
+  it("n'ouvre pas l'écran à un rôle sans portefeuille", async () => {
+    stubPlatform({ ...sessionHandlers(ANALYST) });
+    renderAppAt("/portfolios");
+
+    expect(await screen.findByText(/Accès réservé|n'avez pas accès/)).toBeInTheDocument();
+  });
+});

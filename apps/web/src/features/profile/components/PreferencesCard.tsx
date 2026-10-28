@@ -1,12 +1,12 @@
+import { currencyOptionLabel, REFERENCE_CURRENCIES } from "@/shared/i18n/currencies";
 import { type ReferenceCurrency, usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Card } from "@/shared/ui/Card";
 import { SelectField } from "@/shared/ui/SelectField";
 
-const CURRENCIES: { value: ReferenceCurrency; label: string }[] = [
-  { value: "USD", label: "Dollar américain (USD)" },
-  { value: "EUR", label: "Euro (EUR)" },
-  { value: "TND", label: "Dinar tunisien (TND)" },
-];
+const CURRENCIES = REFERENCE_CURRENCIES.map((currency) => ({
+  value: currency,
+  label: currencyOptionLabel(currency),
+}));
 
 /** Fuseaux proposés : tous ceux du navigateur, ou une liste courte s'il ne sait pas les donner. */
 function timezones(current: string): string[] {

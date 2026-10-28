@@ -159,11 +159,10 @@ erDiagram
 
 | Entité | Module | Rôle | Exigences |
 |---|---|---|---|
-| `portfolios` | portfolio | portefeuille virtuel : devise de référence, capital initial, usage (personnel, concours, stratégie) | TRD-04, UI-03 |
-| `cash_balances` | portfolio | liquidités disponibles et réservées par devise | TRD-04, SEC-04 |
+| `portfolios` ✅ | portfolio | portefeuille virtuel : nom unique par utilisateur (majuscules comprises), devise de référence parmi 6, capital initial, **liquidités dans la devise de référence** (jamais négatives, ADR-012 D1, D7) | TRD-04, UI-03 |
 | `positions` | portfolio | positions ouvertes et fermées, prix moyen, P&L réalisé, stop-loss, take-profit, stop suiveur | UI-04, RSK-03 |
-| `transactions` | portfolio | grand livre en ajout seul (achat, vente, frais, conversion, réinitialisation) | TRD-03, TRD-05, SEC-04 |
-| `fx_conversions` | portfolio | chaque conversion avec taux, source et horodatage | TRD-04, CLAUDE.md §9 |
+| `portfolio_transactions` ✅ | portfolio | journal des mouvements de liquidités en **ajout seul** (déclencheur PostgreSQL) : capital initial, réinitialisation, achat, vente, frais ; montant signé et liquidités après, dans la devise du portefeuille | TRD-03, TRD-05, SEC-04 |
+| `fx_conversions` | portfolio | chaque conversion avec taux, paires, source et horodatage (tranche C2) | TRD-04, CLAUDE.md §9 |
 | `portfolio_valuations` | portfolio | valeur quotidienne pour la courbe de performance | UI-05 |
 | `orders` | trading | ordre, type, validité, statut, clé d'idempotence | TRD-01, SEC-04 |
 | `executions` | trading | chaque exécution : prix, quantité, frais, slippage, version du modèle d'exécution | TRD-02 |
@@ -173,36 +172,27 @@ erDiagram
 
 ```mermaid
 erDiagram
-    portfolios ||--|{ cash_balances : "détient"
     portfolios ||--o{ positions : "contient"
     portfolios ||--o{ orders : "reçoit"
-    portfolios ||--o{ transactions : "enregistre"
+    portfolios ||--o{ portfolio_transactions : "enregistre"
     portfolios ||--o{ fx_conversions : "convertit"
     portfolios ||--o{ portfolio_valuations : "valorisé par"
     portfolios ||--o{ risk_limits : "encadré par"
     portfolios ||--o{ pre_trade_checks : "évalué par"
     portfolios ||--o{ risk_alerts : "alerte"
     orders ||--o{ executions : "exécuté en"
-    executions ||--o{ transactions : "génère"
-    fx_conversions ||--|| transactions : "tracée par"
+    executions ||--o{ portfolio_transactions : "génère"
+    fx_conversions ||--|| portfolio_transactions : "tracée par"
 
     portfolios {
         uuid id PK
-        uuid user_id FK
-        text name
-        text purpose "PERSONAL, COMPETITION, STRATEGY"
-        uuid competition_id FK "nul sauf concours"
-        text reference_currency
-        numeric initial_capital "19,4"
-        text status "ACTIVE ou ARCHIVED"
-        int version "verrou optimiste"
-        timestamptz reset_at
-    }
-    cash_balances {
-        uuid portfolio_id PK, FK
-        text currency PK
-        numeric available "19,4"
-        numeric reserved "19,4 pour ordres en attente"
+        uuid owner_id FK "users"
+        text name "1 à 60 caractères, unique par utilisateur sur lower(name)"
+        text reference_currency "USD, EUR, GBP, JPY, CHF, TND"
+        numeric initial_capital "24,8 ; de 100 à 1 000 000 000"
+        numeric cash "24,8 ; >= 0, aux décimales de la devise (F-TRD-03)"
+        timestamptz created_at
+        timestamptz reset_at "nul sans réinitialisation"
     }
     positions {
         uuid id PK
@@ -248,14 +238,19 @@ erDiagram
         text execution_model_version
         timestamptz executed_at
     }
-    transactions {
+    portfolio_transactions {
         uuid id PK
         uuid portfolio_id FK
-        uuid execution_id FK "nul si dépôt ou conversion"
-        text type "DEPOSIT, BUY, SELL, FEE, FX_CONVERSION, RESET"
-        numeric amount "19,4 signé"
-        text currency
-        numeric balance_after
+        bigint sequence "ordre d'écriture (identité)"
+        text kind "INITIAL_CAPITAL, RESET, BUY, SELL, FEE"
+        text currency "devise du portefeuille"
+        numeric amount "24,8 signé : + entrée, - sortie"
+        numeric cash_after "24,8 ; >= 0"
+        text symbol "nul sans instrument"
+        numeric quantity "nul sans instrument"
+        numeric price "24,10 ; dans la devise de cotation"
+        text price_currency
+        text description
         timestamptz occurred_at
     }
     fx_conversions {

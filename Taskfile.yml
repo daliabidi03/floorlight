@@ -166,6 +166,8 @@ tasks:
       # Glossaire central (EXT-08) : données des bulles « C'est quoi ? » pour les tests de l'interface
       - docker compose exec -T core-api curl -fsS http://localhost:8081/api/v1/glossary -o /tmp/glossary.json
       - docker compose cp core-api:/tmp/glossary.json {{.WEB_DIR}}/src/test/fixtures/glossary.json
+      # Le JSON exporté tient sur une ligne : mis au format du dépôt, pour un diff lisible
+      - cd {{.WEB_DIR}} && npx prettier --write --log-level warn src/test/fixtures/glossary.json
       - task: api:generate
 
   api:generate:

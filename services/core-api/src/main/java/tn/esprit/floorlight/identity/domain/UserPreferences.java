@@ -30,9 +30,13 @@ public class UserPreferences {
         LIGHT
     }
 
+    /** Les six devises de référence des portefeuilles (ADR-012 D2) : celle du profil est proposée par défaut. */
     public enum ReferenceCurrency {
         USD,
         EUR,
+        GBP,
+        JPY,
+        CHF,
         TND
     }
 

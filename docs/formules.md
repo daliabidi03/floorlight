@@ -89,6 +89,9 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ANA-11 | Rendement actuariel d'une obligation | ANA-02 | `bond_pricing.py::yield_to_maturity` | `test_bond_pricing.py::TestYieldToMaturity` | ✅ |
 | F-MAC-01 | Indicateur macroéconomique : taux décimal et écart avec le chiffre précédent | UI-06, ANA-02 | `macro.py::rate_from_percent`, `MacroReading.change` ; interface `macro.ts::formatPointChange`, `macroTrend` | `test_macro.py`, `macro.test.ts` | ✅ |
 | F-MAC-02 | Écart de taux entre deux zones (taux directeur, inflation) | ANA-02 | `fundamentals_service.py::_differential` ; interface `fundamentals.ts::currencyTakeaway` | `test_fundamentals_integration.py::test_a_currency_pair_compares_the_two_zones`, `fundamentals.test.ts` | ✅ |
+| F-TRD-01 | Taux de change : paire directe, inverse ou croisée par le dollar | TRD-04 | `core-api market/domain/CurrencyCrossing.java#rate` | `CurrencyCrossingTest` | ✅ |
+| F-TRD-02 | Valeur totale et gain depuis le début | TRD-04, UI-03 | `core-api portfolio/application/PortfolioSummary.java` ; interface `performance.ts::profitRatio`, `cashShare` | `PortfolioApiIntegrationTest`, `PortfolioPage.test.tsx` | ✅ |
+| F-TRD-03 | Arrondi d'un montant aux décimales de sa devise | TRD-04 | `core-api portfolio/domain/ReferenceCurrency.java#round` ; interface `currencies.ts::MINOR_UNITS` | `ReferenceCurrencyTest`, `PortfolioApiIntegrationTest#amountsKeepTheDecimalsOfTheirCurrency` | ✅ |
 
 ---
 
@@ -481,7 +484,45 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
 
 ## Trading (F-TRD)
 
-*Prévu en Phase 4 : modèle d'exécution (spread, frais, slippage, exécution partielle), prix moyen pondéré, P&L réalisé et latent, conversion de devises.*
+### F-TRD-01 — Taux de change : paire directe, inverse ou croisée par le dollar
+
+- **Exigences :** TRD-04 (conversions de devises tracées), ADR-012 D2.
+- **Définition :** le prix d'une paire $B/Q$ du catalogue (symbole `BQ`, ex. `EURUSD`) vaut le nombre d'unités de $Q$ pour 1 unité de $B$. Le taux $x_{A \to C}$ (unités de $C$ pour 1 unité de $A$) est cherché dans cet ordre :
+
+  $$ x_{A \to A} = 1, \qquad x_{A \to C} = P_{AC}, \qquad x_{A \to C} = \frac{1}{P_{CA}}, \qquad x_{A \to C} = x_{A \to \mathrm{USD}} \times x_{\mathrm{USD} \to C} $$
+
+  10 décimales, arrondi au plus proche pair (`HALF_EVEN`). Un taux croisé garde la source **la moins fiable** de ses deux paires (un taux simulé reste « Simulé ») et l'heure de la **plus ancienne** des deux cotations.
+- **Hypothèses et limites :** pas d'écart acheteur / vendeur sur le change dans cette tranche (le modèle d'exécution de la tranche C2 l'ajoute) ; toutes les devises du catalogue ont une paire face au dollar ; sans cotation reçue, le taux est inconnu et la conversion est refusée.
+- **Source :** convention de cotation des paires du marché des changes (devise de base / devise de cotation, codes ISO 4217) ; le taux croisé par une devise commune, le dollar, est la pratique de place pour deux devises peu échangées entre elles.
+- **Exemple calculé à la main :** EUR/USD = 1,113 et USD/TND = 2,9997. USD → EUR $= 1 / 1{,}113 = $ **0,898 472 596 6** ; EUR → TND (sans paire directe) $= 1{,}113 \times 2{,}9997 = $ **3,338 666 1**, daté de la cotation la plus ancienne ; EUR → JPY avec USD/JPY = 157,888 simulé : $1{,}113 \times 157{,}888 = $ **175,729 344**, étiqueté « Simulé ».
+- **Implémentation :** `core-api market/domain/CurrencyCrossing.java#rate` ; `market/application/QuoteExchangeRates.java` (taux lus dans le cache des cotations)
+- **Test :** `CurrencyCrossingTest` (même devise, directe, inverse, croisée, simulée, inconnue)
+
+### F-TRD-02 — Valeur totale et gain depuis le début
+
+- **Exigences :** TRD-04, UI-03.
+- **Définition :** en devise de référence,
+
+  $$ V = L + I, \qquad G = V - K, \qquad g = \frac{G}{K} $$
+
+  avec $L$ les liquidités, $I$ la valeur investie (positions au dernier cours, converties par F-TRD-01 ; nulle tant qu'aucune position n'est ouverte, tranche C3), $K$ le capital initial, $G$ le gain depuis le début (réalisé + latent, frais déduits) et $g$ ce gain en part du capital (un `simpleReturn`). Après une réinitialisation, $L = K$ et $I = 0$ : $G$ repart de zéro.
+- **Hypothèses et limites :** pas d'apport ni de retrait d'argent en cours de route : $g$ est donc aussi le rendement depuis l'ouverture. Les rendements sur période et la comparaison à un indice (UI-05) viendront avec la courbe de valeur.
+- **Source :** CFA Institute, *Global Investment Performance Standards* (GIPS), 2020 — rendement simple d'un portefeuille sans flux externe.
+- **Exemple calculé à la main :** $L = 40\,000$ USD, $I = 61\,500$ USD, $K = 100\,000$ USD : $V = $ **101 500 USD**, $G = $ **+1 500 USD**, $g = $ **+1,5 %**. Portefeuille tombé à 82 000 USD : $G = $ **−18 000 USD**, $g = $ **−18,0 %**.
+- **Implémentation :** `core-api portfolio/application/PortfolioSummary.java` ; interface `features/portfolios/utils/performance.ts::profitRatio`, `cashShare`
+- **Test :** `PortfolioApiIntegrationTest` (capital, liquidités, valeur totale, gain nul à l'ouverture) ; `PortfoliosPage.test.tsx` (+1 500,00 USD, +1,5 %), `PortfolioPage.test.tsx` (−18 000,00 USD, −18,0 %)
+
+### F-TRD-03 — Arrondi d'un montant aux décimales de sa devise
+
+- **Exigences :** TRD-04 ; CLAUDE.md §9 (argent en `BigDecimal`, `HALF_EVEN`).
+- **Définition :** un montant en devise $D$ est arrondi à $d(D)$ décimales, celles de la norme ISO 4217 : $d = 0$ pour le yen (JPY), $d = 3$ pour le dinar tunisien (TND, le millime), $d = 2$ pour USD, EUR, GBP et CHF. Arrondi au plus proche ; à égalité, vers le chiffre pair (arrondi « du banquier »), qui n'introduit pas de biais sur une longue suite d'opérations.
+- **Hypothèses et limites :** la base garde 8 décimales (`NUMERIC(24, 8)`) ; le montant est arrondi à chaque écriture et relu aux décimales de sa devise.
+- **Source :** ISO 4217:2015, colonne « minor unit » ; IEEE 754-2019, §4.3.1 (*roundTiesToEven*).
+- **Exemple calculé à la main :** 2 500,505 USD → **2 500,50** (0 est pair) ; 2 500,515 USD → **2 500,52** ; 1 000 000,5 JPY → **1 000 000** ; 1 000 001,5 JPY → **1 000 002** ; 9,7505 TND → **9,750**.
+- **Implémentation :** `core-api portfolio/domain/ReferenceCurrency.java#round`, `#minorUnits` ; interface `shared/i18n/currencies.ts::MINOR_UNITS`, `formatAmount`
+- **Test :** `ReferenceCurrencyTest` ; `PortfolioApiIntegrationTest#amountsKeepTheDecimalsOfTheirCurrency`
+
+*Prévu dans la suite de la Phase 4 : modèle d'exécution (spread, frais, slippage, exécution partielle), prix moyen pondéré, P&L réalisé et latent.*
 
 ## Risque (F-RSK)
 

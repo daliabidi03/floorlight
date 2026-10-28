@@ -23,6 +23,10 @@ const BUILT_SCREENS: Record<string, ScreenLoader> = {
   "/markets": async () => (await import("@/features/markets/components/MarketsPage")).MarketsPage,
   "/markets/:symbol": async () =>
     (await import("@/features/markets/components/InstrumentPage")).InstrumentPage,
+  "/portfolios": async () =>
+    (await import("@/features/portfolios/components/PortfoliosPage")).PortfoliosPage,
+  "/portfolios/:portfolioId": async () =>
+    (await import("@/features/portfolios/components/PortfolioPage")).PortfolioPage,
   "/admin/supervision": async () =>
     (await import("@/features/admin/components/SupervisionPage")).SupervisionPage,
   "/admin/users": async () => (await import("@/features/admin/components/UsersPage")).UsersPage,

@@ -1,0 +1,132 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+
+import { INTERFACE_PORTFOLIO_ID } from "./interface-portfolios";
+import { THEME_VARIANTS, usePreferences } from "./preferences";
+import {
+  collectConsoleProblems,
+  INTERFACE_STRUCTURE_ONLY,
+  isAgainstRunningStack,
+  openAdminSession,
+  signInAsNewClient,
+} from "./session";
+
+const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
+
+async function expectNoAccessibilityViolation(page: Page) {
+  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  expect(results.violations).toEqual([]);
+}
+
+test.describe("écrans des portefeuilles (interface seule)", () => {
+  test.skip(isAgainstRunningStack, INTERFACE_STRUCTURE_ONLY);
+
+  for (const variant of THEME_VARIANTS) {
+    test(`la liste et un portefeuille respectent WCAG 2.2 AA en thème ${variant.name}`, async ({
+      page,
+    }) => {
+      await usePreferences(page, variant);
+      await openAdminSession(page);
+
+      await page.goto("/portfolios");
+      await expect(page.getByRole("link", { name: "Croissance" })).toBeVisible();
+      await expectNoAccessibilityViolation(page);
+
+      await page.goto(`/portfolios/${INTERFACE_PORTFOLIO_ID}`);
+      await expect(
+        page.getByRole("table", { name: "Journal des mouvements de liquidités" }),
+      ).toBeVisible();
+      await expectNoAccessibilityViolation(page);
+    });
+  }
+});
+
+/**
+ * Tranche C1 de la Phase 4 sur la plateforme réelle (TRD-04, OBJ-04, UI-03) : un client neuf
+ * ouvre des portefeuilles dans deux devises, voit leur journal, les renomme et en réinitialise un.
+ */
+test.describe("portefeuilles sur la plateforme démarrée", () => {
+  test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
+
+  test("un nouveau client ouvre, renomme et réinitialise ses portefeuilles", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signInAsNewClient(page, "ptf");
+
+    // Cas vide : aucun portefeuille, l'écran explique et propose d'en ouvrir un
+    await page
+      .getByRole("navigation", { name: "Navigation principale" })
+      .getByRole("link", { name: "Portefeuilles" })
+      .click();
+    await expect(page.getByRole("heading", { level: 1, name: "Mes portefeuilles" })).toBeVisible();
+    await expect(page.getByText("Aucun portefeuille pour l'instant")).toBeVisible();
+    await expectNoAccessibilityViolation(page);
+    await page.screenshot({ path: testInfo.outputPath("portefeuilles-vide.png"), fullPage: true });
+
+    // Cas nominal : un portefeuille en euros, ouvert sur sa page
+    await page.getByRole("button", { name: "Ouvrir mon premier portefeuille" }).click();
+    let dialog = page.getByRole("dialog", { name: "Ouvrir un portefeuille" });
+    await dialog.getByLabel("Nom").fill("Actions européennes");
+    await dialog.getByLabel("Devise de référence", { exact: true }).selectOption("EUR");
+    await dialog.getByLabel("Capital initial (EUR)", { exact: true }).fill("25 000");
+    await dialog.getByRole("button", { name: "Ouvrir" }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "Actions européennes" }),
+    ).toBeVisible();
+    const indicators = page.getByRole("region", { name: "Indicateurs du portefeuille" });
+    await expect(indicators).toContainText(/25\s000,00\sEUR/);
+    await expect(indicators).toContainText("tout le portefeuille est en liquidités");
+    const journal = page.getByRole("table", { name: "Journal des mouvements de liquidités" });
+    await expect(journal).toContainText("Capital initial");
+    await expect(journal).toContainText(/\+25\s000,00\sEUR/);
+    await expectNoAccessibilityViolation(page);
+    await page.screenshot({ path: testInfo.outputPath("portefeuille.png"), fullPage: true });
+
+    // Un deuxième portefeuille, en dinars : 3 décimales, le millime
+    await page.getByRole("link", { name: "Tous mes portefeuilles" }).click();
+    await page.getByRole("button", { name: "Ouvrir un portefeuille" }).click();
+    dialog = page.getByRole("dialog", { name: "Ouvrir un portefeuille" });
+    await dialog.getByLabel("Nom").fill("Bourse de Tunis");
+    await dialog.getByLabel("Devise de référence", { exact: true }).selectOption("TND");
+    await dialog.getByLabel("Capital initial (TND)", { exact: true }).fill("50000,500");
+    await dialog.getByRole("button", { name: "Ouvrir" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Bourse de Tunis" })).toBeVisible();
+    await expect(indicators).toContainText(/50\s000,500\sTND/);
+
+    // Réinitialisation, après confirmation : le journal la garde
+    await page.getByRole("button", { name: "Réinitialiser" }).click();
+    dialog = page.getByRole("dialog", { name: "Réinitialiser « Bourse de Tunis » ?" });
+    await expect(dialog).toContainText(/repart de 50\s000,500\sTND/);
+    await dialog.getByRole("button", { name: "Oui, réinitialiser" }).click();
+    await expect(journal.getByRole("row")).toHaveCount(3);
+    await expect(journal).toContainText("Réinitialisation");
+    await expect(page.getByText(/réinitialisé le/)).toBeVisible();
+
+    // Renommage, puis la liste : deux portefeuilles, chacun dans sa devise
+    await page.getByRole("button", { name: "Renommer" }).click();
+    dialog = page.getByRole("dialog", { name: "Renommer le portefeuille" });
+    await dialog.getByLabel("Nouveau nom").fill("Tunisie");
+    await dialog.getByRole("button", { name: "Enregistrer" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Tunisie" })).toBeVisible();
+    await page.getByRole("link", { name: "Tous mes portefeuilles" }).click();
+    await expect(page.getByRole("link", { name: "Actions européennes" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Tunisie" })).toBeVisible();
+    await expect(page.getByText("tout est encore en liquidités")).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("portefeuilles.png"), fullPage: true });
+
+    expect(consoleProblems).toEqual([]);
+
+    // Cas d'erreur : un nom déjà pris (majuscules comprises) est refusé et expliqué. Le
+    // navigateur journalise lui-même la réponse 422 : c'est la seule ligne admise.
+    await page.getByRole("button", { name: "Ouvrir un portefeuille" }).click();
+    dialog = page.getByRole("dialog", { name: "Ouvrir un portefeuille" });
+    await dialog.getByLabel("Nom").fill("actions EUROPÉENNES");
+    await dialog.getByRole("button", { name: "Ouvrir" }).click();
+    await expect(dialog.getByText("Vous avez déjà un portefeuille de ce nom.")).toBeVisible();
+    await page.screenshot({ path: testInfo.outputPath("portefeuille-nom-pris.png") });
+    expect(consoleProblems).toEqual([
+      "error : Failed to load resource: the server responded with a status of 422 ()",
+    ]);
+  });
+});

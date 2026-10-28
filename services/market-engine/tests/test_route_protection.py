@@ -42,3 +42,44 @@ def test_every_other_api_route_requires_a_token(app: FastAPI, client: TestClient
     for method, path in protected:
         response = client.request(method, PATH_PARAMETER.sub("1", path))
         assert response.status_code == 401, f"{method} {path} répond sans jeton d'accès"
+
+
+INTERNAL_PREFIX = "/internal/v1"
+SERVICE_TOKEN = "jeton-de-service-des-tests"  # noqa: S105 : jeton jetable des tests
+
+
+def internal_routes(app: FastAPI) -> list[tuple[str, str]]:
+    found: list[tuple[str, str]] = []
+    for route in iter_route_contexts(app.routes):
+        path = route.path or ""
+        if path.startswith(INTERNAL_PREFIX):
+            found.extend((method, path) for method in sorted(route.methods or {"GET"}))
+    return found
+
+
+def test_every_internal_route_requires_the_service_token(app: FastAPI) -> None:
+    app.state.settings = app.state.settings.model_copy(update={"internal_api_token": SERVICE_TOKEN})
+    client = TestClient(app)
+    routes = internal_routes(app)
+
+    assert routes, "au moins une route interne est attendue"
+    for method, path in routes:
+        url = PATH_PARAMETER.sub("1", path)
+        without = client.request(method, url)
+        # Un jeton d'accès d'utilisateur n'ouvre pas les routes internes
+        wrong = client.request(method, url, headers={"Authorization": "Bearer autre-chose"})
+        assert (without.status_code, wrong.status_code) == (401, 401), f"{method} {path}"
+        assert without.json()["code"] == "SERVICE_TOKEN_INVALID"
+
+
+def test_without_a_configured_service_token_internal_calls_are_refused(app: FastAPI) -> None:
+    app.state.settings = app.state.settings.model_copy(update={"internal_api_token": None})
+    client = TestClient(app)
+
+    response = client.get(f"{INTERNAL_PREFIX}/instruments", headers={"Authorization": "Bearer x"})
+
+    assert (response.status_code, response.json()["code"]) == (503, "SERVICE_TOKEN_NOT_CONFIGURED")
+
+
+def test_internal_routes_stay_out_of_the_public_contract(app: FastAPI) -> None:
+    assert not [path for path in app.openapi()["paths"] if path.startswith(INTERNAL_PREFIX)]
