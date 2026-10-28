@@ -1,8 +1,8 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ANONYMOUS_HANDLERS, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
-import { marketHandlers } from "@/test/fake-market";
+import { marketHandlers, quoteHandlers } from "@/test/fake-market";
 import { renderAppAt } from "@/test/render";
 
 import { ALL_SCREENS, AUTHENTICATION_SCREENS, NAVIGATION } from "./navigation";
@@ -21,7 +21,19 @@ describe("navigation de l'application", () => {
     renderAppAt("/");
 
     expect(screen.getByRole("heading", { level: 1, name: "Floorlight" })).toBeInTheDocument();
-    expect(screen.getByRole("note")).toHaveTextContent("aucun conseil en investissement");
+    // Avant la connexion, le mode du moteur n'est pas connu : rien n'est promis
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "Prix réels de sources publiques ou simulés, toujours signalés · argent virtuel · aucun conseil en investissement",
+    );
+  });
+
+  it("dit dans le bandeau que les prix sont simulés en mode Simulé", async () => {
+    stubPlatform({ ...sessionHandlers(fakeAccount()), ...marketHandlers(), ...quoteHandlers() });
+    renderAppAt("/dashboard");
+
+    await waitFor(() => {
+      expect(screen.getByRole("note")).toHaveTextContent(/^Prix simulés par le moteur de marché/);
+    });
   });
 
   it.each(
@@ -37,7 +49,9 @@ describe("navigation de l'application", () => {
       await screen.findByRole("heading", { level: 1, name: expected.title }),
     ).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Navigation principale" })).toBeInTheDocument();
-    expect(screen.getByRole("note")).toHaveTextContent("Simulateur éducatif");
+    expect(screen.getByRole("note")).toHaveTextContent(
+      "argent virtuel · aucun conseil en investissement",
+    );
   });
 
   it("ouvre la fiche d'un actif depuis son symbole", async () => {

@@ -1,0 +1,36 @@
+import { fallbackExplanation } from "@/features/markets/utils/real-delayed";
+import type { MarketStatusResponse } from "@/shared/lib/api/generated/market-engine";
+
+/** Fin du bandeau, la même dans tous les modes (NFR-10). */
+export const DISCLAIMER_TAIL = "argent virtuel · aucun conseil en investissement";
+
+/** Avant la connexion, ou sans accès aux marchés : le mode n'est pas connu, rien n'est promis. */
+const UNKNOWN_MODE = "Prix réels de sources publiques ou simulés, toujours signalés";
+
+/**
+ * D'où viennent les prix affichés, selon le mode du moteur de marché (règle d'or 6 : jamais un prix
+ * simulé présenté comme réel). Décision du 28/10/2026 : le bandeau dit la vérité du mode actif.
+ */
+function pricesDescription(status: MarketStatusResponse | null): string {
+  if (status === null) {
+    return UNKNOWN_MODE;
+  }
+  if (!status.isFeedRunning) {
+    return "Prix figés : le moteur de marché ne publie plus, derniers prix connus affichés";
+  }
+  if (status.mode === "HISTORICAL_REPLAY") {
+    return "Prix historiques rejoués";
+  }
+  if (status.mode === "SIMULATED") {
+    return "Prix simulés par le moteur de marché";
+  }
+  if (fallbackExplanation(status.realDelayed, "UTC") !== null) {
+    return "Prix simulés : les sources réelles ne répondent pas, repli signalé en haut de l'écran";
+  }
+  return "Prix réels de sources publiques, en direct ou différés selon la source ; instruments sans source réelle simulés et signalés";
+}
+
+/** Texte complet du bandeau toujours visible (NFR-10). */
+export function disclaimerText(status: MarketStatusResponse | null): string {
+  return `${pricesDescription(status)} · ${DISCLAIMER_TAIL}`;
+}

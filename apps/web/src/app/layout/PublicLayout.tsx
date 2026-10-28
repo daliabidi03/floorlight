@@ -60,7 +60,7 @@ export function PublicLayout() {
       >
         Aller au contenu
       </a>
-      <DisclaimerBanner />
+      <DisclaimerBanner status={null} />
       <header className="border-b border-border bg-surface-1">
         <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 md:px-6">
           <NavLink to="/" className="flex items-center gap-3 font-display text-lg font-semibold">

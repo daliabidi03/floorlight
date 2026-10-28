@@ -4,7 +4,7 @@
 
 Projet Intégré ESPRIT · option Fintech · 2026-2027.
 
-> Simulateur éducatif — aucun conseil en investissement. Toutes les opérations sont virtuelles.
+> Prix réels de sources publiques ou simulés, toujours signalés · argent virtuel · aucun conseil en investissement.
 
 ---
 

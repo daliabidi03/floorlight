@@ -92,6 +92,12 @@ Décisions de l'utilisateur (ADR-012 D1 à D5) : pas de vente à découvert ni d
 - Parcours réel « trading » encore instable : 56 requêtes en moins d'une seconde (trois rechargements complets de la page) dépassaient le quota du gateway (429), et les messages en bas à droite cachaient le bouton « Annuler » de la liste. Le parcours fait maintenant comme un utilisateur : navigation dans l'application (36 requêtes) et messages fermés une fois lus ; quota et délais inchangés.
 - Coupure réseau pendant les vérifications (18:45) : `task check` a échoué sur un test du gateway (adresse inconnue résolue en 5 s par le routeur local, au lieu d'une réponse immédiate) et `task up` sur le téléchargement d'une image Docker (« TLS handshake timeout »). Rien à corriger dans le code : relancés une fois le réseau revenu, tous verts.
 
+### Fait — bandeau d'avertissement selon le mode (NFR-10)
+
+- Demande de l'utilisateur (reprise du 28/10/2026) : un bandeau honnête et rassurant. Le texte proposé (« Prix réels issus de sources officielles et publiques… ») aurait été faux aujourd'hui (cotations Yahoo, obligations simulées, modes Simulé et Rejeu) ; décision de l'utilisateur : le bandeau dit la vérité du mode actif. Réel différé : « Prix réels de sources publiques, en direct ou différés selon la source ; instruments sans source réelle simulés et signalés » ; Simulé, repli, fil arrêté, Rejeu : dits comme tels ; avant la connexion : « Prix réels de sources publiques ou simulés, toujours signalés » ; toujours suivi de « argent virtuel · aucun conseil en investissement ». Suit le mode en direct (WebSocket), comme le badge de la barre du haut.
+- **Documents** : `docs/01` (NFR-10 et son critère d'acceptation, avec le texte prévu une fois les sources officielles branchées), matrice, README.
+- **Vérifié** : `disclaimer.test.ts` (six cas), `routes.test.tsx` (bandeau sur chaque écran, mode Simulé), parcours `navigation.spec.ts` (page d'accueil, et une fois connecté sur la plateforme réelle).
+
 ### Prochaine étape
 
 Tranche C6 : risque avant et après l'ordre (RSK-01, RSK-04) : limites d'exposition configurables, score de diversification avec alertes et suggestions (RSK-03), feu de risque, vue « avant / après », alertes.
