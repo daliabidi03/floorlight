@@ -22,6 +22,7 @@ from app.services.indicator_service import IndicatorService
 from app.services.macro_repository import MacroRepository
 from app.services.macro_service import MacroService
 from app.services.market_status_service import MarketStatusService
+from app.services.reference_repository import ReferenceRepository
 from app.services.simulation_repository import SimulationRepository
 
 
@@ -106,6 +107,7 @@ def get_macro_service(engine: Annotated[Engine, Depends(get_database_engine)]) -
 def get_fundamentals_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
     redis: Annotated[Redis, Depends(get_redis)],
+    market_time: Annotated[Callable[[], datetime], Depends(get_market_clock)],
 ) -> FundamentalsService:
     return FundamentalsService(
         CatalogueRepository(engine),
@@ -113,6 +115,8 @@ def get_fundamentals_service(
         MacroRepository(engine),
         DataSourceRepository(engine),
         RedisLatestQuotes(redis),
+        ReferenceRepository(engine),
+        market_time,
     )
 
 

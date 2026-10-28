@@ -1,37 +1,60 @@
-import type { InstrumentDetail } from "@/shared/lib/api/generated/market-engine";
+import type { AssetClass, InstrumentDetail } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Card } from "@/shared/ui/Card";
-import { DataBadge } from "@/shared/ui/DataBadge";
+import { DataBadge, type DataKind } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useInstrumentFundamentals } from "../hooks/useInstrumentFundamentals";
+import { BondFundamentals } from "./BondFundamentals";
+import { CommodityFundamentals } from "./CommodityFundamentals";
 import { CurrencyFundamentals } from "./CurrencyFundamentals";
 import { EquityFundamentals } from "./EquityFundamentals";
 import { SourcesLine } from "./SourcesLine";
 
-const DESCRIPTIONS = {
+const DESCRIPTIONS: Record<AssetClass, string> = {
   EQUITY:
     "Comptes du dernier exercice publié par la société, et ratios au cours du moment. Montants dans la devise des comptes.",
   FOREX:
     "Ce qui fait bouger une paire de devises à long terme : le taux directeur et l'inflation de chaque zone.",
-} as const;
+  BOND: "Ce que rapporte l'obligation au prix du moment, et ce que les agences pensent de son émetteur.",
+  COMMODITY:
+    "Ce qui fait monter ou baisser le prix : l'offre, la demande, les stocks, et les publications à suivre.",
+};
+
+const BADGES: Record<AssetClass, DataKind> = {
+  EQUITY: "reported",
+  FOREX: "official",
+  BOND: "official",
+  COMMODITY: "editorial",
+};
+
+const EMPTY_TITLES: Record<AssetClass, string> = {
+  EQUITY: "Aucun compte annuel enregistré",
+  FOREX: "Aucun indicateur enregistré",
+  BOND: "Aucune donnée pour cette obligation",
+  COMMODITY: "Aucun facteur enregistré",
+};
 
 /** Fiche fondamentale de la fiche actif (ANA-02) : sa section dépend de la classe d'actif. */
 export function InstrumentFundamentalsCard({ instrument }: { instrument: InstrumentDetail }) {
   const { fundamentals, isLoading, error, retry } = useInstrumentFundamentals(instrument.symbol);
   const timezone = usePreferencesStore((state) => state.timezone);
-  const isEquity = instrument.assetClass === "EQUITY";
+  const assetClass = instrument.assetClass;
   const problem = error === null ? null : toProblem(error);
   const isEmpty =
-    fundamentals !== null && fundamentals.equity === null && fundamentals.currencyPair === null;
+    fundamentals !== null &&
+    fundamentals.equity === null &&
+    fundamentals.currencyPair === null &&
+    fundamentals.bond === null &&
+    fundamentals.commodity === null;
   return (
     <Card
       title="Analyse fondamentale"
-      description={isEquity ? DESCRIPTIONS.EQUITY : DESCRIPTIONS.FOREX}
-      actions={<DataBadge kind={isEquity ? "reported" : "official"} />}
+      description={DESCRIPTIONS[assetClass]}
+      actions={<DataBadge kind={BADGES[assetClass]} />}
     >
       {isLoading && problem === null && (
         <div aria-busy="true">
@@ -48,7 +71,7 @@ export function InstrumentFundamentalsCard({ instrument }: { instrument: Instrum
       )}
       {isEmpty && (
         <EmptyState
-          title={isEquity ? "Aucun compte annuel enregistré" : "Aucun indicateur enregistré"}
+          title={EMPTY_TITLES[assetClass]}
           description="Les chiffres apparaîtront après le prochain import des données par l'administrateur."
         />
       )}
@@ -61,6 +84,12 @@ export function InstrumentFundamentalsCard({ instrument }: { instrument: Instrum
       )}
       {fundamentals?.currencyPair != null && (
         <CurrencyFundamentals pair={fundamentals.currencyPair} />
+      )}
+      {fundamentals?.bond != null && instrument.bond !== null && (
+        <BondFundamentals terms={instrument.bond} bond={fundamentals.bond} timezone={timezone} />
+      )}
+      {fundamentals?.commodity != null && (
+        <CommodityFundamentals commodity={fundamentals.commodity} name={instrument.name} />
       )}
       {fundamentals !== null && <SourcesLine sources={fundamentals.sources} timezone={timezone} />}
     </Card>

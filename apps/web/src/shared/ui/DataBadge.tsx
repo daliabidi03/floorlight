@@ -2,6 +2,7 @@ import {
   Calculator,
   Clock,
   Database,
+  BookOpen,
   FileText,
   FlaskConical,
   History,
@@ -17,7 +18,8 @@ export type DataKind =
   | "historical"
   | "computed"
   | "official"
-  | "reported";
+  | "reported"
+  | "editorial";
 
 const LABELS: Record<DataKind, { label: string; title: string; Icon: typeof Clock }> = {
   simulated: {
@@ -61,6 +63,11 @@ const LABELS: Record<DataKind, { label: string; title: string; Icon: typeof Cloc
     title:
       "Chiffres des rapports annuels déposés par la société auprès de son régulateur ; le rapport est cité.",
     Icon: FileText,
+  },
+  editorial: {
+    label: "Contenu pédagogique",
+    title: "Rédigé pour l'apprentissage ; chaque point renvoie à sa publication de référence.",
+    Icon: BookOpen,
   },
 };
 

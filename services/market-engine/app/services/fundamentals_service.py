@@ -4,24 +4,32 @@
   (PER, rendement du dividende, endettement ; levier pour une banque), devise convertie au cours
   du moment quand les comptes ne sont pas publiés dans la devise de cotation.
 - Paire de devises : taux directeur et inflation des deux zones, et leurs écarts (UI-06).
+- Obligation : coupon, échéance, rendement actuariel au dernier prix (F-ANA-11) et notations
+  de l'État émetteur.
+- Matière première : facteurs d'offre et de demande, avec la publication à suivre.
 
-Les ratios ne sont pas calculés pendant un rejeu : un cours de 2008 rapporté aux comptes de 2025
-mélangerait deux époques.
+Les ratios d'une action ne sont pas calculés pendant un rejeu : un cours de 2008 rapporté aux
+comptes de 2025 mélangerait deux époques. Le rendement d'une obligation, lui, se calcule à la date
+du marché (rejouée pendant un rejeu) : prix et échéance restante sont alors de la même époque.
 """
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from enum import StrEnum
 from typing import Protocol
 
 from redis import Redis
 
+from app.domain.bond_pricing import FixedRateBond, year_fraction, yield_to_maturity
 from app.domain.fundamentals import (
+    CommodityFactor,
     CompanyFigure,
     FundamentalMetric,
     FxRate,
+    IssuerRating,
     bank_leverage,
     convert,
     dividend_yield,
@@ -41,6 +49,7 @@ from app.services.fundamentals_repository import FundamentalsRepository
 from app.services.macro_repository import MacroRepository
 from app.services.macro_service import FIGURES_PER_INDICATOR
 from app.services.quote_channels import latest_quote_key
+from app.services.reference_repository import ReferenceRepository
 
 Metric = FundamentalMetric
 # Indicateurs dont la croissance sur un an se lit (les flux de l'exercice)
@@ -52,6 +61,8 @@ GROWTH_METRICS = (
 )
 ZONE_OF_CURRENCY = {"USD": Zone.US, "EUR": Zone.EUROZONE, "GBP": Zone.UNITED_KINGDOM}
 ZONE_OF_CURRENCY |= {"JPY": Zone.JAPAN, "CHF": Zone.SWITZERLAND}
+RATINGS_SOURCE = "CREDIT_RATINGS"
+EDITORIAL_SOURCE = "FLOORLIGHT_EDITORIAL"
 
 
 class RatiosStatus(StrEnum):
@@ -138,11 +149,25 @@ class CurrencySheet:
 
 
 @dataclass(frozen=True, slots=True)
+class BondSheet:
+    issuer_country: str | None
+    settlement: date
+    years_to_maturity: float
+    price: PriceUsed | None
+    yield_to_maturity: float | None
+    ratings: list[IssuerRating]
+
+
+@dataclass(frozen=True, slots=True)
 class FundamentalsSheet:
+    """La section qui correspond à la classe d'actif ; les autres restent vides."""
+
     instrument: Instrument
-    equity: EquitySheet | None
-    currency: CurrencySheet | None
     sources: list[DataSource]
+    equity: EquitySheet | None = None
+    currency: CurrencySheet | None = None
+    bond: BondSheet | None = None
+    commodity_factors: list[CommodityFactor] | None = None
 
 
 class FundamentalsService:
@@ -153,12 +178,16 @@ class FundamentalsService:
         macro: MacroRepository,
         sources: DataSourceRepository,
         quotes: LatestQuotes,
+        references: ReferenceRepository,
+        market_time: Callable[[], datetime],
     ) -> None:
         self.catalogue = catalogue
         self.fundamentals = fundamentals
         self.macro = macro
         self.sources = sources
         self.quotes = quotes
+        self.references = references
+        self.market_time = market_time
 
     def sheet(self, symbol: str) -> FundamentalsSheet:
         instrument = self.catalogue.find_instrument(symbol)
@@ -169,7 +198,7 @@ class FundamentalsService:
             cited = set() if equity is None else {line.figure.source for line in equity.lines}
             if equity is not None and equity.price is not None:
                 cited.add(equity.price.source.value)
-            return FundamentalsSheet(instrument, equity, None, self.sources.find_all(cited))
+            return FundamentalsSheet(instrument, self.sources.find_all(cited), equity=equity)
         if instrument.asset_class is AssetClass.FOREX:
             currency = self._currency(instrument)
             cited = {
@@ -178,8 +207,39 @@ class FundamentalsService:
                 for reading in (zone.policy_rate, zone.inflation)
                 if reading is not None
             }
-            return FundamentalsSheet(instrument, None, currency, self.sources.find_all(cited))
-        return FundamentalsSheet(instrument, None, None, [])
+            return FundamentalsSheet(instrument, self.sources.find_all(cited), currency=currency)
+        if instrument.asset_class is AssetClass.BOND:
+            bond = self._bond(instrument)
+            cited = {RATINGS_SOURCE} if bond.ratings else set()
+            if bond.price is not None:
+                cited.add(bond.price.source.value)
+            return FundamentalsSheet(instrument, self.sources.find_all(cited), bond=bond)
+        factors = self.references.factors_of(instrument.symbol)
+        cited = {EDITORIAL_SOURCE} if factors else set()
+        return FundamentalsSheet(
+            instrument, self.sources.find_all(cited), commodity_factors=factors
+        )
+
+    def _bond(self, instrument: Instrument) -> BondSheet:
+        """Rendement actuariel au dernier prix, à la date du marché (rejouée pendant un rejeu)."""
+        terms = FixedRateBond.from_attributes(instrument.attributes)
+        settlement = self.market_time().date()
+        country = instrument.attributes.get("issuerCountry")
+        ratings = [] if country is None else self.references.ratings_of(str(country))
+        quote = self.quotes.latest(instrument.symbol)
+        price = (
+            None
+            if quote is None
+            else PriceUsed(quote.price, instrument.currency, quote.source, quote.generated_at)
+        )
+        return BondSheet(
+            issuer_country=None if country is None else str(country),
+            settlement=settlement,
+            years_to_maturity=round(max(year_fraction(settlement, terms.maturity), 0.0), 4),
+            price=price,
+            yield_to_maturity=None if price is None else _yield(terms, settlement, price.value),
+            ratings=ratings,
+        )
 
     def _equity(self, instrument: Instrument) -> EquitySheet | None:
         figures = self.fundamentals.figures_of(instrument.symbol)
@@ -266,6 +326,15 @@ def _foreign_currency(
         if metric in latest
     } - {price_currency}
     return next(iter(currencies), None)
+
+
+def _yield(terms: FixedRateBond, settlement: date, price: Decimal) -> float | None:
+    """Rendement actuariel ; None pour une obligation échue ou un prix hors des rendements
+    possibles (le prix vient d'un modèle : on ne bloque pas la fiche pour autant)."""
+    try:
+        return yield_to_maturity(terms, settlement, float(price))
+    except ValueError:
+        return None
 
 
 def _growth(figure: CompanyFigure, previous: CompanyFigure | None) -> Decimal | None:

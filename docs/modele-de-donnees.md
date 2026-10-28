@@ -481,6 +481,8 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `data_sources` | fournisseurs, flux RSS, sources macro : licence et date de récupération | règle d'or 6, ADM-02 |
 | `candles` | bougies M1, M5, H1, D1 par série (LIVE, HISTORICAL, REPLAY) ; W1 et MN1 calculées à partir de D1 (ADR-007 D8) | UI-07, ANA-03 |
 | `company_fundamentals` | comptes annuels des actions (chiffre d'affaires, résultat, BPA dilué, dividende par action et sa nature, dette financière, trésorerie, capitaux propres, actif d'une banque), exercice publié et précédent, concepts XBRL et rapport d'origine ; instantané du 28/10/2026 (migration 0007), mis à jour par `task data:import` (ADR-007 D15) | ANA-02 |
+| `issuer_ratings` | notes S&P, Moody's, Fitch des États émetteurs (US, FR, DE) : note, perspective, dernière décision, source ; relevé du 28/10/2026 (migration 0008) | ANA-02 |
+| `commodity_factors` | facteurs d'offre, de demande, de stocks ou financiers de chaque matière première, leur effet sur le prix et la publication à suivre (contenu pédagogique, migration 0008) | ANA-02 |
 | `yield_curves` | paramètres Nelson-Siegel par date : courbe de départ, puis historique réel importé (τ commun par devise, ADR-007 D9) | ANA-03, EXT-06, RSK-02 |
 | `engine_settings` | mode actif, vitesse et date de départ du rejeu, version (contrôle des conflits), auteur du dernier changement | ADM-06 |
 | `audit_outbox` | actions d'administration en attente de livraison au journal chaîné de core-api, écrites dans la transaction du changement (0005, ADR-007 D12) | ADM-06, SEC-07 |
@@ -498,6 +500,7 @@ erDiagram
     markets ||--|{ instruments : "cote"
     instruments ||--o{ candles : "agrégé en"
     instruments ||--o{ company_fundamentals : "décrit par"
+    instruments ||--o{ commodity_factors : "expliqué par"
     instruments ||--o{ simulation_parameters : "simulé avec"
     data_sources ||--o{ candles : "fournit"
     data_sources ||--o{ company_fundamentals : "fournit"
@@ -536,7 +539,7 @@ erDiagram
     data_sources {
         text code PK "SIMULATED, SYNTHETIC, YAHOO_FINANCE, US_TREASURY, ECB_YIELD_CURVE, BIS_STATISTICS, OECD_DATA, ECB_DATA, SEC_EDGAR, ESEF_FILINGS…"
         text name
-        text kind "MODEL, DATASET, PROVIDER, RSS, MACRO"
+        text kind "MODEL, DATASET, PROVIDER, RSS, MACRO, EDITORIAL"
         text url
         text licence "citée à l'écran"
         timestamptz retrieved_at
@@ -552,6 +555,25 @@ erDiagram
         numeric close
         bigint volume
         text source FK "data_sources.code"
+    }
+    issuer_ratings {
+        text issuer_country PK "US, FR, DE (attribut issuerCountry des obligations)"
+        text agency PK "SP_GLOBAL, MOODYS, FITCH"
+        text rating "AA+, Aa3…"
+        text outlook "POSITIVE, STABLE, NEGATIVE, DEVELOPING"
+        date decided_on "dernière décision ou revue publiée"
+        text source_name
+        text source_url
+    }
+    commodity_factors {
+        text symbol PK, FK "instruments.symbol"
+        integer position PK
+        text side "SUPPLY, DEMAND, STOCKS, FINANCIAL"
+        text title
+        text explanation
+        text price_effect
+        text reference_name "publication à suivre"
+        text reference_url
     }
     company_fundamentals {
         text symbol PK, FK "instruments.symbol"

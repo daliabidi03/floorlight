@@ -2395,6 +2395,77 @@
         "title": "AssetClass",
         "description": "Les 4 classes d'actifs du sujet (OBJ-02)."
       },
+      "BondFundamentalsResponse": {
+        "properties": {
+          "issuerCountry": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Issuercountry",
+            "description": "État émetteur (ISO 3166)",
+            "examples": [
+              "FR"
+            ]
+          },
+          "settlement": {
+            "type": "string",
+            "format": "date",
+            "title": "Settlement",
+            "description": "Date du calcul : celle du marché, rejouée pendant un rejeu"
+          },
+          "yearsToMaturity": {
+            "type": "number",
+            "title": "Yearstomaturity",
+            "description": "Durée restante, en années (ACT/365)"
+          },
+          "price": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PriceUsedResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Prix coté utilisé, pour un nominal de 100"
+          },
+          "yieldToMaturity": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Yieldtomaturity",
+            "description": "Rendement actuariel annuel, décimal (0.0502 = 5,02 %) (F-ANA-11)"
+          },
+          "ratings": {
+            "items": {
+              "$ref": "#/components/schemas/IssuerRatingResponse"
+            },
+            "type": "array",
+            "title": "Ratings",
+            "description": "Notes de l'État : S&P, Moody's, Fitch"
+          }
+        },
+        "type": "object",
+        "required": [
+          "issuerCountry",
+          "settlement",
+          "yearsToMaturity",
+          "price",
+          "yieldToMaturity",
+          "ratings"
+        ],
+        "title": "BondFundamentalsResponse"
+      },
       "BondTerms": {
         "properties": {
           "issuer": {
@@ -2543,6 +2614,62 @@
           "sources"
         ],
         "title": "CandlesResponse"
+      },
+      "CommodityFactorResponse": {
+        "properties": {
+          "side": {
+            "$ref": "#/components/schemas/FactorSide",
+            "description": "Offre, demande, stocks ou facteur financier"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          },
+          "priceEffect": {
+            "type": "string",
+            "title": "Priceeffect",
+            "description": "Ce que le facteur fait au prix, en une phrase"
+          },
+          "referenceName": {
+            "type": "string",
+            "title": "Referencename",
+            "description": "Publication à suivre"
+          },
+          "referenceUrl": {
+            "type": "string",
+            "title": "Referenceurl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "side",
+          "title",
+          "explanation",
+          "priceEffect",
+          "referenceName",
+          "referenceUrl"
+        ],
+        "title": "CommodityFactorResponse"
+      },
+      "CommodityFundamentalsResponse": {
+        "properties": {
+          "factors": {
+            "items": {
+              "$ref": "#/components/schemas/CommodityFactorResponse"
+            },
+            "type": "array",
+            "title": "Factors"
+          }
+        },
+        "type": "object",
+        "required": [
+          "factors"
+        ],
+        "title": "CommodityFundamentalsResponse"
       },
       "CommodityTerms": {
         "properties": {
@@ -3124,6 +3251,16 @@
         ],
         "title": "EquityRatiosResponse"
       },
+      "FactorSide": {
+        "type": "string",
+        "enum": [
+          "SUPPLY",
+          "DEMAND",
+          "STOCKS",
+          "FINANCIAL"
+        ],
+        "title": "FactorSide"
+      },
       "FieldError": {
         "properties": {
           "field": {
@@ -3204,6 +3341,28 @@
             ],
             "description": "Paire de devises : macroéconomie des deux zones"
           },
+          "bond": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BondFundamentalsResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Obligation : rendement actuariel et notations de l'émetteur"
+          },
+          "commodity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CommodityFundamentalsResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Matière première : facteurs d'offre et de demande"
+          },
           "sources": {
             "items": {
               "$ref": "#/components/schemas/DataSourceResponse"
@@ -3219,6 +3378,8 @@
           "assetClass",
           "equity",
           "currencyPair",
+          "bond",
+          "commodity",
           "sources"
         ],
         "title": "FundamentalsResponse"
@@ -3594,6 +3755,51 @@
         ],
         "title": "InstrumentSummary"
       },
+      "IssuerRatingResponse": {
+        "properties": {
+          "agency": {
+            "$ref": "#/components/schemas/RatingAgency"
+          },
+          "rating": {
+            "type": "string",
+            "title": "Rating",
+            "description": "Note à long terme de l'agence",
+            "examples": [
+              "AA+"
+            ]
+          },
+          "outlook": {
+            "$ref": "#/components/schemas/RatingOutlook"
+          },
+          "decidedOn": {
+            "type": "string",
+            "format": "date",
+            "title": "Decidedon",
+            "description": "Dernière décision ou revue publiée"
+          },
+          "sourceName": {
+            "type": "string",
+            "title": "Sourcename",
+            "examples": [
+              "Agence France Trésor"
+            ]
+          },
+          "sourceUrl": {
+            "type": "string",
+            "title": "Sourceurl"
+          }
+        },
+        "type": "object",
+        "required": [
+          "agency",
+          "rating",
+          "outlook",
+          "decidedOn",
+          "sourceName",
+          "sourceUrl"
+        ],
+        "title": "IssuerRatingResponse"
+      },
       "MacroFigureResponse": {
         "properties": {
           "period": {
@@ -3943,6 +4149,25 @@
         ],
         "title": "ProblemDetail",
         "description": "Corps d'une réponse d'erreur (RFC 9457)."
+      },
+      "RatingAgency": {
+        "type": "string",
+        "enum": [
+          "SP_GLOBAL",
+          "MOODYS",
+          "FITCH"
+        ],
+        "title": "RatingAgency"
+      },
+      "RatingOutlook": {
+        "type": "string",
+        "enum": [
+          "POSITIVE",
+          "STABLE",
+          "NEGATIVE",
+          "DEVELOPING"
+        ],
+        "title": "RatingOutlook"
       },
       "RatiosStatus": {
         "type": "string",

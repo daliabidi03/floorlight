@@ -171,11 +171,14 @@ test.describe("marchés sur la plateforme démarrée", () => {
     expect(consoleProblems).toEqual([]);
   });
 
-  test("un analyste lit la fiche fondamentale d'une action, puis d'une paire de devises", async ({
+  test("un formateur lit la fiche fondamentale des 4 classes d'actifs", async ({
     page,
   }, testInfo) => {
     const consoleProblems = collectConsoleProblems(page);
-    await signIn(page, "analyste@floorlight.test");
+    // Compte à part : la limite de débit du gateway est par utilisateur (20 requêtes par seconde,
+    // rafale de 40, ADR-005 §9). Six fiches ouvertes en quelques secondes, en même temps que les
+    // autres parcours de l'analyste, la dépassaient (constaté : « Trop de requêtes »).
+    await signIn(page, "instructeur@floorlight.test");
 
     // ANA-02 : comptes 2025 publiés à la SEC, ratios au cours du moment
     await page.goto("/markets/KO");
@@ -215,6 +218,30 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(zones.getByRole("row", { name: /Taux directeur/ })).toContainText(/pt/);
     await expect(card.getByText(/^À retenir : /)).toBeVisible();
     await card.screenshot({ path: testInfo.outputPath("fondamental-devises.png") });
+
+    // Une obligation : rendement actuariel et notes de l'État émetteur, avec leur source
+    await page.goto("/markets/OAT-2036");
+    const ratings = card.getByRole("table", {
+      name: "Notation de l'État émetteur : France",
+    });
+    await expect(ratings.getByRole("row", { name: /Moody's/ })).toContainText("Aa3");
+    await expect(ratings.getByRole("row", { name: /Moody's/ })).toContainText("Négative");
+    await expect(card.getByText(/^Rendement actuariel/)).toBeVisible();
+    await card.screenshot({ path: testInfo.outputPath("fondamental-obligation.png") });
+
+    // Une matière première : les facteurs d'offre et de demande, et ce qu'il faut suivre
+    await page.goto("/markets/CL");
+    const factors = card.getByRole("list", {
+      name: "Facteurs d'offre et de demande : Pétrole brut WTI",
+    });
+    await expect(factors.getByRole("listitem")).toHaveCount(4);
+    await expect(factors).toContainText("EIA, Weekly Petroleum Status Report");
+    await expect(card.getByText("Contenu pédagogique", { exact: true })).toBeVisible();
+    const withFactors = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    expect(withFactors.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
+      [],
+    );
+    await card.screenshot({ path: testInfo.outputPath("fondamental-matiere-premiere.png") });
     expect(consoleProblems).toEqual([]);
   });
 

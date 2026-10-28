@@ -114,3 +114,50 @@ def convert(amount: Decimal, from_currency: str, to_currency: str, pair: FxRate)
     raise ValueError(
         f"la paire {pair.base}/{pair.quote} ne convertit pas {from_currency} en {to_currency}"
     )
+
+
+class RatingAgency(StrEnum):
+    SP_GLOBAL = "SP_GLOBAL"
+    MOODYS = "MOODYS"
+    FITCH = "FITCH"
+
+
+class RatingOutlook(StrEnum):
+    POSITIVE = "POSITIVE"
+    STABLE = "STABLE"
+    NEGATIVE = "NEGATIVE"
+    DEVELOPING = "DEVELOPING"
+
+
+@dataclass(frozen=True, slots=True)
+class IssuerRating:
+    """Note à long terme d'un État émetteur, avec la date de la dernière décision publiée."""
+
+    issuer_country: str
+    agency: RatingAgency
+    rating: str
+    outlook: RatingOutlook
+    decided_on: date
+    source_name: str
+    source_url: str
+
+
+class FactorSide(StrEnum):
+    SUPPLY = "SUPPLY"
+    DEMAND = "DEMAND"
+    STOCKS = "STOCKS"
+    FINANCIAL = "FINANCIAL"
+
+
+@dataclass(frozen=True, slots=True)
+class CommodityFactor:
+    """Ce qui fait bouger le prix d'une matière première, et la publication à suivre."""
+
+    symbol: str
+    position: int
+    side: FactorSide
+    title: str
+    explanation: str
+    price_effect: str
+    reference_name: str
+    reference_url: str

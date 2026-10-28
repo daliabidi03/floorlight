@@ -114,10 +114,27 @@ Plan en 7 tranches verticales (ADR-007).
   - écran en sombre et clair, à 320 px, cas vide, erreur et « Réessayer » ;
   - console propre ; 43 parcours réels verts.
 
+### Fait — étape 5b-2 : obligations et matières premières (ANA-02 ✅, OBJ-05 ✅) — 28/10/2026
+
+- **market-engine** :
+  - rendement actuariel au dernier prix, à la date du marché (rejouée pendant un rejeu) (F-ANA-11) ;
+  - notations S&P, Moody's, Fitch des États émetteurs, datées et sourcées ;
+  - 4 facteurs d'offre et de demande par matière première, avec la publication à suivre (migration 0008).
+- **Web** :
+  - obligation : indicateurs clés, tableau des notes de l'État et ligne « À retenir » (rendement face au coupon) ;
+  - matière première : cartes des facteurs, badge « Contenu pédagogique ».
+- **Code** : construction d'une obligation depuis le catalogue factorisée (`FixedRateBond.from_attributes`, trois copies supprimées).
+- **Vérifié** sur la plateforme réelle :
+  - route par le gateway (4 obligations, matières premières) ;
+  - écrans en sombre et clair, à 320 px ; console propre ;
+  - 43 parcours réels verts trois fois de suite.
+
 ### Problèmes rencontrés et corrigés (chacun couvert par un test)
 
 | Problème | Cause | Correction |
 |---|---|---|
+| Parcours réels instables : « Trop de requêtes » sur la fiche actif, et un clic du parcours du graphique qui n'aboutissait plus (vu en ajoutant le parcours de la fiche fondamentale) | trois parcours ouvraient des fiches en même temps avec le même compte `analyste` ; la limite du gateway est par utilisateur (20 requêtes par seconde, rafale de 40, ADR-005 §9) et la fiche actif fait désormais une requête de plus | le parcours de la fiche fondamentale utilise le compte `instructeur` (la limite, contrôle de sécurité, est inchangée) ; 3 exécutions complètes vertes de suite |
+| Tableau des notes intitulé « Notation de l'émetteur : Agence France Trésor » (avant le commit, vu à l'écran) | l'AFT emprunte au nom de l'État : c'est la France qui est notée | l'État est nommé d'après son code pays (`ISSUER_COUNTRY_LABELS`) |
 | Import de l'historique réel interrompu (`candles_pkey` en double) pour les 5 matières premières, sur un téléchargement fait le soir (défaut de la tranche 3) | sur le CME, Yahoo ajoute après la réouverture du soir (17:00 à Chicago) la séance en cours, horodatée à l'heure du téléchargement ; le lecteur la datait du jour civil, comme la bougie de la veille | chaque bougie est datée de la journée de bourse de sa place, avec la même règle que les bougies en direct (F-MKT-11) ; test écrit avant la correction avec les deux horodatages réels (`test_the_evening_session_of_a_cme_contract_belongs_to_the_next_trading_day`) ; nouvel import réel : mêmes nombres de jours et mêmes corrections qu'avant |
 | Écart négatif arrondi vers zéro : -1,375 point affiché « -1,37 pt » dans le tableau, « 1,38 pt » dans la phrase « À retenir » (défaut de la tranche 5a) | `Math.round` arrondit les moitiés vers +∞ | arrondi de la valeur absolue, signe remis ensuite (moitié éloignée de zéro dans les deux sens) ; test écrit avant la correction (`macro.test.ts`) |
 | Comptes européens : le rapport 2024 lu au lieu du rapport 2025 (TotalEnergies, Sanofi ; avant le commit) | la liste des dépôts ESEF, sans tri, rend les plus anciens d'abord | liste triée du plus récent au plus ancien, puis la période la plus récente (`test_company_reports_come_from_the_sec_and_from_the_latest_esef_filing`) |

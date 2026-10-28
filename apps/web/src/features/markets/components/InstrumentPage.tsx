@@ -7,7 +7,6 @@ import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useInstrumentSheet } from "../hooks/useInstrumentSheet";
-import { hasFundamentals } from "../utils/fundamentals";
 import { ASSET_CLASS_LABELS } from "../utils/labels";
 import { InstrumentChartCard } from "./InstrumentChartCard";
 import { InstrumentFundamentalsCard } from "./InstrumentFundamentalsCard";
@@ -75,9 +74,7 @@ export function InstrumentPage() {
           </header>
           <InstrumentQuoteCard instrument={sheet.instrument} />
           <InstrumentChartCard instrument={sheet.instrument} />
-          {hasFundamentals(sheet.instrument) && (
-            <InstrumentFundamentalsCard instrument={sheet.instrument} />
-          )}
+          <InstrumentFundamentalsCard instrument={sheet.instrument} />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <InstrumentTermsCard instrument={sheet.instrument} />
             <TradingHoursCard market={sheet.instrument.market} />

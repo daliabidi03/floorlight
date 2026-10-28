@@ -1,9 +1,11 @@
 import type {
   CurrencyFundamentalsResponse,
   DividendBasis,
+  FactorSide,
   EquityFundamentalsResponse,
   FundamentalMetric,
-  InstrumentDetail,
+  RatingAgency,
+  RatingOutlook,
   Zone,
 } from "@/shared/lib/api/generated/market-engine";
 import { formatNumber } from "@/shared/i18n/format";
@@ -93,11 +95,6 @@ export const RATIO_EXPLANATIONS = {
     example: "4 424,90 / 362,44 = 12,2 : 12,2 USD d'actifs pour 1 USD de fonds propres.",
   },
 } as const;
-
-/** Classes d'actifs qui ont une fiche fondamentale dans cette étape (actions, devises). */
-export function hasFundamentals(instrument: InstrumentDetail): boolean {
-  return instrument.assetClass === "EQUITY" || instrument.assetClass === "FOREX";
-}
 
 const PER_SHARE_METRICS = new Set<FundamentalMetric>(["DILUTED_EPS", "DIVIDEND_PER_SHARE"]);
 
@@ -236,4 +233,74 @@ export function currencyTakeaway(pair: CurrencyFundamentalsResponse): string | n
     `Le taux directeur ${ZONE_IN_SENTENCE[higher.zone]} dépasse celui ${ZONE_IN_SENTENCE_OF[lower.zone]} de ${points} : ` +
     `à risque égal, placer en ${higher.currency} rapporte plus qu'en ${lower.currency}, ce qui attire les capitaux vers ${CURRENCY_NAMES[higher.currency] ?? higher.currency}.`
   );
+}
+
+export const AGENCY_LABELS: Record<RatingAgency, string> = {
+  SP_GLOBAL: "S&P Global Ratings",
+  MOODYS: "Moody's",
+  FITCH: "Fitch Ratings",
+};
+
+/** États émetteurs des obligations du catalogue (code ISO 3166 renvoyé par l'API). */
+export const ISSUER_COUNTRY_LABELS: Record<string, string> = {
+  US: "États-Unis",
+  FR: "France",
+  DE: "Allemagne",
+};
+
+export const OUTLOOK_LABELS: Record<RatingOutlook, string> = {
+  POSITIVE: "Positive",
+  STABLE: "Stable",
+  NEGATIVE: "Négative",
+  DEVELOPING: "En évolution",
+};
+
+export const FACTOR_SIDE_LABELS: Record<FactorSide, string> = {
+  SUPPLY: "Offre",
+  DEMAND: "Demande",
+  STOCKS: "Stocks",
+  FINANCIAL: "Facteur financier",
+};
+
+export const BOND_EXPLANATIONS = {
+  yieldToMaturity: {
+    term: "Rendement actuariel",
+    definition:
+      "Taux annuel qui, appliqué à tous les flux restants (coupons et remboursement), redonne le prix payé : ce que rapporte l'obligation par an si on la garde jusqu'à l'échéance.",
+    example:
+      "achetée 98 pour 100, une obligation à 4 % sur 2 ans rapporte 5,08 % par an : les coupons, plus le gain de 2 au remboursement.",
+  },
+  rating: {
+    term: "Notation de l'émetteur",
+    definition:
+      "Avis d'une agence sur la capacité de l'État à rembourser. AAA (S&P, Fitch) ou Aaa (Moody's) est la meilleure note ; chaque cran plus bas (AA+, AA, AA-…) signale un risque un peu plus grand.",
+    example:
+      "une perspective négative annonce une baisse possible de la note dans les 12 à 24 mois.",
+  },
+} as const;
+
+/**
+ * Ligne « À retenir » d'une obligation : son rendement face à son coupon. Sous le pair (prix
+ * inférieur à 100), le rendement dépasse le coupon ; au-dessus du pair, il est plus faible.
+ */
+export function bondTakeaway(
+  yieldToMaturity: number | null,
+  price: string | null,
+  couponRate: string,
+  maturityDate: string,
+): string | null {
+  if (yieldToMaturity === null || price === null) {
+    return null;
+  }
+  const year = maturityDate.slice(0, 4);
+  const coupon = Number(couponRate);
+  const start = `Au prix de ${formatNumber(price, 3)}, cette obligation rapporte ${formatRatioPercent(String(yieldToMaturity))} par an jusqu'à son échéance en ${year}`;
+  const couponText = formatRatioPercent(couponRate);
+  if (Number(price) < 100 && yieldToMaturity > coupon) {
+    return `${start}, plus que son coupon de ${couponText} : elle se négocie sous le pair (100).`;
+  }
+  if (Number(price) > 100 && yieldToMaturity < coupon) {
+    return `${start}, moins que son coupon de ${couponText} : elle se négocie au-dessus du pair (100).`;
+  }
+  return `${start}, proche de son coupon de ${couponText}.`;
 }

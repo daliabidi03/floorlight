@@ -3,7 +3,6 @@
 import logging
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import date
 
 import numpy as np
 from numpy.typing import NDArray
@@ -114,11 +113,7 @@ def _model(instrument: Instrument, parameters: ModelParameters) -> InstrumentMod
         )
     if parameters.model == "YIELD_CURVE" and instrument.asset_class is AssetClass.BOND:
         attributes = instrument.attributes
-        bond = FixedRateBond(
-            coupon_rate=float(str(attributes["couponRate"])),
-            maturity=date.fromisoformat(str(attributes["maturityDate"])),
-            coupon_frequency=int(str(attributes["couponFrequency"])),
-        )
+        bond = FixedRateBond.from_attributes(attributes)
         return BondModel(
             bond=bond,
             curve_currency=str(attributes["curveCurrency"]),

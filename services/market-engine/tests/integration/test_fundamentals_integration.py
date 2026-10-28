@@ -3,16 +3,19 @@
 import json
 import shutil
 from collections.abc import Callable, Iterator
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from redis import Redis
 from sqlalchemy import Engine, text
 
+from app.api.dependencies import get_market_clock
+from app.domain.bond_pricing import FixedRateBond, yield_to_maturity
 from app.domain.quote import DataSource, Quote, SessionStatistics
 from app.services.fundamentals_import import import_fundamentals
 from app.services.quote_channels import latest_quote_key
@@ -175,13 +178,76 @@ def test_a_currency_pair_compares_the_two_zones(
     assert {source["code"] for source in body["sources"]} == {"BIS_STATISTICS"}
 
 
-def test_a_bond_has_no_equity_nor_currency_section_yet(
-    api: TestClient, authorization: AuthorizationHeader
+def test_a_bond_gives_its_yield_and_the_ratings_of_its_issuer(
+    api: TestClient, authorization: AuthorizationHeader, quotes: Redis
 ) -> None:
+    publish(quotes, "UST-2035", "94.437")
+
     body = api.get(route("UST-2035"), headers=authorization()).json()
 
-    assert body["assetClass"] == "BOND"
-    assert (body["equity"], body["currencyPair"]) == (None, None)
+    bond = body["bond"]
+    assert (body["equity"], body["currencyPair"], body["commodity"]) == (None, None, None)
+    assert bond["issuerCountry"] == "US"
+    # Date du marché : celle de l'horloge des tests (27/10/2026)
+    assert bond["settlement"] == "2026-10-27"
+    terms = FixedRateBond(coupon_rate=0.0425, maturity=date(2035, 11, 15), coupon_frequency=2)
+    assert bond["yieldToMaturity"] == yield_to_maturity(terms, date(2026, 10, 27), 94.437)
+    # Sous le pair (94,437), l'obligation rapporte plus que son coupon de 4,25 %
+    assert bond["yieldToMaturity"] > 0.0425
+    assert bond["yearsToMaturity"] == pytest.approx(9.05, abs=0.01)
+    assert [(r["agency"], r["rating"], r["outlook"]) for r in bond["ratings"]] == [
+        ("SP_GLOBAL", "AA+", "STABLE"),
+        ("MOODYS", "Aa1", "STABLE"),
+        ("FITCH", "AA+", "STABLE"),
+    ]
+    assert bond["ratings"][2]["decidedOn"] == "2026-08-13"
+    assert {source["code"] for source in body["sources"]} == {"CREDIT_RATINGS", "SIMULATED"}
+
+
+def test_the_french_bond_shows_the_negative_outlook_of_moodys(
+    api: TestClient, authorization: AuthorizationHeader, quotes: Redis
+) -> None:
+    bond = api.get(route("OAT-2036"), headers=authorization()).json()["bond"]
+
+    moodys = bond["ratings"][1]
+    assert (moodys["rating"], moodys["outlook"], moodys["decidedOn"]) == (
+        "Aa3",
+        "NEGATIVE",
+        "2026-10-23",
+    )
+    assert moodys["sourceName"] == "Agence France Trésor"
+    # Sans cours publié : ni prix ni rendement, mais les notes restent
+    assert (bond["price"], bond["yieldToMaturity"]) == (None, None)
+
+
+def test_during_a_replay_the_yield_is_computed_at_the_replayed_date(
+    integration_app: FastAPI, authorization: AuthorizationHeader, quotes: Redis
+) -> None:
+    replayed = datetime(2008, 10, 15, 15, tzinfo=UTC)
+    integration_app.dependency_overrides[get_market_clock] = lambda: lambda: replayed
+    publish(quotes, "UST-2035", "88.120", DataSource.HISTORICAL_REPLAY)
+
+    with TestClient(integration_app) as client:
+        bond = client.get(route("UST-2035"), headers=authorization()).json()["bond"]
+
+    # Prix et échéance restante de la même époque : 27 ans avant 2035
+    assert bond["settlement"] == "2008-10-15"
+    assert bond["yearsToMaturity"] == pytest.approx(27.10, abs=0.01)
+    terms = FixedRateBond(coupon_rate=0.0425, maturity=date(2035, 11, 15), coupon_frequency=2)
+    assert bond["yieldToMaturity"] == yield_to_maturity(terms, date(2008, 10, 15), 88.120)
+
+
+def test_a_commodity_lists_its_supply_and_demand_factors(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    body = api.get(route("CL"), headers=authorization()).json()
+
+    factors = body["commodity"]["factors"]
+    assert [factor["side"] for factor in factors] == ["SUPPLY", "SUPPLY", "STOCKS", "DEMAND"]
+    assert factors[2]["title"] == "Stocks commerciaux américains"
+    assert factors[2]["referenceUrl"] == "https://www.eia.gov/petroleum/supply/weekly/"
+    assert factors[0]["priceEffect"].startswith("Quotas réduits")
+    assert {source["code"] for source in body["sources"]} == {"FLOORLIGHT_EDITORIAL"}
 
 
 def test_an_unknown_symbol_is_not_found(

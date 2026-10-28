@@ -12,7 +12,7 @@ Conventions (simplifiées, écrites ici et dans la fiche de formule) :
 
 import calendar
 import math
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date
 
@@ -33,6 +33,16 @@ class FixedRateBond:
     def __post_init__(self) -> None:
         if self.coupon_frequency not in (1, 2, 4, 12):
             raise ValueError("fréquence de coupon attendue : 1, 2, 4 ou 12 par an")
+
+    @classmethod
+    def from_attributes(cls, attributes: Mapping[str, object]) -> FixedRateBond:
+        """Obligation décrite par les caractéristiques du catalogue (colonne `attributes`)."""
+        return cls(
+            coupon_rate=float(str(attributes["couponRate"])),
+            maturity=date.fromisoformat(str(attributes["maturityDate"])),
+            coupon_frequency=int(str(attributes["couponFrequency"])),
+            face_value=float(str(attributes.get("faceValue", 100))),
+        )
 
     @property
     def coupon_amount(self) -> float:
@@ -112,3 +122,47 @@ def clean_price(
     return dirty_price(bond, settlement, zero_rate, credit_spread_bps) - accrued_interest(
         bond, settlement
     )
+
+
+# Bornes de recherche du rendement actuariel : de -50 % à +100 % par an couvrent tous les prix
+# réalistes ; la recherche s'arrête quand l'intervalle est plus petit que 10⁻¹² (F-ANA-11).
+YIELD_SEARCH_LOW = -0.5
+YIELD_SEARCH_HIGH = 1.0
+YIELD_TOLERANCE = 1e-12
+MAX_YIELD_STEPS = 200
+YIELD_DECIMALS = 10
+
+
+def yield_to_maturity(bond: FixedRateBond, settlement: date, clean: float) -> float:
+    """Rendement actuariel (F-ANA-11) : le taux annuel y tel que les flux restants, actualisés
+    par (1 + y)^t (t en années ACT/365), redonnent le prix plein (coté + coupon couru).
+
+    C'est le rendement par an d'un achat à ce prix gardé jusqu'à l'échéance, coupons réinvestis
+    au même taux. Recherche par dichotomie : le prix baisse quand le taux monte.
+    """
+    flows = [
+        (
+            year_fraction(settlement, payment_date),
+            bond.coupon_amount + (bond.face_value if payment_date == bond.maturity else 0.0),
+        )
+        for payment_date in coupon_dates_after(bond, settlement)
+    ]
+    if not flows:
+        raise ValueError("obligation échue : plus aucun flux à recevoir")
+    target = clean + accrued_interest(bond, settlement)
+
+    def price_at(rate: float) -> float:
+        return sum(amount * math.pow(1 + rate, -time) for time, amount in flows)
+
+    low, high = YIELD_SEARCH_LOW, YIELD_SEARCH_HIGH
+    if not price_at(high) <= target <= price_at(low):
+        raise ValueError("prix hors des rendements possibles (de -50 % à +100 % par an)")
+    for _ in range(MAX_YIELD_STEPS):
+        middle = (low + high) / 2
+        if price_at(middle) > target:
+            low = middle
+        else:
+            high = middle
+        if high - low < YIELD_TOLERANCE:
+            break
+    return round((low + high) / 2, YIELD_DECIMALS)

@@ -85,6 +85,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ANA-08 | Dette nette et endettement (dette nette / capitaux propres) | ANA-02 | `fundamentals.py::net_debt`, `gearing` | `test_fundamentals.py::TestDebt` | ✅ |
 | F-ANA-09 | Levier d'une banque (actif / capitaux propres) | ANA-02 | `fundamentals.py::bank_leverage` | `TestDebt::test_a_bank_is_measured_by_its_leverage` | ✅ |
 | F-ANA-10 | Croissance sur un an (simpleReturn) | ANA-02 | `fundamentals.py::simple_growth` | `test_fundamentals.py::TestGrowth` | ✅ |
+| F-ANA-11 | Rendement actuariel d'une obligation | ANA-02 | `bond_pricing.py::yield_to_maturity` | `test_bond_pricing.py::TestYieldToMaturity` | ✅ |
 | F-MAC-01 | Indicateur macroéconomique : taux décimal et écart avec le chiffre précédent | UI-06, ANA-02 | `macro.py::rate_from_percent`, `MacroReading.change` ; interface `macro.ts::formatPointChange`, `macroTrend` | `test_macro.py`, `macro.test.ts` | ✅ |
 | F-MAC-02 | Écart de taux entre deux zones (taux directeur, inflation) | ANA-02 | `fundamentals_service.py::_differential` ; interface `fundamentals.ts::currencyTakeaway` | `test_fundamentals_integration.py::test_a_currency_pair_compares_the_two_zones`, `fundamentals.test.ts` | ✅ |
 
@@ -409,6 +410,23 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
 - **Définition :** `simpleReturn` $= X_t / X_{t-1} - 1$ pour les flux de l'exercice (chiffre d'affaires, résultat, BPA, dividende), même devise ; pas de croissance depuis une perte ($X_{t-1} \le 0$).
 - **Exemple calculé à la main :** Coca-Cola, chiffre d'affaires 47 941 puis 47 061 (millions d'USD) en 2024 : $47\,941 / 47\,061 - 1 = $ **0,0187** (+1,87 %).
 - **Test :** `TestGrowth`.
+
+### F-ANA-11 — Rendement actuariel d'une obligation
+
+- **Exigences :** ANA-02 (obligations : coupon, maturité, rendement actuariel, notation).
+- **Définition :** le taux annuel $y$ tel que les flux restants $F_i$ (coupons, puis coupon et nominal à l'échéance), actualisés au taux annuel, redonnent le **prix plein** (prix coté + coupon couru, F-MKT-06) :
+
+  $$ \sum_i F_i \,(1 + y)^{-t_i} = P_{\text{coté}} + CC, \qquad t_i = \text{jours}/365 $$
+
+  C'est le rendement par an d'un achat à ce prix gardé jusqu'à l'échéance, coupons réinvestis au même taux (convention française du « taux actuariel », capitalisation annuelle).
+- **Calcul :** le prix baisse quand le taux monte (fonction décroissante) : recherche par dichotomie entre $-50\,\%$ et $+100\,\%$, jusqu'à un écart de $10^{-12}$. Obligation échue ou prix hors de ces bornes : pas de rendement.
+- **Date de règlement :** celle du marché ; pendant un rejeu, la date rejouée (prix et échéance restante de la même époque).
+- **Exemples calculés à la main :**
+  - coupon annuel de 4 %, échéance dans 2 ans pile, prix 98 un jour de coupon : $4/(1+y) + 104/(1+y)^2 = 98$. Avec $v = 1/(1+y)$ : $104 v^2 + 4 v - 98 = 0$, $v = (-4 + \sqrt{40\,784}) / 208 = 0{,}951\,685$, d'où $y = $ **5,0768 %** ;
+  - au pair (prix 100), même obligation : $y = $ **4 %** (le coupon) ;
+  - coupon de 4,25 % payé en deux fois, au pair : $(1 + 0{,}0425/2)^2 - 1 = $ **4,2952 %** par an (les demi-coupons réinvestis rapportent).
+- **Lecture :** sous le pair, le rendement dépasse le coupon (le gain au remboursement s'ajoute) ; au-dessus du pair, il est plus faible.
+- **Test :** `TestYieldToMaturity` ; `test_fundamentals_integration.py` (date rejouée).
 
 ## Macroéconomie (F-MAC)
 

@@ -8,7 +8,15 @@ from decimal import Decimal
 
 from pydantic import Field
 
-from app.domain.fundamentals import DividendBasis, FundamentalMetric
+from app.domain.fundamentals import (
+    CommodityFactor,
+    DividendBasis,
+    FactorSide,
+    FundamentalMetric,
+    IssuerRating,
+    RatingAgency,
+    RatingOutlook,
+)
 from app.domain.instrument import AssetClass
 from app.domain.macro import Zone
 from app.domain.quote import DataSource as QuoteSource
@@ -16,10 +24,12 @@ from app.schemas.candles import DataSourceResponse, to_source_response
 from app.schemas.catalogue import CamelModel
 from app.schemas.macro import MacroIndicatorResponse, to_macro_indicator
 from app.services.fundamentals_service import (
+    BondSheet,
     CurrencySheet,
     EquitySheet,
     FigureLine,
     FundamentalsSheet,
+    PriceUsed,
     RatiosStatus,
     ZoneSheet,
 )
@@ -105,6 +115,41 @@ class CurrencyFundamentalsResponse(CamelModel):
     )
 
 
+class IssuerRatingResponse(CamelModel):
+    agency: RatingAgency
+    rating: str = Field(description="Note à long terme de l'agence", examples=["AA+"])
+    outlook: RatingOutlook
+    decided_on: date = Field(description="Dernière décision ou revue publiée")
+    source_name: str = Field(examples=["Agence France Trésor"])
+    source_url: str
+
+
+class BondFundamentalsResponse(CamelModel):
+    issuer_country: str | None = Field(description="État émetteur (ISO 3166)", examples=["FR"])
+    settlement: date = Field(
+        description="Date du calcul : celle du marché, rejouée pendant un rejeu"
+    )
+    years_to_maturity: float = Field(description="Durée restante, en années (ACT/365)")
+    price: PriceUsedResponse | None = Field(description="Prix coté utilisé, pour un nominal de 100")
+    yield_to_maturity: float | None = Field(
+        description="Rendement actuariel annuel, décimal (0.0502 = 5,02 %) (F-ANA-11)"
+    )
+    ratings: list[IssuerRatingResponse] = Field(description="Notes de l'État : S&P, Moody's, Fitch")
+
+
+class CommodityFactorResponse(CamelModel):
+    side: FactorSide = Field(description="Offre, demande, stocks ou facteur financier")
+    title: str
+    explanation: str
+    price_effect: str = Field(description="Ce que le facteur fait au prix, en une phrase")
+    reference_name: str = Field(description="Publication à suivre")
+    reference_url: str
+
+
+class CommodityFundamentalsResponse(CamelModel):
+    factors: list[CommodityFactorResponse]
+
+
 class FundamentalsResponse(CamelModel):
     symbol: str = Field(examples=["KO"])
     asset_class: AssetClass
@@ -113,6 +158,12 @@ class FundamentalsResponse(CamelModel):
     )
     currency_pair: CurrencyFundamentalsResponse | None = Field(
         description="Paire de devises : macroéconomie des deux zones"
+    )
+    bond: BondFundamentalsResponse | None = Field(
+        description="Obligation : rendement actuariel et notations de l'émetteur"
+    )
+    commodity: CommodityFundamentalsResponse | None = Field(
+        description="Matière première : facteurs d'offre et de demande"
     )
     sources: list[DataSourceResponse] = Field(
         description="Sources citées, avec leur licence et leur date de récupération"
@@ -125,7 +176,59 @@ def to_fundamentals_response(sheet: FundamentalsSheet) -> FundamentalsResponse:
         asset_class=sheet.instrument.asset_class,
         equity=None if sheet.equity is None else _to_equity(sheet.equity),
         currency_pair=None if sheet.currency is None else _to_currency(sheet.currency),
+        bond=None if sheet.bond is None else _to_bond(sheet.bond),
+        commodity=(
+            None
+            if not sheet.commodity_factors
+            else CommodityFundamentalsResponse(
+                factors=[_to_factor(factor) for factor in sheet.commodity_factors]
+            )
+        ),
         sources=[to_source_response(source) for source in sheet.sources],
+    )
+
+
+def _to_price(sheet_price: PriceUsed | None) -> PriceUsedResponse | None:
+    if sheet_price is None:
+        return None
+    return PriceUsedResponse(
+        value=sheet_price.value,
+        currency=sheet_price.currency,
+        source=sheet_price.source,
+        at=sheet_price.at,
+    )
+
+
+def _to_bond(sheet: BondSheet) -> BondFundamentalsResponse:
+    return BondFundamentalsResponse(
+        issuer_country=sheet.issuer_country,
+        settlement=sheet.settlement,
+        years_to_maturity=sheet.years_to_maturity,
+        price=_to_price(sheet.price),
+        yield_to_maturity=sheet.yield_to_maturity,
+        ratings=[_to_rating(rating) for rating in sheet.ratings],
+    )
+
+
+def _to_rating(rating: IssuerRating) -> IssuerRatingResponse:
+    return IssuerRatingResponse(
+        agency=rating.agency,
+        rating=rating.rating,
+        outlook=rating.outlook,
+        decided_on=rating.decided_on,
+        source_name=rating.source_name,
+        source_url=rating.source_url,
+    )
+
+
+def _to_factor(factor: CommodityFactor) -> CommodityFactorResponse:
+    return CommodityFactorResponse(
+        side=factor.side,
+        title=factor.title,
+        explanation=factor.explanation,
+        price_effect=factor.price_effect,
+        reference_name=factor.reference_name,
+        reference_url=factor.reference_url,
     )
 
 
@@ -134,16 +237,7 @@ def _to_equity(sheet: EquitySheet) -> EquityFundamentalsResponse:
     return EquityFundamentalsResponse(
         fiscal_year=sheet.fiscal_year,
         figures=[_to_figure(line) for line in sheet.lines],
-        price=(
-            None
-            if sheet.price is None
-            else PriceUsedResponse(
-                value=sheet.price.value,
-                currency=sheet.price.currency,
-                source=sheet.price.source,
-                at=sheet.price.at,
-            )
-        ),
+        price=_to_price(sheet.price),
         conversion=(
             None
             if sheet.conversion is None

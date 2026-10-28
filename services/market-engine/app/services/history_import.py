@@ -249,11 +249,7 @@ def _bond_history(
 ) -> list[Candle]:
     """Prix journaliers de l'émission sur les courbes réelles, jusqu'à la veille de `last_day`."""
     attributes = instrument.attributes
-    bond = FixedRateBond(
-        coupon_rate=float(str(attributes["couponRate"])),
-        maturity=date.fromisoformat(str(attributes["maturityDate"])),
-        coupon_frequency=int(str(attributes["couponFrequency"])),
-    )
+    bond = FixedRateBond.from_attributes(attributes)
     spread = float(str(attributes.get("creditSpreadBps", 0)))
     days = [day for day in sorted(daily_factors) if day < min(bond.maturity, last_day)]
 

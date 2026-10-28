@@ -101,11 +101,7 @@ def _bond_history(
     random: np.random.Generator,
 ) -> list[Candle]:
     attributes = instrument.attributes
-    bond = FixedRateBond(
-        coupon_rate=float(str(attributes["couponRate"])),
-        maturity=date.fromisoformat(str(attributes["maturityDate"])),
-        coupon_frequency=int(str(attributes["couponFrequency"])),
-    )
+    bond = FixedRateBond.from_attributes(attributes)
     spread = float(str(attributes.get("creditSpreadBps", 0)))
     currency = str(attributes["curveCurrency"])
     curve = curves[currency]

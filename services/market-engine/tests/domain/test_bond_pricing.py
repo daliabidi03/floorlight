@@ -14,6 +14,8 @@ from app.domain.bond_pricing import (
     coupon_dates_after,
     dirty_price,
     previous_coupon_date,
+    year_fraction,
+    yield_to_maturity,
 )
 
 
@@ -87,3 +89,62 @@ def test_price_falls_when_rates_rise() -> None:
 def test_unusual_coupon_frequencies_are_refused() -> None:
     with pytest.raises(ValueError, match="fréquence"):
         FixedRateBond(0.04, date(2030, 1, 1), 3)
+
+
+class TestYieldToMaturity:
+    def test_a_two_year_bond_bought_below_par(self) -> None:
+        # Coupon annuel de 4 %, échéance dans 2 ans pile (365 + 365 jours), acheté 98 un jour
+        # de coupon : 4 / (1 + y) + 104 / (1 + y)² = 98. Avec v = 1 / (1 + y) :
+        # 104 v² + 4 v - 98 = 0, v = (-4 + √40 784) / 208 = 0,951 685 → y = 5,076 78 %
+        bond = FixedRateBond(coupon_rate=0.04, maturity=date(2028, 1, 15), coupon_frequency=1)
+
+        assert yield_to_maturity(bond, date(2026, 1, 15), 98.0) == pytest.approx(
+            0.0507678009, abs=1e-9
+        )
+
+    def test_at_par_an_annual_bond_yields_its_coupon(self) -> None:
+        bond = FixedRateBond(coupon_rate=0.04, maturity=date(2028, 1, 15), coupon_frequency=1)
+
+        assert yield_to_maturity(bond, date(2026, 1, 15), 100.0) == pytest.approx(0.04, abs=1e-9)
+
+    def test_semi_annual_coupons_paid_earlier_yield_a_bit_more_per_year(self) -> None:
+        # Deux demi-coupons de 2,125 réinvestis : (1 + 0,0425 / 2)² - 1 = 4,2952 % par an
+        bond = FixedRateBond(coupon_rate=0.0425, maturity=date(2035, 11, 15), coupon_frequency=2)
+
+        rate = yield_to_maturity(bond, date(2025, 11, 15), 100.0)
+
+        assert rate == pytest.approx(0.042952, abs=2e-4)
+        assert rate > 0.0425
+
+    def test_a_lower_price_means_a_higher_yield(self) -> None:
+        bond = FixedRateBond(coupon_rate=0.03, maturity=date(2036, 5, 25), coupon_frequency=1)
+        prices = [80.0, 90.865, 100.0, 110.0]
+
+        yields = [yield_to_maturity(bond, date(2026, 10, 27), price) for price in prices]
+
+        assert yields == sorted(yields, reverse=True)
+
+    def test_the_accrued_coupon_is_added_to_the_quoted_price(self) -> None:
+        # Entre deux coupons, l'acheteur paie aussi le coupon couru : sans lui, le rendement
+        # serait surestimé
+        bond = FixedRateBond(coupon_rate=0.04, maturity=date(2028, 1, 15), coupon_frequency=1)
+        settlement = date(2026, 7, 15)
+        dirty = 98.0 + accrued_interest(bond, settlement)
+
+        rate = yield_to_maturity(bond, settlement, 98.0)
+
+        flows = [(year_fraction(settlement, date(2027, 1, 15)), 4.0)]
+        flows.append((year_fraction(settlement, date(2028, 1, 15)), 104.0))
+        assert sum(amount * (1 + rate) ** -time for time, amount in flows) == pytest.approx(dirty)
+
+    def test_a_matured_bond_has_no_yield(self) -> None:
+        bond = FixedRateBond(coupon_rate=0.04, maturity=date(2026, 1, 15), coupon_frequency=1)
+
+        with pytest.raises(ValueError, match="échue"):
+            yield_to_maturity(bond, date(2026, 1, 15), 100.0)
+
+    def test_an_absurd_price_is_refused(self) -> None:
+        bond = FixedRateBond(coupon_rate=0.04, maturity=date(2028, 1, 15), coupon_frequency=1)
+
+        with pytest.raises(ValueError, match="hors des rendements possibles"):
+            yield_to_maturity(bond, date(2026, 1, 15), 1000.0)

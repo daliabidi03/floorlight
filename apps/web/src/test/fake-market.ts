@@ -5,6 +5,8 @@ import type {
   DataSourceResponse,
   EngineSettingsResponse,
   EngineSettingsUpdate,
+  BondFundamentalsResponse,
+  CommodityFundamentalsResponse,
   EquityFundamentalsResponse,
   FundamentalsResponse,
   IndicatorResponse,
@@ -568,8 +570,20 @@ export function fakeFundamentals(detail: InstrumentDetail): FundamentalsResponse
     assetClass: detail.assetClass,
     equity: null,
     currencyPair: null,
+    bond: null,
+    commodity: null,
     sources: [],
   };
+  if (detail.bond !== null) {
+    return {
+      ...empty,
+      bond: FAKE_US_BOND_FUNDAMENTALS,
+      sources: [CREDIT_RATINGS_SOURCE, SIMULATED_SOURCE],
+    };
+  }
+  if (detail.commodity !== null) {
+    return { ...empty, commodity: FAKE_OIL_FUNDAMENTALS, sources: [EDITORIAL_SOURCE] };
+  }
   if (detail.assetClass === "EQUITY" && detail.symbol === "KO") {
     return { ...empty, equity: KO_EQUITY_FUNDAMENTALS, sources: [SEC_SOURCE, SIMULATED_SOURCE] };
   }
@@ -608,3 +622,63 @@ export function fakeFundamentals(detail: InstrumentDetail): FundamentalsResponse
     sources: MACRO_SOURCES.filter((source) => source.code === "BIS_STATISTICS"),
   };
 }
+
+const CREDIT_RATINGS_SOURCE: DataSourceResponse = {
+  code: "CREDIT_RATINGS",
+  name: "Notations S&P Global Ratings, Moody's et Fitch",
+  url: null,
+  licence: "Notes publiques citées avec leur agence, leur date et leur source",
+  retrievedAt: "2026-10-28T02:30:00Z",
+};
+
+const EDITORIAL_SOURCE: DataSourceResponse = {
+  code: "FLOORLIGHT_EDITORIAL",
+  name: "Contenu pédagogique Floorlight",
+  url: null,
+  licence: "Rédigé pour l'apprentissage ; chaque facteur renvoie à la publication de référence",
+  retrievedAt: "2026-10-28T02:30:00Z",
+};
+
+/** Trésor US 4,25 % 2035 au prix simulé de 94,437 le 27/10/2026 (rendement du moteur). */
+export const FAKE_US_BOND_FUNDAMENTALS: BondFundamentalsResponse = {
+  issuerCountry: "US",
+  settlement: "2026-10-27",
+  yearsToMaturity: 9.0575,
+  price: { value: "94.437", currency: "USD", source: "SIMULATED", at: "2026-10-27T14:00:00Z" },
+  yieldToMaturity: 0.0508193461,
+  ratings: [
+    ["SP_GLOBAL", "AA+", "2026-06-26", "Fortune (Bloomberg), 27/06/2026"],
+    ["MOODYS", "Aa1", "2025-05-16", "Moody's Ratings"],
+    ["FITCH", "AA+", "2026-08-13", "U.S. News (Reuters), 13/08/2026"],
+  ].map(([agency, rating, decidedOn, sourceName]) => ({
+    agency: agency as "SP_GLOBAL" | "MOODYS" | "FITCH",
+    rating: String(rating),
+    outlook: "STABLE" as const,
+    decidedOn: String(decidedOn),
+    sourceName: String(sourceName),
+    sourceUrl: "https://www.moodys.com/web/en/us/about-us/usrating.html",
+  })),
+};
+
+/** Deux des facteurs du pétrole WTI (migration 0008). */
+export const FAKE_OIL_FUNDAMENTALS: CommodityFundamentalsResponse = {
+  factors: [
+    {
+      side: "SUPPLY",
+      title: "Quotas de production de l'OPEP+",
+      explanation: "Les pays de l'OPEP et leurs alliés fixent ensemble des plafonds de production.",
+      priceEffect:
+        "Quotas réduits : moins d'offre, prix en hausse ; quotas relevés : prix en baisse.",
+      referenceName: "AIE, Oil Market Report (offre de l'OPEP+ et demande mondiale)",
+      referenceUrl: "https://www.iea.org/reports/oil-market-report-october-2026",
+    },
+    {
+      side: "STOCKS",
+      title: "Stocks commerciaux américains",
+      explanation: "L'EIA publie chaque mercredi les stocks de brut des États-Unis.",
+      priceEffect: "Baisse inattendue des stocks : demande forte, prix en hausse.",
+      referenceName: "EIA, Weekly Petroleum Status Report",
+      referenceUrl: "https://www.eia.gov/petroleum/supply/weekly/",
+    },
+  ],
+};

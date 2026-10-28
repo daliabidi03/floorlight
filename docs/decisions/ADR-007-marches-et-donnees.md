@@ -17,7 +17,7 @@ La phase est construite en **7 tranches verticales** (règle d'or 14). Chaque tr
 | 2 | Prix en temps réel : modèles, Redis, core-api, WebSocket authentifié | ✅ |
 | 3 | Bougies, historique, Rejeu, Fiche actif avec graphique, mode des données audité | ✅ |
 | 4 | Analyse technique | ✅ |
-| 5 | Fondamentaux, actualités, macroéconomie | en cours (5a macroéconomie ✅, 5b-1 actions et devises ✅) |
+| 5 | Fondamentaux, actualités, macroéconomie | en cours (5a macroéconomie ✅, 5b fiche fondamentale ✅, 5c actualités à faire) |
 | 6 | Mode Réel différé | à faire |
 | 7 | Administration (ADM-02, ADM-06) | à faire |
 
@@ -431,7 +431,7 @@ Précise ADR-002 D4.
 
 **Limite.** Les chiffres macroéconomiques sont publiés une fois par mois ou par trimestre : « en temps réel » signifie ici le dernier chiffre publié, daté et sourcé ; l'écran le dit. L'actualisation est manuelle (`task data:download`, `task data:import`) ; l'écran d'administration des données (ADM-02, tranche 7) la proposera.
 
-## D15 — Fiche fondamentale : comptes officiels lus en XBRL, ratios au cours du moment (tranche 5b)
+## D15 — Fiche fondamentale des 4 classes d'actifs : comptes officiels lus en XBRL, ratios au cours du moment, notations, facteurs (tranche 5b)
 
 **Contexte.** ANA-02 demande une fiche par instrument : pour une action, chiffre d'affaires, bénéfice, BPA, PER, dividende et endettement ; pour une paire de devises, taux directeurs et inflation des deux pays ; la source et la date. Contrainte du projet : coût nul, aucun compte à créer.
 
@@ -455,6 +455,16 @@ Précise ADR-002 D4.
 - **Instantané dans la migration 0007** (comptes 2025 et 2024, rapports récupérés le 28/10/2026 à 01:51 UTC) ; `task data:download` puis `task data:import` le remplacent par les derniers rapports (environ 50 Mo de plus à télécharger).
 - **`GET /api/v1/market/instruments/{symbol}/fundamentals`** (permission `market:read`) ; carte « Analyse fondamentale » de la fiche actif (badge « Comptes publiés » ou « Statistique officielle »).
 
+**Choix (étape 5b-2 : obligations et matières premières).**
+
+- **Obligation** : coupon et échéance du catalogue, **rendement actuariel** au dernier prix (F-ANA-11), calculé à la date du marché (rejouée pendant un rejeu). Contrairement au PER, il garde son sens pendant un rejeu : prix et échéance restante sont de la même époque.
+- **Notations** de l'État émetteur (S&P Global Ratings, Moody's, Fitch) : note, perspective, date de la dernière décision et source, dans `issuer_ratings` (migration 0008). Aucune agence ne publie ses notes en données ouvertes ; elles ont été relevées le 28/10/2026 :
+  - France et Allemagne : sur les pages officielles des agences de la dette (Agence France Trésor, Finanzagentur) ;
+  - États-Unis : auprès de Moody's et de la presse financière (Reuters, Bloomberg).
+
+  Elles seront modifiables par l'administrateur (ADM-02, tranche 7).
+- **Matière première** : 4 facteurs d'offre, de demande, de stocks ou financiers par contrat, chacun avec son effet sur le prix et la publication à suivre (EIA, AIE, NOAA, World Gold Council, Silver Institute, ICSG). Table `commodity_factors`, badge « Contenu pédagogique » : c'est un texte rédigé, pas une donnée de marché. Chaque adresse citée a été vérifiée ; celle de l'OPEP refuse les accès automatiques, on cite donc le rapport de l'AIE, qui couvre l'offre de l'OPEP+.
+
 **Options écartées.**
 
 - **Fournisseurs de données financières gratuits** (Alpha Vantage, Financial Modeling Prep…) : clé et compte obligatoires, quotas, conditions de réutilisation restrictives.
@@ -466,6 +476,8 @@ Précise ADR-002 D4.
 - Le BPA publié comprend les opérations abandonnées (Sanofi 2025 : cession d'Opella), ce qui gonfle le bénéfice et abaisse le PER.
 - L'endettement calculé peut différer du « gearing » publié par la société (définitions différentes).
 - La table de correspondance est à revoir si une société change ses concepts XBRL : l'import signale alors un indicateur manquant.
+- Les notations sont un relevé daté, pas un flux : une décision d'agence postérieure au 28/10/2026 n'apparaît qu'après sa saisie (ADM-02).
+- Le rendement actuariel est calculé sur le prix du moteur (simulé, rejoué ou calculé sur la courbe réelle) : c'est le rendement à ce prix, pas une cotation du marché.
 
 ---
 

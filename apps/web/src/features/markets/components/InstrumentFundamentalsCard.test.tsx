@@ -176,7 +176,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
     expect(await within(card).findByText("PER")).toBeInTheDocument();
   });
 
-  it("n'affiche pas de fiche pour une obligation dans cette étape", async () => {
+  it("donne le rendement actuariel d'une obligation et les notes de son émetteur", async () => {
     const bond = fakeInstrumentDetail({
       symbol: "UST-2035",
       name: "Trésor US 4,25 % 2035",
@@ -195,7 +195,45 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([bond]) });
     renderAppAt("/markets/UST-2035");
 
-    expect(await screen.findByRole("heading", { level: 1, name: /Trésor US/ })).toBeInTheDocument();
-    expect(screen.queryByRole("region", { name: "Analyse fondamentale" })).not.toBeInTheDocument();
+    const card = await findCard();
+    const ratings = await within(card).findByRole("table", {
+      name: "Notation de l'État émetteur : États-Unis",
+    });
+    expect(normalizeSpaces(card.textContent)).toContain("Rendement actuarielSimulé5,08 %");
+    expect(normalizeSpaces(card.textContent)).toContain("Échéance, dans 9,1 ans15/11/2035");
+    const moodys = within(ratings).getByRole("rowheader", { name: "Moody's" }).closest("tr");
+    expect(moodys).toHaveTextContent("Aa1");
+    expect(moodys).toHaveTextContent("Stable");
+    expect(moodys).toHaveTextContent("16/05/2025");
+    expect(normalizeSpaces(card.textContent)).toContain(
+      "À retenir : Au prix de 94,437, cette obligation rapporte 5,08 % par an jusqu'à son échéance en 2035, plus que son coupon de 4,25 % : elle se négocie sous le pair (100).",
+    );
+    expect(within(card).getByText("Statistique officielle")).toBeInTheDocument();
+  });
+
+  it("explique ce qui fait bouger le prix d'une matière première", async () => {
+    const oil = fakeInstrumentDetail({
+      symbol: "CL",
+      name: "Pétrole brut WTI",
+      assetClass: "COMMODITY",
+      currencyPair: null,
+      commodity: { unit: "baril" },
+    });
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([oil]) });
+    renderAppAt("/markets/CL");
+
+    const card = await findCard();
+    const factors = await within(card).findByRole("list", {
+      name: "Facteurs d'offre et de demande : Pétrole brut WTI",
+    });
+    const items = within(factors).getAllByRole("listitem");
+    expect(items).toHaveLength(2);
+    expect(items[1]).toHaveTextContent("Stocks");
+    expect(items[1]).toHaveTextContent("Effet sur le prix : Baisse inattendue des stocks");
+    expect(within(factors).getByRole("link", { name: /EIA, Weekly Petroleum/ })).toHaveAttribute(
+      "href",
+      "https://www.eia.gov/petroleum/supply/weekly/",
+    );
+    expect(within(card).getByText("Contenu pédagogique")).toBeInTheDocument();
   });
 });

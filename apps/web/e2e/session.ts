@@ -236,6 +236,8 @@ const INTERFACE_KO_FUNDAMENTALS = {
     ratiosStatus: "COMPUTED",
   },
   currencyPair: null,
+  bond: null,
+  commodity: null,
   sources: [],
 };
 
