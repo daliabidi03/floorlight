@@ -55,7 +55,8 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
               format={(value) => formatAmount(value, currency)}
               decimals={MINOR_UNITS[currency]}
               isCountingFromZero
-              className="font-numeric text-3xl leading-tight text-text"
+              // Plus petit sur mobile : « 100 000,00 USD » en chasse fixe tient dans 310 px
+              className="font-numeric text-2xl leading-tight text-text sm:text-3xl"
             />
           ) : (
             <ErrorState
@@ -64,31 +65,36 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
               onRetry={live.retry}
             />
           )}
-          {dayChange !== null && <DayChangeLine change={dayChange} currency={currency} />}
-          {dayChange === null && performanceError === null && <Skeleton className="h-5 w-64" />}
-          {performanceError !== null && (
-            <p className="text-sm text-text-muted">
-              Variation du jour indisponible pour le moment : elle revient au prochain calcul.
-            </p>
-          )}
+          {/* Même hauteur pendant le calcul et après : la ligne ne pousse rien en arrivant */}
+          <div className="min-h-[3.25rem]">
+            {dayChange !== null && <DayChangeLine change={dayChange} currency={currency} />}
+            {dayChange === null && performanceError === null && (
+              <div className="flex flex-col gap-1">
+                <Skeleton className="h-6 w-full max-w-56" />
+                <Skeleton className="h-6 w-full max-w-72" />
+              </div>
+            )}
+            {performanceError !== null && (
+              <p className="text-sm text-text-muted">
+                Variation du jour indisponible pour le moment : elle revient au prochain calcul.
+              </p>
+            )}
+          </div>
         </div>
         <div className="flex min-h-28 min-w-0 flex-col justify-center gap-2">
-          {performance === null ? (
-            <Skeleton className="h-14 w-full max-w-60" />
-          ) : (
-            <>
+          <div className="flex h-14 w-full max-w-60 items-center">
+            {performance === null ? (
+              <Skeleton className="h-14 w-full" />
+            ) : (
               <ValueSparkline points={performance.points} />
-              <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
-                <Link
-                  to={`/portfolios/${shown.id}`}
-                  className="font-medium text-accent-text underline"
-                >
-                  Voir le portefeuille
-                </Link>
-                <RiskDataBadges risk={performance} />
-              </div>
-            </>
-          )}
+            )}
+          </div>
+          <div className="flex min-h-6 flex-wrap items-center gap-2 text-xs text-text-muted">
+            <Link to={`/portfolios/${shown.id}`} className="font-medium text-accent-text underline">
+              Voir le portefeuille
+            </Link>
+            {performance !== null && <RiskDataBadges risk={performance} />}
+          </div>
         </div>
         <SessionSummary />
       </div>

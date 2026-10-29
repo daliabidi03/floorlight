@@ -22,13 +22,25 @@ describe("Bandeau des cotations (docs/02 §4, UI-06)", () => {
     platform();
     renderAppAt("/dashboard");
 
-    const band = await screen.findByRole("region", { name: "Bandeau des cotations" });
+    // Le bandeau attend d'abord les cotations, à sa hauteur, puis les montre
+    const coca = await screen.findByRole("link", { name: /KO 91,41/ });
+    const band = screen.getByRole("region", { name: "Bandeau des cotations" });
+    expect(band).toContainElement(coca);
     expect(within(band).getAllByRole("list")).toHaveLength(1);
-    const coca = await within(band).findByRole("link", { name: /KO 91,41/ });
     expect(coca).toHaveAttribute("href", "/markets/KO");
     expect(within(band).getByRole("link", { name: /AIR 190,50/ })).toHaveTextContent("-1,16 %");
     // La copie qui sert au défilement continu est cachée aux lecteurs d'écran
     expect(within(band).getAllByRole("link", { name: /KO/ })).toHaveLength(1);
+  });
+
+  it("garde sa place en attendant les premières cotations : rien ne bouge à leur arrivée", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers(), ...quoteHandlers([]) });
+    renderAppAt("/dashboard");
+
+    const band = await screen.findByRole("region", { name: "Bandeau des cotations" });
+    expect(band).toHaveAttribute("aria-busy", "true");
+    expect(within(band).getByText("En attente des premières cotations…")).toBeInTheDocument();
+    expect(within(band).queryByRole("list")).not.toBeInTheDocument();
   });
 
   it("met à jour un prix poussé par WebSocket, avec le flash du sens du mouvement", async () => {

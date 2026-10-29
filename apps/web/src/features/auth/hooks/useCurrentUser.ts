@@ -5,6 +5,11 @@ import { useSessionStore } from "@/shared/lib/session-store";
 export interface CurrentUser {
   account: AccountResponse | null;
   isLoading: boolean;
+  /**
+   * Le profil n'a encore jamais répondu, ni compte ni erreur. Après une première réponse, une
+   * relecture remet la requête en attente sans rien effacer de ce qui est affiché.
+   */
+  isAwaitingFirstAnswer: boolean;
   /** Profil impossible à lire (ex. trop de requêtes, plateforme injoignable) ; null sinon. */
   loadingProblem: ProblemDetails | null;
   reload: () => void;
@@ -23,6 +28,8 @@ export function useCurrentUser(): CurrentUser {
   return {
     account,
     isLoading: isAuthenticated && profile.isPending,
+    isAwaitingFirstAnswer:
+      isAuthenticated && profile.dataUpdatedAt === 0 && profile.errorUpdatedAt === 0,
     loadingProblem: isAuthenticated && profile.isError ? toProblem(profile.error) : null,
     reload: () => {
       void profile.refetch();

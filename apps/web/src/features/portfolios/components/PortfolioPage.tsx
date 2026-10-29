@@ -115,6 +115,7 @@ export function PortfolioPage() {
                 glossaryCode="profit-since-start"
                 value={formatAmount(portfolio.profitSinceStart, portfolio.referenceCurrency)}
                 change={profitRatio(portfolio)}
+                changeDecimals={2}
                 period="du capital initial"
               />
               <KpiCard

@@ -63,9 +63,19 @@ Plan en quatre tranches : 2a système de mouvement ; 2b « La planète des march
 - **« Aucun portefeuille » affiché pendant le chargement** (trouvé par les tests de l'écran) : les widgets du portefeuille montraient l'état vide avant l'arrivée de la liste, puis l'en-tête changeait de bloc. Ils gardent maintenant leur place (squelettes de la même taille) tant que la liste n'est pas arrivée, et une erreur de chargement est dite comme telle.
 - **Taille de la valeur** : la classe `text-4xl` n'existe pas dans l'échelle typographique (elle s'arrête à `text-3xl`, 2,75 rem) ; la valeur s'affichait à la taille du texte courant.
 
+### Problème trouvé par la CI de la tranche 2c, et ce que sa recherche a montré (étape 2d, première partie)
+
+- **La CI de `87d0057` a échoué** : à 390 px, le tableau de bord débordait de 11 px (parcours d'interface `responsive.spec.ts`, deux essais). En local, le contrôle passait : il mesurait l'écran au moment où son titre apparaissait. Relevé image par image : le coupable était un **squelette** de l'en-tête, de largeur fixe, pendant le chargement. Correction à la cause : aucun squelette n'est plus large que son conteneur (`Skeleton`, `max-w-full`). Le contrôle est **renforcé** : il observe chaque image du chargement (1,5 s) en plus de l'écran final ; il a aussitôt trouvé le même défaut sur la fiche d'un actif et la page d'un portefeuille à 320 px, corrigés par le même changement.
+- **Nouveau contrôle de tous les écrans** (`e2e/screens.spec.ts`, 18 écrans, sombre et clair, sur la plateforme réelle) : WCAG 2.2 AA, animations en direct sans tâche longue ni décalage, décalage au chargement. Il a trouvé :
+  - **une violation d'accessibilité existante** sur le journal d'audit : le tableau défile mais n'est pas atteignable au clavier (WCAG 2.1.1) ; corrigée dans `DataTable` pour tous les tableaux ;
+  - **des décalages au chargement de tous les écrans connectés** (tableau de bord : 0,11 à 0,17, au-delà du seuil « bon » de 0,1) : le cadre de l'application était dessiné avant le profil de l'utilisateur, puis la navigation, le bandeau et l'horloge apparaissaient en poussant la page. Le cadre attend maintenant la première réponse du profil ; le bandeau garde sa hauteur en attendant les cotations ; les squelettes de l'en-tête ont la taille de leur contenu. Au plus 0,036 ensuite (écran Trader) ;
+  - **le texte qui changeait de police** au chargement des pages publiques : polices du premier écran préchargées, décalage nul.
+- **Boucle de rendu évitée avant livraison** : la première version de l'attente du profil démontait le cadre à chaque relecture du profil ; en cas d'erreur, chaque nouvel abonné relançait la lecture, sans fin (8 800 rendus dans le test « profil impossible à lire »). Le cadre n'attend que la première réponse.
+- **Lisibilité** : le gain d'un portefeuille s'affiche avec deux décimales (−10,79 USD sur 100 000 : −0,01 %, et non « 0,0 % » avec une flèche vers le bas).
+
 ### En cours
 
-- Tranche 2d : touche « finance », homogénéisation de tous les écrans, polices préchargées (décalage du chargement), contrôles d'accessibilité et de performance sur tous les écrans, captures « après ».
+- Tranche 2d, suite : touche « finance » (grille de terminal, mèches de bougies, lueur ambrée), homogénéisation des écrans, page `/design`, captures « après ».
 
 ### Problèmes ouverts
 

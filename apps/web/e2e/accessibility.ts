@@ -20,6 +20,19 @@ export async function settleAnimations(page: Page): Promise<void> {
   );
 }
 
+/**
+ * Attend que chaque compteur animé (AnimatedNumber, animé par Motion et non par le navigateur)
+ * affiche sa valeur finale, celle que lisent les lecteurs d'écran.
+ */
+export async function settleCounters(page: Page): Promise<void> {
+  await page.waitForFunction(() =>
+    Array.from(document.querySelectorAll("[data-animated-number]")).every((counter) => {
+      const [shown, exact] = Array.from(counter.children);
+      return shown?.textContent === exact?.textContent;
+    }),
+  );
+}
+
 /** Analyse axe-core (WCAG 2.2 AA) de la page, une fois ses animations finies. */
 export async function analyzeAccessibility(page: Page) {
   await settleAnimations(page);

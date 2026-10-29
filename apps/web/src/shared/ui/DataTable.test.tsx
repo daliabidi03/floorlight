@@ -88,6 +88,14 @@ describe("DataTable", () => {
     expect(screen.getByRole("button", { name: "Page suivante" })).toBeDisabled();
   });
 
+  it("se fait défiler au clavier : la zone du tableau est un groupe atteignable", () => {
+    renderTable();
+
+    const region = screen.getByRole("group", { name: "Instruments" });
+    expect(region).toHaveAttribute("tabindex", "0");
+    expect(within(region).getByRole("table", { name: "Instruments" })).toBeInTheDocument();
+  });
+
   it("affiche l'état vide quand il n'y a aucune ligne", () => {
     renderTable([]);
 

@@ -8,6 +8,46 @@
       content="Floorlight — simulateur de salle de marché pédagogique : trading virtuel, risque, IA, stress testing bancaire et actuariat."
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <!--
+      Polices du premier écran, chargées en même temps que le code (jeu « latin », qui couvre le
+      français) : elles sont prêtes avant le premier rendu, le texte ne change pas de police sous les
+      yeux (aucun décalage de mise en page, NFR-02, ADR-013 D9).
+    -->
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2"
+    />
+    <link
+      rel="preload"
+      as="font"
+      type="font/woff2"
+      crossorigin
+      href="/node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2"
+    />
     <script src="/theme-init.js"></script>
     <title>Floorlight — simulateur de salle de marché</title>
   </head>

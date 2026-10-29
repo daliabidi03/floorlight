@@ -108,8 +108,15 @@ export function DataTable<Row>({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Positionnée : un texte pour lecteurs d'écran (sr-only, en absolu) reste dans la zone qui défile */}
-      <div className="relative max-h-[28rem] overflow-auto rounded-card border border-border">
+      {/* Positionnée : un texte pour lecteurs d'écran (sr-only, en absolu) reste dans la zone qui défile.
+          Atteignable au clavier : un tableau sans lien ni bouton doit pouvoir défiler aux flèches
+          (WCAG 2.1.1). Un groupe, pas un repère : la carte qui l'entoure porte souvent le même nom. */}
+      <div
+        role="group"
+        aria-label={caption}
+        tabIndex={0}
+        className="relative max-h-[28rem] overflow-auto rounded-card border border-border"
+      >
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>

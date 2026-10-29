@@ -38,9 +38,11 @@ function PlatformVersion() {
   const { info, isLoading, hasError, correlationId, retry } = usePlatformInfo();
   if (isLoading) {
     return (
+      // Trois lignes, comme la réponse : rien ne bouge quand elle arrive
       <div aria-busy="true" className="flex flex-col gap-2">
         <Skeleton className="h-5 w-40" />
         <Skeleton className="h-5 w-56" />
+        <Skeleton className="h-5 w-48" />
       </div>
     );
   }
@@ -54,7 +56,8 @@ function PlatformVersion() {
     );
   }
   return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+    // Lignes de 20 px (leading-5), la hauteur des squelettes qu'elles remplacent
+    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm leading-5">
       <dt className="text-text-muted">Plateforme</dt>
       <dd>{info.name}</dd>
       <dt className="text-text-muted">Version</dt>

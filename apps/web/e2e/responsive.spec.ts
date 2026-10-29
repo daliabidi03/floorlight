@@ -1,5 +1,39 @@
 import { expect, test } from "@playwright/test";
 
+import type { Page } from "@playwright/test";
+
+import { settleCounters } from "./accessibility";
+
+/** Durée pendant laquelle le chargement est observé, image par image. */
+const LOADING_WATCH_MS = 1500;
+
+/**
+ * Le plus grand débordement horizontal relevé à chaque image pendant `ms` : un squelette ou un
+ * compteur qui déborde un instant pendant le chargement est vu, pas seulement l'écran final.
+ */
+async function largestOverflowDuring(page: Page, ms: number): Promise<number> {
+  return page.evaluate(
+    (duration) =>
+      new Promise<number>((resolve) => {
+        let largest = 0;
+        const end = performance.now() + duration;
+        const sample = () => {
+          largest = Math.max(
+            largest,
+            document.documentElement.scrollWidth - document.documentElement.clientWidth,
+          );
+          if (performance.now() < end) {
+            requestAnimationFrame(sample);
+          } else {
+            resolve(largest);
+          }
+        };
+        requestAnimationFrame(sample);
+      }),
+    ms,
+  );
+}
+
 import { INTERFACE_PORTFOLIO_ID } from "./interface-portfolios";
 import { INTERFACE_STRUCTURE_ONLY, isAgainstRunningStack, openAdminSession } from "./session";
 
@@ -56,10 +90,18 @@ for (const viewport of VIEWPORTS) {
           await openAdminSession(page);
         }
         await page.goto(path);
+        expect(await largestOverflowDuring(page, LOADING_WATCH_MS), "pendant le chargement").toBe(
+          0,
+        );
         await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
         const loadedTable = TABLES_LOADED_AFTER_TITLE[path];
         if (loadedTable !== undefined) {
           await expect(page.getByRole("table", { name: loadedTable })).toBeVisible();
+        }
+        if (path === "/dashboard") {
+          // L'en-tête arrive après le titre ; sa valeur défile depuis zéro : on mesure à la fin
+          await expect(page.getByRole("region", { name: "Portefeuille Croissance" })).toBeVisible();
+          await settleCounters(page);
         }
 
         const overflow = await page.evaluate(

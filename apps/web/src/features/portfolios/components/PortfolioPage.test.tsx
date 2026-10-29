@@ -65,7 +65,7 @@ describe("Un portefeuille (UI-03, TRD-04)", () => {
     expect(indicators).toContain("Valeur totale");
     expect(indicators).toContain("82 000,00 USD");
     expect(indicators).toContain("-18 000,00 USD");
-    expect(indicators).toContain("-18,0 %du capital initial");
+    expect(indicators).toContain("-18,00 %du capital initial");
     const rows = within(
       await screen.findByRole("table", { name: "Journal des mouvements de liquidités" }),
     ).getAllByRole("row");

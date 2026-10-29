@@ -1,5 +1,6 @@
 import { Outlet } from "react-router";
 
+import { SessionPending } from "@/features/auth/components/SessionPending";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { TickerBand } from "@/features/markets/components/TickerBand";
 import { useRiskAlertNotices } from "@/features/portfolios/hooks/useRiskAlertNotices";
@@ -19,11 +20,18 @@ import { TopBar } from "./TopBar";
  */
 export function AppShell() {
   usePreferencesSync();
-  const { hasPermission } = useCurrentUser();
+  const { hasPermission, isAwaitingFirstAnswer } = useCurrentUser();
   // Exécutions en direct (TRD-03), où que l'on soit dans l'application
   useOrderUpdates(hasPermission("order:place"));
   // Alertes de risque en direct (RSK-04) : le marché peut faire dépasser une limite à tout moment
   useRiskAlertNotices(hasPermission("portfolio:manage"));
+  // Sans le profil, les permissions sont inconnues : navigation, bandeau et horloge apparaîtraient
+  // après coup et feraient tout bouger. Le cadre attend la première réponse du profil, et seulement
+  // elle : ensuite il reste en place (une erreur s'explique à l'écran, une relecture ne le démonte
+  // pas, sinon chaque nouvel abonné relancerait la lecture, sans fin).
+  if (isAwaitingFirstAnswer) {
+    return <SessionPending message="Ouverture de votre espace…" />;
+  }
   return (
     <div className="flex min-h-screen bg-bg text-text">
       <a

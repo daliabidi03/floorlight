@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { Navigate, useLocation } from "react-router";
 
 import { useSession } from "../hooks/useSession";
+import { SessionPending } from "./SessionPending";
 
 /**
  * Garde des écrans connectés : sans session, retour à la connexion, puis à l'écran demandé une fois
@@ -11,14 +12,7 @@ export function RequireAuth({ children }: { children: ReactNode }) {
   const status = useSession();
   const location = useLocation();
   if (status === "checking") {
-    return (
-      <div
-        aria-busy="true"
-        className="flex min-h-screen items-center justify-center bg-bg text-text-muted"
-      >
-        <p role="status">Vérification de votre session…</p>
-      </div>
-    );
+    return <SessionPending message="Vérification de votre session…" />;
   }
   if (status === "signed-out") {
     // L'écran qui a fermé la session est en train d'en ouvrir un autre (accueil, connexion).

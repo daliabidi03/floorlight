@@ -56,7 +56,16 @@ export function TickerBand() {
     quotedSymbols.includes(instrument.symbol),
   );
   if (quoted.length === 0) {
-    return null;
+    // Le bandeau garde sa hauteur en attendant les cotations : rien ne bouge à leur arrivée
+    return (
+      <section
+        aria-label="Bandeau des cotations"
+        aria-busy="true"
+        className="border-b border-border bg-surface-1 text-sm text-text-muted"
+      >
+        <p className="flex min-h-10 items-center px-4">En attente des premières cotations…</p>
+      </section>
+    );
   }
   const isMoving = !prefersReducedMotion && !isPaused;
   const trackStyle = {

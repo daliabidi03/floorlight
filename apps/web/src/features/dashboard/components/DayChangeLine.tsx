@@ -23,11 +23,12 @@ export function DayChangeLine({
   const since = change.isSinceStart
     ? `depuis l'ouverture du portefeuille, le ${formatDate(change.startDay)}`
     : `depuis la clôture du ${formatDate(change.startDay)}`;
+  // Deux lignes fixes (le montant, puis sa référence) : la hauteur ne dépend pas de la largeur
   return (
-    <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-      <span
+    <div className="flex flex-col gap-1 text-sm">
+      <p
         className={classNames(
-          "inline-flex items-center gap-1.5 font-numeric text-base font-medium",
+          "flex items-center gap-1.5 font-numeric text-base font-medium",
           direction === "up" && "text-gain-text",
           direction === "down" && "text-loss-text",
           direction === "flat" && "text-text-muted",
@@ -43,11 +44,11 @@ export function DayChangeLine({
           decimals={MINOR_UNITS[currency]}
         />
         <span>({formatPercent(ratio, 2)})</span>
-      </span>
-      <span className="flex items-center gap-1 text-text-muted">
-        {since}
+      </p>
+      <p className="flex min-h-6 items-center gap-1 text-text-muted">
+        <span className="truncate">{since}</span>
         <InfoBubble code="portfolio-day-change" label="Variation du jour" />
-      </span>
-    </p>
+      </p>
+    </div>
   );
 }

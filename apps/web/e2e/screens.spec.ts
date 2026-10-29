@@ -1,0 +1,172 @@
+import { writeFile } from "node:fs/promises";
+
+import { expect, type Page, test, type TestInfo } from "@playwright/test";
+
+import { analyzeAccessibility } from "./accessibility";
+import { marketOrder } from "./orders";
+import { loadShift, renderingReport, startRenderingWatch, watchLoadShifts } from "./rendering";
+import { isAgainstRunningStack, signIn, signInAsNewClient } from "./session";
+
+/**
+ * Tous les écrans, en sombre et en clair, sur la plateforme démarrée (feuille de route, étape 2d ;
+ * NFR-02, UI-01) :
+ * - WCAG 2.2 AA (axe-core), une fois les animations finies ;
+ * - pendant 1,5 s d'animations en direct (bandeau, prix, planète) : aucune tâche longue de plus de
+ *   50 ms, aucun décalage de mise en page ;
+ * - au chargement, depuis le premier rendu : décalage cumulé (CLS) au plus 0,1, le seuil « bon »
+ *   des Core Web Vitals ; zéro sur les pages publiques (polices préchargées, ADR-013 D9).
+ * Le relevé de chaque écran est joint au rapport.
+ */
+const THEMES = [
+  { name: "sombre", value: "dark" },
+  { name: "clair", value: "light" },
+] as const;
+type Theme = (typeof THEMES)[number];
+
+/** Seuil « bon » du décalage cumulé de mise en page (Core Web Vitals). */
+const GOOD_LAYOUT_SHIFT = 0.1;
+/** Durée d'observation des animations en direct. */
+const LIVE_WATCH_MS = 1500;
+
+interface Screen {
+  name: string;
+  path: string;
+  /** Pages publiques : polices préchargées et squelettes à la bonne taille, aucun décalage. */
+  isPublic?: boolean;
+}
+
+interface ScreenReport {
+  screen: string;
+  theme: string;
+  loadShift: number;
+  liveShift: number;
+  longTasks: number[];
+}
+
+async function setTheme(page: Page, theme: Theme) {
+  const current = await page.evaluate(() => document.documentElement.dataset.theme);
+  if (current !== theme.value) {
+    await page
+      .getByRole("button", { name: /Passer au thème/ })
+      .first()
+      .click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", theme.value);
+  }
+}
+
+async function checkScreens(page: Page, testInfo: TestInfo, screens: Screen[], theme: Theme) {
+  const reports: ScreenReport[] = [];
+  for (const screen of screens) {
+    await page.goto(screen.path);
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await page.evaluate(() => document.fonts.ready);
+    const shiftAtLoad = await loadShift(page);
+
+    const results = await analyzeAccessibility(page);
+    expect(results.violations, `${screen.name} (${theme.name})`).toEqual([]);
+
+    await startRenderingWatch(page);
+    await page.waitForTimeout(LIVE_WATCH_MS);
+    const live = await renderingReport(page);
+    reports.push({
+      screen: screen.name,
+      theme: theme.name,
+      loadShift: Number(shiftAtLoad.toFixed(5)),
+      liveShift: Number(live.layoutShift.toFixed(5)),
+      longTasks: live.longTasks,
+    });
+  }
+  const file = testInfo.outputPath(`rendu-${theme.name}.json`);
+  await writeFile(file, JSON.stringify(reports, null, 2));
+  await testInfo.attach(`rendu-${theme.name}`, { path: file, contentType: "application/json" });
+  for (const report of reports) {
+    const where = `${report.screen} (${report.theme})`;
+    expect(report.longTasks, `tâches longues pendant les animations : ${where}`).toEqual([]);
+    expect(report.liveShift, `décalage pendant les animations : ${where}`).toBe(0);
+    const isPublic = screens.find((screen) => screen.name === report.screen)?.isPublic === true;
+    if (isPublic) {
+      expect(report.loadShift, `décalage au chargement : ${where}`).toBe(0);
+    } else {
+      expect(report.loadShift, `décalage au chargement : ${where}`).toBeLessThanOrEqual(
+        GOOD_LAYOUT_SHIFT,
+      );
+    }
+  }
+}
+
+test.describe("tous les écrans, dans les deux thèmes", () => {
+  test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
+
+  for (const theme of THEMES) {
+    test(`écrans publics, thème ${theme.name}`, async ({ page }, testInfo) => {
+      await watchLoadShifts(page);
+      await page.goto("/");
+      await setTheme(page, theme);
+      await checkScreens(
+        page,
+        testInfo,
+        [
+          { name: "accueil", path: "/", isPublic: true },
+          { name: "connexion", path: "/login", isPublic: true },
+          { name: "design", path: "/design", isPublic: true },
+          { name: "à propos", path: "/about", isPublic: true },
+        ],
+        theme,
+      );
+    });
+
+    test(`écrans d'un client, thème ${theme.name}`, async ({ page }, testInfo) => {
+      test.setTimeout(180_000);
+      await signInAsNewClient(page, `ecrans-${theme.value}`);
+      await page.goto("/portfolios");
+      await page.getByRole("button", { name: "Ouvrir mon premier portefeuille" }).click();
+      const opening = page.getByRole("dialog", { name: "Ouvrir un portefeuille" });
+      await opening.getByLabel("Nom").fill("Écrans");
+      await opening.getByLabel("Devise de référence", { exact: true }).selectOption("USD");
+      await opening.getByRole("button", { name: "Ouvrir" }).click();
+      await expect(page.getByRole("heading", { level: 1, name: "Écrans" })).toBeVisible();
+      const portfolioPath = new URL(page.url()).pathname;
+      // Un ordre exécuté ou en attente selon l'heure : les écrans ont des données dans les deux cas
+      await marketOrder(page, "Acheter", "EURUSD", "1000");
+      await marketOrder(page, "Acheter", "KO", "5");
+      await setTheme(page, theme);
+      await watchLoadShifts(page);
+      await checkScreens(
+        page,
+        testInfo,
+        [
+          { name: "tableau de bord", path: "/dashboard" },
+          { name: "marchés", path: "/markets" },
+          { name: "fiche d'un actif", path: "/markets/KO" },
+          { name: "trader", path: "/trade?symbol=KO" },
+          { name: "portefeuilles", path: "/portfolios" },
+          { name: "portefeuille", path: portfolioPath },
+          { name: "historique", path: "/transactions" },
+          { name: "profil", path: "/profile" },
+          { name: "mes analyses", path: "/my-analyses" },
+        ],
+        theme,
+      );
+    });
+
+    test(`écrans d'administration, thème ${theme.name} @admin`, async ({ page }, testInfo) => {
+      test.setTimeout(120_000);
+      await signIn(page, "admin@floorlight.test");
+      await setTheme(page, theme);
+      await watchLoadShifts(page);
+      await checkScreens(
+        page,
+        testInfo,
+        [
+          { name: "utilisateurs", path: "/admin/users" },
+          { name: "données de marché", path: "/admin/market-data" },
+          { name: "paramètres de simulation", path: "/admin/simulation-settings" },
+          { name: "supervision", path: "/admin/supervision" },
+          { name: "journal d'audit", path: "/admin/audit-log" },
+        ],
+        theme,
+      );
+    });
+  }
+});

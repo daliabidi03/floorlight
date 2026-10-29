@@ -63,3 +63,13 @@ L'utilisateur demande une interface « au niveau d'un produit financier haut de 
 ## D8 — Actualités des positions
 
 - La route des actualités accepte plusieurs instruments (`symbol=KO&symbol=AIR`, 50 au plus) : les titres qui concernent l'un d'eux, en une requête. Chaque titre porte déjà les instruments qu'il concerne ; l'écran montre ceux que l'utilisateur détient.
+
+## D9 — Un chargement qui ne fait rien bouger (étape 2d)
+
+Mesuré d'abord sur chaque écran (`e2e/screens.spec.ts`, décalages relevés dès le premier rendu, comme le CLS des Core Web Vitals), puis corrigé à la cause :
+
+- **Polices préchargées** (`index.html`, `<link rel="preload">`) : les cinq fichiers du premier écran (IBM Plex Sans 400, 500, 600, IBM Plex Mono 400, Bricolage Grotesque variable, jeu « latin » qui couvre le français) partent avec le code ; le texte ne change plus de police sous les yeux. Vite donne au préchargement et à la feuille de style le même fichier. Écarté : `font-display: optional` (une première visite garderait la police de secours) ; des polices de secours aux mesures ajustées (mesures à recalculer à chaque version des polices).
+- **Le cadre attend la première réponse du profil** (`AppShell`) : sans lui, les permissions sont inconnues, et navigation, bandeau des cotations et horloge apparaissaient après coup en poussant toute la page (0,05 à 0,17 de décalage). Seulement la *première* réponse : une relecture du profil le remet en attente, et démonter le cadre à chaque relecture relançait la lecture sans fin (boucle trouvée par le test « profil impossible à lire », corrigée avant d'être livrée).
+- **Squelettes à la taille de ce qu'ils remplacent** (bandeau des cotations, en-tête du tableau de bord, version de la plateforme), et **jamais plus larges que leur conteneur** (`Skeleton` : `max-w-full`) : un squelette de 256 px débordait d'un écran de 320 px pendant le chargement (la CI de la tranche 2c l'a vu à 390 px, sur le tableau de bord).
+- **Tableaux** : la zone qui défile est atteignable au clavier (`tabIndex=0`, groupe nommé par la légende du tableau) ; sans lien ni bouton, un tableau long ne pouvait pas défiler au clavier (WCAG 2.1.1, journal d'audit).
+- **Contrôles** : sur les 18 écrans, en sombre et en clair : WCAG 2.2 AA ; pendant 1,5 s d'animations en direct, aucune tâche longue de plus de 50 ms et aucun décalage ; au chargement, décalage cumulé au plus 0,1 (seuil « bon » des Core Web Vitals ; relevé : 0,036 au plus, sur l'écran Trader) et nul sur les pages publiques. L'affichage mobile est observé à chaque image pendant le chargement, plus seulement à la fin.

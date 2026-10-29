@@ -48,7 +48,8 @@ export function AnimatedNumber({
   }, [value, isReduced, numeric]);
 
   return (
-    <span className={className}>
+    // data-animated-number : les tests de bout en bout attendent la fin du défilement
+    <span className={className} data-animated-number>
       <m.span aria-hidden="true">{shown}</m.span>
       <span className="sr-only">{format(value)}</span>
     </span>
