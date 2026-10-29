@@ -130,6 +130,23 @@ Aucun parcours relancé dans les deux tentatives (67 parcours réels chacune). �
 
 **Écarté** : relever le seuil ou multiplier les relances (contraire à la règle d'or 12) ; comparer la médiane plutôt que le 95e centile (plus stable, mais ce n'est pas l'objectif écrit) ; une référence prise sur le poste de développement (machine différente de celle du contrôle) ; une référence prise sur une seule tentative (son 95e centile peut tomber bas par chance, et le budget échouerait ensuite sans régression) ; espacer les vérifications de santé à 30 s (moins de pics, mais chacun aussi lourd, et une panne vue trois fois plus tard).
 
+## 4 quater. Tours d'échauffement du relevé de latence (NFR-01, 29/10/2026)
+
+**Constat.** La CI du commit `ac7bd7e` (exécution 40857586759) est verte, mais le parcours de latence n'est passé qu'à sa relance automatique. Au premier essai, `/api/v1/me/preferences` avait un 95e centile de 136 ms, pour un budget de 107 ms (référence 67 ms). Or ce commit ne touchait que l'interface : aucune lecture de l'API n'avait changé.
+
+**Cause, mesurée** dans la trace Playwright du premier essai (gardée en cas d'échec) :
+
+- en CI, ce parcours est le premier lancé sur la plateforme qui vient de démarrer ;
+- ses deux premiers tours (4,4 premières secondes) sont lents pour **toutes** les lectures (113 à 313 ms) : les JVM du gateway et de core-api compilent encore leur code à la volée et ouvrent leurs premières connexions ;
+- avec 40 mesures, le 95e centile est la troisième mesure la plus lente ; pour `/me/preferences`, deux des trois plus lentes (135 et 138 ms) venaient de ces deux tours ;
+- la machine n'était pas plus lente : la médiane des 50e centiles (32 ms) est celle des deux tentatives de la référence (35 et 37 ms). La relance, sur une plateforme déjà chaude, donne 22 ms.
+
+**Correction** : trois tours d'échauffement, non comptés, avant les 40 mesures (`WARM_UP_ROUNDS`, noté `warmUpRounds` dans le relevé). C'est la méthode de tout banc de mesure : un démarrage à froid arrive une fois par déploiement, ce n'est pas le temps de réponse établi que vise NFR-01. Le seuil de 300 ms, le budget de 30 %, le plancher de 40 ms, le nombre de mesures et la relance ne changent pas.
+
+**Référence renouvelée** avec cette méthode : c'est un changement voulu de la mesure, admis par le §4 ter. Les anciennes valeurs comprenaient la mise en route ; les nouvelles, plus basses, rendent le budget **plus strict**, pas plus lâche.
+
+**Écarté** : relever la référence avec l'ancienne méthode (elle garderait le hasard de la mise en route) ; lancer ce parcours en dernier (il dépendrait de l'ordre des fichiers, et les autres parcours laissent des données et des tâches de fond) ; un plancher plus haut (ce serait affaiblir le contrôle, règle d'or 12).
+
 ## 5. Autres choix
 
 | Sujet | Choix |

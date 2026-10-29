@@ -43,6 +43,12 @@ Plan en quatre tranches : 2a système de mouvement ; 2b « La planète des march
 - **Terres peu visibles en thème sombre** : couleurs propres à la carte (`--planet-ocean`, `--planet-land`, `--planet-night`) dans les deux thèmes.
 - **Villes trop proches pour des cibles cliquables** (Europe, Asie de l'Est ; WCAG 2.5.8) : le pointeur désigne la ville la plus proche, le clavier passe par la liste des villes.
 
+### Problème trouvé dans la CI de la tranche 2a et corrigé (NFR-01, ADR-004 §4 quater)
+
+- **Constat** : la CI de `ac7bd7e` est verte, mais **le parcours de latence n'est passé qu'à sa relance automatique** : premier essai, `/api/v1/me/preferences` à 136 ms pour un budget de 107 ms, alors que le commit ne touchait que l'interface.
+- **Cause, lue dans la trace du premier essai** : le parcours est le premier lancé sur la plateforme qui vient de démarrer ; ses deux premiers tours mesuraient la mise en route des JVM (toutes les lectures entre 113 et 313 ms), et deux des trois mesures les plus lentes de cette lecture en venaient. La machine n'était pas plus lente (médianes identiques à celles de la référence).
+- **Correction** : trois tours d'échauffement non comptés ; seuils, budget, plancher et relance inchangés. La référence est renouvelée avec cette méthode, à partir de deux tentatives de la CI : plus basse, elle rend le contrôle plus strict.
+
 ### En cours
 
 - Tranche 2c : tableau de bord vitrine (dont la version compacte de la planète : EXT-11 reste 🟨 jusque-là).

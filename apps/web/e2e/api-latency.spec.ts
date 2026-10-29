@@ -16,6 +16,13 @@ import { isAgainstRunningStack, signInAsNewClient } from "./session";
 const P95_TARGET_MS = 300;
 /** 40 mesures par lecture : le 95e centile écarte les deux plus lentes, pas une seule (ADR-004 §4 ter). */
 const SAMPLES_PER_REQUEST = 40;
+/**
+ * Tours d'échauffement, non comptés. En CI, ce parcours est le premier lancé sur la plateforme qui
+ * vient de démarrer : ses deux premiers tours mesuraient la mise en route des JVM (compilation à la
+ * volée, premières connexions), toutes lectures confondues, pas un temps de réponse établi
+ * (ADR-004 §4 quater).
+ */
+const WARM_UP_ROUNDS = 3;
 /** Relevé de référence pris en CI (`task perf:reference RUN=<numéro>`) : le budget ne vaut qu'en CI. */
 const REFERENCE_FILE = new URL("./latence-reference.json", import.meta.url);
 const isOnCi = process.env.CI === "true";
@@ -41,6 +48,10 @@ async function readReference(): Promise<LatencyReference | null> {
   }
 }
 
+async function pause(): Promise<void> {
+  await new Promise((resolve) => setTimeout(resolve, PAUSE_BETWEEN_REQUESTS_MS));
+}
+
 async function timed(api: APIRequestContext, path: string, token: string): Promise<number> {
   const start = performance.now();
   const response = await api.get(path, { headers: { Authorization: `Bearer ${token}` } });
@@ -51,7 +62,8 @@ async function timed(api: APIRequestContext, path: string, token: string): Promi
 
 /**
  * Tranche C7d de la Phase 4 sur la plateforme réelle (NFR-01) : les lectures des écrans, mesurées
- * à travers le gateway comme le navigateur les fait, 40 fois chacune. Le 95e centile de chacune, et
+ * à travers le gateway comme le navigateur les fait, 40 fois chacune après trois tours
+ * d'échauffement. Le 95e centile de chacune, et
  * de l'ensemble, reste sous 300 ms ; en CI, il n'augmente pas de plus de 30 % par rapport au relevé
  * de référence (budget de régression, ADR-004 §4 ter). Le relevé complet est joint au rapport.
  */
@@ -116,12 +128,18 @@ test.describe("temps de réponse de l'API sur la plateforme démarrée", () => {
       "/api/v1/market/status",
     ];
 
+    for (let round = 0; round < WARM_UP_ROUNDS; round += 1) {
+      for (const path of reads) {
+        await timed(api, path, accessToken);
+        await pause();
+      }
+    }
     const durations = new Map<string, number[]>();
     for (let sample = 0; sample < SAMPLES_PER_REQUEST; sample += 1) {
       for (const path of reads) {
         const measured = await timed(api, path, accessToken);
         durations.set(path, [...(durations.get(path) ?? []), measured]);
-        await new Promise((resolve) => setTimeout(resolve, PAUSE_BETWEEN_REQUESTS_MS));
+        await pause();
       }
     }
 
@@ -142,6 +160,7 @@ test.describe("temps de réponse de l'API sur la plateforme démarrée", () => {
           overallP95: overall,
           targetMs: P95_TARGET_MS,
           samplesPerRequest: SAMPLES_PER_REQUEST,
+          warmUpRounds: WARM_UP_ROUNDS,
           report,
           budget: {
             relativeIncrease: RELATIVE_BUDGET,
