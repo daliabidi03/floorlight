@@ -60,13 +60,7 @@ public class DashboardService {
                             "WIDGET_NOT_ALLOWED",
                             "Le widget « " + widget.label() + " » n'est pas disponible avec vos droits.");
                 });
-        DashboardLayout layout = layouts.findById(userId)
-                .map(found -> {
-                    found.replace(widgets, clock.instant());
-                    return found;
-                })
-                .orElseGet(() -> DashboardLayout.of(userId, widgets, clock.instant()));
-        layouts.save(layout);
+        layouts.saveWidgets(userId, DashboardLayout.encoded(widgets), clock.instant());
         return view(widgets, false, permissions);
     }
 

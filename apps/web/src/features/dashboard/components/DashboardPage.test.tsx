@@ -109,6 +109,49 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     });
   });
 
+  it("envoie les changements rapides un par un, le dernier état voulu en dernier", async () => {
+    let releaseFirst: (response: Response) => void = () => undefined;
+    const replace = vi
+      .fn<FakeHandler>()
+      .mockImplementationOnce(
+        () =>
+          new Promise<Response>((resolve) => {
+            releaseFirst = resolve;
+          }),
+      )
+      .mockImplementation((init) =>
+        jsonResponse(200, {
+          ...dashboard([]),
+          widgets: (sentJson(init) as { widgets: string[] }).widgets.map((code) => ({
+            code,
+            label: AVAILABLE.find((widget) => widget.code === code)?.label ?? code,
+          })),
+        }),
+      );
+    showDashboard({
+      "GET /api/v1/me/dashboard": () =>
+        jsonResponse(200, dashboard(["PORTFOLIO_SUMMARY", "RECENT_TRANSACTIONS", "RISK_ALERTS"])),
+      "PUT /api/v1/me/dashboard": replace,
+    });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Personnaliser" }));
+
+    // Trois changements pendant que le premier enregistrement est encore en route
+    await user.click(screen.getByRole("button", { name: "Retirer « Alertes de risque »" }));
+    await user.click(screen.getByRole("button", { name: "Descendre « Mon portefeuille »" }));
+    await user.click(screen.getByRole("button", { name: "Monter « Mon portefeuille »" }));
+    expect(replace).toHaveBeenCalledTimes(1);
+    releaseFirst(jsonResponse(200, dashboard(["PORTFOLIO_SUMMARY", "RECENT_TRANSACTIONS"])));
+
+    await waitFor(() => {
+      expect(replace).toHaveBeenCalledTimes(2);
+    });
+    expect(sentJson(replace.mock.calls[1]?.[0])).toEqual({
+      widgets: ["PORTFOLIO_SUMMARY", "RECENT_TRANSACTIONS"],
+    });
+    expect(widgetTitles()).toEqual(["Mon portefeuille", "Dernières transactions"]);
+  });
+
   it("déplace un widget par glisser-déposer", async () => {
     const replace = vi.fn<FakeHandler>(() =>
       jsonResponse(200, dashboard(["RECENT_TRANSACTIONS", "PORTFOLIO_SUMMARY"])),

@@ -2,8 +2,14 @@ package tn.esprit.floorlight.identity.api;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +28,7 @@ import tools.jackson.databind.json.JsonMapper;
 class DashboardApiIntegrationTest {
 
     private static final String DASHBOARD = "/api/v1/me/dashboard";
+    private static final int SIMULTANEOUS_SAVES = 6;
 
     @Autowired
     private MockMvcTester mockMvc;
@@ -82,6 +89,34 @@ class DashboardApiIntegrationTest {
         assertThat(reset).hasStatusOk();
         assertThat(api.body(api.get(DASHBOARD, trader)).get("isDefault").asBoolean())
                 .isTrue();
+    }
+
+    @Test
+    void simultaneousFirstSavesAllSucceed() throws Exception {
+        // Deux changements rapides : deux enregistrements partent ensemble, sans disposition encore enregistrée
+        ExecutorService executor = Executors.newFixedThreadPool(SIMULTANEOUS_SAVES);
+        CountDownLatch start = new CountDownLatch(1);
+        try {
+            List<Future<Integer>> statuses = new ArrayList<>();
+            for (int index = 0; index < SIMULTANEOUS_SAVES; index++) {
+                List<String> widgets = index % 2 == 0 ? List.of("NEWS") : List.of("PERFORMANCE");
+                statuses.add(executor.submit(() -> {
+                    start.await();
+                    return api.put(DASHBOARD, Map.of("widgets", widgets), trader)
+                            .getResponse()
+                            .getStatus();
+                }));
+            }
+            start.countDown();
+            for (Future<Integer> status : statuses) {
+                assertThat(status.get(30, TimeUnit.SECONDS)).isEqualTo(200);
+            }
+        } finally {
+            executor.shutdownNow();
+        }
+        assertThat(codes(api.body(api.get(DASHBOARD, trader)).get("widgets")))
+                .singleElement()
+                .isIn("NEWS", "PERFORMANCE");
     }
 
     @Test

@@ -31,13 +31,14 @@ public class DashboardLayout {
     public static DashboardLayout of(UUID userId, List<DashboardWidget> widgets, Instant now) {
         DashboardLayout layout = new DashboardLayout();
         layout.userId = userId;
-        layout.replace(widgets, now);
+        layout.widgets = encoded(widgets);
+        layout.updatedAt = now;
         return layout;
     }
 
-    public void replace(List<DashboardWidget> chosen, Instant now) {
-        widgets = chosen.stream().map(DashboardWidget::name).collect(Collectors.joining(","));
-        updatedAt = now;
+    /** Les codes dans l'ordre, séparés par des virgules, comme en base. */
+    public static String encoded(List<DashboardWidget> widgets) {
+        return widgets.stream().map(DashboardWidget::name).collect(Collectors.joining(","));
     }
 
     /** Les widgets enregistrés ; un code que la plateforme ne connaît plus est ignoré. */
