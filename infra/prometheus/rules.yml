@@ -1,0 +1,18 @@
+# Règles de la plateforme (NFR-01, NFR-05) : la latence de l'API mesurée en continu au gateway, seul
+# point d'entrée, comme le navigateur la vit.
+groups:
+  - name: floorlight-performance
+    rules:
+      # 95e centile des requêtes de l'API sur 5 minutes, en secondes (hors WebSocket et santé)
+      - record: floorlight:api_latency_seconds:p95_5m
+        expr: >
+          histogram_quantile(0.95,
+            sum by (le) (rate(http_server_requests_seconds_bucket{job="gateway", uri!~"/ws.*|/actuator.*"}[5m])))
+      - alert: ApiLatencyP95AboveTarget
+        expr: floorlight:api_latency_seconds:p95_5m > 0.3
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Le 95e centile de l'API dépasse 300 ms depuis 10 minutes (objectif NFR-01)"
+          description: "p95 sur 5 minutes au gateway : {{ $value | humanizeDuration }}."

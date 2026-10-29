@@ -79,6 +79,13 @@ Le test `tokens.test.ts` calcule les contrastes WCAG de chaque thème. Constat :
 
 L'accessibilité est vérifiée par **axe-core dans Playwright** (WCAG 2.2 A et AA, sur les deux thèmes) plutôt que par `eslint-plugin-jsx-a11y`, qui ne prend pas encore en charge ESLint 10.
 
+## 4 bis. Temps de réponse de l'API mesuré en continu (NFR-01, 29/10/2026)
+
+- **Au gateway**, seul point d'entrée : histogrammes Micrometer de `http.server.requests` (déjà publiés) ; règle Prometheus `floorlight:api_latency_seconds:p95_5m` (95e centile sur 5 minutes, hors WebSocket et santé) et alerte `ApiLatencyP95AboveTarget` au-delà de 300 ms pendant 10 minutes (`infra/prometheus/rules.yml`, vérifiées par `promtool`) ; tuile dédiée dans Grafana « Santé de la plateforme ».
+- **À chaque CI**, sur la plateforme réelle : le parcours `e2e/api-latency.spec.ts` (nouveau client, portefeuille de deux positions) lit vingt fois chacune des vingt lectures des écrans à travers le gateway, comme le navigateur, à un rythme sous le quota par utilisateur ; il échoue si le 95e centile d'une lecture, ou de l'ensemble, atteint 300 ms, et joint le relevé (`latence-api.json`).
+- **Hors calculs longs** : le rapport de risque et la performance, calculés à la demande, sont mesurés aussi (ce ne sont pas des calculs longs) ; les calculs longs (entraînement, backtesting, stress tests) seront des jobs asynchrones avec progression (Phase 5).
+- Écarté : un outil de charge dédié (k6, Gatling) : il mesurerait la tenue en charge, pas l'objectif tel qu'il est écrit (le temps de réponse vu par un utilisateur), et ajouterait un outil à la chaîne.
+
 ## 5. Autres choix
 
 | Sujet | Choix |

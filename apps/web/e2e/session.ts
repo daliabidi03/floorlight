@@ -7,7 +7,7 @@ import { mockTrading } from "./interface-trading";
 /** Plateforme réelle (task up) si E2E_BASE_URL est défini ; sinon interface seule, API simulée. */
 /**
  * Parcours réels connectés avec le compte administrateur de démonstration. Ils partagent le quota
- * de requêtes de ce compte (20 par seconde, rafale de 40, ADR-005 §6) : ils passent un par un, dans
+ * de requêtes de ce compte (20 par seconde, rafale de 80, ADR-005 §6) : ils passent un par un, dans
  * le projet « chromium-admin » (playwright.config.ts), sans jamais relever le quota.
  */
 export const ADMIN_ACCOUNT = { tag: "@admin" };

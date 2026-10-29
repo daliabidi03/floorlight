@@ -222,9 +222,25 @@ C7 est découpée en quatre : C7a (historique, TRD-05), C7b (performance et comp
 - **Lectures refusées par le quota (429)** : une erreur 4xx n'était jamais réessayée, or un 429 se lève en un instant ; l'application réessaie un 429 jusqu'à trois fois, après 1, 2 puis 3 s (test unitaire).
 - **Parcours réels et quotas** (ADR-005 §6, quotas inchangés) : les parcours qui utilisent le compte administrateur de démonstration partagent son quota ; ils passent un par un (projet Playwright « chromium-admin », étiquette `@admin`). L'inscription, la confirmation et la connexion des parcours, toutes depuis la même adresse IP, attendent comme un utilisateur patient quand le quota d'authentification est atteint : la réponse 429 de l'appel lui-même fait foi, le mot de passe effacé par l'écran est ressaisi, la page de confirmation est rechargée, le temps imparti au parcours est prolongé de l'attente, et seuls ces refus attendus ne comptent pas comme erreurs de console.
 
+### Corrigé — deux enregistrements simultanés du tableau de bord (trouvé par la CI de C7c)
+
+- **Constat** : un parcours instable (réussi au second essai, run 40789782498) : deux changements rapides envoyaient deux enregistrements à la fois ; sans disposition enregistrée, les deux créaient la ligne, le second recevait 409. Pire : arrivés dans le désordre, ils pouvaient laisser l'avant-dernier état.
+- **Correction à la cause** : côté serveur, l'enregistrement est une seule instruction « ajouter ou remplacer » (`ON CONFLICT`) ; côté écran, les enregistrements partent un par un, le dernier état voulu en dernier. Tests : six enregistrements simultanés tous acceptés (`DashboardApiIntegrationTest`, qui reproduisait le 409) ; trois changements pendant un enregistrement en cours, un seul envoi suivant avec l'état final (`DashboardPage.test.tsx`).
+
+### Décision — rafale du quota par utilisateur : 40 → 80 (29/10/2026, choix de l'utilisateur)
+
+- Un chargement de page coûte environ 20 requêtes depuis le tableau de bord ; deux rechargements rapides d'un même utilisateur dépassaient la rafale de 40 (429, visibles en console). La rafale passe à 80 ; le débit soutenu (20 par seconde et par utilisateur) et le quota d'authentification (30 par minute et par adresse IP) ne changent pas (ADR-005 §9).
+
+### Fait — tranche C7d : temps de réponse de l'API mesuré en continu (NFR-01)
+
+- **Prometheus** : règle `floorlight:api_latency_seconds:p95_5m` (95e centile sur 5 minutes au gateway, seul point d'entrée) et alerte `ApiLatencyP95AboveTarget` (au-delà de 300 ms pendant 10 minutes), dans `infra/prometheus/rules.yml`, vérifiées par `promtool` et chargées (24 ms relevés) ; tuile dédiée dans Grafana « Santé de la plateforme ».
+- **Parcours réel** `e2e/api-latency.spec.ts`, à chaque CI : un client neuf, un portefeuille de deux positions ; les vingt lectures des écrans, vingt fois chacune à travers le gateway, sous le quota ; échec si le 95e centile d'une lecture ou de l'ensemble atteint 300 ms ; relevé joint (`latence-api.json`). Mesures : p95 global 30 ms (parcours seul) à 56 ms (pendant toute la suite) ; la plus lente, le rapport de risque, 45 à 148 ms.
+- **Documents** : ADR-004 §4 bis, matrice (NFR-01 : reste les calculs longs en jobs asynchrones, Phase 5).
+- **Vérifié** : 476 tests core-api, 87 gateway, 681 market-engine, 456 de l'interface, `task check` vert ; parcours réels 64 (dont la latence), places ouvertes comme en CI ; 90 tests d'interface seule ; console propre.
+
 ### Prochaine étape
 
-Tranche C7d : temps de réponse de l'API mesuré (NFR-01 : p95 < 300 ms hors calculs longs). Puis le rituel de fin de Phase 4.
+Rituel de fin de Phase 4 : relecture de chaque exigence de la phase dans `docs/01` et dans le PDF d'origine, avec la preuve de chaque critère ; planning, captures, rapport final ; puis arrêt pour validation.
 
 ---
 
