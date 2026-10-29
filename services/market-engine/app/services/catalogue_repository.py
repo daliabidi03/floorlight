@@ -13,7 +13,7 @@ from zoneinfo import ZoneInfo
 
 from sqlalchemy import Engine, RowMapping, text
 
-from app.domain.instrument import AssetClass, Instrument, Market
+from app.domain.instrument import AssetClass, Instrument, Location, Market
 from app.domain.quote_route import QuoteProvider, QuoteRoute
 from app.domain.trading_session import SessionWindow, WeeklySchedule, WeeklyTime
 
@@ -37,7 +37,12 @@ class CatalogueRepository:
         self.engine = engine
 
     def list_markets(self) -> list[Market]:
-        query = text("SELECT code, name, timezone, schedule FROM markets ORDER BY display_order")
+        query = text(
+            """
+            SELECT code, name, timezone, schedule, city, latitude, longitude, reference_symbol
+            FROM markets ORDER BY display_order
+            """
+        )
         with self.engine.connect() as connection:
             return [_to_market(row) for row in connection.execute(query).mappings()]
 
@@ -130,6 +135,10 @@ def _to_market(row: RowMapping) -> Market:
         calendar_source=schedule.get("calendarSource"),
         calendar_until=date.fromisoformat(until) if until else None,
         schedule_note=schedule.get("note"),
+        location=None
+        if row["city"] is None
+        else Location(row["city"], float(row["latitude"]), float(row["longitude"])),
+        reference_symbol=row["reference_symbol"],
     )
 
 

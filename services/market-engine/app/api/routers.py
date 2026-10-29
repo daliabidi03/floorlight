@@ -1,6 +1,7 @@
 """Assemblage des routes : publiques par exception, protégées par défaut (ADR-005 §6).
 
-- `public_router` : chaque route publique y est déclarée une à une (aujourd'hui : la santé).
+- `public_router` : chaque route publique y est déclarée une à une : la santé, et les places de
+  cotation de la carte de la page d'accueil, sans aucun prix (EXT-11).
 - `protected_router` : tout le reste. Sa dépendance commune exige un jeton d'accès valide ;
   une route ajoutée ici est protégée sans rien écrire de plus.
 - `internal_router` : les appels entre services (`/internal/v1/**`), avec le jeton de service ;
@@ -30,12 +31,14 @@ from app.api import (
     model_parameters,
     news,
     news_feeds,
+    public_places,
 )
 from app.api.internal_access import INTERNAL_PREFIX, require_service_token
 from floorlight_auth import AUTHENTICATION_RESPONSES, get_authenticated_user
 
 public_router = APIRouter()
 public_router.include_router(health.router)
+public_router.include_router(public_places.router)
 
 protected_router = APIRouter(
     dependencies=[Depends(get_authenticated_user)], responses=AUTHENTICATION_RESPONSES

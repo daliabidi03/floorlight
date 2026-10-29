@@ -29,6 +29,21 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     expect(cocaCola.closest("tr")).toHaveTextContent("En séance");
   });
 
+  it("ne montre que les instruments d'une place choisie sur la carte des places (EXT-11)", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
+    const { router } = renderAppAt("/markets?place=EURONEXT_PARIS");
+    const user = userEvent.setup();
+
+    expect(await screen.findByText("Place : Euronext Paris")).toBeInTheDocument();
+    const table = await screen.findByRole("table", { name: "Tous les instruments" });
+    expect(within(table).getByText("Airbus")).toBeInTheDocument();
+    expect(within(table).queryByText("Coca-Cola")).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Toutes les places" }));
+    expect(await within(table).findByText("Coca-Cola")).toBeInTheDocument();
+    expect(router.state.location.search).toBe("");
+  });
+
   it("explique chaque colonne par une bulle du glossaire central (EXT-08)", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
     renderAppAt("/markets");

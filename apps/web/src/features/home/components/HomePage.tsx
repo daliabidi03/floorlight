@@ -1,5 +1,6 @@
 import { ArrowRight, BrainCircuit, GraduationCap, Landmark, ShieldCheck } from "lucide-react";
 
+import { MarketsPlanet } from "@/features/markets/components/MarketsPlanet";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 
 const PILLARS = [
@@ -55,6 +56,21 @@ export function HomePage() {
         </div>
       </section>
 
+      <section aria-labelledby="planet-title" className="mt-16">
+        <p className="font-numeric text-xs tracking-widest text-accent-text uppercase">En direct</p>
+        <h2 id="planet-title" className="mt-2 text-xl">
+          La planète des marchés
+        </h2>
+        <p className="mt-1 max-w-3xl text-sm text-text-muted">
+          Chaque place de cotation s'allume à son ouverture et s'éteint à sa clôture, à l'heure
+          réelle ; la nuit avance avec le soleil. Survolez une ville, ou choisissez-la dans la
+          liste, pour voir son heure locale et son état.
+        </p>
+        <div className="mt-6">
+          <MarketsPlanet variant="full" />
+        </div>
+      </section>
+
       <section aria-labelledby="pillars-title" className="mt-20">
         <h2 id="pillars-title" className="text-xl">
           Ce que vous pourrez faire
@@ -73,8 +89,8 @@ export function HomePage() {
       </section>
 
       <p className="mt-16 text-sm text-text-muted">
-        État du projet : Phase 1, socle technique et design system. Les écrans arrivent phase par
-        phase ; chaque écran prévu indique déjà ce qu'il fera et quand.
+        Les écrans arrivent phase par phase ; chaque écran prévu indique déjà ce qu'il fera et
+        quand.
       </p>
     </div>
   );

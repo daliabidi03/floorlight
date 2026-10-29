@@ -32,6 +32,11 @@
   --loss-text: var(--loss);
   --warning-text: var(--warning);
   --info-text: var(--info);
+
+  /* « La planète des marchés » (EXT-11) : océans, terres, et la nuit, une ombre sur les deux */
+  --planet-ocean: #0e131b;
+  --planet-land: #263042;
+  --planet-night: color-mix(in oklab, #000 50%, transparent);
 }
 
 [data-theme="light"] {
@@ -55,6 +60,10 @@
   --loss-text: #c62c2c;
   --warning-text: #9f550e;
   --info-text: #2b67c3;
+
+  --planet-ocean: #fbfaf7;
+  --planet-land: #e6dfd1;
+  --planet-night: color-mix(in oklab, var(--text) 12%, transparent);
 }
 
 :root {

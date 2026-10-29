@@ -346,6 +346,8 @@ L'administrateur gère efficacement :
 - **EXT-08 — Interface guidée et glossaire central** (remplace le « Mode Découverte / Mode Pro », décision du 28/10/2026). Renforce CTX-02, UI-01.
   *Acceptation :* un seul mode, guidé ; un glossaire central (un seul endroit, en français simple, un exemple chiffré par terme) alimente toutes les bulles « C'est quoi ? » et sera réutilisé par l'Académie ; aucun réglage de mode ni de palette dans l'interface.
 - **EXT-09 — Assistant pédagogique conversationnel** (optionnel, désactivable) : répond aux questions de vocabulaire en s'appuyant sur les leçons de l'Académie ; branché via un adaptateur, aucune dépendance obligatoire à un service payant.
+- **EXT-11 — « La planète des marchés »** (ajoutée le 29/10/2026, construite à l'étape 2 de la feuille de route vers la Phase 5, avant la Phase 11) : carte du monde animée, en temps réel, au centre de la page d'accueil et en version compacte en tête du tableau de bord. Renforce UI-06, TRD-01, OBJ-03.
+  *Acceptation :* chaque place de cotation du catalogue s'allume à son ouverture et s'éteint à sa clôture, à l'heure réelle (état calculé par le serveur, relu à chaque changement) ; la nuit avance avec le soleil ; flux lumineux discrets entre les places ouvertes ; au survol ou au clavier : nom de la place, heure locale, état (ouverte, fermée, pré-ouverture), variation du jour de son instrument repère (utilisateurs connectés), lien vers ses instruments ; données cartographiques du domaine public (Natural Earth), sources citées ; entièrement utilisable au clavier, avec une alternative textuelle (tableau des places) ; aucun prix pour les visiteurs non connectés ; mouvement réduit respecté ; ni décalage de mise en page ni tâche longue pendant ses animations.
 
 ---
 

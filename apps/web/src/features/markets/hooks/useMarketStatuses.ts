@@ -1,8 +1,6 @@
 import { useListMarkets } from "@/shared/lib/api/generated/market-engine";
 
-/** Au plus une minute entre deux lectures, et une lecture juste après chaque changement d'état. */
-const MAX_REFRESH_INTERVAL_MS = 60_000;
-const AFTER_CHANGE_DELAY_MS = 1_000;
+import { SESSION_STALE_TIME_MS, untilNextSessionChange } from "../utils/session-refresh";
 
 /**
  * Places de cotation et leur état (Pré-ouverture / Séance / Clôture), calculé par le serveur.
@@ -11,13 +9,13 @@ const AFTER_CHANGE_DELAY_MS = 1_000;
 export function useMarketStatuses() {
   const result = useListMarkets({
     query: {
-      staleTime: MAX_REFRESH_INTERVAL_MS,
-      refetchInterval: (query) => {
-        const markets = query.state.data?.status === 200 ? query.state.data.data : [];
-        const nextChanges = markets.map((market) => Date.parse(market.nextChangeAt) - Date.now());
-        const untilNextChange = Math.min(MAX_REFRESH_INTERVAL_MS, ...nextChanges);
-        return Math.max(AFTER_CHANGE_DELAY_MS, untilNextChange + AFTER_CHANGE_DELAY_MS);
-      },
+      staleTime: SESSION_STALE_TIME_MS,
+      refetchInterval: (query) =>
+        untilNextSessionChange(
+          (query.state.data?.status === 200 ? query.state.data.data : []).map(
+            (market) => market.nextChangeAt,
+          ),
+        ),
     },
   });
   return {

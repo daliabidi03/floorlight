@@ -37,6 +37,27 @@
         }
       }
     },
+    "/api/v1/market/public/places": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Places de cotation sur la carte : ville, coordonnées, état de la séance (sans prix)",
+        "operationId": "listPublicPlaces",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicPlacesResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/market/access": {
       "get": {
         "tags": [
@@ -9041,6 +9062,60 @@
             "examples": [
               "Horaires d'hiver (09:00-14:00)."
             ]
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City",
+            "description": "Ville de la place sur la carte ; vide pour un marché de gré à gré sans lieu unique",
+            "examples": [
+              "New York"
+            ]
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude",
+            "description": "Latitude de la ville, degrés décimaux"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude",
+            "description": "Longitude de la ville, degrés décimaux"
+          },
+          "referenceSymbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencesymbol",
+            "description": "Instrument dont la variation du jour représente la place (son indice s'il est au catalogue)",
+            "examples": [
+              "SPX"
+            ]
           }
         },
         "type": "object",
@@ -9055,7 +9130,11 @@
           "upcomingCalendarDays",
           "calendarSource",
           "calendarUntil",
-          "scheduleNote"
+          "scheduleNote",
+          "city",
+          "latitude",
+          "longitude",
+          "referenceSymbol"
         ],
         "title": "MarketResponse"
       },
@@ -9922,6 +10001,151 @@
           "retryAt"
         ],
         "title": "ProviderStatusResponse"
+      },
+      "PublicPlaceResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "NYSE"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "New York Stock Exchange"
+            ]
+          },
+          "city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "City",
+            "description": "Ville de la place ; vide pour un marché de gré à gré sans lieu unique",
+            "examples": [
+              "New York"
+            ]
+          },
+          "latitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latitude",
+            "description": "Latitude de la ville, degrés décimaux"
+          },
+          "longitude": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Longitude",
+            "description": "Longitude de la ville, degrés décimaux"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "description": "Fuseau horaire IANA de la place",
+            "examples": [
+              "America/New_York"
+            ]
+          },
+          "sessionState": {
+            "$ref": "#/components/schemas/SessionState",
+            "description": "État du marché maintenant"
+          },
+          "nextChangeAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Nextchangeat",
+            "description": "Prochain changement d'état (UTC)"
+          },
+          "nextSessionState": {
+            "$ref": "#/components/schemas/SessionState",
+            "description": "État après ce changement"
+          },
+          "referenceSymbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencesymbol",
+            "description": "Instrument dont la variation du jour représente la place (la variation elle-même est réservée aux utilisateurs connectés) ; vide s'il est archivé",
+            "examples": [
+              "SPX"
+            ]
+          },
+          "referenceName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Referencename",
+            "description": "Nom de cet instrument",
+            "examples": [
+              "S&P 500"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "city",
+          "latitude",
+          "longitude",
+          "timezone",
+          "sessionState",
+          "nextChangeAt",
+          "nextSessionState",
+          "referenceSymbol",
+          "referenceName"
+        ],
+        "title": "PublicPlaceResponse"
+      },
+      "PublicPlacesResponse": {
+        "properties": {
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/PublicPlaceResponse"
+            },
+            "type": "array",
+            "title": "Places"
+          },
+          "locationSource": {
+            "$ref": "#/components/schemas/DataSourceResponse",
+            "description": "Source des coordonnées des villes"
+          }
+        },
+        "type": "object",
+        "required": [
+          "places",
+          "locationSource"
+        ],
+        "title": "PublicPlacesResponse"
       },
       "QuoteProvider": {
         "type": "string",

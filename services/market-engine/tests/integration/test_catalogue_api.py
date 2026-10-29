@@ -4,6 +4,7 @@ from collections import Counter
 from collections.abc import Callable
 
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine, text
 
 AuthorizationHeader = Callable[..., dict[str, str]]
 
@@ -303,3 +304,84 @@ def test_reading_the_catalogue_requires_the_market_read_permission(
         response = api.get(f"/api/v1/market{path}", headers=without_permission)
         assert response.status_code == 403, path
         assert response.json()["code"] == "FORBIDDEN"
+
+
+# Lieux de la carte des places (EXT-11), relevés dans Natural Earth v5.1.2 (migration 0018)
+PLACED_CITIES = {
+    "NYSE": ("New York", 40.7519, -73.982),
+    "EURONEXT_PARIS": ("Paris", 48.8686, 2.3314),
+    "TSE": ("Tokyo", 35.687, 139.7495),
+    "SAO_PAULO": ("São Paulo", -23.5567, -46.627),
+    "BVMT": ("Tunis", 36.8028, 10.1797),
+}
+OVER_THE_COUNTER = {"FOREX", "BONDS_US", "BONDS_EUR"}
+
+
+def test_each_place_has_its_city_and_reference_instrument(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    markets = {
+        market["code"]: market
+        for market in api.get("/api/v1/market/markets", headers=authorization()).json()
+    }
+
+    for code, (city, latitude, longitude) in PLACED_CITIES.items():
+        assert (markets[code]["city"], markets[code]["latitude"], markets[code]["longitude"]) == (
+            city,
+            latitude,
+            longitude,
+        )
+    # Un marché de gré à gré n'a pas de lieu unique, mais il a son instrument repère
+    for code in OVER_THE_COUNTER:
+        assert markets[code]["city"] is None
+        assert markets[code]["latitude"] is None
+        assert markets[code]["referenceSymbol"] is not None
+    assert markets["NYSE"]["referenceSymbol"] == "SPX"
+    assert markets["BVMT"]["referenceSymbol"] == "TUNINDEX"
+    assert all(market["referenceSymbol"] is not None for market in markets.values())
+
+
+def test_the_places_of_the_home_map_are_public_and_carry_no_price(api: TestClient) -> None:
+    response = api.get("/api/v1/market/public/places")
+
+    assert response.status_code == 200
+    body = response.json()
+    assert [place["code"] for place in body["places"]] == MARKET_CODES
+    nyse = body["places"][0]
+    assert set(nyse) == {
+        "code",
+        "name",
+        "city",
+        "latitude",
+        "longitude",
+        "timezone",
+        "sessionState",
+        "nextChangeAt",
+        "nextSessionState",
+        "referenceSymbol",
+        "referenceName",
+    }
+    assert nyse["city"] == "New York"
+    assert (nyse["referenceSymbol"], nyse["referenceName"]) == ("SPX", "S&P 500")
+    assert nyse["sessionState"] in {"PRE_OPEN", "OPEN", "CLOSED"}
+    assert body["locationSource"]["code"] == "NATURAL_EARTH"
+    assert "Domaine public" in body["locationSource"]["licence"]
+
+
+def test_an_archived_reference_instrument_is_not_given_on_the_public_map(
+    api: TestClient, database_engine: Engine
+) -> None:
+    with database_engine.begin() as connection:
+        connection.execute(
+            text("UPDATE instruments SET is_active = false WHERE symbol = 'TUNINDEX'")
+        )
+    try:
+        places = api.get("/api/v1/market/public/places").json()["places"]
+    finally:
+        with database_engine.begin() as connection:
+            connection.execute(
+                text("UPDATE instruments SET is_active = true WHERE symbol = 'TUNINDEX'")
+            )
+
+    tunis = next(place for place in places if place["code"] == "BVMT")
+    assert (tunis["referenceSymbol"], tunis["referenceName"]) == (None, None)

@@ -64,6 +64,18 @@ class MarketResponse(CamelModel):
         description="Simplification des horaires simulés, à signaler",
         examples=["Horaires d'hiver (09:00-14:00)."],
     )
+    city: str | None = Field(
+        description="Ville de la place sur la carte ; vide pour un marché de gré à gré sans lieu "
+        "unique",
+        examples=["New York"],
+    )
+    latitude: float | None = Field(description="Latitude de la ville, degrés décimaux")
+    longitude: float | None = Field(description="Longitude de la ville, degrés décimaux")
+    reference_symbol: str | None = Field(
+        description="Instrument dont la variation du jour représente la place (son indice s'il "
+        "est au catalogue)",
+        examples=["SPX"],
+    )
 
 
 class InstrumentSummary(CamelModel):
@@ -130,9 +142,14 @@ class InstrumentDetail(InstrumentSummary):
 
 
 def to_market_response(view: MarketView) -> MarketResponse:
+    location = view.market.location
     return MarketResponse(
         code=view.market.code,
         name=view.market.name,
+        city=None if location is None else location.city,
+        latitude=None if location is None else location.latitude,
+        longitude=None if location is None else location.longitude,
+        reference_symbol=view.market.reference_symbol,
         timezone=view.market.schedule.timezone.key,
         session_state=view.status.state,
         next_change_at=view.status.next_change_at,

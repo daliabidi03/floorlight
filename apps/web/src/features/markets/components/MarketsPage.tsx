@@ -1,9 +1,12 @@
+import { X } from "lucide-react";
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 
 import { toProblem } from "@/shared/lib/api/problem";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { Button } from "@/shared/ui/Button";
 import { TextField } from "@/shared/ui/TextField";
 
 import { useInstrumentCatalogue } from "../hooks/useInstrumentCatalogue";
@@ -24,9 +27,15 @@ export function MarketsPage() {
   const markets = useMarketStatuses();
   const { status } = useMarketFeedStatus();
   const [query, setQuery] = useState("");
+  // Une place choisie sur la carte des places (EXT-11) : ses seuls instruments
+  const [search, setSearch] = useSearchParams();
+  const placeCode = search.get("place");
 
   const marketsByCode = new Map(markets.markets.map((market) => [market.code, market]));
-  const found = filterInstruments(catalogue.instruments, query);
+  const place = placeCode === null ? undefined : marketsByCode.get(placeCode);
+  const found = filterInstruments(catalogue.instruments, query).filter(
+    (instrument) => placeCode === null || instrument.marketCode === placeCode,
+  );
   const error = catalogue.error ?? markets.error;
 
   return (
@@ -53,6 +62,21 @@ export function MarketsPage() {
             placeholder="Symbole ou nom : KO, Airbus, pétrole…"
           />
         </div>
+        {placeCode !== null && (
+          <p className="flex items-center gap-2 text-sm text-text">
+            Place : {place?.name ?? placeCode}
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<X size={16} aria-hidden="true" />}
+              onClick={() => {
+                setSearch({});
+              }}
+            >
+              Toutes les places
+            </Button>
+          </p>
+        )}
         {status !== null && (
           <p className="flex items-center gap-2 text-sm text-text-muted">
             Prix en direct <DataModeBadge status={status} />

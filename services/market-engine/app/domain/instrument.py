@@ -34,12 +34,23 @@ def is_valid_symbol(symbol: str) -> bool:
 
 
 @dataclass(frozen=True, slots=True)
+class Location:
+    """Ville d'une place de cotation et ses coordonnées (degrés décimaux, Natural Earth)."""
+
+    city: str
+    latitude: float
+    longitude: float
+
+
+@dataclass(frozen=True, slots=True)
 class Market:
     """Place de cotation : nom, fuseau, horaires de séance et calendrier.
 
     `calendar_source` : d'où viennent les jours fériés (None : aucun calendrier connu, comme sur
     le Forex) ; `calendar_until` : dernier jour couvert par ce calendrier ; `schedule_note` :
-    simplification des horaires à signaler (ex. horaires d'hiver seulement).
+    simplification des horaires à signaler (ex. horaires d'hiver seulement) ; `location` : sa
+    ville sur la carte des places (EXT-11), absente pour un marché de gré à gré sans lieu unique ;
+    `reference_symbol` : l'instrument dont la variation du jour représente la place.
     """
 
     code: str
@@ -48,6 +59,8 @@ class Market:
     calendar_source: str | None = None
     calendar_until: date | None = None
     schedule_note: str | None = None
+    location: Location | None = None
+    reference_symbol: str | None = None
 
 
 @dataclass(frozen=True, slots=True)

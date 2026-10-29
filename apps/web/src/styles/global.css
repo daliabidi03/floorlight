@@ -251,6 +251,38 @@
   animation: signal-ring var(--duration-ample) var(--ease-standard) 2;
 }
 
+/*
+ * « La planète des marchés » (EXT-11) : une place ouverte rayonne d'une lueur ambrée qui s'élargit,
+ * et des flux discrets parcourent les arcs entre places ouvertes. Immobiles avec moins d'animations.
+ */
+@keyframes planet-glow {
+  from {
+    opacity: 0.55;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+@keyframes planet-flow {
+  to {
+    stroke-dashoffset: -40;
+  }
+}
+
+@utility animate-planet-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: planet-glow 2.4s var(--ease-enter) infinite;
+}
+
+@utility animate-planet-flow {
+  stroke-dasharray: 3 7;
+  animation: planet-flow 3s linear infinite;
+}
+
 /* Flash des prix (docs/02 §4, élément 8) : la cellule s'éclaire 300 ms en vert ou en rouge */
 @keyframes flash-up {
   from {

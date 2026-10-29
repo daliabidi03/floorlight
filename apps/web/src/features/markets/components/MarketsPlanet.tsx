@@ -1,0 +1,297 @@
+import { Table2 } from "lucide-react";
+import { lazy, Suspense, useState } from "react";
+
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+import type { PublicPlaceResponse } from "@/shared/lib/api/generated/market-engine";
+import { toProblem } from "@/shared/lib/api/problem";
+import { classNames } from "@/shared/lib/class-names";
+import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import { useNow } from "@/shared/lib/use-now";
+import { Button } from "@/shared/ui/Button";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { ErrorState } from "@/shared/ui/ErrorState";
+import { Skeleton } from "@/shared/ui/Skeleton";
+import { TakeawayLine } from "@/shared/ui/TakeawayLine";
+
+import type { LiveQuote } from "../api/quote-store";
+import { useLiveQuotes } from "../hooks/useLiveQuotes";
+import { usePublicPlaces } from "../hooks/usePublicPlaces";
+import { overTheCounter, type PlaceHub, placeHubs, planetTakeaway } from "../utils/planet";
+import { PlaceDetails } from "./PlaceDetails";
+import { PlacesTable } from "./PlacesTable";
+import { SessionStateBadge } from "./SessionStateBadge";
+
+// La carte (d3-geo et les terres de Natural Earth) n'est chargée qu'avec elle
+const PlanetMap = lazy(async () => ({ default: (await import("./PlanetMap")).PlanetMap }));
+
+const ONE_MINUTE_MS = 60_000;
+/** Hauteur réservée aux lignes sous la liste des villes (gré à gré, « À retenir », légende, sources). */
+const PLANET_FOOTER_HEIGHT = "min-h-44";
+
+type Variant = "full" | "compact";
+
+/** Place réservée au dessin pendant son chargement : rien ne bouge quand il arrive. */
+function MapPlaceholder() {
+  return <Skeleton className="aspect-[2/1] h-auto w-full" />;
+}
+
+/**
+ * Place réservée pendant le chargement des places, à la forme de la planète : carte (2:1), détail
+ * de la ville, liste des villes et lignes du bas. Rien ne bouge quand les données arrivent.
+ */
+function PlanetPlaceholder({ isCompact }: { isCompact: boolean }) {
+  return (
+    <div aria-busy="true" className="flex flex-col gap-4">
+      <div
+        className={classNames(
+          "grid gap-5",
+          isCompact ? "lg:grid-cols-[3fr_2fr]" : "lg:grid-cols-[2fr_1fr]",
+        )}
+      >
+        <MapPlaceholder />
+        <Skeleton className="h-40 w-full lg:h-full" />
+      </div>
+      <Skeleton className="h-10 w-full" />
+      <Skeleton className={classNames("w-full", PLANET_FOOTER_HEIGHT)} />
+    </div>
+  );
+}
+
+/** Les trois états d'une ville sur la carte : la forme dit l'état, pas seulement la couleur. */
+function Legend() {
+  return (
+    <ul
+      aria-label="Légende de la carte"
+      className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-text-muted"
+    >
+      <li className="flex items-center gap-1.5">
+        <svg viewBox="0 0 12 12" className="size-3" aria-hidden="true">
+          <circle cx={6} cy={6} r={4} className="fill-accent" />
+        </svg>
+        ouverte, allumée
+      </li>
+      <li className="flex items-center gap-1.5">
+        <svg viewBox="0 0 12 12" className="size-3" aria-hidden="true">
+          <circle
+            cx={6}
+            cy={6}
+            r={4}
+            strokeWidth={1.5}
+            strokeDasharray="2 2"
+            className="fill-none stroke-accent"
+          />
+        </svg>
+        pré-ouverture
+      </li>
+      <li className="flex items-center gap-1.5">
+        <svg viewBox="0 0 12 12" className="size-3" aria-hidden="true">
+          <circle
+            cx={6}
+            cy={6}
+            r={3.5}
+            strokeWidth={1.4}
+            className="fill-surface-1 stroke-text-muted"
+          />
+        </svg>
+        fermée
+      </li>
+      <li className="flex items-center gap-1.5">
+        <span aria-hidden="true" className="size-3 rounded-sm bg-[var(--planet-night)]" />
+        la nuit, à l'heure réelle
+      </li>
+    </ul>
+  );
+}
+
+interface PlanetViewProps {
+  variant: Variant;
+  places: PublicPlaceResponse[];
+  locationSourceText: string;
+  quotes: Record<string, LiveQuote>;
+  canReadMarkets: boolean;
+}
+
+/** La planète, ses villes et leurs places ; la ville désignée est détaillée à côté. */
+function PlanetView({
+  variant,
+  places,
+  locationSourceText,
+  quotes,
+  canReadMarkets,
+}: PlanetViewProps) {
+  const now = useNow(ONE_MINUTE_MS);
+  const timezone = usePreferencesStore((state) => state.timezone);
+  const [chosenCity, setChosenCity] = useState<string | null>(null);
+  const [isTableShown, setIsTableShown] = useState(false);
+  const hubs = placeHubs(places);
+  const otc = overTheCounter(places);
+  const selected: PlaceHub | null =
+    hubs.find((hub) => hub.city === chosenCity) ??
+    hubs.find((hub) => hub.state === "OPEN") ??
+    hubs[0] ??
+    null;
+  const isCompact = variant === "compact";
+  const openCount = places.filter((place) => place.sessionState === "OPEN").length;
+  const summary = `Carte du monde : ${String(openCount)} places de cotation ouvertes sur ${String(places.length)}, dans ${String(hubs.length)} villes ; la nuit couvre la moitié du globe opposée au soleil.`;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div
+        className={classNames(
+          "grid gap-5",
+          isCompact ? "lg:grid-cols-[3fr_2fr]" : "lg:grid-cols-[2fr_1fr]",
+        )}
+      >
+        <div className="min-w-0">
+          <Suspense fallback={<MapPlaceholder />}>
+            <PlanetMap
+              hubs={hubs}
+              now={now}
+              selectedCity={selected?.city ?? null}
+              onSelect={setChosenCity}
+              summary={summary}
+              isCompact={isCompact}
+            />
+          </Suspense>
+        </div>
+        {/* Sur grand écran, le détail prend la hauteur de la carte et défile : survoler une ville
+            ne déplace rien sur la page */}
+        <div className="relative min-w-0">
+          <div className="lg:absolute lg:inset-0 lg:overflow-y-auto">
+            {selected !== null && (
+              <PlaceDetails
+                hub={selected}
+                now={now}
+                userTimezone={timezone}
+                quotes={quotes}
+                canReadMarkets={canReadMarkets}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div role="group" aria-label="Villes de la carte" className="flex flex-wrap gap-2">
+        {hubs.map((hub) => {
+          const open = hub.places.filter((place) => place.sessionState === "OPEN").length;
+          return (
+            <Button
+              key={hub.city}
+              variant={hub.city === selected?.city ? "primary" : "secondary"}
+              size="sm"
+              aria-pressed={hub.city === selected?.city}
+              onFocus={() => {
+                setChosenCity(hub.city);
+              }}
+              onClick={() => {
+                setChosenCity(hub.city);
+              }}
+            >
+              {hub.city}
+              <span className="font-numeric text-xs">
+                {String(open)}/{String(hub.places.length)}
+              </span>
+            </Button>
+          );
+        })}
+      </div>
+
+      <div className={classNames("flex flex-col gap-4", PLANET_FOOTER_HEIGHT)}>
+        {otc.length > 0 && (
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-text-muted">
+            <span>De gré à gré, sans lieu unique :</span>
+            {otc.map((place) => (
+              <span key={place.code} className="inline-flex items-center gap-1.5">
+                <span className="text-text">{place.name}</span>
+                <SessionStateBadge state={place.sessionState} />
+              </span>
+            ))}
+          </p>
+        )}
+
+        <TakeawayLine>{planetTakeaway(places, timezone)}</TakeawayLine>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Legend />
+          <Button
+            variant="ghost"
+            size="sm"
+            icon={<Table2 size={16} aria-hidden="true" />}
+            aria-expanded={isTableShown}
+            onClick={() => {
+              setIsTableShown(!isTableShown);
+            }}
+          >
+            {isTableShown ? "Masquer le tableau des places" : "Voir les places en tableau"}
+          </Button>
+        </div>
+        <p className="text-xs text-text-muted">
+          Villes : {locationSourceText}. Terres : Natural Earth 1:110m, paquet world-atlas (domaine
+          public). Nuit : position du soleil calculée à la minute (formules de la NOAA). États des
+          places : horaires et jours fériés publiés, calculés par le serveur.
+        </p>
+      </div>
+      {isTableShown && (
+        <PlacesTable
+          places={places}
+          now={now}
+          userTimezone={timezone}
+          quotes={quotes}
+          canReadMarkets={canReadMarkets}
+        />
+      )}
+    </div>
+  );
+}
+
+/** Les cotations des instruments repères, pour un utilisateur qui peut les lire. */
+function LivePlanetView(props: Omit<PlanetViewProps, "quotes" | "canReadMarkets">) {
+  const symbols = props.places
+    .map((place) => place.referenceSymbol)
+    .filter((symbol): symbol is string => symbol !== null);
+  const { quotes } = useLiveQuotes(symbols);
+  return <PlanetView {...props} quotes={quotes} canReadMarkets />;
+}
+
+/**
+ * « La planète des marchés » (EXT-11) : chaque place de cotation du catalogue s'allume à son
+ * ouverture et s'éteint à sa clôture, à l'heure réelle, sur une carte du monde où la nuit avance
+ * avec le soleil. Visiteurs : états et heures (faits publics) ; utilisateurs connectés : aussi la
+ * variation du jour de l'instrument repère de chaque place, en direct.
+ */
+export function MarketsPlanet({ variant }: { variant: Variant }) {
+  const { places, locationSource, isLoading, error, retry } = usePublicPlaces();
+  const { hasPermission } = useCurrentUser();
+
+  if (isLoading) {
+    return <PlanetPlaceholder isCompact={variant === "compact"} />;
+  }
+  if (error !== null) {
+    const problem = toProblem(error);
+    return (
+      <ErrorState message={problem.detail} correlationId={problem.correlationId} onRetry={retry} />
+    );
+  }
+  if (places.length === 0) {
+    return (
+      <EmptyState
+        title="Aucune place de cotation"
+        description="Le catalogue ne compte aucune place pour l'instant : un administrateur peut en ajouter depuis « Données de marché »."
+      />
+    );
+  }
+  const locationSourceText =
+    locationSource === null
+      ? "source non disponible"
+      : `${locationSource.name} — ${locationSource.licence}`;
+  return hasPermission("market:read") ? (
+    <LivePlanetView variant={variant} places={places} locationSourceText={locationSourceText} />
+  ) : (
+    <PlanetView
+      variant={variant}
+      places={places}
+      locationSourceText={locationSourceText}
+      quotes={{}}
+      canReadMarkets={false}
+    />
+  );
+}

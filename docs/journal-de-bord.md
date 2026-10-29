@@ -27,6 +27,31 @@ Plan en quatre tranches : 2a système de mouvement ; 2b « La planète des march
 - **Une tâche de 52 ms, parfois** : elle venait de la fin du chargement de `/design` (glossaire des bulles), mesurée trop tôt, pas d'une animation ; le parcours mesure une fois la page chargée.
 - **Captures écrites dans un dossier `faculte%20projet`** : chemin tiré d'une URL sans décodage ; dossier (créé par ce parcours, 21 captures) retiré, chemin corrigé (`fileURLToPath`).
 
+### Fait — tranche 2b : « La planète des marchés » (EXT-11, ADR-013 D4-D5)
+
+- **docs/01** : EXT-11 ajoutée au §12 avec ses critères d'acceptation (avant l'étape 5, puisqu'elle est construite ici) ; matrice.
+- **market-engine** : migration `0018` (ville, latitude, longitude, instrument repère de chaque place ; coordonnées de Natural Earth v5.1.2, domaine public, source citée `NATURAL_EARTH` ; marchés de gré à gré sans lieu) ; `GET /api/v1/market/public/places`, **publique et sans aucun prix** (ville, coordonnées, fuseau, état de la séance, prochain changement, symbole et nom du repère). **gateway** : seule cette route du moteur est ouverte sans jeton (test des chemins voisins : 401).
+- **Interface** : carte SVG en projection Equal Earth (d3-geo, terres de Natural Earth via world-atlas, chargées avec la carte seulement) ; nuit à l'heure réelle (position du soleil, formules de la NOAA, testées sur les solstices, les équinoxes et l'équation du temps) ; villes allumées d'une lueur ambrée à l'ouverture d'une de leurs places, forme qui dit l'état (pleine, pointillée, creuse) ; flux entre villes ouvertes ; détail de la ville (heure locale, état, prochain changement, variation du jour du repère pour les connectés, lien vers les instruments de la place : `/markets?place=`) ; liste des villes au clavier ; tableau des places ; « À retenir » ; légende ; sources. Relue au prochain changement d'état annoncé par le serveur ; variations poussées par WebSocket.
+- **Page d'accueil** : section « La planète des marchés » (le texte périmé « Phase 1 » est retiré). **Écran Marchés** : filtre par place et bouton « Toutes les places ».
+- **Une seule connexion temps réel** pour toute la session (`RealtimeConnection`, dans les fournisseurs) : passer d'une page publique à l'application la coupait et la rouvrait (avertissement « fermée avant d'être établie » dans la console).
+- **À propos** : crédits Motion, d3-geo, topojson-client, Natural Earth et world-atlas. ADR-001 (dépendances), ADR-005 (routes publiques), ADR-013, `modele-de-donnees.md`, docs/02 §4 point 10.
+- **Vérifié** : market-engine 693 tests (dont le contrat public sans prix et un repère archivé non donné), gateway 91, interface 481 (dont `MarketsPlanet.test.tsx` : visiteur sans prix, clavier, tableau, variation en direct, erreur, vide), parcours `e2e/planet.spec.ts` (WCAG 2.2 AA en sombre et en clair, clavier et tableau, squelette à la taille de la carte quand les données tardent, ni tâche longue ni décalage pendant les animations), 100 parcours d'interface, 74 parcours réels ; carte ouverte et vérifiée dans les deux thèmes ; console propre.
+
+### Problèmes rencontrés et corrigés (2b)
+
+- **La page bougeait au survol d'une ville** (détail plus ou moins haut selon le nombre de places de la ville) et **à l'arrivée des données** : sur grand écran, le détail prend la hauteur de la carte et défile ; le squelette reprend la forme exacte de la planète.
+- **Terres peu visibles en thème sombre** : couleurs propres à la carte (`--planet-ocean`, `--planet-land`, `--planet-night`) dans les deux thèmes.
+- **Villes trop proches pour des cibles cliquables** (Europe, Asie de l'Est ; WCAG 2.5.8) : le pointeur désigne la ville la plus proche, le clavier passe par la liste des villes.
+
+### En cours
+
+- Tranche 2c : tableau de bord vitrine (dont la version compacte de la planète : EXT-11 reste 🟨 jusque-là).
+
+### Problèmes ouverts
+
+- **Décalage de mise en page minuscule (0,00017) au chargement des pages publiques** : il vient du remplacement de la police de secours par la police du site dans l'en-tête public (déjà là avant l'étape 2), pas de la carte ; le parcours de la planète mesure donc ses animations une fois la page chargée, et un test dédié vérifie le squelette. À corriger à la cause en tranche 2d (polices préchargées).
+- **Message `LEAK: ByteBuf.release()` de Netty** dans le journal de `GatewayIdleConnectionTest` (gateway) : présent aussi dans les CI d'avant l'étape 2 ; le test passe. À analyser (tampon non libéré dans le test ou dans le filtre de connexion inactive).
+
 ---
 
 ## 29/10/2026 — Feuille de route vers la Phase 5, étape 1 : décisions sur les points ouverts de la Phase 4

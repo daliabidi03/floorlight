@@ -20,6 +20,13 @@ const ATTRIBUTIONS = [
   { name: "Apache ECharts", licence: "Apache-2.0", notice: "The Apache Software Foundation" },
   { name: "Radix UI", licence: "MIT", notice: "WorkOS" },
   { name: "Lucide (icônes)", licence: "ISC", notice: "Lucide Contributors" },
+  { name: "Motion (animations)", licence: "MIT", notice: "Motion Division" },
+  { name: "d3-geo, topojson-client (carte des places)", licence: "ISC", notice: "Mike Bostock" },
+  {
+    name: "Natural Earth (terres et villes de la carte, via world-atlas)",
+    licence: "Domaine public ; world-atlas : ISC",
+    notice: "Made with Natural Earth — https://www.naturalearthdata.com/",
+  },
   {
     name: "Bricolage Grotesque, IBM Plex Sans, IBM Plex Mono (polices)",
     licence: "SIL Open Font License 1.1",

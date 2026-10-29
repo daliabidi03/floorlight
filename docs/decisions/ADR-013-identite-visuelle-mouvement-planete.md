@@ -1,0 +1,46 @@
+# ADR-013 — Identité visuelle, mouvement et « La planète des marchés » (étape 2)
+
+- **Statut :** accepté le 29/10/2026 (demande de l'utilisateur, feuille de route vers la Phase 5, étape 2 ; choix techniques en autonomie). Complété tranche par tranche.
+- **Exigences :** UI-01, UI-02, NFR-01, NFR-02, EXT-11 ; docs/02 §4, §8 bis.
+- **Documents liés :** [ADR-001](ADR-001-stack.md) (dépendances), [ADR-005](ADR-005-securite-identite-audit.md) §6 (routes publiques), [ADR-004](ADR-004-socle-technique.md) §4 ter.
+
+## Contexte
+
+L'utilisateur demande une interface « au niveau d'un produit financier haut de gamme, homogène, fluide et unique », avec un seul système de mouvement, une pièce maîtresse animée (une carte du monde des places de cotation) et un tableau de bord vitrine. En cas de conflit, la lisibilité gagne.
+
+## D1 — Un seul système de mouvement
+
+- Tokens nommés (3 durées, 4 courbes, cascade, fondu réduit), dans `tokens.css` et dans `motion-tokens.ts`, identiques (test).
+- **Motion pour React** (demandé), en version légère (`LazyMotion` + `domAnimation`, composants `m`) : environ 12 Ko compressés. Composants partagés dans `shared/ui/motion` ; aucun écran n'écrit sa propre animation.
+- **Préférence réduite** : `MotionConfig reducedMotion="user"` retire les déplacements ; nos composants raccourcissent les fondus ; les animations CSS (reflets, lueurs, flux, défilement) ont `motion-reduce:animate-none`.
+- **Compteur** : la valeur défile par une valeur animée (Motion) rendue directement dans le DOM, sans rendu React à chaque image ; la dernière image est la valeur exacte de l'API, et les lecteurs d'écran ne lisent qu'elle.
+- Écarté : animer avec des classes CSS seules (pas de compteur ni de cascade faciles) ; une bibliothèque par usage (incohérence).
+
+## D2 — Transitions de page : le composant `<ViewTransition>` de React
+
+- React 19.3 fournit `<ViewTransition>` ; React Router 8 change de page dans une transition React et a déprécié son option `viewTransition`. Un seul composant (`PageTransition`) entoure le contenu des deux cadres (application, pages publiques).
+- **Repéré par son chemin** (`key={pathname}`, `default="none"`) : seul un vrai changement de page s'anime. Une mise à jour de la même page (filtres de l'adresse, données, clic sur l'écran déjà ouvert) ne déclenche aucune transition. Sinon, le navigateur retarde la mise à jour d'une image, et une saisie faite pendant ce délai se mêlait à la navigation (trouvé par le parcours réel de l'historique).
+- **Élément partagé** : le nom d'un instrument (écran Marchés) et le titre de sa fiche portent le même nom de transition.
+- Repli : un navigateur sans View Transitions change de page sans transition.
+
+## D3 — Accessibilité et performance vérifiées dans un vrai navigateur
+
+- Contraste jugé sur l'état stable : le contrôle axe-core partagé (`e2e/accessibility.ts`) attend la fin des animations finies.
+- Parcours `e2e/motion.spec.ts` et `e2e/planet.spec.ts` : `document.startViewTransition` appelé à la navigation ; rien ne bouge avec `reducedMotion: reduce` ; aucune tâche longue de plus de 50 ms ni aucun décalage de mise en page pendant les animations, mesurés par `PerformanceObserver` (types `longtask` et `layout-shift`).
+
+## D4 — « La planète des marchés » : données
+
+- **Coordonnées** : la ville de chaque place, prise dans Natural Earth « Populated Places » 1:10m v5.1.2 (domaine public), relevée le 29/10/2026 et citée (`data_sources.NATURAL_EARTH`) ; migration `0018`. Les marchés de gré à gré n'ont pas de lieu unique : pas de coordonnées, montrés sous la carte.
+- **Instrument repère** de chaque place : son indice s'il est au catalogue, sinon son principal instrument (`reference_symbol`).
+- **Route publique** `GET /api/v1/market/public/places` (gateway, market-engine) : la page d'accueil est ouverte à tous. Elle ne donne **que des faits publics** — ville, coordonnées, fuseau, état de la séance calculé sur les horaires publiés, instrument repère (symbole et nom) — et **aucun prix** : les cotations restent réservées aux utilisateurs connectés (sécurité, et conditions des fournisseurs, ADR-010). Test : seule cette route est ouverte au gateway, les chemins voisins demandent un jeton.
+- **Temps réel** : la carte est relue au prochain changement d'état annoncé par le serveur (sinon chaque minute), comme l'horloge de séance ; la variation du jour vient des cotations poussées par WebSocket. Une seule connexion temps réel pour toute la session, ouverte dans les fournisseurs de l'application : passer d'une page publique à l'application ne la coupe plus.
+
+## D5 — « La planète des marchés » : dessin et interaction
+
+- **SVG** plutôt que Canvas : 13 villes et quelques arcs ; le SVG est net à toute taille, se colore par les tokens du thème, s'imprime ; pas de boucle de dessin.
+- **Projection Equal Earth** (d3-geo) : surfaces justes, forme familière. Terres de Natural Earth 1:110m (world-atlas, 55 Ko, chargées avec la carte seulement). Graticule de 10° : la « grille de terminal ».
+- **Nuit** : disque de 90° autour du point opposé au soleil (formules de la NOAA, testées sur les solstices, les équinoxes et l'équation du temps). Ce n'est pas un chiffre affiché.
+- **Villes** : les places sont regroupées par ville (New York : NYSE, Nasdaq, ICE…) ; une ville s'allume dès qu'une de ses places ouvre. Lueur **ambrée** (l'accent « signal », la lumière de *Floorlight*), distincte du vert sémantique « en séance » des badges, qui reste utilisé dans le détail. La forme dit l'état : pleine avec sa lueur, anneau pointillé, creuse.
+- **Interaction** : en Europe et en Asie, les villes sont à quelques pixels l'une de l'autre ; des cibles cliquables sur la carte se chevaucheraient (WCAG 2.5.8). Le pointeur désigne donc **la ville la plus proche** sur le dessin, et le clavier passe par **la liste des villes** (boutons) ; les deux mettent à jour le même détail. Le dessin est résumé pour les lecteurs d'écran (`role="img"`), et le **tableau des places** donne tout sans lui.
+- **Aucun saut** : le squelette a la forme de la planète (carte 2:1, détail, liste, lignes du bas) ; sur grand écran, le détail prend la hauteur de la carte et défile.
+- Écarté : un globe en 3D (interdit par docs/02 §6, et une moitié du monde cachée) ; Canvas (net seulement après réglage de la densité de pixels, couleurs à relire à chaque thème) ; des étiquettes sur chaque ville (illisibles en Europe).

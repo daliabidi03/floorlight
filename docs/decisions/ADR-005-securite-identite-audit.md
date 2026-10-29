@@ -127,7 +127,7 @@ Actions journalisées en Phase 2 : inscription, vérification d'e-mail, connexio
 
 | Sujet | Choix |
 |---|---|
-| Routes publiques au gateway | `OPTIONS` (CORS), `/api/v1/auth/**`, `/api/v1/health`, `/api/v1/platform/info`, `/api/v1/{market,ai,risk-lab}/health`, `/ws/**` (authentification sur la trame STOMP `CONNECT`, ADR-002 D4) |
+| Routes publiques au gateway | `OPTIONS` (CORS), `/api/v1/auth/**`, `/api/v1/health`, `/api/v1/platform/info`, `/api/v1/glossary`, `/api/v1/{market,ai,risk-lab}/health`, `/api/v1/market/public/**` (places de la carte de la page d'accueil, sans aucun prix, ADR-013 D4), `/ws/**` (authentification sur la trame STOMP `CONNECT`, ADR-002 D4) |
 | Toutes les autres routes | JWT valide exigé (signature via JWKS, `iss`, `aud`, expiration) ; sinon **401** |
 | Défense en profondeur | `core-api` et chaque service Python **revérifient** le JWT ; chaque service Python protège par défaut toutes ses routes sauf `/health` |
 | Rate limiting (Redis) | routes qui vérifient un mot de passe ou envoient un e-mail (`login`, `login/totp`, `register`, `password-reset/**`, `email-verification/**`, `invitations/**`) : **30 requêtes par minute et par adresse IP** (rafale de 30) ; toutes les autres, dont `/auth/refresh` et `/auth/logout` : 20 requêtes par seconde (rafale de 80, voir §9) par utilisateur, ou par adresse IP sans jeton, quota commun aux quatre services ; au-delà : **429** avec `Retry-After` (voir §9) |

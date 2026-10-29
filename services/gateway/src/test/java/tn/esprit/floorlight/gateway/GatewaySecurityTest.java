@@ -237,6 +237,7 @@ class GatewaySecurityTest {
         "/api/v1/platform/info, core-api",
         "/api/v1/glossary, core-api",
         "/api/v1/market/health, market-engine",
+        "/api/v1/market/public/places, market-engine",
         "/api/v1/ai/health, ai-service",
         "/api/v1/risk-lab/health, risk-lab"
     })
@@ -249,6 +250,15 @@ class GatewaySecurityTest {
                 .expectBody()
                 .jsonPath("$.service")
                 .isEqualTo(expectedService);
+    }
+
+    /** La carte publique (EXT-11) n'ouvre que ses places : les chemins voisins demandent un jeton. */
+    @ParameterizedTest
+    @CsvSource({"/api/v1/market/markets", "/api/v1/market/publication", "/api/v1/market/instruments"})
+    void onlyThePublicPlacesOfTheMarketEngineAnswerWithoutToken(String path) {
+        client().get().uri(path).exchange().expectStatus().isUnauthorized();
+
+        assertThat(SERVICES.receivedPaths()).doesNotContain(path);
     }
 
     /** Cas réel : le navigateur appelle /auth/refresh parce que son jeton d'accès a expiré. */

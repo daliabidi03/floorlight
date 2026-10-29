@@ -5,7 +5,6 @@ import { TickerBand } from "@/features/markets/components/TickerBand";
 import { useRiskAlertNotices } from "@/features/portfolios/hooks/useRiskAlertNotices";
 import { usePreferencesSync } from "@/features/profile/hooks/usePreferencesSync";
 import { useOrderUpdates } from "@/features/trading/hooks/useOrderUpdates";
-import { useRealtimeConnection } from "@/shared/lib/realtime/use-realtime-connection";
 
 import { DisclaimerBanner } from "./DisclaimerBanner";
 import { PageTransition } from "./PageTransition";
@@ -15,11 +14,11 @@ import { TopBar } from "./TopBar";
 
 /**
  * Cadre de l'application connectée : barre latérale, avertissement, barre du haut, bandeau des
- * cotations, contenu. La connexion temps réel (WebSocket) vit aussi longtemps que ce cadre.
+ * cotations, contenu. La connexion temps réel (WebSocket) est ouverte une fois pour toute la
+ * session (Providers), pages publiques comprises.
  */
 export function AppShell() {
   usePreferencesSync();
-  useRealtimeConnection();
   const { hasPermission } = useCurrentUser();
   // Exécutions en direct (TRD-03), où que l'on soit dans l'application
   useOrderUpdates(hasPermission("order:place"));

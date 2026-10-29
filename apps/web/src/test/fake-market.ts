@@ -31,6 +31,7 @@ import type {
   NewsFiltersResponse,
   NewsResponse,
   ParametersUpdate,
+  PublicPlacesResponse,
   Timeframe,
   Zone,
 } from "@/shared/lib/api/generated/market-engine";
@@ -58,6 +59,10 @@ export function fakeMarket(overrides: Partial<MarketResponse> = {}): MarketRespo
     calendarSource: "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XNYS",
     calendarUntil: "2027-12-31",
     scheduleNote: null,
+    city: "New York",
+    latitude: 40.7519,
+    longitude: -73.982,
+    referenceSymbol: "SPX",
     ...overrides,
   };
 }
@@ -71,6 +76,10 @@ export const FAKE_MARKETS: MarketResponse[] = [
     sessionState: "CLOSED",
     nextChangeAt: "2026-10-28T06:15:00Z",
     nextSessionState: "PRE_OPEN",
+    city: "Paris",
+    latitude: 48.8686,
+    longitude: 2.3314,
+    referenceSymbol: "AIR",
   }),
   fakeMarket({
     code: "FOREX",
@@ -80,6 +89,10 @@ export const FAKE_MARKETS: MarketResponse[] = [
     upcomingCalendarDays: [],
     calendarSource: null,
     calendarUntil: null,
+    city: null,
+    latitude: null,
+    longitude: null,
+    referenceSymbol: "EURUSD",
   }),
 ];
 
@@ -159,6 +172,7 @@ export function marketHandlers(
     "GET /api/v1/market/macro-indicators": () => jsonResponse(200, FAKE_MACRO_RESPONSE),
     "GET /api/v1/market/news": (_init, url) => jsonResponse(200, fakeNews(url.searchParams)),
     "GET /api/v1/market/news/filters": () => jsonResponse(200, FAKE_NEWS_FILTERS),
+    "GET /api/v1/market/public/places": () => jsonResponse(200, fakePublicPlaces()),
   };
   for (const detail of details) {
     handlers[`GET /api/v1/market/instruments/${detail.symbol}`] = () => jsonResponse(200, detail);
@@ -166,6 +180,63 @@ export function marketHandlers(
       jsonResponse(200, fakeFundamentals(detail));
   }
   return handlers;
+}
+
+/** Places de la carte (EXT-11), à l'instant du mardi 27/10/2026 14:00 UTC : New York ouvert, Paris fermé. */
+export function fakePublicPlaces(
+  overrides: Partial<PublicPlacesResponse> = {},
+): PublicPlacesResponse {
+  return {
+    places: [
+      {
+        code: "NYSE",
+        name: "New York Stock Exchange",
+        city: "New York",
+        latitude: 40.7519,
+        longitude: -73.982,
+        timezone: "America/New_York",
+        sessionState: "OPEN",
+        nextChangeAt: "2026-10-27T20:00:00Z",
+        nextSessionState: "CLOSED",
+        referenceSymbol: "KO",
+        referenceName: "Coca-Cola",
+      },
+      {
+        code: "EURONEXT_PARIS",
+        name: "Euronext Paris",
+        city: "Paris",
+        latitude: 48.8686,
+        longitude: 2.3314,
+        timezone: "Europe/Paris",
+        sessionState: "CLOSED",
+        nextChangeAt: "2026-10-28T06:15:00Z",
+        nextSessionState: "PRE_OPEN",
+        referenceSymbol: "AIR",
+        referenceName: "Airbus",
+      },
+      {
+        code: "FOREX",
+        name: "Marché des changes (Forex, de gré à gré)",
+        city: null,
+        latitude: null,
+        longitude: null,
+        timezone: "America/New_York",
+        sessionState: "OPEN",
+        nextChangeAt: "2026-10-30T21:00:00Z",
+        nextSessionState: "CLOSED",
+        referenceSymbol: "EURUSD",
+        referenceName: "Euro / Dollar américain",
+      },
+    ],
+    locationSource: {
+      code: "NATURAL_EARTH",
+      name: "Natural Earth, Populated Places 1:10m v5.1.2",
+      url: "https://www.naturalearthdata.com",
+      licence: "Domaine public",
+      retrievedAt: null,
+    },
+    ...overrides,
+  };
 }
 
 export function fakeQuote(overrides: Partial<QuoteResponse> = {}): QuoteResponse {

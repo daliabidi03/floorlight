@@ -13,7 +13,9 @@ from fastapi.testclient import TestClient
 from app.core.config import API_PREFIX
 
 HEALTH_PATH = f"{API_PREFIX}/health"
-PUBLIC_PATHS = {HEALTH_PATH}
+# Carte de la page d'accueil (EXT-11) : faits publics, sans aucun prix
+PUBLIC_PLACES_PATH = f"{API_PREFIX}/public/places"
+PUBLIC_PATHS = {HEALTH_PATH, PUBLIC_PLACES_PATH}
 # `{symbol}`, `{job_id}`… : remplacés par une valeur quelconque, la requête doit échouer avant.
 PATH_PARAMETER = re.compile(r"\{[^}]+\}")
 

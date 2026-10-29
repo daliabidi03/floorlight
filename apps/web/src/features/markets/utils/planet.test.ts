@@ -1,0 +1,96 @@
+import { describe, expect, it } from "vitest";
+
+import type { PublicPlaceResponse } from "@/shared/lib/api/generated/market-engine";
+
+import { nextOpening, openFlows, overTheCounter, placeHubs, planetTakeaway } from "./planet";
+
+function place(overrides: Partial<PublicPlaceResponse>): PublicPlaceResponse {
+  return {
+    code: "NYSE",
+    name: "New York Stock Exchange",
+    city: "New York",
+    latitude: 40.75,
+    longitude: -73.98,
+    timezone: "America/New_York",
+    sessionState: "CLOSED",
+    nextChangeAt: "2026-10-29T13:30:00Z",
+    nextSessionState: "OPEN",
+    referenceSymbol: "SPX",
+    referenceName: "S&P 500",
+    ...overrides,
+  };
+}
+
+const PLACES = [
+  place({ code: "NYSE", sessionState: "CLOSED", nextChangeAt: "2026-10-29T13:30:00Z" }),
+  place({ code: "ICE_US_COFFEE", name: "ICE Futures U.S., café", sessionState: "OPEN" }),
+  place({
+    code: "EURONEXT_PARIS",
+    name: "Euronext Paris",
+    city: "Paris",
+    latitude: 48.87,
+    longitude: 2.33,
+    sessionState: "OPEN",
+  }),
+  place({
+    code: "TSE",
+    name: "Bourse de Tokyo",
+    city: "Tokyo",
+    latitude: 35.69,
+    longitude: 139.75,
+    sessionState: "CLOSED",
+    nextChangeAt: "2026-10-29T23:00:00Z",
+    nextSessionState: "PRE_OPEN",
+  }),
+  place({
+    code: "XETRA",
+    name: "Xetra (Francfort)",
+    city: "Francfort",
+    latitude: 50.1,
+    longitude: 8.68,
+    sessionState: "OPEN",
+  }),
+  place({ code: "FOREX", name: "Marché des changes", city: null, latitude: null, longitude: null }),
+];
+
+describe("planète des marchés (EXT-11)", () => {
+  it("regroupe les places par ville ; une ville s'allume dès qu'une de ses places ouvre", () => {
+    const hubs = placeHubs(PLACES);
+
+    expect(hubs.map((hub) => [hub.city, hub.places.length, hub.state])).toEqual([
+      ["New York", 2, "OPEN"],
+      ["Paris", 1, "OPEN"],
+      ["Tokyo", 1, "CLOSED"],
+      ["Francfort", 1, "OPEN"],
+    ]);
+  });
+
+  it("met à part les marchés de gré à gré, sans lieu unique", () => {
+    expect(overTheCounter(PLACES).map((each) => each.code)).toEqual(["FOREX"]);
+  });
+
+  it("relie les villes ouvertes d'ouest en est", () => {
+    const flows = openFlows(placeHubs(PLACES));
+
+    expect(flows.map(([from, to]) => `${from.city} → ${to.city}`)).toEqual([
+      "New York → Paris",
+      "Paris → Francfort",
+    ]);
+  });
+
+  it("trouve la prochaine place à ouvrir, et l'annonce dans l'heure de l'utilisateur", () => {
+    expect(nextOpening(PLACES)?.code).toBe("NYSE");
+    expect(planetTakeaway(PLACES, "Africa/Tunis")).toBe(
+      "3 places sur 6 sont ouvertes en ce moment ; prochaine ouverture : New York (New York Stock Exchange) à 14:30, votre heure.",
+    );
+    expect(
+      planetTakeaway(
+        [
+          place({ sessionState: "CLOSED", nextSessionState: "CLOSED" }),
+          place({ code: "TSE", sessionState: "CLOSED", nextSessionState: "CLOSED" }),
+        ],
+        "UTC",
+      ),
+    ).toBe("aucune place n'est ouverte en ce moment (2 suivies).");
+  });
+});

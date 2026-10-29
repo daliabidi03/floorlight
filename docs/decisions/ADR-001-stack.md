@@ -128,6 +128,8 @@ Ajoutées en Phase 2 : react-hook-form **7.91.0**, zod **4.6.7**, `@hookform/res
 
 Ajoutée le 29/10/2026 (feuille de route vers la Phase 5, étape 2, système de mouvement) : **motion 14.2.0** (Motion pour React, licence MIT ; version du 13/10/2026, la plus récente publiée depuis plus de deux semaines : la 14.7.1 date du 27/10/2026). Chargée dans sa version légère (`LazyMotion` + `domAnimation`, composants `m`), configurée une fois (`MotionProvider`) pour respecter `prefers-reduced-motion`. Les transitions de page n'en dépendent pas : elles passent par le composant `<ViewTransition>` de React 19.3, que React Router 8 déclenche à chaque navigation (son ancienne option `viewTransition` est dépréciée).
 
+Ajoutées le 29/10/2026 (étape 2, « La planète des marchés », EXT-11) : **d3-geo 3.1.1** et **topojson-client 3.1.0** (ISC ; projection Equal Earth, cercles et arcs de grand cercle), **world-atlas 2.0.2** (ISC ; terres de Natural Earth 1:110m, domaine public) ; types `@types/d3-geo` 3.1.0, `@types/topojson-client` 3.1.5, `@types/topojson-specification` 1.0.5, `@types/geojson` 7946.0.16. Chargées seulement avec la carte (import différé).
+
 Pourquoi TypeScript **6.0.3** et pas 7.0 : TypeScript 7 (nouveau compilateur en Go) ne fournit pas encore l'API utilisée par typescript-eslint, qui n'accepte que TypeScript < 6.1.
 
 **Attribution TradingView** (licence Apache-2.0 de lightweight-charts) : on garde le logo TradingView affiché par défaut sur les graphiques de prix (`attributionLogo: true`) et on ajoute la mention de la NOTICE sur la page « À propos ».

@@ -509,7 +509,7 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 
 | Entité | Rôle | Exigences |
 |---|---|---|
-| `markets` | places de cotation, fuseau, horaires de séance, jours fériés et séances écourtées avec leur source (migration 0014, ADR-009) | TRD-01, TRD-02 |
+| `markets` | places de cotation, fuseau, horaires de séance, jours fériés et séances écourtées avec leur source (migration 0014, ADR-009) ; ville, coordonnées et instrument repère de la carte des places (migration 0018, EXT-11) | TRD-01, TRD-02, EXT-11 |
 | `instruments` | instruments des 4 classes d'actifs et indices de référence non négociables (62 au catalogue, migration 0014, ADR-009), prix de départ et sa source ; ajoutés, modifiés (informations descriptives), archivés par l'administrateur, versionnés et audités (migration 0013, ADR-007 D20) | TRD-01, OBJ-02, ADM-02 |
 | `data_sources` | fournisseurs, flux RSS, sources macro : licence et date de récupération ; nom, lien et licence corrigés par l'administrateur, audités (ADR-007 D20) | règle d'or 6, ADM-02 |
 | `candles` | bougies M1, M5, H1, D1 par série (LIVE, HISTORICAL, REPLAY, REAL) ; W1 et MN1 calculées à partir de D1 (ADR-007 D8). REAL : mode Réel différé, cours du fournisseur ou, pour les obligations, prix simulés (source citée par bougie, ADR-007 D17) | UI-07, ANA-03 |
@@ -555,6 +555,10 @@ erDiagram
         text timezone "fuseau IANA de la place"
         jsonb schedule "séances en heure locale (deux par jour à Tokyo, Hong Kong), pré-ouverture, closedDates, earlyCloses, calendarSource, calendarUntil, note"
         int display_order
+        text city "ville sur la carte des places (EXT-11) ; nul pour un marché de gré à gré"
+        numeric latitude "Natural Earth v5.1.2, domaine public (migration 0018)"
+        numeric longitude
+        text reference_symbol FK "instrument dont la variation du jour représente la place"
     }
     instruments {
         text symbol PK "KO, UST-2035, EURUSD (format vérifié par CHECK)"
