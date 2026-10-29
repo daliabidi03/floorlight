@@ -77,9 +77,22 @@ const LABELS: Record<DataKind, { label: string; glossaryCode: GlossaryCode; Icon
  * Badge de données (règle d'or 6) : toute donnée simulée ou synthétique est signalée. Au survol,
  * la définition du glossaire central ; la bulle « Mode des données » de l'écran l'explique aussi.
  */
-export function DataBadge({ kind }: { kind: DataKind }) {
+export function DataBadge({ kind, isCompact = false }: { kind: DataKind; isCompact?: boolean }) {
   const { label, glossaryCode, Icon } = LABELS[kind];
   const { term } = useGlossaryTerm(glossaryCode);
+  if (isCompact) {
+    // Variante compacte (bandeau des cotations) : l'icône seule, dans un carré de taille fixe ;
+    // le libellé reste lu par les lecteurs d'écran et affiché au survol
+    return (
+      <span
+        title={term?.definition === undefined ? label : `${label} : ${term.definition}`}
+        className="inline-flex size-5 items-center justify-center rounded-field border border-info text-info-text"
+      >
+        <Icon size={12} aria-hidden="true" />
+        <span className="sr-only">{label}</span>
+      </span>
+    );
+  }
   return (
     <span
       title={term?.definition ?? label}

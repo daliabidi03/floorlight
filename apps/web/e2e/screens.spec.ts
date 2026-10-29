@@ -48,6 +48,8 @@ interface ScreenReport {
   theme: string;
   loadShift: number;
   liveShift: number;
+  /** Ce qui a bougé pendant les animations (élément, positions avant et après). */
+  shiftedElements: string[];
   longTasks: number[];
   /** Les mêmes tâches vues par la trace de Chromium : durée réelle et temps de processeur. */
   tracedTasks: MainThreadTask[];
@@ -84,6 +86,7 @@ async function checkScreens(page: Page, testInfo: TestInfo, screens: Screen[], t
       theme: theme.name,
       loadShift: Number(shiftAtLoad.toFixed(5)),
       liveShift: Number(live.layoutShift.toFixed(5)),
+      shiftedElements: live.shiftedElements,
       longTasks: live.longTasks,
       tracedTasks,
     });
@@ -99,7 +102,10 @@ async function checkScreens(page: Page, testInfo: TestInfo, screens: Screen[], t
       pageLongTasks(report.tracedTasks),
       `tâches longues pendant les animations : ${where} · durées réelles ${JSON.stringify(report.longTasks)} · trace ${JSON.stringify(report.tracedTasks)}`,
     ).toEqual([]);
-    expect(report.liveShift, `décalage pendant les animations : ${where}`).toBe(0);
+    expect(
+      report.liveShift,
+      `décalage pendant les animations : ${where} · ${report.shiftedElements.join(" | ")}`,
+    ).toBe(0);
     const isPublic = screens.find((screen) => screen.name === report.screen)?.isPublic === true;
     if (isPublic) {
       expect(report.loadShift, `décalage au chargement : ${where}`).toBe(0);

@@ -10,12 +10,21 @@ import { DATA_KIND_OF_SOURCE } from "../utils/labels";
 export function QuoteSourceMark({
   source,
   platformSource,
+  isCompact = false,
 }: {
   source: DataSource;
   platformSource: DataSource | undefined;
+  /** Bandeau des cotations : une place de taille fixe, présente même sans marque, pour que
+   * l'apparition d'une marque (repli sur le Simulé) ne décale pas la suite (ADR-013 D13). */
+  isCompact?: boolean;
 }) {
-  if (platformSource === undefined || source === platformSource) {
-    return null;
+  const isDifferent = platformSource !== undefined && source !== platformSource;
+  if (isCompact) {
+    return (
+      <span className="inline-flex size-5 shrink-0">
+        {isDifferent && <DataBadge kind={DATA_KIND_OF_SOURCE[source]} isCompact />}
+      </span>
+    );
   }
-  return <DataBadge kind={DATA_KIND_OF_SOURCE[source]} />;
+  return isDifferent ? <DataBadge kind={DATA_KIND_OF_SOURCE[source]} /> : null;
 }

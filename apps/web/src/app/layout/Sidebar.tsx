@@ -27,10 +27,13 @@ export function Sidebar() {
   const groups = visibleNavigation(hasPermission);
 
   return (
+    // z-20 : le menu reste au-dessus du contenu qui défile à côté. Le bandeau des cotations rogne
+    // ses liens à son bord gauche, mais leur boîte continue sous le menu : sans cela, un lien
+    // presque sorti passait pour recouvrir les liens du menu (WCAG 2.5.8, ADR-013 D12)
     <nav
       aria-label="Navigation principale"
       className={classNames(
-        "sticky top-0 flex h-screen shrink-0 flex-col border-r border-border bg-surface-1 transition-[width] duration-200",
+        "sticky top-0 z-20 flex h-screen shrink-0 flex-col border-r border-border bg-surface-1 transition-[width] duration-200",
         isCollapsed ? "w-[var(--sidebar-width-collapsed)]" : "w-[var(--sidebar-width)]",
       )}
     >

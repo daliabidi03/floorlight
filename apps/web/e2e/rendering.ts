@@ -6,6 +6,14 @@ export interface RenderingReport {
   longTasks: number[];
   /** Somme des décalages de mise en page, interactions comprises (0 = aucun saut). */
   layoutShift: number;
+  /** Les éléments qui ont bougé : balise, classes, début du texte, positions avant et après. */
+  shiftedElements: string[];
+}
+
+interface LayoutShiftSource {
+  node?: Node | null;
+  previousRect: DOMRectReadOnly;
+  currentRect: DOMRectReadOnly;
 }
 
 declare global {
@@ -18,7 +26,16 @@ declare global {
 /** Commence à relever les tâches longues et les décalages de mise en page de la page ouverte. */
 export async function startRenderingWatch(page: Page): Promise<void> {
   await page.evaluate(() => {
-    const report: RenderingReport = { longTasks: [], layoutShift: 0 };
+    const report: RenderingReport = { longTasks: [], layoutShift: 0, shiftedElements: [] };
+    const box = (rect: DOMRectReadOnly) =>
+      [rect.x, rect.y, rect.width, rect.height].map((value) => value.toFixed(1)).join(",");
+    const describe = (source: LayoutShiftSource) => {
+      const element = source.node instanceof Element ? source.node : source.node?.parentElement;
+      const text = (source.node?.textContent ?? "").trim().slice(0, 30);
+      const name = element === null || element === undefined ? "?" : element.tagName.toLowerCase();
+      const classes = element?.getAttribute("class")?.slice(0, 60) ?? "";
+      return `${name}.${classes} « ${text} » [${box(source.previousRect)}] → [${box(source.currentRect)}]`;
+    };
     window.floorlightRendering = report;
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
@@ -27,7 +44,9 @@ export async function startRenderingWatch(page: Page): Promise<void> {
     }).observe({ type: "longtask" });
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries()) {
-        report.layoutShift += (entry as PerformanceEntry & { value: number }).value;
+        const shift = entry as PerformanceEntry & { value: number; sources?: LayoutShiftSource[] };
+        report.layoutShift += shift.value;
+        report.shiftedElements.push(...(shift.sources ?? []).map(describe));
       }
     }).observe({ type: "layout-shift" });
   });
@@ -59,7 +78,9 @@ export async function loadShift(page: Page): Promise<number> {
 
 /** Le relevé depuis `startRenderingWatch`, une fois les animations finies. */
 export async function renderingReport(page: Page): Promise<RenderingReport> {
-  return page.evaluate(() => window.floorlightRendering ?? { longTasks: [], layoutShift: 0 });
+  return page.evaluate(
+    () => window.floorlightRendering ?? { longTasks: [], layoutShift: 0, shiftedElements: [] },
+  );
 }
 
 /** Les valeurs successives d'une propriété calculée d'un élément, image par image, pendant `ms`. */

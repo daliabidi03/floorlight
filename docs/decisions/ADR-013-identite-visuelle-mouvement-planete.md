@@ -90,3 +90,18 @@ Mesuré d'abord sur chaque écran (`e2e/screens.spec.ts`, décalages relevés d�
 - **Décision.** Une tâche longue est une tâche de **plus de 50 ms de processeur** de la page, sur son fil principal. C'est ce que vérifient les contrôles d'animation (`motion.spec.ts`, `planet.spec.ts`, `screens.spec.ts`). Le seuil (50 ms, RAIL) et la durée observée restent les mêmes. Les durées réelles (API Long Tasks et trace) accompagnent chaque échec.
 - **Pourquoi ce n'est pas affaiblir le contrôle** (règle d'or 12) : il mesure maintenant exactement ce qu'il vise, le travail de notre code. Un vrai défaut, comme les 117 ms de D10, consomme du processeur : il échouerait toujours.
 - Écarté : relever le seuil ; garder la durée réelle et compter sur la relance (un contrôle qui échoue au hasard n'apprend rien) ; désactiver le contrôle en CI.
+
+## D12 — Le menu latéral passe au-dessus du contenu (WCAG 2.5.8)
+
+- **Constat.** Le parcours réel du risque a échoué une fois au contrôle d'accessibilité : le lien « Tableau de bord » du menu latéral jugé « partiellement masqué (plus petit espace : 223 px sur 3 px) » par un lien du bandeau des cotations.
+- **Cause, reproduite à coup sûr.** Le bandeau rogne ses liens à son bord gauche, mais la boîte d'un lien presque sorti s'étend sous le menu. Le bandeau, animé et placé après le menu dans la page, est peint au-dessus de lui. Pour quelques images par cotation, un lien invisible recouvrait donc le lien du menu. Parcours `e2e/realtime.spec.ts` : la piste est figée là où le lien le plus large n'a plus que 6 px visibles. Il échoue sans la correction et passe avec.
+- **Décision, en deux parties :**
+  - le menu latéral prend une couche au-dessus du contenu (`z-20`), comme le bouton Pause du bandeau (`z-10`). Les fenêtres et bulles, rendues en dehors (portails, `z-40` et plus), restent au-dessus de tout ;
+  - sur ce seul changement, le même parcours a montré l'envers : le lien presque sorti, recouvert par le menu et le bouton Pause, devenait lui-même une cible de 6 px. Un lien de bandeau à moitié visible est une mauvaise cible dans tous les cas. Seuls les liens **entièrement visibles** dans le bandeau restent donc cliquables et focalisables ; les autres reçoivent `inert` le temps d'entrer ou de sortir (`useOnlyFullyVisibleLinks`, `IntersectionObserver` sur la zone du bandeau). Cela vaut aussi pour le défilement à la main (pause, moins d'animations).
+- **Test** : le parcours vérifie que le lien presque sorti est `inert` et que axe ne relève rien.
+- Écarté : figer les animations infinies pendant le contrôle (il ne verrait plus ce que voit l'utilisateur) ; rendre tous les liens du bandeau non cliquables (on clique une cotation pour ouvrir sa fiche).
+
+## D13 — Le bandeau ne saute pas quand l'origine d'un prix change
+
+- **Constat.** Le contrôle de tous les écrans a relevé un petit décalage (0,00001) pendant les animations de l'écran Portefeuille. La mesure nomme maintenant chaque élément qui bouge, avec ses positions avant et après : la cotation CAT du bandeau est passée de 162,6 à 206,4 px de large. Son badge d'origine (« Simulé » en repli, ou en attendant la première cotation réelle) était apparu, et la suite du bandeau avait sauté de 44 px.
+- **Décision.** Dans le bandeau, la marque d'origine occupe une place de taille fixe, présente même sans marque. Elle est compacte : l'icône seule, le libellé lu par les lecteurs d'écran et affiché au survol. Le tableau des Marchés et les fiches gardent le badge complet. Test : `QuoteSourceMark.test.tsx`.

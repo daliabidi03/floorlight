@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { expect, type Locator, test } from "@playwright/test";
 
 import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
@@ -89,5 +90,37 @@ test.describe("cotations en temps réel sur la plateforme démarrée", () => {
     await expect(band.getByRole("link")).toHaveCount(62);
     await page.screenshot({ path: testInfo.outputPath("marches-en-direct.png"), fullPage: true });
     expect(consoleProblems).toEqual([]);
+  });
+
+  test("un lien du bandeau presque sorti par la gauche ne passe pas sur le menu (WCAG 2.5.8)", async ({
+    page,
+  }) => {
+    await signIn(page, "trader@floorlight.test");
+    await page.goto("/markets");
+    const band = page.getByRole("region", { name: "Bandeau des cotations" });
+    const track = band.locator("div.animate-ticker");
+    await track.waitFor();
+    // La piste est figée là où le lien le plus large n'a plus que 6 px visibles : sa boîte, rognée
+    // à l'écran, s'étend sous le menu latéral (cas trouvé par le parcours du risque, ADR-013 D12)
+    const symbol = await track.evaluate((element) => {
+      const clipLeft = element.parentElement?.getBoundingClientRect().left ?? 0;
+      const widest = [...element.querySelectorAll<HTMLAnchorElement>("ul:first-child a")].reduce(
+        (best, link) =>
+          link.getBoundingClientRect().width > best.getBoundingClientRect().width ? link : best,
+      );
+      const rect = widest.getBoundingClientRect();
+      const offset = rect.left + rect.width - clipLeft - 6;
+      (element as HTMLElement).style.animation = "none";
+      (element as HTMLElement).style.transform = `translateX(-${String(offset)}px)`;
+      return widest.getAttribute("href") ?? "";
+    });
+    // Le lien à moitié sorti n'est plus cliquable ni focalisable le temps de sortir
+    await expect(band.locator(`ul:first-child a[href="${symbol}"]`)).toHaveAttribute("inert", "");
+
+    const result = await new AxeBuilder({ page }).withRules(["target-size"]).analyze();
+
+    expect(
+      result.violations.flatMap((violation) => violation.nodes.map((node) => node.target)),
+    ).toEqual([]);
   });
 });

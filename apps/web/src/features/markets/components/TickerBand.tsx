@@ -1,6 +1,6 @@
 import { Pause, Play } from "lucide-react";
 import type { CSSProperties } from "react";
-import { memo, useDeferredValue, useMemo, useState } from "react";
+import { memo, useDeferredValue, useMemo, useRef, useState } from "react";
 
 import type { DataSource, InstrumentSummary } from "@/shared/lib/api/generated/market-engine";
 import { classNames } from "@/shared/lib/class-names";
@@ -8,6 +8,7 @@ import { useMediaQuery } from "@/shared/lib/use-media-query";
 
 import { useInstrumentCatalogue } from "../hooks/useInstrumentCatalogue";
 import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
+import { useOnlyFullyVisibleLinks } from "../hooks/useOnlyFullyVisibleLinks";
 import type { LiveQuote } from "../api/quote-store";
 import { useLiveQuotes } from "../hooks/useLiveQuotes";
 import { TickerItem } from "./TickerItem";
@@ -74,6 +75,11 @@ export function TickerBand() {
     const quotedSymbols = new Set(quotedKey.split(","));
     return catalogue.instruments.filter((instrument) => quotedSymbols.has(instrument.symbol));
   }, [catalogue.instruments, quotedKey]);
+  const viewport = useRef<HTMLDivElement>(null);
+  useOnlyFullyVisibleLinks(
+    viewport,
+    `${quotedKey}|${String(prefersReducedMotion)}|${String(isPaused)}`,
+  );
   if (quotedInstruments.length === 0) {
     // Le bandeau garde sa hauteur en attendant les cotations : rien ne bouge à leur arrivée
     return (
@@ -119,6 +125,7 @@ export function TickerBand() {
         </button>
       )}
       <div
+        ref={viewport}
         className={classNames("min-w-0 flex-1", isMoving ? "overflow-hidden" : "overflow-x-auto")}
       >
         <div
