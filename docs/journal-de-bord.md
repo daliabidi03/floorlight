@@ -37,7 +37,7 @@ Reprise après la coupure de 17:21. Ordre demandé : A (finir l'étape 3), B (pa
   - core-api et gateway : aperçu du risque, compteur, routes publiques ;
   - interface : 10 tests de la page, formule, curseur, mouvement éditorial ;
   - parcours `e2e/home.spec.ts`, sur l'interface seule et sur la plateforme réelle : chapitres, WCAG 2.2 AA en sombre et en clair, clavier, moins d'animations, 320 px, aucune tâche longue ni décalage pendant le défilement de toute la page, console propre.
-- **Mesures** : Lighthouse mobile (4G lent, processeur ×4) 88 à 92, bureau 100 ; accessibilité 100 ; bonnes pratiques 100.
+- **Mesures** : Lighthouse mobile (4G lent, processeur ×4) 92 à 93 sur 5 essais, médiane 93 (88 à 92 mesurés plus tôt, machine très chargée) ; bureau 100 ; accessibilité 100 ; bonnes pratiques 100 ; décalage 0.
 
 ### Problèmes trouvés et corrigés (B)
 
@@ -78,12 +78,17 @@ Reprise après la coupure de 17:21. Ordre demandé : A (finir l'étape 3), B (pa
 
 - **L'en-tête du tableau de bord était écrasé** : la nouvelle ligne de séance, plus longue, élargissait sa colonne (dimensionnée sur son contenu) et serrait les autres. La colonne partage maintenant la largeur, et la séance tient sur deux lignes courtes.
 
+### Point de contrôle visuel
+
+- B et C terminés ; arrêt demandé avant D. Captures, vidéo, GIF et rapports Lighthouse dans `docs/captures/design/apres-etape-bc/` (README à côté).
+- **Prochaine étape, après validation** : D, le catalogue d'au moins 500 instruments.
+
 ### Problèmes ouverts (B)
 
 - **Le conteneur web garde l'adresse du gateway** : après une reconstruction du gateway, Nginx relaie vers l'ancienne adresse (502) jusqu'à son redémarrage (constaté pendant les captures). À corriger : résolveur de Docker et adresse résolue à chaque requête.
 - **Tests de l'interface sous forte charge** : la machine à une charge de 14 à 80 (réglages système, Spotlight, conteneurs), un à trois tests au hasard dépassent l'attente d'une seconde. **Preuve que ce n'est pas une régression** : la même suite, lancée deux fois sur `dd95ad0` (dernier commit, arbre de travail séparé), échoue pareil (2 puis 1 échec, dont le test du bandeau). Tous passent avec 4 processus de test, et chacun seul ; un passage complet est vert (97 fichiers, 540 tests).
   - **Corrigé à sa cause** : le premier test du bandeau échouait à presque chaque passage (sur `dd95ad0` aussi). Il payait dans son attente le premier chargement de l'écran du tableau de bord (chargé à la demande). Le fichier de test charge ce module d'avance, sans allonger aucune attente.
-- **Marge de Lighthouse mobile** : 88 à 92 selon l'essai, le plus bas au premier essai, à froid. Les cinq polices préchargées (ADR-013 D9) en sont la part principale ; elles restent tant que le décalage au chargement des pages publiques doit être nul.
+- **Marge de Lighthouse mobile** : 92 à 93 au calme, mais 88 à 92 quand la machine est très chargée. Les cinq polices préchargées (ADR-013 D9) en sont la part principale ; elles restent tant que le décalage au chargement des pages publiques doit être nul.
 
 ---
 

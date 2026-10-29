@@ -16,3 +16,8 @@ Chaque écran clé, en thème sombre et en thème clair, à 1 280 × 800 px (JPE
 | `apres-etape-bc/` | 29/10/2026 | page d'accueil signature (B) ; séance en deux nombres, une seule largeur, un seul en-tête, une seule flèche de variation (C) |
 
 Les prix sont ceux de la plateforme au moment de la capture (Réel différé, ou simulés et signalés comme tels) : ce ne sont pas des données de référence.
+
+Dans `apres-etape-bc/`, en plus des écrans :
+- `accueil-parcours.webm` (vidéo) et `accueil-parcours.gif` : la page d'accueil parcourue, chapitre par chapitre (ordre passé, curseurs du risque, pouls) ;
+- `marches-en-direct-clair.jpg` et `marches-en-direct-plein-ecran-clair.jpg` : « Que se passe-t-il sur les marchés ? » sur le tableau de bord de l'administrateur, puis en plein écran ;
+- `lighthouse-mobile.html` et `lighthouse-bureau.html` : rapports Lighthouse 13.5.0 de la page d'accueil.
