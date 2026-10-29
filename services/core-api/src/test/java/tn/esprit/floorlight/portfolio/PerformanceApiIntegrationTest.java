@@ -107,6 +107,9 @@ class PerformanceApiIntegrationTest {
     void theJournalIsReplayedIntoTheStateAtTheEndOfTheDay() {
         assertThat(performance(trader)).hasStatusOk();
 
+        // Départ des périodes plus longues que le portefeuille : le capital avant tout ordre (F-PRF-02)
+        assertThat(calculator.lastOpeningValue())
+                .hasValueSatisfying(opening -> assertThat(opening).isEqualByComparingTo("10000"));
         // 10 000 - 1 000 - 1 + 440 - 0,50 = 9 438,50 ; 10 - 4 = 6 Apple
         assertThat(calculator.lastStates())
                 .hasValueSatisfying(states -> assertThat(states).singleElement().satisfies(state -> {
@@ -129,6 +132,8 @@ class PerformanceApiIntegrationTest {
         JsonNode sinceStart = body.get("returns").get(0);
         assertThat(sinceStart.get("period").asString()).isEqualTo("SINCE_START");
         assertThat(sinceStart.get("portfolioReturn").asDouble()).isEqualTo(0.0290125);
+        // 10 290,12 - 10 000,00 : la différence des valeurs affichées, pas celle des valeurs brutes
+        assertThat(sinceStart.get("valueChange").asString()).isEqualTo("290.12");
         assertThat(sinceStart.get("benchmarkReturn").asDouble()).isEqualTo(0.02);
         assertThat(sinceStart.get("isSinceStart").asBoolean()).isTrue();
         // Réalisé : 440 - 0,50 - 1 001 x 4 / 10 = 439,50 - 400,40 = 39,10

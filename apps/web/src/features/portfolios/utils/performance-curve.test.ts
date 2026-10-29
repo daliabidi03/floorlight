@@ -34,6 +34,7 @@ describe("Performance du portefeuille (UI-05)", () => {
           period: "SINCE_START",
           startDay: "2026-10-27",
           portfolioReturn: -0.01,
+          valueChange: "-100.00",
           benchmarkReturn: 0.025,
           isSinceStart: true,
         },

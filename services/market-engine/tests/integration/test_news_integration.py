@@ -150,6 +150,33 @@ def test_an_equity_gets_the_headlines_of_its_own_feed(
 
 
 @pytest.mark.usefixtures("collected")
+def test_several_instruments_get_the_headlines_of_any_of_them(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    # Les positions d'un portefeuille (tableau de bord) : Coca-Cola et Airbus en une requête
+    body = api.get(
+        ROUTE,
+        params=[("symbol", "KO"), ("symbol", "AIR"), ("limit", "50")],
+        headers=authorization(),
+    ).json()
+
+    assert len(body["articles"]) == 4
+    assert all({"KO", "AIR"} & set(article["symbols"]) for article in body["articles"])
+    assert "Exemple inventé : Airbus and Goldman Sachs lift European stocks" in {
+        article["title"] for article in body["articles"]
+    }
+
+
+def test_too_many_instruments_or_an_unknown_one_among_them_is_refused(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    too_many = {"symbol": ["KO"] * 51}
+    assert api.get(ROUTE, params=too_many, headers=authorization()).status_code == 400
+    unknown = {"symbol": ["KO", "ZZZ"]}
+    assert api.get(ROUTE, params=unknown, headers=authorization()).status_code == 404
+
+
+@pytest.mark.usefixtures("collected")
 def test_a_currency_pair_gets_the_news_of_both_central_banks(
     api: TestClient, authorization: AuthorizationHeader
 ) -> None:

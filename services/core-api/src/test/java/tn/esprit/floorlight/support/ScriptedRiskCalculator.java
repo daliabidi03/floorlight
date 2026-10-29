@@ -10,7 +10,10 @@ import tn.esprit.floorlight.risk.domain.RiskQuery;
 import tn.esprit.floorlight.risk.domain.RiskReport;
 import tn.esprit.floorlight.risk.domain.RiskReport.Benchmark;
 import tn.esprit.floorlight.risk.domain.RiskReport.Exposure;
+import tn.esprit.floorlight.risk.domain.RiskReport.Loss;
+import tn.esprit.floorlight.risk.domain.RiskReport.PortfolioIndicators;
 import tn.esprit.floorlight.risk.domain.RiskReport.RiskStatus;
+import tn.esprit.floorlight.risk.domain.RiskReport.VarMethod;
 
 /**
  * Calcul du risque des tests : market-engine (et ses formules, testées de son côté) ne tourne pas.
@@ -98,5 +101,38 @@ public class ScriptedRiskCalculator implements RiskCalculator {
                 false,
                 10_000,
                 20_261_028L);
+    }
+
+    /** Un rapport dont seule compte la VaR historique 95 % à 1 jour, en part de la valeur (F-RSK-02). */
+    public static RiskReport withHistoricalVar(double valueAtRiskRatio) {
+        RiskReport empty = emptyReport();
+        return new RiskReport(
+                RiskStatus.COMPLETE,
+                empty.confidence(),
+                empty.horizonDays(),
+                252,
+                empty.firstDay(),
+                empty.lastDay(),
+                empty.exposure(),
+                Optional.of(new PortfolioIndicators(
+                        0.0,
+                        Optional.empty(),
+                        Optional.empty(),
+                        Optional.empty(),
+                        0.0,
+                        Optional.empty(),
+                        List.of(new Loss(VarMethod.HISTORICAL, 0.0, valueAtRiskRatio, 0.0, valueAtRiskRatio)))),
+                List.of(),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                Optional.empty(),
+                empty.benchmark(),
+                Optional.empty(),
+                empty.marketMode(),
+                List.of(),
+                false,
+                empty.simulations(),
+                empty.seed());
     }
 }

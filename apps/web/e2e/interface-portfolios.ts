@@ -266,6 +266,7 @@ const INTERFACE_PERFORMANCE = {
       period: "ONE_DAY",
       startDay: "2026-10-27",
       portfolioReturn: 0.0029,
+      valueChange: "290.00",
       benchmarkReturn: 0.002,
       isSinceStart: false,
     },
@@ -273,6 +274,7 @@ const INTERFACE_PERFORMANCE = {
       period: "SINCE_START",
       startDay: "2026-10-27",
       portfolioReturn: 0.0029,
+      valueChange: "290.00",
       benchmarkReturn: 0.002,
       isSinceStart: true,
     },
@@ -285,22 +287,48 @@ const INTERFACE_PERFORMANCE = {
   hasSyntheticHistory: false,
 };
 
-/** Tableau de bord (UI-02) : les widgets du portefeuille, dans l'ordre par défaut d'un trader. */
+/** Tableau de bord (UI-02, ADR-013 D6) : la disposition par défaut d'un trader, planète en tête. */
+const TRADER_WIDGETS = [
+  { code: "MARKETS_PLANET", label: "La planète des marchés" },
+  { code: "PERFORMANCE", label: "Performance" },
+  { code: "ALLOCATION", label: "Répartition" },
+  { code: "RISK_SUMMARY", label: "Risque du portefeuille" },
+  { code: "POSITIONS", label: "Positions en direct" },
+  { code: "RISK_ALERTS", label: "Alertes de risque" },
+  { code: "POSITION_NEWS", label: "Actualités de mes positions" },
+  { code: "RECENT_TRANSACTIONS", label: "Dernières transactions" },
+];
 const INTERFACE_DASHBOARD = {
-  widgets: [
-    { code: "PORTFOLIO_SUMMARY", label: "Mon portefeuille" },
-    { code: "PERFORMANCE", label: "Performance" },
-    { code: "RISK_ALERTS", label: "Alertes de risque" },
-    { code: "RECENT_TRANSACTIONS", label: "Dernières transactions" },
-  ],
+  widgets: TRADER_WIDGETS,
   isDefault: true,
   available: [
+    ...TRADER_WIDGETS,
     { code: "PORTFOLIO_SUMMARY", label: "Mon portefeuille" },
-    { code: "PERFORMANCE", label: "Performance" },
-    { code: "RISK_ALERTS", label: "Alertes de risque" },
-    { code: "RECENT_TRANSACTIONS", label: "Dernières transactions" },
     { code: "NEWS", label: "Actualités" },
   ],
+};
+
+/** Feu du portefeuille tel qu'il est (RSK-01, ADR-013 D7) : AAPL au-delà du blocage. */
+const INTERFACE_RISK_LIGHT = {
+  referenceCurrency: "USD",
+  score: 100,
+  light: "RED",
+  reasons: [
+    "Au-delà du seuil de blocage : AAPL : 66,1 % du portefeuille, plus de 60 % : un ordre qui l'augmente est bloqué, un ordre qui la réduit passe.",
+  ],
+  usages: [
+    {
+      kind: "MAX_POSITION_WEIGHT",
+      subject: "AAPL",
+      warningThreshold: "0.4000",
+      blockingThreshold: "0.6000",
+      share: "0.661000",
+      score: 100,
+      level: "BLOCKING",
+    },
+  ],
+  isVarMeasured: true,
+  measuredAt: "2026-10-28T15:20:00Z",
 };
 
 /** Réponses simulées des portefeuilles (TRD-04) pour vérifier la structure des écrans. */
@@ -330,6 +358,9 @@ export async function mockPortfolios(page: Page): Promise<void> {
   );
   await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/risk`, (route) =>
     route.fulfill({ json: INTERFACE_RISK }),
+  );
+  await page.route(`**/api/v1/portfolios/${INTERFACE_PORTFOLIO_ID}/risk-light`, (route) =>
+    route.fulfill({ json: INTERFACE_RISK_LIGHT }),
   );
   await page.route("**/api/v1/me/dashboard", (route) =>
     route.fulfill({ json: INTERFACE_DASHBOARD }),

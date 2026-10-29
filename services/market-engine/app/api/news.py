@@ -3,6 +3,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
+from pydantic import StringConstraints
 
 from app.api.dependencies import News
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
@@ -28,6 +29,10 @@ router = APIRouter(
 
 DEFAULT_ARTICLES = 20
 MAX_ARTICLES = 100
+# Les positions d'un portefeuille tiennent dans une requête (tableau de bord, ADR-013 D6)
+MAX_SYMBOLS = 50
+
+Symbol = Annotated[str, StringConstraints(pattern=SYMBOL_PATTERN.pattern)]
 
 
 @router.get(
@@ -41,8 +46,12 @@ MAX_ARTICLES = 100
 def get_news(
     news: News,
     symbol: Annotated[
-        str | None,
-        Query(pattern=SYMBOL_PATTERN.pattern, description="Instrument (facultatif), ex. KO"),
+        list[Symbol] | None,
+        Query(
+            max_length=MAX_SYMBOLS,
+            description="Instruments (facultatif, répétable : symbol=KO&symbol=AIR) :"
+            " les titres qui concernent l'un d'eux",
+        ),
     ] = None,
     source: Annotated[
         str | None,
@@ -59,7 +68,7 @@ def get_news(
     ] = DEFAULT_ARTICLES,
 ) -> NewsResponse:
     query = NewsQuery(
-        symbol=symbol,
+        symbols=tuple(dict.fromkeys(symbol or ())),
         source=source,
         language=None if language is None else language.value,
         theme=theme,

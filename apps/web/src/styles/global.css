@@ -252,6 +252,19 @@
 }
 
 /*
+ * Grille de terminal (docs/02 §8) : un quadrillage de 24 px, à peine visible, qui s'efface vers le
+ * bas ; décor seul, sous le contenu, sans effet sur la lecture.
+ */
+@utility terminal-grid {
+  background-image:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: -1px -1px;
+  mask-image: linear-gradient(to bottom, #000 30%, transparent 100%);
+}
+
+/*
  * « La planète des marchés » (EXT-11) : une place ouverte rayonne d'une lueur ambrée qui s'élargit,
  * et des flux discrets parcourent les arcs entre places ouvertes. Immobiles avec moins d'animations.
  */

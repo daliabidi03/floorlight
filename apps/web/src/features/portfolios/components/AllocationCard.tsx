@@ -40,14 +40,17 @@ function summarize(allocation: AllocationResponse): string {
 export function AllocationCard({
   portfolioId,
   currency,
+  title = "Répartition",
 }: {
   portfolioId: string;
   currency: ReferenceCurrency;
+  /** Au tableau de bord, la question à laquelle la carte répond. */
+  title?: string;
 }) {
   const { allocation, isLoading, error, retry } = usePortfolioAllocation(portfolioId);
   return (
     <Card
-      title="Répartition"
+      title={title}
       description="Valeur de chaque part au dernier cours, convertie dans la devise du portefeuille."
     >
       {isLoading && <Skeleton className="h-40 w-full" />}

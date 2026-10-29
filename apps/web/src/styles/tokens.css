@@ -37,6 +37,9 @@
   --planet-ocean: #0e131b;
   --planet-land: #263042;
   --planet-night: color-mix(in oklab, #000 50%, transparent);
+
+  /* Grille de terminal (docs/02 §8) : un quadrillage à peine visible, en fond des en-têtes */
+  --grid-line: color-mix(in oklab, var(--border) 55%, transparent);
 }
 
 [data-theme="light"] {
@@ -64,6 +67,8 @@
   --planet-ocean: #fbfaf7;
   --planet-land: #e6dfd1;
   --planet-night: color-mix(in oklab, var(--text) 12%, transparent);
+
+  --grid-line: color-mix(in oklab, var(--border) 70%, transparent);
 }
 
 :root {

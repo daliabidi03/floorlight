@@ -57,7 +57,8 @@ public class PerformanceService {
         List<DayState> states = JournalReplay.dayStates(transactions.findByPortfolio(portfolioId));
         PerformanceCurve curve;
         try {
-            curve = calculator.curve(portfolio.referenceCurrency().name(), states);
+            // Une réinitialisation remet les liquidités au capital initial : c'est la valeur d'ouverture
+            curve = calculator.curve(portfolio.referenceCurrency().name(), portfolio.initialCapital(), states);
         } catch (PerformanceUnavailable unavailable) {
             throw new BusinessException(
                     Kind.UNAVAILABLE,

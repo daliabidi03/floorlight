@@ -2,6 +2,45 @@ import type { DashboardWidgetResponseCode } from "@/shared/lib/api/generated/cor
 
 export type WidgetCode = DashboardWidgetResponseCode;
 
+/**
+ * Le titre de chaque widget est la question à laquelle il répond (docs/02 §5) ; le nom court du
+ * serveur sert à la liste « Widget à ajouter » et aux réglages.
+ */
+export const WIDGET_QUESTIONS: Record<WidgetCode, string> = {
+  MARKETS_PLANET: "Où les marchés sont-ils ouverts en ce moment ?",
+  PORTFOLIO_SUMMARY: "Combien vaut mon portefeuille ?",
+  PERFORMANCE: "Mon portefeuille fait-il mieux que son indice ?",
+  ALLOCATION: "Où est placé mon argent ?",
+  RISK_SUMMARY: "Quel risque est-ce que je prends ?",
+  POSITIONS: "Que valent mes positions en ce moment ?",
+  RISK_ALERTS: "Une limite de risque est-elle dépassée ?",
+  POSITION_NEWS: "Que dit l'actualité de mes positions ?",
+  RECENT_TRANSACTIONS: "Qu'ai-je fait dernièrement ?",
+  NEWS: "Que se passe-t-il sur les marchés ?",
+  MACRO_INDICATORS: "Que disent les chiffres de l'économie ?",
+  SERVICES_HEALTH: "La plateforme répond-elle ?",
+};
+
+/**
+ * Largeur de chaque widget sur grand écran : toute la ligne pour les cartes, courbes et tableaux,
+ * une demi-ligne pour les listes courtes. L'ordre visuel reste celui de l'utilisateur : aucune
+ * réorganisation automatique de la grille (ordre de lecture et de tabulation, NFR-02).
+ */
+export const WIDGET_WIDTHS: Record<WidgetCode, "full" | "half"> = {
+  MARKETS_PLANET: "full",
+  PORTFOLIO_SUMMARY: "full",
+  PERFORMANCE: "full",
+  ALLOCATION: "half",
+  RISK_SUMMARY: "half",
+  POSITIONS: "full",
+  RISK_ALERTS: "half",
+  POSITION_NEWS: "half",
+  RECENT_TRANSACTIONS: "full",
+  NEWS: "half",
+  MACRO_INDICATORS: "full",
+  SERVICES_HEALTH: "full",
+};
+
 /** Le widget déplacé de `from` à `to` (indices) ; la liste ne change pas si l'un sort des bornes. */
 export function moveWidget(widgets: WidgetCode[], from: number, to: number): WidgetCode[] {
   if (from === to || from < 0 || to < 0 || from >= widgets.length || to >= widgets.length) {

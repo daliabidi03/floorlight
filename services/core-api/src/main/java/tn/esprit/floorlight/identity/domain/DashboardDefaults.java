@@ -7,6 +7,8 @@ import java.util.Map;
 /**
  * Disposition par défaut du tableau de bord, selon le rôle (UI-02, ADR-012 D20). Un utilisateur qui a
  * plusieurs rôles reçoit celle de son rôle le plus large : administrateur, formateur, analyste, trader.
+ * « La planète des marchés » est en tête pour tous (EXT-11) ; la valeur du portefeuille est dans
+ * l'en-tête de l'écran, le résumé « Mon portefeuille » reste à ajouter (ADR-013 D6).
  */
 public final class DashboardDefaults {
 
@@ -15,17 +17,24 @@ public final class DashboardDefaults {
     private static final Map<Role, List<DashboardWidget>> BY_ROLE = Map.of(
             Role.TRADER,
             List.of(
-                    DashboardWidget.PORTFOLIO_SUMMARY,
+                    DashboardWidget.MARKETS_PLANET,
                     DashboardWidget.PERFORMANCE,
+                    DashboardWidget.ALLOCATION,
+                    DashboardWidget.RISK_SUMMARY,
+                    DashboardWidget.POSITIONS,
                     DashboardWidget.RISK_ALERTS,
-                    DashboardWidget.RECENT_TRANSACTIONS,
-                    DashboardWidget.NEWS),
+                    DashboardWidget.POSITION_NEWS,
+                    DashboardWidget.RECENT_TRANSACTIONS),
             Role.ANALYST,
-            List.of(DashboardWidget.MACRO_INDICATORS, DashboardWidget.NEWS),
+            List.of(DashboardWidget.MARKETS_PLANET, DashboardWidget.MACRO_INDICATORS, DashboardWidget.NEWS),
             Role.INSTRUCTOR,
-            List.of(DashboardWidget.NEWS, DashboardWidget.MACRO_INDICATORS),
+            List.of(DashboardWidget.MARKETS_PLANET, DashboardWidget.NEWS, DashboardWidget.MACRO_INDICATORS),
             Role.ADMIN,
-            List.of(DashboardWidget.SERVICES_HEALTH, DashboardWidget.NEWS, DashboardWidget.MACRO_INDICATORS));
+            List.of(
+                    DashboardWidget.MARKETS_PLANET,
+                    DashboardWidget.SERVICES_HEALTH,
+                    DashboardWidget.NEWS,
+                    DashboardWidget.MACRO_INDICATORS));
 
     private DashboardDefaults() {}
 

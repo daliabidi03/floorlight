@@ -1,5 +1,6 @@
 package tn.esprit.floorlight.support;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -16,12 +17,14 @@ import tn.esprit.floorlight.portfolio.domain.PerformanceCurve.Benchmark;
 public class ScriptedPerformanceCalculator implements PerformanceCalculator {
 
     private final AtomicReference<List<DayState>> lastStates = new AtomicReference<>();
+    private final AtomicReference<BigDecimal> lastOpeningValue = new AtomicReference<>();
     private final AtomicReference<PerformanceCurve> nextCurve = new AtomicReference<>();
     private volatile boolean isUnavailable;
 
     @Override
-    public PerformanceCurve curve(String referenceCurrency, List<DayState> states) {
+    public PerformanceCurve curve(String referenceCurrency, BigDecimal openingValue, List<DayState> states) {
         lastStates.set(List.copyOf(states));
+        lastOpeningValue.set(openingValue);
         if (isUnavailable) {
             throw new PerformanceUnavailable("panne simulée", null);
         }
@@ -41,8 +44,14 @@ public class ScriptedPerformanceCalculator implements PerformanceCalculator {
         return Optional.ofNullable(lastStates.get());
     }
 
+    /** La valeur d'ouverture envoyée avec les derniers états. */
+    public Optional<BigDecimal> lastOpeningValue() {
+        return Optional.ofNullable(lastOpeningValue.get());
+    }
+
     public void reset() {
         lastStates.set(null);
+        lastOpeningValue.set(null);
         nextCurve.set(null);
         isUnavailable = false;
     }

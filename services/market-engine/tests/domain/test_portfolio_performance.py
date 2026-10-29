@@ -79,9 +79,9 @@ def test_returns_compare_the_end_with_the_last_value_at_the_start_of_the_period(
         ValuePoint(date(2026, 10, 23), 10_290.0),
     ]
 
-    one_day = period_return(points, Period.ONE_DAY)
-    since_start = period_return(points, Period.SINCE_START)
-    one_month = period_return(points, Period.ONE_MONTH)
+    one_day = period_return(points, Period.ONE_DAY, opening_value=10_000.0)
+    since_start = period_return(points, Period.SINCE_START, opening_value=10_000.0)
+    one_month = period_return(points, Period.ONE_MONTH, opening_value=10_000.0)
 
     # 1 jour : 10 290 / 10 170 - 1 = 1,1799 % ; depuis le début : 10 290 / 10 000 - 1 = 2,9 %
     assert one_day is not None and one_day.simple_return == pytest.approx(0.0117994, abs=1e-7)
@@ -92,10 +92,36 @@ def test_returns_compare_the_end_with_the_last_value_at_the_start_of_the_period(
     assert one_month.simple_return == pytest.approx(0.029)
 
 
-def test_a_single_day_has_a_zero_return_since_its_start() -> None:
-    result = period_return([ValuePoint(date(2026, 10, 19), 10_000.0)], Period.ONE_DAY)
+def test_a_single_day_without_any_cost_has_a_zero_return_since_its_start() -> None:
+    result = period_return(
+        [ValuePoint(date(2026, 10, 19), 10_000.0)], Period.ONE_DAY, opening_value=10_000.0
+    )
 
     assert result is not None and result.simple_return == 0.0 and result.is_since_start
+
+
+def test_a_period_older_than_the_portfolio_starts_from_its_value_at_opening() -> None:
+    # Erreur trouvée le 29/10/2026 (tableau de bord) : ouvert le 19/10 avec 10 000, le premier
+    # achat (frais et écart) le laisse à 9 997,45 en fin de journée. Le premier point de la courbe
+    # est cette fin de journée : pris comme départ, il effaçait le coût du premier jour (0 %).
+    # Depuis l'ouverture : 9 997,45 / 10 000 - 1 = -0,0255 %.
+    points = [ValuePoint(date(2026, 10, 19), 9_997.45)]
+
+    one_day = period_return(points, Period.ONE_DAY, opening_value=10_000.0)
+
+    assert one_day is not None and one_day.is_since_start
+    assert one_day.start == ValuePoint(date(2026, 10, 19), 10_000.0)
+    assert one_day.simple_return == pytest.approx(-0.000255)
+
+
+def test_a_period_within_the_life_of_the_portfolio_ignores_the_opening_value() -> None:
+    points = [ValuePoint(date(2026, 10, 19), 9_997.45), ValuePoint(date(2026, 10, 20), 10_100.0)]
+
+    one_day = period_return(points, Period.ONE_DAY, opening_value=10_000.0)
+
+    # 10 100 / 9 997,45 - 1 : la veille, pas l'ouverture
+    assert one_day is not None and not one_day.is_since_start
+    assert one_day.start.value == 9_997.45
 
 
 def test_the_index_is_rebased_on_the_portfolio_first_value() -> None:

@@ -58,10 +58,14 @@ test.describe("écrans des portefeuilles (interface seule)", () => {
       ).toBeVisible();
       await expectNoAccessibilityViolation(page);
 
-      // Tableau de bord (UI-02) : widgets du portefeuille, puis le mode « Personnaliser »
+      // Tableau de bord (UI-02) : en-tête, widgets du portefeuille, puis le mode « Personnaliser »
       await page.goto("/dashboard");
-      await expect(page.getByRole("list", { name: "Widgets du tableau de bord" })).toContainText(
-        "Dernières transactions",
+      const widgets = page.getByRole("list", { name: "Widgets du tableau de bord" });
+      await expect(widgets).toContainText("Qu'ai-je fait dernièrement ?");
+      await expect(widgets).toContainText("Feu rouge · score 100 sur 100");
+      await expect(page.getByRole("group", { name: "Villes de la carte" })).toBeVisible();
+      await expect(page.getByRole("region", { name: "Portefeuille Croissance" })).toContainText(
+        "depuis la clôture du 27/10/2026",
       );
       await page.getByRole("button", { name: "Personnaliser" }).click();
       await expect(page.getByRole("button", { name: "Monter « Performance »" })).toBeVisible();

@@ -3448,17 +3448,21 @@
             "schema": {
               "anyOf": [
                 {
-                  "type": "string",
-                  "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$"
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$"
+                  },
+                  "maxItems": 50
                 },
                 {
                   "type": "null"
                 }
               ],
-              "description": "Instrument (facultatif), ex. KO",
+              "description": "Instruments (facultatif, répétable : symbol=KO&symbol=AIR) : les titres qui concernent l'un d'eux",
               "title": "Symbol"
             },
-            "description": "Instrument (facultatif), ex. KO"
+            "description": "Instruments (facultatif, répétable : symbol=KO&symbol=AIR) : les titres qui concernent l'un d'eux"
           },
           {
             "name": "source",

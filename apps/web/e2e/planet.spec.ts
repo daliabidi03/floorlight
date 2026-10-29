@@ -3,72 +3,7 @@ import { expect, test } from "@playwright/test";
 import { analyzeAccessibility } from "./accessibility";
 import { THEME_VARIANTS, usePreferences } from "./preferences";
 import { renderingReport, startRenderingWatch } from "./rendering";
-import { isAgainstRunningStack, mockGlossary } from "./session";
-
-/** Places de la carte pour l'interface seule (API simulée) : New York et Paris ouvertes, Tokyo fermée. */
-const INTERFACE_PLACES = {
-  places: [
-    {
-      code: "NYSE",
-      name: "New York Stock Exchange",
-      city: "New York",
-      latitude: 40.7519,
-      longitude: -73.982,
-      timezone: "America/New_York",
-      sessionState: "OPEN",
-      nextChangeAt: "2099-01-01T21:00:00Z",
-      nextSessionState: "CLOSED",
-      referenceSymbol: "SPX",
-      referenceName: "S&P 500",
-    },
-    {
-      code: "EURONEXT_PARIS",
-      name: "Euronext Paris",
-      city: "Paris",
-      latitude: 48.8686,
-      longitude: 2.3314,
-      timezone: "Europe/Paris",
-      sessionState: "OPEN",
-      nextChangeAt: "2099-01-01T16:30:00Z",
-      nextSessionState: "CLOSED",
-      referenceSymbol: "MC",
-      referenceName: "LVMH",
-    },
-    {
-      code: "TSE",
-      name: "Bourse de Tokyo",
-      city: "Tokyo",
-      latitude: 35.687,
-      longitude: 139.7495,
-      timezone: "Asia/Tokyo",
-      sessionState: "CLOSED",
-      nextChangeAt: "2099-01-01T23:00:00Z",
-      nextSessionState: "PRE_OPEN",
-      referenceSymbol: "7203",
-      referenceName: "Toyota Motor",
-    },
-    {
-      code: "FOREX",
-      name: "Marché des changes (Forex, de gré à gré)",
-      city: null,
-      latitude: null,
-      longitude: null,
-      timezone: "America/New_York",
-      sessionState: "OPEN",
-      nextChangeAt: "2099-01-02T22:00:00Z",
-      nextSessionState: "CLOSED",
-      referenceSymbol: "EURUSD",
-      referenceName: "Euro / Dollar américain",
-    },
-  ],
-  locationSource: {
-    code: "NATURAL_EARTH",
-    name: "Natural Earth, Populated Places 1:10m v5.1.2 (coordonnées des villes des places)",
-    url: "https://www.naturalearthdata.com/",
-    licence: "Domaine public",
-    retrievedAt: null,
-  },
-};
+import { INTERFACE_PLACES, isAgainstRunningStack, mockGlossary } from "./session";
 
 /**
  * « La planète des marchés » sur la page d'accueil (EXT-11), dans un vrai navigateur : dessin,

@@ -1,8 +1,9 @@
 """Actualités affichées (UI-06, OBJ-03, ADR-011) : les plus récentes, filtrées.
 
-Filtres : source, langue, thème, classe d'actifs, instrument. Pour un instrument : les titres de
+Filtres : source, langue, thème, classe d'actifs, instruments. Pour un instrument : les titres de
 son flux Yahoo Finance et ceux qui le citent ; pour une paire de devises ou une obligation, aussi
 les communiqués des banques centrales de ses devises (et l'actualité tunisienne pour le dinar).
+Pour plusieurs instruments (les positions d'un portefeuille) : les titres qui concernent l'un d'eux.
 Pour une classe d'actifs : les titres qui citent un de ses instruments, et ceux des thèmes qui
 en parlent (matières premières, devises…).
 """
@@ -22,7 +23,7 @@ from app.services.news_repository import NewsFilters, NewsRepository, NewsSource
 class NewsQuery:
     """Les filtres demandés par le lecteur ; vides par défaut."""
 
-    symbol: str | None = None
+    symbols: tuple[str, ...] = ()
     source: str | None = None
     language: str | None = None
     theme: NewsTheme | None = None
@@ -61,12 +62,12 @@ class NewsService:
         return NewsChoices(self.news.source_choices(), self.news.languages())
 
     def _filters(self, query: NewsQuery) -> NewsFilters:
-        zones: tuple[str, ...] = ()
-        if query.symbol is not None:
-            instrument = self.catalogue.find_instrument(query.symbol)
+        zones: dict[str, None] = {}
+        for symbol in query.symbols:
+            instrument = self.catalogue.find_instrument(symbol)
             if instrument is None:
-                raise InstrumentNotFoundError(query.symbol)
-            zones = _zones_of(instrument)
+                raise InstrumentNotFoundError(symbol)
+            zones.update(dict.fromkeys(_zones_of(instrument)))
         class_symbols: tuple[str, ...] = ()
         class_themes: tuple[NewsTheme, ...] = ()
         if query.asset_class is not None:
@@ -76,8 +77,8 @@ class NewsService:
             )
             class_themes = THEMES_OF_CLASS[query.asset_class]
         return NewsFilters(
-            symbol=query.symbol,
-            zones=zones,
+            symbols=query.symbols,
+            zones=tuple(zones),
             source=query.source,
             language=query.language,
             theme=query.theme,

@@ -12,17 +12,44 @@ import {
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
 import { marketHandlers } from "@/test/fake-market";
-import { fakePortfolio } from "@/test/fake-portfolios";
+import {
+  fakePerformance,
+  fakePortfolio,
+  fakePosition,
+  fakeRisk,
+  fakeRiskLight,
+} from "@/test/fake-portfolios";
 import { fakeExecution } from "@/test/fake-transactions";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
-const PORTFOLIO = fakePortfolio();
+const PORTFOLIO = fakePortfolio({
+  cash: "98080.00",
+  investedValue: "1920.00",
+  totalValue: "100000.00",
+  openPositionCount: 2,
+});
+const POSITIONS = [
+  fakePosition(),
+  fakePosition({
+    symbol: "AIR",
+    currency: "EUR",
+    marketValue: "800.00",
+    unrealizedPnl: "-20.00",
+    unrealizedPnlRatio: "-0.024390",
+  }),
+];
 const AVAILABLE = [
+  { code: "MARKETS_PLANET", label: "La planète des marchés" },
   { code: "PORTFOLIO_SUMMARY", label: "Mon portefeuille" },
-  { code: "RECENT_TRANSACTIONS", label: "Dernières transactions" },
+  { code: "RISK_SUMMARY", label: "Risque du portefeuille" },
+  { code: "POSITIONS", label: "Positions en direct" },
   { code: "RISK_ALERTS", label: "Alertes de risque" },
+  { code: "POSITION_NEWS", label: "Actualités de mes positions" },
+  { code: "RECENT_TRANSACTIONS", label: "Dernières transactions" },
 ] as const;
+const SUMMARY = "Combien vaut mon portefeuille ?";
+const TRANSACTIONS = "Qu'ai-je fait dernièrement ?";
 
 function dashboard(
   codes: (typeof AVAILABLE)[number]["code"][],
@@ -44,6 +71,12 @@ function showDashboard(handlers: Record<string, FakeHandler>) {
     "GET /api/v1/portfolios": () => jsonResponse(200, [PORTFOLIO]),
     [`GET /api/v1/portfolios/${PORTFOLIO.id}`]: () => jsonResponse(200, PORTFOLIO),
     [`GET /api/v1/portfolios/${PORTFOLIO.id}/risk-alerts`]: () => jsonResponse(200, { alerts: [] }),
+    [`GET /api/v1/portfolios/${PORTFOLIO.id}/performance`]: () =>
+      jsonResponse(200, fakePerformance()),
+    [`GET /api/v1/portfolios/${PORTFOLIO.id}/positions`]: (_init, url) =>
+      jsonResponse(200, url.searchParams.get("status") === "OPEN" ? POSITIONS : []),
+    [`GET /api/v1/portfolios/${PORTFOLIO.id}/risk-light`]: () => jsonResponse(200, fakeRiskLight()),
+    [`GET /api/v1/portfolios/${PORTFOLIO.id}/risk`]: () => jsonResponse(200, fakeRisk()),
     "GET /api/v1/executions": () =>
       jsonResponse(200, { items: [fakeExecution()], page: 0, size: 5, totalCount: 1 }),
     ...handlers,
@@ -69,10 +102,8 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
         jsonResponse(200, dashboard(["PORTFOLIO_SUMMARY", "RECENT_TRANSACTIONS"], true)),
     });
 
-    expect(
-      await screen.findByRole("heading", { level: 2, name: "Mon portefeuille" }),
-    ).toBeInTheDocument();
-    expect(widgetTitles()).toEqual(["Mon portefeuille", "Dernières transactions"]);
+    expect(await screen.findByRole("heading", { level: 2, name: SUMMARY })).toBeInTheDocument();
+    expect(widgetTitles()).toEqual([SUMMARY, TRANSACTIONS]);
     expect(await screen.findByText("Achat de 10 AAPL")).toBeInTheDocument();
   });
 
@@ -101,7 +132,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
         widgets: ["RECENT_TRANSACTIONS", "PORTFOLIO_SUMMARY"],
       });
     });
-    expect(widgetTitles()).toEqual(["Dernières transactions", "Mon portefeuille"]);
+    expect(widgetTitles()).toEqual([TRANSACTIONS, SUMMARY]);
     await user.click(screen.getByRole("button", { name: "Retirer « Dernières transactions »" }));
 
     await waitFor(() => {
@@ -149,7 +180,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     expect(sentJson(replace.mock.calls[1]?.[0])).toEqual({
       widgets: ["PORTFOLIO_SUMMARY", "RECENT_TRANSACTIONS"],
     });
-    expect(widgetTitles()).toEqual(["Mon portefeuille", "Dernières transactions"]);
+    expect(widgetTitles()).toEqual([SUMMARY, TRANSACTIONS]);
   });
 
   it("déplace un widget par glisser-déposer", async () => {
@@ -222,7 +253,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
       expect(reset).toHaveBeenCalledTimes(1);
     });
     expect(
-      await screen.findByRole("heading", { level: 2, name: "Dernières transactions" }),
+      await screen.findByRole("heading", { level: 2, name: TRANSACTIONS }),
     ).toBeInTheDocument();
   });
 
@@ -243,7 +274,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     await user.click(screen.getByRole("button", { name: "Retirer « Mon portefeuille »" }));
 
     expect(
-      await screen.findByRole("heading", { level: 2, name: "Mon portefeuille" }, { timeout: 5000 }),
+      await screen.findByRole("heading", { level: 2, name: SUMMARY }, { timeout: 5000 }),
     ).toBeInTheDocument();
   });
 
@@ -273,8 +304,148 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     });
     await user.click(screen.getByRole("button", { name: "Réessayer" }));
 
+    expect(await screen.findByRole("heading", { level: 2, name: SUMMARY })).toBeInTheDocument();
+  });
+
+  it("ouvre sur la valeur du portefeuille, sa variation du jour, sa mini-courbe et la séance", async () => {
+    showDashboard({
+      "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["RECENT_TRANSACTIONS"], true)),
+    });
+
+    const hero = await screen.findByRole("region", { name: "Portefeuille Croissance" });
+    // La valeur exacte de l'API, lue par les lecteurs d'écran (le compteur défile à côté)
+    expect(await within(hero).findByText(/^100\s000,00\sUSD$/)).toBeInTheDocument();
+    // Période « 1 jour » du serveur : +290,00 USD, +2,90 %, depuis la clôture du 27/10
+    expect(await within(hero).findByText("hausse de 2,9 % :")).toBeInTheDocument();
+    expect(within(hero).getByText(/^\(\+2,90\s%\)$/)).toBeInTheDocument();
+    expect(within(hero).getByText(/depuis la clôture du 27\/10\/2026/)).toBeInTheDocument();
     expect(
-      await screen.findByRole("heading", { level: 2, name: "Mon portefeuille" }),
+      within(hero).getByRole("img", {
+        name: "Valeur du portefeuille sur 2 jours ouvrés, du 27/10/2026 au 28/10/2026",
+      }),
     ).toBeInTheDocument();
+    expect(await within(hero).findByText("2 places ouvertes sur 3")).toBeInTheDocument();
+  });
+
+  it("dit quel risque le portefeuille prend : feu, raisons, VaR avec confiance et horizon", async () => {
+    showDashboard({
+      "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["RISK_SUMMARY"])),
+    });
+
+    // Le contenu arrive d'abord : la carte en attente des portefeuilles est alors remplacée
+    expect(await screen.findByText("Feu orange · score 70 sur 100")).toBeInTheDocument();
+    const widget = screen.getByRole("region", { name: "Quel risque est-ce que je prends ?" });
+    expect(within(widget).getByText("VaR 95 % à 1 jour (historique)")).toBeInTheDocument();
+    expect(
+      await within(widget).findByText(/^152,34\sUSD, soit 1,52\s% de la valeur$/),
+    ).toBeInTheDocument();
+    expect(
+      within(within(widget).getByRole("list", { name: "Raisons du feu de risque" })).getAllByRole(
+        "listitem",
+      ),
+    ).toHaveLength(2);
+    expect(
+      within(widget).getByText(/une limite dépasse son seuil d'avertissement ou s'en approche/),
+    ).toBeInTheDocument();
+  });
+
+  it("suit les positions en direct et lie l'actualité aux instruments détenus", async () => {
+    showDashboard({
+      "GET /api/v1/me/dashboard": () =>
+        jsonResponse(200, dashboard(["POSITIONS", "POSITION_NEWS"])),
+    });
+
+    const table = await screen.findByRole("table", { name: "Positions ouvertes en direct" });
+    const positions = screen.getByRole("region", {
+      name: "Que valent mes positions en ce moment ?",
+    });
+    expect(positions).toContainElement(table);
+    expect(
+      within(positions).getByText(
+        /^KO est votre plus grosse position .* ; 1 position sur 2 en gain latent\.$/,
+      ),
+    ).toBeInTheDocument();
+
+    const article = await screen.findByRole("link", { name: /Coca-Cola CEO/ });
+    const news = screen.getByRole("region", { name: "Que dit l'actualité de mes positions ?" });
+    expect(news).toContainElement(article);
+    expect(article).toHaveAttribute("target", "_blank");
+    expect(within(news).getByText("Concerne :")).toBeInTheDocument();
+    expect(
+      within(news).getByText(/^1 de vos 2 positions a des titres récents/),
+    ).toBeInTheDocument();
+  });
+
+  it("dit l'erreur d'un widget et propose de réessayer, sans gêner les autres", async () => {
+    const unavailable = () =>
+      jsonResponse(503, {
+        title: "Service indisponible",
+        status: 503,
+        detail: "Le calcul du risque est indisponible pour le moment : réessayez dans un instant.",
+        code: "RISK_UNAVAILABLE",
+      });
+    showDashboard({
+      "GET /api/v1/me/dashboard": () =>
+        jsonResponse(200, dashboard(["RISK_SUMMARY", "POSITION_NEWS", "POSITIONS"])),
+      [`GET /api/v1/portfolios/${PORTFOLIO.id}/risk-light`]: unavailable,
+      "GET /api/v1/market/news": () =>
+        jsonResponse(503, {
+          title: "Service indisponible",
+          status: 503,
+          detail: "Les actualités sont indisponibles pour le moment.",
+          code: "SERVICE_UNAVAILABLE",
+        }),
+    });
+
+    expect(
+      await screen.findByText(
+        "Le calcul du risque est indisponible pour le moment : réessayez dans un instant.",
+        undefined,
+        { timeout: 5000 },
+      ),
+    ).toBeInTheDocument();
+    expect(
+      await screen.findByText("Les actualités sont indisponibles pour le moment.", undefined, {
+        timeout: 5000,
+      }),
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Réessayer" })).toHaveLength(2);
+    // Les positions, elles, s'affichent
+    expect(
+      await screen.findByRole("table", { name: "Positions ouvertes en direct" }),
+    ).toBeInTheDocument();
+  });
+
+  it("donne toute la ligne aux tableaux et une demi-ligne aux listes courtes", async () => {
+    showDashboard({
+      "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["POSITIONS", "RISK_ALERTS"])),
+    });
+
+    const list = await screen.findByRole("list", { name: "Widgets du tableau de bord" });
+    const [positions, alerts] = Array.from(list.children);
+    expect(positions).toHaveClass("lg:col-span-2");
+    expect(alerts).not.toHaveClass("lg:col-span-2");
+  });
+
+  it("sans portefeuille à gérer, parle des marchés et met la planète en tête", async () => {
+    const analyst = fakeAccount({ roles: ["ANALYST"], permissions: ["market:read"] });
+    stubPlatform({
+      ...sessionHandlers(analyst),
+      ...marketHandlers(),
+      "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["MARKETS_PLANET"], true)),
+    });
+    renderAppAt("/dashboard");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Que se passe-t-il sur les marchés ?" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "Séance" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", {
+        level: 2,
+        name: "Où les marchés sont-ils ouverts en ce moment ?",
+      }),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole("group", { name: "Villes de la carte" })).toBeInTheDocument();
   });
 });

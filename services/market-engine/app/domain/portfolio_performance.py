@@ -115,19 +115,25 @@ def period_start_day(period: Period, end: date) -> date | None:
     return None
 
 
-def period_return(points: Sequence[ValuePoint], period: Period) -> PeriodReturn | None:
+def period_return(
+    points: Sequence[ValuePoint], period: Period, opening_value: float | None
+) -> PeriodReturn | None:
     """Rendement simple de la période (F-PRF-02) : valeur de fin / valeur de début - 1.
 
     Le début est la dernière valeur connue au premier jour de la période (la veille pour 1 jour) ;
-    si le portefeuille est plus jeune que la période, son premier jour.
+    si le portefeuille est plus jeune que la période, sa valeur à l'ouverture (`opening_value`, le
+    capital avant tout ordre) : le premier point de la courbe est déjà une fin de journée, frais
+    et écarts du premier jour compris. Sans valeur d'ouverture (un indice), son premier point.
     """
     if not points:
         return None
     end = points[-1]
     target = period_start_day(period, end.day)
     earlier = [point for point in points[:-1] if target is None or point.day <= target]
-    start = earlier[-1] if target is not None and earlier else points[0]
-    is_since_start = start is points[0]
+    is_since_start = target is None or not earlier
+    start = earlier[-1] if not is_since_start else points[0]
+    if is_since_start and opening_value is not None:
+        start = ValuePoint(day=points[0].day, value=opening_value)
     if start.value == 0:
         return None
     return PeriodReturn(

@@ -3,7 +3,9 @@ import { useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
-import { usePortfolios } from "@/features/portfolios/hooks/usePortfolios";
+import { useLiveValuation } from "@/features/portfolios/hooks/useLiveValuation";
+import { usePortfolioPositions, usePortfolios } from "@/features/portfolios/hooks/usePortfolios";
+import { classNames } from "@/shared/lib/class-names";
 import { toProblem } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -17,19 +19,35 @@ import {
   addWidget,
   moveWidget,
   removeWidget,
+  WIDGET_WIDTHS,
   type WidgetCode,
 } from "../utils/dashboard-layout";
-import { DashboardWidgetView } from "./DashboardWidgetView";
+import { DashboardHero } from "./DashboardHero";
+import { DashboardHeroPlaceholder } from "./DashboardHeroPlaceholder";
+import { DashboardWidgetView, type PortfolioStatus } from "./DashboardWidgetView";
+import { SessionSummary } from "./SessionSummary";
 import { WidgetFrame } from "./WidgetFrame";
 
 /**
- * Tableau de bord personnalisé (UI-02) : les widgets choisis par l'utilisateur, dans son ordre, sur
- * le portefeuille de son choix ; la disposition par défaut de son rôle tant qu'il n'a rien changé.
+ * La valeur du portefeuille affiché suit les cours : à chaque prix reçu d'un instrument détenu, le
+ * serveur la recalcule (UI-03). Un composant sans rendu, monté seulement avec un portefeuille.
+ */
+function LiveValuation({ portfolioId }: { portfolioId: string }) {
+  const { positions } = usePortfolioPositions(portfolioId, "OPEN");
+  useLiveValuation(portfolioId, positions?.map((position) => position.symbol) ?? []);
+  return null;
+}
+
+/**
+ * Tableau de bord vitrine (UI-02, ADR-013 D6) : un en-tête avec la valeur du portefeuille et la
+ * séance, puis les widgets choisis par l'utilisateur, dans son ordre, sur une grille de deux
+ * colonnes ; la disposition par défaut de son rôle tant qu'il n'a rien changé.
  */
 export function DashboardPage() {
   const { hasPermission } = useCurrentUser();
   const canManagePortfolios = hasPermission("portfolio:manage");
-  const { portfolios } = usePortfolios(canManagePortfolios);
+  const portfolioList = usePortfolios(canManagePortfolios);
+  const { portfolios } = portfolioList;
   const [search, setSearch] = useSearchParams();
   const { dashboard, isLoading, error, retry, isSaving, save, restoreDefault } = useDashboard();
   const [isEditing, setIsEditing] = useState(false);
@@ -39,6 +57,14 @@ export function DashboardPage() {
   const problem = error === null ? null : toProblem(error);
 
   const owned = canManagePortfolios ? (portfolios ?? []) : [];
+  // Tant que la liste n'est pas arrivée, « aucun portefeuille » serait faux : on attend
+  const portfolioStatus: PortfolioStatus = !canManagePortfolios
+    ? "ready"
+    : portfolioList.error !== null
+      ? "failed"
+      : portfolios === null
+        ? "pending"
+        : "ready";
   const portfolio = owned.find((found) => found.id === search.get("portfolio")) ?? owned[0] ?? null;
   const shown = dashboard?.widgets.map((widget) => widget.code) ?? [];
   const addable = dashboard === null ? [] : addableWidgets(dashboard.available, shown);
@@ -48,7 +74,11 @@ export function DashboardPage() {
     <div className="mx-auto flex max-w-6xl flex-col gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl">Comment va mon portefeuille ?</h1>
+          <h1 className="text-2xl">
+            {canManagePortfolios
+              ? "Comment va mon portefeuille ?"
+              : "Que se passe-t-il sur les marchés ?"}
+          </h1>
           <p className="mt-2 text-text-muted">
             Vos widgets, dans votre ordre : ajoutez, retirez ou déplacez-les avec « Personnaliser ».
           </p>
@@ -78,6 +108,19 @@ export function DashboardPage() {
           )}
         </div>
       </header>
+
+      {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
+      {portfolio !== null && (
+        <>
+          <LiveValuation portfolioId={portfolio.id} />
+          <DashboardHero portfolio={portfolio} />
+        </>
+      )}
+      {portfolio === null && portfolioStatus !== "pending" && (
+        <section aria-label="Séance" className="rounded-card border border-border bg-surface-1 p-6">
+          <SessionSummary />
+        </section>
+      )}
 
       {isEditing && dashboard !== null && (
         <section
@@ -144,10 +187,14 @@ export function DashboardPage() {
         />
       )}
       {dashboard !== null && dashboard.widgets.length > 0 && (
-        <ol aria-label="Widgets du tableau de bord" className="flex min-w-0 flex-col gap-6">
+        <ol
+          aria-label="Widgets du tableau de bord"
+          className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2"
+        >
           {dashboard.widgets.map((widget, index) => (
             <WidgetFrame
               key={widget.code}
+              className={classNames(WIDGET_WIDTHS[widget.code] === "full" && "lg:col-span-2")}
               label={widget.label}
               index={index}
               count={dashboard.widgets.length}
@@ -168,7 +215,12 @@ export function DashboardPage() {
                 draggedIndex.current = null;
               }}
             >
-              <DashboardWidgetView code={widget.code} label={widget.label} portfolio={portfolio} />
+              <DashboardWidgetView
+                code={widget.code}
+                portfolio={portfolio}
+                portfolioStatus={portfolioStatus}
+                onRetryPortfolios={portfolioList.retry}
+              />
             </WidgetFrame>
           ))}
         </ol>

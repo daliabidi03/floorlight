@@ -33,6 +33,8 @@ from app.services.simulation_repository import SimulationRepository
 @dataclass(frozen=True, slots=True)
 class PerformanceRequest:
     reference_currency: str
+    # Capital avant tout ordre, à l'ouverture ou à la réinitialisation (F-PRF-02)
+    opening_value: float
     states: list[DayState]
 
 
@@ -74,8 +76,8 @@ class PerformanceService:
             points=points,
             benchmark=benchmark,
             benchmark_points=benchmark_points,
-            returns=_returns(points),
-            benchmark_returns=_returns(benchmark_points),
+            returns=_returns(points, request.opening_value),
+            benchmark_returns=_returns(benchmark_points, None),
             market_mode=self.simulation.engine_settings().mode,
             sources=sources,
             has_synthetic_history=any(source.code == SYNTHETIC_SOURCE for source in sources),
@@ -126,6 +128,6 @@ class PerformanceService:
         return price
 
 
-def _returns(points: list[ValuePoint]) -> list[PeriodReturn]:
-    found = (period_return(points, period) for period in Period)
+def _returns(points: list[ValuePoint], opening_value: float | None) -> list[PeriodReturn]:
+    found = (period_return(points, period, opening_value) for period in Period)
     return [result for result in found if result is not None]

@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
+  getGetPortfolioRiskLightQueryKey,
   getGetPortfolioRiskQueryKey,
   getGetRiskLimitsQueryKey,
   useGetRiskLimits,
@@ -18,7 +19,7 @@ export function useRiskLimits(portfolioId: string) {
   };
 }
 
-/** Remplace les limites ; la liste et le risque du portefeuille sont relus. */
+/** Remplace les limites ; la liste, le risque et le feu du portefeuille sont relus. */
 export function useReplaceRiskLimitsAction() {
   const queryClient = useQueryClient();
   return useReplaceRiskLimits({
@@ -27,6 +28,9 @@ export function useReplaceRiskLimitsAction() {
         Promise.all([
           queryClient.invalidateQueries({ queryKey: getGetRiskLimitsQueryKey(portfolioId) }),
           queryClient.invalidateQueries({ queryKey: getGetPortfolioRiskQueryKey(portfolioId) }),
+          queryClient.invalidateQueries({
+            queryKey: getGetPortfolioRiskLightQueryKey(portfolioId),
+          }),
         ]),
     },
   });

@@ -14,13 +14,20 @@ import { RiskAlertItem } from "./RiskAlertItem";
  * changement de limites, ou par le seul mouvement des cours ; refermée quand elle est de nouveau
  * respectée.
  */
-export function RiskAlertsCard({ portfolioId }: { portfolioId: string }) {
+export function RiskAlertsCard({
+  portfolioId,
+  title = "Alertes de risque",
+}: {
+  portfolioId: string;
+  /** Au tableau de bord, la question à laquelle la carte répond. */
+  title?: string;
+}) {
   const { alerts, isLoading, error, retry } = useRiskAlerts(portfolioId);
   const acknowledge = useAcknowledgeRiskAlertAction();
   const problem = error === null ? null : toProblem(error);
   return (
     <Card
-      title="Alertes de risque"
+      title={title}
       description="Les limites du portefeuille, recontrôlées après chaque ordre, après chaque changement de limites, et chaque minute aux cours du moment."
     >
       {isLoading && <Skeleton className="h-24 w-full" />}

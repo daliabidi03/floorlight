@@ -8,9 +8,18 @@ import { toProblem } from "@/shared/lib/api/problem";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { KpiCard } from "@/shared/ui/KpiCard";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { TakeawayLine } from "@/shared/ui/TakeawayLine";
+
+import { summaryTakeaway } from "../utils/dashboard-text";
 
 /** Les quatre chiffres clés du portefeuille choisi (UI-03), en tête du tableau de bord. */
-export function PortfolioSummaryWidget({ portfolioId }: { portfolioId: string }) {
+export function PortfolioSummaryWidget({
+  portfolioId,
+  title,
+}: {
+  portfolioId: string;
+  title: string;
+}) {
   const { portfolio, isLoading, error, retry } = usePortfolio(portfolioId);
   const problem = error === null ? null : toProblem(error);
   const titleId = useId();
@@ -20,7 +29,7 @@ export function PortfolioSummaryWidget({ portfolioId }: { portfolioId: string })
       <header className="flex flex-wrap items-baseline justify-between gap-3">
         <div>
           <h2 id={titleId} className="text-lg text-text">
-            Mon portefeuille
+            {title}
           </h2>
           <p className="mt-1 text-sm text-text-muted">
             Valeur, gain depuis le début, liquidités et valeur investie, au dernier cours.
@@ -67,6 +76,7 @@ export function PortfolioSummaryWidget({ portfolioId }: { portfolioId: string })
           />
         </div>
       )}
+      {portfolio !== null && <TakeawayLine>{summaryTakeaway(portfolio)}</TakeawayLine>}
     </section>
   );
 }

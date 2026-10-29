@@ -20,7 +20,12 @@ const TABLE_CAPTION = "Derniers chiffres macroéconomiques par zone";
  * Indicateurs macroéconomiques (UI-06) : taux directeur, inflation, chômage et croissance du PIB
  * des zones des devises cotées ; tendance, période publiée, sources et date de récupération.
  */
-export function MacroIndicatorsCard() {
+export function MacroIndicatorsCard({
+  title = "Indicateurs macroéconomiques",
+}: {
+  /** Au tableau de bord, la question à laquelle la carte répond. */
+  title?: string;
+}) {
   const macro = useMacroIndicators();
   const timezone = usePreferencesStore((state) => state.timezone);
   const zones = [...new Set(macro.indicators.map((indicator) => indicator.zone))];
@@ -32,7 +37,7 @@ export function MacroIndicatorsCard() {
 
   return (
     <Card
-      title="Indicateurs macroéconomiques"
+      title={title}
       description="Derniers chiffres publiés pour les zones des devises cotées, en pourcentage. Ils sont publiés une fois par mois ou par trimestre : ce ne sont pas des cotations en direct."
       actions={<DataBadge kind="official" />}
     >

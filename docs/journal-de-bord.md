@@ -49,9 +49,23 @@ Plan en quatre tranches : 2a système de mouvement ; 2b « La planète des march
 - **Cause, lue dans la trace du premier essai** : le parcours est le premier lancé sur la plateforme qui vient de démarrer ; ses deux premiers tours mesuraient la mise en route des JVM (toutes les lectures entre 113 et 313 ms), et deux des trois mesures les plus lentes de cette lecture en venaient. La machine n'était pas plus lente (médianes identiques à celles de la référence).
 - **Correction** : trois tours d'échauffement non comptés ; seuils, budget, plancher et relance inchangés. Référence renouvelée avec cette méthode (exécution 40864139398, deux tentatives sans relance) : 95e centile global 120 ms au lieu de 125, 14 lectures sur 20 plus basses, 6 plus hautes de 5 à 25 ms. Le contrôle n'est donc pas plus strict partout ; la variation d'une exécution à l'autre reste couverte par le plancher de 40 ms.
 
+### Fait — tranche 2c : tableau de bord vitrine (UI-02, RSK-01, ADR-013 D6 à D8)
+
+- **En-tête** : valeur totale qui défile jusqu'au chiffre exact de l'API à chaque cours (`useLiveValuation` sur l'écran) ; variation du jour en montant et en pourcentage, ▲ ou ▼, depuis la clôture de la veille ou l'ouverture ; mini-courbe des 30 derniers jours ouvrés ; heure, places ouvertes, mode des données ; grille de terminal en fond. Sans portefeuille à gérer, la séance seule.
+- **core-api** : `valueChange` (variation en valeur) pour chaque période de la performance ; `GET /api/v1/portfolios/{id}/risk-light`, le feu du portefeuille tel qu'il est (`CurrentRiskLight`, mêmes limites et même score que le feu d'un ordre) ; cinq nouveaux widgets (planète, répartition, risque, positions en direct, actualités des positions) et les dispositions par défaut de chaque rôle, planète en tête ; glossaire `V26` (« Variation du jour », « Marché de gré à gré », feu de risque élargi).
+- **market-engine** : actualités de plusieurs instruments en une requête (`symbol` répétable, 50 au plus).
+- **Interface** : titres en questions, « À retenir » sur chaque widget (positions, transactions, actualités, services, résumé), grille à deux colonnes sans réorganisation automatique ; jauge du feu partagée entre le Trader et le tableau de bord (`RiskScoreGauge`) ; titre d'actualité partagé (`NewsArticleItem`) avec les instruments détenus qu'il concerne.
+- **Vérifié** : core-api (`CurrentRiskLightTest` 5 calculés à la main, `RiskLightApiIntegrationTest` 4, `PerformanceApiIntegrationTest`, `DashboardDefaultsTest`, `DashboardApiIntegrationTest`), market-engine (`test_news_integration.py` 16, `test_portfolio_performance.py`, `test_risk_integration.py`), interface (496 tests, dont `DashboardPage.test.tsx` 14 et `dashboard-text.test.ts` 7), parcours réels `dashboard.spec.ts` (4 : personnalisation, chiffres de l'API et WCAG 2.2 AA dans les deux thèmes, positions vivantes, administrateur) et `positions.spec.ts` ; écrans regardés dans les deux thèmes, avec et sans position ; console propre.
+
+### Problèmes rencontrés et corrigés (2c)
+
+- **Erreur dans le code de la Phase 4 : le coût du premier jour effacé de la performance.** Un portefeuille ouvert avec 100 000 USD qui achète le jour même valait 99 997,45 USD (frais et écart), mais sa performance « depuis le début » affichait 0,0 %, et l'en-tête « 0,00 USD depuis l'ouverture ». Cause : le premier point de la courbe est l'état de fin de la première journée, déjà après les ordres ; il servait de départ aux périodes plus longues que le portefeuille. Test qui le reproduit d'abord (`test_a_period_older_than_the_portfolio_starts_from_its_value_at_opening`), puis correction : core-api envoie la valeur à l'ouverture (le capital initial, aussi après une réinitialisation), qui sert de départ à ces périodes (F-PRF-02 mis à jour). Un indice n'a pas de valeur d'ouverture : il part de son premier point.
+- **« Aucun portefeuille » affiché pendant le chargement** (trouvé par les tests de l'écran) : les widgets du portefeuille montraient l'état vide avant l'arrivée de la liste, puis l'en-tête changeait de bloc. Ils gardent maintenant leur place (squelettes de la même taille) tant que la liste n'est pas arrivée, et une erreur de chargement est dite comme telle.
+- **Taille de la valeur** : la classe `text-4xl` n'existe pas dans l'échelle typographique (elle s'arrête à `text-3xl`, 2,75 rem) ; la valeur s'affichait à la taille du texte courant.
+
 ### En cours
 
-- Tranche 2c : tableau de bord vitrine (dont la version compacte de la planète : EXT-11 reste 🟨 jusque-là).
+- Tranche 2d : touche « finance », homogénéisation de tous les écrans, polices préchargées (décalage du chargement), contrôles d'accessibilité et de performance sur tous les écrans, captures « après ».
 
 ### Problèmes ouverts
 

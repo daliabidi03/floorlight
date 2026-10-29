@@ -4,21 +4,32 @@ import { ORDER_TYPE_LABELS, SIDE_LABELS } from "@/features/trading/utils/labels"
 import { formatDateTime, formatPlainNumber } from "@/shared/i18n/format";
 import { useListExecutions } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
+import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { TakeawayLine } from "@/shared/ui/TakeawayLine";
+
+import { transactionsTakeaway } from "../utils/dashboard-text";
 
 const RECENT_COUNT = 5;
 
 /** Les cinq dernières exécutions du portefeuille choisi (TRD-05) ; l'historique complet à côté. */
-export function RecentTransactionsWidget({ portfolioId }: { portfolioId: string }) {
+export function RecentTransactionsWidget({
+  portfolioId,
+  title,
+}: {
+  portfolioId: string;
+  title: string;
+}) {
   const query = useListExecutions({ portfolioId, page: 0, size: RECENT_COUNT });
+  const timezone = usePreferencesStore((state) => state.timezone);
   const items = query.data?.status === 200 ? query.data.data.items : null;
   const problem = query.error === null ? null : toProblem(query.error);
   return (
     <Card
-      title="Dernières transactions"
+      title={title}
       description="Les cinq dernières exécutions de ce portefeuille."
       actions={
         <Link
@@ -58,7 +69,7 @@ export function RecentTransactionsWidget({ portfolioId }: { portfolioId: string 
               <span>
                 {SIDE_LABELS[item.side]} de {formatPlainNumber(item.quantity)} {item.symbol}
                 <span className="block text-xs text-text-muted">
-                  {formatDateTime(item.executedAt)} · {ORDER_TYPE_LABELS[item.orderType]}
+                  {formatDateTime(item.executedAt, timezone)} · {ORDER_TYPE_LABELS[item.orderType]}
                 </span>
               </span>
               <span className="font-numeric whitespace-nowrap">
@@ -67,6 +78,9 @@ export function RecentTransactionsWidget({ portfolioId }: { portfolioId: string 
             </li>
           ))}
         </ul>
+      )}
+      {items !== null && items.length > 0 && (
+        <TakeawayLine>{transactionsTakeaway(items, timezone)}</TakeawayLine>
       )}
     </Card>
   );

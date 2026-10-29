@@ -64,7 +64,15 @@ class DashboardApiIntegrationTest {
 
         assertThat(body.get("isDefault").asBoolean()).isTrue();
         assertThat(codes(body.get("widgets")))
-                .containsExactly("PORTFOLIO_SUMMARY", "PERFORMANCE", "RISK_ALERTS", "RECENT_TRANSACTIONS", "NEWS");
+                .containsExactly(
+                        "MARKETS_PLANET",
+                        "PERFORMANCE",
+                        "ALLOCATION",
+                        "RISK_SUMMARY",
+                        "POSITIONS",
+                        "RISK_ALERTS",
+                        "POSITION_NEWS",
+                        "RECENT_TRANSACTIONS");
         // La supervision des services n'est pas proposée à un trader
         assertThat(codes(body.get("available")))
                 .doesNotContain("SERVICES_HEALTH")
@@ -141,13 +149,13 @@ class DashboardApiIntegrationTest {
     }
 
     @Test
-    void theAdministratorStartsWithTheStateOfTheServices() {
+    void theAdministratorSeesThePlanetThenTheStateOfTheServices() {
         demoAccounts.createMissingDemoAccounts(TestKeys.DEMO_ACCOUNTS_PASSWORD);
         String admin = api.login("admin@floorlight.test", TestKeys.DEMO_ACCOUNTS_PASSWORD)
                 .accessToken();
 
         JsonNode body = api.body(api.get(DASHBOARD, admin));
 
-        assertThat(codes(body.get("widgets")).getFirst()).isEqualTo("SERVICES_HEALTH");
+        assertThat(codes(body.get("widgets"))).startsWith("MARKETS_PLANET", "SERVICES_HEALTH");
     }
 }

@@ -163,6 +163,9 @@ export const GLOSSARY_CODES = [
   "risk-light",
   "pre-trade-check",
   "diversification-score",
+  // Tableau de bord vitrine et planète des marchés (étape 2)
+  "portfolio-day-change",
+  "over-the-counter",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

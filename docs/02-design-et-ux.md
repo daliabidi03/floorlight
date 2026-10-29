@@ -165,6 +165,13 @@ Barre latérale groupée, libellés en français simple :
 9. **Filtres globaux** en haut à droite (période, portefeuille, devise), mémorisés.
 10. **Zéro jargon non expliqué** : chaque terme financier affiché a sa bulle « C'est quoi ? », alimentée par le glossaire central.
 11. **Interdits** : 3D, axes tronqués trompeurs (les barres partent de 0), plus de 6 séries sur un graphique.
+12. **Tableau de bord vitrine** (UI-02, ajouté le 29/10/2026, ADR-013 D6) :
+    - **en-tête** sur la grille de terminal : la valeur totale en grand, qui défile jusqu'au chiffre exact de l'API (compteur animé) ; la variation du jour en montant et en pourcentage, avec ▲ ou ▼ et la couleur sémantique, depuis la clôture de la veille ; la mini-courbe des 30 derniers jours ouvrés, qui se dessine ; l'heure, les places ouvertes et le mode des données ;
+    - **widgets sur deux colonnes** : toute la ligne pour la planète, la performance, les positions, les transactions ; une demi-ligne pour la répartition, le risque, les alertes, les actualités. L'ordre est celui de l'utilisateur, sans réorganisation automatique ;
+    - **chaque widget** a pour titre la question à laquelle il répond (« Où est placé mon argent ? », « Quel risque est-ce que je prends ? »), sa ligne « À retenir », ses bulles « C'est quoi ? » et ses états chargement, vide et erreur ;
+    - **risque** : le feu du portefeuille tel qu'il est (jauge avec le repère 60), ses trois raisons, la VaR avec son niveau de confiance et son horizon (« VaR 95 % à 1 jour ») ;
+    - **positions en direct** : chaque dernier cours s'éclaire à son arrivée (flash du prix) ; valeur et P&L latent relus au serveur ;
+    - **actualités des positions** : chaque titre montre les instruments détenus qu'il concerne.
 
 ---
 

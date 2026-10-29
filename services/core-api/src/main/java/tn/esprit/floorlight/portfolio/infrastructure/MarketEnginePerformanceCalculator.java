@@ -5,6 +5,7 @@ import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import io.github.resilience4j.retry.Retry;
 import io.github.resilience4j.retry.RetryConfig;
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.util.List;
@@ -51,16 +52,17 @@ class MarketEnginePerformanceCalculator implements PerformanceCalculator {
     }
 
     /** Corps de la requête : montants en texte décimal, jamais en nombre à virgule flottante. */
-    record PerformanceRequest(String referenceCurrency, List<DayStateRequest> states) {}
+    record PerformanceRequest(String referenceCurrency, String openingValue, List<DayStateRequest> states) {}
 
     record DayStateRequest(LocalDate day, String cash, List<HeldQuantityRequest> holdings) {}
 
     record HeldQuantityRequest(String symbol, String quantity) {}
 
     @Override
-    public PerformanceCurve curve(String referenceCurrency, List<DayState> states) {
+    public PerformanceCurve curve(String referenceCurrency, BigDecimal openingValue, List<DayState> states) {
         PerformanceRequest request = new PerformanceRequest(
                 referenceCurrency,
+                openingValue.toPlainString(),
                 states.stream()
                         .map(state -> new DayStateRequest(
                                 state.day(),

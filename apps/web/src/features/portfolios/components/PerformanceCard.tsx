@@ -27,9 +27,12 @@ import { ValueChart } from "./ValueChart";
 export function PerformanceCard({
   portfolioId,
   currency,
+  title = "Performance",
 }: {
   portfolioId: string;
   currency: ReferenceCurrency;
+  /** Au tableau de bord, la question à laquelle la carte répond. */
+  title?: string;
 }) {
   const { performance, isLoading, error, retry } = usePortfolioPerformance(portfolioId);
   const problem = error === null ? null : toProblem(error);
@@ -39,7 +42,7 @@ export function PerformanceCard({
   );
   return (
     <Card
-      title="Performance"
+      title={title}
       description="Valeur du portefeuille chaque jour ouvré, aux clôtures, depuis l'ouverture ou la dernière réinitialisation ; l'indice de référence part de la même valeur."
     >
       {isLoading && <Skeleton className="h-72 w-full" />}

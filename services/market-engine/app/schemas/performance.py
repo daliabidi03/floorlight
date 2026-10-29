@@ -35,6 +35,11 @@ class DayStateRequest(CamelModel):
 
 class PerformanceRequestBody(CamelModel):
     reference_currency: str = Field(pattern=r"^[A-Z]{3}$", examples=["USD"])
+    opening_value: Amount = Field(
+        description="Valeur à l'ouverture ou à la dernière réinitialisation : le capital initial,"
+        " avant tout ordre ; départ des périodes plus longues que le portefeuille (F-PRF-02)",
+        examples=["100000"],
+    )
     states: list[DayStateRequest] = Field(
         min_length=1,
         max_length=MAX_DAYS,
@@ -44,6 +49,7 @@ class PerformanceRequestBody(CamelModel):
     def to_request(self) -> PerformanceRequest:
         return PerformanceRequest(
             reference_currency=self.reference_currency,
+            opening_value=float(self.opening_value),
             states=[
                 DayState(
                     day=state.day,

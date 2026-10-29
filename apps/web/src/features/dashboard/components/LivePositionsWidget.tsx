@@ -1,0 +1,162 @@
+import { Link } from "react-router";
+
+import type { LiveQuote } from "@/features/markets/api/quote-store";
+import { LivePrice } from "@/features/markets/components/LivePrice";
+import { useTickSizes } from "@/features/markets/hooks/useInstrumentCatalogue";
+import { useLiveQuotes } from "@/features/markets/hooks/useLiveQuotes";
+import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
+import { formatPrice } from "@/features/markets/utils/price-format";
+import { usePortfolioPositions } from "@/features/portfolios/hooks/usePortfolios";
+import { formatAmount, type ReferenceCurrency } from "@/shared/i18n/currencies";
+import { formatPercent, formatPlainNumber } from "@/shared/i18n/format";
+import type { PositionResponse } from "@/shared/lib/api/generated/core-api";
+import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
+import { toProblem } from "@/shared/lib/api/problem";
+import { classNames } from "@/shared/lib/class-names";
+import { Card } from "@/shared/ui/Card";
+import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { ErrorState } from "@/shared/ui/ErrorState";
+import { Skeleton } from "@/shared/ui/Skeleton";
+import { TakeawayLine } from "@/shared/ui/TakeawayLine";
+
+import { positionsTakeaway, signedAmount } from "../utils/dashboard-text";
+
+function columns(
+  currency: ReferenceCurrency,
+  quotes: Record<string, LiveQuote>,
+  tickSizes: Record<string, string>,
+): DataTableColumn<PositionResponse>[] {
+  return [
+    {
+      key: "symbol",
+      header: "Instrument",
+      render: (row) => (
+        <span className="flex flex-col">
+          <span className="font-numeric">{row.symbol}</span>
+          <span className="text-xs text-text-muted">
+            {ASSET_CLASS_LABELS[row.assetClass as AssetClass].singular} ·{" "}
+            {formatPlainNumber(row.quantity, 8)}
+          </span>
+        </span>
+      ),
+    },
+    {
+      key: "lastPrice",
+      header: "Dernier cours",
+      glossaryCode: "last-price",
+      isNumeric: true,
+      render: (row) => {
+        const live = quotes[row.symbol];
+        const tickSize = tickSizes[row.symbol];
+        if (live !== undefined && tickSize !== undefined) {
+          return <LivePrice live={live} tickSize={tickSize} />;
+        }
+        return row.lastPrice === null ? (
+          <span className="text-text-muted">pas encore reçu</span>
+        ) : tickSize === undefined ? (
+          formatPlainNumber(row.lastPrice, 10)
+        ) : (
+          formatPrice(row.lastPrice, tickSize)
+        );
+      },
+    },
+    {
+      key: "marketValue",
+      header: "Valeur",
+      isNumeric: true,
+      render: (row) => (row.marketValue === null ? "—" : formatAmount(row.marketValue, currency)),
+    },
+    {
+      key: "unrealizedPnl",
+      header: "P&L latent",
+      glossaryCode: "unrealized-pnl",
+      isNumeric: true,
+      render: (row) =>
+        row.unrealizedPnl === null ? (
+          "—"
+        ) : (
+          <span
+            className={classNames(
+              "flex flex-col items-end whitespace-nowrap",
+              Number(row.unrealizedPnl) > 0 && "text-gain-text",
+              Number(row.unrealizedPnl) < 0 && "text-loss-text",
+            )}
+          >
+            {signedAmount(row.unrealizedPnl, currency)}
+            {row.unrealizedPnlRatio !== null && (
+              <span className="text-xs">{formatPercent(row.unrealizedPnlRatio, 2)}</span>
+            )}
+          </span>
+        ),
+    },
+  ];
+}
+
+/**
+ * Positions en direct (UI-02, UI-04) : chaque dernier cours s'éclaire à son arrivée par WebSocket ;
+ * valeur et P&L latent sont relus au serveur à chaque cours (useLiveValuation, sur l'écran).
+ */
+export function LivePositionsWidget({
+  portfolioId,
+  currency,
+  title,
+}: {
+  portfolioId: string;
+  currency: ReferenceCurrency;
+  title: string;
+}) {
+  const { positions, isLoading, error, retry } = usePortfolioPositions(portfolioId, "OPEN");
+  const { quotes } = useLiveQuotes(positions?.map((position) => position.symbol) ?? []);
+  const tickSizes = useTickSizes();
+  const problem = error === null ? null : toProblem(error);
+  const takeaway = positions === null ? null : positionsTakeaway(positions, currency);
+  return (
+    <Card
+      title={title}
+      description="Vos positions ouvertes, au dernier cours reçu, avec leur gain ou perte non réalisé."
+      actions={
+        <Link
+          to={`/portfolios/${portfolioId}`}
+          className="text-sm font-medium text-accent-text underline"
+        >
+          Toutes les positions
+        </Link>
+      }
+    >
+      {isLoading && <Skeleton className="h-40 w-full" />}
+      {problem !== null && (
+        <ErrorState
+          message={problem.detail}
+          correlationId={problem.correlationId}
+          onRetry={retry}
+        />
+      )}
+      {positions !== null && (
+        <>
+          <DataTable
+            caption="Positions ouvertes en direct"
+            columns={columns(currency, quotes, tickSizes)}
+            rows={positions}
+            getRowId={(row) => row.symbol}
+            emptyState={
+              <EmptyState
+                title="Aucune position ouverte"
+                description="Achetez un instrument depuis l'écran Trader : il apparaîtra ici, au dernier cours."
+                action={
+                  <Link
+                    to={`/trade?portfolioId=${portfolioId}`}
+                    className="font-medium text-accent-text underline"
+                  >
+                    Passer un ordre
+                  </Link>
+                }
+              />
+            }
+          />
+          {takeaway !== null && <TakeawayLine>{takeaway}</TakeawayLine>}
+        </>
+      )}
+    </Card>
+  );
+}

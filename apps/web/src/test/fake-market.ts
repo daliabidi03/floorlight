@@ -1202,14 +1202,14 @@ const NEWS_SOURCES: DataSourceResponse[] = [
   },
 ];
 
-/** Les titres qui passent les filtres demandés (instrument, source, langue), ou tous. */
+/** Les titres qui passent les filtres demandés (instruments, source, langue), ou tous. */
 export function fakeNews(parameters: URLSearchParams): NewsResponse {
-  const symbol = parameters.get("symbol");
+  const symbols = parameters.getAll("symbol");
   const source = parameters.get("source");
   const language = parameters.get("language");
   const articles = FAKE_NEWS.filter(
     (article) =>
-      (symbol === null || article.symbols.includes(symbol)) &&
+      (symbols.length === 0 || symbols.some((symbol) => article.symbols.includes(symbol))) &&
       (source === null || article.source === source) &&
       (language === null || article.language === language),
   );

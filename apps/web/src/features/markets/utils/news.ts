@@ -1,6 +1,8 @@
+import { formatDateTime } from "@/shared/i18n/format";
 import {
   AssetClass,
   FeedLanguage,
+  type NewsArticleResponse,
   type NewsTheme,
   type NewsZone,
 } from "@/shared/lib/api/generated/market-engine";
@@ -66,4 +68,13 @@ export const NO_NEWS_FILTER: NewsFilterValues = {
 
 export function hasNewsFilter(filters: NewsFilterValues): boolean {
   return Object.values(filters).some((value) => value !== "");
+}
+
+/** « À retenir » d'un fil d'actualités : l'éditeur et la date du titre le plus récent. */
+export function newsTakeaway(articles: NewsArticleResponse[], timezone: string): string | null {
+  const [latest] = articles;
+  if (latest === undefined) {
+    return null;
+  }
+  return `le plus récent vient de ${latest.publisher}, publié le ${formatDateTime(latest.publishedAt, timezone)}.`;
 }

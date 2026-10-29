@@ -78,6 +78,42 @@ final class LimitReasons {
         };
     }
 
+    /**
+     * Une limite du portefeuille tel qu'il est (CurrentRiskLight) : « Avertissement : KO : 45,0 % du
+     * portefeuille, au-delà du seuil d'avertissement de 40 % ; un achat qui l'augmente serait bloqué
+     * au-delà de 60 %. »
+     */
+    static String currentSentence(LimitUsage usage) {
+        String subject = usage.subject().orElse("");
+        String share = NumberText.percent(usage.after(), 1);
+        String measure = switch (usage.kind()) {
+            case MAX_POSITION_WEIGHT -> subject + " : " + share + " du portefeuille";
+            case MAX_ASSET_CLASS_WEIGHT ->
+                ASSET_CLASS_NAMES.getOrDefault(subject, subject) + " : " + share + " du portefeuille";
+            case MAX_CURRENCY_WEIGHT -> "Exposition en " + subject + " : " + share + " du portefeuille";
+            case MAX_DAILY_VAR ->
+                "VaR " + NumberText.percent(VAR_CONFIDENCE, 0) + " à 1 jour : " + NumberText.percent(usage.after(), 2)
+                        + " de la valeur";
+        };
+        LimitLevels levels = usage.levels();
+        Optional<String> blockingAt = levels.blockingThreshold().map(NumberText::compactPercent);
+        Optional<String> warningAt = levels.warningThreshold().map(NumberText::compactPercent);
+        return switch (usage.levelAfter()) {
+            case BLOCKING ->
+                "Au-delà du seuil de blocage : " + measure + ", plus de " + blockingAt.orElseThrow()
+                        + " : un ordre qui l'augmente est bloqué, un ordre qui la réduit passe.";
+            case WARNING ->
+                "Avertissement : " + measure + ", au-delà du seuil d'avertissement de " + warningAt.orElseThrow()
+                        + blockingAt
+                                .map(at -> " ; un ordre qui l'augmente serait bloqué au-delà de " + at + ".")
+                                .orElse(".");
+            case BELOW -> {
+                String thresholds = thresholds(warningAt, blockingAt);
+                yield thresholds.isEmpty() ? measure + " (aucun seuil)." : measure + " (" + thresholds + ").";
+            }
+        };
+    }
+
     private static String shareChange(LimitUsage usage) {
         return NumberText.percent(usage.before(), 1) + " → " + NumberText.percent(usage.after(), 1);
     }

@@ -1,0 +1,97 @@
+import { Link } from "react-router";
+
+import { RiskDataBadges } from "@/features/portfolios/components/RiskDataBadges";
+import { usePortfolioPerformance } from "@/features/portfolios/hooks/usePortfolioPerformance";
+import { usePortfolio } from "@/features/portfolios/hooks/usePortfolios";
+import { formatAmount, MINOR_UNITS } from "@/shared/i18n/currencies";
+import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
+import { toProblem } from "@/shared/lib/api/problem";
+import { ErrorState } from "@/shared/ui/ErrorState";
+import { InfoBubble } from "@/shared/ui/InfoBubble";
+import { AnimatedNumber } from "@/shared/ui/motion/AnimatedNumber";
+import { Skeleton } from "@/shared/ui/Skeleton";
+
+import { dayChangeOf } from "../utils/dashboard-text";
+import { DayChangeLine } from "./DayChangeLine";
+import { SessionSummary } from "./SessionSummary";
+import { ValueSparkline } from "./ValueSparkline";
+
+/** La valeur bouge à chaque cours ; la variation du jour est recalculée chaque minute. */
+const DAY_CHANGE_REFRESH_MS = 60_000;
+
+/** Bloc de la valeur : même hauteur chargé ou non, rien ne saute quand les chiffres arrivent. */
+const VALUE_BLOCK = "flex min-h-28 min-w-0 flex-col justify-center gap-2";
+
+/**
+ * En-tête du tableau de bord (UI-02, ADR-013 D6) : la valeur totale du portefeuille, qui défile
+ * jusqu'au dernier chiffre de l'API à chaque cours ; sa variation du jour ; sa mini-courbe ; la
+ * séance et le mode des données. Une grille de terminal discrète en fond (docs/02 §8).
+ */
+export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
+  const live = usePortfolio(portfolio.id);
+  const { performance, error: performanceError } = usePortfolioPerformance(portfolio.id, {
+    refetchIntervalMs: DAY_CHANGE_REFRESH_MS,
+  });
+  const shown = live.portfolio ?? portfolio;
+  const currency = shown.referenceCurrency;
+  const dayChange = dayChangeOf(performance);
+  const problem = live.error === null ? null : toProblem(live.error);
+
+  return (
+    <section
+      aria-label={`Portefeuille ${shown.name}`}
+      className="relative overflow-hidden rounded-card border border-border bg-surface-1 p-6"
+    >
+      <div aria-hidden="true" className="terminal-grid pointer-events-none absolute inset-0" />
+      <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] lg:items-center">
+        <div className={VALUE_BLOCK}>
+          <p className="flex items-center gap-1 text-sm text-text-muted">
+            Valeur totale · {shown.name}
+            <InfoBubble code="total-value" label="Valeur totale" />
+          </p>
+          {problem === null ? (
+            <AnimatedNumber
+              value={shown.totalValue}
+              format={(value) => formatAmount(value, currency)}
+              decimals={MINOR_UNITS[currency]}
+              isCountingFromZero
+              className="font-numeric text-3xl leading-tight text-text"
+            />
+          ) : (
+            <ErrorState
+              message={problem.detail}
+              correlationId={problem.correlationId}
+              onRetry={live.retry}
+            />
+          )}
+          {dayChange !== null && <DayChangeLine change={dayChange} currency={currency} />}
+          {dayChange === null && performanceError === null && <Skeleton className="h-5 w-64" />}
+          {performanceError !== null && (
+            <p className="text-sm text-text-muted">
+              Variation du jour indisponible pour le moment : elle revient au prochain calcul.
+            </p>
+          )}
+        </div>
+        <div className="flex min-h-28 min-w-0 flex-col justify-center gap-2">
+          {performance === null ? (
+            <Skeleton className="h-14 w-full max-w-60" />
+          ) : (
+            <>
+              <ValueSparkline points={performance.points} />
+              <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
+                <Link
+                  to={`/portfolios/${shown.id}`}
+                  className="font-medium text-accent-text underline"
+                >
+                  Voir le portefeuille
+                </Link>
+                <RiskDataBadges risk={performance} />
+              </div>
+            </>
+          )}
+        </div>
+        <SessionSummary />
+      </div>
+    </section>
+  );
+}

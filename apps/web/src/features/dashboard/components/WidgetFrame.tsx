@@ -8,6 +8,8 @@ const DRAG_FORMAT = "text/plain";
 
 interface WidgetFrameProps {
   label: string;
+  /** Largeur dans la grille du tableau de bord (toute la ligne sur grand écran, ou une demie). */
+  className?: string | undefined;
   index: number;
   count: number;
   isEditing: boolean;
@@ -26,6 +28,7 @@ interface WidgetFrameProps {
  */
 export function WidgetFrame({
   label,
+  className,
   index,
   count,
   isEditing,
@@ -39,7 +42,7 @@ export function WidgetFrame({
   const frameRef = useRef<HTMLLIElement>(null);
   if (!isEditing) {
     // min-w-0 : un tableau large défile dans sa carte au lieu d'élargir la page (NFR-03)
-    return <li className="min-w-0">{children}</li>;
+    return <li className={classNames("min-w-0", className)}>{children}</li>;
   }
   return (
     <li
@@ -59,6 +62,7 @@ export function WidgetFrame({
       className={classNames(
         "flex min-w-0 flex-col gap-2 rounded-card border-2 border-dashed p-2",
         isDropTarget ? "border-accent" : "border-border",
+        className,
       )}
     >
       <div

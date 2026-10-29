@@ -283,7 +283,7 @@
     {
       "code": "risk-light",
       "term": "Feu de risque",
-      "definition": "Avant chaque ordre, un score de 0 à 100 pour la limite la plus sollicitée : 60 au seuil d'avertissement, 100 au seuil de blocage. Vert sous 60, orange de 60 à 99, rouge à 100 ou si l'ordre est bloqué. Trois raisons disent pourquoi.",
+      "definition": "Un score de 0 à 100 pour la limite la plus sollicitée, avant chaque ordre et pour le portefeuille tel qu'il est : 60 au seuil d'avertissement, 100 au seuil de blocage. Vert sous 60, orange de 60 à 99, rouge à 100 ou si l'ordre est bloqué. Trois raisons disent pourquoi.",
       "example": "Coca-Cola passerait de 30 % à 45 % du portefeuille (avertissement à 40 %, blocage à 60 %) : score 70, feu orange, l'ordre passe.",
       "category": "RISK"
     },
@@ -426,6 +426,13 @@
       "definition": "Écart entre une moyenne rapide et une moyenne lente ; quand il croise sa ligne de signal, la tendance change peut-être.",
       "example": "EMA 12 à 101 et EMA 26 à 100 : MACD = 1, la tendance courte est au-dessus de la longue.",
       "category": "TECHNICAL_ANALYSIS"
+    },
+    {
+      "code": "over-the-counter",
+      "term": "Marché de gré à gré",
+      "definition": "Marché sans bourse ni lieu unique : banques et courtiers traitent directement entre eux. Les devises et les emprunts d'État s'y échangent ; ils n'ont donc pas de ville sur la carte des places.",
+      "example": "La paire EUR/USD s'échange 24 h sur 24, 5 jours sur 7, sans bourse centrale.",
+      "category": "MARKETS"
     },
     {
       "code": "market-closed",
@@ -923,6 +930,13 @@
       "definition": "Écart entre le dernier cours et la clôture de la séance précédente, en pourcentage. Le signe et la flèche disent s'il s'agit d'une hausse ou d'une baisse.",
       "example": "Clôture précédente à 100 USD, dernier cours à 102 USD : variation de +2 %.",
       "category": "MARKETS"
+    },
+    {
+      "code": "portfolio-day-change",
+      "term": "Variation du jour",
+      "definition": "Écart entre la valeur du portefeuille au dernier cours et sa valeur à la clôture de la veille, en montant et en pourcentage. Un achat ne la fait pas bouger (les liquidités baissent d'autant) ; ses frais, si.",
+      "example": "10 170 USD à la clôture d'hier, 10 290 USD maintenant : +120 USD, soit +1,18 %.",
+      "category": "TRADING"
     },
     {
       "code": "annual-growth",

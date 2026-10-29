@@ -1,7 +1,7 @@
 # ADR-013 — Identité visuelle, mouvement et « La planète des marchés » (étape 2)
 
 - **Statut :** accepté le 29/10/2026 (demande de l'utilisateur, feuille de route vers la Phase 5, étape 2 ; choix techniques en autonomie). Complété tranche par tranche.
-- **Exigences :** UI-01, UI-02, NFR-01, NFR-02, EXT-11 ; docs/02 §4, §8 bis.
+- **Exigences :** UI-01, UI-02, NFR-01, NFR-02, EXT-11, RSK-01 (feu du portefeuille), UI-06 ; docs/02 §4, §5, §8 bis.
 - **Documents liés :** [ADR-001](ADR-001-stack.md) (dépendances), [ADR-005](ADR-005-securite-identite-audit.md) §6 (routes publiques), [ADR-004](ADR-004-socle-technique.md) §4 ter.
 
 ## Contexte
@@ -44,3 +44,22 @@ L'utilisateur demande une interface « au niveau d'un produit financier haut de 
 - **Interaction** : en Europe et en Asie, les villes sont à quelques pixels l'une de l'autre ; des cibles cliquables sur la carte se chevaucheraient (WCAG 2.5.8). Le pointeur désigne donc **la ville la plus proche** sur le dessin, et le clavier passe par **la liste des villes** (boutons) ; les deux mettent à jour le même détail. Le dessin est résumé pour les lecteurs d'écran (`role="img"`), et le **tableau des places** donne tout sans lui.
 - **Aucun saut** : le squelette a la forme de la planète (carte 2:1, détail, liste, lignes du bas) ; sur grand écran, le détail prend la hauteur de la carte et défile.
 - Écarté : un globe en 3D (interdit par docs/02 §6, et une moitié du monde cachée) ; Canvas (net seulement après réglage de la densité de pixels, couleurs à relire à chaque thème) ; des étiquettes sur chaque ville (illisibles en Europe).
+
+## D6 — Tableau de bord vitrine (UI-02)
+
+- **En-tête** (pas un widget : il est toujours là pour qui gère un portefeuille) : valeur totale qui défile jusqu'au chiffre exact de l'API à chaque cours ; variation du jour ; mini-courbe des 30 derniers jours ouvrés ; heure, places ouvertes et mode des données. Sans portefeuille à gérer (analyste, formateur), l'en-tête ne montre que la séance.
+- **Variation du jour** : la période « 1 jour » de la performance, calculée par le serveur (F-PRF-02), avec son montant (`valueChange`, ajouté au contrat) en plus du pourcentage. Écarté : la somme, sur les positions, de quantité × (cours − clôture de la veille) — juste pour une position détenue depuis la veille, fausse pour un achat du jour (il montrerait un gain que l'utilisateur n'a jamais eu). La courbe valorise l'état de fin de journée : un achat du jour ne bouge pas la valeur, ses frais si. Elle est relue chaque minute ; la valeur totale, elle, suit chaque cours.
+- **Widgets** : cinq nouveaux codes côté serveur (planète, répartition, risque, positions en direct, actualités des positions) ; la planète en tête de la disposition par défaut de chaque rôle. Le titre de chaque widget est la question à laquelle il répond (docs/02 §5) ; le nom court du serveur reste celui de la liste « Widget à ajouter ».
+- **Grille** : deux colonnes sur grand écran ; un widget prend toute la ligne (cartes, courbes, tableaux) ou une demie (listes courtes). L'ordre affiché est celui de l'utilisateur : pas de remplissage automatique des trous (`grid-auto-flow: dense`), qui ferait différer l'ordre visuel de l'ordre de lecture et de tabulation (NFR-02).
+- **Attente honnête** : tant que la liste des portefeuilles n'est pas arrivée, l'en-tête et les widgets du portefeuille gardent leur place (squelettes) ; « aucun portefeuille » n'est dit qu'une fois la liste reçue (erreur trouvée par les tests de l'écran, corrigée).
+
+## D7 — Feu de risque du portefeuille tel qu'il est (RSK-01)
+
+- `GET /api/v1/portfolios/{portfolioId}/risk-light` : les limites du feu d'un ordre, mesurées sur la composition du moment (chaque instrument, chaque classe, chaque devise étrangère, la VaR si market-engine la mesure) ; même score (F-RSK-11), mêmes couleurs, trois raisons en langage simple. Rien n'est enregistré.
+- Sans réponse de market-engine, le feu juge les parts seules et le dit (`isVarMeasured`) : pas d'erreur pour un widget qui peut encore être utile.
+- Relu chaque minute et après chaque ordre, réinitialisation ou changement de limites.
+- Écarté : le déduire des alertes ouvertes (elles ne disent rien d'une limite qui approche) ; l'enregistrer à chaque cours (la veille des alertes, RSK-04, le fait déjà pour ce qui dépasse).
+
+## D8 — Actualités des positions
+
+- La route des actualités accepte plusieurs instruments (`symbol=KO&symbol=AIR`, 50 au plus) : les titres qui concernent l'un d'eux, en une requête. Chaque titre porte déjà les instruments qu'il concerne ; l'écran montre ceux que l'utilisateur détient.

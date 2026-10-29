@@ -2,6 +2,7 @@ import type {
   AllocationResponse,
   PortfolioPerformanceResponse,
   PortfolioResponse,
+  PortfolioRiskLightResponse,
   PortfolioRiskResponse,
   RiskAlertResponse,
   RiskLimitsResponse,
@@ -335,6 +336,7 @@ export function fakePerformance(
         period: "SINCE_START",
         startDay: "2026-10-27",
         portfolioReturn: 0.029,
+        valueChange: "290.00",
         benchmarkReturn: 0.02,
         isSinceStart: true,
       },
@@ -342,6 +344,7 @@ export function fakePerformance(
         period: "ONE_DAY",
         startDay: "2026-10-27",
         portfolioReturn: 0.029,
+        valueChange: "290.00",
         benchmarkReturn: 0.02,
         isSinceStart: false,
       },
@@ -349,6 +352,7 @@ export function fakePerformance(
         period: "ONE_MONTH",
         startDay: "2026-10-27",
         portfolioReturn: 0.029,
+        valueChange: "290.00",
         benchmarkReturn: 0.02,
         isSinceStart: true,
       },
@@ -367,6 +371,38 @@ export function fakePerformance(
       },
     ],
     hasSyntheticHistory: true,
+    ...overrides,
+  };
+}
+
+/**
+ * Feu de risque du portefeuille tel qu'il est (RSK-01) : Coca-Cola à 45 %, entre l'avertissement
+ * (40 %) et le blocage (60 %) : 60 + 40 × (0,45 − 0,40) / 0,20 = 70, feu orange.
+ */
+export function fakeRiskLight(
+  overrides: Partial<PortfolioRiskLightResponse> = {},
+): PortfolioRiskLightResponse {
+  return {
+    referenceCurrency: "USD",
+    score: 70,
+    light: "ORANGE",
+    reasons: [
+      "Avertissement : KO : 45,0 % du portefeuille, au-delà du seuil d'avertissement de 40 % ; un ordre qui l'augmente serait bloqué au-delà de 60 %.",
+      "Actions : 45,0 % du portefeuille (avertissement au-delà de 80 %).",
+    ],
+    usages: [
+      {
+        kind: "MAX_POSITION_WEIGHT",
+        subject: "KO",
+        warningThreshold: "0.4000",
+        blockingThreshold: "0.6000",
+        share: "0.450000",
+        score: 70,
+        level: "WARNING",
+      },
+    ],
+    isVarMeasured: true,
+    measuredAt: "2026-10-28T14:00:00Z",
     ...overrides,
   };
 }

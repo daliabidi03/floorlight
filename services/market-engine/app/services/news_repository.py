@@ -20,11 +20,11 @@ from app.domain.news import (
 class NewsFilters:
     """Ce que le lecteur a choisi ; un filtre vide ne restreint rien.
 
-    `symbol` et `zones` : les titres d'un instrument (son flux, ou cité dans le titre) ou de ses
-    zones monétaires. `class_symbols` et `class_themes` : ceux d'une classe d'actifs.
+    `symbols` et `zones` : les titres d'un de ces instruments (son flux, ou cité dans le titre) ou
+    de leurs zones monétaires. `class_symbols` et `class_themes` : ceux d'une classe d'actifs.
     """
 
-    symbol: str | None = None
+    symbols: tuple[str, ...] = ()
     zones: tuple[str, ...] = ()
     source: str | None = None
     language: str | None = None
@@ -179,8 +179,8 @@ class NewsRepository:
             JOIN news_feeds f ON f.code = a.feed_code
             JOIN data_sources s ON s.code = f.source
             WHERE f.is_active
-              AND (CAST(:symbol AS text) IS NULL
-                   OR a.symbols @> ARRAY[CAST(:symbol AS text)]
+              AND (cardinality(CAST(:symbols AS text[])) = 0
+                   OR a.symbols && CAST(:symbols AS text[])
                    OR a.zones && CAST(:zones AS text[]))
               AND (CAST(:source AS text) IS NULL OR f.source = :source)
               AND (CAST(:language AS text) IS NULL OR f.language = :language)
@@ -193,7 +193,7 @@ class NewsRepository:
             """
         )
         parameters = {
-            "symbol": filters.symbol,
+            "symbols": list(filters.symbols),
             "zones": list(filters.zones),
             "source": filters.source,
             "language": filters.language,

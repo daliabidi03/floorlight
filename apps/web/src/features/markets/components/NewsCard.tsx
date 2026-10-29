@@ -1,4 +1,3 @@
-import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 
 import type { InstrumentSummary } from "@/shared/lib/api/generated/market-engine";
@@ -9,15 +8,11 @@ import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { useNews } from "../hooks/useNews";
-import {
-  hasNewsFilter,
-  languageLabel,
-  NEWS_THEME_LABELS,
-  type NewsFilterValues,
-  NO_NEWS_FILTER,
-} from "../utils/news";
+import { hasNewsFilter, type NewsFilterValues, NO_NEWS_FILTER, newsTakeaway } from "../utils/news";
+import { NewsArticleItem } from "./NewsArticleItem";
 import { NewsFilters } from "./NewsFilters";
 import { SourcesLine } from "./SourcesLine";
 
@@ -77,25 +72,10 @@ export function NewsCard({ title, description, symbol, filterInstruments }: News
         <>
           <ul aria-label={title} className="flex flex-col divide-y divide-border">
             {news.articles.map((article) => (
-              <li key={article.link} className="py-3 first:pt-0">
-                <a
-                  href={article.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  lang={article.language}
-                  className="inline-flex items-start gap-1 font-medium text-text underline-offset-4 hover:underline"
-                >
-                  {article.title}
-                  <ExternalLink size={14} aria-hidden="true" className="mt-1 shrink-0" />
-                  <span className="sr-only"> (nouvel onglet)</span>
-                </a>
-                <p className="mt-1 text-xs text-text-muted">
-                  {article.attribution} · {formatDateTime(article.publishedAt, timezone)} ·{" "}
-                  {NEWS_THEME_LABELS[article.theme]} · en {languageLabel(article.language)}
-                </p>
-              </li>
+              <NewsArticleItem key={article.link} article={article} timezone={timezone} />
             ))}
           </ul>
+          <TakeawayLine>{newsTakeaway(news.articles, timezone)}</TakeawayLine>
           <p className="mt-3 text-xs text-text-muted">
             Titres et liens vers les articles d'origine, dans leur langue ; Floorlight n'en garde
             pas le texte. Flux lus toutes les 15 minutes

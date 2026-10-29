@@ -43,6 +43,12 @@ final class PerformanceContracts {
             double portfolioReturn,
 
             @Schema(
+                    description = "Variation de la valeur du portefeuille sur la période : valeur de fin − valeur"
+                            + " de début, chacune arrondie comme les points de la courbe (F-PRF-02)",
+                    example = "290.12")
+            String valueChange,
+
+            @Schema(
                     description = "Rendement de l'indice sur la même période",
                     types = {"number", "null"})
             Double benchmarkReturn,
@@ -91,10 +97,7 @@ final class PerformanceContracts {
             PerformanceCurve curve = performance.curve();
             int decimals = Currency.getInstance(curve.referenceCurrency()).getDefaultFractionDigits();
             Function<PerformanceCurve.ValuePoint, ValuePointResponse> point = found -> new ValuePointResponse(
-                    found.day(),
-                    BigDecimal.valueOf(found.value())
-                            .setScale(decimals, RoundingMode.HALF_EVEN)
-                            .toPlainString());
+                    found.day(), rounded(found.value(), decimals).toPlainString());
             Map<String, PeriodReturn> benchmarkReturns = curve.benchmarkReturns().stream()
                     .collect(Collectors.toMap(PeriodReturn::period, Function.identity()));
             return new PortfolioPerformanceResponse(
@@ -110,6 +113,9 @@ final class PerformanceContracts {
                                     result.period(),
                                     result.startDay(),
                                     result.simpleReturn(),
+                                    rounded(result.endValue(), decimals)
+                                            .subtract(rounded(result.startValue(), decimals))
+                                            .toPlainString(),
                                     benchmarkReturns.containsKey(result.period())
                                             ? benchmarkReturns
                                                     .get(result.period())
@@ -130,6 +136,11 @@ final class PerformanceContracts {
                                     source.retrievedAt().orElse(null)))
                             .toList(),
                     curve.hasSyntheticHistory());
+        }
+
+        /** Une valeur de la courbe aux décimales de la devise, au plus proche pair. */
+        private static BigDecimal rounded(double value, int decimals) {
+            return BigDecimal.valueOf(value).setScale(decimals, RoundingMode.HALF_EVEN);
         }
 
         private static String amount(BigDecimal value, int decimals) {

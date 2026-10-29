@@ -313,10 +313,16 @@ class TestPerformance:
 
     PERFORMANCE = "/internal/v1/performance"
 
-    def performance(self, api: TestClient, currency: str, states: list[dict[str, Any]]) -> Any:
+    def performance(
+        self,
+        api: TestClient,
+        currency: str,
+        states: list[dict[str, Any]],
+        opening_value: str = "10000",
+    ) -> Any:
         response = api.post(
             self.PERFORMANCE,
-            json={"referenceCurrency": currency, "states": states},
+            json={"referenceCurrency": currency, "openingValue": opening_value, "states": states},
             headers=INTERNAL,
         )
         assert response.status_code == 200, response.text
@@ -367,9 +373,26 @@ class TestPerformance:
         # 5 Airbus x 200 EUR x 1,10 USD = 1 100 USD
         assert body["points"][0]["value"] == pytest.approx(1_100.0)
 
+    def test_the_first_day_costs_count_from_the_value_at_opening(
+        self, engine_api: TestClient
+    ) -> None:
+        # Ouvert le 22 avec 10 000 ; 10 de frais le jour même : 9 990 en fin de journée
+        body = self.performance(
+            engine_api, "USD", [{"day": "2026-10-22", "cash": "9990", "holdings": []}]
+        )
+
+        returns = {line["period"]: line for line in body["returns"]}
+        # Depuis l'ouverture : 9 990 / 10 000 - 1 = -0,1 %, départ à 10 000
+        assert returns["SINCE_START"]["startValue"] == pytest.approx(10_000.0)
+        assert returns["SINCE_START"]["simpleReturn"] == pytest.approx(-0.001)
+        # L'indice n'a pas de valeur d'ouverture : il part de sa clôture du premier jour
+        assert body["benchmarkPoints"][0]["value"] == pytest.approx(9_990.0)
+
     def test_an_empty_journal_is_refused(self, engine_api: TestClient) -> None:
         response = engine_api.post(
-            self.PERFORMANCE, json={"referenceCurrency": "USD", "states": []}, headers=INTERNAL
+            self.PERFORMANCE,
+            json={"referenceCurrency": "USD", "openingValue": "10000", "states": []},
+            headers=INTERNAL,
         )
 
         assert response.status_code == 400
