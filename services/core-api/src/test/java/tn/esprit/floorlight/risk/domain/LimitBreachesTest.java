@@ -27,7 +27,7 @@ class LimitBreachesTest {
     void eachHoldingClassAndForeignCurrencyIsCheckedAgainstItsRule() {
         LimitEvaluation evaluation = LimitBreaches.of(PORTFOLIO, DEFAULTS, Optional.empty());
 
-        // KO 45 % > 40 % ; AIR 40 % = 40 % : pas au-delà ; actions 85 % > 80 % ; EUR 40 % < 60 %
+        // KO 45 % > 40 % (avertissement) ; AIR 40 % = 40 % : pas au-delà ; actions 85 % > 80 % ; EUR 40 % < 60 %
         assertThat(evaluation.breaches())
                 .extracting(breach -> breach.rule().kind(), LimitBreach::subject, LimitBreach::observed)
                 .containsExactly(
@@ -38,6 +38,31 @@ class LimitBreachesTest {
                                 Optional.of("EQUITY"),
                                 new BigDecimal("0.850000")));
         assertThat(evaluation.isVarMeasured()).isFalse();
+    }
+
+    @Test
+    void aShareBeyondTheBlockingThresholdIsABlockingBreach() {
+        // KO 65 % : au-delà de l'avertissement (40 %) et du blocage (60 %) : la limite dépassée est le blocage
+        Composition heavy = new Composition(
+                "USD",
+                new BigDecimal("3500"),
+                List.of(new Holding("KO", "EQUITY", "USD", new BigDecimal("65"), new BigDecimal("6500"))));
+
+        LimitEvaluation evaluation = LimitBreaches.of(heavy, DEFAULTS, Optional.empty());
+
+        assertThat(evaluation.breaches())
+                .filteredOn(breach -> breach.rule().kind() == RiskLimitKind.MAX_POSITION_WEIGHT)
+                .singleElement()
+                .satisfies(breach -> {
+                    assertThat(breach.rule().severity()).isEqualTo(LimitSeverity.BLOCK);
+                    assertThat(breach.rule().threshold()).isEqualByComparingTo("0.60");
+                });
+        assertThat(LimitBreaches.of(PORTFOLIO, DEFAULTS, Optional.empty())
+                        .breaches()
+                        .getFirst()
+                        .rule()
+                        .severity())
+                .isEqualTo(LimitSeverity.WARN);
     }
 
     @Test

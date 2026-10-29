@@ -2,7 +2,7 @@ import { CircleCheck, OctagonX, TriangleAlert } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { ProblemNotice } from "@/features/auth/components/ProblemNotice";
-import { LIGHT_LABELS } from "@/features/portfolios/utils/limit-labels";
+import { LIGHT_LABELS, thresholdsText } from "@/features/portfolios/utils/limit-labels";
 import { type ReferenceCurrency, formatAmount } from "@/shared/i18n/currencies";
 import { formatRate } from "@/shared/i18n/format";
 import type {
@@ -27,11 +27,12 @@ const LIGHT_STYLES: Record<
   RED: { bar: "bg-loss", text: "text-loss-text", Icon: OctagonX },
 };
 
-function BeforeAfter({ label, value }: { label: ReactNode; value: string }) {
+function BeforeAfter({ label, value, note }: { label: ReactNode; value: string; note?: string }) {
   return (
     <div className="flex flex-col gap-0.5">
       <dt className="text-xs text-text-muted">{label}</dt>
       <dd className="font-numeric text-sm text-text">{value}</dd>
+      {note !== undefined && <dd className="text-xs text-text-muted">{note}</dd>}
     </div>
   );
 }
@@ -79,12 +80,20 @@ export function RiskLight({
           <Icon size={18} aria-hidden="true" />
           {LIGHT_LABELS[check.light]} · score {String(check.score)} sur 100
         </p>
-        <div className="h-2 w-full overflow-hidden rounded-full bg-surface-1" aria-hidden="true">
+        <div
+          className="relative h-2 w-full overflow-hidden rounded-full bg-surface-1"
+          aria-hidden="true"
+        >
           <div
             className={classNames("h-full rounded-full", bar)}
             style={{ width: `${String(Math.max(check.score, 2))}%` }}
           />
+          <span className="absolute inset-y-0 left-[60%] w-0.5 bg-text-muted" />
         </div>
+        <p className="text-xs text-text-muted">
+          Repère à 60 : seuil d'avertissement, l'ordre passe ; 100 : seuil de blocage, l'ordre qui
+          alourdit la part est refusé.
+        </p>
       </div>
       <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <BeforeAfter
@@ -99,6 +108,7 @@ export function RiskLight({
           <BeforeAfter
             label={`Part de ${symbol}`}
             value={`${formatRate(position.before, 1)} → ${formatRate(position.after, 1)}`}
+            note={thresholdsText(position.warningThreshold, position.blockingThreshold)}
           />
         )}
         {check.diversificationAfter !== null && (
@@ -119,8 +129,8 @@ export function RiskLight({
       {check.isBlocked && (
         <Notice tone="error" title="Ordre bloqué par une limite de risque">
           <p className="text-sm">
-            Réduisez la quantité, ou relevez la limite dans votre portefeuille (carte « Limites de
-            risque »).
+            Réduisez la quantité, ou relevez le seuil de blocage dans votre portefeuille (carte «
+            Limites de risque »).
           </p>
         </Notice>
       )}

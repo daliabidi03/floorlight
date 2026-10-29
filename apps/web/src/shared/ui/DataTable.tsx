@@ -108,7 +108,8 @@ export function DataTable<Row>({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="max-h-[28rem] overflow-auto rounded-card border border-border">
+      {/* Positionnée : un texte pour lecteurs d'écran (sr-only, en absolu) reste dans la zone qui défile */}
+      <div className="relative max-h-[28rem] overflow-auto rounded-card border border-border">
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">{caption}</caption>
           <thead>

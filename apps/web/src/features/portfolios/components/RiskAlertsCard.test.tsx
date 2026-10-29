@@ -26,7 +26,7 @@ const CLOSED = fakeRiskAlert({
   isOpen: false,
   resolvedAt: "2026-10-28T13:00:00Z",
   message:
-    "KO : 41,0 % du portefeuille, au-delà de la limite de 40 % (alerte). Depuis, la limite est de nouveau respectée.",
+    "KO : 41,0 % du portefeuille, au-delà du seuil d'avertissement de 40 %. Depuis, la part est repassée sous ce seuil.",
   advice: null,
 });
 
@@ -65,7 +65,7 @@ describe("Alertes de risque du portefeuille (RSK-04)", () => {
     const card = await findAlertsCard();
     const list = await within(card).findByRole("list", { name: "Alertes du portefeuille" });
     const [open, closed] = within(list).getAllByRole("listitem");
-    expect(open).toHaveTextContent("Limite bloquante dépassée");
+    expect(open).toHaveTextContent("Seuil de blocage dépassé");
     expect(open).toHaveTextContent("tout achat de AAPL est refusé");
     expect(open).toHaveTextContent("par l'évolution des cours");
     expect(closed).toHaveTextContent("Refermée");
@@ -124,7 +124,7 @@ describe("Alertes de risque du portefeuille (RSK-04)", () => {
       expect(acknowledge).toHaveBeenCalledTimes(1);
     });
     expect(await within(card).findByText(/^Lue le 28\/10\/2026/)).toBeInTheDocument();
-    expect(card).toHaveTextContent("Limite bloquante dépassée");
+    expect(card).toHaveTextContent("Seuil de blocage dépassé");
   });
 
   it("se relit et prévient le client dès qu'une alerte s'ouvre", async () => {
@@ -144,7 +144,7 @@ describe("Alertes de risque du portefeuille (RSK-04)", () => {
       emitRealtime("/user/queue/risk", { kind: "ALERT", portfolioId: PORTFOLIO.id, newAlerts: 1 });
     });
 
-    expect(await within(card).findByText("Limite bloquante dépassée")).toBeInTheDocument();
+    expect(await within(card).findByText("Seuil de blocage dépassé")).toBeInTheDocument();
     expect(useToastStore.getState().toasts.at(-1)).toMatchObject({
       tone: "warning",
       title: "Nouvelle alerte de risque",

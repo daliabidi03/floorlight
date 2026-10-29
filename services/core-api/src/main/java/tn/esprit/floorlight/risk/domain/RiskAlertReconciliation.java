@@ -7,9 +7,9 @@ import java.util.UUID;
 
 /**
  * Accorde les alertes ouvertes d'un portefeuille avec un contrôle de ses limites (RSK-04) : une
- * limite nouvellement dépassée ouvre une alerte ; une limite toujours dépassée met l'alerte à jour ;
- * une limite repassée sous son seuil referme l'alerte. Une alerte de VaR ne se referme que si la VaR
- * a été mesurée.
+ * limite nouvellement dépassée ouvre une alerte ; une limite toujours dépassée met l'alerte à jour, et
+ * l'aggrave si la part passe de l'avertissement au blocage ; une limite repassée sous ses seuils
+ * referme l'alerte. Une alerte de VaR ne se referme que si la VaR a été mesurée.
  */
 public final class RiskAlertReconciliation {
 
@@ -23,6 +23,7 @@ public final class RiskAlertReconciliation {
             AlertCause cause,
             Instant now) {
         List<RiskAlert> updated = new ArrayList<>();
+        List<RiskAlert> escalated = new ArrayList<>();
         List<RiskAlert> resolved = new ArrayList<>();
         for (RiskAlert alert : open) {
             evaluation.breaches().stream()
@@ -30,8 +31,13 @@ public final class RiskAlertReconciliation {
                     .findFirst()
                     .ifPresentOrElse(
                             breach -> {
+                                boolean isEscalation = alert.severity() == LimitSeverity.WARN
+                                        && breach.rule().severity() == LimitSeverity.BLOCK;
                                 alert.stillBreached(breach, now);
                                 updated.add(alert);
+                                if (isEscalation) {
+                                    escalated.add(alert);
+                                }
                             },
                             () -> {
                                 if (alert.kind() != RiskLimitKind.MAX_DAILY_VAR || evaluation.isVarMeasured()) {
@@ -44,20 +50,32 @@ public final class RiskAlertReconciliation {
                 .filter(breach -> open.stream().noneMatch(alert -> alert.concerns(breach)))
                 .map(breach -> RiskAlert.open(portfolioId, ownerId, breach, cause, now))
                 .toList();
-        return new AlertChanges(opened, updated, resolved);
+        return new AlertChanges(opened, updated, escalated, resolved);
     }
 
-    /** Ce que le contrôle a changé. */
-    public record AlertChanges(List<RiskAlert> opened, List<RiskAlert> updated, List<RiskAlert> resolved) {
+    /**
+     * Ce que le contrôle a changé.
+     *
+     * @param escalated alertes toujours ouvertes dont la part a franchi le seuil de blocage (comprises
+     *     aussi dans {@code updated})
+     */
+    public record AlertChanges(
+            List<RiskAlert> opened, List<RiskAlert> updated, List<RiskAlert> escalated, List<RiskAlert> resolved) {
 
         public AlertChanges {
             opened = List.copyOf(opened);
             updated = List.copyOf(updated);
+            escalated = List.copyOf(escalated);
             resolved = List.copyOf(resolved);
         }
 
         public boolean isNoticeable() {
-            return !opened.isEmpty() || !resolved.isEmpty();
+            return !opened.isEmpty() || !escalated.isEmpty() || !resolved.isEmpty();
+        }
+
+        /** Alertes à annoncer au client : nouvelles, ou passées au blocage. */
+        public int newlySerious() {
+            return opened.size() + escalated.size();
         }
     }
 }

@@ -9,24 +9,26 @@ import java.util.Optional;
  *
  * @param subject instrument, classe d'actifs ou devise mesurés ; vide pour la VaR du portefeuille
  */
-public record LimitUsage(LimitRule rule, Optional<String> subject, BigDecimal before, BigDecimal after) {
+public record LimitUsage(LimitLevels levels, Optional<String> subject, BigDecimal before, BigDecimal after) {
 
-    private static final int UTILIZATION_SCALE = 4;
-
-    /** Part de la limite utilisée après l'ordre : 1 = limite atteinte. */
-    public BigDecimal utilizationAfter() {
-        return after.divide(rule.threshold(), UTILIZATION_SCALE, RoundingMode.HALF_EVEN);
+    public RiskLimitKind kind() {
+        return levels.kind();
     }
 
-    public boolean isExceededAfter() {
-        return after.compareTo(rule.threshold()) > 0;
+    /** Score de 0 à 100 de la part après l'ordre (F-RSK-11), à l'unité, au plus proche pair. */
+    public int scoreAfter() {
+        return levels.score(after).setScale(0, RoundingMode.HALF_EVEN).intValueExact();
+    }
+
+    public LimitLevel levelAfter() {
+        return levels.levelOf(after);
     }
 
     /**
-     * Bloque l'ordre : limite bloquante, dépassée après, et aggravée par l'ordre. Une vente qui
-     * réduit une position déjà trop lourde n'est jamais bloquée.
+     * Bloque l'ordre : seuil de blocage franchi après l'ordre, et part aggravée par l'ordre. Une vente
+     * qui réduit une position déjà trop lourde n'est jamais bloquée.
      */
     public boolean isBlocking() {
-        return rule.severity() == LimitSeverity.BLOCK && isExceededAfter() && after.compareTo(before) > 0;
+        return levelAfter() == LimitLevel.BLOCKING && after.compareTo(before) > 0;
     }
 }

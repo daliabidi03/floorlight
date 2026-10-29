@@ -35,7 +35,8 @@ import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Limites de risque et feu de risque d'un ordre (RSK-01, RSK-03) par l'API : 10 000 USD, Apple à
- * 100 USD ; la limite de la plateforme par instrument est de 40 %, bloquante.
+ * 100 USD ; la limite de la plateforme par instrument prévient au-delà de 40 % et bloque au-delà de
+ * 60 % (ADR-012 D21).
  */
 @IntegrationTest
 class RiskLimitsApiIntegrationTest {
@@ -131,10 +132,13 @@ class RiskLimitsApiIntegrationTest {
         JsonNode body = api.body(api.get(limitsPath(), trader));
 
         assertThat(body.get("referenceCurrency").asString()).isEqualTo("USD");
-        assertThat(body.get("rules")).hasSize(4);
+        assertThat(body.get("rules")).hasSize(5);
         assertThat(body.get("rules").get(0).get("kind").asString()).isEqualTo("MAX_POSITION_WEIGHT");
         assertThat(body.get("rules").get(0).get("threshold").asString()).isEqualTo("0.40");
-        assertThat(body.get("rules").get(0).get("severity").asString()).isEqualTo("BLOCK");
+        assertThat(body.get("rules").get(0).get("severity").asString()).isEqualTo("WARN");
+        assertThat(body.get("rules").get(1).get("kind").asString()).isEqualTo("MAX_POSITION_WEIGHT");
+        assertThat(body.get("rules").get(1).get("threshold").asString()).isEqualTo("0.60");
+        assertThat(body.get("rules").get(1).get("severity").asString()).isEqualTo("BLOCK");
         body.get("rules")
                 .forEach(rule ->
                         assertThat(rule.get("isPlatformDefault").asBoolean()).isTrue());
@@ -149,7 +153,8 @@ class RiskLimitsApiIntegrationTest {
 
         assertThat(replaced).hasStatusOk();
         JsonNode rules = api.body(api.get(limitsPath(), trader)).get("rules");
-        // Par type, la règle générale d'abord ; la plateforme pour les types sans règle générale
+        // Par type, la règle générale d'abord ; la plateforme pour les types sans règle générale (la règle
+        // générale du portefeuille remplace les deux seuils de concentration de la plateforme)
         assertThat(rules).hasSize(6);
         assertThat(rules.get(0).get("threshold").asString()).isEqualTo("0.2500");
         assertThat(rules.get(1).get("target").asString()).isEqualTo("AAPL");
@@ -173,28 +178,46 @@ class RiskLimitsApiIntegrationTest {
         assertThat(ownCurrency).hasStatus(422);
         assertThat(api.body(ownCurrency).get("code").asString()).isEqualTo("LIMIT_TARGET_INVALID");
         MvcTestResult twice = replaceLimits(
-                List.of(rule("MAX_DAILY_VAR", null, "0.02", "WARN"), rule("MAX_DAILY_VAR", null, "0.03", "BLOCK")));
+                List.of(rule("MAX_DAILY_VAR", null, "0.02", "WARN"), rule("MAX_DAILY_VAR", null, "0.03", "WARN")));
         assertThat(api.body(twice).get("code").asString()).isEqualTo("LIMIT_DUPLICATE");
+        MvcTestResult inverted = replaceLimits(List.of(
+                rule("MAX_POSITION_WEIGHT", null, "0.50", "WARN"), rule("MAX_POSITION_WEIGHT", null, "0.40", "BLOCK")));
+        assertThat(api.body(inverted).get("code").asString()).isEqualTo("LIMIT_LEVELS_INVERTED");
         MvcTestResult unknown = replaceLimits(List.of(rule("MAX_POSITION_WEIGHT", "NOPE", "0.5", "WARN")));
         assertThat(api.body(unknown).get("code").asString()).isEqualTo("LIMIT_TARGET_INVALID");
     }
 
     @Test
-    void theRiskLightTurnsOrangeThenRedAsTheOrderGrows() {
-        // 35 Apple à 100 : 35 % pour 40 % → 0,875, score 88 ; 50 Apple : 50 % → bloqué
-        JsonNode orange = api.body(check("BUY", "35"));
-        assertThat(orange.get("score").asInt()).isEqualTo(88);
+    void theRiskLightTurnsOrangeAtTheWarningThenRedAtTheBlocking() {
+        // 35 Apple à 100 : 35 %, sous l'avertissement : 60 × 0,35 / 0,40 = 52,5 → 52, feu vert
+        JsonNode green = api.body(check("BUY", "35"));
+        assertThat(green.get("score").asInt()).isEqualTo(52);
+        assertThat(green.get("light").asString()).isEqualTo("GREEN");
+
+        // 45 Apple : 45 %, entre 40 % et 60 % : 60 + 40 × 0,05 / 0,20 = 70, feu orange, l'ordre passe
+        JsonNode orange = api.body(check("BUY", "45"));
+        assertThat(orange.get("score").asInt()).isEqualTo(70);
         assertThat(orange.get("light").asString()).isEqualTo("ORANGE");
         assertThat(orange.get("isBlocked").asBoolean()).isFalse();
-        assertThat(orange.get("tradeAmount").asString()).isEqualTo("3500.00");
-        assertThat(orange.get("exposureAfter").asString()).isEqualTo("0.350000");
+        assertThat(orange.get("tradeAmount").asString()).isEqualTo("4500.00");
+        assertThat(orange.get("exposureAfter").asString()).isEqualTo("0.450000");
+        JsonNode usage = orange.get("usages").get(0);
+        assertThat(usage.get("warningThreshold").asString()).isEqualTo("0.40");
+        assertThat(usage.get("blockingThreshold").asString()).isEqualTo("0.60");
+        assertThat(usage.get("score").asInt()).isEqualTo(70);
+        assertThat(usage.get("level").asString()).isEqualTo("WARNING");
+        assertThat(orange.get("reasons").get(0).asString().replace('\u202f', ' '))
+                .isEqualTo("Avertissement : AAPL : 0,0 % → 45,0 % du portefeuille, au-delà du seuil d'avertissement"
+                        + " de 40 % : l'ordre passe, il serait bloqué au-delà de 60 %.");
 
-        JsonNode red = api.body(check("BUY", "50"));
+        // 65 Apple : 65 %, au-delà du blocage
+        JsonNode red = api.body(check("BUY", "65"));
         assertThat(red.get("light").asString()).isEqualTo("RED");
         assertThat(red.get("isBlocked").asBoolean()).isTrue();
-        assertThat(red.get("reasons").get(0).asString().replace(' ', ' '))
-                .isEqualTo("Bloqué : AAPL : 0,0 % → 50,0 % du portefeuille (limite 40 %, bloquante).");
+        assertThat(red.get("reasons").get(0).asString().replace('\u202f', ' '))
+                .isEqualTo("Bloqué : AAPL : 0,0 % → 65,0 % du portefeuille, au-delà du seuil de blocage de 60 %.");
         assertThat(red.get("usages").get(0).get("isBlocking").asBoolean()).isTrue();
+        assertThat(red.get("usages").get(0).get("level").asString()).isEqualTo("BLOCKING");
     }
 
     @Test
@@ -215,8 +238,13 @@ class RiskLimitsApiIntegrationTest {
     }
 
     @Test
+    void anOrderBetweenTheTwoThresholdsIsPlaced() {
+        assertThat(buy("50")).hasStatus(201);
+    }
+
+    @Test
     void anOrderBeyondABlockingLimitIsRefusedOnPlacementAndAudited() {
-        MvcTestResult refused = buy("50");
+        MvcTestResult refused = buy("65");
 
         assertThat(refused).hasStatus(422);
         JsonNode problem = api.body(refused);
@@ -231,9 +259,9 @@ class RiskLimitsApiIntegrationTest {
                         portfolioId))
                 .isEqualTo(1);
 
-        // Le propriétaire relève sa limite pour Apple : l'ordre passe
-        replaceLimits(List.of(rule("MAX_POSITION_WEIGHT", "AAPL", "0.60", "BLOCK")));
-        assertThat(buy("50")).hasStatus(201);
+        // Le propriétaire relève le seuil de blocage pour Apple : l'ordre passe
+        replaceLimits(List.of(rule("MAX_POSITION_WEIGHT", "AAPL", "0.70", "BLOCK")));
+        assertThat(buy("65")).hasStatus(201);
     }
 
     @Test

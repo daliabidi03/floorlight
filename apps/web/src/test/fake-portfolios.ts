@@ -226,7 +226,7 @@ export function fakeRisk(overrides: Partial<PortfolioRiskResponse> = {}): Portfo
   };
 }
 
-/** Limites de la plateforme, telles que les rend un portefeuille neuf (RSK-03, ADR-012 D14). */
+/** Limites de la plateforme, telles que les rend un portefeuille neuf (RSK-03, ADR-012 D14, D21). */
 export function fakeRiskLimits(overrides: Partial<RiskLimitsResponse> = {}): RiskLimitsResponse {
   return {
     referenceCurrency: "USD",
@@ -235,6 +235,13 @@ export function fakeRiskLimits(overrides: Partial<RiskLimitsResponse> = {}): Ris
         kind: "MAX_POSITION_WEIGHT",
         target: null,
         threshold: "0.40",
+        severity: "WARN",
+        isPlatformDefault: true,
+      },
+      {
+        kind: "MAX_POSITION_WEIGHT",
+        target: null,
+        threshold: "0.60",
         severity: "BLOCK",
         isPlatformDefault: true,
       },
@@ -285,25 +292,25 @@ export function fakeRiskSnapshot(
   };
 }
 
-/** Apple au-delà de la limite de la plateforme (40 %, bloquante) après une hausse des cours (RSK-04). */
+/** Apple au-delà du seuil de blocage de la plateforme (60 %) après une hausse des cours (RSK-04). */
 export function fakeRiskAlert(overrides: Partial<RiskAlertResponse> = {}): RiskAlertResponse {
   return {
     id: "a1a1a1a1-0000-0000-0000-000000000001",
     kind: "MAX_POSITION_WEIGHT",
     subject: "AAPL",
     severity: "BLOCK",
-    threshold: "0.4000",
-    observedAtOpening: "0.452000",
-    latestObserved: "0.461000",
+    threshold: "0.6000",
+    observedAtOpening: "0.652000",
+    latestObserved: "0.661000",
     cause: "MARKET_MOVE",
     openedAt: "2026-10-28T14:05:00Z",
     checkedAt: "2026-10-28T14:20:00Z",
     resolvedAt: null,
     acknowledgedAt: null,
     isOpen: true,
-    message: "AAPL : 46,1\u202f% du portefeuille, au-delà de la limite de 40\u202f% (bloquante).",
+    message: "AAPL : 66,1\u202f% du portefeuille, au-delà du seuil de blocage de 60\u202f%.",
     advice:
-      "Tant qu'elle dépasse, tout achat de AAPL est refusé ; vendez-en une partie, ou relevez la limite.",
+      "Tant qu'elle dépasse ce seuil, tout achat de AAPL est refusé ; vendez-en une partie, ou relevez le seuil.",
     ...overrides,
   };
 }

@@ -239,7 +239,7 @@ public class RiskAlertService {
             return;
         }
         if (changes != null && changes.isNoticeable()) {
-            notifier.alertsChanged(ownerId, portfolioId, changes.opened().size());
+            notifier.alertsChanged(ownerId, portfolioId, changes.newlySerious());
         }
     }
 

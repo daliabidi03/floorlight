@@ -53,7 +53,7 @@ test.describe("écrans des portefeuilles (interface seule)", () => {
       ).toContainText("Depuis le début");
       // Après l'ordre (RSK-04) : alertes et effet des dernières exécutions
       await expect(page.getByRole("list", { name: "Alertes du portefeuille" })).toContainText(
-        "Limite bloquante dépassée",
+        "Seuil de blocage dépassé",
       );
       await expect(
         page.getByRole("table", { name: "Effet des dernières exécutions sur le risque" }),

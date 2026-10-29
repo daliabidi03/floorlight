@@ -1,7 +1,6 @@
 package tn.esprit.floorlight.risk.domain;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -13,9 +12,10 @@ import java.util.Optional;
  * <ul>
  *   <li>chaque limite concernée (l'instrument, sa classe, sa devise d'exposition si elle est
  *       étrangère, la VaR) est mesurée avant et après l'ordre ;
- *   <li>score = 100 × la plus forte utilisation d'une limite après l'ordre, plafonné à 100 ; 100 si
- *       les liquidités manquent ;
- *   <li>feu vert sous 60, orange de 60 à 99, rouge à 100 ou si l'ordre est bloqué.
+ *   <li>score = le plus fort score d'une limite après l'ordre (60 au seuil d'avertissement, 100 au
+ *       seuil de blocage, LimitLevels#score) ; 100 si les liquidités manquent ;
+ *   <li>feu vert sous 60, orange de 60 à 99, rouge à 100 ou si l'ordre est bloqué : orange dès le
+ *       seuil d'avertissement, rouge au seuil de blocage.
  * </ul>
  */
 public final class PreTradeEvaluation {
@@ -51,11 +51,11 @@ public final class PreTradeEvaluation {
                     after.currencyWeight(trade.exposureCurrency())));
         }
         var.ifPresent(change -> usages.add(new LimitUsage(
-                DefaultRiskLimits.ruleFor(rules, RiskLimitKind.MAX_DAILY_VAR, ""),
+                DefaultRiskLimits.levelsFor(rules, RiskLimitKind.MAX_DAILY_VAR, ""),
                 Optional.empty(),
                 change.beforeRatio(),
                 change.afterRatio())));
-        usages.sort(Comparator.comparing(LimitUsage::utilizationAfter).reversed());
+        usages.sort(Comparator.comparingInt(LimitUsage::scoreAfter).reversed());
 
         Optional<BigDecimal> shortfall = trade.isBuy() && trade.amount().compareTo(before.cash()) > 0
                 ? Optional.of(trade.amount().subtract(before.cash()))
@@ -80,17 +80,12 @@ public final class PreTradeEvaluation {
 
     private static LimitUsage usage(
             List<LimitRule> rules, RiskLimitKind kind, String subject, BigDecimal before, BigDecimal after) {
-        return new LimitUsage(DefaultRiskLimits.ruleFor(rules, kind, subject), Optional.of(subject), before, after);
+        return new LimitUsage(DefaultRiskLimits.levelsFor(rules, kind, subject), Optional.of(subject), before, after);
     }
 
     private static int score(List<LimitUsage> usages) {
-        BigDecimal highest = usages.stream()
-                .map(LimitUsage::utilizationAfter)
-                .max(Comparator.naturalOrder())
-                .orElse(BigDecimal.ZERO);
-        return highest.movePointRight(2)
-                .setScale(0, RoundingMode.HALF_EVEN)
-                .min(BigDecimal.valueOf(MAX_SCORE))
-                .intValueExact();
+        return Math.min(
+                MAX_SCORE,
+                usages.stream().mapToInt(LimitUsage::scoreAfter).max().orElse(0));
     }
 }

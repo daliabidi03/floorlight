@@ -6,8 +6,8 @@ import { alertHeading, alertsTakeaway, alertTimeline } from "./risk-alert";
 
 describe("Alertes de risque (RSK-04)", () => {
   it("nomme la gravité d'une alerte ouverte, ou dit qu'elle est refermée", () => {
-    expect(alertHeading(fakeRiskAlert())).toBe("Limite bloquante dépassée");
-    expect(alertHeading(fakeRiskAlert({ severity: "WARN" }))).toBe("Limite d'alerte dépassée");
+    expect(alertHeading(fakeRiskAlert())).toBe("Seuil de blocage dépassé");
+    expect(alertHeading(fakeRiskAlert({ severity: "WARN" }))).toBe("Seuil d'avertissement dépassé");
     expect(alertHeading(fakeRiskAlert({ isOpen: false }))).toBe("Refermée");
   });
 
@@ -24,7 +24,7 @@ describe("Alertes de risque (RSK-04)", () => {
 
   it("résume ce qui compte : combien de limites dépassent, et si les achats sont bloqués", () => {
     expect(alertsTakeaway([fakeRiskAlert()])).toBe(
-      "une limite est dépassée en ce moment ; un achat qui aggraverait une limite bloquante sera refusé tant qu'elle dépasse.",
+      "une limite est dépassée en ce moment ; un achat qui alourdirait une part au-delà de son seuil de blocage sera refusé tant qu'elle dépasse.",
     );
     expect(
       alertsTakeaway([
@@ -32,7 +32,7 @@ describe("Alertes de risque (RSK-04)", () => {
         fakeRiskAlert({ id: "b", severity: "WARN" }),
       ]),
     ).toBe(
-      "2 limites sont dépassées en ce moment ; aucune ne bloque vos ordres, mais votre portefeuille s'écarte de ce que vous aviez fixé.",
+      "2 limites sont dépassées en ce moment ; aucune ne bloque vos ordres (seuils d'avertissement), mais votre portefeuille s'écarte de ce que vous aviez fixé.",
     );
     expect(alertsTakeaway([fakeRiskAlert({ isOpen: false })])).toBe(
       "toutes les alertes sont refermées : les limites du portefeuille sont de nouveau respectées.",

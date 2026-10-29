@@ -193,3 +193,14 @@ Prise par le parcours réel `e2e/asset-classes.spec.ts` (preuve d'OBJ-02), en th
 |---|---|
 | `fin-de-phase-quatre-classes.png` | répartition d'un portefeuille de 100 000 USD après quatre achats : 5 Coca-Cola (actions), 10 obligations du Trésor américain 2031, 1 once d'or (matières premières), 1 000 EUR/USD (devises), par classe et par devise |
 
+
+### Limites à deux seuils (feuille de route vers la Phase 5, étape 1, 29/10/2026, ADR-012 D21)
+
+Parcours réel `e2e/risk-limits.spec.ts`, thème clair, Coca-Cola autour de 92 USD dans un portefeuille de 100 000 USD.
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `limites-deux-seuils-feu-orange.png` | 500 Coca-Cola (45,9 %) : feu orange, score 72 (60 + 40 × 0,059 / 0,20), repère à 60 sur la jauge, seuils de la part (« avertissement au-delà de 40 % · blocage au-delà de 60 % »), raison en langage simple ; l'ordre passe |
+| `limites-deux-seuils-feu-rouge.png` | 700 Coca-Cola (environ 64 %) : feu rouge, envoi bloqué, « au-delà du seuil de blocage de 60 % » |
+| `limites-deux-seuils-carte.png` | carte « Limites de risque » : une ligne par limite, colonnes « Avertissement au-delà de » et « Blocage au-delà de » ; exception KO, blocage seul à 80 % |
+| `limites-deux-seuils-alerte.png` | alerte « Seuil de blocage dépassé » ouverte après avoir abaissé le blocage de KO à 0,2 %, marquée comme lue |

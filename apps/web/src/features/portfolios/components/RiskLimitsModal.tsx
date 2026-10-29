@@ -13,13 +13,9 @@ import { TextField } from "@/shared/ui/TextField";
 import { useToastStore } from "@/shared/ui/toast-store";
 
 import { useReplaceRiskLimitsAction } from "../hooks/useRiskLimits";
-import { LIMIT_KIND_LABELS, SEVERITY_LABELS } from "../utils/limit-labels";
+import { LIMIT_KIND_LABELS } from "../utils/limit-labels";
 import { type LimitRow, limitProblems, limitsRequest, rowsOf } from "../utils/limit-form";
 
-const SEVERITY_OPTIONS = (["BLOCK", "WARN"] as const).map((severity) => ({
-  value: severity,
-  label: SEVERITY_LABELS[severity],
-}));
 /** Une exception vise un instrument, une classe ou une devise ; la VaR porte sur tout le portefeuille. */
 const EXCEPTION_KINDS = (
   ["MAX_POSITION_WEIGHT", "MAX_ASSET_CLASS_WEIGHT", "MAX_CURRENCY_WEIGHT"] as const
@@ -33,13 +29,14 @@ const ASSET_CLASS_OPTIONS = (["EQUITY", "BOND", "COMMODITY", "FOREX"] as const).
 const NEW_EXCEPTION: LimitRow = {
   kind: "MAX_POSITION_WEIGHT",
   target: "",
-  percent: "50",
-  severity: "BLOCK",
+  warningPercent: "",
+  blockingPercent: "50",
 };
 
 /**
- * Régler les limites de risque du portefeuille (RSK-03) : une règle générale par type, et des
- * exceptions pour un instrument, une classe d'actifs ou une devise. Enregistré d'un seul coup.
+ * Régler les limites de risque du portefeuille (RSK-03, ADR-012 D21) : une règle générale par type,
+ * et des exceptions pour un instrument, une classe d'actifs ou une devise ; chacune avec un seuil
+ * d'avertissement, un seuil de blocage, ou les deux. Enregistré d'un seul coup.
  */
 export function RiskLimitsModal({
   portfolioId,
@@ -91,7 +88,7 @@ export function RiskLimitsModal({
         }
       }}
       title="Limites de risque"
-      description="Part maximale de la valeur du portefeuille, en pourcentage. Une limite bloquante refuse l'ordre qui la dépasserait ; une alerte le signale seulement."
+      description="Part de la valeur du portefeuille, en pourcentage. Au-delà du seuil d'avertissement, le feu de risque passe à l'orange et l'ordre reste possible ; au-delà du seuil de blocage, l'ordre qui alourdirait la part est refusé. Laissez un seuil vide pour ne pas l'utiliser."
       trigger={
         <Button
           variant="secondary"
@@ -108,28 +105,25 @@ export function RiskLimitsModal({
           {general.map((row, index) => (
             <div
               key={row.kind}
-              className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_8rem_9rem] sm:items-end"
+              className="grid grid-cols-1 gap-2 sm:grid-cols-[1fr_9rem_9rem] sm:items-start"
             >
-              <p className="text-sm text-text">{LIMIT_KIND_LABELS[row.kind]}</p>
+              <p className="text-sm text-text sm:pt-7">{LIMIT_KIND_LABELS[row.kind]}</p>
               <TextField
-                label={`Seuil en % : ${LIMIT_KIND_LABELS[row.kind]}`}
+                label={`Avertissement en % : ${LIMIT_KIND_LABELS[row.kind]}`}
                 inputMode="decimal"
-                value={row.percent}
-                error={problems[index]}
+                value={row.warningPercent}
+                error={problems[index]?.warning}
                 onChange={(event) => {
-                  setGeneral(change(general, index, { percent: event.target.value }));
+                  setGeneral(change(general, index, { warningPercent: event.target.value }));
                 }}
               />
-              <SelectField
-                label={`Nature : ${LIMIT_KIND_LABELS[row.kind]}`}
-                options={SEVERITY_OPTIONS}
-                value={row.severity}
+              <TextField
+                label={`Blocage en % : ${LIMIT_KIND_LABELS[row.kind]}`}
+                inputMode="decimal"
+                value={row.blockingPercent}
+                error={problems[index]?.blocking}
                 onChange={(event) => {
-                  setGeneral(
-                    change(general, index, {
-                      severity: event.target.value as LimitRow["severity"],
-                    }),
-                  );
+                  setGeneral(change(general, index, { blockingPercent: event.target.value }));
                 }}
               />
             </div>
@@ -185,23 +179,24 @@ export function RiskLimitsModal({
                   />
                 )}
                 <TextField
-                  label={`${label} : seuil en %`}
+                  label={`${label} : avertissement en %`}
                   inputMode="decimal"
-                  value={row.percent}
-                  error={problems[rank]}
-                  onChange={(event) => {
-                    setExceptions(change(exceptions, index, { percent: event.target.value }));
-                  }}
-                />
-                <SelectField
-                  label={`${label} : nature`}
-                  options={SEVERITY_OPTIONS}
-                  value={row.severity}
+                  value={row.warningPercent}
+                  error={problems[rank]?.warning}
                   onChange={(event) => {
                     setExceptions(
-                      change(exceptions, index, {
-                        severity: event.target.value as LimitRow["severity"],
-                      }),
+                      change(exceptions, index, { warningPercent: event.target.value }),
+                    );
+                  }}
+                />
+                <TextField
+                  label={`${label} : blocage en %`}
+                  inputMode="decimal"
+                  value={row.blockingPercent}
+                  error={problems[rank]?.blocking}
+                  onChange={(event) => {
+                    setExceptions(
+                      change(exceptions, index, { blockingPercent: event.target.value }),
                     );
                   }}
                 />

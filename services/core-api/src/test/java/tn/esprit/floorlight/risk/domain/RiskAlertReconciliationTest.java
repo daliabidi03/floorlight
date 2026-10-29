@@ -60,6 +60,32 @@ class RiskAlertReconciliationTest {
     }
 
     @Test
+    void crossingTheBlockingThresholdEscalatesTheOpenWarning() {
+        LimitRule warning = new LimitRule(
+                RiskLimitKind.MAX_POSITION_WEIGHT, Optional.of("KO"), new BigDecimal("0.40"), LimitSeverity.WARN);
+        LimitRule blocking = new LimitRule(
+                RiskLimitKind.MAX_POSITION_WEIGHT, Optional.of("KO"), new BigDecimal("0.60"), LimitSeverity.BLOCK);
+        RiskAlert open = RiskAlert.open(
+                PORTFOLIO,
+                OWNER,
+                new LimitBreach(warning, Optional.of("KO"), new BigDecimal("0.45")),
+                AlertCause.MARKET_MOVE,
+                OPENING);
+
+        AlertChanges changes = check(
+                List.of(open),
+                new LimitEvaluation(
+                        List.of(new LimitBreach(blocking, Optional.of("KO"), new BigDecimal("0.65"))), false));
+
+        assertThat(changes.opened()).isEmpty();
+        assertThat(changes.escalated()).containsExactly(open);
+        assertThat(changes.isNoticeable()).isTrue();
+        assertThat(changes.newlySerious()).isEqualTo(1);
+        assertThat(open.severity()).isEqualTo(LimitSeverity.BLOCK);
+        assertThat(open.threshold()).isEqualByComparingTo("0.60");
+    }
+
+    @Test
     void aMeasureBackUnderTheThresholdClosesTheAlert() {
         RiskAlert open = RiskAlert.open(PORTFOLIO, OWNER, koAt("0.45"), AlertCause.MARKET_MOVE, OPENING);
 

@@ -166,7 +166,7 @@ erDiagram
 | `orders` ✅ | trading | ordre, type, validité (fin d'un ordre « jour »), statut et sa raison expliquée, quantité exécutée et prix moyen, clé d'idempotence unique par utilisateur, verrou optimiste | TRD-01, SEC-04 |
 | `executions` ✅ | trading | chaque exécution, en ajout seul : prix, quantité, montant, frais, coûts de fourchette et de glissement, dernier prix donné au modèle, versions du modèle et de ses paramètres | TRD-02 |
 | `protections` ✅ | trading | stop-loss, take-profit et stop suiveur d'une position (ou de l'ordre d'achat qui l'ouvrira) : seuils, plus haut cours vu, statut, déclenchement (source, cours, ordre de vente) ; une seule vivante par instrument et par portefeuille (index unique partiel), verrou optimiste (ADR-012 D12) | RSK-03, TRD-03, UI-04 |
-| `risk_limits` ✅ | risk | limites du portefeuille, par type (part d'un instrument, d'une classe, d'une devise étrangère, VaR 95 % à 1 jour), générales ou pour une cible, bloquantes ou d'alerte ; sans règle générale, la limite de la plateforme s'applique (ADR-012 D14) | RSK-01, RSK-03 |
+| `risk_limits` ✅ | risk | limites du portefeuille, par type (part d'un instrument, d'une classe, d'une devise étrangère, VaR 95 % à 1 jour), générales ou pour une cible ; pour une même cible, un seuil d'avertissement (`WARN`) et un seuil de blocage (`BLOCK`) au plus, l'avertissement plus bas (V25) ; sans règle générale, les seuils de la plateforme s'appliquent (ADR-012 D14, D21) | RSK-01, RSK-03 |
 | ~~`pre_trade_checks`~~ | risk | écartée (ADR-012 D14) : le feu de risque est recalculé à chaque saisie sans être enregistré ; seule la tentative bloquée est tracée, au journal d'audit (`ORDER_BLOCKED_BY_RISK`) | RSK-01 |
 | `risk_snapshots` ✅ | risk | effet de chaque exécution sur le risque, en **ajout seul** (déclencheur PostgreSQL), une ligne par exécution : valeur totale, part sur les marchés, poids de l'instrument, VaR historique 95 % à 1 jour (part et montant), volatilité annualisée et score de diversification, juste avant et juste après (ADR-012 D16) | RSK-04, OBJ-06 |
 | `risk_alerts` ✅ | risk | limites dépassées : une ligne par dépassement, de son ouverture (cause : après un ordre, par l'évolution des cours, après un changement de limites) à sa fermeture quand la mesure repasse sous le seuil ; une seule ouverte par limite et par cible (index unique partiel) ; dernière mesure, accusé de lecture, verrou optimiste (ADR-012 D17) | RSK-04, OBJ-06 |
@@ -299,7 +299,7 @@ erDiagram
         uuid id PK
         uuid portfolio_id FK
         text kind "MAX_POSITION_WEIGHT, MAX_ASSET_CLASS_WEIGHT, MAX_CURRENCY_WEIGHT, MAX_DAILY_VAR"
-        text target "symbole, classe ou devise ; nul : règle générale ; unique par type"
+        text target "symbole, classe ou devise ; nul : règle générale ; unique par type et nature"
         numeric threshold "6,4 ; part de 0 exclu à 1"
         text severity "BLOCK ou WARN"
         timestamptz updated_at

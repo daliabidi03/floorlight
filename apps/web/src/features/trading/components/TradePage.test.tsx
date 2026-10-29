@@ -331,7 +331,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     await user.type(await screen.findByLabelText("Quantité"), "10");
     const light = await screen.findByRole("region", { name: "Feu de risque" });
 
-    expect(await within(light).findByText(/Feu orange · score 75 sur 100/)).toBeInTheDocument();
+    expect(await within(light).findByText(/Feu orange · score 70 sur 100/)).toBeInTheDocument();
     const text = normalizeSpaces(light.textContent);
     expect(text).toContain("400,00 USD → 600,00 USD");
     expect(text).toContain("20,0 % → 30,0 %");
@@ -348,7 +348,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     expect(screen.getByRole("button", { name: "Acheter 10 KO" })).toBeEnabled();
   });
 
-  it("bloque l'envoi quand une limite bloquante serait dépassée, et dit pourquoi", async () => {
+  it("bloque l'envoi quand un seuil de blocage serait dépassé, et dit pourquoi", async () => {
     stubPlatform(
       tradingHandlers({
         "POST /api/v1/pre-trade-checks": () =>
@@ -358,16 +358,19 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
               score: 100,
               light: "RED",
               isBlocked: true,
-              reasons: ["Bloqué : KO : 20,0 % → 50,0 % du portefeuille (limite 40 %, bloquante)."],
+              reasons: [
+                "Bloqué : KO : 20,0 % → 65,0 % du portefeuille, au-delà du seuil de blocage de 60 %.",
+              ],
               usages: [
                 {
                   kind: "MAX_POSITION_WEIGHT",
                   subject: "KO",
-                  threshold: "0.4000",
-                  severity: "BLOCK",
+                  warningThreshold: "0.4000",
+                  blockingThreshold: "0.6000",
                   before: "0.200000",
-                  after: "0.500000",
-                  utilization: "1.2500",
+                  after: "0.650000",
+                  score: 100,
+                  level: "BLOCKING",
                   isBlocking: true,
                 },
               ],
@@ -388,7 +391,9 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     await user.click(within(light).getByRole("button", { name: "Pourquoi ?" }));
     const details = await screen.findByRole("dialog", { name: "Pourquoi ce feu ?" });
     expect(normalizeSpaces(details.textContent)).toContain("Part d'un instrument");
-    expect(normalizeSpaces(details.textContent)).toContain("20,0 % → 50,0 %");
+    expect(normalizeSpaces(details.textContent)).toContain("20,0 % → 65,0 %");
+    expect(normalizeSpaces(details.textContent)).toContain("Avertissement 40 %");
+    expect(normalizeSpaces(details.textContent)).toContain("Blocage 60 %");
     expect(normalizeSpaces(details.textContent)).toContain("bloque l'ordre");
   });
 });

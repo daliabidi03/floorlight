@@ -7,6 +7,7 @@ import java.util.Currency;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import tn.esprit.floorlight.shared.NumberText;
 
@@ -41,25 +42,53 @@ final class LimitReasons {
         return reasons.stream().limit(count).toList();
     }
 
+    /**
+     * « KO : 30,0 % → 45,0 % du portefeuille, au-delà du seuil d'avertissement de 40 % : l'ordre passe,
+     * il serait bloqué au-delà de 60 %. » Les deux seuils sont dits en langage simple (ADR-012 D21).
+     */
     static String sentence(LimitUsage usage) {
-        String limit = " (limite " + NumberText.compactPercent(usage.rule().threshold()) + ", "
-                + (usage.rule().severity() == LimitSeverity.BLOCK ? "bloquante" : "alerte") + ")";
         String subject = usage.subject().orElse("");
-        String change = NumberText.percent(usage.before(), 1) + " → " + NumberText.percent(usage.after(), 1);
-        String prefix = usage.isBlocking() ? "Bloqué : " : "";
-        return prefix
-                + switch (usage.rule().kind()) {
-                    case MAX_POSITION_WEIGHT -> subject + " : " + change + " du portefeuille" + limit + ".";
-                    case MAX_ASSET_CLASS_WEIGHT ->
-                        ASSET_CLASS_NAMES.getOrDefault(subject, subject) + " : " + change + " du portefeuille" + limit
-                                + ".";
-                    case MAX_CURRENCY_WEIGHT ->
-                        "Exposition en " + subject + " : " + change + " du portefeuille" + limit + ".";
-                    case MAX_DAILY_VAR ->
-                        "VaR " + NumberText.percent(VAR_CONFIDENCE, 0) + " à 1 jour : "
-                                + NumberText.percent(usage.before(), 2) + " → "
-                                + NumberText.percent(usage.after(), 2) + " de la valeur" + limit + ".";
-                };
+        String measure = switch (usage.kind()) {
+            case MAX_POSITION_WEIGHT -> subject + " : " + shareChange(usage) + " du portefeuille";
+            case MAX_ASSET_CLASS_WEIGHT ->
+                ASSET_CLASS_NAMES.getOrDefault(subject, subject) + " : " + shareChange(usage) + " du portefeuille";
+            case MAX_CURRENCY_WEIGHT -> "Exposition en " + subject + " : " + shareChange(usage) + " du portefeuille";
+            case MAX_DAILY_VAR ->
+                "VaR " + NumberText.percent(VAR_CONFIDENCE, 0) + " à 1 jour : "
+                        + NumberText.percent(usage.before(), 2) + " → "
+                        + NumberText.percent(usage.after(), 2) + " de la valeur";
+        };
+        LimitLevels levels = usage.levels();
+        Optional<String> blockingAt = levels.blockingThreshold().map(NumberText::compactPercent);
+        Optional<String> warningAt = levels.warningThreshold().map(NumberText::compactPercent);
+        if (usage.isBlocking()) {
+            return "Bloqué : " + measure + ", au-delà du seuil de blocage de " + blockingAt.orElseThrow() + ".";
+        }
+        return switch (usage.levelAfter()) {
+            case BLOCKING ->
+                measure + ", encore au-delà du seuil de blocage de " + blockingAt.orElseThrow()
+                        + " : l'ordre passe, car il réduit cette part.";
+            case WARNING ->
+                "Avertissement : " + measure + ", au-delà du seuil d'avertissement de " + warningAt.orElseThrow()
+                        + " : l'ordre passe"
+                        + blockingAt
+                                .map(at -> ", il serait bloqué au-delà de " + at + ".")
+                                .orElse(".");
+            case BELOW -> measure + " (" + thresholds(warningAt, blockingAt) + ").";
+        };
+    }
+
+    private static String shareChange(LimitUsage usage) {
+        return NumberText.percent(usage.before(), 1) + " → " + NumberText.percent(usage.after(), 1);
+    }
+
+    /** « avertissement au-delà de 40 %, blocage au-delà de 60 % ». */
+    private static String thresholds(Optional<String> warningAt, Optional<String> blockingAt) {
+        return Stream.of(
+                        warningAt.map(at -> "avertissement au-delà de " + at),
+                        blockingAt.map(at -> "blocage au-delà de " + at))
+                .flatMap(Optional::stream)
+                .collect(Collectors.joining(", "));
     }
 
     private static String amount(BigDecimal value, String currency) {

@@ -11,12 +11,12 @@ export const ALERT_CAUSE_LABELS: Record<RiskAlertResponseCause, string> = {
   LIMIT_CHANGE: "après un changement de limites",
 };
 
-/** « Limite bloquante dépassée », « Limite d'alerte dépassée », « Refermée ». */
+/** « Seuil de blocage dépassé », « Seuil d'avertissement dépassé », « Refermée ». */
 export function alertHeading(alert: RiskAlertResponse): string {
   if (!alert.isOpen) {
     return "Refermée";
   }
-  return alert.severity === "BLOCK" ? "Limite bloquante dépassée" : "Limite d'alerte dépassée";
+  return alert.severity === "BLOCK" ? "Seuil de blocage dépassé" : "Seuil d'avertissement dépassé";
 }
 
 /** « Ouverte le 28/10/2026 14:05 par l'évolution des cours · contrôlée le … » */
@@ -39,7 +39,7 @@ export function alertsTakeaway(alerts: RiskAlertResponse[]): string {
     open.length === 1 ? "une limite est dépassée" : `${String(open.length)} limites sont dépassées`;
   const consequence =
     blocking === 0
-      ? "aucune ne bloque vos ordres, mais votre portefeuille s'écarte de ce que vous aviez fixé."
-      : "un achat qui aggraverait une limite bloquante sera refusé tant qu'elle dépasse.";
+      ? "aucune ne bloque vos ordres (seuils d'avertissement), mais votre portefeuille s'écarte de ce que vous aviez fixé."
+      : "un achat qui alourdirait une part au-delà de son seuil de blocage sera refusé tant qu'elle dépasse.";
   return `${count} en ce moment ; ${consequence}`;
 }

@@ -7,8 +7,9 @@ import java.util.Optional;
 
 /**
  * Les limites qu'une composition dépasse (RSK-04) : chaque instrument détenu, chaque classe d'actifs,
- * chaque devise étrangère, et la VaR du portefeuille si elle a pu être mesurée. Pour chacun, la règle
- * de la cible si elle existe, sinon la règle générale.
+ * chaque devise étrangère, et la VaR du portefeuille si elle a pu être mesurée. Pour chacun, les seuils
+ * de la cible s'il y en a, sinon ceux de la règle générale ; la limite dépassée est le seuil le plus
+ * haut franchi (blocage, sinon avertissement).
  */
 public final class LimitBreaches {
 
@@ -48,21 +49,17 @@ public final class LimitBreaches {
                         RiskLimitKind.MAX_CURRENCY_WEIGHT,
                         currency,
                         composition.currencyWeight(currency)));
-        varRatio.ifPresent(ratio -> {
-            LimitRule rule = DefaultRiskLimits.ruleFor(rules, RiskLimitKind.MAX_DAILY_VAR, "");
-            if (ratio.compareTo(rule.threshold()) > 0) {
-                breaches.add(new LimitBreach(rule, Optional.empty(), ratio));
-            }
-        });
+        varRatio.ifPresent(ratio -> DefaultRiskLimits.levelsFor(rules, RiskLimitKind.MAX_DAILY_VAR, "")
+                .exceededBy(ratio)
+                .ifPresent(rule -> breaches.add(new LimitBreach(rule, Optional.empty(), ratio))));
         return new LimitEvaluation(breaches, varRatio.isPresent());
     }
 
     private static void check(
             List<LimitBreach> breaches, List<LimitRule> rules, RiskLimitKind kind, String subject, BigDecimal share) {
-        LimitRule rule = DefaultRiskLimits.ruleFor(rules, kind, subject);
-        if (share.compareTo(rule.threshold()) > 0) {
-            breaches.add(new LimitBreach(rule, Optional.of(subject), share));
-        }
+        DefaultRiskLimits.levelsFor(rules, kind, subject)
+                .exceededBy(share)
+                .ifPresent(rule -> breaches.add(new LimitBreach(rule, Optional.of(subject), share)));
     }
 
     /** Les limites dépassées, et si la VaR faisait partie du contrôle. */

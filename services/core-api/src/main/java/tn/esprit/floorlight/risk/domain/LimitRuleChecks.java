@@ -7,7 +7,10 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.function.Predicate;
 
-/** Règles de limites bien formées (RSK-03) : seuil, cible, pas de doublon. */
+/**
+ * Règles de limites bien formées (RSK-03) : seuil, cible, pas de doublon ; pour une même cible, un
+ * seuil d'avertissement et un seuil de blocage au plus, l'avertissement plus bas (ADR-012 D21).
+ */
 public final class LimitRuleChecks {
 
     public static final int MAX_RULES = 50;
@@ -46,9 +49,29 @@ public final class LimitRuleChecks {
             if (targetProblem.isPresent()) {
                 return Optional.of(new LimitProblem("LIMIT_TARGET_INVALID", targetProblem.get()));
             }
-            if (!seen.add(rule.kind() + "|" + rule.target().orElse(""))) {
+            if (!seen.add(rule.kind() + "|" + rule.target().orElse("") + "|" + rule.severity())) {
+                return Optional.of(
+                        new LimitProblem("LIMIT_DUPLICATE", "Un même seuil est donné deux fois : gardez-en un seul."));
+            }
+        }
+        return invertedLevels(rules);
+    }
+
+    /** L'avertissement doit venir avant le blocage, sinon il ne préviendrait jamais. */
+    private static Optional<LimitProblem> invertedLevels(List<LimitRule> rules) {
+        for (LimitRule warning : rules) {
+            if (warning.severity() != LimitSeverity.WARN) {
+                continue;
+            }
+            boolean isInverted = rules.stream()
+                    .anyMatch(blocking -> blocking.severity() == LimitSeverity.BLOCK
+                            && blocking.kind() == warning.kind()
+                            && blocking.target().equals(warning.target())
+                            && blocking.threshold().compareTo(warning.threshold()) <= 0);
+            if (isInverted) {
                 return Optional.of(new LimitProblem(
-                        "LIMIT_DUPLICATE", "Une même limite est donnée deux fois : gardez-en une seule."));
+                        "LIMIT_LEVELS_INVERTED",
+                        "Le seuil d'avertissement doit être plus bas que le seuil de blocage de la même limite."));
             }
         }
         return Optional.empty();

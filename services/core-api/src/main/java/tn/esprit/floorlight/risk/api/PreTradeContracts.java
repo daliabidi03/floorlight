@@ -10,7 +10,7 @@ import java.util.Currency;
 import java.util.List;
 import java.util.UUID;
 import tn.esprit.floorlight.risk.application.PreTradeCheck;
-import tn.esprit.floorlight.risk.domain.LimitSeverity;
+import tn.esprit.floorlight.risk.domain.LimitLevel;
 import tn.esprit.floorlight.risk.domain.LimitUsage;
 import tn.esprit.floorlight.risk.domain.PreTradeAssessment;
 import tn.esprit.floorlight.risk.domain.RiskLight;
@@ -61,32 +61,51 @@ final class PreTradeContracts {
                     types = {"string", "null"})
             String subject,
 
-            @Schema(description = "Limite, en part de la valeur", example = "0.4000")
-            String threshold,
+            @Schema(
+                    description = "Seuil d'avertissement, en part de la valeur ; null s'il n'y en a pas",
+                    types = {"string", "null"},
+                    example = "0.4000")
+            String warningThreshold,
 
-            LimitSeverity severity,
+            @Schema(
+                    description = "Seuil de blocage, en part de la valeur ; null s'il n'y en a pas",
+                    types = {"string", "null"},
+                    example = "0.6000")
+            String blockingThreshold,
 
             @Schema(description = "Part avant l'ordre", example = "0.300000")
             String before,
 
-            @Schema(description = "Part après l'ordre", example = "0.350000")
+            @Schema(description = "Part après l'ordre", example = "0.450000")
             String after,
 
-            @Schema(description = "Après / limite : 1 = limite atteinte", example = "0.8750")
-            String utilization,
+            @Schema(
+                    description =
+                            "Score de 0 à 100 après l'ordre : 60 au seuil d'avertissement, 100 au seuil de blocage")
+            int score,
+
+            @Schema(description = "Seuil franchi après l'ordre (strictement au-delà)")
+            LimitLevel level,
 
             @Schema(description = "Vrai si cette limite bloque l'ordre")
             boolean isBlocking) {
 
         static LimitUsageResponse from(LimitUsage usage) {
             return new LimitUsageResponse(
-                    usage.rule().kind(),
+                    usage.kind(),
                     usage.subject().orElse(null),
-                    usage.rule().threshold().toPlainString(),
-                    usage.rule().severity(),
+                    usage.levels()
+                            .warningThreshold()
+                            .map(BigDecimal::toPlainString)
+                            .orElse(null),
+                    usage.levels()
+                            .blockingThreshold()
+                            .map(BigDecimal::toPlainString)
+                            .orElse(null),
                     usage.before().toPlainString(),
                     usage.after().toPlainString(),
-                    usage.utilizationAfter().toPlainString(),
+                    usage.scoreAfter(),
+                    usage.levelAfter(),
                     usage.isBlocking());
         }
     }
@@ -94,10 +113,12 @@ final class PreTradeContracts {
     record PreTradeCheckResponse(
             @Schema(example = "USD") String referenceCurrency,
 
-            @Schema(description = "De 0 à 100 : la limite la plus sollicitée après l'ordre")
+            @Schema(description = "De 0 à 100 : le plus fort score d'une limite après l'ordre (F-RSK-11)")
             int score,
 
-            @Schema(description = "Vert sous 60, orange de 60 à 99, rouge à 100 ou si l'ordre est bloqué")
+            @Schema(
+                    description = "Vert sous 60, orange de 60 à 99 (dès un seuil d'avertissement), rouge à 100 (seuil"
+                            + " de blocage) ou si l'ordre est bloqué")
             RiskLight light,
 
             boolean isBlocked,

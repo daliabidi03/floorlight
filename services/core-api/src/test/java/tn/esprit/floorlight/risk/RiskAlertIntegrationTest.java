@@ -150,9 +150,9 @@ class RiskAlertIntegrationTest {
         assertThat(alert.get("isOpen").asBoolean()).isTrue();
         assertThat(alert.get("latestObserved").asString()).isEqualTo("0.142857");
         assertThat(normalized(alert.get("message").asString()))
-                .isEqualTo("AAPL : 14,3 % du portefeuille, au-delà de la limite de 12 % (alerte).");
+                .isEqualTo("AAPL : 14,3 % du portefeuille, au-delà du seuil d'avertissement de 12 %.");
         assertThat(alert.get("advice").asString())
-                .isEqualTo("Vendez-en une partie, ou relevez la limite si ce poids est voulu.");
+                .isEqualTo("L'ordre reste possible ; vendez-en une partie, ou relevez le seuil si ce poids est voulu.");
 
         // Apple à 110 : 1 100 / 10 100 = 0,108911 < 12 % : l'alerte se referme
         MarketQuotes.publish(quotes, "AAPL", "110");
@@ -163,7 +163,7 @@ class RiskAlertIntegrationTest {
         assertThat(closed.get("isOpen").asBoolean()).isFalse();
         assertThat(closed.get("advice").isNull()).isTrue();
         assertThat(normalized(closed.get("message").asString()))
-                .endsWith("Depuis, la limite est de nouveau respectée.");
+                .endsWith("Depuis, la part est repassée sous ce seuil.");
     }
 
     @Test
@@ -237,7 +237,7 @@ class RiskAlertIntegrationTest {
     void aVarAlertStaysOpenWhileTheVarCannotBeMeasured() {
         buyTenApples();
         riskThread.runPending();
-        // VaR 4 % de la valeur, au-delà de la limite de la plateforme (3 %, alerte)
+        // VaR 4 % de la valeur, au-delà du seuil d'avertissement de la plateforme (3 %)
         calculator.thenAnswer(reportWithVar(0.04));
         alertService.sweep();
         assertThat(alerts().get(0).get("kind").asString()).isEqualTo("MAX_DAILY_VAR");

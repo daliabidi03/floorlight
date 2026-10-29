@@ -10,6 +10,15 @@ async function expectNoAccessibilityViolation(page: Page) {
   expect(results.violations).toEqual([]);
 }
 
+/** Les captures montrent la carte seule : les notifications sont fermées une à une. */
+async function closeNotifications(page: Page) {
+  const closeButtons = page.getByRole("button", { name: "Fermer la notification" });
+  for (let remaining = await closeButtons.count(); remaining > 0; remaining -= 1) {
+    await closeButtons.first().click();
+    await expect(closeButtons).toHaveCount(remaining - 1);
+  }
+}
+
 /** Ouvre l'écran Trader depuis la navigation et prépare un achat de Coca-Cola. */
 async function prepareCocaColaPurchase(page: Page, quantity: string) {
   await page
@@ -21,14 +30,16 @@ async function prepareCocaColaPurchase(page: Page, quantity: string) {
 }
 
 /**
- * Tranche C6a de la Phase 4 sur la plateforme réelle (RSK-01, RSK-03) : 700 Coca-Cola (autour de
- * 45 000 USD sur 100 000) dépassent la limite de la plateforme, 40 % par instrument : le feu est
- * rouge et l'envoi bloqué. Le client relève sa limite pour Coca-Cola à 80 % : l'ordre est permis.
+ * Tranche C6a de la Phase 4 sur la plateforme réelle (RSK-01, RSK-03), limites à deux seuils
+ * (ADR-012 D21) : Coca-Cola cote autour de 90 USD. 500 titres (environ 45 % de 100 000 USD)
+ * dépassent l'avertissement de la plateforme (40 %) : feu orange, l'ordre reste possible. 700 titres
+ * (environ 64 %) dépassent le blocage (60 %) : feu rouge, envoi bloqué. Le client relève son seuil de
+ * blocage pour Coca-Cola à 80 % : l'ordre est permis.
  */
 test.describe("limites de risque sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
 
-  test("un ordre trop concentré est bloqué, puis permis quand le client relève sa limite", async ({
+  test("un ordre concentré est signalé, un ordre trop concentré bloqué, puis permis quand le client relève son seuil", async ({
     page,
   }, testInfo) => {
     const consoleProblems = collectConsoleProblems(page);
@@ -44,16 +55,27 @@ test.describe("limites de risque sur la plateforme démarrée", () => {
     await opening.getByRole("button", { name: "Ouvrir" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Concentration" })).toBeVisible();
 
-    await prepareCocaColaPurchase(page, "700");
+    await prepareCocaColaPurchase(page, "500");
     const light = page.getByRole("region", { name: "Feu de risque" });
+    await expect(light).toContainText("Feu orange");
+    await expect(light).toContainText(
+      /Avertissement : KO : 0,0\s%\s→ 4\d,\d\s%\sdu portefeuille, au-delà du seuil d'avertissement de 40\s%\s: l'ordre passe, il serait bloqué au-delà de 60\s%\./,
+    );
+    await expect(light).toContainText(/avertissement au-delà de 40\s% · blocage au-delà de 60\s%/);
+    await expect(page.getByRole("button", { name: "Acheter 500 KO" })).toBeEnabled();
+    await light.screenshot({ path: testInfo.outputPath("feu-orange-avertissement.png") });
+
+    await page.getByLabel("Quantité", { exact: true }).fill("700");
     await expect(light).toContainText("Feu rouge");
     await expect(light).toContainText("Ordre bloqué par une limite de risque");
-    await expect(light).toContainText(/Bloqué : KO : 0,0\s%\s→/);
+    await expect(light).toContainText(
+      /Bloqué : KO : 0,0\s%\s→ 6\d,\d\s%\sdu portefeuille, au-delà du seuil de blocage de 60\s%\./,
+    );
     await expect(page.getByRole("button", { name: "Acheter 700 KO" })).toBeDisabled();
     await expectNoAccessibilityViolation(page);
     await light.screenshot({ path: testInfo.outputPath("feu-rouge.png") });
 
-    // Le client relève sa limite pour Coca-Cola, depuis la page de son portefeuille
+    // Le client relève son seuil de blocage pour Coca-Cola, depuis la page de son portefeuille
     await page
       .getByRole("navigation", { name: "Navigation principale" })
       .getByRole("link", { name: "Portefeuilles" })
@@ -63,12 +85,14 @@ test.describe("limites de risque sur la plateforme démarrée", () => {
     const editing = page.getByRole("dialog", { name: "Limites de risque" });
     await editing.getByRole("button", { name: "Ajouter une exception" }).click();
     await editing.getByLabel("Exception 1 : symbole (KO…)").fill("KO");
-    await editing.getByLabel("Exception 1 : seuil en %").fill("80");
+    await editing.getByLabel("Exception 1 : blocage en %").fill("80");
     await editing.getByRole("button", { name: "Enregistrer" }).click();
     const limits = page.getByRole("table", { name: "Limites de risque du portefeuille" });
     await expect(limits).toContainText("Votre règle");
-    await expect(limits).toContainText(/KO80\s%Bloquante/);
+    await expect(limits).toContainText(/Chaque instrument40\s%60\s%/);
+    await expect(limits).toContainText(/KO—aucun80\s%Votre règle/);
     await expectNoAccessibilityViolation(page);
+    await closeNotifications(page);
     await page
       .getByRole("region", { name: "Limites de risque" })
       .screenshot({ path: testInfo.outputPath("limites.png") });
@@ -124,7 +148,7 @@ test.describe("limites de risque sur la plateforme démarrée", () => {
     const editing = page.getByRole("dialog", { name: "Limites de risque" });
     await editing.getByRole("button", { name: "Ajouter une exception" }).click();
     await editing.getByLabel("Exception 1 : symbole (KO…)").fill("KO");
-    await editing.getByLabel("Exception 1 : seuil en %").fill("0,2");
+    await editing.getByLabel("Exception 1 : blocage en %").fill("0,2");
     await editing.getByRole("button", { name: "Enregistrer" }).click();
 
     // Le contrôle a lieu après l'enregistrement ; l'alerte arrive par WebSocket (RSK-04). La
@@ -133,21 +157,16 @@ test.describe("limites de risque sur la plateforme démarrée", () => {
       page.getByRole("status").filter({ hasText: "Nouvelle alerte de risque" }),
     ).toBeVisible({ timeout: 15_000 });
     const alert = alertsCard.getByRole("listitem").first();
-    await expect(alert).toContainText(/Limite (bloquante|d'alerte) dépassée/, { timeout: 15_000 });
+    await expect(alert).toContainText("Seuil de blocage dépassé", { timeout: 15_000 });
     await expect(alert).toContainText(
-      /KO : 0,\d\s%\sdu portefeuille, au-delà de la limite de 0,2\s%\s\((bloquante|alerte)\)\./,
+      /KO : 0,\d\s%\sdu portefeuille, au-delà du seuil de blocage de 0,2\s%\./,
     );
     await expect(alert).toContainText("après un changement de limites");
     await alert.getByRole("button", { name: "Marquer comme lue" }).click();
     await expect(alert).toContainText(/Lue le \d\d\/\d\d\/\d{4}/);
     await expect(alertsCard).toContainText("À retenir : une limite est dépassée en ce moment");
     await expectNoAccessibilityViolation(page);
-    // La capture montre la carte seule : les notifications sont fermées une à une
-    const closeButtons = page.getByRole("button", { name: "Fermer la notification" });
-    for (let remaining = await closeButtons.count(); remaining > 0; remaining -= 1) {
-      await closeButtons.first().click();
-      await expect(closeButtons).toHaveCount(remaining - 1);
-    }
+    await closeNotifications(page);
     await alertsCard.screenshot({ path: testInfo.outputPath("alerte.png") });
 
     expect(consoleProblems).toEqual([]);

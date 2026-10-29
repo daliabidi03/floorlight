@@ -111,7 +111,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-RSK-08 | Exposition et concentration (indice de Herfindahl-Hirschman) | RSK-02, UI-08 | `risk_metrics.py::herfindahl_index` ; `risk_service.py::_exposure` | `test_risk_metrics.py::TestConcentration` (propriété `hypothesis`), `test_risk_integration.py` | ✅ |
 | F-RSK-09 | Matrice de corrélation des rendements | RSK-02 | `risk_metrics.py::correlation_matrix` ; interface `risk.ts::correlationMatrix` | `test_risk_metrics.py::TestCorrelation`, `risk.test.ts` | ✅ |
 | F-RSK-10 | Duration de Macaulay, duration modifiée, DV01 et choc de taux | RSK-02 | `bond_pricing.py::macaulay_duration`, `modified_duration` ; `risk_service.py::_bond_risk` | `test_bond_pricing.py::TestDuration`, `test_risk_integration.py::test_a_bond_shows_its_duration_and_rate_sensitivity` | ✅ |
-| F-RSK-11 | Feu de risque d'un ordre : parts avant et après, utilisation des limites, score 0-100 | RSK-01, RSK-03 | `core-api risk/domain/Composition.java#after`, `PreTradeEvaluation.java#evaluate`, `LimitUsage.java` | `PreTradeEvaluationTest`, `RiskLimitsApiIntegrationTest` | ✅ |
+| F-RSK-11 | Feu de risque d'un ordre : parts avant et après, limites à deux seuils (avertissement, blocage), score 0-100 | RSK-01, RSK-03 | `core-api risk/domain/Composition.java#after`, `PreTradeEvaluation.java#evaluate`, `LimitLevels.java`, `LimitUsage.java` | `LimitLevelsTest`, `PreTradeEvaluationTest`, `RiskLimitsApiIntegrationTest` | ✅ |
 | F-RSK-12 | Score de diversification : positions, classes d'actifs, corrélations | RSK-03 | `market-engine domain/diversification.py` ; conseils `core-api risk/domain/DiversificationAdvice.java` | `test_diversification.py`, `DiversificationAdviceTest`, `test_risk_integration.py` | ✅ |
 
 ---
@@ -792,23 +792,32 @@ Indicateurs d'un portefeuille tel qu'il est aujourd'hui, calculés par market-en
 - **Implémentation :** `market-engine app/domain/bond_pricing.py::macaulay_duration`, `modified_duration` ; `risk_service.py::_bond_risk`
 - **Test :** `test_bond_pricing.py::TestDuration`, `test_risk_integration.py::test_a_bond_shows_its_duration_and_rate_sensitivity`
 
-### F-RSK-11 — Feu de risque d'un ordre : parts avant et après, utilisation des limites, score
+### F-RSK-11 — Feu de risque d'un ordre : parts avant et après, limites à deux seuils, score
 
 - **Exigences :** RSK-01 (score 0-100, avant → après, 3 raisons, blocage), RSK-03 (limites configurables par actif, classe, devise).
 - **Définition :** composition $V = L + \sum_k v_k$ (liquidités et valeurs du moment, devise du portefeuille). Un ordre envisagé vaut $m = q \times P \times X$ (quantité, prix de l'ordre ou dernier cours, taux du moment, arrondi aux décimales de la devise) :
   - achat : $v_s \leftarrow v_s + m$, $L \leftarrow L - m$ ;
   - vente de $q$ sur $Q$ détenus : $v_s \leftarrow v_s\,(Q - q)/Q$, $L \leftarrow L + v_s\,q/Q$ (en proportion, sans les frais).
 
-  Pour chaque limite concernée (l'instrument, sa classe, sa devise d'exposition si elle est étrangère, la VaR historique F-RSK-02) : part avant $w_0$, après $w_1$ (6 décimales) et utilisation $u = w_1 / \text{seuil}$ (4 décimales). Puis
+  Chaque limite a un **seuil d'avertissement** $a$, un **seuil de blocage** $b$, ou les deux, avec $a < b$ (ADR-012 D21, décision du 29/10/2026). Pour chaque limite concernée (l'instrument, sa classe, sa devise d'exposition si elle est étrangère, la VaR historique F-RSK-02) : part avant $w_0$, après $w_1$ (6 décimales), et score de la limite, une ligne brisée qui vaut 60 au seuil d'avertissement et 100 au seuil de blocage :
 
-  $$ \text{score} = \min\left(100,\ \operatorname{arrondi}(100 \times \max u)\right) \quad (\text{au plus proche pair}) $$
+  $$ s(w) = \begin{cases} 60\,w/a & \text{si } w \le a \\ \min\left(100,\ 60 + 40\,\dfrac{w - a}{b - a}\right) & \text{si } w > a \end{cases} \quad (\text{deux seuils}) $$
 
-  100 si les liquidités ne suffisent pas à un achat. Feu **vert** sous 60, **orange** de 60 à 99, **rouge** à 100 ou si l'ordre est bloqué. **Bloqué** si une limite bloquante est dépassée après l'ordre ($w_1 > \text{seuil}$) **et** aggravée ($w_1 > w_0$), ou si les liquidités manquent. Trois raisons : d'abord ce qui bloque, puis les limites les plus sollicitées.
-- **Limites de la plateforme** (ADR-012 D14), tant que le portefeuille n'a pas sa règle générale : 40 % par instrument (bloquante), 80 % par classe d'actifs, 60 % par devise étrangère, VaR 95 % à 1 jour de 3 % de la valeur (alertes). Une règle visant une cible (un instrument, une classe, une devise) l'emporte sur la règle générale.
-- **Hypothèses et limites :** sans les frais ni le glissement (l'estimation du coût est à côté) ; la vente ne bloque jamais quand elle réduit une part déjà trop lourde.
-- **Exemple calculé à la main :** 10 000 USD : 6 000 de liquidités, Coca-Cola 3 000, Airbus 1 000 (en euros). Achat de 2 000 USD de Coca-Cola : 30 % → 50 %, $u = 50/40 = 1{,}25$ → **bloqué**, score **100**, rouge ; raisons « Bloqué : KO : 30,0 % → 50,0 % du portefeuille (limite 40 %, bloquante). » puis « Actions : 40,0 % → 60,0 % du portefeuille (limite 80 %, alerte). ». Achat de 500 USD : 35 / 40 = 0,875 → score **88**, **orange**. Achat de 200 USD d'Airbus : Airbus 10 % → 12 % (0,30), actions 40 % → 42 % (0,525), euro 10 % → 12 % pour 60 % (0,20) : 52,5 arrondi au plus proche pair → score **52**, **vert**. Achat de 7 000 USD avec 6 000 de liquidités : **bloqué**, « il manque » 1 000 USD.
-- **Implémentation :** `core-api risk/domain/Composition.java#after`, `PreTradeEvaluation.java#evaluate`, `LimitUsage.java`, `LimitReasons.java`, `DefaultRiskLimits.java` ; revérification au passage de l'ordre `trading/application/OrderService.java#requireWithinRiskLimits`
-- **Test :** `PreTradeEvaluationTest` (8 cas, exemples ci-dessus) ; `RiskLimitsApiIntegrationTest` (feu orange puis rouge, VaR avant et après, ordre refusé puis accepté après avoir relevé la limite)
+  $$ s(w) = \min(100,\ 100\,w/b) \ (\text{blocage seul}) \qquad s(w) = \min(99,\ 60\,w/a) \ (\text{avertissement seul}) $$
+
+  Chaque score est arrondi à l'unité au plus proche pair ; $\text{score} = \max_k s_k(w_1)$, plafonné à 100 ; 100 si les liquidités ne suffisent pas à un achat. Feu **vert** sous 60, **orange** de 60 à 99 (dès un seuil d'avertissement), **rouge** à 100 (seuil de blocage) ou si l'ordre est bloqué. Un avertissement seul ne rend jamais le feu rouge. Un seuil est **franchi** quand la part va strictement au-delà. **Bloqué** si le seuil de blocage est franchi après l'ordre ($w_1 > b$) **et** la part aggravée ($w_1 > w_0$), ou si les liquidités manquent. Trois raisons : d'abord ce qui bloque, puis les limites au plus fort score ; chacune nomme les seuils en langage simple.
+- **Limites de la plateforme** (ADR-012 D14, D21), tant que le portefeuille n'a pas sa règle générale pour un type : par instrument, **avertissement au-delà de 40 %** et **blocage au-delà de 60 %** ; 80 % par classe d'actifs, 60 % par devise étrangère, VaR 95 % à 1 jour de 3 % de la valeur (avertissements). Les seuils d'une cible (un instrument, une classe, une devise) remplacent les deux seuils généraux.
+- **Hypothèses et limites :** sans les frais ni le glissement (l'estimation du coût est à côté) ; la vente ne bloque jamais quand elle réduit une part déjà trop lourde. Les seuils 60 et 100 du score sont ceux du feu : ils ne dépendent d'aucun paramètre caché.
+- **Exemple calculé à la main :** 10 000 USD : 6 000 de liquidités, Coca-Cola 3 000, Airbus 1 000 (en euros) ; limites de la plateforme.
+  - Achat de 1 500 USD de Coca-Cola : 30 % → 45 %, $60 + 40 \times (0{,}45 - 0{,}40)/0{,}20 = $ **70**, **orange**, l'ordre passe ; raison « Avertissement : KO : 30,0 % → 45,0 % du portefeuille, au-delà du seuil d'avertissement de 40 % : l'ordre passe, il serait bloqué au-delà de 60 %. » ; actions 40 % → 55 % : $60 \times 0{,}55/0{,}80 = 41{,}25$.
+  - Achat de 3 500 USD : 30 % → 65 % → **bloqué**, score **100**, rouge : « Bloqué : KO : 30,0 % → 65,0 % du portefeuille, au-delà du seuil de blocage de 60 %. »
+  - Achat de 500 USD : 35 % : $60 \times 0{,}35/0{,}40 = 52{,}5$ → **52** (au plus proche pair), **vert**.
+  - Achat de 200 USD d'Airbus : Airbus 12 % ($60 \times 0{,}12/0{,}40 = 18$), actions 42 % ($31{,}5$), euro 12 % pour 60 % ($12$) : **32**, **vert**.
+  - VaR de 1 % → 3,5 % pour un avertissement à 3 % : $60 \times 0{,}035/0{,}03 = $ **70**, orange, sans blocage ; à 6 % : 120 plafonné à **99**.
+  - Coca-Cola à 70 %, vente de 500 USD : 65 %, encore au-delà du blocage mais allégée : **non bloquée**, feu rouge.
+  - Achat de 7 000 USD avec 6 000 de liquidités : **bloqué**, « il manque » 1 000 USD.
+- **Implémentation :** `core-api risk/domain/Composition.java#after`, `PreTradeEvaluation.java#evaluate`, `LimitLevels.java` (score et seuils franchis), `LimitUsage.java`, `LimitReasons.java`, `DefaultRiskLimits.java`, `LimitRuleChecks.java` (un seuil de chaque nature, avertissement plus bas) ; revérification au passage de l'ordre `trading/application/OrderService.java#requireWithinRiskLimits`
+- **Test :** `LimitLevelsTest` (score de chaque forme, franchissement strict), `PreTradeEvaluationTest` (12 cas, exemples ci-dessus), `LimitRuleChecksTest`, `RiskLimitsApiIntegrationTest` (vert, orange puis rouge, ordre entre les deux seuils passé, ordre refusé puis accepté après avoir relevé le seuil de blocage, seuils inversés refusés)
 
 ### F-RSK-12 — Score de diversification : positions, classes d'actifs, corrélations
 

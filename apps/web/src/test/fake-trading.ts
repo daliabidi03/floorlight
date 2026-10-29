@@ -57,39 +57,41 @@ export function fakePreview(overrides: Partial<OrderPreviewResponse> = {}): Orde
 
 /**
  * Feu de risque de test (RSK-01) : 10 Coca-Cola dans un portefeuille de 100 000 USD, feu orange
- * (score 75 : la part de KO approche sa limite de 40 %).
+ * (score 70 : la part de KO passerait au-delà du seuil d'avertissement de 40 %, sous le blocage de 60 %).
  */
 export function fakePreTradeCheck(
   overrides: Partial<PreTradeCheckResponse> = {},
 ): PreTradeCheckResponse {
   return {
     referenceCurrency: "USD",
-    score: 75,
+    score: 70,
     light: "ORANGE",
     isBlocked: false,
     reasons: [
-      "KO : 20,0 % → 30,0 % du portefeuille (limite 40 %, bloquante).",
-      "Actions : 20,0 % → 30,0 % du portefeuille (limite 80 %, alerte).",
+      "Avertissement : KO : 20,0 % → 45,0 % du portefeuille, au-delà du seuil d'avertissement de 40 % : l'ordre passe, il serait bloqué au-delà de 60 %.",
+      "Actions : 20,0 % → 45,0 % du portefeuille (avertissement au-delà de 80 %).",
     ],
     usages: [
       {
         kind: "MAX_POSITION_WEIGHT",
         subject: "KO",
-        threshold: "0.4000",
-        severity: "BLOCK",
+        warningThreshold: "0.4000",
+        blockingThreshold: "0.6000",
         before: "0.200000",
-        after: "0.300000",
-        utilization: "0.7500",
+        after: "0.450000",
+        score: 70,
+        level: "WARNING",
         isBlocking: false,
       },
       {
         kind: "MAX_ASSET_CLASS_WEIGHT",
         subject: "EQUITY",
-        threshold: "0.8000",
-        severity: "WARN",
+        warningThreshold: "0.8000",
+        blockingThreshold: null,
         before: "0.200000",
-        after: "0.300000",
-        utilization: "0.3750",
+        after: "0.450000",
+        score: 34,
+        level: "BELOW",
         isBlocking: false,
       },
     ],

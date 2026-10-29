@@ -12,12 +12,13 @@ public final class RiskAlertText {
     private RiskAlertText() {}
 
     /**
-     * « AAPL : 45,2 % du portefeuille, au-delà de la limite de 40 % (bloquante). » ; une alerte
-     * refermée garde sa dernière mesure et le dit.
+     * « AAPL : 65,2 % du portefeuille, au-delà du seuil de blocage de 60 %. » ; une alerte refermée
+     * garde sa dernière mesure et le dit.
      */
     public static String message(RiskAlert alert) {
-        String limit = "au-delà de la limite de " + NumberText.compactPercent(alert.threshold()) + " ("
-                + (alert.severity() == LimitSeverity.BLOCK ? "bloquante" : "alerte") + ").";
+        String limit = "au-delà du seuil "
+                + (alert.severity() == LimitSeverity.BLOCK ? "de blocage" : "d'avertissement") + " de "
+                + NumberText.compactPercent(alert.threshold()) + ".";
         String share = NumberText.percent(alert.latestObserved(), 1) + " du portefeuille, ";
         String subject = alert.subject().orElse("");
         String sentence = switch (alert.kind()) {
@@ -29,7 +30,7 @@ public final class RiskAlertText {
                 "VaR " + NumberText.percent(LimitReasons.VAR_CONFIDENCE, 0) + " à 1 jour : "
                         + NumberText.percent(alert.latestObserved(), 2) + " de la valeur, " + limit;
         };
-        return alert.isOpen() ? sentence : sentence + " Depuis, la limite est de nouveau respectée.";
+        return alert.isOpen() ? sentence : sentence + " Depuis, la part est repassée sous ce seuil.";
     }
 
     /** Ce que le client peut faire, tant que l'alerte est ouverte. */
@@ -42,9 +43,9 @@ public final class RiskAlertText {
         String advice = switch (alert.kind()) {
             case MAX_POSITION_WEIGHT ->
                 isBlocking
-                        ? "Tant qu'elle dépasse, tout achat de " + subject
-                                + " est refusé ; vendez-en une partie, ou relevez la limite."
-                        : "Vendez-en une partie, ou relevez la limite si ce poids est voulu.";
+                        ? "Tant qu'elle dépasse ce seuil, tout achat de " + subject
+                                + " est refusé ; vendez-en une partie, ou relevez le seuil."
+                        : "L'ordre reste possible ; vendez-en une partie, ou relevez le seuil si ce poids est voulu.";
             case MAX_ASSET_CLASS_WEIGHT ->
                 isBlocking
                         ? "Tant qu'elle dépasse, un achat qui alourdit cette classe est refusé ;"

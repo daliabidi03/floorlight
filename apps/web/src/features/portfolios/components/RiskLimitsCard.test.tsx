@@ -46,11 +46,12 @@ describe("Limites de risque du portefeuille (RSK-03)", () => {
     const table = await screen.findByRole("table", { name: "Limites de risque du portefeuille" });
     const rows = within(table).getAllByRole("row");
     expect(rows).toHaveLength(5);
+    // Une ligne par limite : la concentration a ses deux seuils, avertissement et blocage
     expect(normalizeSpaces(rows[1]?.textContent ?? null)).toBe(
-      "Part d'un instrumentChaque instrument40 %BloquantePlateforme",
+      "Part d'un instrumentChaque instrument40 %60 %Plateforme",
     );
-    expect(normalizeSpaces(rows[4]?.textContent ?? null)).toContain(
-      "Tout le portefeuille3 %Alerte",
+    expect(normalizeSpaces(rows[4]?.textContent ?? null)).toBe(
+      "VaR 95 % à 1 jourTout le portefeuille3 %—aucunPlateforme",
     );
   });
 
@@ -64,14 +65,14 @@ describe("Limites de risque du portefeuille (RSK-03)", () => {
 
     await user.click(await screen.findByRole("button", { name: "Modifier les limites" }));
     const dialog = await screen.findByRole("dialog", { name: "Limites de risque" });
-    const position = within(dialog).getByLabelText("Seuil en % : Part d'un instrument");
-    await user.clear(position);
-    await user.type(position, "25");
+    const warning = within(dialog).getByLabelText("Avertissement en % : Part d'un instrument");
+    await user.clear(warning);
+    await user.type(warning, "25");
     await user.click(within(dialog).getByRole("button", { name: "Ajouter une exception" }));
     await user.type(within(dialog).getByLabelText("Exception 1 : symbole (KO…)"), "ko");
-    const exceptionShare = within(dialog).getByLabelText("Exception 1 : seuil en %");
-    await user.clear(exceptionShare);
-    await user.type(exceptionShare, "60");
+    const exceptionBlocking = within(dialog).getByLabelText("Exception 1 : blocage en %");
+    await user.clear(exceptionBlocking);
+    await user.type(exceptionBlocking, "70");
     await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }));
 
     await waitFor(() => {
@@ -79,13 +80,29 @@ describe("Limites de risque du portefeuille (RSK-03)", () => {
     });
     expect(sentJson(replace.mock.calls[0]?.[0])).toEqual({
       rules: [
-        { kind: "MAX_POSITION_WEIGHT", target: null, threshold: "0.25", severity: "BLOCK" },
+        { kind: "MAX_POSITION_WEIGHT", target: null, threshold: "0.25", severity: "WARN" },
+        { kind: "MAX_POSITION_WEIGHT", target: null, threshold: "0.6", severity: "BLOCK" },
         { kind: "MAX_ASSET_CLASS_WEIGHT", target: null, threshold: "0.8", severity: "WARN" },
         { kind: "MAX_CURRENCY_WEIGHT", target: null, threshold: "0.6", severity: "WARN" },
         { kind: "MAX_DAILY_VAR", target: null, threshold: "0.03", severity: "WARN" },
-        { kind: "MAX_POSITION_WEIGHT", target: "KO", threshold: "0.6", severity: "BLOCK" },
+        { kind: "MAX_POSITION_WEIGHT", target: "KO", threshold: "0.7", severity: "BLOCK" },
       ],
     });
+  });
+
+  it("refuse un avertissement au-dessus du blocage", async () => {
+    showLimits({ [`GET ${ROUTE}/risk-limits`]: () => jsonResponse(200, fakeRiskLimits()) });
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Modifier les limites" }));
+    const dialog = await screen.findByRole("dialog", { name: "Limites de risque" });
+    const warning = within(dialog).getByLabelText("Avertissement en % : Part d'un instrument");
+    await user.clear(warning);
+    await user.type(warning, "70");
+
+    expect(
+      within(dialog).getByText("Le blocage doit être plus haut que l'avertissement."),
+    ).toBeInTheDocument();
   });
 
   it("explique un refus du serveur et une part hors limites", async () => {
@@ -102,7 +119,7 @@ describe("Limites de risque du portefeuille (RSK-03)", () => {
 
     await user.click(await screen.findByRole("button", { name: "Modifier les limites" }));
     const dialog = await screen.findByRole("dialog", { name: "Limites de risque" });
-    const var95 = within(dialog).getByLabelText("Seuil en % : VaR 95 % à 1 jour");
+    const var95 = within(dialog).getByLabelText("Avertissement en % : VaR 95 % à 1 jour");
     await user.clear(var95);
     await user.type(var95, "150");
     expect(within(dialog).getByText("Une part de 0,01 à 100 %.")).toBeInTheDocument();

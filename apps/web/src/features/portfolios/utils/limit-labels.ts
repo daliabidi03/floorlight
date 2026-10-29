@@ -1,8 +1,10 @@
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
+import { formatRate } from "@/shared/i18n/format";
 import type {
   LimitUsageResponseKind,
-  LimitUsageResponseSeverity,
+  LimitUsageResponseLevel,
   PreTradeCheckResponseLight,
+  RiskLimitResponseSeverity,
 } from "@/shared/lib/api/generated/core-api";
 import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
 
@@ -22,9 +24,17 @@ const GENERAL_TARGETS: Record<LimitUsageResponseKind, string> = {
   MAX_DAILY_VAR: "Tout le portefeuille",
 };
 
-export const SEVERITY_LABELS: Record<LimitUsageResponseSeverity, string> = {
-  BLOCK: "Bloquante",
-  WARN: "Alerte",
+/** Nature d'un seuil (ADR-012 D21). */
+export const SEVERITY_LABELS: Record<RiskLimitResponseSeverity, string> = {
+  BLOCK: "Blocage",
+  WARN: "Avertissement",
+};
+
+/** Seuil franchi par une part, après l'ordre envisagé. */
+export const LEVEL_LABELS: Record<LimitUsageResponseLevel, string> = {
+  BELOW: "sous les seuils",
+  WARNING: "au-delà de l'avertissement",
+  BLOCKING: "au-delà du blocage",
 };
 
 export const LIGHT_LABELS: Record<PreTradeCheckResponseLight, string> = {
@@ -32,6 +42,22 @@ export const LIGHT_LABELS: Record<PreTradeCheckResponseLight, string> = {
   ORANGE: "Feu orange",
   RED: "Feu rouge",
 };
+
+/** Un seuil en pourcentage, avec ses seules décimales utiles : « 40 % », « 2,5 % ». */
+export function thresholdText(threshold: string): string {
+  const percent = Number((Number(threshold) * 100).toFixed(2));
+  return formatRate(threshold, Number.isInteger(percent) ? 0 : 2);
+}
+
+/** « avertissement au-delà de 40 % · blocage au-delà de 60 % » (ADR-012 D21). */
+export function thresholdsText(warning: string | null, blocking: string | null): string {
+  return [
+    warning === null ? null : `avertissement au-delà de ${thresholdText(warning)}`,
+    blocking === null ? null : `blocage au-delà de ${thresholdText(blocking)}`,
+  ]
+    .filter((part) => part !== null)
+    .join(" · ");
+}
 
 /** « Chaque instrument », « KO », « Actions », « EUR ». */
 export function limitTargetLabel(kind: LimitUsageResponseKind, target: string | null): string {
