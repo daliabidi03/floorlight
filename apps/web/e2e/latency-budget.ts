@@ -8,11 +8,11 @@
 export const RELATIVE_BUDGET = 0.3;
 
 /**
- * En dessous de cet écart, une différence est du bruit de mesure : deux exécutions du même code sur
- * le runner partagé diffèrent déjà de cet ordre (ADR-004 §4 ter). Sans ce plancher, une lecture de
- * 30 ms échouerait pour 10 ms de plus.
+ * En dessous de cet écart, une différence est du bruit de mesure : deux exécutions du même commit
+ * sur le runner de la CI ont différé jusqu'à 36 ms pour une même lecture (29/10/2026, ADR-004
+ * §4 ter). Sans ce plancher, une lecture de 70 ms échouerait pour 22 ms de plus, sans régression.
  */
-export const NOISE_FLOOR_MS = 20;
+export const NOISE_FLOOR_MS = 40;
 
 /** Une lecture mesurée : médiane, 95e centile et maximum, en millisecondes. */
 export interface LatencyLine {
@@ -22,10 +22,14 @@ export interface LatencyLine {
   max: number;
 }
 
-/** Relevé de référence, enregistré depuis le rapport d'une exécution de la CI. */
+/**
+ * Relevé de référence, enregistré depuis les rapports d'une exécution de la CI : pour chaque
+ * lecture, le 95e centile le plus lent de ses tentatives (au moins deux).
+ */
 export interface LatencyReference {
   environment: string;
   runId: number;
+  attempts: number;
   commit: string;
   recordedAt: string;
   overallP95: number;

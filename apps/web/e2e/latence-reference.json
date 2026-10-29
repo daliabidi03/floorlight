@@ -1,0 +1,130 @@
+{
+  "environment": "CI GitHub Actions, ubuntu-24.04 (machine décrite par l'étape « Machine de la CI »)",
+  "runId": 40848464239,
+  "attempts": 2,
+  "commit": "fdd6c030aa6b9720fbcce8fcf5acdb469241972e",
+  "recordedAt": "2026-10-29T09:47:16.288Z",
+  "overallP95": 125,
+  "report": [
+    {
+      "path": "/api/v1/me",
+      "p50": 40,
+      "p95": 82,
+      "max": 268
+    },
+    {
+      "path": "/api/v1/me/preferences",
+      "p50": 35,
+      "p95": 67,
+      "max": 163
+    },
+    {
+      "path": "/api/v1/me/dashboard",
+      "p50": 36,
+      "p95": 74,
+      "max": 127
+    },
+    {
+      "path": "/api/v1/glossary",
+      "p50": 36,
+      "p95": 83,
+      "max": 139
+    },
+    {
+      "path": "/api/v1/portfolios",
+      "p50": 40,
+      "p95": 106,
+      "max": 178
+    },
+    {
+      "path": "/api/v1/portfolios/{portfolioId}",
+      "p50": 39,
+      "p95": 90,
+      "max": 84
+    },
+    {
+      "path": "/api/v1/portfolios/{portfolioId}/positions?status=OPEN",
+      "p50": 34,
+      "p95": 91,
+      "max": 116
+    },
+    {
+      "path": "/api/v1/portfolios/{portfolioId}/allocation",
+      "p50": 33,
+      "p95": 91,
+      "max": 97
+    },
+    {
+      "path": "/api/v1/portfolios/{portfolioId}/transactions",
+      "p50": 36,
+      "p95": 73,
+      "max": 140
+    },
+    {
+      "path": "/api/v1/portfolios/{portfolioId}/risk",
+      "p50": 108,
+      "p95": 209,
+      "max": 225
+    },
+    {
+      "path": "/api/v1/portfolios/{portfolioId}/performance",
+      "p50": 116,
+      "p95": 177,
+      "max": 187
+    },
+    {
+      "path": "/api/v1/portfolios/{portfolioId}/risk-limits",
+      "p50": 37,
+      "p95": 79,
+      "max": 157
+    },
+    {
+      "path": "/api/v1/portfolios/{portfolioId}/risk-alerts",
+      "p50": 39,
+      "p95": 96,
+      "max": 119
+    },
+    {
+      "path": "/api/v1/portfolios/{portfolioId}/risk-snapshots",
+      "p50": 38,
+      "p95": 101,
+      "max": 106
+    },
+    {
+      "path": "/api/v1/orders?portfolioId={portfolioId}",
+      "p50": 44,
+      "p95": 102,
+      "max": 131
+    },
+    {
+      "path": "/api/v1/protections?portfolioId={portfolioId}",
+      "p50": 39,
+      "p95": 86,
+      "max": 281
+    },
+    {
+      "path": "/api/v1/executions",
+      "p50": 36,
+      "p95": 76,
+      "max": 166
+    },
+    {
+      "path": "/api/v1/market/instruments",
+      "p50": 30,
+      "p95": 71,
+      "max": 95
+    },
+    {
+      "path": "/api/v1/market/markets",
+      "p50": 54,
+      "p95": 118,
+      "max": 117
+    },
+    {
+      "path": "/api/v1/market/status",
+      "p50": 26,
+      "p95": 70,
+      "max": 49
+    }
+  ]
+}
