@@ -9,6 +9,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 
 from app.domain.engine_settings import MarketMode
+from app.domain.instrument import Instrument
 from app.domain.portfolio_history import Closes
 from app.domain.portfolio_performance import (
     DayState,
@@ -63,8 +64,9 @@ class PerformanceService:
 
     def report(self, request: PerformanceRequest) -> PerformanceReport:
         today = self.market_time().date()
-        points = value_curve(request.states, today, self._prices_in(request.reference_currency))
         benchmark = benchmark_for(request.reference_currency, self.catalogue)
+        self._preload(request, benchmark)
+        points = value_curve(request.states, today, self._prices_in(request.reference_currency))
         benchmark_points = rebased(points, self.histories.closes_of(benchmark.symbol))
         sources = self.histories.sources()
         return PerformanceReport(
@@ -79,17 +81,38 @@ class PerformanceService:
             has_synthetic_history=any(source.code == SYNTHETIC_SOURCE for source in sources),
         )
 
+    def _preload(self, request: PerformanceRequest, benchmark: Benchmark) -> None:
+        """Lit ensemble les clôtures des positions, de leurs taux de change et de l'indice."""
+        symbols = sorted({symbol for state in request.states for symbol in state.quantities})
+        currencies = {self._instrument(symbol).currency for symbol in symbols}
+        self.histories.preload(
+            [
+                *symbols,
+                benchmark.symbol,
+                *(
+                    pair
+                    for currency in currencies
+                    for pair in self.histories.exchange_symbols(
+                        currency, request.reference_currency
+                    )
+                ),
+            ]
+        )
+
+    def _instrument(self, symbol: str) -> Instrument:
+        instrument = self.catalogue.find_instrument(symbol)
+        if instrument is None:
+            raise InstrumentNotFoundError(symbol)
+        return instrument
+
     def _prices_in(self, reference_currency: str) -> PriceInReference:
         """Prix d'une unité, converti au taux du même jour (F-PRF-01)."""
         rates: dict[str, Closes | None] = {}
 
         def price(symbol: str, day: date) -> float | None:
             if symbol not in rates:
-                instrument = self.catalogue.find_instrument(symbol)
-                if instrument is None:
-                    raise InstrumentNotFoundError(symbol)
                 rates[symbol] = self.histories.exchange_rates(
-                    instrument.currency, reference_currency
+                    self._instrument(symbol).currency, reference_currency
                 )
             close = last_known(self.histories.closes_of(symbol), day)
             series = rates[symbol]

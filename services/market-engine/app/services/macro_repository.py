@@ -1,6 +1,6 @@
 """Indicateurs macroéconomiques enregistrés (table `macro_indicators`)."""
 
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, RowMapping, text
 
 from app.domain.macro import RATE_DECIMALS, Frequency, MacroIndicatorKind, MacroObservation, Zone
 
@@ -26,17 +26,26 @@ class MacroRepository:
         )
         with self.engine.connect() as connection:
             rows = connection.execute(query, {"count": per_indicator}).mappings().all()
-        return [
-            MacroObservation(
-                Zone(row["zone"]),
-                MacroIndicatorKind(row["kind"]),
-                Frequency(row["frequency"]),
-                row["period"],
-                float(row["value"]),
-                row["source"],
+        return [_to_observation(row) for row in rows]
+
+    def latest_of(self, zone: Zone, kind: MacroIndicatorKind) -> MacroObservation | None:
+        """Le dernier chiffre d'un indicateur d'une zone ; aucun s'il n'a jamais été publié."""
+        query = text(
+            """
+            SELECT zone, kind, frequency, period, value, source
+            FROM macro_indicators
+            WHERE zone = :zone AND kind = :kind
+            ORDER BY period_end DESC
+            LIMIT 1
+            """
+        )
+        with self.engine.connect() as connection:
+            row = (
+                connection.execute(query, {"zone": zone.value, "kind": kind.value})
+                .mappings()
+                .first()
             )
-            for row in rows
-        ]
+        return None if row is None else _to_observation(row)
 
     def replace(self, observations: list[MacroObservation]) -> None:
         """Remplace, dans une seule transaction, les séries des zones et indicateurs reçus."""
@@ -70,3 +79,14 @@ class MacroRepository:
                     for o in observations
                 ],
             )
+
+
+def _to_observation(row: RowMapping) -> MacroObservation:
+    return MacroObservation(
+        Zone(row["zone"]),
+        MacroIndicatorKind(row["kind"]),
+        Frequency(row["frequency"]),
+        row["period"],
+        float(row["value"]),
+        row["source"],
+    )

@@ -11,7 +11,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
 from app.commands.import_history import macro_summary
+from app.domain.macro import MacroIndicatorKind, Zone
 from app.services.macro_import import import_macro
+from app.services.macro_repository import MacroRepository
 from app.services.macro_sources import MACRO_DATASETS
 
 AuthorizationHeader = Callable[..., dict[str, str]]
@@ -137,3 +139,26 @@ def test_an_import_replaces_the_series_it_contains_and_dates_its_source(
     assert report.missing == [
         dataset.file for dataset in MACRO_DATASETS if dataset.file != "macro/bis-policy-rates.csv"
     ]
+
+
+def test_the_latest_figure_of_one_indicator_is_the_one_of_the_snapshot(
+    database_engine: Engine,
+) -> None:
+    repository = MacroRepository(database_engine)
+    snapshot = {(item.zone, item.kind): item for item in repository.latest(1)}
+
+    for zone in Zone:
+        found = repository.latest_of(zone, MacroIndicatorKind.POLICY_RATE)
+        assert found == snapshot.get((zone, MacroIndicatorKind.POLICY_RATE))
+
+
+@pytest.mark.usefixtures("restore_macro")
+def test_an_indicator_never_published_has_no_latest_figure(database_engine: Engine) -> None:
+    with database_engine.begin() as connection:
+        connection.execute(
+            text("DELETE FROM macro_indicators WHERE zone = 'JP' AND kind = 'POLICY_RATE'")
+        )
+
+    found = MacroRepository(database_engine).latest_of(Zone.JAPAN, MacroIndicatorKind.POLICY_RATE)
+
+    assert found is None

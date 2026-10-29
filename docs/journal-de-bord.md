@@ -33,6 +33,7 @@ Exigences de la phase relues une à une dans `docs/01` et dans le sujet d'origin
 | NFR-01 | (exigence non fonctionnelle) | prix < 1 s ; API p95 < 300 ms | `realtime.spec.ts`, `api-latency.spec.ts`, règle Prometheus ; **reste les jobs asynchrones (P5)** |
 | NFR-10 | (exigence non fonctionnelle) | bandeau selon le mode | `disclaimer.test.ts`, `navigation.spec.ts` |
 
+- **Parcours de latence en CI** : premier passage rouge (p95 du risque 374 ms puis 323 ms sur le runner, 35 ms en local). Corrigé à la cause dans market-engine : historiques lus en une requête, taux sans risque lu seul (ADR-004 §4 bis) ; seuil de 300 ms inchangé. Tests : 3 nouveaux sur les clôtures lues ensemble (identiques au graphique D1, en Simulé et en rejeu ; instrument inconnu refusé), 2 sur le dernier taux.
 - Matrice : ✅ 42, 🟨 9, ⬜ 99, ⏸ 3. Planning : P4 terminée le 29/10/2026 (57 jours d'avance), jalon J2 « MVP trading » atteint.
 - Captures : `docs/captures/phase-4/` (tranches C1 à C7 et fin de phase), sur la plateforme réelle.
 

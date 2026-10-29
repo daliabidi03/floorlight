@@ -11,6 +11,10 @@ from sqlalchemy import Engine, text
 from app.domain.candles import Candle, CandleSeries, Timeframe
 from app.domain.synthetic_history import business_days_before
 from app.services.candle_repository import CandleRepository
+from app.services.candle_service import CandleService
+from app.services.catalogue_repository import CatalogueRepository
+from app.services.data_source_repository import DataSourceRepository
+from app.services.errors import InstrumentNotFoundError
 from app.services.history_service import HISTORY_TRADING_DAYS, ensure_history
 from app.services.simulation_repository import SimulationRepository
 
@@ -32,6 +36,67 @@ def simulated_mode(database_engine: Engine) -> Iterator[None]:
     yield
     with database_engine.begin() as connection:
         connection.execute(text("UPDATE engine_settings SET mode = :mode"), {"mode": original})
+
+
+@pytest.fixture
+def replay_mode(database_engine: Engine) -> Iterator[None]:
+    """Rejeu historique parti du 01/06/2026 le temps du test : l'historique s'arrête la veille."""
+    with database_engine.begin() as connection:
+        original = connection.execute(
+            text("SELECT mode, replay_start_date FROM engine_settings")
+        ).one()
+        connection.execute(
+            text(
+                "UPDATE engine_settings SET mode = 'HISTORICAL_REPLAY', "
+                "replay_start_date = DATE '2026-06-01'"
+            )
+        )
+    yield
+    with database_engine.begin() as connection:
+        connection.execute(
+            text("UPDATE engine_settings SET mode = :mode, replay_start_date = :start"),
+            {"mode": original.mode, "start": original.replay_start_date},
+        )
+
+
+@pytest.fixture
+def engine_days(database_engine: Engine) -> Iterator[CandleRepository]:
+    """Journées du moteur ajoutées par le test, retirées ensuite (les autres tests lisent KO)."""
+    yield CandleRepository(database_engine)
+    with database_engine.begin() as connection:
+        connection.execute(
+            text(
+                "DELETE FROM candles WHERE symbol IN ('KO', 'EURUSD') AND timeframe = 'D1' "
+                "AND series IN ('LIVE', 'REPLAY')"
+            )
+        )
+
+
+def candle_service(database_engine: Engine) -> CandleService:
+    return CandleService(
+        CandleRepository(database_engine),
+        CatalogueRepository(database_engine),
+        SimulationRepository(database_engine),
+        DataSourceRepository(database_engine),
+    )
+
+
+def daily_candle(day: date, close: str) -> Candle:
+    price = Decimal(close)
+    return Candle(datetime(day.year, day.month, day.day, tzinfo=UTC), price, price, price, price, 0)
+
+
+def assert_closes_match_the_charts(service: CandleService, symbols: list[str]) -> None:
+    """Les clôtures lues ensemble sont celles du graphique D1 de chaque symbole, et ses sources."""
+    together = service.daily_closes(symbols, 400)
+    charts = [service.chart(symbol, Timeframe.D1, 400) for symbol in symbols]
+    for symbol, chart in zip(symbols, charts, strict=True):
+        assert together.closes[symbol] == {
+            item.candle.open_time.date(): float(item.candle.close) for item in chart.candles
+        }
+    assert {source.code for source in together.sources} == {
+        source.code for chart in charts for source in chart.sources
+    }
 
 
 @pytest.fixture(scope="module")
@@ -196,3 +261,51 @@ def test_candle_errors_are_problems(api: TestClient, authorization: Authorizatio
     assert bad_timeframe.json()["errors"][0]["field"] == "timeframe"
     assert too_many.status_code == 400
     assert forbidden.status_code == 403
+
+
+@pytest.mark.usefixtures("simulated_mode")
+def test_closes_read_together_are_those_of_each_daily_chart(
+    history: int, database_engine: Engine, engine_days: CandleRepository
+) -> None:
+    # Le 26/10 existe en historique et en direct : la journée du moteur l'emporte, comme au graphe
+    engine_days.save_aggregated(
+        [
+            ("KO", Timeframe.D1, daily_candle(date(2026, 10, 26), "70.10"), 0),
+            ("KO", Timeframe.D1, daily_candle(date(2026, 10, 27), "70.40"), 0),
+        ],
+        CandleSeries.LIVE,
+        simulated,
+    )
+    service = candle_service(database_engine)
+
+    together = service.daily_closes(["KO", "EURUSD", "SPX"], 400)
+
+    assert_closes_match_the_charts(service, ["KO", "EURUSD", "SPX"])
+    assert len(together.closes["KO"]) == 400
+    assert together.closes["KO"][date(2026, 10, 26)] == 70.10
+    assert max(together.closes["KO"]) == date(2026, 10, 27)
+    assert {source.code for source in together.sources} == {"SYNTHETIC", "SIMULATED"}
+
+
+@pytest.mark.usefixtures("replay_mode")
+def test_closes_read_together_stop_the_history_at_the_replay_start(
+    history: int, database_engine: Engine, engine_days: CandleRepository
+) -> None:
+    engine_days.save_aggregated(
+        [("EURUSD", Timeframe.D1, daily_candle(date(2026, 6, 1), "1.1500"), 0)],
+        CandleSeries.REPLAY,
+        lambda symbol: "HISTORICAL_REPLAY",
+    )
+    service = candle_service(database_engine)
+
+    closes = service.daily_closes(["EURUSD", "KO"], 400).closes
+
+    assert_closes_match_the_charts(service, ["EURUSD", "KO"])
+    assert max(closes["KO"]) == date(2026, 5, 29)  # vendredi, veille du départ du rejeu
+    assert max(closes["EURUSD"]) == date(2026, 6, 1)
+    assert closes["EURUSD"][date(2026, 6, 1)] == 1.15
+
+
+def test_closes_of_an_unknown_instrument_are_refused(history: int, database_engine: Engine) -> None:
+    with pytest.raises(InstrumentNotFoundError):
+        candle_service(database_engine).daily_closes(["KO", "NOPE"], 400)

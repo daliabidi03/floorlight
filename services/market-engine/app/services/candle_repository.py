@@ -19,6 +19,21 @@ class StoredCandle:
     series: CandleSeries
     source: str
 
+    @property
+    def open_time(self) -> datetime:
+        return self.candle.open_time
+
+
+@dataclass(frozen=True, slots=True)
+class StoredClose:
+    """Clôture journalière seule : le risque et la performance n'ont besoin que d'elle."""
+
+    symbol: str
+    open_time: datetime
+    close: float
+    series: CandleSeries
+    source: str
+
 
 @dataclass(frozen=True, slots=True)
 class HistoryRange:
@@ -161,6 +176,57 @@ class CandleRepository:
                 ),
                 CandleSeries(row["series"]),
                 row["source"],
+            )
+            for row in rows
+        ]
+
+    def load_daily_closes(
+        self,
+        symbols: Sequence[str],
+        live_series: CandleSeries,
+        limit: int,
+        historical_before: datetime | None = None,
+    ) -> list[StoredClose]:
+        """Les `limit` clôtures D1 les plus récentes de chaque symbole, dans l'historique et dans la
+        série `live_series`, en une seule lecture ; triées par symbole puis dans le temps.
+
+        `historical_before` arrête l'historique à cet instant (le rejeu ne montre pas l'avenir).
+        """
+        query = text(
+            """
+            SELECT wanted.symbol, latest.open_time, latest.close, kinds.series, latest.source
+            FROM unnest(CAST(:symbols AS text[])) AS wanted(symbol)
+            CROSS JOIN unnest(ARRAY['HISTORICAL', CAST(:live_series AS text)]) AS kinds(series)
+            CROSS JOIN LATERAL (
+                SELECT open_time, close, source
+                FROM candles
+                WHERE symbol = wanted.symbol
+                  AND timeframe = 'D1'
+                  AND series = kinds.series
+                  AND (kinds.series <> 'HISTORICAL'
+                       OR CAST(:before AS timestamptz) IS NULL
+                       OR open_time < :before)
+                ORDER BY open_time DESC
+                LIMIT :limit
+            ) AS latest
+            ORDER BY wanted.symbol, latest.open_time
+            """
+        )
+        parameters = {
+            "symbols": list(symbols),
+            "live_series": live_series.value,
+            "before": historical_before,
+            "limit": limit,
+        }
+        with self.engine.connect() as connection:
+            rows = connection.execute(query, parameters).mappings().all()
+        return [
+            StoredClose(
+                symbol=row["symbol"],
+                open_time=row["open_time"],
+                close=float(row["close"]),
+                series=CandleSeries(row["series"]),
+                source=row["source"],
             )
             for row in rows
         ]

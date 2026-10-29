@@ -2,6 +2,7 @@
 de change et de l'indice de référence, avec les sources citées (RSK-02, ADR-012 D13).
 
 Les clôtures sont celles des graphiques (UI-07) : historique, puis journées du moteur dans son mode.
+Les séries connues d'avance sont lues ensemble (`preload`), en une requête (NFR-01).
 """
 
 from collections.abc import Iterable
@@ -36,6 +37,22 @@ class RiskHistoryLoader:
         self.candles = candles
         self.catalogue = catalogue
         self.loaded = LoadedHistories()
+        self.pairs: dict[tuple[str, str], str] | None = None
+
+    def preload(self, symbols: Iterable[str]) -> None:
+        """Lit en une fois les clôtures des symboles qui ne sont pas encore chargés."""
+        missing = sorted({symbol for symbol in symbols if symbol not in self.loaded.closes})
+        if not missing:
+            return
+        daily = self.candles.daily_closes(missing, HISTORY_SESSIONS_LOADED)
+        self.loaded.closes.update(daily.closes)
+        for source in daily.sources:
+            self.loaded.sources[source.code] = source
+
+    def exchange_symbols(self, from_currency: str, to_currency: str) -> list[str]:
+        """Paires à lire pour convertir `from_currency` en `to_currency` (aucune si identiques)."""
+        pairs = self._pair_symbols()
+        return [pairs[leg] for leg in _route(from_currency, to_currency, set(pairs))]
 
     def closes_of(self, symbol: str) -> Closes:
         """Clôtures journalières, dans la devise de cotation de l'instrument."""
@@ -57,10 +74,12 @@ class RiskHistoryLoader:
         return exchange_rate_history(from_currency, to_currency, loaded)
 
     def _pair_symbols(self) -> dict[tuple[str, str], str]:
-        return {
-            (_base_currency(pair), pair.currency): pair.symbol
-            for pair in self.catalogue.list_instruments(AssetClass.FOREX)
-        }
+        if self.pairs is None:
+            self.pairs = {
+                (_base_currency(pair), pair.currency): pair.symbol
+                for pair in self.catalogue.list_instruments(AssetClass.FOREX)
+            }
+        return self.pairs
 
     def sources(self) -> list[DataSource]:
         return sorted(self.loaded.sources.values(), key=lambda source: source.code)

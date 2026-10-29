@@ -1,11 +1,13 @@
 """Bougies d'un graphique (UI-07) : historique et direct assemblés selon le mode du moteur."""
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, time, timedelta
+from typing import Protocol
 
 from app.domain.candles import Candle, CandleSeries, Timeframe, aggregate_daily, series_of_mode
 from app.domain.engine_settings import EngineSettings, MarketMode
-from app.services.candle_repository import CandleRepository, StoredCandle
+from app.services.candle_repository import CandleRepository, StoredClose
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.data_source_repository import DataSource, DataSourceRepository
 from app.services.errors import InstrumentNotFoundError
@@ -28,6 +30,24 @@ class ChartCandles:
     timeframe: Timeframe
     candles: list[ChartCandle]
     sources: list[DataSource]
+
+
+@dataclass(frozen=True, slots=True)
+class DailyCloses:
+    """Clôtures journalières par symbole, et les sources des journées retenues."""
+
+    closes: dict[str, dict[date, float]]
+    sources: list[DataSource]
+
+
+class DatedCandle(Protocol):
+    """Une bougie, ou sa clôture seule, datée et rattachée à sa série."""
+
+    @property
+    def open_time(self) -> datetime: ...
+
+    @property
+    def series(self) -> CandleSeries: ...
 
 
 class CandleService:
@@ -74,14 +94,45 @@ class CandleService:
             ),
             *self.candles.load(symbol, Timeframe.D1, [series_of_mode(settings.mode)], needed),
         ]
-        by_day: dict[datetime, StoredCandle] = {}
+        return [ChartCandle(item.candle, item.source) for item in _one_per_day(stored, needed)]
+
+    def daily_closes(self, symbols: Sequence[str], needed: int) -> DailyCloses:
+        """Les clôtures du graphique D1 de plusieurs instruments, en une lecture (RSK-02, NFR-01).
+
+        Mêmes journées que `chart` en D1 : historique, puis journées du moteur dans son mode.
+        """
+        active = {instrument.symbol for instrument in self.catalogue.list_instruments()}
+        unknown = next((symbol for symbol in symbols if symbol not in active), None)
+        if unknown is not None:
+            raise InstrumentNotFoundError(unknown)
+        settings = self.simulation.engine_settings()
+        stored = self.candles.load_daily_closes(
+            symbols, series_of_mode(settings.mode), needed, _replay_start(settings)
+        )
+        by_symbol: dict[str, list[StoredClose]] = {symbol: [] for symbol in symbols}
         for item in stored:
-            known = by_day.get(item.candle.open_time)
-            # Le même jour en historique et en direct : la bougie du moteur est la plus à jour.
-            if known is None or item.series is not CandleSeries.HISTORICAL:
-                by_day[item.candle.open_time] = item
-        ordered = sorted(by_day.values(), key=lambda item: item.candle.open_time)[-needed:]
-        return [ChartCandle(item.candle, item.source) for item in ordered]
+            by_symbol[item.symbol].append(item)
+        kept = {symbol: _one_per_day(items, needed) for symbol, items in by_symbol.items()}
+        return DailyCloses(
+            closes={
+                symbol: {item.open_time.date(): item.close for item in items}
+                for symbol, items in kept.items()
+            },
+            sources=self.sources.find_all(item.source for items in kept.values() for item in items),
+        )
+
+
+def _one_per_day[Dated: DatedCandle](stored: Iterable[Dated], needed: int) -> list[Dated]:
+    """Une bougie par journée, les `needed` plus récentes, dans l'ordre du temps.
+
+    Le même jour en historique et en direct : la bougie du moteur est la plus à jour.
+    """
+    by_day: dict[datetime, Dated] = {}
+    for item in stored:
+        known = by_day.get(item.open_time)
+        if known is None or item.series is not CandleSeries.HISTORICAL:
+            by_day[item.open_time] = item
+    return sorted(by_day.values(), key=lambda item: item.open_time)[-needed:]
 
 
 def _replay_start(settings: EngineSettings) -> datetime | None:

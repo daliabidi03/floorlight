@@ -247,12 +247,25 @@ class RiskService:
         benchmark = self._benchmark(request.reference_currency)
         risk_free = self._risk_free_rate(request.reference_currency)
         exposure = _exposure(values, total)
+        if not request.holdings:
+            return self._report(request, RiskStatus.NO_POSITION, exposure, benchmark, risk_free)
+        self.histories.preload(
+            [
+                *(instrument.symbol for instrument in instruments),
+                benchmark.symbol,
+                *(
+                    pair
+                    for currency in {instrument.currency for instrument in instruments}
+                    for pair in self.histories.exchange_symbols(
+                        currency, request.reference_currency
+                    )
+                ),
+            ]
+        )
         bond_lines = [
             self._bond_risk(instrument, float(value))
             for instrument, value in zip(instruments, values, strict=True)
         ]
-        if not request.holdings:
-            return self._report(request, RiskStatus.NO_POSITION, exposure, benchmark, risk_free)
         classes = [instrument.asset_class.value for instrument in instruments]
         largest = _largest_position(instruments, values)
 
@@ -398,14 +411,7 @@ class RiskService:
         zone = POLICY_RATE_ZONE.get(reference_currency)
         if zone is None:
             return None
-        latest = next(
-            (
-                observation
-                for observation in self.macro.latest(1)
-                if observation.zone is zone and observation.kind is MacroIndicatorKind.POLICY_RATE
-            ),
-            None,
-        )
+        latest = self.macro.latest_of(zone, MacroIndicatorKind.POLICY_RATE)
         return None if latest is None else _risk_free(latest)
 
     def _bond_risk(self, instrument: Instrument, value: float) -> BondRisk | None:
