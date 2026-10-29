@@ -5,6 +5,66 @@
 
 ---
 
+## 29/10/2026 — Nouvelle feuille de route : fin de l'étape 3 (A) et page d'accueil signature (B)
+
+Reprise après la coupure de 17:21. Ordre demandé : A (finir l'étape 3), B (page d'accueil signature), C (tableau de bord et homogénéité), puis point de contrôle visuel. D, E et F attendent la validation.
+
+### Fait — A : étape 3 terminée
+
+- Échec du parcours sur une page défilée corrigé à sa cause (`b32560f`, ADR-013 D12 et D13), sous-étapes 3d à 3f livrées (`dd95ad0`).
+- CI verte : 100 parcours sur l'interface seule et 83 sur la plateforme réelle.
+
+### Fait — B : page d'accueil « Comment fonctionne une salle de marché » (UI-01, EXT-11, NFR-01 à 03, NFR-10, ADR-015)
+
+- **Récit** en huit chapitres numérotés :
+  - **00 Ouverture** : le nom révélé par masque, la question, l'inscription, un tableau « La salle, en ce moment » façon terminal (places ouvertes, cotations par seconde, délai de livraison, services en ligne, mesurés), le sommaire, puis la planète qui prend sa place au défilement ;
+  - **01 Le prix** : une trajectoire du modèle GBM du moteur, avec la dérive et la volatilité de son modèle de Coca-Cola, dont les points arrivent un à un ; sa formule (KaTeX) ; un nouveau tirage transforme la courbe ; connecté, le vrai cours de Coca-Cola en direct ;
+  - **02 L'ordre** : le chemin d'un vrai ordre en quatre étapes (ticket, contrôle du risque de core-api, exécution par le modèle unique, portefeuille) ; un feu rouge bloque l'ordre, jamais exécuté ;
+  - **03 Le risque** : deux curseurs (quantité, volatilité) ; la VaR et le feu sont recalculés par core-api ;
+  - **04 L'apprentissage** : le glossaire central, interrogeable en direct ; l'Académie annoncée pour la Phase 6 ;
+  - **05 et 06** : l'IA et l'explicabilité, les banques sous stress et l'assurance, annoncées « à venir » avec leur phase, sans aucun résultat ;
+  - **07 Sous le capot** : le schéma de l'architecture où la cotation circule, le pouls mesuré par Prometheus, ce qui vérifie chaque commit ;
+  - **pied de page** : les sources officielles lues dans l'API, l'avertissement, les liens.
+- **Routes publiques**, sans état et sans cours de fournisseur :
+  - market-engine : trajectoire, achat de démonstration (avec le bilan du portefeuille, tenu par le serveur), pouls, sources officielles ;
+  - core-api : aperçu du risque (`/api/v1/public/**`, ouvert au gateway et dans core-api) ;
+  - migration `0025` : `data_sources.is_official` (20 institutions publiques) ;
+  - compteur `floorlight.quotes.received` dans core-api.
+- **Formules** : F-RSK-13 (VaR paramétrique d'une position et feu de la démonstration) ; démonstrations ajoutées à F-MKT-01 et F-TRD-11, chacune avec son exemple calculé à la main et son test.
+- **Mouvement** (docs/02 §8 bis) : `MaskReveal`, `Parallax`, `ScrollZoom` ; défilement doux Lenis 1.3.27 ; formules KaTeX 0.19.0 (ADR-001, ADR-015 D7). Three.js et GSAP écartés.
+- **Tests** :
+  - market-engine : 7 tests d'intégration (exemples à la main), pouls sur un faux Prometheus, protection des routes ;
+  - core-api et gateway : aperçu du risque, compteur, routes publiques ;
+  - interface : 10 tests de la page, formule, curseur, mouvement éditorial ;
+  - parcours `e2e/home.spec.ts`, sur l'interface seule et sur la plateforme réelle : chapitres, WCAG 2.2 AA en sombre et en clair, clavier, moins d'animations, 320 px, aucune tâche longue ni décalage pendant le défilement de toute la page, console propre.
+- **Mesures** : Lighthouse mobile (4G lent, processeur ×4) 88 à 92, bureau 100 ; accessibilité 100 ; bonnes pratiques 100.
+
+### Problèmes trouvés et corrigés (B)
+
+- **Le serveur web n'envoyait aucun fichier compressé** (premier Lighthouse : 64). Les fichiers texte sont compressés au build et servis par `gzip_static` (522 → 162 Ko pour le fichier principal). L'API reste non compressée (BREACH). Toute l'application en profite.
+- **Police de KaTeX bloquée par la politique de sécurité du contenu** (parcours réel, console) : Vite l'avait écrite en `data:`. Vite n'écrit plus de police en `data:` ; la politique reste stricte.
+- **Débordement de 163 px à 320 px** : une grille sans colonnes explicites prenait la largeur de la formule. Toutes les grilles de la page sont en `minmax(0, 1fr)`.
+- **Décalages pendant le défilement**, trouvés par les parcours et corrigés à leur cause :
+  - le texte qui suit le compteur de jours bougeait quand le jour gagnait un chiffre : largeur fixe ;
+  - une étape de l'ordre grandissait en apparaissant : le contenu prend sa place dès le résultat, invisible jusqu'à son étape ;
+  - une valeur calée à droite qui change de longueur compte comme un décalage : valeurs calées à gauche dans une largeur fixe. Le test de la planète dit maintenant quel élément bouge.
+- **Erreur dans mon propre code** : les descriptions du contrat et l'étiquette de l'étape « Exécution » inversaient prix acheteur et prix vendeur. Le glossaire a raison (bid = prix acheteur, celui auquel on vend). Corrigé.
+- **Erreur dans un document existant** : `docs/formules.md`, fiche F-PRF-02, contenait deux tabulations à la place de `\t` dans `\text` (formule cassée à l'affichage). Corrigé.
+- **Essayé puis retiré** : charger à la demande le cadre de l'application connectée. Aucun gain mesuré, et les tests des écrans connectés plus lents (ADR-015 D8).
+
+### En cours
+
+- C : libellé de séance avec bulle d'explication, carte « Que se passe-t-il sur les marchés ? » en pleine largeur avec plein écran, revue d'homogénéité de tous les écrans, captures avant et après (`docs/captures/design/avant-etape-bc/` prises).
+
+### Problèmes ouverts (B)
+
+- **Le conteneur web garde l'adresse du gateway** : après une reconstruction du gateway, Nginx relaie vers l'ancienne adresse (502) jusqu'à son redémarrage (constaté pendant les captures). À corriger : résolveur de Docker et adresse résolue à chaque requête.
+- **Tests de l'interface sous forte charge** : la machine à une charge de 14 à 80 (réglages système, Spotlight, conteneurs), un à trois tests au hasard dépassent l'attente d'une seconde. **Preuve que ce n'est pas une régression** : la même suite, lancée deux fois sur `dd95ad0` (dernier commit, arbre de travail séparé), échoue pareil (2 puis 1 échec, dont le test du bandeau). Tous passent avec 4 processus de test, et chacun seul ; un passage complet est vert (97 fichiers, 540 tests).
+  - **Corrigé à sa cause** : le premier test du bandeau échouait à presque chaque passage (sur `dd95ad0` aussi). Il payait dans son attente le premier chargement de l'écran du tableau de bord (chargé à la demande). Le fichier de test charge ce module d'avance, sans allonger aucune attente.
+- **Marge de Lighthouse mobile** : 88 à 92 selon l'essai, le plus bas au premier essai, à froid. Les cinq polices préchargées (ADR-013 D9) en sont la part principale ; elles restent tant que le décalage au chargement des pages publiques doit être nul.
+
+---
+
 ## 29/10/2026 — Feuille de route, étape 3 : données officielles et temps réel légaux, à 0 €
 
 Plan en six tranches : 3a courbes de taux officielles et obligations calculées sur elles ; 3b comptes des sociétés (SEC EDGAR) ; 3c matières premières et macroéconomie (EIA, Fed, Banque mondiale, Tunisie) ; 3d calendrier économique officiel avec compte à rebours ; 3e liens officiels par instrument et test des liens morts ; 3f plan de remplacement de Yahoo (ADR-010) et bandeau NFR-10. Recherche préalable : chaque source interrogée réellement avec l'agent `Floorlight/0.1`, conditions d'utilisation lues et citées. Aucun site qui refuse les robots n'a été contourné.

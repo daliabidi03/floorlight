@@ -38,6 +38,8 @@ public class SecurityConfiguration {
             "/api/v1/platform/info",
             // Glossaire : les pages publiques ont aussi leurs bulles « C'est quoi ? » (EXT-08)
             "/api/v1/glossary",
+            // Démonstrations de la page d'accueil : sans état, sans donnée de personne (ADR-015)
+            "/api/v1/public/**",
             // Poignée de main WebSocket : le jeton arrive ensuite dans la trame STOMP CONNECT,
             // vérifiée par StompAuthorizationInterceptor (ADR-002 D4)
             "/ws",

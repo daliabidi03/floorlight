@@ -1,0 +1,167 @@
+import { expect, type Page, test } from "@playwright/test";
+
+import { analyzeAccessibility } from "./accessibility";
+import { mockHome } from "./interface-home";
+import { THEME_VARIANTS, usePreferences } from "./preferences";
+import {
+  pageLongTasks,
+  renderingReport,
+  startMainThreadTrace,
+  startRenderingWatch,
+  stopMainThreadTrace,
+} from "./rendering";
+import { collectConsoleProblems, isAgainstRunningStack } from "./session";
+
+/**
+ * Page d'accueil signature (ADR-015) : le récit en chapitres, chaque démonstration alimentée par
+ * l'API (réelle avec E2E_BASE_URL), le clavier, la préférence « moins d'animations », et dans un
+ * vrai navigateur : aucun décalage ni tâche longue de plus de 50 ms de processeur pendant le
+ * défilement de toute la page, aucun débordement sur mobile, console propre.
+ */
+const CHAPTER_TITLES = [
+  "Le prix",
+  "L'ordre",
+  "Le risque",
+  "L'apprentissage",
+  "L'IA et l'explicabilité",
+  "Les banques sous stress et l'assurance",
+  "Sous le capot",
+];
+/** Pas de la molette : un visiteur pressé (chaque chapitre approche et charge), ou attentif. */
+const QUICK_WHEEL_PX = 600;
+const CAREFUL_WHEEL_PX = 240;
+const WHEEL_PAUSE_MS = 60;
+/** La page entière, chapitres chargés : plus longue à parcourir qu'un écran. */
+const WHOLE_PAGE_TIMEOUT_MS = 60_000;
+
+/** Fait défiler toute la page à la molette, comme un visiteur. */
+async function scrollThrough(page: Page, stepPx = QUICK_WHEEL_PX): Promise<void> {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let position = 0; position < height; position += stepPx) {
+    await page.mouse.wheel(0, stepPx);
+    await page.waitForTimeout(WHEEL_PAUSE_MS);
+  }
+}
+
+test.describe("page d'accueil signature", () => {
+  test.describe.configure({ timeout: WHOLE_PAGE_TIMEOUT_MS });
+
+  test.beforeEach(async ({ page }) => {
+    if (!isAgainstRunningStack) {
+      await mockHome(page);
+    }
+  });
+
+  test("raconte la salle de marché en sept chapitres, chacun avec sa démonstration réelle", async ({
+    page,
+  }) => {
+    const problems = collectConsoleProblems(page);
+    await page.goto("/");
+
+    await expect(page.getByRole("heading", { level: 1, name: "Floorlight" })).toBeVisible();
+    for (const title of CHAPTER_TITLES) {
+      await expect(page.getByRole("heading", { level: 2, name: title })).toBeAttached();
+    }
+    await scrollThrough(page);
+
+    const price = page.getByRole("region", { name: "Le prix" });
+    await expect(price.getByText(/% par an/).first()).toBeVisible();
+    const stages = page.getByRole("list", { name: "Étapes de l'ordre" });
+    await expect(stages.getByText(/exécuté à \d/)).toBeVisible({ timeout: 10_000 });
+    await expect(stages.getByText(/P&L latent/)).toBeVisible();
+    const risk = page.getByRole("region", { name: "Le risque" });
+    await expect(risk.getByText(/Feu (vert|orange|rouge) · score \d+ sur 100/)).toBeVisible();
+    const engine = page.getByRole("region", { name: "Sous le capot" });
+    await expect(engine.getByRole("list", { name: "État des services" })).toBeVisible();
+    await expect(
+      page.getByRole("region", { name: "Sources officielles" }).getByRole("link").first(),
+    ).toBeVisible();
+    expect(problems).toEqual([]);
+  });
+
+  for (const variant of THEME_VARIANTS) {
+    test(`WCAG 2.2 AA sur toute la page, chapitres chargés — thème ${variant.name}`, async ({
+      page,
+    }) => {
+      await usePreferences(page, variant);
+      await page.goto("/");
+      await scrollThrough(page);
+      await expect(
+        page.getByRole("list", { name: "Étapes de l'ordre" }).getByText(/P&L latent/),
+      ).toBeVisible({ timeout: 10_000 });
+
+      expect((await analyzeAccessibility(page)).violations).toEqual([]);
+    });
+  }
+
+  test("au clavier : le sommaire mène au chapitre, les curseurs et le bouton répondent", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page
+      .getByRole("navigation", { name: "Sommaire" })
+      .getByRole("link", { name: /Le risque/ })
+      .press("Enter");
+    await expect(page).toHaveURL(/#le-risque$/);
+    await expect(page.getByRole("heading", { level: 2, name: "Le risque" })).toBeInViewport();
+
+    const volatility = page.getByRole("slider", { name: "Volatilité annuelle" });
+    await volatility.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(volatility).toHaveAttribute("aria-valuetext", "21 %");
+
+    const quantity = page.getByRole("slider", { name: "Quantité à acheter" });
+    await quantity.focus();
+    await page.keyboard.press("End");
+    await expect(quantity).toHaveAttribute("aria-valuetext", "1000 actions");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Passer l'ordre" })).toBeFocused();
+  });
+
+  test("aucun décalage ni tâche longue pendant le défilement de toute la page", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: "Floorlight" })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await startRenderingWatch(page);
+    const trace = await startMainThreadTrace(page);
+
+    await scrollThrough(page, CAREFUL_WHEEL_PX);
+
+    const tasks = await stopMainThreadTrace(trace);
+    const report = await renderingReport(page);
+    expect(pageLongTasks(tasks), JSON.stringify(tasks)).toEqual([]);
+    expect(report.layoutShift, report.shiftedElements.join(" | ")).toBe(0);
+  });
+
+  test("défilement doux ; avec moins d'animations, ni défilement doux ni mouvement", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveClass(/lenis/);
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Floorlight" })).toBeVisible();
+    await expect(page.locator("html")).not.toHaveClass(/lenis/);
+    await page.getByRole("heading", { level: 2, name: "Le prix" }).scrollIntoViewIfNeeded();
+    // Les grands numéros ne glissent plus ; la trajectoire est entière dès son arrivée
+    const number = page.locator("#le-prix .chapter-number").locator("..");
+    await expect(number).toHaveCSS("transform", "none");
+    await expect(
+      page.getByRole("region", { name: "Le prix" }).getByText("Jour 120 sur 120", { exact: false }),
+    ).toBeVisible();
+  });
+
+  test("sur un petit mobile, la page tient dans la largeur de l'écran", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto("/");
+    await scrollThrough(page);
+
+    const overflow = await page.evaluate(
+      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+    );
+    expect(overflow).toBe(0);
+  });
+});

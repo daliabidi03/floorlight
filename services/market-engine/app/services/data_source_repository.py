@@ -37,6 +37,20 @@ class DataSourceRepository:
             rows = connection.execute(query, {"codes": wanted}).mappings().all()
         return [DataSource(**row) for row in rows]
 
+    def find_official(self) -> list[DataSource]:
+        """Les institutions publiques citées (ADR-015 D7), par nom."""
+        query = text(
+            """
+            SELECT code, name, kind, url, licence, retrieved_at
+            FROM data_sources
+            WHERE is_official
+            ORDER BY name
+            """
+        )
+        with self.engine.connect() as connection:
+            rows = connection.execute(query).mappings().all()
+        return [DataSource(**row) for row in rows]
+
     def mark_retrieved(self, code: str, retrieved_at: datetime) -> None:
         with self.engine.begin() as connection:
             connection.execute(

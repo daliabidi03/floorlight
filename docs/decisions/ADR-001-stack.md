@@ -130,6 +130,8 @@ Ajoutée le 29/10/2026 (feuille de route vers la Phase 5, étape 2, système de 
 
 Ajoutées le 29/10/2026 (étape 2, « La planète des marchés », EXT-11) : **d3-geo 3.1.1** et **topojson-client 3.1.0** (ISC ; projection Equal Earth, cercles et arcs de grand cercle), **world-atlas 2.0.2** (ISC ; terres de Natural Earth 1:110m, domaine public) ; types `@types/d3-geo` 3.1.0, `@types/topojson-client` 3.1.5, `@types/topojson-specification` 1.0.5, `@types/geojson` 7946.0.16. Chargées seulement avec la carte (import différé).
 
+Ajoutées le 29/10/2026 (étape B, page d'accueil signature, ADR-015 D7) : **lenis 1.3.27** (MIT ; version du 15/10/2026 ; défilement doux des pages publiques, coupé avec `prefers-reduced-motion`) et **katex 0.19.0** (MIT ; version du 01/10/2026 ; la 0.19.1 du 23/10/2026 a moins de deux semaines ; formules du GBM et de la VaR, chargées avec leur chapitre, feuille de style `katex-swap.min.css` : polices en `font-display: swap`). Three.js et GSAP sont écartés (ADR-015 D7).
+
 Pourquoi TypeScript **6.0.3** et pas 7.0 : TypeScript 7 (nouveau compilateur en Go) ne fournit pas encore l'API utilisée par typescript-eslint, qui n'accepte que TypeScript < 6.1.
 
 **Attribution TradingView** (licence Apache-2.0 de lightweight-charts) : on garde le logo TradingView affiché par défaut sur les graphiques de prix (`attributionLogo: true`) et on ajoute la mention de la NOTICE sur la page « À propos ».

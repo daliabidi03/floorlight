@@ -96,6 +96,13 @@ Vérifier tous les contrastes texte/fond au niveau WCAG AA dans les deux thèmes
 
 Échelle : 12 · 14 · 16 · 20 · 24 · 32 · 44 px. Aucune donnée en dessous de 14 px.
 
+Tailles d'affichage, **page d'accueil seulement** (ajoutées le 29/10/2026, ADR-015 D9), fluides (`clamp`) :
+- titre principal : 56 à 136 px ;
+- titres de chapitre : 36 à 72 px ;
+- numéros de chapitre : 72 à 160 px, en contour ambré, décoratifs.
+
+Mêmes polices, aucune nouvelle.
+
 ### Espacements, formes, grille
 
 - Base 4 px : 4 · 8 · 12 · 16 · 24 · 32 · 48 · 64.
@@ -118,6 +125,13 @@ Vérifier tous les contrastes texte/fond au niveau WCAG AA dans les deux thèmes
 9. **Badges de données** : « Simulé », « Synthétique », « Réel différé » sur tout graphique ou tableau concerné.
 10. **« La planète des marchés »** (pièce maîtresse, EXT-11, ajoutée le 29/10/2026) : au centre de la page d'accueil, et en version compacte en tête du tableau de bord. La Terre en projection Equal Earth (surfaces justes), terres de Natural Earth, graticule de 10° discret (la « grille de terminal ») ; la **nuit** avance avec le soleil, à la minute ; chaque **ville** d'une place de cotation s'**allume** d'une lueur ambrée (l'accent « signal ») à l'ouverture de sa place et s'éteint à sa clôture ; des **flux** discrets parcourent les arcs entre villes ouvertes. La forme dit l'état, pas seulement la couleur : pleine avec sa lueur (ouverte), anneau pointillé (pré-ouverture), creuse (fermée). La ville survolée, ou choisie au clavier dans la liste des villes, est détaillée à côté : chaque place, son heure locale, son état (badge sémantique habituel), son prochain changement dans l'heure de l'utilisateur, la variation du jour de son instrument repère (connectés seulement) et le lien vers ses instruments. Les marchés de gré à gré (Forex, emprunts d'État) n'ont pas de lieu : ils sont sous la carte. Alternative textuelle : le tableau des places. Le détail a la hauteur de la carte et défile : survoler ne déplace rien.
 11. **Touche « finance »** (ajoutée le 29/10/2026, étape 2d) : une **grille de terminal** (quadrillage de 24 px, à peine visible, qui s'efface vers le bas) en haut de chaque écran, derrière le contenu, et derrière l'en-tête du tableau de bord ; des **mèches de bougies** grises comme squelette d'un graphique de prix pendant son chargement (sans chiffre ni axe : une forme, pas une donnée) ; une **lueur ambrée** au survol du bouton principal et autour d'une place ouverte ; les **chiffres en chasse fixe** (IBM Plex Mono), qui ne tremblent pas quand un prix change. Montrées sur `/design`, section « Touche finance ».
+12. **Page d'accueil signature** (ajoutée le 29/10/2026, ADR-015) : « Comment fonctionne une salle de marché », un récit en chapitres numérotés (00 Ouverture à 07 Sous le capot, puis le pied de page). Chaque chapitre a :
+    - un grand numéro en contour ambré qui glisse en parallaxe ;
+    - un titre révélé par masque ;
+    - ce qu'il explique et sa ligne « À retenir » ;
+    - une démonstration alimentée par l'API réelle, dans un cadre qui porte son alternative textuelle (« En mots »).
+
+    Les démonstrations : la trajectoire du moteur dont les points arrivent un à un, avec sa formule (01) ; le chemin d'un ordre en quatre étapes (02) ; le feu de risque et la VaR recalculés quand on bouge les curseurs (03) ; le glossaire interrogeable (04) ; l'architecture où circule la cotation et le pouls mesuré par Prometheus (07). Les modules pas encore construits (05, 06) sont annoncés « à venir », sans aucun résultat. Ouverture : le nom, la question, l'inscription, un tableau « La salle, en ce moment » façon terminal, le sommaire, puis la planète qui prend toute sa place au défilement.
 
 ---
 
@@ -219,6 +233,9 @@ Un seul système de mouvement, réutilisé partout. **En cas de conflit, la lisi
 | `AnimatedNumber` | compteur : les chiffres défilent vers la nouvelle valeur ; la dernière image est la valeur exacte de l'API, seule lue par les lecteurs d'écran |
 | `PriceFlash` | flash d'un prix (élément signature 8) |
 | `ChartReveal` | un graphique se dessine de gauche à droite à son apparition, sa place réservée d'avance |
+| `MaskReveal` | page d'accueil : les mots d'un titre montent de derrière leur ligne, l'un après l'autre ; lus une seule fois par les lecteurs d'écran |
+| `Parallax` | page d'accueil : un élément glisse un peu moins vite que la page (quelques dizaines de pixels) |
+| `ScrollZoom` | page d'accueil : un élément passe de 92 % à 100 % de sa taille en montant jusqu'au milieu de l'écran |
 
 ### Règles
 
@@ -227,7 +244,9 @@ Un seul système de mouvement, réutilisé partout. **En cas de conflit, la lisi
 - **Graphiques** : ils se dessinent à l'apparition (`ChartReveal`) et suivent chaque nouvelle donnée en direct.
 - **Aucun saut de mise en page** : une animation ne change jamais la place d'un élément (transformations et opacité seulement) ; un squelette a la taille du contenu qu'il annonce.
 - **Aucune animation ne retarde une action** : un bouton répond au clic, une page change aussitôt ; 60 images par seconde visées (le compteur ne redessine pas React à chaque image).
-- **Moins d'animations** (`prefers-reduced-motion`) : plus aucun déplacement, reflet ni défilement ; les apparitions et les transitions deviennent un fondu de 120 ms.
+- **Défilement doux** (Lenis) sur la page d'accueil seulement : la molette glisse au lieu de sauter. Le clavier, la barre de défilement et les ancres restent ceux du navigateur, pour que le focus suive un lien du sommaire.
+- **Une valeur qui change ne déplace rien** : largeur fixe et texte calé à gauche (un texte aligné à droite qui change de longueur compte comme un décalage).
+- **Moins d'animations** (`prefers-reduced-motion`) : plus aucun déplacement, reflet ni défilement, ni défilement doux, parallaxe, zoom ou morphing ; les apparitions et les transitions deviennent un fondu de 120 ms.
 - **Vérifié par des tests** : tokens CSS et TypeScript identiques ; composants (valeur finale exacte, lecteurs d'écran, préférence réduite) ; dans un vrai navigateur, préférence réduite, transitions de vue, aucune tâche longue de plus de 50 ms ni aucun décalage de mise en page pendant les animations.
 
 ---

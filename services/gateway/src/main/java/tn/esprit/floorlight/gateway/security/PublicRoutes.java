@@ -13,7 +13,8 @@ final class PublicRoutes {
     /**
      * Authentification, santé des services, informations de la plateforme, glossaire (bulles des
      * pages publiques), places de cotation de la carte de la page d'accueil, sans aucun prix
-     * (EXT-11), et WebSocket (le jeton arrive dans la trame STOMP CONNECT, vérifiée par core-api,
+     * (EXT-11), démonstrations de la page d'accueil, sans état ni donnée de personne (ADR-015), et
+     * WebSocket (le jeton arrive dans la trame STOMP CONNECT, vérifiée par core-api,
      * ADR-002 D4).
      */
     static final String[] PATHS = {
@@ -21,6 +22,7 @@ final class PublicRoutes {
         "/api/v1/health",
         "/api/v1/platform/info",
         "/api/v1/glossary",
+        "/api/v1/public/**",
         "/api/v1/market/health",
         "/api/v1/market/public/**",
         "/api/v1/ai/health",

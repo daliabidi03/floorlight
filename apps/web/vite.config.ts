@@ -12,6 +12,13 @@ const GATEWAY_PROXY = {
   "/ws": { target: GATEWAY_URL, ws: true },
 };
 
+/**
+ * Une police n'est jamais écrite dans le CSS en data: : la politique de sécurité du contenu
+ * n'accepte que des polices servies par le site (font-src 'self'). Vite le ferait pour les fichiers
+ * de moins de 4 Ko, comme certaines polices de KaTeX (ADR-015 D7).
+ */
+const FONT_FILE = /\.(woff2?|ttf|otf)$/;
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   resolve: {
@@ -19,6 +26,9 @@ export default defineConfig({
   },
   server: { port: DEV_SERVER_PORT, strictPort: true, proxy: GATEWAY_PROXY },
   preview: { port: DEV_SERVER_PORT, strictPort: true, proxy: GATEWAY_PROXY },
+  build: {
+    assetsInlineLimit: (filePath) => (FONT_FILE.test(filePath) ? false : undefined),
+  },
   test: {
     environment: "jsdom",
     setupFiles: ["./src/test/setup.ts"],

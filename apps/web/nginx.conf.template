@@ -66,6 +66,12 @@ server {
         proxy_read_timeout 1h;
     }
 
+    # Fichiers de l'interface : la version compressée d'avance (.gz, Dockerfile) quand le navigateur
+    # l'accepte. Les réponses de l'API ne sont pas compressées : une réponse chiffrée et compressée
+    # qui reprend une saisie à côté d'un secret ouvrirait la voie à l'attaque BREACH.
+    gzip_static on;
+    gzip_vary on;
+
     # Fichiers versionnés (nom avec empreinte) : mis en cache un an
     location /assets/ {
         expires 1y;

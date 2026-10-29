@@ -7,6 +7,11 @@ import { fakeQuote, marketHandlers, quoteHandlers } from "@/test/fake-market";
 import { emitQuote } from "@/test/fake-realtime";
 import { renderAppAt } from "@/test/render";
 
+// L'écran du tableau de bord est chargé à la demande : sur une machine chargée, son premier
+// chargement dépassait à lui seul l'attente d'une seconde du premier test (vu aussi sur dd95ad0).
+// Le module est chargé d'avance : les tests portent sur le bandeau, pas sur le téléchargement.
+import "@/features/dashboard/components/DashboardPage";
+
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
 
 function platform() {

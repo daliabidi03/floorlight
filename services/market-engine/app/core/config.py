@@ -52,6 +52,8 @@ class Settings(BaseSettings):
     # Processus de fond (market-feed, news-feed) : fichier touché à chaque battement de cœur, dont
     # la vérification de santé de Docker lit la date sans lancer Python (ADR-004 §4 ter).
     heartbeat_file: Path | None = Field(default=None, alias="HEARTBEAT_FILE")
+    # Mesures du chapitre « Sous le capot » de la page d'accueil, lues dans Prometheus (ADR-015 D6)
+    prometheus_url: str = Field(default="http://prometheus:9090", alias="PROMETHEUS_URL")
     # `task data:download` : la SEC exige une adresse de contact dans l'en-tête de chaque requête
     # (« Fair Access », ADR-014). Celle de la personne qui installe Floorlight ; vide, les comptes
     # de la SEC ne sont pas téléchargés et l'instantané de la base reste en place.

@@ -113,6 +113,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-RSK-10 | Duration de Macaulay, duration modifiée, DV01 et choc de taux | RSK-02 | `bond_pricing.py::macaulay_duration`, `modified_duration` ; `risk_service.py::_bond_risk` | `test_bond_pricing.py::TestDuration`, `test_risk_integration.py::test_a_bond_shows_its_duration_and_rate_sensitivity` | ✅ |
 | F-RSK-11 | Feu de risque d'un ordre : parts avant et après, limites à deux seuils (avertissement, blocage), score 0-100 | RSK-01, RSK-03 | `core-api risk/domain/Composition.java#after`, `PreTradeEvaluation.java#evaluate`, `LimitLevels.java`, `LimitUsage.java` | `LimitLevelsTest`, `PreTradeEvaluationTest`, `RiskLimitsApiIntegrationTest` | ✅ |
 | F-RSK-12 | Score de diversification : positions, classes d'actifs, corrélations | RSK-03 | `market-engine domain/diversification.py` ; conseils `core-api risk/domain/DiversificationAdvice.java` | `test_diversification.py`, `DiversificationAdviceTest`, `test_risk_integration.py` | ✅ |
+| F-RSK-13 | VaR paramétrique d'une position et feu de risque de la démonstration publique | RSK-01, RSK-02 | `core-api risk/domain/RiskPreview.java` (feu : F-RSK-11) | `RiskPreviewTest`, `RiskPreviewApiIntegrationTest` | ✅ |
 
 ---
 
@@ -142,9 +143,9 @@ Modèles du mode Simulé (ADR-007 D5). Les tirages aléatoires sont des paramèt
   - $\Delta t = 1$, $Z = 0$ : $100 \cdot e^{0{,}05 - 0{,}02} = 100 \cdot e^{0{,}03} = $ **103,045 453**
   - $\Delta t = 1$, $Z = 1$ : $100 \cdot e^{0{,}03 + 0{,}2} = $ **125,860 000**
   - $\Delta t = 0{,}25$, $Z = -1$ : $100 \cdot e^{0{,}0075 - 0{,}1} = 100 \cdot e^{-0{,}0925} = $ **91,164 92**
-- **Implémentation :** `services/market-engine/app/domain/price_models.py::gbm_step`
-- **Test :** `tests/domain/test_price_models.py::TestGeometricBrownianMotion`
-- **Affichage :** prix en direct (badge « Simulé »).
+- **Implémentation :** `services/market-engine/app/domain/price_models.py::gbm_step` ; trajectoire de démonstration de la page d'accueil (ADR-015), avec la dérive et la volatilité du modèle de Coca-Cola, en base 100 : `app/services/public_demo_service.py::price_path`
+- **Test :** `tests/domain/test_price_models.py::TestGeometricBrownianMotion` ; `test_public_demo_integration.py::test_the_price_path_uses_the_drift_and_volatility_of_the_reference_model` (premier pas : graine 0, $Z = 0{,}12573022$, $\mu = 6\,\%$, $\sigma = 19\,\%$ : $100 \times \exp(0{,}00167132) = $ **100,1673**)
+- **Affichage :** prix en direct (badge « Simulé ») ; chapitre 01 « Le prix » de la page d'accueil.
 
 ### F-MKT-02 — Diffusion à sauts de Merton
 
@@ -646,8 +647,9 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
 - **Hypothèses et limites :** le P&L latent n'est pas réalisé : il bouge avec chaque cours ; les frais de la vente future ne sont pas déduits d'avance.
 - **Source :** définition usuelle du résultat latent (*unrealized P&L*).
 - **Exemple calculé à la main :** 10 actions achetées 100 USD sans frais ($C = 1\,000$), dernier cours 112 : $v = 1\,120$, $U = $ **+120 USD**, $u = 120 / 1\,000 = $ **+12 %**. En euros, 10 Apple achetées 909,09 EUR, dernier cours 121 USD avec 1 EUR = 1,10 USD : $v = 10 \times 121 / 1{,}10 = 1\,100{,}00$ EUR, $U = $ **+190,91 EUR**.
-- **Implémentation :** `core-api portfolio/application/PortfolioValuation.java#value` ; `PositionView.java#unrealizedPnlRatio`
-- **Test :** `PositionsApiIntegrationTest#anOpenPositionShowsItsLastPriceAndItsUnrealizedResultInPercent` ; `OrderApiIntegrationTest#theOpenPositionIsValuedAtTheLastPriceConverted`
+- **Démonstration de la page d'accueil** (chapitre 02 « L'ordre », ADR-015) : un achat dans un portefeuille de 100 000 USD sans position, tenu de la même façon (F-TRD-03, F-TRD-09, F-TRD-11). Exemple : 100 actions à 100 USD exécutées à 100,03 (fourchette 5 pb, impact, frais 10 pb) : base de coût 10 003 + 10,003 = 10 013,003 → **10 013,00** ; liquidités 100 000 − 10 013,00 = **89 987,00** ; valeur 100 × 100 = 10 000,00 ; P&L latent dès l'achat **−13,00 USD**, le coût de passage de l'ordre.
+- **Implémentation :** `core-api portfolio/application/PortfolioValuation.java#value` ; `PositionView.java#unrealizedPnlRatio` ; démonstration `market-engine app/services/public_demo_service.py::_portfolio_after`
+- **Test :** `PositionsApiIntegrationTest#anOpenPositionShowsItsLastPriceAndItsUnrealizedResultInPercent` ; `OrderApiIntegrationTest#theOpenPositionIsValuedAtTheLastPriceConverted` ; `test_public_demo_integration.py::test_the_demo_portfolio_is_kept_like_a_real_one`
 
 ### F-TRD-12 — Stop-loss, take-profit et stop suiveur : seuils et déclenchement
 
@@ -839,6 +841,20 @@ Indicateurs d'un portefeuille tel qu'il est aujourd'hui, calculés par market-en
 - **Implémentation :** `market-engine app/domain/diversification.py` ; `app/services/risk_service.py` ; conseils `core-api risk/domain/DiversificationAdvice.java`
 - **Test :** `test_diversification.py` (4 exemples ci-dessus), `test_risk_integration.py::test_positions_exposure_and_correlations` ; `DiversificationAdviceTest` (3) ; `RiskApiIntegrationTest` ; interface `RiskCard.test.tsx`
 
+### F-RSK-13 — VaR paramétrique d'une position et feu de risque de la démonstration publique
+
+- **Exigences :** RSK-01 (feu de risque, score 0-100), RSK-02 (VaR paramétrique) ; chapitre 03 « Le risque » de la page d'accueil (ADR-015).
+- **Définition :** un portefeuille de démonstration de capital $K = 100\,000$ USD, sans aucune position, achète $q$ actions au prix $P$, de volatilité annuelle $\sigma$. Valeur de la position $v = q \times P$, part $w = v / K$ ; volatilité d'une journée $\sigma_j = \sigma / \sqrt{252}$ ; rendement moyen supposé nul sur un jour :
+
+  $$ \text{VaR}_{95\,\%,\ 1\,\text{j}} = 1{,}644854 \times \sigma_j \times v \qquad \text{part de VaR} = \text{VaR} / K $$
+
+  Le feu et le score sont ceux de F-RSK-11, avec les limites de la plateforme (instrument 40 % / 60 %, classe d'actifs 80 %, VaR 3 % de la valeur) et la VaR ci-dessus à la place de la VaR historique. Une position plus grande que le capital est refusée (`POSITION_EXCEEDS_CAPITAL`).
+- **Hypothèses et limites :** loi normale (comme F-RSK-03), une seule position, sans frais : c'est une démonstration pédagogique, pas le contrôle d'un vrai portefeuille.
+- **Source :** méthode variance-covariance (RiskMetrics, J.P. Morgan, 1996) ; racine du temps pour passer de l'année au jour.
+- **Exemple calculé à la main :** 200 actions à 100 USD, $\sigma = 20\,\%$ : $v = 20\,000$, $\sigma_j = 0{,}20/15{,}874508 = 0{,}0125988$, VaR $= 1{,}644854 \times 0{,}0125988 \times 20\,000 = $ **414,46 USD** (0,4145 % du capital) ; part 20 % : $60 \times 0{,}20/0{,}40 = $ **30**, **vert**. 500 actions : 50 %, $60 + 40 \times 0{,}10/0{,}20 = $ **80**, **orange**, VaR **1 036,16**. 700 actions : 70 %, au-delà du blocage de 60 % : **rouge**. 200 actions avec $\sigma = 80\,\%$ : VaR **1 657,86**.
+- **Implémentation :** `core-api risk/domain/RiskPreview.java`, `risk/application/RiskPreviewService.java` ; route publique `POST /api/v1/public/risk-preview`
+- **Test :** `RiskPreviewTest` (4 exemples ci-dessus) ; `RiskPreviewApiIntegrationTest` (orange à 500, refus au-delà du capital, volatilité hors bornes)
+
 ## Performance du portefeuille (F-PRF)
 
 ### F-PRF-01 — Valeur du portefeuille chaque jour ouvré
@@ -861,7 +877,7 @@ Indicateurs d'un portefeuille tel qu'il est aujourd'hui, calculés par market-en
 - **Définition :** rendement simple $R = V_{\text{fin}} / V_{\text{début}} - 1$, où $V_{\text{fin}}$ est la dernière valeur et $V_{\text{début}}$ la dernière valeur connue au premier jour de la période : la veille (1 jour), 7 jours avant (1 semaine), le même jour 1, 3 ou 12 mois plus tôt (le dernier jour du mois s'il n'existe pas : 31/03 → 28/02). Pour une période plus longue que le portefeuille (et « depuis le début »), $V_{\text{début}}$ est sa **valeur à l'ouverture** : le capital initial, avant tout ordre (aussi après une réinitialisation). Le premier point de la courbe est déjà une fin de journée : pris comme départ, il effaçait les frais et l'écart des ordres du premier jour (erreur trouvée et corrigée le 29/10/2026). Un indice n'a pas de valeur d'ouverture : il part de son premier point.
 - **Hypothèses et limites :** aucun apport ni retrait d'argent après l'ouverture (seule la réinitialisation remet le capital, et l'historique repart d'elle) : le rendement simple suffit, sans pondération par les flux. Un portefeuille plus jeune que la période part de son premier jour, et l'écran le dit.
 - **Exemple calculé à la main :** ouvert le 19/10 avec 10 000, 10 000 le 19/10, 10 170 le 22, 10 290 le 23 : 1 jour, 10 290 / 10 170 − 1 = **+1,1799 %** ; depuis le début, 10 290 / 10 000 − 1 = **+2,9 %** ; 1 mois : portefeuille plus jeune, **+2,9 %** depuis le 19/10. Premier jour : ouvert avec 10 000, 9 997,45 en fin de journée (frais et écart d'un achat) : depuis l'ouverture, 9 997,45 / 10 000 − 1 = **−0,0255 %**, et non 0.
-- **Variation en valeur** (ajoutée le 29/10/2026 pour le « P&L du jour » du tableau de bord, UI-02) : $\Delta V = V_{	ext{fin}} - V_{	ext{début}}$, dans la devise du portefeuille, chacune arrondie d'abord aux décimales de la devise (au plus proche pair) comme les points de la courbe : l'écran montre une différence qui tombe juste avec les valeurs qu'il affiche. Sur 1 jour, c'est la variation depuis la clôture de la veille : un achat du jour ne la fait pas bouger (les liquidités baissent d'autant), ses frais et l'écart au cours, si. Exemple : 10 000,00 puis 10 290,125 → 10 290,12 − 10 000,00 = **290,12**.
+- **Variation en valeur** (ajoutée le 29/10/2026 pour le « P&L du jour » du tableau de bord, UI-02) : $\Delta V = V_{\text{fin}} - V_{\text{début}}$, dans la devise du portefeuille, chacune arrondie d'abord aux décimales de la devise (au plus proche pair) comme les points de la courbe : l'écran montre une différence qui tombe juste avec les valeurs qu'il affiche. Sur 1 jour, c'est la variation depuis la clôture de la veille : un achat du jour ne la fait pas bouger (les liquidités baissent d'autant), ses frais et l'écart au cours, si. Exemple : 10 000,00 puis 10 290,125 → 10 290,12 − 10 000,00 = **290,12**.
 - **Implémentation :** `market-engine app/domain/portfolio_performance.py` (`period_return`, `period_start_day`) ; variation en valeur : `core-api PerformanceContracts` (`valueChange`).
 - **Test :** `test_portfolio_performance.py` (dont `test_a_period_older_than_the_portfolio_starts_from_its_value_at_opening`) ; `test_risk_integration.py::TestPerformance` ; `performance-curve.test.ts` ; `PerformanceApiIntegrationTest` (`valueChange`, valeur d'ouverture envoyée).
 

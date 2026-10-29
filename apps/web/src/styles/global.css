@@ -337,3 +337,25 @@
 @utility animate-ticker {
   animation: ticker-scroll var(--ticker-duration, 60s) linear infinite;
 }
+
+/*
+ * Page d'accueil signature (ADR-015) : grands numéros de chapitre en contour ambré (décor, masqué
+ * aux lecteurs d'écran), et flux de données qui parcourent le schéma de l'architecture. Immobiles
+ * avec moins d'animations (règle globale ci-dessus).
+ */
+@utility chapter-number {
+  color: transparent;
+  -webkit-text-stroke: 1.5px color-mix(in oklab, var(--accent) 60%, transparent);
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes architecture-flow {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+
+@utility animate-architecture-flow {
+  stroke-dasharray: 4 8;
+  animation: architecture-flow 1.2s linear infinite;
+}

@@ -1,5 +1,6 @@
 package tn.esprit.floorlight.market.application;
 
+import io.micrometer.core.instrument.Counter;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.micrometer.core.instrument.Timer;
 import java.time.Clock;
@@ -26,7 +27,8 @@ import tn.esprit.floorlight.market.domain.QuoteThrottle;
  * puis part vers les navigateurs, au plus 4 fois par seconde et par symbole.
  *
  * <p>La mesure {@code floorlight.quotes.delivery} donne le délai entre la génération du prix et son
- * envoi au navigateur (NFR-01 : moins d'1 seconde jusqu'à l'affichage).
+ * envoi au navigateur (NFR-01 : moins d'1 seconde jusqu'à l'affichage) ; {@code
+ * floorlight.quotes.received} compte les cotations reçues et retenues (page d'accueil, ADR-015).
  */
 @Component
 class QuoteRelay {
@@ -42,6 +44,7 @@ class QuoteRelay {
     private final ApplicationEventPublisher events;
     private final QuoteThrottle throttle = new QuoteThrottle(MINIMUM_INTERVAL);
     private final Timer deliveryDelay;
+    private final Counter received;
 
     QuoteRelay(
             QuoteCache cache,
@@ -60,6 +63,9 @@ class QuoteRelay {
         this.deliveryDelay = Timer.builder("floorlight.quotes.delivery")
                 .description("Délai entre la génération d'un prix et son envoi au navigateur")
                 .publishPercentileHistogram()
+                .register(meterRegistry);
+        this.received = Counter.builder("floorlight.quotes.received")
+                .description("Cotations reçues de market-engine et retenues (plus récentes que le cache)")
                 .register(meterRegistry);
     }
 
@@ -81,6 +87,7 @@ class QuoteRelay {
         if (!cache.update(quote)) {
             return;
         }
+        received.increment();
         events.publishEvent(new PriceChanged(quote.symbol(), quote.price(), quote.quotedAt()));
         switch (throttle.offer(quote, clock.instant())) {
             case QuoteThrottle.Decision.SendNow sendNow -> send(sendNow.quote());

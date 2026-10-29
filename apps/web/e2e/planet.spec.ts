@@ -87,7 +87,8 @@ test.describe("la planète des marchés", () => {
     ).toBeVisible();
     await page.waitForTimeout(500);
 
-    expect((await renderingReport(page)).layoutShift).toBe(0);
+    const report = await renderingReport(page);
+    expect(report.layoutShift, report.shiftedElements.join(" | ")).toBe(0);
   });
 
   test("aucun décalage de mise en page ni tâche longue pendant les animations de la carte", async ({

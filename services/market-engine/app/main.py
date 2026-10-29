@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
 
+import httpx2
 from fastapi import FastAPI
 
 from app.api.openapi_contract import install_exact_openapi
@@ -13,6 +14,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import SqlAlchemyDatabaseProbe, create_database_engine
 from app.core.redis_client import create_redis
 from app.core.security import build_access_token_verifier
+from app.services.platform_pulse import PlatformPulseReader
 from floorlight_auth import install_authentication
 from floorlight_observability import instrument_app
 
@@ -29,7 +31,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.database_engine = engine
     app.state.database_probe = SqlAlchemyDatabaseProbe(engine)
     app.state.redis = create_redis(settings)
+    # Un seul lecteur du pouls de la plateforme : sa réponse est gardée quelques secondes
+    pulse_client = httpx2.Client()
+    app.state.platform_pulse = PlatformPulseReader(pulse_client, settings.prometheus_url)
     yield
+    pulse_client.close()
     app.state.redis.close()
     engine.dispose()
 

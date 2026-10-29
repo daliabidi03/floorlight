@@ -36,6 +36,8 @@ from app.services.news_service import NewsService
 from app.services.official_curve_repository import OfficialCurveRepository
 from app.services.official_report_repository import OfficialReportRepository
 from app.services.performance_service import PerformanceService
+from app.services.platform_pulse import PlatformPulseReader
+from app.services.public_demo_service import PublicDemoService
 from app.services.reference_repository import ReferenceRepository
 from app.services.risk_history import RiskHistoryLoader
 from app.services.risk_service import RiskService
@@ -124,6 +126,27 @@ def get_indicator_service(
 
 def get_macro_service(engine: Annotated[Engine, Depends(get_database_engine)]) -> MacroService:
     return MacroService(MacroRepository(engine), DataSourceRepository(engine))
+
+
+def get_public_demo_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> PublicDemoService:
+    return PublicDemoService(
+        CatalogueRepository(engine),
+        SimulationRepository(engine),
+        ExecutionParametersService(engine),
+    )
+
+
+def get_data_source_repository(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> DataSourceRepository:
+    return DataSourceRepository(engine)
+
+
+def get_platform_pulse(request: Request) -> PlatformPulseReader:
+    reader: PlatformPulseReader = request.app.state.platform_pulse
+    return reader
 
 
 def get_economic_calendar_service(
@@ -230,6 +253,9 @@ MarketClock = Annotated[Callable[[], datetime], Depends(get_market_clock)]
 Indicators = Annotated[IndicatorService, Depends(get_indicator_service)]
 Macro = Annotated[MacroService, Depends(get_macro_service)]
 EconomicCalendar = Annotated[EconomicCalendarService, Depends(get_economic_calendar_service)]
+PublicDemo = Annotated[PublicDemoService, Depends(get_public_demo_service)]
+PlatformPulse = Annotated[PlatformPulseReader, Depends(get_platform_pulse)]
+DataSources = Annotated[DataSourceRepository, Depends(get_data_source_repository)]
 Fundamentals = Annotated[FundamentalsService, Depends(get_fundamentals_service)]
 News = Annotated[NewsService, Depends(get_news_service)]
 NewsFeedAdmin = Annotated[NewsFeedAdminService, Depends(get_news_feed_admin_service)]

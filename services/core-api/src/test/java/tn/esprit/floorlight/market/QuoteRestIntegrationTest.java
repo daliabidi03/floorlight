@@ -3,6 +3,7 @@ package tn.esprit.floorlight.market;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.awaitility.Awaitility.await;
 
+import io.micrometer.core.instrument.MeterRegistry;
 import java.time.Duration;
 import java.util.Set;
 import java.util.UUID;
@@ -33,6 +34,9 @@ class QuoteRestIntegrationTest {
     private StringRedisTemplate redis;
 
     @Autowired
+    private MeterRegistry meterRegistry;
+
+    @Autowired
     private AccessTokenIssuer tokens;
 
     private String bearer(String... permissions) {
@@ -61,6 +65,7 @@ class QuoteRestIntegrationTest {
 
     @Test
     void anOlderQuoteNeverReplacesANewerOne() {
+        double receivedBefore = receivedQuotes();
         redis.convertAndSend("market.ticks.IBM", QUOTE_MESSAGE.formatted("IBM", 20, 5));
         await().atMost(Duration.ofSeconds(5))
                 .untilAsserted(() -> assertThat(mockMvc.get()
@@ -77,6 +82,14 @@ class QuoteRestIntegrationTest {
                 .bodyJson()
                 .extractingPath("$.sequence")
                 .isEqualTo(20);
+        // Compteur des cotations retenues (page d'accueil, ADR-015) : la plus ancienne n'y entre pas
+        await().atMost(Duration.ofSeconds(2))
+                .untilAsserted(
+                        () -> assertThat(receivedQuotes() - receivedBefore).isEqualTo(1.0));
+    }
+
+    private double receivedQuotes() {
+        return meterRegistry.counter("floorlight.quotes.received").count();
     }
 
     @Test

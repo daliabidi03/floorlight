@@ -9,6 +9,10 @@ RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
 COPY . .
 # « prebuild » génère le client TypeScript depuis les contrats OpenAPI de ./openapi
 RUN npm run build
+# Fichiers texte compressés d'avance (gzip -9) : Nginx sert la version .gz aux navigateurs qui
+# l'acceptent (gzip_static), sans compresser à chaque requête. Les polices woff2 le sont déjà.
+RUN find dist -type f \( -name '*.js' -o -name '*.css' -o -name '*.html' -o -name '*.svg' \
+    -o -name '*.json' -o -name '*.woff' -o -name '*.ttf' \) -exec gzip -9 -k {} +
 
 # --- Étape 2 : servir les fichiers ----------------------------------------------
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine

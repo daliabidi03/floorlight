@@ -15,7 +15,14 @@ from app.core.config import API_PREFIX
 HEALTH_PATH = f"{API_PREFIX}/health"
 # Carte de la page d'accueil (EXT-11) : faits publics, sans aucun prix
 PUBLIC_PLACES_PATH = f"{API_PREFIX}/public/places"
-PUBLIC_PATHS = {HEALTH_PATH, PUBLIC_PLACES_PATH}
+# Démonstrations de la page d'accueil (ADR-015) : sans état ni cours de fournisseur
+PUBLIC_DEMO_PATHS = {
+    f"{API_PREFIX}/public/demo/price-path",
+    f"{API_PREFIX}/public/demo/execution",
+    f"{API_PREFIX}/public/pulse",
+    f"{API_PREFIX}/public/sources",
+}
+PUBLIC_PATHS = {HEALTH_PATH, PUBLIC_PLACES_PATH, *PUBLIC_DEMO_PATHS}
 # `{symbol}`, `{job_id}`… : remplacés par une valeur quelconque, la requête doit échouer avant.
 PATH_PARAMETER = re.compile(r"\{[^}]+\}")
 

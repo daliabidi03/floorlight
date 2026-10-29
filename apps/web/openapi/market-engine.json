@@ -58,6 +58,134 @@
         }
       }
     },
+    "/api/v1/market/public/demo/price-path": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Trajectoire GBM en base 100, avec la dérive et la volatilité d'un modèle du moteur",
+        "operationId": "getDemoPricePath",
+        "parameters": [
+          {
+            "name": "steps",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 10,
+              "description": "Journées simulées",
+              "default": 120,
+              "title": "Steps"
+            },
+            "description": "Journées simulées"
+          },
+          {
+            "name": "seed",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2147483647,
+              "minimum": 0,
+              "description": "Graine du hasard",
+              "default": 0,
+              "title": "Seed"
+            },
+            "description": "Graine du hasard"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricePathResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/market/public/demo/execution": {
+      "post": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Achat au marché de l'action de démonstration, par le modèle d'exécution unique",
+        "operationId": "executeDemoOrder",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DemoOrderRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DemoExecutionResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/market/public/pulse": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Pouls de la plateforme : cotations par seconde, délais, services en ligne",
+        "operationId": "getPlatformPulse",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformPulseResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/market/public/sources": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Institutions publiques dont Floorlight cite les données, avec leur licence",
+        "operationId": "listOfficialSources",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OfficialSourceResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Listofficialsources"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/market/access": {
       "get": {
         "tags": [
@@ -7307,6 +7435,221 @@
         ],
         "title": "DataSourceUpdate"
       },
+      "DemoExecutionResponse": {
+        "properties": {
+          "side": {
+            "$ref": "#/components/schemas/OrderSide",
+            "description": "Toujours un achat : le portefeuille part sans position"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "FILLED, PARTIALLY_FILLED",
+            "examples": [
+              "FILLED"
+            ]
+          },
+          "requestedQuantity": {
+            "type": "string",
+            "title": "Requestedquantity"
+          },
+          "filledQuantity": {
+            "type": "string",
+            "title": "Filledquantity"
+          },
+          "lastPrice": {
+            "type": "string",
+            "title": "Lastprice",
+            "description": "Dernier prix, milieu de la fourchette"
+          },
+          "bid": {
+            "type": "string",
+            "title": "Bid",
+            "description": "Prix vendeur : on vend à ce prix"
+          },
+          "ask": {
+            "type": "string",
+            "title": "Ask",
+            "description": "Prix acheteur : on achète à ce prix, avant l'impact"
+          },
+          "executedPrice": {
+            "type": "string",
+            "title": "Executedprice"
+          },
+          "notional": {
+            "type": "string",
+            "title": "Notional",
+            "description": "Quantité exécutée fois prix d'exécution"
+          },
+          "spreadCost": {
+            "type": "string",
+            "title": "Spreadcost",
+            "description": "Coût de la demi-fourchette"
+          },
+          "impactCost": {
+            "type": "string",
+            "title": "Impactcost",
+            "description": "Coût de l'impact de la taille de l'ordre (slippage)"
+          },
+          "commission": {
+            "type": "string",
+            "title": "Commission",
+            "description": "Frais de courtage"
+          },
+          "totalCost": {
+            "type": "string",
+            "title": "Totalcost",
+            "description": "Débité des liquidités : montant et frais"
+          },
+          "spreadBps": {
+            "type": "string",
+            "title": "Spreadbps",
+            "description": "Fourchette complète, en points de base"
+          },
+          "commissionBps": {
+            "type": "string",
+            "title": "Commissionbps",
+            "description": "Frais, en points de base du montant"
+          },
+          "parametersVersion": {
+            "type": "integer",
+            "title": "Parametersversion",
+            "description": "Version des paramètres d'exécution appliqués"
+          },
+          "modelVersion": {
+            "type": "string",
+            "title": "Modelversion"
+          },
+          "portfolio": {
+            "$ref": "#/components/schemas/DemoPortfolioResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "side",
+          "status",
+          "requestedQuantity",
+          "filledQuantity",
+          "lastPrice",
+          "bid",
+          "ask",
+          "executedPrice",
+          "notional",
+          "spreadCost",
+          "impactCost",
+          "commission",
+          "totalCost",
+          "spreadBps",
+          "commissionBps",
+          "parametersVersion",
+          "modelVersion",
+          "portfolio"
+        ],
+        "title": "DemoExecutionResponse"
+      },
+      "DemoOrderRequest": {
+        "properties": {
+          "quantity": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Quantity",
+            "examples": [
+              "100"
+            ]
+          },
+          "price": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Price",
+            "description": "Dernier prix (milieu de fourchette)",
+            "examples": [
+              "100"
+            ]
+          },
+          "cash": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 1000000000.0,
+                "exclusiveMinimum": 0.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Cash",
+            "description": "Liquidités de départ, en USD : le capital de démonstration de core-api",
+            "examples": [
+              "100000"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "quantity",
+          "price",
+          "cash"
+        ],
+        "title": "DemoOrderRequest"
+      },
+      "DemoPortfolioResponse": {
+        "properties": {
+          "cashBefore": {
+            "type": "string",
+            "title": "Cashbefore"
+          },
+          "cashAfter": {
+            "type": "string",
+            "title": "Cashafter",
+            "description": "Liquidités moins le montant et les frais"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "costBasis": {
+            "type": "string",
+            "title": "Costbasis",
+            "description": "Base de coût : montant et frais d'achat"
+          },
+          "positionValue": {
+            "type": "string",
+            "title": "Positionvalue",
+            "description": "Valeur de la position au dernier prix"
+          },
+          "unrealizedPnl": {
+            "type": "string",
+            "title": "Unrealizedpnl",
+            "description": "P&L latent : valeur moins base de coût"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cashBefore",
+          "cashAfter",
+          "quantity",
+          "costBasis",
+          "positionValue",
+          "unrealizedPnl"
+        ],
+        "title": "DemoPortfolioResponse"
+      },
       "DividendBasis": {
         "type": "string",
         "enum": [
@@ -10405,6 +10748,66 @@
         ],
         "title": "OfficialReportResponse"
       },
+      "OfficialSourceResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "ECB_YIELD_CURVE"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence"
+          },
+          "retrievedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrievedat",
+            "description": "Dernière récupération, en UTC"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "url",
+          "licence",
+          "retrievedAt"
+        ],
+        "title": "OfficialSourceResponse"
+      },
+      "OrderSide": {
+        "type": "string",
+        "enum": [
+          "BUY",
+          "SELL"
+        ],
+        "title": "OrderSide"
+      },
       "OtherCalendarResponse": {
         "properties": {
           "zone": {
@@ -10516,6 +10919,146 @@
           "version"
         ],
         "title": "ParametersUpdate"
+      },
+      "PlatformPulseResponse": {
+        "properties": {
+          "quotesPerSecond": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quotespersecond",
+            "description": "Cotations reçues par core-api, par seconde, sur la dernière minute"
+          },
+          "quoteDeliveryP95Ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quotedeliveryp95Ms",
+            "description": "Délai de livraison d'une cotation au navigateur, 95e centile sur 5 minutes"
+          },
+          "apiP95Ms": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Apip95Ms",
+            "description": "Temps de réponse de l'API au gateway, 95e centile sur 5 minutes"
+          },
+          "services": {
+            "items": {
+              "$ref": "#/components/schemas/ServiceStateResponse"
+            },
+            "type": "array",
+            "title": "Services"
+          },
+          "measuredAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Measuredat"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "D'où viennent les mesures",
+            "examples": [
+              "Prometheus"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "quotesPerSecond",
+          "quoteDeliveryP95Ms",
+          "apiP95Ms",
+          "services",
+          "measuredAt",
+          "source"
+        ],
+        "title": "PlatformPulseResponse"
+      },
+      "PricePathResponse": {
+        "properties": {
+          "model": {
+            "type": "string",
+            "title": "Model",
+            "description": "Modèle : GBM (mouvement brownien géométrique)",
+            "examples": [
+              "GBM"
+            ]
+          },
+          "referenceSymbol": {
+            "type": "string",
+            "title": "Referencesymbol",
+            "description": "Instrument dont le modèle fournit la dérive et la volatilité (pas le cours)",
+            "examples": [
+              "KO"
+            ]
+          },
+          "referenceName": {
+            "type": "string",
+            "title": "Referencename",
+            "examples": [
+              "Coca-Cola"
+            ]
+          },
+          "drift": {
+            "type": "number",
+            "title": "Drift",
+            "description": "Dérive annuelle (mu)",
+            "examples": [
+              0.06
+            ]
+          },
+          "volatility": {
+            "type": "number",
+            "title": "Volatility",
+            "description": "Volatilité annuelle (sigma)",
+            "examples": [
+              0.19
+            ]
+          },
+          "stepDays": {
+            "type": "integer",
+            "title": "Stepdays",
+            "description": "Durée d'un pas, en journées de bourse",
+            "examples": [
+              1
+            ]
+          },
+          "prices": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Prices",
+            "description": "Prix simulés, en base 100 : le premier vaut 100"
+          }
+        },
+        "type": "object",
+        "required": [
+          "model",
+          "referenceSymbol",
+          "referenceName",
+          "drift",
+          "volatility",
+          "stepDays",
+          "prices"
+        ],
+        "title": "PricePathResponse"
       },
       "PriceUsedResponse": {
         "properties": {
@@ -10953,6 +11496,27 @@
           "name"
         ],
         "title": "RssSourceResponse"
+      },
+      "ServiceStateResponse": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "core-api"
+            ]
+          },
+          "isUp": {
+            "type": "boolean",
+            "title": "Isup"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "isUp"
+        ],
+        "title": "ServiceStateResponse"
       },
       "SessionState": {
         "type": "string",

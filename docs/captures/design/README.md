@@ -1,4 +1,4 @@
-# Captures du design — avant et après la refonte visuelle (feuille de route, étape 2)
+# Captures du design — avant et après chaque refonte visuelle (feuille de route, étapes 2, B et C)
 
 Prises par le parcours `apps/web/e2e/design-captures.spec.ts`, lancé à la demande sur la plateforme démarrée, places ouvertes 24 h/24 (`MARKET_SESSION_HOURS=ignored`, comme en CI) :
 
@@ -12,5 +12,6 @@ Chaque écran clé, en thème sombre et en thème clair, à 1 280 × 800 px (JPE
 |---|---|---|
 | `avant/` | 29/10/2026 | fin de l'étape 1, avant le système de mouvement et la refonte du tableau de bord |
 | `apres/` | 29/10/2026 | fin de l'étape 2 : système de mouvement, planète des marchés, tableau de bord vitrine, touche « finance », chargement sans décalage |
+| `avant-etape-bc/` | 29/10/2026 | fin de l'étape 3 (données officielles), avant la page d'accueil signature (B, ADR-015) et la revue d'homogénéité (C) |
 
 Les prix sont ceux de la plateforme au moment de la capture (Réel différé, ou simulés et signalés comme tels) : ce ne sont pas des données de référence.

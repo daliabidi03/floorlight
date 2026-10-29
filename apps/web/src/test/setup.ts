@@ -45,6 +45,57 @@ class NoResizeObserver {
 }
 Object.defineProperty(window, "ResizeObserver", { writable: true, value: NoResizeObserver });
 
+// jsdom ne fournit pas IntersectionObserver, qui dit à Motion et à la page d'accueil ce qui est à
+// l'écran. Chaque élément observé y est annoncé entièrement visible : la page est lue comme si on
+// la faisait défiler jusqu'au bout.
+class VisibleIntersectionObserver implements IntersectionObserver {
+  readonly root = null;
+  readonly rootMargin = "0px";
+  readonly scrollMargin = "0px";
+  readonly thresholds = [0];
+  readonly #callback: IntersectionObserverCallback;
+
+  constructor(callback: IntersectionObserverCallback) {
+    this.#callback = callback;
+  }
+
+  observe(target: Element) {
+    const bounds = target.getBoundingClientRect();
+    queueMicrotask(() => {
+      this.#callback(
+        [
+          {
+            target,
+            isIntersecting: true,
+            intersectionRatio: 1,
+            boundingClientRect: bounds,
+            intersectionRect: bounds,
+            rootBounds: null,
+            time: performance.now(),
+          },
+        ],
+        this,
+      );
+    });
+  }
+
+  unobserve() {
+    // Rien à oublier : aucun élément n'est suivi dans le temps
+  }
+
+  disconnect() {
+    // Idem : les annonces sont faites une fois, à l'observation
+  }
+
+  takeRecords(): IntersectionObserverEntry[] {
+    return [];
+  }
+}
+Object.defineProperty(window, "IntersectionObserver", {
+  writable: true,
+  value: VisibleIntersectionObserver,
+});
+
 afterEach(() => {
   cleanup();
   localStorage.clear();
