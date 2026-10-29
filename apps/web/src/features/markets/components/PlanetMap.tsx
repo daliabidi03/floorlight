@@ -1,4 +1,4 @@
-import type { PointerEvent } from "react";
+import { memo, type PointerEvent } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
 
@@ -75,7 +75,7 @@ function HubMark({ hub, isSelected }: { hub: PlaceHub; isSelected: boolean }) {
  * villes ouvertes. Le pointeur désigne la ville la plus proche ; au clavier, la liste des villes
  * (à côté) fait de même. Le dessin est résumé pour les lecteurs d'écran.
  */
-export function PlanetMap({
+export const PlanetMap = memo(function PlanetMap({
   hubs,
   now,
   selectedCity,
@@ -128,7 +128,7 @@ export function PlanetMap({
       {selected !== null && !isCompact && <SelectedLabel hub={selected} />}
     </svg>
   );
-}
+});
 
 /** Nom de la ville désignée, à côté de son point, lisible sur les terres comme sur la nuit. */
 function SelectedLabel({ hub }: { hub: PlaceHub }) {

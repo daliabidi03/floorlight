@@ -1,26 +1,25 @@
+import { memo } from "react";
 import { Link } from "react-router";
 
 import type { DataSource, InstrumentSummary } from "@/shared/lib/api/generated/market-engine";
 
-import { useLiveQuote } from "../hooks/useLiveQuotes";
+import type { LiveQuote } from "../api/quote-store";
 import { LivePrice } from "./LivePrice";
 import { PriceChange } from "./PriceChange";
 import { QuoteSourceMark } from "./QuoteSourceMark";
 
-/** Un instrument du bandeau : ne se redessine que pour sa propre cotation. */
-export function TickerItem({
+/** Un instrument du bandeau : mémorisé, il ne se redessine que pour sa propre cotation. */
+export const TickerItem = memo(function TickerItem({
   instrument,
+  live,
   isRepeat,
   platformSource,
 }: {
   instrument: InstrumentSummary;
+  live: LiveQuote;
   isRepeat: boolean;
   platformSource: DataSource | undefined;
 }) {
-  const live = useLiveQuote(instrument.symbol);
-  if (live === undefined) {
-    return null;
-  }
   return (
     <li>
       <Link
@@ -34,4 +33,4 @@ export function TickerItem({
       </Link>
     </li>
   );
-}
+});

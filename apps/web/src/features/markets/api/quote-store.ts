@@ -40,19 +40,23 @@ function moveBetween(previous: QuoteResponse | undefined, next: QuoteResponse): 
   return difference > 0 ? "up" : difference < 0 ? "down" : "unchanged";
 }
 
-/** Les cotations connues, mises à jour par celles reçues qui sont plus récentes. */
+/**
+ * Les cotations connues, mises à jour par celles reçues qui sont plus récentes : une seule copie
+ * de la table par lot (et aucune si rien n'est plus récent), pas une par cotation.
+ */
 function withNewer(
   quotes: Record<string, LiveQuote>,
   received: QuoteResponse[],
 ): Record<string, LiveQuote> {
-  let updated = quotes;
+  let updated: Record<string, LiveQuote> | null = null;
   for (const quote of received) {
-    const known = updated[quote.symbol]?.quote;
+    const known = (updated ?? quotes)[quote.symbol]?.quote;
     if (known === undefined || isNewer(quote, known)) {
-      updated = { ...updated, [quote.symbol]: { quote, move: moveBetween(known, quote) } };
+      updated ??= { ...quotes };
+      updated[quote.symbol] = { quote, move: moveBetween(known, quote) };
     }
   }
-  return updated;
+  return updated ?? quotes;
 }
 
 /** Dernière cotation reçue de chaque instrument (photo REST, puis WebSocket). */

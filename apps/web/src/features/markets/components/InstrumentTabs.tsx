@@ -1,3 +1,5 @@
+import { useDeferredValue, useMemo } from "react";
+
 import type {
   InstrumentSummary,
   MarketResponse,
@@ -22,7 +24,8 @@ interface InstrumentTabsProps {
 /**
  * Onglets des classes d'actifs, avec les cotations en direct. Seul ce composant suit les
  * cotations : le reste de la page Marchés (actualités, macroéconomie) ne se redessine pas à
- * chaque cotation (NFR-01).
+ * chaque cotation (NFR-01). Le tableau, mémorisé, reçoit les cotations différées
+ * (useDeferredValue) : React le redessine en tranches de quelques millisecondes, sans tâche longue.
  */
 export function InstrumentTabs({
   instruments,
@@ -31,6 +34,16 @@ export function InstrumentTabs({
   feedStatus,
 }: InstrumentTabsProps) {
   const { quotes } = useLiveQuotes(catalogueSymbols);
+  const deferredQuotes = useDeferredValue(quotes);
+  // Mêmes listes d'un rendu à l'autre : le tableau mémorisé ne se redessine que pour ses cotations
+  const byClass = useMemo(
+    () =>
+      ASSET_CLASSES.map((assetClass) => ({
+        assetClass,
+        instruments: instruments.filter((instrument) => instrument.assetClass === assetClass),
+      })),
+    [instruments],
+  );
   return (
     <Tabs
       label="Classes d'actifs"
@@ -43,13 +56,12 @@ export function InstrumentTabs({
               caption="Tous les instruments"
               instruments={instruments}
               marketsByCode={marketsByCode}
-              quotes={quotes}
+              quotes={deferredQuotes}
               feedStatus={feedStatus}
             />
           ),
         },
-        ...ASSET_CLASSES.map((assetClass) => {
-          const ofClass = instruments.filter((instrument) => instrument.assetClass === assetClass);
+        ...byClass.map(({ assetClass, instruments: ofClass }) => {
           const label = ASSET_CLASS_LABELS[assetClass].plural;
           return {
             value: assetClass,
@@ -59,7 +71,7 @@ export function InstrumentTabs({
                 caption={label}
                 instruments={ofClass}
                 marketsByCode={marketsByCode}
-                quotes={quotes}
+                quotes={deferredQuotes}
                 feedStatus={feedStatus}
               />
             ),

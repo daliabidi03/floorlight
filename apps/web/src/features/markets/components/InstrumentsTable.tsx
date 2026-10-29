@@ -1,4 +1,4 @@
-import { ViewTransition } from "react";
+import { memo, ViewTransition } from "react";
 import { Link } from "react-router";
 
 import type {
@@ -34,7 +34,7 @@ const NO_QUOTE = <span className="text-text-muted">—</span>;
 const PAGE_SIZE = 25;
 
 /** Liste d'instruments : nom, symbole, dernier cours en direct, variation, place et son état, devise. */
-export function InstrumentsTable({
+export const InstrumentsTable = memo(function InstrumentsTable({
   caption,
   instruments,
   marketsByCode,
@@ -133,4 +133,4 @@ export function InstrumentsTable({
       }
     />
   );
-}
+});

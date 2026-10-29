@@ -79,6 +79,11 @@ Plan en quatre tranches : 2a système de mouvement ; 2b « La planète des march
 - **Homogénéisation** (revue des 17 écrans en sombre et en clair) : le ticket d'ordre ne répète plus le titre de l'écran (« Quel ordre voulez-vous passer ? ») ; gain d'un portefeuille à deux décimales (partie 1) ; les autres écrans suivent déjà le même modèle (titre, phrase d'explication, cartes, états).
 - **Captures « après »** : `docs/captures/design/apres/` (17 écrans, sombre et clair, places ouvertes comme en CI), à comparer avec `avant/`.
 
+### Problème trouvé par la CI de fin d'étape 2, corrigé à la cause (NFR-01, ADR-013 D10)
+
+- La CI de `4ec2116` est verte, mais le contrôle de tous les écrans n'est passé qu'à sa **relance** : une tâche de 55 ms pendant les animations de l'écran Portefeuilles. Reproduit en local (processeur ralenti 6 fois, places ouvertes) avec l'API *Long Animation Frames* : jusqu'à 117 ms, toujours au traitement d'un lot de cotations, que le magasin des cotations redessinait d'un seul tenant (bandeau, tableau des Marchés, planète).
+- Correction : rendu concurrent (`useDeferredValue` et composants mémorisés) et une seule copie de la table des cotations par lot. Mêmes conditions ensuite : aucune image bloquée.
+
 ### Étape 2 terminée
 
 Mouvement (2a), planète des marchés (2b, EXT-11), tableau de bord vitrine (2c, UI-02, RSK-01), touche « finance », chargement sans décalage et contrôle de tous les écrans (2d, UI-01, NFR-02, NFR-03). Décisions : ADR-013 D1 à D9.

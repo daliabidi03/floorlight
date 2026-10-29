@@ -1,5 +1,5 @@
 import { Table2 } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { lazy, memo, Suspense, useDeferredValue, useMemo, useState } from "react";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import type { PublicPlaceResponse } from "@/shared/lib/api/generated/market-engine";
@@ -111,8 +111,11 @@ interface PlanetViewProps {
   canReadMarkets: boolean;
 }
 
-/** La planète, ses villes et leurs places ; la ville désignée est détaillée à côté. */
-function PlanetView({
+/**
+ * La planète, ses villes et leurs places ; la ville désignée est détaillée à côté. Mémorisée : elle
+ * ne se redessine qu'avec ses cotations différées, en tranches de quelques millisecondes (NFR-01).
+ */
+const PlanetView = memo(function PlanetView({
   variant,
   places,
   locationSourceText,
@@ -123,7 +126,7 @@ function PlanetView({
   const timezone = usePreferencesStore((state) => state.timezone);
   const [chosenCity, setChosenCity] = useState<string | null>(null);
   const [isTableShown, setIsTableShown] = useState(false);
-  const hubs = placeHubs(places);
+  const hubs = useMemo(() => placeHubs(places), [places]);
   const otc = overTheCounter(places);
   const selected: PlaceHub | null =
     hubs.find((hub) => hub.city === chosenCity) ??
@@ -241,7 +244,7 @@ function PlanetView({
       )}
     </div>
   );
-}
+});
 
 /** Les cotations des instruments repères, pour un utilisateur qui peut les lire. */
 function LivePlanetView(props: Omit<PlanetViewProps, "quotes" | "canReadMarkets">) {
@@ -249,7 +252,8 @@ function LivePlanetView(props: Omit<PlanetViewProps, "quotes" | "canReadMarkets"
     .map((place) => place.referenceSymbol)
     .filter((symbol): symbol is string => symbol !== null);
   const { quotes } = useLiveQuotes(symbols);
-  return <PlanetView {...props} quotes={quotes} canReadMarkets />;
+  const deferredQuotes = useDeferredValue(quotes);
+  return <PlanetView {...props} quotes={deferredQuotes} canReadMarkets />;
 }
 
 /**
