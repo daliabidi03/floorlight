@@ -88,7 +88,11 @@ export function PublicLayout() {
           </nav>
         </div>
       </header>
-      <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
+      <main id="main-content" tabIndex={-1} className="relative isolate flex-1 outline-none">
+        <div
+          aria-hidden="true"
+          className="terminal-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-96"
+        />
         <PageTransition>
           <Outlet />
         </PageTransition>

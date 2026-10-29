@@ -10,7 +10,7 @@ import { ErrorState } from "@/shared/ui/ErrorState";
 import { Notice } from "@/shared/ui/Notice";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
-import { Skeleton } from "@/shared/ui/Skeleton";
+import { CandleSkeleton } from "@/shared/ui/CandleSkeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { useInstrumentChart } from "../hooks/useInstrumentChart";
@@ -108,7 +108,11 @@ export function InstrumentChartCard({ instrument }: { instrument: InstrumentDeta
           {studiesProblem.detail}
         </Notice>
       )}
-      {chart.isLoading && <Skeleton className="h-[360px] w-full" />}
+      {chart.isLoading && (
+        <div aria-busy="true">
+          <CandleSkeleton className="h-[360px] w-full" />
+        </div>
+      )}
       {problem !== null && (
         <ErrorState
           message={problem.detail}

@@ -3,6 +3,7 @@ import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 import { ActionsGallery } from "./ActionsGallery";
 import { ColorTokens } from "./ColorTokens";
 import { DataGallery } from "./DataGallery";
+import { FinanceTouchGallery } from "./FinanceTouchGallery";
 import { GallerySection } from "./GallerySection";
 import { IndicatorsGallery } from "./IndicatorsGallery";
 import { MotionGallery } from "./MotionGallery";
@@ -49,6 +50,12 @@ export function DesignSystemPage() {
         description="Un seul système, réutilisé partout : trois durées, quatre courbes, des composants partagés (shared/ui/motion). La lisibilité passe avant l'effet."
       >
         <MotionGallery />
+      </GallerySection>
+      <GallerySection
+        title="Touche finance"
+        description="Grille de terminal, mèches de bougies, lueur ambrée, chiffres à chasse fixe."
+      >
+        <FinanceTouchGallery />
       </GallerySection>
       <GallerySection
         title="Boutons"

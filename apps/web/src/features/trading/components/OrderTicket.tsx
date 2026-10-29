@@ -194,7 +194,7 @@ export function OrderTicket({
   const tradable = instruments.filter((item) => item.isTradable);
   return (
     <Card
-      title="Passer un ordre"
+      title="Quel ordre voulez-vous passer ?"
       description="Argent virtuel : aucun ordre ne part sur un vrai marché."
     >
       <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">

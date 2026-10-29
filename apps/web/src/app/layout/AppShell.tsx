@@ -49,7 +49,16 @@ export function AppShell() {
         )}
         <TopBar />
         {hasPermission("market:read") && <TickerBand />}
-        <main id="main-content" tabIndex={-1} className="flex-1 p-4 outline-none md:p-6 lg:p-8">
+        {/* isolate : la grille de terminal reste derrière le contenu, sans passer devant le texte */}
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="relative isolate flex-1 p-4 outline-none md:p-6 lg:p-8"
+        >
+          <div
+            aria-hidden="true"
+            className="terminal-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-72"
+          />
           <PageTransition>
             <Outlet />
           </PageTransition>

@@ -73,9 +73,19 @@ Plan en quatre tranches : 2a système de mouvement ; 2b « La planète des march
 - **Boucle de rendu évitée avant livraison** : la première version de l'attente du profil démontait le cadre à chaque relecture du profil ; en cas d'erreur, chaque nouvel abonné relançait la lecture, sans fin (8 800 rendus dans le test « profil impossible à lire »). Le cadre n'attend que la première réponse.
 - **Lisibilité** : le gain d'un portefeuille s'affiche avec deux décimales (−10,79 USD sur 100 000 : −0,01 %, et non « 0,0 % » avec une flèche vers le bas).
 
-### En cours
+### Fait — tranche 2d, suite : touche « finance » et homogénéisation
 
-- Tranche 2d, suite : touche « finance » (grille de terminal, mèches de bougies, lueur ambrée), homogénéisation des écrans, page `/design`, captures « après ».
+- **Touche « finance »** (docs/02 §4, point 11) : grille de terminal en haut de chaque écran (cadre de l'application et pages publiques), derrière le contenu ; squelette en mèches de bougies pour le graphique d'un actif (`CandleSkeleton`, sans chiffre ni axe) ; lueur ambrée au survol du bouton principal ; section « Touche finance » sur `/design` (avec la jauge du feu de risque).
+- **Homogénéisation** (revue des 17 écrans en sombre et en clair) : le ticket d'ordre ne répète plus le titre de l'écran (« Quel ordre voulez-vous passer ? ») ; gain d'un portefeuille à deux décimales (partie 1) ; les autres écrans suivent déjà le même modèle (titre, phrase d'explication, cartes, états).
+- **Captures « après »** : `docs/captures/design/apres/` (17 écrans, sombre et clair, places ouvertes comme en CI), à comparer avec `avant/`.
+
+### Étape 2 terminée
+
+Mouvement (2a), planète des marchés (2b, EXT-11), tableau de bord vitrine (2c, UI-02, RSK-01), touche « finance », chargement sans décalage et contrôle de tous les écrans (2d, UI-01, NFR-02, NFR-03). Décisions : ADR-013 D1 à D9.
+
+### Prochaine étape
+
+- Étape 3 : données officielles et temps réel légaux, à 0 € (courbes des taux, comptes des sociétés, matières premières et macroéconomie, calendrier économique, liens officiels, bandeau NFR-10).
 
 ### Problèmes ouverts
 

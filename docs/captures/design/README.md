@@ -11,6 +11,6 @@ Chaque écran clé, en thème sombre et en thème clair, à 1 280 × 800 px (JPE
 | Dossier | Date | État |
 |---|---|---|
 | `avant/` | 29/10/2026 | fin de l'étape 1, avant le système de mouvement et la refonte du tableau de bord |
-| `apres/` | à venir | fin de l'étape 2 |
+| `apres/` | 29/10/2026 | fin de l'étape 2 : système de mouvement, planète des marchés, tableau de bord vitrine, touche « finance », chargement sans décalage |
 
 Les prix sont ceux de la plateforme au moment de la capture (Réel différé, ou simulés et signalés comme tels) : ce ne sont pas des données de référence.
