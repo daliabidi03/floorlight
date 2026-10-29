@@ -137,9 +137,12 @@ test.describe("flux d'actualités sur la plateforme démarrée", ADMIN_ACCOUNT, 
 
     // Sources : la licence de Yahoo Finance corrigée puis rétablie
     await page.getByRole("tab", { name: "Sources de données" }).click();
+    // Une trentaine de sources depuis l'étape 3 : l'administrateur la retrouve par la recherche
+    await page.getByLabel("Rechercher une source").fill("yahoo");
     const sources = page.getByRole("table", { name: "Sources de données citées" });
     async function setYahooLicence(licence: string): Promise<string> {
-      await sources.getByRole("button", { name: "Modifier YAHOO_FINANCE" }).click();
+      // Nom exact : la recherche « yahoo » montre aussi YAHOO_FINANCE_RSS (les flux d'actualités)
+      await sources.getByRole("button", { name: "Modifier YAHOO_FINANCE", exact: true }).click();
       const dialog = page.getByRole("dialog", { name: "Modifier YAHOO_FINANCE" });
       const field = dialog.getByLabel("Licence ou conditions d'utilisation");
       const before = await field.inputValue();

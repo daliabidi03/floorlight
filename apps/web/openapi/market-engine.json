@@ -3209,6 +3209,207 @@
         ]
       }
     },
+    "/api/v1/market/economic-calendar": {
+      "get": {
+        "tags": [
+          "Calendrier économique"
+        ],
+        "summary": "Publications officielles et décisions des banques centrales à venir, et leurs sources",
+        "operationId": "getEconomicCalendar",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "days",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 425,
+              "minimum": 1,
+              "description": "Jours à venir",
+              "default": 60,
+              "title": "Days"
+            },
+            "description": "Jours à venir"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EconomicCalendarResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/market/instruments/{symbol}/fundamentals": {
       "get": {
         "tags": [
@@ -7116,6 +7317,103 @@
         "title": "DividendBasis",
         "description": "Ce que désigne le dividende par action publié : chaque société balise le sien."
       },
+      "EconomicCalendarResponse": {
+        "properties": {
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EconomicEventResponse"
+            },
+            "type": "array",
+            "title": "Events",
+            "description": "De la veille aux jours demandés, dans l'ordre chronologique"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DataSourceResponse"
+            },
+            "type": "array",
+            "title": "Sources",
+            "description": "Calendriers lus, avec leur lien officiel, leur licence et leur date de relevé"
+          },
+          "otherCalendars": {
+            "items": {
+              "$ref": "#/components/schemas/OtherCalendarResponse"
+            },
+            "type": "array",
+            "title": "Othercalendars",
+            "description": "Calendriers officiels donnés en lien seulement"
+          }
+        },
+        "type": "object",
+        "required": [
+          "events",
+          "sources",
+          "otherCalendars"
+        ],
+        "title": "EconomicCalendarResponse"
+      },
+      "EconomicEventResponse": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "Code de la source (voir `sources`)",
+            "examples": [
+              "BEA_CALENDAR"
+            ]
+          },
+          "zone": {
+            "$ref": "#/components/schemas/Zone"
+          },
+          "category": {
+            "$ref": "#/components/schemas/EventCategory",
+            "description": "CENTRAL_BANK (décision de politique monétaire), GDP, INFLATION, EMPLOYMENT"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "Titre publié par la source, dans sa langue",
+            "examples": [
+              "GDP (Advance Estimate), 3rd Quarter 2026"
+            ]
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day",
+            "description": "Jour de la publication (UTC quand l'heure est connue)"
+          },
+          "startsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Startsat",
+            "description": "Heure de la publication quand la source la donne ; vide sinon, jamais devinée"
+          },
+          "isTentative": {
+            "type": "boolean",
+            "title": "Istentative",
+            "description": "Date provisoire selon la source (FOMC : jusqu'à la réunion précédente)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "source",
+          "zone",
+          "category",
+          "title",
+          "day",
+          "startsAt",
+          "isTentative"
+        ],
+        "title": "EconomicEventResponse"
+      },
       "EngineSettingsResponse": {
         "properties": {
           "mode": {
@@ -7404,6 +7702,16 @@
           "bankLeverage"
         ],
         "title": "EquityRatiosResponse"
+      },
+      "EventCategory": {
+        "type": "string",
+        "enum": [
+          "CENTRAL_BANK",
+          "GDP",
+          "INFLATION",
+          "EMPLOYMENT"
+        ],
+        "title": "EventCategory"
       },
       "ExecutionAssetClass": {
         "type": "string",
@@ -8208,6 +8516,26 @@
                 "type": "null"
               }
             ]
+          },
+          "officialLinks": {
+            "items": {
+              "$ref": "#/components/schemas/OfficialLinkResponse"
+            },
+            "type": "array",
+            "title": "Officiallinks",
+            "description": "Pages officielles de l'émetteur, du contrat, de l'indice, des banques centrales et de la place, avec leur dernière vérification (vérifiées chaque semaine)"
+          },
+          "noOfficialLinkReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noofficiallinkreason",
+            "description": "Aucun lien officiel vérifié : pourquoi ; vide sinon"
           }
         },
         "type": "object",
@@ -8228,7 +8556,9 @@
           "equity",
           "bond",
           "currencyPair",
-          "commodity"
+          "commodity",
+          "officialLinks",
+          "noOfficialLinkReason"
         ],
         "title": "InstrumentDetail"
       },
@@ -8827,6 +9157,27 @@
           "sourceUrl"
         ],
         "title": "IssuerRatingResponse"
+      },
+      "LinkKind": {
+        "type": "string",
+        "enum": [
+          "ISSUER",
+          "CONTRACT",
+          "INDEX_PROVIDER",
+          "CENTRAL_BANK",
+          "MARKET"
+        ],
+        "title": "LinkKind"
+      },
+      "LinkOutcome": {
+        "type": "string",
+        "enum": [
+          "REACHABLE",
+          "BOT_PROTECTED",
+          "DEAD",
+          "UNREACHABLE"
+        ],
+        "title": "LinkOutcome"
       },
       "MacroFigureResponse": {
         "properties": {
@@ -9921,6 +10272,61 @@
         ],
         "title": "OfficialCurveUsedResponse"
       },
+      "OfficialLinkResponse": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/LinkKind",
+            "description": "ISSUER (relations investisseurs, agence de la dette), CONTRACT (spécifications du contrat), INDEX_PROVIDER, CENTRAL_BANK, MARKET (place de cotation)"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "examples": [
+              "Relations investisseurs"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "examples": [
+              "https://investors.coca-colacompany.com/"
+            ]
+          },
+          "outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LinkOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Dernière vérification : REACHABLE, BOT_PROTECTED (le site refuse les robots), DEAD, UNREACHABLE ; vide si jamais vérifié"
+          },
+          "checkedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkedat",
+            "description": "Heure de la dernière vérification"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "label",
+          "url",
+          "outcome",
+          "checkedAt"
+        ],
+        "title": "OfficialLinkResponse"
+      },
       "OfficialReportResponse": {
         "properties": {
           "report": {
@@ -9998,6 +10404,34 @@
           "retrievedAt"
         ],
         "title": "OfficialReportResponse"
+      },
+      "OtherCalendarResponse": {
+        "properties": {
+          "zone": {
+            "$ref": "#/components/schemas/Zone"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "url": {
+            "type": "string",
+            "title": "Url"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason",
+            "description": "Pourquoi ce calendrier officiel n'est pas lu par Floorlight"
+          }
+        },
+        "type": "object",
+        "required": [
+          "zone",
+          "name",
+          "url",
+          "reason"
+        ],
+        "title": "OtherCalendarResponse"
       },
       "ParameterLimitsResponse": {
         "properties": {

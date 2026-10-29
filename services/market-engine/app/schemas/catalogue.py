@@ -14,6 +14,8 @@ from app.domain.instrument import AssetClass, Instrument
 from app.domain.quote_route import QuoteProvider
 from app.domain.trading_session import SessionState
 from app.services.catalogue_service import InstrumentView, MarketView
+from app.services.link_checker import LinkOutcome
+from app.services.official_links import LinkKind
 
 
 class CamelModel(BaseModel):
@@ -129,6 +131,20 @@ class ReferencePriceResponse(CamelModel):
     source: str = Field(examples=["Yahoo Finance, dernier cours du 27/10/2026"])
 
 
+class OfficialLinkResponse(CamelModel):
+    kind: LinkKind = Field(
+        description="ISSUER (relations investisseurs, agence de la dette), CONTRACT "
+        "(spécifications du contrat), INDEX_PROVIDER, CENTRAL_BANK, MARKET (place de cotation)"
+    )
+    label: str = Field(examples=["Relations investisseurs"])
+    url: str = Field(examples=["https://investors.coca-colacompany.com/"])
+    outcome: LinkOutcome | None = Field(
+        description="Dernière vérification : REACHABLE, BOT_PROTECTED (le site refuse les robots), "
+        "DEAD, UNREACHABLE ; vide si jamais vérifié"
+    )
+    checked_at: datetime | None = Field(description="Heure de la dernière vérification")
+
+
 class InstrumentDetail(InstrumentSummary):
     description: str = Field(description="Explication en une phrase, affichée sur la fiche")
     market: MarketResponse
@@ -139,6 +155,13 @@ class InstrumentDetail(InstrumentSummary):
     bond: BondTerms | None
     currency_pair: CurrencyPairTerms | None
     commodity: CommodityTerms | None
+    official_links: list[OfficialLinkResponse] = Field(
+        description="Pages officielles de l'émetteur, du contrat, de l'indice, des banques "
+        "centrales et de la place, avec leur dernière vérification (vérifiées chaque semaine)"
+    )
+    no_official_link_reason: str | None = Field(
+        description="Aucun lien officiel vérifié : pourquoi ; vide sinon"
+    )
 
 
 def to_market_response(view: MarketView) -> MarketResponse:
@@ -220,4 +243,15 @@ def to_instrument_detail(view: InstrumentView) -> InstrumentDetail:
         commodity=CommodityTerms.model_validate(attributes)
         if asset_class is AssetClass.COMMODITY
         else None,
+        official_links=[
+            OfficialLinkResponse(
+                kind=checked.link.kind,
+                label=checked.link.label,
+                url=checked.link.url,
+                outcome=None if checked.check is None else checked.check.outcome,
+                checked_at=None if checked.check is None else checked.check.checked_at,
+            )
+            for checked in view.official_links
+        ],
+        no_official_link_reason=view.no_official_link_reason,
     )

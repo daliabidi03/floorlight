@@ -62,6 +62,25 @@ Les cours de la BCT relèvent donc de la **même réserve que Yahoo**. Ils reste
 
 Une installation où un administrateur a déjà choisi un mode le garde : la migration ne change que celles jamais réglées.
 
+### D2 bis — Plan de remplacement de Yahoo et de la BCT avant toute mise en ligne (étape 3f, 29/10/2026)
+
+Les conditions de Yahoo (collecte automatisée et rediffusion interdites sans accord) et celles de la BCT (usage exclusivement personnel) suffisent à un usage pédagogique local, pas à un service en ligne ouvert à d'autres. L'étape 3 a remplacé tout ce qui pouvait l'être par des sources officielles réutilisables (ADR-014) :
+- obligations : courbes du Trésor américain, de la BCE et de la Bundesbank ;
+- comptes des sociétés : SEC, ESEF ;
+- macroéconomie : Fed de New York, INS, Banque mondiale ;
+- calendrier : BEA, Eurostat, BNS, FOMC, BCE, INS.
+
+Reste ce qu'aucune source officielle ne publie gratuitement en séance : les cours des actions, des matières premières et des devises.
+
+Avant la mise en ligne (ADR-006, Phase 2B), dans cet ordre :
+
+1. **Actions et matières premières** : passer leur `quote_provider` à vide, par l'écran d'administration des instruments ou par une migration. Les cours redeviennent simulés, étiquetés « Simulé », avec les paramètres du catalogue. L'historique téléchargé chez Yahoo reste sur le poste (`data/raw`, jamais versionné) et n'est pas importé en ligne : l'historique en ligne est l'historique synthétique, étiqueté « Synthétique ». Aucune source gratuite n'autorise l'affichage à des tiers (comparaison de D1). Une source payante sous contrat est hors budget (0 €) : c'est le chemin si le projet devient public au-delà de l'école, à décider par l'utilisateur.
+2. **Devises sauf le dinar** : cours de référence quotidiens de la BCE (réutilisation libre avec citation, ADR-014), un par jour ouvré vers 16:00 heure de Francfort. Nouveau fournisseur `ECB_REFERENCE_RATES` derrière `MarketDataProvider`, datés comme les courbes : « cours de référence BCE du … ».
+3. **Dinar (USD/TND, EUR/TND) et indicateurs de la BCT** : écrire à la BCT (bct@bct.gov.tn) pour demander l'autorisation de réafficher ses cours, en citant ses termes. Sans réponse favorable, ces paires et le taux directeur tunisien deviennent simulés et étiquetés (le taux directeur est alors seulement cité, avec un lien).
+4. **Contrôle** : la CI vérifie qu'en configuration de production aucun instrument n'a `YAHOO_FINANCE` pour fournisseur (test à écrire avec la mise en ligne).
+
+**Bandeau NFR-10.** Son texte « Prix réels issus de sources officielles et publiques » ne vaut que quand toutes les cotations viennent de sources officielles. Ce n'est pas le cas : Yahoo n'est pas une source officielle, et le BTA et le TUNINDEX sont simulés. Le bandeau garde donc « Prix réels de sources publiques, en direct ou différés selon la source ; instruments sans source réelle simulés et signalés » (règle d'or 6), jusqu'à l'exécution de ce plan.
+
 ### D3 — Santé et repli par fournisseur
 
 Chaque fournisseur a sa santé (règles d'ADR-007 D17 : quota → repli immédiat, 15 min d'attente ; 3 échecs → repli, 5 min). Seuls **ses** instruments repassent au simulé, sans saut. La plateforme reste « Réel différé » tant qu'un fournisseur répond ; elle n'affiche « Simulé (repli) » que si tous sont en repli. L'état publié (`GET /status`, `/topic/market-status`) donne la liste des fournisseurs, chacun avec sa dernière réponse, sa raison de repli et son prochain essai ; core-api relaie la même forme.

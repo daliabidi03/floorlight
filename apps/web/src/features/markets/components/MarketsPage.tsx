@@ -14,6 +14,7 @@ import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
 import { useMarketStatuses } from "../hooks/useMarketStatuses";
 import { filterInstruments } from "../utils/search";
 import { DataModeBadge } from "./DataModeBadge";
+import { EconomicCalendarCard } from "./EconomicCalendarCard";
 import { InstrumentTabs } from "./InstrumentTabs";
 import { MacroIndicatorsCard } from "./MacroIndicatorsCard";
 import { NewsCard } from "./NewsCard";
@@ -112,6 +113,7 @@ export function MarketsPage() {
         description="Titres de 12 éditeurs en français et en anglais : banques centrales, BBC, Financial Times, BRI, AllAfrica, African Manager, et Yahoo Finance pour chaque instrument."
         filterInstruments={catalogue.instruments}
       />
+      <EconomicCalendarCard />
       <MacroIndicatorsCard />
     </div>
   );

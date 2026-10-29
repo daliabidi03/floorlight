@@ -130,6 +130,12 @@ tasks:
         -v "{{.ROOT_DIR}}/data/raw/market-history:/data/market-history"
         market-engine python -m app.commands.download_history --output /data/market-history
 
+  links:check:
+    desc: Vérifier les liens officiels des instruments (code 1 si un lien est mort, 2 sans réseau ; ADR-014 D7)
+    dir: services/market-engine
+    cmds:
+      - uv run python -m app.commands.check_links
+
   data:import:
     desc: Importer l'historique réel téléchargé (remplace le synthétique), puis relancer le fil des prix
     cmds:

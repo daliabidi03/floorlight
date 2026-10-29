@@ -65,6 +65,57 @@ Plan en six tranches : 3a courbes de taux officielles et obligations calculées 
 
 - **Un import de la BRI aurait effacé le mois en cours relevé à la Fed** : l'import remplaçait toute la série d'une zone et d'un indicateur. Désormais, il ne retire que les chiffres de sa propre source, et un mois clos qu'il publie remplace le chiffre lu en cours de mois.
 
+### Fait — tranche 3d : calendrier économique officiel avec compte à rebours (UI-06, ADR-014 D6)
+
+- **Six calendriers officiels** relus chaque jour par `official-data` :
+  - BEA : PIB, inflation PCE, avec l'heure ;
+  - Eurostat : PIB, inflation, chômage de la zone euro ;
+  - BNS : évaluations, avec l'heure de Zurich convertie ;
+  - FOMC : seule la prochaine réunion est confirmée, les suivantes sont provisoires selon la Fed ;
+  - BCE : jours de décision ;
+  - INS : comptes nationaux, chômage et prix de la Tunisie.
+- **Carte « Calendrier économique » de l'écran Marchés** :
+  - libellé français, titre d'origine avec lien, heure dans le fuseau de l'utilisateur ;
+  - compte à rebours à la seconde quand la source publie l'heure, en jours sinon (aucune heure inventée) ;
+  - BLS, Banque d'Angleterre, Banque du Japon et BCT cités avec la raison pour laquelle ils ne sont pas lus.
+
+### Fait — tranche 3e : liens officiels de chaque instrument (ADR-014 D7)
+
+- **Carte « Liens officiels »** sur chaque fiche : relations investisseurs, agence de la dette, contrat à terme, fournisseur de l'indice, banques centrales d'une paire, place de cotation. Chaque lien porte sa dernière vérification ; le BTA tunisien dit pourquoi il n'en a aucun. Un test vérifie que tout le catalogue a des liens ou une raison.
+- **Vérification hebdomadaire** par `official-data`, `task links:check` et un contrôle de la CI chaque lundi. Relevé du 29/10/2026 : 73 liens, 55 atteints, 18 sites qui refusent les robots, aucun mort.
+- **Deux erreurs de méthode trouvées sur la vraie vérification, et corrigées** :
+  - la coupure du réseau de 17:21 a fait passer 55 liens pour morts : deux témoins (Fed, BCE) sont maintenant interrogés d'abord, et sans eux la vérification s'arrête sur « réseau indisponible » ;
+  - une panne passagère de résolution a fait passer JPMorgan Chase pour mort : seconde demande après 5 secondes.
+
+### Fait — tranche 3f : plan de remplacement de Yahoo et bandeau (ADR-010 D2 bis)
+
+- Plan écrit pour la mise en ligne :
+  - actions et matières premières en Simulé ;
+  - devises sur les cours de référence de la BCE ;
+  - autorisation à demander à la BCT, sinon dinar simulé ;
+  - test de la configuration de production.
+- **Bandeau NFR-10** : le texte « Prix réels issus de sources officielles et publiques » ne vaut, selon NFR-10, que quand toutes les cotations sont officielles. Ce n'est pas le cas : Yahoo n'est pas officiel, et le BTA et le TUNINDEX sont simulés. Le texte actuel est donc gardé (règle d'or 6).
+
+### Étape 3 terminée
+
+Courbes officielles (3a), comptes des sociétés (3b), macroéconomie et matières premières (3c), calendrier économique (3d), liens officiels (3e), plan de remplacement de Yahoo (3f). Décisions : ADR-014 D1 à D7, ADR-010 D2 bis, ADR-013 D11 à D13.
+
+### Prochaine étape
+
+- Étape B de la nouvelle feuille de route : la page d'accueil signature, un récit en chapitres alimenté par l'API réelle.
+
+### Problèmes trouvés par les parcours réels et corrigés (3d)
+
+- **Lien du menu jugé masqué sur une page défilée** (parcours du risque, WCAG 2.5.8) :
+  - cause : le bandeau rogne ses liens à son bord gauche, mais la boîte d'un lien presque sorti s'étend sous le menu latéral, et le bandeau (animé, placé après) est peint au-dessus ;
+  - reproduit à coup sûr par un nouveau parcours (piste figée), qui échoue sans la correction et passe avec ;
+  - correction en deux parties (ADR-013 D12) :
+    - le menu passe au-dessus du contenu (`z-20`) ;
+    - le parcours a alors montré l'envers : le lien presque sorti devenait une cible de 6 px. Seuls les liens entièrement visibles du bandeau restent cliquables, les autres sont `inert` le temps d'entrer ou de sortir.
+- **Compte à rebours introuvable** : parmi les 12 premières publications, aucune n'avait d'heure annoncée à venir (seulement des jours). La prochaine publication à l'heure annoncée est maintenant mise en avant en tête de la carte, son compte à rebours avançant à la seconde.
+- **Petit décalage du bandeau pendant les animations** (0,00001, écran Portefeuille) : la mesure dit maintenant quel élément bouge. Une cotation du bandeau s'élargissait de 44 px quand son badge d'origine apparaissait. La marque a désormais une place fixe et compacte dans le bandeau (ADR-013 D13).
+- **Source introuvable dans l'administration** : le tableau des sources (10 lignes par page) en compte maintenant une trentaine. Ajout d'une recherche par code, nom ou licence, sans accents ni majuscules (testée).
+
 ### Problème de CI suivi, prouvé et corrigé (NFR-01, ADR-013 D11)
 
 - Après le rendu concurrent (`242bb1c`), la CI est verte, mais le contrôle de tous les écrans n'est passé qu'à sa relance : une tâche de 55 ms sur l'écran Marchés (clair). Rien de reproduit en local, même processeur ralenti 8 fois.

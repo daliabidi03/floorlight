@@ -1,0 +1,166 @@
+"""Liens officiels des instruments (étape 3e, ADR-014 D7) : couverture du catalogue et
+vérification des adresses, sur un faux réseau."""
+
+import socket
+from datetime import UTC, datetime
+from decimal import Decimal
+
+import httpx2
+import pytest
+
+from app.domain.instrument import AssetClass, Instrument
+from app.services.link_checker import (
+    NETWORK_WITNESSES,
+    LinkChecker,
+    LinkOutcome,
+    NetworkUnavailableError,
+    classify,
+)
+from app.services.official_links import (
+    LINKS_BY_SYMBOL,
+    NO_OFFICIAL_LINK,
+    LinkKind,
+    all_links,
+    links_for,
+)
+
+NOW = datetime(2026, 10, 29, 16, tzinfo=UTC)
+
+
+def instrument(symbol: str, asset_class: AssetClass, market: str, **attributes: str) -> Instrument:
+    return Instrument(
+        symbol=symbol,
+        name=symbol,
+        asset_class=asset_class,
+        market_code=market,
+        currency="USD",
+        tick_size=Decimal("0.01"),
+        lot_size=Decimal(1),
+        description="",
+        attributes=dict(attributes),
+    )
+
+
+class TestLinks:
+    def test_a_share_links_its_investor_relations_then_its_exchange(self) -> None:
+        links = links_for(instrument("KO", AssetClass.EQUITY, "NYSE"))
+
+        assert [(link.kind, link.url) for link in links] == [
+            (LinkKind.ISSUER, "https://investors.coca-colacompany.com/"),
+            (LinkKind.MARKET, "https://www.nyse.com/"),
+        ]
+
+    def test_a_currency_pair_links_the_central_banks_of_its_two_currencies(self) -> None:
+        pair = instrument(
+            "USDTND", AssetClass.FOREX, "FOREX", baseCurrency="USD", quoteCurrency="TND"
+        )
+
+        assert [link.label for link in links_for(pair)] == [
+            "Réserve fédérale (États-Unis)",
+            "Banque centrale de Tunisie",
+        ]
+
+    def test_every_address_is_https_and_listed_once(self) -> None:
+        urls = [link.url for link in all_links()]
+
+        assert all(url.startswith("https://") for url in urls)
+        assert len(urls) == len(set(urls))
+
+    def test_an_instrument_without_link_says_why(self) -> None:
+        assert "TN-2033" not in LINKS_BY_SYMBOL
+        assert "certificat" in NO_OFFICIAL_LINK["TN-2033"]
+
+
+def response(status: int, headers: dict[str, str] | None = None, text: str = "") -> httpx2.Response:
+    return httpx2.Response(status, headers=headers or {}, text=text)
+
+
+class TestClassification:
+    @pytest.mark.parametrize(
+        ("answer", "outcome"),
+        [
+            (response(200), LinkOutcome.REACHABLE),
+            (response(404), LinkOutcome.DEAD),
+            (response(410), LinkOutcome.DEAD),
+            (response(403, {"cf-ray": "8d1e2f"}), LinkOutcome.BOT_PROTECTED),
+            (response(403, {"server": "AkamaiGHost"}), LinkOutcome.BOT_PROTECTED),
+            (response(503, text="<title>Just a moment...</title>"), LinkOutcome.BOT_PROTECTED),
+            (response(403), LinkOutcome.UNREACHABLE),
+            (response(500), LinkOutcome.UNREACHABLE),
+        ],
+    )
+    def test_each_answer_is_classified(self, answer: httpx2.Response, outcome: LinkOutcome) -> None:
+        assert classify(answer)[0] is outcome
+
+
+def network(
+    answers: dict[str, int], unknown_hosts: frozenset[str] = frozenset()
+) -> tuple[httpx2.Client, list[str]]:
+    asked: list[str] = []
+
+    def answer(request: httpx2.Request) -> httpx2.Response:
+        asked.append(str(request.url))
+        if request.url.host in unknown_hosts:
+            raise httpx2.ConnectError("[Errno 8] nodename nor servname provided") from (
+                socket.gaierror(8, "nodename nor servname provided, or not known")
+            )
+        return httpx2.Response(answers.get(str(request.url), 200))
+
+    return httpx2.Client(transport=httpx2.MockTransport(answer)), asked
+
+
+class TestChecker:
+    def test_links_are_checked_one_per_second_after_the_network_witnesses(self) -> None:
+        client, asked = network({"https://example.org/gone": 404})
+        pauses: list[float] = []
+        checker = LinkChecker(client, lambda: NOW, pause=pauses.append)
+
+        checks = checker.check_all(["https://example.org/ok", "https://example.org/gone"])
+
+        assert asked[: len(NETWORK_WITNESSES)] == list(NETWORK_WITNESSES)
+        assert [check.outcome for check in checks] == [LinkOutcome.REACHABLE, LinkOutcome.DEAD]
+        assert pauses == [1.0]
+        assert checks[1].checked_at == NOW
+
+    def test_a_domain_that_no_longer_exists_is_dead_when_the_network_answers(self) -> None:
+        client, _ = network({}, unknown_hosts=frozenset({"gone.example"}))
+
+        [check] = LinkChecker(client, lambda: NOW, pause=lambda _: None).check_all(
+            ["https://gone.example/"]
+        )
+
+        assert check.outcome is LinkOutcome.DEAD
+        assert check.status_code is None
+
+    def test_a_single_name_resolution_failure_is_retried_before_concluding(self) -> None:
+        failures = {"www.jpmorganchase.com": 1}
+
+        def answer(request: httpx2.Request) -> httpx2.Response:
+            host = request.url.host
+            if failures.get(host, 0) > 0:
+                failures[host] -= 1
+                raise httpx2.ConnectError("[Errno 8] nodename nor servname provided") from (
+                    socket.gaierror(8, "nodename nor servname provided, or not known")
+                )
+            return httpx2.Response(200)
+
+        client = httpx2.Client(transport=httpx2.MockTransport(answer))
+        pauses: list[float] = []
+
+        [check] = LinkChecker(client, lambda: NOW, pause=pauses.append).check_all(
+            ["https://www.jpmorganchase.com/ir"]
+        )
+
+        # Une panne passagère du nom (constatée le 29/10) ne fait pas un lien mort
+        assert check.outcome is LinkOutcome.REACHABLE
+        assert 5.0 in pauses
+
+    def test_a_network_outage_never_makes_a_link_dead(self) -> None:
+        # Coupure du réseau : plus aucun nom ne se résout, témoins compris (constaté le 29/10)
+        witnesses = frozenset({"www.federalreserve.gov", "www.ecb.europa.eu", "example.org"})
+        client, _ = network({}, unknown_hosts=witnesses)
+
+        with pytest.raises(NetworkUnavailableError):
+            LinkChecker(client, lambda: NOW, pause=lambda _: None).check_all(
+                ["https://example.org/"]
+            )

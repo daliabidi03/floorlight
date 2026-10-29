@@ -359,4 +359,23 @@ describe("Instruments et sources de données (ADM-02)", () => {
       version: 1,
     });
   });
+
+  it("retrouve une source par son code, son nom ou sa licence, sans accents ni majuscules", async () => {
+    const user = userEvent.setup();
+    openMarketData();
+
+    await user.click(await screen.findByRole("tab", { name: "Sources de données" }));
+    const table = await screen.findByRole("table", { name: "Sources de données citées" });
+    await user.type(screen.getByLabelText("Rechercher une source"), "yahoo");
+
+    expect(
+      within(table).getByRole("button", { name: "Modifier YAHOO_FINANCE" }),
+    ).toBeInTheDocument();
+    expect(
+      within(table).queryByText("Moteur de marché Floorlight (mode Simulé)"),
+    ).not.toBeInTheDocument();
+    await user.clear(screen.getByLabelText("Rechercher une source"));
+    await user.type(screen.getByLabelText("Rechercher une source"), "zzzz");
+    expect(await screen.findByText("Aucune source")).toBeInTheDocument();
+  });
 });

@@ -49,7 +49,8 @@ describe("Indicateurs macroéconomiques sur la page Marchés (UI-06)", () => {
     // Chômage suisse : 5,066 % → 5,032 %, un écart qui s'affiche 0,0 point ; chiffre trimestriel
     expect(normalizeSpaces(swiss?.textContent ?? null)).toContain("5,0 %0,0 pt");
     expect(normalizeSpaces(swiss?.textContent ?? null)).toContain("T2 2026");
-    expect(screen.getByText("Statistique officielle")).toBeInTheDocument();
+    const card = screen.getByRole("region", { name: "Indicateurs macroéconomiques" });
+    expect(within(card).getByText("Statistique officielle")).toBeInTheDocument();
   });
 
   it("résume les décisions de taux et cite les sources avec leur date", async () => {

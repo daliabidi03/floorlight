@@ -1,0 +1,32 @@
+name: Liens officiels
+
+# Chaque lundi à 06:00 UTC, et à la demande : les liens officiels des instruments répondent-ils
+# encore ? (ADR-014 D7). Un lien mort (404, 410, domaine disparu alors que le réseau répond) fait
+# échouer le contrôle ; un site qui refuse les robots est signalé sans échec ; un réseau
+# indisponible est dit comme tel (code 2), sans déclarer aucun lien mort.
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  liens:
+    name: Liens officiels des instruments
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: services/market-engine
+    steps:
+      - uses: actions/checkout@v7
+      # setup-uv ne publie que des versions complètes (pas d'étiquette « v10 »)
+      - uses: astral-sh/setup-uv@v10.3.2
+        with:
+          version: "0.13.5"
+          enable-cache: true
+          cache-dependency-glob: services/market-engine/uv.lock
+      - run: uv sync --frozen
+      - name: Vérification des liens
+        run: uv run python -m app.commands.check_links

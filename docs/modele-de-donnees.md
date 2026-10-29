@@ -528,6 +528,8 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `news_articles` | titre, lien, date, flux, instruments et zones concernés — **jamais le texte ni le résumé** ; un lien n'est gardé qu'une fois, ses étiquettes réunies ; 90 jours de conservation, sauf éditeur qui interdit l'archivage (FT : titres retirés dès qu'ils sortent du flux) | UI-06, OBJ-03, CLAUDE.md §10 |
 | `news_keywords` | mots qui relient un titre aux instruments qu'il cite (« Airbus », « Brent », « dinar »), sensibles ou non à la casse (migration 0016, ADR-011) | UI-06 |
 | `macro_indicators` | taux directeurs, inflation, chômage, croissance du PIB des 6 zones des devises (dont la Tunisie depuis la migration 0022), en taux décimaux, par période publiée ; jour du dernier chiffre d'un mois en cours lu chaque jour (`observed_on`) et date de mise à jour annoncée par la source (`source_updated_on`) ; instantané du 28/10/2026 dans la migration 0006, historique depuis 2007 par `task data:import` (ADR-007 D14), relevé horaire par `official-data` (ADR-014 D5) | UI-06, ANA-02 |
+| `economic_events` | calendrier économique officiel : publications et décisions à venir de 6 calendriers (BEA, Eurostat, BNS, FOMC, BCE, INS), zone, catégorie, titre d'origine, jour, heure quand la source la publie, date provisoire ; relu chaque jour par `official-data`, chaque relevé remplace le calendrier de sa source (migration 0023, ADR-014 D6) | UI-06 |
+| `link_checks` | dernière vérification de chaque lien officiel des instruments (`official_links.py`) : atteint, site qui refuse les robots, mort, injoignable, avec le code HTTP et l'heure ; refaite chaque semaine par `official-data` (migration 0024, ADR-014 D7) | règle d'or 6 |
 | `official_reports` | dernier chiffre de chaque période d'un rapport officiel, avec celui de la période d'avant et l'heure du relevé : stocks commerciaux de brut des États-Unis (EIA, chaque semaine ; migration 0022, ADR-014 D5) | ANA-02 |
 | `strategies` | stratégies de la bibliothèque et stratégies sans code | ANA-04 |
 | `backtests` · `backtest_trades` · `backtest_equity_points` | résultats de backtest | ANA-03, ANA-05, UI-09 |
@@ -547,6 +549,7 @@ erDiagram
     data_sources ||--o{ macro_indicators : "publie"
     data_sources ||--o{ official_curves : "publie"
     data_sources ||--o{ official_reports : "publie"
+    data_sources ||--o{ economic_events : "annonce"
     strategies ||--o{ backtests : "testée par"
     jobs ||--o| backtests : "produit"
     backtests ||--o{ backtest_trades : "contient"
@@ -649,6 +652,16 @@ erDiagram
         float curvature "beta2"
         float decay_time "tau"
         text source "Trésor US, BCE, date"
+    }
+    economic_events {
+        text source PK, FK "data_sources.code : BEA_CALENDAR, EUROSTAT_CALENDAR…"
+        text external_id PK "identifiant de la source (UID de l'ICS) ou jour"
+        text zone "US, EA, CH, TN"
+        text category "CENTRAL_BANK, GDP, INFLATION, EMPLOYMENT"
+        text title "titre publié par la source"
+        date day
+        timestamptz starts_at "vide si la source ne publie que le jour"
+        bool is_tentative "date provisoire (FOMC)"
     }
     official_reports {
         text report PK "US_COMMERCIAL_CRUDE_STOCKS"

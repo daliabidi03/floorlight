@@ -16,6 +16,8 @@ from app.services.catalogue_repository import CatalogueRepository
 from app.services.catalogue_service import CatalogueService
 from app.services.data_source_admin_service import DataSourceAdminService
 from app.services.data_source_repository import DataSourceRepository
+from app.services.economic_calendar_service import EconomicCalendarService
+from app.services.economic_event_repository import EconomicEventRepository
 from app.services.engine_settings_service import EngineSettingsService
 from app.services.execution_parameters_service import ExecutionParametersService
 from app.services.execution_service import ExecutionService
@@ -23,6 +25,7 @@ from app.services.fundamentals_repository import FundamentalsRepository
 from app.services.fundamentals_service import FundamentalsService, RedisLatestQuotes
 from app.services.indicator_service import IndicatorService
 from app.services.instrument_admin_service import InstrumentAdminService
+from app.services.link_check_repository import LinkCheckRepository
 from app.services.macro_repository import MacroRepository
 from app.services.macro_service import MacroService
 from app.services.market_status_service import MarketStatusService
@@ -68,7 +71,7 @@ def get_clock(request: Request) -> Callable[[], datetime]:
 def get_catalogue_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
 ) -> CatalogueService:
-    return CatalogueService(CatalogueRepository(engine))
+    return CatalogueService(CatalogueRepository(engine), LinkCheckRepository(engine))
 
 
 def get_market_status_service(
@@ -121,6 +124,15 @@ def get_indicator_service(
 
 def get_macro_service(engine: Annotated[Engine, Depends(get_database_engine)]) -> MacroService:
     return MacroService(MacroRepository(engine), DataSourceRepository(engine))
+
+
+def get_economic_calendar_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+) -> EconomicCalendarService:
+    return EconomicCalendarService(
+        EconomicEventRepository(engine), DataSourceRepository(engine), clock
+    )
 
 
 def get_fundamentals_service(
@@ -217,6 +229,7 @@ ModelParametersManager = Annotated[ModelParametersService, Depends(get_model_par
 MarketClock = Annotated[Callable[[], datetime], Depends(get_market_clock)]
 Indicators = Annotated[IndicatorService, Depends(get_indicator_service)]
 Macro = Annotated[MacroService, Depends(get_macro_service)]
+EconomicCalendar = Annotated[EconomicCalendarService, Depends(get_economic_calendar_service)]
 Fundamentals = Annotated[FundamentalsService, Depends(get_fundamentals_service)]
 News = Annotated[NewsService, Depends(get_news_service)]
 NewsFeedAdmin = Annotated[NewsFeedAdminService, Depends(get_news_feed_admin_service)]

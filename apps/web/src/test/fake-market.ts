@@ -18,6 +18,7 @@ import type {
   InstrumentSummary,
   MacroIndicatorKind,
   MacroIndicatorResponse,
+  EconomicCalendarResponse,
   MacroFigureResponse,
   MacroIndicatorsResponse,
   MarketResponse,
@@ -159,6 +160,23 @@ export function fakeInstrumentDetail(overrides: Partial<InstrumentDetail> = {}):
     bond: null,
     currencyPair: { baseCurrency: "EUR", quoteCurrency: "USD" },
     commodity: null,
+    officialLinks: [
+      {
+        kind: "CENTRAL_BANK",
+        label: "Banque centrale européenne",
+        url: "https://www.ecb.europa.eu/",
+        outcome: "REACHABLE",
+        checkedAt: "2026-10-29T19:11:40Z",
+      },
+      {
+        kind: "CENTRAL_BANK",
+        label: "Réserve fédérale (États-Unis)",
+        url: "https://www.federalreserve.gov/",
+        outcome: "BOT_PROTECTED",
+        checkedAt: "2026-10-29T19:11:40Z",
+      },
+    ],
+    noOfficialLinkReason: null,
     ...overrides,
   };
 }
@@ -171,6 +189,7 @@ export function marketHandlers(
     "GET /api/v1/market/markets": () => jsonResponse(200, FAKE_MARKETS),
     "GET /api/v1/market/instruments": () => jsonResponse(200, FAKE_INSTRUMENTS),
     "GET /api/v1/market/macro-indicators": () => jsonResponse(200, FAKE_MACRO_RESPONSE),
+    "GET /api/v1/market/economic-calendar": () => jsonResponse(200, FAKE_ECONOMIC_CALENDAR),
     "GET /api/v1/market/news": (_init, url) => jsonResponse(200, fakeNews(url.searchParams)),
     "GET /api/v1/market/news/filters": () => jsonResponse(200, FAKE_NEWS_FILTERS),
     "GET /api/v1/market/public/places": () => jsonResponse(200, fakePublicPlaces()),
@@ -976,6 +995,54 @@ export const MACRO_SOURCES: DataSourceResponse[] = [
 export const FAKE_MACRO_RESPONSE: MacroIndicatorsResponse = {
   indicators: FAKE_MACRO_INDICATORS,
   sources: MACRO_SOURCES,
+};
+
+/** Calendrier économique (migration 0023) : une heure publiée (BEA), un jour seul (BCE). */
+export const FAKE_ECONOMIC_CALENDAR: EconomicCalendarResponse = {
+  events: [
+    {
+      source: "BEA_CALENDAR",
+      zone: "US",
+      category: "GDP",
+      title: "GDP (Advance Estimate), 3rd Quarter 2026",
+      day: "2026-10-29",
+      startsAt: "2026-10-29T12:30:00Z",
+      isTentative: false,
+    },
+    {
+      source: "FOMC_CALENDAR",
+      zone: "US",
+      category: "CENTRAL_BANK",
+      title: "FOMC meeting",
+      day: "2027-01-27",
+      startsAt: null,
+      isTentative: true,
+    },
+  ],
+  sources: [
+    {
+      code: "BEA_CALENDAR",
+      name: "Bureau of Economic Analysis (États-Unis) : calendrier des publications",
+      url: "https://www.bea.gov/news/schedule",
+      licence: "Œuvre du gouvernement fédéral des États-Unis (domaine public) : source citée",
+      retrievedAt: "2026-10-29T09:41:05Z",
+    },
+    {
+      code: "FOMC_CALENDAR",
+      name: "Réserve fédérale des États-Unis : calendrier des réunions du FOMC",
+      url: "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+      licence: "Domaine public (Conseil de la Réserve fédérale)",
+      retrievedAt: "2026-10-29T09:40:06Z",
+    },
+  ],
+  otherCalendars: [
+    {
+      zone: "GB",
+      name: "Banque d'Angleterre : réunions du Comité de politique monétaire",
+      url: "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates",
+      reason: "Ses conditions limitent la réutilisation à un usage personnel ou interne.",
+    },
+  ],
 };
 
 /** Zone Tunisie (migration 0022) : taux de la BCT du mois en cours, inflation de l'INS. */

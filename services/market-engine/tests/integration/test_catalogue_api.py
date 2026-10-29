@@ -239,6 +239,38 @@ def test_every_instrument_has_a_complete_sheet(
         )
         assert sheet.status_code == 200, instrument["symbol"]
         assert sheet.json()["market"]["code"] == instrument["marketCode"]
+        # Chaque instrument a au moins un lien officiel, ou la raison de son absence (étape 3e)
+        body = sheet.json()
+        assert body["officialLinks"] or body["noOfficialLinkReason"], instrument["symbol"]
+
+
+def test_a_sheet_gives_its_official_links_with_their_last_check(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    coca_cola = api.get("/api/v1/market/instruments/KO", headers=authorization()).json()
+    oil = api.get("/api/v1/market/instruments/CL", headers=authorization()).json()
+    bta = api.get("/api/v1/market/instruments/TN-2033", headers=authorization()).json()
+
+    assert coca_cola["officialLinks"] == [
+        {
+            "kind": "ISSUER",
+            "label": "Relations investisseurs",
+            "url": "https://investors.coca-colacompany.com/",
+            "outcome": "REACHABLE",
+            "checkedAt": "2026-10-29T19:11:40Z",
+        },
+        {
+            "kind": "MARKET",
+            "label": "New York Stock Exchange",
+            "url": "https://www.nyse.com/",
+            "outcome": "REACHABLE",
+            "checkedAt": "2026-10-29T19:11:40Z",
+        },
+    ]
+    # Le site de CME Group refuse les robots : lien donné, non vérifié automatiquement
+    assert [link["outcome"] for link in oil["officialLinks"]] == ["BOT_PROTECTED", "BOT_PROTECTED"]
+    assert bta["officialLinks"] == []
+    assert "certificat" in bta["noOfficialLinkReason"]
 
 
 def test_a_bond_sheet_gives_its_coupon_and_maturity(

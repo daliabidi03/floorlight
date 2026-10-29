@@ -1,6 +1,6 @@
 # ADR-014 — Données officielles : courbes de taux du jour et obligations calculées sur elles (étape 3)
 
-- **Statut :** accepté le 29/10/2026 (demande de l'utilisateur, feuille de route vers la Phase 5, étape 3 ; choix des sources et des règles en autonomie). Complété tranche par tranche (3a : courbes de taux ; 3b : comptes des sociétés ; 3c : macroéconomie et matières premières).
+- **Statut :** accepté le 29/10/2026 (demande de l'utilisateur, feuille de route vers la Phase 5, étape 3 ; choix des sources et des règles en autonomie). Complété tranche par tranche (3a : courbes de taux ; 3b : comptes des sociétés ; 3c : macroéconomie et matières premières ; 3d : calendrier économique ; 3e : liens officiels ; 3f : plan de remplacement de Yahoo, ADR-010 D2 bis).
 - **Exigences :** UI-06, ANA-02, OBJ-03, NFR-10 ; règle d'or 6 (honnêteté des données) ; CLAUDE.md §5 (`MarketDataProvider`, repli), §9 (exactitude).
 - **Documents liés :** [ADR-007](ADR-007-marches-et-donnees.md) D9 (courbes Nelson-Siegel, τ commun), D15 (import de l'historique) ; [ADR-010](ADR-010-sources-temps-reel.md) (fournisseurs, affichage de chaque cotation) ; migration `services/market-engine/alembic/versions/0019_courbes_officielles.py` ; fiches F-MKT-04 et F-MKT-06 de `docs/formules.md`.
 
@@ -107,6 +107,47 @@ Règles :
 - **Collecte.** Le processus `official-data` lit ces sources chaque heure, une question par source (deux pour la Banque mondiale). Une page qui a changé ne donne aucun chiffre plutôt qu'un chiffre faux. Une source en panne laisse les autres et ses chiffres déjà connus.
 - **Instantané** (migration `0022`, relevé le 29/10/2026) : la plateforme montre ces chiffres dès son installation.
 
+### D6 — Calendrier économique officiel, avec compte à rebours (3d)
+
+| Calendrier | Format | Retenu | Heure |
+|---|---|---|---|
+| BEA (États-Unis) | ICS | PIB ; revenus et dépenses des ménages (inflation PCE) | publiée |
+| Eurostat (zone euro) | ICS | euro-indicateurs : PIB, inflation, chômage | jour seul |
+| BNS (Suisse) | ICS (un fichier par année) | évaluations de politique monétaire (communiqué) | publiée |
+| Fed (FOMC) | page HTML | réunions ; décision le second jour | jour seul |
+| BCE | page HTML | réunions de politique monétaire, jour de la décision | jour seul |
+| INS (Tunisie) | page HTML | comptes nationaux, chômage, prix à la consommation | jour seul |
+
+Cités seulement, avec la raison :
+- BLS : son site refuse les robots ;
+- Banque d'Angleterre : ses conditions limitent la réutilisation à un usage personnel ou interne ;
+- Banque du Japon : page web sans format lisible par programme vérifié ;
+- BCT : ne publie pas à l'avance les dates de ses réunions.
+
+Règles :
+
+- **Aucune heure inventée.** Une source qui ne publie que le jour donne un événement « du jour ». Le compte à rebours y est en jours (« demain », « dans 6 jours ») ; ailleurs, il avance à la seconde (« dans 2 h 03 min 04 s »). Une publication passée reste visible un jour (« publié il y a 4 h »).
+- **Date provisoire.** La Fed écrit : « Each meeting date is tentative until confirmed at the meeting immediately preceding it ». Seule la prochaine réunion du FOMC est donc confirmée ; les suivantes sont marquées « date provisoire selon la source ».
+- **Titre d'origine.** Chaque événement garde le titre publié par la source, avec le lien vers son calendrier. L'écran le précède d'un libellé français (« PIB des États-Unis »).
+- **Collecte.** Le processus `official-data` relit les calendriers une fois par jour (7 requêtes). Chaque relevé remplace tout le calendrier de sa source : une date déplacée ou une réunion annulée disparaît. Une source en panne garde son calendrier connu. Les événements gardés vont de la semaine écoulée aux 14 mois à venir.
+- **Instantané** (migration `0023`) : les calendriers lus le 29/10/2026, jusqu'à fin 2027.
+
+### D7 — Liens officiels de chaque instrument, vérifiés chaque semaine (3e)
+
+- **Quels liens.** Les relations investisseurs de chaque action, l'agence de la dette de chaque obligation (TreasuryDirect, Finanzagentur, Agence France Trésor, MEF), les spécifications de chaque contrat à terme (CME Group, ICE), le fournisseur de chaque indice (S&P DJI, STOXX, Bourse de Tunis), les banques centrales des deux devises d'une paire, et le site de chaque place de cotation. Liste dans `official_links.py`, relevée le 29/10/2026.
+- **Le BTA tunisien n'a aucun lien** : le site du ministère des Finances présente un certificat de sécurité invalide, et aucune page officielle des BTA n'a été trouvée. La fiche le dit. Un test vérifie que chaque instrument actif du catalogue a au moins un lien ou une raison.
+- **Vérification.** Chaque adresse est demandée une fois par seconde, avec l'agent `Floorlight/0.1`, et classée :
+  - atteinte (2xx) ;
+  - le site refuse les robots (défi Cloudflare, refus Akamai) : le lien est donné, car c'est la page officielle, avec « non vérifié automatiquement » ;
+  - morte (404, 410, ou nom de domaine disparu alors que le réseau répond) : le lien n'est plus affiché ;
+  - injoignable (certificat, délai, erreur du serveur).
+- **Deux erreurs de méthode trouvées, et corrigées, sur la vraie vérification :**
+  - une coupure du réseau a fait passer 55 liens pour morts. Le contrôle interroge maintenant deux témoins (Fed, BCE) : si aucun ne répond, il s'arrête sur « réseau indisponible » (code 2) sans rien déclarer mort ;
+  - une panne passagère de résolution a fait passer le lien de JPMorgan Chase pour mort, alors qu'il répondait. Un nom non résolu est maintenant redemandé après 5 secondes avant de conclure.
+- **Relevé du 29/10/2026** : 73 liens, 55 atteints, 18 sites qui refusent les robots (CME Group, S&P DJI, NSE, RBA, AFT, ASML, SAP, Nestlé, Sony, Infosys), aucun mort.
+- **Test des liens morts.** La commande `task links:check` sort en erreur s'il reste un lien mort. Le contrôle hebdomadaire de la CI (`.github/workflows/liens-officiels.yml`, le lundi à 06:00 UTC) l'exécute. Il est hors des contrôles de chaque commit : une page tierce indisponible ne doit pas bloquer une livraison. Le processus `official-data` refait aussi la vérification chaque semaine, d'après la date du plus ancien relevé (un redémarrage ne la relance pas), et la fiche affiche « vérifié le … ».
+- **Actualités** : chaque titre renvoie déjà vers l'article d'origine, dans un nouvel onglet (tranche 5c de la Phase 3).
+
 ## Conséquences
 
 - Migration `0019` :
@@ -138,3 +179,10 @@ Règles :
   - `official_macro_sources.py` et `official_indicator_collector.py`, branchés sur le processus `official-data` ;
   - API : chaque chiffre macroéconomique porte sa source et ses dates ; fiche des matières premières : `reports` ;
   - tests : `test_official_indicators.py` (lecture des 5 sources sur des extraits fidèles, page inattendue, collecte et panne d'une source), `test_macro_integration.py` (Tunisie, Fed du mois en cours, import qui garde le mois en cours), `test_fundamentals_integration.py` (USD/TND comparés aux deux zones, USD/INR non suivie, stocks de l'EIA sur le WTI), `MacroIndicatorsCard.test.tsx`, `InstrumentFundamentalsCard.test.tsx`, parcours réel `e2e/markets.spec.ts`.
+- 3d :
+  - migration `0023` (table `economic_events`, 6 sources) ;
+  - `economic_calendar_sources.py`, `economic_calendar_collector.py`, `economic_calendar_service.py` ;
+  - route `GET /api/v1/market/economic-calendar?days=` (1 à 425 jours) ;
+  - carte « Calendrier économique » de l'écran Marchés ;
+  - tests : `test_economic_calendar.py` (6 calendriers, heure de Zurich convertie, réunion du FOMC confirmée ou provisoire, page inattendue, collecte et panne), `test_economic_calendar_integration.py`, `calendar.test.ts` (comptes à rebours calculés à la main, fuseau de l'utilisateur), `EconomicCalendarCard.test.tsx`, parcours réel `e2e/markets.spec.ts` (le compte à rebours avance).
+- 3e : migration `0024` (table `link_checks`, relevé du 29/10/2026) ; `official_links.py`, `link_checker.py`, `link_check_repository.py`, commande `check_links.py` ; fiche d'instrument : `officialLinks`, `noOfficialLinkReason` ; carte « Liens officiels » ; tests `test_official_links.py` (classement, témoins du réseau, seconde chance), `test_catalogue_api.py` (couverture de tout le catalogue, KO, CL, BTA), `OfficialLinksCard.test.tsx`, parcours réel `e2e/markets.spec.ts` (Airbus).

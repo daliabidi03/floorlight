@@ -60,6 +60,13 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(page.getByRole("list", { name: "Séances de la semaine" })).toContainText(
       "lundi 09:00 → lundi 17:30",
     );
+    // Liens officiels (étape 3e) : relations investisseurs et place, avec leur vérification
+    const links = page.getByRole("list", { name: "Liens officiels : Airbus" });
+    await expect(links.getByRole("link", { name: /Relations investisseurs/ })).toHaveAttribute(
+      "href",
+      "https://www.airbus.com/en/investors",
+    );
+    await expect(links).toContainText(/vérifié le \d{2}\/\d{2}\/\d{4}/);
     await page.screenshot({ path: testInfo.outputPath("fiche-actif.png"), fullPage: true });
 
     // Les places de cotation dans la barre du haut
@@ -233,6 +240,18 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(sources).toContainText("Institut National de la Statistique");
     await expect(sources).toContainText(/récupéré le \d{2}\/\d{2}\/\d{4}/);
     await expect(card.getByText(/^Mises à jour annoncées par les sources : /)).toBeVisible();
+
+    // Calendrier économique officiel (étape 3d) : la prochaine publication à l'heure annoncée est
+    // mise en avant, et son compte à rebours avance à la seconde
+    const calendar = page.getByRole("region", { name: "Calendrier économique" });
+    const upcoming = calendar.getByRole("list", { name: "Prochaines publications" });
+    await expect(upcoming.getByRole("listitem").first()).toBeVisible();
+    const next = calendar.getByRole("region", { name: "Prochaine publication à l'heure annoncée" });
+    const before = await next.textContent();
+    await expect(next).not.toHaveText(before ?? "", { timeout: 3_000 });
+    await expect(calendar.getByRole("list", { name: "Sources des données" })).toContainText(
+      "Eurostat",
+    );
     await card.getByRole("button", { name: "C'est quoi : Inflation sur un an ?" }).click();
     await expect(page.getByText(/Hausse des prix à la consommation/)).toBeVisible();
     await page.keyboard.press("Escape");

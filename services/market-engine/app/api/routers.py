@@ -16,6 +16,7 @@ from app.api import (
     access,
     candles,
     catalogue,
+    economic_calendar,
     engine_settings,
     execution_parameters,
     fundamentals,
@@ -52,6 +53,7 @@ protected_router.include_router(model_parameters.router)
 protected_router.include_router(execution_parameters.router)
 protected_router.include_router(indicators.router)
 protected_router.include_router(macro.router)
+protected_router.include_router(economic_calendar.router)
 protected_router.include_router(fundamentals.router)
 protected_router.include_router(news.router)
 protected_router.include_router(news_feeds.router)

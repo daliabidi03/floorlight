@@ -1,0 +1,98 @@
+import { ExternalLink } from "lucide-react";
+
+import { toProblem } from "@/shared/lib/api/problem";
+import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import { Card } from "@/shared/ui/Card";
+import { DataBadge } from "@/shared/ui/DataBadge";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { ErrorState } from "@/shared/ui/ErrorState";
+import { Skeleton } from "@/shared/ui/Skeleton";
+
+import { useEconomicCalendar } from "../hooks/useEconomicCalendar";
+import { ZONE_LABELS } from "../utils/macro";
+import { EconomicEventRow } from "./EconomicEventRow";
+import { NextTimedPublication } from "./NextTimedPublication";
+import { SourcesLine } from "./SourcesLine";
+
+/** Les prochaines publications et décisions : assez pour les deux semaines à venir. */
+const EVENTS_SHOWN = 12;
+
+/**
+ * Calendrier économique officiel (UI-06, étape 3d) : publications et décisions de banques
+ * centrales à venir, chacune avec son compte à rebours, sa source et son lien. Une heure n'est
+ * affichée que si la source la publie ; les calendriers non lisibles par programme sont cités.
+ */
+export function EconomicCalendarCard() {
+  const calendar = useEconomicCalendar();
+  const timezone = usePreferencesStore((state) => state.timezone);
+  const events = calendar.events.slice(0, EVENTS_SHOWN);
+  const urlOf = Object.fromEntries(calendar.sources.map((source) => [source.code, source.url]));
+  return (
+    <Card
+      title="Calendrier économique"
+      description="Prochaines publications officielles et décisions des banques centrales, dans votre fuseau horaire. Le compte à rebours suit l'heure publiée par chaque source."
+      actions={<DataBadge kind="official" />}
+    >
+      {calendar.isLoading && calendar.error === null && (
+        <div aria-busy="true">
+          <Skeleton className="h-64 w-full" />
+        </div>
+      )}
+      {calendar.error !== null && (
+        <ErrorState
+          title="Calendrier économique indisponible"
+          message={toProblem(calendar.error).detail}
+          correlationId={toProblem(calendar.error).correlationId}
+          onRetry={calendar.retry}
+        />
+      )}
+      {!calendar.isLoading && calendar.error === null && events.length === 0 && (
+        <EmptyState
+          title="Aucune publication à venir"
+          description="Le calendrier apparaîtra après le prochain relevé des sources officielles."
+        />
+      )}
+      <NextTimedPublication events={calendar.events} timezone={timezone} />
+      {events.length > 0 && (
+        <ol aria-label="Prochaines publications" className="flex flex-col divide-y divide-border">
+          {events.map((event) => (
+            <EconomicEventRow
+              key={`${event.source}-${event.title}-${event.day}`}
+              event={event}
+              sourceUrl={urlOf[event.source] ?? null}
+              timezone={timezone}
+            />
+          ))}
+        </ol>
+      )}
+      {calendar.otherCalendars.length > 0 && (
+        <div className="flex flex-col gap-1 text-sm">
+          <p className="font-medium text-text">
+            Autres calendriers officiels, à consulter sur place
+          </p>
+          <ul className="flex flex-col gap-1 text-text-muted">
+            {calendar.otherCalendars.map((other) => (
+              <li key={other.url}>
+                {ZONE_LABELS[other.zone]} :{" "}
+                <a
+                  href={other.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-accent-text underline"
+                >
+                  {other.name}
+                  <ExternalLink size={14} aria-hidden="true" />
+                  <span className="sr-only"> (nouvel onglet)</span>
+                </a>{" "}
+                — {other.reason}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+      {calendar.sources.length > 0 && (
+        <SourcesLine sources={calendar.sources} timezone={timezone} />
+      )}
+    </Card>
+  );
+}
