@@ -5,6 +5,43 @@
 
 ---
 
+## 29/10/2026 — Feuille de route vers la Phase 5, étape 1 : décisions sur les points ouverts de la Phase 4
+
+Phase 4 validée par l'utilisateur. Feuille de route en six étapes, dans l'ordre : 1 décisions, 2 identité visuelle et carte des marchés, 3 données officielles, 4 jeux de données de l'IA, 5 fonctionnalités originales EXT-10 à 13, 6 Phase 5 ; arrêt à la fin de l'étape 6.
+
+### Fait — étape 1
+
+| Problème ouvert | Décision de l'utilisateur | Réalisé |
+|---|---|---|
+| n° 3 | corriger le titre de `docs/01` et le chemin des captures de REF-01 | titre « Cahier des charges structuré — Floorlight » et sous-titre ; captures dans `docs/captures/ref-01/` |
+| n° 4 | supprimer les images locales orphelines `floorlight/*:dev` | vérifié qu'aucun fichier ni conteneur ne les utilisait, puis `docker rmi` des trois images ; l'ancien dépôt `MedAlli26/floorlight` n'est pas touché |
+| n° 5 | date de soutenance inconnue : garder l'hypothèse | `docs/planning.md` : hypothèse du 11/06/2027 écrite comme telle |
+| n° 8 | `INDEX` dans le glossaire de CLAUDE.md §8 | ajouté (indices suivis, non négociables, ADR-009) |
+| n° 9 | concentration à deux seuils : avertissement à 40 %, blocage à 60 %, réglables | voir ci-dessous (ADR-012 D21) |
+| n° 10 | garder 300 ms et ajouter un budget de régression de 30 % en CI | voir ci-dessous (ADR-004 §4 ter) |
+
+**Limites à deux seuils (RSK-01, RSK-03, ADR-012 D21).**
+
+- **core-api** : `LimitLevels` réunit le seuil d'avertissement et le seuil de blocage d'une limite pour une cible ; score en ligne brisée, 60 au seuil d'avertissement et 100 au seuil de blocage, 99 au plus sans seuil de blocage (F-RSK-11) ; un seuil de chaque nature par type et par cible, l'avertissement plus bas (`LIMIT_LEVELS_INVERTED`) ; limites de la plateforme : 40 % (avertissement) et 60 % (blocage) par instrument ; raisons et alertes qui nomment les deux seuils ; une alerte d'avertissement qui franchit le blocage est aggravée et annoncée. Migration `V25` (index unique étendu à la nature, glossaire « limite de risque », « feu de risque », « contrôle avant l'ordre »).
+- **Contrat** : chaque limite du feu porte `warningThreshold`, `blockingThreshold`, `score` et `level` ; client TypeScript régénéré.
+- **Interface** : carte « Limites de risque » (une ligne par limite, colonnes « Avertissement au-delà de » et « Blocage au-delà de ») ; fenêtre de réglage à deux champs par limite (vide = pas de seuil, avertissement plus bas vérifié avant l'envoi) ; feu de risque avec un repère à 60 sur la jauge et les deux seuils de la part de l'instrument ; détail « Pourquoi ce feu ? » avec les seuils et le score de chaque limite.
+- **Vérifié** : 508 tests core-api (dont `LimitLevelsTest` 21, `LimitRuleChecksTest` 4, `PreTradeEvaluationTest` 12 recalculés à la main, `RiskLimitsApiIntegrationTest` 8, `RiskAlertReconciliationTest` 5 avec l'aggravation), 458 tests de l'interface, parcours d'interface 92.
+
+**Budget de régression de la latence (NFR-01, ADR-004 §4 ter).**
+
+- **Constat** (relevés joints aux rapports des trois dernières CI) : un même code donnait des 95e centiles du simple au double (`/api/v1/me` 98 puis 241 ms) ; **la CI du dernier commit de la Phase 4 n'était verte que grâce à la relance automatique du parcours de latence** (premier essai : rapport de risque à 336 ms, au-delà de 300 ms). L'entrée du rituel de fin de Phase 4 disait « aucun relancé » pour la CI d'avant ; c'était vrai pour celle-là, pas pour la suivante.
+- **Cause mesurée** : le rapport de risque ne coûte que 11 ms dans market-engine ; les pics venaient des vérifications de santé de Docker (430 ms de processeur toutes les 10 à 15 s pour `market-feed` et `news-feed`, 110 à 125 ms toutes les 10 s pour quatre services Python), qui retardaient les requêtes en cours sur la machine de CI.
+- **Correction à la cause** : fichier de battement de cœur touché par les processus de fond, vérifié par `find -newermt` (1 ms) ; requête HTTP écrite par bash pour les services (3 ms) ; cas d'échec vérifiés (fichier vieux de 60 s, fichier absent, chemin 404, port fermé : refusés). Le parcours mesure 40 fois chaque lecture au lieu de 20.
+- **Budget** : 95e centile au plus $\max(1{,}30 \times \text{référence},\ \text{référence} + 20\ \text{ms})$, contrôlé en CI seulement ; référence `apps/web/e2e/latence-reference.json` relevée depuis une exécution réussie et sans relance de la CI (`task perf:reference RUN=<numéro>`, qui refuse les autres) ; étape « Machine de la CI » ajoutée au job.
+
+### Problèmes rencontrés et corrigés
+
+- **Erreur trouvée dans des tests existants** (étape B2, migration 0015) : deux tests du fil des prix (`test_the_worker_publishes_quotes_and_its_status_on_redis`, `test_the_status_route_reports_a_stopped_feed_then_a_running_one`) ne passaient que si un test précédent avait remis le moteur en mode Simulé dans la base partagée, et si l'historique synthétique existait déjà ; lancés seuls, ils échouaient (reproduit avant toute modification). Correction : mode Simulé posé par une fixture partagée (`simulated_mode`, dans `conftest.py`), et attente de la condition (deux cotations publiées) au lieu d'une durée fixe de 2,5 s.
+- **Débordement à 390 et 320 px** de la page d'un portefeuille (121 px, trouvé par `responsive.spec.ts`) : le texte « aucun » lu par les lecteurs d'écran dans une case vide du tableau, positionné en absolu, sortait de la zone qui défile. Corrigé à la source : la zone qui défile de `DataTable` est positionnée (tous les tableaux en profitent).
+- Attentes des tests écrites avec une espace ordinaire au lieu de l'espace fine insécable des pourcentages : normalisation explicite (`\u202f`).
+
+---
+
 ## 29/10/2026 — Fin de la Phase 4 : rituel de fin de phase
 
 ### Fait

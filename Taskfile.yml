@@ -257,6 +257,15 @@ tasks:
     cmds:
       - npx playwright test
 
+  perf:reference:
+    desc: "Relevé de référence du budget de latence, depuis une exécution réussie de la CI (task perf:reference RUN=<numéro>)"
+    dir: "{{.WEB_DIR}}"
+    requires:
+      vars: [RUN]
+    cmds:
+      - node e2e/record-latency-reference.ts {{.RUN}}
+      - npx prettier --write --log-level warn e2e/latence-reference.json
+
   build:
     desc: Construire l'interface, les paquets Java et toutes les images Docker
     deps: [env]

@@ -17,6 +17,7 @@ import logging.config
 import signal
 import time
 from datetime import UTC, datetime
+from pathlib import Path
 
 import httpx2
 from redis.exceptions import RedisError
@@ -46,6 +47,7 @@ from app.services.real_delayed_feed import (
 from app.services.redis_quote_publisher import RedisQuotePublisher
 from app.services.replay_feed_builder import build_replay_feed
 from app.services.simulation_repository import SimulationRepository
+from app.workers.heartbeat_file import beat
 from floorlight_observability import build_logging_config
 
 _logger = logging.getLogger(__name__)
@@ -76,7 +78,9 @@ async def run_price_feed(settings: Settings, stop: asyncio.Event) -> None:
         while not stop.is_set():
             pollers = _start_provider_polling(feed, stop)
             try:
-                has_settings_changed = await _run_ticks(feed, publisher, engine, stop)
+                has_settings_changed = await _run_ticks(
+                    feed, publisher, engine, stop, settings.heartbeat_file
+                )
             finally:
                 for poller in pollers:
                     poller.cancel()
@@ -145,7 +149,11 @@ async def _start_feed(
 
 
 async def _run_ticks(
-    feed: MarketFeed, publisher: RedisQuotePublisher, engine: Engine, stop: asyncio.Event
+    feed: MarketFeed,
+    publisher: RedisQuotePublisher,
+    engine: Engine,
+    stop: asyncio.Event,
+    heartbeat_file: Path | None,
 ) -> bool:
     """Fait tourner le fil jusqu'à l'arrêt (False) ou jusqu'à un changement de réglages (True)."""
     candles = CandleRepository(engine)
@@ -162,6 +170,7 @@ async def _run_ticks(
             await publisher.publish_quotes(quotes)
             if started >= next_status_at:
                 await publisher.publish_status(feed.status(now))
+                beat(heartbeat_file)
                 next_status_at = started + STATUS_INTERVAL_SECONDS
         except RedisError as error:
             # Redis momentanément absent : le fil continue, la publication reprendra.

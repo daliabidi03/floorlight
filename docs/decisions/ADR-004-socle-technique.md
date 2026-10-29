@@ -87,6 +87,38 @@ L'accessibilité est vérifiée par **axe-core dans Playwright** (WCAG 2.2 A et 
 - **Premier passage en CI (29/10/2026)** : sur le runner GitHub (4 processeurs pour toute la plateforme, le navigateur et un second parcours en parallèle), le 95e centile du rapport de risque a atteint 374 ms puis 323 ms (35 ms en local), celui de la performance 327 ms. Cause : market-engine lisait l'historique symbole par symbole (23 requêtes SQL par rapport, cinq décimaux construits par bougie) et cherchait le taux sans risque en classant toute la table macroéconomique. Corrigé à la cause, sans toucher au seuil : clôtures journalières de tous les symboles lues en une requête (`CandleRepository.load_daily_closes`, mêmes journées que le graphique D1, vérifié par test), dernier taux directeur lu seul (`MacroRepository.latest_of`). Calcul du risque dans market-engine : 16 → 7 ms ; de bout en bout en local, p50 du risque 35 → 24 ms, de la performance 29 → 20 ms.
 - Écarté : un outil de charge dédié (k6, Gatling) : il mesurerait la tenue en charge, pas l'objectif tel qu'il est écrit (le temps de réponse vu par un utilisateur), et ajouterait un outil à la chaîne.
 
+## 4 ter. Budget de régression de la latence et vérifications de santé légères (NFR-01, 29/10/2026)
+
+**Décision de l'utilisateur** (problème ouvert n° 10 de la Phase 4) : garder le seuil de 300 ms et ajouter un budget de régression en CI : échec si le 95e centile d'une lecture augmente de plus de 30 % par rapport au relevé de référence enregistré.
+
+**Constat avant de construire le budget.** Les relevés joints aux rapports des trois dernières CI montraient un 95e centile très instable d'une exécution à l'autre, pour un même code : `/api/v1/me` à 98 ms puis 241 ms dans la même exécution (le parcours relancé), le rapport de risque à 336 ms puis 244 ms. La CI du commit de documentation qui a suivi la correction de la Phase 4 n'était verte que grâce à la relance automatique du parcours de latence : le premier essai dépassait 300 ms. Un budget de 30 % sur une mesure aussi bruitée échouerait sans régression.
+
+**Cause, mesurée.** Dans market-engine, le rapport de risque ne coûte que 11 ms (95e centile 12 ms, mesuré dans le conteneur). Le bruit venait des vérifications de santé de Docker, lancées toutes les 10 à 15 s dans chaque conteneur :
+
+| Vérification | Processeur par appel | Fréquence |
+|---|---|---|
+| `market-feed` : module Python qui relisait le battement de cœur dans Redis | 426 ms | 10 s |
+| `news-feed` : idem | 434 ms | 15 s |
+| market-engine, ai-service, risk-lab, MLflow : `python -c "import urllib.request…"` | 110 à 125 ms | 10 s |
+
+Soit des pics réguliers de 0,1 à 0,4 s de processeur : sur la machine de la CI, qui fait tourner toute la plateforme, le navigateur et les tests, chaque pic retarde les requêtes en cours, quelle que soit la lecture.
+
+**Correction à la cause** (aucun seuil, aucun délai ni aucune relance modifiés) :
+
+- `market-feed` et `news-feed` touchent un fichier juste après avoir écrit leur battement de cœur dans Redis (`app/workers/heartbeat_file.py`, variable `HEARTBEAT_FILE`) ; Docker vérifie seulement sa date (`find -newermt '-30 seconds'`, 2 minutes pour `news-feed`) : **1 ms**. Le sens ne change pas : un fichier récent prouve que le processus tourne et que Redis a accepté son battement de cœur. Les deux anciens modules de vérification sont retirés.
+- Les services HTTP sont vérifiés par une requête écrite par bash (`/dev/tcp`), sans lancer Python : **3 ms**. La réponse doit commencer par un statut 200 ; un chemin inconnu (404) ou un port fermé est refusé (vérifié).
+- Le parcours mesure **40 fois** chaque lecture au lieu de 20 : le 95e centile écarte alors les deux mesures les plus lentes, et non une seule.
+
+**Budget** (`e2e/latency-budget.ts`, contrôlé par `e2e/api-latency.spec.ts`) :
+
+- le 95e centile de chaque lecture, et de l'ensemble, ne dépasse pas $\max(1{,}30 \times \text{référence},\ \text{référence} + 20\ \text{ms})$. Le plancher de 20 ms est le bruit de mesure observé entre deux exécutions du même code après la correction (voir le relevé ci-dessous) : sans lui, une lecture de 30 ms échouerait pour 10 ms de plus ;
+- une lecture absente de la référence (nouvelle) n'a que le seuil de 300 ms, jusqu'au prochain relevé ;
+- **contrôlé seulement en CI**, sur la machine où la référence est prise ; en local, la comparaison est jointe au relevé sans faire échouer le parcours (un poste et le runner ne sont pas comparables) ;
+- la référence, `apps/web/e2e/latence-reference.json`, vient toujours d'une exécution **réussie et sans relance** de la CI : `task perf:reference RUN=<numéro>` télécharge le rapport, refuse une exécution en échec ou dont le parcours de latence a été relancé, et écrit le relevé avec son exécution et son commit. On ne la renouvelle qu'après un changement voulu (une lecture ajoutée, un calcul enrichi), jamais pour faire passer un contrôle (règle d'or 12) ;
+- la machine de la CI est décrite à chaque exécution (étape « Machine de la CI » : processeurs et mémoire).
+
+**Écarté** : relever le seuil ou multiplier les relances (contraire à la règle d'or 12) ; comparer la médiane plutôt que le 95e centile (plus stable, mais ce n'est pas l'objectif écrit) ; une référence prise sur le poste de développement (machine différente de celle du contrôle) ; espacer les vérifications de santé à 30 s (moins de pics, mais chacun aussi lourd, et une panne vue trois fois plus tard).
+
 ## 5. Autres choix
 
 | Sujet | Choix |

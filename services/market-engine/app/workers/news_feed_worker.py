@@ -2,8 +2,9 @@
 
 Lancé par `python -m app.workers.news_feed_worker`, dans la même image que l'API mais dans un
 conteneur à part : un flux en panne ou lent ne ralentit ni l'API ni le fil des prix.
-Toutes les 15 secondes, un battement de cœur est écrit dans Redis (`news:status`) : la
-vérification de santé de Docker le lit (`news_feed_healthcheck.py`).
+Toutes les 15 secondes, un battement de cœur est écrit dans Redis (`news:status`) ; le processus
+touche aussi un fichier, dont la vérification de santé de Docker lit la date sans lancer Python
+(`heartbeat_file.py`, ADR-004 §4 ter).
 """
 
 import json
@@ -13,6 +14,7 @@ import signal
 import threading
 import time
 from datetime import UTC, datetime
+from pathlib import Path
 from types import FrameType
 
 from redis import Redis
@@ -23,6 +25,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import create_database_engine
 from app.core.redis_client import create_redis
 from app.services.news_collector import NewsCollectionReport, collect_news, news_http_client
+from app.workers.heartbeat_file import beat
 from app.workers.news_status import NEWS_STATUS_KEY
 from floorlight_observability import build_logging_config
 
@@ -40,7 +43,7 @@ def run_news_feed(settings: Settings, stop: threading.Event) -> None:
     try:
         with news_http_client() as client:
             while not stop.is_set():
-                _heartbeat(redis, last_run_at, last)
+                _heartbeat(redis, last_run_at, last, settings.heartbeat_file)
                 try:
                     # La pause de politesse entre deux flux s'interrompt si le conteneur s'arrête
                     last = collect_news(engine, client, datetime.now(UTC), stop.wait)
@@ -50,7 +53,7 @@ def run_news_feed(settings: Settings, stop: threading.Event) -> None:
                     _logger.exception("collecte des actualités interrompue")
                 next_run = time.monotonic() + COLLECTION_INTERVAL_SECONDS
                 while not stop.is_set() and time.monotonic() < next_run:
-                    _heartbeat(redis, last_run_at, last)
+                    _heartbeat(redis, last_run_at, last, settings.heartbeat_file)
                     stop.wait(HEARTBEAT_INTERVAL_SECONDS)
     finally:
         redis.close()
@@ -59,7 +62,10 @@ def run_news_feed(settings: Settings, stop: threading.Event) -> None:
 
 
 def _heartbeat(
-    redis: Redis, last_run_at: datetime | None, report: NewsCollectionReport | None
+    redis: Redis,
+    last_run_at: datetime | None,
+    report: NewsCollectionReport | None,
+    heartbeat_file: Path | None,
 ) -> None:
     status = {
         "heartbeatAt": datetime.now(UTC).isoformat(),
@@ -71,6 +77,8 @@ def _heartbeat(
         redis.set(NEWS_STATUS_KEY, json.dumps(status))
     except RedisError:
         _logger.warning("battement de cœur non écrit (Redis indisponible)")
+        return
+    beat(heartbeat_file)
 
 
 def main() -> None:

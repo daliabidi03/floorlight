@@ -28,17 +28,6 @@ def simulated(symbol: str) -> str:
 
 
 @pytest.fixture
-def simulated_mode(database_engine: Engine) -> Iterator[None]:
-    """Mode Simulé le temps du test : le graphique montre alors la série du fil simulé (LIVE)."""
-    with database_engine.begin() as connection:
-        original = connection.execute(text("SELECT mode FROM engine_settings")).scalar_one()
-        connection.execute(text("UPDATE engine_settings SET mode = 'SIMULATED'"))
-    yield
-    with database_engine.begin() as connection:
-        connection.execute(text("UPDATE engine_settings SET mode = :mode"), {"mode": original})
-
-
-@pytest.fixture
 def replay_mode(database_engine: Engine) -> Iterator[None]:
     """Rejeu historique parti du 01/06/2026 le temps du test : l'historique s'arrête la veille."""
     with database_engine.begin() as connection:

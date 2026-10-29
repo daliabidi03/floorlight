@@ -115,3 +115,18 @@ def authorization(token_factory: TokenFactory) -> Callable[..., dict[str, str]]:
         return {"Authorization": f"Bearer {token}"}
 
     return header
+
+
+@pytest.fixture
+def simulated_mode(database_engine: Engine) -> Iterator[None]:
+    """Mode Simulé le temps du test, quel que soit l'ordre des tests.
+
+    Une base neuve est en Réel différé (migration 0015) : un test qui compte sur le Simulé ne doit
+    pas dépendre d'un autre test qui l'aurait choisi avant lui.
+    """
+    with database_engine.begin() as connection:
+        original = connection.execute(text("SELECT mode FROM engine_settings")).scalar_one()
+        connection.execute(text("UPDATE engine_settings SET mode = 'SIMULATED'"))
+    yield
+    with database_engine.begin() as connection:
+        connection.execute(text("UPDATE engine_settings SET mode = :mode"), {"mode": original})

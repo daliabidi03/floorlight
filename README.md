@@ -137,6 +137,7 @@ Les valeurs de `.env.example` sont des valeurs **de développement** : changez t
 | `task test` | tests unitaires et d'intégration (Docker requis pour Testcontainers) |
 | `task test:e2e` · `task test:e2e:stack` | tests Playwright sur l'interface seule (API simulée) · parcours réels sur la plateforme démarrée (après `task seed`) |
 | `task check` | **tout vérifier avant un commit** |
+| `task perf:reference RUN=<numéro>` | relevé de référence du budget de latence, depuis une exécution réussie et sans relance de la CI (ADR-004 §4 ter) |
 | `task api:export` | exporter les contrats OpenAPI puis régénérer le client TypeScript |
 | `task env` | créer `.env` et y générer les clés de sécurité manquantes (lancé par `task up`) |
 | `task cert` | créer le certificat HTTPS de `localhost` avec mkcert, s'il manque (lancé par `task up`) |

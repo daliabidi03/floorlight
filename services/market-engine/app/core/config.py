@@ -1,6 +1,7 @@
 """Configuration du service, lue dans les variables d'environnement (aucun secret dans le code)."""
 
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal
 
 from pydantic import Field, field_validator
@@ -48,12 +49,16 @@ class Settings(BaseSettings):
         default="http://core-api:8081", alias="CORE_API_INTERNAL_URL"
     )
     internal_api_token: str | None = Field(default=None, alias="INTERNAL_API_TOKEN")
+    # Processus de fond (market-feed, news-feed) : fichier touché à chaque battement de cœur, dont
+    # la vérification de santé de Docker lit la date sans lancer Python (ADR-004 §4 ter).
+    heartbeat_file: Path | None = Field(default=None, alias="HEARTBEAT_FILE")
 
     @field_validator(
         "market_session_hours",
         "simulation_seed",
         "redis_password",
         "internal_api_token",
+        "heartbeat_file",
         mode="before",
     )
     @classmethod

@@ -2,10 +2,13 @@
 
 import asyncio
 import json
+import time
 from collections.abc import Callable
 from datetime import UTC, datetime
 from decimal import Decimal
+from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 from redis import Redis
 from sqlalchemy import Engine, text
@@ -19,6 +22,8 @@ from app.workers.price_feed_worker import run_price_feed
 # Mardi 27/10/2026 14:00 UTC : les 6 places sont en séance.
 TUESDAY_SESSION = datetime(2026, 10, 27, 14, tzinfo=UTC)
 AuthorizationHeader = Callable[..., dict[str, str]]
+# Démarrage du fil sur une base neuve (historique synthétique créé d'abord), puis deux ticks
+FEED_START_TIMEOUT_SECONDS = 60
 
 
 def test_the_migration_seeds_settings_parameters_and_curves(database_engine: Engine) -> None:
@@ -76,19 +81,31 @@ def test_every_instrument_moves_and_bonds_stay_close_to_their_reference(
     assert quotes["CL"].price.as_tuple().exponent == -2
 
 
+@pytest.mark.usefixtures("simulated_mode")
 def test_the_worker_publishes_quotes_and_its_status_on_redis(
-    service_settings: Settings, redis_client: Redis
+    service_settings: Settings, redis_client: Redis, tmp_path: Path
 ) -> None:
-    settings = service_settings.model_copy(update={"market_session_hours": "ignored"})
+    heartbeat_file = tmp_path / "market-feed.heartbeat"
+    settings = service_settings.model_copy(
+        update={"market_session_hours": "ignored", "heartbeat_file": heartbeat_file}
+    )
+    started = time.time()
 
-    async def run_briefly() -> None:
+    def has_ticked_twice() -> bool:
+        message = redis_client.get(latest_quote_key("KO"))
+        return message is not None and json.loads(str(message))["sequence"] >= 2
+
+    async def run_until_two_ticks() -> None:
+        # Base neuve : le fil crée d'abord 5 ans d'historique ; on attend la condition elle-même
         stop = asyncio.Event()
         task = asyncio.create_task(run_price_feed(settings, stop))
-        await asyncio.sleep(2.5)
+        deadline = time.monotonic() + FEED_START_TIMEOUT_SECONDS
+        while not has_ticked_twice() and time.monotonic() < deadline:
+            await asyncio.sleep(0.2)
         stop.set()
         await task
 
-    asyncio.run(run_briefly())
+    asyncio.run(run_until_two_ticks())
 
     latest = json.loads(str(redis_client.get(latest_quote_key("KO"))))
     status = json.loads(str(redis_client.get(STATUS_KEY)))
@@ -97,8 +114,11 @@ def test_the_worker_publishes_quotes_and_its_status_on_redis(
     assert latest["source"] == "SIMULATED"
     assert status["isSessionScheduleEnforced"] is False
     assert len(redis_client.keys("quote:latest:*")) == 62
+    # Le battement de cœur publié a aussi touché le fichier lu par la vérification de santé
+    assert heartbeat_file.stat().st_mtime >= started - 1
 
 
+@pytest.mark.usefixtures("simulated_mode")
 def test_the_status_route_reports_a_stopped_feed_then_a_running_one(
     api: TestClient, authorization: AuthorizationHeader, redis_client: Redis
 ) -> None:
