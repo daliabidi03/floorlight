@@ -9,6 +9,7 @@ import {
   dividendBasisLabel,
   equityTakeaway,
   filingLabel,
+  newerReportSentence,
   formatAccountAmount,
   formatMultiple,
   formatRatioPercent,
@@ -108,12 +109,18 @@ describe("Fiche fondamentale : affichage (ANA-02)", () => {
     expect(conversionSentence(KO_EQUITY_FUNDAMENTALS)).toBeNull();
   });
 
-  it("cite le rapport annuel selon sa source", () => {
-    expect(filingLabel("SEC_EDGAR", 2025)).toBe(
-      "Rapport annuel 2025 déposé à la SEC (formulaire 10-K)",
+  it("cite le rapport annuel selon sa source et la clôture de son exercice", () => {
+    expect(filingLabel("SEC_EDGAR", "2025-03-31")).toBe(
+      "Rapport annuel de l'exercice clos le 31/03/2025, déposé à la SEC",
     );
-    expect(filingLabel("ESEF_FILINGS", 2025)).toBe(
-      "Rapport financier annuel 2025 au format européen ESEF",
+    expect(filingLabel("ESEF_FILINGS", "2024-12-31")).toBe(
+      "Rapport financier annuel de l'exercice clos le 31/12/2024, au format européen ESEF",
+    );
+  });
+
+  it("dit qu'un rapport plus récent est attendu", () => {
+    expect(newerReportSentence("2025-03-31")).toMatch(
+      /^Ces comptes sont ceux de l'exercice clos le 31\/03\/2025 : un rapport plus récent/,
     );
   });
 

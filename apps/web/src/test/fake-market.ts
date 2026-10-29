@@ -964,7 +964,7 @@ export const FAKE_MACRO_RESPONSE: MacroIndicatorsResponse = {
 
 const SEC_SOURCE: DataSourceResponse = {
   code: "SEC_EDGAR",
-  name: "U.S. Securities and Exchange Commission, EDGAR : comptes XBRL des rapports annuels 10-K",
+  name: "U.S. Securities and Exchange Commission, EDGAR : comptes XBRL des rapports annuels 10-K (sociétés américaines) et 20-F (sociétés étrangères)",
   url: "https://www.sec.gov/search-filings",
   licence:
     "Informations publiques de la SEC : copie et diffusion libres, en citant la SEC comme source",
@@ -1005,6 +1005,7 @@ export const KO_EQUITY_FUNDAMENTALS: EquityFundamentalsResponse = {
     source: "SEC_EDGAR",
     filingUrl: KO_10K,
   })),
+  isNewerReportExpected: false,
   price: { value: "70.00", currency: "USD", source: "SIMULATED", at: "2026-10-27T14:00:00Z" },
   conversion: null,
   ratios: {
@@ -1027,6 +1028,7 @@ export function fakeFundamentals(detail: InstrumentDetail): FundamentalsResponse
     bond: null,
     commodity: null,
     sources: [],
+    accountsUnavailableReason: null,
   };
   if (detail.bond !== null) {
     return {

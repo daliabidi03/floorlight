@@ -45,7 +45,7 @@ const IMPORT_PENDING =
   "Les chiffres apparaîtront après le prochain import des données par l'administrateur.";
 const EMPTY_DESCRIPTIONS: Record<AssetClass, string> = {
   EQUITY:
-    "Floorlight lit les comptes publiés à la SEC (sociétés américaines) et au format ESEF (sociétés européennes) ; ceux de cette société ne sont pas encore importés.",
+    "Floorlight lit les comptes publiés à la SEC (rapports 10-K et 20-F) et au format européen ESEF ; ceux de cette société ne sont pas encore importés.",
   FOREX: IMPORT_PENDING,
   BOND: IMPORT_PENDING,
   COMMODITY: IMPORT_PENDING,
@@ -84,7 +84,13 @@ export function InstrumentFundamentalsCard({ instrument }: { instrument: Instrum
           onRetry={retry}
         />
       )}
-      {isEmpty && (
+      {isEmpty && fundamentals.accountsUnavailableReason !== null && (
+        <EmptyState
+          title="Comptes annuels non disponibles"
+          description={fundamentals.accountsUnavailableReason}
+        />
+      )}
+      {isEmpty && fundamentals.accountsUnavailableReason === null && (
         <EmptyState title={EMPTY_TITLES[assetClass]} description={EMPTY_DESCRIPTIONS[assetClass]} />
       )}
       {fundamentals?.equity != null && (

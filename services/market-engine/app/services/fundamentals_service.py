@@ -46,6 +46,7 @@ from app.services.catalogue_repository import CatalogueRepository
 from app.services.data_source_repository import DataSource, DataSourceRepository
 from app.services.errors import InstrumentNotFoundError
 from app.services.fundamentals_repository import FundamentalsRepository
+from app.services.fundamentals_sources import ACCOUNTS_NOT_AVAILABLE
 from app.services.macro_repository import MacroRepository
 from app.services.macro_service import FIGURES_PER_INDICATOR
 from app.services.official_curve_repository import OfficialCurveRepository
@@ -64,6 +65,10 @@ ZONE_OF_CURRENCY = {"USD": Zone.US, "EUR": Zone.EUROZONE, "GBP": Zone.UNITED_KIN
 ZONE_OF_CURRENCY |= {"JPY": Zone.JAPAN, "CHF": Zone.SWITZERLAND}
 RATINGS_SOURCE = "CREDIT_RATINGS"
 EDITORIAL_SOURCE = "FLOORLIGHT_EDITORIAL"
+# Un rapport annuel est déposé au plus 4 mois après la clôture (20-F ; ESEF ; 10-K : 60 à 90
+# jours) : au-delà d'un an et 4 mois, l'exercice suivant est normalement déjà publié (ADR-014).
+FISCAL_YEAR_DAYS = 366
+ANNUAL_REPORT_DEADLINE_DAYS = 122
 
 
 class RatiosStatus(StrEnum):
@@ -127,6 +132,9 @@ class EquityRatios:
 class EquitySheet:
     fiscal_year: int
     lines: list[FigureLine]
+    # Exercice clos depuis plus d'un an et 4 mois : un rapport plus récent est déjà dû, mais la
+    # source ne publie pas encore ses chiffres structurés
+    is_newer_report_expected: bool
     price: PriceUsed | None
     conversion: Conversion | None
     ratios: EquityRatios
@@ -186,6 +194,8 @@ class FundamentalsSheet:
     currency: CurrencySheet | None = None
     bond: BondSheet | None = None
     commodity_factors: list[CommodityFactor] | None = None
+    # Action sans comptes : pourquoi aucune source structurée, gratuite et vérifiée n'en publie
+    accounts_unavailable_reason: str | None = None
 
 
 class FundamentalsService:
@@ -218,7 +228,14 @@ class FundamentalsService:
             cited = set() if equity is None else {line.figure.source for line in equity.lines}
             if equity is not None and equity.price is not None:
                 cited.add(equity.price.source.value)
-            return FundamentalsSheet(instrument, self.sources.find_all(cited), equity=equity)
+            return FundamentalsSheet(
+                instrument,
+                self.sources.find_all(cited),
+                equity=equity,
+                accounts_unavailable_reason=(
+                    ACCOUNTS_NOT_AVAILABLE.get(instrument.symbol) if equity is None else None
+                ),
+            )
         if instrument.asset_class is AssetClass.FOREX:
             currency = self._currency(instrument)
             cited = {
@@ -304,24 +321,56 @@ class FundamentalsService:
             )
         ]
         balance_ratios = _balance_ratios(latest)
+        period_end = max(figure.period_end for figure in latest.values())
+        is_newer_expected = (self.market_time().date() - period_end).days > (
+            FISCAL_YEAR_DAYS + ANNUAL_REPORT_DEADLINE_DAYS
+        )
         quote = self.quotes.latest(instrument.symbol)
         if quote is None:
             return EquitySheet(
-                fiscal_year, lines, None, None, balance_ratios, RatiosStatus.NO_PRICE
+                fiscal_year,
+                lines,
+                is_newer_expected,
+                None,
+                None,
+                balance_ratios,
+                RatiosStatus.NO_PRICE,
             )
         price = PriceUsed(quote.price, instrument.currency, quote.source, quote.market_time)
         if quote.source is QuoteSource.HISTORICAL_REPLAY:
-            return EquitySheet(fiscal_year, lines, price, None, balance_ratios, RatiosStatus.REPLAY)
+            return EquitySheet(
+                fiscal_year,
+                lines,
+                is_newer_expected,
+                price,
+                None,
+                balance_ratios,
+                RatiosStatus.REPLAY,
+            )
         conversion = None
         reported = _foreign_currency(latest, instrument.currency)
         if reported is not None:
             conversion = self._conversion(reported, instrument.currency)
             if conversion is None:
                 return EquitySheet(
-                    fiscal_year, lines, price, None, balance_ratios, RatiosStatus.NO_CONVERSION
+                    fiscal_year,
+                    lines,
+                    is_newer_expected,
+                    price,
+                    None,
+                    balance_ratios,
+                    RatiosStatus.NO_CONVERSION,
                 )
         ratios = _market_ratios(latest, price, conversion, balance_ratios)
-        return EquitySheet(fiscal_year, lines, price, conversion, ratios, RatiosStatus.COMPUTED)
+        return EquitySheet(
+            fiscal_year,
+            lines,
+            is_newer_expected,
+            price,
+            conversion,
+            ratios,
+            RatiosStatus.COMPUTED,
+        )
 
     def _conversion(self, reported: str, price_currency: str) -> Conversion | None:
         """Cours du moment de la paire qui relie les deux devises ; None sans cours publié."""

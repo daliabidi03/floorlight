@@ -1,0 +1,18 @@
+{
+  "data": [
+    {
+      "attributes": {
+        "period_end": "2024-12-31",
+        "json_url": "/IOG4E947OATN0KJYSD45/2024-12-31/ESEF/FR/0/IOG4E947OATN0KJYSD45-2024-12-31-0-fr.json",
+        "report_url": "/IOG4E947OATN0KJYSD45/2024-12-31/ESEF/FR/0/IOG4E947OATN0KJYSD45-2024-12-31-0-fr/reports/IOG4E947OATN0KJYSD45-2024-12-31-0-fr.xhtml"
+      }
+    },
+    {
+      "attributes": {
+        "period_end": "2023-12-31",
+        "json_url": "/IOG4E947OATN0KJYSD45/2023-12-31/ESEF/FR/0/IOG4E947OATN0KJYSD45-2023-12-31AR.json",
+        "report_url": "/IOG4E947OATN0KJYSD45/2023-12-31/ESEF/FR/0/IOG4E947OATN0KJYSD45-2023-12-31AR/reports/IOG4E947OATN0KJYSD45-2023-12-31AR.xhtml"
+      }
+    }
+  ]
+}

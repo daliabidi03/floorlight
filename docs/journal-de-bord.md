@@ -28,6 +28,28 @@ Plan en six tranches : 3a courbes de taux officielles et obligations calculées 
 
 - **L'interface plantait** dès que le moteur publiait la nouvelle source, avant que l'interface la connaisse (exhaustivité des libellés). Le moteur et l'interface sont donc livrés dans le même commit, et les libellés de source sont partagés par la fiche obligataire et la fiche action (`SOURCE_LABELS`).
 
+### Problème trouvé par les parcours réels et corrigé (3a)
+
+- **Le parcours de latence d'affichage (NFR-01) attendait une obligation « Simulé »** : depuis 3a, les obligations à courbe officielle sont « Calculé » et ne bougent plus à chaque seconde. La mesure se fait maintenant sur le BTA tunisien, seul titre encore simulé dans tous les modes (ADR-010, ADR-014).
+
+### Fait — tranche 3b : comptes des sociétés (ANA-02, ADR-014 D4)
+
+- **22 actions sur 27 ont leurs comptes**, contre 6 avant :
+  - SEC EDGAR, 10-K : Coca-Cola, JPMorgan Chase, IBM, Apple, Amazon, Microsoft, Caterpillar, Johnson & Johnson, ExxonMobil ;
+  - SEC EDGAR, **20-F** : ASML, SAP, Alibaba, Infosys, Toyota, Sony, TSMC, Petrobras, Vale ;
+  - ESEF : TotalEnergies, Sanofi, Airbus, LVMH.
+- Les concepts XBRL ont été choisis société par société, et chaque dette vérifiée sur ses composantes : Apple 7 979 + 12 350 + 78 328 = 98 657 millions d'USD.
+- **Les 5 autres affichent « Comptes annuels non disponibles », avec la raison vérifiée** :
+  - Siemens : aucun dépôt allemand structuré gratuit ;
+  - Nestlé : pas d'ESEF en Suisse ;
+  - Tencent : documents seulement ;
+  - Samsung : clé OpenDART exigée ;
+  - Reliance : accès automatisé refusé.
+- **Rien n'est approché.** Un indicateur non balisé en concept standard reste vide : dette de Caterpillar, d'Alibaba et de Vale, BPA de Vale, dividende de Sony (division des actions), dividende 2025 d'ASML (trimestriel seulement).
+- **Exercice ancien signalé** quand le rapport suivant est déjà dû (clôture il y a plus d'un an et 4 mois) : TSMC, Petrobras, Toyota, Sony, Infosys, LVMH. Le rapport est désigné par sa date de clôture (« exercice clos le 31/03/2025 »), et non plus « 10-K 2025 », faux pour un 20-F.
+- **Adresse de contact SEC** : la SEC l'exige pour tout accès automatisé. La variable `SEC_CONTACT_EMAIL` est à renseigner par la personne qui installe Floorlight. Elle n'est envoyée qu'à `data.sec.gov` (test), et aucune adresse d'utilisateur n'est jamais utilisée. Vide : pas de requête à la SEC, et la commande l'explique.
+- **Instantané** (migration `0021`) produit par le même code que l'import. Le relevé de recherche du 29/10/2026 a été fait sans adresse de contact (une vingtaine de requêtes, servies) ; ADR-014 le dit.
+
 ### Problème de CI suivi (NFR-01)
 
 - Après le rendu concurrent (`242bb1c`), la CI est verte, mais le contrôle de tous les écrans n'est passé qu'à sa relance : une tâche de 55 ms sur l'écran Marchés (clair). Elle n'est pas reproduite en local, même processeur ralenti 8 fois après axe-core, places ouvertes : aucune image bloquée.

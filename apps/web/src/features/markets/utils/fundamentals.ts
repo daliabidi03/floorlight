@@ -8,7 +8,7 @@ import type {
   RatingOutlook,
   Zone,
 } from "@/shared/lib/api/generated/market-engine";
-import { formatNumber } from "@/shared/i18n/format";
+import { formatDate, formatNumber } from "@/shared/i18n/format";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 
 import { formatPointChange } from "./macro";
@@ -111,12 +111,24 @@ export function conversionSentence(equity: EquityFundamentalsResponse): string |
   );
 }
 
-/** Rapport annuel cité sous les comptes : « rapport 10-K à la SEC » ou « rapport ESEF ». */
-export function filingLabel(source: string, fiscalYear: number): string {
-  const year = String(fiscalYear);
+/**
+ * Rapport annuel cité sous les comptes, désigné par la clôture de son exercice : Toyota clôt le
+ * 31 mars, Apple fin septembre. À la SEC : 10-K (sociétés américaines) ou 20-F (étrangères).
+ */
+export function filingLabel(source: string, periodEnd: string): string {
+  const closing = formatDate(periodEnd);
   return source === "SEC_EDGAR"
-    ? `Rapport annuel ${year} déposé à la SEC (formulaire 10-K)`
-    : `Rapport financier annuel ${year} au format européen ESEF`;
+    ? `Rapport annuel de l'exercice clos le ${closing}, déposé à la SEC`
+    : `Rapport financier annuel de l'exercice clos le ${closing}, au format européen ESEF`;
+}
+
+/** Exercice ancien : un rapport plus récent est déjà dû, la source ne le publie pas encore. */
+export function newerReportSentence(periodEnd: string): string {
+  return (
+    `Ces comptes sont ceux de l'exercice clos le ${formatDate(periodEnd)} : un rapport plus ` +
+    "récent devrait déjà être déposé (4 mois au plus après la clôture), mais la source n'en " +
+    "publie pas encore les chiffres structurés. Les ratios utilisent ces comptes-ci."
+  );
 }
 
 /** PER ou levier : « 23,0 » (un rapport, sans unité). */

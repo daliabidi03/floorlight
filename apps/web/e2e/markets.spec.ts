@@ -269,6 +269,21 @@ test.describe("marchés sur la plateforme démarrée", () => {
       "filings.xbrl.org",
     );
 
+    // Toyota dépose un 20-F à la SEC (étape 3, ADR-014) : exercice clos le 31/03/2025, et le
+    // rapport suivant, déjà dû, n'a pas encore ses chiffres structurés
+    await page.goto("/markets/7203");
+    await expect(card.getByText("Comptes d'un exercice ancien")).toBeVisible();
+    await expect(
+      card.getByRole("link", {
+        name: "Rapport annuel de l'exercice clos le 31/03/2025, déposé à la SEC",
+      }),
+    ).toHaveAttribute("href", /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/1094517\//);
+
+    // Siemens : aucune source structurée, gratuite et vérifiée ; la fiche dit pourquoi
+    await page.goto("/markets/SIE");
+    await expect(card.getByText("Comptes annuels non disponibles")).toBeVisible();
+    await expect(card.getByText(/aucun dépôt allemand/)).toBeVisible();
+
     // Une paire : taux directeur et inflation des deux zones, et leur écart
     await page.goto("/markets/EURUSD");
     const zones = card.getByRole("table", { name: "Taux directeur et inflation des deux zones" });

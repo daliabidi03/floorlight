@@ -108,11 +108,15 @@ class HistoryDownloader:
         client: httpx2.Client,
         folder: Path,
         pause: Callable[[float], None] = time.sleep,
+        sec_contact: str | None = None,
     ) -> None:
         self.client = client
         self.folder = folder
         self.pause = pause
+        self.sec_contact = sec_contact
         self.files: list[DownloadedFile] = []
+        # Sociétés dont les comptes SEC n'ont pas été demandés : pas d'adresse de contact
+        self.skipped_sec: list[str] = []
 
     def download_all(
         self, history_symbols: Mapping[str, str], since: date, today: date
@@ -165,7 +169,16 @@ class HistoryDownloader:
         """Comptes annuels : `companyfacts` de la SEC, ou dernier rapport ESEF (deux requêtes :
         la liste des dépôts de la société, puis le rapport le plus récent)."""
         if company.source == SEC_SOURCE:
-            self._fetch(company.download_file, sec_company_facts_url(company), SEC_SOURCE, {})
+            if self.sec_contact is None:
+                self.skipped_sec.append(company.symbol)
+                return
+            self._fetch(
+                company.download_file,
+                sec_company_facts_url(company),
+                SEC_SOURCE,
+                {},
+                {"User-Agent": sec_user_agent(self.sec_contact)},
+            )
             return
         listing = self._fetch(
             company.listing_file,
@@ -231,6 +244,14 @@ class HistoryDownloader:
                 "nouvel essai", extra={"url": url, "status": response.status_code, "try": attempt}
             )
         raise AssertionError("inatteignable : la boucle rend une réponse ou lève une erreur")
+
+
+def sec_user_agent(contact: str) -> str:
+    """En-tête demandé par la SEC : le nom de l'outil, puis une adresse de contact.
+
+    « Please declare your user agent in request headers: Sample Company Name
+    AdminContact@<sample company domain>.com » (sec.gov, Accessing EDGAR Data)."""
+    return f"{USER_AGENT} {contact}"
 
 
 def http_client() -> httpx2.Client:

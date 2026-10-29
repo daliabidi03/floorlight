@@ -88,7 +88,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
     ).toBeInTheDocument();
     expect(
       within(card).getByRole("link", {
-        name: "Rapport annuel 2025 déposé à la SEC (formulaire 10-K)",
+        name: "Rapport annuel de l'exercice clos le 31/12/2025, déposé à la SEC",
       }),
     ).toHaveAttribute("href", "https://www.sec.gov/Archives/edgar/data/21344/000162828026010047/");
   });
@@ -179,6 +179,47 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
     expect(
       within(card).getByText(/Floorlight lit les comptes publiés à la SEC/),
     ).toBeInTheDocument();
+  });
+
+  it("dit pourquoi une société n'a pas de comptes, sans rien inventer", async () => {
+    const reason =
+      "Siemens ne publie pas ses comptes dans une base structurée gratuite vérifiée : filings.xbrl.org ne contient aucun dépôt allemand.";
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers([COCA_COLA]),
+      [KO_ROUTE]: () =>
+        jsonResponse(200, {
+          ...fakeFundamentals(COCA_COLA),
+          equity: null,
+          sources: [],
+          accountsUnavailableReason: reason,
+        }),
+    });
+    renderAppAt("/markets/KO");
+
+    const card = await findCard();
+    expect(await within(card).findByText("Comptes annuels non disponibles")).toBeInTheDocument();
+    expect(within(card).getByText(reason)).toBeInTheDocument();
+    expect(within(card).queryByText("Aucun compte annuel enregistré")).not.toBeInTheDocument();
+  });
+
+  it("signale des comptes d'un exercice ancien, dont le rapport suivant est attendu", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers([COCA_COLA]),
+      [KO_ROUTE]: () =>
+        jsonResponse(200, {
+          ...fakeFundamentals(COCA_COLA),
+          equity: { ...KO_EQUITY_FUNDAMENTALS, isNewerReportExpected: true },
+        }),
+    });
+    renderAppAt("/markets/KO");
+
+    const card = await findCard();
+    expect(await within(card).findByText("Comptes d'un exercice ancien")).toBeInTheDocument();
+    expect(normalizeSpaces(card.textContent)).toContain(
+      "Ces comptes sont ceux de l'exercice clos le 31/12/2025 : un rapport plus récent devrait déjà être déposé",
+    );
   });
 
   it("affiche une erreur compréhensible et permet de réessayer", async () => {

@@ -89,6 +89,10 @@ class EquityRatiosResponse(CamelModel):
 class EquityFundamentalsResponse(CamelModel):
     fiscal_year: int = Field(examples=[2025])
     figures: list[CompanyFigureResponse] = Field(description="Chiffres du dernier exercice publié")
+    is_newer_report_expected: bool = Field(
+        description="Exercice clos depuis plus d'un an et 4 mois : un rapport plus récent est "
+        "déjà dû, mais la source n'en publie pas encore les chiffres structurés"
+    )
     price: PriceUsedResponse | None = Field(description="Cours utilisé pour les ratios")
     conversion: ConversionResponse | None = Field(
         description="Paire utilisée quand les comptes ne sont pas dans la devise du cours"
@@ -190,6 +194,10 @@ class FundamentalsResponse(CamelModel):
     sources: list[DataSourceResponse] = Field(
         description="Sources citées, avec leur licence et leur date de récupération"
     )
+    accounts_unavailable_reason: str | None = Field(
+        description="Action sans comptes : pourquoi aucune source structurée, gratuite et "
+        "vérifiée ne les publie ; vide sinon"
+    )
 
 
 def to_fundamentals_response(sheet: FundamentalsSheet) -> FundamentalsResponse:
@@ -207,6 +215,7 @@ def to_fundamentals_response(sheet: FundamentalsSheet) -> FundamentalsResponse:
             )
         ),
         sources=[to_source_response(source) for source in sheet.sources],
+        accounts_unavailable_reason=sheet.accounts_unavailable_reason,
     )
 
 
@@ -275,6 +284,7 @@ def _to_equity(sheet: EquitySheet) -> EquityFundamentalsResponse:
     return EquityFundamentalsResponse(
         fiscal_year=sheet.fiscal_year,
         figures=[_to_figure(line) for line in sheet.lines],
+        is_newer_report_expected=sheet.is_newer_report_expected,
         price=_to_price(sheet.price),
         conversion=(
             None

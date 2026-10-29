@@ -1,6 +1,6 @@
 # ADR-014 — Données officielles : courbes de taux du jour et obligations calculées sur elles (étape 3)
 
-- **Statut :** accepté le 29/10/2026 (demande de l'utilisateur, feuille de route vers la Phase 5, étape 3 ; choix des sources et des règles en autonomie). Complété tranche par tranche (3a : courbes de taux).
+- **Statut :** accepté le 29/10/2026 (demande de l'utilisateur, feuille de route vers la Phase 5, étape 3 ; choix des sources et des règles en autonomie). Complété tranche par tranche (3a : courbes de taux ; 3b : comptes des sociétés).
 - **Exigences :** UI-06, ANA-02, OBJ-03, NFR-10 ; règle d'or 6 (honnêteté des données) ; CLAUDE.md §5 (`MarketDataProvider`, repli), §9 (exactitude).
 - **Documents liés :** [ADR-007](ADR-007-marches-et-donnees.md) D9 (courbes Nelson-Siegel, τ commun), D15 (import de l'historique) ; [ADR-010](ADR-010-sources-temps-reel.md) (fournisseurs, affichage de chaque cotation) ; migration `services/market-engine/alembic/versions/0019_courbes_officielles.py` ; fiches F-MKT-04 et F-MKT-06 de `docs/formules.md`.
 
@@ -52,6 +52,40 @@ Jusqu'ici, les 8 obligations étaient simulées dans tous les modes (ADR-010 D1)
 - Le fil des prix (`market-feed`) a un fournisseur `OFFICIAL_CURVE` (« Courbes de taux officielles ») derrière `MarketDataProvider`. Il est interrogé toutes les 5 minutes et lit la dernière courbe en base, sans appel réseau. Sans courbe, il est indisponible et l'obligation se replie sur le Simulé, avec les règles de santé d'ADR-010 D3.
 - L'historique importé (`task data:import`) utilise la même courbe par obligation, depuis le 02/01/2007, et enregistre ces courbes dans `official_curves` : environ 5 000 journées par source.
 
+### D4 — Comptes des sociétés : toutes celles qui publient des données structurées, et la raison pour les autres (3b)
+
+| Sociétés | Source | Rapport |
+|---|---|---|
+| Coca-Cola, JPMorgan Chase, IBM, Apple, Amazon, Microsoft, Caterpillar, Johnson & Johnson, ExxonMobil | SEC EDGAR, `companyfacts` | 10-K |
+| ASML, SAP, Alibaba, Infosys, Toyota, Sony, TSMC, Petrobras, Vale | SEC EDGAR, `companyfacts` | **20-F** (sociétés étrangères cotées aux États-Unis) |
+| TotalEnergies, Sanofi, Airbus, LVMH | filings.xbrl.org | ESEF (LVMH : exercice 2024, le rapport 2025 n'est pas encore indexé) |
+| Siemens, Nestlé, Tencent, Samsung Electronics, Reliance Industries | **aucune** | « Comptes annuels non disponibles », avec la raison vérifiée le 29/10/2026 |
+
+Raisons affichées pour les cinq sociétés sans comptes :
+
+- **Siemens** : filings.xbrl.org ne contient aucun dépôt allemand, et le registre allemand n'a pas d'accès gratuit par programme.
+- **Nestlé** : la Suisse n'impose pas le format ESEF, et le site de Nestlé refuse les robots.
+- **Tencent** : HKEXnews publie des documents, sans données structurées.
+- **Samsung Electronics** : OpenDART exige une clé personnelle.
+- **Reliance Industries** : la NSE et le registre indien refusent l'accès automatisé.
+
+Règles :
+
+- **Un indicateur n'est lu que s'il est balisé avec un concept standard.** Sinon il reste vide (« — ») plutôt qu'approché :
+  - la dette de Caterpillar, dont la part à moins d'un an n'a pas de concept standard ;
+  - la dette d'Alibaba et de Vale ;
+  - le BPA de Vale ;
+  - le dividende de Sony, dont les montants balisés mêlent ceux d'avant et d'après la division de ses actions par cinq ;
+  - le dividende 2025 d'ASML, seulement trimestriel.
+- **Exercice ancien signalé.** Un rapport annuel est déposé au plus 4 mois après la clôture (20-F et ESEF ; 10-K : 60 à 90 jours). Quand le dernier exercice lisible est clos depuis plus d'un an et 4 mois, la fiche le dit : « un rapport plus récent devrait déjà être déposé, mais la source n'en publie pas encore les chiffres structurés ». C'est le cas, le 29/10/2026, de TSMC, Petrobras (exercice 2024), Toyota, Sony et Infosys (clos le 31/03/2025), et de LVMH.
+- **Rapport désigné par sa date de clôture**, pas par une année : Toyota clôt le 31 mars, Apple fin septembre, Microsoft fin juin.
+- **Devise convertie au cours du moment** quand les comptes ne sont pas dans la devise du cours, comme avant (F-ANA-06 à 10) : Infosys publie en dollars et cote en roupies (USD/INR). Pour Alibaba (comptes en yuans, cours en dollars de Hong Kong), aucune paire CNY/HKD n'est au catalogue. Les ratios au cours restent donc « en attente », ce qui est dit à l'écran.
+- **Adresse de contact pour la SEC.** La SEC demande, pour tout accès automatisé, un en-tête qui contient un nom et une adresse de contact (« Fair Access »). Floorlight ne fournit pas d'adresse et n'utilise jamais celle d'un utilisateur. La variable `SEC_CONTACT_EMAIL` (`.env`) reçoit celle de la personne qui installe la plateforme ; elle n'est envoyée qu'à `data.sec.gov` (test). Vide, `task data:download` ne demande rien à la SEC et l'explique. Les chiffres en place restent affichés avec leur date.
+- **Instantané** (migration `0021`) :
+  - chiffres lus par le même code que l'import, dans les données récupérées le 29/10/2026 à 09:27 UTC (SEC) et 09:31 UTC (LVMH) ;
+  - ce relevé de recherche a été fait **sans adresse de contact** : la SEC l'a servi (une vingtaine de requêtes), mais sa règle en demande une ; les relevés suivants passent par `SEC_CONTACT_EMAIL` ;
+  - un chiffre déjà importé n'est pas écrasé, et la date de récupération d'une source n'est jamais reculée.
+
 ## Conséquences
 
 - Migration `0019` :
@@ -73,3 +107,8 @@ Jusqu'ici, les 8 obligations étaient simulées dans tous les modes (ADR-010 D1)
   - libellés et fraîcheur à l'écran (`quote-freshness.test.ts`, `OfficialCurveLine.test.tsx`).
 - Le parcours de latence d'affichage (`e2e/realtime.spec.ts`, NFR-01) se fait sur le BTA tunisien, seul titre à revenu fixe encore simulé dans tous les modes. Trouvé par le parcours réel : une obligation « Calculé » ne bouge plus à chaque seconde.
 - Limite assumée : le prix d'une obligation ne bouge qu'une fois par jour ouvré, au rythme des publications officielles. Entre deux publications, il est stable : c'est honnête, ce n'est pas du temps réel, et l'écran le dit.
+- 3b :
+  - migration `0021` ;
+  - `fundamentals_sources.py` (formulaires 10-K et 20-F, 16 sociétés de plus, `ACCOUNTS_NOT_AVAILABLE`) ;
+  - fiche : `accountsUnavailableReason` et `isNewerReportExpected` ;
+  - tests : `test_fundamentals_sources.py` (20-F de Toyota, dette d'Apple calculée à la main, dividende d'ASML non deviné, LVMH), `test_history_download.py` (sans adresse, aucune requête à la SEC ; avec, l'adresse ne part que vers elle), `test_fundamentals_integration.py` (Infosys converti en roupies, Siemens et sa raison, import identique à l'instantané), `InstrumentFundamentalsCard.test.tsx`, parcours réel `e2e/markets.spec.ts` (Toyota, Siemens).

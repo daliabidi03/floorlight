@@ -1,4 +1,4 @@
-"""Lecture des comptes annuels, sur des extraits des rapports récupérés le 28/10/2026."""
+"""Lecture des comptes annuels, sur des extraits des rapports récupérés les 28 et 29/10/2026."""
 
 import json
 from datetime import date
@@ -10,6 +10,7 @@ import pytest
 
 from app.domain.fundamentals import CompanyFigure, DividendBasis, FundamentalMetric
 from app.services.fundamentals_sources import (
+    ACCOUNTS_NOT_AVAILABLE,
     COMPANY_FILINGS,
     ESEF_SOURCE,
     SEC_SOURCE,
@@ -93,6 +94,59 @@ class TestSecReports:
         assert figure("KO", Metric.REVENUE).dividend_basis is None
 
 
+class TestForeignAndNewFilers:
+    """Étape 3 (ADR-014) : rapports 20-F des sociétés étrangères, et sociétés ajoutées."""
+
+    def test_a_20f_of_a_foreign_company_is_read_like_a_10k(self) -> None:
+        # Toyota, exercice clos le 31/03/2025, en IFRS et en yens
+        revenue = figure("7203", Metric.REVENUE)
+
+        assert revenue.value == Decimal(48036704000000)
+        assert (revenue.currency, revenue.period_end) == ("JPY", date(2025, 3, 31))
+        assert revenue.concepts == "ifrs-full:Revenue"
+        assert revenue.filing_url == (
+            "https://www.sec.gov/Archives/edgar/data/1094517/000119312525142326/"
+        )
+        assert figure("7203", Metric.DILUTED_EPS).value == Decimal("359.56")
+
+    def test_apple_debt_adds_commercial_paper_and_both_parts_of_its_long_term_debt(
+        self,
+    ) -> None:
+        # 7 979 + 12 350 + 78 328 = 98 657 millions d'USD au 27/09/2025
+        debt = figure("AAPL", Metric.FINANCIAL_DEBT)
+
+        assert debt.value == Decimal(98657000000)
+        assert debt.period_end == date(2025, 9, 27)
+        assert debt.concepts.count(" + ") == 2
+
+    def test_a_dividend_not_tagged_for_the_latest_year_is_left_out_not_guessed(self) -> None:
+        # ASML ne balise en 2025 que des versements trimestriels : pas de dividende annuel 2025
+        dividends = [f for f in figures_of("ASML") if f.metric is Metric.DIVIDEND_PER_SHARE]
+
+        assert [(f.fiscal_year, f.value) for f in dividends] == [
+            (2024, Decimal("6.4")),
+            (2023, Decimal("6.1")),
+        ]
+        assert figure("ASML", Metric.REVENUE).value == Decimal(32667300000)
+
+    def test_lvmh_latest_indexed_report_is_2024(self) -> None:
+        revenue = figure("MC", Metric.REVENUE, 2024)
+
+        assert revenue.value == Decimal(84683000000)
+        assert revenue.source == ESEF_SOURCE
+        assert figure("MC", Metric.DIVIDEND_PER_SHARE, 2024).value == Decimal(13)
+        # 12 091 + 10 851 millions d'EUR au 31/12/2024 (part à plus et à moins d'un an)
+        assert figure("MC", Metric.FINANCIAL_DEBT, 2024).value == Decimal(22942000000)
+
+    def test_every_company_with_a_dividend_says_what_it_is(self) -> None:
+        for filing in COMPANY_FILINGS:
+            if Metric.DIVIDEND_PER_SHARE in filing.concepts:
+                assert filing.dividend_basis is not None, filing.symbol
+
+    def test_a_company_either_has_a_source_or_a_reason_not_both(self) -> None:
+        assert not {filing.symbol for filing in COMPANY_FILINGS} & set(ACCOUNTS_NOT_AVAILABLE)
+
+
 class TestEsefReports:
     def test_totalenergies_publishes_in_dollars_but_proposes_its_dividend_in_euros(self) -> None:
         assert figure("TTE", Metric.DILUTED_EPS).value == Decimal("5.78")
@@ -159,8 +213,24 @@ def test_the_latest_period_of_the_listing_is_read() -> None:
     )
 
 
-@pytest.mark.parametrize("filing", COMPANY_FILINGS, ids=lambda filing: filing.symbol)
-def test_every_mapped_indicator_is_found_for_2025(filing: CompanyFiling) -> None:
-    found = {f.metric for f in figures_of(filing.symbol) if f.fiscal_year == 2025}
+# Sociétés dont un extrait sert aux tests, et leur dernier exercice publié
+LATEST_YEAR_OF_EXTRACT = {
+    "KO": 2025,
+    "JPM": 2025,
+    "IBM": 2025,
+    "AAPL": 2025,
+    "7203": 2025,
+    "TTE": 2025,
+    "SAN": 2025,
+    "AIR": 2025,
+    "MC": 2024,
+}
+
+
+@pytest.mark.parametrize("symbol", LATEST_YEAR_OF_EXTRACT)
+def test_every_mapped_indicator_is_found_for_the_latest_year(symbol: str) -> None:
+    filing: CompanyFiling = FILINGS[symbol]
+    year = LATEST_YEAR_OF_EXTRACT[symbol]
+    found = {f.metric for f in figures_of(symbol) if f.fiscal_year == year}
 
     assert found == set(filing.concepts)

@@ -7260,6 +7260,11 @@
             "title": "Figures",
             "description": "Chiffres du dernier exercice publié"
           },
+          "isNewerReportExpected": {
+            "type": "boolean",
+            "title": "Isnewerreportexpected",
+            "description": "Exercice clos depuis plus d'un an et 4 mois : un rapport plus récent est déjà dû, mais la source n'en publie pas encore les chiffres structurés"
+          },
           "price": {
             "anyOf": [
               {
@@ -7294,6 +7299,7 @@
         "required": [
           "fiscalYear",
           "figures",
+          "isNewerReportExpected",
           "price",
           "conversion",
           "ratios",
@@ -7738,6 +7744,18 @@
             "type": "array",
             "title": "Sources",
             "description": "Sources citées, avec leur licence et leur date de récupération"
+          },
+          "accountsUnavailableReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accountsunavailablereason",
+            "description": "Action sans comptes : pourquoi aucune source structurée, gratuite et vérifiée ne les publie ; vide sinon"
           }
         },
         "type": "object",
@@ -7748,7 +7766,8 @@
           "currencyPair",
           "bond",
           "commodity",
-          "sources"
+          "sources",
+          "accountsUnavailableReason"
         ],
         "title": "FundamentalsResponse"
       },

@@ -15,6 +15,7 @@ import {
   formatAccountAmount,
   formatMultiple,
   formatRatioPercent,
+  newerReportSentence,
 } from "../utils/fundamentals";
 import { DATA_KIND_OF_SOURCE, SOURCE_LABELS } from "../utils/labels";
 import { EquityAccountsTable } from "./EquityAccountsTable";
@@ -101,6 +102,11 @@ export function EquityFundamentals({ name, equity, timezone }: EquityFundamental
           {MISSING_RATIOS[equity.ratiosStatus].text}
         </Notice>
       )}
+      {equity.isNewerReportExpected && report !== undefined && (
+        <Notice tone="info" title="Comptes d'un exercice ancien">
+          {newerReportSentence(report.periodEnd)}
+        </Notice>
+      )}
       <EquityAccountsTable equity={equity} />
       {report !== undefined && (
         <p className="text-sm text-text-muted">
@@ -111,7 +117,7 @@ export function EquityFundamentals({ name, equity, timezone }: EquityFundamental
             rel="noreferrer"
             className="text-text underline"
           >
-            {filingLabel(report.source, equity.fiscalYear)}
+            {filingLabel(report.source, report.periodEnd)}
           </a>
           .
         </p>

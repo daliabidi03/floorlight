@@ -52,6 +52,12 @@ class Settings(BaseSettings):
     # Processus de fond (market-feed, news-feed) : fichier touché à chaque battement de cœur, dont
     # la vérification de santé de Docker lit la date sans lancer Python (ADR-004 §4 ter).
     heartbeat_file: Path | None = Field(default=None, alias="HEARTBEAT_FILE")
+    # `task data:download` : la SEC exige une adresse de contact dans l'en-tête de chaque requête
+    # (« Fair Access », ADR-014). Celle de la personne qui installe Floorlight ; vide, les comptes
+    # de la SEC ne sont pas téléchargés et l'instantané de la base reste en place.
+    sec_contact_email: str | None = Field(
+        default=None, alias="SEC_CONTACT_EMAIL", pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
+    )
 
     @field_validator(
         "market_session_hours",
@@ -59,6 +65,7 @@ class Settings(BaseSettings):
         "redis_password",
         "internal_api_token",
         "heartbeat_file",
+        "sec_contact_email",
         mode="before",
     )
     @classmethod

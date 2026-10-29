@@ -124,6 +124,8 @@ services:
       JWT_AUDIENCE: floorlight
       # Routes internes (/internal/v1/**) appelées par core-api : catalogue, exécutions (ADR-012 D6)
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+      # task data:download : adresse de contact exigée par la SEC (ADR-014) ; vide, pas de SEC
+      SEC_CONTACT_EMAIL: ${SEC_CONTACT_EMAIL:-}
     healthcheck:
       # Requête HTTP écrite par bash (/dev/tcp), sans lancer Python : 3 ms de processeur au lieu
       # de 110 ms toutes les 10 s (NFR-01, ADR-004 §4 ter)

@@ -513,7 +513,7 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `instruments` | instruments des 4 classes d'actifs et indices de référence non négociables (62 au catalogue, migration 0014, ADR-009), prix de départ et sa source ; ajoutés, modifiés (informations descriptives), archivés par l'administrateur, versionnés et audités (migration 0013, ADR-007 D20) | TRD-01, OBJ-02, ADM-02 |
 | `data_sources` | fournisseurs, flux RSS, sources macro : licence et date de récupération ; nom, lien et licence corrigés par l'administrateur, audités (ADR-007 D20) | règle d'or 6, ADM-02 |
 | `candles` | bougies M1, M5, H1, D1 par série (LIVE, HISTORICAL, REPLAY, REAL) ; W1 et MN1 calculées à partir de D1 (ADR-007 D8). REAL : mode Réel différé, cours du fournisseur ou, pour les obligations, prix simulés (source citée par bougie, ADR-007 D17) | UI-07, ANA-03 |
-| `company_fundamentals` | comptes annuels des actions (chiffre d'affaires, résultat, BPA dilué, dividende par action et sa nature, dette financière, trésorerie, capitaux propres, actif d'une banque), exercice publié et précédent, concepts XBRL et rapport d'origine ; instantané du 28/10/2026 (migration 0007), mis à jour par `task data:import` (ADR-007 D15) | ANA-02 |
+| `company_fundamentals` | comptes annuels des actions (chiffre d'affaires, résultat, BPA dilué, dividende par action et sa nature, dette financière, trésorerie, capitaux propres, actif d'une banque), exercice publié et précédent, concepts XBRL et rapport d'origine ; instantané du 28/10/2026 (migration 0007), élargi le 29/10/2026 à toutes les sociétés qui publient des données structurées, 10-K, 20-F et ESEF (migration 0021, ADR-014 D4), mis à jour par `task data:import` (ADR-007 D15) | ANA-02 |
 | `issuer_ratings` | notes S&P, Moody's, Fitch des États émetteurs (US, FR, DE) : note, perspective, dernière décision, source ; relevé du 28/10/2026 (migration 0008) | ANA-02 |
 | `commodity_factors` | facteurs d'offre, de demande, de stocks ou financiers de chaque matière première, leur effet sur le prix et la publication à suivre (contenu pédagogique, migration 0008) | ANA-02 |
 | `yield_curves` | paramètres Nelson-Siegel par date : courbe de départ, puis historique réel importé (τ commun par devise, ADR-007 D9) | ANA-03, EXT-06, RSK-02 |
@@ -636,7 +636,7 @@ erDiagram
         text currency "devise de chaque chiffre (TotalEnergies : USD, dividende en EUR)"
         text dividend_basis "PROPOSED, PAID, DECLARED (dividende seulement)"
         text concepts "concepts XBRL lus, additionnés"
-        text source FK "SEC_EDGAR, ESEF_FILINGS"
+        text source FK "SEC_EDGAR (10-K, 20-F), ESEF_FILINGS"
         text filing_url "rapport annuel d'origine"
     }
     yield_curves {

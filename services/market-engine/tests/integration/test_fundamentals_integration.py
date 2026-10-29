@@ -25,6 +25,8 @@ from app.services.quote_channels import latest_quote_key
 AuthorizationHeader = Callable[..., dict[str, str]]
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "fundamentals"
 SNAPSHOT_RETRIEVED_AT = "2026-10-28T01:51:18Z"
+# Instantané élargi de la migration 0021 (étape 3) : la SEC relue le 29/10/2026
+SEC_SNAPSHOT_RETRIEVED_AT = "2026-10-29T09:27:41Z"
 QUOTE_TIME = datetime(2026, 10, 27, 14, tzinfo=UTC)
 
 
@@ -104,7 +106,9 @@ def test_coca_cola_accounts_and_ratios_at_the_current_price(
     }
     sources = {source["code"]: source for source in body["sources"]}
     assert set(sources) == {"SEC_EDGAR", "SIMULATED"}
-    assert sources["SEC_EDGAR"]["retrievedAt"] == SNAPSHOT_RETRIEVED_AT
+    assert sources["SEC_EDGAR"]["retrievedAt"] == SEC_SNAPSHOT_RETRIEVED_AT
+    assert equity["isNewerReportExpected"] is False
+    assert body["accountsUnavailableReason"] is None
 
 
 def test_a_delayed_price_and_rate_are_dated_at_their_market_time_not_their_publication(
@@ -359,6 +363,35 @@ def test_new_commodities_explain_their_factors(
         assert len(factors) >= 2, symbol
 
 
+def test_a_foreign_company_filing_a_20f_has_its_accounts_converted_to_its_price_currency(
+    api: TestClient, authorization: AuthorizationHeader, quotes: Redis
+) -> None:
+    # Infosys publie en dollars, cote en roupies à Bombay : BPA converti au cours USD/INR
+    publish(quotes, "INFY", "1500.00")
+    publish(quotes, "USDINR", "88.00")
+
+    body = api.get(route("INFY"), headers=authorization()).json()
+
+    equity = body["equity"]
+    assert Decimal(figures_by_metric(body)["DILUTED_EPS"]["value"]) == Decimal("0.76")
+    assert figures_by_metric(body)["DILUTED_EPS"]["periodEnd"] == "2025-03-31"
+    # 0,76 USD * 88 = 66,88 INR ; 1 500 / 66,88 = 22,4282
+    assert equity["ratios"]["priceEarnings"] == "22.4282"
+    assert equity["conversion"]["pairSymbol"] == "USDINR"
+    # Exercice clos le 31/03/2025 : le 20-F de l'exercice suivant est déjà dû (avant fin juillet)
+    assert equity["isNewerReportExpected"] is True
+
+
+def test_a_company_without_structured_accounts_says_why(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    body = api.get(route("SIE"), headers=authorization()).json()
+
+    assert body["equity"] is None
+    assert "filings.xbrl.org ne contient aucun dépôt allemand" in body["accountsUnavailableReason"]
+    assert body["sources"] == []
+
+
 def test_an_index_has_no_accounts_nor_coupon(
     api: TestClient, authorization: AuthorizationHeader
 ) -> None:
@@ -438,7 +471,32 @@ def test_importing_the_retrieved_reports_gives_the_snapshot_back(
 
     report = import_fundamentals(database_engine, tmp_path, datetime(2026, 10, 28, 2, tzinfo=UTC))
 
-    # Les extraits des rapports du 28/10/2026 : l'import redonne exactement la migration 0007
+    # Les extraits des rapports : l'import redonne exactement les migrations 0007 et 0021
     assert stored() == snapshot
-    assert report.figures == {"KO": 14, "JPM": 12, "IBM": 14, "TTE": 13, "SAN": 14, "AIR": 13}
-    assert report.missing == []
+    assert report.figures == {
+        "KO": 14,
+        "JPM": 12,
+        "IBM": 14,
+        "AAPL": 14,
+        "ASML": 14,
+        "7203": 12,
+        "TTE": 13,
+        "SAN": 14,
+        "AIR": 13,
+        "MC": 13,
+    }
+    # Sociétés sans extrait : leurs chiffres de l'instantané restent en place
+    assert report.missing == [
+        "AMZN",
+        "MSFT",
+        "CAT",
+        "JNJ",
+        "XOM",
+        "SAP",
+        "9988",
+        "INFY",
+        "6758",
+        "2330",
+        "PETR4",
+        "VALE3",
+    ]

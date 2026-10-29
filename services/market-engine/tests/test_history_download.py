@@ -7,6 +7,7 @@ from pathlib import Path
 import httpx2
 import pytest
 
+from app.services.fundamentals_sources import COMPANY_FILINGS, SEC_SOURCE, CompanyFiling
 from app.services.history_download import (
     BUNDESBANK_FILE,
     ECB_FILE,
@@ -21,6 +22,15 @@ from app.services.macro_sources import MACRO_DATASETS
 TODAY = date(2026, 10, 27)
 AIRBUS = "MINO79WLOO247M1IL051"
 SINCE = date(2025, 1, 1)
+# Adresse fictive (domaine réservé à la documentation, RFC 2606)
+SEC_CONTACT = "contact@example.org"
+
+
+def company_files(company: CompanyFiling) -> list[str]:
+    """Fichiers d'une société : `companyfacts` (SEC), ou liste des dépôts puis rapport (ESEF)."""
+    if company.source == SEC_SOURCE:
+        return [company.download_file]
+    return [company.listing_file, company.download_file]
 
 
 def esef_listing(request: httpx2.Request) -> dict[str, object]:
@@ -60,7 +70,7 @@ def serve(responses: dict[str, list[int]]) -> tuple[httpx2.Client, list[httpx2.R
 
 def test_every_file_is_written_with_its_source_and_fingerprint(tmp_path: Path) -> None:
     client, received = serve({})
-    downloader = HistoryDownloader(client, tmp_path, pause=lambda _: None)
+    downloader = HistoryDownloader(client, tmp_path, pause=lambda _: None, sec_contact=SEC_CONTACT)
 
     files = downloader.download_all({"KO": "KO", "TTE": "TTE.PA"}, SINCE, TODAY)
     downloader.write_manifest(datetime(2026, 10, 27, 22, 58, tzinfo=UTC))
@@ -73,16 +83,10 @@ def test_every_file_is_written_with_its_source_and_fingerprint(tmp_path: Path) -
         ECB_FILE,
         BUNDESBANK_FILE,
         *(dataset.file for dataset in MACRO_DATASETS),
-        "fundamentals/sec-KO.json",
-        "fundamentals/sec-JPM.json",
-        "fundamentals/sec-IBM.json",
-        "fundamentals/esef-TTE-filings.json",
-        "fundamentals/esef-TTE.json",
-        "fundamentals/esef-SAN-filings.json",
-        "fundamentals/esef-SAN.json",
-        "fundamentals/esef-AIR-filings.json",
-        "fundamentals/esef-AIR.json",
+        *(file for company in COMPANY_FILINGS for file in company_files(company)),
     ]
+    assert "fundamentals/sec-7203.json" in [file.path for file in files]
+    assert "fundamentals/esef-MC.json" in [file.path for file in files]
     assert (tmp_path / "yahoo" / "TTE.json").read_text() == "contenu de /v8/finance/chart/TTE.PA"
     manifest = json.loads((tmp_path / MANIFEST).read_text())
     assert manifest["retrievedAt"] == "2026-10-27T22:58:00Z"
@@ -98,7 +102,24 @@ def test_every_file_is_written_with_its_source_and_fingerprint(tmp_path: Path) -
         "ESEF_FILINGS",
     }
     assert len(manifest["files"][0]["sha256"]) == 64
-    assert all(request.headers["User-Agent"] == USER_AGENT for request in received)
+    # L'adresse de contact ne part que vers la SEC, qui l'exige : les autres ne la voient pas
+    sec = [request for request in received if request.url.host == "data.sec.gov"]
+    others = [request for request in received if request.url.host != "data.sec.gov"]
+    assert {request.headers["User-Agent"] for request in sec} == {f"{USER_AGENT} {SEC_CONTACT}"}
+    assert all(request.headers["User-Agent"] == USER_AGENT for request in others)
+
+
+def test_without_a_contact_address_the_sec_is_not_asked(tmp_path: Path) -> None:
+    client, received = serve({})
+    downloader = HistoryDownloader(client, tmp_path, pause=lambda _: None)
+
+    files = downloader.download_all({}, SINCE, TODAY)
+
+    # La SEC exige une adresse de contact (« Fair Access ») : sans elle, aucune requête
+    assert all(request.url.host != "data.sec.gov" for request in received)
+    sec_companies = [c.symbol for c in COMPANY_FILINGS if c.source == SEC_SOURCE]
+    assert downloader.skipped_sec == sec_companies
+    assert "fundamentals/esef-AIR.json" in [file.path for file in files]
 
 
 def test_the_requested_periods_follow_the_dates(tmp_path: Path) -> None:
@@ -162,7 +183,9 @@ def test_a_missing_page_is_not_tried_again(tmp_path: Path) -> None:
 def test_company_reports_come_from_the_sec_and_from_the_latest_esef_filing(tmp_path: Path) -> None:
     client, received = serve({})
 
-    HistoryDownloader(client, tmp_path, pause=lambda _: None).download_all({}, SINCE, TODAY)
+    HistoryDownloader(client, tmp_path, pause=lambda _: None, sec_contact=SEC_CONTACT).download_all(
+        {}, SINCE, TODAY
+    )
 
     paths = [(request.url.host, request.url.path) for request in received]
     assert ("data.sec.gov", "/api/xbrl/companyfacts/CIK0000021344.json") in paths

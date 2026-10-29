@@ -32,11 +32,17 @@ def main() -> None:
     folder.mkdir(parents=True, exist_ok=True)
     now = datetime.now(UTC)
     with http_client() as client:
-        downloader = HistoryDownloader(client, folder)
+        downloader = HistoryDownloader(client, folder, sec_contact=settings.sec_contact_email)
         files = downloader.download_all(history_symbols, arguments.since, now.date())
         downloader.write_manifest(now)
     _give_to_folder_owner(folder)
     sys.stdout.write(f"{len(files)} fichiers téléchargés dans {folder} (voir manifest.json).\n")
+    if downloader.skipped_sec:
+        sys.stdout.write(
+            f"Comptes SEC non téléchargés ({', '.join(downloader.skipped_sec)}) : la SEC exige "
+            "une adresse de contact dans chaque requête. Renseignez SEC_CONTACT_EMAIL dans .env ; "
+            "en attendant, l'instantané de la base reste affiché.\n"
+        )
 
 
 def _arguments() -> argparse.Namespace:
