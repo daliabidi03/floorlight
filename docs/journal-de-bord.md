@@ -33,7 +33,7 @@ Exigences de la phase relues une à une dans `docs/01` et dans le sujet d'origin
 | NFR-01 | (exigence non fonctionnelle) | prix < 1 s ; API p95 < 300 ms | `realtime.spec.ts`, `api-latency.spec.ts`, règle Prometheus ; **reste les jobs asynchrones (P5)** |
 | NFR-10 | (exigence non fonctionnelle) | bandeau selon le mode | `disclaimer.test.ts`, `navigation.spec.ts` |
 
-- **Parcours de latence en CI** : premier passage rouge (p95 du risque 374 ms puis 323 ms sur le runner, 35 ms en local). Corrigé à la cause dans market-engine : historiques lus en une requête, taux sans risque lu seul (ADR-004 §4 bis) ; seuil de 300 ms inchangé. Tests : 3 nouveaux sur les clôtures lues ensemble (identiques au graphique D1, en Simulé et en rejeu ; instrument inconnu refusé), 2 sur le dernier taux.
+- **Parcours de latence en CI** : premier passage rouge (p95 du risque 374 ms puis 323 ms sur le runner, 35 ms en local). Corrigé à la cause dans market-engine : historiques lus en une requête, taux sans risque lu seul (ADR-004 §4 bis) ; seuil de 300 ms inchangé. Tests : 3 nouveaux sur les clôtures lues ensemble (identiques au graphique D1, en Simulé et en rejeu ; instrument inconnu refusé), 2 sur le dernier taux. CI suivante verte (65 parcours réels, aucun relancé) : p95 du risque 215 ms, de la performance 128 ms, global 112 ms.
 - Matrice : ✅ 42, 🟨 9, ⬜ 99, ⏸ 3. Planning : P4 terminée le 29/10/2026 (57 jours d'avance), jalon J2 « MVP trading » atteint.
 - Captures : `docs/captures/phase-4/` (tranches C1 à C7 et fin de phase), sur la plateforme réelle.
 
@@ -50,6 +50,7 @@ Exigences de la phase relues une à une dans `docs/01` et dans le sujet d'origin
 | 7 | Cotations Yahoo : conditions d'utilisation restrictives, à remplacer avant toute mise en ligne (ADR-010) | étape 2 (sources officielles), après validation de la Phase 4 |
 | 8 | Glossaire de CLAUDE.md §8 : `AssetClass` ne cite pas `INDEX` (indices non négociables, ADR-009) | à mettre à jour sur demande (CLAUDE.md appartient à l'utilisateur) |
 | 9 | Limite de concentration par défaut de 40 %, bloquante : un exercice peut vouloir la relever (le client le fait lui-même) | à confirmer pédagogiquement |
+| 10 | Marge du rapport de risque en CI : p95 215 ms pour 300 ms sur le runner partagé | suivre le relevé `latence-api.json` à chaque CI ; alerte Prometheus en exploitation |
 
 ### Prochaine étape
 
