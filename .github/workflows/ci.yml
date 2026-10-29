@@ -122,7 +122,8 @@ jobs:
           cache-dependency-path: apps/web/package-lock.json
       # La référence du budget de latence est relevée sur cette machine (ADR-004 §4 ter)
       - name: Machine de la CI
-        run: echo "Processeurs : $(nproc) ; mémoire : $(free -h | awk '/Mem:/ {print $2}')"
+        run: |
+          echo "Processeurs : $(nproc) ; mémoire : $(free -h | awk '/Mem:/ {print $2}')"
       - name: Construction des images et démarrage (clés générées pour cette exécution)
         # Marché ouvert 24 h/24 : les parcours mesurent la latence des prix (NFR-01) quel que soit
         # le jour ou l'heure de l'exécution, même un week-end (ADR-007).

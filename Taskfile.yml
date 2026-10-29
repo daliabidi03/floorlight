@@ -255,7 +255,8 @@ tasks:
     env:
       E2E_BASE_URL: https://localhost:5443
     cmds:
-      - npx playwright test
+      # Un fichier précis : task test:e2e:stack -- e2e/risk-limits.spec.ts
+      - npx playwright test {{.CLI_ARGS}}
 
   perf:reference:
     desc: "Relevé de référence du budget de latence, depuis une exécution réussie de la CI (task perf:reference RUN=<numéro>)"
