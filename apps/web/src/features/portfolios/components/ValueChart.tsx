@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 
 import { readChartColors } from "@/features/markets/utils/chart-theme";
 import { formatNumber } from "@/shared/i18n/format";
+import { ChartReveal } from "@/shared/ui/motion/ChartReveal";
 
 const CHART_HEIGHT = 280;
 const LINE_WIDTH = 2;
@@ -79,7 +80,9 @@ export function ValueChart({ points, benchmarkPoints, decimals, description }: V
   return (
     <figure className="flex flex-col gap-2">
       <figcaption className="sr-only">{description}</figcaption>
-      <div ref={containerRef} className="min-w-0" />
+      <ChartReveal>
+        <div ref={containerRef} className="min-w-0" />
+      </ChartReveal>
     </figure>
   );
 }

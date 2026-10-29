@@ -13,6 +13,7 @@ import { useEffect, useEffectEvent, useRef } from "react";
 
 import type { Timeframe } from "@/shared/lib/api/generated/market-engine";
 import { Button } from "@/shared/ui/Button";
+import { ChartReveal } from "@/shared/ui/motion/ChartReveal";
 
 import { type ChartBar, liveChange } from "../utils/chart-data";
 import {
@@ -324,7 +325,10 @@ export function PriceChart(props: PriceChartProps) {
           Ajuster
         </Button>
       </div>
-      <div ref={containerRef} className="min-w-0" style={{ height }} />
+      {/* Le graphique se dessine de gauche à droite à son apparition (docs/02 §8 bis) */}
+      <ChartReveal>
+        <div ref={containerRef} className="min-w-0" style={{ height }} />
+      </ChartReveal>
     </figure>
   );
 }

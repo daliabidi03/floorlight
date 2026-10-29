@@ -8,6 +8,7 @@ import { useOrderUpdates } from "@/features/trading/hooks/useOrderUpdates";
 import { useRealtimeConnection } from "@/shared/lib/realtime/use-realtime-connection";
 
 import { DisclaimerBanner } from "./DisclaimerBanner";
+import { PageTransition } from "./PageTransition";
 import { LiveDisclaimerBanner } from "./LiveDisclaimerBanner";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
@@ -42,7 +43,9 @@ export function AppShell() {
         <TopBar />
         {hasPermission("market:read") && <TickerBand />}
         <main id="main-content" tabIndex={-1} className="flex-1 p-4 outline-none md:p-6 lg:p-8">
-          <Outlet />
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
         </main>
       </div>
     </div>

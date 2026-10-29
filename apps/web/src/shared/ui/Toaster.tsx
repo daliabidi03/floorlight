@@ -5,11 +5,12 @@ import { classNames } from "@/shared/lib/class-names";
 
 import { type ToastTone, useToastStore } from "./toast-store";
 
-const TONES: Record<ToastTone, { Icon: typeof Info; className: string }> = {
-  info: { Icon: Info, className: "text-info-text" },
-  success: { Icon: CircleCheck, className: "text-gain-text" },
-  warning: { Icon: TriangleAlert, className: "text-warning-text" },
-  error: { Icon: CircleAlert, className: "text-loss-text" },
+/** Couleur et geste de chaque ton (docs/02 §8 bis) : validation nette, alerte signalée d'un halo. */
+const TONES: Record<ToastTone, { Icon: typeof Info; className: string; gesture: string }> = {
+  info: { Icon: Info, className: "text-info-text", gesture: "" },
+  success: { Icon: CircleCheck, className: "text-gain-text", gesture: "animate-pop" },
+  warning: { Icon: TriangleAlert, className: "text-warning-text", gesture: "animate-signal" },
+  error: { Icon: CircleAlert, className: "text-loss-text", gesture: "animate-signal" },
 };
 
 const TOAST_DURATION_MS = 6000;
@@ -21,7 +22,7 @@ export function Toaster() {
   return (
     <Toast.Provider duration={TOAST_DURATION_MS} label="Notification">
       {toasts.map(({ id, title, description, tone }) => {
-        const { Icon, className } = TONES[tone];
+        const { Icon, className, gesture } = TONES[tone];
         return (
           <Toast.Root
             key={id}
@@ -31,13 +32,11 @@ export function Toaster() {
                 dismiss(id);
               }
             }}
-            className="flex items-start gap-3 rounded-card border border-border bg-surface-2 p-4 text-text"
+            className="flex items-start gap-3 rounded-card border border-border bg-surface-2 p-4 text-text data-[state=closed]:animate-toast-out data-[state=open]:animate-toast-in"
           >
-            <Icon
-              size={18}
-              aria-hidden="true"
-              className={classNames("mt-0.5 shrink-0", className)}
-            />
+            <span className={classNames("mt-0.5 shrink-0 rounded-full", gesture)}>
+              <Icon size={18} aria-hidden="true" className={className} />
+            </span>
             <div className="flex-1">
               <Toast.Title className="font-semibold">{title}</Toast.Title>
               {description !== undefined && (

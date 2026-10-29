@@ -9,6 +9,7 @@ import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 
 import { BrandMark } from "./BrandMark";
 import { DisclaimerBanner } from "./DisclaimerBanner";
+import { PageTransition } from "./PageTransition";
 
 const PUBLIC_LINKS = [
   { to: "/design", label: "Design system" },
@@ -88,7 +89,9 @@ export function PublicLayout() {
         </div>
       </header>
       <main id="main-content" tabIndex={-1} className="flex-1 outline-none">
-        <Outlet />
+        <PageTransition>
+          <Outlet />
+        </PageTransition>
       </main>
       <footer className="border-t border-border px-4 py-6 text-center text-xs text-text-muted">
         Floorlight — Projet Intégré ESPRIT, option Fintech, 2026-2027.

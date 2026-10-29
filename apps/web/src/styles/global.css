@@ -96,6 +96,161 @@
   }
 }
 
+/* Mouvement (docs/02 §8 bis) : durées et courbes nommées, lues dans les tokens */
+@utility duration-fast {
+  transition-duration: var(--duration-fast);
+}
+
+@utility duration-standard {
+  transition-duration: var(--duration-standard);
+}
+
+@utility duration-ample {
+  transition-duration: var(--duration-ample);
+}
+
+@utility ease-standard {
+  transition-timing-function: var(--ease-standard);
+}
+
+@utility ease-enter {
+  transition-timing-function: var(--ease-enter);
+}
+
+@utility ease-exit {
+  transition-timing-function: var(--ease-exit);
+}
+
+/* Squelette de chargement : un reflet qui balaie la forme, immobile si l'utilisateur le demande */
+@keyframes shimmer {
+  from {
+    background-position: 150% 0;
+  }
+  to {
+    background-position: -50% 0;
+  }
+}
+
+@utility animate-shimmer {
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in oklab, var(--text) 7%, transparent) 50%,
+    transparent 70%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s var(--ease-standard) infinite;
+}
+
+/*
+ * Transitions entre pages (View Transitions API, docs/02 §8 bis) : React (<ViewTransition>) et
+ * React Router les déclenchent à chaque navigation ; seul le contenu de la page change, la barre
+ * latérale et la barre du haut restent immobiles. Un élément nommé des deux côtés (le nom d'un
+ * instrument dans la liste, puis le titre de sa fiche) glisse d'un écran à l'autre.
+ */
+@keyframes page-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+/* Classe « page » posée par <ViewTransition default="page"> autour du contenu (AppShell) */
+::view-transition-old(.page) {
+  animation: var(--duration-fast) var(--ease-exit) both page-leave;
+}
+
+::view-transition-new(.page) {
+  animation: var(--duration-standard) var(--ease-enter) both page-enter;
+}
+
+::view-transition-group(*) {
+  animation-duration: var(--duration-ample);
+  animation-timing-function: var(--ease-emphasized);
+}
+
+/* Moins d'animations demandé : plus aucun déplacement, un fondu court seulement */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation: none;
+  }
+
+  ::view-transition-old(*) {
+    animation: var(--reduced-fade) linear both page-leave;
+  }
+
+  ::view-transition-new(*) {
+    animation: var(--reduced-fade) linear both fade-in;
+  }
+}
+
+/*
+ * Micro-interactions (docs/02 §8 bis) : une notification arrive de la droite et part en fondu ;
+ * l'icône d'un ordre validé apparaît d'un coup sec ; une alerte s'entoure deux fois d'un halo ambre.
+ * Toutes immobiles avec moins d'animations (règle de base ci-dessus).
+ */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(16px);
+  }
+}
+
+@keyframes toast-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes signal-ring {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 50%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+@utility animate-toast-in {
+  animation: toast-in var(--duration-standard) var(--ease-enter);
+}
+
+@utility animate-toast-out {
+  animation: toast-out var(--duration-fast) var(--ease-exit) forwards;
+}
+
+@utility animate-pop {
+  animation: pop-in var(--duration-standard) var(--ease-emphasized);
+}
+
+@utility animate-signal {
+  animation: signal-ring var(--duration-ample) var(--ease-standard) 2;
+}
+
 /* Flash des prix (docs/02 §4, élément 8) : la cellule s'éclaire 300 ms en vert ou en rouge */
 @keyframes flash-up {
   from {

@@ -1,6 +1,6 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+import { analyzeAccessibility } from "./accessibility";
 import { THEME_VARIANTS, usePreferences } from "./preferences";
 import {
   collectConsoleProblems,
@@ -10,10 +10,8 @@ import {
   signInAsNewClient,
 } from "./session";
 
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
-
 async function expectNoAccessibilityViolation(page: Page) {
-  const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  const results = await analyzeAccessibility(page);
   expect(results.violations).toEqual([]);
 }
 

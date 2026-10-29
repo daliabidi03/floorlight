@@ -1,9 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { analyzeAccessibility, settleAnimations, WCAG_TAGS } from "./accessibility";
 import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
-
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 /**
  * Tranche 1 de la Phase 3 sur la plateforme réelle (task up, task seed) : catalogue des
@@ -100,7 +99,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
       page.getByText(/Source : Clôture du 02\/10\/2026 \(Tunisie Valeurs/),
     ).toBeVisible();
     await expect(page.getByText(/Source : Bourse de Tunis, « Jours fériés » 2026/)).toBeVisible();
-    const accessibility = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const accessibility = await analyzeAccessibility(page);
     expect(accessibility.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
       [],
     );
@@ -167,7 +166,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(page.getByText(/Force des hausses face aux baisses/)).toBeVisible();
     await expect(page.getByText(/Ici : calculé sur 14 bougies/)).toBeVisible();
     await page.keyboard.press("Escape");
-    const withIndicators = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const withIndicators = await analyzeAccessibility(page);
     expect(withIndicators.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
       [],
     );
@@ -224,7 +223,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(page.getByText(/Hausse des prix à la consommation/)).toBeVisible();
     await page.keyboard.press("Escape");
 
-    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const results = await analyzeAccessibility(page);
     expect(results.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
     await card.screenshot({ path: testInfo.outputPath("indicateurs-macro.png") });
     expect(consoleProblems).toEqual([]);
@@ -257,7 +256,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await card.getByRole("button", { name: "C'est quoi : PER ?" }).click();
     await expect(page.getByText(/Combien d'années de bénéfice actuel/)).toBeVisible();
     await page.keyboard.press("Escape");
-    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const results = await analyzeAccessibility(page);
     expect(results.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
     await card.screenshot({ path: testInfo.outputPath("fondamental-action.png") });
 
@@ -296,7 +295,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(factors.getByRole("listitem")).toHaveCount(4);
     await expect(factors).toContainText("EIA, Weekly Petroleum Status Report");
     await expect(card.getByText("Contenu pédagogique", { exact: true })).toBeVisible();
-    const withFactors = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const withFactors = await analyzeAccessibility(page);
     expect(withFactors.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
       [],
     );
@@ -344,6 +343,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     }
     await filters.getByRole("combobox", { name: "Classe d'actifs" }).selectOption("COMMODITY");
     await expect(frenchOrNone).toBeVisible();
+    await settleAnimations(page);
     const accessibility = await new AxeBuilder({ page })
       .include("#main-content")
       .withTags(WCAG_TAGS)
@@ -386,7 +386,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     for (const { path, content } of screens) {
       await page.goto(path);
       await expect(content).toBeVisible();
-      const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      const results = await analyzeAccessibility(page);
       expect(
         results.violations.map(({ id, help, nodes }) => ({ id, help, nodes: nodes.length })),
         path,
@@ -402,6 +402,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
         element.style.animation = "none";
         element.style.transform = `translateX(-${String(shift)}px)`;
       }, offset);
+      await settleAnimations(page);
       const results = await new AxeBuilder({ page }).withRules(["target-size"]).analyze();
       expect(results.violations, `décalage de ${String(offset)} px`).toEqual([]);
     }

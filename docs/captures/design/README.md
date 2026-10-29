@@ -1,0 +1,16 @@
+# Captures du design — avant et après la refonte visuelle (feuille de route, étape 2)
+
+Prises par le parcours `apps/web/e2e/design-captures.spec.ts`, lancé à la demande sur la plateforme démarrée, places ouvertes 24 h/24 (`MARKET_SESSION_HOURS=ignored`, comme en CI) :
+
+```
+DESIGN_CAPTURES=avant task test:e2e:stack -- e2e/design-captures.spec.ts
+```
+
+Chaque écran clé, en thème sombre et en thème clair, à 1 280 × 800 px (JPEG, qualité 80), animations figées. Un client neuf ouvre un portefeuille de 100 000 USD et achète 40 Coca-Cola, 50 obligations du Trésor 2031, 2 onces d'or et 5 000 EUR/USD : les écrans montrent de vraies données. Les écrans d'administration sont pris avec le compte de démonstration administrateur.
+
+| Dossier | Date | État |
+|---|---|---|
+| `avant/` | 29/10/2026 | fin de l'étape 1, avant le système de mouvement et la refonte du tableau de bord |
+| `apres/` | à venir | fin de l'étape 2 |
+
+Les prix sont ceux de la plateforme au moment de la capture (Réel différé, ou simulés et signalés comme tels) : ce ne sont pas des données de référence.

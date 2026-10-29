@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 
 import { cleanup } from "@testing-library/react";
+import { MotionGlobalConfig } from "motion/react";
 import { afterEach, vi } from "vitest";
 
 import { useQuoteStore } from "@/features/markets/api/quote-store";
@@ -19,6 +20,10 @@ vi.mock("lightweight-charts", async (importOriginal) => ({
   ...(await importOriginal<typeof import("lightweight-charts")>()),
   createChart: (await import("./fake-chart")).createChart,
 }));
+
+// Les animations sont jouées instantanément : un test lit l'état final, jamais une image du milieu.
+// Les tests des composants de mouvement les réactivent eux-mêmes (shared/ui/motion).
+MotionGlobalConfig.skipAnimations = true;
 
 // jsdom ne fournit pas matchMedia : on simule un écran large (barre latérale dépliée).
 Object.defineProperty(window, "matchMedia", {

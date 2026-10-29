@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import { Link } from "react-router";
 
 import type {
@@ -13,6 +14,7 @@ import type { LiveQuote } from "../api/quote-store";
 import { LivePrice } from "./LivePrice";
 import { NonTradableBadge } from "./NonTradableBadge";
 import { quoteFreshness } from "../utils/quote-freshness";
+import { instrumentTransitionName } from "../utils/view-transition";
 import { PriceChange } from "./PriceChange";
 import { QuoteSourceMark } from "./QuoteSourceMark";
 import { SessionStateBadge } from "./SessionStateBadge";
@@ -51,7 +53,10 @@ export function InstrumentsTable({
           to={`/markets/${instrument.symbol}`}
           className="flex flex-col font-medium text-text hover:text-accent-text"
         >
-          {instrument.name}
+          {/* Le nom glisse jusqu'au titre de la fiche (élément partagé, docs/02 §8 bis) */}
+          <ViewTransition name={instrumentTransitionName(instrument.symbol)}>
+            <span>{instrument.name}</span>
+          </ViewTransition>
           <span className="flex flex-wrap items-center gap-2">
             <span className="font-numeric text-xs text-text-muted">{instrument.symbol}</span>
             {!instrument.isTradable && <NonTradableBadge />}

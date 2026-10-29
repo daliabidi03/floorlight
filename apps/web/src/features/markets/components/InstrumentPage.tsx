@@ -1,3 +1,4 @@
+import { ViewTransition } from "react";
 import { ArrowLeft, ArrowLeftRight } from "lucide-react";
 import { Link, useParams } from "react-router";
 
@@ -18,6 +19,7 @@ import {
   SESSION_STATE_GLOSSARY_CODES,
   SESSION_STATE_LABELS,
 } from "../utils/labels";
+import { instrumentTransitionName } from "../utils/view-transition";
 import { InstrumentChartCard } from "./InstrumentChartCard";
 import { InstrumentFundamentalsCard } from "./InstrumentFundamentalsCard";
 import { NewsCard } from "./NewsCard";
@@ -94,7 +96,9 @@ export function InstrumentPage() {
                 <TermLabel label={sheet.instrument.market.name} code="exchange" />
               </p>
               <h1 className="flex flex-wrap items-baseline gap-3 text-2xl">
-                {sheet.instrument.name}
+                <ViewTransition name={instrumentTransitionName(sheet.instrument.symbol)}>
+                  <span>{sheet.instrument.name}</span>
+                </ViewTransition>
                 <span className="font-numeric text-base text-text-muted">
                   {sheet.instrument.symbol}
                 </span>

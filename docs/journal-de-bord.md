@@ -5,6 +5,30 @@
 
 ---
 
+## 29/10/2026 — Feuille de route, étape 2 : identité visuelle, mouvement, tableau de bord vitrine
+
+Plan en quatre tranches : 2a système de mouvement ; 2b « La planète des marchés » (EXT-11) ; 2c tableau de bord vitrine ; 2d touche « finance », homogénéisation de tous les écrans, contrôles d'accessibilité et de performance, captures après.
+
+### Fait — tranche 2a : système de mouvement
+
+- **Captures « avant »** : `docs/captures/design/avant/` (17 écrans, sombre et clair), prises par le nouveau parcours à la demande `e2e/design-captures.spec.ts`, avant toute retouche.
+- **Tokens** (`styles/tokens.css` et `shared/ui/motion/motion-tokens.ts`, identiques, vérifié par un test) : durées 120, 220 et 420 ms, courbes `standard`, `enter`, `exit`, `emphasized`, cascade de 40 ms, fondu réduit de 120 ms ; utilitaires Tailwind `duration-*`, `ease-*`.
+- **Motion 14.2.0** (MIT, ADR-001), chargé en version légère (`LazyMotion`), configuré une fois (`MotionProvider`) pour respecter `prefers-reduced-motion`.
+- **Composants partagés** (`shared/ui/motion`) : `Reveal`, `Stagger`/`StaggerItem`, `AnimatedNumber` (chiffres qui défilent sans rendu React à chaque image ; la dernière image est la valeur exacte de l'API, seule lue par les lecteurs d'écran), `PriceFlash` (le flash des prix, réutilisé par `LivePrice`), `ChartReveal` (graphiques des cours et de la performance qui se dessinent).
+- **Transitions de page** : composant `<ViewTransition>` de React 19.3 (React Router 8 change de page dans une transition React ; son option `viewTransition` est dépréciée) ; seul le contenu passe en fondu ; le nom d'un instrument glisse de l'écran Marchés au titre de sa fiche.
+- **Micro-interactions** : bouton enfoncé à 98 %, notifications qui arrivent de la droite, icône d'ordre validé qui apparaît d'un coup sec, halo ambre d'une alerte, squelettes balayés d'un reflet.
+- **Page `/design`** : section « Mouvement » (tokens, démonstrations rejouables). **docs/02** : §8 bis « Mouvement ».
+- **Vérifié** : 467 tests de l'interface (dont `motion-tokens.test.ts`, `motion.test.tsx` : valeur finale exacte, lecteurs d'écran, préférence réduite) ; parcours `e2e/motion.spec.ts` dans un vrai navigateur : la navigation passe par `document.startViewTransition`, un bloc monte sans préférence et ne bouge pas avec `reducedMotion: reduce`, **aucune tâche longue de plus de 50 ms et aucun décalage de mise en page** pendant les animations (24 passages sur 24) ; 95 parcours d'interface, 70 parcours réels ; console propre.
+
+### Problèmes rencontrés et corrigés (2a)
+
+- **Transition déclenchée par une simple mise à jour de la page** (trouvé par le parcours réel de l'historique) : cliquer sur « Trader » quand on y est déjà animait aussi le contenu ; le navigateur retarde alors la mise à jour d'une image, et une saisie faite pendant ce délai se mêlait à la navigation (bouton « Acheter 5 EURUSD » alors que le champ affichait 1 000). Correction : le contenu est repéré par son chemin (`PageTransition`, `key={pathname}`, `default="none"`) ; seul un vrai changement de page s'anime, jamais une mise à jour de la même page (filtres, données, écran déjà ouvert).
+- **Contrastes mesurés au milieu d'un fondu** : axe-core jugeait un texte de notification ou de bloc encore à moitié transparent. Le contraste se juge sur l'état stable : contrôle partagé `e2e/accessibility.ts` (`analyzeAccessibility`), qui attend la fin des animations finies (le bandeau, les reflets et le flash des prix continuent), utilisé par les 15 fichiers de parcours.
+- **Une tâche de 52 ms, parfois** : elle venait de la fin du chargement de `/design` (glossaire des bulles), mesurée trop tôt, pas d'une animation ; le parcours mesure une fois la page chargée.
+- **Captures écrites dans un dossier `faculte%20projet`** : chemin tiré d'une URL sans décodage ; dossier (créé par ce parcours, 21 captures) retiré, chemin corrigé (`fileURLToPath`).
+
+---
+
 ## 29/10/2026 — Feuille de route vers la Phase 5, étape 1 : décisions sur les points ouverts de la Phase 4
 
 Phase 4 validée par l'utilisateur. Feuille de route en six étapes, dans l'ordre : 1 décisions, 2 identité visuelle et carte des marchés, 3 données officielles, 4 jeux de données de l'IA, 5 fonctionnalités originales EXT-10 à 13, 6 Phase 5 ; arrêt à la fin de l'étape 6.

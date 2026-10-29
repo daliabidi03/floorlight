@@ -1,9 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { analyzeAccessibility } from "./accessibility";
 import { ADMIN_ACCOUNT, collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
 
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 // Le worker livre les actions d'audit toutes les 2 secondes (ADR-007 D12)
 const AUDIT_DELIVERY_TIMEOUT_MS = 20_000;
 // Le journal se recharge toutes les 2,5 s : chaque rechargement coûte une dizaine de requêtes, et
@@ -41,7 +40,7 @@ test.describe("flux d'actualités sur la plateforme démarrée", ADMIN_ACCOUNT, 
     }
     await page.getByRole("radio", { name: "Actifs" }).click();
     await expect(table.getByRole("row", { name: /Banque nationale suisse/ })).toBeVisible();
-    const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const axe = await analyzeAccessibility(page);
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath("flux.png"), fullPage: true });
 
@@ -116,7 +115,7 @@ test.describe("flux d'actualités sur la plateforme démarrée", ADMIN_ACCOUNT, 
     // 62 instruments, 25 par page : la recherche amène le cuivre. Aucun autre parcours ne le lit
     // pendant que celui-ci le renomme.
     await expect(table.getByRole("row", { name: /Coca-Cola/ })).toBeVisible();
-    const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const axe = await analyzeAccessibility(page);
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath("instruments.png"), fullPage: true });
     await page.getByLabel("Rechercher un instrument").fill("HG");

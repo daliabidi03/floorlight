@@ -5,6 +5,7 @@ import { ColorTokens } from "./ColorTokens";
 import { DataGallery } from "./DataGallery";
 import { GallerySection } from "./GallerySection";
 import { IndicatorsGallery } from "./IndicatorsGallery";
+import { MotionGallery } from "./MotionGallery";
 import { OverlaysGallery } from "./OverlaysGallery";
 import { ShapeTokens } from "./ShapeTokens";
 import { StatesGallery } from "./StatesGallery";
@@ -42,6 +43,12 @@ export function DesignSystemPage() {
         description="Base 4 px ; la profondeur vient des surfaces, pas des ombres."
       >
         <ShapeTokens />
+      </GallerySection>
+      <GallerySection
+        title="Mouvement"
+        description="Un seul système, réutilisé partout : trois durées, quatre courbes, des composants partagés (shared/ui/motion). La lisibilité passe avant l'effet."
+      >
+        <MotionGallery />
       </GallerySection>
       <GallerySection
         title="Boutons"

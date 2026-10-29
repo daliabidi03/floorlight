@@ -5,10 +5,12 @@ export type ButtonSize = "sm" | "md";
 
 // Le libellé passe à la ligne s'il manque de place : un bouton long ne doit jamais élargir la page
 // sur un petit écran (NFR-03).
+// Pression : le bouton s'enfonce légèrement (98 %), en 120 ms ; immobile avec moins d'animations.
 const BASE =
   "inline-flex items-center justify-center gap-2 rounded-field text-center font-medium " +
-  "transition-[filter,background-color,border-color] duration-150 " +
-  "disabled:cursor-not-allowed disabled:opacity-50";
+  "transition-[filter,background-color,border-color,transform] duration-fast ease-standard " +
+  "active:scale-[0.98] motion-reduce:active:scale-100 " +
+  "disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary: "bg-accent text-accent-contrast hover:brightness-110",

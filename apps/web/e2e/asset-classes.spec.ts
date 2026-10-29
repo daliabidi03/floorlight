@@ -1,9 +1,7 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
 
+import { analyzeAccessibility } from "./accessibility";
 import { collectConsoleProblems, isAgainstRunningStack, signInAsNewClient } from "./session";
-
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 /** Un instrument par classe d'actifs du sujet (OBJ-02) : action, obligation, matière première, devise. */
 const ONE_PER_CLASS = [
@@ -75,7 +73,7 @@ test.describe("les quatre classes d'actifs sur la plateforme démarrée", () => 
       await expect(positions).toContainText(line.symbol);
       await expect(byClass).toContainText(line.assetClass);
     }
-    const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const results = await analyzeAccessibility(page);
     expect(results.violations).toEqual([]);
     // La capture montre la répartition seule : les notifications sont fermées une à une
     const closeButtons = page.getByRole("button", { name: "Fermer la notification" });

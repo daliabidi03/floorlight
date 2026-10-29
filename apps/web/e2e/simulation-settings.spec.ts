@@ -1,9 +1,8 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { analyzeAccessibility } from "./accessibility";
 import { ADMIN_ACCOUNT, collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
 
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 // Le fil des prix relit les réglages chaque seconde, puis publie son état (ADR-007 D11)
 const MODE_SWITCH_TIMEOUT_MS = 10_000;
 // Le worker livre les actions d'audit toutes les 2 secondes (ADR-007 D12)
@@ -34,7 +33,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
     await expect(
       page.getByRole("table", { name: "Coûts d'exécution par classe d'actifs" }),
     ).toBeVisible();
-    const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const axe = await analyzeAccessibility(page);
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
     expect(consoleProblems).toEqual([]);
   });
@@ -168,7 +167,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
     await table.getByRole("button", { name: "Régler Coca-Cola" }).click();
     const dialog = page.getByRole("dialog", { name: "Coca-Cola (KO)" });
     const original = await dialog.getByLabel("Volatilité annuelle (%)").inputValue();
-    const axe = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const axe = await analyzeAccessibility(page);
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath("parametres-modele.png") });
     await dialog.getByRole("button", { name: "Annuler" }).click();

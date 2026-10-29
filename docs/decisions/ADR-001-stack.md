@@ -126,6 +126,8 @@ Ajoutées en Phase 1 (ADR-004) : polices auto-hébergées `@fontsource-variable/
 
 Ajoutées en Phase 2 : react-hook-form **7.91.0**, zod **4.6.7**, `@hookform/resolvers` **5.9.2** (et non 6.0.0, publiée le 19/10/2026 : trop récente pour être figée, la 5.9 prend déjà en charge zod 4) ; **qrcode 1.5.4** et `@types/qrcode` **1.5.6** (QR code de la double authentification, dessiné dans le navigateur : le secret ne passe par aucun service tiers).
 
+Ajoutée le 29/10/2026 (feuille de route vers la Phase 5, étape 2, système de mouvement) : **motion 14.2.0** (Motion pour React, licence MIT ; version du 13/10/2026, la plus récente publiée depuis plus de deux semaines : la 14.7.1 date du 27/10/2026). Chargée dans sa version légère (`LazyMotion` + `domAnimation`, composants `m`), configurée une fois (`MotionProvider`) pour respecter `prefers-reduced-motion`. Les transitions de page n'en dépendent pas : elles passent par le composant `<ViewTransition>` de React 19.3, que React Router 8 déclenche à chaque navigation (son ancienne option `viewTransition` est dépréciée).
+
 Pourquoi TypeScript **6.0.3** et pas 7.0 : TypeScript 7 (nouveau compilateur en Go) ne fournit pas encore l'API utilisée par typescript-eslint, qui n'accepte que TypeScript < 6.1.
 
 **Attribution TradingView** (licence Apache-2.0 de lightweight-charts) : on garde le logo TradingView affiché par défaut sur les graphiques de prix (`attributionLogo: true`) et on ajoute la mention de la NOTICE sur la page « À propos ».

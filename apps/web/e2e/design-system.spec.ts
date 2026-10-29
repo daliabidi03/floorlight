@@ -1,11 +1,10 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
+import { analyzeAccessibility } from "./accessibility";
 import { THEME_VARIANTS, usePreferences } from "./preferences";
 import { isAgainstRunningStack, mockGlossary } from "./session";
 
 // Règles WCAG 2.2 niveaux A et AA (NFR-02)
-const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 for (const variant of THEME_VARIANTS) {
   test.describe(`page /design — thème ${variant.name}`, () => {
@@ -41,7 +40,7 @@ for (const variant of THEME_VARIANTS) {
       await page.goto("/design");
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 
-      const results = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+      const results = await analyzeAccessibility(page);
 
       expect(
         results.violations.map(({ id, help, nodes }) => ({ id, help, nodes: nodes.length })),

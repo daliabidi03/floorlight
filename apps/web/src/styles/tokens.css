@@ -70,4 +70,18 @@
   --sidebar-width: 240px;
   --sidebar-width-collapsed: 72px;
   --grid-gutter: 24px;
+
+  /*
+   * Mouvement (docs/02 §8 bis) : trois durées, quatre courbes nommées, un décalage de cascade.
+   * Mêmes valeurs que shared/ui/motion/motion-tokens.ts (vérifié par motion-tokens.test.ts).
+   */
+  --duration-fast: 120ms; /* survol, pression, focus */
+  --duration-standard: 220ms; /* apparition d'un élément, changement d'état */
+  --duration-ample: 420ms; /* transition de page, graphique qui se dessine, compteur */
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1); /* mouvement dans l'écran */
+  --ease-enter: cubic-bezier(0, 0, 0.2, 1); /* ce qui arrive : décélère */
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* ce qui part : accélère */
+  --ease-emphasized: cubic-bezier(0.3, 0, 0, 1); /* pièce maîtresse, révélation d'un graphique */
+  --stagger-step: 40ms; /* décalage entre deux éléments d'une cascade */
+  --reduced-fade: 120ms; /* fondu court qui remplace tout mouvement si l'utilisateur le demande */
 }

@@ -179,8 +179,47 @@ Chaque composant est montré sur la page `/design` avec ses variantes, dans les 
 
 - WCAG 2.2 AA ; navigation complète au clavier ; focus visible (anneau ambre) ; libellés ARIA sur les icônes et graphiques.
 - Zones cliquables d'au moins 40 × 40 px.
-- `prefers-reduced-motion` respecté : pas de défilement ni de flash.
-- Animations courtes (150–300 ms), uniquement pour aider à comprendre un changement.
+- `prefers-reduced-motion` respecté : pas de défilement, de flash ni de déplacement ; un fondu court seulement (§8 bis).
+- Animations courtes (120, 220 ou 420 ms, §8 bis), uniquement pour aider à comprendre un changement.
+
+## 8 bis. Mouvement (ajouté le 29/10/2026)
+
+Un seul système de mouvement, réutilisé partout. **En cas de conflit, la lisibilité gagne** : une animation qui gêne la lecture ou les performances est simplifiée.
+
+### Tokens (`styles/tokens.css`, mêmes valeurs dans `shared/ui/motion/motion-tokens.ts`, vérifiées par un test)
+
+| Token | Valeur | Usage |
+|---|---|---|
+| `--duration-fast` | 120 ms | survol, pression d'un bouton, focus |
+| `--duration-standard` | 220 ms | apparition d'un élément, changement d'état, notification |
+| `--duration-ample` | 420 ms | transition de page (élément partagé), graphique qui se dessine, compteur |
+| `--ease-standard` | `cubic-bezier(0.2, 0, 0, 1)` | mouvement dans l'écran |
+| `--ease-enter` | `cubic-bezier(0, 0, 0.2, 1)` | ce qui arrive : décélère |
+| `--ease-exit` | `cubic-bezier(0.4, 0, 1, 1)` | ce qui part : accélère |
+| `--ease-emphasized` | `cubic-bezier(0.3, 0, 0, 1)` | pièce maîtresse, révélation d'un graphique |
+| `--stagger-step` | 40 ms | décalage entre deux éléments d'une cascade |
+| `--reduced-fade` | 120 ms | fondu qui remplace tout mouvement avec `prefers-reduced-motion` |
+
+### Composants partagés (`shared/ui/motion`)
+
+| Composant | Ce qu'il fait |
+|---|---|
+| `MotionProvider` | charge Motion (version légère) une fois pour toute l'application et applique la préférence de l'utilisateur |
+| `Reveal` | apparition d'un bloc : fondu et montée de 8 px, sans changer sa place |
+| `Stagger` · `StaggerItem` | cascade : les éléments d'une liste apparaissent l'un après l'autre |
+| `AnimatedNumber` | compteur : les chiffres défilent vers la nouvelle valeur ; la dernière image est la valeur exacte de l'API, seule lue par les lecteurs d'écran |
+| `PriceFlash` | flash d'un prix (élément signature 8) |
+| `ChartReveal` | un graphique se dessine de gauche à droite à son apparition, sa place réservée d'avance |
+
+### Règles
+
+- **Transitions de page** : composant `<ViewTransition>` de React autour du contenu de la page (React Router change de page dans une transition React). Seul le contenu passe en fondu, la barre latérale et la barre du haut restent immobiles. **Élément partagé** : le nom d'un instrument dans l'écran Marchés glisse jusqu'au titre de sa fiche. Un navigateur sans View Transitions change de page sans transition, sans rien perdre.
+- **Micro-interactions** : bouton qui s'enfonce à 98 % à la pression ; notification qui arrive de la droite ; icône d'un ordre validé qui apparaît d'un coup sec ; alerte entourée deux fois d'un halo ambre ; squelettes de chargement balayés d'un reflet ; flash des prix.
+- **Graphiques** : ils se dessinent à l'apparition (`ChartReveal`) et suivent chaque nouvelle donnée en direct.
+- **Aucun saut de mise en page** : une animation ne change jamais la place d'un élément (transformations et opacité seulement) ; un squelette a la taille du contenu qu'il annonce.
+- **Aucune animation ne retarde une action** : un bouton répond au clic, une page change aussitôt ; 60 images par seconde visées (le compteur ne redessine pas React à chaque image).
+- **Moins d'animations** (`prefers-reduced-motion`) : plus aucun déplacement, reflet ni défilement ; les apparitions et les transitions deviennent un fondu de 120 ms.
+- **Vérifié par des tests** : tokens CSS et TypeScript identiques ; composants (valeur finale exacte, lecteurs d'écran, préférence réduite) ; dans un vrai navigateur, préférence réduite, transitions de vue, aucune tâche longue de plus de 50 ms ni aucun décalage de mise en page pendant les animations.
 
 ---
 
