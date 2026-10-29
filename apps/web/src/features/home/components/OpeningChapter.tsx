@@ -38,11 +38,11 @@ export function OpeningChapter() {
             comment un ordre s'exécute, comment on mesure un risque et ce qui tourne sous le capot.
             Argent virtuel, chiffres réels.
           </p>
-          <Reveal className="mt-8">
+          <Reveal isOnView className="mt-8">
             <AccountActions />
           </Reveal>
         </div>
-        <Reveal delay={0.2} className="lg:col-span-4 lg:self-end">
+        <Reveal isOnView delay={0.2} className="lg:col-span-4 lg:self-end">
           <LiveStatusBoard />
         </Reveal>
         <div className="lg:col-span-12">

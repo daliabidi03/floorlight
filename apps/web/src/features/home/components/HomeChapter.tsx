@@ -47,7 +47,9 @@ function ChapterTitle({ id }: { id: ChapterId }) {
 function ChapterLead({ lead, takeaway }: { lead: ReactNode; takeaway: ReactNode }) {
   return (
     <>
-      <Reveal className="flex flex-col gap-3 text-base text-text-muted">{lead}</Reveal>
+      <Reveal isOnView className="flex flex-col gap-3 text-base text-text-muted">
+        {lead}
+      </Reveal>
       <TakeawayLine>{takeaway}</TakeawayLine>
     </>
   );

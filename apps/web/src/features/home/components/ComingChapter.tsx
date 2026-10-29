@@ -30,7 +30,7 @@ export function ComingChapter({ id, phase, lead, takeaway, capabilities }: Comin
           Ce module n'est pas encore construit : rien n'est simulé ici à sa place. Voici ce qu'il
           fera.
         </p>
-        <Stagger as="ul" className="mt-4 flex flex-col divide-y divide-border">
+        <Stagger isOnView as="ul" className="mt-4 flex flex-col divide-y divide-border">
           {capabilities.map((capability, index) => (
             <StaggerItem as="li" key={capability} className="flex gap-4 py-3">
               <span aria-hidden="true" className="font-numeric text-xs text-accent-text">

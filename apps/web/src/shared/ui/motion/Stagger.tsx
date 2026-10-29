@@ -17,18 +17,29 @@ interface StaggerProps {
   className?: string;
   /** Nom accessible d'une liste (aria-label). */
   label?: string;
+  /** À son entrée dans l'écran plutôt qu'au chargement (contenu sous la ligne de flottaison). */
+  isOnView?: boolean;
 }
 
 /** Cascade : ses éléments (StaggerItem) apparaissent l'un après l'autre, 40 ms d'écart. */
-export function Stagger({ children, as = "div", className, label }: StaggerProps) {
+export function Stagger({
+  children,
+  as = "div",
+  className,
+  label,
+  isOnView = false,
+}: StaggerProps) {
   const Container = ELEMENTS[as];
+  const trigger = isOnView
+    ? { whileInView: "visible", viewport: { once: true, amount: 0.2 } }
+    : { animate: "visible" };
   return (
     <Container
       className={className}
       aria-label={label}
       variants={CONTAINER}
       initial="hidden"
-      animate="visible"
+      {...trigger}
     >
       {children}
     </Container>

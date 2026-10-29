@@ -13,6 +13,7 @@ export function ChapterContents() {
         Sommaire
       </h2>
       <Stagger
+        isOnView
         as="ol"
         className="mt-3 grid grid-cols-1 border-t border-border sm:grid-cols-2 lg:grid-cols-4"
       >

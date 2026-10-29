@@ -76,6 +76,7 @@ export function LearningChapter() {
             )}
             {results.length > 0 && (
               <Stagger
+                isOnView
                 as="ul"
                 key={query}
                 label="Notions trouvées"
