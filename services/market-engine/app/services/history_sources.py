@@ -2,7 +2,8 @@
 
 - Yahoo Finance, graphique journalier (JSON) : actions, matières premières, devises ;
 - Trésor américain, taux au pair quotidiens (CSV, un fichier par année) ;
-- BCE, taux zéro de la courbe AAA de la zone euro (CSV).
+- BCE, taux zéro de la courbe AAA de la zone euro (CSV) ;
+- Bundesbank, taux zéro des titres fédéraux allemands, méthode de Svensson (CSV « ; »).
 
 Fonctions pures : un texte ou un document en entrée, des bougies ou des taux en sortie.
 """
@@ -107,4 +108,22 @@ def parse_ecb_spot_rates(csv_text: str) -> dict[date, list[tuple[float, float]]]
             continue
         day = date.fromisoformat(row["TIME_PERIOD"])
         curves[day].append((maturity, float(row["OBS_VALUE"]) / PERCENT))
+    return {day: sorted(points) for day, points in curves.items()}
+
+
+# Une maturité de la Bundesbank : « R10XX » = 10 ans de durée résiduelle
+BUNDESBANK_MISSING = "."
+
+
+def parse_bundesbank_yields(csv_text: str) -> dict[date, list[tuple[float, float]]]:
+    """Taux zéro des titres fédéraux par jour (séries BBSIS « R01XX » à « R30XX »), en décimal.
+    Un jour sans valeur (« . », fin de semaine ou jour férié) est ignoré."""
+    curves: dict[date, list[tuple[float, float]]] = defaultdict(list)
+    reader = csv.DictReader(io.StringIO(csv_text.lstrip("\ufeff")), delimiter=";")
+    for row in reader:
+        value = row["OBS_VALUE"]
+        if value in (None, "", BUNDESBANK_MISSING):
+            continue
+        maturity = float(row["BBK_SEIS_MATURITY"].removeprefix("R").removesuffix("XX"))
+        curves[date.fromisoformat(row["TIME_PERIOD"])].append((maturity, float(value) / PERCENT))
     return {day: sorted(points) for day, points in curves.items()}

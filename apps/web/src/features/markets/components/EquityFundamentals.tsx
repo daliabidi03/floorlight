@@ -16,7 +16,7 @@ import {
   formatMultiple,
   formatRatioPercent,
 } from "../utils/fundamentals";
-import { MODE_LABELS } from "../utils/labels";
+import { DATA_KIND_OF_SOURCE, SOURCE_LABELS } from "../utils/labels";
 import { EquityAccountsTable } from "./EquityAccountsTable";
 
 const MISSING_RATIOS: Record<Exclude<RatiosStatus, "COMPUTED">, { title: string; text: string }> = {
@@ -33,12 +33,6 @@ const MISSING_RATIOS: Record<Exclude<RatiosStatus, "COMPUTED">, { title: string;
     text: "Les comptes ne sont pas publiés dans la devise du cours, et le cours de la paire de devises n'est pas encore publié.",
   },
 };
-
-const DATA_KIND_OF_PRICE = {
-  SIMULATED: "simulated",
-  HISTORICAL_REPLAY: "replay",
-  REAL_DELAYED: "real-delayed",
-} as const;
 
 interface EquityFundamentalsProps {
   name: string;
@@ -57,7 +51,7 @@ export function EquityFundamentals({ name, equity, timezone }: EquityFundamental
   const isBank = ratios.bankLeverage !== null;
   const takeaway = equityTakeaway(name, equity);
   const priceBadge =
-    price === null ? undefined : <DataBadge kind={DATA_KIND_OF_PRICE[price.source]} />;
+    price === null ? undefined : <DataBadge kind={DATA_KIND_OF_SOURCE[price.source]} />;
   return (
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -98,7 +92,7 @@ export function EquityFundamentals({ name, equity, timezone }: EquityFundamental
       {price !== null && equity.ratiosStatus === "COMPUTED" && (
         <p className="text-sm text-text-muted">
           Ratios au cours de {formatNumber(price.value)} {price.currency} (
-          {MODE_LABELS[price.source]}) du {formatDateTime(price.at, timezone)}.
+          {SOURCE_LABELS[price.source]}) du {formatDateTime(price.at, timezone)}.
           {conversionSentence(equity) !== null && ` ${conversionSentence(equity) ?? ""}`}
         </p>
       )}

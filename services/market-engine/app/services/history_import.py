@@ -2,10 +2,12 @@
 
 - actions, matières premières, devises : bougies journalières de Yahoo Finance, telles quelles
   (seulement arrondies au pas de cotation) ;
-- courbes des taux : Nelson-Siegel ajusté chaque jour sur les taux du Trésor américain et de la
-  BCE, avec une échelle τ commune à tout l'historique de la devise (des facteurs comparables
-  d'un jour à l'autre, F-MKT-04) ;
-- obligations : prix de chaque émission sur la courbe réelle du jour (F-MKT-04, F-MKT-06) ;
+- courbes des taux : Nelson-Siegel ajusté chaque jour sur les taux du Trésor américain, de la
+  BCE et de la Bundesbank, avec une échelle τ commune à tout l'historique de la source (des
+  facteurs comparables d'un jour à l'autre, F-MKT-04) ; enregistrées comme courbes officielles
+  (`official_curves`), et comme courbes de simulation du dollar et de l'euro ;
+- obligations : prix de chaque émission sur la courbe officielle du jour de sa source
+  (`officialCurve` : Bund sur la Bundesbank, OAT et BTP sur la BCE ; F-MKT-04, F-MKT-06) ;
 - corrélations : estimées sur les deux dernières années (F-MKT-13), elles remplacent celles par
   défaut au prochain démarrage du fil des prix.
 
@@ -33,6 +35,7 @@ from app.domain.correlation_estimate import (
 from app.domain.history_cleaning import Correction, clean_currency_history
 from app.domain.instrument import AssetClass, Instrument
 from app.domain.market_simulator import CURVE_FACTORS, curve_driver
+from app.domain.official_curve import OfficialCurve
 from app.domain.price_models import (
     fit_common_decay_time,
     fit_nelson_siegel,
@@ -43,19 +46,22 @@ from app.services.candle_repository import CandleRepository
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.correlation_repository import CorrelationRepository
 from app.services.data_source_repository import DataSourceRepository
-from app.services.history_download import ECB_FILE, MANIFEST, yahoo_file
+from app.services.history_download import BUNDESBANK_FILE, ECB_FILE, MANIFEST, yahoo_file
 from app.services.history_sources import (
+    parse_bundesbank_yields,
     parse_ecb_spot_rates,
     parse_treasury_par_yields,
     parse_yahoo_chart,
 )
+from app.services.official_curve_repository import OfficialCurveRepository
 from app.services.simulation_repository import SimulationRepository, YieldCurveRecord
 
 _logger = logging.getLogger(__name__)
 
 PRICE_SOURCE = "YAHOO_FINANCE"
 BOND_SOURCE = "COMPUTED_FROM_CURVE"
-CURVE_SOURCES = {"USD": "US_TREASURY", "EUR": "ECB_YIELD_CURVE"}
+# Les courbes officielles qui servent aussi à simuler une devise (code de la source → devise)
+SIMULATED_CURRENCY_OF_CURVE = {"US_TREASURY": "USD", "ECB_YIELD_CURVE": "EUR"}
 CURVE_DESCRIPTIONS = {
     "USD": (
         "Trésor des États-Unis, taux au pair (approximation des taux zéro), "
@@ -138,44 +144,54 @@ def import_history(engine: Engine, folder: Path) -> ImportReport:
 
     observed = _observed_curves(folder, retrieved_at)
     decay_times = {
-        currency: fit_common_decay_time(
+        curve: fit_common_decay_time(
             [([m for m, _ in points], [r for _, r in points]) for points in days.values()]
         )
-        for currency, days in observed.items()
+        for curve, days in observed.items()
     }
-    factors = {
-        currency: {day: _fit(points, decay_times[currency]) for day, points in days.items()}
-        for currency, days in observed.items()
+    fitted = {
+        curve: {day: _fit(points, decay_times[curve]) for day, points in days.items()}
+        for curve, days in observed.items()
     }
-    for currency, daily_factors in factors.items():
+    official = OfficialCurveRepository(engine)
+    for curve, daily_factors in fitted.items():
+        official.save(
+            [
+                OfficialCurve(curve, day, *day_factors, decay_times[curve], retrieved_at)
+                for day, day_factors in daily_factors.items()
+            ]
+        )
+        report.curves[curve] = FittedCurves(len(daily_factors), decay_times[curve])
+    factors: dict[str, dict[date, Factors]] = {}
+    for curve, currency in SIMULATED_CURRENCY_OF_CURVE.items():
+        if curve not in fitted:
+            continue
+        factors[currency] = fitted[curve]
         simulation.save_yield_curves(
             [
                 YieldCurveRecord(
                     currency,
                     day,
                     *day_factors,
-                    decay_times[currency],
+                    decay_times[curve],
                     CURVE_DESCRIPTIONS[currency],
                 )
-                for day, day_factors in daily_factors.items()
+                for day, day_factors in fitted[curve].items()
             ]
         )
-        report.curves[currency] = FittedCurves(len(daily_factors), decay_times[currency])
 
     for instrument in instruments:
         if instrument.asset_class is not AssetClass.BOND:
             continue
-        currency = str(instrument.attributes["curveCurrency"])
-        if currency not in factors:
+        curve = str(instrument.attributes.get("officialCurve", ""))
+        if curve not in fitted:
             report.missing.append(instrument.symbol)
             continue
-        history = _bond_history(
-            instrument, factors[currency], decay_times[currency], retrieved_at.date()
-        )
+        history = _bond_history(instrument, fitted[curve], decay_times[curve], retrieved_at.date())
         _save(candles, report, instrument.symbol, history, BOND_SOURCE)
 
     sources = DataSourceRepository(engine)
-    for code in (PRICE_SOURCE, BOND_SOURCE, *(CURVE_SOURCES[c] for c in factors)):
+    for code in (PRICE_SOURCE, BOND_SOURCE, *fitted):
         sources.mark_retrieved(code, retrieved_at)
 
     report.correlation = _estimate_correlation(closes, factors)
@@ -214,7 +230,8 @@ def _save(
 def _observed_curves(
     folder: Path, retrieved_at: datetime
 ) -> dict[str, dict[date, list[tuple[float, float]]]]:
-    """Taux observés de chaque jour, par devise : (maturité, taux), au moins 4 maturités.
+    """Taux observés de chaque jour, par source officielle : (maturité, taux), au moins 4
+    maturités.
 
     Un taux publié est définitif : la courbe du jour du téléchargement est gardée, si elle est
     déjà publiée (au contraire d'une bougie, qui n'est complète qu'à la clôture).
@@ -222,18 +239,22 @@ def _observed_curves(
     observed: dict[str, dict[date, list[tuple[float, float]]]] = {}
     treasury_files = sorted((folder / "us-treasury").glob("par-yields-*.csv"))
     if treasury_files:
-        observed["USD"] = {}
+        observed["US_TREASURY"] = {}
         for path in treasury_files:
-            observed["USD"].update(parse_treasury_par_yields(path.read_text()))
+            observed["US_TREASURY"].update(parse_treasury_par_yields(path.read_text()))
     if (folder / ECB_FILE).exists():
-        observed["EUR"] = parse_ecb_spot_rates((folder / ECB_FILE).read_text())
+        observed["ECB_YIELD_CURVE"] = parse_ecb_spot_rates((folder / ECB_FILE).read_text())
+    if (folder / BUNDESBANK_FILE).exists():
+        observed["BUNDESBANK_YIELD_CURVE"] = parse_bundesbank_yields(
+            (folder / BUNDESBANK_FILE).read_text(encoding="utf-8-sig")
+        )
     return {
-        currency: {
+        curve: {
             day: points
             for day, points in sorted(days.items())
             if len(points) >= MIN_CURVE_POINTS and day <= retrieved_at.date()
         }
-        for currency, days in observed.items()
+        for curve, days in observed.items()
     }
 
 

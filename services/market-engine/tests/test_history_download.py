@@ -8,6 +8,7 @@ import httpx2
 import pytest
 
 from app.services.history_download import (
+    BUNDESBANK_FILE,
     ECB_FILE,
     MANIFEST,
     USER_AGENT,
@@ -70,6 +71,7 @@ def test_every_file_is_written_with_its_source_and_fingerprint(tmp_path: Path) -
         treasury_file(2025),
         treasury_file(2026),
         ECB_FILE,
+        BUNDESBANK_FILE,
         *(dataset.file for dataset in MACRO_DATASETS),
         "fundamentals/sec-KO.json",
         "fundamentals/sec-JPM.json",
@@ -87,7 +89,8 @@ def test_every_file_is_written_with_its_source_and_fingerprint(tmp_path: Path) -
     assert manifest["files"][0]["source"] == "YAHOO_FINANCE"
     assert manifest["files"][2]["source"] == "US_TREASURY"
     assert manifest["files"][4]["source"] == "ECB_YIELD_CURVE"
-    assert {file["source"] for file in manifest["files"][5:]} == {
+    assert manifest["files"][5]["source"] == "BUNDESBANK_YIELD_CURVE"
+    assert {file["source"] for file in manifest["files"][6:]} == {
         "BIS_STATISTICS",
         "OECD_DATA",
         "ECB_DATA",
@@ -105,7 +108,7 @@ def test_the_requested_periods_follow_the_dates(tmp_path: Path) -> None:
         {"KO": "KO"}, SINCE, TODAY
     )
 
-    yahoo, treasury_2025, _, ecb, bis_policy_rates, *_ = received
+    yahoo, treasury_2025, _, ecb, bundesbank, bis_policy_rates, *_ = received
     # 01/01/2025 00:00 UTC = 1735689600 ; 27/10/2026 00:00 UTC = 1793059200
     assert yahoo.url.params["period1"] == "1735689600"
     assert yahoo.url.params["period2"] == "1793059200"
@@ -114,6 +117,10 @@ def test_the_requested_periods_follow_the_dates(tmp_path: Path) -> None:
     assert ecb.url.params["startPeriod"] == "2025-01-01"
     assert ecb.url.params["detail"] == "dataonly"
     assert "SR_10Y" in ecb.url.path
+    # Bundesbank : toutes les maturités en un seul CSV « long », demandé par l'en-tête Accept
+    assert bundesbank.url.params["startPeriod"] == "2025-01-01"
+    assert "R01XX+R02XX" in bundesbank.url.path
+    assert bundesbank.headers["Accept"] == "text/csv"
     # Une année : convient aux séries mensuelles comme trimestrielles (macro_sources.py)
     assert bis_policy_rates.url.params["startPeriod"] == "2025"
     assert bis_policy_rates.url.params["format"] == "csv"

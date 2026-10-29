@@ -5,6 +5,37 @@
 
 ---
 
+## 29/10/2026 — Feuille de route, étape 3 : données officielles et temps réel légaux, à 0 €
+
+Plan en six tranches : 3a courbes de taux officielles et obligations calculées sur elles ; 3b comptes des sociétés (SEC EDGAR) ; 3c matières premières et macroéconomie (EIA, Fed, Banque mondiale, Tunisie) ; 3d calendrier économique officiel avec compte à rebours ; 3e liens officiels par instrument et test des liens morts ; 3f plan de remplacement de Yahoo (ADR-010) et bandeau NFR-10. Recherche préalable : chaque source interrogée réellement avec l'agent `Floorlight/0.1`, conditions d'utilisation lues et citées. Aucun site qui refuse les robots n'a été contourné.
+
+### Fait — tranche 3a : courbes de taux officielles (UI-06, ANA-02, ADR-014)
+
+- **market-engine** :
+  - migration `0019` : table `official_curves`, source Bundesbank, courbe officielle de chaque obligation, fournisseur `OFFICIAL_CURVE` ;
+  - processus `official-data`, qui relève toutes les heures le Trésor américain, la BCE (courbe AAA) et la Bundesbank (titres fédéraux), une question par source, chaque courbe ajustée avec l'échelle τ de sa source ;
+  - fournisseur `OFFICIAL_CURVE` du fil des prix, qui lit la dernière courbe en base ;
+  - nouvelle source de cotation `COMPUTED_FROM_CURVE` (« Calculé ») ;
+  - historique : le Bund est calculé sur la courbe de la Bundesbank (et non plus sur celle de la BCE), l'OAT et le BTP sur la BCE AAA plus leur écart ; environ 5 000 journées par source depuis le 02/01/2007.
+- **Écran** :
+  - ligne « courbe du 28/10/2026 » et explication : « Prix calculé sur la courbe de taux officielle… : ce n'est pas une cotation de marché » ;
+  - la fiche de l'obligation cite sa courbe (lien officiel, journée, heure du relevé, licence) et l'écart estimé de l'OAT (75 pb) et du BTP (89 pb), avec la raison : aucune source quotidienne, gratuite et sans compte ne publie leurs taux (Webstat demande un compte, l'AFT refuse les robots, le MEF n'a que les adjudications) ;
+  - le BTA tunisien reste « Simulé ».
+- **core-api** : la nouvelle source est relayée sans être confondue avec une cotation réelle. Fiabilité des conversions de devises : simulé < rejeu < calculé < réel.
+- **Erreur trouvée dans ADR-010, corrigée** : la BCT était dite sans « aucune clause de réutilisation ». Ses conditions (termes.pdf) réservent ses données à un usage **exclusivement personnel**. ADR-010 D2 est corrigé, et la licence affichée à l'écran est corrigée par la migration `0020` (testée). Une licence déjà modifiée par un administrateur est gardée. Même réserve que Yahoo : acceptable en local pédagogique, à revoir avant toute mise en ligne.
+
+### Problème rencontré et corrigé (3a)
+
+- **L'interface plantait** dès que le moteur publiait la nouvelle source, avant que l'interface la connaisse (exhaustivité des libellés). Le moteur et l'interface sont donc livrés dans le même commit, et les libellés de source sont partagés par la fiche obligataire et la fiche action (`SOURCE_LABELS`).
+
+### Problème de CI suivi (NFR-01)
+
+- Après le rendu concurrent (`242bb1c`), la CI est verte, mais le contrôle de tous les écrans n'est passé qu'à sa relance : une tâche de 55 ms sur l'écran Marchés (clair). Elle n'est pas reproduite en local, même processeur ralenti 8 fois après axe-core, places ouvertes : aucune image bloquée.
+- Hypothèse : la machine de la CI (2 processeurs, une quinzaine de conteneurs) interrompt le navigateur, et la durée réelle d'une tâche s'allonge sans que la page travaille plus. Avant de toucher au critère, il faut la preuve.
+- Le contrôle relève donc aussi la trace de Chromium : pour chaque tâche du fil principal, sa **durée réelle** et son **temps de processeur** (vérifié : une tâche de 80 ms donne 80 et 80). Les deux mesures accompagnent l'échec. Le critère reste inchangé tant que les données de la CI ne l'ont pas tranché.
+
+---
+
 ## 29/10/2026 — Feuille de route, étape 2 : identité visuelle, mouvement, tableau de bord vitrine
 
 Plan en quatre tranches : 2a système de mouvement ; 2b « La planète des marchés » (EXT-11) ; 2c tableau de bord vitrine ; 2d touche « finance », homogénéisation de tous les écrans, contrôles d'accessibilité et de performance, captures après.

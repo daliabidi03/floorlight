@@ -49,9 +49,10 @@ test.describe("cotations en temps réel sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, "trader@floorlight.test");
 
-    // Une obligation est simulée dans tous les modes, et bouge à chaque seconde de séance : en
-    // Réel différé (mode par défaut, ADR-010), les cours réels n'arrivent qu'une fois par minute
-    await page.goto("/markets/UST-2035");
+    // Le BTA tunisien est simulé dans tous les modes (aucune courbe de taux officielle publiée,
+    // ADR-014) et bouge à chaque seconde de séance : en Réel différé (mode par défaut, ADR-010),
+    // les cours réels n'arrivent qu'une fois par minute, les courbes officielles une fois par jour
+    await page.goto("/markets/TN-2033");
     const card = page.getByRole("region", { name: "Cotation", exact: true });
     await expect(card.getByText(/Mis à jour à/)).toBeVisible();
     await expect(

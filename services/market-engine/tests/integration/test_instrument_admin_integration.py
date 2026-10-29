@@ -347,6 +347,17 @@ def test_an_archived_instrument_leaves_the_catalogue_and_the_feed_until_reactiva
     ]
 
 
+def test_the_central_bank_of_tunisia_is_cited_with_its_personal_use_clause(
+    api: TestClient, admin: dict[str, str]
+) -> None:
+    sources = api.get(SOURCES, headers=admin).json()
+
+    bct = next(source for source in sources if source["code"] == "BCT_RATES")
+    # Migration 0020 : termes.pdf réserve les données du site à un usage personnel (ADR-010 D2)
+    assert "fins exclusivement personnelles" in bct["licence"]
+    assert "aucune clause" not in bct["licence"]
+
+
 def test_a_data_source_is_corrected_and_audited(
     api: TestClient, admin: dict[str, str], database_engine: Engine
 ) -> None:

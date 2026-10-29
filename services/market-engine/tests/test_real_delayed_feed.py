@@ -86,6 +86,22 @@ def test_a_real_quote_replaces_the_simulated_one_with_its_session() -> None:
     assert quotes["EURUSD"].source is DataSource.SIMULATED
 
 
+def test_a_price_computed_on_an_official_curve_says_so_and_is_not_a_quotation() -> None:
+    # Seule la route compte : un instrument servi par la courbe officielle (en vrai, une
+    # obligation) publie un prix « calculé », jamais présenté comme une cotation de marché
+    simulated = build_feed()
+    simulated.settings = replace(REAL_SETTINGS, mode=MarketMode.SIMULATED)
+    route = QuoteRoute(QuoteProvider.OFFICIAL_CURVE, "KO", None)
+    feed = RealDelayedFeed(simulated, {"KO": route}, REAL_SETTINGS)
+    poll_provider_once(feed, QuoteProvider.OFFICIAL_CURVE, FakeProvider(KO_AT_10), TUESDAY_SESSION)
+
+    quotes = {quote.symbol: quote for quote in feed.tick(TUESDAY_SESSION + timedelta(seconds=1))}
+
+    assert quotes["KO"].source is DataSource.COMPUTED_FROM_CURVE
+    assert feed.candle_source("KO") == "COMPUTED_FROM_CURVE"
+    assert quotes["EURUSD"].source is DataSource.SIMULATED
+
+
 def test_an_unchanged_answer_is_not_published_again_and_no_simulated_price_comes_back() -> None:
     feed = real_feed()
     provider = FakeProvider(KO_AT_10, KO_AT_10)

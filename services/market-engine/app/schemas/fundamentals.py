@@ -29,6 +29,7 @@ from app.services.fundamentals_service import (
     EquitySheet,
     FigureLine,
     FundamentalsSheet,
+    OfficialCurveUsed,
     PriceUsed,
     RatiosStatus,
     ZoneSheet,
@@ -126,6 +127,22 @@ class IssuerRatingResponse(CamelModel):
     source_url: str
 
 
+class OfficialCurveUsedResponse(CamelModel):
+    code: str = Field(examples=["BUNDESBANK_YIELD_CURVE"])
+    name: str = Field(description="Source officielle de la courbe")
+    url: str | None
+    licence: str
+    day: date = Field(description="Journée de la courbe : le prix calculé vaut pour ce jour-là")
+    retrieved_at: datetime = Field(
+        description="Heure à laquelle Floorlight a relevé la courbe (UTC)"
+    )
+    credit_spread_bps: int = Field(description="Écart de crédit ajouté aux taux de la courbe")
+    is_spread_estimated: bool = Field(
+        description="Vrai : la courbe n'est pas celle de l'émetteur, l'écart est une estimation"
+        " fixe"
+    )
+
+
 class BondFundamentalsResponse(CamelModel):
     issuer_country: str | None = Field(description="État émetteur (ISO 3166)", examples=["FR"])
     settlement: date = Field(
@@ -137,6 +154,9 @@ class BondFundamentalsResponse(CamelModel):
         description="Rendement actuariel annuel, décimal (0.0502 = 5,02 %) (F-ANA-11)"
     )
     ratings: list[IssuerRatingResponse] = Field(description="Notes de l'État : S&P, Moody's, Fitch")
+    official_curve: OfficialCurveUsedResponse | None = Field(
+        description="Courbe officielle du prix calculé ; aucune pour une obligation simulée"
+    )
 
 
 class CommodityFactorResponse(CamelModel):
@@ -209,6 +229,22 @@ def _to_bond(sheet: BondSheet) -> BondFundamentalsResponse:
         price=_to_price(sheet.price),
         yield_to_maturity=sheet.yield_to_maturity,
         ratings=[_to_rating(rating) for rating in sheet.ratings],
+        official_curve=_to_official_curve(sheet.official_curve),
+    )
+
+
+def _to_official_curve(curve: OfficialCurveUsed | None) -> OfficialCurveUsedResponse | None:
+    if curve is None:
+        return None
+    return OfficialCurveUsedResponse(
+        code=curve.source.code,
+        name=curve.source.name,
+        url=curve.source.url,
+        licence=curve.source.licence,
+        day=curve.day,
+        retrieved_at=curve.retrieved_at,
+        credit_spread_bps=curve.credit_spread_bps,
+        is_spread_estimated=curve.is_spread_estimated,
     )
 
 

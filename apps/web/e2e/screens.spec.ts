@@ -4,7 +4,14 @@ import { expect, type Page, test, type TestInfo } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
 import { marketOrder } from "./orders";
-import { loadShift, renderingReport, startRenderingWatch, watchLoadShifts } from "./rendering";
+import {
+  loadShift,
+  type MainThreadTask,
+  renderingReport,
+  startRenderingWatch,
+  traceMainThread,
+  watchLoadShifts,
+} from "./rendering";
 import { isAgainstRunningStack, signIn, signInAsNewClient } from "./session";
 
 /**
@@ -41,6 +48,8 @@ interface ScreenReport {
   loadShift: number;
   liveShift: number;
   longTasks: number[];
+  /** Les mêmes tâches vues par la trace de Chromium : durée réelle et temps de processeur. */
+  tracedTasks: MainThreadTask[];
 }
 
 async function setTheme(page: Page, theme: Theme) {
@@ -67,7 +76,7 @@ async function checkScreens(page: Page, testInfo: TestInfo, screens: Screen[], t
     expect(results.violations, `${screen.name} (${theme.name})`).toEqual([]);
 
     await startRenderingWatch(page);
-    await page.waitForTimeout(LIVE_WATCH_MS);
+    const tracedTasks = await traceMainThread(page, LIVE_WATCH_MS);
     const live = await renderingReport(page);
     reports.push({
       screen: screen.name,
@@ -75,6 +84,7 @@ async function checkScreens(page: Page, testInfo: TestInfo, screens: Screen[], t
       loadShift: Number(shiftAtLoad.toFixed(5)),
       liveShift: Number(live.layoutShift.toFixed(5)),
       longTasks: live.longTasks,
+      tracedTasks,
     });
   }
   const file = testInfo.outputPath(`rendu-${theme.name}.json`);
@@ -82,7 +92,11 @@ async function checkScreens(page: Page, testInfo: TestInfo, screens: Screen[], t
   await testInfo.attach(`rendu-${theme.name}`, { path: file, contentType: "application/json" });
   for (const report of reports) {
     const where = `${report.screen} (${report.theme})`;
-    expect(report.longTasks, `tâches longues pendant les animations : ${where}`).toEqual([]);
+    // La trace accompagne l'échec : durée réelle contre temps de processeur de chaque tâche
+    expect(
+      report.longTasks,
+      `tâches longues pendant les animations : ${where} · trace ${JSON.stringify(report.tracedTasks)}`,
+    ).toEqual([]);
     expect(report.liveShift, `décalage pendant les animations : ${where}`).toBe(0);
     const isPublic = screens.find((screen) => screen.name === report.screen)?.isPublic === true;
     if (isPublic) {

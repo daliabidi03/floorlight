@@ -1100,6 +1100,16 @@ export const FAKE_US_BOND_FUNDAMENTALS: BondFundamentalsResponse = {
   yearsToMaturity: 9.0575,
   price: { value: "94.437", currency: "USD", source: "SIMULATED", at: "2026-10-27T14:00:00Z" },
   yieldToMaturity: 0.0508193461,
+  officialCurve: {
+    code: "US_TREASURY",
+    name: "U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates",
+    url: "https://home.treasury.gov/resource-center/data-chart-center/interest-rates",
+    licence: "Domaine public (œuvre du gouvernement fédéral des États-Unis)",
+    day: "2026-10-26",
+    retrievedAt: "2026-10-27T01:02:00Z",
+    creditSpreadBps: 0,
+    isSpreadEstimated: false,
+  },
   ratings: [
     ["SP_GLOBAL", "AA+", "2026-06-26", "Fortune (Bloomberg), 27/06/2026"],
     ["MOODYS", "Aa1", "2025-05-16", "Moody's Ratings"],

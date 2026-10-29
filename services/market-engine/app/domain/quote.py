@@ -19,6 +19,8 @@ class DataSource(StrEnum):
     SIMULATED = "SIMULATED"
     HISTORICAL_REPLAY = "HISTORICAL_REPLAY"
     REAL_DELAYED = "REAL_DELAYED"
+    # Obligation : prix calculé sur une courbe de taux officielle publiée, pas une cotation
+    COMPUTED_FROM_CURVE = "COMPUTED_FROM_CURVE"
 
 
 # Dispersion des volumes d'un tick à l'autre (loi log-normale d'écart-type 0,5 en log).

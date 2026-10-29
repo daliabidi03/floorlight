@@ -22,9 +22,19 @@ public final class CurrencyCrossing {
     public static final String PIVOT = "USD";
     /** Décimales d'un taux : 10, arrondi au plus proche pair. */
     public static final int RATE_SCALE = 10;
-    /** Du moins fiable au plus fiable : un prix simulé, un prix du passé rejoué, un prix réel. */
-    private static final Map<QuoteSource, Integer> RELIABILITY =
-            Map.of(QuoteSource.SIMULATED, 0, QuoteSource.HISTORICAL_REPLAY, 1, QuoteSource.REAL_DELAYED, 2);
+    /**
+     * Du moins fiable au plus fiable : un prix simulé, un prix du passé rejoué, un prix calculé sur des
+     * données officielles, un prix réel.
+     */
+    private static final Map<QuoteSource, Integer> RELIABILITY = Map.of(
+            QuoteSource.SIMULATED,
+            0,
+            QuoteSource.HISTORICAL_REPLAY,
+            1,
+            QuoteSource.COMPUTED_FROM_CURVE,
+            2,
+            QuoteSource.REAL_DELAYED,
+            3);
 
     private CurrencyCrossing() {}
 

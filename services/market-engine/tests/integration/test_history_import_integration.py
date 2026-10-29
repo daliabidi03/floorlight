@@ -3,7 +3,7 @@
 import json
 import shutil
 from collections.abc import Callable
-from datetime import date
+from datetime import UTC, date, datetime
 from decimal import Decimal
 from pathlib import Path
 
@@ -13,20 +13,26 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
 from app.commands.import_history import summary
+from app.domain.bond_pricing import FixedRateBond
 from app.domain.candles import CandleSeries, Timeframe
 from app.domain.correlation_estimate import CorrelationEstimate
 from app.domain.history_cleaning import Correction
+from app.domain.official_curve import bond_clean_price
 from app.domain.price_models import nelson_siegel_yield
 from app.services.candle_repository import CandleRepository
+from app.services.catalogue_repository import CatalogueRepository
 from app.services.correlation_repository import CorrelationRepository
 from app.services.history_import import ImportReport, import_history
 from app.services.history_service import ensure_history
+from app.services.official_curve_repository import OfficialCurveRepository
 
 AuthorizationHeader = Callable[..., dict[str, str]]
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "history"
 # Téléchargé le 30/12/2022 au soir : la journée du 30 n'est pas finie, elle est écartée.
 RETRIEVED_AT = "2022-12-30T18:00:00Z"
 ECB_TENORS = {"SR_3M": 1.9, "SR_1Y": 2.6, "SR_2Y": 2.7, "SR_5Y": 2.6, "SR_10Y": 2.6}
+# Bundesbank, titres fédéraux : un peu sous la courbe AAA de la BCE (le Bund en est la référence)
+BUNDESBANK_TENORS = {"R01XX": 2.5, "R02XX": 2.6, "R05XX": 2.5, "R10XX": 2.5, "R30XX": 2.4}
 
 
 def yahoo_chart(timezone: str, rows: list[tuple[int, float, float, float, float]]) -> str:
@@ -67,9 +73,19 @@ def ecb_csv(days: list[str]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def bundesbank_csv(days: list[str]) -> str:
+    """Le format « long » de l'API de la Bundesbank (en-tête Accept: text/csv), réduit aux
+    colonnes lues, avec sa marque d'ordre des octets."""
+    lines = ["\ufeffBBK_SEIS_MATURITY;TIME_PERIOD;OBS_VALUE"]
+    for day in days:
+        for tenor, rate in BUNDESBANK_TENORS.items():
+            lines.append(f"{tenor};{day};{rate}")
+    return "\n".join(lines) + "\n"
+
+
 @pytest.fixture(scope="module")
 def downloaded(tmp_path_factory: pytest.TempPathFactory) -> Path:
-    """Un petit dossier téléchargé : Airbus, GBP/USD, Trésor américain et BCE."""
+    """Un petit dossier téléchargé : Airbus, GBP/USD, Trésor américain, BCE et Bundesbank."""
     folder = tmp_path_factory.mktemp("market-history")
     (folder / "manifest.json").write_text(json.dumps({"retrievedAt": RETRIEVED_AT, "files": []}))
     (folder / "yahoo").mkdir()
@@ -101,6 +117,10 @@ def downloaded(tmp_path_factory: pytest.TempPathFactory) -> Path:
     shutil.copy(FIXTURES / "treasury-2022.csv", folder / "us-treasury" / "par-yields-2022.csv")
     (folder / "ecb").mkdir()
     (folder / "ecb" / "aaa-spot-rates.csv").write_text(ecb_csv(["2022-12-28", "2022-12-29"]))
+    (folder / "bundesbank").mkdir()
+    (folder / "bundesbank" / "zero-yields.csv").write_text(
+        bundesbank_csv(["2022-12-28", "2022-12-29"]), encoding="utf-8"
+    )
     return folder
 
 
@@ -146,9 +166,10 @@ def test_bonds_are_priced_on_the_real_curve_of_each_day(
     report: ImportReport, database_engine: Engine
 ) -> None:
     # Courbe du 30/12 gardée (un taux publié est définitif), mais pas la bougie du 30/12.
-    assert {currency: curves.days for currency, curves in report.curves.items()} == {
-        "USD": 2,
-        "EUR": 2,
+    assert {curve: curves.days for curve, curves in report.curves.items()} == {
+        "US_TREASURY": 2,
+        "ECB_YIELD_CURVE": 2,
+        "BUNDESBANK_YIELD_CURVE": 2,
     }
     with database_engine.connect() as connection:
         curve = connection.execute(
@@ -168,6 +189,41 @@ def test_bonds_are_priced_on_the_real_curve_of_each_day(
     # Coupon 3,75 %, taux à 5-6 ans proches de 3,9-4 % : un prix un peu sous le pair.
     assert Decimal(95) < us_bond[0][1] < Decimal(100)
     assert len(history(database_engine, "BUND-2035")) == 2
+
+
+def test_every_official_curve_is_kept_with_its_retrieval_date(
+    report: ImportReport, database_engine: Engine
+) -> None:
+    latest = OfficialCurveRepository(database_engine).latest("BUNDESBANK_YIELD_CURVE")
+    assert [curve.day for curve in latest] == [date(2022, 12, 29), date(2022, 12, 28)]
+    assert latest[0].retrieved_at == datetime(2022, 12, 30, 18, tzinfo=UTC)
+    # Taux de la Bundesbank à 10 ans le 29/12 : 2,5 % ; l'ajustement passe tout près.
+    assert latest[0].zero_rate(10) == pytest.approx(0.025, abs=0.001)
+
+
+def test_the_bund_is_priced_on_the_bundesbank_curve_and_the_oat_on_the_ecb_curve(
+    report: ImportReport, database_engine: Engine
+) -> None:
+    curves = OfficialCurveRepository(database_engine)
+    catalogue = CatalogueRepository(database_engine)
+
+    def expected(symbol: str, curve: str) -> float:
+        instrument = catalogue.find_instrument(symbol)
+        assert instrument is not None
+        latest = curves.latest(curve)[0]  # 29/12/2022
+        spread = float(str(instrument.attributes.get("creditSpreadBps", 0)))
+        return bond_clean_price(
+            latest, FixedRateBond.from_attributes(instrument.attributes), spread
+        )
+
+    bund = history(database_engine, "BUND-2035")
+    oat = history(database_engine, "OAT-2036")
+    # Le prix du 29/12, au pas de 0,01 près : Bund sur la Bundesbank, OAT sur la BCE + 75 points
+    assert float(bund[-1][1]) == pytest.approx(
+        expected("BUND-2035", "BUNDESBANK_YIELD_CURVE"), abs=0.01
+    )
+    assert float(oat[-1][1]) == pytest.approx(expected("OAT-2036", "ECB_YIELD_CURVE"), abs=0.01)
+    assert {source for *_, source in bund + oat} == {"COMPUTED_FROM_CURVE"}
 
 
 def test_each_source_records_when_it_was_retrieved(

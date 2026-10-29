@@ -218,7 +218,8 @@ final class PortfolioContracts {
             Instant lastPriceAt,
 
             @Schema(
-                    description = "SIMULATED, HISTORICAL_REPLAY ou REAL_DELAYED",
+                    description = "SIMULATED, HISTORICAL_REPLAY, REAL_DELAYED ou COMPUTED_FROM_CURVE (obligation"
+                            + " calculée sur sa courbe officielle)",
                     types = {"string", "null"})
             String lastPriceSource,
 

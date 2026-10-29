@@ -9,6 +9,8 @@ import { providerFallbackReason } from "./real-delayed";
 
 /** Une cotation officielle de la BCT vaut pour sa journée, à Tunis. */
 const BCT_TIMEZONE = "Africa/Tunis";
+/** Une courbe de taux officielle vaut pour sa journée, datée en UTC par market-engine. */
+const CURVE_DAY_TIMEZONE = "UTC";
 
 export interface QuoteFreshness {
   /** Dans une ligne de tableau : « différé 15 min », « temps réel »… ; vide si rien à dire. */
@@ -42,6 +44,13 @@ export function quoteFreshness(
       return realFreshness(instrument, quote, quotedAt);
     case "SIMULATED":
       return simulatedFreshness(instrument, realDelayed);
+    case "COMPUTED_FROM_CURVE": {
+      const day = formatDayIn(quote.quotedAt, CURVE_DAY_TIMEZONE);
+      return {
+        short: `courbe du ${day}`,
+        long: `Prix calculé sur la courbe de taux officielle du ${day}, plus l'écart de crédit de l'émetteur : ce n'est pas une cotation de marché. La courbe est publiée une fois par jour ouvré ; sa source est citée avec le rendement de l'obligation.`,
+      };
+    }
   }
 }
 

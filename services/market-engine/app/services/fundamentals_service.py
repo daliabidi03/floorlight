@@ -48,6 +48,7 @@ from app.services.errors import InstrumentNotFoundError
 from app.services.fundamentals_repository import FundamentalsRepository
 from app.services.macro_repository import MacroRepository
 from app.services.macro_service import FIGURES_PER_INDICATOR
+from app.services.official_curve_repository import OfficialCurveRepository
 from app.services.quote_channels import latest_quote_key
 from app.services.reference_repository import ReferenceRepository
 
@@ -152,6 +153,19 @@ class CurrencySheet:
 
 
 @dataclass(frozen=True, slots=True)
+class OfficialCurveUsed:
+    """La courbe de taux officielle sur laquelle le prix de l'obligation est calculé (étape 3)."""
+
+    source: DataSource
+    day: date
+    retrieved_at: datetime
+    credit_spread_bps: int
+    # Vrai si l'obligation est calculée sur une courbe qui n'est pas celle de son émetteur (OAT et
+    # BTP sur la courbe AAA de la BCE) : son écart de crédit est une estimation fixe
+    is_spread_estimated: bool
+
+
+@dataclass(frozen=True, slots=True)
 class BondSheet:
     issuer_country: str | None
     settlement: date
@@ -159,6 +173,7 @@ class BondSheet:
     price: PriceUsed | None
     yield_to_maturity: float | None
     ratings: list[IssuerRating]
+    official_curve: OfficialCurveUsed | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -183,7 +198,9 @@ class FundamentalsService:
         quotes: LatestQuotes,
         references: ReferenceRepository,
         market_time: Callable[[], datetime],
+        official_curves: OfficialCurveRepository,
     ) -> None:
+        self.official_curves = official_curves
         self.catalogue = catalogue
         self.fundamentals = fundamentals
         self.macro = macro
@@ -219,6 +236,8 @@ class FundamentalsService:
             cited = {RATINGS_SOURCE} if bond.ratings else set()
             if bond.price is not None:
                 cited.add(bond.price.source.value)
+            if bond.official_curve is not None:
+                cited.add(bond.official_curve.source.code)
             return FundamentalsSheet(instrument, self.sources.find_all(cited), bond=bond)
         factors = self.references.factors_of(instrument.symbol)
         cited = {EDITORIAL_SOURCE} if factors else set()
@@ -245,6 +264,26 @@ class FundamentalsService:
             price=price,
             yield_to_maturity=None if price is None else _yield(terms, settlement, price.value),
             ratings=ratings,
+            official_curve=self._official_curve(instrument),
+        )
+
+    def _official_curve(self, instrument: Instrument) -> OfficialCurveUsed | None:
+        """La dernière courbe officielle de l'obligation, avec sa source ; aucune si l'obligation
+        n'en a pas (BTA tunisien) ou si aucune courbe n'est encore enregistrée."""
+        code = instrument.attributes.get("officialCurve")
+        if code is None:
+            return None
+        latest = self.official_curves.latest(str(code), 1)
+        sources = self.sources.find_all({str(code)})
+        if not latest or not sources:
+            return None
+        spread = int(str(instrument.attributes.get("creditSpreadBps", 0)))
+        return OfficialCurveUsed(
+            source=sources[0],
+            day=latest[0].day,
+            retrieved_at=latest[0].retrieved_at,
+            credit_spread_bps=spread,
+            is_spread_estimated=spread != 0,
         )
 
     def _equity(self, instrument: Instrument) -> EquitySheet | None:

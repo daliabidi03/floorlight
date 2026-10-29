@@ -16,8 +16,10 @@ from sqlalchemy import Engine, text
 
 from app.api.dependencies import get_market_clock
 from app.domain.bond_pricing import FixedRateBond, yield_to_maturity
+from app.domain.official_curve import OfficialCurve
 from app.domain.quote import DataSource, Quote, SessionStatistics
 from app.services.fundamentals_import import import_fundamentals
+from app.services.official_curve_repository import OfficialCurveRepository
 from app.services.quote_channels import latest_quote_key
 
 AuthorizationHeader = Callable[..., dict[str, str]]
@@ -54,6 +56,14 @@ def publish(
 def figures_by_metric(body: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """Les chiffres de la réponse JSON, par indicateur."""
     return {figure["metric"]: figure for figure in body["equity"]["figures"]}
+
+
+@pytest.fixture(autouse=True)
+def no_official_curve(database_engine: Engine) -> None:
+    """Aucune courbe officielle au départ de chaque test : un autre module (l'import de
+    l'historique) peut en avoir enregistré dans la base partagée."""
+    with database_engine.begin() as connection:
+        connection.execute(text("DELETE FROM official_curves"))
 
 
 @pytest.fixture
@@ -221,6 +231,51 @@ def test_a_bond_gives_its_yield_and_the_ratings_of_its_issuer(
     ]
     assert bond["ratings"][2]["decidedOn"] == "2026-08-13"
     assert {source["code"] for source in body["sources"]} == {"CREDIT_RATINGS", "SIMULATED"}
+
+
+def test_a_bond_priced_on_an_official_curve_names_it_with_its_dates(
+    api: TestClient, authorization: AuthorizationHeader, quotes: Redis, database_engine: Engine
+) -> None:
+    retrieved_at = datetime(2026, 10, 29, 8, 0, tzinfo=UTC)
+    OfficialCurveRepository(database_engine).save(
+        [
+            OfficialCurve(
+                "BUNDESBANK_YIELD_CURVE", date(2026, 10, 28), 0.04, -0.012, 0.0, 2.5, retrieved_at
+            ),
+            OfficialCurve(
+                "ECB_YIELD_CURVE", date(2026, 10, 27), 0.04, -0.012, 0.0, 2.5, retrieved_at
+            ),
+        ]
+    )
+    publish(
+        quotes,
+        "BUND-2035",
+        "94.36",
+        DataSource.COMPUTED_FROM_CURVE,
+        datetime(2026, 10, 28, tzinfo=UTC),
+    )
+
+    bund = api.get(route("BUND-2035"), headers=authorization()).json()
+    oat = api.get(route("OAT-2036"), headers=authorization()).json()["bond"]
+    tunisian = api.get(route("TN-2033"), headers=authorization()).json()["bond"]
+
+    curve = bund["bond"]["officialCurve"]
+    assert curve["code"] == "BUNDESBANK_YIELD_CURVE"
+    assert "Bundesbank" in curve["name"]
+    assert curve["day"] == "2026-10-28"
+    assert curve["retrievedAt"] == "2026-10-29T08:00:00Z"
+    assert (curve["creditSpreadBps"], curve["isSpreadEstimated"]) == (0, False)
+    assert bund["bond"]["price"]["source"] == "COMPUTED_FROM_CURVE"
+    # La source de la courbe est citée avec sa licence, sous la fiche
+    assert "BUNDESBANK_YIELD_CURVE" in {source["code"] for source in bund["sources"]}
+    # L'OAT est calculée sur la courbe AAA de la BCE, plus un écart de crédit estimé
+    assert oat["officialCurve"]["code"] == "ECB_YIELD_CURVE"
+    assert (oat["officialCurve"]["creditSpreadBps"], oat["officialCurve"]["isSpreadEstimated"]) == (
+        75,
+        True,
+    )
+    # Le BTA tunisien n'a pas de courbe officielle : il reste simulé
+    assert tunisian["officialCurve"] is None
 
 
 def test_the_french_bond_shows_the_negative_outlook_of_moodys(

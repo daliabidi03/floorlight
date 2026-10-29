@@ -172,8 +172,11 @@ def test_each_instrument_says_who_quotes_it_and_with_what_delay(
     assert routes["SX5E"] == ("YAHOO_FINANCE", None)  # STOXX : délai non publié
     assert routes["USDTND"] == ("BCT", None)  # cours officiel du jour
     assert routes["EURTND"] == ("BCT", None)
+    # Obligations : prix calculés sur leur courbe officielle (étape 3), sauf le BTA tunisien
+    assert routes["UST-2035"] == ("OFFICIAL_CURVE", None)
+    assert routes["BUND-2035"] == ("OFFICIAL_CURVE", None)
     # Sans fournisseur : toujours simulés
-    assert routes["UST-2035"] == (None, None)
+    assert routes["TN-2033"] == (None, None)
     assert routes["TUNINDEX"] == (None, None)
 
 

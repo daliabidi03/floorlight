@@ -53,6 +53,20 @@ class QuoteMessageParserTest {
     }
 
     @Test
+    void aBondPricedOnItsOfficialCurveSaysItIsComputed() {
+        // Étape 3 : prix du Bund calculé sur la courbe de la Bundesbank du 28/10, daté de ce jour
+        Quote quote = parser.parseQuote("""
+                {"schemaVersion": 1, "symbol": "BUND-2035", "price": "94.36", "previousClose": "94.21",
+                 "open": "94.36", "high": "94.36", "low": "94.36", "volume": 0, "sequence": 1,
+                 "generatedAt": "2026-10-29T09:00:00Z", "quotedAt": "2026-10-28T00:00:00Z",
+                 "source": "COMPUTED_FROM_CURVE"}
+                """);
+
+        assertThat(quote.source()).isEqualTo(QuoteSource.COMPUTED_FROM_CURVE);
+        assertThat(quote.quotedAt()).isEqualTo(Instant.parse("2026-10-28T00:00:00Z"));
+    }
+
+    @Test
     void aQuoteWithoutMarketTimeIsDatedAtItsPublication() {
         Quote quote = parser.parseQuote(KO_MESSAGE);
 

@@ -229,6 +229,7 @@ Modèles du mode Simulé (ADR-007 D5). Les tirages aléatoires sont des paramèt
 
 - **Variables :** $y(t)$ taux zéro de la courbe (F-MKT-04), $s$ écart de crédit de l'émetteur (points de base), CC coupon couru (ACT/ACT).
 - **Hypothèses et limites :** actualisation continue ; conventions simplifiées (pas de jours ouvrés ni de règlement à J+1).
+- **Courbe utilisée :** en mode Simulé, la courbe simulée (Vasicek sur les facteurs). En mode Réel différé, la **dernière courbe officielle** de l'émetteur (ADR-014) : Trésor américain, Bundesbank, ou courbe AAA de la BCE plus un écart fixe estimé pour l'OAT (75 pb) et le BTP (89 pb). Le prix du jour est calculé sur la courbe du jour, la clôture de la veille sur la courbe précédente (`official_curve.py::bond_clean_price`, `tests/test_official_curves.py`).
 - **Source :** Hull, chap. 4 ; F. Fabozzi, *Bond Markets, Analysis and Strategies* ; ICMA, règle 251 (coupon couru ACT/ACT).
 - **Exemple calculé à la main :** coupon annuel 4 %, échéance 01/01/2027, règlement le 01/01/2025, courbe plate à 4 % : $4 e^{-0{,}04} + 104 e^{-0{,}08} = 3{,}843\,158 + 96{,}004\,100 = $ **99,847 257** (coupon couru nul un jour de coupon). Avec 75 pb d'écart : $4 e^{-0{,}0475} + 104 e^{-0{,}095} = 3{,}814 + 94{,}575 = $ **98,389**. Coupon semestriel de 1,5, du 15/05 au 15/08 : $1{,}5 \cdot 92/184 = $ **0,75**.
 - **Implémentation :** `services/market-engine/app/domain/bond_pricing.py::clean_price`

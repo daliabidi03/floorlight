@@ -6464,6 +6464,17 @@
             "type": "array",
             "title": "Ratings",
             "description": "Notes de l'État : S&P, Moody's, Fitch"
+          },
+          "officialCurve": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OfficialCurveUsedResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Courbe officielle du prix calculé ; aucune pour une obligation simulée"
           }
         },
         "type": "object",
@@ -6473,7 +6484,8 @@
           "yearsToMaturity",
           "price",
           "yieldToMaturity",
-          "ratings"
+          "ratings",
+          "officialCurve"
         ],
         "title": "BondFundamentalsResponse"
       },
@@ -6986,7 +6998,8 @@
         "enum": [
           "SIMULATED",
           "HISTORICAL_REPLAY",
-          "REAL_DELAYED"
+          "REAL_DELAYED",
+          "COMPUTED_FROM_CURVE"
         ],
         "title": "DataSource",
         "description": "Origine d'un prix, affichée par un badge (règle d'or 6)."
@@ -9772,6 +9785,71 @@
         "title": "NewsZone",
         "description": "Zones monétaires dont parlent des flux : celles des banques centrales suivies, et la\nTunisie (actualité économique tunisienne)."
       },
+      "OfficialCurveUsedResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "BUNDESBANK_YIELD_CURVE"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Source officielle de la courbe"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence"
+          },
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day",
+            "description": "Journée de la courbe : le prix calculé vaut pour ce jour-là"
+          },
+          "retrievedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Retrievedat",
+            "description": "Heure à laquelle Floorlight a relevé la courbe (UTC)"
+          },
+          "creditSpreadBps": {
+            "type": "integer",
+            "title": "Creditspreadbps",
+            "description": "Écart de crédit ajouté aux taux de la courbe"
+          },
+          "isSpreadEstimated": {
+            "type": "boolean",
+            "title": "Isspreadestimated",
+            "description": "Vrai : la courbe n'est pas celle de l'émetteur, l'écart est une estimation fixe"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "url",
+          "licence",
+          "day",
+          "retrievedAt",
+          "creditSpreadBps",
+          "isSpreadEstimated"
+        ],
+        "title": "OfficialCurveUsedResponse"
+      },
       "ParameterLimitsResponse": {
         "properties": {
           "name": {
@@ -10155,7 +10233,8 @@
         "type": "string",
         "enum": [
           "YAHOO_FINANCE",
-          "BCT"
+          "BCT",
+          "OFFICIAL_CURVE"
         ],
         "title": "QuoteProvider"
       },

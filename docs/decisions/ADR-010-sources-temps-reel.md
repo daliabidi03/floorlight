@@ -21,7 +21,7 @@ L'utilisateur demande :
 | **Twelve Data** | oui | 8 appels/min, 800/jour | temps réel US, devises | USD/TND et EUR/TND listés ; pas de Bourse de Tunis | offre gratuite : « Internal non-display usage … cannot be displayed to users » |
 | **Alpha Vantage** | oui | 25 appels/jour | fin de journée en gratuit | devises quotidiennes, matières premières mensuelles | « personal, non-commercial use » ; interdit si d'autres personnes accèdent aux données |
 | FMP, Tiingo, EODHD, Massive (ex-Polygon) | oui | 5 à 250 appels/jour ou par minute | fin de journée ou 15 min | partielle | affichage à des tiers interdit sans contrat |
-| **Banque centrale de Tunisie** | aucune | — | un cours officiel par jour ouvré, publié avec environ un jour ouvré de retard | **USD/TND, EUR/TND** (et 18 autres devises) | donnée publique officielle ; aucune clause de réutilisation publiée |
+| **Banque centrale de Tunisie** | aucune | — | un cours officiel par jour ouvré, publié avec environ un jour ouvré de retard | **USD/TND, EUR/TND** (et 18 autres devises) | donnée publique officielle ; **conditions du site : usage exclusivement personnel** (correction du 29/10/2026, voir D2) |
 | BCE, Bundesbank, Trésor US, EIA | aucune (EIA : clé gratuite) | — | fin de journée | change de référence (sans TND), courbes de taux, énergie | réutilisation libre avec citation de la source |
 | Bourse de Tunis | — | — | indices « en temps réel », actions 15 min, sur son site | TUNINDEX, actions tunisiennes | usage « personnel, privé et non commercial » ; données de marché vendues sous contrat |
 
@@ -54,6 +54,12 @@ Garde-fous :
 - aucune rediffusion : les cours ne quittent pas la plateforme, la source et ses conditions sont citées à l'écran ;
 - **avant toute mise en ligne publique (Phase 2B, ADR-006)**, revenir à l'option A ou obtenir une autorisation, et revoir ce choix avec l'utilisateur.
 
+**Correction du 29/10/2026 (étape 3)** : cet ADR disait que la BCT ne publiait « aucune clause de réutilisation ». C'est faux. Ses « Termes et conditions d'utilisation » (`https://www.bct.gov.tn/bct/siteprod/documents/termes.pdf`, lus le 29/10/2026) disent :
+
+> « Les usagers peuvent imprimer, télécharger des informations ou données du site à des fins exclusivement personnelles. Ils ne sont pas autorisés à recopier tout ou partie du site sur un autre site ou un réseau interne. Ils ne sont pas autorisés à vendre ou à distribuer le contenu du site… »
+
+Les cours de la BCT relèvent donc de la **même réserve que Yahoo**. Ils restent acceptables pour un usage pédagogique local : les cours ne quittent pas la plateforme et la source est citée. Avant toute mise en ligne, il faut demander une autorisation à la BCT ou repasser les paires du dinar en Simulé. Le risque figure dans le rapport de fin d'étape.
+
 Une installation où un administrateur a déjà choisi un mode le garde : la migration ne change que celles jamais réglées.
 
 ### D3 — Santé et repli par fournisseur
@@ -78,5 +84,5 @@ La date accompagne toujours l'heure : place fermée, le dernier cours peut dater
 
 - Migration `0015` : colonnes `quote_provider` et `quote_delay_minutes`, source `BCT_RATES`, mode par défaut `REAL_DELAYED`.
 - `BctRatesProvider` lit la page d'archive de la BCT (HTML, ISO-8859-1) : fragile par nature ; une page inattendue rend le fournisseur indisponible (repli), jamais un prix faux. Tests : succès, cache, quota, panne, réseau, page inattendue, devise absente.
-- Les parcours réels mesurent le délai d'affichage (NFR-01) sur une obligation, simulée dans tous les modes, et rétablissent le mode d'origine après l'avoir changé.
+- Les parcours réels mesurent le délai d'affichage (NFR-01) sur un instrument simulé dans tous les modes, et rétablissent le mode d'origine après l'avoir changé. Depuis l'étape 3 (ADR-014), les obligations à courbe officielle sont « Calculé » : la mesure se fait sur le BTA tunisien (TN-2033).
 - La CI interroge Yahoo et la BCT depuis ses machines ; si elles refusent, le repli prend le relais et les parcours restent valides.

@@ -156,10 +156,16 @@ class RealDelayedFeed:
         self.simulated.mark_candles_saved([item for item in saved if item[0] not in self.routes])
 
     def candle_source(self, symbol: str) -> str:
-        source = DataSource.REAL_DELAYED if symbol in self.routes else DataSource.SIMULATED
+        source = self._source_of(symbol) if symbol in self.routes else DataSource.SIMULATED
         return source.value
 
     # --- Détails ------------------------------------------------------------------------------
+
+    def _source_of(self, symbol: str) -> DataSource:
+        """Une cotation réelle, ou le prix d'une obligation calculé sur une courbe officielle."""
+        if self.routes[symbol].provider is QuoteProvider.OFFICIAL_CURVE:
+            return DataSource.COMPUTED_FROM_CURVE
+        return DataSource.REAL_DELAYED
 
     def _is_falling_back(self, symbol: str) -> bool:
         return self.health[self.routes[symbol].provider].is_falling_back
@@ -189,7 +195,7 @@ class RealDelayedFeed:
         # Heure de publication, comme tout fil : l'ordre des cotations reste juste chez core-api
         # et dans le navigateur. L'heure de la cotation chez le fournisseur date la bougie.
         quote = Quote(
-            symbol, price, session, sequence, now, DataSource.REAL_DELAYED, received.quoted_at
+            symbol, price, session, sequence, now, self._source_of(symbol), received.quoted_at
         )
         self._add_candle(symbol, received, price)
         # Le simulateur repart du dernier prix réel : un repli ne fait pas sauter les cours

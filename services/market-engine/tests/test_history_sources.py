@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 import pytest
 
 from app.services.history_sources import (
+    parse_bundesbank_yields,
     parse_ecb_spot_rates,
     parse_treasury_par_yields,
     parse_yahoo_chart,
@@ -102,6 +103,16 @@ def test_ecb_spot_rates_are_grouped_by_day() -> None:
         [0.028, 0.028826178014, 0.033735503672]
     )
     assert [rate for _, rate in curves[date(2026, 10, 23)]] == pytest.approx([0.033694058329])
+
+
+def test_bundesbank_zero_yields_skip_days_without_value() -> None:
+    curves = parse_bundesbank_yields((FIXTURES / "bundesbank-zero-yields.csv").read_text())
+
+    # Samedi 24/10 : « . » pour chaque maturité, pas de courbe ce jour-là
+    assert sorted(curves) == [date(2026, 10, 27), date(2026, 10, 28)]
+    october_28 = curves[date(2026, 10, 28)]
+    assert [maturity for maturity, _ in october_28] == [1.0, 10.0, 30.0]
+    assert [rate for _, rate in october_28] == pytest.approx([0.0295, 0.0343, 0.0377])
 
 
 def test_a_chart_in_us_cents_is_converted_to_dollars_then_rounded_to_the_tick() -> None:

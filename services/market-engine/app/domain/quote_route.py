@@ -12,11 +12,14 @@ from enum import StrEnum
 class QuoteProvider(StrEnum):
     YAHOO_FINANCE = "YAHOO_FINANCE"
     BCT = "BCT"
+    # Prix des obligations calculés sur la dernière courbe de taux officielle (étape 3)
+    OFFICIAL_CURVE = "OFFICIAL_CURVE"
 
 
 PROVIDER_NAMES = {
     QuoteProvider.YAHOO_FINANCE: "Yahoo Finance",
     QuoteProvider.BCT: "Banque centrale de Tunisie",
+    QuoteProvider.OFFICIAL_CURVE: "Courbes de taux officielles",
 }
 
 

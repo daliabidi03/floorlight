@@ -38,6 +38,8 @@ from app.services.history_download import http_client
 from app.services.history_service import ensure_history
 from app.services.market_data_provider import MarketDataProvider, YahooChartProvider
 from app.services.market_feed import MarketFeed
+from app.services.official_curve_provider import OfficialCurveProvider
+from app.services.official_curve_repository import OfficialCurveRepository
 from app.services.price_feed_builder import build_price_feed
 from app.services.real_delayed_feed import (
     RealDelayedFeed,
@@ -60,7 +62,12 @@ SETTINGS_CHECK_SECONDS = 1.0
 # instrument par instrument ; un tour complet ne recommence qu'après son cycle : 1 minute pour
 # Yahoo, 5 minutes pour la BCT, qui publie un cours par jour. Pendant un repli, l'heure du nouvel
 # essai est vérifiée chaque seconde.
-PROVIDER_CYCLE_SECONDS = {QuoteProvider.YAHOO_FINANCE: 60.0, QuoteProvider.BCT: 300.0}
+# Une courbe officielle change une fois par jour : la relire toutes les 5 minutes suffit
+PROVIDER_CYCLE_SECONDS = {
+    QuoteProvider.YAHOO_FINANCE: 60.0,
+    QuoteProvider.BCT: 300.0,
+    QuoteProvider.OFFICIAL_CURVE: 300.0,
+}
 MIN_PROVIDER_SPACING_SECONDS = 2.0
 PROVIDER_RETRY_CHECK_SECONDS = 1.0
 
@@ -76,7 +83,7 @@ async def run_price_feed(settings: Settings, stop: asyncio.Event) -> None:
         _logger.info("historique vérifié", extra={"syntheticHistoryCreated": created})
         feed = await _start_feed(engine, publisher, settings)
         while not stop.is_set():
-            pollers = _start_provider_polling(feed, stop)
+            pollers = _start_provider_polling(feed, engine, stop)
             try:
                 has_settings_changed = await _run_ticks(
                     feed, publisher, engine, stop, settings.heartbeat_file
@@ -199,29 +206,35 @@ async def _has_new_settings(simulation: SimulationRepository, feed: MarketFeed) 
     return feed.settings.is_outdated_by(latest)
 
 
-def _start_provider_polling(feed: MarketFeed, stop: asyncio.Event) -> list[asyncio.Task[None]]:
+def _start_provider_polling(
+    feed: MarketFeed, engine: Engine, stop: asyncio.Event
+) -> list[asyncio.Task[None]]:
     """En Réel différé : une tâche par fournisseur, qui l'interroge pendant que le fil tourne."""
     if not isinstance(feed, RealDelayedFeed):
         return []
     return [
-        asyncio.create_task(_poll_provider_forever(feed, provider, stop))
+        asyncio.create_task(_poll_provider_forever(feed, provider, engine, stop))
         for provider in feed.providers
     ]
 
 
-def _provider_of(code: QuoteProvider, client: httpx2.Client) -> MarketDataProvider:
+def _provider_of(code: QuoteProvider, client: httpx2.Client, engine: Engine) -> MarketDataProvider:
     if code is QuoteProvider.BCT:
         return BctRatesProvider(client, lambda: datetime.now(UTC))
+    if code is QuoteProvider.OFFICIAL_CURVE:
+        return OfficialCurveProvider(
+            OfficialCurveRepository(engine), CatalogueRepository(engine).find_instrument
+        )
     return YahooChartProvider(client)
 
 
 async def _poll_provider_forever(
-    feed: RealDelayedFeed, code: QuoteProvider, stop: asyncio.Event
+    feed: RealDelayedFeed, code: QuoteProvider, engine: Engine, stop: asyncio.Event
 ) -> None:
     """Tour après tour, chaque instrument du fournisseur une fois (politesse envers les sources
     gratuites) ; pendant un repli, `poll_provider_once` attend l'heure du nouvel essai."""
     with http_client() as client:
-        provider = _provider_of(code, client)
+        provider = _provider_of(code, client, engine)
         while not stop.is_set():
             started = time.monotonic()
             is_answering = await _ask_each_instrument_once(feed, code, provider, stop)

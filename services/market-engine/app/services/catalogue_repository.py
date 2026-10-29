@@ -184,7 +184,8 @@ def _to_instrument(row: RowMapping) -> Instrument:
 
 def _quote_route(row: RowMapping) -> QuoteRoute | None:
     """Yahoo est interrogé avec le symbole d'historique ; la BCT avec le sigle de la devise de
-    base de la paire (le cours est en dinars)."""
+    base de la paire (le cours est en dinars) ; une obligation calculée sur sa courbe officielle,
+    avec son propre symbole."""
     provider = row["quote_provider"]
     if provider is None:
         return None
@@ -193,6 +194,8 @@ def _quote_route(row: RowMapping) -> QuoteRoute | None:
             ticker = row["history_symbol"]
         case QuoteProvider.BCT:
             ticker = row["attributes"].get("baseCurrency")
+        case QuoteProvider.OFFICIAL_CURVE:
+            ticker = row["symbol"]
     if not ticker:
         return None
     return QuoteRoute(QuoteProvider(provider), str(ticker), row["quote_delay_minutes"])

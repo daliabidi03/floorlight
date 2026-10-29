@@ -71,6 +71,20 @@ describe("fraîcheur de chaque cotation (ADR-010)", () => {
     );
   });
 
+  it("dit qu'un prix d'obligation est calculé sur la courbe officielle d'un jour, sans fuseau", () => {
+    const bund = { quoteProvider: "OFFICIAL_CURVE" as const, quoteDelayMinutes: null };
+    // Courbe du 28/10, datée à minuit UTC : la même journée vue de New York comme de Tunis
+    const computed = { source: "COMPUTED_FROM_CURVE" as const, quotedAt: "2026-10-28T00:00:00Z" };
+
+    const freshness = quoteFreshness(bund, computed, null, "America/New_York");
+
+    expect(freshness.short).toBe("courbe du 28/10/2026");
+    expect(freshness.long).toMatch(
+      /^Prix calculé sur la courbe de taux officielle du 28\/10\/2026/,
+    );
+    expect(freshness.long).toContain("ce n'est pas une cotation de marché");
+  });
+
   it("dit pourquoi un prix est simulé : pas de source, repli, ou mode choisi", () => {
     const bond = { quoteProvider: null, quoteDelayMinutes: null };
     const airbus = { quoteProvider: "YAHOO_FINANCE" as const, quoteDelayMinutes: 15 };

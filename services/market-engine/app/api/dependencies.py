@@ -30,6 +30,7 @@ from app.services.model_parameters_service import ModelParametersService
 from app.services.news_feed_admin_service import NewsFeedAdminService
 from app.services.news_repository import NewsRepository
 from app.services.news_service import NewsService
+from app.services.official_curve_repository import OfficialCurveRepository
 from app.services.performance_service import PerformanceService
 from app.services.reference_repository import ReferenceRepository
 from app.services.risk_history import RiskHistoryLoader
@@ -134,6 +135,7 @@ def get_fundamentals_service(
         RedisLatestQuotes(redis),
         ReferenceRepository(engine),
         market_time,
+        OfficialCurveRepository(engine),
     )
 
 

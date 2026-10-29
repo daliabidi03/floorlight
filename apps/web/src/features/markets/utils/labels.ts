@@ -69,4 +69,14 @@ export const DATA_KIND_OF_SOURCE: Record<DataSource, DataKind> = {
   SIMULATED: "simulated",
   HISTORICAL_REPLAY: "replay",
   REAL_DELAYED: "real-delayed",
+  // Obligation : prix calculé sur la courbe de taux officielle publiée, pas une cotation
+  COMPUTED_FROM_CURVE: "computed",
+};
+
+/** L'origine d'un prix, en toutes lettres : « au cours de 94,36 (Réel différé) ». */
+export const SOURCE_LABELS: Record<DataSource, string> = {
+  SIMULATED: "Simulé",
+  HISTORICAL_REPLAY: "Rejeu historique",
+  REAL_DELAYED: "Réel différé",
+  COMPUTED_FROM_CURVE: "calculé sur la courbe officielle",
 };

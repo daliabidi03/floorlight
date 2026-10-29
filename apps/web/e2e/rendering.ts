@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test";
+import type { CDPSession, Locator, Page } from "@playwright/test";
 
 /** Ce que le navigateur a relevé pendant une animation (NFR-01, docs/02 §8 bis). */
 export interface RenderingReport {
@@ -85,4 +85,80 @@ export async function sampleStyle(
       }),
     { property, ms },
   );
+}
+
+/** Une tâche du fil principal de la page : durée réelle et temps de processeur, en ms. */
+export interface MainThreadTask {
+  wallMs: number;
+  cpuMs: number;
+}
+
+interface TraceEvent {
+  name: string;
+  ph: string;
+  pid: number;
+  tid: number;
+  dur?: number;
+  tdur?: number;
+  args?: { name?: string };
+}
+
+/** Durée au-delà de laquelle une tâche est « longue » (RAIL, Long Tasks API). */
+export const LONG_TASK_MS = 50;
+const MICROSECONDS_PER_MS = 1000;
+
+/**
+ * Trace Chromium du fil principal pendant `ms` : chaque tâche avec sa durée réelle (`dur`) et son
+ * temps de processeur (`tdur`). Sur une machine chargée, le système peut interrompre une tâche :
+ * sa durée réelle s'allonge sans que la page travaille plus ; le temps de processeur, lui, ne
+ * compte que le travail de la page. Rend les tâches dont l'une des deux mesures dépasse 50 ms.
+ */
+export async function traceMainThread(page: Page, ms: number): Promise<MainThreadTask[]> {
+  const session = await page.context().newCDPSession(page);
+  await session.send("Tracing.start", {
+    categories: "toplevel,disabled-by-default-devtools.timeline",
+    transferMode: "ReturnAsStream",
+  });
+  await page.waitForTimeout(ms);
+  const events = await stopTrace(session);
+  await session.detach();
+  const mainThreads = new Set(
+    events
+      .filter((event) => event.name === "thread_name" && event.args?.name === "CrRendererMain")
+      .map((event) => `${String(event.pid)}:${String(event.tid)}`),
+  );
+  return events
+    .filter(
+      (event) =>
+        event.name === "RunTask" &&
+        event.ph === "X" &&
+        mainThreads.has(`${String(event.pid)}:${String(event.tid)}`),
+    )
+    .map((event) => ({
+      wallMs: Math.round((event.dur ?? 0) / MICROSECONDS_PER_MS),
+      cpuMs: Math.round((event.tdur ?? 0) / MICROSECONDS_PER_MS),
+    }))
+    .filter((task) => task.wallMs > LONG_TASK_MS || task.cpuMs > LONG_TASK_MS);
+}
+
+async function stopTrace(session: CDPSession): Promise<TraceEvent[]> {
+  const complete = new Promise<string>((resolve) => {
+    session.once("Tracing.tracingComplete", (event) => {
+      resolve(event.stream ?? "");
+    });
+  });
+  await session.send("Tracing.end");
+  const stream = await complete;
+  let text = "";
+  for (;;) {
+    const chunk = await session.send("IO.read", { handle: stream });
+    text +=
+      chunk.base64Encoded === true ? Buffer.from(chunk.data, "base64").toString() : chunk.data;
+    if (chunk.eof) {
+      break;
+    }
+  }
+  await session.send("IO.close", { handle: stream });
+  const parsed = JSON.parse(text) as { traceEvents: TraceEvent[] } | TraceEvent[];
+  return Array.isArray(parsed) ? parsed : parsed.traceEvents;
 }

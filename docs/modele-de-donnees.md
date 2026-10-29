@@ -517,6 +517,7 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `issuer_ratings` | notes S&P, Moody's, Fitch des États émetteurs (US, FR, DE) : note, perspective, dernière décision, source ; relevé du 28/10/2026 (migration 0008) | ANA-02 |
 | `commodity_factors` | facteurs d'offre, de demande, de stocks ou financiers de chaque matière première, leur effet sur le prix et la publication à suivre (contenu pédagogique, migration 0008) | ANA-02 |
 | `yield_curves` | paramètres Nelson-Siegel par date : courbe de départ, puis historique réel importé (τ commun par devise, ADR-007 D9) | ANA-03, EXT-06, RSK-02 |
+| `official_curves` | courbe officielle du jour de chaque source (Trésor américain, BCE courbe AAA, Bundesbank) : facteurs de Nelson-Siegel ajustés sur les taux publiés, avec l'échelle τ de la source, et heure de récupération ; relevée toutes les heures par le processus `official-data`, historique depuis 2007 par `task data:import` (migration 0019, ADR-014). Le prix des obligations du mode Réel différé en est calculé (source `COMPUTED_FROM_CURVE`) | UI-06, ANA-02 |
 | `engine_settings` | mode actif, vitesse et date de départ du rejeu, version (contrôle des conflits), version des paramètres des modèles (le fil se reconstruit, ADR-007 D18), auteur du dernier changement | ADM-06 |
 | `audit_outbox` | actions d'administration en attente de livraison au journal chaîné de core-api, écrites dans la transaction du changement (0005, ADR-007 D12) | ADM-06, SEC-07 |
 | `execution_parameters` ✅ | coûts du modèle d'exécution par classe d'actifs (fourchette, frais, impact, part du volume par passage, volatilité et volume par défaut), réglés par l'administrateur, versionnés et audités (ADR-012 D10) | TRD-02, ADM-06 |
@@ -543,6 +544,7 @@ erDiagram
     data_sources ||--o{ news_feeds : "publie"
     news_feeds ||--o{ news_articles : "apporte"
     data_sources ||--o{ macro_indicators : "publie"
+    data_sources ||--o{ official_curves : "publie"
     strategies ||--o{ backtests : "testée par"
     jobs ||--o| backtests : "produit"
     backtests ||--o{ backtest_trades : "contient"
@@ -569,13 +571,13 @@ erDiagram
         numeric tick_size
         numeric lot_size
         text description "une phrase, affichée sur la fiche"
-        jsonb attributes "secteur, coupon, échéance, devises, unité…"
+        jsonb attributes "secteur, coupon, échéance, devises, unité… ; officialCurve des obligations (ADR-014)"
         text history_symbol "symbole chez le fournisseur d'historique"
         numeric reference_price "départ de la simulation sans historique"
         date reference_price_as_of
         text reference_price_source "d'où vient ce prix (fiche de l'instrument)"
         numeric provider_price_scale "0,01 : cotation du fournisseur en cents américains"
-        text quote_provider "YAHOO_FINANCE, BCT ou vide (toujours simulé) — ADR-010"
+        text quote_provider "YAHOO_FINANCE, BCT, OFFICIAL_CURVE ou vide (toujours simulé) — ADR-010, ADR-014"
         int quote_delay_minutes "délai publié par le fournisseur pour la place ; 0 = temps réel"
         int display_order
         bool is_active "faux : archivé, ni coté ni affiché"
@@ -645,6 +647,15 @@ erDiagram
         float curvature "beta2"
         float decay_time "tau"
         text source "Trésor US, BCE, date"
+    }
+    official_curves {
+        text curve PK, FK "data_sources.code : US_TREASURY, ECB_YIELD_CURVE, BUNDESBANK_YIELD_CURVE"
+        date curve_date PK "journée de la courbe publiée"
+        float level "beta0"
+        float slope "beta1"
+        float curvature "beta2"
+        float decay_time "tau, commun à la source (CHECK > 0)"
+        timestamptz retrieved_at "heure du relevé"
     }
     engine_settings {
         smallint id PK "ligne unique (id = 1)"

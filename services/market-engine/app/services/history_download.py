@@ -4,6 +4,7 @@ Des sources gratuites, chacune citée à l'écran avec sa licence (table `data_s
 - Yahoo Finance : graphique journalier de chaque action, matière première et devise ;
 - Trésor américain : taux au pair quotidiens, un fichier CSV par année ;
 - BCE : taux zéro de la courbe AAA de la zone euro, un seul fichier CSV ;
+- Bundesbank : taux zéro des titres fédéraux allemands (Svensson), un seul fichier CSV ;
 - BRI, OCDE et BCE : indicateurs macroéconomiques des zones des devises (`macro_sources.py`) ;
 - SEC EDGAR et filings.xbrl.org : comptes annuels des actions (`fundamentals_sources.py`).
 
@@ -47,6 +48,24 @@ ECB_SPOT_RATES_URL = (
     "https://data-api.ecb.europa.eu/service/data/YC/B.U2.EUR.4F.G_N_A.SV_C_YM.{keys}"
 )
 ECB_TENORS = ("3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "15Y", "20Y", "30Y")
+# Bundesbank, structure par terme des titres fédéraux (Svensson) : une série par maturité, toutes
+# dans un seul CSV (format SDMX « long », demandé par l'en-tête Accept)
+BUNDESBANK_ZERO_YIELDS_URL = (
+    "https://api.statistiken.bundesbank.de/rest/data/BBSIS/"
+    "D.I.ZST.ZI.EUR.S1311.B.A604.{tenors}.R.A.A._Z._Z.A"
+)
+BUNDESBANK_TENORS = (
+    "R01XX",
+    "R02XX",
+    "R03XX",
+    "R05XX",
+    "R07XX",
+    "R10XX",
+    "R15XX",
+    "R20XX",
+    "R30XX",
+)
+BUNDESBANK_CSV = {"Accept": "text/csv"}
 MANIFEST = "manifest.json"
 # Les derniers dépôts ESEF d'une société : le plus récent en fait partie.
 ESEF_LISTING_SIZE = 5
@@ -78,6 +97,7 @@ def treasury_file(year: int) -> str:
 
 
 ECB_FILE = "ecb/aaa-spot-rates.csv"
+BUNDESBANK_FILE = "bundesbank/zero-yields.csv"
 
 
 class HistoryDownloader:
@@ -123,6 +143,13 @@ class HistoryDownloader:
             "ECB_YIELD_CURVE",
             {"format": "csvdata", "detail": "dataonly", "startPeriod": since.isoformat()},
         )
+        self._fetch(
+            BUNDESBANK_FILE,
+            BUNDESBANK_ZERO_YIELDS_URL.format(tenors="+".join(BUNDESBANK_TENORS)),
+            "BUNDESBANK_YIELD_CURVE",
+            {"startPeriod": since.isoformat()},
+            BUNDESBANK_CSV,
+        )
         for dataset in MACRO_DATASETS:
             self._fetch(
                 dataset.file,
@@ -164,9 +191,14 @@ class HistoryDownloader:
         return manifest
 
     def _fetch(
-        self, relative_path: str, url: str, source: str, parameters: Mapping[str, str | int]
+        self,
+        relative_path: str,
+        url: str,
+        source: str,
+        parameters: Mapping[str, str | int],
+        headers: Mapping[str, str] | None = None,
     ) -> bytes:
-        response = self._get_with_retries(url, parameters)
+        response = self._get_with_retries(url, parameters, headers)
         content = response.content
         target = self.folder / relative_path
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -183,10 +215,15 @@ class HistoryDownloader:
         _logger.info("fichier téléchargé", extra={"path": relative_path, "bytes": len(content)})
         return content
 
-    def _get_with_retries(self, url: str, parameters: Mapping[str, str | int]) -> httpx2.Response:
+    def _get_with_retries(
+        self,
+        url: str,
+        parameters: Mapping[str, str | int],
+        headers: Mapping[str, str] | None = None,
+    ) -> httpx2.Response:
         for attempt in range(1, MAX_ATTEMPTS + 1):
             self.pause(PAUSE_SECONDS * attempt)
-            response = self.client.get(url, params=dict(parameters))
+            response = self.client.get(url, params=dict(parameters), headers=dict(headers or {}))
             if response.status_code not in RETRY_STATUSES or attempt == MAX_ATTEMPTS:
                 response.raise_for_status()
                 return response

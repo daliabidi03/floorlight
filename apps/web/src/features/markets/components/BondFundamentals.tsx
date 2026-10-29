@@ -1,19 +1,23 @@
 import type { BondFundamentalsResponse, BondTerms } from "@/shared/lib/api/generated/market-engine";
-import { formatDate, formatDateTime, formatNumber, formatRate } from "@/shared/i18n/format";
+import {
+  formatDate,
+  formatDateTime,
+  formatDayIn,
+  formatNumber,
+  formatRate,
+} from "@/shared/i18n/format";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { KpiCard } from "@/shared/ui/KpiCard";
 import { Notice } from "@/shared/ui/Notice";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { bondTakeaway, formatRatioPercent, ISSUER_COUNTRY_LABELS } from "../utils/fundamentals";
-import { MODE_LABELS } from "../utils/labels";
+import { DATA_KIND_OF_SOURCE, SOURCE_LABELS } from "../utils/labels";
 import { IssuerRatingsTable } from "./IssuerRatingsTable";
+import { OfficialCurveLine } from "./OfficialCurveLine";
 
-const DATA_KIND_OF_PRICE = {
-  SIMULATED: "simulated",
-  HISTORICAL_REPLAY: "replay",
-  REAL_DELAYED: "real-delayed",
-} as const;
+/** Une courbe de taux officielle est datée de sa journée, en UTC, par market-engine. */
+const CURVE_DAY_TIMEZONE = "UTC";
 
 interface BondFundamentalsProps {
   terms: BondTerms;
@@ -44,7 +48,7 @@ export function BondFundamentals({ terms, bond, timezone }: BondFundamentalsProp
           glossaryCode="yield-to-maturity"
           {...(price === null
             ? {}
-            : { badge: <DataBadge kind={DATA_KIND_OF_PRICE[price.source]} /> })}
+            : { badge: <DataBadge kind={DATA_KIND_OF_SOURCE[price.source]} /> })}
         />
         <KpiCard label="Coupon annuel" value={formatRate(terms.couponRate)} glossaryCode="coupon" />
         <KpiCard
@@ -65,10 +69,23 @@ export function BondFundamentals({ terms, bond, timezone }: BondFundamentalsProp
         </Notice>
       ) : (
         <p className="text-sm text-text-muted">
-          Calculé au prix de {formatNumber(price.value, 3)} ({MODE_LABELS[price.source]}) du{" "}
-          {formatDateTime(price.at, timezone)}, pour un règlement le {formatDate(bond.settlement)}
+          Calculé au prix de {formatNumber(price.value, 3)} ({SOURCE_LABELS[price.source]}) du{" "}
+          {
+            // Une courbe vaut pour sa journée : la date seule, sans heure inventée
+            price.source === "COMPUTED_FROM_CURVE"
+              ? formatDayIn(price.at, CURVE_DAY_TIMEZONE)
+              : formatDateTime(price.at, timezone)
+          }
+          , pour un règlement le {formatDate(bond.settlement)}
           {price.source === "HISTORICAL_REPLAY" ? " (date rejouée)" : ""}.
         </p>
+      )}
+      {bond.officialCurve !== null && (
+        <OfficialCurveLine
+          curve={bond.officialCurve}
+          priceSource={price?.source ?? null}
+          timezone={timezone}
+        />
       )}
       {bond.ratings.length > 0 && (
         <IssuerRatingsTable
