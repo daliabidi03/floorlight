@@ -492,7 +492,11 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
   - inflation de la zone euro (juillet et août 2026) : $0{,}03248577 - 0{,}02942874 = 0{,}00305703$, affiché **+0,3 pt** (et non $0{,}0030570300000000006$ : l'arrondi retire le bruit de la virgule flottante) ;
   - chômage suisse (T1 et T2 2026) : $0{,}05032409 - 0{,}05066556 = -0{,}00034147$, soit $-0{,}034$ point, affiché **0,0 pt**, tendance stable ;
   - taux négatif : $-0{,}75\,\%$ (taux directeur suisse de 2015 à 2022) → $-0{,}0075$.
-- **Source :** définitions des séries de la BRI (`WS_CBPOL`, `WS_LONG_CPI`), de l'OCDE et de la BCE (ADR-007 D14).
+- **Taux directeur relevé chaque jour (étape 3, ADR-014 D5) :**
+  - pour les États-Unis, le FOMC fixe une **fourchette** ; comme la BRI, Floorlight en garde le milieu : fourchette de 3,75 à 4,00 % le 27/10/2026, soit $(3{,}75 + 4{,}00) / 2 = 3{,}875\,\%$ ;
+  - ce chiffre complète le mois en cours (« oct. 2026, au 27/10/2026 ») ; un mois clos publié par la BRI le remplace ;
+  - test : `test_official_indicators.py::test_the_fed_rate_is_the_middle_of_the_target_range_for_the_current_month`.
+- **Source :** définitions des séries de la BRI (`WS_CBPOL`, `WS_LONG_CPI`), de l'OCDE et de la BCE (ADR-007 D14) ; Fed de New York (EFFR et fourchette cible), BCT, INS (glissement annuel de l'indice des prix, ligne « Ensemble »), Banque mondiale (`NY.GDP.MKTP.KD.ZG`, `SL.UEM.TOTL.ZS`) (ADR-014 D5).
 - **Implémentation :** `services/market-engine/app/domain/macro.py::rate_from_percent`, `MacroReading.change` ; `apps/web/src/features/markets/utils/macro.ts::formatPointChange`, `macroTrend`.
 - **Tests :** `tests/domain/test_macro.py` (`test_a_published_percentage_becomes_a_decimal_rate`, `test_the_change_is_the_difference_of_the_rates`, `test_a_change_is_rounded_like_the_stored_values`) ; `macro.test.ts` (« écrit l'écart décimal en points de pourcentage »).
 - **Affichage :** carte « Indicateurs macroéconomiques » de la page Marchés (badge « Statistique officielle »).

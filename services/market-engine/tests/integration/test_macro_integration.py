@@ -37,9 +37,10 @@ def restore_macro(database_engine: Engine) -> Iterator[None]:
         connection.execute(
             text(
                 """
-                INSERT INTO macro_indicators
-                    (zone, kind, frequency, period, period_end, value, source)
-                VALUES (:zone, :kind, :frequency, :period, :period_end, :value, :source)
+                INSERT INTO macro_indicators (zone, kind, frequency, period, period_end, value,
+                    source, observed_on, source_updated_on)
+                VALUES (:zone, :kind, :frequency, :period, :period_end, :value, :source,
+                    :observed_on, :source_updated_on)
                 """
             ),
             [dict(row) for row in rows],
@@ -64,8 +65,8 @@ def test_the_snapshot_is_served_with_its_trend_and_sources(
 
     assert response.status_code == 200
     body = response.json()
-    # 5 zones x 4 indicateurs, dans l'ordre des zones puis des indicateurs
-    assert len(body["indicators"]) == 20
+    # 6 zones x 4 indicateurs, dans l'ordre des zones puis des indicateurs
+    assert len(body["indicators"]) == 24
     assert [(i["zone"], i["kind"]) for i in body["indicators"][:5]] == [
         ("US", "POLICY_RATE"),
         ("US", "INFLATION"),
@@ -73,24 +74,71 @@ def test_the_snapshot_is_served_with_its_trend_and_sources(
         ("US", "GDP_GROWTH"),
         ("EA", "POLICY_RATE"),
     ]
+    # Octobre en cours, lu chaque jour à la Fed de New York (migration 0022) ; septembre clos, BRI
     assert body["indicators"][0] == {
         "zone": "US",
         "currency": "USD",
         "kind": "POLICY_RATE",
         "frequency": "M",
-        "latest": {"period": "2026-09", "periodEnd": "2026-09-30", "value": 0.03875},
-        "previous": {"period": "2026-08", "periodEnd": "2026-08-31", "value": 0.03625},
-        "change": 0.0025,
-        "source": "BIS_STATISTICS",
+        "latest": {
+            "period": "2026-10",
+            "periodEnd": "2026-10-31",
+            "value": 0.03875,
+            "source": "NY_FED_RATES",
+            "observedOn": "2026-10-27",
+            "sourceUpdatedOn": None,
+        },
+        "previous": {
+            "period": "2026-09",
+            "periodEnd": "2026-09-30",
+            "value": 0.03875,
+            "source": "BIS_STATISTICS",
+            "observedOn": None,
+            "sourceUpdatedOn": None,
+        },
+        "change": 0.0,
+        "source": "NY_FED_RATES",
     }
     swiss_unemployment = indicator(body, "CH", "UNEMPLOYMENT")
     assert swiss_unemployment["frequency"] == "Q"
     assert swiss_unemployment["latest"]["periodEnd"] == "2026-06-30"
     assert swiss_unemployment["change"] == -0.00034147
     sources = {source["code"]: source for source in body["sources"]}
-    assert set(sources) == {"BIS_STATISTICS", "OECD_DATA", "ECB_DATA"}
-    assert all(s["retrievedAt"] == SNAPSHOT_RETRIEVED_AT for s in sources.values())
+    assert set(sources) == {
+        "BIS_STATISTICS",
+        "OECD_DATA",
+        "ECB_DATA",
+        "NY_FED_RATES",
+        "BCT_INDICATORS",
+        "INS_TUNISIA",
+        "WORLD_BANK_WDI",
+    }
+    assert sources["OECD_DATA"]["retrievedAt"] == SNAPSHOT_RETRIEVED_AT
     assert "CC BY 4.0" in sources["OECD_DATA"]["licence"]
+    # La mention exigée par la Fed de New York accompagne son taux
+    assert (
+        "subject to the Terms of Use posted at newyorkfed.org"
+        in (sources["NY_FED_RATES"]["licence"])
+    )
+
+
+def test_tunisia_is_followed_with_its_official_sources(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    body = api.get(ROUTE, headers=authorization()).json()
+
+    policy_rate = indicator(body, "TN", "POLICY_RATE")
+    assert policy_rate["currency"] == "TND"
+    assert policy_rate["latest"]["value"] == 0.07
+    assert policy_rate["latest"]["observedOn"] == "2026-10-28"
+    inflation = indicator(body, "TN", "INFLATION")
+    # INS : 5,6 % en septembre 2026, 5,4 % en août ; page mise à jour le 05/10/2026
+    assert (inflation["latest"]["period"], inflation["latest"]["value"]) == ("2026-09", 0.056)
+    assert inflation["change"] == 0.002
+    assert inflation["latest"]["sourceUpdatedOn"] == "2026-10-05"
+    unemployment = indicator(body, "TN", "UNEMPLOYMENT")
+    assert (unemployment["frequency"], unemployment["latest"]["period"]) == ("A", "2025")
+    assert unemployment["source"] == "WORLD_BANK_WDI"
 
 
 def test_reading_the_indicators_requires_the_market_permission(
@@ -129,7 +177,15 @@ def test_an_import_replaces_the_series_it_contains_and_dates_its_source(
 
     body = api.get(ROUTE, headers=authorization()).json()
     us_rate = indicator(body, "US", "POLICY_RATE")
-    assert us_rate["latest"] == {"period": "2026-10", "periodEnd": "2026-10-31", "value": 0.04125}
+    # Le mois clos publié par la BRI prend la place du chiffre relevé en cours de mois
+    assert us_rate["latest"] == {
+        "period": "2026-10",
+        "periodEnd": "2026-10-31",
+        "value": 0.04125,
+        "source": "BIS_STATISTICS",
+        "observedOn": None,
+        "sourceUpdatedOn": None,
+    }
     assert us_rate["change"] == 0.0025
     # Les séries absentes du fichier gardent leurs chiffres
     assert indicator(body, "EA", "POLICY_RATE")["latest"]["value"] == 0.025

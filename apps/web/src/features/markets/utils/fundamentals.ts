@@ -4,6 +4,7 @@ import type {
   FactorSide,
   EquityFundamentalsResponse,
   FundamentalMetric,
+  OfficialReportResponse,
   RatingAgency,
   RatingOutlook,
   Zone,
@@ -171,6 +172,7 @@ const ZONE_IN_SENTENCE: Record<Zone, string> = {
   GB: "britannique",
   JP: "japonais",
   CH: "suisse",
+  TN: "tunisien",
 };
 
 const ZONE_IN_SENTENCE_OF: Record<Zone, string> = {
@@ -179,6 +181,7 @@ const ZONE_IN_SENTENCE_OF: Record<Zone, string> = {
   GB: "du Royaume-Uni",
   JP: "du Japon",
   CH: "de la Suisse",
+  TN: "de la Tunisie",
 };
 
 /** Nom de la devise avec son article, pour la phrase « À retenir ». */
@@ -188,6 +191,7 @@ const CURRENCY_NAMES: Record<string, string> = {
   GBP: "la livre sterling",
   JPY: "le yen",
   CHF: "le franc suisse",
+  TND: "le dinar tunisien",
 };
 
 /**
@@ -233,6 +237,42 @@ export const OUTLOOK_LABELS: Record<RatingOutlook, string> = {
   NEGATIVE: "Négative",
   DEVELOPING: "En évolution",
 };
+
+/** Rapports officiels cités sur une fiche de matière première (ADR-014 D5). */
+export const REPORT_LABELS: Record<string, { title: string; publication: string }> = {
+  US_COMMERCIAL_CRUDE_STOCKS: {
+    title: "Stocks commerciaux de pétrole brut des États-Unis (hors réserve stratégique)",
+    publication:
+      "EIA, Weekly Petroleum Status Report, publié chaque mercredi à 10:30 (heure de New York)",
+  },
+};
+
+const UNIT_LABELS: Record<string, { one: string; many: string }> = {
+  MILLION_BARRELS: { one: "million de barils", many: "millions de barils" },
+};
+
+/** « 410,6 millions de barils » : quantité au dixième, avec son unité. */
+export function formatReportQuantity(value: string, unit: string): string {
+  const label = UNIT_LABELS[unit] ?? { one: unit, many: unit };
+  const amount = Math.abs(Number(value));
+  return `${formatNumber(value, 1)}\u00a0${amount < 2 ? label.one : label.many}`;
+}
+
+/** Variation d'une période à l'autre : « −1,9 million de barils sur la semaine ». */
+export function reportChangeSentence(report: OfficialReportResponse): string | null {
+  if (report.previousValue === null || report.previousPeriodEnd === null) {
+    return null;
+  }
+  const change = Number(report.value) - Number(report.previousValue);
+  const signed = new Intl.NumberFormat("fr-FR", {
+    signDisplay: "exceptZero",
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  }).format(change);
+  const label = UNIT_LABELS[report.unit] ?? { one: report.unit, many: report.unit };
+  const unit = Math.abs(change) < 2 ? label.one : label.many;
+  return `${signed}\u00a0${unit} sur la semaine (${formatNumber(report.previousValue, 1)} au ${formatDate(report.previousPeriodEnd)})`;
+}
 
 export const FACTOR_SIDE_LABELS: Record<FactorSide, string> = {
   SUPPLY: "Offre",

@@ -3,6 +3,7 @@ import type {
   MacroIndicatorResponse,
   Zone,
 } from "@/shared/lib/api/generated/market-engine";
+import { formatDate } from "@/shared/i18n/format";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 
 const LOCALE = "fr-FR";
@@ -15,6 +16,7 @@ export const ZONE_LABELS: Record<Zone, string> = {
   GB: "Royaume-Uni",
   JP: "Japon",
   CH: "Suisse",
+  TN: "Tunisie",
 };
 
 /** Nom court de la banque centrale de chaque zone, pour la phrase « À retenir ». */
@@ -24,6 +26,7 @@ export const CENTRAL_BANKS: Record<Zone, string> = {
   GB: "la Banque d'Angleterre",
   JP: "la Banque du Japon",
   CH: "la BNS",
+  TN: "la BCT",
 };
 
 export interface MacroIndicatorChoice {
@@ -166,7 +169,7 @@ export function macroTakeaway(indicators: MacroIndicatorResponse[]): string | nu
   const moved = current.filter(
     (rate) => rate.change !== null && macroTrend(rate.kind, rate.change) !== "stable",
   );
-  const when = formatPeriodLong(lastPeriod);
+  const when = `${formatPeriodLong(lastPeriod)}${inProgressSuffix(current)}`;
   if (moved.length === 0) {
     return `En ${when}, aucune banque centrale n'a changé son taux directeur.`;
   }
@@ -182,4 +185,37 @@ export function macroTakeaway(indicators: MacroIndicatorResponse[]): string | nu
       ? `1 banque centrale sur ${String(current.length)} a ${verb} son taux directeur`
       : `${String(moved.length)} banques centrales sur ${String(current.length)} ont ${verb} leur taux directeur`;
   return `En ${when}, ${subject} : ${details}.`;
+}
+
+/** Mois en cours, lu chaque jour : « (au 28/10/2026) » ; rien pour un mois clos. */
+function inProgressSuffix(rates: MacroIndicatorResponse[]): string {
+  const days = rates.flatMap((rate) =>
+    rate.latest.observedOn === null ? [] : [rate.latest.observedOn],
+  );
+  if (days.length === 0) {
+    return "";
+  }
+  const lastDay = days.reduce((latest, day) => (day > latest ? day : latest));
+  return ` (au ${formatDate(lastDay)})`;
+}
+
+/**
+ * Dates de mise à jour annoncées par les sources, que la licence de l'INS demande de citer :
+ * « Institut National de la Statistique : mise à jour du 05/10/2026 ».
+ */
+export function sourceUpdates(
+  indicators: MacroIndicatorResponse[],
+  names: Record<string, string>,
+): string[] {
+  const latestBySource = new Map<string, string>();
+  for (const indicator of indicators) {
+    const { source, sourceUpdatedOn } = indicator.latest;
+    const known = latestBySource.get(source);
+    if (sourceUpdatedOn !== null && (known === undefined || sourceUpdatedOn > known)) {
+      latestBySource.set(source, sourceUpdatedOn);
+    }
+  }
+  return [...latestBySource].map(
+    ([source, day]) => `${names[source] ?? source} : mise à jour du ${formatDate(day)}`,
+  );
 }

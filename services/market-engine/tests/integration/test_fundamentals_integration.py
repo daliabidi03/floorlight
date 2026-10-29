@@ -208,7 +208,9 @@ def test_a_currency_pair_compares_the_two_zones(
     # 2,50 % - 3,875 % = -1,375 point ; 3,248577 % - 3,396548 % = -0,147971 point
     assert pair["policyRateDifferential"] == -0.01375
     assert pair["inflationDifferential"] == -0.00147971
-    assert {source["code"] for source in body["sources"]} == {"BIS_STATISTICS"}
+    # Taux de la Fed : le mois en cours vient de la Fed de New York (étape 3, migration 0022)
+    assert pair["quote"]["policyRate"]["latest"]["observedOn"] == "2026-10-27"
+    assert {source["code"] for source in body["sources"]} == {"BIS_STATISTICS", "NY_FED_RATES"}
 
 
 def test_a_bond_gives_its_yield_and_the_ratings_of_its_issuer(
@@ -325,16 +327,46 @@ def test_a_commodity_lists_its_supply_and_demand_factors(
     assert factors[2]["title"] == "Stocks commerciaux américains"
     assert factors[2]["referenceUrl"] == "https://www.eia.gov/petroleum/supply/weekly/"
     assert factors[0]["priceEffect"].startswith("Quotas réduits")
+    # Le dernier chiffre officiel de l'EIA (migration 0022) : stocks à la fin de la semaine
+    [stocks] = body["commodity"]["reports"]
+    assert (stocks["report"], stocks["periodEnd"]) == ("US_COMMERCIAL_CRUDE_STOCKS", "2026-10-23")
+    assert Decimal(stocks["value"]) == Decimal("410.625")
+    assert Decimal(stocks["previousValue"]) == Decimal("412.517")
+    assert stocks["unit"] == "MILLION_BARRELS"
+    assert {source["code"] for source in body["sources"]} == {"FLOORLIGHT_EDITORIAL", "EIA_WPSR"}
+
+
+def test_a_commodity_without_official_report_lists_only_its_factors(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    body = api.get(route("GC"), headers=authorization()).json()
+
+    assert body["commodity"]["reports"] == []
     assert {source["code"] for source in body["sources"]} == {"FLOORLIGHT_EDITORIAL"}
 
 
-def test_a_pair_with_the_dinar_says_its_zone_is_not_followed(
+def test_a_pair_with_the_dinar_compares_the_united_states_and_tunisia(
     api: TestClient, authorization: AuthorizationHeader
 ) -> None:
     pair = api.get(route("USDTND"), headers=authorization()).json()["currencyPair"]
 
+    # Zone Tunisie suivie depuis l'étape 3 (BCT, INS, Banque mondiale ; ADR-014 D5)
+    assert (pair["base"]["zone"], pair["quote"]["zone"]) == ("US", "TN")
+    assert pair["quote"]["policyRate"]["latest"]["value"] == 0.07
+    assert pair["quote"]["policyRate"]["source"] == "BCT_INDICATORS"
+    assert pair["quote"]["inflation"]["latest"]["value"] == 0.056
+    # 3,875 % - 7,00 % = -3,125 points ; 3,396548 % - 5,6 % = -2,203452 points
+    assert pair["policyRateDifferential"] == -0.03125
+    assert pair["inflationDifferential"] == -0.02203452
+
+
+def test_a_pair_with_a_zone_not_followed_says_so(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    pair = api.get(route("USDINR"), headers=authorization()).json()["currencyPair"]
+
     assert (pair["base"]["zone"], pair["quote"]["zone"]) == ("US", None)
-    assert pair["quote"] == {"zone": None, "currency": "TND", "policyRate": None, "inflation": None}
+    assert pair["quote"] == {"zone": None, "currency": "INR", "policyRate": None, "inflation": None}
     assert (pair["policyRateDifferential"], pair["inflationDifferential"]) == (None, None)
 
 

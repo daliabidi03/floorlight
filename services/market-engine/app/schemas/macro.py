@@ -27,10 +27,19 @@ class MacroFigureResponse(CamelModel):
         description="Taux décimal : 0.03875 = 3,875 % (docs/formules.md, conventions)",
         examples=[0.03875],
     )
+    source: str = Field(description="Code de la source de ce chiffre", examples=["NY_FED_RATES"])
+    observed_on: date | None = Field(
+        description="Mois en cours lu chaque jour : jour du dernier chiffre connu ; vide sinon",
+        examples=["2026-10-27"],
+    )
+    source_updated_on: date | None = Field(
+        description="Date de mise à jour annoncée par la source (INS, Banque mondiale)",
+        examples=["2026-10-05"],
+    )
 
 
 class MacroIndicatorResponse(CamelModel):
-    zone: Zone = Field(description="Zone économique : US, EA (zone euro), GB, JP, CH")
+    zone: Zone = Field(description="Zone économique : US, EA (zone euro), GB, JP, CH, TN (Tunisie)")
     currency: str = Field(description="Devise de la zone", examples=["USD"])
     kind: MacroIndicatorKind
     frequency: Frequency = Field(description="M : mensuel, Q : trimestriel, A : annuel")
@@ -77,5 +86,10 @@ def to_macro_indicator(reading: MacroReading) -> MacroIndicatorResponse:
 
 def _to_figure(observation: MacroObservation) -> MacroFigureResponse:
     return MacroFigureResponse(
-        period=observation.period, period_end=observation.period_end, value=observation.value
+        period=observation.period,
+        period_end=observation.period_end,
+        value=observation.value,
+        source=observation.source,
+        observed_on=observation.observed_on,
+        source_updated_on=observation.source_updated_on,
     )

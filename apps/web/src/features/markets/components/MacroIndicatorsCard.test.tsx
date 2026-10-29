@@ -3,7 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
-import { marketHandlers } from "@/test/fake-market";
+import {
+  FAKE_MACRO_RESPONSE,
+  FAKE_TUNISIA_INDICATORS,
+  marketHandlers,
+  TUNISIA_SOURCES,
+} from "@/test/fake-market";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -70,6 +75,35 @@ describe("Indicateurs macroéconomiques sur la page Marchés (UI-06)", () => {
     );
     expect(sources).toHaveTextContent("CC BY 4.0");
     expect(sources).toHaveTextContent("récupéré le 28/10/2026");
+  });
+
+  it("suit la Tunisie, le mois en cours lu chaque jour et la mise à jour de l'INS", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      [MACRO_ROUTE]: () =>
+        jsonResponse(200, {
+          indicators: [...FAKE_MACRO_RESPONSE.indicators, ...FAKE_TUNISIA_INDICATORS],
+          sources: [...FAKE_MACRO_RESPONSE.sources, ...TUNISIA_SOURCES],
+        }),
+    });
+    renderAppAt("/markets");
+
+    const table = await screen.findByRole("table", { name: TABLE_NAME });
+    const tunisia = within(table)
+      .getByRole("rowheader", { name: /Tunisie/ })
+      .closest("tr");
+    const row = normalizeSpaces(tunisia?.textContent ?? null);
+    expect(row).toContain("TND");
+    expect(row).toContain("7,00 %0,00 pt par rapport à septembre 2026Publié pour oct. 2026");
+    expect(row).toContain("mois en cours, au 28/10/2026");
+    expect(screen.getByText(/Mises à jour annoncées par les sources/).textContent).toContain(
+      "Institut National de la Statistique (Tunisie) : inflation sur un an : mise à jour du 05/10/2026",
+    );
+    // Octobre n'est pas clos : la phrase le dit
+    expect(normalizeSpaces(screen.getByText(/^En octobre 2026/).textContent)).toBe(
+      "À retenir : En octobre 2026 (au 28/10/2026), aucune banque centrale n'a changé son taux directeur.",
+    );
   });
 
   it("explique chaque indicateur dans une bulle", async () => {

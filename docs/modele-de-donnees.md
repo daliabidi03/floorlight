@@ -527,7 +527,8 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `news_feeds` | flux RSS lus par le processus `news-feed` : 5 banques centrales (étiquetés par zone) et Yahoo Finance par instrument (étiquetés par symbole), état de la dernière lecture (migration 0009, ADR-007 D16) ; ajoutés, modifiés, archivés par l'administrateur, versionnés et audités (migration 0012, ADR-007 D19) | UI-06, ADM-02 |
 | `news_articles` | titre, lien, date, flux, instruments et zones concernés — **jamais le texte ni le résumé** ; un lien n'est gardé qu'une fois, ses étiquettes réunies ; 90 jours de conservation, sauf éditeur qui interdit l'archivage (FT : titres retirés dès qu'ils sortent du flux) | UI-06, OBJ-03, CLAUDE.md §10 |
 | `news_keywords` | mots qui relient un titre aux instruments qu'il cite (« Airbus », « Brent », « dinar »), sensibles ou non à la casse (migration 0016, ADR-011) | UI-06 |
-| `macro_indicators` | taux directeurs, inflation, chômage, croissance du PIB des 5 zones des devises, en taux décimaux, par période publiée ; instantané du 28/10/2026 dans la migration 0006, historique depuis 2007 par `task data:import` (ADR-007 D14) | UI-06, ANA-02 |
+| `macro_indicators` | taux directeurs, inflation, chômage, croissance du PIB des 6 zones des devises (dont la Tunisie depuis la migration 0022), en taux décimaux, par période publiée ; jour du dernier chiffre d'un mois en cours lu chaque jour (`observed_on`) et date de mise à jour annoncée par la source (`source_updated_on`) ; instantané du 28/10/2026 dans la migration 0006, historique depuis 2007 par `task data:import` (ADR-007 D14), relevé horaire par `official-data` (ADR-014 D5) | UI-06, ANA-02 |
+| `official_reports` | dernier chiffre de chaque période d'un rapport officiel, avec celui de la période d'avant et l'heure du relevé : stocks commerciaux de brut des États-Unis (EIA, chaque semaine ; migration 0022, ADR-014 D5) | ANA-02 |
 | `strategies` | stratégies de la bibliothèque et stratégies sans code | ANA-04 |
 | `backtests` · `backtest_trades` · `backtest_equity_points` | résultats de backtest | ANA-03, ANA-05, UI-09 |
 | `jobs` | voir §1 | |
@@ -545,6 +546,7 @@ erDiagram
     news_feeds ||--o{ news_articles : "apporte"
     data_sources ||--o{ macro_indicators : "publie"
     data_sources ||--o{ official_curves : "publie"
+    data_sources ||--o{ official_reports : "publie"
     strategies ||--o{ backtests : "testée par"
     jobs ||--o| backtests : "produit"
     backtests ||--o{ backtest_trades : "contient"
@@ -647,6 +649,16 @@ erDiagram
         float curvature "beta2"
         float decay_time "tau"
         text source "Trésor US, BCE, date"
+    }
+    official_reports {
+        text report PK "US_COMMERCIAL_CRUDE_STOCKS"
+        date period_end PK "fin de la semaine publiée"
+        numeric value
+        text unit "MILLION_BARRELS"
+        date previous_period_end
+        numeric previous_value
+        text source FK "data_sources.code : EIA_WPSR"
+        timestamptz retrieved_at "heure du relevé"
     }
     official_curves {
         text curve PK, FK "data_sources.code : US_TREASURY, ECB_YIELD_CURVE, BUNDESBANK_YIELD_CURVE"

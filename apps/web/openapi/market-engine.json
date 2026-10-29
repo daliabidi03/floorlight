@@ -6724,11 +6724,20 @@
             },
             "type": "array",
             "title": "Factors"
+          },
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/OfficialReportResponse"
+            },
+            "type": "array",
+            "title": "Reports",
+            "description": "Derniers chiffres des rapports officiels qui font bouger son prix"
           }
         },
         "type": "object",
         "required": [
-          "factors"
+          "factors",
+          "reports"
         ],
         "title": "CommodityFundamentalsResponse"
       },
@@ -8842,13 +8851,56 @@
             "examples": [
               0.03875
             ]
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "description": "Code de la source de ce chiffre",
+            "examples": [
+              "NY_FED_RATES"
+            ]
+          },
+          "observedOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observedon",
+            "description": "Mois en cours lu chaque jour : jour du dernier chiffre connu ; vide sinon",
+            "examples": [
+              "2026-10-27"
+            ]
+          },
+          "sourceUpdatedOn": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourceupdatedon",
+            "description": "Date de mise à jour annoncée par la source (INS, Banque mondiale)",
+            "examples": [
+              "2026-10-05"
+            ]
           }
         },
         "type": "object",
         "required": [
           "period",
           "periodEnd",
-          "value"
+          "value",
+          "source",
+          "observedOn",
+          "sourceUpdatedOn"
         ],
         "title": "MacroFigureResponse"
       },
@@ -8866,7 +8918,7 @@
         "properties": {
           "zone": {
             "$ref": "#/components/schemas/Zone",
-            "description": "Zone économique : US, EA (zone euro), GB, JP, CH"
+            "description": "Zone économique : US, EA (zone euro), GB, JP, CH, TN (Tunisie)"
           },
           "currency": {
             "type": "string",
@@ -9869,6 +9921,84 @@
         ],
         "title": "OfficialCurveUsedResponse"
       },
+      "OfficialReportResponse": {
+        "properties": {
+          "report": {
+            "type": "string",
+            "title": "Report",
+            "description": "Rapport officiel : US_COMMERCIAL_CRUDE_STOCKS (stocks commerciaux de brut des États-Unis, hors réserve stratégique, EIA)",
+            "examples": [
+              "US_COMMERCIAL_CRUDE_STOCKS"
+            ]
+          },
+          "periodEnd": {
+            "type": "string",
+            "format": "date",
+            "title": "Periodend",
+            "description": "Fin de la période publiée (semaine)"
+          },
+          "value": {
+            "type": "string",
+            "title": "Value",
+            "examples": [
+              "410.625"
+            ]
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit",
+            "description": "MILLION_BARRELS : millions de barils"
+          },
+          "previousPeriodEnd": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previousperiodend"
+          },
+          "previousValue": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Previousvalue"
+          },
+          "source": {
+            "type": "string",
+            "title": "Source",
+            "examples": [
+              "EIA_WPSR"
+            ]
+          },
+          "retrievedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Retrievedat",
+            "description": "Heure du relevé par Floorlight"
+          }
+        },
+        "type": "object",
+        "required": [
+          "report",
+          "periodEnd",
+          "value",
+          "unit",
+          "previousPeriodEnd",
+          "previousValue",
+          "source",
+          "retrievedAt"
+        ],
+        "title": "OfficialReportResponse"
+      },
       "ParameterLimitsResponse": {
         "properties": {
           "name": {
@@ -10532,7 +10662,8 @@
           "EA",
           "GB",
           "JP",
-          "CH"
+          "CH",
+          "TN"
         ],
         "title": "Zone"
       },

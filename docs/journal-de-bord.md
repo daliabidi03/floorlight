@@ -50,11 +50,38 @@ Plan en six tranches : 3a courbes de taux officielles et obligations calculées 
 - **Adresse de contact SEC** : la SEC l'exige pour tout accès automatisé. La variable `SEC_CONTACT_EMAIL` est à renseigner par la personne qui installe Floorlight. Elle n'est envoyée qu'à `data.sec.gov` (test), et aucune adresse d'utilisateur n'est jamais utilisée. Vide : pas de requête à la SEC, et la commande l'explique.
 - **Instantané** (migration `0021`) produit par le même code que l'import. Le relevé de recherche du 29/10/2026 a été fait sans adresse de contact (une vingtaine de requêtes, servies) ; ADR-014 le dit.
 
-### Problème de CI suivi (NFR-01)
+### Fait — tranche 3c : macroéconomie et matières premières relevées chaque heure (UI-06, ANA-02, ADR-014 D5)
 
-- Après le rendu concurrent (`242bb1c`), la CI est verte, mais le contrôle de tous les écrans n'est passé qu'à sa relance : une tâche de 55 ms sur l'écran Marchés (clair). Elle n'est pas reproduite en local, même processeur ralenti 8 fois après axe-core, places ouvertes : aucune image bloquée.
-- Hypothèse : la machine de la CI (2 processeurs, une quinzaine de conteneurs) interrompt le navigateur, et la durée réelle d'une tâche s'allonge sans que la page travaille plus. Avant de toucher au critère, il faut la preuve.
-- Le contrôle relève donc aussi la trace de Chromium : pour chaque tâche du fil principal, sa **durée réelle** et son **temps de processeur** (vérifié : une tâche de 80 ms donne 80 et 80). Les deux mesures accompagnent l'échec. Le critère reste inchangé tant que les données de la CI ne l'ont pas tranché.
+- **Taux de la Fed du jour** : EFFR et fourchette cible, lus à la Fed de New York (au lieu de FRED, qui refuse les robots et restreint la rediffusion). Ils complètent le mois en cours, affiché « oct. 2026, mois en cours, au 27/10/2026 ». La mention obligatoire de la Fed de New York accompagne la source.
+- **Zone Tunisie** :
+  - taux directeur de la BCT, chaque jour, avec ses fins de mois depuis 2025 ;
+  - inflation de l'INS (licence ouverte, date de mise à jour citée) ;
+  - croissance du PIB et chômage de la Banque mondiale (CC BY 4.0).
+  - Les paires du dinar comparent maintenant les deux zones : USD/TND, 3,875 % contre 7,00 %.
+- **Stocks de brut de l'EIA** (chaque semaine) sur les fiches du WTI et du Brent : valeur, variation sur la semaine, semaine close, heure de publication, heure du relevé.
+- **Écartés et documentés** : FRED, les prix au comptant de l'EIA (licence Refinitiv non vérifiée), le Pink Sheet de la Banque mondiale (sources tierces).
+
+### Problème trouvé par les tests et corrigé (3c)
+
+- **Un import de la BRI aurait effacé le mois en cours relevé à la Fed** : l'import remplaçait toute la série d'une zone et d'un indicateur. Désormais, il ne retire que les chiffres de sa propre source, et un mois clos qu'il publie remplace le chiffre lu en cours de mois.
+
+### Problème de CI suivi, prouvé et corrigé (NFR-01, ADR-013 D11)
+
+- Après le rendu concurrent (`242bb1c`), la CI est verte, mais le contrôle de tous les écrans n'est passé qu'à sa relance : une tâche de 55 ms sur l'écran Marchés (clair). Rien de reproduit en local, même processeur ralenti 8 fois.
+- Mesure ajoutée : la trace de Chromium donne, pour chaque tâche, sa **durée réelle** et son **temps de processeur** (vérifié : une tâche occupée de 80 ms donne 80 et 80).
+- Preuve, CI de `3823719` :
+  - premier essai, une tâche de **52 ms réelles pour 16 ms de processeur** : la page a travaillé 16 ms, la machine de la CI (2 processeurs, une quinzaine de conteneurs) a fait attendre le navigateur ;
+  - relance : l'API Long Tasks signale une tâche longue que la trace ne voit pas.
+- Décision : une tâche longue est une tâche de plus de 50 ms **de processeur** de la page. Même seuil, même durée d'observation ; les durées réelles accompagnent l'échec. Les trois contrôles d'animation (mouvement, planète, tous les écrans) l'appliquent.
+
+### Problèmes ouverts (étape 3)
+
+- **Parcours Marchés, deux échecs locaux non reproduits.** Le 29/10 vers 15:15, 3 essais sur 8 ont échoué, juste après une reconstruction ou un redémarrage du conteneur web, la machine étant chargée :
+  - recherche « PETROLE » : l'onglet « Tous (2) » n'apparaît pas ;
+  - palette Ctrl+K : le champ affiche « airbus », la liste n'est pas filtrée.
+
+  Ensuite, 0 échec en 31 essais, dont 3 juste après un redémarrage. La recherche suit la frappe en 20 ms environ même pendant le défilement des cours (mesuré). Le gateway a journalisé au même moment « Redis command timed out » (limiteur de débit). Le parcours n'a jamais échoué en CI. À surveiller : les traces Playwright des échecs donneront la séquence exacte.
+- **Latence de `/api/v1/portfolios/{id}/risk` en CI** (`3823719`) : 95e centile 241 ms pour un budget de 220 ms, passé à la relance. Les tranches 3a et 3b ne touchent pas ce calcul ; à confirmer sur les exécutions suivantes.
 
 ---
 

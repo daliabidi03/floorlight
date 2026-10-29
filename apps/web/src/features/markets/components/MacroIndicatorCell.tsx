@@ -1,5 +1,6 @@
 import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
 
+import { formatDate } from "@/shared/i18n/format";
 import type { MacroIndicatorResponse } from "@/shared/lib/api/generated/market-engine";
 
 import {
@@ -19,8 +20,9 @@ const TREND_ICONS: Record<MacroTrend, typeof ArrowRight> = {
 
 /**
  * Une case du tableau macroéconomique : dernier chiffre, écart avec le précédent (flèche et
- * signe, jamais la couleur seule) et période publiée. Une hausse n'est ni bonne ni mauvaise
- * en soi : pas de vert ni de rouge.
+ * signe, jamais la couleur seule) et période publiée ; pour un mois en cours relevé chaque jour,
+ * le jour du dernier chiffre. Une hausse n'est ni bonne ni mauvaise en soi : pas de vert ni de
+ * rouge.
  */
 export function MacroIndicatorCell({
   indicator,
@@ -54,6 +56,9 @@ export function MacroIndicatorCell({
       <span className="mt-0.5 block text-xs text-text-muted">
         <span className="sr-only">Publié pour </span>
         {formatPeriod(latest.period)}
+        {latest.observedOn !== null && (
+          <span className="block">mois en cours, au {formatDate(latest.observedOn)}</span>
+        )}
       </span>
     </td>
   );

@@ -107,7 +107,11 @@ export function InstrumentFundamentalsCard({ instrument }: { instrument: Instrum
         <BondFundamentals terms={instrument.bond} bond={fundamentals.bond} timezone={timezone} />
       )}
       {fundamentals?.commodity != null && (
-        <CommodityFundamentals commodity={fundamentals.commodity} name={instrument.name} />
+        <CommodityFundamentals
+          commodity={fundamentals.commodity}
+          name={instrument.name}
+          timezone={timezone}
+        />
       )}
       {fundamentals !== null && <SourcesLine sources={fundamentals.sources} timezone={timezone} />}
     </Card>

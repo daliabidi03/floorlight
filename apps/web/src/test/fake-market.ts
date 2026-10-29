@@ -18,6 +18,7 @@ import type {
   InstrumentSummary,
   MacroIndicatorKind,
   MacroIndicatorResponse,
+  MacroFigureResponse,
   MacroIndicatorsResponse,
   MarketResponse,
   MarketStatusResponse,
@@ -856,6 +857,7 @@ const ZONE_CURRENCIES: Record<Zone, string> = {
   GB: "GBP",
   JP: "JPY",
   CH: "CHF",
+  TN: "TND",
 };
 
 /** Dernier jour d'une période « 2026-09 » ou « 2026-Q2 » (au format de l'API). */
@@ -864,6 +866,24 @@ function periodEnd(period: string): string {
   const [year, month] =
     quarter === null ? period.split("-").map(Number) : [Number(quarter[1]), Number(quarter[2]) * 3];
   return new Date(Date.UTC(year ?? 0, month ?? 0, 0)).toISOString().slice(0, 10);
+}
+
+/** Un chiffre publié d'une période close, sans date d'observation ni de mise à jour. */
+function figure(
+  period: string,
+  value: number,
+  source: string,
+  dates: Partial<Pick<MacroFigureResponse, "observedOn" | "sourceUpdatedOn">> = {},
+): MacroFigureResponse {
+  return {
+    period,
+    periodEnd: periodEnd(period),
+    value,
+    source,
+    observedOn: null,
+    sourceUpdatedOn: null,
+    ...dates,
+  };
 }
 
 /** Taux directeur américain de septembre 2026, sauf ce qui est précisé. */
@@ -877,8 +897,8 @@ export function fakeMacroIndicator(
     currency: ZONE_CURRENCIES[zone],
     kind,
     frequency: "M",
-    latest: { period: "2026-09", periodEnd: "2026-09-30", value: 0.03875 },
-    previous: { period: "2026-08", periodEnd: "2026-08-31", value: 0.03625 },
+    latest: figure("2026-09", 0.03875, "BIS_STATISTICS"),
+    previous: figure("2026-08", 0.03625, "BIS_STATISTICS"),
     change: 0.0025,
     source: "BIS_STATISTICS",
     ...overrides,
@@ -920,12 +940,8 @@ export const FAKE_MACRO_INDICATORS: MacroIndicatorResponse[] = MACRO_ROWS.map(
   ([zone, kind, period, percent, previousPeriod, previousPercent, source]) =>
     fakeMacroIndicator(zone, kind, {
       frequency: period.includes("-Q") ? "Q" : "M",
-      latest: { period, periodEnd: periodEnd(period), value: rateFromPercent(percent) },
-      previous: {
-        period: previousPeriod,
-        periodEnd: periodEnd(previousPeriod),
-        value: rateFromPercent(previousPercent),
-      },
+      latest: figure(period, rateFromPercent(percent), source),
+      previous: figure(previousPeriod, rateFromPercent(previousPercent), source),
       change: rateFromPercent(percent - previousPercent),
       source,
     }),
@@ -961,6 +977,39 @@ export const FAKE_MACRO_RESPONSE: MacroIndicatorsResponse = {
   indicators: FAKE_MACRO_INDICATORS,
   sources: MACRO_SOURCES,
 };
+
+/** Zone Tunisie (migration 0022) : taux de la BCT du mois en cours, inflation de l'INS. */
+export const FAKE_TUNISIA_INDICATORS: MacroIndicatorResponse[] = [
+  fakeMacroIndicator("TN", "POLICY_RATE", {
+    latest: figure("2026-10", 0.07, "BCT_INDICATORS", { observedOn: "2026-10-28" }),
+    previous: figure("2026-09", 0.07, "BCT_INDICATORS"),
+    change: 0,
+    source: "BCT_INDICATORS",
+  }),
+  fakeMacroIndicator("TN", "INFLATION", {
+    latest: figure("2026-09", 0.056, "INS_TUNISIA", { sourceUpdatedOn: "2026-10-05" }),
+    previous: figure("2026-08", 0.054, "INS_TUNISIA", { sourceUpdatedOn: "2026-10-05" }),
+    change: 0.002,
+    source: "INS_TUNISIA",
+  }),
+];
+
+export const TUNISIA_SOURCES: DataSourceResponse[] = [
+  {
+    code: "BCT_INDICATORS",
+    name: "Banque centrale de Tunisie : taux d'intérêt directeur",
+    url: "https://www.bct.gov.tn/bct/siteprod/index.jsp",
+    licence: "Conditions d'utilisation de la BCT : usage exclusivement personnel",
+    retrievedAt: "2026-10-29T09:38:44Z",
+  },
+  {
+    code: "INS_TUNISIA",
+    name: "Institut National de la Statistique (Tunisie) : inflation sur un an",
+    url: "https://www.ins.tn/statistiques/90",
+    licence: "Licence ouverte de l'INS",
+    retrievedAt: "2026-10-29T09:39:13Z",
+  },
+];
 
 const SEC_SOURCE: DataSourceResponse = {
   code: "SEC_EDGAR",
@@ -1126,8 +1175,20 @@ export const FAKE_US_BOND_FUNDAMENTALS: BondFundamentalsResponse = {
   })),
 };
 
-/** Deux des facteurs du pétrole WTI (migration 0008). */
+/** Deux des facteurs du pétrole WTI (migration 0008), et les stocks de l'EIA (migration 0022). */
 export const FAKE_OIL_FUNDAMENTALS: CommodityFundamentalsResponse = {
+  reports: [
+    {
+      report: "US_COMMERCIAL_CRUDE_STOCKS",
+      periodEnd: "2026-10-23",
+      value: "410.625",
+      unit: "MILLION_BARRELS",
+      previousPeriodEnd: "2026-10-16",
+      previousValue: "412.517",
+      source: "EIA_WPSR",
+      retrievedAt: "2026-10-29T09:33:09Z",
+    },
+  ],
   factors: [
     {
       side: "SUPPLY",

@@ -1,6 +1,6 @@
 # ADR-014 — Données officielles : courbes de taux du jour et obligations calculées sur elles (étape 3)
 
-- **Statut :** accepté le 29/10/2026 (demande de l'utilisateur, feuille de route vers la Phase 5, étape 3 ; choix des sources et des règles en autonomie). Complété tranche par tranche (3a : courbes de taux ; 3b : comptes des sociétés).
+- **Statut :** accepté le 29/10/2026 (demande de l'utilisateur, feuille de route vers la Phase 5, étape 3 ; choix des sources et des règles en autonomie). Complété tranche par tranche (3a : courbes de taux ; 3b : comptes des sociétés ; 3c : macroéconomie et matières premières).
 - **Exigences :** UI-06, ANA-02, OBJ-03, NFR-10 ; règle d'or 6 (honnêteté des données) ; CLAUDE.md §5 (`MarketDataProvider`, repli), §9 (exactitude).
 - **Documents liés :** [ADR-007](ADR-007-marches-et-donnees.md) D9 (courbes Nelson-Siegel, τ commun), D15 (import de l'historique) ; [ADR-010](ADR-010-sources-temps-reel.md) (fournisseurs, affichage de chaque cotation) ; migration `services/market-engine/alembic/versions/0019_courbes_officielles.py` ; fiches F-MKT-04 et F-MKT-06 de `docs/formules.md`.
 
@@ -86,6 +86,27 @@ Règles :
   - ce relevé de recherche a été fait **sans adresse de contact** : la SEC l'a servi (une vingtaine de requêtes), mais sa règle en demande une ; les relevés suivants passent par `SEC_CONTACT_EMAIL` ;
   - un chiffre déjà importé n'est pas écrasé, et la date de récupération d'une source n'est jamais reculée.
 
+### D5 — Macroéconomie et matières premières : ce qui est relevé chaque heure, et ce qui est écarté (3c)
+
+| Besoin | Source retenue | Pourquoi | Écarté |
+|---|---|---|---|
+| Taux directeur américain | **Fed de New York** : EFFR et fourchette cible, chaque jour ouvré (API JSON, sans clé) | source primaire, quotidienne ; mention obligatoire de ses conditions affichée avec la source | **FRED** : refuse l'agent de Floorlight, API avec compte, conditions qui interdisent de rediffuser le contenu mis en cache |
+| Zone Tunisie : taux directeur | **BCT**, page d'accueil (taux du jour) ; fins de mois 2025-2026 depuis son tableau statistique (instantané) | seule source officielle | — (même réserve de licence que ses cours de change, D2 d'ADR-010) |
+| Zone Tunisie : inflation | **INS**, page de l'indice des prix (glissement annuel, ligne « Ensemble ») | producteur officiel, licence ouverte | IPC SDMX de la BCT : même donnée, mais sous les conditions restrictives du site de la BCT |
+| Zone Tunisie : croissance du PIB, chômage | **Banque mondiale** (WDI ; chômage : estimation modélisée de l'OIT), annuels | CC BY 4.0, sans clé | INS trimestriel : pages sans format exploitable vérifié |
+| Pétrole : stocks | **EIA**, Weekly Petroleum Status Report, table 1 (stocks commerciaux de brut des États-Unis) | domaine public, chaque semaine | **prix au comptant de l'EIA** : ils viennent de Refinitiv (LSEG), licence de rediffusion non vérifiée ; **Pink Sheet de la Banque mondiale** : sources tierces (Bloomberg, S&P…), licence propre non vérifiée |
+
+Règles :
+
+- **Un mois en cours n'est pas un mois clos.**
+  - Le taux lu chaque jour (Fed, BCT) donne le chiffre du mois en cours, avec le jour de sa lecture : « oct. 2026, mois en cours, au 27/10/2026 ».
+  - Pour la Fed, le chiffre est le milieu de la fourchette, comme la série de la BRI (F-MAC-01).
+  - Un import de la BRI ne retire que ses propres chiffres. Le mois en cours relevé à la Fed reste donc affiché, et un mois clos publié par la BRI le remplace (erreur trouvée par les tests : l'import effaçait toute la série).
+- **Date de mise à jour de la source.** La licence de l'INS demande de citer la date de dernière mise à jour. Elle est enregistrée avec chaque chiffre (`source_updated_on`) et affichée sous le tableau, comme celle de la Banque mondiale.
+- **Rapport hebdomadaire.** Les stocks de l'EIA s'affichent sur les fiches du WTI et du Brent : valeur, variation sur la semaine, semaine close, jour et heure de publication (le mercredi à 10:30, heure de New York) et heure du relevé.
+- **Collecte.** Le processus `official-data` lit ces sources chaque heure, une question par source (deux pour la Banque mondiale). Une page qui a changé ne donne aucun chiffre plutôt qu'un chiffre faux. Une source en panne laisse les autres et ses chiffres déjà connus.
+- **Instantané** (migration `0022`, relevé le 29/10/2026) : la plateforme montre ces chiffres dès son installation.
+
 ## Conséquences
 
 - Migration `0019` :
@@ -112,3 +133,8 @@ Règles :
   - `fundamentals_sources.py` (formulaires 10-K et 20-F, 16 sociétés de plus, `ACCOUNTS_NOT_AVAILABLE`) ;
   - fiche : `accountsUnavailableReason` et `isNewerReportExpected` ;
   - tests : `test_fundamentals_sources.py` (20-F de Toyota, dette d'Apple calculée à la main, dividende d'ASML non deviné, LVMH), `test_history_download.py` (sans adresse, aucune requête à la SEC ; avec, l'adresse ne part que vers elle), `test_fundamentals_integration.py` (Infosys converti en roupies, Siemens et sa raison, import identique à l'instantané), `InstrumentFundamentalsCard.test.tsx`, parcours réel `e2e/markets.spec.ts` (Toyota, Siemens).
+- 3c :
+  - migration `0022` : zone `TN`, colonnes `observed_on` et `source_updated_on`, table `official_reports`, 5 sources ;
+  - `official_macro_sources.py` et `official_indicator_collector.py`, branchés sur le processus `official-data` ;
+  - API : chaque chiffre macroéconomique porte sa source et ses dates ; fiche des matières premières : `reports` ;
+  - tests : `test_official_indicators.py` (lecture des 5 sources sur des extraits fidèles, page inattendue, collecte et panne d'une source), `test_macro_integration.py` (Tunisie, Fed du mois en cours, import qui garde le mois en cours), `test_fundamentals_integration.py` (USD/TND comparés aux deux zones, USD/INR non suivie, stocks de l'EIA sur le WTI), `MacroIndicatorsCard.test.tsx`, `InstrumentFundamentalsCard.test.tsx`, parcours réel `e2e/markets.spec.ts`.

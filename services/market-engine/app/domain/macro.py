@@ -9,7 +9,12 @@ Quatre indicateurs, des taux :
 Comme tous les taux du code, ils sont décimaux (0.03875) ; les sources les publient en pourcentage
 (3,875 %) et l'interface les affiche ainsi (docs/formules.md, conventions).
 
-Les cinq zones sont celles des paires de devises du catalogue (EUR, USD, GBP, JPY, CHF).
+Les six zones sont celles des paires de devises du catalogue (EUR, USD, GBP, JPY, CHF, TND).
+
+Un taux directeur relevé chaque jour (Fed de New York, Banque centrale de Tunisie, étape 3)
+complète le mois en cours : sa période est le mois, `observed_on` le jour du dernier chiffre
+connu. `source_updated_on` est la date de mise à jour annoncée par la source, quand sa licence
+demande de l'afficher (Institut National de la Statistique).
 """
 
 import calendar
@@ -30,6 +35,7 @@ class Zone(StrEnum):
     UNITED_KINGDOM = "GB"
     JAPAN = "JP"
     SWITZERLAND = "CH"
+    TUNISIA = "TN"
 
 
 ZONE_CURRENCY = {
@@ -38,6 +44,7 @@ ZONE_CURRENCY = {
     Zone.UNITED_KINGDOM: "GBP",
     Zone.JAPAN: "JPY",
     Zone.SWITZERLAND: "CHF",
+    Zone.TUNISIA: "TND",
 }
 
 
@@ -66,6 +73,10 @@ class MacroObservation:
     period: str
     value: float
     source: str
+    # Mois en cours lu chaque jour : le jour du dernier chiffre connu
+    observed_on: date | None = None
+    # Date de mise à jour annoncée par la source (licence de l'INS : à citer)
+    source_updated_on: date | None = None
 
     @property
     def period_end(self) -> date:

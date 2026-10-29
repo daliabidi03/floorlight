@@ -118,14 +118,20 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await page.goto("/markets/KO");
     await expect(page.getByText(/Source : exchange_calendars .*calendrier XNYS/)).toBeVisible();
 
-    // Une paire avec le dinar : la zone non suivie est dite, aucun écart inventé
+    // Une paire avec le dinar : la zone Tunisie est suivie (BCT, INS ; étape 3, ADR-014 D5)
     await page.goto("/markets/USDTND");
     await expect(
-      page.getByText(
-        "Floorlight ne suit pas encore le taux directeur ni l'inflation de cette zone : TND.",
-      ),
+      page.getByRole("columnheader", { name: "Tunisie (TND)", exact: true }),
     ).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("fiche-usdtnd.png"), fullPage: true });
+
+    // Une zone que Floorlight ne suit pas : dit, aucun écart inventé
+    await page.goto("/markets/USDINR");
+    await expect(
+      page.getByText(
+        "Floorlight ne suit pas encore le taux directeur ni l'inflation de cette zone : INR.",
+      ),
+    ).toBeVisible();
     expect(consoleProblems).toEqual([]);
   });
 
@@ -202,8 +208,8 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await page.goto("/markets");
     const card = page.getByRole("region", { name: "Indicateurs macroéconomiques" });
     const table = card.getByRole("table", { name: "Derniers chiffres macroéconomiques par zone" });
-    // UI-06 : taux directeurs, inflation, chômage et PIB des 5 zones des devises cotées
-    for (const zone of ["États-Unis", "Zone euro", "Royaume-Uni", "Japon", "Suisse"]) {
+    // UI-06 : taux directeurs, inflation, chômage et PIB des 6 zones des devises cotées
+    for (const zone of ["États-Unis", "Zone euro", "Royaume-Uni", "Japon", "Suisse", "Tunisie"]) {
       const row = table
         .getByRole("row")
         .filter({ has: page.getByRole("rowheader", { name: zone }) });
@@ -212,13 +218,21 @@ test.describe("marchés sur la plateforme démarrée", () => {
     }
     await expect(card.getByText("Statistique officielle")).toBeVisible();
     // Ligne « À retenir » calculée à partir des taux directeurs du dernier mois publié
-    await expect(card.getByText(/^À retenir : En \p{L}+ \d{4}, .*taux directeur/u)).toBeVisible();
+    // Un mois en cours, lu chaque jour (Fed, BCT), est daté : « En octobre 2026 (au 28/10/2026) »
+    await expect(
+      card.getByText(
+        /^À retenir : En \p{L}+ \d{4}( \(au \d{2}\/\d{2}\/\d{4}\))?, .*taux directeur/u,
+      ),
+    ).toBeVisible();
     // Source et date de mise à jour de chaque chiffre
     const sources = card.getByRole("list", { name: "Sources des données" });
     await expect(sources).toContainText("Banque des règlements internationaux");
     await expect(sources).toContainText("OCDE");
     await expect(sources).toContainText("Banque centrale européenne");
+    await expect(sources).toContainText("Federal Reserve Bank of New York");
+    await expect(sources).toContainText("Institut National de la Statistique");
     await expect(sources).toContainText(/récupéré le \d{2}\/\d{2}\/\d{4}/);
+    await expect(card.getByText(/^Mises à jour annoncées par les sources : /)).toBeVisible();
     await card.getByRole("button", { name: "C'est quoi : Inflation sur un an ?" }).click();
     await expect(page.getByText(/Hausse des prix à la consommation/)).toBeVisible();
     await page.keyboard.press("Escape");
@@ -310,6 +324,10 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(factors.getByRole("listitem")).toHaveCount(4);
     await expect(factors).toContainText("EIA, Weekly Petroleum Status Report");
     await expect(card.getByText("Contenu pédagogique", { exact: true })).toBeVisible();
+    // Le dernier chiffre officiel de l'EIA (étape 3) : stocks de brut de la semaine
+    await expect(
+      card.getByRole("region", { name: /^Dernier chiffre officiel : Stocks commerciaux/ }),
+    ).toContainText(/\d+,\d\smillions de barils/);
     const withFactors = await analyzeAccessibility(page);
     expect(withFactors.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
       [],

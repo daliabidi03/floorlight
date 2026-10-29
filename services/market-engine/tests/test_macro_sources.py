@@ -20,6 +20,11 @@ from app.services.macro_sources import (
 FIXTURES = Path(__file__).parent / "fixtures" / "macro"
 
 
+# Les cinq zones des fichiers téléchargés ; la Tunisie vient de la BCT, de l'INS et de la Banque
+# mondiale, relevées chaque heure (ADR-014 D5)
+BIS_ZONES = set(Zone) - {Zone.TUNISIA}
+
+
 def read(name: str) -> str:
     return (FIXTURES / name).read_text()
 
@@ -32,7 +37,7 @@ def latest(observations: list[MacroObservation], zone: Zone) -> MacroObservation
 def test_bis_policy_rates_cover_the_five_currency_zones_as_decimal_rates() -> None:
     rates = parse_bis(read("bis-policy-rates.csv"), MacroIndicatorKind.POLICY_RATE)
 
-    assert {rate.zone for rate in rates} == set(Zone)
+    assert {rate.zone for rate in rates} == BIS_ZONES
     # La zone euro est notée « XM » par la BRI
     assert latest(rates, Zone.EUROZONE) == MacroObservation(
         Zone.EUROZONE,
@@ -129,8 +134,8 @@ def test_an_unknown_area_is_ignored() -> None:
 
 # La BRI couvre les cinq zones ; l'OCDE, les quatre pays ; la BCE, la zone euro.
 EXPECTED_ZONES = {
-    BIS_SOURCE: set(Zone),
-    OECD_SOURCE: set(Zone) - {Zone.EUROZONE},
+    BIS_SOURCE: BIS_ZONES,
+    OECD_SOURCE: BIS_ZONES - {Zone.EUROZONE},
     ECB_SOURCE: {Zone.EUROZONE},
 }
 

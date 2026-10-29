@@ -50,6 +50,7 @@ from app.services.fundamentals_sources import ACCOUNTS_NOT_AVAILABLE
 from app.services.macro_repository import MacroRepository
 from app.services.macro_service import FIGURES_PER_INDICATOR
 from app.services.official_curve_repository import OfficialCurveRepository
+from app.services.official_report_repository import OfficialReport, OfficialReportRepository
 from app.services.quote_channels import latest_quote_key
 from app.services.reference_repository import ReferenceRepository
 
@@ -62,7 +63,13 @@ GROWTH_METRICS = (
     Metric.DIVIDEND_PER_SHARE,
 )
 ZONE_OF_CURRENCY = {"USD": Zone.US, "EUR": Zone.EUROZONE, "GBP": Zone.UNITED_KINGDOM}
-ZONE_OF_CURRENCY |= {"JPY": Zone.JAPAN, "CHF": Zone.SWITZERLAND}
+ZONE_OF_CURRENCY |= {"JPY": Zone.JAPAN, "CHF": Zone.SWITZERLAND, "TND": Zone.TUNISIA}
+# Rapports officiels cités sur la fiche d'une matière première (ADR-014 D5) : les stocks de brut
+# des États-Unis pèsent sur le WTI et, par l'arbitrage entre les deux, sur le Brent
+COMMODITY_REPORTS = {
+    "CL": ("US_COMMERCIAL_CRUDE_STOCKS",),
+    "BZ": ("US_COMMERCIAL_CRUDE_STOCKS",),
+}
 RATINGS_SOURCE = "CREDIT_RATINGS"
 EDITORIAL_SOURCE = "FLOORLIGHT_EDITORIAL"
 # Un rapport annuel est déposé au plus 4 mois après la clôture (20-F ; ESEF ; 10-K : 60 à 90
@@ -194,6 +201,7 @@ class FundamentalsSheet:
     currency: CurrencySheet | None = None
     bond: BondSheet | None = None
     commodity_factors: list[CommodityFactor] | None = None
+    commodity_reports: list[OfficialReport] | None = None
     # Action sans comptes : pourquoi aucune source structurée, gratuite et vérifiée n'en publie
     accounts_unavailable_reason: str | None = None
 
@@ -209,8 +217,10 @@ class FundamentalsService:
         references: ReferenceRepository,
         market_time: Callable[[], datetime],
         official_curves: OfficialCurveRepository,
+        reports: OfficialReportRepository,
     ) -> None:
         self.official_curves = official_curves
+        self.reports = reports
         self.catalogue = catalogue
         self.fundamentals = fundamentals
         self.macro = macro
@@ -257,9 +267,17 @@ class FundamentalsService:
                 cited.add(bond.official_curve.source.code)
             return FundamentalsSheet(instrument, self.sources.find_all(cited), bond=bond)
         factors = self.references.factors_of(instrument.symbol)
-        cited = {EDITORIAL_SOURCE} if factors else set()
+        reports = [
+            report
+            for code in COMMODITY_REPORTS.get(instrument.symbol, ())
+            if (report := self.reports.latest(code)) is not None
+        ]
+        cited = ({EDITORIAL_SOURCE} if factors else set()) | {report.source for report in reports}
         return FundamentalsSheet(
-            instrument, self.sources.find_all(cited), commodity_factors=factors
+            instrument,
+            self.sources.find_all(cited),
+            commodity_factors=factors,
+            commodity_reports=reports,
         )
 
     def _bond(self, instrument: Instrument) -> BondSheet:

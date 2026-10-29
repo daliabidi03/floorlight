@@ -23,5 +23,9 @@ class MacroService:
 
     def overview(self) -> MacroOverview:
         readings = latest_readings(self.macro.latest(FIGURES_PER_INDICATOR))
-        cited = {reading.latest.source for reading in readings}
+        # Le chiffre précédent peut venir d'une autre source (mois clos de la BRI, mois en cours
+        # de la Fed de New York) : les deux sont citées
+        cited = {reading.latest.source for reading in readings} | {
+            reading.previous.source for reading in readings if reading.previous is not None
+        }
         return MacroOverview(readings, self.sources.find_all(cited))

@@ -13,7 +13,7 @@ class MacroRepository:
         """Les `per_indicator` derniers chiffres de chaque zone et indicateur."""
         query = text(
             """
-            SELECT zone, kind, frequency, period, value, source
+            SELECT zone, kind, frequency, period, value, source, observed_on, source_updated_on
             FROM (
                 SELECT *, row_number() OVER (
                     PARTITION BY zone, kind ORDER BY period_end DESC
@@ -32,7 +32,7 @@ class MacroRepository:
         """Le dernier chiffre d'un indicateur d'une zone ; aucun s'il n'a jamais été publié."""
         query = text(
             """
-            SELECT zone, kind, frequency, period, value, source
+            SELECT zone, kind, frequency, period, value, source, observed_on, source_updated_on
             FROM macro_indicators
             WHERE zone = :zone AND kind = :kind
             ORDER BY period_end DESC
@@ -47,38 +47,81 @@ class MacroRepository:
             )
         return None if row is None else _to_observation(row)
 
-    def replace(self, observations: list[MacroObservation]) -> None:
-        """Remplace, dans une seule transaction, les séries des zones et indicateurs reçus."""
-        series = sorted({(o.zone.value, o.kind.value) for o in observations})
+    def upsert(self, observations: list[MacroObservation]) -> None:
+        """Ajoute ou met à jour des chiffres relevés chaque heure (processus `official-data`) :
+        le mois en cours d'un taux lu chaque jour change de valeur et de jour d'observation."""
+        if not observations:
+            return
         with self.engine.begin() as connection:
-            for zone, kind in series:
+            connection.execute(
+                text(
+                    """
+                    INSERT INTO macro_indicators (zone, kind, frequency, period, period_end, value,
+                        source, observed_on, source_updated_on)
+                    VALUES (:zone, :kind, :frequency, :period, :period_end, :value, :source,
+                        :observed_on, :source_updated_on)
+                    ON CONFLICT (zone, kind, period) DO UPDATE SET
+                        frequency = EXCLUDED.frequency,
+                        period_end = EXCLUDED.period_end,
+                        value = EXCLUDED.value,
+                        source = EXCLUDED.source,
+                        observed_on = EXCLUDED.observed_on,
+                        source_updated_on = EXCLUDED.source_updated_on
+                    """
+                ),
+                [_to_row(o) for o in observations],
+            )
+
+    def replace(self, observations: list[MacroObservation]) -> None:
+        """Remplace, dans une seule transaction, les séries reçues d'une source (import).
+
+        Seuls les chiffres de cette source sont retirés : le mois en cours relevé chaque jour par
+        une autre (Fed de New York) reste en place. Un mois clos qu'elle publie aussi prend la
+        place du chiffre relevé en cours de mois."""
+        series = sorted({(o.zone.value, o.kind.value, o.source) for o in observations})
+        with self.engine.begin() as connection:
+            for zone, kind, source in series:
                 connection.execute(
-                    text("DELETE FROM macro_indicators WHERE zone = :zone AND kind = :kind"),
-                    {"zone": zone, "kind": kind},
+                    text(
+                        "DELETE FROM macro_indicators "
+                        "WHERE zone = :zone AND kind = :kind AND source = :source"
+                    ),
+                    {"zone": zone, "kind": kind, "source": source},
                 )
             if not observations:
                 return
             connection.execute(
                 text(
                     """
-                    INSERT INTO macro_indicators
-                        (zone, kind, frequency, period, period_end, value, source)
-                    VALUES (:zone, :kind, :frequency, :period, :period_end, :value, :source)
+                    INSERT INTO macro_indicators (zone, kind, frequency, period, period_end, value,
+                        source, observed_on, source_updated_on)
+                    VALUES (:zone, :kind, :frequency, :period, :period_end, :value, :source,
+                        :observed_on, :source_updated_on)
+                    ON CONFLICT (zone, kind, period) DO UPDATE SET
+                        frequency = EXCLUDED.frequency,
+                        period_end = EXCLUDED.period_end,
+                        value = EXCLUDED.value,
+                        source = EXCLUDED.source,
+                        observed_on = EXCLUDED.observed_on,
+                        source_updated_on = EXCLUDED.source_updated_on
                     """
                 ),
-                [
-                    {
-                        "zone": o.zone.value,
-                        "kind": o.kind.value,
-                        "frequency": o.frequency.value,
-                        "period": o.period,
-                        "period_end": o.period_end,
-                        "value": round(o.value, RATE_DECIMALS),
-                        "source": o.source,
-                    }
-                    for o in observations
-                ],
+                [_to_row(o) for o in observations],
             )
+
+
+def _to_row(observation: MacroObservation) -> dict[str, object]:
+    return {
+        "zone": observation.zone.value,
+        "kind": observation.kind.value,
+        "frequency": observation.frequency.value,
+        "period": observation.period,
+        "period_end": observation.period_end,
+        "value": round(observation.value, RATE_DECIMALS),
+        "source": observation.source,
+        "observed_on": observation.observed_on,
+        "source_updated_on": observation.source_updated_on,
+    }
 
 
 def _to_observation(row: RowMapping) -> MacroObservation:
@@ -89,4 +132,6 @@ def _to_observation(row: RowMapping) -> MacroObservation:
         row["period"],
         float(row["value"]),
         row["source"],
+        observed_on=row["observed_on"],
+        source_updated_on=row["source_updated_on"],
     )

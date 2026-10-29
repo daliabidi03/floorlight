@@ -10,7 +10,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { useMacroIndicators } from "../hooks/useMacroIndicators";
-import { MACRO_INDICATORS, macroTakeaway, ZONE_LABELS } from "../utils/macro";
+import { MACRO_INDICATORS, macroTakeaway, sourceUpdates, ZONE_LABELS } from "../utils/macro";
 import { MacroIndicatorCell } from "./MacroIndicatorCell";
 import { SourcesLine } from "./SourcesLine";
 
@@ -30,6 +30,10 @@ export function MacroIndicatorsCard({
   const timezone = usePreferencesStore((state) => state.timezone);
   const zones = [...new Set(macro.indicators.map((indicator) => indicator.zone))];
   const takeaway = macroTakeaway(macro.indicators);
+  const updates = sourceUpdates(
+    macro.indicators,
+    Object.fromEntries(macro.sources.map((source) => [source.code, source.name])),
+  );
 
   function indicatorOf(zone: Zone, kind: MacroIndicatorKind) {
     return macro.indicators.find((item) => item.zone === zone && item.kind === kind);
@@ -38,7 +42,7 @@ export function MacroIndicatorsCard({
   return (
     <Card
       title={title}
-      description="Derniers chiffres publiés pour les zones des devises cotées, en pourcentage. Ils sont publiés une fois par mois ou par trimestre : ce ne sont pas des cotations en direct."
+      description="Derniers chiffres publiés pour les zones des devises cotées, en pourcentage. Les taux directeurs de la Fed et de la BCT sont relevés chaque jour ; les autres chiffres sont publiés une fois par mois, par trimestre ou par an : ce ne sont pas des cotations en direct."
       actions={<DataBadge kind="official" />}
     >
       {macro.isLoading && macro.error === null && (
@@ -115,6 +119,11 @@ export function MacroIndicatorsCard({
             </table>
           </div>
           {takeaway !== null && <TakeawayLine>{takeaway}</TakeawayLine>}
+          {updates.length > 0 && (
+            <p className="text-xs text-text-muted">
+              Mises à jour annoncées par les sources : {updates.join(" ; ")}.
+            </p>
+          )}
           <SourcesLine sources={macro.sources} timezone={timezone} />
         </>
       )}

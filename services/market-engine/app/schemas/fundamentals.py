@@ -172,8 +172,26 @@ class CommodityFactorResponse(CamelModel):
     reference_url: str
 
 
+class OfficialReportResponse(CamelModel):
+    report: str = Field(
+        description="Rapport officiel : US_COMMERCIAL_CRUDE_STOCKS (stocks commerciaux de brut des "
+        "États-Unis, hors réserve stratégique, EIA)",
+        examples=["US_COMMERCIAL_CRUDE_STOCKS"],
+    )
+    period_end: date = Field(description="Fin de la période publiée (semaine)")
+    value: Decimal = Field(examples=["410.625"])
+    unit: str = Field(description="MILLION_BARRELS : millions de barils")
+    previous_period_end: date | None
+    previous_value: Decimal | None
+    source: str = Field(examples=["EIA_WPSR"])
+    retrieved_at: datetime = Field(description="Heure du relevé par Floorlight")
+
+
 class CommodityFundamentalsResponse(CamelModel):
     factors: list[CommodityFactorResponse]
+    reports: list[OfficialReportResponse] = Field(
+        description="Derniers chiffres des rapports officiels qui font bouger son prix"
+    )
 
 
 class FundamentalsResponse(CamelModel):
@@ -209,9 +227,22 @@ def to_fundamentals_response(sheet: FundamentalsSheet) -> FundamentalsResponse:
         bond=None if sheet.bond is None else _to_bond(sheet.bond),
         commodity=(
             None
-            if not sheet.commodity_factors
+            if not sheet.commodity_factors and not sheet.commodity_reports
             else CommodityFundamentalsResponse(
-                factors=[_to_factor(factor) for factor in sheet.commodity_factors]
+                factors=[_to_factor(factor) for factor in sheet.commodity_factors or []],
+                reports=[
+                    OfficialReportResponse(
+                        report=report.report,
+                        period_end=report.period_end,
+                        value=report.value,
+                        unit=report.unit,
+                        previous_period_end=report.previous_period_end,
+                        previous_value=report.previous_value,
+                        source=report.source,
+                        retrieved_at=report.retrieved_at,
+                    )
+                    for report in sheet.commodity_reports or []
+                ],
             )
         ),
         sources=[to_source_response(source) for source in sheet.sources],

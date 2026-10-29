@@ -303,5 +303,14 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
       "https://www.eia.gov/petroleum/supply/weekly/",
     );
     expect(within(card).getByText("Contenu pédagogique")).toBeInTheDocument();
+    // Dernier chiffre officiel de l'EIA (étape 3) : 410,625 - 412,517 = -1,892 millions de barils
+    const stocks = within(card).getByRole("region", {
+      name: /Dernier chiffre officiel : Stocks commerciaux de pétrole brut/,
+    });
+    expect(normalizeSpaces(stocks.textContent)).toContain("410,6 millions de barils");
+    expect(normalizeSpaces(stocks.textContent)).toContain(
+      "-1,9 million de barils sur la semaine (412,5 au 16/10/2026)",
+    );
+    expect(normalizeSpaces(stocks.textContent)).toContain("Semaine close le 23/10/2026");
   });
 });
