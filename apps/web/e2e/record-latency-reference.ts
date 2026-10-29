@@ -9,7 +9,15 @@
  * calcul plus riche), jamais pour faire passer un contrôle en échec (règle d'or 12).
  */
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  closeSync,
+  mkdtempSync,
+  openSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -103,13 +111,17 @@ try {
   const measures = artifacts.map((artifact) => {
     const archive = join(folder, `${String(artifact.id)}.zip`);
     const content = join(folder, String(artifact.id));
-    writeFileSync(
-      archive,
-      execFileSync("gh", [
-        "api",
-        `repos/${REPOSITORY}/actions/artifacts/${String(artifact.id)}/zip`,
-      ]),
-    );
+    // Écrite directement dans le fichier : l'archive (traces, captures) dépasse la mémoire tampon
+    const output = openSync(archive, "w");
+    try {
+      execFileSync(
+        "gh",
+        ["api", `repos/${REPOSITORY}/actions/artifacts/${String(artifact.id)}/zip`],
+        { stdio: ["ignore", output, "inherit"] },
+      );
+    } finally {
+      closeSync(output);
+    }
     execFileSync("unzip", ["-q", archive, "-d", content]);
     return measuredLatency(join(content, "apps", "web", "playwright-report", "data"));
   });

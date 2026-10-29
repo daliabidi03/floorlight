@@ -143,7 +143,11 @@ Aucun parcours relancé dans les deux tentatives (67 parcours réels chacune). �
 
 **Correction** : trois tours d'échauffement, non comptés, avant les 40 mesures (`WARM_UP_ROUNDS`, noté `warmUpRounds` dans le relevé). C'est la méthode de tout banc de mesure : un démarrage à froid arrive une fois par déploiement, ce n'est pas le temps de réponse établi que vise NFR-01. Le seuil de 300 ms, le budget de 30 %, le plancher de 40 ms, le nombre de mesures et la relance ne changent pas.
 
-**Référence renouvelée** avec cette méthode : c'est un changement voulu de la mesure, admis par le §4 ter. Les anciennes valeurs comprenaient la mise en route ; les nouvelles, plus basses, rendent le budget **plus strict**, pas plus lâche.
+**Référence renouvelée** avec cette méthode : c'est un changement voulu de la mesure, admis par le §4 ter (exécution 40864139398, commit `1c6cf16`, deux tentatives, aucun parcours relancé ; `task perf:reference`).
+
+- Résultat : 95e centile global 120 ms au lieu de 125 ; 14 lectures sur 20 plus basses (rapport de risque 169 au lieu de 209 ms, ordres 68 au lieu de 102 ms) ; 6 plus hautes, de 5 à 25 ms (`/api/v1/me` 107 au lieu de 82 ms).
+- Le budget n'est donc **pas** plus strict partout : d'une exécution à l'autre, le 95e centile d'une même lecture varie encore jusqu'à une trentaine de millisecondes, ce que le plancher de 40 ms couvre. L'échauffement retire la cause qui faisait échouer le contrôle (la mise en route mesurée), pas ce bruit-là.
+- Le script de relevé écrit maintenant l'archive téléchargée directement dans un fichier : avec les traces et les captures, elle dépassait la mémoire tampon de 64 Mo.
 
 **Écarté** : relever la référence avec l'ancienne méthode (elle garderait le hasard de la mise en route) ; lancer ce parcours en dernier (il dépendrait de l'ordre des fichiers, et les autres parcours laissent des données et des tâches de fond) ; un plancher plus haut (ce serait affaiblir le contrôle, règle d'or 12).
 

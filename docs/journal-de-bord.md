@@ -47,7 +47,7 @@ Plan en quatre tranches : 2a système de mouvement ; 2b « La planète des march
 
 - **Constat** : la CI de `ac7bd7e` est verte, mais **le parcours de latence n'est passé qu'à sa relance automatique** : premier essai, `/api/v1/me/preferences` à 136 ms pour un budget de 107 ms, alors que le commit ne touchait que l'interface.
 - **Cause, lue dans la trace du premier essai** : le parcours est le premier lancé sur la plateforme qui vient de démarrer ; ses deux premiers tours mesuraient la mise en route des JVM (toutes les lectures entre 113 et 313 ms), et deux des trois mesures les plus lentes de cette lecture en venaient. La machine n'était pas plus lente (médianes identiques à celles de la référence).
-- **Correction** : trois tours d'échauffement non comptés ; seuils, budget, plancher et relance inchangés. La référence est renouvelée avec cette méthode, à partir de deux tentatives de la CI : plus basse, elle rend le contrôle plus strict.
+- **Correction** : trois tours d'échauffement non comptés ; seuils, budget, plancher et relance inchangés. Référence renouvelée avec cette méthode (exécution 40864139398, deux tentatives sans relance) : 95e centile global 120 ms au lieu de 125, 14 lectures sur 20 plus basses, 6 plus hautes de 5 à 25 ms. Le contrôle n'est donc pas plus strict partout ; la variation d'une exécution à l'autre reste couverte par le plancher de 40 ms.
 
 ### En cours
 
