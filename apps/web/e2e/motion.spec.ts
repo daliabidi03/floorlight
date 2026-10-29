@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-import { renderingReport, sampleStyle, startRenderingWatch } from "./rendering";
+import {
+  pageLongTasks,
+  renderingReport,
+  sampleStyle,
+  startMainThreadTrace,
+  startRenderingWatch,
+  stopMainThreadTrace,
+} from "./rendering";
 import { isAgainstRunningStack, mockGlossary } from "./session";
 
 const ANIMATION_WINDOW_MS = 600;
@@ -69,14 +76,17 @@ test.describe("système de mouvement", () => {
     // Le chargement de la page (glossaire des bulles, polices) n'est pas une animation
     await page.waitForLoadState("networkidle");
     await startRenderingWatch(page);
+    const trace = await startMainThreadTrace(page);
 
     await page.getByRole("button", { name: "Rejouer les apparitions" }).click();
     await page.getByRole("button", { name: "Changer la valeur" }).click();
     await page.getByRole("button", { name: "Faire monter" }).click();
     await page.waitForTimeout(ANIMATION_WINDOW_MS);
 
+    const tasks = await stopMainThreadTrace(trace);
     const report = await renderingReport(page);
-    expect(report.longTasks).toEqual([]);
+    // Plus de 50 ms de processeur de la page (ADR-013 D11) ; les durées réelles accompagnent l'échec
+    expect(pageLongTasks(tasks), `durées réelles ${JSON.stringify(report.longTasks)}`).toEqual([]);
     expect(report.layoutShift).toBe(0);
   });
 });

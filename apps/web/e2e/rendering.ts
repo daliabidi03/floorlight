@@ -108,18 +108,22 @@ export const LONG_TASK_MS = 50;
 const MICROSECONDS_PER_MS = 1000;
 
 /**
- * Trace Chromium du fil principal pendant `ms` : chaque tâche avec sa durée réelle (`dur`) et son
- * temps de processeur (`tdur`). Sur une machine chargée, le système peut interrompre une tâche :
- * sa durée réelle s'allonge sans que la page travaille plus ; le temps de processeur, lui, ne
- * compte que le travail de la page. Rend les tâches dont l'une des deux mesures dépasse 50 ms.
+ * Trace Chromium du fil principal : chaque tâche avec sa durée réelle (`dur`) et son temps de
+ * processeur (`tdur`). Sur une machine chargée, le système peut interrompre une tâche : sa durée
+ * réelle s'allonge sans que la page travaille plus (relevé en CI : 52 ms réelles, 16 ms de
+ * processeur). Le temps de processeur, lui, ne compte que le travail de la page (ADR-013 D11).
  */
-export async function traceMainThread(page: Page, ms: number): Promise<MainThreadTask[]> {
+export async function startMainThreadTrace(page: Page): Promise<CDPSession> {
   const session = await page.context().newCDPSession(page);
   await session.send("Tracing.start", {
     categories: "toplevel,disabled-by-default-devtools.timeline",
     transferMode: "ReturnAsStream",
   });
-  await page.waitForTimeout(ms);
+  return session;
+}
+
+/** Arrête la trace : les tâches dont la durée réelle ou le temps de processeur dépasse 50 ms. */
+export async function stopMainThreadTrace(session: CDPSession): Promise<MainThreadTask[]> {
   const events = await stopTrace(session);
   await session.detach();
   const mainThreads = new Set(
@@ -139,6 +143,18 @@ export async function traceMainThread(page: Page, ms: number): Promise<MainThrea
       cpuMs: Math.round((event.tdur ?? 0) / MICROSECONDS_PER_MS),
     }))
     .filter((task) => task.wallMs > LONG_TASK_MS || task.cpuMs > LONG_TASK_MS);
+}
+
+/** Trace du fil principal pendant `ms`, sans rien faire d'autre. */
+export async function traceMainThread(page: Page, ms: number): Promise<MainThreadTask[]> {
+  const session = await startMainThreadTrace(page);
+  await page.waitForTimeout(ms);
+  return stopMainThreadTrace(session);
+}
+
+/** Les tâches longues de la page : plus de 50 ms de processeur sur son fil principal. */
+export function pageLongTasks(tasks: MainThreadTask[]): MainThreadTask[] {
+  return tasks.filter((task) => task.cpuMs > LONG_TASK_MS);
 }
 
 async function stopTrace(session: CDPSession): Promise<TraceEvent[]> {

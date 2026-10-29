@@ -7,6 +7,7 @@ import { marketOrder } from "./orders";
 import {
   loadShift,
   type MainThreadTask,
+  pageLongTasks,
   renderingReport,
   startRenderingWatch,
   traceMainThread,
@@ -92,10 +93,11 @@ async function checkScreens(page: Page, testInfo: TestInfo, screens: Screen[], t
   await testInfo.attach(`rendu-${theme.name}`, { path: file, contentType: "application/json" });
   for (const report of reports) {
     const where = `${report.screen} (${report.theme})`;
-    // La trace accompagne l'échec : durée réelle contre temps de processeur de chaque tâche
+    // Tâche longue = plus de 50 ms de processeur de la page (ADR-013 D11) ; les durées réelles
+    // (API Long Tasks, trace) accompagnent l'échec
     expect(
-      report.longTasks,
-      `tâches longues pendant les animations : ${where} · trace ${JSON.stringify(report.tracedTasks)}`,
+      pageLongTasks(report.tracedTasks),
+      `tâches longues pendant les animations : ${where} · durées réelles ${JSON.stringify(report.longTasks)} · trace ${JSON.stringify(report.tracedTasks)}`,
     ).toEqual([]);
     expect(report.liveShift, `décalage pendant les animations : ${where}`).toBe(0);
     const isPublic = screens.find((screen) => screen.name === report.screen)?.isPublic === true;

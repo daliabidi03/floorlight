@@ -2,7 +2,13 @@ import { expect, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
 import { THEME_VARIANTS, usePreferences } from "./preferences";
-import { renderingReport, startRenderingWatch } from "./rendering";
+import {
+  pageLongTasks,
+  renderingReport,
+  startMainThreadTrace,
+  startRenderingWatch,
+  stopMainThreadTrace,
+} from "./rendering";
 import { INTERFACE_PLACES, isAgainstRunningStack, mockGlossary } from "./session";
 
 /**
@@ -93,6 +99,7 @@ test.describe("la planète des marchés", () => {
     await expect(map).toBeVisible();
     await page.waitForLoadState("networkidle");
     await startRenderingWatch(page);
+    const trace = await startMainThreadTrace(page);
 
     // Le pointeur parcourt la carte : chaque ville survolée se détaille à côté
     const box = await map.boundingBox();
@@ -104,8 +111,10 @@ test.describe("la planète des marchés", () => {
     await planet.getByRole("button", { name: /^Tokyo/ }).focus();
     await page.waitForTimeout(2_500);
 
+    const tasks = await stopMainThreadTrace(trace);
     const report = await renderingReport(page);
-    expect(report.longTasks).toEqual([]);
+    // Plus de 50 ms de processeur de la page (ADR-013 D11) ; les durées réelles accompagnent l'échec
+    expect(pageLongTasks(tasks), `durées réelles ${JSON.stringify(report.longTasks)}`).toEqual([]);
     expect(report.layoutShift).toBe(0);
   });
 });
