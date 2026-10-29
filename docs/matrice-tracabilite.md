@@ -16,8 +16,8 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 41 |
-| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 10 |
+| ✅ fait et testé | 42 |
+| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 9 |
 | ⬜ à faire | 99 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
@@ -39,7 +39,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
 | **OBJ-01** | Créer une expérience interactive et pédagogique pour que les nouveaux utilisateurs apprennent… (via FOR-*, UI-01, CTX-02, EXT-08) | P6 | transverse | voir les exigences liées | — | ⬜ |
-| **OBJ-02** | S'exercer à la négociation d'actifs financiers : actions, obligations, matières premières et… (via TRD-01 à TRD-05) | P4 | transverse | voir les exigences liées | ordres sur les 4 classes d'actifs et 21 places (TRD-01, TRD-02 ✅) ; suivi des positions et historique en cours (TRD-03, TRD-05) | 🟨 |
+| **OBJ-02** | S'exercer à la négociation d'actifs financiers : actions, obligations, matières premières et devises (via TRD-01 à TRD-05) | P4 | transverse | voir les exigences liées | TRD-01 à TRD-05 ✅ ; preuve de fin de phase : parcours réel `e2e/asset-classes.spec.ts` (une action, une obligation, une matière première et une devise achetées dans un même portefeuille, retrouvées dans les positions et la répartition par classe ; capture `fin-de-phase-quatre-classes.png`) | ✅ |
 | **OBJ-03** | Informations en temps réel : cotations, graphiques et actualités (via UI-06, UI-07) | P3 | transverse | voir les exigences liées | cotations en direct ✅ (tranche 2) · graphiques ✅ (tranches 3 et 4, UI-07) · actualités ✅ (tranche 5c, UI-06) · cotations réelles différées ✅ (tranche 6, UI-06) | ✅ |
 | **OBJ-04** | Construire et gérer un portefeuille virtuel (via TRD-04, UI-03) | P4 | transverse | voir les exigences liées | TRD-04 ✅ et UI-03 ✅ : plusieurs portefeuilles en six devises, ordres, positions, conversions tracées, valeur et répartition en temps réel | ✅ |
 | **OBJ-05** | Outils d'analyse technique et fondamentale (via ANA-01, ANA-02) | P5 · P3 | transverse | voir les exigences liées | analyse technique ✅ (tranche 4) · fondamentale ✅ (tranche 5b : actions, obligations, matières premières, devises) | ✅ |

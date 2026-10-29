@@ -5,6 +5,57 @@
 
 ---
 
+## 29/10/2026 — Fin de la Phase 4 : rituel de fin de phase
+
+### Fait
+
+Exigences de la phase relues une à une dans `docs/01` et dans le sujet d'origine (`docs/00` : objectifs l. 28-34, §3.1 l. 47-54, §3.2 « Opérations » et « Gestion du risque » l. 62-73). Le sujet ne demande rien de plus pour cette phase que `docs/01`.
+
+| Exigence | Sujet d'origine | Critère vérifié | Preuve |
+|---|---|---|---|
+| OBJ-02 | « s'exercer à la négociation d'actifs financiers, tels que les actions, obligations, matières premières et devises » | les quatre classes négociées | parcours `asset-classes.spec.ts` (une de chaque classe, positions et répartition), capture `fin-de-phase-quatre-classes.png` |
+| OBJ-04 | « construire et gérer un portefeuille virtuel » | via TRD-04, UI-03 | voir ces lignes |
+| OBJ-06 | « évaluation et gestion des risques avant et après les transactions » | via RSK-01 à RSK-04 | voir ces lignes |
+| UI-02 | « un tableau de bord personnalisé pour chaque utilisateur » | widgets ajoutés, retirés, réordonnés par glisser-déposer ; gardés par utilisateur ; défaut selon le rôle | `DashboardApiIntegrationTest` (6), `DashboardPage.test.tsx` (8), parcours `dashboard.spec.ts` |
+| UI-03 | « un suivi du portefeuille virtuel » | valeur, liquidités, investi, répartition par classe et par devise, en temps réel | `PortfolioApiIntegrationTest`, parcours `portfolios.spec.ts`, `positions.spec.ts`, `asset-classes.spec.ts` |
+| UI-04 | « un affichage des positions ouvertes et fermées » | deux onglets, P&L latent et réalisé, protections, durée de détention | parcours `positions.spec.ts`, `protections.spec.ts` |
+| UI-05 | « un affichage des performances du portefeuille » | courbe, rendements 1J à depuis le début, P&L réalisé et latent, indice de référence | `PerformanceApiIntegrationTest`, `test_portfolio_performance.py`, parcours `risk.spec.ts`, capture `etape-c7b-performance.png` |
+| UI-08 | « un affichage des indicateurs de performance et de risque » | rendement, volatilité, Sharpe, drawdown, VaR, exposition, avec bulle | `RiskApiIntegrationTest`, parcours `risk.spec.ts` |
+| TRD-01 | « passer des ordres d'achat et de vente sur une variété d'actifs » | 4 classes, 21 places, types d'ordres | `OrderApiIntegrationTest`, parcours `trading.spec.ts`, `asset-classes.spec.ts` |
+| TRD-02 | « la simulation de l'exécution des ordres » | fourchette, frais, glissement, séances, exécution partielle, exécution enregistrée | `libs/execution-model`, `OrderApiIntegrationTest`, `PendingOrdersIntegrationTest` |
+| TRD-03 | « le suivi des positions et des transactions » | mis à jour en temps réel, exécutions automatiques comprises | `ProtectionsIntegrationTest`, `TransactionsPage.test.tsx` (relu après une exécution en arrière-plan) |
+| TRD-04 | « la gestion d'un portefeuille virtuel » | capital, liquidités, devise, conversions tracées, plusieurs portefeuilles, réinitialisation | `PortfolioApiIntegrationTest`, parcours `portfolios.spec.ts` |
+| TRD-05 | « la consultation de l'historique des transactions » | filtres, tri, pages, CSV | `ExecutionHistoryIntegrationTest`, parcours `history.spec.ts` (fichier relu) |
+| RSK-01 | « l'évaluation du risque avant chaque transaction » | feu 0-100, VaR et exposition avant → après, 3 raisons, ordre bloqué | `PreTradeEvaluationTest`, `RiskLimitsApiIntegrationTest`, parcours `risk-limits.spec.ts` |
+| RSK-02 | « différents indicateurs … d'une position ou d'un portefeuille » | volatilité, VaR (3 méthodes), ES, bêta, Sharpe, Sortino, drawdown, exposition, HHI, corrélations, duration | `test_risk_integration.py`, `RiskApiIntegrationTest` |
+| RSK-03 | « stop-loss, take-profit, gestion de l'exposition, diversification » | protections automatiques, stop suiveur, limites par actif, classe, devise ; score de diversification | `ProtectionsIntegrationTest`, `RiskLimitsApiIntegrationTest`, `test_diversification.py` |
+| RSK-04 | (« après les transactions », objectifs) | vue avant / après ; alertes par l'évolution du marché | `PostTradeReviewIntegrationTest`, `RiskAlertIntegrationTest` (9), parcours `risk.spec.ts`, `risk-limits.spec.ts` |
+| NFR-01 | (exigence non fonctionnelle) | prix < 1 s ; API p95 < 300 ms | `realtime.spec.ts`, `api-latency.spec.ts`, règle Prometheus ; **reste les jobs asynchrones (P5)** |
+| NFR-10 | (exigence non fonctionnelle) | bandeau selon le mode | `disclaimer.test.ts`, `navigation.spec.ts` |
+
+- Matrice : ✅ 42, 🟨 9, ⬜ 99, ⏸ 3. Planning : P4 terminée le 29/10/2026 (57 jours d'avance), jalon J2 « MVP trading » atteint.
+- Captures : `docs/captures/phase-4/` (tranches C1 à C7 et fin de phase), sur la plateforme réelle.
+
+### Problèmes ouverts
+
+| # | Sujet | Action attendue |
+|---|---|---|
+| 1 | ~~SEC-04 (données financières)~~ | **réglé en Phase 4** (ADR-012 D7, D9 ; matrice ✅) |
+| 2 | Limite de l'audit : suppression des dernières lignes non détectable par la chaîne seule | Phase 10 |
+| 3 | Titre de `docs/01` et chemin des captures de REF-01 | sur demande uniquement |
+| 4 | Images Docker orphelines `floorlight/*:dev` · ancien dépôt `MedAlli26/floorlight` | utilisateur |
+| 5 | Date de soutenance inconnue | recaler `docs/planning.md` |
+| 6 | ~~Deux rechargements de page à moins de 50 ms ferment la session~~ | réglé le 28/10/2026 (ADR-005 §10) |
+| 7 | Cotations Yahoo : conditions d'utilisation restrictives, à remplacer avant toute mise en ligne (ADR-010) | étape 2 (sources officielles), après validation de la Phase 4 |
+| 8 | Glossaire de CLAUDE.md §8 : `AssetClass` ne cite pas `INDEX` (indices non négociables, ADR-009) | à mettre à jour sur demande (CLAUDE.md appartient à l'utilisateur) |
+| 9 | Limite de concentration par défaut de 40 %, bloquante : un exercice peut vouloir la relever (le client le fait lui-même) | à confirmer pédagogiquement |
+
+### Prochaine étape
+
+**Arrêt pour validation de la Phase 4.** Ensuite, dans l'ordre demandé : étape 2 (données réelles et officielles), étape 3 (jeux de données de l'IA), étape 4 (fonctionnalités originales), puis Phase 5.
+
+---
+
 ## 28/10/2026 — Étape C : Phase 4 (trading, portefeuille, risque)
 
 Décisions de l'utilisateur (ADR-012 D1 à D5) : pas de vente à découvert ni de levier, domaine prêt ; six devises de référence ; indices de référence S&P 500, Euro Stoxx 50, TUNINDEX ; ordre en attente si la place est fermée, ordre « jour » expiré à sa clôture ; écrans guidés. Sept tranches : C1 portefeuilles, C2 ordres et exécution, C3 positions et P&L, C4 stop-loss / take-profit / stop suiveur, C5 indicateurs de risque, C6 risque avant et après l'ordre, C7 historique et tableau de bord.

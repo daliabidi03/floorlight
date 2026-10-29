@@ -185,3 +185,11 @@ Prise par le parcours réel `e2e/dashboard.spec.ts` (nouveau client, portefeuill
 
 Le parcours vérifie aussi que l'ordre est gardé après rechargement, le retour au défaut, et que l'administrateur commence par « État des services ». La console du navigateur est restée vide.
 
+## Fin de la Phase 4 — les quatre classes d'actifs (29/10/2026)
+
+Prise par le parcours réel `e2e/asset-classes.spec.ts` (preuve d'OBJ-02), en thème clair, places ouvertes comme en CI.
+
+| Fichier | Ce qu'elle montre |
+|---|---|
+| `fin-de-phase-quatre-classes.png` | répartition d'un portefeuille de 100 000 USD après quatre achats : 5 Coca-Cola (actions), 10 obligations du Trésor américain 2031, 1 once d'or (matières premières), 1 000 EUR/USD (devises), par classe et par devise |
+
