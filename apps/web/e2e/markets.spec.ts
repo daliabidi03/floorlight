@@ -235,7 +235,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
   }, testInfo) => {
     const consoleProblems = collectConsoleProblems(page);
     // Compte à part : la limite de débit du gateway est par utilisateur (20 requêtes par seconde,
-    // rafale de 40, ADR-005 §9). Six fiches ouvertes en quelques secondes, en même temps que les
+    // rafale de 80, ADR-005 §9). Six fiches ouvertes en quelques secondes, en même temps que les
     // autres parcours de l'analyste, la dépassaient (constaté : « Trop de requêtes »).
     await signIn(page, "instructeur@floorlight.test");
 

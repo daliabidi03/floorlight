@@ -130,7 +130,7 @@ Actions journalisées en Phase 2 : inscription, vérification d'e-mail, connexio
 | Routes publiques au gateway | `OPTIONS` (CORS), `/api/v1/auth/**`, `/api/v1/health`, `/api/v1/platform/info`, `/api/v1/{market,ai,risk-lab}/health`, `/ws/**` (authentification sur la trame STOMP `CONNECT`, ADR-002 D4) |
 | Toutes les autres routes | JWT valide exigé (signature via JWKS, `iss`, `aud`, expiration) ; sinon **401** |
 | Défense en profondeur | `core-api` et chaque service Python **revérifient** le JWT ; chaque service Python protège par défaut toutes ses routes sauf `/health` |
-| Rate limiting (Redis) | routes qui vérifient un mot de passe ou envoient un e-mail (`login`, `login/totp`, `register`, `password-reset/**`, `email-verification/**`, `invitations/**`) : **30 requêtes par minute et par adresse IP** (rafale de 30) ; toutes les autres, dont `/auth/refresh` et `/auth/logout` : 20 requêtes par seconde (rafale de 40) par utilisateur, ou par adresse IP sans jeton, quota commun aux quatre services ; au-delà : **429** avec `Retry-After` (voir §9) |
+| Rate limiting (Redis) | routes qui vérifient un mot de passe ou envoient un e-mail (`login`, `login/totp`, `register`, `password-reset/**`, `email-verification/**`, `invitations/**`) : **30 requêtes par minute et par adresse IP** (rafale de 30) ; toutes les autres, dont `/auth/refresh` et `/auth/logout` : 20 requêtes par seconde (rafale de 80, voir §9) par utilisateur, ou par adresse IP sans jeton, quota commun aux quatre services ; au-delà : **429** avec `Retry-After` (voir §9) |
 | Adresse IP | lue dans `X-Forwarded-For` ajouté par le Nginx du conteneur web (un seul proxy de confiance) ; le port du gateway n'est publié que sur `127.0.0.1` |
 | Erreurs | format **Problem Details** (RFC 9457, `application/problem+json`) avec un message en français et un `code` stable (`UNAUTHENTICATED`, `FORBIDDEN`, `VALIDATION_FAILED`, `RATE_LIMITED`…) |
 | Validation | Bean Validation, Pydantic et zod sur chaque entrée ; requêtes paramétrées uniquement |
@@ -146,6 +146,12 @@ Actions journalisées en Phase 2 : inscription, vérification d'e-mail, connexio
 - Les permissions marquées « P3 à P10 » existent mais ne protègent encore aucune route : chaque phase ajoute ses contrôles et ses tests de refus.
 
 ## 9. Décisions prises pendant la réalisation
+
+### Rafale du quota par utilisateur : 40 → 80 (29/10/2026, décision de l'utilisateur)
+
+- **Constat** : depuis le tableau de bord personnalisé (UI-02), un chargement de page coûte environ 20 requêtes (barre du haut, bandeau des cours, widgets) ; deux rechargements rapides d'un même utilisateur dépassaient la rafale de 40 et recevaient des 429 (l'interface les réessaie, mais la console les montre).
+- **Décision** : la rafale passe à 80, de quoi couvrir deux chargements complets ; le **débit soutenu reste de 20 requêtes par seconde** par utilisateur (c'est lui qui protège contre l'abus), et le quota d'authentification (30 par minute et par adresse IP) ne change pas.
+- Écartés : garder 40 et ne charger les widgets qu'une fois visibles (marge trop faible, plus de travail) ; garder 40 et tolérer les erreurs en console (contraire à la règle d'or 16).
 
 | Sujet | Décision | Raison |
 |---|---|---|

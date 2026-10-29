@@ -18,7 +18,7 @@ const AUDIT_POLL_INTERVAL_MS = 2_500;
 test.describe("flux d'actualités sur la plateforme démarrée", ADMIN_ACCOUNT, () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
   // Les deux parcours changent les données d'administration avec le même compte, dont le quota
-  // de requêtes est partagé (20/s, rafale de 40) : l'un après l'autre
+  // de requêtes est partagé (20/s, rafale de 80) : l'un après l'autre
   test.describe.configure({ mode: "serial" });
 
   test("l'administrateur modifie, archive et réactive un flux, audité", async ({

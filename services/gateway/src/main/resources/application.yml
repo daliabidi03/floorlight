@@ -136,10 +136,12 @@ floorlight:
       replenish-rate: 1
       burst-capacity: 60
       requested-tokens: 2
-    # 20 requêtes par seconde, rafale de 40, par utilisateur (ou par adresse IP sans jeton).
+    # 20 requêtes par seconde, par utilisateur (ou par adresse IP sans jeton) : c'est le débit qui
+    # protège. Rafale de 80 : deux chargements complets d'une page (~20 requêtes chacun), même
+    # en rechargeant vite (décision du 29/10/2026, ADR-005 §9).
     api:
       replenish-rate: 20
-      burst-capacity: 40
+      burst-capacity: 80
       requested-tokens: 1
 
 # Santé et métriques sur un port séparé, jamais exposé hors du réseau Docker
