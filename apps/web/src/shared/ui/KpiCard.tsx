@@ -1,4 +1,3 @@
-import { ArrowDown, ArrowUp, Minus } from "lucide-react";
 import type { ReactNode } from "react";
 
 import { formatPercent } from "@/shared/i18n/format";
@@ -6,6 +5,9 @@ import { classNames } from "@/shared/lib/class-names";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 
 import { InfoBubble } from "./InfoBubble";
+import { trendOf } from "@/shared/lib/trend";
+
+import { TrendIcon } from "./TrendIcon";
 
 interface KpiCardProps {
   label: string;
@@ -32,8 +34,7 @@ function ChangeLine({
   period?: string;
   decimals: number;
 }) {
-  const direction = change > 0 ? "up" : change < 0 ? "down" : "flat";
-  const Icon = direction === "up" ? ArrowUp : direction === "down" ? ArrowDown : Minus;
+  const direction = trendOf(change);
   const spoken = direction === "up" ? "hausse de" : direction === "down" ? "baisse de" : "stable :";
   return (
     <p
@@ -44,7 +45,7 @@ function ChangeLine({
         direction === "flat" && "text-text-muted",
       )}
     >
-      <Icon size={16} aria-hidden="true" />
+      <TrendIcon trend={direction} size={16} />
       <span className="sr-only">{spoken}</span>
       <span className="font-numeric">{formatPercent(change, decimals)}</span>
       {period !== undefined && <span className="text-text-muted">{period}</span>}

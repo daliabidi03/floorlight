@@ -59,9 +59,12 @@ export function AppShell() {
             aria-hidden="true"
             className="terminal-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-72"
           />
-          <PageTransition>
-            <Outlet />
-          </PageTransition>
+          {/* Une seule largeur pour tous les écrans : chaque titre commence au même endroit */}
+          <div className="mx-auto w-full max-w-6xl">
+            <PageTransition>
+              <Outlet />
+            </PageTransition>
+          </div>
         </main>
       </div>
     </div>

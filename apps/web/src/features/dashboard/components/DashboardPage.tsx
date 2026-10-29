@@ -10,6 +10,7 @@ import { toProblem } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { PageHeader } from "@/shared/ui/PageHeader";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
@@ -71,43 +72,41 @@ export function DashboardPage() {
   const chosen = toAdd !== "" && addable.some((widget) => widget.code === toAdd) ? toAdd : "";
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl">
-            {canManagePortfolios
-              ? "Comment va mon portefeuille ?"
-              : "Que se passe-t-il sur les marchés ?"}
-          </h1>
-          <p className="mt-2 text-text-muted">
-            Vos widgets, dans votre ordre : ajoutez, retirez ou déplacez-les avec « Personnaliser ».
-          </p>
-        </div>
-        <div className="flex flex-wrap items-end gap-3">
-          {owned.length > 1 && portfolio !== null && (
-            <SelectField
-              label="Portefeuille affiché"
-              value={portfolio.id}
-              onChange={(event) => {
-                setSearch({ portfolio: event.target.value });
-              }}
-              options={owned.map((found) => ({ value: found.id, label: found.name }))}
-            />
-          )}
-          {dashboard !== null && (
-            <Button
-              variant="secondary"
-              icon={<Settings2 size={16} aria-hidden="true" />}
-              aria-pressed={isEditing}
-              onClick={() => {
-                setIsEditing(!isEditing);
-              }}
-            >
-              {isEditing ? "Terminer" : "Personnaliser"}
-            </Button>
-          )}
-        </div>
-      </header>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title={
+          canManagePortfolios
+            ? "Comment va mon portefeuille ?"
+            : "Que se passe-t-il sur les marchés ?"
+        }
+        description="Vos widgets, dans votre ordre : ajoutez, retirez ou déplacez-les avec « Personnaliser »."
+        actions={
+          <>
+            {owned.length > 1 && portfolio !== null && (
+              <SelectField
+                label="Portefeuille affiché"
+                value={portfolio.id}
+                onChange={(event) => {
+                  setSearch({ portfolio: event.target.value });
+                }}
+                options={owned.map((found) => ({ value: found.id, label: found.name }))}
+              />
+            )}
+            {dashboard !== null && (
+              <Button
+                variant="secondary"
+                icon={<Settings2 size={16} aria-hidden="true" />}
+                aria-pressed={isEditing}
+                onClick={() => {
+                  setIsEditing(!isEditing);
+                }}
+              >
+                {isEditing ? "Terminer" : "Personnaliser"}
+              </Button>
+            )}
+          </>
+        }
+      />
 
       {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
       {portfolio !== null && (

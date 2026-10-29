@@ -13,5 +13,6 @@ Chaque écran clé, en thème sombre et en thème clair, à 1 280 × 800 px (JPE
 | `avant/` | 29/10/2026 | fin de l'étape 1, avant le système de mouvement et la refonte du tableau de bord |
 | `apres/` | 29/10/2026 | fin de l'étape 2 : système de mouvement, planète des marchés, tableau de bord vitrine, touche « finance », chargement sans décalage |
 | `avant-etape-bc/` | 29/10/2026 | fin de l'étape 3 (données officielles), avant la page d'accueil signature (B, ADR-015) et la revue d'homogénéité (C) |
+| `apres-etape-bc/` | 29/10/2026 | page d'accueil signature (B) ; séance en deux nombres, une seule largeur, un seul en-tête, une seule flèche de variation (C) |
 
 Les prix sont ceux de la plateforme au moment de la capture (Réel différé, ou simulés et signalés comme tels) : ce ne sont pas des données de référence.

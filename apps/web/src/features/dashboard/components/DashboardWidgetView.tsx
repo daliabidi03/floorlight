@@ -2,7 +2,6 @@ import { Link } from "react-router";
 
 import { MacroIndicatorsCard } from "@/features/markets/components/MacroIndicatorsCard";
 import { MarketsPlanet } from "@/features/markets/components/MarketsPlanet";
-import { NewsCard } from "@/features/markets/components/NewsCard";
 import { AllocationCard } from "@/features/portfolios/components/AllocationCard";
 import { PerformanceCard } from "@/features/portfolios/components/PerformanceCard";
 import { RiskAlertsCard } from "@/features/portfolios/components/RiskAlertsCard";
@@ -14,6 +13,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { WIDGET_QUESTIONS, type WidgetCode } from "../utils/dashboard-layout";
 import { LivePositionsWidget } from "./LivePositionsWidget";
+import { MarketsPulseCard } from "./MarketsPulseCard";
 import { PortfolioSummaryWidget } from "./PortfolioSummaryWidget";
 import { PositionNewsWidget } from "./PositionNewsWidget";
 import { RecentTransactionsWidget } from "./RecentTransactionsWidget";
@@ -52,12 +52,7 @@ function MarketWidget({ code, title }: { code: WidgetCode; title: string }) {
         </Card>
       );
     case "NEWS":
-      return (
-        <NewsCard
-          title={title}
-          description="Les derniers titres des sources suivies, avec leur éditeur et leur date."
-        />
-      );
+      return <MarketsPulseCard title={title} />;
     case "MACRO_INDICATORS":
       return <MacroIndicatorsCard title={title} />;
     case "SERVICES_HEALTH":

@@ -1,7 +1,7 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
-
 import { formatDate } from "@/shared/i18n/format";
 import type { MacroIndicatorResponse } from "@/shared/lib/api/generated/market-engine";
+import type { Trend } from "@/shared/lib/trend";
+import { TrendIcon } from "@/shared/ui/TrendIcon";
 
 import {
   formatMacroValue,
@@ -12,11 +12,7 @@ import {
   macroTrend,
 } from "../utils/macro";
 
-const TREND_ICONS: Record<MacroTrend, typeof ArrowRight> = {
-  up: ArrowUpRight,
-  down: ArrowDownRight,
-  stable: ArrowRight,
-};
+const TRENDS: Record<MacroTrend, Trend> = { up: "up", down: "down", stable: "flat" };
 
 /**
  * Une case du tableau macroéconomique : dernier chiffre, écart avec le précédent (flèche et
@@ -38,15 +34,15 @@ export function MacroIndicatorCell({
     );
   }
   const { kind, latest, previous, change } = indicator;
-  const Icon = change === null ? null : TREND_ICONS[macroTrend(kind, change)];
+  const trend = change === null ? null : TRENDS[macroTrend(kind, change)];
   return (
     <td className="px-4 py-3 text-right align-top">
       <span className="block font-numeric text-base text-text">
         {formatMacroValue(kind, latest.value)}
       </span>
-      {change !== null && Icon !== null && (
+      {change !== null && trend !== null && (
         <span className="mt-0.5 flex items-center justify-end gap-1 font-numeric text-xs text-text">
-          <Icon size={14} aria-hidden="true" />
+          <TrendIcon trend={trend} />
           {formatPointChange(kind, change)}
           {previous !== null && (
             <span className="sr-only"> par rapport à {formatPeriodLong(previous.period)}</span>

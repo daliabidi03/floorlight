@@ -166,6 +166,8 @@ export const GLOSSARY_CODES = [
   // Tableau de bord vitrine et planète des marchés (étape 2)
   "portfolio-day-change",
   "over-the-counter",
+  // Séance du tableau de bord : bourse ouverte et instrument négociable (étape C)
+  "tradable-now",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

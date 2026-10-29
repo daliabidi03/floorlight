@@ -1,5 +1,6 @@
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { AccountCard } from "./AccountCard";
@@ -12,14 +13,16 @@ import { TwoFactorCard } from "./TwoFactorCard";
 export function ProfilePage() {
   const { account, isLoading } = useCurrentUser();
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6">
-      <header>
-        <h1 className="text-2xl">Mon profil</h1>
-        <p className="mt-2 text-text-muted">
-          Devise de référence, fuseau horaire, double authentification, export et suppression de vos
-          données.
-        </p>
-      </header>
+    <div className="flex max-w-3xl flex-col gap-6">
+      <PageHeader
+        title="Mon profil"
+        description={
+          <>
+            Devise de référence, fuseau horaire, double authentification, export et suppression de
+            vos données.
+          </>
+        }
+      />
       {isLoading && (
         <div aria-busy="true" className="flex flex-col gap-4">
           <Skeleton className="h-40 w-full" />

@@ -3,9 +3,11 @@ import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 import { ActionsGallery } from "./ActionsGallery";
 import { ColorTokens } from "./ColorTokens";
 import { DataGallery } from "./DataGallery";
+import { EditorialGallery } from "./EditorialGallery";
 import { FinanceTouchGallery } from "./FinanceTouchGallery";
 import { GallerySection } from "./GallerySection";
 import { IndicatorsGallery } from "./IndicatorsGallery";
+import { LayoutGallery } from "./LayoutGallery";
 import { MotionGallery } from "./MotionGallery";
 import { OverlaysGallery } from "./OverlaysGallery";
 import { ShapeTokens } from "./ShapeTokens";
@@ -22,7 +24,7 @@ export function DesignSystemPage() {
           « La salle de marché, le soir » : fond encre, données qui s'allument, un seul accent
           ambre. Chaque élément ci-dessous s'affiche dans le thème choisi ; les couleurs indiquent
           leur contraste WCAG. Une seule palette gain / perte : la couleur n'est jamais le seul
-          signal (flèches ▲ ▼ et signes + / −).
+          signal (flèches ↗ ↘ et signes + / −).
         </p>
         <p className="flex items-center gap-2 text-sm text-text-muted">
           <ThemeToggle />
@@ -86,6 +88,18 @@ export function DesignSystemPage() {
         description="Accessibles au clavier (Radix UI)."
       >
         <OverlaysGallery />
+      </GallerySection>
+      <GallerySection
+        title="Récit de la page d'accueil"
+        description="Révélation par masque, parallaxe, zoom au défilement, formule et curseur (ADR-015)."
+      >
+        <EditorialGallery />
+      </GallerySection>
+      <GallerySection
+        title="En-têtes et variations"
+        description="Le même en-tête pour chaque écran, la même flèche pour chaque variation."
+      >
+        <LayoutGallery />
       </GallerySection>
     </div>
   );

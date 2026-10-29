@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+
 import { ComingChapter } from "./ComingChapter";
 import { EngineRoomChapter } from "./EngineRoomChapter";
 import { HomeFooter } from "./HomeFooter";
@@ -8,9 +10,20 @@ import { RiskChapter } from "./RiskChapter";
 
 /**
  * Les chapitres 01 à 07 et le pied de page (ADR-015 D8) : un fichier JavaScript à part, chargé
- * juste après l'ouverture, pour que le premier écran s'affiche sans les attendre.
+ * juste après l'ouverture, pour que le premier écran s'affiche sans les attendre. Une adresse qui
+ * vise un chapitre y mène dès son arrivée.
  */
 export function HomeStory() {
+  // Un lien vers un chapitre (sommaire choisi avant l'arrivée des chapitres, ou adresse partagée
+  // « /#le-risque ») visait une section qui n'existait pas encore : on y va dès qu'elle existe.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const chapter = id === "" ? null : document.getElementById(id);
+    if (chapter !== null) {
+      chapter.scrollIntoView();
+      chapter.focus({ preventScroll: true });
+    }
+  }, []);
   return (
     <>
       <PriceChapter />

@@ -226,7 +226,7 @@ export function SimulationSettingsPage() {
   const { settings, isLoading, error, retry } = useEngineSettings();
   const problem = error === null ? null : toProblem(error);
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <header>
         <h1 className="text-2xl">Quelles données font bouger les marchés ?</h1>
         <p className="mt-2 text-text-muted">

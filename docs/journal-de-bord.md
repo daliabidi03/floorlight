@@ -52,9 +52,31 @@ Reprise après la coupure de 17:21. Ordre demandé : A (finir l'étape 3), B (pa
 - **Erreur dans un document existant** : `docs/formules.md`, fiche F-PRF-02, contenait deux tabulations à la place de `\t` dans `\text` (formule cassée à l'affichage). Corrigé.
 - **Essayé puis retiré** : charger à la demande le cadre de l'application connectée. Aucun gain mesuré, et les tests des écrans connectés plus lents (ADR-015 D8).
 
-### En cours
+### Problème trouvé par la CI de B et corrigé (`222dc98`)
 
-- C : libellé de séance avec bulle d'explication, carte « Que se passe-t-il sur les marchés ? » en pleine largeur avec plein écran, revue d'homogénéité de tous les écrans, captures avant et après (`docs/captures/design/avant-etape-bc/` prises).
+- **Contraste insuffisant sur la page d'accueil** (contrôle axe du parcours de la planète, 3 essais sur 4 en CI) : du texte gris mesuré en plein fondu (#6b7787 au lieu de #93a1b5). Les blocs des chapitres, loin sous la ligne de flottaison, s'animaient au chargement, pendant l'analyse.
+- **Correction** : `Reveal` et `Stagger` savent apparaître à leur entrée dans l'écran (`isOnView`) ; la page d'accueil s'en sert. Vérifié : 12 passages sur 12 sur la plateforme réelle.
+
+### Fait — C : tableau de bord et homogénéité (UI-01, UI-02)
+
+- **Séance en deux nombres**, calculés par le moteur (`GET /api/v1/market/session-summary`) :
+  - « 1 bourse ouverte sur 21 » ;
+  - « 59 instruments négociables maintenant sur 59 » (indices exclus ; tous, quand les horaires sont ignorés, et l'écran le dit) ;
+  - bulle « Bourse ouverte, instrument négociable » (terme `tradable-now` du glossaire, migration `V27`).
+- **« Que se passe-t-il sur les marchés ? »** en pleine largeur : les places et leur état à l'heure locale, les plus fortes variations du jour et les derniers titres, en direct. Bouton « Plein écran » par l'API Fullscreen du navigateur ; absent si le navigateur ne la connaît pas. Vérifié dans un vrai navigateur : plein écran ouvert puis refermé.
+- **Homogénéité**, relevée sur les 17 écrans (captures « avant »), corrigée dans les composants partagés (docs/02 §7) :
+  - une seule largeur : les titres commençaient à trois endroits (272, 312, 376 px) ;
+  - un seul en-tête (`PageHeader`) sur chaque écran ;
+  - les actions d'une carte restent à droite de son titre (« En ligne » passait sous la description) ;
+  - une seule flèche de variation (`TrendIcon`), au lieu de trois (▲▼, ↑↓, ↗↘) ;
+  - pourcentages de portefeuille à 2 décimales partout (« 0,0 % » d'un côté, « −0,02 % » de l'autre pour le même portefeuille) ;
+  - barre de filtres des comptes alignée (l'aide passe sous la barre).
+- **`/design`** montre les nouveaux composants partagés (règle de docs/02 §7) : récit de la page d'accueil, en-tête commun, flèche de variation.
+- **Captures** : `docs/captures/design/apres-etape-bc/`, à comparer avec `avant-etape-bc/`.
+
+### Problème trouvé par les captures et corrigé (C)
+
+- **L'en-tête du tableau de bord était écrasé** : la nouvelle ligne de séance, plus longue, élargissait sa colonne (dimensionnée sur son contenu) et serrait les autres. La colonne partage maintenant la largeur, et la séance tient sur deux lignes courtes.
 
 ### Problèmes ouverts (B)
 

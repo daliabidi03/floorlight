@@ -125,7 +125,11 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     await expect(hero).toContainText(/100\s000,00\sUSD/);
     // Un portefeuille ouvert aujourd'hui : la variation part de son ouverture
     await expect(hero).toContainText("depuis l'ouverture du portefeuille");
-    await expect(hero).toContainText(/places? ouvertes? sur \d+/);
+    // Séance (étape C) : les bourses ouvertes, puis les instruments négociables maintenant
+
+    await expect(hero).toContainText(/bourses? ouvertes? sur \d+/);
+
+    await expect(hero).toContainText(/instruments? négociables? maintenant sur \d+/);
     // Tout en liquidités : rien à mesurer, feu vert ; aucune position, ni actualité de position
     const risk = page.getByRole("region", { name: RISK });
     await expect(risk).toContainText("Feu vert · score 0 sur 100");
@@ -203,6 +207,21 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
         .poll(async () => (await widgetTitles(page)).slice(0, 2))
         .toEqual([PLANET, "La plateforme répond-elle ?"]);
       await expect(page.getByRole("list", { name: "Services" })).toContainText("core-api");
+
+      // « Que se passe-t-il sur les marchés ? » (étape C) : places, variations et titres en direct
+      const pulse = page.getByRole("region", { name: "Que se passe-t-il sur les marchés ?" });
+      await expect(page.getByRole("list", { name: "Places de cotation maintenant" })).toBeVisible();
+      await expect(
+        page.getByRole("list", { name: "Plus fortes variations du jour" }),
+      ).toBeVisible();
+      await expect(page.getByRole("list", { name: "Derniers titres" })).toBeVisible();
+      await expectNoAccessibilityViolation(page);
+      // Plein écran par l'API du navigateur, et retour
+      await page.getByRole("button", { name: "Plein écran" }).click();
+      await expect.poll(() => page.evaluate(() => document.fullscreenElement !== null)).toBe(true);
+      await expect(pulse.getByRole("button", { name: "Quitter le plein écran" })).toBeVisible();
+      await pulse.getByRole("button", { name: "Quitter le plein écran" }).click();
+      await expect.poll(() => page.evaluate(() => document.fullscreenElement === null)).toBe(true);
       expect(consoleProblems).toEqual([]);
     },
   );

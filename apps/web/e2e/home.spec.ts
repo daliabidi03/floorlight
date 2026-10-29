@@ -118,6 +118,20 @@ test.describe("page d'accueil signature", () => {
     await expect(page.getByRole("button", { name: "Passer l'ordre" })).toBeFocused();
   });
 
+  test("une adresse partagée vers un chapitre y mène, même si les chapitres arrivent après", async ({
+    page,
+  }) => {
+    // Les chapitres 01 à 07 sont un fichier à part : on le retarde pour arriver avant eux
+    await page.route(/HomeStory-.*\.js$/, async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      await route.continue();
+    });
+    await page.goto("/#le-risque");
+
+    await expect(page.getByRole("heading", { level: 2, name: "Le risque" })).toBeInViewport();
+    await expect(page.locator("#le-risque")).toBeFocused();
+  });
+
   test("aucun décalage ni tâche longue pendant le défilement de toute la page", async ({
     page,
   }) => {

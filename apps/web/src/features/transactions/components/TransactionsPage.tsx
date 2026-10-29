@@ -5,6 +5,7 @@ import { toProblem } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pagination } from "@/shared/ui/Pagination";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
@@ -22,14 +23,16 @@ export function TransactionsPage() {
   const problem = history.error === null ? null : toProblem(history.error);
   const isFiltered = hasFilters(history.view.filters);
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <header>
-        <h1 className="text-2xl">Historique des transactions</h1>
-        <p className="mt-2 text-text-muted">
-          Chaque exécution de vos ordres, dans tous vos portefeuilles : prix obtenu, montant et
-          frais dans la devise de cotation de l'instrument.
-        </p>
-      </header>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Historique des transactions"
+        description={
+          <>
+            Chaque exécution de vos ordres, dans tous vos portefeuilles : prix obtenu, montant et
+            frais dans la devise de cotation de l'instrument.
+          </>
+        }
+      />
       <HistoryFiltersBar
         key={JSON.stringify(history.view.filters)}
         filters={history.view.filters}

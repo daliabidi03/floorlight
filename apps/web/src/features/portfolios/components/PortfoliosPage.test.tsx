@@ -168,14 +168,14 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
     const growth = await screen.findByRole("link", { name: "Croissance" });
     const growthCard = normalizeSpaces(growth.closest("article")?.textContent ?? null);
     expect(growthCard).toContain("101 500,00 USD");
-    expect(growthCard).toContain("+1 500,00 USD (+1,5 %)");
+    expect(growthCard).toContain("+1 500,00 USD (+1,50 %)");
     const yen = normalizeSpaces(
       screen.getByRole("link", { name: "Yens" }).closest("article")?.textContent ?? null,
     );
     expect(yen).toContain("10 000 000 JPY");
     expect(yen).not.toContain("10 000 000,00");
     expect(
-      screen.getByText(/« Croissance » fait le meilleur parcours : \+1,5 %/),
+      screen.getByText(/« Croissance » fait le meilleur parcours : \+1,50 %/),
     ).toBeInTheDocument();
   });
 

@@ -420,3 +420,24 @@ def test_an_archived_reference_instrument_is_not_given_on_the_public_map(
 
     tunis = next(place for place in places if place["code"] == "BVMT")
     assert (tunis["referenceSymbol"], tunis["referenceName"]) == (None, None)
+
+
+def test_the_session_summary_counts_open_places_and_instruments_tradable_now(
+    api: TestClient, authorization: AuthorizationHeader, database_engine: Engine
+) -> None:
+    response = api.get("/api/v1/market/session-summary", headers=authorization())
+
+    assert response.status_code == 200
+    body = response.json()
+    with database_engine.connect() as connection:
+        tradable = connection.execute(
+            text("SELECT count(*) FROM instruments WHERE is_active AND asset_class <> 'INDEX'")
+        ).scalar_one()
+    assert body["totalPlaces"] == len(MARKET_CODES)
+    assert body["tradableTotal"] == tradable
+    # Mardi 14:00 UTC : des places ouvertes, d'autres non (Tokyo) ; un indice ne compte jamais
+    assert 0 < body["openPlaces"] < body["totalPlaces"]
+    if body["isScheduleEnforced"]:
+        assert 0 < body["tradableNow"] < body["tradableTotal"]
+    else:
+        assert body["tradableNow"] == body["tradableTotal"]

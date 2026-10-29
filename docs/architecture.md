@@ -190,6 +190,7 @@ sequenceDiagram
   - core-api : `POST /api/v1/public/risk-preview` (VaR paramétrique et feu de risque d'une position, F-RSK-13), sous le préfixe `/api/v1/public/**` ouvert au gateway et dans core-api.
 
   Le **pouls** est lu par market-engine dans Prometheus (cotations reçues par seconde, compteur `floorlight.quotes.received` de core-api ; délais au 95e centile ; services en ligne), gardé 5 secondes. Prometheus en panne : chaque mesure reste vide, la page ne casse pas.
+- Étape C : le tableau de bord lit `GET /api/v1/market/session-summary` (permission `market:read`) : places ouvertes et instruments négociables maintenant, comptés par le moteur avec la même règle que l'exécution des ordres (horaires imposés ou ignorés).
 - Tranche 3 : `market-feed` agrège aussi les ticks en bougies (1 min, 5 min, 1 h, 1 jour) dans le schéma `market` (ADR-007 D8). En mode Rejeu historique, `market.status` porte en plus l'instant rejoué et la vitesse (ADR-007 D11).
 - **Tranche 6, mode Réel différé (ADR-007 D17).**
   - `market-feed` demande à Yahoo Finance le cours de chaque instrument une fois par minute, à tour de rôle ; les obligations restent simulées.

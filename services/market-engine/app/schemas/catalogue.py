@@ -12,6 +12,7 @@ from pydantic.alias_generators import to_camel
 
 from app.domain.instrument import AssetClass, Instrument
 from app.domain.quote_route import QuoteProvider
+from app.domain.session_summary import SessionSummary
 from app.domain.trading_session import SessionState
 from app.services.catalogue_service import InstrumentView, MarketView
 from app.services.link_checker import LinkOutcome
@@ -254,4 +255,27 @@ def to_instrument_detail(view: InstrumentView) -> InstrumentDetail:
             for checked in view.official_links
         ],
         no_official_link_reason=view.no_official_link_reason,
+    )
+
+
+class SessionSummaryResponse(CamelModel):
+    open_places: int = Field(description="Places de cotation en séance maintenant", examples=[6])
+    total_places: int = Field(examples=[21])
+    tradable_now: int = Field(
+        description="Instruments dont la place est en séance maintenant (indices exclus)",
+        examples=[48],
+    )
+    tradable_total: int = Field(description="Instruments négociables du catalogue", examples=[61])
+    is_schedule_enforced: bool = Field(
+        description="Faux quand les horaires de séance sont ignorés : tout se négocie à toute heure"
+    )
+
+
+def to_session_summary_response(summary: SessionSummary) -> SessionSummaryResponse:
+    return SessionSummaryResponse(
+        open_places=summary.open_places,
+        total_places=summary.total_places,
+        tradable_now=summary.tradable_now,
+        tradable_total=summary.tradable_total,
+        is_schedule_enforced=summary.is_schedule_enforced,
     )

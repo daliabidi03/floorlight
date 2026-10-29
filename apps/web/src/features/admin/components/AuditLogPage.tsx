@@ -1,6 +1,7 @@
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pagination } from "@/shared/ui/Pagination";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
@@ -14,15 +15,17 @@ export function AuditLogPage() {
   const { hasPermission } = useCurrentUser();
   const audit = useAuditLog();
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <header>
-        <h1 className="text-2xl">Journal d'audit</h1>
-        <p className="mt-2 text-text-muted">
-          Connexions, changements de rôles, actions d'administration… Le journal est en ajout seul :
-          la base refuse toute modification, et la chaîne d'empreintes révèle une altération faite
-          en la contournant.
-        </p>
-      </header>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Journal d'audit"
+        description={
+          <>
+            Connexions, changements de rôles, actions d'administration… Le journal est en ajout seul
+            : la base refuse toute modification, et la chaîne d'empreintes révèle une altération
+            faite en la contournant.
+          </>
+        }
+      />
       <AuditIntegrityCard
         verification={audit.verification}
         canVerify={hasPermission("audit:verify")}

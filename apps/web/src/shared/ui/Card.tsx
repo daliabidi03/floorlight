@@ -32,8 +32,9 @@ export function Card({
       className={classNames("rounded-card border border-border bg-surface-1 p-6", className)}
     >
       {(title !== undefined || actions !== undefined) && (
-        <header className="mb-4 flex flex-wrap items-start justify-between gap-3">
-          <div>
+        // Actions à droite du titre, même sous une longue description ; sous lui sur un petit écran
+        <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+          <div className="min-w-0 sm:flex-1">
             {title !== undefined && (
               <Heading id={titleId} className="text-lg text-text hyphens-auto">
                 {title}
@@ -43,7 +44,9 @@ export function Card({
               <p className="mt-1 text-sm text-text-muted">{description}</p>
             )}
           </div>
-          {actions}
+          {actions !== undefined && (
+            <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+          )}
         </header>
       )}
       {children}

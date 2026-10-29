@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from app.domain.instrument import AssetClass, Instrument, Market, matches_query
+from app.domain.session_summary import SessionSummary, summarize_session
 from app.domain.trading_session import CalendarDay, MarketStatus
 from app.services.catalogue_repository import CatalogueRepository, ReferencePrice
 from app.services.errors import InstrumentNotFoundError
@@ -54,6 +55,15 @@ class CatalogueService:
 
     def describe_markets(self, now: datetime) -> list[MarketView]:
         return [describe_market(market, now) for market in self.repository.list_markets()]
+
+    def summarize_session(self, at: datetime, is_schedule_enforced: bool) -> SessionSummary:
+        """Places ouvertes et instruments négociables à l'heure des marchés `at`."""
+        return summarize_session(
+            self.repository.list_markets(),
+            self.repository.list_instruments(),
+            at,
+            is_schedule_enforced,
+        )
 
     def search_instruments(
         self, asset_class: AssetClass | None, query: str | None

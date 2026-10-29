@@ -1,6 +1,7 @@
 import { RefreshCw } from "lucide-react";
 
 import { Button } from "@/shared/ui/Button";
+import { PageHeader } from "@/shared/ui/PageHeader";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import {
@@ -31,23 +32,27 @@ function summarize(services: ServiceHealthView[]): string {
 export function SupervisionPage() {
   const { services, refreshAll } = useServicesHealth();
   return (
-    <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl">Les services répondent-ils ?</h1>
-          <p className="mt-2 text-text-muted">
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Les services répondent-ils ?"
+        description={
+          <>
             État de chaque service et de sa base de données, vérifié à travers le gateway toutes les{" "}
             {HEALTH_REFRESH_INTERVAL_MS / MILLISECONDS_PER_SECOND} secondes.
-          </p>
-        </div>
-        <Button
-          variant="secondary"
-          icon={<RefreshCw size={16} aria-hidden="true" />}
-          onClick={refreshAll}
-        >
-          Vérifier maintenant
-        </Button>
-      </header>
+          </>
+        }
+        actions={
+          <>
+            <Button
+              variant="secondary"
+              icon={<RefreshCw size={16} aria-hidden="true" />}
+              onClick={refreshAll}
+            >
+              Vérifier maintenant
+            </Button>
+          </>
+        }
+      />
 
       <div aria-live="polite">
         <TakeawayLine>{summarize(services)}</TakeawayLine>

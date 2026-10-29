@@ -10,7 +10,10 @@ import type {
   PortfolioRiskLightResponse,
   PositionResponse,
 } from "@/shared/lib/api/generated/core-api";
-import type { NewsArticleResponse } from "@/shared/lib/api/generated/market-engine";
+import type {
+  NewsArticleResponse,
+  SessionSummaryResponse,
+} from "@/shared/lib/api/generated/market-engine";
 
 /** La variation du jour : la période « 1 jour » de la performance, calculée par le serveur (F-PRF-02). */
 export function dayChangeOf(
@@ -115,4 +118,22 @@ export function spokenChange(ratio: number): string {
     return "stable";
   }
   return `${ratio > 0 ? "hausse" : "baisse"} de ${formatRate(Math.abs(ratio), 1)}`;
+}
+
+function counted(count: number, singular: string, plural: string): string {
+  return `${String(count)} ${count > 1 ? plural : singular}`;
+}
+
+/**
+ * La séance en lignes courtes (étape C) : « 6 bourses ouvertes sur 21 », « 48 instruments
+ * négociables maintenant sur 61 », nombres du moteur ; quand les horaires sont ignorés, il le dit.
+ */
+export function sessionLines(summary: SessionSummaryResponse): string[] {
+  const lines = [
+    `${counted(summary.openPlaces, "bourse ouverte", "bourses ouvertes")} sur ${String(summary.totalPlaces)}`,
+    `${counted(summary.tradableNow, "instrument négociable", "instruments négociables")} maintenant sur ${String(summary.tradableTotal)}`,
+  ];
+  return summary.isScheduleEnforced
+    ? lines
+    : [...lines, "horaires de séance ignorés : démonstration"];
 }

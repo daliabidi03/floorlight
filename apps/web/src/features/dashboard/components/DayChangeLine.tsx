@@ -3,12 +3,14 @@ import { formatDate, formatPercent } from "@/shared/i18n/format";
 import type { PeriodPerformanceResponse } from "@/shared/lib/api/generated/core-api";
 import { classNames } from "@/shared/lib/class-names";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
+import { trendOf } from "@/shared/lib/trend";
+import { TrendIcon } from "@/shared/ui/TrendIcon";
 import { AnimatedNumber } from "@/shared/ui/motion/AnimatedNumber";
 
 import { signedAmount, spokenChange } from "../utils/dashboard-text";
 
 /**
- * Variation du jour (UI-02, F-PRF-02) : montant et pourcentage signés, flèche ▲ ou ▼ et couleur
+ * Variation du jour (UI-02, F-PRF-02) : montant et pourcentage signés, flèche du sens et couleur
  * (jamais la couleur seule), depuis la clôture de la veille ou l'ouverture du portefeuille.
  */
 export function DayChangeLine({
@@ -19,7 +21,7 @@ export function DayChangeLine({
   currency: ReferenceCurrency;
 }) {
   const ratio = change.portfolioReturn;
-  const direction = ratio > 0 ? "up" : ratio < 0 ? "down" : "flat";
+  const direction = trendOf(ratio);
   const since = change.isSinceStart
     ? `depuis l'ouverture du portefeuille, le ${formatDate(change.startDay)}`
     : `depuis la clôture du ${formatDate(change.startDay)}`;
@@ -34,9 +36,7 @@ export function DayChangeLine({
           direction === "flat" && "text-text-muted",
         )}
       >
-        <span aria-hidden="true">
-          {direction === "up" ? "▲" : direction === "down" ? "▼" : "■"}
-        </span>
+        <TrendIcon trend={direction} size={18} />
         <span className="sr-only">{spokenChange(ratio)} :</span>
         <AnimatedNumber
           value={change.valueChange}

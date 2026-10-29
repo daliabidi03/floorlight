@@ -52,7 +52,7 @@ export function InstrumentPage() {
   const problem = sheet.error === null ? null : toProblem(sheet.error);
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
       <Link
         to="/markets"
         className="inline-flex w-fit items-center gap-1 text-sm text-text-muted hover:text-text"

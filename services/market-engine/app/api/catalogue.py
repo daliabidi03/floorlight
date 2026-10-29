@@ -7,7 +7,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query
 
-from app.api.dependencies import Catalogue, MarketClock
+from app.api.dependencies import Catalogue, Clock, MarketClock, MarketStatus
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.domain.instrument import SYMBOL_PATTERN, AssetClass
@@ -15,9 +15,11 @@ from app.schemas.catalogue import (
     InstrumentDetail,
     InstrumentSummary,
     MarketResponse,
+    SessionSummaryResponse,
     to_instrument_detail,
     to_instrument_summary,
     to_market_response,
+    to_session_summary_response,
 )
 from floorlight_auth import PERMISSION_RESPONSES, require_permission
 
@@ -39,6 +41,19 @@ SymbolPath = Annotated[str, Path(pattern=SYMBOL_PATTERN.pattern, description="Sy
 )
 def list_markets(catalogue: Catalogue, clock: MarketClock) -> list[MarketResponse]:
     return [to_market_response(view) for view in catalogue.describe_markets(clock())]
+
+
+@router.get(
+    "/session-summary",
+    operation_id="getSessionSummary",
+    summary="Places ouvertes et instruments négociables maintenant",
+    response_model=SessionSummaryResponse,
+)
+def get_session_summary(
+    catalogue: Catalogue, status: MarketStatus, market_clock: MarketClock, clock: Clock
+) -> SessionSummaryResponse:
+    is_enforced = status.current(clock()).is_session_schedule_enforced
+    return to_session_summary_response(catalogue.summarize_session(market_clock(), is_enforced))
 
 
 @router.get(

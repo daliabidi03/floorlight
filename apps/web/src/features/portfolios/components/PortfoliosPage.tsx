@@ -5,6 +5,7 @@ import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
@@ -20,7 +21,7 @@ function summarize(portfolios: PortfolioResponse[]): string {
   if (invested.length === 0 || best === undefined) {
     return "tout est encore en liquidités : chaque portefeuille garde son capital de départ, dans sa propre devise.";
   }
-  return `« ${best.name} » fait le meilleur parcours : ${formatPercent(profitRatio(best))} depuis le début. Chaque portefeuille se compare à son propre capital, dans sa devise.`;
+  return `« ${best.name} » fait le meilleur parcours : ${formatPercent(profitRatio(best), 2)} depuis le début. Chaque portefeuille se compare à son propre capital, dans sa devise.`;
 }
 
 /** Mes portefeuilles (TRD-04, UI-03) : un portefeuille par stratégie, chacun dans sa devise. */
@@ -29,17 +30,17 @@ export function PortfoliosPage() {
   const problem = error === null ? null : toProblem(error);
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl">Mes portefeuilles</h1>
-          <p className="mt-2 max-w-2xl text-text-muted">
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Mes portefeuilles"
+        description={
+          <>
             Chaque portefeuille a son capital virtuel, sa devise de référence et son journal des
             mouvements. Ouvrez-en un par stratégie pour les comparer.
-          </p>
-        </div>
-        {portfolios !== null && portfolios.length > 0 && <OpenPortfolioModal />}
-      </header>
+          </>
+        }
+        actions={<>{portfolios !== null && portfolios.length > 0 && <OpenPortfolioModal />}</>}
+      />
 
       {isLoading && (
         <div aria-busy="true" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">

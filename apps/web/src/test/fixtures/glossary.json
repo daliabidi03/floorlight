@@ -50,6 +50,13 @@
       "category": "MARKETS"
     },
     {
+      "code": "tradable-now",
+      "term": "Bourse ouverte, instrument négociable",
+      "definition": "Une bourse (place de cotation) est un lieu de marché avec ses horaires ; un instrument est ce que l'on achète ou vend (une action, une obligation, une paire de devises). Un instrument se négocie quand sa place est en séance ; un indice se suit sans se négocier.",
+      "example": "À 15:00 heure de Tunis, New York et Paris sont ouvertes, Tokyo est fermée : les actions de Coca-Cola et d'Airbus se négocient, celles de Toyota attendent l'ouverture de Tokyo.",
+      "category": "MARKETS"
+    },
+    {
       "code": "initial-capital",
       "term": "Capital initial",
       "definition": "Somme virtuelle déposée à l'ouverture du portefeuille, dans sa devise de référence : le point de départ pour mesurer le gain ou la perte.",

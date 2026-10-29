@@ -1,9 +1,9 @@
-import { ArrowDown, ArrowUp, Minus } from "lucide-react";
-
 import { formatAmount } from "@/shared/i18n/currencies";
 import { formatPercent } from "@/shared/i18n/format";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
 import { classNames } from "@/shared/lib/class-names";
+import { trendOf } from "@/shared/lib/trend";
+import { TrendIcon } from "@/shared/ui/TrendIcon";
 
 import { profitRatio } from "../utils/performance";
 
@@ -13,8 +13,7 @@ import { profitRatio } from "../utils/performance";
  */
 export function ProfitLine({ portfolio }: { portfolio: PortfolioResponse }) {
   const profit = Number(portfolio.profitSinceStart);
-  const direction = profit > 0 ? "up" : profit < 0 ? "down" : "flat";
-  const Icon = direction === "up" ? ArrowUp : direction === "down" ? ArrowDown : Minus;
+  const direction = trendOf(profit);
   const amount = formatAmount(portfolio.profitSinceStart, portfolio.referenceCurrency);
   return (
     <p
@@ -25,9 +24,9 @@ export function ProfitLine({ portfolio }: { portfolio: PortfolioResponse }) {
         direction === "flat" && "text-text-muted",
       )}
     >
-      <Icon size={16} aria-hidden="true" />
+      <TrendIcon trend={direction} size={16} />
       <span className="font-numeric">
-        {direction === "up" ? `+${amount}` : amount} ({formatPercent(profitRatio(portfolio))})
+        {direction === "up" ? `+${amount}` : amount} ({formatPercent(profitRatio(portfolio), 2)})
       </span>
       <span className="text-text-muted">depuis le début</span>
     </p>

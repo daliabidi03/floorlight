@@ -324,7 +324,10 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
         name: "Valeur du portefeuille sur 2 jours ouvrés, du 27/10/2026 au 28/10/2026",
       }),
     ).toBeInTheDocument();
-    expect(await within(hero).findByText("2 places ouvertes sur 3")).toBeInTheDocument();
+    expect(await within(hero).findByText("2 bourses ouvertes sur 3")).toBeInTheDocument();
+    expect(
+      within(hero).getByText("4 instruments négociables maintenant sur 5"),
+    ).toBeInTheDocument();
   });
 
   it("dit quel risque le portefeuille prend : feu, raisons, VaR avec confiance et horizon", async () => {

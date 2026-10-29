@@ -43,7 +43,7 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
       className="relative overflow-hidden rounded-card border border-border bg-surface-1 p-6"
     >
       <div aria-hidden="true" className="terminal-grid pointer-events-none absolute inset-0" />
-      <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] lg:items-center">
+      <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
         <div className={VALUE_BLOCK}>
           <p className="flex items-center gap-1 text-sm text-text-muted">
             Valeur totale · {shown.name}

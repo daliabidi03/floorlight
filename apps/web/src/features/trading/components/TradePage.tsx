@@ -8,6 +8,7 @@ import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
@@ -33,14 +34,16 @@ export function TradePage() {
   const side = searchParams.get("side") === "SELL" ? "SELL" : "BUY";
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <header>
-        <h1 className="text-2xl">Passer un ordre</h1>
-        <p className="mt-2 max-w-2xl text-text-muted">
-          Choisissez l'instrument, le sens et le type d'ordre : le coût estimé (fourchette,
-          glissement, frais, conversion) s'affiche avant l'envoi.
-        </p>
-      </header>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Passer un ordre"
+        description={
+          <>
+            Choisissez l'instrument, le sens et le type d'ordre : le coût estimé (fourchette,
+            glissement, frais, conversion) s'affiche avant l'envoi.
+          </>
+        }
+      />
       {(isLoading || catalogue.isLoading) && <Skeleton className="h-96 w-full" />}
       {problem !== null && (
         <ErrorState

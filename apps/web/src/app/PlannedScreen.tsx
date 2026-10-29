@@ -2,6 +2,7 @@ import { CalendarClock } from "lucide-react";
 
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { EmptyState } from "@/shared/ui/EmptyState";
+import { PageHeader } from "@/shared/ui/PageHeader";
 
 import type { Screen } from "./navigation";
 
@@ -11,10 +12,8 @@ import type { Screen } from "./navigation";
  */
 export function PlannedScreen({ screen }: { screen: Screen }) {
   return (
-    <div className="mx-auto flex max-w-4xl flex-col gap-6">
-      <header>
-        <h1 className="text-2xl">{screen.title}</h1>
-        <p className="mt-2 text-text-muted">{screen.description}</p>
+    <div className="flex flex-col gap-6">
+      <PageHeader title={screen.title} description={screen.description}>
         <ul aria-label="Exigences couvertes" className="mt-3 flex flex-wrap gap-2">
           {screen.requirements.map((requirement) => (
             <li
@@ -25,7 +24,7 @@ export function PlannedScreen({ screen }: { screen: Screen }) {
             </li>
           ))}
         </ul>
-      </header>
+      </PageHeader>
       <EmptyState
         icon={<CalendarClock size={32} aria-hidden="true" />}
         title={`Écran prévu en Phase ${screen.phase}`}

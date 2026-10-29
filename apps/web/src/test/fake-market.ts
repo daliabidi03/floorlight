@@ -193,6 +193,15 @@ export function marketHandlers(
     "GET /api/v1/market/news": (_init, url) => jsonResponse(200, fakeNews(url.searchParams)),
     "GET /api/v1/market/news/filters": () => jsonResponse(200, FAKE_NEWS_FILTERS),
     "GET /api/v1/market/public/places": () => jsonResponse(200, fakePublicPlaces()),
+    // Deux des trois places de fakePublicPlaces sont ouvertes ; un indice ne compte jamais
+    "GET /api/v1/market/session-summary": () =>
+      jsonResponse(200, {
+        openPlaces: 2,
+        totalPlaces: 3,
+        tradableNow: 4,
+        tradableTotal: 5,
+        isScheduleEnforced: true,
+      }),
   };
   for (const detail of details) {
     handlers[`GET /api/v1/market/instruments/${detail.symbol}`] = () => jsonResponse(200, detail);

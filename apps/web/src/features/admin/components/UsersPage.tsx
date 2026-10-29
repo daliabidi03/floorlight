@@ -1,6 +1,7 @@
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pagination } from "@/shared/ui/Pagination";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { Tabs } from "@/shared/ui/Tabs";
@@ -48,17 +49,17 @@ export function UsersPage() {
   );
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl">Utilisateurs et rôles</h1>
-          <p className="mt-2 text-text-muted">
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Utilisateurs et rôles"
+        description={
+          <>
             Comptes collaborateurs (invités) et clients (inscrits eux-mêmes), leurs rôles et leurs
             permissions. Chaque modification est inscrite au journal d'audit.
-          </p>
-        </div>
-        {canManage && <InviteUserModal />}
-      </header>
+          </>
+        }
+        actions={<>{canManage && <InviteUserModal />}</>}
+      />
       <Tabs
         label="Utilisateurs et rôles"
         items={[

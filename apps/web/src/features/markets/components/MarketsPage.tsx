@@ -5,6 +5,7 @@ import { useSearchParams } from "react-router";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
+import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { Button } from "@/shared/ui/Button";
 import { TextField } from "@/shared/ui/TextField";
@@ -40,17 +41,19 @@ export function MarketsPage() {
   const error = catalogue.error ?? markets.error;
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6">
-      <header>
-        <h1 className="text-2xl">Marchés</h1>
-        <p className="mt-2 text-text-muted">
-          Actions, obligations, matières premières et devises, cotées sur{" "}
-          {markets.markets.length > 0 ? markets.markets.length : "plusieurs"} places, chacune avec
-          son fuseau horaire, ses heures de séance et ses jours fériés ; les indices servent de
-          points de comparaison et ne se négocient pas. Ouvrez un instrument pour voir sa fiche ;
-          Ctrl+K le retrouve depuis n'importe quel écran.
-        </p>
-      </header>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Marchés"
+        description={
+          <>
+            Actions, obligations, matières premières et devises, cotées sur{" "}
+            {markets.markets.length > 0 ? markets.markets.length : "plusieurs"} places, chacune avec
+            son fuseau horaire, ses heures de séance et ses jours fériés ; les indices servent de
+            points de comparaison et ne se négocient pas. Ouvrez un instrument pour voir sa fiche ;
+            Ctrl+K le retrouve depuis n'importe quel écran.
+          </>
+        }
+      />
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="w-full max-w-sm">
           <TextField

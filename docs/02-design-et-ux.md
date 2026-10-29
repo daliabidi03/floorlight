@@ -192,9 +192,22 @@ Barre latérale groupée, libellés en français simple :
 
 ## 7. Composants du design system (`shared/ui`)
 
-`AppShell` · `Sidebar` · `TopBar` (horloge de séance, recherche d'actif `Ctrl+K`, bouton de thème soleil / lune, notifications, profil) · `ThemeToggle` · `TickerBand` · `KpiCard` · `ChartCard` · `PriceChart` · `DataTable` · `OrderTicket` · `RiskLight` · `ExplainCard` · `InfoBubble` · `TakeawayLine` · `BeforeAfter` · `ScenarioEditor` (curseurs de chocs) · `ModelComparisonTable` · `JobProgress` · `ProgressRing` · `DataBadge` · `EmptyState` · `ErrorState` · `Skeleton` · `Toast` · `Modal` · `Tabs` · `Stepper` · `CommandPalette`.
+`AppShell` · `Sidebar` · `TopBar` (horloge de séance, recherche d'actif `Ctrl+K`, bouton de thème soleil / lune, notifications, profil) · `ThemeToggle` · `TickerBand` · `PageHeader` · `TrendIcon` · `RangeField` · `Formula` · `KpiCard` · `ChartCard` · `PriceChart` · `DataTable` · `OrderTicket` · `RiskLight` · `ExplainCard` · `InfoBubble` · `TakeawayLine` · `BeforeAfter` · `ScenarioEditor` (curseurs de chocs) · `ModelComparisonTable` · `JobProgress` · `ProgressRing` · `DataBadge` · `EmptyState` · `ErrorState` · `Skeleton` · `Toast` · `Modal` · `Tabs` · `Stepper` · `CommandPalette`.
 
 Chaque composant est montré sur la page `/design` avec ses variantes, dans les deux thèmes.
+
+### Homogénéité des écrans (ajoutée le 29/10/2026, étape C)
+
+Relevée écran par écran sur les captures `docs/captures/design/avant-etape-bc/`, corrigée dans les composants partagés plutôt qu'écran par écran :
+
+- **Une seule largeur** : le cadre de l'application (`AppShell`) fixe la largeur du contenu (72 rem, centrée). Chaque titre commence au même endroit ; un formulaire peut rester plus étroit (profil), aligné à gauche.
+- **Un seul en-tête** (`PageHeader`) : le titre, une description de 48 rem au plus, les actions à droite, alignées sur la dernière ligne (sous le texte sur un petit écran).
+- **Les actions d'une carte** (`Card`) restent à droite de son titre, même sous une longue description.
+- **Une seule flèche de variation** (`TrendIcon`) : ↗ hausse, ↘ baisse, → stable, pour un prix, un portefeuille ou un indicateur. Les flèches de tri des tableaux sont d'une autre nature et restent ↑ ↓.
+- **Pourcentages d'un portefeuille à 2 décimales** partout (une variation de 0,02 % ne s'écrit plus 0,0 %).
+- **Barres de filtres** : les champs sur une même ligne ; une aide longue passe sous la barre, toujours liée à son champ (`aria-describedby`).
+- **Séance du tableau de bord** : « 6 bourses ouvertes sur 21 » puis « 48 instruments négociables maintenant sur 61 », comptés par le moteur (`GET /api/v1/market/session-summary`), avec la bulle « Bourse ouverte, instrument négociable ».
+- **« Que se passe-t-il sur les marchés ? »** : pleine largeur, les places et leur état, les plus fortes variations et les derniers titres en direct, et un bouton « Plein écran » (API Fullscreen ; absent si le navigateur ne la connaît pas).
 
 ---
 

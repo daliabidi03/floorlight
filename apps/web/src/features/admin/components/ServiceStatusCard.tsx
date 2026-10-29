@@ -49,8 +49,8 @@ export function ServiceStatusCard({ service }: { service: ServiceHealthView }) {
       className="flex h-full min-w-0 flex-col gap-3 rounded-card border border-border bg-surface-1 p-5"
     >
       {/* Sur un écran étroit, l'état passe sous le nom plutôt que d'élargir la carte (NFR-03). */}
-      <header className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
+      <header className="flex items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <h2 id={`service-${service.name}`} className="font-numeric text-base font-medium">
             {service.name}
           </h2>

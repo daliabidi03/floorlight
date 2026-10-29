@@ -36,7 +36,7 @@ export const WIDGET_WIDTHS: Record<WidgetCode, "full" | "half"> = {
   RISK_ALERTS: "half",
   POSITION_NEWS: "half",
   RECENT_TRANSACTIONS: "full",
-  NEWS: "half",
+  NEWS: "full",
   MACRO_INDICATORS: "full",
   SERVICES_HEALTH: "full",
 };

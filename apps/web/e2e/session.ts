@@ -531,6 +531,17 @@ async function mockMarketData(page: Page): Promise<void> {
   await page.route("**/api/v1/market/markets", (route) =>
     route.fulfill({ json: INTERFACE_MARKETS }),
   );
+  await page.route("**/api/v1/market/session-summary", (route) =>
+    route.fulfill({
+      json: {
+        openPlaces: INTERFACE_PLACES.places.filter((place) => place.sessionState === "OPEN").length,
+        totalPlaces: INTERFACE_PLACES.places.length,
+        tradableNow: 3,
+        tradableTotal: 4,
+        isScheduleEnforced: true,
+      },
+    }),
+  );
   await page.route("**/api/v1/market/instruments", (route) =>
     route.fulfill({ json: INTERFACE_INSTRUMENTS }),
   );
