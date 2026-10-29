@@ -1,5 +1,7 @@
-# Cahier des charges structuré — Floorlight (Simulateur de Salle de Marché)
+# Cahier des charges structuré — Floorlight
 
+> Floorlight est un simulateur de salle de marché pédagogique (projet intégré ESPRIT, option Fintech, 2026-2027).
+>
 > Transcription exhaustive du sujet officiel (`docs/00-cahier-des-charges-original.pdf`), découpée en exigences identifiées. **Rien n'a été retiré.**
 > La section du PDF est indiquée entre crochets. Les **critères d'acceptation**, les **précisions techniques**, les fonctionnalités originales `EXT-*` et les exigences non fonctionnelles `NFR-*` sont des ajouts de l'équipe, signalés comme tels.
 >
@@ -326,7 +328,7 @@ L'administrateur gère efficacement :
 - **REF-01** — Se familiariser avec les salles de marché et les simulateurs en s'inscrivant à l'un des simulateurs recommandés.
   - En français : goldenboys.fr · boursematch.com · fun-trades.com · traderon-line.com · nettrader.fr · jeudebourse.com · bourse-academie.com
   - En anglais : stocktrak.com · virtualtrader.co.uk · vivatrader.com · marketwatch.com/game · howthemarketworks.com · optionshouse.com/virtual · weseed.com · nobletrading.com
-  *Acceptation :* `docs/benchmark.md` : pour chaque site, accessible ou non à ce jour, fonctionnalités, points forts, points faibles, ce que notre plateforme fait mieux ; si un site est fermé, le noter et ajouter une alternative actuelle. **Inscription effective sur au moins un simulateur actif**, avec date, captures d'écran (`docs/benchmark/`) et observations consignées dans `docs/benchmark.md`.
+  *Acceptation :* `docs/benchmark.md` : pour chaque site, accessible ou non à ce jour, fonctionnalités, points forts, points faibles, ce que notre plateforme fait mieux ; si un site est fermé, le noter et ajouter une alternative actuelle. **Inscription effective sur au moins un simulateur actif**, avec date, captures d'écran (`docs/captures/ref-01/`) et observations consignées dans `docs/benchmark.md`.
 
 ---
 

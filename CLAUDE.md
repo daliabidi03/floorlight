@@ -212,7 +212,7 @@ Interdits : abréviations obscures (`calc`, `tmp`, `mgr`, `data2`), noms fourre-
 
 | Français | Code |
 |---|---|
-| Actif · classe d'actif | `Instrument` · `AssetClass` (`EQUITY`, `BOND`, `COMMODITY`, `FOREX`) |
+| Actif · classe d'actif | `Instrument` · `AssetClass` (`EQUITY`, `BOND`, `COMMODITY`, `FOREX` ; `INDEX` pour les indices suivis mais non négociables, ADR-009) |
 | Cotation · bougie | `Quote` · `Candle` |
 | Ordre · sens · type | `Order` · `OrderSide` (`BUY`, `SELL`) · `OrderType` (`MARKET`, `LIMIT`, `STOP`, `STOP_LIMIT`) |
 | Statut d'ordre | `OrderStatus` (`PENDING`, `PARTIALLY_FILLED`, `FILLED`, `CANCELLED`, `REJECTED`, `EXPIRED`) |

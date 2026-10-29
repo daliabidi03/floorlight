@@ -1,6 +1,8 @@
 # Planning prévisionnel — Floorlight
 
 > Projet individuel (un seul développeur, assisté par Claude Code). Établi le 26/10/2026, **sans date de soutenance connue** : à recaler dès qu'elle sera fixée.
+>
+> **Hypothèse de travail (confirmée le 29/10/2026, date toujours inconnue)** : soutenance vers le **11/06/2027**, fin du calendrier ci-dessous. Toutes les dates à venir en découlent ; si la date réelle est plus tôt, appliquer le §4.
 > Revu à chaque fin de phase (rituel de fin de phase, `PROMPTS.md`).
 
 ---
