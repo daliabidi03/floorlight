@@ -56,7 +56,7 @@ describe("Un portefeuille (UI-03, TRD-04)", () => {
           }),
         ]),
     });
-    renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+    await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
 
     expect(await screen.findByRole("heading", { name: "Croissance" })).toBeInTheDocument();
     const indicators = normalizeSpaces(
@@ -94,7 +94,7 @@ describe("Un portefeuille (UI-03, TRD-04)", () => {
       "GET /api/v1/protections": () => jsonResponse(200, []),
       [`POST ${ROUTE}/reset`]: reset,
     });
-    renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+    await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
     const user = userEvent.setup();
 
     await screen.findByRole("table", { name: /Risque de chaque position/ });
@@ -135,7 +135,7 @@ describe("Un portefeuille (UI-03, TRD-04)", () => {
       [`GET ${ROUTE}/risk`]: readRisk,
       "GET /api/v1/protections": () => jsonResponse(200, []),
     });
-    renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+    await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
     await screen.findByRole("table", { name: /Risque de chaque position/ });
     const readsBefore = [readAllocation, readRisk].map((spy) => spy.mock.calls.length);
 
@@ -164,7 +164,7 @@ describe("Un portefeuille (UI-03, TRD-04)", () => {
           detail: "Portefeuille introuvable.",
         }),
     });
-    renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+    await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
 
     expect(await screen.findByText("Portefeuille introuvable")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Voir mes portefeuilles" })).toBeInTheDocument();
@@ -212,7 +212,7 @@ describe("Positions et répartition (UI-03, UI-04)", () => {
 
   it("montre les positions ouvertes au dernier cours, avec leur P&L latent en montant et en pourcentage", async () => {
     stubPortfolio();
-    renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+    await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
 
     const table = await screen.findByRole("table", { name: "Positions ouvertes" });
     const row = normalizeSpaces(within(table).getAllByRole("row")[1]?.textContent ?? null);
@@ -224,7 +224,7 @@ describe("Positions et répartition (UI-03, UI-04)", () => {
 
   it("montre les positions fermées : dates, prix d'entrée et de sortie, P&L réalisé, durée de détention", async () => {
     stubPortfolio();
-    renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+    await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("tab", { name: "Fermées (1)" }));
@@ -239,7 +239,7 @@ describe("Positions et répartition (UI-03, UI-04)", () => {
 
   it("répartit la valeur par classe d'actifs et par devise, liquidités comprises", async () => {
     stubPortfolio();
-    renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+    await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
 
     const byClass = await screen.findByRole("list", { name: "Par classe d'actifs" });
     expect(normalizeSpaces(byClass.textContent)).toContain("Liquidités6 800,00 USD · 68,0 %");
@@ -254,7 +254,7 @@ describe("Positions et répartition (UI-03, UI-04)", () => {
   it("relit la valeur quand un nouveau cours arrive pour un instrument détenu", async () => {
     const readPositions = vi.fn<FakeHandler>(() => jsonResponse(200, [fakePosition()]));
     stubPortfolio({ [`GET ${ROUTE}/positions`]: readPositions });
-    renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+    await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
     await screen.findByRole("table", { name: "Positions ouvertes" });
     const readsBefore = readPositions.mock.calls.length;
 
@@ -291,7 +291,7 @@ describe("Positions et répartition (UI-03, UI-04)", () => {
       "GET /api/v1/protections": () => jsonResponse(200, []),
       "PUT /api/v1/protections": protect,
     });
-    renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+    await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
     const user = userEvent.setup();
 
     const table = await screen.findByRole("table", { name: "Positions ouvertes" });

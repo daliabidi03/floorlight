@@ -15,7 +15,7 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
 
   it("liste les instruments avec leur place de cotation et son état", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    renderAppAt("/markets");
+    await renderAppAt("/markets");
 
     const table = await screen.findByRole("table", { name: "Tous les instruments" });
     const airbus = within(table)
@@ -31,7 +31,7 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
 
   it("ne montre que les instruments d'une place choisie sur la carte des places (EXT-11)", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    const { router } = renderAppAt("/markets?place=EURONEXT_PARIS");
+    const { router } = await renderAppAt("/markets?place=EURONEXT_PARIS");
     const user = userEvent.setup();
 
     expect(await screen.findByText("Place : Euronext Paris")).toBeInTheDocument();
@@ -46,7 +46,7 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
 
   it("explique chaque colonne par une bulle du glossaire central (EXT-08)", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    renderAppAt("/markets");
+    await renderAppAt("/markets");
 
     const table = await screen.findByRole("table", { name: "Tous les instruments" });
     for (const header of [
@@ -64,7 +64,7 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
 
   it("range les instruments par classe d'actif dans des onglets", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    renderAppAt("/markets");
+    await renderAppAt("/markets");
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("tab", { name: "Devises (1)" }));
@@ -95,7 +95,7 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
       ...marketHandlers(),
       "GET /api/v1/market/instruments": () => jsonResponse(200, instruments),
     });
-    renderAppAt("/markets");
+    await renderAppAt("/markets");
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("tab", { name: "Indices (1)" }));
@@ -109,7 +109,7 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
 
   it("recherche par nom ou symbole, et explique une recherche sans résultat", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    renderAppAt("/markets");
+    await renderAppAt("/markets");
     const user = userEvent.setup();
     const search = await screen.findByLabelText("Rechercher un instrument");
 
@@ -131,7 +131,7 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
           ? jsonResponse(503, { status: 503, code: "HTTP_503", detail: "Service indisponible." })
           : jsonResponse(200, []),
     });
-    renderAppAt("/markets");
+    await renderAppAt("/markets");
     const user = userEvent.setup();
 
     const alert = await screen.findByRole("alert");

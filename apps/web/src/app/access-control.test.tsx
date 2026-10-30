@@ -23,7 +23,7 @@ describe("accès aux écrans selon la session et les permissions", () => {
   it("renvoie un visiteur sans session vers la connexion, en gardant l'écran demandé", async () => {
     stubPlatform(ANONYMOUS_HANDLERS);
 
-    renderAppAt("/admin/users");
+    await renderAppAt("/admin/users");
 
     expect(await screen.findByRole("heading", { level: 1, name: "Connexion" })).toBeInTheDocument();
     expect(
@@ -38,7 +38,7 @@ describe("accès aux écrans selon la session et les permissions", () => {
       ),
     );
 
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
 
     const sidebar = await screen.findByRole("navigation", { name: "Navigation principale" });
     expect(await within(sidebar).findByRole("link", { name: "Trader" })).toBeInTheDocument();
@@ -64,7 +64,7 @@ describe("accès aux écrans selon la session et les permissions", () => {
       ),
     );
 
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
 
     const sidebar = await screen.findByRole("navigation", { name: "Navigation principale" });
     expect(
@@ -83,7 +83,7 @@ describe("accès aux écrans selon la session et les permissions", () => {
       ),
     );
 
-    renderAppAt("/admin/audit-log");
+    await renderAppAt("/admin/audit-log");
 
     expect(await screen.findByText("Accès réservé")).toBeInTheDocument();
     expect(screen.getByText(/audit:read/)).toBeInTheDocument();
@@ -106,7 +106,7 @@ describe("accès aux écrans selon la session et les permissions", () => {
           : jsonResponse(200, account),
     });
 
-    renderAppAt("/markets");
+    await renderAppAt("/markets");
 
     const alert = await screen.findByRole("alert");
     expect(within(alert).getByText(/Trop de requêtes/)).toBeInTheDocument();

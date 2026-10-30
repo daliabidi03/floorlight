@@ -40,7 +40,7 @@ describe("Journal d'audit (SEC-07, EXT-07)", () => {
 
   it("affiche chaque opération avec son acteur, sa cible et ses détails, sans donnée personnelle", async () => {
     platform({});
-    renderAppAt("/admin/audit-log");
+    await renderAppAt("/admin/audit-log");
 
     const row = (await screen.findByText("Rôles modifiés", { selector: "td" })).closest("tr");
     expect(row).toHaveTextContent("Admin (démo) (Administrateur)");
@@ -61,7 +61,7 @@ describe("Journal d'audit (SEC-07, EXT-07)", () => {
         "Les 128 lignes du journal sont intactes : aucune n'a été modifiée, supprimée ou insérée.",
       verifiedAt: "2026-10-27T09:20:00Z",
     });
-    renderAppAt("/admin/audit-log");
+    await renderAppAt("/admin/audit-log");
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: "Vérifier l'intégrité" }));
@@ -82,7 +82,7 @@ describe("Journal d'audit (SEC-07, EXT-07)", () => {
         "Ligne n° 42 : Le contenu de cette ligne a été modifié après son enregistrement.",
       verifiedAt: "2026-10-27T09:20:00Z",
     });
-    renderAppAt("/admin/audit-log");
+    await renderAppAt("/admin/audit-log");
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: "Vérifier l'intégrité" }));
@@ -97,7 +97,7 @@ describe("Journal d'audit (SEC-07, EXT-07)", () => {
       "GET /api/v1/admin/audit-logs": () =>
         jsonResponse(200, { items: [], page: 0, size: 50, totalCount: 0 }),
     });
-    renderAppAt("/admin/audit-log");
+    await renderAppAt("/admin/audit-log");
 
     expect(
       await screen.findByText(/réservée aux comptes qui ont la permission audit:verify/),

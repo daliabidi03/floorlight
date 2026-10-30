@@ -33,14 +33,14 @@ function page(items: unknown[], totalCount = items.length, pageNumber = 0) {
   return jsonResponse(200, { items, page: pageNumber, size: 25, totalCount });
 }
 
-function showHistory(executions: FakeHandler) {
+async function showHistory(executions: FakeHandler) {
   stubPlatform({
     ...sessionHandlers(TRADER),
     ...marketHandlers(),
     "GET /api/v1/portfolios": () => jsonResponse(200, [PORTFOLIO]),
     "GET /api/v1/executions": executions,
   });
-  renderAppAt("/transactions");
+  await renderAppAt("/transactions");
 }
 
 /** Paramètres de la dernière demande d'historique. */
@@ -74,7 +74,7 @@ describe("Historique des transactions (TRD-05)", () => {
   });
 
   it("montre chaque exécution, son portefeuille, son origine et ses montants", async () => {
-    showHistory(() => page([fakeExecution(), SALE]));
+    await showHistory(() => page([fakeExecution(), SALE]));
 
     const table = await screen.findByRole("table", { name: "Historique des transactions" });
     const rows = within(table).getAllByRole("row");
@@ -87,7 +87,7 @@ describe("Historique des transactions (TRD-05)", () => {
 
   it("envoie les filtres au serveur et revient à la première page", async () => {
     const executions = vi.fn<FakeHandler>(() => page([fakeExecution()]));
-    showHistory(executions);
+    await showHistory(executions);
     const user = userEvent.setup();
     await screen.findByRole("table", { name: "Historique des transactions" });
 
@@ -104,7 +104,7 @@ describe("Historique des transactions (TRD-05)", () => {
 
   it("refuse une période à l'envers avant de demander quoi que ce soit", async () => {
     const executions = vi.fn<FakeHandler>(() => page([fakeExecution()]));
-    showHistory(executions);
+    await showHistory(executions);
     const user = userEvent.setup();
     await screen.findByRole("table", { name: "Historique des transactions" });
 
@@ -117,7 +117,7 @@ describe("Historique des transactions (TRD-05)", () => {
 
   it("trie par montant côté serveur, d'abord du plus grand au plus petit", async () => {
     const executions = vi.fn<FakeHandler>(() => page([fakeExecution()]));
-    showHistory(executions);
+    await showHistory(executions);
     const user = userEvent.setup();
     await screen.findByRole("table", { name: "Historique des transactions" });
 
@@ -141,7 +141,7 @@ describe("Historique des transactions (TRD-05)", () => {
     const executions = vi.fn<FakeHandler>((_, url) =>
       page([fakeExecution()], 60, Number(url.searchParams.get("page"))),
     );
-    showHistory(executions);
+    await showHistory(executions);
     const user = userEvent.setup();
 
     expect(await screen.findByText(/Page 1 sur 3/)).toBeInTheDocument();
@@ -153,7 +153,7 @@ describe("Historique des transactions (TRD-05)", () => {
 
   it("exporte en CSV tous les résultats des filtres", async () => {
     const executions = vi.fn<FakeHandler>(() => page([fakeExecution(), SALE]));
-    showHistory(executions);
+    await showHistory(executions);
     const user = userEvent.setup();
     await screen.findByRole("table", { name: "Historique des transactions" });
 
@@ -169,7 +169,7 @@ describe("Historique des transactions (TRD-05)", () => {
 
   it("explique la page vide, sans ou avec filtres", async () => {
     const executions = vi.fn<FakeHandler>(() => page([]));
-    showHistory(executions);
+    await showHistory(executions);
     const user = userEvent.setup();
 
     expect(await screen.findByText("Aucune transaction pour l'instant")).toBeInTheDocument();
@@ -188,7 +188,7 @@ describe("Historique des transactions (TRD-05)", () => {
       .fn<FakeHandler>()
       .mockReturnValueOnce(page([]))
       .mockReturnValue(page([fakeExecution()]));
-    showHistory(executions);
+    await showHistory(executions);
     expect(await screen.findByText("Aucune transaction pour l'instant")).toBeInTheDocument();
 
     act(() => {
@@ -217,7 +217,7 @@ describe("Historique des transactions (TRD-05)", () => {
         }),
       )
       .mockReturnValue(page([fakeExecution()]));
-    showHistory(executions);
+    await showHistory(executions);
     const user = userEvent.setup();
 
     await screen.findByText("Le service est momentanément indisponible.", undefined, {

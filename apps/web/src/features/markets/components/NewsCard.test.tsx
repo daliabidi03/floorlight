@@ -26,7 +26,7 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
 
   it("donne sur la page Marchés les derniers titres, leur éditeur et leur date", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    renderAppAt("/markets");
+    await renderAppAt("/markets");
 
     const list = await screen.findByRole("list", { name: "Actualités financières" });
     const items = within(list).getAllByRole("listitem");
@@ -53,7 +53,7 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
   it("filtre le fil par langue et par source, et explique un filtre sans résultat", async () => {
     const user = userEvent.setup();
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    renderAppAt("/markets");
+    await renderAppAt("/markets");
     const card = await screen.findByRole("region", { name: "Actualités financières" });
     await within(card).findByRole("list", { name: "Actualités financières" });
 
@@ -76,7 +76,7 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
 
   it("ne garde sur la fiche d'un instrument que ses actualités", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([COCA_COLA]) });
-    renderAppAt("/markets/KO");
+    await renderAppAt("/markets/KO");
 
     const list = await screen.findByRole("list", { name: "Actualités : Coca-Cola" });
     expect(within(list).getAllByRole("listitem")).toHaveLength(1);
@@ -91,7 +91,7 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
       ...marketHandlers(),
       [NEWS_ROUTE]: () => jsonResponse(200, { articles: [], sources: [], lastCollectedAt: null }),
     });
-    renderAppAt("/markets");
+    await renderAppAt("/markets");
 
     const card = await screen.findByRole("region", { name: "Actualités financières" });
     expect(await within(card).findByText("Aucune actualité pour l'instant")).toBeInTheDocument();
@@ -107,7 +107,7 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
           ? jsonResponse(503, { status: 503, code: "HTTP_503", detail: "Service indisponible." })
           : jsonResponse(200, { articles: [], sources: [], lastCollectedAt: null }),
     });
-    renderAppAt("/markets");
+    await renderAppAt("/markets");
     const user = userEvent.setup();
 
     const card = await screen.findByRole("region", { name: "Actualités financières" });

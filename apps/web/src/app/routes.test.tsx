@@ -17,8 +17,8 @@ describe("navigation de l'application", () => {
     vi.unstubAllGlobals();
   });
 
-  it("présente Floorlight sur la page d'accueil, avec l'avertissement NFR-10", () => {
-    renderAppAt("/");
+  it("présente Floorlight sur la page d'accueil, avec l'avertissement NFR-10", async () => {
+    await renderAppAt("/");
 
     expect(screen.getByRole("heading", { level: 1, name: "Floorlight" })).toBeInTheDocument();
     // Avant la connexion, le mode du moteur n'est pas connu : rien n'est promis
@@ -29,7 +29,7 @@ describe("navigation de l'application", () => {
 
   it("dit dans le bandeau que les prix sont simulés en mode Simulé", async () => {
     stubPlatform({ ...sessionHandlers(fakeAccount()), ...marketHandlers(), ...quoteHandlers() });
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
 
     await waitFor(() => {
       expect(screen.getByRole("note")).toHaveTextContent(/^Prix simulés par le moteur de marché/);
@@ -42,7 +42,7 @@ describe("navigation de l'application", () => {
       screen,
     ]),
   )("ouvre l'écran %s dans le cadre de l'application", async (path, expected) => {
-    renderAppAt(path);
+    await renderAppAt(path);
 
     // Certains écrans sont chargés à la demande : on attend leur titre.
     expect(
@@ -56,7 +56,7 @@ describe("navigation de l'application", () => {
 
   it("ouvre la fiche d'un actif depuis son symbole", async () => {
     stubPlatform({ ...sessionHandlers(fakeAccount()), ...marketHandlers() });
-    renderAppAt("/markets/EURUSD");
+    await renderAppAt("/markets/EURUSD");
 
     expect(
       await screen.findByRole("heading", { level: 1, name: /Euro \/ Dollar américain/ }),
@@ -67,7 +67,7 @@ describe("navigation de l'application", () => {
     "annonce l'écran public %s à un visiteur sans session",
     async (path, expected) => {
       stubPlatform(ANONYMOUS_HANDLERS);
-      renderAppAt(path);
+      await renderAppAt(path);
 
       expect(
         await screen.findByRole("heading", { level: 1, name: expected.title }),
@@ -76,14 +76,14 @@ describe("navigation de l'application", () => {
   );
 
   it("indique la phase prévue des écrans pas encore construits", async () => {
-    renderAppAt("/strategies");
+    await renderAppAt("/strategies");
 
     expect(await screen.findByText("Écran prévu en Phase 5")).toBeInTheDocument();
     expect(screen.getByRole("list", { name: "Exigences couvertes" })).toHaveTextContent("ANA-03");
   });
 
   it("regroupe la barre latérale comme docs/02 §5", async () => {
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
     // La barre latérale attend le profil (permissions) pour proposer les écrans réservés
     await screen.findByRole("link", { name: "Utilisateurs & rôles" });
 
@@ -100,22 +100,22 @@ describe("navigation de l'application", () => {
     );
   });
 
-  it("répond par une page claire à une adresse inconnue", () => {
-    renderAppAt("/adresse-inconnue");
+  it("répond par une page claire à une adresse inconnue", async () => {
+    await renderAppAt("/adresse-inconnue");
 
     expect(screen.getByText("Cette page n'existe pas")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Revenir à l'accueil" })).toHaveAttribute("href", "/");
   });
 
   it("affiche un message d'erreur humain si la plateforme ne répond pas (page À propos)", async () => {
-    renderAppAt("/about");
+    await renderAppAt("/about");
 
     expect(await screen.findByRole("alert")).toHaveTextContent("core-api");
     expect(screen.getByRole("button", { name: "Réessayer" })).toBeInTheDocument();
   });
 
   it("envoie un utilisateur déjà connecté de la page de connexion vers son tableau de bord", async () => {
-    renderAppAt("/login");
+    await renderAppAt("/login");
 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Comment va mon portefeuille ?" }),

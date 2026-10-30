@@ -26,7 +26,7 @@ describe("Mon profil (NFR-04, SEC-01, SEC-05)", () => {
       ...sessionHandlers(fakeAccount()),
       "PUT /api/v1/me/preferences": savePreferences,
     });
-    renderAppAt("/profile");
+    await renderAppAt("/profile");
     const user = userEvent.setup();
 
     await user.selectOptions(await screen.findByLabelText("Devise de référence"), "TND");
@@ -51,7 +51,7 @@ describe("Mon profil (NFR-04, SEC-01, SEC-05)", () => {
         }),
       "POST /api/v1/me/totp/enable": enable,
     });
-    renderAppAt("/profile");
+    await renderAppAt("/profile");
     const user = userEvent.setup();
 
     await user.click(
@@ -70,7 +70,7 @@ describe("Mon profil (NFR-04, SEC-01, SEC-05)", () => {
   it("supprime le compte après confirmation par le mot de passe, puis revient à l'accueil", async () => {
     const deletion = vi.fn<FakeHandler>(() => new Response(null, { status: 204 }));
     stubPlatform({ ...sessionHandlers(fakeAccount()), "POST /api/v1/me/deletion": deletion });
-    renderAppAt("/profile");
+    await renderAppAt("/profile");
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: "Supprimer mon compte" }));

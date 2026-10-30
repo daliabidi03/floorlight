@@ -50,7 +50,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
 
   it("demande d'abord un portefeuille", async () => {
     stubPlatform(tradingHandlers({ "GET /api/v1/portfolios": () => jsonResponse(200, []) }));
-    renderAppAt("/trade");
+    await renderAppAt("/trade");
 
     expect(await screen.findByText("Ouvrez d'abord un portefeuille")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ouvrir un portefeuille" })).toHaveAttribute(
@@ -62,7 +62,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
   it("estime le coût, puis envoie l'ordre avec une clé d'envoi unique et annonce son exécution", async () => {
     const place = vi.fn<FakeHandler>(() => jsonResponse(201, fakeOrder()));
     stubPlatform(tradingHandlers({ "POST /api/v1/orders": place }));
-    renderAppAt("/trade?symbol=KO");
+    await renderAppAt("/trade?symbol=KO");
     const user = userEvent.setup();
 
     await user.type(await screen.findByLabelText("Quantité"), "10");
@@ -108,7 +108,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
         "POST /api/v1/orders": () => jsonResponse(201, fakeOrder()),
       }),
     );
-    renderAppAt("/trade?symbol=KO");
+    await renderAppAt("/trade?symbol=KO");
     const user = userEvent.setup();
 
     await user.type(await screen.findByLabelText("Quantité"), "10");
@@ -143,7 +143,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
       })
       .mockImplementation(() => jsonResponse(201, fakeOrder()));
     stubPlatform(tradingHandlers({ "POST /api/v1/orders": place }));
-    renderAppAt("/trade?symbol=KO");
+    await renderAppAt("/trade?symbol=KO");
     const user = userEvent.setup();
 
     await user.type(await screen.findByLabelText("Quantité"), "10");
@@ -161,7 +161,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
 
   it("prévient qu'une place fermée fera attendre l'ordre", async () => {
     stubPlatform(tradingHandlers());
-    renderAppAt("/trade?symbol=AIR");
+    await renderAppAt("/trade?symbol=AIR");
 
     expect(await screen.findByText("Euronext Paris est fermée")).toBeInTheDocument();
   });
@@ -169,7 +169,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
   it("vérifie le cours limite au pas de cotation avant tout envoi", async () => {
     const preview = vi.fn<FakeHandler>(() => jsonResponse(200, fakePreview()));
     stubPlatform(tradingHandlers({ "POST /api/v1/orders/preview": preview }));
-    renderAppAt("/trade?symbol=KO");
+    await renderAppAt("/trade?symbol=KO");
     const user = userEvent.setup();
 
     await user.selectOptions(await screen.findByLabelText("Type d'ordre"), "LIMIT");
@@ -194,7 +194,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
           }),
       }),
     );
-    renderAppAt("/trade?symbol=KO&side=SELL");
+    await renderAppAt("/trade?symbol=KO&side=SELL");
     const user = userEvent.setup();
 
     await user.type(await screen.findByLabelText("Quantité"), "5");
@@ -230,7 +230,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
           }),
       }),
     );
-    renderAppAt("/trade");
+    await renderAppAt("/trade");
     const user = userEvent.setup();
 
     const table = await screen.findByRole("table", { name: "Ordres du portefeuille" });
@@ -276,7 +276,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
         [`POST /api/v1/orders/${pending.id}/cancel`]: cancel,
       }),
     );
-    renderAppAt("/trade");
+    await renderAppAt("/trade");
     const user = userEvent.setup();
 
     const table = await screen.findByRole("table", { name: "Ordres du portefeuille" });
@@ -291,7 +291,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
   it("joint une protection à un achat : stop-loss et take-profit envoyés avec l'ordre", async () => {
     const place = vi.fn<FakeHandler>(() => jsonResponse(201, fakeOrder()));
     stubPlatform(tradingHandlers({ "POST /api/v1/orders": place }));
-    renderAppAt("/trade?symbol=KO");
+    await renderAppAt("/trade?symbol=KO");
     const user = userEvent.setup();
 
     await user.type(await screen.findByLabelText("Quantité", { exact: true }), "10");
@@ -316,7 +316,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
           jsonResponse(200, [fakeOrder({ side: "SELL", source: "STOP_LOSS" })]),
       }),
     );
-    renderAppAt("/trade");
+    await renderAppAt("/trade");
 
     const table = await screen.findByRole("table", { name: "Ordres du portefeuille" });
     expect(table).toHaveTextContent("Déclenché par le stop-loss");
@@ -325,7 +325,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
   it("montre le feu de risque avant de confirmer : score, avant → après, raisons", async () => {
     const check = vi.fn<FakeHandler>(() => jsonResponse(200, fakePreTradeCheck()));
     stubPlatform(tradingHandlers({ "POST /api/v1/pre-trade-checks": check }));
-    renderAppAt("/trade?symbol=KO");
+    await renderAppAt("/trade?symbol=KO");
     const user = userEvent.setup();
 
     await user.type(await screen.findByLabelText("Quantité"), "10");
@@ -378,7 +378,7 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
           ),
       }),
     );
-    renderAppAt("/trade?symbol=KO");
+    await renderAppAt("/trade?symbol=KO");
     const user = userEvent.setup();
 
     await user.type(await screen.findByLabelText("Quantité"), "40");

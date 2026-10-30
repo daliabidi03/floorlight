@@ -64,7 +64,7 @@ function dashboard(
   };
 }
 
-function showDashboard(handlers: Record<string, FakeHandler>) {
+async function showDashboard(handlers: Record<string, FakeHandler>) {
   stubPlatform({
     ...sessionHandlers(TRADER),
     ...marketHandlers(),
@@ -81,7 +81,7 @@ function showDashboard(handlers: Record<string, FakeHandler>) {
       jsonResponse(200, { items: [fakeExecution()], page: 0, size: 5, totalCount: 1 }),
     ...handlers,
   });
-  renderAppAt("/dashboard");
+  await renderAppAt("/dashboard");
 }
 
 function widgetTitles(): string[] {
@@ -97,7 +97,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
   });
 
   it("montre les widgets du rôle, dans leur ordre, sur le premier portefeuille", async () => {
-    showDashboard({
+    await showDashboard({
       "GET /api/v1/me/dashboard": () =>
         jsonResponse(200, dashboard(["PORTFOLIO_SUMMARY", "RECENT_TRANSACTIONS"], true)),
     });
@@ -117,7 +117,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
         })),
       }),
     );
-    showDashboard({
+    await showDashboard({
       "GET /api/v1/me/dashboard": () =>
         jsonResponse(200, dashboard(["PORTFOLIO_SUMMARY", "RECENT_TRANSACTIONS"])),
       "PUT /api/v1/me/dashboard": replace,
@@ -159,7 +159,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
           })),
         }),
       );
-    showDashboard({
+    await showDashboard({
       "GET /api/v1/me/dashboard": () =>
         jsonResponse(200, dashboard(["PORTFOLIO_SUMMARY", "RECENT_TRANSACTIONS", "RISK_ALERTS"])),
       "PUT /api/v1/me/dashboard": replace,
@@ -187,7 +187,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     const replace = vi.fn<FakeHandler>(() =>
       jsonResponse(200, dashboard(["RECENT_TRANSACTIONS", "PORTFOLIO_SUMMARY"])),
     );
-    showDashboard({
+    await showDashboard({
       "GET /api/v1/me/dashboard": () =>
         jsonResponse(200, dashboard(["PORTFOLIO_SUMMARY", "RECENT_TRANSACTIONS"])),
       "PUT /api/v1/me/dashboard": replace,
@@ -232,7 +232,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     const reset = vi.fn<FakeHandler>(() =>
       jsonResponse(200, dashboard(["PORTFOLIO_SUMMARY", "RECENT_TRANSACTIONS"], true)),
     );
-    showDashboard({
+    await showDashboard({
       "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["PORTFOLIO_SUMMARY"])),
       "PUT /api/v1/me/dashboard": replace,
       "DELETE /api/v1/me/dashboard": reset,
@@ -258,7 +258,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
   });
 
   it("explique un tableau de bord vide et revient en arrière si l'enregistrement échoue", async () => {
-    showDashboard({
+    await showDashboard({
       "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["PORTFOLIO_SUMMARY"])),
       "PUT /api/v1/me/dashboard": () =>
         jsonResponse(503, {
@@ -279,7 +279,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
   });
 
   it("dit quand le tableau de bord est vide", async () => {
-    showDashboard({ "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard([])) });
+    await showDashboard({ "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard([])) });
 
     expect(await screen.findByText("Votre tableau de bord est vide")).toBeInTheDocument();
   });
@@ -296,7 +296,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
         }),
       )
       .mockReturnValue(jsonResponse(200, dashboard(["PORTFOLIO_SUMMARY"])));
-    showDashboard({ "GET /api/v1/me/dashboard": load });
+    await showDashboard({ "GET /api/v1/me/dashboard": load });
     const user = userEvent.setup();
 
     await screen.findByText("Le service est momentanément indisponible.", undefined, {
@@ -308,7 +308,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
   });
 
   it("ouvre sur la valeur du portefeuille, sa variation du jour, sa mini-courbe et la séance", async () => {
-    showDashboard({
+    await showDashboard({
       "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["RECENT_TRANSACTIONS"], true)),
     });
 
@@ -331,7 +331,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
   });
 
   it("dit quel risque le portefeuille prend : feu, raisons, VaR avec confiance et horizon", async () => {
-    showDashboard({
+    await showDashboard({
       "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["RISK_SUMMARY"])),
     });
 
@@ -353,7 +353,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
   });
 
   it("suit les positions en direct et lie l'actualité aux instruments détenus", async () => {
-    showDashboard({
+    await showDashboard({
       "GET /api/v1/me/dashboard": () =>
         jsonResponse(200, dashboard(["POSITIONS", "POSITION_NEWS"])),
     });
@@ -387,7 +387,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
         detail: "Le calcul du risque est indisponible pour le moment : réessayez dans un instant.",
         code: "RISK_UNAVAILABLE",
       });
-    showDashboard({
+    await showDashboard({
       "GET /api/v1/me/dashboard": () =>
         jsonResponse(200, dashboard(["RISK_SUMMARY", "POSITION_NEWS", "POSITIONS"])),
       [`GET /api/v1/portfolios/${PORTFOLIO.id}/risk-light`]: unavailable,
@@ -420,7 +420,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
   });
 
   it("donne toute la ligne aux tableaux et une demi-ligne aux listes courtes", async () => {
-    showDashboard({
+    await showDashboard({
       "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["POSITIONS", "RISK_ALERTS"])),
     });
 
@@ -437,7 +437,7 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
       ...marketHandlers(),
       "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["MARKETS_PLANET"], true)),
     });
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Que se passe-t-il sur les marchés ?" }),

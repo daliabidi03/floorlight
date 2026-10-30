@@ -42,7 +42,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
 
   it("donne les ratios d'une action au cours du moment, avec leur explication", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([COCA_COLA]) });
-    renderAppAt("/markets/KO");
+    await renderAppAt("/markets/KO");
 
     const card = await findCard();
     expect(await within(card).findByText("PER")).toBeInTheDocument();
@@ -62,7 +62,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
 
   it("présente les comptes des deux exercices, la croissance et la nature du dividende", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([COCA_COLA]) });
-    renderAppAt("/markets/KO");
+    await renderAppAt("/markets/KO");
 
     const table = await screen.findByRole("table", {
       name: "Comptes de l'exercice 2025 et de 2024",
@@ -107,7 +107,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
           },
         }),
     });
-    renderAppAt("/markets/KO");
+    await renderAppAt("/markets/KO");
 
     const card = await findCard();
     expect(
@@ -119,7 +119,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
 
   it("compare les deux zones d'une paire de devises", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([fakeInstrumentDetail()]) });
-    renderAppAt("/markets/EURUSD");
+    await renderAppAt("/markets/EURUSD");
 
     const table = await screen.findByRole("table", {
       name: "Taux directeur et inflation des deux zones",
@@ -147,7 +147,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
       currencyPair: { baseCurrency: "USD", quoteCurrency: "TND" },
     });
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([dinar]) });
-    renderAppAt("/markets/USDTND");
+    await renderAppAt("/markets/USDTND");
 
     const table = await screen.findByRole("table", {
       name: "Taux directeur et inflation des deux zones",
@@ -172,7 +172,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
       [KO_ROUTE]: () =>
         jsonResponse(200, { ...fakeFundamentals(COCA_COLA), equity: null, sources: [] }),
     });
-    renderAppAt("/markets/KO");
+    await renderAppAt("/markets/KO");
 
     const card = await findCard();
     expect(await within(card).findByText("Aucun compte annuel enregistré")).toBeInTheDocument();
@@ -195,7 +195,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
           accountsUnavailableReason: reason,
         }),
     });
-    renderAppAt("/markets/KO");
+    await renderAppAt("/markets/KO");
 
     const card = await findCard();
     expect(await within(card).findByText("Comptes annuels non disponibles")).toBeInTheDocument();
@@ -213,7 +213,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
           equity: { ...KO_EQUITY_FUNDAMENTALS, isNewerReportExpected: true },
         }),
     });
-    renderAppAt("/markets/KO");
+    await renderAppAt("/markets/KO");
 
     const card = await findCard();
     expect(await within(card).findByText("Comptes d'un exercice ancien")).toBeInTheDocument();
@@ -232,7 +232,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
           ? jsonResponse(503, { status: 503, code: "HTTP_503", detail: "Service indisponible." })
           : jsonResponse(200, fakeFundamentals(COCA_COLA)),
     });
-    renderAppAt("/markets/KO");
+    await renderAppAt("/markets/KO");
     const user = userEvent.setup();
 
     const card = await findCard();
@@ -261,7 +261,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
       },
     });
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([bond]) });
-    renderAppAt("/markets/UST-2035");
+    await renderAppAt("/markets/UST-2035");
 
     const card = await findCard();
     const ratings = await within(card).findByRole("table", {
@@ -288,7 +288,7 @@ describe("Analyse fondamentale de la fiche actif (ANA-02)", () => {
       commodity: { unit: "baril" },
     });
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([oil]) });
-    renderAppAt("/markets/CL");
+    await renderAppAt("/markets/CL");
 
     const card = await findCard();
     const factors = await within(card).findByRole("list", {

@@ -35,7 +35,7 @@ describe("connexion (SEC-01)", () => {
       "GET /api/v1/me": session["GET /api/v1/me"],
       "GET /api/v1/me/preferences": session["GET /api/v1/me/preferences"],
     });
-    renderAppAt("/login?redirection=%2Fprofile");
+    await renderAppAt("/login?redirection=%2Fprofile");
 
     await fillAndSubmit("admin@floorlight.test", "les cours montent au printemps");
 
@@ -56,7 +56,7 @@ describe("connexion (SEC-01)", () => {
             "E-mail, mot de passe ou code incorrect. Après 5 échecs, le compte est verrouillé 15 minutes.",
         }),
     });
-    renderAppAt("/login");
+    await renderAppAt("/login");
 
     await fillAndSubmit("admin@floorlight.test", "mauvais mot de passe");
 
@@ -81,7 +81,7 @@ describe("connexion (SEC-01)", () => {
       "GET /api/v1/me": session["GET /api/v1/me"],
       "GET /api/v1/me/preferences": session["GET /api/v1/me/preferences"],
     });
-    renderAppAt("/login");
+    await renderAppAt("/login");
 
     const user = await fillAndSubmit("admin@floorlight.test", "les cours montent au printemps");
     await user.type(await screen.findByLabelText("Code de vérification"), "123456");
@@ -105,7 +105,7 @@ describe("connexion (SEC-01)", () => {
         }),
       "POST /api/v1/auth/email-verification/resend": resend,
     });
-    renderAppAt("/login");
+    await renderAppAt("/login");
 
     const user = await fillAndSubmit("nouveau@floorlight.test", "les cours montent au printemps");
     await user.click(
@@ -120,7 +120,7 @@ describe("connexion (SEC-01)", () => {
 
   it("vérifie la saisie avant tout appel au serveur", async () => {
     const fetchSpy = stubPlatform(ANONYMOUS_HANDLERS);
-    renderAppAt("/login");
+    await renderAppAt("/login");
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: "Se connecter" }));

@@ -14,7 +14,7 @@ import { jsonResponse, renderAppAt } from "@/test/render";
 
 const ADMIN = fakeAccount();
 
-function openMarketData(handlers = newsFeedsHandlers()) {
+async function openMarketData(handlers = newsFeedsHandlers()) {
   const fetchSpy = stubPlatform({
     ...sessionHandlers(ADMIN),
     ...marketHandlers(),
@@ -22,7 +22,7 @@ function openMarketData(handlers = newsFeedsHandlers()) {
     ...instrumentAdminHandlers(),
     ...handlers,
   });
-  renderAppAt("/admin/market-data");
+  await renderAppAt("/admin/market-data");
   return fetchSpy;
 }
 
@@ -45,7 +45,7 @@ describe("Données de marché et actualités (ADM-02)", () => {
 
   it("liste les flux actifs avec leur dernière lecture et leur erreur", async () => {
     const user = userEvent.setup();
-    openMarketData();
+    await openMarketData();
     await openNewsTab(user);
 
     const table = await screen.findByRole("table", { name: "Flux d'actualités" });
@@ -62,7 +62,7 @@ describe("Données de marché et actualités (ADM-02)", () => {
 
   it("cherche sans tenir compte des accents, et montre les flux archivés à la demande", async () => {
     const user = userEvent.setup();
-    openMarketData();
+    await openMarketData();
     await openNewsTab(user);
 
     await user.type(await screen.findByLabelText("Rechercher un flux"), "europeenne");
@@ -78,7 +78,7 @@ describe("Données de marché et actualités (ADM-02)", () => {
 
   it("ajoute un flux : code, source, éditeur, adresse, langue, thème, zones et instruments envoyés", async () => {
     const user = userEvent.setup();
-    const fetchSpy = openMarketData();
+    const fetchSpy = await openMarketData();
     await openNewsTab(user);
 
     await user.click(await screen.findByRole("button", { name: "Ajouter un flux" }));
@@ -115,7 +115,7 @@ describe("Données de marché et actualités (ADM-02)", () => {
 
   it("explique dans la fenêtre une adresse refusée par le serveur", async () => {
     const user = userEvent.setup();
-    openMarketData(
+    await openMarketData(
       newsFeedsHandlers(undefined, () =>
         jsonResponse(422, {
           status: 422,
@@ -138,7 +138,7 @@ describe("Données de marché et actualités (ADM-02)", () => {
 
   it("refuse une adresse sans https avant tout envoi", async () => {
     const user = userEvent.setup();
-    const fetchSpy = openMarketData();
+    const fetchSpy = await openMarketData();
     await openNewsTab(user);
 
     await user.click(await screen.findByRole("button", { name: "Ajouter un flux" }));
@@ -154,7 +154,7 @@ describe("Données de marché et actualités (ADM-02)", () => {
 
   it("archive un flux en renvoyant la version lue", async () => {
     const user = userEvent.setup();
-    const fetchSpy = openMarketData();
+    const fetchSpy = await openMarketData();
     await openNewsTab(user);
 
     await user.click(await screen.findByRole("button", { name: "Archiver ECB_PRESS" }));
@@ -175,7 +175,7 @@ describe("Instruments et sources de données (ADM-02)", () => {
   });
 
   it("liste les instruments actifs avec leur place, leurs caractéristiques et leur prix", async () => {
-    openMarketData();
+    await openMarketData();
 
     const table = await screen.findByRole("table", { name: "Instruments du catalogue" });
     const coca = within(table).getByText("Coca-Cola").closest("tr");
@@ -191,7 +191,7 @@ describe("Instruments et sources de données (ADM-02)", () => {
 
   it("ajoute une action : la place donne la devise, seul le secteur de sa classe est envoyé", async () => {
     const user = userEvent.setup();
-    const fetchSpy = openMarketData();
+    const fetchSpy = await openMarketData();
 
     await user.click(await screen.findByRole("button", { name: "Ajouter un instrument" }));
     const dialog = await screen.findByRole("dialog", { name: "Ajouter un instrument" });
@@ -225,7 +225,7 @@ describe("Instruments et sources de données (ADM-02)", () => {
 
   it("ajoute une obligation : prix calculé sur la courbe, coupon envoyé en décimale", async () => {
     const user = userEvent.setup();
-    const fetchSpy = openMarketData();
+    const fetchSpy = await openMarketData();
 
     await user.click(await screen.findByRole("button", { name: "Ajouter un instrument" }));
     const dialog = await screen.findByRole("dialog", { name: "Ajouter un instrument" });
@@ -264,7 +264,7 @@ describe("Instruments et sources de données (ADM-02)", () => {
 
   it("explique dans la fenêtre un ajout refusé par le serveur", async () => {
     const user = userEvent.setup();
-    openMarketData(
+    await openMarketData(
       instrumentAdminHandlers(() =>
         jsonResponse(409, {
           status: 409,
@@ -290,7 +290,7 @@ describe("Instruments et sources de données (ADM-02)", () => {
 
   it("modifie le secteur d'une action, sans toucher aux caractéristiques financières", async () => {
     const user = userEvent.setup();
-    const fetchSpy = openMarketData();
+    const fetchSpy = await openMarketData();
 
     await user.click(await screen.findByRole("button", { name: "Modifier KO" }));
     const dialog = await screen.findByRole("dialog", { name: "Modifier KO" });
@@ -317,7 +317,7 @@ describe("Instruments et sources de données (ADM-02)", () => {
 
   it("archive un instrument en renvoyant la version lue", async () => {
     const user = userEvent.setup();
-    const fetchSpy = openMarketData();
+    const fetchSpy = await openMarketData();
 
     await user.click(await screen.findByRole("button", { name: "Archiver KO" }));
 
@@ -332,7 +332,7 @@ describe("Instruments et sources de données (ADM-02)", () => {
 
   it("corrige la licence d'une source citée", async () => {
     const user = userEvent.setup();
-    const fetchSpy = openMarketData();
+    const fetchSpy = await openMarketData();
 
     await user.click(await screen.findByRole("tab", { name: "Sources de données" }));
     const table = await screen.findByRole("table", { name: "Sources de données citées" });
@@ -362,7 +362,7 @@ describe("Instruments et sources de données (ADM-02)", () => {
 
   it("retrouve une source par son code, son nom ou sa licence, sans accents ni majuscules", async () => {
     const user = userEvent.setup();
-    openMarketData();
+    await openMarketData();
 
     await user.click(await screen.findByRole("tab", { name: "Sources de données" }));
     const table = await screen.findByRole("table", { name: "Sources de données citées" });

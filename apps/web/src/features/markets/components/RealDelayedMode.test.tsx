@@ -109,7 +109,7 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
       ...marketHandlers(),
       ...quoteHandlers(undefined, FALLING_BACK),
     });
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
 
     const clock = await screen.findByRole("group", { name: "Horloge de séance" });
     const badge = await within(clock).findByText("Simulé (repli)");
@@ -126,7 +126,7 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
       ...marketHandlers(),
       ...quoteHandlers(undefined, FALLING_BACK),
     });
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
     const clock = await screen.findByRole("group", { name: "Horloge de séance" });
     await within(clock).findByText("Simulé (repli)");
 
@@ -152,7 +152,7 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
         jsonResponse(200, [...FAKE_INSTRUMENTS, TREASURY_2028]),
       ...quoteHandlers([KO_REAL, BOND_SIMULATED], REAL_DELAYED),
     });
-    renderAppAt("/markets");
+    await renderAppAt("/markets");
 
     const table = await screen.findByRole("table", { name: "Tous les instruments" });
     const bond = (await within(table).findByText("98,512")).closest("tr");
@@ -182,7 +182,7 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
         jsonResponse(200, [...FAKE_INSTRUMENTS, TREASURY_2028]),
       ...quoteHandlers([KO_REAL, airbusReal, euroReal, BOND_SIMULATED], FALLING_BACK_YAHOO_ONLY),
     });
-    renderAppAt("/markets");
+    await renderAppAt("/markets");
 
     const table = await screen.findByRole("table", { name: "Tous les instruments" });
     const row = async (price: string) => (await within(table).findByText(price)).closest("tr");
@@ -209,7 +209,7 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
       ...marketHandlers([coca]),
       ...quoteHandlers([KO_REAL], REAL_DELAYED),
     });
-    renderAppAt("/markets/KO");
+    await renderAppAt("/markets/KO");
 
     const card = await screen.findByRole("region", { name: "Cotation" });
     expect(await within(card).findByText("91,62")).toBeInTheDocument();
@@ -249,7 +249,7 @@ describe("Paires du dinar : cours officiel de la BCT (ADR-010)", () => {
       ...marketHandlers([dinar]),
       ...quoteHandlers([official], FALLING_BACK_YAHOO_ONLY),
     });
-    renderAppAt("/markets/USDTND");
+    await renderAppAt("/markets/USDTND");
 
     const card = await screen.findByRole("region", { name: "Cotation" });
     expect(await within(card).findByText("2,9997")).toBeInTheDocument();

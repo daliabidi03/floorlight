@@ -23,7 +23,7 @@ describe("inscription (SEC-01, CTX-01)", () => {
   it("annonce l'e-mail de confirmation après l'inscription", async () => {
     const register = vi.fn<FakeHandler>(() => jsonResponse(202, { message: "ok" }));
     stubPlatform({ ...ANONYMOUS_HANDLERS, "POST /api/v1/auth/register": register });
-    renderAppAt("/register");
+    await renderAppAt("/register");
 
     await fillForm("les cours montent au printemps", "les cours montent au printemps");
 
@@ -35,7 +35,7 @@ describe("inscription (SEC-01, CTX-01)", () => {
   it("refuse deux mots de passe différents sans appeler le serveur", async () => {
     const register = vi.fn<FakeHandler>(() => jsonResponse(202, { message: "ok" }));
     stubPlatform({ ...ANONYMOUS_HANDLERS, "POST /api/v1/auth/register": register });
-    renderAppAt("/register");
+    await renderAppAt("/register");
 
     await fillForm("les cours montent au printemps", "les cours baissent en hiver");
 
@@ -54,7 +54,7 @@ describe("inscription (SEC-01, CTX-01)", () => {
           violations: ["Ce mot de passe fait partie des plus utilisés : choisissez-en un autre."],
         }),
     });
-    renderAppAt("/register");
+    await renderAppAt("/register");
 
     await fillForm("azertyuiop123", "azertyuiop123");
 

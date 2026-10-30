@@ -21,7 +21,7 @@ describe("Cotations en direct (UI-06)", () => {
 
   it("l'écran Marchés montre le dernier cours et la variation de chaque instrument", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers(), ...quoteHandlers() });
-    renderAppAt("/markets");
+    await renderAppAt("/markets");
 
     const table = await screen.findByRole("table", { name: "Tous les instruments" });
     const coca = (await within(table).findByText("91,41")).closest("tr");
@@ -34,7 +34,7 @@ describe("Cotations en direct (UI-06)", () => {
 
   it("la fiche actif détaille la séance et dit quand le volume n'existe pas", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers(), ...quoteHandlers() });
-    renderAppAt("/markets/EURUSD");
+    await renderAppAt("/markets/EURUSD");
 
     const card = await screen.findByRole("region", { name: "Cotation" });
     expect(await within(card).findByText("1,11306")).toBeInTheDocument();
@@ -58,7 +58,7 @@ describe("Cotations en direct (UI-06)", () => {
       equity: { sector: "Consommation de base" },
     });
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([coca]), ...quoteHandlers() });
-    renderAppAt("/markets/KO");
+    await renderAppAt("/markets/KO");
     const card = await screen.findByRole("region", { name: "Cotation" });
     await within(card).findByText("91,41");
 
@@ -80,7 +80,7 @@ describe("Cotations en direct (UI-06)", () => {
 
   it("le badge de mode passe en direct quand l'administrateur change de mode", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers(), ...quoteHandlers() });
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
     const clock = await screen.findByRole("group", { name: "Horloge de séance" });
     await within(clock).findByText("Simulé");
 
@@ -99,7 +99,7 @@ describe("Cotations en direct (UI-06)", () => {
 
   it("en rejeu, l'horloge donne la date et l'heure du passé rejoué, et sa vitesse", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers(), ...quoteHandlers() });
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
     const clock = await screen.findByRole("group", { name: "Horloge de séance" });
     await within(clock).findByText("Simulé");
 
@@ -131,7 +131,7 @@ describe("Cotations en direct (UI-06)", () => {
       ...marketHandlers(),
       ...quoteHandlers(undefined, fakeMarketStatus({ isFeedRunning: false })),
     });
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
 
     const clock = await screen.findByRole("group", { name: "Horloge de séance" });
     expect(await within(clock).findByText("Prix figés")).toBeInTheDocument();

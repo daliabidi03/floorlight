@@ -35,24 +35,26 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
 
   it("présente une obligation : émetteur, coupon, échéance, émission type", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([TREASURY_2035]) });
-    renderAppAt("/markets/UST-2035");
+    await renderAppAt("/markets/UST-2035");
 
     expect(
       await screen.findByRole("heading", { level: 1, name: /Trésor US 4,25 % 2035/ }),
     ).toBeInTheDocument();
     expect(screen.getByText("Trésor des États-Unis")).toBeInTheDocument();
-    expect(screen.getByText("Coupon annuel").closest("div")?.querySelector("dd")).toHaveTextContent(
-      /^4,25\s%$/,
-    );
-    expect(screen.getByText("Échéance").closest("div")?.querySelector("dd")).toHaveTextContent(
-      "15/11/2035",
-    );
+    // Les caractéristiques, pas l'analyse fondamentale, qui reprend aussi le coupon
+    const terms = screen.getByRole("region", { name: "Caractéristiques" });
+    expect(
+      within(terms).getByText("Coupon annuel").closest("div")?.querySelector("dd"),
+    ).toHaveTextContent(/^4,25\s%$/);
+    expect(
+      within(terms).getByText("Échéance").closest("div")?.querySelector("dd"),
+    ).toHaveTextContent("15/11/2035");
     expect(screen.getByText(/Émission type/)).toBeInTheDocument();
   });
 
   it("explique chaque caractéristique par une bulle du glossaire central (EXT-08)", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([TREASURY_2035]) });
-    renderAppAt("/markets/UST-2035");
+    await renderAppAt("/markets/UST-2035");
 
     const terms = await screen.findByRole("region", { name: "Caractéristiques" });
     const labels = within(terms).getAllByRole("term");
@@ -65,7 +67,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
 
   it("donne les horaires de séance en heure locale et le prochain changement dans le fuseau de l'utilisateur", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([TREASURY_2035]) });
-    renderAppAt("/markets/UST-2035");
+    await renderAppAt("/markets/UST-2035");
 
     const sessions = await screen.findByRole("list", { name: "Séances de la semaine" });
     expect(sessions).toHaveTextContent("lundi 09:30 → lundi 16:00");
@@ -76,7 +78,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
 
   it("annonce les jours fériés et séances écourtées dans l'heure de la place et la sienne", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([TREASURY_2035]) });
-    renderAppAt("/markets/UST-2035");
+    await renderAppAt("/markets/UST-2035");
 
     const days = await screen.findByRole("list", { name: "Jours fériés et séances écourtées" });
     expect(days).toHaveTextContent("jeudi 26/11/2026 : fermé toute la journée");
@@ -113,7 +115,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
       }),
     });
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([toyota]) });
-    renderAppAt("/markets/7203");
+    await renderAppAt("/markets/7203");
 
     const sessions = await screen.findByRole("list", { name: "Séances de la semaine" });
     // Le matin avant l'après-midi, même si le serveur les envoie dans l'autre ordre
@@ -146,7 +148,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
       },
     });
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([tunindex]) });
-    renderAppAt("/markets/TUNINDEX");
+    await renderAppAt("/markets/TUNINDEX");
 
     expect(await screen.findByText("Non négociable")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "C'est quoi : Non négociable ?" })).toBeVisible();
@@ -169,7 +171,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
           detail: "Aucun instrument ne porte le symbole ZZZ.",
         }),
     });
-    renderAppAt("/markets/ZZZ");
+    await renderAppAt("/markets/ZZZ");
 
     expect(await screen.findByText("Instrument introuvable")).toBeInTheDocument();
     expect(screen.getByText(/Aucun instrument ne porte le symbole ZZZ/)).toBeInTheDocument();

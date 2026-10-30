@@ -48,7 +48,7 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
           fakeJournalLine({ currency: "TND", amount: "50000.500", cashAfter: "50000.500" }),
         ]),
     });
-    renderAppAt("/portfolios");
+    await renderAppAt("/portfolios");
     const user = userEvent.setup();
 
     expect(await screen.findByText("Aucun portefeuille pour l'instant")).toBeInTheDocument();
@@ -88,7 +88,7 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
       [LIST_ROUTE]: () => jsonResponse(200, []),
       "POST /api/v1/portfolios": open,
     });
-    renderAppAt("/portfolios");
+    await renderAppAt("/portfolios");
     const user = userEvent.setup();
 
     await user.click(
@@ -127,7 +127,7 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
           detail: "Vous avez déjà un portefeuille de ce nom.",
         }),
     });
-    renderAppAt("/portfolios");
+    await renderAppAt("/portfolios");
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: "Ouvrir un portefeuille" }));
@@ -163,7 +163,7 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
           }),
         ]),
     });
-    renderAppAt("/portfolios");
+    await renderAppAt("/portfolios");
 
     const growth = await screen.findByRole("link", { name: "Croissance" });
     const growthCard = normalizeSpaces(growth.closest("article")?.textContent ?? null);
@@ -189,7 +189,7 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
           detail: "Le service est momentanément indisponible.",
         }),
     });
-    renderAppAt("/portfolios");
+    await renderAppAt("/portfolios");
 
     const alert = await screen.findByRole("alert");
     expect(within(alert).getByText("Impossible d'afficher vos portefeuilles")).toBeInTheDocument();
@@ -198,7 +198,7 @@ describe("Mes portefeuilles (TRD-04, UI-03)", () => {
 
   it("n'ouvre pas l'écran à un rôle sans portefeuille", async () => {
     stubPlatform({ ...sessionHandlers(ANALYST) });
-    renderAppAt("/portfolios");
+    await renderAppAt("/portfolios");
 
     expect(await screen.findByText(/Accès réservé|n'avez pas accès/)).toBeInTheDocument();
   });

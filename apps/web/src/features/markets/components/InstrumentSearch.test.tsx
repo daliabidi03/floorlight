@@ -22,7 +22,7 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
 
   it("s'ouvre avec Ctrl+K depuis n'importe quel écran et ouvre la fiche choisie au clavier", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([AIRBUS]) });
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
     const user = userEvent.setup();
     await screen.findByRole("button", { name: /Rechercher un actif/ });
 
@@ -39,7 +39,7 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
 
   it("se parcourt avec les flèches et annonce une recherche sans résultat", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: /Rechercher un actif/ }));
@@ -53,7 +53,7 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
 
   it("n'est pas proposée sans la permission market:read", async () => {
     stubPlatform({ ...sessionHandlers(fakeAccount({ roles: [], permissions: [] })) });
-    renderAppAt("/profile");
+    await renderAppAt("/profile");
 
     await screen.findByRole("heading", { level: 1, name: "Mon profil" });
     expect(screen.queryByRole("button", { name: /Rechercher un actif/ })).not.toBeInTheDocument();

@@ -22,7 +22,7 @@ function normalizeSpaces(text: string | null): string {
   return (text ?? "").replace(/[\u00a0\u202f]/g, " ");
 }
 
-function showLimits(handlers: Record<string, FakeHandler>) {
+async function showLimits(handlers: Record<string, FakeHandler>) {
   stubPlatform({
     ...sessionHandlers(TRADER),
     ...marketHandlers(),
@@ -32,7 +32,7 @@ function showLimits(handlers: Record<string, FakeHandler>) {
     "GET /api/v1/protections": () => jsonResponse(200, []),
     ...handlers,
   });
-  renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+  await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
 }
 
 describe("Limites de risque du portefeuille (RSK-03)", () => {
@@ -41,7 +41,7 @@ describe("Limites de risque du portefeuille (RSK-03)", () => {
   });
 
   it("montre les limites de la plateforme tant que le client n'a pas réglé les siennes", async () => {
-    showLimits({ [`GET ${ROUTE}/risk-limits`]: () => jsonResponse(200, fakeRiskLimits()) });
+    await showLimits({ [`GET ${ROUTE}/risk-limits`]: () => jsonResponse(200, fakeRiskLimits()) });
 
     const table = await screen.findByRole("table", { name: "Limites de risque du portefeuille" });
     const rows = within(table).getAllByRole("row");
@@ -57,7 +57,7 @@ describe("Limites de risque du portefeuille (RSK-03)", () => {
 
   it("enregistre une règle générale et une exception pour un instrument", async () => {
     const replace = vi.fn<FakeHandler>(() => jsonResponse(200, fakeRiskLimits()));
-    showLimits({
+    await showLimits({
       [`GET ${ROUTE}/risk-limits`]: () => jsonResponse(200, fakeRiskLimits()),
       [`PUT ${ROUTE}/risk-limits`]: replace,
     });
@@ -91,7 +91,7 @@ describe("Limites de risque du portefeuille (RSK-03)", () => {
   });
 
   it("refuse un avertissement au-dessus du blocage", async () => {
-    showLimits({ [`GET ${ROUTE}/risk-limits`]: () => jsonResponse(200, fakeRiskLimits()) });
+    await showLimits({ [`GET ${ROUTE}/risk-limits`]: () => jsonResponse(200, fakeRiskLimits()) });
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: "Modifier les limites" }));
@@ -106,7 +106,7 @@ describe("Limites de risque du portefeuille (RSK-03)", () => {
   });
 
   it("explique un refus du serveur et une part hors limites", async () => {
-    showLimits({
+    await showLimits({
       [`GET ${ROUTE}/risk-limits`]: () => jsonResponse(200, fakeRiskLimits()),
       [`PUT ${ROUTE}/risk-limits`]: () =>
         jsonResponse(422, {

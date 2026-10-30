@@ -37,7 +37,7 @@ describe("Utilisateurs et rôles (ADM-01)", () => {
 
   it("liste les comptes avec leur type, leurs rôles et leur état", async () => {
     platform();
-    renderAppAt("/admin/users");
+    await renderAppAt("/admin/users");
 
     const table = await screen.findByRole("table", { name: "Comptes utilisateurs" });
     const clientRow = within(table).getByText("Trader (démo)").closest("tr");
@@ -50,7 +50,7 @@ describe("Utilisateurs et rôles (ADM-01)", () => {
 
   it("filtre côté serveur et annonce une liste vide", async () => {
     const fetchSpy = platform();
-    renderAppAt("/admin/users");
+    await renderAppAt("/admin/users");
     const user = userEvent.setup();
 
     await user.type(await screen.findByLabelText("Rechercher"), "personne");
@@ -63,7 +63,7 @@ describe("Utilisateurs et rôles (ADM-01)", () => {
   it("interdit de cocher Administrateur pour un client et enregistre les autres rôles", async () => {
     const changeRoles = vi.fn<FakeHandler>(() => jsonResponse(200, CLIENT));
     platform({ [`PUT /api/v1/admin/users/${CLIENT.id}/roles`]: changeRoles });
-    renderAppAt("/admin/users");
+    await renderAppAt("/admin/users");
     const user = userEvent.setup();
 
     await user.click(
@@ -85,7 +85,7 @@ describe("Utilisateurs et rôles (ADM-01)", () => {
   it("propose de déverrouiller un compte verrouillé", async () => {
     const unlock = vi.fn<FakeHandler>(() => jsonResponse(200, { ...CLIENT, isLocked: false }));
     platform({ [`POST /api/v1/admin/users/${CLIENT.id}/unlock`]: unlock });
-    renderAppAt("/admin/users");
+    await renderAppAt("/admin/users");
     const user = userEvent.setup();
 
     await user.click(
@@ -107,7 +107,7 @@ describe("Utilisateurs et rôles (ADM-01)", () => {
           detail: "Les rôles Administrateur et Formateur sont réservés aux comptes collaborateurs.",
         }),
     });
-    renderAppAt("/admin/users");
+    await renderAppAt("/admin/users");
     const user = userEvent.setup();
 
     await user.click(
@@ -138,7 +138,7 @@ describe("Utilisateurs et rôles (ADM-01)", () => {
           { code: "user:read", description: "Consulter les comptes" },
         ]),
     });
-    renderAppAt("/admin/users");
+    await renderAppAt("/admin/users");
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("tab", { name: "Rôles et permissions" }));

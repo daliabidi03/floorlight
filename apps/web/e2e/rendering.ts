@@ -83,28 +83,48 @@ export async function renderingReport(page: Page): Promise<RenderingReport> {
   );
 }
 
-/** Les valeurs successives d'une propriété calculée d'un élément, image par image, pendant `ms`. */
-export async function sampleStyle(
-  element: Locator,
+/**
+ * Valeurs d'une propriété calculée d'un bloc, relevées à chaque image pendant `ms`, à partir du
+ * clic sur `trigger`. Le bloc est le parent du texte qui contient `label` (comme getByText), cherché à
+ * chaque image : le clic peut le remplacer (« Rejouer » remonte les blocs). Le clic est donné dans
+ * la page, au début du relevé : sur une machine chargée, l'aller-retour entre Playwright et le
+ * navigateur, entre un clic et un relevé séparés, durait plus que l'animation, déjà finie au
+ * premier relevé.
+ */
+export async function sampleStyleFromClick(
+  trigger: Locator,
+  label: string,
   property: "transform" | "opacity" | "animationName",
   ms: number,
 ): Promise<string[]> {
-  return element.evaluate(
-    (node, { property, ms }) =>
+  return trigger.evaluate(
+    (button, { label, property, ms }) =>
       new Promise<string[]>((resolve) => {
+        const block = () =>
+          [...document.body.querySelectorAll("*")].find(
+            (element) =>
+              element.childElementCount === 0 &&
+              element.textContent.replace(/\s+/g, " ").includes(label),
+          )?.parentElement;
         const samples: string[] = [];
         const end = performance.now() + ms;
         const sample = () => {
-          samples.push(getComputedStyle(node)[property]);
+          const element = block();
+          samples.push(
+            element === undefined || element === null
+              ? "absent"
+              : getComputedStyle(element)[property],
+          );
           if (performance.now() < end) {
             requestAnimationFrame(sample);
           } else {
             resolve(samples);
           }
         };
+        (button as HTMLElement).click();
         requestAnimationFrame(sample);
       }),
-    { property, ms },
+    { label, property, ms },
   );
 }
 

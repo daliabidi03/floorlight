@@ -30,7 +30,7 @@ const CLOSED = fakeRiskAlert({
   advice: null,
 });
 
-function showAlerts(handlers: Record<string, FakeHandler>) {
+async function showAlerts(handlers: Record<string, FakeHandler>) {
   stubPlatform({
     ...sessionHandlers(TRADER),
     ...marketHandlers(),
@@ -40,7 +40,7 @@ function showAlerts(handlers: Record<string, FakeHandler>) {
     "GET /api/v1/protections": () => jsonResponse(200, []),
     ...handlers,
   });
-  renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+  await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
 }
 
 async function findAlertsCard(): Promise<HTMLElement> {
@@ -58,7 +58,7 @@ describe("Alertes de risque du portefeuille (RSK-04)", () => {
   });
 
   it("montre chaque alerte, ce qu'il faut faire, et celles refermées", async () => {
-    showAlerts({
+    await showAlerts({
       [`GET ${ROUTE}/risk-alerts`]: () => jsonResponse(200, { alerts: [ALERT, CLOSED] }),
     });
 
@@ -74,7 +74,7 @@ describe("Alertes de risque du portefeuille (RSK-04)", () => {
   });
 
   it("dit qu'il n'y a aucune alerte quand les limites sont respectées", async () => {
-    showAlerts({ [`GET ${ROUTE}/risk-alerts`]: () => jsonResponse(200, { alerts: [] }) });
+    await showAlerts({ [`GET ${ROUTE}/risk-alerts`]: () => jsonResponse(200, { alerts: [] }) });
 
     const card = await findAlertsCard();
     expect(await within(card).findByText("Aucune alerte")).toBeInTheDocument();
@@ -92,7 +92,7 @@ describe("Alertes de risque du portefeuille (RSK-04)", () => {
         }),
       )
       .mockReturnValue(jsonResponse(200, { alerts: [] }));
-    showAlerts({ [`GET ${ROUTE}/risk-alerts`]: list });
+    await showAlerts({ [`GET ${ROUTE}/risk-alerts`]: list });
     const user = userEvent.setup();
 
     const card = await findAlertsCard();
@@ -111,7 +111,7 @@ describe("Alertes de risque du portefeuille (RSK-04)", () => {
       .fn<FakeHandler>()
       .mockReturnValueOnce(jsonResponse(200, { alerts: [ALERT] }))
       .mockReturnValue(jsonResponse(200, { alerts: [read] }));
-    showAlerts({
+    await showAlerts({
       [`GET ${ROUTE}/risk-alerts`]: list,
       [`POST ${ROUTE}/risk-alerts/${ALERT.id}/acknowledgement`]: acknowledge,
     });
@@ -132,7 +132,7 @@ describe("Alertes de risque du portefeuille (RSK-04)", () => {
       .fn<FakeHandler>()
       .mockReturnValueOnce(jsonResponse(200, { alerts: [] }))
       .mockReturnValue(jsonResponse(200, { alerts: [ALERT] }));
-    showAlerts({ [`GET ${ROUTE}/risk-alerts`]: list });
+    await showAlerts({ [`GET ${ROUTE}/risk-alerts`]: list });
     const card = await findAlertsCard();
     await within(card).findByText("Aucune alerte");
 

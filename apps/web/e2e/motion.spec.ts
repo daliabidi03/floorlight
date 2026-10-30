@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import {
   pageLongTasks,
   renderingReport,
-  sampleStyle,
+  sampleStyleFromClick,
   startMainThreadTrace,
   startRenderingWatch,
   stopMainThreadTrace,
@@ -50,16 +50,21 @@ test.describe("système de mouvement", () => {
     await page.goto("/design");
     await expect(page.getByRole("heading", { level: 2, name: "Mouvement" })).toBeVisible();
     const replay = page.getByRole("button", { name: "Rejouer les apparitions" });
-    // Le bloc « Apparition » de la galerie Mouvement
-    const revealBlock = page.getByText("Fondu et montée de 8 px").locator("..");
+    // Le bloc « Apparition » de la galerie Mouvement, relevé à partir du clic sur « Rejouer »
+    const revealLabel = "Fondu et montée de 8 px";
 
-    await replay.click();
-    const moving = await sampleStyle(revealBlock, "transform", ANIMATION_WINDOW_MS);
+    const moving = await sampleStyleFromClick(
+      replay,
+      revealLabel,
+      "transform",
+      ANIMATION_WINDOW_MS,
+    );
+    expect(moving).not.toContain("absent");
     expect(moving.some((transform) => transform !== "none")).toBe(true);
 
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await replay.click();
-    const still = await sampleStyle(revealBlock, "transform", ANIMATION_WINDOW_MS);
+    const still = await sampleStyleFromClick(replay, revealLabel, "transform", ANIMATION_WINDOW_MS);
+    expect(still).not.toContain("absent");
     expect(still.every((transform) => transform === "none")).toBe(true);
     // Le reflet des squelettes s'arrête aussi
     const skeleton = page.locator("[aria-busy='true'] [aria-hidden='true']").first();

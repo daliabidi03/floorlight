@@ -5,17 +5,30 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
 import { fakeQuote, marketHandlers, quoteHandlers } from "@/test/fake-market";
 import { emitQuote } from "@/test/fake-realtime";
-import { renderAppAt } from "@/test/render";
-
-// L'écran du tableau de bord est chargé à la demande : sur une machine chargée, son premier
-// chargement dépassait à lui seul l'attente d'une seconde du premier test (vu aussi sur dd95ad0).
-// Le module est chargé d'avance : les tests portent sur le bandeau, pas sur le téléchargement.
-import "@/features/dashboard/components/DashboardPage";
+import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
 
+/**
+ * Le bandeau fait partie du cadre de l'application : il est sur chaque écran. Les tests ouvrent un
+ * écran léger, l'historique sans transaction. Le bandeau rend ses cotations en priorité basse
+ * (useDeferredValue), après le reste de l'écran : sur le tableau de bord, l'attente du test
+ * mesurait d'abord le rendu de tous ses widgets, plus d'une seconde sur une machine chargée.
+ */
+const SHELL_SCREEN = "/transactions";
+const EMPTY_HISTORY = {
+  "GET /api/v1/portfolios": () => jsonResponse(200, []),
+  "GET /api/v1/executions": () =>
+    jsonResponse(200, { items: [], page: 0, size: 25, totalCount: 0 }),
+};
+
 function platform() {
-  stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers(), ...quoteHandlers() });
+  stubPlatform({
+    ...sessionHandlers(TRADER),
+    ...marketHandlers(),
+    ...quoteHandlers(),
+    ...EMPTY_HISTORY,
+  });
 }
 
 describe("Bandeau des cotations (docs/02 §4, UI-06)", () => {
@@ -25,7 +38,7 @@ describe("Bandeau des cotations (docs/02 §4, UI-06)", () => {
 
   it("affiche chaque cotation avec sa variation, une seule fois pour les lecteurs d'écran", async () => {
     platform();
-    renderAppAt("/dashboard");
+    await renderAppAt(SHELL_SCREEN);
 
     // Le bandeau attend d'abord les cotations, à sa hauteur, puis les montre
     const coca = await screen.findByRole("link", { name: /KO 91,41/ });
@@ -39,8 +52,13 @@ describe("Bandeau des cotations (docs/02 §4, UI-06)", () => {
   });
 
   it("garde sa place en attendant les premières cotations : rien ne bouge à leur arrivée", async () => {
-    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers(), ...quoteHandlers([]) });
-    renderAppAt("/dashboard");
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      ...quoteHandlers([]),
+      ...EMPTY_HISTORY,
+    });
+    await renderAppAt(SHELL_SCREEN);
 
     const band = await screen.findByRole("region", { name: "Bandeau des cotations" });
     expect(band).toHaveAttribute("aria-busy", "true");
@@ -50,7 +68,7 @@ describe("Bandeau des cotations (docs/02 §4, UI-06)", () => {
 
   it("met à jour un prix poussé par WebSocket, avec le flash du sens du mouvement", async () => {
     platform();
-    renderAppAt("/dashboard");
+    await renderAppAt(SHELL_SCREEN);
     const band = await screen.findByRole("region", { name: "Bandeau des cotations" });
     await within(band).findByRole("link", { name: /KO 91,41/ });
 
@@ -71,7 +89,7 @@ describe("Bandeau des cotations (docs/02 §4, UI-06)", () => {
 
   it("se met en pause au clavier ou à la souris (WCAG 2.2.2)", async () => {
     platform();
-    renderAppAt("/dashboard");
+    await renderAppAt(SHELL_SCREEN);
     const user = userEvent.setup();
 
     await user.click(
@@ -96,7 +114,7 @@ describe("Bandeau des cotations (docs/02 §4, UI-06)", () => {
       })),
     );
     platform();
-    renderAppAt("/dashboard");
+    await renderAppAt(SHELL_SCREEN);
 
     const band = await screen.findByRole("region", { name: "Bandeau des cotations" });
     await within(band).findByRole("link", { name: /KO/ });

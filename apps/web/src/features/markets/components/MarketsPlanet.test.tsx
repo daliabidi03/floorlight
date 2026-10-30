@@ -26,7 +26,7 @@ describe("La planète des marchés sur la page d'accueil (EXT-11)", () => {
 
   it("montre à un visiteur les villes, leur état et la prochaine ouverture, sans aucun prix", async () => {
     stubPlatform(marketHandlers());
-    renderAppAt("/");
+    await renderAppAt("/");
 
     const planet = await findPlanet();
     expect(
@@ -52,7 +52,7 @@ describe("La planète des marchés sur la page d'accueil (EXT-11)", () => {
 
   it("au clavier, la liste des villes choisit la ville détaillée ; le tableau dit tout sans le dessin", async () => {
     stubPlatform(marketHandlers());
-    renderAppAt("/");
+    await renderAppAt("/");
     const user = userEvent.setup();
     const planet = await findPlanet();
 
@@ -79,7 +79,7 @@ describe("La planète des marchés sur la page d'accueil (EXT-11)", () => {
       ...marketHandlers(),
       ...quoteHandlers([fakeQuote({ symbol: "KO", changeRatio: "0.002522" })]),
     });
-    renderAppAt("/");
+    await renderAppAt("/");
 
     const planet = await findPlanet();
     await waitFor(() => {
@@ -100,14 +100,14 @@ describe("La planète des marchés sur la page d'accueil (EXT-11)", () => {
           detail: "Le moteur de marché ne répond pas.",
         }),
     });
-    const { unmount } = renderAppAt("/");
+    const { unmount } = await renderAppAt("/");
     expect(await screen.findByText("Le moteur de marché ne répond pas.")).toBeInTheDocument();
     unmount();
 
     stubPlatform({
       "GET /api/v1/market/public/places": () => jsonResponse(200, fakePublicPlaces({ places: [] })),
     });
-    renderAppAt("/");
+    await renderAppAt("/");
     expect(await screen.findByText("Aucune place de cotation")).toBeInTheDocument();
   });
 });

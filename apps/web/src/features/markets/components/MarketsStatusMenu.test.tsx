@@ -15,7 +15,7 @@ describe("Horloge de séance : état des marchés (docs/02 §4)", () => {
 
   it("résume les places ouvertes et détaille chacune dans le fuseau de l'utilisateur", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: "Marchés : 2/3 ouverts" }));
@@ -30,7 +30,7 @@ describe("Horloge de séance : état des marchés (docs/02 §4)", () => {
 
   it("le dit clairement quand le moteur de marché ne répond pas", async () => {
     stubPlatform(sessionHandlers(TRADER));
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
 
     expect(
       await screen.findByRole("button", { name: "Marchés : état indisponible" }),

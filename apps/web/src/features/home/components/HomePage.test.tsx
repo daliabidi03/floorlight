@@ -22,9 +22,9 @@ describe("page d'accueil signature (ADR-015)", () => {
     vi.unstubAllGlobals();
   });
 
-  it("raconte la salle de marché en chapitres numérotés, avec un sommaire", () => {
+  it("raconte la salle de marché en chapitres numérotés, avec un sommaire", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    renderAppAt("/");
+    await renderAppAt("/");
 
     expect(screen.getByRole("heading", { level: 1, name: "Floorlight" })).toBeInTheDocument();
     const contents = screen.getByRole("navigation", { name: "Sommaire" });
@@ -54,7 +54,7 @@ describe("page d'accueil signature (ADR-015)", () => {
 
   it("le prix : la trajectoire du moteur, avec les vrais paramètres du modèle et son badge", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    renderAppAt("/");
+    await renderAppAt("/");
 
     const price = await chapter("Le prix");
     expect(await within(price).findByText("6,00 % par an")).toBeInTheDocument();
@@ -67,7 +67,7 @@ describe("page d'accueil signature (ADR-015)", () => {
 
   it("l'ordre : contrôle du risque d'abord, puis exécution payée sur le capital de core-api", async () => {
     const fetchSpy = stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    renderAppAt("/");
+    await renderAppAt("/");
 
     const order = await chapter("L'ordre");
     // Les étapes s'allument l'une après l'autre : on attend la dernière, le portefeuille
@@ -104,7 +104,7 @@ describe("page d'accueil signature (ADR-015)", () => {
           ),
       }),
     });
-    renderAppAt("/");
+    await renderAppAt("/");
 
     const stages = within(await chapter("L'ordre")).getByRole("list", {
       name: "Étapes de l'ordre",
@@ -118,7 +118,7 @@ describe("page d'accueil signature (ADR-015)", () => {
 
   it("le risque : bouger la volatilité redemande le feu et la VaR au serveur", async () => {
     const fetchSpy = stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    renderAppAt("/");
+    await renderAppAt("/");
 
     const risk = await chapter("Le risque");
     expect((await within(risk).findAllByText(/Feu vert/)).length).toBeGreaterThan(0);
@@ -141,7 +141,7 @@ describe("page d'accueil signature (ADR-015)", () => {
 
   it("l'apprentissage : le glossaire central se cherche en direct ; l'Académie est annoncée", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    renderAppAt("/");
+    await renderAppAt("/");
 
     const learning = await chapter("L'apprentissage");
     expect(
@@ -158,7 +158,7 @@ describe("page d'accueil signature (ADR-015)", () => {
 
   it("l'IA, les banques et l'assurance : annoncées à venir, sans aucun résultat", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    renderAppAt("/");
+    await renderAppAt("/");
 
     expect(
       within(await chapter("L'IA et l'explicabilité")).getByText("À venir · Phase 7"),
@@ -177,7 +177,7 @@ describe("page d'accueil signature (ADR-015)", () => {
         "GET /api/v1/market/public/pulse": () => jsonResponse(200, fakePulse()),
       }),
     });
-    renderAppAt("/");
+    await renderAppAt("/");
 
     const engine = await chapter("Sous le capot");
     expect(await within(engine).findByText("9,5")).toBeInTheDocument();
@@ -191,7 +191,7 @@ describe("page d'accueil signature (ADR-015)", () => {
 
   it("pied de page : les sources officielles viennent de l'API, avec l'avertissement", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    renderAppAt("/");
+    await renderAppAt("/");
 
     const footer = await screen.findByRole("region", { name: "Sources officielles" });
     expect(
@@ -210,7 +210,7 @@ describe("page d'accueil signature (ADR-015)", () => {
           jsonResponse(503, { status: 503, code: "UNAVAILABLE", detail: "Moteur indisponible" }),
       }),
     });
-    renderAppAt("/");
+    await renderAppAt("/");
 
     const price = await chapter("Le prix");
     expect(

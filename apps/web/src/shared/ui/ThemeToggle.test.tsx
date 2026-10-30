@@ -23,7 +23,7 @@ describe("bouton de thème", () => {
   it("sans choix, montre le thème du système, puis bascule et mémorise le choix", async () => {
     // Système en thème clair (setup.ts : seule « min-width » correspond)
     stubPlatform(ANONYMOUS_HANDLERS);
-    renderAppAt("/");
+    await renderAppAt("/");
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: "Passer au thème sombre" }));
@@ -40,7 +40,7 @@ describe("bouton de thème", () => {
       ...sessionHandlers(fakeAccount()),
       "PUT /api/v1/me/preferences": savePreferences,
     });
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: "Passer au thème sombre" }));
@@ -61,7 +61,7 @@ describe("bouton de thème", () => {
       "PUT /api/v1/me/preferences": savePreferences,
     });
 
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
 
     await waitFor(() => {
       expect(savePreferences).toHaveBeenCalled();
@@ -77,7 +77,7 @@ describe("bouton de thème", () => {
         jsonResponse(200, { theme: "DARK", referenceCurrency: "USD", timezone: "Africa/Tunis" }),
     });
 
-    renderAppAt("/dashboard");
+    await renderAppAt("/dashboard");
 
     expect(
       await screen.findByRole("button", { name: "Passer au thème clair" }),

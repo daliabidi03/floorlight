@@ -20,7 +20,7 @@ function normalizeSpaces(text: string | null): string {
   return (text ?? "").replace(/[\u00a0\u202f]/g, " ").replace(/\u2212/g, "-");
 }
 
-function showPortfolioWithRisk(risk: FakeHandler) {
+async function showPortfolioWithRisk(risk: FakeHandler) {
   stubPlatform({
     ...sessionHandlers(TRADER),
     ...marketHandlers(),
@@ -30,7 +30,7 @@ function showPortfolioWithRisk(risk: FakeHandler) {
     [`GET ${ROUTE}/risk`]: risk,
     "GET /api/v1/protections": () => jsonResponse(200, []),
   });
-  renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+  await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
 }
 
 async function riskCard(): Promise<HTMLElement> {
@@ -50,7 +50,7 @@ describe("Risque et performance du portefeuille (RSK-02, UI-08)", () => {
   });
 
   it("montre les quatre indicateurs essentiels, la VaR avec son niveau et son horizon, et les badges de données", async () => {
-    showPortfolioWithRisk(() => jsonResponse(200, fakeRisk()));
+    await showPortfolioWithRisk(() => jsonResponse(200, fakeRisk()));
 
     const card = await completeRiskCard();
     const essentials = normalizeSpaces(
@@ -72,7 +72,7 @@ describe("Risque et performance du portefeuille (RSK-02, UI-08)", () => {
   });
 
   it("compare la VaR des trois méthodes et explique comment elle est calculée", async () => {
-    showPortfolioWithRisk(() => jsonResponse(200, fakeRisk()));
+    await showPortfolioWithRisk(() => jsonResponse(200, fakeRisk()));
 
     const card = await completeRiskCard();
     const table = within(card).getByRole("table", {
@@ -95,7 +95,7 @@ describe("Risque et performance du portefeuille (RSK-02, UI-08)", () => {
   });
 
   it("explique chaque indicateur par une bulle du glossaire", async () => {
-    showPortfolioWithRisk(() => jsonResponse(200, fakeRisk()));
+    await showPortfolioWithRisk(() => jsonResponse(200, fakeRisk()));
 
     const card = await completeRiskCard();
     for (const label of [
@@ -119,7 +119,7 @@ describe("Risque et performance du portefeuille (RSK-02, UI-08)", () => {
   });
 
   it("détaille chaque position, la duration des obligations et les corrélations", async () => {
-    showPortfolioWithRisk(() => jsonResponse(200, fakeRisk()));
+    await showPortfolioWithRisk(() => jsonResponse(200, fakeRisk()));
 
     const positions = await screen.findByRole("table", { name: /Risque de chaque position/ });
     const bond = normalizeSpaces(within(positions).getAllByRole("row")[2]?.textContent ?? null);
@@ -136,7 +136,7 @@ describe("Risque et performance du portefeuille (RSK-02, UI-08)", () => {
   });
 
   it("note la diversification sur 100, avec ses trois parts et des suggestions (RSK-03)", async () => {
-    showPortfolioWithRisk(() => jsonResponse(200, fakeRisk()));
+    await showPortfolioWithRisk(() => jsonResponse(200, fakeRisk()));
 
     const card = await completeRiskCard();
     const panel = within(card).getByRole("region", { name: "Diversification" });
@@ -152,7 +152,7 @@ describe("Risque et performance du portefeuille (RSK-02, UI-08)", () => {
   });
 
   it("alerte quand la diversification est faible", async () => {
-    showPortfolioWithRisk(() =>
+    await showPortfolioWithRisk(() =>
       jsonResponse(
         200,
         fakeRisk({
@@ -180,7 +180,7 @@ describe("Risque et performance du portefeuille (RSK-02, UI-08)", () => {
   });
 
   it("invite à acheter quand le portefeuille n'est qu'en liquidités", async () => {
-    showPortfolioWithRisk(() =>
+    await showPortfolioWithRisk(() =>
       jsonResponse(
         200,
         fakeRisk({ status: "NO_POSITION", positions: [], losses: [], correlations: [] }),
@@ -197,7 +197,7 @@ describe("Risque et performance du portefeuille (RSK-02, UI-08)", () => {
   });
 
   it("dit qu'un historique trop court ne permet pas d'estimer le risque, sans inventer", async () => {
-    showPortfolioWithRisk(() =>
+    await showPortfolioWithRisk(() =>
       jsonResponse(
         200,
         fakeRisk({ status: "HISTORY_TOO_SHORT", observations: 29, losses: [], maxDrawdown: null }),
@@ -212,7 +212,7 @@ describe("Risque et performance du portefeuille (RSK-02, UI-08)", () => {
   });
 
   it("explique une panne du calcul et propose de réessayer", async () => {
-    showPortfolioWithRisk(() =>
+    await showPortfolioWithRisk(() =>
       jsonResponse(503, {
         status: 503,
         code: "RISK_UNAVAILABLE",

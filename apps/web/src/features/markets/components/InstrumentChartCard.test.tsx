@@ -38,7 +38,10 @@ function normalizeSpaces(text: string | null): string {
   return (text ?? "").replace(/[\u00a0\u202f]/g, " ");
 }
 
-function openAirbus(requests: URLSearchParams[] = [], indicatorRequests: URLSearchParams[] = []) {
+async function openAirbus(
+  requests: URLSearchParams[] = [],
+  indicatorRequests: URLSearchParams[] = [],
+) {
   stubPlatform({
     ...sessionHandlers(TRADER),
     ...marketHandlers([AIRBUS]),
@@ -46,7 +49,7 @@ function openAirbus(requests: URLSearchParams[] = [], indicatorRequests: URLSear
     ...candleHandlers("AIR", { D1: AIRBUS_DAILY_CANDLES, M1: AIRBUS_MINUTE_CANDLES }, requests),
     ...indicatorHandlers("AIR", indicatorRequests),
   });
-  renderAppAt("/markets/AIR");
+  await renderAppAt("/markets/AIR");
 }
 
 async function chartCard(): Promise<HTMLElement> {
@@ -65,7 +68,7 @@ describe("Graphique de la fiche actif (UI-07)", () => {
 
   it("dessine les bougies journalières, cite chaque source et résume la période", async () => {
     const requests: URLSearchParams[] = [];
-    openAirbus(requests);
+    await openAirbus(requests);
 
     const card = await chartCard();
     await waitFor(() => {
@@ -104,7 +107,7 @@ describe("Graphique de la fiche actif (UI-07)", () => {
   it("change d'unité de temps et prolonge la bougie en cours à chaque cotation reçue", async () => {
     const user = userEvent.setup();
     const requests: URLSearchParams[] = [];
-    openAirbus(requests);
+    await openAirbus(requests);
     await chartCard();
 
     await user.click(screen.getByRole("radio", { name: "1 minute" }));
@@ -139,7 +142,7 @@ describe("Graphique de la fiche actif (UI-07)", () => {
 
   it("passe en ligne, sans volume pour une unité qui n'en a pas", async () => {
     const user = userEvent.setup();
-    openAirbus();
+    await openAirbus();
     await chartCard();
     await waitFor(() => {
       expect(currentChart().series[0]?.data).toHaveLength(4);
@@ -159,7 +162,7 @@ describe("Graphique de la fiche actif (UI-07)", () => {
 
   it("zoome au clavier et revient aux dernières bougies", async () => {
     const user = userEvent.setup();
-    openAirbus();
+    await openAirbus();
     await chartCard();
     await waitFor(() => {
       expect(currentChart().visibleRange).toEqual({ from: 0, to: 4 });
@@ -175,7 +178,7 @@ describe("Graphique de la fiche actif (UI-07)", () => {
 
   it("explique une unité de temps sans bougie", async () => {
     const user = userEvent.setup();
-    openAirbus();
+    await openAirbus();
     await chartCard();
 
     await user.click(screen.getByRole("radio", { name: "1 heure" }));
@@ -187,7 +190,7 @@ describe("Graphique de la fiche actif (UI-07)", () => {
   it("n'invite pas à choisir « 1 j » quand l'unité journalière ou plus longue est vide", async () => {
     // Ex. un rejeu qui vient de commencer : aucune journée n'est encore terminée
     const user = userEvent.setup();
-    openAirbus();
+    await openAirbus();
     await chartCard();
 
     await user.click(screen.getByRole("radio", { name: "1 mois" }));
@@ -211,7 +214,7 @@ describe("Graphique de la fiche actif (UI-07)", () => {
           detail: "Le moteur de marché est momentanément indisponible.",
         }),
     });
-    renderAppAt("/markets/AIR");
+    await renderAppAt("/markets/AIR");
 
     expect(
       await screen.findByText(/Le moteur de marché est momentanément indisponible/),
@@ -232,7 +235,7 @@ describe("Graphique de la fiche actif (UI-07)", () => {
 
     it("superpose la moyenne aux prix et donne au RSI son panneau, avec ses seuils 30 et 70", async () => {
       const indicatorRequests: URLSearchParams[] = [];
-      openAirbus([], indicatorRequests);
+      await openAirbus([], indicatorRequests);
       await chartCard();
 
       await chooseIndicators("Moyenne mobile 20", "RSI 14");
@@ -257,7 +260,7 @@ describe("Graphique de la fiche actif (UI-07)", () => {
     });
 
     it("explique chaque indicateur et le retire d'un clic", async () => {
-      openAirbus();
+      await openAirbus();
       await chartCard();
       const user = await chooseIndicators("MACD (12, 26, 9)");
       const legend = await screen.findByRole("list", { name: "Indicateurs affichés" });
@@ -297,7 +300,7 @@ describe("Graphique de la fiche actif (UI-07)", () => {
             detail: "Le moteur de marché est momentanément indisponible.",
           }),
       });
-      renderAppAt("/markets/AIR");
+      await renderAppAt("/markets/AIR");
       await chartCard();
 
       await chooseIndicators("RSI 14");
@@ -307,7 +310,7 @@ describe("Graphique de la fiche actif (UI-07)", () => {
     });
 
     it("propose 4 indicateurs au plus à la fois", async () => {
-      openAirbus();
+      await openAirbus();
       await chartCard();
 
       await chooseIndicators("Moyenne mobile 20", "Moyenne mobile 50", "RSI 14", "ATR 14");

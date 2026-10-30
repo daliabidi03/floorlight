@@ -23,7 +23,7 @@ function normalizeSpaces(text: string | null): string {
   return (text ?? "").replace(/[\u00a0\u202f]/g, " ");
 }
 
-function showSnapshots(snapshots: FakeHandler) {
+async function showSnapshots(snapshots: FakeHandler) {
   stubPlatform({
     ...sessionHandlers(TRADER),
     ...marketHandlers(),
@@ -33,7 +33,7 @@ function showSnapshots(snapshots: FakeHandler) {
     "GET /api/v1/protections": () => jsonResponse(200, []),
     [`GET ${ROUTE}/risk-snapshots`]: snapshots,
   });
-  renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+  await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
 }
 
 function snapshotsCard(): HTMLElement {
@@ -52,7 +52,7 @@ describe("Effet de vos derniers ordres (RSK-04)", () => {
   });
 
   it("montre chaque exécution juste avant et juste après, et ce qu'en retenir", async () => {
-    showSnapshots(() =>
+    await showSnapshots(() =>
       jsonResponse(200, { referenceCurrency: "USD", snapshots: [fakeRiskSnapshot()] }),
     );
 
@@ -78,7 +78,7 @@ describe("Effet de vos derniers ordres (RSK-04)", () => {
   });
 
   it("explique la carte tant qu'aucun ordre n'est exécuté", async () => {
-    showSnapshots(() => jsonResponse(200, { referenceCurrency: "USD", snapshots: [] }));
+    await showSnapshots(() => jsonResponse(200, { referenceCurrency: "USD", snapshots: [] }));
 
     expect(await screen.findByText("Aucun ordre exécuté")).toBeInTheDocument();
     expect(snapshotsCard().textContent).not.toContain("À retenir");
@@ -96,7 +96,7 @@ describe("Effet de vos derniers ordres (RSK-04)", () => {
         }),
       )
       .mockReturnValue(jsonResponse(200, { referenceCurrency: "USD", snapshots: [] }));
-    showSnapshots(list);
+    await showSnapshots(list);
     const user = userEvent.setup();
 
     await screen.findByRole("heading", { name: "Effet de vos derniers ordres" });
@@ -119,7 +119,7 @@ describe("Effet de vos derniers ordres (RSK-04)", () => {
       .mockReturnValue(
         jsonResponse(200, { referenceCurrency: "USD", snapshots: [fakeRiskSnapshot()] }),
       );
-    showSnapshots(list);
+    await showSnapshots(list);
     await screen.findByText("Aucun ordre exécuté");
 
     act(() => {

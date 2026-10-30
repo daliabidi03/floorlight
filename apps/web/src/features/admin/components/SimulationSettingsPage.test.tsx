@@ -24,7 +24,7 @@ import { jsonResponse, renderAppAt } from "@/test/render";
 
 const ADMIN = fakeAccount();
 
-function openSettings(handlers = engineSettingsHandlers()) {
+async function openSettings(handlers = engineSettingsHandlers()) {
   const fetchSpy = stubPlatform({
     ...sessionHandlers(ADMIN),
     ...marketHandlers(),
@@ -33,7 +33,7 @@ function openSettings(handlers = engineSettingsHandlers()) {
     ...executionParametersHandlers(),
     ...handlers,
   });
-  renderAppAt("/admin/simulation-settings");
+  await renderAppAt("/admin/simulation-settings");
   return fetchSpy;
 }
 
@@ -48,7 +48,7 @@ describe("Paramètres de simulation (ADM-06)", () => {
   });
 
   it("montre le mode actif et les trois modes possibles", async () => {
-    openSettings();
+    await openSettings();
 
     expect(
       await screen.findByRole("heading", { name: "Quelles données font bouger les marchés ?" }),
@@ -61,7 +61,7 @@ describe("Paramètres de simulation (ADM-06)", () => {
 
   it("passe en Réel différé : aucun réglage de rejeu, la version lue est envoyée", async () => {
     const user = userEvent.setup();
-    const fetchSpy = openSettings();
+    const fetchSpy = await openSettings();
 
     const realDelayed = await screen.findByRole("radio", { name: /Réel différé/ });
     expect(realDelayed.closest("label")).toHaveTextContent(
@@ -116,7 +116,7 @@ describe("Paramètres de simulation (ADM-06)", () => {
       ...engineSettingsHandlers(fakeEngineSettings({ mode: "REAL_DELAYED" })),
       ...modelParametersHandlers(),
     });
-    renderAppAt("/admin/simulation-settings");
+    await renderAppAt("/admin/simulation-settings");
 
     const providers = await screen.findByRole("list", {
       name: "Fournisseurs des cotations réelles",
@@ -136,7 +136,7 @@ describe("Paramètres de simulation (ADM-06)", () => {
 
   it("passe en rejeu historique : date de départ dans l'historique, vitesse, version lue", async () => {
     const user = userEvent.setup();
-    const fetchSpy = openSettings();
+    const fetchSpy = await openSettings();
 
     await user.click(await screen.findByRole("radio", { name: /Rejeu historique/ }));
     const date = screen.getByLabelText("Date de départ");
@@ -169,7 +169,7 @@ describe("Paramètres de simulation (ADM-06)", () => {
 
   it("propose la première date possible quand la date enregistrée n'est plus dans l'historique", async () => {
     const user = userEvent.setup();
-    openSettings(
+    await openSettings(
       engineSettingsHandlers(
         fakeEngineSettings({ replayStartDate: "2007-01-03", replayAvailableFrom: "2007-01-04" }),
       ),
@@ -182,7 +182,7 @@ describe("Paramètres de simulation (ADM-06)", () => {
 
   it("explique une vitesse hors limites ou une date manquante, sans rien envoyer", async () => {
     const user = userEvent.setup();
-    const fetchSpy = openSettings();
+    const fetchSpy = await openSettings();
 
     await user.click(await screen.findByRole("radio", { name: /Rejeu historique/ }));
     await user.clear(screen.getByLabelText("Date de départ"));
@@ -197,7 +197,7 @@ describe("Paramètres de simulation (ADM-06)", () => {
 
   it("signale des réglages modifiés entre-temps par un autre administrateur", async () => {
     const user = userEvent.setup();
-    openSettings(
+    await openSettings(
       engineSettingsHandlers(fakeEngineSettings(), () =>
         jsonResponse(409, {
           status: 409,
@@ -217,7 +217,7 @@ describe("Paramètres de simulation (ADM-06)", () => {
 
   it("règle la volatilité de Coca-Cola en pourcentage ; la décimale et la version lue sont envoyées", async () => {
     const user = userEvent.setup();
-    const fetchSpy = openSettings();
+    const fetchSpy = await openSettings();
 
     // Un onglet par classe d'actifs, une colonne par paramètre de son modèle
     const table = await screen.findByRole("table", {
@@ -257,7 +257,7 @@ describe("Paramètres de simulation (ADM-06)", () => {
 
   it("refuse une valeur hors des bornes, sans rien envoyer", async () => {
     const user = userEvent.setup();
-    const fetchSpy = openSettings();
+    const fetchSpy = await openSettings();
 
     await user.click(await screen.findByRole("button", { name: "Régler Coca-Cola" }));
     const dialog = await screen.findByRole("dialog", { name: "Coca-Cola (KO)" });
@@ -274,7 +274,7 @@ describe("Paramètres de simulation (ADM-06)", () => {
 
   it("explique dans la fenêtre des paramètres modifiés entre-temps", async () => {
     const user = userEvent.setup();
-    openSettings({
+    await openSettings({
       ...engineSettingsHandlers(),
       ...modelParametersHandlers(undefined, () =>
         jsonResponse(409, {
@@ -295,7 +295,7 @@ describe("Paramètres de simulation (ADM-06)", () => {
 
   it("une obligation suit sa courbe ; la courbe se règle en points de taux", async () => {
     const user = userEvent.setup();
-    openSettings();
+    await openSettings();
 
     await user.click(await screen.findByRole("tab", { name: "Obligations (1)" }));
     const table = screen.getByRole("table", {
@@ -314,7 +314,7 @@ describe("Paramètres de simulation (ADM-06)", () => {
 
   it("le prix d'équilibre d'une matière première se règle dans sa devise", async () => {
     const user = userEvent.setup();
-    openSettings();
+    await openSettings();
 
     await user.click(await screen.findByRole("tab", { name: "Matières premières (1)" }));
     await user.click(screen.getByRole("button", { name: "Régler Pétrole WTI" }));
@@ -338,7 +338,7 @@ describe("Coûts d'exécution (TRD-02, ADM-06)", () => {
         version: body.version + 1,
       });
     });
-    openSettings({
+    await openSettings({
       ...engineSettingsHandlers(),
       "PUT /api/v1/market/execution-parameters/EQUITY": update,
     });

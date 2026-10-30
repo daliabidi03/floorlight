@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render } from "@testing-library/react";
+import { act, render } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { createMemoryRouter } from "react-router";
 // Même fournisseur que l'application (src/main.tsx) : celui de react-router/dom applique
@@ -17,17 +17,39 @@ export function renderWithQueryClient(ui: ReactNode) {
   return render(<QueryClientProvider client={createTestQueryClient()}>{ui}</QueryClientProvider>);
 }
 
+type MemoryRouter = ReturnType<typeof createMemoryRouter>;
+
+/** Résolu quand le routeur a chargé les modules de l'écran demandé (routes « lazy »). */
+function screenModulesLoaded(router: MemoryRouter): Promise<void> {
+  if (router.state.initialized) {
+    return Promise.resolve();
+  }
+  return new Promise((resolve) => {
+    const unsubscribe = router.subscribe((state) => {
+      if (state.initialized) {
+        unsubscribe();
+        resolve();
+      }
+    });
+  });
+}
+
 /**
  * Rend l'application complète à l'adresse demandée, comme dans le navigateur. Le routeur est
  * renvoyé pour vérifier l'adresse finale (ex. aucune redirection inattendue).
+ *
+ * Les écrans sont chargés à la demande : la fonction attend que le module de l'écran soit arrivé
+ * avant de rendre la main. Les attentes du test (findBy…, waitFor, une seconde au plus) mesurent
+ * alors l'écran lui-même, pas l'import de ses modules, plus lent quand la machine est chargée.
  */
-export function renderAppAt(path: string) {
+export async function renderAppAt(path: string) {
   const router = createMemoryRouter(ROUTES, { initialEntries: [path] });
   const result = render(
     <QueryClientProvider client={createTestQueryClient()}>
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
+  await act(() => screenModulesLoaded(router));
   return { ...result, router };
 }
 

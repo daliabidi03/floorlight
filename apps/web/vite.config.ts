@@ -34,6 +34,13 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     include: ["src/**/*.test.{ts,tsx}"],
     restoreMocks: true,
+    // Un processus de test pour deux cœurs, comme Playwright (playwright.config.ts). Par défaut,
+    // Vitest en lance un par cœur moins un : 9 environnements jsdom sur 10 cœurs, plus leurs fils
+    // de compilation et le processus qui transforme les modules pour tous. La machine saturée, une
+    // attente d'une seconde ne laissait au test qu'une fraction de processeur. Mesuré le
+    // 30/10/2026, une autre suite tournant en même temps : 3 exécutions sur 3 en échec par défaut,
+    // 1 sur 3 avec la moitié des cœurs, pour une durée semblable (journal de bord).
+    maxWorkers: "50%",
     // Par défaut Vitest vide les fichiers CSS ; le test des contrastes doit lire les vrais tokens.
     css: { include: [/tokens\.css/] },
     coverage: {

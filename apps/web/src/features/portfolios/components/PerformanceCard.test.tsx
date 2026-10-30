@@ -22,7 +22,7 @@ function normalizeSpaces(text: string | null): string {
   return (text ?? "").replace(/[\u00a0\u202f]/g, " ");
 }
 
-function showPerformance(performance: FakeHandler) {
+async function showPerformance(performance: FakeHandler) {
   stubPlatform({
     ...sessionHandlers(TRADER),
     ...marketHandlers(),
@@ -32,7 +32,7 @@ function showPerformance(performance: FakeHandler) {
     "GET /api/v1/protections": () => jsonResponse(200, []),
     [`GET ${ROUTE}/performance`]: performance,
   });
-  renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+  await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
 }
 
 async function findPerformanceCard(): Promise<HTMLElement> {
@@ -50,7 +50,7 @@ describe("Performance du portefeuille (UI-05)", () => {
   });
 
   it("montre la courbe face à l'indice, les rendements par période et le P&L", async () => {
-    showPerformance(() => jsonResponse(200, fakePerformance()));
+    await showPerformance(() => jsonResponse(200, fakePerformance()));
 
     const card = await findPerformanceCard();
     const table = await within(card).findByRole("table", {
@@ -78,7 +78,9 @@ describe("Performance du portefeuille (UI-05)", () => {
   });
 
   it("explique l'absence de courbe tant qu'aucune clôture n'est connue", async () => {
-    showPerformance(() => jsonResponse(200, fakePerformance({ points: [], benchmarkPoints: [] })));
+    await showPerformance(() =>
+      jsonResponse(200, fakePerformance({ points: [], benchmarkPoints: [] })),
+    );
 
     const card = await findPerformanceCard();
 
@@ -86,7 +88,7 @@ describe("Performance du portefeuille (UI-05)", () => {
   });
 
   it("attend le deuxième jour pour dessiner la courbe", async () => {
-    showPerformance(() =>
+    await showPerformance(() =>
       jsonResponse(
         200,
         fakePerformance({
@@ -115,7 +117,7 @@ describe("Performance du portefeuille (UI-05)", () => {
         }),
       )
       .mockReturnValue(jsonResponse(200, fakePerformance()));
-    showPerformance(performance);
+    await showPerformance(performance);
     const user = userEvent.setup();
 
     const card = await findPerformanceCard();

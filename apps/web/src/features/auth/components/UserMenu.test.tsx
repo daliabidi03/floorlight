@@ -13,7 +13,7 @@ describe("Menu du compte (SEC-01)", () => {
   it("déconnecte et affiche la connexion, sans redirection vers l'écran quitté", async () => {
     const logout = vi.fn<FakeHandler>(() => new Response(null, { status: 204 }));
     stubPlatform({ ...sessionHandlers(fakeAccount()), "POST /api/v1/auth/logout": logout });
-    const { router } = renderAppAt("/profile");
+    const { router } = await renderAppAt("/profile");
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: "Mon compte : Admin (démo)" }));
@@ -31,7 +31,7 @@ describe("Menu du compte (SEC-01)", () => {
       ...sessionHandlers(fakeAccount()),
       "POST /api/v1/auth/logout": () => new Response(null, { status: 204 }),
     });
-    const { router } = renderAppAt("/profile");
+    const { router } = await renderAppAt("/profile");
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "Mon compte : Admin (démo)" }));
     await user.click(screen.getByRole("button", { name: "Se déconnecter" }));
