@@ -140,6 +140,13 @@ class PriceFeed:
         # Imposé par la configuration (variable MARKET_SESSION_HOURS) : prime sur le réglage
         self.session_hours_override = is_session_schedule_enforced
         self._sessions: dict[str, _InstrumentSession] = {}
+        # État et séance de chaque place, calculés une fois par instant et par place, pas une fois
+        # par instrument : 30 places pour plus de 1 000 instruments (ADR-016 D10). Vidés à chaque
+        # tick : ils ne gardent que les instants du tick en cours.
+        self._open_by_market: dict[tuple[str, datetime], bool] = {}
+        self._session_key_by_market: dict[tuple[str, datetime], datetime | date] = {}
+        # Durée moyenne d'une séance de chaque place : fixe tant que le fil tourne
+        self._session_seconds_by_market: dict[str, float] = {}
         self._last_tick_at: datetime | None = None
         self.candles = CandleAggregator()
 
@@ -152,8 +159,13 @@ class PriceFeed:
     def is_open(self, symbol: str, now: datetime) -> bool:
         if not self.is_session_schedule_enforced:
             return True
-        market = self.markets[self.instruments[symbol].market_code]
-        return market.schedule.is_open_at(now)
+        code = self.instruments[symbol].market_code
+        key = (code, now)
+        is_open = self._open_by_market.get(key)
+        if is_open is None:
+            is_open = self.markets[code].schedule.is_open_at(now)
+            self._open_by_market[key] = is_open
+        return is_open
 
     def candle_source(self, symbol: str) -> str:
         """Source enregistrée avec les bougies du fil (table data_sources) : le mode des données."""
@@ -206,6 +218,8 @@ class PriceFeed:
             else (now - self._last_tick_at).total_seconds()
         )
         self._last_tick_at = now
+        self._open_by_market.clear()
+        self._session_key_by_market.clear()
         if elapsed <= 0:
             return []
         moved = self.simulator.step(now, elapsed, lambda symbol: self.is_open(symbol, now))
@@ -266,11 +280,20 @@ class PriceFeed:
         """Séance en cours : son heure d'ouverture, ou le jour UTC si les horaires sont ignorés."""
         if not self.is_session_schedule_enforced:
             return at.date()
-        schedule = self.markets[self.instruments[symbol].market_code].schedule
-        session = schedule.session_containing(at)
-        return session.opens_at if session is not None else at.date()
+        code = self.instruments[symbol].market_code
+        cached = self._session_key_by_market.get((code, at))
+        if cached is not None:
+            return cached
+        session = self.markets[code].schedule.session_containing(at)
+        key = session.opens_at if session is not None else at.date()
+        self._session_key_by_market[(code, at)] = key
+        return key
 
     def _volume(self, instrument: Instrument, elapsed: float) -> int:
         average = self.average_daily_volumes.get(instrument.symbol, 0.0)
-        session_seconds = self.markets[instrument.market_code].schedule.average_session_seconds()
+        code = instrument.market_code
+        session_seconds = self._session_seconds_by_market.get(code)
+        if session_seconds is None:
+            session_seconds = self.markets[code].schedule.average_session_seconds()
+            self._session_seconds_by_market[code] = session_seconds
         return tick_volume(average, session_seconds, elapsed, float(self.random.standard_normal()))

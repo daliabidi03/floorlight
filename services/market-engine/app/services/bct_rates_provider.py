@@ -76,8 +76,8 @@ class BctRatesProvider:
 
     def latest_quote(self, ticker: str) -> ProviderQuote:
         today = self.now().astimezone(TUNIS).date()
-        latest = self._rates_on_or_before(today)
-        previous = self._rates_on_or_before(latest.day - timedelta(days=1))
+        latest = self.rates_on_or_before(today)
+        previous = self.rates_on_or_before(latest.day - timedelta(days=1))
         price = latest.rates.get(ticker)
         previous_close = previous.rates.get(ticker)
         if price is None or previous_close is None:
@@ -93,7 +93,8 @@ class BctRatesProvider:
             quoted_at=datetime.combine(latest.day, time(0), TUNIS).astimezone(UTC),
         )
 
-    def _rates_on_or_before(self, day: date) -> BctRates:
+    def rates_on_or_before(self, day: date) -> BctRates:
+        """Cours de la dernière journée publiée, ce jour-là ou avant (page gardée 10 minutes)."""
         now = self.now()
         cached = self._pages.get(day)
         if cached is not None and now - cached[0] < CACHE_LIFETIME:

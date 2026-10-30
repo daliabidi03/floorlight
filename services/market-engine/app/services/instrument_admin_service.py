@@ -35,6 +35,7 @@ from app.domain.instrument_definition import (
 from app.domain.price_models import nelson_siegel_yield
 from app.domain.quote import round_to_tick
 from app.domain.quote_route import YAHOO_DELAY_MINUTES, QuoteProvider
+from app.domain.sector_taxonomy import Sector
 from app.services.audit_outbox import Author, record_action
 from app.services.errors import ConflictError, InstrumentNotFoundError, RuleViolationError
 from app.services.history_service import ensure_history
@@ -47,7 +48,8 @@ STATUS_CHANGED = "INSTRUMENT_STATUS_CHANGED"
 NO_VALUE = "—"
 # Informations descriptives modifiables, par classe d'actifs (dans `attributes`)
 DESCRIPTIVE_ATTRIBUTES: Mapping[AssetClass, tuple[str, ...]] = {
-    AssetClass.EQUITY: ("sector",),
+    # Le secteur d'une action a sa colonne (ADR-016 D3)
+    AssetClass.EQUITY: (),
     AssetClass.COMMODITY: ("unit",),
     AssetClass.FOREX: (),
     AssetClass.BOND: ("issuer", "issuerCountry"),
@@ -67,6 +69,7 @@ class AdminInstrument:
     description: str
     history_symbol: str | None
     attributes: Mapping[str, object]
+    sector: Sector | None
     reference_price: Decimal
     is_active: bool
     version: int
@@ -96,11 +99,12 @@ class InstrumentChanges:
     description: str
     history_symbol: str | None
     descriptive: Mapping[str, str | None]
+    sector: Sector | None = None
 
 
 INSTRUMENT_QUERY = """
     SELECT symbol, name, asset_class, market_code, currency, tick_size, lot_size, description,
-           history_symbol, attributes, reference_price, is_active, version, updated_at
+           history_symbol, attributes, sector, reference_price, is_active, version, updated_at
     FROM instruments
 """
 
@@ -155,11 +159,11 @@ class InstrumentAdminService:
                         (symbol, name, asset_class, market_code, currency, tick_size, lot_size,
                          description, attributes, history_symbol, reference_price,
                          reference_price_as_of, reference_price_source, quote_provider,
-                         quote_delay_minutes, display_order, updated_by, updated_at)
+                         quote_delay_minutes, sector, display_order, updated_by, updated_at)
                     VALUES (:symbol, :name, :asset_class, :market_code, :currency, :tick_size,
                             :lot_size, :description, CAST(:attributes AS jsonb),
                             :history_symbol, :reference_price, :today, :reference_source,
-                            :quote_provider, :quote_delay_minutes,
+                            :quote_provider, :quote_delay_minutes, :sector,
                             (SELECT COALESCE(MAX(display_order), 0) + 1 FROM instruments
                              WHERE asset_class = :asset_class),
                             :user_id, :now)
@@ -185,6 +189,9 @@ class InstrumentAdminService:
                     "quote_delay_minutes": None
                     if instrument.history_symbol is None
                     else YAHOO_DELAY_MINUTES.get(instrument.market_code),
+                    "sector": instrument.terms.sector.value
+                    if instrument.asset_class is AssetClass.EQUITY and instrument.terms.sector
+                    else None,
                     "today": today,
                     "user_id": author.user.user_id,
                     "now": author.now,
@@ -230,7 +237,14 @@ class InstrumentAdminService:
                     attributes[name] = value
                 else:
                     attributes.pop(name, None)
+            sector = (
+                changes.sector or current.sector
+                if current.asset_class is AssetClass.EQUITY
+                else None
+            )
             details = _changes(current, changes, attributes, allowed)
+            if sector != current.sector:
+                details["sector"] = f"{_text(current.sector)} → {_text(sector)}"
             if details:
                 connection.execute(
                     text(
@@ -247,7 +261,8 @@ class InstrumentAdminService:
                                 WHEN quote_provider = 'BCT' THEN quote_delay_minutes
                                 WHEN CAST(:history_symbol AS text) IS NULL THEN NULL
                                 ELSE CAST(:yahoo_delay AS integer) END,
-                            attributes = CAST(:attributes AS jsonb), version = version + 1,
+                            attributes = CAST(:attributes AS jsonb), sector = :sector,
+                            version = version + 1,
                             updated_by = :user_id, updated_at = :now
                         WHERE symbol = :symbol
                         """
@@ -258,6 +273,7 @@ class InstrumentAdminService:
                         "history_symbol": changes.history_symbol,
                         "yahoo_delay": YAHOO_DELAY_MINUTES.get(current.market_code),
                         "attributes": json.dumps(attributes),
+                        "sector": None if sector is None else sector.value,
                         "user_id": author.user.user_id,
                         "now": author.now,
                         "symbol": symbol,
@@ -377,6 +393,7 @@ def _to_instrument(row: RowMapping) -> AdminInstrument:
         description=row["description"],
         history_symbol=row["history_symbol"],
         attributes=dict(row["attributes"]),
+        sector=Sector(row["sector"]) if row["sector"] is not None else None,
         # Au pas de cotation, comme toute cotation (88.40 et non 88.4)
         reference_price=Decimal(row["reference_price"]).quantize(tick_size),
         is_active=row["is_active"],

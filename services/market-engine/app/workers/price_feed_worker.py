@@ -20,6 +20,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import httpx2
+from redis.asyncio import Redis
 from redis.exceptions import RedisError
 from sqlalchemy import Engine
 from sqlalchemy.exc import SQLAlchemyError
@@ -30,20 +31,28 @@ from app.core.redis_client import create_async_redis
 from app.domain.candles import CandleSeries, series_of_mode
 from app.domain.engine_settings import MarketMode
 from app.domain.quote_route import QuoteProvider
+from app.domain.refresh_planner import next_batch, next_detailed
 from app.services.audit_delivery import deliver_audit_events_forever
 from app.services.bct_rates_provider import BctRatesProvider
 from app.services.candle_repository import CandleRepository
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.history_download import http_client
 from app.services.history_service import ensure_history
-from app.services.market_data_provider import MarketDataProvider, YahooChartProvider
+from app.services.market_data_provider import (
+    MarketDataProvider,
+    YahooChartProvider,
+    YahooSparkProvider,
+)
 from app.services.market_feed import MarketFeed
 from app.services.official_curve_provider import OfficialCurveProvider
 from app.services.official_curve_repository import OfficialCurveRepository
 from app.services.price_feed_builder import build_price_feed
+from app.services.quote_channels import WATCHED_SYMBOLS_KEY
 from app.services.real_delayed_feed import (
     RealDelayedFeed,
     poll_provider_once,
+    poll_symbol_once,
+    poll_yahoo_batch_once,
     simulated_settings,
 )
 from app.services.redis_quote_publisher import RedisQuotePublisher
@@ -58,17 +67,18 @@ STATUS_INTERVAL_SECONDS = 5.0
 CANDLE_FLUSH_SECONDS = 5.0
 PURGE_INTERVAL_SECONDS = 3600.0
 SETTINGS_CHECK_SECONDS = 1.0
-# Réel différé (ADR-010) : chaque fournisseur reçoit une question toutes les 2 secondes au plus,
-# instrument par instrument ; un tour complet ne recommence qu'après son cycle : 1 minute pour
-# Yahoo, 5 minutes pour la BCT, qui publie un cours par jour. Pendant un repli, l'heure du nouvel
-# essai est vérifiée chaque seconde.
+# Réel différé (ADR-010) : chaque fournisseur reçoit une question toutes les 2 secondes au plus.
+# Yahoo est interrogé par paliers (ADR-016 D10) ; la BCT, instrument par instrument, un tour
+# toutes les 5 minutes (elle publie un cours par jour). Pendant un repli, l'heure du nouvel essai
+# est vérifiée chaque seconde.
 # Une courbe officielle change une fois par jour : la relire toutes les 5 minutes suffit
 PROVIDER_CYCLE_SECONDS = {
-    QuoteProvider.YAHOO_FINANCE: 60.0,
     QuoteProvider.BCT: 300.0,
     QuoteProvider.OFFICIAL_CURVE: 300.0,
 }
 MIN_PROVIDER_SPACING_SECONDS = 2.0
+# Liste des instruments regardés relue toutes les 15 secondes
+WATCHED_READ_SECONDS = 15.0
 PROVIDER_RETRY_CHECK_SECONDS = 1.0
 
 
@@ -83,7 +93,7 @@ async def run_price_feed(settings: Settings, stop: asyncio.Event) -> None:
         _logger.info("historique vérifié", extra={"syntheticHistoryCreated": created})
         feed = await _start_feed(engine, publisher, settings)
         while not stop.is_set():
-            pollers = _start_provider_polling(feed, engine, stop)
+            pollers = _start_provider_polling(feed, engine, redis, stop)
             try:
                 has_settings_changed = await _run_ticks(
                     feed, publisher, engine, stop, settings.heartbeat_file
@@ -207,15 +217,62 @@ async def _has_new_settings(simulation: SimulationRepository, feed: MarketFeed) 
 
 
 def _start_provider_polling(
-    feed: MarketFeed, engine: Engine, stop: asyncio.Event
+    feed: MarketFeed, engine: Engine, redis: Redis, stop: asyncio.Event
 ) -> list[asyncio.Task[None]]:
-    """En Réel différé : une tâche par fournisseur, qui l'interroge pendant que le fil tourne."""
+    """En Réel différé : une tâche par fournisseur, qui l'interroge pendant que le fil tourne.
+    Yahoo, qui sert près d'un millier d'instruments, est interrogé par paliers (ADR-016 D10)."""
     if not isinstance(feed, RealDelayedFeed):
         return []
     return [
-        asyncio.create_task(_poll_provider_forever(feed, provider, engine, stop))
+        asyncio.create_task(
+            _poll_yahoo_by_tiers(feed, redis, stop)
+            if provider is QuoteProvider.YAHOO_FINANCE
+            else _poll_provider_forever(feed, provider, engine, stop)
+        )
         for provider in feed.providers
     ]
+
+
+async def _watched_symbols(redis: Redis) -> set[str]:
+    """Instruments regardés selon core-api (fiche, position, ordre en attente), non expirés."""
+    try:
+        members = await redis.zrangebyscore(WATCHED_SYMBOLS_KEY, time.time(), "+inf")
+    except RedisError as error:
+        _logger.warning("instruments regardés illisibles", extra={"error": type(error).__name__})
+        return set()
+    return {member.decode() if isinstance(member, bytes) else str(member) for member in members}
+
+
+async def _poll_yahoo_by_tiers(feed: RealDelayedFeed, redis: Redis, stop: asyncio.Event) -> None:
+    """Une question toutes les 2 secondes, en alternance : détaillée pour l'instrument regardé
+    le plus en retard, groupée pour les 20 autres les plus en retard (`refresh_planner`)."""
+    code = QuoteProvider.YAHOO_FINANCE
+    with http_client() as client:
+        detailed = YahooChartProvider(client)
+        batch = YahooSparkProvider(client)
+        watched: set[str] = set()
+        next_watched_read = 0.0
+        is_detailed_turn = True
+        while not stop.is_set():
+            if time.monotonic() >= next_watched_read:
+                watched = await _watched_symbols(redis)
+                next_watched_read = time.monotonic() + WATCHED_READ_SECONDS
+            now = datetime.now(UTC)
+            if not feed.health[code].can_ask(now):
+                await _wait(stop, PROVIDER_RETRY_CHECK_SECONDS)
+                continue
+            states = feed.refresh_states(code, now, watched)
+            target = next_detailed(states, now)
+            group = [state.symbol for state in next_batch(states, now)]
+            if target is None and not group:
+                await _wait(stop, PROVIDER_RETRY_CHECK_SECONDS)
+                continue
+            if target is not None and (is_detailed_turn or not group):
+                await asyncio.to_thread(poll_symbol_once, feed, code, detailed, target.symbol, now)
+            else:
+                await asyncio.to_thread(poll_yahoo_batch_once, feed, batch, group, now)
+            is_detailed_turn = not is_detailed_turn
+            await _wait(stop, MIN_PROVIDER_SPACING_SECONDS)
 
 
 def _provider_of(code: QuoteProvider, client: httpx2.Client, engine: Engine) -> MarketDataProvider:

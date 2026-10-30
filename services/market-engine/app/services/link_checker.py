@@ -126,8 +126,11 @@ class LinkChecker:
             self.pause(RETRY_PAUSE_SECONDS)
             return self.client.get(url)
 
-    def check_all(self, urls: Iterable[str]) -> list[LinkCheck]:
-        """Vérifie chaque adresse, après s'être assuré que le réseau répond.
+    def check_all(
+        self, urls: Iterable[str], after_each: Callable[[], None] | None = None
+    ) -> list[LinkCheck]:
+        """Vérifie chaque adresse, après s'être assuré que le réseau répond ; `after_each` est
+        appelé après chaque adresse (le processus `official-data` y signale qu'il est vivant).
 
         Lève `NetworkUnavailableError` si aucun témoin ne répond : un lien n'est jamais déclaré
         mort à cause d'une coupure du réseau."""
@@ -147,6 +150,8 @@ class LinkChecker:
                     extra={"url": url, "outcome": check.outcome.value, "detail": check.detail},
                 )
             checks.append(check)
+            if after_each is not None:
+                after_each()
         return checks
 
 

@@ -14,7 +14,7 @@ Aucune entrée-sortie ici : le worker interroge les fournisseurs (`poll_provider
 `tick()` ; le fil se teste avec de faux fournisseurs et une horloge fixée.
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Set
 from dataclasses import replace
 from datetime import datetime
 from decimal import Decimal
@@ -24,7 +24,9 @@ from app.domain.engine_settings import EngineSettings, MarketMode
 from app.domain.provider_health import FallbackReason, ProviderHealth
 from app.domain.quote import DataSource, Quote, SessionStatistics, round_to_tick
 from app.domain.quote_route import QuoteProvider, QuoteRoute
+from app.domain.refresh_planner import RefreshState
 from app.services.market_data_provider import (
+    BatchMarketDataProvider,
     MarketDataProvider,
     ProviderQuotaError,
     ProviderQuote,
@@ -59,6 +61,7 @@ class RealDelayedFeed:
         self._published: dict[str, ProviderQuote] = {}
         self._sequences: dict[str, int] = {}
         self._turns: dict[QuoteProvider, int] = {}
+        self._refreshed_at: dict[str, datetime] = {}
 
     @property
     def providers(self) -> list[QuoteProvider]:
@@ -84,8 +87,38 @@ class RealDelayedFeed:
         self._turns[provider] = turn + 1
         return tickers[turn % len(tickers)]
 
+    def ticker_of(self, symbol: str) -> str:
+        return self.routes[symbol].ticker
+
+    def refresh_states(
+        self, provider: QuoteProvider, now: datetime, watched: Set[str]
+    ) -> list[RefreshState]:
+        """Où en est chaque instrument du fournisseur, pour le rafraîchissement par paliers."""
+        return [
+            RefreshState(
+                symbol,
+                symbol in watched,
+                self.simulated.is_open(symbol, now),
+                self._refreshed_at.get(symbol),
+            )
+            for symbol, _ in self.tickers_of(provider)
+        ]
+
+    def record_batch(
+        self, symbols: list[str], quotes_by_ticker: Mapping[str, ProviderQuote], now: datetime
+    ) -> None:
+        """Réponse d'une question groupée : chaque instrument demandé compte comme relevé, même
+        absent de la réponse (il ne sera redemandé qu'à son prochain tour)."""
+        for symbol in symbols:
+            quote = quotes_by_ticker.get(self.ticker_of(symbol))
+            if quote is not None:
+                self.record_quote(symbol, quote, now)
+            else:
+                self._refreshed_at[symbol] = now
+
     def record_quote(self, symbol: str, quote: ProviderQuote, now: datetime) -> None:
         """Cotation reçue : publiée au prochain tick si elle a changé depuis la dernière."""
+        self._refreshed_at[symbol] = now
         self.health[self.routes[symbol].provider].record_success(now)
         quote = quote.scaled(self.price_scales.get(symbol, Decimal(1)))
         published = self._published.get(symbol)
@@ -221,6 +254,43 @@ class RealDelayedFeed:
 def simulated_settings(settings: EngineSettings) -> EngineSettings:
     """Réglages du fil simulé interne : mêmes paramètres, mode Simulé (étiquette des cotations)."""
     return replace(settings, mode=MarketMode.SIMULATED)
+
+
+def poll_yahoo_batch_once(
+    feed: RealDelayedFeed, provider: BatchMarketDataProvider, symbols: list[str], now: datetime
+) -> None:
+    """Une question groupée à Yahoo pour ces instruments (20 au plus), si sa santé le permet."""
+    code = QuoteProvider.YAHOO_FINANCE
+    if not symbols or not feed.health[code].can_ask(now):
+        return
+    try:
+        quotes = provider.latest_quotes([feed.ticker_of(symbol) for symbol in symbols])
+    except ProviderQuotaError:
+        feed.record_failure(code, FallbackReason.QUOTA, now)
+    except ProviderUnavailableError:
+        feed.record_failure(code, FallbackReason.UNAVAILABLE, now)
+    else:
+        feed.record_batch(symbols, quotes, now)
+
+
+def poll_symbol_once(
+    feed: RealDelayedFeed,
+    code: QuoteProvider,
+    provider: MarketDataProvider,
+    symbol: str,
+    now: datetime,
+) -> None:
+    """Une question détaillée pour cet instrument, si la santé du fournisseur le permet."""
+    if not feed.health[code].can_ask(now):
+        return
+    try:
+        quote = provider.latest_quote(feed.ticker_of(symbol))
+    except ProviderQuotaError:
+        feed.record_failure(code, FallbackReason.QUOTA, now)
+    except ProviderUnavailableError:
+        feed.record_failure(code, FallbackReason.UNAVAILABLE, now)
+    else:
+        feed.record_quote(symbol, quote, now)
 
 
 def poll_provider_once(

@@ -7,6 +7,7 @@ les robots (Cloudflare, Akamai) : leur lien reste donné, car c'est la page offi
 l'écran dit qu'il n'a pas pu être vérifié automatiquement (table `link_checks`).
 """
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -115,6 +116,53 @@ LINKS_BY_SYMBOL: dict[str, tuple[OfficialLink, ...]] = {
     "SB": _contract(
         "ICE : contrat Sucre n° 11", "https://www.ice.com/products/23/Sugar-No-11-Futures"
     ),
+    # Matières premières de l'étape D (ADR-016 D4)
+    "PL": _contract(
+        "CME Group : contrat Platine", CME_SPECS.format(path="metals/precious/platinum")
+    ),
+    "PA": _contract(
+        "CME Group : contrat Palladium", CME_SPECS.format(path="metals/precious/palladium")
+    ),
+    "HO": _contract(
+        "CME Group : contrat Fioul domestique",
+        CME_SPECS.format(path="energy/refined-products/heating-oil"),
+    ),
+    "RB": _contract(
+        "CME Group : contrat Essence RBOB",
+        CME_SPECS.format(path="energy/refined-products/rbob-gasoline"),
+    ),
+    "ALI": _contract(
+        "CME Group : contrat Aluminium", CME_SPECS.format(path="metals/base/aluminum")
+    ),
+    "HRC": _contract(
+        "CME Group : contrat Acier laminé à chaud",
+        CME_SPECS.format(path="metals/ferrous/hrc-steel"),
+    ),
+    "ZS": _contract(
+        "CME Group : contrat Soja", CME_SPECS.format(path="agriculture/oilseeds/soybean")
+    ),
+    "ZL": _contract(
+        "CME Group : contrat Huile de soja",
+        CME_SPECS.format(path="agriculture/oilseeds/soybean-oil"),
+    ),
+    "ZM": _contract(
+        "CME Group : contrat Tourteau de soja",
+        CME_SPECS.format(path="agriculture/oilseeds/soybean-meal"),
+    ),
+    "ZO": _contract("CME Group : contrat Avoine", CME_SPECS.format(path="agriculture/grains/oats")),
+    "ZR": _contract(
+        "CME Group : contrat Riz brut", CME_SPECS.format(path="agriculture/grains/rough-rice")
+    ),
+    "KE": _contract(
+        "CME Group : contrat Blé du Kansas", CME_SPECS.format(path="agriculture/grains/kc-wheat")
+    ),
+    "CC": _contract("ICE : contrat Cacao", "https://www.ice.com/products/7/Cocoa-Futures"),
+    "CT": _contract(
+        "ICE : contrat Coton n° 2", "https://www.ice.com/products/254/Cotton-No-2-Futures"
+    ),
+    "OJ": _contract(
+        "ICE : contrat Jus d'orange FCOJ-A", "https://www.ice.com/products/30/FCOJ-A-Futures"
+    ),
     # Indices : le fournisseur de chacun
     "SPX": _index(
         "S&P Dow Jones Indices : S&P 500",
@@ -124,7 +172,81 @@ LINKS_BY_SYMBOL: dict[str, tuple[OfficialLink, ...]] = {
     "TUNINDEX": _index(
         "Bourse de Tunis : guide des indices", "https://tunis-stockexchange.com/guide-indices"
     ),
+    # Indices de l'étape D (ADR-016 D4)
+    "DJI": _index(
+        "S&P Dow Jones Indices : Dow Jones Industrial Average",
+        "https://www.spglobal.com/spdji/en/indices/equity/dow-jones-industrial-average/",
+    ),
+    "IXIC": _index(
+        "Nasdaq : Nasdaq Composite", "https://indexes.nasdaqomx.com/Index/Overview/COMP"
+    ),
+    "NDX": _index("Nasdaq : Nasdaq-100", "https://indexes.nasdaqomx.com/Index/Overview/NDX"),
+    "RUT": _index(
+        "FTSE Russell : Russell 2000", "https://www.lseg.com/en/ftse-russell/indices/russell-us"
+    ),
+    "VIX": _index("Cboe : indice de volatilité VIX", "https://www.cboe.com/tradable_products/vix/"),
+    "STOXX600": _index("STOXX : STOXX Europe 600", "https://stoxx.com/index/sxxp/"),
+    "CAC40": _index(
+        "Euronext : CAC 40", "https://live.euronext.com/en/product/indices/FR0003500008-XPAR"
+    ),
+    "DAX": _index("STOXX (administrateur du DAX) : DAX", "https://stoxx.com/index/dax/"),
+    "FTSE100": _index("FTSE Russell : FTSE 100", "https://www.lseg.com/en/ftse-russell/indices/uk"),
+    "SMI": _index(
+        "SIX : Swiss Market Index",
+        "https://www.six-group.com/en/market-data/indices.html",
+    ),
+    "AEX": _index(
+        "Euronext : AEX", "https://live.euronext.com/en/product/indices/NL0000000107-XAMS"
+    ),
+    "BEL20": _index(
+        "Euronext : BEL 20", "https://live.euronext.com/en/product/indices/BE0389555039-XBRU"
+    ),
+    "IBEX35": _index(
+        "BME : IBEX 35", "https://www.bolsasymercados.es/bme-exchange/en/Indices/Ibex"
+    ),
+    "FTSEMIB": _index(
+        "FTSE Russell : FTSE MIB", "https://www.lseg.com/en/ftse-russell/indices/italia"
+    ),
+    "N225": _index("Nikkei : Nikkei 225", "https://indexes.nikkei.co.jp/en/nkave"),
+    "HSI": _index("Hang Seng Indexes : Hang Seng Index", "https://www.hsi.com.hk/eng"),
+    "HSCEI": _index(
+        "Hang Seng Indexes : Hang Seng China Enterprises", "https://www.hsi.com.hk/eng"
+    ),
+    "KOSPI": _index("Korea Exchange : KOSPI", "https://global.krx.co.kr/"),
+    "TAIEX": _index("Bourse de Taïwan : TAIEX", "https://www.twse.com.tw/en/"),
+    "NIFTY50": _index("NSE Indices : NIFTY 50", "https://www.niftyindices.com/"),
+    "NIFTYBANK": _index("NSE Indices : NIFTY Bank", "https://www.niftyindices.com/"),
+    "SENSEX": _index("BSE : Sensex", "https://www.bseindia.com/"),
+    "IBOV": _index("B3 : Ibovespa", "https://www.b3.com.br/en_us/"),
 }
+
+# Obligations de l'étape D : l'agence de la dette de l'État émetteur, par pays (ADR-016 D4)
+DEBT_AGENCIES: dict[str, OfficialLink] = {
+    country: OfficialLink(LinkKind.ISSUER, label, url)
+    for country, label, url in (
+        ("US", "Trésor des États-Unis : titres du Trésor", "https://www.treasurydirect.gov/"),
+        (
+            "DE",
+            "Finanzagentur : agence de la dette allemande",
+            "https://www.deutsche-finanzagentur.de/en/",
+        ),
+        ("FR", "Agence France Trésor", "https://www.aft.gouv.fr/"),
+        (
+            "IT",
+            "Ministère de l'Économie et des Finances (Italie) : dette publique",
+            "https://www.dt.mef.gov.it/en/debito_pubblico/",
+        ),
+        ("ES", "Tesoro Público (Espagne)", "https://www.tesoro.es/en"),
+        ("NL", "Dutch State Treasury Agency (Pays-Bas)", "https://english.dsta.nl/"),
+        ("BE", "Agence fédérale de la Dette (Belgique)", "https://www.debtagency.be/en"),
+        ("AT", "Agence autrichienne de la dette (OeBFA)", "https://www.oebfa.at/en/"),
+        ("PT", "IGCP, agence de la dette portugaise", "https://www.igcp.pt/en"),
+        ("IE", "NTMA, agence de la dette irlandaise", "https://www.ntma.ie/"),
+        ("FI", "Valtiokonttori, trésor finlandais", "https://www.treasuryfinland.fi/"),
+        ("GR", "PDMA, agence de la dette grecque", "https://www.pdma.gr/en/"),
+    )
+}
+COMPANY_WEBSITE = "Site officiel de la société"
 
 # Une paire de devises : les banques centrales de ses deux devises
 CENTRAL_BANKS: dict[str, OfficialLink] = {
@@ -143,6 +265,21 @@ CENTRAL_BANKS: dict[str, OfficialLink] = {
         ("INR", "Reserve Bank of India", "https://www.rbi.org.in/"),
         ("BRL", "Banco Central do Brasil", "https://www.bcb.gov.br/en"),
         ("TND", "Banque centrale de Tunisie", "https://www.bct.gov.tn/"),
+        ("NZD", "Reserve Bank of New Zealand", "https://www.rbnz.govt.nz/"),
+        ("CNY", "Banque populaire de Chine", "https://www.pbc.gov.cn/en/3688006/index.html"),
+        ("SEK", "Riksbank (Suède)", "https://www.riksbank.se/en-gb/"),
+        ("NOK", "Norges Bank (Norvège)", "https://www.norges-bank.no/en/"),
+        ("DKK", "Danmarks Nationalbank", "https://www.nationalbanken.dk/en"),
+        ("PLN", "Narodowy Bank Polski", "https://nbp.pl/en/"),
+        ("MXN", "Banco de México", "https://www.banxico.org.mx/"),
+        ("ZAR", "South African Reserve Bank", "https://www.resbank.co.za/"),
+        ("SGD", "Monetary Authority of Singapore", "https://www.mas.gov.sg/"),
+        ("TRY", "Banque centrale de la République de Turquie", "https://www.tcmb.gov.tr/"),
+        ("SAR", "Saudi Central Bank", "https://www.sama.gov.sa/en-US/"),
+        ("AED", "Banque centrale des Émirats arabes unis", "https://www.centralbank.ae/en/"),
+        ("MAD", "Bank Al-Maghrib (Maroc)", "https://www.bkam.ma/en"),
+        ("DZD", "Banque d'Algérie", "https://www.bank-of-algeria.dz/"),
+        ("LYD", "Banque centrale de Libye", "https://cbl.gov.ly/en/"),
     )
 }
 
@@ -175,16 +312,27 @@ MARKET_SITES: dict[str, OfficialLink] = {
         ("CBOT_GRAINS", "CME Group (CBOT)", "https://www.cmegroup.com/"),
         ("ICE_US_COFFEE", "ICE Futures U.S.", "https://www.ice.com/futures-us"),
         ("ICE_US_SUGAR", "ICE Futures U.S.", "https://www.ice.com/futures-us"),
+        ("ICE_US_COCOA", "ICE Futures U.S.", "https://www.ice.com/futures-us"),
+        ("ICE_US_COTTON", "ICE Futures U.S.", "https://www.ice.com/futures-us"),
+        ("ICE_US_OJ", "ICE Futures U.S.", "https://www.ice.com/futures-us"),
+        ("LSE", "London Stock Exchange", "https://www.londonstockexchange.com/"),
+        ("BORSA_ITALIANA", "Euronext Milan (Borsa Italiana)", "https://www.borsaitaliana.it/"),
+        ("BME", "Bolsas y Mercados Españoles", "https://www.bolsasymercados.es/"),
+        ("EURONEXT_BRUSSELS", "Euronext Bruxelles", "https://www.euronext.com/en/markets/brussels"),
+        ("NASDAQ_HELSINKI", "Nasdaq Nordic (Helsinki)", "https://www.nasdaqomxnordic.com/"),
+        ("CBOE_BZX", "Cboe U.S. Equities", "https://www.cboe.com/us/equities/"),
     )
 }
 
 
 # Instruments sans aucun lien officiel vérifié : la raison, à l'écran
+_NO_TUNISIAN_TREASURY_PAGE = (
+    "Le site du ministère des Finances tunisien présente un certificat de sécurité invalide, "
+    "et aucune page officielle des bons du Trésor assimilables n'a été trouvée."
+)
 NO_OFFICIAL_LINK = {
-    "TN-2033": (
-        "Le site du ministère des Finances tunisien présente un certificat de sécurité invalide, "
-        "et aucune page officielle des bons du Trésor assimilables n'a été trouvée."
-    ),
+    "TN-2033": _NO_TUNISIAN_TREASURY_PAGE,
+    "TN-2030": _NO_TUNISIAN_TREASURY_PAGE,
 }
 
 
@@ -192,6 +340,8 @@ def links_for(instrument: Instrument) -> list[OfficialLink]:
     """Les liens officiels d'un instrument, dans l'ordre de l'écran : émetteur, contrat ou
     indice, banques centrales d'une paire, place de cotation."""
     links = list(LINKS_BY_SYMBOL.get(instrument.symbol, ()))
+    if not links:
+        links.extend(_catalogue_links(instrument))
     if instrument.asset_class is AssetClass.FOREX:
         for currency_key in ("baseCurrency", "quoteCurrency"):
             bank = CENTRAL_BANKS.get(str(instrument.attributes.get(currency_key, "")))
@@ -203,12 +353,28 @@ def links_for(instrument: Instrument) -> list[OfficialLink]:
     return links
 
 
-def all_links() -> list[OfficialLink]:
-    """Toutes les adresses à vérifier, sans doublon."""
+def _catalogue_links(instrument: Instrument) -> list[OfficialLink]:
+    """Liens tirés du catalogue élargi (ADR-016) : le site officiel d'une société (Wikidata),
+    l'agence de la dette du pays émetteur d'une obligation."""
+    website = instrument.attributes.get("officialWebsite")
+    if instrument.asset_class is AssetClass.EQUITY and isinstance(website, str) and website:
+        return [OfficialLink(LinkKind.ISSUER, COMPANY_WEBSITE, website)]
+    agency = DEBT_AGENCIES.get(str(instrument.attributes.get("issuerCountry", "")))
+    if instrument.asset_class is AssetClass.BOND and agency is not None:
+        return [agency]
+    return []
+
+
+def all_links(instruments: Iterable[Instrument] = ()) -> list[OfficialLink]:
+    """Toutes les adresses à vérifier, sans doublon : celles de ce fichier, et celles que le
+    catalogue donne à ses instruments (sites officiels des sociétés)."""
     seen: dict[str, OfficialLink] = {}
     for links in LINKS_BY_SYMBOL.values():
         for link in links:
             seen.setdefault(link.url, link)
-    for link in (*CENTRAL_BANKS.values(), *MARKET_SITES.values()):
+    for link in (*CENTRAL_BANKS.values(), *MARKET_SITES.values(), *DEBT_AGENCIES.values()):
         seen.setdefault(link.url, link)
+    for instrument in instruments:
+        for link in _catalogue_links(instrument):
+            seen.setdefault(link.url, link)
     return list(seen.values())

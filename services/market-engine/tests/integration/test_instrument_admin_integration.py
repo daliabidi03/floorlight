@@ -14,21 +14,23 @@ from app.services.history_service import ensure_history
 from app.services.price_feed_builder import build_price_feed
 from app.services.simulation_repository import SimulationRepository
 from floorlight_auth.testing import TokenFactory
+from tests.integration.catalogue_facts import CATALOGUE_SIZE
 
 AuthorizationHeader = Callable[..., dict[str, str]]
 ROUTE = "/api/v1/market/admin/instruments"
 SOURCES = "/api/v1/market/data-sources"
 NOW = datetime(2026, 10, 27, 14, tzinfo=UTC)
-LOREAL = {
-    "symbol": "OR",
-    "name": "L'Oréal",
+# Une société cotée hors du catalogue (absente du CAC 40) : la créer ne heurte aucun instrument
+BIC = {
+    "symbol": "BB",
+    "name": "Société BIC",
     "assetClass": "EQUITY",
     "marketCode": "EURONEXT_PARIS",
     "tickSize": "0.01",
     "lotSize": "1",
     "description": "Action : une part du capital de l'entreprise, cotée en bourse.",
-    "referencePrice": "355.40",
-    "terms": {"sector": "Consommation de base"},
+    "referencePrice": "62.30",
+    "terms": {"sector": "CONSUMER_STAPLES"},
 }
 BUND = {
     "symbol": "BUND-2030",
@@ -47,7 +49,7 @@ BUND = {
         "creditSpreadBps": 0,
     },
 }
-ADDED = ("OR", "BUND-2030")
+ADDED = ("BB", "BUND-2030")
 
 
 @pytest.fixture
@@ -125,11 +127,11 @@ def test_every_instrument_is_listed_with_the_markets_of_each_class(
 ) -> None:
     body = api.get(ROUTE, headers=admin).json()
 
-    assert len(body["instruments"]) == 62
+    assert len(body["instruments"]) == CATALOGUE_SIZE
     ko = instrument(body, "KO")
     assert (ko["currency"], ko["terms"]["sector"], ko["isActive"]) == (
         "USD",
-        "Consommation de base",
+        "CONSUMER_STAPLES",
         True,
     )
     assert instrument(body, "UST-2028")["terms"]["couponFrequency"] == 2
@@ -156,39 +158,44 @@ def test_a_new_equity_gets_its_model_its_history_and_joins_the_price_feed(
     repository = SimulationRepository(database_engine)
     before = repository.versions()
 
-    response = api.post(ROUTE, json=LOREAL, headers=admin)
+    response = api.post(ROUTE, json=BIC, headers=admin)
 
     assert response.status_code == 201
     created = response.json()
     assert (created["currency"], created["referencePrice"], created["version"]) == (
         "EUR",
-        "355.40",
+        "62.30",
         1,
     )
     model = api.get("/api/v1/market/model-parameters", headers=admin).json()
-    loreal = next(item for item in model["instruments"] if item["symbol"] == "OR")
-    assert loreal["model"] == "MERTON"
+    bic = next(item for item in model["instruments"] if item["symbol"] == "BB")
+    assert bic["model"] == "MERTON"
     with database_engine.connect() as connection:
         days = connection.execute(
             text(
-                "SELECT count(*) FROM candles WHERE symbol = 'OR' AND series = 'HISTORICAL' "
+                "SELECT count(*) FROM candles WHERE symbol = 'BB' AND series = 'HISTORICAL' "
                 "AND timeframe = 'D1'"
             )
         ).scalar_one()
     assert days == 1_260  # 5 ans de séances, synthétiques
     assert repository.versions().parameters == before.parameters + 1
     catalogue = api.get("/api/v1/market/instruments", headers=authorization()).json()
-    assert "OR" in {item["symbol"] for item in catalogue}
-    sheet = api.get("/api/v1/market/instruments/OR", headers=authorization()).json()
+    assert "BB" in {item["symbol"] for item in catalogue}
+    sheet = api.get("/api/v1/market/instruments/BB", headers=authorization()).json()
     assert sheet["referencePrice"]["source"].startswith("Saisi par l'administrateur le ")
+    # Le secteur choisi est un des 11 secteurs communs, sur la fiche comme dans les filtres
+    assert (sheet["equity"]["sector"], sheet["equity"]["sectorLabel"]) == (
+        "CONSUMER_STAPLES",
+        "Consommation de base",
+    )
     feed = build_price_feed(
         database_engine, repository.engine_settings(), {}, NOW, seed=7, session_hours_override=False
     )
-    assert "OR" in {item.symbol for item in feed.simulator.instruments}
+    assert "BB" in {item.symbol for item in feed.simulator.instruments}
     [event] = outbox(database_engine)
-    assert (event["action"], event["target_id"]) == ("INSTRUMENT_CREATED", "OR")
+    assert (event["action"], event["target_id"]) == ("INSTRUMENT_CREATED", "BB")
     assert event["details"] == {
-        "name": "L'Oréal",
+        "name": "Société BIC",
         "assetClass": "EQUITY",
         "marketCode": "EURONEXT_PARIS",
     }
@@ -214,7 +221,7 @@ def test_a_new_bond_is_priced_on_the_curve_of_its_currency(
         ({"referencePrice": None}, 422, "REFERENCE_PRICE_REQUIRED"),
         ({"terms": {}}, 422, "TERMS_INCOMPLETE"),
         ({"symbol": "KO"}, 409, "INSTRUMENT_SYMBOL_TAKEN"),
-        ({"symbol": "or"}, 400, "VALIDATION_FAILED"),
+        ({"symbol": "bb"}, 400, "VALIDATION_FAILED"),
         ({"tickSize": "0"}, 400, "VALIDATION_FAILED"),
     ],
     ids=[
@@ -234,12 +241,12 @@ def test_an_inconsistent_instrument_is_refused_and_nothing_is_written(
     status: int,
     code: str,
 ) -> None:
-    response = api.post(ROUTE, json={**LOREAL, **changes}, headers=admin)
+    response = api.post(ROUTE, json={**BIC, **changes}, headers=admin)
 
     assert response.status_code == status
     assert response.json()["code"] == code
     assert outbox(database_engine) == []
-    assert len(api.get(ROUTE, headers=admin).json()["instruments"]) == 62
+    assert len(api.get(ROUTE, headers=admin).json()["instruments"]) == CATALOGUE_SIZE
 
 
 def test_the_descriptive_information_changes_and_is_audited(
@@ -252,7 +259,7 @@ def test_the_descriptive_information_changes_and_is_audited(
         "name": "The Coca-Cola Company",
         "description": ko["description"],
         "historySymbol": "KO",
-        "sector": "Boissons",
+        "sector": "CONSUMER_DISCRETIONARY",
         "version": ko["version"],
     }
 
@@ -260,14 +267,17 @@ def test_the_descriptive_information_changes_and_is_audited(
 
     assert response.status_code == 200
     changed = response.json()
-    assert (changed["name"], changed["terms"]["sector"]) == ("The Coca-Cola Company", "Boissons")
+    assert (changed["name"], changed["terms"]["sector"]) == (
+        "The Coca-Cola Company",
+        "CONSUMER_DISCRETIONARY",
+    )
     assert changed["tickSize"] == ko["tickSize"]  # les caractéristiques financières ne bougent pas
     # Le symbole chez le fournisseur n'a pas changé : le fil des prix n'est pas reconstruit
     assert repository.versions() == before
     [event] = outbox(database_engine)
     assert event["details"] == {
         "name": "Coca-Cola → The Coca-Cola Company",
-        "sector": "Consommation de base → Boissons",
+        "sector": "CONSUMER_STAPLES → CONSUMER_DISCRETIONARY",
     }
 
 
@@ -390,5 +400,5 @@ def test_only_the_administrator_manages_instruments_and_sources(
     api: TestClient, authorization: AuthorizationHeader
 ) -> None:
     assert api.get(ROUTE, headers=authorization()).status_code == 403
-    assert api.post(ROUTE, json=LOREAL, headers=authorization()).status_code == 403
+    assert api.post(ROUTE, json=BIC, headers=authorization()).status_code == 403
     assert api.get(SOURCES, headers=authorization()).status_code == 403

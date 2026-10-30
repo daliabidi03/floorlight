@@ -1,5 +1,6 @@
 """Mode Réel différé, tick par tick, avec un faux fournisseur (ADR-007 D17)."""
 
+from collections.abc import Sequence
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
@@ -14,7 +15,12 @@ from app.services.market_data_provider import (
     ProviderQuote,
     ProviderUnavailableError,
 )
-from app.services.real_delayed_feed import RealDelayedFeed, poll_provider_once
+from app.services.real_delayed_feed import (
+    RealDelayedFeed,
+    poll_provider_once,
+    poll_symbol_once,
+    poll_yahoo_batch_once,
+)
 from tests.test_price_feed import SETTINGS, TUESDAY_SESSION, build_feed
 
 REAL_SETTINGS = replace(SETTINGS, mode=MarketMode.REAL_DELAYED, version=2)
@@ -314,3 +320,60 @@ def test_when_every_provider_falls_back_the_platform_says_simulated() -> None:
     poll_provider_once(feed, YAHOO, FakeProvider(ProviderQuotaError("429")), TUESDAY_SESSION)
 
     assert feed.status(TUESDAY_SESSION).source is DataSource.SIMULATED
+
+
+class FakeBatchProvider:
+    """Rend une réponse groupée (cotations par symbole Yahoo) ou une erreur."""
+
+    def __init__(self, answer: dict[str, ProviderQuote] | Exception) -> None:
+        self.answer = answer
+        self.asked: list[list[str]] = []
+
+    def latest_quotes(self, tickers: Sequence[str]) -> dict[str, ProviderQuote]:
+        self.asked.append(list(tickers))
+        if isinstance(self.answer, Exception):
+            raise self.answer
+        return self.answer
+
+
+def test_refresh_states_say_which_instrument_is_watched_open_and_when_last_refreshed() -> None:
+    feed = real_feed()
+
+    (before,) = feed.refresh_states(YAHOO, TUESDAY_SESSION, watched={"KO"})
+    assert (before.symbol, before.is_watched, before.is_open, before.last_refreshed) == (
+        "KO",
+        True,
+        True,
+        None,
+    )
+    poll_symbol_once(feed, YAHOO, FakeProvider(KO_AT_10), "KO", TUESDAY_SESSION)
+    (after,) = feed.refresh_states(YAHOO, TUESDAY_SESSION, watched=set())
+    assert (after.is_watched, after.last_refreshed) == (False, TUESDAY_SESSION)
+
+
+def test_a_batch_answer_is_published_and_a_symbol_missing_from_it_still_counts_as_refreshed() -> (
+    None
+):
+    feed = real_feed()
+    provider = FakeBatchProvider({"KO": KO_AT_10})
+
+    poll_yahoo_batch_once(feed, provider, ["KO"], TUESDAY_SESSION)
+    quotes = {quote.symbol: quote for quote in feed.tick(TUESDAY_SESSION + timedelta(seconds=1))}
+
+    assert provider.asked == [["KO"]]
+    assert quotes["KO"].source is DataSource.REAL_DELAYED
+    empty = real_feed()
+    poll_yahoo_batch_once(empty, FakeBatchProvider({}), ["KO"], TUESDAY_SESSION)
+    (state,) = empty.refresh_states(YAHOO, TUESDAY_SESSION, watched=set())
+    assert state.last_refreshed == TUESDAY_SESSION
+
+
+def test_a_batch_refused_for_quota_puts_yahoo_in_fallback() -> None:
+    feed = real_feed()
+
+    poll_yahoo_batch_once(
+        feed, FakeBatchProvider(ProviderQuotaError("429")), ["KO"], TUESDAY_SESSION
+    )
+
+    assert feed.health[YAHOO].is_falling_back
+    assert feed.health[YAHOO].fallback_reason is FallbackReason.QUOTA

@@ -14,6 +14,7 @@ from app.services.history_service import ensure_history
 from app.services.price_feed_builder import build_price_feed
 from app.services.simulation_repository import SimulationRepository
 from floorlight_auth.testing import TokenFactory
+from tests.integration.catalogue_facts import CATALOGUE_SIZE, COUNT_BY_CLASS
 
 AuthorizationHeader = Callable[..., dict[str, str]]
 ROUTE = "/api/v1/market/model-parameters"
@@ -86,14 +87,32 @@ def outbox(engine: Engine) -> list[dict[str, Any]]:
         return [dict(row) for row in rows]
 
 
+def test_each_class_lists_its_instruments_in_catalogue_order(
+    api: TestClient, admin: dict[str, str], authorization: AuthorizationHeader
+) -> None:
+    # 956 actions : par symbole, Coca-Cola tombait à la 23e page ; l'ordre du catalogue met
+    # d'abord les instruments d'origine, comme l'écran Marchés (ADR-016 D9)
+    body = api.get(ROUTE, headers=admin).json()
+    catalogue = api.get(
+        "/api/v1/market/instruments", params={"assetClass": "EQUITY"}, headers=authorization()
+    ).json()
+
+    equities = [item["symbol"] for item in body["instruments"] if item["assetClass"] == "EQUITY"]
+    assert equities == [item["symbol"] for item in catalogue]
+    assert equities[0] == "KO"
+
+
 def test_every_instrument_lists_the_parameters_of_its_model(
     api: TestClient, admin: dict[str, str]
 ) -> None:
     body = api.get(ROUTE, headers=admin).json()
 
-    assert len(body["instruments"]) == 62
+    assert len(body["instruments"]) == CATALOGUE_SIZE
     # Actions d'abord, puis obligations, matières premières, devises et indices (ordre des classes)
-    assert [item["assetClass"] for item in body["instruments"][:28]] == ["EQUITY"] * 27 + ["BOND"]
+    equities = COUNT_BY_CLASS["EQUITY"]
+    assert [item["assetClass"] for item in body["instruments"][: equities + 1]] == [
+        "EQUITY"
+    ] * equities + ["BOND"]
     assert body["instruments"][-1]["assetClass"] == "INDEX"
     coca_cola = instrument(body, "KO")
     assert (coca_cola["model"], coca_cola["currency"]) == ("MERTON", "USD")

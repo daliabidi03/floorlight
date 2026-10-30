@@ -6,7 +6,7 @@ décident du repli sur le mode Simulé (`provider_health.py`) : quota atteint, o
 indisponible.
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, replace
 from datetime import UTC, datetime
 from decimal import Decimal
@@ -15,6 +15,9 @@ from typing import Any, Protocol
 import httpx2
 
 YAHOO_CHART_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{ticker}"
+# Plusieurs instruments en une question (20 au plus, limite de Yahoo), cours de 5 minutes du jour
+YAHOO_SPARK_URL = "https://query1.finance.yahoo.com/v8/finance/spark"
+SPARK_MAX_SYMBOLS = 20
 TOO_MANY_REQUESTS = 429
 
 
@@ -54,6 +57,12 @@ class ProviderQuotaError(ProviderUnavailableError):
 
 class MarketDataProvider(Protocol):
     def latest_quote(self, ticker: str) -> ProviderQuote: ...
+
+
+class BatchMarketDataProvider(Protocol):
+    """Plusieurs instruments en une question (Yahoo : 20 au plus)."""
+
+    def latest_quotes(self, tickers: Sequence[str]) -> dict[str, ProviderQuote]: ...
 
 
 class YahooChartProvider:
@@ -104,6 +113,63 @@ def parse_yahoo_quote(document: Mapping[str, Any]) -> ProviderQuote:
         volume=int(meta.get("regularMarketVolume") or 0),
         quoted_at=quoted_at,
     )
+
+
+class YahooSparkProvider:
+    """Cours de 5 minutes du jour, pour 20 instruments à la fois (ADR-016 D10).
+
+    Plus haut et plus bas du jour : ceux des cours de 5 minutes, à peine en dessous des vrais
+    extrêmes ; volume : non fourni (0). Un instrument regardé reçoit la question détaillée
+    (`YahooChartProvider`) qui, elle, les donne.
+    """
+
+    def __init__(self, client: httpx2.Client) -> None:
+        self.client = client
+
+    def latest_quotes(self, tickers: Sequence[str]) -> dict[str, ProviderQuote]:
+        if not 1 <= len(tickers) <= SPARK_MAX_SYMBOLS:
+            raise ValueError(f"entre 1 et {SPARK_MAX_SYMBOLS} symboles par question")
+        try:
+            response = self.client.get(
+                YAHOO_SPARK_URL,
+                params={"symbols": ",".join(tickers), "range": "1d", "interval": "5m"},
+            )
+        except httpx2.HTTPError as error:
+            raise ProviderUnavailableError(f"paquet : {type(error).__name__}") from error
+        if response.status_code == TOO_MANY_REQUESTS:
+            raise ProviderQuotaError("paquet : quota atteint (HTTP 429)")
+        if response.status_code != httpx2.codes.OK:
+            raise ProviderUnavailableError(f"paquet : HTTP {response.status_code}")
+        return parse_yahoo_spark(response.json())
+
+
+def parse_yahoo_spark(document: Mapping[str, Any]) -> dict[str, ProviderQuote]:
+    """Cotation de chaque symbole de la réponse ; un symbole sans cours du jour est omis."""
+    quotes: dict[str, ProviderQuote] = {}
+    for ticker, series in document.items():
+        if not isinstance(series, Mapping):
+            continue
+        points = [
+            (int(stamp), _decimal(close))
+            for stamp, close in zip(
+                series.get("timestamp") or [], series.get("close") or [], strict=False
+            )
+            if close is not None
+        ]
+        previous = series.get("chartPreviousClose") or series.get("previousClose")
+        if not points or previous is None:
+            continue
+        prices = [price for _, price in points]
+        quotes[ticker] = ProviderQuote(
+            price=prices[-1],
+            previous_close=_decimal(previous),
+            open=prices[0],
+            high=max(prices),
+            low=min(prices),
+            volume=0,
+            quoted_at=datetime.fromtimestamp(points[-1][0], tz=UTC),
+        )
+    return quotes
 
 
 def _decimal(value: object) -> Decimal:

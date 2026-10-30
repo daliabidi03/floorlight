@@ -6,32 +6,9 @@ from collections.abc import Callable
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
+from tests.integration.catalogue_facts import CATALOGUE_SIZE, COUNT_BY_CLASS, MARKET_CODES
+
 AuthorizationHeader = Callable[..., dict[str, str]]
-
-
-MARKET_CODES = [
-    "NYSE",
-    "NASDAQ",
-    "EURONEXT_PARIS",
-    "EURONEXT_AMSTERDAM",
-    "XETRA",
-    "SIX",
-    "TSE",
-    "HKEX",
-    "TWSE",
-    "KRX",
-    "NSE",
-    "SAO_PAULO",
-    "BVMT",
-    "CME_GLOBEX",
-    "CBOT_GRAINS",
-    "ICE_US_COFFEE",
-    "ICE_US_SUGAR",
-    "FOREX",
-    "BONDS_US",
-    "BONDS_EUR",
-    "BONDS_TND",
-]
 
 
 def test_the_markets_are_listed_with_their_state_now(
@@ -101,13 +78,38 @@ def test_holidays_and_early_closes_of_the_next_60_days_are_announced_with_their_
     assert forex["calendarSource"] is None
 
 
+def test_the_whole_catalogue_kept_between_calls_matches_each_class_read_fresh(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    # Le catalogue entier est servi depuis sa réponse gardée (ADR-016 D11) ; chaque classe est
+    # relue et sérialisée par FastAPI : les deux écritures doivent donner les mêmes instruments
+    first = api.get("/api/v1/market/instruments", headers=authorization())
+    second = api.get("/api/v1/market/instruments", headers=authorization())
+    by_class = [
+        item
+        for asset_class in ("EQUITY", "BOND", "COMMODITY", "FOREX", "INDEX")
+        for item in api.get(
+            "/api/v1/market/instruments",
+            params={"assetClass": asset_class},
+            headers=authorization(),
+        ).json()
+    ]
+
+    assert first.headers["content-type"] == "application/json"
+    assert first.content == second.content
+    assert sorted(first.json(), key=lambda item: item["symbol"]) == sorted(
+        by_class, key=lambda item: item["symbol"]
+    )
+
+
 def test_the_catalogue_covers_every_asset_class_on_several_markets(
     api: TestClient, authorization: AuthorizationHeader
 ) -> None:
     instruments = api.get("/api/v1/market/instruments", headers=authorization()).json()
 
     per_class = Counter(instrument["assetClass"] for instrument in instruments)
-    assert per_class == {"EQUITY": 27, "BOND": 8, "COMMODITY": 10, "FOREX": 14, "INDEX": 3}
+    assert per_class == COUNT_BY_CLASS
+    assert len(instruments) == CATALOGUE_SIZE
     assert {instrument["marketCode"] for instrument in instruments} == set(MARKET_CODES)
     symbols = {instrument["symbol"] for instrument in instruments}
     assert {"USDTND", "EURTND", "TN-2033", "TUNINDEX", "SPX", "SX5E"} <= symbols
@@ -124,6 +126,10 @@ def test_the_catalogue_covers_every_asset_class_on_several_markets(
         # Yahoo ne publie pas le délai du NYSE : l'écran affichera l'heure de la cotation
         "quoteProvider": "YAHOO_FINANCE",
         "quoteDelayMinutes": None,
+        "sector": "CONSUMER_STAPLES",
+        "sectorLabel": "Consommation de base",
+        # Catalogue d'origine : dans le bandeau des cotations
+        "isFeatured": True,
     }
 
 
@@ -134,25 +140,26 @@ def test_equities_are_spread_across_regions_and_sectors(
         "/api/v1/market/instruments", params={"assetClass": "EQUITY"}, headers=authorization()
     ).json()
     currencies = Counter(equity["currency"] for equity in equities)
-    sectors = {
-        api.get(f"/api/v1/market/instruments/{equity['symbol']}", headers=authorization()).json()[
-            "equity"
-        ]["sector"]
-        for equity in equities
-    }
+    sectors = Counter(equity["sector"] for equity in equities)
 
+    # S&P 500 en dollars ; Euro Stoxx 50, CAC 40 et DAX en euros ; FTSE 100 en livres…
     assert currencies == {
-        "USD": 9,
-        "EUR": 7,
-        "CHF": 1,
-        "JPY": 2,
-        "HKD": 2,
-        "TWD": 1,
-        "KRW": 1,
-        "INR": 2,
+        "USD": 503,
+        "EUR": 97,
+        "GBP": 97,
+        "HKD": 85,
+        "TND": 71,
+        "INR": 50,
+        "JPY": 30,
+        "CHF": 19,
         "BRL": 2,
+        "KRW": 1,
+        "TWD": 1,
     }
-    assert len(sectors) >= 10
+    # Les 11 secteurs communs, chacun porté par plusieurs sociétés ; aucune action sans secteur
+    assert len(sectors) == 11
+    assert None not in sectors
+    assert min(sectors.values()) >= 10
 
 
 def test_each_instrument_says_who_quotes_it_and_with_what_delay(
@@ -192,6 +199,29 @@ def test_an_index_is_followed_but_not_tradable(
         ("SPX", "USD"),
         ("SX5E", "EUR"),
         ("TUNINDEX", "TND"),
+        ("DJI", "USD"),
+        ("RUT", "USD"),
+        ("IXIC", "USD"),
+        ("NDX", "USD"),
+        ("VIX", "USD"),
+        ("CAC40", "EUR"),
+        ("AEX", "EUR"),
+        ("BEL20", "EUR"),
+        ("DAX", "EUR"),
+        ("STOXX600", "EUR"),
+        ("FTSEMIB", "EUR"),
+        ("IBEX35", "EUR"),
+        ("FTSE100", "GBP"),
+        ("SMI", "CHF"),
+        ("N225", "JPY"),
+        ("HSCEI", "HKD"),
+        ("HSI", "HKD"),
+        ("TAIEX", "TWD"),
+        ("KOSPI", "KRW"),
+        ("SENSEX", "INR"),
+        ("NIFTY50", "INR"),
+        ("NIFTYBANK", "INR"),
+        ("IBOV", "BRL"),
     ]
     assert {index["isTradable"] for index in indices} == {False}
     assert tunindex["market"]["code"] == "BVMT"
@@ -215,6 +245,7 @@ def test_instruments_can_be_filtered_by_asset_class_and_searched(
         "/api/v1/market/instruments", params={"query": "pétrole"}, headers=authorization()
     ).json()
 
+    # Celles d'origine, puis celles de l'étape D par pays émetteur et échéance
     assert [bond["symbol"] for bond in bonds] == [
         "UST-2028",
         "UST-2031",
@@ -224,8 +255,32 @@ def test_instruments_can_be_filtered_by_asset_class_and_searched(
         "OAT-2036",
         "BTP-2036",
         "TN-2033",
+        "UST-2027",
+        "UST-2029",
+        "UST-2033",
+        "UST-2045",
+        "BUND-2028",
+        "BUND-2031",
+        "BUND-2033",
+        "BUND-2041",
+        "BUND-2056",
+        "OAT-2028",
+        "OAT-2031",
+        "OAT-2056",
+        "BTP-2028",
+        "BTP-2031",
+        "SPGB-2036",
+        "DSL-2035",
+        "OLO-2036",
+        "RAGB-2035",
+        "PGB-2035",
+        "IGB-2035",
+        "RFGB-2035",
+        "GGB-2035",
+        "TN-2030",
     ]
-    assert [instrument["symbol"] for instrument in found] == ["CL", "BZ"]
+    # Sans accents ni casse : « pétrole » trouve aussi Marathon et Occidental Petroleum
+    assert [instrument["symbol"] for instrument in found] == ["CL", "BZ", "MPC", "OXY"]
 
 
 def test_every_instrument_has_a_complete_sheet(
@@ -348,6 +403,13 @@ PLACED_CITIES = {
     "TSE": ("Tokyo", 35.687, 139.7495),
     "SAO_PAULO": ("São Paulo", -23.5567, -46.627),
     "BVMT": ("Tunis", 36.8028, 10.1797),
+    # Places de l'étape D (Natural Earth, comme les autres)
+    "LSE": ("Londres", 51.5019, -0.1187),
+    "BORSA_ITALIANA": ("Milan", 45.4719, 9.2031),
+    "BME": ("Madrid", 40.402, -3.6853),
+    "EURONEXT_BRUSSELS": ("Bruxelles", 50.8353, 4.3314),
+    "NASDAQ_HELSINKI": ("Helsinki", 60.1775, 24.9322),
+    "CBOE_BZX": ("Chicago", 41.8319, -87.752),
 }
 OVER_THE_COUNTER = {"FOREX", "BONDS_US", "BONDS_EUR"}
 
@@ -441,3 +503,66 @@ def test_the_session_summary_counts_open_places_and_instruments_tradable_now(
         assert 0 < body["tradableNow"] < body["tradableTotal"]
     else:
         assert body["tradableNow"] == body["tradableTotal"]
+
+
+def test_a_page_of_instruments_is_filtered_counted_and_cut_by_the_server(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    paris_banks = api.get(
+        "/api/v1/market/instruments/page",
+        params={"marketCode": "EURONEXT_PARIS", "sector": "FINANCIALS", "size": 2},
+        headers=authorization(),
+    )
+
+    assert paris_banks.status_code == 200
+    body = paris_banks.json()
+    assert (body["page"], body["size"]) == (0, 2)
+    assert len(body["items"]) == 2
+    assert body["totalCount"] > 2
+    assert {item["marketCode"] for item in body["items"]} == {"EURONEXT_PARIS"}
+    assert {item["sector"] for item in body["items"]} == {"FINANCIALS"}
+    # Les options de chaque filtre sont comptées sur tout le catalogue, pas sur la page
+    facets = body["facets"]
+    assert {facet["value"]: facet["count"] for facet in facets["assetClasses"]} == COUNT_BY_CLASS
+    assert sum(facet["count"] for facet in facets["markets"]) == CATALOGUE_SIZE
+    assert len(facets["sectors"]) == 11
+    second = api.get(
+        "/api/v1/market/instruments/page",
+        params={"marketCode": "EURONEXT_PARIS", "sector": "FINANCIALS", "size": 2, "page": 1},
+        headers=authorization(),
+    ).json()
+    assert {item["symbol"] for item in second["items"]}.isdisjoint(
+        item["symbol"] for item in body["items"]
+    )
+    pounds = api.get(
+        "/api/v1/market/instruments/page",
+        params={"currency": "GBP", "assetClass": "EQUITY", "query": "barclays"},
+        headers=authorization(),
+    ).json()
+    assert [item["symbol"] for item in pounds["items"]] == ["BARC"]
+
+
+def test_a_page_with_an_unknown_filter_value_is_refused(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    for params in ({"sector": "LUXE"}, {"size": 201}, {"page": -1}, {"currency": "eur"}):
+        response = api.get(
+            "/api/v1/market/instruments/page", params=params, headers=authorization()
+        )
+        assert response.status_code == 400, params
+
+
+def test_an_equity_sheet_gives_its_sector_identifiers_and_index_lists(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    lvmh = api.get("/api/v1/market/instruments/MC", headers=authorization()).json()["equity"]
+
+    assert (lvmh["sector"], lvmh["sectorLabel"]) == (
+        "CONSUMER_DISCRETIONARY",
+        "Consommation discrétionnaire",
+    )
+    # Activité détaillée du catalogue d'origine, gardée à côté du secteur commun
+    assert lvmh["activity"] == "Luxe"
+    assert [item["code"] for item in lvmh["indexLists"]] == ["CAC40", "SX5E"]
+    assert lvmh["indexLists"][0]["sourceUrl"].startswith("https://en.wikipedia.org/wiki/")
+    assert lvmh["isin"] == "FR0000121014"

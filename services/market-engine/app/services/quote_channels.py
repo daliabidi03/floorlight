@@ -4,6 +4,10 @@ TICKS_CHANNEL_PREFIX = "market.ticks."
 LATEST_QUOTE_KEY_PREFIX = "quote:latest:"
 STATUS_CHANNEL = "market.status"
 STATUS_KEY = "market:status"
+# Instruments regardés (fiche ouverte, position, ordre en attente), écrits par core-api : ensemble
+# trié, membre = symbole, score = heure d'expiration (secondes depuis 1970). Le fil interroge
+# Yahoo en priorité pour eux (ADR-016 D10).
+WATCHED_SYMBOLS_KEY = "market:watched-symbols"
 # Au-delà, le fil est considéré comme arrêté (il publie son état toutes les 5 secondes).
 HEARTBEAT_TIMEOUT_SECONDS = 30
 

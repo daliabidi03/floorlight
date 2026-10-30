@@ -122,6 +122,18 @@ class TestChecker:
         assert pauses == [1.0]
         assert checks[1].checked_at == NOW
 
+    def test_the_caller_hears_after_each_link_to_stay_alive_during_a_long_batch(self) -> None:
+        client, _ = network({})
+        heard: list[int] = []
+        checker = LinkChecker(client, lambda: NOW, pause=lambda _: None)
+
+        checker.check_all(
+            ["https://example.org/a", "https://example.org/b"],
+            after_each=lambda: heard.append(1),
+        )
+
+        assert len(heard) == 2
+
     def test_a_domain_that_no_longer_exists_is_dead_when_the_network_answers(self) -> None:
         client, _ = network({}, unknown_hosts=frozenset({"gone.example"}))
 

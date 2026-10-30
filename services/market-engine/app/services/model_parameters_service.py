@@ -183,6 +183,7 @@ class ModelParametersService:
                    p.version, p.updated_at
             FROM simulation_parameters p JOIN instruments i USING (symbol)
             WHERE i.is_active
+            ORDER BY i.display_order
             """
         )
         with self.engine.connect() as connection:
@@ -205,9 +206,9 @@ class ModelParametersService:
                     updated_at=row["updated_at"],
                 )
             )
-        return sorted(
-            instruments, key=lambda item: (ASSET_CLASS_ORDER.index(item.asset_class), item.symbol)
-        )
+        # Par classe, puis dans l'ordre du catalogue (tri stable) : les instruments d'origine
+        # d'abord, comme l'écran Marchés (ADR-016 D9)
+        return sorted(instruments, key=lambda item: ASSET_CLASS_ORDER.index(item.asset_class))
 
     def _curves(self) -> list[CurveParameters]:
         query = text(

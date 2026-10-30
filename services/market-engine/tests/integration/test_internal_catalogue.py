@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.core.config import Settings
 from app.main import create_app
+from tests.integration.catalogue_facts import CATALOGUE_SIZE
 
 SERVICE_TOKEN = "jeton-de-service-des-tests"  # noqa: S105 : jeton jetable des tests
 
@@ -27,7 +28,7 @@ def test_core_api_reads_every_active_instrument_with_its_trading_terms(
 
     assert response.status_code == 200
     instruments = {item["symbol"]: item for item in response.json()}
-    assert len(instruments) == 62
+    assert len(instruments) == CATALOGUE_SIZE
     assert instruments["AIR"] == {
         "symbol": "AIR",
         "name": "Airbus",

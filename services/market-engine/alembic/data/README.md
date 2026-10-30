@@ -15,3 +15,40 @@ Jours fermés et séances écourtées de chaque place de cotation, pour 2026 et 
 **Transformations :** pour chaque calendrier, jours ouvrés (lundi-vendredi) moins les séances de la bibliothèque = jours fermés ; clôtures anticipées converties en heure locale de la place (« 13:00 »). Pour Tunis, les jours fériés de 2026 qui tombent en semaine. Aucune donnée inventée : une place sans calendrier publié (Forex) n'en a pas.
 
 **Renouvellement :** chaque année, régénérer le fichier de l'année suivante avec la même méthode, dans une nouvelle migration.
+
+## `calendriers_nouvelles_places_2026_2027.json`
+
+Jours fermés et séances écourtées des 9 places ajoutées par l'étape D (ADR-016 D5), pour 2026 et 2027 (jours ouvrés seulement). Lu une seule fois par la migration `0026_catalogue_de_500_instruments.py`.
+
+| Places | Source | Licence | Relevé le | Couverture |
+|---|---|---|---|---|
+| London Stock Exchange, Euronext Milan, Bolsa de Madrid, Euronext Bruxelles, Nasdaq Helsinki | bibliothèque `exchange_calendars` 4.13.2 (calendriers XLON, XMIL, XMAD, XBRU, XHEL) | Apache-2.0 | 30/10/2026 | jusqu'au 31/12/2027 |
+| Cboe BZX | `exchange_calendars`, calendrier XNYS (actions américaines) | Apache-2.0 | 30/10/2026 | jusqu'au 31/12/2027 |
+| Cacao, coton et jus d'orange d'ICE Futures U.S. | `exchange_calendars`, calendrier IEPA (déjà celui du café et du sucre) ; horaires de séance : pages des contrats sur ice.com | Apache-2.0 ; information publique, citée | 30/10/2026 | jusqu'au 31/12/2027 |
+
+**Transformations :** les mêmes que pour le fichier précédent. Le script `data/seeds/calendriers/generer_calendriers.py` reproduit le fichier à l'identique.
+
+## `catalogue_elargi.json`
+
+Le catalogue de l'étape D (ADR-016) : 1 020 instruments ajoutés aux 62 d'origine, et les compléments de 27 instruments d'origine (secteur commun, ISIN, LEI, site officiel, indices). Lu une seule fois par la migration `0026_catalogue_de_500_instruments.py`.
+
+| Contenu | Source | Licence | Relevé le |
+|---|---|---|---|
+| Constituants du S&P 500, de l'Euro Stoxx 50, du CAC 40, du DAX, du FTSE 100, du SMI, du TOPIX Core30, du NIFTY 50, du Hang Seng et du TUNINDEX ; secteur de chaque liste | Wikipédia (pages des listes, citées une à une dans `lists`) | CC BY-SA 4.0 | 30/10/2026 |
+| ISIN, LEI, site officiel, CIK de la SEC, nom anglais des sociétés japonaises | Wikidata | CC0 | 30/10/2026 |
+| Prix de référence (dernière clôture), volatilité sur un an (F-RSK-01), volume quotidien moyen sur 60 séances | Yahoo Finance, graphique journalier d'un an (ADR-010 D2) | conditions d'utilisation de Yahoo : usage personnel, source citée sur chaque fiche | 30/10/2026 |
+| Paires du dinar | Banque centrale de Tunisie, cours moyens publiés (ADR-010) | information publique, citée | 30/10/2026 |
+| Écart des emprunts d'État de la zone euro | BCE, statistiques de convergence (taux à 10 ans), dernier mois publié | réutilisation libre, source citée | 30/10/2026 |
+| Base de 10 TND des valeurs du TUNINDEX | **synthétique** : aucune source libre ne publie leurs cours (ADR-016 D6) ; étiquetée sur chaque fiche | — | — |
+
+**Transformations :**
+- secteurs ramenés aux 11 secteurs GICS (`domain/sector_taxonomy.py`) ; une étiquette inconnue arrête la construction ;
+- symboles suffixés par place en cas de doublon (`BA-L`, `SAN-MC`) ;
+- pas de cotation par F-MKT-18 ; cotations en centièmes ramenées à l'unité.
+
+**Retraits (`dropped`) :** 4 sociétés, chacune avec sa raison :
+- Compass Group et IHG Hotels & Resorts : cotées en USD à Londres ;
+- Metlen : cotée en EUR à Londres ;
+- Partners Group : aucun cours chez Yahoo.
+
+**Reconstruction :** `task data:catalogue` (environ 35 minutes la première fois). Les réponses des sources sont gardées dans `data/raw/catalogue-build/`, jamais versionné ; une construction interrompue reprend sans redemander ce qui est déjà téléchargé. Le fichier ne change qu'avec une nouvelle migration.

@@ -18,6 +18,7 @@ from app.services.price_feed_builder import build_price_feed
 from app.services.quote_channels import STATUS_KEY, latest_quote_key
 from app.services.simulation_repository import SimulationRepository
 from app.workers.price_feed_worker import run_price_feed
+from tests.integration.catalogue_facts import CATALOGUE_SIZE
 
 # Mardi 27/10/2026 14:00 UTC : les 6 places sont en séance.
 TUESDAY_SESSION = datetime(2026, 10, 27, 14, tzinfo=UTC)
@@ -46,7 +47,7 @@ def test_the_migration_seeds_settings_parameters_and_curves(database_engine: Eng
     assert settings.mode.value in {"SIMULATED", "REAL_DELAYED"}
     assert settings.tick_interval_ms == 1000
     assert settings.is_session_schedule_enforced is True
-    assert len(parameters) == 62
+    assert len(parameters) == CATALOGUE_SIZE
     assert parameters["KO"].model == "MERTON"
     assert parameters["GC"].model == "MEAN_REVERTING"
     assert parameters["UST-2035"].model == "YIELD_CURVE"
@@ -73,7 +74,7 @@ def test_every_instrument_moves_and_bonds_stay_close_to_their_reference(
     # Mardi 27/10/2026 14:00 UTC : l'Amérique et l'Europe sont en séance, l'Asie et Tunis non
     assert {"KO", "AAPL", "SAP", "NESN", "EURUSD", "CL", "SPX", "SX5E"} <= set(quotes)
     assert {"7203", "0700", "2330", "005930", "RELIANCE", "TUNINDEX", "TN-2033"} <= waiting
-    assert len(quotes) + len(waiting) == 62
+    assert len(quotes) + len(waiting) == CATALOGUE_SIZE
     reference = SimulationRepository(database_engine).reference_prices()
     for symbol in ("UST-2028", "UST-2031", "UST-2035", "UST-2055", "OAT-2036", "BUND-2035"):
         # Prix calculé sur la courbe du jour de référence : à moins de 2 % du prix relevé.
@@ -113,7 +114,7 @@ def test_the_worker_publishes_quotes_and_its_status_on_redis(
     assert latest["sequence"] >= 2
     assert latest["source"] == "SIMULATED"
     assert status["isSessionScheduleEnforced"] is False
-    assert len(redis_client.keys("quote:latest:*")) == 62
+    assert len(redis_client.keys("quote:latest:*")) == CATALOGUE_SIZE
     # Le battement de cœur publié a aussi touché le fichier lu par la vérification de santé
     assert heartbeat_file.stat().st_mtime >= started - 1
 

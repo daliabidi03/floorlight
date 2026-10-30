@@ -11,16 +11,35 @@ from decimal import Decimal
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from sqlalchemy import Engine, RowMapping, text
+from sqlalchemy import Engine, RowMapping, inspect, text
 
 from app.domain.instrument import AssetClass, Instrument, Location, Market
 from app.domain.quote_route import QuoteProvider, QuoteRoute
+from app.domain.sector_taxonomy import Sector
 from app.domain.trading_session import SessionWindow, WeeklySchedule, WeeklyTime
 
 _INSTRUMENT_COLUMNS = """
     symbol, name, asset_class, market_code, currency, tick_size, lot_size, description,
-    attributes, is_active, history_symbol, quote_provider, quote_delay_minutes
+    attributes, is_active, history_symbol, quote_provider, quote_delay_minutes, sector, is_featured
 """
+
+
+_WHOLE_CATALOGUE = (
+    "SELECT symbol, history_symbol, asset_class FROM instruments ORDER BY display_order"
+)
+_ORIGINAL_CATALOGUE = (
+    "SELECT symbol, history_symbol, asset_class FROM instruments WHERE is_featured "
+    "ORDER BY display_order"
+)
+
+
+@dataclass(frozen=True, slots=True)
+class IndexList:
+    """Une liste de constituants (S&P 500, CAC 40…) et la page qui la publie (ADR-016 D1)."""
+
+    code: str
+    name: str
+    source_url: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -65,6 +84,13 @@ class CatalogueRepository:
         with self.engine.connect() as connection:
             rows = connection.execute(query, parameters).mappings()
             return [_to_instrument(row) for row in rows]
+
+    def catalogue_version(self) -> tuple[int, int]:
+        """Nombre d'instruments (actifs ou non) et somme de leurs numéros de version."""
+        query = text("SELECT count(*), coalesce(sum(version), 0) FROM instruments")
+        with self.engine.connect() as connection:
+            count, version_sum = connection.execute(query).one()
+        return int(count), int(version_sum)
 
     def find_instrument(self, symbol: str) -> Instrument | None:
         query = text(
@@ -124,6 +150,31 @@ class CatalogueRepository:
             rows = connection.execute(query).mappings()
             return {row["symbol"]: row["history_symbol"] for row in rows}
 
+    def index_lists_of(self, symbol: str) -> list[IndexList]:
+        """Les listes d'indices dont l'instrument fait partie, dans l'ordre des listes."""
+        query = text(
+            """
+            SELECT l.code, l.name, l.source_url FROM index_members m
+            JOIN index_lists l ON l.code = m.index_code
+            WHERE m.symbol = :symbol ORDER BY l.code
+            """
+        )
+        with self.engine.connect() as connection:
+            rows = connection.execute(query, {"symbol": symbol}).mappings()
+            return [IndexList(row["code"], row["name"], row["source_url"]) for row in rows]
+
+    def original_symbols(self) -> list[tuple[str, str | None, str]]:
+        """Le catalogue d'avant l'étape D (ADR-016), actif ou non : symbole, symbole d'historique,
+        classe d'actif. La migration 0026 le marque `is_featured` ; avant elle, c'est tout le
+        catalogue. Le constructeur du catalogue élargi se relance ainsi à l'identique."""
+        has_flag = "is_featured" in {
+            column["name"] for column in inspect(self.engine).get_columns("instruments")
+        }
+        query = text(_ORIGINAL_CATALOGUE if has_flag else _WHOLE_CATALOGUE)
+        with self.engine.connect() as connection:
+            rows = connection.execute(query).mappings()
+            return [(row["symbol"], row["history_symbol"], row["asset_class"]) for row in rows]
+
 
 def _to_market(row: RowMapping) -> Market:
     schedule = row["schedule"]
@@ -179,6 +230,8 @@ def _to_instrument(row: RowMapping) -> Instrument:
         is_active=row["is_active"],
         attributes=dict(row["attributes"]),
         quote_route=_quote_route(row),
+        sector=Sector(row["sector"]) if row["sector"] is not None else None,
+        is_featured=row["is_featured"],
     )
 
 

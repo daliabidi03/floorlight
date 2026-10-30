@@ -4,14 +4,17 @@ Montants et pas de cotation en `Decimal` : ils voyagent en JSON sous forme de te
 jamais en nombre à virgule flottante (CLAUDE.md §9).
 """
 
+from collections.abc import Mapping
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 from pydantic.alias_generators import to_camel
 
+from app.domain.catalogue_filter import CatalogueFacets, FacetCount, InstrumentPage
 from app.domain.instrument import AssetClass, Instrument
 from app.domain.quote_route import QuoteProvider
+from app.domain.sector_taxonomy import SECTOR_LABELS, Sector
 from app.domain.session_summary import SessionSummary
 from app.domain.trading_session import SessionState
 from app.services.catalogue_service import InstrumentView, MarketView
@@ -99,10 +102,36 @@ class InstrumentSummary(CamelModel):
         "vide s'il ne le publie pas",
         examples=[15],
     )
+    sector: Sector | None = Field(
+        description="Secteur commun d'une action (11 secteurs GICS) ; vide pour les autres classes"
+    )
+    sector_label: str | None = Field(examples=["Consommation de base"])
+    is_featured: bool = Field(
+        description="Instrument du catalogue d'origine, montré dans le bandeau des cotations"
+    )
+
+
+class IndexListResponse(CamelModel):
+    code: str = Field(examples=["SPX"])
+    name: str = Field(examples=["S&P 500"])
+    source_url: str = Field(description="Page qui publie la liste des constituants (Wikipédia)")
 
 
 class EquityProfile(CamelModel):
-    sector: str = Field(examples=["Consommation de base"])
+    sector: Sector
+    sector_label: str = Field(examples=["Consommation de base"])
+    sector_source: str | None = Field(
+        description="Classement d'où vient le secteur (GICS, ICB…) ou « classement Floorlight »",
+        examples=["GICS : Consumer Staples"],
+    )
+    activity: str | None = Field(
+        description="Activité détaillée, quand le catalogue la précise", examples=["Boissons"]
+    )
+    isin: str | None = Field(examples=["US1912161007"])
+    lei: str | None = Field(description="Identifiant d'entité juridique (ISO 17442)")
+    index_lists: list[IndexListResponse] = Field(
+        description="Listes d'indices dont la société fait partie"
+    )
 
 
 class BondTerms(CamelModel):
@@ -206,6 +235,7 @@ def to_market_response(view: MarketView) -> MarketResponse:
 
 def to_instrument_summary(instrument: Instrument) -> InstrumentSummary:
     route = instrument.quote_route
+    sector = instrument.sector
     return InstrumentSummary(
         symbol=instrument.symbol,
         name=instrument.name,
@@ -217,6 +247,43 @@ def to_instrument_summary(instrument: Instrument) -> InstrumentSummary:
         is_tradable=instrument.is_tradable,
         quote_provider=None if route is None else route.provider,
         quote_delay_minutes=None if route is None else route.delay_minutes,
+        sector=sector,
+        sector_label=None if sector is None else SECTOR_LABELS[sector],
+        is_featured=instrument.is_featured,
+    )
+
+
+_SUMMARY_LIST = TypeAdapter(list[InstrumentSummary])
+
+
+def instrument_summaries_json(instruments: list[Instrument]) -> bytes:
+    """Le catalogue en JSON, tel que FastAPI l'écrit pour une réponse `list[InstrumentSummary]`
+    (noms en camelCase, décimaux en texte)."""
+    return _SUMMARY_LIST.dump_json([to_instrument_summary(item) for item in instruments])
+
+
+def _optional_text(attributes: Mapping[str, object], key: str) -> str | None:
+    value = attributes.get(key)
+    return str(value) if value else None
+
+
+def to_equity_profile(view: InstrumentView) -> EquityProfile | None:
+    """Profil d'une action : secteur commun, identifiants (Wikidata) et indices (ADR-016)."""
+    instrument = view.instrument
+    if instrument.asset_class is not AssetClass.EQUITY or instrument.sector is None:
+        return None
+    attributes = instrument.attributes
+    return EquityProfile(
+        sector=instrument.sector,
+        sector_label=SECTOR_LABELS[instrument.sector],
+        sector_source=_optional_text(attributes, "sectorSource"),
+        activity=_optional_text(attributes, "sector"),
+        isin=_optional_text(attributes, "isin"),
+        lei=_optional_text(attributes, "lei"),
+        index_lists=[
+            IndexListResponse(code=item.code, name=item.name, source_url=item.source_url)
+            for item in view.index_lists
+        ],
     )
 
 
@@ -232,9 +299,7 @@ def to_instrument_detail(view: InstrumentView) -> InstrumentDetail:
         reference_price=ReferencePriceResponse(
             value=view.reference.value, as_of=view.reference.as_of, source=view.reference.source
         ),
-        equity=EquityProfile.model_validate(attributes)
-        if asset_class is AssetClass.EQUITY
-        else None,
+        equity=to_equity_profile(view),
         bond=BondTerms.model_validate(attributes) if asset_class is AssetClass.BOND else None,
         currency_pair=(
             CurrencyPairTerms.model_validate(attributes)
@@ -278,4 +343,45 @@ def to_session_summary_response(summary: SessionSummary) -> SessionSummaryRespon
         tradable_now=summary.tradable_now,
         tradable_total=summary.tradable_total,
         is_schedule_enforced=summary.is_schedule_enforced,
+    )
+
+
+class FacetCountResponse(CamelModel):
+    value: str = Field(description="Valeur du filtre (classe, place, secteur ou devise)")
+    count: int = Field(description="Nombre d'instruments actifs du catalogue qui la portent")
+
+
+class CatalogueFacetsResponse(CamelModel):
+    asset_classes: list[FacetCountResponse]
+    markets: list[FacetCountResponse]
+    sectors: list[FacetCountResponse]
+    currencies: list[FacetCountResponse]
+
+
+class InstrumentPageResponse(CamelModel):
+    items: list[InstrumentSummary]
+    page: int = Field(description="Numéro de la page, à partir de 0")
+    size: int
+    total_count: int = Field(description="Instruments qui passent les filtres, toutes pages")
+    facets: CatalogueFacetsResponse = Field(
+        description="Options de chaque filtre, comptées sur tout le catalogue actif"
+    )
+
+
+def _facet_counts(counts: list[FacetCount]) -> list[FacetCountResponse]:
+    return [FacetCountResponse(value=item.value, count=item.count) for item in counts]
+
+
+def to_instrument_page(page: InstrumentPage, facets: CatalogueFacets) -> InstrumentPageResponse:
+    return InstrumentPageResponse(
+        items=[to_instrument_summary(item) for item in page.items],
+        page=page.page,
+        size=page.size,
+        total_count=page.total_count,
+        facets=CatalogueFacetsResponse(
+            asset_classes=_facet_counts(facets.asset_classes),
+            markets=_facet_counts(facets.markets),
+            sectors=_facet_counts(facets.sectors),
+            currencies=_facet_counts(facets.currencies),
+        ),
     )

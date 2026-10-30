@@ -12,6 +12,7 @@ from decimal import Decimal
 
 from app.domain.instrument import AssetClass
 from app.domain.model_parameters import SimulationModel
+from app.domain.sector_taxonomy import Sector
 
 EQUITY_MARKETS = (
     "NYSE",
@@ -105,7 +106,8 @@ INDEX_START = {
 class InstrumentTerms:
     """Caractéristiques propres à la classe d'actifs ; celles des autres classes restent vides."""
 
-    sector: str | None = None
+    # Un des 11 secteurs communs (ADR-016 D3), rangé dans la colonne `sector`
+    sector: Sector | None = None
     unit: str | None = None
     base_currency: str | None = None
     quote_currency: str | None = None
@@ -171,7 +173,8 @@ def attributes_of(instrument: NewInstrument) -> dict[str, object]:
     terms = instrument.terms
     match instrument.asset_class:
         case AssetClass.EQUITY:
-            return {"sector": terms.sector}
+            # Le secteur a sa colonne (filtre de l'écran Marchés), pas d'attribut
+            return {}
         case AssetClass.COMMODITY:
             return {"unit": terms.unit}
         case AssetClass.FOREX:

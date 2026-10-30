@@ -1,7 +1,6 @@
 """Résultats de la vérification des liens officiels (table `link_checks`, ADR-014 D7)."""
 
 from collections.abc import Iterable, Sequence
-from datetime import datetime
 
 from sqlalchemy import Engine, RowMapping, text
 
@@ -58,14 +57,6 @@ class LinkCheckRepository:
                 .all()
             )
         return {row["url"]: _to_check(row) for row in rows}
-
-    def oldest_check(self) -> datetime | None:
-        """Date du relevé le plus ancien : la vérification hebdomadaire se règle sur elle."""
-        with self.engine.connect() as connection:
-            oldest: datetime | None = connection.execute(
-                text("SELECT min(checked_at) FROM link_checks")
-            ).scalar_one()
-        return oldest
 
 
 def _to_check(row: RowMapping) -> LinkCheck:

@@ -12,7 +12,9 @@ from app.services.market_data_provider import (
     ProviderQuotaError,
     ProviderUnavailableError,
     YahooChartProvider,
+    YahooSparkProvider,
     parse_yahoo_quote,
+    parse_yahoo_spark,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures" / "provider"
@@ -103,3 +105,48 @@ def test_a_network_failure_makes_the_provider_unavailable() -> None:
 
     with pytest.raises(ProviderUnavailableError, match="ConnectError"):
         provider.latest_quote("KO")
+
+
+SPARK = {
+    "KO": {
+        "symbol": "KO",
+        "timestamp": [1793280600, 1793280900, 1793281200],
+        "close": [92.8, None, 92.42],
+        "chartPreviousClose": 91.73,
+        "previousClose": 91.73,
+    },
+    "MC.PA": {"symbol": "MC.PA", "timestamp": [], "close": [], "chartPreviousClose": 383.85},
+}
+
+
+def test_a_spark_answer_gives_one_quote_per_symbol_with_a_price_today() -> None:
+    quotes = parse_yahoo_spark(SPARK)
+
+    assert list(quotes) == ["KO"]
+    quote = quotes["KO"]
+    # Dernier cours non vide, son heure ; ouverture, plus haut et plus bas des cours de 5 min
+    assert quote.price == Decimal("92.42")
+    assert quote.quoted_at == datetime.fromtimestamp(1793281200, tz=UTC)
+    assert (quote.open, quote.high, quote.low) == (
+        Decimal("92.8"),
+        Decimal("92.8"),
+        Decimal("92.42"),
+    )
+    assert quote.previous_close == Decimal("91.73")
+    assert quote.volume == 0
+
+
+def test_spark_asks_twenty_symbols_at_most_and_reports_the_quota() -> None:
+    requested: list[str] = []
+
+    def handler(request: httpx2.Request) -> httpx2.Response:
+        requested.append(str(request.url))
+        return httpx2.Response(429)
+
+    provider = YahooSparkProvider(httpx2.Client(transport=httpx2.MockTransport(handler)))
+
+    with pytest.raises(ValueError, match="20"):
+        provider.latest_quotes([f"S{index}" for index in range(21)])
+    with pytest.raises(ProviderQuotaError):
+        provider.latest_quotes(["KO", "MC.PA"])
+    assert "symbols=KO%2CMC.PA" in requested[0]

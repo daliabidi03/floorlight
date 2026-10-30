@@ -17,6 +17,7 @@ from app.services.data_source_repository import DataSourceRepository
 from app.services.errors import InstrumentNotFoundError
 from app.services.history_service import HISTORY_TRADING_DAYS, ensure_history
 from app.services.simulation_repository import SimulationRepository
+from tests.integration.catalogue_facts import CATALOGUE_SIZE
 
 AuthorizationHeader = Callable[..., dict[str, str]]
 TODAY = date(2026, 10, 27)
@@ -106,8 +107,8 @@ def test_every_instrument_gets_five_years_of_synthetic_history(
         "KO", Timeframe.D1, [CandleSeries.HISTORICAL], 1
     )
 
-    assert history == 62
-    assert len(ranges) == 62
+    assert history == CATALOGUE_SIZE
+    assert len(ranges) == CATALOGUE_SIZE
     assert ranges["KO"].last_day == date(2026, 10, 26)  # veille de la date de référence
     assert ranges["KO"].source == "SYNTHETIC"
     assert last_close[0].candle.close == reference["KO"]  # raccord exact

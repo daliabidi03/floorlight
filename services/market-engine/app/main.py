@@ -14,6 +14,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import SqlAlchemyDatabaseProbe, create_database_engine
 from app.core.redis_client import create_redis
 from app.core.security import build_access_token_verifier
+from app.services.catalogue_cache import CatalogueCache
 from app.services.platform_pulse import PlatformPulseReader
 from floorlight_auth import install_authentication
 from floorlight_observability import instrument_app
@@ -50,6 +51,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.clock = _utc_now
+    # Catalogue actif, partagé par les requêtes de ce processus (ADR-016 D11)
+    app.state.catalogue_cache = CatalogueCache()
     install_authentication(app, build_access_token_verifier(settings))
     register_service_problem_handlers(app)
     app.include_router(public_router)

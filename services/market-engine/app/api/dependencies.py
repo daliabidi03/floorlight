@@ -12,6 +12,7 @@ from app.core.config import Settings
 from app.core.database import DatabaseProbe
 from app.services.candle_repository import CandleRepository
 from app.services.candle_service import CandleService
+from app.services.catalogue_cache import CatalogueCache
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.catalogue_service import CatalogueService
 from app.services.data_source_admin_service import DataSourceAdminService
@@ -71,9 +72,10 @@ def get_clock(request: Request) -> Callable[[], datetime]:
 
 
 def get_catalogue_service(
-    engine: Annotated[Engine, Depends(get_database_engine)],
+    request: Request, engine: Annotated[Engine, Depends(get_database_engine)]
 ) -> CatalogueService:
-    return CatalogueService(CatalogueRepository(engine), LinkCheckRepository(engine))
+    cache: CatalogueCache = request.app.state.catalogue_cache
+    return CatalogueService(CatalogueRepository(engine), LinkCheckRepository(engine), cache)
 
 
 def get_market_status_service(

@@ -149,6 +149,10 @@ services:
     environment:
       DATABASE_URL: postgresql+psycopg://market_app:${MARKET_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # Un fil de calcul pour OpenBLAS (numpy) : le fil des prix fait un produit matrice-vecteur
+      # (1 100 × 1 100) par seconde. Avec ses fils par défaut, OpenBLAS les laisse tourner à vide
+      # entre deux calculs : 7,2 s de processeur par seconde mesurées, 0,01 s avec un seul fil.
+      OPENBLAS_NUM_THREADS: "1"
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD}

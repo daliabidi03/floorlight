@@ -47,6 +47,7 @@ import org.springframework.web.socket.messaging.WebSocketStompClient;
 import tn.esprit.floorlight.TestcontainersConfiguration;
 import tn.esprit.floorlight.identity.domain.AccessTokenIssuer;
 import tn.esprit.floorlight.identity.domain.AccountType;
+import tn.esprit.floorlight.market.application.WatchedSymbolsPublisher;
 import tn.esprit.floorlight.shared.infrastructure.websocket.WebSocketSessionRegistry;
 import tn.esprit.floorlight.support.TestClock;
 import tools.jackson.databind.JsonNode;
@@ -62,6 +63,7 @@ class QuoteWebSocketIntegrationTest {
 
     private static final String ALLOWED_ORIGIN = "https://localhost:5443";
     private static final Duration WAIT = Duration.ofSeconds(5);
+    private static final String WATCHED_KEY = "market:watched-symbols";
     private static final String KO_MESSAGE = """
             {"schemaVersion": 1, "symbol": "KO", "price": "91.21", "previousClose": "91.18",
              "open": "91.20", "high": "91.25", "low": "91.15", "volume": 1500, "sequence": %d,
@@ -85,6 +87,9 @@ class QuoteWebSocketIntegrationTest {
 
     @Autowired
     private WebSocketSessionRegistry sessions;
+
+    @Autowired
+    private WatchedSymbolsPublisher watchedSymbols;
 
     private WebSocketStompClient client;
     private ClosingRecorder transport;
@@ -229,6 +234,30 @@ class QuoteWebSocketIntegrationTest {
                 .retrieve()
                 .body(String.class);
         assertThat(fieldNames(pushed)).isEqualTo(fieldNames(jsonMapper.readTree(rest)));
+    }
+
+    /**
+     * Un abonnement ouvert fait de l'instrument un instrument regardé, publié pour market-engine
+     * (ADR-016 D10) ; il expire 2 minutes après la dernière publication qui le contenait.
+     */
+    @Test
+    void anOpenQuoteSubscriptionMakesItsInstrumentWatchedUntilItExpires() throws Exception {
+        StompSession session = connected(token("market:read"), new RecordingHandler());
+        session.subscribe("/topic/quotes/AIR", collectInto(new CopyOnWriteArrayList<>()));
+
+        await().atMost(WAIT).pollInterval(Duration.ofMillis(200)).until(() -> {
+            watchedSymbols.publish();
+            return redis.opsForZSet().score(WATCHED_KEY, "AIR") != null;
+        });
+        assertThat(redis.opsForZSet().score(WATCHED_KEY, "AIR"))
+                .isEqualTo((double) clock.instant().plus(Duration.ofMinutes(2)).getEpochSecond());
+
+        session.disconnect();
+        await().atMost(WAIT).pollInterval(Duration.ofMillis(200)).until(() -> {
+            clock.advance(Duration.ofMinutes(3));
+            watchedSymbols.publish();
+            return redis.opsForZSet().score(WATCHED_KEY, "AIR") == null;
+        });
     }
 
     private static Set<String> fieldNames(JsonNode node) {

@@ -88,6 +88,44 @@ class QuoteRestIntegrationTest {
                         () -> assertThat(receivedQuotes() - receivedBefore).isEqualTo(1.0));
     }
 
+    /** Variation de 2 % (hausse) ou de -3 % (baisse) : la clôture de la veille fait la variation. */
+    private static final String MOVE_MESSAGE = """
+            {"schemaVersion": 1, "symbol": "%s", "price": "%s", "previousClose": "100", "open": "100",
+             "high": "103", "low": "97", "volume": 10, "sequence": %d,
+             "generatedAt": "2026-10-27T14:00:%02dZ", "source": "SIMULATED"}
+            """;
+
+    @Test
+    void onlyTheAskedQuotesAreServedAndTheStrongestMovesComeFirst() {
+        redis.convertAndSend("market.ticks.MV-UP", MOVE_MESSAGE.formatted("MV-UP", "102", 1, 1));
+        redis.convertAndSend("market.ticks.MV-DOWN", MOVE_MESSAGE.formatted("MV-DOWN", "97", 1, 2));
+        await().atMost(Duration.ofSeconds(5))
+                .untilAsserted(() -> assertThat(mockMvc.get()
+                                .uri("/api/v1/quotes?symbol=MV-UP&symbol=MV-DOWN&symbol=ZZZ")
+                                .header(HttpHeaders.AUTHORIZATION, bearer("market:read")))
+                        .bodyJson()
+                        .extractingPath("$[*].symbol")
+                        .asArray()
+                        .containsExactly("MV-UP", "MV-DOWN"));
+
+        // -3 % puis +2 % : la plus forte variation, à la baisse, d'abord
+        assertThat(mockMvc.get()
+                        .uri("/api/v1/quotes/movers?count=50")
+                        .header(HttpHeaders.AUTHORIZATION, bearer("market:read")))
+                .bodyJson()
+                .extractingPath("$[0:2].symbol")
+                .asArray()
+                .containsExactly("MV-DOWN", "MV-UP");
+        assertThat(mockMvc.get()
+                        .uri("/api/v1/quotes/movers?count=51")
+                        .header(HttpHeaders.AUTHORIZATION, bearer("market:read")))
+                .hasStatus(400);
+        assertThat(mockMvc.get()
+                        .uri("/api/v1/quotes?symbol=ko.pa")
+                        .header(HttpHeaders.AUTHORIZATION, bearer("market:read")))
+                .hasStatus(400);
+    }
+
     private double receivedQuotes() {
         return meterRegistry.counter("floorlight.quotes.received").count();
     }

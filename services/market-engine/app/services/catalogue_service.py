@@ -1,13 +1,22 @@
 """Cas d'usage du catalogue : places de cotation avec leur état, recherche d'instruments, fiche
 d'un instrument avec ses liens officiels et leur dernière vérification (ADR-014 D7)."""
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
+from app.domain.catalogue_filter import (
+    CatalogueFacets,
+    CatalogueFilter,
+    InstrumentPage,
+    facets_of,
+    page_of,
+)
 from app.domain.instrument import AssetClass, Instrument, Market, matches_query
 from app.domain.session_summary import SessionSummary, summarize_session
 from app.domain.trading_session import CalendarDay, MarketStatus
-from app.services.catalogue_repository import CatalogueRepository, ReferencePrice
+from app.services.catalogue_cache import ActiveCatalogue, CatalogueCache
+from app.services.catalogue_repository import CatalogueRepository, IndexList, ReferencePrice
 from app.services.errors import InstrumentNotFoundError
 from app.services.link_check_repository import LinkCheckRepository
 from app.services.link_checker import LinkCheck
@@ -39,6 +48,7 @@ class InstrumentView:
     reference: ReferencePrice
     official_links: list[CheckedLink]
     no_official_link_reason: str | None
+    index_lists: list[IndexList]
 
 
 def describe_market(market: Market, now: datetime) -> MarketView:
@@ -49,9 +59,25 @@ def describe_market(market: Market, now: datetime) -> MarketView:
 
 
 class CatalogueService:
-    def __init__(self, repository: CatalogueRepository, link_checks: LinkCheckRepository) -> None:
+    def __init__(
+        self,
+        repository: CatalogueRepository,
+        link_checks: LinkCheckRepository,
+        cache: CatalogueCache | None = None,
+    ) -> None:
         self.repository = repository
         self.link_checks = link_checks
+        self.cache = cache or CatalogueCache()
+
+    def _active_catalogue(self) -> ActiveCatalogue:
+        """Les instruments actifs et les comptes des filtres, relus seulement quand le catalogue
+        a changé (ADR-016 D11)."""
+
+        def load() -> ActiveCatalogue:
+            instruments = self.repository.list_instruments()
+            return ActiveCatalogue(instruments, facets_of(instruments))
+
+        return self.cache.active(self.repository.catalogue_version(), load)
 
     def describe_markets(self, now: datetime) -> list[MarketView]:
         return [describe_market(market, now) for market in self.repository.list_markets()]
@@ -65,13 +91,32 @@ class CatalogueService:
             is_schedule_enforced,
         )
 
+    def page_instruments(
+        self, catalogue_filter: CatalogueFilter, page: int, size: int
+    ) -> tuple[InstrumentPage, CatalogueFacets]:
+        """Une page des instruments actifs qui passent les filtres, et les options des filtres
+        comptées sur tout le catalogue."""
+        active = self._active_catalogue()
+        matching = [item for item in active.instruments if catalogue_filter.accepts(item)]
+        return page_of(matching, page, size), active.facets
+
+    def whole_catalogue_json(self, serialize: Callable[[list[Instrument]], bytes]) -> bytes:
+        """Tous les instruments actifs, en JSON, reconstruits seulement quand le catalogue a
+        changé (ADR-016 D11)."""
+        return self.cache.whole_json(
+            self.repository.catalogue_version(),
+            lambda: serialize(self._active_catalogue().instruments),
+        )
+
     def search_instruments(
         self, asset_class: AssetClass | None, query: str | None
     ) -> list[Instrument]:
-        instruments = self.repository.list_instruments(asset_class)
-        if query is None or not query.strip():
-            return instruments
-        return [instrument for instrument in instruments if matches_query(instrument, query)]
+        return [
+            instrument
+            for instrument in self._active_catalogue().instruments
+            if (asset_class is None or instrument.asset_class is asset_class)
+            and (query is None or not query.strip() or matches_query(instrument, query))
+        ]
 
     def get_instrument(self, symbol: str, now: datetime) -> InstrumentView:
         instrument = self.repository.find_instrument(symbol)
@@ -91,4 +136,5 @@ class CatalogueService:
             reference,
             [CheckedLink(link, checks.get(link.url)) for link in links],
             NO_OFFICIAL_LINK.get(instrument.symbol) if not links else None,
+            self.repository.index_lists_of(symbol),
         )

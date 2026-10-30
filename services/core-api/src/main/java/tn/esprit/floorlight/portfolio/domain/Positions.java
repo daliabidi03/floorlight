@@ -21,4 +21,7 @@ public interface Positions {
 
     /** Les portefeuilles qui ont au moins une position ouverte. */
     List<UUID> findPortfolioIdsWithOpenPositions();
+
+    /** Les instruments détenus dans au moins une position ouverte. */
+    List<String> findOpenSymbols();
 }

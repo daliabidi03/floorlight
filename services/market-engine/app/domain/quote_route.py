@@ -50,4 +50,13 @@ YAHOO_DELAY_MINUTES: dict[str, int] = {
     "ICE_US_COFFEE": 30,
     "ICE_US_SUGAR": 30,
     "FOREX": 0,
+    # Places de l'étape D (ADR-016 D5) ; Cboe BZX ne figure pas sur la page de Yahoo
+    "LSE": 20,
+    "BORSA_ITALIANA": 20,
+    "BME": 15,
+    "EURONEXT_BRUSSELS": 15,
+    "NASDAQ_HELSINKI": 0,
+    "ICE_US_COCOA": 30,
+    "ICE_US_COTTON": 30,
+    "ICE_US_OJ": 30,
 }

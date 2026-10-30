@@ -21,6 +21,8 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.core.config import Settings, get_settings
 from app.core.database import create_database_engine
+from app.domain.link_check_schedule import urls_to_check
+from app.services.catalogue_repository import CatalogueRepository
 from app.services.data_source_repository import DataSourceRepository
 from app.services.economic_calendar_collector import EconomicCalendarCollector
 from app.services.economic_event_repository import EconomicEventRepository
@@ -42,9 +44,12 @@ COLLECTION_INTERVAL_SECONDS = 3600.0
 HEARTBEAT_INTERVAL_SECONDS = 60.0
 # Un calendrier change quelques fois par an : relu une fois par jour (ADR-014 D6)
 CALENDAR_INTERVAL_SECONDS = 86_400.0
-# Liens officiels : vérifiés chaque semaine, d'après la date du plus ancien relevé enregistré (un
-# redémarrage ne relance pas la vérification) (ADR-014 D7)
+# Liens officiels : chacun revérifié chaque semaine, d'après la date de son relevé (un redémarrage
+# ne relance pas la vérification) ; un lien jamais vérifié l'est sans attendre (ADR-014 D7)
 LINK_CHECK_INTERVAL = timedelta(days=7)
+# Au plus 120 liens par collecte (4 à 5 minutes, une seconde entre deux) : plus de 1 000 liens
+# depuis ADR-016, la collecte des courbes et indicateurs n'attend jamais une demi-heure
+LINK_CHECK_BATCH = 120
 
 
 def run_official_data(settings: Settings, stop: threading.Event) -> None:
@@ -78,7 +83,7 @@ def run_official_data(settings: Settings, stop: threading.Event) -> None:
                     if time.monotonic() >= next_calendar_run:
                         calendar.collect()
                         next_calendar_run = time.monotonic() + CALENDAR_INTERVAL_SECONDS
-                    _check_links_weekly(checker, link_checks, settings)
+                    _check_links_weekly(checker, link_checks, CatalogueRepository(engine), settings)
                 except SQLAlchemyError:
                     # Base momentanément indisponible : nouvel essai à la prochaine collecte
                     _logger.exception("relevé des données officielles interrompu")
@@ -92,23 +97,40 @@ def run_official_data(settings: Settings, stop: threading.Event) -> None:
 
 
 def _check_links_weekly(
-    checker: LinkChecker, link_checks: LinkCheckRepository, settings: Settings
+    checker: LinkChecker,
+    link_checks: LinkCheckRepository,
+    catalogue: CatalogueRepository,
+    settings: Settings,
 ) -> None:
-    """Vérifie les liens officiels quand le plus ancien relevé a une semaine ; sans réseau, rien
-    n'est enregistré et la vérification reprend à la prochaine collecte."""
-    oldest = link_checks.oldest_check()
-    if oldest is not None and datetime.now(UTC) - oldest < LINK_CHECK_INTERVAL:
+    """Vérifie un lot de liens officiels dus (jamais vérifiés, ou relevés il y a une semaine) ;
+    sans réseau, rien n'est enregistré et la vérification reprend à la prochaine collecte."""
+    urls = list(dict.fromkeys(link.url for link in all_links(catalogue.list_instruments())))
+    known = link_checks.find_all(urls)
+    due = urls_to_check(
+        urls,
+        {url: check.checked_at for url, check in known.items()},
+        datetime.now(UTC),
+        LINK_CHECK_INTERVAL,
+        limit=len(urls),
+    )
+    if not due:
         return
+    batch, remaining = due[:LINK_CHECK_BATCH], len(due[LINK_CHECK_BATCH:])
     beat(settings.heartbeat_file)
     try:
-        checks = checker.check_all(link.url for link in all_links())
+        # Le processus reste « vivant » pour Docker pendant tout le lot
+        checks = checker.check_all(batch, after_each=lambda: beat(settings.heartbeat_file))
     except NetworkUnavailableError:
         _logger.warning("liens officiels non vérifiés : réseau indisponible")
         return
     link_checks.save(checks)
     _logger.info(
         "liens officiels vérifiés",
-        extra={outcome.value: sum(c.outcome is outcome for c in checks) for outcome in LinkOutcome},
+        extra={
+            # Liens dus restants, vérifiés aux collectes suivantes
+            "remaining": remaining,
+            **{outcome.value: sum(c.outcome is outcome for c in checks) for outcome in LinkOutcome},
+        },
     )
 
 

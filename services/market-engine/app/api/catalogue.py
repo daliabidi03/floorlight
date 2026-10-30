@@ -5,18 +5,23 @@ Lecture réservée à la permission `market:read` (tous les rôles l'ont, ADR-00
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path, Query
+from fastapi import APIRouter, Depends, Path, Query, Response
 
 from app.api.dependencies import Catalogue, Clock, MarketClock, MarketStatus
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
+from app.domain.catalogue_filter import MAX_PAGE_SIZE, CatalogueFilter
 from app.domain.instrument import SYMBOL_PATTERN, AssetClass
+from app.domain.sector_taxonomy import Sector
 from app.schemas.catalogue import (
     InstrumentDetail,
+    InstrumentPageResponse,
     InstrumentSummary,
     MarketResponse,
     SessionSummaryResponse,
+    instrument_summaries_json,
     to_instrument_detail,
+    to_instrument_page,
     to_instrument_summary,
     to_market_response,
     to_session_summary_response,
@@ -31,6 +36,11 @@ router = APIRouter(
 )
 
 SymbolPath = Annotated[str, Path(pattern=SYMBOL_PATTERN.pattern, description="Symbole, ex. KO")]
+MARKET_CODE_PATTERN = r"^[A-Z][A-Z_]{1,29}$"
+CURRENCY_PATTERN = r"^[A-Z]{3}$"
+DEFAULT_PAGE_SIZE = 50
+# Au-delà, une page serait vide pour tout catalogue réaliste : refusée plutôt que calculée
+MAX_PAGE_NUMBER = 10_000
 
 
 @router.get(
@@ -67,10 +77,41 @@ def list_instruments(
     catalogue: Catalogue,
     asset_class: Annotated[AssetClass | None, Query(alias="assetClass")] = None,
     query: Annotated[str | None, Query(max_length=50, description="Texte recherché")] = None,
-) -> list[InstrumentSummary]:
+) -> list[InstrumentSummary] | Response:
+    if asset_class is None and (query is None or not query.strip()):
+        # Le catalogue entier (recherche Ctrl+K, bandeau, écrans de trading) : sa réponse est
+        # gardée tant qu'aucun instrument ne change (ADR-016 D11)
+        return Response(
+            catalogue.whole_catalogue_json(instrument_summaries_json),
+            media_type="application/json",
+        )
     return [
         to_instrument_summary(item) for item in catalogue.search_instruments(asset_class, query)
     ]
+
+
+@router.get(
+    "/instruments/page",
+    operation_id="pageInstruments",
+    summary="Une page d'instruments filtrés (classe, place, secteur, devise, texte), avec les "
+    "options de chaque filtre",
+    response_model=InstrumentPageResponse,
+    responses=VALIDATION_RESPONSES,
+)
+def page_instruments(
+    catalogue: Catalogue,
+    asset_class: Annotated[AssetClass | None, Query(alias="assetClass")] = None,
+    market_code: Annotated[
+        str | None, Query(alias="marketCode", pattern=MARKET_CODE_PATTERN)
+    ] = None,
+    sector: Annotated[Sector | None, Query()] = None,
+    currency: Annotated[str | None, Query(pattern=CURRENCY_PATTERN)] = None,
+    query: Annotated[str | None, Query(max_length=50, description="Texte recherché")] = None,
+    page: Annotated[int, Query(ge=0, le=MAX_PAGE_NUMBER)] = 0,
+    size: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = DEFAULT_PAGE_SIZE,
+) -> InstrumentPageResponse:
+    catalogue_filter = CatalogueFilter(asset_class, market_code, sector, currency, query)
+    return to_instrument_page(*catalogue.page_instruments(catalogue_filter, page, size))
 
 
 @router.get(

@@ -6,7 +6,8 @@
  *
  * <p>API publique (paquet racine) : {@link tn.esprit.floorlight.market.InstrumentCatalogue},
  * {@link tn.esprit.floorlight.market.LatestPrices}, {@link tn.esprit.floorlight.market.ExchangeRates} ;
- * événement {@link tn.esprit.floorlight.market.PriceChanged}.
+ * événement {@link tn.esprit.floorlight.market.PriceChanged} ; source d'instruments regardés
+ * {@link tn.esprit.floorlight.market.WatchedSymbolSource}, que les autres modules fournissent (ADR-016 D10).
  *
  * <p>Couches : {@code api} (contrôleurs REST et DTO) → {@code application} (cas d'usage) →
  * {@code domain} (règles métier, sans Spring) ; {@code infrastructure} (JPA, Redis, clients HTTP)

@@ -16,6 +16,7 @@ from app.domain.instrument_definition import (
     starting_model,
 )
 from app.domain.model_parameters import INSTRUMENT_PARAMETERS, SimulationModel, check_parameters
+from app.domain.sector_taxonomy import Sector
 
 TODAY = date(2026, 10, 28)
 NESTLE = NewInstrument(
@@ -27,7 +28,7 @@ NESTLE = NewInstrument(
     lot_size=Decimal(1),
     description="Action : une part du capital de l'entreprise, cotée en bourse.",
     history_symbol=None,
-    terms=InstrumentTerms(sector="Consommation de base"),
+    terms=InstrumentTerms(sector=Sector.CONSUMER_STAPLES),
 )
 BUND_2030 = NewInstrument(
     symbol="BUND-2030",

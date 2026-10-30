@@ -7,6 +7,7 @@ from pydantic import Field
 
 from app.domain.instrument import SYMBOL_PATTERN, AssetClass
 from app.domain.instrument_definition import InstrumentTerms, NewInstrument
+from app.domain.sector_taxonomy import Sector
 from app.schemas.catalogue import CamelModel
 from app.services.data_source_admin_service import AdminDataSource, SourceChanges
 from app.services.instrument_admin_service import (
@@ -27,7 +28,7 @@ COUNTRY_PATTERN = r"^[A-Z]{2}$"
 class InstrumentTermsBody(CamelModel):
     """Caractéristiques de la classe d'actifs ; celles des autres classes restent vides."""
 
-    sector: str | None = Field(default=None, max_length=MAX_TEXT_LENGTH, description="Action")
+    sector: Sector | None = Field(default=None, description="Action : un des 11 secteurs communs")
     unit: str | None = Field(
         default=None, max_length=MAX_TEXT_LENGTH, description="Matière première, ex. baril"
     )
@@ -125,7 +126,7 @@ class InstrumentUpdate(CamelModel):
     name: str = Field(min_length=1, max_length=MAX_NAME_LENGTH)
     description: str = Field(min_length=1, max_length=MAX_DESCRIPTION_LENGTH)
     history_symbol: str | None = Field(default=None, pattern=HISTORY_SYMBOL_PATTERN)
-    sector: str | None = Field(default=None, max_length=MAX_TEXT_LENGTH)
+    sector: Sector | None = Field(default=None, description="Action : un des 11 secteurs communs")
     unit: str | None = Field(default=None, max_length=MAX_TEXT_LENGTH)
     issuer: str | None = Field(default=None, max_length=MAX_TEXT_LENGTH)
     issuer_country: str | None = Field(default=None, pattern=COUNTRY_PATTERN)
@@ -136,8 +137,8 @@ class InstrumentUpdate(CamelModel):
             name=self.name.strip(),
             description=self.description.strip(),
             history_symbol=self.history_symbol,
+            sector=self.sector,
             descriptive={
-                "sector": self.sector,
                 "unit": self.unit,
                 "issuer": self.issuer,
                 "issuerCountry": self.issuer_country,
@@ -194,7 +195,7 @@ def to_admin_instrument_response(item: AdminInstrument) -> AdminInstrumentRespon
         description=item.description,
         history_symbol=item.history_symbol,
         terms=InstrumentTermsBody(
-            sector=text_of("sector"),
+            sector=item.sector,
             unit=text_of("unit"),
             base_currency=text_of("baseCurrency"),
             quote_currency=text_of("quoteCurrency"),

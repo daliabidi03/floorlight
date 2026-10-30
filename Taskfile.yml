@@ -130,6 +130,18 @@ tasks:
         -v "{{.ROOT_DIR}}/data/raw/market-history:/data/market-history"
         market-engine python -m app.commands.download_history --output /data/market-history
 
+  data:catalogue:
+    desc: Reconstruire les données du catalogue élargi (Wikipédia, Wikidata, Yahoo ; environ 35 min la première fois ; ADR-016)
+    cmds:
+      # Réponses gardées dans data/raw/catalogue-build (jamais versionné) : une construction
+      # interrompue reprend sans redemander. Le fichier écrit est relu par la migration 0026.
+      - >-
+        docker compose run --rm --no-deps --user root
+        -v "{{.ROOT_DIR}}/data/raw/catalogue-build:/data/catalogue-build"
+        -v "{{.ROOT_DIR}}/services/market-engine/alembic/data:/out"
+        market-engine python -m app.commands.build_catalogue
+        --cache /data/catalogue-build --output /out/catalogue_elargi.json
+
   links:check:
     desc: Vérifier les liens officiels des instruments (code 1 si un lien est mort, 2 sans réseau ; ADR-014 D7)
     dir: services/market-engine
