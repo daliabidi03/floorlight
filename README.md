@@ -139,6 +139,7 @@ Les valeurs de `.env.example` sont des valeurs **de développement** : changez t
 | `task check` | **tout vérifier avant un commit** |
 | `task perf:reference RUN=<numéro>` | relevé de référence du budget de latence, depuis une exécution réussie de la CI dont le job « Plateforme réelle » a été relancé une fois ; demande `gh` et `unzip` (ADR-004 §4 ter) |
 | `task api:export` | exporter les contrats OpenAPI puis régénérer le client TypeScript |
+| `task db:slow-queries` | les 15 requêtes PostgreSQL les plus coûteuses depuis la dernière remise à zéro du suivi (`pg_stat_statements`, ADR-018) |
 | `task env` | créer `.env` et y générer les clés de sécurité manquantes (lancé par `task up`) |
 | `task cert` | créer le certificat HTTPS de `localhost` avec mkcert, s'il manque (lancé par `task up`) |
 | `task seed` | comptes de démonstration, un par rôle |

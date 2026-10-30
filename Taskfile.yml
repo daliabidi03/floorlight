@@ -78,6 +78,7 @@ tasks:
     cmds:
       - task: cert
       - docker compose up -d --build --wait
+      - task: db:query-tracking
       - task: wait:prices
       - task: urls
 
@@ -85,6 +86,21 @@ tasks:
     desc: Attendre que le fil des prix publie (au premier démarrage, il construit d'abord l'historique de départ)
     cmds:
       - docker compose exec -T market-feed python - < infra/scripts/wait_for_price_feed.py
+
+  db:query-tracking:
+    desc: Activer le suivi des requêtes (pg_stat_statements) sur une base déjà créée ; sans effet s'il l'est déjà (ADR-018)
+    cmds:
+      - >-
+        docker compose exec -T postgres sh -c
+        'psql -X -q -v ON_ERROR_STOP=1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"
+        -f /docker-entrypoint-initdb.d/02-suivi-des-requetes.sql'
+
+  db:slow-queries:
+    desc: Les 15 requêtes qui ont pris le plus de temps depuis la dernière remise à zéro du suivi (ADR-018)
+    cmds:
+      - >-
+        docker compose exec -T postgres sh -c
+        'psql -X -U "$POSTGRES_USER" -d "$POSTGRES_DB" -f -' < infra/postgres/requetes-lentes.sql
 
   down:
     desc: Arrêter la plateforme (les données sont conservées dans les volumes Docker)
