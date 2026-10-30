@@ -8,6 +8,7 @@ from decimal import Decimal
 from sqlalchemy import Engine, text
 
 from app.domain.candles import LIVE_RETENTION, Candle, CandleSeries, Timeframe
+from app.domain.monthly_partitions import last_month_to_prepare
 
 # Source de l'historique synthétique (F-MKT-12), créé quand aucune donnée réelle n'est importée
 SYNTHETIC_SOURCE = "SYNTHETIC"
@@ -403,6 +404,16 @@ class CandleRepository:
         with self.engine.connect() as connection:
             rows = connection.execute(query).mappings().all()
         return {row["symbol"]: Decimal(row["close"]) for row in rows}
+
+    def prepare_upcoming_months(self, now: datetime) -> int:
+        """Crée d'avance les partitions mensuelles des bougies (ADR-018 D2) ; renvoie le nombre de
+        partitions créées (zéro quand elles existent déjà)."""
+        with self.engine.begin() as connection:
+            created = connection.execute(
+                text("SELECT market.extend_monthly_partitions(:through)"),
+                {"through": last_month_to_prepare(now)},
+            ).scalar_one()
+        return int(created)
 
     def purge_live(self, now: datetime) -> int:
         """Supprime les bougies en direct trop anciennes, du mode Simulé (LIVE) comme du Réel

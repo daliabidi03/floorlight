@@ -65,7 +65,8 @@ _logger = logging.getLogger(__name__)
 
 STATUS_INTERVAL_SECONDS = 5.0
 CANDLE_FLUSH_SECONDS = 5.0
-PURGE_INTERVAL_SECONDS = 3600.0
+# Entretien de la table des bougies : purge des bougies en direct, partitions des mois à venir
+MAINTENANCE_INTERVAL_SECONDS = 3600.0
 SETTINGS_CHECK_SECONDS = 1.0
 # Réel différé (ADR-010) : chaque fournisseur reçoit une question toutes les 2 secondes au plus.
 # Yahoo est interrogé par paliers (ADR-016 D10) ; la BCT, instrument par instrument, un tour
@@ -183,7 +184,7 @@ async def _run_ticks(
     simulation = SimulationRepository(engine)
     next_status_at = 0.0
     next_flush_at = time.monotonic() + CANDLE_FLUSH_SECONDS
-    next_purge_at = 0.0
+    next_maintenance_at = 0.0
     next_settings_check_at = time.monotonic() + SETTINGS_CHECK_SECONDS
     while not stop.is_set():
         started = time.monotonic()
@@ -201,9 +202,9 @@ async def _run_ticks(
         if started >= next_flush_at:
             await _save_candles(feed, candles)
             next_flush_at = started + CANDLE_FLUSH_SECONDS
-        if started >= next_purge_at:
-            await asyncio.to_thread(candles.purge_live, now)
-            next_purge_at = started + PURGE_INTERVAL_SECONDS
+        if started >= next_maintenance_at:
+            await _maintain_candles(candles, now)
+            next_maintenance_at = started + MAINTENANCE_INTERVAL_SECONDS
         if started >= next_settings_check_at:
             next_settings_check_at = started + SETTINGS_CHECK_SECONDS
             if await _has_new_settings(simulation, feed):
@@ -333,6 +334,16 @@ async def _save_candles(feed: MarketFeed, candles: CandleRepository) -> None:
         _logger.warning("bougies non enregistrées", extra={"error": type(error).__name__})
         return
     feed.mark_candles_saved(pending)
+
+
+async def _maintain_candles(candles: CandleRepository, now: datetime) -> None:
+    """Purge des bougies en direct trop anciennes, partitions des mois à venir (ADR-018 D2) ; en
+    cas d'échec, le fil continue et l'entretien reprend à l'heure suivante."""
+    try:
+        await asyncio.to_thread(candles.purge_live, now)
+        await asyncio.to_thread(candles.prepare_upcoming_months, now)
+    except SQLAlchemyError as error:
+        _logger.warning("entretien des bougies impossible", extra={"error": type(error).__name__})
 
 
 async def _wait(stop: asyncio.Event, seconds: float) -> None:
