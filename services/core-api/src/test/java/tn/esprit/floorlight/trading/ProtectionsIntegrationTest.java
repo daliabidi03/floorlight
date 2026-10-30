@@ -15,6 +15,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
@@ -204,6 +205,22 @@ class ProtectionsIntegrationTest {
         assertThat(automaticSale("TAKE_PROFIT"))
                 .hasValueSatisfying(sale ->
                         assertThat(sale.get("averageFillPrice").asString()).isEqualTo("121"));
+    }
+
+    @Test
+    void aSecondProtectedBuyReplacesTheLiveProtectionOfThePosition() {
+        // Trouvé par le rejeu des clients de démonstration (ADR-017) : la nouvelle protection était
+        // écrite avant la clôture de l'ancienne, et l'index « une seule vivante » refusait l'ordre
+        JsonNode first = api.body(order("BUY", "10", Map.of("stopLossPrice", "90")));
+        assertThat(first.get("status").asString()).isEqualTo("FILLED");
+
+        MvcTestResult second = order("BUY", "5", Map.of("stopLossPrice", "92", "takeProfitPrice", "130"));
+
+        assertThat(second).hasStatus(HttpStatus.CREATED);
+        JsonNode live = liveProtections();
+        assertThat(live).hasSize(1);
+        assertThat(live.get(0).get("stopLossPrice").asString()).isEqualTo("92");
+        assertThat(live.get(0).get("takeProfitPrice").asString()).isEqualTo("130");
     }
 
     @Test

@@ -9,6 +9,13 @@ public interface Protections {
 
     Protection save(Protection protection);
 
+    /**
+     * Enregistre tout de suite, sans attendre la fin de la transaction : une protection remplacée
+     * doit être close en base avant que la nouvelle y soit écrite (une seule vivante par instrument,
+     * index {@code protections_live_idx}).
+     */
+    Protection saveAndFlush(Protection protection);
+
     Optional<Protection> findById(UUID id);
 
     /** La protection vivante (en attente ou active) d'un instrument dans un portefeuille. */

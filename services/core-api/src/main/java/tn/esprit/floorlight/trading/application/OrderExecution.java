@@ -137,7 +137,8 @@ class OrderExecution {
         Instant now = clock.instant();
         protections.findLive(order.portfolioId(), order.symbol()).ifPresent(previous -> {
             previous.cancel("Remplacée par la protection d'un nouvel ordre d'achat.", now);
-            protections.save(previous);
+            // Écrite avant la nouvelle : Hibernate écrirait sinon l'insertion avant la mise à jour
+            protections.saveAndFlush(previous);
         });
         protections.save(Protection.withOrder(
                 UUID.randomUUID(), order.portfolioId(), order.ownerId(), order.symbol(), levels, order.id(), now));
