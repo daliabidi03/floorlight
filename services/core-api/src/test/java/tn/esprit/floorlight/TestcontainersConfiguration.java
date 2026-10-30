@@ -1,5 +1,6 @@
 package tn.esprit.floorlight;
 
+import java.nio.file.Path;
 import java.security.GeneralSecurityException;
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -15,6 +16,7 @@ import org.springframework.test.context.DynamicPropertyRegistrar;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.DockerImageName;
+import org.testcontainers.utility.MountableFile;
 import tn.esprit.floorlight.support.FakeInstrumentCatalogue;
 import tn.esprit.floorlight.support.ManualTaskExecutor;
 import tn.esprit.floorlight.support.RecordingIdentityMailer;
@@ -34,13 +36,25 @@ public class TestcontainersConfiguration {
 
     static final String POSTGRES_IMAGE = "postgres:18.6-alpine";
     static final String REDIS_IMAGE = "redis:8.10.3-alpine";
+    /** Script de la base de Docker (infra/postgres/init), lu depuis le dossier de core-api. */
+    static final Path QUERY_TRACKING_SCRIPT = Path.of("../../infra/postgres/init/02-suivi-des-requetes.sql");
+
     private static final int REDIS_PORT = 6379;
     private static final int SECRET_KEY_BYTES = 32;
 
+    /**
+     * Comme sur la plateforme (ADR-018) : suivi des requêtes chargé au démarrage, extension créée par
+     * le même fichier que la base de Docker. {@code fsync=off} : la commande par défaut de
+     * Testcontainers, gardée pour la vitesse des tests.
+     */
     @Bean
     @ServiceConnection
     PostgreSQLContainer postgresContainer() {
-        return new PostgreSQLContainer(DockerImageName.parse(POSTGRES_IMAGE));
+        return new PostgreSQLContainer(DockerImageName.parse(POSTGRES_IMAGE))
+                .withCommand("postgres", "-c", "fsync=off", "-c", "shared_preload_libraries=pg_stat_statements")
+                .withCopyFileToContainer(
+                        MountableFile.forHostPath(QUERY_TRACKING_SCRIPT),
+                        "/docker-entrypoint-initdb.d/02-suivi-des-requetes.sql");
     }
 
     /** Cotations publiées par market-engine (ADR-002 D5) : les tests y publient eux-mêmes. */
@@ -120,6 +134,12 @@ public class TestcontainersConfiguration {
             registry.add("floorlight.risk.alert-sweep-interval", () -> "1h");
             registry.add("floorlight.risk.alert-sweep-batch-size", () -> "2");
         };
+    }
+
+    /** Pas de Prometheus dans les tests : un port fermé, refusé tout de suite (supervision, ADM-12). */
+    @Bean
+    DynamicPropertyRegistrar supervisionWithoutPrometheus() {
+        return registry -> registry.add("floorlight.supervision.prometheus-url", () -> "http://localhost:1");
     }
 
     @Bean

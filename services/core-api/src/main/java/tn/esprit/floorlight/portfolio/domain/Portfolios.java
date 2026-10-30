@@ -16,6 +16,9 @@ public interface Portfolios {
 
     List<Portfolio> findByOwner(UUID ownerId);
 
+    /** Tous les portefeuilles de la plateforme (statistiques de l'administration, ADM-09). */
+    List<Portfolio> findAll();
+
     int countByOwner(UUID ownerId);
 
     boolean existsByOwnerAndName(UUID ownerId, String name);

@@ -1,0 +1,79 @@
+package tn.esprit.floorlight.admin.domain;
+
+import java.util.Arrays;
+import tn.esprit.floorlight.shared.AuditAction;
+
+/**
+ * Les modules de la plateforme, tels que leur usage se lit dans le journal d'audit (ADM-11) :
+ * chaque action inscrite appartient à un module. Le choix est exhaustif : une nouvelle action
+ * sans module ne compile pas.
+ */
+public enum PlatformModule {
+    ACCOUNTS,
+    TRADING,
+    PORTFOLIOS,
+    RISK,
+    MARKET_DATA,
+    ADMINISTRATION,
+    OTHER;
+
+    /** Module d'une action du journal ; une action inconnue (retirée depuis) compte dans « autres ». */
+    public static PlatformModule ofAction(String action) {
+        return Arrays.stream(AuditAction.values())
+                .filter(known -> known.name().equals(action))
+                .findFirst()
+                .map(PlatformModule::of)
+                .orElse(OTHER);
+    }
+
+    static PlatformModule of(AuditAction action) {
+        return switch (action) {
+            case USER_REGISTERED,
+                    EMAIL_VERIFIED,
+                    LOGIN_SUCCEEDED,
+                    LOGIN_FAILED,
+                    ACCOUNT_LOCKED,
+                    LOGOUT,
+                    REFRESH_TOKEN_REUSED,
+                    PASSWORD_RESET_REQUESTED,
+                    PASSWORD_RESET_COMPLETED,
+                    PASSWORD_CHANGED,
+                    TOTP_ENABLED,
+                    TOTP_DISABLED,
+                    PROFILE_UPDATED,
+                    ACCOUNT_EXPORTED,
+                    ACCOUNT_DELETED,
+                    ACCESS_DENIED -> ACCOUNTS;
+            case ORDER_PLACED,
+                    ORDER_EXECUTED,
+                    ORDER_REJECTED,
+                    ORDER_MODIFIED,
+                    ORDER_CANCELLED,
+                    ORDER_EXPIRED,
+                    PROTECTION_SET,
+                    PROTECTION_REMOVED,
+                    PROTECTION_TRIGGERED -> TRADING;
+            case PORTFOLIO_OPENED, PORTFOLIO_RESET -> PORTFOLIOS;
+            case RISK_LIMITS_CHANGED, ORDER_BLOCKED_BY_RISK -> RISK;
+            case SIMULATION_SETTINGS_CHANGED,
+                    SIMULATION_PARAMETERS_CHANGED,
+                    EXECUTION_PARAMETERS_CHANGED,
+                    NEWS_FEED_CREATED,
+                    NEWS_FEED_UPDATED,
+                    NEWS_FEED_STATUS_CHANGED,
+                    INSTRUMENT_CREATED,
+                    INSTRUMENT_UPDATED,
+                    INSTRUMENT_STATUS_CHANGED,
+                    DATA_SOURCE_UPDATED -> MARKET_DATA;
+            case USER_INVITED,
+                    INVITATION_ACCEPTED,
+                    ROLES_CHANGED,
+                    USER_STATUS_CHANGED,
+                    USER_UNLOCKED,
+                    TOTP_RESET_BY_ADMIN,
+                    AUDIT_VERIFIED,
+                    DEMO_CLIENTS_GENERATED,
+                    DEMO_CLIENTS_REMOVED -> ADMINISTRATION;
+        };
+    }
+}

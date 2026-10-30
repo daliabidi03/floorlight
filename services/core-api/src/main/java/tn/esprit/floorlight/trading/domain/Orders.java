@@ -26,4 +26,7 @@ public interface Orders {
 
     /** Ordres « jour » encore actifs dont la séance est terminée. */
     List<UUID> findActiveIdsExpiredAt(Instant now);
+
+    /** Une ligne par propriétaire : ses ordres depuis {@code since}, et son dernier ordre (ADM-09). */
+    List<OwnerOrderActivity> activityByOwner(Instant since);
 }

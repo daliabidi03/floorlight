@@ -42,7 +42,14 @@ class PortfolioValuation {
     }
 
     PortfolioSummary summarize(Portfolio portfolio) {
-        List<PositionView> open = valueOpenPositions(portfolio);
+        return summarize(portfolio, positions.findOpenByPortfolio(portfolio.id()));
+    }
+
+    /** Même calcul, sur les positions ouvertes déjà lues : tous les portefeuilles en une lecture (ADM-09). */
+    PortfolioSummary summarize(Portfolio portfolio, List<Position> openPositions) {
+        List<PositionView> open = openPositions.stream()
+                .map(position -> value(position, portfolio.referenceCurrency()))
+                .toList();
         ReferenceCurrency currency = portfolio.referenceCurrency();
         BigDecimal invested = open.stream()
                 .map(view -> view.marketValue().orElse(view.position().costBasis()))

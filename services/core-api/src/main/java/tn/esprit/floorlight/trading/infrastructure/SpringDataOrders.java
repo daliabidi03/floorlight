@@ -11,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 import tn.esprit.floorlight.trading.domain.Order;
 import tn.esprit.floorlight.trading.domain.OrderStatus;
 import tn.esprit.floorlight.trading.domain.Orders;
+import tn.esprit.floorlight.trading.domain.OwnerOrderActivity;
 
 /**
  * Implémentation du port {@link Orders} par Spring Data JPA. L'entité s'appelle « TradingOrder » en
@@ -61,4 +62,10 @@ public interface SpringDataOrders extends JpaRepository<Order, UUID>, Orders {
     default List<UUID> findActiveIdsExpiredAt(Instant now) {
         return findIdsByStatusExpiredAt(ACTIVE, now);
     }
+
+    @Override
+    @Query("SELECT new tn.esprit.floorlight.trading.domain.OwnerOrderActivity(o.ownerId,"
+            + " SUM(CASE WHEN o.createdAt >= :since THEN 1L ELSE 0L END), MAX(o.createdAt))"
+            + " FROM TradingOrder o GROUP BY o.ownerId")
+    List<OwnerOrderActivity> activityByOwner(@Param("since") Instant since);
 }

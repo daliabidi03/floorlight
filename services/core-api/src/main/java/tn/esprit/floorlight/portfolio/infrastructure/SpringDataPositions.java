@@ -28,6 +28,10 @@ public interface SpringDataPositions extends JpaRepository<Position, UUID>, Posi
     List<Position> findByPortfolio(@Param("portfolioId") UUID portfolioId);
 
     @Override
+    @Query("SELECT position FROM Position position WHERE position.closedAt IS NULL")
+    List<Position> findAllOpen();
+
+    @Override
     @Query("SELECT DISTINCT position.portfolioId FROM Position position WHERE position.closedAt IS NULL")
     List<UUID> findPortfolioIdsWithOpenPositions();
 

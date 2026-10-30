@@ -12,6 +12,7 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import tn.esprit.floorlight.identity.domain.ClientAccountSummary;
 import tn.esprit.floorlight.identity.domain.Role;
 import tn.esprit.floorlight.identity.domain.UserAccount;
 import tn.esprit.floorlight.identity.domain.UserAccounts;
@@ -53,6 +54,13 @@ public interface SpringDataUserAccounts
     @Query("select u.id from UserAccount u where u.isDemo = true"
             + " and u.status = tn.esprit.floorlight.identity.domain.AccountStatus.ACTIVE order by u.createdAt, u.id")
     List<UUID> findActiveDemoClientIds();
+
+    @Override
+    @Query("select new tn.esprit.floorlight.identity.domain.ClientAccountSummary("
+            + "u.id, u.displayName, u.isDemo, u.status, u.createdAt, u.lastLoginAt)"
+            + " from UserAccount u where u.accountType = tn.esprit.floorlight.identity.domain.AccountType.CLIENT"
+            + " order by u.displayName, u.id")
+    List<ClientAccountSummary> findClientAccounts();
 
     @Override
     @Query("select coalesce(max(u.demoCohort), 0) from UserAccount u where u.isDemo = true")

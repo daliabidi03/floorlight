@@ -35,4 +35,7 @@ public interface UserAccounts {
 
     /** Dernier numéro de cohorte de démonstration (0 s'il n'y en a jamais eu). */
     int findLastDemoCohort();
+
+    /** Tous les comptes clients, sans les lire en entier : l'adresse e-mail n'est pas déchiffrée (ADM-09). */
+    List<ClientAccountSummary> findClientAccounts();
 }
