@@ -391,6 +391,7 @@ flowchart LR
     challenges["challenges"]:::module
     admin["admin"]:::module
     audit["audit"]:::module
+    demo["demo<br/>rejeu des clients de démonstration<br/>(profil demo-replay seulement)"]:::module
     shared["shared<br/>Money, Currency, erreurs"]:::shared
 
     trading --> portfolio
@@ -403,6 +404,10 @@ flowchart LR
     admin --> identity
     admin --> learning
     admin --> challenges
+    demo --> identity
+    demo --> market
+    demo --> trading
+    demo --> risk
 
     trading -. "OrderExecuted" .-> audit
     trading -. "OrderExecuted" .-> challenges
@@ -412,6 +417,19 @@ flowchart LR
 ```
 
 Chaque module suit les couches `api → application → domain` et `infrastructure → domain` (CLAUDE.md §6). Le module `shared` ne dépend de personne.
+
+### Rejeu des clients de démonstration (étape E, ADR-017)
+
+`task seed:demo` arrête le core-api de la plateforme et lance la même image avec le profil `demo-replay`. Dans ce processus, et seulement là :
+- l'horloge est celle du rejeu ;
+- l'abonnement Redis aux cotations et la publication des instruments suivis sont coupés ;
+- les cours historiques réels (`GET /internal/v1/history/real-daily` de market-engine) entrent par l'événement `QuoteReceived`, comme ceux de market-engine.
+
+Chaque client de démonstration appelle l'API HTTP de ce processus avec son jeton. Ses ordres sont jugés à leur instant passé :
+- par market-engine, qui reçoit `at` dans `/internal/v1/executions/simulate` ;
+- avec les seules clôtures d'avant ce jour pour le risque (`asOf` dans `/internal/v1/risk/report` et `/compare`).
+
+Sur la plateforme, `at` et `asOf` sont absents (port `ReplayedInstant` vide).
 
 ---
 

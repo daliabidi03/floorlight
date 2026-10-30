@@ -47,7 +47,7 @@
 
 | Entité | Module | Rôle | Exigences |
 |---|---|---|---|
-| `users` | identity | compte : e-mail chiffré + empreinte HMAC, pseudonyme, hash Argon2id, type de compte, statut, verrouillage, 2FA (V3) | SEC-01, SEC-03, SEC-05, CTX-01 |
+| `users` | identity | compte : e-mail chiffré + empreinte HMAC, pseudonyme, hash Argon2id, type de compte, statut, verrouillage, 2FA (V3) ; client de démonstration (`is_demo`, `demo_cohort`, V29, V30, ADR-017) : étiqueté « Démonstration », retiré par désactivation, jamais effacé | SEC-01, SEC-03, SEC-05, CTX-01 |
 | `roles` · `permissions` · `role_permissions` · `user_roles` | identity | RBAC à permissions fines ; catalogue créé par la migration V3 (4 rôles, 25 permissions) | SEC-02, ADM-01 |
 | `refresh_tokens` | identity | jetons de rafraîchissement hachés, famille de rotation (détection de réutilisation) (V3) | SEC-01 |
 | `verification_tokens` | identity | jetons à usage unique hachés : vérification d'e-mail, mot de passe oublié, invitation, défi 2FA (V3) | SEC-01, CTX-01 |
@@ -87,6 +87,8 @@ erDiagram
         timestamptz created_at
         timestamptz updated_at
         timestamptz last_login_at
+        bool is_demo "client de démonstration (ADR-017)"
+        int demo_cohort "numéro du rejeu qui l'a créé ; nul pour un vrai compte"
         bigint version "verrou optimiste"
     }
     roles {

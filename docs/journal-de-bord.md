@@ -5,6 +5,52 @@
 
 ---
 
+## 30/10/2026 — Étape E1 : clients de démonstration rejoués aux prix réels (CTX-01, ADM-09, ADM-11, ADR-017)
+
+### Fait
+
+- **Étape D terminée** : CI verte sur `9ddc222`, après deux corrections trouvées par la CI. D'abord le démarrage sur une base neuve (historiques écrits en un seul `COPY`), ensuite le risque et le rejeu, sans relecture du catalogue entier.
+- **`task seed:demo`** : 200 clients TRADER de cinq profils (prudent, actif, débutant, spéculatif, diversifié). Ils ont 317 portefeuilles en dinars, euros et dollars, et 6 mois rejoués du 29/04 au 28/10/2026, en 40 minutes.
+
+  | Résultat | Valeur |
+  |---|---|
+  | Ordres acceptés | 5 126 |
+  | Refusés par la plateforme | 29 |
+  | Annulés | 194 |
+  | Positions | 1 086 ouvertes, 1 028 fermées |
+  | Protections | 1 110 |
+  | Alertes de risque | 119 |
+- **Aucun raccourci** :
+  - un processus core-api à part (profil `demo-replay`), dont l'horloge est l'heure rejouée ;
+  - les cours historiques réels entrent par la même porte que ceux de market-engine ;
+  - chaque client appelle l'API avec son jeton ;
+  - market-engine juge chaque ordre à son instant passé (`at`), et le risque ne voit que les clôtures d'avant ce jour (`asOf`).
+- **Prix réels seulement** : nouvelle route interne de market-engine, l'historique réel des instruments couverts à 90 % des séances de leur place. Cela fait 58 instruments ; aucun historique synthétique n'est servi.
+- **Étiquetés « Démonstration »** : colonnes `is_demo`, `demo_cohort` (V29, V30), terme du glossaire (V31), badge dans « Utilisateurs & rôles », le menu du compte et le profil. Le lanceur et la création des comptes refusent de tourner hors développement.
+
+### Problèmes trouvés et corrigés
+
+- **Second achat protégé refusé (409)**, trouvé par le rejeu : la nouvelle protection était écrite avant la clôture de l'ancienne. Corrigé et testé (`ProtectionsIntegrationTest`).
+- **Alerte de risque en retard** (parcours réel `risk-limits.spec.ts`) : avec les clients de démonstration, la veille du marché occupait le fil des mesures près d'une minute (855 portefeuilles), et le contrôle d'un changement de limites l'attendait. La veille avance désormais par lots de 10 et laisse passer les contrôles demandés entre deux lots (ADR-012, test qui reproduit le défaut).
+- **Parcours au clavier de l'accueil** : Tab partait avant l'arrivée de la trajectoire du prix, et le bouton encore désactivé ne pouvait pas prendre le focus. Le parcours attend que le bouton soit actif, la vraie condition.
+- **Exécuteur des e-mails** : `SmtpIdentityMailer` prenait le premier exécuteur trouvé, et le processus de rejeu ne démarrait pas. Il a maintenant son fil, demandé par son nom.
+- **Validation des jetons** à l'horloge de l'application, et non plus à l'heure du système.
+
+### À décider par l'utilisateur
+
+- **Réinitialiser les clients de démonstration** (ADR-017 D6). Les exécutions, mouvements de liquidités, mesures de risque et l'audit sont en ajout seul (SEC-04), et des déclencheurs refusent leur suppression. Réinitialiser retire donc la cohorte : ordres annulés, protections levées et comptes désactivés par l'API. Rien n'est effacé, et un nouveau rejeu crée une cohorte neuve.
+  - Option écartée : une exception aux déclencheurs pour les seules lignes de démonstration.
+
+### Prochaine étape
+
+E2 : base de données (index, partitionnement mensuel, vues matérialisées, `pg_stat_statements`, ADR-018).
+
+### Problèmes ouverts
+
+- Le parcours réel `demo-clients.spec.ts` se met de côté en CI, faute d'historique réel importé ; le rejeu y est vérifié par `DemoReplayIntegrationTest`.
+
+---
+
 ## 30/10/2026 — Étape D : catalogue de 1 082 instruments (TRD-01, UI-06, ANA-02, ANA-03, NFR-01, ADR-016)
 
 ### Fait
