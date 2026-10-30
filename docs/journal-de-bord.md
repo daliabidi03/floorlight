@@ -5,6 +5,85 @@
 
 ---
 
+## 30/10/2026 — Étape D : catalogue de 1 082 instruments (TRD-01, UI-06, ANA-02, ANA-03, NFR-01, ADR-016)
+
+### Fait
+
+- **CI des quatre corrections** : verte. Elle a tourné sur `08e1507`, dernier des 5 commits poussés ensemble.
+- **Catalogue** : 1 082 instruments au lieu de 62, construits par `task data:catalogue` puis chargés par la migration 0026 (aller-retour vérifié).
+
+  | Classe | Nombre | Détail |
+  |---|---|---|
+  | Actions | 956 | constituants de 10 listes d'indices, d'après Wikipédia |
+  | Paires de devises | 44 | dont 12 du dinar |
+  | Matières premières | 25 | |
+  | Obligations | 31 | sur courbes officielles |
+  | Indices | 26 | non négociables |
+
+  - **30 places**, dont 9 nouvelles (calendriers `exchange_calendars`).
+  - **Identifiants** : ISIN, LEI et site officiel, d'après Wikidata.
+  - **Secteurs** : 11 secteurs GICS communs, la source de chaque classement étant citée.
+  - **Bourse de Tunis** : simulée depuis une base synthétique étiquetée.
+  - **4 sociétés retirées**, chacune avec sa raison.
+- **Écran Marchés** :
+  - pages servies par le serveur (`GET /api/v1/market/instruments/page`) ;
+  - filtres classe, place, secteur, devise et texte, chaque option avec son nombre d'instruments, gardés dans l'adresse (la planète y envoie avec `?place=`) ;
+  - liste virtuelle sans dépendance : 16 lignes dessinées sur 1 082, la page suivante à l'approche de la fin ;
+  - bulles du glossaire sur chaque colonne, y compris « Secteur ».
+- **Ctrl+K** classé et limité à 20 résultats. Le **bandeau** se limite aux 62 instruments d'origine.
+- **Plus fortes variations** : sur tout le catalogue (`GET /api/v1/quotes/movers`, core-api) ; la photo ne demande que les cotations utiles (`GET /api/v1/quotes?symbol=`).
+- **Fiche d'une action** : secteur, activité, indices avec la page de leur liste, ISIN et LEI ; sources citées (Wikipédia CC BY-SA, Wikidata CC0). Trois termes ajoutés au glossaire (migration V28 de core-api).
+- **Rafraîchissement par paliers** dans le quota de Yahoo (ADR-016 D10) :
+  - lots de 20 instruments ;
+  - instrument suivi relu toutes les 60 s, place ouverte toutes les 3 min, place fermée toutes les heures ;
+  - « suivi » = à l'écran, en position ou visé par un ordre en attente, publié par core-api dans `market:watched-symbols`.
+- **Performance** (ADR-016 D11) :
+  - fil des prix : de 85-100 % à 3-6 % d'un processeur ;
+  - catalogue gardé en mémoire par version : 95e centile du catalogue entier de 70 à 21 ms, d'une page de 85 à 20 ms ;
+  - `api-latency.spec.ts` mesure aussi les trois nouvelles lectures.
+- **Documentation** : ADR-016 (D1 à D12), ADR-014 D7 révisé, `architecture.md`, `modele-de-donnees.md`, README des données (catalogue, calendriers et leur script), matrice, F-MKT-18 dans `formules.md`.
+
+### Problèmes trouvés et corrigés
+
+- **Liste figée 4 s au défilement**, trouvée par le parcours réel (« Transition was aborted because of timeout in DOM update »).
+  - Cause : React anime les `<ViewTransition>` des lignes à chaque mise à jour différée (`useDeferredValue`).
+  - Correction : les cotations sont appliquées directement aux lignes dessinées.
+- **Filtre venu de l'adresse invisible** : avant l'arrivée des comptes, la liste déroulante n'avait que « Toutes (0) », et `?place=…` s'affichait « Toutes ». La valeur choisie a maintenant toujours son option.
+- **Structure refusée par axe** : le compte « N affichés sur M » était dans le `role="table"`. Il est maintenant sous le tableau.
+- **Budget de latence en péril** : le catalogue entier pèse 304 Ko au lieu de 18. Sa référence de CI (69 ms) aurait été dépassée.
+  - Cause : relire 1 082 lignes et refaire leurs objets à chaque appel.
+  - Correction : cache par version. La compression reste exclue (BREACH, ADR-005) et la référence n'est pas touchée.
+- **Vérification des liens officiels**, deux défauts à plus de 1 000 liens :
+  - les sites des sociétés ajoutées auraient attendu jusqu'à 7 jours leur première vérification ;
+  - une vérification complète bloquait `official-data` une demi-heure. Le processus ne signalait plus qu'il était vivant, et Docker l'a déclaré en mauvaise santé pendant les parcours réels.
+
+  Correction : un lot de 120 liens dus par collecte, les jamais vérifiés d'abord, et un battement de cœur après chaque lien (`test_link_check_schedule.py`, `test_official_links.py`).
+- **Parcours réels rouges au premier passage, trois causes corrigées** :
+  - **décalage de mise en page de l'écran Marchés** (0,128 pour 0,1 permis). L'en-tête changeait de longueur à l'arrivée du compte, la ligne du mode apparaissait en retard, et un squelette plus petit que la liste la précédait. Le cadre final est maintenant dessiné dès le départ ;
+  - **liste d'administration des instruments en erreur 500** : la base locale avait été migrée avec une version antérieure du fichier du catalogue (écarts de crédit écrits `0.0`). Une base neuve, celle de la CI, est juste. Les 33 lignes concernées de la base locale ont été remises à l'état exact du fichier, sans rien supprimer ;
+  - **« Régler Coca-Cola » introuvable** : les paramètres des modèles étaient triés par symbole, et Coca-Cola tombait à la 23e page des 956 actions. Ils suivent maintenant l'ordre du catalogue, et l'écran gagne une recherche (`test_model_parameters_integration.py`, `SimulationSettingsPage.test.tsx`).
+- **Formulaires d'administration en retard sur le serveur**, trouvés par la vérification des types de `task check`.
+  - L'ajout et la modification d'une action envoyaient encore le secteur en texte libre (« Boissons »), que le serveur refuse depuis la migration 0026.
+  - Correction : une liste des 11 secteurs communs. En création, il faut en choisir un, et l'erreur s'affiche sous la liste (`SelectField` gagne l'erreur annoncée, comme `TextField`).
+- **Migration V28 refusée par la base** : l'exemple du LEI n'avait pas de chiffre, alors qu'une règle du glossaire l'exige. Corrigé avant tout commit.
+- **Typage** : un test passait encore un secteur en texte libre (vu par mypy). Il est corrigé, et un test dédié aux 11 secteurs est ajouté (`test_sector_taxonomy.py`).
+- **Retrait de code mort** : `InstrumentTabs.tsx` et `InstrumentsTable.tsx` (onglets et tableau paginé dans le navigateur), remplacés par la liste virtuelle ; et `LinkCheckRepository.oldest_check`, qui ne servait plus.
+
+### Vérifié
+
+- Le **parcours réel `realtime.spec.ts`** demande des prix qui bougent : la plateforme a tourné avec `MARKET_SESSION_HOURS=ignored`, comme en CI (Tunis fermé à 16 h).
+- **Écarts d'ouverture vérifiés** : les plus fortes variations du jour (Intel −27,5 %, Reddit −27,2 %) ont été contrôlées. Clôture de la veille et ouverture du jour sont cohérentes : ce sont des écarts réels de période de résultats, pas une erreur de calcul.
+
+### Prochaine étape
+
+Étape E : comptes de démonstration, base de données avancée, ADM-09, ADM-11, ADM-12.
+
+### Problèmes ouverts
+
+- Les liens officiels des sociétés ajoutées sont vérifiés par `official-data` pendant les premières collectes : environ 900 adresses, à l'espacement poli de chaque site.
+
+---
+
 ## 30/10/2026 — Design validé ; quatre corrections avant l'étape D
 
 L'utilisateur a validé le design des étapes B et C et demandé quatre corrections avant l'étape D.

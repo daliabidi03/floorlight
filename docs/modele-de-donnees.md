@@ -510,7 +510,8 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | Entité | Rôle | Exigences |
 |---|---|---|
 | `markets` | places de cotation, fuseau, horaires de séance, jours fériés et séances écourtées avec leur source (migration 0014, ADR-009) ; ville, coordonnées et instrument repère de la carte des places (migration 0018, EXT-11) | TRD-01, TRD-02, EXT-11 |
-| `instruments` | instruments des 4 classes d'actifs et indices de référence non négociables (62 au catalogue, migration 0014, ADR-009), prix de départ et sa source ; ajoutés, modifiés (informations descriptives), archivés par l'administrateur, versionnés et audités (migration 0013, ADR-007 D20) | TRD-01, OBJ-02, ADM-02 |
+| `instruments` | instruments des 4 classes d'actifs et indices de référence non négociables : 62 au catalogue d'origine (migration 0014, ADR-009), **1 082 depuis l'étape D** (migration 0026, ADR-016) ; prix de départ et sa source ; secteur commun (11 secteurs GICS, colonne indexée, filtre du serveur) ; `is_featured` pour les 62 d'origine (bandeau des cotations, recherche sans texte) ; ajoutés, modifiés (informations descriptives, secteur), archivés par l'administrateur, versionnés et audités (migration 0013, ADR-007 D20) | TRD-01, OBJ-02, ADM-02 |
+| `index_lists` · `index_members` | listes de constituants des indices (S&P 500, Euro Stoxx 50, CAC 40, DAX, FTSE 100, SMI, TOPIX Core30, NIFTY 50, Hang Seng, TUNINDEX), leur page source (Wikipédia, CC BY-SA 4.0), et l'appartenance de chaque action : une société de plusieurs listes est un seul instrument (migration 0026, ADR-016 D1) | TRD-01, ANA-02 |
 | `data_sources` | fournisseurs, flux RSS, sources macro : licence et date de récupération ; nom, lien et licence corrigés par l'administrateur, audités (ADR-007 D20) ; `is_official` (migration 0025) : institution publique citée au pied de la page d'accueil (ADR-015 D6) | règle d'or 6, ADM-02, NFR-10 |
 | `candles` | bougies M1, M5, H1, D1 par série (LIVE, HISTORICAL, REPLAY, REAL) ; W1 et MN1 calculées à partir de D1 (ADR-007 D8). REAL : mode Réel différé, cours du fournisseur ou, pour les obligations, prix simulés (source citée par bougie, ADR-007 D17) | UI-07, ANA-03 |
 | `company_fundamentals` | comptes annuels des actions (chiffre d'affaires, résultat, BPA dilué, dividende par action et sa nature, dette financière, trésorerie, capitaux propres, actif d'une banque), exercice publié et précédent, concepts XBRL et rapport d'origine ; instantané du 28/10/2026 (migration 0007), élargi le 29/10/2026 à toutes les sociétés qui publient des données structurées, 10-K, 20-F et ESEF (migration 0021, ADR-014 D4), mis à jour par `task data:import` (ADR-007 D15) | ANA-02 |
@@ -542,6 +543,8 @@ erDiagram
     instruments ||--o{ company_fundamentals : "décrit par"
     instruments ||--o{ commodity_factors : "expliqué par"
     instruments ||--o{ simulation_parameters : "simulé avec"
+    index_lists ||--|{ index_members : "compte"
+    instruments ||--o{ index_members : "membre de"
     data_sources ||--o{ candles : "fournit"
     data_sources ||--o{ company_fundamentals : "fournit"
     data_sources ||--o{ news_feeds : "publie"
@@ -557,7 +560,7 @@ erDiagram
     execution_parameters ||--o{ backtests : "appliqués à"
 
     markets {
-        text code PK "21 places : NYSE, NASDAQ, XETRA, TSE, HKEX, BVMT, CME_GLOBEX, FOREX, BONDS_TND…"
+        text code PK "30 places (21 d'origine, 9 de l'étape D : LSE, BORSA_ITALIANA, BME…) : NYSE, NASDAQ, XETRA, TSE, HKEX, BVMT, CME_GLOBEX, FOREX, BONDS_TND…"
         text name
         text timezone "fuseau IANA de la place"
         jsonb schedule "séances en heure locale (deux par jour à Tokyo, Hong Kong), pré-ouverture, closedDates, earlyCloses, calendarSource, calendarUntil, note"
@@ -576,7 +579,9 @@ erDiagram
         numeric tick_size
         numeric lot_size
         text description "une phrase, affichée sur la fiche"
-        jsonb attributes "secteur, coupon, échéance, devises, unité… ; officialCurve des obligations (ADR-014)"
+        jsonb attributes "activité détaillée (« Luxe »), ISIN, LEI, site officiel (Wikidata), coupon, échéance, devises, unité… ; officialCurve des obligations (ADR-014)"
+        text sector "un des 11 secteurs GICS (CHECK), nul hors actions — ADR-016 D3"
+        bool is_featured "vrai pour les 62 instruments d'origine : bandeau, recherche sans texte"
         text history_symbol "symbole chez le fournisseur d'historique"
         numeric reference_price "départ de la simulation sans historique"
         date reference_price_as_of
@@ -589,6 +594,16 @@ erDiagram
         int version "contrôle des conflits (ADM-02)"
         uuid updated_by
         timestamptz updated_at
+    }
+    index_lists {
+        text code PK "SPX, SX5E, CAC40, DAX, FTSE100, SMI, TPXC30, NIFTY50, HSI, TUNINDEX"
+        text name
+        text source_url "page de la liste des constituants (Wikipédia)"
+        int member_count "lignes de la liste, avant les retraits d'ADR-016 D7"
+    }
+    index_members {
+        text index_code PK, FK
+        text symbol PK, FK "instruments.symbol"
     }
     data_sources {
         text code PK "SIMULATED, SYNTHETIC, YAHOO_FINANCE, BCT_RATES, US_TREASURY, ECB_YIELD_CURVE, BIS_STATISTICS, OECD_DATA, ECB_DATA, SEC_EDGAR, ESEF_FILINGS…"

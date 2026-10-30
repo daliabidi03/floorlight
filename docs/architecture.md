@@ -198,6 +198,21 @@ sequenceDiagram
   - `market-feed` demande à Yahoo Finance le cours de chaque instrument une fois par minute, à tour de rôle ; les obligations restent simulées.
   - Chaque cotation porte deux heures : `generatedAt`, la publication, qui ordonne les cotations ; `quotedAt`, l'instant du prix sur sa place (cours différé, ou instant rejoué en Rejeu), qui date les bougies.
   - Si le fournisseur ne répond plus (3 échecs) ou refuse (quota), le fil repasse en mode Simulé sans saut, et `market.status` donne la raison et l'heure du prochain essai. Le badge affiche « Simulé (repli) ».
+- **Étape D, catalogue de 1 082 instruments (ADR-016).**
+  - **Rafraîchissement par paliers (D10).** « Une fois par minute à tour de rôle » ne tient plus pour 1 000 instruments. `market-feed` pose deux sortes de questions à Yahoo, une toutes les 2 s, en alternance :
+    - une question détaillée (graphique d'un instrument), pour l'instrument suivi le plus en retard ;
+    - un lot (`spark`, 20 symboles au plus, dernier cours de 5 minutes), pour les plus en retard des autres.
+
+    Paliers : instrument **suivi** relu toutes les 60 s, place ouverte toutes les 3 min, place fermée toutes les heures ; jamais relu d'abord. Le délai réel du fournisseur reste affiché sur chaque cotation (ADR-010 D4).
+  - **Instruments suivis.** core-api publie toutes les 30 s dans Redis l'ensemble trié `market:watched-symbols` : symbole, et en score l'heure où il cesse d'être suivi (2 minutes plus tard). On y trouve les abonnements STOMP en cours (`/topic/quotes/<SYMBOL>`), les positions ouvertes et les ordres en attente. Chaque module y contribue par l'interface `WatchedSymbolSource`. `market-feed` relit l'ensemble toutes les 15 s et ignore les scores passés : un core-api arrêté ne fige rien.
+  - **Écran Marchés.** Il lit `GET /api/v1/market/instruments/page` : filtres classe, place, secteur, devise et texte ; pages de 100 instruments ; options de chaque filtre avec leur nombre d'instruments. La liste est virtuelle : seules les lignes dessinées existent et suivent leurs cotations.
+  - **Cotations ciblées (core-api).**
+    - `GET /api/v1/quotes?symbol=…` : la photo des seules cotations demandées, 200 au plus.
+    - `GET /api/v1/quotes/movers?count=` : les plus fortes variations du jour sur tout le catalogue, pour le tableau de bord.
+  - Le bandeau ne fait défiler que les 62 instruments d'origine (`isFeatured`).
+  - **Catalogue gardé par version (D11).** market-engine garde en mémoire, par processus, le catalogue actif, les comptes des filtres et la réponse JSON entière. Il les reconstruit quand la version change : nombre d'instruments et somme de leurs `version`, lus en une requête d'une ligne. Au 95e centile, le catalogue entier passe de 70 à 21 ms et une page de 85 à 20 ms (mesure locale, `api-latency.spec.ts`).
+  - `market-feed` tourne avec `OPENBLAS_NUM_THREADS=1` (D11) : les threads d'OpenBLAS attendaient en boucle active entre deux petits calculs, à 7,2 s de processeur par seconde.
+  - **Liens officiels.** `official-data` en vérifie au plus 120 par collecte horaire : les jamais vérifiés (sites des sociétés ajoutées), puis ceux dont le relevé a une semaine. Il signale qu'il est vivant après chaque lien, et la collecte des courbes n'est jamais bloquée longtemps.
 
 ### Changement de mode par l'administrateur, audité (tranche 3, ADR-007 D12)
 

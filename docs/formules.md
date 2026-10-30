@@ -76,6 +76,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-MKT-15 | Rejeu : chemin d'une journée contraint par ses prix réels | ANA-03, ADM-06 | `replay.py::intraday_path`, `price_at`, `extremes_in_order` | `test_replay.py` | ✅ |
 | F-MKT-16 | Rejeu : horloge virtuelle et avancement dans la journée | ANA-03, ADM-06 | `replay.py::ReplayClock`, `day_progress`, `next_opening`, `session_close` ; `replay_feed_builder.py::replay_start` | `test_replay.py`, `test_replay_feed.py` | ✅ |
 | F-MKT-17 | Corrélations complétées pour un facteur sans historique réel | ADM-02, ADM-06 | `correlation_completion.py::complete_correlation` ; `simulation_factory.py::simulation_correlation` | `test_correlation_completion.py`, `test_simulation_correlation.py` | ✅ |
+| F-MKT-18 | Données de départ d'un instrument : prix, volatilité, volume moyen, pas de cotation | TRD-01, TRD-02 | `reference_statistics.py::reference_statistics`, `tick_size_for` | `test_reference_statistics.py` | ✅ |
 | F-ANA-01 | Moyennes mobiles simple (SMA) et exponentielle (EMA) | ANA-01, UI-07 | `indicators.py::sma`, `ema` | `test_indicators.py::TestMovingAverages` | ✅ |
 | F-ANA-02 | RSI de Wilder | ANA-01 | `indicators.py::rsi`, `wilder` | `TestRelativeStrengthIndex` | ✅ |
 | F-ANA-03 | MACD, signal et histogramme | ANA-01 | `indicators.py::macd` | `TestMacd` | ✅ |
@@ -377,6 +378,23 @@ Modèles du mode Simulé (ADR-007 D5). Les tirages aléatoires sont des paramèt
   Résultat : $C$ est à $+0{,}20$ de $A$ et $-0{,}20$ de $B$, et $A$–$B$ reste à $0{,}9$.
 - **Implémentation :** `market-engine/app/domain/correlation_completion.py::complete_correlation` ; `simulation_factory.py::simulation_correlation`
 - **Test :** `test_correlation_completion.py::test_the_estimate_is_kept_and_the_new_factor_is_attenuated_until_the_matrix_is_valid`, `test_simulation_correlation.py`
+
+### F-MKT-18 — Données de départ d'un instrument du catalogue élargi
+
+- **Exigences :** TRD-01 (catalogue), TRD-02 (modèle d'exécution : volume moyen). ADR-016 D2.
+- **Définitions**, sur un an de cours journaliers (séances sans clôture ignorées) :
+  - prix de référence : la dernière clôture $P_n$ ;
+  - volatilité annualisée : $\sigma = s(r) \sqrt{252}$, où $r_t = P_t / P_{t-1} - 1$ sont les rendements simples et $s$ l'écart-type sans biais ($n - 1$), comme F-RSK-01 ; pas de volatilité sous 20 séances (la valeur par défaut de la classe est gardée) ;
+  - volume quotidien moyen : moyenne des volumes positifs des 60 dernières séances ;
+  - pas de cotation : $\text{pas} = \min\left(\text{pas de la place},\ 10^{\lfloor \log_{10}(0{,}0005\,P_n) \rfloor}\right)$. Le pas ne dépasse pas 0,05 % du prix ; un prix courant garde celui de la place.
+- **Unités :** prix dans la devise affichée (les cotations en pence ou en cents sont multipliées par 0,01) ; $\sigma$ en fraction par an.
+- **Exemple calculé à la main :** 21 clôtures alternées $100, 101, 100, \dots, 100$.
+  - Rendements : $+0{,}01$ et $100/101 - 1 = -0{,}0099010$, dix fois chacun ; moyenne $m = 0{,}0000495$.
+  - Écarts à la moyenne : $\pm 0{,}0099505$ ; $s = \sqrt{20 \times 0{,}0099505^2 / 19} = 0{,}010209$.
+  - $\sigma = 0{,}010209 \times \sqrt{252} = 0{,}1621$.
+  - Pas : prix $0{,}80$ sur une place à $0{,}01$ : $0{,}80 \times 0{,}0005 = 0{,}0004$, donc $10^{-4}$ ; prix $38$ : $0{,}019$, donc $10^{-2}$, le pas de la place.
+- **Implémentation :** `market-engine/app/domain/reference_statistics.py`
+- **Test :** `test_reference_statistics.py::test_last_close_average_volume_and_volatility_of_an_alternating_series`, `test_tick_size_is_the_market_tick_or_finer_for_a_low_price`
 
 ---
 

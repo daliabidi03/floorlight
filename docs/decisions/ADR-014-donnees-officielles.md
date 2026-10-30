@@ -147,6 +147,7 @@ Règles :
 - **Relevé du 29/10/2026** : 73 liens, 55 atteints, 18 sites qui refusent les robots (CME Group, S&P DJI, NSE, RBA, AFT, ASML, SAP, Nestlé, Sony, Infosys), aucun mort.
 - **Test des liens morts.** La commande `task links:check` sort en erreur s'il reste un lien mort. Le contrôle hebdomadaire de la CI (`.github/workflows/liens-officiels.yml`, le lundi à 06:00 UTC) l'exécute. Il est hors des contrôles de chaque commit : une page tierce indisponible ne doit pas bloquer une livraison. Le processus `official-data` refait aussi la vérification chaque semaine, d'après la date du plus ancien relevé (un redémarrage ne la relance pas), et la fiche affiche « vérifié le … ».
 - **Actualités** : chaque titre renvoie déjà vers l'article d'origine, dans un nouvel onglet (tranche 5c de la Phase 3).
+- **Révisé le 30/10/2026 (ADR-016 D12)** : chaque lien est revérifié une semaine après son propre relevé, et un lien jamais vérifié dès la collecte suivante. Chaque collecte en vérifie 120 au plus, pour ne jamais bloquer la collecte horaire.
 
 ## Conséquences
 
