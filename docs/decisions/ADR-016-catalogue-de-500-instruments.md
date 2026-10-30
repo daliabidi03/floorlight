@@ -181,6 +181,10 @@ Mesures du 30/10/2026, sur le poste de développement, la plateforme démarrée.
   | `GET /api/v1/market/instruments/page?size=100` | 85 ms | 20 ms |
 
   Un test vérifie que la réponse gardée est identique, instrument par instrument, à la relecture de chaque classe. Le budget de régression d'ADR-004 §4 ter (+30 %) s'applique toujours au catalogue entier.
+- **Premier démarrage sur une base neuve** (la CI), constaté le 30/10/2026 : `market-feed` crée d'abord l'historique synthétique de 5 ans de chaque instrument qui n'en a pas. Cela fait 1 082 × 1 260 séances, soit 1,36 million de bougies.
+  - Il les écrivait ligne à ligne, et ne signalait qu'il était vivant qu'après. Sur la CI, la vérification de santé l'a déclaré mort avant la fin, et la plateforme n'a pas démarré.
+  - Les historiques sont maintenant écrits en un seul `COPY`, calculés au fil de l'écriture. Mesuré sur la préparation du test des bougies (base neuve, démarrage compris) : 53,8 s avant, 28,3 s après.
+  - Le fil signale aussi qu'il est vivant après chaque historique.
 - **Compression exclue.** Les réponses de l'API ne sont pas compressées par Nginx, à cause de l'attaque BREACH (ADR-005). C'est donc la taille servie qui compte, et le cache qui la rend rapide.
 - **Liste virtuelle sans `useDeferredValue`.** React lance une transition de vue pour les `<ViewTransition>` des lignes (nom qui glisse jusqu'à la fiche) à chaque mise à jour différée. Pendant un défilement, la liste restait figée 4 s, puis Chrome interrompait la transition (« DOM update timed out », vu par le parcours réel). Les cotations sont donc appliquées directement aux 16 lignes dessinées, chacune mémoïsée.
 

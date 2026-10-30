@@ -2,6 +2,7 @@
 
 import logging
 import zlib
+from collections.abc import Callable
 from datetime import date
 
 import numpy as np
@@ -37,8 +38,13 @@ SYNTHETIC_SOURCE = CANDLE_SYNTHETIC_SOURCE
 SYNTHETIC_SEED = 2026
 
 
-def ensure_history(engine: Engine, today: date) -> int:
-    """Crée l'historique synthétique des instruments qui n'en ont aucun ; renvoie leur nombre."""
+def ensure_history(
+    engine: Engine, today: date, on_progress: Callable[[], None] | None = None
+) -> int:
+    """Crée l'historique synthétique des instruments qui n'en ont aucun ; renvoie leur nombre.
+
+    `on_progress` est appelé après chaque instrument : sur une base neuve, plus de 1 000
+    historiques à créer, et le fil des prix signale pendant ce temps qu'il est vivant."""
     candles = CandleRepository(engine)
     simulation = SimulationRepository(engine)
     covered = candles.history_ranges()
@@ -54,7 +60,8 @@ def ensure_history(engine: Engine, today: date) -> int:
     curves = simulation.latest_yield_curves()
     curve_parameters = simulation.curve_parameters()
     days = business_days_before(today, HISTORY_TRADING_DAYS)
-    for instrument in missing:
+
+    def history_of(instrument: Instrument) -> list[Candle]:
         random = np.random.default_rng([SYNTHETIC_SEED, zlib.crc32(instrument.symbol.encode())])
         if instrument.asset_class is AssetClass.BOND:
             history = _bond_history(instrument, days, curves, curve_parameters, random)
@@ -66,7 +73,14 @@ def ensure_history(engine: Engine, today: date) -> int:
                 parameters[instrument.symbol],
                 random,
             )
-        candles.replace_history(instrument.symbol, history, SYNTHETIC_SOURCE)
+        if on_progress is not None:
+            on_progress()
+        return history
+
+    # Chaque historique est calculé au moment de son écriture (générateur), un seul COPY
+    candles.add_histories(
+        ((instrument.symbol, history_of(instrument)) for instrument in missing), SYNTHETIC_SOURCE
+    )
     _logger.info(
         "historique synthétique créé",
         extra={"instruments": len(missing), "days": len(days), "lastDay": days[-1].isoformat()},

@@ -1,6 +1,6 @@
 """Bougies en base (schéma `market`) : enregistrement, lecture, conservation (ADR-007 D8)."""
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
@@ -91,6 +91,39 @@ class CandleRepository:
         ]
         with self.engine.begin() as connection:
             connection.execute(statement, rows)
+
+    def add_histories(self, histories: Iterable[tuple[str, Sequence[Candle]]], source: str) -> int:
+        """Ajoute l'historique journalier d'instruments qui n'en ont aucun, en un seul `COPY`.
+
+        Au démarrage sur une base neuve, plus de 1 000 instruments et 1,3 million de bougies
+        (ADR-016) : une insertion ligne à ligne prenait plusieurs minutes sur la CI. `histories`
+        peut être un générateur : chaque historique est écrit puis oublié, jamais tous en mémoire.
+        """
+        count = 0
+        with self.engine.begin() as connection:
+            cursor = connection.connection.cursor()
+            with cursor.copy(
+                "COPY candles (symbol, timeframe, series, open_time, open, high, low, close, "
+                "volume, source) FROM STDIN"
+            ) as copy:
+                for symbol, candles in histories:
+                    for candle in candles:
+                        copy.write_row(
+                            (
+                                symbol,
+                                "D1",
+                                "HISTORICAL",
+                                candle.open_time,
+                                candle.open,
+                                candle.high,
+                                candle.low,
+                                candle.close,
+                                candle.volume,
+                                source,
+                            )
+                        )
+                    count += len(candles)
+        return count
 
     def replace_history(self, symbol: str, candles: Sequence[Candle], source: str) -> int:
         """Remplace l'historique journalier d'un instrument (ex. synthétique → réel importé)."""

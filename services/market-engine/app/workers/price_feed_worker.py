@@ -89,7 +89,13 @@ async def run_price_feed(settings: Settings, stop: asyncio.Event) -> None:
     candles = CandleRepository(engine)
     audit = asyncio.create_task(deliver_audit_events_forever(engine, settings, stop))
     try:
-        created = await asyncio.to_thread(ensure_history, engine, datetime.now(UTC).date())
+        # Base neuve : plus de 1 000 historiques à créer ; le fil reste « vivant » pendant ce temps
+        created = await asyncio.to_thread(
+            ensure_history,
+            engine,
+            datetime.now(UTC).date(),
+            lambda: beat(settings.heartbeat_file),
+        )
         _logger.info("historique vérifié", extra={"syntheticHistoryCreated": created})
         feed = await _start_feed(engine, publisher, settings)
         while not stop.is_set():

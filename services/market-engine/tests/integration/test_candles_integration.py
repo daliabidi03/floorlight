@@ -299,3 +299,18 @@ def test_closes_read_together_stop_the_history_at_the_replay_start(
 def test_closes_of_an_unknown_instrument_are_refused(history: int, database_engine: Engine) -> None:
     with pytest.raises(InstrumentNotFoundError):
         candle_service(database_engine).daily_closes(["KO", "NOPE"], 400)
+
+
+def test_history_creation_reports_its_progress_instrument_by_instrument(
+    database_engine: Engine, history: int
+) -> None:
+    # Le fil des prix bat son cœur pendant une longue création (base neuve, ADR-016 D11) ;
+    # l'historique recréé est le même, sa graine dépend du symbole
+    with database_engine.begin() as connection:
+        connection.execute(
+            text("DELETE FROM candles WHERE series = 'HISTORICAL' AND symbol IN ('KO', 'AIR')")
+        )
+    progress: list[int] = []
+
+    assert ensure_history(database_engine, TODAY, lambda: progress.append(1)) == 2
+    assert len(progress) == 2

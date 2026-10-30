@@ -69,6 +69,10 @@
 - **Typage** : un test passait encore un secteur en texte libre (vu par mypy). Il est corrigé, et un test dédié aux 11 secteurs est ajouté (`test_sector_taxonomy.py`).
 - **Retrait de code mort** : `InstrumentTabs.tsx` et `InstrumentsTable.tsx` (onglets et tableau paginé dans le navigateur), remplacés par la liste virtuelle ; et `LinkCheckRepository.oldest_check`, qui ne servait plus.
 
+- **CI rouge au premier envoi** : sur la base neuve de la CI, `market-feed` créait 1,36 million de bougies d'historique synthétique, ligne à ligne, avant de signaler qu'il était vivant. Docker l'a déclaré mort, et la plateforme n'a pas démarré. Les journaux de la CI le confirment : aucune ligne de `market-feed`, dont la première s'écrit après cette création.
+  - Correction : un seul `COPY`, au moins deux fois plus rapide (53,8 s contre 28,3 s sur la préparation du test des bougies, base neuve).
+  - Le fil signale qu'il est vivant après chaque historique (`test_candles_integration.py`).
+
 ### Vérifié
 
 - Le **parcours réel `realtime.spec.ts`** demande des prix qui bougent : la plateforme a tourné avec `MARKET_SESSION_HOURS=ignored`, comme en CI (Tunis fermé à 16 h).
