@@ -176,7 +176,7 @@ Barre latérale groupée, libellés en français simple :
    - contributions XAI → waterfall ou barres divergentes
 6. **Couleurs sémantiques identiques partout** (gain, perte, alerte, info). La couleur n'est jamais le seul signal.
 7. **Tableaux** : chiffres alignés à droite en police mono, en-têtes fixes au défilement, tri, filtres, pagination, export CSV.
-8. **Tous les états sont dessinés** : chargement (squelettes), vide (explication + action proposée), erreur (message humain + « Réessayer »), données anciennes (badge avec l'heure). **Rien ne bouge au chargement** (ADR-013 D9) : un squelette a la taille de ce qu'il remplace et n'est jamais plus large que son conteneur ; le cadre de l'application attend le profil ; les polices du premier écran sont préchargées. Contrôlé sur chaque écran (`e2e/screens.spec.ts`).
+8. **Tous les états sont dessinés** : chargement (squelettes), vide (explication + action proposée), erreur (message humain + « Réessayer »), données anciennes (badge avec l'heure). **Rien ne bouge au chargement** (ADR-013 D9) : un squelette a la taille de ce qu'il remplace et n'est jamais plus large que son conteneur ; le cadre de l'application attend le profil ; les polices du premier écran, et elles seules, sont préchargées ; les autres sont en `font-display: optional` et ne remplacent jamais un texte déjà affiché (ADR-013 D9). Contrôlé sur chaque écran (`e2e/screens.spec.ts`).
 9. **Filtres globaux** en haut à droite (période, portefeuille, devise), mémorisés.
 10. **Zéro jargon non expliqué** : chaque terme financier affiché a sa bulle « C'est quoi ? », alimentée par le glossaire central.
 11. **Interdits** : 3D, axes tronqués trompeurs (les barres partent de 0), plus de 6 séries sur un graphique.

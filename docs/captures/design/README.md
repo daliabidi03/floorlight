@@ -21,3 +21,5 @@ Dans `apres-etape-bc/`, en plus des écrans :
 - `accueil-parcours.webm` (vidéo) et `accueil-parcours.gif` : la page d'accueil parcourue, chapitre par chapitre (ordre passé, curseurs du risque, pouls) ;
 - `marches-en-direct-clair.jpg` et `marches-en-direct-plein-ecran-clair.jpg` : « Que se passe-t-il sur les marchés ? » sur le tableau de bord de l'administrateur, puis en plein écran ;
 - `lighthouse-mobile.html` et `lighthouse-bureau.html` : rapports Lighthouse 13.5.0 de la page d'accueil.
+
+Dans `apres-polices/` (30/10/2026, ADR-013 D9 révisé) : `lighthouse-mobile.html` et `lighthouse-bureau.html`, rapports de la page d'accueil après la réduction des polices préchargées (quatre faces du premier écran, les autres en `font-display: optional`), pris sous forte charge de la machine (charge moyenne 56) : mobile 92, bureau 100, accessibilité et bonnes pratiques 100, décalage 0. La comparaison avant/après, mesurée en alternance, est dans l'ADR-013 D9.

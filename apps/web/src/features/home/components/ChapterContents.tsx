@@ -8,7 +8,7 @@ export function ChapterContents() {
     <nav aria-labelledby="contents-title" className="mt-4">
       <h2
         id="contents-title"
-        className="font-numeric text-xs tracking-widest text-text-muted uppercase"
+        className="font-numeric text-xs font-normal tracking-widest text-text-muted uppercase"
       >
         Sommaire
       </h2>

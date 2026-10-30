@@ -9,9 +9,10 @@
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <!--
-      Polices du premier écran, chargées en même temps que le code (jeu « latin », qui couvre le
-      français) : elles sont prêtes avant le premier rendu, le texte ne change pas de police sous les
-      yeux (aucun décalage de mise en page, NFR-02, ADR-013 D9).
+      Les quatre faces du premier écran, et elles seules (jeu « latin », qui couvre le français),
+      chargées en même temps que le code : prêtes avant le premier rendu, le texte ne change pas de
+      police sous les yeux (aucun décalage de mise en page, NFR-02, ADR-013 D9). Les autres sont en
+      « font-display: optional » (src/styles/fonts.css). Liste relevée par e2e/fonts.spec.ts.
     -->
     <link
       rel="preload"
@@ -26,13 +27,6 @@
       type="font/woff2"
       crossorigin
       href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2"
-    />
-    <link
-      rel="preload"
-      as="font"
-      type="font/woff2"
-      crossorigin
-      href="/node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2"
     />
     <link
       rel="preload"

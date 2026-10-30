@@ -114,7 +114,8 @@ KaTeX 0.19.1 (23/10/2026) a moins de deux semaines : elle n'est pas retenue, sel
   - KaTeX chargé seulement à l'approche d'une formule (étape C) ; relevé final, machine au calme : **92 à 93 sur 5 essais (médiane 93)**, bureau **100**, accessibilité et bonnes pratiques **100**, décalage **0** (rapports dans `docs/captures/design/apres-etape-bc/`) ;
   - essayé puis retiré : charger à la demande le cadre de l'application connectée. Le fichier principal n'a pas diminué (le découpage a remonté des modules partagés) et les tests des écrans connectés devenaient plus lents ;
   - la politique de sécurité du contenu (`font-src 'self'`) a bloqué une police de KaTeX que Vite avait écrite en `data:` (fichier de moins de 4 Ko). Vite n'écrit plus aucune police en `data:` (`assetsInlineLimit`) : la politique reste stricte ;
-  - les cinq polices préchargées (ADR-013 D9) restent : elles coûtent un peu au premier affichage, mais rien ne change de police sous les yeux.
+  - les cinq polices préchargées (ADR-013 D9) restent : elles coûtent un peu au premier affichage, mais rien ne change de police sous les yeux ;
+  - **révisé le 30/10/2026** : quatre polices préchargées seulement, celles du premier écran, et les autres en `font-display: optional` (ADR-013 D9). Les deux versions ont été mesurées en alternance, sous la même forte charge : avant 86 à 93, après **93 à 94** (rapports dans `docs/captures/design/apres-polices/`). Sous une charge extrême (deux suites de tests en même temps, charge moyenne de 125), la page descend encore à 84–90. Ce n'est pas dû aux polices : ce sont les tâches de rendu des chapitres, allongées par le processeur saturé (TBT de 170 à 310 ms).
 - **Accessibilité** :
   - navigation au clavier complète (sommaire, curseurs, boutons) ;
   - contrastes vérifiés par axe dans les deux thèmes ;

@@ -12,7 +12,9 @@ import { StrongestMoves } from "./StrongestMoves";
 function Column({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="flex min-w-0 flex-col gap-2">
-      <h3 className="font-numeric text-xs tracking-widest text-text-muted uppercase">{title}</h3>
+      <h3 className="font-numeric text-xs font-normal tracking-widest text-text-muted uppercase">
+        {title}
+      </h3>
       {children}
     </section>
   );
