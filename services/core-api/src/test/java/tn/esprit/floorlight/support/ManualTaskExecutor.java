@@ -29,6 +29,15 @@ public class ManualTaskExecutor implements TaskExecutor {
         }
     }
 
+    /** Déroule la plus ancienne tâche en attente, seule : celles qu'elle ajoute attendent leur tour. */
+    public void runNext() {
+        Runnable task = pending.poll();
+        if (task == null) {
+            throw new IllegalStateException("Aucune tâche en attente");
+        }
+        task.run();
+    }
+
     /** Oublie les tâches laissées par les autres tests. */
     public void discardPending() {
         pending.clear();

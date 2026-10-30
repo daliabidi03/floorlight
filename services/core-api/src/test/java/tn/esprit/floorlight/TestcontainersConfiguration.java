@@ -110,6 +110,18 @@ public class TestcontainersConfiguration {
         return new TestClock();
     }
 
+    /**
+     * La veille du marché n'est lancée que par les tests (jamais par l'horloge au milieu d'un test),
+     * par lots de deux portefeuilles pour qu'une veille courte en compte déjà plusieurs.
+     */
+    @Bean
+    DynamicPropertyRegistrar riskSweepDrivenByTests() {
+        return registry -> {
+            registry.add("floorlight.risk.alert-sweep-interval", () -> "1h");
+            registry.add("floorlight.risk.alert-sweep-batch-size", () -> "2");
+        };
+    }
+
     @Bean
     DynamicPropertyRegistrar securityKeys() {
         KeyPair jwtKeys = TestKeys.EC_KEY_PAIR;

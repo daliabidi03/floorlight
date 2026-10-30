@@ -99,14 +99,18 @@ class RiskAlertIntegrationTest {
     }
 
     private void buyTenApples() {
+        buyApples(portfolioId, "10");
+    }
+
+    private void buyApples(String portfolio, String quantity) {
         assertThat(api.post(
                         "/api/v1/orders",
                         Map.of(
-                                "portfolioId", portfolioId,
+                                "portfolioId", portfolio,
                                 "symbol", "AAPL",
                                 "side", "BUY",
                                 "orderType", "MARKET",
-                                "quantity", "10",
+                                "quantity", quantity,
                                 "timeInForce", "GTC"),
                         trader,
                         "Idempotency-Key",
@@ -202,6 +206,45 @@ class RiskAlertIntegrationTest {
         assertThat(alerts())
                 .singleElement()
                 .satisfies(alert -> assertThat(alert.get("cause").asString()).isEqualTo("LIMIT_CHANGE"));
+    }
+
+    @Test
+    void aLimitChangeWaitsForOneBatchOfTheMarketSweepAtMost() {
+        buyTenApples();
+        // Quatre autres portefeuilles à surveiller : la veille en compte au moins cinq, en lots de deux
+        for (int index = 1; index <= 4; index++) {
+            String other = api.body(api.post(
+                            "/api/v1/portfolios",
+                            Map.of("name", "Veille " + index, "referenceCurrency", "USD", "initialCapital", "10000"),
+                            trader))
+                    .get("id")
+                    .asString();
+            buyApples(other, "1");
+        }
+        riskThread.runPending();
+
+        alertService.scheduleSweep();
+        riskThread.runNext();
+        assertThat(riskThread.pendingCount())
+                .as("la veille rend la main après son premier lot")
+                .isEqualTo(1);
+
+        // Le client abaisse sa limite pendant la veille : son contrôle passe après le lot déjà en file
+        limitApple("0.08");
+        riskThread.runNext();
+        riskThread.runNext();
+        assertThat(alerts())
+                .singleElement()
+                .satisfies(alert -> assertThat(alert.get("cause").asString()).isEqualTo("LIMIT_CHANGE"));
+        assertThat(riskThread.pendingCount())
+                .as("la veille n'est pas finie quand l'alerte du client paraît")
+                .isPositive();
+
+        // La veille finie, la suivante peut partir
+        riskThread.runPending();
+        alertService.scheduleSweep();
+        assertThat(riskThread.pendingCount()).isEqualTo(1);
+        riskThread.runPending();
     }
 
     @Test

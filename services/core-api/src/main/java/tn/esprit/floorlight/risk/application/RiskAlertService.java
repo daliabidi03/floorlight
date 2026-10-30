@@ -17,6 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.task.TaskExecutor;
 import org.springframework.core.task.TaskRejectedException;
 import org.springframework.orm.ObjectOptimisticLockingFailureException;
@@ -49,7 +50,8 @@ import tn.esprit.floorlight.shared.BusinessException.Kind;
  * chaque exécution mesurée, après chaque changement de limites, et régulièrement aux cours du moment
  * (l'évolution du marché peut faire dépasser une limite sans aucun ordre). Tous les contrôles passent
  * par le fil des mesures de risque, un seul : deux contrôles d'un même portefeuille ne se croisent
- * jamais.
+ * jamais. La veille avance par lots et rend la main entre deux lots : un contrôle demandé par un
+ * client (changement de limites, réinitialisation) attend au plus un lot, pas toute la veille.
  */
 @Service
 public class RiskAlertService implements MarketRiskWatch {
@@ -66,7 +68,8 @@ public class RiskAlertService implements MarketRiskWatch {
     private final PendingChecks pendingChecks;
     private final TransactionTemplate transactions;
     private final Clock clock;
-    private final AtomicBoolean isSweepQueued = new AtomicBoolean();
+    private final int sweepBatchSize;
+    private final AtomicBoolean isSweepRunning = new AtomicBoolean();
 
     RiskAlertService(
             PortfolioHoldings portfolios,
@@ -77,7 +80,8 @@ public class RiskAlertService implements MarketRiskWatch {
             @Qualifier("riskReviewExecutor") TaskExecutor executor,
             PendingChecks pendingChecks,
             PlatformTransactionManager transactionManager,
-            Clock clock) {
+            Clock clock,
+            @Value("${floorlight.risk.alert-sweep-batch-size:10}") int sweepBatchSize) {
         this.portfolios = portfolios;
         this.limits = limits;
         this.calculator = calculator;
@@ -87,34 +91,71 @@ public class RiskAlertService implements MarketRiskWatch {
         this.pendingChecks = pendingChecks;
         this.transactions = new TransactionTemplate(transactionManager);
         this.clock = clock;
+        this.sweepBatchSize = sweepBatchSize;
     }
 
-    /** Veille du marché : une seule à la fois dans la file, quel que soit le temps qu'elle prend. */
+    /** Veille du marché : une seule à la fois, quel que soit le temps qu'elle prend. */
     @Scheduled(
             fixedDelayString = "${floorlight.risk.alert-sweep-interval:1m}",
             initialDelayString = "${floorlight.risk.alert-sweep-interval:1m}")
-    void scheduleSweep() {
-        if (isSweepQueued.compareAndSet(false, true)) {
-            executor.execute(() -> {
-                isSweepQueued.set(false);
-                sweep();
-            });
+    public void scheduleSweep() {
+        if (isSweepRunning.compareAndSet(false, true)) {
+            submitSweepBatch(() -> sweepFrom(sweepTargets(), 0));
         }
     }
 
     /**
-     * Recontrôle, aux cours du moment, chaque portefeuille qui a une position ouverte ou une alerte
-     * encore ouverte (une réinitialisation doit pouvoir la refermer).
+     * Recontrôle tout de suite, aux cours du moment, chaque portefeuille qui a une position ouverte
+     * ou une alerte encore ouverte (rejeu des clients de démonstration, ADR-017).
      */
     @Override
     public void sweep() {
+        sweepTargets().forEach(this::checkUnlessPending);
+    }
+
+    /** Un lot de la veille, puis le lot suivant remis en fin de file, derrière les contrôles demandés. */
+    private void sweepFrom(List<Map.Entry<UUID, UUID>> targets, int from) {
+        boolean isLastBatch = true;
+        try {
+            int until = Math.min(from + sweepBatchSize, targets.size());
+            targets.subList(from, until).forEach(this::checkUnlessPending);
+            if (until < targets.size()) {
+                isLastBatch = false;
+                submitSweepBatch(() -> sweepFrom(targets, until));
+            }
+        } finally {
+            if (isLastBatch) {
+                isSweepRunning.set(false);
+            }
+        }
+    }
+
+    private void submitSweepBatch(Runnable batch) {
+        try {
+            executor.execute(batch);
+        } catch (TaskRejectedException queueFull) {
+            isSweepRunning.set(false);
+            LOGGER.atWarn()
+                    .log("File des mesures de risque pleine : la veille du marché reprendra au prochain passage");
+        }
+    }
+
+    /**
+     * Chaque portefeuille qui a une position ouverte ou une alerte encore ouverte (une réinitialisation
+     * doit pouvoir la refermer), avec son propriétaire.
+     */
+    private List<Map.Entry<UUID, UUID>> sweepTargets() {
         Map<UUID, UUID> owners = new LinkedHashMap<>();
         portfolios.withOpenPositions().forEach(owned -> owners.put(owned.portfolioId(), owned.ownerId()));
         alerts.findAllOpen().forEach(alert -> owners.putIfAbsent(alert.portfolioId(), alert.ownerId()));
-        // Un contrôle déjà en file (exécution, changement de limites) jugera ce portefeuille
-        owners.entrySet().stream()
-                .filter(owned -> !pendingChecks.isPending(owned.getKey()))
-                .forEach(owned -> check(owned.getKey(), owned.getValue(), AlertCause.MARKET_MOVE));
+        return List.copyOf(owners.entrySet());
+    }
+
+    /** Un contrôle déjà en file (exécution, changement de limites) jugera ce portefeuille. */
+    private void checkUnlessPending(Map.Entry<UUID, UUID> owned) {
+        if (!pendingChecks.isPending(owned.getKey())) {
+            check(owned.getKey(), owned.getValue(), AlertCause.MARKET_MOVE);
+        }
     }
 
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
