@@ -5,6 +5,46 @@
 
 ---
 
+## 30/10/2026 — Design validé ; quatre corrections avant l'étape D
+
+L'utilisateur a validé le design des étapes B et C et demandé quatre corrections avant l'étape D.
+
+### Fait
+
+1. **« Que se passe-t-il sur les marchés ? » dans la disposition par défaut du trader** (UI-02), juste après la planète : c'est la carte qui lui sert le plus.
+   - Son nom court devient « Marchés en direct » (au lieu de « Actualités ») : la carte montre les places, les variations et les titres.
+   - Un trader qui a déjà enregistré sa disposition la garde : seule la disposition par défaut change.
+   - Tests : `DashboardDefaultsTest`, `DashboardApiIntegrationTest`, parcours réel `dashboard.spec.ts`.
+2. **Le conteneur web retrouve le gateway reconstruit, sans 502** (risque ouvert n° 1, corrigé à sa cause).
+   - Cause : Nginx résolvait `gateway` une seule fois, à son démarrage ; un gateway reconstruit (nouvelle adresse) recevait les requêtes à l'ancienne.
+   - Correction : le nom passe par une variable dans `proxy_pass` et il est résolu par le DNS de Docker pendant le fonctionnement (`resolver`, adresse gardée 10 s). L'adresse du DNS est lue dans `/etc/resolv.conf` par l'image officielle (`NGINX_ENTRYPOINT_LOCAL_RESOLVERS`).
+   - Test `e2e/gateway-rebuild.spec.ts` (`task test:e2e:gateway`, et en CI après les parcours réels) : il reconstruit le gateway, s'assure qu'il change d'adresse, puis vérifie qu'aucune requête ne reçoit de 502 une fois les 10 s passées.
+   - **Preuve** : avant la correction, le test échoue (502 pendant 20 s) ; après, il passe (le gateway passe de .17 à .18, retrouvé sans redémarrage).
+3. **Marge Lighthouse mobile sous charge** (risque ouvert n° 2, ADR-013 D9 révisé).
+   - Quatre polices préchargées au lieu de cinq : celles du premier écran des pages publiques, relevées sur mobile et sur ordinateur. Ce sont Bricolage Grotesque variable, Plex Sans 400 et 500, Plex Mono 400. `e2e/fonts.spec.ts` vérifie que la liste est exacte : rien qui manque, rien en trop.
+   - Déclarations propres (`src/styles/fonts.css`) : jeux latin et latin étendu seulement ; `swap` pour les préchargées, `optional` pour les autres. Une police arrivée en retard ne remplace donc jamais un texte affiché.
+   - **Mesuré** : l'ancienne et la nouvelle version servies côte à côte et mesurées en alternance, sous la même forte charge (charge moyenne de 57 à 90). Avant : 86 à 93 (médiane 92). Après : 93 à 94 (médiane 94). Bureau 100, accessibilité 100, décalage 0.
+   - Précharger moins (une ou zéro face) fait revenir un décalage (0,003 à 0,004) : les quatre faces sont le strict nécessaire.
+4. **Tests unitaires sous charge** (risque ouvert n° 3), trois causes corrigées, aucun délai allongé :
+   - **les attentes mesuraient le chargement des modules** : chaque écran est chargé à la demande, et son import (transformé par Vite) se faisait pendant l'attente d'une seconde du premier test de chaque fichier. `renderAppAt` attend maintenant que le routeur ait chargé l'écran (`router.state.initialized`, dans `act`). Les attentes mesurent l'écran, pas l'import. Les 161 appels attendent la fonction, et la règle `no-floating-promises` le vérifie ;
+   - **le bandeau attendait tout le tableau de bord** : il rend ses cotations en priorité basse (`useDeferredValue`, voulu pour NFR-01), après le reste de l'écran. Ses tests ouvraient le tableau de bord ; ils ouvrent maintenant un écran léger. Le bandeau est le même sur chaque écran, et son attente passe d'environ 800 à environ 100 ms sous charge ;
+   - **trop de processus de test** : 9 environnements jsdom sur 10 cœurs par défaut. Vitest prend maintenant la moitié des cœurs, comme Playwright. Mesuré en alternance, une seconde suite tournant en même temps : par défaut, 3 exécutions sur 3 en échec ; avec la moitié des cœurs, 1 sur 3, pour une durée semblable. Sous une charge plus courante (une autre suite, charge moyenne de 25 à 45) : 3 sur 3 réussies.
+
+### Problème trouvé et corrigé
+
+- **Un test fragile révélé** : `InstrumentPage.test.tsx` cherchait « Coupon annuel » dans toute la page, alors que l'analyse fondamentale le reprend aussi. Il passait parce que cette carte n'était pas encore là. Il lit maintenant la carte « Caractéristiques », celle qu'il vérifie.
+- **Incohérence d'étiquette** : « Sommaire » et les colonnes de « Marchés en direct » héritaient de la graisse 600 des titres, quand toutes les autres étiquettes du même style sont en 400. Ramenées à 400 ; c'était la seule raison de charger Plex Mono 500 au premier écran.
+- **Parcours du mouvement sensible à la charge** (`e2e/motion.spec.ts`, échoué une fois pendant `task check`, machine très chargée). Il cliquait sur « Rejouer », puis relevait l'animation dans un second appel. Sous charge, l'aller-retour entre les deux durait plus que l'animation. Le relevé part maintenant du clic, donné dans la page (`sampleStyleFromClick`), et cherche le bloc à chaque image, puisque « Rejouer » le remplace. En le réécrivant, une faiblesse est apparue : le bloc relevé n'existait plus après le clic, et une valeur vide passait pour un mouvement. Le test refuse maintenant un bloc absent. Résultat : 15 passages sur 15, dont 15 sous charge.
+
+### Problèmes ouverts
+
+- **Charge extrême** (deux suites de tests en même temps sur cette machine, plus la suite d'un autre projet, charge moyenne de 120 à 185 sur 10 cœurs) :
+  - le premier test du bandeau peut encore dépasser une seconde ;
+  - Lighthouse mobile descend à 84–90. Ce n'est pas dû aux polices : ce sont les tâches de rendu des chapitres, allongées (TBT de 170 à 310 ms).
+  - Rien n'est masqué ni allongé ; la CI, sur sa propre machine, n'est pas concernée.
+
+---
+
 ## 29/10/2026 — Nouvelle feuille de route : fin de l'étape 3 (A) et page d'accueil signature (B)
 
 Reprise après la coupure de 17:21. Ordre demandé : A (finir l'étape 3), B (page d'accueil signature), C (tableau de bord et homogénéité), puis point de contrôle visuel. D, E et F attendent la validation.
