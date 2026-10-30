@@ -1,6 +1,16 @@
 # Nginx du conteneur web : sert l'interface en HTTPS et relaie /api et /ws vers le gateway.
 # Le navigateur ne voit qu'une seule origine (pas de CORS nécessaire) et ne parle qu'au gateway.
-# Modèle : ${WEB_HTTPS_PORT} et ${HSTS_MAX_AGE} sont remplacés au démarrage (variables du conteneur).
+# Modèle : ${WEB_HTTPS_PORT}, ${HSTS_MAX_AGE} et ${NGINX_LOCAL_RESOLVERS} sont remplacés au démarrage
+# (variables du conteneur).
+
+# --- Adresse du gateway, relue pendant le fonctionnement ----------------------------------------
+# Une adresse écrite en dur dans proxy_pass n'est résolue qu'une fois, au démarrage de Nginx : un
+# gateway reconstruit (nouvelle adresse) recevait encore les requêtes à l'ancienne, d'où des 502
+# jusqu'au redémarrage du conteneur web. Le nom est donc passé par une variable ($gateway_origin) et
+# résolu par le DNS de Docker à chaque expiration (10 s). NGINX_LOCAL_RESOLVERS est lu dans
+# /etc/resolv.conf par l'image (NGINX_ENTRYPOINT_LOCAL_RESOLVERS, Dockerfile) : 127.0.0.11 sous Docker.
+resolver ${NGINX_LOCAL_RESOLVERS} valid=10s ipv6=off;
+resolver_timeout 5s;
 
 # --- HTTP : redirection vers HTTPS (SEC-03), sauf la sonde de santé du conteneur ---------------
 server {
@@ -45,8 +55,11 @@ server {
         return 200 "ok";
     }
 
+    # Sans chemin après l'adresse : la requête est relayée telle que le navigateur l'a envoyée
+    set $gateway_origin http://gateway:8080;
+
     location /api/ {
-        proxy_pass http://gateway:8080;
+        proxy_pass $gateway_origin;
         proxy_set_header Host $host;
         # Seul proxy de confiance : le gateway lit l'adresse du client ici (rate limiting, ADR-005 §6)
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
@@ -56,7 +69,7 @@ server {
     # WebSocket STOMP (ADR-002 D4) : le point d'entrée est exactement /ws (une règle « /ws/ »
     # redirigerait /ws vers /ws/ par une réponse 301, que le navigateur ne suit pas en WebSocket).
     location = /ws {
-        proxy_pass http://gateway:8080;
+        proxy_pass $gateway_origin;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection "upgrade";

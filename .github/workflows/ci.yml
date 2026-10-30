@@ -137,6 +137,9 @@ jobs:
         run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: Parcours réels (Playwright sur https://localhost:5443)
         run: task test:e2e:stack
+      # Après les parcours : il interrompt le gateway le temps de le reconstruire
+      - name: Gateway reconstruit, retrouvé sans 502 par le conteneur web
+        run: task test:e2e:gateway
       # Gardés à chaque exécution, réussie ou non : un parcours sauvé par sa relance automatique
       # (« flaky ») cache parfois un vrai défaut (une erreur 500 le 28/10/2026).
       - name: Logs des conteneurs
@@ -149,5 +152,6 @@ jobs:
           name: stack-report
           path: |
             apps/web/playwright-report
+            apps/web/playwright-report-gateway
             stack-logs.txt
           retention-days: 7

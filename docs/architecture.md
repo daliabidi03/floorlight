@@ -140,6 +140,8 @@ Seuls l'interface, le gateway et les outils de développement sont exposés sur 
 
 Le navigateur charge l'interface et appelle l'API **sur la même origine** : Nginx (ou Vite en développement) relaie `/api` et `/ws` au gateway, sans logique (ADR-004 §3).
 
+Nginx résout le nom `gateway` **pendant son fonctionnement**, par le DNS de Docker (`resolver`, adresse gardée 10 s), et non une seule fois au démarrage. Sans cela, un gateway reconstruit, donc à une nouvelle adresse, recevait des 502 jusqu'au redémarrage du conteneur web (constaté le 29/10/2026). `task test:e2e:gateway` reconstruit le gateway à une autre adresse et vérifie qu'aucune requête ne reçoit de 502 une fois cette durée passée. Il tourne en CI après les parcours réels.
+
 ---
 
 ## 4. Flux des prix (temps réel, Phase 3 — ADR-007 D5 à D7)

@@ -13,6 +13,7 @@ export default defineConfig([
     "coverage",
     "src/shared/lib/api/generated",
     "playwright-report",
+    "playwright-report-gateway",
     "test-results",
   ]),
   {

@@ -264,6 +264,17 @@ tasks:
       # Un fichier précis : task test:e2e:stack -- e2e/risk-limits.spec.ts
       - npx playwright test {{.CLI_ARGS}}
 
+  test:e2e:gateway:
+    desc: Reconstruire le gateway et vérifier que l'interface le retrouve sans 502 (plateforme démarrée ; l'interrompt une trentaine de secondes)
+    dir: "{{.WEB_DIR}}"
+    env:
+      E2E_BASE_URL: https://localhost:5443
+      E2E_GATEWAY_REBUILD: "1"
+      # Rapport à part : celui des parcours (playwright-report) sert au budget de latence
+      PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-gateway
+    cmds:
+      - npx playwright test e2e/gateway-rebuild.spec.ts --project chromium
+
   perf:reference:
     desc: "Relevé de référence du budget de latence, depuis une exécution réussie de la CI dont le job « Plateforme réelle » a été relancé une fois (task perf:reference RUN=<numéro>)"
     dir: "{{.WEB_DIR}}"
