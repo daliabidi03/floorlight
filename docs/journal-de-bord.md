@@ -73,6 +73,11 @@
   - Correction : un seul `COPY`, au moins deux fois plus rapide (53,8 s contre 28,3 s sur la préparation du test des bougies, base neuve).
   - Le fil signale qu'il est vivant après chaque historique (`test_candles_integration.py`).
 
+- **CI rouge au deuxième envoi**, trois causes corrigées :
+  - **rapport de risque et performance plus lents** (médiane de 110 à 170 ms en CI, 95e centile au-delà de 300 ms) : chaque requête relisait deux fois les 1 082 instruments pour vérifier quelques symboles. C'est maintenant une lecture ciblée (`test_catalogue_api.py`). En local, médiane de 26 et 23 ms ;
+  - **passage en Rejeu trop lent** (plus de 10 s en CI) : tout l'historique depuis 2020 était chargé, 1,4 million de bougies et 1,3 Go. Il est maintenant lu par fenêtres : 0,18 s et 1 883 bougies (`test_replay_feed.py`) ;
+  - **parcours instable des limites de risque** : la fermeture des notifications comptait celles qui restaient après chaque clic, alors qu'une notification peut se fermer seule entre-temps. Le parcours exige maintenant qu'il n'en reste aucune, quelle que soit la façon dont elles se ferment.
+
 ### Vérifié
 
 - Le **parcours réel `realtime.spec.ts`** demande des prix qui bougent : la plateforme a tourné avec `MARKET_SESSION_HOURS=ignored`, comme en CI (Tunis fermé à 16 h).

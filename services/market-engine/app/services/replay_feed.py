@@ -7,7 +7,8 @@ avancement (F-MKT-15). Les bougies sont datées de l'instant virtuel (série REP
 
 import bisect
 import zlib
-from collections.abc import Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from decimal import Decimal
 
@@ -34,6 +35,29 @@ REPLAY_SOURCE = DataSource.HISTORICAL_REPLAY
 LAST_SESSION_INSTANT = timedelta(seconds=1)
 
 
+# Historique par fenêtres (ADR-016 D11) : la suite est lue 7 jours avant la fin de la fenêtre,
+# 30 jours à la fois ; les journées rejouées depuis plus de 14 jours sont oubliées
+LOAD_AHEAD = timedelta(days=7)
+WINDOW = timedelta(days=30)
+KEEP_BEHIND = timedelta(days=14)
+
+HistoryLoader = Callable[[date, date], Mapping[str, Mapping[date, Candle]]]
+
+
+@dataclass(frozen=True, slots=True)
+class HistoryWindows:
+    """Lecture de l'historique par fenêtres de journées, au lieu de tout l'historique d'un coup.
+
+    Plus de 1 000 instruments depuis 2007 : près de 2 millions de bougies en mémoire, et plus de
+    10 secondes pour passer en Rejeu sur la CI. `loaded_until` : dernière journée déjà fournie ;
+    `last_days` : dernière journée d'historique de chaque instrument (fin du rejeu).
+    """
+
+    load: HistoryLoader
+    loaded_until: date
+    last_days: Mapping[str, date]
+
+
 class ReplayFeed:
     def __init__(
         self,
@@ -43,12 +67,16 @@ class ReplayFeed:
         history: Mapping[str, Mapping[date, Candle]],
         clock: ReplayClock,
         is_session_schedule_enforced: bool | None = None,
+        windows: HistoryWindows | None = None,
     ) -> None:
         self.instruments = {instrument.symbol: instrument for instrument in instruments}
         self.markets = markets
         self.settings = settings
-        self.history = history
-        self.days = {symbol: sorted(days) for symbol, days in history.items()}
+        # Sans fenêtres, `history` est tout l'historique rejoué ; avec, sa première fenêtre
+        self.history = {symbol: dict(days) for symbol, days in history.items()}
+        self.days = {symbol: sorted(days) for symbol, days in self.history.items()}
+        self._windows = windows
+        self._loaded_until = None if windows is None else windows.loaded_until
         self.clock = clock
         # Les journées d'avant le départ sont de l'historique connu : elles ne sont pas rejouées.
         self.first_day = settings.replay_start_date or clock.virtual_anchor.date()
@@ -132,18 +160,45 @@ class ReplayFeed:
             virtual = next_opening([market.schedule for market in self.markets.values()], virtual)
             self.clock.jump_to(virtual, now)
         self.simulated_at = virtual
+        self._extend_history(virtual.date())
         return virtual
+
+    def _extend_history(self, virtual_day: date) -> None:
+        """Lit les fenêtres suivantes à l'approche de la fin de celle en mémoire, oublie les
+        journées rejouées depuis longtemps (ADR-016 D11)."""
+        if self._windows is None or self._loaded_until is None:
+            return
+        last_day = max(self._windows.last_days.values(), default=self._loaded_until)
+        if virtual_day + LOAD_AHEAD < self._loaded_until or self._loaded_until >= last_day:
+            return
+        while virtual_day + LOAD_AHEAD >= self._loaded_until and self._loaded_until < last_day:
+            first = self._loaded_until + timedelta(days=1)
+            last = first + WINDOW - timedelta(days=1)
+            for symbol, by_day in self._windows.load(first, last).items():
+                self.history.setdefault(symbol, {}).update(by_day)
+            self._loaded_until = last
+        forget_before = virtual_day - KEEP_BEHIND
+        self.history = {
+            symbol: {day: candle for day, candle in by_day.items() if day >= forget_before}
+            for symbol, by_day in self.history.items()
+        }
+        self.days = {symbol: sorted(by_day) for symbol, by_day in self.history.items()}
 
     def _is_any_market_open(self, at: datetime) -> bool:
         return any(market.schedule.is_open_at(at) for market in self.markets.values())
 
     def _end_of_history(self) -> datetime:
         """Fin de la dernière journée d'historique (le rejeu s'y arrête)."""
+        last_days = (
+            {symbol: days[-1] for symbol, days in self.days.items() if days}
+            if self._windows is None
+            else self._windows.last_days
+        )
         ends = []
-        for symbol, days in self.days.items():
-            if days and symbol in self.instruments:
+        for symbol, day in last_days.items():
+            if symbol in self.instruments:
                 schedule = self.markets[self.instruments[symbol].market_code].schedule
-                ends.append(schedule.trading_day_bounds(days[-1])[1])
+                ends.append(schedule.trading_day_bounds(day)[1])
         return max(ends, default=self.clock.virtual_anchor)
 
     def _quote(self, symbol: str, virtual: datetime, now: datetime) -> Quote | None:

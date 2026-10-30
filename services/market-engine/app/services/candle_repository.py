@@ -2,7 +2,7 @@
 
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import Engine, text
@@ -279,19 +279,24 @@ class CandleRepository:
             rows = connection.execute(query, {"synthetic": SYNTHETIC_SOURCE}).mappings().all()
         return {row["symbol"]: HistoryRange(**row) for row in rows}
 
-    def daily_history_since(self, first_day: date) -> dict[str, dict[date, Candle]]:
-        """Bougies journalières de l'historique à partir de `first_day`, par symbole et par jour."""
+    def daily_history_between(
+        self, first_day: date, last_day: date
+    ) -> dict[str, dict[date, Candle]]:
+        """Bougies journalières de l'historique de `first_day` à `last_day` inclus, par symbole et
+        par jour (une fenêtre du rejeu, ADR-016 D11)."""
         query = text(
             """
             SELECT symbol, open_time, open, high, low, close, volume
             FROM candles
-            WHERE timeframe = 'D1' AND series = 'HISTORICAL' AND open_time >= :first_day
+            WHERE timeframe = 'D1' AND series = 'HISTORICAL'
+              AND open_time >= :first_day AND open_time < :after_last_day
             ORDER BY symbol, open_time
             """
         )
+        parameters = {"first_day": first_day, "after_last_day": last_day + timedelta(days=1)}
         history: dict[str, dict[date, Candle]] = {}
         with self.engine.connect() as connection:
-            for row in connection.execute(query, {"first_day": first_day}).mappings():
+            for row in connection.execute(query, parameters).mappings():
                 candle = Candle(
                     open_time=row["open_time"],
                     open=Decimal(row["open"]).normalize(),
@@ -302,6 +307,19 @@ class CandleRepository:
                 )
                 history.setdefault(row["symbol"], {})[candle.open_time.date()] = candle
         return history
+
+    def last_history_days(self) -> dict[str, date]:
+        """Dernière journée d'historique de chaque instrument (fin du rejeu)."""
+        query = text(
+            """
+            SELECT symbol, max(open_time) AS last_open
+            FROM candles WHERE timeframe = 'D1' AND series = 'HISTORICAL'
+            GROUP BY symbol
+            """
+        )
+        with self.engine.connect() as connection:
+            rows = connection.execute(query).mappings()
+            return {row["symbol"]: row["last_open"].date() for row in rows}
 
     def purge_series(self, series: CandleSeries) -> int:
         """Supprime toute une série (un nouveau rejeu repart d'une série REPLAY vide)."""

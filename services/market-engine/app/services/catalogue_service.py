@@ -86,7 +86,7 @@ class CatalogueService:
         """Places ouvertes et instruments négociables à l'heure des marchés `at`."""
         return summarize_session(
             self.repository.list_markets(),
-            self.repository.list_instruments(),
+            self._active_catalogue().instruments,
             at,
             is_schedule_enforced,
         )

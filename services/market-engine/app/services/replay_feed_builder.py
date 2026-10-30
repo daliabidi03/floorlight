@@ -9,7 +9,7 @@ from app.domain.instrument import Market
 from app.domain.replay import ReplayClock
 from app.services.candle_repository import CandleRepository
 from app.services.catalogue_repository import CatalogueRepository
-from app.services.replay_feed import ReplayFeed
+from app.services.replay_feed import WINDOW, HistoryWindows, ReplayFeed
 
 # Quelques jours avant le départ : la clôture précédente du premier jour rejoué est connue.
 LOOKBACK_DAYS = 14
@@ -26,16 +26,24 @@ def build_replay_feed(
     if settings.replay_start_date is None:
         raise ValueError("le mode Rejeu demande une date de départ")
     catalogue = CatalogueRepository(engine)
+    candles = CandleRepository(engine)
     markets = {market.code: market for market in catalogue.list_markets()}
-    first_day = settings.replay_start_date - timedelta(days=LOOKBACK_DAYS)
     start = resume_at or replay_start(list(markets.values()), settings.replay_start_date)
+    # Première fenêtre autour de l'instant rejoué (départ, ou reprise après un redémarrage)
+    first_day = start.date() - timedelta(days=LOOKBACK_DAYS)
+    loaded_until = start.date() + WINDOW
     return ReplayFeed(
         instruments=catalogue.list_instruments(),
         markets=markets,
         settings=settings,
-        history=CandleRepository(engine).daily_history_since(first_day),
+        history=candles.daily_history_between(first_day, loaded_until),
         clock=ReplayClock(start, now, settings.replay_speed),
         is_session_schedule_enforced=session_hours_override,
+        windows=HistoryWindows(
+            load=candles.daily_history_between,
+            loaded_until=loaded_until,
+            last_days=candles.last_history_days(),
+        ),
     )
 
 

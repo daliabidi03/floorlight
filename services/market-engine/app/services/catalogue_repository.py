@@ -4,7 +4,7 @@ Requêtes SQL écrites en clair, paramétrées (jamais de texte concaténé) : o
 réellement exécuté.
 """
 
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date, time
 from decimal import Decimal
@@ -84,6 +84,14 @@ class CatalogueRepository:
         with self.engine.connect() as connection:
             rows = connection.execute(query, parameters).mappings()
             return [_to_instrument(row) for row in rows]
+
+    def active_symbols(self, symbols: Sequence[str]) -> set[str]:
+        """Ceux des symboles demandés qui sont au catalogue et actifs, en une lecture ciblée
+        (le catalogue entier compte plus de 1 000 instruments, ADR-016 D11)."""
+        query = text("SELECT symbol FROM instruments WHERE symbol = ANY(:symbols) AND is_active")
+        with self.engine.connect() as connection:
+            rows = connection.execute(query, {"symbols": list(symbols)}).scalars()
+            return set(rows)
 
     def catalogue_version(self) -> tuple[int, int]:
         """Nombre d'instruments (actifs ou non) et somme de leurs numéros de version."""

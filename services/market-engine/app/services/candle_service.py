@@ -101,7 +101,7 @@ class CandleService:
 
         Mêmes journées que `chart` en D1 : historique, puis journées du moteur dans son mode.
         """
-        active = {instrument.symbol for instrument in self.catalogue.list_instruments()}
+        active = self.catalogue.active_symbols(symbols)
         unknown = next((symbol for symbol in symbols if symbol not in active), None)
         if unknown is not None:
             raise InstrumentNotFoundError(unknown)

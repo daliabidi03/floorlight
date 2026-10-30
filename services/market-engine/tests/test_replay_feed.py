@@ -10,7 +10,7 @@ from app.domain.quote import DataSource
 from app.domain.replay import ReplayClock
 from app.services.candle_repository import HistoryRange
 from app.services.engine_settings_service import replay_bounds_of
-from app.services.replay_feed import ReplayFeed
+from app.services.replay_feed import HistoryWindows, ReplayFeed
 from app.services.replay_feed_builder import replay_start
 from tests.test_price_feed import COCA_COLA, EURO_DOLLAR, FOREX, NYSE, SETTINGS
 
@@ -231,3 +231,64 @@ def test_from_the_first_possible_start_every_instrument_has_a_replayed_price() -
     initial = {quote.symbol for quote in feed.initial_quotes(REAL_NOW)}
 
     assert initial == {"KO", "EURUSD"}
+
+
+def test_history_is_read_window_by_window_and_old_days_are_forgotten() -> None:
+    # Deux mois de séances de Coca-Cola, servis par fenêtres comme le ferait la base (ADR-016 D11)
+    store: dict[date, Candle] = {}
+    current = date(2026, 8, 3)
+    while current <= date(2026, 10, 23):
+        if current.weekday() < 5:
+            store[current] = day(
+                current.year, current.month, current.day, ("90", "91", "89", "90.5"), 1_000
+            )
+        current += timedelta(days=1)
+    asked: list[tuple[date, date]] = []
+
+    def load(first: date, last: date) -> dict[str, dict[date, Candle]]:
+        asked.append((first, last))
+        return {"KO": {key: value for key, value in store.items() if first <= key <= last}}
+
+    start = datetime(2026, 8, 3, 14, tzinfo=UTC)
+    loaded_until = date(2026, 9, 2)
+    feed = ReplayFeed(
+        instruments=[COCA_COLA],
+        markets={"NYSE": NYSE},
+        settings=replace(REPLAY_SETTINGS, replay_start_date=date(2026, 8, 3)),
+        history=load(date(2026, 7, 20), loaded_until),
+        clock=ReplayClock(start, REAL_NOW, speed=60),
+        windows=HistoryWindows(load=load, loaded_until=loaded_until, last_days={"KO": max(store)}),
+    )
+    asked.clear()
+
+    # 40 jours rejoués (16 heures réelles, 60 fois plus vite) : la fenêtre suivante a été lue
+    feed.tick(REAL_NOW + timedelta(hours=16))
+
+    assert asked == [(date(2026, 9, 3), date(2026, 10, 2))]
+    assert date(2026, 9, 25) in feed.history["KO"]
+    # Les journées rejouées depuis plus de 14 jours ne restent pas en mémoire
+    assert min(feed.history["KO"]) >= feed.simulated_at.date() - timedelta(days=14)
+
+
+def test_with_windows_the_replay_ends_at_the_last_day_of_the_whole_history() -> None:
+    feed = ReplayFeed(
+        instruments=[COCA_COLA],
+        markets={"NYSE": NYSE},
+        settings=REPLAY_SETTINGS,
+        history={"KO": dict(list(HISTORY["KO"].items())[:1])},
+        clock=ReplayClock(datetime(2026, 10, 23, 14, tzinfo=UTC), REAL_NOW, speed=60),
+        windows=HistoryWindows(
+            load=lambda first, last: {
+                "KO": {key: value for key, value in HISTORY["KO"].items() if first <= key <= last}
+            },
+            loaded_until=date(2026, 10, 22),
+            last_days={"KO": date(2026, 10, 26)},
+        ),
+    )
+
+    # La fin vient de la dernière journée connue en base, pas de la seule fenêtre en mémoire
+    assert feed.status(REAL_NOW).replay is not None
+    feed.tick(REAL_NOW + timedelta(days=30))
+    assert feed.is_finished
+    # Fin de la journée de bourse du 26/10 à New York (minuit à New York)
+    assert feed.simulated_at == NYSE.schedule.trading_day_bounds(date(2026, 10, 26))[1]

@@ -6,6 +6,7 @@ from collections.abc import Callable
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
+from app.services.catalogue_repository import CatalogueRepository
 from tests.integration.catalogue_facts import CATALOGUE_SIZE, COUNT_BY_CLASS, MARKET_CODES
 
 AuthorizationHeader = Callable[..., dict[str, str]]
@@ -100,6 +101,17 @@ def test_the_whole_catalogue_kept_between_calls_matches_each_class_read_fresh(
     assert sorted(first.json(), key=lambda item: item["symbol"]) == sorted(
         by_class, key=lambda item: item["symbol"]
     )
+
+
+def test_only_the_asked_instruments_are_read_to_check_they_are_active(
+    database_engine: Engine,
+) -> None:
+    # Le risque et la performance vérifient leurs quelques symboles sans relire les 1 082
+    # instruments à chaque requête (ADR-016 D11)
+    repository = CatalogueRepository(database_engine)
+
+    assert repository.active_symbols(["KO", "AIR", "ZZZ"]) == {"KO", "AIR"}
+    assert repository.active_symbols([]) == set()
 
 
 def test_the_catalogue_covers_every_asset_class_on_several_markets(

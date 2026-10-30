@@ -185,6 +185,13 @@ Mesures du 30/10/2026, sur le poste de développement, la plateforme démarrée.
   - Il les écrivait ligne à ligne, et ne signalait qu'il était vivant qu'après. Sur la CI, la vérification de santé l'a déclaré mort avant la fin, et la plateforme n'a pas démarré.
   - Les historiques sont maintenant écrits en un seul `COPY`, calculés au fil de l'écriture. Mesuré sur la préparation du test des bougies (base neuve, démarrage compris) : 53,8 s avant, 28,3 s après.
   - Le fil signale aussi qu'il est vivant après chaque historique.
+- **Lectures du catalogue entier à chaque requête**, vues par la CI le 30/10/2026 : médiane du rapport de risque et de la performance de 110 à 170 ms, 95e centile au-delà de 300 ms.
+  - Cause : avant de lire leurs clôtures, ces routes vérifiaient que leurs quelques symboles étaient actifs en relisant les 1 082 instruments, deux fois par requête.
+  - Correction : une lecture ciblée (`active_symbols`). Le résumé de séance du tableau de bord lit, lui, le catalogue gardé en mémoire.
+- **Rejeu historique par fenêtres.** Le passage en Rejeu chargeait tout l'historique journalier depuis la date de départ. Pour le 02/03/2020, cela faisait 1 389 522 bougies, 6,5 s et 1,3 Go en local, et plus de 10 s sur la CI.
+  - Le rejeu lit maintenant 14 jours avant l'instant rejoué et 30 jours après. Il lit la fenêtre suivante 7 jours avant la fin de celle en mémoire, et oublie les journées rejouées depuis plus de 14 jours.
+  - La fin du rejeu vient de la dernière journée de chaque instrument, lue en base.
+  - Mesuré : 0,18 s et 1 883 bougies en mémoire au départ.
 - **Compression exclue.** Les réponses de l'API ne sont pas compressées par Nginx, à cause de l'attaque BREACH (ADR-005). C'est donc la taille servie qui compte, et le cache qui la rend rapide.
 - **Liste virtuelle sans `useDeferredValue`.** React lance une transition de vue pour les `<ViewTransition>` des lignes (nom qui glisse jusqu'à la fiche) à chaque mise à jour différée. Pendant un défilement, la liste restait figée 4 s, puis Chrome interrompait la transition (« DOM update timed out », vu par le parcours réel). Les cotations sont donc appliquées directement aux 16 lignes dessinées, chacune mémoïsée.
 
