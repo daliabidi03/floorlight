@@ -1,6 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
+import { closeNotifications } from "./notifications";
 import { collectConsoleProblems, isAgainstRunningStack, signInAsNewClient } from "./session";
 
 /** Un instrument par classe d'actifs du sujet (OBJ-02) : action, obligation, matière première, devise. */
@@ -75,12 +76,8 @@ test.describe("les quatre classes d'actifs sur la plateforme démarrée", () => 
     }
     const results = await analyzeAccessibility(page);
     expect(results.violations).toEqual([]);
-    // La capture montre la répartition seule : les notifications sont fermées une à une
-    const closeButtons = page.getByRole("button", { name: "Fermer la notification" });
-    for (let remaining = await closeButtons.count(); remaining > 0; remaining -= 1) {
-      await closeButtons.first().click();
-      await expect(closeButtons).toHaveCount(remaining - 1);
-    }
+    // La capture montre la répartition seule
+    await closeNotifications(page);
     await page
       .getByRole("region", { name: "Répartition" })
       .screenshot({ path: testInfo.outputPath("quatre-classes.png") });
