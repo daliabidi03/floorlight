@@ -1,0 +1,37 @@
+import type { ReactNode } from "react";
+
+import { Card } from "./Card";
+import { TakeawayLine } from "./TakeawayLine";
+
+interface ChartCardProps {
+  /** La question à laquelle le graphique répond, ou ce qu'il montre. */
+  title: string;
+  /** Unité, période et source (docs/02 §6, règle 4). */
+  subtitle: string;
+  /** La phrase « À retenir », calculée à partir des données. */
+  takeaway?: ReactNode;
+  /** Les mêmes données en tableau : sans survol, sans couleur, lisible par un lecteur d'écran. */
+  dataTable: ReactNode;
+  children: ReactNode;
+}
+
+/**
+ * Carte d'un graphique (docs/02 §6) : titre, unité et période, le graphique, la ligne « À retenir »
+ * et ses données en tableau, dépliées à la demande.
+ */
+export function ChartCard({ title, subtitle, takeaway, dataTable, children }: ChartCardProps) {
+  return (
+    <Card title={title} description={subtitle} headingLevel={3}>
+      <div className="flex flex-col gap-3">
+        {children}
+        {takeaway !== undefined && <TakeawayLine>{takeaway}</TakeawayLine>}
+        <details className="text-sm">
+          <summary className="cursor-pointer text-text-muted hover:text-text">
+            Voir les données
+          </summary>
+          <div className="mt-3">{dataTable}</div>
+        </details>
+      </div>
+    </Card>
+  );
+}

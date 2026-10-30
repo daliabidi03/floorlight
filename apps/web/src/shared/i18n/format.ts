@@ -49,7 +49,7 @@ export function formatMoney(value: Numeric, currency: CurrencyCode, fractionDigi
   }).format(toNumber(value));
 }
 
-/** 0.024 → « +2,4 % » ; -0.031 → « −3,1 % » ; 0 → « 0,0 % ». Le signe est toujours affiché. */
+/** 0.024 → « +2,4 % » ; -0.031 → « -3,1 % » ; 0 → « 0,0 % ». Le signe est toujours affiché. */
 export function formatPercent(ratio: Numeric, fractionDigits = 1): string {
   return new Intl.NumberFormat(LOCALE, {
     style: "percent",

@@ -1,6 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { SupervisionResponse } from "@/shared/lib/api/generated/core-api";
 import { jsonResponse, renderWithQueryClient } from "@/test/render";
 
 import { SupervisionPage } from "./SupervisionPage";
@@ -11,6 +12,76 @@ const UP = (service: string) => ({
   version: "0.1.0",
   checks: { database: "UP" },
 });
+
+const SUPERVISION: SupervisionResponse = {
+  metrics: {
+    isAvailable: true,
+    services: [
+      {
+        job: "core-api",
+        isUp: true,
+        availability24h: 0.9993,
+        requestsPerSecond: 12.5,
+        errorRatio: null,
+        p95LatencyMilliseconds: 42,
+      },
+      {
+        job: "risk-lab",
+        isUp: false,
+        availability24h: 0.5,
+        requestsPerSecond: null,
+        errorRatio: null,
+        p95LatencyMilliseconds: null,
+      },
+    ],
+    apiP95LatencyMilliseconds: 85,
+    apiLatencyTargetMilliseconds: 300,
+  },
+  sources: [
+    {
+      code: "PRICE_FEED",
+      name: "Fil des prix",
+      state: "OK",
+      lastSuccessAt: "2026-10-30T21:00:00Z",
+      detail: null,
+    },
+    {
+      code: "YAHOO_FINANCE",
+      name: "Yahoo Finance",
+      state: "DEGRADED",
+      lastSuccessAt: null,
+      detail: "Prix simulés à sa place : quota atteint.",
+    },
+    {
+      code: "NEWS_FEED",
+      name: "Actualités",
+      state: "SILENT",
+      lastSuccessAt: null,
+      detail: "La collecte des actualités ne donne plus signe de vie.",
+    },
+  ],
+  database: {
+    sizeBytes: 524288000,
+    isQueryTrackingAvailable: true,
+    slowQueries: [
+      {
+        role: "market_app",
+        calls: 1868,
+        meanMilliseconds: 1.13,
+        maxMilliseconds: 12.6,
+        totalMilliseconds: 2119,
+        query: "SELECT wanted.symbol, latest.open_time FROM unnest($1)",
+      },
+    ],
+    defaultPartitionRows: [
+      { partition: "core.executions_default", rows: 0 },
+      { partition: "core.audit_logs_default", rows: 0 },
+    ],
+  },
+  checkedAt: "2026-10-30T21:05:12Z",
+};
+
+let supervision: SupervisionResponse = SUPERVISION;
 
 function cardOf(service: string): HTMLElement {
   return screen.getByRole("article", { name: service });
@@ -32,6 +103,8 @@ describe("Supervision (ADM-12)", () => {
                 checks: { database: "DOWN" },
               }),
             );
+          case "/api/v1/admin/supervision":
+            return Promise.resolve(jsonResponse(200, supervision));
           case "/api/v1/ai/health":
             return Promise.reject(new TypeError("Failed to fetch"));
           default:
@@ -43,6 +116,7 @@ describe("Supervision (ADM-12)", () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+    supervision = SUPERVISION;
   });
 
   it("montre un service en ligne, avec sa base et sa version", async () => {
@@ -77,6 +151,71 @@ describe("Supervision (ADM-12)", () => {
       await screen.findByText(
         /1 service\(s\) sur 4 répondent ; à vérifier : market-engine, ai-service, risk-lab/,
       ),
+    ).toBeInTheDocument();
+  });
+
+  it("donne la disponibilité, les erreurs et la latence de chaque service, face à l'objectif", async () => {
+    renderWithQueryClient(<SupervisionPage />);
+
+    expect(
+      await screen.findByText(/API au gateway : 95e centile à 85 ms, objectif sous 300 ms/),
+    ).toHaveTextContent("tenu");
+    const table = screen.getByRole("table", { name: "Mesures de chaque service" });
+    const coreApi = within(table).getByText("core-api").closest("tr");
+    expect(coreApi).toHaveTextContent(/99,93\s%/);
+    expect(coreApi).toHaveTextContent("42 ms");
+    expect(within(table).getByText("risk-lab").closest("tr")).toHaveTextContent("hors ligne");
+  });
+
+  it("dit l'état de chaque source par un mot, pas seulement par une couleur", async () => {
+    renderWithQueryClient(<SupervisionPage />);
+
+    const sources = await screen.findByRole("region", {
+      name: "Les sources de données répondent-elles ?",
+    });
+    expect(within(sources).getByText("Yahoo Finance").closest("li")).toHaveTextContent("Dégradée");
+    expect(
+      within(sources).getByText("Prix simulés à sa place : quota atteint."),
+    ).toBeInTheDocument();
+    expect(within(sources).getByText("Actualités").closest("li")).toHaveTextContent("Muette");
+    expect(within(sources).getByText("Fil des prix").closest("li")).toHaveTextContent("Répond");
+  });
+
+  it("montre les requêtes les plus coûteuses et signale une ligne hors de sa partition", async () => {
+    supervision = {
+      ...SUPERVISION,
+      database: {
+        ...SUPERVISION.database,
+        defaultPartitionRows: [{ partition: "core.audit_logs_default", rows: 3 }],
+      },
+    };
+    renderWithQueryClient(<SupervisionPage />);
+
+    const database = await screen.findByRole("region", { name: "La base de données tient-elle ?" });
+    expect(database).toHaveTextContent(/500,0\sMo/);
+    expect(
+      screen.getByRole("table", { name: "Requêtes qui ont pris le plus de temps" }),
+    ).toHaveTextContent("market_app");
+    expect(
+      within(database).getByText("Des lignes attendent leur partition mensuelle"),
+    ).toBeInTheDocument();
+  });
+
+  it("dit quand Prometheus ne répond pas, sans cacher le reste", async () => {
+    supervision = {
+      ...SUPERVISION,
+      metrics: {
+        isAvailable: false,
+        services: [],
+        apiP95LatencyMilliseconds: null,
+        apiLatencyTargetMilliseconds: 300,
+      },
+    };
+    renderWithQueryClient(<SupervisionPage />);
+
+    expect(await screen.findByText("Prometheus ne répond pas")).toBeInTheDocument();
+    expect(
+      screen.getByRole("region", { name: "Les sources de données répondent-elles ?" }),
     ).toBeInTheDocument();
   });
 });

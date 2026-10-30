@@ -184,6 +184,7 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
           { name: "utilisateurs", path: "/admin/users" },
           { name: "données de marché", path: "/admin/market-data" },
           { name: "paramètres de simulation", path: "/admin/simulation-settings" },
+          { name: "statistiques", path: "/admin/statistics" },
           { name: "supervision", path: "/admin/supervision" },
           { name: "journal d'audit", path: "/admin/audit-log" },
         ],

@@ -9,6 +9,7 @@ import {
   type ServiceHealthView,
   useServicesHealth,
 } from "../hooks/useServicesHealth";
+import { PlatformSupervisionPanel } from "./PlatformSupervisionPanel";
 import { ServiceStatusCard } from "./ServiceStatusCard";
 
 const MILLISECONDS_PER_SECOND = 1000;
@@ -28,7 +29,10 @@ function summarize(services: ServiceHealthView[]): string {
   return `${upCount} service(s) sur ${services.length} répondent ; à vérifier : ${failing}.`;
 }
 
-/** Supervision (ADM-12, première version) : les services répondent-ils à travers le gateway ? */
+/**
+ * Supervision (ADM-12, NFR-05) : chaque service répond-il à travers le gateway, puis ses mesures
+ * (disponibilité, erreurs, latence), les sources de données et la base.
+ */
 export function SupervisionPage() {
   const { services, refreshAll } = useServicesHealth();
   return (
@@ -66,10 +70,7 @@ export function SupervisionPage() {
         ))}
       </ul>
 
-      <p className="text-xs text-text-muted">
-        Latences, erreurs et historique : tableau de bord Grafana « Floorlight — Santé de la
-        plateforme » (http://localhost:3000). L'écran complet de supervision arrive en Phase 10.
-      </p>
+      <PlatformSupervisionPanel />
     </div>
   );
 }

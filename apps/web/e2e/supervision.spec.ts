@@ -1,6 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-import { ADMIN_ACCOUNT, isAgainstRunningStack, openAdminSession } from "./session";
+import { analyzeAccessibility } from "./accessibility";
+import {
+  ADMIN_ACCOUNT,
+  collectConsoleProblems,
+  isAgainstRunningStack,
+  openAdminSession,
+} from "./session";
 
 const SERVICES = ["core-api", "market-engine", "ai-service", "risk-lab"];
 
@@ -62,6 +68,39 @@ test.describe("Supervision sur la plateforme démarrée (task up)", ADMIN_ACCOUN
       path: testInfo.outputPath("supervision-plateforme.png"),
       fullPage: true,
     });
+  });
+
+  test("mesures des services, sources de données et base, lues en direct (ADM-12)", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await openAdminSession(page);
+    await page.goto("/admin/supervision");
+
+    // Prometheus relève chaque service toutes les 15 s : la plateforme tourne depuis bien plus
+    const metrics = page.getByRole("region", { name: "Disponibilité, erreurs et latence" });
+    await expect(metrics.getByRole("table", { name: "Mesures de chaque service" })).toContainText(
+      "core-api",
+    );
+    await expect(metrics).toContainText(/API au gateway : 95e centile/);
+    const sources = page.getByRole("region", { name: "Les sources de données répondent-elles ?" });
+    await expect(sources.getByRole("listitem").filter({ hasText: "Fil des prix" })).toContainText(
+      "Répond",
+    );
+    // Le suivi des requêtes et ses droits (02-suivi-des-requetes.sql) sont en place pour core-api
+    const database = page.getByRole("region", { name: "La base de données tient-elle ?" });
+    await expect(
+      page.getByRole("table", { name: "Requêtes qui ont pris le plus de temps" }),
+    ).toBeVisible();
+    await expect(database).toContainText(
+      "Chaque exécution et chaque entrée du journal est dans la partition de son mois.",
+    );
+    const accessibility = await analyzeAccessibility(page);
+    expect(accessibility.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
+      [],
+    );
+    await page.screenshot({ path: testInfo.outputPath("supervision-mesures.png"), fullPage: true });
+    expect(consoleProblems).toEqual([]);
   });
 
   test("la page À propos lit la version dans core-api", async ({ page }) => {
