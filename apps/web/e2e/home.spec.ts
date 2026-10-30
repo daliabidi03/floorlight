@@ -114,6 +114,9 @@ test.describe("page d'accueil signature", () => {
     await quantity.focus();
     await page.keyboard.press("End");
     await expect(quantity).toHaveAttribute("aria-valuetext", "1000 actions");
+    // Le bouton attend la trajectoire du prix, lue à l'approche du chapitre : désactivé jusque-là,
+    // il ne peut pas prendre le focus
+    await expect(page.getByRole("button", { name: "Passer l'ordre" })).toBeEnabled();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Passer l'ordre" })).toBeFocused();
   });
