@@ -431,6 +431,29 @@ Chaque client de démonstration appelle l'API HTTP de ce processus avec son jeto
 
 Sur la plateforme, `at` et `asOf` sont absents (port `ReplayedInstant` vide).
 
+### Console d'administration : statistiques et supervision (étape E3, ADR-019)
+
+```mermaid
+flowchart LR
+    web["Interface\nStatistiques · Supervision"] -->|toutes les 10 à 15 s| gw[gateway]
+    gw --> admin["core-api, module admin"]
+    admin -->|API publiques| mods["identité · portefeuilles\ntrading · risque · marché"]
+    admin -->|jours clos + suite à la demande| sql[("vues matérialisées\net fonctions par jour (core)")]
+    admin -->|PromQL, réseau interne| prom[Prometheus]
+    admin -->|market:status · news:status| redis[(Redis)]
+    admin -->|pg_stat_statements| pg[(PostgreSQL)]
+```
+
+- **Clients et performances (ADM-09)** : comptes, portefeuilles au cours du moment, ordres des 30 derniers jours et alertes ouvertes, lus par les API publiques des modules. Rendement F-ADM-01, en dollars au taux du moment.
+- **Statistiques (ADM-11)** :
+  - une fonction SQL par mesure ;
+  - les jours clos dans des vues matérialisées, rafraîchies sans bloquer les lectures, au démarrage et chaque nuit ;
+  - la suite calculée à la demande, à partir de la limite gardée dans `statistics_refreshes`.
+- **Supervision (ADM-12)** :
+  - mesures de Prometheus ;
+  - état publié par les processus de market-engine ;
+  - taille de la base, partitions par défaut et requêtes les plus coûteuses.
+
 ---
 
 ## 8. Sécurité de bout en bout (Phase 2, détail : ADR-005)

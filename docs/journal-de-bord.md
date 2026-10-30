@@ -5,6 +5,63 @@
 
 ---
 
+## 31/10/2026 — Étape E3 : console d'administration (ADM-09, ADM-11, ADM-12 ; ADR-019)
+
+### Fait
+
+- **Statistiques › Clients et performances (ADM-09)** : chaque client avec la valeur et le rendement de tous ses portefeuilles en dollars, au taux du moment (F-ADM-01). La liste se trie, se filtre (vrais clients, démonstration, tous) et se cherche ; une fenêtre montre les portefeuilles d'un client. 77 ms de médiane pour 1 240 clients.
+- **Statistiques › Vue d'ensemble (ADM-11)** :
+  - quatre nombres : clients actifs aujourd'hui, sur 7 et sur 30 jours, ordres de la période ;
+  - ordres et clients actifs par jour ;
+  - répartition des rendements ;
+  - instruments les plus traités ;
+  - usage des modules ;
+  - alertes de risque ;
+  - montants échangés devise par devise.
+  - Les jours clos sont dans des vues matérialisées rafraîchies sans bloquer, la suite est calculée à la demande, sur un même instantané. 96 ms de médiane.
+- **Supervision (ADM-12)** : en plus de l'état de chaque service et de sa base :
+  - disponibilité sur 24 h, débit, erreurs 5xx et latence p95 de chaque service, et de l'API face à NFR-01 (Prometheus) ;
+  - état du fil des prix, de chaque fournisseur et des actualités ;
+  - taille de la base, partitions par défaut, requêtes les plus coûteuses.
+- **Temps réel** : écrans recalculés toutes les 10 à 15 s, sans saut.
+- **Graphiques** : composants SVG (`ColumnChart`, `HorizontalBars`, `ChartCard`) :
+  - une seule teinte, vérifiée au validateur de palettes dans les deux thèmes ;
+  - infobulle au survol et au clavier ;
+  - données en tableau ;
+  - aucun débordement à 390 px.
+  - Vérifiés à l'écran, en thèmes clair et sombre, au bureau et sur téléphone, console propre.
+
+### Problèmes trouvés et corrigés
+
+- **core-api ne démarrait plus sur la plateforme réelle** : le rafraîchissement concurrent des vues demande une table temporaire, droit que `01-schemas-and-roles.sh` retire à tous. Les tests ne le voyaient pas : ils se connectent en superutilisateur.
+  - Le droit est donné à `core_app` seul (`02-suivi-des-requetes.sql`, rejoué par `task up`).
+  - Un échec de rafraîchissement n'arrête plus core-api.
+  - Le parcours réel vérifie la limite des jours clos.
+- **103 clients de démonstration « actifs » un jour sans rejeu** : les actions que la plateforme fait au nom d'un client (protection déclenchée, ordre en attente exécuté) étaient comptées comme les siennes. Ne comptent plus que les actions faites par une personne (V35) : 6 clients ce jour-là, ceux du parcours réel.
+- **Erreurs 5xx « — »** pour les services qui n'en ont jamais eu : elles valent désormais 0 % ; « — » ne veut plus dire que « aucune requête ».
+- **Nom lu d'un bouton** : « Voirles portefeuilles… », l'espace d'un texte caché étant perdu. Le bouton porte désormais un `aria-label`.
+- **Commentaire de `formatPercent`** : il annonçait un signe moins typographique ; l'affichage met un tiret, comme le test le vérifie.
+
+### À décider par l'utilisateur
+
+- **Pas sombres des couleurs de graphiques** (docs/02) : en thème sombre, trois couleurs Okabe-Ito et la paire gain / perte sortent de la bande de luminosité recommandée (ADR-019 D7). Je propose des pas sombres propres à chaque thème ; les nouveaux écrans ne s'en servent pas.
+- **Clé locale affichée par erreur** : une commande a montré les 17 derniers caractères d'une clé de sécurité de développement de `.env`. Elle est restée dans cette session, n'est allée vers aucun service ; la régénérer en local est possible (`task env`).
+
+### Prochaine étape
+
+F : étape 4 (jeux de données IA), puis étape 5 (EXT-10 à EXT-13 et trois idées), puis la Phase 5, jusqu'au rituel de fin de Phase 5.
+
+### Problèmes ouverts
+
+- ADM-11 reste 🟨 : les concours entreront dans les statistiques avec l'Arène (Phase 6).
+- Sur Supabase (Phase 2B), le droit `pg_read_all_stats` est peut-être refusé : l'écran dirait alors « suivi des requêtes indisponible ».
+- **Marge de latence de la route du risque** sous la charge locale de démonstration.
+  - Une fois, juste après la reconstruction de toutes les images, `GET /portfolios/{id}/risk` a mis 321 ms au 95e centile, au-dessus du budget de 300 ms. Le parcours relancé à chaud passe à 140 ms.
+  - La veille du risque sur 855 portefeuilles appelle market-engine environ 14 fois par seconde.
+  - À étudier : ne recontrôler que les portefeuilles dont un cours a bougé, et espacer la veille hors séance.
+
+---
+
 ## 30/10/2026 — Étape E2 : base de données (suivi des requêtes, partitions, index ; ADR-018)
 
 ### Fait

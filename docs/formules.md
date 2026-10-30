@@ -115,6 +115,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-RSK-11 | Feu de risque d'un ordre : parts avant et après, limites à deux seuils (avertissement, blocage), score 0-100 | RSK-01, RSK-03 | `core-api risk/domain/Composition.java#after`, `PreTradeEvaluation.java#evaluate`, `LimitLevels.java`, `LimitUsage.java` | `LimitLevelsTest`, `PreTradeEvaluationTest`, `RiskLimitsApiIntegrationTest` | ✅ |
 | F-RSK-12 | Score de diversification : positions, classes d'actifs, corrélations | RSK-03 | `market-engine domain/diversification.py` ; conseils `core-api risk/domain/DiversificationAdvice.java` | `test_diversification.py`, `DiversificationAdviceTest`, `test_risk_integration.py` | ✅ |
 | F-RSK-13 | VaR paramétrique d'une position et feu de risque de la démonstration publique | RSK-01, RSK-02 | `core-api risk/domain/RiskPreview.java` (feu : F-RSK-11) | `RiskPreviewTest`, `RiskPreviewApiIntegrationTest` | ✅ |
+| F-ADM-01 | Performance d'un client, tous portefeuilles en dollars | ADM-09 | `core-api admin/domain/ClientPerformance.java#of`, `ClientPortfolio#returnRatio` | `ClientPerformanceTest`, `ClientPerformanceApiIntegrationTest` | ✅ |
 
 ---
 
@@ -907,6 +908,25 @@ Indicateurs d'un portefeuille tel qu'il est aujourd'hui, calculés par market-en
 - **Exemple calculé à la main :** portefeuille 10 000 le 19/10 ; S&P 500 à 5 000 le 19 et 5 100 le 22 : le 23, 10 000 × 5 100 / 5 000 = **10 200**.
 - **Implémentation :** `market-engine app/domain/portfolio_performance.py` (`rebased`).
 - **Test :** `test_portfolio_performance.py` ; `test_risk_integration.py::TestPerformance`.
+
+## Administration (F-ADM)
+
+### F-ADM-01 — Performance d'un client, tous portefeuilles en dollars
+
+- **Exigences :** ADM-09.
+- **Définition :** pour un client qui détient les portefeuilles $i$, de valeur $V_i$ et de capital initial $K_i$ dans leur devise de référence (F-TRD-02), avec $r_i$ le taux du moment de cette devise vers le dollar (F-TRD-01) :
+
+  $$ V = \sum_i V_i \, r_i, \qquad K = \sum_i K_i \, r_i, \qquad G = V - K, \qquad g = \frac{G}{K} $$
+
+  $V$, $K$ et $G$ sont arrondis au cent (`HALF_EVEN`), et $g$ (un `simpleReturn`) à 4 décimales. Le rendement d'un portefeuille seul est $g_i = (V_i - K_i) / K_i$.
+- **Hypothèses et limites :**
+  - valeur et capital sont convertis au **même** taux, celui du moment : le rendement compare des portefeuilles de devises différentes sans y mêler la variation des changes depuis l'ouverture ;
+  - un portefeuille dont la devise n'a pas encore de taux vers le dollar est laissé de côté, et la valeur est dite « estimée » ;
+  - sans portefeuille ($K = 0$), pas de rendement.
+- **Source :** CFA Institute, *Global Investment Performance Standards* (GIPS), 2020 — rendement simple d'un ensemble de portefeuilles sans flux externe, pondéré par le capital.
+- **Exemple calculé à la main :** portefeuille en USD, $K_1 = 10\,000$, $V_1 = 11\,000$ ; portefeuille en TND, $K_2 = 100\,000$, $V_2 = 95\,000$, à $r_2 = 0{,}32$ USD : $K = 10\,000 + 32\,000 = $ **42 000,00 USD**, $V = 11\,000 + 30\,400 = $ **41 400,00 USD**, $G = $ **−600,00 USD**, $g = -600 / 42\,000 = -0{,}0142857\ldots \to$ **−1,43 %**. Le portefeuille en dinars seul : $g_2 = -5\,000 / 100\,000 = $ **−5,00 %**.
+- **Implémentation :** `core-api admin/domain/ClientPerformance.java#of`, `ClientPortfolio.java#returnRatio` ; interface `features/admin/components/ClientPerformancePanel.tsx`
+- **Test :** `ClientPerformanceTest` (exemple ci-dessus, devise sans taux, client sans portefeuille) ; `ClientPerformanceApiIntegrationTest` (10 Apple achetées à 100 USD, Apple à 150 USD : **+5,00 %**)
 
 ## Stratégies et backtesting (F-STR)
 

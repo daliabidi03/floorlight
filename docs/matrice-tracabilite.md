@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 42 |
+| ✅ fait et testé | 45 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 9 |
-| ⬜ à faire | 99 |
+| ⬜ à faire | 97 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -203,10 +203,10 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **ADM-06** | Les paramètres des simulations | P3 · P10 | market-engine · core-api `audit` | Admin › Paramètres de simulation · `GET`/`PUT /api/v1/market/engine-settings` · `GET /api/v1/market/model-parameters` · `PUT …/instruments/{symbol}`, `…/curves/{currency}` | mode des données (Simulé, Rejeu historique, Réel différé avec l'état du fournisseur), date de départ et vitesse du rejeu, conflit 409, **paramètres des modèles** (dérives, volatilités, sauts, retour à la moyenne, courbes des taux : `test_model_parameters.py`, `test_engine_settings.py`, `test_model_parameters_integration.py`, `model-parameters.test.ts`, parcours réel « règle la volatilité de Coca-Cola ») ; création et archivage avec l'instrument (ADM-02), changement suivi par le fil dans la seconde, audité (`SimulationSettingsPage.test.tsx`, `test_engine_settings_integration.py`, `InternalAuditIntegrationTest`, parcours réel `e2e/simulation-settings.spec.ts`) · coûts du modèle d'exécution par classe d'actifs, réglés, versionnés et audités (`GET`/`PUT /api/v1/market/execution-parameters`, ADR-012 D10, `test_executions_integration.py::TestParameters`, `SimulationSettingsPage.test.tsx`) | ✅ |
 | **ADM-07** | Les modèles d'IA utilisés par la plateforme | P7 · P10 | ai-service · risk-lab · MLflow | Admin › Modèles IA | — | ⬜ |
 | **ADM-08** | Les résultats des simulations | P10 | market-engine · ai-service · risk-lab | Admin › Résultats | — | ⬜ |
-| **ADM-09** | Les utilisateurs et leurs performances | P10 | core-api `admin` | Admin › Utilisateurs & rôles (performances) | — | ⬜ |
+| **ADM-09** | Les utilisateurs et leurs performances | P10 · étape E3 | core-api `admin` (API publiques `ClientAccounts`, `PortfolioValues`, `OrderActivity`, `OpenRiskAlerts`) | Admin › Statistiques › Clients et performances · `GET /api/v1/admin/client-performances` · `GET /api/v1/admin/client-performances/{clientId}` | performance F-ADM-01 (tous portefeuilles en USD au taux du moment) : `ClientPerformanceTest`, `ClientPerformancesTest`, `ClientPerformanceApiIntegrationTest` ; écran : `StatisticsPage.test.tsx` ; parcours réel `statistics.spec.ts` (ADR-019 D2) | ✅ |
 | **ADM-10** | Les différents scénarios de marché | P6 · P10 | market-engine · core-api `learning` | Admin › Scénarios de marché | — | ⬜ |
-| **ADM-11** | Consulter les statistiques globales de la plateforme | P10 | core-api `admin` | Admin › Statistiques | — | ⬜ |
-| **ADM-12** | Superviser le fonctionnement de la plateforme | P10 | Prometheus · Grafana · core-api `admin` | Admin › Supervision | écran `/admin/supervision` · `SupervisionPage.test.tsx` · `e2e/supervision.spec.ts` · captures de panne (base, service) · écran complet en P10 | 🟨 |
+| **ADM-11** | Consulter les statistiques globales de la plateforme | P10 · étape E3 | core-api `admin` · vues matérialisées et fonctions par jour (V34, V35) | Admin › Statistiques › Vue d'ensemble · `GET /api/v1/admin/statistics?days&population` | clients actifs, ordres et volumes par jour, instruments les plus traités, répartition des rendements, alertes, usage des modules, démonstration à part ; jours clos rafraîchis sans bloquer, la suite à la demande (ADR-019 D3) : `StatisticsApiIntegrationTest`, `PlatformModuleTest`, `PerformanceDistributionTest`, `DayActivitiesTest`, `CurrencyVolumeTest`, `DailyStatisticsRefreshTest`, `statistics-text.test.ts`, `StatisticsPage.test.tsx`, parcours réels `statistics.spec.ts`, `screens.spec.ts` · **reste : les concours (Arène, Phase 6)** | 🟨 |
+| **ADM-12** | Superviser le fonctionnement de la plateforme | P1 · étape E3 | Prometheus · Grafana · core-api `admin` | Admin › Supervision · `GET /api/v1/admin/supervision` | état de chaque service et de sa base ; disponibilité 24 h, débit, erreurs 5xx, latence p95 par service et de l'API face à NFR-01 (Prometheus) ; sources de données (fil des prix, fournisseurs, actualités) ; base : taille, partitions par défaut, requêtes les plus coûteuses (ADR-019 D4) : `DataSourcesHealthTest`, `PrometheusPlatformMetricsTest`, `SupervisionApiIntegrationTest`, `SupervisionPage.test.tsx`, parcours réel `supervision.spec.ts` ; historique : Grafana | ✅ |
 
 ### 11. Benchmark des simulateurs existants
 
