@@ -66,6 +66,7 @@ class DashboardApiIntegrationTest {
         assertThat(codes(body.get("widgets")))
                 .containsExactly(
                         "MARKETS_PLANET",
+                        "NEWS",
                         "PERFORMANCE",
                         "ALLOCATION",
                         "RISK_SUMMARY",
@@ -77,7 +78,7 @@ class DashboardApiIntegrationTest {
         assertThat(codes(body.get("available")))
                 .doesNotContain("SERVICES_HEALTH")
                 .contains("MACRO_INDICATORS");
-        assertThat(body.get("widgets").get(1).get("label").asString()).isEqualTo("Performance");
+        assertThat(body.get("widgets").get(1).get("label").asString()).isEqualTo("Marchés en direct");
     }
 
     @Test

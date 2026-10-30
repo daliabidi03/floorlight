@@ -287,9 +287,13 @@ const INTERFACE_PERFORMANCE = {
   hasSyntheticHistory: false,
 };
 
-/** Tableau de bord (UI-02, ADR-013 D6) : la disposition par défaut d'un trader, planète en tête. */
+/**
+ * Tableau de bord (UI-02, ADR-013 D6) : la disposition par défaut d'un trader, planète en tête,
+ * marchés en direct ensuite.
+ */
 const TRADER_WIDGETS = [
   { code: "MARKETS_PLANET", label: "La planète des marchés" },
+  { code: "NEWS", label: "Marchés en direct" },
   { code: "PERFORMANCE", label: "Performance" },
   { code: "ALLOCATION", label: "Répartition" },
   { code: "RISK_SUMMARY", label: "Risque du portefeuille" },
@@ -301,11 +305,7 @@ const TRADER_WIDGETS = [
 const INTERFACE_DASHBOARD = {
   widgets: TRADER_WIDGETS,
   isDefault: true,
-  available: [
-    ...TRADER_WIDGETS,
-    { code: "PORTFOLIO_SUMMARY", label: "Mon portefeuille" },
-    { code: "NEWS", label: "Actualités" },
-  ],
+  available: [...TRADER_WIDGETS, { code: "PORTFOLIO_SUMMARY", label: "Mon portefeuille" }],
 };
 
 /** Feu du portefeuille tel qu'il est (RSK-01, ADR-013 D7) : AAPL au-delà du blocage. */

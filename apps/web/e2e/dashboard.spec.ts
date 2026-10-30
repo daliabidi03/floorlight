@@ -11,6 +11,7 @@ import {
 } from "./session";
 
 const PLANET = "Où les marchés sont-ils ouverts en ce moment ?";
+const MARKETS = "Que se passe-t-il sur les marchés ?";
 const PERFORMANCE = "Mon portefeuille fait-il mieux que son indice ?";
 const ALLOCATION = "Où est placé mon argent ?";
 const RISK = "Quel risque est-ce que je prends ?";
@@ -20,6 +21,7 @@ const POSITION_NEWS = "Que dit l'actualité de mes positions ?";
 const TRANSACTIONS = "Qu'ai-je fait dernièrement ?";
 const TRADER_DEFAULT = [
   PLANET,
+  MARKETS,
   PERFORMANCE,
   ALLOCATION,
   RISK,
@@ -81,9 +83,18 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     await page.getByRole("button", { name: "Personnaliser" }).click();
     await page.getByRole("button", { name: "Retirer « Actualités de mes positions »" }).click();
     await page.getByRole("button", { name: "Monter « Alertes de risque »" }).click();
-    const afterKeyboard = [PLANET, PERFORMANCE, ALLOCATION, RISK, ALERTS, POSITIONS, TRANSACTIONS];
+    const afterKeyboard = [
+      PLANET,
+      MARKETS,
+      PERFORMANCE,
+      ALLOCATION,
+      RISK,
+      ALERTS,
+      POSITIONS,
+      TRANSACTIONS,
+    ];
     await expect.poll(() => widgetTitles(page)).toEqual(afterKeyboard);
-    // À la souris : glisser la performance sur la planète. Le glisser émulé par Playwright ne fait
+    // À la souris : glisser les marchés en direct sur la planète. Le glisser émulé par Playwright ne fait
     // pas défiler la page pendant le geste : écran assez haut pour les deux.
     await page.setViewportSize({ width: 1280, height: 2400 });
     await page.evaluate(() => {
@@ -94,7 +105,16 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
       .nth(1)
       .locator("[data-drag-handle]")
       .dragTo(frames.nth(0), { targetPosition: { x: 40, y: 30 } });
-    const afterDrag = [PERFORMANCE, PLANET, ALLOCATION, RISK, ALERTS, POSITIONS, TRANSACTIONS];
+    const afterDrag = [
+      MARKETS,
+      PLANET,
+      PERFORMANCE,
+      ALLOCATION,
+      RISK,
+      ALERTS,
+      POSITIONS,
+      TRANSACTIONS,
+    ];
     await expect.poll(() => widgetTitles(page)).toEqual(afterDrag);
     await expectNoAccessibilityViolation(page);
     await page.screenshot({

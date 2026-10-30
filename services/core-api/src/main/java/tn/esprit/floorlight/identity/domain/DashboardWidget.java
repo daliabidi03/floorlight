@@ -15,7 +15,7 @@ public enum DashboardWidget {
     RISK_ALERTS("Alertes de risque", "portfolio:manage"),
     POSITION_NEWS("Actualités de mes positions", "portfolio:manage"),
     RECENT_TRANSACTIONS("Dernières transactions", "portfolio:manage"),
-    NEWS("Actualités", "market:read"),
+    NEWS("Marchés en direct", "market:read"),
     MACRO_INDICATORS("Indicateurs macroéconomiques", "market:read"),
     SERVICES_HEALTH("État des services", "supervision:read");
 

@@ -21,7 +21,7 @@ describe("Disposition du tableau de bord (UI-02)", () => {
 
   it("ne propose que les widgets permis qui ne sont pas affichés", () => {
     const available = [
-      { code: "NEWS" as const, label: "Actualités" },
+      { code: "NEWS" as const, label: "Marchés en direct" },
       { code: "PERFORMANCE" as const, label: "Performance" },
     ];
     expect(addableWidgets(available, ["NEWS"])).toEqual([

@@ -7,8 +7,10 @@ import java.util.Map;
 /**
  * Disposition par défaut du tableau de bord, selon le rôle (UI-02, ADR-012 D20). Un utilisateur qui a
  * plusieurs rôles reçoit celle de son rôle le plus large : administrateur, formateur, analyste, trader.
- * « La planète des marchés » est en tête pour tous (EXT-11) ; la valeur du portefeuille est dans
- * l'en-tête de l'écran, le résumé « Mon portefeuille » reste à ajouter (ADR-013 D6).
+ * « La planète des marchés » est en tête pour tous (EXT-11). « Marchés en direct » la suit pour un
+ * trader : places, plus fortes variations et derniers titres, la carte qui lui sert le plus. La
+ * valeur du portefeuille est dans l'en-tête de l'écran, le résumé « Mon portefeuille » reste à
+ * ajouter (ADR-013 D6).
  */
 public final class DashboardDefaults {
 
@@ -18,6 +20,7 @@ public final class DashboardDefaults {
             Role.TRADER,
             List.of(
                     DashboardWidget.MARKETS_PLANET,
+                    DashboardWidget.NEWS,
                     DashboardWidget.PERFORMANCE,
                     DashboardWidget.ALLOCATION,
                     DashboardWidget.RISK_SUMMARY,
