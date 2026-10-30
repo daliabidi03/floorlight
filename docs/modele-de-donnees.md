@@ -21,6 +21,7 @@
 | Énumérations | `text` + contrainte `CHECK` (lisible, simple à migrer). Valeurs en anglais majuscule (`BUY`, `PENDING`). |
 | Archivage | colonne `status` (`ACTIVE`, `ARCHIVED`) plutôt que suppression, pour les écrans d'administration. |
 | Historique non modifiable | `core.transactions`, `core.executions` et `core.audit_logs` sont en **ajout seul** : un trigger refuse `UPDATE` et `DELETE` (SEC-04, SEC-07). |
+| Partitions par période (ADR-018) | `core.executions` (`executed_at`) et `core.audit_logs` (`occurred_at`) : une partition par mois depuis janvier 2026, une d'archive avant, une par défaut qui doit rester vide. `market.candles` (`open_time`) : une avant 2007, une par année de 2007 à 2025, une par mois depuis 2026, une par défaut. Mois en UTC, créés trois mois d'avance (`extend_monthly_partitions`). Clés primaires : la clé de partitionnement y entre (`(id, executed_at)`, `(id, occurred_at)`) ; l'unicité de `executions.id` et de `audit_logs.hash` est gardée par un déclencheur à l'insertion. |
 | Données personnelles | minimales (SEC-05) : e-mail chiffré + empreinte HMAC pour la recherche, pseudonyme d'affichage. Aucune donnée personnelle dans les services Python. |
 | Badges de données | toute table de données de marché ou bancaires porte `is_synthetic` ou `data_badge` pour l'affichage « Simulé » / « Synthétique » (règle d'or 6). |
 

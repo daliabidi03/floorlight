@@ -5,6 +5,41 @@
 
 ---
 
+## 30/10/2026 — Étape E2 : base de données (suivi des requêtes, partitions, index ; ADR-018)
+
+### Fait
+
+- **Étape E1 terminée** : commits `200b61e` à `1f80b91`.
+- **Suivi des requêtes lentes** : `pg_stat_statements` chargé au démarrage de PostgreSQL, dans le schéma `extensions` comme chez Supabase. Il s'active à la création du volume, puis à chaque `task up`, et se lit avec `task db:slow-queries`.
+  - Mesure : aucune requête au-delà de 1,2 ms en moyenne, hors le classement macroéconomique (5,2 ms) et la vérification complète de la chaîne d'audit (50 ms).
+- **Partitions** :
+  - exécutions et journal d'audit : par mois (V32) ;
+  - bougies : par année jusqu'en 2025, puis par mois (0028).
+  - Elles sont créées trois mois d'avance : par core-api au démarrage puis chaque nuit, par le fil des prix chaque heure.
+  - **Choix mesuré** :
+    - avec un mois par partition depuis 2007 (242 partitions), la lecture des clôtures du risque passait de 15 à 546 ms ;
+    - avec des années puis des mois (33 partitions), 15 ms.
+- **Garanties conservées** :
+  - ajout seul sur chaque partition (y compris `TRUNCATE`) ;
+  - unicité de l'identifiant d'exécution et du hash du journal dans toutes les partitions (déclencheurs) ;
+  - chaîne d'audit intacte.
+  - Base locale migrée et vérifiée : empreintes MD5 identiques avant et après (5 286 exécutions, 23 184 entrées, 1 585 308 bougies d'historique), chaîne vérifiée sur 23 236 lignes, partitions par défaut vides.
+- **Index** : la méthode et le constat sont dans l'ADR-018 D5. Un seul ajout : `protections (opening_order_id)` (V33).
+- **Vues matérialisées** : principe décidé (ADR-018 D6), construites à l'étape E3 avec leurs écrans.
+
+### À décider par l'utilisateur
+
+- **Rétention (ADR-018 D7)** : deux tables techniques croissent sans limite. Rien n'est supprimé sans accord.
+  - `core.event_publication` : événements internes déjà traités. Proposition : les effacer après 7 jours.
+  - `core.refresh_tokens` : jetons expirés. Proposition : les effacer 30 jours après expiration, avec un index sur `successor_id`.
+- **Bougies par année avant 2026** au lieu d'un mois par partition : la demande disait « partitionnement mensuel ». Le mois par partition depuis 2007 reste possible, au prix mesuré ci-dessus.
+
+### Prochaine étape
+
+E3 : écrans natifs ADM-09 (utilisateurs et leurs performances), ADM-11 (statistiques globales, vues matérialisées) et ADM-12 (supervision : services, sources, erreurs, latence, requêtes lentes, partitions par défaut), en temps réel.
+
+---
+
 ## 30/10/2026 — Étape E1 : clients de démonstration rejoués aux prix réels (CTX-01, ADM-09, ADM-11, ADR-017)
 
 ### Fait
