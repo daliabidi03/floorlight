@@ -15,7 +15,7 @@ function instrument(overrides: Partial<AdminInstrumentResponse>): AdminInstrumen
     lotSize: "1",
     description: "Action.",
     historySymbol: "KO",
-    terms: { sector: "Consommation de base" },
+    terms: { sector: "CONSUMER_STAPLES" },
     referencePrice: "91.18",
     isActive: true,
     version: 1,

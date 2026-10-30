@@ -2,7 +2,12 @@ import { screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
-import { fakeInstrumentDetail, fakeMarket, marketHandlers } from "@/test/fake-market";
+import {
+  fakeEquityProfile,
+  fakeInstrumentDetail,
+  fakeMarket,
+  marketHandlers,
+} from "@/test/fake-market";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -50,6 +55,80 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
       within(terms).getByText("Échéance").closest("div")?.querySelector("dd"),
     ).toHaveTextContent("15/11/2035");
     expect(screen.getByText(/Émission type/)).toBeInTheDocument();
+  });
+
+  it("présente une action : secteur commun, activité, indices, ISIN, LEI et leurs sources", async () => {
+    const lvmh = fakeInstrumentDetail({
+      symbol: "MC",
+      name: "LVMH",
+      assetClass: "EQUITY",
+      marketCode: "EURONEXT_PARIS",
+      currency: "EUR",
+      tickSize: "0.1",
+      currencyPair: null,
+      equity: fakeEquityProfile({
+        sector: "CONSUMER_DISCRETIONARY",
+        sectorLabel: "Consommation discrétionnaire",
+        sectorSource: "GICS : Consumer Discretionary",
+        activity: "Luxe",
+        isin: "FR0000121014",
+        lei: "IOG4E947OATN0KJYSD45",
+        indexLists: [
+          {
+            code: "CAC40",
+            name: "CAC 40",
+            sourceUrl: "https://fr.wikipedia.org/wiki/CAC_40",
+          },
+          {
+            code: "SX5E",
+            name: "Euro Stoxx 50",
+            sourceUrl: "https://en.wikipedia.org/wiki/EURO_STOXX_50",
+          },
+        ],
+      }),
+    });
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([lvmh]) });
+    await renderAppAt("/markets/MC");
+
+    const terms = await screen.findByRole("region", { name: "Caractéristiques" });
+    const valueOf = (label: string) =>
+      within(terms).getByText(label).closest("div")?.querySelector("dd");
+    expect(valueOf("Secteur")).toHaveTextContent("Consommation discrétionnaire");
+    expect(valueOf("Activité")).toHaveTextContent("Luxe");
+    expect(valueOf("Indices")).toHaveTextContent("CAC 40, Euro Stoxx 50");
+    expect(valueOf("Code ISIN")).toHaveTextContent("FR0000121014");
+    expect(valueOf("LEI")).toHaveTextContent("IOG4E947OATN0KJYSD45");
+    expect(terms).toHaveTextContent("d'après : GICS : Consumer Discretionary");
+    expect(within(terms).getByRole("link", { name: "CAC 40" })).toHaveAttribute(
+      "href",
+      "https://fr.wikipedia.org/wiki/CAC_40",
+    );
+    expect(within(terms).getByRole("link", { name: "Wikidata" })).toHaveAttribute(
+      "href",
+      "https://www.wikidata.org/",
+    );
+  });
+
+  it("n'affiche ni indice ni identifiant absents de la fiche d'une action", async () => {
+    const coca = fakeInstrumentDetail({
+      symbol: "KO",
+      name: "Coca-Cola",
+      assetClass: "EQUITY",
+      marketCode: "NYSE",
+      currency: "USD",
+      tickSize: "0.01",
+      currencyPair: null,
+      equity: fakeEquityProfile(),
+    });
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([coca]) });
+    await renderAppAt("/markets/KO");
+
+    const terms = await screen.findByRole("region", { name: "Caractéristiques" });
+    expect(within(terms).getByText("Secteur")).toBeInTheDocument();
+    for (const absent of ["Activité", "Indices", "Code ISIN", "LEI"]) {
+      expect(within(terms).queryByText(absent)).not.toBeInTheDocument();
+    }
+    expect(within(terms).queryByRole("link", { name: "Wikidata" })).not.toBeInTheDocument();
   });
 
   it("explique chaque caractéristique par une bulle du glossaire central (EXT-08)", async () => {
@@ -101,7 +180,11 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
       currency: "JPY",
       tickSize: "1",
       currencyPair: null,
-      equity: { sector: "Automobile" },
+      equity: fakeEquityProfile({
+        sector: "CONSUMER_DISCRETIONARY",
+        sectorLabel: "Consommation discrétionnaire",
+        activity: "Automobile",
+      }),
       market: fakeMarket({
         code: "TSE",
         name: "Bourse de Tokyo",

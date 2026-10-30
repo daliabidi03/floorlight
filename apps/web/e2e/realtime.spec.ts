@@ -83,9 +83,10 @@ test.describe("cotations en temps réel sur la plateforme démarrée", () => {
     await signIn(page, "analyste@floorlight.test");
 
     await page.goto("/markets");
-    const table = page.getByRole("table", { name: "Tous les instruments" });
-    // 62 instruments au catalogue, 25 par page dans le tableau, tous dans le bandeau
-    await expect(table.locator("[data-generated-at]")).toHaveCount(25);
+    const table = page.getByRole("table", { name: "Instruments" });
+    // 1 082 instruments au catalogue (ADR-016) : seules les 16 lignes dessinées (8 à l'écran et 8
+    // d'avance, liste virtuelle) suivent leur cotation ; le bandeau, les 62 du catalogue d'origine
+    await expect(table.locator("[data-generated-at]")).toHaveCount(16);
     const band = page.getByRole("region", { name: "Bandeau des cotations" });
     await expect(band.getByRole("link")).toHaveCount(62);
     await page.screenshot({ path: testInfo.outputPath("marches-en-direct.png"), fullPage: true });

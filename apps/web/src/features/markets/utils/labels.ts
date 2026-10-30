@@ -2,6 +2,7 @@ import type {
   AssetClass,
   DataSource,
   MarketMode,
+  Sector,
   SessionState,
 } from "@/shared/lib/api/generated/market-engine";
 import type { DataKind } from "@/shared/ui/DataBadge";
@@ -26,6 +27,27 @@ export const ASSET_CLASS_GLOSSARY_CODES: Record<AssetClass, GlossaryCode> = {
 };
 
 export const ASSET_CLASSES: AssetClass[] = ["EQUITY", "BOND", "COMMODITY", "FOREX", "INDEX"];
+
+/** Les 11 secteurs communs du catalogue (GICS, ADR-016 D3), dans l'ordre de la classification. */
+export const SECTOR_LABELS: Record<Sector, string> = {
+  ENERGY: "Énergie",
+  MATERIALS: "Matériaux",
+  INDUSTRIALS: "Industrie",
+  CONSUMER_DISCRETIONARY: "Consommation discrétionnaire",
+  CONSUMER_STAPLES: "Consommation de base",
+  HEALTH_CARE: "Santé",
+  FINANCIALS: "Finance",
+  INFORMATION_TECHNOLOGY: "Technologies de l'information",
+  COMMUNICATION_SERVICES: "Services de communication",
+  UTILITIES: "Services aux collectivités",
+  REAL_ESTATE: "Immobilier",
+};
+
+/** Les 11 secteurs en options de liste déroulante, dans l'ordre de la classification. */
+export const SECTOR_OPTIONS = Object.entries(SECTOR_LABELS).map(([value, label]) => ({
+  value,
+  label,
+}));
 
 /** États d'une place de cotation (docs/02 §4 : Pré-ouverture / Séance / Clôture). */
 export const SESSION_STATE_LABELS: Record<SessionState, string> = {

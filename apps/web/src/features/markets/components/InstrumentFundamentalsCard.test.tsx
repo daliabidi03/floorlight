@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
 import {
+  fakeEquityProfile,
   fakeFundamentals,
   fakeInstrumentDetail,
   fakeMarket,
@@ -22,7 +23,7 @@ const COCA_COLA = fakeInstrumentDetail({
   tickSize: "0.01",
   description: "Action : une part du capital de l'entreprise.",
   market: fakeMarket({ code: "NYSE", name: "New York Stock Exchange" }),
-  equity: { sector: "Consommation de base" },
+  equity: fakeEquityProfile({ sector: "CONSUMER_STAPLES", sectorLabel: "Consommation de base" }),
   currencyPair: null,
 });
 const KO_ROUTE = "GET /api/v1/market/instruments/KO/fundamentals";

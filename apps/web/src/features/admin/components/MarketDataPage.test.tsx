@@ -202,7 +202,7 @@ describe("Instruments et sources de données (ADM-02)", () => {
       within(dialog).getByLabelText("Description"),
       "Action d'une entreprise suisse.",
     );
-    await user.type(within(dialog).getByLabelText("Secteur"), "Consommation de base");
+    await user.selectOptions(within(dialog).getByLabelText("Secteur"), "CONSUMER_STAPLES");
     await user.type(within(dialog).getByLabelText("Prix de départ (EUR)"), "88.4");
     await user.click(within(dialog).getByRole("button", { name: "Ajouter" }));
 
@@ -219,7 +219,7 @@ describe("Instruments et sources de données (ADM-02)", () => {
       description: "Action d'une entreprise suisse.",
       historySymbol: null,
       referencePrice: "88.4",
-      terms: { sector: "Consommation de base" },
+      terms: { sector: "CONSUMER_STAPLES" },
     });
   });
 
@@ -262,6 +262,25 @@ describe("Instruments et sources de données (ADM-02)", () => {
     });
   });
 
+  it("refuse une action sans secteur choisi, et le dit sous la liste", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = await openMarketData();
+
+    await user.click(await screen.findByRole("button", { name: "Ajouter un instrument" }));
+    const dialog = await screen.findByRole("dialog", { name: "Ajouter un instrument" });
+    await user.type(within(dialog).getByLabelText("Symbole"), "NESN");
+    await user.type(within(dialog).getByLabelText("Nom"), "Nestlé");
+    await user.type(within(dialog).getByLabelText("Description"), "Action.");
+    await user.type(within(dialog).getByLabelText("Prix de départ (USD)"), "88.4");
+    await user.click(within(dialog).getByRole("button", { name: "Ajouter" }));
+
+    const sector = within(dialog).getByLabelText("Secteur");
+    expect(sector).toHaveAttribute("aria-invalid", "true");
+    expect(sector).toHaveAccessibleDescription("Choisissez le secteur.");
+    // Rien n'est envoyé au serveur
+    expect(sentTo(fetchSpy, "POST", "/admin/instruments")).toBeNull();
+  });
+
   it("explique dans la fenêtre un ajout refusé par le serveur", async () => {
     const user = userEvent.setup();
     await openMarketData(
@@ -279,7 +298,7 @@ describe("Instruments et sources de données (ADM-02)", () => {
     await user.type(within(dialog).getByLabelText("Symbole"), "KO");
     await user.type(within(dialog).getByLabelText("Nom"), "Coca");
     await user.type(within(dialog).getByLabelText("Description"), "Action.");
-    await user.type(within(dialog).getByLabelText("Secteur"), "Boissons");
+    await user.selectOptions(within(dialog).getByLabelText("Secteur"), "CONSUMER_STAPLES");
     await user.type(within(dialog).getByLabelText("Prix de départ (USD)"), "90");
     await user.click(within(dialog).getByRole("button", { name: "Ajouter" }));
 
@@ -295,9 +314,11 @@ describe("Instruments et sources de données (ADM-02)", () => {
     await user.click(await screen.findByRole("button", { name: "Modifier KO" }));
     const dialog = await screen.findByRole("dialog", { name: "Modifier KO" });
     expect(within(dialog).queryByLabelText(/Pas de cotation/)).not.toBeInTheDocument();
+    // Un des 11 secteurs communs (ADR-016 D3), plus de texte libre
     const sector = within(dialog).getByLabelText("Secteur");
-    await user.clear(sector);
-    await user.type(sector, "Boissons");
+    expect(sector).toHaveValue("CONSUMER_STAPLES");
+    expect(within(sector).getAllByRole("option")).toHaveLength(11);
+    await user.selectOptions(sector, "CONSUMER_DISCRETIONARY");
     await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }));
 
     await waitFor(() => {
@@ -307,7 +328,7 @@ describe("Instruments et sources de données (ADM-02)", () => {
       name: "Coca-Cola",
       description: "Action : une part du capital de l'entreprise, cotée en bourse.",
       historySymbol: "KO",
-      sector: "Boissons",
+      sector: "CONSUMER_DISCRETIONARY",
       unit: null,
       issuer: null,
       issuerCountry: null,

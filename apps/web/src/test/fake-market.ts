@@ -2,30 +2,34 @@ import type { QuoteResponse } from "@/shared/lib/api/generated/core-api";
 import type {
   AdminDataSourceResponse,
   AdminInstrumentResponse,
+  BondFundamentalsResponse,
   CandleResponse,
   CandlesResponse,
+  CommodityFundamentalsResponse,
   DataSourceResponse,
+  EconomicCalendarResponse,
   EngineSettingsResponse,
   EngineSettingsUpdate,
-  BondFundamentalsResponse,
-  CommodityFundamentalsResponse,
   EquityFundamentalsResponse,
-  FundamentalsResponse,
-  IndicatorResponse,
-  IndicatorsResponse,
-  InstrumentDetail,
-  InstrumentsAdminResponse,
-  InstrumentSummary,
-  MacroIndicatorKind,
-  MacroIndicatorResponse,
-  EconomicCalendarResponse,
-  MacroFigureResponse,
-  MacroIndicatorsResponse,
-  MarketResponse,
-  MarketStatusResponse,
+  EquityProfile,
   ExecutionModelResponse,
   ExecutionParametersResponse,
   ExecutionParametersUpdate,
+  FundamentalsResponse,
+  IndicatorResponse,
+  IndicatorsResponse,
+  CatalogueFacetsResponse,
+  FacetCountResponse,
+  InstrumentDetail,
+  InstrumentPageResponse,
+  InstrumentSummary,
+  InstrumentsAdminResponse,
+  MacroFigureResponse,
+  MacroIndicatorKind,
+  MacroIndicatorResponse,
+  MacroIndicatorsResponse,
+  MarketResponse,
+  MarketStatusResponse,
   ModelParametersResponse,
   NewsArticleResponse,
   NewsFeedResponse,
@@ -37,6 +41,8 @@ import type {
   Timeframe,
   Zone,
 } from "@/shared/lib/api/generated/market-engine";
+
+import { filterInstruments } from "@/features/markets/utils/search";
 
 import { type FakeHandler, sentJson } from "./fake-api";
 import { jsonResponse } from "./render";
@@ -110,6 +116,9 @@ export const FAKE_INSTRUMENTS: InstrumentSummary[] = [
     isTradable: true,
     quoteProvider: "YAHOO_FINANCE",
     quoteDelayMinutes: null,
+    sector: "CONSUMER_STAPLES",
+    sectorLabel: "Consommation de base",
+    isFeatured: true,
   },
   {
     symbol: "AIR",
@@ -122,6 +131,9 @@ export const FAKE_INSTRUMENTS: InstrumentSummary[] = [
     isTradable: true,
     quoteProvider: "YAHOO_FINANCE",
     quoteDelayMinutes: 15,
+    sector: "INDUSTRIALS",
+    sectorLabel: "Industrie",
+    isFeatured: true,
   },
   {
     symbol: "EURUSD",
@@ -134,8 +146,25 @@ export const FAKE_INSTRUMENTS: InstrumentSummary[] = [
     isTradable: true,
     quoteProvider: "YAHOO_FINANCE",
     quoteDelayMinutes: 0,
+    sector: null,
+    sectorLabel: null,
+    isFeatured: true,
   },
 ];
+
+/** Profil d'une action (ADR-016) : secteur commun, activité, identifiants, indices. */
+export function fakeEquityProfile(overrides: Partial<EquityProfile> = {}): EquityProfile {
+  return {
+    sector: "CONSUMER_STAPLES",
+    sectorLabel: "Consommation de base",
+    sectorSource: "GICS : Consumer Staples",
+    activity: null,
+    isin: null,
+    lei: null,
+    indexLists: [],
+    ...overrides,
+  };
+}
 
 export function fakeInstrumentDetail(overrides: Partial<InstrumentDetail> = {}): InstrumentDetail {
   return {
@@ -149,6 +178,9 @@ export function fakeInstrumentDetail(overrides: Partial<InstrumentDetail> = {}):
     isTradable: true,
     quoteProvider: "YAHOO_FINANCE",
     quoteDelayMinutes: 0,
+    sector: null,
+    sectorLabel: null,
+    isFeatured: true,
     description: "Paire de devises : prix d'1 EUR exprimé en USD.",
     market: FAKE_MARKETS[2] ?? fakeMarket(),
     referencePrice: {
@@ -181,13 +213,79 @@ export function fakeInstrumentDetail(overrides: Partial<InstrumentDetail> = {}):
   };
 }
 
+function facetCounts(
+  instruments: InstrumentSummary[],
+  key: (instrument: InstrumentSummary) => string | null,
+): FacetCountResponse[] {
+  const counts = new Map<string, number>();
+  for (const value of instruments.map(key)) {
+    if (value !== null) {
+      counts.set(value, (counts.get(value) ?? 0) + 1);
+    }
+  }
+  return [...counts]
+    .map(([value, count]) => ({ value, count }))
+    .sort((first, second) => second.count - first.count || first.value.localeCompare(second.value));
+}
+
+function facetsOf(instruments: InstrumentSummary[]): CatalogueFacetsResponse {
+  return {
+    assetClasses: facetCounts(instruments, (instrument) => instrument.assetClass),
+    markets: facetCounts(instruments, (instrument) => instrument.marketCode),
+    sectors: facetCounts(instruments, (instrument) => instrument.sector),
+    currencies: facetCounts(instruments, (instrument) => instrument.currency),
+  };
+}
+
+/**
+ * Une page du catalogue, filtrée comme le fait le serveur (ADR-016 D9) : filtres combinés,
+ * texte dans le symbole ou le nom, comptes des options sur tout le catalogue.
+ */
+export function fakeInstrumentPage(
+  instruments: InstrumentSummary[],
+  params: URLSearchParams,
+): InstrumentPageResponse {
+  const page = Number(params.get("page") ?? "0");
+  const size = Number(params.get("size") ?? "50");
+  const filters: [string, (instrument: InstrumentSummary) => string | null][] = [
+    ["assetClass", (instrument) => instrument.assetClass],
+    ["marketCode", (instrument) => instrument.marketCode],
+    ["sector", (instrument) => instrument.sector],
+    ["currency", (instrument) => instrument.currency],
+  ];
+  const accepted = filterInstruments(instruments, params.get("query") ?? "").filter((instrument) =>
+    filters.every(([name, valueOf]) => {
+      const wanted = params.get(name);
+      return wanted === null || valueOf(instrument) === wanted;
+    }),
+  );
+  return {
+    items: accepted.slice(page * size, (page + 1) * size),
+    page,
+    size,
+    totalCount: accepted.length,
+    facets: facetsOf(instruments),
+  };
+}
+
+/** Le catalogue, entier (recherche Ctrl+K, bandeau) et par pages (écran Marchés). */
+export function catalogueHandlers(
+  instruments: InstrumentSummary[] = FAKE_INSTRUMENTS,
+): Record<string, FakeHandler> {
+  return {
+    "GET /api/v1/market/instruments": () => jsonResponse(200, instruments),
+    "GET /api/v1/market/instruments/page": (_init, url) =>
+      jsonResponse(200, fakeInstrumentPage(instruments, url.searchParams)),
+  };
+}
+
 /** Le moteur de marché répond : places, catalogue et fiches. */
 export function marketHandlers(
   details: InstrumentDetail[] = [fakeInstrumentDetail()],
 ): Record<string, FakeHandler> {
   const handlers: Record<string, FakeHandler> = {
     "GET /api/v1/market/markets": () => jsonResponse(200, FAKE_MARKETS),
-    "GET /api/v1/market/instruments": () => jsonResponse(200, FAKE_INSTRUMENTS),
+    ...catalogueHandlers(),
     "GET /api/v1/market/macro-indicators": () => jsonResponse(200, FAKE_MACRO_RESPONSE),
     "GET /api/v1/market/economic-calendar": () => jsonResponse(200, FAKE_ECONOMIC_CALENDAR),
     "GET /api/v1/market/news": (_init, url) => jsonResponse(200, fakeNews(url.searchParams)),
@@ -325,12 +423,32 @@ export function fakeMarketStatus(
 }
 
 /** Cotations (core-api) et état du fil des prix (market-engine). */
+/** Les plus fortes variations, en valeur absolue, comme le serveur (à égalité : le symbole). */
+function strongestMoves(quotes: QuoteResponse[], count: number): QuoteResponse[] {
+  return [...quotes]
+    .sort(
+      (first, second) =>
+        Math.abs(Number(second.changeRatio)) - Math.abs(Number(first.changeRatio)) ||
+        first.symbol.localeCompare(second.symbol),
+    )
+    .slice(0, count);
+}
+
 export function quoteHandlers(
   quotes: QuoteResponse[] = FAKE_QUOTES,
   status: MarketStatusResponse = fakeMarketStatus(),
 ): Record<string, FakeHandler> {
   return {
-    "GET /api/v1/quotes": () => jsonResponse(200, quotes),
+    // Comme le serveur : « ?symbol= » restreint aux instruments demandés
+    "GET /api/v1/quotes": (_init, url) => {
+      const asked = url.searchParams.getAll("symbol");
+      return jsonResponse(
+        200,
+        asked.length === 0 ? quotes : quotes.filter((quote) => asked.includes(quote.symbol)),
+      );
+    },
+    "GET /api/v1/quotes/movers": (_init, url) =>
+      jsonResponse(200, strongestMoves(quotes, Number(url.searchParams.get("count") ?? "5"))),
     "GET /api/v1/market/status": () => jsonResponse(200, status),
   };
 }
@@ -706,7 +824,7 @@ export function fakeManagedInstrument(
     lotSize: "1",
     description: "Action : une part du capital de l'entreprise, cotée en bourse.",
     historySymbol: "KO",
-    terms: { sector: "Consommation de base" },
+    terms: { sector: "CONSUMER_STAPLES" },
     referencePrice: "91.18",
     isActive: true,
     version: 1,
@@ -724,7 +842,7 @@ export const FAKE_MANAGED_INSTRUMENTS: InstrumentsAdminResponse = {
       marketCode: "EURONEXT_PARIS",
       currency: "EUR",
       historySymbol: "SAN.PA",
-      terms: { sector: "Santé" },
+      terms: { sector: "HEALTH_CARE" },
       referencePrice: "75.15",
       isActive: false,
     }),

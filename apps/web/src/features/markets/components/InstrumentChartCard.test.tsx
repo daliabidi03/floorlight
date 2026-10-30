@@ -9,6 +9,7 @@ import {
   AIRBUS_MINUTE_CANDLES,
   candleHandlers,
   FAKE_MARKETS,
+  fakeEquityProfile,
   fakeInstrumentDetail,
   fakeQuote,
   indicatorHandlers,
@@ -30,7 +31,11 @@ const AIRBUS = fakeInstrumentDetail({
   description: "Action.",
   market: FAKE_MARKETS[1],
   currencyPair: null,
-  equity: { sector: "Aéronautique et défense" },
+  equity: fakeEquityProfile({
+    sector: "INDUSTRIALS",
+    sectorLabel: "Industrie",
+    activity: "Aéronautique et défense",
+  }),
 });
 
 /** Intl fr-FR sépare par des espaces insécables : on les compare à des espaces simples. */

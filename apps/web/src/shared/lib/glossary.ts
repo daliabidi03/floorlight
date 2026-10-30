@@ -105,6 +105,10 @@ export const GLOSSARY_CODES = [
   "lunch-break",
   "reference-price",
   "educational-content",
+  // Catalogue de plus de 1 000 instruments (étape D) : identifiants et indices d'une société
+  "isin",
+  "lei",
+  "index-constituent",
   // Portefeuilles (Phase 4)
   "portfolio",
   "initial-capital",

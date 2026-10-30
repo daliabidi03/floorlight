@@ -3,7 +3,12 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
-import { fakeInstrumentDetail, fakeMarket, marketHandlers } from "@/test/fake-market";
+import {
+  fakeEquityProfile,
+  fakeInstrumentDetail,
+  fakeMarket,
+  marketHandlers,
+} from "@/test/fake-market";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -15,7 +20,7 @@ const COCA_COLA = fakeInstrumentDetail({
   marketCode: "NYSE",
   currency: "USD",
   market: fakeMarket({ code: "NYSE", name: "New York Stock Exchange" }),
-  equity: { sector: "Consommation de base" },
+  equity: fakeEquityProfile({ sector: "CONSUMER_STAPLES", sectorLabel: "Consommation de base" }),
   currencyPair: null,
 });
 

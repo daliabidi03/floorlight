@@ -4,16 +4,33 @@ import { LivePrice } from "@/features/markets/components/LivePrice";
 import { PriceChange } from "@/features/markets/components/PriceChange";
 import { useInstrumentCatalogue } from "@/features/markets/hooks/useInstrumentCatalogue";
 import { useLiveQuotes } from "@/features/markets/hooks/useLiveQuotes";
+import { toProblem } from "@/shared/lib/api/problem";
 import { EmptyState } from "@/shared/ui/EmptyState";
+import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
+import { useStrongestMoveCandidates } from "../hooks/useStrongestMoves";
 import { strongestMoves } from "../utils/market-moves";
 
-/** Les plus fortes variations du jour, en direct (cotations poussées par WebSocket). */
+/**
+ * Les plus fortes variations du jour, en direct : core-api choisit les candidats sur tout le
+ * catalogue, le WebSocket tient leurs cotations à jour.
+ */
 export function StrongestMoves({ count }: { count: number }) {
   const { instruments, isLoading: isCatalogueLoading } = useInstrumentCatalogue();
-  const { quotes, isLoading } = useLiveQuotes(instruments.map((instrument) => instrument.symbol));
-  if (isCatalogueLoading || isLoading) {
+  const candidates = useStrongestMoveCandidates(count);
+  const { quotes, isLoading } = useLiveQuotes(candidates.symbols);
+  if (candidates.error !== null) {
+    const problem = toProblem(candidates.error);
+    return (
+      <ErrorState
+        message={problem.detail}
+        correlationId={problem.correlationId}
+        onRetry={candidates.retry}
+      />
+    );
+  }
+  if (isCatalogueLoading || candidates.isLoading || isLoading) {
     return <Skeleton className="h-64 w-full" />;
   }
   const moves = strongestMoves(quotes, count);

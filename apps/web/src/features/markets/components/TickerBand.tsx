@@ -59,7 +59,12 @@ const TickerItems = memo(function TickerItems({
 export function TickerBand() {
   const catalogue = useInstrumentCatalogue();
   const platformSource = useMarketFeedStatus().status?.source;
-  const symbols = catalogue.instruments.map((instrument) => instrument.symbol);
+  // Le catalogue d'origine (62 instruments), pas les plus de 1 000 du catalogue élargi (ADR-016)
+  const featured = useMemo(
+    () => catalogue.instruments.filter((instrument) => instrument.isFeatured),
+    [catalogue.instruments],
+  );
+  const symbols = featured.map((instrument) => instrument.symbol);
   const { quotes } = useLiveQuotes(symbols);
   // Le rendu de la piste suit les cotations sans jamais retarder l'image suivante (NFR-01)
   const deferredQuotes = useDeferredValue(quotes);
@@ -67,14 +72,14 @@ export function TickerBand() {
   const [isPaused, setIsPaused] = useState(false);
   // Liste stable tant que les instruments cotés ne changent pas : la piste mémorisée n'est pas
   // redessinée à chaque rendu du bandeau, seulement quand ses cotations différées arrivent
-  const quotedKey = catalogue.instruments
+  const quotedKey = featured
     .filter((instrument) => deferredQuotes[instrument.symbol] !== undefined)
     .map((instrument) => instrument.symbol)
     .join(",");
   const quotedInstruments = useMemo(() => {
     const quotedSymbols = new Set(quotedKey.split(","));
-    return catalogue.instruments.filter((instrument) => quotedSymbols.has(instrument.symbol));
-  }, [catalogue.instruments, quotedKey]);
+    return featured.filter((instrument) => quotedSymbols.has(instrument.symbol));
+  }, [featured, quotedKey]);
   const viewport = useRef<HTMLDivElement>(null);
   useOnlyFullyVisibleLinks(
     viewport,

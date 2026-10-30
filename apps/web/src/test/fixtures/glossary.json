@@ -99,6 +99,13 @@
       "category": "MARKETS"
     },
     {
+      "code": "isin",
+      "term": "Code ISIN",
+      "definition": "Identifiant international d'un titre (norme ISO 6166) : deux lettres du pays d'émission, neuf caractères propres au titre, un chiffre de contrôle. Il reste le même quel que soit la place où le titre se négocie.",
+      "example": "L'action LVMH porte le code FR0000121014 : FR pour la France, puis son identifiant et son chiffre de contrôle.",
+      "category": "MARKETS"
+    },
+    {
       "code": "published-accounts",
       "term": "Comptes publiés",
       "definition": "Chiffres tirés du rapport annuel officiel de l'entreprise, déposé auprès du régulateur.",
@@ -111,6 +118,13 @@
       "definition": "Somme des parts au carré : de 1/n quand n positions ont la même taille, à 1 quand tout est sur une seule. Plus il est haut, moins le portefeuille est diversifié.",
       "example": "Parts de 50 %, 30 % et 20 % : 0,25 + 0,09 + 0,04 = 0,38, comme 2,6 positions égales.",
       "category": "RISK"
+    },
+    {
+      "code": "index-constituent",
+      "term": "Constituant d'un indice",
+      "definition": "Société retenue dans la liste qui sert à calculer un indice. Le fournisseur de l'indice revoit la liste à dates fixes ; une société peut faire partie de plusieurs indices.",
+      "example": "Airbus fait partie du CAC 40, de l'Euro Stoxx 50 et du DAX : sa variation compte dans les trois.",
+      "category": "MARKETS"
     },
     {
       "code": "educational-content",
@@ -405,6 +419,13 @@
       "definition": "L'ordre reste actif tant que vous ne l'annulez pas, séance après séance.",
       "example": "Achat limité à 90 USD posé lundi : toujours actif vendredi tant que le cours n'est pas descendu à 90 USD.",
       "category": "TRADING"
+    },
+    {
+      "code": "lei",
+      "term": "LEI (identifiant d'entité juridique)",
+      "definition": "Code de 20 caractères (norme ISO 17442) qui identifie une société elle-même, et non un de ses titres. Les régulateurs l'exigent pour suivre les opérations financières d'une entreprise.",
+      "example": "Une banque qui a émis 1 action et 3 obligations a un seul LEI, mais 4 codes ISIN : un par titre.",
+      "category": "MARKETS"
     },
     {
       "code": "bank-leverage",

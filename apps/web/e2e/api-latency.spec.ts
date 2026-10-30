@@ -124,6 +124,11 @@ test.describe("temps de réponse de l'API sur la plateforme démarrée", () => {
       `/api/v1/protections?portfolioId=${id}`,
       "/api/v1/executions",
       "/api/v1/market/instruments",
+      // Catalogue de plus de 1 000 instruments (ADR-016) : la page de l'écran Marchés, les plus
+      // fortes variations du tableau de bord, les cotations des lignes visibles
+      "/api/v1/market/instruments/page?size=100",
+      "/api/v1/quotes/movers?count=14",
+      "/api/v1/quotes?symbol=KO&symbol=AIR&symbol=EURUSD",
       "/api/v1/market/markets",
       "/api/v1/market/status",
     ];

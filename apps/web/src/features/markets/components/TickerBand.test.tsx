@@ -2,8 +2,16 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { InstrumentSummary } from "@/shared/lib/api/generated/market-engine";
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
-import { fakeQuote, marketHandlers, quoteHandlers } from "@/test/fake-market";
+import {
+  catalogueHandlers,
+  FAKE_INSTRUMENTS,
+  FAKE_QUOTES,
+  fakeQuote,
+  marketHandlers,
+  quoteHandlers,
+} from "@/test/fake-market";
 import { emitQuote } from "@/test/fake-realtime";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
@@ -49,6 +57,37 @@ describe("Bandeau des cotations (docs/02 §4, UI-06)", () => {
     expect(within(band).getByRole("link", { name: /AIR 190,50/ })).toHaveTextContent("-1,16 %");
     // La copie qui sert au défilement continu est cachée aux lecteurs d'écran
     expect(within(band).getAllByRole("link", { name: /KO/ })).toHaveLength(1);
+  });
+
+  it("ne fait défiler que les instruments du catalogue d'origine, pas les 1 000 (ADR-016)", async () => {
+    const bbva: InstrumentSummary = {
+      symbol: "BBVA",
+      name: "BBVA",
+      assetClass: "EQUITY",
+      marketCode: "BME",
+      currency: "EUR",
+      tickSize: "0.005",
+      lotSize: "1",
+      isTradable: true,
+      quoteProvider: "YAHOO_FINANCE",
+      quoteDelayMinutes: 15,
+      sector: "FINANCIALS",
+      sectorLabel: "Finance",
+      isFeatured: false,
+    };
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      ...catalogueHandlers([...FAKE_INSTRUMENTS, bbva]),
+      ...quoteHandlers([...FAKE_QUOTES, fakeQuote({ symbol: "BBVA", price: "11.42" })]),
+      ...EMPTY_HISTORY,
+    });
+    await renderAppAt(SHELL_SCREEN);
+
+    const coca = await screen.findByRole("link", { name: /KO 91,41/ });
+    const band = screen.getByRole("region", { name: "Bandeau des cotations" });
+    expect(band).toContainElement(coca);
+    expect(within(band).queryByRole("link", { name: /BBVA/ })).not.toBeInTheDocument();
   });
 
   it("garde sa place en attendant les premières cotations : rien ne bouge à leur arrivée", async () => {

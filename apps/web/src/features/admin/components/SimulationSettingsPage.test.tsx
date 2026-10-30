@@ -312,6 +312,25 @@ describe("Paramètres de simulation (ADM-06)", () => {
     expect(within(dialog).getByLabelText("Vitesse de retour (par an)")).toHaveValue(0.5);
   });
 
+  it("retrouve un instrument par la recherche, et dit quand aucun ne correspond", async () => {
+    const user = userEvent.setup();
+    await openSettings();
+    const search = await screen.findByLabelText("Rechercher un instrument");
+
+    // Le pétrole est une matière première : seul son onglet reste, ouvert
+    await user.type(search, "petrole");
+    expect(screen.getByRole("tab", { name: "Matières premières (1)" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.queryByRole("tab", { name: /^Actions/ })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Régler Pétrole WTI" })).toBeInTheDocument();
+
+    await user.clear(search);
+    await user.type(search, "introuvable");
+    expect(screen.getByText("Aucun instrument ne correspond")).toBeInTheDocument();
+  });
+
   it("le prix d'équilibre d'une matière première se règle dans sa devise", async () => {
     const user = userEvent.setup();
     await openSettings();

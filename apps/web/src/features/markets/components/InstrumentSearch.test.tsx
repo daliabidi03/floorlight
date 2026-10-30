@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
-import { fakeInstrumentDetail, marketHandlers } from "@/test/fake-market";
+import { fakeEquityProfile, fakeInstrumentDetail, marketHandlers } from "@/test/fake-market";
 import { renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -12,7 +12,11 @@ const AIRBUS = fakeInstrumentDetail({
   name: "Airbus",
   assetClass: "EQUITY",
   currencyPair: null,
-  equity: { sector: "Aéronautique et défense" },
+  equity: fakeEquityProfile({
+    sector: "INDUSTRIALS",
+    sectorLabel: "Industrie",
+    activity: "Aéronautique et défense",
+  }),
 });
 
 describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {

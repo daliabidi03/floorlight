@@ -8,6 +8,9 @@ import { createQuoteBatcher } from "../api/quote-batch";
 import { type LiveQuote, useQuoteStore } from "../api/quote-store";
 import { parseQuoteMessage } from "../utils/quote-message";
 
+/** Au plus 200 symboles par photo (limite de `GET /api/v1/quotes`) : une page d'écran, un portefeuille. */
+const MAX_SNAPSHOT_SYMBOLS = 200;
+
 /** Les cotations des seuls instruments demandés (`symbols` : liste triée, séparée par des virgules). */
 function pickQuotes(quotes: Record<string, LiveQuote>, symbols: string): Record<string, LiveQuote> {
   const picked: Record<string, LiveQuote> = {};
@@ -28,7 +31,13 @@ function pickQuotes(quotes: Record<string, LiveQuote>, symbols: string): Record<
 export function useQuoteSubscriptions(symbols: string[]): { isLoading: boolean } {
   const subscriptionKey = [...symbols].sort().join(",");
   const applyQuotes = useQuoteStore((state) => state.applyQuotes);
-  const snapshot = useListQuotes({ query: { staleTime: Infinity } });
+  // La photo des seuls instruments suivis (plus de 1 000 au catalogue, ADR-016) ; ensuite, le
+  // WebSocket les tient à jour : la photo n'est jamais relue
+  const requested = subscriptionKey === "" ? [] : subscriptionKey.split(",");
+  const snapshot = useListQuotes(
+    { symbol: requested.slice(0, MAX_SNAPSHOT_SYMBOLS) },
+    { query: { staleTime: Infinity, enabled: requested.length > 0 } },
+  );
 
   useEffect(() => {
     if (snapshot.data?.status === 200) {
@@ -58,7 +67,8 @@ export function useQuoteSubscriptions(symbols: string[]): { isLoading: boolean }
     };
   }, [subscriptionKey, applyQuotes]);
 
-  return { isLoading: snapshot.isPending };
+  // isLoading, pas isPending : sans instrument à suivre, la photo n'est pas demandée et rien n'attend
+  return { isLoading: snapshot.isLoading };
 }
 
 /**

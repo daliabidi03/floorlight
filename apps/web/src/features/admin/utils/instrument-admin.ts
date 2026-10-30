@@ -1,4 +1,4 @@
-import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
+import { ASSET_CLASS_LABELS, SECTOR_LABELS } from "@/features/markets/utils/labels";
 import type { AdminInstrumentResponse } from "@/shared/lib/api/generated/market-engine";
 import { formatDate, formatRate } from "@/shared/i18n/format";
 import { normalizeForSearch } from "@/shared/lib/search-text";
@@ -40,7 +40,9 @@ export function termsSummary(instrument: AdminInstrumentResponse): string {
   const terms = instrument.terms;
   switch (instrument.assetClass) {
     case "EQUITY":
-      return terms.sector ?? ASSET_CLASS_LABELS.EQUITY.singular;
+      return terms.sector === null || terms.sector === undefined
+        ? ASSET_CLASS_LABELS.EQUITY.singular
+        : SECTOR_LABELS[terms.sector];
     case "COMMODITY":
       return terms.unit === null || terms.unit === undefined ? "—" : `Cotée par ${terms.unit}`;
     case "FOREX":

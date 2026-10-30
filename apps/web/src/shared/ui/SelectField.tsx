@@ -16,6 +16,8 @@ interface SelectFieldProps extends SelectHTMLAttributes<HTMLSelectElement> {
   /** Terme financier du libellé : bulle « C'est quoi ? » à côté (EXT-08). */
   glossaryCode?: GlossaryCode;
   options: SelectOption[];
+  /** Message d'erreur : la liste est alors marquée invalide et l'erreur annoncée. */
+  error?: string | undefined;
   ref?: Ref<HTMLSelectElement>;
 }
 
@@ -24,11 +26,13 @@ export function SelectField({
   label,
   glossaryCode,
   options,
+  error,
   className,
   ref,
   ...selectProps
 }: SelectFieldProps) {
   const id = useId();
+  const errorId = `${id}-erreur`;
   return (
     <div className={classNames("flex flex-col gap-1", className)}>
       <span className="inline-flex items-center gap-1">
@@ -40,8 +44,14 @@ export function SelectField({
       <select
         id={id}
         ref={ref}
+        aria-invalid={error === undefined ? undefined : true}
+        aria-describedby={error === undefined ? undefined : errorId}
         // min-w-0 : une option très longue (ex. un fuseau horaire) n'élargit jamais la page
-        className={classNames(FIELD_CLASSES, "min-w-0 border-border")}
+        className={classNames(
+          FIELD_CLASSES,
+          "min-w-0",
+          error === undefined ? "border-border" : "border-loss",
+        )}
         {...selectProps}
       >
         {options.map((option) => (
@@ -50,6 +60,11 @@ export function SelectField({
           </option>
         ))}
       </select>
+      {error !== undefined && (
+        <p id={errorId} className="text-sm text-loss-text">
+          {error}
+        </p>
+      )}
     </div>
   );
 }

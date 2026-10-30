@@ -128,14 +128,48 @@ const INTERFACE_INSTRUMENTS = [
     currency: "USD",
     tickSize: "0.01",
     lotSize: "1",
+    isTradable: true,
+    quoteProvider: "YAHOO_FINANCE",
+    quoteDelayMinutes: null,
+    sector: "CONSUMER_STAPLES",
+    sectorLabel: "Consommation de base",
+    isFeatured: true,
   },
 ];
+
+/** Une page du catalogue (ADR-016 D9) : tout le catalogue de l'interface, et ses comptes. */
+const INTERFACE_INSTRUMENT_PAGE = {
+  items: INTERFACE_INSTRUMENTS,
+  page: 0,
+  size: 100,
+  totalCount: INTERFACE_INSTRUMENTS.length,
+  facets: {
+    assetClasses: [{ value: "EQUITY", count: 1 }],
+    markets: [{ value: "NYSE", count: 1 }],
+    sectors: [{ value: "CONSUMER_STAPLES", count: 1 }],
+    currencies: [{ value: "USD", count: 1 }],
+  },
+};
 
 const INTERFACE_COCA_COLA = {
   ...INTERFACE_INSTRUMENTS[0],
   description: "Action : une part du capital de l'entreprise, cotée en bourse.",
   market: INTERFACE_MARKETS[0],
-  equity: { sector: "Consommation de base" },
+  equity: {
+    sector: "CONSUMER_STAPLES",
+    sectorLabel: "Consommation de base",
+    sectorSource: "GICS : Consumer Staples",
+    activity: null,
+    isin: "US1912161007",
+    lei: null,
+    indexLists: [
+      {
+        code: "SPX",
+        name: "S&P 500",
+        sourceUrl: "https://en.wikipedia.org/wiki/List_of_S%26P_500_companies",
+      },
+    ],
+  },
   bond: null,
   currencyPair: null,
   commodity: null,
@@ -385,7 +419,7 @@ const INTERFACE_MANAGED_INSTRUMENTS = {
       lotSize: "1",
       description: "Action : une part du capital de l'entreprise, cotée en bourse.",
       historySymbol: "KO",
-      terms: { sector: "Consommation de base" },
+      terms: { sector: "CONSUMER_STAPLES" },
       referencePrice: "91.18",
       isActive: true,
       version: 1,
@@ -544,6 +578,10 @@ async function mockMarketData(page: Page): Promise<void> {
   );
   await page.route("**/api/v1/market/instruments", (route) =>
     route.fulfill({ json: INTERFACE_INSTRUMENTS }),
+  );
+  await page.route(
+    (url) => url.pathname.endsWith("/api/v1/market/instruments/page"),
+    (route) => route.fulfill({ json: INTERFACE_INSTRUMENT_PAGE }),
   );
   await page.route("**/api/v1/market/instruments/KO", (route) =>
     route.fulfill({ json: INTERFACE_COCA_COLA }),

@@ -4,15 +4,15 @@ import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { stubPlatform } from "@/test/fake-api";
-import { marketHandlers, quoteHandlers } from "@/test/fake-market";
-import { renderWithQueryClient } from "@/test/render";
+import { FAKE_QUOTES, fakeQuote, marketHandlers, quoteHandlers } from "@/test/fake-market";
+import { jsonResponse, renderWithQueryClient } from "@/test/render";
 
 import { MarketsPulseCard } from "./MarketsPulseCard";
 
 const TITLE = "Que se passe-t-il sur les marchés ?";
 
-function renderCard() {
-  stubPlatform({ ...marketHandlers(), ...quoteHandlers() });
+function renderCard(overrides: Parameters<typeof stubPlatform>[0] = {}) {
+  stubPlatform({ ...marketHandlers(), ...quoteHandlers(), ...overrides });
   return renderWithQueryClient(
     <MemoryRouter>
       <MarketsPulseCard title={TITLE} />
@@ -46,6 +46,39 @@ describe("« Que se passe-t-il sur les marchés ? » (étape C)", () => {
     );
     const headlines = await screen.findByRole("list", { name: "Derniers titres" });
     expect(within(headlines).getAllByRole("listitem").length).toBeGreaterThan(0);
+  });
+
+  it("prend les plus fortes variations sur tout le catalogue, la plus forte d'abord", async () => {
+    // Nvidia n'est pas dans le catalogue d'origine : core-api la choisit quand même (ADR-016)
+    const nvidia = fakeQuote({ symbol: "NVDA", price: "201.10", changeRatio: "0.0612" });
+    const askedSnapshots: string[][] = [];
+    const quotes = quoteHandlers([...FAKE_QUOTES, nvidia]);
+    renderCard({
+      ...quotes,
+      "GET /api/v1/quotes": (init, url) => {
+        askedSnapshots.push(url.searchParams.getAll("symbol"));
+        return quotes["GET /api/v1/quotes"]?.(init, url) ?? jsonResponse(500, {});
+      },
+    });
+
+    const moves = await screen.findByRole("list", { name: "Plus fortes variations du jour" });
+    const symbols = within(moves)
+      .getAllByRole("link")
+      .map((link) => link.getAttribute("href"));
+    expect(symbols.slice(0, 2)).toEqual(["/markets/NVDA", "/markets/AIR"]);
+    expect(within(moves).getByText("+6,12 %")).toBeInTheDocument();
+    // Seuls les candidats sont demandés, jamais toutes les cotations du catalogue
+    expect(askedSnapshots.every((asked) => asked.length > 0 && asked.includes("NVDA"))).toBe(true);
+  });
+
+  it("dit quand les plus fortes variations sont indisponibles, et permet de réessayer", async () => {
+    renderCard({
+      "GET /api/v1/quotes/movers": () =>
+        jsonResponse(503, { status: 503, code: "HTTP_503", detail: "Cotations indisponibles." }),
+    });
+
+    expect(await screen.findByText("Cotations indisponibles.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Réessayer" })).toBeInTheDocument();
   });
 
   it("sans prise en charge du plein écran, ne propose pas le bouton", async () => {

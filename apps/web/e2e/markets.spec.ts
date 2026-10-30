@@ -23,32 +23,50 @@ test.describe("marchés sur la plateforme démarrée", () => {
       .getByRole("link", { name: "Marchés" })
       .click();
     await expect(page.getByRole("heading", { level: 1, name: "Marchés" })).toBeVisible();
-    // Catalogue élargi (TRD-01, étape B) : 27 actions, 8 obligations, 10 matières premières,
-    // 14 paires de devises et 3 indices non négociables
-    await expect(page.getByRole("tab", { name: "Tous (62)" })).toBeVisible();
-    for (const tab of [
-      "Actions (27)",
-      "Obligations (8)",
-      "Matières premières (10)",
-      "Devises (14)",
-      "Indices (3)",
-    ]) {
-      await expect(page.getByRole("tab", { name: tab })).toBeVisible();
-    }
-    const table = page.getByRole("table", { name: "Tous les instruments" });
+    // Catalogue de plus de 1 000 instruments (étape D, ADR-016) : le filtre de classe dit combien
+    // chaque classe en compte ; les indices se suivent sans se négocier
+    await expect(page.getByText(/^1\s082 instruments$/)).toBeVisible();
+    await expect(page.getByLabel("Classe d'actif", { exact: true }).locator("option")).toHaveText([
+      /^Toutes \(1\s082\)$/,
+      "Actions (956)",
+      "Obligations (31)",
+      "Matières premières (25)",
+      "Devises (44)",
+      "Indices (26)",
+    ]);
+    await expect(
+      page.getByLabel("Place de cotation", { exact: true }).locator("option"),
+    ).toHaveCount(31);
+    await expect(page.getByLabel("Secteur", { exact: true }).locator("option")).toHaveCount(12);
+    const table = page.getByRole("table", { name: "Instruments" });
     await expect(table.getByRole("link", { name: /Coca-Cola/ })).toBeVisible();
     await expect(table.getByText("Euronext Paris").first()).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("marches.png"), fullPage: true });
 
-    // Recherche dans la liste : sans accents ni majuscules
+    // Liste virtuelle : 100 instruments reçus, une vingtaine de lignes dessinées ; la page
+    // suivante arrive quand la fin approche
+    await expect(page.getByText(/^100 affichés sur 1\s082/)).toBeVisible();
+    expect(await table.getByRole("row").count()).toBeLessThan(30);
+    await table.getByRole("rowgroup").evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    await expect(page.getByText(/^200 affichés sur 1\s082/)).toBeVisible();
+    expect(await table.getByRole("row").count()).toBeLessThan(30);
+
+    // Recherche filtrée par le serveur : sans accents ni majuscules, dans le symbole ou le nom
     await page.getByLabel("Rechercher un instrument").fill("PETROLE");
-    await expect(page.getByRole("tab", { name: "Tous (2)" })).toBeVisible();
+    await expect(page.getByText("4 instruments", { exact: true })).toBeVisible();
     await expect(table.getByRole("link", { name: /Pétrole brut WTI/ })).toBeVisible();
     await expect(table.getByRole("link", { name: /Pétrole brut Brent/ })).toBeVisible();
+    await expect(page).toHaveURL(/\/markets\?q=PETROLE$/);
+    // Filtres combinés : une recherche et une classe
+    await page.getByLabel("Classe d'actif", { exact: true }).selectOption("COMMODITY");
+    await expect(page.getByText("2 instruments", { exact: true })).toBeVisible();
     // Cas vide : une recherche sans résultat est expliquée
     await page.getByLabel("Rechercher un instrument").fill("zzzz");
     await expect(page.getByText("Aucun instrument ne correspond")).toBeVisible();
-    await page.getByLabel("Rechercher un instrument").fill("");
+    await page.getByRole("button", { name: "Tous les instruments" }).click();
+    await expect(page.getByText(/^1\s082 instruments$/)).toBeVisible();
 
     // Ctrl+K depuis n'importe quel écran, puis Entrée
     await page.keyboard.press("Control+k");
@@ -56,7 +74,15 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/markets\/AIR$/);
     await expect(page.getByRole("heading", { level: 1, name: /Airbus/ })).toBeVisible();
-    await expect(page.getByText("Aéronautique et défense")).toBeVisible();
+    // Secteur commun (GICS), activité, identifiants et indices, avec leurs sources (ADR-016)
+    const terms = page.getByRole("region", { name: "Caractéristiques" });
+    await expect(terms).toContainText("Industrie");
+    await expect(terms.getByText("Aéronautique et défense")).toBeVisible();
+    await expect(terms.getByText("NL0000235190")).toBeVisible();
+    for (const index of ["CAC 40", "Euro Stoxx 50", "DAX"]) {
+      await expect(terms.getByRole("link", { name: index })).toBeVisible();
+    }
+    await expect(terms.getByRole("link", { name: "Wikidata" })).toBeVisible();
     await expect(page.getByRole("list", { name: "Séances de la semaine" })).toContainText(
       "lundi 09:00 → lundi 17:30",
     );
@@ -70,7 +96,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await page.screenshot({ path: testInfo.outputPath("fiche-actif.png"), fullPage: true });
 
     // Les places de cotation dans la barre du haut
-    await page.getByRole("button", { name: /^Marchés : \d+\/21 ouverts$/ }).click();
+    await page.getByRole("button", { name: /^Marchés : \d+\/30 ouverts$/ }).click();
     await expect(page.getByText("CME Globex (NYMEX, COMEX)")).toBeVisible();
     await page.keyboard.press("Escape");
 
@@ -91,14 +117,22 @@ test.describe("marchés sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, "trader@floorlight.test");
 
-    // Indices de référence : suivis, jamais négociables (étape B)
-    await page.goto("/markets");
-    await page.getByRole("tab", { name: "Indices (3)" }).click();
-    const indices = page.getByRole("table", { name: "Indices" });
+    // Indices de référence : suivis, jamais négociables (étapes B et D)
+    await page.goto("/markets?classe=INDEX");
+    await expect(page.getByText("26 instruments", { exact: true })).toBeVisible();
+    const indices = page.getByRole("table", { name: "Instruments" });
     for (const name of ["S&P 500", "Euro Stoxx 50", "TUNINDEX"]) {
       await expect(indices.getByRole("link", { name: new RegExp(name) })).toBeVisible();
     }
     await page.screenshot({ path: testInfo.outputPath("indices.png"), fullPage: true });
+    // Depuis la planète (EXT-11), « ?place= » ne garde que les instruments d'une place : ici
+    // Londres, une des 9 places ajoutées avec le catalogue élargi
+    await page.goto("/markets?place=LSE");
+    await expect(page.getByLabel("Place de cotation", { exact: true })).toHaveValue("LSE");
+    await expect(
+      page.getByRole("table", { name: "Instruments" }).getByText("London Stock Exchange").first(),
+    ).toBeVisible();
+    await page.goto("/markets?classe=INDEX");
     await indices.getByRole("link", { name: /TUNINDEX/ }).click();
     await expect(page.getByRole("heading", { level: 1, name: /TUNINDEX/ })).toBeVisible();
     await expect(page.getByText("Non négociable", { exact: true })).toBeVisible();
@@ -408,7 +442,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     // De la liste des marchés à la fiche du dollar face au dinar, puis à ses actualités
     await page.getByLabel("Rechercher un instrument").fill("dinar");
     await page
-      .getByRole("table", { name: "Tous les instruments" })
+      .getByRole("table", { name: "Instruments" })
       .getByRole("link", { name: /Dollar américain \/ Dinar tunisien/ })
       .click();
     await expect(page).toHaveURL(/\/markets\/USDTND$/);
@@ -429,7 +463,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await signIn(page, "analyste@floorlight.test");
 
     const screens = [
-      { path: "/markets", content: page.getByRole("table", { name: "Tous les instruments" }) },
+      { path: "/markets", content: page.getByRole("table", { name: "Instruments" }) },
       {
         path: "/markets/UST-2035",
         content: page.getByRole("heading", { level: 2, name: "Caractéristiques" }),

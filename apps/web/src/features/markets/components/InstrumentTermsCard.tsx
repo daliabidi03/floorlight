@@ -1,4 +1,4 @@
-import type { InstrumentDetail } from "@/shared/lib/api/generated/market-engine";
+import type { EquityProfile, InstrumentDetail } from "@/shared/lib/api/generated/market-engine";
 import { formatDate, formatNumber, formatRate } from "@/shared/i18n/format";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 import { Card } from "@/shared/ui/Card";
@@ -20,7 +20,25 @@ function termsOf(instrument: InstrumentDetail): Term[] {
     { label: "Pas de cotation", code: "tick-size", value: instrument.tickSize },
   ];
   if (instrument.equity !== null) {
-    return [{ label: "Secteur", code: "sector", value: instrument.equity.sector }, ...common];
+    const equity = instrument.equity;
+    const terms: Term[] = [{ label: "Secteur", code: "sector", value: equity.sectorLabel }];
+    if (equity.activity !== null) {
+      terms.push({ label: "Activité", code: "sector", value: equity.activity });
+    }
+    if (equity.indexLists.length > 0) {
+      terms.push({
+        label: "Indices",
+        code: "index-constituent",
+        value: equity.indexLists.map((item) => item.name).join(", "),
+      });
+    }
+    if (equity.isin !== null) {
+      terms.push({ label: "Code ISIN", code: "isin", value: equity.isin });
+    }
+    if (equity.lei !== null) {
+      terms.push({ label: "LEI", code: "lei", value: equity.lei });
+    }
+    return [...terms, ...common];
   }
   if (instrument.bond !== null) {
     const bond = instrument.bond;
@@ -67,6 +85,49 @@ function termsOf(instrument: InstrumentDetail): Term[] {
   return common;
 }
 
+/**
+ * D'où viennent le secteur, les indices et les identifiants : le classement de la liste (GICS,
+ * ICB…) ou celui de Floorlight, la page de chaque liste de constituants, Wikidata (ADR-016).
+ */
+function EquitySources({ equity }: { equity: EquityProfile }) {
+  return (
+    <p className="mt-4 text-sm text-text-muted">
+      Secteur commun (11 secteurs GICS)
+      {equity.sectorSource === null ? "" : `, d'après : ${equity.sectorSource}`}.
+      {equity.indexLists.length > 0 && (
+        <>
+          {" "}
+          Listes des constituants :{" "}
+          {equity.indexLists.map((item, index) => (
+            <span key={item.code}>
+              {index > 0 && ", "}
+              <a href={item.sourceUrl} target="_blank" rel="noreferrer" className="underline">
+                {item.name}
+              </a>
+            </span>
+          ))}{" "}
+          (Wikipédia, CC BY-SA 4.0).
+        </>
+      )}
+      {(equity.isin !== null || equity.lei !== null) && (
+        <>
+          {" "}
+          Code ISIN et LEI :{" "}
+          <a
+            href="https://www.wikidata.org/"
+            target="_blank"
+            rel="noreferrer"
+            className="underline"
+          >
+            Wikidata
+          </a>{" "}
+          (CC0).
+        </>
+      )}
+    </p>
+  );
+}
+
 /** Fiche d'identité de l'instrument (TRD-01, ANA-02 pour les données fondamentales en tranche 5). */
 export function InstrumentTermsCard({ instrument }: { instrument: InstrumentDetail }) {
   return (
@@ -89,6 +150,7 @@ export function InstrumentTermsCard({ instrument }: { instrument: InstrumentDeta
         au {formatDate(instrument.referencePrice.asOf)}. Source : {instrument.referencePrice.source}
         .
       </p>
+      {instrument.equity !== null && <EquitySources equity={instrument.equity} />}
       {instrument.bond?.isRepresentativeIssue === true && (
         <p className="mt-4 text-sm text-text-muted">
           Émission type : ses caractéristiques sont choisies pour l'apprentissage ; son prix suit la

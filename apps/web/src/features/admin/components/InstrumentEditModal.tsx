@@ -5,10 +5,12 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 
 import { ProblemNotice } from "@/features/auth/components/ProblemNotice";
-import type { AdminInstrumentResponse } from "@/shared/lib/api/generated/market-engine";
+import { SECTOR_OPTIONS } from "@/features/markets/utils/labels";
+import { type AdminInstrumentResponse, Sector } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
 import { Modal } from "@/shared/ui/Modal";
+import { SelectField } from "@/shared/ui/SelectField";
 import { TextField } from "@/shared/ui/TextField";
 import { useToastStore } from "@/shared/ui/toast-store";
 
@@ -23,7 +25,8 @@ const editSchema = z.object({
     .string()
     .trim()
     .regex(/^([A-Z0-9.=^-]{1,20})?$/, "Ex. NESN.SW, GBPJPY=X, CL=F."),
-  sector: z.string().trim().max(MAX_TEXT),
+  // Un des 11 secteurs communs (ADR-016 D3) ; vide seulement pour une action qui n'en a pas
+  sector: z.union([z.enum(Sector), z.literal("")]),
   unit: z.string().trim().max(MAX_TEXT),
   issuer: z.string().trim().max(MAX_TEXT),
   issuerCountry: z
@@ -70,7 +73,7 @@ export function InstrumentEditModal({ instrument }: { instrument: AdminInstrumen
           name: values.name,
           description: values.description,
           historySymbol: blankToNull(values.historySymbol),
-          sector: blankToNull(values.sector),
+          sector: values.sector === "" ? null : values.sector,
           unit: blankToNull(values.unit),
           issuer: blankToNull(values.issuer),
           issuerCountry: blankToNull(values.issuerCountry),
@@ -114,7 +117,17 @@ export function InstrumentEditModal({ instrument }: { instrument: AdminInstrumen
           {...form.register("description")}
         />
         {assetClass === "EQUITY" && (
-          <TextField label="Secteur" error={errors.sector?.message} {...form.register("sector")} />
+          <SelectField
+            label="Secteur"
+            glossaryCode="sector"
+            options={
+              terms.sector === null || terms.sector === undefined
+                ? [{ value: "", label: "Choisissez un secteur" }, ...SECTOR_OPTIONS]
+                : SECTOR_OPTIONS
+            }
+            error={errors.sector?.message}
+            {...form.register("sector")}
+          />
         )}
         {assetClass === "COMMODITY" && (
           <TextField

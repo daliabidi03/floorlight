@@ -4,7 +4,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { InstrumentSummary } from "@/shared/lib/api/generated/market-engine";
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
 import {
+  catalogueHandlers,
   FAKE_INSTRUMENTS,
+  fakeEquityProfile,
   fakeInstrumentDetail,
   fakeMarketStatus,
   fakeQuote,
@@ -12,7 +14,7 @@ import {
   quoteHandlers,
 } from "@/test/fake-market";
 import { emitRealtime } from "@/test/fake-realtime";
-import { jsonResponse, renderAppAt } from "@/test/render";
+import { renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
 
@@ -87,6 +89,9 @@ const TREASURY_2028: InstrumentSummary = {
   isTradable: true,
   quoteProvider: null,
   quoteDelayMinutes: null,
+  sector: null,
+  sectorLabel: null,
+  isFeatured: true,
 };
 
 /** Coca-Cola coté par le fournisseur, cours de 13:45 UTC reçu à 14:00:01 ; l'obligation, simulée. */
@@ -148,21 +153,20 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
     stubPlatform({
       ...sessionHandlers(TRADER),
       ...marketHandlers(),
-      "GET /api/v1/market/instruments": () =>
-        jsonResponse(200, [...FAKE_INSTRUMENTS, TREASURY_2028]),
+      ...catalogueHandlers([...FAKE_INSTRUMENTS, TREASURY_2028]),
       ...quoteHandlers([KO_REAL, BOND_SIMULATED], REAL_DELAYED),
     });
     await renderAppAt("/markets");
 
-    const table = await screen.findByRole("table", { name: "Tous les instruments" });
-    const bond = (await within(table).findByText("98,512")).closest("tr");
-    const coca = within(table).getByText("91,62").closest("tr");
+    const table = await screen.findByRole("table", { name: "Instruments" });
+    const bond = (await within(table).findByText("98,512")).closest('[role="row"]');
+    const coca = within(table).getByText("91,62").closest('[role="row"]');
     expect(bond).toHaveTextContent("Simulé");
     expect(coca).not.toHaveTextContent("Simulé");
     expect(screen.getByText("Prix en direct")).toHaveTextContent("Réel différé");
   });
 
-  it("chaque ligne du tableau dit le délai de sa cotation, ou pourquoi elle est simulée", async () => {
+  it("chaque ligne de la liste dit le délai de sa cotation, ou pourquoi elle est simulée", async () => {
     const airbusReal = fakeQuote({
       symbol: "AIR",
       price: "192.74",
@@ -178,14 +182,14 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
     stubPlatform({
       ...sessionHandlers(TRADER),
       ...marketHandlers(),
-      "GET /api/v1/market/instruments": () =>
-        jsonResponse(200, [...FAKE_INSTRUMENTS, TREASURY_2028]),
+      ...catalogueHandlers([...FAKE_INSTRUMENTS, TREASURY_2028]),
       ...quoteHandlers([KO_REAL, airbusReal, euroReal, BOND_SIMULATED], FALLING_BACK_YAHOO_ONLY),
     });
     await renderAppAt("/markets");
 
-    const table = await screen.findByRole("table", { name: "Tous les instruments" });
-    const row = async (price: string) => (await within(table).findByText(price)).closest("tr");
+    const table = await screen.findByRole("table", { name: "Instruments" });
+    const row = async (price: string) =>
+      (await within(table).findByText(price)).closest('[role="row"]');
     expect(await row("192,74")).toHaveTextContent("différé 15 min");
     expect(await row("1,11300")).toHaveTextContent("temps réel");
     // Yahoo ne publie pas le délai du NYSE : la ligne le dit, la fiche donne l'heure du cours
@@ -201,7 +205,10 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
       currency: "USD",
       tickSize: "0.01",
       currencyPair: null,
-      equity: { sector: "Consommation de base" },
+      equity: fakeEquityProfile({
+        sector: "CONSUMER_STAPLES",
+        sectorLabel: "Consommation de base",
+      }),
       quoteDelayMinutes: null,
     });
     stubPlatform({

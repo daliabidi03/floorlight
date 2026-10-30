@@ -112,7 +112,7 @@ test.describe("flux d'actualités sur la plateforme démarrée", ADMIN_ACCOUNT, 
     await signIn(page, "admin@floorlight.test");
     await page.goto("/admin/market-data");
     const table = page.getByRole("table", { name: "Instruments du catalogue" });
-    // 62 instruments, 25 par page : la recherche amène le cuivre. Aucun autre parcours ne le lit
+    // 1 082 instruments, 25 par page : la recherche amène le cuivre. Aucun autre parcours ne le lit
     // pendant que celui-ci le renomme.
     await expect(table.getByRole("row", { name: /Coca-Cola/ })).toBeVisible();
     const axe = await analyzeAccessibility(page);
@@ -183,7 +183,7 @@ test.describe("flux d'actualités sur la plateforme démarrée", ADMIN_ACCOUNT, 
     await dialog.getByLabel("Symbole", { exact: true }).fill("KO");
     await dialog.getByLabel("Nom").fill("Doublon");
     await dialog.getByLabel("Description").fill("Essai d'un symbole déjà pris.");
-    await dialog.getByLabel("Secteur").fill("Essai");
+    await dialog.getByLabel("Secteur", { exact: true }).selectOption("CONSUMER_STAPLES");
     await dialog.getByLabel("Prix de départ (USD)").fill("90");
     await dialog.getByRole("button", { name: "Ajouter" }).click();
     await expect(dialog.getByText("Un instrument porte déjà le symbole KO.")).toBeVisible();

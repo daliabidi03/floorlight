@@ -5,11 +5,12 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 
 import { ProblemNotice } from "@/features/auth/components/ProblemNotice";
-import { ASSET_CLASS_LABELS, ASSET_CLASSES } from "@/features/markets/utils/labels";
-import type {
-  AssetClass,
-  AssetClassMarketsResponse,
-  InstrumentCreate,
+import { ASSET_CLASS_LABELS, ASSET_CLASSES, SECTOR_OPTIONS } from "@/features/markets/utils/labels";
+import {
+  type AssetClass,
+  type AssetClassMarketsResponse,
+  type InstrumentCreate,
+  Sector,
 } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
@@ -56,7 +57,8 @@ const instrumentSchema = z
       .string()
       .trim()
       .regex(/^([A-Z0-9.=^-]{1,20})?$/, "Ex. NESN.SW, GBPJPY=X, CL=F."),
-    sector: z.string().trim().max(MAX_TEXT),
+    // Un des 11 secteurs communs (ADR-016 D3), choisi dans la liste
+    sector: z.union([z.enum(Sector), z.literal("")]),
     unit: z.string().trim().max(MAX_TEXT),
     baseCurrency: z.string(),
     quoteCurrency: z.string(),
@@ -80,7 +82,7 @@ const instrumentSchema = z
       require(values.referencePrice !== undefined, "referencePrice", "Indiquez le prix de départ.");
     }
     if (values.assetClass === "EQUITY") {
-      require(values.sector !== "", "sector", "Indiquez le secteur.");
+      require(values.sector !== "", "sector", "Choisissez le secteur.");
     }
     if (values.assetClass === "COMMODITY") {
       require(values.unit !== "", "unit", "Indiquez l'unité, ex. baril.");
@@ -108,7 +110,11 @@ function toRequest(values: InstrumentValues): InstrumentCreate {
   const price = values.referencePrice === undefined ? null : String(values.referencePrice);
   switch (values.assetClass) {
     case "EQUITY":
-      return { ...common, referencePrice: price, terms: { sector: values.sector } };
+      return {
+        ...common,
+        referencePrice: price,
+        terms: { sector: values.sector === "" ? null : values.sector },
+      };
     case "COMMODITY":
       return { ...common, referencePrice: price, terms: { unit: values.unit } };
     case "FOREX":
@@ -258,7 +264,13 @@ export function InstrumentCreateModal({ markets, pairCurrencies }: InstrumentCre
           {...form.register("description")}
         />
         {assetClass === "EQUITY" && (
-          <TextField label="Secteur" error={errors.sector?.message} {...form.register("sector")} />
+          <SelectField
+            label="Secteur"
+            glossaryCode="sector"
+            options={[{ value: "", label: "Choisissez un secteur" }, ...SECTOR_OPTIONS]}
+            error={errors.sector?.message}
+            {...form.register("sector")}
+          />
         )}
         {assetClass === "COMMODITY" && (
           <TextField

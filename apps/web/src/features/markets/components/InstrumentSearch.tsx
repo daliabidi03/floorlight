@@ -6,7 +6,7 @@ import { CommandPalette } from "@/shared/ui/CommandPalette";
 
 import { useInstrumentCatalogue } from "../hooks/useInstrumentCatalogue";
 import { ASSET_CLASS_LABELS } from "../utils/labels";
-import { filterInstruments } from "../utils/search";
+import { rankInstruments } from "../utils/search";
 
 /** Ctrl+K (ou Cmd+K sur Mac) : la recherche d'actif s'ouvre depuis n'importe quel écran. */
 function isSearchShortcut(event: KeyboardEvent): boolean {
@@ -33,7 +33,7 @@ export function InstrumentSearch() {
     };
   }, []);
 
-  const items = filterInstruments(catalogue.instruments, query).map((instrument) => ({
+  const items = rankInstruments(catalogue.instruments, query).map((instrument) => ({
     id: instrument.symbol,
     title: `${instrument.name} · ${instrument.symbol}`,
     subtitle: `${ASSET_CLASS_LABELS[instrument.assetClass].singular} · ${instrument.currency}`,

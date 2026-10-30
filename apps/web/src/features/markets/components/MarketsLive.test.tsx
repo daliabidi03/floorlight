@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
 import {
+  fakeEquityProfile,
   fakeInstrumentDetail,
   fakeMarketStatus,
   fakeQuote,
@@ -23,10 +24,10 @@ describe("Cotations en direct (UI-06)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers(), ...quoteHandlers() });
     await renderAppAt("/markets");
 
-    const table = await screen.findByRole("table", { name: "Tous les instruments" });
-    const coca = (await within(table).findByText("91,41")).closest("tr");
+    const table = await screen.findByRole("table", { name: "Instruments" });
+    const coca = (await within(table).findByText("91,41")).closest('[role="row"]');
     expect(coca).toHaveTextContent("+0,25 %");
-    const airbus = within(table).getByText("190,50").closest("tr");
+    const airbus = within(table).getByText("190,50").closest('[role="row"]');
     expect(airbus).toHaveTextContent("-1,16 %");
     expect(within(table).getByText("1,11306")).toBeInTheDocument();
     expect(screen.getAllByText("Simulé").length).toBeGreaterThan(0);
@@ -55,7 +56,10 @@ describe("Cotations en direct (UI-06)", () => {
       currency: "USD",
       tickSize: "0.01",
       currencyPair: null,
-      equity: { sector: "Consommation de base" },
+      equity: fakeEquityProfile({
+        sector: "CONSUMER_STAPLES",
+        sectorLabel: "Consommation de base",
+      }),
     });
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([coca]), ...quoteHandlers() });
     await renderAppAt("/markets/KO");

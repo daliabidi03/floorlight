@@ -928,6 +928,312 @@
         }
       }
     },
+    "/api/v1/market/instruments/page": {
+      "get": {
+        "tags": [
+          "Catalogue"
+        ],
+        "summary": "Une page d'instruments filtrés (classe, place, secteur, devise, texte), avec les options de chaque filtre",
+        "operationId": "pageInstruments",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "assetClass",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AssetClass"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assetclass"
+            }
+          },
+          {
+            "name": "marketCode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z_]{1,29}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Marketcode"
+            }
+          },
+          {
+            "name": "sector",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Sector"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sector"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Currency"
+            }
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Texte recherché",
+              "title": "Query"
+            },
+            "description": "Texte recherché"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InstrumentPageResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/market/instruments/{symbol}": {
       "get": {
         "tags": [
@@ -7190,6 +7496,46 @@
         ],
         "title": "CandlesResponse"
       },
+      "CatalogueFacetsResponse": {
+        "properties": {
+          "assetClasses": {
+            "items": {
+              "$ref": "#/components/schemas/FacetCountResponse"
+            },
+            "type": "array",
+            "title": "Assetclasses"
+          },
+          "markets": {
+            "items": {
+              "$ref": "#/components/schemas/FacetCountResponse"
+            },
+            "type": "array",
+            "title": "Markets"
+          },
+          "sectors": {
+            "items": {
+              "$ref": "#/components/schemas/FacetCountResponse"
+            },
+            "type": "array",
+            "title": "Sectors"
+          },
+          "currencies": {
+            "items": {
+              "$ref": "#/components/schemas/FacetCountResponse"
+            },
+            "type": "array",
+            "title": "Currencies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assetClasses",
+          "markets",
+          "sectors",
+          "currencies"
+        ],
+        "title": "CatalogueFacetsResponse"
+      },
       "CommodityFactorResponse": {
         "properties": {
           "side": {
@@ -8145,16 +8491,89 @@
       "EquityProfile": {
         "properties": {
           "sector": {
+            "$ref": "#/components/schemas/Sector"
+          },
+          "sectorLabel": {
             "type": "string",
-            "title": "Sector",
+            "title": "Sectorlabel",
             "examples": [
               "Consommation de base"
             ]
+          },
+          "sectorSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sectorsource",
+            "description": "Classement d'où vient le secteur (GICS, ICB…) ou « classement Floorlight »",
+            "examples": [
+              "GICS : Consumer Staples"
+            ]
+          },
+          "activity": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Activity",
+            "description": "Activité détaillée, quand le catalogue la précise",
+            "examples": [
+              "Boissons"
+            ]
+          },
+          "isin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Isin",
+            "examples": [
+              "US1912161007"
+            ]
+          },
+          "lei": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lei",
+            "description": "Identifiant d'entité juridique (ISO 17442)"
+          },
+          "indexLists": {
+            "items": {
+              "$ref": "#/components/schemas/IndexListResponse"
+            },
+            "type": "array",
+            "title": "Indexlists",
+            "description": "Listes d'indices dont la société fait partie"
           }
         },
         "type": "object",
         "required": [
-          "sector"
+          "sector",
+          "sectorLabel",
+          "sectorSource",
+          "activity",
+          "isin",
+          "lei",
+          "indexLists"
         ],
         "title": "EquityProfile"
       },
@@ -8452,6 +8871,26 @@
         ],
         "title": "ExecutionParametersUpdate"
       },
+      "FacetCountResponse": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value",
+            "description": "Valeur du filtre (classe, place, secteur ou devise)"
+          },
+          "count": {
+            "type": "integer",
+            "title": "Count",
+            "description": "Nombre d'instruments actifs du catalogue qui la portent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "count"
+        ],
+        "title": "FacetCountResponse"
+      },
       "FactorSide": {
         "type": "string",
         "enum": [
@@ -8667,6 +9106,36 @@
           "checks"
         ],
         "title": "HealthResponse"
+      },
+      "IndexListResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "SPX"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "S&P 500"
+            ]
+          },
+          "sourceUrl": {
+            "type": "string",
+            "title": "Sourceurl",
+            "description": "Page qui publie la liste des constituants (Wikipédia)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "sourceUrl"
+        ],
+        "title": "IndexListResponse"
       },
       "IndicatorKind": {
         "type": "string",
@@ -8993,6 +9462,36 @@
               15
             ]
           },
+          "sector": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sector"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Secteur commun d'une action (11 secteurs GICS) ; vide pour les autres classes"
+          },
+          "sectorLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sectorlabel",
+            "examples": [
+              "Consommation de base"
+            ]
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "title": "Isfeatured",
+            "description": "Instrument du catalogue d'origine, montré dans le bandeau des cotations"
+          },
           "description": {
             "type": "string",
             "title": "Description",
@@ -9078,6 +9577,9 @@
           "isTradable",
           "quoteProvider",
           "quoteDelayMinutes",
+          "sector",
+          "sectorLabel",
+          "isFeatured",
           "description",
           "market",
           "referencePrice",
@@ -9089,6 +9591,44 @@
           "noOfficialLinkReason"
         ],
         "title": "InstrumentDetail"
+      },
+      "InstrumentPageResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/InstrumentSummary"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page",
+            "description": "Numéro de la page, à partir de 0"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "totalCount": {
+            "type": "integer",
+            "title": "Totalcount",
+            "description": "Instruments qui passent les filtres, toutes pages"
+          },
+          "facets": {
+            "$ref": "#/components/schemas/CatalogueFacetsResponse",
+            "description": "Options de chaque filtre, comptées sur tout le catalogue actif"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "size",
+          "totalCount",
+          "facets"
+        ],
+        "title": "InstrumentPageResponse"
       },
       "InstrumentParametersResponse": {
         "properties": {
@@ -9224,6 +9764,36 @@
             "examples": [
               15
             ]
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sector"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Secteur commun d'une action (11 secteurs GICS) ; vide pour les autres classes"
+          },
+          "sectorLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sectorlabel",
+            "examples": [
+              "Consommation de base"
+            ]
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "title": "Isfeatured",
+            "description": "Instrument du catalogue d'origine, montré dans le bandeau des cotations"
           }
         },
         "type": "object",
@@ -9237,7 +9807,10 @@
           "lotSize",
           "isTradable",
           "quoteProvider",
-          "quoteDelayMinutes"
+          "quoteDelayMinutes",
+          "sector",
+          "sectorLabel",
+          "isFeatured"
         ],
         "title": "InstrumentSummary"
       },
@@ -9246,15 +9819,13 @@
           "sector": {
             "anyOf": [
               {
-                "type": "string",
-                "maxLength": 80
+                "$ref": "#/components/schemas/Sector"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Sector",
-            "description": "Action"
+            "description": "Action : un des 11 secteurs communs"
           },
           "unit": {
             "anyOf": [
@@ -9385,15 +9956,13 @@
           "sector": {
             "anyOf": [
               {
-                "type": "string",
-                "maxLength": 80
+                "$ref": "#/components/schemas/Sector"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Sector",
-            "description": "Action"
+            "description": "Action : un des 11 secteurs communs"
           },
           "unit": {
             "anyOf": [
@@ -9545,14 +10114,13 @@
           "sector": {
             "anyOf": [
               {
-                "type": "string",
-                "maxLength": 80
+                "$ref": "#/components/schemas/Sector"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Sector"
+            "description": "Action : un des 11 secteurs communs"
           },
           "unit": {
             "anyOf": [
@@ -11681,6 +12249,23 @@
           "name"
         ],
         "title": "RssSourceResponse"
+      },
+      "Sector": {
+        "type": "string",
+        "enum": [
+          "ENERGY",
+          "MATERIALS",
+          "INDUSTRIALS",
+          "CONSUMER_DISCRETIONARY",
+          "CONSUMER_STAPLES",
+          "HEALTH_CARE",
+          "FINANCIALS",
+          "INFORMATION_TECHNOLOGY",
+          "COMMUNICATION_SERVICES",
+          "UTILITIES",
+          "REAL_ESTATE"
+        ],
+        "title": "Sector"
       },
       "ServiceStateResponse": {
         "properties": {

@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { ASSET_CLASS_LABELS, ASSET_CLASSES } from "@/features/markets/utils/labels";
 import type {
   CurveParametersResponse,
@@ -5,20 +7,30 @@ import type {
   ParameterValue,
 } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
+import { normalizeForSearch } from "@/shared/lib/search-text";
 import { Card } from "@/shared/ui/Card";
 import { DataTable, type DataTableColumn } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { Tabs } from "@/shared/ui/Tabs";
+import { TextField } from "@/shared/ui/TextField";
 
 import { useModelParameters } from "../hooks/useModelParameters";
 import { MODEL_LABELS, PARAMETER_DISPLAY, formatParameter } from "../utils/model-parameters";
 import { CurveParametersModal } from "./CurveParametersModal";
 import { InstrumentParametersModal } from "./InstrumentParametersModal";
 
-/** Une classe d'actifs tient sur une page : 6 instruments au plus au catalogue. */
+/** 25 lignes par page ; la recherche amène un instrument parmi les 956 actions (ADR-016). */
 const PAGE_SIZE = 25;
+
+function matches(instrument: InstrumentParametersResponse, needle: string): boolean {
+  return (
+    needle === "" ||
+    normalizeForSearch(instrument.symbol).includes(needle) ||
+    normalizeForSearch(instrument.name).includes(needle)
+  );
+}
 
 function ParameterList({
   parameters,
@@ -45,6 +57,7 @@ function ParameterList({
  */
 export function ModelParametersCards() {
   const { parameters, isLoading, error, retry } = useModelParameters();
+  const [query, setQuery] = useState("");
 
   if (isLoading) {
     return <Skeleton className="h-96 w-full" />;
@@ -107,9 +120,12 @@ export function ModelParametersCards() {
     ];
   }
 
+  const needle = normalizeForSearch(query);
   const tabs = ASSET_CLASSES.map((assetClass) => ({
     assetClass,
-    instruments: parameters.instruments.filter((item) => item.assetClass === assetClass),
+    instruments: parameters.instruments.filter(
+      (item) => item.assetClass === assetClass && matches(item, needle),
+    ),
   })).filter((tab) => tab.instruments.length > 0);
 
   const curveColumns: DataTableColumn<CurveParametersResponse>[] = [
@@ -137,13 +153,35 @@ export function ModelParametersCards() {
           Utilisés par les modes Simulé et Réel différé (obligations, repli). Le modèle de chaque
           instrument est fixe ; ses paramètres se règlent ici.
         </p>
-        {tabs.length === 0 ? (
+        {parameters.instruments.length > 0 && (
+          <div className="mb-4 w-full max-w-xs">
+            <TextField
+              label="Rechercher un instrument"
+              type="search"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+              }}
+              placeholder="Symbole ou nom : KO, Airbus…"
+            />
+          </div>
+        )}
+        {parameters.instruments.length === 0 && (
           <EmptyState
             title="Aucun instrument actif"
             description="Les instruments archivés ne sont plus simulés : réactivez-en un dans « Données de marché et actualités »."
           />
-        ) : (
+        )}
+        {parameters.instruments.length > 0 && tabs.length === 0 && (
+          <EmptyState
+            title="Aucun instrument ne correspond"
+            description="Essayez un symbole (KO) ou une partie du nom (Coca)."
+          />
+        )}
+        {tabs.length > 0 && (
           <Tabs
+            // Une recherche qui retire l'onglet ouvert rouvre le premier onglet restant
+            key={tabs.map((tab) => tab.assetClass).join(",")}
             label="Classes d'actifs"
             items={tabs.map(({ assetClass, instruments }) => {
               const label = ASSET_CLASS_LABELS[assetClass].plural;
