@@ -6,6 +6,8 @@ import io.github.resilience4j.circuitbreaker.CircuitBreakerConfig;
 import io.github.resilience4j.retry.Retry;
 import io.github.resilience4j.retry.RetryConfig;
 import java.time.Duration;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.function.Supplier;
 import org.springframework.beans.factory.annotation.Qualifier;
@@ -17,6 +19,7 @@ import tn.esprit.floorlight.risk.domain.RiskCalculator;
 import tn.esprit.floorlight.risk.domain.RiskComparison;
 import tn.esprit.floorlight.risk.domain.RiskQuery;
 import tn.esprit.floorlight.risk.domain.RiskReport;
+import tn.esprit.floorlight.shared.ReplayedInstant;
 
 /**
  * Indicateurs de risque calculés chez market-engine ({@code POST /internal/v1/risk/report}, ADR-012
@@ -48,29 +51,45 @@ class MarketEngineRiskCalculator implements RiskCalculator {
                     .retryExceptions(ResourceAccessException.class)
                     .build());
 
-    MarketEngineRiskCalculator(@Qualifier("marketEngineRestClient") RestClient client) {
+    private final ReplayedInstant replayedInstant;
+
+    MarketEngineRiskCalculator(
+            @Qualifier("marketEngineRestClient") RestClient client, ReplayedInstant replayedInstant) {
         this.client = client;
+        this.replayedInstant = replayedInstant;
     }
 
-    /** Corps de la requête : montants en texte décimal, jamais en nombre à virgule flottante. */
-    record ReportRequest(String referenceCurrency, String cash, List<HoldingRequest> holdings) {}
+    /**
+     * Corps de la requête : montants en texte décimal, jamais en nombre à virgule flottante.
+     * {@code asOf} : absent sur la plateforme ; jour rejoué d'un client de démonstration (ADR-017),
+     * pour que son risque ne voie que les clôtures d'avant ce jour.
+     */
+    record ReportRequest(String referenceCurrency, String cash, List<HoldingRequest> holdings, LocalDate asOf) {}
 
     record HoldingRequest(String symbol, String quantity, String value) {}
 
     record CompositionRequest(String cash, List<HoldingRequest> holdings) {}
 
-    record CompareRequest(String referenceCurrency, CompositionRequest before, CompositionRequest after) {}
+    record CompareRequest(
+            String referenceCurrency, CompositionRequest before, CompositionRequest after, LocalDate asOf) {}
 
     @Override
     public RiskReport report(RiskQuery query) {
-        return protectedPost(REPORT_PATH, requestOf(query), RiskReport.class);
+        return protectedPost(REPORT_PATH, requestOf(query, replayedDay()), RiskReport.class);
     }
 
     @Override
     public RiskComparison compare(RiskQuery before, RiskQuery after) {
-        CompareRequest request =
-                new CompareRequest(before.referenceCurrency(), compositionOf(before), compositionOf(after));
+        CompareRequest request = new CompareRequest(
+                before.referenceCurrency(), compositionOf(before), compositionOf(after), replayedDay());
         return protectedPost(COMPARE_PATH, request, RiskComparison.class);
+    }
+
+    private LocalDate replayedDay() {
+        return replayedInstant
+                .current()
+                .map(instant -> LocalDate.ofInstant(instant, ZoneOffset.UTC))
+                .orElse(null);
     }
 
     private <T> T protectedPost(String path, Object body, Class<T> type) {
@@ -90,11 +109,11 @@ class MarketEngineRiskCalculator implements RiskCalculator {
     }
 
     private static CompositionRequest compositionOf(RiskQuery query) {
-        ReportRequest request = requestOf(query);
+        ReportRequest request = requestOf(query, null);
         return new CompositionRequest(request.cash(), request.holdings());
     }
 
-    private static ReportRequest requestOf(RiskQuery query) {
+    private static ReportRequest requestOf(RiskQuery query, LocalDate asOf) {
         return new ReportRequest(
                 query.referenceCurrency(),
                 query.cash().toPlainString(),
@@ -103,6 +122,7 @@ class MarketEngineRiskCalculator implements RiskCalculator {
                                 holding.symbol(),
                                 holding.quantity().toPlainString(),
                                 holding.value().toPlainString()))
-                        .toList());
+                        .toList(),
+                asOf);
     }
 }

@@ -20,6 +20,7 @@ import java.security.interfaces.ECPrivateKey;
 import java.security.interfaces.ECPublicKey;
 import java.security.spec.PKCS8EncodedKeySpec;
 import java.security.spec.X509EncodedKeySpec;
+import java.time.Clock;
 import java.time.Duration;
 import java.util.Base64;
 import java.util.List;
@@ -82,7 +83,7 @@ class JwtConfiguration {
     }
 
     @Bean
-    JwtDecoder jwtDecoder(ECKey jwtSigningKey, SecurityKeysProperties properties) {
+    JwtDecoder jwtDecoder(ECKey jwtSigningKey, SecurityKeysProperties properties, Clock clock) {
         // Seul l'algorithme ES256 est accepté, avec la seule clé publique de core-api
         DefaultJWTProcessor<SecurityContext> processor = new DefaultJWTProcessor<>();
         processor.setJWSKeySelector(new JWSVerificationKeySelector<>(
@@ -90,8 +91,12 @@ class JwtConfiguration {
         // Les dates et l'émetteur sont vérifiés par les validateurs ci-dessous, avec la même tolérance partout
         processor.setJWTClaimsSetVerifier((claims, context) -> {});
         NimbusJwtDecoder decoder = new NimbusJwtDecoder(processor);
+        // Dates jugées à l'horloge de l'application, celle qui a émis le jeton (les tests, le rejeu
+        // des clients de démonstration la remplacent)
+        JwtTimestampValidator timestamps = new JwtTimestampValidator(CLOCK_SKEW);
+        timestamps.setClock(clock);
         List<OAuth2TokenValidator<Jwt>> validators = List.of(
-                new JwtTimestampValidator(CLOCK_SKEW),
+                timestamps,
                 new JwtIssuerValidator(properties.jwt().issuer()),
                 new JwtClaimValidator<List<String>>(
                         JwtClaimNames.AUD,

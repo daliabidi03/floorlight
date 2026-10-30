@@ -7,6 +7,7 @@ Les séries connues d'avance sont lues ensemble (`preload`), en une requête (NF
 
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from datetime import date
 
 from app.domain.candles import Timeframe
 from app.domain.instrument import AssetClass, Instrument
@@ -38,13 +39,20 @@ class RiskHistoryLoader:
         self.catalogue = catalogue
         self.loaded = LoadedHistories()
         self.pairs: dict[tuple[str, str], str] | None = None
+        self.until: date | None = None
+
+    def limit_to(self, until: date | None) -> None:
+        """Ne lire que les clôtures d'avant `until` (clients de démonstration rejoués, ADR-017)."""
+        if until != self.until:
+            self.until = until
+            self.loaded = LoadedHistories()
 
     def preload(self, symbols: Iterable[str]) -> None:
         """Lit en une fois les clôtures des symboles qui ne sont pas encore chargés."""
         missing = sorted({symbol for symbol in symbols if symbol not in self.loaded.closes})
         if not missing:
             return
-        daily = self.candles.daily_closes(missing, HISTORY_SESSIONS_LOADED)
+        daily = self.candles.daily_closes(missing, HISTORY_SESSIONS_LOADED, self.until)
         self.loaded.closes.update(daily.closes)
         for source in daily.sources:
             self.loaded.sources[source.code] = source
@@ -59,6 +67,9 @@ class RiskHistoryLoader:
         known = self.loaded.closes.get(symbol)
         if known is not None:
             return known
+        if self.until is not None:
+            self.preload([symbol])
+            return self.loaded.closes.get(symbol, {})
         chart = self.candles.chart(symbol, Timeframe.D1, HISTORY_SESSIONS_LOADED)
         closes = {item.candle.open_time.date(): float(item.candle.close) for item in chart.candles}
         self.loaded.closes[symbol] = closes

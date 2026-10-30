@@ -96,6 +96,24 @@ class TestSimulation:
         # Mardi 27/10/2026, Nasdaq : clôture à 16:00 à New York (heure d'été), 20:00 UTC
         assert body["sessionClosesAt"] == "2026-10-27T20:00:00Z"
 
+    def test_a_replayed_order_is_judged_at_its_past_instant_with_real_hours(
+        self, engine_api: TestClient
+    ) -> None:
+        # Clients de démonstration (ADR-017) : lundi 03/08/2026 15:00 UTC, Nasdaq en séance
+        open_then = simulate(engine_api, symbol="AAPL", price="250.00", at="2026-08-03T15:00:00Z")
+        assert open_then.json()["status"] == "FILLED"
+        assert open_then.json()["sessionClosesAt"] == "2026-08-03T20:00:00Z"
+        # Samedi 01/08/2026 : place fermée à cet instant, même si elle est ouverte maintenant
+        weekend = simulate(engine_api, symbol="AAPL", price="250.00", at="2026-08-01T15:00:00Z")
+        assert weekend.json()["status"] == "WAITING"
+        assert weekend.json()["waitReason"] == "MARKET_CLOSED"
+
+    def test_a_replayed_order_cannot_be_dated_in_the_future(self, engine_api: TestClient) -> None:
+        response = simulate(engine_api, symbol="AAPL", price="250.00", at="2026-10-28T15:00:00Z")
+
+        assert response.status_code == 422
+        assert response.json()["code"] == "EXECUTION_IN_FUTURE"
+
     def test_an_order_on_a_closed_market_waits_for_the_opening(
         self, engine_api: TestClient
     ) -> None:

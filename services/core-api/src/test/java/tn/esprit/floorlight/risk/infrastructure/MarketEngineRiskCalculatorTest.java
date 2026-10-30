@@ -11,9 +11,11 @@ import java.net.InetSocketAddress;
 import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -68,6 +70,9 @@ class MarketEngineRiskCalculatorTest {
             """;
 
     private final AtomicReference<String> receivedBody = new AtomicReference<>();
+    /** Instant rejoué du test : aucun, comme sur la plateforme, sauf si le test en donne un. */
+    private final AtomicReference<Optional<Instant>> replayed = new AtomicReference<>(Optional.empty());
+
     private HttpServer server;
 
     private MarketEngineRiskCalculator calculatorAnswering(int status, String body) throws IOException {
@@ -92,7 +97,7 @@ class MarketEngineRiskCalculatorTest {
                 .baseUrl("http://127.0.0.1:" + server.getAddress().getPort())
                 .requestFactory(factory)
                 .build();
-        return new MarketEngineRiskCalculator(client);
+        return new MarketEngineRiskCalculator(client, replayed::get);
     }
 
     @AfterEach
@@ -103,13 +108,24 @@ class MarketEngineRiskCalculatorTest {
     }
 
     @Test
+    void aReplayedDaySendsItsDateSoThatOnlyEarlierClosesCount() throws IOException {
+        // Rejeu des clients de démonstration (ADR-017) : le risque du 03/08/2026 ignore la suite
+        replayed.set(Optional.of(Instant.parse("2026-08-03T15:00:00Z")));
+
+        calculatorAnswering(200, COMPLETE).report(KO_AND_BOND);
+
+        assertThat(receivedBody.get()).endsWith("\"asOf\":\"2026-08-03\"}");
+    }
+
+    @Test
     void theCompositionIsSentInDecimalTextAndTheReportIsRead() throws IOException {
         RiskReport report = calculatorAnswering(200, COMPLETE).report(KO_AND_BOND);
 
         assertThat(receivedBody.get())
                 .isEqualTo("{\"referenceCurrency\":\"USD\",\"cash\":\"1000.00\",\"holdings\":["
                         + "{\"symbol\":\"KO\",\"quantity\":\"60\",\"value\":\"6000.00\"},"
-                        + "{\"symbol\":\"UST-2031\",\"quantity\":\"40\",\"value\":\"3940.00\"}]}");
+                        + "{\"symbol\":\"UST-2031\",\"quantity\":\"40\",\"value\":\"3940.00\"}],"
+                        + "\"asOf\":null}");
         assertThat(report.status()).isEqualTo(RiskStatus.COMPLETE);
         assertThat(report.lastDay()).contains(LocalDate.of(2026, 10, 26));
         assertThat(report.portfolio()).hasValueSatisfying(indicators -> {
@@ -156,7 +172,8 @@ class MarketEngineRiskCalculatorTest {
                         + "{\"symbol\":\"KO\",\"quantity\":\"60\",\"value\":\"6000.00\"},"
                         + "{\"symbol\":\"UST-2031\",\"quantity\":\"40\",\"value\":\"3940.00\"}]},"
                         + "\"after\":{\"cash\":\"0.00\",\"holdings\":["
-                        + "{\"symbol\":\"KO\",\"quantity\":\"100\",\"value\":\"10000.00\"}]}}");
+                        + "{\"symbol\":\"KO\",\"quantity\":\"100\",\"value\":\"10000.00\"}]},"
+                        + "\"asOf\":null}");
         assertThat(comparison.after().status()).isEqualTo(RiskStatus.COMPLETE);
     }
 

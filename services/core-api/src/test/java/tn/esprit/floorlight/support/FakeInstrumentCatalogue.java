@@ -18,13 +18,19 @@ public class FakeInstrumentCatalogue implements InstrumentCatalogue {
     public static final InstrumentTerms MICROSOFT = equity("MSFT", "Microsoft", "NASDAQ", "USD", "0.01");
 
     public static final InstrumentTerms TOYOTA = equity("7203", "Toyota Motor", "TSE", "JPY", "1");
+    /**
+     * Réservé au test du rejeu des clients de démonstration (ADR-017) : ses cotations sont datées
+     * du passé, aucun autre test ne doit en publier de plus récentes.
+     */
+    public static final InstrumentTerms DEMO_REPLAY = equity("DMO", "Société rejouée", "NYSE", "USD", "0.01");
+
     public static final InstrumentTerms EURO_DOLLAR = new InstrumentTerms(
             "EURUSD", "Euro / Dollar", "FOREX", "FOREX", "USD", new BigDecimal("0.00001"), BigDecimal.ONE, true);
     public static final InstrumentTerms SP_500 = new InstrumentTerms(
             "SPX", "S&P 500", "INDEX", "NYSE", "USD", new BigDecimal("0.01"), BigDecimal.ONE, false);
 
     private final Map<String, InstrumentTerms> instruments =
-            List.of(APPLE, AIRBUS, MICROSOFT, TOYOTA, EURO_DOLLAR, SP_500).stream()
+            List.of(APPLE, AIRBUS, MICROSOFT, TOYOTA, DEMO_REPLAY, EURO_DOLLAR, SP_500).stream()
                     .collect(Collectors.toMap(InstrumentTerms::symbol, Function.identity()));
 
     private static InstrumentTerms equity(String symbol, String name, String market, String currency, String tick) {

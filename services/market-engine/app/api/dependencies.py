@@ -39,6 +39,7 @@ from app.services.official_report_repository import OfficialReportRepository
 from app.services.performance_service import PerformanceService
 from app.services.platform_pulse import PlatformPulseReader
 from app.services.public_demo_service import PublicDemoService
+from app.services.real_history_service import RealHistoryService
 from app.services.reference_repository import ReferenceRepository
 from app.services.risk_history import RiskHistoryLoader
 from app.services.risk_service import RiskService
@@ -137,6 +138,14 @@ def get_public_demo_service(
         CatalogueRepository(engine),
         SimulationRepository(engine),
         ExecutionParametersService(engine),
+    )
+
+
+def get_real_history_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> RealHistoryService:
+    return RealHistoryService(
+        CandleRepository(engine), CatalogueRepository(engine), DataSourceRepository(engine)
     )
 
 
@@ -260,6 +269,7 @@ PlatformPulse = Annotated[PlatformPulseReader, Depends(get_platform_pulse)]
 DataSources = Annotated[DataSourceRepository, Depends(get_data_source_repository)]
 Fundamentals = Annotated[FundamentalsService, Depends(get_fundamentals_service)]
 News = Annotated[NewsService, Depends(get_news_service)]
+RealHistories = Annotated[RealHistoryService, Depends(get_real_history_service)]
 NewsFeedAdmin = Annotated[NewsFeedAdminService, Depends(get_news_feed_admin_service)]
 InstrumentAdmin = Annotated[InstrumentAdminService, Depends(get_instrument_admin_service)]
 DataSourceAdmin = Annotated[DataSourceAdminService, Depends(get_data_source_admin_service)]

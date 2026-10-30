@@ -48,6 +48,31 @@ describe("Utilisateurs et rôles (ADM-01)", () => {
     expect(screen.getByText(/2 comptes/)).toBeInTheDocument();
   });
 
+  it("étiquette « Démonstration » un client de démonstration, jamais un vrai compte (ADR-017)", async () => {
+    const demo = fakeAccount({
+      id: "33333333-3333-3333-3333-333333333333",
+      email: "demo-c1-001@clients.floorlight.test",
+      displayName: "Démo Prudent 001",
+      accountType: "CLIENT",
+      roles: ["TRADER"],
+      isDemo: true,
+    });
+    stubPlatform({
+      ...sessionHandlers(fakeAccount()),
+      "GET /api/v1/admin/users": () =>
+        jsonResponse(200, { items: [demo, CLIENT], page: 0, size: 20, totalCount: 2 }),
+    });
+    await renderAppAt("/admin/users");
+
+    const table = await screen.findByRole("table", { name: "Comptes utilisateurs" });
+    expect(within(table).getByText("Démo Prudent 001").closest("tr")).toHaveTextContent(
+      "Démonstration",
+    );
+    expect(within(table).getByText("Trader (démo)").closest("tr")).not.toHaveTextContent(
+      "Démonstration",
+    );
+  });
+
   it("filtre côté serveur et annonce une liste vide", async () => {
     const fetchSpy = platform();
     await renderAppAt("/admin/users");

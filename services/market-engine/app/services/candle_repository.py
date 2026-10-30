@@ -45,6 +45,15 @@ class HistoryRange:
     is_synthetic: bool = False
 
 
+@dataclass(frozen=True, slots=True)
+class StoredRealCandle:
+    """Une bougie journalière d'historique réel, avec son instrument et sa source."""
+
+    symbol: str
+    candle: Candle
+    source: str
+
+
 class CandleRepository:
     def __init__(self, engine: Engine) -> None:
         self.engine = engine
@@ -307,6 +316,40 @@ class CandleRepository:
                 )
                 history.setdefault(row["symbol"], {})[candle.open_time.date()] = candle
         return history
+
+    def load_real_daily(self, first_day: date, last_day: date) -> list[StoredRealCandle]:
+        """Bougies journalières d'historique d'une source réelle (jamais synthétique), de
+        `first_day` à `last_day` inclus, dans l'ordre des symboles puis du temps (ADR-017)."""
+        query = text(
+            """
+            SELECT symbol, open_time, open, high, low, close, volume, source
+            FROM candles
+            WHERE timeframe = 'D1' AND series = 'HISTORICAL' AND source <> :synthetic
+              AND open_time >= :first_day AND open_time < :after_last_day
+            ORDER BY symbol, open_time
+            """
+        )
+        parameters = {
+            "synthetic": SYNTHETIC_SOURCE,
+            "first_day": first_day,
+            "after_last_day": last_day + timedelta(days=1),
+        }
+        with self.engine.connect() as connection:
+            return [
+                StoredRealCandle(
+                    symbol=row["symbol"],
+                    candle=Candle(
+                        open_time=row["open_time"],
+                        open=Decimal(row["open"]).normalize(),
+                        high=Decimal(row["high"]).normalize(),
+                        low=Decimal(row["low"]).normalize(),
+                        close=Decimal(row["close"]).normalize(),
+                        volume=row["volume"],
+                    ),
+                    source=row["source"],
+                )
+                for row in connection.execute(query, parameters).mappings()
+            ]
 
     def last_history_days(self) -> dict[str, date]:
         """Dernière journée d'historique de chaque instrument (fin du rejeu)."""

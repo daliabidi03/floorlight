@@ -16,6 +16,7 @@ import { formatDateTime } from "@/shared/i18n/format";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { TextField } from "@/shared/ui/TextField";
 
 const renameSchema = z.object({ displayName: displayNameSchema });
@@ -44,7 +45,10 @@ export function AccountCard({ account }: { account: AccountResponse }) {
         </div>
         <div>
           <dt className="text-text-muted">Type de compte</dt>
-          <dd>{account.accountType === "COLLABORATOR" ? "Collaborateur" : "Client"}</dd>
+          <dd className="flex flex-wrap items-center gap-2">
+            {account.accountType === "COLLABORATOR" ? "Collaborateur" : "Client"}
+            {account.isDemo && <DataBadge kind="demo" />}
+          </dd>
         </div>
         <div>
           <dt className="text-text-muted">Rôles</dt>

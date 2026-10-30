@@ -96,19 +96,29 @@ class CandleService:
         ]
         return [ChartCandle(item.candle, item.source) for item in _one_per_day(stored, needed)]
 
-    def daily_closes(self, symbols: Sequence[str], needed: int) -> DailyCloses:
+    def daily_closes(
+        self, symbols: Sequence[str], needed: int, until: date | None = None
+    ) -> DailyCloses:
         """Les clôtures du graphique D1 de plusieurs instruments, en une lecture (RSK-02, NFR-01).
 
         Mêmes journées que `chart` en D1 : historique, puis journées du moteur dans son mode.
+        `until` : seules les clôtures d'historique d'avant ce jour (rejeu des clients de
+        démonstration, ADR-017) ; les journées du moteur, plus récentes, sont alors écartées.
         """
         active = self.catalogue.active_symbols(symbols)
         unknown = next((symbol for symbol in symbols if symbol not in active), None)
         if unknown is not None:
             raise InstrumentNotFoundError(unknown)
         settings = self.simulation.engine_settings()
-        stored = self.candles.load_daily_closes(
-            symbols, series_of_mode(settings.mode), needed, _replay_start(settings)
-        )
+        if until is not None:
+            before = datetime(until.year, until.month, until.day, tzinfo=UTC)
+            stored = self.candles.load_daily_closes(
+                symbols, CandleSeries.HISTORICAL, needed, before
+            )
+        else:
+            stored = self.candles.load_daily_closes(
+                symbols, series_of_mode(settings.mode), needed, _replay_start(settings)
+            )
         by_symbol: dict[str, list[StoredClose]] = {symbol: [] for symbol in symbols}
         for item in stored:
             by_symbol[item.symbol].append(item)

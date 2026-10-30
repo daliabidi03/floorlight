@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.identity.infrastructure;
 
 import jakarta.persistence.LockModeType;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.domain.Page;
@@ -47,4 +48,13 @@ public interface SpringDataUserAccounts
     @Query("select count(distinct u) from UserAccount u join u.roleGrants g"
             + " where u.status = tn.esprit.floorlight.identity.domain.AccountStatus.ACTIVE and g.role = :role")
     long countActiveWithRole(@Param("role") Role role);
+
+    @Override
+    @Query("select u.id from UserAccount u where u.isDemo = true"
+            + " and u.status = tn.esprit.floorlight.identity.domain.AccountStatus.ACTIVE order by u.createdAt, u.id")
+    List<UUID> findActiveDemoClientIds();
+
+    @Override
+    @Query("select coalesce(max(u.demoCohort), 0) from UserAccount u where u.isDemo = true")
+    int findLastDemoCohort();
 }

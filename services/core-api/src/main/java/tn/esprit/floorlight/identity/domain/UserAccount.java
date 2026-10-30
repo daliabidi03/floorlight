@@ -83,6 +83,14 @@ public class UserAccount {
     @Column(name = "last_login_at")
     private Instant lastLoginAt;
 
+    /** Client de démonstration (ADR-017) : jamais un vrai client, étiqueté « Démonstration ». */
+    @Column(name = "is_demo")
+    private boolean isDemo;
+
+    /** Numéro du rejeu qui a créé ce client de démonstration ; aucun pour un vrai compte. */
+    @Column(name = "demo_cohort")
+    private Integer demoCohort;
+
     @Version
     private long version;
 
@@ -141,6 +149,24 @@ public class UserAccount {
         UserAccount account = new UserAccount(id, emailIdentity, displayName, accountType, AccountStatus.ACTIVE, now);
         account.passwordHash = passwordHash;
         account.replaceRoles(roles, null, now);
+        return account;
+    }
+
+    /**
+     * Client de démonstration rejoué par {@code task seed:demo} (ADR-017) : rôle TRADER, e-mail du
+     * domaine réservé {@code .test} considéré comme vérifié, créé à l'instant rejoué.
+     */
+    public static UserAccount createDemoClient(
+            UUID id,
+            EmailIdentity emailIdentity,
+            String displayName,
+            String passwordHash,
+            int cohort,
+            Instant createdAt) {
+        UserAccount account = createVerified(
+                id, emailIdentity, displayName, AccountType.CLIENT, Set.of(Role.TRADER), passwordHash, createdAt);
+        account.isDemo = true;
+        account.demoCohort = cohort;
         return account;
     }
 
@@ -385,6 +411,10 @@ public class UserAccount {
 
     public Optional<Instant> lockedUntil() {
         return Optional.ofNullable(lockedUntil);
+    }
+
+    public boolean isDemo() {
+        return isDemo;
     }
 
     public boolean isTotpEnabled() {

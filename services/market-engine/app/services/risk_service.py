@@ -98,6 +98,8 @@ class RiskRequest:
     reference_currency: str
     cash: Decimal
     holdings: list[HoldingInput]
+    # Rejeu des clients de démonstration (ADR-017) : seules les clôtures d'avant ce jour comptent
+    as_of: date | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -241,6 +243,7 @@ class RiskService:
         self.market_time = market_time
 
     def report(self, request: RiskRequest) -> RiskReport:
+        self.histories.limit_to(request.as_of)
         instruments = [self._instrument(holding.symbol) for holding in request.holdings]
         values = np.array([float(holding.value) for holding in request.holdings], dtype=np.float64)
         total = float(request.cash) + float(values.sum())

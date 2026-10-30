@@ -9,13 +9,11 @@ import java.time.Instant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Qualifier;
-import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.scheduling.TaskScheduler;
 import org.springframework.stereotype.Component;
 import tn.esprit.floorlight.market.PriceChanged;
-import tn.esprit.floorlight.market.domain.LatestQuotes;
 import tn.esprit.floorlight.market.domain.MarketFeedStatusReceived;
 import tn.esprit.floorlight.market.domain.Quote;
 import tn.esprit.floorlight.market.domain.QuoteBroadcast;
@@ -38,7 +36,6 @@ class QuoteRelay {
 
     private final QuoteCache cache;
     private final QuoteBroadcast broadcast;
-    private final LatestQuotes latestQuotes;
     private final TaskScheduler scheduler;
     private final Clock clock;
     private final ApplicationEventPublisher events;
@@ -49,14 +46,12 @@ class QuoteRelay {
     QuoteRelay(
             QuoteCache cache,
             QuoteBroadcast broadcast,
-            LatestQuotes latestQuotes,
             @Qualifier("taskScheduler") TaskScheduler scheduler,
             Clock clock,
             ApplicationEventPublisher events,
             MeterRegistry meterRegistry) {
         this.cache = cache;
         this.broadcast = broadcast;
-        this.latestQuotes = latestQuotes;
         this.scheduler = scheduler;
         this.clock = clock;
         this.events = events;
@@ -67,18 +62,6 @@ class QuoteRelay {
         this.received = Counter.builder("floorlight.quotes.received")
                 .description("Cotations reçues de market-engine et retenues (plus récentes que le cache)")
                 .register(meterRegistry);
-    }
-
-    /** Au démarrage, les dernières cotations conservées par market-engine remplissent le cache. */
-    @EventListener(ApplicationReadyEvent.class)
-    void restoreLatestQuotes() {
-        int restored = 0;
-        for (Quote quote : latestQuotes.readAll()) {
-            if (cache.update(quote)) {
-                restored++;
-            }
-        }
-        LOGGER.atInfo().addKeyValue("quotes", restored).log("Dernières cotations relues");
     }
 
     @EventListener

@@ -90,6 +90,7 @@ export const GLOSSARY_CODES = [
   // Données et sources
   "simulated-price",
   "synthetic-history",
+  "demo-data",
   "real-delayed",
   "historical-replay",
   "official-statistic",

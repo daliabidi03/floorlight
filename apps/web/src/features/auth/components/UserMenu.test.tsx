@@ -10,6 +10,22 @@ describe("Menu du compte (SEC-01)", () => {
     vi.unstubAllGlobals();
   });
 
+  it("dit à un client de démonstration que son compte en est un (ADR-017)", async () => {
+    const demo = fakeAccount({
+      displayName: "Démo Actif 003",
+      accountType: "CLIENT",
+      roles: ["TRADER"],
+      isDemo: true,
+    });
+    stubPlatform({ ...sessionHandlers(demo) });
+    await renderAppAt("/profile");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Mon compte : Démo Actif 003" }));
+
+    expect(screen.getByRole("dialog")).toHaveTextContent("Démonstration");
+  });
+
   it("déconnecte et affiche la connexion, sans redirection vers l'écran quitté", async () => {
     const logout = vi.fn<FakeHandler>(() => new Response(null, { status: 204 }));
     stubPlatform({ ...sessionHandlers(fakeAccount()), "POST /api/v1/auth/logout": logout });

@@ -6,10 +6,12 @@ import java.time.Instant;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
+import org.springframework.context.annotation.Profile;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import tn.esprit.floorlight.market.WatchedSymbolSource;
 import tn.esprit.floorlight.market.domain.WatchedSymbolsStore;
+import tn.esprit.floorlight.shared.DemoReplayProfile;
 
 /**
  * Toutes les 30 secondes, publie pour market-engine les instruments regardés (ADR-016 D10) : la
@@ -18,6 +20,7 @@ import tn.esprit.floorlight.market.domain.WatchedSymbolsStore;
  * même si core-api s'arrête.
  */
 @Service
+@Profile("!" + DemoReplayProfile.NAME)
 public class WatchedSymbolsPublisher {
 
     static final Duration LIFETIME = Duration.ofMinutes(2);

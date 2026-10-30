@@ -21,6 +21,7 @@ import tn.esprit.floorlight.market.LatestPrice;
 import tn.esprit.floorlight.market.LatestPrices;
 import tn.esprit.floorlight.market.PriceChanged;
 import tn.esprit.floorlight.shared.BusinessException;
+import tn.esprit.floorlight.trading.DayOrderExpiry;
 import tn.esprit.floorlight.trading.domain.ExecutionModel.ExecutionModelUnavailable;
 import tn.esprit.floorlight.trading.domain.Order;
 import tn.esprit.floorlight.trading.domain.Orders;
@@ -38,7 +39,7 @@ import tn.esprit.floorlight.trading.domain.Protections;
  * </ul>
  */
 @Component
-class PendingOrders {
+class PendingOrders implements DayOrderExpiry {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(PendingOrders.class);
 
@@ -142,8 +143,9 @@ class PendingOrders {
         }
     }
 
+    @Override
     @Scheduled(fixedDelayString = "${floorlight.trading.expiry-check:30s}")
-    void expireEndedDayOrders() {
+    public void expireEndedDayOrders() {
         for (UUID orderId : orders.findActiveIdsExpiredAt(clock.instant())) {
             execution.expire(orderId);
         }

@@ -169,6 +169,13 @@
       "category": "MACROECONOMICS"
     },
     {
+      "code": "demo-data",
+      "term": "Démonstration",
+      "definition": "Compte ou donnée de démonstration : un client fictif, créé pour montrer la plateforme en marche. Ses ordres ont été rejoués aux vrais cours passés, par le même modèle d'exécution qu'un vrai client ; ce n'est jamais un vrai client.",
+      "example": "200 clients de démonstration, 6 mois d'ordres rejoués : les statistiques de l'administration les séparent des vrais clients.",
+      "category": "DATA"
+    },
+    {
       "code": "drift",
       "term": "Dérive annuelle",
       "definition": "Tendance moyenne du prix sur un an (μ), hors hasard.",

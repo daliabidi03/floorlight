@@ -12,12 +12,14 @@ import java.net.http.HttpClient;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.client.JdkClientHttpRequestFactory;
 import org.springframework.web.client.RestClient;
+import tn.esprit.floorlight.shared.ReplayedInstant;
 import tn.esprit.floorlight.trading.domain.ExecutionModel.ExecutionModelUnavailable;
 import tn.esprit.floorlight.trading.domain.ExecutionQuery;
 import tn.esprit.floorlight.trading.domain.OrderSide;
@@ -54,6 +56,11 @@ class MarketEngineExecutionModelTest {
     private HttpServer server;
 
     private MarketEngineExecutionModel modelAnswering(int status, String body) throws IOException {
+        return modelAnswering(status, body, Optional::empty);
+    }
+
+    private MarketEngineExecutionModel modelAnswering(int status, String body, ReplayedInstant instant)
+            throws IOException {
         server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
         server.createContext(MarketEngineExecutionModel.SIMULATE_PATH, exchange -> {
             calls.incrementAndGet();
@@ -72,7 +79,7 @@ class MarketEngineExecutionModelTest {
                 .baseUrl("http://127.0.0.1:" + server.getAddress().getPort())
                 .requestFactory(factory)
                 .build();
-        return new MarketEngineExecutionModel(client);
+        return new MarketEngineExecutionModel(client, instant);
     }
 
     @AfterEach
@@ -96,7 +103,18 @@ class MarketEngineExecutionModelTest {
         // de market-engine (camelCase, « isStopTriggered »)
         assertThat(receivedBody.get())
                 .isEqualTo("{\"symbol\":\"AAPL\",\"side\":\"BUY\",\"orderType\":\"MARKET\",\"quantity\":\"400\","
-                        + "\"limitPrice\":null,\"stopPrice\":null,\"isStopTriggered\":false,\"price\":\"250.00\"}");
+                        + "\"limitPrice\":null,\"stopPrice\":null,\"isStopTriggered\":false,\"price\":\"250.00\","
+                        + "\"at\":null}");
+    }
+
+    @Test
+    void aReplayedOrderIsSentWithItsPastInstant() throws IOException {
+        // Rejeu des clients de démonstration (ADR-017) : market-engine juge l'ordre à cet instant
+        Instant replayed = Instant.parse("2026-08-03T15:00:00Z");
+
+        modelAnswering(200, FILLED, () -> Optional.of(replayed)).simulate(BUY_400_APPLE);
+
+        assertThat(receivedBody.get()).endsWith("\"at\":\"2026-08-03T15:00:00Z\"}");
     }
 
     @Test

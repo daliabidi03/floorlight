@@ -119,6 +119,40 @@ tasks:
       - echo "  analyste@floorlight.test     ANALYST     (collaborateur)"
       - echo "  trader@floorlight.test       TRADER      (client)"
 
+  seed:demo:
+    desc: "Clients de démonstration : 200 clients TRADER, 6 mois rejoués aux prix réels, en développement seulement (environ 20 min ; ADR-017)"
+    summary: |
+      Arrête le core-api de la plateforme, lance un processus core-api de rejeu (profil
+      demo-replay, même image) qui retire les anciens clients de démonstration puis rejoue les
+      nouveaux, et redémarre le core-api, même si le rejeu échoue. Réglages :
+        task seed:demo CLIENTS=20 MONTHS=2 SEED=7
+      Prérequis : historique réel importé (task data:download, puis task data:import).
+    vars:
+      CLIENTS: '{{.CLIENTS | default "200"}}'
+      MONTHS: '{{.MONTHS | default "6"}}'
+      SEED: '{{.SEED | default "2026"}}'
+    cmds:
+      - docker compose stop core-api
+      - defer: docker compose start core-api
+      - >-
+        docker compose run --rm --no-deps
+        -e SPRING_PROFILES_ACTIVE=demo-replay
+        -e FLOORLIGHT_DEMO_CLIENTS={{.CLIENTS}}
+        -e FLOORLIGHT_DEMO_MONTHS={{.MONTHS}}
+        -e FLOORLIGHT_DEMO_SEED={{.SEED}}
+        core-api
+
+  seed:demo:reset:
+    desc: Retirer tous les clients de démonstration (le journal d'audit, en ajout seul, garde leurs actions ; ADR-017)
+    cmds:
+      - docker compose stop core-api
+      - defer: docker compose start core-api
+      - >-
+        docker compose run --rm --no-deps
+        -e SPRING_PROFILES_ACTIVE=demo-replay
+        -e FLOORLIGHT_DEMO_RESET_ONLY=true
+        core-api
+
   # --- Données -----------------------------------------------------------------------------
   data:download:
     desc: Télécharger l'historique réel dans data/raw/market-history (plateforme démarrée, ADR-007 D9)

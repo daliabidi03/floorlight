@@ -83,6 +83,13 @@ public class ApiClient {
                 .exchange();
     }
 
+    public MvcTestResult delete(String uri, String accessToken) {
+        return mockMvc.delete()
+                .uri(uri)
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + accessToken)
+                .exchange();
+    }
+
     public MvcTestResult get(String uri, String accessToken) {
         return mockMvc.get()
                 .uri(uri)

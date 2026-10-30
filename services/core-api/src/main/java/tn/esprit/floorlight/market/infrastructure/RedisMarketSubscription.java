@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 import org.springframework.data.redis.connection.Message;
 import org.springframework.data.redis.connection.MessageListener;
 import org.springframework.data.redis.connection.RedisConnectionFactory;
@@ -15,6 +16,7 @@ import org.springframework.data.redis.listener.PatternTopic;
 import org.springframework.data.redis.listener.RedisMessageListenerContainer;
 import tn.esprit.floorlight.market.domain.MarketFeedStatusReceived;
 import tn.esprit.floorlight.market.domain.QuoteReceived;
+import tn.esprit.floorlight.shared.DemoReplayProfile;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -22,6 +24,7 @@ import tools.jackson.databind.json.JsonMapper;
  * événement interne, traité par la couche application (cache, puis envoi aux navigateurs).
  */
 @Configuration
+@Profile("!" + DemoReplayProfile.NAME)
 class RedisMarketSubscription {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(RedisMarketSubscription.class);

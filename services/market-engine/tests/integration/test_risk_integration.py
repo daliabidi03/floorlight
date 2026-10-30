@@ -125,6 +125,27 @@ class TestCompleteReport:
         # Deux points seulement : β = (6 % + 5,660377 %) / (10 % + 9,090909 %) = 0,610782
         assert portfolio["beta"] == pytest.approx(0.610782, abs=1e-6)
 
+    def test_a_replayed_day_only_sees_the_closes_known_before_it(
+        self, engine_api: TestClient
+    ) -> None:
+        # Clients de démonstration rejoués (ADR-017) : le risque du 01/10/2026 ignore la suite
+        as_of = date(2026, 10, 1)
+        response = engine_api.post(
+            REPORT,
+            json={
+                "referenceCurrency": "USD",
+                "cash": "0",
+                "holdings": [{"symbol": "KO", "quantity": "60", "value": "6000"}],
+                "asOf": as_of.isoformat(),
+            },
+            headers=INTERNAL,
+        )
+        latest = report(engine_api, "USD", "0", KO=("60", "6000"))
+
+        assert response.status_code == 200
+        assert response.json()["lastDay"] < as_of.isoformat()
+        assert latest["lastDay"] > as_of.isoformat()
+
     def test_the_three_var_methods_with_95_percent_and_one_day(
         self, engine_api: TestClient
     ) -> None:

@@ -29,6 +29,7 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tn.esprit.floorlight.portfolio.HoldingsSnapshot;
 import tn.esprit.floorlight.portfolio.PortfolioHoldings;
 import tn.esprit.floorlight.portfolio.PortfolioReset;
+import tn.esprit.floorlight.risk.MarketRiskWatch;
 import tn.esprit.floorlight.risk.domain.AlertCause;
 import tn.esprit.floorlight.risk.domain.Composition;
 import tn.esprit.floorlight.risk.domain.LimitBreaches;
@@ -51,7 +52,7 @@ import tn.esprit.floorlight.shared.BusinessException.Kind;
  * jamais.
  */
 @Service
-public class RiskAlertService {
+public class RiskAlertService implements MarketRiskWatch {
 
     static final int LISTED_ALERTS = 20;
     private static final Logger LOGGER = LoggerFactory.getLogger(RiskAlertService.class);
@@ -105,6 +106,7 @@ public class RiskAlertService {
      * Recontrôle, aux cours du moment, chaque portefeuille qui a une position ouverte ou une alerte
      * encore ouverte (une réinitialisation doit pouvoir la refermer).
      */
+    @Override
     public void sweep() {
         Map<UUID, UUID> owners = new LinkedHashMap<>();
         portfolios.withOpenPositions().forEach(owned -> owners.put(owned.portfolioId(), owned.ownerId()));

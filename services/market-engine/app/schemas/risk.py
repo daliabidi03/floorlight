@@ -38,10 +38,17 @@ class RiskHoldingRequest(CamelModel):
     value: Amount = Field(description="Valeur du moment, dans la devise du portefeuille")
 
 
+AS_OF_DESCRIPTION = (
+    "Jour rejoué, pour les clients de démonstration (ADR-017) : seules les clôtures d'avant ce "
+    "jour comptent, jamais l'avenir. Absent : toutes les clôtures connues."
+)
+
+
 class RiskReportRequest(CamelModel):
     reference_currency: str = Field(pattern=r"^[A-Z]{3}$", examples=["USD"])
     cash: Amount = Field(description="Liquidités, dans la devise du portefeuille")
     holdings: list[RiskHoldingRequest] = Field(max_length=MAX_HOLDINGS)
+    as_of: date | None = Field(default=None, description=AS_OF_DESCRIPTION)
 
     def to_request(self) -> RiskRequest:
         return RiskRequest(
@@ -51,6 +58,7 @@ class RiskReportRequest(CamelModel):
                 HoldingInput(holding.symbol, holding.quantity, holding.value)
                 for holding in self.holdings
             ],
+            as_of=self.as_of,
         )
 
 
@@ -67,15 +75,18 @@ class RiskCompareRequest(CamelModel):
     reference_currency: str = Field(pattern=r"^[A-Z]{3}$", examples=["USD"])
     before: CompositionRequest
     after: CompositionRequest
+    as_of: date | None = Field(default=None, description=AS_OF_DESCRIPTION)
 
     def requests(self) -> tuple[RiskRequest, RiskRequest]:
         return (
-            _risk_request(self.reference_currency, self.before),
-            _risk_request(self.reference_currency, self.after),
+            _risk_request(self.reference_currency, self.before, self.as_of),
+            _risk_request(self.reference_currency, self.after, self.as_of),
         )
 
 
-def _risk_request(currency: str, composition: CompositionRequest) -> RiskRequest:
+def _risk_request(
+    currency: str, composition: CompositionRequest, as_of: date | None
+) -> RiskRequest:
     return RiskRequest(
         reference_currency=currency,
         cash=composition.cash,
@@ -83,6 +94,7 @@ def _risk_request(currency: str, composition: CompositionRequest) -> RiskRequest
             HoldingInput(holding.symbol, holding.quantity, holding.value)
             for holding in composition.holdings
         ],
+        as_of=as_of,
     )
 
 

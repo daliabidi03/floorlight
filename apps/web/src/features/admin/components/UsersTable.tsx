@@ -6,6 +6,7 @@ import { formatDateTime } from "@/shared/i18n/format";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { DataTable } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
+import { DataBadge } from "@/shared/ui/DataBadge";
 
 import { USERS_PAGE_SIZE } from "../hooks/useUserDirectory";
 import { ACCOUNT_TYPE_LABELS, STATUS_LABELS } from "./accountLabels";
@@ -35,7 +36,12 @@ export function UsersTable({ users, canManage }: UsersTableProps) {
         {
           key: "displayName",
           header: "Pseudonyme",
-          render: (user) => user.displayName,
+          render: (user) => (
+            <span className="flex flex-wrap items-center gap-2">
+              {user.displayName}
+              {user.isDemo && <DataBadge kind="demo" />}
+            </span>
+          ),
           sortValue: (user) => user.displayName,
         },
         {

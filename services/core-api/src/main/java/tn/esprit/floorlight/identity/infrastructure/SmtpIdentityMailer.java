@@ -5,6 +5,7 @@ import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.core.task.TaskExecutor;
 import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
@@ -34,7 +35,10 @@ class SmtpIdentityMailer implements IdentityMailer {
     private final TaskExecutor taskExecutor;
     private final MailProperties properties;
 
-    SmtpIdentityMailer(JavaMailSender mailSender, TaskExecutor taskExecutor, MailProperties properties) {
+    SmtpIdentityMailer(
+            JavaMailSender mailSender,
+            @Qualifier("identityMailExecutor") TaskExecutor taskExecutor,
+            MailProperties properties) {
         this.mailSender = mailSender;
         this.taskExecutor = taskExecutor;
         this.properties = properties;

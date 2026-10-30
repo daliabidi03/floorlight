@@ -33,6 +33,9 @@ public final class AccountContracts {
             boolean isTotpEnabled,
             boolean isLocked,
 
+            @Schema(description = "Client de démonstration (task seed:demo, ADR-017), étiqueté « Démonstration »")
+            boolean isDemo,
+
             @Schema(
                     types = {"string", "null"},
                     format = "date-time")
@@ -58,6 +61,7 @@ public final class AccountContracts {
                     view.permissions().stream().sorted().toList(),
                     account.isTotpEnabled(),
                     account.isLocked(now),
+                    account.isDemo(),
                     account.lockedUntil().filter(now::isBefore).orElse(null),
                     account.failedLoginCount(),
                     account.createdAt(),

@@ -50,6 +50,12 @@ class ExecutionSimulationRequest(CamelModel):
     price: PositiveDecimal = Field(
         description="Dernier prix connu de core-api, en devise de cotation"
     )
+    at: datetime | None = Field(
+        default=None,
+        description="Instant passé de l'ordre, pour les clients de démonstration rejoués "
+        "(ADR-017) : la séance et la clôture d'un ordre « jour » sont jugées à cet instant, "
+        "horaires imposés. Absent : maintenant.",
+    )
 
 
 class FillResponse(CamelModel):

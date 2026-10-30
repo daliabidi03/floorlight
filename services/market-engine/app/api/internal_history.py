@@ -1,0 +1,34 @@
+"""Historique réel lu par core-api pour rejouer ses clients de démonstration (ADR-017)."""
+
+from datetime import date
+from typing import Annotated
+
+from fastapi import APIRouter, Query
+
+from app.api.dependencies import RealHistories
+from app.schemas.real_history import RealHistoryResponse, to_real_history_response
+from app.services.errors import RuleViolationError
+
+router = APIRouter(tags=["Interne"])
+
+# Un an et demi au plus : le générateur rejoue 6 mois ; au-delà, une seule réponse serait lourde
+MAX_PERIOD_DAYS = 550
+
+
+@router.get(
+    "/history/real-daily",
+    operation_id="readRealDailyHistory",
+    summary="Séances réelles des instruments négociables bien couverts sur une période",
+    response_model=RealHistoryResponse,
+)
+def read_real_daily_history(
+    histories: RealHistories,
+    first_day: Annotated[date, Query(alias="from")],
+    last_day: Annotated[date, Query(alias="to")],
+) -> RealHistoryResponse:
+    if last_day < first_day or (last_day - first_day).days > MAX_PERIOD_DAYS:
+        raise RuleViolationError(
+            "INVALID_PERIOD",
+            f"La période va du plus ancien au plus récent, {MAX_PERIOD_DAYS} jours au plus.",
+        )
+    return to_real_history_response(histories.daily_between(first_day, last_day))

@@ -3,6 +3,7 @@ import { Popover } from "radix-ui";
 import { Link } from "react-router";
 
 import { Button } from "@/shared/ui/Button";
+import { DataBadge } from "@/shared/ui/DataBadge";
 
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import { useLogout } from "../hooks/useLogout";
@@ -29,7 +30,10 @@ export function UserMenu() {
         >
           {account !== null && (
             <div>
-              <p className="font-medium">{account.displayName}</p>
+              <p className="flex flex-wrap items-center gap-2 font-medium">
+                {account.displayName}
+                {account.isDemo && <DataBadge kind="demo" />}
+              </p>
               <p className="text-sm text-text-muted">{account.email}</p>
               <p className="mt-1 text-xs text-text-muted">
                 {account.roles.map((role) => ROLE_LABELS[role] ?? role).join(", ")} ·{" "}

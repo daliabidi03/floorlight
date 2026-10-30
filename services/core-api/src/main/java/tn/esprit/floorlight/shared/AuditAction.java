@@ -50,7 +50,9 @@ public enum AuditAction {
     PROTECTION_REMOVED("Protection d'une position retirée"),
     PROTECTION_TRIGGERED("Protection déclenchée"),
     RISK_LIMITS_CHANGED("Limites de risque d'un portefeuille modifiées"),
-    ORDER_BLOCKED_BY_RISK("Ordre bloqué par une limite de risque");
+    ORDER_BLOCKED_BY_RISK("Ordre bloqué par une limite de risque"),
+    DEMO_CLIENTS_GENERATED("Clients de démonstration générés"),
+    DEMO_CLIENTS_REMOVED("Clients de démonstration retirés");
 
     private final String label;
 

@@ -16,6 +16,7 @@ import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.ResourceAccessException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import tn.esprit.floorlight.shared.ReplayedInstant;
 import tn.esprit.floorlight.trading.domain.ExecutionModel;
 import tn.esprit.floorlight.trading.domain.ExecutionQuery;
 import tn.esprit.floorlight.trading.domain.SimulatedFill;
@@ -59,8 +60,12 @@ class MarketEngineExecutionModel implements ExecutionModel {
                     .retryExceptions(ResourceAccessException.class)
                     .build());
 
-    MarketEngineExecutionModel(@Qualifier("marketEngineRestClient") RestClient client) {
+    private final ReplayedInstant replayedInstant;
+
+    MarketEngineExecutionModel(
+            @Qualifier("marketEngineRestClient") RestClient client, ReplayedInstant replayedInstant) {
         this.client = client;
+        this.replayedInstant = replayedInstant;
     }
 
     /** Corps de la requête : montants en texte décimal, jamais en nombre à virgule flottante. */
@@ -72,7 +77,9 @@ class MarketEngineExecutionModel implements ExecutionModel {
             String limitPrice,
             String stopPrice,
             boolean isStopTriggered,
-            String price) {}
+            String price,
+            // Absent sur la plateforme ; instant passé d'un ordre rejoué (ADR-017)
+            Instant at) {}
 
     record FillPayload(
             BigDecimal quantity,
@@ -95,7 +102,7 @@ class MarketEngineExecutionModel implements ExecutionModel {
     public SimulationOutcome simulate(ExecutionQuery query) {
         Supplier<SimulationPayload> call = () -> client.post()
                 .uri(SIMULATE_PATH)
-                .body(requestOf(query))
+                .body(requestOf(query, replayedInstant.current().orElse(null)))
                 .retrieve()
                 .body(SimulationPayload.class);
         Supplier<SimulationPayload> protectedCall =
@@ -112,7 +119,7 @@ class MarketEngineExecutionModel implements ExecutionModel {
         return outcomeOf(payload);
     }
 
-    private static SimulationRequest requestOf(ExecutionQuery query) {
+    private static SimulationRequest requestOf(ExecutionQuery query, Instant at) {
         return new SimulationRequest(
                 query.symbol(),
                 query.side().name(),
@@ -121,7 +128,8 @@ class MarketEngineExecutionModel implements ExecutionModel {
                 plain(query.limitPrice()),
                 plain(query.stopPrice()),
                 query.isStopTriggered(),
-                query.price().toPlainString());
+                query.price().toPlainString(),
+                at);
     }
 
     private static SimulationOutcome outcomeOf(SimulationPayload payload) {

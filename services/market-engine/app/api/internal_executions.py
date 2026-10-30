@@ -8,6 +8,7 @@ from app.schemas.executions import (
     ExecutionSimulationResponse,
     to_simulation_response,
 )
+from app.services.errors import RuleViolationError
 from app.services.execution_service import ExecutionRequest
 
 router = APIRouter(tags=["Interne"])
@@ -26,17 +27,28 @@ def simulate_execution(
     market_clock: MarketClock,
     clock: Clock,
 ) -> ExecutionSimulationResponse:
+    order = ExecutionRequest(
+        symbol=request.symbol,
+        side=request.side,
+        order_type=request.order_type,
+        quantity=request.quantity,
+        limit_price=request.limit_price,
+        stop_price=request.stop_price,
+        is_stop_triggered=request.is_stop_triggered,
+        price=request.price,
+    )
+    if request.at is not None:
+        # Un ordre rejoué (ADR-017) : jugé à son instant, avec les vrais horaires de sa place
+        if request.at > clock():
+            raise RuleViolationError(
+                "EXECUTION_IN_FUTURE", "Un ordre rejoué ne peut pas être daté dans le futur."
+            )
+        result = simulator.simulate(
+            order, now=request.at, market_time=request.at, is_schedule_enforced=True
+        )
+        return to_simulation_response(result)
     result = simulator.simulate(
-        ExecutionRequest(
-            symbol=request.symbol,
-            side=request.side,
-            order_type=request.order_type,
-            quantity=request.quantity,
-            limit_price=request.limit_price,
-            stop_price=request.stop_price,
-            is_stop_triggered=request.is_stop_triggered,
-            price=request.price,
-        ),
+        order,
         now=clock(),
         market_time=market_clock(),
         is_schedule_enforced=status.current(clock()).is_session_schedule_enforced,

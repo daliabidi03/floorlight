@@ -29,4 +29,10 @@ public interface UserAccounts {
     UserSearchResult search(UserSearchCriteria criteria, int page, int size);
 
     long countActiveWithRole(Role role);
+
+    /** Clients de démonstration actifs (ADR-017), du plus ancien au plus récent. */
+    List<UUID> findActiveDemoClientIds();
+
+    /** Dernier numéro de cohorte de démonstration (0 s'il n'y en a jamais eu). */
+    int findLastDemoCohort();
 }
