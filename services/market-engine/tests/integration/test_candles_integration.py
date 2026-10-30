@@ -94,7 +94,9 @@ def history(database_engine: Engine) -> int:
     """Historique synthétique de tous les instruments (une seule fois pour ce module), créé ici
     même si un autre module de tests l'a déjà créé : le résultat ne dépend pas de l'ordre."""
     with database_engine.begin() as connection:
+        # L'historique et ses bornes s'effacent ensemble, comme l'application les écrit
         connection.execute(text("DELETE FROM candles WHERE series = 'HISTORICAL'"))
+        connection.execute(text("DELETE FROM history_ranges"))
     return ensure_history(database_engine, TODAY)
 
 
@@ -310,7 +312,66 @@ def test_history_creation_reports_its_progress_instrument_by_instrument(
         connection.execute(
             text("DELETE FROM candles WHERE series = 'HISTORICAL' AND symbol IN ('KO', 'AIR')")
         )
+        connection.execute(text("DELETE FROM history_ranges WHERE symbol IN ('KO', 'AIR')"))
     progress: list[int] = []
 
     assert ensure_history(database_engine, TODAY, lambda: progress.append(1)) == 2
     assert len(progress) == 2
+
+
+def test_the_stored_history_ranges_are_those_of_the_history_itself(
+    database_engine: Engine, history: int
+) -> None:
+    # Tenues à jour à l'écriture (migration 0027) : aucune lecture des bougies pour les obtenir
+    with database_engine.connect() as connection:
+        rows = connection.execute(
+            text(
+                """
+                SELECT symbol, min(open_time)::date AS first_day, max(open_time)::date AS last_day,
+                       min(source) AS source
+                FROM candles WHERE timeframe = 'D1' AND series = 'HISTORICAL'
+                GROUP BY symbol
+                """
+            )
+        ).mappings()
+        history_itself = {
+            row["symbol"]: (row["first_day"], row["last_day"], row["source"]) for row in rows
+        }
+
+    stored = {
+        symbol: (item.first_day, item.last_day, item.source)
+        for symbol, item in CandleRepository(database_engine).history_ranges().items()
+    }
+
+    assert stored == history_itself
+
+
+def test_replacing_a_history_moves_its_bounds_then_removing_it_drops_them(
+    database_engine: Engine, history: int
+) -> None:
+    repository = CandleRepository(database_engine)
+    days = business_days_before(TODAY, 3)
+    candles = [
+        Candle(
+            open_time=datetime(day.year, day.month, day.day, tzinfo=UTC),
+            open=Decimal("10"),
+            high=Decimal("11"),
+            low=Decimal("9"),
+            close=Decimal("10.5"),
+            volume=100,
+        )
+        for day in days
+    ]
+    try:
+        repository.replace_history("AIR", candles, "YAHOO_FINANCE")
+        replaced = repository.history_ranges()["AIR"]
+        assert (replaced.first_day, replaced.last_day) == (days[0], days[-1])
+        assert replaced.source == "YAHOO_FINANCE"
+        assert not replaced.is_synthetic
+
+        repository.replace_history("AIR", [], "SYNTHETIC")
+        assert "AIR" not in repository.history_ranges()
+    finally:
+        # L'historique synthétique de départ, pour les tests suivants
+        repository.replace_history("AIR", [], "SYNTHETIC")
+        ensure_history(database_engine, TODAY)

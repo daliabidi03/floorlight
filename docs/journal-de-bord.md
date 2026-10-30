@@ -33,6 +33,10 @@
 - **Second achat protégé refusé (409)**, trouvé par le rejeu : la nouvelle protection était écrite avant la clôture de l'ancienne. Corrigé et testé (`ProtectionsIntegrationTest`).
 - **Alerte de risque en retard** (parcours réel `risk-limits.spec.ts`) : avec les clients de démonstration, la veille du marché occupait le fil des mesures près d'une minute (855 portefeuilles), et le contrôle d'un changement de limites l'attendait. La veille avance désormais par lots de 10 et laisse passer les contrôles demandés entre deux lots (ADR-012, test qui reproduit le défaut).
 - **Parcours au clavier de l'accueil** : Tab partait avant l'arrivée de la trajectoire du prix, et le bouton encore désactivé ne pouvait pas prendre le focus. Le parcours attend que le bouton soit actif, la vraie condition.
+- **CI rouge sur `1f80b91`, trois causes** :
+  - **Parcours lancés avant les premiers prix.** Sur une machine de CI plus lente ce jour-là, market-feed a mis 193 s à construire l'historique de départ (81 s la veille). Pendant ce temps, son conteneur est « en bonne santé » (il bat son cœur), mais aucun prix ne circule : `api-latency` et `asset-classes` ne trouvaient pas de cours. `task up` attend désormais que le fil publie (`task wait:prices`).
+  - **Réglages du moteur trop lents.** Chaque lecture ou écriture des réglages regroupait les 1,6 million de bougies d'historique pour calculer les dates du rejeu : de 0,4 à 2,5 s sur la CI, et le parcours des modes dépassait ses 30 s. La table `market.history_ranges`, écrite avec l'historique, les donne désormais : 14 ms au lieu de plus de 100 ms en local, à travers le gateway.
+  - **Parcours des clients de démonstration** : sans aucun client de démonstration (CI), la liste filtrée est vide. Le parcours attend la liste ou son état vide, puis se met de côté.
 - **Exécuteur des e-mails** : `SmtpIdentityMailer` prenait le premier exécuteur trouvé, et le processus de rejeu ne démarrait pas. Il a maintenant son fil, demandé par son nom.
 - **Validation des jetons** à l'horloge de l'application, et non plus à l'heure du système.
 

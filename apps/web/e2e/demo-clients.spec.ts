@@ -34,7 +34,10 @@ test.describe("clients de démonstration sur la plateforme démarrée", () => {
     await filtered;
     const table = page.getByRole("table", { name: "Comptes utilisateurs" });
     const demoRows = table.getByRole("row").filter({ hasText: "Démonstration" });
-    await expect(table.getByRole("row").nth(1)).toBeVisible();
+    // La liste filtrée est affichée : des lignes, ou l'état vide sans client de démonstration
+    await expect(
+      table.getByRole("row").nth(1).or(page.getByText("Aucun compte ne correspond")),
+    ).toBeVisible();
     const demoCount = await demoRows.count();
     test.skip(
       demoCount === 0,

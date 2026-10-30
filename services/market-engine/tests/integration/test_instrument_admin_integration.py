@@ -81,7 +81,7 @@ def original_catalogue(database_engine: Engine) -> Iterator[None]:
         sources_before = [dict(row) for row in sources.mappings()]
     yield
     with database_engine.begin() as connection:
-        for table in ("candles", "simulation_parameters", "instruments"):
+        for table in ("candles", "history_ranges", "simulation_parameters", "instruments"):
             connection.execute(
                 text(f"DELETE FROM {table} WHERE symbol = ANY(:added)"),  # noqa: S608 : nom fixe
                 {"added": list(ADDED)},

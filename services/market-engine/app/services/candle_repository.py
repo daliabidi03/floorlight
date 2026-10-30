@@ -2,7 +2,7 @@
 
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
 
 from sqlalchemy import Engine, text
@@ -11,6 +11,16 @@ from app.domain.candles import LIVE_RETENTION, Candle, CandleSeries, Timeframe
 
 # Source de l'historique synthétique (F-MKT-12), créé quand aucune donnée réelle n'est importée
 SYNTHETIC_SOURCE = "SYNTHETIC"
+# Bornes de l'historique d'un instrument, écrites avec lui (migration 0027) : une seule source par
+# instrument, puisque l'historique est toujours écrit d'un bloc
+RECORD_HISTORY_RANGE = text(
+    """
+    INSERT INTO history_ranges (symbol, first_day, last_day, source)
+    VALUES (:symbol, :first_day, :last_day, :source)
+    ON CONFLICT (symbol) DO UPDATE
+    SET first_day = excluded.first_day, last_day = excluded.last_day, source = excluded.source
+    """
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,6 +119,7 @@ class CandleRepository:
         peut être un générateur : chaque historique est écrit puis oublié, jamais tous en mémoire.
         """
         count = 0
+        ranges: list[dict[str, object]] = []
         with self.engine.begin() as connection:
             cursor = connection.connection.cursor()
             with cursor.copy(
@@ -132,6 +143,10 @@ class CandleRepository:
                             )
                         )
                     count += len(candles)
+                    if candles:
+                        ranges.append(_history_range(symbol, candles, source))
+            if ranges:
+                connection.execute(RECORD_HISTORY_RANGE, ranges)
         return count
 
     def replace_history(self, symbol: str, candles: Sequence[Candle], source: str) -> int:
@@ -164,6 +179,11 @@ class CandleRepository:
                         }
                         for candle in candles
                     ],
+                )
+                connection.execute(RECORD_HISTORY_RANGE, _history_range(symbol, candles, source))
+            else:
+                connection.execute(
+                    text("DELETE FROM history_ranges WHERE symbol = :symbol"), {"symbol": symbol}
                 )
         return len(candles)
 
@@ -274,14 +294,12 @@ class CandleRepository:
         ]
 
     def history_ranges(self) -> dict[str, HistoryRange]:
-        """Première et dernière journée d'historique de chaque instrument."""
+        """Première et dernière journée d'historique de chaque instrument, tenues à jour à
+        l'écriture de l'historique (migration 0027) : aucune bougie n'est relue."""
         query = text(
             """
-            SELECT symbol, MIN(open_time)::date AS first_day, MAX(open_time)::date AS last_day,
-                   MIN(source) AS source, bool_and(source = :synthetic) AS is_synthetic
-            FROM candles
-            WHERE timeframe = 'D1' AND series = 'HISTORICAL'
-            GROUP BY symbol
+            SELECT symbol, first_day, last_day, source, source = :synthetic AS is_synthetic
+            FROM history_ranges
             """
         )
         with self.engine.connect() as connection:
@@ -404,3 +422,9 @@ class CandleRepository:
                 )
                 deleted += result.rowcount
         return deleted
+
+
+def _history_range(symbol: str, candles: Sequence[Candle], source: str) -> dict[str, object]:
+    """Bornes d'un historique journalier, en jours UTC, comme `open_time::date` en base."""
+    days = [candle.open_time.astimezone(UTC).date() for candle in candles]
+    return {"symbol": symbol, "first_day": min(days), "last_day": max(days), "source": source}

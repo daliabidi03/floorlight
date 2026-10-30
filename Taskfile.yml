@@ -78,7 +78,13 @@ tasks:
     cmds:
       - task: cert
       - docker compose up -d --build --wait
+      - task: wait:prices
       - task: urls
+
+  wait:prices:
+    desc: Attendre que le fil des prix publie (au premier démarrage, il construit d'abord l'historique de départ)
+    cmds:
+      - docker compose exec -T market-feed python - < infra/scripts/wait_for_price_feed.py
 
   down:
     desc: Arrêter la plateforme (les données sont conservées dans les volumes Docker)
