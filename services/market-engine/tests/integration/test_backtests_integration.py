@@ -7,11 +7,13 @@ clôture de la veille ; JPM n'a qu'une séance par semaine (dix lundis) : trop p
 from collections.abc import Callable, Iterator
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from io import BytesIO
 from typing import Any
 from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from pypdf import PdfReader
 from redis import Redis
 from sqlalchemy import Engine
 
@@ -487,3 +489,107 @@ def test_impossible_built_strategies_are_refused(
     assert response.status_code == status
     if detail is not None:
         assert response.json()["detail"] == detail
+
+
+def finished_backtest(
+    api: TestClient, worker: JobWorker, header: dict[str, str], body: dict[str, Any]
+) -> dict[str, Any]:
+    job = api.post("/api/v1/market/backtests", json=body, headers=header).json()
+    worker.run_once()
+    result_id = api.get(f"/api/v1/market/jobs/{job['jobId']}", headers=header).json()["resultId"]
+    backtest: dict[str, Any] = api.get(
+        f"/api/v1/market/backtests/{result_id}", headers=header
+    ).json()
+    return backtest
+
+
+def report_words(content: bytes) -> str:
+    """Le texte du rapport tel qu'un lecteur le copie : espaces, insécables et sauts de ligne
+    ramenés à une espace."""
+    reader = PdfReader(BytesIO(content))
+    return " ".join(" ".join(page.extract_text() for page in reader.pages).split())
+
+
+def french_amount(value: str) -> str:
+    return f"{Decimal(value):,.2f}".replace(",", " ").replace(".", ",")
+
+
+def test_the_owner_downloads_a_pdf_report_that_says_what_the_screen_says(
+    api: TestClient,
+    chosen_history: None,
+    trader: Callable[..., dict[str, str]],
+    worker: JobWorker,
+) -> None:
+    owner = uuid4()
+    backtest = finished_backtest(api, worker, trader(owner), backtest_body())
+
+    response = api.get(
+        f"/api/v1/market/backtests/{backtest['id']}/report.pdf", headers=trader(owner)
+    )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "application/pdf"
+    assert response.headers["content-disposition"].startswith('attachment; filename="backtest-KO-')
+    assert response.headers["cache-control"] == "private, no-store"
+    metadata = PdfReader(BytesIO(response.content)).metadata
+    assert metadata is not None
+    assert (metadata.title, metadata.author) == (backtest["name"], "Floorlight")
+    words = report_words(response.content)
+    assert "Simulation éducative sur l'historique" in words
+    assert "Aucun conseil en investissement." in words
+    assert "généré le 27/10/2026 à 14:00 UTC" in words
+    assert (
+        f"période du {KO_DAYS[30]:%d/%m/%Y} au {KO_DAYS[-1]:%d/%m/%Y} · capital de départ "
+        "10 000,00 USD · historique synthétique (étiqueté)"
+    ) in words
+    assert "Historique synthétique Floorlight" in words
+    assert "Sans biais d'anticipation" in words
+    hold = backtest["strategies"][0]
+    # La valeur finale de l'achat-conservation, vérifiée à la main dans le test du calcul
+    assert french_amount(hold["metrics"]["finalValue"]) + " USD" in words
+    for strategy in backtest["strategies"]:
+        assert strategy["name"] in words
+        for sentence in strategy["rulesText"]:
+            assert " ".join(sentence.split()) in words
+    for measure in ("Valeur finale", "Ratio de Sharpe", "Drawdown maximal", "Fourchette et impact"):
+        assert measure in words
+
+
+def test_nobody_else_downloads_the_report(
+    api: TestClient,
+    chosen_history: None,
+    trader: Callable[..., dict[str, str]],
+    worker: JobWorker,
+) -> None:
+    owner = uuid4()
+    backtest = finished_backtest(api, worker, trader(owner), backtest_body())
+    report = f"/api/v1/market/backtests/{backtest['id']}/report.pdf"
+
+    assert api.get(report, headers=trader(uuid4())).status_code == 404
+    assert api.get(report, headers=trader(owner, permissions=())).status_code == 403
+    assert (
+        api.get(f"/api/v1/market/backtests/{uuid4()}/report.pdf", headers=trader(owner)).status_code
+        == 404
+    )
+
+
+def test_a_typed_name_is_written_as_text_never_read_as_markup(
+    api: TestClient,
+    chosen_history: None,
+    trader: Callable[..., dict[str, str]],
+    worker: JobWorker,
+) -> None:
+    owner = uuid4()
+    name = "Cours > moyenne <b>& stop</b>"
+    body = backtest_body(
+        strategies=[{"templateId": "buy-and-hold"}, {"name": name, "rules": TREND_RULES}]
+    )
+    backtest = finished_backtest(api, worker, trader(owner), body)
+
+    response = api.get(
+        f"/api/v1/market/backtests/{backtest['id']}/report.pdf", headers=trader(owner)
+    )
+
+    assert response.status_code == 200
+    words = report_words(response.content)
+    assert f"{name} (construite sans code)" in words

@@ -1,8 +1,8 @@
 """Routes des stratégies et des backtests (ANA-03, ANA-04, ANA-05, UI-09 ; ADR-021).
 
-Réservées à la permission `strategy:run` (trader, analyste, formateur). Un backtest est un calcul
-long : `POST` répond `202 Accepted` avec le job et l'en-tête `Location` (ADR-002 D8) ; le
-résultat ne se lit que par son propriétaire.
+Réservées à la permission `strategy:run` (trader, analyste, administrateur). Un backtest est un
+calcul long : `POST` répond `202 Accepted` avec le job et l'en-tête `Location` (ADR-002 D8) ; le
+résultat ne se lit que par son propriétaire, comme son rapport PDF.
 """
 
 from typing import Annotated, Any
@@ -10,7 +10,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Path, Response, status
 
-from app.api.dependencies import Backtests, DataSources
+from app.api.dependencies import Backtests, Clock, DataSources
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.domain.backtest.description import describe_rules
@@ -34,11 +34,13 @@ from app.schemas.strategy_rules import (
     StrategyRulesSchema,
     to_rules,
 )
+from app.services.backtest_report import render_backtest_report
 from app.services.backtest_service import BacktestRequest, StrategyChoice, custom_rules_problem
 from app.services.errors import RuleViolationError
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, ProblemDetail, require_permission
 
 PERMISSION = "strategy:run"
+PDF_MEDIA_TYPE = "application/pdf"
 
 router = APIRouter(
     prefix=API_PREFIX,
@@ -148,6 +150,39 @@ def get_backtest(
 ) -> BacktestResponse:
     backtest = backtests.backtest(user.user_id, backtest_id)
     return to_backtest_response(backtest, sources.find_all(backtest.sources))
+
+
+@router.get(
+    "/backtests/{backtestId}/report.pdf",
+    operation_id="getBacktestReport",
+    summary="Le rapport PDF d'un de mes backtests : sources, méthode, courbes, mesures et règles",
+    response_class=Response,
+    responses={
+        status.HTTP_200_OK: {
+            "content": {PDF_MEDIA_TYPE: {"schema": {"type": "string", "format": "binary"}}},
+            "description": "Le rapport, à télécharger",
+        },
+        **NOT_FOUND_RESPONSES,
+    },
+)
+def get_backtest_report(
+    backtest_id: Annotated[UUID, Path(alias="backtestId")],
+    user: CurrentUser,
+    backtests: Backtests,
+    sources: DataSources,
+    clock: Clock,
+) -> Response:
+    backtest = backtests.backtest(user.user_id, backtest_id)
+    report = render_backtest_report(backtest, sources.find_all(backtest.sources), clock())
+    file_name = f"backtest-{backtest.symbol}-{backtest.created_at:%Y%m%d-%H%M}.pdf"
+    return Response(
+        content=report,
+        media_type=PDF_MEDIA_TYPE,
+        headers={
+            "Content-Disposition": f'attachment; filename="{file_name}"',
+            "Cache-Control": "private, no-store",
+        },
+    )
 
 
 def _choice(choice: StrategyChoiceRequest) -> StrategyChoice:
