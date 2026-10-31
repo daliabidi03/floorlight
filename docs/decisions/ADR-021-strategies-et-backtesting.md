@@ -1,6 +1,6 @@
 # ADR-021 — Stratégies et backtesting, calculs longs (Phase 5)
 
-- **Statut :** accepté le 31/10/2026 (tranche 5a ; complété par les tranches 5b et 5c).
+- **Statut :** accepté le 31/10/2026 (tranches 5a et 5b ; complété par la tranche 5c).
 - **Exigences concernées :**
   - ANA-03 (backtesting sans biais d'anticipation, même modèle de frais que TRD-02) ;
   - ANA-04 (bibliothèque, paramètres modifiables, constructeur sans code) ;
@@ -90,6 +90,18 @@
   - thème sombre : trois couleurs sortent de la bande de luminosité, comme constaté en E3 (ADR-019 D7). La palette de docs/02, validée par l'utilisateur, est gardée ; les pas sombres proposés restent une décision de l'utilisateur.
 - Glossaire central (EXT-08, V36) : backtest, biais d'anticipation, courbe de valeur, achat-conservation, croisement de moyennes mobiles, momentum, retour à la moyenne, rendement annualisé.
 
+## D9 — Constructeur sans code (tranche 5b)
+
+- **Une stratégie demandée est l'une ou l'autre** : de la bibliothèque (`templateId`, `parameters`) ou construite (`name`, `rules`). Les deux à la fois, ou aucune : 400.
+- **Mêmes règles, mêmes bornes** : les règles construites sont vérifiées par le domaine (`backtest/rules.py`), comme celles de la bibliothèque ; hors bornes, 422 avec l'explication (« Moyenne mobile simple : période entre 2 et 250 séances »). Une stratégie construite a au moins une condition d'entrée : sans elle, ce serait l'achat-conservation de la bibliothèque.
+- **Les règles en français, rédigées une seule fois, en Python** (`backtest/description.py`) :
+  - dans le constructeur, pendant la saisie : `POST /api/v1/market/strategy-rules/check` vérifie et décrit les règles, 350 ms après la dernière frappe ;
+  - avec le résultat : carte « Règles de chaque stratégie » ;
+  - dans l'export PDF de la tranche 5c, sans seconde rédaction côté interface.
+- **Point de départ** : chaque stratégie de la bibliothèque donne ses règles par défaut ; le constructeur peut en partir.
+- **Unités d'un nombre fixe**, selon ce à quoi il est comparé : un momentum en % (saisi 5, envoyé 0,05), un RSI en points (0 à 100), le reste dans la devise de l'instrument. Stop-loss et take-profit se saisissent en %.
+- **Interface** : chaque condition en cours d'édition a un identifiant stable, jamais envoyé : retirer une condition ne mélange pas les valeurs saisies des autres.
+
 ## Écartés
 
 - **Calculer dans core-api (Java)** : le modèle d'exécution unique est en Python (ADR-002 D7) ; le réécrire serait le dupliquer.
@@ -101,5 +113,5 @@
 ## Conséquences
 
 - ai-service et risk-lab ajouteront la même table `jobs` et un worker `libs/jobs` en Phases 7 à 9.
-- Tranche 5b : constructeur sans code (mêmes règles, validées des deux côtés). Tranche 5c : « Mes analyses », comparaison de résultats enregistrés, export CSV et PDF.
+- Tranche 5c : « Mes analyses », comparaison de résultats enregistrés, export CSV et PDF (les règles en français y sont reprises).
 - Un nouveau conteneur, `market-jobs`, à reconstruire avec les autres images de market-engine.

@@ -5,6 +5,27 @@
 
 ---
 
+## 31/10/2026 — Phase 5, tranche 5b : constructeur de stratégie sans code (ANA-04 ; ADR-021 D9)
+
+### Fait
+
+- **Constructeur** : de 1 à 4 conditions d'entrée et de sortie (toutes, ou au moins une) sur le cours, les moyennes simple et exponentielle, le RSI, le momentum, les bandes de Bollinger ou un nombre fixe ; stop-loss et take-profit en % ; point de départ depuis une stratégie de la bibliothèque ; modification après ajout.
+- **Vérifié par le domaine**, pendant la saisie (`POST /strategy-rules/check`) et au lancement (422 expliqué) : mêmes bornes que la bibliothèque.
+- **Les règles en français**, rédigées une seule fois par le serveur : dans le constructeur, avec le résultat (« Règles de chaque stratégie ») et, en 5c, dans l'export PDF.
+- Sur la plateforme réelle : une stratégie construite (le cours croise sa moyenne sur 50 séances, stop-loss 8 %) comparée à la bibliothèque.
+
+### Problèmes trouvés et corrigés
+
+- **Bouton « Ajouter » toujours inactif** (trouvé par les tests) : la vérification comparait l'objet des règles, refait à chaque rendu, à sa dernière version vérifiée ; elle se croyait toujours en cours, et l'attente de 350 ms repartait à chaque rendu. Elle suit désormais le texte JSON des règles.
+- **Clés de liste par rang** : retirer une condition aurait donné ses valeurs saisies à la suivante ; chaque condition a un identifiant stable, jamais envoyé.
+- Test d'intégration : ma première attente (« au moins 2 transactions ») était fausse ; l'entrée, calculée à la main sur les vagues de cours, tombe à la séance 84, et le moteur trouve exactement celle-là.
+
+### Prochaine étape
+
+Tranche 5c : « Mes analyses » (UI-09), comparaison de résultats enregistrés, exports CSV et PDF.
+
+---
+
 ## 31/10/2026 — Phase 5, tranche 5a : moteur de backtesting, calculs longs, écran Stratégies (ADR-021)
 
 ### Fait

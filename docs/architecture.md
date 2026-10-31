@@ -367,7 +367,7 @@ sequenceDiagram
     Note over W,C: Sans WebSocket, le web interroge GET /api/v1/risk-lab/jobs/ID toutes les 2 secondes
 ```
 
-- **Construit en Phase 5 pour les backtests** (ADR-021 D6) : paquet `libs/jobs` (table, worker, publication), worker `market-jobs` (même image que market-engine, conteneur à part), module `jobs` de core-api (abonnement Redis `jobs.events`, envoi sur `/user/queue/jobs`), composant `JobProgress` de l'interface. Le schéma ci-dessus vaut pour le stress test de la Phase 8, avec le même paquet. Routes de market-engine : `POST /api/v1/market/backtests` (202 et en-tête `Location`), `GET /api/v1/market/jobs/{jobId}`, `POST /api/v1/market/jobs/{jobId}/cancel`, `GET /api/v1/market/backtests/{backtestId}`.
+- **Construit en Phase 5 pour les backtests** (ADR-021 D6) : paquet `libs/jobs` (table, worker, publication), worker `market-jobs` (même image que market-engine, conteneur à part), module `jobs` de core-api (abonnement Redis `jobs.events`, envoi sur `/user/queue/jobs`), composant `JobProgress` de l'interface. Le schéma ci-dessus vaut pour le stress test de la Phase 8, avec le même paquet. Routes de market-engine : `POST /api/v1/market/backtests` (202 et en-tête `Location`), `GET /api/v1/market/jobs/{jobId}`, `POST /api/v1/market/jobs/{jobId}/cancel`, `GET /api/v1/market/backtests/{backtestId}` ; vérification des règles du constructeur, sans job : `POST /api/v1/market/strategy-rules/check` (ADR-021 D9).
 - Statuts d'un job : `QUEUED` → `RUNNING` → `SUCCEEDED` | `FAILED` | `CANCELLED`.
 - Un job sans battement de cœur depuis 2 minutes passe en `FAILED` (« interrompu ») et peut être relancé.
 - Annulation : immédiate pour un job en attente, au point d'avancement suivant pour un job en cours (`is_cancel_requested`).
