@@ -17,10 +17,10 @@ const P95_TARGET_MS = 300;
 /** 40 mesures par lecture : le 95e centile écarte les deux plus lentes, pas une seule (ADR-004 §4 ter). */
 const SAMPLES_PER_REQUEST = 40;
 /**
- * Tours d'échauffement, non comptés. En CI, ce parcours est le premier lancé sur la plateforme qui
- * vient de démarrer : ses deux premiers tours mesuraient la mise en route des JVM (compilation à la
- * volée, premières connexions), toutes lectures confondues, pas un temps de réponse établi
- * (ADR-004 §4 quater).
+ * Tours d'échauffement, non comptés. Ce parcours est lancé seul, avant tous les autres (projet
+ * « latency », playwright.config.ts) : en CI, sur la plateforme qui vient de démarrer, ses deux
+ * premiers tours mesuraient la mise en route des JVM (compilation à la volée, premières
+ * connexions), toutes lectures confondues, pas un temps de réponse établi (ADR-004 §4 quater).
  */
 const WARM_UP_ROUNDS = 3;
 /** Relevé de référence pris en CI (`task perf:reference RUN=<numéro>`) : le budget ne vaut qu'en CI. */
