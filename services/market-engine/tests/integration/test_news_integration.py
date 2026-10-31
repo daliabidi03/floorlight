@@ -243,6 +243,35 @@ def test_the_headlines_are_filtered_by_source_language_theme_and_asset_class(
 
 
 @pytest.mark.usefixtures("collected")
+def test_the_headlines_are_filtered_by_period_and_by_words_of_their_title(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    """L'horloge du service marque le mardi 27/10/2026 à 14:00 UTC."""
+
+    def titles(**params: str) -> list[str]:
+        body = api.get(ROUTE, params={**params, "limit": 50}, headers=authorization()).json()
+        return [article["title"] for article in body["articles"]]
+
+    last_day = titles(period="DAY")
+    # Publié le 27/10 à 00:00 UTC : dans les dernières 24 heures ; le 26/10 à 09:00 UTC : non
+    assert "October 2026 euro area bank lending survey" in last_day
+    assert not any(title.startswith("Survey on the Access") for title in last_day)
+    # Les communiqués de la Fed des 13 et 16/10 : dans le mois, pas dans la semaine
+    assert not any(title.startswith("Federal Reserve Board") for title in titles(period="WEEK"))
+    assert any(title.startswith("Federal Reserve Board") for title in titles(period="MONTH"))
+    # Sans casse ni accents ; « % » est cherché tel quel
+    assert titles(title="EXEMPLE INVENTE : brent") == [
+        "Exemple inventé : Brent climbs as supply tightens"
+    ]
+    assert titles(title="gagne 0,4 %") == [
+        "Exemple inventé : la Bourse de Tunis termine en hausse, le TUNINDEX gagne 0,4 %"
+    ]
+    assert titles(title="100%") == []
+    assert api.get(ROUTE, params={"title": "x" * 81}, headers=authorization()).status_code == 400
+    assert api.get(ROUTE, params={"period": "YEAR"}, headers=authorization()).status_code == 400
+
+
+@pytest.mark.usefixtures("collected")
 def test_the_dinar_and_the_tunindex_get_the_tunisian_news(
     api: TestClient, authorization: AuthorizationHeader
 ) -> None:

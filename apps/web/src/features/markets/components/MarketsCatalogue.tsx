@@ -18,15 +18,16 @@ import {
   hasFilters,
   searchParamsOf,
 } from "../utils/catalogue-query";
-import { CatalogueFilters } from "./CatalogueFilters";
+import { CatalogueFilterBar } from "./CatalogueFilterBar";
 import { InstrumentList } from "./InstrumentList";
 
 /** Le texte recherché part au serveur 250 ms après la dernière touche, pas à chaque lettre. */
 const TEXT_DELAY_MS = 250;
 
 /**
- * Le catalogue de l'écran Marchés (ADR-016 D9) : filtres dans l'adresse (un lien les partage, la
- * planète y envoie avec « ?place= »), pages filtrées par le serveur, liste virtuelle.
+ * Le catalogue de l'écran Marchés (ADR-016 D9, ADR-022 D10) : filtres dans l'adresse (un lien les
+ * partage, la planète y envoie avec « ?place= »), pages filtrées et classées par le serveur, liste
+ * virtuelle.
  */
 export function MarketsCatalogue({
   marketsByCode,
@@ -52,7 +53,7 @@ export function MarketsCatalogue({
       <h2 id="catalogue-title" className="sr-only">
         Instruments
       </h2>
-      <CatalogueFilters
+      <CatalogueFilterBar
         query={query}
         facets={pages.facets}
         marketsByCode={marketsByCode}
@@ -71,7 +72,7 @@ export function MarketsCatalogue({
             ? {
                 title: "Aucun instrument ne correspond",
                 description:
-                  "Essayez un autre mot (un symbole comme KO, un nom comme Airbus) ou retirez un filtre.",
+                  "Essayez un autre mot (un symbole comme KO, un nom comme Airbus) ou retirez un filtre de la barre.",
               }
             : {
                 title: "Aucun instrument actif",
@@ -85,7 +86,7 @@ export function MarketsCatalogue({
           {/* Hauteur d'une ligne de texte, avant comme après l'arrivée du compte */}
           <p className="min-h-5 text-sm text-text-muted" aria-live="polite">
             {pages.isLoading ? (
-              <Skeleton className="inline-block h-4 w-28 align-middle" />
+              <Skeleton isInline className="h-4 w-28" />
             ) : (
               `${formatNumber(String(pages.totalCount), 0)} ${pages.totalCount > 1 ? "instruments" : "instrument"}`
             )}

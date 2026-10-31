@@ -208,9 +208,9 @@ export function InstrumentList({
                   }}
                 >
                   {instrument === undefined ? (
-                    <span role="cell" className="col-span-full">
+                    <div role="cell" className="col-span-full">
                       <Skeleton className="h-8 w-full" />
-                    </span>
+                    </div>
                   ) : (
                     <InstrumentRow
                       instrument={instrument}

@@ -7,6 +7,8 @@ from datetime import datetime
 from sqlalchemy import Engine, RowMapping, text
 
 from app.domain.news import (
+    TITLE_ACCENTED,
+    TITLE_PLAIN,
     FeedItem,
     NewsArticle,
     NewsFeed,
@@ -22,6 +24,7 @@ class NewsFilters:
 
     `symbols` et `zones` : les titres d'un de ces instruments (son flux, ou cité dans le titre) ou
     de leurs zones monétaires. `class_symbols` et `class_themes` : ceux d'une classe d'actifs.
+    `title_pattern` : motif `LIKE` comparé au titre sans casse ni accents (`title_pattern`).
     """
 
     symbols: tuple[str, ...] = ()
@@ -31,6 +34,8 @@ class NewsFilters:
     theme: NewsTheme | None = None
     class_symbols: tuple[str, ...] = field(default_factory=tuple)
     class_themes: tuple[NewsTheme, ...] = field(default_factory=tuple)
+    published_after: datetime | None = None
+    title_pattern: str | None = None
 
     @property
     def is_by_class(self) -> bool:
@@ -188,6 +193,11 @@ class NewsRepository:
               AND (NOT :is_by_class
                    OR a.symbols && CAST(:class_symbols AS text[])
                    OR f.theme = ANY(CAST(:class_themes AS text[])))
+              AND (CAST(:published_after AS timestamptz) IS NULL
+                   OR a.published_at >= :published_after)
+              AND (CAST(:title_pattern AS text) IS NULL
+                   OR translate(lower(a.title), :accented, :plain) LIKE :title_pattern
+                      ESCAPE '\\')
             ORDER BY a.published_at DESC, a.id DESC
             LIMIT :limit
             """
@@ -201,6 +211,10 @@ class NewsRepository:
             "is_by_class": filters.is_by_class,
             "class_symbols": list(filters.class_symbols),
             "class_themes": [theme.value for theme in filters.class_themes],
+            "published_after": filters.published_after,
+            "title_pattern": filters.title_pattern,
+            "accented": TITLE_ACCENTED,
+            "plain": TITLE_PLAIN,
             "limit": limit,
         }
         with self.engine.connect() as connection:

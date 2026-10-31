@@ -11,7 +11,6 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from threading import Lock
 
-from app.domain.catalogue_filter import CatalogueFacets
 from app.domain.instrument import Instrument
 
 # Nombre d'instruments et somme de leurs numéros de version : toute écriture de l'application
@@ -21,10 +20,9 @@ CatalogueVersion = tuple[int, int]
 
 @dataclass(frozen=True, slots=True)
 class ActiveCatalogue:
-    """Les instruments actifs dans l'ordre d'affichage, et les options de chaque filtre."""
+    """Les instruments actifs dans l'ordre d'affichage."""
 
     instruments: list[Instrument]
-    facets: CatalogueFacets
 
 
 class _LatestVersion[T]:

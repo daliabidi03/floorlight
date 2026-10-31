@@ -19,6 +19,7 @@ import type {
   IndicatorResponse,
   IndicatorsResponse,
   CatalogueFacetsResponse,
+  DayMove,
   FacetCountResponse,
   InstrumentDetail,
   InstrumentPageResponse,
@@ -44,6 +45,7 @@ import type {
 } from "@/shared/lib/api/generated/market-engine";
 
 import { filterInstruments } from "@/features/markets/utils/search";
+import { normalizeForSearch } from "@/shared/lib/search-text";
 
 import { type FakeHandler, sentJson } from "./fake-api";
 import { jsonResponse } from "./render";
@@ -229,18 +231,53 @@ function facetCounts(
     .sort((first, second) => second.count - first.count || first.value.localeCompare(second.value));
 }
 
-function facetsOf(instruments: InstrumentSummary[]): CatalogueFacetsResponse {
+/** Sens du jour des instruments de démonstration : KO monte, AIR baisse, EURUSD n'a pas bougé. */
+export const FAKE_DAY_MOVES: Record<string, DayMove> = { KO: "UP", AIR: "DOWN" };
+
+type CatalogueCriterion = (instrument: InstrumentSummary, params: URLSearchParams) => boolean;
+
+function isWanted(value: string | null, wanted: string | null): boolean {
+  return wanted === null || value === wanted;
+}
+
+/** Les filtres du serveur (ADR-022 D10) ; ici, tout instrument négociable l'est maintenant. */
+const CATALOGUE_CRITERIA: Record<string, CatalogueCriterion> = {
+  assetClass: (instrument, params) => isWanted(instrument.assetClass, params.get("assetClass")),
+  marketCode: (instrument, params) => isWanted(instrument.marketCode, params.get("marketCode")),
+  sector: (instrument, params) => isWanted(instrument.sector, params.get("sector")),
+  currency: (instrument, params) => isWanted(instrument.currency, params.get("currency")),
+  isTradableNow: (instrument, params) =>
+    params.get("isTradableNow") !== "true" || instrument.isTradable,
+  dayMove: (instrument, params) =>
+    isWanted(FAKE_DAY_MOVES[instrument.symbol] ?? null, params.get("dayMove")),
+};
+
+function passes(instrument: InstrumentSummary, params: URLSearchParams, ignoring?: string) {
+  return Object.entries(CATALOGUE_CRITERIA).every(
+    ([name, criterion]) => name === ignoring || criterion(instrument, params),
+  );
+}
+
+/** Chaque option comptée avec les autres filtres choisis, comme le serveur. */
+function facetsOf(found: InstrumentSummary[], params: URLSearchParams): CatalogueFacetsResponse {
+  const others = (ignoring: string) =>
+    found.filter((instrument) => passes(instrument, params, ignoring));
   return {
-    assetClasses: facetCounts(instruments, (instrument) => instrument.assetClass),
-    markets: facetCounts(instruments, (instrument) => instrument.marketCode),
-    sectors: facetCounts(instruments, (instrument) => instrument.sector),
-    currencies: facetCounts(instruments, (instrument) => instrument.currency),
+    assetClasses: facetCounts(others("assetClass"), (instrument) => instrument.assetClass),
+    markets: facetCounts(others("marketCode"), (instrument) => instrument.marketCode),
+    sectors: facetCounts(others("sector"), (instrument) => instrument.sector),
+    currencies: facetCounts(others("currency"), (instrument) => instrument.currency),
+    tradableNow: others("isTradableNow").filter((instrument) => instrument.isTradable).length,
+    dayMoves: facetCounts(
+      others("dayMove"),
+      (instrument) => FAKE_DAY_MOVES[instrument.symbol] ?? null,
+    ),
   };
 }
 
 /**
- * Une page du catalogue, filtrée comme le fait le serveur (ADR-016 D9) : filtres combinés,
- * texte dans le symbole ou le nom, comptes des options sur tout le catalogue.
+ * Une page du catalogue, filtrée comme le fait le serveur (ADR-016 D9, ADR-022 D10) : filtres
+ * combinés, texte dans le symbole ou le nom, comptes des options avec les autres filtres choisis.
  */
 export function fakeInstrumentPage(
   instruments: InstrumentSummary[],
@@ -248,24 +285,14 @@ export function fakeInstrumentPage(
 ): InstrumentPageResponse {
   const page = Number(params.get("page") ?? "0");
   const size = Number(params.get("size") ?? "50");
-  const filters: [string, (instrument: InstrumentSummary) => string | null][] = [
-    ["assetClass", (instrument) => instrument.assetClass],
-    ["marketCode", (instrument) => instrument.marketCode],
-    ["sector", (instrument) => instrument.sector],
-    ["currency", (instrument) => instrument.currency],
-  ];
-  const accepted = filterInstruments(instruments, params.get("query") ?? "").filter((instrument) =>
-    filters.every(([name, valueOf]) => {
-      const wanted = params.get(name);
-      return wanted === null || valueOf(instrument) === wanted;
-    }),
-  );
+  const found = filterInstruments(instruments, params.get("query") ?? "");
+  const accepted = found.filter((instrument) => passes(instrument, params));
   return {
     items: accepted.slice(page * size, (page + 1) * size),
     page,
     size,
     totalCount: accepted.length,
-    facets: facetsOf(instruments),
+    facets: facetsOf(found, params),
   };
 }
 
@@ -1435,8 +1462,9 @@ export const FAKE_OIL_FUNDAMENTALS: CommodityFundamentalsResponse = {
  * Trois titres réels du 27/10/2026 (extraits des flux, voir tests/fixtures/news du moteur), et un
  * titre inventé en français, marqué comme tel.
  */
-export const FAKE_NEWS: NewsArticleResponse[] = [
-  {
+/** Un titre d'actualité, celui de Coca-Cola par défaut. */
+export function fakeNewsArticle(overrides: Partial<NewsArticleResponse> = {}): NewsArticleResponse {
+  return {
     title: "Coca-Cola CEO: 'We have the momentum' amid North America dip",
     link: "https://finance.yahoo.com/video/coca-cola-ceo-we-have-the-momentum",
     publishedAt: "2026-10-27T21:04:54Z",
@@ -1447,7 +1475,12 @@ export const FAKE_NEWS: NewsArticleResponse[] = [
     theme: "COMPANIES",
     symbols: ["KO"],
     zones: [],
-  },
+    ...overrides,
+  };
+}
+
+export const FAKE_NEWS: NewsArticleResponse[] = [
+  fakeNewsArticle(),
   {
     title: "October 2026 euro area bank lending survey",
     link: "https://www.ecb.europa.eu//press/pr/date/2026/html/ecb.pr261027~506ef03145.en.html",
@@ -1501,12 +1534,15 @@ export function fakeNews(parameters: URLSearchParams): NewsResponse {
   const symbols = parameters.getAll("symbol");
   const source = parameters.get("source");
   const language = parameters.get("language");
+  const title = normalizeForSearch(parameters.get("title") ?? "");
+  const limit = Number(parameters.get("limit") ?? "20");
   const articles = FAKE_NEWS.filter(
     (article) =>
       (symbols.length === 0 || symbols.some((symbol) => article.symbols.includes(symbol))) &&
       (source === null || article.source === source) &&
-      (language === null || article.language === language),
-  );
+      (language === null || article.language === language) &&
+      normalizeForSearch(article.title).includes(title),
+  ).slice(0, limit);
   return { articles, sources: NEWS_SOURCES, lastCollectedAt: "2026-10-28T03:00:00Z" };
 }
 

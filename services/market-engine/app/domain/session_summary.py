@@ -22,27 +22,39 @@ class SessionSummary:
     is_schedule_enforced: bool
 
 
+def open_market_codes(markets: list[Market], at: datetime) -> set[str]:
+    return {
+        market.code
+        for market in markets
+        if market.schedule.status_at(at).state is SessionState.OPEN
+    }
+
+
+def tradable_now(
+    markets: list[Market],
+    instruments: list[Instrument],
+    at: datetime,
+    is_schedule_enforced: bool,
+) -> list[Instrument]:
+    """Les instruments que l'on peut négocier à l'heure des marchés `at` : la même règle que
+    l'exécution des ordres (filtre « Ouvert maintenant » de l'écran Marchés, ADR-022 D10)."""
+    tradable = [instrument for instrument in instruments if instrument.is_tradable]
+    if not is_schedule_enforced:
+        return tradable
+    open_codes = open_market_codes(markets, at)
+    return [instrument for instrument in tradable if instrument.market_code in open_codes]
+
+
 def summarize_session(
     markets: list[Market],
     instruments: list[Instrument],
     at: datetime,
     is_schedule_enforced: bool,
 ) -> SessionSummary:
-    open_codes = {
-        market.code
-        for market in markets
-        if market.schedule.status_at(at).state is SessionState.OPEN
-    }
-    tradable = [instrument for instrument in instruments if instrument.is_tradable]
-    tradable_now = (
-        tradable
-        if not is_schedule_enforced
-        else [instrument for instrument in tradable if instrument.market_code in open_codes]
-    )
     return SessionSummary(
-        open_places=len(open_codes),
+        open_places=len(open_market_codes(markets, at)),
         total_places=len(markets),
-        tradable_now=len(tradable_now),
-        tradable_total=len(tradable),
+        tradable_now=len(tradable_now(markets, instruments, at, is_schedule_enforced)),
+        tradable_total=sum(1 for instrument in instruments if instrument.is_tradable),
         is_schedule_enforced=is_schedule_enforced,
     )

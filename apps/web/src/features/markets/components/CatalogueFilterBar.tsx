@@ -1,34 +1,40 @@
-import { X } from "lucide-react";
-
 import type {
   CatalogueFacetsResponse,
+  DayMove,
   FacetCountResponse,
   MarketResponse,
 } from "@/shared/lib/api/generated/market-engine";
 import { formatNumber } from "@/shared/i18n/format";
 import { Button } from "@/shared/ui/Button";
-import { SelectField, type SelectOption } from "@/shared/ui/SelectField";
+import { FilterChip } from "@/shared/ui/FilterChip";
+import { FilterPills } from "@/shared/ui/FilterPills";
+import { InfoBubble } from "@/shared/ui/InfoBubble";
+import { FilterSelect } from "@/shared/ui/FilterSelect";
+import type { SelectOption } from "@/shared/ui/SelectField";
 import { TextField } from "@/shared/ui/TextField";
+import { TogglePill } from "@/shared/ui/TogglePill";
+import { TrendIcon } from "@/shared/ui/TrendIcon";
 
-import {
-  type CatalogueQuery,
-  EMPTY_CATALOGUE_QUERY,
-  hasFilters,
-  isAssetClass,
-  isSector,
-} from "../utils/catalogue-query";
+import { activeFilters } from "../utils/catalogue-chips";
+import { type CatalogueQuery, EMPTY_CATALOGUE_QUERY, isSector } from "../utils/catalogue-query";
 import { ASSET_CLASS_LABELS, ASSET_CLASSES, SECTOR_LABELS } from "../utils/labels";
 
 const ALL = "";
+const DAY_MOVE_LABELS: Record<DayMove, string> = { UP: "En hausse", DOWN: "En baisse" };
 
 function withCount(label: string, count: number | null): string {
   return count === null ? label : `${label} (${formatNumber(String(count), 0)})`;
 }
 
+function countOf(counts: FacetCountResponse[] | null, value: string): number | null {
+  return counts === null ? null : (counts.find((item) => item.value === value)?.count ?? 0);
+}
+
 /**
- * Options d'un filtre avec leur nombre d'instruments. Tant que les comptes ne sont pas arrivés
- * (`counts` nul), les options n'en portent pas ; la valeur choisie (venue de l'adresse) a toujours
- * son option, même sans instrument, pour que la liste déroulante la montre.
+ * Options d'une liste déroulante avec leur nombre d'instruments. La première dit ce que la liste
+ * filtre (« Place : toutes ») ; le total est sur la pilule « Toutes ». Tant que les comptes ne
+ * sont pas arrivés (`counts` nul), les options n'en portent pas ; la valeur choisie (venue de
+ * l'adresse) a toujours son option, même sans instrument, pour que la liste la montre.
  */
 function options(
   allLabel: string,
@@ -37,10 +43,9 @@ function options(
   selected: string | null,
 ): SelectOption[] {
   const known = counts ?? [];
-  const total = counts === null ? null : known.reduce((sum, item) => sum + item.count, 0);
   const isSelectedListed = selected === null || known.some((item) => item.value === selected);
   return [
-    { value: ALL, label: withCount(allLabel, total) },
+    { value: ALL, label: allLabel },
     ...known.map((item) => ({
       value: item.value,
       label: withCount(labelOf(item.value), item.count),
@@ -51,7 +56,7 @@ function options(
   ];
 }
 
-interface CatalogueFiltersProps {
+interface CatalogueFilterBarProps {
   query: CatalogueQuery;
   facets: CatalogueFacetsResponse | null;
   marketsByCode: Map<string, MarketResponse>;
@@ -59,27 +64,27 @@ interface CatalogueFiltersProps {
 }
 
 /**
- * Filtres de la liste des instruments (ADR-016 D9) : texte, classe d'actif, place, secteur,
- * devise. Chaque option dit combien d'instruments du catalogue la portent ; les filtres se
- * combinent et sont appliqués par le serveur (le texte, 250 ms après la dernière touche).
+ * Barre de filtres de l'écran Marchés (ADR-016 D9, refonte 2 ADR-022 D10), collante sur un écran
+ * large : recherche intelligente, classes d'actifs en pilules, place, secteur, devise,
+ * « ouvert maintenant » et sens de la variation du jour. Chaque option dit combien d'instruments
+ * elle donnerait avec les autres filtres choisis ; les filtres se combinent, s'affichent en
+ * pastilles qui se retirent d'un clic, et vivent dans l'adresse (un lien les partage).
  */
-export function CatalogueFilters({
+export function CatalogueFilterBar({
   query,
   facets,
   marketsByCode,
   onChange,
-}: CatalogueFiltersProps) {
-  // Dans l'ordre des classes de l'écran, pas du plus grand nombre
-  const order: string[] = ASSET_CLASSES;
-  const assetClasses =
-    facets === null
-      ? null
-      : [...facets.assetClasses].sort(
-          (first, second) => order.indexOf(first.value) - order.indexOf(second.value),
-        );
+}: CatalogueFilterBarProps) {
+  const assetClassCounts = facets?.assetClasses ?? null;
+  const chips = activeFilters(query, marketsByCode);
   return (
-    <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
+    <div
+      role="group"
+      aria-label="Filtres des instruments"
+      className="z-10 flex flex-col gap-3 rounded-card border border-border bg-surface-1 p-4 md:sticky md:top-2"
+    >
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
         <TextField
           label="Rechercher un instrument"
           type="search"
@@ -87,74 +92,114 @@ export function CatalogueFilters({
           onChange={(event) => {
             onChange({ ...query, text: event.target.value });
           }}
-          placeholder="Symbole ou nom : KO, Airbus, Barclays…"
+          placeholder="Symbole, nom, ISIN ou secteur : KO, Airbus, US1912161007…"
           maxLength={50}
+          className="lg:w-64"
         />
-        <SelectField
+        <FilterPills
           label="Classe d'actif"
-          glossaryCode="asset-class"
-          value={query.assetClass ?? ALL}
-          options={options(
-            "Toutes",
-            assetClasses,
-            (value) => (isAssetClass(value) ? ASSET_CLASS_LABELS[value].plural : value),
-            query.assetClass,
-          )}
-          onChange={(event) => {
-            const value = event.target.value;
-            onChange({ ...query, assetClass: isAssetClass(value) ? value : null });
+          value={query.assetClass}
+          allOption={{
+            label: "Toutes",
+            count:
+              assetClassCounts === null
+                ? null
+                : assetClassCounts.reduce((sum, item) => sum + item.count, 0),
+          }}
+          options={ASSET_CLASSES.map((assetClass) => ({
+            value: assetClass,
+            label: ASSET_CLASS_LABELS[assetClass].plural,
+            count: countOf(assetClassCounts, assetClass),
+          }))}
+          onChange={(assetClass) => {
+            onChange({ ...query, assetClass });
           }}
         />
-        <SelectField
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <FilterSelect
           label="Place de cotation"
-          glossaryCode="exchange"
           value={query.marketCode ?? ALL}
           options={options(
-            "Toutes",
+            "Place : toutes",
             facets?.markets ?? null,
             (value) => marketsByCode.get(value)?.name ?? value,
             query.marketCode,
           )}
-          onChange={(event) => {
-            onChange({ ...query, marketCode: event.target.value || null });
+          onChange={(value) => {
+            onChange({ ...query, marketCode: value || null });
           }}
         />
-        <SelectField
+        <FilterSelect
           label="Secteur"
-          glossaryCode="sector"
           value={query.sector ?? ALL}
           options={options(
-            "Tous",
+            "Secteur : tous",
             facets?.sectors ?? null,
             (value) => (isSector(value) ? SECTOR_LABELS[value] : value),
             query.sector,
           )}
-          onChange={(event) => {
-            const value = event.target.value;
+          onChange={(value) => {
             onChange({ ...query, sector: isSector(value) ? value : null });
           }}
         />
-        <SelectField
+        <FilterSelect
           label="Devise"
-          glossaryCode="quote-currency"
           value={query.currency ?? ALL}
-          options={options("Toutes", facets?.currencies ?? null, (value) => value, query.currency)}
-          onChange={(event) => {
-            onChange({ ...query, currency: event.target.value || null });
+          options={options(
+            "Devise : toutes",
+            facets?.currencies ?? null,
+            (value) => value,
+            query.currency,
+          )}
+          onChange={(value) => {
+            onChange({ ...query, currency: value || null });
+          }}
+        />
+        <TogglePill
+          label="Ouvert maintenant"
+          count={facets?.tradableNow ?? null}
+          isPressed={query.isTradableNow}
+          onChange={(isTradableNow) => {
+            onChange({ ...query, isTradableNow });
+          }}
+        />
+        <InfoBubble code="tradable-now" label="Bourse ouverte, instrument négociable" />
+        <FilterPills
+          label="Variation depuis la clôture de la veille"
+          value={query.dayMove}
+          options={(["UP", "DOWN"] as const).map((dayMove) => ({
+            value: dayMove,
+            label: DAY_MOVE_LABELS[dayMove],
+            count: countOf(facets?.dayMoves ?? null, dayMove),
+            icon: <TrendIcon trend={dayMove === "UP" ? "up" : "down"} />,
+          }))}
+          onChange={(dayMove) => {
+            onChange({ ...query, dayMove });
           }}
         />
       </div>
-      {hasFilters(query) && (
-        <div>
+      {chips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <ul aria-label="Filtres actifs" className="flex flex-wrap items-center gap-2">
+            {chips.map((chip) => (
+              <FilterChip
+                key={chip.key}
+                label={chip.label}
+                onRemove={() => {
+                  onChange(chip.without);
+                }}
+              />
+            ))}
+          </ul>
           <Button
-            variant="secondary"
+            variant="ghost"
             size="sm"
-            icon={<X size={16} aria-hidden="true" />}
             onClick={() => {
               onChange(EMPTY_CATALOGUE_QUERY);
             }}
           >
-            Tous les instruments
+            Tout effacer
           </Button>
         </div>
       )}

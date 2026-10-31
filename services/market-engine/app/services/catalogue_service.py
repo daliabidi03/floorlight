@@ -1,20 +1,24 @@
 """Cas d'usage du catalogue : places de cotation avec leur état, recherche d'instruments, fiche
 d'un instrument avec ses liens officiels et leur dernière vérification (ADR-014 D7)."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime, timedelta
+from decimal import Decimal
+from typing import Protocol
 
 from app.domain.catalogue_filter import (
     CatalogueFacets,
     CatalogueFilter,
     InstrumentPage,
-    facets_of,
+    LiveState,
+    day_move_of,
+    filter_catalogue,
     page_of,
 )
 from app.domain.instrument import AssetClass, Instrument, Market
 from app.domain.instrument_search import SearchHit, search
-from app.domain.session_summary import SessionSummary, summarize_session
+from app.domain.session_summary import SessionSummary, summarize_session, tradable_now
 from app.domain.trading_session import CalendarDay, MarketStatus
 from app.services.catalogue_cache import ActiveCatalogue, CatalogueCache
 from app.services.catalogue_repository import CatalogueRepository, IndexList, ReferencePrice
@@ -52,6 +56,12 @@ class InstrumentView:
     index_lists: list[IndexList]
 
 
+class DayChanges(Protocol):
+    """Variation du jour de chaque instrument, sur sa dernière cotation publiée."""
+
+    def day_changes(self, symbols: Sequence[str]) -> dict[str, Decimal]: ...
+
+
 def describe_market(market: Market, now: datetime) -> MarketView:
     """État de la place maintenant, et les jours hors de l'ordinaire à venir (date locale)."""
     today = now.astimezone(market.schedule.timezone).date()
@@ -71,14 +81,11 @@ class CatalogueService:
         self.cache = cache or CatalogueCache()
 
     def _active_catalogue(self) -> ActiveCatalogue:
-        """Les instruments actifs et les comptes des filtres, relus seulement quand le catalogue
-        a changé (ADR-016 D11)."""
-
-        def load() -> ActiveCatalogue:
-            instruments = self.repository.list_instruments()
-            return ActiveCatalogue(instruments, facets_of(instruments))
-
-        return self.cache.active(self.repository.catalogue_version(), load)
+        """Les instruments actifs, relus seulement quand le catalogue a changé (ADR-016 D11)."""
+        return self.cache.active(
+            self.repository.catalogue_version(),
+            lambda: ActiveCatalogue(self.repository.list_instruments()),
+        )
 
     def describe_markets(self, now: datetime) -> list[MarketView]:
         return [describe_market(market, now) for market in self.repository.list_markets()]
@@ -92,14 +99,31 @@ class CatalogueService:
             is_schedule_enforced,
         )
 
+    def live_state(self, at: datetime, is_schedule_enforced: bool, quotes: DayChanges) -> LiveState:
+        """Les instruments négociables à l'heure des marchés `at` (même règle que l'exécution des
+        ordres) et le sens de leur variation du jour, lu sur leur dernière cotation publiée : la
+        variation que montre la liste (ADR-022 D10)."""
+        instruments = self._active_catalogue().instruments
+        changes = quotes.day_changes([instrument.symbol for instrument in instruments])
+        tradable = tradable_now(
+            self.repository.list_markets(), instruments, at, is_schedule_enforced
+        )
+        return LiveState(
+            tradable_now=frozenset(instrument.symbol for instrument in tradable),
+            moves={
+                symbol: move
+                for symbol, change in changes.items()
+                if (move := day_move_of(change)) is not None
+            },
+        )
+
     def page_instruments(
-        self, catalogue_filter: CatalogueFilter, page: int, size: int
+        self, catalogue_filter: CatalogueFilter, live: LiveState, page: int, size: int
     ) -> tuple[InstrumentPage, CatalogueFacets]:
-        """Une page des instruments actifs qui passent les filtres, et les options des filtres
-        comptées sur tout le catalogue."""
-        active = self._active_catalogue()
-        matching = [item for item in active.instruments if catalogue_filter.accepts(item)]
-        return page_of(matching, page, size), active.facets
+        """Une page des instruments actifs qui passent les filtres, les mieux trouvés d'abord, et
+        les options de chaque filtre comptées avec les autres filtres choisis."""
+        filtered = filter_catalogue(self._active_catalogue().instruments, catalogue_filter, live)
+        return page_of(filtered.instruments, page, size), filtered.facets
 
     def whole_catalogue_json(self, serialize: Callable[[list[Instrument]], bytes]) -> bytes:
         """Tous les instruments actifs, en JSON, reconstruits seulement quand le catalogue a

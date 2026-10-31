@@ -176,6 +176,10 @@ def get_economic_calendar_service(
     )
 
 
+def get_latest_quotes(redis: Annotated[Redis, Depends(get_redis)]) -> RedisLatestQuotes:
+    return RedisLatestQuotes(redis)
+
+
 def get_fundamentals_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
     redis: Annotated[Redis, Depends(get_redis)],
@@ -267,9 +271,12 @@ def get_performance_service(
     )
 
 
-def get_news_service(engine: Annotated[Engine, Depends(get_database_engine)]) -> NewsService:
+def get_news_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+) -> NewsService:
     return NewsService(
-        NewsRepository(engine), CatalogueRepository(engine), DataSourceRepository(engine)
+        NewsRepository(engine), CatalogueRepository(engine), DataSourceRepository(engine), clock
     )
 
 
@@ -289,6 +296,7 @@ PublicDemo = Annotated[PublicDemoService, Depends(get_public_demo_service)]
 PlatformPulse = Annotated[PlatformPulseReader, Depends(get_platform_pulse)]
 DataSources = Annotated[DataSourceRepository, Depends(get_data_source_repository)]
 Fundamentals = Annotated[FundamentalsService, Depends(get_fundamentals_service)]
+LatestQuotes = Annotated[RedisLatestQuotes, Depends(get_latest_quotes)]
 News = Annotated[NewsService, Depends(get_news_service)]
 RealHistories = Annotated[RealHistoryService, Depends(get_real_history_service)]
 NewsFeedAdmin = Annotated[NewsFeedAdminService, Depends(get_news_feed_admin_service)]

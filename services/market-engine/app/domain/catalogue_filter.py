@@ -1,38 +1,88 @@
-"""Filtres, comptes et pages du catalogue (étape D, ADR-016 D9) : règles pures.
+"""Filtres, comptes et pages du catalogue (étape D, ADR-016 D9 ; refonte 2, ADR-022 D10) : règles
+pures.
 
 L'écran Marchés montre une page d'instruments à la fois (pagination du serveur) et propose des
-filtres par classe d'actif, place, secteur et devise. Chaque option de filtre porte le nombre
-d'instruments du catalogue qui la portent, pour que l'écran l'affiche à côté.
+filtres par classe d'actif, place, secteur, devise, « ouvert maintenant » et sens de la variation
+du jour. Les filtres se combinent (« et »). Chaque option porte le nombre d'instruments qu'elle
+donnerait avec les autres filtres choisis : un filtre ne compte pas contre ses propres options, on
+peut donc toujours passer d'une place à l'autre sans tout effacer.
 """
 
 from collections import Counter
-from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from dataclasses import dataclass, field
+from decimal import Decimal
+from enum import StrEnum
 
-from app.domain.instrument import AssetClass, Instrument, matches_query
+from app.domain.instrument import AssetClass, Instrument
+from app.domain.instrument_search import search
 from app.domain.sector_taxonomy import Sector
 
 MAX_PAGE_SIZE = 200
 
 
+class DayMove(StrEnum):
+    """Sens de la variation depuis la clôture de la veille, lu sur la dernière cotation publiée."""
+
+    UP = "UP"
+    DOWN = "DOWN"
+
+
+def day_move_of(change: Decimal) -> DayMove | None:
+    """Hausse ou baisse ; un cours inchangé n'a pas de sens."""
+    if change > 0:
+        return DayMove.UP
+    if change < 0:
+        return DayMove.DOWN
+    return None
+
+
+@dataclass(frozen=True, slots=True)
+class LiveState:
+    """Ce qui change pendant la séance : les instruments négociables maintenant et le sens de leur
+    variation du jour. Un instrument sans cotation publiée n'a pas de sens."""
+
+    tradable_now: frozenset[str] = frozenset()
+    moves: Mapping[str, DayMove] = field(default_factory=dict)
+
+
+class Criterion(StrEnum):
+    ASSET_CLASS = "ASSET_CLASS"
+    MARKET = "MARKET"
+    SECTOR = "SECTOR"
+    CURRENCY = "CURRENCY"
+    TRADABLE_NOW = "TRADABLE_NOW"
+    DAY_MOVE = "DAY_MOVE"
+
+
 @dataclass(frozen=True, slots=True)
 class CatalogueFilter:
-    """Filtres combinés (« et ») ; un filtre vide ne restreint rien."""
+    """Filtres combinés (« et ») ; un filtre vide ne restreint rien. Le texte, lui, classe aussi
+    les instruments : les mieux trouvés d'abord (`filter_catalogue`)."""
 
     asset_class: AssetClass | None = None
     market_code: str | None = None
     sector: Sector | None = None
     currency: str | None = None
     query: str | None = None
+    is_tradable_now: bool = False
+    day_move: DayMove | None = None
 
-    def accepts(self, instrument: Instrument) -> bool:
-        return (
-            (self.asset_class is None or instrument.asset_class is self.asset_class)
-            and (self.market_code is None or instrument.market_code == self.market_code)
-            and (self.sector is None or instrument.sector is self.sector)
-            and (self.currency is None or instrument.currency == self.currency)
-            and (not self.query or not self.query.strip() or matches_query(instrument, self.query))
-        )
+    def failed_criteria(self, instrument: Instrument, live: LiveState) -> list[Criterion]:
+        """Les filtres choisis que l'instrument ne passe pas ; aucun s'il est retenu."""
+        checks = {
+            Criterion.ASSET_CLASS: self.asset_class is None
+            or instrument.asset_class is self.asset_class,
+            Criterion.MARKET: self.market_code is None
+            or instrument.market_code == self.market_code,
+            Criterion.SECTOR: self.sector is None or instrument.sector is self.sector,
+            Criterion.CURRENCY: self.currency is None or instrument.currency == self.currency,
+            Criterion.TRADABLE_NOW: not self.is_tradable_now
+            or instrument.symbol in live.tradable_now,
+            Criterion.DAY_MOVE: self.day_move is None
+            or live.moves.get(instrument.symbol) is self.day_move,
+        }
+        return [criterion for criterion, passes in checks.items() if not passes]
 
 
 @dataclass(frozen=True, slots=True)
@@ -49,6 +99,14 @@ class CatalogueFacets:
     markets: list[FacetCount]
     sectors: list[FacetCount]
     currencies: list[FacetCount]
+    tradable_now: int
+    day_moves: list[FacetCount]
+
+
+@dataclass(frozen=True, slots=True)
+class FilteredCatalogue:
+    instruments: list[Instrument]
+    facets: CatalogueFacets
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,7 +118,7 @@ class InstrumentPage:
 
 
 def _counts(
-    instruments: Sequence[Instrument], key: Callable[[Instrument], str | None]
+    instruments: Iterable[Instrument], key: Callable[[Instrument], str | None]
 ) -> list[FacetCount]:
     counter = Counter(value for value in map(key, instruments) if value is not None)
     return [
@@ -69,13 +127,47 @@ def _counts(
     ]
 
 
-def facets_of(instruments: Sequence[Instrument]) -> CatalogueFacets:
-    return CatalogueFacets(
-        asset_classes=_counts(instruments, lambda item: item.asset_class.value),
-        markets=_counts(instruments, lambda item: item.market_code),
-        sectors=_counts(instruments, lambda item: item.sector.value if item.sector else None),
-        currencies=_counts(instruments, lambda item: item.currency),
+def _found(instruments: Sequence[Instrument], query: str | None) -> list[Instrument]:
+    """Sans texte, le catalogue dans son ordre ; avec un texte, les instruments qui y répondent,
+    les mieux trouvés d'abord (symbole, nom, ISIN, secteur, fautes tolérées, ADR-022 D5)."""
+    if query is None or not query.strip():
+        return list(instruments)
+    return [hit.instrument for hit in search(instruments, query, len(instruments))]
+
+
+def filter_catalogue(
+    instruments: Sequence[Instrument], catalogue_filter: CatalogueFilter, live: LiveState
+) -> FilteredCatalogue:
+    """Les instruments retenus, et les comptes de chaque option avec les autres filtres choisis.
+
+    En un seul passage : un instrument retenu compte pour les options de chaque filtre ; un
+    instrument écarté par un seul filtre compte pour les options de ce filtre-là (il serait
+    retenu avec une autre de ses options) ; écarté par deux filtres ou plus, il ne compte pas.
+    """
+    found = _found(instruments, catalogue_filter.query)
+    kept: list[Instrument] = []
+    counted: dict[Criterion, list[Instrument]] = {criterion: [] for criterion in Criterion}
+    for item in found:
+        failed = catalogue_filter.failed_criteria(item, live)
+        if not failed:
+            kept.append(item)
+            for bucket in counted.values():
+                bucket.append(item)
+        elif len(failed) == 1:
+            counted[failed[0]].append(item)
+    facets = CatalogueFacets(
+        asset_classes=_counts(counted[Criterion.ASSET_CLASS], lambda item: item.asset_class.value),
+        markets=_counts(counted[Criterion.MARKET], lambda item: item.market_code),
+        sectors=_counts(
+            counted[Criterion.SECTOR], lambda item: item.sector.value if item.sector else None
+        ),
+        currencies=_counts(counted[Criterion.CURRENCY], lambda item: item.currency),
+        tradable_now=sum(
+            1 for item in counted[Criterion.TRADABLE_NOW] if item.symbol in live.tradable_now
+        ),
+        day_moves=_counts(counted[Criterion.DAY_MOVE], lambda item: live.moves.get(item.symbol)),
     )
+    return FilteredCatalogue(kept, facets)
 
 
 def page_of(instruments: Sequence[Instrument], page: int, size: int) -> InstrumentPage:

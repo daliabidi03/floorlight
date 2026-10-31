@@ -1,4 +1,5 @@
 import { toProblem } from "@/shared/lib/api/problem";
+import { useScrollToHash } from "@/shared/lib/use-scroll-to-hash";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -14,9 +15,11 @@ import { NewsCard } from "./NewsCard";
 
 /**
  * Marchés (UI-06, OBJ-02, OBJ-03, TRD-01) : les instruments des 4 classes d'actifs et leurs
- * places, les actualités, puis les indicateurs macroéconomiques des zones de leurs devises.
+ * places, les actualités (#actualites), puis l'économie (#economie) : calendrier et indicateurs
+ * macroéconomiques des zones de leurs devises. La page d'accueil mène à ces ancres.
  */
 export function MarketsPage() {
+  useScrollToHash();
   const catalogue = useInstrumentCatalogue();
   const markets = useMarketStatuses();
   const { status } = useMarketFeedStatus();
@@ -43,13 +46,17 @@ export function MarketsPage() {
         />
       )}
       <MarketsCatalogue marketsByCode={marketsByCode} feedStatus={status} />
-      <NewsCard
-        title="Actualités financières"
-        description="Titres de 12 éditeurs en français et en anglais : banques centrales, BBC, Financial Times, BRI, AllAfrica, African Manager, et Yahoo Finance pour chaque instrument."
-        filterInstruments={catalogue.instruments}
-      />
-      <EconomicCalendarCard />
-      <MacroIndicatorsCard />
+      <div id="actualites" className="scroll-mt-4">
+        <NewsCard
+          title="Actualités financières"
+          description="Titres de 12 éditeurs en français et en anglais : banques centrales, BBC, Financial Times, BRI, AllAfrica, African Manager, et Yahoo Finance pour chaque instrument."
+          filterInstruments={catalogue.instruments}
+        />
+      </div>
+      <div id="economie" className="flex scroll-mt-4 flex-col gap-6">
+        <EconomicCalendarCard />
+        <MacroIndicatorsCard />
+      </div>
     </div>
   );
 }

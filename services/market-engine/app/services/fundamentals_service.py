@@ -14,7 +14,7 @@ du marché (rejouée pendant un rejeu) : prix et échéance restante sont alors 
 """
 
 import json
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
@@ -100,6 +100,19 @@ class RedisLatestQuotes:
         if message is None:
             return None
         return quote_from_message(json.loads(message))
+
+    def day_changes(self, symbols: Sequence[str]) -> dict[str, Decimal]:
+        """Variation depuis la clôture de la veille de plusieurs instruments, en une lecture (MGET),
+        sur leur dernière cotation : seuls le prix et la clôture de la veille sont relus."""
+        if not symbols:
+            return {}
+        messages = self.redis.mget([latest_quote_key(symbol) for symbol in symbols])
+        changes: dict[str, Decimal] = {}
+        for symbol, message in zip(symbols, messages, strict=True):
+            if message is not None:
+                quote = json.loads(message)
+                changes[symbol] = Decimal(quote["price"]) - Decimal(quote["previousClose"])
+        return changes
 
 
 @dataclass(frozen=True, slots=True)

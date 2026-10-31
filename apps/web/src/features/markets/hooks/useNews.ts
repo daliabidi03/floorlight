@@ -1,3 +1,5 @@
+import { keepPreviousData } from "@tanstack/react-query";
+
 import {
   type GetNewsParams,
   useGetNews,
@@ -8,24 +10,31 @@ import { type NewsFilterValues, NO_NEWS_FILTER } from "../utils/news";
 
 /** Les flux sont lus toutes les 15 minutes : relire toutes les 5 minutes suffit. */
 const NEWS_REFRESH_MS = 300_000;
-const NEWS_COUNT = 12;
+export const NEWS_COUNT = 12;
+/** Le moteur rend 100 titres au plus par lecture. */
+export const MAX_NEWS_COUNT = 100;
 const POSITION_NEWS_COUNT = 6;
 
 /** Paramètres de la requête : seuls les filtres choisis sont envoyés. */
-function newsParams(filters: NewsFilterValues): GetNewsParams {
+function newsParams(filters: NewsFilterValues, limit: number): GetNewsParams {
   return {
-    limit: NEWS_COUNT,
+    limit,
     ...(filters.symbol === "" ? {} : { symbol: [filters.symbol] }),
     ...(filters.source === "" ? {} : { source: filters.source }),
     ...(filters.language === "" ? {} : { language: filters.language }),
     ...(filters.assetClass === "" ? {} : { assetClass: filters.assetClass }),
+    ...(filters.period === "" ? {} : { period: filters.period }),
+    ...(filters.title.trim() === "" ? {} : { title: filters.title.trim() }),
   };
 }
 
-/** Actualités financières (UI-06, OBJ-03), filtrées par source, langue, classe ou instrument. */
-export function useNews(filters: NewsFilterValues = NO_NEWS_FILTER) {
-  const result = useGetNews(newsParams(filters), {
-    query: { refetchInterval: NEWS_REFRESH_MS },
+/**
+ * Actualités financières (UI-06, OBJ-03), filtrées par source, langue, classe, instrument,
+ * période ou texte du titre ; les `limit` plus récentes.
+ */
+export function useNews(filters: NewsFilterValues = NO_NEWS_FILTER, limit = NEWS_COUNT) {
+  const result = useGetNews(newsParams(filters, limit), {
+    query: { refetchInterval: NEWS_REFRESH_MS, placeholderData: keepPreviousData },
   });
   const response = result.data?.status === 200 ? result.data.data : null;
   return {
@@ -33,6 +42,7 @@ export function useNews(filters: NewsFilterValues = NO_NEWS_FILTER) {
     sources: response?.sources ?? [],
     lastCollectedAt: response?.lastCollectedAt ?? null,
     isLoading: result.isPending,
+    isRefreshing: result.isPlaceholderData,
     error: result.error,
     retry: () => void result.refetch(),
   };

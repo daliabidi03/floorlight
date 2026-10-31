@@ -7,8 +7,11 @@ import { type CatalogueQuery, pageParamsOf } from "../utils/catalogue-query";
 
 /** 100 instruments par page : quelques écrans de défilement, une réponse légère. */
 export const INSTRUMENT_PAGE_SIZE = 100;
-/** Le catalogue change rarement : une page est gardée 5 minutes avant d'être relue. */
-const PAGES_STALE_TIME_MS = 5 * 60_000;
+/**
+ * Le catalogue change rarement, mais les comptes « ouvert maintenant » et le sens du jour suivent
+ * la séance : une page est relue après une minute.
+ */
+const PAGES_STALE_TIME_MS = 60_000;
 
 /**
  * Pages d'instruments filtrées par le serveur (ADR-016 D9) : la page suivante n'est demandée

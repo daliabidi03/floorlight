@@ -2,7 +2,7 @@ from decimal import Decimal
 
 import pytest
 
-from app.domain.instrument import AssetClass, Instrument, is_valid_symbol, matches_query
+from app.domain.instrument import AssetClass, Instrument, is_valid_symbol
 
 
 def make_instrument(symbol: str = "KO", name: str = "Coca-Cola") -> Instrument:
@@ -37,20 +37,6 @@ def test_tick_and_lot_sizes_must_be_positive() -> None:
         Instrument(
             "KO", "Coca-Cola", AssetClass.EQUITY, "NYSE", "USD", Decimal("0.01"), Decimal(0), ""
         )
-
-
-@pytest.mark.parametrize("query", ["coca", "KO", "  Cola ", "COCA-COLA"])
-def test_search_matches_symbol_or_name_whatever_the_case(query: str) -> None:
-    assert matches_query(make_instrument(), query)
-
-
-def test_search_ignores_accents() -> None:
-    assert matches_query(make_instrument("SG", "Société Générale"), "societe")
-    assert matches_query(make_instrument("SG", "Societe Generale"), "société")
-
-
-def test_search_rejects_unrelated_text() -> None:
-    assert not matches_query(make_instrument(), "pétrole")
 
 
 def test_an_index_is_a_benchmark_that_cannot_be_traded() -> None:

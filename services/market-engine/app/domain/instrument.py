@@ -101,14 +101,3 @@ class Instrument:
             raise ValueError("le pas de cotation doit être strictement positif")
         if self.lot_size <= 0:
             raise ValueError("la quotité doit être strictement positive")
-
-
-def matches_query(instrument: Instrument, query: str) -> bool:
-    """Recherche simple, sans accents ni casse : symbole ou nom contenant le texte saisi."""
-    needle = _normalize(query)
-    return needle in _normalize(instrument.symbol) or needle in _normalize(instrument.name)
-
-
-def _normalize(text: str) -> str:
-    replacements = str.maketrans("àâäéèêëîïôöùûüç", "aaaeeeeiioouuuc")
-    return text.casefold().translate(replacements).strip()

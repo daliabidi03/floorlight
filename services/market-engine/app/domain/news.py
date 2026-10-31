@@ -10,7 +10,7 @@ import html
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from enum import StrEnum
 from functools import lru_cache
 from urllib.parse import urlsplit
@@ -44,6 +44,38 @@ class NewsTheme(StrEnum):
     CENTRAL_BANKS = "CENTRAL_BANKS"
     AFRICA = "AFRICA"
     TUNISIA = "TUNISIA"
+
+
+class NewsPeriod(StrEnum):
+    """Fenêtre glissante des titres montrés : les dernières 24 heures, 7 jours ou 30 jours."""
+
+    DAY = "DAY"
+    WEEK = "WEEK"
+    MONTH = "MONTH"
+
+
+NEWS_PERIOD_LENGTHS: Mapping[NewsPeriod, timedelta] = {
+    NewsPeriod.DAY: timedelta(hours=24),
+    NewsPeriod.WEEK: timedelta(days=7),
+    NewsPeriod.MONTH: timedelta(days=30),
+}
+
+# Lettres accentuées des titres (français, anglais, langues européennes) et leur lettre simple :
+# la même table sert au texte cherché (ici) et aux titres (`translate` de PostgreSQL)
+TITLE_ACCENTED = "àâäáãåçéèêëíìîïñóòôöõúùûüýÿ"
+TITLE_PLAIN = "aaaaaaceeeeiiiinooooouuuuyy"
+_TITLE_FOLD = str.maketrans(TITLE_ACCENTED, TITLE_PLAIN)
+_LIKE_SPECIALS = str.maketrans({"\\": "\\\\", "%": "\\%", "_": "\\_"})
+
+
+def title_pattern(searched: str) -> str | None:
+    """Motif `LIKE` d'une recherche dans les titres : sans casse ni accents, les caractères
+    spéciaux de `LIKE` échappés (le texte saisi est cherché tel quel) ; rien si la saisie est
+    vide."""
+    folded = " ".join(searched.casefold().translate(_TITLE_FOLD).split())
+    if not folded:
+        return None
+    return f"%{folded.translate(_LIKE_SPECIALS)}%"
 
 
 class NewsZone(StrEnum):

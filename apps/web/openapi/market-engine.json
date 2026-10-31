@@ -1394,7 +1394,7 @@
         "tags": [
           "Catalogue"
         ],
-        "summary": "Une page d'instruments filtrés (classe, place, secteur, devise, texte), avec les options de chaque filtre",
+        "summary": "Une page d'instruments filtrés (classe, place, secteur, devise, ouverts maintenant, sens de la variation du jour, texte), avec les options de chaque filtre",
         "operationId": "pageInstruments",
         "security": [
           {
@@ -1469,6 +1469,36 @@
             }
           },
           {
+            "name": "isTradableNow",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Seulement les instruments négociables",
+              "default": false,
+              "title": "Istradablenow"
+            },
+            "description": "Seulement les instruments négociables"
+          },
+          {
+            "name": "dayMove",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/DayMove"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Sens de la variation depuis la clôture de la veille",
+              "title": "Daymove"
+            },
+            "description": "Sens de la variation depuis la clôture de la veille"
+          },
+          {
             "name": "query",
             "in": "query",
             "required": false,
@@ -1482,10 +1512,10 @@
                   "type": "null"
                 }
               ],
-              "description": "Texte recherché",
+              "description": "Texte recherché (symbole, nom, ISIN, secteur ; fautes tolérées) : les mieux trouvés d'abord",
               "title": "Query"
             },
-            "description": "Texte recherché"
+            "description": "Texte recherché (symbole, nom, ISIN, secteur ; fautes tolérées) : les mieux trouvés d'abord"
           },
           {
             "name": "page",
@@ -7359,7 +7389,7 @@
         "tags": [
           "Actualités"
         ],
-        "summary": "Actualités financières : titres, dates et liens, filtrés par source, langue, thème, classe d'actifs ou instrument",
+        "summary": "Actualités financières : titres, dates et liens, filtrés par source, langue, thème, classe d'actifs, instrument, période ou texte du titre",
         "operationId": "getNews",
         "security": [
           {
@@ -7462,6 +7492,43 @@
               "title": "Assetclass"
             },
             "description": "Titres d'une classe d'actifs"
+          },
+          {
+            "name": "period",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/NewsPeriod"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Titres des dernières 24 heures (DAY), 7 jours (WEEK) ou 30 jours",
+              "title": "Period"
+            },
+            "description": "Titres des dernières 24 heures (DAY), 7 jours (WEEK) ou 30 jours"
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Texte cherché dans les titres",
+              "title": "Title"
+            },
+            "description": "Texte cherché dans les titres"
           },
           {
             "name": "limit",
@@ -10968,6 +11035,19 @@
             },
             "type": "array",
             "title": "Currencies"
+          },
+          "tradableNow": {
+            "type": "integer",
+            "title": "Tradablenow",
+            "description": "Instruments négociables maintenant, avec les autres filtres choisis"
+          },
+          "dayMoves": {
+            "items": {
+              "$ref": "#/components/schemas/FacetCountResponse"
+            },
+            "type": "array",
+            "title": "Daymoves",
+            "description": "Instruments en hausse (UP) et en baisse (DOWN) depuis la clôture de la veille"
           }
         },
         "type": "object",
@@ -10975,7 +11055,9 @@
           "assetClasses",
           "markets",
           "sectors",
-          "currencies"
+          "currencies",
+          "tradableNow",
+          "dayMoves"
         ],
         "title": "CatalogueFacetsResponse"
       },
@@ -11255,7 +11337,8 @@
           },
           "countryName": {
             "type": "string",
-            "title": "Countryname"
+            "title": "Countryname",
+            "description": "Nom français de la norme ISO 3166, ex. « Tunisie »"
           },
           "year": {
             "type": "integer",
@@ -11484,6 +11567,15 @@
           "version"
         ],
         "title": "DataSourceUpdate"
+      },
+      "DayMove": {
+        "type": "string",
+        "enum": [
+          "UP",
+          "DOWN"
+        ],
+        "title": "DayMove",
+        "description": "Sens de la variation depuis la clôture de la veille, lu sur la dernière cotation publiée."
       },
       "DemoExecutionResponse": {
         "properties": {
@@ -12415,12 +12507,12 @@
           "value": {
             "type": "string",
             "title": "Value",
-            "description": "Valeur du filtre (classe, place, secteur ou devise)"
+            "description": "Valeur du filtre (classe, place, secteur, devise, ou sens UP / DOWN)"
           },
           "count": {
             "type": "integer",
             "title": "Count",
-            "description": "Nombre d'instruments actifs du catalogue qui la portent"
+            "description": "Instruments qu'elle donnerait, avec les autres filtres choisis"
           }
         },
         "type": "object",
@@ -13191,7 +13283,7 @@
           },
           "facets": {
             "$ref": "#/components/schemas/CatalogueFacetsResponse",
-            "description": "Options de chaque filtre, comptées sur tout le catalogue actif"
+            "description": "Options de chaque filtre, comptées avec les autres filtres choisis"
           }
         },
         "type": "object",
@@ -15059,6 +15151,16 @@
           "themes"
         ],
         "title": "NewsFiltersResponse"
+      },
+      "NewsPeriod": {
+        "type": "string",
+        "enum": [
+          "DAY",
+          "WEEK",
+          "MONTH"
+        ],
+        "title": "NewsPeriod",
+        "description": "Fenêtre glissante des titres montrés : les dernières 24 heures, 7 jours ou 30 jours."
       },
       "NewsResponse": {
         "properties": {

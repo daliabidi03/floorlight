@@ -1,13 +1,19 @@
 """Catalogue sur une vraie base : migrations, routes, contrôle des permissions, erreurs."""
 
+import json
 from collections import Counter
 from collections.abc import Callable
+from decimal import Decimal
 
 from fastapi.testclient import TestClient
+from redis import Redis
 from sqlalchemy import Engine, text
 
+from app.domain.quote import DataSource, Quote, SessionStatistics
 from app.services.catalogue_repository import CatalogueRepository
+from app.services.quote_channels import latest_quote_key
 from tests.integration.catalogue_facts import CATALOGUE_SIZE, COUNT_BY_CLASS, MARKET_CODES
+from tests.integration.conftest import FIXED_NOW
 
 AuthorizationHeader = Callable[..., dict[str, str]]
 
@@ -533,11 +539,20 @@ def test_a_page_of_instruments_is_filtered_counted_and_cut_by_the_server(
     assert body["totalCount"] > 2
     assert {item["marketCode"] for item in body["items"]} == {"EURONEXT_PARIS"}
     assert {item["sector"] for item in body["items"]} == {"FINANCIALS"}
-    # Les options de chaque filtre sont comptées sur tout le catalogue, pas sur la page
+    # Chaque option est comptée avec les autres filtres choisis, pas seulement sur la page : les
+    # places gardent toutes les banques (on change de place sans tout effacer)
     facets = body["facets"]
-    assert {facet["value"]: facet["count"] for facet in facets["assetClasses"]} == COUNT_BY_CLASS
-    assert sum(facet["count"] for facet in facets["markets"]) == CATALOGUE_SIZE
-    assert len(facets["sectors"]) == 11
+    assert facets["assetClasses"] == [{"value": "EQUITY", "count": body["totalCount"]}]
+    banks = api.get(
+        "/api/v1/market/instruments/page",
+        params={"sector": "FINANCIALS", "size": 1},
+        headers=authorization(),
+    ).json()
+    assert sum(facet["count"] for facet in facets["markets"]) == banks["totalCount"]
+    whole = api.get("/api/v1/market/instruments/page", headers=authorization()).json()["facets"]
+    assert {facet["value"]: facet["count"] for facet in whole["assetClasses"]} == COUNT_BY_CLASS
+    assert sum(facet["count"] for facet in whole["markets"]) == CATALOGUE_SIZE
+    assert len(whole["sectors"]) == 11
     second = api.get(
         "/api/v1/market/instruments/page",
         params={"marketCode": "EURONEXT_PARIS", "sector": "FINANCIALS", "size": 2, "page": 1},
@@ -554,10 +569,80 @@ def test_a_page_of_instruments_is_filtered_counted_and_cut_by_the_server(
     assert [item["symbol"] for item in pounds["items"]] == ["BARC"]
 
 
+def publish_change(redis: Redis, symbol: str, previous_close: str, price: str) -> None:
+    """Dernière cotation, comme le fil des prix l'enregistre, avec la clôture de la veille."""
+    quote = Quote(
+        symbol=symbol,
+        price=Decimal(price),
+        session=SessionStatistics.opening(Decimal(previous_close), Decimal(price), 0),
+        sequence=1,
+        generated_at=FIXED_NOW,
+        source=DataSource.SIMULATED,
+    )
+    redis.set(latest_quote_key(symbol), json.dumps(quote.to_message()))
+
+
+def test_the_direction_of_the_day_comes_from_the_last_published_quote(
+    api: TestClient, authorization: AuthorizationHeader, redis_client: Redis
+) -> None:
+    publish_change(redis_client, "KO", "60.00", "61.20")
+    publish_change(redis_client, "PEP", "170.00", "168.50")
+    publish_change(redis_client, "MCD", "290.00", "290.00")
+    beverages = {"assetClass": "EQUITY", "currency": "USD", "query": "coca"}
+
+    up = api.get(
+        "/api/v1/market/instruments/page",
+        params={"assetClass": "EQUITY", "currency": "USD", "dayMove": "UP", "size": 200},
+        headers=authorization(),
+    ).json()
+    down = api.get(
+        "/api/v1/market/instruments/page",
+        params={"assetClass": "EQUITY", "currency": "USD", "dayMove": "DOWN", "size": 200},
+        headers=authorization(),
+    ).json()
+
+    assert "KO" in {item["symbol"] for item in up["items"]}
+    assert "PEP" in {item["symbol"] for item in down["items"]}
+    # Un cours inchangé n'est ni en hausse ni en baisse
+    assert "MCD" not in {item["symbol"] for item in up["items"] + down["items"]}
+    # Le compte de chaque sens est celui que donne ce sens, choisi
+    moves = {facet["value"]: facet["count"] for facet in up["facets"]["dayMoves"]}
+    assert moves == {"UP": up["totalCount"], "DOWN": down["totalCount"]}
+    coca = api.get(
+        "/api/v1/market/instruments/page", params=beverages, headers=authorization()
+    ).json()
+    assert coca["facets"]["dayMoves"] == [{"value": "UP", "count": 1}]
+
+
+def test_open_now_follows_the_rule_of_order_execution(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    summary = api.get("/api/v1/market/session-summary", headers=authorization()).json()
+
+    everything = api.get("/api/v1/market/instruments/page", headers=authorization()).json()
+    open_now = api.get(
+        "/api/v1/market/instruments/page",
+        params={"isTradableNow": "true", "size": 200},
+        headers=authorization(),
+    ).json()
+
+    assert everything["facets"]["tradableNow"] == summary["tradableNow"]
+    assert open_now["totalCount"] == summary["tradableNow"]
+    # Un indice se suit sans se négocier : jamais « ouvert maintenant »
+    assert "INDEX" not in {item["assetClass"] for item in open_now["items"]}
+
+
 def test_a_page_with_an_unknown_filter_value_is_refused(
     api: TestClient, authorization: AuthorizationHeader
 ) -> None:
-    for params in ({"sector": "LUXE"}, {"size": 201}, {"page": -1}, {"currency": "eur"}):
+    for params in (
+        {"sector": "LUXE"},
+        {"size": 201},
+        {"page": -1},
+        {"currency": "eur"},
+        {"dayMove": "FLAT"},
+        {"isTradableNow": "peut-etre"},
+    ):
         response = api.get(
             "/api/v1/market/instruments/page", params=params, headers=authorization()
         )

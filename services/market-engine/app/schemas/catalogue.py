@@ -347,8 +347,10 @@ def to_session_summary_response(summary: SessionSummary) -> SessionSummaryRespon
 
 
 class FacetCountResponse(CamelModel):
-    value: str = Field(description="Valeur du filtre (classe, place, secteur ou devise)")
-    count: int = Field(description="Nombre d'instruments actifs du catalogue qui la portent")
+    value: str = Field(
+        description="Valeur du filtre (classe, place, secteur, devise, ou sens UP / DOWN)"
+    )
+    count: int = Field(description="Instruments qu'elle donnerait, avec les autres filtres choisis")
 
 
 class CatalogueFacetsResponse(CamelModel):
@@ -356,6 +358,12 @@ class CatalogueFacetsResponse(CamelModel):
     markets: list[FacetCountResponse]
     sectors: list[FacetCountResponse]
     currencies: list[FacetCountResponse]
+    tradable_now: int = Field(
+        description="Instruments négociables maintenant, avec les autres filtres choisis"
+    )
+    day_moves: list[FacetCountResponse] = Field(
+        description="Instruments en hausse (UP) et en baisse (DOWN) depuis la clôture de la veille"
+    )
 
 
 class InstrumentPageResponse(CamelModel):
@@ -364,7 +372,7 @@ class InstrumentPageResponse(CamelModel):
     size: int
     total_count: int = Field(description="Instruments qui passent les filtres, toutes pages")
     facets: CatalogueFacetsResponse = Field(
-        description="Options de chaque filtre, comptées sur tout le catalogue actif"
+        description="Options de chaque filtre, comptées avec les autres filtres choisis"
     )
 
 
@@ -383,5 +391,7 @@ def to_instrument_page(page: InstrumentPage, facets: CatalogueFacets) -> Instrum
             markets=_facet_counts(facets.markets),
             sectors=_facet_counts(facets.sectors),
             currencies=_facet_counts(facets.currencies),
+            tradable_now=facets.tradable_now,
+            day_moves=_facet_counts(facets.day_moves),
         ),
     )

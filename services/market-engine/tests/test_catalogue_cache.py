@@ -1,9 +1,8 @@
 """Catalogue actif gardé par version (ADR-016 D11)."""
 
-from app.domain.catalogue_filter import facets_of
 from app.services.catalogue_cache import ActiveCatalogue, CatalogueCache
 
-EMPTY = ActiveCatalogue([], facets_of([]))
+EMPTY = ActiveCatalogue([])
 
 
 def test_the_whole_response_is_built_once_per_catalogue_version() -> None:

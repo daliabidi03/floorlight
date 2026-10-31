@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -7,6 +7,8 @@ import {
   fakeEquityProfile,
   fakeInstrumentDetail,
   fakeMarket,
+  fakeNews,
+  fakeNewsArticle,
   marketHandlers,
 } from "@/test/fake-market";
 import { jsonResponse, renderAppAt } from "@/test/render";
@@ -24,6 +26,14 @@ const COCA_COLA = fakeInstrumentDetail({
   currencyPair: null,
 });
 
+/** Les titres de toutes les journées du fil, du plus récent au plus ancien. */
+async function headlines(container: HTMLElement, title: string) {
+  const days = await within(container).findAllByRole("list", {
+    name: new RegExp(`^${title}, `),
+  });
+  return days.flatMap((day) => within(day).getAllByRole("listitem"));
+}
+
 describe("Fil d'actualités (UI-06, OBJ-03)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -33,10 +43,10 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
     await renderAppAt("/markets");
 
-    const list = await screen.findByRole("list", { name: "Actualités financières" });
-    const items = within(list).getAllByRole("listitem");
+    const card = await screen.findByRole("region", { name: "Actualités financières" });
+    const items = await headlines(card, "Actualités financières");
     expect(items).toHaveLength(4);
-    const link = within(list).getByRole("link", { name: /We have the momentum/ });
+    const link = within(card).getByRole("link", { name: /We have the momentum/ });
     expect(link).toHaveAttribute(
       "href",
       "https://finance.yahoo.com/video/coca-cola-ceo-we-have-the-momentum",
@@ -50,7 +60,11 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
     expect(items[0]).toHaveTextContent(
       "Yahoo Finance · 27/10/2026 22:04 · Entreprises · en anglais",
     );
-    const card = screen.getByRole("region", { name: "Actualités financières" });
+    // Le titre mène à la fiche de l'instrument qu'il cite
+    expect(within(card).getAllByRole("link", { name: "KO" })[0]).toHaveAttribute(
+      "href",
+      "/markets/KO",
+    );
     expect(card).toHaveTextContent("n'en garde pas le texte");
     expect(card).toHaveTextContent("dernière lecture le 28/10/2026 04:00");
   });
@@ -60,14 +74,13 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
     await renderAppAt("/markets");
     const card = await screen.findByRole("region", { name: "Actualités financières" });
-    await within(card).findByRole("list", { name: "Actualités financières" });
+    await headlines(card, "Actualités financières");
 
     await user.selectOptions(await within(card).findByLabelText("Langue"), "fr");
 
     const french = await within(card).findByRole("link", { name: /TUNINDEX gagne 0,4 %/ });
     expect(french).toHaveAttribute("lang", "fr");
-    const headlines = within(card).getByRole("list", { name: "Actualités financières" });
-    expect(within(headlines).getAllByRole("listitem")).toHaveLength(1);
+    expect(await headlines(card, "Actualités financières")).toHaveLength(1);
     expect(french.closest("li")).toHaveTextContent(
       "AllAfrica · 27/10/2026 11:00 · Tunisie · en français",
     );
@@ -83,11 +96,74 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([COCA_COLA]) });
     await renderAppAt("/markets/KO");
 
-    const list = await screen.findByRole("list", { name: "Actualités : Coca-Cola" });
-    expect(within(list).getAllByRole("listitem")).toHaveLength(1);
+    const card = await screen.findByRole("region", { name: "Actualités : Coca-Cola" });
+    expect(await headlines(card, "Actualités : Coca-Cola")).toHaveLength(1);
     expect(screen.getByRole("region", { name: "Actualités : Coca-Cola" })).toHaveTextContent(
       "Titres de Yahoo Finance sur la société, et ceux des autres éditeurs qui la citent.",
     );
+  });
+
+  it("cherche dans les titres une fois la frappe finie, et sur une période", async () => {
+    const asked: URLSearchParams[] = [];
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      [NEWS_ROUTE]: (_init, url) => {
+        asked.push(url.searchParams);
+        return jsonResponse(200, fakeNews(url.searchParams));
+      },
+    });
+    await renderAppAt("/markets");
+    const user = userEvent.setup();
+    const card = await screen.findByRole("region", { name: "Actualités financières" });
+    await headlines(card, "Actualités financières");
+
+    await user.type(within(card).getByLabelText("Chercher dans les titres"), "lending");
+
+    await waitFor(async () => {
+      expect(await headlines(card, "Actualités financières")).toHaveLength(1);
+    });
+    expect(within(card).getByRole("link", { name: /euro area bank lending survey/ })).toBeVisible();
+    // Une seule requête pour le mot entier, pas une par lettre
+    expect(asked.map((params) => params.get("title"))).toEqual([null, "lending"]);
+
+    await user.click(within(card).getByRole("radio", { name: "7 derniers jours" }));
+    await waitFor(() => {
+      expect(asked.at(-1)?.get("period")).toBe("WEEK");
+    });
+    expect(asked.at(-1)?.get("title")).toBe("lending");
+  });
+
+  it("propose plus de titres quand le fil en a d'autres", async () => {
+    const limits: (string | null)[] = [];
+    const many = Array.from({ length: 30 }, (_, index) => ({
+      ...fakeNewsArticle(),
+      title: `Titre ${String(index)}`,
+      link: `https://example.org/${String(index)}`,
+    }));
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      [NEWS_ROUTE]: (_init, url) => {
+        limits.push(url.searchParams.get("limit"));
+        const limit = Number(url.searchParams.get("limit"));
+        return jsonResponse(200, {
+          ...fakeNews(new URLSearchParams()),
+          articles: many.slice(0, limit),
+        });
+      },
+    });
+    await renderAppAt("/markets");
+    const user = userEvent.setup();
+    const card = await screen.findByRole("region", { name: "Actualités financières" });
+    expect(await headlines(card, "Actualités financières")).toHaveLength(12);
+
+    await user.click(within(card).getByRole("button", { name: "Voir plus de titres" }));
+
+    await waitFor(async () => {
+      expect(await headlines(card, "Actualités financières")).toHaveLength(24);
+    });
+    expect(limits).toEqual(["12", "24"]);
   });
 
   it("explique un fil encore vide", async () => {

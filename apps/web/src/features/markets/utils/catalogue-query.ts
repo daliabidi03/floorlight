@@ -1,17 +1,23 @@
 import type {
   AssetClass,
+  DayMove,
   PageInstrumentsParams,
   Sector,
 } from "@/shared/lib/api/generated/market-engine";
 
 import { ASSET_CLASSES, SECTOR_LABELS } from "./labels";
 
-/** Filtres de l'écran Marchés (ADR-016 D9), lus et écrits dans l'adresse : un lien les partage. */
+/**
+ * Filtres de l'écran Marchés (ADR-016 D9, ADR-022 D10), lus et écrits dans l'adresse : un lien
+ * les partage.
+ */
 export interface CatalogueQuery {
   assetClass: AssetClass | null;
   marketCode: string | null;
   sector: Sector | null;
   currency: string | null;
+  isTradableNow: boolean;
+  dayMove: DayMove | null;
   text: string;
 }
 
@@ -20,6 +26,8 @@ export const EMPTY_CATALOGUE_QUERY: CatalogueQuery = {
   marketCode: null,
   sector: null,
   currency: null,
+  isTradableNow: false,
+  dayMove: null,
   text: "",
 };
 
@@ -29,8 +37,20 @@ const PARAMETERS = {
   marketCode: "place",
   sector: "secteur",
   currency: "devise",
+  isTradableNow: "ouvert",
+  dayMove: "variation",
   text: "q",
 } as const;
+
+/** « ?variation=hausse » : l'adresse parle français, l'API anglais. */
+const DAY_MOVE_WORDS: Record<DayMove, string> = { UP: "hausse", DOWN: "baisse" };
+
+function dayMoveOf(word: string | null): DayMove | null {
+  if (word === DAY_MOVE_WORDS.UP) {
+    return "UP";
+  }
+  return word === DAY_MOVE_WORDS.DOWN ? "DOWN" : null;
+}
 
 const MARKET_CODE = /^[A-Z][A-Z_]{1,29}$/;
 const CURRENCY = /^[A-Z]{3}$/;
@@ -54,6 +74,8 @@ export function catalogueQueryOf(search: URLSearchParams): CatalogueQuery {
     marketCode: MARKET_CODE.test(marketCode) ? marketCode : null,
     sector: isSector(sector) ? sector : null,
     currency: CURRENCY.test(currency) ? currency : null,
+    isTradableNow: search.get(PARAMETERS.isTradableNow) === "1",
+    dayMove: dayMoveOf(search.get(PARAMETERS.dayMove)),
     text: (search.get(PARAMETERS.text) ?? "").slice(0, 50),
   };
 }
@@ -73,6 +95,12 @@ export function searchParamsOf(query: CatalogueQuery): URLSearchParams {
   if (query.currency !== null) {
     search.set(PARAMETERS.currency, query.currency);
   }
+  if (query.isTradableNow) {
+    search.set(PARAMETERS.isTradableNow, "1");
+  }
+  if (query.dayMove !== null) {
+    search.set(PARAMETERS.dayMove, DAY_MOVE_WORDS[query.dayMove]);
+  }
   if (query.text.trim() !== "") {
     search.set(PARAMETERS.text, query.text);
   }
@@ -86,6 +114,8 @@ export function pageParamsOf(query: CatalogueQuery): PageInstrumentsParams {
     ...(query.marketCode === null ? {} : { marketCode: query.marketCode }),
     ...(query.sector === null ? {} : { sector: query.sector }),
     ...(query.currency === null ? {} : { currency: query.currency }),
+    ...(query.isTradableNow ? { isTradableNow: true } : {}),
+    ...(query.dayMove === null ? {} : { dayMove: query.dayMove }),
     ...(query.text.trim() === "" ? {} : { query: query.text.trim() }),
   };
 }

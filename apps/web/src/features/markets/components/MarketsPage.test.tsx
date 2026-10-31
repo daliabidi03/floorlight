@@ -90,7 +90,11 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     expect(await within(table).findByText("Airbus")).toBeInTheDocument();
     expect(within(table).queryByText("Coca-Cola")).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Tous les instruments" }));
+    // La place choisie s'affiche en pastille, qui se retire d'un clic
+    const chips = screen.getByRole("list", { name: "Filtres actifs" });
+    await user.click(
+      within(chips).getByRole("button", { name: "Retirer le filtre : Euronext Paris" }),
+    );
     expect(await within(await instrumentTable()).findByText("Coca-Cola")).toBeInTheDocument();
     expect(router.state.location.search).toBe("");
   });
@@ -116,27 +120,76 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     expect(await screen.findByText(/Écart entre le dernier cours et la clôture/)).toBeVisible();
   });
 
-  it("filtre par classe d'actif, chaque option disant son nombre d'instruments", async () => {
+  it("filtre par classe d'actif en pilules, chacune disant son nombre d'instruments", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
     const { router } = await renderAppAt("/markets");
     const user = userEvent.setup();
 
-    const assetClass = await screen.findByLabelText("Classe d'actif");
+    const classes = await screen.findByRole("radiogroup", { name: "Classe d'actif" });
     // Les comptes arrivent avec la première page
-    await within(assetClass).findByRole("option", { name: "Actions (2)" });
     expect(
-      within(assetClass)
-        .getAllByRole("option")
-        .map((option) => option.textContent),
-    ).toEqual(["Toutes (3)", "Actions (2)", "Devises (1)"]);
+      await within(classes).findByRole("radio", { name: "Actions, 2 résultats" }),
+    ).toBeInTheDocument();
+    expect(within(classes).getByRole("radio", { name: "Toutes, 3 résultats" })).toBeChecked();
+    expect(within(classes).getByRole("radio", { name: "Obligations, 0 résultat" })).toBeEnabled();
 
-    await user.selectOptions(assetClass, "FOREX");
+    await user.click(within(classes).getByRole("radio", { name: /^Devises/ }));
 
     const table = await instrumentTable();
     expect(await screen.findByText("1 affichés sur 1")).toBeInTheDocument();
     expect(within(table).getAllByRole("link")).toHaveLength(1);
     expect(table).toHaveTextContent("Euro / Dollar américain");
     expect(router.state.location.search).toBe("?classe=FOREX");
+    // Les autres classes gardent leur compte : on passe de l'une à l'autre sans tout effacer
+    expect(
+      within(classes).getByRole("radio", { name: "Actions, 2 résultats" }),
+    ).toBeInTheDocument();
+  });
+
+  it("filtre les instruments ouverts maintenant et en hausse, filtres combinés et retirés", async () => {
+    const asked: URLSearchParams[] = [];
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      "GET /api/v1/market/instruments/page": (_init, url) => {
+        asked.push(url.searchParams);
+        return jsonResponse(200, fakeInstrumentPage(FAKE_INSTRUMENTS, url.searchParams));
+      },
+    });
+    const { router } = await renderAppAt("/markets");
+    const user = userEvent.setup();
+    const bar = await screen.findByRole("group", { name: "Filtres des instruments" });
+
+    const moves = within(bar).getByRole("radiogroup", {
+      name: "Variation depuis la clôture de la veille",
+    });
+    await user.click(await within(moves).findByRole("radio", { name: "En hausse, 1 résultat" }));
+    await user.click(within(bar).getByRole("button", { name: /^Ouvert maintenant/ }));
+
+    const table = await instrumentTable();
+    expect(await screen.findByText("1 instrument")).toBeInTheDocument();
+    expect(within(table).getByRole("link", { name: /Coca-Cola/ })).toBeInTheDocument();
+    expect(router.state.location.search).toBe("?ouvert=1&variation=hausse");
+    const last = asked.at(-1);
+    expect(last?.get("isTradableNow")).toBe("true");
+    expect(last?.get("dayMove")).toBe("UP");
+
+    // « Tout effacer » retire tous les filtres d'un coup
+    await user.click(within(bar).getByRole("button", { name: "Tout effacer" }));
+    expect(await screen.findByText("3 instruments")).toBeInTheDocument();
+    expect(router.state.location.search).toBe("");
+  });
+
+  it("lit les filtres de l'adresse partagée, sens du jour compris", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
+    await renderAppAt("/markets?variation=baisse");
+
+    const table = await instrumentTable();
+    expect(await within(table).findByText("Airbus")).toBeInTheDocument();
+    expect(within(table).queryByText("Coca-Cola")).not.toBeInTheDocument();
+    expect(
+      within(screen.getByRole("list", { name: "Filtres actifs" })).getByText("En baisse"),
+    ).toBeInTheDocument();
   });
 
   it("filtre par secteur et par devise, filtres combinés", async () => {

@@ -7,10 +7,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query, Response
 
-from app.api.dependencies import Catalogue, Clock, MarketClock, MarketStatus
+from app.api.dependencies import Catalogue, Clock, LatestQuotes, MarketClock, MarketStatus
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
-from app.domain.catalogue_filter import MAX_PAGE_SIZE, CatalogueFilter
+from app.domain.catalogue_filter import MAX_PAGE_SIZE, CatalogueFilter, DayMove
 from app.domain.instrument import SYMBOL_PATTERN, AssetClass
 from app.domain.sector_taxonomy import Sector
 from app.schemas.catalogue import (
@@ -93,25 +93,48 @@ def list_instruments(
 @router.get(
     "/instruments/page",
     operation_id="pageInstruments",
-    summary="Une page d'instruments filtrés (classe, place, secteur, devise, texte), avec les "
-    "options de chaque filtre",
+    summary="Une page d'instruments filtrés (classe, place, secteur, devise, ouverts maintenant, "
+    "sens de la variation du jour, texte), avec les options de chaque filtre",
     response_model=InstrumentPageResponse,
     responses=VALIDATION_RESPONSES,
 )
 def page_instruments(
     catalogue: Catalogue,
+    status: MarketStatus,
+    quotes: LatestQuotes,
+    market_clock: MarketClock,
+    clock: Clock,
     asset_class: Annotated[AssetClass | None, Query(alias="assetClass")] = None,
     market_code: Annotated[
         str | None, Query(alias="marketCode", pattern=MARKET_CODE_PATTERN)
     ] = None,
     sector: Annotated[Sector | None, Query()] = None,
     currency: Annotated[str | None, Query(pattern=CURRENCY_PATTERN)] = None,
-    query: Annotated[str | None, Query(max_length=50, description="Texte recherché")] = None,
+    is_tradable_now: Annotated[
+        bool,
+        Query(alias="isTradableNow", description="Seulement les instruments négociables"),
+    ] = False,
+    day_move: Annotated[
+        DayMove | None,
+        Query(alias="dayMove", description="Sens de la variation depuis la clôture de la veille"),
+    ] = None,
+    query: Annotated[
+        str | None,
+        Query(
+            max_length=50,
+            description="Texte recherché (symbole, nom, ISIN, secteur ; fautes tolérées) : "
+            "les mieux trouvés d'abord",
+        ),
+    ] = None,
     page: Annotated[int, Query(ge=0, le=MAX_PAGE_NUMBER)] = 0,
     size: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = DEFAULT_PAGE_SIZE,
 ) -> InstrumentPageResponse:
-    catalogue_filter = CatalogueFilter(asset_class, market_code, sector, currency, query)
-    return to_instrument_page(*catalogue.page_instruments(catalogue_filter, page, size))
+    catalogue_filter = CatalogueFilter(
+        asset_class, market_code, sector, currency, query, is_tradable_now, day_move
+    )
+    is_enforced = status.current(clock()).is_session_schedule_enforced
+    live = catalogue.live_state(market_clock(), is_enforced, quotes)
+    return to_instrument_page(*catalogue.page_instruments(catalogue_filter, live, page, size))
 
 
 @router.get(

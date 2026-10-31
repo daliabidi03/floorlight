@@ -9,7 +9,7 @@ from app.api.dependencies import News
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.domain.instrument import SYMBOL_PATTERN, AssetClass
-from app.domain.news import FeedLanguage, NewsTheme
+from app.domain.news import FeedLanguage, NewsPeriod, NewsTheme
 from app.schemas.news import (
     NewsFiltersResponse,
     NewsResponse,
@@ -31,6 +31,7 @@ DEFAULT_ARTICLES = 20
 MAX_ARTICLES = 100
 # Les positions d'un portefeuille tiennent dans une requête (tableau de bord, ADR-013 D6)
 MAX_SYMBOLS = 50
+MAX_TITLE_SEARCH = 80
 
 Symbol = Annotated[str, StringConstraints(pattern=SYMBOL_PATTERN.pattern)]
 
@@ -39,7 +40,7 @@ Symbol = Annotated[str, StringConstraints(pattern=SYMBOL_PATTERN.pattern)]
     "/news",
     operation_id="getNews",
     summary="Actualités financières : titres, dates et liens, filtrés par source, langue, thème, "
-    "classe d'actifs ou instrument",
+    "classe d'actifs, instrument, période ou texte du titre",
     response_model=NewsResponse,
     responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
 )
@@ -63,6 +64,14 @@ def get_news(
         AssetClass | None,
         Query(alias="assetClass", description="Titres d'une classe d'actifs"),
     ] = None,
+    period: Annotated[
+        NewsPeriod | None,
+        Query(description="Titres des dernières 24 heures (DAY), 7 jours (WEEK) ou 30 jours"),
+    ] = None,
+    title: Annotated[
+        str | None,
+        Query(max_length=MAX_TITLE_SEARCH, description="Texte cherché dans les titres"),
+    ] = None,
     limit: Annotated[
         int, Query(ge=1, le=MAX_ARTICLES, description="Nombre d'articles")
     ] = DEFAULT_ARTICLES,
@@ -73,6 +82,8 @@ def get_news(
         language=None if language is None else language.value,
         theme=theme,
         asset_class=asset_class,
+        period=period,
+        title=title,
     )
     return to_news_response(news.headlines(limit, query))
 

@@ -101,6 +101,19 @@ export function formatDayIn(value: Date | string, timeZone: string): string {
   );
 }
 
+/** Jour d'un instant dans un fuseau donné, au format ISO → « 2026-10-31 » (pour grouper par jour). */
+export function isoDayIn(value: Date | string, timeZone: string): string {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    timeZone,
+  }).formatToParts(typeof value === "string" ? new Date(value) : value);
+  const part = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find((item) => item.type === type)?.value ?? "";
+  return `${part("year")}-${part("month")}-${part("day")}`;
+}
+
 /** Jour sans heure (« 2026-11-26 ») → « jeudi 26/11/2026 », le même jour partout. */
 export function formatDayWithWeekday(day: string): string {
   return new Intl.DateTimeFormat(LOCALE, {

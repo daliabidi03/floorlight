@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, type Locator, test } from "@playwright/test";
 
 import { analyzeAccessibility, settleAnimations, WCAG_TAGS } from "./accessibility";
 import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
@@ -9,6 +9,18 @@ import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session
  * instruments, places de cotation, recherche Ctrl+K et fiche actif (TRD-01, OBJ-02, UI-06) ;
  * puis graphiques (UI-07, ANA-01) et indicateurs macroéconomiques (UI-06, tranche 5).
  */
+/** Le nombre que dit une option de filtre (« Ouvert maintenant, 1 056 résultats » → 1056). */
+async function countIn(option: Locator): Promise<number> {
+  const name = (await option.getAttribute("aria-label")) ?? "";
+  return Number(/, ([\d\s\u202f]+) résultats?$/.exec(name)?.[1]?.replace(/\D/g, "") ?? "NaN");
+}
+
+/** « 1 056 instruments », tel que l'écrit l'écran (espace fine insécable des milliers). */
+function instrumentsText(count: number): RegExp {
+  const digits = new Intl.NumberFormat("fr-FR").format(count).replace(/\s/g, "\\s");
+  return new RegExp(`^${digits} instruments?$`);
+}
+
 test.describe("marchés sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
 
@@ -26,14 +38,19 @@ test.describe("marchés sur la plateforme démarrée", () => {
     // Catalogue de plus de 1 000 instruments (étape D, ADR-016) : le filtre de classe dit combien
     // chaque classe en compte ; les indices se suivent sans se négocier
     await expect(page.getByText(/^1\s082 instruments$/)).toBeVisible();
-    await expect(page.getByLabel("Classe d'actif", { exact: true }).locator("option")).toHaveText([
-      /^Toutes \(1\s082\)$/,
-      "Actions (956)",
-      "Obligations (31)",
-      "Matières premières (25)",
-      "Devises (44)",
-      "Indices (26)",
-    ]);
+    const classes = page.getByRole("radiogroup", { name: "Classe d'actif" });
+    const classNames = [
+      /^Toutes, 1\s082 résultats$/,
+      "Actions, 956 résultats",
+      "Obligations, 31 résultats",
+      "Matières premières, 25 résultats",
+      "Devises, 44 résultats",
+      "Indices, 26 résultats",
+    ];
+    await expect(classes.getByRole("radio")).toHaveCount(classNames.length);
+    for (const [index, name] of classNames.entries()) {
+      await expect(classes.getByRole("radio").nth(index)).toHaveAccessibleName(name);
+    }
     await expect(
       page.getByLabel("Place de cotation", { exact: true }).locator("option"),
     ).toHaveCount(31);
@@ -59,13 +76,38 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(table.getByRole("link", { name: /Pétrole brut WTI/ })).toBeVisible();
     await expect(table.getByRole("link", { name: /Pétrole brut Brent/ })).toBeVisible();
     await expect(page).toHaveURL(/\/markets\?q=PETROLE$/);
-    // Filtres combinés : une recherche et une classe
-    await page.getByLabel("Classe d'actif", { exact: true }).selectOption("COMMODITY");
+    // Filtres combinés : une recherche et une classe ; les autres classes gardent leur compte
+    await classes.getByRole("radio", { name: /^Matières premières/ }).click();
     await expect(page.getByText("2 instruments", { exact: true })).toBeVisible();
+    await expect(page).toHaveURL(/\/markets\?classe=COMMODITY&q=PETROLE$/);
+    await expect(classes.getByRole("radio", { name: /^Actions, 2 résultats$/ })).toBeVisible();
     // Cas vide : une recherche sans résultat est expliquée
     await page.getByLabel("Rechercher un instrument").fill("zzzz");
     await expect(page.getByText("Aucun instrument ne correspond")).toBeVisible();
-    await page.getByRole("button", { name: "Tous les instruments" }).click();
+    await page.getByRole("button", { name: "Tout effacer" }).click();
+    await expect(page.getByText(/^1\s082 instruments$/)).toBeVisible();
+
+    // Instruments négociables maintenant, puis en hausse depuis la veille : chaque option dit
+    // combien elle en donne, la liste en montre autant ; les pastilles se retirent une à une
+    const openNow = page.getByRole("button", { name: /^Ouvert maintenant, / });
+    const openCount = await countIn(openNow);
+    await openNow.click();
+    await expect(page.getByText(instrumentsText(openCount))).toBeVisible();
+    const rising = page.getByRole("radio", { name: /^En hausse, / });
+    // Les prix bougent sur la plateforme démarrée : des instruments montent depuis la veille
+    expect(await countIn(rising)).toBeGreaterThan(0);
+    await rising.click();
+    await expect(page).toHaveURL(/\/markets\?ouvert=1&variation=hausse$/);
+    // Le nombre de hausses change avec les prix : la liste et la pilule disent celui d'une même
+    // réponse
+    await expect(async () => {
+      const risingNow = await countIn(rising);
+      await expect(page.getByText(instrumentsText(risingNow))).toBeVisible({ timeout: 1_000 });
+    }).toPass({ timeout: 10_000 });
+    const chips = page.getByRole("list", { name: "Filtres actifs" });
+    await chips.getByRole("button", { name: "Retirer le filtre : En hausse" }).click();
+    await expect(page.getByText(instrumentsText(openCount))).toBeVisible();
+    await chips.getByRole("button", { name: "Retirer le filtre : Ouvert maintenant" }).click();
     await expect(page.getByText(/^1\s082 instruments$/)).toBeVisible();
 
     // Ctrl+K depuis n'importe quel écran, puis Entrée
@@ -405,7 +447,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(card).toBeVisible();
     // Les titres viennent des flux RSS d'Internet, lus par le conteneur news-feed : la liste,
     // ou, si aucun flux n'a encore répondu, l'état vide expliqué
-    const list = card.getByRole("list", { name: "Actualités financières" });
+    const list = card.getByRole("list", { name: /^Actualités financières, / }).first();
     await expect(list.or(card.getByText("Aucune actualité pour l'instant"))).toBeVisible();
     if (await list.isVisible()) {
       const firstLink = list.getByRole("link").first();
@@ -434,6 +476,10 @@ test.describe("marchés sur la plateforme démarrée", () => {
     }
     await filters.getByRole("combobox", { name: "Classe d'actifs" }).selectOption("COMMODITY");
     await expect(frenchOrNone).toBeVisible();
+    // Recherche dans les titres, sur les 30 derniers jours : des titres, ou l'état vide expliqué
+    await filters.getByLabel("Chercher dans les titres").fill("prix");
+    await filters.getByRole("radio", { name: "30 derniers jours" }).click();
+    await expect(frenchOrNone).toBeVisible();
     await settleAnimations(page);
     const accessibility = await new AxeBuilder({ page })
       .include("#main-content")
@@ -457,7 +503,8 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(pairNews).toContainText("pour le dinar, l'actualité tunisienne");
     await expect(
       pairNews
-        .getByRole("list", { name: "Actualités : Dollar américain / Dinar tunisien" })
+        .getByRole("list", { name: /^Actualités : Dollar américain \/ Dinar tunisien, / })
+        .first()
         .or(pairNews.getByText("Aucune actualité pour l'instant")),
     ).toBeVisible();
     await pairNews.screenshot({ path: testInfo.outputPath("fiche-actualites.png") });
