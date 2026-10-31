@@ -9,7 +9,7 @@ const VALUES = {
   firstDay: "2021-10-26",
   lastDay: "2026-10-26",
   initialCapital: "10 000,50",
-  strategies: [{ templateId: "buy-and-hold", parameters: {} }],
+  strategies: [{ source: "library" as const, templateId: "buy-and-hold", parameters: {} }],
 };
 
 describe("formulaire du backtest", () => {
@@ -40,10 +40,18 @@ describe("formulaire du backtest", () => {
 
   it("compare d'emblée quatre stratégies, la référence en premier, avec leurs valeurs par défaut", () => {
     expect(defaultChoices(FAKE_TEMPLATES)).toEqual([
-      { templateId: "buy-and-hold", parameters: {} },
-      { templateId: "moving-average-crossover", parameters: { fast: 20, slow: 50 } },
-      { templateId: "rsi-reversal", parameters: { period: 14, oversold: 30, overbought: 70 } },
-      { templateId: "momentum", parameters: { period: 60 } },
+      { source: "library", templateId: "buy-and-hold", parameters: {} },
+      {
+        source: "library",
+        templateId: "moving-average-crossover",
+        parameters: { fast: 20, slow: 50 },
+      },
+      {
+        source: "library",
+        templateId: "rsi-reversal",
+        parameters: { period: 14, oversold: 30, overbought: 70 },
+      },
+      { source: "library", templateId: "momentum", parameters: { period: 60 } },
     ]);
   });
 

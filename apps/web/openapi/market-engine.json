@@ -4859,6 +4859,212 @@
         ]
       }
     },
+    "/api/v1/market/strategy-rules/check": {
+      "post": {
+        "tags": [
+          "Stratégies et backtesting"
+        ],
+        "summary": "Vérifier les règles d'une stratégie construite, et les lire en français",
+        "description": "Le constructeur l'appelle pendant la saisie : mêmes bornes qu'au lancement du backtest.",
+        "operationId": "checkStrategyRules",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StrategyRulesSchema-Input"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RulesCheckResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/market/backtests/{backtestId}": {
       "get": {
         "tags": [
@@ -9378,6 +9584,36 @@
         ],
         "title": "CompanyFigureResponse"
       },
+      "Comparison": {
+        "type": "string",
+        "enum": [
+          "ABOVE",
+          "BELOW",
+          "CROSSES_ABOVE",
+          "CROSSES_BELOW"
+        ],
+        "title": "Comparison"
+      },
+      "ConditionSchema": {
+        "properties": {
+          "left": {
+            "$ref": "#/components/schemas/OperandSchema"
+          },
+          "comparison": {
+            "$ref": "#/components/schemas/Comparison"
+          },
+          "right": {
+            "$ref": "#/components/schemas/OperandSchema"
+          }
+        },
+        "type": "object",
+        "required": [
+          "left",
+          "comparison",
+          "right"
+        ],
+        "title": "ConditionSchema"
+      },
       "ConversionResponse": {
         "properties": {
           "pairSymbol": {
@@ -12582,6 +12818,15 @@
         ],
         "title": "MarketStatusResponse"
       },
+      "Match": {
+        "type": "string",
+        "enum": [
+          "ALL",
+          "ANY"
+        ],
+        "title": "Match",
+        "description": "Toutes les conditions (ET) ou au moins une (OU)."
+      },
       "ModelParametersResponse": {
         "properties": {
           "instruments": {
@@ -13387,6 +13632,69 @@
         ],
         "title": "OfficialSourceResponse"
       },
+      "OperandKind": {
+        "type": "string",
+        "enum": [
+          "PRICE",
+          "SMA",
+          "EMA",
+          "RSI",
+          "MOMENTUM",
+          "BOLLINGER_UPPER",
+          "BOLLINGER_LOWER",
+          "CONSTANT"
+        ],
+        "title": "OperandKind"
+      },
+      "OperandSchema": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/OperandKind"
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period",
+            "description": "Nombre de séances (2 à 250)"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width",
+            "description": "Écarts-types (Bollinger, 0,5 à 4)"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value",
+            "description": "Nombre fixe ; un momentum se compare à une fraction (0.05 = 5 %)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "title": "OperandSchema",
+        "description": "Le cours, un indicateur (avec sa période, sa largeur pour Bollinger) ou un nombre fixe."
+      },
       "OrderSide": {
         "type": "string",
         "enum": [
@@ -14084,6 +14392,42 @@
         ],
         "title": "RssSourceResponse"
       },
+      "RulesCheckResponse": {
+        "properties": {
+          "isValid": {
+            "type": "boolean",
+            "title": "Isvalid"
+          },
+          "problem": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Problem",
+            "description": "Ce qui ne va pas, en français, s'il y a un problème"
+          },
+          "rulesText": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rulestext",
+            "description": "Les règles en français simple, si elles sont valables"
+          }
+        },
+        "type": "object",
+        "required": [
+          "isValid",
+          "problem",
+          "rulesText"
+        ],
+        "title": "RulesCheckResponse",
+        "description": "Le constructeur, pendant la saisie : règles valables ou non, et leur description."
+      },
       "Sector": {
         "type": "string",
         "enum": [
@@ -14250,7 +14594,14 @@
       "StrategyChoiceRequest": {
         "properties": {
           "templateId": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Templateid",
             "examples": [
               "moving-average-crossover"
@@ -14269,13 +14620,34 @@
                 "slow": 50
               }
             ]
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 60,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/StrategyRulesSchema-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
-        "required": [
-          "templateId"
-        ],
-        "title": "StrategyChoiceRequest"
+        "title": "StrategyChoiceRequest",
+        "description": "Une stratégie de la bibliothèque (`templateId`, `parameters`), ou une stratégie construite\nsans code (`name`, `rules`) : l'une ou l'autre."
       },
       "StrategyOutcomeResponse": {
         "properties": {
@@ -14317,7 +14689,8 @@
                 "type": "null"
               }
             ],
-            "title": "Templateid"
+            "title": "Templateid",
+            "description": "Aucun pour une stratégie construite sans code"
           },
           "parameters": {
             "additionalProperties": {
@@ -14325,6 +14698,17 @@
             },
             "type": "object",
             "title": "Parameters"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/StrategyRulesSchema-Output"
+          },
+          "rulesText": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rulestext",
+            "description": "Les règles en français simple"
           },
           "metrics": {
             "$ref": "#/components/schemas/BacktestMetricsResponse"
@@ -14350,11 +14734,137 @@
           "name",
           "templateId",
           "parameters",
+          "rules",
+          "rulesText",
           "metrics",
           "equity",
           "trades"
         ],
         "title": "StrategyResultResponse"
+      },
+      "StrategyRulesSchema-Input": {
+        "properties": {
+          "entry": {
+            "items": {
+              "$ref": "#/components/schemas/ConditionSchema"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Entry"
+          },
+          "entryMatch": {
+            "$ref": "#/components/schemas/Match",
+            "description": "ALL : toutes les conditions ; ANY : au moins une"
+          },
+          "exit": {
+            "items": {
+              "$ref": "#/components/schemas/ConditionSchema"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Exit"
+          },
+          "exitMatch": {
+            "$ref": "#/components/schemas/Match"
+          },
+          "stopLoss": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stoploss",
+            "description": "Fraction du prix moyen d'entrée (0.05 = 5 %)"
+          },
+          "takeProfit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Takeprofit",
+            "description": "Idem, au-dessus du prix"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entry",
+          "entryMatch",
+          "exit",
+          "exitMatch"
+        ],
+        "title": "StrategyRulesSchema"
+      },
+      "StrategyRulesSchema-Output": {
+        "properties": {
+          "entry": {
+            "items": {
+              "$ref": "#/components/schemas/ConditionSchema"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Entry"
+          },
+          "entryMatch": {
+            "$ref": "#/components/schemas/Match",
+            "description": "ALL : toutes les conditions ; ANY : au moins une"
+          },
+          "exit": {
+            "items": {
+              "$ref": "#/components/schemas/ConditionSchema"
+            },
+            "type": "array",
+            "maxItems": 4,
+            "title": "Exit"
+          },
+          "exitMatch": {
+            "$ref": "#/components/schemas/Match"
+          },
+          "stopLoss": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stoploss",
+            "description": "Fraction du prix moyen d'entrée (0.05 = 5 %)"
+          },
+          "takeProfit": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Takeprofit",
+            "description": "Idem, au-dessus du prix"
+          }
+        },
+        "type": "object",
+        "required": [
+          "entry",
+          "entryMatch",
+          "exit",
+          "exitMatch"
+        ],
+        "title": "StrategyRulesSchema"
       },
       "StrategyTemplateResponse": {
         "properties": {
@@ -14379,6 +14889,18 @@
             },
             "type": "array",
             "title": "Parameters"
+          },
+          "rules": {
+            "$ref": "#/components/schemas/StrategyRulesSchema-Output",
+            "description": "Ses règles avec les paramètres par défaut : point de départ du constructeur"
+          },
+          "rulesText": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Rulestext",
+            "description": "Ces règles en français simple"
           }
         },
         "type": "object",
@@ -14386,7 +14908,9 @@
           "id",
           "name",
           "description",
-          "parameters"
+          "parameters",
+          "rules",
+          "rulesText"
         ],
         "title": "StrategyTemplateResponse"
       },

@@ -8,6 +8,7 @@ import { TermLabel } from "@/shared/ui/TermLabel";
 import { money } from "../utils/backtest-format";
 import { BacktestMetricsTable } from "./BacktestMetricsTable";
 import { EquityCurvesCard } from "./EquityCurvesCard";
+import { StrategyRulesCard } from "./StrategyRulesCard";
 
 /**
  * Le résultat d'un backtest : ce qui a été testé et comment (sources, modèle d'exécution, garde
@@ -64,6 +65,7 @@ export function BacktestMeasures({ backtest }: { backtest: BacktestResponse }) {
       <Card title="Mesures de chaque stratégie" headingLevel={3}>
         <BacktestMetricsTable backtest={backtest} />
       </Card>
+      <StrategyRulesCard backtest={backtest} />
       <Notice tone="info" title="Simulation éducative">
         Un résultat passé ne promet rien pour l'avenir. Aucun conseil en investissement.
       </Notice>

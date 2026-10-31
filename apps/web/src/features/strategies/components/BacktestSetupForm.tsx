@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Play } from "lucide-react";
-import { useEffect } from "react";
+import { Blocks, Play } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useFieldArray, useForm, useWatch } from "react-hook-form";
 
 import { formatDate } from "@/shared/i18n/format";
@@ -14,14 +14,17 @@ import { useHistoryRange } from "../hooks/useHistoryRange";
 import {
   type BacktestValues,
   backtestSchema,
+  type BuiltChoice,
   choiceOf,
   defaultChoices,
   defaultPeriod,
   defaultValues,
   MAX_STRATEGIES,
 } from "../utils/backtest-form";
+import { BuiltStrategy } from "./BuiltStrategy";
 import { ChosenStrategy } from "./ChosenStrategy";
 import { InstrumentChoice } from "./InstrumentChoice";
+import { StrategyBuilder } from "./StrategyBuilder";
 import { StrategyLibrary } from "./StrategyLibrary";
 
 interface BacktestSetupFormProps {
@@ -35,8 +38,8 @@ interface BacktestSetupFormProps {
 
 /**
  * Le backtest à lancer (ANA-03 à ANA-05) : l'instrument, la période (dans son historique), le
- * capital, et de 1 à 6 stratégies de la bibliothèque, chacune avec ses paramètres. Quatre sont
- * proposées d'emblée, la référence (achat-conservation) en premier.
+ * capital, et de 1 à 6 stratégies, de la bibliothèque (avec leurs paramètres) ou construites sans
+ * code. Quatre sont proposées d'emblée, la référence (achat-conservation) en premier.
  */
 export function BacktestSetupForm({
   templates,
@@ -54,6 +57,12 @@ export function BacktestSetupForm({
   const choices = useWatch({ control: form.control, name: "strategies" });
   const { range, isLoading: isRangeLoading } = useHistoryRange(symbol);
   const { setValue } = form;
+  // La stratégie construite ouverte dans le constructeur : une nouvelle (rang null) ou une à modifier
+  const [editing, setEditing] = useState<{
+    rank: number | null;
+    choice: BuiltChoice | null;
+  } | null>(null);
+  const isFull = strategies.fields.length >= MAX_STRATEGIES;
 
   // Un nouvel instrument : sa période par défaut, dans son propre historique
   useEffect(() => {
@@ -118,8 +127,24 @@ export function BacktestSetupForm({
         </legend>
         <ol aria-label="Stratégies choisies" className="flex flex-col gap-3">
           {strategies.fields.map((field, rank) => {
-            const template = templates.find((candidate) => candidate.id === field.templateId);
             const choice = choices[rank] ?? field;
+            if (choice.source === "built") {
+              return (
+                <BuiltStrategy
+                  key={field.id}
+                  rank={rank}
+                  choice={choice}
+                  canRemove={strategies.fields.length > 1}
+                  onEdit={() => {
+                    setEditing({ rank, choice });
+                  }}
+                  onRemove={() => {
+                    strategies.remove(rank);
+                  }}
+                />
+              );
+            }
+            const template = templates.find((candidate) => candidate.id === choice.templateId);
             return template === undefined ? null : (
               <ChosenStrategy
                 key={field.id}
@@ -143,11 +168,43 @@ export function BacktestSetupForm({
         <p className="text-sm text-text-muted">Ajouter une stratégie de la bibliothèque :</p>
         <StrategyLibrary
           templates={templates}
-          isFull={strategies.fields.length >= MAX_STRATEGIES}
+          isFull={isFull}
           onAdd={(template) => {
             strategies.append(choiceOf(template));
           }}
         />
+        <div>
+          <Button
+            variant="secondary"
+            icon={<Blocks size={16} aria-hidden="true" />}
+            disabled={isFull}
+            onClick={() => {
+              setEditing({ rank: null, choice: null });
+            }}
+          >
+            Construire une stratégie
+          </Button>
+        </div>
+        {editing !== null && (
+          <StrategyBuilder
+            templates={templates}
+            open
+            initial={editing.choice}
+            onOpenChange={(open) => {
+              if (!open) {
+                setEditing(null);
+              }
+            }}
+            onSave={(built) => {
+              if (editing.rank === null) {
+                strategies.append(built);
+              } else {
+                strategies.update(editing.rank, built);
+              }
+              setEditing(null);
+            }}
+          />
+        )}
       </fieldset>
       {problem !== null && (
         <Notice tone="error" title="Backtest refusé">

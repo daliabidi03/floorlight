@@ -4,6 +4,7 @@ import { normalizeDecimalInput } from "@/shared/i18n/decimal-input";
 import type {
   BacktestCreateRequest,
   HistoryRangeResponse,
+  StrategyRulesSchemaInput,
   StrategyTemplateResponse,
 } from "@/shared/lib/api/generated/market-engine";
 
@@ -23,6 +24,8 @@ export const DEFAULT_TEMPLATE_IDS = [
   "momentum",
 ];
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** Comme le serveur (CUSTOM_NAME_MAX_LENGTH). */
+export const BUILT_NAME_MAX_LENGTH = 60;
 
 export const backtestSchema = z
   .object({
@@ -32,10 +35,20 @@ export const backtestSchema = z
     initialCapital: z.string(),
     strategies: z
       .array(
-        z.object({
-          templateId: z.string(),
-          parameters: z.record(z.string(), z.number()),
-        }),
+        z.discriminatedUnion("source", [
+          z.object({
+            source: z.literal("library"),
+            templateId: z.string(),
+            parameters: z.record(z.string(), z.number()),
+          }),
+          z.object({
+            source: z.literal("built"),
+            name: z.string().min(1).max(BUILT_NAME_MAX_LENGTH),
+            // Règles vérifiées par le serveur dans le constructeur, avant d'arriver ici
+            rules: z.custom<StrategyRulesSchemaInput>(),
+            rulesText: z.array(z.string()),
+          }),
+        ]),
       )
       .min(1, "Ajoutez au moins une stratégie.")
       .max(MAX_STRATEGIES, `Au plus ${String(MAX_STRATEGIES)} stratégies.`),
@@ -66,10 +79,13 @@ export const backtestSchema = z
   });
 export type BacktestValues = z.infer<typeof backtestSchema>;
 export type StrategyChoice = BacktestValues["strategies"][number];
+export type LibraryChoice = Extract<StrategyChoice, { source: "library" }>;
+export type BuiltChoice = Extract<StrategyChoice, { source: "built" }>;
 
 /** Une stratégie de la bibliothèque, avec ses paramètres par défaut. */
-export function choiceOf(template: StrategyTemplateResponse): StrategyChoice {
+export function choiceOf(template: StrategyTemplateResponse): LibraryChoice {
   return {
+    source: "library",
     templateId: template.id,
     parameters: Object.fromEntries(
       template.parameters.map((parameter) => [parameter.name, parameter.default]),
@@ -77,7 +93,7 @@ export function choiceOf(template: StrategyTemplateResponse): StrategyChoice {
   };
 }
 
-export function defaultChoices(templates: StrategyTemplateResponse[]): StrategyChoice[] {
+export function defaultChoices(templates: StrategyTemplateResponse[]): LibraryChoice[] {
   return DEFAULT_TEMPLATE_IDS.flatMap((id) => {
     const template = templates.find((candidate) => candidate.id === id);
     return template === undefined ? [] : [choiceOf(template)];
@@ -109,9 +125,10 @@ export function toBacktestRequest(values: BacktestValues): BacktestCreateRequest
     firstDay: values.firstDay,
     lastDay: values.lastDay,
     initialCapital: normalizeDecimalInput(values.initialCapital),
-    strategies: values.strategies.map((choice) => ({
-      templateId: choice.templateId,
-      parameters: choice.parameters,
-    })),
+    strategies: values.strategies.map((choice) =>
+      choice.source === "library"
+        ? { templateId: choice.templateId, parameters: choice.parameters }
+        : { name: choice.name, rules: choice.rules },
+    ),
   };
 }

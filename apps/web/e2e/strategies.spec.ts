@@ -59,4 +59,49 @@ test.describe("stratégies sur la plateforme démarrée", () => {
     await expect(page.getByRole("table", { name: "Mesures de chaque stratégie" })).toBeVisible();
     expect(consoleProblems).toEqual([]);
   });
+
+  test("un client construit une stratégie sans code et la compare à la référence", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const consoleProblems = collectConsoleProblems(page);
+    await signInAsNewClient(page, "constructeur");
+    await page.goto("/strategies");
+    await expect(page.getByLabel("Début")).not.toHaveValue("");
+
+    await page.getByRole("button", { name: "Construire une stratégie" }).click();
+    const builder = page.getByRole("dialog", { name: "Construire une stratégie" });
+    await builder.getByLabel("Nom").fill("Tendance sur 50 séances");
+    for (const title of ["Acheter quand", "Vendre quand"]) {
+      // Le cours comparé à sa moyenne sur 50 séances (au lieu de 20)
+      await builder.getByRole("region", { name: title }).getByLabel("Période (séances)").fill("50");
+    }
+    await builder.getByLabel("Stop-loss (%)", { exact: true }).fill("8");
+    const french = builder.getByRole("region", { name: "La stratégie en français" });
+    await expect(french).toContainText(
+      "Acheter quand le cours de clôture passe au-dessus de la moyenne mobile simple sur 50 séances.",
+    );
+    await expect(french).toContainText(
+      "Stop-loss : vendre si le cours clôture 8 % sous le prix moyen d'entrée.",
+    );
+    const accessibility = await analyzeAccessibility(page);
+    expect(accessibility.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
+      [],
+    );
+    await builder.getByRole("button", { name: "Ajouter à la comparaison" }).click();
+    // Les cartes seules : celle de la stratégie construite contient aussi la liste de ses règles
+    await expect(
+      page.getByRole("list", { name: "Stratégies choisies" }).locator(":scope > li"),
+    ).toHaveCount(5);
+
+    await page.getByRole("button", { name: "Lancer le backtest" }).click();
+    await expect(page).toHaveURL(/\?backtest=/, { timeout: BACKTEST_TIMEOUT_MS });
+    const rules = page.getByRole("region", { name: "Règles de chaque stratégie" });
+    await expect(rules).toContainText("Tendance sur 50 séances");
+    await expect(rules).toContainText("construite sans code");
+    await expect(
+      page.getByRole("table", { name: "Mesures de chaque stratégie" }).getByRole("columnheader"),
+    ).toHaveCount(6);
+    expect(consoleProblems).toEqual([]);
+  });
 });

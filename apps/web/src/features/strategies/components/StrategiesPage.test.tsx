@@ -142,6 +142,11 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     const finalValues = within(metrics).getByRole("row", { name: /Valeur finale/ });
     expect(finalValues).toHaveTextContent("12 340,00 USD (la meilleure)");
     expect(screen.getByText(/Yahoo Finance — usage personnel/)).toBeInTheDocument();
+    const rules = screen.getByRole("region", { name: "Règles de chaque stratégie" });
+    expect(rules).toHaveTextContent("Garder jusqu'à la fin de la période.");
+    expect(rules).toHaveTextContent(
+      "Acheter quand la moyenne mobile simple sur 20 séances est au-dessus de la moyenne mobile simple sur 50 séances.",
+    );
   });
 
   it("explique un backtest refusé par le serveur", async () => {

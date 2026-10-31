@@ -5,19 +5,20 @@ import type { StrategyTemplateResponse } from "@/shared/lib/api/generated/market
 import { Button } from "@/shared/ui/Button";
 import { RangeField } from "@/shared/ui/RangeField";
 
-import type { StrategyChoice } from "../utils/backtest-form";
+import type { LibraryChoice } from "../utils/backtest-form";
 
 interface ChosenStrategyProps {
   /** Rang dans la comparaison : la même couleur et les mêmes tirets que sa courbe. */
   rank: number;
   template: StrategyTemplateResponse;
-  choice: StrategyChoice;
+  choice: LibraryChoice;
   onChange: (parameters: Record<string, number>) => void;
   onRemove: () => void;
   canRemove: boolean;
 }
 
-/** Une stratégie choisie : son principe en une phrase et ses paramètres, chacun avec ses bornes. */
+/** Une stratégie de la bibliothèque : son principe en une phrase et ses paramètres, chacun avec ses
+ * bornes. */
 export function ChosenStrategy({
   rank,
   template,

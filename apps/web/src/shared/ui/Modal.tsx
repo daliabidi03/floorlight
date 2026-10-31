@@ -2,6 +2,8 @@ import { X } from "lucide-react";
 import { Dialog } from "radix-ui";
 import type { ReactNode } from "react";
 
+import { classNames } from "@/shared/lib/class-names";
+
 interface ModalProps {
   /** Élément qui ouvre la fenêtre (souvent un <Button>). */
   trigger?: ReactNode;
@@ -12,6 +14,8 @@ interface ModalProps {
   children?: ReactNode;
   /** Boutons d'action en bas de la fenêtre. */
   footer?: ReactNode;
+  /** Fenêtre large (48rem au lieu de 32) : formulaires à plusieurs colonnes. */
+  isWide?: boolean;
 }
 
 /** Fenêtre modale accessible : focus piégé, fermeture par Échap, titre annoncé (Radix Dialog). */
@@ -23,6 +27,7 @@ export function Modal({
   description,
   children,
   footer,
+  isWide = false,
 }: ModalProps) {
   return (
     <Dialog.Root
@@ -34,7 +39,10 @@ export function Modal({
         <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
         <Dialog.Content
           {...(description === undefined ? { "aria-describedby": undefined } : {})}
-          className="fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-dialog border border-border bg-surface-1 p-6 text-text"
+          className={classNames(
+            "fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-dialog border border-border bg-surface-1 p-6 text-text",
+            isWide ? "w-[min(48rem,calc(100vw-2rem))]" : "w-[min(32rem,calc(100vw-2rem))]",
+          )}
         >
           <div className="flex items-start justify-between gap-4">
             <Dialog.Title className="font-display text-lg">{title}</Dialog.Title>

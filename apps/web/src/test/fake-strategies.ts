@@ -1,10 +1,91 @@
 import type {
   BacktestResponse,
+  Comparison,
+  OperandSchema,
+  StrategyRulesSchemaOutput,
   HistoryRangeResponse,
   JobResponse,
   StrategyResultResponse,
   StrategyTemplateResponse,
 } from "@/shared/lib/api/generated/market-engine";
+
+type Rules = StrategyRulesSchemaOutput;
+
+const HOLD_RULES: Rules = {
+  entry: [],
+  entryMatch: "ALL",
+  exit: [],
+  exitMatch: "ANY",
+  stopLoss: null,
+  takeProfit: null,
+};
+
+function operand(
+  kind: OperandSchema["kind"],
+  period: number | null = null,
+  value: number | null = null,
+  width: number | null = null,
+): OperandSchema {
+  return { kind, period, width, value };
+}
+
+function crossover(fast: number, slow: number): Rules {
+  return {
+    entry: [{ left: operand("SMA", fast), comparison: "ABOVE", right: operand("SMA", slow) }],
+    entryMatch: "ALL",
+    exit: [{ left: operand("SMA", fast), comparison: "BELOW", right: operand("SMA", slow) }],
+    exitMatch: "ANY",
+    stopLoss: null,
+    takeProfit: null,
+  };
+}
+
+function threshold(
+  kind: OperandSchema["kind"],
+  period: number,
+  entryValue: number,
+  exitValue: number,
+  entryComparison: Comparison = "BELOW",
+  exitComparison: Comparison = "ABOVE",
+): Rules {
+  return {
+    entry: [
+      {
+        left: operand(kind, period),
+        comparison: entryComparison,
+        right: operand("CONSTANT", null, entryValue),
+      },
+    ],
+    entryMatch: "ALL",
+    exit: [
+      {
+        left: operand(kind, period),
+        comparison: exitComparison,
+        right: operand("CONSTANT", null, exitValue),
+      },
+    ],
+    exitMatch: "ANY",
+    stopLoss: null,
+    takeProfit: null,
+  };
+}
+
+function meanReversion(): Rules {
+  return {
+    entry: [
+      {
+        left: operand("PRICE"),
+        comparison: "BELOW",
+        right: operand("BOLLINGER_LOWER", 20, null, 2),
+      },
+    ],
+    entryMatch: "ALL",
+    exit: [{ left: operand("PRICE"), comparison: "ABOVE", right: operand("SMA", 20) }],
+    exitMatch: "ANY",
+    stopLoss: null,
+    takeProfit: null,
+  };
+}
 
 /** La bibliothèque de market-engine (ANA-04), avec les mêmes bornes que le serveur. */
 export const FAKE_TEMPLATES: StrategyTemplateResponse[] = [
@@ -14,6 +95,11 @@ export const FAKE_TEMPLATES: StrategyTemplateResponse[] = [
     description:
       "Acheter le premier jour, garder jusqu'au bout : la référence de toute comparaison.",
     parameters: [],
+    rules: HOLD_RULES,
+    rulesText: [
+      "Acheter le lendemain de la première séance, une seule fois.",
+      "Garder jusqu'à la fin de la période.",
+    ],
   },
   {
     id: "moving-average-crossover",
@@ -38,6 +124,11 @@ export const FAKE_TEMPLATES: StrategyTemplateResponse[] = [
         step: 1,
         unit: "séances",
       },
+    ],
+    rules: crossover(20, 50),
+    rulesText: [
+      "Acheter quand la moyenne mobile simple sur 20 séances est au-dessus de la moyenne mobile simple sur 50 séances.",
+      "Vendre quand la moyenne mobile simple sur 20 séances est au-dessous de la moyenne mobile simple sur 50 séances.",
     ],
   },
   {
@@ -73,6 +164,11 @@ export const FAKE_TEMPLATES: StrategyTemplateResponse[] = [
         unit: "points",
       },
     ],
+    rules: threshold("RSI", 14, 30, 70),
+    rulesText: [
+      "Acheter quand le RSI sur 14 séances est au-dessous de 30.",
+      "Vendre quand le RSI sur 14 séances est au-dessus de 70.",
+    ],
   },
   {
     id: "momentum",
@@ -88,6 +184,11 @@ export const FAKE_TEMPLATES: StrategyTemplateResponse[] = [
         step: 1,
         unit: "séances",
       },
+    ],
+    rules: threshold("MOMENTUM", 60, 0, 0, "ABOVE", "BELOW"),
+    rulesText: [
+      "Acheter quand la variation sur 60 séances est au-dessus de 0 %.",
+      "Vendre quand la variation sur 60 séances est au-dessous de 0 %.",
     ],
   },
   {
@@ -113,6 +214,11 @@ export const FAKE_TEMPLATES: StrategyTemplateResponse[] = [
         step: 0.5,
         unit: "écarts-types",
       },
+    ],
+    rules: meanReversion(),
+    rulesText: [
+      "Acheter quand le cours de clôture est au-dessous de la bande basse de Bollinger (20 séances, 2 écarts-types).",
+      "Vendre quand le cours de clôture est au-dessus de la moyenne mobile simple sur 20 séances.",
     ],
   },
 ];
@@ -152,6 +258,16 @@ function fakeStrategy(
     name,
     templateId,
     parameters: {},
+    rules: templateId === "buy-and-hold" ? HOLD_RULES : crossover(20, 50),
+    rulesText:
+      templateId === "buy-and-hold"
+        ? [
+            "Acheter le lendemain de la première séance, une seule fois.",
+            "Garder jusqu'à la fin de la période.",
+          ]
+        : [
+            "Acheter quand la moyenne mobile simple sur 20 séances est au-dessus de la moyenne mobile simple sur 50 séances.",
+          ],
     metrics: {
       finalValue: values.at(-1) ?? "0",
       totalReturn,
