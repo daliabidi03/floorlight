@@ -28,8 +28,25 @@
 
 ### Table `jobs` (identique dans `market`, `ai`, `risklab`)
 
+Définie une fois dans [`libs/jobs`](../libs/jobs/README.md), créée par la migration de chaque service (market-engine : 0029, Phase 5). ADR-002 D8, ADR-021 D6.
+
 | Colonne | Type | Rôle |
 |---|---|---|
+| `id` | uuid PK | identifiant renvoyé par `202 Accepted` |
+| `owner_id` | uuid | réf. externe `core.users` ; seul ce propriétaire lit le job |
+| `kind` | text | type de calcul : `backtest` (Phase 5), puis entraînements, stress tests, provisionnement |
+| `status` | text | `QUEUED`, `RUNNING`, `SUCCEEDED`, `FAILED`, `CANCELLED` |
+| `progress` | smallint | 0 à 100 |
+| `message` | text | étape en cours, en français |
+| `parameters` | jsonb | paramètres vérifiés de la demande |
+| `result_id` | uuid | résultat enregistré (ex. `market.backtests.id`), une fois réussi |
+| `error` | text | explication si échec (prévu) ou message neutre (inattendu, détail dans les journaux) |
+| `is_cancel_requested` | boolean | annulation demandée pendant le calcul |
+| `created_at` · `started_at` · `heartbeat_at` · `finished_at` | timestamptz | `heartbeat_at` : un job en cours silencieux 2 minutes passe « interrompu » |
+
+Index partiels sur les jobs en attente (`created_at`) et en cours (`heartbeat_at`), et par propriétaire. Écart avec le plan de la Phase 0 : pas de `correlation_id` ; les journaux du worker portent l'identifiant du job (`jobId`), qui relie la demande et le calcul.
+
+---|---|---|
 | `id` | uuid PK | identifiant renvoyé par `202 Accepted` |
 | `type` | text | `BACKTEST`, `MODEL_TRAINING`, `AGENT_TRAINING`, `STRESS_TEST`, `RESERVING`… |
 | `owner_id` | uuid | réf. externe `core.users` |
@@ -537,9 +554,8 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `economic_events` | calendrier économique officiel : publications et décisions à venir de 6 calendriers (BEA, Eurostat, BNS, FOMC, BCE, INS), zone, catégorie, titre d'origine, jour, heure quand la source la publie, date provisoire ; relu chaque jour par `official-data`, chaque relevé remplace le calendrier de sa source (migration 0023, ADR-014 D6) | UI-06 |
 | `link_checks` | dernière vérification de chaque lien officiel des instruments (`official_links.py`) : atteint, site qui refuse les robots, mort, injoignable, avec le code HTTP et l'heure ; refaite chaque semaine par `official-data` (migration 0024, ADR-014 D7) | règle d'or 6 |
 | `official_reports` | dernier chiffre de chaque période d'un rapport officiel, avec celui de la période d'avant et l'heure du relevé : stocks commerciaux de brut des États-Unis (EIA, chaque semaine ; migration 0022, ADR-014 D5) | ANA-02 |
-| `strategies` | stratégies de la bibliothèque et stratégies sans code | ANA-04 |
-| `backtests` · `backtest_trades` · `backtest_equity_points` | résultats de backtest | ANA-03, ANA-05, UI-09 |
-| `jobs` | voir §1 | |
+| `backtests` | un backtest par ligne (migration 0029, ADR-021 D7) : instrument, devise, période, capital, sources, historique synthétique ou non, versions du modèle et des paramètres d'exécution ; ses stratégies (règles, paramètres, mesures, courbe de valeur, exécutions) en JSON, écrites et lues d'un bloc. Écart avec le plan de la Phase 0 : ni table `strategies` (les stratégies de la bibliothèque sont dans le code, les règles de chaque stratégie testée dans son backtest), ni tables de points et d'exécutions (lues toujours ensemble, jamais à part) | ANA-03, ANA-04, ANA-05, UI-09 |
+| `jobs` | file des calculs longs, voir §1 (migration 0029) | NFR-01 |
 
 ```mermaid
 erDiagram
@@ -558,11 +574,8 @@ erDiagram
     data_sources ||--o{ official_curves : "publie"
     data_sources ||--o{ official_reports : "publie"
     data_sources ||--o{ economic_events : "annonce"
-    strategies ||--o{ backtests : "testée par"
     jobs ||--o| backtests : "produit"
-    backtests ||--o{ backtest_trades : "contient"
-    backtests ||--o{ backtest_equity_points : "trace"
-    execution_parameters ||--o{ backtests : "appliqués à"
+    instruments ||--o{ backtests : "testé sur"
 
     markets {
         text code PK "30 places (21 d'origine, 9 de l'étape D : LSE, BORSA_ITALIANA, BME…) : NYSE, NASDAQ, XETRA, TSE, HKEX, BVMT, CME_GLOBEX, FOREX, BONDS_TND…"
@@ -810,46 +823,30 @@ erDiagram
         numeric value "taux décimal, 8 décimales, jamais NaN"
         text source FK "data_sources.code : BIS_STATISTICS, OECD_DATA, ECB_DATA"
     }
-    strategies {
-        uuid id PK
-        uuid owner_id "réf. externe core.users"
-        text name
-        text kind "LIBRARY ou CUSTOM"
-        jsonb rules "conditions d'entrée et de sortie"
-        jsonb parameters
-    }
     backtests {
         uuid id PK
-        uuid job_id FK
-        uuid owner_id
-        uuid strategy_id FK
-        uuid execution_parameters_id FK
-        date start_date
-        date end_date
+        uuid owner_id "réf. externe core.users"
+        uuid job_id FK "unique"
+        text name
+        text symbol FK
+        text currency "devise de cotation"
+        date first_day
+        date last_day
         numeric initial_capital
-        jsonb metrics "rendement, volatilité, Sharpe, max drawdown, transactions, frais"
-    }
-    backtest_trades {
-        uuid id PK
-        uuid backtest_id FK
-        text symbol
-        text side
-        numeric quantity
-        numeric price
-        numeric fee
-        timestamptz executed_at
-    }
-    backtest_equity_points {
-        uuid backtest_id PK, FK
-        timestamptz ts PK
-        numeric equity
+        text_array sources "codes data_sources"
+        boolean is_synthetic
+        text execution_model_version
+        int execution_parameters_version
+        jsonb strategies "règles, mesures, courbe de valeur, exécutions"
+        timestamptz created_at
     }
     jobs {
         uuid id PK
-        text type
         uuid owner_id
+        text kind
         text status
-        int progress
+        smallint progress
+        uuid result_id
     }
 ```
 
@@ -1019,10 +1016,11 @@ erDiagram
     }
     jobs {
         uuid id PK
-        text type
         uuid owner_id
+        text kind
         text status
-        int progress
+        smallint progress
+        uuid result_id
     }
 ```
 
@@ -1190,10 +1188,11 @@ erDiagram
     }
     jobs {
         uuid id PK
-        text type
         uuid owner_id
+        text kind
         text status
-        int progress
+        smallint progress
+        uuid result_id
     }
 ```
 
@@ -1307,10 +1306,11 @@ erDiagram
     }
     jobs {
         uuid id PK
-        text type
         uuid owner_id
+        text kind
         text status
-        int progress
+        smallint progress
+        uuid result_id
     }
 ```
 
@@ -1322,7 +1322,7 @@ erDiagram
 |---|---|---|
 | `core.positions.instrument_symbol`, `core.orders.instrument_symbol` | `market.instruments.symbol` | `core-api` garde les instruments en cache, rechargés depuis `market-engine` |
 | `core.scenario_sessions.scenario_code` | `market.market_scenarios.code` | |
-| `market.strategies.owner_id`, `*.jobs.owner_id`, `ai.agents.owner_id` | `core.users.id` | UUID seul, aucune donnée personnelle copiée |
+| `market.backtests.owner_id`, `*.jobs.owner_id`, `ai.agents.owner_id` | `core.users.id` | UUID seul, aucune donnée personnelle copiée |
 | `ai.recommendations.portfolio_id` | `core.portfolios.id` | l'application d'une recommandation passe par `POST /api/v1/orders` (feu de risque compris) |
 | `ai.sentiment_scores.article_id` | `market.news_articles.id` | |
-| `market.backtests.execution_parameters_id`, `ai.agent_runs.execution_parameters_version` | `market.execution_parameters` | garantit le « même modèle d'exécution » |
+| `market.backtests.execution_parameters_version`, `ai.agent_runs.execution_parameters_version` | `market.execution_parameters` | garantit le « même modèle d'exécution » |

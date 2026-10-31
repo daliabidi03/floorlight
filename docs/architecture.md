@@ -71,7 +71,7 @@ flowchart TB
         web["web<br/>[React + TypeScript, servi par Nginx]<br/>Interface, graphiques, WebSocket"]:::container
         gateway["gateway<br/>[Spring Cloud Gateway]<br/>Routage, JWT, rate limiting, CORS, correlation-id"]:::container
         core["core-api<br/>[Java · Spring Boot · Spring Modulith]<br/>Identité, ordres, portefeuilles, risque,<br/>formation, concours, admin, audit, WebSocket"]:::container
-        market["market-engine<br/>[Python · FastAPI + workers]<br/>Prix 3 modes (worker market-feed), historique,<br/>indicateurs, fondamentaux, modèle d'exécution, backtesting,<br/>actualités (worker news-feed, toutes les 15 min),<br/>courbes de taux et indicateurs officiels (worker official-data, toutes les heures)"]:::container
+        market["market-engine<br/>[Python · FastAPI + workers]<br/>Prix 3 modes (worker market-feed), historique,<br/>indicateurs, fondamentaux, modèle d'exécution,<br/>backtesting (worker market-jobs, Phase 5),<br/>actualités (worker news-feed, toutes les 15 min),<br/>courbes de taux et indicateurs officiels (worker official-data, toutes les heures)"]:::container
         ai["ai-service<br/>[Python · FastAPI + worker]<br/>Prédiction, recommandations, anomalies,<br/>sentiment, agent RL, XAI"]:::container
         risklab["risk-lab<br/>[Python · FastAPI + worker]<br/>Stress testing bancaire, actuariat, XAI"]:::container
         postgres[("PostgreSQL<br/>[schémas core, market, ai, risklab]")]:::store
@@ -367,8 +367,10 @@ sequenceDiagram
     Note over W,C: Sans WebSocket, le web interroge GET /api/v1/risk-lab/jobs/ID toutes les 2 secondes
 ```
 
+- **Construit en Phase 5 pour les backtests** (ADR-021 D6) : paquet `libs/jobs` (table, worker, publication), worker `market-jobs` (même image que market-engine, conteneur à part), module `jobs` de core-api (abonnement Redis `jobs.events`, envoi sur `/user/queue/jobs`), composant `JobProgress` de l'interface. Le schéma ci-dessus vaut pour le stress test de la Phase 8, avec le même paquet. Routes de market-engine : `POST /api/v1/market/backtests` (202 et en-tête `Location`), `GET /api/v1/market/jobs/{jobId}`, `POST /api/v1/market/jobs/{jobId}/cancel`, `GET /api/v1/market/backtests/{backtestId}`.
 - Statuts d'un job : `QUEUED` → `RUNNING` → `SUCCEEDED` | `FAILED` | `CANCELLED`.
 - Un job sans battement de cœur depuis 2 minutes passe en `FAILED` (« interrompu ») et peut être relancé.
+- Annulation : immédiate pour un job en attente, au point d'avancement suivant pour un job en cours (`is_cancel_requested`).
 - Chaque résultat est rouvrable et exportable depuis « Mes analyses » (UI-09).
 
 ### Jeux de données d'entraînement (étape 4, ADR-020)

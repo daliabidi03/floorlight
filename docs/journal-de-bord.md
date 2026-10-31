@@ -5,6 +5,44 @@
 
 ---
 
+## 31/10/2026 — Phase 5, tranche 5a : moteur de backtesting, calculs longs, écran Stratégies (ADR-021)
+
+### Fait
+
+- **Moteur de backtesting** (market-engine, domaine pur) : décision à la clôture, exécution à l'ouverture suivante par le modèle d'exécution unique, avec les paramètres du trading manuel et leur version enregistrée (ANA-03).
+  - Garde `PastSeries` : une lecture du futur lève `LookAheadError`.
+  - **Test obligatoire** : aucune décision ne change quand les cours qui la suivent changent, pour chaque stratégie (hypothesis) ; un indicateur qui lit le futur fait échouer ce contrôle ; chaque indicateur est causal.
+  - **Backtest vérifié à la main** : achat-conservation sur 4 séances, chaque montant calculé (F-STR-03).
+- **Bibliothèque** (ANA-04, en partie) : achat-conservation, croisement de moyennes mobiles, RSI, momentum (F-STR-01), retour à la moyenne ; paramètres modifiables et bornés, vérifiés par le serveur.
+- **Comparaison** (ANA-05) : jusqu'à 6 stratégies ; courbes superposées qui se dessinent ; mesures côte à côte (rendement, rendement annualisé F-STR-02, volatilité, Sharpe, drawdown maximal, transactions, frais, fourchette et impact), meilleure valeur marquée ; « À retenir » face à l'achat-conservation ; export CSV.
+- **Calculs longs** (NFR-01) : paquet `libs/jobs` (table `jobs`, worker `FOR UPDATE SKIP LOCKED`, battement de cœur, annulation, interrompu après 2 min), conteneur `market-jobs`, module `jobs` de core-api qui relaie la progression sur `/user/queue/jobs`, barre `JobProgress` animée.
+- Sur la plateforme réelle, à travers le gateway : 5 stratégies sur 5 ans de Coca-Cola (1 257 séances, historique Yahoo Finance) calculées en 1,2 s ; refus expliqué d'une période hors de l'historique (422).
+- Glossaire (V36) : 8 termes ; formules F-STR-01 à F-STR-03 ; ADR-021.
+
+### Problèmes trouvés et corrigés
+
+- **Tableau des mesures écrasé** (10 colonnes, noms sur 4 lignes) : transposé, une ligne par mesure et une colonne par stratégie.
+- **Graphique écrasé sur téléphone** par les noms au bout des courbes : ils ne s'affichent qu'à partir de 560 px de large ; la légende les donne toujours.
+- **Migration V36 modifiée pendant la construction des images** (un commentaire) : Flyway contrôle la somme de chaque migration, commentaires compris. Le démarrage a été arrêté avant que core-api l'applique, puis relancé.
+- **Préfixe des fiches** : « F-BKT » dans mon premier jet, aligné sur « F-STR », prévu par `formules.md`.
+
+### Décisions prises seul (ADR-021)
+
+- Sharpe avec un taux sans risque nul (le taux du jour serait une donnée du futur pour la période testée).
+- Au plus 6 stratégies par comparaison (docs/02 §3 : 6 séries par graphique).
+- Hypothèses du moteur dites à l'écran : position longue, tout le capital investi en lots entiers, protections jugées à la clôture.
+- Résultats en JSON par backtest, sans les tables séparées prévues en Phase 0 (écart noté dans `modele-de-donnees.md`).
+
+### À décider par l'utilisateur
+
+- **Pas sombres des couleurs de graphiques** (toujours ouvert depuis E3) : les courbes de la comparaison utilisent la palette de docs/02 ; en thème sombre, trois couleurs sortent de la bande de luminosité du validateur. Les tirets et la légende font qu'aucune courbe ne se lit à la couleur seule.
+
+### Prochaine étape
+
+Tranche 5b : constructeur de stratégie sans code.
+
+---
+
 ## 31/10/2026 — Étape 5 : EXT-10, EXT-12, EXT-13 au cahier des charges
 
 ### Fait

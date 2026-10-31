@@ -116,6 +116,9 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-RSK-12 | Score de diversification : positions, classes d'actifs, corrélations | RSK-03 | `market-engine domain/diversification.py` ; conseils `core-api risk/domain/DiversificationAdvice.java` | `test_diversification.py`, `DiversificationAdviceTest`, `test_risk_integration.py` | ✅ |
 | F-RSK-13 | VaR paramétrique d'une position et feu de risque de la démonstration publique | RSK-01, RSK-02 | `core-api risk/domain/RiskPreview.java` (feu : F-RSK-11) | `RiskPreviewTest`, `RiskPreviewApiIntegrationTest` | ✅ |
 | F-ADM-01 | Performance d'un client, tous portefeuilles en dollars | ADM-09 | `core-api admin/domain/ClientPerformance.java#of`, `ClientPortfolio#returnRatio` | `ClientPerformanceTest`, `ClientPerformanceApiIntegrationTest` | ✅ |
+| F-STR-01 | Momentum | ANA-04 | `backtest/rules.py::momentum` | `test_rules.py`, `test_look_ahead.py` | ✅ |
+| F-STR-02 | Rendement annualisé composé | ANA-05 | `backtest/metrics.py::annualized_return` | `test_hand_calculated.py` | ✅ |
+| F-STR-03 | Backtest journalier sans biais d'anticipation | ANA-03, ANA-04, ANA-05 | `backtest/engine.py::run_strategy`, `past.py::PastSeries` | `test_hand_calculated.py`, `test_look_ahead.py`, `test_backtests_integration.py` | ✅ |
 
 ---
 
@@ -930,7 +933,58 @@ Indicateurs d'un portefeuille tel qu'il est aujourd'hui, calculés par market-en
 
 ## Stratégies et backtesting (F-STR)
 
-*Prévu en Phase 5 : métriques de backtest, règles des stratégies de la bibliothèque.*
+Les mesures d'un backtest réutilisent celles du risque d'un portefeuille, appliquées à la courbe de valeur de la stratégie : rendements simples et volatilité annualisée (F-RSK-01), Sharpe (F-RSK-05, avec un taux sans risque **nul**, ADR-021 D4) et drawdown maximal (F-RSK-06). Les exécutions passent par le modèle unique du trading manuel (F-TRD-04 à F-TRD-07). Les indicateurs des règles sont ceux de l'analyse technique (F-ANA-01, F-ANA-02, F-ANA-04), plus le momentum (F-STR-01).
+
+### F-STR-01 — Momentum
+
+- **Exigences :** ANA-04.
+- **Définition :** variation du cours de clôture $C$ sur $n$ séances, en fraction :
+
+  $$ M_n(t) = \frac{C(t)}{C(t-n)} - 1 $$
+
+  Non défini tant que $t < n$ (aucune valeur inventée).
+- **Hypothèses et limites :** cours non ajustés des dividendes (comme l'historique, ADR-007 D9) ; une stratégie de momentum est investie tant que $M_n(t) > 0$.
+- **Source :** Jegadeesh et Titman (1993), *Returns to Buying Winners and Selling Losers*, Journal of Finance.
+- **Exemple calculé à la main :** clôtures 10, 11, 12, 9 et $n = 2$ : $M_2(2) = 12/10 - 1 = $ **+20 %** ; $M_2(3) = 9/11 - 1 = $ **−18,18 %**.
+- **Implémentation :** `market-engine app/domain/backtest/rules.py::momentum`
+- **Test :** `test_rules.py::test_momentum_is_the_change_over_the_period` ; causalité : `test_look_ahead.py::test_every_indicator_is_causal`
+
+### F-STR-02 — Rendement annualisé composé
+
+- **Exigences :** ANA-05.
+- **Définition :** pour un rendement $R$ sur $n$ séances (`simpleReturn` de la courbe de valeur) :
+
+  $$ R_{\text{an}} = (1 + R)^{252/n} - 1 $$
+
+  Aucun si $n = 0$ ou si la valeur finale est nulle ($R = -1$).
+- **Hypothèses et limites :** 252 séances par an (`TRADING_DAYS_PER_YEAR`) ; sur une période courte, l'annualisation amplifie fortement le rendement : il est toujours montré à côté du rendement de la période.
+- **Source :** CFA Institute, *GIPS* (2020), rendement annualisé géométrique.
+- **Exemple calculé à la main :** +21 % en 126 séances (une demi-année) : $1{,}21^{2} - 1 = $ **+46,41 %** par an ; −19 % en 504 séances (deux ans) : $0{,}81^{1/2} - 1 = $ **−10 %** par an.
+- **Implémentation :** `market-engine app/domain/backtest/metrics.py::annualized_return`
+- **Test :** `test_hand_calculated.py::test_annualized_return_compounds_over_252_sessions`
+
+### F-STR-03 — Backtest journalier sans biais d'anticipation
+
+- **Exigences :** ANA-03, ANA-04, ANA-05.
+- **Définition :** pour chaque séance $t$ de la période :
+  1. l'ordre décidé la veille s'exécute à l'**ouverture** $O(t)$, par `simulate_execution` (fourchette F-TRD-04, impact F-TRD-05, frais F-TRD-06, quantité exécutable F-TRD-07), comme un ordre au marché du trading manuel ;
+  2. à la **clôture**, la stratégie décide avec les seules valeurs connues jusqu'à $t$ ;
+  3. la valeur du portefeuille est $V(t) = L(t) + q(t)\,C(t)$ (liquidités et titres au cours de clôture).
+
+  À l'achat, la quantité est le plus grand nombre de lots payables au prix acheteur, frais compris :
+
+  $$ q = \left\lfloor \frac{L}{O\,(1 + s/2)\,(1 + f)\;\ell} \right\rfloor \ell $$
+
+  ($s$ fourchette et $f$ frais en fraction, $\ell$ quotité), réduite lot par lot si l'impact rend l'achat plus cher que $L$. Stop-loss et take-profit se jugent à la clôture sur le prix moyen d'entrée $P$ : vente le lendemain si $C(t) \le P(1 - \text{SL})$ ou $C(t) \ge P(1 + \text{TP})$.
+- **Hypothèses et limites :** position longue seulement ; un achat limité par le volume quotidien n'est pas complété ensuite ; la dernière séance ne décide plus rien (position restante valorisée au dernier cours) ; les frais de garde, dividendes et intérêts sur les liquidités ne sont pas comptés.
+- **Source :** Bailey, Borwein, López de Prado et Zhu (2014), *Pseudo-Mathematics and Financial Charlatanism: The Effects of Backtest Overfitting*, Notices of the AMS ; López de Prado (2018), *Advances in Financial Machine Learning*, ch. 11-12 (biais d'anticipation).
+- **Exemple calculé à la main :** achat-conservation, 10 000 au départ, fourchette 20 pb, frais 10 pb, sans impact ; séances (ouverture, clôture) : (100, 100), (100, 110), (110, 99), (99, 121).
+  - Séance 1 : décision d'acheter, rien n'est exécuté ; $V = $ **10 000**.
+  - Séance 2 : prix acheteur $100 \times 1{,}001 = 100{,}10$ ; $q = \lfloor 10\,000 / (100{,}10 \times 1{,}001) \rfloor = 99$ ; montant 9 909,90, frais 9,9099 ; $L = 80{,}1901$ ; $V = 80{,}1901 + 99 \times 110 = $ **10 970,1901**.
+  - Séance 3 : $V = 80{,}1901 + 99 \times 99 = $ **9 881,1901** ; séance 4 : $V = 80{,}1901 + 99 \times 121 = $ **12 059,1901**.
+  - Rendement **+20,591901 %** ; drawdown maximal $1\,089 / 10\,970{,}1901 = $ **9,93 %** ; 1 transaction, frais **9,9099**, fourchette **9,90**.
+- **Implémentation :** `market-engine app/domain/backtest/engine.py::run_strategy`, garde `past.py::PastSeries`
+- **Test :** `test_hand_calculated.py` (exemple ci-dessus, décision à la clôture exécutée à l'ouverture suivante, stop-loss, achat limité par le volume) ; `test_look_ahead.py` (aucune décision ne change quand les cours qui la suivent changent, pour chaque stratégie de la bibliothèque ; un indicateur qui lit le futur fait échouer ce contrôle ; une lecture du lendemain lève `LookAheadError`) ; `test_backtests_integration.py` (sur une vraie base : valeur finale = liquidités + quantité × dernier cours)
 
 ## Options (F-OPT)
 

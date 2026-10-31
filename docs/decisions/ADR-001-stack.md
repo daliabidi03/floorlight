@@ -112,6 +112,8 @@ Dans `apps/web` : **`@stomp/stompjs` 7.5.0**, le client STOMP du navigateur.
 
 Ajoutées le 31/10/2026 (étape 4, jeux de données de l'IA, ADR-020), dans le paquet du dépôt `libs/datasets` (`floorlight-datasets` 0.1.0, lancé sur le poste par `task data:ml`) : **pandas 3.1.0** (version déjà retenue plus haut), **pyarrow 26.0.0** (Apache-2.0 ; version du 09/10/2026 ; lecture et écriture des tables Parquet), **httpx2 2.16.0** (téléchargements) ; pour mypy, **pandas-stubs 3.0.5.260914** (BSD-3 ; la 3.1.0.261029 a deux jours). Outils de qualité alignés sur les autres paquets : mypy 2.4.0, pytest 9.1.1, Ruff 0.17.2.
 
+Ajoutée le 31/10/2026 (Phase 5, ADR-021) : le paquet du dépôt **`floorlight-jobs`** (`libs/jobs`, 0.1.0) : file des calculs longs en base et worker (ADR-002 D8), avec les dépendances déjà retenues (SQLAlchemy 2.1.6, redis-py 8.1.0 ; Testcontainers 4.15.0 pour ses tests). Utilisé par market-engine (worker `market-jobs`), puis par ai-service et risk-lab.
+
 ### Frontend (`apps/web`)
 
 | Domaine | Paquets |
