@@ -1,6 +1,6 @@
 # ADR-017 — Clients de démonstration rejoués aux prix réels (étape E)
 
-- **Statut :** accepté le 30/10/2026 (demande de l'utilisateur, nouvelle feuille de route, étape E ; choix techniques en autonomie). Le point D6, retirer plutôt qu'effacer, est soumis à l'utilisateur.
+- **Statut :** accepté le 30/10/2026 (demande de l'utilisateur, nouvelle feuille de route, étape E ; choix techniques en autonomie). Le point D6, retirer plutôt qu'effacer, a été **validé par l'utilisateur le 31/10/2026**.
 - **Exigences :** CTX-01, ADM-09, ADM-11, TRD-01, TRD-02, RSK-03, RSK-04, SEC-04, règle d'or 6.
 - **Documents liés :**
   - [ADR-002](ADR-002-architecture.md) D7 : modèle d'exécution unique ;
@@ -93,7 +93,9 @@ Ce n'est pas fait. Retirer les clients actifs (`task seed:demo:reset`, et au dé
 
 Leur historique reste, étiqueté « Démonstration » et rangé dans sa cohorte. Un nouveau rejeu crée une cohorte neuve (`demo-c2-…`).
 
-**Option écartée, soumise à l'utilisateur** : une exception aux déclencheurs pour les seules lignes de démonstration, activée par un réglage de transaction. Elle permettrait d'effacer vraiment, au prix d'une porte dans un contrôle d'intégrité.
+**Décision de l'utilisateur (31/10/2026)** : la réinitialisation par désactivation est validée ; aucune exception aux déclencheurs n'est ajoutée.
+
+**Option écartée** : une exception aux déclencheurs pour les seules lignes de démonstration, activée par un réglage de transaction. Elle permettrait d'effacer vraiment, au prix d'une porte dans un contrôle d'intégrité.
 
 ## D7 — Journal d'audit daté du passé rejoué
 

@@ -8,6 +8,8 @@ import static tn.esprit.floorlight.risk.application.RiskInputs.ratio;
 import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collections;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -42,6 +44,8 @@ import tn.esprit.floorlight.risk.domain.RiskAlerts;
 import tn.esprit.floorlight.risk.domain.RiskCalculator;
 import tn.esprit.floorlight.risk.domain.RiskCalculator.RiskCalculatorUnavailable;
 import tn.esprit.floorlight.risk.domain.RiskNotifier;
+import tn.esprit.floorlight.risk.domain.RiskQuery;
+import tn.esprit.floorlight.risk.domain.RiskReport;
 import tn.esprit.floorlight.shared.BusinessException;
 import tn.esprit.floorlight.shared.BusinessException.Kind;
 
@@ -51,7 +55,8 @@ import tn.esprit.floorlight.shared.BusinessException.Kind;
  * (l'évolution du marché peut faire dépasser une limite sans aucun ordre). Tous les contrôles passent
  * par le fil des mesures de risque, un seul : deux contrôles d'un même portefeuille ne se croisent
  * jamais. La veille avance par lots et rend la main entre deux lots : un contrôle demandé par un
- * client (changement de limites, réinitialisation) attend au plus un lot, pas toute la veille.
+ * client (changement de limites, réinitialisation) attend au plus un lot, pas toute la veille. Chaque
+ * lot ne demande qu'un calcul à market-engine, pour tous ses portefeuilles.
  */
 @Service
 public class RiskAlertService implements MarketRiskWatch {
@@ -110,7 +115,10 @@ public class RiskAlertService implements MarketRiskWatch {
      */
     @Override
     public void sweep() {
-        sweepTargets().forEach(this::checkUnlessPending);
+        List<Map.Entry<UUID, UUID>> targets = sweepTargets();
+        for (int from = 0; from < targets.size(); from += sweepBatchSize) {
+            checkMarketMoves(targets.subList(from, Math.min(from + sweepBatchSize, targets.size())));
+        }
     }
 
     /** Un lot de la veille, puis le lot suivant remis en fin de file, derrière les contrôles demandés. */
@@ -118,7 +126,7 @@ public class RiskAlertService implements MarketRiskWatch {
         boolean isLastBatch = true;
         try {
             int until = Math.min(from + sweepBatchSize, targets.size());
-            targets.subList(from, until).forEach(this::checkUnlessPending);
+            checkMarketMoves(targets.subList(from, until));
             if (until < targets.size()) {
                 isLastBatch = false;
                 submitSweepBatch(() -> sweepFrom(targets, until));
@@ -151,12 +159,37 @@ public class RiskAlertService implements MarketRiskWatch {
         return List.copyOf(owners.entrySet());
     }
 
-    /** Un contrôle déjà en file (exécution, changement de limites) jugera ce portefeuille. */
-    private void checkUnlessPending(Map.Entry<UUID, UUID> owned) {
-        if (!pendingChecks.isPending(owned.getKey())) {
-            check(owned.getKey(), owned.getValue(), AlertCause.MARKET_MOVE);
+    /**
+     * Un lot de la veille aux cours du moment : la VaR de tous ses portefeuilles en un seul appel à
+     * market-engine, qui lit leurs historiques ensemble (moins de charge, même résultat). Un portefeuille
+     * dont un contrôle est déjà en file (exécution, changement de limites) est laissé à ce contrôle,
+     * qui ouvrira l'alerte avec sa vraie cause.
+     */
+    private void checkMarketMoves(List<Map.Entry<UUID, UUID>> batch) {
+        List<Watched> watched = batch.stream()
+                .filter(owned -> !pendingChecks.isPending(owned.getKey()))
+                .flatMap(owned -> portfolios
+                        .holdings(owned.getKey(), owned.getValue())
+                        .map(holdings -> new Watched(owned.getKey(), owned.getValue(), compositionOf(holdings)))
+                        .stream())
+                .toList();
+        List<Optional<BigDecimal>> varRatios =
+                measuredVars(watched.stream().map(Watched::composition).toList());
+        for (int index = 0; index < watched.size(); index++) {
+            Watched portfolio = watched.get(index);
+            if (!pendingChecks.isPending(portfolio.portfolioId())) {
+                reconcile(
+                        portfolio.portfolioId(),
+                        portfolio.ownerId(),
+                        portfolio.composition(),
+                        varRatios.get(index),
+                        limits.effectiveRules(portfolio.portfolioId()),
+                        AlertCause.MARKET_MOVE);
+            }
         }
     }
+
+    private record Watched(UUID portfolioId, UUID ownerId, Composition composition) {}
 
     @TransactionalEventListener(phase = TransactionPhase.BEFORE_COMMIT)
     void markLimitCheckPending(RiskLimitsReplaced replaced) {
@@ -251,10 +284,38 @@ public class RiskAlertService implements MarketRiskWatch {
             return Optional.of(BigDecimal.ZERO);
         }
         try {
-            return historicalLoss(calculator.report(queryOf(composition))).map(loss -> ratio(loss.valueAtRiskRatio()));
+            return varRatioOf(calculator.report(queryOf(composition)));
         } catch (RiskCalculatorUnavailable unavailable) {
             return Optional.empty();
         }
+    }
+
+    /** Les VaR d'un lot, dans son ordre : nulles sans position, vides si market-engine ne répond pas. */
+    private List<Optional<BigDecimal>> measuredVars(List<Composition> compositions) {
+        List<RiskQuery> invested = compositions.stream()
+                .filter(composition -> !composition.holdings().isEmpty())
+                .map(RiskInputs::queryOf)
+                .toList();
+        Iterator<RiskReport> reports;
+        try {
+            reports = invested.isEmpty()
+                    ? Collections.emptyIterator()
+                    : calculator.reportAll(invested).iterator();
+        } catch (RiskCalculatorUnavailable unavailable) {
+            return compositions.stream()
+                    .map(composition -> composition.holdings().isEmpty()
+                            ? Optional.of(BigDecimal.ZERO)
+                            : Optional.<BigDecimal>empty())
+                    .toList();
+        }
+        return compositions.stream()
+                .map(composition ->
+                        composition.holdings().isEmpty() ? Optional.of(BigDecimal.ZERO) : varRatioOf(reports.next()))
+                .toList();
+    }
+
+    private static Optional<BigDecimal> varRatioOf(RiskReport report) {
+        return historicalLoss(report).map(loss -> ratio(loss.valueAtRiskRatio()));
     }
 
     private void reconcile(

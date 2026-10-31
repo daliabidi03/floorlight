@@ -73,7 +73,8 @@ public enum PlatformModule {
                     TOTP_RESET_BY_ADMIN,
                     AUDIT_VERIFIED,
                     DEMO_CLIENTS_GENERATED,
-                    DEMO_CLIENTS_REMOVED -> ADMINISTRATION;
+                    DEMO_CLIENTS_REMOVED,
+                    TECHNICAL_DATA_PURGED -> ADMINISTRATION;
         };
     }
 }

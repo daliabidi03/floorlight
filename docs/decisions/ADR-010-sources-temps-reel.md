@@ -78,6 +78,7 @@ Avant la mise en ligne (ADR-006, Phase 2B), dans cet ordre :
 2. **Devises sauf le dinar** : cours de référence quotidiens de la BCE (réutilisation libre avec citation, ADR-014), un par jour ouvré vers 16:00 heure de Francfort. Nouveau fournisseur `ECB_REFERENCE_RATES` derrière `MarketDataProvider`, datés comme les courbes : « cours de référence BCE du … ».
 3. **Dinar (USD/TND, EUR/TND) et indicateurs de la BCT** : écrire à la BCT (bct@bct.gov.tn) pour demander l'autorisation de réafficher ses cours, en citant ses termes. Sans réponse favorable, ces paires et le taux directeur tunisien deviennent simulés et étiquetés (le taux directeur est alors seulement cité, avec un lien).
 4. **Contrôle** : la CI vérifie qu'en configuration de production aucun instrument n'a `YAHOO_FINANCE` pour fournisseur (test à écrire avec la mise en ligne).
+5. **Apprentissage automatique** (décision du 31/10/2026, ADR-020 D6) : l'historique Yahoo sert à entraîner les modèles en local seulement ; chaque pipeline le lit par une interface de source de données, remplacée par une source officielle avant la mise en ligne.
 
 **Bandeau NFR-10.** Son texte « Prix réels issus de sources officielles et publiques » ne vaut que quand toutes les cotations viennent de sources officielles. Ce n'est pas le cas : Yahoo n'est pas une source officielle, et le BTA et le TUNINDEX sont simulés. Le bandeau garde donc « Prix réels de sources publiques, en direct ou différés selon la source ; instruments sans source réelle simulés et signalés » (règle d'or 6), jusqu'à l'exécution de ce plan.
 

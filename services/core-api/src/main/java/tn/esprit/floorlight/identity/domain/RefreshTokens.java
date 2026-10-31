@@ -21,4 +21,12 @@ public interface RefreshTokens {
     List<RefreshToken> findHoldingAnIssuedPairRotatedBefore(Instant limit);
 
     RefreshToken save(RefreshToken token);
+
+    /**
+     * Efface les jetons expirés avant {@code limit} (rétention, ADR-018 D7). Un jeton encore désigné
+     * comme successeur par un jeton gardé reste : la clé étrangère ne serait plus respectée.
+     *
+     * @return le nombre de jetons effacés
+     */
+    int deleteExpiredBefore(Instant limit);
 }

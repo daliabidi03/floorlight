@@ -178,6 +178,44 @@ class MarketEngineRiskCalculatorTest {
     }
 
     @Test
+    void severalPortfoliosAreAskedInOneCallAndReadInTheirOrder() throws IOException {
+        RiskQuery cashOnly = new RiskQuery("EUR", new BigDecimal("500.00"), List.of());
+
+        List<RiskReport> reports = calculatorAnswering(
+                        MarketEngineRiskCalculator.REPORTS_PATH,
+                        200,
+                        "{\"reports\": [" + COMPLETE + ", " + COMPLETE.replace("\"COMPLETE\"", "\"NO_POSITION\"")
+                                + "]}")
+                .reportAll(List.of(KO_AND_BOND, cashOnly));
+
+        assertThat(receivedBody.get())
+                .isEqualTo("{\"portfolios\":["
+                        + "{\"referenceCurrency\":\"USD\",\"cash\":\"1000.00\",\"holdings\":["
+                        + "{\"symbol\":\"KO\",\"quantity\":\"60\",\"value\":\"6000.00\"},"
+                        + "{\"symbol\":\"UST-2031\",\"quantity\":\"40\",\"value\":\"3940.00\"}]},"
+                        + "{\"referenceCurrency\":\"EUR\",\"cash\":\"500.00\",\"holdings\":[]}],"
+                        + "\"asOf\":null}");
+        assertThat(reports).extracting(RiskReport::status).containsExactly(RiskStatus.COMPLETE, RiskStatus.NO_POSITION);
+    }
+
+    @Test
+    void aBatchAnswerMissingAReportMakesTheCalculatorUnavailable() throws IOException {
+        MarketEngineRiskCalculator calculator =
+                calculatorAnswering(MarketEngineRiskCalculator.REPORTS_PATH, 200, "{\"reports\": [" + COMPLETE + "]}");
+
+        assertThatThrownBy(() -> calculator.reportAll(List.of(KO_AND_BOND, KO_AND_BOND)))
+                .isInstanceOf(RiskCalculatorUnavailable.class);
+    }
+
+    @Test
+    void anEmptyBatchAsksNothing() throws IOException {
+        assertThat(calculatorAnswering(MarketEngineRiskCalculator.REPORTS_PATH, 500, "{}")
+                        .reportAll(List.of()))
+                .isEmpty();
+        assertThat(receivedBody.get()).isNull();
+    }
+
+    @Test
     void aServerErrorMakesTheCalculatorUnavailable() throws IOException {
         MarketEngineRiskCalculator calculator = calculatorAnswering(503, "{}");
 

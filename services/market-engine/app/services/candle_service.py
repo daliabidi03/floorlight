@@ -1,7 +1,7 @@
 """Bougies d'un graphique (UI-07) : historique et direct assemblés selon le mode du moteur."""
 
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Protocol
 
@@ -38,6 +38,8 @@ class DailyCloses:
 
     closes: dict[str, dict[date, float]]
     sources: list[DataSource]
+    # Codes des sources de chaque symbole : un lot de portefeuilles ne cite que les siennes
+    source_codes: dict[str, set[str]] = field(default_factory=dict)
 
 
 class DatedCandle(Protocol):
@@ -129,6 +131,9 @@ class CandleService:
                 for symbol, items in kept.items()
             },
             sources=self.sources.find_all(item.source for items in kept.values() for item in items),
+            source_codes={
+                symbol: {item.source for item in items} for symbol, items in kept.items()
+            },
         )
 
 

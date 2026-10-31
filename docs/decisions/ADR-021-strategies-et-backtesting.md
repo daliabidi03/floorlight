@@ -87,7 +87,7 @@
   - les courbes se dessinent de gauche à droite (`ChartReveal`, système de mouvement de l'étape 2).
 - **Palette vérifiée au validateur** :
   - thème clair : tout passe ; avertissements « couleurs proches pour les daltoniens » (ΔE 7,6 entre `#CC79A7` et `#009E73`) et « contraste sous 3:1 » (`#56B4E9`, `#E69F00`). Ces deux avertissements imposent un second encodage : tirets, légende, noms au bout des courbes et tableau sont là ;
-  - thème sombre : trois couleurs sortent de la bande de luminosité, comme constaté en E3 (ADR-019 D7). La palette de docs/02, validée par l'utilisateur, est gardée ; les pas sombres proposés restent une décision de l'utilisateur.
+  - thème sombre : trois couleurs sortaient de la bande de luminosité, comme constaté en E3 (ADR-019 D7). Depuis le 31/10/2026, le thème sombre a ses pas sombres (décision de l'utilisateur, ADR-019 D7) : toutes les vérifications passent.
 - Glossaire central (EXT-08, V36) : backtest, biais d'anticipation, courbe de valeur, achat-conservation, croisement de moyennes mobiles, momentum, retour à la moyenne, rendement annualisé.
 
 ## D9 — Constructeur sans code (tranche 5b)

@@ -248,6 +248,33 @@ class RiskAlertIntegrationTest {
     }
 
     @Test
+    void theSweepOnlyAsksMarketEngineByBatches() {
+        // Cinq portefeuilles investis (et ceux des autres tests) ; lots de deux dans les tests
+        buyTenApples();
+        for (int index = 1; index <= 4; index++) {
+            String other = api.body(api.post(
+                            "/api/v1/portfolios",
+                            Map.of("name", "Lot " + index, "referenceCurrency", "USD", "initialCapital", "10000"),
+                            trader))
+                    .get("id")
+                    .asString();
+            buyApples(other, "1");
+        }
+        riskThread.runPending();
+        calculator.reset();
+
+        alertService.sweep();
+
+        // La base est partagée par les tests : d'autres portefeuilles investis sont aussi veillés
+        int measured = calculator.batchedPortfolios();
+        assertThat(measured).isGreaterThanOrEqualTo(5);
+        assertThat(calculator.singleCalls())
+                .as("aucun appel portefeuille par portefeuille")
+                .isZero();
+        assertThat(calculator.batchSizes()).allSatisfy(size -> assertThat(size).isBetween(1, 2));
+    }
+
+    @Test
     void aSweepBetweenALimitChangeAndItsCheckLeavesTheCauseToTheCheck() {
         buyTenApples();
         riskThread.runPending();

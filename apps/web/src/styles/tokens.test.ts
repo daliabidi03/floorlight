@@ -47,6 +47,7 @@ const TEXT_TOKENS = [
   "--info-text",
 ];
 const UI_TOKENS = ["--accent", "--gain", "--loss", "--warning", "--info"];
+const CHART_TOKENS = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6"];
 
 describe("tokens de docs/02 §3", () => {
   it("reprend exactement les valeurs du thème sombre", () => {
@@ -101,5 +102,25 @@ describe.each(Object.entries(variants))("contrastes WCAG AA — thème %s", (_na
   it("le texte des boutons principaux se lit sur l'accent (≥ 4,5:1)", () => {
     const ratio = contrastRatio(resolve(tokens, "--accent-contrast"), resolve(tokens, "--accent"));
     expect(ratio).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+  });
+});
+
+describe("séries de graphiques (ADR-019 D7)", () => {
+  it("gardent la palette Okabe-Ito d'origine en thème clair", () => {
+    expect(CHART_TOKENS.map((name) => resolve(light, name))).toEqual([
+      "#56b4e9",
+      "#e69f00",
+      "#009e73",
+      "#cc79a7",
+      "#0072b2",
+      "#d55e00",
+    ]);
+  });
+
+  it.each(CHART_TOKENS)("%s, pas sombre, se distingue des fonds sombres (≥ 3:1)", (chartToken) => {
+    for (const background of BACKGROUNDS) {
+      const ratio = contrastRatio(resolve(dark, chartToken), resolve(dark, background));
+      expect(ratio, `${chartToken} sur ${background}`).toBeGreaterThanOrEqual(AA_LARGE_TEXT_AND_UI);
+    }
   });
 });

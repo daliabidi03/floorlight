@@ -1,7 +1,7 @@
 # Matrice de traçabilité — Floorlight
 
 > Exigence → phase → service et module → écran / endpoint → tests → statut.
-> Source des exigences : [`docs/01-cahier-des-charges.md`](01-cahier-des-charges.md) (157 identifiants, tous repris ici ; NFR-11 à NFR-13 ajoutées le 27/10/2026, EXT-11 le 29/10/2026, EXT-10, EXT-12 et EXT-13 le 31/10/2026). Plan des phases : [`PROMPTS.md`](../PROMPTS.md).
+> Source des exigences : [`docs/01-cahier-des-charges.md`](01-cahier-des-charges.md) (160 identifiants, tous repris ici ; NFR-11 à NFR-13 ajoutées le 27/10/2026, EXT-11 le 29/10/2026, EXT-10, EXT-12 et EXT-13 le 31/10/2026, EXT-14 à EXT-16 le 31/10/2026). Plan des phases : [`PROMPTS.md`](../PROMPTS.md).
 > Toutes les exigences sont obligatoires, y compris celles que le sujet formule au conditionnel (décision du 26/10/2026).
 > Mise à jour à chaque fin d'étape (CLAUDE.md, règle d'or 9). Une ligne ne passe à ✅ qu'avec une preuve dans la colonne « Tests » (test automatisé, commande ou capture).
 
@@ -18,7 +18,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 |---|---|
 | ✅ fait et testé | 48 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 9 |
-| ⬜ à faire | 97 |
+| ⬜ à faire | 100 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -231,6 +231,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-11** | « La planète des marchés » : carte du monde animée en temps réel des places de cotation | étape 2 (avant P5) | market-engine (migration 0018, `public_places`) · gateway (route publique) · web `markets` | Accueil (`/`), tableau de bord (version compacte) · `GET /api/v1/market/public/places` (public, sans prix) · `GET /api/v1/market/markets` (ville, coordonnées, repère) · `/markets?place=` | ville et coordonnées (Natural Earth v5.1.2) et instrument repère de chaque place ; route publique sans prix (`test_catalogue_api.py` : contrat public, repère archivé non donné ; `test_route_protection.py` ; `GatewaySecurityTest` : seule cette route est ouverte) · nuit en temps réel (`solar-position.test.ts` : solstices, équinoxes, équation du temps) · regroupement par ville, gré à gré, flux, « À retenir » (`planet.test.ts`, `session-refresh.test.ts`) · écran (`MarketsPlanet.test.tsx` : visiteur sans prix, clavier, tableau, variation en direct, erreur, vide ; `MarketsPage.test.tsx` : filtre par place) · parcours `e2e/planet.spec.ts` (WCAG 2.2 AA en sombre et en clair, clavier, squelette à la taille de la carte, ni décalage ni tâche longue pendant les animations) · version compacte en tête du tableau de bord (tranche 2c : `DashboardPage.test.tsx` analyste, parcours réel `dashboard.spec.ts`) · étape B : chapitre 00 de la page d'accueil, la planète prend toute sa place au défilement (`ScrollZoom`) ; places ouvertes reprises dans le tableau « La salle, en ce moment » | ✅ |
 | **EXT-12** | Rapport hebdomadaire du portefeuille : PDF généré automatiquement, expliqué en langage simple, exportable | P11 | core-api `portfolio`, `risk` (job hebdomadaire) · web `my-analyses` | Mes analyses · Portefeuilles | — | ⬜ |
 | **EXT-13** | Visite guidée interactive de la plateforme, utilisable aussi comme démonstration pendant la soutenance | P11 · P12 | web | toute l'interface (visite guidée), compte de démonstration | — | ⬜ |
+| **EXT-14** | Détecteur de surapprentissage : essais de réglage comptés, test hors échantillon, ratio de Sharpe dégonflé | P11 | market-engine `backtest` · web `strategies` | Stratégies | — | ⬜ |
+| **EXT-15** | Éventail des chemins possibles : 200 historiques rééchantillonnés par blocs, centiles des résultats | P11 | market-engine `backtest` (job) · web `strategies`, `my-analyses` | Stratégies · Mes analyses | — | ⬜ |
+| **EXT-16** | Stratégie en marche réelle sur les cotations en direct, ordres automatiques expliqués, écart au backtest | P11 | core-api `trading` · market-engine `backtest` · web `strategies` | Stratégies · Portefeuilles | — | ⬜ |
 
 ### 13. Exigences non fonctionnelles (ajouts de l'équipe)
 

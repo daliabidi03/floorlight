@@ -319,11 +319,13 @@ sequenceDiagram
     S->>RK: chaque minute, une veille au plus dans la file
     RK->>P: portefeuilles avec une position ouverte ; composition aux cours du moment
     RK->>DB: portefeuilles avec une alerte ouverte
-    loop chaque portefeuille
-        RK->>ME: POST /internal/v1/risk/report : VaR historique 95 % à 1 jour
-        RK->>RK: limites dépassées : instrument, classe, devise, VaR
-        RK->>DB: ouvre, met à jour ou referme les alertes (une transaction)
-        RK--)W: STOMP /user/queue/risk ALERT : notification et carte relue
+    loop chaque lot de 10 portefeuilles (le lot suivant repasse en fin de file)
+        RK->>ME: POST /internal/v1/risk/reports : VaR historique 95 % à 1 jour de tout le lot, clôtures lues une fois
+        loop chaque portefeuille du lot
+            RK->>RK: limites dépassées : instrument, classe, devise, VaR
+            RK->>DB: ouvre, met à jour ou referme les alertes (une transaction)
+            RK--)W: STOMP /user/queue/risk ALERT : notification et carte relue
+        end
     end
 ```
 

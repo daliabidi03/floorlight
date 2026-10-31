@@ -40,6 +40,18 @@
 
   /* Grille de terminal (docs/02 §8) : un quadrillage à peine visible, en fond des en-têtes */
   --grid-line: color-mix(in oklab, var(--border) 55%, transparent);
+
+  /*
+   * Séries de graphiques, pas sombres de la palette Okabe-Ito (ADR-019 D7, décision du 31/10/2026) :
+   * mêmes teintes, luminosité ramenée dans la bande lisible sur fond encre (OKLCH 0,48 à 0,67),
+   * contraste ≥ 3:1 sur les trois fonds. 6 séries au maximum.
+   */
+  --chart-1: #3c9cd0;
+  --chart-2: #c18503;
+  --chart-3: #009e73;
+  --chart-4: #c976a4;
+  --chart-5: #0072b2;
+  --chart-6: #d55e00;
 }
 
 [data-theme="light"] {
@@ -69,17 +81,17 @@
   --planet-night: color-mix(in oklab, var(--text) 12%, transparent);
 
   --grid-line: color-mix(in oklab, var(--border) 70%, transparent);
-}
 
-:root {
-  /* Séries de graphiques : palette Okabe-Ito, 6 séries au maximum */
+  /* Séries de graphiques : palette Okabe-Ito d'origine (docs/02 §3), 6 séries au maximum */
   --chart-1: #56b4e9;
   --chart-2: #e69f00;
   --chart-3: #009e73;
   --chart-4: #cc79a7;
   --chart-5: #0072b2;
   --chart-6: #d55e00;
+}
 
+:root {
   /* Grille et barre latérale */
   --sidebar-width: 240px;
   --sidebar-width-collapsed: 72px;

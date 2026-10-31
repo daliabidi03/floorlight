@@ -314,7 +314,7 @@ Termine par le rituel de fin de phase.
 
 ## Phase 6 — Académie et Arène
 
-**Identifiants :** OBJ-01, FOR-00 à FOR-08, CTX-02, CTX-03, EXT-08, ADM-03, ADM-10
+**Identifiants :** OBJ-01, FOR-00 à FOR-08, CTX-02, CTX-03, EXT-08, ADM-03, ADM-10, ADM-11 (statistiques des concours, décision du 31/10/2026)
 
 ```
 Phase 6 — Formation. Présente ton plan en quelques lignes, puis exécute
@@ -482,14 +482,15 @@ Termine par le rituel de fin de phase.
 
 ## Phase 11 — Fonctionnalités originales
 
-**Identifiants :** EXT-01 à EXT-06, EXT-09
+**Identifiants :** EXT-01 à EXT-06, EXT-09, EXT-10, EXT-12, EXT-13 (complétée en Phase 12), EXT-14 à EXT-16 (ajoutées le 31/10/2026)
 
 ```
 Phase 11 — Fonctionnalités originales. Vérifie d'abord dans la matrice que toutes
 les exigences des sections 0 à 11 de docs/01 sont ✅. Sinon, liste ce qui manque
 et arrête-toi.
 
-Ensuite, présente en quelques lignes un plan pour EXT-01 à EXT-06 et EXT-09 avec
+Ensuite, présente en quelques lignes un plan pour EXT-01 à EXT-06, EXT-09, EXT-10,
+EXT-12 à EXT-16 avec
 l'effort estimé de chacune et l'ordre recommandé, puis exécute dans cet ordre
 sans attendre mon accord (CLAUDE.md §14).
 ```

@@ -23,7 +23,7 @@ import tn.esprit.floorlight.shared.ReplayedInstant;
 
 /**
  * Indicateurs de risque calculés chez market-engine ({@code POST /internal/v1/risk/report}, ADR-012
- * D13), avec les protections de CLAUDE.md §5 : délais du client (2 s, 5 s), une nouvelle tentative
+ * D13 ; {@code /risk/reports} pour un lot de la veille du marché, D17), avec les protections de CLAUDE.md §5 : délais du client (2 s, 5 s), une nouvelle tentative
  * après 200 ms si le réseau a échoué (calcul pur), disjoncteur (50 % d'échecs sur 10 appels → 10 s
  * sans appel).
  */
@@ -32,6 +32,7 @@ class MarketEngineRiskCalculator implements RiskCalculator {
 
     static final String REPORT_PATH = "/internal/v1/risk/report";
     static final String COMPARE_PATH = "/internal/v1/risk/compare";
+    static final String REPORTS_PATH = "/internal/v1/risk/reports";
     private static final String NAME = "market-engine-risk";
 
     private final RestClient client;
@@ -73,6 +74,12 @@ class MarketEngineRiskCalculator implements RiskCalculator {
     record CompareRequest(
             String referenceCurrency, CompositionRequest before, CompositionRequest after, LocalDate asOf) {}
 
+    record PortfolioRequest(String referenceCurrency, String cash, List<HoldingRequest> holdings) {}
+
+    record BatchRequest(List<PortfolioRequest> portfolios, LocalDate asOf) {}
+
+    record BatchResponse(List<RiskReport> reports) {}
+
     @Override
     public RiskReport report(RiskQuery query) {
         return protectedPost(REPORT_PATH, requestOf(query, replayedDay()), RiskReport.class);
@@ -83,6 +90,25 @@ class MarketEngineRiskCalculator implements RiskCalculator {
         CompareRequest request = new CompareRequest(
                 before.referenceCurrency(), compositionOf(before), compositionOf(after), replayedDay());
         return protectedPost(COMPARE_PATH, request, RiskComparison.class);
+    }
+
+    @Override
+    public List<RiskReport> reportAll(List<RiskQuery> queries) {
+        if (queries.isEmpty()) {
+            return List.of();
+        }
+        List<PortfolioRequest> portfolios = queries.stream()
+                .map(query -> {
+                    ReportRequest request = requestOf(query, null);
+                    return new PortfolioRequest(request.referenceCurrency(), request.cash(), request.holdings());
+                })
+                .toList();
+        BatchResponse answer =
+                protectedPost(REPORTS_PATH, new BatchRequest(portfolios, replayedDay()), BatchResponse.class);
+        if (answer.reports() == null || answer.reports().size() != queries.size()) {
+            throw new RiskCalculatorUnavailable("un rapport manque dans la réponse du lot", null);
+        }
+        return answer.reports();
     }
 
     private LocalDate replayedDay() {

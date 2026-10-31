@@ -3,6 +3,8 @@ package tn.esprit.floorlight.support;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import tn.esprit.floorlight.risk.domain.RiskCalculator;
 import tn.esprit.floorlight.risk.domain.RiskComparison;
@@ -25,10 +27,15 @@ public class ScriptedRiskCalculator implements RiskCalculator {
     private final AtomicReference<RiskQuery> lastComparedBefore = new AtomicReference<>();
     private final AtomicReference<RiskReport> nextReport = new AtomicReference<>();
     private final AtomicReference<RiskComparison> nextComparison = new AtomicReference<>();
+    private final AtomicInteger singleCalls = new AtomicInteger();
+    private final AtomicInteger batchCalls = new AtomicInteger();
+    private final AtomicInteger batchedPortfolios = new AtomicInteger();
+    private final List<Integer> batchSizes = new CopyOnWriteArrayList<>();
     private volatile boolean isUnavailable;
 
     @Override
     public RiskReport report(RiskQuery query) {
+        singleCalls.incrementAndGet();
         lastQuery.set(query);
         if (isUnavailable) {
             throw new RiskCalculatorUnavailable("panne simulée", null);
@@ -46,6 +53,41 @@ public class ScriptedRiskCalculator implements RiskCalculator {
         }
         RiskComparison planned = nextComparison.get();
         return planned != null ? planned : new RiskComparison(emptyReport(), emptyReport());
+    }
+
+    @Override
+    public List<RiskReport> reportAll(List<RiskQuery> queries) {
+        batchCalls.incrementAndGet();
+        batchedPortfolios.addAndGet(queries.size());
+        batchSizes.add(queries.size());
+        queries.forEach(lastQuery::set);
+        if (isUnavailable) {
+            throw new RiskCalculatorUnavailable("panne simulée", null);
+        }
+        RiskReport planned = nextReport.get();
+        return queries.stream()
+                .map(query -> planned != null ? planned : emptyReport())
+                .toList();
+    }
+
+    /** Appels d'un seul portefeuille ({@code report}) depuis la dernière remise à zéro. */
+    public int singleCalls() {
+        return singleCalls.get();
+    }
+
+    /** Appels d'un lot ({@code reportAll}) depuis la dernière remise à zéro. */
+    public int batchCalls() {
+        return batchCalls.get();
+    }
+
+    /** Nombre de portefeuilles de chaque appel d'un lot, dans l'ordre. */
+    public List<Integer> batchSizes() {
+        return List.copyOf(batchSizes);
+    }
+
+    /** Portefeuilles mesurés par lots depuis la dernière remise à zéro. */
+    public int batchedPortfolios() {
+        return batchedPortfolios.get();
     }
 
     /** Prochaine réponse de la comparaison avant / après. */
@@ -75,6 +117,10 @@ public class ScriptedRiskCalculator implements RiskCalculator {
         lastComparedBefore.set(null);
         nextReport.set(null);
         nextComparison.set(null);
+        singleCalls.set(0);
+        batchCalls.set(0);
+        batchedPortfolios.set(0);
+        batchSizes.clear();
         isUnavailable = false;
     }
 

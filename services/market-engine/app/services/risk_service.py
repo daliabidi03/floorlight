@@ -241,6 +241,28 @@ class RiskService:
         self.data_sources = data_sources
         self.simulation = simulation
         self.market_time = market_time
+        # Lus une fois par service, c'est-à-dire par requête : un lot ne les relit pas
+        self.instruments: dict[str, Instrument] = {}
+        self.benchmarks: dict[str, Benchmark] = {}
+        self.risk_free_rates: dict[str, RiskFreeRate | None] = {}
+        self.rate_sources: dict[str, list[DataSource]] = {}
+        self.mode: MarketMode | None = None
+
+    def report_all(self, requests: list[RiskRequest]) -> list[RiskReport]:
+        """Plusieurs portefeuilles du même jour (veille du marché, ADR-012 D17) : les clôtures de
+        tous sont lues en une seule requête, puis chaque rapport est calculé comme `report`."""
+        days = {request.as_of for request in requests}
+        if len(days) > 1:
+            raise ValueError("un lot ne mêle pas plusieurs jours rejoués")
+        for day in days:
+            self.histories.limit_to(day)
+        self.histories.preload(
+            symbol
+            for request in requests
+            if request.holdings
+            for symbol in self._history_symbols(request)
+        )
+        return [self.report(request) for request in requests]
 
     def report(self, request: RiskRequest) -> RiskReport:
         self.histories.limit_to(request.as_of)
@@ -252,19 +274,7 @@ class RiskService:
         exposure = _exposure(values, total)
         if not request.holdings:
             return self._report(request, RiskStatus.NO_POSITION, exposure, benchmark, risk_free)
-        self.histories.preload(
-            [
-                *(instrument.symbol for instrument in instruments),
-                benchmark.symbol,
-                *(
-                    pair
-                    for currency in {instrument.currency for instrument in instruments}
-                    for pair in self.histories.exchange_symbols(
-                        currency, request.reference_currency
-                    )
-                ),
-            ]
-        )
+        self.histories.preload(self._history_symbols(request))
         bond_lines = [
             self._bond_risk(instrument, float(value))
             for instrument, value in zip(instruments, values, strict=True)
@@ -371,10 +381,11 @@ class RiskService:
         diversification: Diversification | None = None,
         largest_position: LargestPosition | None = None,
     ) -> RiskReport:
-        history_sources = self.histories.sources()
+        used = self._history_symbols(request) if request.holdings else []
+        history_sources = self.histories.sources(used)
         cited = {source.code: source for source in history_sources}
         if risk_free is not None:
-            for source in self.data_sources.find_all([risk_free.source]):
+            for source in self._cited_sources(risk_free.source):
                 cited[source.code] = source
         is_synthetic = any(source.code == SYNTHETIC_SOURCE for source in history_sources)
         return RiskReport(
@@ -394,28 +405,63 @@ class RiskService:
             largest_position=largest_position,
             benchmark=benchmark,
             risk_free_rate=risk_free,
-            market_mode=self.simulation.engine_settings().mode,
+            market_mode=self._market_mode(),
             sources=sorted(cited.values(), key=lambda source: source.code),
             has_synthetic_history=is_synthetic,
             simulations=MONTE_CARLO_SIMULATIONS,
             seed=MONTE_CARLO_SEED,
         )
 
+    def _market_mode(self) -> MarketMode:
+        if self.mode is None:
+            self.mode = self.simulation.engine_settings().mode
+        return self.mode
+
+    def _cited_sources(self, code: str) -> list[DataSource]:
+        if code not in self.rate_sources:
+            self.rate_sources[code] = self.data_sources.find_all([code])
+        return self.rate_sources[code]
+
+    def _history_symbols(self, request: RiskRequest) -> list[str]:
+        """Séries à lire : les instruments détenus, l'indice de référence et les paires de change
+        qui convertissent chaque devise détenue dans celle du portefeuille."""
+        instruments = [self._instrument(holding.symbol) for holding in request.holdings]
+        currency = request.reference_currency
+        return [
+            *(instrument.symbol for instrument in instruments),
+            self._benchmark(currency).symbol,
+            *(
+                pair
+                for held in {instrument.currency for instrument in instruments}
+                for pair in self.histories.exchange_symbols(held, currency)
+            ),
+        ]
+
     def _instrument(self, symbol: str) -> Instrument:
+        known = self.instruments.get(symbol)
+        if known is not None:
+            return known
         instrument = self.catalogue.find_instrument(symbol)
         if instrument is None:
             raise InstrumentNotFoundError(symbol)
+        self.instruments[symbol] = instrument
         return instrument
 
     def _benchmark(self, reference_currency: str) -> Benchmark:
-        return benchmark_for(reference_currency, self.catalogue)
+        if reference_currency not in self.benchmarks:
+            self.benchmarks[reference_currency] = benchmark_for(reference_currency, self.catalogue)
+        return self.benchmarks[reference_currency]
 
     def _risk_free_rate(self, reference_currency: str) -> RiskFreeRate | None:
+        if reference_currency in self.risk_free_rates:
+            return self.risk_free_rates[reference_currency]
         zone = POLICY_RATE_ZONE.get(reference_currency)
-        if zone is None:
-            return None
-        latest = self.macro.latest_of(zone, MacroIndicatorKind.POLICY_RATE)
-        return None if latest is None else _risk_free(latest)
+        latest = (
+            None if zone is None else self.macro.latest_of(zone, MacroIndicatorKind.POLICY_RATE)
+        )
+        rate = None if latest is None else _risk_free(latest)
+        self.risk_free_rates[reference_currency] = rate
+        return rate
 
     def _bond_risk(self, instrument: Instrument, value: float) -> BondRisk | None:
         """Duration et sensibilité d'une obligation au dernier cours (F-RSK-10) ; aucune si le cours

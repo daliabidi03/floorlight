@@ -5,6 +5,36 @@
 
 ---
 
+## 31/10/2026 — Décisions en attente : rétention, veille du risque groupée, pas sombres des graphiques
+
+### Fait (décisions de l'utilisateur du 31/10/2026)
+
+1. **ADR-017 D6** validé : la réinitialisation des clients de démonstration désactive, n'efface rien.
+2. **ADR-018 D7, rétention, construite** : chaque nuit à 00:20 UTC, événements internes traités depuis plus de 7 jours (`CompletedEventPurge`) et jetons de rafraîchissement expirés depuis plus de 30 jours (`ExpiredSessionPurge`) effacés ; index `refresh_tokens (successor_id)` d'abord (V37) ; chaque purge utile inscrite au journal (`TECHNICAL_DATA_PURGED`) ; tables en ajout seul et journal jamais touchés (`RetentionPurgeIntegrationTest`, 3 tests).
+3. **Partitions des bougies** (années avant 2026, puis mois) validées (ADR-018 D2).
+4. **Supabase 500 Mo** : stratégie de la Phase 2B notée dans l'ADR-006 §4 (journalières et fines récentes en ligne, historique fin recalculé ou chargé à la demande), rien changé.
+5. **Veille du risque groupée, option A** (ADR-012 D17) : un lot de 10 portefeuilles = un seul appel `POST /internal/v1/risk/reports` ; market-engine lit leurs clôtures en une requête et ne relit qu'une fois indice, taux sans risque, sources et mode. Veille gardée à une minute, budget de latence inchangé. Preuves : 10 portefeuilles, 1 lecture des clôtures au lieu de 10 et au moins 4 fois moins de requêtes SQL (`TestBatch`), aucun appel portefeuille par portefeuille côté core-api (`RiskAlertSweepTest`). Défaut trouvé par `task check` et corrigé : un lot sans portefeuille investi (alertes seules) appelait market-engine pour rien ; il ne l'appelle plus.
+6. **Pas sombres des graphiques** appliqués (ADR-019 D7, docs/02 §3) : `#3c9cd0`, `#c18503`, `#c976a4` remplacent les trois teintes trop claires en thème sombre ; validateur : toutes les vérifications passent sur les trois fonds sombres ; `tokens.test.ts` vérifie le contraste ≥ 3:1.
+7. **Yahoo pour l'apprentissage automatique** autorisé en local, avec la réserve (ADR-020 D6, ADR-010) ; interface de source de données par pipeline. **Écart signalé** : FRED, cité comme remplaçant, interdit l'entraînement dans ses conditions ; H.15 et BCE le remplacent.
+8. **Traduction de Financial PhraseBank** : licence relue dans l'archive (CC BY-NC-SA 3.0 Unported : la traduction est une adaptation permise, modification signalée, même licence, non commercial, auteurs cités) ; conditions écrites dans l'ADR-020 D7.
+9. Autorisations BCT et CAS : en attente, avant la Phase 2B (ADR-006, ADR-020).
+10. ADM-11 : statistiques des concours en Phase 6 (PROMPTS.md).
+11. **EXT-14 à EXT-16** ajoutées à docs/01 §12 et à la matrice (160 identifiants), construction en Phase 11.
+
+### Problème ouvert réglé
+
+- Mesure des temps de réponse instable en CI (fin de Phase 5) : cause traitée par la veille groupée ; à confirmer sur les CI suivantes.
+
+### Remarque
+
+- Le dossier `docs/references/tradingview/` cité pour la refonte n'existe pas sur le poste : la refonte suit les principes écrits dans la demande ; le dossier est ignoré par git d'avance.
+
+### Prochaine étape
+
+Refonte visuelle (section 2), puis Phase 6.
+
+---
+
 ## 31/10/2026 — Fin de la Phase 5 : rituel (ANA-03, ANA-04, ANA-05, OBJ-05, UI-09, NFR-01)
 
 ### Relecture des exigences (docs/01)

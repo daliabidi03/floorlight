@@ -52,7 +52,8 @@ public enum AuditAction {
     RISK_LIMITS_CHANGED("Limites de risque d'un portefeuille modifiées"),
     ORDER_BLOCKED_BY_RISK("Ordre bloqué par une limite de risque"),
     DEMO_CLIENTS_GENERATED("Clients de démonstration générés"),
-    DEMO_CLIENTS_REMOVED("Clients de démonstration retirés");
+    DEMO_CLIENTS_REMOVED("Clients de démonstration retirés"),
+    TECHNICAL_DATA_PURGED("Données techniques expirées effacées");
 
     private final String label;
 

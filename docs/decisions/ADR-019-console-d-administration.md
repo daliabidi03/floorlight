@@ -123,10 +123,15 @@ Ajoutés dans `infra/postgres/init/02-suivi-des-requetes.sql`, que `task up` rej
   - aucun débordement à 390 px.
 - **Teinte vérifiée** au validateur de palettes (`--chart-5`, `#0072B2`) : elle passe dans les deux thèmes, sur leur surface (bande de luminosité, chroma, contraste ≥ 3:1).
 - **ECharts n'est pas installé** : ces formes simples n'en ont pas besoin (environ 110 Ko gzippés). Il reste prévu pour les cartes de chaleur et les graphiques XAI (ADR-001).
-- **Constat à décider par l'utilisateur** (docs/02, design) : en thème sombre, la bande de luminosité attendue est [0,48 ; 0,67]. En sortent :
+- **Constat** (docs/02, design) : en thème sombre, la bande de luminosité attendue est [0,48 ; 0,67]. En sortaient :
   - trois couleurs de la palette Okabe-Ito : `#56B4E9` 0,735, `#E69F00` 0,753, `#CC79A7` 0,679 ;
   - la paire gain / perte : `#2bd4a4` 0,777, `#ff6b6b` 0,712.
-  - Des pas sombres propres à chaque thème sont proposés, pas appliqués. Ces écrans ne s'en servent pas.
+- **Décision de l'utilisateur (31/10/2026) : pas sombres propres au thème sombre, appliqués.**
+  - Mêmes teintes (OKLCH), luminosité ramenée dans la bande : `--chart-1` `#3c9cd0`, `--chart-2` `#c18503`, `--chart-4` `#c976a4` ; les trois autres (`#009e73`, `#0072b2`, `#d55e00`) y étaient déjà.
+  - Validateur de palettes sur les trois fonds sombres (`--bg`, `--surface-1`, `--surface-2`) : bande, chroma, séparation pour la vision normale (ΔE 19,1) et contraste ≥ 3:1 **passent** ; séparation daltonienne la plus faible ΔE 6,8 (`--chart-4` et `--chart-3`, deutéranopie), dans la bande « légale avec un second encodage » : tirets, légende, noms au bout des courbes et tableau des données sont déjà là (ADR-021 D8).
+  - Le thème clair garde la palette d'origine. Le rapport PDF, imprimé sur fond blanc, aussi.
+  - La paire gain / perte **ne change pas** : elle colore aussi du texte, qui doit rester à 4,5:1 sur fond sombre (`--gain-text`, `--loss-text`) ; plus sombre, elle perdrait ce contraste. Sur un graphique, elle reste accompagnée de ▲ ▼ et des signes (NFR-02).
+  - Test : `tokens.test.ts` (palette d'origine en clair, chaque pas sombre ≥ 3:1 sur les trois fonds sombres).
 
 ## Écartés
 

@@ -4,6 +4,8 @@ from fastapi import APIRouter
 
 from app.api.dependencies import RiskReporter
 from app.schemas.risk import (
+    RiskBatchRequest,
+    RiskBatchResponse,
     RiskCompareRequest,
     RiskCompareResponse,
     RiskReportRequest,
@@ -36,4 +38,19 @@ def compare_risk(request: RiskCompareRequest, reporter: RiskReporter) -> RiskCom
     return RiskCompareResponse(
         before=to_risk_response(reporter.report(before)),
         after=to_risk_response(reporter.report(after)),
+    )
+
+
+@router.post(
+    "/risk/reports",
+    operation_id="reportRiskOfPortfolios",
+    summary="Indicateurs de risque de plusieurs portefeuilles en un appel (veille du marché)",
+    response_model=RiskBatchResponse,
+)
+def report_risk_of_portfolios(
+    request: RiskBatchRequest, reporter: RiskReporter
+) -> RiskBatchResponse:
+    """Les historiques de tous les portefeuilles sont lus en une requête (ADR-012 D17)."""
+    return RiskBatchResponse(
+        reports=[to_risk_response(report) for report in reporter.report_all(request.requests())]
     )

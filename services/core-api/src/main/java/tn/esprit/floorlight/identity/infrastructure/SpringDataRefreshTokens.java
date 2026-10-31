@@ -7,6 +7,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import tn.esprit.floorlight.identity.domain.RefreshToken;
@@ -24,4 +25,15 @@ public interface SpringDataRefreshTokens extends JpaRepository<RefreshToken, UUI
     @Query(
             "SELECT token FROM RefreshToken token WHERE token.issuedRefreshToken IS NOT NULL AND token.revokedAt < :limit")
     List<RefreshToken> findHoldingAnIssuedPairRotatedBefore(@Param("limit") Instant limit);
+
+    @Override
+    @Modifying
+    @Query("""
+            DELETE FROM RefreshToken token
+            WHERE token.expiresAt < :limit
+              AND NOT EXISTS (
+                  SELECT kept.id FROM RefreshToken kept
+                  WHERE kept.successorId = token.id AND kept.expiresAt >= :limit)
+            """)
+    int deleteExpiredBefore(@Param("limit") Instant limit);
 }

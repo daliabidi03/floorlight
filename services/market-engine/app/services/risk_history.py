@@ -31,6 +31,7 @@ class LoadedHistories:
 
     closes: dict[str, Closes] = field(default_factory=dict)
     sources: dict[str, DataSource] = field(default_factory=dict)
+    source_codes: dict[str, set[str]] = field(default_factory=dict)
 
 
 class RiskHistoryLoader:
@@ -54,6 +55,7 @@ class RiskHistoryLoader:
             return
         daily = self.candles.daily_closes(missing, HISTORY_SESSIONS_LOADED, self.until)
         self.loaded.closes.update(daily.closes)
+        self.loaded.source_codes.update(daily.source_codes)
         for source in daily.sources:
             self.loaded.sources[source.code] = source
 
@@ -73,6 +75,7 @@ class RiskHistoryLoader:
         chart = self.candles.chart(symbol, Timeframe.D1, HISTORY_SESSIONS_LOADED)
         closes = {item.candle.open_time.date(): float(item.candle.close) for item in chart.candles}
         self.loaded.closes[symbol] = closes
+        self.loaded.source_codes[symbol] = {source.code for source in chart.sources}
         for source in chart.sources:
             self.loaded.sources[source.code] = source
         return closes
@@ -92,8 +95,12 @@ class RiskHistoryLoader:
             }
         return self.pairs
 
-    def sources(self) -> list[DataSource]:
-        return sorted(self.loaded.sources.values(), key=lambda source: source.code)
+    def sources(self, symbols: Iterable[str] | None = None) -> list[DataSource]:
+        """Les sources des journées chargées : toutes, ou seulement celles de `symbols`."""
+        if symbols is None:
+            return sorted(self.loaded.sources.values(), key=lambda source: source.code)
+        codes = {code for symbol in symbols for code in self.loaded.source_codes.get(symbol, set())}
+        return [self.loaded.sources[code] for code in sorted(codes) if code in self.loaded.sources]
 
 
 def _base_currency(pair: Instrument) -> str:

@@ -1,6 +1,6 @@
 # ADR-018 — Base de données : suivi des requêtes, partitions, index, statistiques (étape E2)
 
-- **Statut :** accepté le 30/10/2026.
+- **Statut :** accepté le 30/10/2026. Partitions des bougies (D2) et rétention (D7) **validées par l'utilisateur le 31/10/2026** ; la rétention est construite le même jour.
 - **Exigences concernées :**
   - NFR-01 (API p95 < 300 ms) ;
   - NFR-05 (observabilité) ;
@@ -66,6 +66,8 @@ Jusqu'ici, rien ne mesurait les requêtes lentes, et aucune table n'était parti
 | `market.candles` | `open_time` | `candles_before_2007`, **une par année de 2007 à 2025**, une par mois depuis `candles_2026_01`, `candles_default` |
 
 Les mois sont comptés en UTC (CLAUDE.md §3).
+
+**Validé par l'utilisateur le 31/10/2026** : une partition par année avant 2026, puis une par mois.
 
 **Pourquoi des années pour l'historique des bougies :** mesuré le 30/10/2026 sur une copie des 1,8 million de bougies (`EXPLAIN` exécuté 30 fois, médiane et 95e centile) :
 
@@ -179,14 +181,21 @@ Le principe est décidé ici :
 - **Journée en cours** : calculée en direct, sur la seule partition du mois (D2), pour le temps réel.
 - **Écarté** : rafraîchir toute la vue chaque minute. Le coût croîtrait avec tout l'historique, pour ne changer que la journée en cours.
 
-## D7 — Rétention : proposée, en attente de décision
+## D7 — Rétention des données techniques (validée le 31/10/2026, construite le même jour)
 
-Deux tables techniques croissent sans limite. Je propose de les purger, mais rien n'est supprimé sans l'accord de l'utilisateur (règle d'or 10).
+Deux tables techniques croissaient sans limite. L'utilisateur a validé leur purge le 31/10/2026 : automatique, auditée, testée, sans jamais toucher aux tables en ajout seul ni au journal d'audit.
 
-| Table | Contenu | Proposition |
-|---|---|---|
-| `core.event_publication` | événements internes déjà traités (Spring Modulith) ; aucun n'est une donnée métier ni une trace d'audit | effacer ceux traités depuis plus de 7 jours (`CompletedEventPublications.deletePublicationsOlderThan`), chaque nuit |
-| `core.refresh_tokens` | jetons de rafraîchissement, y compris expirés | effacer ceux expirés depuis plus de 30 jours ; ajouter d'abord l'index `refresh_tokens (successor_id)` (clé étrangère : sans lui, chaque suppression relirait toute la table) |
+| Table | Contenu | Règle | Où |
+|---|---|---|---|
+| `core.event_publication` | événements internes déjà traités (Spring Modulith) ; aucun n'est une donnée métier ni une trace d'audit | effacer ceux **traités** depuis plus de **7 jours** ; une publication non traitée (sans date de fin) n'est jamais effacée, elle sera rejouée | `CompletedEventPurge` (module `shared`) |
+| `core.refresh_tokens` | jetons de rafraîchissement, y compris expirés | effacer ceux **expirés** depuis plus de **30 jours** ; un jeton encore désigné comme successeur par un jeton gardé reste (clé étrangère) | `ExpiredSessionPurge` (module `identity`) |
+
+- **Chaque nuit à 00:20 UTC** (`floorlight.retention.cron`), après la création des partitions (00:05) et le rafraîchissement des statistiques (00:10). Durées réglables : `floorlight.retention.completed-events` (7 j), `floorlight.retention.expired-sessions` (30 j).
+- **Auditée** : chaque purge qui efface au moins une ligne inscrit « Données techniques expirées effacées » (`TECHNICAL_DATA_PURGED`) au journal, avec la table, le nombre de lignes et la durée de rétention. Une purge sans rien à effacer ne l'écrit pas (une ligne par nuit vide n'apprendrait rien), mais elle est journalisée dans les logs.
+- **Index d'abord** (V37) : `refresh_tokens (successor_id)`, partiel (seuls les jetons remplacés en ont un). Sans lui, chaque suppression relirait toute la table pour vérifier la clé étrangère.
+- **Une requête SQL plutôt que `CompletedEventPublications.deletePublicationsOlderThan`** : la méthode de Spring Modulith ne rend pas le nombre de lignes effacées, que l'audit inscrit. La requête suit la même règle (date de fin dépassée).
+- **Jamais touchés** : exécutions, mouvements de liquidités, mesures de risque, journal d'audit (ajout seul, SEC-04, SEC-07).
+- **Tests** (`RetentionPurgeIntegrationTest`, vrai PostgreSQL) : jetons expirés depuis 31, 35 et 36 jours effacés (une chaîne entière d'un coup) ; expiré depuis 29 jours, actif, et successeur encore désigné, gardés ; événement traité il y a 8 jours effacé, il y a 6 jours ou non traité gardé ; une entrée d'audit par purge utile ; une purge vide n'écrit rien, et le journal, les exécutions et les mouvements de liquidités gardent toutes leurs lignes.
 
 ## Conséquences
 

@@ -8,13 +8,15 @@ donc entre 10 000 et 10 600 USD : +6 %, puis -5,660377 %.
 """
 
 from collections.abc import Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from decimal import Decimal
 from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, event, text
 
 from app.core.config import Settings
 from app.domain.candles import Candle
@@ -418,3 +420,146 @@ class TestPerformance:
 
         assert response.status_code == 400
         assert response.json()["code"] == "VALIDATION_FAILED"
+
+
+class TestBatch:
+    """Veille du marché (ADR-012 D17) : plusieurs portefeuilles en un appel, historique partagé."""
+
+    BATCH = "/internal/v1/risk/reports"
+
+    def batch(self, api: TestClient, portfolios: list[dict[str, Any]], **extra: Any) -> Any:
+        response = api.post(self.BATCH, json={"portfolios": portfolios, **extra}, headers=INTERNAL)
+        assert response.status_code == 200, response.text
+        return response.json()["reports"]
+
+    @staticmethod
+    def portfolio(currency: str, cash: str, **holdings: tuple[str, str]) -> dict[str, Any]:
+        return {
+            "referenceCurrency": currency,
+            "cash": cash,
+            "holdings": [
+                {"symbol": symbol, "quantity": quantity, "value": value}
+                for symbol, (quantity, value) in holdings.items()
+            ],
+        }
+
+    def test_each_report_of_a_batch_is_the_report_of_its_portfolio_alone(
+        self, engine_api: TestClient
+    ) -> None:
+        reports = self.batch(
+            engine_api,
+            [
+                self.portfolio("USD", "0", KO=("60", "6000"), AIR=("20", "4000")),
+                self.portfolio("EUR", "500"),
+                self.portfolio("JPY", "0", **{"7203": ("100", "300000")}),
+            ],
+        )
+
+        assert reports[0] == report(engine_api, "USD", "0", KO=("60", "6000"), AIR=("20", "4000"))
+        assert reports[1] == report(engine_api, "EUR", "500")
+        assert reports[2] == report(engine_api, "JPY", "0", **{"7203": ("100", "300000")})
+
+    def test_a_portfolio_cites_only_the_sources_of_its_own_series(
+        self, engine_api: TestClient, database_engine: Engine
+    ) -> None:
+        seed_with_source(database_engine, "JPM", constant("300"), "YAHOO_FINANCE")
+        try:
+            reports = self.batch(
+                engine_api,
+                [
+                    self.portfolio("USD", "0", KO=("60", "6000")),
+                    self.portfolio("USD", "0", JPM=("10", "3000")),
+                ],
+            )
+        finally:
+            seed(database_engine, "JPM", constant("300", count=30))
+
+        # Le taux sans risque (Fed de New York) est cité par les deux ; Yahoo par le second seul
+        assert "YAHOO_FINANCE" not in [source["code"] for source in reports[0]["sources"]]
+        assert "YAHOO_FINANCE" in [source["code"] for source in reports[1]["sources"]]
+
+    def test_a_batch_reads_the_database_far_less_than_one_call_per_portfolio(
+        self, engine_api: TestClient
+    ) -> None:
+        # La preuve de la baisse de charge : dix portefeuilles, une seule lecture des clôtures
+        portfolios = [
+            self.portfolio("USD", str(cash), KO=("60", "6000"), AIR=("20", "4000"))
+            for cash in range(10)
+        ]
+        with counted_statements() as one_by_one:
+            for portfolio in portfolios:
+                engine_api.post(REPORT, json=portfolio, headers=INTERNAL)
+        with counted_statements() as batched:
+            self.batch(engine_api, portfolios)
+
+        assert one_by_one.closes_read == 10
+        assert batched.closes_read == 1
+        assert batched.total * 4 <= one_by_one.total
+
+    def test_a_replayed_day_applies_to_every_portfolio_of_the_batch(
+        self, engine_api: TestClient
+    ) -> None:
+        as_of = date(2026, 10, 1)
+        reports = self.batch(
+            engine_api,
+            [self.portfolio("USD", "0", KO=("60", "6000"))] * 2,
+            asOf=as_of.isoformat(),
+        )
+
+        last_days = {item["lastDay"] for item in reports}
+        assert len(last_days) == 1
+        assert last_days.pop() < as_of.isoformat()
+
+    def test_an_empty_or_oversized_batch_is_refused(self, engine_api: TestClient) -> None:
+        empty = engine_api.post(self.BATCH, json={"portfolios": []}, headers=INTERNAL)
+        oversized = engine_api.post(
+            self.BATCH, json={"portfolios": [self.portfolio("USD", "1")] * 51}, headers=INTERNAL
+        )
+
+        assert empty.status_code == 400
+        assert oversized.status_code == 400
+        assert oversized.json()["code"] == "VALIDATION_FAILED"
+
+    def test_the_route_needs_the_service_token(self, engine_api: TestClient) -> None:
+        response = engine_api.post(self.BATCH, json={"portfolios": [self.portfolio("USD", "1")]})
+        assert response.status_code == 401
+
+
+def seed_with_source(engine: Engine, symbol: str, closes: list[Decimal], source: str) -> None:
+    days = business_days_before(TODAY, len(closes))
+    candles = [
+        Candle(
+            open_time=datetime(day.year, day.month, day.day, tzinfo=UTC),
+            open=close,
+            high=close,
+            low=close,
+            close=close,
+            volume=1_000,
+        )
+        for day, close in zip(days, closes, strict=True)
+    ]
+    CandleRepository(engine).replace_history(symbol, candles, source)
+
+
+@dataclass
+class StatementCount:
+    total: int = 0
+    closes_read: int = 0
+
+
+@contextmanager
+def counted_statements() -> Iterator[StatementCount]:
+    """Compte les requêtes SQL envoyées par tous les moteurs pendant le bloc."""
+    count = StatementCount()
+
+    def on_statement(*arguments: Any) -> None:
+        statement = str(arguments[2])
+        count.total += 1
+        if "FROM candles" in statement and "close" in statement:
+            count.closes_read += 1
+
+    event.listen(Engine, "before_cursor_execute", on_statement)
+    try:
+        yield count
+    finally:
+        event.remove(Engine, "before_cursor_execute", on_statement)

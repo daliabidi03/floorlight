@@ -55,3 +55,7 @@ infra/certs/*
 # Artefacts locaux
 mlruns/
 *.log
+
+# Captures de référence de tiers (refonte visuelle) : documents protégés, jamais versionnés
+docs/references/
+docs/tradingview/

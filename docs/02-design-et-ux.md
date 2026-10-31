@@ -82,7 +82,9 @@ La palette ci-dessus est la seule (décision du 28/10/2026). La couleur n'est **
 
 ### Séries de graphiques (palette Okabe-Ito, lisible par les daltoniens)
 
-`#56B4E9` · `#E69F00` · `#009E73` · `#CC79A7` · `#0072B2` · `#D55E00` — 6 séries maximum par graphique.
+Thème clair : `#56B4E9` · `#E69F00` · `#009E73` · `#CC79A7` · `#0072B2` · `#D55E00` — 6 séries maximum par graphique.
+
+Thème sombre, **pas sombres** de la même palette (décision du 31/10/2026, ADR-019 D7) : `#3C9CD0` · `#C18503` · `#009E73` · `#C976A4` · `#0072B2` · `#D55E00`. Mêmes teintes, luminosité dans la bande lisible sur fond encre (OKLCH 0,48 à 0,67), contraste ≥ 3:1 sur `--bg`, `--surface-1` et `--surface-2` (vérifié par `tokens.test.ts` et le validateur de palettes). Les séries voisines les plus proches pour un daltonien (rose et vert) restent dans la bande « second encodage obligatoire » : chaque courbe a ses tirets, sa légende et son tableau de données.
 
 Vérifier tous les contrastes texte/fond au niveau WCAG AA dans les deux thèmes.
 

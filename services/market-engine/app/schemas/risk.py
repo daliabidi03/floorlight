@@ -84,6 +84,31 @@ class RiskCompareRequest(CamelModel):
         )
 
 
+# Veille du marché (ADR-012 D17) : un lot de core-api, avec de la marge
+MAX_BATCH_PORTFOLIOS = 50
+
+
+class PortfolioCompositionRequest(CompositionRequest):
+    """Un portefeuille d'un lot : sa devise, ses liquidités et ses positions."""
+
+    reference_currency: str = Field(pattern=r"^[A-Z]{3}$", examples=["USD"])
+
+
+class RiskBatchRequest(CamelModel):
+    """Plusieurs portefeuilles à la fois, le même jour : leurs historiques sont lus ensemble."""
+
+    portfolios: list[PortfolioCompositionRequest] = Field(
+        min_length=1, max_length=MAX_BATCH_PORTFOLIOS
+    )
+    as_of: date | None = Field(default=None, description=AS_OF_DESCRIPTION)
+
+    def requests(self) -> list[RiskRequest]:
+        return [
+            _risk_request(portfolio.reference_currency, portfolio, self.as_of)
+            for portfolio in self.portfolios
+        ]
+
+
 def _risk_request(
     currency: str, composition: CompositionRequest, as_of: date | None
 ) -> RiskRequest:
@@ -218,6 +243,12 @@ class RiskReportResponse(CamelModel):
 class RiskCompareResponse(CamelModel):
     before: RiskReportResponse
     after: RiskReportResponse
+
+
+class RiskBatchResponse(CamelModel):
+    reports: list[RiskReportResponse] = Field(
+        description="Un rapport par portefeuille, dans l'ordre de la demande"
+    )
 
 
 def to_risk_response(report: RiskReport) -> RiskReportResponse:

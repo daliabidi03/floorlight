@@ -1,6 +1,6 @@
 # ADR-006 — Mise en ligne : hébergement, Supabase, déploiement continu, SEO (Phase 2B)
 
-- **Statut :** proposé le 27/10/2026, puis **en attente** le même jour : la Phase 2B est reportée et la mise en ligne doit coûter 0 € (voir §0). Les §7 et §8 seront réécrits pour l'option 0 € au lancement de la Phase 2B.
+- **Statut :** proposé le 27/10/2026, puis **en attente** le même jour : la Phase 2B est reportée et la mise en ligne doit coûter 0 € (voir §0). Les §7 et §8 seront réécrits pour l'option 0 € au lancement de la Phase 2B. Stratégie de taille de la base sur Supabase notée au §4 le 31/10/2026. **Autorisations de la BCT et de la CAS : à demander avant la Phase 2B** (ADR-010 D2 bis, ADR-020).
 - **Exigences concernées :** NFR-11 (Supabase), NFR-12 (mise en ligne, préprod), NFR-13 (SEO). Exigences touchées : NFR-07 (déploiement), SEC-03 (HTTPS, clés hors du code).
 - **Documents liés :**
   - [ADR-001](ADR-001-stack.md) : versions ;
@@ -205,6 +205,12 @@ Total sans PostgreSQL ni Mailpit : **environ 2,7 Go** par environnement.
   - les bougies d'une minute sont gardées sur une fenêtre glissante ;
   - les bougies journalières sont gardées.
 - Une alerte se déclenche à 400 Mo.
+
+**Stratégie retenue pour la Phase 2B (décision de l'utilisateur du 31/10/2026, rien n'est changé maintenant).** En local, les bougies occupent 462 Mo sur les 500 Mo de l'offre gratuite (ADR-018). En ligne :
+
+- **gardées en base** : les bougies **journalières** de tout l'historique (quelques dizaines de Mo), et les bougies **fines** (1 minute, 5 minutes, 1 heure) **récentes** seulement, sur la fenêtre glissante déjà en place ;
+- **historique fin ancien** : jamais chargé d'avance ; il est **recalculé** à partir des bougies d'une minute encore disponibles, ou **chargé à la demande** (import par l'administrateur, job asynchrone), puis effacé à la fin de la fenêtre ;
+- la mesure de la taille réelle et le seuil d'alerte (400 Mo) sont vérifiés au lancement de la Phase 2B, avant le premier import.
 
 **Sauvegarde, car Free n'en fait aucune.**
 
