@@ -10,6 +10,8 @@ from sqlalchemy import Engine
 
 from app.core.config import Settings
 from app.core.database import DatabaseProbe
+from app.services.backtest_repository import BacktestRepository
+from app.services.backtest_service import BacktestService
 from app.services.candle_repository import CandleRepository
 from app.services.candle_service import CandleService
 from app.services.catalogue_cache import CatalogueCache
@@ -44,6 +46,7 @@ from app.services.reference_repository import ReferenceRepository
 from app.services.risk_history import RiskHistoryLoader
 from app.services.risk_service import RiskService
 from app.services.simulation_repository import SimulationRepository
+from floorlight_jobs import JobRepository
 
 
 def get_app_settings(request: Request) -> Settings:
@@ -219,6 +222,20 @@ def get_execution_service(
     return ExecutionService(CatalogueRepository(engine), SimulationRepository(engine), parameters)
 
 
+def get_backtest_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    executions: Annotated[ExecutionService, Depends(get_execution_service)],
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+) -> BacktestService:
+    return BacktestService(
+        JobRepository(engine),
+        BacktestRepository(engine),
+        CandleRepository(engine),
+        executions,
+        clock,
+    )
+
+
 def get_risk_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
     candles: Annotated[CandleService, Depends(get_candle_service)],
@@ -277,5 +294,6 @@ ExecutionParametersManager = Annotated[
     ExecutionParametersService, Depends(get_execution_parameters_service)
 ]
 ExecutionSimulator = Annotated[ExecutionService, Depends(get_execution_service)]
+Backtests = Annotated[BacktestService, Depends(get_backtest_service)]
 RiskReporter = Annotated[RiskService, Depends(get_risk_service)]
 PerformanceReporter = Annotated[PerformanceService, Depends(get_performance_service)]

@@ -208,6 +208,34 @@ services:
       retries: 8
       start_period: 20s
 
+  market-jobs:
+    <<: *python-service
+    build: *market-engine-build
+    # Worker des calculs longs : backtests (Phase 5, ADR-002 D8, ADR-021)
+    command: ["python", "-m", "app.workers.job_worker"]
+    depends_on:
+      market-engine:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://market_app:${MARKET_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # Un fil de calcul pour OpenBLAS (numpy), comme market-feed : pas de fils qui tournent à vide
+      OPENBLAS_NUM_THREADS: "1"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      # Touché à chaque tour de boucle (chaque seconde sans job) et à chaque étape d'un calcul
+      HEARTBEAT_FILE: /tmp/market-jobs.heartbeat
+    healthcheck:
+      # Vivant si le fichier a moins de 30 s : un calcul donne des nouvelles bien plus souvent
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp/market-jobs.heartbeat -newermt '-30 seconds' 2>/dev/null)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+
   official-data:
     <<: *python-service
     build: *market-engine-build

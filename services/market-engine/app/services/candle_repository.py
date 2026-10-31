@@ -307,6 +307,23 @@ class CandleRepository:
             rows = connection.execute(query, {"synthetic": SYNTHETIC_SOURCE}).mappings().all()
         return {row["symbol"]: HistoryRange(**row) for row in rows}
 
+    def history_range_of(self, symbol: str) -> HistoryRange | None:
+        """Première et dernière journée d'historique d'un instrument (migration 0027)."""
+        query = text(
+            """
+            SELECT symbol, first_day, last_day, source, source = :synthetic AS is_synthetic
+            FROM history_ranges
+            WHERE symbol = :symbol
+            """
+        )
+        with self.engine.connect() as connection:
+            row = (
+                connection.execute(query, {"symbol": symbol, "synthetic": SYNTHETIC_SOURCE})
+                .mappings()
+                .one_or_none()
+            )
+        return None if row is None else HistoryRange(**row)
+
     def daily_history_between(
         self, first_day: date, last_day: date
     ) -> dict[str, dict[date, Candle]]:

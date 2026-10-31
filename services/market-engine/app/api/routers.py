@@ -15,6 +15,7 @@ from fastapi import APIRouter, Depends
 
 from app.api import (
     access,
+    backtests,
     candles,
     catalogue,
     economic_calendar,
@@ -29,6 +30,7 @@ from app.api import (
     internal_history,
     internal_performance,
     internal_risk,
+    jobs,
     macro,
     market_status,
     model_parameters,
@@ -58,6 +60,8 @@ protected_router.include_router(execution_parameters.router)
 protected_router.include_router(indicators.router)
 protected_router.include_router(macro.router)
 protected_router.include_router(economic_calendar.router)
+protected_router.include_router(backtests.router)
+protected_router.include_router(jobs.router)
 protected_router.include_router(fundamentals.router)
 protected_router.include_router(news.router)
 protected_router.include_router(news_feeds.router)
