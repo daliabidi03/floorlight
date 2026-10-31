@@ -49,7 +49,9 @@ async function readBody(response: Response): Promise<unknown> {
  */
 function send(url: string, options: RequestInit, accessToken: string | null): Promise<Response> {
   const headers = new Headers(options.headers);
-  headers.set("Accept", "application/json");
+  if (!headers.has("Accept")) {
+    headers.set("Accept", "application/json");
+  }
   if (accessToken !== null) {
     headers.set("Authorization", `Bearer ${accessToken}`);
   }
@@ -78,4 +80,22 @@ export async function httpClient<T>(url: string, options: RequestInit): Promise<
     throw new ApiError(response.status, body, readCorrelationId(response.headers));
   }
   return { data: body, status: response.status, headers: response.headers } as T;
+}
+
+/**
+ * Un fichier à télécharger (ex. rapport PDF d'un backtest) : même session et même renouvellement
+ * du jeton que le code généré, mais le contenu reste un fichier. Lève ApiError pour un statut
+ * d'erreur, ou si le serveur renvoie autre chose que le type demandé.
+ */
+export async function fetchFile(url: string, mediaType: string): Promise<Blob> {
+  const response = await sendWithSession(url, { method: "GET", headers: { Accept: mediaType } });
+  const contentType = response.headers.get("Content-Type") ?? "";
+  if (!response.ok || !contentType.startsWith(mediaType)) {
+    throw new ApiError(
+      response.status,
+      await readBody(response),
+      readCorrelationId(response.headers),
+    );
+  }
+  return response.blob();
 }

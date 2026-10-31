@@ -1,0 +1,216 @@
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it, vi } from "vitest";
+
+import {
+  fakeAccount,
+  type FakeHandler,
+  sessionHandlers,
+  stubPlatform,
+  TRADER_PERMISSIONS,
+} from "@/test/fake-api";
+import { fakeBacktest, fakeBacktestSummary } from "@/test/fake-strategies";
+import { jsonResponse, renderAppAt } from "@/test/render";
+
+const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
+const FIRST = fakeBacktest({ id: "b1", name: "KO du 26/10/2021 au 26/10/2026" });
+// Un second backtest, de capital différent : les montants ne se comparent plus
+const SECOND = fakeBacktest({
+  id: "b2",
+  name: "KO à 5 000 USD",
+  initialCapital: "5000",
+  createdAt: "2026-10-31T10:00:00Z",
+  strategies: FIRST.strategies.slice(0, 1).map((hold) => ({
+    ...hold,
+    equity: hold.equity.map((point) => ({
+      ...point,
+      value: String(Number(point.value) / 2),
+    })),
+    metrics: { ...hold.metrics, finalValue: "5605.00" },
+  })),
+});
+
+function stubAnalyses(handlers: Record<string, FakeHandler> = {}, account = TRADER) {
+  return stubPlatform({
+    ...sessionHandlers(account),
+    "GET /api/v1/market/backtests": () =>
+      jsonResponse(200, [fakeBacktestSummary(SECOND), fakeBacktestSummary(FIRST)]),
+    "GET /api/v1/market/backtests/b1": () => jsonResponse(200, FIRST),
+    "GET /api/v1/market/backtests/b2": () => jsonResponse(200, SECOND),
+    ...handlers,
+  });
+}
+
+describe("Mes analyses (UI-09)", () => {
+  it("liste mes backtests : rouvrables, exportables en PDF, la meilleure stratégie de chacun", async () => {
+    stubAnalyses();
+    await renderAppAt("/my-analyses");
+
+    const list = await screen.findByRole("table", { name: "Mes backtests" });
+    const first = within(list).getByRole("row", { name: /KO du 26\/10\/2021/ });
+    expect(first).toHaveTextContent("Croisement de moyennes mobiles");
+    expect(first).toHaveTextContent("+23,4 %");
+    expect(
+      within(first).getByRole("link", { name: "Rouvrir KO du 26/10/2021 au 26/10/2026" }),
+    ).toHaveAttribute("href", "/strategies?backtest=b1");
+    expect(
+      within(first).getByRole("button", { name: "Rapport PDF de KO du 26/10/2021 au 26/10/2026" }),
+    ).toBeEnabled();
+    expect(screen.getByText("Cochez au moins deux backtests")).toBeInTheDocument();
+    expect(screen.getByText("Bientôt sur cette page")).toBeInTheDocument();
+  });
+
+  it("exporte la liste en CSV : nombres à la virgule, instrument, devise et dates à part", async () => {
+    const user = userEvent.setup();
+    const files: Blob[] = [];
+    Object.defineProperty(URL, "createObjectURL", {
+      configurable: true,
+      value: (blob: Blob) => {
+        files.push(blob);
+        return "blob:export";
+      },
+    });
+    Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: () => undefined });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    stubAnalyses();
+    await renderAppAt("/my-analyses");
+
+    const list = await screen.findByRole("group", { name: "Mes backtests" });
+    await user.click(
+      within(list.parentElement ?? list).getByRole("button", { name: "Exporter en CSV" }),
+    );
+
+    const csv = await files[0]?.text();
+    expect(csv).toContain(
+      "Backtest;Capital de départ;En tête;Instrument;Devise;Début;Fin;Rendement de la stratégie en tête;Calculé le",
+    );
+    expect(csv).toContain(
+      "KO du 26/10/2021 au 26/10/2026;10000;Croisement de moyennes mobiles;KO;USD;2026-10-22;2026-10-26;0,234;2026-10-31T09:00:12Z",
+    );
+    vi.restoreAllMocks();
+  });
+
+  it("compare deux backtests cochés : courbes en base 100 et mesures côte à côte", async () => {
+    const user = userEvent.setup();
+    stubAnalyses();
+    const { router } = await renderAppAt("/my-analyses");
+
+    await user.click(await screen.findByRole("checkbox", { name: "Comparer KO à 5 000 USD" }));
+    await user.click(
+      screen.getByRole("checkbox", { name: "Comparer KO du 26/10/2021 au 26/10/2026" }),
+    );
+
+    expect(
+      await screen.findByRole("group", {
+        name: "Graphique : valeur de chaque courbe, en base 100",
+      }),
+    ).toBeInTheDocument();
+    // Lettres dans l'ordre du choix ; au départ, la meilleure stratégie de chaque backtest
+    expect(
+      screen.getByRole("checkbox", { name: /Achat-conservation/, checked: true }),
+    ).toBeInTheDocument();
+    const metrics = screen.getByRole("table", { name: "Mesures des courbes comparées" });
+    expect(
+      within(metrics)
+        .getAllByRole("columnheader")
+        .map((header) => header.textContent),
+    ).toEqual([
+      expect.stringContaining("Mesure"),
+      expect.stringContaining("A · Achat-conservation"),
+      expect.stringContaining("B · Croisement de moyennes mobiles"),
+    ]);
+    // Capitaux différents : la valeur finale n'est pas comparée, le rendement l'est
+    expect(within(metrics).getByRole("row", { name: /Valeur finale/ })).not.toHaveTextContent(
+      "la meilleure",
+    );
+    // La première ligne « Rendement » (la suivante est le rendement annualisé)
+    expect(within(metrics).getAllByRole("row", { name: /^Rendement/ })[0]).toHaveTextContent(
+      "+23,4 % (la meilleure)",
+    );
+    expect(
+      screen.getByText(
+        "B · Croisement de moyennes mobiles finit en tête : +23,4 % sur sa période, frais compris.",
+      ),
+    ).toBeInTheDocument();
+    // La sélection vit dans l'adresse : un rechargement la garde
+    expect(router.state.location.search).toBe("?compare=b2%2Cb1");
+  });
+
+  it("garde deux cases cochées coup sur coup, sans attendre l'adresse", async () => {
+    stubAnalyses();
+    const { router } = await renderAppAt("/my-analyses");
+    const second = await screen.findByRole("checkbox", { name: "Comparer KO à 5 000 USD" });
+    const first = screen.getByRole("checkbox", { name: "Comparer KO du 26/10/2021 au 26/10/2026" });
+
+    // Chaque case se coche dès le clic, avant que l'adresse ne suive ; le second clic, dans la
+    // même tâche, n'efface pas le premier
+    fireEvent.click(second);
+    expect(second).toBeChecked();
+    fireEvent.click(first);
+    expect(first).toBeChecked();
+    expect(second).toBeChecked();
+
+    await waitFor(() => {
+      expect(router.state.location.search).toBe("?compare=b2%2Cb1");
+    });
+  });
+
+  it("rouvre la comparaison depuis son adresse, et ignore un backtest inconnu", async () => {
+    stubAnalyses();
+    await renderAppAt("/my-analyses?compare=b1,inconnu,b2");
+
+    const metrics = await screen.findByRole("table", { name: "Mesures des courbes comparées" });
+    expect(within(metrics).getAllByRole("columnheader")).toHaveLength(3);
+  });
+
+  it("invite à lancer un premier backtest quand la liste est vide", async () => {
+    stubAnalyses({ "GET /api/v1/market/backtests": () => jsonResponse(200, []) });
+    await renderAppAt("/my-analyses");
+
+    expect(await screen.findByText("Aucun backtest enregistré")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Lancer un backtest" })).toHaveAttribute(
+      "href",
+      "/strategies",
+    );
+  });
+
+  it("le dit quand la liste est indisponible, et réessaie", async () => {
+    const user = userEvent.setup();
+    let isDown = true;
+    stubAnalyses({
+      "GET /api/v1/market/backtests": () =>
+        isDown ? jsonResponse(503, { status: 503 }) : jsonResponse(200, []),
+    });
+    await renderAppAt("/my-analyses");
+
+    expect(
+      await screen.findByText("Vos backtests sont indisponibles pour le moment."),
+    ).toBeInTheDocument();
+    isDown = false;
+    await user.click(screen.getByRole("button", { name: "Réessayer" }));
+    await waitFor(() => {
+      expect(screen.getByText("Aucun backtest enregistré")).toBeInTheDocument();
+    });
+  });
+
+  it("ne demande pas de backtests à un rôle qui n'en lance pas", async () => {
+    const instructor = fakeAccount({
+      roles: ["INSTRUCTOR"],
+      permissions: ["market:read", "academy:learn"],
+    });
+    let isAsked = false;
+    stubAnalyses(
+      {
+        "GET /api/v1/market/backtests": () => {
+          isAsked = true;
+          return jsonResponse(200, []);
+        },
+      },
+      instructor,
+    );
+    await renderAppAt("/my-analyses");
+
+    expect(await screen.findByText("Pas de backtest pour votre rôle")).toBeInTheDocument();
+    expect(isAsked).toBe(false);
+  });
+});

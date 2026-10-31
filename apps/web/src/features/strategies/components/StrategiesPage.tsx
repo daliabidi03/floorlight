@@ -1,7 +1,9 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { LineChart as CurvesIcon } from "lucide-react";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router";
 
+import { getListBacktestsQueryKey } from "@/shared/lib/api/generated/market-engine";
 import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -27,6 +29,7 @@ const DEFAULT_SYMBOL = "KO";
  * rechargement reprend où l'on en était, et « Mes analyses » rouvre un résultat.
  */
 export function StrategiesPage() {
+  const queryClient = useQueryClient();
   const [params, setParams] = useSearchParams();
   const jobId = params.get("job");
   const backtestId = params.get("backtest");
@@ -38,12 +41,13 @@ export function StrategiesPage() {
   const result = useBacktest(backtestId);
   const finishedResultId = followed.job?.status === "SUCCEEDED" ? followed.job.resultId : null;
 
-  // Le calcul fini : l'adresse passe au résultat, qui reste rouvrable
+  // Le calcul fini : l'adresse passe au résultat, qui reste rouvrable, et « Mes analyses » le liste
   useEffect(() => {
     if (finishedResultId !== null) {
       setParams({ backtest: finishedResultId }, { replace: true });
+      void queryClient.invalidateQueries({ queryKey: getListBacktestsQueryKey() });
     }
-  }, [finishedResultId, setParams]);
+  }, [finishedResultId, setParams, queryClient]);
 
   return (
     <div className="flex flex-col gap-6">

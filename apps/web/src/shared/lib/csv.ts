@@ -1,3 +1,5 @@
+import { downloadBlob } from "./download";
+
 /**
  * Export CSV des tableaux (docs/02 §6, règle 7). Séparateur « ; » et marque BOM UTF-8 :
  * c'est ce qu'attend Excel en français, où la virgule est le séparateur décimal.
@@ -40,10 +42,5 @@ export function csvDecimal(value: string | number | null | undefined): string {
 
 /** Déclenche le téléchargement d'un fichier CSV dans le navigateur. */
 export function downloadCsv(fileName: string, content: string): void {
-  const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = fileName;
-  link.click();
-  URL.revokeObjectURL(url);
+  downloadBlob(fileName, new Blob([content], { type: "text/csv;charset=utf-8" }));
 }

@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Download } 
 import { type ReactNode, useMemo, useState } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
-import { downloadCsv, toCsv } from "@/shared/lib/csv";
+import { type CsvColumn, downloadCsv, toCsv } from "@/shared/lib/csv";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 
 import { Button } from "./Button";
@@ -33,6 +33,11 @@ interface DataTableProps<Row> {
   pageSize?: number;
   /** Nom du fichier CSV ; pas de bouton d'export s'il est absent. */
   csvFileName?: string;
+  /**
+   * Colonnes exportées en CSV sans être affichées : des champs séparés pour un tableur (devise,
+   * dates de début et de fin) que l'écran regroupe dans une seule cellule.
+   */
+  csvOnlyColumns?: CsvColumn<Row>[];
 }
 
 type SortDirection = "ascending" | "descending";
@@ -66,6 +71,7 @@ export function DataTable<Row>({
   emptyState,
   pageSize = DEFAULT_PAGE_SIZE,
   csvFileName,
+  csvOnlyColumns = [],
 }: DataTableProps<Row>) {
   const [sort, setSort] = useState<SortState | null>(null);
   const [requestedPage, setRequestedPage] = useState(0);
@@ -103,7 +109,7 @@ export function DataTable<Row>({
       header: column.header,
       value: (row: Row) => column.csvValue?.(row) ?? "",
     }));
-    downloadCsv(fileName, toCsv(csvColumns, sortedRows));
+    downloadCsv(fileName, toCsv([...csvColumns, ...csvOnlyColumns], sortedRows));
   }
 
   return (

@@ -7,6 +7,7 @@ import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { money } from "../utils/backtest-format";
 import { BacktestMetricsTable } from "./BacktestMetricsTable";
+import { BacktestReportButton } from "./BacktestReportButton";
 import { EquityCurvesCard } from "./EquityCurvesCard";
 import { StrategyRulesCard } from "./StrategyRulesCard";
 
@@ -18,7 +19,11 @@ import { StrategyRulesCard } from "./StrategyRulesCard";
 export function BacktestResultView({ backtest }: { backtest: BacktestResponse }) {
   return (
     <div className="flex flex-col gap-6">
-      <Card title={backtest.name} description={`Calculé le ${formatDateTime(backtest.createdAt)}`}>
+      <Card
+        title={backtest.name}
+        description={`Calculé le ${formatDateTime(backtest.createdAt)}`}
+        actions={<BacktestReportButton backtest={backtest} />}
+      >
         <dl className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
           <div>
             <dt className="text-text-muted">Instrument</dt>

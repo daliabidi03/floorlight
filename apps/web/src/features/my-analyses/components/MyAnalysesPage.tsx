@@ -1,0 +1,123 @@
+import { useEffect, useState } from "react";
+import { useSearchParams } from "react-router";
+
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+import { Card } from "@/shared/ui/Card";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { ErrorState } from "@/shared/ui/ErrorState";
+import { Notice } from "@/shared/ui/Notice";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { Skeleton } from "@/shared/ui/Skeleton";
+
+import { useComparedBacktests } from "../hooks/useComparedBacktests";
+import { useSavedBacktests } from "../hooks/useSavedBacktests";
+import { compareParamOf, comparedIdsOf, MAX_COMPARED_BACKTESTS } from "../utils/comparison";
+import { BacktestComparison } from "./BacktestComparison";
+import { SavedBacktestsTable } from "./SavedBacktestsTable";
+
+const BACKTEST_PERMISSION = "strategy:run";
+const MIN_COMPARED = 2;
+
+/**
+ * Mes analyses (UI-09) : les résultats enregistrés, rouvrables, comparables et exportables (CSV et
+ * PDF). La sélection comparée est gardée dans l'adresse (`?compare=`) : un rechargement la garde.
+ * Les prédictions, l'agent IA, les stress tests et l'actuariat s'y ajouteront avec leurs phases.
+ */
+export function MyAnalysesPage() {
+  const { hasPermission } = useCurrentUser();
+  const canBacktest = hasPermission(BACKTEST_PERMISSION);
+  const [params, setParams] = useSearchParams();
+  // La sélection est un état de l'écran : une case se coche dès le clic. L'adresse la suit, après
+  // coup (le routeur navigue en transition) ; elle ne sert qu'à l'ouverture de la page.
+  const [selectedIds, setSelectedIds] = useState(() => comparedIdsOf(params.get("compare")));
+  const saved = useSavedBacktests(canBacktest);
+  const savedIds = new Set(saved.backtests?.map((backtest) => backtest.id) ?? []);
+  // Un identifiant inconnu (supprimé, ou celui d'un autre) est ignoré, jamais demandé
+  const comparedIds = selectedIds.filter((id) => savedIds.has(id));
+  const compared = useComparedBacktests(comparedIds.length >= MIN_COMPARED ? comparedIds : []);
+  const compareParam = compareParamOf(selectedIds);
+
+  useEffect(() => {
+    if ((params.get("compare") ?? "") !== compareParam) {
+      setParams(compareParam === "" ? {} : { compare: compareParam }, { replace: true });
+    }
+  }, [compareParam, params, setParams]);
+
+  function toggleCompared(backtestId: string) {
+    setSelectedIds((current) => {
+      const known = current.filter((id) => savedIds.has(id));
+      return known.includes(backtestId)
+        ? known.filter((id) => id !== backtestId)
+        : [...known, backtestId];
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Mes analyses"
+        description="Vos calculs enregistrés : rouvrez-les, comparez-les, exportez-les en CSV ou en PDF."
+      />
+      {canBacktest ? (
+        <>
+          <Card
+            title="Mes backtests"
+            description={`Cochez de 2 à ${MAX_COMPARED_BACKTESTS} backtests pour les comparer ; chacun reçoit une lettre, de A à D.`}
+          >
+            {saved.backtests !== null ? (
+              <SavedBacktestsTable
+                backtests={saved.backtests}
+                comparedIds={comparedIds}
+                onToggleCompared={toggleCompared}
+              />
+            ) : saved.error !== null ? (
+              <ErrorState
+                message="Vos backtests sont indisponibles pour le moment."
+                onRetry={saved.retry}
+              />
+            ) : (
+              <Skeleton className="h-48" />
+            )}
+          </Card>
+          {saved.backtests !== null && saved.backtests.length > 0 && (
+            <Card title="Comparer mes backtests">
+              {comparedIds.length < MIN_COMPARED ? (
+                <EmptyState
+                  title={
+                    saved.backtests.length < MIN_COMPARED
+                      ? "Un seul backtest enregistré"
+                      : "Cochez au moins deux backtests"
+                  }
+                  description={
+                    saved.backtests.length < MIN_COMPARED
+                      ? "Lancez un deuxième backtest dans l'écran Stratégies pour comparer deux résultats."
+                      : "Les courbes choisies se superposent ici, en base 100, avec leurs mesures côte à côte."
+                  }
+                />
+              ) : compared.backtests !== null ? (
+                <BacktestComparison key={comparedIds.join()} backtests={compared.backtests} />
+              ) : compared.hasError ? (
+                <ErrorState
+                  message="Les backtests à comparer sont indisponibles pour le moment."
+                  onRetry={compared.retry}
+                />
+              ) : (
+                <Skeleton className="h-96" />
+              )}
+            </Card>
+          )}
+        </>
+      ) : (
+        <Notice tone="info" title="Pas de backtest pour votre rôle">
+          Les backtests sont réservés aux rôles qui testent des stratégies : trader, analyste et
+          administrateur.
+        </Notice>
+      )}
+      <Notice tone="info" title="Bientôt sur cette page">
+        Les prédictions et les décisions de l'agent IA (Phase 7), les stress tests (Phase 8) et les
+        études actuarielles (Phase 9) s'ajouteront ici, rouvrables, comparables et exportables de la
+        même façon.
+      </Notice>
+    </div>
+  );
+}

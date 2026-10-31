@@ -1,5 +1,6 @@
 import { formatDate, formatDayWithWeekday } from "@/shared/i18n/format";
 import type { BacktestResponse } from "@/shared/lib/api/generated/market-engine";
+import { csvDecimal } from "@/shared/lib/csv";
 import { ChartCard } from "@/shared/ui/ChartCard";
 import { LineChart } from "@/shared/ui/charts/LineChart";
 import { DataTable } from "@/shared/ui/DataTable";
@@ -53,7 +54,7 @@ export function EquityCurvesCard({ backtest }: { backtest: BacktestResponse }) {
               isNumeric: true,
               render: (row: CurveRow) => money(row.values[rank] ?? 0, backtest.currency),
               sortValue: (row: CurveRow) => Number(row.values[rank]),
-              csvValue: (row: CurveRow) => row.values[rank] ?? "",
+              csvValue: (row: CurveRow) => csvDecimal(row.values[rank]),
             })),
           ]}
         />

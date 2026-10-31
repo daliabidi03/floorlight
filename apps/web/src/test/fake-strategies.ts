@@ -1,5 +1,6 @@
 import type {
   BacktestResponse,
+  BacktestSummaryResponse,
   Comparison,
   OperandSchema,
   StrategyRulesSchemaOutput,
@@ -330,5 +331,24 @@ export function fakeBacktest(overrides: Partial<BacktestResponse> = {}): Backtes
       ),
     ],
     ...overrides,
+  };
+}
+
+/** Le résumé d'un backtest, tel que la liste de « Mes analyses » le reçoit (sans courbes). */
+export function fakeBacktestSummary(backtest: BacktestResponse): BacktestSummaryResponse {
+  return {
+    id: backtest.id,
+    name: backtest.name,
+    symbol: backtest.symbol,
+    currency: backtest.currency,
+    firstDay: backtest.firstDay,
+    lastDay: backtest.lastDay,
+    initialCapital: backtest.initialCapital,
+    isSynthetic: backtest.isSynthetic,
+    createdAt: backtest.createdAt,
+    strategies: backtest.strategies.map((strategy) => ({
+      name: strategy.name,
+      totalReturn: strategy.metrics.totalReturn,
+    })),
   };
 }

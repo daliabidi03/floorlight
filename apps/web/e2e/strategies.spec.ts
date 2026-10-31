@@ -1,10 +1,32 @@
-import { expect, test } from "@playwright/test";
+import { readFile } from "node:fs/promises";
+
+import { expect, type Page, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
 import { collectConsoleProblems, isAgainstRunningStack, signInAsNewClient } from "./session";
 
 /** Un backtest de 4 stratégies sur 5 ans prend quelques secondes ; la CI a 2 processeurs. */
 const BACKTEST_TIMEOUT_MS = 60_000;
+
+/** « 2026-10-26 » → « 26/10/2026 ». */
+function frenchDay(day: string): string {
+  return day.split("-").reverse().join("/");
+}
+
+/**
+ * Lance le backtest du formulaire et attend son résultat. Renvoie son nom, celui que le serveur
+ * donne par défaut : « KO du 26/10/2021 au 26/10/2026 ».
+ */
+async function runBacktest(page: Page): Promise<string> {
+  const firstDay = await page.getByLabel("Début", { exact: true }).inputValue();
+  const lastDay = await page.getByLabel("Fin", { exact: true }).inputValue();
+  const name = `KO du ${frenchDay(firstDay)} au ${frenchDay(lastDay)}`;
+  await page.getByRole("button", { name: "Lancer le backtest" }).click();
+  await expect(page.getByRole("heading", { level: 2, name })).toBeVisible({
+    timeout: BACKTEST_TIMEOUT_MS,
+  });
+  return name;
+}
 
 /**
  * Stratégies et backtesting sur la plateforme démarrée (ANA-03 à ANA-05, NFR-01) : le formulaire
@@ -102,6 +124,61 @@ test.describe("stratégies sur la plateforme démarrée", () => {
     await expect(
       page.getByRole("table", { name: "Mesures de chaque stratégie" }).getByRole("columnheader"),
     ).toHaveCount(6);
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("un client retrouve ses backtests dans « Mes analyses », les compare et télécharge le rapport PDF", async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(180_000);
+    const consoleProblems = collectConsoleProblems(page);
+    await signInAsNewClient(page, "analyses");
+    await page.goto("/strategies");
+    await expect(page.getByLabel("Début")).not.toHaveValue("");
+    const fiveYears = await runBacktest(page);
+    // Le second sur une période plus courte : un autre nom, des périodes différentes
+    const lastDay = await page.getByLabel("Fin", { exact: true }).inputValue();
+    await page
+      .getByLabel("Début", { exact: true })
+      .fill(`${String(Number(lastDay.slice(0, 4)) - 2)}${lastDay.slice(4)}`);
+    const twoYears = await runBacktest(page);
+    expect(twoYears).not.toBe(fiveYears);
+
+    await page
+      .getByRole("navigation", { name: "Navigation principale" })
+      .getByRole("link", { name: "Mes analyses" })
+      .click();
+    const list = page.getByRole("table", { name: "Mes backtests" });
+    // L'en-tête et mes deux backtests, le plus récent en premier
+    await expect(list.getByRole("row")).toHaveCount(3);
+    await page.getByRole("checkbox", { name: `Comparer ${fiveYears}` }).check();
+    await page.getByRole("checkbox", { name: `Comparer ${twoYears}` }).check();
+    await expect(page).toHaveURL(/\?compare=/);
+    await expect(
+      page.getByRole("group", { name: "Graphique : valeur de chaque courbe, en base 100" }),
+    ).toBeVisible();
+    await expect(page.getByText("Périodes différentes")).toBeVisible();
+    // La meilleure stratégie de chaque backtest, côte à côte
+    await expect(
+      page.getByRole("table", { name: "Mesures des courbes comparées" }).getByRole("columnheader"),
+    ).toHaveCount(3);
+    const accessibility = await analyzeAccessibility(page);
+    expect(accessibility.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
+      [],
+    );
+    await page.screenshot({ path: testInfo.outputPath("mes-analyses.png"), fullPage: true });
+
+    const downloaded = page.waitForEvent("download");
+    await list.getByRole("button", { name: `Rapport PDF de ${fiveYears}` }).click();
+    const report = await downloaded;
+    expect(report.suggestedFilename()).toBe("backtest-KO-rapport.pdf");
+    const content = await readFile(await report.path());
+    expect(content.subarray(0, 5).toString("latin1")).toBe("%PDF-");
+    await report.saveAs(testInfo.outputPath("rapport-backtest.pdf"));
+
+    // Rouvert depuis la liste, sans recalcul
+    await list.getByRole("link", { name: `Rouvrir ${fiveYears}` }).click();
+    await expect(page.getByRole("heading", { level: 2, name: fiveYears })).toBeVisible();
     expect(consoleProblems).toEqual([]);
   });
 });

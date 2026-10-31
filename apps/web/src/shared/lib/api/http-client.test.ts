@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { jsonResponse } from "@/test/render";
 
-import { ApiError, httpClient } from "./http-client";
+import { ApiError, fetchFile, httpClient } from "./http-client";
 
 function respondWith(response: Response) {
   const fetchMock = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(() =>
@@ -66,5 +66,46 @@ describe("client HTTP du code généré", () => {
     await expect(httpClient("/api/v1/orders/1", { method: "DELETE" })).resolves.toMatchObject({
       status: 204,
     });
+  });
+});
+
+describe("téléchargement d'un fichier (rapport PDF)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("demande le type voulu, avec les cookies, et renvoie le fichier", async () => {
+    const fetchMock = respondWith(
+      new Response("%PDF-1.4", { status: 200, headers: { "Content-Type": "application/pdf" } }),
+    );
+
+    const file = await fetchFile("/api/v1/market/backtests/b1/report.pdf", "application/pdf");
+
+    expect(await file.text()).toBe("%PDF-1.4");
+    const init = fetchMock.mock.calls[0]?.[1];
+    expect(new Headers(init?.headers).get("Accept")).toBe("application/pdf");
+    expect(init?.credentials).toBe("include");
+  });
+
+  it("lève une ApiError avec le problème du serveur (ex. backtest introuvable)", async () => {
+    respondWith(jsonResponse(404, { status: 404, detail: "Backtest introuvable." }));
+
+    const error = await fetchFile(
+      "/api/v1/market/backtests/b1/report.pdf",
+      "application/pdf",
+    ).catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(ApiError);
+    expect(error).toMatchObject({ status: 404, body: { detail: "Backtest introuvable." } });
+  });
+
+  it("refuse un fichier d'un autre type (ex. page HTML renvoyée par erreur)", async () => {
+    respondWith(
+      new Response("<!doctype html>", { status: 200, headers: { "Content-Type": "text/html" } }),
+    );
+
+    await expect(
+      fetchFile("/api/v1/market/backtests/b1/report.pdf", "application/pdf"),
+    ).rejects.toBeInstanceOf(ApiError);
   });
 });

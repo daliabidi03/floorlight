@@ -1,6 +1,6 @@
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { DataTable, type DataTableColumn } from "./DataTable";
 import { EmptyState } from "./EmptyState";
@@ -48,6 +48,10 @@ function symbolsInOrder(): string[] {
 }
 
 describe("DataTable", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it("affiche les lignes dans l'ordre reçu tant qu'on ne trie pas", () => {
     renderTable();
 
@@ -94,6 +98,39 @@ describe("DataTable", () => {
     const region = screen.getByRole("group", { name: "Instruments" });
     expect(region).toHaveAttribute("tabindex", "0");
     expect(within(region).getByRole("table", { name: "Instruments" })).toBeInTheDocument();
+  });
+
+  it("exporte en CSV ses colonnes, puis celles qui ne sont pas affichées", async () => {
+    const user = userEvent.setup();
+    const files: Blob[] = [];
+    Object.defineProperty(URL, "createObjectURL", {
+      configurable: true,
+      value: (blob: Blob) => {
+        files.push(blob);
+        return "blob:export";
+      },
+    });
+    Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: () => undefined });
+    vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    render(
+      <DataTable
+        caption="Instruments"
+        columns={COLUMNS.map((column) => ({
+          ...column,
+          csvValue: (row: Row) => String(column.sortValue?.(row)),
+        }))}
+        rows={ROWS.slice(0, 1)}
+        getRowId={(row) => row.symbol}
+        csvFileName="instruments.csv"
+        csvOnlyColumns={[{ header: "Devise", value: () => "USD" }]}
+        emptyState={<EmptyState title="Aucun instrument" description="Rien à afficher." />}
+      />,
+    );
+
+    expect(screen.queryByRole("columnheader", { name: "Devise" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Exporter en CSV" }));
+
+    expect(await files[0]?.text()).toContain("Symbole;Prix;Devise\r\nBETA;20;USD");
   });
 
   it("affiche l'état vide quand il n'y a aucune ligne", () => {

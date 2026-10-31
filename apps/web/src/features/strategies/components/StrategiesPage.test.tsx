@@ -30,6 +30,26 @@ function stubStrategies(handlers: Record<string, FakeHandler> = {}) {
   });
 }
 
+/** Les fichiers que le navigateur aurait téléchargés, et leurs noms. */
+function captureDownloads() {
+  const files: Blob[] = [];
+  const names: string[] = [];
+  Object.defineProperty(URL, "createObjectURL", {
+    configurable: true,
+    value: (blob: Blob) => {
+      files.push(blob);
+      return "blob:export";
+    },
+  });
+  Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: () => undefined });
+  vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+    this: HTMLAnchorElement,
+  ) {
+    names.push(this.download);
+  });
+  return { files, names };
+}
+
 describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
   it("propose quatre stratégies, la référence en premier, sur les 5 dernières années", async () => {
     stubStrategies();
@@ -233,6 +253,61 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     expect(
       screen.getByRole("group", { name: "Graphique : valeur de chaque stratégie" }),
     ).toBeInTheDocument();
+  });
+
+  it("exporte mesures et courbes en CSV, nombres à la virgule décimale (Excel en français)", async () => {
+    const user = userEvent.setup();
+    const { files } = captureDownloads();
+    stubStrategies();
+    await renderAppAt(`/strategies?backtest=${BACKTEST_ID}`);
+
+    const metrics = await screen.findByRole("group", { name: "Mesures de chaque stratégie" });
+    await user.click(
+      within(metrics.parentElement ?? metrics).getByRole("button", { name: "Exporter en CSV" }),
+    );
+    await user.click(screen.getByText("Voir les données"));
+    const curves = screen.getByRole("group", {
+      name: "Valeur de chaque stratégie, séance par séance",
+    });
+    await user.click(
+      within(curves.parentElement ?? curves).getByRole("button", { name: "Exporter en CSV" }),
+    );
+
+    const [measuresCsv, curvesCsv] = await Promise.all(files.map((file) => file.text()));
+    expect(measuresCsv).toContain("Valeur finale;11210,00;12340,00");
+    expect(measuresCsv).toContain("Rendement;0,121;0,234");
+    expect(measuresCsv).toContain("Ratio de Sharpe;0,83;0,83");
+    expect(curvesCsv).toContain("2026-10-26;11210,00;12340,00");
+    vi.restoreAllMocks();
+  });
+
+  it("télécharge le rapport PDF du résultat, ou dit pourquoi c'est impossible (UI-09)", async () => {
+    const user = userEvent.setup();
+    const { files, names } = captureDownloads();
+    let isGone = false;
+    const report = vi.fn<FakeHandler>(() =>
+      isGone
+        ? jsonResponse(404, { status: 404, detail: "Backtest introuvable." })
+        : new Response("%PDF-1.4", { status: 200, headers: { "Content-Type": "application/pdf" } }),
+    );
+    stubStrategies({ [`GET /api/v1/market/backtests/${BACKTEST_ID}/report.pdf`]: report });
+    await renderAppAt(`/strategies?backtest=${BACKTEST_ID}`);
+
+    const button = await screen.findByRole("button", {
+      name: "Rapport PDF de KO du 26/10/2021 au 26/10/2026",
+    });
+    await user.click(button);
+
+    await waitFor(() => {
+      expect(names).toEqual(["backtest-KO-rapport.pdf"]);
+    });
+    expect(await files[0]?.text()).toBe("%PDF-1.4");
+    expect(new Headers(report.mock.calls[0]?.[0]?.headers).get("Accept")).toBe("application/pdf");
+
+    isGone = true;
+    await user.click(button);
+    expect(await screen.findByRole("alert")).toHaveTextContent("Backtest introuvable.");
+    vi.restoreAllMocks();
   });
 
   it("le dit quand la bibliothèque est indisponible", async () => {
