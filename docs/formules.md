@@ -77,6 +77,10 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-MKT-16 | Rejeu : horloge virtuelle et avancement dans la journée | ANA-03, ADM-06 | `replay.py::ReplayClock`, `day_progress`, `next_opening`, `session_close` ; `replay_feed_builder.py::replay_start` | `test_replay.py`, `test_replay_feed.py` | ✅ |
 | F-MKT-17 | Corrélations complétées pour un facteur sans historique réel | ADM-02, ADM-06 | `correlation_completion.py::complete_correlation` ; `simulation_factory.py::simulation_correlation` | `test_correlation_completion.py`, `test_simulation_correlation.py` | ✅ |
 | F-MKT-18 | Données de départ d'un instrument : prix, volatilité, volume moyen, pas de cotation | TRD-01, TRD-02 | `reference_statistics.py::reference_statistics`, `tick_size_for` | `test_reference_statistics.py` | ✅ |
+| F-MKT-19 | Variation sur une période (1 jour à tout l'historique) | UI-06, OBJ-03 | `market_overview.py::period_statistics`, `change_since` | `test_market_overview.py` | ✅ |
+| F-MKT-20 | Amplitude du jour | UI-06 | `market_overview.py::period_statistics` | `test_market_overview.py` | ✅ |
+| F-MKT-21 | Volatilité annualisée d'une période | UI-06 | `market_overview.py::period_statistics` (F-RSK-01) | `test_market_overview.py` | ✅ |
+| F-MKT-22 | Activité relative (volume de la période sur son habitude) | UI-06 | `market_overview.py::relative_volume` | `test_market_overview.py` | ✅ |
 | F-ANA-01 | Moyennes mobiles simple (SMA) et exponentielle (EMA) | ANA-01, UI-07 | `indicators.py::sma`, `ema` | `test_indicators.py::TestMovingAverages` | ✅ |
 | F-ANA-02 | RSI de Wilder | ANA-01 | `indicators.py::rsi`, `wilder` | `TestRelativeStrengthIndex` | ✅ |
 | F-ANA-03 | MACD, signal et histogramme | ANA-01 | `indicators.py::macd` | `TestMacd` | ✅ |
@@ -401,6 +405,37 @@ Modèles du mode Simulé (ADR-007 D5). Les tirages aléatoires sont des paramèt
 - **Implémentation :** `market-engine/app/domain/reference_statistics.py`
 - **Test :** `test_reference_statistics.py::test_last_close_average_volume_and_volatility_of_an_alternating_series`, `test_tick_size_is_the_market_tick_or_finer_for_a_low_price`
 
+
+---
+
+### F-MKT-19 — Variation sur une période
+
+- **Exigences :** UI-06, OBJ-03 (résumé des marchés de la page d'accueil, ADR-022 D2).
+- **Définition :** $\Delta = P_{\text{dernier}} / P_{\text{départ}} - 1$, où $P_{\text{départ}}$ est la clôture de la séance qui précède les $n$ séances de la période ($n$ = 1, 5, 21, 252 ; tout l'historique : la première séance). Si l'historique est plus court que la période, le départ est la première séance, et l'écran le dit.
+- **Unités :** fraction (affichée en %, signée, avec ▲ ou ▼) ; pour un taux à 10 ans, l'écart est donné en points de pourcentage, pas en variation relative.
+- **Direct :** le départ est relevé tous les quarts d'heure ; le dernier cours est relu à chaque appel. Sur un jour, une séance commencée après le relevé est comparée à la veille.
+- **Exemple calculé à la main :** clôtures …, 100, 105, 110 : un jour $110/105 - 1 = +4{,}7619\,\%$ ; sept séances 90, 100, 101, 102, 104, 108, 110 : une semaine part de la 2e (100) : $110/100 - 1 = +10\,\%$.
+- **Implémentation :** `market-engine/app/domain/market_overview.py::period_statistics`, `change_since`
+- **Test :** `test_market_overview.py::TestPeriodStatistics`, `test_market_overview_integration.py::TestMovers`
+
+### F-MKT-20 — Amplitude du jour
+
+- **Définition :** $A = (H - L) / C_{\text{veille}}$, plus haut et plus bas de la séance rapportés à la clôture de la veille.
+- **Exemple :** veille 100, séance entre 102 et 104 : $A = 2/100 = 2\,\%$.
+- **Implémentation et test :** comme F-MKT-19 (`test_one_day_compares_the_last_close_to_the_day_before`).
+
+### F-MKT-21 — Volatilité annualisée d'une période
+
+- **Définition :** $\sigma = s(r)\sqrt{252}$ sur les rendements simples des séances de la période, $s$ écart-type sans biais ($n-1$) ; la même formule que F-RSK-01 (`risk_metrics.annualized_volatility`).
+- **Exemple :** 100, 110, 99 : rendements $+10\,\%$ et $-10\,\%$ ; $s = \sqrt{2 \times 0{,}1^2 / 1} = 0{,}141421$ ; $\sigma = 0{,}141421 \times \sqrt{252} = 2{,}245$.
+- **Test :** `test_the_volatility_of_a_period_is_annualized`.
+
+### F-MKT-22 — Activité relative
+
+- **Définition :** $\text{AR} = \bar V_{\text{période}} / \bar V_{60}$ : volume moyen des séances de la période, rapporté au volume moyen des 60 séances qui la précèdent. 1 : activité habituelle ; 2 : deux fois plus d'échanges que d'habitude. Aucune valeur sans volume publié (devises, obligations calculées) ni sur tout l'historique.
+- **Pourquoi pas le volume brut :** il mêle des devises et des tailles de titres différentes ; un rapport à l'habitude se compare d'un instrument à l'autre.
+- **Exemple :** 60 séances à 1 000, puis 3 000 et 1 000 : $\bar V = 2\,000$, soit $\text{AR} = 2{,}0$.
+- **Implémentation :** `market_overview.py::relative_volume` · **Test :** `TestRelativeVolume`.
 ---
 
 ## Analyse technique (F-ANA)

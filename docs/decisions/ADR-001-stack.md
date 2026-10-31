@@ -116,6 +116,8 @@ Ajoutée le 31/10/2026 (Phase 5, ADR-021) : le paquet du dépôt **`floorlight-j
 
 Ajoutées le 31/10/2026 (Phase 5, tranche 5c, ADR-021 D10), dans `market-engine` : **ReportLab 5.0.1** (BSD ; version du 20/08/2026 ; rapport PDF d'un backtest : vrai texte, ordre de lecture, métadonnées, graphique vectoriel), qui apporte **Pillow 12.3.0** (MIT-CMU ; version du 01/07/2026). Pour les tests et mypy : **pypdf 6.20.1** (BSD-3 ; version du 12/10/2026 ; lecture du texte des rapports produits) et **types-reportlab 5.0.0.20261008** (Apache-2.0 ; annotations de type de typeshed). Toutes gratuites et maintenues ; aucune police embarquée (les polices standard du PDF suffisent).
 
+Ajoutée le 31/10/2026 (refonte visuelle 2, ADR-022 D7), dans `market-engine` : **pycountry 26.2.16** (LGPL-2.1, version du 17/02/2026, utilisée comme bibliothèque, sans modification) : la table officielle ISO 3166-1, pour relier le code alpha-3 de la Banque mondiale au code numérique des contours de la carte de l'inflation.
+
 ### Frontend (`apps/web`)
 
 | Domaine | Paquets |

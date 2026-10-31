@@ -5,6 +5,94 @@
 
 ---
 
+## 31/10/2026 — Refonte visuelle 2, tranche 2c : tableau de bord « verre » (ADR-022 D9)
+
+### Fait
+
+- **Effet verre sur le tableau de bord seulement** (docs/02 §10 mis à jour) :
+  - cartes translucides : surface 1 à 76 % en sombre et 70 % en clair, flou de 16 px, fine bordure lumineuse, liseré haut, ombre légère ;
+  - fond de trois halos doux (signal ambre, info, gain) sous la grille de terminal ;
+  - tokens `--glass-*` et `--backdrop-glow-*`, classe `surface-glass`, `GlassSurface`. La carte partagée `Card`, l'en-tête et « Que se passe-t-il sur les marchés ? » lisent la surface du contexte (`useSurfaceClasses`) ; les autres écrans restent opaques.
+- **Repli opaque** sans `backdrop-filter` ou quand l'utilisateur préfère moins de transparence (`prefers-reduced-transparency`).
+- **Contraste vérifié par un test** (`tokens.test.ts`) : texte ≥ 4,5:1 et interface ≥ 3:1 sur une carte en verre posée au cœur de chaque halo, dans les deux thèmes.
+- **Grille régulière** (`rowWidths`) : deux demi-widgets consécutifs partagent une rangée et la même hauteur ; un demi-widget seul prend toute la rangée.
+
+### Vérifié
+
+- Écran ouvert dans les deux thèmes, en haut et sur toute la hauteur : console propre, aucune carte écrasée ni case vide.
+- Chaîne complète sur les tranches 2a à 2c :
+  - `task check` vert ;
+  - parcours réels (`MARKET_SESSION_HOURS=ignored task up`, `task test:e2e:stack`) verts après les corrections ci-dessous.
+
+### Problèmes trouvés et corrigés
+
+- **Tableau de bord, défilement horizontal de 8 px sur mobile** (`responsive.spec.ts`) : le fond en dégradé débordait de 24 px de chaque côté, plus que la marge de 16 px du cadre sur un téléphone. Il suit maintenant la marge du cadre (16 px, puis 24 px).
+- **Accueil, décalage au chargement de 0,00009** (parcours réel `screens.spec.ts`, seuil 0 pour un écran public) : le premier chiffre de l'ouverture s'élargissait à l'arrivée du nombre (« — » puis « 1 082 ») et poussait les deux autres. Chaque chiffre réserve maintenant la largeur de cinq chiffres.
+- **Découvrir, sources du pied de page absentes sur une machine chargée** : le pied de page lit ses sources à son approche, mais le défilement doux finissait avant le bas réel d'une page qui grandit encore. Le parcours revient au pied de page jusqu'à ce que le défilement soit posé ; l'écran n'avait pas d'erreur.
+
+### Prochaine étape
+
+Tranche 2d : écran Marchés (barre de filtres collante, recherche classée, actualités filtrées par période et par titre).
+
+---
+
+## 31/10/2026 — Refonte visuelle 2, tranche 2b : stratégies et économie sur la page d'accueil (ADR-022 D6, D7)
+
+### Fait
+
+- **Vitrine des stratégies** : les cinq stratégies de la bibliothèque, testées chaque jour sur cinq ans avec le modèle d'exécution unique (calcul extrait du job, `BacktestService.compute`, sans duplication) ; un visiteur voit l'obligation du Trésor 2035 (prix calculé sur les courbes officielles), un inscrit Coca-Cola ; table `strategy_showcases` (migration 0031) ; cartes avec la mini-courbe en base 100, Sharpe, baisse maximale, transactions.
+- **Carte mondiale de l'inflation** : Banque mondiale (CC BY 4.0), relevée chaque jour, agrégats écartés ; codes ISO reliés aux contours par pycountry (ADR-001) ; échelle séquentielle validée dans les deux thèmes (`--seq-1` à `--seq-7`) ; survol et tableau des pays.
+- **Calendrier économique** et **onglet « Économie »** sur des routes publiques ; un visiteur ne reçoit aucun chiffre de la BCT.
+- Tests : `test_world_inflation.py`, `test_home_economy_integration.py` (vitrine en base 100 pour les deux publics, inflation collectée puis servie avec son code de carte, Banque mondiale en panne : rien n'est remplacé, macro publique sans BCT, calendrier limité à deux semaines), `HomePage.test.tsx` (12 cas).
+
+### Problèmes trouvés et corrigés (pendant les tranches 2a et 2b)
+
+- **Débordement horizontal de toute la page d'accueil** (jusqu'à 786 px, trouvé par `responsive.spec.ts`) : les textes pour lecteurs d'écran des cartes défilantes (position absolue) s'accrochaient au cadre hors de la liste qui défile, et échappaient à son rognage. La liste est maintenant positionnée.
+- **Polices du premier écran** (`fonts.spec.ts`) : trois textes en chasse fixe prenaient une graisse au-delà de 400 (en-tête de colonne du pied de page et pastille d'un titre héritant de la graisse du titre, chiffres en 500), ce qui demandait une police de plus au premier écran. Ramenés à 400.
+- Vignette de la carte « Taux » trop large à 320 px : ligne qui passe à la ligne.
+- Vitrine des stratégies : un premier jet relançait le calendrier et l'inflation chaque minute tant que la vitrine n'était pas prête ; chaque calcul a maintenant son propre rythme.
+
+### Prochaine étape
+
+Tranche 2c : tableau de bord « verre ».
+
+---
+
+## 31/10/2026 — Refonte visuelle 2, tranche 2a : la page d'accueil devient un portail de marché (ADR-022)
+
+### Fait
+
+- **Captures « avant »** de tous les écrans, dans les deux thèmes (`docs/captures/design/refonte-2/avant/`).
+- **market-engine, résumé des marchés** (ADR-022 D1, D2) :
+  - mesures de période (`period_statistics`, migration 0030), relevées tous les quarts d'heure par `official-data` sur tout l'historique (1 082 instruments en une vingtaine de secondes) ; variation recalculée à chaque appel sur la dernière clôture, donc en direct ;
+  - formules F-MKT-19 à F-MKT-22 (variation, amplitude du jour, volatilité de la période, activité relative), chacune calculée à la main dans `test_market_overview.py` ;
+  - routes `overview/summary`, `overview/movers`, `overview/series/{symbol}`, pour un inscrit et pour un visiteur ; un visiteur ne voit que les instruments simulés et les obligations calculées sur les courbes officielles, les autres sont nommés sans chiffre ;
+  - routes publiques `figures`, `instruments/search`, `news`.
+- **Recherche intelligente** (D5) : symbole, nom, ISIN, secteur ; sans accents ; fautes de frappe tolérées ; résultats classés ; environ 5 ms ; utilisée par la palette Ctrl+K des pages publiques et du simulateur.
+- **Page d'accueil** (D3) : ouverture courte et vrais chiffres, résumé des marchés (grand graphique, indices majeurs, cartes), marchés en onglets pilule avec cartes défilantes, actualités en grille, « Apprendre en pratiquant » ; en-tête (recherche, menu, un seul bouton coloré) et pied de page en colonnes, sources officielles citées.
+- **Page « Découvrir »** (`/discover`) : le récit de l'ADR-015, avec la planète interactive (EXT-11, critère mis à jour dans docs/01 à la demande de l'utilisateur).
+- **Composants partagés** (D4) : `ChangeValue`, `Monogram`, `Sparkline`, `SectionTitle`, `PillTabs`, `HorizontalScroller`, `SiteFooter`, courbe remplie de `LineChart` ; `TrendIcon` passe aux triangles ▲ ▼ partout.
+- docs/02 (§3, §4, §7, §8 bis), docs/01 (EXT-11), formules, matrice (UI-06, EXT-11), ADR-022.
+
+### Vérifié
+
+- Le taux à 10 ans des États-Unis affiché (5,05 %) correspond à la H.15 de la Réserve fédérale (4,98 à 5,05 % cette semaine-là) ; le S&P 500 (7 580,07, −1,82 %) au cours de clôture du jour.
+- Page ouverte dans un vrai navigateur, visiteur et inscrit, sombre et clair, 1 280 et 390 px : console propre.
+- Parcours `home.spec.ts` et `discover.spec.ts` : WCAG 2.2 AA dans les deux thèmes, aucun décalage ni tâche longue pendant le défilement, 320 px sans débordement.
+
+### Problèmes trouvés et corrigés
+
+- Cartes « Feu de risque » et « Sous le capot » vides tant qu'elles n'approchaient pas de l'écran : elles réservent leur place (squelette).
+- Grand graphique moins haut que la liste des indices (une bande vide sous la courbe) : la courbe remplit la hauteur de sa carte (mesurée, sans décalage) et les lignes des indices sont resserrées.
+- Une courbe remplie seule portait son nom au bout : retiré, le titre de la carte la nomme.
+- Mon premier test d'une nouvelle clôture comparait deux variations égales (22/21 = 110/105) : valeur changée.
+
+### Prochaine étape
+
+Tranche 2b : stratégies (mini-courbes de backtest réel) et économie (carte mondiale de l'inflation, calendrier en direct).
+
+---
+
 ## 31/10/2026 — Décisions en attente : rétention, veille du risque groupée, pas sombres des graphiques
 
 ### Fait (décisions de l'utilisateur du 31/10/2026)
