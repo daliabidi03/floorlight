@@ -5,6 +5,43 @@
 
 ---
 
+## 31/10/2026 — Phase 5, tranche 5c : « Mes analyses », exports CSV et PDF (UI-09 ; ADR-021 D10)
+
+### Fait
+
+- **Rapport PDF d'un backtest**, rédigé par market-engine avec ReportLab (`GET /backtests/{backtestId}/report.pdf`, propriétaire seul) : sources avec licence et date, méthode sans biais d'anticipation, courbes (couleurs et tirets de l'écran), mesures côte à côte, règles de chaque stratégie en français (la rédaction unique de la tranche 5b), avertissement. Vrai texte et métadonnées ; vérifié par extraction du texte (pypdf), dont un exemple calculé à la main (10 actions achetées à 100, revendues 110 : 1 100,00 USD, +10,0 %).
+- **Écran « Mes analyses »** (`/my-analyses`) : mes backtests (rouvrir, rapport PDF, export CSV de la liste) ; comparaison de 2 à 4 backtests nommés A à D, sélection gardée dans l'adresse ; courbes en base 100 (F-STR-04) et mesures côte à côte ; périodes, devises ou capitaux différents signalés, montants alors non classés.
+- Bouton « Rapport PDF » aussi sur le résultat de l'écran Stratégies.
+- Téléchargement d'un fichier par la session (`fetchFile`), avec renouvellement du jeton ; `downloadBlob` partagé par les exports JSON, CSV et PDF.
+- ADR-021 D10 ; ADR-001 (ReportLab 5.0.1, Pillow 12.3.0, pypdf 6.20.1, types-reportlab) ; formule F-STR-04.
+
+### Problèmes trouvés et corrigés
+
+- **Exports CSV des stratégies au point décimal** (tranche 5a) : Excel en français les lisait comme du texte. Reproduit par un test (« Rendement;0,121;0,234 » attendu), corrigé par `csvDecimal`, comme les autres tableaux.
+- **« -0,0 % » dans le rapport** pour un drawdown nul (zéro négatif de l'arrondi) : arrondi aligné sur l'écran (moitié loin de zéro), jamais « -0 » ; épinglé par le test calculé à la main.
+- Rapport : axes et légende en Times (police par défaut des graphiques ReportLab), en-tête « Achat-conserva tion » coupé au milieu du mot, tableau coupé entre deux pages : Helvetica partout, coupure au trait d'union, titres gardés avec leur graphique et leur tableau. Vu sur un rendu de 6 stratégies.
+- Commentaire faux dans market-engine : `strategy:run` n'appartient pas au formateur (V3 : trader, analyste, administrateur).
+- La liste de « Mes analyses » pouvait rester 30 s en cache sans le nouveau résultat : marquée périmée à la fin du calcul.
+- **Case « Comparer » qui se décochait un instant** (trouvé par le parcours réel) : la case suivait l'adresse, que React Router met à jour en transition ; entre le clic et la navigation, React la décochait, et deux clics rapides pouvaient perdre le premier. La sélection est désormais un état de l'écran, que l'adresse suit. Les tests unitaires ne le voient pas (`act()` termine la transition) ; le parcours réel, si.
+- **« Meilleure » valeur entre 9,95 USD et 9,95 USD** (vu sur la capture) : la comparaison portait sur les valeurs brutes (9,9547 et 9,9479). Elle porte maintenant sur les valeurs affichées (centime, dixième de %, centième), à l'écran comme dans le PDF ; tests à l'appui.
+- **Liste des backtests trop large** (vu sur la capture, colonne Actions coupée, noms sur 4 lignes) : 5 colonnes à l'écran ; instrument, devise, dates et rendement restent séparés dans le CSV (`csvOnlyColumns` du `DataTable`).
+- Parcours réel : « Fin » désignait aussi la bulle « Valeur finale » du résultat affiché ; libellés exacts.
+
+### Vérifié
+
+- `task check` vert ; parcours réels : 99 réussis sur la plateforme complète, puis stratégies et revue des écrans (deux thèmes) rejoués après les corrections (9 sur 9).
+- Écran « Mes analyses » ouvert (captures), cas vide et cas d'erreur couverts par les tests de l'écran ; console du navigateur vide pendant les parcours.
+
+### Problèmes ouverts
+
+- **Parcours instables sous la charge de la suite complète, en local** (hors tranche, constaté le 31/10/2026) : le premier passage a vu échouer le graphique d'Airbus, le tableau de bord et l'achat multi-classes ; tous passent seuls et au passage suivant. Deux causes relevées : le parcours d'administration change le mode du moteur pendant que les autres tournent ; market-engine, un seul processus Python, sature un processeur (toutes les requêtes en cours finissent à la même milliseconde après 3,5 s). Les requêtes de la tranche 5c arrivent après la fenêtre lente. À traiter : isoler le parcours qui change le mode, et mesurer market-engine avec plusieurs processus (décision à prendre, avec ses métriques Prometheus).
+
+### Prochaine étape
+
+Rituel de fin de Phase 5.
+
+---
+
 ## 31/10/2026 — Phase 5, tranche 5b : constructeur de stratégie sans code (ANA-04 ; ADR-021 D9)
 
 ### Fait

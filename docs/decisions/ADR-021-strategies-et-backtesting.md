@@ -102,6 +102,16 @@
 - **Unités d'un nombre fixe**, selon ce à quoi il est comparé : un momentum en % (saisi 5, envoyé 0,05), un RSI en points (0 à 100), le reste dans la devise de l'instrument. Stop-loss et take-profit se saisissent en %.
 - **Interface** : chaque condition en cours d'édition a un identifiant stable, jamais envoyé : retirer une condition ne mélange pas les valeurs saisies des autres.
 
+## D10 — « Mes analyses » et exports (tranche 5c, UI-09)
+
+- **Rapport PDF rédigé par le serveur** (`GET /api/v1/market/backtests/{backtestId}/report.pdf`, propriétaire seul, 404 sinon) avec ReportLab : sources (nom, licence, date de récupération), méthode et hypothèses, courbes (mêmes couleurs et mêmes tirets qu'à l'écran, légende), mesures côte à côte (meilleure valeur en gras), règles de chaque stratégie en français (`describe_rules`, la rédaction unique de D9), avertissement « simulation éducative ». Vrai texte et métadonnées : un lecteur d'écran le lit, une recherche le trouve. Nombres en fr-FR, arrondis comme à l'écran (au plus proche, moitié loin de zéro ; jamais « -0,0 % ») ; l'espace fine insécable devient une espace insécable, que les polices standard du PDF savent écrire.
+- **Le navigateur télécharge le fichier** par `fetchFile` (même session et même renouvellement du jeton que le client généré, type de contenu vérifié), jamais par un lien direct sans jeton.
+- **Écran « Mes analyses »** (`/my-analyses`) : liste de mes backtests (rouvrir, rapport PDF, export CSV de la liste) ; comparaison de 2 à 4 backtests cochés, nommés A à D dans l'ordre du choix. La sélection est un état de l'écran (une case se coche dès le clic) que l'adresse suit (`?compare=`) : un rechargement la garde ; la faire suivre l'adresse seule décochait la case le temps de la navigation. Au départ, la meilleure stratégie de chaque backtest ; jusqu'à 6 courbes (une par couleur).
+- **Base 100** (F-STR-04) : des capitaux différents se comparent ; une courbe n'a pas de valeur hors de sa période. Des périodes différentes sont signalées ; à devise ou capital différents, les montants sont donnés mais seuls les rendements et les risques désignent une meilleure valeur.
+- **Meilleure valeur à la précision affichée** (centime, dixième de %, centième), à l'écran et dans le PDF : deux valeurs écrites pareil sont à égalité.
+- **Exports CSV** : nombres à la virgule décimale (`csvDecimal`), comme les autres tableaux de la plateforme ; la liste garde à part l'instrument, la devise et les dates (`csvOnlyColumns`), que l'écran regroupe.
+- **Les autres résultats** (prédictions, décisions de l'agent, stress tests, études actuarielles) rejoindront la page avec les Phases 7 à 9 ; la page le dit, sans données factices.
+
 ## Écartés
 
 - **Calculer dans core-api (Java)** : le modèle d'exécution unique est en Python (ADR-002 D7) ; le réécrire serait le dupliquer.
@@ -109,9 +119,11 @@
 - **Celery** : écarté par ADR-002 D8 (la table `jobs` suffit et se lit en 50 lignes).
 - **Lightweight Charts pour les courbes** : bien pour un cours, mais ni lecture au clavier ni tableau des données ; le composant SVG suit les mêmes règles que ceux de la console (ADR-019 D7). ECharts reste prévu pour les cartes de chaleur et l'XAI.
 - **Exécuter au cours de clôture qui a déclenché le signal** : c'est le biais d'anticipation le plus courant ; le moteur exécute à l'ouverture suivante.
+- **PDF imprimé par le navigateur** (`window.print`) : rendu différent d'un navigateur à l'autre, pas de métadonnées, et le texte des règles aurait dû être rédigé une seconde fois côté interface. **WeasyPrint** : dépend de bibliothèques système (Pango) dans l'image ; ReportLab est en Python pur.
+- **Comparer des backtests en valeur** : des capitaux différents rendraient les courbes incomparables ; la base 100 les ramène au même départ.
 
 ## Conséquences
 
 - ai-service et risk-lab ajouteront la même table `jobs` et un worker `libs/jobs` en Phases 7 à 9.
-- Tranche 5c : « Mes analyses », comparaison de résultats enregistrés, export CSV et PDF (les règles en français y sont reprises).
+- « Mes analyses » accueillera les résultats d'ai-service et de risk-lab (Phases 7 à 9), avec le même schéma : liste, rouvrir, comparer, exporter (UI-09 se termine alors).
 - Un nouveau conteneur, `market-jobs`, à reconstruire avec les autres images de market-engine.

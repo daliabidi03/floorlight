@@ -119,6 +119,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-STR-01 | Momentum | ANA-04 | `backtest/rules.py::momentum` | `test_rules.py`, `test_look_ahead.py` | ✅ |
 | F-STR-02 | Rendement annualisé composé | ANA-05 | `backtest/metrics.py::annualized_return` | `test_hand_calculated.py` | ✅ |
 | F-STR-03 | Backtest journalier sans biais d'anticipation | ANA-03, ANA-04, ANA-05 | `backtest/engine.py::run_strategy`, `past.py::PastSeries` | `test_hand_calculated.py`, `test_look_ahead.py`, `test_backtests_integration.py` | ✅ |
+| F-STR-04 | Courbe en base 100 (comparaison de backtests) | UI-09, ANA-05 | `apps/web features/my-analyses/utils/comparison.ts::baseHundredCurves` | `comparison.test.ts` | ✅ |
 
 ---
 
@@ -985,6 +986,20 @@ Les mesures d'un backtest réutilisent celles du risque d'un portefeuille, appli
   - Rendement **+20,591901 %** ; drawdown maximal $1\,089 / 10\,970{,}1901 = $ **9,93 %** ; 1 transaction, frais **9,9099**, fourchette **9,90**.
 - **Implémentation :** `market-engine app/domain/backtest/engine.py::run_strategy`, garde `past.py::PastSeries`
 - **Test :** `test_hand_calculated.py` (exemple ci-dessus, décision à la clôture exécutée à l'ouverture suivante, stop-loss, achat limité par le volume) ; `test_look_ahead.py` (aucune décision ne change quand les cours qui la suivent changent, pour chaque stratégie de la bibliothèque ; un indicateur qui lit le futur fait échouer ce contrôle ; une lecture du lendemain lève `LookAheadError`) ; `test_backtests_integration.py` (sur une vraie base : valeur finale = liquidités + quantité × dernier cours)
+
+### F-STR-04 — Courbe en base 100 (comparaison de backtests)
+
+- **Exigences :** UI-09, ANA-05.
+- **Définition :** pour une stratégie de capital de départ $K$ et de valeur $V(t)$ à la clôture de la séance $t$ (F-STR-03) :
+
+  $$ I(t) = \frac{V(t)}{K} \times 100 $$
+
+  $I = 100$ au départ ; $I = 112$ veut dire +12 % depuis le départ, frais compris. Sur un graphique de plusieurs backtests, les séances sont l'union de leurs périodes ; une courbe n'a pas de valeur hors de la sienne (aucune valeur inventée).
+- **Unité :** indice sans unité (affiché à une décimale : « 112,1 »).
+- **Source :** méthode usuelle des indices de performance (base 100 à une date de référence), par exemple la présentation des indices boursiers par Euronext ou S&P Dow Jones Indices.
+- **Exemple calculé à la main :** $K = 10\,000$, $V = 10\,970{,}19$ puis $11\,210$ : $I = $ **109,7019** puis **112,1** ; un second backtest de $K = 5\,000$ qui commence une séance plus tard, $V = 5\,000$ puis $5\,600$ : pas de valeur le premier jour, puis **100** et **112**.
+- **Implémentation :** `apps/web src/features/my-analyses/utils/comparison.ts::baseHundredCurves` (affichage seulement : nombres à virgule flottante, CLAUDE.md §9)
+- **Test :** `comparison.test.ts` (exemple ci-dessus)
 
 ## Options (F-OPT)
 
