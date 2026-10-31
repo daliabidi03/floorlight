@@ -5,6 +5,55 @@
 
 ---
 
+## 31/10/2026 — Fin de la Phase 5 : rituel (ANA-03, ANA-04, ANA-05, OBJ-05, UI-09, NFR-01)
+
+### Relecture des exigences (docs/01)
+
+| Identifiant | Critère d'acceptation | Preuve | Statut |
+|---|---|---|---|
+| ANA-03 | ≥ 5 ans d'historique journalier (réel si disponible, sinon simulé et étiqueté) ; backtesting sans biais d'anticipation, même modèle de frais que TRD-02 | historique réel depuis 2007 (Yahoo Finance, cité) ou synthétique de 5 ans étiqueté ; `test_look_ahead.py` (échoue si une stratégie lit le futur), `test_hand_calculated.py` ; exécution par `simulate_execution` avec les paramètres du trading manuel | ✅ |
+| ANA-04 | bibliothèque (achat-conservation, croisement de moyennes, RSI, momentum, retour à la moyenne) + constructeur sans code ; paramètres modifiables | `test_library.py`, `test_rules.py`, `test_description.py`, `StrategyBuilder.test.tsx`, parcours réel | ✅ |
+| ANA-05 | ≥ 4 stratégies côte à côte : courbes superposées, rendement, volatilité, Sharpe, drawdown maximal, transactions, frais | `StrategiesPage.test.tsx`, `MetricsComparisonTable.test.tsx`, parcours réel (4 et 5 stratégies) | ✅ |
+| OBJ-05 | outils d'analyse technique et fondamentale (ANA-01, ANA-02) | ✅ depuis la Phase 3 ; le backtest réutilise les indicateurs d'ANA-01 | ✅ |
+| UI-09 (première version) | « Mes analyses » : rouvrir, comparer, exporter (CSV ou PDF) | backtests : liste, comparaison en base 100, CSV, rapport PDF ; prédictions, agent, stress tests et actuariat avec leurs phases | 🟨 |
+| NFR-01 (calculs longs) | jobs asynchrones avec barre de progression | `libs/jobs`, worker `market-jobs`, progression en direct, annulation | 🟨 (ai-service et risk-lab en P7–P9) |
+
+### Relecture du sujet original (docs/00)
+
+- §2 « outils d'analyse technique et fondamentale » : OBJ-05.
+- §3.1 « un espace permettant de consulter les résultats des simulations et des analyses effectuées par les modèles d'IA » : UI-09 ; les résultats des modèles d'IA arrivent en Phase 7.
+- §3.2 « Analyse financière » : les quatre puces (outils d'analyse, données historiques et backtesting, tester différentes stratégies, comparer leurs performances) sont couvertes.
+- §3.3 « des simulateurs de stratégies de trading avancées » relève de FOR-04 (Phase 6) ; le moteur de backtesting y servira.
+- Rien d'oublié ni d'ajouté sans le dire.
+
+### Vérifié
+
+- Tests obligatoires : une stratégie qui lit le futur fait échouer `test_look_ahead.py` ; backtests vérifiés à la main (`test_hand_calculated.py`, F-STR-03 ; rapport PDF, `test_backtest_report.py`).
+- `task check` vert ; parcours réels sur la plateforme démarrée ; CI de chaque tranche.
+- Captures : `docs/captures/phase-5/` (formulaire, constructeur, progression, résultat, « Mes analyses » vide, comparée, en sombre, les deux pages du rapport PDF).
+
+### Problèmes ouverts (reportés)
+
+- Palette des graphiques en thème sombre : décision attendue (ADR-019 D7).
+- Historique Yahoo Finance pour l'apprentissage automatique : décision avant la Phase 7 ; sentiment en français (traduction de PhraseBank) à trancher en Phase 7.
+- Autorisations de la BCT et du CAS à demander avant toute mise en ligne.
+- ADM-11 : statistiques des concours avec l'Arène (Phase 6).
+- Charge de market-engine (un seul processus) : veille du risque à environ 14 appels par seconde (étape E3) et parcours locaux instables sous la charge de toute la suite (tranche 5c).
+- **Mesure des temps de réponse instable en CI** : `GET /portfolios/{id}/risk` à 224 puis 226 ms au 95e centile pour un budget de 220 ms (référence 169 ms + 30 %), au premier essai des CI des tranches 5a (41163623387) et 5c (41174587449) ; réussie au second essai. Même cause que ci-dessus : la veille du risque (ADR-012 D17, chaque minute, par lots de 10, sur tous les portefeuilles ouverts) occupe market-engine en continu. Le budget n'a pas été relevé (règle d'or 12) ; la correction à la cause touche une décision de la Phase 4 et attend l'accord de l'utilisateur (options dans le compte rendu de fin de phase).
+- Chiffres révisés (FDIC, EBA) et écarts de freMTPL2 (Phases 8 et 9).
+
+### Trois idées originales proposées (non ajoutées à docs/01 sans accord)
+
+1. **Détecteur de surapprentissage** : compter les essais de réglage d'une stratégie, garder les derniers 20 % de la période comme test hors échantillon, afficher le ratio de Sharpe dégonflé (Bailey et López de Prado, 2014). Renforce ANA-04, ANA-05, FOR-04.
+2. **Éventail des chemins possibles** : rejouer une stratégie sur 200 historiques rééchantillonnés par blocs (bootstrap) dans un job, et montrer l'éventail des résultats (5e à 95e centile). Renforce ANA-05, RSK-02, NFR-01.
+3. **Stratégie en marche réelle** : brancher une stratégie construite sur les cotations en direct et un portefeuille virtuel ; chaque ordre automatique est expliqué en français (« acheté parce que… ») et l'écart entre backtest et marche réelle est mesuré. Renforce ANA-04, TRD-01, IA-AGT-04.
+
+### Prochaine étape
+
+Phase 6 (Académie et Arène), **après l'accord de l'utilisateur**.
+
+---
+
 ## 31/10/2026 — Phase 5, tranche 5c : « Mes analyses », exports CSV et PDF (UI-09 ; ADR-021 D10)
 
 ### Fait
