@@ -349,3 +349,141 @@ def test_too_few_sessions_fail_with_an_explanation(
         "Seulement 9 séance(s) d'historique sur cette période ; il en faut au moins 20."
     )
     assert failed["resultId"] is None
+
+
+def sma(period: int) -> dict[str, Any]:
+    return {"kind": "SMA", "period": period}
+
+
+PRICE = {"kind": "PRICE"}
+TREND_RULES: dict[str, Any] = {
+    "entry": [{"left": PRICE, "comparison": "CROSSES_ABOVE", "right": sma(10)}],
+    "entryMatch": "ALL",
+    "exit": [{"left": PRICE, "comparison": "CROSSES_BELOW", "right": sma(10)}],
+    "exitMatch": "ANY",
+    "stopLoss": "0.1",
+    "takeProfit": None,
+}
+
+
+def test_the_builder_checks_rules_and_reads_them_in_french(
+    api: TestClient, chosen_history: None, trader: Callable[..., dict[str, str]]
+) -> None:
+    valid = api.post("/api/v1/market/strategy-rules/check", json=TREND_RULES, headers=trader())
+    too_short = api.post(
+        "/api/v1/market/strategy-rules/check",
+        json=TREND_RULES | {"entry": [{"left": PRICE, "comparison": "ABOVE", "right": sma(1)}]},
+        headers=trader(),
+    )
+    no_entry = api.post(
+        "/api/v1/market/strategy-rules/check", json=TREND_RULES | {"entry": []}, headers=trader()
+    )
+
+    assert valid.json() == {
+        "isValid": True,
+        "problem": None,
+        "rulesText": [
+            "Acheter quand le cours de clôture passe au-dessus de la moyenne mobile simple sur "
+            "10 séances.",
+            "Vendre quand le cours de clôture passe au-dessous de la moyenne mobile simple sur "
+            "10 séances.",
+            "Stop-loss : vendre si le cours clôture 10 % sous le prix moyen d'entrée.",
+        ],
+    }
+    assert too_short.json()["problem"] == (
+        "Moyenne mobile simple : période entre 2 et 250 séances."
+    )
+    assert no_entry.json() == {
+        "isValid": False,
+        "problem": "Ajoutez au moins une condition d'entrée.",
+        "rulesText": [
+            "Acheter le lendemain de la première séance, une seule fois.",
+            "Vendre quand le cours de clôture passe au-dessous de la moyenne mobile simple sur "
+            "10 séances.",
+            "Stop-loss : vendre si le cours clôture 10 % sous le prix moyen d'entrée.",
+        ],
+    }
+
+
+def test_the_library_gives_its_rules_as_a_starting_point(
+    api: TestClient, chosen_history: None, trader: Callable[..., dict[str, str]]
+) -> None:
+    templates = api.get("/api/v1/market/strategy-templates", headers=trader()).json()
+
+    rsi = next(template for template in templates if template["id"] == "rsi-reversal")
+    assert rsi["rules"]["entry"] == [
+        {
+            "left": {"kind": "RSI", "period": 14, "width": None, "value": None},
+            "comparison": "BELOW",
+            "right": {"kind": "CONSTANT", "period": None, "width": None, "value": 30.0},
+        }
+    ]
+    assert rsi["rulesText"][0] == "Acheter quand le RSI sur 14 séances est au-dessous de 30."
+
+
+def test_a_built_strategy_is_backtested_beside_the_reference(
+    api: TestClient,
+    chosen_history: None,
+    trader: Callable[..., dict[str, str]],
+    worker: JobWorker,
+) -> None:
+    owner = uuid4()
+    body = backtest_body(
+        strategies=[
+            {"templateId": "buy-and-hold"},
+            {"name": "Tendance sur 10 séances", "rules": TREND_RULES},
+        ]
+    )
+    job = api.post("/api/v1/market/backtests", json=body, headers=trader(owner)).json()
+    worker.run_once()
+    result_id = api.get(f"/api/v1/market/jobs/{job['jobId']}", headers=trader(owner)).json()[
+        "resultId"
+    ]
+
+    backtest = api.get(f"/api/v1/market/backtests/{result_id}", headers=trader(owner)).json()
+
+    built = backtest["strategies"][1]
+    assert (built["name"], built["templateId"]) == ("Tendance sur 10 séances", None)
+    assert built["rules"]["stopLoss"] == "0.1"
+    assert built["rulesText"][0].startswith("Acheter quand le cours de clôture passe au-dessus")
+    # Calculé à la main sur les vagues : au début de la période (séance 30), le cours monte déjà
+    # au-dessus de sa moyenne, sans la croiser. Il la croise à la reprise de la 3e vague :
+    # séance 83, clôture 103 contre une moyenne sur 10 séances de 102,1, alors que la veille 102
+    # était sous 102,4. Achat à l'ouverture de la séance 84 ; la hausse dure jusqu'au bout.
+    assert [(trade["day"], trade["reason"]) for trade in built["trades"]] == [
+        (KO_DAYS[84].isoformat(), "ENTRY")
+    ]
+
+
+@pytest.mark.parametrize(
+    ("strategy", "status", "detail"),
+    [
+        (
+            {"name": "Sans entrée", "rules": TREND_RULES | {"entry": []}},
+            422,
+            "Sans entrée : Ajoutez au moins une condition d'entrée.",
+        ),
+        (
+            {"name": "Stop trop serré", "rules": TREND_RULES | {"stopLoss": "0.001"}},
+            422,
+            "Stop trop serré : Stop-loss : entre 0,5 % et 90 % du prix d'entrée.",
+        ),
+        ({"templateId": "momentum", "name": "Les deux", "rules": TREND_RULES}, 400, None),
+        ({"rules": TREND_RULES}, 400, None),
+    ],
+)
+def test_impossible_built_strategies_are_refused(
+    api: TestClient,
+    chosen_history: None,
+    trader: Callable[..., dict[str, str]],
+    strategy: dict[str, Any],
+    status: int,
+    detail: str | None,
+) -> None:
+    response = api.post(
+        "/api/v1/market/backtests", json=backtest_body(strategies=[strategy]), headers=trader()
+    )
+
+    assert response.status_code == status
+    if detail is not None:
+        assert response.json()["detail"] == detail

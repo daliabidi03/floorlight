@@ -5,6 +5,7 @@ Formules des indicateurs : F-ANA-01 (moyennes), F-ANA-02 (RSI), F-ANA-04 (Bollin
 (momentum). Toutes sont causales : la valeur du jour t ne dépend que des cours jusqu'à t.
 """
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
@@ -43,6 +44,17 @@ PERIODIC_KINDS = {
     OperandKind.BOLLINGER_LOWER,
 }
 BAND_KINDS = {OperandKind.BOLLINGER_UPPER, OperandKind.BOLLINGER_LOWER}
+# Noms des opérandes dans les messages d'erreur (une phrase en tête de message)
+KIND_NAMES = {
+    OperandKind.PRICE: "Cours de clôture",
+    OperandKind.SMA: "Moyenne mobile simple",
+    OperandKind.EMA: "Moyenne mobile exponentielle",
+    OperandKind.RSI: "RSI",
+    OperandKind.MOMENTUM: "Momentum",
+    OperandKind.BOLLINGER_UPPER: "Bande haute de Bollinger",
+    OperandKind.BOLLINGER_LOWER: "Bande basse de Bollinger",
+    OperandKind.CONSTANT: "Nombre fixe",
+}
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,20 +72,22 @@ class Operand:
     value: float | None = None
 
     def __post_init__(self) -> None:
+        name = KIND_NAMES[self.kind]
         if self.kind in PERIODIC_KINDS:
             if self.period is None or not MIN_PERIOD <= self.period <= MAX_PERIOD:
-                raise ValueError(
-                    f"{self.kind} : période entre {MIN_PERIOD} et {MAX_PERIOD} séances"
-                )
+                raise ValueError(f"{name} : période entre {MIN_PERIOD} et {MAX_PERIOD} séances")
         elif self.period is not None:
-            raise ValueError(f"{self.kind} n'a pas de période")
+            raise ValueError(f"{name} : pas de période")
         if self.kind in BAND_KINDS:
             if self.width is None or not MIN_WIDTH <= self.width <= MAX_WIDTH:
-                raise ValueError(f"{self.kind} : largeur entre {MIN_WIDTH} et {MAX_WIDTH}")
+                raise ValueError(f"{name} : largeur entre 0,5 et 4 écarts-types")
         elif self.width is not None:
-            raise ValueError(f"{self.kind} n'a pas de largeur")
-        if (self.kind is OperandKind.CONSTANT) != (self.value is not None):
-            raise ValueError("seule une constante a une valeur, et elle en a une")
+            raise ValueError(f"{name} : pas de largeur")
+        if self.kind is OperandKind.CONSTANT:
+            if self.value is None or not math.isfinite(self.value):
+                raise ValueError("Nombre fixe : une valeur en chiffres")
+        elif self.value is not None:
+            raise ValueError(f"{name} : pas de valeur fixe")
 
     @property
     def lookback(self) -> int:
@@ -100,7 +114,7 @@ class Condition:
 
     def __post_init__(self) -> None:
         if self.left.kind is OperandKind.CONSTANT:
-            raise ValueError("le côté gauche d'une condition est le cours ou un indicateur")
+            raise ValueError("Le côté gauche d'une condition est le cours ou un indicateur")
 
 
 class Match(StrEnum):
@@ -125,10 +139,10 @@ class StrategyRules:
 
     def __post_init__(self) -> None:
         if len(self.entry) > MAX_CONDITIONS or len(self.exit) > MAX_CONDITIONS:
-            raise ValueError(f"au plus {MAX_CONDITIONS} conditions d'entrée et de sortie")
+            raise ValueError(f"Au plus {MAX_CONDITIONS} conditions d'entrée et de sortie")
         for name, protection in (("stop-loss", self.stop_loss), ("take-profit", self.take_profit)):
             if protection is not None and not MIN_PROTECTION <= protection <= MAX_PROTECTION:
-                raise ValueError(f"{name} entre 0,5 % et 90 % du prix d'entrée")
+                raise ValueError(f"{name.capitalize()} : entre 0,5 % et 90 % du prix d'entrée")
 
     @property
     def lookback(self) -> int:
@@ -211,11 +225,11 @@ class SignalBook:
 
 def _period(operand: Operand) -> int:
     if operand.period is None:
-        raise ValueError(f"{operand.kind} sans période")
+        raise ValueError(f"{KIND_NAMES[operand.kind]} : pas de période")
     return operand.period
 
 
 def _width(operand: Operand) -> float:
     if operand.width is None:
-        raise ValueError(f"{operand.kind} sans largeur")
+        raise ValueError(f"{KIND_NAMES[operand.kind]} : pas de largeur")
     return operand.width

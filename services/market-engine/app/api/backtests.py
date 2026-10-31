@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, Path, Response, status
 from app.api.dependencies import Backtests, DataSources
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
+from app.domain.backtest.description import describe_rules
 from app.domain.instrument import SYMBOL_PATTERN
 from app.schemas.backtests import (
     BacktestCreateRequest,
@@ -20,6 +21,7 @@ from app.schemas.backtests import (
     BacktestSummaryResponse,
     HistoryRangeResponse,
     JobResponse,
+    StrategyChoiceRequest,
     StrategyTemplateResponse,
     to_backtest_response,
     to_history_range_response,
@@ -27,7 +29,13 @@ from app.schemas.backtests import (
     to_summary_response,
     to_template_response,
 )
-from app.services.backtest_service import BacktestRequest, StrategyChoice
+from app.schemas.strategy_rules import (
+    RulesCheckResponse,
+    StrategyRulesSchema,
+    to_rules,
+)
+from app.services.backtest_service import BacktestRequest, StrategyChoice, custom_rules_problem
+from app.services.errors import RuleViolationError
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, ProblemDetail, require_permission
 
 PERMISSION = "strategy:run"
@@ -89,14 +97,30 @@ def start_backtest(
         first_day=body.first_day,
         last_day=body.last_day,
         initial_capital=body.initial_capital,
-        strategies=tuple(
-            StrategyChoice(choice.template_id, dict(choice.parameters))
-            for choice in body.strategies
-        ),
+        strategies=tuple(_choice(choice) for choice in body.strategies),
     )
     job = backtests.start(user.user_id, request)
     response.headers["Location"] = f"{API_PREFIX}/jobs/{job.id}"
     return to_job_response(job)
+
+
+@router.post(
+    "/strategy-rules/check",
+    operation_id="checkStrategyRules",
+    summary="Vérifier les règles d'une stratégie construite, et les lire en français",
+    response_model=RulesCheckResponse,
+    responses=VALIDATION_RESPONSES,
+)
+def check_strategy_rules(body: StrategyRulesSchema) -> RulesCheckResponse:
+    """Le constructeur l'appelle pendant la saisie : mêmes bornes qu'au lancement du backtest."""
+    try:
+        rules = to_rules(body)
+    except ValueError as problem:
+        return RulesCheckResponse(is_valid=False, problem=f"{problem}.", rules_text=[])
+    problem_text = custom_rules_problem(rules)
+    return RulesCheckResponse(
+        is_valid=problem_text is None, problem=problem_text, rules_text=describe_rules(rules)
+    )
 
 
 @router.get(
@@ -124,3 +148,14 @@ def get_backtest(
 ) -> BacktestResponse:
     backtest = backtests.backtest(user.user_id, backtest_id)
     return to_backtest_response(backtest, sources.find_all(backtest.sources))
+
+
+def _choice(choice: StrategyChoiceRequest) -> StrategyChoice:
+    """Une stratégie demandée ; des règles construites hors des bornes sont refusées (422)."""
+    if choice.rules is None:
+        return StrategyChoice(choice.template_id, dict(choice.parameters))
+    try:
+        rules = to_rules(choice.rules)
+    except ValueError as problem:
+        raise RuleViolationError("INVALID_STRATEGY", f"{choice.name} : {problem}.") from problem
+    return StrategyChoice(None, {}, name=choice.name, rules=rules)

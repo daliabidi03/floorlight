@@ -2,17 +2,20 @@
 
 from datetime import date, datetime
 from decimal import Decimal
+from typing import Self
 from uuid import UUID
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
+from app.domain.backtest.description import describe_rules
 from app.domain.backtest.engine import EquityPoint, Trade, TradeReason
 from app.domain.backtest.library import StrategyTemplate
 from app.domain.backtest.metrics import RISK_FREE_RATE, BacktestMetrics
 from app.schemas.candles import DataSourceResponse, to_source_response
 from app.schemas.catalogue import CamelModel
+from app.schemas.strategy_rules import StrategyRulesSchema, to_rules_schema
 from app.services.backtest_repository import BacktestSummary, StoredBacktest, StoredStrategy
-from app.services.backtest_service import MAX_STRATEGIES, NAME_MAX_LENGTH
+from app.services.backtest_service import CUSTOM_NAME_MAX_LENGTH, MAX_STRATEGIES, NAME_MAX_LENGTH
 from app.services.candle_repository import HistoryRange
 from app.services.data_source_repository import DataSource
 from floorlight_execution_model import OrderSide
@@ -40,15 +43,32 @@ class StrategyTemplateResponse(CamelModel):
     name: str
     description: str
     parameters: list[TemplateParameterResponse]
+    rules: StrategyRulesSchema = Field(
+        description="Ses règles avec les paramètres par défaut : point de départ du constructeur"
+    )
+    rules_text: list[str] = Field(description="Ces règles en français simple")
 
 
 class StrategyChoiceRequest(CamelModel):
-    template_id: str = Field(examples=["moving-average-crossover"])
+    """Une stratégie de la bibliothèque (`templateId`, `parameters`), ou une stratégie construite
+    sans code (`name`, `rules`) : l'une ou l'autre."""
+
+    template_id: str | None = Field(default=None, examples=["moving-average-crossover"])
     parameters: dict[str, float] = Field(
         default_factory=dict,
         description="Valeurs choisies ; un paramètre absent prend sa valeur par défaut",
         examples=[{"fast": 20, "slow": 50}],
     )
+    name: str | None = Field(default=None, min_length=1, max_length=CUSTOM_NAME_MAX_LENGTH)
+    rules: StrategyRulesSchema | None = None
+
+    @model_validator(mode="after")
+    def check_kind(self) -> Self:
+        if (self.template_id is None) == (self.rules is None):
+            raise ValueError("Une stratégie de la bibliothèque, ou des règles construites")
+        if self.rules is not None and self.name is None:
+            raise ValueError("Une stratégie construite a un nom")
+        return self
 
 
 class BacktestCreateRequest(CamelModel):
@@ -123,8 +143,10 @@ class TradeResponse(CamelModel):
 class StrategyResultResponse(CamelModel):
     key: str = Field(examples=["s1"])
     name: str
-    template_id: str | None
+    template_id: str | None = Field(description="Aucun pour une stratégie construite sans code")
     parameters: dict[str, float]
+    rules: StrategyRulesSchema
+    rules_text: list[str] = Field(description="Les règles en français simple")
     metrics: BacktestMetricsResponse
     equity: list[EquityPointResponse]
     trades: list[TradeResponse]
@@ -183,6 +205,8 @@ def to_template_response(template: StrategyTemplate) -> StrategyTemplateResponse
             )
             for parameter in template.parameters
         ],
+        rules=to_rules_schema(template.build({})),
+        rules_text=describe_rules(template.build({})),
     )
 
 
@@ -245,6 +269,8 @@ def _strategy_response(strategy: StoredStrategy) -> StrategyResultResponse:
         name=strategy.name,
         template_id=strategy.template_id,
         parameters=strategy.parameters,
+        rules=to_rules_schema(strategy.rules),
+        rules_text=describe_rules(strategy.rules),
         metrics=_metrics_response(strategy.metrics),
         equity=[_point_response(point) for point in strategy.equity],
         trades=[_trade_response(trade) for trade in strategy.trades],

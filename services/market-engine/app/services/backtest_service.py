@@ -18,6 +18,7 @@ from app.domain.backtest.library import TEMPLATES, StrategyTemplate, find_templa
 from app.domain.backtest.metrics import compute_metrics
 from app.domain.backtest.rules import StrategyRules
 from app.domain.candles import CandleSeries, Timeframe
+from app.services.backtest_codec import rules_from_json, rules_to_json
 from app.services.backtest_repository import (
     BacktestRepository,
     BacktestSummary,
@@ -37,6 +38,7 @@ MIN_TRADING_DAYS = 20
 MIN_CALENDAR_DAYS = 28
 MAX_HISTORY_BARS = 8_000
 NAME_MAX_LENGTH = 120
+CUSTOM_NAME_MAX_LENGTH = 60
 # Avancement : 5 % pour la lecture, 90 % pour les stratégies, le reste pour l'enregistrement
 READING_PROGRESS = 2
 STRATEGIES_START = 5
@@ -47,8 +49,20 @@ PROGRESS_STEP = 2
 
 @dataclass(frozen=True, slots=True)
 class StrategyChoice:
-    template_id: str
+    """Une stratégie de la bibliothèque (`template_id`, `parameters`), ou construite sans code
+    (`name`, `rules`)."""
+
+    template_id: str | None
     parameters: dict[str, float] = field(default_factory=dict)
+    name: str | None = None
+    rules: StrategyRules | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ChosenRules:
+    name: str
+    template_id: str | None
+    rules: StrategyRules
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,12 +124,12 @@ class BacktestService:
         strategies: list[StoredStrategy] = []
         count = len(request.strategies)
         for index, choice in enumerate(request.strategies):
-            template, rules = _rules_of(choice)
-            label = f"Stratégie {index + 1} sur {count} : {template.name}"
+            chosen = _rules_of(choice)
+            label = f"Stratégie {index + 1} sur {count} : {chosen.name}"
             run = run_strategy(
                 bars,
                 first_index,
-                rules,
+                chosen.rules,
                 request.initial_capital,
                 costs,
                 _progress_of(progress, index, count, label),
@@ -123,10 +137,10 @@ class BacktestService:
             strategies.append(
                 StoredStrategy(
                     key=f"s{index + 1}",
-                    name=template.name,
-                    template_id=template.id,
+                    name=chosen.name,
+                    template_id=chosen.template_id,
                     parameters=dict(choice.parameters),
-                    rules=rules,
+                    rules=chosen.rules,
                     metrics=compute_metrics(request.initial_capital, run),
                     equity=run.equity,
                     trades=run.trades,
@@ -212,14 +226,28 @@ class BacktestService:
         return bars, [by_day[day].source for day in days]
 
 
-def _rules_of(choice: StrategyChoice) -> tuple[StrategyTemplate, StrategyRules]:
-    template = find_template(choice.template_id)
+def custom_rules_problem(rules: StrategyRules) -> str | None:
+    """Ce qu'une stratégie construite doit avoir de plus qu'une règle valable : une entrée (sans
+    condition d'entrée, ce serait l'achat-conservation de la bibliothèque)."""
+    if not rules.entry:
+        return "Ajoutez au moins une condition d'entrée."
+    return None
+
+
+def _rules_of(choice: StrategyChoice) -> ChosenRules:
+    if choice.rules is not None:
+        name = choice.name or "Stratégie construite"
+        problem = custom_rules_problem(choice.rules)
+        if problem is not None:
+            raise RuleViolationError("INVALID_STRATEGY", f"{name} : {problem}")
+        return ChosenRules(name, None, choice.rules)
+    template = find_template(choice.template_id or "")
     if template is None:
         raise RuleViolationError(
             "UNKNOWN_STRATEGY", f"La stratégie {choice.template_id} n'est pas dans la bibliothèque."
         )
     try:
-        return template, template.build(choice.parameters)
+        return ChosenRules(template.name, template.id, template.build(choice.parameters))
     except ValueError as problem:
         raise RuleViolationError("INVALID_STRATEGY", f"{template.name} : {problem}.") from problem
 
@@ -263,10 +291,16 @@ def _request_to_json(request: BacktestRequest) -> dict[str, Any]:
         "firstDay": request.first_day.isoformat(),
         "lastDay": request.last_day.isoformat(),
         "initialCapital": str(request.initial_capital),
-        "strategies": [
-            {"templateId": choice.template_id, "parameters": choice.parameters}
-            for choice in request.strategies
-        ],
+        "strategies": [_choice_to_json(choice) for choice in request.strategies],
+    }
+
+
+def _choice_to_json(choice: StrategyChoice) -> dict[str, Any]:
+    return {
+        "templateId": choice.template_id,
+        "parameters": choice.parameters,
+        "name": choice.name,
+        "rules": None if choice.rules is None else rules_to_json(choice.rules),
     }
 
 
@@ -278,7 +312,12 @@ def _request_from_json(data: dict[str, Any]) -> BacktestRequest:
         last_day=date.fromisoformat(data["lastDay"]),
         initial_capital=Decimal(data["initialCapital"]),
         strategies=tuple(
-            StrategyChoice(item["templateId"], dict(item["parameters"]))
+            StrategyChoice(
+                template_id=item["templateId"],
+                parameters=dict(item["parameters"]),
+                name=item.get("name"),
+                rules=None if item.get("rules") is None else rules_from_json(item["rules"]),
+            )
             for item in data["strategies"]
         ),
     )
