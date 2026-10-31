@@ -5,6 +5,24 @@
 
 ---
 
+## 31/10/2026 — Étape 5 : EXT-10, EXT-12, EXT-13 au cahier des charges
+
+### Fait
+
+- `docs/01` §12, à ta demande explicite, chacune avec un critère d'acceptation tiré de ta description et des règles du projet (données honnêtes, accessibilité) :
+  - **EXT-10** « Pourquoi ce prix bouge ? » : un mouvement inhabituel relié aux actualités, au calendrier économique et, dès la Phase 7, à une explication XAI ; jamais de cause inventée, jamais de causalité affirmée ;
+  - **EXT-12** rapport hebdomadaire du portefeuille : PDF automatique, en langage simple, exportable, rangé dans « Mes analyses » ;
+  - **EXT-13** visite guidée interactive, avec un mode démonstration pour la soutenance.
+- L'introduction du §12 dit maintenant aussi qu'EXT-11 a été construite à l'étape 2.
+- Matrice : trois lignes ⬜ (Phase 11 ; EXT-13 complétée en Phase 12). En-tête corrigé : 157 identifiants (il en annonçait 153 depuis l'ajout d'EXT-11).
+- Les trois idées originales supplémentaires seront proposées dans le rapport de fin de Phase 5, comme demandé.
+
+### Prochaine étape
+
+Phase 5 (stratégies et backtesting), jusqu'au rituel de fin de phase.
+
+---
+
 ## 31/10/2026 — Étape 4 : jeux de données de l'IA et du Risk Lab (ADR-020)
 
 ### Fait

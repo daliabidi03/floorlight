@@ -1,7 +1,7 @@
 # Matrice de traçabilité — Floorlight
 
 > Exigence → phase → service et module → écran / endpoint → tests → statut.
-> Source des exigences : [`docs/01-cahier-des-charges.md`](01-cahier-des-charges.md) (153 identifiants, tous repris ici ; NFR-11 à NFR-13 ajoutées le 27/10/2026). Plan des phases : [`PROMPTS.md`](../PROMPTS.md).
+> Source des exigences : [`docs/01-cahier-des-charges.md`](01-cahier-des-charges.md) (157 identifiants, tous repris ici ; NFR-11 à NFR-13 ajoutées le 27/10/2026, EXT-11 le 29/10/2026, EXT-10, EXT-12 et EXT-13 le 31/10/2026). Plan des phases : [`PROMPTS.md`](../PROMPTS.md).
 > Toutes les exigences sont obligatoires, y compris celles que le sujet formule au conditionnel (décision du 26/10/2026).
 > Mise à jour à chaque fin d'étape (CLAUDE.md, règle d'or 9). Une ligne ne passe à ✅ qu'avec une preuve dans la colonne « Tests » (test automatisé, commande ou capture).
 
@@ -18,7 +18,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 |---|---|
 | ✅ fait et testé | 45 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 9 |
-| ⬜ à faire | 97 |
+| ⬜ à faire | 100 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -227,7 +227,10 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-07** | Audit chaîné et vérifiable | P2 | core-api `audit` | Admin › Journal d'audit | voir SEC-07 · bouton « Vérifier l'intégrité » : ligne altérée désignée et expliquée | ✅ |
 | **EXT-08** | Interface guidée et glossaire central (remplace le Mode Découverte / Pro, 28/10/2026) | P1 · étape A · P6 | web · core-api `learning` | toute l'interface · bulles « C'est quoi ? » · `GET /api/v1/glossary` (public) | **A1** : Mode Pro, palette daltonien et panneau de préférences retirés (V7, `e2e/navigation.spec.ts`) · **A2** : glossaire central, 85 termes en 8 rubriques (V8, V9), exemple chiffré imposé par la base (`GlossaryIntegrationTest`, `GatewaySecurityTest`, `glossary.test.ts` : codes de l'interface = codes du glossaire) · **A3** : bulle sur chaque terme financier des écrans (`InfoBubble.test.tsx`, `MarketsPage.test.tsx`, `InstrumentPage.test.tsx`, `KpiCard.test.tsx`, `states.test.tsx`), états vides qui disent quoi faire, parcours réels `e2e/markets.spec.ts`, `e2e/simulation-settings.spec.ts` · captures `docs/captures/phase-4/etape-a-*.png` · ADR-008 · lien de chaque terme vers sa leçon : Phase 6 (CTX-03) | ✅ |
 | **EXT-09** | Assistant pédagogique conversationnel | P11 | ai-service (adaptateur) · core-api `learning` | Académie | — | ⬜ |
+| **EXT-10** | « Pourquoi ce prix bouge ? » : mouvement de prix inhabituel relié aux actualités, au calendrier économique et, dès la Phase 7, à une explication XAI | P11 | market-engine (actualités, calendrier) · ai-service (XAI, P7) · web `markets` | Fiche actif (graphique) | — | ⬜ |
 | **EXT-11** | « La planète des marchés » : carte du monde animée en temps réel des places de cotation | étape 2 (avant P5) | market-engine (migration 0018, `public_places`) · gateway (route publique) · web `markets` | Accueil (`/`), tableau de bord (version compacte) · `GET /api/v1/market/public/places` (public, sans prix) · `GET /api/v1/market/markets` (ville, coordonnées, repère) · `/markets?place=` | ville et coordonnées (Natural Earth v5.1.2) et instrument repère de chaque place ; route publique sans prix (`test_catalogue_api.py` : contrat public, repère archivé non donné ; `test_route_protection.py` ; `GatewaySecurityTest` : seule cette route est ouverte) · nuit en temps réel (`solar-position.test.ts` : solstices, équinoxes, équation du temps) · regroupement par ville, gré à gré, flux, « À retenir » (`planet.test.ts`, `session-refresh.test.ts`) · écran (`MarketsPlanet.test.tsx` : visiteur sans prix, clavier, tableau, variation en direct, erreur, vide ; `MarketsPage.test.tsx` : filtre par place) · parcours `e2e/planet.spec.ts` (WCAG 2.2 AA en sombre et en clair, clavier, squelette à la taille de la carte, ni décalage ni tâche longue pendant les animations) · version compacte en tête du tableau de bord (tranche 2c : `DashboardPage.test.tsx` analyste, parcours réel `dashboard.spec.ts`) · étape B : chapitre 00 de la page d'accueil, la planète prend toute sa place au défilement (`ScrollZoom`) ; places ouvertes reprises dans le tableau « La salle, en ce moment » | ✅ |
+| **EXT-12** | Rapport hebdomadaire du portefeuille : PDF généré automatiquement, expliqué en langage simple, exportable | P11 | core-api `portfolio`, `risk` (job hebdomadaire) · web `my-analyses` | Mes analyses · Portefeuilles | — | ⬜ |
+| **EXT-13** | Visite guidée interactive de la plateforme, utilisable aussi comme démonstration pendant la soutenance | P11 · P12 | web | toute l'interface (visite guidée), compte de démonstration | — | ⬜ |
 
 ### 13. Exigences non fonctionnelles (ajouts de l'équipe)
 
