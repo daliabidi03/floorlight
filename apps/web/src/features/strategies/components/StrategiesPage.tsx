@@ -1,0 +1,122 @@
+import { LineChart as CurvesIcon } from "lucide-react";
+import { useEffect } from "react";
+import { useSearchParams } from "react-router";
+
+import { Card } from "@/shared/ui/Card";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { ErrorState } from "@/shared/ui/ErrorState";
+import { JobProgress } from "@/shared/ui/JobProgress";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { Skeleton } from "@/shared/ui/Skeleton";
+import { TermLabel } from "@/shared/ui/TermLabel";
+
+import { useBacktest } from "../hooks/useBacktest";
+import { useFollowedJob } from "../hooks/useFollowedJob";
+import { useStartBacktest } from "../hooks/useStartBacktest";
+import { useStrategyTemplates } from "../hooks/useStrategyTemplates";
+import { BacktestMeasures, BacktestResultView } from "./BacktestResultView";
+import { BacktestSetupForm } from "./BacktestSetupForm";
+
+/** Instrument proposé à l'ouverture : Coca-Cola, la référence de la page d'accueil. */
+const DEFAULT_SYMBOL = "KO";
+
+/**
+ * Stratégies et backtesting (ANA-03, ANA-04, ANA-05) : choisir un instrument, une période et des
+ * stratégies, lancer le calcul (job suivi en direct, NFR-01), puis comparer les courbes et les
+ * mesures. L'adresse garde le job suivi (`?job=`) puis le résultat (`?backtest=`) : un
+ * rechargement reprend où l'on en était, et « Mes analyses » rouvre un résultat.
+ */
+export function StrategiesPage() {
+  const [params, setParams] = useSearchParams();
+  const jobId = params.get("job");
+  const backtestId = params.get("backtest");
+  const templates = useStrategyTemplates();
+  const start = useStartBacktest((startedJobId) => {
+    setParams({ job: startedJobId });
+  });
+  const followed = useFollowedJob(jobId);
+  const result = useBacktest(backtestId);
+  const finishedResultId = followed.job?.status === "SUCCEEDED" ? followed.job.resultId : null;
+
+  // Le calcul fini : l'adresse passe au résultat, qui reste rouvrable
+  useEffect(() => {
+    if (finishedResultId !== null) {
+      setParams({ backtest: finishedResultId }, { replace: true });
+    }
+  }, [finishedResultId, setParams]);
+
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Stratégies et backtesting"
+        description={
+          <>
+            Comparez des stratégies sur l'historique d'un actif, frais compris : un{" "}
+            <TermLabel label="backtest" code="backtest" /> rejoue chaque séance avec les seuls cours
+            connus ce jour-là.
+          </>
+        }
+      />
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(22rem,28rem)_minmax(0,1fr)]">
+        <Card title="Backtest à lancer" headingLevel={2}>
+          {templates.templates !== null ? (
+            <BacktestSetupForm
+              templates={templates.templates}
+              initialSymbol={params.get("symbol") ?? DEFAULT_SYMBOL}
+              onSubmit={start.start}
+              isStarting={start.isStarting}
+              problem={start.problem}
+            />
+          ) : templates.error !== null ? (
+            <ErrorState
+              message="La bibliothèque de stratégies est indisponible pour le moment."
+              onRetry={templates.retry}
+            />
+          ) : (
+            <Skeleton className="h-96" />
+          )}
+        </Card>
+        <div className="flex min-w-0 flex-col gap-6">
+          {jobId !== null && followed.job !== null && (
+            <Card>
+              <JobProgress
+                title="Backtest"
+                status={followed.job.status}
+                progress={followed.job.progress}
+                message={followed.job.message}
+                error={followed.job.error}
+                onCancel={followed.cancel}
+                isCancelling={followed.isCancelling}
+              />
+            </Card>
+          )}
+          {jobId !== null && followed.job === null && followed.error !== null && (
+            <ErrorState message="Ce calcul est introuvable ou n'est plus lisible." />
+          )}
+          {backtestId !== null && result.backtest !== null && (
+            <BacktestResultView backtest={result.backtest} />
+          )}
+          {backtestId !== null && result.isLoading && <Skeleton className="h-96" />}
+          {backtestId !== null && result.error !== null && (
+            <ErrorState
+              message="Ce backtest est introuvable parmi les vôtres."
+              onRetry={result.retry}
+            />
+          )}
+          {jobId === null && backtestId === null && (
+            <Card>
+              <EmptyState
+                icon={<CurvesIcon size={28} aria-hidden="true" />}
+                title="Aucun backtest affiché"
+                description="Choisissez un instrument, une période et des stratégies, puis lancez le backtest : les courbes et les mesures s'afficheront ici."
+              />
+            </Card>
+          )}
+        </div>
+      </div>
+      {backtestId !== null && result.backtest !== null && (
+        <BacktestMeasures backtest={result.backtest} />
+      )}
+    </div>
+  );
+}

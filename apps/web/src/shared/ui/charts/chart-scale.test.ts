@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { labelEvery, niceTicks } from "./chart-scale";
+import { labelEvery, niceRangeTicks, niceTicks } from "./chart-scale";
 
 describe("graduations des graphiques", () => {
   it("monte de 0 par pas ronds jusqu'au-dessus du maximum", () => {
@@ -18,5 +18,14 @@ describe("graduations des graphiques", () => {
     expect(labelEvery(30, 1320)).toBe(1);
     expect(labelEvery(30, 600)).toBe(3);
     expect(labelEvery(0, 600)).toBe(1);
+  });
+
+  it("encadre une plage de valeurs par des graduations rondes, sans partir de 0", () => {
+    expect(niceRangeTicks(9881, 12059)).toEqual([9000, 10000, 11000, 12000, 13000]);
+    expect(niceRangeTicks(-0.2, 0.35)).toEqual([-0.2, 0, 0.2, 0.4]);
+  });
+
+  it("donne de l'air à une courbe plate", () => {
+    expect(niceRangeTicks(100, 100)).toEqual([99, 99.5, 100, 100.5, 101]);
   });
 });

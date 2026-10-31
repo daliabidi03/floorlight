@@ -173,6 +173,15 @@ export const GLOSSARY_CODES = [
   "over-the-counter",
   // Séance du tableau de bord : bourse ouverte et instrument négociable (étape C)
   "tradable-now",
+  // Stratégies et backtesting (Phase 5, ADR-021)
+  "backtest",
+  "look-ahead-bias",
+  "equity-curve",
+  "buy-and-hold",
+  "moving-average-crossover",
+  "momentum",
+  "mean-reversion-strategy",
+  "annualized-return",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

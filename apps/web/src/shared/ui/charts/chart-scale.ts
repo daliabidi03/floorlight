@@ -1,6 +1,8 @@
 /** Pas « ronds » d'une graduation : 1, 2, 2,5 ou 5 fois une puissance de dix. */
 const NICE_STEPS = [1, 2, 2.5, 5, 10];
 const DEFAULT_TICK_COUNT = 4;
+/** Une série plate : 1 % de marge de part et d'autre, pour qu'elle ne colle pas au bord. */
+const FLAT_MARGIN = 0.01;
 
 /**
  * Graduations d'un axe qui part de 0 (les barres partent toujours de 0, docs/02 §6) : des valeurs
@@ -10,14 +12,18 @@ export function niceTicks(maximum: number, tickCount = DEFAULT_TICK_COUNT): numb
   if (maximum <= 0) {
     return [0, 1];
   }
-  const rawStep = maximum / tickCount;
-  const magnitude = 10 ** Math.floor(Math.log10(rawStep));
-  const step = (NICE_STEPS.find((nice) => nice * magnitude >= rawStep) ?? 10) * magnitude;
+  const step = niceStep(maximum / tickCount);
   const ticks = [0];
   while ((ticks.at(-1) ?? 0) < maximum) {
     ticks.push(Number((ticks.length * step).toPrecision(12)));
   }
   return ticks;
+}
+
+/** Le premier pas rond (1, 2, 2,5 ou 5 fois une puissance de dix) au moins égal à `rawStep`. */
+function niceStep(rawStep: number): number {
+  const magnitude = 10 ** Math.floor(Math.log10(rawStep));
+  return (NICE_STEPS.find((nice) => nice * magnitude >= rawStep) ?? 10) * magnitude;
 }
 
 /** Une étiquette sur `every` : assez de place pour chacune (environ 44 px), aucune ne chevauche. */
@@ -26,4 +32,26 @@ export function labelEvery(count: number, plotWidth: number, labelWidth = 44): n
     return 1;
   }
   return Math.max(1, Math.ceil((count * labelWidth) / plotWidth));
+}
+
+/**
+ * Graduations rondes qui encadrent une plage de valeurs, sans partir de 0 : une courbe de valeur
+ * se lit par ses variations (docs/02 §6 : seules les barres partent de 0). De 9 881 à 12 059 :
+ * 9 000, 10 000 … 13 000. Chaque graduation est un multiple entier du pas (aucune erreur
+ * d'arrondi qui ferait de 0 un 0,000…01).
+ */
+export function niceRangeTicks(
+  minimum: number,
+  maximum: number,
+  tickCount = DEFAULT_TICK_COUNT,
+): number[] {
+  const margin = minimum === maximum ? Math.max(Math.abs(maximum) * FLAT_MARGIN, 1) : 0;
+  const step = niceStep((maximum - minimum + 2 * margin) / tickCount);
+  const first = Math.floor((minimum - margin) / step);
+  const last = Math.ceil((maximum + margin) / step);
+  const ticks: number[] = [];
+  for (let multiple = first; multiple <= last; multiple += 1) {
+    ticks.push(Number((multiple * step).toPrecision(12)));
+  }
+  return ticks;
 }

@@ -1,11 +1,25 @@
 {
   "terms": [
     {
+      "code": "buy-and-hold",
+      "term": "Achat-conservation",
+      "definition": "Acheter une fois au début et garder jusqu'à la fin, sans rien faire d'autre. C'est la référence : une stratégie active ne vaut la peine que si elle fait mieux, frais compris.",
+      "example": "100 actions achetées à 50 USD, gardées 5 ans, revendues 65 USD : +30 % avant dividendes.",
+      "category": "TRADING"
+    },
+    {
       "code": "equity",
       "term": "Action",
       "definition": "Part du capital d'une entreprise cotée : elle donne droit à une part des bénéfices (le dividende) et suit la valeur de l'entreprise.",
       "example": "10 actions achetées à 70 USD coûtent 700 USD ; si le cours passe à 77 USD, elles valent 770 USD (+10 %).",
       "category": "MARKETS"
+    },
+    {
+      "code": "backtest",
+      "term": "Backtest",
+      "definition": "Rejouer une stratégie sur l'historique d'un actif : chaque jour, elle décide avec les seuls cours connus ce jour-là, et ses ordres passent avec les mêmes frais qu'un vrai ordre. Le résultat dit ce qu'elle aurait donné, pas ce qu'elle donnera.",
+      "example": "Stratégie testée de 2021 à 2025 sur Coca-Cola : 10 000 USD deviennent 12 300 USD, soit +23 %.",
+      "category": "SIMULATION"
     },
     {
       "code": "bollinger-bands",
@@ -41,6 +55,13 @@
       "definition": "Sensibilité à l'indice de référence : de combien le portefeuille bouge, en moyenne, quand l'indice bouge de 1 %.",
       "example": "Bêta de 1,2 : quand le S&P 500 monte de 1 %, le portefeuille monte en moyenne de 1,2 % (et baisse d'autant).",
       "category": "RISK"
+    },
+    {
+      "code": "look-ahead-bias",
+      "term": "Biais d'anticipation",
+      "definition": "Erreur d'un backtest qui décide un jour donné avec un cours qu'on ne connaissait pas encore ce jour-là. Le résultat paraît bien meilleur qu'il ne l'aurait été. Floorlight décide à la clôture et exécute le lendemain à l'ouverture.",
+      "example": "Acheter le 3 mars parce que le cours du 4 mars monte de 5 % : impossible en vrai, +5 % gagnés à tort.",
+      "category": "SIMULATION"
     },
     {
       "code": "candlestick",
@@ -160,6 +181,20 @@
       "definition": "Taux d'intérêt d'un même émetteur selon la durée du prêt, de quelques mois à 30 ans.",
       "example": "3,5 % à 2 ans et 4,5 % à 30 ans : la courbe monte, prêter plus longtemps rapporte plus.",
       "category": "BONDS"
+    },
+    {
+      "code": "equity-curve",
+      "term": "Courbe de valeur",
+      "definition": "Valeur du portefeuille d'une stratégie à la clôture de chaque séance : ses liquidités, plus ses titres au cours du jour.",
+      "example": "10 000 USD au départ, 10 970 USD après une hausse de 10 %, 9 881 USD après une baisse de 10 %.",
+      "category": "SIMULATION"
+    },
+    {
+      "code": "moving-average-crossover",
+      "term": "Croisement de moyennes mobiles",
+      "definition": "Comparer une moyenne courte et une moyenne longue des cours : la courte au-dessus de la longue signale une tendance haussière, en dessous une tendance baissière.",
+      "example": "Moyenne sur 20 séances à 105, sur 50 séances à 101 : tendance haussière, la stratégie est investie.",
+      "category": "TECHNICAL_ANALYSIS"
     },
     {
       "code": "gdp-growth",
@@ -491,6 +526,13 @@
       "category": "DATA"
     },
     {
+      "code": "momentum",
+      "term": "Momentum",
+      "definition": "Variation du cours sur une période : cours du jour divisé par celui d'il y a n séances, moins 1. Une stratégie de momentum reste investie tant que cette variation est positive.",
+      "example": "Cours de 120 aujourd'hui, de 100 il y a 60 séances : momentum de +20 %.",
+      "category": "TECHNICAL_ANALYSIS"
+    },
+    {
       "code": "ema",
       "term": "Moyenne mobile exponentielle (EMA)",
       "definition": "Moyenne qui donne plus de poids aux dernières bougies : elle réagit plus vite que la moyenne simple.",
@@ -771,6 +813,13 @@
       "category": "BONDS"
     },
     {
+      "code": "annualized-return",
+      "term": "Rendement annualisé",
+      "definition": "Rendement ramené à une année, intérêts composés : (1 + rendement de la période) puissance (252 / nombre de séances), moins 1. Il permet de comparer des périodes de longueurs différentes.",
+      "example": "+21 % en 126 séances, soit une demi-année : 1,21 × 1,21 - 1 = +46,41 % par an.",
+      "category": "RISK"
+    },
+    {
       "code": "dividend-yield",
       "term": "Rendement du dividende",
       "definition": "Dividende par action divisé par le cours : ce que l'action rapporte en argent par an.",
@@ -790,6 +839,13 @@
       "definition": "Bénéfice de l'année qui revient aux actionnaires, après toutes les dépenses et les impôts.",
       "example": "13,11 Md USD de bénéfice sur 47,94 Md USD de ventes : 27 USD gagnés pour 100 vendus.",
       "category": "FUNDAMENTAL_ANALYSIS"
+    },
+    {
+      "code": "mean-reversion-strategy",
+      "term": "Retour à la moyenne",
+      "definition": "Pari qu'un cours parti loin de sa moyenne y reviendra : acheter quand il tombe sous la bande basse de Bollinger, revendre quand il repasse au-dessus de sa moyenne.",
+      "example": "Moyenne à 100, bande basse à 94 : achat à 93, revente quand le cours repasse 100.",
+      "category": "TECHNICAL_ANALYSIS"
     },
     {
       "code": "jump-mean",

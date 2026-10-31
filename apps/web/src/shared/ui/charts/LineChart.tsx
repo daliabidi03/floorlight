@@ -1,0 +1,350 @@
+import { type KeyboardEvent, type PointerEvent, useId, useState } from "react";
+
+import { useElementWidth } from "@/shared/lib/use-element-width";
+
+import { ChartReveal } from "../motion/ChartReveal";
+import { labelEvery, niceRangeTicks } from "./chart-scale";
+import { indexAt, lastValue, linePath, scaleX, scaleY, spreadLabels } from "./line-chart-geometry";
+
+export interface LineSeries {
+  key: string;
+  label: string;
+  /** Une valeur par jour de `dates` ; null quand la série n'a pas de valeur ce jour-là. */
+  values: (number | null)[];
+}
+
+interface LineChartProps {
+  /** Ce que montre le graphique, lu par les lecteurs d'écran. */
+  label: string;
+  /** Jours de l'axe horizontal, au format ISO (2026-10-27). */
+  dates: string[];
+  /** Au plus 6 séries (docs/02 §3), dans l'ordre fixe des couleurs. */
+  series: LineSeries[];
+  /** Valeur complète, dans l'infobulle (« 10 970,19 USD »). */
+  formatValue: (value: number) => string;
+  /** Valeur courte, sur l'axe vertical (« 10 970 »). */
+  formatAxisValue: (value: number) => string;
+  /** Jour court, sur l'axe horizontal (« 03/2025 »). */
+  formatAxisDate: (day: string) => string;
+  /** Jour complet, dans l'infobulle (« lundi 27/10/2026 »). */
+  formatDate: (day: string) => string;
+  height?: number;
+}
+
+const FALLBACK_WIDTH = 640;
+const DEFAULT_HEIGHT = 300;
+const MARGIN = { top: 12, bottom: 28, left: 64 };
+const RIGHT_WITHOUT_LABELS = 12;
+/** Place des étiquettes au bout des courbes (au plus 4 séries étiquetées, docs/02 §6). */
+const RIGHT_WITH_LABELS = 132;
+const MAX_DIRECT_LABELS = 4;
+/** Sous cette largeur (téléphone), les noms au bout des courbes écraseraient le tracé : la légende suffit. */
+const MIN_WIDTH_FOR_DIRECT_LABELS = 560;
+const LABEL_GAP = 16;
+const LABEL_OFFSET = 8;
+const LABEL_MAX_CHARACTERS = 18;
+const TICK_LABEL_GAP = 8;
+const AXIS_LABEL_OFFSET = 18;
+const AXIS_LABEL_WIDTH = 64;
+/** Pas des touches Page précédente / suivante : un mois de séances. */
+const PAGE_STEP = 21;
+const MARKER_RADIUS = 4;
+const TOOLTIP_WIDTH = 280;
+const TOOLTIP_GAP = 12;
+/** Couleurs de docs/02 §3, dans leur ordre ; chaque série a aussi ses tirets (jamais la couleur seule). */
+const SERIES_COLORS = [
+  "var(--chart-1)",
+  "var(--chart-2)",
+  "var(--chart-3)",
+  "var(--chart-4)",
+  "var(--chart-5)",
+  "var(--chart-6)",
+];
+const SERIES_DASHES = [undefined, "7 4", "2 3", "9 3 2 3", "1 4", "12 4"];
+
+function colorOf(rank: number): string {
+  return SERIES_COLORS[rank % SERIES_COLORS.length] ?? "var(--chart-5)";
+}
+
+function dashOf(rank: number): string | undefined {
+  return SERIES_DASHES[rank % SERIES_DASHES.length];
+}
+
+function shortened(text: string): string {
+  return text.length > LABEL_MAX_CHARACTERS ? `${text.slice(0, LABEL_MAX_CHARACTERS - 1)}…` : text;
+}
+
+/** Échantillon de la légende : le même trait que la courbe (couleur et tirets). */
+function SeriesSwatch({ rank }: { rank: number }) {
+  return (
+    <svg width="24" height="10" aria-hidden="true" className="shrink-0">
+      <line
+        x1="0"
+        x2="24"
+        y1="5"
+        y2="5"
+        stroke={colorOf(rank)}
+        strokeWidth="2"
+        strokeDasharray={dashOf(rank)}
+      />
+    </svg>
+  );
+}
+
+/**
+ * Courbes de plusieurs séries dans le temps (docs/02 §6 ; skill dataviz) : une couleur et un tracé
+ * de tirets fixes par série, une légende, les noms au bout des courbes jusqu'à 4 séries, une
+ * graduation ronde sans partir de 0. Réticule et infobulle au survol **et au clavier** (flèches,
+ * Page précédente / suivante, Début, Fin), annoncés aux lecteurs d'écran. Les courbes se dessinent
+ * de gauche à droite à leur apparition (ChartReveal). Le tableau des données est à côté (ChartCard).
+ */
+export function LineChart({
+  label,
+  dates,
+  series,
+  formatValue,
+  formatAxisValue,
+  formatAxisDate,
+  formatDate,
+  height = DEFAULT_HEIGHT,
+}: LineChartProps) {
+  const [containerRef, width] = useElementWidth<HTMLDivElement>(FALLBACK_WIDTH);
+  const [active, setActive] = useState<number | null>(null);
+  const hintId = useId();
+  const hasDirectLabels =
+    series.length <= MAX_DIRECT_LABELS && width >= MIN_WIDTH_FOR_DIRECT_LABELS;
+  const right = hasDirectLabels ? RIGHT_WITH_LABELS : RIGHT_WITHOUT_LABELS;
+  const plotWidth = Math.max(0, width - MARGIN.left - right);
+  const plotHeight = height - MARGIN.top - MARGIN.bottom;
+  const baseline = MARGIN.top + plotHeight;
+  const values = series.flatMap((item) => item.values.filter((value) => value !== null));
+  const ticks =
+    values.length === 0 ? [0, 1] : niceRangeTicks(Math.min(...values), Math.max(...values));
+  const low = ticks[0] ?? 0;
+  const high = ticks.at(-1) ?? 1;
+  const count = dates.length;
+  const xOf = (index: number) => scaleX(index, count, MARGIN.left, plotWidth);
+  const yOf = (value: number) => scaleY(value, low, high, baseline, plotHeight);
+  const every = labelEvery(count, plotWidth, AXIS_LABEL_WIDTH);
+  // Mémorisés par le React Compiler : les tracés ne sont refaits qu'avec les données ou la taille
+  const paths = series.map((item) => linePath(item.values, xOf, yOf));
+  const ends = series.map((item) => lastValue(item.values));
+  const labelYs = spreadLabels(
+    ends.map((end) => (end === null ? baseline : yOf(end.value))),
+    LABEL_GAP,
+    MARGIN.top,
+    baseline,
+  );
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    const last = dates.length - 1;
+    const current = active ?? last;
+    const moves: Record<string, number> = {
+      ArrowLeft: current - 1,
+      ArrowRight: current + 1,
+      PageUp: current - PAGE_STEP,
+      PageDown: current + PAGE_STEP,
+      Home: 0,
+      End: last,
+    };
+    const next = moves[event.key];
+    if (next !== undefined && last >= 0) {
+      event.preventDefault();
+      setActive(Math.min(last, Math.max(0, next)));
+    }
+  }
+
+  function onPointerMove(event: PointerEvent<SVGRectElement>) {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - bounds.left + MARGIN.left;
+    setActive(indexAt(x, MARGIN.left, plotWidth, count));
+  }
+
+  const activeDay = active === null ? undefined : dates[active];
+  const activeX = active === null ? 0 : xOf(active);
+  // L'infobulle se place à droite du réticule, ou à sa gauche quand la place manque ; jamais plus
+  // large que le graphique (téléphone)
+  const tooltipWidth = Math.min(TOOLTIP_WIDTH, width);
+  const tooltipLeft =
+    activeX + TOOLTIP_GAP + tooltipWidth > width
+      ? Math.max(0, activeX - TOOLTIP_GAP - tooltipWidth)
+      : activeX + TOOLTIP_GAP;
+
+  return (
+    <div ref={containerRef} className="flex flex-col gap-3">
+      {series.length >= 2 && (
+        <ul aria-label="Légende" className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
+          {series.map((item, rank) => (
+            <li key={item.key} className="flex items-center gap-2 text-text">
+              <SeriesSwatch rank={rank} />
+              {item.label}
+            </li>
+          ))}
+        </ul>
+      )}
+      <div className="relative">
+        <div
+          role="group"
+          aria-label={`Graphique : ${label.charAt(0).toLowerCase()}${label.slice(1)}`}
+          aria-describedby={hintId}
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          onFocus={() => {
+            setActive((current) => current ?? Math.max(0, dates.length - 1));
+          }}
+          onBlur={() => {
+            setActive(null);
+          }}
+          className="rounded-field focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+        >
+          <ChartReveal>
+            <svg width={width} height={height} aria-hidden="true" className="block max-w-full">
+              {ticks.map((tick) => (
+                <g key={tick}>
+                  <line
+                    x1={MARGIN.left}
+                    x2={MARGIN.left + plotWidth}
+                    y1={yOf(tick)}
+                    y2={yOf(tick)}
+                    stroke="var(--grid-line)"
+                    strokeWidth={1}
+                  />
+                  <text
+                    x={MARGIN.left - TICK_LABEL_GAP}
+                    y={yOf(tick)}
+                    textAnchor="end"
+                    dominantBaseline="middle"
+                    className="fill-text-muted font-numeric text-[11px]"
+                  >
+                    {formatAxisValue(tick)}
+                  </text>
+                </g>
+              ))}
+              {dates.map(
+                (day, index) =>
+                  index % every === 0 && (
+                    <text
+                      key={day}
+                      x={xOf(index)}
+                      y={baseline + AXIS_LABEL_OFFSET}
+                      textAnchor="middle"
+                      className="fill-text-muted font-numeric text-[11px]"
+                    >
+                      {formatAxisDate(day)}
+                    </text>
+                  ),
+              )}
+              {paths.map((path, rank) => (
+                <path
+                  key={series[rank]?.key ?? rank}
+                  d={path}
+                  fill="none"
+                  stroke={colorOf(rank)}
+                  strokeWidth={2}
+                  strokeDasharray={dashOf(rank)}
+                  strokeLinejoin="round"
+                />
+              ))}
+              {hasDirectLabels &&
+                series.map((item, rank) => {
+                  const end = ends[rank];
+                  if (end === null || end === undefined) {
+                    return null;
+                  }
+                  return (
+                    <text
+                      key={item.key}
+                      x={MARGIN.left + plotWidth + LABEL_OFFSET}
+                      y={labelYs[rank]}
+                      dominantBaseline="middle"
+                      className="fill-text text-xs"
+                    >
+                      {shortened(item.label)}
+                    </text>
+                  );
+                })}
+              {active !== null && (
+                <g>
+                  <line
+                    x1={activeX}
+                    x2={activeX}
+                    y1={MARGIN.top}
+                    y2={baseline}
+                    stroke="var(--text-muted)"
+                    strokeWidth={1}
+                  />
+                  {series.map((item, rank) => {
+                    const value = item.values[active];
+                    return value === null || value === undefined ? null : (
+                      <circle
+                        key={item.key}
+                        cx={activeX}
+                        cy={yOf(value)}
+                        r={MARKER_RADIUS}
+                        fill={colorOf(rank)}
+                        stroke="var(--surface-1)"
+                        strokeWidth={2}
+                      />
+                    );
+                  })}
+                </g>
+              )}
+              {/* Zone de survol : tout le graphique, plus large que les courbes */}
+              <rect
+                x={MARGIN.left}
+                y={MARGIN.top}
+                width={plotWidth}
+                height={plotHeight}
+                fill="transparent"
+                onPointerMove={onPointerMove}
+                onPointerLeave={() => {
+                  setActive(null);
+                }}
+              />
+            </svg>
+          </ChartReveal>
+          <p id={hintId} className="sr-only">
+            Flèches gauche et droite pour lire chaque séance ; Page précédente et Page suivante pour
+            avancer d'un mois.
+          </p>
+        </div>
+        {activeDay !== undefined && active !== null && (
+          <div
+            className="pointer-events-none absolute top-0 z-10 rounded-field border border-border bg-surface-1 px-3 py-2 text-sm shadow-sm"
+            style={{
+              width: tooltipWidth,
+              left: tooltipLeft,
+            }}
+          >
+            <p className="font-medium text-text">{formatDate(activeDay)}</p>
+            <ul className="mt-1 flex flex-col gap-1">
+              {series.map((item, rank) => {
+                const value = item.values[active];
+                return (
+                  <li key={item.key} className="flex items-center gap-2">
+                    <SeriesSwatch rank={rank} />
+                    <span className="min-w-0 flex-1 truncate text-text-muted">{item.label}</span>
+                    <span className="font-numeric text-text">
+                      {value === null || value === undefined ? "—" : formatValue(value)}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
+      </div>
+      <p aria-live="polite" className="sr-only">
+        {activeDay === undefined || active === null
+          ? ""
+          : [
+              formatDate(activeDay),
+              ...series.map((item) => {
+                const value = item.values[active];
+                return `${item.label} ${value === null || value === undefined ? "sans valeur" : formatValue(value)}`;
+              }),
+            ].join(", ")}
+      </p>
+    </div>
+  );
+}

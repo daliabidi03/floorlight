@@ -165,6 +165,7 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
           { name: "portefeuilles", path: "/portfolios" },
           { name: "portefeuille", path: portfolioPath },
           { name: "historique", path: "/transactions" },
+          { name: "stratégies", path: "/strategies" },
           { name: "profil", path: "/profile" },
           { name: "mes analyses", path: "/my-analyses" },
         ],

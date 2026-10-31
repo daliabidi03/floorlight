@@ -1,0 +1,117 @@
+import { z } from "zod";
+
+import { normalizeDecimalInput } from "@/shared/i18n/decimal-input";
+import type {
+  BacktestCreateRequest,
+  HistoryRangeResponse,
+  StrategyTemplateResponse,
+} from "@/shared/lib/api/generated/market-engine";
+
+/** Au plus 6 courbes sur un graphique (docs/02 §3), comme le refuse le serveur (ADR-021). */
+export const MAX_STRATEGIES = 6;
+const MIN_CAPITAL = 100;
+const MAX_CAPITAL = 100_000_000;
+const MIN_PERIOD_DAYS = 28;
+const DEFAULT_YEARS = 5;
+const DEFAULT_CAPITAL = "10000";
+const DAY_MS = 86_400_000;
+/** Les quatre stratégies comparées par défaut (ANA-05 : au moins 4), la référence en premier. */
+export const DEFAULT_TEMPLATE_IDS = [
+  "buy-and-hold",
+  "moving-average-crossover",
+  "rsi-reversal",
+  "momentum",
+];
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+export const backtestSchema = z
+  .object({
+    symbol: z.string().min(1, "Choisissez un instrument."),
+    firstDay: z.string().regex(ISO_DAY, "Choisissez une date de début."),
+    lastDay: z.string().regex(ISO_DAY, "Choisissez une date de fin."),
+    initialCapital: z.string(),
+    strategies: z
+      .array(
+        z.object({
+          templateId: z.string(),
+          parameters: z.record(z.string(), z.number()),
+        }),
+      )
+      .min(1, "Ajoutez au moins une stratégie.")
+      .max(MAX_STRATEGIES, `Au plus ${String(MAX_STRATEGIES)} stratégies.`),
+  })
+  .superRefine((values, context) => {
+    const capital = Number(normalizeDecimalInput(values.initialCapital));
+    if (!/^\d+(\.\d{1,2})?$/.test(normalizeDecimalInput(values.initialCapital))) {
+      context.addIssue({
+        code: "custom",
+        path: ["initialCapital"],
+        message: "Indiquez un montant en chiffres, au centime près.",
+      });
+    } else if (capital < MIN_CAPITAL || capital > MAX_CAPITAL) {
+      context.addIssue({
+        code: "custom",
+        path: ["initialCapital"],
+        message: "De 100 à 100 000 000.",
+      });
+    }
+    const span = (Date.parse(values.lastDay) - Date.parse(values.firstDay)) / DAY_MS;
+    if (span < MIN_PERIOD_DAYS) {
+      context.addIssue({
+        code: "custom",
+        path: ["lastDay"],
+        message: "La période doit couvrir au moins un mois.",
+      });
+    }
+  });
+export type BacktestValues = z.infer<typeof backtestSchema>;
+export type StrategyChoice = BacktestValues["strategies"][number];
+
+/** Une stratégie de la bibliothèque, avec ses paramètres par défaut. */
+export function choiceOf(template: StrategyTemplateResponse): StrategyChoice {
+  return {
+    templateId: template.id,
+    parameters: Object.fromEntries(
+      template.parameters.map((parameter) => [parameter.name, parameter.default]),
+    ),
+  };
+}
+
+export function defaultChoices(templates: StrategyTemplateResponse[]): StrategyChoice[] {
+  return DEFAULT_TEMPLATE_IDS.flatMap((id) => {
+    const template = templates.find((candidate) => candidate.id === id);
+    return template === undefined ? [] : [choiceOf(template)];
+  });
+}
+
+/** Les 5 dernières années de l'historique, ou tout l'historique s'il est plus court. */
+export function defaultPeriod(range: HistoryRangeResponse): { firstDay: string; lastDay: string } {
+  const last = new Date(`${range.lastDay}T00:00:00Z`);
+  const fiveYearsBefore = new Date(last);
+  fiveYearsBefore.setUTCFullYear(last.getUTCFullYear() - DEFAULT_YEARS);
+  const first = fiveYearsBefore.toISOString().slice(0, 10);
+  return { firstDay: first < range.firstDay ? range.firstDay : first, lastDay: range.lastDay };
+}
+
+export function defaultValues(symbol: string): BacktestValues {
+  return {
+    symbol,
+    firstDay: "",
+    lastDay: "",
+    initialCapital: DEFAULT_CAPITAL,
+    strategies: [],
+  };
+}
+
+export function toBacktestRequest(values: BacktestValues): BacktestCreateRequest {
+  return {
+    symbol: values.symbol,
+    firstDay: values.firstDay,
+    lastDay: values.lastDay,
+    initialCapital: normalizeDecimalInput(values.initialCapital),
+    strategies: values.strategies.map((choice) => ({
+      templateId: choice.templateId,
+      parameters: choice.parameters,
+    })),
+  };
+}

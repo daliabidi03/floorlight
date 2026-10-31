@@ -76,10 +76,10 @@ describe("navigation de l'application", () => {
   );
 
   it("indique la phase prévue des écrans pas encore construits", async () => {
-    await renderAppAt("/strategies");
+    await renderAppAt("/academy");
 
-    expect(await screen.findByText("Écran prévu en Phase 5")).toBeInTheDocument();
-    expect(screen.getByRole("list", { name: "Exigences couvertes" })).toHaveTextContent("ANA-03");
+    expect(await screen.findByText("Écran prévu en Phase 6")).toBeInTheDocument();
+    expect(screen.getByRole("list", { name: "Exigences couvertes" })).toHaveTextContent("FOR-01");
   });
 
   it("regroupe la barre latérale comme docs/02 §5", async () => {
