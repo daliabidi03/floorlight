@@ -101,7 +101,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
 | **IA-00** | Fonctionnalités IA offrant analyse avancée, automatisation et prédiction | P7 | ai-service | — | — | ⬜ |
-| **IA-PRD-01** | Prédictions des tendances du marché à partir de données en temps réel et historiques | P7 | ai-service | Fiche actif › Prédiction IA | — | ⬜ |
+| **IA-PRD-01** | Prédictions des tendances du marché à partir de données en temps réel et historiques | P7 | ai-service | Fiche actif › Prédiction IA | données prêtes (étape 4, ADR-020) : taux H.15 depuis 1962, change BCE depuis 1999, contrôles de qualité (`libs/datasets`, `test_markets.py`) ; historique long des actions et matières premières non disponible sous licence ouverte (ADR-020 D3) | ⬜ |
 | **IA-PRD-02** | Recommandations automatiques pour optimiser les portefeuilles virtuels, basées sur… | P7 | ai-service · core-api `trading` | Portefeuilles › Recommandations | — | ⬜ |
 | **IA-PRD-03** | Identifier des tendances et des anomalies dans les données financières | P7 | ai-service | Fiche actif (alertes sur le graphique) | — | ⬜ |
 | **IA-PRD-04** | Modèles de ML pour analyser les performances et les risques des différents actifs | P7 | ai-service | Marchés · Fiche actif | — | ⬜ |
@@ -109,7 +109,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **IA-AGT-02** | L'agent analyse les données historiques et les informations disponibles sur le marché | P7 | ai-service | Agent IA | — | ⬜ |
 | **IA-AGT-03** | L'agent propose des stratégies adaptées aux conditions du marché | P7 | ai-service | Agent IA | — | ⬜ |
 | **IA-AGT-04** | Les décisions de l'agent peuvent être analysées et évaluées par l'utilisateur | P7 | ai-service | Agent IA › Journal des décisions | — | ⬜ |
-| **IA-SNT-01** | Analyse automatique des sentiments du marché à partir des actualités financières | P7 | ai-service · market-engine | Fiche actif › Sentiment | — | ⬜ |
+| **IA-SNT-01** | Analyse automatique des sentiments du marché à partir des actualités financières | P7 | ai-service · market-engine | Fiche actif › Sentiment | données prêtes (étape 4, ADR-020) : Financial PhraseBank, 4 836 phrases contrôlées (`test_sentiment.py`) ; aucun jeu français sous licence ouverte (ADR-020 D3) | ⬜ |
 | **IA-SNT-02** | Identifier les tendances émergentes | P7 | ai-service | Fiche actif › Sentiment | — | ⬜ |
 | **IA-SNT-03** | Intégrer le sentiment aux modèles de prédiction et d'aide à la décision | P7 | ai-service | Fiche actif · Agent IA | — | ⬜ |
 
@@ -129,9 +129,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **ST-SCN-09** | Scénario : baisse importante des revenus | P8 | risk-lab | Stress testing › Scénarios (ScenarioEditor) | — | ⬜ |
 | **ST-SCN-10** | Scénario : chocs simultanés sur plusieurs facteurs économiques | P8 | risk-lab | Stress testing › Scénarios (ScenarioEditor) | — | ⬜ |
 | **ST-SCN-11** | L'IA identifie les scénarios pertinents et analyse leurs conséquences potentielles | P8 | risk-lab | Stress testing › Scénarios (ScenarioEditor) | — | ⬜ |
-| **ST-BNK-01** | Deux catégories d'établissements : banques conventionnelles et banques non conventionnelles | P8 | risk-lab | Stress testing › Banques | — | ⬜ |
+| **ST-BNK-01** | Deux catégories d'établissements : banques conventionnelles et banques non conventionnelles | P8 | risk-lab | Stress testing › Banques | données prêtes (étape 4, ADR-020) : rapports de supervision de la BCT 2011-2024 (banques conventionnelles et islamiques), FDIC, EBA (`test_banking.py`) | ⬜ |
 | **ST-BNK-02** | Analyse comparative de leur comportement face aux différents scénarios | P8 | risk-lab | Stress testing › Banques | — | ⬜ |
-| **ST-BNK-03** | Prendre en compte les spécificités des modèles bancaires pour évaluer l'impact des chocs sur… | P8 | risk-lab | Stress testing › Banques | — | ⬜ |
+| **ST-BNK-03** | Prendre en compte les spécificités des modèles bancaires pour évaluer l'impact des chocs sur… | P8 | risk-lab | Stress testing › Banques | données prêtes (étape 4, ADR-020) : FDIC 2000-2026 (ratios de solvabilité, levier, créances non performantes, faillites), transparence et test de résistance 2025 de l'EBA (`test_banking.py`) | ⬜ |
 | **ST-MDL-01** | Prédire l'évolution de certains indicateurs financiers | P8 | risk-lab | Stress testing › Modèles · Résultats | — | ⬜ |
 | **ST-MDL-02** | Identifier les facteurs ayant le plus d'impact sur la situation financière de la banque | P8 | risk-lab | Stress testing › Modèles · Résultats | — | ⬜ |
 | **ST-MDL-03** | Estimer les pertes potentielles | P8 | risk-lab | Stress testing › Modèles · Résultats | — | ⬜ |
@@ -173,10 +173,10 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
 | **ACT-00** | Module permettant de modéliser des produits d'assurance et de simuler les différents aspects… | P9 | risk-lab | Actuariat › Gestion des risques | — | ⬜ |
-| **ACT-01** | Les utilisateurs créent des modèles prédictifs pour estimer les primes d'assurance selon les… | P9 | risk-lab | Actuariat › Tarification | — | ⬜ |
+| **ACT-01** | Les utilisateurs créent des modèles prédictifs pour estimer les primes d'assurance selon les… | P9 | risk-lab | Actuariat › Tarification | données prêtes (étape 4, ADR-020) : freMTPL2, 678 013 contrats et 26 639 sinistres, écarts de la source signalés (`test_actuarial.py`) | ⬜ |
 | **ACT-02** | Prédire les marges de prime : différence entre primes collectées et sinistres attendus, pour… | P9 | risk-lab | Actuariat › Marges | — | ⬜ |
-| **ACT-03** | Modéliser les conditions de survenance de sinistres : probabilité qu'un sinistre survienne… | P9 | risk-lab | Actuariat › Sinistralité | — | ⬜ |
-| **ACT-04** | Estimer le montant des indemnisations (provisionnement des sinistres) : l'argent à rembourser… | P9 | risk-lab | Actuariat › Provisionnement | — | ⬜ |
+| **ACT-03** | Modéliser les conditions de survenance de sinistres : probabilité qu'un sinistre survienne… | P9 | risk-lab | Actuariat › Sinistralité | données prêtes (étape 4, ADR-020) : freMTPL2 (fréquence) (`test_actuarial.py`) | ⬜ |
+| **ACT-04** | Estimer le montant des indemnisations (provisionnement des sinistres) : l'argent à rembourser… | P9 | risk-lab | Actuariat › Provisionnement | données prêtes (étape 4, ADR-020) : CAS Schedule P, 6 branches, triangles 1998-2007 complets jusqu'en 2016 (`test_actuarial.py`) | ⬜ |
 
 ### 9. Sécurité et confidentialité
 

@@ -371,6 +371,20 @@ sequenceDiagram
 - Un job sans battement de cœur depuis 2 minutes passe en `FAILED` (« interrompu ») et peut être relancé.
 - Chaque résultat est rouvrable et exportable depuis « Mes analyses » (UI-09).
 
+### Jeux de données d'entraînement (étape 4, ADR-020)
+
+Les modèles de l'IA (Phase 7), du stress testing (Phase 8) et de l'actuariat (Phase 9) s'entraînent sur des jeux réels, préparés hors de la plateforme :
+
+```mermaid
+flowchart LR
+    S["Sources publiques<br/>Fed, BCE, FDIC, EBA, BCT,<br/>OpenML, CAS, Hugging Face"] -->|task data:ml download| R["data/raw/&lt;jeu&gt;<br/>fichiers bruts + manifest.json"]
+    R -->|task data:ml:prepare| P["data/processed/&lt;jeu&gt;<br/>tables Parquet + quality-report.json"]
+    P -.->|Phases 7 à 9| J["workers des jobs<br/>ai-service, risk-lab"]
+```
+
+- `libs/datasets` (paquet du dépôt), lancé sur le poste avec uv : aucun service de la plateforme ne télécharge ces jeux.
+- Aucun fichier de données dans git : chaque poste les reconstruit en une commande, avec la même empreinte quand la source n'a pas changé.
+
 ---
 
 ## 7. C4 niveau 3 (aperçu) — Modules de `core-api`

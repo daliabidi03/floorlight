@@ -110,6 +110,8 @@ Dans `core-api` : `spring-boot-starter-data-redis` (Lettuce **7.5.2**) pour l'ab
 
 Dans `apps/web` : **`@stomp/stompjs` 7.5.0**, le client STOMP du navigateur.
 
+Ajoutées le 31/10/2026 (étape 4, jeux de données de l'IA, ADR-020), dans le paquet du dépôt `libs/datasets` (`floorlight-datasets` 0.1.0, lancé sur le poste par `task data:ml`) : **pandas 3.1.0** (version déjà retenue plus haut), **pyarrow 26.0.0** (Apache-2.0 ; version du 09/10/2026 ; lecture et écriture des tables Parquet), **httpx2 2.16.0** (téléchargements) ; pour mypy, **pandas-stubs 3.0.5.260914** (BSD-3 ; la 3.1.0.261029 a deux jours). Outils de qualité alignés sur les autres paquets : mypy 2.4.0, pytest 9.1.1, Ruff 0.17.2.
+
 ### Frontend (`apps/web`)
 
 | Domaine | Paquets |

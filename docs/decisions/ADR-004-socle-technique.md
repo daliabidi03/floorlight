@@ -151,6 +151,19 @@ Aucun parcours relancé dans les deux tentatives (67 parcours réels chacune). �
 
 **Écarté** : relever la référence avec l'ancienne méthode (elle garderait le hasard de la mise en route) ; lancer ce parcours en dernier (il dépendrait de l'ordre des fichiers, et les autres parcours laissent des données et des tâches de fond) ; un plancher plus haut (ce serait affaiblir le contrôle, règle d'or 12).
 
+## 4 quinquies. Le relevé de latence passe seul, avant les autres parcours (NFR-01, 31/10/2026)
+
+**Constat.** Sur un poste, `task test:e2e:stack` a échoué deux fois (30 et 31/10/2026) sur le 95e centile de `/api/v1/portfolios/{id}/risk` : 321 puis 323 ms pour 300. Le 31/10, `/performance` (317 ms) et `/market/markets` (372 ms) dépassaient aussi, et presque toutes les lectures avaient un 95e centile de 80 à 130 ms pour une médiane d'environ 20 ms.
+
+**Cause, mesurée** : sur un poste, Playwright lance deux navigateurs en parallèle sur la plateforme réelle. Le relevé tournait donc à côté d'un autre parcours, qui chargeait les mêmes services. Lancé seul, au même moment et sur la même plateforme : 95e centile global 55 ms (144 en parallèle), route du risque 148 ms (323). En CI, un seul navigateur tourne et ce fichier passe le premier : sa référence a été prise ainsi, sans charge à côté.
+
+**Correction** : sur la plateforme réelle, un projet Playwright `latency` ne contient que ce parcours ; les deux autres projets en dépendent et ne commencent qu'après lui. Le relevé est donc seul partout, au poste comme en CI, et toujours le premier. Les seuils, le budget, l'échauffement et la référence ne changent pas.
+
+- Un fichier lancé à part (`task test:e2e:stack -- e2e/x.spec.ts`, `task test:e2e:gateway`) passe `--no-deps` : le relevé n'est pas rejoué pour lui.
+- Conséquence : si le relevé échoue (après sa relance en CI), les autres parcours ne sont pas lancés. L'exécution est déjà rouge, et ce qu'elle dit d'abord, c'est que l'API est trop lente.
+
+**Écarté** : un seul navigateur pour tous les parcours locaux (deux fois plus long, pour protéger un seul fichier) ; relancer jusqu'au succès (masquerait la cause, règle d'or 12).
+
 ## 5. Autres choix
 
 | Sujet | Choix |

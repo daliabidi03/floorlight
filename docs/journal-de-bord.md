@@ -5,6 +5,64 @@
 
 ---
 
+## 31/10/2026 — Étape 4 : jeux de données de l'IA et du Risk Lab (ADR-020)
+
+### Fait
+
+- **Paquet `libs/datasets`** : un module par jeu (source, licence, adresses, préparation, contrôles).
+  - `task data:ml` télécharge (`data/raw`, avec `manifest.json` : adresse, taille, empreinte SHA-256, date, licence), puis prépare des tables Parquet et un `quality-report.json` (`data/processed`). Rien n'est versionné, sauf un README par jeu.
+  - `task data:ml:prepare` rejoue la préparation sans réseau ; code 1 si un contrôle bloquant échoue.
+  - 33 tests, sans réseau : téléchargement (nouvel essai, empreinte, adresse demandée gardée), chaque contrôle, chaque jeu sur des fichiers écrits à la main.
+- **8 jeux retenus**, téléchargés et préparés le 31/10/2026 (environ 300 Mo bruts), aucun contrôle bloquant en échec :
+
+| Jeu | Licence | Préparé |
+|---|---|---|
+| Taux du Trésor américain, H.15 (1962 → 2026) | domaine public | 147 509 lignes |
+| Taux de change de la BCE (1999 → 2026, 44 devises) | réutilisation libre, source citée | 263 570 lignes |
+| Financial PhraseBank | CC BY-NC-SA 3.0 | 4 836 phrases |
+| FDIC : 106 trimestres de 11 793 banques, 4 117 faillites | domaine public | 751 322 lignes |
+| EBA : transparence 2025 (120 banques), test de résistance 2025 (64 banques) | source citée | 179 222 lignes |
+| BCT : rapports de supervision 2011 → 2024 | usage personnel | 14 PDF |
+| freMTPL2 | CC0 (OpenML), GPL d'origine | 678 013 contrats, 26 639 sinistres |
+| CAS Schedule P, 6 branches | recherche personnelle | 71 650 lignes |
+
+- **Contrôles** : valeurs manquantes, doublons, dates (aucune date après le jour de la préparation), unités (lues dans l'en-tête, ou vérifiées par un ordre de grandeur connu : plus grand bilan bancaire, plus grosses primes automobiles), plages, étiquettes, nombre de lignes, et règles propres (trimestres FDIC complets, triangles complets).
+- **Écartés, avec la raison** (ADR-020 D3) : FRED (ni entraînement ni stockage), FiQA, Twitter Financial News, IFSB, rapports des banques tunisiennes, prix de l'EIA, Pink Sheet. Non disponibles : jeu de sentiment en français sous licence ouverte, historique long des actions et matières premières sous licence ouverte.
+
+### Problèmes trouvés et corrigés
+
+- **Adresse signée dans le manifeste** : après une redirection, le manifeste gardait le lien provisoire du CDN de Hugging Face. Il garde désormais l'adresse demandée (test).
+- **Jours fériés de la BCE** : jusqu'en 2012, la BCE publie une ligne sans cours les jours fériés TARGET (0,91 %). Comptées et signalées, puis retirées, comme les « ND » de la H.15.
+- **Décalage de la formule de la page d'accueil** (trouvé par `task check`, sans lien avec les données) : quand ses polices arrivaient après elle, la formule du GBM bougeait à l'écran (décalage de 0,0005).
+  - Cause : la formule était montrée dès son dessin par KaTeX, encore écrite dans une police de remplacement.
+  - Correction : elle est dessinée cachée et montrée une fois ses polices chargées. Son cadre garde la même hauteur (80 px) avant et après, pour que le texte simple remplacé ne pousse rien.
+  - Nouveau test de bout en bout : il retient les polices jusqu'à ce que la formule soit à l'écran. Il échoue sur l'ancien code et passe sur le nouveau. Le test unitaire de `Formula` vérifie aussi l'attente des polices.
+- **Relevé de latence en échec sur le poste** (route du risque à 323 ms pour 300, déjà vu en E3) : il tournait en parallèle avec un autre parcours sur la même plateforme. Seul, il donne 148 ms (global 55 ms). Il passe désormais seul et en premier, au poste comme en CI (projet Playwright `latency`, ADR-004 §4 quinquies). Le « problème ouvert » de l'étape E3 est réglé.
+- **Défauts de la source signalés, jamais corrigés en silence** :
+  - Financial PhraseBank : 8 phrases répétées et 2 phrases à deux étiquettes, retirées et comptées ;
+  - freMTPL2 : 1 224 expositions de plus d'un an, 195 sinistres sans contrat, **9 116 contrats sinistrés sur 34 060 sans aucun montant** ;
+  - CAS : 555 charges et 724 paiements négatifs, assureurs entrés ou sortis pendant la période.
+
+### À décider par l'utilisateur
+
+- **Historique long des actions et matières premières pour l'IA** (avant la Phase 7) : Yahoo Finance interdit la collecte automatisée sans accord, et le CME l'usage de ses données de contrats à terme pour l'apprentissage automatique. Options :
+  - A : entraîner seulement sur des séries sous licence ouverte (taux, change) et sur l'historique simulé, étiqueté ;
+  - B : entraîner sur l'historique local de Yahoo (depuis 2007), en usage pédagogique local seulement, comme l'affichage (ADR-010 D2) ;
+  - C : demander un accord écrit. Ma recommandation : A pour les modèles de référence, B seulement si tu acceptes ce risque par écrit.
+- **Sentiment en français** : aucun jeu sous licence ouverte. Proposition : traduire Financial PhraseBank en Phase 7 (adaptation permise, même licence).
+- **Avant toute mise en ligne** : accord de la BCT et de la CAS, ou retrait de ces deux jeux.
+
+### Prochaine étape
+
+Étape 5 : EXT-10, EXT-12 et EXT-13 dans `docs/01` §12 et la matrice ; puis la Phase 5.
+
+### Problèmes ouverts
+
+- **Chiffres révisés** (FDIC, EBA) : ce ne sont pas les chiffres connus à l'époque ; à dire dans les écrans de prévision (ADR-020 D5).
+- Traitement des écarts de freMTPL2 à décider en Phase 9, dans un ADR.
+
+---
+
 ## 31/10/2026 — Étape E3 : console d'administration (ADM-09, ADM-11, ADM-12 ; ADR-019)
 
 ### Fait
