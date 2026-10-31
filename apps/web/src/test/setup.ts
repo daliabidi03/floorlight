@@ -96,6 +96,13 @@ Object.defineProperty(window, "IntersectionObserver", {
   value: VisibleIntersectionObserver,
 });
 
+// jsdom ne fournit pas document.fonts (chargement des polices) : chaque police y est déjà là.
+// Les tests qui suivent l'arrivée d'une police remplacent load eux-mêmes (Formula.test.tsx).
+Object.defineProperty(document, "fonts", {
+  configurable: true,
+  value: { load: vi.fn(() => Promise.resolve([])) },
+});
+
 afterEach(() => {
   cleanup();
   localStorage.clear();

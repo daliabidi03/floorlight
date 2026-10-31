@@ -152,6 +152,37 @@ test.describe("page d'accueil signature", () => {
     expect(report.layoutShift, report.shiftedElements.join(" | ")).toBe(0);
   });
 
+  test("une formule ne bouge pas quand ses polices arrivent après elle", async ({ page }) => {
+    // Défaut trouvé le 31/10/2026 : montrée avant ses polices, la formule bougeait à leur arrivée.
+    // Les polices sont retenues jusqu'à ce que la formule soit à l'écran, comme sur un réseau lent.
+    let releaseFonts: () => void = () => undefined;
+    const fontsReleased = new Promise<void>((resolve) => {
+      releaseFonts = resolve;
+    });
+    await page.route(/KaTeX_[^/]*\.woff2$/, async (route) => {
+      await fontsReleased;
+      await route.continue();
+    });
+    await page.goto("/#le-prix");
+    // Le texte simple, ou la formule dessinée : ce qui est montré à cet endroit
+    const formula = page.locator("#le-prix").getByText(/exp\(/).filter({ visible: true }).first();
+    await formula.scrollIntoViewIfNeeded();
+    await startRenderingWatch(page);
+
+    releaseFonts();
+    await expect(page.locator("#le-prix .katex-html")).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+
+    const report = await renderingReport(page);
+    expect(report.layoutShift, report.shiftedElements.join(" | ")).toBe(0);
+    // La place réservée suffit : la formule tient dans son cadre, sans défilement vertical
+    const fitsItsFrame = await page.locator("#le-prix .katex-display").evaluate((display) => {
+      const frame = display.parentElement?.parentElement;
+      return frame !== null && frame !== undefined && frame.scrollHeight <= frame.clientHeight;
+    });
+    expect(fitsItsFrame).toBe(true);
+  });
+
   test("défilement doux ; avec moins d'animations, ni défilement doux ni mouvement", async ({
     page,
   }) => {
