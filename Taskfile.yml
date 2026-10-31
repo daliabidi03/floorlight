@@ -4,7 +4,7 @@ version: "3"
 
 vars:
   JAVA_SERVICES: [gateway, core-api]
-  PYTHON_PROJECTS: [libs/observability, libs/auth, libs/execution-model, services/market-engine, services/ai-service, services/risk-lab]
+  PYTHON_PROJECTS: [libs/observability, libs/auth, libs/execution-model, libs/datasets, services/market-engine, services/ai-service, services/risk-lab]
   PYTHON_SERVICES: [market-engine, ai-service, risk-lab]
   MVNW: '{{if eq OS "windows"}}mvnw.cmd{{else}}./mvnw{{end}}'
   WEB_DIR: apps/web
@@ -204,6 +204,26 @@ tasks:
     cmds:
       - uv run python -m app.commands.check_links
 
+  data:ml:
+    desc: Télécharger puis préparer les jeux de données de l'IA et du Risk Lab (environ 15 min, 300 Mo ; ADR-020)
+    cmds:
+      # Fichiers bruts dans data/raw, tables Parquet et rapports de qualité dans data/processed
+      # (jamais versionnés). Code 1 si un contrôle de qualité bloquant échoue.
+      - task: data:ml:download
+      - task: data:ml:prepare
+
+  data:ml:download:
+    desc: Télécharger les jeux de données de l'IA et du Risk Lab (ONLY="fdic eba" pour quelques-uns)
+    dir: libs/datasets
+    cmds:
+      - uv run python -m floorlight_datasets download --raw ../../data/raw {{if .ONLY}}--only {{.ONLY}}{{end}}
+
+  data:ml:prepare:
+    desc: Préparer les jeux téléchargés et relancer leurs contrôles de qualité, sans réseau
+    dir: libs/datasets
+    cmds:
+      - uv run python -m floorlight_datasets prepare --raw ../../data/raw --processed ../../data/processed {{if .ONLY}}--only {{.ONLY}}{{end}}
+
   data:import:
     desc: Importer l'historique réel téléchargé (remplace le synthétique), puis relancer le fil des prix
     cmds:
@@ -290,6 +310,7 @@ tasks:
       - cd libs/observability && uv run mypy src tests
       - cd libs/auth && uv run mypy src tests
       - cd libs/execution-model && uv run mypy src tests
+      - cd libs/datasets && uv run mypy src tests
       - for: { var: PYTHON_SERVICES }
         cmd: cd services/{{.ITEM}} && uv run mypy app tests alembic
 
