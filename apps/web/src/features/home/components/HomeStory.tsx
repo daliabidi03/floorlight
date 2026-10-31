@@ -2,14 +2,13 @@ import { useEffect } from "react";
 
 import { ComingChapter } from "./ComingChapter";
 import { EngineRoomChapter } from "./EngineRoomChapter";
-import { HomeFooter } from "./HomeFooter";
 import { LearningChapter } from "./LearningChapter";
 import { OrderChapter } from "./OrderChapter";
 import { PriceChapter } from "./PriceChapter";
 import { RiskChapter } from "./RiskChapter";
 
 /**
- * Les chapitres 01 à 07 et le pied de page (ADR-015 D8) : un fichier JavaScript à part, chargé
+ * Les chapitres 01 à 07 de la page « Découvrir » (ADR-015 D8) : un fichier JavaScript à part, chargé
  * juste après l'ouverture, pour que le premier écran s'affiche sans les attendre. Une adresse qui
  * vise un chapitre y mène dès son arrivée.
  */
@@ -67,7 +66,6 @@ export function HomeStory() {
         ]}
       />
       <EngineRoomChapter />
-      <HomeFooter />
     </>
   );
 }

@@ -12,7 +12,8 @@ from app.domain.catalogue_filter import (
     facets_of,
     page_of,
 )
-from app.domain.instrument import AssetClass, Instrument, Market, matches_query
+from app.domain.instrument import AssetClass, Instrument, Market
+from app.domain.instrument_search import SearchHit, search
 from app.domain.session_summary import SessionSummary, summarize_session
 from app.domain.trading_session import CalendarDay, MarketStatus
 from app.services.catalogue_cache import ActiveCatalogue, CatalogueCache
@@ -111,12 +112,20 @@ class CatalogueService:
     def search_instruments(
         self, asset_class: AssetClass | None, query: str | None
     ) -> list[Instrument]:
-        return [
+        """Les instruments d'une classe ; avec un texte, ceux qui y répondent, les mieux trouvés
+        d'abord (symbole, nom, ISIN, secteur, fautes de frappe tolérées, ADR-022 D5)."""
+        selected = [
             instrument
             for instrument in self._active_catalogue().instruments
-            if (asset_class is None or instrument.asset_class is asset_class)
-            and (query is None or not query.strip() or matches_query(instrument, query))
+            if asset_class is None or instrument.asset_class is asset_class
         ]
+        if query is None or not query.strip():
+            return selected
+        return [hit.instrument for hit in search(selected, query, len(selected))]
+
+    def search_hits(self, query: str, limit: int) -> list[SearchHit]:
+        """Les meilleurs résultats d'une recherche, avec ce qui a été trouvé (palette Ctrl+K)."""
+        return search(self._active_catalogue().instruments, query, limit)
 
     def get_instrument(self, symbol: str, now: datetime) -> InstrumentView:
         instrument = self.repository.find_instrument(symbol)

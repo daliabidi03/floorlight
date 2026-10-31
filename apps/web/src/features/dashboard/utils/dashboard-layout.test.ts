@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addableWidgets, addWidget, moveWidget, removeWidget } from "./dashboard-layout";
+import { addableWidgets, addWidget, moveWidget, removeWidget, rowWidths } from "./dashboard-layout";
 
 describe("Disposition du tableau de bord (UI-02)", () => {
   it("déplace un widget, sans rien changer hors des bornes", () => {
@@ -27,5 +27,33 @@ describe("Disposition du tableau de bord (UI-02)", () => {
     expect(addableWidgets(available, ["NEWS"])).toEqual([
       { code: "PERFORMANCE", label: "Performance" },
     ]);
+  });
+});
+
+describe("rowWidths : une grille régulière, sans trou, dans l'ordre de l'utilisateur", () => {
+  it("met deux demi-lignes qui se suivent sur une même ligne", () => {
+    expect(rowWidths(["ALLOCATION", "RISK_SUMMARY", "POSITIONS"])).toEqual([
+      "half",
+      "half",
+      "full",
+    ]);
+  });
+
+  it("élargit une demi-ligne seule, avant une pleine ou en dernier", () => {
+    expect(rowWidths(["RISK_SUMMARY", "POSITIONS", "RISK_ALERTS"])).toEqual([
+      "full",
+      "full",
+      "full",
+    ]);
+    expect(rowWidths(["ALLOCATION", "RISK_SUMMARY", "RISK_ALERTS"])).toEqual([
+      "half",
+      "half",
+      "full",
+    ]);
+  });
+
+  it("garde les pleines lignes telles quelles", () => {
+    expect(rowWidths(["MARKETS_PLANET", "PERFORMANCE"])).toEqual(["full", "full"]);
+    expect(rowWidths([])).toEqual([]);
   });
 });

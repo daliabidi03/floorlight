@@ -52,6 +52,28 @@
   --chart-4: #c976a4;
   --chart-5: #0072b2;
   --chart-6: #d55e00;
+
+  /* Échelle séquentielle (carte de l'inflation, ADR-022 D7) : du plus faible, sombre, au plus fort, clair ; une teinte, écarts de luminosité ≥ 0,06, contraste ≥ 2:1 sur les fonds */
+  --seq-1: #824717;
+  --seq-2: #9f5618;
+  --seq-3: #be6517;
+  --seq-4: #d67b34;
+  --seq-5: #e99355;
+  --seq-6: #f8ae7b;
+  --seq-7: #ffcaa5;
+
+  /*
+   * Tableau de bord « verre » (refonte 2, ADR-022 D9) : un fond en dégradé doux aux couleurs de
+   * Floorlight, des cartes translucides au-dessus. Mélanges en sRGB, comme le navigateur compose
+   * une transparence : tokens.test.ts vérifie les contrastes sur le cas le plus clair.
+   */
+  --glass-fill: color-mix(in srgb, var(--surface-1) 76%, transparent);
+  --glass-border: color-mix(in srgb, var(--text) 18%, transparent);
+  --glass-highlight: color-mix(in srgb, var(--text) 9%, transparent);
+  --glass-shadow: color-mix(in srgb, #000000 50%, transparent);
+  --backdrop-glow-1: color-mix(in srgb, var(--accent) 26%, transparent);
+  --backdrop-glow-2: color-mix(in srgb, var(--info) 22%, transparent);
+  --backdrop-glow-3: color-mix(in srgb, var(--gain) 16%, transparent);
 }
 
 [data-theme="light"] {
@@ -89,6 +111,24 @@
   --chart-4: #cc79a7;
   --chart-5: #0072b2;
   --chart-6: #d55e00;
+
+  /* Échelle séquentielle : du plus faible, clair, au plus fort, sombre */
+  --seq-1: #e99f6d;
+  --seq-2: #dc8748;
+  --seq-3: #ce6e18;
+  --seq-4: #b95b00;
+  --seq-5: #a44700;
+  --seq-6: #8c3800;
+  --seq-7: #712c00;
+
+  /* Verre du tableau de bord : bordure lumineuse, ombre chaude légère */
+  --glass-fill: color-mix(in srgb, var(--surface-1) 70%, transparent);
+  --glass-border: color-mix(in srgb, #ffffff 75%, transparent);
+  --glass-highlight: color-mix(in srgb, #ffffff 90%, transparent);
+  --glass-shadow: color-mix(in srgb, #3a2a10 16%, transparent);
+  --backdrop-glow-1: color-mix(in srgb, var(--accent) 28%, transparent);
+  --backdrop-glow-2: color-mix(in srgb, var(--info) 18%, transparent);
+  --backdrop-glow-3: color-mix(in srgb, var(--gain) 14%, transparent);
 }
 
 :root {

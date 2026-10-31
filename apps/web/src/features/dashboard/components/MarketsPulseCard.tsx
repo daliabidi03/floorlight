@@ -2,6 +2,7 @@ import { Maximize2, Minimize2 } from "lucide-react";
 import { type ReactNode, useId, useRef } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
+import { useSurfaceClasses } from "@/shared/lib/surface";
 import { useFullscreen } from "@/shared/lib/use-fullscreen";
 import { Button } from "@/shared/ui/Button";
 
@@ -29,11 +30,15 @@ export function MarketsPulseCard({ title }: { title: string }) {
   const container = useRef<HTMLElement>(null);
   const titleId = useId();
   const { isSupported, isFullscreen, toggle } = useFullscreen(container);
+  const surface = useSurfaceClasses();
   return (
     <section
       ref={container}
       aria-labelledby={titleId}
-      className="rounded-card border border-border bg-surface-1 p-6 [&:fullscreen]:overflow-auto [&:fullscreen]:rounded-none [&:fullscreen]:border-0 [&:fullscreen]:bg-bg [&:fullscreen]:p-10"
+      className={classNames(
+        "rounded-card p-6 [&:fullscreen]:overflow-auto [&:fullscreen]:rounded-none [&:fullscreen]:border-0 [&:fullscreen]:bg-bg [&:fullscreen]:p-10",
+        surface,
+      )}
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>

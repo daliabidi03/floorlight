@@ -12,7 +12,7 @@ import {
 import { INTERFACE_PLACES, isAgainstRunningStack, mockGlossary } from "./session";
 
 /**
- * « La planète des marchés » sur la page d'accueil (EXT-11), dans un vrai navigateur : dessin,
+ * « La planète des marchés » sur la page Découvrir (EXT-11), dans un vrai navigateur : dessin,
  * clavier, accessibilité dans les deux thèmes, et ni décalage de mise en page ni tâche longue
  * pendant ses animations (lueurs et flux).
  */
@@ -27,11 +27,11 @@ test.describe("la planète des marchés", () => {
   });
 
   for (const variant of THEME_VARIANTS) {
-    test(`s'allume sur la page d'accueil et respecte WCAG 2.2 AA — thème ${variant.name}`, async ({
+    test(`s'allume sur la page Découvrir et respecte WCAG 2.2 AA — thème ${variant.name}`, async ({
       page,
     }, testInfo) => {
       await usePreferences(page, variant);
-      await page.goto("/");
+      await page.goto("/discover");
 
       const planet = page.getByRole("region", { name: "La planète des marchés" });
       await expect(
@@ -47,7 +47,7 @@ test.describe("la planète des marchés", () => {
   test("au clavier, chaque ville se détaille ; le tableau des places dit tout sans le dessin", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/discover");
     const planet = page.getByRole("region", { name: "La planète des marchés" });
     const paris = planet.getByRole("button", { name: /^Paris/ });
 
@@ -75,7 +75,7 @@ test.describe("la planète des marchés", () => {
       await answered;
       await route.fulfill({ json: INTERFACE_PLACES });
     });
-    await page.goto("/");
+    await page.goto("/discover");
     const planet = page.getByRole("region", { name: "La planète des marchés" });
     await expect(planet.locator("[aria-busy='true']")).toBeVisible();
     await page.waitForLoadState("load");
@@ -94,7 +94,7 @@ test.describe("la planète des marchés", () => {
   test("aucun décalage de mise en page ni tâche longue pendant les animations de la carte", async ({
     page,
   }) => {
-    await page.goto("/");
+    await page.goto("/discover");
     const planet = page.getByRole("region", { name: "La planète des marchés" });
     const map = planet.getByRole("img", { name: /places de cotation ouvertes sur/ });
     await expect(map).toBeVisible();

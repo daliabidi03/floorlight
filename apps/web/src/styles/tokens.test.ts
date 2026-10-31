@@ -124,3 +124,56 @@ describe("séries de graphiques (ADR-019 D7)", () => {
     }
   });
 });
+
+/** « color-mix(in srgb, var(--x) 80%, transparent) » : le token mélangé et son opacité. */
+function translucent(tokens: Tokens, name: string): { color: string; alpha: number } {
+  const match = /color-mix\(in srgb, (var\((--[\w-]+)\)|#[0-9a-f]{6}) (\d+)%, transparent\)/i.exec(
+    tokens[name] ?? "",
+  );
+  if (match === null) {
+    throw new Error(`${name} n'est pas un mélange sRGB avec la transparence`);
+  }
+  const color = match[2] === undefined ? (match[1] ?? "") : resolve(tokens, match[2]);
+  return { color, alpha: Number(match[3]) / 100 };
+}
+
+/** Une couleur d'opacité `alpha` posée sur un fond opaque, comme le navigateur la compose. */
+function composite(top: string, alpha: number, bottom: string): string {
+  const channels = (hex: string) =>
+    [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16));
+  const mixed = channels(top).map((channel, index) =>
+    Math.round(channel * alpha + (channels(bottom)[index] ?? 0) * (1 - alpha)),
+  );
+  return `#${mixed.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
+}
+
+describe.each(Object.entries(variants))(
+  "tableau de bord « verre » — thème %s (ADR-022 D9)",
+  (_name, tokens) => {
+    // Le pire cas : une carte en verre posée au cœur de chaque lueur du fond, à pleine intensité
+    const glowsOnBackground = ["--backdrop-glow-1", "--backdrop-glow-2", "--backdrop-glow-3"].map(
+      (glow) => {
+        const { color, alpha } = translucent(tokens, glow);
+        return composite(color, alpha, resolve(tokens, "--bg"));
+      },
+    );
+    const fill = translucent(tokens, "--glass-fill");
+    const glassCards = [resolve(tokens, "--bg"), ...glowsOnBackground].map((backdrop) =>
+      composite(fill.color, fill.alpha, backdrop),
+    );
+
+    it.each(TEXT_TOKENS)("%s se lit sur une carte en verre, partout (≥ 4,5:1)", (textToken) => {
+      for (const card of glassCards) {
+        const ratio = contrastRatio(resolve(tokens, textToken), card);
+        expect(ratio, `${textToken} sur ${card}`).toBeGreaterThanOrEqual(AA_NORMAL_TEXT);
+      }
+    });
+
+    it.each(UI_TOKENS)("%s se distingue d'une carte en verre (≥ 3:1)", (uiToken) => {
+      for (const card of glassCards) {
+        const ratio = contrastRatio(resolve(tokens, uiToken), card);
+        expect(ratio, `${uiToken} sur ${card}`).toBeGreaterThanOrEqual(AA_LARGE_TEXT_AND_UI);
+      }
+    });
+  },
+);

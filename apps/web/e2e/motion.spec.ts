@@ -34,7 +34,9 @@ test.describe("système de mouvement", () => {
       }) as typeof document.startViewTransition;
     });
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: "Floorlight" })).toBeVisible();
+    await expect(
+      page.getByRole("heading", { level: 1, name: "La salle de marché, en direct." }),
+    ).toBeVisible();
 
     await page.getByRole("link", { name: "Design system", exact: true }).first().click();
 

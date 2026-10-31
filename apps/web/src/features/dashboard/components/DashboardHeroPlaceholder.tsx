@@ -1,3 +1,5 @@
+import { classNames } from "@/shared/lib/class-names";
+import { useSurfaceClasses } from "@/shared/lib/surface";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 /**
@@ -5,11 +7,12 @@ import { Skeleton } from "@/shared/ui/Skeleton";
  * DashboardHero, rien ne bouge quand la valeur arrive.
  */
 export function DashboardHeroPlaceholder() {
+  const surface = useSurfaceClasses();
   return (
     <section
       aria-busy="true"
       aria-label="Portefeuille en cours de chargement"
-      className="rounded-card border border-border bg-surface-1 p-6"
+      className={classNames("rounded-card p-6", surface)}
     >
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_auto] lg:items-center">
         <div className="flex min-h-28 flex-col justify-center gap-2">

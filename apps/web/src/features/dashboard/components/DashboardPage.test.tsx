@@ -419,15 +419,29 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     ).toBeInTheDocument();
   });
 
-  it("donne toute la ligne aux tableaux et une demi-ligne aux listes courtes", async () => {
+  it("donne toute la ligne aux tableaux ; deux listes courtes partagent une ligne, une seule la prend", async () => {
     await showDashboard({
-      "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["POSITIONS", "RISK_ALERTS"])),
+      "GET /api/v1/me/dashboard": () =>
+        jsonResponse(
+          200,
+          dashboard([
+            "POSITIONS",
+            "RISK_ALERTS",
+            "POSITION_NEWS",
+            "RECENT_TRANSACTIONS",
+            "RISK_SUMMARY",
+          ]),
+        ),
     });
 
     const list = await screen.findByRole("list", { name: "Widgets du tableau de bord" });
-    const [positions, alerts] = Array.from(list.children);
+    const [positions, alerts, news, transactions, risk] = Array.from(list.children);
     expect(positions).toHaveClass("lg:col-span-2");
     expect(alerts).not.toHaveClass("lg:col-span-2");
+    expect(news).not.toHaveClass("lg:col-span-2");
+    expect(transactions).toHaveClass("lg:col-span-2");
+    // Seule en dernier, une demi-ligne prend toute la ligne : aucun trou dans la grille
+    expect(risk).toHaveClass("lg:col-span-2");
   });
 
   it("sans portefeuille à gérer, parle des marchés et met la planète en tête", async () => {

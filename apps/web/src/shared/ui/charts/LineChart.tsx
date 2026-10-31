@@ -1,10 +1,19 @@
 import { type KeyboardEvent, type PointerEvent, useId, useState } from "react";
 
+import type { Trend } from "@/shared/lib/trend";
 import { useElementWidth } from "@/shared/lib/use-element-width";
 
 import { ChartReveal } from "../motion/ChartReveal";
 import { labelEvery, niceRangeTicks } from "./chart-scale";
-import { indexAt, lastValue, linePath, scaleX, scaleY, spreadLabels } from "./line-chart-geometry";
+import {
+  areaPath,
+  indexAt,
+  lastValue,
+  linePath,
+  scaleX,
+  scaleY,
+  spreadLabels,
+} from "./line-chart-geometry";
 
 export interface LineSeries {
   key: string;
@@ -29,6 +38,13 @@ interface LineChartProps {
   /** Jour complet, dans l'infobulle (« lundi 27/10/2026 »). */
   formatDate: (day: string) => string;
   height?: number;
+  /**
+   * Une seule série en courbe remplie (résumé des marchés) : couleur du sens de la variation, et
+   * ligne pointillée de la valeur de départ de la période.
+   */
+  area?: { trend: Trend; reference?: number; referenceLabel?: string };
+  /** Message d'aide lu au clavier, si les points ne sont pas des séances. */
+  keyboardHint?: string;
 }
 
 const FALLBACK_WIDTH = 640;
@@ -61,6 +77,12 @@ const SERIES_COLORS = [
   "var(--chart-6)",
 ];
 const SERIES_DASHES = [undefined, "7 4", "2 3", "9 3 2 3", "1 4", "12 4"];
+
+const AREA_COLORS: Record<Trend, string> = {
+  up: "var(--gain)",
+  down: "var(--loss)",
+  flat: "var(--chart-5)",
+};
 
 function colorOf(rank: number): string {
   return SERIES_COLORS[rank % SERIES_COLORS.length] ?? "var(--chart-5)";
@@ -107,17 +129,27 @@ export function LineChart({
   formatAxisDate,
   formatDate,
   height = DEFAULT_HEIGHT,
+  area,
+  keyboardHint,
 }: LineChartProps) {
   const [containerRef, width] = useElementWidth<HTMLDivElement>(FALLBACK_WIDTH);
   const [active, setActive] = useState<number | null>(null);
   const hintId = useId();
+  const gradientId = useId();
+  const strokeOf = (rank: number) => (area === undefined ? colorOf(rank) : AREA_COLORS[area.trend]);
+  // Une courbe remplie seule est nommée par le titre de sa carte : pas de nom au bout
   const hasDirectLabels =
-    series.length <= MAX_DIRECT_LABELS && width >= MIN_WIDTH_FOR_DIRECT_LABELS;
+    area === undefined &&
+    series.length <= MAX_DIRECT_LABELS &&
+    width >= MIN_WIDTH_FOR_DIRECT_LABELS;
   const right = hasDirectLabels ? RIGHT_WITH_LABELS : RIGHT_WITHOUT_LABELS;
   const plotWidth = Math.max(0, width - MARGIN.left - right);
   const plotHeight = height - MARGIN.top - MARGIN.bottom;
   const baseline = MARGIN.top + plotHeight;
-  const values = series.flatMap((item) => item.values.filter((value) => value !== null));
+  const values = [
+    ...series.flatMap((item) => item.values.filter((value) => value !== null)),
+    ...(area?.reference === undefined ? [] : [area.reference]),
+  ];
   const ticks =
     values.length === 0 ? [0, 1] : niceRangeTicks(Math.min(...values), Math.max(...values));
   const low = ticks[0] ?? 0;
@@ -234,14 +266,39 @@ export function LineChart({
                     </text>
                   ),
               )}
+              {area !== undefined && series[0] !== undefined && (
+                <>
+                  <defs>
+                    <linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0%" stopColor={AREA_COLORS[area.trend]} stopOpacity={0.3} />
+                      <stop offset="100%" stopColor={AREA_COLORS[area.trend]} stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d={areaPath(series[0].values, xOf, yOf, baseline)}
+                    fill={`url(#${gradientId})`}
+                  />
+                  {area.reference !== undefined && (
+                    <line
+                      x1={MARGIN.left}
+                      x2={MARGIN.left + plotWidth}
+                      y1={yOf(area.reference)}
+                      y2={yOf(area.reference)}
+                      stroke="var(--text-muted)"
+                      strokeWidth={1}
+                      strokeDasharray="3 4"
+                    />
+                  )}
+                </>
+              )}
               {paths.map((path, rank) => (
                 <path
                   key={series[rank]?.key ?? rank}
                   d={path}
                   fill="none"
-                  stroke={colorOf(rank)}
+                  stroke={strokeOf(rank)}
                   strokeWidth={2}
-                  strokeDasharray={dashOf(rank)}
+                  strokeDasharray={area === undefined ? dashOf(rank) : undefined}
                   strokeLinejoin="round"
                 />
               ))}
@@ -281,7 +338,7 @@ export function LineChart({
                         cx={activeX}
                         cy={yOf(value)}
                         r={MARKER_RADIUS}
-                        fill={colorOf(rank)}
+                        fill={strokeOf(rank)}
                         stroke="var(--surface-1)"
                         strokeWidth={2}
                       />
@@ -304,8 +361,8 @@ export function LineChart({
             </svg>
           </ChartReveal>
           <p id={hintId} className="sr-only">
-            Flèches gauche et droite pour lire chaque séance ; Page précédente et Page suivante pour
-            avancer d'un mois.
+            {keyboardHint ??
+              "Flèches gauche et droite pour lire chaque séance ; Page précédente et Page suivante pour avancer d'un mois."}
           </p>
         </div>
         {activeDay !== undefined && active !== null && (

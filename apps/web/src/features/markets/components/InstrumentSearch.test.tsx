@@ -1,10 +1,10 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
 import { fakeEquityProfile, fakeInstrumentDetail, marketHandlers } from "@/test/fake-market";
-import { renderAppAt } from "@/test/render";
+import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
 const AIRBUS = fakeInstrumentDetail({
@@ -33,9 +33,11 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
     await user.keyboard("{Control>}k{/Control}");
     const search = screen.getByRole("combobox", { name: "Rechercher un actif" });
     await user.type(search, "air");
-    expect(
-      within(screen.getByRole("listbox")).getByRole("option", { selected: true }),
-    ).toHaveTextContent("Airbus · AIR");
+    await waitFor(() => {
+      expect(
+        within(screen.getByRole("listbox")).getByRole("option", { selected: true }),
+      ).toHaveTextContent("Airbus · AIR");
+    });
     await user.keyboard("{Enter}");
 
     expect(await screen.findByRole("heading", { level: 1, name: /Airbus/ })).toBeInTheDocument();
@@ -47,12 +49,49 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: /Rechercher un actif/ }));
+    expect(screen.getByRole("status")).toHaveTextContent("Tapez un symbole");
+    await user.type(screen.getByRole("combobox"), "o");
+    await waitFor(() => {
+      expect(within(screen.getByRole("listbox")).getAllByRole("option").length).toBeGreaterThan(1);
+    });
     await user.keyboard("{ArrowDown}");
-    const options = within(screen.getByRole("listbox")).getAllByRole("option");
-    expect(options[1]).toHaveAttribute("aria-selected", "true");
+    expect(within(screen.getByRole("listbox")).getAllByRole("option")[1]).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
 
     await user.type(screen.getByRole("combobox"), "introuvable");
-    expect(screen.getByRole("status")).toHaveTextContent("Aucun instrument ne correspond");
+    await waitFor(() => {
+      expect(screen.getByRole("status")).toHaveTextContent("Aucun instrument ne correspond");
+    });
+  });
+
+  it("dit quand un instrument est trouvé par son ISIN, sur une page publique aussi", async () => {
+    stubPlatform({
+      "POST /api/v1/auth/refresh": () =>
+        jsonResponse(401, { status: 401, code: "SESSION_EXPIRED" }),
+      "GET /api/v1/market/public/instruments/search": () =>
+        jsonResponse(200, [
+          {
+            symbol: "MC",
+            name: "LVMH",
+            assetClass: "EQUITY",
+            marketCode: "EURONEXT_PARIS",
+            currency: "EUR",
+            isin: "FR0000121014",
+            matched: "ISIN",
+          },
+        ]),
+    });
+    await renderAppAt("/about");
+    const user = userEvent.setup();
+
+    await user.keyboard("{Control>}k{/Control}");
+    await user.type(screen.getByRole("combobox", { name: "Rechercher un actif" }), "FR0000121014");
+
+    expect(await screen.findByRole("option", { name: /LVMH · MC/ })).toHaveTextContent(
+      "trouvé par son ISIN FR0000121014",
+    );
   });
 
   it("n'est pas proposée sans la permission market:read", async () => {

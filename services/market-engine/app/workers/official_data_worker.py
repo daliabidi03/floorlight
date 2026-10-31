@@ -1,6 +1,9 @@
 """Processus `official-data` : relève les courbes de taux et les indicateurs officiels toutes les
 heures, le calendrier économique officiel une fois par jour, et vérifie les liens officiels des
-instruments une fois par semaine (étape 3, ADR-014).
+instruments une fois par semaine (étape 3, ADR-014). Il recalcule aussi, tous les quarts d'heure,
+les mesures de période du résumé des marchés, et chaque jour l'inflation des pays et la vitrine des
+stratégies de la page d'accueil (ADR-022) : de longs calculs, qui ne doivent ralentir ni l'API ni
+le fil des prix.
 
 Lancé par `python -m app.workers.official_data_worker`, dans la même image que l'API mais dans un
 conteneur à part : une source lente ou en panne ne ralentit ni l'API ni le fil des prix. Une
@@ -22,10 +25,16 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import Settings, get_settings
 from app.core.database import create_database_engine
 from app.domain.link_check_schedule import urls_to_check
+from app.services.backtest_repository import BacktestRepository
+from app.services.backtest_service import BacktestService
+from app.services.candle_repository import CandleRepository
+from app.services.candle_service import CandleService
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.data_source_repository import DataSourceRepository
 from app.services.economic_calendar_collector import EconomicCalendarCollector
 from app.services.economic_event_repository import EconomicEventRepository
+from app.services.execution_parameters_service import ExecutionParametersService
+from app.services.execution_service import ExecutionService
 from app.services.history_download import http_client
 from app.services.link_check_repository import LinkCheckRepository
 from app.services.link_checker import LinkChecker, LinkOutcome, NetworkUnavailableError
@@ -35,7 +44,17 @@ from app.services.official_curve_repository import OfficialCurveRepository
 from app.services.official_indicator_collector import OfficialIndicatorCollector
 from app.services.official_links import all_links
 from app.services.official_report_repository import OfficialReportRepository
+from app.services.period_statistics_repository import PeriodStatisticsRepository
+from app.services.period_statistics_service import PeriodStatisticsRefresh
+from app.services.simulation_repository import SimulationRepository
+from app.services.strategy_showcase import (
+    SHOWCASE_SYMBOLS,
+    StrategyShowcaseRefresh,
+    StrategyShowcaseRepository,
+)
+from app.services.world_inflation_service import CountryIndicatorRepository, WorldInflationCollector
 from app.workers.heartbeat_file import beat
+from floorlight_jobs import JobRepository
 from floorlight_observability import build_logging_config
 
 _logger = logging.getLogger(__name__)
@@ -50,6 +69,10 @@ LINK_CHECK_INTERVAL = timedelta(days=7)
 # Au plus 120 liens par collecte (4 à 5 minutes, une seconde entre deux) : plus de 1 000 liens
 # depuis ADR-016, la collecte des courbes et indicateurs n'attend jamais une demi-heure
 LINK_CHECK_BATCH = 120
+# Mesures de période du résumé des marchés : tous les quarts d'heure ; tant qu'aucun historique
+# n'existe (base neuve, le fil des prix le construit), un nouvel essai chaque minute
+STATISTICS_INTERVAL_SECONDS = 900.0
+STATISTICS_RETRY_SECONDS = 60.0
 
 
 def run_official_data(settings: Settings, stop: threading.Event) -> None:
@@ -74,14 +97,50 @@ def run_official_data(settings: Settings, stop: threading.Event) -> None:
             )
             link_checks = LinkCheckRepository(engine)
             checker = LinkChecker(client, lambda: datetime.now(UTC))
+            statistics = PeriodStatisticsRefresh(
+                CandleService(
+                    CandleRepository(engine),
+                    CatalogueRepository(engine),
+                    SimulationRepository(engine),
+                    DataSourceRepository(engine),
+                ),
+                CatalogueRepository(engine),
+                PeriodStatisticsRepository(engine),
+                lambda: datetime.now(UTC),
+                after_each_batch=lambda: beat(settings.heartbeat_file),
+            )
+            world_inflation = WorldInflationCollector(
+                client, CountryIndicatorRepository(engine), lambda: datetime.now(UTC)
+            )
+            showcase = StrategyShowcaseRefresh(
+                BacktestService(
+                    JobRepository(engine),
+                    BacktestRepository(engine),
+                    CandleRepository(engine),
+                    ExecutionService(
+                        CatalogueRepository(engine),
+                        SimulationRepository(engine),
+                        ExecutionParametersService(engine),
+                    ),
+                    lambda: datetime.now(UTC),
+                ),
+                CandleRepository(engine),
+                StrategyShowcaseRepository(engine),
+                lambda: datetime.now(UTC),
+            )
             next_calendar_run = time.monotonic()
+            next_statistics_run = time.monotonic()
+            next_showcase_run = time.monotonic()
             while not stop.is_set():
                 beat(settings.heartbeat_file)
+                next_statistics_run = _refresh_statistics_when_due(statistics, next_statistics_run)
+                next_showcase_run = _refresh_showcase_when_due(showcase, next_showcase_run)
                 try:
                     curves.collect()
                     indicators.collect()
                     if time.monotonic() >= next_calendar_run:
                         calendar.collect()
+                        world_inflation.collect()
                         next_calendar_run = time.monotonic() + CALENDAR_INTERVAL_SECONDS
                     _check_links_weekly(checker, link_checks, CatalogueRepository(engine), settings)
                 except SQLAlchemyError:
@@ -90,10 +149,41 @@ def run_official_data(settings: Settings, stop: threading.Event) -> None:
                 next_run = time.monotonic() + COLLECTION_INTERVAL_SECONDS
                 while not stop.is_set() and time.monotonic() < next_run:
                     beat(settings.heartbeat_file)
+                    next_statistics_run = _refresh_statistics_when_due(
+                        statistics, next_statistics_run
+                    )
+                    next_showcase_run = _refresh_showcase_when_due(showcase, next_showcase_run)
                     stop.wait(HEARTBEAT_INTERVAL_SECONDS)
     finally:
         engine.dispose()
         _logger.info("relevé des données officielles arrêté")
+
+
+def _refresh_statistics_when_due(statistics: PeriodStatisticsRefresh, due: float) -> float:
+    """Recalcule les mesures de période si leur heure est venue ; renvoie la prochaine heure."""
+    if time.monotonic() < due:
+        return due
+    try:
+        measured = statistics.refresh()
+    except SQLAlchemyError:
+        _logger.exception("mesures de période non relevées")
+        return time.monotonic() + STATISTICS_RETRY_SECONDS
+    wait = STATISTICS_INTERVAL_SECONDS if measured > 0 else STATISTICS_RETRY_SECONDS
+    return time.monotonic() + wait
+
+
+def _refresh_showcase_when_due(showcase: StrategyShowcaseRefresh, due: float) -> float:
+    """Recalcule la vitrine des stratégies chaque jour (historique et paramètres d'exécution du
+    jour) ; tant qu'un historique manque (base neuve), un nouvel essai chaque minute."""
+    if time.monotonic() < due:
+        return due
+    try:
+        written = showcase.refresh()
+    except SQLAlchemyError:
+        _logger.exception("vitrine des stratégies non calculée")
+        return time.monotonic() + STATISTICS_RETRY_SECONDS
+    complete = written == len(SHOWCASE_SYMBOLS)
+    return time.monotonic() + (CALENDAR_INTERVAL_SECONDS if complete else STATISTICS_RETRY_SECONDS)
 
 
 def _check_links_weekly(

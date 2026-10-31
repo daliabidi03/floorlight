@@ -83,3 +83,25 @@ export function scaleY(
 ): number {
   return baseline - ((value - low) / (high - low || 1)) * height;
 }
+
+/**
+ * Surface sous une courbe, jusqu'à la ligne de base, du premier au dernier point connu (courbe
+ * remplie du résumé des marchés). Vide sans au moins deux points.
+ */
+export function areaPath(
+  values: (number | null)[],
+  xOf: (index: number) => number,
+  yOf: (value: number) => number,
+  baseline: number,
+): string {
+  const known = values.flatMap((value, index) => (value === null ? [] : [{ value, index }]));
+  const first = known[0];
+  const last = known.at(-1);
+  if (first === undefined || last === undefined || known.length < 2) {
+    return "";
+  }
+  const line = known
+    .map(({ value, index }, rank) => `${rank === 0 ? "M" : "L"}${xOf(index)},${yOf(value)}`)
+    .join(" ");
+  return `${line} L${xOf(last.index)},${baseline} L${xOf(first.index)},${baseline} Z`;
+}

@@ -20,7 +20,9 @@ describe("navigation de l'application", () => {
   it("présente Floorlight sur la page d'accueil, avec l'avertissement NFR-10", async () => {
     await renderAppAt("/");
 
-    expect(screen.getByRole("heading", { level: 1, name: "Floorlight" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "La salle de marché, en direct." }),
+    ).toBeInTheDocument();
     // Avant la connexion, le mode du moteur n'est pas connu : rien n'est promis
     expect(screen.getByRole("note")).toHaveTextContent(
       "Prix réels de sources publiques ou simulés, toujours signalés · argent virtuel · aucun conseil en investissement",

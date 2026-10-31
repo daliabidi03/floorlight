@@ -41,6 +41,33 @@ export const WIDGET_WIDTHS: Record<WidgetCode, "full" | "half"> = {
   SERVICES_HEALTH: "full",
 };
 
+/**
+ * Largeur réelle de chaque widget, dans l'ordre de l'utilisateur (refonte 2) : deux demi-lignes
+ * qui se suivent partagent une ligne ; une demi-ligne seule (avant une pleine, ou la dernière)
+ * prend toute la ligne. Aucun trou dans la grille, aucune carte écrasée, sans réordonner.
+ */
+export function rowWidths(widgets: WidgetCode[]): ("full" | "half")[] {
+  const widths: ("full" | "half")[] = [];
+  let index = 0;
+  while (index < widgets.length) {
+    const current = widgets[index];
+    const next = widgets[index + 1];
+    if (
+      current !== undefined &&
+      next !== undefined &&
+      WIDGET_WIDTHS[current] === "half" &&
+      WIDGET_WIDTHS[next] === "half"
+    ) {
+      widths.push("half", "half");
+      index += 2;
+    } else {
+      widths.push("full");
+      index += 1;
+    }
+  }
+  return widths;
+}
+
 /** Le widget déplacé de `from` à `to` (indices) ; la liste ne change pas si l'un sort des bornes. */
 export function moveWidget(widgets: WidgetCode[], from: number, to: number): WidgetCode[] {
   if (from === to || from < 0 || to < 0 || from >= widgets.length || to >= widgets.length) {

@@ -1,13 +1,20 @@
 import type { RiskPreviewResponse } from "@/shared/lib/api/generated/core-api";
 import type {
   DemoExecutionResponse,
+  MarketSummaryResponse,
+  MoversResponse,
+  NewsResponse,
   OfficialSourceResponse,
+  OverviewItemResponse,
   PlatformPulseResponse,
   PricePathResponse,
+  PublicFiguresResponse,
+  StrategyShowcaseResponse,
+  WorldInflationResponse,
 } from "@/shared/lib/api/generated/market-engine";
 
 import { type FakeHandler, sentJson } from "./fake-api";
-import { fakePublicPlaces } from "./fake-market";
+import { FAKE_ECONOMIC_CALENDAR, FAKE_MACRO_RESPONSE, fakePublicPlaces } from "./fake-market";
 import { jsonResponse } from "./render";
 
 /** Trajectoire de 5 jours, en base 100, avec les paramètres du modèle de Coca-Cola. */
@@ -104,6 +111,283 @@ export const FAKE_OFFICIAL_SOURCES: OfficialSourceResponse[] = [
     retrievedAt: "2026-10-29T12:00:00Z",
   },
 ];
+
+/** Un instrument ou un taux du résumé des marchés (ADR-022), simulé par défaut. */
+export function fakeOverviewItem(
+  overrides: Partial<OverviewItemResponse> = {},
+): OverviewItemResponse {
+  return {
+    symbol: "TUNINDEX",
+    name: "TUNINDEX",
+    kind: "INSTRUMENT",
+    assetClass: "INDEX",
+    marketCode: "BVMT",
+    unit: "TND",
+    isRestricted: false,
+    provider: null,
+    providerName: null,
+    lastValue: 9090,
+    lastDay: "2026-10-30",
+    startValue: 9000,
+    change: 90,
+    changeRatio: 0.01,
+    volatility: 0.004,
+    relativeVolume: 1.2,
+    isShorterThanPeriod: false,
+    hasSyntheticHistory: true,
+    points: [
+      { at: "2026-10-30T08:00:00Z", value: 9000 },
+      { at: "2026-10-30T10:00:00Z", value: 9050 },
+      { at: "2026-10-30T12:00:00Z", value: 9090 },
+    ],
+    sources: [],
+    ...overrides,
+  };
+}
+
+/** Le même instrument, réservé aux inscrits : nommé, sans aucun chiffre. */
+export function restrictedItem(symbol: string, name: string): OverviewItemResponse {
+  return fakeOverviewItem({
+    symbol,
+    name,
+    marketCode: "NYSE",
+    unit: "USD",
+    isRestricted: true,
+    provider: "YAHOO_FINANCE",
+    providerName: "Yahoo Finance",
+    lastValue: null,
+    lastDay: null,
+    startValue: null,
+    change: null,
+    changeRatio: null,
+    volatility: null,
+    relativeVolume: null,
+    hasSyntheticHistory: false,
+    points: [],
+  });
+}
+
+const US_TEN_YEAR = fakeOverviewItem({
+  symbol: "US10Y",
+  name: "Taux à 10 ans des États-Unis",
+  kind: "RATE",
+  assetClass: null,
+  marketCode: null,
+  unit: "%",
+  lastValue: 4.52,
+  startValue: 4.47,
+  change: 0.05,
+  changeRatio: null,
+  hasSyntheticHistory: false,
+});
+
+/** Résumé d'un visiteur : le S&P 500 réservé aux inscrits, le TUNINDEX simulé, le taux officiel. */
+export function fakeVisitorSummary(): MarketSummaryResponse {
+  return {
+    period: "ONE_DAY",
+    measuredAt: "2026-10-30T13:45:00Z",
+    indices: [restrictedItem("SPX", "S&P 500"), fakeOverviewItem()],
+    indicators: [restrictedItem("GC", "Or"), US_TEN_YEAR],
+  };
+}
+
+/** Résumé d'un inscrit : le S&P 500 a ses chiffres, en baisse. */
+export function fakeTraderSummary(): MarketSummaryResponse {
+  return {
+    ...fakeVisitorSummary(),
+    indices: [
+      fakeOverviewItem({
+        symbol: "SPX",
+        name: "S&P 500",
+        marketCode: "NYSE",
+        unit: "USD",
+        provider: "YAHOO_FINANCE",
+        providerName: "Yahoo Finance",
+        lastValue: 5100,
+        startValue: 5200,
+        change: -100,
+        changeRatio: -100 / 5200,
+        hasSyntheticHistory: false,
+      }),
+      fakeOverviewItem(),
+    ],
+  };
+}
+
+/** Classements d'un marché : une hausse, une baisse, une activité et une volatilité mesurées. */
+export function fakeMovers(overrides: Partial<MoversResponse> = {}): MoversResponse {
+  const gainer = fakeOverviewItem({
+    symbol: "AB",
+    name: "Amen Bank",
+    assetClass: "EQUITY",
+    unit: "TND",
+    lastValue: 21,
+    startValue: 20,
+    change: 1,
+    changeRatio: 0.05,
+    relativeVolume: 2.5,
+    volatility: 0.03,
+  });
+  const loser = fakeOverviewItem({
+    symbol: "AL",
+    name: "Air Liquide Tunisie",
+    assetClass: "EQUITY",
+    unit: "TND",
+    lastValue: 27,
+    startValue: 30,
+    change: -3,
+    changeRatio: -0.1,
+    relativeVolume: 0.8,
+    volatility: 0.06,
+  });
+  return {
+    period: "ONE_DAY",
+    assetClass: "EQUITY",
+    marketCode: null,
+    measured: 2,
+    restricted: 885,
+    measuredAt: "2026-10-30T13:45:00Z",
+    gainers: [gainer],
+    losers: [loser],
+    mostActive: [gainer, loser],
+    mostVolatile: [loser, gainer],
+    ...overrides,
+  };
+}
+
+/** Un marché entièrement coté par des fournisseurs réservés aux inscrits. */
+export function fakeRestrictedMovers(): MoversResponse {
+  return fakeMovers({
+    assetClass: "FOREX",
+    measured: 0,
+    restricted: 44,
+    gainers: [],
+    losers: [],
+    mostActive: [],
+    mostVolatile: [],
+  });
+}
+
+export const FAKE_FIGURES: PublicFiguresResponse = {
+  instruments: 1082,
+  tradable: 1056,
+  byAssetClass: [
+    { assetClass: "EQUITY", instruments: 956 },
+    { assetClass: "BOND", instruments: 31 },
+  ],
+  places: 30,
+  officialSources: 21,
+};
+
+export const FAKE_PUBLIC_NEWS: NewsResponse = {
+  articles: [
+    {
+      title: "La BCE maintient ses taux directeurs",
+      link: "https://www.ecb.europa.eu/press/pr/1",
+      publishedAt: "2026-10-30T13:30:00Z",
+      publisher: "Banque centrale européenne",
+      source: "ECB_PRESS",
+      attribution: "Source : Banque centrale européenne",
+      language: "fr",
+      theme: "CENTRAL_BANKS",
+      symbols: ["EURUSD"],
+      zones: ["EA"],
+    },
+  ],
+  sources: [],
+  lastCollectedAt: "2026-10-30T13:40:00Z",
+};
+
+/** Vitrine de deux stratégies sur l'obligation du Trésor 2035 (ADR-022 D6). */
+export const FAKE_SHOWCASE: StrategyShowcaseResponse = {
+  symbol: "UST-2035",
+  instrumentName: "Bon du Trésor américain 2035",
+  currency: "USD",
+  firstDay: "2021-10-27",
+  lastDay: "2026-10-27",
+  initialCapital: "100000",
+  isSynthetic: false,
+  executionParametersVersion: 1,
+  computedAt: "2026-10-30T00:10:00Z",
+  strategies: [
+    {
+      templateId: "buy-and-hold",
+      name: "Achat-conservation",
+      description: "Acheter au début, garder jusqu'à la fin.",
+      totalReturn: 0.042,
+      annualizedReturn: 0.0083,
+      sharpeRatio: 0.21,
+      maxDrawdown: 0.183,
+      tradeCount: 1,
+      points: [
+        { at: "2021-10-27T00:00:00Z", value: 100 },
+        { at: "2026-10-27T00:00:00Z", value: 104.2 },
+      ],
+    },
+    {
+      templateId: "moving-average-crossover",
+      name: "Croisement de moyennes mobiles",
+      description: "Acheter quand la moyenne courte passe au-dessus de la longue.",
+      totalReturn: -0.031,
+      annualizedReturn: -0.0063,
+      sharpeRatio: -0.12,
+      maxDrawdown: 0.094,
+      tradeCount: 14,
+      points: [
+        { at: "2021-10-27T00:00:00Z", value: 100 },
+        { at: "2026-10-27T00:00:00Z", value: 96.9 },
+      ],
+    },
+  ],
+  sources: [],
+};
+
+export const FAKE_WORLD_INFLATION: WorldInflationResponse = {
+  countries: [
+    { countryCode: "TUN", numericCode: "788", countryName: "Tunisie", year: 2025, percent: 6.1 },
+    { countryCode: "FRA", numericCode: "250", countryName: "France", year: 2025, percent: 1.8 },
+    { countryCode: "ARG", numericCode: "032", countryName: "Argentine", year: 2025, percent: 41.3 },
+  ],
+  latestYear: 2025,
+  retrievedAt: "2026-10-30T06:00:00Z",
+  source: {
+    code: "WORLD_BANK_WDI",
+    name: "Banque mondiale, World Development Indicators",
+    url: "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG",
+    licence: "Licence CC BY 4.0 de la Banque mondiale",
+    retrievedAt: "2026-10-30T06:00:00Z",
+  },
+};
+
+/** Le résumé des marchés, ses classements, ses chiffres et ses titres (ADR-022). */
+export function overviewHandlers(
+  overrides: Record<string, FakeHandler> = {},
+): Record<string, FakeHandler> {
+  return {
+    "GET /api/v1/market/public/figures": () => jsonResponse(200, FAKE_FIGURES),
+    "GET /api/v1/market/public/overview/summary": () => jsonResponse(200, fakeVisitorSummary()),
+    "GET /api/v1/market/overview/summary": () => jsonResponse(200, fakeTraderSummary()),
+    "GET /api/v1/market/public/overview/movers": (_init, url) =>
+      jsonResponse(
+        200,
+        url.searchParams.get("assetClass") === "FOREX" ? fakeRestrictedMovers() : fakeMovers(),
+      ),
+    "GET /api/v1/market/overview/movers": () => jsonResponse(200, fakeMovers({ restricted: 0 })),
+    "GET /api/v1/market/public/overview/series/TUNINDEX": () =>
+      jsonResponse(200, fakeOverviewItem()),
+    "GET /api/v1/market/public/overview/series/US10Y": () => jsonResponse(200, US_TEN_YEAR),
+    "GET /api/v1/market/overview/series/SPX": () =>
+      jsonResponse(200, fakeTraderSummary().indices[0]),
+    "GET /api/v1/market/public/news": () => jsonResponse(200, FAKE_PUBLIC_NEWS),
+    "GET /api/v1/market/public/overview/strategies": () => jsonResponse(200, FAKE_SHOWCASE),
+    "GET /api/v1/market/overview/strategies": () =>
+      jsonResponse(200, { ...FAKE_SHOWCASE, symbol: "KO", instrumentName: "Coca-Cola" }),
+    "GET /api/v1/market/public/world-inflation": () => jsonResponse(200, FAKE_WORLD_INFLATION),
+    "GET /api/v1/market/public/economic-calendar": () => jsonResponse(200, FAKE_ECONOMIC_CALENDAR),
+    "GET /api/v1/market/public/macro-indicators": () => jsonResponse(200, FAKE_MACRO_RESPONSE),
+    ...overrides,
+  };
+}
 
 /** Les routes publiques de la page d'accueil (ADR-015), chacune remplaçable par le test. */
 export function homeHandlers(

@@ -1,223 +1,292 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ANONYMOUS_HANDLERS, stubPlatform } from "@/test/fake-api";
-import { bodiesSentTo, fakePulse, fakeRiskPreview, homeHandlers } from "@/test/fake-home";
+import { catalogueQueryOf } from "@/features/markets/utils/catalogue-query";
+import { ANONYMOUS_HANDLERS, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
+import { homeHandlers, overviewHandlers } from "@/test/fake-home";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
-// Les chapitres 01 à 07 sont un fichier JavaScript à part (chargé après l'ouverture) : le module
-// est chargé d'avance, les tests portent sur leur contenu, pas sur le temps de téléchargement.
-import "./HomeStory";
+// Le portail sous l'ouverture est un fichier JavaScript à part : chargé d'avance pour les tests
+import "./HomeMarkets";
 
-const STAGES_TIMEOUT = { timeout: 3000 };
+function visitorPlatform(overrides = {}) {
+  return stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers(), ...overviewHandlers(overrides) });
+}
 
-/** Les chapitres 01 à 07 arrivent juste après l'ouverture (fichier JavaScript à part). */
-function chapter(name: string | RegExp) {
+function region(name: string | RegExp) {
   return screen.findByRole("region", { name });
 }
 
-describe("page d'accueil signature (ADR-015)", () => {
+function normalized(text: string | null): string {
+  return (text ?? "").replace(/[\u00a0\u202f]/g, " ");
+}
+
+describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
-  it("raconte la salle de marché en chapitres numérotés, avec un sommaire", async () => {
-    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
+  it("ouvre sur une phrase, les vrais chiffres de la plateforme et l'inscription gratuite", async () => {
+    visitorPlatform();
     await renderAppAt("/");
 
-    expect(screen.getByRole("heading", { level: 1, name: "Floorlight" })).toBeInTheDocument();
-    const contents = screen.getByRole("navigation", { name: "Sommaire" });
     expect(
-      within(contents)
-        .getAllByRole("link")
-        .map((link) => link.textContent),
-    ).toEqual([
-      "01Le prix",
-      "02L'ordre",
-      "03Le risque",
-      "04L'apprentissage",
-      "05L'IA et l'explicabilité",
-      "06Les banques sous stress et l'assurance",
-      "07Sous le capot",
-    ]);
-    expect(within(contents).getByRole("link", { name: /Le risque/ })).toHaveAttribute(
-      "href",
-      "#le-risque",
-    );
-    expect(
-      within(screen.getByRole("region", { name: "Floorlight" })).getByRole("link", {
-        name: "S'inscrire",
-      }),
-    ).toHaveAttribute("href", "/register");
-  });
-
-  it("le prix : la trajectoire du moteur, avec les vrais paramètres du modèle et son badge", async () => {
-    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    await renderAppAt("/");
-
-    const price = await chapter("Le prix");
-    expect(await within(price).findByText("6,00 % par an")).toBeInTheDocument();
-    expect(within(price).getByText("19,00 % par an")).toBeInTheDocument();
-    expect(within(price).getByText("Simulé")).toBeInTheDocument();
-    expect(within(price).getByText(/journées de bourse simulées en base 100/)).toHaveTextContent(
-      "modèle de Coca-Cola dans le moteur",
-    );
-  });
-
-  it("l'ordre : contrôle du risque d'abord, puis exécution payée sur le capital de core-api", async () => {
-    const fetchSpy = stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    await renderAppAt("/");
-
-    const order = await chapter("L'ordre");
-    // Les étapes s'allument l'une après l'autre : on attend la dernière, le portefeuille
-    const stages = within(order).getByRole("list", { name: "Étapes de l'ordre" });
-    expect(
-      await within(stages).findByText(/100 actions, valeur 10 000,00/, {}, STAGES_TIMEOUT),
+      screen.getByRole("heading", { level: 1, name: "La salle de marché, en direct." }),
     ).toBeInTheDocument();
-    expect(within(stages).getByText("exécuté à 100,03 USD")).toBeInTheDocument();
-    expect(within(stages).getByText(/100 000,00 USD → 89 987,00 USD/)).toBeInTheDocument();
-    expect(within(stages).getByText(/-13,00 USD/)).toBeInTheDocument();
-    expect(bodiesSentTo(fetchSpy, "POST", "/api/v1/market/public/demo/execution")).toEqual([
-      { quantity: "100", price: "100", cash: "100000" },
-    ]);
-    // La volatilité du modèle du moteur sert au contrôle du risque
-    expect(bodiesSentTo(fetchSpy, "POST", "/api/v1/public/risk-preview")).toContainEqual({
-      quantity: 100,
-      price: 100,
-      annualVolatility: 0.19,
-    });
-  });
-
-  it("l'ordre : un feu rouge bloque l'ordre, qui n'est jamais exécuté", async () => {
-    const fetchSpy = stubPlatform({
-      ...ANONYMOUS_HANDLERS,
-      ...homeHandlers({
-        "POST /api/v1/public/risk-preview": () =>
-          jsonResponse(
-            200,
-            fakeRiskPreview({
-              light: "RED",
-              score: 100,
-              reasons: ["Bloqué : Action de démonstration : 70,0 % du portefeuille."],
-            }),
-          ),
-      }),
-    });
-    await renderAppAt("/");
-
-    const stages = within(await chapter("L'ordre")).getByRole("list", {
-      name: "Étapes de l'ordre",
-    });
-    expect(
-      await within(stages).findByText(/Bloqué : Action de démonstration/, {}, STAGES_TIMEOUT),
-    ).toBeInTheDocument();
-    expect(within(stages).getByText("non exécuté : l'ordre est bloqué")).toBeInTheDocument();
-    expect(bodiesSentTo(fetchSpy, "POST", "/api/v1/market/public/demo/execution")).toEqual([]);
-  });
-
-  it("le risque : bouger la volatilité redemande le feu et la VaR au serveur", async () => {
-    const fetchSpy = stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    await renderAppAt("/");
-
-    const risk = await chapter("Le risque");
-    expect((await within(risk).findAllByText(/Feu vert/)).length).toBeGreaterThan(0);
-    fireEvent.change(within(risk).getByLabelText("Volatilité annuelle"), {
-      target: { value: "40" },
-    });
-
+    const hero = screen.getByRole("region", { name: "La salle de marché, en direct." });
     await waitFor(() => {
-      expect(bodiesSentTo(fetchSpy, "POST", "/api/v1/public/risk-preview")).toContainEqual({
-        quantity: 300,
-        price: 100,
-        annualVolatility: 0.4,
-      });
+      expect(normalized(hero.textContent)).toContain("instruments1 082");
     });
-    expect(within(risk).getByRole("slider", { name: "Volatilité annuelle" })).toHaveAttribute(
-      "aria-valuetext",
-      "40 %",
+    expect(normalized(hero.textContent)).toContain("places de cotation30");
+    expect(normalized(hero.textContent)).toContain("sources officielles21");
+    expect(within(hero).getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
+      "href",
+      "/register",
+    );
+    expect(within(hero).getByText("0 €, sans carte bancaire")).toBeInTheDocument();
+    expect(within(hero).getByRole("link", { name: "Découvrir comment ça marche" })).toHaveAttribute(
+      "href",
+      "/discover",
     );
   });
 
-  it("l'apprentissage : le glossaire central se cherche en direct ; l'Académie est annoncée", async () => {
-    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
+  it("résume les marchés : un indice réservé aux inscrits est nommé sans aucun chiffre", async () => {
+    visitorPlatform();
     await renderAppAt("/");
 
-    const learning = await chapter("L'apprentissage");
+    const summary = await region("Résumé des marchés");
+    const indices = await within(summary).findByRole("region", { name: "Indices majeurs" });
+    const spx = within(indices).getByRole("button", { name: /S&P 500/ });
+    expect(spx).toBeDisabled();
+    expect(within(spx).getByText("Réservé aux inscrits")).toBeInTheDocument();
+    // Aucun cours écrit : aucun nombre à décimales
+    expect(normalized(spx.textContent)).not.toMatch(/\d,\d/);
+    // Le TUNINDEX, simulé, est montré en grand d'office
+    const tunindex = within(indices).getByRole("button", { name: /TUNINDEX/ });
+    expect(tunindex).toHaveAttribute("aria-pressed", "true");
+    expect(normalized(tunindex.textContent)).toContain("9 090,00");
+    expect(within(tunindex).getByText("en hausse de")).toBeInTheDocument();
+    const chart = within(summary).getByRole("region", { name: /TUNINDEX/ });
+    expect(normalized(chart.textContent)).toContain("+1,00 %");
+    expect(within(chart).getByText("Simulé")).toBeInTheDocument();
     expect(
-      await within(learning).findByRole("heading", { level: 3, name: "Fourchette (spread)" }),
-    ).toBeInTheDocument();
-    await userEvent.type(within(learning).getByLabelText("Cherchez une notion"), "volatilite");
-
-    const found = within(learning).getByRole("list", { name: "Notions trouvées" });
-    for (const item of within(found).getAllByRole("listitem")) {
-      expect(item.textContent.toLowerCase()).toMatch(/volatilit/);
-    }
-    expect(within(learning).getByText("L'Académie : à venir, en Phase 6")).toBeInTheDocument();
-  });
-
-  it("l'IA, les banques et l'assurance : annoncées à venir, sans aucun résultat", async () => {
-    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    await renderAppAt("/");
-
-    expect(
-      within(await chapter("L'IA et l'explicabilité")).getByText("À venir · Phase 7"),
-    ).toBeInTheDocument();
-    expect(
-      within(await chapter("Les banques sous stress et l'assurance")).getByText(
-        "À venir · Phases 8 et 9",
+      within(summary).getByText(
+        "Depuis la clôture de la veille, 1 indice sur 1 monte ; le plus fort mouvement : TUNINDEX, qui monte de 1,00 %.",
       ),
     ).toBeInTheDocument();
   });
 
-  it("sous le capot : les mesures de Prometheus, une mesure absente n'est jamais zéro", async () => {
-    stubPlatform({
-      ...ANONYMOUS_HANDLERS,
-      ...homeHandlers({
-        "GET /api/v1/market/public/pulse": () => jsonResponse(200, fakePulse()),
-      }),
-    });
+  it("une carte de taux, choisie, passe dans le grand graphique avec son écart en points", async () => {
+    visitorPlatform();
     await renderAppAt("/");
 
-    const engine = await chapter("Sous le capot");
-    expect(await within(engine).findByText("9,5")).toBeInTheDocument();
-    expect(within(engine).getByText("78 ms")).toBeInTheDocument();
-    expect(within(engine).getByText("pas encore mesuré")).toBeInTheDocument();
-    expect(within(engine).getByText("2 sur 3")).toBeInTheDocument();
-    const services = within(engine).getByRole("list", { name: "État des services" });
-    expect(within(services).getByText("risk-lab").parentElement).toHaveTextContent("hors ligne");
-    expect(within(engine).getByText(/moins de 78 ms/)).toBeInTheDocument();
+    const summary = await region("Résumé des marchés");
+    const cards = await within(summary).findByRole("list", {
+      name: "Devises, matières premières et taux",
+    });
+    await userEvent.click(
+      within(cards).getByRole("button", { name: /Taux à 10 ans des États-Unis/ }),
+    );
+
+    const chart = await within(summary).findByRole("region", {
+      name: /Taux à 10 ans des États-Unis/,
+    });
+    expect(normalized(chart.textContent)).toContain("4,52 %");
+    expect(normalized(chart.textContent)).toContain("+0,05 pt");
+    expect(within(cards).getByRole("button", { name: /Or/ })).toBeDisabled();
   });
 
-  it("pied de page : les sources officielles viennent de l'API, avec l'avertissement", async () => {
-    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
+  it("classe chaque marché ; un marché réservé aux inscrits le dit et propose l'inscription", async () => {
+    visitorPlatform();
     await renderAppAt("/");
 
-    const footer = await screen.findByRole("region", { name: "Sources officielles" });
+    const markets = await region("Marchés");
+    const gainers = await within(markets).findByRole("list", {
+      name: "Plus fortes hausses : Actions",
+    });
+    const card = within(gainers).getByRole("link", { name: /AB/ });
+    expect(card).toHaveAttribute("href", "/markets/AB");
+    expect(normalized(card.textContent)).toContain("+5,00 %");
+    const active = within(markets).getByRole("list", { name: "Plus actifs : Actions" });
+    expect(normalized(active.textContent)).toContain("Activité × 2,5 de l'habitude");
+    expect(normalized(markets.textContent)).toContain(
+      "885 autres instruments de ce marché viennent de fournisseurs réservés aux inscrits",
+    );
+
+    // « Voir tout » ouvre l'écran Marchés déjà filtré : son paramètre est « classe »
+    const all = within(markets).getByRole("link", { name: "Voir tout : Actions" });
+    const target = new URL(all.getAttribute("href") ?? "", "http://localhost");
+    expect(catalogueQueryOf(target.searchParams).assetClass).toBe("EQUITY");
+
+    await userEvent.click(within(markets).getByRole("tab", { name: "Devises" }));
     expect(
-      await within(footer).findByRole("link", { name: /Banque centrale européenne/ }),
-    ).toHaveAttribute("target", "_blank");
-    expect(
-      screen.getByText(/aucun conseil en investissement\. Les prix sont réels/),
+      await within(markets).findByText("Devises : cours réservés aux inscrits"),
     ).toBeInTheDocument();
+    expect(within(markets).getByRole("link", { name: "Créer un compte gratuit" })).toHaveAttribute(
+      "href",
+      "/register",
+    );
   });
 
-  it("une démonstration en panne le dit, et propose de réessayer", async () => {
+  it("montre les actualités en grille, avec leur source, et les filtre par classe d'actifs", async () => {
+    const fetchSpy = visitorPlatform();
+    await renderAppAt("/");
+
+    const news = await region("Actualités");
+    const title = await within(news).findByRole("link", {
+      name: /La BCE maintient ses taux directeurs/,
+    });
+    expect(title).toHaveAttribute("href", "https://www.ecb.europa.eu/press/pr/1");
+    expect(title).toHaveAttribute("target", "_blank");
+    expect(within(news).getByRole("link", { name: "EURUSD" })).toHaveAttribute(
+      "href",
+      "/markets/EURUSD",
+    );
+
+    await userEvent.click(within(news).getByRole("radio", { name: "Devises" }));
+    await waitFor(() => {
+      expect(
+        fetchSpy.mock.calls.some(([input]) =>
+          input.includes("/api/v1/market/public/news?limit=9&assetClass=FOREX"),
+        ),
+      ).toBe(true);
+    });
+  });
+
+  it("une personne connectée lit tous les cours, et ouvre le simulateur", async () => {
     stubPlatform({
-      ...ANONYMOUS_HANDLERS,
-      ...homeHandlers({
-        "GET /api/v1/market/public/demo/price-path": () =>
-          jsonResponse(503, { status: 503, code: "UNAVAILABLE", detail: "Moteur indisponible" }),
-      }),
+      ...sessionHandlers(fakeAccount({ displayName: "Inès" })),
+      ...homeHandlers(),
+      ...overviewHandlers(),
     });
     await renderAppAt("/");
 
-    const price = await chapter("Le prix");
+    const summary = await region("Résumé des marchés");
+    const indices = await within(summary).findByRole("region", { name: "Indices majeurs" });
+    const spx = await within(indices).findByRole("button", { name: /S&P 500/ });
+    expect(spx).toBeEnabled();
+    expect(within(spx).getByText("en baisse de")).toBeInTheDocument();
     expect(
-      await within(price).findByText(
-        "La trajectoire n'a pas pu être calculée par le moteur de marché.",
+      screen
+        .getAllByRole("link", { name: "Ouvrir le simulateur" })
+        .every((link) => link.getAttribute("href") === "/dashboard"),
+    ).toBe(true);
+  });
+
+  it("un résumé illisible le dit et propose de réessayer ; les autres sections restent", async () => {
+    visitorPlatform({
+      "GET /api/v1/market/public/overview/summary": () =>
+        jsonResponse(503, { status: 503, code: "UNAVAILABLE", detail: "Moteur indisponible" }),
+    });
+    await renderAppAt("/");
+
+    const summary = await region("Résumé des marchés");
+    expect(
+      await within(summary).findByText("Le résumé des marchés n'a pas pu être lu."),
+    ).toBeInTheDocument();
+    expect(within(summary).getByRole("button", { name: /Réessayer/ })).toBeInTheDocument();
+    expect(await region("Actualités")).toBeInTheDocument();
+  });
+
+  it("un marché sans mouvement le dit au lieu de cartes vides", async () => {
+    visitorPlatform({
+      "GET /api/v1/market/public/overview/movers": () =>
+        jsonResponse(200, {
+          period: "ONE_DAY",
+          assetClass: "EQUITY",
+          marketCode: null,
+          measured: 3,
+          restricted: 0,
+          measuredAt: null,
+          gainers: [],
+          losers: [],
+          mostActive: [],
+          mostVolatile: [],
+        }),
+    });
+    await renderAppAt("/");
+
+    const markets = await region("Marchés");
+    expect(
+      await within(markets).findByText("Aucune hausse depuis la clôture de la veille."),
+    ).toBeInTheDocument();
+    expect(
+      within(markets).getByText(
+        "Aucun instrument ne bouge depuis la clôture de la veille dans cette sélection.",
       ),
     ).toBeInTheDocument();
-    expect(within(price).getByRole("button", { name: /Réessayer/ })).toBeInTheDocument();
+  });
+
+  it("montre les stratégies testées sur cinq ans, avec leurs mesures et leur courbe", async () => {
+    visitorPlatform();
+    await renderAppAt("/");
+
+    const strategies = await region("Stratégies");
+    const cards = await within(strategies).findByRole("list", {
+      name: "Stratégies de la bibliothèque",
+    });
+    expect(within(cards).getAllByRole("article")).toHaveLength(2);
+    expect(normalized(strategies.textContent)).toContain("Bon du Trésor américain 2035 (UST-2035)");
+    expect(normalized(cards.textContent)).toContain("+4,20 %");
+    expect(normalized(cards.textContent)).toContain("-18,3 %");
+    expect(
+      within(strategies).getByText(/« Achat-conservation » a le mieux rendu \(\+4,2 %\)/),
+    ).toBeInTheDocument();
+  });
+
+  it("dit que la vitrine des stratégies se calcule encore, sans erreur", async () => {
+    visitorPlatform({
+      "GET /api/v1/market/public/overview/strategies": () =>
+        jsonResponse(404, { status: 404, code: "SHOWCASE_NOT_READY", detail: "En cours" }),
+    });
+    await renderAppAt("/");
+
+    const strategies = await region("Stratégies");
+    expect(
+      await within(strategies).findByText(/se calculent quelques minutes après le démarrage/),
+    ).toBeInTheDocument();
+    expect(within(strategies).queryByRole("button", { name: /Réessayer/ })).not.toBeInTheDocument();
+  });
+
+  it("colore la carte de l'inflation par classes et la dit aussi en tableau", async () => {
+    visitorPlatform();
+    await renderAppAt("/");
+
+    const economy = await region("Économie");
+    expect(
+      await within(economy).findByRole("img", {
+        name: /l'inflation médiane des 3 pays publiés est de 6,1 %/,
+      }),
+    ).toBeInTheDocument();
+    expect(within(economy).getByRole("list", { name: "Légende de la carte" })).toHaveTextContent(
+      "plus de 20 %",
+    );
+    await userEvent.click(
+      within(economy).getByRole("button", { name: "Voir les pays en tableau" }),
+    );
+    const rows = within(economy).getAllByRole("row");
+    expect(rows[1]).toHaveTextContent("Argentine");
+    expect(
+      within(economy).getByText(/Banque mondiale, World Development Indicators/),
+    ).toBeInTheDocument();
+  });
+
+  it("l'onglet Économie montre les chiffres officiels, lus sur la route publique", async () => {
+    const fetchSpy = visitorPlatform();
+    await renderAppAt("/");
+
+    const markets = await region("Marchés");
+    await userEvent.click(within(markets).getByRole("tab", { name: "Économie" }));
+    expect(
+      await within(markets).findByRole("region", {
+        name: "Derniers chiffres macroéconomiques par zone",
+      }),
+    ).toBeInTheDocument();
+    expect(
+      fetchSpy.mock.calls.some(([input]) =>
+        input.includes("/api/v1/market/public/macro-indicators"),
+      ),
+    ).toBe(true);
   });
 });

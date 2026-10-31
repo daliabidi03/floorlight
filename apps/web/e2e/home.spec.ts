@@ -13,28 +13,17 @@ import {
 import { collectConsoleProblems, isAgainstRunningStack } from "./session";
 
 /**
- * Page d'accueil signature (ADR-015) : le récit en chapitres, chaque démonstration alimentée par
- * l'API (réelle avec E2E_BASE_URL), le clavier, la préférence « moins d'animations », et dans un
- * vrai navigateur : aucun décalage ni tâche longue de plus de 50 ms de processeur pendant le
- * défilement de toute la page, aucun débordement sur mobile, console propre.
+ * Page d'accueil, portail de marché vivant (refonte 2, ADR-022) : l'ouverture et ses vrais
+ * chiffres, le résumé des marchés, les marchés par classe, les actualités et ce que Floorlight fait
+ * apprendre ; vraies données avec E2E_BASE_URL. Dans un vrai navigateur : WCAG 2.2 AA dans les deux
+ * thèmes, aucun décalage ni tâche longue pendant le défilement, clavier, petit mobile, console propre.
  */
-const CHAPTER_TITLES = [
-  "Le prix",
-  "L'ordre",
-  "Le risque",
-  "L'apprentissage",
-  "L'IA et l'explicabilité",
-  "Les banques sous stress et l'assurance",
-  "Sous le capot",
-];
-/** Pas de la molette : un visiteur pressé (chaque chapitre approche et charge), ou attentif. */
+const HERO = "La salle de marché, en direct.";
 const QUICK_WHEEL_PX = 600;
 const CAREFUL_WHEEL_PX = 240;
 const WHEEL_PAUSE_MS = 60;
-/** La page entière, chapitres chargés : plus longue à parcourir qu'un écran. */
 const WHOLE_PAGE_TIMEOUT_MS = 60_000;
 
-/** Fait défiler toute la page à la molette, comme un visiteur. */
 async function scrollThrough(page: Page, stepPx = QUICK_WHEEL_PX): Promise<void> {
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
   for (let position = 0; position < height; position += stepPx) {
@@ -43,7 +32,7 @@ async function scrollThrough(page: Page, stepPx = QUICK_WHEEL_PX): Promise<void>
   }
 }
 
-test.describe("page d'accueil signature", () => {
+test.describe("page d'accueil, portail de marché", () => {
   test.describe.configure({ timeout: WHOLE_PAGE_TIMEOUT_MS });
 
   test.beforeEach(async ({ page }) => {
@@ -52,94 +41,77 @@ test.describe("page d'accueil signature", () => {
     }
   });
 
-  test("raconte la salle de marché en sept chapitres, chacun avec sa démonstration réelle", async ({
+  test("ouvre sur les vrais chiffres, puis le résumé, les marchés et les actualités", async ({
     page,
   }) => {
     const problems = collectConsoleProblems(page);
     await page.goto("/");
 
-    await expect(page.getByRole("heading", { level: 1, name: "Floorlight" })).toBeVisible();
-    for (const title of CHAPTER_TITLES) {
-      await expect(page.getByRole("heading", { level: 2, name: title })).toBeAttached();
-    }
+    await expect(page.getByRole("heading", { level: 1, name: HERO })).toBeVisible();
+    await expect(page.locator("dd").first()).toHaveText(/\d/);
+    await expect(page.getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
+      "href",
+      "/register",
+    );
     await scrollThrough(page);
 
-    const price = page.getByRole("region", { name: "Le prix" });
-    await expect(price.getByText(/% par an/).first()).toBeVisible();
-    const stages = page.getByRole("list", { name: "Étapes de l'ordre" });
-    await expect(stages.getByText(/exécuté à \d/)).toBeVisible({ timeout: 10_000 });
-    await expect(stages.getByText(/P&L latent/)).toBeVisible();
-    const risk = page.getByRole("region", { name: "Le risque" });
-    await expect(risk.getByText(/Feu (vert|orange|rouge) · score \d+ sur 100/)).toBeVisible();
-    const engine = page.getByRole("region", { name: "Sous le capot" });
-    await expect(engine.getByRole("list", { name: "État des services" })).toBeVisible();
+    const summary = page.getByRole("region", { name: "Résumé des marchés" });
+    const indices = summary.getByRole("region", { name: "Indices majeurs" });
+    // Un visiteur ne voit aucun cours de Yahoo Finance : le S&P 500 est nommé, sans chiffre
+    await expect(indices.getByRole("button", { name: /S&P 500/ })).toContainText(
+      "Réservé aux inscrits",
+    );
+    await expect(indices.getByRole("button", { name: /TUNINDEX/ })).toContainText("%");
+    await expect(summary.getByRole("group", { name: /Graphique/ })).toBeVisible();
+    await expect(summary.getByText("À retenir")).toBeVisible();
+
+    const markets = page.getByRole("region", { name: "Marchés" });
+    await expect(markets.getByRole("tab", { name: "Actions", selected: true })).toBeVisible();
     await expect(
-      page.getByRole("region", { name: "Sources officielles" }).getByRole("link").first(),
+      markets.getByRole("region", { name: "Plus fortes hausses : Actions" }),
     ).toBeVisible();
+    await expect(page.getByRole("region", { name: "Actualités" })).toBeVisible();
+    await expect(page.getByRole("region", { name: "Sources officielles citées" })).toBeVisible();
     expect(problems).toEqual([]);
   });
 
   for (const variant of THEME_VARIANTS) {
-    test(`WCAG 2.2 AA sur toute la page, chapitres chargés — thème ${variant.name}`, async ({
-      page,
-    }) => {
+    test(`WCAG 2.2 AA sur toute la page — thème ${variant.name}`, async ({ page }) => {
       await usePreferences(page, variant);
       await page.goto("/");
       await scrollThrough(page);
       await expect(
-        page.getByRole("list", { name: "Étapes de l'ordre" }).getByText(/P&L latent/),
-      ).toBeVisible({ timeout: 10_000 });
+        page.getByRole("region", { name: "Résumé des marchés" }).getByText("À retenir"),
+      ).toBeVisible();
+      // Tout est chargé ; l'analyse se fait depuis le haut, où l'en-tête collant ne cache rien
+      await page.evaluate(() => {
+        window.scrollTo(0, 0);
+      });
 
       expect((await analyzeAccessibility(page)).violations).toEqual([]);
     });
   }
 
-  test("au clavier : le sommaire mène au chapitre, les curseurs et le bouton répondent", async ({
+  test("au clavier : les onglets de marché, la période et les cartes répondent", async ({
     page,
   }) => {
     await page.goto("/");
-    await page
-      .getByRole("navigation", { name: "Sommaire" })
-      .getByRole("link", { name: /Le risque/ })
-      .press("Enter");
-    await expect(page).toHaveURL(/#le-risque$/);
-    await expect(page.getByRole("heading", { level: 2, name: "Le risque" })).toBeInViewport();
-
-    const volatility = page.getByRole("slider", { name: "Volatilité annuelle" });
-    await volatility.focus();
+    const markets = page.getByRole("region", { name: "Marchés" });
+    await markets.getByRole("tab", { name: "Actions" }).focus();
     await page.keyboard.press("ArrowRight");
-    await expect(volatility).toHaveAttribute("aria-valuetext", "21 %");
+    await expect(markets.getByRole("tab", { name: "Devises", selected: true })).toBeFocused();
 
-    const quantity = page.getByRole("slider", { name: "Quantité à acheter" });
-    await quantity.focus();
-    await page.keyboard.press("End");
-    await expect(quantity).toHaveAttribute("aria-valuetext", "1000 actions");
-    // Le bouton attend la trajectoire du prix, lue à l'approche du chapitre : désactivé jusque-là,
-    // il ne peut pas prendre le focus
-    await expect(page.getByRole("button", { name: "Passer l'ordre" })).toBeEnabled();
-    await page.keyboard.press("Tab");
-    await expect(page.getByRole("button", { name: "Passer l'ordre" })).toBeFocused();
-  });
-
-  test("une adresse partagée vers un chapitre y mène, même si les chapitres arrivent après", async ({
-    page,
-  }) => {
-    // Les chapitres 01 à 07 sont un fichier à part : on le retarde pour arriver avant eux
-    await page.route(/HomeStory-.*\.js$/, async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      await route.continue();
-    });
-    await page.goto("/#le-risque");
-
-    await expect(page.getByRole("heading", { level: 2, name: "Le risque" })).toBeInViewport();
-    await expect(page.locator("#le-risque")).toBeFocused();
+    const summary = page.getByRole("region", { name: "Résumé des marchés" });
+    await summary.getByRole("radio", { name: "1 mois" }).click();
+    await expect(summary.getByRole("radio", { name: "1 mois" })).toBeChecked();
+    await expect(summary.getByText(/sur un mois/).first()).toBeVisible();
   });
 
   test("aucun décalage ni tâche longue pendant le défilement de toute la page", async ({
     page,
   }) => {
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1, name: "Floorlight" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: HERO })).toBeVisible();
     await page.waitForLoadState("networkidle");
     await startRenderingWatch(page);
     const trace = await startMainThreadTrace(page);
@@ -150,56 +122,6 @@ test.describe("page d'accueil signature", () => {
     const report = await renderingReport(page);
     expect(pageLongTasks(tasks), JSON.stringify(tasks)).toEqual([]);
     expect(report.layoutShift, report.shiftedElements.join(" | ")).toBe(0);
-  });
-
-  test("une formule ne bouge pas quand ses polices arrivent après elle", async ({ page }) => {
-    // Défaut trouvé le 31/10/2026 : montrée avant ses polices, la formule bougeait à leur arrivée.
-    // Les polices sont retenues jusqu'à ce que la formule soit à l'écran, comme sur un réseau lent.
-    let releaseFonts: () => void = () => undefined;
-    const fontsReleased = new Promise<void>((resolve) => {
-      releaseFonts = resolve;
-    });
-    await page.route(/KaTeX_[^/]*\.woff2$/, async (route) => {
-      await fontsReleased;
-      await route.continue();
-    });
-    await page.goto("/#le-prix");
-    // Le texte simple, ou la formule dessinée : ce qui est montré à cet endroit
-    const formula = page.locator("#le-prix").getByText(/exp\(/).filter({ visible: true }).first();
-    await formula.scrollIntoViewIfNeeded();
-    await startRenderingWatch(page);
-
-    releaseFonts();
-    await expect(page.locator("#le-prix .katex-html")).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
-
-    const report = await renderingReport(page);
-    expect(report.layoutShift, report.shiftedElements.join(" | ")).toBe(0);
-    // La place réservée suffit : la formule tient dans son cadre, sans défilement vertical
-    const fitsItsFrame = await page.locator("#le-prix .katex-display").evaluate((display) => {
-      const frame = display.parentElement?.parentElement;
-      return frame !== null && frame !== undefined && frame.scrollHeight <= frame.clientHeight;
-    });
-    expect(fitsItsFrame).toBe(true);
-  });
-
-  test("défilement doux ; avec moins d'animations, ni défilement doux ni mouvement", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await expect(page.locator("html")).toHaveClass(/lenis/);
-
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.reload();
-    await expect(page.getByRole("heading", { level: 1, name: "Floorlight" })).toBeVisible();
-    await expect(page.locator("html")).not.toHaveClass(/lenis/);
-    await page.getByRole("heading", { level: 2, name: "Le prix" }).scrollIntoViewIfNeeded();
-    // Les grands numéros ne glissent plus ; la trajectoire est entière dès son arrivée
-    const number = page.locator("#le-prix .chapter-number").locator("..");
-    await expect(number).toHaveCSS("transform", "none");
-    await expect(
-      page.getByRole("region", { name: "Le prix" }).getByText("Jour 120 sur 120", { exact: false }),
-    ).toBeVisible();
   });
 
   test("sur un petit mobile, la page tient dans la largeur de l'écran", async ({ page }) => {

@@ -71,6 +71,11 @@ test.describe("marchés sur la plateforme démarrée", () => {
     // Ctrl+K depuis n'importe quel écran, puis Entrée
     await page.keyboard.press("Control+k");
     await page.getByRole("combobox", { name: "Rechercher un actif" }).fill("airbus");
+    // La recherche est faite par le serveur (ADR-022 D5) : le résultat arrive avant d'être choisi
+    await expect(page.getByRole("option", { name: /Airbus · AIR/ })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/markets\/AIR$/);
     await expect(page.getByRole("heading", { level: 1, name: /Airbus/ })).toBeVisible();

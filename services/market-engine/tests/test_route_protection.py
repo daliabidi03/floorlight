@@ -22,7 +22,20 @@ PUBLIC_DEMO_PATHS = {
     f"{API_PREFIX}/public/pulse",
     f"{API_PREFIX}/public/sources",
 }
-PUBLIC_PATHS = {HEALTH_PATH, PUBLIC_PLACES_PATH, *PUBLIC_DEMO_PATHS}
+# Résumé des marchés d'un visiteur (ADR-022 D1) : sans cours de fournisseur tiers
+PUBLIC_OVERVIEW_PATHS = {
+    f"{API_PREFIX}/public/overview/summary",
+    f"{API_PREFIX}/public/overview/movers",
+    f"{API_PREFIX}/public/overview/series/{{symbol}}",
+    f"{API_PREFIX}/public/figures",
+    f"{API_PREFIX}/public/instruments/search",
+    f"{API_PREFIX}/public/news",
+    f"{API_PREFIX}/public/overview/strategies",
+    f"{API_PREFIX}/public/world-inflation",
+    f"{API_PREFIX}/public/economic-calendar",
+    f"{API_PREFIX}/public/macro-indicators",
+}
+PUBLIC_PATHS = {HEALTH_PATH, PUBLIC_PLACES_PATH, *PUBLIC_DEMO_PATHS, *PUBLIC_OVERVIEW_PATHS}
 # `{symbol}`, `{job_id}`… : remplacés par une valeur quelconque, la requête doit échouer avant.
 PATH_PARAMETER = re.compile(r"\{[^}]+\}")
 

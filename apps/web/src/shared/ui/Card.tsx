@@ -1,6 +1,7 @@
 import { type ReactNode, useId } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
+import { useSurfaceClasses } from "@/shared/lib/surface";
 
 interface CardProps {
   title?: string;
@@ -13,7 +14,8 @@ interface CardProps {
 }
 
 /**
- * Carte : surface qui regroupe un contenu ; la profondeur vient de la couleur, pas d'ombres.
+ * Carte : surface qui regroupe un contenu ; la profondeur vient de la couleur, pas d'ombres (sauf
+ * au tableau de bord, où la carte est en verre : `GlassSurface`).
  * Titre avec césure française : un long mot (« macroéconomiques ») ne déborde pas à 320 px.
  */
 export function Card({
@@ -25,11 +27,12 @@ export function Card({
   children,
 }: CardProps) {
   const titleId = useId();
+  const surface = useSurfaceClasses();
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <section
       aria-labelledby={title === undefined ? undefined : titleId}
-      className={classNames("rounded-card border border-border bg-surface-1 p-6", className)}
+      className={classNames("rounded-card p-6", surface, className)}
     >
       {(title !== undefined || actions !== undefined) && (
         // Actions à droite du titre, même sous une longue description ; sous lui sur un petit écran

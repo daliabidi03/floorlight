@@ -4,21 +4,28 @@ import { useNavigate } from "react-router";
 
 import { CommandPalette } from "@/shared/ui/CommandPalette";
 
-import { useInstrumentCatalogue } from "../hooks/useInstrumentCatalogue";
+import { useInstrumentSearch } from "../hooks/useInstrumentSearch";
 import { ASSET_CLASS_LABELS } from "../utils/labels";
-import { rankInstruments } from "../utils/search";
 
 /** Ctrl+K (ou Cmd+K sur Mac) : la recherche d'actif s'ouvre depuis n'importe quel écran. */
 function isSearchShortcut(event: KeyboardEvent): boolean {
   return (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
 }
 
-/** Recherche d'actif de la barre du haut (docs/02 §7) : bouton et raccourci Ctrl+K. */
+const MATCHED_BY: Record<string, string> = {
+  ISIN: "trouvé par son ISIN",
+  SECTOR: "trouvé par son secteur",
+};
+
+/**
+ * Recherche d'actif de la barre du haut (docs/02 §7), sur les pages publiques comme dans le
+ * simulateur : bouton et raccourci Ctrl+K ; symbole, nom, ISIN ou secteur, fautes tolérées.
+ */
 export function InstrumentSearch() {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
-  const catalogue = useInstrumentCatalogue();
+  const search = useInstrumentSearch(query);
 
   useEffect(() => {
     function openOnShortcut(event: KeyboardEvent) {
@@ -33,17 +40,25 @@ export function InstrumentSearch() {
     };
   }, []);
 
-  const items = rankInstruments(catalogue.instruments, query).map((instrument) => ({
-    id: instrument.symbol,
-    title: `${instrument.name} · ${instrument.symbol}`,
-    subtitle: `${ASSET_CLASS_LABELS[instrument.assetClass].singular} · ${instrument.currency}`,
+  const items = search.hits.map((hit) => ({
+    id: hit.symbol,
+    title: `${hit.name} · ${hit.symbol}`,
+    subtitle: [
+      ASSET_CLASS_LABELS[hit.assetClass].singular,
+      hit.currency,
+      MATCHED_BY[hit.matched] === undefined ? null : `${MATCHED_BY[hit.matched]} ${hit.isin ?? ""}`,
+    ]
+      .filter((part) => part !== null)
+      .join(" · "),
   }));
   const emptyMessage =
-    catalogue.error !== null
-      ? "Le catalogue est indisponible pour le moment. Réessayez dans un instant."
-      : catalogue.isLoading
-        ? "Chargement du catalogue…"
-        : "Aucun instrument ne correspond. Essayez un symbole (KO) ou un nom (Airbus).";
+    search.error !== null
+      ? "La recherche est indisponible pour le moment. Réessayez dans un instant."
+      : query.trim() === ""
+        ? "Tapez un symbole (KO), un nom (Airbus), un ISIN ou un secteur (énergie)."
+        : search.isSearching
+          ? "Recherche…"
+          : "Aucun instrument ne correspond, même avec une faute de frappe. Essayez un symbole ou un nom.";
 
   return (
     <>
@@ -70,7 +85,7 @@ export function InstrumentSearch() {
           }
         }}
         title="Rechercher un actif"
-        placeholder="Symbole ou nom : KO, Airbus, pétrole…"
+        placeholder="Symbole, nom, ISIN ou secteur : KO, Airbus, énergie…"
         query={query}
         onQueryChange={setQuery}
         items={items}

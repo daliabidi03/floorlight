@@ -2,7 +2,8 @@
 
 - `public_router` : chaque route publique y est déclarée une à une : la santé, les places de
   cotation de la carte de la page d'accueil, sans aucun prix (EXT-11), et les démonstrations de
-  la page d'accueil, sans cours de fournisseur (ADR-015).
+  la page d'accueil, sans cours de fournisseur (ADR-015), et le résumé des marchés d'un visiteur
+  (ADR-022 D1).
 - `protected_router` : tout le reste. Sa dépendance commune exige un jeton d'accès valide ;
   une route ajoutée ici est protégée sans rien écrire de plus.
 - `internal_router` : les appels entre services (`/internal/v1/**`), avec le jeton de service ;
@@ -32,11 +33,13 @@ from app.api import (
     internal_risk,
     jobs,
     macro,
+    market_overview,
     market_status,
     model_parameters,
     news,
     news_feeds,
     public_demo,
+    public_market,
     public_places,
 )
 from app.api.internal_access import INTERNAL_PREFIX, require_service_token
@@ -46,6 +49,8 @@ public_router = APIRouter()
 public_router.include_router(health.router)
 public_router.include_router(public_places.router)
 public_router.include_router(public_demo.router)
+public_router.include_router(market_overview.public_router)
+public_router.include_router(public_market.router)
 
 protected_router = APIRouter(
     dependencies=[Depends(get_authenticated_user)], responses=AUTHENTICATION_RESPONSES
@@ -53,6 +58,7 @@ protected_router = APIRouter(
 protected_router.include_router(access.router)
 protected_router.include_router(catalogue.router)
 protected_router.include_router(market_status.router)
+protected_router.include_router(market_overview.router)
 protected_router.include_router(candles.router)
 protected_router.include_router(engine_settings.router)
 protected_router.include_router(model_parameters.router)

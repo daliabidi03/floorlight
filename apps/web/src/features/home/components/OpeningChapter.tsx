@@ -18,20 +18,14 @@ export function OpeningChapter() {
       <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 md:px-6 lg:grid-cols-12">
         <div className="lg:col-span-8">
           <p className="font-numeric text-xs tracking-widest text-accent-text uppercase">
-            00 · Simulateur pédagogique de salle de marché
+            00 · Découvrir
           </p>
           <MaskReveal
             as="h1"
             id="ouverture-title"
-            text="Floorlight"
+            text="Comment fonctionne une salle de marché"
             isImmediate
-            className="mt-4 font-display text-[clamp(3.5rem,10vw,8.5rem)] leading-[0.95] font-bold tracking-tight"
-          />
-          <MaskReveal
-            as="p"
-            text="Comment fonctionne une salle de marché, en direct."
-            isImmediate
-            className="mt-4 max-w-4xl font-display text-[clamp(1.75rem,3.6vw,3rem)] leading-tight text-balance"
+            className="mt-4 max-w-5xl font-display text-[clamp(2.75rem,7vw,6rem)] leading-[0.98] font-bold tracking-tight text-balance"
           />
           <p className="mt-6 max-w-2xl text-lg text-text-muted">
             Sept chapitres pour voir, avec les vrais modèles de la plateforme, comment naît un prix,

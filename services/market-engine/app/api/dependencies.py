@@ -31,6 +31,7 @@ from app.services.instrument_admin_service import InstrumentAdminService
 from app.services.link_check_repository import LinkCheckRepository
 from app.services.macro_repository import MacroRepository
 from app.services.macro_service import MacroService
+from app.services.market_overview_service import MarketOverviewService
 from app.services.market_status_service import MarketStatusService
 from app.services.model_parameters_service import ModelParametersService
 from app.services.news_feed_admin_service import NewsFeedAdminService
@@ -39,6 +40,7 @@ from app.services.news_service import NewsService
 from app.services.official_curve_repository import OfficialCurveRepository
 from app.services.official_report_repository import OfficialReportRepository
 from app.services.performance_service import PerformanceService
+from app.services.period_statistics_repository import PeriodStatisticsRepository
 from app.services.platform_pulse import PlatformPulseReader
 from app.services.public_demo_service import PublicDemoService
 from app.services.real_history_service import RealHistoryService
@@ -46,6 +48,8 @@ from app.services.reference_repository import ReferenceRepository
 from app.services.risk_history import RiskHistoryLoader
 from app.services.risk_service import RiskService
 from app.services.simulation_repository import SimulationRepository
+from app.services.strategy_showcase import StrategyShowcaseRepository
+from app.services.world_inflation_service import CountryIndicatorRepository
 from floorlight_jobs import JobRepository
 
 
@@ -295,5 +299,37 @@ ExecutionParametersManager = Annotated[
 ]
 ExecutionSimulator = Annotated[ExecutionService, Depends(get_execution_service)]
 Backtests = Annotated[BacktestService, Depends(get_backtest_service)]
+
+
+def get_market_overview_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    candles: Annotated[CandleService, Depends(get_candle_service)],
+) -> MarketOverviewService:
+    return MarketOverviewService(
+        CatalogueRepository(engine),
+        CandleRepository(engine),
+        candles,
+        PeriodStatisticsRepository(engine),
+        OfficialCurveRepository(engine),
+        SimulationRepository(engine),
+        DataSourceRepository(engine),
+    )
+
+
+def get_strategy_showcases(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> StrategyShowcaseRepository:
+    return StrategyShowcaseRepository(engine)
+
+
+def get_country_indicators(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> CountryIndicatorRepository:
+    return CountryIndicatorRepository(engine)
+
+
 RiskReporter = Annotated[RiskService, Depends(get_risk_service)]
 PerformanceReporter = Annotated[PerformanceService, Depends(get_performance_service)]
+MarketOverview = Annotated[MarketOverviewService, Depends(get_market_overview_service)]
+StrategyShowcases = Annotated[StrategyShowcaseRepository, Depends(get_strategy_showcases)]
+CountryIndicators = Annotated[CountryIndicatorRepository, Depends(get_country_indicators)]

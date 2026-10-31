@@ -130,6 +130,7 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
         testInfo,
         [
           { name: "accueil", path: "/", isPublic: true },
+          { name: "découvrir", path: "/discover", isPublic: true },
           { name: "connexion", path: "/login", isPublic: true },
           { name: "design", path: "/design", isPublic: true },
           { name: "à propos", path: "/about", isPublic: true },

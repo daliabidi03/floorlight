@@ -109,6 +109,12 @@ export const ROUTES: RouteObject[] = [
             }),
           },
           {
+            path: "/discover",
+            lazy: async () => ({
+              Component: (await import("@/features/home/components/DiscoverPage")).DiscoverPage,
+            }),
+          },
+          {
             path: "/about",
             lazy: async () => ({
               Component: (await import("@/features/about/components/AboutPage")).AboutPage,

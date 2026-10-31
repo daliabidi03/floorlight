@@ -1,18 +1,25 @@
-import { ArrowDownRight, ArrowRight, ArrowUpRight } from "lucide-react";
+import { Minus, Triangle } from "lucide-react";
 
 import type { Trend } from "@/shared/lib/trend";
 
-const ICONS: Record<Trend, typeof ArrowRight> = {
-  up: ArrowUpRight,
-  down: ArrowDownRight,
-  flat: ArrowRight,
-};
-
 /**
- * La flèche d'une variation (étape C, homogénéité) : la même partout, pour un prix, un portefeuille
- * ou un indicateur ; décorative, le signe et le texte disent la même chose (NFR-02).
+ * Le sens d'une variation (refonte 2, docs/02 §7) : ▲ hausse, ▼ baisse, — stable ; le même partout,
+ * pour un prix, un portefeuille ou un indicateur. Décoratif : le signe et le texte disent la même
+ * chose (NFR-02).
  */
 export function TrendIcon({ trend, size = 14 }: { trend: Trend; size?: number }) {
-  const Icon = ICONS[trend];
-  return <Icon size={size} aria-hidden="true" className="shrink-0" />;
+  if (trend === "flat") {
+    return <Minus size={size} aria-hidden="true" className="shrink-0" />;
+  }
+  // Un triangle plein, un peu plus petit que le texte, comme ▲ ▼
+  const triangle = Math.round(size * 0.72);
+  return (
+    <Triangle
+      size={triangle}
+      aria-hidden="true"
+      fill="currentColor"
+      strokeWidth={0}
+      className={trend === "down" ? "shrink-0 rotate-180" : "shrink-0"}
+    />
+  );
 }

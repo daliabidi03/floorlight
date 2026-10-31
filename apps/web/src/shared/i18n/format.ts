@@ -130,3 +130,27 @@ export function formatRate(ratio: Numeric, fractionDigits = 2): string {
     maximumFractionDigits: fractionDigits,
   }).format(toNumber(ratio));
 }
+
+const RELATIVE_STEPS: { unit: Intl.RelativeTimeFormatUnit; seconds: number }[] = [
+  { unit: "day", seconds: 86_400 },
+  { unit: "hour", seconds: 3_600 },
+  { unit: "minute", seconds: 60 },
+];
+/** Au-delà d'une semaine, la date dit mieux que « il y a 12 jours ». */
+const RELATIVE_LIMIT_SECONDS = 7 * 86_400;
+
+/** Instant passé → « il y a 13 minutes », « il y a 2 heures », « hier » ; au-delà d'une semaine, la date. */
+export function formatRelativeTime(value: Date | string, now: Date = new Date()): string {
+  const date = typeof value === "string" ? new Date(value) : value;
+  const elapsed = Math.max(0, (now.getTime() - date.getTime()) / 1000);
+  if (elapsed >= RELATIVE_LIMIT_SECONDS) {
+    return formatDate(date);
+  }
+  const formatter = new Intl.RelativeTimeFormat(LOCALE, { numeric: "auto" });
+  for (const { unit, seconds } of RELATIVE_STEPS) {
+    if (elapsed >= seconds) {
+      return formatter.format(-Math.floor(elapsed / seconds), unit);
+    }
+  }
+  return "à l'instant";
+}

@@ -40,6 +40,7 @@ import type {
   PublicPlacesResponse,
   Timeframe,
   Zone,
+  SearchHitResponse,
 } from "@/shared/lib/api/generated/market-engine";
 
 import { filterInstruments } from "@/features/markets/utils/search";
@@ -276,7 +277,33 @@ export function catalogueHandlers(
     "GET /api/v1/market/instruments": () => jsonResponse(200, instruments),
     "GET /api/v1/market/instruments/page": (_init, url) =>
       jsonResponse(200, fakeInstrumentPage(instruments, url.searchParams)),
+    "GET /api/v1/market/public/instruments/search": (_init, url) =>
+      jsonResponse(200, fakeSearchHits(instruments, url.searchParams.get("q") ?? "")),
   };
+}
+
+/** Le moteur classe les résultats (ADR-022 D5) ; ici, un symbole ou un nom qui contient le texte. */
+export function fakeSearchHits(
+  instruments: InstrumentSummary[],
+  query: string,
+): SearchHitResponse[] {
+  const needle = query.trim().toLowerCase();
+  return instruments
+    .filter(
+      (instrument) =>
+        needle !== "" &&
+        (instrument.symbol.toLowerCase().includes(needle) ||
+          instrument.name.toLowerCase().includes(needle)),
+    )
+    .map((instrument) => ({
+      symbol: instrument.symbol,
+      name: instrument.name,
+      assetClass: instrument.assetClass,
+      marketCode: instrument.marketCode,
+      currency: instrument.currency,
+      isin: null,
+      matched: instrument.symbol.toLowerCase().startsWith(needle) ? "SYMBOL" : "NAME",
+    }));
 }
 
 /** Le moteur de marché répond : places, catalogue et fiches. */

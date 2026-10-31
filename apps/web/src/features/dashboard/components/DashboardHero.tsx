@@ -6,6 +6,8 @@ import { usePortfolio } from "@/features/portfolios/hooks/usePortfolios";
 import { formatAmount, MINOR_UNITS } from "@/shared/i18n/currencies";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
+import { classNames } from "@/shared/lib/class-names";
+import { useSurfaceClasses } from "@/shared/lib/surface";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { AnimatedNumber } from "@/shared/ui/motion/AnimatedNumber";
@@ -36,11 +38,12 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
   const currency = shown.referenceCurrency;
   const dayChange = dayChangeOf(performance);
   const problem = live.error === null ? null : toProblem(live.error);
+  const surface = useSurfaceClasses();
 
   return (
     <section
       aria-label={`Portefeuille ${shown.name}`}
-      className="relative overflow-hidden rounded-card border border-border bg-surface-1 p-6"
+      className={classNames("relative overflow-hidden rounded-card p-6", surface)}
     >
       <div aria-hidden="true" className="terminal-grid pointer-events-none absolute inset-0" />
       <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">

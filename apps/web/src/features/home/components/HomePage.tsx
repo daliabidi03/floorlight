@@ -1,28 +1,21 @@
 import { lazy, Suspense } from "react";
 
-import { useSmoothScroll } from "@/shared/lib/use-smooth-scroll";
+import { HomeHero } from "./HomeHero";
 
-import { ChapterRail } from "./ChapterRail";
-import { OpeningChapter } from "./OpeningChapter";
-import { ScrollProgress } from "./ScrollProgress";
-
-const HomeStory = lazy(async () => ({ default: (await import("./HomeStory")).HomeStory }));
+const HomeMarkets = lazy(async () => ({ default: (await import("./HomeMarkets")).HomeMarkets }));
 
 /**
- * Page d'accueil publique (ADR-015) : « Comment fonctionne une salle de marché », un récit en huit
- * chapitres numérotés, chacun avec sa démonstration vivante alimentée par l'API réelle.
- * L'ouverture s'affiche d'abord ; la suite du récit arrive juste après, sous la planète (aucun
- * décalage de ce qui est déjà à l'écran).
+ * Page d'accueil publique (refonte 2, ADR-022) : un portail de marché vivant. L'ouverture et ses
+ * vrais chiffres d'abord ; puis le résumé des marchés, les marchés par classe, les actualités et ce
+ * que Floorlight fait apprendre. Le récit « Comment fonctionne une salle de marché » est sur la page
+ * « Découvrir ».
  */
 export function HomePage() {
-  useSmoothScroll();
   return (
     <>
-      <ScrollProgress />
-      <ChapterRail />
-      <OpeningChapter />
+      <HomeHero />
       <Suspense fallback={<div aria-busy="true" className="min-h-screen" />}>
-        <HomeStory />
+        <HomeMarkets />
       </Suspense>
     </>
   );

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  formatRelativeTime,
   formatClock,
   formatDate,
   formatDayIn,
@@ -88,5 +89,20 @@ describe("heures et jours des calendriers de place", () => {
 
   it("nomme le jour de la semaine d'une date sans heure, le même partout", () => {
     expect(formatDayWithWeekday("2026-11-26")).toBe("jeudi 26/11/2026");
+  });
+});
+
+describe("formatRelativeTime", () => {
+  const now = new Date("2026-10-30T14:00:00Z");
+
+  it("dit depuis combien de temps, en minutes, heures ou jours", () => {
+    expect(formatRelativeTime("2026-10-30T13:47:00Z", now)).toBe("il y a 13 minutes");
+    expect(formatRelativeTime("2026-10-30T11:30:00Z", now)).toBe("il y a 2 heures");
+    expect(formatRelativeTime("2026-10-29T13:00:00Z", now)).toBe("hier");
+    expect(formatRelativeTime("2026-10-30T13:59:50Z", now)).toBe("à l'instant");
+  });
+
+  it("au-delà d'une semaine, donne la date", () => {
+    expect(formatRelativeTime("2026-10-01T10:00:00Z", now)).toBe("01/10/2026");
   });
 });

@@ -294,6 +294,44 @@ class CandleRepository:
             for row in rows
         ]
 
+    def load_recent_closes(
+        self, symbols: Sequence[str], timeframe: Timeframe, series: CandleSeries, limit: int
+    ) -> list[StoredClose]:
+        """Les `limit` clôtures les plus récentes de chaque symbole dans une série et une unité de
+        temps, en une seule lecture ; triées par symbole puis dans le temps (courbes miniatures)."""
+        query = text(
+            """
+            SELECT wanted.symbol, latest.open_time, latest.close, latest.source
+            FROM unnest(CAST(:symbols AS text[])) AS wanted(symbol)
+            CROSS JOIN LATERAL (
+                SELECT open_time, close, source
+                FROM candles
+                WHERE symbol = wanted.symbol AND timeframe = :timeframe AND series = :series
+                ORDER BY open_time DESC
+                LIMIT :limit
+            ) AS latest
+            ORDER BY wanted.symbol, latest.open_time
+            """
+        )
+        parameters = {
+            "symbols": list(symbols),
+            "timeframe": timeframe.value,
+            "series": series.value,
+            "limit": limit,
+        }
+        with self.engine.connect() as connection:
+            rows = connection.execute(query, parameters).mappings().all()
+        return [
+            StoredClose(
+                symbol=row["symbol"],
+                open_time=row["open_time"],
+                close=float(row["close"]),
+                series=series,
+                source=row["source"],
+            )
+            for row in rows
+        ]
+
     def history_ranges(self) -> dict[str, HistoryRange]:
         """Première et dernière journée d'historique de chaque instrument, tenues à jour à
         l'écriture de l'historique (migration 0027) : aucune bougie n'est relue."""

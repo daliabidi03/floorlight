@@ -75,6 +75,20 @@ class BacktestRequest:
     name: str | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class ComputedBacktest:
+    """Le résultat calculé d'un backtest, avant d'être enregistré pour son propriétaire (ou
+    montré en vitrine sur la page d'accueil, ADR-022)."""
+
+    currency: str
+    first_day: date
+    last_day: date
+    sources: tuple[str, ...]
+    is_synthetic: bool
+    execution_parameters_version: int
+    strategies: tuple[StoredStrategy, ...]
+
+
 class BacktestService:
     def __init__(
         self,
@@ -108,7 +122,33 @@ class BacktestService:
     def run(self, job: Job, progress: ProgressReporter) -> UUID:
         """Le calcul du worker : historique, puis chaque stratégie, puis l'enregistrement."""
         request = _request_from_json(job.parameters)
-        progress.report(READING_PROGRESS, "Lecture de l'historique")
+        computed = self.compute(request, progress.report)
+        progress.report(SAVING_PROGRESS, "Enregistrement du résultat")
+        backtest = StoredBacktest(
+            id=uuid4(),
+            owner_id=job.owner_id,
+            job_id=job.id,
+            name=request.name or _default_name(request),
+            symbol=request.symbol,
+            currency=computed.currency,
+            first_day=computed.first_day,
+            last_day=computed.last_day,
+            initial_capital=request.initial_capital,
+            sources=computed.sources,
+            is_synthetic=computed.is_synthetic,
+            execution_model_version=MODEL_VERSION,
+            execution_parameters_version=computed.execution_parameters_version,
+            strategies=computed.strategies,
+            created_at=self.clock(),
+        )
+        self.backtests.save(backtest)
+        return backtest.id
+
+    def compute(
+        self, request: BacktestRequest, report: Callable[[int, str], None]
+    ) -> ComputedBacktest:
+        """Le calcul seul : historique, puis chaque stratégie avec le modèle d'exécution unique."""
+        report(READING_PROGRESS, "Lecture de l'historique")
         bars, sources = self._history(request)
         first_index = next(
             (index for index, bar in enumerate(bars) if bar.day >= request.first_day), len(bars)
@@ -132,7 +172,7 @@ class BacktestService:
                 chosen.rules,
                 request.initial_capital,
                 costs,
-                _progress_of(progress, index, count, label),
+                _progress_of(report, index, count, label),
             )
             strategies.append(
                 StoredStrategy(
@@ -146,27 +186,16 @@ class BacktestService:
                     trades=run.trades,
                 )
             )
-        progress.report(SAVING_PROGRESS, "Enregistrement du résultat")
         used_sources = sources[first_index:]
-        backtest = StoredBacktest(
-            id=uuid4(),
-            owner_id=job.owner_id,
-            job_id=job.id,
-            name=request.name or _default_name(request),
-            symbol=request.symbol,
+        return ComputedBacktest(
             currency=context.instrument.currency,
             first_day=bars[first_index].day,
             last_day=bars[-1].day,
-            initial_capital=request.initial_capital,
             sources=tuple(sorted(set(used_sources))),
             is_synthetic=SYNTHETIC_SOURCE in used_sources,
-            execution_model_version=MODEL_VERSION,
             execution_parameters_version=context.parameters_version,
             strategies=tuple(strategies),
-            created_at=self.clock(),
         )
-        self.backtests.save(backtest)
-        return backtest.id
 
     def history_range(self, symbol: str) -> HistoryRange:
         """Les jours qu'un backtest de cet instrument peut couvrir."""
@@ -263,7 +292,7 @@ def _costs(context: ExecutionContext) -> InstrumentCosts:
 
 
 def _progress_of(
-    progress: ProgressReporter, index: int, count: int, label: str
+    report: Callable[[int, str], None], index: int, count: int, label: str
 ) -> Callable[[int, int], None]:
     """Rapporte l'avancement par pas de 2 % : quelques écritures par stratégie, pas une par jour."""
     last_reported = -PROGRESS_STEP
@@ -274,7 +303,7 @@ def _progress_of(
         percent = STRATEGIES_START + int(STRATEGIES_SHARE * share)
         if percent - last_reported >= PROGRESS_STEP:
             last_reported = percent
-            progress.report(percent, label)
+            report(percent, label)
 
     return on_day
 
