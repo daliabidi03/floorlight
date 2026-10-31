@@ -138,6 +138,55 @@ const INTERFACE_MOVERS = {
 };
 
 /** Toutes les routes de la page d'accueil, servies par l'API simulée. */
+/** Vitrine des stratégies (ADR-022 D6) : une stratégie, sa courbe en base 100. */
+const INTERFACE_SHOWCASE = {
+  symbol: "UST-2035",
+  instrumentName: "Bon du Trésor américain 2035",
+  currency: "USD",
+  firstDay: "2021-10-27",
+  lastDay: "2026-10-27",
+  initialCapital: "100000",
+  isSynthetic: false,
+  executionParametersVersion: 1,
+  computedAt: "2026-10-30T00:10:00Z",
+  strategies: [
+    {
+      templateId: "buy-and-hold",
+      name: "Achat-conservation",
+      description: "Acheter au début, garder jusqu'à la fin.",
+      totalReturn: 0.042,
+      annualizedReturn: 0.0083,
+      sharpeRatio: 0.21,
+      maxDrawdown: 0.183,
+      tradeCount: 1,
+      points: [
+        { at: "2021-10-27T00:00:00Z", value: 100 },
+        { at: "2026-10-27T00:00:00Z", value: 104.2 },
+      ],
+    },
+  ],
+  sources: [],
+};
+
+const WORLD_BANK = {
+  code: "WORLD_BANK_WDI",
+  name: "Banque mondiale, World Development Indicators",
+  url: "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG",
+  licence: "Licence CC BY 4.0 de la Banque mondiale",
+  retrievedAt: "2026-10-30T06:00:00Z",
+};
+
+/** Inflation des pays (ADR-022 D7), relevée à la Banque mondiale. */
+const INTERFACE_WORLD_INFLATION = {
+  countries: [
+    { countryCode: "TUN", numericCode: "788", countryName: "Tunisie", year: 2025, percent: 6.1 },
+    { countryCode: "FRA", numericCode: "250", countryName: "France", year: 2025, percent: 1.8 },
+  ],
+  latestYear: 2025,
+  retrievedAt: "2026-10-30T06:00:00Z",
+  source: WORLD_BANK,
+};
+
 export async function mockHome(page: Page): Promise<void> {
   await mockGlossary(page);
   await page.route("**/api/v1/market/public/places", (route) =>
@@ -181,6 +230,18 @@ export async function mockHome(page: Page): Promise<void> {
   );
   await page.route("**/api/v1/market/public/news**", (route) =>
     route.fulfill({ json: { articles: [], sources: [], lastCollectedAt: null } }),
+  );
+  await page.route("**/api/v1/market/public/overview/strategies", (route) =>
+    route.fulfill({ json: INTERFACE_SHOWCASE }),
+  );
+  await page.route("**/api/v1/market/public/world-inflation", (route) =>
+    route.fulfill({ json: INTERFACE_WORLD_INFLATION }),
+  );
+  await page.route("**/api/v1/market/public/economic-calendar**", (route) =>
+    route.fulfill({ json: { events: [], sources: [] } }),
+  );
+  await page.route("**/api/v1/market/public/macro-indicators", (route) =>
+    route.fulfill({ json: { indicators: [], sources: [] } }),
   );
   await page.route("**/api/v1/platform/info", (route) =>
     route.fulfill({ json: { name: "Floorlight", version: "0.1.0", environment: "test" } }),

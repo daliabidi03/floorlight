@@ -340,6 +340,10 @@ tasks:
   test:e2e:
     desc: Tests de bout en bout sur l'interface seule (sans services)
     dir: "{{.WEB_DIR}}"
+    env:
+      # Comme en CI : même si la plateforme tourne sur ce poste, une route oubliée dans les
+      # réponses simulées échoue (502) au lieu d'atteindre le vrai gateway (port 9 : fermé)
+      GATEWAY_URL: http://127.0.0.1:9
     cmds:
       - npx playwright test
 
