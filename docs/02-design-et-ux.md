@@ -208,7 +208,7 @@ Barre latérale groupée, libellés en français simple :
 
 ## 7. Composants du design system (`shared/ui`)
 
-`AppShell` · `Sidebar` · `TopBar` · `SiteFooter` · `GlassSurface` (tableau de bord, §10) · `SectionTitle` (titre et chevron « › ») · `PillTabs` · `HorizontalScroller` · `ChangeValue` · `Monogram` · `Sparkline` (horloge de séance, recherche d'actif `Ctrl+K`, bouton de thème soleil / lune, notifications, profil) · `ThemeToggle` · `TickerBand` · `PageHeader` · `TrendIcon` · `RangeField` · `Formula` · `KpiCard` · `ChartCard` · `PriceChart` · `DataTable` · `OrderTicket` · `RiskLight` · `ExplainCard` · `InfoBubble` · `TakeawayLine` · `BeforeAfter` · `ScenarioEditor` (curseurs de chocs) · `ModelComparisonTable` · `JobProgress` · `ProgressRing` · `DataBadge` · `EmptyState` · `ErrorState` · `Skeleton` · `Toast` · `Modal` · `Tabs` · `Stepper` · `CommandPalette`.
+`AppShell` · `Sidebar` · `TopBar` · `SiteFooter` · `GlassSurface` (tableau de bord, §10) · `FilterPills` · `TogglePill` · `FilterChip` · `FilterCount` · `SectionTitle` (titre et chevron « › ») · `PillTabs` · `HorizontalScroller` · `ChangeValue` · `Monogram` · `Sparkline` (horloge de séance, recherche d'actif `Ctrl+K`, bouton de thème soleil / lune, notifications, profil) · `ThemeToggle` · `TickerBand` · `PageHeader` · `TrendIcon` · `RangeField` · `Formula` · `KpiCard` · `ChartCard` · `PriceChart` · `DataTable` · `OrderTicket` · `RiskLight` · `ExplainCard` · `InfoBubble` · `TakeawayLine` · `BeforeAfter` · `ScenarioEditor` (curseurs de chocs) · `ModelComparisonTable` · `JobProgress` · `ProgressRing` · `DataBadge` · `EmptyState` · `ErrorState` · `Skeleton` · `Toast` · `Modal` · `Tabs` · `Stepper` · `CommandPalette`.
 
 Chaque composant est montré sur la page `/design` avec ses variantes, dans les deux thèmes.
 
@@ -224,6 +224,18 @@ Relevée écran par écran sur les captures `docs/captures/design/avant-etape-bc
 - **Barres de filtres** : les champs sur une même ligne ; une aide longue passe sous la barre, toujours liée à son champ (`aria-describedby`).
 - **Séance du tableau de bord** : « 6 bourses ouvertes sur 21 » puis « 48 instruments négociables maintenant sur 61 », comptés par le moteur (`GET /api/v1/market/session-summary`), avec la bulle « Bourse ouverte, instrument négociable ».
 - **« Que se passe-t-il sur les marchés ? »** : pleine largeur, les places et leur état, les plus fortes variations et les derniers titres en direct, et un bouton « Plein écran » (API Fullscreen ; absent si le navigateur ne la connaît pas).
+- **Barre de filtres d'une liste** (refonte 2, ADR-022 D10, écran Marchés en premier) :
+  - **Disposition** : la recherche, puis les choix fréquents en pilules (`FilterPills`), les listes longues en listes déroulantes, les filtres oui / non en pilule à bascule (`TogglePill`).
+  - **Comptes** : chaque option dit son nombre de résultats, compté avec les autres filtres choisis, dans une place réservée de cinq chiffres (`FilterCount`) pour que rien ne bouge.
+  - **Filtres actifs** : en pastilles qui se retirent d'un clic (`FilterChip`), puis « Tout effacer ».
+  - **Adresse** : les filtres y sont gardés, un lien les partage.
+  - **Écran large** : la barre est collante.
+  - **Lecteurs d'écran** : le nom d'une option dit son nombre en toutes lettres (« Actions, 956 résultats »).
+- **Fil d'actualités** :
+  - groupé par jour (« Aujourd'hui », « Hier », « jeudi 29/10/2026 »), dans le fuseau du lecteur ;
+  - recherche dans les titres et période (24 h, 7 jours, 30 jours) ;
+  - chaque titre mène aux fiches des instruments qu'il cite ;
+  - « Voir plus de titres ».
 
 ---
 

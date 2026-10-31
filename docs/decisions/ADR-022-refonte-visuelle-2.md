@@ -100,6 +100,31 @@ docs/02 §10 interdisait l'effet verre partout ; l'utilisateur l'autorise sur le
   - quand l'utilisateur préfère moins de transparence (`prefers-reduced-transparency: reduce`).
 - **Grille régulière** (`rowWidths`) : deux demi-widgets consécutifs partagent une rangée et la même hauteur. Un demi-widget seul sur sa rangée prend toute la largeur, pour ne laisser ni carte écrasée ni case vide. L'ordre reste celui de l'utilisateur.
 
+## D10 — Écran Marchés : barre de filtres collante, recherche classée, actualités filtrées
+
+- **Barre de filtres** :
+  - collante sur un écran large ; sur un téléphone, elle défile avec la page, pour ne pas cacher la liste ;
+  - recherche, classes d'actifs en pilules, place, secteur, devise, « Ouvert maintenant », sens de la variation du jour ;
+  - chaque option dit son nombre d'instruments ;
+  - les filtres se combinent, s'affichent en pastilles qui se retirent une à une (ou « Tout effacer »), et vivent dans l'adresse (`?classe=`, `?place=`, `?secteur=`, `?devise=`, `?ouvert=1`, `?variation=hausse|baisse`, `?q=`).
+- **Comptes « à facettes »** :
+  - Options : (a) comptés sur tout le catalogue (avant) ; (b) comptés avec tous les filtres ; (c) comptés avec les autres filtres choisis.
+  - **Choix : (c).** Avec (a), une option peut promettre des instruments que les autres filtres excluent. Avec (b), les autres options d'un même filtre tomberaient à zéro et il faudrait tout effacer pour changer de place.
+  - Calcul en un seul passage (`filter_catalogue`) : un instrument écarté par un seul filtre compte pour les options de ce filtre-là.
+- **« Ouvert maintenant »** = négociable maintenant, la règle de l'exécution des ordres et du compte « instruments négociables maintenant » du tableau de bord (`tradable_now`). Quand les horaires de séance sont ignorés (démonstration), tout instrument négociable l'est. Un indice ne l'est jamais.
+- **Sens du jour** :
+  - Options : (a) les clôtures journalières en base ; (b) la dernière cotation publiée par le fil des prix (Redis).
+  - **Choix : (b).** La requête (a) sur les 1 082 instruments prend environ 300 ms, hors du budget de NFR-01 (p95 < 300 ms). La lecture (b), un `MGET` dont on ne relit que le prix et la clôture de la veille, prend quelques millisecondes. C'est aussi la variation que montre déjà la liste.
+  - Un cours inchangé, ou sans cotation publiée, n'est ni en hausse ni en baisse.
+- **Recherche intelligente** dans la liste : celle de Ctrl+K (D5), classée, les mieux trouvés d'abord. L'ancienne recherche par sous-chaîne (`matches_query`) est retirée.
+- **Actualités** :
+  - recherche dans les titres, sans casse ni accents. Sans extension PostgreSQL : la même table de lettres accentuées sert au texte cherché (Python) et aux titres (`translate`). Les caractères `%` et `_` sont cherchés tels quels ;
+  - périodes glissantes (24 heures, 7 jours, 30 jours), indépendantes du fuseau ;
+  - titres groupés par jour dans le fuseau du lecteur (« Aujourd'hui », « Hier », « jeudi 29/10/2026 ») ;
+  - chaque titre mène aux fiches des instruments qu'il cite ;
+  - « Voir plus de titres » par douze, jusqu'à 100.
+- **Ancres** : `/markets#actualites` et `/markets#economie`, liens de la page d'accueil, mènent à leur section.
+
 ## Conséquences
 
 - Nouvelles routes publiques de market-engine : `/public/overview/summary`, `/public/overview/movers`, `/public/overview/series/{symbol}`, `/public/overview/strategies`, `/public/figures`, `/public/instruments/search`, `/public/news`, `/public/world-inflation`, `/public/economic-calendar`, `/public/macro-indicators` ; listées dans `test_route_protection.py`, ouvertes au gateway par `/api/v1/market/public/**`, limitées en débit par adresse IP comme toute requête sans jeton.

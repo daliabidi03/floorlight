@@ -5,6 +5,49 @@
 
 ---
 
+## 31/10/2026 — Refonte visuelle 2, tranche 2d : écran Marchés (ADR-022 D10)
+
+### Fait
+
+- **Barre de filtres collante** (sur un écran large) :
+  - recherche intelligente classée (celle de Ctrl+K : symbole, nom, ISIN, secteur, fautes tolérées) ;
+  - classes d'actifs en pilules ;
+  - place, secteur et devise en listes compactes ;
+  - « Ouvert maintenant » (la règle de l'exécution des ordres) ;
+  - sens de la variation du jour (lu sur la dernière cotation publiée).
+- Chaque option dit son nombre d'instruments, **compté avec les autres filtres choisis**. Les filtres se combinent, s'affichent en pastilles retirables (ou « Tout effacer ») et vivent dans l'adresse (`?ouvert=1`, `?variation=hausse`…).
+- **Actualités** :
+  - recherche dans les titres sans casse ni accents, sans extension PostgreSQL ;
+  - périodes de 24 heures, 7 jours ou 30 jours ;
+  - groupement par jour dans le fuseau du lecteur ;
+  - liens vers les fiches des instruments cités ;
+  - « Voir plus de titres ».
+- **Ancres** `/markets#actualites` et `/markets#economie`, liens de la page d'accueil.
+- **Composants partagés** : `FilterPills`, `TogglePill`, `FilterSelect`, `FilterChip`, `FilterCount`, `Skeleton` en ligne.
+- **Nettoyage** : l'ancienne recherche par sous-chaîne (`matches_query`) est retirée.
+
+### Problèmes trouvés et corrigés
+
+- **Budget de latence** :
+  - lire le sens du jour des 1 082 instruments dans les clôtures en base prenait environ 300 ms. La dernière cotation publiée (un `MGET` Redis dont on ne relit que le prix et la clôture de la veille) le donne en quelques millisecondes ;
+  - les comptes des options sont calculés en un seul passage.
+- **Accessibilité** :
+  - la couleur estompée des nombres (opacité 80 %) tombait à 3,81:1 en thème clair : retirée ;
+  - le texte d'une option (« Ouvert maintenant1 056 ») n'était pas contenu dans son nom (WCAG 2.5.3, axe) : une espace, invisible en début de ligne, sépare maintenant le libellé du nombre.
+- **Parcours réel** : le nombre de hausses change avec les prix pendant le test ; le parcours compare la liste au nombre de la même réponse.
+- **HTML invalide hérité**, signalé par la console de développement : un squelette `div` dans un paragraphe (compte du catalogue) et dans un `span` (ligne en attente). `Skeleton` a maintenant une forme en ligne.
+- **CI rouge sur le commit des tranches 2a à 2c** (job « Interface web ») :
+  - quatre routes publiques de la page d'accueil n'avaient pas de réponse simulée (vitrine des stratégies, inflation mondiale, calendrier, chiffres macroéconomiques) : 502 en CI ;
+  - en local, l'aperçu les relayait au gateway de la plateforme démarrée, d'où le vert ;
+  - corrigé à la cause : les réponses manquantes sont ajoutées, et `task test:e2e` envoie maintenant l'aperçu vers un port fermé (`GATEWAY_URL=http://127.0.0.1:9`), comme en CI : une route oubliée échoue aussi sur le poste.
+- **Marchés à 320 px** : la bulle « C'est quoi ? » de « Ouvert maintenant » dépassait de 9 px. Elle passe maintenant à la ligne avec les autres filtres.
+
+### Prochaine étape
+
+Tranche 2e : écrans d'administration.
+
+---
+
 ## 31/10/2026 — Refonte visuelle 2, tranche 2c : tableau de bord « verre » (ADR-022 D9)
 
 ### Fait
