@@ -156,7 +156,12 @@ final class QuizContracts {
             @Schema(
                     types = {"object", "null"},
                     description = "Meilleure évaluation finale, ou null")
-            EvaluationProgressResponse evaluation) {
+            EvaluationProgressResponse evaluation,
+
+            @Schema(description = "Exercices pratiques des leçons du parcours (FOR-03)")
+            long exerciseCount,
+
+            long exercisesPassed) {
 
         static CourseProgressResponse of(CourseProgress progress) {
             return new CourseProgressResponse(
@@ -171,7 +176,9 @@ final class QuizContracts {
                             : new EvaluationProgressResponse(
                                     progress.evaluation().bestScore(),
                                     progress.evaluation().questionCount(),
-                                    progress.evaluation().isPassed()));
+                                    progress.evaluation().isPassed()),
+                    progress.exerciseCount(),
+                    progress.exercisesPassed());
         }
     }
 
@@ -187,6 +194,12 @@ final class QuizContracts {
             CourseLevel courseLevel,
 
             @Schema(types = {"string", "null"}) String courseTitle,
+
+            @Schema(
+                    types = {"string", "null"},
+                    description = "Titre de l'exercice réussi")
+            String exerciseTitle,
+
             @Schema(types = {"integer", "null"}) Integer score,
             @Schema(types = {"integer", "null"}) Integer questionCount,
             @Schema(types = {"boolean", "null"}) Boolean isPassed,
@@ -198,6 +211,7 @@ final class QuizContracts {
                     entry.lesson() == null ? null : LessonOutlineResponse.of(entry.lesson()),
                     entry.course() == null ? null : entry.course().level(),
                     entry.course() == null ? null : entry.course().title(),
+                    entry.exerciseTitle(),
                     entry.score(),
                     entry.questionCount(),
                     entry.isPassed(),

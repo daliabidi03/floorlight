@@ -31,3 +31,8 @@ export function evaluationPath(level: CourseLevelCode): string {
 export function passedText(passed: number, total: number): string {
   return `${String(passed)} ${passed > 1 ? "leçons validées" : "leçon validée"} sur ${String(total)}`;
 }
+
+/** « 2 exercices réussis sur 7 ». */
+export function exercisesText(passed: number, total: number): string {
+  return `${String(passed)} ${passed > 1 ? "exercices réussis" : "exercice réussi"} sur ${String(total)}`;
+}

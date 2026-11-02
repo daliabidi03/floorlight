@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   academyHandlers,
+  EXERCISE_LESSON,
+  FAKE_EXERCISE,
   FAKE_LESSONS,
   FAKE_QUIZZES,
   fakeGradedResult,
@@ -232,5 +234,52 @@ describe("Quiz d'une leçon (FOR-08) et lecture (FOR-07)", () => {
     expect(
       within(quizSection).getByRole("button", { name: "Vérifier mes réponses" }),
     ).toBeVisible();
+  });
+});
+
+describe("Exercices pratiques d'une leçon (FOR-03)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("donne la consigne, mène au simulateur et corrige avec une explication", async () => {
+    const fetchSpy = stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...academyHandlers(),
+      [`POST /api/v1/exercises/${FAKE_EXERCISE.code}/checks`]: () =>
+        jsonResponse(201, {
+          exerciseCode: FAKE_EXERCISE.code,
+          isPassed: false,
+          explanation: "Aucun stop-loss en place : depuis un portefeuille, protégez une position.",
+          checkedAt: "2026-11-02T10:00:00Z",
+        }),
+    });
+    await renderAppAt(`/academy/lessons/${EXERCISE_LESSON}`);
+
+    const section = await screen.findByRole("region", { name: "Exercices pratiques" });
+    const card = await within(section).findByRole("listitem");
+    expect(card).toHaveTextContent("Un stop-loss à −5 %");
+    expect(card).toHaveTextContent("À faire");
+    expect(within(card).getByRole("link", { name: "Ouvrir mes portefeuilles" })).toHaveAttribute(
+      "href",
+      "/portfolios",
+    );
+    await userEvent.click(within(card).getByRole("button", { name: "Vérifier mon exercice" }));
+
+    expect(await within(card).findByRole("status")).toHaveTextContent("Aucun stop-loss en place");
+    expect(
+      fetchSpy.mock.calls.some(
+        ([url, init]) =>
+          init?.method === "POST" && url.endsWith(`/exercises/${FAKE_EXERCISE.code}/checks`),
+      ),
+    ).toBe(true);
+  });
+
+  it("une leçon sans exercice n'affiche pas la section", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...academyHandlers() });
+    await renderAppAt("/academy/lessons/lire-un-prix");
+
+    await screen.findByRole("region", { name: "Quiz de la leçon" });
+    expect(screen.queryByRole("region", { name: "Exercices pratiques" })).not.toBeInTheDocument();
   });
 });

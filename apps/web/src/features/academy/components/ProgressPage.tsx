@@ -1,4 +1,11 @@
-import { ArrowLeft, BookOpen, CheckCircle2, ClipboardCheck, Sparkles } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  CheckCircle2,
+  ClipboardCheck,
+  Dumbbell,
+  Sparkles,
+} from "lucide-react";
 import { Link } from "react-router";
 
 import type { ActivityResponse } from "@/shared/lib/api/generated/core-api";
@@ -13,6 +20,7 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useLearningProgress } from "../hooks/useLearningProgress";
+import { exercisesText } from "../utils/academy-text";
 import { CourseProgressBar } from "./CourseProgressBar";
 
 function activityText(entry: ActivityResponse): string {
@@ -23,6 +31,8 @@ function activityText(entry: ActivityResponse): string {
       return `Leçon lue : ${entry.lesson?.title ?? ""}`;
     case "LESSON_QUIZ":
       return `Quiz « ${entry.lesson?.title ?? ""} » : ${score}, ${outcome}`;
+    case "EXERCISE":
+      return `Exercice réussi : ${entry.exerciseTitle ?? ""} (${entry.lesson?.title ?? ""})`;
     case "EVALUATION":
       return `Évaluation finale ${entry.courseTitle ?? ""} : ${score}, ${outcome}`;
   }
@@ -31,12 +41,13 @@ function activityText(entry: ActivityResponse): string {
 const ACTIVITY_ICONS = {
   LESSON_READ: BookOpen,
   LESSON_QUIZ: CheckCircle2,
+  EXERCISE: Dumbbell,
   EVALUATION: ClipboardCheck,
 };
 
 /**
- * Ma progression (FOR-07) : par parcours (leçons validées, évaluation finale), mes scores aux quiz,
- * les compétences acquises et mon historique d'activité.
+ * Ma progression (FOR-07) : par parcours (leçons validées, exercices réussis, évaluation finale),
+ * mes scores aux quiz, les compétences acquises et mon historique d'activité.
  */
 export function ProgressPage() {
   const { progress, isLoading, error, retry } = useLearningProgress();
@@ -77,6 +88,8 @@ export function ProgressPage() {
                     label={`Progression du parcours ${course.title}`}
                   />
                   <p className="text-sm text-text-muted">
+                    {course.exerciseCount > 0 &&
+                      `${exercisesText(course.exercisesPassed, course.exerciseCount)} · `}
                     {course.readCount} {course.readCount > 1 ? "leçons lues" : "leçon lue"} ·{" "}
                     {course.evaluation === null
                       ? "évaluation finale pas encore passée"

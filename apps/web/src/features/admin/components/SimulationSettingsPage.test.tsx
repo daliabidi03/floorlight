@@ -619,6 +619,11 @@ describe("Paramètres de simulation : historique des modifications (ADM-06)", ()
   });
 
   const HISTORY = `${PAGE}?onglet=historique`;
+  /**
+   * L'historique lit le journal d'audit après l'ouverture de l'écran (onglet, puis requête) : quand
+   * toute la suite tourne en parallèle, cela dépasse parfois l'attente d'une seconde par défaut.
+   */
+  const HISTORY_LOADED = { timeout: 3000 };
 
   it("lit les modifications dans le journal d'audit, rendues lisibles", async () => {
     const entries = [
@@ -659,9 +664,11 @@ describe("Paramètres de simulation : historique des modifications (ADM-06)", ()
       HISTORY,
     );
 
-    const table = await screen.findByRole("table", {
-      name: "Historique des modifications des paramètres",
-    });
+    const table = await screen.findByRole(
+      "table",
+      { name: "Historique des modifications des paramètres" },
+      HISTORY_LOADED,
+    );
     const rows = within(table).getAllByRole("row").slice(1);
     expect(rows[0]).toHaveTextContent("Modèle de prix : KO");
     expect(rows[0]).toHaveTextContent("Volatilité annuelle : 19,00 % → devient 25,00 %");
@@ -691,7 +698,7 @@ describe("Paramètres de simulation : historique des modifications (ADM-06)", ()
       HISTORY,
     );
 
-    expect(await screen.findByText("Aucune modification")).toBeInTheDocument();
+    expect(await screen.findByText("Aucune modification", {}, HISTORY_LOADED)).toBeInTheDocument();
   });
 
   it("explique un journal illisible et propose de réessayer", async () => {
@@ -709,7 +716,11 @@ describe("Paramètres de simulation : historique des modifications (ADM-06)", ()
     );
 
     expect(
-      await screen.findByText("Le journal d'audit ne répond pas : réessayez dans un instant."),
+      await screen.findByText(
+        "Le journal d'audit ne répond pas : réessayez dans un instant.",
+        {},
+        HISTORY_LOADED,
+      ),
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Réessayer/ })).toBeInTheDocument();
   });

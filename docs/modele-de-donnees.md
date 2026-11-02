@@ -369,7 +369,7 @@ erDiagram
 | `glossary_terms` | learning | **glossaire central** : terme, définition en français simple, exemple chiffré, rubrique ; source unique des bulles « C'est quoi ? » ; `lesson_slug` : la leçon qui explique le terme (V8, étape A ; V39, ADR-023 D5) | EXT-08, CTX-02, CTX-03 |
 | `courses` · `lessons` | learning | parcours Débutant / Intermédiaire / Avancé ; leçon : plan (titre, résumé, durée, classe d'actifs d'une fiche) et contenu en JSONB (compétences, mots du glossaire, sections de blocs typés, schéma interactif, lien « Essayer dans le simulateur ») ; chargés par V40 depuis `resources/academy/*.json` (V39-V40, ADR-023 D1-D2) | FOR-01, FOR-02, ADM-03 |
 | `quiz_questions` · `quiz_attempts` | learning | questions de chaque leçon (PK leçon + rang, réponses possibles en JSONB, bonne réponse, explication ; V42) ; tentatives : quiz d'une leçon ou évaluation d'un parcours, questions tirées et réponses en JSONB, score, réussite (V41, ADR-023 D8) | FOR-08 |
-| `exercises` · `exercise_attempts` | learning | exercices réalisés dans le simulateur, corrigés automatiquement | FOR-03 |
+| `exercises` · `exercise_attempts` | learning | exercices réalisés dans le simulateur, chargés par V44 depuis `resources/academy/exercices.json` ; chaque vérification gardée avec son explication, corrigée sur les ordres, protections et positions lus par les API des modules (V43, ADR-023 D11) | FOR-03 |
 | `lesson_reads` | learning | première lecture de chaque leçon par chaque élève (V41) ; la validation, les compétences et l'activité se calculent depuis les tentatives (ADR-023 D9) | FOR-07 |
 | `scenario_sessions` | learning | partie jouée d'un scénario de marché, objectif et débriefing | FOR-05 |
 | `competitions` · `competition_participants` · `leaderboard_entries` | challenges | concours avec portefeuille dédié et classement ajusté au risque | FOR-06 |
@@ -437,18 +437,24 @@ erDiagram
         timestamptz read_at "première lecture"
     }
     exercises {
-        uuid id PK
+        text code PK
         text lesson_slug FK
+        smallint position "unique dans la leçon"
+        text title
         text instructions
-        jsonb validation_rule "ex. stop-loss à -5 %"
+        text check_type "MARKET_BUY_FILLED, STOP_LOSS_BETWEEN…"
+        jsonb parameters "ex. minPercent 4, maxPercent 6"
+        text asset_class "pour HOLD_ASSET_CLASS"
+        text simulator_label
+        text simulator_path
     }
     exercise_attempts {
         uuid id PK
-        uuid exercise_id FK
         uuid user_id FK
-        text status "PASSED ou FAILED"
-        text feedback
-        uuid evidence_order_id
+        text exercise_code FK
+        bool is_passed
+        text explanation "ce qui a été trouvé, ou ce qu'il reste à faire"
+        timestamptz checked_at
     }
     scenario_sessions {
         uuid id PK

@@ -1,6 +1,6 @@
 # ADR-023 — Académie et Arène (Phase 6)
 
-- **Statut :** accepté le 02/11/2026 (tranches 6a et 6b ; complété à chaque tranche de la Phase 6).
+- **Statut :** accepté le 02/11/2026 (tranches 6a à 6c ; complété à chaque tranche de la Phase 6).
 - **Exigences concernées :**
   - OBJ-01, FOR-00 (outil pédagogique) ;
   - FOR-01 (parcours Débutant, Intermédiaire, Avancé ; leçons courtes, schémas interactifs, « Essayer dans le simulateur ») ;
@@ -78,9 +78,20 @@ L'Académie demande une session et la permission `academy:learn` (les quatre rô
 
 En écrivant les quiz de 6a, la bonne réponse était le plus souvent en deuxième position (65 % des 110 questions, jamais en quatrième) : répondre toujours « B » aurait suffi à valider la plupart des leçons. Elles sont maintenant réparties (27 ou 28 par position), et un test le garde (`AcademyContentFilesTest`, au plus 30 % à une même position, jamais tout un quiz à la même). Les migrations V40 et V42 n'avaient tourné que sur la base de développement : leur somme de contrôle y a été mise à jour, sans rien supprimer.
 
+## D11 — Exercices pratiques corrigés sur le compte réel (tranche 6c)
+
+- **Un exercice** (FOR-03) : une consigne rattachée à une leçon (« Protégez une position avec un stop-loss entre 4 % et 6 % sous son prix moyen d'achat »), le lien vers l'écran où le faire, et une vérification parmi huit (`ExerciseCheck` : achat au marché exécuté, ordre limité qui attend au moins 1 % sous le cours, vente partielle, stop-loss dans une fourchette, objectif au moins deux fois plus loin que le stop, stop suiveur, trois classes d'actifs dans un portefeuille, détenir une classe d'actifs). Onze exercices, écrits dans `resources/academy/exercices.json`, chargés par V44.
+- **Correction** :
+  - Options : (a) un exercice « déclaré fait » par l'élève ; (b) une simulation à part, propre à l'Académie ; (c) l'état réel du compte au moment où l'élève demande la correction.
+  - **Choix : (c).** L'élève pratique sur les vrais écrans (CTX-03), et le correcteur (`ExerciseGrader`, domaine pur) lit ses ordres, ses protections en place et ses positions ouvertes. L'explication dit ce qui a été trouvé (« le stop-loss de KO est à 2,5 % sous votre prix moyen d'achat ») et ce qu'il reste à faire ; un ordre qui attend l'ouverture de sa bourse est signalé comme tel.
+- **Frontières des modules** : l'Académie ne lit jamais les tables des autres modules. Deux API en lecture seule s'ajoutent à la racine des modules, comme celles qui existent déjà : `portfolio.OwnerPositions` (portefeuilles d'un propriétaire, positions ouvertes avec classe d'actifs et prix moyen) et `trading.OwnerTrading` (ordres et protections en place de ces portefeuilles) ; le dernier cours vient de `market.LatestPrices`. Spring Modulith (`ModularityTests`) vérifie ces dépendances.
+- **Chaque vérification est gardée** (`exercise_attempts`, V43) : un exercice reste réussi même si la position est vendue ensuite ; la progression compte les exercices réussis par parcours, et l'historique la première réussite de chacun. L'export des données personnelles les reprend.
+- Les rôles qui ne passent pas d'ordres (analyste, formateur) voient les exercices avec un avertissement : la correction ne trouvera rien à vérifier.
+
 ## Conséquences
 
 - Routes : `GET /api/v1/courses`, `GET /api/v1/lessons/{slug}` ; `GET /api/v1/glossary` renvoie aussi `lessonSlug`.
 - Écrans : `/academy` (parcours, fiches des classes d'actifs), `/academy/lessons/:slug` (leçon).
 - Les quiz des leçons sont écrits avec elles dans les mêmes fichiers (V42).
 - Routes de la tranche 6b : `GET /api/v1/lessons/{slug}/quiz`, `POST /api/v1/lessons/{slug}/quiz/attempts`, `POST /api/v1/lessons/{slug}/read`, `POST /api/v1/courses/{level}/evaluations`, `POST /api/v1/evaluations/{attemptId}/answers`, `GET /api/v1/me/learning-progress`. Écrans : quiz en bas de chaque leçon, `/academy/evaluations/:niveau` (debutant, intermediaire, avance), `/academy/progress`.
+- Routes de la tranche 6c : `GET /api/v1/lessons/{slug}/exercises`, `POST /api/v1/exercises/{code}/checks`.

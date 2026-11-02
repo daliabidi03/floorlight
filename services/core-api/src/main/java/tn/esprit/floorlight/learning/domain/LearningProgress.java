@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * La progression d'un élève (FOR-07) : par parcours (leçons lues, leçons validées par leur quiz,
@@ -22,7 +24,12 @@ public record LearningProgress(List<CourseProgress> courses, List<AcquiredSkill>
 
     public record EvaluationState(int bestScore, int questionCount, boolean isPassed) {}
 
-    public record CourseProgress(CourseOutline course, List<LessonState> lessons, EvaluationState evaluation) {
+    public record CourseProgress(
+            CourseOutline course,
+            List<LessonState> lessons,
+            EvaluationState evaluation,
+            long exerciseCount,
+            long exercisesPassed) {
 
         public long readCount() {
             return lessons.stream().filter(lesson -> lesson.readAt() != null).count();
@@ -35,10 +42,12 @@ public record LearningProgress(List<CourseProgress> courses, List<AcquiredSkill>
 
     public record AcquiredSkill(String skill, LessonOutline lesson, Instant acquiredAt) {}
 
+    /** {@code exerciseTitle} : le titre de l'exercice réussi, pour une entrée {@code EXERCISE}. */
     public record ActivityEntry(
             ActivityKind kind,
             LessonOutline lesson,
             CourseOutline course,
+            String exerciseTitle,
             Integer score,
             Integer questionCount,
             Boolean isPassed,
@@ -48,20 +57,35 @@ public record LearningProgress(List<CourseProgress> courses, List<AcquiredSkill>
             List<CourseOutline> courses,
             Map<String, List<String>> skillsByLesson,
             Map<String, Instant> reads,
-            List<QuizAttempt> submittedAttempts) {
+            List<QuizAttempt> submittedAttempts,
+            List<Exercise> exercises,
+            List<ExerciseAttempt> exerciseAttempts) {
         Map<String, LessonOutline> lessons = new HashMap<>();
         courses.forEach(course -> course.lessons().forEach(lesson -> lessons.put(lesson.slug(), lesson)));
+        Set<String> passedExercises = exerciseAttempts.stream()
+                .filter(ExerciseAttempt::isPassed)
+                .map(ExerciseAttempt::exerciseCode)
+                .collect(Collectors.toSet());
         List<CourseProgress> progress = courses.stream()
-                .map(course -> courseProgress(course, reads, submittedAttempts))
+                .map(course -> courseProgress(course, reads, submittedAttempts, exercises, passedExercises))
                 .toList();
+        List<ActivityEntry> activity = new ArrayList<>(activity(courses, lessons, reads, submittedAttempts));
+        activity.addAll(exerciseActivity(lessons, exercises, exerciseAttempts));
         return new LearningProgress(
                 progress,
                 skills(lessons, skillsByLesson, submittedAttempts),
-                activity(courses, lessons, reads, submittedAttempts));
+                activity.stream()
+                        .sorted(Comparator.comparing(ActivityEntry::at).reversed())
+                        .limit(ACTIVITY_LIMIT)
+                        .toList());
     }
 
     private static CourseProgress courseProgress(
-            CourseOutline course, Map<String, Instant> reads, List<QuizAttempt> attempts) {
+            CourseOutline course,
+            Map<String, Instant> reads,
+            List<QuizAttempt> attempts,
+            List<Exercise> exercises,
+            Set<String> passedExercises) {
         List<LessonState> states = course.lessons().stream()
                 .map(lesson -> {
                     List<QuizAttempt> quizzes = attempts.stream()
@@ -85,7 +109,45 @@ public record LearningProgress(List<CourseProgress> courses, List<AcquiredSkill>
                         best.questions().size(),
                         evaluations.stream().anyMatch(QuizAttempt::isPassed)))
                 .orElse(null);
-        return new CourseProgress(course, states, evaluation);
+        Set<String> courseLessons =
+                course.lessons().stream().map(LessonOutline::slug).collect(Collectors.toSet());
+        List<Exercise> courseExercises = exercises.stream()
+                .filter(exercise -> courseLessons.contains(exercise.lessonSlug()))
+                .toList();
+        long passed = courseExercises.stream()
+                .filter(exercise -> passedExercises.contains(exercise.code()))
+                .count();
+        return new CourseProgress(course, states, evaluation, courseExercises.size(), passed);
+    }
+
+    /** Les exercices réussis : la première réussite de chacun (une vérification ratée n'est pas une action). */
+    private static List<ActivityEntry> exerciseActivity(
+            Map<String, LessonOutline> lessons, List<Exercise> exercises, List<ExerciseAttempt> attempts) {
+        Map<String, Exercise> byCode =
+                exercises.stream().collect(Collectors.toMap(Exercise::code, exercise -> exercise));
+        Map<String, Instant> firstSuccess = new HashMap<>();
+        attempts.stream()
+                .filter(ExerciseAttempt::isPassed)
+                .forEach(attempt -> firstSuccess.merge(
+                        attempt.exerciseCode(),
+                        attempt.checkedAt(),
+                        (first, other) -> first.isBefore(other) ? first : other));
+        List<ActivityEntry> entries = new ArrayList<>();
+        firstSuccess.forEach((code, at) -> {
+            Exercise exercise = byCode.get(code);
+            if (exercise != null && lessons.containsKey(exercise.lessonSlug())) {
+                entries.add(new ActivityEntry(
+                        ActivityKind.EXERCISE,
+                        lessons.get(exercise.lessonSlug()),
+                        null,
+                        exercise.title(),
+                        null,
+                        null,
+                        true,
+                        at));
+            }
+        });
+        return entries;
     }
 
     /** Une compétence est acquise à la première réussite du quiz de sa leçon. */
@@ -114,7 +176,8 @@ public record LearningProgress(List<CourseProgress> courses, List<AcquiredSkill>
         List<ActivityEntry> entries = new ArrayList<>();
         reads.forEach((slug, at) -> {
             if (lessons.containsKey(slug)) {
-                entries.add(new ActivityEntry(ActivityKind.LESSON_READ, lessons.get(slug), null, null, null, null, at));
+                entries.add(new ActivityEntry(
+                        ActivityKind.LESSON_READ, lessons.get(slug), null, null, null, null, null, at));
             }
         });
         for (QuizAttempt attempt : attempts) {
@@ -127,6 +190,7 @@ public record LearningProgress(List<CourseProgress> courses, List<AcquiredSkill>
                     isLesson ? ActivityKind.LESSON_QUIZ : ActivityKind.EVALUATION,
                     isLesson ? lessons.get(attempt.lessonSlug()) : null,
                     isLesson ? null : course,
+                    null,
                     attempt.score(),
                     attempt.questions().size(),
                     attempt.isPassed(),

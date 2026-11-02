@@ -90,6 +90,9 @@ export async function mockAcademy(page: Page): Promise<void> {
       if (action === "read") {
         return route.fulfill({ status: 204 });
       }
+      if (action === "exercises") {
+        return route.fulfill({ json: [] });
+      }
       if (action === "quiz") {
         if (route.request().method() === "POST") {
           const chosen = (route.request().postDataJSON() as { answers: number[] }).answers;

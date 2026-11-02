@@ -5,6 +5,28 @@
 
 ---
 
+## 02/11/2026 — Phase 6, tranche 6c : exercices pratiques corrigés sur le compte (ADR-023 D11)
+
+### Fait
+
+- **11 exercices** rattachés aux leçons, dont l'exemple du sujet (« posez un stop-loss à −5 % ») : achat au marché, ordre limité qui attend, vente partielle, stop-loss, rapport gain sur risque, stop suiveur, trois classes d'actifs, détenir une action, une obligation, une matière première, une devise.
+- **Correction automatique** sur l'état réel du compte (ordres, protections, positions), avec une explication de ce qui a été trouvé ou de ce qu'il reste à faire ; chaque vérification gardée, comptée dans la progression (par parcours et dans l'activité) et dans l'export.
+- **Frontières des modules** respectées : deux API en lecture seule, `portfolio.OwnerPositions` et `trading.OwnerTrading` ; l'Académie ne lit pas leurs tables.
+
+### Problèmes trouvés et corrigés
+
+- **Deux tests de l'historique des paramètres de simulation** ont échoué pendant toute la suite (attente d'une seconde dépassée : l'historique lit le journal d'audit après l'ouverture) ; ils passent seuls. Une attente nommée de 3 s, comme celles des autres contenus qui arrivent après la page.
+
+### Problèmes ouverts
+
+- `e2e/risk.spec.ts` (« indicateurs de risque ») a échoué une fois pendant toute la suite des parcours réels, et passe seul (deux fois sur deux) : même famille que `dashboard.spec.ts` et `home.spec.ts`, la charge du poste. La CI, elle, est verte sur ce parcours.
+
+### Prochaine étape
+
+Tranche 6d : stratégies avancées (options, prix Black-Scholes, diagrammes de gain et de perte, couverture, trading de paires ; FOR-04).
+
+---
+
 ## 02/11/2026 — Phase 6, tranche 6b : quiz, évaluation finale et progression (ADR-023 D8-D10)
 
 ### Fait

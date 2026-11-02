@@ -6,21 +6,27 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.floorlight.learning.domain.ExerciseAttempts;
 import tn.esprit.floorlight.learning.domain.LessonReads;
 import tn.esprit.floorlight.learning.domain.QuizAttempt;
 import tn.esprit.floorlight.learning.domain.QuizAttempts;
 import tn.esprit.floorlight.shared.PersonalDataSection;
 
-/** Section « académie » de l'export des données personnelles (SEC-05) : leçons lues et tentatives de quiz. */
+/**
+ * Section « académie » de l'export des données personnelles (SEC-05) : leçons lues, tentatives de quiz
+ * et vérifications d'exercices.
+ */
 @Component
 class LearningPersonalData implements PersonalDataSection {
 
     private final LessonReads reads;
     private final QuizAttempts attempts;
+    private final ExerciseAttempts exerciseAttempts;
 
-    LearningPersonalData(LessonReads reads, QuizAttempts attempts) {
+    LearningPersonalData(LessonReads reads, QuizAttempts attempts, ExerciseAttempts exerciseAttempts) {
         this.reads = reads;
         this.attempts = attempts;
+        this.exerciseAttempts = exerciseAttempts;
     }
 
     @Override
@@ -45,6 +51,15 @@ class LearningPersonalData implements PersonalDataSection {
                 "quizAttempts",
                 attempts.findSubmittedByUser(userId).stream()
                         .map(LearningPersonalData::export)
+                        .toList());
+        section.put(
+                "exerciseChecks",
+                exerciseAttempts.findByUser(userId).stream()
+                        .map(check -> Map.of(
+                                "exercise", check.exerciseCode(),
+                                "isPassed", check.isPassed(),
+                                "explanation", check.explanation(),
+                                "checkedAt", check.checkedAt().toString()))
                         .toList());
         return section;
     }

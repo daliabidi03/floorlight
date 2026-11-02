@@ -50,10 +50,22 @@ describe("Ma progression (FOR-07)", () => {
     ];
     progress.activity = [
       {
+        kind: "EXERCISE",
+        lesson: lesson.lesson,
+        courseLevel: null,
+        courseTitle: null,
+        exerciseTitle: "Votre premier achat au marché",
+        score: null,
+        questionCount: null,
+        isPassed: true,
+        at: "2026-11-02T09:20:00Z",
+      },
+      {
         kind: "LESSON_QUIZ",
         lesson: lesson.lesson,
         courseLevel: null,
         courseTitle: null,
+        exerciseTitle: null,
         score: 4,
         questionCount: 5,
         isPassed: true,
@@ -64,6 +76,7 @@ describe("Ma progression (FOR-07)", () => {
         lesson: lesson.lesson,
         courseLevel: null,
         courseTitle: null,
+        exerciseTitle: null,
         score: null,
         questionCount: null,
         isPassed: null,
@@ -83,9 +96,12 @@ describe("Ma progression (FOR-07)", () => {
     ).toBeVisible();
     const activity = screen.getByRole("list", { name: "Mes dernières actions" });
     expect(within(activity).getAllByRole("listitem")[0]).toHaveTextContent(
+      "Exercice réussi : Votre premier achat au marché (Passer son premier ordre)",
+    );
+    expect(within(activity).getAllByRole("listitem")[1]).toHaveTextContent(
       "Quiz « Passer son premier ordre » : 4 sur 5, réussi",
     );
     // 09:00 UTC = 10:00 à Tunis (fuseau des préférences de test)
-    expect(within(activity).getAllByRole("listitem")[1]).toHaveTextContent("02/11/2026 10:00");
+    expect(within(activity).getAllByRole("listitem")[2]).toHaveTextContent("02/11/2026 10:00");
   });
 });

@@ -135,7 +135,9 @@ class QuizRulesTest {
                     List.of(course),
                     Map.of("premiere", List.of("Lire un prix"), "seconde", List.of("Passer un ordre")),
                     Map.of("premiere", monday, "seconde", monday.plusSeconds(800)),
-                    attempts);
+                    attempts,
+                    List.of(),
+                    List.of());
 
             LearningProgress.CourseProgress beginner = progress.courses().getFirst();
             assertThat(beginner.readCount()).isEqualTo(2);

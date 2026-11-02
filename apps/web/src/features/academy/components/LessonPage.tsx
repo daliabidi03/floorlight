@@ -13,6 +13,7 @@ import { useMarkLessonRead } from "../hooks/useMarkLessonRead";
 import { durationText, positionText } from "../utils/academy-text";
 import { LessonDiagram } from "./diagrams/LessonDiagram";
 import { LessonBlockView } from "./LessonBlockView";
+import { LessonExercises } from "./LessonExercises";
 import { LessonKeyword } from "./LessonKeyword";
 import { LessonNavigation } from "./LessonNavigation";
 import { LessonQuiz } from "./LessonQuiz";
@@ -21,8 +22,9 @@ const NOT_FOUND = 404;
 
 /**
  * Une leçon de l'Académie (FOR-01, FOR-02, CTX-03) : ce qu'on saura faire, le texte en sections,
- * le schéma interactif, le quiz (FOR-08), « Essayer dans le simulateur », les mots du glossaire,
- * puis la leçon suivante. L'ouvrir compte comme une lecture (FOR-07).
+ * le schéma interactif, le quiz (FOR-08), les exercices pratiques (FOR-03), « Essayer dans le
+ * simulateur », les mots du glossaire, puis la leçon suivante. L'ouvrir compte comme une lecture
+ * (FOR-07).
  */
 export function LessonPage() {
   const { slug = "" } = useParams();
@@ -112,6 +114,7 @@ export function LessonPage() {
           ))}
           <LessonDiagram key={lesson.slug} diagram={lesson.diagram} />
           <LessonQuiz key={`quiz-${lesson.slug}`} slug={lesson.slug} />
+          <LessonExercises slug={lesson.slug} />
           <section
             aria-labelledby="essayer"
             className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-accent/40 bg-surface-1 p-5"

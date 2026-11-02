@@ -1,5 +1,6 @@
 import type {
   CoursesResponse,
+  ExerciseResponse,
   LearningProgressResponse,
   LessonQuizResponse,
   LessonResponse,
@@ -30,6 +31,18 @@ export function fakeLesson(slug: string): LessonResponse {
   return lesson;
 }
 
+/** La leçon qui a un exercice dans ces données de test, et cet exercice, pas encore fait. */
+export const EXERCISE_LESSON = "stop-loss-et-take-profit";
+export const FAKE_EXERCISE: ExerciseResponse = {
+  code: "stop-loss-a-5",
+  title: "Un stop-loss à −5 %",
+  instructions:
+    "Protégez une de vos positions avec un stop-loss placé entre 4 % et 6 % sous son prix moyen d'achat.",
+  simulatorLink: { label: "Ouvrir mes portefeuilles", path: "/portfolios" },
+  isPassed: false,
+  lastCheck: null,
+};
+
 /** Une progression vide : rien de lu, rien de passé. */
 export function fakeProgress(
   overrides: Partial<LearningProgressResponse> = {},
@@ -48,6 +61,8 @@ export function fakeProgress(
         isPassed: false,
       })),
       evaluation: null,
+      exerciseCount: 0,
+      exercisesPassed: 0,
     })),
     skills: [],
     activity: [],
@@ -96,6 +111,8 @@ export function academyHandlers(
   }
   for (const [slug, quiz] of Object.entries(FAKE_QUIZZES)) {
     handlers[`GET /api/v1/lessons/${slug}/quiz`] = () => jsonResponse(200, quiz);
+    handlers[`GET /api/v1/lessons/${slug}/exercises`] = () =>
+      jsonResponse(200, slug === EXERCISE_LESSON ? [FAKE_EXERCISE] : []);
   }
   return handlers;
 }

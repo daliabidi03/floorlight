@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
+import { marketOrder } from "./orders";
 import {
   collectConsoleProblems,
   isAgainstRunningStack,
@@ -126,8 +127,9 @@ test.describe("Académie", () => {
 });
 
 /**
- * Tranche 6b (FOR-07, FOR-08, ADR-023 D8) : un nouvel élève répond au quiz d'une leçon, corrigé par
- * le serveur ; sa progression le montre ; puis il passe l'évaluation finale du parcours.
+ * Tranches 6b et 6c (FOR-03, FOR-07, FOR-08, ADR-023 D8-D11) : un nouvel élève répond au quiz d'une
+ * leçon, corrigé par le serveur ; sa progression le montre ; il fait un exercice dans le simulateur,
+ * corrigé sur son compte ; puis il passe l'évaluation finale du parcours.
  */
 test.describe("Académie : quiz, progression et évaluation", () => {
   test("un nouvel élève valide une leçon par son quiz, puis passe l'évaluation finale", async ({
@@ -166,6 +168,28 @@ test.describe("Académie : quiz, progression et évaluation", () => {
       await expect(
         page.getByRole("list", { name: "Mes dernières actions" }).getByRole("listitem").first(),
       ).toContainText("Quiz « Passer son premier ordre » : 5 sur 5, réussi");
+    }
+
+    if (isAgainstRunningStack) {
+      // Exercice pratique (FOR-03) : un achat au marché fait dans le simulateur, corrigé sur le compte
+      await page.goto("/portfolios");
+      await page.getByRole("button", { name: "Ouvrir mon premier portefeuille" }).click();
+      const opening = page.getByRole("dialog", { name: "Ouvrir un portefeuille" });
+      await opening.getByLabel("Nom").fill("Exercices");
+      await opening.getByLabel("Devise de référence", { exact: true }).selectOption("USD");
+      await opening.getByRole("button", { name: "Ouvrir" }).click();
+      await expect(page.getByRole("heading", { level: 1, name: "Exercices" })).toBeVisible();
+      await marketOrder(page, "Acheter", "KO", "1");
+      await page.goto(`/academy/lessons/${QUIZ_LESSON}`);
+      const exercise = page
+        .getByRole("region", { name: "Exercices pratiques" })
+        .getByRole("listitem")
+        .filter({ hasText: "Votre premier achat au marché" });
+      await exercise.getByRole("button", { name: "Vérifier mon exercice" }).click();
+      await expect(exercise.getByRole("status")).toContainText(
+        "Réussi : votre achat au marché de 1 KO",
+      );
+      await expect(exercise).toContainText("Réussi");
     }
 
     await page.goto("/academy/evaluations/debutant");

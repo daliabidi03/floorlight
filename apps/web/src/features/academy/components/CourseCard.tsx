@@ -11,7 +11,7 @@ import { lessonPath } from "@/shared/lib/academy-links";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
 
-import { durationText, evaluationPath } from "../utils/academy-text";
+import { durationText, evaluationPath, exercisesText } from "../utils/academy-text";
 import { CourseProgressBar } from "./CourseProgressBar";
 
 function LessonStatus({ state }: { state: LessonProgressResponse | undefined }) {
@@ -69,6 +69,11 @@ export function CourseCard({ course, progress }: CourseCardProps) {
             total={progress.lessonCount}
             label={`Progression du parcours ${course.title}`}
           />
+          {progress.exerciseCount > 0 && (
+            <p className="text-sm text-text-muted">
+              {exercisesText(progress.exercisesPassed, progress.exerciseCount)}
+            </p>
+          )}
           {evaluation !== null && (
             <p className="text-sm text-text-muted">
               Meilleure évaluation : {evaluation.bestScore} sur {evaluation.questionCount}
