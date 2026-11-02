@@ -3,6 +3,7 @@ import { lazy, Suspense } from "react";
 import { useSmoothScroll } from "@/shared/lib/use-smooth-scroll";
 
 import { ChapterRail } from "./ChapterRail";
+import { DiscoverClosing } from "./DiscoverClosing";
 import { OpeningChapter } from "./OpeningChapter";
 import { ScrollProgress } from "./ScrollProgress";
 
@@ -23,6 +24,7 @@ export function DiscoverPage() {
       <Suspense fallback={<div aria-busy="true" className="min-h-screen" />}>
         <HomeStory />
       </Suspense>
+      <DiscoverClosing />
     </>
   );
 }

@@ -32,7 +32,9 @@ export function EconomicEventRow({
       ? formatDayCountdown(event.day, now, timezone)
       : formatCountdown(new Date(event.startsAt), now);
   return (
-    <li className="flex flex-col gap-1 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+    // En ligne seulement quand la liste a la place (requête de conteneur) : dans une carte étroite
+    // de la page d'accueil, l'annonce garde toute la largeur et la date passe dessous
+    <li className="flex flex-col gap-1 py-3 @lg:flex-row @lg:items-start @lg:justify-between @lg:gap-4">
       <div className="flex min-w-0 flex-col gap-0.5">
         <p className="text-xs font-medium tracking-wide text-text-muted uppercase">
           {ZONE_LABELS[event.zone]} · {categoryLabel(event.category)}
@@ -49,7 +51,7 @@ export function EconomicEventRow({
           {event.isTentative && " · date provisoire selon la source"}
         </p>
       </div>
-      <div className="flex shrink-0 flex-col sm:items-end">
+      <div className="flex shrink-0 flex-col @lg:items-end">
         <span className="text-sm text-text">{when}</span>
         <span aria-hidden="true" className="font-numeric text-sm text-accent-text">
           {countdown}

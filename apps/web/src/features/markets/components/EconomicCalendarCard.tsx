@@ -1,4 +1,5 @@
-import { ExternalLink } from "lucide-react";
+import { ArrowRight, ExternalLink } from "lucide-react";
+import { Link } from "react-router";
 
 import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
@@ -16,16 +17,19 @@ import { SourcesLine } from "./SourcesLine";
 
 /** Les prochaines publications et décisions : assez pour les deux semaines à venir. */
 const EVENTS_SHOWN = 12;
+/** Version courte de la page d'accueil : les toutes prochaines, la carte reste à la hauteur de sa
+ * voisine (B2). */
+const EVENTS_SHOWN_COMPACT = 4;
 
 /**
  * Calendrier économique officiel (UI-06, étape 3d) : publications et décisions de banques
  * centrales à venir, chacune avec son compte à rebours, sa source et son lien. Une heure n'est
  * affichée que si la source la publie ; les calendriers non lisibles par programme sont cités.
  */
-export function EconomicCalendarCard() {
+export function EconomicCalendarCard({ isCompact = false }: { isCompact?: boolean }) {
   const calendar = useEconomicCalendar();
   const timezone = usePreferencesStore((state) => state.timezone);
-  const events = calendar.events.slice(0, EVENTS_SHOWN);
+  const events = calendar.events.slice(0, isCompact ? EVENTS_SHOWN_COMPACT : EVENTS_SHOWN);
   const urlOf = Object.fromEntries(calendar.sources.map((source) => [source.code, source.url]));
   return (
     <Card
@@ -54,7 +58,10 @@ export function EconomicCalendarCard() {
       )}
       <NextTimedPublication events={calendar.events} timezone={timezone} />
       {events.length > 0 && (
-        <ol aria-label="Prochaines publications" className="flex flex-col divide-y divide-border">
+        <ol
+          aria-label="Prochaines publications"
+          className="@container flex flex-col divide-y divide-border"
+        >
           {events.map((event) => (
             <EconomicEventRow
               key={`${event.source}-${event.title}-${event.day}`}
@@ -65,7 +72,16 @@ export function EconomicCalendarCard() {
           ))}
         </ol>
       )}
-      {calendar.otherCalendars.length > 0 && (
+      {isCompact && events.length > 0 && (
+        <Link
+          to="/markets#economie"
+          className="inline-flex w-fit items-center gap-1 text-sm font-medium text-accent-text underline-offset-4 hover:underline"
+        >
+          Tout le calendrier
+          <ArrowRight size={14} aria-hidden="true" />
+        </Link>
+      )}
+      {!isCompact && calendar.otherCalendars.length > 0 && (
         <div className="flex flex-col gap-1 text-sm">
           <p className="font-medium text-text">
             Autres calendriers officiels, à consulter sur place

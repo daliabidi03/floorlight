@@ -65,7 +65,7 @@ export function EconomySection() {
             </p>
           )}
         </section>
-        <EconomicCalendarCard />
+        <EconomicCalendarCard isCompact />
       </div>
     </section>
   );

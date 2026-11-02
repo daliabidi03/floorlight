@@ -249,6 +249,25 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
     expect(within(strategies).queryByRole("button", { name: /Réessayer/ })).not.toBeInTheDocument();
   });
 
+  it("le calendrier de l'accueil est court : les prochaines publications et un lien vers tout", async () => {
+    visitorPlatform();
+    await renderAppAt("/");
+
+    const calendar = await within(await region("Économie")).findByRole("region", {
+      name: "Calendrier économique",
+    });
+    const events = await within(calendar).findByRole("list", { name: "Prochaines publications" });
+    expect(within(events).getAllByRole("listitem").length).toBeLessThanOrEqual(4);
+    expect(within(calendar).getByRole("link", { name: "Tout le calendrier" })).toHaveAttribute(
+      "href",
+      "/markets#economie",
+    );
+    // Les calendriers à consulter sur place restent sur l'écran Marchés
+    expect(
+      within(calendar).queryByText("Autres calendriers officiels, à consulter sur place"),
+    ).not.toBeInTheDocument();
+  });
+
   it("colore la carte de l'inflation par classes et la dit aussi en tableau", async () => {
     visitorPlatform();
     await renderAppAt("/");

@@ -144,7 +144,7 @@ Ajoutées le 29/10/2026 (étape B, page d'accueil signature, ADR-015 D7) : **len
 
 Pourquoi TypeScript **6.0.3** et pas 7.0 : TypeScript 7 (nouveau compilateur en Go) ne fournit pas encore l'API utilisée par typescript-eslint, qui n'accepte que TypeScript < 6.1.
 
-**Attribution TradingView** (licence Apache-2.0 de lightweight-charts) : on garde le logo TradingView affiché par défaut sur les graphiques de prix (`attributionLogo: true`) et on ajoute la mention de la NOTICE sur la page « À propos ».
+**Attribution TradingView** (licence Apache-2.0 de lightweight-charts) : on garde le logo TradingView affiché par défaut sur les graphiques de prix (`attributionLogo: true`) et on ajoute la mention de la NOTICE, avec les licences des autres bibliothèques de l'interface, au chapitre « Sous le capot » de la page « Découvrir » (sur la page « À propos » jusqu'au 02/11/2026 ; B2, ADR-022 D13).
 
 ### Infrastructure (images Docker)
 

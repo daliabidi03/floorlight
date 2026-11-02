@@ -8,12 +8,14 @@ import { usePlatformPulse } from "../hooks/usePlatformPulse";
 import { ArchitectureDiagram } from "./ArchitectureDiagram";
 import { DemoFrame } from "./DemoFrame";
 import { HomeChapter } from "./HomeChapter";
+import { LibraryAttributions } from "./LibraryAttributions";
 import { PulseMeasures } from "./PulseMeasures";
 import { QualityChecks } from "./QualityChecks";
 
 /**
  * Chapitre 07, sous le capot (ADR-015 D5) : le schéma de l'architecture où la cotation circule, le
- * pouls réel de la plateforme mesuré par Prometheus, et ce qui vérifie chaque commit.
+ * pouls réel de la plateforme mesuré par Prometheus, ce qui vérifie chaque commit, et les licences
+ * des bibliothèques de l'interface (venues de « À propos », B2).
  */
 export function EngineRoomChapter() {
   const { ref, isNear, isVisible } = useChapterVisibility();
@@ -80,6 +82,7 @@ export function EngineRoomChapter() {
             </p>
           )}
         </div>
+        <LibraryAttributions />
       </div>
     </HomeChapter>
   );

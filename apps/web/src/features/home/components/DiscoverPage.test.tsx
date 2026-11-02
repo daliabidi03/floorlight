@@ -47,13 +47,18 @@ describe("page Découvrir, le récit de la salle de marché (ADR-015)", () => {
       "href",
       "#le-risque",
     );
-    expect(
-      within(
-        screen.getByRole("region", { name: "Comment fonctionne une salle de marché" }),
-      ).getByRole("link", {
-        name: "S'inscrire",
-      }),
-    ).toHaveAttribute("href", "/register");
+    // Une page de contenu : pas d'inscription en tête, elle vient à la fin du récit (B2)
+    const opening = screen.getByRole("region", { name: "Comment fonctionne une salle de marché" });
+    expect(within(opening).queryByRole("link", { name: "S'inscrire" })).not.toBeInTheDocument();
+    const closing = screen.getByRole("region", { name: "À vous de passer un ordre" });
+    expect(within(closing).getByRole("link", { name: "S'inscrire" })).toHaveAttribute(
+      "href",
+      "/register",
+    );
+    expect(within(closing).getByRole("link", { name: "Se connecter" })).toHaveAttribute(
+      "href",
+      "/login",
+    );
   });
 
   it("le prix : la trajectoire du moteur, avec les vrais paramètres du modèle et son badge", async () => {

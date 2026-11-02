@@ -5,6 +5,31 @@
 
 ---
 
+## 02/11/2026 — B2 : pages publiques propres et finales (ADR-022 D13)
+
+### Fait
+
+- **« Découvrir »** : page de contenu (en-tête de page, sommaire, planète avec l'état de la salle en direct à côté), l'inscription en fin de récit. Le lien « Découvrir » de l'en-tête et « Découvrir comment ça marche » y mènent.
+- **« À propos »** réécrite : ce qu'est Floorlight et pour qui, pourquoi ce nom, la mission, les quatre valeurs, l'auteur (Mouhamed Ali ABIDI, élève ingénieur en informatique à ESPRIT, option Fintech, projet intégré 2026-2027), les sources officielles avec leurs conditions d'utilisation, la version. Aucun partenaire, client, témoignage ni chiffre inventé.
+- **Licences des bibliothèques** au chapitre « Sous le capot » (ADR-001 mis à jour pour la notice de TradingView).
+- **Recherche d'actif** retirée de l'en-tête public (fait en 2f).
+- **Liens** : un parcours réel suit les 46 liens internes des pages publiques, sans session (un écran réservé mène à la connexion, qui garde l'adresse) puis avec une session (chaque lien mène à sa page).
+- **Accueil** : calendrier économique court (4 publications et « Tout le calendrier »).
+
+### Constat sur le pied de page
+
+Ses liens menaient déjà à la bonne page, ou à la connexion qui y ramène (vérifié pour un administrateur, un trader et un analyste). Ce qui menait « au tableau de bord » : les boutons « Ouvrir le simulateur » de l'ancienne ouverture de « Découvrir », vus avec une session. Ils n'y sont plus.
+
+### Problèmes trouvés et corrigés
+
+- **Calendrier économique de l'accueil** : chaque publication était coincée dans une colonne étroite (« Inflation de / la zone / euro »), parce que la mise en ligne suivait la largeur de l'écran, pas celle de la carte. Requête de conteneur.
+
+### Prochaine étape
+
+B3 : filtres des Marchés et des actualités, formulaire du backtest, tableaux des données de marché.
+
+---
+
 ## 02/11/2026 — Refonte visuelle 2, tranche 2f : vérifications de fin de refonte (ADR-022 D12)
 
 ### Fait

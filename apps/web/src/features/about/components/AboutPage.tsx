@@ -1,3 +1,8 @@
+import { BookOpen, ExternalLink, Eye, Landmark, MapPin } from "lucide-react";
+import type { ReactNode } from "react";
+import { Link } from "react-router";
+
+import { useOfficialSources } from "@/features/home/hooks/useOfficialSources";
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -10,27 +15,27 @@ const ENVIRONMENT_LABELS: Record<string, string> = {
   production: "production",
 };
 
-/** Licences des bibliothèques et polices affichées dans l'interface. */
-const ATTRIBUTIONS = [
+/** Les quatre valeurs de Floorlight, chacune avec ce qu'elle change concrètement à l'écran. */
+const VALUES: { icon: ReactNode; title: string; text: string }[] = [
   {
-    name: "TradingView Lightweight Charts™",
-    licence: "Apache-2.0",
-    notice: "Copyright (c) 2025 TradingView, Inc. — https://www.tradingview.com/",
-  },
-  { name: "Apache ECharts", licence: "Apache-2.0", notice: "The Apache Software Foundation" },
-  { name: "Radix UI", licence: "MIT", notice: "WorkOS" },
-  { name: "Lucide (icônes)", licence: "ISC", notice: "Lucide Contributors" },
-  { name: "Motion (animations)", licence: "MIT", notice: "Motion Division" },
-  { name: "d3-geo, topojson-client (carte des places)", licence: "ISC", notice: "Mike Bostock" },
-  {
-    name: "Natural Earth (terres et villes de la carte, via world-atlas)",
-    licence: "Domaine public ; world-atlas : ISC",
-    notice: "Made with Natural Earth — https://www.naturalearthdata.com/",
+    icon: <BookOpen size={18} aria-hidden="true" />,
+    title: "Apprendre",
+    text: "Chaque écran explique ce qu'il montre : une bulle « C'est quoi ? » sur chaque terme, une phrase « À retenir » sous chaque graphique, une formule documentée derrière chaque chiffre.",
   },
   {
-    name: "Bricolage Grotesque, IBM Plex Sans, IBM Plex Mono (polices)",
-    licence: "SIL Open Font License 1.1",
-    notice: "",
+    icon: <Eye size={18} aria-hidden="true" />,
+    title: "Transparence",
+    text: "Le coût d'un ordre et le risque qu'il ajoute sont connus avant l'envoi. Chaque action d'administration est inscrite dans un journal que l'on peut vérifier.",
+  },
+  {
+    icon: <Landmark size={18} aria-hidden="true" />,
+    title: "Données réelles et sourcées",
+    text: "Les prix viennent de sources publiques quand leurs conditions le permettent, chacune citée avec sa licence. Ce qui est simulé porte toujours le badge « Simulé ».",
+  },
+  {
+    icon: <MapPin size={18} aria-hidden="true" />,
+    title: "Ancrage tunisien",
+    text: "La Bourse de Tunis et le TUNINDEX, le dinar au cours officiel de la Banque centrale de Tunisie, les statistiques de l'Institut National de la Statistique, une interface en français.",
   },
 ];
 
@@ -68,39 +73,148 @@ function PlatformVersion() {
   );
 }
 
+function OfficialSources() {
+  const { sources, isLoading, hasError, retry } = useOfficialSources(true);
+  if (isLoading) {
+    return <Skeleton className="h-32 w-full" />;
+  }
+  if (hasError) {
+    return (
+      <ErrorState
+        message="La liste des sources n'a pas pu être lue ; chaque écran cite toujours les siennes."
+        onRetry={retry}
+      />
+    );
+  }
+  return (
+    <ul className="grid grid-cols-1 gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+      {sources.map((source) => (
+        <li key={source.code} className="flex flex-col gap-0.5">
+          {source.url === null ? (
+            <span>{source.name}</span>
+          ) : (
+            <a
+              href={source.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-start gap-1 text-info-text underline-offset-4 hover:underline"
+            >
+              {source.name}
+              <ExternalLink size={12} aria-hidden="true" className="mt-1 shrink-0" />
+              <span className="sr-only"> (nouvel onglet)</span>
+            </a>
+          )}
+          {/* Plus que le pied de page : les conditions d'utilisation de chaque source */}
+          <span className="text-xs text-text-muted">{source.licence}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Une section de la page : un titre de niveau 2 et son contenu. */
+function AboutSection({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-3">
+      <h2 id={id} className="text-xl">
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * À propos (B2) : ce qu'est Floorlight et pour qui, pourquoi ce nom, sa mission et ses valeurs, qui
+ * l'a construit, et les sources officielles de ses données. La technique est au chapitre « Sous le
+ * capot » de la page « Découvrir ». Rien n'y est inventé : ni partenaire, ni client, ni chiffre.
+ */
 export function AboutPage() {
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 px-4 py-10 md:px-6">
-      <h1 className="text-2xl">À propos de Floorlight</h1>
-      <p className="text-text-muted">
-        Floorlight (« la lumière du <i>trading floor</i> ») est un simulateur de salle de marché
-        pédagogique, réalisé dans le cadre du Projet Intégré ESPRIT, option Fintech, 2026-2027.
-      </p>
-
-      <Card title="Version">
-        <PlatformVersion />
-      </Card>
-
-      <Card title="Honnêteté des données">
-        <p className="text-sm">
-          Toute donnée simulée ou synthétique porte un badge « Simulé » ou « Synthétique ». Toute
-          source réelle est citée avec son nom, sa date de récupération et sa licence. Aucune
-          opération n'engage d'argent réel.
+    <div className="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-10 md:px-6">
+      <header className="flex flex-col gap-4">
+        <h1 className="text-3xl">À propos de Floorlight</h1>
+        <p className="text-lg text-text-muted">
+          Floorlight est une salle de marché simulée, sur le web, pour apprendre la finance de
+          marché sans risquer d'argent réel. On y passe des ordres sur des actions, des obligations,
+          des matières premières et des devises, aux cours réels quand une source publique le
+          permet, et l'on voit à chaque étape ce que coûte un ordre et le risque qu'il ajoute.
         </p>
-      </Card>
+      </header>
 
-      <Card title="Licences et attributions">
-        <ul className="flex flex-col gap-3 text-sm">
-          {ATTRIBUTIONS.map(({ name, licence, notice }) => (
-            <li key={name}>
-              <p className="font-medium">{name}</p>
-              <p className="text-text-muted">
-                Licence {licence}
-                {notice !== "" && ` — ${notice}`}
+      <AboutSection id="pour-qui" title="Pour qui ?">
+        <ul className="flex list-disc flex-col gap-2 pl-5">
+          <li>
+            Les étudiants, en finance, en ingénierie ou en gestion, et tous les curieux qui veulent
+            comprendre comment fonctionne une salle de marché.
+          </li>
+          <li>
+            Les enseignants et les formateurs, qui pourront suivre la progression de leurs
+            apprenants : parcours, quiz et concours arrivent avec l'Académie.
+          </li>
+          <li>
+            Les analystes, pour mesurer la résistance des banques conventionnelles et islamiques et
+            tarifer l'assurance : stress tests et actuariat sont à venir.
+          </li>
+        </ul>
+      </AboutSection>
+
+      <AboutSection id="le-nom" title="Pourquoi « Floorlight » ?">
+        <p>
+          Le <i lang="en">trading floor</i>, c'est la salle de marché ; <i lang="en">light</i>, la
+          lumière. Floorlight éclaire ce qui s'y passe : d'où vient un prix, ce que coûte un ordre,
+          ce que l'on risque.
+        </p>
+      </AboutSection>
+
+      <AboutSection id="mission" title="Notre mission">
+        <p>
+          Rendre la finance de marché compréhensible par tous, en montrant ses vrais mécanismes avec
+          de vraies données, sans jamais engager d'argent réel.
+        </p>
+      </AboutSection>
+
+      <AboutSection id="valeurs" title="Nos valeurs">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          {VALUES.map((value) => (
+            <li key={value.title} className="rounded-card border border-border bg-surface-1 p-4">
+              <p className="flex items-center gap-2 font-semibold">
+                <span className="text-accent-text">{value.icon}</span>
+                {value.title}
               </p>
+              <p className="mt-2 text-sm text-text-muted">{value.text}</p>
             </li>
           ))}
         </ul>
+      </AboutSection>
+
+      <AboutSection id="auteur" title="Qui l'a construit ?">
+        <p>
+          Floorlight est réalisé par Mouhamed Ali ABIDI, élève ingénieur en informatique à ESPRIT,
+          option Fintech, dans le cadre du projet intégré 2026-2027.
+        </p>
+        <p className="text-sm text-text-muted">
+          Comment c'est construit, et avec quelles bibliothèques :{" "}
+          <Link
+            to="/discover#sous-le-capot"
+            className="text-info-text underline underline-offset-4"
+          >
+            le chapitre « Sous le capot »
+          </Link>
+          .
+        </p>
+      </AboutSection>
+
+      <AboutSection id="sources" title="Les sources officielles des données">
+        <p className="text-sm text-text-muted">
+          Chaque écran cite ses sources ; voici toutes les institutions publiques dont Floorlight
+          lit les données, chacune avec ses conditions d'utilisation.
+        </p>
+        <OfficialSources />
+      </AboutSection>
+
+      <Card title="Version">
+        <PlatformVersion />
       </Card>
     </div>
   );

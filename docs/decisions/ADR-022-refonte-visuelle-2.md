@@ -166,6 +166,14 @@ docs/02 §10 interdisait l'effet verre partout ; l'utilisateur l'autorise sur le
 - **Accessibilité dans les deux thèmes** : `e2e/screens.spec.ts` passe axe et mesure les décalages sur chaque écran, onglets des paramètres de simulation compris, en sombre et en clair.
 - **Captures « après »** et deux GIF (accueil, tableau de bord) dans `docs/captures/design/refonte-2/apres/`, assemblés par Pillow (pas d'outil de plus).
 
+## D13 — Pages publiques finales (B2)
+
+- **« Découvrir » est une page de contenu**, pas une seconde page d'accueil : on la prenait pour l'ancienne page d'accueil (grand titre d'ouverture, tableau « La salle, en ce moment », bouton « Ouvrir le simulateur » en tête). L'ouverture devient un en-tête de page (sur-titre, titre, chapeau, sommaire) ; le tableau en direct passe à côté de la planète ; l'inscription (ou « Ouvrir le simulateur » pour un client connecté) vient à la fin du récit.
+- **« À propos »** dit ce qu'est Floorlight et pour qui, pourquoi ce nom, sa mission, ses quatre valeurs (apprendre, transparence, données réelles et sourcées, ancrage tunisien), qui l'a construit, et les sources officielles avec leurs conditions d'utilisation. La technique la quitte : les licences des bibliothèques (dont la notice de TradingView, ADR-001) vont au chapitre « Sous le capot ». Rien n'y est inventé : ni partenaire, ni client, ni témoignage, ni chiffre ; l'encadrant et les partenaires seront ajoutés quand ils seront communiqués.
+- **Recherche d'actif** retirée de l'en-tête des pages publiques (elle reste dans l'application, `Ctrl+K`).
+- **Liens** : chaque lien de l'en-tête, de l'accueil et du pied de page mène à sa page ; un écran réservé renvoie à la connexion, qui garde l'adresse demandée et y ramène après la connexion. Un parcours réel (`e2e/public-links.spec.ts`) suit tous les liens internes des pages publiques, sans session puis avec une session.
+- **Accueil** : le calendrier économique y est court (les 4 prochaines publications et « Tout le calendrier ») pour rester à la hauteur de la carte de l'inflation ; ses publications passent à la ligne selon la largeur de la carte (requête de conteneur), plus selon celle de l'écran.
+
 ## Conséquences
 
 - Nouvelles routes publiques de market-engine : `/public/overview/summary`, `/public/overview/movers`, `/public/overview/series/{symbol}`, `/public/overview/strategies`, `/public/figures`, `/public/instruments/search`, `/public/news`, `/public/world-inflation`, `/public/economic-calendar`, `/public/macro-indicators` ; listées dans `test_route_protection.py`, ouvertes au gateway par `/api/v1/market/public/**`, limitées en débit par adresse IP comme toute requête sans jeton.

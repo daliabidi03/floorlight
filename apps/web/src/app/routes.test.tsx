@@ -112,8 +112,10 @@ describe("navigation de l'application", () => {
   it("affiche un message d'erreur humain si la plateforme ne répond pas (page À propos)", async () => {
     await renderAppAt("/about");
 
-    expect(await screen.findByRole("alert")).toHaveTextContent("core-api");
-    expect(screen.getByRole("button", { name: "Réessayer" })).toBeInTheDocument();
+    // La version vient de core-api ; la liste des sources, de market-engine : deux erreurs expliquées
+    const alerts = await screen.findAllByRole("alert");
+    expect(alerts.some((alert) => alert.textContent.includes("core-api"))).toBe(true);
+    expect(screen.getAllByRole("button", { name: "Réessayer" }).length).toBeGreaterThan(0);
   });
 
   it("envoie un utilisateur déjà connecté de la page de connexion vers son tableau de bord", async () => {
