@@ -105,6 +105,14 @@ test.describe("page Découvrir, le récit de la salle de marché", () => {
       await expect(
         page.getByRole("list", { name: "Étapes de l'ordre" }).getByText(/P&L latent/),
       ).toBeVisible({ timeout: 10_000 });
+      // Tout est chargé ; l'analyse se fait depuis le haut, où l'en-tête collant ne cache rien (là
+      // où la molette s'arrête, il peut couvrir les premiers liens du pied de page : sur la CI, axe
+      // les comptait alors comme des cibles trop petites). Retour en haut à la molette : le
+      // défilement doux de la page reprendrait la main sur un simple `scrollTo`
+      await expect(async () => {
+        await page.mouse.wheel(0, -(await pageHeight(page)));
+        expect(await page.evaluate(() => window.scrollY)).toBe(0);
+      }).toPass({ timeout: 15_000 });
 
       expect((await analyzeAccessibility(page)).violations).toEqual([]);
     });
