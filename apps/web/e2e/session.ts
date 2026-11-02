@@ -1,5 +1,13 @@
 import { expect, type Locator, type Page, test } from "@playwright/test";
 
+import type {
+  CandlesResponse,
+  FundamentalsResponse,
+  InstrumentDetail,
+  InstrumentSummary,
+  MarketResponse,
+} from "../src/shared/lib/api/generated/market-engine";
+
 import glossary from "../src/test/fixtures/glossary.json" with { type: "json" };
 import { mockAcademy } from "./interface-academy";
 import { mockPortfolios } from "./interface-portfolios";
@@ -111,34 +119,41 @@ async function mockAdminSession(page: Page): Promise<void> {
 }
 
 /** Extrait du catalogue du moteur de marché, pour l'interface seule (API simulée). */
-export const INTERFACE_MARKETS = [
-  {
-    code: "NYSE",
-    name: "New York Stock Exchange",
-    timezone: "America/New_York",
-    sessionState: "OPEN",
-    nextChangeAt: "2099-01-01T00:00:00Z",
-    nextSessionState: "CLOSED",
-    sessions: [{ opens: "MON 09:30", closes: "MON 16:00", preOpenMinutes: 180 }],
-  },
-];
-const INTERFACE_INSTRUMENTS = [
-  {
-    symbol: "KO",
-    name: "Coca-Cola",
-    assetClass: "EQUITY",
-    marketCode: "NYSE",
-    currency: "USD",
-    tickSize: "0.01",
-    lotSize: "1",
-    isTradable: true,
-    quoteProvider: "YAHOO_FINANCE",
-    quoteDelayMinutes: null,
-    sector: "CONSUMER_STAPLES",
-    sectorLabel: "Consommation de base",
-    isFeatured: true,
-  },
-];
+const INTERFACE_NYSE: MarketResponse = {
+  code: "NYSE",
+  name: "New York Stock Exchange",
+  timezone: "America/New_York",
+  sessionState: "OPEN",
+  nextChangeAt: "2099-01-01T00:00:00Z",
+  nextSessionState: "CLOSED",
+  sessions: [{ opens: "MON 09:30", closes: "MON 16:00", preOpenMinutes: 180 }],
+  upcomingCalendarDays: [],
+  calendarSource: null,
+  calendarUntil: null,
+  scheduleNote: null,
+  city: "New York",
+  latitude: 40.7519,
+  longitude: -73.982,
+  // Sans indice de référence : l'interface seule ne simule pas sa cotation
+  referenceSymbol: null,
+};
+export const INTERFACE_MARKETS: MarketResponse[] = [INTERFACE_NYSE];
+const INTERFACE_KO: InstrumentSummary = {
+  symbol: "KO",
+  name: "Coca-Cola",
+  assetClass: "EQUITY",
+  marketCode: "NYSE",
+  currency: "USD",
+  tickSize: "0.01",
+  lotSize: "1",
+  isTradable: true,
+  quoteProvider: "YAHOO_FINANCE",
+  quoteDelayMinutes: null,
+  sector: "CONSUMER_STAPLES",
+  sectorLabel: "Consommation de base",
+  isFeatured: true,
+};
+const INTERFACE_INSTRUMENTS: InstrumentSummary[] = [INTERFACE_KO];
 
 /** Une page du catalogue (ADR-016 D9) : tout le catalogue de l'interface, et ses comptes. */
 const INTERFACE_INSTRUMENT_PAGE = {
@@ -154,10 +169,10 @@ const INTERFACE_INSTRUMENT_PAGE = {
   },
 };
 
-const INTERFACE_COCA_COLA = {
-  ...INTERFACE_INSTRUMENTS[0],
+const INTERFACE_COCA_COLA: InstrumentDetail = {
+  ...INTERFACE_KO,
   description: "Action : une part du capital de l'entreprise, cotée en bourse.",
-  market: INTERFACE_MARKETS[0],
+  market: INTERFACE_NYSE,
   equity: {
     sector: "CONSUMER_STAPLES",
     sectorLabel: "Consommation de base",
@@ -176,18 +191,23 @@ const INTERFACE_COCA_COLA = {
   bond: null,
   currencyPair: null,
   commodity: null,
+  referencePrice: { value: "91.18", asOf: "2026-10-26", source: "Clôture de l'interface seule" },
+  officialLinks: [],
+  noOfficialLinkReason: "Interface seule : aucun lien vérifié.",
 };
 
 /** Trois journées synthétiques de Coca-Cola, pour le graphique de la fiche actif. */
-const INTERFACE_CANDLES = {
+const INTERFACE_CANDLES: CandlesResponse = {
   symbol: "KO",
   timeframe: "D1",
-  candles: [
-    ["2026-10-22", "90.10", "91.20", "89.80", "91.00"],
-    ["2026-10-23", "91.00", "91.60", "90.40", "90.70"],
-    ["2026-10-26", "90.70", "91.40", "90.50", "91.18"],
-  ].map(([day, open, high, low, close]) => ({
-    time: `${String(day)}T00:00:00Z`,
+  candles: (
+    [
+      ["2026-10-22", "90.10", "91.20", "89.80", "91.00"],
+      ["2026-10-23", "91.00", "91.60", "90.40", "90.70"],
+      ["2026-10-26", "90.70", "91.40", "90.50", "91.18"],
+    ] as const
+  ).map(([day, open, high, low, close]) => ({
+    time: `${day}T00:00:00Z`,
     open,
     high,
     low,
@@ -252,16 +272,18 @@ const INTERFACE_MACRO = {
 };
 
 /** Fiche fondamentale de Coca-Cola : comptes 2025 (migration 0007), cours simulé de 70 USD. */
-const INTERFACE_KO_FUNDAMENTALS = {
+const INTERFACE_KO_FUNDAMENTALS: FundamentalsResponse = {
   symbol: "KO",
   assetClass: "EQUITY",
   equity: {
     fiscalYear: 2025,
-    figures: [
-      ["REVENUE", "47941000000", "47061000000", "0.0187"],
-      ["DILUTED_EPS", "3.04", "2.46", "0.2358"],
-      ["DIVIDEND_PER_SHARE", "2.04", "1.94", "0.0515"],
-    ].map(([metric, value, previousValue, growth]) => ({
+    figures: (
+      [
+        ["REVENUE", "47941000000", "47061000000", "0.0187"],
+        ["DILUTED_EPS", "3.04", "2.46", "0.2358"],
+        ["DIVIDEND_PER_SHARE", "2.04", "1.94", "0.0515"],
+      ] as const
+    ).map(([metric, value, previousValue, growth]) => ({
       metric,
       value,
       currency: "USD",
@@ -283,11 +305,13 @@ const INTERFACE_KO_FUNDAMENTALS = {
       bankLeverage: null,
     },
     ratiosStatus: "COMPUTED",
+    isNewerReportExpected: false,
   },
   currencyPair: null,
   bond: null,
   commodity: null,
   sources: [],
+  accountsUnavailableReason: null,
 };
 
 /** Un titre réel du 27/10/2026 (flux Yahoo Finance de Coca-Cola). */

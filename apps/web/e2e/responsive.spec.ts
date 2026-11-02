@@ -104,6 +104,8 @@ for (const viewport of VIEWPORTS) {
           0,
         );
         await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+        // L'écran d'erreur a lui aussi un titre : il ne doit jamais passer pour l'écran demandé
+        await expect(page.getByRole("heading", { level: 1, name: "Erreur" })).toHaveCount(0);
         const loadedTable = TABLES_LOADED_AFTER_TITLE[path];
         if (loadedTable !== undefined) {
           await expect(page.getByRole("table", { name: loadedTable })).toBeVisible();

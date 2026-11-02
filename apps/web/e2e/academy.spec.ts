@@ -103,18 +103,20 @@ test.describe("Académie", () => {
   test("depuis le simulateur, la bulle « C'est quoi ? » mène à la leçon du terme", async ({
     page,
   }) => {
-    await page.goto("/trade?symbol=KO");
-    await page.getByRole("button", { name: "C'est quoi : Type d'ordre ?" }).click();
+    // La fiche d'un actif ne dépend d'aucun portefeuille : le parcours ne suppose rien du compte
+    await page.goto("/markets/KO");
+    await page.getByRole("button", { name: "C'est quoi : Action ?" }).click();
     await page.getByRole("link", { name: "Apprendre dans l'Académie" }).click();
 
-    await expect(page).toHaveURL(/\/academy\/lessons\/passer-son-premier-ordre$/);
+    await expect(page).toHaveURL(/\/academy\/lessons\/fiche-actions$/);
     await expect(
-      page.getByRole("heading", { level: 1, name: "Passer son premier ordre" }),
+      page.getByRole("heading", { level: 1, name: "Fiche : les actions" }),
     ).toBeVisible();
-    await expect(page.getByRole("link", { name: "Passer un ordre sur Coca-Cola" })).toHaveAttribute(
-      "href",
-      "/trade?symbol=KO",
-    );
+    await expect(
+      page.getByRole("link", {
+        name: "Ouvrir la fiche de la SFBT, une action de la Bourse de Tunis",
+      }),
+    ).toHaveAttribute("href", "/markets/SFBT");
   });
 
   test("une leçon inconnue le dit et ramène aux parcours", async ({ page }) => {
