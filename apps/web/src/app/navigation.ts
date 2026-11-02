@@ -391,6 +391,16 @@ export const OTHER_SCREENS: Screen[] = [
     permission: "academy:learn",
   },
   {
+    path: "/academy/advanced-strategies",
+    label: "Stratégies avancées",
+    title: "Stratégies avancées",
+    description: "Options au prix de Black-Scholes, diagrammes de gain et de perte, couverture.",
+    requirements: ["FOR-04"],
+    phase: 6,
+    icon: GraduationCap,
+    permission: "academy:learn",
+  },
+  {
     path: "/profile",
     label: "Profil",
     title: "Mon profil",

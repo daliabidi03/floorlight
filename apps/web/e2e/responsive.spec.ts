@@ -67,6 +67,7 @@ const PAGES = [
   // Le schéma le plus large : le diagramme de gain d'une stratégie d'options (ADR-023 D4)
   "/academy/lessons/strategies-d-options",
   "/academy/progress",
+  "/academy/advanced-strategies",
   "/admin/users",
   "/admin/audit-log",
   "/admin/supervision",

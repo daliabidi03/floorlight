@@ -193,6 +193,10 @@ export const GLOSSARY_CODES = [
   "vertical-spread",
   "hedging",
   "pairs-trading",
+  // Laboratoire des stratégies avancées (FOR-04, ADR-024)
+  "option-greeks",
+  "breakeven-price",
+  "delta-hedging",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

@@ -233,6 +233,14 @@
       "lessonSlug": "couverture-et-paires"
     },
     {
+      "code": "delta-hedging",
+      "term": "Couverture en delta",
+      "definition": "Acheter ou vendre l'actif pour que la position ne gagne ni ne perde sur un petit mouvement de son cours ; à refaire quand le delta change.",
+      "example": "100 calls de delta 0,52 : vendre 52 actions rend la position neutre à un petit mouvement de l'action.",
+      "category": "DERIVATIVES",
+      "lessonSlug": "couverture-et-paires"
+    },
+    {
       "code": "moving-average-crossover",
       "term": "Croisement de moyennes mobiles",
       "definition": "Comparer une moyenne courte et une moyenne longue des cours : la courte au-dessus de la longue signale une tendance haussière, en dessous une tendance baissière.",
@@ -463,6 +471,14 @@
       "example": "Acheter 5 % du volume quotidien d'une action peu échangée fait monter le prix payé d'environ 0,14 %.",
       "category": "TRADING",
       "lessonSlug": "les-couts-d-une-operation"
+    },
+    {
+      "code": "option-greeks",
+      "term": "Grecques d'une option",
+      "definition": "Sensibilités du prix d'une option : au cours de l'actif (delta), à la variation du delta (gamma), à la volatilité (vega), au temps qui passe (theta) et au taux (rho).",
+      "example": "Call de delta 0,52 : si l'action gagne 1, le call gagne environ 0,52 ; de theta −0,012, il perd environ 0,012 par jour.",
+      "category": "DERIVATIVES",
+      "lessonSlug": "les-options"
     },
     {
       "code": "historical-data",
@@ -1071,6 +1087,14 @@
       "example": "10 000 USD d'obligations de duration modifiée 4,3 : DV01 ≈ 4,30 USD ; +1 point de taux ≈ −430 USD.",
       "category": "RISK",
       "lessonSlug": "taux-inflation-et-marches"
+    },
+    {
+      "code": "breakeven-price",
+      "term": "Seuil de rentabilité",
+      "definition": "Cours de l'actif à l'échéance pour lequel une stratégie ne gagne ni ne perd, primes comprises.",
+      "example": "Call 100 payé 4 : seuil à 104 ; au-dessous, perte ; au-dessus, gain.",
+      "category": "DERIVATIVES",
+      "lessonSlug": "strategies-d-options"
     },
     {
       "code": "historical-simulation",

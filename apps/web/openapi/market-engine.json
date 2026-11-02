@@ -6857,6 +6857,420 @@
         }
       }
     },
+    "/api/v1/market/option-strategies": {
+      "get": {
+        "tags": [
+          "Stratégies avancées"
+        ],
+        "summary": "Les stratégies d'options du laboratoire et leurs prix d'exercice par défaut",
+        "operationId": "listOptionStrategies",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/OptionStrategyShapeResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Listoptionstrategies"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/market/option-strategies/evaluate": {
+      "post": {
+        "tags": [
+          "Stratégies avancées"
+        ],
+        "summary": "Prix de Black-Scholes, sensibilités et gain ou perte d'une stratégie d'options",
+        "operationId": "evaluateOptionStrategy",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OptionStrategyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OptionStrategyEvaluationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Sous-jacent qui n'est pas une action, aucun cours, historique trop court sans volatilité saisie, aucun taux publié sans taux saisi, prix d'exercice incohérents",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/market/jobs/{jobId}": {
       "get": {
         "tags": [
@@ -13635,6 +14049,44 @@
         ],
         "title": "FundamentalsResponse"
       },
+      "GreeksResponse": {
+        "properties": {
+          "delta": {
+            "type": "number",
+            "title": "Delta",
+            "description": "Variation de valeur pour +1 sur le cours"
+          },
+          "gamma": {
+            "type": "number",
+            "title": "Gamma",
+            "description": "Variation du delta pour +1 sur le cours"
+          },
+          "vega": {
+            "type": "number",
+            "title": "Vega",
+            "description": "Variation de valeur pour +1 point de volatilité"
+          },
+          "theta": {
+            "type": "number",
+            "title": "Theta",
+            "description": "Variation de valeur en un jour calendaire"
+          },
+          "rho": {
+            "type": "number",
+            "title": "Rho",
+            "description": "Variation de valeur pour +1 point de taux"
+          }
+        },
+        "type": "object",
+        "required": [
+          "delta",
+          "gamma",
+          "vega",
+          "theta",
+          "rho"
+        ],
+        "title": "GreeksResponse"
+      },
       "HealthResponse": {
         "properties": {
           "status": {
@@ -15010,6 +15462,15 @@
         ],
         "title": "JobStatus",
         "description": "`QUEUED` → `RUNNING` → `SUCCEEDED` | `FAILED` | `CANCELLED`."
+      },
+      "LegKind": {
+        "type": "string",
+        "enum": [
+          "CALL",
+          "PUT",
+          "SHARES"
+        ],
+        "title": "LegKind"
       },
       "LinkKind": {
         "type": "string",
@@ -16536,6 +16997,296 @@
         "title": "OperandSchema",
         "description": "Le cours, un indicateur (avec sa période, sa largeur pour Bollinger) ou un nombre fixe."
       },
+      "OptionLegResponse": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/LegKind"
+          },
+          "side": {
+            "$ref": "#/components/schemas/Side"
+          },
+          "strike": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Strike",
+            "description": "Prix d'exercice ; vide pour l'action"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price",
+            "description": "Prime de Black-Scholes (ou cours de l'action), par action"
+          },
+          "greeks": {
+            "$ref": "#/components/schemas/GreeksResponse",
+            "description": "Sensibilités de la jambe dans la position, par action (une vente les inverse)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "side",
+          "strike",
+          "price",
+          "greeks"
+        ],
+        "title": "OptionLegResponse"
+      },
+      "OptionStrategyEvaluationResponse": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/OptionStrategyShapeResponse"
+          },
+          "days": {
+            "type": "integer",
+            "title": "Days"
+          },
+          "years": {
+            "type": "number",
+            "title": "Years",
+            "description": "Durée donnée au modèle, en années : jours / 365"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "spot": {
+            "$ref": "#/components/schemas/SpotUsedResponse"
+          },
+          "volatility": {
+            "$ref": "#/components/schemas/VolatilityUsedResponse"
+          },
+          "rate": {
+            "$ref": "#/components/schemas/RateUsedResponse"
+          },
+          "legs": {
+            "items": {
+              "$ref": "#/components/schemas/OptionLegResponse"
+            },
+            "type": "array",
+            "title": "Legs"
+          },
+          "setupCost": {
+            "type": "string",
+            "title": "Setupcost",
+            "description": "Coût de mise en place de la position : positif, payé ; négatif, encaissé"
+          },
+          "greeks": {
+            "$ref": "#/components/schemas/GreeksResponse",
+            "description": "Sensibilités de toute la position"
+          },
+          "deltaHedgeShares": {
+            "type": "integer",
+            "title": "Deltahedgeshares",
+            "description": "Actions à acheter (positif) ou à vendre (négatif) pour un delta nul"
+          },
+          "breakevens": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Breakevens",
+            "description": "Cours à l'échéance où le gain est nul"
+          },
+          "maxGain": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxgain",
+            "description": "Gain maximal à l'échéance ; vide : sans limite"
+          },
+          "maxLoss": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Maxloss",
+            "description": "Perte maximale à l'échéance (positive) ; vide : sans limite"
+          },
+          "curve": {
+            "items": {
+              "$ref": "#/components/schemas/PayoffPointResponse"
+            },
+            "type": "array",
+            "title": "Curve",
+            "description": "Du cours le plus bas au plus haut"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "name",
+          "currency",
+          "strategy",
+          "days",
+          "years",
+          "quantity",
+          "spot",
+          "volatility",
+          "rate",
+          "legs",
+          "setupCost",
+          "greeks",
+          "deltaHedgeShares",
+          "breakevens",
+          "maxGain",
+          "maxLoss",
+          "curve"
+        ],
+        "title": "OptionStrategyEvaluationResponse"
+      },
+      "OptionStrategyRequest": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+            "title": "Symbol",
+            "examples": [
+              "KO"
+            ]
+          },
+          "strategy": {
+            "$ref": "#/components/schemas/StrategyKind"
+          },
+          "moneyness": {
+            "items": {
+              "type": "number",
+              "maximum": 1.5,
+              "minimum": 0.5
+            },
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 1,
+            "title": "Moneyness",
+            "description": "Prix d'exercice en part du cours (1.05 = 105 %), du plus bas au plus haut",
+            "examples": [
+              [
+                1.05
+              ]
+            ]
+          },
+          "days": {
+            "type": "integer",
+            "maximum": 730.0,
+            "minimum": 1.0,
+            "title": "Days",
+            "description": "Jours calendaires jusqu'à l'échéance",
+            "examples": [
+              90
+            ]
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 100000.0,
+            "minimum": 1.0,
+            "title": "Quantity",
+            "description": "Actions concernées : une option porte sur une action (un contrat sur 100)",
+            "default": 100
+          },
+          "volatility": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 2.0,
+                "minimum": 0.01
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Volatility",
+            "description": "Remplace la volatilité historique (0.25 = 25 % par an)"
+          },
+          "annualRate": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 0.3,
+                "minimum": -0.05
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Annualrate",
+            "description": "Remplace le taux directeur de la devise (0.04 = 4 % par an)"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "strategy",
+          "moneyness",
+          "days"
+        ],
+        "title": "OptionStrategyRequest"
+      },
+      "OptionStrategyShapeResponse": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/StrategyKind"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Call couvert"
+            ]
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary",
+            "description": "Ce que vise la stratégie, en une phrase"
+          },
+          "defaultMoneyness": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Defaultmoneyness",
+            "description": "Prix d'exercice par défaut, en part du cours, du plus bas au plus haut",
+            "examples": [
+              [
+                1.05
+              ]
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "name",
+          "summary",
+          "defaultMoneyness"
+        ],
+        "title": "OptionStrategyShapeResponse"
+      },
       "OrderSide": {
         "type": "string",
         "enum": [
@@ -16886,6 +17637,32 @@
           "version"
         ],
         "title": "ParametersUpdate"
+      },
+      "PayoffPointResponse": {
+        "properties": {
+          "price": {
+            "type": "number",
+            "title": "Price",
+            "description": "Cours du sous-jacent"
+          },
+          "atExpiry": {
+            "type": "number",
+            "title": "Atexpiry",
+            "description": "Gain ou perte de la position à l'échéance"
+          },
+          "today": {
+            "type": "number",
+            "title": "Today",
+            "description": "Gain ou perte si ce cours arrivait aujourd'hui"
+          }
+        },
+        "type": "object",
+        "required": [
+          "price",
+          "atExpiry",
+          "today"
+        ],
+        "title": "PayoffPointResponse"
       },
       "PlatformPulseResponse": {
         "properties": {
@@ -17371,6 +18148,78 @@
         ],
         "title": "QuoteProvider"
       },
+      "RateUsedResponse": {
+        "properties": {
+          "annual": {
+            "type": "number",
+            "title": "Annual",
+            "description": "Taux annuel donné au modèle (0.0375 = 3,75 %)"
+          },
+          "continuous": {
+            "type": "number",
+            "title": "Continuous",
+            "description": "Le même en taux continu, ln(1 + taux annuel)"
+          },
+          "isEntered": {
+            "type": "boolean",
+            "title": "Isentered"
+          },
+          "published": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Published",
+            "description": "Taux directeur publié de la devise"
+          },
+          "zone": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Zone"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "period": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Period",
+            "examples": [
+              "2026-09"
+            ]
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DataSourceResponse"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "annual",
+          "continuous",
+          "isEntered",
+          "published",
+          "zone",
+          "period",
+          "sources"
+        ],
+        "title": "RateUsedResponse"
+      },
       "RatingAgency": {
         "type": "string",
         "enum": [
@@ -17799,6 +18648,14 @@
         ],
         "title": "ShowcaseStrategyResponse"
       },
+      "Side": {
+        "type": "string",
+        "enum": [
+          "LONG",
+          "SHORT"
+        ],
+        "title": "Side"
+      },
       "SimulationModel": {
         "type": "string",
         "enum": [
@@ -17809,6 +18666,52 @@
         ],
         "title": "SimulationModel",
         "description": "Modèle de prix d'un instrument (`simulation_parameters.model`)."
+      },
+      "SpotOrigin": {
+        "type": "string",
+        "enum": [
+          "LIVE_QUOTE",
+          "LAST_CLOSE"
+        ],
+        "title": "SpotOrigin"
+      },
+      "SpotUsedResponse": {
+        "properties": {
+          "value": {
+            "type": "string",
+            "title": "Value",
+            "examples": [
+              "70.13"
+            ]
+          },
+          "origin": {
+            "$ref": "#/components/schemas/SpotOrigin"
+          },
+          "quoteSource": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DataSource"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Origine de la cotation (badge) ; vide pour une clôture de l'historique"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "origin",
+          "quoteSource",
+          "at"
+        ],
+        "title": "SpotUsedResponse"
       },
       "StatusUpdate": {
         "properties": {
@@ -17887,6 +18790,19 @@
         "type": "object",
         "title": "StrategyChoiceRequest",
         "description": "Une stratégie de la bibliothèque (`templateId`, `parameters`), ou une stratégie construite\nsans code (`name`, `rules`) : l'une ou l'autre."
+      },
+      "StrategyKind": {
+        "type": "string",
+        "enum": [
+          "LONG_CALL",
+          "LONG_PUT",
+          "COVERED_CALL",
+          "PROTECTIVE_PUT",
+          "STRADDLE",
+          "BULL_CALL_SPREAD",
+          "BEAR_PUT_SPREAD"
+        ],
+        "title": "StrategyKind"
       },
       "StrategyOutcomeResponse": {
         "properties": {
@@ -18397,6 +19313,84 @@
           "errors"
         ],
         "title": "ValidationProblem"
+      },
+      "VolatilityUsedResponse": {
+        "properties": {
+          "value": {
+            "type": "number",
+            "title": "Value",
+            "description": "Volatilité donnée au modèle (0.18 = 18 % par an)"
+          },
+          "isEntered": {
+            "type": "boolean",
+            "title": "Isentered",
+            "description": "Vrai : saisie par l'utilisateur"
+          },
+          "historical": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Historical",
+            "description": "Volatilité historique de la dernière année ; vide si trop peu de séances"
+          },
+          "returnsCount": {
+            "type": "integer",
+            "title": "Returnscount"
+          },
+          "firstDay": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firstday"
+          },
+          "lastDay": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastday"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DataSourceResponse"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "isSynthetic": {
+            "type": "boolean",
+            "title": "Issynthetic",
+            "description": "Vrai si une séance de l'historique est synthétique"
+          }
+        },
+        "type": "object",
+        "required": [
+          "value",
+          "isEntered",
+          "historical",
+          "returnsCount",
+          "firstDay",
+          "lastDay",
+          "sources",
+          "isSynthetic"
+        ],
+        "title": "VolatilityUsedResponse"
       },
       "WorldInflationResponse": {
         "properties": {

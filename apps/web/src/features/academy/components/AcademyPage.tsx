@@ -1,4 +1,4 @@
-import { GraduationCap, LineChart } from "lucide-react";
+import { FlaskConical, GraduationCap, LineChart } from "lucide-react";
 
 import { toProblem } from "@/shared/lib/api/problem";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -32,13 +32,22 @@ export function AcademyPage() {
         title="Académie"
         description="Trois parcours de leçons courtes : chacune explique un mécanisme, propose un schéma à manipuler et un quiz, puis vous envoie l'essayer dans le simulateur."
         actions={
-          <ButtonLink
-            to="/academy/progress"
-            variant="secondary"
-            icon={<LineChart size={16} aria-hidden="true" />}
-          >
-            Ma progression
-          </ButtonLink>
+          <div className="flex flex-wrap gap-2">
+            <ButtonLink
+              to="/academy/advanced-strategies"
+              variant="secondary"
+              icon={<FlaskConical size={16} aria-hidden="true" />}
+            >
+              Stratégies avancées
+            </ButtonLink>
+            <ButtonLink
+              to="/academy/progress"
+              variant="secondary"
+              icon={<LineChart size={16} aria-hidden="true" />}
+            >
+              Ma progression
+            </ButtonLink>
+          </div>
         }
       />
       {isLoading && (

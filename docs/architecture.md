@@ -120,7 +120,7 @@ flowchart TB
 | `web` | affichage, saisie, graphiques, abonnement WebSocket | aucune règle métier, aucun calcul financier | — |
 | `gateway` | routage, vérification JWT, rate limiting, CORS, en-têtes de sécurité, correlation-id | aucune logique métier | compteurs Redis |
 | `core-api` | comptes, rôles, ordres, portefeuilles, risque pré/post-trade, formation, concours, administration, audit chaîné, WebSocket | génération de prix, ML | schéma `core` (exécutions et journal d'audit partitionnés par mois, ADR-018) |
-| `market-engine` | prix (Simulé, Rejeu, Réel différé), bougies, indicateurs, fondamentaux, actualités, macro, **modèle d'exécution unique**, backtesting | gestion des comptes, argent des utilisateurs | schéma `market` (bougies partitionnées par année puis par mois, ADR-018) |
+| `market-engine` | prix (Simulé, Rejeu, Réel différé), bougies, indicateurs, fondamentaux, actualités, macro, **modèle d'exécution unique**, backtesting, laboratoire des stratégies avancées (Black-Scholes, ADR-024) | gestion des comptes, argent des utilisateurs | schéma `market` (bougies partitionnées par année puis par mois, ADR-018) |
 | `ai-service` | prédiction, recommandations, anomalies, sentiment, agent RL, explications XAI | exécution réelle des ordres (il recommande, l'utilisateur confirme) | schéma `ai` |
 | `risk-lab` | banques, scénarios, modèles satellites, résultats de stress test, tarification, provisionnement, XAI | trading | schéma `risklab` |
 

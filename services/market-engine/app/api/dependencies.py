@@ -39,6 +39,7 @@ from app.services.news_repository import NewsRepository
 from app.services.news_service import NewsService
 from app.services.official_curve_repository import OfficialCurveRepository
 from app.services.official_report_repository import OfficialReportRepository
+from app.services.option_lab_service import OptionLabService
 from app.services.performance_service import PerformanceService
 from app.services.period_statistics_repository import PeriodStatisticsRepository
 from app.services.platform_pulse import PlatformPulseReader
@@ -260,6 +261,21 @@ def get_risk_service(
     )
 
 
+def get_option_lab_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    candles: Annotated[CandleService, Depends(get_candle_service)],
+    redis: Annotated[Redis, Depends(get_redis)],
+) -> OptionLabService:
+    catalogue = CatalogueRepository(engine)
+    return OptionLabService(
+        catalogue,
+        RiskHistoryLoader(candles, catalogue),
+        RedisLatestQuotes(redis),
+        MacroRepository(engine),
+        DataSourceRepository(engine),
+    )
+
+
 def get_performance_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
     candles: Annotated[CandleService, Depends(get_candle_service)],
@@ -338,6 +354,7 @@ def get_country_indicators(
 
 RiskReporter = Annotated[RiskService, Depends(get_risk_service)]
 PerformanceReporter = Annotated[PerformanceService, Depends(get_performance_service)]
+OptionLab = Annotated[OptionLabService, Depends(get_option_lab_service)]
 MarketOverview = Annotated[MarketOverviewService, Depends(get_market_overview_service)]
 StrategyShowcases = Annotated[StrategyShowcaseRepository, Depends(get_strategy_showcases)]
 CountryIndicators = Annotated[CountryIndicatorRepository, Depends(get_country_indicators)]

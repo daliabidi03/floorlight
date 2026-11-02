@@ -148,6 +148,10 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-STR-02 | Rendement annualisé composé | ANA-05 | `backtest/metrics.py::annualized_return` | `test_hand_calculated.py` | ✅ |
 | F-STR-03 | Backtest journalier sans biais d'anticipation | ANA-03, ANA-04, ANA-05 | `backtest/engine.py::run_strategy`, `past.py::PastSeries` | `test_hand_calculated.py`, `test_look_ahead.py`, `test_backtests_integration.py` | ✅ |
 | F-STR-04 | Courbe en base 100 (comparaison de backtests) | UI-09, ANA-05 | `apps/web features/my-analyses/utils/comparison.ts::baseHundredCurves` | `comparison.test.ts` | ✅ |
+| F-OPT-01 | Prix de Black-Scholes d'un call et d'un put européens | FOR-04 | `market-engine/app/domain/options/black_scholes.py::option_price`, `d1_d2` | `test_black_scholes.py` | ✅ |
+| F-OPT-02 | Sensibilités d'une option (grecques) | FOR-04 | `black_scholes.py::option_greeks` | `test_black_scholes.py` | ✅ |
+| F-OPT-03 | Volatilité historique et taux continu donnés au modèle | FOR-04 | `options/market_inputs.py::historical_volatility`, `continuous_rate` | `test_market_inputs.py`, `test_option_lab_integration.py` | ✅ |
+| F-OPT-04 | Gain ou perte d'une stratégie d'options, seuils, extrêmes, couverture en delta | FOR-04 | `options/strategies.py`, `services/option_lab_service.py` | `test_strategies.py`, `test_option_lab_integration.py` | ✅ |
 
 ---
 
@@ -1317,7 +1321,7 @@ Schémas interactifs des leçons (ADR-023 D4) : des formules d'une ligne recalcu
 
 - **Exigences :** FOR-04.
 - **Définition :** call : $\max(S-K, 0) - c$ ; put : $\max(K-S, 0) - p$ ; point mort $K \pm$ prime.
-- **Hypothèses et limites :** à l'échéance seulement ; le prix avant l'échéance (Black-Scholes) est calculé par market-engine en tranche 6d.
+- **Hypothèses et limites :** à l'échéance seulement ; le prix avant l'échéance (Black-Scholes) est calculé par market-engine (F-OPT-01, laboratoire des stratégies avancées).
 - **Source :** Hull, *Options, Futures and Other Derivatives*, ch. 10.
 - **Exemple calculé à la main :** call 100 payé 4 : à 110 **+6**, à 95 **−4**, point mort **104** ; put 100 payé 3 à 90 : **+7**.
 - **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::optionPayoff`
@@ -1348,7 +1352,54 @@ Schémas interactifs des leçons (ADR-023 D4) : des formules d'une ligne recalcu
 
 ## Options (F-OPT)
 
-*Prévu en Phase 6 : Black-Scholes, gain / perte des stratégies (call couvert, straddle, spreads), ratio de couverture, trading de paires.*
+Laboratoire des stratégies avancées de l'Académie (FOR-04, ADR-024). Prix de modèle, en nombres à virgule flottante, arrondis à l'affichage : une prime au dix-millième, un montant au centime (`ROUND_HALF_EVEN`).
+
+### F-OPT-01 — Prix de Black-Scholes d'un call et d'un put européens
+
+- **Exigences :** FOR-04.
+- **Définition :** $d_1 = \dfrac{\ln(S/K) + (r + \sigma^2/2)\,T}{\sigma\sqrt{T}}$, $d_2 = d_1 - \sigma\sqrt{T}$ ; call $c = S\,N(d_1) - K e^{-rT} N(d_2)$ ; put $p = K e^{-rT} N(-d_2) - S\,N(-d_1)$, avec $N$ la fonction de répartition de la loi normale centrée réduite.
+- **Unités :** $S$ et $K$ dans la devise de l'action ; $T$ en années (jours calendaires / 365) ; $r$ taux continu ; $\sigma$ volatilité annualisée.
+- **Hypothèses et limites :** option européenne (exercée à l'échéance seulement) ; aucun dividende pendant la durée de l'option ; volatilité et taux constants ; cours log-normal ; ni frais ni fourchette sur l'option.
+- **Source :** Black et Scholes (1973) ; Hull, *Options, Futures and Other Derivatives*, ch. 15.
+- **Exemple calculé à la main (Hull, exemple 15.6) :** $S = 42$, $K = 40$, $r = 10\,\%$, $\sigma = 20\,\%$, $T = 0{,}5$ : $d_1 = (0{,}04879 + 0{,}06) / 0{,}14142 = 0{,}7693$, $d_2 = 0{,}6278$ ; call **4,76**, put **0,81**. Parité call-put vérifiée sur des marchés tirés au hasard : $c - p = S - K e^{-rT}$.
+- **Implémentation :** `market-engine/app/domain/options/black_scholes.py::option_price`, `d1_d2`
+- **Test :** `tests/domain/options/test_black_scholes.py` (exemple de Hull, parité call-put avec hypothesis)
+- **Affichage :** Académie › Stratégies avancées, colonne « Prime ou cours » des jambes.
+
+### F-OPT-02 — Sensibilités d'une option (grecques)
+
+- **Exigences :** FOR-04.
+- **Définition :** delta call $N(d_1)$, put $N(d_1) - 1$ ; gamma $\dfrac{n(d_1)}{S\sigma\sqrt{T}}$ ; vega $S\,n(d_1)\sqrt{T}$ ; theta call $-\dfrac{S\,n(d_1)\,\sigma}{2\sqrt{T}} - rKe^{-rT}N(d_2)$, put $-\dfrac{S\,n(d_1)\,\sigma}{2\sqrt{T}} + rKe^{-rT}N(-d_2)$ ; rho call $KTe^{-rT}N(d_2)$, put $-KTe^{-rT}N(-d_2)$, avec $n$ la densité de la loi normale.
+- **Unités affichées :** vega et rho pour +1 point (× 0,01) ; theta par jour calendaire (÷ 365). Une jambe vendue a les sensibilités opposées ; la position les additionne, fois le nombre d'actions.
+- **Couverture en delta :** actions à acheter (positif) ou à vendre (négatif) pour un delta nul : $-\text{arrondi}(\Delta_{\text{position}})$.
+- **Source :** Hull, ch. 19.
+- **Exemple calculé à la main (Hull, ch. 19) :** $S = 49$, $K = 50$, $r = 5\,\%$, $\sigma = 20\,\%$, $T = 20/52$ : call **2,40** ; delta **0,522** ; gamma **0,066** ; vega 12,1, soit **0,121** par point ; theta $-4{,}31$ par an, soit **−0,0118** par jour ; rho 8,91, soit **0,0891** par point. Le delta est vérifié contre la pente du prix (différence finie) sur des marchés tirés au hasard.
+- **Implémentation :** `black_scholes.py::option_greeks` ; position : `strategies.py::position_greeks` ; couverture : `option_lab_service.py`
+- **Test :** `test_black_scholes.py`, `test_strategies.py`, `test_option_lab_integration.py`
+- **Affichage :** carte « Jambes et sensibilités », phrase « Couverture en delta ».
+
+### F-OPT-03 — Volatilité historique et taux continu donnés au modèle
+
+- **Exigences :** FOR-04.
+- **Définition :** rendements logarithmiques $x_t = \ln(P_t / P_{t-1})$ (`logReturn`) sur les 252 dernières séances ; $\sigma = s(x)\sqrt{252}$ avec $s$ l'écart-type sans biais ($n - 1$) ; au moins 60 rendements, sinon l'utilisateur saisit une volatilité. Taux : le taux directeur publié de la devise (taux annuel $r_a$) devient un taux continu $r = \ln(1 + r_a)$.
+- **Hypothèses et limites :** la volatilité passée sert d'estimation de la volatilité à venir ; aucune volatilité implicite (pas de marché d'options dans le simulateur). Le taux directeur tient lieu de taux sans risque à toutes les échéances.
+- **Source :** Hull, ch. 15 (estimation de la volatilité) ; taux directeurs : BRI et Banque centrale de Tunisie (cités à l'écran).
+- **Exemple calculé à la main :** 60 rendements alternés ±1 % : $0{,}01\sqrt{60/59}\sqrt{252} =$ **16,01 %** ; KO alternant 100 et 101 sur 253 séances : $\ln(1{,}01)\sqrt{252/251}\sqrt{252} =$ **15,8271 %** ; taux annuel 4 % : $\ln(1{,}04) =$ **3,9221 %**.
+- **Implémentation :** `options/market_inputs.py::historical_volatility`, `continuous_rate` ; données : `option_lab_service.py`
+- **Test :** `test_market_inputs.py`, `test_option_lab_integration.py`
+- **Affichage :** carte « Données du modèle » (séances, sources, badge « Synthétique »).
+
+### F-OPT-04 — Gain ou perte d'une stratégie d'options, seuils et extrêmes
+
+- **Exigences :** FOR-04.
+- **Définition :** coût de mise en place $C = \sum_j s_j\,V_j$ (prime de Black-Scholes, ou cours pour l'action ; $s_j = +1$ achat, $-1$ vente) ; gain à l'échéance $G(S_T) = \sum_j s_j\,\text{valeur}_j(S_T) - C$ (une option vaut son paiement $\max(S_T - K, 0)$ ou $\max(K - S_T, 0)$, l'action vaut $S_T$) ; gain « aujourd'hui » : la même somme au prix de Black-Scholes avec la durée restante, nulle au cours du jour. Montants par action, fois le nombre d'actions.
+- **Seuils et extrêmes :** $G$ est une droite entre deux prix d'exercice : chaque seuil de rentabilité est la racine exacte d'un segment ; les extrêmes sont atteints à un cours nul, à un prix d'exercice, ou sans limite si la pente au-delà du plus haut prix d'exercice (+1 par call ou action achetés, −1 par vendus) n'est pas nulle.
+- **Stratégies :** achat d'un call, achat d'un put, call couvert (action + call vendu), put de protection (action + put acheté), straddle (call + put au même prix), spread haussier (call bas acheté, call haut vendu), spread baissier (put haut acheté, put bas vendu). Prix d'exercice en part du cours, arrondis au pas de cotation.
+- **Source :** Hull, ch. 12.
+- **Exemple calculé à la main (celui de F-EDU-20) :** cours 100 ; call 100 à 4, call 110 à 1,50, put 100 à 3,50, put 90 à 1, put 95 à 2. Call couvert : coût **98,50**, à 120 **+11,50**, à 90 **−8,50**, seuil **98,50**, gain maximal 11,50, perte maximale 98,50. Straddle : coût 7,50, seuils **92,50** et **107,50**, gain sans limite. Spread haussier : coût 2,50, seuil **102,50**, gain maximal 7,50. Spread baissier : seuil **97,50**, gain maximal 7,50, perte maximale 2,50. Put de protection : coût 102, à 80 **−7** (la perte maximale), seuil 102.
+- **Implémentation :** `options/strategies.py` (`build_legs`, `pnl_at_expiry`, `pnl_today`, `breakevens`, `extremes`, `curve_prices`), `services/option_lab_service.py`
+- **Test :** `test_strategies.py` (exemple à la main ; gain nul au cours du jour et seuils racines exactes pour chaque stratégie, avec hypothesis), `test_option_lab_integration.py`
+- **Affichage :** chiffres clés, diagramme « Gain ou perte selon le cours de l'action » (121 cours régulièrement espacés : ±3 écarts-types d'ici l'échéance, au moins ±25 %, chaque prix d'exercice avec une marge de 10 %) et son tableau.
 
 ## IA (F-AI)
 

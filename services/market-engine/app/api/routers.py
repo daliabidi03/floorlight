@@ -38,6 +38,7 @@ from app.api import (
     model_parameters,
     news,
     news_feeds,
+    option_lab,
     public_demo,
     public_market,
     public_places,
@@ -67,6 +68,7 @@ protected_router.include_router(indicators.router)
 protected_router.include_router(macro.router)
 protected_router.include_router(economic_calendar.router)
 protected_router.include_router(backtests.router)
+protected_router.include_router(option_lab.router)
 protected_router.include_router(jobs.router)
 protected_router.include_router(fundamentals.router)
 protected_router.include_router(news.router)

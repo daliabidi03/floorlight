@@ -2,6 +2,7 @@ import { Search } from "lucide-react";
 import { useId, useState } from "react";
 
 import { useInstrumentCatalogue } from "@/features/markets/hooks/useInstrumentCatalogue";
+import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
 import { rankInstruments } from "@/features/markets/utils/search";
 import { classNames } from "@/shared/lib/class-names";
@@ -11,20 +12,39 @@ interface InstrumentChoiceProps {
   symbol: string;
   onChoose: (symbol: string) => void;
   error?: string | undefined;
+  /** Classes proposées ; par défaut, toutes celles qui se négocient (un indice se suit seulement). */
+  assetClasses?: readonly AssetClass[];
+  label?: string;
+  /** Titre de la recherche et message quand rien ne correspond. */
+  searchTitle?: string;
+  emptyMessage?: string;
 }
 
+const TRADABLE_CLASSES: readonly AssetClass[] = ["EQUITY", "BOND", "COMMODITY", "FOREX"];
+
 /**
- * L'instrument du backtest : un bouton qui ouvre la recherche du catalogue (la même que Ctrl+K),
- * réduite aux instruments négociables (un indice se suit, il ne s'achète pas).
+ * L'instrument d'un calcul : un bouton qui ouvre la recherche du catalogue (la même que Ctrl+K),
+ * réduite aux instruments négociables (un indice se suit, il ne s'achète pas), ou aux classes
+ * demandées (les actions seules pour le laboratoire des options).
  */
-export function InstrumentChoice({ symbol, onChoose, error }: InstrumentChoiceProps) {
+export function InstrumentChoice({
+  symbol,
+  onChoose,
+  error,
+  assetClasses = TRADABLE_CLASSES,
+  label = "Instrument",
+  searchTitle = "Choisir l'instrument du backtest",
+  emptyMessage = "Aucun instrument négociable ne correspond. Essayez un symbole (KO) ou un nom.",
+}: InstrumentChoiceProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const labelId = useId();
   const valueId = useId();
   const errorId = useId();
   const catalogue = useInstrumentCatalogue();
-  const tradable = catalogue.instruments.filter((instrument) => instrument.assetClass !== "INDEX");
+  const tradable = catalogue.instruments.filter((instrument) =>
+    assetClasses.includes(instrument.assetClass),
+  );
   const chosen = tradable.find((instrument) => instrument.symbol === symbol);
   const items = rankInstruments(tradable, query).map((instrument) => ({
     id: instrument.symbol,
@@ -34,7 +54,7 @@ export function InstrumentChoice({ symbol, onChoose, error }: InstrumentChoicePr
   return (
     <div className="flex flex-col gap-1">
       <span id={labelId} className="text-sm font-medium text-text">
-        Instrument
+        {label}
       </span>
       <button
         type="button"
@@ -69,7 +89,7 @@ export function InstrumentChoice({ symbol, onChoose, error }: InstrumentChoicePr
             setQuery("");
           }
         }}
-        title="Choisir l'instrument du backtest"
+        title={searchTitle}
         placeholder="Symbole ou nom : KO, Airbus, or…"
         query={query}
         onQueryChange={setQuery}
@@ -79,11 +99,7 @@ export function InstrumentChoice({ symbol, onChoose, error }: InstrumentChoicePr
           setQuery("");
           onChoose(item.id);
         }}
-        emptyMessage={
-          catalogue.isLoading
-            ? "Chargement du catalogue…"
-            : "Aucun instrument négociable ne correspond. Essayez un symbole (KO) ou un nom."
-        }
+        emptyMessage={catalogue.isLoading ? "Chargement du catalogue…" : emptyMessage}
       />
     </div>
   );

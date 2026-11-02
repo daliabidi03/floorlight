@@ -175,6 +175,7 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
           { name: "leçon des moyennes mobiles", path: "/academy/lessons/moyennes-mobiles" },
           { name: "ma progression", path: "/academy/progress" },
           { name: "évaluation finale", path: "/academy/evaluations/debutant" },
+          { name: "stratégies avancées", path: "/academy/advanced-strategies" },
         ],
         theme,
       );

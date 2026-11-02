@@ -5,6 +5,28 @@
 
 ---
 
+## 03/11/2026 — Phase 6, tranche 6d (options) : laboratoire des stratégies d'options (ADR-024)
+
+### Fait
+
+- **Laboratoire « Stratégies avancées »** de l'Académie (`/academy/advanced-strategies`, FOR-04) : sept stratégies d'options (dont call couvert, straddle et deux spreads) sur une vraie action du catalogue, au prix de Black-Scholes ; diagramme de gain et de perte à l'échéance et « aujourd'hui », seuils de rentabilité, gain et perte extrêmes, sensibilités (grecques) et couverture en delta.
+- **Données du moment, citées** : dernière cotation (badge du mode), volatilité historique sur 252 séances, taux directeur de la devise (Fed de New York, BCE, BCT…) ; l'élève peut remplacer volatilité et taux.
+- **market-engine** : domaine pur `app/domain/options/` (F-OPT-01 à 04, exemples de Hull recalculés, parité call-put et delta vérifiés sur des marchés tirés au hasard) ; `GET /api/v1/market/option-strategies`, `POST /api/v1/market/option-strategies/evaluate` (permission `academy:learn`, synchrone).
+- **Glossaire** (V45) : grecques, seuil de rentabilité, couverture en delta, reliés à leur leçon.
+
+### Problèmes trouvés et corrigés
+
+- **Faux de l'interface seule** (CI rouge sur c319658) : la fiche d'un actif plantait en interface seule, faute de champs ajoutés depuis au contrat (calendrier de la place, cours de référence…). Les faux de la fiche sont maintenant typés par le client généré : TypeScript liste tout champ manquant (commit 3b4cd82).
+- **Contraste pendant un recalcul** : atténuer le résultat précédent (opacité 70 %) faisait tomber 20 textes sous 4,5:1 (analyse WCAG du parcours). Le résultat reste net, une mention « Calcul en cours… » le remplace.
+- **Compte à la main** : ma première valeur de volatilité du test d'intégration (15,8275 %) était mal arrondie ; le calcul exact donne 15,8271 %, que le code trouvait déjà.
+- **Matrice** : le tableau d'avancement n'avait pas suivi les tranches 6a à 6c ; recompté sur les lignes (54 faites, 12 en cours).
+
+### Prochaine étape
+
+Tranche 6d, suite : couverture (ratio de couverture optimal estimé puis vérifié sur une autre période) et trading de paires (backtest avec le modèle d'exécution unique, comparé à une référence).
+
+---
+
 ## 02/11/2026 — Phase 6, tranche 6c : exercices pratiques corrigés sur le compte (ADR-023 D11)
 
 ### Fait
