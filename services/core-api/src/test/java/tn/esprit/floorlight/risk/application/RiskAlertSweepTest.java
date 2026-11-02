@@ -32,6 +32,8 @@ import tn.esprit.floorlight.support.ScriptedRiskCalculator;
 class RiskAlertSweepTest {
 
     private static final int BATCH_SIZE = 2;
+    /** Assez pour tous les portefeuilles des tests, sauf celui de la veille tournante. */
+    private static final int SWEEP_BUDGET = 100;
 
     private final PortfolioHoldings portfolios = mock(PortfolioHoldings.class);
     private final RiskLimitService limits = mock(RiskLimitService.class);
@@ -55,7 +57,8 @@ class RiskAlertSweepTest {
                 pendingChecks,
                 mock(PlatformTransactionManager.class),
                 Clock.systemUTC(),
-                BATCH_SIZE);
+                BATCH_SIZE,
+                SWEEP_BUDGET);
     }
 
     private List<OwnedPortfolio> watched(int count, boolean isInvested) {
@@ -97,6 +100,31 @@ class RiskAlertSweepTest {
         service.scheduleSweep();
 
         assertThat(calculator.batchSizes()).containsExactly(2, 2, 1);
+        assertThat(calculator.singleCalls()).isZero();
+    }
+
+    @Test
+    void overItsBudgetTheScheduledSweepTurnsThroughThePortfoliosPassAfterPass() {
+        RiskAlertService bounded = new RiskAlertService(
+                portfolios,
+                limits,
+                calculator,
+                alerts,
+                mock(RiskNotifier.class),
+                new SyncTaskExecutor(),
+                pendingChecks,
+                mock(PlatformTransactionManager.class),
+                Clock.systemUTC(),
+                BATCH_SIZE,
+                3);
+        List<OwnedPortfolio> invested = watched(5, true);
+        when(portfolios.withOpenPositions()).thenReturn(invested);
+
+        // Budget 3 sur 5 portefeuilles : 3 (lots de 2 et 1), puis les 2 suivants et le premier
+        bounded.scheduleSweep();
+        bounded.scheduleSweep();
+
+        assertThat(calculator.batchSizes()).containsExactly(2, 1, 2, 1);
         assertThat(calculator.singleCalls()).isZero();
     }
 

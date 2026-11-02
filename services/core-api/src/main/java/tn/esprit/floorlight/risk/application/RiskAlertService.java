@@ -10,10 +10,10 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Collections;
 import java.util.Iterator;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.TreeMap;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
@@ -46,6 +46,7 @@ import tn.esprit.floorlight.risk.domain.RiskCalculator.RiskCalculatorUnavailable
 import tn.esprit.floorlight.risk.domain.RiskNotifier;
 import tn.esprit.floorlight.risk.domain.RiskQuery;
 import tn.esprit.floorlight.risk.domain.RiskReport;
+import tn.esprit.floorlight.risk.domain.SweepRotation;
 import tn.esprit.floorlight.shared.BusinessException;
 import tn.esprit.floorlight.shared.BusinessException.Kind;
 
@@ -74,7 +75,10 @@ public class RiskAlertService implements MarketRiskWatch {
     private final TransactionTemplate transactions;
     private final Clock clock;
     private final int sweepBatchSize;
+    private final int sweepBudget;
     private final AtomicBoolean isSweepRunning = new AtomicBoolean();
+    /** Où reprend la veille tournante au prochain passage (lu et écrit par le seul planificateur). */
+    private int sweepStart;
 
     RiskAlertService(
             PortfolioHoldings portfolios,
@@ -86,7 +90,8 @@ public class RiskAlertService implements MarketRiskWatch {
             PendingChecks pendingChecks,
             PlatformTransactionManager transactionManager,
             Clock clock,
-            @Value("${floorlight.risk.alert-sweep-batch-size:10}") int sweepBatchSize) {
+            @Value("${floorlight.risk.alert-sweep-batch-size:10}") int sweepBatchSize,
+            @Value("${floorlight.risk.alert-sweep-budget:200}") int sweepBudget) {
         this.portfolios = portfolios;
         this.limits = limits;
         this.calculator = calculator;
@@ -97,15 +102,23 @@ public class RiskAlertService implements MarketRiskWatch {
         this.transactions = new TransactionTemplate(transactionManager);
         this.clock = clock;
         this.sweepBatchSize = sweepBatchSize;
+        this.sweepBudget = sweepBudget;
     }
 
-    /** Veille du marché : une seule à la fois, quel que soit le temps qu'elle prend. */
+    /**
+     * Veille du marché : une seule à la fois, quel que soit le temps qu'elle prend ; au plus
+     * {@code floorlight.risk.alert-sweep-budget} portefeuilles par passage, les suivants au passage
+     * d'après (veille tournante, ADR-012 D17).
+     */
     @Scheduled(
             fixedDelayString = "${floorlight.risk.alert-sweep-interval:1m}",
             initialDelayString = "${floorlight.risk.alert-sweep-interval:1m}")
     public void scheduleSweep() {
         if (isSweepRunning.compareAndSet(false, true)) {
-            submitSweepBatch(() -> sweepFrom(sweepTargets(), 0));
+            SweepRotation.Window<Map.Entry<UUID, UUID>> window =
+                    SweepRotation.next(sweepTargets(), sweepStart, sweepBudget);
+            sweepStart = window.nextStart();
+            submitSweepBatch(() -> sweepFrom(window.targets(), 0));
         }
     }
 
@@ -153,7 +166,8 @@ public class RiskAlertService implements MarketRiskWatch {
      * doit pouvoir la refermer), avec son propriétaire.
      */
     private List<Map.Entry<UUID, UUID>> sweepTargets() {
-        Map<UUID, UUID> owners = new LinkedHashMap<>();
+        // Rangés par identifiant : la veille tournante reprend toujours au bon endroit
+        Map<UUID, UUID> owners = new TreeMap<>();
         portfolios.withOpenPositions().forEach(owned -> owners.put(owned.portfolioId(), owned.ownerId()));
         alerts.findAllOpen().forEach(alert -> owners.putIfAbsent(alert.portfolioId(), alert.ownerId()));
         return List.copyOf(owners.entrySet());
