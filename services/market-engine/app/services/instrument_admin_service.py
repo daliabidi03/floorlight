@@ -289,8 +289,10 @@ class InstrumentAdminService:
             connection.execute(
                 text(
                     """
-                    INSERT INTO simulation_parameters (symbol, model, parameters, updated_by)
-                    VALUES (:symbol, :model, CAST(:parameters AS jsonb), :user_id)
+                    INSERT INTO simulation_parameters (symbol, model, parameters,
+                        default_parameters, updated_by)
+                    VALUES (:symbol, :model, CAST(:parameters AS jsonb),
+                        CAST(:parameters AS jsonb), :user_id)
                     """
                 ),
                 {

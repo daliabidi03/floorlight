@@ -311,6 +311,10 @@ const INTERFACE_ENGINE_SETTINGS = {
   mode: "SIMULATED",
   availableModes: ["SIMULATED", "HISTORICAL_REPLAY", "REAL_DELAYED"],
   replaySpeed: 60,
+  defaultMode: "REAL_DELAYED",
+  defaultReplaySpeed: 60,
+  minReplaySpeed: 1,
+  maxReplaySpeed: 1000,
   replayStartDate: null,
   replayAvailableFrom: "2007-01-03",
   replayAvailableTo: "2026-10-26",
@@ -334,6 +338,13 @@ const INTERFACE_MODEL_PARAMETERS = {
         { name: "jumpMean", value: -0.04 },
         { name: "jumpVolatility", value: 0.06 },
       ],
+      defaults: [
+        { name: "drift", value: 0.06 },
+        { name: "volatility", value: 0.19 },
+        { name: "jumpIntensity", value: 0.5 },
+        { name: "jumpMean", value: -0.04 },
+        { name: "jumpVolatility", value: 0.06 },
+      ],
       version: 1,
       updatedAt: "2026-10-27T22:00:00Z",
     },
@@ -344,6 +355,7 @@ const INTERFACE_MODEL_PARAMETERS = {
       currency: "USD",
       model: "YIELD_CURVE",
       parameters: [],
+      defaults: [],
       version: 1,
       updatedAt: "2026-10-27T22:00:00Z",
     },
@@ -352,6 +364,12 @@ const INTERFACE_MODEL_PARAMETERS = {
     {
       currency: "USD",
       parameters: [
+        { name: "meanReversion", value: 0.5 },
+        { name: "levelVolatility", value: 0.008 },
+        { name: "slopeVolatility", value: 0.01 },
+        { name: "curvatureVolatility", value: 0.015 },
+      ],
+      defaults: [
         { name: "meanReversion", value: 0.5 },
         { name: "levelVolatility", value: 0.008 },
         { name: "slopeVolatility", value: 0.01 },
@@ -407,9 +425,9 @@ const INTERFACE_NEWS_FEEDS = {
   ],
 };
 
-/** Deux instruments gérés (une action, une obligation) et les places de chaque classe. */
+/** Deux instruments gérés (une action, une obligation) : une page de la liste triée par le serveur. */
 const INTERFACE_MANAGED_INSTRUMENTS = {
-  instruments: [
+  items: [
     {
       symbol: "KO",
       name: "Coca-Cola",
@@ -448,6 +466,13 @@ const INTERFACE_MANAGED_INSTRUMENTS = {
       updatedAt: "2026-10-27T22:00:00Z",
     },
   ],
+  page: 0,
+  size: 50,
+  totalCount: 2,
+};
+
+/** Les places de chaque classe et les devises des paires : les choix des filtres et de l'ajout. */
+const INTERFACE_INSTRUMENT_CHOICES = {
   markets: [
     {
       assetClass: "EQUITY",
@@ -541,8 +566,13 @@ async function mockMarketData(page: Page): Promise<void> {
     route.fulfill({ json: INTERFACE_PLACES }),
   );
   await mockGlossary(page);
-  await page.route("**/api/v1/market/admin/instruments", (route) =>
-    route.fulfill({ json: INTERFACE_MANAGED_INSTRUMENTS }),
+  // Liste filtrée, triée et paginée par le serveur (ADR-022 D11) : l'adresse porte ses paramètres
+  await page.route(
+    (url) => url.pathname.endsWith("/api/v1/market/admin/instruments"),
+    (route) => route.fulfill({ json: INTERFACE_MANAGED_INSTRUMENTS }),
+  );
+  await page.route("**/api/v1/market/admin/instruments/choices", (route) =>
+    route.fulfill({ json: INTERFACE_INSTRUMENT_CHOICES }),
   );
   await page.route("**/api/v1/market/news-feeds", (route) =>
     route.fulfill({ json: INTERFACE_NEWS_FEEDS }),

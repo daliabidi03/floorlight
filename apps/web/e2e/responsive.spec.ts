@@ -61,7 +61,8 @@ const PAGES = [
   "/admin/users",
   "/admin/audit-log",
   "/admin/supervision",
-  "/admin/simulation-settings",
+  // L'onglet le plus large : le tableau des modèles de prix (onglets dans l'adresse, ADR-022 D11)
+  "/admin/simulation-settings?onglet=modeles",
   "/admin/market-data",
   "/design",
   "/about",
@@ -73,7 +74,7 @@ const PAGES = [
  */
 const TABLES_LOADED_AFTER_TITLE: Record<string, string> = {
   "/markets": "Derniers chiffres macroéconomiques par zone",
-  "/admin/simulation-settings": "Paramètres des modèles de prix : Actions",
+  "/admin/simulation-settings?onglet=modeles": "Paramètres des modèles de prix : Actions",
   "/admin/market-data": "Instruments du catalogue",
   [`/portfolios/${INTERFACE_PORTFOLIO_ID}`]: "Journal des mouvements de liquidités",
   "/trade": "Ordres du portefeuille",

@@ -41,6 +41,9 @@ class InstrumentParametersResponse(CamelModel):
     parameters: list[ParameterValue] = Field(
         description="Paramètres réglables du modèle (aucun pour une obligation : sa courbe)"
     )
+    defaults: list[ParameterValue] = Field(
+        description="Valeurs par défaut, reçues à la création : « Réinitialiser » les rétablit"
+    )
     version: int = Field(description="À renvoyer avec une modification (contrôle des conflits)")
     updated_at: datetime
 
@@ -50,6 +53,7 @@ class CurveParametersResponse(CamelModel):
     parameters: list[ParameterValue] = Field(
         description="Vitesse de retour et volatilités des facteurs de Nelson-Siegel (Vasicek)"
     )
+    defaults: list[ParameterValue] = Field(description="Valeurs par défaut de la courbe")
     version: int
     updated_at: datetime
 
@@ -87,6 +91,7 @@ def to_instrument_response(item: InstrumentParameters) -> InstrumentParametersRe
         currency=item.currency,
         model=item.model,
         parameters=_values(dict(item.values)),
+        defaults=_values(dict(item.defaults)),
         version=item.version,
         updated_at=item.updated_at,
     )
@@ -96,6 +101,7 @@ def to_curve_response(item: CurveParameters) -> CurveParametersResponse:
     return CurveParametersResponse(
         currency=item.currency,
         parameters=_values(dict(item.values)),
+        defaults=_values(dict(item.defaults)),
         version=item.version,
         updated_at=item.updated_at,
     )

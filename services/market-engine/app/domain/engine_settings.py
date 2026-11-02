@@ -13,6 +13,12 @@ class MarketMode(StrEnum):
     REAL_DELAYED = "REAL_DELAYED"
 
 
+# Valeurs par défaut, rétablies par « Réinitialiser » (ADR-022 D11) : celles des migrations
+# (mode Réel différé depuis la 0015, ADR-010 ; rejeu à 60 secondes par seconde depuis la 0003)
+DEFAULT_MODE = MarketMode.REAL_DELAYED
+DEFAULT_REPLAY_SPEED = 60
+
+
 @dataclass(frozen=True, slots=True)
 class SettingsVersions:
     """Versions relues chaque seconde par le fil des prix : réglages, paramètres des modèles."""

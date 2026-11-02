@@ -14,6 +14,8 @@ from app.schemas.catalogue import CamelModel
 from app.services.execution_parameters_service import ExecutionParametersView
 from app.services.execution_service import SimulatedExecution
 from floorlight_execution_model import (
+    DEFAULT_PARAMETERS,
+    AssetClass,
     ExecutionParameters,
     Fill,
     OrderSide,
@@ -163,6 +165,17 @@ class ExecutionParametersUpdate(ExecutionParametersValues):
     version: int = Field(description="Version lue : refus (409) si elle a changé depuis")
 
 
+class ExecutionParametersDefaults(CamelModel):
+    """Valeurs du modèle d'exécution, rétablies par « Réinitialiser » (ADR-022 D11)."""
+
+    spread_bps: DecimalText
+    commission_bps: DecimalText
+    impact_coefficient: DecimalText
+    max_participation: DecimalText
+    default_annual_volatility: DecimalText
+    default_daily_volume: DecimalText
+
+
 class ExecutionParametersResponse(CamelModel):
     asset_class: ExecutionAssetClass
     spread_bps: DecimalText
@@ -171,6 +184,9 @@ class ExecutionParametersResponse(CamelModel):
     max_participation: DecimalText
     default_annual_volatility: DecimalText
     default_daily_volume: DecimalText
+    defaults: ExecutionParametersDefaults = Field(
+        description="Valeurs par défaut du modèle d'exécution (DEFAULT_PARAMETERS)"
+    )
     version: int
     updated_at: datetime
 
@@ -178,6 +194,18 @@ class ExecutionParametersResponse(CamelModel):
 class ExecutionModelResponse(CamelModel):
     model_version: str = Field(description="Version des règles de calcul", examples=["1.0.0"])
     asset_classes: list[ExecutionParametersResponse]
+
+
+def to_parameters_defaults(asset_class: AssetClass) -> ExecutionParametersDefaults:
+    values = DEFAULT_PARAMETERS[asset_class]
+    return ExecutionParametersDefaults(
+        spread_bps=values.spread_bps.normalize(),
+        commission_bps=values.commission_bps.normalize(),
+        impact_coefficient=values.impact_coefficient.normalize(),
+        max_participation=values.max_participation.normalize(),
+        default_annual_volatility=values.default_annual_volatility.normalize(),
+        default_daily_volume=values.default_daily_volume.normalize(),
+    )
 
 
 def to_parameters_response(view: ExecutionParametersView) -> ExecutionParametersResponse:
@@ -190,6 +218,7 @@ def to_parameters_response(view: ExecutionParametersView) -> ExecutionParameters
         max_participation=values.max_participation.normalize(),
         default_annual_volatility=values.default_annual_volatility.normalize(),
         default_daily_volume=values.default_daily_volume.normalize(),
+        defaults=to_parameters_defaults(view.asset_class),
         version=view.version,
         updated_at=view.updated_at,
     )

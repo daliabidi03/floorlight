@@ -5,6 +5,40 @@
 
 ---
 
+## 02/11/2026 — Refonte visuelle 2, tranche 2e : écrans d'administration (ADR-022 D11)
+
+### Fait
+
+- **Comptes, journal d'audit, instruments** (commit ff4191e) : tri et pagination par le serveur, recherche globale en direct, filtres avancés repliables avec pastilles, colonnes choisies, vues enregistrées en base (V38), détail en panneau latéral, export CSV de toute la liste filtrée, inscrit au journal d'audit.
+- **Paramètres de simulation**, en onglets par thème (mode et rejeu, modèles de prix, courbes des taux, exécution, historique), l'onglet dans l'adresse :
+  - chaque réglage dit ce qu'il change en une phrase, ses bornes et sa valeur par défaut ;
+  - « Effet : … » recalculé à chaque frappe (F-ADM-02 à F-ADM-04) ;
+  - « Réinitialiser », puis confirmation (« avant → après ») avant tout enregistrement ;
+  - instruments et courbes « réglés » signalés ;
+  - historique lu dans le journal d'audit, dans l'unité de l'écran.
+- **Valeurs par défaut** : migration 0032 (`default_parameters` des modèles et des courbes) ; mode, vitesse du rejeu et coûts d'exécution renvoyés par l'API avec leurs bornes.
+- **Parcours réel** `e2e/admin-tables.spec.ts` (tri, colonnes, panneau, vue enregistrée, exports audités) ; `simulation-settings.spec.ts` vérifie l'accessibilité de chaque onglet.
+
+### Problèmes trouvés et corrigés
+
+- **CI rouge depuis la tranche 2d** (« Plateforme réelle ») : le parcours des modes enchaîne cinq changements de mode, de 3 à 5 s chacun en CI. Il prenait déjà 27,1 s sur 30 avant la tranche 2d, et le dernier retour au mode d'origine passait au-delà. Corrigé à la cause : chaque parcours long a un budget explicite, 30 s plus le délai de chacune de ses attentes déclarées. Même cause pour le parcours des flux d'actualités (attente de l'audit jusqu'à 20 s).
+- **Parcours d'administration cassés par l'interface 2e** : recherche en direct (plus de bouton « Filtrer »), filtres avancés repliés, détail en panneau latéral. Adaptés.
+- **Historique des réglages** : core-api ajoute aux actions livrées par market-engine le service émetteur et l'horodatage ; ils s'affichaient comme des changements. Test qui le reproduit, puis seules les valeurs « avant → après » sont gardées.
+- Échap après l'enregistrement d'un instrument ferme d'abord la notification (la couche la plus haute, comportement de Radix), pas le panneau : le parcours ferme le panneau par son bouton.
+- **Parcours de l'interface** (réponses simulées) : les routes ajoutées en 2e (liste paginée des instruments, choix des filtres) n'avaient pas de réponse simulée, et les réglages simulés pas de valeurs par défaut. Ajoutées ; le contrôle d'affichage des paramètres ouvre l'onglet le plus large (`?onglet=modeles`).
+- **Pagination à 320 px** : « Précédente / Suivante » dépassait de 30 px. Sur un téléphone, les flèches seules (le nom reste lu par les lecteurs d'écran) ; le nombre d'éléments s'écrit à la française (« 1 082 »).
+
+### Vérification
+
+- `task check` : lint, types, 741 tests de l'interface, 1 038 de market-engine, Java ; parcours de l'interface 116/116.
+- Parcours réels : un premier passage complet a eu 4 échecs de délai (affichage d'un prix en 1,09 s, graphique, écrans en thème sombre) sur une machine chargée (charge moyenne 18 sur 5 minutes, d'autres conteneurs et mes tests unitaires en parallèle). Relancés seuls, une fois la charge retombée : tous verts (marchés 13/13, temps réel et écrans 9/9), comme les parcours d'administration et des paramètres de simulation.
+
+### Prochaine étape
+
+Push et CI verte, puis tranche 2f (vérifications : axe dans les deux thèmes, Lighthouse, décalages, captures « après », barre du haut sur téléphone).
+
+---
+
 ## 02/11/2026 — Rapport technique, présentation et vidéo de démonstration
 
 ### Fait

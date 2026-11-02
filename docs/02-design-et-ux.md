@@ -208,7 +208,7 @@ Barre latérale groupée, libellés en français simple :
 
 ## 7. Composants du design system (`shared/ui`)
 
-`AppShell` · `Sidebar` · `TopBar` · `SiteFooter` · `GlassSurface` (tableau de bord, §10) · `FilterPills` · `TogglePill` · `FilterChip` · `FilterCount` · `SectionTitle` (titre et chevron « › ») · `PillTabs` · `HorizontalScroller` · `ChangeValue` · `Monogram` · `Sparkline` (horloge de séance, recherche d'actif `Ctrl+K`, bouton de thème soleil / lune, notifications, profil) · `ThemeToggle` · `TickerBand` · `PageHeader` · `TrendIcon` · `RangeField` · `Formula` · `KpiCard` · `ChartCard` · `PriceChart` · `DataTable` · `OrderTicket` · `RiskLight` · `ExplainCard` · `InfoBubble` · `TakeawayLine` · `BeforeAfter` · `ScenarioEditor` (curseurs de chocs) · `ModelComparisonTable` · `JobProgress` · `ProgressRing` · `DataBadge` · `EmptyState` · `ErrorState` · `Skeleton` · `Toast` · `Modal` · `Tabs` · `Stepper` · `CommandPalette`.
+`AppShell` · `Sidebar` · `TopBar` · `SiteFooter` · `GlassSurface` (tableau de bord, §10) · `AdminTable` · `ColumnPicker` · `FilterPanel` · `SidePanel` · `FilterPills` · `TogglePill` · `FilterChip` · `FilterCount` · `SectionTitle` (titre et chevron « › ») · `PillTabs` · `HorizontalScroller` · `ChangeValue` · `Monogram` · `Sparkline` (horloge de séance, recherche d'actif `Ctrl+K`, bouton de thème soleil / lune, notifications, profil) · `ThemeToggle` · `TickerBand` · `PageHeader` · `TrendIcon` · `RangeField` · `Formula` · `KpiCard` · `ChartCard` · `PriceChart` · `DataTable` · `OrderTicket` · `RiskLight` · `ExplainCard` · `InfoBubble` · `TakeawayLine` · `BeforeAfter` · `ScenarioEditor` (curseurs de chocs) · `ModelComparisonTable` · `JobProgress` · `ProgressRing` · `DataBadge` · `EmptyState` · `ErrorState` · `Skeleton` · `Toast` · `Modal` · `Tabs` · `Stepper` · `CommandPalette`.
 
 Chaque composant est montré sur la page `/design` avec ses variantes, dans les deux thèmes.
 
@@ -236,6 +236,17 @@ Relevée écran par écran sur les captures `docs/captures/design/avant-etape-bc
   - recherche dans les titres et période (24 h, 7 jours, 30 jours) ;
   - chaque titre mène aux fiches des instruments qu'il cite ;
   - « Voir plus de titres ».
+- **Tableaux d'administration** (refonte 2, ADR-022 D11 : comptes, journal d'audit, instruments) :
+  - **Barre** : la recherche globale à gauche ; à droite « Vues », « Colonnes » et « Exporter en CSV » ;
+  - **Filtres avancés** repliés derrière un bouton qui dit combien sont choisis (`FilterPanel`), filtres actifs en pastilles dessous ;
+  - **Tableau** (`AdminTable`) : en-têtes collants, tri par le serveur sur les colonnes qui le permettent (`aria-sort`), la première cellule ouvre le détail ;
+  - **Détail** dans un panneau latéral (`SidePanel`), jamais une nouvelle page : la liste garde ses filtres.
+- **Écran de réglages** (paramètres de simulation, ADR-022 D11) :
+  - un onglet par thème, l'onglet ouvert dans l'adresse ; l'état en vigueur reste au-dessus des onglets ;
+  - chaque champ : son explication en une phrase, ses bornes et sa valeur par défaut dans l'aide, puis la ligne « Effet : … » recalculée à chaque frappe ;
+  - « Réinitialiser » (bouton discret) remet les valeurs par défaut dans le formulaire ; « Appliquer » montre la liste des changements (« avant → après ») et seul « Confirmer » enregistre ;
+  - un réglage écarté de sa valeur par défaut est signalé « réglé » dans le tableau ;
+  - l'historique se lit dans le journal d'audit, dans l'unité de l'écran.
 
 ---
 

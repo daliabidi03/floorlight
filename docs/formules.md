@@ -120,6 +120,9 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-RSK-12 | Score de diversification : positions, classes d'actifs, corrélations | RSK-03 | `market-engine domain/diversification.py` ; conseils `core-api risk/domain/DiversificationAdvice.java` | `test_diversification.py`, `DiversificationAdviceTest`, `test_risk_integration.py` | ✅ |
 | F-RSK-13 | VaR paramétrique d'une position et feu de risque de la démonstration publique | RSK-01, RSK-02 | `core-api risk/domain/RiskPreview.java` (feu : F-RSK-11) | `RiskPreviewTest`, `RiskPreviewApiIntegrationTest` | ✅ |
 | F-ADM-01 | Performance d'un client, tous portefeuilles en dollars | ADM-09 | `core-api admin/domain/ClientPerformance.java#of`, `ClientPortfolio#returnRatio` | `ClientPerformanceTest`, `ClientPerformanceApiIntegrationTest` | ✅ |
+| F-ADM-02 | Aperçu de l'effet d'un paramètre de modèle de prix | ADM-06 | `apps/web/src/features/admin/utils/parameter-effects.ts::parameterEffect` | `parameter-effects.test.ts` | ✅ |
+| F-ADM-03 | Coût d'un ordre égal à 1 % du volume quotidien | ADM-06, TRD-02 | `parameter-effects.ts::typicalOrderCost` | `parameter-effects.test.ts` | ✅ |
+| F-ADM-04 | Durée d'une séance de New York rejouée | ADM-06 | `parameter-effects.ts::replayedSessionSeconds` | `parameter-effects.test.ts` | ✅ |
 | F-STR-01 | Momentum | ANA-04 | `backtest/rules.py::momentum` | `test_rules.py`, `test_look_ahead.py` | ✅ |
 | F-STR-02 | Rendement annualisé composé | ANA-05 | `backtest/metrics.py::annualized_return` | `test_hand_calculated.py` | ✅ |
 | F-STR-03 | Backtest journalier sans biais d'anticipation | ANA-03, ANA-04, ANA-05 | `backtest/engine.py::run_strategy`, `past.py::PastSeries` | `test_hand_calculated.py`, `test_look_ahead.py`, `test_backtests_integration.py` | ✅ |
@@ -966,6 +969,57 @@ Indicateurs d'un portefeuille tel qu'il est aujourd'hui, calculés par market-en
 - **Exemple calculé à la main :** portefeuille en USD, $K_1 = 10\,000$, $V_1 = 11\,000$ ; portefeuille en TND, $K_2 = 100\,000$, $V_2 = 95\,000$, à $r_2 = 0{,}32$ USD : $K = 10\,000 + 32\,000 = $ **42 000,00 USD**, $V = 11\,000 + 30\,400 = $ **41 400,00 USD**, $G = $ **−600,00 USD**, $g = -600 / 42\,000 = -0{,}0142857\ldots \to$ **−1,43 %**. Le portefeuille en dinars seul : $g_2 = -5\,000 / 100\,000 = $ **−5,00 %**.
 - **Implémentation :** `core-api admin/domain/ClientPerformance.java#of`, `ClientPortfolio.java#returnRatio` ; interface `features/admin/components/ClientPerformancePanel.tsx`
 - **Test :** `ClientPerformanceTest` (exemple ci-dessus, devise sans taux, client sans portefeuille) ; `ClientPerformanceApiIntegrationTest` (10 Apple achetées à 100 USD, Apple à 150 USD : **+5,00 %**)
+
+### F-ADM-02 — Aperçu de l'effet d'un paramètre de modèle de prix
+
+- **Exigences :** ADM-06 (paramètres réglables, ADR-022 D11 : « aperçu de l'effet »).
+- **Définition :** sur la valeur saisie, avant de l'appliquer, une phrase par paramètre (F-MKT-01 à F-MKT-03, F-MKT-05) :
+
+  | Paramètre | Aperçu | Formule |
+  |---|---|---|
+  | volatilité $\sigma$ | variation typique d'une séance (un écart-type) | $\sigma_j = \sigma / \sqrt{252}$ |
+  | dérive $\mu$ | variation moyenne sur un an, hors hasard | $e^{\mu} - 1$ |
+  | fréquence des sauts $\lambda$ | séances entre deux sauts, en moyenne | $252 / \lambda$ (aucun saut si $\lambda = 0$) |
+  | saut moyen $\mu_J$ | saut moyen du prix | $\kappa = e^{\mu_J + \sigma_J^2/2} - 1$ |
+  | dispersion $\sigma_J$ | deux sauts sur trois entre | $e^{\mu_J - \sigma_J} - 1$ et $e^{\mu_J + \sigma_J} - 1$ |
+  | vitesse de retour $\kappa$ | demi-vie d'un écart à l'équilibre, en séances | $\ln 2 / \kappa \times 252$ |
+  | volatilité d'un facteur de courbe | mouvement typique d'une séance, en points de base | $\sigma / \sqrt{252} \times 10\,000$ |
+
+- **Hypothèses et limites :** ordres de grandeur pour décider, pas des prévisions : le hasard du modèle reste entier. $e^{\mu} - 1$ est la moyenne d'un GBM sur un an (et d'un Merton, dont le compensateur retire l'effet moyen des sauts) ; un écart-type couvre environ deux tirages sur trois d'une loi normale.
+- **Source :** celles de F-MKT-01 à F-MKT-03 ; demi-vie d'un processus d'Ornstein-Uhlenbeck : Glasserman, 2003, §3.3.
+- **Exemple calculé à la main :** Coca-Cola ($\mu = 6\,\%$, $\sigma = 19\,\%$, $\lambda = 0{,}5$, $\mu_J = -4\,\%$, $\sigma_J = 6\,\%$) :
+  - $\sigma_j = 0{,}19 / 15{,}874\,508 = 0{,}011\,969$ → **±1,20 %** par séance ;
+  - $e^{0{,}06} - 1 = $ **+6,18 %** sur un an ;
+  - $252 / 0{,}5 = $ **504 séances**, environ 2 ans ;
+  - $\kappa = e^{-0{,}04 + 0{,}0018} - 1 = e^{-0{,}0382} - 1 = $ **−3,75 %** ;
+  - $e^{-0{,}10} - 1 = $ **−9,52 %** et $e^{0{,}02} - 1 = $ **+2,02 %** ;
+  - courbe en dollars, $\kappa = 0{,}5$ : $0{,}693\,147 / 0{,}5 \times 252 = $ **349,3 séances** ; niveau, $\sigma = 0{,}8$ point : $0{,}008 / 15{,}874\,508 \times 10\,000 = $ **5,04 points de base**.
+- **Implémentation :** `apps/web/src/features/admin/utils/parameter-effects.ts::parameterEffect` (et `dailyVolatility`, `changeOverOneYear`, `sessionsBetweenJumps`, `averageJump`, `typicalJumpRange`, `halfLifeInSessions`, `dailyMoveInBasisPoints`)
+- **Test :** `parameter-effects.test.ts` (« F-ADM-02 »), `SimulationSettingsPage.test.tsx` (±1,20 % puis ±1,57 % quand la volatilité passe à 25 %)
+- **Affichage :** ligne « Effet : … » sous chaque champ des fenêtres « Régler » des onglets « Modèles de prix » et « Courbes des taux ».
+
+### F-ADM-03 — Coût d'un ordre égal à 1 % du volume quotidien
+
+- **Exigences :** ADM-06, TRD-02.
+- **Définition :** en points de base du montant, avec la fourchette $s$, les frais $c$ (pb), le coefficient d'impact $k$ et la volatilité par défaut $\sigma$ de la classe (F-TRD-04 à F-TRD-06) :
+
+  $$ \text{coût} = \frac{s}{2} + c + \min\left(k \, \frac{\sigma}{\sqrt{252}} \sqrt{0{,}01},\ 5\,\%\right) \times 10\,000 $$
+
+- **Hypothèses et limites :** un ordre type, égal à 1 % du volume quotidien ; sans l'arrondi au pas de cotation (F-TRD-05), qui dépend du prix de chaque instrument.
+- **Source :** celles de F-TRD-04 à F-TRD-06.
+- **Exemple calculé à la main :** actions ($s = 5$, $c = 10$, $k = 0{,}5$, $\sigma = 25\,\%$) : $0{,}25 / 15{,}874\,508 = 0{,}015\,749$ ; $\times\,0{,}1 \times 0{,}5 = 0{,}000\,787\,4$ → 7,87 pb ; $2{,}5 + 10 + 7{,}87 = $ **20,37 pb**. Devises ($s = 2$, $c = 0$, $k = 0{,}3$, $\sigma = 8\,\%$) : $1 + 0 + 1{,}51 = $ **2,51 pb**. Plafond : $k = 5$, $\sigma = 300\,\%$ donnent **500 pb** de glissement.
+- **Implémentation :** `parameter-effects.ts::typicalOrderCost`
+- **Test :** `parameter-effects.test.ts` (« F-ADM-03 ») ; `SimulationSettingsPage.test.tsx` (20,4 puis 20,9 points de base quand la fourchette passe à 6)
+- **Affichage :** ligne « Effet : … » de la fenêtre « Régler » des coûts d'exécution.
+
+### F-ADM-04 — Durée d'une séance de New York rejouée
+
+- **Exigences :** ADM-06 (rejeu historique à vitesse réglable, ×1 à ×1000).
+- **Définition :** une séance de New York dure 6 h 30, soit 23 400 secondes ; à $v$ secondes rejouées par seconde, elle dure $23\,400 / v$ secondes.
+- **Exemple calculé à la main :** $v = 1\,000$ : **23 s** (23,4 arrondi) ; $v = 60$ : 390 s = **6 min 30 s** ; $v = 1$ : **6 h 30 min**.
+- **Implémentation :** `parameter-effects.ts::replayedSessionSeconds`, `formatDuration`
+- **Test :** `parameter-effects.test.ts` (« F-ADM-04 ») ; `SimulationSettingsPage.test.tsx` (6 min 30 s, puis 23 s)
+- **Affichage :** ligne « Effet : … » sous la vitesse du rejeu (onglet « Mode et rejeu »).
 
 ## Stratégies et backtesting (F-STR)
 

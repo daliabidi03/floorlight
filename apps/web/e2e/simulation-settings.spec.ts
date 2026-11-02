@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
 import { ADMIN_ACCOUNT, collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
@@ -13,6 +13,12 @@ const AUDIT_DELIVERY_TIMEOUT_MS = 20_000;
 // Le journal se recharge toutes les 2,5 s : chaque rechargement coûte une dizaine de requêtes, et
 // les parcours d'administration, en parallèle, partagent le quota du compte (20 requêtes/s)
 const AUDIT_POLL_INTERVAL_MS = 2_500;
+
+/** « Appliquer », puis « Confirmer » : rien n'est enregistré sans confirmation (ADR-022 D11). */
+async function applyAndConfirm(page: Page): Promise<void> {
+  await page.getByRole("button", { name: "Appliquer" }).click();
+  await page.getByRole("button", { name: "Confirmer" }).click();
+}
 
 /**
  * Tranches 3 et 6 de la Phase 3 sur la plateforme réelle : l'administrateur passe en Rejeu
@@ -33,8 +39,22 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
     await expect(
       page.getByRole("heading", { level: 1, name: "Quelles données font bouger les marchés ?" }),
     ).toBeVisible();
+    // Chaque onglet, avec son contenu chargé (refonte 2, ADR-022 D11)
+    const tabs: [string, RegExp][] = [
+      ["Mode et rejeu", /^Appliquer$/],
+      ["Modèles de prix", /^Régler Coca-Cola$/],
+      ["Courbes des taux", /^Régler la courbe en USD$/],
+      ["Exécution", /^Régler les coûts : Actions$/],
+    ];
+    for (const [tab, control] of tabs) {
+      await page.getByRole("tab", { name: tab }).click();
+      await expect(page.getByRole("button", { name: control })).toBeVisible();
+      const axe = await analyzeAccessibility(page);
+      expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    }
+    await page.getByRole("tab", { name: "Historique" }).click();
     await expect(
-      page.getByRole("table", { name: "Coûts d'exécution par classe d'actifs" }),
+      page.getByRole("table", { name: "Historique des modifications des paramètres" }),
     ).toBeVisible();
     const axe = await analyzeAccessibility(page);
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
@@ -56,7 +76,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
     await page.getByRole("radio", { name: /Rejeu historique/ }).check();
     await expect(page.getByLabel("Date de départ", { exact: true })).not.toHaveValue("");
     await page.getByLabel("Vitesse du rejeu", { exact: true }).fill("1000");
-    await page.getByRole("button", { name: "Appliquer" }).click();
+    await applyAndConfirm(page);
 
     const clock = page.getByRole("group", { name: "Horloge de séance" });
     await expect(clock.getByText("Rejeu")).toBeVisible({ timeout: MODE_SWITCH_TIMEOUT_MS });
@@ -66,7 +86,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
 
     // Retour au mode Simulé : le badge suit, sans recharger la page
     await page.getByRole("radio", { name: /^Simulé/ }).check();
-    await page.getByRole("button", { name: "Appliquer" }).click();
+    await applyAndConfirm(page);
     await expect(clock.getByText("Simulé", { exact: true })).toBeVisible({
       timeout: MODE_SWITCH_TIMEOUT_MS,
     });
@@ -74,7 +94,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
 
     // Réel différé : cotations du fournisseur, ou repli annoncé s'il ne répond pas (ADR-007 D17)
     await page.getByRole("radio", { name: /Réel différé/ }).check();
-    await page.getByRole("button", { name: "Appliquer" }).click();
+    await applyAndConfirm(page);
     await expect(clock.getByText(/^(Réel différé|Simulé \(repli\))$/)).toBeVisible({
       timeout: MODE_SWITCH_TIMEOUT_MS,
     });
@@ -103,7 +123,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
     await page.goto("/admin/simulation-settings");
 
     await page.getByRole("radio", { name: /^Simulé/ }).check();
-    await page.getByRole("button", { name: "Appliquer" }).click();
+    await applyAndConfirm(page);
     await expect(clock.getByText("Simulé", { exact: true })).toBeVisible({
       timeout: MODE_SWITCH_TIMEOUT_MS,
     });
@@ -112,7 +132,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
     // Le mode d'origine est rétabli : les autres parcours trouvent la plateforme comme avant
     if (wasRealDelayed) {
       await page.getByRole("radio", { name: /Réel différé/ }).check();
-      await page.getByRole("button", { name: "Appliquer" }).click();
+      await applyAndConfirm(page);
       await expect(clock.getByText(/^(Réel différé|Simulé \(repli\))$/)).toBeVisible({
         timeout: MODE_SWITCH_TIMEOUT_MS,
       });
@@ -158,7 +178,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
     test.setTimeout(test.info().timeout + AUDIT_DELIVERY_TIMEOUT_MS);
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, "admin@floorlight.test");
-    await page.goto("/admin/simulation-settings");
+    await page.goto("/admin/simulation-settings?onglet=modeles");
     const table = page.getByRole("table", { name: "Paramètres des modèles de prix : Actions" });
     await expect(page.getByText("Modèle : Merton (avec sauts)")).toBeVisible();
 
@@ -167,6 +187,10 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
       const dialog = page.getByRole("dialog", { name: "Coca-Cola (KO)" });
       await dialog.getByLabel("Volatilité annuelle (%)").fill(value);
       await dialog.getByRole("button", { name: "Appliquer" }).click();
+      await expect(dialog.getByRole("list", { name: "Changements à confirmer" })).toContainText(
+        "Volatilité annuelle",
+      );
+      await dialog.getByRole("button", { name: "Confirmer" }).click();
       await expect(dialog).toBeHidden();
     }
 
@@ -185,15 +209,21 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
     await setVolatility(original);
     await expect(cocaCola).not.toContainText(`${changed},00 %`);
 
-    // Les deux réglages sont dans le journal d'audit chaîné (livrés par market-engine)
-    const auditHeading = page.getByRole("heading", { level: 1, name: "Journal d'audit" });
-    await page.goto("/admin/audit-log");
+    // Les deux réglages sont dans l'historique, lu dans le journal d'audit chaîné (livrés par
+    // market-engine toutes les 2 secondes) ; on ne recharge qu'une page entièrement chargée
+    const history = page.getByRole("table", {
+      name: "Historique des modifications des paramètres",
+    });
+    await page.goto("/admin/simulation-settings?onglet=historique");
     await expect
       .poll(
         async () => {
-          await expect(auditHeading).toBeVisible();
-          await page.getByRole("table").first().waitFor();
-          const count = await page.getByText("Paramètres des modèles modifiés").count();
+          await history.waitFor();
+          const count = await history
+            .getByRole("row")
+            .filter({ hasText: "Modèle de prix : KO" })
+            .filter({ hasText: "Volatilité annuelle" })
+            .count();
           if (count < 2) {
             await page.reload();
           }
@@ -202,6 +232,9 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
         { timeout: AUDIT_DELIVERY_TIMEOUT_MS, intervals: [AUDIT_POLL_INTERVAL_MS] },
       )
       .toBeGreaterThanOrEqual(2);
+    // Seuls les réglages changés : ni le service émetteur ni son horodatage (ajoutés par core-api)
+    await expect(history).not.toContainText("occurredAt");
+    await expect(history).not.toContainText("service :");
 
     expect(consoleProblems).toEqual([]);
   });

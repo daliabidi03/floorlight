@@ -1,6 +1,7 @@
 import type {
   ParameterLimitsResponse,
   ParameterName,
+  ParameterValue,
   SimulationModel,
 } from "@/shared/lib/api/generated/market-engine";
 import { formatNumber, formatRate } from "@/shared/i18n/format";
@@ -14,6 +15,8 @@ type DisplayUnit = "percent" | "points" | "per-year" | "price";
 
 interface ParameterDisplay {
   label: string;
+  /** Ce que le réglage change, en une phrase (ADR-022 D11). */
+  explanation: string;
   unit: DisplayUnit;
   /** Définition et exemple : glossaire central (EXT-08). */
   glossaryCode: GlossaryCode;
@@ -22,51 +25,63 @@ interface ParameterDisplay {
 export const PARAMETER_DISPLAY: Record<ParameterName, ParameterDisplay> = {
   drift: {
     label: "Dérive annuelle",
+    explanation: "Rendement moyen par an que le modèle vise, hors hasard.",
     unit: "percent",
     glossaryCode: "drift",
   },
   volatility: {
     label: "Volatilité annuelle",
+    explanation: "Ampleur des variations au hasard : plus elle est haute, plus le prix bouge.",
     unit: "percent",
     glossaryCode: "volatility",
   },
   jumpIntensity: {
     label: "Fréquence des sauts",
+    explanation: "Nombre moyen de sauts brusques par an, comme une annonce ou un krach.",
     unit: "per-year",
     glossaryCode: "jump-intensity",
   },
   jumpMean: {
     label: "Saut moyen",
+    explanation:
+      "Taille moyenne d'un saut, en logarithme du prix : négative, les sauts sont surtout des chutes.",
     unit: "percent",
     glossaryCode: "jump-mean",
   },
   jumpVolatility: {
     label: "Dispersion des sauts",
+    explanation: "Dispersion de la taille des sauts autour de leur moyenne.",
     unit: "percent",
     glossaryCode: "jump-volatility",
   },
   meanReversion: {
     label: "Vitesse de retour",
+    explanation:
+      "Force qui ramène la valeur vers son équilibre : plus elle est haute, plus le retour est rapide.",
     unit: "per-year",
     glossaryCode: "mean-reversion",
   },
   longTermPrice: {
     label: "Prix d'équilibre",
+    explanation: "Prix vers lequel la matière première revient avec le temps.",
     unit: "price",
     glossaryCode: "long-term-price",
   },
   levelVolatility: {
     label: "Volatilité du niveau",
+    explanation: "Ampleur des déplacements du niveau des taux, c'est-à-dire du taux long.",
     unit: "points",
     glossaryCode: "level-volatility",
   },
   slopeVolatility: {
     label: "Volatilité de la pente",
+    explanation: "Ampleur des changements d'écart entre taux courts et taux longs.",
     unit: "points",
     glossaryCode: "slope-volatility",
   },
   curvatureVolatility: {
     label: "Volatilité de la courbure",
+    explanation: "Ampleur des déformations du milieu de la courbe.",
     unit: "points",
     glossaryCode: "curvature-volatility",
   },
@@ -135,4 +150,11 @@ export function enteredLimits(limit: ParameterLimitsResponse): {
     minimum: toEntered(limit.name, limit.minimum),
     maximum: toEntered(limit.name, limit.maximum),
   };
+}
+
+/** Vrai si un paramètre s'écarte de sa valeur par défaut (« réglé » dans le tableau). */
+export function isAdjusted(parameters: ParameterValue[], defaults: ParameterValue[]): boolean {
+  return parameters.some(
+    ({ name, value }) => defaults.find((item) => item.name === name)?.value !== value,
+  );
 }

@@ -51,6 +51,7 @@ export function InstrumentParametersModal({
     >
       <ParametersForm
         parameters={instrument.parameters}
+        defaults={instrument.defaults}
         limits={limits}
         currency={instrument.currency}
         isPending={save.isPending}

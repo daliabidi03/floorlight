@@ -33,6 +33,7 @@ import type {
   MarketResponse,
   MarketStatusResponse,
   ModelParametersResponse,
+  ParameterValue,
   NewsArticleResponse,
   NewsFeedResponse,
   NewsFeedsResponse,
@@ -619,6 +620,10 @@ export function fakeEngineSettings(
     mode: "SIMULATED",
     availableModes: ["SIMULATED", "HISTORICAL_REPLAY", "REAL_DELAYED"],
     replaySpeed: 60,
+    defaultMode: "REAL_DELAYED",
+    defaultReplaySpeed: 60,
+    minReplaySpeed: 1,
+    maxReplaySpeed: 1000,
     replayStartDate: null,
     replayAvailableFrom: "2007-01-03",
     replayAvailableTo: "2026-10-26",
@@ -658,9 +663,16 @@ export function engineSettingsHandlers(
   };
 }
 
+/** Un instrument ou une courbe tels qu'à leur création : valeurs par défaut = valeurs en vigueur. */
+function atDefaults<Item extends { parameters: ParameterValue[] }>(
+  item: Item,
+): Item & { defaults: ParameterValue[] } {
+  return { ...item, defaults: item.parameters };
+}
+
 export const FAKE_MODEL_PARAMETERS: ModelParametersResponse = {
   instruments: [
-    {
+    atDefaults({
       symbol: "KO",
       name: "Coca-Cola",
       assetClass: "EQUITY",
@@ -675,8 +687,8 @@ export const FAKE_MODEL_PARAMETERS: ModelParametersResponse = {
       ],
       version: 3,
       updatedAt: "2026-10-27T22:00:00Z",
-    },
-    {
+    }),
+    atDefaults({
       symbol: "UST-2028",
       name: "Trésor US 3,75 % 2028",
       assetClass: "BOND",
@@ -685,8 +697,8 @@ export const FAKE_MODEL_PARAMETERS: ModelParametersResponse = {
       parameters: [],
       version: 1,
       updatedAt: "2026-10-27T22:00:00Z",
-    },
-    {
+    }),
+    atDefaults({
       symbol: "CL",
       name: "Pétrole WTI",
       assetClass: "COMMODITY",
@@ -699,10 +711,10 @@ export const FAKE_MODEL_PARAMETERS: ModelParametersResponse = {
       ],
       version: 1,
       updatedAt: "2026-10-27T22:00:00Z",
-    },
+    }),
   ],
   curves: [
-    {
+    atDefaults({
       currency: "USD",
       parameters: [
         { name: "meanReversion", value: 0.5 },
@@ -712,7 +724,7 @@ export const FAKE_MODEL_PARAMETERS: ModelParametersResponse = {
       ],
       version: 1,
       updatedAt: "2026-10-27T22:00:00Z",
-    },
+    }),
   ],
   limits: [
     { name: "drift", minimum: -0.5, maximum: 0.5 },
@@ -767,6 +779,14 @@ function executionClass(
     maxParticipation: "0.05",
     defaultAnnualVolatility: "0.25",
     defaultDailyVolume,
+    defaults: {
+      spreadBps,
+      commissionBps,
+      impactCoefficient: "0.5",
+      maxParticipation: "0.05",
+      defaultAnnualVolatility: "0.25",
+      defaultDailyVolume,
+    },
     version: 1,
     updatedAt: "2026-10-28T09:00:00Z",
   };

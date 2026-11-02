@@ -225,6 +225,8 @@ def test_a_new_equity_gets_its_model_its_history_and_joins_the_price_feed(
     model = api.get("/api/v1/market/model-parameters", headers=admin).json()
     bic = next(item for item in model["instruments"] if item["symbol"] == "BB")
     assert bic["model"] == "MERTON"
+    # Ses paramètres de départ sont aussi ses valeurs par défaut (« Réinitialiser »)
+    assert bic["defaults"] == bic["parameters"]
     with database_engine.connect() as connection:
         days = connection.execute(
             text(

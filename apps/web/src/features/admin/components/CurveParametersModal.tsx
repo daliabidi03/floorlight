@@ -50,6 +50,7 @@ export function CurveParametersModal({
     >
       <ParametersForm
         parameters={curve.parameters}
+        defaults={curve.defaults}
         limits={limits}
         currency={curve.currency}
         isPending={save.isPending}

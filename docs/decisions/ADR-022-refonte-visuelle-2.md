@@ -125,6 +125,35 @@ docs/02 §10 interdisait l'effet verre partout ; l'utilisateur l'autorise sur le
   - « Voir plus de titres » par douze, jusqu'à 100.
 - **Ancres** : `/markets#actualites` et `/markets#economie`, liens de la page d'accueil, mènent à leur section.
 
+## D11 — Écrans d'administration : tableaux par le serveur, panneaux latéraux, paramètres de simulation
+
+Écrans « Utilisateurs et rôles », « Journal d'audit », « Données de marché et actualités » et « Paramètres de simulation » (ADM-01, ADM-02, ADM-06, SEC-07).
+
+- **Tri, filtres et pagination par le serveur** :
+  - Options : (a) tout charger et trier dans le navigateur ; (b) le serveur trie, filtre et pagine.
+  - **Choix : (b).** Le journal grossit sans fin et le catalogue compte 1 082 instruments : (a) ne tient pas, et trierait seulement la page reçue. Tri sur des colonnes connues (une liste fermée par écran, jamais un nom de colonne venu de la requête), valeurs vides en dernier ; 100 comptes, 200 lignes du journal par page au plus.
+  - Recherche globale en direct (250 ms après la dernière touche). Les e-mails étant chiffrés (AES-GCM), un compte se cherche par une partie de son pseudonyme ou par son adresse **complète** ; le journal se cherche par action, pseudonyme de l'acteur, détails, cible ou corrélation.
+- **Filtres avancés repliables** (`FilterPanel`) : fermés, ils ne prennent qu'un bouton qui dit combien sont choisis ; les filtres actifs restent en pastilles retirables, avec « Tout effacer ».
+- **Colonnes choisies** (`ColumnPicker`) : les colonnes qui disent de quelle ligne il s'agit restent toujours affichées.
+- **Détail dans un panneau latéral** (`SidePanel`) plutôt qu'une nouvelle page : la liste reste en place et garde ses filtres. Un compte, une ligne du journal (avec ses deux empreintes), un instrument (avec ses actions).
+- **Vues enregistrées** :
+  - Options : (a) dans le navigateur (`localStorage`) ; (b) en base, par compte (core-api).
+  - **Choix : (b).** Une vue suit l'administrateur d'un poste à l'autre. Table `saved_views` (migration V38) : 20 vues par écran et par compte, un nom de 60 caractères, un état JSON de 4 000 octets au plus, jamais une donnée de la plateforme. Ce sont des données personnelles : effacées avec le compte et citées dans l'export de ses données (SEC-05). Une vue qui ne correspond plus à l'écran est refusée en entier, jamais appliquée à moitié.
+- **Export CSV** :
+  - Options : (a) la page affichée, mise en CSV par le navigateur ; (b) toute la liste filtrée, rédigée par le serveur.
+  - **Choix : (b)**, dans l'ordre de l'écran, 10 000 lignes au plus (l'interface prévient quand la limite est atteinte). Format pour Excel en français : marque d'ordre des octets UTF-8, séparateur « ; », fins de ligne CRLF.
+  - Une cellule qui commence par `=`, `+`, `-`, `@`, une tabulation ou un retour chariot reçoit une apostrophe (injection de formule, CWE-1236), sauf un nombre négatif ; la même règle sert aux exports faits dans le navigateur (`shared/lib/csv.ts`).
+  - Exporter la liste des comptes ou le journal est inscrit au journal d'audit (`USERS_EXPORTED`, `AUDIT_LOG_EXPORTED`).
+- **Paramètres de simulation** :
+  - **Onglets par thème** : « Mode et rejeu », « Modèles de prix », « Courbes des taux », « Exécution », « Historique ». L'onglet ouvert vit dans l'adresse (`?onglet=modeles`) ; le mode actif et la santé des fournisseurs restent au-dessus, visibles depuis chaque onglet.
+  - **Chaque réglage** dit ce qu'il change en une phrase, ses bornes et sa valeur par défaut ; un « Effet » se recalcule à chaque frappe (F-ADM-02 à F-ADM-04 : variation typique d'une séance, demi-vie, séances entre deux sauts, coût d'un ordre type, durée d'une séance rejouée). Un instrument ou une courbe écarté de ses valeurs par défaut est signalé « réglé ».
+  - **Valeur par défaut** :
+    - Options : (a) l'écrire dans l'interface ; (b) la recalculer depuis les fichiers du catalogue ; (c) l'enregistrer en base à la création de l'instrument ou de la courbe.
+    - **Choix : (c)** pour les modèles de prix et les courbes (migration 0032, `default_parameters`, recopiée des valeurs en base : sur une base neuve, exactement celles du catalogue ; un instrument ajouté par l'administrateur reçoit ses valeurs de départ). (a) serait une donnée codée en dur côté interface (règle d'or 15) ; (b) dépendrait de fichiers que seules les migrations lisent. Pour le mode, la vitesse du rejeu et les coûts d'exécution, la valeur par défaut est déjà dans le code (`DEFAULT_MODE`, `DEFAULT_REPLAY_SPEED`, `DEFAULT_PARAMETERS` du modèle d'exécution) ; l'API la renvoie avec les bornes de la vitesse.
+  - **« Réinitialiser »** remet les valeurs par défaut dans le formulaire, sans rien enregistrer : la remise à zéro passe, comme toute modification, par la confirmation et le journal d'audit. Aucune route de plus.
+  - **Confirmation avant enregistrement** : « Appliquer » montre chaque réglage modifié, sa valeur en vigueur et la nouvelle ; seul « Confirmer » envoie. Sans changement, rien n'est envoyé et l'écran le dit.
+  - **Historique des modifications** : les dernières lignes du journal d'audit chaîné pour les trois actions des paramètres (`SIMULATION_SETTINGS_CHANGED`, `SIMULATION_PARAMETERS_CHANGED`, `EXECUTION_PARAMETERS_CHANGED`), rendues dans l'unité de l'écran (« Volatilité annuelle : 19,00 % → 25,00 % »). Pas de seconde table d'historique : le journal fait foi.
+
 ## Conséquences
 
 - Nouvelles routes publiques de market-engine : `/public/overview/summary`, `/public/overview/movers`, `/public/overview/series/{symbol}`, `/public/overview/strategies`, `/public/figures`, `/public/instruments/search`, `/public/news`, `/public/world-inflation`, `/public/economic-calendar`, `/public/macro-indicators` ; listées dans `test_route_protection.py`, ouvertes au gateway par `/api/v1/market/public/**`, limitées en débit par adresse IP comme toute requête sans jeton.

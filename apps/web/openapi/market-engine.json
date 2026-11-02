@@ -12278,6 +12278,14 @@
             "title": "Parameters",
             "description": "Vitesse de retour et volatilités des facteurs de Nelson-Siegel (Vasicek)"
           },
+          "defaults": {
+            "items": {
+              "$ref": "#/components/schemas/ParameterValue"
+            },
+            "type": "array",
+            "title": "Defaults",
+            "description": "Valeurs par défaut de la courbe"
+          },
           "version": {
             "type": "integer",
             "title": "Version"
@@ -12292,6 +12300,7 @@
         "required": [
           "currency",
           "parameters",
+          "defaults",
           "version",
           "updatedAt"
         ],
@@ -12751,6 +12760,25 @@
             "title": "Replayspeed",
             "description": "Vitesse du rejeu : secondes rejouées par seconde"
           },
+          "defaultMode": {
+            "$ref": "#/components/schemas/MarketMode",
+            "description": "Mode par défaut, rétabli par « Réinitialiser »"
+          },
+          "defaultReplaySpeed": {
+            "type": "integer",
+            "title": "Defaultreplayspeed",
+            "description": "Vitesse du rejeu par défaut"
+          },
+          "minReplaySpeed": {
+            "type": "integer",
+            "title": "Minreplayspeed",
+            "description": "Vitesse du rejeu la plus lente permise"
+          },
+          "maxReplaySpeed": {
+            "type": "integer",
+            "title": "Maxreplayspeed",
+            "description": "Vitesse du rejeu la plus rapide permise"
+          },
           "replayStartDate": {
             "anyOf": [
               {
@@ -12814,6 +12842,10 @@
           "mode",
           "availableModes",
           "replaySpeed",
+          "defaultMode",
+          "defaultReplaySpeed",
+          "minReplaySpeed",
+          "maxReplaySpeed",
           "replayStartDate",
           "replayAvailableFrom",
           "replayAvailableTo",
@@ -13160,6 +13192,45 @@
         ],
         "title": "ExecutionModelResponse"
       },
+      "ExecutionParametersDefaults": {
+        "properties": {
+          "spreadBps": {
+            "type": "string",
+            "title": "Spreadbps"
+          },
+          "commissionBps": {
+            "type": "string",
+            "title": "Commissionbps"
+          },
+          "impactCoefficient": {
+            "type": "string",
+            "title": "Impactcoefficient"
+          },
+          "maxParticipation": {
+            "type": "string",
+            "title": "Maxparticipation"
+          },
+          "defaultAnnualVolatility": {
+            "type": "string",
+            "title": "Defaultannualvolatility"
+          },
+          "defaultDailyVolume": {
+            "type": "string",
+            "title": "Defaultdailyvolume"
+          }
+        },
+        "type": "object",
+        "required": [
+          "spreadBps",
+          "commissionBps",
+          "impactCoefficient",
+          "maxParticipation",
+          "defaultAnnualVolatility",
+          "defaultDailyVolume"
+        ],
+        "title": "ExecutionParametersDefaults",
+        "description": "Valeurs du modèle d'exécution, rétablies par « Réinitialiser » (ADR-022 D11)."
+      },
       "ExecutionParametersResponse": {
         "properties": {
           "assetClass": {
@@ -13189,6 +13260,10 @@
             "type": "string",
             "title": "Defaultdailyvolume"
           },
+          "defaults": {
+            "$ref": "#/components/schemas/ExecutionParametersDefaults",
+            "description": "Valeurs par défaut du modèle d'exécution (DEFAULT_PARAMETERS)"
+          },
           "version": {
             "type": "integer",
             "title": "Version"
@@ -13208,6 +13283,7 @@
           "maxParticipation",
           "defaultAnnualVolatility",
           "defaultDailyVolume",
+          "defaults",
           "version",
           "updatedAt"
         ],
@@ -14185,6 +14261,14 @@
             "title": "Parameters",
             "description": "Paramètres réglables du modèle (aucun pour une obligation : sa courbe)"
           },
+          "defaults": {
+            "items": {
+              "$ref": "#/components/schemas/ParameterValue"
+            },
+            "type": "array",
+            "title": "Defaults",
+            "description": "Valeurs par défaut, reçues à la création : « Réinitialiser » les rétablit"
+          },
           "version": {
             "type": "integer",
             "title": "Version",
@@ -14204,6 +14288,7 @@
           "currency",
           "model",
           "parameters",
+          "defaults",
           "version",
           "updatedAt"
         ],

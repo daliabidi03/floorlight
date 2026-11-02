@@ -53,6 +53,8 @@ class InstrumentParameters:
     currency: str
     model: SimulationModel
     values: Mapping[ParameterName, float]
+    # Valeurs reçues à la création, rétablies par « Réinitialiser » (ADR-022 D11)
+    defaults: Mapping[ParameterName, float]
     version: int
     updated_at: datetime
 
@@ -61,6 +63,7 @@ class InstrumentParameters:
 class CurveParameters:
     currency: str
     values: Mapping[ParameterName, float]
+    defaults: Mapping[ParameterName, float]
     version: int
     updated_at: datetime
 
@@ -180,7 +183,7 @@ class ModelParametersService:
         query = text(
             """
             SELECT i.symbol, i.name, i.asset_class, i.currency, p.model, p.parameters,
-                   p.version, p.updated_at
+                   p.default_parameters, p.version, p.updated_at
             FROM simulation_parameters p JOIN instruments i USING (symbol)
             WHERE i.is_active
             ORDER BY i.display_order
@@ -192,6 +195,7 @@ class ModelParametersService:
         for row in rows:
             model = SimulationModel(row["model"])
             stored = row["parameters"]
+            defaults = row["default_parameters"]
             instruments.append(
                 InstrumentParameters(
                     symbol=row["symbol"],
@@ -201,6 +205,9 @@ class ModelParametersService:
                     model=model,
                     values={
                         name: float(stored[name.value]) for name in INSTRUMENT_PARAMETERS[model]
+                    },
+                    defaults={
+                        name: float(defaults[name.value]) for name in INSTRUMENT_PARAMETERS[model]
                     },
                     version=row["version"],
                     updated_at=row["updated_at"],
@@ -214,7 +221,7 @@ class ModelParametersService:
         query = text(
             """
             SELECT currency, mean_reversion, level_volatility, slope_volatility,
-                   curvature_volatility, version, updated_at
+                   curvature_volatility, default_parameters, version, updated_at
             FROM curve_parameters ORDER BY currency
             """
         )
@@ -224,6 +231,9 @@ class ModelParametersService:
             CurveParameters(
                 currency=row["currency"],
                 values={name: float(row[column]) for name, column in CURVE_COLUMNS.items()},
+                defaults={
+                    name: float(row["default_parameters"][name.value]) for name in CURVE_COLUMNS
+                },
                 version=row["version"],
                 updated_at=row["updated_at"],
             )

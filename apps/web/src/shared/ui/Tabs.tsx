@@ -12,15 +12,23 @@ interface TabsProps {
   label: string;
   items: TabItem[];
   defaultValue?: string;
+  /** Onglet ouvert, quand l'écran le garde lui-même (dans l'adresse, par exemple). */
+  value?: string;
+  onValueChange?: (value: string) => void;
 }
 
 /**
  * Onglets accessibles au clavier (flèches gauche / droite) grâce à Radix. Sur un écran étroit, la
  * rangée d'onglets défile horizontalement dans sa propre zone : la page ne s'élargit jamais.
  */
-export function Tabs({ label, items, defaultValue }: TabsProps) {
+export function Tabs({ label, items, defaultValue, value, onValueChange }: TabsProps) {
   return (
-    <RadixTabs.Root defaultValue={defaultValue ?? items[0]?.value} className="min-w-0">
+    <RadixTabs.Root
+      defaultValue={defaultValue ?? items[0]?.value}
+      {...(value === undefined ? {} : { value })}
+      {...(onValueChange === undefined ? {} : { onValueChange })}
+      className="min-w-0"
+    >
       <RadixTabs.List
         aria-label={label}
         className="flex gap-1 overflow-x-auto border-b border-border"

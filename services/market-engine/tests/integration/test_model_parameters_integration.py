@@ -123,10 +123,19 @@ def test_every_instrument_lists_the_parameters_of_its_model(
         "jumpMean": -0.04,
         "jumpVolatility": 0.06,
     }
+    # Valeurs par défaut : celles du catalogue, rétablies par « Réinitialiser » (ADR-022 D11)
+    assert coca_cola["defaults"] == coca_cola["parameters"]
     assert values(instrument(body, "CL")).keys() == {"meanReversion", "longTermPrice", "volatility"}
     assert values(instrument(body, "EURUSD")).keys() == {"drift", "volatility"}
     assert instrument(body, "UST-2028")["parameters"] == []
     assert [curve["currency"] for curve in body["curves"]] == ["EUR", "TND", "USD"]
+    usd = body["curves"][2]
+    assert {item["name"]: item["value"] for item in usd["defaults"]} == {
+        "meanReversion": 0.5,
+        "levelVolatility": 0.008,
+        "slopeVolatility": 0.01,
+        "curvatureVolatility": 0.015,
+    }
     limits = {limit["name"]: limit for limit in body["limits"]}
     assert (limits["volatility"]["minimum"], limits["volatility"]["maximum"]) == (0.01, 2.0)
 
@@ -145,6 +154,10 @@ def test_a_new_volatility_is_saved_audited_and_rebuilds_the_feed_but_not_the_rep
     assert response.status_code == 200
     assert values(response.json())["volatility"] == 0.25
     assert response.json()["version"] == coca_cola["version"] + 1
+    # La valeur par défaut ne bouge pas : « Réinitialiser » rendra 19 %
+    assert {item["name"]: item["value"] for item in response.json()["defaults"]}[
+        "volatility"
+    ] == 0.19
     after = repository.versions()
     # Le fil se reconstruit (paramètres) ; un rejeu en cours garde sa position (réglages)
     assert (after.settings, after.parameters) == (before.settings, before.parameters + 1)

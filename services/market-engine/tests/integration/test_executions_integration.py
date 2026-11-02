@@ -177,6 +177,16 @@ class TestParameters:
         assert equity["commissionBps"] == "10"
         assert equity["maxParticipation"] == "0.05"
         assert equity["defaultDailyVolume"] == "1000000"
+        # Les valeurs par défaut du modèle d'exécution, rétablies par « Réinitialiser »
+        assert equity["defaults"] == {
+            "spreadBps": "5",
+            "commissionBps": "10",
+            "impactCoefficient": "0.5",
+            "maxParticipation": "0.05",
+            "defaultAnnualVolatility": "0.25",
+            "defaultDailyVolume": "1000000",
+        }
+        assert body["assetClasses"][3]["defaults"]["spreadBps"] == "2"
 
     def test_a_change_is_versioned_audited_and_used_by_the_next_execution(
         self, engine_api: TestClient, admin: dict[str, str], database_engine: Engine

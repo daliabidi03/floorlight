@@ -47,14 +47,19 @@ const INTERFACE_PREVIEW = {
 };
 
 function executionClass(assetClass: string, spreadBps: string, commissionBps: string) {
-  return {
-    assetClass,
+  const values = {
     spreadBps,
     commissionBps,
     impactCoefficient: "0.5",
     maxParticipation: "0.05",
     defaultAnnualVolatility: "0.25",
     defaultDailyVolume: "1000000",
+  };
+  return {
+    assetClass,
+    ...values,
+    // Valeurs par défaut du modèle d'exécution (ADR-022 D11) : ici, celles en vigueur
+    defaults: values,
     version: 1,
     updatedAt: "2026-10-28T09:00:00Z",
   };
