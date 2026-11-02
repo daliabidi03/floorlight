@@ -234,6 +234,12 @@ tasks:
       # Le fil relit les corrélations estimées au démarrage
       - docker compose restart market-feed
 
+  rapport:
+    desc: Exporter le rapport technique (PDF) et la présentation (PDF, PPTX) de docs/rapport (environ 10 min)
+    cmds:
+      # Outils gratuits lancés par npx, versions figées dans le script (ADR-001)
+      - node docs/rapport/exporter.mjs
+
   # --- Développement ----------------------------------------------------------------------
   dev:web:
     desc: Interface en mode développement (http://localhost:5174, relayée vers le gateway)

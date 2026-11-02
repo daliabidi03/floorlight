@@ -1,0 +1,23 @@
+erDiagram
+  markets ||--o{ instruments : "cote"
+  instruments ||--o{ candles : "bougies (partitionnées)"
+  instruments ||--o{ simulation_parameters : "modèle de prix"
+  instruments ||--o{ company_fundamentals : "comptes publiés"
+  instruments ||--o{ period_statistics : "mesures par période"
+  index_lists ||--o{ index_members : "composition"
+  data_sources ||--o{ candles : "source"
+  data_sources ||--o{ news_feeds : "éditeur"
+  news_feeds ||--o{ news_articles : "titres"
+  data_sources ||--o{ official_curves : "courbes officielles"
+  data_sources ||--o{ macro_indicators : "indicateurs"
+  jobs ||--o| backtests : "calcul"
+  engine_settings {
+    int id
+    text mode
+    int replay_speed
+  }
+  audit_outbox {
+    uuid event_id
+    text action
+    timestamptz delivered_at
+  }

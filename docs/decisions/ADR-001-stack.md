@@ -41,6 +41,7 @@ Validé le 26/10/2026 : `CLAUDE.md` §4 et les prérequis de `PROMPTS.md` ont é
 | Task | **3.54.0** | — | `Taskfile.yml` multiplateforme |
 | Docker / Compose | 29.x / v5.x (installés) | — | |
 | mkcert | **1.4.4** (ajouté le 28/10/2026) | — | certificat HTTPS de `localhost` reconnu par le système (`task cert`, ADR-005 §3) ; inutile en CI |
+| Export du rapport (ajouté le 02/11/2026) | **@mermaid-js/mermaid-cli 11.12.0** · **marked 15.0.12** · **@marp-team/marp-cli 4.5.1** | — | `task rapport` (`docs/rapport/exporter.mjs`) : diagrammes Mermaid en SVG, rapport en PDF, présentation en PDF et PPTX ; lancés à la demande par `npx`, versions figées dans le script, **pas des dépendances du projet** ; le navigateur est le Chromium déjà installé par Playwright ; tous sous licence MIT |
 
 ### Backend Java (`core-api`, `gateway`)
 

@@ -1,0 +1,12 @@
+sequenceDiagram
+  autonumber
+  participant F as market-feed
+  participant R as Redis
+  participant C as core-api
+  participant N as Navigateur (STOMP)
+  F->>F: nouveau prix (modèle, rejeu ou cotation différée)
+  F->>R: PUBLISH market.ticks.KO + SET quote:latest:KO
+  R-->>C: message (abonnement RedisMarketSubscription)
+  C->>C: cache des cotations, ordres en attente (limite, stop, protections)
+  C-->>N: /topic/quotes/KO (WebSocket, JWT vérifié au CONNECT)
+  C-->>N: /user/queue/orders si un ordre de ce client est exécuté

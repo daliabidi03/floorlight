@@ -1,0 +1,15 @@
+sequenceDiagram
+  autonumber
+  participant N as Navigateur
+  participant C as core-api
+  participant P as PostgreSQL
+  N->>C: POST /api/v1/auth/login (e-mail, mot de passe)
+  C->>P: compte par empreinte HMAC de l'e-mail, Argon2id
+  C-->>N: jeton d'accès JWT ES256 (15 min, en mémoire)<br/>+ cookie floorlight_refresh (HttpOnly, Secure, SameSite=Strict, 7 j)
+  Note over N: Les appels d'API portent le jeton d'accès
+  N->>C: POST /api/v1/auth/refresh (cookie)
+  C->>P: jeton présenté révoqué, successeur créé (même famille)
+  C-->>N: nouveau JWT + nouveau cookie (rotation)
+  N->>C: un ancien jeton déjà remplacé revient (hors délai de grâce de 10 s)
+  C->>P: toute la famille révoquée, audit REFRESH_TOKEN_REUSED
+  C-->>N: 401 : reconnexion exigée

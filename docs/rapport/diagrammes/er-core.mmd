@@ -1,0 +1,24 @@
+erDiagram
+  users ||--o{ user_roles : "a"
+  roles ||--o{ user_roles : "donné par"
+  roles ||--o{ role_permissions : "porte"
+  permissions ||--o{ role_permissions : "dans"
+  users ||--o{ refresh_tokens : "sessions"
+  users ||--o| user_preferences : "préférences"
+  users ||--o{ saved_views : "vues"
+  users ||--o{ portfolios : "possède"
+  portfolios ||--o{ portfolio_transactions : "liquidités (ajout seul)"
+  portfolios ||--o{ positions : "contient"
+  portfolios ||--o{ orders : "reçoit"
+  orders ||--o{ executions : "exécutions (ajout seul)"
+  portfolios ||--o{ protections : "stop-loss, take-profit"
+  portfolios ||--o{ risk_limits : "limites"
+  portfolios ||--o{ risk_snapshots : "risque avant, après"
+  portfolios ||--o{ risk_alerts : "alertes"
+  audit_logs {
+    bigint id
+    timestamptz occurred_at
+    text action
+    char64 previous_hash
+    char64 hash
+  }

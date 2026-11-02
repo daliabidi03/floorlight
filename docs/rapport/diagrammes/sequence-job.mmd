@@ -1,0 +1,18 @@
+sequenceDiagram
+  autonumber
+  participant N as Navigateur
+  participant M as market-engine (API)
+  participant P as PostgreSQL (market.jobs)
+  participant J as market-jobs (worker)
+  participant R as Redis
+  N->>M: POST /api/v1/market/backtests
+  M->>P: INSERT job QUEUED
+  M-->>N: 202 Accepted + jobId
+  J->>P: prend le job : FOR UPDATE SKIP LOCKED → RUNNING
+  loop pendant le calcul
+    J->>P: progression + battement de cœur
+    J->>R: PUBLISH jobs.events
+    N->>M: GET /api/v1/market/jobs/{jobId} (ou WebSocket)
+  end
+  J->>P: résultat enregistré, job SUCCEEDED
+  N->>M: GET le backtest : courbes et mesures (« Mes analyses »)

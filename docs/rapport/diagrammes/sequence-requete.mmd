@@ -1,0 +1,18 @@
+sequenceDiagram
+  autonumber
+  participant N as Navigateur
+  participant W as web (Nginx)
+  participant G as gateway
+  participant C as core-api
+  participant M as market-engine
+  participant P as PostgreSQL
+  N->>W: GET /api/v1/portfolios (Authorization: Bearer JWT)
+  W->>G: relais HTTPS → HTTP interne
+  G->>G: vérifie le JWT (ES256, clé JWKS de core-api), quota Redis, correlation-id
+  G->>C: GET /api/v1/portfolios + X-Correlation-Id
+  C->>C: @PreAuthorize("portfolio:manage"), propriétaire = sub du jeton
+  C->>P: SELECT … (schéma core)
+  P-->>C: lignes
+  C-->>G: 200 JSON
+  G-->>N: 200 JSON (+ X-Correlation-Id)
+  Note over N,M: Une route /api/v1/market/** suit le même chemin jusqu'à market-engine,<br/>qui vérifie lui-même le jeton (floorlight_auth) et lit le schéma market.

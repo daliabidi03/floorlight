@@ -1,0 +1,16 @@
+flowchart TB
+  visiteur["Visiteur<br/>(sans compte)"]
+  client["Client — rôle TRADER<br/>(inscrit lui-même)"]
+  collab["Collaborateurs<br/>ADMIN · INSTRUCTOR · ANALYST<br/>(invités)"]
+  floorlight["Floorlight<br/>simulateur pédagogique<br/>de salle de marché"]
+  prix["Cotations différées<br/>Yahoo Finance · BCT"]
+  officiel["Données officielles<br/>Trésor US · BCE · Bundesbank<br/>Fed NY · INS · Banque mondiale · EIA · SEC"]
+  rss["Actualités RSS<br/>banques centrales · BBC · FT<br/>BRI · AllAfrica · African Manager"]
+  mail["Serveur d'e-mails<br/>(Mailpit en développement)"]
+  visiteur -->|"consulte l'accueil,<br/>la démonstration publique"| floorlight
+  client -->|"apprend, passe des ordres<br/>d'argent virtuel, teste des stratégies"| floorlight
+  collab -->|"administre, forme, analyse"| floorlight
+  floorlight -->|"HTTPS, différé"| prix
+  floorlight -->|"HTTPS, chaque heure ou chaque jour"| officiel
+  floorlight -->|"RSS, toutes les 15 min"| rss
+  floorlight -->|"SMTP : vérification,<br/>réinitialisation, invitation"| mail

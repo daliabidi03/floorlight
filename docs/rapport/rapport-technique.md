@@ -1,0 +1,541 @@
+# Floorlight — Rapport technique
+
+**Simulateur pédagogique de salle de marché** · Projet Intégré ESPRIT, option Fintech, 2026-2027 · projet individuel de Mouhamed Ali ABIDI · état au 02/11/2026 (fin de la Phase 5, refonte visuelle 2 en cours).
+
+> Lire ce rapport : chaque affirmation renvoie au fichier du dépôt qui la prouve (liens relatifs, ouvrables dans le dépôt). Les captures ont été prises le 02/11/2026 sur la plateforme démarrée ([`apps/web/e2e/report-captures.spec.ts`](../../apps/web/e2e/report-captures.spec.ts)). Les diagrammes sont écrits en Mermaid ([`diagrammes/`](diagrammes/)) et rendus en SVG.
+
+## Sommaire
+
+1. [Le projet en une page](#1-le-projet-en-une-page)
+2. [Le cahier des charges et sa couverture](#2-le-cahier-des-charges-et-sa-couverture)
+3. [Les utilisateurs et leurs rôles](#3-les-utilisateurs-et-leurs-rôles)
+4. [Comment le site fonctionne : le parcours d'un client](#4-comment-le-site-fonctionne--le-parcours-dun-client)
+5. [Architecture](#5-architecture)
+6. [Circulation des requêtes](#6-circulation-des-requêtes)
+7. [Les données et les API externes](#7-les-données-et-les-api-externes)
+8. [La base de données](#8-la-base-de-données)
+9. [Les modèles financiers et les formules](#9-les-modèles-financiers-et-les-formules)
+10. [Sécurité](#10-sécurité)
+11. [Design et ergonomie](#11-design-et-ergonomie)
+12. [Technologies](#12-technologies)
+13. [Qualité](#13-qualité)
+14. [Où trouver quoi](#14-où-trouver-quoi)
+15. [Installer et lancer en 5 commandes](#15-installer-et-lancer-en-5-commandes)
+16. [Scénario de démonstration de 10 minutes](#16-scénario-de-démonstration-de-10-minutes)
+17. [Les 30 questions probables des professeurs](#17-les-30-questions-probables-des-professeurs)
+18. [Limites honnêtes et suite prévue](#18-limites-honnêtes-et-suite-prévue)
+19. [Glossaire et liste des ADR](#19-glossaire-et-liste-des-adr)
+
+---
+
+## 1. Le projet en une page
+
+**Le sujet.** Les professeurs demandent une plateforme web qui reproduit une salle de marché pour apprendre : trading virtuel sur plusieurs classes d'actifs, gestion du risque, formation, intelligence artificielle (prédiction, agent de trading, sentiment), stress testing des banques conventionnelles et islamiques, IA explicable et actuariat, avec sécurité et administration ([sujet original](../00-cahier-des-charges-original.pdf), [cahier des charges détaillé](../01-cahier-des-charges.md)).
+
+**Floorlight** (« la lumière du *trading floor* ») est cette plateforme. Un client s'inscrit, reçoit de l'argent virtuel, suit les marchés en direct, passe des ordres dont le coût et le risque sont affichés **avant** l'envoi, suit son portefeuille, et teste des stratégies sur l'historique. Les collaborateurs (administrateur, formateur, analyste) gèrent les comptes, les données et les paramètres de simulation. Tout est en français, en thème sombre ou clair.
+
+**Ses principes**, écrits dans [`CLAUDE.md`](../../CLAUDE.md) et tenus depuis le premier jour :
+- **données honnêtes** : chaque prix dit s'il est réel différé, calculé, rejoué ou simulé ; chaque source est citée avec sa licence ;
+- **exactitude financière** : montants en décimal exact (jamais en virgule flottante), 69 formules documentées et testées ;
+- **rien sans preuve** : une fonctionnalité n'est terminée que si ses tests passent et si son parcours réel passe sur la plateforme démarrée.
+
+**Chiffres clés réels** (relevés le 02/11/2026) :
+
+| Mesure | Valeur | Preuve |
+|---|---|---|
+| Instruments au catalogue | **1 082** : 956 actions, 31 obligations, 25 matières premières, 44 paires de devises, 26 indices (1 056 négociables) | `GET /api/v1/market/public/figures` · [`catalogue_facts.py`](../../services/market-engine/tests/integration/catalogue_facts.py) |
+| Places de cotation | **30** (dont la Bourse de Tunis) | même route · [`ADR-016`](../decisions/ADR-016-catalogue-de-500-instruments.md) |
+| Sources de données citées | **41** codes de source, dont **20** officielles | [`data_sources`](../../services/market-engine/alembic/versions/) · `GET /api/v1/market/public/sources` |
+| Exigences du cahier des charges | **160**, dont **48** faites, **9** partielles, **100** à venir, **3** reportées | [`matrice-tracabilite.md`](../matrice-tracabilite.md) |
+| Tests automatisés | **2 654** (détail au §13) | §13 |
+| Formules documentées | **69** fiches | [`formules.md`](../formules.md) |
+| Décisions d'architecture (ADR) | **22** | [`docs/decisions/`](../decisions/) |
+| Historique | 177 commits depuis le 26/10/2026 | `git log` |
+
+![Page d'accueil publique, thème sombre](captures/01-accueil.jpg)
+
+---
+
+## 2. Le cahier des charges et sa couverture
+
+Le sujet a été réécrit en **160 exigences** numérotées, chacune avec un critère d'acceptation ([`docs/01-cahier-des-charges.md`](../01-cahier-des-charges.md)). La [matrice de traçabilité](../matrice-tracabilite.md) relie chaque exigence à son module, son écran, son API, ses tests et son statut.
+
+| Section du cahier des charges | Faites ✅ | Partielles 🟨 | À venir ⬜ | Reportées ⏸ | Phase prévue |
+|---|---:|---:|---:|---:|---|
+| 0. Contexte (CTX) | 2 | 0 | 4 | 0 | P6–P12 |
+| 1. Objectifs (OBJ) | 5 | 0 | 5 | 0 | P6–P9 |
+| 2. Interface utilisateur (UI) | 7 | 2 | 0 | 0 | refonte 2 en cours |
+| 3.1 Opérations de trading (TRD) | 5 | 0 | 0 | 0 | ✔ P4 |
+| 3.2 Gestion du risque (RSK) | 4 | 0 | 0 | 0 | ✔ P4 |
+| 3.3 Analyse financière (ANA) | 5 | 0 | 0 | 0 | ✔ P3–P5 |
+| 4. Formation (FOR) | 0 | 0 | 9 | 0 | P6 |
+| 5. Intelligence artificielle (IA, IA-PRD, IA-AGT, IA-SNT) | 0 | 0 | 12 | 0 | P7 |
+| 6. Stress testing bancaire (ST-*) | 0 | 0 | 29 | 0 | P8 |
+| 7. IA explicable (XAI-*) | 0 | 0 | 16 | 0 | P7–P8 |
+| 8. Actuariat (ACT) | 0 | 0 | 5 | 0 | P9 |
+| 9. Sécurité (SEC) | 7 | 1 | 0 | 0 | ✔ P2 |
+| 10. Administration (ADM) | 5 | 1 | 6 | 0 | P10 |
+| 11. Benchmark (REF) | 1 | 0 | 0 | 0 | ✔ P0 |
+| 12. Fonctionnalités originales (EXT) | 3 | 0 | 13 | 0 | P11 |
+| 13. Exigences non fonctionnelles (NFR) | 4 | 5 | 1 | 3 | continu ; 3 attendent la mise en ligne |
+| **Total** | **48** | **9** | **100** | **3** | |
+
+**Ce qui reste** : les Phases 6 (Académie et Arène), 7 (IA des marchés et XAI), 8 (stress testing bancaire et XAI), 9 (actuariat), 10 (supervision), 11 (fonctionnalités originales) et 12 (qualité finale), dans l'ordre de [`PROMPTS.md`](../../PROMPTS.md) et du [planning](../planning.md). La mise en ligne (Phase 2B) attend : coût 0 € imposé ([ADR-006](../decisions/ADR-006-mise-en-ligne.md)).
+
+---
+
+## 3. Les utilisateurs et leurs rôles
+
+Il y a **deux types de compte** ([`AccountType.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/domain/AccountType.java)) :
+- **client** : il s'inscrit lui-même, confirme son e-mail, reçoit le rôle TRADER ;
+- **collaborateur** : il est invité par un administrateur et choisit son mot de passe depuis le lien reçu.
+
+Les rôles ADMIN et INSTRUCTOR sont **réservés aux collaborateurs** ([`Role.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/domain/Role.java)). Les droits sont des **permissions fines** (25 au total), données aux rôles dans la base ([`V3__identite.sql`](../../services/core-api/src/main/resources/db/migration/V3__identite.sql)) et vérifiées par le serveur à chaque appel ; l'interface ne fait que masquer.
+
+| Fonctionnalité (écran) | Permission | Visiteur | TRADER | ANALYST | INSTRUCTOR | ADMIN |
+|---|---|:-:|:-:|:-:|:-:|:-:|
+| Accueil, Découvrir, À propos, connexion, inscription | publique | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Tableau de bord (`/dashboard`), profil, 2FA, export et suppression de ses données | connecté | – | ✓ | ✓ | ✓ | ✓ |
+| Marchés et fiches d'actif (`/markets`) | `market:read` | – | ✓ | ✓ | ✓ | ✓ |
+| Passer un ordre (`/trade`) | `order:place` | – | ✓ | – | – | ✓ |
+| Portefeuilles, historique (`/portfolios`, `/transactions`) | `portfolio:manage` | – | ✓ | – | – | ✓ |
+| Stratégies et backtests (`/strategies`) | `strategy:run` | – | ✓ | ✓ | – | ✓ |
+| Agent IA · Académie · Arène *(à venir)* | `ai:use` · `academy:learn` · `arena:compete` | – | ✓ | ✓ | –/✓/✓ | ✓ |
+| Stress testing · Actuariat *(à venir)* | `stress_test:run` · `actuarial:use` | – | – | ✓ | – | ✓ |
+| Contenus pédagogiques, scénarios *(à venir)* | `learning_content:manage`, `market_scenario:manage` | – | – | – | ✓ | ✓ |
+| Utilisateurs et rôles · Journal d'audit · Données de marché · Paramètres de simulation · Statistiques · Supervision | `user:*` · `audit:*` · `market_data:manage` · `simulation_settings:manage` · `statistics:read` · `supervision:read` | – | – | – | – | ✓ |
+
+Sources : [`navigation.ts`](../../apps/web/src/app/navigation.ts) (écrans et permissions), [`routes.tsx`](../../apps/web/src/app/routes.tsx), [`RequirePermission.tsx`](../../apps/web/src/features/auth/components/RequirePermission.tsx) ; côté serveur, `@PreAuthorize` dans chaque contrôleur ([exemple](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/api/AdminUserController.java)) et `require_permission` en Python ([`dependencies.py`](../../libs/auth/src/floorlight_auth/dependencies.py)).
+
+**Le visiteur** voit l'accueil vivant, mais jamais un cours d'un fournisseur tiers (Yahoo, BCT) : leurs conditions l'interdisent ; il voit à la place « Réservé aux inscrits » ([ADR-022 D1](../decisions/ADR-022-refonte-visuelle-2.md), [`market_overview.py`](../../services/market-engine/app/domain/market_overview.py)).
+
+**Comptes de démonstration** (créés par `task seed`, mot de passe lu dans la variable `DEMO_ACCOUNTS_PASSWORD` du fichier `.env`, jamais écrit dans le code) : `admin@floorlight.test` (ADMIN), `instructeur@floorlight.test` (INSTRUCTOR), `analyste@floorlight.test` (ANALYST), `trader@floorlight.test` (TRADER) ([`DemoAccountsService.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/application/DemoAccountsService.java)). `task seed:demo` ajoute 200 clients de démonstration avec six mois d'historique rejoué, étiquetés « Démonstration » ([ADR-017](../decisions/ADR-017-clients-de-demonstration.md)).
+
+---
+
+## 4. Comment le site fonctionne : le parcours d'un client
+
+| Étape | Ce qui se passe | Écran |
+|---|---|---|
+| 1. Découvrir | La page d'accueil montre les marchés en direct, les stratégies, l'économie et les actualités, avec leurs sources. | `https://localhost:5443/` |
+| 2. S'inscrire | Pseudonyme, e-mail, mot de passe (12 caractères au moins) ; un e-mail de confirmation est envoyé ([`RegistrationService.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/application/RegistrationService.java)). | `/register` |
+| 3. Se connecter | Après confirmation ; 2FA si activée. | `/login` |
+| 4. Ouvrir un portefeuille | Argent virtuel dans une devise de référence (USD, EUR, TND…). | `/portfolios` |
+| 5. Suivre les marchés | Catalogue de 1 082 instruments, filtres, fiche de chaque actif (graphique, indicateurs, fondamentaux, actualités). | `/markets`, `/markets/KO` |
+| 6. Passer un ordre | Au marché, limite, stop, stop-limite ; coût estimé (fourchette, glissement, frais, change) et **feu de risque** affichés avant l'envoi ; protections facultatives. | `/trade?symbol=KO` |
+| 7. Suivre son portefeuille | Positions en direct, P&L réalisé et latent, risque (VaR, ES, diversification), alertes. | `/portfolios/{id}` |
+| 8. Tester une stratégie | Quatre stratégies comparées sur l'historique, avec le même modèle d'exécution que les vrais ordres. | `/strategies`, `/my-analyses` |
+
+![Inscription](captures/03-inscription.jpg)
+
+![Tableau de bord d'un client](captures/05-tableau-de-bord.jpg)
+
+![Marchés : barre de filtres, comptes par option, recherche classée](captures/06-marches.jpg)
+
+![Ticket d'ordre : coût et risque avant l'envoi](captures/07-trader-ticket.jpg)
+
+![Portefeuille : positions et risque](captures/08-portefeuille.jpg)
+
+![Stratégies : backtest de quatre stratégies](captures/10-strategies.jpg)
+
+---
+
+## 5. Architecture
+
+**Niveau 1 (contexte)** : qui utilise Floorlight, et à quoi Floorlight se connecte.
+
+![Diagramme C4 niveau 1](diagrammes/c4-niveau-1.svg)
+
+**Niveau 2 (conteneurs)** : les services et leurs liens.
+
+![Diagramme C4 niveau 2](diagrammes/c4-niveau-2.svg)
+
+| Service | Rôle | Code |
+|---|---|---|
+| `web` | Nginx : HTTPS, en-têtes de sécurité, fichiers de l'interface React | [`apps/web`](../../apps/web/) |
+| `gateway` | Seule porte d'entrée : vérifie le JWT, limite le débit, CORS, correlation-id ; `/internal/**` n'est jamais exposé | [`services/gateway`](../../services/gateway/) |
+| `core-api` | Identité, rôles, ordres et exécution, portefeuilles, risque, administration, audit, WebSocket | [`services/core-api`](../../services/core-api/) |
+| `market-engine` | Catalogue, bougies, indicateurs, modèle d'exécution unique, backtests, actualités, données officielles | [`services/market-engine`](../../services/market-engine/) |
+| `market-feed`, `news-feed`, `official-data`, `market-jobs` | Processus de fond de market-engine (même image, autre commande) : fil des prix, collecte RSS, données officielles, calculs longs | [`app/workers/`](../../services/market-engine/app/workers/) |
+| `ai-service`, `risk-lab` | Squelettes prêts (santé, accès) ; construits en Phases 7 à 9 | [`services/ai-service`](../../services/ai-service/), [`services/risk-lab`](../../services/risk-lab/) |
+
+**Pourquoi ce découpage** ([ADR-002](../decisions/ADR-002-architecture.md)) :
+- **Java pour l'argent et les droits** : transactions fortes, verrous, Spring Security ; les modules internes (`identity`, `trading`, `portfolio`, `risk`…) ont des frontières vérifiées par Spring Modulith et ArchUnit ([`ModularityTests.java`](../../services/core-api/src/test/java/tn/esprit/floorlight/ModularityTests.java)).
+- **Python pour le calcul et l'IA** : NumPy, pandas, scikit-learn, PyTorch, SHAP n'ont pas d'équivalent aussi mûr en Java.
+- **Un modèle d'exécution écrit une seule fois** ([`libs/execution-model`](../../libs/execution-model/)) : le trading manuel, le backtesting et le futur agent IA paient exactement les mêmes frais et le même glissement ([ADR-002 D7](../decisions/ADR-002-architecture.md)).
+- **Un schéma PostgreSQL par service**, sans jointure entre schémas : chaque service possède ses données.
+
+---
+
+## 6. Circulation des requêtes
+
+### 6.1 Une requête ordinaire
+
+![Séquence d'une requête](diagrammes/sequence-requete.svg)
+
+Le navigateur ne parle qu'au gateway ([`application.yml` du gateway](../../services/gateway/src/main/resources/application.yml)). Le gateway route `/api/v1/market/**` vers market-engine, `/api/v1/ai/**` vers ai-service, `/api/v1/risk-lab/**` vers risk-lab, et le reste vers core-api. Chaque service revérifie le jeton et la permission : le gateway n'est pas la seule barrière.
+
+### 6.2 Authentification JWT et rafraîchissement
+
+![Séquence JWT](diagrammes/sequence-jwt.svg)
+
+Le jeton d'accès vit 15 minutes, **en mémoire seulement** ([`session-store.ts`](../../apps/web/src/shared/lib/session-store.ts)) ; le jeton de rafraîchissement est dans un cookie `HttpOnly, Secure, SameSite=Strict` limité à `/api/v1/auth` ([`RefreshCookie.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/api/RefreshCookie.java)). Chaque rafraîchissement remplace le jeton ; un jeton volé et rejoué révoque toute la famille ([`AuthenticationService.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/application/AuthenticationService.java)).
+
+### 6.3 Le temps réel
+
+![Séquence du temps réel](diagrammes/sequence-temps-reel.svg)
+
+Le processus `market-feed` publie chaque prix sur Redis (`market.ticks.<SYMBOLE>`, [`redis_quote_publisher.py`](../../services/market-engine/app/services/redis_quote_publisher.py)). core-api s'y abonne ([`RedisMarketSubscription.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/market/infrastructure/RedisMarketSubscription.java)), déclenche les ordres en attente, puis pousse le prix au navigateur par WebSocket STOMP (`/topic/quotes/<SYMBOLE>`, [`StompQuoteBroadcast.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/market/infrastructure/StompQuoteBroadcast.java)) ; le jeton est vérifié à la connexion STOMP ([`StompAuthorizationInterceptor.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/shared/infrastructure/websocket/StompAuthorizationInterceptor.java)).
+
+### 6.4 Les calculs longs (jobs)
+
+![Séquence d'un job](diagrammes/sequence-job.svg)
+
+Un backtest ne bloque jamais une requête : `POST` crée un job et répond `202 Accepted` ; un processus séparé le prend avec `FOR UPDATE SKIP LOCKED`, de sorte que deux processus ne prennent jamais le même ([`repository.py`](../../libs/jobs/src/floorlight_jobs/repository.py), [`job_worker.py`](../../services/market-engine/app/workers/job_worker.py)). Pas de Celery : une table et une boucle suffisent ([ADR-002 D8](../decisions/ADR-002-architecture.md)).
+
+### 6.5 Les événements internes
+
+Dans core-api, les modules se préviennent par **événements** plutôt que par appels directs :
+- **l'audit** (`AuditableAction`) est écrit **dans la même transaction** que l'action : l'action et sa trace sont validées ensemble, ou annulées ensemble ([`IdentityAudit.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/application/IdentityAudit.java), [`AuditTrailRecorder.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/audit/application/AuditTrailRecorder.java)) ;
+- **la revue du risque** suit chaque exécution (`TradeRecorded`, [`PostTradeReviewService.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/risk/application/PostTradeReviewService.java)) ;
+- **la notification WebSocket** d'un ordre part **après le commit** (`OrderUpdated`, [`StompOrderNotifier.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/trading/infrastructure/StompOrderNotifier.java)) : le client n'est jamais prévenu d'une exécution annulée.
+
+Spring Modulith enregistre les événements à traiter après le commit dans `event_publication` : rien n'est perdu si le service redémarre ([`V2__registre_des_evenements.sql`](../../services/core-api/src/main/resources/db/migration/V2__registre_des_evenements.sql)). Les services Python envoient leurs actions à auditer par une **boîte d'envoi** (table `audit_outbox`, envoi toutes les 2 s vers `/internal/v1/audit-events`, [`audit_delivery.py`](../../services/market-engine/app/services/audit_delivery.py)).
+
+### 6.6 Et les webhooks ?
+
+**Floorlight n'utilise aucun webhook** : aucun système extérieur n'envoie d'appel HTTP à Floorlight, et Floorlight n'en envoie à personne (aucune occurrence dans le code). Les mécanismes qui jouent ce rôle sont internes :
+
+| Besoin | Mécanisme | Où |
+|---|---|---|
+| Pousser un prix ou une exécution au navigateur | WebSocket STOMP | §6.3 |
+| Diffuser un prix entre services | Redis pub/sub | §6.3 |
+| Prévenir d'autres modules de core-api | Événements Spring : audit dans la transaction, notifications après le commit (enregistrées) | §6.5 |
+| Suivre un calcul long | Table `jobs` + événements Redis `jobs.events` | §6.4 |
+| Recevoir les données externes | Interrogation planifiée (*polling*) : RSS toutes les 15 min, courbes chaque heure, cotations par paliers | §7 |
+
+---
+
+## 7. Les données et les API externes
+
+Toutes les sources sont dans la table `data_sources` avec leur licence, et affichées sur l'écran qui les utilise. Les quatre natures d'un prix sont dans le code ([`quote.py`](../../services/market-engine/app/domain/quote.py)) et toujours affichées par un badge : **Réel différé**, **Calculé** (sur une courbe officielle), **Rejeu** (historique rejoué), **Simulé**.
+
+| Source | Données | Fréquence et retard | Licence (résumé) | Lien officiel | Code |
+|---|---|---|---|---|---|
+| Yahoo Finance | Cotations des actions, indices, matières premières, devises ; historique journalier depuis 2007 | Par paliers : 60 s pour un instrument regardé, 3 min pour une place ouverte, 1 h fermée ; retard de 0 à 30 min selon la place | Usage personnel et pédagogique, jamais redistribué ; **masqué aux visiteurs**, à couper avant mise en ligne ([ADR-010](../decisions/ADR-010-sources-temps-reel.md)) | finance.yahoo.com | [`market_data_provider.py`](../../services/market-engine/app/services/market_data_provider.py), [`refresh_planner.py`](../../services/market-engine/app/domain/refresh_planner.py) |
+| Banque centrale de Tunisie | Cours moyens des devises cotées en dinar ; taux directeur | Toutes les 5 min (cours quotidien) ; chaque heure (taux) | Usage personnel, source citée ; autorisation à demander avant mise en ligne | bct.gov.tn | [`bct_rates_provider.py`](../../services/market-engine/app/services/bct_rates_provider.py) |
+| U.S. Treasury | Courbe des taux au pair, 1 mois à 30 ans | Chaque heure | Domaine public | home.treasury.gov | [`official_curve_collector.py`](../../services/market-engine/app/services/official_curve_collector.py) |
+| BCE · Deutsche Bundesbank | Courbe AAA de la zone euro · courbe des titres fédéraux | Chaque heure | Réutilisation libre, source citée | data-api.ecb.europa.eu · bundesbank.de | [`history_download.py`](../../services/market-engine/app/services/history_download.py) |
+| Fed de New York · INS Tunisie · Banque mondiale · EIA | Taux effectif des fonds fédéraux · inflation tunisienne · PIB, chômage, inflation des pays · stocks de pétrole | Chaque heure ; inflation mondiale une fois par jour | Conditions de chaque institution, citées ; Banque mondiale CC BY 4.0 | newyorkfed.org · ins.tn · worldbank.org · eia.gov | [`official_macro_sources.py`](../../services/market-engine/app/services/official_macro_sources.py), [`world_inflation_service.py`](../../services/market-engine/app/services/world_inflation_service.py) |
+| BRI · OCDE · BCE | Taux directeurs, inflation, chômage, croissance | Téléchargement manuel (`task data:download`) | Réutilisation libre, source citée | stats.bis.org · oecd.org | [`macro_sources.py`](../../services/market-engine/app/services/macro_sources.py) |
+| SEC EDGAR · filings.xbrl.org | Comptes publiés des sociétés (10-K, 20-F, ESEF) | Manuel | Informations publiques | sec.gov · filings.xbrl.org | [`fundamentals_sources.py`](../../services/market-engine/app/services/fundamentals_sources.py) |
+| BEA · Eurostat · BNS · Fed · BCE · INS | Calendrier économique officiel | Une fois par jour | Conditions citées | voir le code | [`economic_calendar_sources.py`](../../services/market-engine/app/services/economic_calendar_sources.py) |
+| Flux RSS (BCE, Fed, BoE, BoJ, BNS, Banque du Canada, BBC, Financial Times, BRI, AllAfrica, African Manager, Yahoo) | Titres, dates et liens (jamais le texte des articles) | Toutes les 15 min ; gardés 90 jours | Attribution exigée ; FT : ni archivage ni usage pour l'IA | voir la migration | [`0009`](../../services/market-engine/alembic/versions/), [`news_collector.py`](../../services/market-engine/app/services/news_collector.py) |
+| Wikipédia · Wikidata | Composition des indices · ISIN, LEI, sites officiels (construction du catalogue) | Ponctuel | CC BY-SA 4.0 · CC0 | wikipedia.org · wikidata.org | [`catalogue_build/sources.py`](../../services/market-engine/app/services/catalogue_build/sources.py) |
+| Natural Earth | Coordonnées des villes, contours de la carte | Statique | Domaine public | naturalearthdata.com | [`world-map.ts`](../../apps/web/src/features/home/utils/world-map.ts) |
+
+**Simulé, et pourquoi.** Les 71 valeurs du TUNINDEX et les obligations tunisiennes n'ont pas de source réelle gratuite et autorisée : elles sont simulées et **étiquetées « Simulé »** ([ADR-016](../decisions/ADR-016-catalogue-de-500-instruments.md), [ADR-014](../decisions/ADR-014-donnees-officielles.md)). Les obligations américaines et européennes sont **calculées** sur les courbes officielles (Nelson-Siegel). Si une source tombe ou épuise son quota, ses instruments repassent au mode Simulé sans interruption ([`provider_health.py`](../../services/market-engine/app/domain/provider_health.py)). FRED n'est **pas** utilisé : ses conditions interdisent le stockage et l'entraînement de modèles ([ADR-020](../decisions/ADR-020-jeux-de-donnees-de-l-ia.md)).
+
+**Les trois modes du moteur** ([`engine_settings.py`](../../services/market-engine/app/domain/engine_settings.py)), choisis par l'administrateur et toujours affichés : **Simulé** (modèles stochastiques), **Rejeu historique** (vitesse ×1 à ×1 000), **Réel différé** (par défaut).
+
+---
+
+## 8. La base de données
+
+**Une base PostgreSQL 18, un schéma et un rôle par service** ([`01-schemas-and-roles.sh`](../../infra/postgres/init/01-schemas-and-roles.sh)) : chaque rôle ne voit que son schéma, donc **aucune jointure entre schémas n'est possible**. Les services se citent par identifiant (ex. `symbol`), sans clé étrangère.
+
+| Schéma | Migrations | Tables | Contenu |
+|---|---|---|---|
+| `core` | Flyway, 38 fichiers ([`db/migration`](../../services/core-api/src/main/resources/db/migration/)) | 25 + 5 vues matérialisées | comptes, rôles, sessions, portefeuilles, ordres, exécutions, risque, audit, glossaire, statistiques |
+| `market` | Alembic, 31 fichiers ([`alembic/versions`](../../services/market-engine/alembic/versions/)) | 30 | places, instruments, bougies, paramètres des modèles, sources, données officielles, actualités, jobs, backtests |
+| `ai`, `risklab` | Alembic, 1 fichier chacun | 0 | créés en Phases 7 à 9 |
+
+![Schéma core, résumé](diagrammes/er-core.svg)
+
+![Schéma market, résumé](diagrammes/er-market.svg)
+
+**Partitionnement** :
+- `core.executions` et `core.audit_logs` : une partition pour avant 2026, puis une par mois ([`V32`](../../services/core-api/src/main/resources/db/migration/V32__partitions_mensuelles.sql)) ;
+- `market.candles` : une partition par année avant 2026, puis une par mois ([`0028`](../../services/market-engine/alembic/versions/0028_partitions_des_bougies.py)) ; mesuré : la lecture des clôtures reste à 15 ms au lieu de 546 ms avec 242 partitions mensuelles ;
+- les mois à venir sont créés à l'avance, 3 mois de marge ([`MonthlyPartitions.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/shared/infrastructure/persistence/MonthlyPartitions.java), [`candle_repository.py`](../../services/market-engine/app/services/candle_repository.py)).
+
+**Contraintes qui protègent** :
+- **ajout seul** : un déclencheur refuse toute modification ou suppression du journal d'audit, des exécutions et du journal des liquidités ([`V4`](../../services/core-api/src/main/resources/db/migration/V4__journal_d_audit.sql), [`V11`](../../services/core-api/src/main/resources/db/migration/V11__portefeuilles.sql), [`V13`](../../services/core-api/src/main/resources/db/migration/V13__ordres_positions_executions.sql)) ;
+- **idempotence des ordres** : `UNIQUE (owner_id, idempotency_key)` (V13) ;
+- **une seule position ouverte** par instrument et portefeuille (index partiel unique) ;
+- liquidités jamais négatives (`CHECK (cash >= 0)`).
+
+**Rétention** (automatique et auditée quand elle touche core, [ADR-018](../decisions/ADR-018-base-de-donnees.md)) :
+
+| Donnée | Effacée après | Code |
+|---|---|---|
+| Événements internes traités | 7 jours | [`CompletedEventPurge.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/shared/infrastructure/persistence/CompletedEventPurge.java) |
+| Sessions expirées | 30 jours après expiration | [`ExpiredSessionPurge.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/application/ExpiredSessionPurge.java) |
+| Actualités | 90 jours | [`news_collector.py`](../../services/market-engine/app/services/news_collector.py) |
+| Bougies en direct | 1 min : 7 j · 5 min : 60 j · 1 h : 2 ans · journalières gardées | [`candles.py`](../../services/market-engine/app/domain/candles.py) |
+| Journal d'audit, exécutions, liquidités | jamais (ajout seul) | — |
+
+---
+
+## 9. Les modèles financiers et les formules
+
+Chaque formule a sa fiche (définition, unité, source, test calculé à la main) dans [`docs/formules.md`](../formules.md) : **69 fiches**.
+
+| Domaine | Ce qui est calculé | Fiches |
+|---|---|---|
+| Prix simulés | Mouvement brownien géométrique (actions), Merton à sauts (krachs), Ornstein-Uhlenbeck / Vasicek (taux, matières premières), courbe de Nelson-Siegel (obligations), chocs corrélés par décomposition de Cholesky | F-MKT-01 à 05 |
+| Obligations | Prix d'une obligation à taux fixe, rendement actuariel, duration, DV01 | F-MKT-06, F-ANA-11, F-RSK-10 |
+| Exécution | Fourchette, glissement en racine carrée de la taille, frais, exécution partielle, stops | F-TRD-04 à 07 ([`libs/execution-model`](../../libs/execution-model/)) |
+| Portefeuille | Prix moyen pondéré, P&L réalisé et latent, change | F-TRD-08 à 12 |
+| Risque | VaR et Expected Shortfall historiques, paramétriques et Monte Carlo ; Sharpe, Sortino, drawdown, bêta ; concentration (Herfindahl) ; feu de risque d'un ordre | F-RSK-01 à 13 |
+| Analyse technique | SMA, EMA, RSI, MACD, Bollinger, ATR | F-ANA-01 à 05 |
+| Stratégies | Momentum, rendement annualisé, backtest journalier sans biais d'anticipation, courbe en base 100 | F-STR-01 à 04 |
+
+**Règles d'exactitude** ([`CLAUDE.md` §9](../../CLAUDE.md)) : montants en `BigDecimal` (Java, arrondi bancaire) et `Decimal` (Python), jamais en `float` ; 252 jours de bourse par an ; une VaR est un nombre positif (une perte) affiché avec son niveau et son horizon (« VaR 95 % à 1 jour »).
+
+---
+
+## 10. Sécurité
+
+| Protection | Comment | Preuve |
+|---|---|---|
+| Mots de passe | Argon2id ; 12 caractères au moins, mots courants refusés | [`Argon2PasswordHasher.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/infrastructure/Argon2PasswordHasher.java), [`PasswordPolicy.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/domain/PasswordPolicy.java) |
+| Jetons | JWT ES256 de 15 min ; rafraîchissement opaque à rotation, réutilisation détectée | §6.2 |
+| Verrouillage | 5 échecs → compte verrouillé 15 min, e-mail d'alerte | [`application.yml`](../../services/core-api/src/main/resources/application.yml) |
+| Double authentification | TOTP (RFC 6238), secret chiffré, rejeu d'un code refusé | [`Totp.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/domain/Totp.java) |
+| Rôles et permissions | Vérifiés par chaque service, à chaque appel ; refus audité | §3 |
+| Chiffrement | AES-256-GCM des e-mails et secrets TOTP ; recherche par empreinte HMAC ; clés dans l'environnement, jamais dans le code | [`AesGcmFieldCipher.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/shared/infrastructure/security/AesGcmFieldCipher.java) |
+| Journal d'audit | Ajout seul garanti par la base ; chaîne HMAC-SHA256 (chaque ligne contient l'empreinte de la précédente) ; vérification en un clic | [`AuditChain.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/audit/domain/AuditChain.java), [`AuditChainVerifier.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/audit/domain/AuditChainVerifier.java) |
+| Limitation de débit | Seau à jetons Redis au gateway : 30 req/min par IP pour la connexion, 20 req/s par utilisateur pour l'API | [`application.yml` du gateway](../../services/gateway/src/main/resources/application.yml) |
+| En-têtes | CSP, HSTS, `X-Frame-Options: DENY`, `nosniff`, TLS 1.2/1.3 | [`nginx.conf.template`](../../apps/web/nginx.conf.template) |
+| SSRF | Les adresses de flux RSS saisies par l'admin : HTTPS, nom public, adresses privées refusées, même après redirection ; XML lu avec defusedxml | [`feed_address.py`](../../services/market-engine/app/domain/feed_address.py), [`news_collector.py`](../../services/market-engine/app/services/news_collector.py) |
+| Idempotence | En-tête `Idempotency-Key` obligatoire sur un ordre : un double clic ne passe jamais deux ordres | [`OrderController.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/trading/api/OrderController.java) |
+| Exports CSV | Formules de tableur neutralisées (CWE-1236), côté serveur et interface | [`CsvDocument.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/shared/CsvDocument.java), [`csv.ts`](../../apps/web/src/shared/lib/csv.ts) |
+| Données personnelles | Export de toutes ses données, suppression du compte (anonymisation, journal conservé) | [`ProfileService.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/application/ProfileService.java) |
+
+Décisions détaillées : [ADR-005](../decisions/ADR-005-securite-identite-audit.md).
+
+![Journal d'audit : chaîne d'empreintes vérifiable](captures/13-admin-journal.jpg)
+
+---
+
+## 11. Design et ergonomie
+
+Les règles sont dans [`docs/02-design-et-ux.md`](../02-design-et-ux.md) :
+- **identité propre** : accent ambre « signal », polices Bricolage Grotesque (titres), IBM Plex Sans (texte) et IBM Plex Mono (chiffres) ;
+- **tokens** : toutes les couleurs sont des variables CSS, redéfinies pour le thème clair ([`tokens.css`](../../apps/web/src/styles/tokens.css)) ; leur contraste WCAG AA est vérifié par un test ([`tokens.test.ts`](../../apps/web/src/styles/tokens.test.ts)) ;
+- **lisible par tous** : chaque terme financier a sa bulle « C'est quoi ? » (glossaire central) ; chaque graphique a une ligne « À retenir » ; une variation s'écrit toujours avec son signe et ▲ ▼, jamais par la couleur seule ;
+- **mouvement mesuré** : animations courtes, coupées si l'utilisateur réduit les animations ;
+- **accessibilité** : clavier, lecteurs d'écran, axe-core sur chaque écran dans les deux thèmes, aucun décalage de mise en page au chargement.
+
+![Tableau de bord, thème clair](captures/05-tableau-de-bord-clair.jpg)
+
+---
+
+## 12. Technologies
+
+Versions figées le 26/10/2026 ([ADR-001](../decisions/ADR-001-stack.md)).
+
+| Technologie | Version | Rôle | Pourquoi ce choix |
+|---|---|---|---|
+| React + TypeScript + Vite | 19.3 · 6.0 · 8.3 | Interface | Typage strict, écosystème riche |
+| TanStack Query · Zustand · zod | 5.105 · 5.0 · 4.6 | Données, état, validation | Cache et rechargement automatiques ; validation des formulaires |
+| Tailwind CSS · Radix UI · Lucide | 4.3 · 1.8 · 1.61 | Style, composants accessibles, icônes | Tokens en variables CSS ; accessibilité incluse |
+| TradingView Lightweight Charts · ECharts | 5.2 · 6.1 | Graphiques | Standard du trading (bougies) ; analytique |
+| orval | 8.45 | Client API **généré** depuis OpenAPI | Aucun appel écrit à la main : interface et API ne divergent pas |
+| Java (Temurin) · Spring Boot · Spring Modulith | 21 LTS · 4.1.2 · 2.1.2 | core-api | Transactions, sécurité, modules aux frontières vérifiées |
+| Spring Cloud Gateway | 2025.1.4 | Gateway | Routage, JWT, débit, CORS |
+| Python · FastAPI · uv | 3.14 · 0.162 · 0.13 | Services de calcul | Écosystème scientifique et IA |
+| NumPy · pandas · SciPy · statsmodels | 2.5 · 3.1 · 1.18 · 0.15 | Calcul | Référence du domaine |
+| scikit-learn · XGBoost · PyTorch · SHAP · LIME · chainladder | 1.9 · 3.4 · 2.14 · 0.54 · 0.2 · 0.10 | IA, XAI, actuariat (Phases 7–9) | Bibliothèques demandées par le sujet |
+| PostgreSQL · Redis | 18.6 · 8.10 | Données, prix en direct, débit | Robuste, partitionnement natif · pub/sub rapide |
+| Docker Compose · GitHub Actions · Prometheus · Grafana · MLflow | 29 · — · 3.13 · 13.2 · 3.17 | Exploitation | Gratuit, reproductible |
+| JUnit · Testcontainers · pytest · Vitest · Playwright · axe-core | 6.0 · 2.0 · 9.1 · 5.0 · 1.64 · — | Tests | Vraies bases dans les tests ; vrai navigateur |
+
+---
+
+## 13. Qualité
+
+**Tests automatisés** (comptés le 02/11/2026) :
+
+| Partie | Tests | Outils |
+|---|---:|---|
+| core-api | 502 (108 classes) | JUnit 5, Testcontainers (vraie PostgreSQL et Redis), ArchUnit, Spring Modulith |
+| gateway | 55 | JUnit 5, Testcontainers |
+| market-engine | 1 038 | pytest, hypothesis, vraie PostgreSQL |
+| ai-service · risk-lab | 19 · 19 | pytest |
+| Bibliothèques Python partagées | 132 | pytest |
+| Interface (composants et logique) | 715 (121 fichiers) | Vitest, Testing Library |
+| Parcours de bout en bout | 174 cas (33 fichiers) | Playwright, axe-core ; une partie sur l'interface seule, une partie sur la **plateforme réelle** |
+| **Total** | **2 654** | |
+
+**Contrôles avant chaque commit** : `task check` lance linters (ESLint, Prettier, Ruff, mypy, Spotless), types, tous les tests et la construction ([`Taskfile.yml`](../../Taskfile.yml)). **Avant chaque fin de tranche** : les parcours réels sur la plateforme démarrée (`task test:e2e:stack`).
+
+**CI GitHub Actions** ([`ci.yml`](../../.github/workflows/ci.yml)) : quatre jobs, *Interface web*, *Python* (par projet), *Java* (par service), *Plateforme réelle — images et parcours* (construit toutes les images, démarre la plateforme et rejoue les parcours). Un second flux vérifie chaque lundi que les liens officiels répondent ([`liens-officiels.yml`](../../.github/workflows/liens-officiels.yml)).
+
+**Mesures de performance** : chaque lecture d'API doit rester sous **300 ms au 95e centile** ([`api-latency.spec.ts`](../../apps/web/e2e/api-latency.spec.ts)) et ne pas régresser de plus de 30 % ([`latency-budget.ts`](../../apps/web/e2e/latency-budget.ts)) ; les parcours mesurent aussi les tâches longues et les décalages de mise en page ([`rendering.ts`](../../apps/web/e2e/rendering.ts)). **Lighthouse** : prévu en fin de refonte visuelle (objectif Performance ≥ 90 sur mobile, Accessibilité ≥ 95), **pas encore mesuré**.
+
+---
+
+## 14. Où trouver quoi
+
+```text
+simulateur-salle-marche/
+├── CLAUDE.md · PROMPTS.md · README.md   règles du projet, plan des phases, installation
+├── Taskfile.yml · docker-compose.yml    commandes (task …) et services
+├── docs/
+│   ├── 00-cahier-des-charges-original.pdf   le sujet officiel
+│   ├── 01-cahier-des-charges.md             les 160 exigences numérotées
+│   ├── 02-design-et-ux.md                   les règles de design
+│   ├── matrice-tracabilite.md               exigence → code → test → statut
+│   ├── formules.md · decisions/ (22 ADR)    formules · décisions techniques
+│   ├── journal-de-bord.md · planning.md     ce qui a été fait, quand
+│   └── rapport/                             ce rapport, la présentation, la démonstration
+├── apps/web/            interface React (src/features/<écran>, src/shared/ui, e2e/)
+├── services/
+│   ├── gateway/         porte d'entrée (Spring Cloud Gateway)
+│   ├── core-api/        cœur métier Java (identity, trading, portfolio, risk, audit…)
+│   ├── market-engine/   moteur de marché Python (api, domain, services, workers)
+│   ├── ai-service/ · risk-lab/   services IA et stress testing (Phases 7–9)
+├── libs/                execution-model, jobs, auth, observability, datasets (Python partagé)
+├── infra/               PostgreSQL, Prometheus, Grafana
+└── .github/workflows/   CI
+```
+
+Liens : [`apps/web/src/features`](../../apps/web/src/features/) · [`core-api`](../../services/core-api/src/main/java/tn/esprit/floorlight/) · [`market-engine/app`](../../services/market-engine/app/) · [`libs`](../../libs/) · [`docs/decisions`](../decisions/).
+
+---
+
+## 15. Installer et lancer en 5 commandes
+
+Prérequis : Docker, Task, Node.js 26, Java 21, uv, mkcert ([`README.md`](../../README.md) §1).
+
+```bash
+git clone git@github.com:daliabidi03/floorlight.git && cd floorlight   # 1. récupérer le code (dépôt privé)
+mkcert -install                                                        # 2. autorité HTTPS locale (une fois)
+task up                                                                # 3. clés, certificat, images, démarrage
+task seed                                                              # 4. comptes de démonstration
+open https://localhost:5443                                            # 5. ouvrir Floorlight
+```
+
+`task up` crée `.env`, génère les clés de sécurité, construit les images et attend que chaque service soit en bonne santé (une dizaine de minutes la première fois). Comptes : §3.
+
+---
+
+## 16. Scénario de démonstration de 10 minutes
+
+Le détail, minute par minute, avec les comptes et les adresses, est dans [`demo.md`](demo.md) ; une vidéo du parcours principal est dans [`demo.webm`](demo.webm).
+
+1. **Accueil** (1 min) : les marchés en direct, la mention de chaque source, « Réservé aux inscrits » pour un visiteur.
+2. **Inscription et connexion** (1 min) : un client crée son compte, confirme l'e-mail (Mailpit), se connecte.
+3. **Marchés** (1 min 30) : filtres, recherche tolérante aux fautes, fiche de Coca-Cola.
+4. **Ordre** (2 min) : coût estimé, feu de risque, exécution, notification en direct.
+5. **Portefeuille et risque** (1 min 30) : positions, P&L, VaR 95 % à 1 jour.
+6. **Stratégies** (1 min) : quatre stratégies comparées, même modèle d'exécution.
+7. **Administration** (2 min) : utilisateurs (panneau de détail, export CSV), journal d'audit et vérification de la chaîne, paramètres de simulation.
+
+---
+
+## 17. Les 30 questions probables des professeurs
+
+**Le projet et les choix**
+1. *Pourquoi plusieurs services plutôt qu'une seule application ?* Java pour l'argent et les droits, Python pour le calcul et l'IA ; chaque service possède ses données. La complexité est contenue : une seule porte d'entrée, des contrats générés ([ADR-002](../decisions/ADR-002-architecture.md)).
+2. *Pourquoi pas des microservices partout ?* core-api est un **monolithe modulaire** : ses modules ont des frontières vérifiées par des tests, sans le coût du réseau entre eux.
+3. *Pourquoi Spring Boot 4.1 et Python 3.14 ?* Les versions précédentes n'avaient plus de correctifs de sécurité gratuits ([ADR-001](../decisions/ADR-001-stack.md)).
+4. *Comment l'interface reste-t-elle cohérente avec l'API ?* Le client TypeScript est **généré** depuis les contrats OpenAPI : un changement d'API casse la compilation de l'interface.
+5. *Pourquoi un modèle d'exécution unique ?* Pour qu'un backtest ou l'agent IA ne soient pas plus optimistes que le trading réel : mêmes frais, même glissement ([`libs/execution-model`](../../libs/execution-model/)).
+
+**Les données**
+6. *Les prix sont-ils réels ?* Oui quand une source gratuite et autorisée existe (Yahoo différé, BCT, courbes officielles) ; sinon simulés. Chaque prix porte un badge qui le dit.
+7. *Pourquoi un visiteur ne voit-il pas les cours de Yahoo ?* Les conditions de Yahoo et de la BCT interdisent la rediffusion publique ([ADR-022 D1](../decisions/ADR-022-refonte-visuelle-2.md)).
+8. *Que se passe-t-il si Yahoo tombe ?* Les instruments concernés repassent au mode Simulé, à partir du dernier prix réel ; nouvel essai 5 ou 15 minutes plus tard.
+9. *Pourquoi la Bourse de Tunis est-elle simulée ?* Aucune source gratuite et autorisée des cours ; les 71 valeurs du TUNINDEX sont simulées et étiquetées.
+10. *Comment le prix d'une obligation est-il calculé ?* Sur la courbe officielle du Trésor, de la BCE ou de la Bundesbank, ajustée par Nelson-Siegel (F-MKT-04, F-MKT-06).
+11. *Gardez-vous le texte des articles ?* Non : titre, source, date et lien seulement, 90 jours.
+
+**La finance**
+12. *Pourquoi pas de `double` pour l'argent ?* Les nombres à virgule flottante ne représentent pas 0,10 exactement ; on utilise des décimaux exacts.
+13. *Qu'est-ce que la VaR affichée ?* La perte qui n'est dépassée que 5 % des jours, sur un jour, calculée par simulation historique, paramétrique et Monte Carlo (F-RSK-02 à 04).
+14. *Qu'est-ce que le feu de risque ?* Un score sur 100 qui compare la part de l'instrument et de sa classe avant et après l'ordre aux limites du portefeuille (F-RSK-11).
+15. *Comment évitez-vous le biais d'anticipation dans un backtest ?* La décision est prise à la clôture du jour J avec les seules valeurs connues jusqu'à J, et exécutée à l'ouverture du jour suivant (F-STR-03) ; un test vérifie qu'aucune décision ne change quand les cours futurs changent ([`test_look_ahead.py`](../../services/market-engine/tests/domain/backtest/test_look_ahead.py)).
+16. *Pourquoi 252 jours ?* C'est le nombre conventionnel de jours de bourse par an, utilisé pour annualiser.
+
+**La sécurité**
+17. *Où est stocké le jeton ?* Le jeton d'accès en mémoire (jamais dans le stockage du navigateur) ; le jeton de rafraîchissement dans un cookie inaccessible au JavaScript.
+18. *Que se passe-t-il si un jeton est volé ?* Il expire en 15 minutes ; un jeton de rafraîchissement rejoué révoque toute la session.
+19. *Comment prouvez-vous que le journal d'audit n'a pas été modifié ?* La base refuse toute modification ; et chaque ligne contient l'empreinte HMAC de la précédente : une ligne changée casse la chaîne, détectée par la vérification.
+20. *Les e-mails sont-ils en clair ?* Non : chiffrés en AES-256-GCM, recherchés par empreinte HMAC.
+21. *Un trader peut-il appeler une API d'administration ?* Non : chaque service vérifie la permission ; le refus est inscrit au journal.
+22. *Pourquoi l'en-tête `Idempotency-Key` ?* Pour qu'un double clic ou une nouvelle tentative réseau ne passe jamais deux ordres.
+
+**L'IA et la suite**
+23. *Où est l'IA ?* Les services sont prêts ; les modèles arrivent en Phase 7 (prédiction, agent par renforcement, sentiment) et 8 (stress testing), chacun comparé à une référence simple et expliqué (SHAP, LIME).
+24. *Avec quelles données entraînerez-vous les modèles ?* Des jeux sourcés et autorisés (Fed H.15, BCE, Financial PhraseBank, FDIC, EBA, freMTPL2…), téléchargés localement, jamais versionnés ([ADR-020](../decisions/ADR-020-jeux-de-donnees-de-l-ia.md)).
+25. *Que veut dire « banque non conventionnelle » ?* Une banque islamique ; le stress testing les comparera aux banques conventionnelles ([ADR-003](../decisions/ADR-003-banques-non-conventionnelles.md)).
+
+**La qualité et l'organisation**
+26. *Comment savez-vous que ça marche ?* 2 654 tests automatiques, dont des parcours complets sur la vraie plateforme, et une CI qui démarre toute la plateforme.
+27. *Comment travaillez-vous seul sur un projet de cette taille ?* Une phase à la fois, des tranches verticales finies de bout en bout, un journal de bord et une matrice de traçabilité tenus à jour.
+28. *Le site est-il accessible ?* Clavier, lecteurs d'écran, contrastes vérifiés par test, axe-core sur chaque écran dans les deux thèmes.
+29. *Combien ça coûte ?* 0 € : outils et données gratuits ; la mise en ligne attend une solution gratuite ([ADR-006](../decisions/ADR-006-mise-en-ligne.md)).
+30. *Qu'est-ce qui reste à faire ?* Les Phases 6 à 12 (§2 et §18) ; la mise en ligne demande aussi les autorisations de la BCT et du CAS.
+
+---
+
+## 18. Limites honnêtes et suite prévue
+
+**Limites actuelles** (constatées dans le code le 02/11/2026) :
+- **IA, stress testing, XAI, actuariat, académie** : pas encore construits (100 exigences à venir) ; `ai-service` et `risk-lab` n'exposent que leur santé et leur accès. 13 permissions de ces modules ne protègent donc encore aucune route.
+- **Données** : Yahoo et la BCT sont pour un usage local ; la mise en ligne demandera d'autres sources ou des autorisations ([ADR-010](../decisions/ADR-010-sources-temps-reel.md)). La Bourse de Tunis est simulée.
+- **Changement de rôle** : il prend effet au prochain rafraîchissement du jeton (15 min au plus) ; la désactivation d'un compte, elle, coupe tout de suite.
+- **Limitation de débit** : si Redis est arrêté, les requêtes passent (choix délibéré pour ne pas bloquer la plateforme).
+- **Lighthouse** et les captures « après » de la refonte : prévus en fin de refonte visuelle.
+- **Documentation du modèle de données** : [`docs/modele-de-donnees.md`](../modele-de-donnees.md) décrit la cible ; ce rapport (§8) décrit l'état réel. Sa mise à jour est prévue.
+- **Mise en ligne** (Phase 2B) : en attente, coût 0 € imposé.
+
+**Suite prévue** ([planning](../planning.md)) : fin de la refonte visuelle (écrans d'administration, Lighthouse, captures) ; puis Phase 6 (Académie et Arène), 7 (IA des marchés et XAI), 8 (stress testing bancaire et XAI), 9 (actuariat), 10 (supervision), 11 (fonctionnalités originales), 12 (qualité finale et soutenance).
+
+---
+
+## 19. Glossaire et liste des ADR
+
+**Glossaire**
+
+| Terme | Sens |
+|---|---|
+| ADR | *Architecture Decision Record* : une décision technique, ses options et ses raisons |
+| Backtest | Test d'une stratégie sur l'historique des prix |
+| Bougie (OHLCV) | Ouverture, plus haut, plus bas, clôture et volume d'une période |
+| C4 | Méthode de diagrammes d'architecture par niveaux (contexte, conteneurs…) |
+| Expected Shortfall (ES) | Perte moyenne des pires jours, au-delà de la VaR |
+| Gateway | Porte d'entrée unique de l'API |
+| Idempotence | Une même demande répétée n'a d'effet qu'une fois |
+| JWT | Jeton signé qui prouve l'identité et les permissions |
+| P&L | Gain ou perte (*profit and loss*), réalisé ou latent |
+| STOMP | Protocole de messages au-dessus du WebSocket |
+| VaR | Valeur à risque : perte qui n'est dépassée qu'avec une faible probabilité |
+| XAI | IA explicable |
+
+**Les 22 ADR** ([`docs/decisions/`](../decisions/)) :
+[001 Stack](../decisions/ADR-001-stack.md) ·
+[002 Architecture](../decisions/ADR-002-architecture.md) ·
+[003 Banques non conventionnelles](../decisions/ADR-003-banques-non-conventionnelles.md) ·
+[004 Socle technique](../decisions/ADR-004-socle-technique.md) ·
+[005 Sécurité, identité, audit](../decisions/ADR-005-securite-identite-audit.md) ·
+[006 Mise en ligne](../decisions/ADR-006-mise-en-ligne.md) ·
+[007 Marchés et données](../decisions/ADR-007-marches-et-donnees.md) ·
+[008 Interface guidée et glossaire](../decisions/ADR-008-interface-guidee-et-glossaire.md) ·
+[009 Catalogue élargi et calendriers](../decisions/ADR-009-catalogue-elargi-et-calendriers.md) ·
+[010 Sources temps réel](../decisions/ADR-010-sources-temps-reel.md) ·
+[011 Actualités](../decisions/ADR-011-actualites-sources-et-filtres.md) ·
+[012 Trading, portefeuille, risque](../decisions/ADR-012-trading-portefeuille-risque.md) ·
+[013 Identité visuelle](../decisions/ADR-013-identite-visuelle-mouvement-planete.md) ·
+[014 Données officielles](../decisions/ADR-014-donnees-officielles.md) ·
+[015 Page d'accueil signature](../decisions/ADR-015-page-accueil-signature.md) ·
+[016 Catalogue élargi](../decisions/ADR-016-catalogue-de-500-instruments.md) ·
+[017 Clients de démonstration](../decisions/ADR-017-clients-de-demonstration.md) ·
+[018 Base de données](../decisions/ADR-018-base-de-donnees.md) ·
+[019 Console d'administration](../decisions/ADR-019-console-d-administration.md) ·
+[020 Jeux de données de l'IA](../decisions/ADR-020-jeux-de-donnees-de-l-ia.md) ·
+[021 Stratégies et backtesting](../decisions/ADR-021-strategies-et-backtesting.md) ·
+[022 Refonte visuelle 2](../decisions/ADR-022-refonte-visuelle-2.md)

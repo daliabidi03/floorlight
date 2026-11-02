@@ -5,6 +5,31 @@
 
 ---
 
+## 02/11/2026 — Rapport technique, présentation et vidéo de démonstration
+
+### Fait
+
+- **Rapport technique** `docs/rapport/rapport-technique.md` et son export PDF : 19 sections, sommaire cliquable, 200 liens vers le dépôt (vérifiés), 8 diagrammes Mermaid aux couleurs de Floorlight, captures fraîches de la plateforme réelle, limites honnêtes (§18).
+- **Présentation** `docs/rapport/presentation.md` (Marp, 15 diapositives) exportée en PDF et en PPTX ; une version simplifiée de l'architecture (`architecture-diapo.mmd`) pour la diapositive.
+- **Démonstration** : scénario de 10 minutes `docs/rapport/demo.md` et vidéo `docs/rapport/demo.webm` (2 min 05, enregistrée par Playwright sur la plateforme démarrée : accueil → inscription et e-mail → portefeuille → marchés → ordre → portefeuille → backtest).
+- **Outillage** : `task rapport` (`docs/rapport/exporter.mjs`) ; outils gratuits lancés par `npx`, versions figées (ADR-001) ; captures et vidéo à la demande (`REPORT_CAPTURES=1`, `REPORT_VIDEO=1`), sautées dans les parcours ordinaires.
+- **Tranche 2e en partie** (commit ff4191e) : tri côté serveur, export CSV audité, vues enregistrées et panneaux latéraux des écrans Utilisateurs, Journal d'audit et Données de marché.
+
+### Problèmes trouvés et corrigés
+
+- **Export CSV de l'interface** (`shared/lib/csv.ts`) : une cellule commençant par `=`, `+`, `-` ou `@` n'était pas neutralisée (injection de formule, CWE-1236), contrairement aux exports du serveur. Test qui le reproduit, puis correction : apostrophe en tête, sauf pour un nombre négatif.
+- **Diapositives** : les captures débordaient du cadre et le diagramme C4 était illisible à cette taille : captures limitées en hauteur, diagramme simplifié.
+
+### Prochaine étape
+
+Partie B : corriger à sa cause le job « Plateforme réelle » rouge depuis la tranche 2d, finir la refonte 2 (2e : paramètres de simulation ; 2f : vérifications), puis les pages publiques (B2), les filtres (B3) et les Phases 6 à 12.
+
+### Problèmes ouverts
+
+- Lighthouse de la page d'accueil (mobile) pas encore mesuré : prévu en 2f.
+
+---
+
 ## 31/10/2026 — Refonte visuelle 2, tranche 2d : écran Marchés (ADR-022 D10)
 
 ### Fait

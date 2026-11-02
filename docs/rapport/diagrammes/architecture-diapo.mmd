@@ -1,0 +1,11 @@
+flowchart LR
+  nav["Navigateur<br/>React"] <-->|"HTTPS<br/>WebSocket"| web["web<br/>Nginx"]
+  web <--> gw["gateway<br/>JWT · débit · CORS"]
+  gw --> core["core-api · Java<br/>argent, droits, audit"]
+  gw --> me["market-engine · Python<br/>marché, backtests"]
+  gw --> ai["ai-service · Python<br/>IA (Phase 7)"]
+  gw --> rl["risk-lab · Python<br/>stress tests, actuariat (Phases 8-9)"]
+  feed["market-feed<br/>fil des prix"] -->|"market.ticks"| redis[("Redis")]
+  redis --> core
+  core --> pg[("PostgreSQL<br/>un schéma par service")]
+  me --> pg
