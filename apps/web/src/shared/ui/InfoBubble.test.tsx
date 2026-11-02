@@ -1,11 +1,18 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import type { ReactNode } from "react";
+import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { stubPlatform } from "@/test/fake-api";
 import { jsonResponse, renderWithQueryClient } from "@/test/render";
 
 import { InfoBubble } from "./InfoBubble";
+
+/** La bulle vit dans l'application, donc dans son routeur (lien vers la leçon). */
+function renderAt(path: string, bubble: ReactNode) {
+  return renderWithQueryClient(<MemoryRouter initialEntries={[path]}>{bubble}</MemoryRouter>);
+}
 
 /** Bulle « C'est quoi ? » alimentée par le glossaire central (EXT-08). */
 describe("InfoBubble", () => {
@@ -15,7 +22,8 @@ describe("InfoBubble", () => {
 
   it("montre la définition, l'exemple chiffré et la précision propre à l'écran", async () => {
     stubPlatform({});
-    renderWithQueryClient(
+    renderAt(
+      "/markets/KO",
       <InfoBubble code="rsi" label="RSI 14" context="Ici : calculé sur 14 bougies." />,
     );
 
@@ -26,11 +34,35 @@ describe("InfoBubble", () => {
     expect(screen.getByText("Ici : calculé sur 14 bougies.")).toBeVisible();
   });
 
+  it("mène à la leçon de l'Académie qui explique le terme (CTX-03)", async () => {
+    stubPlatform({});
+    renderAt("/markets/KO", <InfoBubble code="rsi" label="RSI" />);
+
+    await userEvent.click(screen.getByRole("button", { name: "C'est quoi : RSI ?" }));
+
+    expect(await screen.findByRole("link", { name: "Apprendre dans l'Académie" })).toHaveAttribute(
+      "href",
+      "/academy/lessons/rsi-macd-bollinger",
+    );
+  });
+
+  it("ne propose pas la leçon qu'on est déjà en train de lire", async () => {
+    stubPlatform({});
+    renderAt("/academy/lessons/rsi-macd-bollinger", <InfoBubble code="rsi" label="RSI" />);
+
+    await userEvent.click(screen.getByRole("button", { name: "C'est quoi : RSI ?" }));
+
+    expect(await screen.findByText("Indice de force relative (RSI)")).toBeVisible();
+    expect(
+      screen.queryByRole("link", { name: "Apprendre dans l'Académie" }),
+    ).not.toBeInTheDocument();
+  });
+
   it("dit que la définition est indisponible quand la plateforme ne répond pas", async () => {
     stubPlatform({
       "GET /api/v1/glossary": () => jsonResponse(503, { status: 503, code: "UNAVAILABLE" }),
     });
-    renderWithQueryClient(<InfoBubble code="rsi" label="RSI" />);
+    renderAt("/markets/KO", <InfoBubble code="rsi" label="RSI" />);
 
     await userEvent.click(screen.getByRole("button", { name: "C'est quoi : RSI ?" }));
 

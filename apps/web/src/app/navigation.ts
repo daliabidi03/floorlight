@@ -360,6 +360,17 @@ export const OTHER_SCREENS: Screen[] = [
     permission: "market:read",
   },
   {
+    path: "/academy/lessons/:slug",
+    label: "Leçon",
+    title: "Leçon",
+    description:
+      "Une leçon courte, son schéma interactif et le lien pour essayer dans le simulateur.",
+    requirements: ["FOR-01", "FOR-02", "CTX-03"],
+    phase: 6,
+    icon: GraduationCap,
+    permission: "academy:learn",
+  },
+  {
     path: "/profile",
     label: "Profil",
     title: "Mon profil",

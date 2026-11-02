@@ -5,6 +5,26 @@
 
 ---
 
+## 02/11/2026 — Phase 6, tranche 6a : parcours, leçons, fiches et lien avec le glossaire (ADR-023)
+
+### Fait
+
+- **Contenu rédigé** : trois parcours (Débutant 8 leçons, Intermédiaire 7, Avancé 7), en français simple, chaque leçon avec ses compétences, ses sections, un exemple chiffré calculé à la main, un « À retenir », un schéma interactif, un lien « Essayer dans le simulateur » et ses mots du glossaire. Les quiz (5 questions expliquées par leçon) sont écrits avec elles ; ils arrivent à l'écran en 6b.
+- **Fiches des classes d'actifs** (FOR-02) : actions, obligations, matières premières, devises, chacune avec définition, fonctionnement, risques et exemple chiffré.
+- **core-api** : tables `courses` et `lessons` (V39), contenu chargé par une migration Java (V40) qui vérifie tout d'un bloc ; `GET /api/v1/courses`, `GET /api/v1/lessons/{slug}` (permission `academy:learn`) ; le glossaire renvoie à la leçon de chaque terme (`lesson_slug`) ; rubrique « Produits dérivés » (10 termes).
+- **Interface** : écrans Académie et Leçon, 21 schémas interactifs (F-EDU-01 à 21), bulle « C'est quoi ? » → « Apprendre dans l'Académie ».
+
+### Problèmes trouvés et corrigés
+
+- **Deux erreurs de calcul dans mon propre texte**, trouvées par les tests des formules : le prix de l'obligation à 6 % est 973,27 (et non 973,29) ; l'Expected Shortfall de l'exemple, 3 093 TND (et non 3 094). Le texte des leçons est corrigé ; sur la base de développement, déjà migrée, les deux lignes et la somme de contrôle de V40 ont été mises à jour à la main (rien n'a été supprimé).
+- **Noms accessibles** : le lien d'une leçon lisait « 01Ce qui se passe… » ; le titre est maintenant le lien (étendu à la ligne) et le numéro est décoratif.
+
+### Prochaine étape
+
+Tranche 6b : quiz par leçon, évaluation de fin de parcours, progression.
+
+---
+
 ## 02/11/2026 — B3 : filtres en fenêtre, formulaire du backtest, tableaux des données de marché (ADR-022 D14, ADR-021 D11)
 
 ### Fait

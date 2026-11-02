@@ -169,6 +169,10 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
           { name: "stratégies", path: "/strategies" },
           { name: "profil", path: "/profile" },
           { name: "mes analyses", path: "/my-analyses" },
+          { name: "académie", path: "/academy" },
+          // Une leçon et ses deux sortes de dessins : diagramme de gain et courbes (ADR-023 D4)
+          { name: "leçon d'options", path: "/academy/lessons/strategies-d-options" },
+          { name: "leçon des moyennes mobiles", path: "/academy/lessons/moyennes-mobiles" },
         ],
         theme,
       );

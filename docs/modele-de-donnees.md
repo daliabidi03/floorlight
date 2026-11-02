@@ -366,8 +366,8 @@ erDiagram
 
 | Entité | Module | Rôle | Exigences |
 |---|---|---|---|
-| `glossary_terms` | learning | **glossaire central** : terme, définition en français simple, exemple chiffré, rubrique ; source unique des bulles « C'est quoi ? » et, en Phase 6, des leçons (V8, étape A) | EXT-08, CTX-02 |
-| `courses` · `lessons` | learning | parcours Débutant / Intermédiaire / Avancé, leçons avec lien « Essayer dans le simulateur » | FOR-01, FOR-02, ADM-03 |
+| `glossary_terms` | learning | **glossaire central** : terme, définition en français simple, exemple chiffré, rubrique ; source unique des bulles « C'est quoi ? » ; `lesson_slug` : la leçon qui explique le terme (V8, étape A ; V39, ADR-023 D5) | EXT-08, CTX-02, CTX-03 |
+| `courses` · `lessons` | learning | parcours Débutant / Intermédiaire / Avancé ; leçon : plan (titre, résumé, durée, classe d'actifs d'une fiche) et contenu en JSONB (compétences, mots du glossaire, sections de blocs typés, schéma interactif, lien « Essayer dans le simulateur ») ; chargés par V40 depuis `resources/academy/*.json` (V39-V40, ADR-023 D1-D2) | FOR-01, FOR-02, ADM-03 |
 | `quizzes` · `quiz_questions` · `quiz_choices` · `quiz_attempts` | learning | quiz par leçon et évaluation de fin de parcours | FOR-08 |
 | `exercises` · `exercise_attempts` | learning | exercices réalisés dans le simulateur, corrigés automatiquement | FOR-03 |
 | `lesson_progress` · `skills` · `user_skills` | learning | progression et compétences acquises | FOR-07 |
@@ -378,6 +378,7 @@ erDiagram
 ```mermaid
 erDiagram
     courses ||--|{ lessons : "contient"
+    lessons |o--o{ glossary_terms : "explique"
     courses ||--o| quizzes : "évaluation finale"
     lessons ||--o| quizzes : "quiz de leçon"
     quizzes ||--|{ quiz_questions : "pose"
@@ -394,26 +395,28 @@ erDiagram
     badges ||--o{ user_badges : "attribué"
 
     courses {
-        uuid id PK
-        text level "BEGINNER, INTERMEDIATE, ADVANCED"
+        text level PK "BEGINNER, INTERMEDIATE, ADVANCED"
+        smallint position UK
         text title
-        int position
-        text status "DRAFT, PUBLISHED, ARCHIVED"
+        text summary
+        timestamptz updated_at
     }
     lessons {
-        uuid id PK
-        uuid course_id FK
-        text slug UK "cible des bulles InfoBubble"
+        text slug PK "cible des bulles « C'est quoi ? »"
+        text course_level FK
+        smallint position "unique dans le parcours"
         text title
-        text content_markdown
-        text simulator_link "Essayer dans le simulateur"
-        int position
-        text status
+        text summary
+        smallint duration_minutes "1 à 15"
+        text asset_class UK "fiche FOR-02, sinon NULL"
+        jsonb content "blocs typés, schéma, lien vers le simulateur"
+        int version
+        timestamptz updated_at
     }
     quizzes {
         uuid id PK
-        uuid lesson_id FK
-        uuid course_id FK
+        text lesson_slug FK
+        text course_level FK
         text kind "LESSON ou FINAL"
         int pass_score
     }
@@ -439,7 +442,7 @@ erDiagram
     }
     exercises {
         uuid id PK
-        uuid lesson_id FK
+        text lesson_slug FK
         text instructions
         jsonb validation_rule "ex. stop-loss à -5 %"
     }
@@ -453,7 +456,7 @@ erDiagram
     }
     lesson_progress {
         uuid user_id PK, FK
-        uuid lesson_id PK, FK
+        text lesson_slug PK, FK
         text status "STARTED ou COMPLETED"
         timestamptz completed_at
     }

@@ -1,0 +1,46 @@
+package tn.esprit.floorlight.learning.application;
+
+import java.util.List;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.floorlight.learning.domain.Academy;
+import tn.esprit.floorlight.learning.domain.CourseOutline;
+import tn.esprit.floorlight.learning.domain.LessonOutline;
+import tn.esprit.floorlight.learning.domain.PlacedLesson;
+import tn.esprit.floorlight.shared.BusinessException;
+import tn.esprit.floorlight.shared.BusinessException.Kind;
+
+/** Lecture de l'Académie : les parcours, et une leçon avec ses voisines dans son parcours. */
+@Service
+public class AcademyQueries {
+
+    private final Academy academy;
+
+    AcademyQueries(Academy academy) {
+        this.academy = academy;
+    }
+
+    /** Une leçon, son parcours, et les leçons qui la précèdent et la suivent (null aux bouts). */
+    public record LessonView(PlacedLesson placed, CourseOutline course, LessonOutline previous, LessonOutline next) {}
+
+    @Transactional(readOnly = true)
+    public List<CourseOutline> courses() {
+        return academy.outlines();
+    }
+
+    @Transactional(readOnly = true)
+    public LessonView lesson(String slug) {
+        PlacedLesson placed = academy.findLesson(slug)
+                .orElseThrow(() ->
+                        new BusinessException(Kind.NOT_FOUND, "LESSON_NOT_FOUND", "Cette leçon n'existe pas ou plus."));
+        CourseOutline course = academy.outlines().stream()
+                .filter(outline -> outline.level() == placed.level())
+                .findFirst()
+                .orElseThrow();
+        List<LessonOutline> lessons = course.lessons();
+        int index = placed.position() - 1;
+        LessonOutline previous = index > 0 ? lessons.get(index - 1) : null;
+        LessonOutline next = index + 1 < lessons.size() ? lessons.get(index + 1) : null;
+        return new LessonView(placed, course, previous, next);
+    }
+}

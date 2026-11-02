@@ -63,6 +63,9 @@ const PAGES = [
   "/portfolios",
   `/portfolios/${INTERFACE_PORTFOLIO_ID}`,
   "/profile",
+  "/academy",
+  // Le schéma le plus large : le diagramme de gain d'une stratégie d'options (ADR-023 D4)
+  "/academy/lessons/strategies-d-options",
   "/admin/users",
   "/admin/audit-log",
   "/admin/supervision",

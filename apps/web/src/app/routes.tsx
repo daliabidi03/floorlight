@@ -34,6 +34,9 @@ const BUILT_SCREENS: Record<string, ScreenLoader> = {
     (await import("@/features/strategies/components/StrategiesPage")).StrategiesPage,
   "/my-analyses": async () =>
     (await import("@/features/my-analyses/components/MyAnalysesPage")).MyAnalysesPage,
+  "/academy": async () => (await import("@/features/academy/components/AcademyPage")).AcademyPage,
+  "/academy/lessons/:slug": async () =>
+    (await import("@/features/academy/components/LessonPage")).LessonPage,
   "/transactions": async () =>
     (await import("@/features/transactions/components/TransactionsPage")).TransactionsPage,
   "/admin/supervision": async () =>

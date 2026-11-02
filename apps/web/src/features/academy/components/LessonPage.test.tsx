@@ -1,0 +1,138 @@
+import { fireEvent, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { academyHandlers, FAKE_LESSONS, fakeLesson } from "@/test/fake-academy";
+import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
+import { jsonResponse, renderAppAt, renderWithQueryClient } from "@/test/render";
+
+import { LessonDiagram } from "./diagrams/LessonDiagram";
+
+const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
+
+function openLesson(slug: string, handlers = academyHandlers()) {
+  stubPlatform({ ...sessionHandlers(TRADER), ...handlers });
+  return renderAppAt(`/academy/lessons/${slug}`);
+}
+
+describe("Leçon de l'Académie (FOR-01, CTX-03)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("montre sa place dans le parcours, ce qu'on saura faire, ses sections et son exemple chiffré", async () => {
+    await openLesson("passer-son-premier-ordre");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Passer son premier ordre" }),
+    ).toBeVisible();
+    expect(screen.getByText("leçon 7 sur 8")).toBeVisible();
+    expect(
+      screen.getByText("Choisir entre un ordre au marché et un ordre à cours limité"),
+    ).toBeVisible();
+    expect(screen.getByRole("heading", { level: 2, name: "L'ordre à cours limité" })).toBeVisible();
+    expect(
+      screen.getByRole("complementary", { name: /^Exemple chiffré : Coca-Cola cote 71,23 USD/ }),
+    ).toHaveTextContent("−1,73 %");
+    expect(screen.getAllByText("À retenir :").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("envoie essayer dans le simulateur et mène aux leçons voisines", async () => {
+    await openLesson("passer-son-premier-ordre");
+
+    expect(
+      await screen.findByRole("link", { name: "Passer un ordre sur Coca-Cola" }),
+    ).toHaveAttribute("href", "/trade?symbol=KO");
+    const navigation = screen.getByRole("navigation", { name: "Parcours Débutant" });
+    expect(
+      within(navigation).getByRole("link", {
+        name: "Leçon précédente Lire un prix : achat, vente et variation",
+      }),
+    ).toHaveAttribute("href", "/academy/lessons/lire-un-prix");
+    expect(
+      within(navigation).getByRole("link", { name: "Leçon suivante Suivre son portefeuille" }),
+    ).toHaveAttribute("href", "/academy/lessons/suivre-son-portefeuille");
+  });
+
+  it("au bout du parcours, ramène à l'Académie", async () => {
+    await openLesson("suivre-son-portefeuille");
+
+    const navigation = await screen.findByRole("navigation", { name: "Parcours Débutant" });
+    expect(
+      within(navigation).getByRole("link", { name: "Parcours terminé Retour à l'Académie" }),
+    ).toHaveAttribute("href", "/academy");
+  });
+
+  it("explique chaque mot de la leçon par le glossaire central", async () => {
+    await openLesson("stop-loss-et-take-profit");
+
+    await userEvent.click(await screen.findByRole("button", { name: "C'est quoi : Stop-loss ?" }));
+
+    expect(await screen.findByText(/^Exemple :/)).toBeVisible();
+    // On lit déjà la leçon qui explique le stop-loss : la bulle ne la propose pas une seconde fois
+    expect(
+      screen.queryByRole("link", { name: "Apprendre dans l'Académie" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("schéma : un curseur change le résultat, « Revenir à l'exemple » remet la leçon", async () => {
+    await openLesson("passer-son-premier-ordre");
+
+    const diagram = await screen.findByRole("region", { name: "Schéma interactif" });
+    expect(diagram).toHaveTextContent("Attend dans le carnet");
+    fireEvent.change(within(diagram).getByRole("slider", { name: "Prix maximal d'achat" }), {
+      target: { value: "72" },
+    });
+    expect(diagram).toHaveTextContent("S'exécute tout de suite");
+    await userEvent.click(within(diagram).getByRole("button", { name: "Revenir à l'exemple" }));
+    expect(diagram).toHaveTextContent("Attend dans le carnet");
+  });
+
+  it("schéma de la fiche obligations : le prix tombe à 973,27 quand le taux passe à 6 %", async () => {
+    await openLesson("fiche-obligations");
+
+    const diagram = await screen.findByRole("region", { name: "Schéma interactif" });
+    expect(diagram).toHaveTextContent("Au pair");
+    fireEvent.change(within(diagram).getByRole("slider", { name: "Taux demandé par le marché" }), {
+      target: { value: "6" },
+    });
+    expect(diagram).toHaveTextContent("973,27");
+    expect(diagram).toHaveTextContent("Sous le pair");
+  });
+
+  it("une leçon inconnue dit qu'elle est introuvable et ramène aux parcours", async () => {
+    await openLesson("lecon-inconnue", {
+      ...academyHandlers(),
+      "GET /api/v1/lessons/lecon-inconnue": () =>
+        jsonResponse(404, {
+          status: 404,
+          code: "LESSON_NOT_FOUND",
+          detail: "Cette leçon n'existe pas ou plus.",
+        }),
+    });
+
+    expect(await screen.findByText("Leçon introuvable")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Voir les parcours" })).toHaveAttribute(
+      "href",
+      "/academy",
+    );
+  });
+
+  it.each(Object.keys(FAKE_LESSONS))(
+    "le schéma de « %s » s'affiche avec les valeurs de la leçon",
+    (slug) => {
+      stubPlatform({});
+      const { container } = renderWithQueryClient(
+        <MemoryRouter>
+          <LessonDiagram diagram={fakeLesson(slug).diagram} />
+        </MemoryRouter>,
+      );
+
+      const diagram = screen.getByRole("region", { name: "Schéma interactif" });
+      expect(within(diagram).getAllByRole("slider").length).toBeGreaterThanOrEqual(1);
+      expect(within(diagram).getByRole("button", { name: "Revenir à l'exemple" })).toBeDisabled();
+      expect(container.textContent).not.toMatch(/NaN|Infinity|undefined/);
+    },
+  );
+});

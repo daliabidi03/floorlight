@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.learning.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import java.time.Duration;
 import java.util.List;
@@ -31,12 +32,18 @@ public class GlossaryController {
         this.glossary = glossary;
     }
 
+    /** {@code lessonSlug} : la leçon de l'Académie qui explique le terme, ou {@code null}. */
     public record GlossaryTermResponse(
-            String code, String term, String definition, String example, GlossaryCategory category) {
+            String code,
+            String term,
+            String definition,
+            String example,
+            GlossaryCategory category,
+            @Schema(types = {"string", "null"}) String lessonSlug) {
 
         static GlossaryTermResponse of(GlossaryTerm term) {
             return new GlossaryTermResponse(
-                    term.code(), term.term(), term.definition(), term.example(), term.category());
+                    term.code(), term.term(), term.definition(), term.example(), term.category(), term.lessonSlug());
         }
     }
 

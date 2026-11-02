@@ -1,0 +1,417 @@
+{
+  "level": "BEGINNER",
+  "title": "Débutant",
+  "summary": "Ce qu'est un marché, les quatre classes d'actifs, lire un prix, passer un premier ordre et suivre son portefeuille.",
+  "lessons": [
+    {
+      "slug": "la-salle-de-marche",
+      "title": "Ce qui se passe sur un marché",
+      "summary": "Des acheteurs et des vendeurs se rencontrent dans un carnet d'ordres : le prix est celui du dernier échange.",
+      "durationMinutes": 6,
+      "assetClass": null,
+      "skills": ["Lire un carnet d'ordres", "Expliquer d'où vient un prix"],
+      "glossaryCodes": ["exchange", "instrument", "last-price", "volume", "trading-session"],
+      "sections": [
+        {
+          "heading": "Un marché, c'est une rencontre",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Un marché financier met en relation des personnes qui veulent acheter un instrument (une action, une obligation, une matière première, une devise) et d'autres qui veulent le vendre. Personne ne décide du prix à l'avance : il naît de leurs ordres."},
+            {"kind": "PARAGRAPH", "text": "Une salle de marché est l'endroit où travaillent ceux qui passent ces ordres pour une banque ou pour ses clients. Ils suivent les prix en direct, achètent, vendent et surveillent le risque. Floorlight reproduit cette salle avec de l'argent virtuel."}
+          ]
+        },
+        {
+          "heading": "Le carnet d'ordres",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Les ordres qui attendent sont rangés dans un carnet : d'un côté les acheteurs, du plus offrant au moins offrant, de l'autre les vendeurs, du moins cher au plus cher. Un échange a lieu quand un acheteur accepte le prix d'un vendeur, ou l'inverse."},
+            {"kind": "BULLETS", "items": ["Le meilleur prix acheteur est le plus haut prix qu'un acheteur propose.", "Le meilleur prix vendeur est le plus bas prix qu'un vendeur accepte.", "Le dernier cours est le prix du dernier échange : c'est lui qu'on affiche comme « le prix »."]},
+            {"kind": "EXAMPLE", "text": "Acheter 300 actions SFBT tout de suite", "items": ["Vendeurs en attente : 200 actions à 18,50 TND, puis 300 à 18,55 TND.", "L'achat prend les 200 à 18,50 TND (3 700 TND), puis 100 à 18,55 TND (1 855 TND).", "Total : 5 555 TND pour 300 actions, soit un prix moyen de 18,517 TND.", "Le dernier cours devient 18,55 TND : le prix affiché a monté parce qu'un acheteur pressé a vidé le premier niveau."]}
+          ]
+        },
+        {
+          "heading": "Ce qui fait bouger les prix",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Quand les acheteurs sont plus pressés que les vendeurs, ils acceptent des prix plus hauts et le cours monte ; dans le cas inverse, il baisse. Les nouvelles (résultats d'une entreprise, décision d'une banque centrale, tension sur le pétrole) changent l'envie d'acheter ou de vendre."},
+            {"kind": "KEY_POINT", "text": "Le prix d'un instrument est celui auquel acheteurs et vendeurs viennent de tomber d'accord. Il bouge quand l'équilibre entre eux change."}
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "ORDER_BOOK",
+        "variant": null,
+        "currency": "TND",
+        "caption": "Choisissez combien d'actions acheter tout de suite : l'achat prend les vendeurs du moins cher au plus cher.",
+        "parameters": {
+          "askPrice1": 18.50, "askQuantity1": 200,
+          "askPrice2": 18.55, "askQuantity2": 300,
+          "askPrice3": 18.60, "askQuantity3": 500,
+          "bidPrice1": 18.45, "bidQuantity1": 250,
+          "bidPrice2": 18.40, "bidQuantity2": 400,
+          "buyQuantity": 300
+        },
+        "series": []
+      },
+      "simulatorLink": {"label": "Voir les marchés et leurs prix en direct", "path": "/markets"},
+      "quiz": [
+        {"prompt": "Qui fixe le prix d'une action en Bourse ?", "choices": ["L'entreprise qui a émis l'action", "La rencontre des ordres d'achat et de vente", "La banque centrale", "Le courtier, une fois par jour"], "answerIndex": 1, "explanation": "Le prix naît des ordres : c'est celui auquel un acheteur et un vendeur viennent de s'entendre."},
+        {"prompt": "Que contient un carnet d'ordres ?", "choices": ["Les échanges de la veille", "Les ordres d'achat et de vente qui attendent, rangés par prix", "Les résultats financiers de l'entreprise", "La liste des actionnaires"], "answerIndex": 1, "explanation": "Le carnet range les ordres en attente : les acheteurs du plus offrant au moins offrant, les vendeurs du moins cher au plus cher."},
+        {"prompt": "Qu'appelle-t-on le « dernier cours » ?", "choices": ["Le prix du dernier échange", "Le prix de clôture de la veille", "La moyenne des prix de la journée", "Le meilleur prix vendeur"], "answerIndex": 0, "explanation": "Le dernier cours est le prix du dernier échange réalisé ; c'est lui qu'on affiche comme le prix de l'instrument."},
+        {"prompt": "Des vendeurs proposent 200 actions à 18,50 TND et 300 à 18,55 TND. Quel est le prix moyen d'un achat immédiat de 300 actions ?", "choices": ["18,50 TND", "18,517 TND", "18,525 TND", "18,55 TND"], "answerIndex": 1, "explanation": "200 × 18,50 + 100 × 18,55 = 5 555 TND pour 300 actions, soit 18,517 TND en moyenne."},
+        {"prompt": "Beaucoup d'acheteurs pressés arrivent alors que peu de vendeurs attendent. Que fait le cours, le plus souvent ?", "choices": ["Il baisse", "Il ne bouge pas", "Il monte", "La cotation s'arrête"], "answerIndex": 2, "explanation": "Les acheteurs pressés acceptent des prix de plus en plus hauts : le dernier cours monte."}
+      ]
+    },
+    {
+      "slug": "fiche-actions",
+      "title": "Fiche : les actions",
+      "summary": "Une action est une part d'une entreprise : elle rapporte par la hausse de son cours et par ses dividendes, et peut perdre de sa valeur.",
+      "durationMinutes": 7,
+      "assetClass": "EQUITY",
+      "skills": ["Expliquer ce qu'est une action", "Calculer le rendement total d'une action"],
+      "glossaryCodes": ["equity", "dividend-yield", "dividend-per-share", "sector", "stock-index", "price-earnings"],
+      "sections": [
+        {
+          "heading": "Définition",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Une action est une part du capital d'une entreprise. L'actionnaire en possède un petit morceau : il peut recevoir une partie des bénéfices (le dividende) et voter aux assemblées générales."}
+          ]
+        },
+        {
+          "heading": "Fonctionnement",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Une entreprise cotée vend ses actions en Bourse ; ensuite, elles s'échangent entre investisseurs. À Tunis, c'est la Bourse des valeurs mobilières de Tunis (BVMT), et son indice principal, le TUNINDEX, résume l'évolution des grandes valeurs."},
+            {"kind": "BULLETS", "items": ["Le cours monte quand les investisseurs attendent de meilleurs bénéfices, et baisse dans le cas inverse.", "Le dividende est décidé chaque année par l'assemblée générale ; il n'est jamais garanti.", "Le rapport cours sur bénéfice (PER) dit combien d'années de bénéfices le prix représente."]}
+          ]
+        },
+        {
+          "heading": "Risques",
+          "blocks": [
+            {"kind": "BULLETS", "items": ["Perte en capital : le cours peut baisser fortement, et l'entreprise peut faire faillite.", "Volatilité : une action bouge souvent de plus de 1 % en une séance.", "Liquidité : sur une petite valeur, peu d'échanges ont lieu ; vendre vite peut obliger à baisser son prix."]},
+            {"kind": "KEY_POINT", "text": "Une action rapporte de deux façons, la hausse du cours et le dividende, mais rien n'est garanti : on peut perdre une partie de ce qu'on a investi."}
+          ]
+        },
+        {
+          "heading": "Exemple chiffré",
+          "blocks": [
+            {"kind": "EXAMPLE", "text": "50 actions achetées à 20 TND, revendues un an plus tard à 22 TND", "items": ["Investissement : 50 × 20 = 1 000 TND.", "Dividende reçu : 50 × 0,80 = 40 TND.", "Plus-value à la vente : 50 × (22 − 20) = 100 TND.", "Gain total : 140 TND, soit un rendement total de 140 / 1 000 = +14 % (avant frais)."]}
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "TOTAL_RETURN",
+        "variant": null,
+        "currency": "TND",
+        "caption": "Faites varier le prix de revente et le dividende : le rendement total additionne les deux.",
+        "parameters": {"buyPrice": 20, "sellPrice": 22, "dividend": 0.80, "quantity": 50},
+        "series": []
+      },
+      "simulatorLink": {"label": "Ouvrir la fiche de la SFBT, une action de la Bourse de Tunis", "path": "/markets/SFBT"},
+      "quiz": [
+        {"prompt": "Qu'achète-t-on avec une action ?", "choices": ["Un prêt à l'entreprise", "Une part du capital de l'entreprise", "Un droit d'acheter plus tard", "Une part de la Bourse"], "answerIndex": 1, "explanation": "Une action est une part du capital : l'actionnaire possède un morceau de l'entreprise."},
+        {"prompt": "Le dividende d'une action est-il garanti ?", "choices": ["Oui, il est fixé à l'émission", "Oui, par la Bourse", "Non, il est décidé chaque année et peut être supprimé", "Oui, s'il est inscrit dans le prospectus"], "answerIndex": 2, "explanation": "Le dividende est voté chaque année par l'assemblée générale selon les bénéfices ; il peut baisser ou disparaître."},
+        {"prompt": "Que résume le TUNINDEX ?", "choices": ["Le taux directeur de la BCT", "L'évolution des grandes valeurs de la Bourse de Tunis", "Le cours du dinar", "L'inflation en Tunisie"], "answerIndex": 1, "explanation": "Le TUNINDEX est l'indice principal de la BVMT : il résume l'évolution des grandes valeurs cotées à Tunis."},
+        {"prompt": "Achat de 50 actions à 20 TND, dividende de 0,80 TND par action, revente à 22 TND. Quel est le rendement total ?", "choices": ["+10 %", "+4 %", "+14 %", "+22 %"], "answerIndex": 2, "explanation": "Plus-value 100 TND + dividendes 40 TND = 140 TND pour 1 000 TND investis : +14 %."},
+        {"prompt": "Pourquoi une petite valeur peut-elle être difficile à vendre vite ?", "choices": ["Parce que la Bourse l'interdit", "Parce que peu d'échanges ont lieu : il faut parfois baisser son prix pour trouver un acheteur", "Parce que son cours ne bouge jamais", "Parce qu'elle ne verse pas de dividende"], "answerIndex": 1, "explanation": "C'est le risque de liquidité : avec peu d'acheteurs, vendre vite oblige à accepter un prix plus bas."}
+      ]
+    },
+    {
+      "slug": "fiche-obligations",
+      "title": "Fiche : les obligations",
+      "summary": "Une obligation est un prêt à un État ou à une entreprise : elle verse des coupons, et son prix baisse quand les taux montent.",
+      "durationMinutes": 8,
+      "assetClass": "BOND",
+      "skills": ["Expliquer ce qu'est une obligation", "Relier le prix d'une obligation aux taux du marché"],
+      "glossaryCodes": ["bond", "coupon", "maturity", "par-value", "yield-to-maturity", "credit-rating", "issuer"],
+      "sections": [
+        {
+          "heading": "Définition",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Une obligation est un titre de dette : en l'achetant, on prête de l'argent à un émetteur (un État, une entreprise). En échange, il verse un intérêt régulier, le coupon, et rembourse la valeur nominale à une date fixée, l'échéance."}
+          ]
+        },
+        {
+          "heading": "Fonctionnement",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Une obligation s'échange avant son échéance, à un prix qui change chaque jour. Ce prix dépend des taux d'intérêt du marché : si les nouveaux emprunts rapportent plus que le coupon fixe de l'obligation, personne ne la paie au prix fort, et son prix baisse."},
+            {"kind": "BULLETS", "items": ["Taux du marché en hausse : prix de l'obligation en baisse.", "Taux du marché en baisse : prix de l'obligation en hausse.", "Le rendement à l'échéance est le taux que rapporte l'obligation si on l'achète au prix du jour et qu'on la garde jusqu'au bout.", "La note de crédit (AAA, BBB…) dit à quel point l'émetteur est jugé capable de rembourser."]}
+          ]
+        },
+        {
+          "heading": "Risques",
+          "blocks": [
+            {"kind": "BULLETS", "items": ["Risque de taux : une hausse des taux fait baisser le prix, d'autant plus que l'échéance est lointaine.", "Risque de crédit : l'émetteur peut ne pas payer ses coupons ou ne pas rembourser.", "Inflation : un coupon fixe perd du pouvoir d'achat quand les prix montent."]},
+            {"kind": "KEY_POINT", "text": "Le prix d'une obligation et les taux d'intérêt varient en sens inverse : c'est la règle la plus importante de cette classe d'actifs."}
+          ]
+        },
+        {
+          "heading": "Exemple chiffré",
+          "blocks": [
+            {"kind": "EXAMPLE", "text": "Obligation de nominal 1 000, coupon de 5 % par an, échéance dans 3 ans", "items": ["Elle verse 50 chaque année, puis rembourse 1 000 la troisième année.", "Si le marché demande 5 %, son prix est 1 000 : elle est au pair.", "Si les taux montent à 6 % : prix = 50 / 1,06 + 50 / 1,06² + 1 050 / 1,06³ = 47,17 + 44,50 + 881,60 = 973,27.", "La hausse d'un point de taux lui a fait perdre 2,67 % de sa valeur."]}
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "BOND_PRICE",
+        "variant": null,
+        "currency": null,
+        "caption": "Déplacez le taux du marché : le prix de l'obligation bouge en sens inverse.",
+        "parameters": {"faceValue": 1000, "couponRate": 5, "years": 3, "marketRate": 5},
+        "series": []
+      },
+      "simulatorLink": {"label": "Ouvrir une obligation du Trésor américain", "path": "/markets/UST-2028"},
+      "quiz": [
+        {"prompt": "En achetant une obligation, que fait-on ?", "choices": ["On devient propriétaire de l'émetteur", "On prête de l'argent à l'émetteur", "On parie sur le cours d'une devise", "On achète une matière première"], "answerIndex": 1, "explanation": "Une obligation est un titre de dette : l'acheteur prête à l'émetteur, qui paie des coupons puis rembourse."},
+        {"prompt": "Les taux du marché montent. Que fait le prix d'une obligation déjà émise ?", "choices": ["Il monte", "Il baisse", "Il ne change pas", "Il double"], "answerIndex": 1, "explanation": "Son coupon fixe devient moins intéressant que les nouveaux emprunts : son prix baisse."},
+        {"prompt": "Une obligation de nominal 1 000 et de coupon 5 % se vend 1 000 quand le marché demande…", "choices": ["0 %", "5 %", "10 %", "1 000 %"], "answerIndex": 1, "explanation": "Quand le taux demandé est égal au coupon, l'obligation est au pair : son prix est égal au nominal."},
+        {"prompt": "Que mesure la note de crédit d'un émetteur ?", "choices": ["Sa capacité jugée à rembourser", "Le nombre de ses obligations", "Son chiffre d'affaires", "La durée de ses obligations"], "answerIndex": 0, "explanation": "La note (AAA, BBB…) exprime le risque que l'émetteur ne paie pas ses coupons ou ne rembourse pas."},
+        {"prompt": "Pourquoi l'inflation est-elle un risque pour le porteur d'une obligation à coupon fixe ?", "choices": ["Elle fait disparaître le coupon", "Le coupon fixe achète moins de choses quand les prix montent", "Elle avance l'échéance", "Elle change le nominal"], "answerIndex": 1, "explanation": "Le coupon reste le même alors que les prix montent : son pouvoir d'achat baisse."}
+      ]
+    },
+    {
+      "slug": "fiche-matieres-premieres",
+      "title": "Fiche : les matières premières",
+      "summary": "Pétrole, or, blé : des biens physiques cotés en dollars par unité, très sensibles à l'offre, à la demande et aux événements.",
+      "durationMinutes": 7,
+      "assetClass": "COMMODITY",
+      "skills": ["Expliquer comment se cote une matière première", "Calculer une exposition et son gain"],
+      "glossaryCodes": ["commodity", "commodity-unit", "supply-demand", "lot-size"],
+      "sections": [
+        {
+          "heading": "Définition",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Une matière première est un bien physique produit en grande quantité et vendu sans grande différence d'un producteur à l'autre : énergie (pétrole, gaz), métaux (or, cuivre), produits agricoles (blé, café, sucre)."}
+          ]
+        },
+        {
+          "heading": "Fonctionnement",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Elles s'échangent surtout par des contrats à terme : un engagement d'acheter ou de vendre une quantité donnée à une date future. Le prix est exprimé par unité : le baril pour le pétrole, l'once pour l'or, le boisseau pour le blé, presque toujours en dollars américains."},
+            {"kind": "BULLETS", "items": ["Offre : une mauvaise récolte ou une baisse de production fait monter le prix.", "Demande : une économie qui ralentit consomme moins d'énergie et de métaux.", "Stocks, météo, conflits et décisions des pays producteurs pèsent aussi.", "Dans le simulateur, chaque instrument indique sa quotité : le nombre minimal d'unités par ordre."]}
+          ]
+        },
+        {
+          "heading": "Risques",
+          "blocks": [
+            {"kind": "BULLETS", "items": ["Forte volatilité : le pétrole peut bouger de plusieurs pour cent en une séance.", "Risque de change : un investisseur en dinars subit aussi la variation du dollar.", "Événements imprévisibles : sécheresse, conflit, accident sur une mine."]},
+            {"kind": "KEY_POINT", "text": "Une matière première se lit en prix par unité : votre gain ou votre perte est la variation du prix multipliée par le nombre d'unités."}
+          ]
+        },
+        {
+          "heading": "Exemple chiffré",
+          "blocks": [
+            {"kind": "EXAMPLE", "text": "Un contrat de 1 000 barils de pétrole à 75 USD le baril", "items": ["Exposition : 1 000 × 75 = 75 000 USD.", "Le prix monte de 4 %, à 78 USD : la valeur passe à 78 000 USD.", "Gain : 3 000 USD. Une baisse de 4 % aurait fait perdre autant."]}
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "COMMODITY_CONTRACT",
+        "variant": null,
+        "currency": "USD",
+        "caption": "Faites varier le prix du baril : le gain est la variation multipliée par le nombre de barils.",
+        "parameters": {"price": 75, "unitsPerContract": 1000, "contracts": 1, "priceChange": 4},
+        "series": []
+      },
+      "simulatorLink": {"label": "Ouvrir le pétrole brut WTI", "path": "/markets/CL"},
+      "quiz": [
+        {"prompt": "Dans quelle unité se cote le pétrole ?", "choices": ["La tonne", "Le baril", "L'once", "Le litre"], "answerIndex": 1, "explanation": "Le pétrole brut se cote en dollars par baril."},
+        {"prompt": "Qu'est-ce qu'un contrat à terme ?", "choices": ["Un engagement d'acheter ou de vendre une quantité donnée à une date future", "Un prêt à un producteur", "Une action d'une compagnie pétrolière", "Une assurance contre la sécheresse"], "answerIndex": 0, "explanation": "Le contrat à terme fixe aujourd'hui la quantité et le prix d'un échange qui aura lieu plus tard."},
+        {"prompt": "Une mauvaise récolte de blé fait, le plus souvent…", "choices": ["Baisser le prix du blé", "Monter le prix du blé", "Fermer le marché", "Baisser le dollar"], "answerIndex": 1, "explanation": "Moins d'offre pour la même demande : le prix monte."},
+        {"prompt": "Un contrat de 1 000 barils à 75 USD gagne 4 %. Quel est le gain ?", "choices": ["75 USD", "300 USD", "3 000 USD", "30 000 USD"], "answerIndex": 2, "explanation": "75 000 USD × 4 % = 3 000 USD."},
+        {"prompt": "Pourquoi un investisseur en dinars a-t-il aussi un risque de change sur l'or ?", "choices": ["L'or se cote en dollars", "L'or est interdit en Tunisie", "L'or verse des coupons en euros", "Il n'en a pas"], "answerIndex": 0, "explanation": "L'or est coté en dollars : si le dollar baisse face au dinar, la valeur en dinars baisse même à prix de l'or inchangé."}
+      ]
+    },
+    {
+      "slug": "fiche-devises",
+      "title": "Fiche : les devises",
+      "summary": "Une paire de devises donne le prix d'une monnaie dans une autre : EUR/TND dit combien de dinars vaut un euro.",
+      "durationMinutes": 7,
+      "assetClass": "FOREX",
+      "skills": ["Lire une paire de devises", "Calculer l'effet d'une variation de change"],
+      "glossaryCodes": ["currency-pair", "exchange-rate", "quote-currency", "cross-rate", "central-bank"],
+      "sections": [
+        {
+          "heading": "Définition",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Une devise est une monnaie (euro, dollar, dinar). Sur le marché des changes, on échange une devise contre une autre ; leur prix relatif s'appelle le taux de change. EUR/TND = 3,40 signifie qu'un euro vaut 3,40 dinars."}
+          ]
+        },
+        {
+          "heading": "Fonctionnement",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "La première devise de la paire est celle qu'on achète ou qu'on vend ; la seconde, la devise de cotation, sert à payer. Le marché des changes fonctionne de gré à gré entre banques, presque sans interruption du lundi au vendredi."},
+            {"kind": "BULLETS", "items": ["Les taux directeurs des banques centrales pèsent fortement : une devise qui rapporte plus d'intérêts attire les capitaux.", "Le dinar tunisien n'est pas librement convertible : ses cours de référence sont publiés par la Banque centrale de Tunisie.", "Un taux croisé se déduit de deux autres : EUR/TND = EUR/USD × USD/TND."]}
+          ]
+        },
+        {
+          "heading": "Risques",
+          "blocks": [
+            {"kind": "BULLETS", "items": ["Le taux de change peut bouger brusquement après une décision de banque centrale ou une statistique d'inflation.", "Toute dépense ou épargne dans une autre monnaie change de valeur en dinars quand le taux bouge.", "Hors de Floorlight, les opérations de change se font souvent avec un effet de levier, qui multiplie gains et pertes."]},
+            {"kind": "KEY_POINT", "text": "Détenir une devise étrangère, c'est parier sur son taux de change : la valeur en dinars suit ce taux."}
+          ]
+        },
+        {
+          "heading": "Exemple chiffré",
+          "blocks": [
+            {"kind": "EXAMPLE", "text": "1 000 euros achetés quand EUR/TND vaut 3,40", "items": ["Coût : 1 000 × 3,40 = 3 400 TND.", "L'euro monte de 2 % : EUR/TND = 3,468.", "Les 1 000 euros valent maintenant 3 468 TND : gain de 68 TND.", "Une baisse de 2 % aurait fait perdre 68 TND."]}
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "FX_CONVERSION",
+        "variant": "EUR/TND",
+        "currency": "TND",
+        "caption": "Faites varier le taux de change : la valeur en dinars de vos euros suit le taux.",
+        "parameters": {"amount": 1000, "rate": 3.40, "rateChange": 2},
+        "series": []
+      },
+      "simulatorLink": {"label": "Ouvrir l'euro face au dinar tunisien", "path": "/markets/EURTND"},
+      "quiz": [
+        {"prompt": "Que signifie EUR/TND = 3,40 ?", "choices": ["Un dinar vaut 3,40 euros", "Un euro vaut 3,40 dinars", "L'euro a monté de 3,40 %", "La BCT a fixé son taux à 3,40 %"], "answerIndex": 1, "explanation": "Une paire donne le prix de la première devise dans la seconde : un euro vaut 3,40 dinars."},
+        {"prompt": "Dans la paire EUR/TND, quelle est la devise de cotation ?", "choices": ["L'euro", "Le dinar", "Le dollar", "Aucune"], "answerIndex": 1, "explanation": "La seconde devise, ici le dinar, est celle dans laquelle le prix est exprimé."},
+        {"prompt": "Qui publie les cours de référence du dinar ?", "choices": ["La Bourse de Tunis", "La Banque centrale de Tunisie", "La Banque centrale européenne", "Le ministère du Commerce"], "answerIndex": 1, "explanation": "Le dinar n'étant pas librement convertible, ses cours de référence sont publiés par la Banque centrale de Tunisie."},
+        {"prompt": "1 000 euros achetés à 3,40 TND ; l'euro monte de 2 %. Combien valent-ils en dinars ?", "choices": ["3 400 TND", "3 420 TND", "3 468 TND", "3 600 TND"], "answerIndex": 2, "explanation": "3,40 × 1,02 = 3,468 ; 1 000 × 3,468 = 3 468 TND."},
+        {"prompt": "EUR/USD = 1,10 et USD/TND = 3,10. Que vaut le taux croisé EUR/TND ?", "choices": ["2,82", "3,10", "3,41", "4,20"], "answerIndex": 2, "explanation": "EUR/TND = EUR/USD × USD/TND = 1,10 × 3,10 = 3,41."}
+      ]
+    },
+    {
+      "slug": "lire-un-prix",
+      "title": "Lire un prix : achat, vente et variation",
+      "summary": "Un instrument a deux prix, celui auquel on achète et celui auquel on vend ; l'écart entre les deux est un coût.",
+      "durationMinutes": 6,
+      "assetClass": null,
+      "skills": ["Lire un prix acheteur et un prix vendeur", "Calculer une fourchette et une variation du jour"],
+      "glossaryCodes": ["bid-ask-spread", "previous-close", "price-change", "basis-point", "tick-size"],
+      "sections": [
+        {
+          "heading": "Deux prix, pas un seul",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "À tout moment, un instrument a un prix acheteur (le plus haut qu'on vous propose si vous vendez) et un prix vendeur (le plus bas auquel vous pouvez acheter). L'écart entre les deux s'appelle la fourchette."},
+            {"kind": "BULLETS", "items": ["Vous achetez au prix vendeur, le plus haut des deux.", "Vous vendez au prix acheteur, le plus bas des deux.", "Acheter puis revendre aussitôt fait donc perdre la fourchette."]}
+          ]
+        },
+        {
+          "heading": "La variation du jour",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "La variation du jour compare le dernier cours à la clôture de la veille. Elle s'écrit en pourcentage, toujours avec son signe : +1,04 % ou −0,85 %. Un point de base vaut un centième de pour cent (0,01 %)."},
+            {"kind": "EXAMPLE", "text": "Coca-Cola : prix acheteur 71,20 USD, prix vendeur 71,26 USD, clôture de la veille 70,50 USD", "items": ["Fourchette : 71,26 − 71,20 = 0,06 USD, soit environ 8,4 points de base du prix moyen (71,23).", "Acheter puis revendre aussitôt 100 actions coûte 100 × 0,06 = 6 USD.", "Variation du jour : (71,23 − 70,50) / 70,50 = +1,04 %."]}
+          ]
+        },
+        {
+          "heading": "Le pas de cotation",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Un prix ne peut pas prendre n'importe quelle valeur : il avance par pas, par exemple 0,01. C'est pour cela qu'une fourchette ne descend jamais sous un pas."},
+            {"kind": "KEY_POINT", "text": "Le prix affiché n'est pas le prix que vous paierez : à l'achat, c'est le prix vendeur ; à la vente, le prix acheteur. La fourchette est un coût de chaque aller-retour."}
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "BID_ASK_SPREAD",
+        "variant": null,
+        "currency": "USD",
+        "caption": "Écartez ou resserrez la fourchette : le coût d'un aller-retour immédiat suit.",
+        "parameters": {"bid": 71.20, "ask": 71.26, "quantity": 100},
+        "series": []
+      },
+      "simulatorLink": {"label": "Ouvrir la fiche de Coca-Cola et lire ses deux prix", "path": "/markets/KO"},
+      "quiz": [
+        {"prompt": "À quel prix achète-t-on un instrument ?", "choices": ["Au prix acheteur", "Au prix vendeur", "À la clôture de la veille", "Au prix moyen de la journée"], "answerIndex": 1, "explanation": "On achète au prix vendeur : le plus bas prix qu'un vendeur accepte, plus haut que le prix acheteur."},
+        {"prompt": "Qu'est-ce que la fourchette ?", "choices": ["L'écart entre le plus haut et le plus bas de la journée", "L'écart entre prix vendeur et prix acheteur", "La variation depuis la veille", "Les frais du courtier"], "answerIndex": 1, "explanation": "La fourchette est l'écart entre le prix auquel on peut acheter et celui auquel on peut vendre."},
+        {"prompt": "Prix acheteur 71,20, prix vendeur 71,26. Combien coûte l'achat puis la revente immédiate de 100 actions ?", "choices": ["0,06 USD", "6 USD", "60 USD", "71,23 USD"], "answerIndex": 1, "explanation": "100 × (71,26 − 71,20) = 6 USD."},
+        {"prompt": "Clôture de la veille 70,50, dernier cours 71,23. Quelle est la variation du jour ?", "choices": ["+0,73 %", "+1,04 %", "−1,04 %", "+7,3 %"], "answerIndex": 1, "explanation": "(71,23 − 70,50) / 70,50 = 0,0104, soit +1,04 %."},
+        {"prompt": "Combien vaut un point de base ?", "choices": ["1 %", "0,1 %", "0,01 %", "0,001 %"], "answerIndex": 2, "explanation": "Un point de base est un centième de pour cent : 0,01 %."}
+      ]
+    },
+    {
+      "slug": "passer-son-premier-ordre",
+      "title": "Passer son premier ordre",
+      "summary": "Au marché, l'ordre s'exécute tout de suite à un prix inconnu ; à cours limité, le prix est maîtrisé mais l'exécution n'est pas sûre.",
+      "durationMinutes": 7,
+      "assetClass": null,
+      "skills": ["Choisir entre un ordre au marché et un ordre à cours limité", "Comprendre un ordre stop"],
+      "glossaryCodes": ["market-order", "limit-order", "stop-order", "stop-limit-order", "pending-order", "day-order", "good-till-cancelled", "partial-fill"],
+      "sections": [
+        {
+          "heading": "L'ordre au marché",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Un ordre au marché dit : « achetez (ou vendez) maintenant, au meilleur prix disponible ». Il s'exécute presque toujours tout de suite, mais le prix n'est pas garanti : s'il y a peu de vendeurs, l'achat peut se faire à plusieurs prix, de plus en plus hauts."}
+          ]
+        },
+        {
+          "heading": "L'ordre à cours limité",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Un ordre à cours limité fixe un prix maximal à l'achat (ou minimal à la vente). Il ne s'exécute qu'à ce prix ou mieux. Tant que le marché n'y arrive pas, il attend, et il peut ne jamais être exécuté."},
+            {"kind": "EXAMPLE", "text": "Coca-Cola cote 71,23 USD ; vous voulez l'acheter à 70 USD au plus", "items": ["Ordre d'achat à cours limité à 70,00 USD : il attend, car le prix vendeur est au-dessus.", "Il faudrait une baisse de (70,00 − 71,23) / 71,23 = −1,73 % pour qu'il s'exécute.", "Si le cours descend à 69,95 USD, l'ordre s'exécute à 70,00 USD au plus."]}
+          ]
+        },
+        {
+          "heading": "Ordres stop, durée et exécution partielle",
+          "blocks": [
+            {"kind": "BULLETS", "items": ["Un ordre stop attend qu'un seuil soit franchi, puis devient un ordre au marché : il sert à limiter une perte ou à entrer sur une tendance.", "Un ordre stop limité devient un ordre à cours limité une fois le seuil franchi.", "Un ordre du jour s'annule à la fin de la séance ; un ordre « jusqu'à annulation » reste en attente.", "Une exécution partielle n'achète qu'une partie de la quantité demandée ; le reste attend."]},
+            {"kind": "KEY_POINT", "text": "Au marché : exécution sûre, prix incertain. À cours limité : prix sûr, exécution incertaine. Choisissez selon ce qui compte le plus."}
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "ORDER_TYPES",
+        "variant": "BUY",
+        "currency": "USD",
+        "caption": "Placez votre limite d'achat : au-dessus du prix du marché, l'ordre s'exécute tout de suite ; en dessous, il attend.",
+        "parameters": {"lastPrice": 71.23, "limitPrice": 70.00},
+        "series": []
+      },
+      "simulatorLink": {"label": "Passer un ordre sur Coca-Cola", "path": "/trade?symbol=KO"},
+      "quiz": [
+        {"prompt": "Quel ordre garantit l'exécution mais pas le prix ?", "choices": ["L'ordre à cours limité", "L'ordre au marché", "L'ordre stop limité", "Aucun"], "answerIndex": 1, "explanation": "L'ordre au marché s'exécute tout de suite, au meilleur prix disponible, quel qu'il soit."},
+        {"prompt": "Un ordre d'achat limité à 70 USD alors que l'action cote 71,23 USD…", "choices": ["S'exécute tout de suite à 71,23", "Attend que le prix descende à 70 ou moins", "Est refusé", "S'exécute à 70 tout de suite"], "answerIndex": 1, "explanation": "Le prix limite est sous le prix du marché : l'ordre attend une baisse."},
+        {"prompt": "Que devient un ordre stop quand son seuil est franchi ?", "choices": ["Il est annulé", "Un ordre au marché", "Un ordre limité au seuil", "Un ordre du jour"], "answerIndex": 1, "explanation": "Un ordre stop devient un ordre au marché dès que le seuil est franchi ; un stop limité, lui, devient un ordre à cours limité."},
+        {"prompt": "Que se passe-t-il pour un ordre du jour non exécuté à la clôture ?", "choices": ["Il est exécuté au prix de clôture", "Il est annulé", "Il reste en attente jusqu'au lendemain", "Il devient un ordre au marché"], "answerIndex": 1, "explanation": "Un ordre du jour ne vit que pendant la séance : non exécuté, il s'annule à la clôture."},
+        {"prompt": "Vous demandez 500 actions et 300 seulement sont achetées. Comment s'appelle cette situation ?", "choices": ["Un rejet", "Une exécution partielle", "Un ordre stop", "Une fourchette"], "answerIndex": 1, "explanation": "Une partie de la quantité est exécutée ; le reste attend : c'est une exécution partielle."}
+      ]
+    },
+    {
+      "slug": "suivre-son-portefeuille",
+      "title": "Suivre son portefeuille",
+      "summary": "Liquidités, positions, prix moyen d'achat : un gain n'est réalisé qu'à la vente, avant il est latent.",
+      "durationMinutes": 7,
+      "assetClass": null,
+      "skills": ["Calculer un prix moyen d'achat", "Distinguer gain latent et gain réalisé"],
+      "glossaryCodes": ["portfolio", "available-cash", "average-price", "unrealized-pnl", "realized-pnl", "total-value"],
+      "sections": [
+        {
+          "heading": "Ce que contient un portefeuille",
+          "blocks": [
+            {"kind": "BULLETS", "items": ["Des liquidités : l'argent disponible pour acheter.", "Des positions : les quantités détenues de chaque instrument.", "Sa valeur totale : liquidités + valeur des positions au dernier cours."]}
+          ]
+        },
+        {
+          "heading": "Le prix moyen d'achat",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Si vous achetez le même instrument plusieurs fois à des prix différents, votre prix de revient est la moyenne de ces prix, pondérée par les quantités. C'est par rapport à lui qu'on mesure le gain ou la perte."}
+          ]
+        },
+        {
+          "heading": "Gain latent et gain réalisé",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Tant que vous gardez une position, son gain ou sa perte est latent : il change avec le cours. Il devient réalisé quand vous vendez : il est alors acquis, quoi que fasse le cours ensuite."},
+            {"kind": "EXAMPLE", "text": "Deux achats de Coca-Cola, puis une vente partielle", "items": ["Achat de 10 actions à 70 USD, puis de 10 à 72 USD : prix moyen (700 + 720) / 20 = 71 USD.", "Le cours monte à 74 USD : gain latent 20 × (74 − 71) = 60 USD.", "Vente de 5 actions à 74 USD : gain réalisé 5 × 3 = 15 USD.", "Il reste 15 actions : gain latent 15 × 3 = 45 USD."]},
+            {"kind": "KEY_POINT", "text": "Un gain n'est acquis qu'à la vente. Avant, il est latent : une baisse du cours peut l'effacer."}
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "POSITION_PNL",
+        "variant": null,
+        "currency": "USD",
+        "caption": "Faites varier le cours et la quantité vendue : la part vendue devient un gain réalisé, le reste reste latent.",
+        "parameters": {"quantity": 20, "averagePrice": 71, "currentPrice": 74, "soldQuantity": 5},
+        "series": []
+      },
+      "simulatorLink": {"label": "Ouvrir mes portefeuilles", "path": "/portfolios"},
+      "quiz": [
+        {"prompt": "Que comprend la valeur totale d'un portefeuille ?", "choices": ["Les seules liquidités", "Les positions au prix d'achat", "Les liquidités et les positions au dernier cours", "Les gains réalisés"], "answerIndex": 2, "explanation": "La valeur totale additionne les liquidités et les positions valorisées au dernier cours."},
+        {"prompt": "10 actions achetées à 70 et 10 à 72. Quel est le prix moyen d'achat ?", "choices": ["70", "71", "72", "142"], "answerIndex": 1, "explanation": "(10 × 70 + 10 × 72) / 20 = 71."},
+        {"prompt": "Quand un gain devient-il réalisé ?", "choices": ["Quand le cours monte", "À la fin de chaque séance", "Quand on vend la position", "Quand on reçoit un relevé"], "answerIndex": 2, "explanation": "Le gain est réalisé à la vente ; avant, il est latent."},
+        {"prompt": "Prix moyen 71, cours 74, 20 actions détenues. Quel est le gain latent ?", "choices": ["3", "20", "60", "74"], "answerIndex": 2, "explanation": "20 × (74 − 71) = 60."},
+        {"prompt": "Pourquoi un gain latent n'est-il pas acquis ?", "choices": ["Parce que la banque le garde", "Parce qu'une baisse du cours peut l'effacer avant la vente", "Parce qu'il est imposé", "Parce qu'il est en devise étrangère"], "answerIndex": 1, "explanation": "Tant que la position est ouverte, son gain suit le cours : il peut disparaître."}
+      ]
+    }
+  ]
+}

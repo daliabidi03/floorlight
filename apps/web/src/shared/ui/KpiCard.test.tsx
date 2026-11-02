@@ -1,5 +1,6 @@
 import { screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { stubPlatform } from "@/test/fake-api";
@@ -52,7 +53,11 @@ describe("KpiCard", () => {
 
   it("propose une bulle d'explication accessible, lue dans le glossaire central", async () => {
     stubPlatform({});
-    renderWithQueryClient(<KpiCard label="PER" value="23,0" glossaryCode="price-earnings" />);
+    renderWithQueryClient(
+      <MemoryRouter>
+        <KpiCard label="PER" value="23,0" glossaryCode="price-earnings" />
+      </MemoryRouter>,
+    );
 
     await userEvent.click(screen.getByRole("button", { name: "C'est quoi : PER ?" }));
 

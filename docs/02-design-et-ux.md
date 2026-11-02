@@ -249,6 +249,12 @@ Relevée écran par écran sur les captures `docs/captures/design/avant-etape-bc
   - une erreur rouvre la section qui la contient ;
   - des préréglages qui remplissent tout le formulaire d'un clic ;
   - le bouton qui lance reste visible en bas de l'écran, avec le résumé de ce qui sera lancé.
+- **Leçon de l'Académie** (Phase 6, ADR-023) : sa place (parcours, « leçon 7 sur 8 », durée), le titre et le résumé ; « À la fin de cette leçon, vous saurez » ; les sections ; l'exemple chiffré dans un encadré aux étapes numérotées ; « À retenir » ; le schéma interactif ; « Essayer dans le simulateur » en bouton principal ; les mots de la leçon avec leur bulle ; la leçon précédente et la suivante.
+- **Schéma interactif** (ADR-023 D4) :
+  - les curseurs à gauche, chacun avec sa valeur écrite et annoncée en mots ; le dessin et les résultats à droite (dessous sur un téléphone) ;
+  - chaque nombre du dessin est aussi écrit dans les résultats ; un gain ou une perte est signé et coloré, jamais la couleur seule ; une phrase s'écrit dans la police du texte, un nombre en chasse fixe ;
+  - « Revenir à l'exemple » remet les valeurs de la leçon ; une série d'illustration porte le badge « Synthétique ».
+- **Liste de cartes cliquables** (parcours, fiches) : le titre est le lien, étendu à toute la carte ; le nom du lien reste court, le reste de la carte le décrit.
 - **Écran de réglages** (paramètres de simulation, ADR-022 D11) :
   - un onglet par thème, l'onglet ouvert dans l'adresse ; l'état en vigueur reste au-dessus des onglets ;
   - chaque champ : son explication en une phrase, ses bornes et sa valeur par défaut dans l'aide, puis la ligne « Effet : … » recalculée à chaque frappe ;

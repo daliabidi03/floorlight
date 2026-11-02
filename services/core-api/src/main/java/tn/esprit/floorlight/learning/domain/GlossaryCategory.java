@@ -10,6 +10,7 @@ public enum GlossaryCategory {
     BONDS,
     MACROECONOMICS,
     COMMODITIES,
+    DERIVATIVES,
     SIMULATION,
     DATA
 }

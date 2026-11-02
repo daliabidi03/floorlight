@@ -1,0 +1,65 @@
+import { GraduationCap } from "lucide-react";
+
+import { toProblem } from "@/shared/lib/api/problem";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { ErrorState } from "@/shared/ui/ErrorState";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { Skeleton } from "@/shared/ui/Skeleton";
+
+import { useCourses } from "../hooks/useCourses";
+import { AssetClassSheets } from "./AssetClassSheets";
+import { CourseCard } from "./CourseCard";
+
+const SKELETON_COURSES = 3;
+
+/**
+ * Académie (FOR-00, FOR-01, FOR-02, ADR-023) : les trois parcours de leçons courtes, chacune avec
+ * un schéma à manipuler et un lien pour essayer dans le simulateur, et les fiches des classes
+ * d'actifs en accès direct.
+ */
+export function AcademyPage() {
+  const { courses, isLoading, error, retry } = useCourses();
+  const sheets = (courses ?? [])
+    .flatMap((course) => course.lessons)
+    .filter((lesson) => lesson.assetClass !== null);
+  return (
+    <div className="flex flex-col gap-8">
+      <PageHeader
+        title="Académie"
+        description="Trois parcours de leçons courtes : chacune explique un mécanisme, propose un schéma à manipuler, puis vous envoie l'essayer dans le simulateur."
+      />
+      {isLoading && (
+        <div aria-busy="true" className="flex flex-col gap-4">
+          <Skeleton className="h-36 w-full" />
+          {Array.from({ length: SKELETON_COURSES }, (_, index) => (
+            <Skeleton key={index} className="h-72 w-full" />
+          ))}
+        </div>
+      )}
+      {error !== null && (
+        <ErrorState
+          message={toProblem(error).detail}
+          correlationId={toProblem(error).correlationId}
+          onRetry={retry}
+        />
+      )}
+      {courses !== null && courses.length === 0 && (
+        <EmptyState
+          title="Aucun parcours pour l'instant"
+          description="Les parcours apparaissent ici dès qu'un formateur les publie."
+          icon={<GraduationCap size={20} aria-hidden="true" />}
+        />
+      )}
+      {courses !== null && courses.length > 0 && (
+        <>
+          {sheets.length > 0 && <AssetClassSheets sheets={sheets} />}
+          <div className="flex flex-col gap-6">
+            {courses.map((course) => (
+              <CourseCard key={course.level} course={course} />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

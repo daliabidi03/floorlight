@@ -1,0 +1,320 @@
+{
+  "level": "ADVANCED",
+  "title": "Avancé",
+  "summary": "VaR et ratios ajustés au risque, backtests honnêtes, options et leurs stratégies, couverture, taux et inflation.",
+  "lessons": [
+    {
+      "slug": "value-at-risk",
+      "title": "La VaR et l'Expected Shortfall",
+      "summary": "La VaR dit quelle perte ne sera dépassée qu'une fois sur vingt (à 95 %) ; l'Expected Shortfall, combien on perd en moyenne ce jour-là.",
+      "durationMinutes": 8,
+      "assetClass": null,
+      "skills": ["Calculer une VaR paramétrique", "Expliquer la différence entre VaR et Expected Shortfall"],
+      "glossaryCodes": ["value-at-risk", "confidence-level", "parametric-var", "historical-var", "monte-carlo-var", "expected-shortfall"],
+      "sections": [
+        {
+          "heading": "Ce que dit la VaR",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "La valeur en risque (VaR) à 95 % sur un jour est la perte qui ne devrait être dépassée qu'une séance sur vingt. Elle s'écrit toujours avec son niveau de confiance et son horizon, et comme un nombre positif : c'est une perte."},
+            {"kind": "BULLETS", "items": ["VaR paramétrique : suppose des rendements de loi normale ; VaR = valeur × z × volatilité d'une séance (z = 1,645 à 95 %, 2,326 à 99 %).", "VaR historique : prend la perte au 5e centile des séances passées, sans supposer de loi.", "VaR Monte Carlo : simule des milliers de séances possibles."]}
+          ]
+        },
+        {
+          "heading": "Un exemple",
+          "blocks": [
+            {"kind": "EXAMPLE", "text": "Portefeuille de 100 000 TND, volatilité d'une séance de 1,5 %", "items": ["VaR 95 % à 1 jour : 100 000 × 1,645 × 0,015 = 2 467,50 TND.", "VaR 99 % à 1 jour : 100 000 × 2,326 × 0,015 = 3 489 TND.", "Expected Shortfall 95 % (loi normale) : 100 000 × 0,015 × 0,1031 / 0,05 = 3 093 TND en moyenne, les jours où la VaR est dépassée."]}
+          ]
+        },
+        {
+          "heading": "Ce que la VaR ne dit pas",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "La VaR ne dit rien de l'ampleur des pertes au-delà de son seuil : une séance sur vingt, on perd plus, peut-être beaucoup plus. L'Expected Shortfall répond à cette question : c'est la perte moyenne de ces mauvais jours."},
+            {"kind": "KEY_POINT", "text": "VaR 95 % à 1 jour de 2 467,50 TND : une séance sur vingt, la perte devrait dépasser ce montant. Ce n'est pas la perte maximale."}
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "VALUE_AT_RISK",
+        "variant": null,
+        "currency": "TND",
+        "caption": "Faites varier la volatilité et le niveau de confiance : la VaR et l'Expected Shortfall à 1 jour suivent.",
+        "parameters": {"portfolioValue": 100000, "dailyVolatility": 1.5, "confidence": 95},
+        "series": []
+      },
+      "simulatorLink": {"label": "Voir la VaR de mes portefeuilles", "path": "/portfolios"},
+      "quiz": [
+        {"prompt": "Que signifie « VaR 95 % à 1 jour de 2 467,50 TND » ?", "choices": ["On ne perdra jamais plus de 2 467,50 TND", "Une séance sur vingt, la perte devrait dépasser 2 467,50 TND", "On gagnera 2 467,50 TND 95 % du temps", "La perte moyenne est de 2 467,50 TND"], "answerIndex": 1, "explanation": "La VaR est un seuil : il est dépassé avec 5 % de chances. Ce n'est ni une perte maximale ni une moyenne."},
+        {"prompt": "Portefeuille de 100 000 TND, volatilité d'une séance 1,5 %, z = 1,645. VaR 95 % à 1 jour ?", "choices": ["1 500 TND", "1 645 TND", "2 467,50 TND", "3 094 TND"], "answerIndex": 2, "explanation": "100 000 × 1,645 × 0,015 = 2 467,50 TND."},
+        {"prompt": "Que mesure l'Expected Shortfall ?", "choices": ["La perte moyenne les jours où la VaR est dépassée", "Le gain moyen", "La volatilité annuelle", "La perte maximale possible"], "answerIndex": 0, "explanation": "Elle répond à « quand ça va mal, on perd combien en moyenne ? »."},
+        {"prompt": "Quelle VaR ne suppose aucune loi des rendements ?", "choices": ["La VaR paramétrique", "La VaR historique", "Aucune", "La VaR à 99 %"], "answerIndex": 1, "explanation": "La VaR historique lit directement le centile des pertes passées."},
+        {"prompt": "En passant de 95 % à 99 % de confiance, la VaR…", "choices": ["Baisse", "Ne change pas", "Monte", "Devient négative"], "answerIndex": 2, "explanation": "On cherche un seuil plus rarement dépassé : il est plus loin, la VaR monte (z passe de 1,645 à 2,326)."}
+      ]
+    },
+    {
+      "slug": "sharpe-et-sortino",
+      "title": "Rendement ajusté au risque : Sharpe et Sortino",
+      "summary": "Un rendement ne se juge pas seul : le ratio de Sharpe dit combien il rapporte par unité de risque pris.",
+      "durationMinutes": 7,
+      "assetClass": null,
+      "skills": ["Calculer un ratio de Sharpe", "Comparer deux placements à risque différent"],
+      "glossaryCodes": ["sharpe-ratio", "sortino-ratio", "risk-free-rate", "beta", "benchmark-index"],
+      "sections": [
+        {
+          "heading": "Le ratio de Sharpe",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Le ratio de Sharpe divise le rendement en plus du taux sans risque par la volatilité. Il répond à : combien ce placement a-t-il rapporté pour chaque point de risque pris ?"},
+            {"kind": "EXAMPLE", "text": "Deux placements, taux sans risque de 4 %", "items": ["A : rendement 12 %, volatilité 16 % ; Sharpe = (12 − 4) / 16 = 0,50.", "B : rendement 9 %, volatilité 8 % ; Sharpe = (9 − 4) / 8 = 0,63.", "B rapporte moins, mais mieux par unité de risque."]}
+          ]
+        },
+        {
+          "heading": "Sortino et bêta",
+          "blocks": [
+            {"kind": "BULLETS", "items": ["Le ratio de Sortino ne compte que la volatilité des baisses : une hausse forte n'est pas un risque.", "Le bêta compare un actif à un indice de référence : bêta 1,2, l'actif bouge en moyenne de 1,2 % quand l'indice bouge de 1 %."]},
+            {"kind": "KEY_POINT", "text": "Comparer deux rendements sans regarder leur risque, c'est comparer deux vitesses sans regarder la route. Les classements de l'Arène utilisent un rendement ajusté au risque."}
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "SHARPE_RATIO",
+        "variant": null,
+        "currency": null,
+        "caption": "Faites varier le rendement, la volatilité et le taux sans risque : le ratio de Sharpe suit.",
+        "parameters": {"annualReturn": 12, "annualVolatility": 16, "riskFreeRate": 4},
+        "series": []
+      },
+      "simulatorLink": {"label": "Voir le ratio de Sharpe de mes portefeuilles", "path": "/portfolios"},
+      "quiz": [
+        {"prompt": "Rendement 12 %, taux sans risque 4 %, volatilité 16 %. Ratio de Sharpe ?", "choices": ["0,25", "0,50", "0,75", "3"], "answerIndex": 1, "explanation": "(12 − 4) / 16 = 0,50."},
+        {"prompt": "Que mesure le ratio de Sharpe ?", "choices": ["Le rendement brut", "Le rendement en plus du taux sans risque par unité de volatilité", "Le nombre d'ordres", "La perte maximale"], "answerIndex": 1, "explanation": "Il rapporte l'excédent de rendement au risque pris."},
+        {"prompt": "Quelle volatilité le ratio de Sortino retient-il ?", "choices": ["Toute la volatilité", "Celle des seules baisses", "Celle des seules hausses", "Celle de l'indice"], "answerIndex": 1, "explanation": "Sortino ne pénalise que les variations à la baisse."},
+        {"prompt": "Un actif a un bêta de 1,2. L'indice monte de 1 %. Que fait l'actif, en moyenne ?", "choices": ["+0,8 %", "+1 %", "+1,2 %", "+2,2 %"], "answerIndex": 2, "explanation": "Le bêta mesure la sensibilité moyenne à l'indice : 1,2 × 1 % = +1,2 %."},
+        {"prompt": "A : 12 % de rendement, Sharpe 0,50. B : 9 %, Sharpe 0,63. Lequel a le meilleur rendement ajusté au risque ?", "choices": ["A", "B", "Égalité", "Impossible à dire"], "answerIndex": 1, "explanation": "Le ratio de Sharpe de B est plus élevé : il rapporte plus par unité de risque."}
+      ]
+    },
+    {
+      "slug": "backtester-sans-se-tromper",
+      "title": "Backtester sans se tromper",
+      "summary": "Un backtest rejoue une stratégie sur le passé ; trois pièges le rendent trop beau : lire le futur, trop régler, oublier les coûts.",
+      "durationMinutes": 8,
+      "assetClass": null,
+      "skills": ["Reconnaître un biais d'anticipation", "Mesurer l'effet des coûts sur une stratégie active"],
+      "glossaryCodes": ["backtest", "look-ahead-bias", "buy-and-hold", "equity-curve"],
+      "sections": [
+        {
+          "heading": "Rejouer le passé",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Un backtest applique des règles d'achat et de vente à l'historique d'un actif, séance par séance, et trace la valeur du portefeuille. On le compare toujours à une référence simple : acheter le premier jour et garder jusqu'au bout."}
+          ]
+        },
+        {
+          "heading": "Trois pièges",
+          "blocks": [
+            {"kind": "BULLETS", "items": ["Le biais d'anticipation : utiliser une information qu'on n'avait pas encore, comme décider à l'ouverture avec le prix de clôture du même jour.", "Le surapprentissage : régler les paramètres jusqu'à ce que le passé soit parfait ; la stratégie colle au bruit et échoue ensuite.", "L'oubli des coûts : une stratégie qui passe beaucoup d'ordres paraît rentable sans frais, et ne l'est plus avec."]},
+            {"kind": "PARAGRAPH", "text": "Dans Floorlight, une stratégie décide à la clôture avec les seuls cours connus ce jour-là, et l'ordre s'exécute à l'ouverture suivante, avec le même modèle de coûts que le trading manuel. Un test vérifie qu'aucune décision ne change quand on modifie les cours qui la suivent."}
+          ]
+        },
+        {
+          "heading": "Le poids des coûts",
+          "blocks": [
+            {"kind": "EXAMPLE", "text": "Une stratégie gagne 15 % par an avant coûts", "items": ["50 ordres par an, à 0,25 % de coût chacun : 50 × 0,25 % = 12,5 % par an.", "Rendement après coûts : environ 15 % − 12,5 % = 2,5 % (approximation qui ignore les intérêts composés).", "Avec 10 ordres par an : 15 % − 2,5 % = 12,5 %."]},
+            {"kind": "KEY_POINT", "text": "Un bon backtest bat l'achat-conservation après coûts, sur une période qu'on n'a pas utilisée pour le régler."}
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "COST_DRAG",
+        "variant": null,
+        "currency": null,
+        "caption": "Faites varier le nombre d'ordres par an : le rendement après coûts fond quand la stratégie s'agite.",
+        "parameters": {"grossAnnualReturn": 15, "tradesPerYear": 50, "costPerTradeBps": 25},
+        "series": []
+      },
+      "simulatorLink": {"label": "Lancer un backtest face à l'achat-conservation", "path": "/strategies"},
+      "quiz": [
+        {"prompt": "Qu'est-ce que le biais d'anticipation ?", "choices": ["Acheter trop tôt", "Utiliser une information qu'on n'avait pas encore au moment de décider", "Oublier les dividendes", "Vendre trop tard"], "answerIndex": 1, "explanation": "Lire le futur rend un backtest irréaliste : aucune vraie stratégie ne le peut."},
+        {"prompt": "À quelle référence compare-t-on toujours une stratégie ?", "choices": ["Au taux de la BCT", "À l'achat-conservation", "À la meilleure action de l'année", "Au RSI"], "answerIndex": 1, "explanation": "Acheter le premier jour et garder est la référence simple qu'une stratégie active doit battre."},
+        {"prompt": "Qu'est-ce que le surapprentissage ?", "choices": ["Régler une stratégie jusqu'à coller au passé, au point d'échouer ensuite", "Apprendre trop de leçons", "Utiliser trop d'actifs", "Backtester sur dix ans"], "answerIndex": 0, "explanation": "Des paramètres trop ajustés suivent le bruit du passé, pas une règle qui dure."},
+        {"prompt": "15 % par an avant coûts, 50 ordres à 0,25 %. Rendement après coûts, environ ?", "choices": ["2,5 %", "12,5 %", "14,75 %", "15 %"], "answerIndex": 0, "explanation": "50 × 0,25 % = 12,5 % de coûts ; 15 % − 12,5 % ≈ 2,5 %."},
+        {"prompt": "Dans Floorlight, quand s'exécute l'ordre décidé à la clôture d'une séance ?", "choices": ["À la même clôture", "À l'ouverture de la séance suivante", "Une semaine plus tard", "Jamais"], "answerIndex": 1, "explanation": "La décision se prend avec les cours connus ; l'exécution vient ensuite, à l'ouverture suivante."}
+      ]
+    },
+    {
+      "slug": "les-options",
+      "title": "Les options : call, put et prix d'exercice",
+      "summary": "Une option donne le droit, pas l'obligation, d'acheter ou de vendre à un prix fixé ; on paie ce droit par une prime.",
+      "durationMinutes": 9,
+      "assetClass": null,
+      "skills": ["Calculer la valeur d'un call et d'un put à l'échéance", "Trouver le point mort d'une option"],
+      "glossaryCodes": ["call-option", "put-option", "strike-price", "option-premium", "black-scholes"],
+      "sections": [
+        {
+          "heading": "Un droit, pas une obligation",
+          "blocks": [
+            {"kind": "BULLETS", "items": ["Un call donne le droit d'acheter un actif (le sous-jacent) à un prix fixé, le prix d'exercice, jusqu'à une date, l'échéance.", "Un put donne le droit de le vendre au prix d'exercice.", "L'acheteur paie une prime au vendeur ; c'est tout ce qu'il peut perdre."]}
+          ]
+        },
+        {
+          "heading": "À l'échéance",
+          "blocks": [
+            {"kind": "EXAMPLE", "text": "Call de prix d'exercice 100, prime 4 ; put de prix d'exercice 100, prime 3", "items": ["Le sous-jacent finit à 110 : le call vaut 110 − 100 = 10 ; gain 10 − 4 = 6 par action.", "Il finit à 95 : le call ne vaut rien ; perte limitée à la prime, 4.", "Point mort du call : 100 + 4 = 104.", "Le sous-jacent finit à 90 : le put vaut 100 − 90 = 10 ; gain 10 − 3 = 7."]}
+          ]
+        },
+        {
+          "heading": "Le prix d'une option avant l'échéance",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Avant l'échéance, la prime dépend du prix du sous-jacent, du prix d'exercice, du temps restant, de la volatilité et des taux. Le modèle de Black et Scholes donne ce prix théorique ; plus la volatilité est forte, plus l'option est chère, car un grand mouvement devient plus probable."},
+            {"kind": "KEY_POINT", "text": "L'acheteur d'une option risque au plus sa prime ; le vendeur encaisse la prime mais prend le risque du mouvement."}
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "OPTION_PAYOFF",
+        "variant": "CALL",
+        "currency": null,
+        "caption": "Choisissez un call ou un put et déplacez le prix du sous-jacent à l'échéance : le gain ou la perte suit.",
+        "parameters": {"strike": 100, "premium": 4, "spot": 110},
+        "series": []
+      },
+      "simulatorLink": {"label": "Ouvrir la fiche de Coca-Cola, un sous-jacent possible", "path": "/markets/KO"},
+      "quiz": [
+        {"prompt": "Que donne un call à son acheteur ?", "choices": ["L'obligation d'acheter", "Le droit d'acheter au prix d'exercice", "Le droit de vendre au prix d'exercice", "Un dividende"], "answerIndex": 1, "explanation": "Un call est un droit d'achat, pas une obligation."},
+        {"prompt": "Call de prix d'exercice 100, prime 4 ; le sous-jacent finit à 110. Gain par action ?", "choices": ["4", "6", "10", "14"], "answerIndex": 1, "explanation": "Valeur 110 − 100 = 10, moins la prime 4 : gain 6."},
+        {"prompt": "Même call ; le sous-jacent finit à 95. Que perd l'acheteur ?", "choices": ["Rien", "La prime, 4", "5", "9"], "answerIndex": 1, "explanation": "Le call n'est pas exercé : la perte se limite à la prime."},
+        {"prompt": "Quel est le point mort de ce call ?", "choices": ["96", "100", "104", "110"], "answerIndex": 2, "explanation": "Il faut que le sous-jacent dépasse le prix d'exercice plus la prime : 100 + 4 = 104."},
+        {"prompt": "La volatilité du sous-jacent monte. Que fait, le plus souvent, la prime d'une option ?", "choices": ["Elle baisse", "Elle monte", "Elle ne bouge pas", "Elle devient négative"], "answerIndex": 1, "explanation": "Un grand mouvement devient plus probable : le droit vaut plus cher."}
+      ]
+    },
+    {
+      "slug": "strategies-d-options",
+      "title": "Stratégies d'options : call couvert, straddle, spread",
+      "summary": "Combiner options et actions dessine des profils de gain sur mesure : plafonner, parier sur un grand mouvement, ou limiter son coût.",
+      "durationMinutes": 9,
+      "assetClass": null,
+      "skills": ["Lire un diagramme de gain et de perte", "Choisir une stratégie selon son scénario"],
+      "glossaryCodes": ["covered-call", "straddle", "vertical-spread"],
+      "sections": [
+        {
+          "heading": "Le call couvert",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "On détient l'action et on vend un call au-dessus du prix actuel. La prime encaissée amortit une baisse ; en échange, le gain est plafonné au prix d'exercice."},
+            {"kind": "EXAMPLE", "text": "Action achetée 100, call vendu au prix d'exercice 110 pour une prime de 1,50", "items": ["L'action finit à 120 : gain 10 (plafonné à 110) + 1,50 = 11,50.", "Elle finit à 90 : perte 10 − 1,50 = 8,50."]}
+          ]
+        },
+        {
+          "heading": "Le straddle",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "On achète un call et un put au même prix d'exercice. On gagne si le prix bouge beaucoup, dans un sens ou dans l'autre ; on perd les deux primes s'il reste immobile."},
+            {"kind": "EXAMPLE", "text": "Call 100 à 4 et put 100 à 3,50 : coût 7,50", "items": ["Gain si le sous-jacent finit au-dessus de 107,50 ou au-dessous de 92,50.", "Perte maximale 7,50, s'il finit exactement à 100."]}
+          ]
+        },
+        {
+          "heading": "Le spread haussier",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "On achète un call à un prix d'exercice et on en vend un autre plus haut. La prime encaissée réduit le coût ; le gain est plafonné."},
+            {"kind": "EXAMPLE", "text": "Achat du call 100 à 4, vente du call 110 à 1,50 : coût net 2,50", "items": ["Gain maximal : (110 − 100) − 2,50 = 7,50, au-dessus de 110.", "Perte maximale : 2,50, sous 100."]},
+            {"kind": "KEY_POINT", "text": "Chaque stratégie correspond à un scénario : légère hausse (call couvert, spread haussier), grand mouvement sans savoir le sens (straddle)."}
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "STRATEGY_PAYOFF",
+        "variant": "COVERED_CALL",
+        "currency": null,
+        "caption": "Choisissez la stratégie et déplacez le prix du sous-jacent à l'échéance : le diagramme montre le gain ou la perte.",
+        "parameters": {"stockPrice": 100, "lowStrike": 100, "highStrike": 110, "lowCallPremium": 4, "highCallPremium": 1.50, "putPremium": 3.50, "spot": 120},
+        "series": []
+      },
+      "simulatorLink": {"label": "Acheter l'action, première jambe d'un call couvert", "path": "/trade?symbol=KO"},
+      "quiz": [
+        {"prompt": "Que fait-on dans un call couvert ?", "choices": ["On achète un call et un put", "On détient l'action et on vend un call", "On vend l'action et on achète un put", "On achète deux calls"], "answerIndex": 1, "explanation": "On vend un call sur une action qu'on détient : le call est « couvert » par l'action."},
+        {"prompt": "Action achetée 100, call 110 vendu à 1,50 ; l'action finit à 120. Gain ?", "choices": ["1,50", "10", "11,50", "21,50"], "answerIndex": 2, "explanation": "Le gain de l'action est plafonné à 10 (jusqu'à 110), plus la prime 1,50 : 11,50."},
+        {"prompt": "Dans quel scénario un straddle gagne-t-il ?", "choices": ["Le prix ne bouge pas", "Le prix bouge beaucoup, dans un sens ou dans l'autre", "Le prix monte un peu", "Les taux baissent"], "answerIndex": 1, "explanation": "Il faut que le mouvement dépasse le coût des deux primes, dans un sens ou dans l'autre."},
+        {"prompt": "Call 100 acheté à 4, call 110 vendu à 1,50. Gain maximal ?", "choices": ["2,50", "7,50", "10", "12,50"], "answerIndex": 1, "explanation": "Écart des prix d'exercice 10, moins le coût net 2,50 : 7,50."},
+        {"prompt": "Même spread. Perte maximale ?", "choices": ["1,50", "2,50", "4", "10"], "answerIndex": 1, "explanation": "Sous 100, les deux calls ne valent rien : on perd le coût net, 2,50."}
+      ]
+    },
+    {
+      "slug": "couverture-et-paires",
+      "title": "Couverture et trading de paires",
+      "summary": "Se couvrir, c'est prendre une position qui gagne quand l'autre perd ; le trading de paires parie sur le retour d'un écart habituel.",
+      "durationMinutes": 8,
+      "assetClass": null,
+      "skills": ["Calculer l'effet d'un ratio de couverture", "Expliquer le principe du trading de paires"],
+      "glossaryCodes": ["hedging", "pairs-trading", "correlation"],
+      "sections": [
+        {
+          "heading": "La couverture",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Une entreprise tunisienne qui sera payée en euros dans trois mois craint une baisse de l'euro. Elle peut vendre des euros à terme dès aujourd'hui : si l'euro baisse, ce qu'elle perd sur sa créance, elle le gagne sur sa vente à terme. Le ratio de couverture dit quelle part de l'exposition est protégée."},
+            {"kind": "EXAMPLE", "text": "Créance de 34 000 TND en euros, couverte à 80 %, l'euro baisse de 3 %", "items": ["Perte sur la créance : 34 000 × 3 % = 1 020 TND.", "Gain sur la couverture : 80 % × 1 020 = 816 TND.", "Perte nette : 204 TND, au lieu de 1 020 TND.", "Si l'euro avait monté de 3 %, la couverture aurait aussi effacé 80 % du gain."]}
+          ]
+        },
+        {
+          "heading": "Le trading de paires",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Deux actifs proches (deux banques, deux pétroles) évoluent souvent ensemble. Quand l'écart entre eux s'éloigne de sa moyenne, on vend le plus cher et on achète le moins cher, en pariant que l'écart reviendra. Le gain ne dépend plus du sens du marché, seulement de l'écart."},
+            {"kind": "KEY_POINT", "text": "Se couvrir réduit le risque, mais aussi le gain possible : on paie la tranquillité. Et une paire peut cesser d'évoluer ensemble : l'écart ne revient pas toujours."}
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "HEDGE",
+        "variant": null,
+        "currency": "TND",
+        "caption": "Faites varier le ratio de couverture et le mouvement de l'euro : la perte ou le gain net suit.",
+        "parameters": {"positionValue": 34000, "hedgeRatio": 80, "marketMove": -3},
+        "series": []
+      },
+      "simulatorLink": {"label": "Ouvrir l'euro face au dinar, la devise à couvrir", "path": "/markets/EURTND"},
+      "quiz": [
+        {"prompt": "À quoi sert une couverture ?", "choices": ["À doubler le gain", "À prendre une position qui gagne quand l'exposition perd", "À éviter les frais", "À augmenter la volatilité"], "answerIndex": 1, "explanation": "La couverture compense une perte possible par un gain sur une position opposée."},
+        {"prompt": "Exposition de 34 000 TND, couverte à 80 %, baisse de 3 %. Perte nette ?", "choices": ["0 TND", "204 TND", "816 TND", "1 020 TND"], "answerIndex": 1, "explanation": "Perte 1 020 TND, compensée à 80 % (816 TND) : reste 204 TND."},
+        {"prompt": "Que se passe-t-il pour le gain si l'euro monte, avec une couverture à 80 % ?", "choices": ["Il est doublé", "80 % du gain est effacé par la couverture", "Il est inchangé", "Il devient une perte"], "answerIndex": 1, "explanation": "La couverture perd quand l'exposition gagne : on renonce à la plus grande partie du gain."},
+        {"prompt": "Dans le trading de paires, de quoi dépend le gain ?", "choices": ["Du sens du marché", "De l'écart entre les deux actifs", "Du dividende", "Du taux directeur"], "answerIndex": 1, "explanation": "On est acheteur d'un actif et vendeur de l'autre : seul l'écart compte."},
+        {"prompt": "Quel est le principal risque du trading de paires ?", "choices": ["Les deux actifs cessent d'évoluer ensemble et l'écart ne revient pas", "Les frais sont nuls", "Le marché ferme", "La couverture est trop forte"], "answerIndex": 0, "explanation": "Le pari repose sur le retour de l'écart ; si la relation se casse, la perte peut grandir."}
+      ]
+    },
+    {
+      "slug": "taux-inflation-et-marches",
+      "title": "Taux, inflation et marchés",
+      "summary": "Les banques centrales fixent les taux pour contenir l'inflation ; leurs décisions font bouger obligations, actions et devises.",
+      "durationMinutes": 8,
+      "assetClass": null,
+      "skills": ["Expliquer le rôle d'un taux directeur", "Estimer l'effet d'une hausse des taux sur une obligation longue"],
+      "glossaryCodes": ["policy-rate", "inflation", "yield-curve", "duration", "rate-sensitivity", "rate-differential"],
+      "sections": [
+        {
+          "heading": "Le rôle des banques centrales",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "Une banque centrale (la Banque centrale de Tunisie, la BCE, la Réserve fédérale américaine) fixe un taux directeur : le prix auquel les banques se financent. Quand l'inflation monte trop, elle relève ce taux pour freiner le crédit et la demande ; quand l'économie ralentit, elle le baisse."},
+            {"kind": "BULLETS", "items": ["Taux en hausse : les obligations existantes perdent de la valeur, les actions sont souvent sous pression.", "Taux en hausse : la devise attire les capitaux et tend à monter.", "La courbe des taux montre les taux selon la durée de l'emprunt."]}
+          ]
+        },
+        {
+          "heading": "La duration",
+          "blocks": [
+            {"kind": "PARAGRAPH", "text": "La duration modifiée dit de combien de pour cent le prix d'une obligation change pour un point de taux. Plus l'échéance est lointaine et le coupon faible, plus elle est grande."},
+            {"kind": "EXAMPLE", "text": "Obligation à 10 ans, coupon 4 %, nominal 1 000, achetée au pair", "items": ["Duration modifiée : environ 8,1 ; un point de taux en plus fait perdre environ 8 % au prix.", "Les taux passent de 4 % à 6 % : prix = 40 × (1 − 1,06⁻¹⁰) / 0,06 + 1 000 / 1,06¹⁰ = 294,40 + 558,39 = 852,80.", "Perte : −14,7 % ; un peu moins que 2 × 8,1 %, car la relation entre prix et taux n'est pas une droite."]},
+            {"kind": "KEY_POINT", "text": "Une décision de taux touche tous les marchés à la fois : c'est pourquoi le calendrier des banques centrales est suivi de si près."}
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "BOND_PRICE",
+        "variant": null,
+        "currency": null,
+        "caption": "Déplacez le taux du marché : une obligation à 10 ans réagit bien plus qu'une obligation à 3 ans.",
+        "parameters": {"faceValue": 1000, "couponRate": 4, "years": 10, "marketRate": 4},
+        "series": []
+      },
+      "simulatorLink": {"label": "Voir les indicateurs et le calendrier des banques centrales", "path": "/markets#economie"},
+      "quiz": [
+        {"prompt": "Pourquoi une banque centrale relève-t-elle son taux directeur ?", "choices": ["Pour accélérer l'inflation", "Pour freiner le crédit et contenir l'inflation", "Pour faire baisser sa devise", "Pour soutenir la Bourse"], "answerIndex": 1, "explanation": "Un taux plus haut rend le crédit plus cher et freine la demande, donc l'inflation."},
+        {"prompt": "Les taux montent. Que fait, le plus souvent, la devise du pays ?", "choices": ["Elle baisse", "Elle tend à monter, car elle attire les capitaux", "Elle ne bouge pas", "Elle est suspendue"], "answerIndex": 1, "explanation": "Des placements mieux rémunérés attirent les capitaux étrangers."},
+        {"prompt": "Duration modifiée de 8,1 : les taux montent d'un point. Que fait le prix, environ ?", "choices": ["+8 %", "−1 %", "−8 %", "−81 %"], "answerIndex": 2, "explanation": "La duration modifiée donne la variation en % pour un point de taux : environ −8 %."},
+        {"prompt": "Laquelle de ces obligations est la plus sensible aux taux ?", "choices": ["Échéance 1 an, coupon 6 %", "Échéance 3 ans, coupon 5 %", "Échéance 10 ans, coupon 4 %", "Toutes autant"], "answerIndex": 2, "explanation": "Échéance lointaine et coupon faible : la duration la plus grande."},
+        {"prompt": "Que montre la courbe des taux ?", "choices": ["Les taux selon la durée de l'emprunt", "L'inflation mois par mois", "Le cours d'une obligation dans le temps", "Les dividendes"], "answerIndex": 0, "explanation": "Elle relie les taux d'intérêt aux différentes échéances, de quelques mois à trente ans."}
+      ]
+    }
+  ]
+}

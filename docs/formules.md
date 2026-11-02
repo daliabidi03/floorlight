@@ -22,7 +22,7 @@
 
 ## Modèle de fiche
 
-Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (domaines : `MKT` marché, `ANA` analyse technique, `MAC` macroéconomie, `TRD` trading, `RSK` risque, `STR` stratégies, `OPT` options, `AI` IA, `ST` stress testing, `ACT` actuariat).
+Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (domaines : `MKT` marché, `ANA` analyse technique, `EDU` schémas de l'Académie, `MAC` macroéconomie, `TRD` trading, `RSK` risque, `STR` stratégies, `OPT` options, `AI` IA, `ST` stress testing, `ACT` actuariat).
 
 ```markdown
 ### F-XXX-00 — Nom de la formule
@@ -123,6 +123,27 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ADM-02 | Aperçu de l'effet d'un paramètre de modèle de prix | ADM-06 | `apps/web/src/features/admin/utils/parameter-effects.ts::parameterEffect` | `parameter-effects.test.ts` | ✅ |
 | F-ADM-03 | Coût d'un ordre égal à 1 % du volume quotidien | ADM-06, TRD-02 | `parameter-effects.ts::typicalOrderCost` | `parameter-effects.test.ts` | ✅ |
 | F-ADM-04 | Durée d'une séance de New York rejouée | ADM-06 | `parameter-effects.ts::replayedSessionSeconds` | `parameter-effects.test.ts` | ✅ |
+| F-EDU-01 | Achat au marché dans un carnet d'ordres | FOR-01 | `diagram-formulas.ts::marketBuyFill` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-02 | Rendement total d'une action | FOR-02 | `diagram-formulas.ts::totalReturn` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-03 | Prix d'une obligation à coupon annuel | FOR-02, FOR-01 | `diagram-formulas.ts::bondPrice` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-04 | Exposition à une matière première | FOR-02 | `diagram-formulas.ts::commodityExposure` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-05 | Valeur d'un montant en devise étrangère | FOR-02 | `diagram-formulas.ts::currencyValue` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-06 | Fourchette et coût d'un aller-retour | FOR-01 | `diagram-formulas.ts::spreadCost` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-07 | Exécution immédiate d'un ordre à cours limité | FOR-01 | `diagram-formulas.ts::limitOrderStatus` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-08 | Gain réalisé et gain latent d'une position | FOR-01 | `diagram-formulas.ts::positionPnl` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-09 | Variation typique d'une séance | FOR-01 | `diagram-formulas.ts::dailyRange` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-10 | Seuils d'un stop-loss et d'un take-profit | FOR-01, RSK-03 | `diagram-formulas.ts::protectionLevels` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-11 | Volatilité d'un portefeuille de deux actifs | FOR-01 | `diagram-formulas.ts::twoAssetVolatility` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-12 | Coût d'un ordre et d'une année d'ordres | FOR-01, TRD-02 | `diagram-formulas.ts::tradingCosts` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-13 | Parties d'une bougie | FOR-01 | `diagram-formulas.ts::candleParts` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-14 | Moyenne mobile simple d'illustration | FOR-01 | `diagram-formulas.ts::simpleMovingAverage` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-15 | RSI à partir des moyennes de hausse et de baisse | FOR-01 | `diagram-formulas.ts::relativeStrengthIndex` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-16 | VaR et Expected Shortfall paramétriques à 1 jour | FOR-01, RSK-02 | `diagram-formulas.ts::parametricValueAtRisk` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-17 | Ratio de Sharpe d'illustration | FOR-01 | `diagram-formulas.ts::sharpeRatio` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-18 | Rendement après coûts d'une stratégie active | FOR-01, ANA-05 | `diagram-formulas.ts::netReturnAfterCosts` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-19 | Gain d'une option achetée à l'échéance | FOR-04 | `diagram-formulas.ts::optionPayoff` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-20 | Gain d'une stratégie d'options à l'échéance | FOR-04 | `diagram-formulas.ts::strategyPayoff` | `diagram-formulas.test.ts` | ✅ |
+| F-EDU-21 | Résultat d'une exposition couverte | FOR-04 | `diagram-formulas.ts::hedgedResult` | `diagram-formulas.test.ts` | ✅ |
 | F-STR-01 | Momentum | ANA-04 | `backtest/rules.py::momentum` | `test_rules.py`, `test_look_ahead.py` | ✅ |
 | F-STR-02 | Rendement annualisé composé | ANA-05 | `backtest/metrics.py::annualized_return` | `test_hand_calculated.py` | ✅ |
 | F-STR-03 | Backtest journalier sans biais d'anticipation | ANA-03, ANA-04, ANA-05 | `backtest/engine.py::run_strategy`, `past.py::PastSeries` | `test_hand_calculated.py`, `test_look_ahead.py`, `test_backtests_integration.py` | ✅ |
@@ -1089,6 +1110,241 @@ Les mesures d'un backtest réutilisent celles du risque d'un portefeuille, appli
 - **Exemple calculé à la main :** $K = 10\,000$, $V = 10\,970{,}19$ puis $11\,210$ : $I = $ **109,7019** puis **112,1** ; un second backtest de $K = 5\,000$ qui commence une séance plus tard, $V = 5\,000$ puis $5\,600$ : pas de valeur le premier jour, puis **100** et **112**.
 - **Implémentation :** `apps/web src/features/my-analyses/utils/comparison.ts::baseHundredCurves` (affichage seulement : nombres à virgule flottante, CLAUDE.md §9)
 - **Test :** `comparison.test.ts` (exemple ci-dessus)
+
+## Académie (F-EDU)
+
+Schémas interactifs des leçons (ADR-023 D4) : des formules d'une ligne recalculées dans l'interface à chaque mouvement de curseur, pour illustrer. Nombres à virgule flottante, affichage seulement (CLAUDE.md §9) ; les pourcentages arrivent comme dans la leçon (5 pour 5 %). Chaque exemple est celui de la leçon, calculé à la main.
+
+### F-EDU-01 — Achat au marché dans un carnet d'ordres
+
+- **Exigences :** FOR-01.
+- **Définition :** les niveaux vendeurs $(p_i, q_i)$ triés du moins cher au plus cher sont pris tour à tour : $x_i = \min(Q_{\text{reste}}, q_i)$ ; montant $M = \sum x_i p_i$, prix moyen $\bar p = M / \sum x_i$, dernier cours = prix du dernier niveau touché.
+- **Hypothèses et limites :** carnet figé pendant l'achat ; sans frais ni fourchette (leçon « Ce qui se passe sur un marché ») ; ce qui dépasse l'offre reste non servi.
+- **Source :** fonctionnement usuel d'un carnet d'ordres à priorité prix (par exemple les règles de négociation d'Euronext ou de la BVMT).
+- **Exemple calculé à la main :** 200 à 18,50 puis 300 à 18,55, achat de 300 : $200 \times 18{,}50 + 100 \times 18{,}55 = $ **5 555**, prix moyen **18,517**, dernier cours **18,55**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::marketBuyFill`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-01 »)
+- **Affichage :** schéma de la leçon « Ce qui se passe sur un marché » : quantité achetée, prix moyen payé, montant, dernier cours après l'achat.
+
+### F-EDU-02 — Rendement total d'une action
+
+- **Exigences :** FOR-02.
+- **Définition :** $G = q\,(P_v - P_a + D)$ ; $R = (P_v - P_a + D) / P_a$.
+- **Hypothèses et limites :** avant frais et impôts ; dividende reçu une fois.
+- **Source :** définition usuelle du rendement total (plus-value et revenu).
+- **Exemple calculé à la main :** 50 actions, achat 20, vente 22, dividende 0,80 : $G = 50 \times 2{,}80 = $ **140**, $R = $ **+14 %**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::totalReturn`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-02 »)
+- **Affichage :** schéma de la leçon fiche « les actions ».
+
+### F-EDU-03 — Prix d'une obligation à coupon annuel
+
+- **Exigences :** FOR-02, FOR-01.
+- **Définition :** $P = \sum_{t=1}^{n} \dfrac{c\,N}{(1+r)^t} + \dfrac{N}{(1+r)^n}$ ($c$ coupon, $r$ taux du marché, $n$ années).
+- **Hypothèses et limites :** coupon annuel, date de coupon juste passée, même taux pour toutes les échéances ; le prix des obligations du simulateur suit F-MKT (courbe du jour).
+- **Source :** Hull, *Options, Futures and Other Derivatives*, ch. 4 (évaluation d'une obligation).
+- **Exemple calculé à la main :** $N = 1\,000$, $c = 5\,\%$, $n = 3$ : à $r = 5\,\%$, **1 000** (au pair) ; à $r = 6\,\%$ : $47{,}17 + 44{,}50 + 881{,}60 = $ **973,27**. À 10 ans, coupon 4 %, $r = 6\,\%$ : **852,80**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::bondPrice`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-03 ») ; `LessonPage.test.tsx` et parcours `academy.spec.ts` (973,27 à 6 %)
+- **Affichage :** schéma de la leçon fiche « les obligations », « Taux, inflation et marchés ».
+
+### F-EDU-04 — Exposition à une matière première
+
+- **Exigences :** FOR-02.
+- **Définition :** $E = p \times u \times n$ ; gain $= E \times \Delta\%$.
+- **Hypothèses et limites :** sans effet de levier ni appel de marge.
+- **Source :** définition d'une position sur contrat à terme (valeur notionnelle).
+- **Exemple calculé à la main :** 1 contrat de 1 000 barils à 75 USD, $+4\,\%$ : $E = $ **75 000 USD**, gain **3 000 USD**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::commodityExposure`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-04 »)
+- **Affichage :** schéma de la leçon fiche « les matières premières ».
+
+### F-EDU-05 — Valeur d'un montant en devise étrangère
+
+- **Exigences :** FOR-02.
+- **Définition :** $S' = S(1 + \Delta\%)$ ; valeur $= A \times S'$ ; gain $= A\,(S' - S)$.
+- **Hypothèses et limites :** sans fourchette de change.
+- **Source :** définition du taux de change direct (devise de cotation par unité de devise de base).
+- **Exemple calculé à la main :** 1 000 EUR, EUR/TND 3,40, $+2\,\%$ : $S' = $ **3,468**, valeur **3 468 TND**, gain **68 TND**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::currencyValue`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-05 »)
+- **Affichage :** schéma de la leçon fiche « les devises ».
+
+### F-EDU-06 — Fourchette et coût d'un aller-retour
+
+- **Exigences :** FOR-01.
+- **Définition :** $m = (b + a)/2$ ; fourchette $a - b$ ; en points de base $(a - b)/m \times 10\,000$ ; aller-retour $q\,(a - b)$.
+- **Hypothèses et limites :** prix acheteur et vendeur inchangés entre l'achat et la vente.
+- **Source :** définition usuelle de la fourchette (bid-ask spread).
+- **Exemple calculé à la main :** 71,20 / 71,26, 100 actions : **0,06**, **8,4 pb**, **6 USD**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::spreadCost`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-06 »)
+- **Affichage :** schéma de la leçon « Lire un prix ».
+
+### F-EDU-07 — Exécution immédiate d'un ordre à cours limité
+
+- **Exigences :** FOR-01.
+- **Définition :** achat : exécutable si $L \ge P$ ; vente : si $L \le P$ ; mouvement attendu $(L - P)/P$.
+- **Hypothèses et limites :** le dernier cours tient lieu de prix vendeur et acheteur.
+- **Source :** règle d'exécution d'un ordre à cours limité.
+- **Exemple calculé à la main :** cours 71,23, achat limité à 70 : en attente, mouvement attendu **−1,73 %** ; limité à 72 : exécuté tout de suite.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::limitOrderStatus`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-07 ») ; `LessonPage.test.tsx` (le curseur de la limite)
+- **Affichage :** schéma de la leçon « Passer son premier ordre ».
+
+### F-EDU-08 — Gain réalisé et gain latent d'une position
+
+- **Exigences :** FOR-01.
+- **Définition :** réalisé $= v\,(P - \bar P)$ ; latent $= (q - v)(P - \bar P)$ ($v$ quantité vendue au cours $P$, $\bar P$ prix moyen).
+- **Hypothèses et limites :** vente au cours du moment, sans frais.
+- **Source :** définition du P&L réalisé et latent (voir aussi F-PRF).
+- **Exemple calculé à la main :** 20 actions à 71, cours 74, 5 vendues : réalisé **15**, latent **45**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::positionPnl`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-08 »)
+- **Affichage :** schéma de la leçon « Suivre son portefeuille ».
+
+### F-EDU-09 — Variation typique d'une séance
+
+- **Exigences :** FOR-01.
+- **Définition :** $\sigma_j = \sigma_a / \sqrt{252}$ ; variation typique $= P\,\sigma_j$ ; plage à 95 % $= \pm 1{,}96\,\sigma_j$.
+- **Hypothèses et limites :** loi normale pour la plage (les fortes variations sont plus fréquentes en réalité, dit la leçon).
+- **Source :** annualisation par la racine du temps (CLAUDE.md §9).
+- **Exemple calculé à la main :** $P = 100$, $\sigma_a = 20\,\%$ : $\sigma_j = $ **1,26 %**, **1,26 TND**, plage **±2,47 %**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::dailyRange`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-09 »)
+- **Affichage :** schéma de la leçon « Volatilité et drawdown ».
+
+### F-EDU-10 — Seuils d'un stop-loss et d'un take-profit
+
+- **Exigences :** FOR-01, RSK-03.
+- **Définition :** $S = P_0(1 - s)$, $T = P_0(1 + t)$ ; perte limitée $q(P_0 - S)$, gain visé $q(T - P_0)$, rapport gain sur risque.
+- **Hypothèses et limites :** exécution au seuil, sans écart brutal (la leçon le précise) ; le déclenchement réel est F-TRD-12.
+- **Source :** définition usuelle des ordres stop-loss et take-profit.
+- **Exemple calculé à la main :** 50 actions à 40, $s = 5\,\%$, $t = 10\,\%$ : **38** et **44**, perte **100**, gain **200**, rapport **2**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::protectionLevels`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-10 »)
+- **Affichage :** schéma de la leçon « Se protéger ».
+
+### F-EDU-11 — Volatilité d'un portefeuille de deux actifs
+
+- **Exigences :** FOR-01.
+- **Définition :** $\sigma_p = \sqrt{w^2 \sigma_A^2 + (1-w)^2 \sigma_B^2 + 2 w (1-w) \rho\, \sigma_A \sigma_B}$.
+- **Hypothèses et limites :** corrélation constante ; deux actifs seulement.
+- **Source :** Markowitz (1952), *Portfolio Selection*, Journal of Finance.
+- **Exemple calculé à la main :** $\sigma_A = 20\,\%$, $\sigma_B = 30\,\%$, $w = 50\,\%$ : $\rho = 1$ → **25 %** ; $\rho = 0$ → **18,0 %** ; $\rho = -0{,}5$ → **13,2 %**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::twoAssetVolatility`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-11 »)
+- **Affichage :** schéma de la leçon « Diversifier ».
+
+### F-EDU-12 — Coût d'un ordre et d'une année d'ordres
+
+- **Exigences :** FOR-01, TRD-02.
+- **Définition :** par ordre $= A\,(f + s/2)$ (en points de base) ; par an $= n \times$ par ordre.
+- **Hypothèses et limites :** sans glissement ; le vrai modèle est F-TRD-04 à F-TRD-06.
+- **Source :** celles de F-TRD-04 et F-TRD-06.
+- **Exemple calculé à la main :** $A = 5\,000$, $f = 40$ pb, $s = 30$ pb : **27,50** par ordre ; 20 ordres : **550**, soit **11 %**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::tradingCosts`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-12 »)
+- **Affichage :** schéma de la leçon « Les coûts d'une opération ».
+
+### F-EDU-13 — Parties d'une bougie
+
+- **Exigences :** FOR-01.
+- **Définition :** corps $= |C - O|$ ; mèche haute $= H - \max(O, C)$ ; mèche basse $= \min(O, C) - L$ ; valide si $H \ge \max(O,C)$ et $L \le \min(O,C)$.
+- **Hypothèses et limites :** aucune ; une bougie impossible (plus haut sous la clôture…) est signalée, pas dessinée faussement.
+- **Source :** définition du chandelier japonais (Nison, *Japanese Candlestick Charting Techniques*, 1991).
+- **Exemple calculé à la main :** 10,00 / 10,60 / 9,80 / 10,40 : haussière, corps **0,40**, mèches **0,20** et **0,20**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::candleParts`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-13 »)
+- **Affichage :** schéma de la leçon « Lire un graphique en bougies ».
+
+### F-EDU-14 — Moyenne mobile simple d'illustration
+
+- **Exigences :** FOR-01.
+- **Définition :** celle de F-ANA-01 : $\text{SMA}_n(t) = \frac{1}{n}\sum_{k=0}^{n-1} C_{t-k}$.
+- **Hypothèses et limites :** série synthétique, badge « Synthétique ».
+- **Source :** F-ANA-01.
+- **Exemple calculé à la main :** clôtures 10 à 14 : SMA 5 = **12**, SMA 3 = **13**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::simpleMovingAverage`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-14 »)
+- **Affichage :** schéma de la leçon « Les moyennes mobiles ».
+
+### F-EDU-15 — RSI à partir des moyennes de hausse et de baisse
+
+- **Exigences :** FOR-01.
+- **Définition :** celle de F-ANA-02 : $RSI = 100 - 100/(1 + RS)$, $RS = $ hausse moyenne / baisse moyenne ; 100 sans aucune baisse.
+- **Hypothèses et limites :** moyennes données (pas de lissage de Wilder ici).
+- **Source :** F-ANA-02.
+- **Exemple calculé à la main :** 1,20 et 0,60 : $RS = 2$, **66,7**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::relativeStrengthIndex`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-15 »)
+- **Affichage :** schéma de la leçon « RSI, MACD et bandes de Bollinger ».
+
+### F-EDU-16 — VaR et Expected Shortfall paramétriques à 1 jour
+
+- **Exigences :** FOR-01, RSK-02.
+- **Définition :** $VaR = V\,\sigma_j\,z_\alpha$ ; $ES = V\,\sigma_j\,\varphi(z_\alpha)/(1-\alpha)$ ; $z_{95} = 1{,}645$, $z_{99} = 2{,}326$ (arrondis de la leçon). Positifs : ce sont des pertes.
+- **Hypothèses et limites :** loi normale centrée ; la VaR du portefeuille réel est F-RSK-03 à F-RSK-05.
+- **Source :** Jorion, *Value at Risk*, 3e éd., 2007, ch. 5.
+- **Exemple calculé à la main :** $V = 100\,000$, $\sigma_j = 1{,}5\,\%$ : VaR 95 % **2 467,50**, ES 95 % **3 093**, VaR 99 % **3 489**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::parametricValueAtRisk`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-16 »)
+- **Affichage :** schéma de la leçon « La VaR et l'Expected Shortfall » : « VaR 95 % à 1 jour ».
+
+### F-EDU-17 — Ratio de Sharpe d'illustration
+
+- **Exigences :** FOR-01.
+- **Définition :** $(R - R_f)/\sigma$ ; sans valeur si $\sigma = 0$.
+- **Hypothèses et limites :** annuel ; le ratio du portefeuille réel est F-RSK.
+- **Source :** Sharpe (1966), *Mutual Fund Performance*, Journal of Business.
+- **Exemple calculé à la main :** 12 %, 16 %, 4 % : **0,50** ; 9 %, 8 %, 4 % : **0,625**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::sharpeRatio`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-17 »)
+- **Affichage :** schéma de la leçon « Rendement ajusté au risque ».
+
+### F-EDU-18 — Rendement après coûts d'une stratégie active
+
+- **Exigences :** FOR-01, ANA-05.
+- **Définition :** coûts $= n \times c$ (en %) ; net $\approx$ brut $-$ coûts.
+- **Hypothèses et limites :** soustraction simple, sans intérêts composés (la leçon le dit).
+- **Source :** approximation au premier ordre : $(1 - c)^n \approx 1 - n\,c$ quand le coût $c$ d'un ordre est petit.
+- **Exemple calculé à la main :** 15 %, 50 ordres à 25 pb : coûts **12,5 %**, net **2,5 %**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::netReturnAfterCosts`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-18 »)
+- **Affichage :** schéma de la leçon « Backtester sans se tromper ».
+
+### F-EDU-19 — Gain d'une option achetée à l'échéance
+
+- **Exigences :** FOR-04.
+- **Définition :** call : $\max(S-K, 0) - c$ ; put : $\max(K-S, 0) - p$ ; point mort $K \pm$ prime.
+- **Hypothèses et limites :** à l'échéance seulement ; le prix avant l'échéance (Black-Scholes) est calculé par market-engine en tranche 6d.
+- **Source :** Hull, *Options, Futures and Other Derivatives*, ch. 10.
+- **Exemple calculé à la main :** call 100 payé 4 : à 110 **+6**, à 95 **−4**, point mort **104** ; put 100 payé 3 à 90 : **+7**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::optionPayoff`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-19 »)
+- **Affichage :** schéma de la leçon « Les options ».
+
+### F-EDU-20 — Gain d'une stratégie d'options à l'échéance
+
+- **Exigences :** FOR-04.
+- **Définition :** call couvert : $(S - S_0) - \max(S - K_h, 0) + c_h$ ; straddle : $|S - K_b| - c_b - p$ ; spread haussier : $\max(S-K_b,0) - \max(S-K_h,0) - c_b + c_h$.
+- **Hypothèses et limites :** à l'échéance ; une action par option.
+- **Source :** Hull, ch. 12.
+- **Exemple calculé à la main :** $S_0 = K_b = 100$, $K_h = 110$, $c_b = 4$, $c_h = 1{,}50$, $p = 3{,}50$ : call couvert à 120 **+11,50**, à 90 **−8,50** ; straddle à 100 **−7,50**, nul à **107,50** ; spread à 120 **+7,50**, à 90 **−2,50**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::strategyPayoff`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-20 »)
+- **Affichage :** schéma de la leçon « Stratégies d'options ».
+
+### F-EDU-21 — Résultat d'une exposition couverte
+
+- **Exigences :** FOR-04.
+- **Définition :** exposition $= V \times m$ ; couverture $= -h \times V \times m$ ; net $= (1-h)\,V\,m$.
+- **Hypothèses et limites :** couverture parfaitement opposée (même sous-jacent).
+- **Source :** définition du ratio de couverture (Hull, ch. 3).
+- **Exemple calculé à la main :** $V = 34\,000$, $h = 80\,\%$, $m = -3\,\%$ : **−1 020**, **+816**, net **−204**.
+- **Implémentation :** `apps/web src/features/academy/utils/diagram-formulas.ts::hedgedResult`
+- **Test :** `diagram-formulas.test.ts` (« F-EDU-21 »)
+- **Affichage :** schéma de la leçon « Couverture et trading de paires ».
 
 ## Options (F-OPT)
 

@@ -1,0 +1,2237 @@
+{
+  "courses": {
+    "courses": [
+      {
+        "level": "BEGINNER",
+        "title": "Débutant",
+        "summary": "Ce qu'est un marché, les quatre classes d'actifs, lire un prix, passer un premier ordre et suivre son portefeuille.",
+        "lessons": [
+          {
+            "slug": "la-salle-de-marche",
+            "title": "Ce qui se passe sur un marché",
+            "summary": "Des acheteurs et des vendeurs se rencontrent dans un carnet d'ordres : le prix est celui du dernier échange.",
+            "durationMinutes": 6,
+            "assetClass": null
+          },
+          {
+            "slug": "fiche-actions",
+            "title": "Fiche : les actions",
+            "summary": "Une action est une part d'une entreprise : elle rapporte par la hausse de son cours et par ses dividendes, et peut perdre de sa valeur.",
+            "durationMinutes": 7,
+            "assetClass": "EQUITY"
+          },
+          {
+            "slug": "fiche-obligations",
+            "title": "Fiche : les obligations",
+            "summary": "Une obligation est un prêt à un État ou à une entreprise : elle verse des coupons, et son prix baisse quand les taux montent.",
+            "durationMinutes": 8,
+            "assetClass": "BOND"
+          },
+          {
+            "slug": "fiche-matieres-premieres",
+            "title": "Fiche : les matières premières",
+            "summary": "Pétrole, or, blé : des biens physiques cotés en dollars par unité, très sensibles à l'offre, à la demande et aux événements.",
+            "durationMinutes": 7,
+            "assetClass": "COMMODITY"
+          },
+          {
+            "slug": "fiche-devises",
+            "title": "Fiche : les devises",
+            "summary": "Une paire de devises donne le prix d'une monnaie dans une autre : EUR/TND dit combien de dinars vaut un euro.",
+            "durationMinutes": 7,
+            "assetClass": "FOREX"
+          },
+          {
+            "slug": "lire-un-prix",
+            "title": "Lire un prix : achat, vente et variation",
+            "summary": "Un instrument a deux prix, celui auquel on achète et celui auquel on vend ; l'écart entre les deux est un coût.",
+            "durationMinutes": 6,
+            "assetClass": null
+          },
+          {
+            "slug": "passer-son-premier-ordre",
+            "title": "Passer son premier ordre",
+            "summary": "Au marché, l'ordre s'exécute tout de suite à un prix inconnu ; à cours limité, le prix est maîtrisé mais l'exécution n'est pas sûre.",
+            "durationMinutes": 7,
+            "assetClass": null
+          },
+          {
+            "slug": "suivre-son-portefeuille",
+            "title": "Suivre son portefeuille",
+            "summary": "Liquidités, positions, prix moyen d'achat : un gain n'est réalisé qu'à la vente, avant il est latent.",
+            "durationMinutes": 7,
+            "assetClass": null
+          }
+        ]
+      },
+      {
+        "level": "INTERMEDIATE",
+        "title": "Intermédiaire",
+        "summary": "Mesurer le risque, se protéger, diversifier, compter ses coûts et lire les graphiques et leurs indicateurs.",
+        "lessons": [
+          {
+            "slug": "volatilite-et-drawdown",
+            "title": "Volatilité et drawdown : mesurer le risque",
+            "summary": "La volatilité dit de combien un prix bouge d'habitude ; le drawdown, jusqu'où il a déjà chuté depuis un sommet.",
+            "durationMinutes": 7,
+            "assetClass": null
+          },
+          {
+            "slug": "stop-loss-et-take-profit",
+            "title": "Se protéger : stop-loss, take-profit et stop suiveur",
+            "summary": "Des seuils posés à l'avance vendent la position pour limiter une perte ou encaisser un gain, sans avoir à surveiller l'écran.",
+            "durationMinutes": 7,
+            "assetClass": null
+          },
+          {
+            "slug": "diversifier",
+            "title": "Diversifier : ne pas tout miser sur un seul actif",
+            "summary": "Deux actifs qui ne bougent pas ensemble se compensent : le portefeuille est moins risqué que chacun d'eux.",
+            "durationMinutes": 8,
+            "assetClass": null
+          },
+          {
+            "slug": "les-couts-d-une-operation",
+            "title": "Les coûts d'une opération",
+            "summary": "Frais du courtier, fourchette et glissement : chaque ordre coûte un peu, et beaucoup d'ordres coûtent cher.",
+            "durationMinutes": 6,
+            "assetClass": null
+          },
+          {
+            "slug": "lire-un-graphique",
+            "title": "Lire un graphique en bougies",
+            "summary": "Une bougie résume une période : ouverture, plus haut, plus bas, clôture. Sa couleur dit si le prix a monté ou baissé.",
+            "durationMinutes": 6,
+            "assetClass": null
+          },
+          {
+            "slug": "moyennes-mobiles",
+            "title": "Les moyennes mobiles et leurs croisements",
+            "summary": "Une moyenne mobile lisse le prix pour montrer la tendance ; deux moyennes qui se croisent signalent un changement.",
+            "durationMinutes": 7,
+            "assetClass": null
+          },
+          {
+            "slug": "rsi-macd-bollinger",
+            "title": "RSI, MACD et bandes de Bollinger",
+            "summary": "Trois indicateurs pour juger si un prix est allé trop loin, si son élan faiblit, ou s'il sort de sa zone habituelle.",
+            "durationMinutes": 8,
+            "assetClass": null
+          }
+        ]
+      },
+      {
+        "level": "ADVANCED",
+        "title": "Avancé",
+        "summary": "VaR et ratios ajustés au risque, backtests honnêtes, options et leurs stratégies, couverture, taux et inflation.",
+        "lessons": [
+          {
+            "slug": "value-at-risk",
+            "title": "La VaR et l'Expected Shortfall",
+            "summary": "La VaR dit quelle perte ne sera dépassée qu'une fois sur vingt (à 95 %) ; l'Expected Shortfall, combien on perd en moyenne ce jour-là.",
+            "durationMinutes": 8,
+            "assetClass": null
+          },
+          {
+            "slug": "sharpe-et-sortino",
+            "title": "Rendement ajusté au risque : Sharpe et Sortino",
+            "summary": "Un rendement ne se juge pas seul : le ratio de Sharpe dit combien il rapporte par unité de risque pris.",
+            "durationMinutes": 7,
+            "assetClass": null
+          },
+          {
+            "slug": "backtester-sans-se-tromper",
+            "title": "Backtester sans se tromper",
+            "summary": "Un backtest rejoue une stratégie sur le passé ; trois pièges le rendent trop beau : lire le futur, trop régler, oublier les coûts.",
+            "durationMinutes": 8,
+            "assetClass": null
+          },
+          {
+            "slug": "les-options",
+            "title": "Les options : call, put et prix d'exercice",
+            "summary": "Une option donne le droit, pas l'obligation, d'acheter ou de vendre à un prix fixé ; on paie ce droit par une prime.",
+            "durationMinutes": 9,
+            "assetClass": null
+          },
+          {
+            "slug": "strategies-d-options",
+            "title": "Stratégies d'options : call couvert, straddle, spread",
+            "summary": "Combiner options et actions dessine des profils de gain sur mesure : plafonner, parier sur un grand mouvement, ou limiter son coût.",
+            "durationMinutes": 9,
+            "assetClass": null
+          },
+          {
+            "slug": "couverture-et-paires",
+            "title": "Couverture et trading de paires",
+            "summary": "Se couvrir, c'est prendre une position qui gagne quand l'autre perd ; le trading de paires parie sur le retour d'un écart habituel.",
+            "durationMinutes": 8,
+            "assetClass": null
+          },
+          {
+            "slug": "taux-inflation-et-marches",
+            "title": "Taux, inflation et marchés",
+            "summary": "Les banques centrales fixent les taux pour contenir l'inflation ; leurs décisions font bouger obligations, actions et devises.",
+            "durationMinutes": 8,
+            "assetClass": null
+          }
+        ]
+      }
+    ]
+  },
+  "lessons": {
+    "la-salle-de-marche": {
+      "slug": "la-salle-de-marche",
+      "level": "BEGINNER",
+      "courseTitle": "Débutant",
+      "position": 1,
+      "lessonCount": 8,
+      "title": "Ce qui se passe sur un marché",
+      "summary": "Des acheteurs et des vendeurs se rencontrent dans un carnet d'ordres : le prix est celui du dernier échange.",
+      "durationMinutes": 6,
+      "assetClass": null,
+      "skills": ["Lire un carnet d'ordres", "Expliquer d'où vient un prix"],
+      "glossaryCodes": ["exchange", "instrument", "last-price", "volume", "trading-session"],
+      "sections": [
+        {
+          "heading": "Un marché, c'est une rencontre",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Un marché financier met en relation des personnes qui veulent acheter un instrument (une action, une obligation, une matière première, une devise) et d'autres qui veulent le vendre. Personne ne décide du prix à l'avance : il naît de leurs ordres.",
+              "items": []
+            },
+            {
+              "kind": "PARAGRAPH",
+              "text": "Une salle de marché est l'endroit où travaillent ceux qui passent ces ordres pour une banque ou pour ses clients. Ils suivent les prix en direct, achètent, vendent et surveillent le risque. Floorlight reproduit cette salle avec de l'argent virtuel.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "Le carnet d'ordres",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Les ordres qui attendent sont rangés dans un carnet : d'un côté les acheteurs, du plus offrant au moins offrant, de l'autre les vendeurs, du moins cher au plus cher. Un échange a lieu quand un acheteur accepte le prix d'un vendeur, ou l'inverse.",
+              "items": []
+            },
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Le meilleur prix acheteur est le plus haut prix qu'un acheteur propose.",
+                "Le meilleur prix vendeur est le plus bas prix qu'un vendeur accepte.",
+                "Le dernier cours est le prix du dernier échange : c'est lui qu'on affiche comme « le prix »."
+              ]
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "Acheter 300 actions SFBT tout de suite",
+              "items": [
+                "Vendeurs en attente : 200 actions à 18,50 TND, puis 300 à 18,55 TND.",
+                "L'achat prend les 200 à 18,50 TND (3 700 TND), puis 100 à 18,55 TND (1 855 TND).",
+                "Total : 5 555 TND pour 300 actions, soit un prix moyen de 18,517 TND.",
+                "Le dernier cours devient 18,55 TND : le prix affiché a monté parce qu'un acheteur pressé a vidé le premier niveau."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ce qui fait bouger les prix",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Quand les acheteurs sont plus pressés que les vendeurs, ils acceptent des prix plus hauts et le cours monte ; dans le cas inverse, il baisse. Les nouvelles (résultats d'une entreprise, décision d'une banque centrale, tension sur le pétrole) changent l'envie d'acheter ou de vendre.",
+              "items": []
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Le prix d'un instrument est celui auquel acheteurs et vendeurs viennent de tomber d'accord. Il bouge quand l'équilibre entre eux change.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "ORDER_BOOK",
+        "variant": null,
+        "currency": "TND",
+        "caption": "Choisissez combien d'actions acheter tout de suite : l'achat prend les vendeurs du moins cher au plus cher.",
+        "parameters": {
+          "askQuantity3": 500,
+          "bidQuantity1": 250,
+          "bidQuantity2": 400,
+          "buyQuantity": 300,
+          "askPrice1": 18.5,
+          "askPrice2": 18.55,
+          "askPrice3": 18.6,
+          "bidPrice1": 18.45,
+          "bidPrice2": 18.4,
+          "askQuantity1": 200,
+          "askQuantity2": 300
+        },
+        "series": []
+      },
+      "simulatorLink": { "label": "Voir les marchés et leurs prix en direct", "path": "/markets" },
+      "previous": null,
+      "next": {
+        "slug": "fiche-actions",
+        "title": "Fiche : les actions",
+        "summary": "Une action est une part d'une entreprise : elle rapporte par la hausse de son cours et par ses dividendes, et peut perdre de sa valeur.",
+        "durationMinutes": 7,
+        "assetClass": "EQUITY"
+      }
+    },
+    "fiche-actions": {
+      "slug": "fiche-actions",
+      "level": "BEGINNER",
+      "courseTitle": "Débutant",
+      "position": 2,
+      "lessonCount": 8,
+      "title": "Fiche : les actions",
+      "summary": "Une action est une part d'une entreprise : elle rapporte par la hausse de son cours et par ses dividendes, et peut perdre de sa valeur.",
+      "durationMinutes": 7,
+      "assetClass": "EQUITY",
+      "skills": ["Expliquer ce qu'est une action", "Calculer le rendement total d'une action"],
+      "glossaryCodes": [
+        "equity",
+        "dividend-yield",
+        "dividend-per-share",
+        "sector",
+        "stock-index",
+        "price-earnings"
+      ],
+      "sections": [
+        {
+          "heading": "Définition",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Une action est une part du capital d'une entreprise. L'actionnaire en possède un petit morceau : il peut recevoir une partie des bénéfices (le dividende) et voter aux assemblées générales.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "Fonctionnement",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Une entreprise cotée vend ses actions en Bourse ; ensuite, elles s'échangent entre investisseurs. À Tunis, c'est la Bourse des valeurs mobilières de Tunis (BVMT), et son indice principal, le TUNINDEX, résume l'évolution des grandes valeurs.",
+              "items": []
+            },
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Le cours monte quand les investisseurs attendent de meilleurs bénéfices, et baisse dans le cas inverse.",
+                "Le dividende est décidé chaque année par l'assemblée générale ; il n'est jamais garanti.",
+                "Le rapport cours sur bénéfice (PER) dit combien d'années de bénéfices le prix représente."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Risques",
+          "blocks": [
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Perte en capital : le cours peut baisser fortement, et l'entreprise peut faire faillite.",
+                "Volatilité : une action bouge souvent de plus de 1 % en une séance.",
+                "Liquidité : sur une petite valeur, peu d'échanges ont lieu ; vendre vite peut obliger à baisser son prix."
+              ]
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Une action rapporte de deux façons, la hausse du cours et le dividende, mais rien n'est garanti : on peut perdre une partie de ce qu'on a investi.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "Exemple chiffré",
+          "blocks": [
+            {
+              "kind": "EXAMPLE",
+              "text": "50 actions achetées à 20 TND, revendues un an plus tard à 22 TND",
+              "items": [
+                "Investissement : 50 × 20 = 1 000 TND.",
+                "Dividende reçu : 50 × 0,80 = 40 TND.",
+                "Plus-value à la vente : 50 × (22 − 20) = 100 TND.",
+                "Gain total : 140 TND, soit un rendement total de 140 / 1 000 = +14 % (avant frais)."
+              ]
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "TOTAL_RETURN",
+        "variant": null,
+        "currency": "TND",
+        "caption": "Faites varier le prix de revente et le dividende : le rendement total additionne les deux.",
+        "parameters": { "quantity": 50, "dividend": 0.8, "sellPrice": 22, "buyPrice": 20 },
+        "series": []
+      },
+      "simulatorLink": {
+        "label": "Ouvrir la fiche de la SFBT, une action de la Bourse de Tunis",
+        "path": "/markets/SFBT"
+      },
+      "previous": {
+        "slug": "la-salle-de-marche",
+        "title": "Ce qui se passe sur un marché",
+        "summary": "Des acheteurs et des vendeurs se rencontrent dans un carnet d'ordres : le prix est celui du dernier échange.",
+        "durationMinutes": 6,
+        "assetClass": null
+      },
+      "next": {
+        "slug": "fiche-obligations",
+        "title": "Fiche : les obligations",
+        "summary": "Une obligation est un prêt à un État ou à une entreprise : elle verse des coupons, et son prix baisse quand les taux montent.",
+        "durationMinutes": 8,
+        "assetClass": "BOND"
+      }
+    },
+    "fiche-obligations": {
+      "slug": "fiche-obligations",
+      "level": "BEGINNER",
+      "courseTitle": "Débutant",
+      "position": 3,
+      "lessonCount": 8,
+      "title": "Fiche : les obligations",
+      "summary": "Une obligation est un prêt à un État ou à une entreprise : elle verse des coupons, et son prix baisse quand les taux montent.",
+      "durationMinutes": 8,
+      "assetClass": "BOND",
+      "skills": [
+        "Expliquer ce qu'est une obligation",
+        "Relier le prix d'une obligation aux taux du marché"
+      ],
+      "glossaryCodes": [
+        "bond",
+        "coupon",
+        "maturity",
+        "par-value",
+        "yield-to-maturity",
+        "credit-rating",
+        "issuer"
+      ],
+      "sections": [
+        {
+          "heading": "Définition",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Une obligation est un titre de dette : en l'achetant, on prête de l'argent à un émetteur (un État, une entreprise). En échange, il verse un intérêt régulier, le coupon, et rembourse la valeur nominale à une date fixée, l'échéance.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "Fonctionnement",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Une obligation s'échange avant son échéance, à un prix qui change chaque jour. Ce prix dépend des taux d'intérêt du marché : si les nouveaux emprunts rapportent plus que le coupon fixe de l'obligation, personne ne la paie au prix fort, et son prix baisse.",
+              "items": []
+            },
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Taux du marché en hausse : prix de l'obligation en baisse.",
+                "Taux du marché en baisse : prix de l'obligation en hausse.",
+                "Le rendement à l'échéance est le taux que rapporte l'obligation si on l'achète au prix du jour et qu'on la garde jusqu'au bout.",
+                "La note de crédit (AAA, BBB…) dit à quel point l'émetteur est jugé capable de rembourser."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Risques",
+          "blocks": [
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Risque de taux : une hausse des taux fait baisser le prix, d'autant plus que l'échéance est lointaine.",
+                "Risque de crédit : l'émetteur peut ne pas payer ses coupons ou ne pas rembourser.",
+                "Inflation : un coupon fixe perd du pouvoir d'achat quand les prix montent."
+              ]
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Le prix d'une obligation et les taux d'intérêt varient en sens inverse : c'est la règle la plus importante de cette classe d'actifs.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "Exemple chiffré",
+          "blocks": [
+            {
+              "kind": "EXAMPLE",
+              "text": "Obligation de nominal 1 000, coupon de 5 % par an, échéance dans 3 ans",
+              "items": [
+                "Elle verse 50 chaque année, puis rembourse 1 000 la troisième année.",
+                "Si le marché demande 5 %, son prix est 1 000 : elle est au pair.",
+                "Si les taux montent à 6 % : prix = 50 / 1,06 + 50 / 1,06² + 1 050 / 1,06³ = 47,17 + 44,50 + 881,60 = 973,27.",
+                "La hausse d'un point de taux lui a fait perdre 2,67 % de sa valeur."
+              ]
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "BOND_PRICE",
+        "variant": null,
+        "currency": null,
+        "caption": "Déplacez le taux du marché : le prix de l'obligation bouge en sens inverse.",
+        "parameters": { "faceValue": 1000, "marketRate": 5, "years": 3, "couponRate": 5 },
+        "series": []
+      },
+      "simulatorLink": {
+        "label": "Ouvrir une obligation du Trésor américain",
+        "path": "/markets/UST-2028"
+      },
+      "previous": {
+        "slug": "fiche-actions",
+        "title": "Fiche : les actions",
+        "summary": "Une action est une part d'une entreprise : elle rapporte par la hausse de son cours et par ses dividendes, et peut perdre de sa valeur.",
+        "durationMinutes": 7,
+        "assetClass": "EQUITY"
+      },
+      "next": {
+        "slug": "fiche-matieres-premieres",
+        "title": "Fiche : les matières premières",
+        "summary": "Pétrole, or, blé : des biens physiques cotés en dollars par unité, très sensibles à l'offre, à la demande et aux événements.",
+        "durationMinutes": 7,
+        "assetClass": "COMMODITY"
+      }
+    },
+    "fiche-matieres-premieres": {
+      "slug": "fiche-matieres-premieres",
+      "level": "BEGINNER",
+      "courseTitle": "Débutant",
+      "position": 4,
+      "lessonCount": 8,
+      "title": "Fiche : les matières premières",
+      "summary": "Pétrole, or, blé : des biens physiques cotés en dollars par unité, très sensibles à l'offre, à la demande et aux événements.",
+      "durationMinutes": 7,
+      "assetClass": "COMMODITY",
+      "skills": [
+        "Expliquer comment se cote une matière première",
+        "Calculer une exposition et son gain"
+      ],
+      "glossaryCodes": ["commodity", "commodity-unit", "supply-demand", "lot-size"],
+      "sections": [
+        {
+          "heading": "Définition",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Une matière première est un bien physique produit en grande quantité et vendu sans grande différence d'un producteur à l'autre : énergie (pétrole, gaz), métaux (or, cuivre), produits agricoles (blé, café, sucre).",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "Fonctionnement",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Elles s'échangent surtout par des contrats à terme : un engagement d'acheter ou de vendre une quantité donnée à une date future. Le prix est exprimé par unité : le baril pour le pétrole, l'once pour l'or, le boisseau pour le blé, presque toujours en dollars américains.",
+              "items": []
+            },
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Offre : une mauvaise récolte ou une baisse de production fait monter le prix.",
+                "Demande : une économie qui ralentit consomme moins d'énergie et de métaux.",
+                "Stocks, météo, conflits et décisions des pays producteurs pèsent aussi.",
+                "Dans le simulateur, chaque instrument indique sa quotité : le nombre minimal d'unités par ordre."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Risques",
+          "blocks": [
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Forte volatilité : le pétrole peut bouger de plusieurs pour cent en une séance.",
+                "Risque de change : un investisseur en dinars subit aussi la variation du dollar.",
+                "Événements imprévisibles : sécheresse, conflit, accident sur une mine."
+              ]
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Une matière première se lit en prix par unité : votre gain ou votre perte est la variation du prix multipliée par le nombre d'unités.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "Exemple chiffré",
+          "blocks": [
+            {
+              "kind": "EXAMPLE",
+              "text": "Un contrat de 1 000 barils de pétrole à 75 USD le baril",
+              "items": [
+                "Exposition : 1 000 × 75 = 75 000 USD.",
+                "Le prix monte de 4 %, à 78 USD : la valeur passe à 78 000 USD.",
+                "Gain : 3 000 USD. Une baisse de 4 % aurait fait perdre autant."
+              ]
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "COMMODITY_CONTRACT",
+        "variant": null,
+        "currency": "USD",
+        "caption": "Faites varier le prix du baril : le gain est la variation multipliée par le nombre de barils.",
+        "parameters": { "unitsPerContract": 1000, "price": 75, "contracts": 1, "priceChange": 4 },
+        "series": []
+      },
+      "simulatorLink": { "label": "Ouvrir le pétrole brut WTI", "path": "/markets/CL" },
+      "previous": {
+        "slug": "fiche-obligations",
+        "title": "Fiche : les obligations",
+        "summary": "Une obligation est un prêt à un État ou à une entreprise : elle verse des coupons, et son prix baisse quand les taux montent.",
+        "durationMinutes": 8,
+        "assetClass": "BOND"
+      },
+      "next": {
+        "slug": "fiche-devises",
+        "title": "Fiche : les devises",
+        "summary": "Une paire de devises donne le prix d'une monnaie dans une autre : EUR/TND dit combien de dinars vaut un euro.",
+        "durationMinutes": 7,
+        "assetClass": "FOREX"
+      }
+    },
+    "fiche-devises": {
+      "slug": "fiche-devises",
+      "level": "BEGINNER",
+      "courseTitle": "Débutant",
+      "position": 5,
+      "lessonCount": 8,
+      "title": "Fiche : les devises",
+      "summary": "Une paire de devises donne le prix d'une monnaie dans une autre : EUR/TND dit combien de dinars vaut un euro.",
+      "durationMinutes": 7,
+      "assetClass": "FOREX",
+      "skills": ["Lire une paire de devises", "Calculer l'effet d'une variation de change"],
+      "glossaryCodes": [
+        "currency-pair",
+        "exchange-rate",
+        "quote-currency",
+        "cross-rate",
+        "central-bank"
+      ],
+      "sections": [
+        {
+          "heading": "Définition",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Une devise est une monnaie (euro, dollar, dinar). Sur le marché des changes, on échange une devise contre une autre ; leur prix relatif s'appelle le taux de change. EUR/TND = 3,40 signifie qu'un euro vaut 3,40 dinars.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "Fonctionnement",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "La première devise de la paire est celle qu'on achète ou qu'on vend ; la seconde, la devise de cotation, sert à payer. Le marché des changes fonctionne de gré à gré entre banques, presque sans interruption du lundi au vendredi.",
+              "items": []
+            },
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Les taux directeurs des banques centrales pèsent fortement : une devise qui rapporte plus d'intérêts attire les capitaux.",
+                "Le dinar tunisien n'est pas librement convertible : ses cours de référence sont publiés par la Banque centrale de Tunisie.",
+                "Un taux croisé se déduit de deux autres : EUR/TND = EUR/USD × USD/TND."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Risques",
+          "blocks": [
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Le taux de change peut bouger brusquement après une décision de banque centrale ou une statistique d'inflation.",
+                "Toute dépense ou épargne dans une autre monnaie change de valeur en dinars quand le taux bouge.",
+                "Hors de Floorlight, les opérations de change se font souvent avec un effet de levier, qui multiplie gains et pertes."
+              ]
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Détenir une devise étrangère, c'est parier sur son taux de change : la valeur en dinars suit ce taux.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "Exemple chiffré",
+          "blocks": [
+            {
+              "kind": "EXAMPLE",
+              "text": "1 000 euros achetés quand EUR/TND vaut 3,40",
+              "items": [
+                "Coût : 1 000 × 3,40 = 3 400 TND.",
+                "L'euro monte de 2 % : EUR/TND = 3,468.",
+                "Les 1 000 euros valent maintenant 3 468 TND : gain de 68 TND.",
+                "Une baisse de 2 % aurait fait perdre 68 TND."
+              ]
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "FX_CONVERSION",
+        "variant": "EUR/TND",
+        "currency": "TND",
+        "caption": "Faites varier le taux de change : la valeur en dinars de vos euros suit le taux.",
+        "parameters": { "amount": 1000, "rateChange": 2, "rate": 3.4 },
+        "series": []
+      },
+      "simulatorLink": {
+        "label": "Ouvrir l'euro face au dinar tunisien",
+        "path": "/markets/EURTND"
+      },
+      "previous": {
+        "slug": "fiche-matieres-premieres",
+        "title": "Fiche : les matières premières",
+        "summary": "Pétrole, or, blé : des biens physiques cotés en dollars par unité, très sensibles à l'offre, à la demande et aux événements.",
+        "durationMinutes": 7,
+        "assetClass": "COMMODITY"
+      },
+      "next": {
+        "slug": "lire-un-prix",
+        "title": "Lire un prix : achat, vente et variation",
+        "summary": "Un instrument a deux prix, celui auquel on achète et celui auquel on vend ; l'écart entre les deux est un coût.",
+        "durationMinutes": 6,
+        "assetClass": null
+      }
+    },
+    "lire-un-prix": {
+      "slug": "lire-un-prix",
+      "level": "BEGINNER",
+      "courseTitle": "Débutant",
+      "position": 6,
+      "lessonCount": 8,
+      "title": "Lire un prix : achat, vente et variation",
+      "summary": "Un instrument a deux prix, celui auquel on achète et celui auquel on vend ; l'écart entre les deux est un coût.",
+      "durationMinutes": 6,
+      "assetClass": null,
+      "skills": [
+        "Lire un prix acheteur et un prix vendeur",
+        "Calculer une fourchette et une variation du jour"
+      ],
+      "glossaryCodes": [
+        "bid-ask-spread",
+        "previous-close",
+        "price-change",
+        "basis-point",
+        "tick-size"
+      ],
+      "sections": [
+        {
+          "heading": "Deux prix, pas un seul",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "À tout moment, un instrument a un prix acheteur (le plus haut qu'on vous propose si vous vendez) et un prix vendeur (le plus bas auquel vous pouvez acheter). L'écart entre les deux s'appelle la fourchette.",
+              "items": []
+            },
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Vous achetez au prix vendeur, le plus haut des deux.",
+                "Vous vendez au prix acheteur, le plus bas des deux.",
+                "Acheter puis revendre aussitôt fait donc perdre la fourchette."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "La variation du jour",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "La variation du jour compare le dernier cours à la clôture de la veille. Elle s'écrit en pourcentage, toujours avec son signe : +1,04 % ou −0,85 %. Un point de base vaut un centième de pour cent (0,01 %).",
+              "items": []
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "Coca-Cola : prix acheteur 71,20 USD, prix vendeur 71,26 USD, clôture de la veille 70,50 USD",
+              "items": [
+                "Fourchette : 71,26 − 71,20 = 0,06 USD, soit environ 8,4 points de base du prix moyen (71,23).",
+                "Acheter puis revendre aussitôt 100 actions coûte 100 × 0,06 = 6 USD.",
+                "Variation du jour : (71,23 − 70,50) / 70,50 = +1,04 %."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Le pas de cotation",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Un prix ne peut pas prendre n'importe quelle valeur : il avance par pas, par exemple 0,01. C'est pour cela qu'une fourchette ne descend jamais sous un pas.",
+              "items": []
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Le prix affiché n'est pas le prix que vous paierez : à l'achat, c'est le prix vendeur ; à la vente, le prix acheteur. La fourchette est un coût de chaque aller-retour.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "BID_ASK_SPREAD",
+        "variant": null,
+        "currency": "USD",
+        "caption": "Écartez ou resserrez la fourchette : le coût d'un aller-retour immédiat suit.",
+        "parameters": { "bid": 71.2, "quantity": 100, "ask": 71.26 },
+        "series": []
+      },
+      "simulatorLink": {
+        "label": "Ouvrir la fiche de Coca-Cola et lire ses deux prix",
+        "path": "/markets/KO"
+      },
+      "previous": {
+        "slug": "fiche-devises",
+        "title": "Fiche : les devises",
+        "summary": "Une paire de devises donne le prix d'une monnaie dans une autre : EUR/TND dit combien de dinars vaut un euro.",
+        "durationMinutes": 7,
+        "assetClass": "FOREX"
+      },
+      "next": {
+        "slug": "passer-son-premier-ordre",
+        "title": "Passer son premier ordre",
+        "summary": "Au marché, l'ordre s'exécute tout de suite à un prix inconnu ; à cours limité, le prix est maîtrisé mais l'exécution n'est pas sûre.",
+        "durationMinutes": 7,
+        "assetClass": null
+      }
+    },
+    "passer-son-premier-ordre": {
+      "slug": "passer-son-premier-ordre",
+      "level": "BEGINNER",
+      "courseTitle": "Débutant",
+      "position": 7,
+      "lessonCount": 8,
+      "title": "Passer son premier ordre",
+      "summary": "Au marché, l'ordre s'exécute tout de suite à un prix inconnu ; à cours limité, le prix est maîtrisé mais l'exécution n'est pas sûre.",
+      "durationMinutes": 7,
+      "assetClass": null,
+      "skills": [
+        "Choisir entre un ordre au marché et un ordre à cours limité",
+        "Comprendre un ordre stop"
+      ],
+      "glossaryCodes": [
+        "market-order",
+        "limit-order",
+        "stop-order",
+        "stop-limit-order",
+        "pending-order",
+        "day-order",
+        "good-till-cancelled",
+        "partial-fill"
+      ],
+      "sections": [
+        {
+          "heading": "L'ordre au marché",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Un ordre au marché dit : « achetez (ou vendez) maintenant, au meilleur prix disponible ». Il s'exécute presque toujours tout de suite, mais le prix n'est pas garanti : s'il y a peu de vendeurs, l'achat peut se faire à plusieurs prix, de plus en plus hauts.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "L'ordre à cours limité",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Un ordre à cours limité fixe un prix maximal à l'achat (ou minimal à la vente). Il ne s'exécute qu'à ce prix ou mieux. Tant que le marché n'y arrive pas, il attend, et il peut ne jamais être exécuté.",
+              "items": []
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "Coca-Cola cote 71,23 USD ; vous voulez l'acheter à 70 USD au plus",
+              "items": [
+                "Ordre d'achat à cours limité à 70,00 USD : il attend, car le prix vendeur est au-dessus.",
+                "Il faudrait une baisse de (70,00 − 71,23) / 71,23 = −1,73 % pour qu'il s'exécute.",
+                "Si le cours descend à 69,95 USD, l'ordre s'exécute à 70,00 USD au plus."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ordres stop, durée et exécution partielle",
+          "blocks": [
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Un ordre stop attend qu'un seuil soit franchi, puis devient un ordre au marché : il sert à limiter une perte ou à entrer sur une tendance.",
+                "Un ordre stop limité devient un ordre à cours limité une fois le seuil franchi.",
+                "Un ordre du jour s'annule à la fin de la séance ; un ordre « jusqu'à annulation » reste en attente.",
+                "Une exécution partielle n'achète qu'une partie de la quantité demandée ; le reste attend."
+              ]
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Au marché : exécution sûre, prix incertain. À cours limité : prix sûr, exécution incertaine. Choisissez selon ce qui compte le plus.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "ORDER_TYPES",
+        "variant": "BUY",
+        "currency": "USD",
+        "caption": "Placez votre limite d'achat : au-dessus du prix du marché, l'ordre s'exécute tout de suite ; en dessous, il attend.",
+        "parameters": { "limitPrice": 70, "lastPrice": 71.23 },
+        "series": []
+      },
+      "simulatorLink": { "label": "Passer un ordre sur Coca-Cola", "path": "/trade?symbol=KO" },
+      "previous": {
+        "slug": "lire-un-prix",
+        "title": "Lire un prix : achat, vente et variation",
+        "summary": "Un instrument a deux prix, celui auquel on achète et celui auquel on vend ; l'écart entre les deux est un coût.",
+        "durationMinutes": 6,
+        "assetClass": null
+      },
+      "next": {
+        "slug": "suivre-son-portefeuille",
+        "title": "Suivre son portefeuille",
+        "summary": "Liquidités, positions, prix moyen d'achat : un gain n'est réalisé qu'à la vente, avant il est latent.",
+        "durationMinutes": 7,
+        "assetClass": null
+      }
+    },
+    "suivre-son-portefeuille": {
+      "slug": "suivre-son-portefeuille",
+      "level": "BEGINNER",
+      "courseTitle": "Débutant",
+      "position": 8,
+      "lessonCount": 8,
+      "title": "Suivre son portefeuille",
+      "summary": "Liquidités, positions, prix moyen d'achat : un gain n'est réalisé qu'à la vente, avant il est latent.",
+      "durationMinutes": 7,
+      "assetClass": null,
+      "skills": ["Calculer un prix moyen d'achat", "Distinguer gain latent et gain réalisé"],
+      "glossaryCodes": [
+        "portfolio",
+        "available-cash",
+        "average-price",
+        "unrealized-pnl",
+        "realized-pnl",
+        "total-value"
+      ],
+      "sections": [
+        {
+          "heading": "Ce que contient un portefeuille",
+          "blocks": [
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Des liquidités : l'argent disponible pour acheter.",
+                "Des positions : les quantités détenues de chaque instrument.",
+                "Sa valeur totale : liquidités + valeur des positions au dernier cours."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Le prix moyen d'achat",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Si vous achetez le même instrument plusieurs fois à des prix différents, votre prix de revient est la moyenne de ces prix, pondérée par les quantités. C'est par rapport à lui qu'on mesure le gain ou la perte.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "Gain latent et gain réalisé",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Tant que vous gardez une position, son gain ou sa perte est latent : il change avec le cours. Il devient réalisé quand vous vendez : il est alors acquis, quoi que fasse le cours ensuite.",
+              "items": []
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "Deux achats de Coca-Cola, puis une vente partielle",
+              "items": [
+                "Achat de 10 actions à 70 USD, puis de 10 à 72 USD : prix moyen (700 + 720) / 20 = 71 USD.",
+                "Le cours monte à 74 USD : gain latent 20 × (74 − 71) = 60 USD.",
+                "Vente de 5 actions à 74 USD : gain réalisé 5 × 3 = 15 USD.",
+                "Il reste 15 actions : gain latent 15 × 3 = 45 USD."
+              ]
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Un gain n'est acquis qu'à la vente. Avant, il est latent : une baisse du cours peut l'effacer.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "POSITION_PNL",
+        "variant": null,
+        "currency": "USD",
+        "caption": "Faites varier le cours et la quantité vendue : la part vendue devient un gain réalisé, le reste reste latent.",
+        "parameters": { "averagePrice": 71, "soldQuantity": 5, "currentPrice": 74, "quantity": 20 },
+        "series": []
+      },
+      "simulatorLink": { "label": "Ouvrir mes portefeuilles", "path": "/portfolios" },
+      "previous": {
+        "slug": "passer-son-premier-ordre",
+        "title": "Passer son premier ordre",
+        "summary": "Au marché, l'ordre s'exécute tout de suite à un prix inconnu ; à cours limité, le prix est maîtrisé mais l'exécution n'est pas sûre.",
+        "durationMinutes": 7,
+        "assetClass": null
+      },
+      "next": null
+    },
+    "volatilite-et-drawdown": {
+      "slug": "volatilite-et-drawdown",
+      "level": "INTERMEDIATE",
+      "courseTitle": "Intermédiaire",
+      "position": 1,
+      "lessonCount": 7,
+      "title": "Volatilité et drawdown : mesurer le risque",
+      "summary": "La volatilité dit de combien un prix bouge d'habitude ; le drawdown, jusqu'où il a déjà chuté depuis un sommet.",
+      "durationMinutes": 7,
+      "assetClass": null,
+      "skills": [
+        "Passer d'une volatilité annuelle à une variation typique d'une séance",
+        "Calculer un drawdown"
+      ],
+      "glossaryCodes": ["volatility", "max-drawdown", "period-return", "annualized-return"],
+      "sections": [
+        {
+          "heading": "La volatilité",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "La volatilité mesure l'ampleur habituelle des variations d'un prix : c'est l'écart-type de ses rendements. On l'exprime le plus souvent sur un an. Pour revenir à une séance, on la divise par la racine carrée de 252, le nombre de séances de Bourse dans une année.",
+              "items": []
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "Une action à 100 TND, volatilité annuelle de 20 %",
+              "items": [
+                "Variation typique d'une séance : 20 % / √252 = 20 % / 15,87 = 1,26 %, soit environ 1,26 TND.",
+                "Si les variations suivaient une loi normale, 95 % des séances resteraient entre −2,47 % et +2,47 % (1,96 × 1,26 %).",
+                "En réalité, les très fortes variations sont plus fréquentes que ce que prévoit la loi normale."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Le drawdown",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Le drawdown est la baisse depuis le plus haut atteint. Le drawdown maximal est la pire de ces baisses sur une période : il dit ce qu'un investisseur entré au pire moment aurait vu fondre.",
+              "items": []
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "Un portefeuille monte à 120 000 TND, puis descend à 90 000 TND",
+              "items": [
+                "Drawdown : (90 000 − 120 000) / 120 000 = −25 %.",
+                "Pour revenir à 120 000 TND, il lui faut ensuite gagner 30 000 / 90 000 = +33,3 %."
+              ]
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Une perte de 25 % demande un gain de 33 % pour être effacée : les pertes pèsent plus lourd que les gains du même pourcentage.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "VOLATILITY_RANGE",
+        "variant": null,
+        "currency": "TND",
+        "caption": "Faites varier la volatilité annuelle : la variation typique d'une séance et sa plage à 95 % suivent.",
+        "parameters": { "annualVolatility": 20, "price": 100 },
+        "series": []
+      },
+      "simulatorLink": {
+        "label": "Voir la volatilité et le drawdown de mes portefeuilles",
+        "path": "/portfolios"
+      },
+      "previous": null,
+      "next": {
+        "slug": "stop-loss-et-take-profit",
+        "title": "Se protéger : stop-loss, take-profit et stop suiveur",
+        "summary": "Des seuils posés à l'avance vendent la position pour limiter une perte ou encaisser un gain, sans avoir à surveiller l'écran.",
+        "durationMinutes": 7,
+        "assetClass": null
+      }
+    },
+    "stop-loss-et-take-profit": {
+      "slug": "stop-loss-et-take-profit",
+      "level": "INTERMEDIATE",
+      "courseTitle": "Intermédiaire",
+      "position": 2,
+      "lessonCount": 7,
+      "title": "Se protéger : stop-loss, take-profit et stop suiveur",
+      "summary": "Des seuils posés à l'avance vendent la position pour limiter une perte ou encaisser un gain, sans avoir à surveiller l'écran.",
+      "durationMinutes": 7,
+      "assetClass": null,
+      "skills": ["Placer un stop-loss et un take-profit", "Calculer un rapport gain sur risque"],
+      "glossaryCodes": ["stop-loss", "take-profit", "trailing-stop"],
+      "sections": [
+        {
+          "heading": "Pourquoi décider avant",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Face à une perte, on est tenté d'attendre « que ça remonte » ; face à un gain, de vendre trop tôt. Poser ses seuils au moment de l'achat retire l'émotion de la décision.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "Trois protections",
+          "blocks": [
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Stop-loss : vend si le cours descend jusqu'au seuil, pour limiter la perte.",
+                "Take-profit : vend si le cours monte jusqu'à l'objectif, pour encaisser le gain.",
+                "Stop suiveur : un stop-loss qui remonte avec le plus haut atteint, à distance fixe, et ne redescend jamais."
+              ]
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "50 actions achetées à 40 TND, stop-loss à −5 %, take-profit à +10 %",
+              "items": [
+                "Stop-loss : 40 × 0,95 = 38 TND ; perte limitée à environ 50 × 2 = 100 TND.",
+                "Take-profit : 40 × 1,10 = 44 TND ; gain visé 50 × 4 = 200 TND.",
+                "Rapport gain sur risque : 200 / 100 = 2.",
+                "Stop suiveur à 5 % : le cours monte à 46 TND, le seuil passe à 46 × 0,95 = 43,70 TND."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ce qu'un stop ne garantit pas",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Un stop déclenché devient une vente au marché : si le cours saute d'un coup sous le seuil (à l'ouverture, après une mauvaise nouvelle), la vente se fait plus bas que prévu.",
+              "items": []
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Le stop-loss limite la perte prévue, il ne la garantit pas : un écart brutal peut le faire exécuter sous le seuil.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "PROTECTIONS",
+        "variant": null,
+        "currency": "TND",
+        "caption": "Réglez le stop-loss et le take-profit : les seuils, la perte limitée, le gain visé et leur rapport suivent.",
+        "parameters": { "takeProfit": 10, "stopLoss": 5, "entryPrice": 40, "quantity": 50 },
+        "series": []
+      },
+      "simulatorLink": {
+        "label": "Protéger une position de mes portefeuilles",
+        "path": "/portfolios"
+      },
+      "previous": {
+        "slug": "volatilite-et-drawdown",
+        "title": "Volatilité et drawdown : mesurer le risque",
+        "summary": "La volatilité dit de combien un prix bouge d'habitude ; le drawdown, jusqu'où il a déjà chuté depuis un sommet.",
+        "durationMinutes": 7,
+        "assetClass": null
+      },
+      "next": {
+        "slug": "diversifier",
+        "title": "Diversifier : ne pas tout miser sur un seul actif",
+        "summary": "Deux actifs qui ne bougent pas ensemble se compensent : le portefeuille est moins risqué que chacun d'eux.",
+        "durationMinutes": 8,
+        "assetClass": null
+      }
+    },
+    "diversifier": {
+      "slug": "diversifier",
+      "level": "INTERMEDIATE",
+      "courseTitle": "Intermédiaire",
+      "position": 3,
+      "lessonCount": 7,
+      "title": "Diversifier : ne pas tout miser sur un seul actif",
+      "summary": "Deux actifs qui ne bougent pas ensemble se compensent : le portefeuille est moins risqué que chacun d'eux.",
+      "durationMinutes": 8,
+      "assetClass": null,
+      "skills": ["Lire une corrélation", "Calculer la volatilité d'un portefeuille de deux actifs"],
+      "glossaryCodes": [
+        "correlation",
+        "diversification-score",
+        "concentration-index",
+        "asset-class"
+      ],
+      "sections": [
+        {
+          "heading": "La corrélation",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "La corrélation, entre −1 et +1, dit si deux actifs bougent ensemble. À +1, ils montent et baissent toujours ensemble ; à 0, sans lien ; à −1, toujours en sens inverse.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "Pourquoi la diversification réduit le risque",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "La volatilité d'un portefeuille n'est pas la moyenne des volatilités : quand les actifs ne bougent pas ensemble, une partie de leurs variations s'annule. Moins ils sont corrélés, plus le risque baisse.",
+              "items": []
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "50 % dans A (volatilité 20 %) et 50 % dans B (volatilité 30 %)",
+              "items": [
+                "Corrélation +1 : volatilité du portefeuille 25 %, la simple moyenne.",
+                "Corrélation 0 : √(0,5² × 0,20² + 0,5² × 0,30²) = √0,0325 = 18,0 %.",
+                "Corrélation −0,5 : √(0,0325 − 2 × 0,5 × 0,5 × 0,5 × 0,20 × 0,30) = √0,0175 = 13,2 %."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Diversifier en pratique",
+          "blocks": [
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Plusieurs classes d'actifs : actions, obligations, matières premières, devises.",
+                "Plusieurs secteurs et plusieurs pays.",
+                "Pas de position qui pèse la moitié du portefeuille : l'indice de concentration le signale."
+              ]
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Diversifier ne supprime pas le risque, mais réduit celui qui vient d'un seul actif. Dans une crise, les corrélations montent souvent : la protection est plus faible quand on en a le plus besoin.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "DIVERSIFICATION",
+        "variant": null,
+        "currency": null,
+        "caption": "Faites varier la corrélation et la part de A : la volatilité du portefeuille baisse quand les actifs bougent moins ensemble.",
+        "parameters": { "volatilityA": 20, "volatilityB": 30, "weightA": 50, "correlation": 0 },
+        "series": []
+      },
+      "simulatorLink": {
+        "label": "Voir le score de diversification de mes portefeuilles",
+        "path": "/portfolios"
+      },
+      "previous": {
+        "slug": "stop-loss-et-take-profit",
+        "title": "Se protéger : stop-loss, take-profit et stop suiveur",
+        "summary": "Des seuils posés à l'avance vendent la position pour limiter une perte ou encaisser un gain, sans avoir à surveiller l'écran.",
+        "durationMinutes": 7,
+        "assetClass": null
+      },
+      "next": {
+        "slug": "les-couts-d-une-operation",
+        "title": "Les coûts d'une opération",
+        "summary": "Frais du courtier, fourchette et glissement : chaque ordre coûte un peu, et beaucoup d'ordres coûtent cher.",
+        "durationMinutes": 6,
+        "assetClass": null
+      }
+    },
+    "les-couts-d-une-operation": {
+      "slug": "les-couts-d-une-operation",
+      "level": "INTERMEDIATE",
+      "courseTitle": "Intermédiaire",
+      "position": 4,
+      "lessonCount": 7,
+      "title": "Les coûts d'une opération",
+      "summary": "Frais du courtier, fourchette et glissement : chaque ordre coûte un peu, et beaucoup d'ordres coûtent cher.",
+      "durationMinutes": 6,
+      "assetClass": null,
+      "skills": ["Calculer le coût d'un ordre", "Estimer le coût de son activité sur un an"],
+      "glossaryCodes": ["brokerage-fee", "slippage", "bid-ask-spread", "basis-point"],
+      "sections": [
+        {
+          "heading": "Trois coûts",
+          "blocks": [
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Les frais de courtage : un pourcentage du montant, payé à chaque ordre.",
+                "La fourchette : on achète au prix vendeur et on vend au prix acheteur ; chaque ordre paie environ une demi-fourchette.",
+                "Le glissement : un gros ordre déplace le prix contre soi ; dans Floorlight, il grandit avec la taille de l'ordre face au volume habituel."
+              ]
+            },
+            {
+              "kind": "PARAGRAPH",
+              "text": "Floorlight applique le même modèle de frais, de fourchette et de glissement au trading manuel, au backtesting et à l'agent IA : un résultat ne paraît jamais meilleur parce qu'on a oublié les coûts.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "Le coût d'une activité",
+          "blocks": [
+            {
+              "kind": "EXAMPLE",
+              "text": "Ordres de 5 000 TND, frais de 0,40 %, fourchette de 0,30 %",
+              "items": [
+                "Frais : 5 000 × 0,40 % = 20 TND.",
+                "Demi-fourchette : 5 000 × 0,15 % = 7,50 TND.",
+                "Coût d'un ordre : 27,50 TND, hors glissement.",
+                "20 ordres par an (10 achats et 10 ventes) : 550 TND, soit 11 % des 5 000 TND investis."
+              ]
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Les coûts se paient à chaque ordre, qu'on gagne ou qu'on perde : trader souvent demande de gagner beaucoup juste pour les couvrir.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "TRADING_COSTS",
+        "variant": null,
+        "currency": "TND",
+        "caption": "Faites varier le nombre d'ordres par an : le coût annuel grandit avec lui.",
+        "parameters": { "feeBps": 40, "amount": 5000, "spreadBps": 30, "tradesPerYear": 20 },
+        "series": []
+      },
+      "simulatorLink": {
+        "label": "Voir le coût estimé d'un ordre avant de le passer",
+        "path": "/trade?symbol=SFBT"
+      },
+      "previous": {
+        "slug": "diversifier",
+        "title": "Diversifier : ne pas tout miser sur un seul actif",
+        "summary": "Deux actifs qui ne bougent pas ensemble se compensent : le portefeuille est moins risqué que chacun d'eux.",
+        "durationMinutes": 8,
+        "assetClass": null
+      },
+      "next": {
+        "slug": "lire-un-graphique",
+        "title": "Lire un graphique en bougies",
+        "summary": "Une bougie résume une période : ouverture, plus haut, plus bas, clôture. Sa couleur dit si le prix a monté ou baissé.",
+        "durationMinutes": 6,
+        "assetClass": null
+      }
+    },
+    "lire-un-graphique": {
+      "slug": "lire-un-graphique",
+      "level": "INTERMEDIATE",
+      "courseTitle": "Intermédiaire",
+      "position": 5,
+      "lessonCount": 7,
+      "title": "Lire un graphique en bougies",
+      "summary": "Une bougie résume une période : ouverture, plus haut, plus bas, clôture. Sa couleur dit si le prix a monté ou baissé.",
+      "durationMinutes": 6,
+      "assetClass": null,
+      "skills": ["Lire une bougie", "Choisir une unité de temps"],
+      "glossaryCodes": ["candlestick", "timeframe", "open-price", "day-high", "day-low"],
+      "sections": [
+        {
+          "heading": "Une bougie, quatre prix",
+          "blocks": [
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Le corps va du prix d'ouverture au prix de clôture.",
+                "Corps vert (ou clair) : la clôture est au-dessus de l'ouverture, le prix a monté.",
+                "Corps rouge (ou sombre) : le prix a baissé.",
+                "Les mèches montrent le plus haut et le plus bas atteints pendant la période."
+              ]
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "Ouverture 10,00, plus haut 10,60, plus bas 9,80, clôture 10,40",
+              "items": [
+                "Bougie haussière : clôture au-dessus de l'ouverture.",
+                "Corps : 10,40 − 10,00 = 0,40.",
+                "Mèche haute : 10,60 − 10,40 = 0,20 ; mèche basse : 10,00 − 9,80 = 0,20."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "L'unité de temps",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Chaque bougie peut résumer une minute, une heure, une journée ou une semaine. Une unité courte montre le détail et le bruit ; une unité longue montre la tendance de fond.",
+              "items": []
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Une longue mèche dit que le prix est allé loin puis est revenu : les acheteurs ou les vendeurs ont repris la main pendant la période.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "CANDLESTICK",
+        "variant": null,
+        "currency": null,
+        "caption": "Déplacez l'ouverture, la clôture, le plus haut et le plus bas : la bougie se redessine.",
+        "parameters": { "low": 9.8, "close": 10.4, "high": 10.6, "open": 10 },
+        "series": []
+      },
+      "simulatorLink": { "label": "Ouvrir le graphique en bougies de l'or", "path": "/markets/GC" },
+      "previous": {
+        "slug": "les-couts-d-une-operation",
+        "title": "Les coûts d'une opération",
+        "summary": "Frais du courtier, fourchette et glissement : chaque ordre coûte un peu, et beaucoup d'ordres coûtent cher.",
+        "durationMinutes": 6,
+        "assetClass": null
+      },
+      "next": {
+        "slug": "moyennes-mobiles",
+        "title": "Les moyennes mobiles et leurs croisements",
+        "summary": "Une moyenne mobile lisse le prix pour montrer la tendance ; deux moyennes qui se croisent signalent un changement.",
+        "durationMinutes": 7,
+        "assetClass": null
+      }
+    },
+    "moyennes-mobiles": {
+      "slug": "moyennes-mobiles",
+      "level": "INTERMEDIATE",
+      "courseTitle": "Intermédiaire",
+      "position": 6,
+      "lessonCount": 7,
+      "title": "Les moyennes mobiles et leurs croisements",
+      "summary": "Une moyenne mobile lisse le prix pour montrer la tendance ; deux moyennes qui se croisent signalent un changement.",
+      "durationMinutes": 7,
+      "assetClass": null,
+      "skills": ["Calculer une moyenne mobile simple", "Lire un croisement de moyennes"],
+      "glossaryCodes": ["sma", "ema", "moving-average-crossover", "momentum"],
+      "sections": [
+        {
+          "heading": "Lisser le prix",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "La moyenne mobile simple sur n séances est la moyenne des n dernières clôtures ; elle avance d'une séance chaque jour. La moyenne exponentielle donne plus de poids aux séances récentes : elle réagit plus vite.",
+              "items": []
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "Clôtures des cinq dernières séances : 10, 11, 12, 13, 14",
+              "items": [
+                "Moyenne sur 5 séances : (10 + 11 + 12 + 13 + 14) / 5 = 12.",
+                "Moyenne sur 3 séances : (12 + 13 + 14) / 3 = 13.",
+                "La moyenne courte est au-dessus de la longue : le prix monte depuis peu."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Le croisement",
+          "blocks": [
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "La moyenne courte passe au-dessus de la longue : signal de tendance haussière.",
+                "Elle repasse dessous : signal de tendance baissière.",
+                "Dans un marché sans tendance, les croisements se multiplient et se contredisent."
+              ]
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Une moyenne mobile regarde le passé : elle confirme une tendance avec retard, elle ne la prédit pas.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "MOVING_AVERAGE",
+        "variant": null,
+        "currency": null,
+        "caption": "Choisissez les deux périodes : les moyennes courte et longue suivent une série de clôtures d'illustration.",
+        "parameters": { "shortPeriod": 5, "longPeriod": 20 },
+        "series": [
+          50, 50.6, 51.1, 50.8, 51.7, 52.3, 52, 53.1, 53.8, 54.2, 55, 54.6, 55.9, 56.7, 57.2, 58,
+          57.4, 58.6, 59.3, 59.8, 59.1, 58.2, 57.5, 57.9, 56.6, 55.8, 55.1, 55.6, 54.3, 53.9
+        ]
+      },
+      "simulatorLink": {
+        "label": "Tester un croisement de moyennes mobiles en backtest",
+        "path": "/strategies"
+      },
+      "previous": {
+        "slug": "lire-un-graphique",
+        "title": "Lire un graphique en bougies",
+        "summary": "Une bougie résume une période : ouverture, plus haut, plus bas, clôture. Sa couleur dit si le prix a monté ou baissé.",
+        "durationMinutes": 6,
+        "assetClass": null
+      },
+      "next": {
+        "slug": "rsi-macd-bollinger",
+        "title": "RSI, MACD et bandes de Bollinger",
+        "summary": "Trois indicateurs pour juger si un prix est allé trop loin, si son élan faiblit, ou s'il sort de sa zone habituelle.",
+        "durationMinutes": 8,
+        "assetClass": null
+      }
+    },
+    "rsi-macd-bollinger": {
+      "slug": "rsi-macd-bollinger",
+      "level": "INTERMEDIATE",
+      "courseTitle": "Intermédiaire",
+      "position": 7,
+      "lessonCount": 7,
+      "title": "RSI, MACD et bandes de Bollinger",
+      "summary": "Trois indicateurs pour juger si un prix est allé trop loin, si son élan faiblit, ou s'il sort de sa zone habituelle.",
+      "durationMinutes": 8,
+      "assetClass": null,
+      "skills": ["Calculer un RSI", "Lire un MACD et des bandes de Bollinger"],
+      "glossaryCodes": ["rsi", "macd", "bollinger-bands", "mean-reversion-strategy"],
+      "sections": [
+        {
+          "heading": "Le RSI",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Le RSI compare les hausses et les baisses récentes, en général sur 14 séances. Il va de 0 à 100. Au-dessus de 70, le prix est souvent dit « suracheté » ; sous 30, « survendu ».",
+              "items": []
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "Sur 14 séances : hausse moyenne 1,20, baisse moyenne 0,60",
+              "items": [
+                "RS = 1,20 / 0,60 = 2.",
+                "RSI = 100 − 100 / (1 + 2) = 66,7.",
+                "Proche de 70 : les hausses dominent nettement."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Le MACD",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Le MACD est l'écart entre une moyenne exponentielle sur 12 séances et une sur 26. Sa ligne de signal est sa propre moyenne sur 9 séances. Un MACD qui passe au-dessus de son signal indique un élan haussier qui s'accélère.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "Les bandes de Bollinger",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Les bandes de Bollinger entourent la moyenne sur 20 séances, à deux écarts-types au-dessus et au-dessous. Moyenne 50 et écart-type 1,5 : bandes à 47 et 53. Un prix qui sort d'une bande est loin de sa zone habituelle.",
+              "items": []
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "« Suracheté » ne veut pas dire « va baisser » : dans une forte tendance, le RSI peut rester au-dessus de 70 longtemps. Un indicateur se confirme avec d'autres.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "RSI_GAUGE",
+        "variant": null,
+        "currency": null,
+        "caption": "Faites varier la hausse moyenne et la baisse moyenne : le RSI se déplace entre les zones survendue et surachetée.",
+        "parameters": { "averageGain": 1.2, "averageLoss": 0.6 },
+        "series": []
+      },
+      "simulatorLink": {
+        "label": "Tester une stratégie de retour à la moyenne (RSI) en backtest",
+        "path": "/strategies"
+      },
+      "previous": {
+        "slug": "moyennes-mobiles",
+        "title": "Les moyennes mobiles et leurs croisements",
+        "summary": "Une moyenne mobile lisse le prix pour montrer la tendance ; deux moyennes qui se croisent signalent un changement.",
+        "durationMinutes": 7,
+        "assetClass": null
+      },
+      "next": null
+    },
+    "value-at-risk": {
+      "slug": "value-at-risk",
+      "level": "ADVANCED",
+      "courseTitle": "Avancé",
+      "position": 1,
+      "lessonCount": 7,
+      "title": "La VaR et l'Expected Shortfall",
+      "summary": "La VaR dit quelle perte ne sera dépassée qu'une fois sur vingt (à 95 %) ; l'Expected Shortfall, combien on perd en moyenne ce jour-là.",
+      "durationMinutes": 8,
+      "assetClass": null,
+      "skills": [
+        "Calculer une VaR paramétrique",
+        "Expliquer la différence entre VaR et Expected Shortfall"
+      ],
+      "glossaryCodes": [
+        "value-at-risk",
+        "confidence-level",
+        "parametric-var",
+        "historical-var",
+        "monte-carlo-var",
+        "expected-shortfall"
+      ],
+      "sections": [
+        {
+          "heading": "Ce que dit la VaR",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "La valeur en risque (VaR) à 95 % sur un jour est la perte qui ne devrait être dépassée qu'une séance sur vingt. Elle s'écrit toujours avec son niveau de confiance et son horizon, et comme un nombre positif : c'est une perte.",
+              "items": []
+            },
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "VaR paramétrique : suppose des rendements de loi normale ; VaR = valeur × z × volatilité d'une séance (z = 1,645 à 95 %, 2,326 à 99 %).",
+                "VaR historique : prend la perte au 5e centile des séances passées, sans supposer de loi.",
+                "VaR Monte Carlo : simule des milliers de séances possibles."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Un exemple",
+          "blocks": [
+            {
+              "kind": "EXAMPLE",
+              "text": "Portefeuille de 100 000 TND, volatilité d'une séance de 1,5 %",
+              "items": [
+                "VaR 95 % à 1 jour : 100 000 × 1,645 × 0,015 = 2 467,50 TND.",
+                "VaR 99 % à 1 jour : 100 000 × 2,326 × 0,015 = 3 489 TND.",
+                "Expected Shortfall 95 % (loi normale) : 100 000 × 0,015 × 0,1031 / 0,05 = 3 093 TND en moyenne, les jours où la VaR est dépassée."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Ce que la VaR ne dit pas",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "La VaR ne dit rien de l'ampleur des pertes au-delà de son seuil : une séance sur vingt, on perd plus, peut-être beaucoup plus. L'Expected Shortfall répond à cette question : c'est la perte moyenne de ces mauvais jours.",
+              "items": []
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "VaR 95 % à 1 jour de 2 467,50 TND : une séance sur vingt, la perte devrait dépasser ce montant. Ce n'est pas la perte maximale.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "VALUE_AT_RISK",
+        "variant": null,
+        "currency": "TND",
+        "caption": "Faites varier la volatilité et le niveau de confiance : la VaR et l'Expected Shortfall à 1 jour suivent.",
+        "parameters": { "confidence": 95, "portfolioValue": 100000, "dailyVolatility": 1.5 },
+        "series": []
+      },
+      "simulatorLink": { "label": "Voir la VaR de mes portefeuilles", "path": "/portfolios" },
+      "previous": null,
+      "next": {
+        "slug": "sharpe-et-sortino",
+        "title": "Rendement ajusté au risque : Sharpe et Sortino",
+        "summary": "Un rendement ne se juge pas seul : le ratio de Sharpe dit combien il rapporte par unité de risque pris.",
+        "durationMinutes": 7,
+        "assetClass": null
+      }
+    },
+    "sharpe-et-sortino": {
+      "slug": "sharpe-et-sortino",
+      "level": "ADVANCED",
+      "courseTitle": "Avancé",
+      "position": 2,
+      "lessonCount": 7,
+      "title": "Rendement ajusté au risque : Sharpe et Sortino",
+      "summary": "Un rendement ne se juge pas seul : le ratio de Sharpe dit combien il rapporte par unité de risque pris.",
+      "durationMinutes": 7,
+      "assetClass": null,
+      "skills": ["Calculer un ratio de Sharpe", "Comparer deux placements à risque différent"],
+      "glossaryCodes": [
+        "sharpe-ratio",
+        "sortino-ratio",
+        "risk-free-rate",
+        "beta",
+        "benchmark-index"
+      ],
+      "sections": [
+        {
+          "heading": "Le ratio de Sharpe",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Le ratio de Sharpe divise le rendement en plus du taux sans risque par la volatilité. Il répond à : combien ce placement a-t-il rapporté pour chaque point de risque pris ?",
+              "items": []
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "Deux placements, taux sans risque de 4 %",
+              "items": [
+                "A : rendement 12 %, volatilité 16 % ; Sharpe = (12 − 4) / 16 = 0,50.",
+                "B : rendement 9 %, volatilité 8 % ; Sharpe = (9 − 4) / 8 = 0,63.",
+                "B rapporte moins, mais mieux par unité de risque."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Sortino et bêta",
+          "blocks": [
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Le ratio de Sortino ne compte que la volatilité des baisses : une hausse forte n'est pas un risque.",
+                "Le bêta compare un actif à un indice de référence : bêta 1,2, l'actif bouge en moyenne de 1,2 % quand l'indice bouge de 1 %."
+              ]
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Comparer deux rendements sans regarder leur risque, c'est comparer deux vitesses sans regarder la route. Les classements de l'Arène utilisent un rendement ajusté au risque.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "SHARPE_RATIO",
+        "variant": null,
+        "currency": null,
+        "caption": "Faites varier le rendement, la volatilité et le taux sans risque : le ratio de Sharpe suit.",
+        "parameters": { "riskFreeRate": 4, "annualVolatility": 16, "annualReturn": 12 },
+        "series": []
+      },
+      "simulatorLink": {
+        "label": "Voir le ratio de Sharpe de mes portefeuilles",
+        "path": "/portfolios"
+      },
+      "previous": {
+        "slug": "value-at-risk",
+        "title": "La VaR et l'Expected Shortfall",
+        "summary": "La VaR dit quelle perte ne sera dépassée qu'une fois sur vingt (à 95 %) ; l'Expected Shortfall, combien on perd en moyenne ce jour-là.",
+        "durationMinutes": 8,
+        "assetClass": null
+      },
+      "next": {
+        "slug": "backtester-sans-se-tromper",
+        "title": "Backtester sans se tromper",
+        "summary": "Un backtest rejoue une stratégie sur le passé ; trois pièges le rendent trop beau : lire le futur, trop régler, oublier les coûts.",
+        "durationMinutes": 8,
+        "assetClass": null
+      }
+    },
+    "backtester-sans-se-tromper": {
+      "slug": "backtester-sans-se-tromper",
+      "level": "ADVANCED",
+      "courseTitle": "Avancé",
+      "position": 3,
+      "lessonCount": 7,
+      "title": "Backtester sans se tromper",
+      "summary": "Un backtest rejoue une stratégie sur le passé ; trois pièges le rendent trop beau : lire le futur, trop régler, oublier les coûts.",
+      "durationMinutes": 8,
+      "assetClass": null,
+      "skills": [
+        "Reconnaître un biais d'anticipation",
+        "Mesurer l'effet des coûts sur une stratégie active"
+      ],
+      "glossaryCodes": ["backtest", "look-ahead-bias", "buy-and-hold", "equity-curve"],
+      "sections": [
+        {
+          "heading": "Rejouer le passé",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Un backtest applique des règles d'achat et de vente à l'historique d'un actif, séance par séance, et trace la valeur du portefeuille. On le compare toujours à une référence simple : acheter le premier jour et garder jusqu'au bout.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "Trois pièges",
+          "blocks": [
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Le biais d'anticipation : utiliser une information qu'on n'avait pas encore, comme décider à l'ouverture avec le prix de clôture du même jour.",
+                "Le surapprentissage : régler les paramètres jusqu'à ce que le passé soit parfait ; la stratégie colle au bruit et échoue ensuite.",
+                "L'oubli des coûts : une stratégie qui passe beaucoup d'ordres paraît rentable sans frais, et ne l'est plus avec."
+              ]
+            },
+            {
+              "kind": "PARAGRAPH",
+              "text": "Dans Floorlight, une stratégie décide à la clôture avec les seuls cours connus ce jour-là, et l'ordre s'exécute à l'ouverture suivante, avec le même modèle de coûts que le trading manuel. Un test vérifie qu'aucune décision ne change quand on modifie les cours qui la suivent.",
+              "items": []
+            }
+          ]
+        },
+        {
+          "heading": "Le poids des coûts",
+          "blocks": [
+            {
+              "kind": "EXAMPLE",
+              "text": "Une stratégie gagne 15 % par an avant coûts",
+              "items": [
+                "50 ordres par an, à 0,25 % de coût chacun : 50 × 0,25 % = 12,5 % par an.",
+                "Rendement après coûts : environ 15 % − 12,5 % = 2,5 % (approximation qui ignore les intérêts composés).",
+                "Avec 10 ordres par an : 15 % − 2,5 % = 12,5 %."
+              ]
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Un bon backtest bat l'achat-conservation après coûts, sur une période qu'on n'a pas utilisée pour le régler.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "COST_DRAG",
+        "variant": null,
+        "currency": null,
+        "caption": "Faites varier le nombre d'ordres par an : le rendement après coûts fond quand la stratégie s'agite.",
+        "parameters": { "tradesPerYear": 50, "costPerTradeBps": 25, "grossAnnualReturn": 15 },
+        "series": []
+      },
+      "simulatorLink": {
+        "label": "Lancer un backtest face à l'achat-conservation",
+        "path": "/strategies"
+      },
+      "previous": {
+        "slug": "sharpe-et-sortino",
+        "title": "Rendement ajusté au risque : Sharpe et Sortino",
+        "summary": "Un rendement ne se juge pas seul : le ratio de Sharpe dit combien il rapporte par unité de risque pris.",
+        "durationMinutes": 7,
+        "assetClass": null
+      },
+      "next": {
+        "slug": "les-options",
+        "title": "Les options : call, put et prix d'exercice",
+        "summary": "Une option donne le droit, pas l'obligation, d'acheter ou de vendre à un prix fixé ; on paie ce droit par une prime.",
+        "durationMinutes": 9,
+        "assetClass": null
+      }
+    },
+    "les-options": {
+      "slug": "les-options",
+      "level": "ADVANCED",
+      "courseTitle": "Avancé",
+      "position": 4,
+      "lessonCount": 7,
+      "title": "Les options : call, put et prix d'exercice",
+      "summary": "Une option donne le droit, pas l'obligation, d'acheter ou de vendre à un prix fixé ; on paie ce droit par une prime.",
+      "durationMinutes": 9,
+      "assetClass": null,
+      "skills": [
+        "Calculer la valeur d'un call et d'un put à l'échéance",
+        "Trouver le point mort d'une option"
+      ],
+      "glossaryCodes": [
+        "call-option",
+        "put-option",
+        "strike-price",
+        "option-premium",
+        "black-scholes"
+      ],
+      "sections": [
+        {
+          "heading": "Un droit, pas une obligation",
+          "blocks": [
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Un call donne le droit d'acheter un actif (le sous-jacent) à un prix fixé, le prix d'exercice, jusqu'à une date, l'échéance.",
+                "Un put donne le droit de le vendre au prix d'exercice.",
+                "L'acheteur paie une prime au vendeur ; c'est tout ce qu'il peut perdre."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "À l'échéance",
+          "blocks": [
+            {
+              "kind": "EXAMPLE",
+              "text": "Call de prix d'exercice 100, prime 4 ; put de prix d'exercice 100, prime 3",
+              "items": [
+                "Le sous-jacent finit à 110 : le call vaut 110 − 100 = 10 ; gain 10 − 4 = 6 par action.",
+                "Il finit à 95 : le call ne vaut rien ; perte limitée à la prime, 4.",
+                "Point mort du call : 100 + 4 = 104.",
+                "Le sous-jacent finit à 90 : le put vaut 100 − 90 = 10 ; gain 10 − 3 = 7."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Le prix d'une option avant l'échéance",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Avant l'échéance, la prime dépend du prix du sous-jacent, du prix d'exercice, du temps restant, de la volatilité et des taux. Le modèle de Black et Scholes donne ce prix théorique ; plus la volatilité est forte, plus l'option est chère, car un grand mouvement devient plus probable.",
+              "items": []
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "L'acheteur d'une option risque au plus sa prime ; le vendeur encaisse la prime mais prend le risque du mouvement.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "OPTION_PAYOFF",
+        "variant": "CALL",
+        "currency": null,
+        "caption": "Choisissez un call ou un put et déplacez le prix du sous-jacent à l'échéance : le gain ou la perte suit.",
+        "parameters": { "spot": 110, "premium": 4, "strike": 100 },
+        "series": []
+      },
+      "simulatorLink": {
+        "label": "Ouvrir la fiche de Coca-Cola, un sous-jacent possible",
+        "path": "/markets/KO"
+      },
+      "previous": {
+        "slug": "backtester-sans-se-tromper",
+        "title": "Backtester sans se tromper",
+        "summary": "Un backtest rejoue une stratégie sur le passé ; trois pièges le rendent trop beau : lire le futur, trop régler, oublier les coûts.",
+        "durationMinutes": 8,
+        "assetClass": null
+      },
+      "next": {
+        "slug": "strategies-d-options",
+        "title": "Stratégies d'options : call couvert, straddle, spread",
+        "summary": "Combiner options et actions dessine des profils de gain sur mesure : plafonner, parier sur un grand mouvement, ou limiter son coût.",
+        "durationMinutes": 9,
+        "assetClass": null
+      }
+    },
+    "strategies-d-options": {
+      "slug": "strategies-d-options",
+      "level": "ADVANCED",
+      "courseTitle": "Avancé",
+      "position": 5,
+      "lessonCount": 7,
+      "title": "Stratégies d'options : call couvert, straddle, spread",
+      "summary": "Combiner options et actions dessine des profils de gain sur mesure : plafonner, parier sur un grand mouvement, ou limiter son coût.",
+      "durationMinutes": 9,
+      "assetClass": null,
+      "skills": [
+        "Lire un diagramme de gain et de perte",
+        "Choisir une stratégie selon son scénario"
+      ],
+      "glossaryCodes": ["covered-call", "straddle", "vertical-spread"],
+      "sections": [
+        {
+          "heading": "Le call couvert",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "On détient l'action et on vend un call au-dessus du prix actuel. La prime encaissée amortit une baisse ; en échange, le gain est plafonné au prix d'exercice.",
+              "items": []
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "Action achetée 100, call vendu au prix d'exercice 110 pour une prime de 1,50",
+              "items": [
+                "L'action finit à 120 : gain 10 (plafonné à 110) + 1,50 = 11,50.",
+                "Elle finit à 90 : perte 10 − 1,50 = 8,50."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Le straddle",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "On achète un call et un put au même prix d'exercice. On gagne si le prix bouge beaucoup, dans un sens ou dans l'autre ; on perd les deux primes s'il reste immobile.",
+              "items": []
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "Call 100 à 4 et put 100 à 3,50 : coût 7,50",
+              "items": [
+                "Gain si le sous-jacent finit au-dessus de 107,50 ou au-dessous de 92,50.",
+                "Perte maximale 7,50, s'il finit exactement à 100."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Le spread haussier",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "On achète un call à un prix d'exercice et on en vend un autre plus haut. La prime encaissée réduit le coût ; le gain est plafonné.",
+              "items": []
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "Achat du call 100 à 4, vente du call 110 à 1,50 : coût net 2,50",
+              "items": [
+                "Gain maximal : (110 − 100) − 2,50 = 7,50, au-dessus de 110.",
+                "Perte maximale : 2,50, sous 100."
+              ]
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Chaque stratégie correspond à un scénario : légère hausse (call couvert, spread haussier), grand mouvement sans savoir le sens (straddle).",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "STRATEGY_PAYOFF",
+        "variant": "COVERED_CALL",
+        "currency": null,
+        "caption": "Choisissez la stratégie et déplacez le prix du sous-jacent à l'échéance : le diagramme montre le gain ou la perte.",
+        "parameters": {
+          "highCallPremium": 1.5,
+          "spot": 120,
+          "highStrike": 110,
+          "lowStrike": 100,
+          "lowCallPremium": 4,
+          "stockPrice": 100,
+          "putPremium": 3.5
+        },
+        "series": []
+      },
+      "simulatorLink": {
+        "label": "Acheter l'action, première jambe d'un call couvert",
+        "path": "/trade?symbol=KO"
+      },
+      "previous": {
+        "slug": "les-options",
+        "title": "Les options : call, put et prix d'exercice",
+        "summary": "Une option donne le droit, pas l'obligation, d'acheter ou de vendre à un prix fixé ; on paie ce droit par une prime.",
+        "durationMinutes": 9,
+        "assetClass": null
+      },
+      "next": {
+        "slug": "couverture-et-paires",
+        "title": "Couverture et trading de paires",
+        "summary": "Se couvrir, c'est prendre une position qui gagne quand l'autre perd ; le trading de paires parie sur le retour d'un écart habituel.",
+        "durationMinutes": 8,
+        "assetClass": null
+      }
+    },
+    "couverture-et-paires": {
+      "slug": "couverture-et-paires",
+      "level": "ADVANCED",
+      "courseTitle": "Avancé",
+      "position": 6,
+      "lessonCount": 7,
+      "title": "Couverture et trading de paires",
+      "summary": "Se couvrir, c'est prendre une position qui gagne quand l'autre perd ; le trading de paires parie sur le retour d'un écart habituel.",
+      "durationMinutes": 8,
+      "assetClass": null,
+      "skills": [
+        "Calculer l'effet d'un ratio de couverture",
+        "Expliquer le principe du trading de paires"
+      ],
+      "glossaryCodes": ["hedging", "pairs-trading", "correlation"],
+      "sections": [
+        {
+          "heading": "La couverture",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Une entreprise tunisienne qui sera payée en euros dans trois mois craint une baisse de l'euro. Elle peut vendre des euros à terme dès aujourd'hui : si l'euro baisse, ce qu'elle perd sur sa créance, elle le gagne sur sa vente à terme. Le ratio de couverture dit quelle part de l'exposition est protégée.",
+              "items": []
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "Créance de 34 000 TND en euros, couverte à 80 %, l'euro baisse de 3 %",
+              "items": [
+                "Perte sur la créance : 34 000 × 3 % = 1 020 TND.",
+                "Gain sur la couverture : 80 % × 1 020 = 816 TND.",
+                "Perte nette : 204 TND, au lieu de 1 020 TND.",
+                "Si l'euro avait monté de 3 %, la couverture aurait aussi effacé 80 % du gain."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "Le trading de paires",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Deux actifs proches (deux banques, deux pétroles) évoluent souvent ensemble. Quand l'écart entre eux s'éloigne de sa moyenne, on vend le plus cher et on achète le moins cher, en pariant que l'écart reviendra. Le gain ne dépend plus du sens du marché, seulement de l'écart.",
+              "items": []
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Se couvrir réduit le risque, mais aussi le gain possible : on paie la tranquillité. Et une paire peut cesser d'évoluer ensemble : l'écart ne revient pas toujours.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "HEDGE",
+        "variant": null,
+        "currency": "TND",
+        "caption": "Faites varier le ratio de couverture et le mouvement de l'euro : la perte ou le gain net suit.",
+        "parameters": { "hedgeRatio": 80, "positionValue": 34000, "marketMove": -3 },
+        "series": []
+      },
+      "simulatorLink": {
+        "label": "Ouvrir l'euro face au dinar, la devise à couvrir",
+        "path": "/markets/EURTND"
+      },
+      "previous": {
+        "slug": "strategies-d-options",
+        "title": "Stratégies d'options : call couvert, straddle, spread",
+        "summary": "Combiner options et actions dessine des profils de gain sur mesure : plafonner, parier sur un grand mouvement, ou limiter son coût.",
+        "durationMinutes": 9,
+        "assetClass": null
+      },
+      "next": {
+        "slug": "taux-inflation-et-marches",
+        "title": "Taux, inflation et marchés",
+        "summary": "Les banques centrales fixent les taux pour contenir l'inflation ; leurs décisions font bouger obligations, actions et devises.",
+        "durationMinutes": 8,
+        "assetClass": null
+      }
+    },
+    "taux-inflation-et-marches": {
+      "slug": "taux-inflation-et-marches",
+      "level": "ADVANCED",
+      "courseTitle": "Avancé",
+      "position": 7,
+      "lessonCount": 7,
+      "title": "Taux, inflation et marchés",
+      "summary": "Les banques centrales fixent les taux pour contenir l'inflation ; leurs décisions font bouger obligations, actions et devises.",
+      "durationMinutes": 8,
+      "assetClass": null,
+      "skills": [
+        "Expliquer le rôle d'un taux directeur",
+        "Estimer l'effet d'une hausse des taux sur une obligation longue"
+      ],
+      "glossaryCodes": [
+        "policy-rate",
+        "inflation",
+        "yield-curve",
+        "duration",
+        "rate-sensitivity",
+        "rate-differential"
+      ],
+      "sections": [
+        {
+          "heading": "Le rôle des banques centrales",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "Une banque centrale (la Banque centrale de Tunisie, la BCE, la Réserve fédérale américaine) fixe un taux directeur : le prix auquel les banques se financent. Quand l'inflation monte trop, elle relève ce taux pour freiner le crédit et la demande ; quand l'économie ralentit, elle le baisse.",
+              "items": []
+            },
+            {
+              "kind": "BULLETS",
+              "text": null,
+              "items": [
+                "Taux en hausse : les obligations existantes perdent de la valeur, les actions sont souvent sous pression.",
+                "Taux en hausse : la devise attire les capitaux et tend à monter.",
+                "La courbe des taux montre les taux selon la durée de l'emprunt."
+              ]
+            }
+          ]
+        },
+        {
+          "heading": "La duration",
+          "blocks": [
+            {
+              "kind": "PARAGRAPH",
+              "text": "La duration modifiée dit de combien de pour cent le prix d'une obligation change pour un point de taux. Plus l'échéance est lointaine et le coupon faible, plus elle est grande.",
+              "items": []
+            },
+            {
+              "kind": "EXAMPLE",
+              "text": "Obligation à 10 ans, coupon 4 %, nominal 1 000, achetée au pair",
+              "items": [
+                "Duration modifiée : environ 8,1 ; un point de taux en plus fait perdre environ 8 % au prix.",
+                "Les taux passent de 4 % à 6 % : prix = 40 × (1 − 1,06⁻¹⁰) / 0,06 + 1 000 / 1,06¹⁰ = 294,40 + 558,39 = 852,80.",
+                "Perte : −14,7 % ; un peu moins que 2 × 8,1 %, car la relation entre prix et taux n'est pas une droite."
+              ]
+            },
+            {
+              "kind": "KEY_POINT",
+              "text": "Une décision de taux touche tous les marchés à la fois : c'est pourquoi le calendrier des banques centrales est suivi de si près.",
+              "items": []
+            }
+          ]
+        }
+      ],
+      "diagram": {
+        "type": "BOND_PRICE",
+        "variant": null,
+        "currency": null,
+        "caption": "Déplacez le taux du marché : une obligation à 10 ans réagit bien plus qu'une obligation à 3 ans.",
+        "parameters": { "faceValue": 1000, "marketRate": 4, "years": 10, "couponRate": 4 },
+        "series": []
+      },
+      "simulatorLink": {
+        "label": "Voir les indicateurs et le calendrier des banques centrales",
+        "path": "/markets#economie"
+      },
+      "previous": {
+        "slug": "couverture-et-paires",
+        "title": "Couverture et trading de paires",
+        "summary": "Se couvrir, c'est prendre une position qui gagne quand l'autre perd ; le trading de paires parie sur le retour d'un écart habituel.",
+        "durationMinutes": 8,
+        "assetClass": null
+      },
+      "next": null
+    }
+  }
+}

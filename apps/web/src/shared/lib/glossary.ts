@@ -182,9 +182,27 @@ export const GLOSSARY_CODES = [
   "momentum",
   "mean-reversion-strategy",
   "annualized-return",
+  // Produits dérivés : leçons sur les options et la couverture (Phase 6, ADR-023)
+  "call-option",
+  "put-option",
+  "strike-price",
+  "option-premium",
+  "black-scholes",
+  "covered-call",
+  "straddle",
+  "vertical-spread",
+  "hedging",
+  "pairs-trading",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];
+
+const KNOWN_CODES: ReadonlySet<string> = new Set(GLOSSARY_CODES);
+
+/** Un code reçu de l'API (mots d'une leçon) est-il un terme que l'interface connaît ? */
+export function isGlossaryCode(code: string): code is GlossaryCode {
+  return KNOWN_CODES.has(code);
+}
 
 export interface GlossaryEntry {
   /** Terme trouvé, ou absent pendant le chargement et si le glossaire est injoignable. */

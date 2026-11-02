@@ -5,1106 +5,1344 @@
       "term": "Achat-conservation",
       "definition": "Acheter une fois au début et garder jusqu'à la fin, sans rien faire d'autre. C'est la référence : une stratégie active ne vaut la peine que si elle fait mieux, frais compris.",
       "example": "100 actions achetées à 50 USD, gardées 5 ans, revendues 65 USD : +30 % avant dividendes.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "backtester-sans-se-tromper"
     },
     {
       "code": "equity",
       "term": "Action",
       "definition": "Part du capital d'une entreprise cotée : elle donne droit à une part des bénéfices (le dividende) et suit la valeur de l'entreprise.",
       "example": "10 actions achetées à 70 USD coûtent 700 USD ; si le cours passe à 77 USD, elles valent 770 USD (+10 %).",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "fiche-actions"
     },
     {
       "code": "backtest",
       "term": "Backtest",
       "definition": "Rejouer une stratégie sur l'historique d'un actif : chaque jour, elle décide avec les seuls cours connus ce jour-là, et ses ordres passent avec les mêmes frais qu'un vrai ordre. Le résultat dit ce qu'elle aurait donné, pas ce qu'elle donnera.",
       "example": "Stratégie testée de 2021 à 2025 sur Coca-Cola : 10 000 USD deviennent 12 300 USD, soit +23 %.",
-      "category": "SIMULATION"
+      "category": "SIMULATION",
+      "lessonSlug": "backtester-sans-se-tromper"
     },
     {
       "code": "bollinger-bands",
       "term": "Bandes de Bollinger",
       "definition": "Une moyenne entourée de bandes à 2 écarts-types : un prix hors des bandes est inhabituel ; des bandes qui s'écartent annoncent plus de volatilité.",
       "example": "Clôtures 10, 11 et 12 : moyenne 11, écart-type 0,82, bandes à 9,37 et 12,63.",
-      "category": "TECHNICAL_ANALYSIS"
+      "category": "TECHNICAL_ANALYSIS",
+      "lessonSlug": "rsi-macd-bollinger"
     },
     {
       "code": "central-bank",
       "term": "Banque centrale",
       "definition": "Institution qui émet la monnaie d'un pays ou d'une zone et fixe son taux directeur.",
       "example": "La Banque centrale européenne fixe le taux directeur des 21 pays de la zone euro.",
-      "category": "MACROECONOMICS"
+      "category": "MACROECONOMICS",
+      "lessonSlug": "fiche-devises"
     },
     {
       "code": "cost-basis",
       "term": "Base de coût",
       "definition": "Ce qu'a coûté la quantité encore détenue, frais d'achat compris, dans la devise du portefeuille.",
       "example": "10 actions à 100 USD et 1 USD de frais : base de coût de 1 001 USD.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": null
     },
     {
       "code": "earnings-per-share",
       "term": "Bénéfice par action (BPA) dilué",
       "definition": "Résultat net divisé par le nombre d'actions, en comptant celles qui pourraient être créées (options, actions gratuites).",
       "example": "3,04 USD : chaque action Coca-Cola a « gagné » 3,04 USD en 2025.",
-      "category": "FUNDAMENTAL_ANALYSIS"
+      "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": null
     },
     {
       "code": "beta",
       "term": "Bêta",
       "definition": "Sensibilité à l'indice de référence : de combien le portefeuille bouge, en moyenne, quand l'indice bouge de 1 %.",
       "example": "Bêta de 1,2 : quand le S&P 500 monte de 1 %, le portefeuille monte en moyenne de 1,2 % (et baisse d'autant).",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "sharpe-et-sortino"
     },
     {
       "code": "look-ahead-bias",
       "term": "Biais d'anticipation",
       "definition": "Erreur d'un backtest qui décide un jour donné avec un cours qu'on ne connaissait pas encore ce jour-là. Le résultat paraît bien meilleur qu'il ne l'aurait été. Floorlight décide à la clôture et exécute le lendemain à l'ouverture.",
       "example": "Acheter le 3 mars parce que le cours du 4 mars monte de 5 % : impossible en vrai, +5 % gagnés à tort.",
-      "category": "SIMULATION"
+      "category": "SIMULATION",
+      "lessonSlug": "backtester-sans-se-tromper"
     },
     {
       "code": "candlestick",
       "term": "Bougie (chandelier)",
       "definition": "Résume une période du graphique : le corps va de l'ouverture à la clôture, les mèches jusqu'au plus haut et au plus bas. Sa couleur dit si le prix a monté ou baissé.",
       "example": "Ouverture 100, plus haut 104, plus bas 99, clôture 103 : bougie de hausse, corps de 100 à 103, mèches de 99 à 104.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "lire-un-graphique"
     },
     {
       "code": "tradable-now",
       "term": "Bourse ouverte, instrument négociable",
       "definition": "Une bourse (place de cotation) est un lieu de marché avec ses horaires ; un instrument est ce que l'on achète ou vend (une action, une obligation, une paire de devises). Un instrument se négocie quand sa place est en séance ; un indice se suit sans se négocier.",
       "example": "À 15:00 heure de Tunis, New York et Paris sont ouvertes, Tokyo est fermée : les actions de Coca-Cola et d'Airbus se négocient, celles de Toyota attendent l'ouverture de Tokyo.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": null
+    },
+    {
+      "code": "covered-call",
+      "term": "Call couvert",
+      "definition": "Détenir une action et vendre un call sur elle : la prime amortit une baisse, en échange d'un gain plafonné au prix d'exercice.",
+      "example": "Action achetée 100, call 110 vendu 1,50 : si l'action finit à 120, le gain est plafonné à 10 + 1,50 = 11,50.",
+      "category": "DERIVATIVES",
+      "lessonSlug": "strategies-d-options"
     },
     {
       "code": "initial-capital",
       "term": "Capital initial",
       "definition": "Somme virtuelle déposée à l'ouverture du portefeuille, dans sa devise de référence : le point de départ pour mesurer le gain ou la perte.",
       "example": "Capital initial 100 000 USD, valeur totale 104 500 USD : gain de 4 500 USD, soit +4,5 %.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": null
     },
     {
       "code": "shareholders-equity",
       "term": "Capitaux propres",
       "definition": "Ce qui appartient aux actionnaires : ce que vaut l'entreprise dans ses comptes, une fois ses dettes retirées.",
       "example": "32,17 Md USD de capitaux propres pour 45,49 Md USD de dette.",
-      "category": "FUNDAMENTAL_ANALYSIS"
+      "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": null
     },
     {
       "code": "revenue",
       "term": "Chiffre d'affaires",
       "definition": "Total des ventes de l'année, avant toute dépense.",
       "example": "47,94 Md USD : Coca-Cola a vendu pour 47,94 milliards de dollars en 2025.",
-      "category": "FUNDAMENTAL_ANALYSIS"
+      "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": null
     },
     {
       "code": "unemployment",
       "term": "Chômage",
       "definition": "Part des actifs sans emploi qui en cherchent un, corrigée des variations saisonnières.",
       "example": "4,2 % : sur 1 000 actifs, 42 cherchent un emploi.",
-      "category": "MACROECONOMICS"
+      "category": "MACROECONOMICS",
+      "lessonSlug": null
     },
     {
       "code": "asset-class",
       "term": "Classe d'actifs",
       "definition": "Famille d'instruments qui se ressemblent : actions, obligations, matières premières, devises. Chaque classe a ses propres risques.",
       "example": "Un portefeuille à 60 % en actions et 40 % en obligations est réparti sur deux classes d'actifs.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "diversifier"
     },
     {
       "code": "previous-close",
       "term": "Clôture précédente",
       "definition": "Dernier cours de la séance d'avant : la référence de la variation du jour.",
       "example": "Clôture d'hier à 74,94 EUR, cours actuel à 74,83 EUR : variation de −0,15 %.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "lire-un-prix"
     },
     {
       "code": "isin",
       "term": "Code ISIN",
       "definition": "Identifiant international d'un titre (norme ISO 6166) : deux lettres du pays d'émission, neuf caractères propres au titre, un chiffre de contrôle. Il reste le même quel que soit la place où le titre se négocie.",
       "example": "L'action LVMH porte le code FR0000121014 : FR pour la France, puis son identifiant et son chiffre de contrôle.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": null
     },
     {
       "code": "published-accounts",
       "term": "Comptes publiés",
       "definition": "Chiffres tirés du rapport annuel officiel de l'entreprise, déposé auprès du régulateur.",
       "example": "Le chiffre d'affaires 2025 de Coca-Cola, lu dans son rapport annuel 10-K déposé à la SEC.",
-      "category": "DATA"
+      "category": "DATA",
+      "lessonSlug": null
     },
     {
       "code": "concentration-index",
       "term": "Concentration (indice HHI)",
       "definition": "Somme des parts au carré : de 1/n quand n positions ont la même taille, à 1 quand tout est sur une seule. Plus il est haut, moins le portefeuille est diversifié.",
       "example": "Parts de 50 %, 30 % et 20 % : 0,25 + 0,09 + 0,04 = 0,38, comme 2,6 positions égales.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "diversifier"
     },
     {
       "code": "index-constituent",
       "term": "Constituant d'un indice",
       "definition": "Société retenue dans la liste qui sert à calculer un indice. Le fournisseur de l'indice revoit la liste à dates fixes ; une société peut faire partie de plusieurs indices.",
       "example": "Airbus fait partie du CAC 40, de l'Euro Stoxx 50 et du DAX : sa variation compte dans les trois.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": null
     },
     {
       "code": "educational-content",
       "term": "Contenu pédagogique",
       "definition": "Texte rédigé pour expliquer, et non donnée de marché : il ne change pas avec les prix.",
       "example": "Les 4 facteurs qui font bouger le prix du pétrole, avec la publication à suivre pour chacun.",
-      "category": "DATA"
+      "category": "DATA",
+      "lessonSlug": null
     },
     {
       "code": "pre-trade-check",
       "term": "Contrôle avant l'ordre",
       "definition": "Vérification faite avant de passer l'ordre, puis refaite par le serveur au moment où il est passé : l'aperçu de l'écran ne suffit jamais à l'autoriser.",
       "example": "Feu vert quand Coca-Cola pesait 30 % ; entre-temps, un ordre limité l'a portée à 58 % : l'achat qui la porterait à 65 % est refusé au passage (blocage à 60 %).",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": null
     },
     {
       "code": "correlation",
       "term": "Corrélation",
       "definition": "Nombre de −1 à +1 qui dit si deux prix bougent ensemble : +1 toujours dans le même sens, 0 sans lien, −1 en sens contraire. Des positions peu corrélées se compensent et réduisent le risque.",
       "example": "Corrélation de 0,9 entre deux banques : quand l'une baisse, l'autre baisse presque toujours aussi.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "diversifier"
     },
     {
       "code": "coupon",
       "term": "Coupon",
       "definition": "Intérêt versé par une obligation, en pourcentage de sa valeur nominale (le montant prêté).",
       "example": "Coupon de 4 % sur 1 000 USD : 40 USD par an, soit 20 USD tous les six mois s'il est semestriel.",
-      "category": "BONDS"
+      "category": "BONDS",
+      "lessonSlug": "fiche-obligations"
     },
     {
       "code": "yield-curve",
       "term": "Courbe des taux",
       "definition": "Taux d'intérêt d'un même émetteur selon la durée du prêt, de quelques mois à 30 ans.",
       "example": "3,5 % à 2 ans et 4,5 % à 30 ans : la courbe monte, prêter plus longtemps rapporte plus.",
-      "category": "BONDS"
+      "category": "BONDS",
+      "lessonSlug": "taux-inflation-et-marches"
     },
     {
       "code": "equity-curve",
       "term": "Courbe de valeur",
       "definition": "Valeur du portefeuille d'une stratégie à la clôture de chaque séance : ses liquidités, plus ses titres au cours du jour.",
       "example": "10 000 USD au départ, 10 970 USD après une hausse de 10 %, 9 881 USD après une baisse de 10 %.",
-      "category": "SIMULATION"
+      "category": "SIMULATION",
+      "lessonSlug": "backtester-sans-se-tromper"
+    },
+    {
+      "code": "hedging",
+      "term": "Couverture",
+      "definition": "Position prise pour compenser une perte possible sur une autre : elle réduit le risque, et aussi le gain possible.",
+      "example": "Créance de 34 000 TND en euros couverte à 80 % : si l'euro baisse de 3 %, la perte passe de 1 020 à 204 TND.",
+      "category": "DERIVATIVES",
+      "lessonSlug": "couverture-et-paires"
     },
     {
       "code": "moving-average-crossover",
       "term": "Croisement de moyennes mobiles",
       "definition": "Comparer une moyenne courte et une moyenne longue des cours : la courte au-dessus de la longue signale une tendance haussière, en dessous une tendance baissière.",
       "example": "Moyenne sur 20 séances à 105, sur 50 séances à 101 : tendance haussière, la stratégie est investie.",
-      "category": "TECHNICAL_ANALYSIS"
+      "category": "TECHNICAL_ANALYSIS",
+      "lessonSlug": "moyennes-mobiles"
     },
     {
       "code": "gdp-growth",
       "term": "Croissance du PIB sur un an",
       "definition": "Variation de la production du pays, hors effet des prix, par rapport au même trimestre de l'année précédente.",
       "example": "2,2 % : l'économie a produit 2,2 % de plus qu'un an plus tôt.",
-      "category": "MACROECONOMICS"
+      "category": "MACROECONOMICS",
+      "lessonSlug": null
     },
     {
       "code": "demo-data",
       "term": "Démonstration",
       "definition": "Compte ou donnée de démonstration : un client fictif, créé pour montrer la plateforme en marche. Ses ordres ont été rejoués aux vrais cours passés, par le même modèle d'exécution qu'un vrai client ; ce n'est jamais un vrai client.",
       "example": "200 clients de démonstration, 6 mois d'ordres rejoués : les statistiques de l'administration les séparent des vrais clients.",
-      "category": "DATA"
+      "category": "DATA",
+      "lessonSlug": null
     },
     {
       "code": "drift",
       "term": "Dérive annuelle",
       "definition": "Tendance moyenne du prix sur un an (μ), hors hasard.",
       "example": "6 % : le prix monte en moyenne de 6 % par an, hors hasard.",
-      "category": "SIMULATION"
+      "category": "SIMULATION",
+      "lessonSlug": null
     },
     {
       "code": "last-price",
       "term": "Dernier cours",
       "definition": "Prix le plus récent connu pour l'instrument : celui de la dernière cotation reçue.",
       "example": "Dernier cours de 91,16 USD : 10 actions valent en ce moment 911,60 USD.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "la-salle-de-marche"
     },
     {
       "code": "financial-debt",
       "term": "Dette financière",
       "definition": "Argent emprunté par l'entreprise : prêts bancaires et obligations émises.",
       "example": "45,49 Md USD à rembourser, à court et à long terme.",
-      "category": "FUNDAMENTAL_ANALYSIS"
+      "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": null
     },
     {
       "code": "quote-currency",
       "term": "Devise de cotation",
       "definition": "Monnaie dans laquelle le prix d'un instrument est donné.",
       "example": "Airbus est cotée en EUR : à 190 EUR l'action, 5 actions coûtent 950 EUR.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "fiche-devises"
     },
     {
       "code": "reference-currency",
       "term": "Devise de référence",
       "definition": "Monnaie dans laquelle vos montants sont additionnés et comparés : un portefeuille en USD affiche sa valeur totale en dollars, même s'il contient des actions cotées en euros.",
       "example": "10 actions Airbus à 190 EUR, avec 1 EUR = 1,08 USD : 2 052 USD dans un portefeuille en USD.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": null
     },
     {
       "code": "jump-volatility",
       "term": "Dispersion des sauts",
       "definition": "Écart-type de la taille des sauts.",
       "example": "6 % : la plupart des sauts vont de −10 % à +2 % si le saut moyen est de −4 %.",
-      "category": "SIMULATION"
+      "category": "SIMULATION",
+      "lessonSlug": null
     },
     {
       "code": "dividend-per-share",
       "term": "Dividende par action",
       "definition": "Part du bénéfice versée en argent à chaque actionnaire, pour une action détenue.",
       "example": "2,04 USD par action : 100 actions ont rapporté 204 USD en 2025.",
-      "category": "FUNDAMENTAL_ANALYSIS"
+      "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": "fiche-actions"
     },
     {
       "code": "max-drawdown",
       "term": "Drawdown maximal",
       "definition": "Plus forte baisse entre un sommet et le creux qui suit : la pire perte qu'aurait subie quelqu'un qui aurait acheté au plus haut.",
       "example": "100 → 120 → 90 : baisse de 30 depuis le sommet de 120, soit un drawdown maximal de 25 %.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "volatilite-et-drawdown"
     },
     {
       "code": "duration",
       "term": "Duration",
       "definition": "Durée de vie moyenne d'une obligation, en années, chaque flux pesant sa valeur actuelle. La duration modifiée dit de combien de pour cent le prix baisse quand les taux montent d'un point.",
       "example": "Duration modifiée de 4,3 : si les taux montent de 1 point, le prix baisse d'environ 4,3 %.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "taux-inflation-et-marches"
     },
     {
       "code": "rate-differential",
       "term": "Écart de taux entre deux zones",
       "definition": "Taux de la devise de base moins celui de la devise de cotation. À risque égal, l'argent va vers la devise la mieux rémunérée : c'est le « portage » (carry trade).",
       "example": "2,50 % pour l'euro, 3,875 % pour le dollar : −1,375 point, en faveur du dollar.",
-      "category": "MACROECONOMICS"
+      "category": "MACROECONOMICS",
+      "lessonSlug": "taux-inflation-et-marches"
     },
     {
       "code": "maturity",
       "term": "Échéance",
       "definition": "Date à laquelle l'émetteur rend le montant prêté ; l'obligation s'arrête ce jour-là.",
       "example": "Échéance le 15/05/2035 : le dernier coupon et les 1 000 USD prêtés sont versés ce jour-là.",
-      "category": "BONDS"
+      "category": "BONDS",
+      "lessonSlug": "fiche-obligations"
     },
     {
       "code": "issuer",
       "term": "Émetteur",
       "definition": "État ou entreprise qui a emprunté en émettant l'obligation : c'est lui qui doit payer les coupons et rembourser.",
       "example": "Le Trésor des États-Unis est l'émetteur des obligations UST ; il doit rembourser 1 000 USD par titre à l'échéance.",
-      "category": "BONDS"
+      "category": "BONDS",
+      "lessonSlug": "fiche-obligations"
     },
     {
       "code": "audit-fingerprint",
       "term": "Empreinte (journal d'audit)",
       "definition": "Code calculé à partir d'une ligne du journal et de la ligne précédente : modifier une ligne change toutes les empreintes suivantes, et la vérification le voit.",
       "example": "Une ligne modifiée en douce : la vérification désigne, par exemple, la ligne 1 532 comme altérée.",
-      "category": "DATA"
+      "category": "DATA",
+      "lessonSlug": null
     },
     {
       "code": "gearing",
       "term": "Endettement (dette nette / capitaux propres)",
       "definition": "Dette financière moins la trésorerie, rapportée aux capitaux propres. Négatif : l'entreprise a plus de trésorerie que de dette.",
       "example": "(45,49 − 10,27) / 32,17 = 109 % : la dette nette dépasse les capitaux propres.",
-      "category": "FUNDAMENTAL_ANALYSIS"
+      "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": null
     },
     {
       "code": "atr",
       "term": "Étendue moyenne vraie (ATR)",
       "definition": "Amplitude moyenne d'une bougie, écarts d'ouverture compris : elle mesure la volatilité, dans l'unité du prix.",
       "example": "Étendues vraies 2, 2 et 2, puis 3 : ATR 3 = (2 × 2 + 3) / 3 = 2,33.",
-      "category": "TECHNICAL_ANALYSIS"
+      "category": "TECHNICAL_ANALYSIS",
+      "lessonSlug": null
     },
     {
       "code": "partial-fill",
       "term": "Exécution partielle",
       "definition": "Une partie seulement de l'ordre est exécutée ; le reste attend la suite du marché.",
       "example": "Ordre de 3 000 titres sur une action qui en échange 20 000 par jour : 1 000 exécutés tout de suite, 2 000 en attente.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "passer-son-premier-ordre"
     },
     {
       "code": "fiscal-year",
       "term": "Exercice",
       "definition": "Période de 12 mois couverte par les comptes annuels d'une entreprise, souvent l'année civile.",
       "example": "Exercice 2025 : du 1er janvier au 31 décembre 2025.",
-      "category": "FUNDAMENTAL_ANALYSIS"
+      "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": null
     },
     {
       "code": "expected-shortfall",
       "term": "Expected Shortfall (CVaR)",
       "definition": "Perte moyenne des pires journées, celles qui dépassent la VaR : ce que l'on perd en moyenne quand cela va vraiment mal.",
       "example": "VaR 1 500 USD, Expected Shortfall 2 100 USD : les mauvais jours, la perte moyenne est de 2 100 USD.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "value-at-risk"
     },
     {
       "code": "market-exposure",
       "term": "Exposition",
       "definition": "Part de la valeur du portefeuille engagée sur les marchés ; le reste est en liquidités et ne bouge pas avec les cours.",
       "example": "8 000 USD de positions sur 10 000 USD : exposition de 80 %.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": null
     },
     {
       "code": "risk-light",
       "term": "Feu de risque",
       "definition": "Un score de 0 à 100 pour la limite la plus sollicitée, avant chaque ordre et pour le portefeuille tel qu'il est : 60 au seuil d'avertissement, 100 au seuil de blocage. Vert sous 60, orange de 60 à 99, rouge à 100 ou si l'ordre est bloqué. Trois raisons disent pourquoi.",
       "example": "Coca-Cola passerait de 30 % à 45 % du portefeuille (avertissement à 40 %, blocage à 60 %) : score 70, feu orange, l'ordre passe.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": null
     },
     {
       "code": "bid-ask-spread",
       "term": "Fourchette (spread)",
       "definition": "Écart entre le prix acheteur (bid, ce que l'on reçoit en vendant) et le prix vendeur (ask, ce que l'on paie en achetant) : un coût caché de chaque ordre.",
       "example": "Dernier prix 250 USD, fourchette de 5 points de base : bid 249,94 USD, ask 250,06 USD.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "lire-un-prix"
     },
     {
       "code": "brokerage-fee",
       "term": "Frais de courtage",
       "definition": "Commission prélevée sur chaque exécution, en part du montant échangé.",
       "example": "10 points de base (0,10 %) de 100 028 USD : 100,03 USD de frais.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "les-couts-d-une-operation"
     },
     {
       "code": "coupon-frequency",
       "term": "Fréquence des coupons",
       "definition": "Nombre de coupons versés chaque année.",
       "example": "2 par an : une obligation à 4 % verse 2 % de sa valeur nominale tous les six mois.",
-      "category": "BONDS"
+      "category": "BONDS",
+      "lessonSlug": null
     },
     {
       "code": "jump-intensity",
       "term": "Fréquence des sauts",
       "definition": "Nombre moyen de chocs soudains par an (λ, modèle de Merton).",
       "example": "0,5 : un saut tous les deux ans en moyenne.",
-      "category": "SIMULATION"
+      "category": "SIMULATION",
+      "lessonSlug": null
     },
     {
       "code": "profit-since-start",
       "term": "Gain depuis le début",
       "definition": "Valeur totale moins capital initial : gains des ventes et des positions encore ouvertes, frais déduits. Il repart de zéro après une réinitialisation.",
       "example": "Valeur totale 101 500 USD, capital initial 100 000 USD : +1 500 USD, soit +1,5 %.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": null
     },
     {
       "code": "slippage",
       "term": "Glissement (slippage)",
       "definition": "Écart entre le prix attendu et le prix obtenu, d'autant plus grand que l'ordre est gros face aux échanges du jour.",
       "example": "Acheter 5 % du volume quotidien d'une action peu échangée fait monter le prix payé d'environ 0,14 %.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "les-couts-d-une-operation"
     },
     {
       "code": "historical-data",
       "term": "Historique réel",
       "definition": "Cours réels du passé, importés d'une source citée avec sa licence et sa date de récupération.",
       "example": "Clôtures journalières de Coca-Cola depuis le 03/01/2007, récupérées sur Yahoo Finance le 27/10/2026.",
-      "category": "DATA"
+      "category": "DATA",
+      "lessonSlug": null
     },
     {
       "code": "synthetic-history",
       "term": "Historique synthétique",
       "definition": "Passé reconstruit par calcul quand aucun historique réel n'est importé ; il est toujours étiqueté comme tel.",
       "example": "5 ans de bougies synthétiques pour un instrument ajouté aujourd'hui, raccordées à son prix du jour.",
-      "category": "DATA"
+      "category": "DATA",
+      "lessonSlug": null
     },
     {
       "code": "stock-index",
       "term": "Indice boursier",
       "definition": "Valeur moyenne d'un panier d'actions, pondérée par leur taille en bourse : il résume l'humeur d'un marché. Il se suit mais ne s'achète pas directement ; il sert de point de comparaison pour un portefeuille.",
       "example": "Le S&P 500 passe de 7 700 à 7 777 points : les 500 grandes entreprises américaines ont gagné 1 % en moyenne.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "fiche-actions"
     },
     {
       "code": "rsi",
       "term": "Indice de force relative (RSI)",
       "definition": "Force des hausses face aux baisses, de 0 à 100 : au-dessus de 70, le marché est en surachat ; au-dessous de 30, en survente.",
       "example": "Hausses moyennes 2/3, baisses moyennes 1/3 : RS = 2, RSI = 100 − 100 / 3 = 66,7.",
-      "category": "TECHNICAL_ANALYSIS"
+      "category": "TECHNICAL_ANALYSIS",
+      "lessonSlug": "rsi-macd-bollinger"
     },
     {
       "code": "benchmark-index",
       "term": "Indice de référence",
       "definition": "Indice auquel on compare le portefeuille : S&P 500 pour le dollar, Euro Stoxx 50 pour l'euro, TUNINDEX pour le dinar ; le plus proche pour les autres devises.",
       "example": "Portefeuille en livres sterling : comparé à l'Euro Stoxx 50, l'indice suivi le plus proche.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "sharpe-et-sortino"
     },
     {
       "code": "inflation",
       "term": "Inflation sur un an",
       "definition": "Hausse des prix à la consommation sur les 12 derniers mois.",
       "example": "3,4 % : un panier qui coûtait 100 USD il y a un an en coûte 103,40 USD.",
-      "category": "MACROECONOMICS"
+      "category": "MACROECONOMICS",
+      "lessonSlug": "taux-inflation-et-marches"
     },
     {
       "code": "instrument",
       "term": "Instrument financier",
       "definition": "Tout ce qui s'achète et se vend sur un marché : une action, une obligation, une matière première ou une paire de devises.",
       "example": "Acheter 10 actions Coca-Cola, c'est acheter 10 unités de l'instrument KO.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "la-salle-de-marche"
     },
     {
       "code": "market-holiday",
       "term": "Jour férié de bourse",
       "definition": "Jour de semaine où une place reste fermée (fête nationale ou religieuse) : aucun échange, les ordres attendent la séance suivante. Chaque place a son calendrier.",
       "example": "Le jeudi 26/11/2026 (Thanksgiving), New York est fermé alors que Paris est ouvert.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": null
     },
     {
       "code": "transaction-journal",
       "term": "Journal des mouvements",
       "definition": "Chaque entrée et sortie de liquidités (capital, achats, ventes, frais, réinitialisation), dans l'ordre. Une ligne écrite ne peut plus être modifiée ni effacée.",
       "example": "Ligne 2 : achat de 10 AAPL, −2 502,00 USD ; liquidités après le mouvement : 97 498,00 USD.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": null
     },
     {
       "code": "good-till-cancelled",
       "term": "Jusqu'à annulation",
       "definition": "L'ordre reste actif tant que vous ne l'annulez pas, séance après séance.",
       "example": "Achat limité à 90 USD posé lundi : toujours actif vendredi tant que le cours n'est pas descendu à 90 USD.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "passer-son-premier-ordre"
     },
     {
       "code": "lei",
       "term": "LEI (identifiant d'entité juridique)",
       "definition": "Code de 20 caractères (norme ISO 17442) qui identifie une société elle-même, et non un de ses titres. Les régulateurs l'exigent pour suivre les opérations financières d'une entreprise.",
       "example": "Une banque qui a émis 1 action et 3 obligations a un seul LEI, mais 4 codes ISIN : un par titre.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": null
     },
     {
       "code": "bank-leverage",
       "term": "Levier bancaire (actif / capitaux propres)",
       "definition": "Pour une banque, les dettes sont l'activité elle-même (dépôts, financements) : on regarde plutôt combien d'actifs chaque unité de fonds propres porte.",
       "example": "4 424,90 / 362,44 = 12,2 : 12,2 USD d'actifs pour 1 USD de fonds propres.",
-      "category": "FUNDAMENTAL_ANALYSIS"
+      "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": null
     },
     {
       "code": "risk-limit",
       "term": "Limite de risque",
       "definition": "Part maximale de la valeur du portefeuille qu'un instrument, une classe d'actifs, une devise ou la VaR peut atteindre. Au-delà du seuil d'avertissement, le feu passe à l'orange et l'ordre reste possible ; au-delà du seuil de blocage, l'ordre qui alourdirait la part est refusé.",
       "example": "Avertissement à 40 %, blocage à 60 % par instrument : avec 10 000 USD, porter Coca-Cola à 4 500 USD (45 %) passe avec un avertissement ; à 6 500 USD (65 %), l'achat est bloqué.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": null
     },
     {
       "code": "available-cash",
       "term": "Liquidités",
       "definition": "Argent du portefeuille qui n'est pas placé : il paie les achats et les frais et reçoit le produit des ventes. Jamais négatif : ni découvert, ni effet de levier.",
       "example": "100 000 USD de liquidités ; achat de 10 actions à 250 USD avec 2 USD de frais : il reste 97 498 USD.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "suivre-son-portefeuille"
     },
     {
       "code": "macd",
       "term": "MACD",
       "definition": "Écart entre une moyenne rapide et une moyenne lente ; quand il croise sa ligne de signal, la tendance change peut-être.",
       "example": "EMA 12 à 101 et EMA 26 à 100 : MACD = 1, la tendance courte est au-dessus de la longue.",
-      "category": "TECHNICAL_ANALYSIS"
+      "category": "TECHNICAL_ANALYSIS",
+      "lessonSlug": "rsi-macd-bollinger"
     },
     {
       "code": "over-the-counter",
       "term": "Marché de gré à gré",
       "definition": "Marché sans bourse ni lieu unique : banques et courtiers traitent directement entre eux. Les devises et les emprunts d'État s'y échangent ; ils n'ont donc pas de ville sur la carte des places.",
       "example": "La paire EUR/USD s'échange 24 h sur 24, 5 jours sur 7, sans bourse centrale.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": null
     },
     {
       "code": "market-closed",
       "term": "Marché fermé",
       "definition": "Hors séance, aucun prix n'est fixé : le dernier cours affiché reste celui de la clôture.",
       "example": "À 22:00 à Paris, Euronext est fermée : Airbus garde le cours de sa clôture de 17:30.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": null
     },
     {
       "code": "commodity",
       "term": "Matière première",
       "definition": "Produit de base échangé en grande quantité : pétrole, gaz, métaux, produits agricoles. Son prix dépend de l'offre, de la demande et des stocks.",
       "example": "Un baril de pétrole WTI à 70 USD : 100 barils valent 7 000 USD.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "fiche-matieres-premieres"
     },
     {
       "code": "data-mode",
       "term": "Mode des données",
       "definition": "D'où viennent les prix affichés : Simulé (calculés par le moteur), Rejeu historique (vrais prix du passé rejoués) ou Réel différé (vrais cours, avec un retard). Le mode est toujours affiché en haut de l'écran.",
       "example": "En Réel différé, Coca-Cola affiche son vrai cours de 21:00, reçu 15 minutes plus tard.",
-      "category": "DATA"
+      "category": "DATA",
+      "lessonSlug": null
+    },
+    {
+      "code": "black-scholes",
+      "term": "Modèle de Black et Scholes",
+      "definition": "Formule qui donne le prix théorique d'une option à partir du prix de l'actif, du prix d'exercice, du temps restant, de la volatilité et du taux sans risque.",
+      "example": "Action à 100, prix d'exercice 100, échéance 1 an, volatilité 20 %, taux 0 % : un call vaut environ 7,97.",
+      "category": "DERIVATIVES",
+      "lessonSlug": "les-options"
     },
     {
       "code": "momentum",
       "term": "Momentum",
       "definition": "Variation du cours sur une période : cours du jour divisé par celui d'il y a n séances, moins 1. Une stratégie de momentum reste investie tant que cette variation est positive.",
       "example": "Cours de 120 aujourd'hui, de 100 il y a 60 séances : momentum de +20 %.",
-      "category": "TECHNICAL_ANALYSIS"
+      "category": "TECHNICAL_ANALYSIS",
+      "lessonSlug": "moyennes-mobiles"
     },
     {
       "code": "ema",
       "term": "Moyenne mobile exponentielle (EMA)",
       "definition": "Moyenne qui donne plus de poids aux dernières bougies : elle réagit plus vite que la moyenne simple.",
       "example": "EMA 3 (poids 0,5) : à 11, une clôture à 13 la porte à 0,5 × 13 + 0,5 × 11 = 12.",
-      "category": "TECHNICAL_ANALYSIS"
+      "category": "TECHNICAL_ANALYSIS",
+      "lessonSlug": "moyennes-mobiles"
     },
     {
       "code": "sma",
       "term": "Moyenne mobile simple (SMA)",
       "definition": "Moyenne des clôtures des N dernières bougies : elle lisse les à-coups et montre la tendance.",
       "example": "SMA 3 de 10, 11 et 12 : (10 + 11 + 12) / 3 = 11.",
-      "category": "TECHNICAL_ANALYSIS"
+      "category": "TECHNICAL_ANALYSIS",
+      "lessonSlug": "moyennes-mobiles"
     },
     {
       "code": "confidence-level",
       "term": "Niveau de confiance",
       "definition": "Part des journées couvertes par la VaR : à 95 %, une journée sur vingt peut faire pire que la VaR.",
       "example": "Sur 252 séances, à 95 %, environ 13 séances dépassent la VaR.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "value-at-risk"
     },
     {
       "code": "credit-rating",
       "term": "Notation de l'émetteur",
       "definition": "Avis d'une agence sur la capacité de l'émetteur à rembourser. AAA (S&P, Fitch) ou Aaa (Moody's) est la meilleure note ; chaque cran plus bas (AA+, AA, AA-…) signale un risque un peu plus grand.",
       "example": "Passer de AA+ à AA, c'est descendre de 1 cran sur une échelle de 22 crans, de AAA à D.",
-      "category": "BONDS"
+      "category": "BONDS",
+      "lessonSlug": "fiche-obligations"
     },
     {
       "code": "bond",
       "term": "Obligation",
       "definition": "Prêt fait à un État ou à une entreprise : il rapporte des intérêts réguliers (les coupons), et le montant prêté est rendu à l'échéance.",
       "example": "Une obligation de 1 000 EUR à 3 % rapporte 30 EUR par an, puis rend les 1 000 EUR à l'échéance.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "fiche-obligations"
     },
     {
       "code": "supply-demand",
       "term": "Offre et demande",
       "definition": "L'offre (production, stocks) et la demande (consommation) fixent le prix d'une matière première : moins d'offre ou plus de demande le font monter.",
       "example": "Si les producteurs de pétrole retirent 1 million de barils par jour du marché, le prix du baril monte souvent.",
-      "category": "COMMODITIES"
+      "category": "COMMODITIES",
+      "lessonSlug": "fiche-matieres-premieres"
+    },
+    {
+      "code": "call-option",
+      "term": "Option d'achat (call)",
+      "definition": "Droit, sans obligation, d'acheter un actif à un prix fixé (le prix d'exercice) jusqu'à une date donnée, en échange d'une prime.",
+      "example": "Call de prix d'exercice 100 payé 4 : si l'actif finit à 110, il rapporte 110 − 100 − 4 = 6 par action.",
+      "category": "DERIVATIVES",
+      "lessonSlug": "les-options"
+    },
+    {
+      "code": "put-option",
+      "term": "Option de vente (put)",
+      "definition": "Droit, sans obligation, de vendre un actif à un prix fixé (le prix d'exercice) jusqu'à une date donnée, en échange d'une prime.",
+      "example": "Put de prix d'exercice 100 payé 3 : si l'actif finit à 90, il rapporte 100 − 90 − 3 = 7 par action.",
+      "category": "DERIVATIVES",
+      "lessonSlug": "les-options"
     },
     {
       "code": "limit-order",
       "term": "Ordre à cours limité",
       "definition": "Achète au plus à votre limite, ou vend au moins à votre limite. Il attend tant que le marché ne l'atteint pas.",
       "example": "Achat limité à 245 USD : rien ne se passe à 250 USD ; exécuté quand le prix vendeur descend à 245 USD ou moins.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "passer-son-premier-ordre"
     },
     {
       "code": "market-order",
       "term": "Ordre au marché",
       "definition": "S'exécute tout de suite au meilleur prix disponible : le prix vendeur à l'achat, le prix acheteur à la vente. Rapide, mais le prix n'est pas garanti.",
       "example": "Achat au marché de 10 actions quand le prix vendeur est 250,06 USD : exécuté vers 250,07 USD.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "passer-son-premier-ordre"
     },
     {
       "code": "pending-order",
       "term": "Ordre en attente",
       "definition": "Ordre accepté mais pas encore exécuté : place fermée, limite ou seuil pas atteint. On peut le modifier ou l'annuler.",
       "example": "Achat limité à 245 USD alors que le cours est à 250 USD : l'ordre attend.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "passer-son-premier-ordre"
     },
     {
       "code": "day-order",
       "term": "Ordre jour",
       "definition": "Valable jusqu'à la clôture de la séance de sa place ; non exécuté, il expire. Passé place fermée, il vaut pour la séance suivante.",
       "example": "Passé à 15:00 à Paris, où la séance ferme à 17:30 : s'il n'est pas exécuté, il expire à 17:30.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "passer-son-premier-ordre"
     },
     {
       "code": "stop-order",
       "term": "Ordre stop",
       "definition": "Dort jusqu'à ce que le cours touche un seuil, puis devient un ordre au marché. Sert surtout à couper une perte.",
       "example": "Stop de vente à 240 USD sur une action achetée 250 USD : vendue au marché si le cours tombe à 240 USD, perte limitée vers −4 %.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "passer-son-premier-ordre"
     },
     {
       "code": "stop-limit-order",
       "term": "Ordre stop-limite",
       "definition": "Comme un ordre stop, mais il devient un ordre à cours limité une fois le seuil touché : le prix est garanti, l'exécution ne l'est pas.",
       "example": "Seuil 240 USD, limite 238 USD : déclenché à 240 USD, vendu seulement à 238 USD ou plus.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "passer-son-premier-ordre"
     },
     {
       "code": "open-price",
       "term": "Ouverture",
       "definition": "Premier cours de la séance du jour.",
       "example": "Ouverture à 190 EUR, cours actuel à 192 EUR : +2 EUR depuis le début de la séance.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "lire-un-graphique"
     },
     {
       "code": "unrealized-pnl",
       "term": "P&L latent",
       "definition": "Gain ou perte d'une position encore ouverte, au dernier cours : il bouge avec le marché tant que l'on ne vend pas.",
       "example": "10 actions payées 1 001 USD frais compris, qui valent 1 210 USD au dernier cours : +209 USD latents.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "suivre-son-portefeuille"
     },
     {
       "code": "realized-pnl",
       "term": "P&L réalisé",
       "definition": "Gain ou perte devenu définitif par une vente : liquidités reçues moins ce qu'avait coûté la part vendue, frais compris.",
       "example": "Vente de 5 actions pour 649,35 USD nets, qui avaient coûté 550,55 USD : +98,80 USD réalisés.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "suivre-son-portefeuille"
     },
     {
       "code": "currency-pair",
       "term": "Paire de devises",
       "definition": "Prix d'une devise (la devise de base) exprimé dans une autre (la devise de cotation).",
       "example": "EUR/USD à 1,0850 : 1 euro vaut 1,0850 dollar, donc 1 000 EUR valent 1 085 USD.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "fiche-devises"
     },
     {
       "code": "tick-size",
       "term": "Pas de cotation",
       "definition": "Plus petit écart possible entre deux prix d'un instrument.",
       "example": "Pas de 0,01 USD : un prix peut être 91,16 ou 91,17 USD, jamais 91,165 USD.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "lire-un-prix"
     },
     {
       "code": "lunch-break",
       "term": "Pause de midi",
       "definition": "Interruption de la séance à la mi-journée, sur certaines places d'Asie : le marché ferme entre la séance du matin et celle de l'après-midi.",
       "example": "Tokyo : séance de 09:00 à 11:30, pause, puis de 12:30 à 15:30, soit 5 h 30 d'échanges.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": null
     },
     {
       "code": "price-earnings",
       "term": "PER (cours / bénéfice)",
       "definition": "Combien d'années de bénéfice actuel le cours représente : plus il est élevé, plus le marché attend de croissance.",
       "example": "Un cours de 70 USD pour un BPA de 3,04 USD donne un PER de 23,0.",
-      "category": "FUNDAMENTAL_ANALYSIS"
+      "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": "fiche-actions"
     },
     {
       "code": "rating-outlook",
       "term": "Perspective de la note",
       "definition": "Ce que l'agence prévoit pour la note dans les 12 à 24 mois : positive (hausse possible), stable ou négative (baisse possible).",
       "example": "AA avec une perspective négative : la note pourrait passer à AA- dans les 12 à 24 mois.",
-      "category": "BONDS"
+      "category": "BONDS",
+      "lessonSlug": null
     },
     {
       "code": "exchange",
       "term": "Place de cotation",
       "definition": "Marché où un instrument s'échange, avec son fuseau horaire et ses heures de séance : une bourse, un marché de gré à gré ou le marché des devises.",
       "example": "Coca-Cola est cotée à New York, de 9:30 à 16:00 heure de New York, soit de 15:30 à 22:00 à Tunis en hiver.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "la-salle-de-marche"
     },
     {
       "code": "day-low",
       "term": "Plus bas",
       "definition": "Cours le plus faible atteint pendant la séance.",
       "example": "Plus bas à 188,20 EUR et plus haut à 193,50 EUR : le cours a parcouru 5,30 EUR dans la journée.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "lire-un-graphique"
     },
     {
       "code": "day-high",
       "term": "Plus haut",
       "definition": "Cours le plus élevé atteint pendant la séance.",
       "example": "Plus haut à 193,50 EUR : personne n'a payé plus cher aujourd'hui.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "lire-un-graphique"
     },
     {
       "code": "basis-point",
       "term": "Point de base",
       "definition": "Un centième de pour cent (0,01 %) : l'unité des petits écarts de prix et de taux.",
       "example": "5 points de base de 250 USD : 0,05 % × 250 = 0,125 USD.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "lire-un-prix"
     },
     {
       "code": "percentage-point",
       "term": "Point de pourcentage",
       "definition": "Écart entre deux pourcentages, compté en points : à ne pas confondre avec une variation en pourcentage.",
       "example": "De 3 % à 3,5 %, le taux monte de 0,5 point, soit une hausse relative de 16,7 %.",
-      "category": "MACROECONOMICS"
+      "category": "MACROECONOMICS",
+      "lessonSlug": null
     },
     {
       "code": "portfolio",
       "term": "Portefeuille",
       "definition": "Argent virtuel et titres détenus pour une même stratégie : des liquidités dans une devise de référence et des positions sur des instruments. On peut en ouvrir plusieurs.",
       "example": "« Croissance » : 100 000 USD au départ, dont 60 000 USD placés en actions et 40 000 USD gardés en liquidités.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "suivre-son-portefeuille"
     },
     {
       "code": "pre-open",
       "term": "Pré-ouverture",
       "definition": "Moment avant la séance où la place reçoit les ordres sans les exécuter ; le premier cours de la séance en sort.",
       "example": "Euronext Paris : pré-ouverture de 7:15 à 9:00, puis ouverture de la séance à 9:00.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": null
+    },
+    {
+      "code": "option-premium",
+      "term": "Prime d'une option",
+      "definition": "Prix payé par l'acheteur d'une option à son vendeur ; c'est tout ce que l'acheteur peut perdre.",
+      "example": "Prime de 4 par action sur 100 actions : 400 payés, la perte maximale de l'acheteur.",
+      "category": "DERIVATIVES",
+      "lessonSlug": "les-options"
     },
     {
       "code": "computed-price",
       "term": "Prix calculé",
       "definition": "Prix obtenu par une formule à partir de données réelles, quand aucun cours n'est publié : par exemple le prix d'une obligation, calculé sur la courbe des taux réelle du jour.",
       "example": "Une obligation à 4 % sur 10 ans, actualisée au taux de 4,5 % de la courbe : prix d'environ 96,0.",
-      "category": "DATA"
+      "category": "DATA",
+      "lessonSlug": null
     },
     {
       "code": "long-term-price",
       "term": "Prix d'équilibre",
       "definition": "Prix vers lequel la matière première revient à long terme, par exemple son coût de production.",
       "example": "100 USD le baril : un pétrole à 120 USD tend à redescendre.",
-      "category": "SIMULATION"
+      "category": "SIMULATION",
+      "lessonSlug": null
+    },
+    {
+      "code": "strike-price",
+      "term": "Prix d'exercice",
+      "definition": "Prix auquel une option permet d'acheter (call) ou de vendre (put) l'actif sous-jacent.",
+      "example": "Un call de prix d'exercice 100 permet d'acheter à 100 une action qui en vaut 110.",
+      "category": "DERIVATIVES",
+      "lessonSlug": "les-options"
     },
     {
       "code": "reference-price",
       "term": "Prix de départ",
       "definition": "Dernier cours réel relevé, d'où la simulation repart quand aucun historique n'a été importé. Sa date et sa source sont affichées sur la fiche.",
       "example": "Coca-Cola démarre à 91,18 USD, son dernier cours du 27/10/2026 relevé sur Yahoo Finance.",
-      "category": "DATA"
+      "category": "DATA",
+      "lessonSlug": null
     },
     {
       "code": "par-value",
       "term": "Prix en pourcentage du pair",
       "definition": "Le prix d'une obligation s'exprime en pourcentage de sa valeur nominale : 100, c'est le montant prêté (le « pair »).",
       "example": "Prix de 98 : on paie 980 USD une obligation qui rendra 1 000 USD à l'échéance.",
-      "category": "BONDS"
+      "category": "BONDS",
+      "lessonSlug": "fiche-obligations"
     },
     {
       "code": "average-price",
       "term": "Prix moyen",
       "definition": "Prix d'achat moyen d'une position, pondéré par les quantités, sans les frais.",
       "example": "10 actions à 100 USD puis 10 à 120 USD : prix moyen de 110 USD.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "suivre-son-portefeuille"
     },
     {
       "code": "simulated-price",
       "term": "Prix simulé",
       "definition": "Prix calculé par le moteur de Floorlight à partir de modèles mathématiques : il ressemble au marché, mais ce n'est pas un vrai cours.",
       "example": "Badge « Simulé » sur 91,16 USD : ce prix n'a été payé par personne sur un vrai marché.",
-      "category": "DATA"
+      "category": "DATA",
+      "lessonSlug": null
     },
     {
       "code": "lot-size",
       "term": "Quotité",
       "definition": "Plus petite quantité que l'on peut acheter ou vendre en un ordre.",
       "example": "Quotité de 1 : on peut acheter 1, 2 ou 37 actions, mais pas 2,5.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "fiche-matieres-premieres"
     },
     {
       "code": "sharpe-ratio",
       "term": "Ratio de Sharpe",
       "definition": "Rendement au-delà du taux sans risque, divisé par la volatilité : ce qu'a rapporté chaque unité de risque prise. Au-dessus de 1, c'est très bien.",
       "example": "Rendement 8 %, taux sans risque 3 %, volatilité 10 % : (8 % − 3 %) / 10 % = 0,5.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "sharpe-et-sortino"
     },
     {
       "code": "sortino-ratio",
       "term": "Ratio de Sortino",
       "definition": "Comme le ratio de Sharpe, mais seule la volatilité des mauvaises journées compte : les hausses ne sont pas pénalisées.",
       "example": "Même rendement que l'exemple de Sharpe, volatilité des baisses de 6 % : (8 % − 3 %) / 6 % = 0,83.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "sharpe-et-sortino"
     },
     {
       "code": "real-delayed",
       "term": "Réel différé",
       "definition": "Vrai cours d'un marché, transmis avec un retard fixé par la source (souvent 15 minutes) ; l'heure du cours est toujours affichée.",
       "example": "Cours de 21:00:02 affiché à 21:15 : il est différé de 15 minutes.",
-      "category": "DATA"
+      "category": "DATA",
+      "lessonSlug": null
     },
     {
       "code": "portfolio-reset",
       "term": "Réinitialisation",
       "definition": "Remet le portefeuille à son capital initial : ordres en attente annulés, positions retirées sans être vendues. Le journal garde tout l'historique.",
       "example": "Un portefeuille tombé à 82 000 USD repart à 100 000 USD ; la ligne « Réinitialisation, +18 000 USD » reste au journal.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": null
     },
     {
       "code": "historical-replay",
       "term": "Rejeu historique",
       "definition": "Le marché d'une date passée, rejoué à vitesse réglable avec les vrais prix de l'époque, sans jamais montrer l'avenir.",
       "example": "Rejeu du 02/01/2007 à ×1000 : une séance de 6 h 30 à New York passe en 23 secondes.",
-      "category": "DATA"
+      "category": "DATA",
+      "lessonSlug": null
     },
     {
       "code": "yield-to-maturity",
       "term": "Rendement actuariel",
       "definition": "Taux annuel qui, appliqué à tous les flux restants (coupons et remboursement), redonne le prix payé : ce que rapporte l'obligation par an si on la garde jusqu'à l'échéance.",
       "example": "Achetée 98 pour 100, une obligation à 4 % sur 2 ans rapporte 5,08 % par an : les coupons, plus le gain de 2 au remboursement.",
-      "category": "BONDS"
+      "category": "BONDS",
+      "lessonSlug": "fiche-obligations"
     },
     {
       "code": "annualized-return",
       "term": "Rendement annualisé",
       "definition": "Rendement ramené à une année, intérêts composés : (1 + rendement de la période) puissance (252 / nombre de séances), moins 1. Il permet de comparer des périodes de longueurs différentes.",
       "example": "+21 % en 126 séances, soit une demi-année : 1,21 × 1,21 - 1 = +46,41 % par an.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "volatilite-et-drawdown"
     },
     {
       "code": "dividend-yield",
       "term": "Rendement du dividende",
       "definition": "Dividende par action divisé par le cours : ce que l'action rapporte en argent par an.",
       "example": "2,04 USD de dividende pour un cours de 70 USD : 2,91 % par an.",
-      "category": "FUNDAMENTAL_ANALYSIS"
+      "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": "fiche-actions"
     },
     {
       "code": "period-return",
       "term": "Rendement sur la période",
       "definition": "Variation de la valeur entre le début et la fin de la période, en pourcentage de la valeur de départ.",
       "example": "10 000 USD il y a un an, 10 800 USD aujourd'hui : rendement de +8 %.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "volatilite-et-drawdown"
     },
     {
       "code": "net-income",
       "term": "Résultat net part du groupe",
       "definition": "Bénéfice de l'année qui revient aux actionnaires, après toutes les dépenses et les impôts.",
       "example": "13,11 Md USD de bénéfice sur 47,94 Md USD de ventes : 27 USD gagnés pour 100 vendus.",
-      "category": "FUNDAMENTAL_ANALYSIS"
+      "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": null
     },
     {
       "code": "mean-reversion-strategy",
       "term": "Retour à la moyenne",
       "definition": "Pari qu'un cours parti loin de sa moyenne y reviendra : acheter quand il tombe sous la bande basse de Bollinger, revendre quand il repasse au-dessus de sa moyenne.",
       "example": "Moyenne à 100, bande basse à 94 : achat à 93, revente quand le cours repasse 100.",
-      "category": "TECHNICAL_ANALYSIS"
+      "category": "TECHNICAL_ANALYSIS",
+      "lessonSlug": "rsi-macd-bollinger"
     },
     {
       "code": "jump-mean",
       "term": "Saut moyen",
       "definition": "Taille moyenne d'un saut, en logarithme du prix.",
       "example": "−4 % : un saut fait en moyenne baisser le prix d'environ 4 %.",
-      "category": "SIMULATION"
+      "category": "SIMULATION",
+      "lessonSlug": null
     },
     {
       "code": "diversification-score",
       "term": "Score de diversification",
       "definition": "Note sur 100 de la façon dont le risque est réparti : 50 points pour le nombre de positions de même taille équivalent (jusqu'à 10), 25 pour le nombre de classes d'actifs détenues, 25 pour des positions peu corrélées entre elles. Faible sous 40, bon à partir de 70.",
       "example": "Trois positions (50 %, 30 %, 20 %) en actions et obligations, corrélation moyenne 0,13 : 13 + 8 + 22 = 43 sur 100, diversification moyenne.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "diversifier"
     },
     {
       "code": "trading-session",
       "term": "Séance",
       "definition": "Période pendant laquelle une place de cotation accepte les ordres et fixe des prix.",
       "example": "Euronext Paris : séance de 9:00 à 17:30, heure de Paris.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "la-salle-de-marche"
     },
     {
       "code": "early-close",
       "term": "Séance écourtée",
       "definition": "Séance qui se termine plus tôt que d'habitude, souvent la veille ou le lendemain d'un jour férié.",
       "example": "Le vendredi 27/11/2026, New York ferme à 13:00 au lieu de 16:00 : 3 h 30 de séance au lieu de 6 h 30.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": null
     },
     {
       "code": "sector",
       "term": "Secteur d'activité",
       "definition": "Domaine économique d'une entreprise (énergie, banque, santé…). Les entreprises d'un même secteur réagissent souvent aux mêmes nouvelles.",
       "example": "TotalEnergies est dans l'énergie : un pétrole qui passe de 70 à 80 USD le baril l'aide souvent.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "fiche-actions"
     },
     {
       "code": "rate-sensitivity",
       "term": "Sensibilité aux taux (DV01)",
       "definition": "Perte, en montant, d'une obligation ou d'un portefeuille d'obligations quand les taux montent d'un point de base (0,01 %).",
       "example": "10 000 USD d'obligations de duration modifiée 4,3 : DV01 ≈ 4,30 USD ; +1 point de taux ≈ −430 USD.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "taux-inflation-et-marches"
     },
     {
       "code": "historical-simulation",
       "term": "Simulation historique",
       "definition": "On rejoue la dernière année avec le portefeuille d'aujourd'hui : mêmes quantités, cours de chaque séance passée, convertis au taux du jour. Les indicateurs décrivent ainsi le risque de la composition actuelle.",
       "example": "10 Apple détenues aujourd'hui : leur valeur est recalculée pour chacune des 252 dernières séances, au cours de ce jour-là.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
+      "code": "vertical-spread",
+      "term": "Spread d'options",
+      "definition": "Achat d'une option et vente d'une autre de même type et même échéance à un autre prix d'exercice : le coût baisse, le gain est plafonné.",
+      "example": "Achat du call 100 à 4, vente du call 110 à 1,50 : coût 2,50, gain maximal 7,50.",
+      "category": "DERIVATIVES",
+      "lessonSlug": "strategies-d-options"
     },
     {
       "code": "official-statistic",
       "term": "Statistique officielle",
       "definition": "Chiffre publié par un organisme public (banque centrale, OCDE…), avec sa date et sa source.",
       "example": "L'inflation américaine d'août 2026, publiée par la Banque des règlements internationaux.",
-      "category": "DATA"
+      "category": "DATA",
+      "lessonSlug": null
     },
     {
       "code": "stop-loss",
       "term": "Stop-loss",
       "definition": "Seuil de perte : si le cours descend jusqu'à lui, toute la position est vendue au marché, automatiquement. Il limite la perte, sans garantir le prix exact.",
       "example": "Action achetée 100 USD, stop-loss à 95 USD : à 95 USD, elle est vendue ; perte limitée vers −5 %, plus les frais.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "stop-loss-et-take-profit"
     },
     {
       "code": "trailing-stop",
       "term": "Stop suiveur",
       "definition": "Stop-loss qui monte avec le cours : il reste à une distance fixe, en pourcentage, sous le plus haut atteint, et ne redescend jamais.",
       "example": "Stop suiveur à 5 % : achat à 100 USD, seuil 95 ; le cours monte à 110, le seuil passe à 104,50 ; à 104,50 la position est vendue.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "stop-loss-et-take-profit"
+    },
+    {
+      "code": "straddle",
+      "term": "Straddle",
+      "definition": "Achat d'un call et d'un put au même prix d'exercice : gagne si le prix bouge beaucoup, dans un sens ou dans l'autre.",
+      "example": "Call 100 payé 4 et put 100 payé 3,50 : gain si l'actif finit au-dessus de 107,50 ou au-dessous de 92,50.",
+      "category": "DERIVATIVES",
+      "lessonSlug": "strategies-d-options"
     },
     {
       "code": "symbol",
       "term": "Symbole",
       "definition": "Code court et unique qui désigne un instrument dans Floorlight.",
       "example": "KO pour Coca-Cola, EURUSD pour l'euro contre le dollar, UST-2035 pour une obligation du Trésor américain qui arrive à échéance en 2035.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": null
     },
     {
       "code": "take-profit",
       "term": "Take-profit",
       "definition": "Objectif de gain : si le cours monte jusqu'à lui, toute la position est vendue au marché, automatiquement, pour encaisser le gain.",
       "example": "Action achetée 100 USD, take-profit à 120 USD : à 120 USD, elle est vendue ; gain d'environ +20 %, moins les frais.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "stop-loss-et-take-profit"
     },
     {
       "code": "cross-rate",
       "term": "Taux croisé",
       "definition": "Taux entre deux devises calculé en passant par le dollar, quand aucune paire du catalogue ne les relie directement.",
       "example": "GBP/USD = 1,27 et USD/TND = 3,10 : 1 GBP = 1,27 × 3,10 = 3,937 TND.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "fiche-devises"
     },
     {
       "code": "exchange-rate",
       "term": "Taux de change",
       "definition": "Prix d'une devise dans une autre. Un achat dans une autre devise que celle du portefeuille est converti au taux du moment, noté au journal avec sa source.",
       "example": "EUR/USD = 1,0800 : 1 000 EUR valent 1 080 USD ; un achat de 1 000 EUR coûte 1 080 USD à un portefeuille en dollars.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "fiche-devises"
     },
     {
       "code": "policy-rate",
       "term": "Taux directeur",
       "definition": "Taux auquel la banque centrale prête aux banques. Il guide le coût du crédit dans tout le pays et pèse sur la devise.",
       "example": "Un taux qui passe de 3,625 % à 3,875 % monte de 0,25 point : emprunter coûte plus cher, la devise est souvent soutenue.",
-      "category": "MACROECONOMICS"
+      "category": "MACROECONOMICS",
+      "lessonSlug": "taux-inflation-et-marches"
     },
     {
       "code": "risk-free-rate",
       "term": "Taux sans risque",
       "definition": "Rendement d'un placement sans risque, ici le taux directeur de la banque centrale de la devise du portefeuille : le minimum qu'un placement risqué doit battre.",
       "example": "Taux directeur de la Fed à 3,75 % : un portefeuille en dollars qui rapporte 3 % a fait moins bien que le placement sans risque.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "sharpe-et-sortino"
     },
     {
       "code": "total-assets",
       "term": "Total de l'actif",
       "definition": "Tout ce que l'entreprise possède ; pour une banque, surtout les prêts qu'elle a accordés.",
       "example": "4 424,90 Md USD pour JPMorgan Chase fin 2025.",
-      "category": "FUNDAMENTAL_ANALYSIS"
+      "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": null
+    },
+    {
+      "code": "pairs-trading",
+      "term": "Trading de paires",
+      "definition": "Acheter un actif et vendre un actif proche quand l'écart entre eux s'éloigne de sa moyenne, en pariant sur son retour.",
+      "example": "Rapport habituel de 1,50 entre deux banques, aujourd'hui 1,62 : on vend la plus chère et on achète l'autre.",
+      "category": "DERIVATIVES",
+      "lessonSlug": "couverture-et-paires"
     },
     {
       "code": "cash",
       "term": "Trésorerie",
       "definition": "Argent disponible tout de suite sur les comptes de l'entreprise.",
       "example": "10,27 Md USD : de quoi rembourser une partie de la dette sans attendre.",
-      "category": "FUNDAMENTAL_ANALYSIS"
+      "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": null
     },
     {
       "code": "commodity-unit",
       "term": "Unité de cotation",
       "definition": "Quantité à laquelle s'applique le prix d'une matière première : le baril, l'once, la tonne, le boisseau…",
       "example": "Or coté 2 400 USD l'once (31,1 grammes) : 10 onces valent 24 000 USD.",
-      "category": "COMMODITIES"
+      "category": "COMMODITIES",
+      "lessonSlug": "fiche-matieres-premieres"
     },
     {
       "code": "timeframe",
       "term": "Unité de temps",
       "definition": "Durée résumée par chaque bougie du graphique, de 1 minute à 1 mois.",
       "example": "En unité « 1 j », chaque bougie résume une journée de bourse : 20 bougies couvrent environ un mois.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "lire-un-graphique"
     },
     {
       "code": "invested-value",
       "term": "Valeur investie",
       "definition": "Ce que valent les positions au dernier cours, converti dans la devise de référence du portefeuille.",
       "example": "10 actions Airbus à 180 EUR, avec 1 EUR = 1,08 USD : 10 × 180 × 1,08 = 1 944 USD investis.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": null
     },
     {
       "code": "total-value",
       "term": "Valeur totale",
       "definition": "Liquidités + valeur investie : ce que vaudrait le portefeuille si tout était vendu au dernier cours, sans frais.",
       "example": "40 000 USD de liquidités + 61 500 USD investis = 101 500 USD.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": "suivre-son-portefeuille"
     },
     {
       "code": "value-at-risk",
       "term": "VaR (Value at Risk)",
       "definition": "Perte d'une journée qui n'est dépassée qu'une fois sur vingt, au niveau de confiance de 95 %. Toujours écrite en positif : c'est une perte.",
       "example": "VaR 95 % à 1 jour de 1 500 USD : 19 jours sur 20, la perte de la journée reste sous 1 500 USD.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "value-at-risk"
     },
     {
       "code": "historical-var",
       "term": "VaR historique",
       "definition": "VaR lue sur les journées réellement observées : les 252 derniers rendements sont rangés du pire au meilleur, et la VaR à 95 % est le 13e pire.",
       "example": "13e pire rendement de l'année : −1,8 % ; sur 10 000 USD, VaR historique de 180 USD.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "value-at-risk"
     },
     {
       "code": "price-change",
       "term": "Variation",
       "definition": "Écart entre le dernier cours et la clôture de la séance précédente, en pourcentage. Le signe et la flèche disent s'il s'agit d'une hausse ou d'une baisse.",
       "example": "Clôture précédente à 100 USD, dernier cours à 102 USD : variation de +2 %.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "lire-un-prix"
     },
     {
       "code": "portfolio-day-change",
       "term": "Variation du jour",
       "definition": "Écart entre la valeur du portefeuille au dernier cours et sa valeur à la clôture de la veille, en montant et en pourcentage. Un achat ne la fait pas bouger (les liquidités baissent d'autant) ; ses frais, si.",
       "example": "10 170 USD à la clôture d'hier, 10 290 USD maintenant : +120 USD, soit +1,18 %.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": null
     },
     {
       "code": "annual-growth",
       "term": "Variation sur un an",
       "definition": "Évolution d'un chiffre des comptes par rapport à l'exercice précédent, en pourcentage.",
       "example": "Ventes de 47,06 Md USD puis de 47,94 Md USD : +1,87 % en un an.",
-      "category": "FUNDAMENTAL_ANALYSIS"
+      "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": null
     },
     {
       "code": "monte-carlo-var",
       "term": "VaR Monte Carlo",
       "definition": "VaR lue sur 10 000 journées tirées au hasard, qui respectent la volatilité de chaque instrument et leurs corrélations. La graine du tirage est fixe : le même portefeuille donne le même résultat.",
       "example": "500e pire journée simulée sur 10 000 : −1,7 % ; c'est la VaR Monte Carlo à 95 %.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "value-at-risk"
     },
     {
       "code": "parametric-var",
       "term": "VaR paramétrique",
       "definition": "VaR calculée comme si les rendements suivaient une loi normale (courbe en cloche) de même moyenne et de même volatilité. Simple, mais elle sous-estime les krachs.",
       "example": "Écart-type journalier de 1 % : VaR 95 % ≈ 1,645 × 1 % = 1,6 % de la valeur.",
-      "category": "RISK"
+      "category": "RISK",
+      "lessonSlug": "value-at-risk"
     },
     {
       "code": "short-selling",
       "term": "Vente à découvert",
       "definition": "Vendre un titre que l'on ne possède pas, pour le racheter plus tard moins cher. Fermée dans cette version du simulateur.",
       "example": "Vendre 10 actions à 100 USD sans les avoir, les racheter à 90 USD : gain de 100 USD, hors frais.",
-      "category": "TRADING"
+      "category": "TRADING",
+      "lessonSlug": null
     },
     {
       "code": "mean-reversion",
       "term": "Vitesse de retour",
       "definition": "Force qui ramène le prix ou le taux vers son équilibre (κ, modèles d'Ornstein-Uhlenbeck et de Vasicek).",
       "example": "1 par an : un écart à l'équilibre diminue de moitié en 8 mois environ (ln 2 / κ ans).",
-      "category": "SIMULATION"
+      "category": "SIMULATION",
+      "lessonSlug": null
     },
     {
       "code": "replay-speed",
       "term": "Vitesse du rejeu",
       "definition": "Nombre de secondes du passé rejouées pendant une seconde réelle.",
       "example": "×60 : une heure de bourse de 2008 défile en une minute.",
-      "category": "SIMULATION"
+      "category": "SIMULATION",
+      "lessonSlug": null
     },
     {
       "code": "volatility",
       "term": "Volatilité",
       "definition": "Ampleur des variations du prix, le plus souvent sur un an (σ) : plus elle est grande, plus le prix peut s'écarter de sa tendance.",
       "example": "19 % par an : sur un an, le prix s'écarte typiquement de 19 % de sa tendance.",
-      "category": "SIMULATION"
+      "category": "SIMULATION",
+      "lessonSlug": "volatilite-et-drawdown"
     },
     {
       "code": "curvature-volatility",
       "term": "Volatilité de la courbure",
       "definition": "Variation annuelle typique de la bosse des taux à moyen terme (β2).",
       "example": "1,5 point : les taux à 2-5 ans s'écartent des autres d'environ 1,5 point par an.",
-      "category": "SIMULATION"
+      "category": "SIMULATION",
+      "lessonSlug": null
     },
     {
       "code": "slope-volatility",
       "term": "Volatilité de la pente",
       "definition": "Variation annuelle typique de l'écart entre taux courts et taux longs (β1).",
       "example": "1 point : la courbe se pentifie ou s'aplatit d'environ 1 point par an.",
-      "category": "SIMULATION"
+      "category": "SIMULATION",
+      "lessonSlug": null
     },
     {
       "code": "level-volatility",
       "term": "Volatilité du niveau des taux",
       "definition": "Variation annuelle typique du niveau de toute la courbe des taux (β0 de Nelson-Siegel).",
       "example": "0,80 point : tous les taux bougent ensemble d'environ 0,8 point par an.",
-      "category": "SIMULATION"
+      "category": "SIMULATION",
+      "lessonSlug": null
     },
     {
       "code": "volume",
       "term": "Volume",
       "definition": "Quantité échangée sur une période (actions, barils, contrats…). Un volume élevé montre un marché actif, où l'on achète et vend facilement.",
       "example": "15 millions d'actions Coca-Cola échangées dans la journée, soit plus de 1,3 milliard de dollars à 91 USD l'action.",
-      "category": "MARKETS"
+      "category": "MARKETS",
+      "lessonSlug": "la-salle-de-marche"
     }
   ]
 }
