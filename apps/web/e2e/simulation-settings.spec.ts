@@ -5,6 +5,9 @@ import { ADMIN_ACCOUNT, collectConsoleProblems, isAgainstRunningStack, signIn } 
 
 // Le fil des prix relit les réglages chaque seconde, puis publie son état (ADR-007 D11)
 const MODE_SWITCH_TIMEOUT_MS = 10_000;
+// Le parcours des modes en change cinq fois : chaque changement a son propre délai, ajouté aux
+// 30 s par défaut (en CI, un changement prend de 3 à 5 s et le parcours dépassait les 30 s)
+const MODE_SWITCHES = 5;
 // Le worker livre les actions d'audit toutes les 2 secondes (ADR-007 D12)
 const AUDIT_DELIVERY_TIMEOUT_MS = 20_000;
 // Le journal se recharge toutes les 2,5 s : chaque rechargement coûte une dizaine de requêtes, et
@@ -41,6 +44,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
   test("l'administrateur rejoue l'historique, passe en Simulé puis en Réel différé", async ({
     page,
   }, testInfo) => {
+    test.setTimeout(test.info().timeout + MODE_SWITCHES * MODE_SWITCH_TIMEOUT_MS);
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, "admin@floorlight.test");
 
@@ -150,6 +154,8 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
   test("l'administrateur règle la volatilité de Coca-Cola puis la rétablit, audité", async ({
     page,
   }, testInfo) => {
+    // L'attente de la livraison de l'audit s'ajoute aux 30 s par défaut des autres étapes
+    test.setTimeout(test.info().timeout + AUDIT_DELIVERY_TIMEOUT_MS);
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, "admin@floorlight.test");
     await page.goto("/admin/simulation-settings");

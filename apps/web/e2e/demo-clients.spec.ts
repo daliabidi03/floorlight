@@ -24,13 +24,14 @@ test.describe("clients de démonstration sur la plateforme démarrée", () => {
       const url = new URL(response.url());
       return (
         url.pathname === "/api/v1/admin/users" &&
-        [...url.searchParams.values()].includes("Démo Prudent")
+        url.searchParams.get("query") === "Démo Prudent" &&
+        url.searchParams.get("status") === "ACTIVE"
       );
     });
-    await page.getByLabel("Rechercher").fill("Démo Prudent");
+    await page.getByLabel("Rechercher un compte").fill("Démo Prudent");
     // Les cohortes retirées sont désactivées : on se connecte comme un client de la cohorte active
+    await page.getByRole("button", { name: /^Filtres avancés/ }).click();
     await page.getByLabel("Statut").selectOption("ACTIVE");
-    await page.getByLabel("Rechercher").press("Enter");
     await filtered;
     const table = page.getByRole("table", { name: "Comptes utilisateurs" });
     const demoRows = table.getByRole("row").filter({ hasText: "Démonstration" });

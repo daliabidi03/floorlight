@@ -23,6 +23,8 @@ test.describe("flux d'actualités sur la plateforme démarrée", ADMIN_ACCOUNT, 
   test("l'administrateur modifie, archive et réactive un flux, audité", async ({
     page,
   }, testInfo) => {
+    // L'attente de la livraison de l'audit s'ajoute aux 30 s par défaut des autres étapes
+    test.setTimeout(test.info().timeout + AUDIT_DELIVERY_TIMEOUT_MS);
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, "admin@floorlight.test");
     await page.goto("/admin/market-data");
@@ -108,32 +110,40 @@ test.describe("flux d'actualités sur la plateforme démarrée", ADMIN_ACCOUNT, 
   test("l'administrateur modifie un instrument et une source puis les rétablit, audité", async ({
     page,
   }, testInfo) => {
+    test.setTimeout(test.info().timeout + AUDIT_DELIVERY_TIMEOUT_MS);
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, "admin@floorlight.test");
     await page.goto("/admin/market-data");
     const table = page.getByRole("table", { name: "Instruments du catalogue" });
-    // 1 082 instruments, 25 par page : la recherche amène le cuivre. Aucun autre parcours ne le lit
-    // pendant que celui-ci le renomme.
-    await expect(table.getByRole("row", { name: /Coca-Cola/ })).toBeVisible();
+    // 1 082 instruments, 25 par page, triés par symbole : la recherche amène le cuivre. Aucun
+    // autre parcours ne le lit pendant que celui-ci le renomme.
+    await expect(table.getByRole("row").nth(1)).toBeVisible();
     const axe = await analyzeAccessibility(page);
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath("instruments.png"), fullPage: true });
     await page.getByLabel("Rechercher un instrument").fill("HG");
-    await expect(table.getByRole("row", { name: /Cuivre/ })).toBeVisible();
+    // Le détail s'ouvre dans un panneau latéral, avec les actions (refonte 2, ADR-022 D11)
+    await table.getByRole("button", { name: /HG · Matière première/ }).click();
+    const panel = page.getByRole("dialog", { name: /\(HG\)$/ });
+    await expect(panel).toBeVisible();
 
     /** Renomme le cuivre et rend son nom précédent. */
     async function renameCopper(name: string): Promise<string> {
-      await table.getByRole("button", { name: "Modifier HG" }).click();
+      await panel.getByRole("button", { name: "Modifier HG" }).click();
       const dialog = page.getByRole("dialog", { name: "Modifier HG" });
       const previous = await dialog.getByLabel("Nom").inputValue();
       await dialog.getByLabel("Nom").fill(name);
       await dialog.getByRole("button", { name: "Enregistrer" }).click();
       await expect(dialog).toBeHidden();
-      await expect(table.getByText(name, { exact: true })).toBeVisible();
+      await expect(page.getByRole("dialog", { name: `${name} (HG)` })).toBeVisible();
       return previous;
     }
     const copperName = await renameCopper("Cuivre (essai)");
     await renameCopper(copperName);
+    // Échap fermerait d'abord la notification de l'enregistrement, la couche la plus haute
+    await panel.getByRole("button", { name: "Fermer le détail" }).click();
+    await expect(panel).toBeHidden();
+    await expect(table.getByText(copperName, { exact: true })).toBeVisible();
 
     // Sources : la licence de Yahoo Finance corrigée puis rétablie
     await page.getByRole("tab", { name: "Sources de données" }).click();

@@ -95,8 +95,8 @@ test.describe("parcours réel sur la plateforme démarrée (task up, task seed)"
       await signIn(page, "admin@floorlight.test");
 
       await page.goto("/admin/users");
-      await page.getByLabel("Rechercher").fill("trader@floorlight.test");
-      await page.getByRole("button", { name: "Filtrer" }).click();
+      // Recherche en direct : l'adresse complète retrouve le compte malgré le chiffrement
+      await page.getByLabel("Rechercher un compte").fill("trader@floorlight.test");
       const table = page.getByRole("table", { name: "Comptes utilisateurs" });
       await expect(table.getByText("Trader (démo)")).toBeVisible();
       await page.screenshot({ path: testInfo.outputPath("utilisateurs.png"), fullPage: true });
