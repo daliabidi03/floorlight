@@ -13,9 +13,18 @@ export interface CsvColumn<Row> {
   value: (row: Row) => string;
 }
 
-function escapeCell(cell: string): string {
-  const mustBeQuoted = /[";\n\r]/.test(cell);
-  const escaped = cell.replace(/"/g, '""');
+/** Début d'une formule pour un tableur (CWE-1236) ; un nombre négatif n'en est pas une. */
+const FORMULA_START = /^[=+\-@\t\r]/;
+const NUMBER = /^-?\d+([.,]\d+)?$/;
+
+/**
+ * Une cellule sûre pour un tableur : celle qui commencerait une formule est précédée d'une
+ * apostrophe (affichée, jamais exécutée), comme dans les exports du serveur (`CsvDocument`).
+ */
+export function escapeCell(cell: string): string {
+  const safe = FORMULA_START.test(cell) && !NUMBER.test(cell) ? `'${cell}` : cell;
+  const mustBeQuoted = /[";\n\r]/.test(safe);
+  const escaped = safe.replace(/"/g, '""');
   return mustBeQuoted ? `"${escaped}"` : escaped;
 }
 
