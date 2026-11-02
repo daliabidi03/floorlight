@@ -1,10 +1,13 @@
 package tn.esprit.floorlight.gateway;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.awaitility.Awaitility.await;
 
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
+import java.time.Duration;
+import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.AfterEach;
@@ -38,6 +41,7 @@ import tn.esprit.floorlight.gateway.web.CorrelationIds;
 class GatewayRateLimitTest {
 
     private static final int LOGIN_ATTEMPTS_PER_MINUTE = 30;
+    private static final Duration ACCESS_LOG_DELAY = Duration.ofSeconds(5);
 
     private static final FakeServices SERVICES = FakeServices.start();
     private static final FakeIdentityProvider IDENTITY_PROVIDER = FakeIdentityProvider.start();
@@ -72,6 +76,16 @@ class GatewayRateLimitTest {
     @AfterEach
     void releaseAccessLog() {
         accessLogger.detachAppender(accessLog);
+    }
+
+    /**
+     * Les lignes du journal d'accès, copiées sous le verrou de l'appender : les fils du serveur y
+     * écrivent pendant que le test les lit (logback écrit en tenant ce verrou).
+     */
+    private List<ILoggingEvent> accessLines() {
+        synchronized (accessLog) {
+            return List.copyOf(accessLog.list);
+        }
     }
 
     private WebTestClient client() {
@@ -128,11 +142,13 @@ class GatewayRateLimitTest {
                 .jsonPath("$.code")
                 .isEqualTo("RATE_LIMITED");
 
-        assertThat(accessLog.list)
-                .anySatisfy(line -> assertThat(line.getKeyValuePairs()).anySatisfy(pair -> {
-                    assertThat(pair.key).isEqualTo("status");
-                    assertThat(pair.value).isEqualTo(429);
-                }));
+        // La ligne du refus est écrite à la fin de l'échange, parfois juste après la réponse
+        await().atMost(ACCESS_LOG_DELAY)
+                .untilAsserted(() -> assertThat(accessLines())
+                        .anySatisfy(line -> assertThat(line.getKeyValuePairs()).anySatisfy(pair -> {
+                            assertThat(pair.key).isEqualTo("status");
+                            assertThat(pair.value).isEqualTo(429);
+                        })));
     }
 
     /** Renouveler sa session ne doit pas consommer le quota de connexion (une recharge de page = un appel). */
