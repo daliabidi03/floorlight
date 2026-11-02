@@ -1,10 +1,23 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { academyHandlers, FAKE_LESSONS, fakeLesson } from "@/test/fake-academy";
-import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
+import {
+  academyHandlers,
+  FAKE_LESSONS,
+  FAKE_QUIZZES,
+  fakeGradedResult,
+  fakeLesson,
+  FIRST_ORDER_ANSWERS,
+} from "@/test/fake-academy";
+import {
+  fakeAccount,
+  sentJson,
+  sessionHandlers,
+  stubPlatform,
+  TRADER_PERMISSIONS,
+} from "@/test/fake-api";
 import { jsonResponse, renderAppAt, renderWithQueryClient } from "@/test/render";
 
 import { LessonDiagram } from "./diagrams/LessonDiagram";
@@ -135,4 +148,89 @@ describe("Leçon de l'Académie (FOR-01, CTX-03)", () => {
       expect(container.textContent).not.toMatch(/NaN|Infinity|undefined/);
     },
   );
+});
+
+describe("Quiz d'une leçon (FOR-08) et lecture (FOR-07)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const SLUG = "passer-son-premier-ordre";
+
+  function openWithQuiz() {
+    const quiz = FAKE_QUIZZES[SLUG];
+    if (quiz === undefined) {
+      throw new Error("quiz absent du relevé");
+    }
+    const fetchSpy = stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...academyHandlers(),
+      [`POST /api/v1/lessons/${SLUG}/quiz/attempts`]: (init) =>
+        jsonResponse(
+          201,
+          fakeGradedResult(
+            quiz,
+            (sentJson(init) as { answers: number[] }).answers,
+            FIRST_ORDER_ANSWERS,
+          ),
+        ),
+    });
+    return { quiz, fetchSpy, rendered: renderAppAt(`/academy/lessons/${SLUG}`) };
+  }
+
+  it("ouvrir une leçon note sa lecture", async () => {
+    const { fetchSpy } = openWithQuiz();
+
+    await screen.findByRole("heading", { level: 1, name: "Passer son premier ordre" });
+    await waitFor(() => {
+      expect(
+        fetchSpy.mock.calls.some(
+          ([url, init]) => init?.method === "POST" && url.endsWith(`/lessons/${SLUG}/read`),
+        ),
+      ).toBe(true);
+    });
+  });
+
+  it("n'envoie rien tant qu'une question reste sans réponse", async () => {
+    const { fetchSpy } = openWithQuiz();
+    const quizSection = await screen.findByRole("region", { name: "Quiz de la leçon" });
+
+    await userEvent.click(
+      await within(quizSection).findByRole("button", { name: "Vérifier mes réponses" }),
+    );
+
+    expect(within(quizSection).getByRole("alert")).toHaveTextContent(
+      "Répondez à toutes les questions : 5 restent sans réponse.",
+    );
+    expect(fetchSpy.mock.calls.some(([url]) => url.includes("/quiz/attempts"))).toBe(false);
+  });
+
+  it("corrige les réponses : score, bonne réponse et explication de chaque question", async () => {
+    const { quiz } = openWithQuiz();
+    const quizSection = await screen.findByRole("region", { name: "Quiz de la leçon" });
+    const groups = await within(quizSection).findAllByRole("group");
+    for (const [index, group] of groups.entries()) {
+      const question = quiz.questions[index];
+      const answer = FIRST_ORDER_ANSWERS[index];
+      if (question === undefined || answer === undefined) {
+        throw new Error("question absente");
+      }
+      // Une erreur à la dernière question : 4 sur 5, la leçon est quand même validée
+      const chosen = index === groups.length - 1 ? (answer + 1) % question.choices.length : answer;
+      await userEvent.click(within(group).getByRole("radio", { name: question.choices[chosen] }));
+    }
+    await userEvent.click(
+      within(quizSection).getByRole("button", { name: "Vérifier mes réponses" }),
+    );
+
+    expect(await within(quizSection).findByRole("status")).toHaveTextContent(
+      "4 bonnes réponses sur 5 : réussi, la leçon est validée.",
+    );
+    expect(within(quizSection).getByText("Explication de la question 5.")).toBeVisible();
+    expect(within(quizSection).getByText(/^Votre réponse :/)).toBeVisible();
+    await userEvent.click(within(quizSection).getByRole("button", { name: "Recommencer le quiz" }));
+    expect(
+      within(quizSection).getByRole("button", { name: "Vérifier mes réponses" }),
+    ).toBeVisible();
+  });
 });

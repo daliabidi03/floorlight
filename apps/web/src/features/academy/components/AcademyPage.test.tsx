@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { academyHandlers } from "@/test/fake-academy";
+import { academyHandlers, FAKE_COURSES, fakeProgress } from "@/test/fake-academy";
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
@@ -67,5 +67,42 @@ describe("Académie (FOR-01, FOR-02)", () => {
     openAcademy({ "GET /api/v1/courses": () => jsonResponse(200, { courses: [] }) });
 
     expect(await screen.findByText("Aucun parcours pour l'instant")).toBeVisible();
+  });
+
+  it("montre ma progression dans chaque parcours et mène à l'évaluation finale", async () => {
+    const progress = fakeProgress();
+    const beginner = progress.courses[0];
+    const firstLesson = beginner?.lessons[0];
+    if (beginner === undefined || firstLesson === undefined) {
+      throw new Error("parcours absent");
+    }
+    beginner.passedCount = 1;
+    beginner.readCount = 2;
+    beginner.lessons[0] = {
+      ...firstLesson,
+      readAt: "2026-11-02T09:00:00Z",
+      bestScore: 5,
+      isPassed: true,
+    };
+    beginner.evaluation = { bestScore: 8, questionCount: 10, isPassed: true };
+    openAcademy(academyHandlers(progress));
+
+    const bar = await screen.findByRole("progressbar", {
+      name: "Progression du parcours Débutant",
+    });
+    expect(bar).toHaveAttribute("aria-valuetext", "1 leçon validée sur 8");
+    expect(screen.getByText("Meilleure évaluation : 8 sur 10, parcours validé")).toBeVisible();
+    const lessons = screen.getByRole("list", { name: "Leçons du parcours Débutant" });
+    expect(within(lessons).getAllByRole("listitem")[0]).toHaveTextContent("Validée");
+    expect(within(lessons).getAllByRole("listitem")[1]).toHaveTextContent("À lire");
+    expect(screen.getAllByRole("link", { name: "Évaluation finale" })[0]).toHaveAttribute(
+      "href",
+      "/academy/evaluations/debutant",
+    );
+    expect(screen.getByRole("link", { name: "Ma progression" })).toHaveAttribute(
+      "href",
+      "/academy/progress",
+    );
+    expect(FAKE_COURSES.courses).toHaveLength(3);
   });
 });

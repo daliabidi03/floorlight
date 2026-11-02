@@ -1,6 +1,6 @@
 # ADR-023 — Académie et Arène (Phase 6)
 
-- **Statut :** accepté le 02/11/2026 (tranche 6a ; complété à chaque tranche de la Phase 6).
+- **Statut :** accepté le 02/11/2026 (tranches 6a et 6b ; complété à chaque tranche de la Phase 6).
 - **Exigences concernées :**
   - OBJ-01, FOR-00 (outil pédagogique) ;
   - FOR-01 (parcours Débutant, Intermédiaire, Avancé ; leçons courtes, schémas interactifs, « Essayer dans le simulateur ») ;
@@ -59,8 +59,28 @@ Le module `learning` du core-api ne contenait que le glossaire central (EXT-08).
 
 L'Académie demande une session et la permission `academy:learn` (les quatre rôles l'ont). Le glossaire reste public ; son lien vers une leçon mène, sans session, à la connexion qui y ramène.
 
+## D8 — Quiz et évaluation finale, corrigés par le serveur (tranche 6b)
+
+- **Quiz d'une leçon** (FOR-08) : ses 5 questions au moins, écrites avec la leçon, chargées par la migration Java V42. Les bonnes réponses ne quittent jamais la base avant la réponse : `GET /lessons/{slug}/quiz` ne les donne pas ; `POST /lessons/{slug}/quiz/attempts` corrige et renvoie, pour chaque question, la réponse choisie, la bonne et son explication.
+- **Seuils** : une leçon est validée à 80 % (4 sur 5) ; un parcours, à 70 % de son évaluation finale (7 sur 10). Arrondi au-dessus (`QuizRules`).
+- **Évaluation finale** :
+  - Options : (a) des questions fixes écrites à part ; (b) un tirage dans les quiz des leçons du parcours.
+  - **Choix : (b).** Chaque tentative est un nouveau tirage, réparti sur toutes les leçons (une question par leçon dans un ordre tiré au sort, puis on recommence ; `EvaluationDraw`). Le tirage est enregistré (`quiz_attempts.questions`) puis corrigé **une seule fois** : une seconde copie de la même tentative est refusée (409).
+- **Chaque élève ne voit que ses tentatives** : la tentative d'un autre répond 404, comme si elle n'existait pas.
+
+## D9 — Progression (tranche 6b)
+
+- **Leçon lue** : à son ouverture (`POST /lessons/{slug}/read`), la première date seulement. **Leçon validée** : son quiz réussi au moins une fois. **Compétences acquises** : celles de la leçon, à la première réussite de son quiz.
+- **Historique** : les 30 dernières actions (lectures, quiz, évaluations), calculées à la demande depuis les tentatives et les lectures : pas de table d'activité en double.
+- **Données personnelles** (SEC-05) : la section « académie » de l'export reprend les lectures et les tentatives. À la suppression du compte, elles restent rattachées au compte anonymisé, comme les portefeuilles.
+
+## D10 — Bonnes réponses réparties entre les positions
+
+En écrivant les quiz de 6a, la bonne réponse était le plus souvent en deuxième position (65 % des 110 questions, jamais en quatrième) : répondre toujours « B » aurait suffi à valider la plupart des leçons. Elles sont maintenant réparties (27 ou 28 par position), et un test le garde (`AcademyContentFilesTest`, au plus 30 % à une même position, jamais tout un quiz à la même). Les migrations V40 et V42 n'avaient tourné que sur la base de développement : leur somme de contrôle y a été mise à jour, sans rien supprimer.
+
 ## Conséquences
 
 - Routes : `GET /api/v1/courses`, `GET /api/v1/lessons/{slug}` ; `GET /api/v1/glossary` renvoie aussi `lessonSlug`.
 - Écrans : `/academy` (parcours, fiches des classes d'actifs), `/academy/lessons/:slug` (leçon).
-- Les quiz des leçons sont écrits avec elles dans les mêmes fichiers ; ils arrivent en base et à l'écran avec la tranche 6b.
+- Les quiz des leçons sont écrits avec elles dans les mêmes fichiers (V42).
+- Routes de la tranche 6b : `GET /api/v1/lessons/{slug}/quiz`, `POST /api/v1/lessons/{slug}/quiz/attempts`, `POST /api/v1/lessons/{slug}/read`, `POST /api/v1/courses/{level}/evaluations`, `POST /api/v1/evaluations/{attemptId}/answers`, `GET /api/v1/me/learning-progress`. Écrans : quiz en bas de chaque leçon, `/academy/evaluations/:niveau` (debutant, intermediaire, avance), `/academy/progress`.

@@ -39,10 +39,10 @@
       "simulatorLink": {"label": "Voir la volatilité et le drawdown de mes portefeuilles", "path": "/portfolios"},
       "quiz": [
         {"prompt": "Que mesure la volatilité ?", "choices": ["Le sens de la tendance", "L'ampleur habituelle des variations d'un prix", "Le volume échangé", "Le dividende"], "answerIndex": 1, "explanation": "La volatilité est l'écart-type des rendements : elle mesure l'ampleur des variations, pas leur sens."},
-        {"prompt": "Pourquoi divise-t-on une volatilité annuelle par √252 ?", "choices": ["Pour la convertir en dollars", "Pour passer à une séance : il y a environ 252 séances par an", "Pour enlever les frais", "Pour l'annualiser"], "answerIndex": 1, "explanation": "La volatilité grandit comme la racine carrée du temps : on divise par √252 pour revenir à une séance."},
-        {"prompt": "Volatilité annuelle de 20 %. Quelle est la variation typique d'une séance ?", "choices": ["0,08 %", "1,26 %", "5 %", "20 %"], "answerIndex": 1, "explanation": "20 % / √252 = 20 % / 15,87 ≈ 1,26 %."},
-        {"prompt": "Un portefeuille passe de 120 000 à 90 000 TND. Quel est le drawdown ?", "choices": ["−20 %", "−25 %", "−30 %", "−33,3 %"], "answerIndex": 1, "explanation": "(90 000 − 120 000) / 120 000 = −25 %."},
-        {"prompt": "Après une perte de 25 %, quel gain faut-il pour revenir au point de départ ?", "choices": ["+25 %", "+30 %", "+33,3 %", "+50 %"], "answerIndex": 2, "explanation": "Il faut regagner 30 000 sur une base de 90 000 : +33,3 %."}
+        {"prompt": "Pourquoi divise-t-on une volatilité annuelle par √252 ?", "choices": ["Pour la convertir en dollars", "Pour enlever les frais", "Pour passer à une séance : il y a environ 252 séances par an", "Pour l'annualiser"], "answerIndex": 2, "explanation": "La volatilité grandit comme la racine carrée du temps : on divise par √252 pour revenir à une séance."},
+        {"prompt": "Volatilité annuelle de 20 %. Quelle est la variation typique d'une séance ?", "choices": ["0,08 %", "5 %", "20 %", "1,26 %"], "answerIndex": 3, "explanation": "20 % / √252 = 20 % / 15,87 ≈ 1,26 %."},
+        {"prompt": "Un portefeuille passe de 120 000 à 90 000 TND. Quel est le drawdown ?", "choices": ["−25 %", "−20 %", "−30 %", "−33,3 %"], "answerIndex": 0, "explanation": "(90 000 − 120 000) / 120 000 = −25 %."},
+        {"prompt": "Après une perte de 25 %, quel gain faut-il pour revenir au point de départ ?", "choices": ["+25 %", "+33,3 %", "+30 %", "+50 %"], "answerIndex": 1, "explanation": "Il faut regagner 30 000 sur une base de 90 000 : +33,3 %."}
       ]
     },
     {
@@ -85,11 +85,11 @@
       },
       "simulatorLink": {"label": "Protéger une position de mes portefeuilles", "path": "/portfolios"},
       "quiz": [
-        {"prompt": "À quoi sert un stop-loss ?", "choices": ["À acheter moins cher", "À vendre automatiquement pour limiter une perte", "À recevoir un dividende", "À annuler un ordre"], "answerIndex": 1, "explanation": "Le stop-loss vend la position si le cours descend jusqu'au seuil fixé."},
-        {"prompt": "Achat à 40 TND, stop-loss à −5 %. Où est le seuil ?", "choices": ["35 TND", "38 TND", "39,50 TND", "42 TND"], "answerIndex": 1, "explanation": "40 × (1 − 0,05) = 38 TND."},
-        {"prompt": "Perte limitée à 100 TND, gain visé de 200 TND. Quel est le rapport gain sur risque ?", "choices": ["0,5", "1", "2", "3"], "answerIndex": 2, "explanation": "200 / 100 = 2 : on vise deux fois ce qu'on risque."},
+        {"prompt": "À quoi sert un stop-loss ?", "choices": ["À acheter moins cher", "À recevoir un dividende", "À vendre automatiquement pour limiter une perte", "À annuler un ordre"], "answerIndex": 2, "explanation": "Le stop-loss vend la position si le cours descend jusqu'au seuil fixé."},
+        {"prompt": "Achat à 40 TND, stop-loss à −5 %. Où est le seuil ?", "choices": ["35 TND", "39,50 TND", "42 TND", "38 TND"], "answerIndex": 3, "explanation": "40 × (1 − 0,05) = 38 TND."},
+        {"prompt": "Perte limitée à 100 TND, gain visé de 200 TND. Quel est le rapport gain sur risque ?", "choices": ["2", "0,5", "1", "3"], "answerIndex": 0, "explanation": "200 / 100 = 2 : on vise deux fois ce qu'on risque."},
         {"prompt": "Stop suiveur à 5 % ; le plus haut atteint est 46 TND. Où est le seuil ?", "choices": ["38 TND", "43,70 TND", "44 TND", "46 TND"], "answerIndex": 1, "explanation": "46 × 0,95 = 43,70 TND ; le seuil suit le plus haut et ne redescend jamais."},
-        {"prompt": "Pourquoi une vente déclenchée par un stop-loss peut-elle se faire sous le seuil ?", "choices": ["Le courtier se trompe", "Le stop devient un ordre au marché, et le cours peut sauter sous le seuil", "Les frais sont trop élevés", "Le stop expire"], "answerIndex": 1, "explanation": "Une fois déclenché, le stop vend au marché : après un écart brutal, le prix obtenu peut être plus bas."}
+        {"prompt": "Pourquoi une vente déclenchée par un stop-loss peut-elle se faire sous le seuil ?", "choices": ["Le courtier se trompe", "Les frais sont trop élevés", "Le stop devient un ordre au marché, et le cours peut sauter sous le seuil", "Le stop expire"], "answerIndex": 2, "explanation": "Une fois déclenché, le stop vend au marché : après un écart brutal, le prix obtenu peut être plus bas."}
       ]
     },
     {
@@ -132,11 +132,11 @@
       },
       "simulatorLink": {"label": "Voir le score de diversification de mes portefeuilles", "path": "/portfolios"},
       "quiz": [
-        {"prompt": "Une corrélation de −1 signifie que deux actifs…", "choices": ["Montent toujours ensemble", "Bougent sans lien", "Bougent toujours en sens inverse", "Ont la même volatilité"], "answerIndex": 2, "explanation": "À −1, quand l'un monte, l'autre baisse, toujours."},
-        {"prompt": "Deux actifs de volatilité 20 % et 30 %, à parts égales, corrélation +1. Volatilité du portefeuille ?", "choices": ["18 %", "25 %", "30 %", "50 %"], "answerIndex": 1, "explanation": "À corrélation +1, rien ne se compense : c'est la moyenne, 25 %."},
+        {"prompt": "Une corrélation de −1 signifie que deux actifs…", "choices": ["Montent toujours ensemble", "Bougent sans lien", "Ont la même volatilité", "Bougent toujours en sens inverse"], "answerIndex": 3, "explanation": "À −1, quand l'un monte, l'autre baisse, toujours."},
+        {"prompt": "Deux actifs de volatilité 20 % et 30 %, à parts égales, corrélation +1. Volatilité du portefeuille ?", "choices": ["25 %", "18 %", "30 %", "50 %"], "answerIndex": 0, "explanation": "À corrélation +1, rien ne se compense : c'est la moyenne, 25 %."},
         {"prompt": "Même portefeuille, corrélation 0. Volatilité du portefeuille ?", "choices": ["Environ 13 %", "Environ 18 %", "25 %", "Environ 36 %"], "answerIndex": 1, "explanation": "√(0,25 × 0,04 + 0,25 × 0,09) = √0,0325 ≈ 18,0 %."},
-        {"prompt": "Que se passe-t-il souvent avec les corrélations pendant une crise ?", "choices": ["Elles baissent", "Elles montent : beaucoup d'actifs chutent ensemble", "Elles disparaissent", "Elles deviennent toutes négatives"], "answerIndex": 1, "explanation": "En crise, beaucoup d'actifs baissent ensemble : la diversification protège moins."},
-        {"prompt": "Lequel de ces portefeuilles est le mieux diversifié ?", "choices": ["Une seule action bancaire", "Trois banques tunisiennes", "Actions de plusieurs secteurs, obligations et or", "Deux paires de devises contre le dollar"], "answerIndex": 2, "explanation": "Plusieurs classes d'actifs et plusieurs secteurs réduisent le risque qui vient d'un seul actif."}
+        {"prompt": "Que se passe-t-il souvent avec les corrélations pendant une crise ?", "choices": ["Elles baissent", "Elles disparaissent", "Elles montent : beaucoup d'actifs chutent ensemble", "Elles deviennent toutes négatives"], "answerIndex": 2, "explanation": "En crise, beaucoup d'actifs baissent ensemble : la diversification protège moins."},
+        {"prompt": "Lequel de ces portefeuilles est le mieux diversifié ?", "choices": ["Une seule action bancaire", "Trois banques tunisiennes", "Deux paires de devises contre le dollar", "Actions de plusieurs secteurs, obligations et or"], "answerIndex": 3, "explanation": "Plusieurs classes d'actifs et plusieurs secteurs réduisent le risque qui vient d'un seul actif."}
       ]
     },
     {
@@ -173,11 +173,11 @@
       },
       "simulatorLink": {"label": "Voir le coût estimé d'un ordre avant de le passer", "path": "/trade?symbol=SFBT"},
       "quiz": [
-        {"prompt": "Combien de la fourchette un ordre paie-t-il environ ?", "choices": ["Rien", "La moitié", "La totalité", "Le double"], "answerIndex": 1, "explanation": "Le prix du marché est au milieu de la fourchette : on paie environ une demi-fourchette à l'achat, autant à la vente."},
+        {"prompt": "Combien de la fourchette un ordre paie-t-il environ ?", "choices": ["La moitié", "Rien", "La totalité", "Le double"], "answerIndex": 0, "explanation": "Le prix du marché est au milieu de la fourchette : on paie environ une demi-fourchette à l'achat, autant à la vente."},
         {"prompt": "Ordre de 5 000 TND, frais de 0,40 %. Combien coûtent les frais ?", "choices": ["2 TND", "20 TND", "40 TND", "200 TND"], "answerIndex": 1, "explanation": "5 000 × 0,004 = 20 TND."},
-        {"prompt": "Qu'est-ce que le glissement ?", "choices": ["Une erreur de saisie", "Le prix qui bouge contre soi pendant l'exécution d'un gros ordre", "Un retard de cotation", "Les frais de garde"], "answerIndex": 1, "explanation": "Un ordre important consomme plusieurs niveaux du carnet : le prix obtenu s'éloigne du premier prix affiché."},
-        {"prompt": "Un ordre coûte 27,50 TND. Combien coûtent 20 ordres ?", "choices": ["27,50 TND", "275 TND", "550 TND", "5 500 TND"], "answerIndex": 2, "explanation": "20 × 27,50 = 550 TND."},
-        {"prompt": "Pourquoi Floorlight utilise-t-il le même modèle de coûts partout ?", "choices": ["Pour simplifier l'affichage", "Pour qu'un backtest ou l'agent IA ne paraissent pas meilleurs en oubliant les coûts", "Parce que la loi l'impose", "Pour accélérer les calculs"], "answerIndex": 1, "explanation": "Un même modèle rend les résultats comparables et honnêtes : aucun ne profite de coûts oubliés."}
+        {"prompt": "Qu'est-ce que le glissement ?", "choices": ["Une erreur de saisie", "Un retard de cotation", "Le prix qui bouge contre soi pendant l'exécution d'un gros ordre", "Les frais de garde"], "answerIndex": 2, "explanation": "Un ordre important consomme plusieurs niveaux du carnet : le prix obtenu s'éloigne du premier prix affiché."},
+        {"prompt": "Un ordre coûte 27,50 TND. Combien coûtent 20 ordres ?", "choices": ["27,50 TND", "275 TND", "5 500 TND", "550 TND"], "answerIndex": 3, "explanation": "20 × 27,50 = 550 TND."},
+        {"prompt": "Pourquoi Floorlight utilise-t-il le même modèle de coûts partout ?", "choices": ["Pour qu'un backtest ou l'agent IA ne paraissent pas meilleurs en oubliant les coûts", "Pour simplifier l'affichage", "Parce que la loi l'impose", "Pour accélérer les calculs"], "answerIndex": 0, "explanation": "Un même modèle rend les résultats comparables et honnêtes : aucun ne profite de coûts oubliés."}
       ]
     },
     {
@@ -215,10 +215,10 @@
       "simulatorLink": {"label": "Ouvrir le graphique en bougies de l'or", "path": "/markets/GC"},
       "quiz": [
         {"prompt": "Que représente le corps d'une bougie ?", "choices": ["Le plus haut et le plus bas", "L'écart entre ouverture et clôture", "Le volume", "La moyenne de la période"], "answerIndex": 1, "explanation": "Le corps va du prix d'ouverture au prix de clôture."},
-        {"prompt": "Une bougie verte signifie…", "choices": ["Que la clôture est au-dessus de l'ouverture", "Que le volume a monté", "Que la séance est ouverte", "Que le prix a baissé"], "answerIndex": 0, "explanation": "Une bougie haussière clôture au-dessus de son ouverture."},
-        {"prompt": "Ouverture 10,00, plus haut 10,60, clôture 10,40. Quelle est la mèche haute ?", "choices": ["0,20", "0,40", "0,60", "10,60"], "answerIndex": 0, "explanation": "La mèche haute va de la clôture (haut du corps) au plus haut : 10,60 − 10,40 = 0,20."},
-        {"prompt": "Quelle unité de temps montre le mieux la tendance de fond ?", "choices": ["Une minute", "Cinq minutes", "Une semaine", "Toutes se valent"], "answerIndex": 2, "explanation": "Une unité longue lisse le bruit des petites variations."},
-        {"prompt": "Que suggère une longue mèche basse ?", "choices": ["Le prix est descendu loin puis est remonté pendant la période", "Le volume était nul", "La séance a été suspendue", "Le prix a baissé toute la période"], "answerIndex": 0, "explanation": "Le prix est allé chercher un plus bas, puis les acheteurs l'ont fait remonter."}
+        {"prompt": "Une bougie verte signifie…", "choices": ["Que le volume a monté", "Que la séance est ouverte", "Que la clôture est au-dessus de l'ouverture", "Que le prix a baissé"], "answerIndex": 2, "explanation": "Une bougie haussière clôture au-dessus de son ouverture."},
+        {"prompt": "Ouverture 10,00, plus haut 10,60, clôture 10,40. Quelle est la mèche haute ?", "choices": ["0,40", "0,60", "10,60", "0,20"], "answerIndex": 3, "explanation": "La mèche haute va de la clôture (haut du corps) au plus haut : 10,60 − 10,40 = 0,20."},
+        {"prompt": "Quelle unité de temps montre le mieux la tendance de fond ?", "choices": ["Une semaine", "Une minute", "Cinq minutes", "Toutes se valent"], "answerIndex": 0, "explanation": "Une unité longue lisse le bruit des petites variations."},
+        {"prompt": "Que suggère une longue mèche basse ?", "choices": ["Le volume était nul", "Le prix est descendu loin puis est remonté pendant la période", "La séance a été suspendue", "Le prix a baissé toute la période"], "answerIndex": 1, "explanation": "Le prix est allé chercher un plus bas, puis les acheteurs l'ont fait remonter."}
       ]
     },
     {
@@ -255,11 +255,11 @@
       },
       "simulatorLink": {"label": "Tester un croisement de moyennes mobiles en backtest", "path": "/strategies"},
       "quiz": [
-        {"prompt": "Clôtures 10, 11, 12, 13, 14. Quelle est la moyenne mobile simple sur 5 séances ?", "choices": ["10", "12", "13", "14"], "answerIndex": 1, "explanation": "(10 + 11 + 12 + 13 + 14) / 5 = 12."},
-        {"prompt": "Quelle moyenne réagit le plus vite à un mouvement récent ?", "choices": ["La moyenne simple sur 200 séances", "La moyenne exponentielle", "Elles réagissent pareil", "La moyenne simple sur 50 séances"], "answerIndex": 1, "explanation": "La moyenne exponentielle donne plus de poids aux dernières séances."},
-        {"prompt": "La moyenne courte passe au-dessus de la longue. Qu'indique ce croisement ?", "choices": ["Une tendance baissière", "Une tendance haussière", "Un dividende", "Une hausse des taux"], "answerIndex": 1, "explanation": "Le prix récent dépasse sa moyenne de long terme : signal de tendance haussière."},
+        {"prompt": "Clôtures 10, 11, 12, 13, 14. Quelle est la moyenne mobile simple sur 5 séances ?", "choices": ["10", "13", "12", "14"], "answerIndex": 2, "explanation": "(10 + 11 + 12 + 13 + 14) / 5 = 12."},
+        {"prompt": "Quelle moyenne réagit le plus vite à un mouvement récent ?", "choices": ["La moyenne simple sur 200 séances", "Elles réagissent pareil", "La moyenne simple sur 50 séances", "La moyenne exponentielle"], "answerIndex": 3, "explanation": "La moyenne exponentielle donne plus de poids aux dernières séances."},
+        {"prompt": "La moyenne courte passe au-dessus de la longue. Qu'indique ce croisement ?", "choices": ["Une tendance haussière", "Une tendance baissière", "Un dividende", "Une hausse des taux"], "answerIndex": 0, "explanation": "Le prix récent dépasse sa moyenne de long terme : signal de tendance haussière."},
         {"prompt": "Dans quel marché les croisements donnent-ils le plus de faux signaux ?", "choices": ["Un marché en forte tendance", "Un marché sans tendance, qui oscille", "Un marché fermé", "Un marché très liquide"], "answerIndex": 1, "explanation": "Sans tendance, les moyennes se croisent sans cesse et les signaux se contredisent."},
-        {"prompt": "Pourquoi dit-on qu'une moyenne mobile est en retard ?", "choices": ["Elle est publiée le lendemain", "Elle est calculée sur des prix passés", "Elle ignore la clôture", "Elle n'existe que le vendredi"], "answerIndex": 1, "explanation": "Elle moyenne des clôtures passées : elle confirme une tendance après coup."}
+        {"prompt": "Pourquoi dit-on qu'une moyenne mobile est en retard ?", "choices": ["Elle est publiée le lendemain", "Elle ignore la clôture", "Elle est calculée sur des prix passés", "Elle n'existe que le vendredi"], "answerIndex": 2, "explanation": "Elle moyenne des clôtures passées : elle confirme une tendance après coup."}
       ]
     },
     {
@@ -302,11 +302,11 @@
       },
       "simulatorLink": {"label": "Tester une stratégie de retour à la moyenne (RSI) en backtest", "path": "/strategies"},
       "quiz": [
-        {"prompt": "Hausse moyenne 1,20, baisse moyenne 0,60. Quel est le RSI ?", "choices": ["33,3", "50", "66,7", "200"], "answerIndex": 2, "explanation": "RS = 2, RSI = 100 − 100 / 3 = 66,7."},
-        {"prompt": "À partir de quel niveau dit-on souvent qu'un prix est suracheté ?", "choices": ["30", "50", "70", "100"], "answerIndex": 2, "explanation": "Au-dessus de 70, par convention ; sous 30, on parle de survendu."},
+        {"prompt": "Hausse moyenne 1,20, baisse moyenne 0,60. Quel est le RSI ?", "choices": ["33,3", "50", "200", "66,7"], "answerIndex": 3, "explanation": "RS = 2, RSI = 100 − 100 / 3 = 66,7."},
+        {"prompt": "À partir de quel niveau dit-on souvent qu'un prix est suracheté ?", "choices": ["70", "30", "50", "100"], "answerIndex": 0, "explanation": "Au-dessus de 70, par convention ; sous 30, on parle de survendu."},
         {"prompt": "Le MACD est l'écart entre…", "choices": ["Le plus haut et le plus bas", "Deux moyennes exponentielles, sur 12 et 26 séances", "Le prix et sa bande haute", "Le RSI et 50"], "answerIndex": 1, "explanation": "MACD = moyenne exponentielle sur 12 séances − moyenne exponentielle sur 26 séances."},
-        {"prompt": "Moyenne sur 20 séances 50, écart-type 1,5. Où sont les bandes de Bollinger ?", "choices": ["48,5 et 51,5", "47 et 53", "45 et 55", "50 et 53"], "answerIndex": 1, "explanation": "50 ± 2 × 1,5 = 47 et 53."},
-        {"prompt": "Un RSI au-dessus de 70 garantit-il une baisse ?", "choices": ["Oui, le lendemain", "Oui, dans la semaine", "Non : dans une forte tendance, il peut y rester longtemps", "Oui, si le volume baisse"], "answerIndex": 2, "explanation": "Un indicateur décrit une situation, il ne prédit pas : il faut le confirmer avec d'autres."}
+        {"prompt": "Moyenne sur 20 séances 50, écart-type 1,5. Où sont les bandes de Bollinger ?", "choices": ["48,5 et 51,5", "45 et 55", "47 et 53", "50 et 53"], "answerIndex": 2, "explanation": "50 ± 2 × 1,5 = 47 et 53."},
+        {"prompt": "Un RSI au-dessus de 70 garantit-il une baisse ?", "choices": ["Oui, le lendemain", "Oui, dans la semaine", "Oui, si le volume baisse", "Non : dans une forte tendance, il peut y rester longtemps"], "answerIndex": 3, "explanation": "Un indicateur décrit une situation, il ne prédit pas : il faut le confirmer avec d'autres."}
       ]
     }
   ]

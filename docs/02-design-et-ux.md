@@ -254,6 +254,8 @@ Relevée écran par écran sur les captures `docs/captures/design/avant-etape-bc
   - les curseurs à gauche, chacun avec sa valeur écrite et annoncée en mots ; le dessin et les résultats à droite (dessous sur un téléphone) ;
   - chaque nombre du dessin est aussi écrit dans les résultats ; un gain ou une perte est signé et coloré, jamais la couleur seule ; une phrase s'écrit dans la police du texte, un nombre en chasse fixe ;
   - « Revenir à l'exemple » remet les valeurs de la leçon ; une série d'illustration porte le badge « Synthétique ».
+- **Quiz** (FOR-08, ADR-023 D8) : une question par groupe de boutons radio (légende = l'énoncé), toutes les réponses demandées avant l'envoi ; la correction dit le score et le seuil, puis, pour chaque question, « Juste » ou « Faux » en mots, la réponse choisie, la bonne et son explication ; « Recommencer » remet le quiz à zéro.
+- **Progression** (FOR-07) : une barre par parcours (`progressbar`, « 3 leçons validées sur 8 » lu en entier) ; l'état de chaque leçon écrit en mots (« À lire », « Lue », « Validée »), pas seulement en icône.
 - **Liste de cartes cliquables** (parcours, fiches) : le titre est le lien, étendu à toute la carte ; le nom du lien reste court, le reste de la carte le décrit.
 - **Écran de réglages** (paramètres de simulation, ADR-022 D11) :
   - un onglet par thème, l'onglet ouvert dans l'adresse ; l'état en vigueur reste au-dessus des onglets ;

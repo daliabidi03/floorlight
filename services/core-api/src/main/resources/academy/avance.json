@@ -43,11 +43,11 @@
       },
       "simulatorLink": {"label": "Voir la VaR de mes portefeuilles", "path": "/portfolios"},
       "quiz": [
-        {"prompt": "Que signifie « VaR 95 % à 1 jour de 2 467,50 TND » ?", "choices": ["On ne perdra jamais plus de 2 467,50 TND", "Une séance sur vingt, la perte devrait dépasser 2 467,50 TND", "On gagnera 2 467,50 TND 95 % du temps", "La perte moyenne est de 2 467,50 TND"], "answerIndex": 1, "explanation": "La VaR est un seuil : il est dépassé avec 5 % de chances. Ce n'est ni une perte maximale ni une moyenne."},
-        {"prompt": "Portefeuille de 100 000 TND, volatilité d'une séance 1,5 %, z = 1,645. VaR 95 % à 1 jour ?", "choices": ["1 500 TND", "1 645 TND", "2 467,50 TND", "3 094 TND"], "answerIndex": 2, "explanation": "100 000 × 1,645 × 0,015 = 2 467,50 TND."},
-        {"prompt": "Que mesure l'Expected Shortfall ?", "choices": ["La perte moyenne les jours où la VaR est dépassée", "Le gain moyen", "La volatilité annuelle", "La perte maximale possible"], "answerIndex": 0, "explanation": "Elle répond à « quand ça va mal, on perd combien en moyenne ? »."},
-        {"prompt": "Quelle VaR ne suppose aucune loi des rendements ?", "choices": ["La VaR paramétrique", "La VaR historique", "Aucune", "La VaR à 99 %"], "answerIndex": 1, "explanation": "La VaR historique lit directement le centile des pertes passées."},
-        {"prompt": "En passant de 95 % à 99 % de confiance, la VaR…", "choices": ["Baisse", "Ne change pas", "Monte", "Devient négative"], "answerIndex": 2, "explanation": "On cherche un seuil plus rarement dépassé : il est plus loin, la VaR monte (z passe de 1,645 à 2,326)."}
+        {"prompt": "Que signifie « VaR 95 % à 1 jour de 2 467,50 TND » ?", "choices": ["Une séance sur vingt, la perte devrait dépasser 2 467,50 TND", "On ne perdra jamais plus de 2 467,50 TND", "On gagnera 2 467,50 TND 95 % du temps", "La perte moyenne est de 2 467,50 TND"], "answerIndex": 0, "explanation": "La VaR est un seuil : il est dépassé avec 5 % de chances. Ce n'est ni une perte maximale ni une moyenne."},
+        {"prompt": "Portefeuille de 100 000 TND, volatilité d'une séance 1,5 %, z = 1,645. VaR 95 % à 1 jour ?", "choices": ["1 500 TND", "2 467,50 TND", "1 645 TND", "3 094 TND"], "answerIndex": 1, "explanation": "100 000 × 1,645 × 0,015 = 2 467,50 TND."},
+        {"prompt": "Que mesure l'Expected Shortfall ?", "choices": ["Le gain moyen", "La volatilité annuelle", "La perte moyenne les jours où la VaR est dépassée", "La perte maximale possible"], "answerIndex": 2, "explanation": "Elle répond à « quand ça va mal, on perd combien en moyenne ? »."},
+        {"prompt": "Quelle VaR ne suppose aucune loi des rendements ?", "choices": ["La VaR paramétrique", "Aucune", "La VaR à 99 %", "La VaR historique"], "answerIndex": 3, "explanation": "La VaR historique lit directement le centile des pertes passées."},
+        {"prompt": "En passant de 95 % à 99 % de confiance, la VaR…", "choices": ["Monte", "Baisse", "Ne change pas", "Devient négative"], "answerIndex": 0, "explanation": "On cherche un seuil plus rarement dépassé : il est plus loin, la VaR monte (z passe de 1,645 à 2,326)."}
       ]
     },
     {
@@ -85,9 +85,9 @@
       "simulatorLink": {"label": "Voir le ratio de Sharpe de mes portefeuilles", "path": "/portfolios"},
       "quiz": [
         {"prompt": "Rendement 12 %, taux sans risque 4 %, volatilité 16 %. Ratio de Sharpe ?", "choices": ["0,25", "0,50", "0,75", "3"], "answerIndex": 1, "explanation": "(12 − 4) / 16 = 0,50."},
-        {"prompt": "Que mesure le ratio de Sharpe ?", "choices": ["Le rendement brut", "Le rendement en plus du taux sans risque par unité de volatilité", "Le nombre d'ordres", "La perte maximale"], "answerIndex": 1, "explanation": "Il rapporte l'excédent de rendement au risque pris."},
-        {"prompt": "Quelle volatilité le ratio de Sortino retient-il ?", "choices": ["Toute la volatilité", "Celle des seules baisses", "Celle des seules hausses", "Celle de l'indice"], "answerIndex": 1, "explanation": "Sortino ne pénalise que les variations à la baisse."},
-        {"prompt": "Un actif a un bêta de 1,2. L'indice monte de 1 %. Que fait l'actif, en moyenne ?", "choices": ["+0,8 %", "+1 %", "+1,2 %", "+2,2 %"], "answerIndex": 2, "explanation": "Le bêta mesure la sensibilité moyenne à l'indice : 1,2 × 1 % = +1,2 %."},
+        {"prompt": "Que mesure le ratio de Sharpe ?", "choices": ["Le rendement brut", "Le nombre d'ordres", "Le rendement en plus du taux sans risque par unité de volatilité", "La perte maximale"], "answerIndex": 2, "explanation": "Il rapporte l'excédent de rendement au risque pris."},
+        {"prompt": "Quelle volatilité le ratio de Sortino retient-il ?", "choices": ["Toute la volatilité", "Celle des seules hausses", "Celle de l'indice", "Celle des seules baisses"], "answerIndex": 3, "explanation": "Sortino ne pénalise que les variations à la baisse."},
+        {"prompt": "Un actif a un bêta de 1,2. L'indice monte de 1 %. Que fait l'actif, en moyenne ?", "choices": ["+1,2 %", "+0,8 %", "+1 %", "+2,2 %"], "answerIndex": 0, "explanation": "Le bêta mesure la sensibilité moyenne à l'indice : 1,2 × 1 % = +1,2 %."},
         {"prompt": "A : 12 % de rendement, Sharpe 0,50. B : 9 %, Sharpe 0,63. Lequel a le meilleur rendement ajusté au risque ?", "choices": ["A", "B", "Égalité", "Impossible à dire"], "answerIndex": 1, "explanation": "Le ratio de Sharpe de B est plus élevé : il rapporte plus par unité de risque."}
       ]
     },
@@ -131,11 +131,11 @@
       },
       "simulatorLink": {"label": "Lancer un backtest face à l'achat-conservation", "path": "/strategies"},
       "quiz": [
-        {"prompt": "Qu'est-ce que le biais d'anticipation ?", "choices": ["Acheter trop tôt", "Utiliser une information qu'on n'avait pas encore au moment de décider", "Oublier les dividendes", "Vendre trop tard"], "answerIndex": 1, "explanation": "Lire le futur rend un backtest irréaliste : aucune vraie stratégie ne le peut."},
-        {"prompt": "À quelle référence compare-t-on toujours une stratégie ?", "choices": ["Au taux de la BCT", "À l'achat-conservation", "À la meilleure action de l'année", "Au RSI"], "answerIndex": 1, "explanation": "Acheter le premier jour et garder est la référence simple qu'une stratégie active doit battre."},
+        {"prompt": "Qu'est-ce que le biais d'anticipation ?", "choices": ["Acheter trop tôt", "Oublier les dividendes", "Utiliser une information qu'on n'avait pas encore au moment de décider", "Vendre trop tard"], "answerIndex": 2, "explanation": "Lire le futur rend un backtest irréaliste : aucune vraie stratégie ne le peut."},
+        {"prompt": "À quelle référence compare-t-on toujours une stratégie ?", "choices": ["Au taux de la BCT", "À la meilleure action de l'année", "Au RSI", "À l'achat-conservation"], "answerIndex": 3, "explanation": "Acheter le premier jour et garder est la référence simple qu'une stratégie active doit battre."},
         {"prompt": "Qu'est-ce que le surapprentissage ?", "choices": ["Régler une stratégie jusqu'à coller au passé, au point d'échouer ensuite", "Apprendre trop de leçons", "Utiliser trop d'actifs", "Backtester sur dix ans"], "answerIndex": 0, "explanation": "Des paramètres trop ajustés suivent le bruit du passé, pas une règle qui dure."},
-        {"prompt": "15 % par an avant coûts, 50 ordres à 0,25 %. Rendement après coûts, environ ?", "choices": ["2,5 %", "12,5 %", "14,75 %", "15 %"], "answerIndex": 0, "explanation": "50 × 0,25 % = 12,5 % de coûts ; 15 % − 12,5 % ≈ 2,5 %."},
-        {"prompt": "Dans Floorlight, quand s'exécute l'ordre décidé à la clôture d'une séance ?", "choices": ["À la même clôture", "À l'ouverture de la séance suivante", "Une semaine plus tard", "Jamais"], "answerIndex": 1, "explanation": "La décision se prend avec les cours connus ; l'exécution vient ensuite, à l'ouverture suivante."}
+        {"prompt": "15 % par an avant coûts, 50 ordres à 0,25 %. Rendement après coûts, environ ?", "choices": ["12,5 %", "2,5 %", "14,75 %", "15 %"], "answerIndex": 1, "explanation": "50 × 0,25 % = 12,5 % de coûts ; 15 % − 12,5 % ≈ 2,5 %."},
+        {"prompt": "Dans Floorlight, quand s'exécute l'ordre décidé à la clôture d'une séance ?", "choices": ["À la même clôture", "Une semaine plus tard", "À l'ouverture de la séance suivante", "Jamais"], "answerIndex": 2, "explanation": "La décision se prend avec les cours connus ; l'exécution vient ensuite, à l'ouverture suivante."}
       ]
     },
     {
@@ -177,11 +177,11 @@
       },
       "simulatorLink": {"label": "Ouvrir la fiche de Coca-Cola, un sous-jacent possible", "path": "/markets/KO"},
       "quiz": [
-        {"prompt": "Que donne un call à son acheteur ?", "choices": ["L'obligation d'acheter", "Le droit d'acheter au prix d'exercice", "Le droit de vendre au prix d'exercice", "Un dividende"], "answerIndex": 1, "explanation": "Un call est un droit d'achat, pas une obligation."},
-        {"prompt": "Call de prix d'exercice 100, prime 4 ; le sous-jacent finit à 110. Gain par action ?", "choices": ["4", "6", "10", "14"], "answerIndex": 1, "explanation": "Valeur 110 − 100 = 10, moins la prime 4 : gain 6."},
+        {"prompt": "Que donne un call à son acheteur ?", "choices": ["L'obligation d'acheter", "Le droit de vendre au prix d'exercice", "Un dividende", "Le droit d'acheter au prix d'exercice"], "answerIndex": 3, "explanation": "Un call est un droit d'achat, pas une obligation."},
+        {"prompt": "Call de prix d'exercice 100, prime 4 ; le sous-jacent finit à 110. Gain par action ?", "choices": ["6", "4", "10", "14"], "answerIndex": 0, "explanation": "Valeur 110 − 100 = 10, moins la prime 4 : gain 6."},
         {"prompt": "Même call ; le sous-jacent finit à 95. Que perd l'acheteur ?", "choices": ["Rien", "La prime, 4", "5", "9"], "answerIndex": 1, "explanation": "Le call n'est pas exercé : la perte se limite à la prime."},
         {"prompt": "Quel est le point mort de ce call ?", "choices": ["96", "100", "104", "110"], "answerIndex": 2, "explanation": "Il faut que le sous-jacent dépasse le prix d'exercice plus la prime : 100 + 4 = 104."},
-        {"prompt": "La volatilité du sous-jacent monte. Que fait, le plus souvent, la prime d'une option ?", "choices": ["Elle baisse", "Elle monte", "Elle ne bouge pas", "Elle devient négative"], "answerIndex": 1, "explanation": "Un grand mouvement devient plus probable : le droit vaut plus cher."}
+        {"prompt": "La volatilité du sous-jacent monte. Que fait, le plus souvent, la prime d'une option ?", "choices": ["Elle baisse", "Elle ne bouge pas", "Elle devient négative", "Elle monte"], "answerIndex": 3, "explanation": "Un grand mouvement devient plus probable : le droit vaut plus cher."}
       ]
     },
     {
@@ -226,11 +226,11 @@
       },
       "simulatorLink": {"label": "Acheter l'action, première jambe d'un call couvert", "path": "/trade?symbol=KO"},
       "quiz": [
-        {"prompt": "Que fait-on dans un call couvert ?", "choices": ["On achète un call et un put", "On détient l'action et on vend un call", "On vend l'action et on achète un put", "On achète deux calls"], "answerIndex": 1, "explanation": "On vend un call sur une action qu'on détient : le call est « couvert » par l'action."},
-        {"prompt": "Action achetée 100, call 110 vendu à 1,50 ; l'action finit à 120. Gain ?", "choices": ["1,50", "10", "11,50", "21,50"], "answerIndex": 2, "explanation": "Le gain de l'action est plafonné à 10 (jusqu'à 110), plus la prime 1,50 : 11,50."},
-        {"prompt": "Dans quel scénario un straddle gagne-t-il ?", "choices": ["Le prix ne bouge pas", "Le prix bouge beaucoup, dans un sens ou dans l'autre", "Le prix monte un peu", "Les taux baissent"], "answerIndex": 1, "explanation": "Il faut que le mouvement dépasse le coût des deux primes, dans un sens ou dans l'autre."},
-        {"prompt": "Call 100 acheté à 4, call 110 vendu à 1,50. Gain maximal ?", "choices": ["2,50", "7,50", "10", "12,50"], "answerIndex": 1, "explanation": "Écart des prix d'exercice 10, moins le coût net 2,50 : 7,50."},
-        {"prompt": "Même spread. Perte maximale ?", "choices": ["1,50", "2,50", "4", "10"], "answerIndex": 1, "explanation": "Sous 100, les deux calls ne valent rien : on perd le coût net, 2,50."}
+        {"prompt": "Que fait-on dans un call couvert ?", "choices": ["On détient l'action et on vend un call", "On achète un call et un put", "On vend l'action et on achète un put", "On achète deux calls"], "answerIndex": 0, "explanation": "On vend un call sur une action qu'on détient : le call est « couvert » par l'action."},
+        {"prompt": "Action achetée 100, call 110 vendu à 1,50 ; l'action finit à 120. Gain ?", "choices": ["1,50", "11,50", "10", "21,50"], "answerIndex": 1, "explanation": "Le gain de l'action est plafonné à 10 (jusqu'à 110), plus la prime 1,50 : 11,50."},
+        {"prompt": "Dans quel scénario un straddle gagne-t-il ?", "choices": ["Le prix ne bouge pas", "Le prix monte un peu", "Le prix bouge beaucoup, dans un sens ou dans l'autre", "Les taux baissent"], "answerIndex": 2, "explanation": "Il faut que le mouvement dépasse le coût des deux primes, dans un sens ou dans l'autre."},
+        {"prompt": "Call 100 acheté à 4, call 110 vendu à 1,50. Gain maximal ?", "choices": ["2,50", "10", "12,50", "7,50"], "answerIndex": 3, "explanation": "Écart des prix d'exercice 10, moins le coût net 2,50 : 7,50."},
+        {"prompt": "Même spread. Perte maximale ?", "choices": ["2,50", "1,50", "4", "10"], "answerIndex": 0, "explanation": "Sous 100, les deux calls ne valent rien : on perd le coût net, 2,50."}
       ]
     },
     {
@@ -268,10 +268,10 @@
       "simulatorLink": {"label": "Ouvrir l'euro face au dinar, la devise à couvrir", "path": "/markets/EURTND"},
       "quiz": [
         {"prompt": "À quoi sert une couverture ?", "choices": ["À doubler le gain", "À prendre une position qui gagne quand l'exposition perd", "À éviter les frais", "À augmenter la volatilité"], "answerIndex": 1, "explanation": "La couverture compense une perte possible par un gain sur une position opposée."},
-        {"prompt": "Exposition de 34 000 TND, couverte à 80 %, baisse de 3 %. Perte nette ?", "choices": ["0 TND", "204 TND", "816 TND", "1 020 TND"], "answerIndex": 1, "explanation": "Perte 1 020 TND, compensée à 80 % (816 TND) : reste 204 TND."},
-        {"prompt": "Que se passe-t-il pour le gain si l'euro monte, avec une couverture à 80 % ?", "choices": ["Il est doublé", "80 % du gain est effacé par la couverture", "Il est inchangé", "Il devient une perte"], "answerIndex": 1, "explanation": "La couverture perd quand l'exposition gagne : on renonce à la plus grande partie du gain."},
-        {"prompt": "Dans le trading de paires, de quoi dépend le gain ?", "choices": ["Du sens du marché", "De l'écart entre les deux actifs", "Du dividende", "Du taux directeur"], "answerIndex": 1, "explanation": "On est acheteur d'un actif et vendeur de l'autre : seul l'écart compte."},
-        {"prompt": "Quel est le principal risque du trading de paires ?", "choices": ["Les deux actifs cessent d'évoluer ensemble et l'écart ne revient pas", "Les frais sont nuls", "Le marché ferme", "La couverture est trop forte"], "answerIndex": 0, "explanation": "Le pari repose sur le retour de l'écart ; si la relation se casse, la perte peut grandir."}
+        {"prompt": "Exposition de 34 000 TND, couverte à 80 %, baisse de 3 %. Perte nette ?", "choices": ["0 TND", "816 TND", "204 TND", "1 020 TND"], "answerIndex": 2, "explanation": "Perte 1 020 TND, compensée à 80 % (816 TND) : reste 204 TND."},
+        {"prompt": "Que se passe-t-il pour le gain si l'euro monte, avec une couverture à 80 % ?", "choices": ["Il est doublé", "Il est inchangé", "Il devient une perte", "80 % du gain est effacé par la couverture"], "answerIndex": 3, "explanation": "La couverture perd quand l'exposition gagne : on renonce à la plus grande partie du gain."},
+        {"prompt": "Dans le trading de paires, de quoi dépend le gain ?", "choices": ["De l'écart entre les deux actifs", "Du sens du marché", "Du dividende", "Du taux directeur"], "answerIndex": 0, "explanation": "On est acheteur d'un actif et vendeur de l'autre : seul l'écart compte."},
+        {"prompt": "Quel est le principal risque du trading de paires ?", "choices": ["Les frais sont nuls", "Les deux actifs cessent d'évoluer ensemble et l'écart ne revient pas", "Le marché ferme", "La couverture est trop forte"], "answerIndex": 1, "explanation": "Le pari repose sur le retour de l'écart ; si la relation se casse, la perte peut grandir."}
       ]
     },
     {
@@ -309,11 +309,11 @@
       },
       "simulatorLink": {"label": "Voir les indicateurs et le calendrier des banques centrales", "path": "/markets#economie"},
       "quiz": [
-        {"prompt": "Pourquoi une banque centrale relève-t-elle son taux directeur ?", "choices": ["Pour accélérer l'inflation", "Pour freiner le crédit et contenir l'inflation", "Pour faire baisser sa devise", "Pour soutenir la Bourse"], "answerIndex": 1, "explanation": "Un taux plus haut rend le crédit plus cher et freine la demande, donc l'inflation."},
-        {"prompt": "Les taux montent. Que fait, le plus souvent, la devise du pays ?", "choices": ["Elle baisse", "Elle tend à monter, car elle attire les capitaux", "Elle ne bouge pas", "Elle est suspendue"], "answerIndex": 1, "explanation": "Des placements mieux rémunérés attirent les capitaux étrangers."},
-        {"prompt": "Duration modifiée de 8,1 : les taux montent d'un point. Que fait le prix, environ ?", "choices": ["+8 %", "−1 %", "−8 %", "−81 %"], "answerIndex": 2, "explanation": "La duration modifiée donne la variation en % pour un point de taux : environ −8 %."},
-        {"prompt": "Laquelle de ces obligations est la plus sensible aux taux ?", "choices": ["Échéance 1 an, coupon 6 %", "Échéance 3 ans, coupon 5 %", "Échéance 10 ans, coupon 4 %", "Toutes autant"], "answerIndex": 2, "explanation": "Échéance lointaine et coupon faible : la duration la plus grande."},
-        {"prompt": "Que montre la courbe des taux ?", "choices": ["Les taux selon la durée de l'emprunt", "L'inflation mois par mois", "Le cours d'une obligation dans le temps", "Les dividendes"], "answerIndex": 0, "explanation": "Elle relie les taux d'intérêt aux différentes échéances, de quelques mois à trente ans."}
+        {"prompt": "Pourquoi une banque centrale relève-t-elle son taux directeur ?", "choices": ["Pour accélérer l'inflation", "Pour faire baisser sa devise", "Pour freiner le crédit et contenir l'inflation", "Pour soutenir la Bourse"], "answerIndex": 2, "explanation": "Un taux plus haut rend le crédit plus cher et freine la demande, donc l'inflation."},
+        {"prompt": "Les taux montent. Que fait, le plus souvent, la devise du pays ?", "choices": ["Elle baisse", "Elle ne bouge pas", "Elle est suspendue", "Elle tend à monter, car elle attire les capitaux"], "answerIndex": 3, "explanation": "Des placements mieux rémunérés attirent les capitaux étrangers."},
+        {"prompt": "Duration modifiée de 8,1 : les taux montent d'un point. Que fait le prix, environ ?", "choices": ["−8 %", "+8 %", "−1 %", "−81 %"], "answerIndex": 0, "explanation": "La duration modifiée donne la variation en % pour un point de taux : environ −8 %."},
+        {"prompt": "Laquelle de ces obligations est la plus sensible aux taux ?", "choices": ["Échéance 1 an, coupon 6 %", "Échéance 10 ans, coupon 4 %", "Échéance 3 ans, coupon 5 %", "Toutes autant"], "answerIndex": 1, "explanation": "Échéance lointaine et coupon faible : la duration la plus grande."},
+        {"prompt": "Que montre la courbe des taux ?", "choices": ["L'inflation mois par mois", "Le cours d'une obligation dans le temps", "Les taux selon la durée de l'emprunt", "Les dividendes"], "answerIndex": 2, "explanation": "Elle relie les taux d'intérêt aux différentes échéances, de quelques mois à trente ans."}
       ]
     }
   ]

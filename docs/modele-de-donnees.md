@@ -368,9 +368,9 @@ erDiagram
 |---|---|---|---|
 | `glossary_terms` | learning | **glossaire central** : terme, définition en français simple, exemple chiffré, rubrique ; source unique des bulles « C'est quoi ? » ; `lesson_slug` : la leçon qui explique le terme (V8, étape A ; V39, ADR-023 D5) | EXT-08, CTX-02, CTX-03 |
 | `courses` · `lessons` | learning | parcours Débutant / Intermédiaire / Avancé ; leçon : plan (titre, résumé, durée, classe d'actifs d'une fiche) et contenu en JSONB (compétences, mots du glossaire, sections de blocs typés, schéma interactif, lien « Essayer dans le simulateur ») ; chargés par V40 depuis `resources/academy/*.json` (V39-V40, ADR-023 D1-D2) | FOR-01, FOR-02, ADM-03 |
-| `quizzes` · `quiz_questions` · `quiz_choices` · `quiz_attempts` | learning | quiz par leçon et évaluation de fin de parcours | FOR-08 |
+| `quiz_questions` · `quiz_attempts` | learning | questions de chaque leçon (PK leçon + rang, réponses possibles en JSONB, bonne réponse, explication ; V42) ; tentatives : quiz d'une leçon ou évaluation d'un parcours, questions tirées et réponses en JSONB, score, réussite (V41, ADR-023 D8) | FOR-08 |
 | `exercises` · `exercise_attempts` | learning | exercices réalisés dans le simulateur, corrigés automatiquement | FOR-03 |
-| `lesson_progress` · `skills` · `user_skills` | learning | progression et compétences acquises | FOR-07 |
+| `lesson_reads` | learning | première lecture de chaque leçon par chaque élève (V41) ; la validation, les compétences et l'activité se calculent depuis les tentatives (ADR-023 D9) | FOR-07 |
 | `scenario_sessions` | learning | partie jouée d'un scénario de marché, objectif et débriefing | FOR-05 |
 | `competitions` · `competition_participants` · `leaderboard_entries` | challenges | concours avec portefeuille dédié et classement ajusté au risque | FOR-06 |
 | `challenges` · `challenge_progress` · `badges` · `user_badges` | challenges | défis individuels et badges | FOR-06 |
@@ -379,15 +379,12 @@ erDiagram
 erDiagram
     courses ||--|{ lessons : "contient"
     lessons |o--o{ glossary_terms : "explique"
-    courses ||--o| quizzes : "évaluation finale"
-    lessons ||--o| quizzes : "quiz de leçon"
-    quizzes ||--|{ quiz_questions : "pose"
-    quiz_questions ||--|{ quiz_choices : "propose"
-    quizzes ||--o{ quiz_attempts : "tenté"
+    lessons ||--|{ quiz_questions : "quiz de la leçon"
+    lessons ||--o{ quiz_attempts : "quiz tenté"
+    courses ||--o{ quiz_attempts : "évaluation finale tentée"
+    lessons ||--o{ lesson_reads : "lue"
     lessons ||--o{ exercises : "propose"
     exercises ||--o{ exercise_attempts : "tenté"
-    lessons ||--o{ lesson_progress : "suivie"
-    skills ||--o{ user_skills : "acquise"
     competitions ||--o{ competition_participants : "réunit"
     competitions ||--o{ leaderboard_entries : "classe"
     badges |o--o{ challenges : "récompense"
@@ -413,32 +410,31 @@ erDiagram
         int version
         timestamptz updated_at
     }
-    quizzes {
-        uuid id PK
-        text lesson_slug FK
-        text course_level FK
-        text kind "LESSON ou FINAL"
-        int pass_score
-    }
     quiz_questions {
-        uuid id PK
-        uuid quiz_id FK
+        text lesson_slug PK, FK
+        smallint position PK
         text prompt
+        jsonb choices "3 à 5 réponses possibles"
+        smallint answer_index "jamais envoyé avant la réponse"
         text explanation "pourquoi la bonne réponse"
-    }
-    quiz_choices {
-        uuid id PK
-        uuid question_id FK
-        text label
-        bool is_correct
     }
     quiz_attempts {
         uuid id PK
-        uuid quiz_id FK
         uuid user_id FK
-        int score
-        jsonb answers
+        text kind "LESSON ou EVALUATION"
+        text lesson_slug FK "quiz d'une leçon"
+        text course_level FK "évaluation d'un parcours"
+        jsonb questions "questions posées, dans l'ordre"
+        jsonb answers "réponses choisies, une fois l'envoi fait"
+        smallint score
+        bool is_passed
+        timestamptz started_at
         timestamptz submitted_at
+    }
+    lesson_reads {
+        uuid user_id PK, FK
+        text lesson_slug PK, FK
+        timestamptz read_at "première lecture"
     }
     exercises {
         uuid id PK
@@ -453,21 +449,6 @@ erDiagram
         text status "PASSED ou FAILED"
         text feedback
         uuid evidence_order_id
-    }
-    lesson_progress {
-        uuid user_id PK, FK
-        text lesson_slug PK, FK
-        text status "STARTED ou COMPLETED"
-        timestamptz completed_at
-    }
-    skills {
-        text code PK
-        text label
-    }
-    user_skills {
-        uuid user_id PK, FK
-        text skill_code PK, FK
-        timestamptz acquired_at
     }
     scenario_sessions {
         uuid id PK

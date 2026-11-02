@@ -173,6 +173,8 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
           // Une leçon et ses deux sortes de dessins : diagramme de gain et courbes (ADR-023 D4)
           { name: "leçon d'options", path: "/academy/lessons/strategies-d-options" },
           { name: "leçon des moyennes mobiles", path: "/academy/lessons/moyennes-mobiles" },
+          { name: "ma progression", path: "/academy/progress" },
+          { name: "évaluation finale", path: "/academy/evaluations/debutant" },
         ],
         theme,
       );

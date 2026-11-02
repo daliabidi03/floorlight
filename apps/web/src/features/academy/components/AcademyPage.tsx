@@ -1,12 +1,14 @@
-import { GraduationCap } from "lucide-react";
+import { GraduationCap, LineChart } from "lucide-react";
 
 import { toProblem } from "@/shared/lib/api/problem";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useCourses } from "../hooks/useCourses";
+import { useLearningProgress } from "../hooks/useLearningProgress";
 import { AssetClassSheets } from "./AssetClassSheets";
 import { CourseCard } from "./CourseCard";
 
@@ -19,6 +21,8 @@ const SKELETON_COURSES = 3;
  */
 export function AcademyPage() {
   const { courses, isLoading, error, retry } = useCourses();
+  // La progression enrichit les parcours ; sans elle, ils restent lisibles
+  const { progress } = useLearningProgress();
   const sheets = (courses ?? [])
     .flatMap((course) => course.lessons)
     .filter((lesson) => lesson.assetClass !== null);
@@ -26,7 +30,16 @@ export function AcademyPage() {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Académie"
-        description="Trois parcours de leçons courtes : chacune explique un mécanisme, propose un schéma à manipuler, puis vous envoie l'essayer dans le simulateur."
+        description="Trois parcours de leçons courtes : chacune explique un mécanisme, propose un schéma à manipuler et un quiz, puis vous envoie l'essayer dans le simulateur."
+        actions={
+          <ButtonLink
+            to="/academy/progress"
+            variant="secondary"
+            icon={<LineChart size={16} aria-hidden="true" />}
+          >
+            Ma progression
+          </ButtonLink>
+        }
       />
       {isLoading && (
         <div aria-busy="true" className="flex flex-col gap-4">
@@ -55,7 +68,11 @@ export function AcademyPage() {
           {sheets.length > 0 && <AssetClassSheets sheets={sheets} />}
           <div className="flex flex-col gap-6">
             {courses.map((course) => (
-              <CourseCard key={course.level} course={course} />
+              <CourseCard
+                key={course.level}
+                course={course}
+                progress={progress?.courses.find((item) => item.level === course.level) ?? null}
+              />
             ))}
           </div>
         </>

@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Repository;
 import tn.esprit.floorlight.learning.domain.Academy;
@@ -64,6 +65,19 @@ class JdbcAcademy implements Academy {
                 .query((row, rowNumber) -> new PlacedLesson(
                         CourseLevel.valueOf(row.getString("course_level")), row.getInt("position"), lessonOf(row)))
                 .optional();
+    }
+
+    private record LessonSkills(String slug, List<String> skills) {}
+
+    @Override
+    public Map<String, List<String>> skillsByLesson() {
+        return jdbc
+                .sql("SELECT slug, content -> 'skills' AS skills FROM core.lessons")
+                .query((row, rowNumber) -> new LessonSkills(
+                        row.getString("slug"), List.of(jsonMapper.readValue(row.getString("skills"), String[].class))))
+                .list()
+                .stream()
+                .collect(Collectors.toMap(LessonSkills::slug, LessonSkills::skills));
     }
 
     private Lesson lessonOf(ResultSet row) throws SQLException {

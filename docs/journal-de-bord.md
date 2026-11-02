@@ -5,6 +5,27 @@
 
 ---
 
+## 02/11/2026 — Phase 6, tranche 6b : quiz, évaluation finale et progression (ADR-023 D8-D10)
+
+### Fait
+
+- **Quiz de chaque leçon** (FOR-08) : 5 questions, corrigées par le serveur ; les bonnes réponses ne sont envoyées qu'après la réponse, avec l'explication de chacune ; 4 sur 5 valident la leçon.
+- **Évaluation finale** de chaque parcours : 10 questions tirées au sort sur toutes ses leçons, 7 pour la valider, corrigée une seule fois.
+- **Progression** (FOR-07) : écran « Ma progression » (parcours, scores, compétences acquises, activité) ; barres et état des leçons sur l'Académie ; la lecture d'une leçon est notée à son ouverture.
+- **Données personnelles** : section « académie » dans l'export du compte.
+
+### Problèmes trouvés et corrigés
+
+- **Bonnes réponses presque toujours en deuxième position** dans les quiz que j'avais écrits (65 %, jamais en quatrième) : « toujours B » aurait validé la plupart des leçons. Réparties maintenant (27 ou 28 par position), et un test le garde. Sur la base de développement, les questions déjà chargées et les sommes de contrôle de V40 et V42 ont été mises à jour, sans rien supprimer.
+- **Séparer les tranches** : 6b était commencée quand 6a a été vérifiée ; les fichiers de 6b ont été mis de côté le temps du commit de 6a, puis remis.
+- **Test du quota de connexion du gateway** (CI rouge sur 7b3757d) : il lisait le journal d'accès pendant que le serveur y écrivait. Copie sous le verrou de l'appender et attente de la ligne (commit à part).
+
+### Prochaine étape
+
+Tranche 6c : exercices pratiques réalisés dans le simulateur et corrigés automatiquement (FOR-03).
+
+---
+
 ## 02/11/2026 — Phase 6, tranche 6a : parcours, leçons, fiches et lien avec le glossaire (ADR-023)
 
 ### Fait

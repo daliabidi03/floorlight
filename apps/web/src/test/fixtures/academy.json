@@ -258,17 +258,17 @@
         "currency": "TND",
         "caption": "Choisissez combien d'actions acheter tout de suite : l'achat prend les vendeurs du moins cher au plus cher.",
         "parameters": {
-          "askQuantity3": 500,
-          "bidQuantity1": 250,
-          "bidQuantity2": 400,
           "buyQuantity": 300,
-          "askPrice1": 18.5,
-          "askPrice2": 18.55,
-          "askPrice3": 18.6,
-          "bidPrice1": 18.45,
-          "bidPrice2": 18.4,
+          "bidQuantity2": 400,
+          "bidQuantity1": 250,
+          "askQuantity3": 500,
+          "askQuantity2": 300,
           "askQuantity1": 200,
-          "askQuantity2": 300
+          "bidPrice2": 18.4,
+          "bidPrice1": 18.45,
+          "askPrice3": 18.6,
+          "askPrice2": 18.55,
+          "askPrice1": 18.5
         },
         "series": []
       },
@@ -371,7 +371,7 @@
         "variant": null,
         "currency": "TND",
         "caption": "Faites varier le prix de revente et le dividende : le rendement total additionne les deux.",
-        "parameters": { "quantity": 50, "dividend": 0.8, "sellPrice": 22, "buyPrice": 20 },
+        "parameters": { "quantity": 50, "buyPrice": 20, "sellPrice": 22, "dividend": 0.8 },
         "series": []
       },
       "simulatorLink": {
@@ -487,7 +487,7 @@
         "variant": null,
         "currency": null,
         "caption": "Déplacez le taux du marché : le prix de l'obligation bouge en sens inverse.",
-        "parameters": { "faceValue": 1000, "marketRate": 5, "years": 3, "couponRate": 5 },
+        "parameters": { "years": 3, "marketRate": 5, "faceValue": 1000, "couponRate": 5 },
         "series": []
       },
       "simulatorLink": {
@@ -594,7 +594,7 @@
         "variant": null,
         "currency": "USD",
         "caption": "Faites varier le prix du baril : le gain est la variation multipliée par le nombre de barils.",
-        "parameters": { "unitsPerContract": 1000, "price": 75, "contracts": 1, "priceChange": 4 },
+        "parameters": { "priceChange": 4, "contracts": 1, "price": 75, "unitsPerContract": 1000 },
         "series": []
       },
       "simulatorLink": { "label": "Ouvrir le pétrole brut WTI", "path": "/markets/CL" },
@@ -701,7 +701,7 @@
         "variant": "EUR/TND",
         "currency": "TND",
         "caption": "Faites varier le taux de change : la valeur en dinars de vos euros suit le taux.",
-        "parameters": { "amount": 1000, "rateChange": 2, "rate": 3.4 },
+        "parameters": { "amount": 1000, "rate": 3.4, "rateChange": 2 },
         "series": []
       },
       "simulatorLink": {
@@ -804,7 +804,7 @@
         "variant": null,
         "currency": "USD",
         "caption": "Écartez ou resserrez la fourchette : le coût d'un aller-retour immédiat suit.",
-        "parameters": { "bid": 71.2, "quantity": 100, "ask": 71.26 },
+        "parameters": { "bid": 71.2, "ask": 71.26, "quantity": 100 },
         "series": []
       },
       "simulatorLink": {
@@ -1000,7 +1000,7 @@
         "variant": null,
         "currency": "USD",
         "caption": "Faites varier le cours et la quantité vendue : la part vendue devient un gain réalisé, le reste reste latent.",
-        "parameters": { "averagePrice": 71, "soldQuantity": 5, "currentPrice": 74, "quantity": 20 },
+        "parameters": { "averagePrice": 71, "quantity": 20, "currentPrice": 74, "soldQuantity": 5 },
         "series": []
       },
       "simulatorLink": { "label": "Ouvrir mes portefeuilles", "path": "/portfolios" },
@@ -1077,7 +1077,7 @@
         "variant": null,
         "currency": "TND",
         "caption": "Faites varier la volatilité annuelle : la variation typique d'une séance et sa plage à 95 % suivent.",
-        "parameters": { "annualVolatility": 20, "price": 100 },
+        "parameters": { "price": 100, "annualVolatility": 20 },
         "series": []
       },
       "simulatorLink": {
@@ -1161,7 +1161,7 @@
         "variant": null,
         "currency": "TND",
         "caption": "Réglez le stop-loss et le take-profit : les seuils, la perte limitée, le gain visé et leur rapport suivent.",
-        "parameters": { "takeProfit": 10, "stopLoss": 5, "entryPrice": 40, "quantity": 50 },
+        "parameters": { "stopLoss": 5, "takeProfit": 10, "quantity": 50, "entryPrice": 40 },
         "series": []
       },
       "simulatorLink": {
@@ -1255,7 +1255,7 @@
         "variant": null,
         "currency": null,
         "caption": "Faites varier la corrélation et la part de A : la volatilité du portefeuille baisse quand les actifs bougent moins ensemble.",
-        "parameters": { "volatilityA": 20, "volatilityB": 30, "weightA": 50, "correlation": 0 },
+        "parameters": { "volatilityB": 30, "volatilityA": 20, "correlation": 0, "weightA": 50 },
         "series": []
       },
       "simulatorLink": {
@@ -1335,7 +1335,7 @@
         "variant": null,
         "currency": "TND",
         "caption": "Faites varier le nombre d'ordres par an : le coût annuel grandit avec lui.",
-        "parameters": { "feeBps": 40, "amount": 5000, "spreadBps": 30, "tradesPerYear": 20 },
+        "parameters": { "tradesPerYear": 20, "spreadBps": 30, "amount": 5000, "feeBps": 40 },
         "series": []
       },
       "simulatorLink": {
@@ -1415,7 +1415,7 @@
         "variant": null,
         "currency": null,
         "caption": "Déplacez l'ouverture, la clôture, le plus haut et le plus bas : la bougie se redessine.",
-        "parameters": { "low": 9.8, "close": 10.4, "high": 10.6, "open": 10 },
+        "parameters": { "low": 9.8, "open": 10, "high": 10.6, "close": 10.4 },
         "series": []
       },
       "simulatorLink": { "label": "Ouvrir le graphique en bougies de l'or", "path": "/markets/GC" },
@@ -1579,7 +1579,7 @@
         "variant": null,
         "currency": null,
         "caption": "Faites varier la hausse moyenne et la baisse moyenne : le RSI se déplace entre les zones survendue et surachetée.",
-        "parameters": { "averageGain": 1.2, "averageLoss": 0.6 },
+        "parameters": { "averageLoss": 0.6, "averageGain": 1.2 },
         "series": []
       },
       "simulatorLink": {
@@ -1672,7 +1672,7 @@
         "variant": null,
         "currency": "TND",
         "caption": "Faites varier la volatilité et le niveau de confiance : la VaR et l'Expected Shortfall à 1 jour suivent.",
-        "parameters": { "confidence": 95, "portfolioValue": 100000, "dailyVolatility": 1.5 },
+        "parameters": { "dailyVolatility": 1.5, "portfolioValue": 100000, "confidence": 95 },
         "series": []
       },
       "simulatorLink": { "label": "Voir la VaR de mes portefeuilles", "path": "/portfolios" },
@@ -1747,7 +1747,7 @@
         "variant": null,
         "currency": null,
         "caption": "Faites varier le rendement, la volatilité et le taux sans risque : le ratio de Sharpe suit.",
-        "parameters": { "riskFreeRate": 4, "annualVolatility": 16, "annualReturn": 12 },
+        "parameters": { "annualReturn": 12, "annualVolatility": 16, "riskFreeRate": 4 },
         "series": []
       },
       "simulatorLink": {
@@ -1839,7 +1839,7 @@
         "variant": null,
         "currency": null,
         "caption": "Faites varier le nombre d'ordres par an : le rendement après coûts fond quand la stratégie s'agite.",
-        "parameters": { "tradesPerYear": 50, "costPerTradeBps": 25, "grossAnnualReturn": 15 },
+        "parameters": { "costPerTradeBps": 25, "tradesPerYear": 50, "grossAnnualReturn": 15 },
         "series": []
       },
       "simulatorLink": {
@@ -1933,7 +1933,7 @@
         "variant": "CALL",
         "currency": null,
         "caption": "Choisissez un call ou un put et déplacez le prix du sous-jacent à l'échéance : le gain ou la perte suit.",
-        "parameters": { "spot": 110, "premium": 4, "strike": 100 },
+        "parameters": { "spot": 110, "strike": 100, "premium": 4 },
         "series": []
       },
       "simulatorLink": {
@@ -2038,12 +2038,12 @@
         "caption": "Choisissez la stratégie et déplacez le prix du sous-jacent à l'échéance : le diagramme montre le gain ou la perte.",
         "parameters": {
           "highCallPremium": 1.5,
-          "spot": 120,
-          "highStrike": 110,
-          "lowStrike": 100,
-          "lowCallPremium": 4,
+          "putPremium": 3.5,
           "stockPrice": 100,
-          "putPremium": 3.5
+          "lowCallPremium": 4,
+          "lowStrike": 100,
+          "highStrike": 110,
+          "spot": 120
         },
         "series": []
       },
@@ -2123,7 +2123,7 @@
         "variant": null,
         "currency": "TND",
         "caption": "Faites varier le ratio de couverture et le mouvement de l'euro : la perte ou le gain net suit.",
-        "parameters": { "hedgeRatio": 80, "positionValue": 34000, "marketMove": -3 },
+        "parameters": { "hedgeRatio": 80, "marketMove": -3, "positionValue": 34000 },
         "series": []
       },
       "simulatorLink": {
@@ -2217,7 +2217,7 @@
         "variant": null,
         "currency": null,
         "caption": "Déplacez le taux du marché : une obligation à 10 ans réagit bien plus qu'une obligation à 3 ans.",
-        "parameters": { "faceValue": 1000, "marketRate": 4, "years": 10, "couponRate": 4 },
+        "parameters": { "years": 10, "marketRate": 4, "faceValue": 1000, "couponRate": 4 },
         "series": []
       },
       "simulatorLink": {
@@ -2232,6 +2232,1100 @@
         "assetClass": null
       },
       "next": null
+    }
+  },
+  "quizzes": {
+    "la-salle-de-marche": {
+      "lessonSlug": "la-salle-de-marche",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "la-salle-de-marche",
+          "position": 1,
+          "prompt": "Qui fixe le prix d'une action en Bourse ?",
+          "choices": [
+            "L'entreprise qui a émis l'action",
+            "La rencontre des ordres d'achat et de vente",
+            "La banque centrale",
+            "Le courtier, une fois par jour"
+          ]
+        },
+        {
+          "lessonSlug": "la-salle-de-marche",
+          "position": 2,
+          "prompt": "Que contient un carnet d'ordres ?",
+          "choices": [
+            "Les échanges de la veille",
+            "Les résultats financiers de l'entreprise",
+            "Les ordres d'achat et de vente qui attendent, rangés par prix",
+            "La liste des actionnaires"
+          ]
+        },
+        {
+          "lessonSlug": "la-salle-de-marche",
+          "position": 3,
+          "prompt": "Qu'appelle-t-on le « dernier cours » ?",
+          "choices": [
+            "Le prix de clôture de la veille",
+            "La moyenne des prix de la journée",
+            "Le meilleur prix vendeur",
+            "Le prix du dernier échange"
+          ]
+        },
+        {
+          "lessonSlug": "la-salle-de-marche",
+          "position": 4,
+          "prompt": "Des vendeurs proposent 200 actions à 18,50 TND et 300 à 18,55 TND. Quel est le prix moyen d'un achat immédiat de 300 actions ?",
+          "choices": ["18,517 TND", "18,50 TND", "18,525 TND", "18,55 TND"]
+        },
+        {
+          "lessonSlug": "la-salle-de-marche",
+          "position": 5,
+          "prompt": "Beaucoup d'acheteurs pressés arrivent alors que peu de vendeurs attendent. Que fait le cours, le plus souvent ?",
+          "choices": ["Il baisse", "Il monte", "Il ne bouge pas", "La cotation s'arrête"]
+        }
+      ]
+    },
+    "fiche-actions": {
+      "lessonSlug": "fiche-actions",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "fiche-actions",
+          "position": 1,
+          "prompt": "Qu'achète-t-on avec une action ?",
+          "choices": [
+            "Un prêt à l'entreprise",
+            "Un droit d'acheter plus tard",
+            "Une part du capital de l'entreprise",
+            "Une part de la Bourse"
+          ]
+        },
+        {
+          "lessonSlug": "fiche-actions",
+          "position": 2,
+          "prompt": "Le dividende d'une action est-il garanti ?",
+          "choices": [
+            "Oui, il est fixé à l'émission",
+            "Oui, par la Bourse",
+            "Oui, s'il est inscrit dans le prospectus",
+            "Non, il est décidé chaque année et peut être supprimé"
+          ]
+        },
+        {
+          "lessonSlug": "fiche-actions",
+          "position": 3,
+          "prompt": "Que résume le TUNINDEX ?",
+          "choices": [
+            "L'évolution des grandes valeurs de la Bourse de Tunis",
+            "Le taux directeur de la BCT",
+            "Le cours du dinar",
+            "L'inflation en Tunisie"
+          ]
+        },
+        {
+          "lessonSlug": "fiche-actions",
+          "position": 4,
+          "prompt": "Achat de 50 actions à 20 TND, dividende de 0,80 TND par action, revente à 22 TND. Quel est le rendement total ?",
+          "choices": ["+10 %", "+14 %", "+4 %", "+22 %"]
+        },
+        {
+          "lessonSlug": "fiche-actions",
+          "position": 5,
+          "prompt": "Pourquoi une petite valeur peut-elle être difficile à vendre vite ?",
+          "choices": [
+            "Parce que la Bourse l'interdit",
+            "Parce que son cours ne bouge jamais",
+            "Parce que peu d'échanges ont lieu : il faut parfois baisser son prix pour trouver un acheteur",
+            "Parce qu'elle ne verse pas de dividende"
+          ]
+        }
+      ]
+    },
+    "fiche-obligations": {
+      "lessonSlug": "fiche-obligations",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "fiche-obligations",
+          "position": 1,
+          "prompt": "En achetant une obligation, que fait-on ?",
+          "choices": [
+            "On devient propriétaire de l'émetteur",
+            "On parie sur le cours d'une devise",
+            "On achète une matière première",
+            "On prête de l'argent à l'émetteur"
+          ]
+        },
+        {
+          "lessonSlug": "fiche-obligations",
+          "position": 2,
+          "prompt": "Les taux du marché montent. Que fait le prix d'une obligation déjà émise ?",
+          "choices": ["Il baisse", "Il monte", "Il ne change pas", "Il double"]
+        },
+        {
+          "lessonSlug": "fiche-obligations",
+          "position": 3,
+          "prompt": "Une obligation de nominal 1 000 et de coupon 5 % se vend 1 000 quand le marché demande…",
+          "choices": ["0 %", "5 %", "10 %", "1 000 %"]
+        },
+        {
+          "lessonSlug": "fiche-obligations",
+          "position": 4,
+          "prompt": "Que mesure la note de crédit d'un émetteur ?",
+          "choices": [
+            "Le nombre de ses obligations",
+            "Son chiffre d'affaires",
+            "Sa capacité jugée à rembourser",
+            "La durée de ses obligations"
+          ]
+        },
+        {
+          "lessonSlug": "fiche-obligations",
+          "position": 5,
+          "prompt": "Pourquoi l'inflation est-elle un risque pour le porteur d'une obligation à coupon fixe ?",
+          "choices": [
+            "Elle fait disparaître le coupon",
+            "Elle avance l'échéance",
+            "Elle change le nominal",
+            "Le coupon fixe achète moins de choses quand les prix montent"
+          ]
+        }
+      ]
+    },
+    "fiche-matieres-premieres": {
+      "lessonSlug": "fiche-matieres-premieres",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "fiche-matieres-premieres",
+          "position": 1,
+          "prompt": "Dans quelle unité se cote le pétrole ?",
+          "choices": ["Le baril", "La tonne", "L'once", "Le litre"]
+        },
+        {
+          "lessonSlug": "fiche-matieres-premieres",
+          "position": 2,
+          "prompt": "Qu'est-ce qu'un contrat à terme ?",
+          "choices": [
+            "Un prêt à un producteur",
+            "Un engagement d'acheter ou de vendre une quantité donnée à une date future",
+            "Une action d'une compagnie pétrolière",
+            "Une assurance contre la sécheresse"
+          ]
+        },
+        {
+          "lessonSlug": "fiche-matieres-premieres",
+          "position": 3,
+          "prompt": "Une mauvaise récolte de blé fait, le plus souvent…",
+          "choices": [
+            "Baisser le prix du blé",
+            "Fermer le marché",
+            "Monter le prix du blé",
+            "Baisser le dollar"
+          ]
+        },
+        {
+          "lessonSlug": "fiche-matieres-premieres",
+          "position": 4,
+          "prompt": "Un contrat de 1 000 barils à 75 USD gagne 4 %. Quel est le gain ?",
+          "choices": ["75 USD", "300 USD", "30 000 USD", "3 000 USD"]
+        },
+        {
+          "lessonSlug": "fiche-matieres-premieres",
+          "position": 5,
+          "prompt": "Pourquoi un investisseur en dinars a-t-il aussi un risque de change sur l'or ?",
+          "choices": [
+            "L'or se cote en dollars",
+            "L'or est interdit en Tunisie",
+            "L'or verse des coupons en euros",
+            "Il n'en a pas"
+          ]
+        }
+      ]
+    },
+    "fiche-devises": {
+      "lessonSlug": "fiche-devises",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "fiche-devises",
+          "position": 1,
+          "prompt": "Que signifie EUR/TND = 3,40 ?",
+          "choices": [
+            "Un dinar vaut 3,40 euros",
+            "Un euro vaut 3,40 dinars",
+            "L'euro a monté de 3,40 %",
+            "La BCT a fixé son taux à 3,40 %"
+          ]
+        },
+        {
+          "lessonSlug": "fiche-devises",
+          "position": 2,
+          "prompt": "Dans la paire EUR/TND, quelle est la devise de cotation ?",
+          "choices": ["L'euro", "Le dollar", "Le dinar", "Aucune"]
+        },
+        {
+          "lessonSlug": "fiche-devises",
+          "position": 3,
+          "prompt": "Qui publie les cours de référence du dinar ?",
+          "choices": [
+            "La Bourse de Tunis",
+            "La Banque centrale européenne",
+            "Le ministère du Commerce",
+            "La Banque centrale de Tunisie"
+          ]
+        },
+        {
+          "lessonSlug": "fiche-devises",
+          "position": 4,
+          "prompt": "1 000 euros achetés à 3,40 TND ; l'euro monte de 2 %. Combien valent-ils en dinars ?",
+          "choices": ["3 468 TND", "3 400 TND", "3 420 TND", "3 600 TND"]
+        },
+        {
+          "lessonSlug": "fiche-devises",
+          "position": 5,
+          "prompt": "EUR/USD = 1,10 et USD/TND = 3,10. Que vaut le taux croisé EUR/TND ?",
+          "choices": ["2,82", "3,41", "3,10", "4,20"]
+        }
+      ]
+    },
+    "lire-un-prix": {
+      "lessonSlug": "lire-un-prix",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "lire-un-prix",
+          "position": 1,
+          "prompt": "À quel prix achète-t-on un instrument ?",
+          "choices": [
+            "Au prix acheteur",
+            "À la clôture de la veille",
+            "Au prix vendeur",
+            "Au prix moyen de la journée"
+          ]
+        },
+        {
+          "lessonSlug": "lire-un-prix",
+          "position": 2,
+          "prompt": "Qu'est-ce que la fourchette ?",
+          "choices": [
+            "L'écart entre le plus haut et le plus bas de la journée",
+            "La variation depuis la veille",
+            "Les frais du courtier",
+            "L'écart entre prix vendeur et prix acheteur"
+          ]
+        },
+        {
+          "lessonSlug": "lire-un-prix",
+          "position": 3,
+          "prompt": "Prix acheteur 71,20, prix vendeur 71,26. Combien coûte l'achat puis la revente immédiate de 100 actions ?",
+          "choices": ["6 USD", "0,06 USD", "60 USD", "71,23 USD"]
+        },
+        {
+          "lessonSlug": "lire-un-prix",
+          "position": 4,
+          "prompt": "Clôture de la veille 70,50, dernier cours 71,23. Quelle est la variation du jour ?",
+          "choices": ["+0,73 %", "+1,04 %", "−1,04 %", "+7,3 %"]
+        },
+        {
+          "lessonSlug": "lire-un-prix",
+          "position": 5,
+          "prompt": "Combien vaut un point de base ?",
+          "choices": ["1 %", "0,1 %", "0,01 %", "0,001 %"]
+        }
+      ]
+    },
+    "passer-son-premier-ordre": {
+      "lessonSlug": "passer-son-premier-ordre",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "passer-son-premier-ordre",
+          "position": 1,
+          "prompt": "Quel ordre garantit l'exécution mais pas le prix ?",
+          "choices": ["L'ordre à cours limité", "L'ordre stop limité", "Aucun", "L'ordre au marché"]
+        },
+        {
+          "lessonSlug": "passer-son-premier-ordre",
+          "position": 2,
+          "prompt": "Un ordre d'achat limité à 70 USD alors que l'action cote 71,23 USD…",
+          "choices": [
+            "Attend que le prix descende à 70 ou moins",
+            "S'exécute tout de suite à 71,23",
+            "Est refusé",
+            "S'exécute à 70 tout de suite"
+          ]
+        },
+        {
+          "lessonSlug": "passer-son-premier-ordre",
+          "position": 3,
+          "prompt": "Que devient un ordre stop quand son seuil est franchi ?",
+          "choices": [
+            "Il est annulé",
+            "Un ordre au marché",
+            "Un ordre limité au seuil",
+            "Un ordre du jour"
+          ]
+        },
+        {
+          "lessonSlug": "passer-son-premier-ordre",
+          "position": 4,
+          "prompt": "Que se passe-t-il pour un ordre du jour non exécuté à la clôture ?",
+          "choices": [
+            "Il est exécuté au prix de clôture",
+            "Il reste en attente jusqu'au lendemain",
+            "Il est annulé",
+            "Il devient un ordre au marché"
+          ]
+        },
+        {
+          "lessonSlug": "passer-son-premier-ordre",
+          "position": 5,
+          "prompt": "Vous demandez 500 actions et 300 seulement sont achetées. Comment s'appelle cette situation ?",
+          "choices": ["Un rejet", "Un ordre stop", "Une fourchette", "Une exécution partielle"]
+        }
+      ]
+    },
+    "suivre-son-portefeuille": {
+      "lessonSlug": "suivre-son-portefeuille",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "suivre-son-portefeuille",
+          "position": 1,
+          "prompt": "Que comprend la valeur totale d'un portefeuille ?",
+          "choices": [
+            "Les liquidités et les positions au dernier cours",
+            "Les seules liquidités",
+            "Les positions au prix d'achat",
+            "Les gains réalisés"
+          ]
+        },
+        {
+          "lessonSlug": "suivre-son-portefeuille",
+          "position": 2,
+          "prompt": "10 actions achetées à 70 et 10 à 72. Quel est le prix moyen d'achat ?",
+          "choices": ["70", "71", "72", "142"]
+        },
+        {
+          "lessonSlug": "suivre-son-portefeuille",
+          "position": 3,
+          "prompt": "Quand un gain devient-il réalisé ?",
+          "choices": [
+            "Quand le cours monte",
+            "À la fin de chaque séance",
+            "Quand on vend la position",
+            "Quand on reçoit un relevé"
+          ]
+        },
+        {
+          "lessonSlug": "suivre-son-portefeuille",
+          "position": 4,
+          "prompt": "Prix moyen 71, cours 74, 20 actions détenues. Quel est le gain latent ?",
+          "choices": ["3", "20", "74", "60"]
+        },
+        {
+          "lessonSlug": "suivre-son-portefeuille",
+          "position": 5,
+          "prompt": "Pourquoi un gain latent n'est-il pas acquis ?",
+          "choices": [
+            "Parce qu'une baisse du cours peut l'effacer avant la vente",
+            "Parce que la banque le garde",
+            "Parce qu'il est imposé",
+            "Parce qu'il est en devise étrangère"
+          ]
+        }
+      ]
+    },
+    "volatilite-et-drawdown": {
+      "lessonSlug": "volatilite-et-drawdown",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "volatilite-et-drawdown",
+          "position": 1,
+          "prompt": "Que mesure la volatilité ?",
+          "choices": [
+            "Le sens de la tendance",
+            "L'ampleur habituelle des variations d'un prix",
+            "Le volume échangé",
+            "Le dividende"
+          ]
+        },
+        {
+          "lessonSlug": "volatilite-et-drawdown",
+          "position": 2,
+          "prompt": "Pourquoi divise-t-on une volatilité annuelle par √252 ?",
+          "choices": [
+            "Pour la convertir en dollars",
+            "Pour enlever les frais",
+            "Pour passer à une séance : il y a environ 252 séances par an",
+            "Pour l'annualiser"
+          ]
+        },
+        {
+          "lessonSlug": "volatilite-et-drawdown",
+          "position": 3,
+          "prompt": "Volatilité annuelle de 20 %. Quelle est la variation typique d'une séance ?",
+          "choices": ["0,08 %", "5 %", "20 %", "1,26 %"]
+        },
+        {
+          "lessonSlug": "volatilite-et-drawdown",
+          "position": 4,
+          "prompt": "Un portefeuille passe de 120 000 à 90 000 TND. Quel est le drawdown ?",
+          "choices": ["−25 %", "−20 %", "−30 %", "−33,3 %"]
+        },
+        {
+          "lessonSlug": "volatilite-et-drawdown",
+          "position": 5,
+          "prompt": "Après une perte de 25 %, quel gain faut-il pour revenir au point de départ ?",
+          "choices": ["+25 %", "+33,3 %", "+30 %", "+50 %"]
+        }
+      ]
+    },
+    "stop-loss-et-take-profit": {
+      "lessonSlug": "stop-loss-et-take-profit",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "stop-loss-et-take-profit",
+          "position": 1,
+          "prompt": "À quoi sert un stop-loss ?",
+          "choices": [
+            "À acheter moins cher",
+            "À recevoir un dividende",
+            "À vendre automatiquement pour limiter une perte",
+            "À annuler un ordre"
+          ]
+        },
+        {
+          "lessonSlug": "stop-loss-et-take-profit",
+          "position": 2,
+          "prompt": "Achat à 40 TND, stop-loss à −5 %. Où est le seuil ?",
+          "choices": ["35 TND", "39,50 TND", "42 TND", "38 TND"]
+        },
+        {
+          "lessonSlug": "stop-loss-et-take-profit",
+          "position": 3,
+          "prompt": "Perte limitée à 100 TND, gain visé de 200 TND. Quel est le rapport gain sur risque ?",
+          "choices": ["2", "0,5", "1", "3"]
+        },
+        {
+          "lessonSlug": "stop-loss-et-take-profit",
+          "position": 4,
+          "prompt": "Stop suiveur à 5 % ; le plus haut atteint est 46 TND. Où est le seuil ?",
+          "choices": ["38 TND", "43,70 TND", "44 TND", "46 TND"]
+        },
+        {
+          "lessonSlug": "stop-loss-et-take-profit",
+          "position": 5,
+          "prompt": "Pourquoi une vente déclenchée par un stop-loss peut-elle se faire sous le seuil ?",
+          "choices": [
+            "Le courtier se trompe",
+            "Les frais sont trop élevés",
+            "Le stop devient un ordre au marché, et le cours peut sauter sous le seuil",
+            "Le stop expire"
+          ]
+        }
+      ]
+    },
+    "diversifier": {
+      "lessonSlug": "diversifier",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "diversifier",
+          "position": 1,
+          "prompt": "Une corrélation de −1 signifie que deux actifs…",
+          "choices": [
+            "Montent toujours ensemble",
+            "Bougent sans lien",
+            "Ont la même volatilité",
+            "Bougent toujours en sens inverse"
+          ]
+        },
+        {
+          "lessonSlug": "diversifier",
+          "position": 2,
+          "prompt": "Deux actifs de volatilité 20 % et 30 %, à parts égales, corrélation +1. Volatilité du portefeuille ?",
+          "choices": ["25 %", "18 %", "30 %", "50 %"]
+        },
+        {
+          "lessonSlug": "diversifier",
+          "position": 3,
+          "prompt": "Même portefeuille, corrélation 0. Volatilité du portefeuille ?",
+          "choices": ["Environ 13 %", "Environ 18 %", "25 %", "Environ 36 %"]
+        },
+        {
+          "lessonSlug": "diversifier",
+          "position": 4,
+          "prompt": "Que se passe-t-il souvent avec les corrélations pendant une crise ?",
+          "choices": [
+            "Elles baissent",
+            "Elles disparaissent",
+            "Elles montent : beaucoup d'actifs chutent ensemble",
+            "Elles deviennent toutes négatives"
+          ]
+        },
+        {
+          "lessonSlug": "diversifier",
+          "position": 5,
+          "prompt": "Lequel de ces portefeuilles est le mieux diversifié ?",
+          "choices": [
+            "Une seule action bancaire",
+            "Trois banques tunisiennes",
+            "Deux paires de devises contre le dollar",
+            "Actions de plusieurs secteurs, obligations et or"
+          ]
+        }
+      ]
+    },
+    "les-couts-d-une-operation": {
+      "lessonSlug": "les-couts-d-une-operation",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "les-couts-d-une-operation",
+          "position": 1,
+          "prompt": "Combien de la fourchette un ordre paie-t-il environ ?",
+          "choices": ["La moitié", "Rien", "La totalité", "Le double"]
+        },
+        {
+          "lessonSlug": "les-couts-d-une-operation",
+          "position": 2,
+          "prompt": "Ordre de 5 000 TND, frais de 0,40 %. Combien coûtent les frais ?",
+          "choices": ["2 TND", "20 TND", "40 TND", "200 TND"]
+        },
+        {
+          "lessonSlug": "les-couts-d-une-operation",
+          "position": 3,
+          "prompt": "Qu'est-ce que le glissement ?",
+          "choices": [
+            "Une erreur de saisie",
+            "Un retard de cotation",
+            "Le prix qui bouge contre soi pendant l'exécution d'un gros ordre",
+            "Les frais de garde"
+          ]
+        },
+        {
+          "lessonSlug": "les-couts-d-une-operation",
+          "position": 4,
+          "prompt": "Un ordre coûte 27,50 TND. Combien coûtent 20 ordres ?",
+          "choices": ["27,50 TND", "275 TND", "5 500 TND", "550 TND"]
+        },
+        {
+          "lessonSlug": "les-couts-d-une-operation",
+          "position": 5,
+          "prompt": "Pourquoi Floorlight utilise-t-il le même modèle de coûts partout ?",
+          "choices": [
+            "Pour qu'un backtest ou l'agent IA ne paraissent pas meilleurs en oubliant les coûts",
+            "Pour simplifier l'affichage",
+            "Parce que la loi l'impose",
+            "Pour accélérer les calculs"
+          ]
+        }
+      ]
+    },
+    "lire-un-graphique": {
+      "lessonSlug": "lire-un-graphique",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "lire-un-graphique",
+          "position": 1,
+          "prompt": "Que représente le corps d'une bougie ?",
+          "choices": [
+            "Le plus haut et le plus bas",
+            "L'écart entre ouverture et clôture",
+            "Le volume",
+            "La moyenne de la période"
+          ]
+        },
+        {
+          "lessonSlug": "lire-un-graphique",
+          "position": 2,
+          "prompt": "Une bougie verte signifie…",
+          "choices": [
+            "Que le volume a monté",
+            "Que la séance est ouverte",
+            "Que la clôture est au-dessus de l'ouverture",
+            "Que le prix a baissé"
+          ]
+        },
+        {
+          "lessonSlug": "lire-un-graphique",
+          "position": 3,
+          "prompt": "Ouverture 10,00, plus haut 10,60, clôture 10,40. Quelle est la mèche haute ?",
+          "choices": ["0,40", "0,60", "10,60", "0,20"]
+        },
+        {
+          "lessonSlug": "lire-un-graphique",
+          "position": 4,
+          "prompt": "Quelle unité de temps montre le mieux la tendance de fond ?",
+          "choices": ["Une semaine", "Une minute", "Cinq minutes", "Toutes se valent"]
+        },
+        {
+          "lessonSlug": "lire-un-graphique",
+          "position": 5,
+          "prompt": "Que suggère une longue mèche basse ?",
+          "choices": [
+            "Le volume était nul",
+            "Le prix est descendu loin puis est remonté pendant la période",
+            "La séance a été suspendue",
+            "Le prix a baissé toute la période"
+          ]
+        }
+      ]
+    },
+    "moyennes-mobiles": {
+      "lessonSlug": "moyennes-mobiles",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "moyennes-mobiles",
+          "position": 1,
+          "prompt": "Clôtures 10, 11, 12, 13, 14. Quelle est la moyenne mobile simple sur 5 séances ?",
+          "choices": ["10", "13", "12", "14"]
+        },
+        {
+          "lessonSlug": "moyennes-mobiles",
+          "position": 2,
+          "prompt": "Quelle moyenne réagit le plus vite à un mouvement récent ?",
+          "choices": [
+            "La moyenne simple sur 200 séances",
+            "Elles réagissent pareil",
+            "La moyenne simple sur 50 séances",
+            "La moyenne exponentielle"
+          ]
+        },
+        {
+          "lessonSlug": "moyennes-mobiles",
+          "position": 3,
+          "prompt": "La moyenne courte passe au-dessus de la longue. Qu'indique ce croisement ?",
+          "choices": [
+            "Une tendance haussière",
+            "Une tendance baissière",
+            "Un dividende",
+            "Une hausse des taux"
+          ]
+        },
+        {
+          "lessonSlug": "moyennes-mobiles",
+          "position": 4,
+          "prompt": "Dans quel marché les croisements donnent-ils le plus de faux signaux ?",
+          "choices": [
+            "Un marché en forte tendance",
+            "Un marché sans tendance, qui oscille",
+            "Un marché fermé",
+            "Un marché très liquide"
+          ]
+        },
+        {
+          "lessonSlug": "moyennes-mobiles",
+          "position": 5,
+          "prompt": "Pourquoi dit-on qu'une moyenne mobile est en retard ?",
+          "choices": [
+            "Elle est publiée le lendemain",
+            "Elle ignore la clôture",
+            "Elle est calculée sur des prix passés",
+            "Elle n'existe que le vendredi"
+          ]
+        }
+      ]
+    },
+    "rsi-macd-bollinger": {
+      "lessonSlug": "rsi-macd-bollinger",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "rsi-macd-bollinger",
+          "position": 1,
+          "prompt": "Hausse moyenne 1,20, baisse moyenne 0,60. Quel est le RSI ?",
+          "choices": ["33,3", "50", "200", "66,7"]
+        },
+        {
+          "lessonSlug": "rsi-macd-bollinger",
+          "position": 2,
+          "prompt": "À partir de quel niveau dit-on souvent qu'un prix est suracheté ?",
+          "choices": ["70", "30", "50", "100"]
+        },
+        {
+          "lessonSlug": "rsi-macd-bollinger",
+          "position": 3,
+          "prompt": "Le MACD est l'écart entre…",
+          "choices": [
+            "Le plus haut et le plus bas",
+            "Deux moyennes exponentielles, sur 12 et 26 séances",
+            "Le prix et sa bande haute",
+            "Le RSI et 50"
+          ]
+        },
+        {
+          "lessonSlug": "rsi-macd-bollinger",
+          "position": 4,
+          "prompt": "Moyenne sur 20 séances 50, écart-type 1,5. Où sont les bandes de Bollinger ?",
+          "choices": ["48,5 et 51,5", "45 et 55", "47 et 53", "50 et 53"]
+        },
+        {
+          "lessonSlug": "rsi-macd-bollinger",
+          "position": 5,
+          "prompt": "Un RSI au-dessus de 70 garantit-il une baisse ?",
+          "choices": [
+            "Oui, le lendemain",
+            "Oui, dans la semaine",
+            "Oui, si le volume baisse",
+            "Non : dans une forte tendance, il peut y rester longtemps"
+          ]
+        }
+      ]
+    },
+    "value-at-risk": {
+      "lessonSlug": "value-at-risk",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "value-at-risk",
+          "position": 1,
+          "prompt": "Que signifie « VaR 95 % à 1 jour de 2 467,50 TND » ?",
+          "choices": [
+            "Une séance sur vingt, la perte devrait dépasser 2 467,50 TND",
+            "On ne perdra jamais plus de 2 467,50 TND",
+            "On gagnera 2 467,50 TND 95 % du temps",
+            "La perte moyenne est de 2 467,50 TND"
+          ]
+        },
+        {
+          "lessonSlug": "value-at-risk",
+          "position": 2,
+          "prompt": "Portefeuille de 100 000 TND, volatilité d'une séance 1,5 %, z = 1,645. VaR 95 % à 1 jour ?",
+          "choices": ["1 500 TND", "2 467,50 TND", "1 645 TND", "3 094 TND"]
+        },
+        {
+          "lessonSlug": "value-at-risk",
+          "position": 3,
+          "prompt": "Que mesure l'Expected Shortfall ?",
+          "choices": [
+            "Le gain moyen",
+            "La volatilité annuelle",
+            "La perte moyenne les jours où la VaR est dépassée",
+            "La perte maximale possible"
+          ]
+        },
+        {
+          "lessonSlug": "value-at-risk",
+          "position": 4,
+          "prompt": "Quelle VaR ne suppose aucune loi des rendements ?",
+          "choices": ["La VaR paramétrique", "Aucune", "La VaR à 99 %", "La VaR historique"]
+        },
+        {
+          "lessonSlug": "value-at-risk",
+          "position": 5,
+          "prompt": "En passant de 95 % à 99 % de confiance, la VaR…",
+          "choices": ["Monte", "Baisse", "Ne change pas", "Devient négative"]
+        }
+      ]
+    },
+    "sharpe-et-sortino": {
+      "lessonSlug": "sharpe-et-sortino",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "sharpe-et-sortino",
+          "position": 1,
+          "prompt": "Rendement 12 %, taux sans risque 4 %, volatilité 16 %. Ratio de Sharpe ?",
+          "choices": ["0,25", "0,50", "0,75", "3"]
+        },
+        {
+          "lessonSlug": "sharpe-et-sortino",
+          "position": 2,
+          "prompt": "Que mesure le ratio de Sharpe ?",
+          "choices": [
+            "Le rendement brut",
+            "Le nombre d'ordres",
+            "Le rendement en plus du taux sans risque par unité de volatilité",
+            "La perte maximale"
+          ]
+        },
+        {
+          "lessonSlug": "sharpe-et-sortino",
+          "position": 3,
+          "prompt": "Quelle volatilité le ratio de Sortino retient-il ?",
+          "choices": [
+            "Toute la volatilité",
+            "Celle des seules hausses",
+            "Celle de l'indice",
+            "Celle des seules baisses"
+          ]
+        },
+        {
+          "lessonSlug": "sharpe-et-sortino",
+          "position": 4,
+          "prompt": "Un actif a un bêta de 1,2. L'indice monte de 1 %. Que fait l'actif, en moyenne ?",
+          "choices": ["+1,2 %", "+0,8 %", "+1 %", "+2,2 %"]
+        },
+        {
+          "lessonSlug": "sharpe-et-sortino",
+          "position": 5,
+          "prompt": "A : 12 % de rendement, Sharpe 0,50. B : 9 %, Sharpe 0,63. Lequel a le meilleur rendement ajusté au risque ?",
+          "choices": ["A", "B", "Égalité", "Impossible à dire"]
+        }
+      ]
+    },
+    "backtester-sans-se-tromper": {
+      "lessonSlug": "backtester-sans-se-tromper",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "backtester-sans-se-tromper",
+          "position": 1,
+          "prompt": "Qu'est-ce que le biais d'anticipation ?",
+          "choices": [
+            "Acheter trop tôt",
+            "Oublier les dividendes",
+            "Utiliser une information qu'on n'avait pas encore au moment de décider",
+            "Vendre trop tard"
+          ]
+        },
+        {
+          "lessonSlug": "backtester-sans-se-tromper",
+          "position": 2,
+          "prompt": "À quelle référence compare-t-on toujours une stratégie ?",
+          "choices": [
+            "Au taux de la BCT",
+            "À la meilleure action de l'année",
+            "Au RSI",
+            "À l'achat-conservation"
+          ]
+        },
+        {
+          "lessonSlug": "backtester-sans-se-tromper",
+          "position": 3,
+          "prompt": "Qu'est-ce que le surapprentissage ?",
+          "choices": [
+            "Régler une stratégie jusqu'à coller au passé, au point d'échouer ensuite",
+            "Apprendre trop de leçons",
+            "Utiliser trop d'actifs",
+            "Backtester sur dix ans"
+          ]
+        },
+        {
+          "lessonSlug": "backtester-sans-se-tromper",
+          "position": 4,
+          "prompt": "15 % par an avant coûts, 50 ordres à 0,25 %. Rendement après coûts, environ ?",
+          "choices": ["12,5 %", "2,5 %", "14,75 %", "15 %"]
+        },
+        {
+          "lessonSlug": "backtester-sans-se-tromper",
+          "position": 5,
+          "prompt": "Dans Floorlight, quand s'exécute l'ordre décidé à la clôture d'une séance ?",
+          "choices": [
+            "À la même clôture",
+            "Une semaine plus tard",
+            "À l'ouverture de la séance suivante",
+            "Jamais"
+          ]
+        }
+      ]
+    },
+    "les-options": {
+      "lessonSlug": "les-options",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "les-options",
+          "position": 1,
+          "prompt": "Que donne un call à son acheteur ?",
+          "choices": [
+            "L'obligation d'acheter",
+            "Le droit de vendre au prix d'exercice",
+            "Un dividende",
+            "Le droit d'acheter au prix d'exercice"
+          ]
+        },
+        {
+          "lessonSlug": "les-options",
+          "position": 2,
+          "prompt": "Call de prix d'exercice 100, prime 4 ; le sous-jacent finit à 110. Gain par action ?",
+          "choices": ["6", "4", "10", "14"]
+        },
+        {
+          "lessonSlug": "les-options",
+          "position": 3,
+          "prompt": "Même call ; le sous-jacent finit à 95. Que perd l'acheteur ?",
+          "choices": ["Rien", "La prime, 4", "5", "9"]
+        },
+        {
+          "lessonSlug": "les-options",
+          "position": 4,
+          "prompt": "Quel est le point mort de ce call ?",
+          "choices": ["96", "100", "104", "110"]
+        },
+        {
+          "lessonSlug": "les-options",
+          "position": 5,
+          "prompt": "La volatilité du sous-jacent monte. Que fait, le plus souvent, la prime d'une option ?",
+          "choices": ["Elle baisse", "Elle ne bouge pas", "Elle devient négative", "Elle monte"]
+        }
+      ]
+    },
+    "strategies-d-options": {
+      "lessonSlug": "strategies-d-options",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "strategies-d-options",
+          "position": 1,
+          "prompt": "Que fait-on dans un call couvert ?",
+          "choices": [
+            "On détient l'action et on vend un call",
+            "On achète un call et un put",
+            "On vend l'action et on achète un put",
+            "On achète deux calls"
+          ]
+        },
+        {
+          "lessonSlug": "strategies-d-options",
+          "position": 2,
+          "prompt": "Action achetée 100, call 110 vendu à 1,50 ; l'action finit à 120. Gain ?",
+          "choices": ["1,50", "11,50", "10", "21,50"]
+        },
+        {
+          "lessonSlug": "strategies-d-options",
+          "position": 3,
+          "prompt": "Dans quel scénario un straddle gagne-t-il ?",
+          "choices": [
+            "Le prix ne bouge pas",
+            "Le prix monte un peu",
+            "Le prix bouge beaucoup, dans un sens ou dans l'autre",
+            "Les taux baissent"
+          ]
+        },
+        {
+          "lessonSlug": "strategies-d-options",
+          "position": 4,
+          "prompt": "Call 100 acheté à 4, call 110 vendu à 1,50. Gain maximal ?",
+          "choices": ["2,50", "10", "12,50", "7,50"]
+        },
+        {
+          "lessonSlug": "strategies-d-options",
+          "position": 5,
+          "prompt": "Même spread. Perte maximale ?",
+          "choices": ["2,50", "1,50", "4", "10"]
+        }
+      ]
+    },
+    "couverture-et-paires": {
+      "lessonSlug": "couverture-et-paires",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "couverture-et-paires",
+          "position": 1,
+          "prompt": "À quoi sert une couverture ?",
+          "choices": [
+            "À doubler le gain",
+            "À prendre une position qui gagne quand l'exposition perd",
+            "À éviter les frais",
+            "À augmenter la volatilité"
+          ]
+        },
+        {
+          "lessonSlug": "couverture-et-paires",
+          "position": 2,
+          "prompt": "Exposition de 34 000 TND, couverte à 80 %, baisse de 3 %. Perte nette ?",
+          "choices": ["0 TND", "816 TND", "204 TND", "1 020 TND"]
+        },
+        {
+          "lessonSlug": "couverture-et-paires",
+          "position": 3,
+          "prompt": "Que se passe-t-il pour le gain si l'euro monte, avec une couverture à 80 % ?",
+          "choices": [
+            "Il est doublé",
+            "Il est inchangé",
+            "Il devient une perte",
+            "80 % du gain est effacé par la couverture"
+          ]
+        },
+        {
+          "lessonSlug": "couverture-et-paires",
+          "position": 4,
+          "prompt": "Dans le trading de paires, de quoi dépend le gain ?",
+          "choices": [
+            "De l'écart entre les deux actifs",
+            "Du sens du marché",
+            "Du dividende",
+            "Du taux directeur"
+          ]
+        },
+        {
+          "lessonSlug": "couverture-et-paires",
+          "position": 5,
+          "prompt": "Quel est le principal risque du trading de paires ?",
+          "choices": [
+            "Les frais sont nuls",
+            "Les deux actifs cessent d'évoluer ensemble et l'écart ne revient pas",
+            "Le marché ferme",
+            "La couverture est trop forte"
+          ]
+        }
+      ]
+    },
+    "taux-inflation-et-marches": {
+      "lessonSlug": "taux-inflation-et-marches",
+      "requiredScore": 4,
+      "questions": [
+        {
+          "lessonSlug": "taux-inflation-et-marches",
+          "position": 1,
+          "prompt": "Pourquoi une banque centrale relève-t-elle son taux directeur ?",
+          "choices": [
+            "Pour accélérer l'inflation",
+            "Pour faire baisser sa devise",
+            "Pour freiner le crédit et contenir l'inflation",
+            "Pour soutenir la Bourse"
+          ]
+        },
+        {
+          "lessonSlug": "taux-inflation-et-marches",
+          "position": 2,
+          "prompt": "Les taux montent. Que fait, le plus souvent, la devise du pays ?",
+          "choices": [
+            "Elle baisse",
+            "Elle ne bouge pas",
+            "Elle est suspendue",
+            "Elle tend à monter, car elle attire les capitaux"
+          ]
+        },
+        {
+          "lessonSlug": "taux-inflation-et-marches",
+          "position": 3,
+          "prompt": "Duration modifiée de 8,1 : les taux montent d'un point. Que fait le prix, environ ?",
+          "choices": ["−8 %", "+8 %", "−1 %", "−81 %"]
+        },
+        {
+          "lessonSlug": "taux-inflation-et-marches",
+          "position": 4,
+          "prompt": "Laquelle de ces obligations est la plus sensible aux taux ?",
+          "choices": [
+            "Échéance 1 an, coupon 6 %",
+            "Échéance 10 ans, coupon 4 %",
+            "Échéance 3 ans, coupon 5 %",
+            "Toutes autant"
+          ]
+        },
+        {
+          "lessonSlug": "taux-inflation-et-marches",
+          "position": 5,
+          "prompt": "Que montre la courbe des taux ?",
+          "choices": [
+            "L'inflation mois par mois",
+            "Le cours d'une obligation dans le temps",
+            "Les taux selon la durée de l'emprunt",
+            "Les dividendes"
+          ]
+        }
+      ]
     }
   }
 }

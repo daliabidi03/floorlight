@@ -1,10 +1,47 @@
-import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+import { expect, type Page, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
-import { collectConsoleProblems, isAgainstRunningStack, openAdminSession, signIn } from "./session";
+import {
+  collectConsoleProblems,
+  isAgainstRunningStack,
+  openAdminSession,
+  signIn,
+  signInAsNewClient,
+} from "./session";
 
 /** Pas du curseur du taux de marché dans la fiche des obligations : 0,1 point. */
 const RATE_STEPS_TO_SIX_PERCENT = 10;
+const QUIZ_LESSON = "passer-son-premier-ordre";
+
+interface AuthoredLesson {
+  slug: string;
+  quiz: { choices: string[]; answerIndex: number }[];
+}
+
+/** Les bonnes réponses telles qu'écrites dans le contenu de l'Académie (core-api, ADR-023 D1). */
+function authoredAnswers(slug: string): string[] {
+  const file = new URL(
+    "../../../services/core-api/src/main/resources/academy/debutant.json",
+    import.meta.url,
+  );
+  const course = JSON.parse(readFileSync(file, "utf8")) as { lessons: AuthoredLesson[] };
+  const lesson = course.lessons.find((item) => item.slug === slug);
+  if (lesson === undefined) {
+    throw new Error(`Leçon absente du contenu : ${slug}`);
+  }
+  return lesson.quiz.map((question) => question.choices[question.answerIndex] ?? "");
+}
+
+/** Coche une réponse par question, par son libellé. */
+async function answerQuiz(page: Page, region: string, answers: string[]): Promise<void> {
+  const groups = page.getByRole("region", { name: region }).getByRole("group");
+  await expect(groups).toHaveCount(answers.length);
+  for (const [index, answer] of answers.entries()) {
+    await groups.nth(index).getByRole("radio", { name: answer, exact: true }).check();
+  }
+}
 
 /**
  * Tranche 6a (FOR-01, FOR-02, CTX-03, ADR-023), sur la plateforme démarrée ou sur l'interface seule
@@ -85,5 +122,67 @@ test.describe("Académie", () => {
     await expect(page.getByText("Leçon introuvable")).toBeVisible();
     await page.getByRole("link", { name: "Voir les parcours" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Académie" })).toBeVisible();
+  });
+});
+
+/**
+ * Tranche 6b (FOR-07, FOR-08, ADR-023 D8) : un nouvel élève répond au quiz d'une leçon, corrigé par
+ * le serveur ; sa progression le montre ; puis il passe l'évaluation finale du parcours.
+ */
+test.describe("Académie : quiz, progression et évaluation", () => {
+  test("un nouvel élève valide une leçon par son quiz, puis passe l'évaluation finale", async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(test.info().timeout * 2);
+    const consoleProblems = collectConsoleProblems(page);
+    if (isAgainstRunningStack) {
+      await signInAsNewClient(page, "academie");
+    } else {
+      await openAdminSession(page);
+    }
+    await page.goto(`/academy/lessons/${QUIZ_LESSON}`);
+    const quiz = page.getByRole("region", { name: "Quiz de la leçon" });
+    await quiz.getByRole("button", { name: "Vérifier mes réponses" }).click();
+    await expect(quiz.getByRole("alert")).toContainText("5 restent sans réponse");
+    await answerQuiz(page, "Quiz de la leçon", authoredAnswers(QUIZ_LESSON));
+    await quiz.getByRole("button", { name: "Vérifier mes réponses" }).click();
+    await expect(quiz.getByRole("status")).toHaveText(
+      "5 bonnes réponses sur 5 : réussi, la leçon est validée.",
+    );
+    const axe = await analyzeAccessibility(page);
+    expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    await quiz.screenshot({ path: testInfo.outputPath("quiz-corrige.png") });
+
+    if (isAgainstRunningStack) {
+      await page.goto("/academy");
+      await expect(
+        page.getByRole("progressbar", { name: "Progression du parcours Débutant" }),
+      ).toHaveAttribute("aria-valuetext", "1 leçon validée sur 8");
+      await page.getByRole("link", { name: "Ma progression" }).click();
+      await expect(page.getByRole("heading", { level: 1, name: "Ma progression" })).toBeVisible();
+      await expect(
+        page.getByText("Choisir entre un ordre au marché et un ordre à cours limité"),
+      ).toBeVisible();
+      await expect(
+        page.getByRole("list", { name: "Mes dernières actions" }).getByRole("listitem").first(),
+      ).toContainText("Quiz « Passer son premier ordre » : 5 sur 5, réussi");
+    }
+
+    await page.goto("/academy/evaluations/debutant");
+    await page.getByRole("button", { name: "Commencer l'évaluation" }).click();
+    const questions = page
+      .getByRole("region", { name: "Questions de l'évaluation" })
+      .getByRole("group");
+    await expect(questions).toHaveCount(10);
+    for (let index = 0; index < 10; index += 1) {
+      await questions.nth(index).getByRole("radio").first().check();
+    }
+    await page.getByRole("button", { name: "Rendre ma copie" }).click();
+    const correction = page.getByRole("region", { name: "Correction de l'évaluation" });
+    await expect(correction.getByRole("status")).toContainText("bonnes réponses sur 10");
+    await expect(correction.getByRole("button", { name: "Nouvelle évaluation" })).toBeVisible();
+    if (isAgainstRunningStack) {
+      expect(consoleProblems).toEqual([]);
+    }
   });
 });

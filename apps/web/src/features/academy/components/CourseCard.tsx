@@ -1,21 +1,82 @@
-import { Clock } from "lucide-react";
+import { CheckCircle2, Circle, Clock, Eye } from "lucide-react";
 import { Link } from "react-router";
 
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
-import type { CourseResponse } from "@/shared/lib/api/generated/core-api";
+import type {
+  CourseProgressResponse,
+  CourseResponse,
+  LessonProgressResponse,
+} from "@/shared/lib/api/generated/core-api";
 import { lessonPath } from "@/shared/lib/academy-links";
+import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
 
-import { durationText } from "../utils/academy-text";
+import { durationText, evaluationPath } from "../utils/academy-text";
+import { CourseProgressBar } from "./CourseProgressBar";
 
-/** Un parcours (FOR-01) : son résumé et ses leçons dans l'ordre, chacune un lien. */
-export function CourseCard({ course }: { course: CourseResponse }) {
+function LessonStatus({ state }: { state: LessonProgressResponse | undefined }) {
+  if (state?.isPassed === true) {
+    return (
+      <span className="inline-flex items-center gap-1 text-xs text-gain-text">
+        <CheckCircle2 size={14} aria-hidden="true" />
+        Validée
+      </span>
+    );
+  }
+  if (state?.readAt !== null && state?.readAt !== undefined) {
+    return (
+      <span className="inline-flex items-center gap-1 text-xs text-text-muted">
+        <Eye size={14} aria-hidden="true" />
+        Lue
+      </span>
+    );
+  }
+  return (
+    <span className="inline-flex items-center gap-1 text-xs text-text-muted">
+      <Circle size={14} aria-hidden="true" />À lire
+    </span>
+  );
+}
+
+interface CourseCardProps {
+  course: CourseResponse;
+  /** Ma progression dans ce parcours (FOR-07), si elle est connue. */
+  progress: CourseProgressResponse | null;
+}
+
+/**
+ * Un parcours (FOR-01) : son résumé, ma progression, ses leçons dans l'ordre (chacune un lien, avec
+ * son état : à lire, lue, validée) et son évaluation finale (FOR-08).
+ */
+export function CourseCard({ course, progress }: CourseCardProps) {
   const totalMinutes = course.lessons.reduce((sum, lesson) => sum + lesson.durationMinutes, 0);
+  const stateOf = (slug: string) => progress?.lessons.find((state) => state.lesson.slug === slug);
+  const evaluation = progress?.evaluation ?? null;
   return (
     <Card
       title={course.title}
       description={`${course.summary} ${String(course.lessons.length)} leçons, ${durationText(totalMinutes)} en tout.`}
+      actions={
+        <ButtonLink to={evaluationPath(course.level)} variant="secondary">
+          Évaluation finale
+        </ButtonLink>
+      }
     >
+      {progress !== null && (
+        <div className="mb-4 flex flex-col gap-1">
+          <CourseProgressBar
+            passed={progress.passedCount}
+            total={progress.lessonCount}
+            label={`Progression du parcours ${course.title}`}
+          />
+          {evaluation !== null && (
+            <p className="text-sm text-text-muted">
+              Meilleure évaluation : {evaluation.bestScore} sur {evaluation.questionCount}
+              {evaluation.isPassed ? ", parcours validé" : ""}
+            </p>
+          )}
+        </div>
+      )}
       <ol
         aria-label={`Leçons du parcours ${course.title}`}
         className="grid grid-cols-1 gap-x-6 gap-y-1 lg:grid-cols-2"
@@ -43,9 +104,12 @@ export function CourseCard({ course }: { course: CourseResponse }) {
                 </span>
               )}
             </span>
-            <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs text-text-muted">
-              <Clock size={14} aria-hidden="true" />
-              {durationText(lesson.durationMinutes)}
+            <span className="flex flex-col items-end gap-1">
+              <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs text-text-muted">
+                <Clock size={14} aria-hidden="true" />
+                {durationText(lesson.durationMinutes)}
+              </span>
+              {progress !== null && <LessonStatus state={stateOf(lesson.slug)} />}
             </span>
           </li>
         ))}

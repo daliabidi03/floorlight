@@ -3,11 +3,14 @@ package tn.esprit.floorlight.learning.infrastructure;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 import tn.esprit.floorlight.learning.domain.AcademyContent;
 import tn.esprit.floorlight.learning.domain.Course;
 import tn.esprit.floorlight.learning.domain.Lesson;
 import tn.esprit.floorlight.learning.domain.LessonQuiz;
+import tn.esprit.floorlight.learning.domain.QuizQuestion;
 import tn.esprit.floorlight.learning.infrastructure.AcademyContentFiles.LoadedContent;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -43,6 +46,26 @@ class AcademyContentFilesTest {
         assertThat(loaded.quizzes()).hasSize(loaded.content().lessons().size());
         assertThat(loaded.quizzes())
                 .allSatisfy(quiz -> assertThat(quiz.questions()).hasSizeGreaterThanOrEqualTo(LessonQuiz.MIN_QUESTIONS));
+    }
+
+    /**
+     * Les bonnes réponses sont réparties entre les positions : répondre toujours « B » ne doit pas
+     * suffire (au plus 30 % des bonnes réponses à une même position, jamais tout un quiz).
+     */
+    @Test
+    void theGoodAnswersAreSpreadAcrossThePositions() {
+        Map<Integer, Long> byPosition = loaded.quizzes().stream()
+                .flatMap(quiz -> quiz.questions().stream())
+                .collect(Collectors.groupingBy(QuizQuestion::answerIndex, Collectors.counting()));
+        long total = byPosition.values().stream().mapToLong(Long::longValue).sum();
+
+        assertThat(byPosition.values()).allSatisfy(count -> assertThat(count).isLessThanOrEqualTo(total * 3 / 10));
+        assertThat(loaded.quizzes())
+                .allSatisfy(quiz -> assertThat(quiz.questions().stream()
+                                .map(QuizQuestion::answerIndex)
+                                .distinct()
+                                .count())
+                        .isGreaterThan(1));
     }
 
     @Test
