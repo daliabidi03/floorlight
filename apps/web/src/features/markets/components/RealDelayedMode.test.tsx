@@ -117,9 +117,9 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
     await renderAppAt("/dashboard");
 
     const clock = await screen.findByRole("group", { name: "Horloge de séance" });
-    const badge = await within(clock).findByText("Simulé (repli)");
-    // 14:05:12 UTC = 15:05:12 à Tunis (fuseau des préférences de test)
-    expect(badge).toHaveAttribute(
+    const label = await within(clock).findByText("Simulé (repli)");
+    // 14:05:12 UTC = 15:05:12 à Tunis (fuseau des préférences de test) ; la raison est sur le badge
+    expect(label.closest("span[title]")).toHaveAttribute(
       "title",
       expect.stringMatching(/Yahoo Finance ne répond plus.*Prochain essai à 15:05:12\./),
     );

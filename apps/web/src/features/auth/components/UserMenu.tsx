@@ -4,6 +4,7 @@ import { Link } from "react-router";
 
 import { Button } from "@/shared/ui/Button";
 import { DataBadge } from "@/shared/ui/DataBadge";
+import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 
 import { useCurrentUser } from "../hooks/useCurrentUser";
 import { useLogout } from "../hooks/useLogout";
@@ -50,6 +51,10 @@ export function UserMenu() {
               Mon profil
             </Link>
           </Popover.Close>
+          {/* Sur un téléphone, la barre du haut n'a plus la place du bouton de thème */}
+          <div className="sm:hidden">
+            <ThemeToggle hasLabel />
+          </div>
           <Button
             variant="secondary"
             size="sm"

@@ -109,7 +109,7 @@ async function mockAdminSession(page: Page): Promise<void> {
 }
 
 /** Extrait du catalogue du moteur de marché, pour l'interface seule (API simulée). */
-const INTERFACE_MARKETS = [
+export const INTERFACE_MARKETS = [
   {
     code: "NYSE",
     name: "New York Stock Exchange",

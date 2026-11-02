@@ -53,8 +53,11 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
       expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
     }
     await page.getByRole("tab", { name: "Historique" }).click();
+    // Sur une plateforme neuve (CI), personne n'a encore rien changé : l'état vide
     await expect(
-      page.getByRole("table", { name: "Historique des modifications des paramètres" }),
+      page
+        .getByRole("table", { name: "Historique des modifications des paramètres" })
+        .or(page.getByText("Aucune modification", { exact: true })),
     ).toBeVisible();
     const axe = await analyzeAccessibility(page);
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);

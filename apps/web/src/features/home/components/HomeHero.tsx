@@ -1,12 +1,18 @@
 import { ArrowRight } from "lucide-react";
+import { lazy, Suspense } from "react";
 
 import { useSession } from "@/features/auth/hooks/useSession";
-import { PlanetBackdrop } from "@/features/markets/components/PlanetBackdrop";
 import { formatPlainNumber } from "@/shared/i18n/format";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { MaskReveal } from "@/shared/ui/motion/MaskReveal";
 
 import { usePublicFigures } from "../hooks/usePublicFacts";
+
+// La planète (d3-geo et les contours du monde) arrive après le texte : un fond, hors du flux de la
+// page, qui ne retarde pas le premier affichage (refonte 2, étape 2f)
+const PlanetBackdrop = lazy(async () => ({
+  default: (await import("@/features/markets/components/PlanetBackdrop")).PlanetBackdrop,
+}));
 
 /**
  * L'ouverture de la page d'accueil (refonte 2) : une phrase, les vrais chiffres de la plateforme
@@ -27,7 +33,9 @@ export function HomeHero() {
     >
       <div className="absolute inset-x-0 top-0 -z-10 flex justify-end opacity-70 [mask-image:linear-gradient(to_bottom,black_55%,transparent)] md:opacity-90">
         <div className="w-full max-w-4xl translate-x-[12%] md:translate-x-[18%]">
-          <PlanetBackdrop />
+          <Suspense fallback={null}>
+            <PlanetBackdrop />
+          </Suspense>
         </div>
       </div>
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--bg)_30%,color-mix(in_oklab,var(--bg)_40%,transparent)_75%)]" />

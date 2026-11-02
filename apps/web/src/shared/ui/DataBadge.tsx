@@ -84,7 +84,16 @@ const LABELS: Record<DataKind, { label: string; glossaryCode: GlossaryCode; Icon
  * Badge de données (règle d'or 6) : toute donnée simulée ou synthétique est signalée. Au survol,
  * la définition du glossaire central ; la bulle « Mode des données » de l'écran l'explique aussi.
  */
-export function DataBadge({ kind, isCompact = false }: { kind: DataKind; isCompact?: boolean }) {
+export function DataBadge({
+  kind,
+  isCompact = false,
+  labelClassName,
+}: {
+  kind: DataKind;
+  isCompact?: boolean;
+  /** Classes du libellé : « max-[379px]:sr-only » le réserve aux lecteurs d'écran sur un petit écran. */
+  labelClassName?: string;
+}) {
   const { label, glossaryCode, Icon } = LABELS[kind];
   const { term } = useGlossaryTerm(glossaryCode);
   if (isCompact) {
@@ -103,10 +112,10 @@ export function DataBadge({ kind, isCompact = false }: { kind: DataKind; isCompa
   return (
     <span
       title={term?.definition ?? label}
-      className="inline-flex items-center gap-1 rounded-field border border-info px-2 py-0.5 text-xs font-medium text-info-text"
+      className="inline-flex items-center gap-1 rounded-field border border-info px-2 py-0.5 text-xs font-medium whitespace-nowrap text-info-text"
     >
       <Icon size={12} aria-hidden="true" />
-      {label}
+      <span className={labelClassName}>{label}</span>
     </span>
   );
 }

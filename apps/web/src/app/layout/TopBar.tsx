@@ -17,7 +17,10 @@ export function TopBar() {
       <SessionClock canReadMarkets={canReadMarkets} />
       <div className="flex shrink-0 items-center gap-1">
         {canReadMarkets && <InstrumentSearch />}
-        <ThemeToggle />
+        {/* Sur un téléphone, le thème se change dans le menu du compte */}
+        <span className="hidden sm:inline-flex">
+          <ThemeToggle />
+        </span>
         <UserMenu />
       </div>
     </header>

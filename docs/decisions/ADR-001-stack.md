@@ -42,6 +42,7 @@ Validé le 26/10/2026 : `CLAUDE.md` §4 et les prérequis de `PROMPTS.md` ont é
 | Docker / Compose | 29.x / v5.x (installés) | — | |
 | mkcert | **1.4.4** (ajouté le 28/10/2026) | — | certificat HTTPS de `localhost` reconnu par le système (`task cert`, ADR-005 §3) ; inutile en CI |
 | Export du rapport (ajouté le 02/11/2026) | **@mermaid-js/mermaid-cli 11.12.0** · **marked 15.0.12** · **@marp-team/marp-cli 4.5.1** | — | `task rapport` (`docs/rapport/exporter.mjs`) : diagrammes Mermaid en SVG, rapport en PDF, présentation en PDF et PPTX ; lancés à la demande par `npx`, versions figées dans le script, **pas des dépendances du projet** ; le navigateur est le Chromium déjà installé par Playwright ; tous sous licence MIT |
+| Mesure Lighthouse (ajoutée le 02/11/2026) | **lighthouse 13.5.0** (Apache-2.0 ; version du 18/09/2026, la 13.6.0 du 27/10/2026 a moins de deux semaines) | — | `task lighthouse` (`docs/captures/design/lighthouse.mjs`) : page d'accueil sur téléphone, médiane de trois passages ; lancé à la demande par `npx`, pas une dépendance du projet. GIF des captures : Pillow, déjà installée avec market-engine (`docs/captures/design/gif_from_frames.py`) |
 
 ### Backend Java (`core-api`, `gateway`)
 

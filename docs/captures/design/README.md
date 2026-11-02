@@ -23,3 +23,19 @@ Dans `apres-etape-bc/`, en plus des écrans :
 - `lighthouse-mobile.html` et `lighthouse-bureau.html` : rapports Lighthouse 13.5.0 de la page d'accueil.
 
 Dans `apres-polices/` (30/10/2026, ADR-013 D9 révisé) : `lighthouse-mobile.html` et `lighthouse-bureau.html`, rapports de la page d'accueil après la réduction des polices préchargées (quatre faces du premier écran, les autres en `font-display: optional`), pris sous forte charge de la machine (charge moyenne 56) : mobile 92, bureau 100, accessibilité et bonnes pratiques 100, décalage 0. La comparaison avant/après, mesurée en alternance, est dans l'ADR-013 D9.
+
+## Refonte visuelle 2 (ADR-022) — `refonte-2/`
+
+| Dossier | Date | État |
+|---|---|---|
+| `refonte-2/avant/` | 31/10/2026 | avant la refonte 2 : ancienne page d'accueil, tableau de bord opaque, écrans d'administration d'avant |
+| `refonte-2/apres/` | 02/11/2026 | fin de la refonte 2 : accueil portail, tableau de bord « verre », écran Marchés, écrans d'administration et paramètres de simulation (ADR-022 D1 à D11) |
+
+```
+DESIGN_CAPTURES=refonte-2/apres DESIGN_GIF=1 task test:e2e:stack -- e2e/design-captures.spec.ts
+task lighthouse
+```
+
+Dans `refonte-2/apres/`, en plus des écrans :
+- `accueil.gif` : la page d'accueil parcourue de haut en bas ; `tableau-de-bord.gif` : le tableau de bord d'un client, prix en direct. Images prises par Playwright, assemblées par Pillow (`gif_from_frames.py`, 960 px de large, 0,7 s par image) ;
+- `lighthouse-accueil-mobile.report.html` (et `.json`) : Lighthouse 13.5.0, page d'accueil sur téléphone, passage médian sur trois (`lighthouse.mjs`) : **performance 91** (passages 89, 91, 91), **accessibilité 100**, **décalage de mise en page 0** (cibles : 90, 95, aucun décalage).

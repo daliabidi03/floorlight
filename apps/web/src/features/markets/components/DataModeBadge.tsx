@@ -15,9 +15,12 @@ import { fallbackExplanation } from "../utils/real-delayed";
 export function DataModeBadge({
   status,
   source,
+  labelClassName,
 }: {
   status: MarketStatusResponse;
   source?: DataSource;
+  /** Classes du libellé (barre du haut : l'icône seule sous 380 px, le nom lu tout de même). */
+  labelClassName?: string;
 }) {
   const timezone = usePreferencesStore((state) => state.timezone);
   const fallback = source === undefined ? fallbackExplanation(status.realDelayed, timezone) : null;
@@ -28,7 +31,7 @@ export function DataModeBadge({
         className="inline-flex items-center gap-1 rounded-field border border-warning px-2 py-0.5 text-xs font-medium whitespace-nowrap text-warning-text"
       >
         <TriangleAlert size={12} aria-hidden="true" />
-        Simulé (repli)
+        <span className={labelClassName}>Simulé (repli)</span>
       </span>
     );
   }
@@ -39,9 +42,14 @@ export function DataModeBadge({
         className="inline-flex items-center gap-1 rounded-field border border-warning px-2 py-0.5 text-xs font-medium whitespace-nowrap text-warning-text"
       >
         <CirclePause size={12} aria-hidden="true" />
-        Prix figés
+        <span className={labelClassName}>Prix figés</span>
       </span>
     );
   }
-  return <DataBadge kind={DATA_KIND_OF_SOURCE[source ?? status.source]} />;
+  return (
+    <DataBadge
+      kind={DATA_KIND_OF_SOURCE[source ?? status.source]}
+      {...(labelClassName === undefined ? {} : { labelClassName })}
+    />
+  );
 }

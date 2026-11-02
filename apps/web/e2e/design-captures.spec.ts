@@ -1,4 +1,5 @@
-import { mkdir } from "node:fs/promises";
+import { execFileSync } from "node:child_process";
+import { mkdir, rm } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 import { expect, type Page, test } from "@playwright/test";
@@ -17,6 +18,12 @@ const FOLDER = fileURLToPath(
   new URL(`../../../docs/captures/design/${SERIES ?? "aucune"}/`, import.meta.url),
 );
 const THEMES = ["sombre", "clair"] as const;
+// GIF animés (refonte 2, étape 2f) : images PNG assemblées par Pillow (gif_from_frames.py)
+const REPOSITORY = fileURLToPath(new URL("../../../", import.meta.url));
+const GIF_FRAME_MS = 700;
+const HOME_SCROLL_STEPS = 18;
+const HOME_SCROLL_PX = 450;
+const DASHBOARD_FRAMES = 16;
 type Theme = (typeof THEMES)[number];
 
 /** Un portefeuille dans les quatre classes d'actifs : chaque écran montre de vraies données. */
@@ -59,6 +66,37 @@ async function capture(page: Page, name: string, path: string, ready: () => Prom
 
 async function heading(page: Page) {
   await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+}
+
+/** Prend une image après chaque pas, puis assemble le GIF dans le dossier des captures. */
+async function recordGif(
+  page: Page,
+  name: string,
+  frameCount: number,
+  step: (index: number) => Promise<void>,
+): Promise<void> {
+  const frames = `${FOLDER}${name}-images/`;
+  await mkdir(frames, { recursive: true });
+  for (let index = 0; index < frameCount; index++) {
+    await step(index);
+    await page.screenshot({ path: `${frames}${String(index).padStart(3, "0")}.png` });
+  }
+  execFileSync(
+    "uv",
+    [
+      "run",
+      "--project",
+      "services/market-engine",
+      "python",
+      "docs/captures/design/gif_from_frames.py",
+      frames,
+      `${FOLDER}${name}.gif`,
+      String(GIF_FRAME_MS),
+    ],
+    { cwd: REPOSITORY, stdio: "inherit" },
+  );
+  // Seul le GIF est gardé : les images intermédiaires ne vont pas dans le dépôt
+  await rm(frames, { recursive: true });
 }
 
 test.describe("captures du design", () => {
@@ -113,6 +151,32 @@ test.describe("captures du design", () => {
     await capture(page, "historique", "/transactions", () => heading(page));
     await capture(page, "profil", "/profile", () => heading(page));
     await capture(page, "mes-analyses", "/my-analyses", () => heading(page));
+  });
+
+  test("GIF de l'accueil et du tableau de bord", async ({ page }) => {
+    test.skip(process.env.DESIGN_GIF === undefined, "À la demande : DESIGN_GIF=1.");
+    test.setTimeout(180_000);
+    await mkdir(FOLDER, { recursive: true });
+    // L'accueil, parcouru de haut en bas comme un visiteur
+    await page.goto("/");
+    await heading(page);
+    await page.waitForLoadState("networkidle");
+    await setTheme(page, "sombre");
+    await recordGif(page, "accueil", HOME_SCROLL_STEPS, async (index) => {
+      if (index > 0) {
+        await page.mouse.wheel(0, HOME_SCROLL_PX);
+      }
+      await page.waitForTimeout(GIF_FRAME_MS);
+    });
+    // Le tableau de bord d'un client : les prix bougent en direct
+    await signIn(page, "trader@floorlight.test");
+    await page.goto("/dashboard");
+    await heading(page);
+    await page.waitForLoadState("networkidle");
+    await setTheme(page, "sombre");
+    await recordGif(page, "tableau-de-bord", DASHBOARD_FRAMES, () =>
+      page.waitForTimeout(GIF_FRAME_MS),
+    );
   });
 
   test("écrans d'administration @admin", async ({ page }) => {

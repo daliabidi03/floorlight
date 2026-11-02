@@ -35,7 +35,12 @@ async function largestOverflowDuring(page: Page, ms: number): Promise<number> {
 }
 
 import { INTERFACE_PORTFOLIO_ID } from "./interface-portfolios";
-import { INTERFACE_STRUCTURE_ONLY, isAgainstRunningStack, openAdminSession } from "./session";
+import {
+  INTERFACE_MARKETS,
+  INTERFACE_STRUCTURE_ONLY,
+  isAgainstRunningStack,
+  openAdminSession,
+} from "./session";
 
 const PUBLIC_PAGES = new Set(["/", "/login", "/register", "/design", "/about"]);
 
@@ -126,4 +131,57 @@ test("sur tablette, la barre latérale est repliée en icônes et reste utilisab
   expect((await sidebar.boundingBox())?.width).toBe(72);
   await sidebar.getByRole("link", { name: "Portefeuilles" }).click();
   await expect(page).toHaveURL(/\/portfolios$/);
+});
+
+// Chaque palier de largeur où la barre du haut a manqué de place (refonte 2, étape 2f)
+const TOP_BAR_WIDTHS = [320, 360, 390, 640, 768, 1024, 1280];
+
+/** Le cas le plus large de l'horloge : Réel différé, et 30 places comme la plateforme réelle. */
+async function mockWidestSessionClock(page: Page): Promise<void> {
+  await page.route("**/api/v1/market/status", (route) =>
+    route.fulfill({
+      json: {
+        mode: "REAL_DELAYED",
+        source: "REAL_DELAYED",
+        isFeedRunning: true,
+        isSessionScheduleEnforced: true,
+        tickIntervalMs: 1000,
+        heartbeatAt: new Date().toISOString(),
+        replay: null,
+        realDelayed: null,
+      },
+    }),
+  );
+  const market = INTERFACE_MARKETS[0];
+  await page.route("**/api/v1/market/markets", (route) =>
+    route.fulfill({
+      json: Array.from({ length: 30 }, (_, index) => ({
+        ...market,
+        code: `PLACE_${String(index)}`,
+      })),
+    }),
+  );
+}
+
+test("la barre du haut tient sans chevauchement, du petit mobile au bureau", async ({ page }) => {
+  // Sur la plateforme réelle, ses vraies données ; sinon, le cas le plus large
+  await openAdminSession(page);
+  if (!isAgainstRunningStack) {
+    await mockWidestSessionClock(page);
+  }
+  for (const width of TOP_BAR_WIDTHS) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/dashboard");
+    const clock = page.getByRole("group", { name: "Horloge de séance" });
+    await expect(clock.getByRole("button", { name: /^Marchés :/ })).toBeVisible();
+    // Le bord droit de l'horloge (heure, places, mode des données) avant les boutons de droite
+    const gap = await clock.evaluate((group) => {
+      const right = group.closest("header")?.lastElementChild;
+      const leftEnd = Math.max(
+        ...[...group.children].map((child) => child.getBoundingClientRect().right),
+      );
+      return (right?.getBoundingClientRect().left ?? 0) - leftEnd;
+    });
+    expect(gap, `${String(width)} px`).toBeGreaterThanOrEqual(0);
+  }
 });

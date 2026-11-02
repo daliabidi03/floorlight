@@ -59,7 +59,7 @@ describe("DataBadge", () => {
     renderWithQueryClient(<DataBadge kind="simulated" />);
 
     await waitFor(() => {
-      expect(screen.getByText("Simulé").closest("span")).toHaveAttribute(
+      expect(screen.getByText("Simulé").closest("span[title]")).toHaveAttribute(
         "title",
         expect.stringMatching(/^Prix calculé par le moteur de Floorlight/) as string,
       );

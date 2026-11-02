@@ -66,10 +66,10 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
     });
   });
 
-  it("dit quand un instrument est trouvé par son ISIN, sur une page publique aussi", async () => {
+  it("dit quand un instrument est trouvé par son ISIN", async () => {
     stubPlatform({
-      "POST /api/v1/auth/refresh": () =>
-        jsonResponse(401, { status: 401, code: "SESSION_EXPIRED" }),
+      ...sessionHandlers(TRADER),
+      ...marketHandlers([AIRBUS]),
       "GET /api/v1/market/public/instruments/search": () =>
         jsonResponse(200, [
           {
@@ -83,8 +83,9 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
           },
         ]),
     });
-    await renderAppAt("/about");
+    await renderAppAt("/dashboard");
     const user = userEvent.setup();
+    await screen.findByRole("button", { name: /Rechercher un actif/ });
 
     await user.keyboard("{Control>}k{/Control}");
     await user.type(screen.getByRole("combobox", { name: "Rechercher un actif" }), "FR0000121014");
@@ -92,6 +93,20 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
     expect(await screen.findByRole("option", { name: /LVMH · MC/ })).toHaveTextContent(
       "trouvé par son ISIN FR0000121014",
     );
+  });
+
+  it("n'est plus proposée sur les pages publiques (B2)", async () => {
+    stubPlatform({
+      "POST /api/v1/auth/refresh": () =>
+        jsonResponse(401, { status: 401, code: "SESSION_EXPIRED" }),
+    });
+    await renderAppAt("/about");
+    const user = userEvent.setup();
+    await screen.findByRole("heading", { level: 1 });
+
+    await user.keyboard("{Control>}k{/Control}");
+    expect(screen.queryByRole("button", { name: /Rechercher un actif/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole("combobox", { name: "Rechercher un actif" })).not.toBeInTheDocument();
   });
 
   it("n'est pas proposée sans la permission market:read", async () => {

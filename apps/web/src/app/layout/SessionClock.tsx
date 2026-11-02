@@ -5,7 +5,7 @@ import { DataModeBadge } from "@/features/markets/components/DataModeBadge";
 import { MarketsStatusMenu } from "@/features/markets/components/MarketsStatusMenu";
 import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatus";
 import { formatReplaySpeed, replayMoment } from "@/features/markets/utils/replay-clock";
-import { formatDateTimeSeconds, formatTime } from "@/shared/i18n/format";
+import { formatClock, formatDateTimeSeconds, formatTime } from "@/shared/i18n/format";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 
 const ONE_SECOND_MS = 1000;
@@ -49,7 +49,9 @@ function MarketClock({ now, timezone }: { now: Date; timezone: string }) {
     <>
       {replayed === null ? (
         <time dateTime={now.toISOString()} className="font-numeric text-sm text-text">
-          {formatTime(now, timezone)}
+          {/* Sur un téléphone, l'heure sans les secondes : la barre tient dès 320 px */}
+          <span className="max-sm:hidden">{formatTime(now, timezone)}</span>
+          <span className="sm:hidden">{formatClock(now, timezone)}</span>
         </time>
       ) : (
         <span className="flex min-w-0 items-center gap-1 text-sm">
@@ -66,7 +68,7 @@ function MarketClock({ now, timezone }: { now: Date; timezone: string }) {
         </span>
       )}
       <MarketsStatusMenu />
-      {status !== null && <DataModeBadge status={status} />}
+      {status !== null && <DataModeBadge status={status} labelClassName="max-[379px]:sr-only" />}
     </>
   );
 }

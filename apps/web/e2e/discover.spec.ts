@@ -34,10 +34,19 @@ const WHEEL_PAUSE_MS = 60;
 /** La page entière, chapitres chargés : plus longue à parcourir qu'un écran. */
 const WHOLE_PAGE_TIMEOUT_MS = 60_000;
 
-/** Fait défiler toute la page à la molette, comme un visiteur. */
+/** Hauteur de la page, relue à chaque pas : elle grandit pendant le défilement. */
+async function pageHeight(page: Page): Promise<number> {
+  return page.evaluate(() => document.documentElement.scrollHeight);
+}
+
+/**
+ * Fait défiler toute la page à la molette, comme un visiteur. Les chapitres 01 à 07 arrivent après
+ * l'ouverture, dans un fichier à part : on les attend avant de partir, et la hauteur se relit à
+ * chaque pas (mesurée une seule fois au départ, elle laissait des chapitres jamais approchés).
+ */
 async function scrollThrough(page: Page, stepPx = QUICK_WHEEL_PX): Promise<void> {
-  const height = await page.evaluate(() => document.documentElement.scrollHeight);
-  for (let position = 0; position < height; position += stepPx) {
+  await page.getByRole("region", { name: "Sous le capot" }).waitFor({ state: "attached" });
+  for (let position = 0; position < (await pageHeight(page)); position += stepPx) {
     await page.mouse.wheel(0, stepPx);
     await page.waitForTimeout(WHEEL_PAUSE_MS);
   }

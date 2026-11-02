@@ -154,6 +154,18 @@ docs/02 §10 interdisait l'effet verre partout ; l'utilisateur l'autorise sur le
   - **Confirmation avant enregistrement** : « Appliquer » montre chaque réglage modifié, sa valeur en vigueur et la nouvelle ; seul « Confirmer » envoie. Sans changement, rien n'est envoyé et l'écran le dit.
   - **Historique des modifications** : les dernières lignes du journal d'audit chaîné pour les trois actions des paramètres (`SIMULATION_SETTINGS_CHANGED`, `SIMULATION_PARAMETERS_CHANGED`, `EXECUTION_PARAMETERS_CHANGED`), rendues dans l'unité de l'écran (« Volatilité annuelle : 19,00 % → 25,00 % »). Pas de seconde table d'historique : le journal fait foi.
 
+## D12 — Vérifications de fin de refonte (étape 2f)
+
+- **Lighthouse de l'accueil sur téléphone** : Performance ≥ 90, Accessibilité ≥ 95, aucun décalage. Mesuré par `task lighthouse` (Lighthouse 13.5.0), **passage médian sur trois** : la note varie de quelques points d'un passage à l'autre (documentation de Lighthouse, « variability »). Premier passage : 79, puis :
+  - la bibliothèque STOMP n'est chargée qu'à l'ouverture d'une session ;
+  - la planète de l'accueil, un fond hors du flux, arrive après le texte ;
+  - la recherche d'actif quitte l'en-tête des pages publiques (demandé aussi par B2).
+  Résultat : 91 (89, 91, 91), accessibilité 100, décalage 0 ; paquet principal 198 → 158 Ko compressés.
+  Écarté : charger le cadre de l'application à la demande. Le paquet principal ne perdait que 4 Ko de plus, mais le découpage passait à 138 petits fichiers partagés ; le récit de « Découvrir » en attendait une vingtaine en cascade et dépassait parfois 5 s (test du lien vers un chapitre en échec une fois sur deux). Le script de thème reste un fichier externe : la politique de sécurité interdit les scripts en ligne, et ne pas l'affaiblir prime sur 150 ms.
+- **Barre du haut sur téléphone** : elle tient sans chevauchement de 320 à 1 280 px. Sous 640 px, l'heure sans les secondes, les places en icône, le thème dans le menu du compte ; sous 380 px, le mode des données en icône (son nom reste lu par les lecteurs d'écran et affiché au survol) ; sous 1 280 px, la recherche en icône (`Ctrl+K` reste actif). Un test mesure l'écart entre les deux groupes à chaque palier, avec le cas le plus large (Réel différé, 30 places).
+- **Accessibilité dans les deux thèmes** : `e2e/screens.spec.ts` passe axe et mesure les décalages sur chaque écran, onglets des paramètres de simulation compris, en sombre et en clair.
+- **Captures « après »** et deux GIF (accueil, tableau de bord) dans `docs/captures/design/refonte-2/apres/`, assemblés par Pillow (pas d'outil de plus).
+
 ## Conséquences
 
 - Nouvelles routes publiques de market-engine : `/public/overview/summary`, `/public/overview/movers`, `/public/overview/series/{symbol}`, `/public/overview/strategies`, `/public/figures`, `/public/instruments/search`, `/public/news`, `/public/world-inflation`, `/public/economic-calendar`, `/public/macro-indicators` ; listées dans `test_route_protection.py`, ouvertes au gateway par `/api/v1/market/public/**`, limitées en débit par adresse IP comme toute requête sans jeton.

@@ -3,7 +3,6 @@ import { useEffect, useId, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 
 import { useSession } from "@/features/auth/hooks/useSession";
-import { InstrumentSearch } from "@/features/markets/components/InstrumentSearch";
 import { classNames } from "@/shared/lib/class-names";
 import { useSessionStore } from "@/shared/lib/session-store";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
@@ -77,7 +76,6 @@ export function PublicLayout() {
             <BrandMark />
             Floorlight
           </Link>
-          <InstrumentSearch />
           <nav
             aria-label="Navigation du site"
             className="ml-auto hidden items-center gap-1 lg:flex"

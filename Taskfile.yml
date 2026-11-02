@@ -234,6 +234,12 @@ tasks:
       # Le fil relit les corrélations estimées au démarrage
       - docker compose restart market-feed
 
+  lighthouse:
+    desc: Mesurer la page d'accueil sur téléphone avec Lighthouse (médiane de 3 passages ; plateforme démarrée)
+    cmds:
+      # Outil gratuit lancé par npx, version figée dans le script (ADR-001) ; code 1 sous les cibles
+      - node docs/captures/design/lighthouse.mjs
+
   rapport:
     desc: Exporter le rapport technique (PDF) et la présentation (PDF, PPTX) de docs/rapport (environ 10 min)
     cmds:

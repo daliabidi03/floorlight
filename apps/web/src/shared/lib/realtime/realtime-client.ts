@@ -1,4 +1,4 @@
-import { Client, type IMessage, type StompSubscription } from "@stomp/stompjs";
+import type { Client, IMessage, StompSubscription } from "@stomp/stompjs";
 
 import { refreshAccessToken } from "../api/session-refresh";
 import { useSessionStore } from "../session-store";
@@ -12,6 +12,8 @@ import { setRealtimeStatus } from "./realtime-status-store";
  * - Reconnexion automatique après une coupure, avec réabonnement à toutes les destinations.
  * - Le serveur ferme la connexion quand le jeton expire : on se reconnecte un peu avant, avec un
  *   jeton renouvelé (le même renouvellement unique que les appels REST).
+ * - La bibliothèque STOMP n'est téléchargée qu'à l'ouverture d'une session : un visiteur des pages
+ *   publiques ne la charge pas (performance de l'accueil, refonte 2 étape 2f).
  */
 
 type Listener = (body: string) => void;
@@ -24,6 +26,9 @@ const TOKEN_RENEWAL_MARGIN_MS = 30_000;
 const listeners = new Map<string, Set<Listener>>();
 const subscriptions = new Map<string, StompSubscription>();
 let client: Client | null = null;
+/** Chargement de la bibliothèque en cours, et la connexion toujours souhaitée à son arrivée. */
+let starting: Promise<void> | null = null;
+let isWanted = false;
 let renewalTimer: ReturnType<typeof setTimeout> | null = null;
 
 function brokerUrl(): string {
@@ -67,9 +72,10 @@ function scheduleRenewal(token: string): void {
   }, delay);
 }
 
-function createClient(): Client {
+async function createClient(): Promise<Client> {
+  const { Client: StompClient } = await import("@stomp/stompjs");
   let connectedWith: string | null = null;
-  const stomp = new Client({
+  const stomp = new StompClient({
     brokerURL: brokerUrl(),
     reconnectDelay: RECONNECT_DELAY_MS,
     heartbeatIncoming: HEARTBEAT_MS,
@@ -105,15 +111,23 @@ function createClient(): Client {
 
 /** Ouvre la connexion (une seule pour toute l'interface). */
 export function startRealtime(): void {
-  if (client !== null) {
+  isWanted = true;
+  if (client !== null || starting !== null) {
     return;
   }
-  client = createClient();
-  client.activate();
+  starting = createClient().then((created) => {
+    starting = null;
+    // Une déconnexion pendant le chargement : la connexion n'est plus souhaitée
+    if (isWanted && client === null) {
+      client = created;
+      client.activate();
+    }
+  });
 }
 
 /** Ferme la connexion (déconnexion de l'utilisateur). */
 export function stopRealtime(): void {
+  isWanted = false;
   if (renewalTimer !== null) {
     clearTimeout(renewalTimer);
     renewalTimer = null;

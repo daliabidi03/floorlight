@@ -35,7 +35,8 @@ export function MarketsStatusMenu() {
           {error === null && !isReady && <span className="sr-only">chargement</span>}
           {isReady && (
             <>
-              <span className="font-numeric">
+              {/* Sur un téléphone, l'icône seule : le nombre reste lu par les lecteurs d'écran */}
+              <span className="font-numeric max-sm:sr-only">
                 {String(openCount)}/{String(markets.length)}
               </span>{" "}
               <span className="sr-only lg:not-sr-only">ouverts</span>

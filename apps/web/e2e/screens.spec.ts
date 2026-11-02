@@ -186,6 +186,11 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
           { name: "utilisateurs", path: "/admin/users" },
           { name: "données de marché", path: "/admin/market-data" },
           { name: "paramètres de simulation", path: "/admin/simulation-settings" },
+          // Chaque onglet, dans les deux thèmes (refonte 2, ADR-022 D11)
+          { name: "modèles de prix", path: "/admin/simulation-settings?onglet=modeles" },
+          { name: "courbes des taux", path: "/admin/simulation-settings?onglet=courbes" },
+          { name: "coûts d'exécution", path: "/admin/simulation-settings?onglet=execution" },
+          { name: "historique des réglages", path: "/admin/simulation-settings?onglet=historique" },
           { name: "statistiques", path: "/admin/statistics" },
           { name: "supervision", path: "/admin/supervision" },
           { name: "journal d'audit", path: "/admin/audit-log" },

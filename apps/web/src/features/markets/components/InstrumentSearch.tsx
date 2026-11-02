@@ -71,8 +71,8 @@ export function InstrumentSearch() {
         className="inline-flex min-h-10 items-center gap-2 rounded-field border border-border px-3 text-sm text-text-muted hover:text-text"
       >
         <Search size={16} aria-hidden="true" />
-        <span className="sr-only sm:not-sr-only">Rechercher un actif</span>{" "}
-        <kbd className="hidden rounded border border-border px-1.5 font-numeric text-xs md:inline">
+        <span className="sr-only xl:not-sr-only">Rechercher un actif</span>{" "}
+        <kbd className="hidden rounded border border-border px-1.5 font-numeric text-xs xl:inline">
           Ctrl K
         </kbd>
       </button>

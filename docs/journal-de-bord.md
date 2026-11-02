@@ -5,6 +5,32 @@
 
 ---
 
+## 02/11/2026 — Refonte visuelle 2, tranche 2f : vérifications de fin de refonte (ADR-022 D12)
+
+### Fait
+
+- **Lighthouse, accueil sur téléphone** (`task lighthouse`, médiane de trois passages) : performance **91** (89, 91, 91, sous une charge moyenne de 16), accessibilité **100**, décalage **0**. Il fallait alléger le premier chargement (79 au départ) : client STOMP et planète chargés à la demande, recherche d'actif retirée de l'en-tête public. Paquet principal : 198 → 158 Ko compressés.
+- **Barre du haut** sans chevauchement de 320 à 1 280 px ; test à chaque palier, avec le cas le plus large.
+- **Accessibilité dans les deux thèmes** : chaque écran et chaque onglet des paramètres de simulation (axe et décalages, `screens.spec.ts`).
+- **Captures « après »** (21 écrans, sombre et clair), GIF de l'accueil et du tableau de bord, rapport Lighthouse : `docs/captures/design/refonte-2/apres/`.
+
+### Problèmes trouvés et corrigés
+
+- **Barre du haut** : à 390 px, l'icône de recherche chevauchait « Réel différé » (sur deux lignes) ; à 640 et 1 024 px, la recherche élargie chevauchait l'horloge. Un premier test passait aussi sur l'ancienne barre (réponses simulées plus courtes que la réalité) : il prend maintenant le cas le plus large, et échoue bien sur l'ancienne barre (−100 px à 640 px).
+- **Écarté après essai** : charger aussi le cadre de l'application à la demande. Le découpage passait à 138 petits fichiers partagés, le récit de « Découvrir » en attendait une vingtaine en cascade, et le test du lien vers un chapitre échouait une fois sur deux. Retiré : 18 passages sur 18, et Lighthouse inchangé.
+- **Test « Découvrir » en WCAG** : son défilement mesurait la hauteur de la page une seule fois, avant l'arrivée des chapitres ; il attend maintenant les chapitres et relit la hauteur à chaque pas.
+- Deux tests unitaires lisaient le titre du badge sur son texte : le libellé est maintenant dans son propre élément (pour être réservé aux lecteurs d'écran sur un petit écran).
+
+### Problèmes ouverts
+
+- `e2e/dashboard.spec.ts`, instable sur le poste (2 passages sur 7 en échec, avec ou sans les changements de 2f) : le glisser-déposer émulé par Playwright n'aboutit pas toujours, et la première performance d'un portefeuille neuf met jusqu'à 3 s (la ligne « depuis l'ouverture » arrive après les 5 s d'attente du parcours). À traiter à la cause : la lenteur de ce premier calcul, puis le glisser.
+
+### Prochaine étape
+
+Commit, CI verte, puis B2 (pages publiques finales).
+
+---
+
 ## 02/11/2026 — Refonte visuelle 2, tranche 2e : écrans d'administration (ADR-022 D11)
 
 ### Fait
