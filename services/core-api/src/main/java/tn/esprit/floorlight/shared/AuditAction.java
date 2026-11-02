@@ -53,7 +53,9 @@ public enum AuditAction {
     ORDER_BLOCKED_BY_RISK("Ordre bloqué par une limite de risque"),
     DEMO_CLIENTS_GENERATED("Clients de démonstration générés"),
     DEMO_CLIENTS_REMOVED("Clients de démonstration retirés"),
-    TECHNICAL_DATA_PURGED("Données techniques expirées effacées");
+    TECHNICAL_DATA_PURGED("Données techniques expirées effacées"),
+    USERS_EXPORTED("Liste des comptes exportée"),
+    AUDIT_LOG_EXPORTED("Journal d'audit exporté");
 
     private final String label;
 

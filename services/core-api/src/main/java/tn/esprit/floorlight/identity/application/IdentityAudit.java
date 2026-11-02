@@ -41,6 +41,11 @@ class IdentityAudit {
                 details));
     }
 
+    /** Un administrateur exporte une liste : aucune cible, les filtres et le nombre de lignes. */
+    void adminExport(Actor admin, AuditAction action, Map<String, String> details) {
+        events.publishEvent(new AuditableAction(admin.id(), admin.roles(), action, null, null, details));
+    }
+
     /** Échec de connexion sur une adresse inconnue : aucun acteur, et surtout pas l'e-mail saisi. */
     void anonymousLoginFailure(String reason) {
         events.publishEvent(

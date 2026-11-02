@@ -6,25 +6,35 @@ inscrite au journal d'audit (ADR-007 D20).
 
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, Path, status
+from fastapi import APIRouter, Depends, Path, Query, Response, status
 
 from app.api.dependencies import Clock, DataSourceAdmin, InstrumentAdmin
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
-from app.domain.instrument import SYMBOL_PATTERN
+from app.domain.csv_document import MEDIA_TYPE as CSV_MEDIA_TYPE
+from app.domain.csv_document import csv_document
+from app.domain.instrument import SYMBOL_PATTERN, AssetClass
 from app.schemas.instrument_admin import (
     AdminDataSourceResponse,
+    AdminInstrumentPageResponse,
     AdminInstrumentResponse,
     DataSourceUpdate,
+    InstrumentChoicesResponse,
     InstrumentCreate,
-    InstrumentsAdminResponse,
     InstrumentUpdate,
     StatusUpdate,
+    to_admin_instrument_page,
     to_admin_instrument_response,
     to_data_source_response,
-    to_instruments_admin_response,
+    to_instrument_choices_response,
 )
 from app.services.audit_outbox import Author
+from app.services.instrument_admin_service import (
+    AdminInstrument,
+    InstrumentListQuery,
+    InstrumentSort,
+    InstrumentStatusFilter,
+)
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, ProblemDetail, require_permission
 from floorlight_observability import current_correlation_id
 
@@ -58,14 +68,136 @@ def _author(user: CurrentUser, clock: Clock) -> Author:
     return Author(user, current_correlation_id(), clock())
 
 
+DEFAULT_PAGE_SIZE = 50
+MAX_PAGE_SIZE = 200
+MARKET_CODE_PATTERN = r"^[A-Z][A-Z_]{1,29}$"
+ASSET_CLASS_LABELS = {
+    AssetClass.EQUITY: "Action",
+    AssetClass.BOND: "Obligation",
+    AssetClass.COMMODITY: "Matière première",
+    AssetClass.FOREX: "Paire de devises",
+    AssetClass.INDEX: "Indice",
+}
+EXPORT_HEADERS = (
+    "Symbole",
+    "Nom",
+    "Classe d'actifs",
+    "Place",
+    "Devise",
+    "Pas de cotation",
+    "Quotité",
+    "Prix de départ",
+    "Symbole chez le fournisseur",
+    "Statut",
+    "Modifié le (UTC)",
+)
+
+
+def _list_query(
+    query: Annotated[
+        str | None,
+        Query(
+            max_length=50,
+            description="Texte cherché dans le symbole, le nom, le symbole chez le fournisseur et"
+            " l'ISIN, sans casse ni accents",
+        ),
+    ] = None,
+    asset_class: Annotated[AssetClass | None, Query(alias="assetClass")] = None,
+    market_code: Annotated[
+        str | None, Query(alias="marketCode", pattern=MARKET_CODE_PATTERN)
+    ] = None,
+    status_filter: Annotated[
+        InstrumentStatusFilter, Query(alias="status", description="Actifs, archivés ou tous")
+    ] = InstrumentStatusFilter.ALL,
+    sort: Annotated[InstrumentSort, Query(description="Colonne du tri")] = InstrumentSort.SYMBOL,
+    direction: Annotated[
+        str, Query(pattern="^(ASC|DESC)$", description="Sens du tri : ASC ou DESC")
+    ] = "ASC",
+) -> InstrumentListQuery:
+    return InstrumentListQuery(
+        text=query,
+        asset_class=asset_class,
+        market_code=market_code,
+        status=status_filter,
+        sort=sort,
+        is_ascending=direction == "ASC",
+    )
+
+
+ListQuery = Annotated[InstrumentListQuery, Depends(_list_query)]
+
+
 @router.get(
     "/admin/instruments",
-    operation_id="listManagedInstruments",
-    summary="Tous les instruments, archivés compris, et les places de chaque classe d'actifs",
-    response_model=InstrumentsAdminResponse,
+    operation_id="pageManagedInstruments",
+    summary="Une page des instruments, archivés compris, filtrés et triés par le serveur",
+    response_model=AdminInstrumentPageResponse,
+    responses=VALIDATION_RESPONSES,
 )
-def list_managed_instruments(admin: InstrumentAdmin) -> InstrumentsAdminResponse:
-    return to_instruments_admin_response(admin.current())
+def page_managed_instruments(
+    admin: InstrumentAdmin,
+    list_query: ListQuery,
+    page: Annotated[int, Query(ge=0, le=10_000)] = 0,
+    size: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = DEFAULT_PAGE_SIZE,
+) -> AdminInstrumentPageResponse:
+    return to_admin_instrument_page(admin.page(list_query, page, size))
+
+
+@router.get(
+    "/admin/instruments/choices",
+    operation_id="getInstrumentChoices",
+    summary="Places de chaque classe d'actifs et devises des paires, pour créer un instrument",
+    response_model=InstrumentChoicesResponse,
+)
+def get_instrument_choices(admin: InstrumentAdmin) -> InstrumentChoicesResponse:
+    return to_instrument_choices_response(admin.choices())
+
+
+@router.get(
+    "/admin/instruments/export",
+    operation_id="exportManagedInstruments",
+    summary="Exporter en CSV les instruments qui passent les filtres (10 000 au plus), dans "
+    "l'ordre du tri",
+    response_class=Response,
+    responses={
+        **VALIDATION_RESPONSES,
+        status.HTTP_200_OK: {"content": {"text/csv": {"schema": {"type": "string"}}}},
+    },
+)
+def export_managed_instruments(admin: InstrumentAdmin, list_query: ListQuery) -> Response:
+    rows = [_export_row(item) for item in admin.export(list_query)]
+    return Response(
+        content=csv_document(EXPORT_HEADERS, rows),
+        media_type=CSV_MEDIA_TYPE,
+        headers={"Content-Disposition": 'attachment; filename="instruments-floorlight.csv"'},
+    )
+
+
+def _export_row(item: AdminInstrument) -> list[str | None]:
+    return [
+        item.symbol,
+        item.name,
+        ASSET_CLASS_LABELS[item.asset_class],
+        item.market_code,
+        item.currency,
+        str(item.tick_size).replace(".", ","),
+        str(item.lot_size).replace(".", ","),
+        str(item.reference_price).replace(".", ","),
+        item.history_symbol,
+        "actif" if item.is_active else "archivé",
+        item.updated_at.isoformat(),
+    ]
+
+
+@router.get(
+    "/admin/instruments/{symbol}",
+    operation_id="getManagedInstrument",
+    summary="Un instrument, archivé ou non, avec sa version (à renvoyer avec une modification)",
+    response_model=AdminInstrumentResponse,
+    responses=NOT_FOUND_RESPONSES,
+)
+def get_managed_instrument(admin: InstrumentAdmin, symbol: SymbolPath) -> AdminInstrumentResponse:
+    return to_admin_instrument_response(admin.instrument(symbol))
 
 
 @router.post(

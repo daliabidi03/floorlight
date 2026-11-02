@@ -21,8 +21,8 @@ from app.domain.news import (
     NewsArticle,
     NewsPeriod,
     NewsTheme,
-    title_pattern,
 )
+from app.domain.text_search import like_pattern
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.data_source_repository import DataSource, DataSourceRepository
 from app.services.errors import InstrumentNotFoundError
@@ -104,7 +104,7 @@ class NewsService:
             published_after=(
                 None if query.period is None else self.clock() - NEWS_PERIOD_LENGTHS[query.period]
             ),
-            title_pattern=None if query.title is None else title_pattern(query.title),
+            title_pattern=None if query.title is None else like_pattern(query.title),
         )
 
 

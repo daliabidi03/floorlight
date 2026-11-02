@@ -1,8 +1,10 @@
-import { screen } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
+import { useToastStore } from "@/shared/ui/toast-store";
+import { captureDownloads } from "@/test/downloads";
+import { type FakeHandler, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const ENTRY = {
@@ -22,7 +24,7 @@ const ENTRY = {
   hash: "ab".repeat(32),
 };
 
-function platform(verification: object) {
+function platform(verification: object, extra: Record<string, FakeHandler> = {}) {
   return stubPlatform({
     ...sessionHandlers(fakeAccount()),
     "GET /api/v1/admin/audit-logs": () =>
@@ -30,6 +32,8 @@ function platform(verification: object) {
     "GET /api/v1/admin/audit-logs/actions": () =>
       jsonResponse(200, [{ code: "ROLES_CHANGED", label: "Rôles modifiés" }]),
     "POST /api/v1/admin/audit-logs/verification": () => jsonResponse(200, verification),
+    "GET /api/v1/me/saved-views": () => jsonResponse(200, []),
+    ...extra,
   });
 }
 
@@ -48,6 +52,52 @@ describe("Journal d'audit (SEC-07, EXT-07)", () => {
     expect(row).toHaveTextContent("before : TRADER");
     expect(row).toHaveTextContent("abababababab…");
     expect(row).not.toHaveTextContent("@");
+  });
+
+  it("cherche dans tout le journal, trie par date et ouvre une ligne en entier", async () => {
+    const fetchSpy = platform({});
+    await renderAppAt("/admin/audit-log");
+    const user = userEvent.setup();
+    const table = await screen.findByRole("table", { name: "Journal d'audit" });
+
+    await user.type(screen.getByLabelText("Rechercher dans le journal"), "rôles");
+    await user.click(within(table).getByRole("button", { name: "Date" }));
+
+    await waitFor(() => {
+      const urls = fetchSpy.mock.calls.map(([url]) => url);
+      expect(urls.some((url) => url.includes("query=r%C3%B4les"))).toBe(true);
+      // Les plus récentes d'abord par défaut ; un clic sur « Date » donne les plus anciennes
+      expect(urls.some((url) => url.includes("direction=ASC"))).toBe(true);
+    });
+    await user.click(within(table).getByRole("button", { name: "42" }));
+    const panel = await screen.findByRole("dialog", { name: "Ligne n° 42" });
+    expect(panel).toHaveTextContent("ab".repeat(32));
+    expect(panel).toHaveTextContent("0".repeat(64));
+    expect(panel).toHaveTextContent("trace-1");
+  });
+
+  it("exporte toutes les lignes filtrées en CSV", async () => {
+    const downloads = captureDownloads();
+    const exported = vi.fn<FakeHandler>(
+      () =>
+        new Response("\uFEFFN°;Date (UTC)\r\n42;2026-10-27T09:15:00Z\r\n41;2026-10-27T09:14:00Z", {
+          status: 200,
+          headers: { "Content-Type": "text/csv;charset=UTF-8" },
+        }),
+    );
+    platform({}, { "GET /api/v1/admin/audit-logs/export": exported });
+    await renderAppAt("/admin/audit-log");
+    const user = userEvent.setup();
+    await screen.findByRole("table", { name: "Journal d'audit" });
+
+    await user.click(screen.getByRole("button", { name: "Exporter en CSV" }));
+
+    await waitFor(() => {
+      expect(useToastStore.getState().toasts.at(-1)?.description).toBe(
+        "2 lignes, dans l'ordre de l'écran.",
+      );
+    });
+    expect(downloads.names).toEqual(["journal-d-audit-floorlight.csv"]);
   });
 
   it("annonce un journal intact avec sa dernière empreinte", async () => {
@@ -96,6 +146,7 @@ describe("Journal d'audit (SEC-07, EXT-07)", () => {
       ...sessionHandlers(fakeAccount({ permissions: ["audit:read"] })),
       "GET /api/v1/admin/audit-logs": () =>
         jsonResponse(200, { items: [], page: 0, size: 50, totalCount: 0 }),
+      "GET /api/v1/me/saved-views": () => jsonResponse(200, []),
     });
     await renderAppAt("/admin/audit-log");
 

@@ -26,7 +26,7 @@ public interface UserAccounts {
     UserAccount save(UserAccount account);
 
     /** Recherche paginée pour l'écran « Utilisateurs & rôles » (ADM-01), du plus récent au plus ancien. */
-    UserSearchResult search(UserSearchCriteria criteria, int page, int size);
+    UserSearchResult search(UserSearchCriteria criteria, UserSort sort, int page, int size);
 
     long countActiveWithRole(Role role);
 

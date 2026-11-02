@@ -1,0 +1,337 @@
+import { Lock, Search, ShieldCheck } from "lucide-react";
+import { useState } from "react";
+
+import { ALL_ROLES, ROLE_LABELS } from "@/features/auth/utils/roles";
+import {
+  type AccountResponse,
+  SearchUsersAccountType,
+  SearchUsersRole,
+  SearchUsersSort,
+  SearchUsersStatus,
+} from "@/shared/lib/api/generated/core-api";
+import { formatDateTime } from "@/shared/i18n/format";
+import { toProblem } from "@/shared/lib/api/problem";
+import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import { parseTableView, useTableState } from "@/shared/lib/table-state";
+import { AdminTable, type AdminTableColumn } from "@/shared/ui/AdminTable";
+import { Button } from "@/shared/ui/Button";
+import { ColumnPicker } from "@/shared/ui/ColumnPicker";
+import { DataBadge } from "@/shared/ui/DataBadge";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { ErrorState } from "@/shared/ui/ErrorState";
+import { FilterChip } from "@/shared/ui/FilterChip";
+import { FilterPanel } from "@/shared/ui/FilterPanel";
+import { Pagination } from "@/shared/ui/Pagination";
+import { SelectField } from "@/shared/ui/SelectField";
+import { Skeleton } from "@/shared/ui/Skeleton";
+import { TextField } from "@/shared/ui/TextField";
+
+import {
+  DEFAULT_USERS_VIEW,
+  NO_USER_FILTERS,
+  USER_FILTERS_SCHEMA,
+  type UserFilters,
+  useUserDirectory,
+} from "../hooks/useUserDirectory";
+import { ACCOUNT_TYPE_LABELS, STATUS_LABELS } from "./accountLabels";
+import { ExportCsvButton } from "./ExportCsvButton";
+import { SavedViewsMenu } from "./SavedViewsMenu";
+import { UserDetailPanel } from "./UserDetailPanel";
+
+const ANY = { value: "", label: "Tous" };
+
+function roleLabel(role: string): string {
+  return ROLE_LABELS[role] ?? role;
+}
+
+/** Valeur d'une liste déroulante → valeur connue de l'API, ou aucun filtre. */
+function known<Value extends string>(values: Record<string, Value>, value: string): Value | "" {
+  return Object.values(values).find((item) => item === value) ?? "";
+}
+
+/** Les filtres choisis, en pastilles qui se retirent une à une. */
+function chipsOf(filters: UserFilters): { key: string; label: string; without: UserFilters }[] {
+  return [
+    ...(filters.query.trim() === ""
+      ? []
+      : [
+          {
+            key: "query",
+            label: `« ${filters.query.trim()} »`,
+            without: { ...filters, query: "" },
+          },
+        ]),
+    ...(filters.accountType === ""
+      ? []
+      : [
+          {
+            key: "accountType",
+            label: ACCOUNT_TYPE_LABELS[filters.accountType] ?? filters.accountType,
+            without: { ...filters, accountType: "" as const },
+          },
+        ]),
+    ...(filters.role === ""
+      ? []
+      : [
+          {
+            key: "role",
+            label: roleLabel(filters.role),
+            without: { ...filters, role: "" as const },
+          },
+        ]),
+    ...(filters.status === ""
+      ? []
+      : [
+          {
+            key: "status",
+            label: STATUS_LABELS[filters.status] ?? filters.status,
+            without: { ...filters, status: "" as const },
+          },
+        ]),
+  ];
+}
+
+/**
+ * Onglet « Comptes » (ADM-01, refonte 2 ADR-022 D11) : recherche globale, filtres avancés
+ * repliables et en pastilles, vues enregistrées, colonnes choisies, tri et pagination par le
+ * serveur, export CSV de toute la liste, détail dans un panneau latéral.
+ */
+export function UsersAccountsTab() {
+  const timezone = usePreferencesStore((state) => state.timezone);
+  const table = useTableState<UserFilters>(DEFAULT_USERS_VIEW);
+  const directory = useUserDirectory(table.filters, table.sort, table.page);
+  const [openedUserId, setOpenedUserId] = useState<string | null>(null);
+  const filters = table.filters;
+  const chips = chipsOf(filters);
+  const advancedCount = chips.filter((chip) => chip.key !== "query").length;
+
+  const columns: AdminTableColumn<AccountResponse>[] = [
+    {
+      key: "displayName",
+      header: "Pseudonyme",
+      isRequired: true,
+      sortKey: SearchUsersSort.DISPLAY_NAME,
+      render: (user) => (
+        <span className="inline-flex flex-wrap items-center gap-2">
+          {user.displayName}
+          {user.isDemo && <DataBadge kind="demo" />}
+        </span>
+      ),
+    },
+    {
+      key: "email",
+      header: "E-mail",
+      render: (user) => <span className="break-all">{user.email ?? "—"}</span>,
+    },
+    {
+      key: "accountType",
+      header: "Type",
+      render: (user) => ACCOUNT_TYPE_LABELS[user.accountType] ?? user.accountType,
+    },
+    {
+      key: "roles",
+      header: "Rôles",
+      render: (user) => user.roles.map(roleLabel).join(", "),
+    },
+    {
+      key: "status",
+      header: "Statut",
+      render: (user) => (
+        <span className="inline-flex items-center gap-1">
+          {STATUS_LABELS[user.status] ?? user.status}
+          {user.isLocked && (
+            <span className="inline-flex items-center gap-1 text-warning-text">
+              <Lock size={14} aria-hidden="true" />
+              verrouillé
+            </span>
+          )}
+        </span>
+      ),
+    },
+    {
+      key: "totp",
+      header: "2FA",
+      render: (user) =>
+        user.isTotpEnabled ? (
+          <span className="inline-flex items-center gap-1 text-gain-text">
+            <ShieldCheck size={14} aria-hidden="true" />
+            active
+          </span>
+        ) : (
+          <span className="text-text-muted">inactive</span>
+        ),
+    },
+    {
+      key: "lastLoginAt",
+      header: "Dernière connexion",
+      isNumeric: true,
+      sortKey: SearchUsersSort.LAST_LOGIN,
+      firstDirection: "DESC",
+      render: (user) =>
+        user.lastLoginAt === null ? "jamais" : formatDateTime(user.lastLoginAt, timezone),
+    },
+    {
+      key: "createdAt",
+      header: "Créé le",
+      isNumeric: true,
+      sortKey: SearchUsersSort.CREATED,
+      firstDirection: "DESC",
+      render: (user) => formatDateTime(user.createdAt, timezone),
+    },
+  ];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+        <TextField
+          label="Rechercher un compte"
+          type="search"
+          value={filters.query}
+          maxLength={100}
+          onChange={(event) => {
+            table.setFilters({ ...filters, query: event.target.value });
+          }}
+          hint="Partie du pseudonyme, ou adresse e-mail complète (les e-mails sont chiffrés)."
+          className="lg:w-96"
+        />
+        <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
+          <SavedViewsMenu
+            screen="ADMIN_USERS"
+            current={{ ...table.view }}
+            onApply={(state) => {
+              const view = parseTableView(state, USER_FILTERS_SCHEMA);
+              if (view !== null) {
+                table.apply(view);
+              }
+              return view !== null;
+            }}
+          />
+          <ColumnPicker
+            columns={columns}
+            visibleColumns={table.columns}
+            onChange={table.setColumns}
+          />
+          <ExportCsvButton
+            url={directory.exportUrl}
+            fileName="comptes-floorlight.csv"
+            itemLabels={{ one: "compte", other: "comptes" }}
+          />
+        </div>
+      </div>
+      <FilterPanel activeCount={advancedCount}>
+        <SelectField
+          label="Type"
+          value={filters.accountType}
+          onChange={(event) => {
+            table.setFilters({
+              ...filters,
+              accountType: known(SearchUsersAccountType, event.target.value),
+            });
+          }}
+          options={[
+            ANY,
+            ...Object.values(SearchUsersAccountType).map((value) => ({
+              value,
+              label: ACCOUNT_TYPE_LABELS[value] ?? value,
+            })),
+          ]}
+        />
+        <SelectField
+          label="Rôle"
+          value={filters.role}
+          onChange={(event) => {
+            table.setFilters({ ...filters, role: known(SearchUsersRole, event.target.value) });
+          }}
+          options={[ANY, ...ALL_ROLES.map((role) => ({ value: role, label: roleLabel(role) }))]}
+        />
+        <SelectField
+          label="Statut"
+          value={filters.status}
+          onChange={(event) => {
+            table.setFilters({ ...filters, status: known(SearchUsersStatus, event.target.value) });
+          }}
+          options={[
+            ANY,
+            ...Object.values(SearchUsersStatus).map((value) => ({
+              value,
+              label: STATUS_LABELS[value] ?? value,
+            })),
+          ]}
+        />
+      </FilterPanel>
+      {chips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <ul aria-label="Filtres actifs" className="flex flex-wrap items-center gap-2">
+            {chips.map((chip) => (
+              <FilterChip
+                key={chip.key}
+                label={chip.label}
+                onRemove={() => {
+                  table.setFilters(chip.without);
+                }}
+              />
+            ))}
+          </ul>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              table.setFilters(NO_USER_FILTERS);
+            }}
+          >
+            Tout effacer
+          </Button>
+        </div>
+      )}
+      {directory.isLoading && (
+        <div aria-busy="true">
+          <Skeleton className="h-64 w-full" />
+        </div>
+      )}
+      {directory.error !== null && (
+        <ErrorState
+          message={toProblem(directory.error).detail}
+          correlationId={toProblem(directory.error).correlationId}
+          onRetry={directory.retry}
+        />
+      )}
+      {!directory.isLoading && directory.error === null && (
+        <>
+          <AdminTable
+            caption="Comptes utilisateurs"
+            columns={columns}
+            visibleColumns={table.columns}
+            rows={directory.users}
+            getRowId={(user) => user.id}
+            sort={table.sort}
+            onSortChange={table.setSort}
+            onOpenRow={(user) => {
+              setOpenedUserId(user.id);
+            }}
+            isRefreshing={directory.isRefreshing}
+            emptyState={
+              <EmptyState
+                title="Aucun compte ne correspond"
+                description="Retirez un filtre, ou invitez un collaborateur."
+                icon={<Search size={20} aria-hidden="true" />}
+              />
+            }
+          />
+          <Pagination
+            page={table.page}
+            pageCount={directory.pageCount}
+            totalCount={directory.totalCount}
+            itemLabel="comptes"
+            onPageChange={table.setPage}
+          />
+        </>
+      )}
+      <UserDetailPanel
+        userId={openedUserId}
+        onClose={() => {
+          setOpenedUserId(null);
+        }}
+      />
+    </div>
+  );
+}

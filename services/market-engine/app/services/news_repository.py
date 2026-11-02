@@ -7,8 +7,6 @@ from datetime import datetime
 from sqlalchemy import Engine, RowMapping, text
 
 from app.domain.news import (
-    TITLE_ACCENTED,
-    TITLE_PLAIN,
     FeedItem,
     NewsArticle,
     NewsFeed,
@@ -16,6 +14,7 @@ from app.domain.news import (
     NewsTheme,
     instruments_cited,
 )
+from app.domain.text_search import ACCENTED, PLAIN
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,7 +23,7 @@ class NewsFilters:
 
     `symbols` et `zones` : les titres d'un de ces instruments (son flux, ou cité dans le titre) ou
     de leurs zones monétaires. `class_symbols` et `class_themes` : ceux d'une classe d'actifs.
-    `title_pattern` : motif `LIKE` comparé au titre sans casse ni accents (`title_pattern`).
+    `title_pattern` : motif `LIKE` comparé au titre sans casse ni accents (`like_pattern`).
     """
 
     symbols: tuple[str, ...] = ()
@@ -213,8 +212,8 @@ class NewsRepository:
             "class_themes": [theme.value for theme in filters.class_themes],
             "published_after": filters.published_after,
             "title_pattern": filters.title_pattern,
-            "accented": TITLE_ACCENTED,
-            "plain": TITLE_PLAIN,
+            "accented": ACCENTED,
+            "plain": PLAIN,
             "limit": limit,
         }
         with self.engine.connect() as connection:

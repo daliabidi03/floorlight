@@ -24,7 +24,8 @@ import type {
   InstrumentDetail,
   InstrumentPageResponse,
   InstrumentSummary,
-  InstrumentsAdminResponse,
+  AdminInstrumentPageResponse,
+  InstrumentChoicesResponse,
   MacroFigureResponse,
   MacroIndicatorKind,
   MacroIndicatorResponse,
@@ -887,35 +888,36 @@ export function fakeManagedInstrument(
   };
 }
 
-export const FAKE_MANAGED_INSTRUMENTS: InstrumentsAdminResponse = {
-  instruments: [
-    fakeManagedInstrument(),
-    fakeManagedInstrument({
-      symbol: "SAN",
-      name: "Sanofi",
-      marketCode: "EURONEXT_PARIS",
-      currency: "EUR",
-      historySymbol: "SAN.PA",
-      terms: { sector: "HEALTH_CARE" },
-      referencePrice: "75.15",
-      isActive: false,
-    }),
-    fakeManagedInstrument({
-      symbol: "UST-2028",
-      name: "Trésor US 3,75 % 2028",
-      assetClass: "BOND",
-      marketCode: "BONDS_US",
-      tickSize: "0.001",
-      historySymbol: null,
-      terms: {
-        issuer: "Trésor des États-Unis",
-        couponRate: "0.0375",
-        maturityDate: "2028-10-31",
-        couponFrequency: 2,
-      },
-      referencePrice: "98.278",
-    }),
-  ],
+export const FAKE_MANAGED_INSTRUMENTS: AdminInstrumentResponse[] = [
+  fakeManagedInstrument(),
+  fakeManagedInstrument({
+    symbol: "SAN",
+    name: "Sanofi",
+    marketCode: "EURONEXT_PARIS",
+    currency: "EUR",
+    historySymbol: "SAN.PA",
+    terms: { sector: "HEALTH_CARE" },
+    referencePrice: "75.15",
+    isActive: false,
+  }),
+  fakeManagedInstrument({
+    symbol: "UST-2028",
+    name: "Trésor US 3,75 % 2028",
+    assetClass: "BOND",
+    marketCode: "BONDS_US",
+    tickSize: "0.001",
+    historySymbol: null,
+    terms: {
+      issuer: "Trésor des États-Unis",
+      couponRate: "0.0375",
+      maturityDate: "2028-10-31",
+      couponFrequency: 2,
+    },
+    referencePrice: "98.278",
+  }),
+];
+
+export const FAKE_INSTRUMENT_CHOICES: InstrumentChoicesResponse = {
   markets: [
     {
       assetClass: "EQUITY",
@@ -970,6 +972,20 @@ export const FAKE_DATA_SOURCES: AdminDataSourceResponse[] = [
   },
 ];
 
+/** Une page des instruments gérés, filtrée par état et par texte comme le fait le serveur. */
+export function fakeManagedInstrumentPage(params: URLSearchParams): AdminInstrumentPageResponse {
+  const status = params.get("status") ?? "ALL";
+  const text = normalizeForSearch(params.get("query") ?? "");
+  const items = FAKE_MANAGED_INSTRUMENTS.filter(
+    (instrument) =>
+      (status === "ALL" || instrument.isActive === (status === "ACTIVE")) &&
+      [instrument.symbol, instrument.name].some((value) =>
+        normalizeForSearch(value).includes(text),
+      ),
+  );
+  return { items, page: 0, size: 50, totalCount: items.length };
+}
+
 /**
  * Instruments et sources gérés (ADM-02) : chaque écriture est passée à `onWrite`, qui choisit la
  * réponse (par défaut, l'instrument ou la source modifiés).
@@ -984,7 +1000,16 @@ export function instrumentAdminHandlers(
       : onWrite(body);
   };
   return {
-    "GET /api/v1/market/admin/instruments": () => jsonResponse(200, FAKE_MANAGED_INSTRUMENTS),
+    "GET /api/v1/market/admin/instruments": (_init, url) =>
+      jsonResponse(200, fakeManagedInstrumentPage(url.searchParams)),
+    "GET /api/v1/market/admin/instruments/choices": () =>
+      jsonResponse(200, FAKE_INSTRUMENT_CHOICES),
+    ...Object.fromEntries(
+      FAKE_MANAGED_INSTRUMENTS.map((instrument) => [
+        `GET /api/v1/market/admin/instruments/${instrument.symbol}`,
+        () => jsonResponse(200, instrument),
+      ]),
+    ),
     "POST /api/v1/market/admin/instruments": instrumentAnswer(201),
     "PUT /api/v1/market/admin/instruments/KO": instrumentAnswer(200),
     "PUT /api/v1/market/admin/instruments/KO/status": instrumentAnswer(200),

@@ -2,6 +2,7 @@ package tn.esprit.floorlight.identity.application;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -9,7 +10,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.floorlight.identity.domain.AccountStatus;
-import tn.esprit.floorlight.identity.domain.AccountType;
 import tn.esprit.floorlight.identity.domain.EmailFingerprint;
 import tn.esprit.floorlight.identity.domain.EmailIdentity;
 import tn.esprit.floorlight.identity.domain.Permission;
@@ -21,6 +21,7 @@ import tn.esprit.floorlight.identity.domain.UserAccount;
 import tn.esprit.floorlight.identity.domain.UserAccounts;
 import tn.esprit.floorlight.identity.domain.UserSearchCriteria;
 import tn.esprit.floorlight.identity.domain.UserSearchResult;
+import tn.esprit.floorlight.identity.domain.UserSort;
 import tn.esprit.floorlight.shared.AuditAction;
 
 /**
@@ -31,6 +32,8 @@ import tn.esprit.floorlight.shared.AuditAction;
 public class UserAdministrationService {
 
     public static final int MAX_PAGE_SIZE = 100;
+    /** Un export garde une taille raisonnable pour un tableur et pour la mémoire du service. */
+    public static final int MAX_EXPORTED_USERS = 10_000;
 
     private final UserAccounts accounts;
     private final RoleCatalog roleCatalog;
@@ -62,20 +65,44 @@ public class UserAdministrationService {
      * on compare leurs empreintes) ; sinon comme partie du pseudonyme.
      */
     @Transactional(readOnly = true)
-    public UserPage search(String query, AccountType accountType, Role role, AccountStatus status, int page, int size) {
+    public UserPage search(UserFilters filters, UserSort sort, int page, int size) {
         int boundedSize = Math.clamp(size, 1, MAX_PAGE_SIZE);
         int boundedPage = Math.max(page, 0);
-        String text = query == null || query.isBlank() ? null : query.strip();
-        boolean isEmailQuery = text != null && text.contains("@");
-        UserSearchCriteria criteria = new UserSearchCriteria(
-                isEmailQuery ? null : text,
-                isEmailQuery ? emailFingerprint.of(EmailIdentity.normalize(text)) : null,
-                accountType,
-                role,
-                status);
-        UserSearchResult result = accounts.search(criteria, boundedPage, boundedSize);
+        UserSearchResult result = accounts.search(criteriaOf(filters), sort, boundedPage, boundedSize);
         List<AccountView> users = result.users().stream().map(this::view).toList();
         return new UserPage(users, boundedPage, boundedSize, result.totalCount());
+    }
+
+    /** Un export : les comptes qui passent les filtres, et combien en tout (au-delà de la limite). */
+    public record UserExport(List<AccountView> users, long totalCount) {}
+
+    /**
+     * Export CSV de la liste filtrée (ADR-022 D11), {@value #MAX_EXPORTED_USERS} comptes au plus.
+     * Il contient des adresses e-mail : il est inscrit au journal d'audit, avec ses filtres et son
+     * nombre de lignes.
+     */
+    @Transactional
+    public UserExport export(Actor admin, UserFilters filters, UserSort sort) {
+        UserSearchResult result = accounts.search(criteriaOf(filters), sort, 0, MAX_EXPORTED_USERS);
+        List<AccountView> users = result.users().stream().map(this::view).toList();
+        Map<String, String> details = new LinkedHashMap<>(filters.describedForAudit());
+        details.put("rows", String.valueOf(users.size()));
+        details.put("total", String.valueOf(result.totalCount()));
+        audit.adminExport(admin, AuditAction.USERS_EXPORTED, details);
+        return new UserExport(users, result.totalCount());
+    }
+
+    private UserSearchCriteria criteriaOf(UserFilters filters) {
+        String text = filters.query() == null || filters.query().isBlank()
+                ? null
+                : filters.query().strip();
+        boolean isEmailQuery = text != null && text.contains("@");
+        return new UserSearchCriteria(
+                isEmailQuery ? null : text,
+                isEmailQuery ? emailFingerprint.of(EmailIdentity.normalize(text)) : null,
+                filters.accountType(),
+                filters.role(),
+                filters.status());
     }
 
     @Transactional(readOnly = true)

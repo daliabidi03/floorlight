@@ -20,10 +20,18 @@ async function openMarketData(handlers = newsFeedsHandlers()) {
     ...marketHandlers(),
     ...quoteHandlers(),
     ...instrumentAdminHandlers(),
+    "GET /api/v1/me/saved-views": () => jsonResponse(200, []),
     ...handlers,
   });
   await renderAppAt("/admin/market-data");
   return fetchSpy;
+}
+
+/** Ouvre le détail d'un instrument depuis sa première colonne : un panneau latéral. */
+async function openInstrument(user: ReturnType<typeof userEvent.setup>, name: RegExp) {
+  const table = await screen.findByRole("table", { name: "Instruments du catalogue" });
+  await user.click(within(table).getByRole("button", { name }));
+  return screen.findByRole("dialog", { name });
 }
 
 /** Ouvre l'onglet des flux d'actualités. */
@@ -185,8 +193,24 @@ describe("Instruments et sources de données (ADM-02)", () => {
     expect(coca).toHaveTextContent("91,18 USD");
     const bond = within(table).getByText("Trésor US 3,75 % 2028").closest("tr");
     expect(bond).toHaveTextContent(/Coupon 3,75\s%, échéance 31\/10\/2028/);
-    // Sanofi est archivé : il n'apparaît qu'en choisissant « Archivés »
+    // Sanofi est archivé : il n'apparaît qu'en choisissant « Archivés », lu au serveur
     expect(within(table).queryByText("Sanofi")).not.toBeInTheDocument();
+  });
+
+  it("cherche et filtre par le serveur, et montre les archivés à la demande", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = await openMarketData();
+    await screen.findByRole("table", { name: "Instruments du catalogue" });
+
+    await user.click(screen.getByRole("radio", { name: "Archivés" }));
+    const archived = await screen.findByRole("table", { name: "Instruments du catalogue" });
+    expect(await within(archived).findByText("Sanofi")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Rechercher un instrument"), "zzz");
+
+    expect(await screen.findByText("Aucun instrument ne correspond")).toBeInTheDocument();
+    const urls = fetchSpy.mock.calls.map(([url]) => url);
+    expect(urls.some((url) => url.includes("status=ARCHIVED"))).toBe(true);
+    expect(urls.some((url) => url.includes("query=zzz"))).toBe(true);
   });
 
   it("ajoute une action : la place donne la devise, seul le secteur de sa classe est envoyé", async () => {
@@ -311,7 +335,8 @@ describe("Instruments et sources de données (ADM-02)", () => {
     const user = userEvent.setup();
     const fetchSpy = await openMarketData();
 
-    await user.click(await screen.findByRole("button", { name: "Modifier KO" }));
+    const panel = await openInstrument(user, /Coca-Cola/);
+    await user.click(within(panel).getByRole("button", { name: "Modifier KO" }));
     const dialog = await screen.findByRole("dialog", { name: "Modifier KO" });
     expect(within(dialog).queryByLabelText(/Pas de cotation/)).not.toBeInTheDocument();
     // Un des 11 secteurs communs (ADR-016 D3), plus de texte libre
@@ -340,7 +365,8 @@ describe("Instruments et sources de données (ADM-02)", () => {
     const user = userEvent.setup();
     const fetchSpy = await openMarketData();
 
-    await user.click(await screen.findByRole("button", { name: "Archiver KO" }));
+    const panel = await openInstrument(user, /Coca-Cola/);
+    await user.click(within(panel).getByRole("button", { name: "Archiver KO" }));
 
     await waitFor(() => {
       expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Instrument archivé");

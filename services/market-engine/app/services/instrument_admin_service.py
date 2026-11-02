@@ -1,6 +1,7 @@
 """Instruments gérés par l'administrateur (ADM-02, ADR-007 D20).
 
-Liste (archivés compris), ajout, modification des informations descriptives, archivage et
+Liste paginée, filtrée et triée par le serveur, et son export CSV (archivés compris, refonte 2
+ADR-022 D11), ajout, modification des informations descriptives, archivage et
 réactivation. Chaque action :
 - respecte les règles de la classe d'actifs (`instrument_definition.py`) ;
 - est refusée si l'instrument a changé depuis sa lecture (version, 409) ;
@@ -17,6 +18,7 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from datetime import date, datetime
 from decimal import Decimal
+from enum import StrEnum
 
 from sqlalchemy import Connection, Engine, RowMapping, text
 
@@ -36,6 +38,7 @@ from app.domain.price_models import nelson_siegel_yield
 from app.domain.quote import round_to_tick
 from app.domain.quote_route import YAHOO_DELAY_MINUTES, QuoteProvider
 from app.domain.sector_taxonomy import Sector
+from app.domain.text_search import ACCENTED, PLAIN, like_pattern
 from app.services.audit_outbox import Author, record_action
 from app.services.errors import ConflictError, InstrumentNotFoundError, RuleViolationError
 from app.services.history_service import ensure_history
@@ -84,10 +87,81 @@ class MarketChoice:
 
 
 @dataclass(frozen=True, slots=True)
-class InstrumentsView:
-    instruments: list[AdminInstrument]
+class InstrumentChoices:
+    """Ce que l'on peut choisir à la création d'un instrument : places et devises des paires."""
+
     markets: dict[AssetClass, list[MarketChoice]]
     pair_currencies: tuple[str, ...]
+
+
+class InstrumentSort(StrEnum):
+    SYMBOL = "SYMBOL"
+    NAME = "NAME"
+    ASSET_CLASS = "ASSET_CLASS"
+    MARKET = "MARKET"
+    UPDATED = "UPDATED"
+
+
+class InstrumentStatusFilter(StrEnum):
+    ACTIVE = "ACTIVE"
+    ARCHIVED = "ARCHIVED"
+    ALL = "ALL"
+
+
+COUNT_QUERY = "SELECT count(*) FROM instruments"
+
+# Filtres et tri en une requête fixe, entièrement paramétrée : un filtre nul ne restreint rien ;
+# le tri choisit sa colonne et son sens par des CASE (aucun texte reçu n'entre dans le SQL)
+LIST_FILTERS = """
+    WHERE (CAST(:pattern AS text) IS NULL
+           OR translate(lower(symbol), :accented, :plain) LIKE :pattern ESCAPE '\\'
+           OR translate(lower(name), :accented, :plain) LIKE :pattern ESCAPE '\\'
+           OR translate(lower(coalesce(history_symbol, '')), :accented, :plain)
+              LIKE :pattern ESCAPE '\\'
+           OR translate(lower(coalesce(attributes ->> 'isin', '')), :accented, :plain)
+              LIKE :pattern ESCAPE '\\')
+      AND (CAST(:asset_class AS text) IS NULL OR asset_class = :asset_class)
+      AND (CAST(:market_code AS text) IS NULL OR market_code = :market_code)
+      AND (CAST(:is_active AS boolean) IS NULL OR is_active = :is_active)
+"""
+LIST_ORDER = """
+    ORDER BY
+      CASE WHEN :sort = 'SYMBOL' AND :is_ascending THEN symbol END ASC,
+      CASE WHEN :sort = 'SYMBOL' AND NOT :is_ascending THEN symbol END DESC,
+      CASE WHEN :sort = 'NAME' AND :is_ascending THEN name END ASC,
+      CASE WHEN :sort = 'NAME' AND NOT :is_ascending THEN name END DESC,
+      CASE WHEN :sort = 'ASSET_CLASS' AND :is_ascending THEN asset_class END ASC,
+      CASE WHEN :sort = 'ASSET_CLASS' AND NOT :is_ascending THEN asset_class END DESC,
+      CASE WHEN :sort = 'MARKET' AND :is_ascending THEN market_code END ASC,
+      CASE WHEN :sort = 'MARKET' AND NOT :is_ascending THEN market_code END DESC,
+      CASE WHEN :sort = 'UPDATED' AND :is_ascending THEN updated_at END ASC,
+      CASE WHEN :sort = 'UPDATED' AND NOT :is_ascending THEN updated_at END DESC,
+      symbol ASC
+    LIMIT :limit OFFSET :offset
+"""
+# Un export garde une taille raisonnable pour un tableur et pour la mémoire du service
+MAX_EXPORTED_INSTRUMENTS = 10_000
+
+
+@dataclass(frozen=True, slots=True)
+class InstrumentListQuery:
+    """Filtres et tri de la liste ; un texte est cherché dans le symbole, le nom, le symbole chez
+    le fournisseur et l'ISIN, sans casse ni accents."""
+
+    text: str | None = None
+    asset_class: AssetClass | None = None
+    market_code: str | None = None
+    status: InstrumentStatusFilter = InstrumentStatusFilter.ALL
+    sort: InstrumentSort = InstrumentSort.SYMBOL
+    is_ascending: bool = True
+
+
+@dataclass(frozen=True, slots=True)
+class AdminInstrumentPage:
+    items: list[AdminInstrument]
+    page: int
+    size: int
+    total_count: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -114,19 +188,13 @@ class InstrumentAdminService:
         self.engine = engine
         self.today = today
 
-    def current(self) -> InstrumentsView:
+    def choices(self) -> InstrumentChoices:
         with self.engine.connect() as connection:
-            rows = connection.execute(
-                text(INSTRUMENT_QUERY + " ORDER BY asset_class, display_order")
-            ).mappings()
-            instruments = [_to_instrument(row) for row in rows]
             names: dict[str, str] = {
                 code: name
                 for code, name in connection.execute(text("SELECT code, name FROM markets"))
             }
-        order = list(AssetClass)
-        return InstrumentsView(
-            instruments=sorted(instruments, key=lambda item: order.index(item.asset_class)),
+        return InstrumentChoices(
             markets={
                 asset_class: [
                     MarketChoice(code, str(names.get(code, code)), MARKET_CURRENCY.get(code))
@@ -136,6 +204,27 @@ class InstrumentAdminService:
             },
             pair_currencies=PAIR_CURRENCIES,
         )
+
+    def page(self, query: InstrumentListQuery, page: int, size: int) -> AdminInstrumentPage:
+        """Une page de la liste filtrée et triée par le serveur, et le nombre en tout. Le tri
+        demandé, puis le symbole : deux instruments ex aequo gardent le même ordre d'une page à
+        l'autre."""
+        parameters = _list_parameters(query)
+        with self.engine.connect() as connection:
+            total = connection.execute(text(COUNT_QUERY + LIST_FILTERS), parameters).scalar_one()
+            rows = connection.execute(
+                text(INSTRUMENT_QUERY + LIST_FILTERS + LIST_ORDER),
+                {**parameters, "limit": size, "offset": page * size},
+            ).mappings()
+            items = [_to_instrument(row) for row in rows]
+        return AdminInstrumentPage(items, page, size, int(total))
+
+    def export(self, query: InstrumentListQuery) -> list[AdminInstrument]:
+        """Toute la liste filtrée, dans l'ordre du tri, {MAX_EXPORTED_INSTRUMENTS} au plus."""
+        return self.page(query, 0, MAX_EXPORTED_INSTRUMENTS).items
+
+    def instrument(self, symbol: str) -> AdminInstrument:
+        return self._instrument(symbol)
 
     def create(
         self, instrument: NewInstrument, reference_price: Decimal | None, author: Author
@@ -434,3 +523,20 @@ def _text(value: object) -> str:
 
 def _flag(is_active: bool) -> str:
     return "actif" if is_active else "archivé"
+
+
+def _list_parameters(query: InstrumentListQuery) -> dict[str, object]:
+    return {
+        "accented": ACCENTED,
+        "plain": PLAIN,
+        "pattern": None if query.text is None else like_pattern(query.text),
+        "asset_class": None if query.asset_class is None else query.asset_class.value,
+        "market_code": query.market_code,
+        "is_active": (
+            None
+            if query.status is InstrumentStatusFilter.ALL
+            else query.status is InstrumentStatusFilter.ACTIVE
+        ),
+        "sort": query.sort.value,
+        "is_ascending": query.is_ascending,
+    }

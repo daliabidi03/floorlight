@@ -117,25 +117,33 @@ def outbox(engine: Engine) -> list[dict[str, Any]]:
         return [dict(row) for row in rows.mappings()]
 
 
-def instrument(body: dict[str, Any], symbol: str) -> dict[str, Any]:
-    found: dict[str, Any] = next(item for item in body["instruments"] if item["symbol"] == symbol)
+def instrument(api: TestClient, admin: dict[str, str], symbol: str) -> dict[str, Any]:
+    found: dict[str, Any] = api.get(f"{ROUTE}/{symbol}", headers=admin).json()
     return found
 
 
-def test_every_instrument_is_listed_with_the_markets_of_each_class(
+def catalogue_size(api: TestClient, admin: dict[str, str]) -> int:
+    count: int = api.get(ROUTE, params={"size": 1}, headers=admin).json()["totalCount"]
+    return count
+
+
+def test_every_instrument_is_listed_and_the_markets_of_each_class_are_offered(
     api: TestClient, admin: dict[str, str]
 ) -> None:
     body = api.get(ROUTE, headers=admin).json()
+    choices = api.get(f"{ROUTE}/choices", headers=admin).json()
 
-    assert len(body["instruments"]) == CATALOGUE_SIZE
-    ko = instrument(body, "KO")
+    assert body["totalCount"] == CATALOGUE_SIZE
+    assert len(body["items"]) == 50
+    ko = instrument(api, admin, "KO")
     assert (ko["currency"], ko["terms"]["sector"], ko["isActive"]) == (
         "USD",
         "CONSUMER_STAPLES",
         True,
     )
-    assert instrument(body, "UST-2028")["terms"]["couponFrequency"] == 2
-    markets = {item["assetClass"]: item["markets"] for item in body["markets"]}
+    assert instrument(api, admin, "UST-2028")["terms"]["couponFrequency"] == 2
+    assert api.get(f"{ROUTE}/ZZZ", headers=admin).status_code == 404
+    markets = {item["assetClass"]: item["markets"] for item in choices["markets"]}
     assert [(m["code"], m["currency"]) for m in markets["EQUITY"]][:4] == [
         ("NYSE", "USD"),
         ("NASDAQ", "USD"),
@@ -145,8 +153,55 @@ def test_every_instrument_is_listed_with_the_markets_of_each_class(
     assert ("BVMT", "TND") in [(m["code"], m["currency"]) for m in markets["EQUITY"]]
     assert [m["code"] for m in markets["BOND"]] == ["BONDS_US", "BONDS_EUR", "BONDS_TND"]
     assert markets["INDEX"] == markets["EQUITY"]
-    assert body["pairCurrencies"][:5] == ["USD", "EUR", "GBP", "JPY", "CHF"]
-    assert "TND" in body["pairCurrencies"]
+    assert choices["pairCurrencies"][:5] == ["USD", "EUR", "GBP", "JPY", "CHF"]
+    assert "TND" in choices["pairCurrencies"]
+
+
+def test_the_list_is_searched_filtered_sorted_and_paged_by_the_server(
+    api: TestClient, admin: dict[str, str]
+) -> None:
+    def symbols(**params: str) -> list[str]:
+        body = api.get(ROUTE, params={**params, "size": "200"}, headers=admin).json()
+        return [item["symbol"] for item in body["items"]]
+
+    # Sans casse ni accents, dans le nom ou l'ISIN
+    assert symbols(query="societe generale") == ["GLE"]
+    assert symbols(query="US1912161007") == ["KO"]
+    paris = symbols(marketCode="EURONEXT_PARIS", assetClass="EQUITY", sort="NAME")
+    assert paris == sorted(paris, key=lambda symbol: instrument(api, admin, symbol)["name"])
+    descending = symbols(assetClass="FOREX", sort="SYMBOL", direction="DESC")
+    assert descending == sorted(descending, reverse=True)
+    first = api.get(ROUTE, params={"size": 2, "page": 0}, headers=admin).json()["items"]
+    second = api.get(ROUTE, params={"size": 2, "page": 1}, headers=admin).json()["items"]
+    assert {item["symbol"] for item in first}.isdisjoint(item["symbol"] for item in second)
+    assert symbols(status="ARCHIVED") == []
+    for params in ({"sort": "PRIX"}, {"direction": "UP"}, {"status": "PERDU"}, {"size": 201}):
+        assert api.get(ROUTE, params=params, headers=admin).status_code == 400, params
+
+
+def test_the_filtered_list_is_exported_for_excel_in_the_order_of_the_sort(
+    api: TestClient, admin: dict[str, str]
+) -> None:
+    response = api.get(
+        f"{ROUTE}/export",
+        params={"assetClass": "FOREX", "sort": "SYMBOL", "direction": "DESC"},
+        headers=admin,
+    )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/csv")
+    assert "instruments-floorlight.csv" in response.headers["content-disposition"]
+    lines = response.content.decode("utf-8").split("\r\n")
+    assert lines[0].startswith("\ufeffSymbole;Nom;Classe d'actifs;Place;Devise;")
+    exported = [line.split(";")[0] for line in lines[1:]]
+    assert exported == sorted(exported, reverse=True)
+    assert all(";Paire de devises;" in line for line in lines[1:])
+    assert (
+        len(exported)
+        == api.get(ROUTE, params={"assetClass": "FOREX", "size": 1}, headers=admin).json()[
+            "totalCount"
+        ]
+    )
 
 
 def test_a_new_equity_gets_its_model_its_history_and_joins_the_price_feed(
@@ -246,7 +301,7 @@ def test_an_inconsistent_instrument_is_refused_and_nothing_is_written(
     assert response.status_code == status
     assert response.json()["code"] == code
     assert outbox(database_engine) == []
-    assert len(api.get(ROUTE, headers=admin).json()["instruments"]) == CATALOGUE_SIZE
+    assert catalogue_size(api, admin) == CATALOGUE_SIZE
 
 
 def test_the_descriptive_information_changes_and_is_audited(
@@ -254,7 +309,7 @@ def test_the_descriptive_information_changes_and_is_audited(
 ) -> None:
     repository = SimulationRepository(database_engine)
     before = repository.versions()
-    ko = instrument(api.get(ROUTE, headers=admin).json(), "KO")
+    ko = instrument(api, admin, "KO")
     update = {
         "name": "The Coca-Cola Company",
         "description": ko["description"],
@@ -290,7 +345,7 @@ def test_the_provider_symbol_decides_who_quotes_the_instrument(
         return found["quoteProvider"], found["quoteDelayMinutes"]
 
     def set_history_symbol(symbol: str, history_symbol: str | None) -> None:
-        current = instrument(api.get(ROUTE, headers=admin).json(), symbol)
+        current = instrument(api, admin, symbol)
         update = {
             "name": current["name"],
             "description": current["description"],
@@ -314,7 +369,7 @@ def test_the_provider_symbol_decides_who_quotes_the_instrument(
 def test_a_change_meanwhile_is_a_conflict_and_an_unknown_symbol_is_not_found(
     api: TestClient, admin: dict[str, str]
 ) -> None:
-    ko = instrument(api.get(ROUTE, headers=admin).json(), "KO")
+    ko = instrument(api, admin, "KO")
     update = {"name": "Coca", "description": ko["description"], "version": ko["version"]}
     api.put(f"{ROUTE}/KO", json=update, headers=admin)
 
@@ -332,7 +387,7 @@ def test_an_archived_instrument_leaves_the_catalogue_and_the_feed_until_reactiva
     database_engine: Engine,
 ) -> None:
     repository = SimulationRepository(database_engine)
-    ko = instrument(api.get(ROUTE, headers=admin).json(), "KO")
+    ko = instrument(api, admin, "KO")
 
     archived = api.put(
         f"{ROUTE}/KO/status", json={"isActive": False, "version": ko["version"]}, headers=admin

@@ -74,7 +74,9 @@ public enum PlatformModule {
                     AUDIT_VERIFIED,
                     DEMO_CLIENTS_GENERATED,
                     DEMO_CLIENTS_REMOVED,
-                    TECHNICAL_DATA_PURGED -> ADMINISTRATION;
+                    TECHNICAL_DATA_PURGED,
+                    USERS_EXPORTED,
+                    AUDIT_LOG_EXPORTED -> ADMINISTRATION;
         };
     }
 }

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { AdminInstrumentResponse } from "@/shared/lib/api/generated/market-engine";
 
-import { filterManagedInstruments, rateFromPercent, termsSummary } from "./instrument-admin";
+import { rateFromPercent, termsSummary } from "./instrument-admin";
 
 function instrument(overrides: Partial<AdminInstrumentResponse>): AdminInstrumentResponse {
   return {
@@ -23,25 +23,6 @@ function instrument(overrides: Partial<AdminInstrumentResponse>): AdminInstrumen
     ...overrides,
   };
 }
-
-const TOTAL = instrument({ symbol: "TTE", name: "TotalEnergies", historySymbol: "TTE.PA" });
-const SANOFI = instrument({ symbol: "SAN", name: "Sanofi", isActive: false });
-
-describe("filterManagedInstruments", () => {
-  it("cherche dans le symbole, le nom et le symbole chez le fournisseur", () => {
-    const all = [instrument({}), TOTAL, SANOFI];
-
-    expect(filterManagedInstruments(all, "energies", "all").map((item) => item.symbol)).toEqual([
-      "TTE",
-    ]);
-    expect(filterManagedInstruments(all, "tte.pa", "all").map((item) => item.symbol)).toEqual([
-      "TTE",
-    ]);
-    expect(filterManagedInstruments(all, "", "archived").map((item) => item.symbol)).toEqual([
-      "SAN",
-    ]);
-  });
-});
 
 describe("termsSummary", () => {
   it("résume les caractéristiques de chaque classe", () => {

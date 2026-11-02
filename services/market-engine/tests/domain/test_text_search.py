@@ -1,21 +1,16 @@
-"""Recherche dans les titres et période des actualités (refonte 2, ADR-022 D10)."""
+"""Recherche sans casse ni accents (titres, instruments) et période des actualités (ADR-022)."""
 
 from datetime import timedelta
 
 import pytest
 
-from app.domain.news import (
-    NEWS_PERIOD_LENGTHS,
-    TITLE_ACCENTED,
-    TITLE_PLAIN,
-    NewsPeriod,
-    title_pattern,
-)
+from app.domain.news import NEWS_PERIOD_LENGTHS, NewsPeriod
+from app.domain.text_search import ACCENTED, PLAIN, like_pattern
 
 
 def test_the_searched_text_loses_its_case_its_accents_and_its_extra_spaces() -> None:
-    assert title_pattern("  Banque   CENTRALE  européenne ") == "%banque centrale europeenne%"
-    assert title_pattern("Côte d'Ivoire") == "%cote d'ivoire%"
+    assert like_pattern("  Banque   CENTRALE  européenne ") == "%banque centrale europeenne%"
+    assert like_pattern("Côte d'Ivoire") == "%cote d'ivoire%"
 
 
 @pytest.mark.parametrize(
@@ -25,18 +20,18 @@ def test_the_searched_text_loses_its_case_its_accents_and_its_extra_spaces() -> 
 def test_the_special_characters_of_like_are_searched_as_they_are(
     searched: str, pattern: str
 ) -> None:
-    assert title_pattern(searched) == pattern
+    assert like_pattern(searched) == pattern
 
 
 @pytest.mark.parametrize("searched", ["", "   "])
 def test_an_empty_search_restricts_nothing(searched: str) -> None:
-    assert title_pattern(searched) is None
+    assert like_pattern(searched) is None
 
 
 def test_the_accent_table_maps_each_letter_to_one_plain_letter() -> None:
     # `translate` de PostgreSQL et de Python : une lettre pour une lettre
-    assert len(TITLE_ACCENTED) == len(TITLE_PLAIN)
-    assert TITLE_PLAIN.isascii()
+    assert len(ACCENTED) == len(PLAIN)
+    assert PLAIN.isascii()
 
 
 def test_the_periods_are_rolling_windows() -> None:

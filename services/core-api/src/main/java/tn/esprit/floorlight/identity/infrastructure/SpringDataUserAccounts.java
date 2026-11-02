@@ -18,6 +18,7 @@ import tn.esprit.floorlight.identity.domain.UserAccount;
 import tn.esprit.floorlight.identity.domain.UserAccounts;
 import tn.esprit.floorlight.identity.domain.UserSearchCriteria;
 import tn.esprit.floorlight.identity.domain.UserSearchResult;
+import tn.esprit.floorlight.identity.domain.UserSort;
 
 /**
  * Implémentation du port {@link UserAccounts} par Spring Data JPA : les méthodes simples sont
@@ -28,11 +29,24 @@ public interface SpringDataUserAccounts
         extends JpaRepository<UserAccount, UUID>, JpaSpecificationExecutor<UserAccount>, UserAccounts {
 
     @Override
-    default UserSearchResult search(UserSearchCriteria criteria, int page, int size) {
-        Page<UserAccount> result = findAll(
-                UserSearchSpecification.matching(criteria),
-                PageRequest.of(page, size, Sort.by(Sort.Direction.DESC, "createdAt")));
+    default UserSearchResult search(UserSearchCriteria criteria, UserSort sort, int page, int size) {
+        Page<UserAccount> result =
+                findAll(UserSearchSpecification.matching(criteria), PageRequest.of(page, size, jpaSort(sort)));
         return new UserSearchResult(result.getContent(), result.getTotalElements());
+    }
+
+    /**
+     * Le tri demandé, puis l'identifiant : deux comptes ex aequo gardent le même ordre d'une page à
+     * l'autre. Un compte jamais connecté vient en dernier, dans les deux sens.
+     */
+    private static Sort jpaSort(UserSort sort) {
+        String property = switch (sort.field()) {
+            case DISPLAY_NAME -> "displayName";
+            case LAST_LOGIN -> "lastLoginAt";
+            case CREATED -> "createdAt";
+        };
+        Sort.Direction direction = sort.direction().isAscending() ? Sort.Direction.ASC : Sort.Direction.DESC;
+        return Sort.by(new Sort.Order(direction, property, Sort.NullHandling.NULLS_LAST), Sort.Order.asc("id"));
     }
 
     @Override

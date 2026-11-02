@@ -1,9 +1,6 @@
 import { ASSET_CLASS_LABELS, SECTOR_LABELS } from "@/features/markets/utils/labels";
 import type { AdminInstrumentResponse } from "@/shared/lib/api/generated/market-engine";
 import { formatDate, formatRate } from "@/shared/i18n/format";
-import { normalizeForSearch } from "@/shared/lib/search-text";
-
-import { type StatusFilter, matchesStatus } from "./status-filter";
 
 /** Nature d'une source de données (colonne `kind`). */
 export const SOURCE_KIND_LABELS: Record<string, string> = {
@@ -14,26 +11,6 @@ export const SOURCE_KIND_LABELS: Record<string, string> = {
   MACRO: "Statistiques officielles",
   EDITORIAL: "Contenu rédigé",
 };
-
-/**
- * Instruments affichés : ceux de l'état choisi dont le symbole, le nom ou le symbole chez le
- * fournisseur contient le texte cherché (sans accents ni majuscules).
- */
-export function filterManagedInstruments(
-  instruments: AdminInstrumentResponse[],
-  query: string,
-  status: StatusFilter,
-): AdminInstrumentResponse[] {
-  const needle = normalizeForSearch(query);
-  return instruments.filter(
-    (instrument) =>
-      matchesStatus(instrument.isActive, status) &&
-      (needle === "" ||
-        [instrument.symbol, instrument.name, instrument.historySymbol ?? ""].some((text) =>
-          normalizeForSearch(text).includes(needle),
-        )),
-  );
-}
 
 /** Caractéristiques de la classe d'actifs, en une ligne. */
 export function termsSummary(instrument: AdminInstrumentResponse): string {

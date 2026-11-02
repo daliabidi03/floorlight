@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
 import tn.esprit.floorlight.identity.domain.RefreshTokens;
+import tn.esprit.floorlight.identity.domain.SavedViews;
 import tn.esprit.floorlight.identity.domain.UserAccount;
 import tn.esprit.floorlight.identity.domain.UserAccounts;
 import tn.esprit.floorlight.identity.domain.UserPreferencesStore;
@@ -18,11 +19,17 @@ class IdentityPersonalData implements PersonalDataSection {
     private final UserAccounts accounts;
     private final UserPreferencesStore preferencesStore;
     private final RefreshTokens refreshTokens;
+    private final SavedViews savedViews;
 
-    IdentityPersonalData(UserAccounts accounts, UserPreferencesStore preferencesStore, RefreshTokens refreshTokens) {
+    IdentityPersonalData(
+            UserAccounts accounts,
+            UserPreferencesStore preferencesStore,
+            RefreshTokens refreshTokens,
+            SavedViews savedViews) {
         this.accounts = accounts;
         this.preferencesStore = preferencesStore;
         this.refreshTokens = refreshTokens;
+        this.savedViews = savedViews;
     }
 
     @Override
@@ -58,6 +65,14 @@ class IdentityPersonalData implements PersonalDataSection {
                         token.expiresAt().toString()))
                 .toList();
         account.put("sessions", sessions);
+        List<Map<String, String>> views = savedViews.findAllOf(userId).stream()
+                .map(view -> Map.of(
+                        "screen", view.screen().name(),
+                        "name", view.name(),
+                        "state", view.state(),
+                        "createdAt", view.createdAt().toString()))
+                .toList();
+        account.put("savedViews", views);
         return account;
     }
 }

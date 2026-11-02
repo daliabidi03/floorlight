@@ -60,23 +60,6 @@ NEWS_PERIOD_LENGTHS: Mapping[NewsPeriod, timedelta] = {
     NewsPeriod.MONTH: timedelta(days=30),
 }
 
-# Lettres accentuées des titres (français, anglais, langues européennes) et leur lettre simple :
-# la même table sert au texte cherché (ici) et aux titres (`translate` de PostgreSQL)
-TITLE_ACCENTED = "àâäáãåçéèêëíìîïñóòôöõúùûüýÿ"
-TITLE_PLAIN = "aaaaaaceeeeiiiinooooouuuuyy"
-_TITLE_FOLD = str.maketrans(TITLE_ACCENTED, TITLE_PLAIN)
-_LIKE_SPECIALS = str.maketrans({"\\": "\\\\", "%": "\\%", "_": "\\_"})
-
-
-def title_pattern(searched: str) -> str | None:
-    """Motif `LIKE` d'une recherche dans les titres : sans casse ni accents, les caractères
-    spéciaux de `LIKE` échappés (le texte saisi est cherché tel quel) ; rien si la saisie est
-    vide."""
-    folded = " ".join(searched.casefold().translate(_TITLE_FOLD).split())
-    if not folded:
-        return None
-    return f"%{folded.translate(_LIKE_SPECIALS)}%"
-
 
 class NewsZone(StrEnum):
     """Zones monétaires dont parlent des flux : celles des banques centrales suivies, et la

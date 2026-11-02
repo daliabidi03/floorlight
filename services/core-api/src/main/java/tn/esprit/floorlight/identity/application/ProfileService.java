@@ -14,6 +14,7 @@ import tn.esprit.floorlight.identity.domain.PasswordHasher;
 import tn.esprit.floorlight.identity.domain.PasswordPolicy;
 import tn.esprit.floorlight.identity.domain.Role;
 import tn.esprit.floorlight.identity.domain.RoleCatalog;
+import tn.esprit.floorlight.identity.domain.SavedViews;
 import tn.esprit.floorlight.identity.domain.UserAccount;
 import tn.esprit.floorlight.identity.domain.UserAccounts;
 import tn.esprit.floorlight.identity.domain.UserPreferences;
@@ -34,6 +35,7 @@ public class ProfileService {
 
     private final UserAccounts accounts;
     private final UserPreferencesStore preferencesStore;
+    private final SavedViews savedViews;
     private final RoleCatalog roleCatalog;
     private final PasswordHasher passwordHasher;
     private final SecondFactor secondFactor;
@@ -46,6 +48,7 @@ public class ProfileService {
     ProfileService(
             UserAccounts accounts,
             UserPreferencesStore preferencesStore,
+            SavedViews savedViews,
             RoleCatalog roleCatalog,
             PasswordHasher passwordHasher,
             SecondFactor secondFactor,
@@ -56,6 +59,7 @@ public class ProfileService {
             Clock clock) {
         this.accounts = accounts;
         this.preferencesStore = preferencesStore;
+        this.savedViews = savedViews;
         this.roleCatalog = roleCatalog;
         this.passwordHasher = passwordHasher;
         this.secondFactor = secondFactor;
@@ -151,6 +155,7 @@ public class ProfileService {
         sessions.revokeAll(user.id(), now);
         oneTimeTokens.cancelAll(user.id(), now);
         preferencesStore.deleteById(user.id());
+        savedViews.deleteAllOf(user.id());
         user.anonymize(now);
     }
 

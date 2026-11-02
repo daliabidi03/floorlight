@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.identity.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
@@ -8,7 +9,10 @@ import java.net.URI;
 import java.time.Clock;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.ContentDisposition;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -32,10 +36,15 @@ import tn.esprit.floorlight.identity.api.AdminUserContracts.UserPageResponse;
 import tn.esprit.floorlight.identity.application.AccountView;
 import tn.esprit.floorlight.identity.application.InvitationService;
 import tn.esprit.floorlight.identity.application.UserAdministrationService;
+import tn.esprit.floorlight.identity.application.UserAdministrationService.UserExport;
+import tn.esprit.floorlight.identity.application.UserFilters;
 import tn.esprit.floorlight.identity.application.UserPage;
 import tn.esprit.floorlight.identity.domain.AccountStatus;
 import tn.esprit.floorlight.identity.domain.AccountType;
 import tn.esprit.floorlight.identity.domain.Role;
+import tn.esprit.floorlight.identity.domain.UserSort;
+import tn.esprit.floorlight.shared.CsvDocument;
+import tn.esprit.floorlight.shared.SortDirection;
 
 /**
  * Administration des comptes et des rôles (ADM-01, SEC-02, CTX-01). Lecture : permission
@@ -48,6 +57,8 @@ import tn.esprit.floorlight.identity.domain.Role;
 public class AdminUserController {
 
     private static final String DEFAULT_PAGE_SIZE = "20";
+    /** Nombre de comptes qui passent les filtres : plus que de lignes si l'export est tronqué. */
+    static final String TOTAL_COUNT_HEADER = "X-Total-Count";
 
     private final UserAdministrationService administrationService;
     private final InvitationService invitationService;
@@ -70,14 +81,49 @@ public class AdminUserController {
             @RequestParam(required = false) AccountType accountType,
             @RequestParam(required = false) Role role,
             @RequestParam(required = false) AccountStatus status,
+            @Parameter(description = "Colonne du tri (les plus récents d'abord par défaut)")
+                    @RequestParam(defaultValue = "CREATED")
+                    UserSort.Field sort,
+            @RequestParam(defaultValue = "DESC") SortDirection direction,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = DEFAULT_PAGE_SIZE) int size) {
-        UserPage result = administrationService.search(query, accountType, role, status, page, size);
+        UserPage result = administrationService.search(
+                new UserFilters(query, accountType, role, status), new UserSort(sort, direction), page, size);
         return new UserPageResponse(
                 result.users().stream().map(this::response).toList(),
                 result.page(),
                 result.size(),
                 result.totalCount());
+    }
+
+    @GetMapping(value = "/users/export", produces = CsvDocument.MEDIA_TYPE)
+    @PreAuthorize("hasAuthority('user:read')")
+    @Operation(
+            operationId = "exportUsers",
+            summary = "Exporter en CSV les comptes qui passent les filtres (10 000 au plus), dans l'ordre du tri ;"
+                    + " l'export est inscrit au journal d'audit")
+    public ResponseEntity<String> exportUsers(
+            @AuthenticationPrincipal Jwt jwt,
+            @RequestParam(required = false) String query,
+            @RequestParam(required = false) AccountType accountType,
+            @RequestParam(required = false) Role role,
+            @RequestParam(required = false) AccountStatus status,
+            @RequestParam(defaultValue = "CREATED") UserSort.Field sort,
+            @RequestParam(defaultValue = "DESC") SortDirection direction) {
+        UserExport export = administrationService.export(
+                CurrentUser.actorOf(jwt),
+                new UserFilters(query, accountType, role, status),
+                new UserSort(sort, direction));
+        return ResponseEntity.ok()
+                .header(
+                        HttpHeaders.CONTENT_DISPOSITION,
+                        ContentDisposition.attachment()
+                                .filename("comptes-floorlight.csv")
+                                .build()
+                                .toString())
+                .header(TOTAL_COUNT_HEADER, String.valueOf(export.totalCount()))
+                .contentType(MediaType.parseMediaType(CsvDocument.MEDIA_TYPE))
+                .body(UsersCsv.of(export.users(), clock.instant()));
     }
 
     @GetMapping("/users/{userId}")

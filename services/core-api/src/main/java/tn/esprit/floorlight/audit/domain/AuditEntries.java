@@ -22,7 +22,8 @@ public interface AuditEntries {
     /** Parcourt toute la chaîne dans l'ordre des numéros, sans la charger entièrement en mémoire. */
     void forEachInChainOrder(Consumer<AuditEntry> visitor);
 
-    AuditPage search(AuditSearchCriteria criteria, int page, int size);
+    /** Une page de lignes filtrées, de la plus ancienne à la plus récente si {@code isOldestFirst}. */
+    AuditPage search(AuditSearchCriteria criteria, boolean isOldestFirst, int page, int size);
 
     List<AuditEntry> findByActor(UUID actorId);
 }

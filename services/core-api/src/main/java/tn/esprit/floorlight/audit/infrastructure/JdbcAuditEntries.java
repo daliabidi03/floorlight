@@ -19,6 +19,7 @@ import tn.esprit.floorlight.audit.domain.AuditEntries;
 import tn.esprit.floorlight.audit.domain.AuditEntry;
 import tn.esprit.floorlight.audit.domain.AuditPage;
 import tn.esprit.floorlight.audit.domain.AuditSearchCriteria;
+import tn.esprit.floorlight.audit.domain.AuditSearchCriteria.TextSearch;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -89,13 +90,37 @@ class JdbcAuditEntries implements AuditEntries {
                 .query((RowCallbackHandler) row -> visitor.accept(toEntry(row)));
     }
 
+    /** Les lignes qui répondent au texte cherché, de l'une des façons de {@link TextSearch}. */
+    private static String textCondition(TextSearch text, Map<String, Object> parameters) {
+        List<String> alternatives = new ArrayList<>();
+        alternatives.add("details::text ILIKE :textPattern ESCAPE '\\'");
+        alternatives.add("target_id ILIKE :textPattern ESCAPE '\\'");
+        alternatives.add("correlation_id = :textExact");
+        parameters.put("textPattern", "%" + escapeLikeWildcards(text.text()) + "%");
+        parameters.put("textExact", text.text());
+        if (!text.actions().isEmpty()) {
+            alternatives.add("action IN (:textActions)");
+            parameters.put("textActions", text.actions());
+        }
+        if (!text.actorIds().isEmpty()) {
+            alternatives.add("actor_id IN (:textActors)");
+            parameters.put("textActors", text.actorIds());
+        }
+        return "(" + String.join(" OR ", alternatives) + ")";
+    }
+
+    /** « % » et « _ » saisis sont cherchés tels quels, pas comme jokers. */
+    private static String escapeLikeWildcards(String text) {
+        return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
+    }
+
     @Override
-    public AuditPage search(AuditSearchCriteria criteria, int page, int size) {
+    public AuditPage search(AuditSearchCriteria criteria, boolean isOldestFirst, int page, int size) {
         List<String> conditions = new ArrayList<>();
         Map<String, Object> parameters = new HashMap<>();
-        if (criteria.action() != null) {
-            conditions.add("action = :action");
-            parameters.put("action", criteria.action());
+        if (!criteria.actions().isEmpty()) {
+            conditions.add("action IN (:actions)");
+            parameters.put("actions", criteria.actions());
         }
         if (criteria.actorId() != null) {
             conditions.add("actor_id = :actorId");
@@ -117,6 +142,9 @@ class JdbcAuditEntries implements AuditEntries {
             conditions.add("occurred_at < :to");
             parameters.put("to", utc(criteria.to()));
         }
+        if (criteria.text() != null) {
+            conditions.add(textCondition(criteria.text(), parameters));
+        }
         String where = conditions.isEmpty() ? "" : " WHERE " + String.join(" AND ", conditions);
         long total = jdbc.sql("SELECT count(*) FROM core.audit_logs" + where)
                 .params(parameters)
@@ -125,7 +153,8 @@ class JdbcAuditEntries implements AuditEntries {
         parameters.put("limit", size);
         parameters.put("offset", (long) page * size);
         List<AuditEntry> entries = jdbc.sql("SELECT " + COLUMNS + " FROM core.audit_logs" + where
-                        + " ORDER BY id DESC LIMIT :limit OFFSET :offset")
+                        + (isOldestFirst ? " ORDER BY id" : " ORDER BY id DESC")
+                        + " LIMIT :limit OFFSET :offset")
                 .params(parameters)
                 .query((row, rowNumber) -> toEntry(row))
                 .list();

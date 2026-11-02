@@ -12,8 +12,9 @@ from app.schemas.catalogue import CamelModel
 from app.services.data_source_admin_service import AdminDataSource, SourceChanges
 from app.services.instrument_admin_service import (
     AdminInstrument,
+    AdminInstrumentPage,
     InstrumentChanges,
-    InstrumentsView,
+    InstrumentChoices,
 )
 
 MAX_NAME_LENGTH = 80
@@ -86,10 +87,16 @@ class AssetClassMarketsResponse(CamelModel):
     markets: list[MarketChoiceResponse]
 
 
-class InstrumentsAdminResponse(CamelModel):
-    instruments: list[AdminInstrumentResponse] = Field(description="Archivés compris")
+class InstrumentChoicesResponse(CamelModel):
     markets: list[AssetClassMarketsResponse] = Field(description="Places de chaque classe")
     pair_currencies: list[str] = Field(description="Devises des paires que l'on peut créer")
+
+
+class AdminInstrumentPageResponse(CamelModel):
+    items: list[AdminInstrumentResponse] = Field(description="Archivés compris si demandés")
+    page: int = Field(description="Numéro de la page, à partir de 0")
+    size: int
+    total_count: int = Field(description="Instruments qui passent les filtres, toutes pages")
 
 
 class InstrumentCreate(CamelModel):
@@ -213,9 +220,8 @@ def to_admin_instrument_response(item: AdminInstrument) -> AdminInstrumentRespon
     )
 
 
-def to_instruments_admin_response(view: InstrumentsView) -> InstrumentsAdminResponse:
-    return InstrumentsAdminResponse(
-        instruments=[to_admin_instrument_response(item) for item in view.instruments],
+def to_instrument_choices_response(choices: InstrumentChoices) -> InstrumentChoicesResponse:
+    return InstrumentChoicesResponse(
         markets=[
             AssetClassMarketsResponse(
                 asset_class=asset_class,
@@ -224,9 +230,18 @@ def to_instruments_admin_response(view: InstrumentsView) -> InstrumentsAdminResp
                     for item in markets
                 ],
             )
-            for asset_class, markets in view.markets.items()
+            for asset_class, markets in choices.markets.items()
         ],
-        pair_currencies=list(view.pair_currencies),
+        pair_currencies=list(choices.pair_currencies),
+    )
+
+
+def to_admin_instrument_page(page: AdminInstrumentPage) -> AdminInstrumentPageResponse:
+    return AdminInstrumentPageResponse(
+        items=[to_admin_instrument_response(item) for item in page.items],
+        page=page.page,
+        size=page.size,
+        total_count=page.total_count,
     )
 
 

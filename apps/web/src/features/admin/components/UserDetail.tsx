@@ -2,28 +2,32 @@ import { KeyRound, LockOpen, Mail, Power, PowerOff } from "lucide-react";
 import { useState } from "react";
 
 import { ProblemNotice } from "@/features/auth/components/ProblemNotice";
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { ROLE_LABELS, type RoleCode } from "@/features/auth/utils/roles";
 import type { AccountResponse } from "@/shared/lib/api/generated/core-api";
-import { toProblem } from "@/shared/lib/api/problem";
 import { formatDateTime } from "@/shared/i18n/format";
+import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Button } from "@/shared/ui/Button";
-import { Modal } from "@/shared/ui/Modal";
+import { Tabs } from "@/shared/ui/Tabs";
 import { useToastStore } from "@/shared/ui/toast-store";
 
 import { useUserActions } from "../hooks/useUserActions";
-import { ACCOUNT_TYPE_LABELS, STATUS_LABELS } from "./accountLabels";
 import { RoleCheckboxes } from "./RoleCheckboxes";
+import { UserAuditHistory } from "./UserAuditHistory";
 
 function isRoleCode(role: string): role is RoleCode {
   return role in ROLE_LABELS;
 }
 
 /**
- * Gestion d'un compte (ADM-01) : rôles, activation, déverrouillage, réinitialisation de la 2FA,
- * nouvel envoi de l'invitation. Le serveur applique les règles (rôles réservés, pas d'auto-blocage).
+ * Le détail d'un compte, par onglets (ADM-01, ADR-022 D11) : identité, statut et sécurité ; rôles ;
+ * journal des actions d'administration sur ce compte.
  */
-export function UserManageModal({ user }: { user: AccountResponse }) {
+export function UserDetail({ user }: { user: AccountResponse }) {
+  const { hasPermission } = useCurrentUser();
+  const canManage = hasPermission("user:manage");
+  const canReadAudit = hasPermission("audit:read");
   const timezone = usePreferencesStore((state) => state.timezone);
   const notify = useToastStore((state) => state.notify);
   const actions = useUserActions();
@@ -42,48 +46,29 @@ export function UserManageModal({ user }: { user: AccountResponse }) {
     actions.resendInvitation,
   ].find((mutation) => mutation.isError);
 
-  return (
-    <Modal
-      title={`Gérer le compte de ${user.displayName}`}
-      description={`${ACCOUNT_TYPE_LABELS[user.accountType] ?? user.accountType} · ${STATUS_LABELS[user.status] ?? user.status}`}
-      trigger={
-        <Button variant="secondary" size="sm" aria-label={`Gérer le compte de ${user.displayName}`}>
-          Gérer
-        </Button>
-      }
-    >
-      <div className="flex flex-col gap-5">
-        <dl className="grid grid-cols-2 gap-2 text-sm">
-          <dt className="text-text-muted">E-mail</dt>
-          <dd className="break-all">{user.email}</dd>
-          <dt className="text-text-muted">Dernière connexion</dt>
-          <dd className="font-numeric">
-            {user.lastLoginAt === null ? "jamais" : formatDateTime(user.lastLoginAt, timezone)}
-          </dd>
-          <dt className="text-text-muted">Double authentification</dt>
-          <dd>{user.isTotpEnabled ? "active" : "inactive"}</dd>
-        </dl>
-
-        <div className="flex flex-col gap-3">
-          <RoleCheckboxes
-            legend="Rôles"
-            selected={roles}
-            onChange={setRoles}
-            isClient={user.accountType === "CLIENT"}
-          />
-          <Button
-            variant="secondary"
-            size="sm"
-            className="self-start"
-            disabled={roles.length === 0 || actions.changeRoles.isPending}
-            onClick={() => {
-              actions.changeRoles.mutate({ ...target, data: { roles } }, done("Rôles enregistrés"));
-            }}
-          >
-            Enregistrer les rôles
-          </Button>
-        </div>
-
+  const account = (
+    <div className="flex flex-col gap-5">
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+        <dt className="text-text-muted">E-mail</dt>
+        <dd className="break-all">{user.email ?? "effacé"}</dd>
+        <dt className="text-text-muted">Rôles</dt>
+        <dd>{user.roles.map((role) => ROLE_LABELS[role] ?? role).join(", ") || "aucun"}</dd>
+        <dt className="text-text-muted">Créé le</dt>
+        <dd className="font-numeric">{formatDateTime(user.createdAt, timezone)}</dd>
+        <dt className="text-text-muted">Dernière connexion</dt>
+        <dd className="font-numeric">
+          {user.lastLoginAt === null ? "jamais" : formatDateTime(user.lastLoginAt, timezone)}
+        </dd>
+        <dt className="text-text-muted">Double authentification</dt>
+        <dd>{user.isTotpEnabled ? "active" : "inactive"}</dd>
+        <dt className="text-text-muted">Verrouillage</dt>
+        <dd>
+          {user.isLocked && user.lockedUntil !== null
+            ? `verrouillé jusqu'au ${formatDateTime(user.lockedUntil, timezone)}`
+            : `non (${String(user.failedLoginCount)} échec(s) récent(s))`}
+        </dd>
+      </dl>
+      {canManage && (
         <div className="flex flex-wrap gap-2">
           {user.status === "ACTIVE" && (
             <Button
@@ -152,8 +137,51 @@ export function UserManageModal({ user }: { user: AccountResponse }) {
             </Button>
           )}
         </div>
-        {failure !== undefined && <ProblemNotice problem={toProblem(failure.error)} />}
-      </div>
-    </Modal>
+      )}
+    </div>
+  );
+
+  const roleEditor = (
+    <div className="flex flex-col gap-3">
+      <RoleCheckboxes
+        legend="Rôles du compte"
+        selected={roles}
+        onChange={setRoles}
+        isClient={user.accountType === "CLIENT"}
+      />
+      <Button
+        variant="secondary"
+        size="sm"
+        className="self-start"
+        disabled={roles.length === 0 || actions.changeRoles.isPending}
+        onClick={() => {
+          actions.changeRoles.mutate({ ...target, data: { roles } }, done("Rôles enregistrés"));
+        }}
+      >
+        Enregistrer les rôles
+      </Button>
+    </div>
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Tabs
+        label={`Compte de ${user.displayName}`}
+        items={[
+          { value: "compte", label: "Compte", content: account },
+          ...(canManage ? [{ value: "roles", label: "Rôles", content: roleEditor }] : []),
+          ...(canReadAudit
+            ? [
+                {
+                  value: "journal",
+                  label: "Journal",
+                  content: <UserAuditHistory userId={user.id} />,
+                },
+              ]
+            : []),
+        ]}
+      />
+      {failure !== undefined && <ProblemNotice problem={toProblem(failure.error)} />}
+    </div>
   );
 }

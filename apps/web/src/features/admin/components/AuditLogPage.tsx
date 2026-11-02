@@ -1,19 +1,160 @@
+import { Search } from "lucide-react";
+import { useState } from "react";
+
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+import { ROLE_LABELS } from "@/features/auth/utils/roles";
+import {
+  type AuditLogEntryResponse,
+  SearchAuditLogsActionItem,
+} from "@/shared/lib/api/generated/core-api";
+import { formatDate, formatDateTime } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
+import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import { parseTableView, useTableState } from "@/shared/lib/table-state";
+import { AdminTable, type AdminTableColumn } from "@/shared/ui/AdminTable";
+import { Button } from "@/shared/ui/Button";
+import { ColumnPicker } from "@/shared/ui/ColumnPicker";
+import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { FilterChip } from "@/shared/ui/FilterChip";
+import { FilterPanel } from "@/shared/ui/FilterPanel";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pagination } from "@/shared/ui/Pagination";
+import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { TextField } from "@/shared/ui/TextField";
 
-import { useAuditLog } from "../hooks/useAuditLog";
-import { AuditFiltersBar } from "./AuditFiltersBar";
+import {
+  AUDIT_DATE_SORT_KEY,
+  AUDIT_FILTERS_SCHEMA,
+  type AuditFilters,
+  DEFAULT_AUDIT_VIEW,
+  NO_AUDIT_FILTERS,
+  useAuditLog,
+} from "../hooks/useAuditLog";
+import { AuditEntryPanel } from "./AuditEntryPanel";
 import { AuditIntegrityCard } from "./AuditIntegrityCard";
-import { AuditLogTable } from "./AuditLogTable";
+import { ExportCsvButton } from "./ExportCsvButton";
+import { SavedViewsMenu } from "./SavedViewsMenu";
 
-/** Journal d'audit (SEC-07, EXT-07) : opérations importantes, chaînées par HMAC, vérifiables. */
+const HASH_PREVIEW_LENGTH = 12;
+
+function actorOf(entry: AuditLogEntryResponse): string {
+  if (entry.actorId === null) {
+    return "Visiteur anonyme";
+  }
+  const roles = entry.actorRoles.map((role) => ROLE_LABELS[role] ?? role).join(", ");
+  const name = entry.actorDisplayName ?? "Compte inconnu";
+  return roles === "" ? name : `${name} (${roles})`;
+}
+
+function targetOf(entry: AuditLogEntryResponse): string {
+  if (entry.targetType === null) {
+    return "—";
+  }
+  return entry.targetDisplayName ?? `${entry.targetType} ${entry.targetId ?? ""}`.trim();
+}
+
+function actionOf(value: string): SearchAuditLogsActionItem | "" {
+  return Object.values(SearchAuditLogsActionItem).find((action) => action === value) ?? "";
+}
+
+/**
+ * Journal d'audit (SEC-07, EXT-07 ; refonte 2 ADR-022 D11) : recherche globale, filtres avancés
+ * repliables et en pastilles, vues enregistrées, colonnes choisies, tri par date et pagination par
+ * le serveur, export CSV, détail d'une ligne dans un panneau latéral ; vérification de la chaîne.
+ */
 export function AuditLogPage() {
   const { hasPermission } = useCurrentUser();
-  const audit = useAuditLog();
+  const timezone = usePreferencesStore((state) => state.timezone);
+  const table = useTableState<AuditFilters>(DEFAULT_AUDIT_VIEW);
+  const audit = useAuditLog(table.filters, table.sort, table.page);
+  const [openedEntry, setOpenedEntry] = useState<AuditLogEntryResponse | null>(null);
+  const filters = table.filters;
+  const actionLabels = new Map(audit.actions.map((action) => [action.code, action.label]));
+
+  const chips: { key: string; label: string; without: AuditFilters }[] = [
+    ...(filters.query.trim() === ""
+      ? []
+      : [
+          {
+            key: "query",
+            label: `« ${filters.query.trim()} »`,
+            without: { ...filters, query: "" },
+          },
+        ]),
+    ...(filters.action === ""
+      ? []
+      : [
+          {
+            key: "action",
+            label: actionLabels.get(filters.action) ?? filters.action,
+            without: { ...filters, action: "" as const },
+          },
+        ]),
+    ...(filters.from === ""
+      ? []
+      : [
+          {
+            key: "from",
+            label: `Depuis le ${formatDate(filters.from)}`,
+            without: { ...filters, from: "" },
+          },
+        ]),
+    ...(filters.to === ""
+      ? []
+      : [
+          {
+            key: "to",
+            label: `Jusqu'au ${formatDate(filters.to)}`,
+            without: { ...filters, to: "" },
+          },
+        ]),
+    ...(filters.targetId.trim() === ""
+      ? []
+      : [
+          {
+            key: "targetId",
+            label: `Cible ${filters.targetId.trim()}`,
+            without: { ...filters, targetId: "" },
+          },
+        ]),
+  ];
+
+  const columns: AdminTableColumn<AuditLogEntryResponse>[] = [
+    { key: "id", header: "N°", isNumeric: true, isRequired: true, render: (entry) => entry.id },
+    {
+      key: "occurredAt",
+      header: "Date",
+      isNumeric: true,
+      sortKey: AUDIT_DATE_SORT_KEY,
+      firstDirection: "DESC",
+      render: (entry) => formatDateTime(entry.occurredAt, timezone),
+    },
+    { key: "action", header: "Action", render: (entry) => entry.actionLabel },
+    { key: "actor", header: "Acteur", render: actorOf },
+    { key: "target", header: "Cible", render: targetOf },
+    {
+      key: "details",
+      header: "Détails",
+      render: (entry) => (
+        <span className="text-text-muted">
+          {Object.entries(entry.details)
+            .map(([name, value]) => `${name} : ${value}`)
+            .join(" · ") || "—"}
+        </span>
+      ),
+    },
+    {
+      key: "hash",
+      header: "Empreinte",
+      isNumeric: true,
+      render: (entry) => (
+        <span title={entry.hash}>{entry.hash.slice(0, HASH_PREVIEW_LENGTH)}…</span>
+      ),
+    },
+  ];
+
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -30,7 +171,103 @@ export function AuditLogPage() {
         verification={audit.verification}
         canVerify={hasPermission("audit:verify")}
       />
-      <AuditFiltersBar actions={audit.actions} onApply={audit.setFilters} />
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
+        <TextField
+          label="Rechercher dans le journal"
+          type="search"
+          value={filters.query}
+          maxLength={100}
+          onChange={(event) => {
+            table.setFilters({ ...filters, query: event.target.value });
+          }}
+          hint="Action, pseudonyme de l'acteur, détail, cible ou identifiant de corrélation."
+          className="lg:w-96"
+        />
+        <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
+          <SavedViewsMenu
+            screen="ADMIN_AUDIT"
+            current={{ ...table.view }}
+            onApply={(state) => {
+              const view = parseTableView(state, AUDIT_FILTERS_SCHEMA);
+              if (view !== null) {
+                table.apply(view);
+              }
+              return view !== null;
+            }}
+          />
+          <ColumnPicker
+            columns={columns}
+            visibleColumns={table.columns}
+            onChange={table.setColumns}
+          />
+          <ExportCsvButton
+            url={audit.exportUrl}
+            fileName="journal-d-audit-floorlight.csv"
+            itemLabels={{ one: "ligne", other: "lignes" }}
+          />
+        </div>
+      </div>
+      <FilterPanel activeCount={chips.filter((chip) => chip.key !== "query").length}>
+        <SelectField
+          label="Action"
+          value={filters.action}
+          onChange={(event) => {
+            table.setFilters({ ...filters, action: actionOf(event.target.value) });
+          }}
+          options={[
+            { value: "", label: "Toutes les actions" },
+            ...audit.actions.map((action) => ({ value: action.code, label: action.label })),
+          ]}
+        />
+        <TextField
+          label="Du (UTC)"
+          type="date"
+          value={filters.from}
+          onChange={(event) => {
+            table.setFilters({ ...filters, from: event.target.value });
+          }}
+        />
+        <TextField
+          label="Au (UTC, inclus)"
+          type="date"
+          value={filters.to}
+          onChange={(event) => {
+            table.setFilters({ ...filters, to: event.target.value });
+          }}
+        />
+        <TextField
+          label="Identifiant de la cible"
+          value={filters.targetId}
+          maxLength={100}
+          onChange={(event) => {
+            table.setFilters({ ...filters, targetId: event.target.value });
+          }}
+        />
+      </FilterPanel>
+      {chips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <ul aria-label="Filtres actifs" className="flex flex-wrap items-center gap-2">
+            {chips.map((chip) => (
+              <FilterChip
+                key={chip.key}
+                label={chip.label}
+                onRemove={() => {
+                  table.setFilters(chip.without);
+                }}
+              />
+            ))}
+          </ul>
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => {
+              table.setFilters(NO_AUDIT_FILTERS);
+            }}
+          >
+            Tout effacer
+          </Button>
+        </div>
+      )}
       {audit.isLoading && (
         <div aria-busy="true">
           <Skeleton className="h-64 w-full" />
@@ -45,16 +282,39 @@ export function AuditLogPage() {
       )}
       {!audit.isLoading && audit.error === null && (
         <>
-          <AuditLogTable entries={audit.entries} />
+          <AdminTable
+            caption="Journal d'audit"
+            columns={columns}
+            visibleColumns={table.columns}
+            rows={audit.entries}
+            getRowId={(entry) => String(entry.id)}
+            sort={table.sort}
+            onSortChange={table.setSort}
+            onOpenRow={setOpenedEntry}
+            isRefreshing={audit.isRefreshing}
+            emptyState={
+              <EmptyState
+                title="Aucune ligne"
+                description="Aucune opération ne correspond à ces filtres : élargissez la période ou retirez un filtre."
+                icon={<Search size={20} aria-hidden="true" />}
+              />
+            }
+          />
           <Pagination
-            page={audit.page}
+            page={table.page}
             pageCount={audit.pageCount}
             totalCount={audit.totalCount}
             itemLabel="lignes"
-            onPageChange={audit.setPage}
+            onPageChange={table.setPage}
           />
         </>
       )}
+      <AuditEntryPanel
+        entry={openedEntry}
+        onClose={() => {
+          setOpenedEntry(null);
+        }}
+      />
     </div>
   );
 }
