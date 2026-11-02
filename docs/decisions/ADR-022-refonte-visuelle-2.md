@@ -174,6 +174,28 @@ docs/02 §10 interdisait l'effet verre partout ; l'utilisateur l'autorise sur le
 - **Liens** : chaque lien de l'en-tête, de l'accueil et du pied de page mène à sa page ; un écran réservé renvoie à la connexion, qui garde l'adresse demandée et y ramène après la connexion. Un parcours réel (`e2e/public-links.spec.ts`) suit tous les liens internes des pages publiques, sans session puis avec une session.
 - **Accueil** : le calendrier économique y est court (les 4 prochaines publications et « Tout le calendrier ») pour rester à la hauteur de la carte de l'inflation ; ses publications passent à la ligne selon la largeur de la carte (requête de conteneur), plus selon celle de l'écran.
 
+## D14 — Filtres en fenêtre, formulaire de backtest compact (B3)
+
+- **Fenêtre « Filtres »** (`FiltersDialog`) sur l'écran Marchés, le fil d'actualités et les tableaux « Données de marché et actualités » :
+  - Options : (a) tous les filtres dans la barre (D10) ; (b) des filtres avancés repliables sous la barre (`FilterPanel`, D11) ; (c) une fenêtre ouverte par un bouton.
+  - **Choix : (c).** La barre de D10 prenait trois lignes avant la liste sur un écran large, six sur un téléphone ; (b) pousse la liste vers le bas à l'ouverture. La barre garde la recherche et le choix le plus fréquent (classes d'actifs, période, état) ; le reste est à un clic.
+  - Le bouton dit combien de filtres sont choisis (« Filtres (2) ») ; chaque option garde son nombre de résultats (D10) ; la liste se met à jour derrière à chaque choix ; le bouton du bas dit combien de résultats on va voir (« Voir 12 instruments », « Aucun résultat : fermer »).
+  - Les filtres actifs restent en pastilles au-dessus de la liste (`ActiveFilterChips`, partagé par Marchés, actualités, comptes, journal et données de marché).
+  - Comptes et journal d'audit gardent les filtres repliables de D11 : hors du périmètre de B3.
+- **Instruments du fil d'actualités : choix multiple** avec saisie semi-automatique (`MultiCombobox`, motif « combobox » de WAI-ARIA : flèches, Entrée, Échap, Retour arrière). Le paramètre `symbol` de `GET /api/v1/market/news`, déjà répétable, reçoit tous les symboles choisis : aucune route de plus.
+- **Données de marché et actualités** (ADM-02) : la recherche, l'état et « Filtres » sur une barre, les outils du tableau à droite.
+  - Instruments : classe d'actifs et place dans la fenêtre, toujours filtrées par le serveur (D11).
+  - Flux : langue, sujet (fil général, instruments précis, ou une zone) et « Dernière lecture : en erreur » ; la recherche trouve aussi une zone ou une langue écrite en clair (« tunisie », « anglais ») ; « 12 flux affichés sur 74 ».
+  - Sources : nature en pilules avec leur nombre ; la licence a une largeur minimale, pour ne plus tenir sur quatre lignes.
+  - Les actions d'une ligne tiennent sur une ligne.
+- **Formulaire de backtest** :
+  - quatre sections numérotées et repliables (`CollapsibleSection`) : stratégies, instrument et période, capital et frais, protections. Repliée, chacune résume son contenu (« 4 sur 6 : Achat-conservation, … ») ;
+  - deux colonnes sur un grand écran ;
+  - une erreur rouvre la section qui la contient ;
+  - trois préréglages qui remplissent tout le formulaire : « Les classiques » (5 ans), « Suivre la tendance » (2 ans), « Jouer les retournements » (1 an, stop-loss 5 % et take-profit 10 %) ;
+  - la barre « Lancer le backtest » reste visible en bas de l'écran, avec le résumé de ce qui sera lancé.
+- **Protections communes** d'un backtest : ADR-021 D11.
+
 ## Conséquences
 
 - Nouvelles routes publiques de market-engine : `/public/overview/summary`, `/public/overview/movers`, `/public/overview/series/{symbol}`, `/public/overview/strategies`, `/public/figures`, `/public/instruments/search`, `/public/news`, `/public/world-inflation`, `/public/economic-calendar`, `/public/macro-indicators` ; listées dans `test_route_protection.py`, ouvertes au gateway par `/api/v1/market/public/**`, limitées en débit par adresse IP comme toute requête sans jeton.

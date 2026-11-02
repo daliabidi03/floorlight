@@ -51,10 +51,25 @@ test.describe("marchés sur la plateforme démarrée", () => {
     for (const [index, name] of classNames.entries()) {
       await expect(classes.getByRole("radio").nth(index)).toHaveAccessibleName(name);
     }
+    // Les autres filtres sont dans la fenêtre « Filtres » (B3, ADR-022 D14)
+    // L'écran a deux boutons « Filtres » : celui des instruments et celui des actualités
+    const filtersButton = page
+      .getByRole("group", { name: "Filtres des instruments" })
+      .getByRole("button", { name: /^Filtres/ });
+    const filtersDialog = page.getByRole("dialog", { name: "Filtrer les instruments" });
+    await filtersButton.click();
     await expect(
-      page.getByLabel("Place de cotation", { exact: true }).locator("option"),
+      filtersDialog.getByLabel("Place de cotation", { exact: true }).locator("option"),
     ).toHaveCount(31);
-    await expect(page.getByLabel("Secteur", { exact: true }).locator("option")).toHaveCount(12);
+    await expect(
+      filtersDialog.getByLabel("Secteur", { exact: true }).locator("option"),
+    ).toHaveCount(12);
+    await expect(
+      filtersDialog.getByRole("button", { name: /^Voir 1\s082 instruments$/ }),
+    ).toBeVisible();
+    const axeDialog = await analyzeAccessibility(page);
+    expect(axeDialog.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    await page.keyboard.press("Escape");
     const table = page.getByRole("table", { name: "Instruments" });
     await expect(table.getByRole("link", { name: /Coca-Cola/ })).toBeVisible();
     await expect(table.getByText("Euronext Paris").first()).toBeVisible();
@@ -89,11 +104,12 @@ test.describe("marchés sur la plateforme démarrée", () => {
 
     // Instruments négociables maintenant, puis en hausse depuis la veille : chaque option dit
     // combien elle en donne, la liste en montre autant ; les pastilles se retirent une à une
-    const openNow = page.getByRole("button", { name: /^Ouvert maintenant, / });
+    await filtersButton.click();
+    const openNow = filtersDialog.getByRole("button", { name: /^Ouvert maintenant, / });
     const openCount = await countIn(openNow);
     await openNow.click();
     await expect(page.getByText(instrumentsText(openCount))).toBeVisible();
-    const rising = page.getByRole("radio", { name: /^En hausse, / });
+    const rising = filtersDialog.getByRole("radio", { name: /^En hausse, / });
     // Les prix bougent sur la plateforme démarrée : des instruments montent depuis la veille
     expect(await countIn(rising)).toBeGreaterThan(0);
     await rising.click();
@@ -104,6 +120,8 @@ test.describe("marchés sur la plateforme démarrée", () => {
       const risingNow = await countIn(rising);
       await expect(page.getByText(instrumentsText(risingNow))).toBeVisible({ timeout: 1_000 });
     }).toPass({ timeout: 10_000 });
+    await filtersDialog.getByRole("button", { name: /^Voir / }).click();
+    await expect(page.getByRole("button", { name: "Filtres (2)" })).toBeVisible();
     const chips = page.getByRole("list", { name: "Filtres actifs" });
     await chips.getByRole("button", { name: "Retirer le filtre : En hausse" }).click();
     await expect(page.getByText(instrumentsText(openCount))).toBeVisible();
@@ -175,7 +193,13 @@ test.describe("marchés sur la plateforme démarrée", () => {
     // Depuis la planète (EXT-11), « ?place= » ne garde que les instruments d'une place : ici
     // Londres, une des 9 places ajoutées avec le catalogue élargi
     await page.goto("/markets?place=LSE");
-    await expect(page.getByLabel("Place de cotation", { exact: true })).toHaveValue("LSE");
+    await page.getByRole("button", { name: "Filtres (1)" }).click();
+    await expect(
+      page
+        .getByRole("dialog", { name: "Filtrer les instruments" })
+        .getByLabel("Place de cotation", { exact: true }),
+    ).toHaveValue("LSE");
+    await page.keyboard.press("Escape");
     await expect(
       page.getByRole("table", { name: "Instruments" }).getByText("London Stock Exchange").first(),
     ).toBeVisible();
@@ -458,13 +482,35 @@ test.describe("marchés sur la plateforme démarrée", () => {
     }
     await card.screenshot({ path: testInfo.outputPath("actualites.png") });
 
-    // Filtres : 12 éditeurs au moins, en français et en anglais (ADR-011)
+    // Filtres : 12 éditeurs au moins, en français et en anglais (ADR-011), dans la fenêtre
+    // « Filtres » (B3, ADR-022 D14), avec un choix multiple d'instruments
     const filters = card.getByRole("group", { name: "Filtrer les actualités" });
-    const sources = filters.getByRole("combobox", { name: "Source" }).locator("option");
+    await filters.getByRole("button", { name: /^Filtres/ }).click();
+    const newsDialog = page.getByRole("dialog", { name: "Filtrer les actualités" });
+    const sources = newsDialog.getByRole("combobox", { name: "Source" }).locator("option");
     await expect(sources.filter({ hasText: "BBC News" })).toHaveCount(1);
     // « Toutes les sources » et au moins 11 éditeurs (un autre parcours archive un flux un moment)
     expect(await sources.count()).toBeGreaterThanOrEqual(12);
-    await filters.getByRole("combobox", { name: "Langue" }).selectOption("fr");
+    // La fenêtre ouverte, le fil derrière est caché aux lecteurs d'écran : le bouton du bas dit
+    // combien de titres on va voir, le fil se lit une fois la fenêtre fermée
+    const seeTitles = newsDialog.getByRole("button", { name: /^(Voir|Aucun résultat)/ });
+    await newsDialog.getByRole("combobox", { name: "Langue" }).selectOption("fr");
+    await expect(seeTitles).toHaveText(/^(Voir \d+ titres?|Aucun résultat : fermer)$/);
+    await newsDialog.getByRole("combobox", { name: "Classe d'actifs" }).selectOption("COMMODITY");
+    // Deux instruments choisis par quelques lettres : deux pastilles, retirables
+    const instruments = newsDialog.getByRole("combobox", { name: "Instruments" });
+    await instruments.fill("petrole");
+    await page.keyboard.press("Enter");
+    await instruments.fill("or");
+    await page.keyboard.press("ArrowDown");
+    await page.keyboard.press("Enter");
+    await expect(
+      newsDialog.getByRole("list", { name: "Instruments : choisis" }).getByRole("listitem"),
+    ).toHaveCount(2);
+    const axeNews = await analyzeAccessibility(page);
+    expect(axeNews.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    await seeTitles.click();
+    await expect(newsDialog).toBeHidden();
     const frenchOrNone = list
       .getByRole("link")
       .first()
@@ -474,8 +520,12 @@ test.describe("marchés sur la plateforme démarrée", () => {
       await expect(list.getByRole("link").first()).toHaveAttribute("lang", "fr");
       await expect(list.getByRole("listitem").first()).toContainText("en français");
     }
-    await filters.getByRole("combobox", { name: "Classe d'actifs" }).selectOption("COMMODITY");
-    await expect(frenchOrNone).toBeVisible();
+    await expect(filters.getByRole("button", { name: "Filtres (3)" })).toBeVisible();
+    await filters.getByRole("button", { name: "Tout effacer" }).click();
+    await expect(filters.getByRole("button", { name: "Filtres" })).toBeVisible();
+    await filters.getByRole("button", { name: "Filtres" }).click();
+    await newsDialog.getByRole("combobox", { name: "Langue" }).selectOption("fr");
+    await page.keyboard.press("Escape");
     // Recherche dans les titres, sur les 30 derniers jours : des titres, ou l'état vide expliqué
     await filters.getByLabel("Chercher dans les titres").fill("prix");
     await filters.getByRole("radio", { name: "30 derniers jours" }).click();

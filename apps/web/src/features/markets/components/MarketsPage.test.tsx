@@ -84,8 +84,10 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     const { router } = await renderAppAt("/markets?place=EURONEXT_PARIS");
     const user = userEvent.setup();
 
-    const place = await screen.findByLabelText("Place de cotation");
-    expect(place).toHaveValue("EURONEXT_PARIS");
+    // La place vient de l'adresse : le bouton dit qu'un filtre est choisi, la fenêtre le montre
+    await user.click(await screen.findByRole("button", { name: "Filtres (1)" }));
+    expect(screen.getByLabelText("Place de cotation")).toHaveValue("EURONEXT_PARIS");
+    await user.keyboard("{Escape}");
     const table = await instrumentTable();
     expect(await within(table).findByText("Airbus")).toBeInTheDocument();
     expect(within(table).queryByText("Coca-Cola")).not.toBeInTheDocument();
@@ -160,11 +162,17 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     const user = userEvent.setup();
     const bar = await screen.findByRole("group", { name: "Filtres des instruments" });
 
-    const moves = within(bar).getByRole("radiogroup", {
+    // Les filtres avancés sont dans une fenêtre, qui dit combien d'instruments on va voir
+    await user.click(within(bar).getByRole("button", { name: "Filtres" }));
+    const dialog = screen.getByRole("dialog", { name: "Filtrer les instruments" });
+    const moves = within(dialog).getByRole("radiogroup", {
       name: "Variation depuis la clôture de la veille",
     });
     await user.click(await within(moves).findByRole("radio", { name: "En hausse, 1 résultat" }));
-    await user.click(within(bar).getByRole("button", { name: /^Ouvert maintenant/ }));
+    await user.click(within(dialog).getByRole("button", { name: /^Ouvert maintenant/ }));
+    await user.click(await within(dialog).findByRole("button", { name: "Voir 1 instrument" }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(within(bar).getByRole("button", { name: "Filtres (2)" })).toBeInTheDocument();
 
     const table = await instrumentTable();
     expect(await screen.findByText("1 instrument")).toBeInTheDocument();
@@ -178,6 +186,22 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     await user.click(within(bar).getByRole("button", { name: "Tout effacer" }));
     expect(await screen.findByText("3 instruments")).toBeInTheDocument();
     expect(router.state.location.search).toBe("");
+  });
+
+  it("« Effacer ces filtres » retire ceux de la fenêtre, garde la recherche et la classe", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
+    const { router } = await renderAppAt("/markets?classe=EQUITY&q=air&devise=EUR&ouvert=1");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Filtres (2)" }));
+    const dialog = screen.getByRole("dialog", { name: "Filtrer les instruments" });
+    await user.click(within(dialog).getByRole("button", { name: "Effacer ces filtres" }));
+
+    expect(within(dialog).getByRole("button", { name: "Effacer ces filtres" })).toBeDisabled();
+    expect(new URLSearchParams(router.state.location.search).get("devise")).toBeNull();
+    expect(new URLSearchParams(router.state.location.search).get("ouvert")).toBeNull();
+    expect(new URLSearchParams(router.state.location.search).get("classe")).toBe("EQUITY");
+    expect(new URLSearchParams(router.state.location.search).get("q")).toBe("air");
   });
 
   it("lit les filtres de l'adresse partagée, sens du jour compris", async () => {
@@ -196,8 +220,11 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
     await renderAppAt("/markets?secteur=INDUSTRIALS&devise=USD");
 
-    expect(await screen.findByLabelText("Secteur")).toHaveValue("INDUSTRIALS");
-    expect(screen.getByLabelText("Devise")).toHaveValue("USD");
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "Filtres (2)" }));
+    expect(screen.getByLabelText("Secteur")).toHaveValue("INDUSTRIALS");
+    expect(screen.getByLabelText("Devise de cotation")).toHaveValue("USD");
+    await user.keyboard("{Escape}");
     // Airbus est industriel mais coté en euros : aucun instrument ne passe les deux filtres
     expect(await screen.findByText("Aucun instrument ne correspond")).toBeInTheDocument();
   });

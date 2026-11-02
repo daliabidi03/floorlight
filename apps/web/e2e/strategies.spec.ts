@@ -49,6 +49,19 @@ test.describe("stratégies sur la plateforme démarrée", () => {
     await expect(
       page.getByRole("list", { name: "Stratégies choisies" }).getByRole("listitem"),
     ).toHaveCount(4);
+    // Un préréglage remplit stratégies, période et protections ; « Les classiques » revient au départ
+    await page.getByRole("button", { name: /^Jouer les retournements/ }).click();
+    await expect(page.getByLabel("Stop-loss (%)", { exact: true })).toHaveValue("5");
+    await expect(
+      page.getByRole("list", { name: "Stratégies choisies" }).getByRole("listitem"),
+    ).toHaveCount(3);
+    const axe = await analyzeAccessibility(page);
+    expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    await page.getByRole("button", { name: /^Les classiques/ }).click();
+    await expect(page.getByLabel("Stop-loss (%)", { exact: true })).toHaveValue("");
+    await expect(
+      page.getByRole("list", { name: "Stratégies choisies" }).getByRole("listitem"),
+    ).toHaveCount(4);
     const started = page.waitForResponse(
       (response) =>
         new URL(response.url()).pathname === "/api/v1/market/backtests" &&

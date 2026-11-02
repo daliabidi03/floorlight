@@ -57,6 +57,7 @@ export function MarketsCatalogue({
         query={query}
         facets={pages.facets}
         marketsByCode={marketsByCode}
+        totalCount={pages.isLoading ? null : pages.totalCount}
         onChange={change}
       />
       {pages.error !== null && (

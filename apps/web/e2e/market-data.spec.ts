@@ -205,3 +205,58 @@ test.describe("flux d'actualités sur la plateforme démarrée", ADMIN_ACCOUNT, 
     ]);
   });
 });
+
+/**
+ * B3 sur la plateforme réelle (ADM-02, ADR-022 D14) : chaque tableau des données de marché a sa
+ * recherche et ses filtres sur une barre ; la fenêtre « Filtres » dit combien de résultats on va
+ * voir, les filtres actifs deviennent des pastilles. Lecture seule : rien n'est modifié.
+ */
+test.describe("recherche et filtres des données de marché", ADMIN_ACCOUNT, () => {
+  test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
+
+  test("instruments, flux et sources se filtrent depuis leur barre", async ({ page }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "admin@floorlight.test");
+    await page.goto("/admin/market-data");
+    const chips = page.getByRole("list", { name: "Filtres actifs" });
+
+    // Instruments : les matières premières, filtrées par le serveur
+    const instruments = page.getByRole("table", { name: "Instruments du catalogue" });
+    await expect(instruments.getByRole("row").nth(1)).toBeVisible();
+    await page.getByRole("button", { name: "Filtres", exact: true }).click();
+    const instrumentFilters = page.getByRole("dialog", { name: "Filtrer les instruments" });
+    await instrumentFilters.getByLabel("Classe d'actifs").selectOption("COMMODITY");
+    await instrumentFilters.getByRole("button", { name: /^Voir \d+ instruments?$/ }).click();
+    await expect(instrumentFilters).toBeHidden();
+    await expect(chips.getByText("Matières premières")).toBeVisible();
+    await expect(instruments.getByRole("row").nth(1)).toContainText("Matière première");
+    await expect(page.getByRole("button", { name: "Filtres (1)" })).toBeVisible();
+
+    // Flux : les titres en français, puis le filtre retiré par sa pastille
+    await page.getByRole("tab", { name: "Flux d'actualités" }).click();
+    const feedCount = page.getByRole("status").filter({ hasText: /flux affichés? sur/ });
+    await expect(feedCount).toBeVisible();
+    const allFeeds = await feedCount.textContent();
+    await page.getByRole("button", { name: "Filtres", exact: true }).click();
+    const feedFilters = page.getByRole("dialog", { name: "Filtrer les flux" });
+    await feedFilters.getByLabel("Langue des titres").selectOption("fr");
+    const axe = await analyzeAccessibility(page);
+    expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    await page.screenshot({ path: testInfo.outputPath("flux-filtres.png") });
+    await feedFilters.getByRole("button", { name: /^(Voir \d+ flux|Aucun résultat)/ }).click();
+    await expect(chips.getByText("Français")).toBeVisible();
+    await expect(feedCount).not.toHaveText(allFeeds ?? "");
+    await chips.getByRole("button", { name: "Retirer le filtre : Français" }).click();
+    await expect(feedCount).toHaveText(allFeeds ?? "");
+
+    // Sources : une nature choisie en pilule, qui dit combien de sources elle donne
+    await page.getByRole("tab", { name: "Sources de données" }).click();
+    const sourceCount = page.getByRole("status").filter({ hasText: /sources? affichées? sur/ });
+    await expect(sourceCount).toBeVisible();
+    await page.getByRole("radio", { name: /^Jeu de données, \d+ résultats?$/ }).click();
+    const sources = page.getByRole("table", { name: "Sources de données citées" });
+    await expect(sources.getByRole("row").nth(1)).toContainText("Jeu de données");
+    await page.screenshot({ path: testInfo.outputPath("sources-filtrees.png"), fullPage: true });
+    expect(consoleProblems).toEqual([]);
+  });
+});

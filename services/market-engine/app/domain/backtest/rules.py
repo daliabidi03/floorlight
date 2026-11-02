@@ -7,7 +7,7 @@ Formules des indicateurs : F-ANA-01 (moyennes), F-ANA-02 (RSI), F-ANA-04 (Bollin
 
 import math
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import StrEnum
 
@@ -233,3 +233,16 @@ def _width(operand: Operand) -> float:
     if operand.width is None:
         raise ValueError(f"{KIND_NAMES[operand.kind]} : pas de largeur")
     return operand.width
+
+
+def with_common_protections(
+    rules: StrategyRules, stop_loss: Decimal | None, take_profit: Decimal | None
+) -> StrategyRules:
+    """Les protections communes d'un backtest (B3, ADR-021 D11) : le stop-loss et le take-profit
+    choisis pour tout le backtest s'appliquent à une stratégie qui n'a pas les siens ; ceux de la
+    stratégie priment. Les bornes sont celles de toute protection (0,5 % à 90 %)."""
+    return replace(
+        rules,
+        stop_loss=rules.stop_loss if rules.stop_loss is not None else stop_loss,
+        take_profit=rules.take_profit if rules.take_profit is not None else take_profit,
+    )

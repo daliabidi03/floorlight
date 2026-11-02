@@ -61,7 +61,8 @@ export function StrategiesPage() {
           </>
         }
       />
-      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(22rem,28rem)_minmax(0,1fr)]">
+      {/* Le formulaire sur toute la largeur (deux colonnes sur un grand écran), les résultats dessous */}
+      <div className="grid grid-cols-1 gap-6">
         <Card title="Backtest à lancer" headingLevel={2}>
           {templates.templates !== null ? (
             <BacktestSetupForm

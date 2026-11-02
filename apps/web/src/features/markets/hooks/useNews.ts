@@ -19,7 +19,7 @@ const POSITION_NEWS_COUNT = 6;
 function newsParams(filters: NewsFilterValues, limit: number): GetNewsParams {
   return {
     limit,
-    ...(filters.symbol === "" ? {} : { symbol: [filters.symbol] }),
+    ...(filters.symbols.length === 0 ? {} : { symbol: filters.symbols }),
     ...(filters.source === "" ? {} : { source: filters.source }),
     ...(filters.language === "" ? {} : { language: filters.language }),
     ...(filters.assetClass === "" ? {} : { assetClass: filters.assetClass }),

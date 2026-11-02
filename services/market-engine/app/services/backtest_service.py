@@ -14,9 +14,9 @@ from typing import Any
 from uuid import UUID, uuid4
 
 from app.domain.backtest.engine import DailyBar, InstrumentCosts, run_strategy
-from app.domain.backtest.library import TEMPLATES, StrategyTemplate, find_template
+from app.domain.backtest.library import BUY_AND_HOLD, TEMPLATES, StrategyTemplate, find_template
 from app.domain.backtest.metrics import compute_metrics
-from app.domain.backtest.rules import StrategyRules
+from app.domain.backtest.rules import StrategyRules, with_common_protections
 from app.domain.candles import CandleSeries, Timeframe
 from app.services.backtest_codec import rules_from_json, rules_to_json
 from app.services.backtest_repository import (
@@ -73,6 +73,10 @@ class BacktestRequest:
     initial_capital: Decimal
     strategies: tuple[StrategyChoice, ...]
     name: str | None = None
+    # Protections communes (B3, ADR-021 D11) : pour chaque stratégie qui n'a pas les siennes,
+    # sauf la référence achat-conservation, qui reste une référence pure
+    stop_loss: Decimal | None = None
+    take_profit: Decimal | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -116,7 +120,7 @@ class BacktestService:
         self.executions.context_of(request.symbol)
         self._check_period(request)
         for choice in request.strategies:
-            _rules_of(choice)
+            _protected(_rules_of(choice), request)
         return self.jobs.enqueue(owner_id, BACKTEST_KIND, _request_to_json(request), self.clock())
 
     def run(self, job: Job, progress: ProgressReporter) -> UUID:
@@ -164,7 +168,7 @@ class BacktestService:
         strategies: list[StoredStrategy] = []
         count = len(request.strategies)
         for index, choice in enumerate(request.strategies):
-            chosen = _rules_of(choice)
+            chosen = _protected(_rules_of(choice), request)
             label = f"Stratégie {index + 1} sur {count} : {chosen.name}"
             run = run_strategy(
                 bars,
@@ -281,6 +285,17 @@ def _rules_of(choice: StrategyChoice) -> ChosenRules:
         raise RuleViolationError("INVALID_STRATEGY", f"{template.name} : {problem}.") from problem
 
 
+def _protected(chosen: ChosenRules, request: BacktestRequest) -> ChosenRules:
+    """Les protections communes du backtest, sauf pour la référence achat-conservation."""
+    if chosen.template_id == BUY_AND_HOLD:
+        return chosen
+    try:
+        rules = with_common_protections(chosen.rules, request.stop_loss, request.take_profit)
+    except ValueError as problem:
+        raise RuleViolationError("INVALID_PROTECTION", f"{problem}.") from problem
+    return ChosenRules(chosen.name, chosen.template_id, rules)
+
+
 def _costs(context: ExecutionContext) -> InstrumentCosts:
     return InstrumentCosts(
         parameters=context.parameters,
@@ -321,6 +336,8 @@ def _request_to_json(request: BacktestRequest) -> dict[str, Any]:
         "lastDay": request.last_day.isoformat(),
         "initialCapital": str(request.initial_capital),
         "strategies": [_choice_to_json(choice) for choice in request.strategies],
+        "stopLoss": None if request.stop_loss is None else str(request.stop_loss),
+        "takeProfit": None if request.take_profit is None else str(request.take_profit),
     }
 
 
@@ -349,4 +366,6 @@ def _request_from_json(data: dict[str, Any]) -> BacktestRequest:
             )
             for item in data["strategies"]
         ),
+        stop_loss=None if data.get("stopLoss") is None else Decimal(data["stopLoss"]),
+        take_profit=None if data.get("takeProfit") is None else Decimal(data["takeProfit"]),
     )

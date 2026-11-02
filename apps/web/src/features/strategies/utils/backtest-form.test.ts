@@ -9,6 +9,8 @@ const VALUES = {
   firstDay: "2021-10-26",
   lastDay: "2026-10-26",
   initialCapital: "10 000,50",
+  stopLoss: "",
+  takeProfit: "",
   strategies: [{ source: "library" as const, templateId: "buy-and-hold", parameters: {} }],
 };
 
@@ -58,6 +60,19 @@ describe("formulaire du backtest", () => {
   it("accepte un montant écrit à la française et l'envoie en décimal", () => {
     expect(backtestSchema.safeParse(VALUES).success).toBe(true);
     expect(toBacktestRequest(VALUES).initialCapital).toBe("10000.50");
+  });
+
+  it("envoie les protections communes en fraction du prix d'entrée, et rien si elles sont vides", () => {
+    expect(toBacktestRequest({ ...VALUES, stopLoss: "5", takeProfit: "12,5" })).toMatchObject({
+      stopLoss: "0.05",
+      takeProfit: "0.125",
+    });
+    expect(toBacktestRequest(VALUES)).not.toHaveProperty("stopLoss");
+    expect(
+      backtestSchema
+        .safeParse({ ...VALUES, stopLoss: "0,2" })
+        .error?.issues.map((issue) => issue.message),
+    ).toEqual(["De 0,5 à 90 %, ou vide pour aucune protection commune."]);
   });
 
   it("refuse un capital hors bornes, au-delà du centime, ou une période de moins d'un mois", () => {

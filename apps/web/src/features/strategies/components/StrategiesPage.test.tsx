@@ -55,9 +55,10 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     stubStrategies();
     await renderAppAt("/strategies");
 
+    // Quatre sections repliables ; repliée, chacune résume ce qui est choisi (B3)
     expect(
-      await screen.findByRole("group", { name: /Stratégies comparées \(4 sur 6\)/ }),
-    ).toBeInTheDocument();
+      await screen.findByRole("button", { name: /^1 Stratégies, 4 sur 6 : Achat-conservation/ }),
+    ).toHaveAttribute("aria-expanded", "true");
     const chosen = screen.getByRole("list", { name: "Stratégies choisies" });
     const names = within(chosen)
       .getAllByRole("listitem")
@@ -71,6 +72,53 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     expect(await screen.findByLabelText("Début")).toHaveValue("2021-10-26");
     expect(screen.getByLabelText("Fin")).toHaveValue("2026-10-26");
     expect(screen.getByText("Aucun backtest affiché")).toBeInTheDocument();
+  });
+
+  it("un préréglage remplit les stratégies, la période et les protections communes", async () => {
+    const user = userEvent.setup();
+    const start = vi.fn<FakeHandler>(() => jsonResponse(202, fakeJob()));
+    stubStrategies({ "POST /api/v1/market/backtests": start });
+    await renderAppAt("/strategies");
+    // L'historique de l'instrument arrivé : la période se calcule sur lui
+    await waitFor(async () => {
+      expect(await screen.findByLabelText("Début")).toHaveValue("2021-10-26");
+    });
+
+    await user.click(screen.getByRole("button", { name: /^Jouer les retournements/ }));
+
+    const chosen = screen.getByRole("list", { name: "Stratégies choisies" });
+    expect(within(chosen).getAllByRole("listitem")[0]).toHaveTextContent("Achat-conservation");
+    expect(screen.getByLabelText("Début")).toHaveValue("2025-10-26");
+    expect(screen.getByLabelText("Stop-loss (%)")).toHaveValue("5");
+    expect(screen.getByLabelText("Take-profit (%)")).toHaveValue("10");
+    await user.click(screen.getByRole("button", { name: "Lancer le backtest" }));
+    await waitFor(() => {
+      expect(start).toHaveBeenCalledTimes(1);
+    });
+    expect(sentJson(start.mock.calls[0]?.[0])).toMatchObject({
+      firstDay: "2025-10-26",
+      stopLoss: "0.05",
+      takeProfit: "0.1",
+    });
+  });
+
+  it("une erreur dans une section repliée la rouvre, et rien n'est envoyé", async () => {
+    const user = userEvent.setup();
+    const start = vi.fn<FakeHandler>(() => jsonResponse(202, fakeJob()));
+    stubStrategies({ "POST /api/v1/market/backtests": start });
+    await renderAppAt("/strategies");
+    const capital = await screen.findByLabelText("Capital de départ");
+    await user.clear(capital);
+    await user.type(capital, "50");
+    const section = screen.getByRole("button", { name: /^3 Capital et frais/ });
+    await user.click(section);
+    expect(section).toHaveAttribute("aria-expanded", "false");
+
+    await user.click(screen.getByRole("button", { name: "Lancer le backtest" }));
+
+    expect(await screen.findByText("De 100 à 100 000 000.")).toBeVisible();
+    expect(section).toHaveAttribute("aria-expanded", "true");
+    expect(start).not.toHaveBeenCalled();
   });
 
   it("lance le backtest, suit sa progression en direct, puis montre courbes et mesures", async () => {

@@ -457,6 +457,41 @@ def test_a_built_strategy_is_backtested_beside_the_reference(
     ]
 
 
+def test_common_protections_apply_to_each_strategy_but_the_reference(
+    api: TestClient,
+    chosen_history: None,
+    trader: Callable[..., dict[str, str]],
+    worker: JobWorker,
+) -> None:
+    body = backtest_body(
+        strategies=[
+            {"templateId": "buy-and-hold"},
+            {"name": "Tendance sur 10 séances", "rules": TREND_RULES},
+            {"templateId": "momentum"},
+        ]
+    ) | {"stopLoss": "0.05", "takeProfit": "0.20"}
+
+    backtest = finished_backtest(api, worker, trader(uuid4()), body)
+
+    reference, built, momentum = backtest["strategies"]
+    # La référence reste un achat-conservation pur ; la stratégie construite garde son propre
+    # stop-loss (10 %) et reçoit le take-profit commun ; le momentum reçoit les deux
+    assert (reference["rules"]["stopLoss"], reference["rules"]["takeProfit"]) == (None, None)
+    assert (built["rules"]["stopLoss"], built["rules"]["takeProfit"]) == ("0.1", "0.20")
+    assert (momentum["rules"]["stopLoss"], momentum["rules"]["takeProfit"]) == ("0.05", "0.20")
+    assert any(sentence.startswith("Stop-loss") for sentence in momentum["rulesText"])
+
+
+def test_a_common_protection_out_of_bounds_is_refused(
+    api: TestClient, chosen_history: None, trader: Callable[..., dict[str, str]]
+) -> None:
+    body = backtest_body(strategies=[{"templateId": "momentum"}]) | {"stopLoss": "0.95"}
+
+    response = api.post("/api/v1/market/backtests", json=body, headers=trader())
+
+    assert response.status_code == 400
+
+
 @pytest.mark.parametrize(
     ("strategy", "status", "detail"),
     [

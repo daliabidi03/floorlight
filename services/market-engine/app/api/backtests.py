@@ -100,6 +100,8 @@ def start_backtest(
         last_day=body.last_day,
         initial_capital=body.initial_capital,
         strategies=tuple(_choice(choice) for choice in body.strategies),
+        stop_loss=body.stop_loss,
+        take_profit=body.take_profit,
     )
     job = backtests.start(user.user_id, request)
     response.headers["Location"] = f"{API_PREFIX}/jobs/{job.id}"

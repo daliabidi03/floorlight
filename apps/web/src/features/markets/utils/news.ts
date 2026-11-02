@@ -8,6 +8,8 @@ import {
   type NewsZone,
 } from "@/shared/lib/api/generated/market-engine";
 
+import { ASSET_CLASS_LABELS } from "./labels";
+
 /** Thèmes des flux d'actualités (ADR-011). */
 export const NEWS_THEME_LABELS: Record<NewsTheme, string> = {
   MARKETS: "Marchés",
@@ -47,7 +49,8 @@ export interface NewsFilterValues {
   source: string;
   language: FeedLanguage | "";
   assetClass: AssetClass | "";
-  symbol: string;
+  /** Instruments choisis : les titres de l'un d'eux (choix multiple, B3). */
+  symbols: string[];
   period: NewsPeriod | "";
   /** Texte cherché dans les titres, sans casse ni accents (ADR-022 D10). */
   title: string;
@@ -79,14 +82,87 @@ export const NO_NEWS_FILTER: NewsFilterValues = {
   source: "",
   language: "",
   assetClass: "",
-  symbol: "",
+  symbols: [],
   period: "",
   title: "",
 };
 
 export function hasNewsFilter(filters: NewsFilterValues): boolean {
-  const { title, ...choices } = filters;
-  return title.trim() !== "" || Object.values(choices).some((value) => value !== "");
+  return (
+    filters.title.trim() !== "" || filters.period !== "" || newsAdvancedFilterCount(filters) > 0
+  );
+}
+
+/** Les filtres de la fenêtre « Filtres » : source, langue, classe d'actifs, instruments. */
+export function newsAdvancedFilterCount(filters: NewsFilterValues): number {
+  return [
+    filters.source !== "",
+    filters.language !== "",
+    filters.assetClass !== "",
+    filters.symbols.length > 0,
+  ].filter(Boolean).length;
+}
+
+/** Un filtre actif du fil, en pastille, et les filtres sans lui. */
+export interface NewsChip {
+  key: string;
+  label: string;
+  without: NewsFilterValues;
+}
+
+/**
+ * Les filtres choisis, en pastilles qui se retirent une à une (B3, ADR-022 D14) : chaque
+ * instrument choisi a la sienne.
+ */
+export function newsChips(
+  filters: NewsFilterValues,
+  sourceName: (code: string) => string,
+  instrumentName: (symbol: string) => string,
+): NewsChip[] {
+  const chips: NewsChip[] = [];
+  if (filters.title.trim() !== "") {
+    chips.push({
+      key: "title",
+      label: `« ${filters.title.trim()} »`,
+      without: { ...filters, title: "" },
+    });
+  }
+  if (filters.period !== "") {
+    chips.push({
+      key: "period",
+      label: NEWS_PERIOD_LABELS[filters.period],
+      without: { ...filters, period: "" },
+    });
+  }
+  if (filters.source !== "") {
+    chips.push({
+      key: "source",
+      label: sourceName(filters.source),
+      without: { ...filters, source: "" },
+    });
+  }
+  if (filters.language !== "") {
+    chips.push({
+      key: "language",
+      label: `En ${languageLabel(filters.language)}`,
+      without: { ...filters, language: "" },
+    });
+  }
+  if (filters.assetClass !== "") {
+    chips.push({
+      key: "assetClass",
+      label: ASSET_CLASS_LABELS[filters.assetClass].plural,
+      without: { ...filters, assetClass: "" },
+    });
+  }
+  for (const symbol of filters.symbols) {
+    chips.push({
+      key: `symbol-${symbol}`,
+      label: instrumentName(symbol),
+      without: { ...filters, symbols: filters.symbols.filter((item) => item !== symbol) },
+    });
+  }
+  return chips;
 }
 
 /** Les titres d'un jour de publication, dans le fuseau du lecteur. */

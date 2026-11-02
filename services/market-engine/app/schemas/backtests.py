@@ -11,6 +11,7 @@ from app.domain.backtest.description import describe_rules
 from app.domain.backtest.engine import EquityPoint, Trade, TradeReason
 from app.domain.backtest.library import StrategyTemplate
 from app.domain.backtest.metrics import RISK_FREE_RATE, BacktestMetrics
+from app.domain.backtest.rules import MAX_PROTECTION, MIN_PROTECTION
 from app.schemas.candles import DataSourceResponse, to_source_response
 from app.schemas.catalogue import CamelModel
 from app.schemas.strategy_rules import StrategyRulesSchema, to_rules_schema
@@ -84,6 +85,21 @@ class BacktestCreateRequest(CamelModel):
         examples=["10000"],
     )
     strategies: list[StrategyChoiceRequest] = Field(min_length=1, max_length=MAX_STRATEGIES)
+    stop_loss: Decimal | None = Field(
+        default=None,
+        ge=MIN_PROTECTION,
+        le=MAX_PROTECTION,
+        description="Stop-loss commun, fraction du prix d'entrée (0.05 = 5 %) : pour chaque "
+        "stratégie qui n'a pas le sien, sauf la référence achat-conservation",
+        examples=["0.05"],
+    )
+    take_profit: Decimal | None = Field(
+        default=None,
+        ge=MIN_PROTECTION,
+        le=MAX_PROTECTION,
+        description="Take-profit commun, fraction du prix d'entrée, mêmes règles",
+        examples=["0.10"],
+    )
 
 
 class HistoryRangeResponse(CamelModel):

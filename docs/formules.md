@@ -1065,7 +1065,7 @@ Les mesures d'un backtest réutilisent celles du risque d'un portefeuille, appli
 
   $$ q = \left\lfloor \frac{L}{O\,(1 + s/2)\,(1 + f)\;\ell} \right\rfloor \ell $$
 
-  ($s$ fourchette et $f$ frais en fraction, $\ell$ quotité), réduite lot par lot si l'impact rend l'achat plus cher que $L$. Stop-loss et take-profit se jugent à la clôture sur le prix moyen d'entrée $P$ : vente le lendemain si $C(t) \le P(1 - \text{SL})$ ou $C(t) \ge P(1 + \text{TP})$.
+  ($s$ fourchette et $f$ frais en fraction, $\ell$ quotité), réduite lot par lot si l'impact rend l'achat plus cher que $L$. Stop-loss et take-profit se jugent à la clôture sur le prix moyen d'entrée $P$ : vente le lendemain si $C(t) \le P(1 - \text{SL})$ ou $C(t) \ge P(1 + \text{TP})$ ; ce sont ceux de la stratégie ou, à défaut, ceux communs au backtest (ADR-021 D11), jamais pour l'achat-conservation.
 - **Hypothèses et limites :** position longue seulement ; un achat limité par le volume quotidien n'est pas complété ensuite ; la dernière séance ne décide plus rien (position restante valorisée au dernier cours) ; les frais de garde, dividendes et intérêts sur les liquidités ne sont pas comptés.
 - **Source :** Bailey, Borwein, López de Prado et Zhu (2014), *Pseudo-Mathematics and Financial Charlatanism: The Effects of Backtest Overfitting*, Notices of the AMS ; López de Prado (2018), *Advances in Financial Machine Learning*, ch. 11-12 (biais d'anticipation).
 - **Exemple calculé à la main :** achat-conservation, 10 000 au départ, fourchette 20 pb, frais 10 pb, sans impact ; séances (ouverture, clôture) : (100, 100), (100, 110), (110, 99), (99, 121).
@@ -1073,8 +1073,8 @@ Les mesures d'un backtest réutilisent celles du risque d'un portefeuille, appli
   - Séance 2 : prix acheteur $100 \times 1{,}001 = 100{,}10$ ; $q = \lfloor 10\,000 / (100{,}10 \times 1{,}001) \rfloor = 99$ ; montant 9 909,90, frais 9,9099 ; $L = 80{,}1901$ ; $V = 80{,}1901 + 99 \times 110 = $ **10 970,1901**.
   - Séance 3 : $V = 80{,}1901 + 99 \times 99 = $ **9 881,1901** ; séance 4 : $V = 80{,}1901 + 99 \times 121 = $ **12 059,1901**.
   - Rendement **+20,591901 %** ; drawdown maximal $1\,089 / 10\,970{,}1901 = $ **9,93 %** ; 1 transaction, frais **9,9099**, fourchette **9,90**.
-- **Implémentation :** `market-engine app/domain/backtest/engine.py::run_strategy`, garde `past.py::PastSeries`
-- **Test :** `test_hand_calculated.py` (exemple ci-dessus, décision à la clôture exécutée à l'ouverture suivante, stop-loss, achat limité par le volume) ; `test_look_ahead.py` (aucune décision ne change quand les cours qui la suivent changent, pour chaque stratégie de la bibliothèque ; un indicateur qui lit le futur fait échouer ce contrôle ; une lecture du lendemain lève `LookAheadError`) ; `test_backtests_integration.py` (sur une vraie base : valeur finale = liquidités + quantité × dernier cours)
+- **Implémentation :** `market-engine app/domain/backtest/engine.py::run_strategy`, garde `past.py::PastSeries` ; protections communes `rules.py::with_common_protections`
+- **Test :** `test_hand_calculated.py` (exemple ci-dessus, décision à la clôture exécutée à l'ouverture suivante, stop-loss, achat limité par le volume) ; `test_look_ahead.py` (aucune décision ne change quand les cours qui la suivent changent, pour chaque stratégie de la bibliothèque ; un indicateur qui lit le futur fait échouer ce contrôle ; une lecture du lendemain lève `LookAheadError`) ; `test_backtests_integration.py` (sur une vraie base : valeur finale = liquidités + quantité × dernier cours ; protections communes appliquées à chaque stratégie sauf la référence, hors bornes refusées) ; `test_rules.py` (protections de la stratégie prioritaires)
 
 ### F-STR-04 — Courbe en base 100 (comparaison de backtests)
 

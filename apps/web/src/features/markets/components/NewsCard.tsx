@@ -50,7 +50,9 @@ export function NewsCard({ title, description, symbol, filterInstruments }: News
   const [limit, setLimit] = useState(NEWS_COUNT);
   const sentTitle = useDebouncedValue(filters.title, TITLE_DELAY_MS);
   const news = useNews(
-    symbol === undefined ? { ...filters, title: sentTitle } : { ...NO_NEWS_FILTER, symbol },
+    symbol === undefined
+      ? { ...filters, title: sentTitle }
+      : { ...NO_NEWS_FILTER, symbols: [symbol] },
     limit,
   );
   const isFiltered = symbol === undefined && hasNewsFilter(filters);
@@ -69,6 +71,7 @@ export function NewsCard({ title, description, symbol, filterInstruments }: News
             setLimit(NEWS_COUNT);
           }}
           instruments={filterInstruments}
+          articleCount={news.isLoading ? null : news.articles.length}
         />
       )}
       {news.isLoading && problem === null && (

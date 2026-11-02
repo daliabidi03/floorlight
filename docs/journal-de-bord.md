@@ -5,6 +5,34 @@
 
 ---
 
+## 02/11/2026 — B3 : filtres en fenêtre, formulaire du backtest, tableaux des données de marché (ADR-022 D14, ADR-021 D11)
+
+### Fait
+
+- **Marchés** : la recherche et les classes d'actifs restent dans la barre ; place, secteur, devise, « Ouvert maintenant » et sens du jour passent dans la fenêtre « Filtres », dont le bouton dit combien sont choisis et le bas combien d'instruments on va voir. Filtres actifs en pastilles au-dessus de la liste.
+- **Actualités** : même fenêtre (source, langue, classe d'actifs, instruments) ; les instruments se choisissent à plusieurs, en tapant quelques lettres (saisie semi-automatique au clavier).
+- **Formulaire du backtest** : quatre sections numérotées et repliables (stratégies, instrument et période, capital et frais, protections), deux colonnes sur un grand écran, trois préréglages, bouton « Lancer le backtest » toujours visible avec le résumé. Nouveau : stop-loss et take-profit communs à tout le backtest (market-engine, jamais pour l'achat-conservation, bornés de 0,5 % à 90 %).
+- **Données de marché et actualités** (administration) : recherche, état et « Filtres » sur une barre ; flux filtrés par langue, sujet et lecture en erreur, avec « N flux affichés sur M » ; sources filtrées par nature ; actions d'une ligne sur une ligne.
+- **Composants partagés** : `FiltersDialog`, `ActiveFilterChips` (aussi repris par les comptes et le journal d'audit), `MultiCombobox`, `CollapsibleSection`.
+
+### Problèmes trouvés et corrigés
+
+- **market-engine saturé par la veille du risque** (trouvé en vérifiant les parcours réels) : les clients créés par les parcours avaient fini par donner 1 085 portefeuilles avec une position ; la veille appelait market-engine 109 fois par minute, et ses autres réponses ralentissaient jusqu'à 6 s. Veille tournante bornée à 200 portefeuilles par passage (ADR-012 D17) : 40 appels en 2 minutes ensuite. Aucune donnée supprimée.
+- **Bouton du bas de la fenêtre des actualités** : il disait « Aucun titre : fermer », celui des Marchés « Voir 0 instrument ». Un seul libellé, « Aucun résultat : fermer », écrit une fois (`seeResultsLabel`).
+- **Choix multiple des instruments** (trouvé par le parcours réel) : après un choix à la touche Entrée, les propositions restaient ouvertes et couvraient le bouton « Voir … titres » de la fenêtre. Elles se referment après chaque choix ; une lettre tapée les rouvre (`MultiCombobox.test.tsx`).
+- **Trois parcours réels de B3** cherchaient mal leurs éléments : deux boutons « Filtres » sur l'écran Marchés, la bulle « C'est quoi : Stop-loss (%) ? » prise pour le champ, le fil cherché derrière la fenêtre ouverte (que Radix cache aux lecteurs d'écran). Corrigés dans les tests.
+
+### Problèmes ouverts
+
+- `e2e/dashboard.spec.ts` reste instable sur le poste (entrée 2f) ; `e2e/home.spec.ts` (« au clavier », période « 1 mois ») a échoué une fois pendant toute la suite et passe seul : même cause probable, la charge du poste.
+- Comptes et journal d'audit gardent les filtres repliables (ADR-022 D11), les données de marché ont la fenêtre : deux présentations dans l'administration, à unifier si l'usage le demande.
+
+### Prochaine étape
+
+Commit, CI verte, puis Phase 6 (`PROMPTS.md`).
+
+---
+
 ## 02/11/2026 — B2 : pages publiques propres et finales (ADR-022 D13)
 
 ### Fait

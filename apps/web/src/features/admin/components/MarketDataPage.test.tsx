@@ -84,6 +84,40 @@ describe("Données de marché et actualités (ADM-02)", () => {
     expect(within(archived).getByRole("button", { name: "Réactiver YAHOO_KO" })).toBeVisible();
   });
 
+  it("filtre les flux dans la fenêtre « Filtres » : chaque choix dit combien de flux il donne", async () => {
+    const user = userEvent.setup();
+    await openMarketData();
+    await openNewsTab(user);
+    await screen.findByRole("table", { name: "Flux d'actualités" });
+    expect(screen.getByRole("status")).toHaveTextContent("2 flux affichés sur 3");
+
+    await user.click(screen.getByRole("button", { name: "Filtres" }));
+    const dialog = await screen.findByRole("dialog", { name: "Filtrer les flux" });
+    await user.click(within(dialog).getByRole("button", { name: "En erreur, 1 résultat" }));
+    await user.click(within(dialog).getByRole("button", { name: "Voir 1 flux" }));
+
+    const table = screen.getByRole("table", { name: "Flux d'actualités" });
+    expect(within(table).getAllByRole("row")).toHaveLength(2); // en-tête + 1 flux
+    expect(within(table).getByText("Banque d'Angleterre")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Filtres (1)" })).toBeInTheDocument();
+    const chips = screen.getByRole("list", { name: "Filtres actifs" });
+    await user.click(
+      within(chips).getByRole("button", { name: "Retirer le filtre : Lecture en erreur" }),
+    );
+    expect(screen.getByRole("status")).toHaveTextContent("2 flux affichés sur 3");
+  });
+
+  it("trouve un flux par sa zone écrite en clair", async () => {
+    const user = userEvent.setup();
+    await openMarketData();
+    await openNewsTab(user);
+
+    await user.type(await screen.findByLabelText("Rechercher un flux"), "royaume");
+    const table = screen.getByRole("table", { name: "Flux d'actualités" });
+    expect(within(table).getAllByRole("row")).toHaveLength(2);
+    expect(within(table).getByText("Banque d'Angleterre")).toBeInTheDocument();
+  });
+
   it("ajoute un flux : code, source, éditeur, adresse, langue, thème, zones et instruments envoyés", async () => {
     const user = userEvent.setup();
     const fetchSpy = await openMarketData();
@@ -211,6 +245,26 @@ describe("Instruments et sources de données (ADM-02)", () => {
     const urls = fetchSpy.mock.calls.map(([url]) => url);
     expect(urls.some((url) => url.includes("status=ARCHIVED"))).toBe(true);
     expect(urls.some((url) => url.includes("query=zzz"))).toBe(true);
+  });
+
+  it("filtre par classe d'actifs dans la fenêtre « Filtres », lu au serveur", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = await openMarketData();
+    await screen.findByRole("table", { name: "Instruments du catalogue" });
+
+    await user.click(screen.getByRole("button", { name: "Filtres" }));
+    const dialog = await screen.findByRole("dialog", { name: "Filtrer les instruments" });
+    await user.selectOptions(within(dialog).getByLabelText("Classe d'actifs"), "BOND");
+    await user.click(
+      await within(dialog).findByRole("button", { name: /^Voir \d+ instruments?$/ }),
+    );
+
+    expect(screen.getByRole("button", { name: "Filtres (1)" })).toBeInTheDocument();
+    const chips = screen.getByRole("list", { name: "Filtres actifs" });
+    expect(within(chips).getByText("Obligations")).toBeInTheDocument();
+    await waitFor(() => {
+      expect(fetchSpy.mock.calls.some(([url]) => url.includes("assetClass=BOND"))).toBe(true);
+    });
   });
 
   it("ajoute une action : la place donne la devise, seul le secteur de sa classe est envoyé", async () => {
@@ -424,5 +478,20 @@ describe("Instruments et sources de données (ADM-02)", () => {
     await user.clear(screen.getByLabelText("Rechercher une source"));
     await user.type(screen.getByLabelText("Rechercher une source"), "zzzz");
     expect(await screen.findByText("Aucune source")).toBeInTheDocument();
+  });
+
+  it("filtre les sources par nature, chaque pilule disant combien elle en donne", async () => {
+    const user = userEvent.setup();
+    await openMarketData();
+
+    await user.click(await screen.findByRole("tab", { name: "Sources de données" }));
+    const table = await screen.findByRole("table", { name: "Sources de données citées" });
+    expect(screen.getByRole("status")).toHaveTextContent("2 sources affichées sur 2");
+    await user.click(screen.getByRole("radio", { name: "Modèle, 1 résultat" }));
+
+    expect(screen.getByRole("status")).toHaveTextContent("1 source affichée sur 2");
+    expect(within(table).queryByText(/Yahoo Finance/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("radio", { name: "Toutes, 2 résultats" }));
+    expect(screen.getByRole("status")).toHaveTextContent("2 sources affichées sur 2");
   });
 });

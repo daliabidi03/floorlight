@@ -12,14 +12,13 @@ import { formatDateTime } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { parseTableView, useTableState } from "@/shared/lib/table-state";
+import { ActiveFilterChips } from "@/shared/ui/ActiveFilterChips";
 import { AdminTable, type AdminTableColumn } from "@/shared/ui/AdminTable";
-import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { ColumnPicker } from "@/shared/ui/ColumnPicker";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
-import { FilterChip } from "@/shared/ui/FilterChip";
-import { FilterPanel } from "@/shared/ui/FilterPanel";
+import { FiltersDialog } from "@/shared/ui/FiltersDialog";
 import { Pagination } from "@/shared/ui/Pagination";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { SelectField } from "@/shared/ui/SelectField";
@@ -51,8 +50,9 @@ function assetClassOf(value: string): InstrumentFilters["assetClass"] {
 }
 
 /**
- * Instruments du catalogue (ADM-02, refonte 2 ADR-022 D11) : recherche globale, filtres avancés,
- * vues enregistrées, colonnes choisies, tri et pagination par le serveur, export CSV, détail et
+ * Instruments du catalogue (ADM-02, refonte 2 ADR-022 D11, B3 ADR-022 D14) : la recherche,
+ * l'état et la fenêtre « Filtres » sur une barre, les outils du tableau à droite (vues
+ * enregistrées, colonnes choisies, export CSV) ; tri et pagination par le serveur ; détail et
  * actions (modifier, archiver, réactiver) dans un panneau latéral. Un instrument archivé n'est
  * plus coté ni affiché ; rien n'est supprimé.
  */
@@ -126,7 +126,7 @@ export function InstrumentsPanel() {
       sortKey: InstrumentSort.MARKET,
       render: (item) => (
         <span className="flex flex-col">
-          <span>{marketNames.get(item.marketCode) ?? item.marketCode}</span>
+          <span className="min-w-36">{marketNames.get(item.marketCode) ?? item.marketCode}</span>
           <span className="font-numeric text-xs text-text-muted">{item.currency}</span>
         </span>
       ),
@@ -182,26 +182,76 @@ export function InstrumentsPanel() {
       }
     >
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end">
-          <TextField
-            label="Rechercher un instrument"
-            type="search"
-            value={filters.query}
-            maxLength={50}
-            onChange={(event) => {
-              table.setFilters({ ...filters, query: event.target.value });
-            }}
-            placeholder="Symbole, nom, ISIN : KO, Société Générale…"
-            className="lg:w-80"
-          />
-          <SegmentedControl
-            label="État des instruments"
-            value={filters.status}
-            options={STATUS_OPTIONS}
-            onChange={(status) => {
-              table.setFilters({ ...filters, status });
-            }}
-          />
+        {/* Une barre : la recherche, l'état, les filtres, puis les outils du tableau à droite */}
+        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-end">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end lg:min-w-[32rem] lg:flex-1">
+            <TextField
+              label="Rechercher un instrument"
+              type="search"
+              value={filters.query}
+              maxLength={50}
+              onChange={(event) => {
+                table.setFilters({ ...filters, query: event.target.value });
+              }}
+              placeholder="Symbole, nom, ISIN : KO, Société Générale…"
+              className="min-w-0 flex-1"
+            />
+            <div className="flex shrink-0 flex-wrap items-end gap-2">
+              <SegmentedControl
+                label="État des instruments"
+                value={filters.status}
+                options={STATUS_OPTIONS}
+                onChange={(status) => {
+                  table.setFilters({ ...filters, status });
+                }}
+              />
+              <FiltersDialog
+                title="Filtrer les instruments"
+                description="La liste se met à jour derrière à chaque choix."
+                activeCount={
+                  (filters.assetClass === "" ? 0 : 1) + (filters.marketCode === "" ? 0 : 1)
+                }
+                resultCount={list.isLoading ? null : list.totalCount}
+                resultLabels={{ one: "instrument", other: "instruments" }}
+                onClear={() => {
+                  table.setFilters({ ...filters, assetClass: "", marketCode: "" });
+                }}
+              >
+                <SelectField
+                  label="Classe d'actifs"
+                  value={filters.assetClass}
+                  onChange={(event) => {
+                    table.setFilters({
+                      ...filters,
+                      assetClass: assetClassOf(event.target.value),
+                      marketCode: "",
+                    });
+                  }}
+                  options={[
+                    { value: "", label: "Toutes les classes" },
+                    ...ASSET_CLASSES.map((assetClass) => ({
+                      value: assetClass,
+                      label: ASSET_CLASS_LABELS[assetClass].plural,
+                    })),
+                  ]}
+                />
+                <SelectField
+                  label="Place"
+                  value={filters.marketCode}
+                  onChange={(event) => {
+                    table.setFilters({ ...filters, marketCode: event.target.value });
+                  }}
+                  options={[
+                    { value: "", label: "Toutes les places" },
+                    ...[...new Set(marketsOfClass)].map((code) => ({
+                      value: code,
+                      label: marketNames.get(code) ?? code,
+                    })),
+                  ]}
+                />
+              </FiltersDialog>
+            </div>
+          </div>
           <div className="flex flex-wrap items-center gap-2 lg:ml-auto">
             <SavedViewsMenu
               screen="ADMIN_INSTRUMENTS"
@@ -226,64 +276,18 @@ export function InstrumentsPanel() {
             />
           </div>
         </div>
-        <FilterPanel activeCount={chips.filter((chip) => chip.key !== "query").length}>
-          <SelectField
-            label="Classe d'actifs"
-            value={filters.assetClass}
-            onChange={(event) => {
-              table.setFilters({
-                ...filters,
-                assetClass: assetClassOf(event.target.value),
-                marketCode: "",
-              });
-            }}
-            options={[
-              { value: "", label: "Toutes les classes" },
-              ...ASSET_CLASSES.map((assetClass) => ({
-                value: assetClass,
-                label: ASSET_CLASS_LABELS[assetClass].plural,
-              })),
-            ]}
-          />
-          <SelectField
-            label="Place"
-            value={filters.marketCode}
-            onChange={(event) => {
-              table.setFilters({ ...filters, marketCode: event.target.value });
-            }}
-            options={[
-              { value: "", label: "Toutes les places" },
-              ...[...new Set(marketsOfClass)].map((code) => ({
-                value: code,
-                label: marketNames.get(code) ?? code,
-              })),
-            ]}
-          />
-        </FilterPanel>
-        {chips.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <ul aria-label="Filtres actifs" className="flex flex-wrap items-center gap-2">
-              {chips.map((chip) => (
-                <FilterChip
-                  key={chip.key}
-                  label={chip.label}
-                  onRemove={() => {
-                    table.setFilters(chip.without);
-                  }}
-                />
-              ))}
-            </ul>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                table.setFilters({ ...NO_INSTRUMENT_FILTERS, status: filters.status });
-              }}
-            >
-              Tout effacer
-            </Button>
-          </div>
-        )}
+        <ActiveFilterChips
+          filters={chips.map((chip) => ({
+            key: chip.key,
+            label: chip.label,
+            onRemove: () => {
+              table.setFilters(chip.without);
+            },
+          }))}
+          onClearAll={() => {
+            table.setFilters({ ...NO_INSTRUMENT_FILTERS, status: filters.status });
+          }}
+        />
         {list.isLoading && (
           <div aria-busy="true">
             <Skeleton className="h-96 w-full" />

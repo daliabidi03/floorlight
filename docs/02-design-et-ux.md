@@ -225,9 +225,10 @@ Relevée écran par écran sur les captures `docs/captures/design/avant-etape-bc
 - **Séance du tableau de bord** : « 6 bourses ouvertes sur 21 » puis « 48 instruments négociables maintenant sur 61 », comptés par le moteur (`GET /api/v1/market/session-summary`), avec la bulle « Bourse ouverte, instrument négociable ».
 - **« Que se passe-t-il sur les marchés ? »** : pleine largeur, les places et leur état, les plus fortes variations et les derniers titres en direct, et un bouton « Plein écran » (API Fullscreen ; absent si le navigateur ne la connaît pas).
 - **Barre de filtres d'une liste** (refonte 2, ADR-022 D10, écran Marchés en premier) :
-  - **Disposition** : la recherche, puis les choix fréquents en pilules (`FilterPills`), les listes longues en listes déroulantes, les filtres oui / non en pilule à bascule (`TogglePill`).
+  - **Disposition** : la recherche, puis le choix le plus fréquent en pilules (`FilterPills`) ou en commutateur, puis le bouton « Filtres » (B3, ADR-022 D14).
+  - **Fenêtre « Filtres »** (`FiltersDialog`) : les autres filtres, les listes longues en listes déroulantes, les filtres oui / non en pilule à bascule (`TogglePill`), un choix multiple dans une longue liste en saisie semi-automatique (`MultiCombobox`). Le bouton qui l'ouvre dit combien sont choisis (« Filtres (2) ») ; la liste se met à jour derrière ; le bouton du bas dit combien de résultats on va voir (« Voir 12 instruments »).
   - **Comptes** : chaque option dit son nombre de résultats, compté avec les autres filtres choisis, dans une place réservée de cinq chiffres (`FilterCount`) pour que rien ne bouge.
-  - **Filtres actifs** : en pastilles qui se retirent d'un clic (`FilterChip`), puis « Tout effacer ».
+  - **Filtres actifs** : en pastilles au-dessus de la liste, qui se retirent d'un clic, puis « Tout effacer » (`ActiveFilterChips`).
   - **Adresse** : les filtres y sont gardés, un lien les partage.
   - **Écran large** : la barre est collante.
   - **Lecteurs d'écran** : le nom d'une option dit son nombre en toutes lettres (« Actions, 956 résultats »).
@@ -237,11 +238,17 @@ Relevée écran par écran sur les captures `docs/captures/design/avant-etape-bc
   - chaque titre mène aux fiches des instruments qu'il cite ;
   - « Voir plus de titres ».
 - **Barre du haut sur téléphone** (ADR-022 D12) : rien ne se chevauche de 320 à 1 280 px. Sous 640 px, l'heure sans les secondes, les places en icône, le thème dans le menu du compte ; sous 380 px, le mode des données en icône ; sous 1 280 px, la recherche en icône. Ce qui devient icône garde son nom pour les lecteurs d'écran.
-- **Tableaux d'administration** (refonte 2, ADR-022 D11 : comptes, journal d'audit, instruments) :
+- **Tableaux d'administration** (refonte 2, ADR-022 D11 : comptes, journal d'audit, données de marché) :
   - **Barre** : la recherche globale à gauche ; à droite « Vues », « Colonnes » et « Exporter en CSV » ;
-  - **Filtres avancés** repliés derrière un bouton qui dit combien sont choisis (`FilterPanel`), filtres actifs en pastilles dessous ;
+  - **Filtres** : dans la fenêtre « Filtres » pour les données de marché (B3, ADR-022 D14) ; repliés derrière « Filtres avancés » (`FilterPanel`) pour les comptes et le journal ; filtres actifs en pastilles dessous ; un tableau filtré dans le navigateur dit combien de lignes il montre (« 12 flux affichés sur 74 ») ;
+  - **Actions d'une ligne** : sur une seule ligne ;
   - **Tableau** (`AdminTable`) : en-têtes collants, tri par le serveur sur les colonnes qui le permettent (`aria-sort`), la première cellule ouvre le détail ;
   - **Détail** dans un panneau latéral (`SidePanel`), jamais une nouvelle page : la liste garde ses filtres.
+- **Formulaire long** (backtest, B3, ADR-022 D14) :
+  - des sections numérotées et repliables (`CollapsibleSection`), qui résument leur contenu une fois repliées ; deux colonnes sur un grand écran ;
+  - une erreur rouvre la section qui la contient ;
+  - des préréglages qui remplissent tout le formulaire d'un clic ;
+  - le bouton qui lance reste visible en bas de l'écran, avec le résumé de ce qui sera lancé.
 - **Écran de réglages** (paramètres de simulation, ADR-022 D11) :
   - un onglet par thème, l'onglet ouvert dans l'adresse ; l'état en vigueur reste au-dessus des onglets ;
   - chaque champ : son explication en une phrase, ses bornes et sa valeur par défaut dans l'aide, puis la ligne « Effet : … » recalculée à chaque frappe ;

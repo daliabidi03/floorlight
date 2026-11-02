@@ -76,7 +76,12 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
     const card = await screen.findByRole("region", { name: "Actualités financières" });
     await headlines(card, "Actualités financières");
 
-    await user.selectOptions(await within(card).findByLabelText("Langue"), "fr");
+    // Source, langue, classe et instruments sont dans la fenêtre « Filtres » (B3, ADR-022 D14)
+    await user.click(within(card).getByRole("button", { name: "Filtres" }));
+    const dialog = screen.getByRole("dialog", { name: "Filtrer les actualités" });
+    await user.selectOptions(await within(dialog).findByLabelText("Langue"), "fr");
+    expect(await within(dialog).findByRole("button", { name: "Voir 1 titre" })).toBeInTheDocument();
+    await user.click(within(dialog).getByRole("button", { name: "Voir 1 titre" }));
 
     const french = await within(card).findByRole("link", { name: /TUNINDEX gagne 0,4 %/ });
     expect(french).toHaveAttribute("lang", "fr");
@@ -84,12 +89,71 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
     expect(french.closest("li")).toHaveTextContent(
       "AllAfrica · 27/10/2026 11:00 · Tunisie · en français",
     );
+    expect(within(card).getByRole("button", { name: "Filtres (1)" })).toBeInTheDocument();
+    expect(within(card).getByRole("list", { name: "Filtres actifs du fil" })).toHaveTextContent(
+      "En français",
+    );
 
-    await user.selectOptions(within(card).getByLabelText("Source"), "ECB_RSS");
+    await user.click(within(card).getByRole("button", { name: "Filtres (1)" }));
+    await user.selectOptions(
+      within(screen.getByRole("dialog", { name: "Filtrer les actualités" })).getByLabelText(
+        "Source",
+      ),
+      "ECB_RSS",
+    );
     expect(
       await within(card).findByText("Aucune actualité ne correspond à ces filtres"),
     ).toBeInTheDocument();
-    expect(within(card).getByLabelText("Instrument")).toHaveDisplayValue("Tous les instruments");
+  });
+
+  it("choisit plusieurs instruments par leur nom, au clavier, et les retire en pastille", async () => {
+    const asked: URLSearchParams[] = [];
+    const user = userEvent.setup();
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      [NEWS_ROUTE]: (_init, url) => {
+        asked.push(url.searchParams);
+        return jsonResponse(200, fakeNews(url.searchParams));
+      },
+    });
+    await renderAppAt("/markets");
+    const card = await screen.findByRole("region", { name: "Actualités financières" });
+    await headlines(card, "Actualités financières");
+
+    await user.click(within(card).getByRole("button", { name: "Filtres" }));
+    const dialog = screen.getByRole("dialog", { name: "Filtrer les actualités" });
+    const input = within(dialog).getByRole("combobox", { name: "Instruments" });
+    // Quelques lettres, sans accents ni majuscules ; Entrée choisit la proposition active
+    await user.type(input, "coca");
+    expect(within(dialog).getByRole("option", { name: "Coca-Cola (KO)" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await user.keyboard("{Enter}");
+    await user.type(input, "airb");
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(within(dialog).getByRole("list", { name: "Instruments : choisis" })).toHaveTextContent(
+      /Coca-Cola \(KO\).*Airbus \(AIR\)/,
+    );
+    await waitFor(() => {
+      expect(asked.at(-1)?.getAll("symbol")).toEqual(["KO", "AIR"]);
+    });
+    // Retour arrière sur un champ vide retire le dernier instrument choisi
+    await user.keyboard("{Backspace}");
+    await waitFor(() => {
+      expect(asked.at(-1)?.getAll("symbol")).toEqual(["KO"]);
+    });
+    await user.keyboard("{Escape}");
+    await user.keyboard("{Escape}");
+
+    const chips = within(card).getByRole("list", { name: "Filtres actifs du fil" });
+    await user.click(
+      within(chips).getByRole("button", { name: "Retirer le filtre : Coca-Cola (KO)" }),
+    );
+    await waitFor(() => {
+      expect(asked.at(-1)?.getAll("symbol")).toEqual([]);
+    });
   });
 
   it("ne garde sur la fiche d'un instrument que ses actualités", async () => {

@@ -24,6 +24,10 @@ export const DEFAULT_TEMPLATE_IDS = [
   "momentum",
 ];
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+/** Bornes d'une protection, en % du prix d'entrée : celles du serveur (0,5 % à 90 %). */
+export const MIN_PROTECTION_PERCENT = 0.5;
+export const MAX_PROTECTION_PERCENT = 90;
+const PERCENT = 100;
 /** Comme le serveur (CUSTOM_NAME_MAX_LENGTH). */
 export const BUILT_NAME_MAX_LENGTH = 60;
 
@@ -33,6 +37,9 @@ export const backtestSchema = z
     firstDay: z.string().regex(ISO_DAY, "Choisissez une date de début."),
     lastDay: z.string().regex(ISO_DAY, "Choisissez une date de fin."),
     initialCapital: z.string(),
+    /** Protections communes, en % du prix d'entrée ; vide : aucune (ADR-021 D11). */
+    stopLoss: z.string(),
+    takeProfit: z.string(),
     strategies: z
       .array(
         z.discriminatedUnion("source", [
@@ -68,6 +75,24 @@ export const backtestSchema = z
         message: "De 100 à 100 000 000.",
       });
     }
+    for (const field of ["stopLoss", "takeProfit"] as const) {
+      const text = normalizeDecimalInput(values[field]);
+      if (text === "") {
+        continue;
+      }
+      const percent = Number(text);
+      if (
+        Number.isNaN(percent) ||
+        percent < MIN_PROTECTION_PERCENT ||
+        percent > MAX_PROTECTION_PERCENT
+      ) {
+        context.addIssue({
+          code: "custom",
+          path: [field],
+          message: "De 0,5 à 90 %, ou vide pour aucune protection commune.",
+        });
+      }
+    }
     const span = (Date.parse(values.lastDay) - Date.parse(values.firstDay)) / DAY_MS;
     if (span < MIN_PERIOD_DAYS) {
       context.addIssue({
@@ -100,12 +125,16 @@ export function defaultChoices(templates: StrategyTemplateResponse[]): LibraryCh
   });
 }
 
-/** Les 5 dernières années de l'historique, ou tout l'historique s'il est plus court. */
-export function defaultPeriod(range: HistoryRangeResponse): { firstDay: string; lastDay: string } {
+/** Les `years` dernières années de l'historique (5 par défaut), ou tout l'historique s'il est
+ * plus court. */
+export function defaultPeriod(
+  range: HistoryRangeResponse,
+  years = DEFAULT_YEARS,
+): { firstDay: string; lastDay: string } {
   const last = new Date(`${range.lastDay}T00:00:00Z`);
-  const fiveYearsBefore = new Date(last);
-  fiveYearsBefore.setUTCFullYear(last.getUTCFullYear() - DEFAULT_YEARS);
-  const first = fiveYearsBefore.toISOString().slice(0, 10);
+  const yearsBefore = new Date(last);
+  yearsBefore.setUTCFullYear(last.getUTCFullYear() - years);
+  const first = yearsBefore.toISOString().slice(0, 10);
   return { firstDay: first < range.firstDay ? range.firstDay : first, lastDay: range.lastDay };
 }
 
@@ -115,6 +144,8 @@ export function defaultValues(symbol: string): BacktestValues {
     firstDay: "",
     lastDay: "",
     initialCapital: DEFAULT_CAPITAL,
+    stopLoss: "",
+    takeProfit: "",
     strategies: [],
   };
 }
@@ -130,5 +161,13 @@ export function toBacktestRequest(values: BacktestValues): BacktestCreateRequest
         ? { templateId: choice.templateId, parameters: choice.parameters }
         : { name: choice.name, rules: choice.rules },
     ),
+    ...protectionOf("stopLoss", values.stopLoss),
+    ...protectionOf("takeProfit", values.takeProfit),
   };
+}
+
+/** « 5 » (%) → { stopLoss: "0.05" } ; rien si le champ est vide. */
+function protectionOf(field: "stopLoss" | "takeProfit", percent: string): Record<string, string> {
+  const text = normalizeDecimalInput(percent);
+  return text === "" ? {} : { [field]: String(Number(text) / PERCENT) };
 }

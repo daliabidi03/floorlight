@@ -112,6 +112,16 @@
 - **Exports CSV** : nombres à la virgule décimale (`csvDecimal`), comme les autres tableaux de la plateforme ; la liste garde à part l'instrument, la devise et les dates (`csvOnlyColumns`), que l'écran regroupe.
 - **Les autres résultats** (prédictions, décisions de l'agent, stress tests, études actuarielles) rejoindront la page avec les Phases 7 à 9 ; la page le dit, sans données factices.
 
+## D11 — Protections communes d'un backtest (B3)
+
+- Le formulaire a une section « Protections » : un stop-loss et un take-profit, en %, pour tout le backtest (`stopLoss`, `takeProfit` de `POST /api/v1/market/backtests`, en fraction).
+- Options : (a) les régler stratégie par stratégie, dans le constructeur (D9) ; (b) une valeur commune, appliquée à chaque stratégie ; (c) une valeur commune qui remplace celles des stratégies.
+- **Choix : (b)**, dans le domaine (`rules.py::with_common_protections`) :
+  - une stratégie qui a ses propres protections les garde : sa règle, réglée exprès, prime ;
+  - l'achat-conservation n'en reçoit jamais : c'est la référence de toute comparaison (CLAUDE.md §10, « Référence d'abord ») et doit rester telle quelle.
+- Bornes de toute protection : de 0,5 % à 90 % (`MIN_PROTECTION`, `MAX_PROTECTION`). Hors bornes, 422 avec l'explication (Pydantic à l'entrée, `INVALID_PROTECTION` dans le domaine).
+- La règle de déclenchement est celle de F-STR-03 : jugée à la clôture sur le prix moyen d'entrée, vente le lendemain.
+
 ## Écartés
 
 - **Calculer dans core-api (Java)** : le modèle d'exécution unique est en Python (ADR-002 D7) ; le réécrire serait le dupliquer.

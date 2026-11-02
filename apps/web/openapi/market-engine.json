@@ -11312,6 +11312,46 @@
             "maxItems": 6,
             "minItems": 1,
             "title": "Strategies"
+          },
+          "stopLoss": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 0.9,
+                "minimum": 0.005
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stoploss",
+            "description": "Stop-loss commun, fraction du prix d'entrée (0.05 = 5 %) : pour chaque stratégie qui n'a pas le sien, sauf la référence achat-conservation",
+            "examples": [
+              "0.05"
+            ]
+          },
+          "takeProfit": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 0.9,
+                "minimum": 0.005
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Takeprofit",
+            "description": "Take-profit commun, fraction du prix d'entrée, mêmes règles",
+            "examples": [
+              "0.10"
+            ]
           }
         },
         "type": "object",

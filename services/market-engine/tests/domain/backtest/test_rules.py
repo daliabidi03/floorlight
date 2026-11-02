@@ -12,6 +12,7 @@ from app.domain.backtest.rules import (
     SignalBook,
     StrategyRules,
     momentum,
+    with_common_protections,
 )
 
 PRICE = Operand(OperandKind.PRICE)
@@ -145,3 +146,20 @@ def test_the_lookback_covers_the_longest_indicator() -> None:
 
     assert rules.lookback == 50
     assert index.lookback == 15
+
+
+def test_common_protections_fill_only_the_ones_a_strategy_lacks() -> None:
+    own_stop = StrategyRules((), Match.ALL, (), Match.ANY, stop_loss=Decimal("0.03"))
+
+    protected = with_common_protections(own_stop, Decimal("0.05"), Decimal("0.10"))
+
+    # Le stop-loss de la stratégie prime ; le take-profit commun comble celui qui manque
+    assert (protected.stop_loss, protected.take_profit) == (Decimal("0.03"), Decimal("0.10"))
+    unchanged = with_common_protections(own_stop, None, None)
+    assert (unchanged.stop_loss, unchanged.take_profit) == (Decimal("0.03"), None)
+
+
+def test_common_protections_keep_the_bounds_of_any_protection() -> None:
+    plain = StrategyRules((), Match.ALL, (), Match.ANY)
+    with pytest.raises(ValueError):
+        with_common_protections(plain, Decimal("0.001"), None)

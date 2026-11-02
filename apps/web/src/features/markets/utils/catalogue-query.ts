@@ -123,3 +123,25 @@ export function pageParamsOf(query: CatalogueQuery): PageInstrumentsParams {
 export function hasFilters(query: CatalogueQuery): boolean {
   return searchParamsOf(query).size > 0;
 }
+
+/** Les filtres de la fenêtre : la recherche et la classe d'actifs restent dans la barre. */
+export function advancedFilterCount(query: CatalogueQuery): number {
+  return [
+    query.marketCode !== null,
+    query.sector !== null,
+    query.currency !== null,
+    query.isTradableNow,
+    query.dayMove !== null,
+  ].filter(Boolean).length;
+}
+
+export function withoutAdvancedFilters(query: CatalogueQuery): CatalogueQuery {
+  return {
+    ...query,
+    marketCode: null,
+    sector: null,
+    currency: null,
+    isTradableNow: false,
+    dayMove: null,
+  };
+}

@@ -14,12 +14,11 @@ import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { parseTableView, useTableState } from "@/shared/lib/table-state";
 import { AdminTable, type AdminTableColumn } from "@/shared/ui/AdminTable";
-import { Button } from "@/shared/ui/Button";
+import { ActiveFilterChips } from "@/shared/ui/ActiveFilterChips";
 import { ColumnPicker } from "@/shared/ui/ColumnPicker";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
-import { FilterChip } from "@/shared/ui/FilterChip";
 import { FilterPanel } from "@/shared/ui/FilterPanel";
 import { Pagination } from "@/shared/ui/Pagination";
 import { SelectField } from "@/shared/ui/SelectField";
@@ -259,30 +258,18 @@ export function UsersAccountsTab() {
           ]}
         />
       </FilterPanel>
-      {chips.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <ul aria-label="Filtres actifs" className="flex flex-wrap items-center gap-2">
-            {chips.map((chip) => (
-              <FilterChip
-                key={chip.key}
-                label={chip.label}
-                onRemove={() => {
-                  table.setFilters(chip.without);
-                }}
-              />
-            ))}
-          </ul>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={() => {
-              table.setFilters(NO_USER_FILTERS);
-            }}
-          >
-            Tout effacer
-          </Button>
-        </div>
-      )}
+      <ActiveFilterChips
+        filters={chips.map((chip) => ({
+          key: chip.key,
+          label: chip.label,
+          onRemove: () => {
+            table.setFilters(chip.without);
+          },
+        }))}
+        onClearAll={() => {
+          table.setFilters(NO_USER_FILTERS);
+        }}
+      />
       {directory.isLoading && (
         <div aria-busy="true">
           <Skeleton className="h-64 w-full" />
