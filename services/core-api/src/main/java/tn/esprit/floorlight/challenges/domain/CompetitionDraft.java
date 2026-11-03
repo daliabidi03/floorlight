@@ -3,6 +3,7 @@ package tn.esprit.floorlight.challenges.domain;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.Set;
 import tn.esprit.floorlight.shared.BusinessException;
 import tn.esprit.floorlight.shared.BusinessException.Kind;
@@ -26,7 +27,13 @@ public record CompetitionDraft(
         title = text(title, CompetitionRules.MAX_TITLE_LENGTH, "Le titre");
         description = text(description, CompetitionRules.MAX_DESCRIPTION_LENGTH, "La description");
         rules = text(rules, CompetitionRules.MAX_RULES_LENGTH, "Le règlement");
-        if (startsAt == null || endsAt == null || !startsAt.isBefore(endsAt)) {
+        if (startsAt == null || endsAt == null) {
+            throw invalid("COMPETITION_DATES_INVALID", "Le concours commence avant de finir.");
+        }
+        // À la seconde : la base garde la date telle qu'écrite (elle arrondirait les nanosecondes)
+        startsAt = startsAt.truncatedTo(ChronoUnit.SECONDS);
+        endsAt = endsAt.truncatedTo(ChronoUnit.SECONDS);
+        if (!startsAt.isBefore(endsAt)) {
             throw invalid("COMPETITION_DATES_INVALID", "Le concours commence avant de finir.");
         }
         Duration duration = Duration.between(startsAt, endsAt);

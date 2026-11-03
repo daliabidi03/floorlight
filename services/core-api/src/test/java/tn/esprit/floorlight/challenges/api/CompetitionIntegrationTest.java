@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.within;
 import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -192,7 +193,9 @@ class CompetitionIntegrationTest {
         JsonNode portfolio = api.body(api.get("/api/v1/portfolios/" + alicePortfolio, alice));
         assertThat(portfolio.get("kind").asString()).isEqualTo("COMPETITION");
         assertThat(portfolio.get("initialCapital").asString()).isEqualTo("10000.00");
-        assertThat(Instant.parse(portfolio.get("tradingOpensAt").asString())).isEqualTo(startsAt);
+        // Les dates d'un concours sont gardées à la seconde (CompetitionDraft)
+        assertThat(Instant.parse(portfolio.get("tradingOpensAt").asString()))
+                .isEqualTo(startsAt.truncatedTo(ChronoUnit.SECONDS));
 
         // Avant le début : ni ordre ni réinitialisation
         MvcTestResult early = buy(alice, alicePortfolio);

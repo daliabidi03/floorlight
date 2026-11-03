@@ -19,6 +19,7 @@
 - **Données personnelles des concours oubliées** (tranche 6f, 1/3) : les inscriptions n'étaient pas dans l'export du compte ; ajoutées avec les défis (ADR-026 D7), et vérifiées par le test d'intégration.
 - **Un même quiz réussi deux fois** aurait compté deux fois : seule la première réussite de chaque leçon et de chaque parcours compte (`QuizIntegrationTest.theArenaCountsEachPassedQuizAndEvaluationOnce`).
 - **Contrôle superflu** : `recorded_at >= achieved_at` aurait transformé un décalage d'horloge en erreur sur l'écran des défis, sans rien protéger ; retiré avant la première migration.
+- **CI rouge sur d644316** (job « Java — core-api », non vue avant le commit suivant) : `CompetitionIntegrationTest` relisait la date d'ouverture du portefeuille de concours arrondie à la microseconde (`…51.167390Z` pour `…51.167389645Z`). L'horloge de Linux donne des nanosecondes, PostgreSQL arrondit à la microseconde ; macOS s'arrête à la microseconde, d'où un test vert sur le poste. Cause corrigée dans le domaine : les dates d'un concours sont gardées à la seconde (`CompetitionDraft`), la base garde donc ce que l'API renvoie ; reproduit d'abord par `CompetitionDraftTest.datesAreKeptToTheSecond`, déterministe sur toute machine.
 
 ### Prochaine étape
 

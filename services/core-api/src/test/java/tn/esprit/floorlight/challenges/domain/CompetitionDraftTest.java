@@ -41,6 +41,16 @@ class CompetitionDraftTest {
     }
 
     @Test
+    void datesAreKeptToTheSecond() {
+        // L'horloge de Linux donne des nanosecondes, PostgreSQL arrondit à la microseconde : sans
+        // cette règle, la date relue n'était plus celle écrite (CI rouge du 03/11/2026)
+        CompetitionDraft draft = draft(START.plusNanos(167_389_645), END.plusNanos(999_999_999), "100000", "USD");
+
+        assertThat(draft.startsAt()).isEqualTo(START);
+        assertThat(draft.endsAt()).isEqualTo(END);
+    }
+
+    @Test
     void aCompetitionMovesFromUpcomingToRunningToFinished() {
         Competition competition = new Competition(
                 UUID.randomUUID(), draft(START, END, "100000", "USD"), UUID.randomUUID(), START, START, null, null);
