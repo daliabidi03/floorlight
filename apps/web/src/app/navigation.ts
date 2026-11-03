@@ -421,6 +421,16 @@ export const OTHER_SCREENS: Screen[] = [
     permission: "academy:learn",
   },
   {
+    path: "/arena/competitions/:competitionId",
+    label: "Concours",
+    title: "Concours",
+    description: "Règles, dates, ma participation et classement ajusté au risque.",
+    requirements: ["FOR-06"],
+    phase: 6,
+    icon: Trophy,
+    permission: "arena:compete",
+  },
+  {
     path: "/profile",
     label: "Profil",
     title: "Mon profil",

@@ -17,10 +17,12 @@ import tn.esprit.floorlight.portfolio.PortfolioLedger;
 import tn.esprit.floorlight.portfolio.TradeRecorded;
 import tn.esprit.floorlight.portfolio.TradeSide;
 import tn.esprit.floorlight.portfolio.TradingAccount;
+import tn.esprit.floorlight.portfolio.TradingWindow;
 import tn.esprit.floorlight.portfolio.domain.ConversionTrace;
 import tn.esprit.floorlight.portfolio.domain.ExecutionLine;
 import tn.esprit.floorlight.portfolio.domain.MoneyText;
 import tn.esprit.floorlight.portfolio.domain.Portfolio;
+import tn.esprit.floorlight.portfolio.domain.PortfolioKind;
 import tn.esprit.floorlight.portfolio.domain.PortfolioTransaction;
 import tn.esprit.floorlight.portfolio.domain.PortfolioTransactions;
 import tn.esprit.floorlight.portfolio.domain.Portfolios;
@@ -86,6 +88,15 @@ class PortfolioLedgerService implements PortfolioLedger {
         ConversionTrace conversion = traceOf(trade.rate());
         BigDecimal settlement = conversion.convert(trade.notional(), currency);
         BigDecimal fee = conversion.convert(trade.commission(), currency);
+        if (!portfolio.isTradingOpenAt(trade.executedAt())) {
+            // Ordre en attente déclenché hors du concours (ADR-026 D1) : rien ne change
+            return new LedgerOutcome.Refused(
+                    "TRADING_WINDOW_CLOSED",
+                    new TradingWindow(
+                                    portfolio.tradingOpensAt().orElseThrow(),
+                                    portfolio.tradingClosesAt().orElseThrow())
+                            .closedReason(trade.executedAt()));
+        }
         Optional<Position> open = positions.findOpen(portfolio.id(), trade.symbol());
         Optional<LedgerOutcome.Refused> refusal = refusalOf(trade, portfolio, open, settlement.add(fee));
         if (refusal.isPresent()) {
@@ -221,6 +232,11 @@ class PortfolioLedgerService implements PortfolioLedger {
     private TradingAccount accountOf(Portfolio portfolio) {
         Map<String, BigDecimal> held = positions.findOpenByPortfolio(portfolio.id()).stream()
                 .collect(Collectors.toMap(Position::symbol, Position::quantity));
-        return new TradingAccount(portfolio.id(), portfolio.referenceCurrency().name(), portfolio.cash(), held);
+        TradingWindow window = portfolio.kind() == PortfolioKind.COMPETITION
+                ? new TradingWindow(
+                        portfolio.tradingOpensAt().orElseThrow(),
+                        portfolio.tradingClosesAt().orElseThrow())
+                : null;
+        return new TradingAccount(portfolio.id(), portfolio.referenceCurrency().name(), portfolio.cash(), held, window);
     }
 }

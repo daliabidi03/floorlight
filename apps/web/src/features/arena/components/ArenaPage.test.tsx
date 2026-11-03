@@ -1,0 +1,193 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import type { CompetitionRequest, CompetitionResponse } from "@/shared/lib/api/generated/core-api";
+import {
+  fakeAccount,
+  type FakeHandler,
+  sentJson,
+  sessionHandlers,
+  stubPlatform,
+  TRADER_PERMISSIONS,
+} from "@/test/fake-api";
+import {
+  arenaHandlers,
+  FAKE_ALREADY_JOINED,
+  FAKE_INSTRUCTOR_COMPETITIONS,
+  FAKE_INVALID_COMPETITION,
+  FAKE_RUNNING_BOARD,
+  FAKE_TRADER_COMPETITIONS,
+} from "@/test/fake-arena";
+import { jsonResponse, renderAppAt } from "@/test/render";
+
+const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
+const INSTRUCTOR = fakeAccount({
+  roles: ["INSTRUCTOR"],
+  permissions: [
+    "market:read",
+    "academy:learn",
+    "arena:compete",
+    "learning_content:manage",
+    "competition:manage",
+    "market_scenario:manage",
+    "learner_progress:read",
+  ],
+});
+const RUNNING_ID = FAKE_RUNNING_BOARD.competition.id;
+
+/** Espaces insécables de fr-FR remplacées, pour chercher un texte écrit. */
+function plain(text: string | null): string {
+  return (text ?? "").replace(/\u202f|\u00a0/g, " ");
+}
+
+function open(account = TRADER, handlers: Record<string, FakeHandler> = {}) {
+  stubPlatform({ ...sessionHandlers(account), ...arenaHandlers(), ...handlers });
+  return renderAppAt("/arena");
+}
+
+describe("L'Arène : concours (FOR-06)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("montre les concours en cours, puis à venir, puis terminés, avec ma participation", async () => {
+    await open();
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Arène" })).toBeVisible();
+    const list = screen.getByRole("region", { name: "Concours" });
+    const titles = (await within(list).findAllByRole("heading", { level: 2 })).map(
+      (heading) => heading.textContent,
+    );
+    expect(titles).toEqual(["Concours de novembre", "Semaine des taux", "Sprint d'une heure"]);
+    expect(screen.getByText("Classé 2e sur 2")).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Comment se joue le classement" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Nouveau concours" })).toBeNull();
+    // Inscrit partout : aucun bouton d'inscription
+    expect(screen.queryByRole("button", { name: /^S'inscrire/ })).toBeNull();
+  });
+
+  it("s'inscrire à un concours ouvre le portefeuille dédié ; la carte le dit ensuite", async () => {
+    const user = userEvent.setup();
+    let list: CompetitionResponse[] = FAKE_TRADER_COMPETITIONS.map((competition) =>
+      competition.id === RUNNING_ID
+        ? { ...competition, myEntry: null, participantCount: 1 }
+        : competition,
+    );
+    const joined = FAKE_TRADER_COMPETITIONS.find((competition) => competition.id === RUNNING_ID);
+    await open(TRADER, {
+      "GET /api/v1/competitions": () => jsonResponse(200, list),
+      [`POST /api/v1/competitions/${RUNNING_ID}/entries`]: () => {
+        list = FAKE_TRADER_COMPETITIONS;
+        return jsonResponse(201, joined);
+      },
+    });
+
+    await user.click(
+      await screen.findByRole("button", { name: "S'inscrire à Concours de novembre" }),
+    );
+
+    const card = screen.getByRole("region", { name: "Concours de novembre" });
+    expect(await within(card).findByText("2 inscrits")).toBeVisible();
+    expect(within(card).getByText(/^Inscrit le /)).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^S'inscrire/ })).toBeNull();
+  });
+
+  it("une inscription refusée est expliquée par le serveur", async () => {
+    const user = userEvent.setup();
+    const list = FAKE_TRADER_COMPETITIONS.map((competition) =>
+      competition.id === RUNNING_ID ? { ...competition, myEntry: null } : competition,
+    );
+    await open(TRADER, {
+      "GET /api/v1/competitions": () => jsonResponse(200, list),
+      [`POST /api/v1/competitions/${RUNNING_ID}/entries`]: () =>
+        jsonResponse(409, FAKE_ALREADY_JOINED),
+    });
+
+    await user.click(
+      await screen.findByRole("button", { name: "S'inscrire à Concours de novembre" }),
+    );
+
+    expect(await screen.findByText(FAKE_ALREADY_JOINED.detail)).toBeVisible();
+  });
+
+  it("sans concours, l'écran le dit ; en panne, il propose de réessayer", async () => {
+    await open(TRADER, { "GET /api/v1/competitions": () => jsonResponse(200, []) });
+    expect(await screen.findByText("Aucun concours pour l'instant")).toBeVisible();
+    vi.unstubAllGlobals();
+
+    await open(TRADER, {
+      "GET /api/v1/competitions": () =>
+        jsonResponse(503, { status: 503, code: "UNAVAILABLE", detail: "Service indisponible." }),
+    });
+    expect(await screen.findByRole("button", { name: "Réessayer" })).toBeVisible();
+  });
+
+  it("le formateur écrit un concours ; il suit sans concourir, faute de passer des ordres", async () => {
+    const user = userEvent.setup();
+    const created: CompetitionRequest[] = [];
+    await open(INSTRUCTOR, {
+      "GET /api/v1/competitions": () => jsonResponse(200, FAKE_INSTRUCTOR_COMPETITIONS),
+      "POST /api/v1/competitions": (init) => {
+        created.push(sentJson(init) as CompetitionRequest);
+        return jsonResponse(201, FAKE_INSTRUCTOR_COMPETITIONS[0]);
+      },
+    });
+
+    expect(await screen.findByText("Vous suivez les concours sans y concourir")).toBeVisible();
+    expect(screen.queryByRole("button", { name: /^S'inscrire/ })).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Nouveau concours" }));
+    const dialog = await screen.findByRole("dialog", { name: "Nouveau concours" });
+    await user.click(within(dialog).getByRole("button", { name: "Enregistrer le concours" }));
+    expect(await within(dialog).findByText("Titre : à remplir.")).toBeVisible();
+    expect(created).toHaveLength(0);
+
+    await user.type(within(dialog).getByRole("textbox", { name: "Titre" }), "Concours d'hiver");
+    await user.type(
+      within(dialog).getByRole("textbox", { name: /Description/ }),
+      "Deux semaines sur les matières premières.",
+    );
+    await user.type(within(dialog).getByRole("textbox", { name: /Règles/ }), "Tout est permis.");
+    const capital = within(dialog).getByRole("textbox", { name: "Capital de chaque portefeuille" });
+    await user.clear(capital);
+    await user.type(capital, "50 000,5");
+    await user.click(within(dialog).getByRole("button", { name: "Enregistrer le concours" }));
+
+    await waitFor(() => {
+      expect(created).toHaveLength(1);
+    });
+    const [request] = created;
+    expect(request?.title).toBe("Concours d'hiver");
+    expect(request?.initialCapital).toBe("50000.5");
+    expect(request?.referenceCurrency).toBe("USD");
+    // Demain 9 h dans le fuseau du navigateur, pour une semaine, en instants UTC
+    const startsAt = new Date(request?.startsAt ?? "");
+    const endsAt = new Date(request?.endsAt ?? "");
+    expect(startsAt.getHours()).toBe(9);
+    expect(endsAt.getTime() - startsAt.getTime()).toBe(7 * 24 * 3_600_000);
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+  });
+
+  it("un concours refusé par le serveur garde le formulaire ouvert, avec l'explication", async () => {
+    const user = userEvent.setup();
+    await open(INSTRUCTOR, {
+      "GET /api/v1/competitions": () => jsonResponse(200, FAKE_INSTRUCTOR_COMPETITIONS),
+      "POST /api/v1/competitions": () => jsonResponse(400, FAKE_INVALID_COMPETITION),
+    });
+
+    await user.click(await screen.findByRole("button", { name: "Nouveau concours" }));
+    const dialog = await screen.findByRole("dialog", { name: "Nouveau concours" });
+    await user.type(within(dialog).getByRole("textbox", { name: "Titre" }), "Trop court");
+    await user.type(within(dialog).getByRole("textbox", { name: /Description/ }), "x");
+    await user.type(within(dialog).getByRole("textbox", { name: /Règles/ }), "x");
+    await user.click(within(dialog).getByRole("button", { name: "Enregistrer le concours" }));
+
+    expect(
+      await within(dialog).findByText(plain(FAKE_INVALID_COMPETITION.detail), {
+        normalizer: (text) => plain(text),
+      }),
+    ).toBeVisible();
+  });
+});

@@ -157,6 +157,7 @@ public class OrderService {
         }
         TradingAccount account =
                 ledger.account(portfolioId, owner.id()).orElseThrow(() -> portfolioNotFound(portfolioId));
+        requireTradingOpen(account);
         InstrumentTerms terms = tradableTerms(ticket.symbol());
         OrderRules.check(ticket, terms.tickSize(), terms.lotSize()).ifPresent(problem -> {
             throw new BusinessException(Kind.RULE_VIOLATION, problem.code(), problem.detail());
@@ -203,6 +204,7 @@ public class OrderService {
     public OrderPreview preview(OrderOwner owner, UUID portfolioId, OrderTicket ticket) {
         TradingAccount account =
                 ledger.account(portfolioId, owner.id()).orElseThrow(() -> portfolioNotFound(portfolioId));
+        requireTradingOpen(account);
         InstrumentTerms terms = tradableTerms(ticket.symbol());
         OrderRules.check(ticket, terms.tickSize(), terms.lotSize()).ifPresent(problem -> {
             throw new BusinessException(Kind.RULE_VIOLATION, problem.code(), problem.detail());
@@ -348,6 +350,17 @@ public class OrderService {
     }
 
     /** Vente à découvert fermée en Phase 4 (ADR-012 D1) : on ne vend que ce que l'on détient. */
+    /** Un portefeuille de concours ne se trade que pendant le concours (ADR-026 D1). */
+    private void requireTradingOpen(TradingAccount account) {
+        Instant now = clock.instant();
+        if (!account.isTradingOpenAt(now)) {
+            throw new BusinessException(
+                    Kind.RULE_VIOLATION,
+                    "TRADING_WINDOW_CLOSED",
+                    account.window().orElseThrow().closedReason(now));
+        }
+    }
+
     private static void requireHeldQuantity(TradingAccount account, OrderTicket ticket) {
         if (ticket.side() == OrderSide.SELL
                 && account.heldQuantity(ticket.symbol()).compareTo(ticket.quantity()) < 0) {

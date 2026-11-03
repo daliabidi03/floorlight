@@ -15,6 +15,7 @@ import tn.esprit.floorlight.portfolio.application.AllocationSlice;
 import tn.esprit.floorlight.portfolio.application.PortfolioSummary;
 import tn.esprit.floorlight.portfolio.application.PositionView;
 import tn.esprit.floorlight.portfolio.domain.CloseReason;
+import tn.esprit.floorlight.portfolio.domain.PortfolioKind;
 import tn.esprit.floorlight.portfolio.domain.PortfolioTransaction;
 import tn.esprit.floorlight.portfolio.domain.Position;
 import tn.esprit.floorlight.portfolio.domain.ReferenceCurrency;
@@ -79,7 +80,22 @@ final class PortfolioContracts {
                     description = "Dernière réinitialisation, vide s'il n'y en a pas eu",
                     types = {"string", "null"},
                     format = "date-time")
-            Instant resetAt) {
+            Instant resetAt,
+
+            @Schema(description = "Personnel, ou dédié à un concours de l'Arène (jamais réinitialisé)")
+            PortfolioKind kind,
+
+            @Schema(
+                    description = "Début de la fenêtre de trading d'un portefeuille de concours",
+                    types = {"string", "null"},
+                    format = "date-time")
+            Instant tradingOpensAt,
+
+            @Schema(
+                    description = "Fin de la fenêtre de trading d'un portefeuille de concours",
+                    types = {"string", "null"},
+                    format = "date-time")
+            Instant tradingClosesAt) {
 
         static PortfolioResponse from(PortfolioSummary summary) {
             return new PortfolioResponse(
@@ -94,7 +110,10 @@ final class PortfolioContracts {
                     summary.isValuationComplete(),
                     summary.openPositionCount(),
                     summary.createdAt(),
-                    summary.resetAt());
+                    summary.resetAt(),
+                    summary.kind(),
+                    summary.tradingOpensAt(),
+                    summary.tradingClosesAt());
         }
     }
 

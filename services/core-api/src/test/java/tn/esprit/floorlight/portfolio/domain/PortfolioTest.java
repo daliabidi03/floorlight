@@ -89,4 +89,30 @@ class PortfolioTest {
                 .hasFieldOrPropertyWithValue("code", "PORTFOLIO_NAME_INVALID");
         assertThatThrownBy(() -> open("1000").rename("x".repeat(61))).isInstanceOf(BusinessException.class);
     }
+
+    @Test
+    void aCompetitionPortfolioTradesOnlyDuringTheCompetitionAndIsNeverReset() {
+        Instant opensAt = NOW.plusSeconds(3600);
+        Instant closesAt = opensAt.plusSeconds(86_400);
+        Portfolio portfolio = Portfolio.openForCompetition(
+                UUID.randomUUID(),
+                OWNER,
+                "Concours : novembre",
+                ReferenceCurrency.USD,
+                new BigDecimal("100000"),
+                NOW,
+                opensAt,
+                closesAt);
+
+        assertThat(portfolio.kind()).isEqualTo(PortfolioKind.COMPETITION);
+        assertThat(portfolio.isTradingOpenAt(opensAt.minusSeconds(1))).isFalse();
+        assertThat(portfolio.isTradingOpenAt(opensAt)).isTrue();
+        assertThat(portfolio.isTradingOpenAt(closesAt.minusSeconds(1))).isTrue();
+        assertThat(portfolio.isTradingOpenAt(closesAt)).isFalse();
+        assertThatThrownBy(() -> portfolio.reset(opensAt))
+                .isInstanceOf(BusinessException.class)
+                .hasFieldOrPropertyWithValue("code", "COMPETITION_PORTFOLIO_RESET");
+        assertThat(open("1000").isTradingOpenAt(NOW)).isTrue();
+        assertThat(open("1000").kind()).isEqualTo(PortfolioKind.PERSONAL);
+    }
 }

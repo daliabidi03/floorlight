@@ -24,6 +24,12 @@ class PlatformModuleTest {
     }
 
     @Test
+    void competitionsAndEntriesAreTheArena() {
+        assertThat(PlatformModule.ofAction("COMPETITION_CREATED")).isEqualTo(PlatformModule.ARENA);
+        assertThat(PlatformModule.ofAction("COMPETITION_JOINED")).isEqualTo(PlatformModule.ARENA);
+    }
+
+    @Test
     void anActionNoLongerKnownCountsAsOther() {
         assertThat(PlatformModule.ofAction("ACTION_RETIREE")).isEqualTo(PlatformModule.OTHER);
     }

@@ -11,6 +11,7 @@ import type {
 import glossary from "../src/test/fixtures/glossary.json" with { type: "json" };
 import { mockAcademy } from "./interface-academy";
 import { mockAdvancedStrategies } from "./interface-advanced-strategies";
+import { mockArena } from "./interface-arena";
 import { mockScenarios } from "./interface-scenarios";
 import { mockPortfolios } from "./interface-portfolios";
 import { mockTrading } from "./interface-trading";
@@ -111,6 +112,7 @@ async function mockAdminSession(page: Page): Promise<void> {
   await mockAcademy(page);
   await mockAdvancedStrategies(page);
   await mockScenarios(page);
+  await mockArena(page);
   // WebSocket simulé : la connexion s'ouvre sans serveur STOMP, donc sans cotation en direct
   // (les parcours réels, eux, utilisent le vrai WebSocket : realtime.spec.ts).
   await page.routeWebSocket("**/ws", () => undefined);

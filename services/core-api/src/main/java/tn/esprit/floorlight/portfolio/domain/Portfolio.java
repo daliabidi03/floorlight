@@ -45,6 +45,15 @@ public class Portfolio {
     @Column(name = "reset_at")
     private Instant resetAt;
 
+    @Enumerated(EnumType.STRING)
+    private PortfolioKind kind;
+
+    @Column(name = "trading_opens_at")
+    private Instant tradingOpensAt;
+
+    @Column(name = "trading_closes_at")
+    private Instant tradingClosesAt;
+
     /** Réservé à JPA. */
     protected Portfolio() {}
 
@@ -66,6 +75,30 @@ public class Portfolio {
         portfolio.initialCapital = capital;
         portfolio.cash = capital;
         portfolio.createdAt = now;
+        portfolio.kind = PortfolioKind.PERSONAL;
+        return portfolio;
+    }
+
+    /**
+     * Portefeuille dédié à un concours (ADR-026 D1) : le capital et la devise du concours, tradé
+     * seulement de {@code opensAt} à {@code closesAt}.
+     */
+    public static Portfolio openForCompetition(
+            UUID id,
+            UUID ownerId,
+            String name,
+            ReferenceCurrency currency,
+            BigDecimal initialCapital,
+            Instant now,
+            Instant opensAt,
+            Instant closesAt) {
+        if (!opensAt.isBefore(closesAt)) {
+            throw new IllegalArgumentException("fenêtre de trading vide : " + opensAt + " → " + closesAt);
+        }
+        Portfolio portfolio = open(id, ownerId, name, currency, initialCapital, now);
+        portfolio.kind = PortfolioKind.COMPETITION;
+        portfolio.tradingOpensAt = opensAt;
+        portfolio.tradingClosesAt = closesAt;
         return portfolio;
     }
 
@@ -97,8 +130,32 @@ public class Portfolio {
 
     /** Retour au capital initial ; positions et ordres sont traités par l'application. */
     public void reset(Instant now) {
+        if (kind == PortfolioKind.COMPETITION) {
+            throw new BusinessException(
+                    Kind.RULE_VIOLATION,
+                    "COMPETITION_PORTFOLIO_RESET",
+                    "Un portefeuille de concours ne se réinitialise pas : le classement en dépend.");
+        }
         cash = initialCapital;
         resetAt = now;
+    }
+
+    /** Un ordre peut-il s'exécuter à cet instant ? Toujours, sauf hors de la fenêtre d'un concours. */
+    public boolean isTradingOpenAt(Instant moment) {
+        return kind != PortfolioKind.COMPETITION
+                || (!moment.isBefore(tradingOpensAt) && moment.isBefore(tradingClosesAt));
+    }
+
+    public PortfolioKind kind() {
+        return kind;
+    }
+
+    public Optional<Instant> tradingOpensAt() {
+        return Optional.ofNullable(tradingOpensAt);
+    }
+
+    public Optional<Instant> tradingClosesAt() {
+        return Optional.ofNullable(tradingClosesAt);
     }
 
     public boolean isOwnedBy(UUID userId) {

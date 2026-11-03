@@ -11,6 +11,7 @@ import {
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
 import { useToastStore } from "@/shared/ui/toast-store";
+import { FAKE_COMPETITION_PORTFOLIO } from "@/test/fake-arena";
 import { marketHandlers } from "@/test/fake-market";
 import {
   fakeAllocation,
@@ -152,6 +153,22 @@ describe("Un portefeuille (UI-03, TRD-04)", () => {
         readsBefore.map((count) => count + 1),
       );
     });
+  });
+
+  it("un portefeuille de concours montre sa fenêtre de trading et ne se réinitialise pas (FOR-06)", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      [`GET /api/v1/portfolios/${FAKE_COMPETITION_PORTFOLIO.id}`]: () =>
+        jsonResponse(200, FAKE_COMPETITION_PORTFOLIO),
+    });
+    await renderAppAt(`/portfolios/${FAKE_COMPETITION_PORTFOLIO.id}`);
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: FAKE_COMPETITION_PORTFOLIO.name }),
+    ).toBeVisible();
+    expect(screen.getByText(/^Portefeuille de concours : il se trade du /)).toBeVisible();
+    expect(screen.getByRole("link", { name: "Voir l'Arène" })).toHaveAttribute("href", "/arena");
+    expect(screen.queryByRole("button", { name: "Réinitialiser" })).toBeNull();
   });
 
   it("dit qu'un portefeuille est introuvable sans révéler à qui il appartient", async () => {

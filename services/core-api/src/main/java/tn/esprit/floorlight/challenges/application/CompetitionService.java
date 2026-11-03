@@ -1,0 +1,277 @@
+package tn.esprit.floorlight.challenges.application;
+
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.floorlight.challenges.domain.Competition;
+import tn.esprit.floorlight.challenges.domain.CompetitionDraft;
+import tn.esprit.floorlight.challenges.domain.CompetitionEntries;
+import tn.esprit.floorlight.challenges.domain.CompetitionEntry;
+import tn.esprit.floorlight.challenges.domain.CompetitionSnapshots;
+import tn.esprit.floorlight.challenges.domain.Competitions;
+import tn.esprit.floorlight.challenges.domain.Leaderboard;
+import tn.esprit.floorlight.challenges.domain.Standing;
+import tn.esprit.floorlight.identity.UserDirectory;
+import tn.esprit.floorlight.portfolio.CompetitionPortfolios;
+import tn.esprit.floorlight.portfolio.TradingWindow;
+import tn.esprit.floorlight.shared.AuditAction;
+import tn.esprit.floorlight.shared.AuditableAction;
+import tn.esprit.floorlight.shared.BusinessException;
+import tn.esprit.floorlight.shared.BusinessException.Kind;
+
+/**
+ * Concours de l'Arène (FOR-06, ADR-026) : les écrire et les gérer (formateur), s'y inscrire avec un
+ * portefeuille dédié, et lire le classement ajusté au risque.
+ */
+@Service
+public class CompetitionService {
+
+    private static final String COMPETITION_TARGET = "COMPETITION";
+    private static final String PORTFOLIO_NAME_PREFIX = "Concours : ";
+    private static final String UNKNOWN_NAME = "Participant";
+
+    private final Competitions competitions;
+    private final CompetitionEntries entries;
+    private final CompetitionSnapshots snapshots;
+    private final CompetitionPortfolios portfolios;
+    private final UserDirectory users;
+    private final ApplicationEventPublisher events;
+    private final Clock clock;
+
+    CompetitionService(
+            Competitions competitions,
+            CompetitionEntries entries,
+            CompetitionSnapshots snapshots,
+            CompetitionPortfolios portfolios,
+            UserDirectory users,
+            ApplicationEventPublisher events,
+            Clock clock) {
+        this.competitions = competitions;
+        this.entries = entries;
+        this.snapshots = snapshots;
+        this.portfolios = portfolios;
+        this.users = users;
+        this.events = events;
+        this.clock = clock;
+    }
+
+    /** Les concours visibles : archivés compris pour qui les gère. */
+    @Transactional(readOnly = true)
+    public List<CompetitionView> list(ArenaUser viewer, boolean canManage) {
+        Instant now = clock.instant();
+        Map<UUID, Integer> counts = entries.countByCompetition();
+        Map<UUID, CompetitionEntry> mine = new HashMap<>();
+        entries.findByUser(viewer.id()).forEach(entry -> mine.put(entry.competitionId(), entry));
+        return competitions.findAll(canManage).stream()
+                .map(competition -> new CompetitionView(
+                        competition,
+                        competition.statusAt(now),
+                        counts.getOrDefault(competition.id(), 0),
+                        Optional.ofNullable(mine.get(competition.id()))))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
+    public CompetitionView get(ArenaUser viewer, UUID competitionId, boolean canManage) {
+        return viewOf(visible(competitionId, canManage), viewer.id());
+    }
+
+    @Transactional
+    public CompetitionView create(ArenaUser author, CompetitionDraft draft) {
+        Instant now = clock.instant();
+        draft.requireFutureEnd(now);
+        Competition competition = new Competition(UUID.randomUUID(), draft, author.id(), now, now, null, null);
+        competitions.add(competition);
+        audit(author, AuditAction.COMPETITION_CREATED, competition);
+        return viewOf(competition, author.id());
+    }
+
+    @Transactional
+    public CompetitionView update(ArenaUser author, UUID competitionId, CompetitionDraft draft) {
+        Competition current = visible(competitionId, true);
+        Instant now = clock.instant();
+        if (!current.isEditableAt(now)) {
+            throw new BusinessException(
+                    Kind.RULE_VIOLATION,
+                    "COMPETITION_STARTED",
+                    "Un concours commencé ne se modifie plus : ses inscrits jouent sur ce qu'ils ont lu.");
+        }
+        draft.requireFutureEnd(now);
+        Competition updated =
+                new Competition(current.id(), draft, current.createdBy(), current.createdAt(), now, null, null);
+        competitions.update(updated);
+        audit(author, AuditAction.COMPETITION_UPDATED, updated);
+        return viewOf(updated, author.id());
+    }
+
+    @Transactional
+    public CompetitionView archive(ArenaUser author, UUID competitionId) {
+        Competition current = visible(competitionId, true);
+        Instant now = clock.instant();
+        Competition archived = new Competition(
+                current.id(),
+                current.draft(),
+                current.createdBy(),
+                current.createdAt(),
+                now,
+                current.isArchived() ? current.archivedAt() : now,
+                current.finalizedAt());
+        competitions.update(archived);
+        audit(author, AuditAction.COMPETITION_ARCHIVED, archived);
+        return viewOf(archived, author.id());
+    }
+
+    /**
+     * S'inscrire (ADR-026 D3) : le portefeuille dédié s'ouvre avec le capital et la devise du
+     * concours, tradé seulement pendant le concours ; sa valeur de départ est relevée.
+     */
+    @Transactional
+    public CompetitionView join(ArenaUser player, UUID competitionId) {
+        Competition competition = visible(competitionId, false);
+        Instant now = clock.instant();
+        if (!competition.isOpenForEntriesAt(now)) {
+            throw new BusinessException(
+                    Kind.RULE_VIOLATION, "COMPETITION_CLOSED", "Ce concours est terminé : on ne s'y inscrit plus.");
+        }
+        if (entries.find(competitionId, player.id()).isPresent()) {
+            throw new BusinessException(Kind.CONFLICT, "ALREADY_JOINED", "Vous êtes déjà inscrit à ce concours.");
+        }
+        CompetitionDraft draft = competition.draft();
+        UUID portfolioId = portfolios.open(
+                player.id(),
+                player.roles(),
+                PORTFOLIO_NAME_PREFIX + draft.title(),
+                draft.referenceCurrency(),
+                draft.initialCapital(),
+                new TradingWindow(draft.startsAt(), draft.endsAt()));
+        entries.add(new CompetitionEntry(competitionId, player.id(), portfolioId, now, null));
+        snapshots.add(portfolioId, now, draft.initialCapital());
+        events.publishEvent(new AuditableAction(
+                player.id(),
+                player.roles(),
+                AuditAction.COMPETITION_JOINED,
+                COMPETITION_TARGET,
+                competitionId.toString(),
+                Map.of("portfolioId", portfolioId.toString())));
+        return viewOf(competition, player.id());
+    }
+
+    /**
+     * Le classement (ADR-026 D2) : figé une fois le concours terminé et clos, sinon en direct, sur
+     * les relevés et la valeur du moment de chaque portefeuille.
+     */
+    @Transactional(readOnly = true)
+    public LeaderboardView leaderboard(ArenaUser viewer, UUID competitionId, boolean canManage) {
+        Competition competition = visible(competitionId, canManage);
+        List<CompetitionEntry> registered = entries.findByCompetition(competitionId);
+        Map<UUID, String> names = users.displayNames(
+                registered.stream().map(CompetitionEntry::userId).toList());
+        CompetitionView view = viewOf(competition, viewer.id());
+        if (competition.isFinalized()) {
+            return new LeaderboardView(
+                    view, true, competition.draft().endsAt(), finalStandings(registered, names, viewer));
+        }
+        Instant now = clock.instant();
+        List<UUID> portfolioIds =
+                registered.stream().map(CompetitionEntry::portfolioId).toList();
+        Map<UUID, List<BigDecimal>> history = snapshots.valuesOf(portfolioIds, now);
+        Map<UUID, BigDecimal> current = portfolios.totalValues(portfolioIds);
+        List<Leaderboard.Participant> participants = new ArrayList<>();
+        for (CompetitionEntry entry : registered) {
+            List<BigDecimal> values = new ArrayList<>(history.getOrDefault(entry.portfolioId(), List.of()));
+            Optional.ofNullable(current.get(entry.portfolioId())).ifPresent(values::add);
+            participants.add(new Leaderboard.Participant(
+                    entry.userId(),
+                    entry.joinedAt(),
+                    Standing.of(competition.draft().initialCapital(), values)));
+        }
+        List<StandingView> standings = Leaderboard.rank(participants).stream()
+                .map(ranked -> {
+                    UUID userId = ranked.participant().userId();
+                    UUID portfolioId = portfolioOf(registered, userId);
+                    return new StandingView(
+                            ranked.rank(),
+                            userId,
+                            names.getOrDefault(userId, UNKNOWN_NAME),
+                            userId.equals(viewer.id()),
+                            current.getOrDefault(
+                                    portfolioId, competition.draft().initialCapital()),
+                            ranked.participant().standing());
+                })
+                .toList();
+        return new LeaderboardView(view, false, now, standings);
+    }
+
+    private List<StandingView> finalStandings(
+            List<CompetitionEntry> registered, Map<UUID, String> names, ArenaUser viewer) {
+        return registered.stream()
+                .filter(entry -> entry.finalResult().isPresent())
+                .sorted(Comparator.comparingInt(
+                        entry -> entry.finalResult().orElseThrow().rank()))
+                .map(entry -> {
+                    CompetitionEntry.FinalStanding result = entry.finalResult().orElseThrow();
+                    return new StandingView(
+                            result.rank(),
+                            entry.userId(),
+                            names.getOrDefault(entry.userId(), UNKNOWN_NAME),
+                            entry.userId().equals(viewer.id()),
+                            result.finalValue(),
+                            result.standing());
+                })
+                .toList();
+    }
+
+    private static UUID portfolioOf(List<CompetitionEntry> registered, UUID userId) {
+        return registered.stream()
+                .filter(entry -> entry.userId().equals(userId))
+                .findFirst()
+                .orElseThrow()
+                .portfolioId();
+    }
+
+    private CompetitionView viewOf(Competition competition, UUID viewerId) {
+        return new CompetitionView(
+                competition,
+                competition.statusAt(clock.instant()),
+                entries.countByCompetition().getOrDefault(competition.id(), 0),
+                entries.find(competition.id(), viewerId));
+    }
+
+    /** Un concours archivé n'existe plus pour les élèves ; qui gère les concours le voit encore. */
+    private Competition visible(UUID competitionId, boolean canManage) {
+        return competitions
+                .findById(competitionId)
+                .filter(competition -> canManage || !competition.isArchived())
+                .orElseThrow(() -> new BusinessException(
+                        Kind.NOT_FOUND, "COMPETITION_NOT_FOUND", "Aucun concours ne porte cet identifiant."));
+    }
+
+    private void audit(ArenaUser author, AuditAction action, Competition competition) {
+        CompetitionDraft draft = competition.draft();
+        events.publishEvent(new AuditableAction(
+                author.id(),
+                author.roles(),
+                action,
+                COMPETITION_TARGET,
+                competition.id().toString(),
+                Map.of(
+                        "title",
+                        draft.title(),
+                        "startsAt",
+                        draft.startsAt().toString(),
+                        "endsAt",
+                        draft.endsAt().toString(),
+                        "initialCapital",
+                        draft.initialCapital().toPlainString() + " " + draft.referenceCurrency())));
+    }
+}

@@ -123,6 +123,9 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
 
   for (const theme of THEMES) {
     test(`écrans publics, thème ${theme.name}`, async ({ page }, testInfo) => {
+      // Cinq écrans, chacun chargé, analysé (axe) puis observé : 20 à 25 s en CI, le délai par
+      // défaut de 30 s ne laissait aucune marge (échec du 03/11/2026 à 31,8 s)
+      test.setTimeout(120_000);
       await watchLoadShifts(page);
       await page.goto("/");
       await setTheme(page, theme);
@@ -181,6 +184,7 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
           { name: "trading de paires", path: "/academy/advanced-strategies?onglet=paires" },
           { name: "scénarios de marché", path: "/academy/scenarios" },
           { name: "débriefing d'un scénario", path: `/academy/scenarios/runs/${INTERFACE_RUN_ID}` },
+          { name: "arène", path: "/arena" },
         ],
         theme,
       );

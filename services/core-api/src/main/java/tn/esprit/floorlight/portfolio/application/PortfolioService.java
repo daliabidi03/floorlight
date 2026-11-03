@@ -58,7 +58,7 @@ public class PortfolioService {
     @Transactional
     public PortfolioSummary open(
             PortfolioOwner owner, String name, ReferenceCurrency currency, BigDecimal initialCapital) {
-        if (portfolios.countByOwner(owner.id()) >= PortfolioRules.MAX_PORTFOLIOS_PER_USER) {
+        if (portfolios.countPersonalByOwner(owner.id()) >= PortfolioRules.MAX_PORTFOLIOS_PER_USER) {
             throw new BusinessException(
                     Kind.RULE_VIOLATION,
                     "PORTFOLIO_LIMIT_REACHED",

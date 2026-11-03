@@ -11,6 +11,7 @@ import {
   formatMoney,
   formatNumber,
   formatPercent,
+  formatPoints,
   formatPlainNumber,
   formatRate,
 } from "./format";
@@ -40,6 +41,12 @@ describe("formatage fr-FR", () => {
     expect(normalizeSpaces(formatRate(-0.00001, 1))).toBe("0,0 %");
     expect(normalizeSpaces(formatPlainNumber(-0.00001))).toBe("0");
     expect(normalizeSpaces(formatNumber(-0.02))).toBe("-0,02");
+  });
+
+  it("écrit un score en points de pourcentage, signé (F-ARN-01)", () => {
+    expect(normalizeSpaces(formatPoints(0.05))).toBe("+5,00 pts");
+    expect(normalizeSpaces(formatPoints(-0.1234))).toBe("-12,34 pts");
+    expect(normalizeSpaces(formatPoints(-0.00001))).toBe("0,00 pts");
   });
 
   it("affiche le signe des pourcentages", () => {

@@ -55,7 +55,11 @@ public enum AuditAction {
     DEMO_CLIENTS_REMOVED("Clients de démonstration retirés"),
     TECHNICAL_DATA_PURGED("Données techniques expirées effacées"),
     USERS_EXPORTED("Liste des comptes exportée"),
-    AUDIT_LOG_EXPORTED("Journal d'audit exporté");
+    AUDIT_LOG_EXPORTED("Journal d'audit exporté"),
+    COMPETITION_CREATED("Concours créé"),
+    COMPETITION_UPDATED("Concours modifié"),
+    COMPETITION_ARCHIVED("Concours archivé"),
+    COMPETITION_JOINED("Inscription à un concours");
 
     private final String label;
 

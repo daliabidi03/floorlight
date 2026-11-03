@@ -26,6 +26,9 @@ export function fakePortfolio(overrides: Partial<PortfolioResponse> = {}): Portf
     openPositionCount: 0,
     createdAt: "2026-10-28T09:00:00Z",
     resetAt: null,
+    kind: "PERSONAL",
+    tradingOpensAt: null,
+    tradingClosesAt: null,
     ...overrides,
   };
 }

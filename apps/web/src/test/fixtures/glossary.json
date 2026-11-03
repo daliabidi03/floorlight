@@ -1073,6 +1073,14 @@
       "lessonSlug": null
     },
     {
+      "code": "competition-score",
+      "term": "Score ajusté au risque",
+      "definition": "Note d'un portefeuille de concours dans l'Arène : son rendement, diminué de la moitié de son drawdown maximal. À rendement égal, celui qui a moins chuté en chemin passe devant.",
+      "example": "Rendement +8 % et drawdown maximal 6 % : score = 8 − ½ × 6 = +5 points.",
+      "category": "RISK",
+      "lessonSlug": "sharpe-et-sortino"
+    },
+    {
       "code": "diversification-score",
       "term": "Score de diversification",
       "definition": "Note sur 100 de la façon dont le risque est réparti : 50 points pour le nombre de positions de même taille équivalent (jusqu'à 10), 25 pour le nombre de classes d'actifs détenues, 25 pour des positions peu corrélées entre elles. Faible sous 40, bon à partir de 70.",

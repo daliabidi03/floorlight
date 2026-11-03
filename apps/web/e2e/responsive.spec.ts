@@ -34,6 +34,7 @@ async function largestOverflowDuring(page: Page, ms: number): Promise<number> {
   );
 }
 
+import { INTERFACE_COMPETITION_ID } from "./interface-arena";
 import { INTERFACE_PORTFOLIO_ID } from "./interface-portfolios";
 import {
   INTERFACE_MARKETS,
@@ -71,6 +72,8 @@ const PAGES = [
   "/academy/advanced-strategies?onglet=couverture",
   "/academy/advanced-strategies?onglet=paires",
   "/academy/scenarios",
+  "/arena",
+  `/arena/competitions/${INTERFACE_COMPETITION_ID}`,
   "/admin/users",
   "/admin/audit-log",
   "/admin/supervision",
@@ -92,6 +95,7 @@ const TABLES_LOADED_AFTER_TITLE: Record<string, string> = {
   "/admin/market-data": "Instruments du catalogue",
   "/admin/market-scenarios": "Scénarios de marché",
   "/academy/scenarios": "Mes parties",
+  [`/arena/competitions/${INTERFACE_COMPETITION_ID}`]: "Classement",
   [`/portfolios/${INTERFACE_PORTFOLIO_ID}`]: "Journal des mouvements de liquidités",
   "/trade": "Ordres du portefeuille",
 };

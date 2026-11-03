@@ -179,7 +179,7 @@ erDiagram
 
 | Entité | Module | Rôle | Exigences |
 |---|---|---|---|
-| `portfolios` ✅ | portfolio | portefeuille virtuel : nom unique par utilisateur (majuscules comprises), devise de référence parmi 6, capital initial, **liquidités dans la devise de référence** (jamais négatives, ADR-012 D1, D7) | TRD-04, UI-03 |
+| `portfolios` ✅ | portfolio | portefeuille virtuel : nom unique par utilisateur (majuscules comprises), devise de référence parmi 6, capital initial, **liquidités dans la devise de référence** (jamais négatives, ADR-012 D1, D7) ; type `PERSONAL` ou `COMPETITION` : un portefeuille de concours a une fenêtre de trading et ne se réinitialise pas (V48, ADR-026 D1) | TRD-04, UI-03, FOR-06 |
 | `positions` ✅ | portfolio | une ligne par position, de l'ouverture au retour à zéro : quantité **signée** (ADR-012 D1), prix moyen, base de coût et P&L réalisé en devise du portefeuille, prix de sortie moyen, fermeture (vente ou réinitialisation) | UI-04, TRD-03 |
 | `portfolio_transactions` ✅ | portfolio | journal des mouvements de liquidités en **ajout seul** (déclencheur PostgreSQL) : capital initial, réinitialisation, achat, vente, frais ; montant signé et liquidités après, dans la devise du portefeuille | TRD-03, TRD-05, SEC-04 |
 | ~~`fx_conversions`~~ | portfolio | remplacée par les colonnes de conversion de `portfolio_transactions` (taux, paires, source, heure, montant avant conversion) : chaque ligne du journal porte sa conversion (ADR-012 D9) | TRD-04, CLAUDE.md §9 |
@@ -218,6 +218,9 @@ erDiagram
         numeric cash "24,8 ; >= 0, aux décimales de la devise (F-TRD-03)"
         timestamptz created_at
         timestamptz reset_at "nul sans réinitialisation"
+        text kind "PERSONAL, COMPETITION (V48, ADR-026 D1)"
+        timestamptz trading_opens_at "concours seulement"
+        timestamptz trading_closes_at "concours seulement"
     }
     positions {
         uuid id PK
@@ -371,9 +374,12 @@ erDiagram
 | `quiz_questions` · `quiz_attempts` | learning | questions de chaque leçon (PK leçon + rang, réponses possibles en JSONB, bonne réponse, explication ; V42) ; tentatives : quiz d'une leçon ou évaluation d'un parcours, questions tirées et réponses en JSONB, score, réussite (V41, ADR-023 D8) | FOR-08 |
 | `exercises` · `exercise_attempts` | learning | exercices réalisés dans le simulateur, chargés par V44 depuis `resources/academy/exercices.json` ; chaque vérification gardée avec son explication, corrigée sur les ordres, protections et positions lus par les API des modules (V43, ADR-023 D11) | FOR-03 |
 | `lesson_reads` | learning | première lecture de chaque leçon par chaque élève (V41) ; la validation, les compétences et l'activité se calculent depuis les tentatives (ADR-023 D9) | FOR-07 |
-| `scenario_sessions` | learning | partie jouée d'un scénario de marché, objectif et débriefing | FOR-05 |
-| `competitions` · `competition_participants` · `leaderboard_entries` | challenges | concours avec portefeuille dédié et classement ajusté au risque | FOR-06 |
+| `competitions` ✅ | challenges | concours écrit par un formateur : titre, description, règles, dates, capital et devise de chaque portefeuille dédié ; archivé (caché aux élèves) ; `finalized_at` quand le classement final est figé (V48, ADR-026) | FOR-06 |
+| `competition_entries` ✅ | challenges | une inscription par élève et par concours (PK concours + élève), avec son portefeuille dédié (unique) ; rang, rendement, drawdown, score et valeur finals, écrits une fois à la fin (F-ARN-01) | FOR-06 |
+| `competition_snapshots` ✅ | challenges | valeur de chaque portefeuille de concours, relevée à l'inscription, chaque heure et à la fin (PK portefeuille + instant) : la base du drawdown maximal | FOR-06 |
 | `challenges` · `challenge_progress` · `badges` · `user_badges` | challenges | défis individuels et badges | FOR-06 |
+
+Les parties des scénarios de marché (FOR-05) sont dans le schéma `market` (`scenario_runs`, ADR-025), pas ici.
 
 ```mermaid
 erDiagram
@@ -385,8 +391,9 @@ erDiagram
     lessons ||--o{ lesson_reads : "lue"
     lessons ||--o{ exercises : "propose"
     exercises ||--o{ exercise_attempts : "tenté"
-    competitions ||--o{ competition_participants : "réunit"
-    competitions ||--o{ leaderboard_entries : "classe"
+    competitions ||--o{ competition_entries : "réunit"
+    portfolios ||--o| competition_entries : "portefeuille dédié"
+    portfolios ||--o{ competition_snapshots : "valeur relevée"
     badges |o--o{ challenges : "récompense"
     challenges ||--o{ challenge_progress : "suivi"
     badges ||--o{ user_badges : "attribué"
@@ -456,36 +463,36 @@ erDiagram
         text explanation "ce qui a été trouvé, ou ce qu'il reste à faire"
         timestamptz checked_at
     }
-    scenario_sessions {
-        uuid id PK
-        uuid user_id FK
-        text scenario_code "réf. externe market.market_scenarios"
-        uuid portfolio_id FK
-        text status
-        numeric score
-        jsonb debrief
-    }
     competitions {
         uuid id PK
-        text title
-        text rules_markdown
+        text title "1 à 80 caractères"
+        text description "1 à 1 000 caractères"
+        text rules "1 à 2 000 caractères"
         timestamptz starts_at
-        timestamptz ends_at
-        numeric initial_capital
-        text ranking_metric "SHARPE, SORTINO, RETURN_OVER_MAX_DRAWDOWN"
-        text status
+        timestamptz ends_at "après starts_at"
+        numeric initial_capital "24,8 ; > 0"
+        text reference_currency "USD, EUR, GBP, JPY, CHF, TND"
+        uuid created_by FK "users"
+        timestamptz created_at
+        timestamptz updated_at
+        timestamptz archived_at "nul tant que visible des élèves"
+        timestamptz finalized_at "classement final figé"
     }
-    competition_participants {
+    competition_entries {
         uuid competition_id PK, FK
         uuid user_id PK, FK
-        uuid portfolio_id FK "portefeuille dédié"
+        uuid portfolio_id FK, UK "portefeuille dédié"
+        timestamptz joined_at
+        int final_rank "nul avant la fin"
+        float8 final_return
+        float8 final_drawdown
+        float8 final_score "F-ARN-01"
+        numeric final_value
     }
-    leaderboard_entries {
-        uuid competition_id PK, FK
-        uuid user_id PK, FK
-        int rank
-        numeric risk_adjusted_score
-        timestamptz computed_at
+    competition_snapshots {
+        uuid portfolio_id PK, FK
+        timestamptz taken_at PK
+        numeric total_value "24,8 ; >= 0"
     }
     challenges {
         uuid id PK
@@ -1360,7 +1367,6 @@ erDiagram
 | Colonne | Pointe vers | Remarque |
 |---|---|---|
 | `core.positions.instrument_symbol`, `core.orders.instrument_symbol` | `market.instruments.symbol` | `core-api` garde les instruments en cache, rechargés depuis `market-engine` |
-| `core.scenario_sessions.scenario_code` | `market.market_scenarios.code` | |
 | `market.backtests.owner_id`, `market.pairs_backtests.owner_id`, `market.scenario_runs.owner_id`, `*.jobs.owner_id`, `ai.agents.owner_id` | `core.users.id` | UUID seul, aucune donnée personnelle copiée |
 | `ai.recommendations.portfolio_id` | `core.portfolios.id` | l'application d'une recommandation passe par `POST /api/v1/orders` (feu de risque compris) |
 | `ai.sentiment_scores.article_id` | `market.news_articles.id` | |

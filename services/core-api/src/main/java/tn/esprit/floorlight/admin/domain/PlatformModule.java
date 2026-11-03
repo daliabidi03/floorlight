@@ -15,6 +15,7 @@ public enum PlatformModule {
     RISK,
     MARKET_DATA,
     ADMINISTRATION,
+    ARENA,
     OTHER;
 
     /** Module d'une action du journal ; une action inconnue (retirée depuis) compte dans « autres ». */
@@ -77,6 +78,7 @@ public enum PlatformModule {
                     TECHNICAL_DATA_PURGED,
                     USERS_EXPORTED,
                     AUDIT_LOG_EXPORTED -> ADMINISTRATION;
+            case COMPETITION_CREATED, COMPETITION_UPDATED, COMPETITION_ARCHIVED, COMPETITION_JOINED -> ARENA;
         };
     }
 }

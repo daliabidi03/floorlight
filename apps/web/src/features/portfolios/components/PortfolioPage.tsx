@@ -16,6 +16,7 @@ import { useLiveValuation } from "../hooks/useLiveValuation";
 import { usePortfolio, usePortfolioPositions } from "../hooks/usePortfolios";
 import { cashShare, profitRatio } from "../utils/performance";
 import { AllocationCard } from "./AllocationCard";
+import { CompetitionWindowLine } from "./CompetitionWindowLine";
 import { PerformanceCard } from "./PerformanceCard";
 import { PortfolioJournalCard } from "./PortfolioJournalCard";
 import { PositionRiskCard } from "./PositionRiskCard";
@@ -97,10 +98,11 @@ export function PortfolioPage() {
                 {portfolio.resetAt !== null &&
                   ` · réinitialisé le ${formatDate(portfolio.resetAt)}`}
               </p>
+              <CompetitionWindowLine portfolio={portfolio} />
             </div>
             <div className="flex flex-wrap gap-3">
               <RenamePortfolioModal portfolio={portfolio} />
-              <ResetPortfolioModal portfolio={portfolio} />
+              {portfolio.kind === "PERSONAL" && <ResetPortfolioModal portfolio={portfolio} />}
             </div>
           </header>
           <section aria-label="Indicateurs du portefeuille">

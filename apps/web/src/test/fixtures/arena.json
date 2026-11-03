@@ -1,0 +1,270 @@
+{
+  "traderList": [
+    {
+      "id": "eb120d25-f07a-4c55-9440-0a37b02004c9",
+      "title": "Semaine des taux",
+      "description": "Obligations et devises au premier plan : comment tenir quand les taux bougent ?",
+      "rules": "Toutes les classes d'actifs sont permises. Le classement retient le score ajusté au risque : rendement moins la moitié du drawdown maximal.",
+      "startsAt": "2026-11-04T08:00:00Z",
+      "endsAt": "2026-11-11T08:00:00Z",
+      "initialCapital": "100000",
+      "referenceCurrency": "USD",
+      "status": "UPCOMING",
+      "participantCount": 1,
+      "isArchived": false,
+      "isFinalized": false,
+      "isEditable": true,
+      "myEntry": {
+        "portfolioId": "7e8b0102-84ee-4156-99ad-9cd143ff239d",
+        "joinedAt": "2026-11-03T02:56:32.155379Z",
+        "finalRank": null
+      }
+    },
+    {
+      "id": "061bffca-ab68-463a-a6e7-9bd275364340",
+      "title": "Concours de novembre",
+      "description": "Une semaine pour faire fructifier 100 000 USD, sans prendre de risques inutiles.",
+      "rules": "Toutes les classes d'actifs sont permises. Le classement retient le score ajusté au risque : rendement moins la moitié du drawdown maximal.",
+      "startsAt": "2026-11-03T02:46:31.729Z",
+      "endsAt": "2026-11-10T02:56:31.729Z",
+      "initialCapital": "100000",
+      "referenceCurrency": "USD",
+      "status": "RUNNING",
+      "participantCount": 2,
+      "isArchived": false,
+      "isFinalized": false,
+      "isEditable": false,
+      "myEntry": {
+        "portfolioId": "64710b0a-9bf6-4e9f-b359-fc8e0637ddf8",
+        "joinedAt": "2026-11-03T02:56:31.988092Z",
+        "finalRank": null
+      }
+    },
+    {
+      "id": "fc0f548e-b3b5-4c97-9db8-93ca1eaf4c7d",
+      "title": "Sprint d'une heure",
+      "description": "Une heure pour battre les autres, frais compris.",
+      "rules": "Toutes les classes d'actifs sont permises. Le classement retient le score ajusté au risque : rendement moins la moitié du drawdown maximal.",
+      "startsAt": "2026-11-03T01:57:31.729Z",
+      "endsAt": "2026-11-03T02:58:31.729Z",
+      "initialCapital": "100000",
+      "referenceCurrency": "USD",
+      "status": "FINISHED",
+      "participantCount": 2,
+      "isArchived": false,
+      "isFinalized": true,
+      "isEditable": false,
+      "myEntry": {
+        "portfolioId": "88f13552-ff6a-4451-a0fa-95146159cf1a",
+        "joinedAt": "2026-11-03T02:56:32.116468Z",
+        "finalRank": 2
+      }
+    }
+  ],
+  "instructorList": [
+    {
+      "id": "eb120d25-f07a-4c55-9440-0a37b02004c9",
+      "title": "Semaine des taux",
+      "description": "Obligations et devises au premier plan : comment tenir quand les taux bougent ?",
+      "rules": "Toutes les classes d'actifs sont permises. Le classement retient le score ajusté au risque : rendement moins la moitié du drawdown maximal.",
+      "startsAt": "2026-11-04T08:00:00Z",
+      "endsAt": "2026-11-11T08:00:00Z",
+      "initialCapital": "100000",
+      "referenceCurrency": "USD",
+      "status": "UPCOMING",
+      "participantCount": 1,
+      "isArchived": false,
+      "isFinalized": false,
+      "isEditable": true,
+      "myEntry": null
+    },
+    {
+      "id": "061bffca-ab68-463a-a6e7-9bd275364340",
+      "title": "Concours de novembre",
+      "description": "Une semaine pour faire fructifier 100 000 USD, sans prendre de risques inutiles.",
+      "rules": "Toutes les classes d'actifs sont permises. Le classement retient le score ajusté au risque : rendement moins la moitié du drawdown maximal.",
+      "startsAt": "2026-11-03T02:46:31.729Z",
+      "endsAt": "2026-11-10T02:56:31.729Z",
+      "initialCapital": "100000",
+      "referenceCurrency": "USD",
+      "status": "RUNNING",
+      "participantCount": 2,
+      "isArchived": false,
+      "isFinalized": false,
+      "isEditable": false,
+      "myEntry": null
+    },
+    {
+      "id": "fc0f548e-b3b5-4c97-9db8-93ca1eaf4c7d",
+      "title": "Sprint d'une heure",
+      "description": "Une heure pour battre les autres, frais compris.",
+      "rules": "Toutes les classes d'actifs sont permises. Le classement retient le score ajusté au risque : rendement moins la moitié du drawdown maximal.",
+      "startsAt": "2026-11-03T01:57:31.729Z",
+      "endsAt": "2026-11-03T02:58:31.729Z",
+      "initialCapital": "100000",
+      "referenceCurrency": "USD",
+      "status": "FINISHED",
+      "participantCount": 2,
+      "isArchived": false,
+      "isFinalized": true,
+      "isEditable": false,
+      "myEntry": null
+    }
+  ],
+  "running": {
+    "competition": {
+      "id": "061bffca-ab68-463a-a6e7-9bd275364340",
+      "title": "Concours de novembre",
+      "description": "Une semaine pour faire fructifier 100 000 USD, sans prendre de risques inutiles.",
+      "rules": "Toutes les classes d'actifs sont permises. Le classement retient le score ajusté au risque : rendement moins la moitié du drawdown maximal.",
+      "startsAt": "2026-11-03T02:46:31.729Z",
+      "endsAt": "2026-11-10T02:56:31.729Z",
+      "initialCapital": "100000",
+      "referenceCurrency": "USD",
+      "status": "RUNNING",
+      "participantCount": 2,
+      "isArchived": false,
+      "isFinalized": false,
+      "isEditable": false,
+      "myEntry": {
+        "portfolioId": "64710b0a-9bf6-4e9f-b359-fc8e0637ddf8",
+        "joinedAt": "2026-11-03T02:56:31.988092Z",
+        "finalRank": null
+      }
+    },
+    "isFinal": false,
+    "asOf": "2026-11-03T02:56:32.865209833Z",
+    "standings": [
+      {
+        "rank": 1,
+        "displayName": "Admin (démo)",
+        "isMe": false,
+        "totalValue": "100000.00",
+        "totalReturn": 0,
+        "maxDrawdown": 0,
+        "score": 0
+      },
+      {
+        "rank": 2,
+        "displayName": "Trader (démo)",
+        "isMe": true,
+        "totalValue": "99998.89",
+        "totalReturn": -0.000011100000000041632,
+        "maxDrawdown": 0.000011100000000005821,
+        "score": -0.000016650000000044542
+      }
+    ]
+  },
+  "upcoming": {
+    "competition": {
+      "id": "eb120d25-f07a-4c55-9440-0a37b02004c9",
+      "title": "Semaine des taux",
+      "description": "Obligations et devises au premier plan : comment tenir quand les taux bougent ?",
+      "rules": "Toutes les classes d'actifs sont permises. Le classement retient le score ajusté au risque : rendement moins la moitié du drawdown maximal.",
+      "startsAt": "2026-11-04T08:00:00Z",
+      "endsAt": "2026-11-11T08:00:00Z",
+      "initialCapital": "100000",
+      "referenceCurrency": "USD",
+      "status": "UPCOMING",
+      "participantCount": 1,
+      "isArchived": false,
+      "isFinalized": false,
+      "isEditable": true,
+      "myEntry": {
+        "portfolioId": "7e8b0102-84ee-4156-99ad-9cd143ff239d",
+        "joinedAt": "2026-11-03T02:56:32.155379Z",
+        "finalRank": null
+      }
+    },
+    "isFinal": false,
+    "asOf": "2026-11-03T02:56:32.895790583Z",
+    "standings": [
+      {
+        "rank": 1,
+        "displayName": "Trader (démo)",
+        "isMe": true,
+        "totalValue": "100000.00",
+        "totalReturn": 0,
+        "maxDrawdown": 0,
+        "score": 0
+      }
+    ]
+  },
+  "finished": {
+    "competition": {
+      "id": "fc0f548e-b3b5-4c97-9db8-93ca1eaf4c7d",
+      "title": "Sprint d'une heure",
+      "description": "Une heure pour battre les autres, frais compris.",
+      "rules": "Toutes les classes d'actifs sont permises. Le classement retient le score ajusté au risque : rendement moins la moitié du drawdown maximal.",
+      "startsAt": "2026-11-03T01:57:31.729Z",
+      "endsAt": "2026-11-03T02:58:31.729Z",
+      "initialCapital": "100000",
+      "referenceCurrency": "USD",
+      "status": "FINISHED",
+      "participantCount": 2,
+      "isArchived": false,
+      "isFinalized": true,
+      "isEditable": false,
+      "myEntry": {
+        "portfolioId": "88f13552-ff6a-4451-a0fa-95146159cf1a",
+        "joinedAt": "2026-11-03T02:56:32.116468Z",
+        "finalRank": 2
+      }
+    },
+    "isFinal": true,
+    "asOf": "2026-11-03T02:58:31.729Z",
+    "standings": [
+      {
+        "rank": 1,
+        "displayName": "Admin (démo)",
+        "isMe": false,
+        "totalValue": "100000",
+        "totalReturn": 0,
+        "maxDrawdown": 0,
+        "score": 0
+      },
+      {
+        "rank": 2,
+        "displayName": "Trader (démo)",
+        "isMe": true,
+        "totalValue": "99998.86",
+        "totalReturn": -0.000011399999999994748,
+        "maxDrawdown": 0.000011399999999994178,
+        "score": -0.000017099999999991837
+      }
+    ]
+  },
+  "competitionPortfolio": {
+    "id": "64710b0a-9bf6-4e9f-b359-fc8e0637ddf8",
+    "name": "Concours : Concours de novembre",
+    "referenceCurrency": "USD",
+    "initialCapital": "100000.00",
+    "cash": "99146.90",
+    "investedValue": "851.99",
+    "totalValue": "99998.89",
+    "profitSinceStart": "-1.11",
+    "isValuationComplete": true,
+    "openPositionCount": 1,
+    "createdAt": "2026-11-03T02:56:31.992768Z",
+    "resetAt": null,
+    "kind": "COMPETITION",
+    "tradingOpensAt": "2026-11-03T02:46:31.729Z",
+    "tradingClosesAt": "2026-11-10T02:56:31.729Z"
+  },
+  "alreadyJoined": {
+    "detail": "Vous êtes déjà inscrit à ce concours.",
+    "instance": "/api/v1/competitions/061bffca-ab68-463a-a6e7-9bd275364340/entries",
+    "status": 409,
+    "title": "Conflit",
+    "code": "ALREADY_JOINED",
+    "correlationId": "a67c51b3-7c40-4f58-83fa-4cbfa73edfb7"
+  },
+  "invalid": {
+    "detail": "Un concours dure d'une heure à un an.",
+    "instance": "/api/v1/competitions",
+    "status": 400,
+    "title": "Requête invalide",
+    "code": "COMPETITION_DURATION_INVALID",
+    "correlationId": "b5ced5c8-4a11-4241-8714-98ff54712f5d"
+  }
+}

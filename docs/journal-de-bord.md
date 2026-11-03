@@ -5,6 +5,34 @@
 
 ---
 
+## 03/11/2026 — Phase 6, tranche 6f (1/3) : les concours de l'Arène (ADR-026)
+
+### Fait
+
+- **Concours** (FOR-06) : le formateur (permission `competition:manage`) écrit un concours dans l'Arène (titre, description, règles, dates, capital et devise de chaque portefeuille), le modifie tant qu'il n'a pas commencé, l'archive (il disparaît pour les élèves ; inscriptions et classements restent). Chaque action est au journal d'audit, et l'usage des modules (ADM-11) compte maintenant l'« Arène ».
+- **Portefeuille dédié** (ADR-026 D1, migration V48) : s'inscrire ouvre un portefeuille `COMPETITION` au capital du concours, hors de la limite des 10 portefeuilles personnels ; il ne se trade qu'entre le début et la fin (refus expliqué à la saisie, et par le grand livre pour un ordre en attente déclenché après la fin) et ne se réinitialise jamais. L'écran du portefeuille le dit et n'offre plus « Réinitialiser » ; sa carte porte « Concours ».
+- **Classement ajusté au risque** (F-ARN-01) : score = rendement − ½ × drawdown maximal, sur les valeurs relevées à l'inscription, chaque heure (tâche planifiée) et à la fin ; en direct pendant le concours (relu chaque minute), puis figé par un passage planifié. Glossaire : « Score ajusté au risque », relié à la leçon Sharpe et Sortino.
+- **Écrans** : Arène (concours en cours, à venir, terminés ; s'inscrire ; écrire et modifier pour le formateur), un concours (ma participation, règles, classement, explication de la formule), nouveau champ de texte sur plusieurs lignes (`TextAreaField`).
+
+### Problèmes trouvés et corrigés
+
+- **Inscription refusée pour une raison technique** (409 « conflit » au premier essai, trouvé par le test d'intégration) : le portefeuille, enregistré par JPA, n'était écrit en base qu'au moment du `flush` ; l'inscription, écrite tout de suite en SQL, y faisait référence avant. Le portefeuille de concours est maintenant écrit immédiatement (`saveAndFlush`).
+- **Inscription sans issue** : analystes et formateurs ont `arena:compete` mais pas `order:place` ; ils pouvaient s'inscrire sans jamais pouvoir trader. L'inscription demande les deux permissions (ADR-026 D3, testé) ; l'écran explique qu'ils suivent les classements.
+- **Montant en nombre flottant dans le contrat** : le capital d'un concours sortait en `number` dans le client TypeScript ; il est maintenant une chaîne décimale validée, comme à l'ouverture d'un portefeuille (CLAUDE.md §9).
+- **Classement tronqué** (capture du parcours) : dans une colonne à côté de « Ma participation », la colonne « Valeur » demandait un défilement ; le classement prend toute la largeur.
+- **Jetons et horloge des tests** : les jetons d'accès suivent l'horloge des tests ; le test d'intégration se reconnecte après chaque saut dans le temps.
+- **CI rouge sur 3a721a9** (job « Parcours réels ») : « écrans publics, thème clair » a dépassé le délai par défaut de Playwright (31,8 s pour 30 s, deux fois). Cinq écrans chargés, analysés et observés prennent 20 à 25 s dans les exécutions vertes : aucune marge. Le test reçoit un délai explicite de 120 s, comme ses voisins (écrans d'un client, d'administration) ; ses vérifications ne changent pas.
+
+### Problèmes ouverts
+
+- `e2e/dashboard.spec.ts` a encore échoué une fois dans `task test:e2e:stack` (03/11/2026) : le glisser-déposer émulé n'a pas déplacé le widget sous la charge de toute la suite ; seul, le fichier passe (6 sur 7 en deux passages simultanés, l'échec restant sur une autre vérification). Même famille que les problèmes ouverts de la tranche 6d ; rien de la tranche n'y touche. Le test n'est pas affaibli ; à reprendre si la CI le confirme.
+
+### Prochaine étape
+
+Tranche 6f, suite : défis individuels et badges (FOR-06), puis statistiques des concours pour l'administration (ADM-11).
+
+---
+
 ## 03/11/2026 — Phase 6, tranche 6e : scénarios de marché jouables et leur gestion (ADR-025)
 
 ### Fait

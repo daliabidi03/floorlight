@@ -1483,6 +1483,21 @@ Parties de scénarios de l'Académie (FOR-05, ADR-025). Cours fictifs, sur des a
 - **Test :** `test_scenarios.py`, `test_scenarios_integration.py`
 - **Affichage :** « Débriefing ».
 
+## Arène (F-ARN)
+
+Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calculés par core-api (`challenges`).
+
+### F-ARN-01 — Score ajusté au risque d'un concours
+
+- **Exigences :** FOR-06 (classement « ajusté au risque, pas seulement le rendement brut »).
+- **Définition :** pour un portefeuille de concours de capital $C$ et de valeurs relevées $V_1, \dots, V_n$ dans l'ordre du temps (à l'inscription, chaque heure, puis la valeur du moment ou finale) : rendement $R = V_n / C - 1$ ; drawdown maximal $DD_{\max} = \max_t (P_t - V_t)/P_t$ avec $P_t = \max(C, V_1, \dots, V_t)$, positif ; **score $= R - \tfrac{1}{2}\,DD_{\max}$**. Classement : score décroissant, puis rendement décroissant, puis inscription la plus ancienne. Sans valeur relevée, $R = DD_{\max} = 0$.
+- **Pourquoi ce score (ADR-026 D2) :** il existe toujours (le ratio de Sharpe n'existe pas pour un portefeuille resté en liquidités, d'écart-type nul) et ne s'inverse jamais (le ratio de Calmar classerait −5 % avec 10 % de drawdown devant −5 % avec 2 %).
+- **Hypothèses et limites :** des relevés horaires, pas chaque cotation : une chute et une remontée dans la même heure échappent au drawdown. La valeur finale est relevée dans la minute qui suit la fin (passage planifié) : plus aucun ordre ne passe, mais le cours des positions encore ouvertes peut bouger dans cette minute. Le rendement et le drawdown sont des statistiques en `double` ; les valeurs, des montants exacts (`BigDecimal`).
+- **Exemple calculé à la main :** capital 100 000 ; valeurs 110 000, 99 000, 104 500. $R = 104\,500 / 100\,000 - 1 = $ **+4,5 %** ; plus haut 110 000, plus bas ensuite 99 000 : $DD_{\max} = 11\,000 / 110\,000 = $ **10 %** ; score $= 0{,}045 - 0{,}5 \times 0{,}10 = $ **−0,005**, soit **−0,50 point**. Un portefeuille resté en liquidités (score 0) passe devant.
+- **Implémentation :** `core-api/.../challenges/domain/Standing.java::of`, classement `Leaderboard.java::rank`
+- **Test :** `StandingTest` (exemple ci-dessus ; baisse dès le départ comptée depuis le capital ; liquidités seules = 0 ; égalités), `CompetitionIntegrationTest` (un achat suivi d'une baisse de 20 % classe derrière celui resté en liquidités)
+- **Affichage :** Arène, « Classement en direct » puis « Classement final » : score en points (« +5,00 pts »), rendement signé, drawdown, valeur ; bulle « Score ajusté au risque » du glossaire.
+
 ## IA (F-AI)
 
 *Prévu en Phase 7 : métriques de prédiction, Markowitz, parité de risque, récompense ajustée au risque de l'agent, z-score d'anomalie, agrégation du sentiment.*

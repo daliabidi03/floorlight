@@ -134,6 +134,16 @@ export function formatDate(value: Date | string): string {
   }).format(typeof value === "string" ? new Date(value) : value);
 }
 
+/** Écart en points de pourcentage, signé : 0.05 → « +5,00 pts » (score de l'Arène, F-ARN-01). */
+export function formatPoints(ratio: Numeric, fractionDigits = 2): string {
+  const points = new Intl.NumberFormat(LOCALE, {
+    signDisplay: "exceptZero",
+    minimumFractionDigits: fractionDigits,
+    maximumFractionDigits: fractionDigits,
+  }).format(toNumber(ratio) * 100);
+  return `${points} pts`;
+}
+
 /** Taux (coupon, taux directeur) : 0.0425 → « 4,25 % », sans signe : ce n'est pas une variation. */
 export function formatRate(ratio: Numeric, fractionDigits = 2): string {
   return new Intl.NumberFormat(LOCALE, {

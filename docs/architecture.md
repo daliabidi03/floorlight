@@ -451,6 +451,23 @@ Chaque client de démonstration appelle l'API HTTP de ce processus avec son jeto
 
 Sur la plateforme, `at` et `asOf` sont absents (port `ReplayedInstant` vide).
 
+### Arène : concours (tranche 6f, ADR-026)
+
+```mermaid
+flowchart LR
+    web["Interface\nArène · Un concours"] --> gw[gateway]
+    gw --> ch["core-api, module challenges"]
+    ch -->|"CompetitionPortfolios : ouvrir, valoriser"| pf["module portfolio"]
+    tr["module trading"] -->|"TradingAccount.isTradingOpenAt"| pf
+    snap["CompetitionSnapshotJob\nchaque heure"] --> ch
+    fin["CompetitionFinalizer\nchaque minute"] --> ch
+    ch --> db[("core : competitions,\ncompetition_entries,\ncompetition_snapshots")]
+```
+
+- **Portefeuille dédié** : le module `challenges` n'appelle que l'API publique `CompetitionPortfolios` du module `portfolio` (ouvrir à l'inscription, valoriser pour le classement). Le portefeuille de concours porte sa fenêtre de trading : le trading la vérifie à la saisie d'un ordre, et le grand livre refuse dans la transaction de l'exécution un ordre en attente déclenché hors de la fenêtre (ADR-026 D1).
+- **Classement** (F-ARN-01) : valeurs relevées à l'inscription, chaque heure (`CompetitionSnapshotJob`) et à la fin ; le classement en direct y ajoute la valeur du moment. Une fois la fin passée, `CompetitionFinalizer` relève la dernière valeur et fige rang, rendement, drawdown et score dans les inscriptions.
+- **Journal d'audit** : concours écrit, modifié, archivé, inscription (`COMPETITION_*`), comptés dans le module « Arène » des statistiques.
+
 ### Console d'administration : statistiques et supervision (étape E3, ADR-019)
 
 ```mermaid

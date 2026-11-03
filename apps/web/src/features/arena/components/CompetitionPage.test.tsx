@@ -1,0 +1,120 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import {
+  fakeAccount,
+  type FakeHandler,
+  sessionHandlers,
+  stubPlatform,
+  TRADER_PERMISSIONS,
+} from "@/test/fake-api";
+import {
+  arenaHandlers,
+  FAKE_FINISHED_BOARD,
+  FAKE_RUNNING_BOARD,
+  FAKE_UPCOMING_BOARD,
+} from "@/test/fake-arena";
+import { jsonResponse, renderAppAt } from "@/test/render";
+
+const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
+const INSTRUCTOR = fakeAccount({
+  roles: ["INSTRUCTOR"],
+  permissions: ["market:read", "academy:learn", "arena:compete", "competition:manage"],
+});
+
+/** Espaces insécables de fr-FR remplacées, pour chercher un texte écrit. */
+function plain(text: string | null): string {
+  return (text ?? "").replace(/\u202f|\u00a0/g, " ");
+}
+
+function open(competitionId: string, account = TRADER, handlers: Record<string, FakeHandler> = {}) {
+  stubPlatform({ ...sessionHandlers(account), ...arenaHandlers(), ...handlers });
+  return renderAppAt(`/arena/competitions/${competitionId}`);
+}
+
+describe("Un concours et son classement (FOR-06)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("en cours : classement en direct ajusté au risque, et mon portefeuille à trader", async () => {
+    const running = FAKE_RUNNING_BOARD.competition;
+    await open(running.id);
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Concours de novembre" }),
+    ).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Classement en direct" })).toBeVisible();
+    const table = screen.getByRole("table", { name: "Classement" });
+    const rows = within(table).getAllByRole("row");
+    expect(rows).toHaveLength(FAKE_RUNNING_BOARD.standings.length + 1);
+    expect(within(table).getByText("Trader (démo) (vous)")).toBeVisible();
+    expect(screen.getByText(/^En tête : Admin \(démo\)/)).toBeVisible();
+    expect(plain(screen.getByText(/^En tête/).textContent)).toMatch(
+      /Vous êtes 2e sur 2, score [-+]?0,00 pts\.$/,
+    );
+    const order = screen.getByRole("link", { name: "Passer un ordre" });
+    expect(order).toHaveAttribute(
+      "href",
+      `/trade?portfolioId=${running.myEntry?.portfolioId ?? ""}`,
+    );
+    expect(screen.getByRole("link", { name: "Mon portefeuille de concours" })).toBeVisible();
+  });
+
+  it("terminé : le classement final est figé, avec mon rang", async () => {
+    await open(FAKE_FINISHED_BOARD.competition.id);
+
+    expect(await screen.findByRole("heading", { name: "Classement final" })).toBeVisible();
+    expect(screen.getByText(/^Vainqueur : Admin \(démo\)/)).toBeVisible();
+    expect(screen.getByText(/^Classé 2e sur 2/)).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Passer un ordre" })).toBeNull();
+  });
+
+  it("un concours archivé ou inconnu est introuvable", async () => {
+    await open("00000000-0000-0000-0000-000000000000", TRADER, {
+      "GET /api/v1/competitions/00000000-0000-0000-0000-000000000000/leaderboard": () =>
+        jsonResponse(404, {
+          status: 404,
+          code: "COMPETITION_NOT_FOUND",
+          detail: "Aucun concours ne porte cet identifiant.",
+        }),
+    });
+
+    expect(await screen.findByText("Concours introuvable")).toBeVisible();
+  });
+
+  it("le formateur modifie un concours à venir, puis l'archive après confirmation", async () => {
+    const user = userEvent.setup();
+    const upcoming = FAKE_UPCOMING_BOARD.competition;
+    const archived: string[] = [];
+    await open(upcoming.id, INSTRUCTOR, {
+      [`POST /api/v1/competitions/${upcoming.id}/archive`]: () => {
+        archived.push(upcoming.id);
+        return jsonResponse(200, { ...upcoming, isArchived: true });
+      },
+    });
+
+    await user.click(await screen.findByRole("button", { name: "Modifier" }));
+    const editor = await screen.findByRole("dialog", { name: "Modifier « Semaine des taux »" });
+    expect(within(editor).getByRole("textbox", { name: "Titre" })).toHaveValue(upcoming.title);
+    expect(
+      within(editor).getByRole("textbox", { name: "Capital de chaque portefeuille" }),
+    ).toHaveValue(upcoming.initialCapital);
+    await user.keyboard("{Escape}");
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Archiver" }));
+    const confirm = await screen.findByRole("dialog", { name: "Archiver « Semaine des taux » ?" });
+    await user.click(within(confirm).getByRole("button", { name: "Oui, archiver" }));
+
+    await waitFor(() => {
+      expect(archived).toEqual([upcoming.id]);
+    });
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+  });
+});

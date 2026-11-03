@@ -201,6 +201,8 @@ export const GLOSSARY_CODES = [
   "out-of-sample",
   "z-score",
   "formation-period",
+  // Arène (FOR-06, ADR-026)
+  "competition-score",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

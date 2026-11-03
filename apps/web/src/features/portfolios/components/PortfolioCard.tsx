@@ -21,8 +21,15 @@ export function PortfolioCard({ portfolio }: { portfolio: PortfolioResponse }) {
             {portfolio.name}
           </Link>
         </h2>
-        <span className="rounded-full border border-border px-2 py-0.5 font-numeric text-xs text-text-muted">
-          {currency}
+        <span className="flex shrink-0 gap-2">
+          {portfolio.kind === "COMPETITION" && (
+            <span className="rounded-full border border-border px-2 py-0.5 text-xs text-text">
+              Concours
+            </span>
+          )}
+          <span className="rounded-full border border-border px-2 py-0.5 font-numeric text-xs text-text-muted">
+            {currency}
+          </span>
         </span>
       </header>
       <div>
