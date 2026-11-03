@@ -1,0 +1,64 @@
+# ADR-028 — IA des marchés et XAI (Phase 7)
+
+- **Statut :** accepté le 03/11/2026.
+- **Exigences concernées :** OBJ-07, IA-00, IA-PRD-01 à 04, IA-AGT-01 à 04, IA-SNT-01 à 03, XAI-00, XAI-INT-01 à 04, XAI-VIS-01 à 05, ADM-04, ADM-07, UI-09, NFR-09 ; CLAUDE.md §10 (référence d'abord, walk-forward, reproductibilité, affichage d'une prédiction).
+- **Liens :**
+  - [ADR-002](ADR-002-architecture.md) D2 (routage), D7 (modèle d'exécution unique), D8 (jobs et worker) ;
+  - [ADR-020](ADR-020-jeux-de-donnees.md) D6 (historique Yahoo autorisé en local, `TrainingDataSource`), D7 (sentiment en français) ;
+  - [ADR-021](ADR-021-strategies-et-backtesting.md) (moteur de backtest sans biais d'anticipation, références).
+
+## Contexte
+
+ai-service n'est encore qu'un squelette (santé, accès). La phase demande des modèles entraînés, comparés à une référence, expliqués, visibles à l'écran et gérés par l'administrateur. Tout tourne sur le poste et en CI, sans GPU ni service payant.
+
+## D1 — Tranches verticales
+
+| Tranche | Contenu | Exigences |
+|---|---|---|
+| 7a | socle : données d'entraînement, jobs, MLflow ; prédiction de tendance (naïf, ARIMA, XGBoost, LSTM) en walk-forward, intervalle, SHAP et LIME, composant `ExplainCard` ; fiche actif, « Mes analyses » ; « Modèles IA » (versions, métriques, activation, ré-entraînement) | IA-PRD-01, XAI-*, ADM-07, UI-09, NFR-09 |
+| 7b | régimes et anomalies (Isolation Forest, z-score) avec alertes sur le graphique ; score de risque et de performance attendue par actif | IA-PRD-03, IA-PRD-04 |
+| 7c | sentiment des actualités (FinBERT ; français, D5), thèmes émergents, comparaison « avec / sans sentiment » | IA-SNT-01 à 03 |
+| 7d | recommandations de portefeuille (Markowitz, parité de risque, rendements attendus par ML), application après confirmation | IA-PRD-02 |
+| 7e | agent de trading : Gymnasium sur le modèle d'exécution unique, PPO et DQN, récompense ajustée au risque, régime et stratégie proposée, journal des décisions expliquées, comparaison aux références | IA-AGT-01 à 04 |
+| 7f | « Données IA » : jeux, sources, licences, versions | ADM-04, OBJ-07 |
+
+## D2 — Où tournent les modèles
+
+- **Entraînement** : un job asynchrone d'ai-service (`POST` → 202 + `jobId`), pris par le worker d'ai-service (même image, autre commande, `libs/jobs`, `FOR UPDATE SKIP LOCKED`). Chaque entraînement est une exécution MLflow : paramètres, graine, source et version des données, métriques de chaque modèle et de la référence, artefacts (modèle, explications globales).
+- **Registre** : MLflow (déjà dans la plateforme). Le modèle « actif » d'une tâche est une version du registre choisie par l'administrateur (ADM-07). Un modèle entraîné sur Yahoo porte l'étiquette de sa source et ne peut pas être activé « pour une mise en ligne » (ADR-020 D6).
+- **Inférence** : ai-service charge la version active et calcule à la demande, avec un cache court ; le résultat affiché porte la date, la version du modèle, l'intervalle et l'avertissement « Simulation éducative — pas un conseil en investissement ».
+- **Worker `ai-jobs`** (précisé le 03/11/2026, tranche 7a) : il donne signe de vie à chaque bloc de la validation walk-forward (vérification de santé de Docker, fichier de battement de cœur), et livre aussi la boîte d'envoi du journal d'audit d'ai-service à core-api (`libs/audit`, ADR-007 D12) : actions `AI_MODEL_TRAINED` et `AI_MODEL_ACTIVATED`, ajoutées à la liste fermée des actions externes de core-api et rangées dans le module « IA des marchés » des statistiques (ADM-11).
+- **Première version active, les suivantes en attente** : la première version entraînée d'un instrument prédit aussitôt ; une nouvelle version attend que l'administrateur l'active (confirmation, action auditée) ; l'ancienne reste gardée et peut être réactivée.
+
+## D3 — Données d'entraînement
+
+- `TrainingDataSource` (ai-service, `domain/`) : un pipeline demande des séries, jamais une base. Première source : **market-engine**, par une route interne nouvelle (`GET /internal/v1/history/daily-closes/{symbol}`) qui renvoie les clôtures quotidiennes de l'historique réel (Yahoo Finance, autorisé en local, D6 d'ADR-020) ou, à défaut, synthétique, **avec la nature de la série** : un modèle entraîné sur du synthétique le dit à l'écran.
+- Un panier d'instruments bien couverts (actions, indices, devises, matières premières) reçoit des modèles ; un instrument hors du panier dit qu'il n'a pas de modèle, au lieu d'une prédiction inventée.
+- **Sources citées** (précisé le 03/11/2026) : chaque version garde la description complète des sources de ses journées d'entraînement (nom, adresse, licence, date de récupération), lue chez market-engine avec la série, et l'écran la cite (règle d'or 6).
+
+## D4 — Prédiction de tendance (IA-PRD-01)
+
+- **Cible** : le rendement logarithmique des 5 prochaines séances, et son signe (tendance). **Variables** : rendements passés (1, 5, 20 séances), volatilité réalisée, RSI, écart aux moyennes mobiles, volume relatif ; sentiment en 7c.
+- **Modèles comparés** : référence naïve (dérive moyenne de la fenêtre, ou zéro), ARIMA (statsmodels), XGBoost, LSTM (PyTorch, petit). **Validation walk-forward** : fenêtre d'entraînement qui avance, chaque prédiction faite sur des données strictement antérieures ; jamais de mélange aléatoire. Un test dédié vérifie qu'aucune variable ne lit l'avenir.
+- **Incertitude** : intervalle tiré des erreurs hors échantillon du walk-forward (quantiles empiriques des résidus, couverture mesurée et affichée).
+- **Mesures** : erreur absolue moyenne, taux de bonne direction, couverture de l'intervalle — pour chaque modèle et pour la référence, dans MLflow et à l'écran. Un modèle qui ne bat pas la référence est montré comme tel.
+- **Modèle affiché** (précisé le 03/11/2026, tranche 7a) : la prévision affichée vient du modèle **appris** (ARIMA, XGBoost ou LSTM) à la plus petite erreur moyenne, jamais de la référence. Raison : sur une marche presque aléatoire, la référence gagne souvent ; affichée seule, elle n'a aucune variable à expliquer, ce qui contredit XAI-INT (« SHAP calculé pour chaque prédiction affichée »). La référence reste la mesure à battre : sa prévision est affichée à côté, et la carte dit en toutes lettres si le modèle « fait mieux » ou « ne fait pas mieux » qu'elle (CLAUDE.md §10). Options écartées : afficher la référence quand elle gagne (pas d'explication possible), ou cacher la comparaison (malhonnête). Formules : F-AI-01 à F-AI-05.
+
+## D5 — Sentiment en français (IA-SNT-01)
+
+- **Anglais** : FinBERT (ProsusAI), poids sous **CC BY-NC-SA 4.0** (carte du modèle, vérifiée le 03/11/2026 ; le code du dépôt est sous Apache-2.0, les poids non) : usage non commercial, attribution, même licence pour une adaptation — le cadre déjà accepté pour Financial PhraseBank (ADR-020 D7). Chaque écran cite le modèle et cette restriction.
+- **Français** : choix détaillé en 7c, dans le cadre d'ADR-020 D7 (traduction automatique étiquetée, jamais mélangée sans le dire, qualité mesurée sur un échantillon relu).
+
+## D6 — Explications (XAI-*)
+
+- **SHAP** pour chaque prédiction affichée (TreeExplainer pour XGBoost ; pour le LSTM et les modèles sans arbre, un explainer générique sur un fond réduit et fixé), **LIME** en complément sur la même prédiction ; ARIMA et la référence s'expliquent par leurs coefficients.
+- Composant réutilisable **`ExplainCard`** : bascule « cette prédiction » (local : contributions signées, cascade) / « le modèle en général » (global : importance moyenne) ; graphique, tableau et phrase en français simple (« la baisse des 5 dernières séances tire la prévision vers le bas… »). Tests : forme et cohérence des valeurs SHAP (somme des contributions + valeur de base = sortie du modèle).
+
+## D7 — Reproductibilité
+
+- Graine fixée et inscrite dans MLflow ; mêmes données et même graine donnent les mêmes mesures (test).
+
+## Conséquences
+
+- Dépendances d'ai-service : numpy, pandas, scikit-learn, statsmodels, xgboost, torch (processeur seulement), shap, lime, mlflow ; puis transformers (7c), gymnasium et stable-baselines3 (7e). Toutes s'installent sous Python 3.14 (essai du 03/11/2026). Sur macOS, XGBoost demande OpenMP : `brew install libomp` (README, prérequis).
+- Nouvelle route interne de market-engine (clôtures quotidiennes) ; ai-service obtient un worker et une table `jobs` dans le schéma `ai`.

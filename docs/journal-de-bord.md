@@ -5,6 +5,55 @@
 
 ---
 
+## 03/11/2026 — Phase 7, tranche 7a : prédiction de tendance expliquée (IA-PRD-01, XAI, ADM-07, UI-09)
+
+### Fait
+
+- **Décisions** : ADR-028 (IA des marchés et XAI : tranches 7a à 7f, modèles dans ai-service, worker `ai-jobs`, registre MLflow, données par `TrainingDataSource`, walk-forward, SHAP et LIME, reproductibilité), précisé en cours de tranche : la prévision affichée vient du **meilleur modèle appris**, jamais de la référence (sans variable, elle ne s'explique pas), la référence restant affichée à côté comme mesure à battre ; chaque version garde la description complète de ses sources.
+- **market-engine** : route interne `GET /internal/v1/history/daily-closes/{symbol}` (clôtures quotidiennes, source et nature observée ou produite par un modèle de chaque journée, sources citées) ; `test_internal_training_history.py`.
+- **libs/audit** (nouveau paquet `floorlight-audit`) : boîte d'envoi du journal d'audit et sa livraison à core-api, partagée par les services Python ; ai-service l'utilise.
+- **ai-service** : variables et cible (F-AI-01), walk-forward avec purge de l'horizon (F-AI-02), intervalle à 80 % et mesures (F-AI-03), référence naïve, ARIMA(1,0,0), XGBoost, LSTM (F-AI-04), SHAP, LIME, importance globale et phrase (F-AI-05) ; entraînement en calcul long (202 + job, worker `ai-jobs`, signe de vie à chaque bloc), registre MLflow (paramètres, graine, mesures, sources, paquet des modèles) ; prédiction de la version active avec cache de 10 minutes ; « Mes analyses » ; activation auditée. Migration Alembic 0002 (jobs, audit_outbox, trend_models, prediction_analyses). Sans version active, la fiche actif reçoit une réponse vide (200, `prediction: null`) et le dit ; erreurs en Problem Details : 404 `NO_TREND_MODEL` (garder une analyse sans modèle), `INSTRUMENT_NOT_FOUND`, 503 `HISTORY_UNAVAILABLE`. 50 tests (domaine, ML, client, intégration sur PostgreSQL réel avec le worker et un registre MLflow SQLite).
+- **core-api** : actions d'audit externes `AI_MODEL_TRAINED` et `AI_MODEL_ACTIVATED` (module « IA des marchés » des statistiques) ; 11 termes du glossaire central (V51 : prédiction de tendance, référence naïve, walk-forward, intervalle, couverture, erreur absolue moyenne, taux de bonne direction, contribution SHAP, LIME, importance des variables, rendement logarithmique).
+- **Interface** : `ExplainCard` réutilisable (phrase, niveau de confiance, barres divergentes et tableau des contributions, bascule local / global, accord de LIME avec SHAP), carte « Tendance prévue par l'IA » de la fiche actif (sens, intervalle, prix attendu, référence, verdict face à la référence, comparaison des modèles, version, sources, avertissement, « Garder dans Mes analyses »), écran Administration › Modèles IA (entraînement suivi en direct, versions, détail, activation confirmée), « Mes prédictions » dans Mes analyses. Tests : `ExplainCard.test.tsx`, `TrendPredictionCard.test.tsx`, `AiModelsPage.test.tsx`, `MyAnalysesPage.test.tsx` ; parcours réel `trend-prediction.spec.ts` ; affichage à 320 px vérifié (`responsive.spec.ts`).
+- **Constat honnête sur données réelles** (KO, Yahoo Finance, 885 séances de test) : ARIMA bat à peine la référence (erreur moyenne 1,744 % contre 1,745 %), XGBoost et LSTM ne la battent pas, aucun ne dépasse 50 % de bonnes directions, l'intervalle « à 80 % » couvre 70 % des cas. L'écran le dit tel quel. Entraînement : 14 à 25 s.
+- **Dépendances** (ADR-001) : `xgboost-cpu` sous Linux (la roue complète tirait 291 Mo de CUDA), torch 2.15.0 CPU, `mlflow-skinny`, shap, lime ; `brew install libomp` ajouté aux prérequis macOS du README.
+
+### Défauts trouvés et corrigés pendant la tranche
+
+- Une bulle « C'est quoi ? » (bouton) dans un `<summary>` : contrôle imbriqué, signalé par axe ; déplacée dans le contenu.
+- Textes pour lecteurs d'écran (`sr-only`, en position absolue) sortis de la zone de défilement d'un tableau : débordement horizontal de 330 px sur mobile ; la zone de défilement devient leur bloc conteneur (`relative`), comme pour les tableaux existants.
+- Nom accessible « Détailsde la version 1 » après reformatage : espace remis hors du texte masqué.
+- Le worker ne donnait signe de vie qu'une fois par modèle : la validation du LSTM pouvait dépasser la fenêtre de santé ; désormais à chaque bloc.
+- Parcours réels (19:44 à 19:58) : 10 rouges sur 124, dont 7 parce que la fiche d'un instrument sans modèle recevait un 404, que le navigateur inscrit en erreur dans la console (règle d'or 16) : un état attendu n'est pas une erreur ; la route répond désormais 200 avec `prediction: null`. Les 3 autres (leçon, panneau du cuivre, « Ouverture de votre espace… ») : écrans encore en chargement après 5 s ; rejoués seuls après la correction.
+
+### En cours — point de reprise (03/11/2026 19:12, avant le rechargement de la fenêtre)
+
+- **Rien de la tranche 7a n'est encore commité** : tout est dans l'arbre de travail (97 fichiers modifiés ou nouveaux, dont ce journal, la matrice, ADR-001, ADR-028, `docs/formules.md` F-AI-01 à F-AI-05, `libs/audit/`, ai-service, core-api V51, l'interface et `e2e/trend-prediction.spec.ts`).
+- **Vérifié** : tests ai-service (50), core-api ciblés (`PlatformModuleTest`, `InternalAuditIntegrationTest`, `GlossaryIntegrationTest`, `ArchitectureRulesTest`), tests web des nouveaux écrans, `responsive.spec.ts` sur `/markets/KO` et `/admin/ai-models`, parcours réel `trend-prediction.spec.ts` vert sur la plateforme démarrée (images reconstruites, `MARKET_SESSION_HOURS=ignored`).
+- **`task check`, premier passage** : rouge au formatage (Prettier, 4 fichiers de test) ; corrigé.
+- **`task check`, second passage** (19:05) : rouge sur un seul test, `StrategyBuilder` « décrit les règles en français pendant la saisie, puis ajoute la stratégie », limite de 5 s dépassée (5,3 s) pendant la suite complète, plateforme Docker démarrée ; rejoué seul : vert en 1,1 s (4/4). Saturation du poste, comme les cas déjà notés en tranche 6f ; test inchangé.
+- **`task check`, troisième passage** (19:15) : `StrategyBuilder` vert, mais un autre test rouge, `InstrumentFundamentalsCard` « donne les ratios d'une action… » (sa carte n'est pas apparue dans la seconde d'attente). Un test différent à chaque passage : cause commune, cherchée et mesurée (19:18 à 19:30) :
+  - **poste saturé** : 24 Go de RAM, moins de 100 Mo libres, 10 à 11 Go compressés, charge 12 à 15 pour 10 cœurs (VS Code ≈ 1,5 cœur, machine virtuelle Docker ≈ 0,8 cœur alors que ses conteneurs sont presque inactifs, une autre pile Supabase « apercu » d'un autre projet, ≈ 0,7 Go) ; la plateforme Floorlight occupe 5,2 Go, dont ≈ 1 Go pour ai-service et ai-jobs, nouveaux en Phase 7 ;
+  - **pas les workers Vitest** : 3 workers au lieu de 5, suite plus longue de 40 % (80 → 112 s) sans gain sur les tests lents ; `maxWorkers: "50%"` est gardé ;
+  - **pas les tests** : requêtes par rôle sur la fiche actif de 2 à 63 ms (427 éléments), carte affichée en 0,3 s sur un poste libre ; `StrategyBuilder` seul en 1,1 s, dont ≈ 0,4 s d'attente réelle du délai de 350 ms de la vérification des règles (comportement voulu) ; pour dépasser 5 s, sa part de calcul (≈ 0,7 s) doit être ralentie environ cinq fois : un pic de saturation ;
+  - **la plateforme démarrée pendant `task check`**, qui n'en a pas besoin (Testcontainers démarre ses propres conteneurs) : arrêtée, suite de 80 à 69 s, test de la fiche fondamentale de 917 à 593 ms, recherche des marchés de 1 986 à 1 447 ms.
+  - **Correction** : `task check` se lance plateforme arrêtée (`docker compose stop`, rien n'est supprimé), puis `MARKET_SESSION_HOURS=ignored task up` pour les parcours réels. Aucun test ni aucune limite modifiés.
+- **`task check`, quatrième passage** (19:31 à 19:41, plateforme arrêtée) : **vert** — lint, types, 921 tests web, tests Python de tous les projets (ai-service : 50), Java (gateway, core-api), 171 parcours de l'interface seule (76 réservés à la plateforme démarrée), build et images. Le « code 1 » affiché venait de l'enveloppe de la commande (`status` est une variable en lecture seule sous zsh), pas de `task check`.
+- **Parcours réels** (19:44 à 19:58) : 10 rouges sur 124 ; cause principale corrigée (ci-dessus, 404 dans la console) ; ai-service reconstruit ; rejeu des 8 fichiers concernés (académie, marchés, temps réel, trading, données de marché, écrans, paramètres de simulation, prédiction) : **30 verts** ; puis suite web complète (921), format, lint et types verts.
+- **Reprendre exactement ici** : 1) et 2) faits (chaîne complète passée, échecs corrigés à leur cause et rejoués) ; 3) `MARKET_SESSION_HOURS=ignored task up`, puis la chaîne complète `task test:e2e:stack` ; 4) commit de la tranche (`feat(ia): prédiction de tendance expliquée, modèles IA, mes prédictions [IA-PRD-01] [XAI-INT-01] [XAI-VIS-05] [ADM-07] [UI-09] [NFR-09]`), push avec le jeton de `daliabidi03`, CI verte ; 5) tranche 7b.
+- **Serveurs MCP du projet** (`.mcp.json` : playwright, chrome-devtools, context7) : demandés le 03/11/2026, pas encore ajoutés ; l'ajout par `claude mcp add --scope project` a été refusé par le contrôle des permissions (paquets `npx …@latest` exécutés sur le poste) et attend ton accord.
+
+### Prochaine étape
+
+- Tranche 7b : régimes de marché et anomalies (Isolation Forest, z-score) avec alertes sur le graphique ; score de risque et de performance attendue par actif, expliqué (IA-PRD-03, IA-PRD-04).
+
+### Problèmes ouverts
+
+- market-engine garde sa propre copie de la boîte d'envoi d'audit ; la remplacer par `libs/audit` supprimerait deux fichiers : à décider avec toi (règle d'or 10).
+- Traduction française de Financial PhraseBank (ADR-020 D7, tranche 7c) : un échantillon doit être relu par une personne ; le nom des relecteurs sera à fournir.
+
+---
+
 ## 03/11/2026 — Fin de Phase 6 : rituel (Académie et Arène)
 
 ### Identifiants relus un par un (`docs/01`) et passages du sujet d'origine (`docs/00`, §3.3 « Formation et Apprentissage », §5 « Administration et Gestion »)

@@ -185,6 +185,14 @@
       "lessonSlug": null
     },
     {
+      "code": "shap-value",
+      "term": "Contribution SHAP",
+      "definition": "Part d'une prévision due à chaque variable, calculée par la méthode SHAP : la valeur de base plus toutes les contributions redonne exactement la prévision.",
+      "example": "Base +0,2 %, rendement des 5 séances −0,5 %, RSI +0,1 % : prévision de −0,2 %.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null
+    },
+    {
       "code": "pre-trade-check",
       "term": "Contrôle avant l'ordre",
       "definition": "Vérification faite avant de passer l'ordre, puis refaite par le serveur au moment où il est passé : l'aperçu de l'écran ne suffit jamais à l'autoriser.",
@@ -231,6 +239,14 @@
       "example": "Créance de 34 000 TND en euros couverte à 80 % : si l'euro baisse de 3 %, la perte passe de 1 020 à 204 TND.",
       "category": "DERIVATIVES",
       "lessonSlug": "couverture-et-paires"
+    },
+    {
+      "code": "interval-coverage",
+      "term": "Couverture de l'intervalle",
+      "definition": "Part des fois où la vraie valeur est réellement tombée dans l'intervalle annoncé. Proche du niveau annoncé, l'intervalle est honnête.",
+      "example": "Intervalle annoncé à 80 %, couverture mesurée de 76 % : l'incertitude est un peu sous-estimée.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null
     },
     {
       "code": "delta-hedging",
@@ -385,6 +401,14 @@
       "lessonSlug": null
     },
     {
+      "code": "mean-absolute-error",
+      "term": "Erreur absolue moyenne",
+      "definition": "Moyenne des écarts entre la prévision et la réalité, sans tenir compte de leur signe. Plus elle est petite, plus le modèle est précis.",
+      "example": "Erreurs de +1 %, −3 % et +2 % : erreur absolue moyenne de 2 %.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null
+    },
+    {
       "code": "atr",
       "term": "Étendue moyenne vraie (ATR)",
       "definition": "Amplitude moyenne d'une bougie, écarts d'ouverture compris : elle mesure la volatilité, dans l'unité du prix.",
@@ -505,6 +529,14 @@
       "lessonSlug": null
     },
     {
+      "code": "feature-importance",
+      "term": "Importance des variables",
+      "definition": "Poids de chaque variable dans les prévisions du modèle en général, et non dans une seule : la moyenne des contributions SHAP, prises sans leur signe.",
+      "example": "Volatilité sur 20 séances : 0,4 point en moyenne ; volume relatif : 0,05 point. Le modèle regarde surtout la volatilité.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null
+    },
+    {
       "code": "stock-index",
       "term": "Indice boursier",
       "definition": "Valeur moyenne d'un panier d'actions, pondérée par leur taille en bourse : il résume l'humeur d'un marché. Il se suit mais ne s'achète pas directement ; il sert de point de comparaison pour un portefeuille.",
@@ -545,6 +577,14 @@
       "lessonSlug": "la-salle-de-marche"
     },
     {
+      "code": "prediction-interval",
+      "term": "Intervalle de prédiction",
+      "definition": "Fourchette dans laquelle la vraie valeur devrait tomber avec une probabilité donnée. Ici, elle est tirée des erreurs passées du modèle, sur des séances qu'il n'avait pas vues.",
+      "example": "Intervalle à 80 % de −2 % à +3 % : sur 100 prévisions, environ 80 réalisations tombent dedans.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null
+    },
+    {
       "code": "market-holiday",
       "term": "Jour férié de bourse",
       "definition": "Jour de semaine où une place reste fermée (fête nationale ou religieuse) : aucun échange, les ordres attendent la séance suivante. Chaque place a son calendrier.",
@@ -582,6 +622,14 @@
       "definition": "Pour une banque, les dettes sont l'activité elle-même (dépôts, financements) : on regarde plutôt combien d'actifs chaque unité de fonds propres porte.",
       "example": "4 424,90 / 362,44 = 12,2 : 12,2 USD d'actifs pour 1 USD de fonds propres.",
       "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": null
+    },
+    {
+      "code": "lime",
+      "term": "LIME",
+      "definition": "Méthode d'explication qui imite le modèle autour d'une seule prévision par une formule simple ; ses poids disent quelles variables comptent à cet endroit. Elle sert à vérifier SHAP.",
+      "example": "Si LIME et SHAP désignent tous deux le RSI sur 14 séances comme la variable principale, l'explication est solide.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
       "lessonSlug": null
     },
     {
@@ -889,6 +937,14 @@
       "lessonSlug": "suivre-son-portefeuille"
     },
     {
+      "code": "trend-prediction",
+      "term": "Prédiction de tendance",
+      "definition": "Estimation, par un modèle, de la variation d'un prix sur les prochaines séances, avec une fourchette d'incertitude. Elle se trompe souvent : c'est un exercice, pas une promesse.",
+      "example": "Prévision de +0,8 % sur 5 séances pour KO, fourchette de −2,1 % à +3,5 % : environ 8 fois sur 10, la vraie variation y tombe.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null
+    },
+    {
       "code": "pre-open",
       "term": "Pré-ouverture",
       "definition": "Moment avant la séance où la place reçoit les ordres sans les exécuter ; le premier cours de la séance en sort.",
@@ -1001,6 +1057,14 @@
       "lessonSlug": null
     },
     {
+      "code": "naive-baseline",
+      "term": "Référence naïve",
+      "definition": "La prévision la plus simple possible, ici la tendance moyenne passée. Un modèle plus compliqué n'est utile que s'il se trompe moins qu'elle.",
+      "example": "Si KO a pris en moyenne 0,1 % par séance, la référence prévoit +0,5 % sur 5 séances, quoi qu'il arrive.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null
+    },
+    {
       "code": "portfolio-reset",
       "term": "Réinitialisation",
       "definition": "Remet le portefeuille à son capital initial : ordres en attente annulés, positions retirées sans être vendues. Le journal garde tout l'historique.",
@@ -1039,6 +1103,14 @@
       "example": "2,04 USD de dividende pour un cours de 70 USD : 2,91 % par an.",
       "category": "FUNDAMENTAL_ANALYSIS",
       "lessonSlug": "fiche-actions"
+    },
+    {
+      "code": "log-return",
+      "term": "Rendement logarithmique",
+      "definition": "Logarithme du rapport entre deux prix. Pour de petites variations, il est presque égal au rendement simple, et il s'additionne d'une séance à l'autre.",
+      "example": "De 100 à 101 USD : rendement simple de 1 %, rendement logarithmique de 0,995 %.",
+      "category": "RISK",
+      "lessonSlug": null
     },
     {
       "code": "period-return",
@@ -1201,6 +1273,14 @@
       "lessonSlug": "fiche-devises"
     },
     {
+      "code": "direction-accuracy",
+      "term": "Taux de bonne direction",
+      "definition": "Part des prévisions qui annoncent le bon sens, hausse ou baisse. Une pièce de monnaie fait 50 % : il faut faire nettement mieux.",
+      "example": "Le bon sens annoncé 540 fois sur 1 000 : taux de bonne direction de 54 %.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null
+    },
+    {
       "code": "exchange-rate",
       "term": "Taux de change",
       "definition": "Prix d'une devise dans une autre. Un achat dans une autre devise que celle du portefeuille est converti au taux du moment, noté au journal avec sa source.",
@@ -1279,6 +1359,14 @@
       "example": "40 000 USD de liquidités + 61 500 USD investis = 101 500 USD.",
       "category": "TRADING",
       "lessonSlug": "suivre-son-portefeuille"
+    },
+    {
+      "code": "walk-forward",
+      "term": "Validation walk-forward",
+      "definition": "Tester un modèle comme dans la vraie vie : il apprend sur le passé, prédit la période suivante, puis on avance et on recommence. Il ne voit jamais l'avenir qu'il prédit.",
+      "example": "Apprendre sur 2021, prédire le 1er trimestre 2022 ; apprendre jusqu'à mars 2022, prédire le 2e trimestre ; et ainsi de suite.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null
     },
     {
       "code": "value-at-risk",

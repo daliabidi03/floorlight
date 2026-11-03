@@ -82,6 +82,8 @@ const PAGES = [
   "/admin/simulation-settings?onglet=modeles",
   "/admin/market-data",
   "/admin/market-scenarios",
+  // Le tableau le plus large de l'IA : versions des modèles et leur comparaison (ADM-07)
+  "/admin/ai-models",
   "/design",
   "/about",
 ];
@@ -95,6 +97,7 @@ const TABLES_LOADED_AFTER_TITLE: Record<string, string> = {
   "/admin/simulation-settings?onglet=modeles": "Paramètres des modèles de prix : Actions",
   "/admin/market-data": "Instruments du catalogue",
   "/admin/market-scenarios": "Scénarios de marché",
+  "/admin/ai-models": "Versions des modèles de KO",
   "/academy/scenarios": "Mes parties",
   [`/arena/competitions/${INTERFACE_COMPETITION_ID}`]: "Classement",
   [`/portfolios/${INTERFACE_PORTFOLIO_ID}`]: "Journal des mouvements de liquidités",

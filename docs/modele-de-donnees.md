@@ -893,6 +893,19 @@ erDiagram
 | `agents` · `agent_runs` · `agent_decisions` | agent RL : configuration, entraînements et évaluations, journal des décisions | IA-AGT-01 à 04 |
 | `jobs` | voir §1 | |
 
+### 4.1 Construit en tranche 7a (prédiction de tendance, ADR-028) — écarts avec le plan
+
+Migration Alembic `0002_tendance`. Les entités prévues ci-dessous restent la cible des tranches suivantes ; pour la tendance, l'implémentation diffère ainsi :
+
+| Table | Rôle | Écart avec le plan |
+|---|---|---|
+| `jobs` | calculs longs (§1) ; type `trend_training` | — |
+| `audit_outbox` | boîte d'envoi du journal d'audit (paquet `libs/audit`), livrée à core-api par le worker `ai-jobs` | non prévue : même mécanisme que market-engine (ADR-007 D12) |
+| `trend_models` | une version entraînée par instrument : modèle retenu, mesures hors échantillon de chaque modèle (`scores`, jsonb), importance globale (jsonb), sources des journées avec nom, licence et date (`data_sources`, jsonb), période d'entraînement et de test, graine, exécution MLflow ; au plus une version active par instrument (index unique partiel `trend_models_one_active`) | remplace `models` pour cette tâche ; le jeu de données est décrit par ses sources (pas encore de table `datasets`, tranche 7f) |
+| `prediction_analyses` | prédiction gardée par un utilisateur dans « Mes analyses » : la réponse affichée, explication comprise (jsonb), et la version qui l'a produite (`model_id` → `trend_models`) | `predictions` et `explanations` ne sont pas stockées à chaque calcul : la prédiction est calculée à la demande (cache de 10 minutes) et n'est écrite que si l'utilisateur la garde |
+
+Les modèles ajustés eux-mêmes (paquet de la version) sont des artefacts MLflow, pas des lignes de la base.
+
 ```mermaid
 erDiagram
     datasets ||--o{ models : "entraîne"

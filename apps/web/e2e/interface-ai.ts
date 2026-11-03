@@ -1,0 +1,21 @@
+import type { Page } from "@playwright/test";
+
+import prediction from "../src/test/fixtures/trend-prediction.json" with { type: "json" };
+import trendModels from "../src/test/fixtures/trend-models.json" with { type: "json" };
+
+/**
+ * IA de l'interface seule (Phase 7) : la prédiction de KO et les versions de ses modèles, réponses
+ * réelles exportées d'ai-service après un entraînement sur l'historique Yahoo Finance. Les autres
+ * instruments n'ont pas de modèle. L'entraînement lui-même est vérifié sur la plateforme démarrée
+ * (trend-prediction.spec.ts).
+ */
+export async function mockAi(page: Page): Promise<void> {
+  await page.route("**/api/v1/ai/predictions/*", (route) => {
+    const symbol = new URL(route.request().url()).pathname.split("/").at(-1) ?? "";
+    return route.fulfill({
+      json: { symbol, prediction: symbol === prediction.symbol ? prediction : null },
+    });
+  });
+  await page.route("**/api/v1/ai/trend-models", (route) => route.fulfill({ json: trendModels }));
+  await page.route("**/api/v1/ai/prediction-analyses", (route) => route.fulfill({ json: [] }));
+}

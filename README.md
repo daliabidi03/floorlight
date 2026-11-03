@@ -40,6 +40,7 @@ Les versions exactes sont figées dans [`docs/decisions/ADR-001-stack.md`](docs/
 
 ```bash
 brew install git go-task uv node mkcert nss   # nss : pour que Firefox reconnaisse le certificat local
+brew install libomp                           # OpenMP : XGBoost d'ai-service, pour ses tests sur le poste
 brew install --cask docker temurin@21
 uv python install 3.14
 mkcert -install                               # une seule fois : mot de passe macOS demandé

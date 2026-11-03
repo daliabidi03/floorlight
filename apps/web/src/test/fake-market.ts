@@ -361,6 +361,9 @@ export function marketHandlers(
     handlers[`GET /api/v1/market/instruments/${detail.symbol}`] = () => jsonResponse(200, detail);
     handlers[`GET /api/v1/market/instruments/${detail.symbol}/fundamentals`] = () =>
       jsonResponse(200, fakeFundamentals(detail));
+    // Fiche actif : aucun modèle de tendance entraîné, sauf si un test en fournit un (IA-PRD-01)
+    handlers[`GET /api/v1/ai/predictions/${detail.symbol}`] = () =>
+      jsonResponse(200, { symbol: detail.symbol, prediction: null });
   }
   return handlers;
 }

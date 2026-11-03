@@ -1,0 +1,188 @@
+import type {
+  JobResponse,
+  PredictionAnalysisResponse,
+  TrendModelResponse,
+  TrendPredictionResponse,
+} from "@/shared/lib/api/generated/ai-service";
+
+/** Une version de KO : XGBoost retenu, qui bat la référence ; données réelles de Yahoo Finance. */
+export function fakeTrendModel(overrides: Partial<TrendModelResponse> = {}): TrendModelResponse {
+  return {
+    id: "m1",
+    symbol: "KO",
+    version: 1,
+    isActive: true,
+    chosenAlgorithm: "XGBOOST",
+    chosenLabel: "XGBoost",
+    scores: [
+      {
+        algorithm: "NAIVE",
+        label: "Référence naïve (tendance moyenne)",
+        meanAbsoluteError: 0.021,
+        directionAccuracy: 0.51,
+        intervalCoverage: 0.79,
+        predictions: 945,
+        isBaseline: true,
+        beatsBaseline: false,
+      },
+      {
+        algorithm: "ARIMA",
+        label: "ARIMA(1,0,0)",
+        meanAbsoluteError: 0.0212,
+        directionAccuracy: 0.5,
+        intervalCoverage: 0.78,
+        predictions: 945,
+        isBaseline: false,
+        beatsBaseline: false,
+      },
+      {
+        algorithm: "XGBOOST",
+        label: "XGBoost",
+        meanAbsoluteError: 0.0192,
+        directionAccuracy: 0.56,
+        intervalCoverage: 0.81,
+        predictions: 945,
+        isBaseline: false,
+        beatsBaseline: true,
+      },
+      {
+        algorithm: "LSTM",
+        label: "LSTM",
+        meanAbsoluteError: 0.0215,
+        directionAccuracy: 0.52,
+        intervalCoverage: 0.77,
+        predictions: 945,
+        isBaseline: false,
+        beatsBaseline: false,
+      },
+    ],
+    globalImportance: [
+      {
+        feature: "volatilite_20j",
+        label: "La volatilité des 20 dernières séances",
+        importance: 0.004,
+      },
+      { feature: "rendement_5j", label: "Le rendement des 5 dernières séances", importance: 0.002 },
+      { feature: "rsi_14", label: "Le RSI sur 14 séances", importance: 0.001 },
+    ],
+    dataSources: [
+      {
+        code: "YAHOO_FINANCE",
+        name: "Yahoo Finance",
+        url: "https://finance.yahoo.com",
+        licence: "Usage personnel et pédagogique, non commercial",
+        retrievedAt: "2026-11-01T08:00:00Z",
+      },
+    ],
+    hasSyntheticDays: false,
+    firstDay: "2021-11-03",
+    lastDay: "2026-11-02",
+    firstTestDay: "2022-11-14",
+    lastTestDay: "2026-10-26",
+    seed: 20261103,
+    mlflowRunId: "0a1b2c3d4e5f",
+    trainedAt: "2026-11-03T09:00:00Z",
+    ...overrides,
+  };
+}
+
+/** Une hausse prévue de KO, expliquée : le rendement des 5 séances pousse vers le haut. */
+export function fakeTrendPrediction(
+  overrides: Partial<TrendPredictionResponse> = {},
+): TrendPredictionResponse {
+  return {
+    symbol: "KO",
+    lastDay: "2026-11-02",
+    lastClose: "70.85",
+    currency: "USD",
+    horizonSessions: 5,
+    direction: "UP",
+    expectedChange: 0.012,
+    lowerChange: -0.021,
+    upperChange: 0.035,
+    intervalLevel: 0.8,
+    expectedPrice: "71.700200",
+    baselineChange: 0.002,
+    model: fakeTrendModel(),
+    explanation: {
+      method: "SHAP exact sur les arbres (TreeExplainer), LIME en complément",
+      outputLabel: "Rendement logarithmique prévu sur 5 séances",
+      baseValue: 0.002,
+      prediction: 0.0119,
+      contributions: [
+        {
+          feature: "rendement_5j",
+          label: "Le rendement des 5 dernières séances",
+          value: 0.018,
+          unit: "PERCENT",
+          contribution: 0.0081,
+        },
+        {
+          feature: "rsi_14",
+          label: "Le RSI sur 14 séances",
+          value: 61.4,
+          unit: "INDEX",
+          contribution: 0.0025,
+        },
+        {
+          feature: "volatilite_20j",
+          label: "La volatilité des 20 dernières séances",
+          value: 0.011,
+          unit: "RATE",
+          contribution: -0.0007,
+        },
+      ],
+      globalImportance: [
+        {
+          feature: "volatilite_20j",
+          label: "La volatilité des 20 dernières séances",
+          importance: 0.004,
+        },
+        {
+          feature: "rendement_5j",
+          label: "Le rendement des 5 dernières séances",
+          importance: 0.002,
+        },
+        { feature: "rsi_14", label: "Le RSI sur 14 séances", importance: 0.001 },
+      ],
+      limeWeights: [
+        { feature: "rendement_5j", label: "Le rendement des 5 dernières séances", weight: 0.006 },
+        { feature: "rsi_14", label: "Le RSI sur 14 séances", weight: 0.001 },
+      ],
+      sentence:
+        "Le rendement des 5 dernières séances tire la prévision vers le haut ; le RSI sur 14 séances la tire aussi vers le haut.",
+    },
+    hasSyntheticDays: false,
+    computedAt: "2026-11-03T10:00:00Z",
+    disclaimer: "Simulation éducative — pas un conseil en investissement.",
+    ...overrides,
+  };
+}
+
+export function fakePredictionAnalysis(
+  overrides: Partial<PredictionAnalysisResponse> = {},
+): PredictionAnalysisResponse {
+  return {
+    id: "a1",
+    symbol: "KO",
+    createdAt: "2026-11-03T10:05:00Z",
+    prediction: fakeTrendPrediction(),
+    ...overrides,
+  };
+}
+
+export function fakeAiJob(overrides: Partial<JobResponse> = {}): JobResponse {
+  return {
+    jobId: "j1",
+    kind: "trend_training",
+    status: "RUNNING",
+    progress: 40,
+    message: "Validation walk-forward : XGBoost, bloc 25 sur 60",
+    resultId: null,
+    error: null,
+    createdAt: "2026-11-03T10:00:00Z",
+    startedAt: "2026-11-03T10:00:01Z",
+    finishedAt: null,
+    ...overrides,
+  };
+}

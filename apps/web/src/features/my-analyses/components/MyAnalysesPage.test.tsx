@@ -10,6 +10,7 @@ import {
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
 import { FAKE_PAIRS_SUMMARY } from "@/test/fake-advanced-strategies";
+import { fakePredictionAnalysis } from "@/test/fake-ai";
 import { fakeBacktest, fakeBacktestSummary } from "@/test/fake-strategies";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
@@ -39,6 +40,7 @@ function stubAnalyses(handlers: Record<string, FakeHandler> = {}, account = TRAD
     "GET /api/v1/market/backtests/b1": () => jsonResponse(200, FIRST),
     "GET /api/v1/market/backtests/b2": () => jsonResponse(200, SECOND),
     "GET /api/v1/market/pairs-backtests": () => jsonResponse(200, []),
+    "GET /api/v1/ai/prediction-analyses": () => jsonResponse(200, []),
     ...handlers,
   });
 }
@@ -228,5 +230,46 @@ describe("Mes analyses (UI-09)", () => {
       "href",
       `/academy/advanced-strategies?onglet=paires&resultat=${FAKE_PAIRS_SUMMARY.id}`,
     );
+  });
+});
+
+describe("Mes prédictions gardées (IA-PRD-01, UI-09)", () => {
+  it("liste mes prédictions et rouvre l'une d'elles telle qu'elle était affichée", async () => {
+    const user = userEvent.setup();
+    const kept = fakePredictionAnalysis();
+    stubAnalyses({
+      "GET /api/v1/ai/prediction-analyses": () => jsonResponse(200, [kept]),
+      "GET /api/v1/ai/prediction-analyses/a1": () => jsonResponse(200, kept),
+    });
+    await renderAppAt("/my-analyses");
+
+    const list = await screen.findByRole("table", { name: "Mes prédictions gardées" });
+    const row = within(list).getByRole("row", { name: /KO/ });
+    expect(row).toHaveTextContent("Hausse prévue");
+    expect(row).toHaveTextContent("+1,20 %");
+    await user.click(within(row).getByRole("button", { name: "Rouvrir la prédiction de KO" }));
+
+    const dialog = await screen.findByRole("dialog", { name: "Prédiction gardée : KO" });
+    expect(await within(dialog).findByText(/tire la prévision vers le haut/)).toBeInTheDocument();
+    expect(dialog).toHaveTextContent("Simulation éducative — pas un conseil en investissement.");
+  });
+
+  it("sans prédiction gardée, dit comment en garder une", async () => {
+    stubAnalyses();
+    await renderAppAt("/my-analyses");
+
+    expect(await screen.findByText("Aucune prédiction gardée")).toBeInTheDocument();
+  });
+
+  it("montre l'erreur si mes prédictions sont indisponibles", async () => {
+    stubAnalyses({
+      "GET /api/v1/ai/prediction-analyses": () =>
+        jsonResponse(503, { status: 503, detail: "Service indisponible" }),
+    });
+    await renderAppAt("/my-analyses");
+
+    expect(
+      await screen.findByText("Vos prédictions sont indisponibles pour le moment."),
+    ).toBeInTheDocument();
   });
 });

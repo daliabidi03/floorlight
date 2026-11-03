@@ -14,6 +14,7 @@ public enum PlatformModule {
     PORTFOLIOS,
     RISK,
     MARKET_DATA,
+    ARTIFICIAL_INTELLIGENCE,
     ADMINISTRATION,
     ARENA,
     ACADEMY,
@@ -67,6 +68,7 @@ public enum PlatformModule {
                     INSTRUMENT_UPDATED,
                     INSTRUMENT_STATUS_CHANGED,
                     DATA_SOURCE_UPDATED -> MARKET_DATA;
+            case AI_MODEL_TRAINED, AI_MODEL_ACTIVATED -> ARTIFICIAL_INTELLIGENCE;
             case USER_INVITED,
                     INVITATION_ACCEPTED,
                     ROLES_CHANGED,

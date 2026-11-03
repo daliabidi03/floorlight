@@ -1,0 +1,143 @@
+import type { ReactNode } from "react";
+
+import { SourcesLine } from "@/features/markets/components/SourcesLine";
+import type { TrendPredictionResponse } from "@/shared/lib/api/generated/ai-service";
+import { formatDate, formatDateTime, formatMoney, formatRate } from "@/shared/i18n/format";
+import type { CurrencyCode } from "@/shared/i18n/format";
+import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import { ChangeValue } from "@/shared/ui/ChangeValue";
+import { DataBadge } from "@/shared/ui/DataBadge";
+import { ExplainCard } from "@/shared/ui/ExplainCard";
+import { Notice } from "@/shared/ui/Notice";
+import { TermLabel } from "@/shared/ui/TermLabel";
+
+import {
+  chosenScores,
+  DIRECTION_LABELS,
+  formatFeatureValue,
+  formatModelOutput,
+  intervalText,
+  verdictOf,
+} from "../utils/prediction-text";
+import { ModelComparisonTable } from "./ModelComparisonTable";
+
+function Figure({ label, children }: { label: ReactNode; children: ReactNode }) {
+  return (
+    <div className="flex flex-col gap-1 rounded-card border border-border bg-surface-1 p-3">
+      <dt className="text-sm text-text-muted">{label}</dt>
+      <dd className="font-numeric text-lg text-text">{children}</dd>
+    </div>
+  );
+}
+
+/**
+ * Une prédiction de tendance telle qu'affichée (IA-PRD-01, CLAUDE.md §10) : la variation prévue et
+ * son intervalle, la référence naïve à battre, la date et la version du modèle, son explication
+ * (SHAP, LIME), la comparaison des modèles, les sources et l'avertissement. Sert à la fiche actif
+ * comme à « Mes analyses », où elle est rouverte sans recalcul.
+ */
+export function TrendPredictionView({ prediction }: { prediction: TrendPredictionResponse }) {
+  const timezone = usePreferencesStore((state) => state.timezone);
+  const { model, explanation } = prediction;
+  const verdict = verdictOf(model);
+  const coverage = chosenScores(model)?.intervalCoverage;
+  const currency = prediction.currency as CurrencyCode;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <p className="text-lg font-semibold text-text">{DIRECTION_LABELS[prediction.direction]}</p>
+        <ChangeValue ratio={prediction.expectedChange} className="text-lg" />
+        <span className="text-sm text-text-muted">
+          sur {prediction.horizonSessions} séances, depuis la clôture du{" "}
+          {formatDate(prediction.lastDay)}
+        </span>
+        {prediction.hasSyntheticDays && <DataBadge kind="synthetic" />}
+      </div>
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Figure label={<TermLabel label="Variation prévue" code="trend-prediction" />}>
+          <ChangeValue ratio={prediction.expectedChange} />
+        </Figure>
+        <Figure
+          label={
+            <TermLabel
+              label={`Intervalle à ${formatRate(prediction.intervalLevel, 0)}`}
+              code="prediction-interval"
+            />
+          }
+        >
+          {intervalText(prediction)}
+        </Figure>
+        <Figure label="Prix attendu">{formatMoney(prediction.expectedPrice, currency)}</Figure>
+        <Figure label={<TermLabel label="Référence naïve" code="naive-baseline" />}>
+          <ChangeValue ratio={prediction.baselineChange} />
+        </Figure>
+      </dl>
+      {verdict !== null && (
+        <Notice
+          tone={verdict.beats ? "info" : "warning"}
+          title={verdict.beats ? "Le modèle bat la référence" : "Le modèle ne bat pas la référence"}
+        >
+          {verdict.text}
+        </Notice>
+      )}
+      <ExplainCard
+        sentence={explanation.sentence}
+        method={explanation.method}
+        outputLabel={explanation.outputLabel}
+        outputGlossaryCode="log-return"
+        baseValue={explanation.baseValue}
+        output={explanation.prediction}
+        formatOutput={formatModelOutput}
+        contributions={explanation.contributions.map((item) => ({
+          key: item.feature,
+          label: item.label,
+          valueText: formatFeatureValue(item.value, item.unit),
+          contribution: item.contribution,
+        }))}
+        globalImportance={explanation.globalImportance.map((item) => ({
+          key: item.feature,
+          label: item.label,
+          importance: item.importance,
+        }))}
+        checkWeights={explanation.limeWeights.map((item) => ({
+          key: item.feature,
+          label: item.label,
+          weight: item.weight,
+        }))}
+        confidence={
+          <p className="text-sm text-text-muted">
+            Niveau de confiance : la vraie variation devrait tomber {intervalText(prediction)}{" "}
+            {formatRate(prediction.intervalLevel, 0)} des fois
+            {coverage === undefined
+              ? "."
+              : ` ; sur les séances de test, elle y est tombée ${formatRate(coverage, 0)} des fois.`}
+          </p>
+        }
+      />
+      <details className="rounded-card border border-border bg-surface-1 p-4">
+        {/* Le résumé est déjà un bouton : la bulle « C'est quoi ? » va dans le contenu */}
+        <summary className="cursor-pointer font-medium text-text">
+          Comparaison des modèles ({model.scores.length})
+        </summary>
+        <div className="mt-3 flex flex-col gap-3">
+          <p className="text-sm text-text-muted">
+            <TermLabel label="Validation walk-forward" code="walk-forward" /> : séances de test du{" "}
+            {formatDate(model.firstTestDay)} au {formatDate(model.lastTestDay)}, jamais vues par le
+            modèle au moment de prédire.
+          </p>
+          <ModelComparisonTable model={model} />
+        </div>
+      </details>
+      <p className="text-sm text-text-muted">
+        {model.chosenLabel}, version {model.version} pour {model.symbol}, entraîné le{" "}
+        {formatDateTime(model.trainedAt, timezone)} · prévision calculée le{" "}
+        {formatDateTime(prediction.computedAt, timezone)} · graine {model.seed}
+      </p>
+      <SourcesLine sources={model.dataSources} timezone={timezone} />
+      <p role="note" className="text-sm font-medium text-warning-text">
+        {prediction.disclaimer}
+      </p>
+    </div>
+  );
+}

@@ -2,13 +2,20 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 
 from fastapi import FastAPI
 
+from app.api.openapi_contract import install_exact_openapi
+from app.api.problems import register_service_problem_handlers
 from app.api.routers import protected_router, public_router
 from app.core.config import Settings, get_settings
 from app.core.database import SqlAlchemyDatabaseProbe, create_database_engine
 from app.core.security import build_access_token_verifier
+from app.ml.model_store import MlflowModelStore
+from app.services.market_history_client import create_market_history
+from app.services.trend_model_repository import TrendModelRepository
+from app.services.trend_prediction_service import TrendPredictionService
 from floorlight_auth import install_authentication
 from floorlight_observability import instrument_app
 
@@ -22,8 +29,19 @@ DESCRIPTION = (
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings: Settings = app.state.settings
     engine = create_database_engine(settings.database_url)
+    app.state.database_engine = engine
     app.state.database_probe = SqlAlchemyDatabaseProbe(engine)
+    history = create_market_history(
+        settings.market_engine_internal_url, settings.internal_api_token
+    )
+    app.state.market_history = history
+    app.state.model_store = MlflowModelStore(settings.mlflow_tracking_uri)
+    # Un seul service de prédiction : il garde les modèles chargés et les prédictions récentes
+    app.state.trend_predictions = TrendPredictionService(
+        history, app.state.model_store, TrendModelRepository(engine), app.state.clock
+    )
     yield
+    history.client.close()
     engine.dispose()
 
 
@@ -36,8 +54,15 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = settings
+    app.state.clock = _utc_now
     install_authentication(app, build_access_token_verifier(settings))
+    register_service_problem_handlers(app)
     app.include_router(public_router)
     app.include_router(protected_router)
     instrument_app(app)
+    install_exact_openapi(app)
     return app
+
+
+def _utc_now() -> datetime:
+    return datetime.now(UTC)

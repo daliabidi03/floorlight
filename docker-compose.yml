@@ -259,10 +259,15 @@ services:
 
   ai-service:
     <<: *python-service
-    build:
+    build: &ai-service-build
       context: .
       dockerfile: services/python-service.Dockerfile
       args: { SERVICE: ai-service }
+    depends_on:
+      postgres:
+        condition: service_healthy
+      mlflow:
+        condition: service_healthy
     environment:
       DATABASE_URL: postgresql+psycopg://ai_app:${AI_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
       APP_VERSION: ${APP_VERSION:-0.1.0}
@@ -272,6 +277,16 @@ services:
       CORE_API_JWKS_URL: http://core-api:8081/internal/v1/auth/jwks
       JWT_ISSUER: floorlight-core-api
       JWT_AUDIENCE: floorlight
+      # Historique d'entraînement et de prédiction lu chez market-engine (ADR-028 D3)
+      MARKET_ENGINE_INTERNAL_URL: http://market-engine:8000
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+      # Registre des modèles entraînés (ADR-028 D2)
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      # Un fil de calcul pour OpenMP (XGBoost, PyTorch) et OpenBLAS : voir app/ml/__init__.py
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      # Cache de Matplotlib (importé par LIME) : l'utilisateur du conteneur n'a pas de dossier personnel
+      MPLCONFIGDIR: /tmp/matplotlib
     healthcheck:
       # Requête HTTP écrite par bash (/dev/tcp), sans lancer Python : 3 ms de processeur au lieu
       # de 110 ms toutes les 10 s (NFR-01, ADR-004 §4 ter)
@@ -280,6 +295,40 @@ services:
       timeout: 5s
       retries: 30
       start_period: 15s
+
+  ai-jobs:
+    <<: *python-service
+    build: *ai-service-build
+    # Worker des calculs longs d'ai-service : entraînement des modèles (Phase 7, ADR-028 D2) ; il
+    # livre aussi le journal d'audit d'ai-service à core-api (ADR-007 D12)
+    command: ["python", "-m", "app.workers.job_worker"]
+    depends_on:
+      ai-service:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://ai_app:${AI_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      MARKET_ENGINE_INTERNAL_URL: http://market-engine:8000
+      CORE_API_INTERNAL_URL: http://core-api:8081
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MPLCONFIGDIR: /tmp/matplotlib
+      # Touché à chaque tour de boucle et à chaque bloc de la validation walk-forward
+      HEARTBEAT_FILE: /tmp/ai-jobs.heartbeat
+    healthcheck:
+      # Vivant si le fichier a moins de 60 s : un bloc walk-forward du LSTM prend quelques secondes
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp/ai-jobs.heartbeat -newermt '-60 seconds' 2>/dev/null)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
 
   risk-lab:
     <<: *python-service

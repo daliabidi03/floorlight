@@ -38,6 +38,8 @@ public enum AuditAction {
     INSTRUMENT_UPDATED("Instrument modifié"),
     INSTRUMENT_STATUS_CHANGED("Instrument archivé ou réactivé"),
     DATA_SOURCE_UPDATED("Source de données modifiée"),
+    AI_MODEL_TRAINED("Modèle d'IA entraîné"),
+    AI_MODEL_ACTIVATED("Version de modèle d'IA activée"),
     PORTFOLIO_OPENED("Portefeuille ouvert"),
     PORTFOLIO_RESET("Portefeuille réinitialisé"),
     ORDER_PLACED("Ordre passé"),

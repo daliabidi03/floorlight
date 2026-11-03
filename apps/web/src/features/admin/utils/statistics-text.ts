@@ -21,6 +21,7 @@ export const MODULE_LABELS: Record<ModuleUsageResponseModule, string> = {
   PORTFOLIOS: "Portefeuilles",
   RISK: "Risque",
   MARKET_DATA: "Marchés et simulation",
+  ARTIFICIAL_INTELLIGENCE: "IA des marchés",
   ADMINISTRATION: "Administration",
   ARENA: "Arène",
   ACADEMY: "Académie (contenus)",

@@ -72,7 +72,7 @@ flowchart TB
         gateway["gateway<br/>[Spring Cloud Gateway]<br/>Routage, JWT, rate limiting, CORS, correlation-id"]:::container
         core["core-api<br/>[Java · Spring Boot · Spring Modulith]<br/>Identité, ordres, portefeuilles, risque,<br/>formation, concours, admin, audit, WebSocket"]:::container
         market["market-engine<br/>[Python · FastAPI + workers]<br/>Prix 3 modes (worker market-feed), historique,<br/>indicateurs, fondamentaux, modèle d'exécution,<br/>backtesting et trading de paires (worker market-jobs, Phases 5 et 6),<br/>actualités (worker news-feed, toutes les 15 min),<br/>courbes de taux et indicateurs officiels (worker official-data, toutes les heures)"]:::container
-        ai["ai-service<br/>[Python · FastAPI + worker]<br/>Prédiction, recommandations, anomalies,<br/>sentiment, agent RL, XAI"]:::container
+        ai["ai-service<br/>[Python · FastAPI + worker ai-jobs]<br/>Prédiction de tendance expliquée (Phase 7a),<br/>entraînements suivis dans MLflow (worker ai-jobs) ;<br/>à venir : recommandations, anomalies, sentiment, agent RL"]:::container
         risklab["risk-lab<br/>[Python · FastAPI + worker]<br/>Stress testing bancaire, actuariat, XAI"]:::container
         postgres[("PostgreSQL<br/>[schémas core, market, ai, risklab]")]:::store
         redis[("Redis<br/>[ticks, dernier prix, jobs.events,<br/>cache, rate limiting]")]:::store
@@ -369,7 +369,7 @@ sequenceDiagram
     Note over W,C: Sans WebSocket, le web interroge GET /api/v1/risk-lab/jobs/ID toutes les 2 secondes
 ```
 
-- **Construit en Phase 5 pour les backtests** (ADR-021 D6) : paquet `libs/jobs` (table, worker, publication), worker `market-jobs` (même image que market-engine, conteneur à part), module `jobs` de core-api (abonnement Redis `jobs.events`, envoi sur `/user/queue/jobs`), composant `JobProgress` de l'interface. Le schéma ci-dessus vaut pour le stress test de la Phase 8, avec le même paquet. Routes de market-engine : `POST /api/v1/market/backtests` (202 et en-tête `Location`), `GET /api/v1/market/jobs/{jobId}`, `POST /api/v1/market/jobs/{jobId}/cancel`, `GET /api/v1/market/backtests/{backtestId}` ; vérification des règles du constructeur, sans job : `POST /api/v1/market/strategy-rules/check` (ADR-021 D9) ; rapport PDF rédigé par market-engine (ReportLab), lu par l'écran « Mes analyses » : `GET /api/v1/market/backtests/{backtestId}/report.pdf` (ADR-021 D10). **Phase 6** : backtests de trading de paires par le même chemin (`POST /api/v1/market/pairs-backtests`, job de type `pairs_backtest`, `GET /api/v1/market/pairs-backtests/{pairsBacktestId}`, ADR-024 D4).
+- **Construit en Phase 5 pour les backtests** (ADR-021 D6) : paquet `libs/jobs` (table, worker, publication), worker `market-jobs` (même image que market-engine, conteneur à part), module `jobs` de core-api (abonnement Redis `jobs.events`, envoi sur `/user/queue/jobs`), composant `JobProgress` de l'interface. Le schéma ci-dessus vaut pour le stress test de la Phase 8, avec le même paquet. **Phase 7** : worker `ai-jobs` d'ai-service (entraînement de la prédiction de tendance, type `trend_training`, ADR-028 D2) ; il livre aussi le journal d'audit d'ai-service à core-api. Routes d'ai-service : `POST /api/v1/ai/trend-models/trainings` (202 et `Location`), `GET /api/v1/ai/jobs/{jobId}`, `POST /api/v1/ai/jobs/{jobId}/cancel`. Routes de market-engine : `POST /api/v1/market/backtests` (202 et en-tête `Location`), `GET /api/v1/market/jobs/{jobId}`, `POST /api/v1/market/jobs/{jobId}/cancel`, `GET /api/v1/market/backtests/{backtestId}` ; vérification des règles du constructeur, sans job : `POST /api/v1/market/strategy-rules/check` (ADR-021 D9) ; rapport PDF rédigé par market-engine (ReportLab), lu par l'écran « Mes analyses » : `GET /api/v1/market/backtests/{backtestId}/report.pdf` (ADR-021 D10). **Phase 6** : backtests de trading de paires par le même chemin (`POST /api/v1/market/pairs-backtests`, job de type `pairs_backtest`, `GET /api/v1/market/pairs-backtests/{pairsBacktestId}`, ADR-024 D4).
 - Statuts d'un job : `QUEUED` → `RUNNING` → `SUCCEEDED` | `FAILED` | `CANCELLED`.
 - Un job sans battement de cœur depuis 2 minutes passe en `FAILED` (« interrompu ») et peut être relancé.
 - Annulation : immédiate pour un job en attente, au point d'avancement suivant pour un job en cours (`is_cancel_requested`).
@@ -383,7 +383,7 @@ Les modèles de l'IA (Phase 7), du stress testing (Phase 8) et de l'actuariat (P
 flowchart LR
     S["Sources publiques<br/>Fed, BCE, FDIC, EBA, BCT,<br/>OpenML, CAS, Hugging Face"] -->|task data:ml download| R["data/raw/&lt;jeu&gt;<br/>fichiers bruts + manifest.json"]
     R -->|task data:ml:prepare| P["data/processed/&lt;jeu&gt;<br/>tables Parquet + quality-report.json"]
-    P -.->|Phases 7 à 9| J["workers des jobs<br/>ai-service, risk-lab"]
+    P -.->|Phase 7 : ai-jobs ; Phases 8 et 9| J["workers des jobs<br/>ai-service (ai-jobs), risk-lab"]
 ```
 
 - `libs/datasets` (paquet du dépôt), lancé sur le poste avec uv : aucun service de la plateforme ne télécharge ces jeux.

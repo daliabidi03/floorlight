@@ -1510,7 +1510,60 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 
 ## IA (F-AI)
 
-*Prévu en Phase 7 : métriques de prédiction, Markowitz, parité de risque, récompense ajustée au risque de l'agent, z-score d'anomalie, agrégation du sentiment.*
+*Phase 7 (ADR-028). Les rendements des modèles sont **logarithmiques** (`logReturn`) ; l'écran les convertit en rendements simples. Les calculs statistiques et d'apprentissage sont en `float64` (CLAUDE.md §9) ; seul le prix attendu est rendu en `Decimal`. À venir dans cette phase : Markowitz, parité de risque, récompense ajustée au risque de l'agent, z-score d'anomalie, agrégation du sentiment.*
+
+### F-AI-01 — Cible et variables de la prédiction de tendance
+
+- **Exigences :** IA-PRD-01 (ADR-028 D4).
+- **Cible :** $y_t = \ln(P_{t+5} / P_t)$, le rendement logarithmique des 5 séances qui suivent la clôture $P_t$ ; inconnue pour les 5 dernières séances de la série.
+- **Variables du jour $t$**, calculées sur les seules séances $0 \dots t$ (jamais l'avenir) : rendements logarithmiques $\ln(P_t / P_{t-k})$ pour $k = 1, 5, 20$ ; volatilité $\sigma_{20}$, écart type (ddof = 1) des 20 derniers rendements quotidiens logarithmiques ; RSI simplifié sur 14 séances, $100 - 100 / (1 + G/L)$ avec $G$ et $L$ les moyennes arithmétiques des hausses et des baisses (100 sans baisse) ; écarts aux moyennes mobiles $P_t / \overline{P}_{20} - 1$ et $P_t / \overline{P}_{50} - 1$ ; volume relatif $V_t / \overline{V}_{20}$ (1 sans volume publié, ex. devises).
+- **Exemple calculé à la main :** clôtures $100 \times 1{,}01^t$. Au jour 60 : $\ln(P_{60}/P_{59}) = \ln 1{,}01 = 0{,}00995$, rendement 5 séances $5 \ln 1{,}01 = 0{,}04975$, volatilité **0** (rendements tous égaux), RSI **100** (aucune baisse), volume relatif **1** (volumes constants) ; moyenne des 20 dernières clôtures $100 \times 1{,}01^{41} (1{,}01^{20} - 1)/(20 \times 0{,}01)$.
+- **Implémentation :** `ai-service/app/domain/trend_features.py`
+- **Tests :** `test_trend_features.py` (exemple ci-dessus ; cibles des 5 séances ; propriété « changer une clôture future ne change aucune variable du jour », hypothesis)
+- **Affichage :** fiche actif › Tendance prévue par l'IA, tableau de l'explication (valeur de chaque variable ce jour-là, en %, indice ou multiple).
+
+### F-AI-02 — Validation walk-forward avec purge de l'horizon
+
+- **Exigences :** IA-PRD-01, CLAUDE.md §10 (séries temporelles : jamais de mélange aléatoire).
+- **Définition :** les lignes étiquetées $0 \dots n-1$ sont découpées en blocs de test de `step` = 63 séances. Le premier bloc commence à la ligne $m + h$ ($m$ = 252 séances d'entraînement initial, $h$ = 5). Pour un bloc qui commence à la ligne $s$, le modèle est réentraîné sur les lignes $0 \dots s - h$ seulement : la ligne $i$ a besoin de la clôture $i + h$, connue au jour $s$ si et seulement si $i \le s - h$ (**purge**).
+- **Exemple calculé à la main :** 40 lignes, $m = 20$, pas 7, $h = 5$ : blocs (entraînement jusqu'à la ligne 20, test 25-31), (jusqu'à 27, test 32-38), (jusqu'à 34, test 39) ; pour chaque bloc, dernière ligne d'entraînement $+ 5 \le$ début du test.
+- **Implémentation :** `ai-service/app/domain/walk_forward.py`, `app/ml/trend_evaluation.py`
+- **Test :** `test_walk_forward_and_metrics.py::test_each_block_trains_only_on_targets_known_before_it`
+- **Affichage :** « Comparaison des modèles en validation walk-forward » (période de test), écran Modèles IA.
+
+### F-AI-03 — Intervalle de prédiction et mesures hors échantillon
+
+- **Exigences :** IA-PRD-01 (intervalle d'incertitude), CLAUDE.md §10 (référence d'abord).
+- **Intervalle à 80 % :** sur les erreurs passées $e = y - \hat{y}$ (réel moins prédit), bornes $[\hat{y} + q_{0,10}(e) ; \hat{y} + q_{0,90}(e)]$, quantiles empiriques (interpolation linéaire, `numpy.quantile`) : aucune loi supposée. Pendant la validation, l'intervalle d'une prédiction ne vient que des erreurs des blocs **précédents** (30 erreurs au moins) ; l'intervalle affiché vient de toutes les erreurs hors échantillon.
+- **Mesures**, sur les mêmes lignes pour tous les modèles : erreur absolue moyenne $\frac{1}{N}\sum |y - \hat{y}|$ ; taux de bonne direction, part des $\operatorname{sign}(\hat{y}) = \operatorname{sign}(y)$ parmi les $y \ne 0$ ; couverture, part des $y$ tombés dans leur intervalle.
+- **Exemple calculé à la main :** réels $(0{,}02 ; -0{,}01 ; 0 ; 0{,}03)$, prédictions $0{,}01$ partout. Erreurs $(+0{,}01 ; -0{,}02 ; -0{,}01 ; +0{,}02)$ ; intervalle à 50 % (25e et 75e centiles) : $[-0{,}0125 ; +0{,}0125]$. Erreur absolue moyenne $(0{,}01 + 0{,}02 + 0{,}01 + 0{,}02)/4 = $ **0,015** ; directions : 3 mouvements non nuls, 2 bons : **2/3** ; avec la fourchette $\hat{y} \pm 0{,}015$ : 0,02 et 0 dedans, −0,01 et 0,03 dehors : couverture **50 %**.
+- **Implémentation :** `ai-service/app/domain/forecast_metrics.py`
+- **Test :** `test_walk_forward_and_metrics.py::test_interval_and_scores_by_hand`
+- **Affichage :** « Intervalle à 80 % », niveau de confiance de l'ExplainCard (couverture mesurée), tableau de comparaison des modèles.
+
+### F-AI-04 — Modèles comparés, modèle retenu et prévision affichée
+
+- **Exigences :** IA-PRD-01 (au moins 3 modèles dont une référence), ADR-028 D4.
+- **Référence naïve :** $\hat{y} = \bar{y}$, moyenne des cibles d'entraînement (la tendance moyenne passée).
+- **ARIMA(1,0,0)** sur les rendements quotidiens $r$ (statsmodels) : $\hat{r}_{t+k} = \mu + \varphi^k (r_t - \mu)$, d'où la prévision des 5 séances $\hat{y}_t = 5\mu + (r_t - \mu)\sum_{k=1}^{5}\varphi^k$.
+- **XGBoost** (150 arbres de profondeur 3) et **LSTM** (une couche de 16 unités, séquences de 20 séances, 20 époques), graine commune (ADR-028 D7).
+- **Modèle retenu :** le modèle **appris** (ARIMA, XGBoost ou LSTM) à la plus petite erreur absolue moyenne F-AI-03 ; la référence n'est jamais la prévision affichée (sans variable, elle ne s'explique pas), elle est affichée à côté avec la mention « fait mieux / ne fait pas mieux que la référence ».
+- **Affichage :** variation prévue $e^{\hat{y}} - 1$ (rendement simple), bornes $e^{\hat{y} + q} - 1$, prix attendu $P_t e^{\hat{y}}$ ; sens « hausse » si la variation dépasse +0,05 %, « baisse » sous −0,05 %, sinon « pas de sens net ».
+- **Exemple calculé à la main :** $\mu = 0{,}0004$, $\varphi = 0{,}1$, $r_t = 0{,}0104$ : $\sum \varphi^k = 0{,}11111$, $\hat{y} = 0{,}002 + 0{,}01 \times 0{,}11111 = 0{,}0031111$ ; variation affichée $e^{0{,}0031111} - 1 = $ **+0,31 %** ; avec $P_t = 70{,}85$ USD, prix attendu **71,07 USD**.
+- **Implémentation :** `ai-service/app/ml/trend_models.py`, `app/ml/trend_evaluation.py` (`chosen`), `app/schemas/trend.py` (`direction_of`, conversion)
+- **Tests :** `test_hand_examples.py` (exemple ci-dessus), `test_trend_models.py` (référence = moyenne ; forme fermée de l'ARIMA = prévision de statsmodels ; même graine → mêmes prédictions ; modèle retenu = meilleur modèle appris), `test_trend_schemas.py` (seuil du sens), `test_trend_integration.py` (prix attendu = clôture × (1 + variation))
+
+### F-AI-05 — Explication locale (SHAP, LIME) et importance globale
+
+- **Exigences :** XAI-INT-01 à 04, XAI-VIS-01 à 05 (ADR-028 D6).
+- **Contributions SHAP :** $\hat{y} = \phi_0 + \sum_j \phi_j$ (propriété d'efficacité) : $\phi_0$ est la sortie moyenne du modèle (valeur de base), $\phi_j$ la part signée de la variable $j$. XGBoost : `TreeExplainer` (exact) ; LSTM : `KernelExplainer` sur un fond fixe de 25 lignes, 150 tirages, en ne faisant varier que les variables du dernier jour ; ARIMA : forme fermée, $\phi_{r_1} = (r_t - \mu)\sum_{k=1}^{5}\varphi^k$, $\phi_0 = 5\mu$.
+- **LIME** (complément, pour les trois modèles appris ; l'ARIMA lui est présenté comme une fonction de ses variables, où seul `rendement_1j` compte) : modèle linéaire local ajusté sur 400 voisins de la prédiction ; l'écran dit si sa variable principale est celle de SHAP.
+- **Importance globale :** $I_j = \frac{1}{25}\sum |\phi_j|$ sur 25 lignes d'entraînement tirées avec la graine.
+- **Phrase :** les deux plus fortes contributions (en valeur absolue, au-delà de 0,01 point), avec leur sens (« tire la prévision vers le haut / le bas »).
+- **Exemple calculé à la main :** ARIMA ci-dessus : $\phi_0 = 5 \times 0{,}0004 = 0{,}002$, $\phi_{r_1} = 0{,}01 \times 0{,}11111 = 0{,}0011111$, autres $\phi_j = 0$ ; $0{,}002 + 0{,}0011111 = 0{,}0031111 = \hat{y}$. Phrase : « Le rendement de la dernière séance tire la prévision vers le haut. »
+- **Implémentation :** `ai-service/app/ml/trend_explanations.py`, `app/domain/explanation_text.py` ; composant `ExplainCard`
+- **Tests :** `test_hand_examples.py` (exemple ci-dessus), `test_trend_models.py::test_contributions_add_up_to_the_prediction` (pour chaque modèle), `test_global_importance_is_positive_and_named`, `test_the_sentence_names_the_two_strongest_pushes`, `ExplainCard.test.tsx`
+- **Affichage :** ExplainCard : « Cette prédiction » (barres divergentes et tableau des contributions, en points de %) / « Le modèle en général » (importance moyenne).
 
 ## Stress testing (F-ST)
 

@@ -7,30 +7,65 @@ requires-python = ">=3.14,<3.15"
 dependencies = [
   "alembic>=1.20.1",
   "fastapi>=0.162.0",
+  "floorlight-audit>=0.1.0",
   "floorlight-auth",
+  "floorlight-execution-model>=0.1.0",
+  "floorlight-jobs>=0.1.0",
   "floorlight-observability",
+  "httpx2>=2.16.0",
+  "lime>=0.2.0.1",
+  "mlflow-skinny>=3.17.2",
+  "numpy>=2.5.4",
+  "pandas>=3.1.0",
   "psycopg[binary]>=3.2",
   "pydantic>=2.14.1",
   "pydantic-settings>=2.11",
+  "redis>=8.1.0",
+  "scikit-learn>=1.9.1",
+  "shap>=0.54.1",
   "sqlalchemy>=2.1.6",
+  "statsmodels>=0.15.0",
+  "torch>=2.15.0",
   "uvicorn[standard]>=0.54.0",
+  # Sous Linux (images, CI), la roue « cpu » : la roue complète tire CUDA (NCCL, ~300 Mo, ADR-001) ;
+  # sous macOS, la roue habituelle n'a déjà que le processeur
+  "xgboost-cpu==3.4.1 ; sys_platform == 'linux'",
+  "xgboost==3.4.1 ; sys_platform != 'linux'",
 ]
 
 [dependency-groups]
 dev = [
   "httpx2>=2.16.0",
+  "hypothesis>=6.170.12",
   "mypy>=2.4.0",
   "pytest>=9.1.1",
   "ruff>=0.17.2",
+  "testcontainers[postgres,redis]>=4.15.0",
 ]
 
 [tool.uv.sources]
+floorlight-audit = { path = "../../libs/audit", editable = true }
 floorlight-auth = { path = "../../libs/auth", editable = true }
+floorlight-execution-model = { path = "../../libs/execution-model", editable = true }
+floorlight-jobs = { path = "../../libs/jobs", editable = true }
 floorlight-observability = { path = "../../libs/observability", editable = true }
+# Processeur seulement sous Linux (images Docker, CI) : la roue par défaut embarque CUDA, plusieurs
+# gigaoctets inutiles ici ; sous macOS, la roue de PyPI n'a déjà que le processeur (ADR-028)
+torch = { index = "pytorch-cpu", marker = "sys_platform == 'linux'" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.mypy]
 strict = true
 plugins = ["pydantic.mypy"]
+
+# Bibliothèques de calcul sans annotations de types publiées : notre code reste vérifié strictement
+[[tool.mypy.overrides]]
+module = ["statsmodels.*", "shap.*", "lime.*"]
+ignore_missing_imports = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

@@ -85,12 +85,12 @@ Ajoutées en Phase 4 (ADR-012) :
 | API | FastAPI **0.162.0** · Pydantic **2.14.1** · uvicorn **0.54.0** |
 | Base | SQLAlchemy **2.1.6** · Alembic **1.20.1** |
 | Calcul | NumPy **2.5.4** · pandas **3.1.0** · SciPy **1.18.1** · statsmodels **0.15.0** |
-| ML | scikit-learn **1.9.1** · `xgboost-cpu` **3.4.1** · torch **2.14.1+cpu** (index `download.pytorch.org/whl/cpu`) |
+| ML | scikit-learn **1.9.1** · `xgboost-cpu` **3.4.1** sous Linux (`xgboost` 3.4.1 sous macOS, déjà sans GPU) · torch **2.15.0+cpu** (index `download.pytorch.org/whl/cpu` sous Linux ; roue de PyPI sous macOS) |
 | RL | Gymnasium **1.4.0** · Stable-Baselines3 **2.9.2** |
 | NLP | transformers **5.21.0** (FinBERT) |
 | XAI | shap **0.54.1** · lime **0.2.0.1** |
 | Actuariat | chainladder **0.10.1** |
-| MLOps | mlflow **3.17.2** |
+| MLOps | mlflow **3.17.2** (serveur, image Docker) · `mlflow-skinny` **3.17.2** (client d'ai-service) |
 | Qualité | pytest **9.1.1** · hypothesis **6.170.12** · Ruff **0.17.2** · mypy **2.4.0** |
 
 Les versions exactes de toutes les dépendances (y compris indirectes) sont figées dans `uv.lock` de chaque service.
@@ -117,6 +117,8 @@ Ajoutées le 31/10/2026 (étape 4, jeux de données de l'IA, ADR-020), dans le p
 Ajoutée le 31/10/2026 (Phase 5, ADR-021) : le paquet du dépôt **`floorlight-jobs`** (`libs/jobs`, 0.1.0) : file des calculs longs en base et worker (ADR-002 D8), avec les dépendances déjà retenues (SQLAlchemy 2.1.6, redis-py 8.1.0 ; Testcontainers 4.15.0 pour ses tests). Utilisé par market-engine (worker `market-jobs`), puis par ai-service et risk-lab.
 
 Ajoutées le 31/10/2026 (Phase 5, tranche 5c, ADR-021 D10), dans `market-engine` : **ReportLab 5.0.1** (BSD ; version du 20/08/2026 ; rapport PDF d'un backtest : vrai texte, ordre de lecture, métadonnées, graphique vectoriel), qui apporte **Pillow 12.3.0** (MIT-CMU ; version du 01/07/2026). Pour les tests et mypy : **pypdf 6.20.1** (BSD-3 ; version du 12/10/2026 ; lecture du texte des rapports produits) et **types-reportlab 5.0.0.20261008** (Apache-2.0 ; annotations de type de typeshed). Toutes gratuites et maintenues ; aucune police embarquée (les polices standard du PDF suffisent).
+
+Ajoutées le 03/11/2026 (Phase 7, tranche 7a, ADR-028), dans `ai-service` : NumPy, pandas, scikit-learn, statsmodels, `xgboost-cpu`, torch (processeur), shap, lime aux versions du tableau ci-dessus ; **`mlflow-skinny` 3.17.2** (Apache-2.0 ; le client MLflow sans le serveur ni son interface : le serveur tourne déjà dans son image) ; redis-py 8.1.0 (progression des calculs longs) ; httpx2 2.16.0 à l'exécution (historique lu chez market-engine). lime apporte scikit-image et matplotlib (dépendances indirectes, figées dans `uv.lock`). torch passe de 2.14.1 à **2.15.0** (version la plus récente résolue par uv au verrouillage du 03/11/2026, sur l'index CPU comme sur PyPI). Sous macOS, XGBoost demande la bibliothèque OpenMP : `brew install libomp` (README, prérequis). Nouveau paquet du dépôt **`floorlight-audit`** (`libs/audit`, 0.1.0) : boîte d'envoi du journal d'audit et sa livraison à core-api (ADR-007 D12), partagée par les services Python ; même pile que `floorlight-jobs` (SQLAlchemy, httpx2).
 
 Ajoutée le 31/10/2026 (refonte visuelle 2, ADR-022 D7), dans `market-engine` : **pycountry 26.2.16** (LGPL-2.1, version du 17/02/2026, utilisée comme bibliothèque, sans modification) : la table officielle ISO 3166-1, pour relier le code alpha-3 de la Banque mondiale au code numérique des contours de la carte de l'inflation.
 

@@ -5,14 +5,18 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.api.dependencies import RealHistories
+from app.api.dependencies import Candles, RealHistories
 from app.schemas.real_history import RealHistoryResponse, to_real_history_response
+from app.schemas.training_history import TrainingHistoryResponse, to_training_history_response
 from app.services.errors import RuleViolationError
 
 router = APIRouter(tags=["Interne"])
 
 # Un an et demi au plus : le générateur rejoue 6 mois ; au-delà, une seule réponse serait lourde
 MAX_PERIOD_DAYS = 550
+# Clôtures pour l'entraînement des modèles d'ai-service (ADR-028 D3) : 5 ans par défaut, 10 au plus
+DEFAULT_TRAINING_SESSIONS = 1260
+MAX_TRAINING_SESSIONS = 2520
 
 
 @router.get(
@@ -32,3 +36,17 @@ def read_real_daily_history(
             f"La période va du plus ancien au plus récent, {MAX_PERIOD_DAYS} jours au plus.",
         )
     return to_real_history_response(histories.daily_between(first_day, last_day))
+
+
+@router.get(
+    "/history/daily-closes/{symbol}",
+    operation_id="readTrainingHistory",
+    summary="Clôtures quotidiennes d'un instrument pour entraîner un modèle, source de chaque jour",
+    response_model=TrainingHistoryResponse,
+)
+def read_training_history(
+    symbol: str,
+    candles: Candles,
+    sessions: Annotated[int, Query(ge=2, le=MAX_TRAINING_SESSIONS)] = DEFAULT_TRAINING_SESSIONS,
+) -> TrainingHistoryResponse:
+    return to_training_history_response(candles.training_history(symbol, sessions))

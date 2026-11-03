@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowLeftRight } from "lucide-react";
 import { Link, useParams } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+import { TrendPredictionCard } from "@/features/predictions/components/TrendPredictionCard";
 import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
@@ -30,6 +31,8 @@ import { InstrumentTermsCard } from "./InstrumentTermsCard";
 import { SessionStateBadge } from "./SessionStateBadge";
 import { TradingHoursCard } from "./TradingHoursCard";
 
+const AI_PERMISSION = "ai:use";
+
 /** D'où viennent les actualités de la fiche, selon la classe d'actif. */
 const NEWS_DESCRIPTIONS: Record<AssetClass, string> = {
   EQUITY: "Titres de Yahoo Finance sur la société, et ceux des autres éditeurs qui la citent.",
@@ -42,8 +45,8 @@ const NEWS_DESCRIPTIONS: Record<AssetClass, string> = {
 };
 
 /**
- * Fiche actif (UI-07, ANA-01, ANA-02, UI-06) : identité de l'instrument, graphique, analyse
- * fondamentale et horaires de sa place.
+ * Fiche actif (UI-07, ANA-01, ANA-02, UI-06, IA-PRD-01) : identité de l'instrument, graphique,
+ * tendance prévue par l'IA, analyse fondamentale et horaires de sa place.
  */
 export function InstrumentPage() {
   const { symbol = "" } = useParams();
@@ -131,6 +134,7 @@ export function InstrumentPage() {
           </header>
           <InstrumentQuoteCard instrument={sheet.instrument} />
           <InstrumentChartCard instrument={sheet.instrument} />
+          {hasPermission(AI_PERMISSION) && <TrendPredictionCard symbol={sheet.instrument.symbol} />}
           <InstrumentFundamentalsCard instrument={sheet.instrument} />
           <NewsCard
             symbol={sheet.instrument.symbol}

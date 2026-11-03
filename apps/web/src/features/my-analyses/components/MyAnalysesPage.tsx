@@ -10,6 +10,7 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { usePairsBacktests } from "@/features/advanced-strategies/hooks/usePairsBacktests";
+import { usePredictionAnalyses } from "@/features/predictions/hooks/usePredictionAnalyses";
 
 import { useComparedBacktests } from "../hooks/useComparedBacktests";
 import { useSavedBacktests } from "../hooks/useSavedBacktests";
@@ -17,18 +18,25 @@ import { compareParamOf, comparedIdsOf, MAX_COMPARED_BACKTESTS } from "../utils/
 import { BacktestComparison } from "./BacktestComparison";
 import { SavedBacktestsTable } from "./SavedBacktestsTable";
 import { SavedPairsBacktestsTable } from "./SavedPairsBacktestsTable";
+import { SavedPredictionModal } from "./SavedPredictionModal";
+import { SavedPredictionsTable } from "./SavedPredictionsTable";
 
 const BACKTEST_PERMISSION = "strategy:run";
+const AI_PERMISSION = "ai:use";
 const MIN_COMPARED = 2;
 
 /**
  * Mes analyses (UI-09) : les résultats enregistrés, rouvrables, comparables et exportables (CSV et
  * PDF). La sélection comparée est gardée dans l'adresse (`?compare=`) : un rechargement la garde.
- * Les prédictions, l'agent IA, les stress tests et l'actuariat s'y ajouteront avec leurs phases.
+ * Les prédictions gardées s'y rouvrent telles qu'elles étaient affichées ; l'agent IA, les stress
+ * tests et l'actuariat s'y ajouteront avec leurs phases.
  */
 export function MyAnalysesPage() {
   const { hasPermission } = useCurrentUser();
   const canBacktest = hasPermission(BACKTEST_PERMISSION);
+  const canUseAi = hasPermission(AI_PERMISSION);
+  const predictions = usePredictionAnalyses(canUseAi);
+  const [openedPredictionId, setOpenedPredictionId] = useState<string | null>(null);
   const [params, setParams] = useSearchParams();
   // La sélection est un état de l'écran : une case se coche dès le clic. L'adresse la suit, après
   // coup (le routeur navigue en transition) ; elle ne sert qu'à l'ouverture de la page.
@@ -132,10 +140,32 @@ export function MyAnalysesPage() {
           administrateur.
         </Notice>
       )}
+      {canUseAi && (
+        <Card
+          title="Mes prédictions"
+          description="Les tendances prévues que vous avez gardées, avec leur explication, telles qu'elles étaient affichées."
+        >
+          {predictions.analyses !== null ? (
+            <SavedPredictionsTable analyses={predictions.analyses} onOpen={setOpenedPredictionId} />
+          ) : predictions.error !== null ? (
+            <ErrorState
+              message="Vos prédictions sont indisponibles pour le moment."
+              onRetry={predictions.retry}
+            />
+          ) : (
+            <Skeleton className="h-32" />
+          )}
+        </Card>
+      )}
+      <SavedPredictionModal
+        analysisId={openedPredictionId}
+        onClose={() => {
+          setOpenedPredictionId(null);
+        }}
+      />
       <Notice tone="info" title="Bientôt sur cette page">
-        Les prédictions et les décisions de l'agent IA (Phase 7), les stress tests (Phase 8) et les
-        études actuarielles (Phase 9) s'ajouteront ici, rouvrables, comparables et exportables de la
-        même façon.
+        Les décisions de l'agent IA (Phase 7), les stress tests (Phase 8) et les études actuarielles
+        (Phase 9) s'ajouteront ici, rouvrables, comparables et exportables de la même façon.
       </Notice>
     </div>
   );

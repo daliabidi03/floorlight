@@ -1,4 +1,4 @@
-import type { JobStatus } from "@/shared/lib/api/generated/market-engine";
+import type { JobResponse, JobStatus } from "@/shared/lib/api/generated/market-engine";
 
 /**
  * Message de core-api sur /user/queue/jobs (ADR-002 D8) : où en est un calcul long. Il ne porte ni
@@ -40,4 +40,41 @@ export function parseJobMessage(body: string): JobMessage | null {
   } catch {
     return null;
   }
+}
+
+export interface FollowedJob {
+  status: JobStatus;
+  progress: number;
+  message: string;
+  error: string | null;
+  resultId: string | null;
+}
+
+/**
+ * Le plus avancé des deux : le message en direct pendant le calcul, l'API une fois fini. Les jobs
+ * de market-engine et d'ai-service ont la même forme (ADR-002 D8).
+ */
+export function followedJobOf(
+  fetched: JobResponse | null,
+  live: JobMessage | null,
+): FollowedJob | null {
+  if (fetched === null) {
+    return null;
+  }
+  if (live === null || isFinished(fetched.status) || live.progress < fetched.progress) {
+    return {
+      status: fetched.status,
+      progress: fetched.progress,
+      message: fetched.message,
+      error: fetched.error,
+      resultId: fetched.resultId,
+    };
+  }
+  return {
+    status: live.status,
+    progress: live.progress,
+    message: live.message,
+    error: null,
+    resultId: live.resultId,
+  };
 }

@@ -203,6 +203,18 @@ export const GLOSSARY_CODES = [
   "formation-period",
   // Arène (FOR-06, ADR-026)
   "competition-score",
+  // IA des marchés : prédiction de tendance et ses explications (Phase 7, ADR-028)
+  "trend-prediction",
+  "naive-baseline",
+  "walk-forward",
+  "prediction-interval",
+  "interval-coverage",
+  "mean-absolute-error",
+  "direction-accuracy",
+  "shap-value",
+  "lime",
+  "feature-importance",
+  "log-return",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

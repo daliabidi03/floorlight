@@ -212,6 +212,7 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
           { name: "statistiques", path: "/admin/statistics" },
           { name: "statistiques de l'Arène", path: "/admin/statistics?onglet=arene" },
           { name: "contenus pédagogiques", path: "/admin/learning-content" },
+          { name: "modèles d'IA", path: "/admin/ai-models" },
           { name: "suivi des apprenants", path: "/academy/learners" },
           { name: "supervision", path: "/admin/supervision" },
           { name: "journal d'audit", path: "/admin/audit-log" },

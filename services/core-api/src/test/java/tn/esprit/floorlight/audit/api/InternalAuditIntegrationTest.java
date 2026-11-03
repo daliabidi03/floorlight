@@ -104,9 +104,11 @@ class InternalAuditIntegrationTest {
                 "INSTRUMENT_CREATED",
                 "INSTRUMENT_UPDATED",
                 "INSTRUMENT_STATUS_CHANGED",
-                "DATA_SOURCE_UPDATED"
+                "DATA_SOURCE_UPDATED",
+                "AI_MODEL_TRAINED",
+                "AI_MODEL_ACTIVATED"
             })
-    void theAdministrationOfMarketDataIsChained(String action) {
+    void theAdministrationOfMarketDataAndModelsIsChained(String action) {
         String count = "SELECT count(*) FROM core.audit_logs WHERE action = ?";
         int before = jdbcTemplate.queryForObject(count, Integer.class, action);
 

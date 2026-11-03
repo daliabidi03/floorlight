@@ -12,5 +12,6 @@ public enum GlossaryCategory {
     COMMODITIES,
     DERIVATIVES,
     SIMULATION,
-    DATA
+    DATA,
+    ARTIFICIAL_INTELLIGENCE
 }

@@ -7,6 +7,7 @@ from typing import Protocol
 
 from app.domain.candles import Candle, CandleSeries, Timeframe, aggregate_daily, series_of_mode
 from app.domain.engine_settings import EngineSettings, MarketMode
+from app.domain.instrument import Instrument
 from app.services.candle_repository import CandleRepository, StoredClose
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.data_source_repository import DataSource, DataSourceRepository
@@ -30,6 +31,14 @@ class ChartCandles:
     timeframe: Timeframe
     candles: list[ChartCandle]
     sources: list[DataSource]
+
+
+@dataclass(frozen=True, slots=True)
+class TrainingHistory:
+    """Un instrument et ses journées D1, pour l'entraînement d'un modèle (ADR-028 D3)."""
+
+    instrument: Instrument
+    chart: ChartCandles
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,6 +106,15 @@ class CandleService:
             *self.candles.load(symbol, Timeframe.D1, [series_of_mode(settings.mode)], needed),
         ]
         return [ChartCandle(item.candle, item.source) for item in _one_per_day(stored, needed)]
+
+    def training_history(self, symbol: str, sessions: int) -> TrainingHistory:
+        """Les mêmes journées que le graphique D1, avec l'instrument : un modèle entraîné sur
+        des journées synthétiques le sait par leur source."""
+        chart = self.chart(symbol, Timeframe.D1, sessions)
+        instrument = self.catalogue.find_instrument(symbol)
+        if instrument is None:
+            raise InstrumentNotFoundError(symbol)
+        return TrainingHistory(instrument, chart)
 
     def daily_closes(
         self, symbols: Sequence[str], needed: int, until: date | None = None

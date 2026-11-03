@@ -36,7 +36,9 @@ public class ExternalAuditService {
             AuditAction.INSTRUMENT_CREATED,
             AuditAction.INSTRUMENT_UPDATED,
             AuditAction.INSTRUMENT_STATUS_CHANGED,
-            AuditAction.DATA_SOURCE_UPDATED);
+            AuditAction.DATA_SOURCE_UPDATED,
+            AuditAction.AI_MODEL_TRAINED,
+            AuditAction.AI_MODEL_ACTIVATED);
 
     private final InternalCallers internalCallers;
     private final ExternalAuditEvents receivedEvents;
