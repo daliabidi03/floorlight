@@ -176,6 +176,7 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
           { name: "ma progression", path: "/academy/progress" },
           { name: "évaluation finale", path: "/academy/evaluations/debutant" },
           { name: "stratégies avancées", path: "/academy/advanced-strategies" },
+          { name: "couverture", path: "/academy/advanced-strategies?onglet=couverture" },
         ],
         theme,
       );

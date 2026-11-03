@@ -7,7 +7,8 @@ import { collectConsoleProblems, isAgainstRunningStack, openAdminSession, signIn
  * Stratégies avancées de l'Académie (FOR-04) : depuis l'Académie, un élève ouvre le laboratoire
  * des options ; le moteur de marché valorise un call couvert sur Coca-Cola au prix de
  * Black-Scholes, avec le cours, la volatilité et le taux du moment. L'élève passe au straddle, puis
- * choisit sa propre volatilité.
+ * choisit sa propre volatilité. Dans l'onglet « Couverture », il couvre du pétrole WTI par du
+ * Brent : ratio estimé sur une moitié de l'année, vérifié sur l'autre.
  */
 test.describe("Stratégies avancées", () => {
   test.beforeEach(async ({ page }) => {
@@ -60,6 +61,33 @@ test.describe("Stratégies avancées", () => {
     const axe = await analyzeAccessibility(page);
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
     await page.screenshot({ path: testInfo.outputPath("strategies-avancees.png"), fullPage: true });
+    if (isAgainstRunningStack) {
+      expect(consoleProblems).toEqual([]);
+    }
+  });
+
+  test("un élève couvre du pétrole WTI par du Brent et voit la couverture vérifiée", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await page.goto("/academy/advanced-strategies");
+    await page.getByRole("tab", { name: "Couverture" }).click();
+
+    await expect(page).toHaveURL(/onglet=couverture/);
+    await expect(page.getByText(/^Vendre \d+ BZ$/)).toBeVisible();
+    await expect(
+      page.getByText(/que l'estimation n'avait pas vue, la couverture a retiré \d+/),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("group", {
+        name: "Graphique : valeur de la position seule et couverte",
+      }),
+    ).toBeVisible();
+    await expect(page.getByText(/Historique synthétique/)).toHaveCount(0);
+
+    const axe = await analyzeAccessibility(page);
+    expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    await page.screenshot({ path: testInfo.outputPath("couverture.png"), fullPage: true });
     if (isAgainstRunningStack) {
       expect(consoleProblems).toEqual([]);
     }

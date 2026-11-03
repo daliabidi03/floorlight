@@ -26,6 +26,7 @@ from app.services.execution_parameters_service import ExecutionParametersService
 from app.services.execution_service import ExecutionService
 from app.services.fundamentals_repository import FundamentalsRepository
 from app.services.fundamentals_service import FundamentalsService, RedisLatestQuotes
+from app.services.hedge_lab_service import HedgeLabService
 from app.services.indicator_service import IndicatorService
 from app.services.instrument_admin_service import InstrumentAdminService
 from app.services.link_check_repository import LinkCheckRepository
@@ -276,6 +277,14 @@ def get_option_lab_service(
     )
 
 
+def get_hedge_lab_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    candles: Annotated[CandleService, Depends(get_candle_service)],
+) -> HedgeLabService:
+    catalogue = CatalogueRepository(engine)
+    return HedgeLabService(catalogue, RiskHistoryLoader(candles, catalogue))
+
+
 def get_performance_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
     candles: Annotated[CandleService, Depends(get_candle_service)],
@@ -355,6 +364,7 @@ def get_country_indicators(
 RiskReporter = Annotated[RiskService, Depends(get_risk_service)]
 PerformanceReporter = Annotated[PerformanceService, Depends(get_performance_service)]
 OptionLab = Annotated[OptionLabService, Depends(get_option_lab_service)]
+HedgeLab = Annotated[HedgeLabService, Depends(get_hedge_lab_service)]
 MarketOverview = Annotated[MarketOverviewService, Depends(get_market_overview_service)]
 StrategyShowcases = Annotated[StrategyShowcaseRepository, Depends(get_strategy_showcases)]
 CountryIndicators = Annotated[CountryIndicatorRepository, Depends(get_country_indicators)]

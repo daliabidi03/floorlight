@@ -2,7 +2,11 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { OptionStrategyRequest } from "@/shared/lib/api/generated/market-engine";
+import type {
+  HedgeRequest,
+  InstrumentSummary,
+  OptionStrategyRequest,
+} from "@/shared/lib/api/generated/market-engine";
 import {
   fakeAccount,
   type FakeHandler,
@@ -10,8 +14,12 @@ import {
   stubPlatform,
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
-import { catalogueHandlers } from "@/test/fake-market";
-import { optionLabHandlers } from "@/test/fake-option-lab";
+import {
+  FAKE_SYNTHETIC_HEDGE,
+  hedgeLabHandlers,
+  optionLabHandlers,
+} from "@/test/fake-advanced-strategies";
+import { catalogueHandlers, FAKE_INSTRUMENTS } from "@/test/fake-market";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
@@ -148,5 +156,101 @@ describe("Stratégies avancées : laboratoire des options (FOR-04)", () => {
         },
       ),
     ).toBeVisible();
+  });
+});
+
+/** Deux pétroles du catalogue, en plus de celui des faux du marché. */
+function oil(symbol: string, name: string): InstrumentSummary {
+  return {
+    symbol,
+    name,
+    assetClass: "COMMODITY",
+    marketCode: "NYMEX",
+    currency: "USD",
+    tickSize: "0.01",
+    lotSize: "1",
+    isTradable: true,
+    quoteProvider: "YAHOO_FINANCE",
+    quoteDelayMinutes: null,
+    sector: null,
+    sectorLabel: null,
+    isFeatured: false,
+  };
+}
+
+function openHedgeLab(handlers: Record<string, FakeHandler> = {}, requests: HedgeRequest[] = []) {
+  stubPlatform({
+    ...sessionHandlers(TRADER),
+    ...catalogueHandlers([
+      ...FAKE_INSTRUMENTS,
+      oil("CL", "Pétrole brut WTI"),
+      oil("BZ", "Pétrole brut Brent"),
+    ]),
+    ...optionLabHandlers(),
+    ...hedgeLabHandlers(requests),
+    ...handlers,
+  });
+  return renderAppAt("/academy/advanced-strategies?onglet=couverture");
+}
+
+describe("Stratégies avancées : laboratoire de la couverture (FOR-04)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("estime le ratio sur une moitié de l'année et vérifie la couverture sur l'autre", async () => {
+    const requests: HedgeRequest[] = [];
+    await openHedgeLab({}, requests);
+
+    expect(await screen.findByRole("tab", { name: "Couverture", selected: true })).toBeVisible();
+    const takeaway = await screen.findByText(/la couverture a retiré/);
+    expect(plain(takeaway.textContent)).toContain(
+      "Sur la vérification (du 05/05/2026 au 03/11/2026), que l'estimation n'avait pas vue, la couverture a retiré 83 % de la variance (volatilité de 44,3 % seule, 18,3 % couverte).",
+    );
+    expect(screen.getByText("0,93")).toBeVisible();
+    expect(screen.getByText("Vendre 84 BZ")).toBeVisible();
+    expect(plain(screen.getByText(/au cours de 109,87 USD/).textContent)).toContain(
+      "vendre 84 Pétrole brut Brent (BZ) au cours de 109,87 USD, soit 9 229,08 USD",
+    );
+    expect(screen.queryByText(/Historique synthétique/)).toBeNull();
+    expect(requests[0]).toEqual({
+      exposureSymbol: "CL",
+      hedgeSymbol: "BZ",
+      exposureValue: "10000",
+    });
+  });
+
+  it("prévient qu'un historique synthétique n'a aucune corrélation à apprendre", async () => {
+    await openHedgeLab({
+      "POST /api/v1/market/hedges/evaluate": () => jsonResponse(200, FAKE_SYNTHETIC_HEDGE),
+    });
+
+    expect(
+      await screen.findByText("Historique synthétique : aucune corrélation à apprendre"),
+    ).toBeVisible();
+  });
+
+  it("un montant hors bornes est expliqué et n'est pas envoyé ; un refus du moteur est dit", async () => {
+    const user = userEvent.setup();
+    const requests: HedgeRequest[] = [];
+    await openHedgeLab(
+      {
+        "POST /api/v1/market/hedges/evaluate": () =>
+          jsonResponse(422, {
+            status: 422,
+            code: "CURRENCY_MISMATCH",
+            detail: "Les deux instruments doivent être cotés dans la même devise.",
+          }),
+      },
+      requests,
+    );
+
+    expect(await screen.findByText("Couverture impossible avec ces réglages")).toBeVisible();
+    expect(screen.getByText(/même devise/)).toBeVisible();
+
+    const value = screen.getByRole("textbox", { name: "Valeur de la position" });
+    await user.clear(value);
+    await user.type(value, "50");
+    expect(screen.getByText("Un montant de 100 à 100 000 000, au centime près.")).toBeVisible();
   });
 });

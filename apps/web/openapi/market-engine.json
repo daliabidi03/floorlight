@@ -7271,6 +7271,231 @@
         ]
       }
     },
+    "/api/v1/market/hedges/evaluate": {
+      "post": {
+        "tags": [
+          "Stratégies avancées"
+        ],
+        "summary": "Couverture de variance minimale : estimée sur une moitié de l'année, vérifiée sur l'autre",
+        "operationId": "evaluateHedge",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HedgeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HedgeEvaluationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Indice, même instrument deux fois, devises différentes, historique commun trop court ou sans mouvement",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
     "/api/v1/market/jobs/{jobId}": {
       "get": {
         "tags": [
@@ -14138,6 +14363,245 @@
           "checks"
         ],
         "title": "HealthResponse"
+      },
+      "HedgeCurvePointResponse": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "unhedged": {
+            "type": "number",
+            "title": "Unhedged",
+            "description": "Valeur de la position seule"
+          },
+          "hedged": {
+            "type": "number",
+            "title": "Hedged",
+            "description": "Valeur de la position couverte"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "unhedged",
+          "hedged"
+        ],
+        "title": "HedgeCurvePointResponse"
+      },
+      "HedgeEvaluationResponse": {
+        "properties": {
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "exposure": {
+            "$ref": "#/components/schemas/HedgedInstrumentResponse"
+          },
+          "hedge": {
+            "$ref": "#/components/schemas/HedgedInstrumentResponse"
+          },
+          "exposureValue": {
+            "type": "string",
+            "title": "Exposurevalue"
+          },
+          "estimationFirstDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Estimationfirstday"
+          },
+          "hedgeDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Hedgeday",
+            "description": "Fin de l'estimation, jour où la couverture est posée"
+          },
+          "verificationLastDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Verificationlastday"
+          },
+          "returnsPerHalf": {
+            "type": "integer",
+            "title": "Returnsperhalf",
+            "description": "Rendements journaliers de chaque moitié"
+          },
+          "hedgeRatio": {
+            "type": "number",
+            "title": "Hedgeratio",
+            "description": "Ratio de couverture de variance minimale h*"
+          },
+          "correlation": {
+            "type": "number",
+            "title": "Correlation",
+            "description": "Corrélation des rendements pendant l'estimation"
+          },
+          "inSampleEffectiveness": {
+            "type": "number",
+            "title": "Insampleeffectiveness",
+            "description": "Part de la variance supprimée pendant l'estimation : corrélation au carré"
+          },
+          "units": {
+            "type": "integer",
+            "title": "Units",
+            "description": "Unités à vendre (négatif : à acheter) le jour de la couverture"
+          },
+          "hedgePrice": {
+            "type": "string",
+            "title": "Hedgeprice",
+            "description": "Cours de l'instrument de couverture ce jour-là"
+          },
+          "hedgeNotional": {
+            "type": "string",
+            "title": "Hedgenotional",
+            "description": "Montant de la couverture : unités x cours"
+          },
+          "varianceReduction": {
+            "type": "number",
+            "title": "Variancereduction",
+            "description": "1 - variance couverte / variance seule, sur la vérification (négatif : la couverture a ajouté du risque)"
+          },
+          "unhedged": {
+            "$ref": "#/components/schemas/HedgeMeasuresResponse"
+          },
+          "hedged": {
+            "$ref": "#/components/schemas/HedgeMeasuresResponse"
+          },
+          "curve": {
+            "items": {
+              "$ref": "#/components/schemas/HedgeCurvePointResponse"
+            },
+            "type": "array",
+            "title": "Curve",
+            "description": "Chaque séance de la vérification"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DataSourceResponse"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "isSynthetic": {
+            "type": "boolean",
+            "title": "Issynthetic",
+            "description": "Vrai si une séance de l'historique est synthétique"
+          }
+        },
+        "type": "object",
+        "required": [
+          "currency",
+          "exposure",
+          "hedge",
+          "exposureValue",
+          "estimationFirstDay",
+          "hedgeDay",
+          "verificationLastDay",
+          "returnsPerHalf",
+          "hedgeRatio",
+          "correlation",
+          "inSampleEffectiveness",
+          "units",
+          "hedgePrice",
+          "hedgeNotional",
+          "varianceReduction",
+          "unhedged",
+          "hedged",
+          "curve",
+          "sources",
+          "isSynthetic"
+        ],
+        "title": "HedgeEvaluationResponse"
+      },
+      "HedgeMeasuresResponse": {
+        "properties": {
+          "volatility": {
+            "type": "number",
+            "title": "Volatility",
+            "description": "Volatilité annualisée des variations journalières, en part de la valeur"
+          },
+          "worstDay": {
+            "type": "string",
+            "title": "Worstday",
+            "description": "Pire variation d'une journée (négative : une perte)"
+          },
+          "pnl": {
+            "type": "string",
+            "title": "Pnl",
+            "description": "Gain ou perte sur la période de vérification"
+          }
+        },
+        "type": "object",
+        "required": [
+          "volatility",
+          "worstDay",
+          "pnl"
+        ],
+        "title": "HedgeMeasuresResponse",
+        "description": "Une ligne du tableau de vérification : la position seule, ou couverte."
+      },
+      "HedgeRequest": {
+        "properties": {
+          "exposureSymbol": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+            "title": "Exposuresymbol",
+            "examples": [
+              "KO"
+            ]
+          },
+          "hedgeSymbol": {
+            "type": "string",
+            "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+            "title": "Hedgesymbol",
+            "examples": [
+              "PEP"
+            ]
+          },
+          "exposureValue": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 100000000.0,
+                "minimum": 100.0
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Exposurevalue",
+            "description": "Valeur de la position à couvrir, dans la devise des deux instruments",
+            "examples": [
+              "10000"
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "exposureSymbol",
+          "hedgeSymbol",
+          "exposureValue"
+        ],
+        "title": "HedgeRequest"
+      },
+      "HedgedInstrumentResponse": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "name"
+        ],
+        "title": "HedgedInstrumentResponse"
       },
       "HistoryRangeResponse": {
         "properties": {

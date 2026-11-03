@@ -197,6 +197,8 @@ export const GLOSSARY_CODES = [
   "option-greeks",
   "breakeven-price",
   "delta-hedging",
+  "hedge-ratio",
+  "out-of-sample",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

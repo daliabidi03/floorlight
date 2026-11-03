@@ -148,6 +148,8 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-STR-02 | Rendement annualisé composé | ANA-05 | `backtest/metrics.py::annualized_return` | `test_hand_calculated.py` | ✅ |
 | F-STR-03 | Backtest journalier sans biais d'anticipation | ANA-03, ANA-04, ANA-05 | `backtest/engine.py::run_strategy`, `past.py::PastSeries` | `test_hand_calculated.py`, `test_look_ahead.py`, `test_backtests_integration.py` | ✅ |
 | F-STR-04 | Courbe en base 100 (comparaison de backtests) | UI-09, ANA-05 | `apps/web features/my-analyses/utils/comparison.ts::baseHundredCurves` | `comparison.test.ts` | ✅ |
+| F-STR-05 | Ratio de couverture de variance minimale | FOR-04 | `market-engine/app/domain/hedging.py::estimate_hedge`, `hedge_units` | `test_hedging.py`, `test_hedge_lab_integration.py` | ✅ |
+| F-STR-06 | Efficacité d'une couverture vérifiée hors échantillon | FOR-04 | `hedging.py::verify_hedge`, `split_sessions` | `test_hedging.py`, `test_hedge_lab_integration.py` | ✅ |
 | F-OPT-01 | Prix de Black-Scholes d'un call et d'un put européens | FOR-04 | `market-engine/app/domain/options/black_scholes.py::option_price`, `d1_d2` | `test_black_scholes.py` | ✅ |
 | F-OPT-02 | Sensibilités d'une option (grecques) | FOR-04 | `black_scholes.py::option_greeks` | `test_black_scholes.py` | ✅ |
 | F-OPT-03 | Volatilité historique et taux continu donnés au modèle | FOR-04 | `options/market_inputs.py::historical_volatility`, `continuous_rate` | `test_market_inputs.py`, `test_option_lab_integration.py` | ✅ |
@@ -1114,6 +1116,27 @@ Les mesures d'un backtest réutilisent celles du risque d'un portefeuille, appli
 - **Exemple calculé à la main :** $K = 10\,000$, $V = 10\,970{,}19$ puis $11\,210$ : $I = $ **109,7019** puis **112,1** ; un second backtest de $K = 5\,000$ qui commence une séance plus tard, $V = 5\,000$ puis $5\,600$ : pas de valeur le premier jour, puis **100** et **112**.
 - **Implémentation :** `apps/web src/features/my-analyses/utils/comparison.ts::baseHundredCurves` (affichage seulement : nombres à virgule flottante, CLAUDE.md §9)
 - **Test :** `comparison.test.ts` (exemple ci-dessus)
+
+### F-STR-05 — Ratio de couverture de variance minimale
+
+- **Exigences :** FOR-04.
+- **Définition :** sur les rendements simples journaliers de la position A et de l'instrument de couverture B, pendant l'estimation : $h^* = \dfrac{\text{cov}(r_A, r_B)}{\text{var}(r_B)} = \rho\,\dfrac{\sigma_A}{\sigma_B}$ (estimateurs sans biais) ; unités de B à vendre le jour de la couverture $N = \text{arrondi}\!\left(h^*\,\dfrac{V}{P_B(t_0)}\right)$ (négatif : à acheter) ; part de la variance supprimée pendant l'estimation : $\rho^2$.
+- **Hypothèses et limites :** A et B cotés dans la même devise ; le lien estimé est supposé durer (F-STR-06 le vérifie) ; couverture fixe, sans réajustement ; ni frais ni coût d'emprunt des titres vendus. Un historique synthétique est tiré pour chaque instrument indépendamment des autres : la corrélation y est nulle par construction, l'écran le dit.
+- **Source :** Hull, *Options, Futures and Other Derivatives*, ch. 3 (« minimum variance hedge ratio »).
+- **Exemple calculé à la main :** $r_A = (2, -1, 3, 0)\,\%$, $r_B = (1, -1, 2, 0)\,\%$ : écarts à la moyenne $(1, -2, 2, -1)$ et $(0{,}5, -1{,}5, 1{,}5, -0{,}5)$ ; cov $= 7/3$, var$_B = 5/3$, var$_A = 10/3$ (en $10^{-4}$) : $h^* =$ **1,4**, $\rho = 7/\sqrt{50} = 0{,}98995$, $\rho^2 =$ **0,98** ; pour $V = 10\,000$ et $P_B = 50$ : **280** unités à vendre.
+- **Implémentation :** `market-engine/app/domain/hedging.py::estimate_hedge`, `hedge_units` ; service `services/hedge_lab_service.py`
+- **Test :** `tests/domain/test_hedging.py`, `tests/integration/test_hedge_lab_integration.py` (KO suit PEP à 0,6 : $h^* = 0{,}6$, 60 PEP à vendre)
+- **Affichage :** Académie › Stratégies avancées › Couverture (« Ratio de couverture », « Couverture posée le… »).
+
+### F-STR-06 — Efficacité d'une couverture vérifiée hors échantillon
+
+- **Exigences :** FOR-04.
+- **Définition :** la dernière année de séances communes est coupée en deux moitiés de rendements ; $h^*$ est estimé sur la première, la couverture posée le jour du milieu $t_0$ et gardée sur la seconde. Valeur seule $U(t) = \dfrac{V}{P_A(t_0)}\,P_A(t)$ ; valeur couverte $W(t) = U(t) - N\,(P_B(t) - P_B(t_0))$ ; variance retirée $= 1 - \dfrac{\text{var}(\Delta W)}{\text{var}(\Delta U)}$ sur les variations journalières (négative : la couverture a ajouté du risque) ; volatilité annualisée $= \dfrac{s(\Delta)\sqrt{252}}{V}$ ; pire journée $= \min \Delta$.
+- **Pourquoi hors échantillon :** sur la période d'estimation, la variance retirée vaut $\rho^2$ par construction ; seule une période que l'estimation n'a pas vue dit si le lien a tenu.
+- **Exemple calculé à la main :** A : 100 → 102 → 100,98 (100 unités pour 10 000) ; B : 50 → 50,5 → 50 ; 280 B vendus. Seule : 10 000, 10 200, 10 098 ; couverte : 10 000, 10 060, 10 098. Variations $+200, -102$ (variance $2 \times 151^2 = 45\,602$) et $+60, +38$ (variance 242) : variance retirée $1 - 242/45\,602 =$ **99,47 %** ; pire journée **−102** seule, **+38** couverte.
+- **Implémentation :** `hedging.py::verify_hedge`, `split_sessions` ; `hedge_lab_service.py`
+- **Test :** `test_hedging.py` (exemple ci-dessus ; une mauvaise couverture ajoute du risque), `test_hedge_lab_integration.py`
+- **Affichage :** courbes « Position seule » et « Position couverte », tableau « Le risque, avec et sans couverture », ligne « À retenir ».
 
 ## Académie (F-EDU)
 

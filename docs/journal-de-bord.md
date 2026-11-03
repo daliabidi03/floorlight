@@ -5,7 +5,7 @@
 
 ---
 
-## 03/11/2026 — Phase 6, tranche 6d (options) : laboratoire des stratégies d'options (ADR-024)
+## 03/11/2026 — Phase 6, tranche 6d (options et couverture) : laboratoires des stratégies avancées (ADR-024)
 
 ### Fait
 
@@ -13,6 +13,7 @@
 - **Données du moment, citées** : dernière cotation (badge du mode), volatilité historique sur 252 séances, taux directeur de la devise (Fed de New York, BCE, BCT…) ; l'élève peut remplacer volatilité et taux.
 - **market-engine** : domaine pur `app/domain/options/` (F-OPT-01 à 04, exemples de Hull recalculés, parité call-put et delta vérifiés sur des marchés tirés au hasard) ; `GET /api/v1/market/option-strategies`, `POST /api/v1/market/option-strategies/evaluate` (permission `academy:learn`, synchrone).
 - **Glossaire** (V45) : grecques, seuil de rentabilité, couverture en delta, reliés à leur leçon.
+- **Couverture** (onglet de la même page, ADR-024 D3) : une position couverte par un autre instrument de même devise ; ratio de variance minimale estimé sur la première moitié de l'année, couverture vérifiée sur la seconde, que l'estimation n'a pas vue (F-STR-05, F-STR-06) ; courbes de la position seule et couverte, risque avec et sans couverture. Glossaire V46 : ratio de couverture, vérification hors échantillon.
 
 ### Problèmes trouvés et corrigés
 
@@ -20,10 +21,13 @@
 - **Contraste pendant un recalcul** : atténuer le résultat précédent (opacité 70 %) faisait tomber 20 textes sous 4,5:1 (analyse WCAG du parcours). Le résultat reste net, une mention « Calcul en cours… » le remplace.
 - **Compte à la main** : ma première valeur de volatilité du test d'intégration (15,8275 %) était mal arrondie ; le calcul exact donne 15,8271 %, que le code trouvait déjà.
 - **Matrice** : le tableau d'avancement n'avait pas suivi les tranches 6a à 6c ; recompté sur les lignes (54 faites, 12 en cours).
+- **Historique synthétique sans corrélation** : Coca-Cola couvert par PepsiCo donnait ρ = 0,005, parce que l'historique de PepsiCo est synthétique, tiré indépendamment de celui de Coca-Cola. Ce n'est pas une erreur de calcul, mais l'écran ne le disait pas : il le dit maintenant, et la couverture par défaut est le WTI par le Brent (deux historiques réels, ρ = 0,90).
+- **Exemple du glossaire sans chiffre** : la base refuse un exemple sans chiffre ; la migration V46 a échoué au démarrage de core-api, a été annulée par Flyway, puis corrigée avant tout commit.
+- **Tuile trop longue** : « Vendre 84 Pétrole brut Brent (BZ), 9 229,08 USD » tenait sur quatre lignes en gros caractères (capture du parcours) ; la tuile dit « Vendre 84 BZ », le détail passe dans « Méthode ».
 
 ### Prochaine étape
 
-Tranche 6d, suite : couverture (ratio de couverture optimal estimé puis vérifié sur une autre période) et trading de paires (backtest avec le modèle d'exécution unique, comparé à une référence).
+Tranche 6d, fin : trading de paires (backtest en job avec le modèle d'exécution unique, comparé à une référence, rangé dans « Mes analyses »).
 
 ---
 

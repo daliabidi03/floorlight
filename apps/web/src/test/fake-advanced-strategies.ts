@@ -1,10 +1,13 @@
 import type {
+  HedgeEvaluationResponse,
+  HedgeRequest,
   OptionStrategyEvaluationResponse,
   OptionStrategyRequest,
   OptionStrategyShapeResponse,
 } from "@/shared/lib/api/generated/market-engine";
 
 import { type FakeHandler, sentJson } from "./fake-api";
+import hedgeLab from "./fixtures/hedge-lab.json" with { type: "json" };
 import optionLab from "./fixtures/option-lab.json" with { type: "json" };
 import { jsonResponse } from "./render";
 
@@ -31,6 +34,31 @@ export function optionLabHandlers(
         return jsonResponse(422, REFUSAL);
       }
       return jsonResponse(200, request.strategy === "STRADDLE" ? FAKE_STRADDLE : FAKE_COVERED_CALL);
+    },
+  };
+}
+
+/**
+ * Réponses réelles du laboratoire de la couverture (moteur de marché du 03/11/2026) : pétrole WTI
+ * couvert par du Brent (historiques réels), Coca-Cola par PepsiCo (historique synthétique), et le
+ * refus de deux devises différentes.
+ */
+export const FAKE_OIL_HEDGE = hedgeLab.hedge as HedgeEvaluationResponse;
+export const FAKE_SYNTHETIC_HEDGE = hedgeLab.synthetic as HedgeEvaluationResponse;
+const HEDGE_REFUSAL = hedgeLab.refused;
+
+export function hedgeLabHandlers(requests: HedgeRequest[] = []): Record<string, FakeHandler> {
+  return {
+    "POST /api/v1/market/hedges/evaluate": (init) => {
+      const request = sentJson(init) as HedgeRequest;
+      requests.push(request);
+      if (request.hedgeSymbol === "AIR") {
+        return jsonResponse(422, HEDGE_REFUSAL);
+      }
+      return jsonResponse(
+        200,
+        request.exposureSymbol === "KO" ? FAKE_SYNTHETIC_HEDGE : FAKE_OIL_HEDGE,
+      );
     },
   };
 }

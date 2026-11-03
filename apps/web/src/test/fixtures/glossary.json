@@ -953,6 +953,14 @@
       "lessonSlug": "fiche-matieres-premieres"
     },
     {
+      "code": "hedge-ratio",
+      "term": "Ratio de couverture",
+      "definition": "Montant de l'instrument de couverture à vendre pour chaque unité de la position couverte ; celui de variance minimale vaut covariance des rendements divisée par variance de la couverture.",
+      "example": "Si A bouge en moyenne de 1,4 % quand B bouge de 1 %, le ratio vaut 1,4 : pour 10 000 USD de A, vendre 14 000 USD de B.",
+      "category": "DERIVATIVES",
+      "lessonSlug": "couverture-et-paires"
+    },
+    {
       "code": "sharpe-ratio",
       "term": "Ratio de Sharpe",
       "definition": "Rendement au-delà du taux sans risque, divisé par la volatilité : ce qu'a rapporté chaque unité de risque prise. Au-dessus de 1, c'est très bien.",
@@ -1311,6 +1319,14 @@
       "example": "Vendre 10 actions à 100 USD sans les avoir, les racheter à 90 USD : gain de 100 USD, hors frais.",
       "category": "TRADING",
       "lessonSlug": null
+    },
+    {
+      "code": "out-of-sample",
+      "term": "Vérification hors échantillon",
+      "definition": "Juger une méthode sur des données qu'elle n'a pas vues pendant son réglage : sur ses propres données, elle paraît toujours meilleure qu'elle ne l'est.",
+      "example": "Ratio de couverture estimé sur les 126 premières séances de l'année, couverture vérifiée sur les 126 suivantes.",
+      "category": "SIMULATION",
+      "lessonSlug": "backtester-sans-se-tromper"
     },
     {
       "code": "mean-reversion",

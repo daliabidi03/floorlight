@@ -1,6 +1,6 @@
 # ADR-024 — Stratégies avancées de l'Académie (Phase 6, tranche 6d)
 
-- **Statut :** accepté le 03/11/2026 (partie options ; la couverture et le trading de paires le complètent).
+- **Statut :** accepté le 03/11/2026 (options et couverture ; le trading de paires le complète).
 - **Exigences concernées :**
   - FOR-04 (stratégies sur options : call couvert, straddle, spreads, avec diagramme de gain et de perte et prix Black-Scholes ; couverture ; trading de paires) ;
   - EXT-08 et CTX-03 (chaque mot de l'écran au glossaire central, relié à sa leçon) ;
@@ -8,7 +8,7 @@
 - **Liens :**
   - [ADR-021](ADR-021-strategies-et-backtesting.md) : moteur de backtesting, jobs ;
   - [ADR-023](ADR-023-academie-et-arene.md) : Académie, leçons « Les options », « Stratégies d'options », « Couverture et trading de paires » ;
-  - formules F-OPT-01 à F-OPT-04 dans [formules.md](../formules.md).
+  - formules F-OPT-01 à F-OPT-04, F-STR-05 et F-STR-06 dans [formules.md](../formules.md).
 
 ## Contexte
 
@@ -38,6 +38,18 @@ Les leçons de l'Académie dessinent déjà le gain d'une stratégie d'options �
 - **Écran** : réglages, puis chiffres clés, diagramme de gain et de perte (composant `LineChart` des backtests, axe horizontal en cours de l'action, tableau des points exporté en CSV), jambes et sensibilités, données du modèle et sources. Chaque réglage relance le calcul 300 ms après le dernier geste ; le résultat précédent reste affiché, **sans atténuation** (une opacité réduite faisait tomber le contraste de 20 textes sous 4,5:1, relevé par l'analyse WCAG du parcours), avec une mention « Calcul en cours… ».
 - **Glossaire** (V45) : grecques d'une option, seuil de rentabilité, couverture en delta, reliés à leur leçon.
 
+## D3 — Couverture : ratio de variance minimale, vérifié sur une période que l'estimation n'a pas vue
+
+- **Couverture croisée** : une position A (de valeur V) couverte en vendant un autre instrument B. Le ratio de variance minimale (F-STR-05) est celui des manuels et se lit comme une pente : « quand B bouge de 1 %, A bouge en moyenne de h* % ».
+- Options pour juger la couverture :
+  - (a) sur la période qui a servi à l'estimer ;
+  - (b) sur une période ultérieure, jamais vue par l'estimation.
+- **Choix : (b)**, F-STR-06. Sur ses propres données, une couverture retire toujours ρ² de la variance : (a) la ferait paraître meilleure qu'elle ne l'est. La dernière année de séances communes est coupée en deux moitiés ; le ratio de la première est appliqué à la seconde, sans réajustement. ρ² reste affiché, « pendant l'estimation », pour comparer.
+- **Même devise** pour A et B (422 sinon) : une conversion ajouterait un second risque, celui du change, qui brouillerait la leçon. Indices refusés (ils ne se vendent pas, ADR-009), même instrument refusé (le vendre, c'est fermer la position), au moins 60 rendements par moitié.
+- **Historique synthétique** : il est tiré pour chaque instrument indépendamment des autres, donc sans corrélation (Coca-Cola et PepsiCo, synthétique pour PepsiCo, donnent ρ = 0,005). L'écran le dit en tête du résultat et propose des paires à l'historique réel. Par défaut : pétrole WTI couvert par du Brent (ρ = 0,90, 83 % de la variance retirée hors échantillon le 03/11/2026). Mesuré au passage : SAP couvert par Siemens ajoute du risque (−4,7 %), un contre-exemple utile.
+- **Synchrone** comme les options : `POST /api/v1/market/hedges/evaluate` (`academy:learn`), quelques millisecondes, rien d'enregistré.
+- **Glossaire** (V46) : ratio de couverture, vérification hors échantillon. La base impose un chiffre dans chaque exemple (`CHECK (example ~ '[0-9]')`) : mon premier exemple n'en avait pas, la migration a échoué et a été annulée, l'exemple a été corrigé.
+
 ## Écartés
 
 - **Volatilité implicite** : il n'y a pas de marché d'options dans le simulateur, donc pas de prix d'option dont la tirer.
@@ -48,5 +60,6 @@ Les leçons de l'Académie dessinent déjà le gain d'une stratégie d'options �
 ## Conséquences
 
 - Nouveau paquet de domaine `app/domain/options/` (29 tests unitaires, dont la parité call-put et le delta comparé à la pente du prix sur des marchés tirés au hasard) et un service sans état, testé sur une vraie base et un vrai Redis.
-- `InstrumentChoice` (écran « Stratégies ») accepte une liste de classes d'actifs : le laboratoire n'y propose que les actions.
-- Fixture `src/test/fixtures/option-lab.json` : réponses réelles exportées du moteur, pour les tests de l'écran et l'interface seule des parcours.
+- `InstrumentChoice` (écran « Stratégies ») accepte une liste de classes d'actifs, un libellé et un titre de recherche : le laboratoire des options n'y propose que les actions, celui de la couverture s'en sert deux fois.
+- La page a des onglets gardés dans l'adresse (`?onglet=couverture`) ; « Revoir la leçon » mène à la leçon de l'onglet ouvert.
+- Fixtures `src/test/fixtures/option-lab.json` et `hedge-lab.json` : réponses réelles exportées du moteur, pour les tests de l'écran et l'interface seule des parcours.

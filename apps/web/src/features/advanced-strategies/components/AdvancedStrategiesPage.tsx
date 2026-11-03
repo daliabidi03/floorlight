@@ -1,31 +1,45 @@
 import { GraduationCap } from "lucide-react";
+import { useSearchParams } from "react-router";
 
+import { lessonPath } from "@/shared/lib/academy-links";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Notice } from "@/shared/ui/Notice";
 import { PageHeader } from "@/shared/ui/PageHeader";
+import { Tabs } from "@/shared/ui/Tabs";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
+import { HedgeLab } from "./HedgeLab";
 import { OptionLab } from "./OptionLab";
 
+/** L'onglet ouvert vit dans l'adresse (`?onglet=couverture`) : un lien y mène directement. */
+const TAB_PARAMETER = "onglet";
+const TABS = [
+  { value: "options", label: "Options", lesson: "strategies-d-options" },
+  { value: "couverture", label: "Couverture", lesson: "couverture-et-paires" },
+] as const;
+
 /**
- * Stratégies avancées de l'Académie (FOR-04, ADR-024) : un laboratoire pour manipuler des
- * stratégies d'options sur une vraie action du catalogue, au prix de Black-Scholes.
+ * Stratégies avancées de l'Académie (FOR-04, ADR-024) : des laboratoires sur de vrais instruments
+ * du catalogue, l'un pour les stratégies d'options au prix de Black-Scholes, l'autre pour la
+ * couverture d'une position par un autre instrument.
  */
 export function AdvancedStrategiesPage() {
+  const [params, setParams] = useSearchParams();
+  const tab = TABS.find((candidate) => candidate.value === params.get(TAB_PARAMETER)) ?? TABS[0];
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Stratégies avancées"
         description={
           <>
-            Composez une stratégie d&apos;options sur une action du catalogue et voyez ce
-            qu&apos;elle coûte au prix de <TermLabel label="Black-Scholes" code="black-scholes" />,
-            ce qu&apos;elle peut gagner ou perdre, et comment la couvrir.
+            Composez une stratégie d&apos;options au prix de{" "}
+            <TermLabel label="Black-Scholes" code="black-scholes" />, ou couvrez une position par un
+            autre instrument, sur de vrais instruments du catalogue.
           </>
         }
         actions={
           <ButtonLink
-            to="/academy/lessons/strategies-d-options"
+            to={lessonPath(tab.lesson)}
             variant="secondary"
             icon={<GraduationCap size={16} aria-hidden="true" />}
           >
@@ -34,10 +48,20 @@ export function AdvancedStrategiesPage() {
         }
       />
       <Notice tone="info" title="Simulation éducative — pas un conseil en investissement">
-        Les options ne se négocient pas dans le simulateur : ce laboratoire calcule des prix de
-        modèle, sans ordre ni argent virtuel engagé.
+        Ces laboratoires calculent sans passer d&apos;ordre : aucun argent virtuel n&apos;est
+        engagé.
       </Notice>
-      <OptionLab />
+      <Tabs
+        label="Laboratoires"
+        value={tab.value}
+        onValueChange={(value) => {
+          setParams({ [TAB_PARAMETER]: value }, { replace: true });
+        }}
+        items={[
+          { value: "options", label: "Options", content: <OptionLab /> },
+          { value: "couverture", label: "Couverture", content: <HedgeLab /> },
+        ]}
+      />
     </div>
   );
 }
