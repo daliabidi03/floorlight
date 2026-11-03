@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import Engine
 
 from app.api.dependencies import Catalogue, MarketClock, get_database_engine
+from app.api.public_cache import PRICES_MAX_AGE_SECONDS, cached_publicly
 from app.core.config import API_PREFIX
 from app.schemas.candles import to_source_response
 from app.schemas.public_places import PublicPlacesResponse, to_public_place
@@ -25,6 +26,7 @@ router = APIRouter(prefix=f"{API_PREFIX}/public", tags=["Public"])
     operation_id="listPublicPlaces",
     summary="Places de cotation sur la carte : ville, coordonnées, état de la séance (sans prix)",
     response_model=PublicPlacesResponse,
+    dependencies=[cached_publicly(PRICES_MAX_AGE_SECONDS)],
 )
 def list_public_places(
     catalogue: Catalogue,

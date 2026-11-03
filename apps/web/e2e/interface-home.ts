@@ -73,13 +73,29 @@ export const INTERFACE_PULSE = {
   source: "Prometheus",
 };
 
-export const INTERFACE_OFFICIAL_SOURCES = [
+/** Les sources telles que la page « Sources et méthodologie » les cite (ADR-029 D4). */
+export const INTERFACE_PUBLIC_SOURCES = [
   {
     code: "US_TREASURY",
     name: "U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates",
+    kind: "DATASET",
+    isOfficial: true,
+    provides: "La courbe des taux des emprunts d'État américains, de 1 mois à 30 ans.",
+    cadence: "Chaque jour ouvré, vers 18:00 (heure de New York) ; relevée toutes les heures.",
     url: "https://home.treasury.gov/",
     licence: "Domaine public (œuvre du gouvernement fédéral des États-Unis)",
     retrievedAt: "2026-10-29T12:00:00Z",
+  },
+  {
+    code: "SIMULATED",
+    name: "Moteur de marché Floorlight (mode Simulé)",
+    kind: "MODEL",
+    isOfficial: false,
+    provides: "Les prix produits par le moteur de marché.",
+    cadence: "Un nouveau prix à chaque battement du moteur, en séance.",
+    url: null,
+    licence: "Données produites par un modèle mathématique",
+    retrievedAt: null,
   },
 ];
 
@@ -206,7 +222,7 @@ export async function mockHome(page: Page): Promise<void> {
     route.fulfill({ json: INTERFACE_PULSE }),
   );
   await page.route("**/api/v1/market/public/sources", (route) =>
-    route.fulfill({ json: INTERFACE_OFFICIAL_SOURCES }),
+    route.fulfill({ json: INTERFACE_PUBLIC_SOURCES }),
   );
   await page.route("**/api/v1/market/public/figures", (route) =>
     route.fulfill({

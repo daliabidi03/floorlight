@@ -1,0 +1,92 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { marketHandlers } from "@/test/fake-market";
+import { ANONYMOUS_HANDLERS, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
+import { homeHandlers } from "@/test/fake-home";
+import { publicReadHandlers } from "@/test/fake-public";
+import { renderAppAt } from "@/test/render";
+
+const MENU = [
+  { label: "Marchés", href: "/markets", description: /instruments en direct/ },
+  { label: "Découvrir", href: "/discover", description: /salle de marché, étape par étape/ },
+  { label: "Apprendre", href: "/learn", description: /parcours de l'Académie/ },
+  { label: "Sources", href: "/sources", description: /D'où vient chaque donnée/ },
+  { label: "À propos", href: "/about", description: /Le projet/ },
+];
+
+describe("navigation d'un visiteur (ADR-029 D1)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("cinq liens, chacun décrit au survol ; à droite, se connecter et un seul bouton coloré", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers(), ...publicReadHandlers() });
+    await renderAppAt("/sources");
+
+    const nav = screen.getByRole("navigation", { name: "Navigation du site" });
+    const links = within(nav).getAllByRole("link");
+    expect(links.map((link) => link.textContent)).toEqual(MENU.map((item) => item.label));
+    for (const item of MENU) {
+      expect(within(nav).getByRole("link", { name: item.label })).toHaveAttribute(
+        "href",
+        item.href,
+      );
+    }
+    // La page ouverte est marquée
+    expect(within(nav).getByRole("link", { name: "Sources" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    await userEvent.hover(within(nav).getByRole("link", { name: "Apprendre" }));
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(MENU[2]?.description ?? "");
+
+    const header = nav.closest("header");
+    if (header === null) {
+      throw new Error("en-tête introuvable");
+    }
+    expect(within(header).getByRole("link", { name: "Se connecter" })).toHaveAttribute(
+      "href",
+      "/login",
+    );
+    expect(within(header).getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
+      "href",
+      "/register",
+    );
+  });
+
+  it("la description s'ouvre aussi au clavier", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers(), ...publicReadHandlers() });
+    await renderAppAt("/sources");
+
+    const nav = screen.getByRole("navigation", { name: "Navigation du site" });
+    within(nav).getByRole("link", { name: "Marchés" }).focus();
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(MENU[0]?.description ?? "");
+  });
+
+  it("une même adresse, deux vues : un visiteur lit les marchés publics…", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers(), ...publicReadHandlers() });
+    await renderAppAt("/markets");
+
+    expect(await screen.findByRole("link", { name: "Pourquoi ?" })).toHaveAttribute(
+      "href",
+      "/sources#cours-reserves",
+    );
+    expect(screen.getByRole("navigation", { name: "Navigation du site" })).toBeInTheDocument();
+  });
+
+  it("… et une personne connectée, l'écran Marchés du simulateur", async () => {
+    stubPlatform({ ...sessionHandlers(fakeAccount()), ...marketHandlers() });
+    await renderAppAt("/markets");
+
+    expect(
+      await screen.findByRole("navigation", { name: "Navigation principale" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("navigation", { name: "Navigation du site" }),
+    ).not.toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Pourquoi ?" })).not.toBeInTheDocument();
+  });
+});

@@ -83,6 +83,19 @@ class AcademyIntegrationTest {
     }
 
     @Test
+    void aVisitorSeesThePlanOfThePublishedLessonsWithoutAnyLessonContent() {
+        MvcTestResult result = mockMvc.get().uri("/api/v1/public/academy").exchange();
+
+        // Aperçu public (ADR-029 D2) : sans jeton, mis en cache, le même plan que les connectés
+        assertThat(result).hasStatusOk();
+        assertThat(result.getResponse().getHeader("Cache-Control")).isEqualTo("max-age=300, public");
+        JsonNode publicCourses = api.body(result).get("courses");
+        assertThat(publicCourses).isEqualTo(courses());
+        // Le plan seulement : ni sections, ni quiz, ni progression
+        assertThat(api.body(result).toString()).doesNotContain("sections", "quiz", "progress", "bestScore");
+    }
+
+    @Test
     void theAcademyNeedsASession() {
         assertThat(mockMvc.get().uri("/api/v1/courses").exchange()).hasStatus(401);
         assertThat(mockMvc.get().uri("/api/v1/lessons/la-salle-de-marche").exchange())

@@ -10,12 +10,15 @@ import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session
 
 const REFRESH_URL = "**/api/v1/auth/refresh";
 const REFRESH_COOKIE = "floorlight_refresh";
-const PROTECTED_PAGE = "/markets";
+// Un écran que seul un compte connecté voit : « /markets » est aussi lisible par un visiteur
+// depuis l'ADR-029 (même adresse, deux vues), il ne prouverait plus la session
+const PROTECTED_PAGE = "/profile";
+const PROTECTED_HEADING = "Mon profil";
 /** Durée pendant laquelle le serveur « réfléchit » : les deux onglets se croisent forcément. */
 const SLOW_REFRESH_MS = 800;
 
 async function expectSignedIn(page: Page): Promise<void> {
-  await expect(page.getByRole("heading", { level: 1, name: "Marchés" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: PROTECTED_HEADING })).toBeVisible();
   await expect(page).toHaveURL(new RegExp(`${PROTECTED_PAGE}$`));
 }
 
@@ -111,7 +114,7 @@ test.describe("rafraîchissements simultanés de la session (plateforme réelle)
     await page.reload();
     // La coupure est terminée avant le rechargement suivant : aucune course entre les deux
     await cut;
-    await expect(page.getByRole("heading", { level: 1, name: "Marchés" })).toBeHidden();
+    await expect(page.getByRole("heading", { level: 1, name: PROTECTED_HEADING })).toBeHidden();
 
     const replay = page.waitForResponse((response) =>
       response.url().endsWith("/api/v1/auth/refresh"),

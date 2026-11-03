@@ -111,13 +111,24 @@ def test_the_pulse_says_what_prometheus_measures(api: TestClient, integration_ap
     assert body["source"] == "Prometheus"
 
 
-def test_the_official_sources_are_public_institutions_with_their_licence(api: TestClient) -> None:
+def test_every_source_says_what_it_provides_how_often_and_its_licence(api: TestClient) -> None:
     response = api.get(SOURCES)
 
     assert response.status_code == 200
+    assert response.headers["cache-control"] == "public, max-age=300"
     sources = {source["code"]: source for source in response.json()}
-    assert len(sources) == 20
-    assert {"ECB_YIELD_CURVE", "US_TREASURY", "BCT_RATES", "INS_TUNISIA"} <= sources.keys()
-    # Ni fournisseur privé, ni presse, ni modèle de Floorlight
-    assert not {"YAHOO_FINANCE", "REAL_DELAYED", "BBC_RSS", "SIMULATED"} & sources.keys()
+    # Toutes les sources, pour la page « Sources et méthodologie » (ADR-029 D4)
+    assert len(sources) == 41
+    assert {
+        "YAHOO_FINANCE",
+        "REAL_DELAYED",
+        "BBC_RSS",
+        "SIMULATED",
+        "US_TREASURY",
+    } <= sources.keys()
+    assert sum(source["isOfficial"] for source in sources.values()) == 20
+    # Chacune dit ce qu'elle fournit, sa fréquence et son retard : aucune ligne vide
+    assert all(source["provides"] and source["cadence"] for source in sources.values())
     assert "Domaine public" in sources["US_TREASURY"]["licence"]
+    assert "18:00" in sources["US_TREASURY"]["cadence"]
+    assert sources["BBC_RSS"]["kind"] == "RSS"

@@ -18,8 +18,9 @@ from app.api.dependencies import (
     News,
 )
 from app.api.problems import VALIDATION_RESPONSES
+from app.api.public_cache import PRICES_MAX_AGE_SECONDS, REFERENCE_MAX_AGE_SECONDS, cached_publicly
 from app.core.config import API_PREFIX
-from app.domain.instrument import AssetClass
+from app.domain.instrument import SYMBOL_PATTERN, AssetClass
 from app.schemas.candles import to_source_response
 from app.schemas.economic_calendar import EconomicCalendarResponse, to_economic_calendar_response
 from app.schemas.macro import MacroIndicatorsResponse, to_macro_indicators_response
@@ -48,6 +49,7 @@ router = APIRouter(prefix=f"{API_PREFIX}/public", tags=["Public"])
     operation_id="getPublicFigures",
     summary="Chiffres du catalogue : instruments, places de cotation, sources officielles",
     response_model=PublicFiguresResponse,
+    dependencies=[cached_publicly(REFERENCE_MAX_AGE_SECONDS)],
 )
 def get_public_figures(
     catalogue: Catalogue, clock: MarketClock, sources: DataSources
@@ -73,6 +75,7 @@ def get_public_figures(
     summary="Recherche d'instruments par symbole, nom, ISIN ou secteur, sans aucun cours",
     response_model=list[SearchHitResponse],
     responses=VALIDATION_RESPONSES,
+    dependencies=[cached_publicly(REFERENCE_MAX_AGE_SECONDS)],
 )
 def search_public_instruments(
     catalogue: Catalogue,
@@ -85,16 +88,22 @@ def search_public_instruments(
 @router.get(
     "/news",
     operation_id="getPublicNews",
-    summary="Derniers titres des flux d'actualités, filtrés par classe d'actifs",
+    summary="Derniers titres des flux d'actualités, filtrés par classe d'actifs ou par instrument",
     response_model=NewsResponse,
     responses=VALIDATION_RESPONSES,
+    dependencies=[cached_publicly(PRICES_MAX_AGE_SECONDS)],
 )
 def get_public_news(
     news: News,
     asset_class: Annotated[AssetClass | None, Query(alias="assetClass")] = None,
+    symbol: Annotated[
+        str | None,
+        Query(pattern=SYMBOL_PATTERN.pattern, description="Titres qui citent cet instrument"),
+    ] = None,
     limit: Annotated[int, Query(ge=1, le=MAX_PUBLIC_ARTICLES)] = 9,
 ) -> NewsResponse:
-    return to_news_response(news.headlines(limit, NewsQuery(asset_class=asset_class)))
+    query = NewsQuery(symbols=() if symbol is None else (symbol,), asset_class=asset_class)
+    return to_news_response(news.headlines(limit, query))
 
 
 @router.get(
@@ -102,6 +111,7 @@ def get_public_news(
     operation_id="getWorldInflation",
     summary="Dernière inflation publiée de chaque pays (Banque mondiale), pour la carte du monde",
     response_model=WorldInflationResponse,
+    dependencies=[cached_publicly(REFERENCE_MAX_AGE_SECONDS)],
 )
 def get_world_inflation(
     indicators: CountryIndicators, sources: DataSources
@@ -132,6 +142,7 @@ def get_world_inflation(
     summary="Publications officielles et décisions des banques centrales des jours à venir",
     response_model=EconomicCalendarResponse,
     responses=VALIDATION_RESPONSES,
+    dependencies=[cached_publicly(REFERENCE_MAX_AGE_SECONDS)],
 )
 def get_public_economic_calendar(
     calendar: EconomicCalendar,
@@ -145,6 +156,7 @@ def get_public_economic_calendar(
     operation_id="getPublicMacroIndicators",
     summary="Derniers chiffres macroéconomiques officiels, sans ceux réservés par leur source",
     response_model=MacroIndicatorsResponse,
+    dependencies=[cached_publicly(REFERENCE_MAX_AGE_SECONDS)],
 )
 def get_public_macro_indicators(macro: Macro) -> MacroIndicatorsResponse:
     return to_macro_indicators_response(macro.public_overview())

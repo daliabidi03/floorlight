@@ -49,3 +49,18 @@ class ServiceTokenNotConfiguredError(ServiceError):
 
     status = 503
     title = "Service non configuré"
+
+
+class QuoteReservedError(ServiceError):
+    """Cours d'un fournisseur tiers dont les conditions interdisent l'affichage à un visiteur
+    (ADR-010 D2, ADR-029 D3)."""
+
+    status = 403
+    title = "Réservé aux inscrits"
+
+    def __init__(self, symbol: str) -> None:
+        super().__init__(
+            "QUOTE_RESERVED",
+            f"Les cours de {symbol} viennent d'un fournisseur dont les conditions ne permettent "
+            "pas de les afficher à un visiteur : connectez-vous pour les voir.",
+        )

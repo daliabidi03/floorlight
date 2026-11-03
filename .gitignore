@@ -59,3 +59,9 @@ mlruns/
 # Captures de référence de tiers (refonte visuelle) : documents protégés, jamais versionnés
 docs/references/
 docs/tradingview/
+
+# Captures brutes de la relecture de design (passe 3) : seules leurs versions WebP sont versionnées
+docs/captures/design/passe-3/brut/
+
+# Captures et instantanés du serveur MCP Playwright (relecture de design, jamais versionnés)
+.playwright-mcp/

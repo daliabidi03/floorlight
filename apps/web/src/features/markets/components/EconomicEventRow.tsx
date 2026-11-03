@@ -25,7 +25,7 @@ export function EconomicEventRow({
   const now = useNow(COUNTDOWN_TICK_MS);
   const when =
     event.startsAt === null
-      ? `${formatDate(event.day)}, heure non publiée par la source`
+      ? `${formatDate(event.day)}, heure non publiée`
       : formatDateTime(event.startsAt, timezone);
   const countdown =
     event.startsAt === null
@@ -36,7 +36,7 @@ export function EconomicEventRow({
     // de la page d'accueil, l'annonce garde toute la largeur et la date passe dessous
     <li className="flex flex-col gap-1 py-3 @lg:flex-row @lg:items-start @lg:justify-between @lg:gap-4">
       <div className="flex min-w-0 flex-col gap-0.5">
-        <p className="text-xs font-medium tracking-wide text-text-muted uppercase">
+        <p className="text-xs font-medium text-text-muted">
           {ZONE_LABELS[event.zone]} · {categoryLabel(event.category)}
         </p>
         <p className="font-medium text-text">{eventLabel(event)}</p>
@@ -51,9 +51,12 @@ export function EconomicEventRow({
           {event.isTentative && " · date provisoire selon la source"}
         </p>
       </div>
-      <div className="flex shrink-0 flex-col @lg:items-end">
+      {/* Date et compte à rebours sur une ligne dans une carte étroite, l'un sous l'autre à droite
+          quand la liste a la place */}
+      <div className="flex shrink-0 flex-wrap items-baseline gap-x-3 @lg:flex-col @lg:items-end">
         <span className="text-sm text-text">{when}</span>
-        <span aria-hidden="true" className="font-numeric text-sm text-accent-text">
+        {/* Le compte à rebours en texte secondaire : l'ambre reste réservé aux actions */}
+        <span aria-hidden="true" className="font-numeric text-sm text-text-muted">
           {countdown}
         </span>
       </div>

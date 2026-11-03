@@ -42,11 +42,22 @@ function nearestHub(hubs: PlaceHub[], x: number, y: number): PlaceHub | null {
   return nearest;
 }
 
+/** Les villes de la version compacte (fond de l'accueil) : agrandies pour rester lisibles en petit. */
+const COMPACT_MARK_SCALE = 1.7;
+
 /** Une ville : allumée (pleine, avec sa lueur), en pré-ouverture (anneau pointillé) ou éteinte (creuse). */
-function HubMark({ hub, isSelected }: { hub: PlaceHub; isSelected: boolean }) {
+function HubMark({
+  hub,
+  isSelected,
+  scale,
+}: {
+  hub: PlaceHub;
+  isSelected: boolean;
+  scale: number;
+}) {
   const [x, y] = projectPoint(hub.longitude, hub.latitude);
   return (
-    <g transform={`translate(${String(x)} ${String(y)})`}>
+    <g transform={`translate(${String(x)} ${String(y)}) scale(${String(scale)})`}>
       {hub.state === "OPEN" && (
         <>
           <circle r={6} className="animate-planet-glow fill-accent motion-reduce:animate-none" />
@@ -123,7 +134,12 @@ export const PlanetMap = memo(function PlanetMap({
         />
       ))}
       {hubs.map((hub) => (
-        <HubMark key={hub.city} hub={hub} isSelected={hub.city === selectedCity} />
+        <HubMark
+          key={hub.city}
+          hub={hub}
+          isSelected={hub.city === selectedCity}
+          scale={isCompact ? COMPACT_MARK_SCALE : 1}
+        />
       ))}
       {selected !== null && !isCompact && <SelectedLabel hub={selected} />}
     </svg>

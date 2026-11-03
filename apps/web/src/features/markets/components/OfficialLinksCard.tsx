@@ -39,7 +39,11 @@ function checkSentence(link: OfficialLinkResponse): string {
  * Liens officiels d'un instrument (étape 3e) : émetteur, contrat, fournisseur de l'indice,
  * banques centrales, place de cotation ; chacun avec le résultat de sa dernière vérification.
  */
-export function OfficialLinksCard({ instrument }: { instrument: InstrumentDetail }) {
+export function OfficialLinksCard({
+  instrument,
+}: {
+  instrument: Pick<InstrumentDetail, "name" | "officialLinks" | "noOfficialLinkReason">;
+}) {
   const links = instrument.officialLinks.filter((link) => link.outcome !== "DEAD");
   return (
     <Card

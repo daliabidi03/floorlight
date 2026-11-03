@@ -48,9 +48,7 @@ describe("Calendrier économique sur la page Marchés (UI-06, étape 3d)", () =>
       "https://www.bea.gov/news/schedule",
     );
     // Sans heure publiée : le jour seul, et la date provisoire est dite
-    expect(normalizeSpaces(fomc.textContent)).toContain(
-      "27/01/2027, heure non publiée par la source",
-    );
+    expect(normalizeSpaces(fomc.textContent)).toContain("27/01/2027, heure non publiée");
     expect(normalizeSpaces(fomc.textContent)).toContain("date provisoire selon la source");
     expect(normalizeSpaces(fomc.textContent)).toContain("dans 90 jours");
     // La prochaine heure annoncée est mise en avant, avec son compte à rebours

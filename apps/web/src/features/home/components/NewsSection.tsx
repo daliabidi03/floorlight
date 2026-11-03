@@ -2,20 +2,20 @@ import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
+import { sourceGroupAnchor } from "@/features/sources/utils/source-groups";
 import { formatDateTime, formatRelativeTime } from "@/shared/i18n/format";
 import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
 import { useNow } from "@/shared/lib/use-now";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { FilterPills } from "@/shared/ui/FilterPills";
 import { SectionTitle } from "@/shared/ui/SectionTitle";
-import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { SourceLink } from "@/shared/ui/SourceLink";
 
 import { usePublicNews } from "../hooks/usePublicFacts";
 
-type NewsFilter = "ALL" | AssetClass;
-
-const FILTERS: { value: NewsFilter; label: string }[] = [
-  { value: "ALL", label: "Toutes" },
+/** Les classes d'actifs qui ont des titres d'actualité ; « Toutes » en tête. */
+const FILTERS: { value: AssetClass; label: string }[] = [
   { value: "EQUITY", label: "Actions" },
   { value: "FOREX", label: "Devises" },
   { value: "COMMODITY", label: "Matières premières" },
@@ -30,10 +30,8 @@ const ARTICLE_SKELETONS = 6;
  * filtrables par classe d'actifs. Titres, sources et liens seulement, jamais le texte (CLAUDE.md §10).
  */
 export function NewsSection() {
-  const [filter, setFilter] = useState<NewsFilter>("ALL");
-  const { articles, lastCollectedAt, isLoading, error, retry } = usePublicNews(
-    filter === "ALL" ? null : filter,
-  );
+  const [filter, setFilter] = useState<AssetClass | null>(null);
+  const { articles, lastCollectedAt, isLoading, error, retry } = usePublicNews(filter);
   const now = useNow(ONE_MINUTE_MS);
   return (
     <section aria-labelledby="actualites" className="flex flex-col gap-5">
@@ -41,13 +39,15 @@ export function NewsSection() {
         id="actualites"
         title="Actualités"
         to="/markets#actualites"
-        description="Les titres des flux publics de la presse financière et des banques centrales, avec leur source."
+        description="Les derniers titres de la presse financière et des banques centrales."
         actions={
-          <SegmentedControl
+          // Les mêmes pilules que les autres filtres du site (critique de design, passe 3)
+          <FilterPills<AssetClass>
             label="Actualités affichées"
             value={filter}
+            allOption={{ label: "Toutes", count: null }}
+            options={FILTERS.map((option) => ({ ...option, count: null }))}
             onChange={setFilter}
-            options={FILTERS}
           />
         }
       />
@@ -69,7 +69,8 @@ export function NewsSection() {
           Aucun titre pour cette classe d'actifs dans les derniers flux lus ; essayez « Toutes ».
         </p>
       ) : (
-        <ul className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
+        // Sur un téléphone, les quatre derniers titres suffisent : la suite est sur « Marchés »
+        <ul className="grid grid-cols-1 gap-x-8 gap-y-6 max-md:[&>li:nth-child(n+5)]:hidden md:grid-cols-2 lg:grid-cols-3">
           {articles.map((article) => (
             <li key={article.link} className="flex flex-col gap-1.5">
               <p className="text-xs text-text-muted">
@@ -102,14 +103,21 @@ export function NewsSection() {
                   ))}
                 </p>
               )}
-              <p className="text-[11px] text-text-muted">{article.attribution}</p>
+              {/* L'attribution exigée par le flux, quand elle dit plus que l'éditeur déjà nommé */}
+              {article.attribution !== article.publisher && (
+                <p className="text-[11px] text-text-muted">{article.attribution}</p>
+              )}
             </li>
           ))}
         </ul>
       )}
       {lastCollectedAt !== null && (
         <p className="text-xs text-text-muted">
-          Flux lus pour la dernière fois le {formatDateTime(lastCollectedAt)}.
+          Flux lus pour la dernière fois le {formatDateTime(lastCollectedAt)}.{" "}
+          <SourceLink
+            href={`/sources#${sourceGroupAnchor("RSS")}`}
+            sourceName="flux d'actualités cités"
+          />
         </p>
       )}
     </section>

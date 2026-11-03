@@ -112,9 +112,13 @@ describe("navigation de l'application", () => {
   it("affiche un message d'erreur humain si la plateforme ne répond pas (page À propos)", async () => {
     await renderAppAt("/about");
 
-    // La version vient de core-api ; la liste des sources, de market-engine : deux erreurs expliquées
-    const alerts = await screen.findAllByRole("alert");
-    expect(alerts.some((alert) => alert.textContent.includes("core-api"))).toBe(true);
+    // La version vient de core-api ; la liste des sources, de market-engine : deux erreurs expliquées.
+    // L'une peut arriver avant l'autre : on attend celle de core-api, quel que soit l'ordre
+    await waitFor(() => {
+      expect(
+        screen.getAllByRole("alert").some((alert) => alert.textContent.includes("core-api")),
+      ).toBe(true);
+    });
     expect(screen.getAllByRole("button", { name: "Réessayer" }).length).toBeGreaterThan(0);
   });
 

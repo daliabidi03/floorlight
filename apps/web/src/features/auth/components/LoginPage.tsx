@@ -20,6 +20,7 @@ import { TextField } from "@/shared/ui/TextField";
 
 import { useSession } from "../hooks/useSession";
 import { emailSchema, safeRedirectPath } from "../utils/schemas";
+import { signInReasonOf } from "../utils/sign-in-reason";
 import { AuthPanel } from "./AuthPanel";
 import { ProblemNotice } from "./ProblemNotice";
 import { TotpLoginForm } from "./TotpLoginForm";
@@ -77,7 +78,10 @@ export function LoginPage() {
   return (
     <AuthPanel
       title="Connexion"
-      description="Connectez-vous pour retrouver vos portefeuilles, vos analyses et votre progression."
+      description={
+        (searchParams.has("redirection") ? signInReasonOf(redirection) : null) ??
+        "Connectez-vous pour retrouver vos portefeuilles, vos analyses et votre progression."
+      }
       footer={
         <>
           <Link to="/forgot-password" className="underline hover:text-text">

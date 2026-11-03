@@ -40,6 +40,7 @@ from app.api import (
     news_feeds,
     option_lab,
     pairs_backtests,
+    public_catalogue,
     public_demo,
     public_market,
     public_places,
@@ -55,6 +56,7 @@ public_router.include_router(public_places.router)
 public_router.include_router(public_demo.router)
 public_router.include_router(market_overview.public_router)
 public_router.include_router(public_market.router)
+public_router.include_router(public_catalogue.router)
 
 protected_router = APIRouter(
     dependencies=[Depends(get_authenticated_user)], responses=AUTHENTICATION_RESPONSES

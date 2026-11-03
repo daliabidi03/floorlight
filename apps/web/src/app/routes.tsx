@@ -7,11 +7,13 @@ import { HomePage } from "@/features/home/components/HomePage";
 
 import { AppShell } from "./layout/AppShell";
 import { PublicLayout } from "./layout/PublicLayout";
+import { SessionAwareLayout } from "./layout/SessionAwareLayout";
 import { ALL_SCREENS, type Screen } from "./navigation";
 import { NotFoundPage } from "./NotFoundPage";
 import { PageLoading } from "./PageLoading";
 import { PlannedScreen } from "./PlannedScreen";
 import { RouteErrorPage } from "./RouteErrorPage";
+import { SessionAwareScreen } from "./SessionAwareScreen";
 
 type ScreenLoader = () => Promise<ComponentType>;
 
@@ -81,6 +83,25 @@ const BUILT_SCREENS: Record<string, ScreenLoader> = {
   "/profile": async () => (await import("@/features/profile/components/ProfilePage")).ProfilePage,
 };
 
+/**
+ * Adresses ouvertes à tous (ADR-029 D1) : l'écran complet pour un utilisateur connecté, une vue
+ * publique pour un visiteur, chacune dans son cadre (`SessionAwareLayout`).
+ */
+const VISITOR_SCREENS: Record<string, ScreenLoader> = {
+  "/markets": async () =>
+    (await import("@/features/markets/components/PublicMarketsPage")).PublicMarketsPage,
+  "/markets/:symbol": async () =>
+    (await import("@/features/markets/components/PublicInstrumentPage")).PublicInstrumentPage,
+};
+
+/** Pages publiques de contenu, chargées à la demande. */
+const PUBLIC_PAGES: Record<string, ScreenLoader> = {
+  "/discover": async () => (await import("@/features/home/components/DiscoverPage")).DiscoverPage,
+  "/about": async () => (await import("@/features/about/components/AboutPage")).AboutPage,
+  "/sources": async () => (await import("@/features/sources/components/SourcesPage")).SourcesPage,
+  "/learn": async () => (await import("@/features/learn/components/LearnPage")).LearnPage,
+};
+
 /** Écrans publics d'authentification (SEC-01). */
 const AUTHENTICATION_ROUTES: Record<string, ScreenLoader> = {
   "/login": async () => (await import("@/features/auth/components/LoginPage")).LoginPage,
@@ -123,6 +144,29 @@ function screenRoute(screen: Screen): RouteObject {
   };
 }
 
+/** Une adresse ouverte à tous : l'écran protégé par sa permission, ou sa vue publique. */
+function sessionAwareRoute(screen: Screen, loadVisitor: ScreenLoader): RouteObject {
+  const load = BUILT_SCREENS[screen.path];
+  return {
+    path: screen.path,
+    lazy: async () => {
+      const [SignedIn, Visitor] = await Promise.all([load?.() ?? null, loadVisitor()]);
+      return {
+        element: (
+          <SessionAwareScreen
+            signedIn={
+              <RequirePermission permission={screen.permission} title={screen.title}>
+                {SignedIn === null ? <PlannedScreen screen={screen} /> : <SignedIn />}
+              </RequirePermission>
+            }
+            visitor={<Visitor />}
+          />
+        ),
+      };
+    },
+  };
+}
+
 export const ROUTES: RouteObject[] = [
   {
     errorElement: <RouteErrorPage />,
@@ -139,18 +183,10 @@ export const ROUTES: RouteObject[] = [
                 .DesignSystemPage,
             }),
           },
-          {
-            path: "/discover",
-            lazy: async () => ({
-              Component: (await import("@/features/home/components/DiscoverPage")).DiscoverPage,
-            }),
-          },
-          {
-            path: "/about",
-            lazy: async () => ({
-              Component: (await import("@/features/about/components/AboutPage")).AboutPage,
-            }),
-          },
+          ...Object.entries(PUBLIC_PAGES).map(([path, load]) => ({
+            path,
+            lazy: async () => ({ Component: await load() }),
+          })),
           ...Object.entries(AUTHENTICATION_ROUTES).map(([path, load]) => ({
             path,
             lazy: async () => ({ Component: await load() }),
@@ -159,12 +195,21 @@ export const ROUTES: RouteObject[] = [
         ],
       },
       {
+        element: <SessionAwareLayout />,
+        children: Object.entries(VISITOR_SCREENS).flatMap(([path, loadVisitor]) => {
+          const screen = ALL_SCREENS.find((candidate) => candidate.path === path);
+          return screen === undefined ? [] : [sessionAwareRoute(screen, loadVisitor)];
+        }),
+      },
+      {
         element: (
           <RequireAuth>
             <AppShell />
           </RequireAuth>
         ),
-        children: ALL_SCREENS.map(screenRoute),
+        children: ALL_SCREENS.filter((screen) => !(screen.path in VISITOR_SCREENS)).map(
+          screenRoute,
+        ),
       },
     ],
   },

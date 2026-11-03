@@ -1,0 +1,111 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { ANONYMOUS_HANDLERS, stubPlatform } from "@/test/fake-api";
+import { homeHandlers } from "@/test/fake-home";
+import { jsonResponse, renderAppAt } from "@/test/render";
+
+import { METHOD_ANCHORS } from "../utils/methods";
+
+function details(name: RegExp): HTMLDetailsElement {
+  const summary = screen.getByRole("heading", { level: 3, name }).closest("details");
+  if (summary === null) {
+    throw new Error("famille de sources introuvable");
+  }
+  return summary;
+}
+
+describe("Sources et méthodologie (ADR-029 D4)", () => {
+  // jsdom ne fait pas défiler la page : le défilement vers l'ancre est simplement enregistré
+  const scrollIntoView = vi.fn();
+  beforeEach(() => {
+    Element.prototype.scrollIntoView = scrollIntoView;
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    scrollIntoView.mockClear();
+  });
+
+  it("dit la nature de chaque chiffre, puis chaque source par famille, avec sa licence et son lien", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
+    await renderAppAt("/sources");
+
+    expect(
+      screen.getByRole("heading", { level: 1, name: "Sources et méthodologie" }),
+    ).toBeInTheDocument();
+    for (const badge of ["Réel différé", "Statistique officielle", "Calculé", "Simulé"]) {
+      expect(screen.getAllByText(badge).length).toBeGreaterThan(0);
+    }
+    expect(document.getElementById("cours-reserves")).toHaveTextContent(
+      "Cours réservés aux inscrits.",
+    );
+
+    // La première famille est ouverte : à quoi ressemble une source
+    const providers = await screen.findByRole("heading", { level: 3, name: /Cours en séance/ });
+    expect(providers).toHaveTextContent("1 source");
+    expect(details(/Cours en séance/)).toHaveAttribute("open");
+    expect(
+      within(details(/Cours en séance/)).getByText(
+        "Interrogé par paliers pendant la séance ; retard publié par chaque place.",
+      ),
+    ).toBeInTheDocument();
+
+    // Les autres sont repliées, leurs premiers noms dans le résumé ; un clic en ouvre une
+    const datasets = details(/Jeux de données/);
+    expect(datasets).not.toHaveAttribute("open");
+    expect(datasets.querySelector("summary")).toHaveTextContent(
+      "Banque centrale européenne, courbe AAA de la zone euro",
+    );
+    await userEvent.click(within(datasets).getByRole("heading", { name: /Jeux de données/ }));
+    expect(datasets).toHaveAttribute("open");
+    const ecb = within(datasets).getByRole("link", {
+      name: /^Banque centrale européenne, courbe AAA de la zone euro/,
+    });
+    expect(ecb).toHaveTextContent("(nouvel onglet)");
+    expect(ecb).toHaveAttribute("target", "_blank");
+    expect(ecb).toHaveAttribute("rel", "noopener noreferrer");
+    expect(
+      within(datasets).getByText(
+        "Réutilisation libre avec mention de la source (politique de la BCE)",
+      ),
+    ).toBeInTheDocument();
+  });
+
+  it("chaque méthode a son ancre, destination des liens « source » de l'accueil", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
+    await renderAppAt("/sources");
+
+    await screen.findByRole("heading", { level: 3, name: /Cours en séance/ });
+    for (const anchor of Object.values(METHOD_ANCHORS)) {
+      expect(document.getElementById(anchor)).not.toBeNull();
+    }
+  });
+
+  it("un lien vers une famille l'ouvre", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
+    await renderAppAt("/sources#groupe-model");
+
+    await screen.findByRole("heading", { level: 3, name: /Calculs de Floorlight/ });
+    expect(details(/Calculs de Floorlight/)).toHaveAttribute("open");
+    expect(scrollIntoView).toHaveBeenCalled();
+    expect(details(/Jeux de données/)).not.toHaveAttribute("open");
+  });
+
+  it("une liste illisible le dit, et les badges et méthodes restent lisibles", async () => {
+    stubPlatform({
+      ...ANONYMOUS_HANDLERS,
+      ...homeHandlers({
+        "GET /api/v1/market/public/sources": () =>
+          jsonResponse(503, { status: 503, code: "UNAVAILABLE", detail: "Moteur indisponible" }),
+      }),
+    });
+    await renderAppAt("/sources");
+
+    expect(await screen.findByText(/La liste des sources n'a pas pu être lue/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Réessayer/ })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 2, name: "Les chiffres calculés par Floorlight" }),
+    ).toBeInTheDocument();
+  });
+});

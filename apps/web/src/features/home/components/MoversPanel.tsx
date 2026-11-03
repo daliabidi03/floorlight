@@ -8,44 +8,33 @@ import type {
   OverviewItemResponse,
   OverviewPeriod,
 } from "@/shared/lib/api/generated/market-engine";
+import { methodHref, methodSourceName } from "@/features/sources/utils/methods";
+import { formatPlainNumber } from "@/shared/i18n/format";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { ErrorState } from "@/shared/ui/ErrorState";
-import { HorizontalScroller } from "@/shared/ui/HorizontalScroller";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { SourceLink } from "@/shared/ui/SourceLink";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { useMarketMovers } from "../hooks/useMarketOverview";
-import { moversTakeaway, periodPhrase } from "../utils/overview";
-import { MoverCard } from "./MoverCard";
+import { moversTakeaway, periodPhrase, sharedDataKinds } from "../utils/overview";
+import { MoverRow } from "./MoverRow";
 import { PeriodPicker } from "./PeriodPicker";
 
-type RankingKey = "gainers" | "losers" | "mostActive" | "mostVolatile";
+type RankingKey = "gainers" | "losers";
 
-const RANKINGS: {
-  key: RankingKey;
-  ranking: "GAINERS" | "LOSERS" | "MOST_ACTIVE" | "MOST_VOLATILE";
-  title: string;
-  empty: string;
-}[] = [
-  { key: "gainers", ranking: "GAINERS", title: "Plus fortes hausses", empty: "Aucune hausse" },
-  { key: "losers", ranking: "LOSERS", title: "Plus fortes baisses", empty: "Aucune baisse" },
-  {
-    key: "mostActive",
-    ranking: "MOST_ACTIVE",
-    title: "Plus actifs",
-    empty: "Aucun volume publié pour ces instruments, ou aucune habitude à comparer",
-  },
-  {
-    key: "mostVolatile",
-    ranking: "MOST_VOLATILE",
-    title: "Plus volatils",
-    empty: "Aucune volatilité mesurée",
-  },
+/** Sur l'accueil, les deux classements qui se lisent d'un coup d'œil, côte à côte. */
+const RANKINGS: { key: RankingKey; title: string; empty: string }[] = [
+  { key: "gainers", title: "Plus fortes hausses", empty: "Aucune hausse" },
+  { key: "losers", title: "Plus fortes baisses", empty: "Aucune baisse" },
 ];
+const SHOWN_PER_RANKING = 5;
 
 /**
- * Un marché de la page d'accueil (refonte 2) : ses plus fortes hausses et baisses, ses plus actifs
- * et ses plus volatils, en cartes qui défilent, sur la période choisie ; lien « Voir tout ».
+ * Un marché de la page d'accueil (passe de design 3) : ses cinq plus fortes hausses et ses cinq plus
+ * fortes baisses, côte à côte, sur la période choisie ; lien « Voir tout ». Les plus actifs et les
+ * plus volatils restent dans l'écran Marchés.
  */
 export function MoversPanel({
   name,
@@ -76,9 +65,9 @@ export function MoversPanel({
           onRetry={retry}
         />
       ) : isLoading || movers === null ? (
-        <div className="flex flex-col gap-6">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {RANKINGS.map(({ key }) => (
-            <Skeleton key={key} className="h-44 w-full" />
+            <Skeleton key={key} className="h-72 w-full" />
           ))}
         </div>
       ) : (
@@ -102,35 +91,59 @@ function MoversRows({
   if (movers.measured === 0 && movers.restricted > 0) {
     return <RestrictedMarket name={name} restricted={movers.restricted} />;
   }
+  const shownItems = RANKINGS.flatMap(({ key }) => movers[key].slice(0, SHOWN_PER_RANKING));
+  const sharedKinds = sharedDataKinds(shownItems);
   return (
-    <div className="flex flex-col gap-6">
-      {RANKINGS.map(({ key, ranking, title, empty }) => {
-        const items: OverviewItemResponse[] = movers[key];
-        return (
-          <section key={key} aria-label={`${title} : ${name}`} className="flex flex-col gap-2">
-            <h3 className="text-base font-medium">{title}</h3>
-            {items.length === 0 ? (
-              <p className="text-sm text-text-muted">
-                {empty} {periodPhrase(period)}.
-              </p>
-            ) : (
-              <HorizontalScroller label={`${title} : ${name}`}>
-                {items.map((item) => (
-                  <MoverCard key={item.symbol} item={item} period={period} ranking={ranking} />
-                ))}
-              </HorizontalScroller>
-            )}
-          </section>
-        );
-      })}
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-1 gap-x-10 gap-y-6 md:grid-cols-2">
+        {RANKINGS.map(({ key, title, empty }) => {
+          const items: OverviewItemResponse[] = movers[key].slice(0, SHOWN_PER_RANKING);
+          return (
+            <section key={key} aria-label={`${title} : ${name}`} className="flex flex-col gap-2">
+              <h3 className="text-base font-medium">{title}</h3>
+              {items.length === 0 ? (
+                <p className="text-sm text-text-muted">
+                  {empty} {periodPhrase(period)}.
+                </p>
+              ) : (
+                <ol className="flex flex-col divide-y divide-border">
+                  {items.map((item, index) => (
+                    <MoverRow
+                      key={item.symbol}
+                      item={item}
+                      rank={index + 1}
+                      hasOwnBadge={sharedKinds === null}
+                    />
+                  ))}
+                </ol>
+              )}
+            </section>
+          );
+        })}
+      </div>
       <TakeawayLine>{moversTakeaway(movers)}</TakeawayLine>
-      {!isSignedIn && movers.restricted > 0 && (
-        <p className="flex items-center gap-1.5 text-xs text-text-muted">
-          <Lock aria-hidden="true" className="size-3.5" />
-          {String(movers.restricted)} autres instruments de ce marché viennent de fournisseurs
-          réservés aux inscrits ; ils ne sont pas classés ici.
-        </p>
-      )}
+      {/* Un paragraphe ordinaire, cadenas en ligne : la phrase passe à la ligne comme du texte */}
+      <p className="text-xs text-text-muted">
+        {sharedKinds !== null && (
+          // La nature de tous les cours classés, dite une fois pour les deux listes
+          <span className="mr-2 inline-flex gap-1 align-middle">
+            {sharedKinds.map((kind) => (
+              <DataBadge key={kind} kind={kind} />
+            ))}
+          </span>
+        )}
+        {!isSignedIn && movers.restricted > 0 && (
+          <>
+            <Lock aria-hidden="true" className="mr-1.5 inline size-3.5 align-[-2px]" />
+            {formatPlainNumber(movers.restricted)} autres instruments de ce marché sont réservés aux
+            inscrits et ne sont pas classés ici.{" "}
+            <Link to="/sources#cours-reserves" className="underline underline-offset-4">
+              Pourquoi ?
+            </Link>{" "}
+          </>
+        )}
+        <SourceLink href={methodHref("rankings")} sourceName={methodSourceName("rankings")} />
+      </p>
     </div>
   );
 }

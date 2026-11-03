@@ -1,10 +1,22 @@
-import type { EquityProfile, InstrumentDetail } from "@/shared/lib/api/generated/market-engine";
+import type {
+  EquityProfile,
+  InstrumentDetail,
+  ReferencePriceResponse,
+} from "@/shared/lib/api/generated/market-engine";
 import { formatDate, formatNumber, formatRate } from "@/shared/i18n/format";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 import { Card } from "@/shared/ui/Card";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { formatPrice } from "../utils/price-format";
+
+/**
+ * Ce que la carte lit d'une fiche : celle de l'écran connecté, ou la fiche publique, sans prix de
+ * départ quand son fournisseur est réservé (ADR-029 D3).
+ */
+type InstrumentTerms = Omit<InstrumentDetail, "referencePrice"> & {
+  referencePrice: ReferencePriceResponse | null;
+};
 
 interface Term {
   label: string;
@@ -14,7 +26,7 @@ interface Term {
 }
 
 /** Caractéristiques propres à la classe d'actif, lues dans la fiche envoyée par le serveur. */
-function termsOf(instrument: InstrumentDetail): Term[] {
+function termsOf(instrument: InstrumentTerms): Term[] {
   const common: Term[] = [
     { label: "Devise de cotation", code: "quote-currency", value: instrument.currency },
     { label: "Pas de cotation", code: "tick-size", value: instrument.tickSize },
@@ -129,7 +141,7 @@ function EquitySources({ equity }: { equity: EquityProfile }) {
 }
 
 /** Fiche d'identité de l'instrument (TRD-01, ANA-02 pour les données fondamentales en tranche 5). */
-export function InstrumentTermsCard({ instrument }: { instrument: InstrumentDetail }) {
+export function InstrumentTermsCard({ instrument }: { instrument: InstrumentTerms }) {
   return (
     <Card title="Caractéristiques" description={instrument.description}>
       <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
@@ -142,14 +154,18 @@ export function InstrumentTermsCard({ instrument }: { instrument: InstrumentDeta
           </div>
         ))}
       </dl>
-      <p className="mt-4 text-sm text-text-muted">
-        <TermLabel label="Prix de départ" code="reference-price" /> :{" "}
-        <span className="font-numeric text-text">
-          {formatPrice(instrument.referencePrice.value, instrument.tickSize)} {instrument.currency}
-        </span>{" "}
-        au {formatDate(instrument.referencePrice.asOf)}. Source : {instrument.referencePrice.source}
-        .
-      </p>
+      {/* Absent de la fiche publique quand il vient d'un fournisseur réservé (ADR-029 D3) */}
+      {instrument.referencePrice !== null && (
+        <p className="mt-4 text-sm text-text-muted">
+          <TermLabel label="Prix de départ" code="reference-price" /> :{" "}
+          <span className="font-numeric text-text">
+            {formatPrice(instrument.referencePrice.value, instrument.tickSize)}{" "}
+            {instrument.currency}
+          </span>{" "}
+          au {formatDate(instrument.referencePrice.asOf)}. Source :{" "}
+          {instrument.referencePrice.source}.
+        </p>
+      )}
       {instrument.equity !== null && <EquitySources equity={instrument.equity} />}
       {instrument.bond?.isRepresentativeIssue === true && (
         <p className="mt-4 text-sm text-text-muted">

@@ -129,9 +129,15 @@ export function TickerBand() {
           )}
         </button>
       )}
+      {/* « relative » : les textes réservés aux lecteurs d'écran (position absolue) se placent dans
+          la piste et y sont rognés. Sans lui, à l'arrêt (moins d'animations, pause), ils se
+          plaçaient par rapport à la page, à 15 000 px, et la page défilait de côté */}
       <div
         ref={viewport}
-        className={classNames("min-w-0 flex-1", isMoving ? "overflow-hidden" : "overflow-x-auto")}
+        className={classNames(
+          "relative min-w-0 flex-1",
+          isMoving ? "overflow-hidden" : "overflow-x-auto",
+        )}
       >
         <div
           style={trackStyle}

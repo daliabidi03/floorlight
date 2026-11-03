@@ -41,9 +41,18 @@ import {
   INTERFACE_STRUCTURE_ONLY,
   isAgainstRunningStack,
   openAdminSession,
+  signIn,
 } from "./session";
 
-const PUBLIC_PAGES = new Set(["/", "/login", "/register", "/design", "/about"]);
+const PUBLIC_PAGES = new Set([
+  "/",
+  "/login",
+  "/register",
+  "/design",
+  "/about",
+  "/sources",
+  "/learn",
+]);
 
 // NFR-03 : bureau prioritaire (≥ 1280 px), tablette correcte, mobile en consultation.
 const VIEWPORTS = [
@@ -86,6 +95,9 @@ const PAGES = [
   "/admin/ai-models",
   "/design",
   "/about",
+  // Site public (ADR-029) : la page des sources et celle d'Apprendre
+  "/sources",
+  "/learn",
 ];
 
 /**
@@ -139,6 +151,25 @@ for (const viewport of VIEWPORTS) {
     }
   });
 }
+
+test("avec moins d'animations, le bandeau des cotations à l'arrêt ne fait pas défiler la page de côté", async ({
+  page,
+}) => {
+  // Les cotations du bandeau viennent du vrai fil des prix : plateforme démarrée seulement
+  test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
+  // Défaut trouvé le 03/11/2026 : bandeau immobile, ses textes pour lecteurs d'écran (position
+  // absolue) se plaçaient par rapport à la page, à 15 000 px ; la page défilait de côté
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await signIn(page, "trader@floorlight.test");
+  await page.goto("/dashboard");
+  const ticker = page.getByRole("region", { name: "Bandeau des cotations" });
+  await expect(ticker.getByRole("link").first()).toBeVisible();
+
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  );
+  expect(overflow).toBe(0);
+});
 
 test("sur tablette, la barre latérale est repliée en icônes et reste utilisable", async ({
   page,

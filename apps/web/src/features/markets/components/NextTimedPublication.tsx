@@ -31,7 +31,7 @@ export function NextTimedPublication({
       className="flex flex-col gap-1 rounded-card border border-accent/40 bg-surface-2 p-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <div className="flex flex-col gap-0.5">
-        <p className="text-xs font-medium tracking-wide text-text-muted uppercase">
+        <p className="text-xs font-medium text-text-muted">
           Prochaine publication à l'heure annoncée · {ZONE_LABELS[next.zone]}
         </p>
         <p className="font-medium text-text">{eventLabel(next)}</p>

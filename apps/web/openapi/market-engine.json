@@ -166,8 +166,8 @@
         "tags": [
           "Public"
         ],
-        "summary": "Institutions publiques dont Floorlight cite les données, avec leur licence",
-        "operationId": "listOfficialSources",
+        "summary": "Toutes les sources de Floorlight : ce que chacune fournit, sa fréquence et son retard, sa licence (page « Sources et méthodologie »)",
+        "operationId": "listPublicSources",
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -175,10 +175,10 @@
               "application/json": {
                 "schema": {
                   "items": {
-                    "$ref": "#/components/schemas/OfficialSourceResponse"
+                    "$ref": "#/components/schemas/PublicSourceResponse"
                   },
                   "type": "array",
-                  "title": "Response Listofficialsources"
+                  "title": "Response Listpublicsources"
                 }
               }
             }
@@ -504,7 +504,7 @@
         "tags": [
           "Public"
         ],
-        "summary": "Derniers titres des flux d'actualités, filtrés par classe d'actifs",
+        "summary": "Derniers titres des flux d'actualités, filtrés par classe d'actifs ou par instrument",
         "operationId": "getPublicNews",
         "parameters": [
           {
@@ -522,6 +522,25 @@
               ],
               "title": "Assetclass"
             }
+          },
+          {
+            "name": "symbol",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Titres qui citent cet instrument",
+              "title": "Symbol"
+            },
+            "description": "Titres qui citent cet instrument"
           },
           {
             "name": "limit",
@@ -640,6 +659,305 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MacroIndicatorsResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/market/public/instruments/page": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Une page du catalogue pour un visiteur : la dernière cotation des instruments affichables, aucune pour un cours réservé",
+        "operationId": "pagePublicInstruments",
+        "parameters": [
+          {
+            "name": "assetClass",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/AssetClass"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Assetclass"
+            }
+          },
+          {
+            "name": "marketCode",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z_]{1,29}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Marketcode"
+            }
+          },
+          {
+            "name": "sector",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Sector"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Sector"
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^[A-Z]{3}$"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Currency"
+            }
+          },
+          {
+            "name": "isTradableNow",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "description": "Seulement les instruments négociables",
+              "default": false,
+              "title": "Istradablenow"
+            },
+            "description": "Seulement les instruments négociables"
+          },
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 50
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Symbole, nom, ISIN ou secteur",
+              "title": "Query"
+            },
+            "description": "Symbole, nom, ISIN ou secteur"
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 10000,
+              "minimum": 0,
+              "default": 0,
+              "title": "Page"
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 50,
+              "title": "Size"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicInstrumentPageResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/market/public/instruments/{symbol}": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Fiche d'un instrument pour un visiteur : sans cours de fournisseur tiers",
+        "operationId": "getPublicInstrument",
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+              "description": "Symbole, ex. KO",
+              "title": "Symbol"
+            },
+            "description": "Symbole, ex. KO"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicInstrumentDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/market/public/instruments/{symbol}/candles": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Bougies d'un instrument affichable à un visiteur (simulé ou calculé sur une courbe)",
+        "operationId": "getPublicCandles",
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+              "description": "Symbole, ex. KO",
+              "title": "Symbol"
+            },
+            "description": "Symbole, ex. KO"
+          },
+          {
+            "name": "timeframe",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Timeframe",
+              "description": "Unité de temps",
+              "default": "D1"
+            },
+            "description": "Unité de temps"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 2000,
+              "minimum": 1,
+              "description": "Nombre de bougies",
+              "default": 500,
+              "title": "Limit"
+            },
+            "description": "Nombre de bougies"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandlesResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Cours d'un fournisseur tiers, réservé aux inscrits (QUOTE_RESERVED)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -20838,58 +21156,6 @@
         ],
         "title": "OfficialReportResponse"
       },
-      "OfficialSourceResponse": {
-        "properties": {
-          "code": {
-            "type": "string",
-            "title": "Code",
-            "examples": [
-              "ECB_YIELD_CURVE"
-            ]
-          },
-          "name": {
-            "type": "string",
-            "title": "Name"
-          },
-          "url": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Url"
-          },
-          "licence": {
-            "type": "string",
-            "title": "Licence"
-          },
-          "retrievedAt": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Retrievedat",
-            "description": "Dernière récupération, en UTC"
-          }
-        },
-        "type": "object",
-        "required": [
-          "code",
-          "name",
-          "url",
-          "licence",
-          "retrievedAt"
-        ],
-        "title": "OfficialSourceResponse"
-      },
       "OperandKind": {
         "type": "string",
         "enum": [
@@ -22546,6 +22812,324 @@
         ],
         "title": "PublicFiguresResponse"
       },
+      "PublicInstrumentDetail": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol",
+            "examples": [
+              "KO"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Coca-Cola"
+            ]
+          },
+          "assetClass": {
+            "$ref": "#/components/schemas/AssetClass"
+          },
+          "marketCode": {
+            "type": "string",
+            "title": "Marketcode",
+            "examples": [
+              "NYSE"
+            ]
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency",
+            "description": "Devise de cotation (ISO 4217)",
+            "examples": [
+              "USD"
+            ]
+          },
+          "tickSize": {
+            "type": "string",
+            "title": "Ticksize",
+            "description": "Plus petite variation de prix",
+            "examples": [
+              "0.01"
+            ]
+          },
+          "lotSize": {
+            "type": "string",
+            "title": "Lotsize",
+            "description": "Quantité minimale négociable",
+            "examples": [
+              "1"
+            ]
+          },
+          "isTradable": {
+            "type": "boolean",
+            "title": "Istradable",
+            "description": "Faux pour un indice : on le suit sans l'acheter"
+          },
+          "quoteProvider": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/QuoteProvider"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Fournisseur de ses cotations réelles (mode Réel différé) ; vide : toujours simulé"
+          },
+          "quoteDelayMinutes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quotedelayminutes",
+            "description": "Délai publié par ce fournisseur pour la place, en minutes (0 : temps réel) ; vide s'il ne le publie pas",
+            "examples": [
+              15
+            ]
+          },
+          "sector": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Sector"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Secteur commun d'une action (11 secteurs GICS) ; vide pour les autres classes"
+          },
+          "sectorLabel": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sectorlabel",
+            "examples": [
+              "Consommation de base"
+            ]
+          },
+          "isFeatured": {
+            "type": "boolean",
+            "title": "Isfeatured",
+            "description": "Instrument du catalogue d'origine, montré dans le bandeau des cotations"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "market": {
+            "$ref": "#/components/schemas/MarketResponse"
+          },
+          "referencePrice": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReferencePriceResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Prix de départ de la simulation ; absent si son fournisseur est réservé"
+          },
+          "equity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EquityProfile"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bond": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BondTerms"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "currencyPair": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurrencyPairTerms"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "commodity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CommodityTerms"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "officialLinks": {
+            "items": {
+              "$ref": "#/components/schemas/OfficialLinkResponse"
+            },
+            "type": "array",
+            "title": "Officiallinks"
+          },
+          "noOfficialLinkReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noofficiallinkreason"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicQuoteResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "isQuoteReserved": {
+            "type": "boolean",
+            "title": "Isquotereserved"
+          },
+          "reservedReason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reservedreason",
+            "description": "Pourquoi le cours est réservé ; vide sinon"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "name",
+          "assetClass",
+          "marketCode",
+          "currency",
+          "tickSize",
+          "lotSize",
+          "isTradable",
+          "quoteProvider",
+          "quoteDelayMinutes",
+          "sector",
+          "sectorLabel",
+          "isFeatured",
+          "description",
+          "market",
+          "referencePrice",
+          "equity",
+          "bond",
+          "currencyPair",
+          "commodity",
+          "officialLinks",
+          "noOfficialLinkReason",
+          "quote",
+          "isQuoteReserved",
+          "reservedReason"
+        ],
+        "title": "PublicInstrumentDetail",
+        "description": "La fiche connectée (`InstrumentDetail`), sans prix de départ quand il vient d'un\nfournisseur réservé, avec la dernière cotation d'un instrument affichable."
+      },
+      "PublicInstrumentPageResponse": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PublicInstrumentRow"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "page": {
+            "type": "integer",
+            "title": "Page",
+            "description": "Numéro de la page, à partir de 0"
+          },
+          "size": {
+            "type": "integer",
+            "title": "Size"
+          },
+          "totalCount": {
+            "type": "integer",
+            "title": "Totalcount",
+            "description": "Instruments qui passent les filtres, toutes pages"
+          },
+          "facets": {
+            "$ref": "#/components/schemas/CatalogueFacetsResponse"
+          },
+          "reservedReason": {
+            "type": "string",
+            "title": "Reservedreason",
+            "description": "Pourquoi un cours est réservé aux inscrits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "size",
+          "totalCount",
+          "facets",
+          "reservedReason"
+        ],
+        "title": "PublicInstrumentPageResponse"
+      },
+      "PublicInstrumentRow": {
+        "properties": {
+          "instrument": {
+            "$ref": "#/components/schemas/InstrumentSummary"
+          },
+          "quote": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PublicQuoteResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Absente pour un cours réservé, ou tant qu'aucune cotation n'est publiée"
+          },
+          "isQuoteReserved": {
+            "type": "boolean",
+            "title": "Isquotereserved",
+            "description": "Cours d'un fournisseur tiers, réservé aux inscrits"
+          }
+        },
+        "type": "object",
+        "required": [
+          "instrument",
+          "quote",
+          "isQuoteReserved"
+        ],
+        "title": "PublicInstrumentRow"
+      },
       "PublicPlaceResponse": {
         "properties": {
           "code": {
@@ -22690,6 +23274,121 @@
           "locationSource"
         ],
         "title": "PublicPlacesResponse"
+      },
+      "PublicQuoteResponse": {
+        "properties": {
+          "price": {
+            "type": "string",
+            "title": "Price",
+            "examples": [
+              "10.84"
+            ]
+          },
+          "previousClose": {
+            "type": "string",
+            "title": "Previousclose",
+            "description": "Clôture de la veille, base de la variation"
+          },
+          "quotedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Quotedat",
+            "description": "Instant du prix sur sa place, en UTC"
+          },
+          "source": {
+            "$ref": "#/components/schemas/DataSource",
+            "description": "SIMULATED, COMPUTED_FROM_CURVE…, badgé à l'écran"
+          }
+        },
+        "type": "object",
+        "required": [
+          "price",
+          "previousClose",
+          "quotedAt",
+          "source"
+        ],
+        "title": "PublicQuoteResponse",
+        "description": "Dernière cotation publiée d'un instrument affichable (simulé ou calculé sur une courbe)."
+      },
+      "PublicSourceResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "ECB_YIELD_CURVE"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind",
+            "description": "Nature : PROVIDER (cours), DATASET (jeu de données), MACRO (statistique officielle), RSS (actualités), MODEL (calcul de Floorlight), EDITORIAL (texte)",
+            "examples": [
+              "DATASET"
+            ]
+          },
+          "isOfficial": {
+            "type": "boolean",
+            "title": "Isofficial",
+            "description": "Institution publique (banque centrale, statistique)"
+          },
+          "provides": {
+            "type": "string",
+            "title": "Provides",
+            "description": "Ce que la source fournit à Floorlight, en une phrase"
+          },
+          "cadence": {
+            "type": "string",
+            "title": "Cadence",
+            "description": "Quand elle publie, avec quel retard, quand Floorlight la relit"
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Url"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence"
+          },
+          "retrievedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrievedat",
+            "description": "Dernière récupération, en UTC"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "name",
+          "kind",
+          "isOfficial",
+          "provides",
+          "cadence",
+          "url",
+          "licence",
+          "retrievedAt"
+        ],
+        "title": "PublicSourceResponse",
+        "description": "Une source de Floorlight, telle que la page « Sources et méthodologie » la présente."
       },
       "QuoteProvider": {
         "type": "string",

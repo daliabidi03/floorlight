@@ -34,6 +34,10 @@ PUBLIC_OVERVIEW_PATHS = {
     f"{API_PREFIX}/public/world-inflation",
     f"{API_PREFIX}/public/economic-calendar",
     f"{API_PREFIX}/public/macro-indicators",
+    # Site public (ADR-029 D2) : le catalogue, la fiche et les bougies d'un instrument affichable
+    f"{API_PREFIX}/public/instruments/page",
+    f"{API_PREFIX}/public/instruments/{{symbol}}",
+    f"{API_PREFIX}/public/instruments/{{symbol}}/candles",
 }
 PUBLIC_PATHS = {HEALTH_PATH, PUBLIC_PLACES_PATH, *PUBLIC_DEMO_PATHS, *PUBLIC_OVERVIEW_PATHS}
 # `{symbol}`, `{job_id}`… : remplacés par une valeur quelconque, la requête doit échouer avant.

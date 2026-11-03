@@ -31,6 +31,19 @@ describe("accès aux écrans selon la session et les permissions", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("dit à un visiteur pourquoi un ordre demande un compte (ADR-029 D1)", async () => {
+    stubPlatform(ANONYMOUS_HANDLERS);
+
+    await renderAppAt("/trade");
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Connexion" })).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Passer un ordre demande un compte : votre portefeuille virtuel et vos ordres vous appartiennent.",
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("ne propose à un trader ni l'administration ni le Risk Lab", async () => {
     stubPlatform(
       sessionHandlers(

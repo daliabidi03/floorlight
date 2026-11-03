@@ -48,8 +48,12 @@ test.describe("page d'accueil, portail de marché", () => {
     await page.goto("/");
 
     await expect(page.getByRole("heading", { level: 1, name: HERO })).toBeVisible();
-    await expect(page.locator("dd").first()).toHaveText(/\d/);
-    await expect(page.getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
+    const hero = page.getByRole("region", { name: HERO });
+    await expect(hero).toContainText(/sur \d[\d\u202f\u00a0]* actions/);
+    await expect(
+      hero.getByRole("link", { name: /^Source : calcul de Floorlight/ }).first(),
+    ).toHaveAttribute("href", "/sources#methode-catalogue");
+    await expect(hero.getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
       "href",
       "/register",
     );
@@ -59,12 +63,11 @@ test.describe("page d'accueil, portail de marché", () => {
     await scrollThrough(page);
 
     const summary = page.getByRole("region", { name: "Résumé des marchés" });
-    const indices = summary.getByRole("region", { name: "Indices majeurs" });
-    // Un visiteur ne voit aucun cours de Yahoo Finance : le S&P 500 est nommé, sans chiffre
-    await expect(indices.getByRole("button", { name: /S&P 500/ })).toContainText(
-      "Réservé aux inscrits",
-    );
-    await expect(indices.getByRole("button", { name: /TUNINDEX/ })).toContainText("%");
+    const watchList = summary.getByRole("region", { name: "À suivre" });
+    // Un visiteur ne voit aucun cours de Yahoo Finance : ces cours sont comptés, jamais chiffrés
+    await expect(watchList).toContainText("réservés aux inscrits");
+    await expect(watchList.getByRole("button", { name: /S&P 500/ })).toHaveCount(0);
+    await expect(watchList.getByRole("button", { name: /TUNINDEX/ })).toContainText("%");
     await expect(summary.getByRole("group", { name: /Graphique/ })).toBeVisible();
     await expect(summary.getByText("À retenir")).toBeVisible();
 
@@ -74,7 +77,10 @@ test.describe("page d'accueil, portail de marché", () => {
       markets.getByRole("region", { name: "Plus fortes hausses : Actions" }),
     ).toBeVisible();
     await expect(page.getByRole("region", { name: "Actualités" })).toBeVisible();
-    await expect(page.getByRole("region", { name: "Sources officielles citées" })).toBeVisible();
+    // Les sources ont leur page : le pied de page y renvoie (ADR-029 D4)
+    await expect(
+      page.getByRole("contentinfo").getByRole("link", { name: "D'où viennent les données" }),
+    ).toHaveAttribute("href", "/sources");
     expect(problems).toEqual([]);
   });
 

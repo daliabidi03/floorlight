@@ -1,10 +1,12 @@
 import { useState } from "react";
 
+import { methodHref, methodSourceName } from "@/features/sources/utils/methods";
 import { formatDateTime } from "@/shared/i18n/format";
 import type { OverviewPeriod } from "@/shared/lib/api/generated/market-engine";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { SectionTitle } from "@/shared/ui/SectionTitle";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { SourceLink } from "@/shared/ui/SourceLink";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { useMarketSummary } from "../hooks/useMarketOverview";
@@ -31,6 +33,14 @@ export function MarketSummarySection() {
           (item) => !item.isRestricted && item.lastValue !== null,
         );
   const selected = choosable.find((item) => item.symbol === chosen) ?? choosable[0] ?? null;
+  // Un visiteur ne voit pas les cours des fournisseurs réservés : une seule liste de ce qu'il peut
+  // voir, au lieu d'une ligne vide par indice et d'une rangée de cartes vides. La vue dépend de la
+  // session, pas des données : une personne connectée garde toujours sa vue complète
+  const isVisitorView = !isSignedIn;
+  const reservedCount =
+    summary === null || !isVisitorView
+      ? 0
+      : [...summary.indices, ...summary.indicators].filter((item) => item.isRestricted).length;
 
   return (
     <section aria-labelledby="resume-des-marches" className="flex flex-col gap-5">
@@ -38,11 +48,7 @@ export function MarketSummarySection() {
         id="resume-des-marches"
         title="Résumé des marchés"
         to="/markets?classe=INDEX"
-        description={
-          isSignedIn
-            ? "Les grands indices, le dinar, l'or, le pétrole et les taux à 10 ans, en direct."
-            : "Les grands indices, le dinar, l'or, le pétrole et les taux à 10 ans. Les cours de Yahoo Finance et de la Banque centrale de Tunisie sont réservés aux inscrits."
-        }
+        description="Les grands indices, le dinar, l'or, le pétrole et les taux à 10 ans, en direct."
         actions={<PeriodPicker label="Période du résumé" value={period} onChange={setPeriod} />}
       />
       {error !== null && summary === null ? (
@@ -64,21 +70,29 @@ export function MarketSummarySection() {
               <SummaryChart item={selected} period={period} />
             )}
             <IndexList
-              items={summary.indices}
+              title={isVisitorView ? "À suivre" : "Indices majeurs"}
+              items={isVisitorView ? choosable : summary.indices}
+              reservedCount={reservedCount}
               selected={selected?.symbol ?? null}
               onSelect={setChosen}
             />
           </div>
-          <IndicatorCards
-            items={summary.indicators}
-            selected={selected?.symbol ?? null}
-            onSelect={setChosen}
-          />
+          {!isVisitorView && (
+            <IndicatorCards
+              items={summary.indicators}
+              selected={selected?.symbol ?? null}
+              onSelect={setChosen}
+            />
+          )}
           <TakeawayLine>{summaryTakeaway(summary)}</TakeawayLine>
           {summary.measuredAt !== null && (
-            <p className="text-xs text-text-muted">
-              Variations en direct ; volatilité et activité relevées le{" "}
-              {formatDateTime(summary.measuredAt)}.
+            <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-text-muted">
+              Variations en direct ; cours de départ relevés le {formatDateTime(summary.measuredAt)}
+              .
+              <SourceLink
+                href={methodHref("variations")}
+                sourceName={methodSourceName("variations")}
+              />
             </p>
           )}
         </>

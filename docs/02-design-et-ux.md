@@ -137,16 +137,18 @@ Mêmes polices, aucune nouvelle.
 
     Les démonstrations : la trajectoire du moteur dont les points arrivent un à un, avec sa formule (01) ; le chemin d'un ordre en quatre étapes (02) ; le feu de risque et la VaR recalculés quand on bouge les curseurs (03) ; le glossaire interrogeable (04) ; l'architecture où circule la cotation et le pouls mesuré par Prometheus (07). Les modules pas encore construits (05, 06) sont annoncés « à venir », sans aucun résultat. Ouverture : le nom, la question, l'inscription, un tableau « La salle, en ce moment » façon terminal, le sommaire, puis la planète qui prend toute sa place au défilement.
 
-13. **Page d'accueil, portail de marché vivant** (refonte 2, 31/10/2026, ADR-022) : une ouverture courte (une phrase, les vrais chiffres de la plateforme, « Commencer gratuitement · 0 €, sans carte bancaire », la planète en fond vivant) ; puis, chaque section ouverte par son titre et son chevron « › » vers la page complète :
-    - **Résumé des marchés** : grand graphique de l'indice choisi (courbe remplie, ligne pointillée du départ de la période, sélecteur 1J · 1S · 1M · 1A · Tout), liste des indices majeurs à côté, rangée de cartes dessous (dinar, euro, or, pétrole, taux à 10 ans) avec leur courbe miniature ; choisir une ligne ou une carte la montre en grand ;
-    - **Marchés** en onglets pilule (Actions, Devises, Matières premières, Obligations, Bourse de Tunis, Économie) : plus fortes hausses, plus fortes baisses, plus actifs, plus volatils, en cartes qui défilent avec leur flèche « suivant » ; l'onglet Économie donne les chiffres officiels des grandes économies ;
-    - **Stratégies** : les stratégies de la bibliothèque en cartes, chacune avec la mini-courbe de son backtest réel (base 100) et ses mesures ;
-    - **Économie** : la carte mondiale de l'inflation (échelle séquentielle, tableau des pays) et le calendrier économique officiel ;
-    - **Actualités** en grille de trois colonnes : « il y a N minutes · source », puis le titre ; filtrables par classe d'actifs ;
-    - **Apprendre en pratiquant** : le feu de risque à manipuler, « Sous le capot » mesuré, et les modules à venir annoncés sans aucun résultat.
-    - Un visiteur ne voit aucun cours d'un fournisseur tiers : l'instrument est nommé, avec « Réservé aux inscrits » et la raison (ADR-015 D2, ADR-022 D1).
-    - **En-tête** : logo, recherche Ctrl+K, menu, thème, un seul bouton coloré. **Pied de page** en colonnes : produit, marchés, apprendre, sources officielles citées, avertissement NFR-10.
+13. **Page d'accueil, portail de marché vivant** (refonte 2, 31/10/2026, ADR-022 ; épurée à la passe de design 3, 03/11/2026, ADR-029) : une ouverture en deux colonnes — à gauche le titre « La salle de marché, en direct. », une phrase avec les vrais chiffres de la plateforme et leur lien « source », « Commencer gratuitement » (le seul bouton coloré) et « Voir les marchés », « 0 €, sans carte bancaire » ; à droite la planète des marchés, nette, et sous elle l'état de la salle en direct (« Places ouvertes : 3 sur 30 · Chicago ferme à 23:00 »). Puis, chaque section ouverte par son titre et son chevron « › » vers la page complète, une phrase au plus :
+    - **Résumé des marchés** : grand graphique de l'élément choisi (courbe remplie, ligne pointillée du départ de la période, sélecteur 1J · 1S · 1M · 1A · Tout) ; à côté, pour un visiteur, la liste « À suivre » de ce qu'il peut voir (indices simulés, taux officiels) et les cours réservés résumés en une ligne avec « Pourquoi ? » ; pour une personne connectée, les indices majeurs et la rangée de cartes (dinar, euro, or, pétrole, taux à 10 ans) ;
+    - **Marchés** en onglets pilule (Actions, Devises, Matières premières, Obligations, Bourse de Tunis, Économie) : les cinq plus fortes hausses et les cinq plus fortes baisses, en deux listes classées côte à côte (rang, pastille, nom, courbe, cours, variation) ; les plus actifs et les plus volatils restent sur l'écran Marchés ;
+    - **Stratégies** : un tableau, une ligne par stratégie de la bibliothèque (courbe de son backtest réel en base 100, rendement, Sharpe, baisse maximale, transactions), colonnes nommées une seule fois ;
+    - **Économie** : deux cartes de même construction (titre, badge, phrase) : l'inflation dans le monde (échelle séquentielle, tableau des pays) et les trois prochaines publications du calendrier officiel ;
+    - **Actualités** : six titres en grille de trois colonnes (quatre sur un téléphone), « il y a N minutes · éditeur », puis le titre ; filtrables par classe d'actifs.
+    - Un visiteur ne voit aucun cours d'un fournisseur tiers : ces cours sont comptés, jamais chiffrés ni montrés vides (ADR-015 D2, ADR-022 D1, ADR-029 D3).
+    - **Transparence** (ADR-029 D5) : chaque chiffre porte un petit lien « source », discret, au libellé accessible qui nomme sa source ; vers l'adresse officielle dans un nouvel onglet, ou vers la méthode sur la page « Sources et méthodologie » quand Floorlight le calcule.
+    - **En-tête** (ADR-029 D1) : logo ; Marchés, Découvrir, Apprendre, Sources, À propos, chacun décrit au survol et au focus ; à droite le thème, « Se connecter » et « Commencer gratuitement ». **Pied de page** en colonnes : Marchés, Comprendre (dont « Sources et méthodologie »), Simulateur (compte gratuit), Floorlight ; l'avertissement NFR-10 et le lien « D'où viennent les données ».
     - Chaque pourcentage est signé, avec ▲ ou ▼ ; chaque chiffre en chasse fixe ; chaque symbole mène à sa fiche ; les pastilles sont des monogrammes générés, jamais des logos de marques.
+
+14. **Page « Sources et méthodologie »** (`/sources`, ADR-029 D4) : ce que disent les badges (réel différé, statistique officielle, calculé, simulé, rejeu, synthétique), avec la raison des cours réservés ; les sources rangées par famille, chaque famille repliable (son nombre de sources et ses premiers noms dans le résumé ; la première ouverte en exemple ; ouverte par un lien qui la vise) et, ouverte, une ligne par source : nom et lien officiel (nouvel onglet), licence et date de relevé, ce qu'elle fournit, fréquence et retard ; enfin la méthode de chaque chiffre calculé par Floorlight, chacune avec son ancre, destination des liens « source ».
 
 ---
 
@@ -171,7 +173,9 @@ Barre latérale groupée, libellés en français simple :
 | | Actuariat (tarification, marges, sinistralité, provisionnement) | ACT-* |
 | **Administration** (`ADMIN`) | Utilisateurs & rôles · Données de marché & actualités · Contenus pédagogiques (formateur aussi ; parcours, liste des leçons avec état et quiz, éditeur d'une leçon en onglets Contenu, Quiz, Exercices, ADR-027) · Données IA · Modèles IA · Scénarios de marché · Scénarios de stress · Paramètres de simulation · Résultats · Statistiques (trois onglets dans l'adresse, `?onglet=` : vue d'ensemble, clients et performances, Arène : concours, inscriptions, défis réussis, ADR-026 D8) · Supervision · Journal d'audit | ADM-*, SEC-07 |
 
-Écrans hors barre latérale : page d'accueil publique, connexion / inscription, profil (devise de référence, fuseau horaire, 2FA, export / suppression du compte ; le thème se change par le bouton soleil / lune de la barre du haut), page `/design` (guide vivant du design system, utile en soutenance).
+Pages publiques (ADR-029 D1), sans compte : accueil, Marchés (`/markets` : même adresse, deux vues ; un visiteur lit le catalogue et ses cours affichables, une personne connectée l'écran du simulateur), fiche publique d'un instrument (`/markets/{symbole}`), Découvrir, Apprendre (`/learn` : plan des parcours de l'Académie et glossaire interrogeable), Sources et méthodologie (`/sources`), À propos. Un écran qui demande un compte (ordre, portefeuille, stratégies, Arène, Risk Lab…) mène à la connexion, qui dit pourquoi en une phrase puis ramène à la page demandée.
+
+Écrans hors barre latérale : connexion / inscription, profil (devise de référence, fuseau horaire, 2FA, export / suppression du compte ; le thème se change par le bouton soleil / lune de la barre du haut), page `/design` (guide vivant du design system, utile en soutenance).
 
 ---
 
@@ -352,3 +356,78 @@ Un seul système de mouvement, réutilisé partout. **En cas de conflit, la lisi
 - Lorem ipsum, texte gris sur fond gris.
 - Plus de 2 polices + la police mono.
 - Copier l'identité visuelle d'une marque existante.
+
+---
+
+## 11. Boucle de design : grille de relecture (règle d'or 18, ajoutée le 03/11/2026)
+
+Chaque écran construit ou modifié est ouvert dans le navigateur (serveur MCP Playwright), en **sombre et en clair**, à **1 440, 768 et 390 px**, puis relu point par point. Une remarque se corrige, puis l'écran est relu de nouveau, jusqu'à ce que plus rien ne reste à améliorer. Les écrans majeurs (accueil, tableau de bord, marchés, trader, portefeuille) sont aussi relus par un sous-agent « critique de design » qui ne voit que les captures et cette grille.
+
+| Critère | Ce que l'on vérifie | Signe d'un défaut |
+|---|---|---|
+| **Hiérarchie** | Une seule chose domine l'écran ; le regard va du titre à l'information principale, puis aux détails (§6.2). | Deux blocs de même poids se disputent l'attention ; un détail plus gros que l'essentiel. |
+| **Alignement** | Tout commence sur les colonnes de la grille de 12 ; les titres de section au même bord ; les chiffres alignés à droite dans les tableaux. | Un bloc décalé de quelques pixels ; un texte centré au milieu d'un écran aligné à gauche. |
+| **Espacements** | Échelle de 4 px seulement ; même écart entre sections d'une page (96 px sur grand écran, 64 px sur téléphone), même écart dans une carte (24 px). | Écarts différents entre sections sœurs ; carte serrée à côté d'une carte aérée. |
+| **Typographie** | Trois rôles (§3) ; titres en Bricolage Grotesque ; chiffres en IBM Plex Mono à chasse fixe ; lignes de 80 caractères au plus ; aucun texte de donnée sous 14 px ; **aucune étiquette en capitales espacées** (une étiquette s'écrit en minuscules, en texte secondaire de 13 à 14 px). | Capitales espacées au-dessus d'un titre ; paragraphe sur toute la largeur ; trois tailles proches dans une même carte. |
+| **Couleurs** | Un seul accent ambre, pour l'action principale et l'élément actif ; gain et perte avec signe et triangle ; contrastes AA dans les deux thèmes. | Deux boutons colorés côte à côte ; une couleur seule pour dire un sens ; un texte gris sur gris. |
+| **Cohérence** | Mêmes composants que les autres écrans (`PageHeader`, `Card`, `DataTable`, `ChangeValue`, `DataBadge`, `InfoBubble`) ; mêmes libellés pour les mêmes actions. | Un bouton maison à côté du composant partagé ; « Valider » ici, « Enregistrer » là pour la même action. |
+| **États** | Chargement (squelette à la taille du contenu), vide (explication et action), erreur (message humain, « Réessayer »), donnée ancienne (badge et heure). | Écran blanc, texte « undefined », squelette plus haut que le contenu qui arrive. |
+| **Animations** | Une seule mise en scène par page ; chaque animation aide à comprendre un changement ; trace `chrome-devtools` : aucune image perdue, aucune tâche longue de plus de 50 ms, aucun décalage (§8 bis). | Fondus d'apparition sur chaque section ; animation qui retarde un clic. |
+| **Lisibilité des chiffres** | Chasse fixe, séparateurs `fr-FR`, devise ou unité toujours écrite, signe et triangle pour une variation, même nombre de décimales dans une colonne. | Des chiffres qui tremblent quand ils changent ; « 0,0 % » pour un portefeuille. |
+| **Défilement et densité** | L'essentiel tient dans le premier écran ; chaque section justifie sa place ; les filtres sont compacts (§7). | Une page qui oblige à défiler pour trouver l'action principale ; une rangée de cartes presque vides. |
+| **Transparence** | Chaque chiffre, fait ou affirmation porte son origine : un lien discret « source » vers le site d'origine (nouvel onglet, nom de la source dans le libellé accessible), ou vers la méthode sur la page « Sources et méthodologie » quand le chiffre est calculé par Floorlight. Données simulées et synthétiques badgées. | Un chiffre sans origine ; une adresse complète affichée en clair. |
+| **Accessibilité** | Clavier complet, focus visible, cibles de 40 px, bulle « C'est quoi ? » sur chaque terme technique, `prefers-reduced-motion` respecté, console sans erreur ni avertissement. | Un bouton icône sans nom ; un terme financier sans explication. |
+
+## 12. Passe de design 3 (03/11/2026)
+
+### Critique de départ (captures `docs/captures/design/passe-3/avant/`)
+
+Page d'accueil à 1 440 px, sombre : **6 916 px de haut**.
+
+- La planète, pièce maîtresse, est presque effacée par le dégradé du fond : la chose la plus caractéristique de la salle de marché ne se voit pas.
+- Des étiquettes en capitales espacées au-dessus du titre, dans le calendrier et dans le pied de page : un tic de modèle, pas une information.
+- Les trois grands chiffres (instruments, places, sources) sous le titre suivent le schéma par défaut « grand nombre, petit libellé », sans origine.
+- « Indices majeurs » : 9 lignes sur 10 disent « Réservé aux inscrits » ; la rangée des indicateurs, 4 cartes sur 6. Beaucoup de place pour ne rien montrer.
+- « Marchés » : quatre rangées de cartes qui défilent de côté (hausses, baisses, plus actifs, souvent vide, plus volatils), puis deux lignes d'explication.
+- « Économie » : la carte de l'inflation laisse un grand vide sous elle ; les sources s'écrivent en longues phrases.
+- « Apprendre en pratiquant » répète ce que la page « Découvrir » et l'Académie font mieux.
+- Pied de page : la liste de 20 sources officielles, longue et sans explication.
+
+### Plan
+
+- **Tokens inchangés** (§3) : fond encre `#0A0E14`, surface `#11161F`, accent signal `#F2B544`, gain `#2BD4A4`, perte `#FF6B6B` ; thème clair sur papier chaud `#F7F5F0`. Bricolage Grotesque, IBM Plex Sans, IBM Plex Mono. Rien n'est ajouté : la passe épure.
+- **Une seule audace par page.** Accueil : la planète des marchés, nette, à droite du titre, avec en dessous l'état de la salle en direct (places ouvertes, prochaine ouverture), calculé sur l'heure publiée de chaque place ; tout le reste se tait.
+- **Une section = un titre court, une phrase au plus, une démonstration vivante.** Le titre mène à la page complète (chevron « › »).
+- **On ne montre que ce qu'un visiteur peut voir** : les instruments réservés se résument en une ligne (« 9 indices réservés aux inscrits, pourquoi ? »), au lieu d'une ligne chacun.
+- **Chaque chiffre porte son origine** : lien « source » (§11, Transparence).
+- **Moins de défilement** : sur l'accueil, les quatre rangées de « Marchés » deviennent deux listes côte à côte (hausses, baisses) ; « Apprendre en pratiquant » est retiré ; les sources quittent le pied de page pour la page « Sources et méthodologie ». Cible : moins de 4 500 px à 1 440 px.
+- **Navigation publique** (ADR-029) : Marchés, Découvrir, Apprendre, Sources, À propos, chacun avec une courte description au survol et au focus ; à droite le thème, « Se connecter » et un seul bouton coloré, « Commencer gratuitement ».
+
+Revue du plan face aux choix par défaut : le titre géant et le bandeau de chiffres sous lui sont le schéma de toute page d'accueil ; ils sont remplacés par l'état de la salle en direct, propre à ce sujet. Les capitales espacées et les cartes identiques en rangées sont retirées. La planète reste l'unique effet.
+
+### Résultat : accueil et Sources et méthodologie (03/11/2026)
+
+Mesuré à 1 440 px, dans les deux thèmes (captures `docs/captures/design/passe-3/`) :
+
+| Page | Avant | Après |
+|---|---|---|
+| Accueil | 6 916 px | 4 859 px (−30 %) |
+| Sources et méthodologie | 9 938 px (toutes les sources dépliées) | 3 541 px (−64 %) |
+
+La cible de 4 500 px pour l'accueil est manquée de 359 px : chaque section restante porte une démonstration vivante (résumé, classements, stratégies, économie, actualités) ; la réduire davantage enlèverait de l'information, pas du vide. Les 127 px repris après la critique viennent des descriptions des stratégies, sur deux lignes au lieu d'être coupées au milieu d'un mot.
+
+- **Accueil** : la planète nette à droite du titre et l'état de la salle sous elle ; « À suivre » au lieu de neuf lignes vides ; deux listes classées au lieu de quatre rangées de cartes ; un tableau des stratégies aux colonnes alignées ; deux cartes d'économie de même construction (même en-tête, même badge) ; six titres d'actualité ; « Apprendre en pratiquant » retiré ; les capitales espacées du calendrier passées en casse de phrase. À 768 px, la courbe des classements s'efface pour laisser le nom lisible ; à 390 px, rien ne déborde.
+- **Cartes** (`Card`, partout dans l'application) : le badge ou les actions restent sur la ligne du titre ; la description prend toute la largeur dessous, au lieu d'une colonne étroite à côté du badge.
+- **Mouvement** : trace `chrome-devtools` de l'ouverture sur la version de production : aucune tâche longue au-delà de 50 ms, aucun décalage de mise en page (deux corrigés : le lien « source » sous la planète, déplacé contre le décompte, et la largeur du nombre de places, réservée) ; l'animation du titre tourne sur le compositeur, sans image perdue ; deux images seulement partiellement présentées à l'arrivée des données (mise à jour du fil principal, 27 ms).
+
+**Critique de design de l'accueil** (sous-agent qui ne voit que les captures et la grille, 03/11/2026). Remarques retenues et corrigées :
+
+- la planète, seule audace, se lisait mal : terres plus contrastées dans les deux thèmes (`--planet-land`), villes 1,7 fois plus grandes dans la version compacte ; sur tablette, sa largeur est bornée ;
+- décimales différentes dans une même colonne (9,7800 à côté de 10,53) : deux décimales toujours, jusqu'à quatre sous 10 quand elles comptent (9,78 · 1,0842) ;
+- vingt icônes de badge, une par ligne des classements : quand tous les cours classés ont la même nature, un seul badge écrit (« Simulé », « Synthétique ») sous les deux listes ; badges écrits aussi sur le grand graphique ;
+- deux styles de filtre : les actualités prennent les mêmes pilules que les autres filtres ;
+- liens secondaires : un seul chevron « › » ; le compte à rebours du calendrier en texte secondaire, l'ambre restant celui des actions ;
+- descriptions des stratégies coupées en plein mot : deux lignes, masquées sur un téléphone ;
+- écart sous l'ouverture plus grand qu'entre les sections : égalisé ; unités des cours à 12 px ; pied de page en quatre colonnes sur tablette.
+
+Remarques non retenues : raccourcir les licences de la section « Économie » (règle d'or 6 et attribution CC BY : la licence et la date restent à côté de la donnée) ; titres d'actualité mal reliés à un instrument (défaut de données du rapprochement titres-instruments, noté au journal).

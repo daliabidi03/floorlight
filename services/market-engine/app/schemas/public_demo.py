@@ -153,18 +153,34 @@ def to_pulse_response(pulse: PlatformPulse) -> PlatformPulseResponse:
     )
 
 
-class OfficialSourceResponse(CamelModel):
+class PublicSourceResponse(CamelModel):
+    """Une source de Floorlight, telle que la page « Sources et méthodologie » la présente."""
+
     code: str = Field(examples=["ECB_YIELD_CURVE"])
     name: str
+    kind: str = Field(
+        description="Nature : PROVIDER (cours), DATASET (jeu de données), MACRO (statistique "
+        "officielle), RSS (actualités), MODEL (calcul de Floorlight), EDITORIAL (texte)",
+        examples=["DATASET"],
+    )
+    is_official: bool = Field(description="Institution publique (banque centrale, statistique)")
+    provides: str = Field(description="Ce que la source fournit à Floorlight, en une phrase")
+    cadence: str = Field(
+        description="Quand elle publie, avec quel retard, quand Floorlight la relit"
+    )
     url: str | None
     licence: str
     retrieved_at: datetime | None = Field(description="Dernière récupération, en UTC")
 
 
-def to_official_source_response(source: DataSource) -> OfficialSourceResponse:
-    return OfficialSourceResponse(
+def to_public_source_response(source: DataSource) -> PublicSourceResponse:
+    return PublicSourceResponse(
         code=source.code,
         name=source.name,
+        kind=source.kind,
+        is_official=source.is_official,
+        provides=source.provides,
+        cadence=source.cadence,
         url=source.url,
         licence=source.licence,
         retrieved_at=source.retrieved_at,

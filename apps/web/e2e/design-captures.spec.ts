@@ -11,6 +11,8 @@ import { isAgainstRunningStack, signIn, signInAsNewClient } from "./session";
  * après la refonte visuelle. Lancé à la demande sur la plateforme démarrée, places ouvertes :
  * `DESIGN_CAPTURES=avant task test:e2e:stack -- e2e/design-captures.spec.ts`.
  * Les fichiers vont dans `docs/captures/design/<avant|apres>/` (JPEG, 1 280 × 800).
+ * Passe de design 3 : `DESIGN_WIDTHS=1440,768,390` prend chaque écran à ces largeurs (nom suffixé
+ * par la largeur) et `DESIGN_FULL_PAGE=1` prend la page entière, pour la relecture de design.
  */
 const SERIES = process.env.DESIGN_CAPTURES;
 // fileURLToPath : le chemin du dépôt contient une espace (« faculte projet »), encodée dans l'URL
@@ -18,6 +20,12 @@ const FOLDER = fileURLToPath(
   new URL(`../../../docs/captures/design/${SERIES ?? "aucune"}/`, import.meta.url),
 );
 const THEMES = ["sombre", "clair"] as const;
+const LEGACY_WIDTH = 1280;
+const CAPTURE_HEIGHT = 900;
+const WIDTHS = (process.env.DESIGN_WIDTHS ?? String(LEGACY_WIDTH)).split(",").map(Number);
+const IS_FULL_PAGE = process.env.DESIGN_FULL_PAGE !== undefined;
+// Chaque écran, à chaque largeur et dans chaque thème : quelques secondes par image
+const CAPTURE_TIMEOUT_MS = 15 * 60_000;
 // GIF animés (refonte 2, étape 2f) : images PNG assemblées par Pillow (gif_from_frames.py)
 const REPOSITORY = fileURLToPath(new URL("../../../", import.meta.url));
 const GIF_FRAME_MS = 700;
@@ -49,18 +57,35 @@ async function setTheme(page: Page, theme: Theme) {
 }
 
 async function capture(page: Page, name: string, path: string, ready: () => Promise<void>) {
+  // Le thème se choisit à la plus grande largeur : sous 640 px, son bouton passe dans le menu du
+  // compte (docs/02 §7) ; il est ensuite gardé avec les préférences pour les autres largeurs.
+  const widest = Math.max(...WIDTHS);
   for (const theme of THEMES) {
+    await page.setViewportSize({ width: widest, height: CAPTURE_HEIGHT });
     await page.goto(path);
     // Écran prêt d'abord : le profil relu (thème enregistré) ne doit pas défaire la bascule
     await ready();
     await page.waitForLoadState("networkidle");
     await setTheme(page, theme);
-    await page.screenshot({
-      path: `${FOLDER}${name}-${theme}.jpg`,
-      type: "jpeg",
-      quality: 80,
-      animations: "disabled",
-    });
+    for (const width of WIDTHS) {
+      // Une seule largeur, celle d'origine : les noms de fichiers d'avant sont gardés
+      const suffix = WIDTHS.length === 1 && width === LEGACY_WIDTH ? "" : `-${String(width)}`;
+      await page.setViewportSize({ width, height: CAPTURE_HEIGHT });
+      await page.goto(path);
+      await ready();
+      await page.waitForLoadState("networkidle");
+      await expect(page.locator("html")).toHaveAttribute(
+        "data-theme",
+        theme === "sombre" ? "dark" : "light",
+      );
+      await page.screenshot({
+        path: `${FOLDER}${name}-${theme}${suffix}.jpg`,
+        type: "jpeg",
+        quality: 80,
+        animations: "disabled",
+        fullPage: IS_FULL_PAGE,
+      });
+    }
   }
 }
 
@@ -107,14 +132,31 @@ test.describe("captures du design", () => {
   test.use({ viewport: { width: 1280, height: 800 } });
 
   test("écrans publics", async ({ page }) => {
+    test.setTimeout(CAPTURE_TIMEOUT_MS);
     await mkdir(FOLDER, { recursive: true });
     await capture(page, "accueil", "/", () => heading(page));
+    await capture(page, "decouvrir", "/discover", () => heading(page));
+    // Site public (ADR-029) : Sources et méthodologie, Apprendre, Marchés et une fiche sans compte
+    await capture(page, "sources", "/sources", async () => {
+      await heading(page);
+      await expect(page.getByRole("heading", { level: 3 }).first()).toBeVisible();
+    });
+    await capture(page, "apprendre", "/learn", async () => {
+      await heading(page);
+      await expect(page.getByRole("article").first()).toBeVisible();
+    });
+    await capture(page, "marches-visiteur", "/markets", async () => {
+      await heading(page);
+      await expect(page.getByRole("table", { name: "Instruments du catalogue" })).toBeVisible();
+    });
+    await capture(page, "fiche-visiteur", "/markets/UST-2031", () => heading(page));
+    await capture(page, "a-propos", "/about", () => heading(page));
     await capture(page, "connexion", "/login", () => heading(page));
     await capture(page, "design", "/design", () => heading(page));
   });
 
   test("écrans d'un client qui a un portefeuille", async ({ page }) => {
-    test.setTimeout(180_000);
+    test.setTimeout(CAPTURE_TIMEOUT_MS);
     await mkdir(FOLDER, { recursive: true });
     await signInAsNewClient(page, "design");
     await page.goto("/portfolios");
@@ -151,6 +193,9 @@ test.describe("captures du design", () => {
     await capture(page, "historique", "/transactions", () => heading(page));
     await capture(page, "profil", "/profile", () => heading(page));
     await capture(page, "mes-analyses", "/my-analyses", () => heading(page));
+    await capture(page, "strategies", "/strategies", () => heading(page));
+    await capture(page, "academie", "/academy", () => heading(page));
+    await capture(page, "arene", "/arena", () => heading(page));
   });
 
   test("GIF de l'accueil et du tableau de bord", async ({ page }) => {
@@ -180,7 +225,7 @@ test.describe("captures du design", () => {
   });
 
   test("écrans d'administration @admin", async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(CAPTURE_TIMEOUT_MS);
     await mkdir(FOLDER, { recursive: true });
     await signIn(page, "admin@floorlight.test");
     await capture(page, "admin-utilisateurs", "/admin/users", () => heading(page));
@@ -188,5 +233,9 @@ test.describe("captures du design", () => {
     await capture(page, "admin-parametres", "/admin/simulation-settings", () => heading(page));
     await capture(page, "admin-supervision", "/admin/supervision", () => heading(page));
     await capture(page, "admin-audit", "/admin/audit-log", () => heading(page));
+    await capture(page, "admin-statistiques", "/admin/statistics", () => heading(page));
+    await capture(page, "admin-contenus", "/admin/learning-content", () => heading(page));
+    await capture(page, "admin-scenarios", "/admin/market-scenarios", () => heading(page));
+    await capture(page, "admin-modeles-ia", "/admin/ai-models", () => heading(page));
   });
 });

@@ -53,9 +53,11 @@ export function WorldInflationMap({ countries, summary }: MapProps) {
         </li>
       </ul>
       <div>
+        {/* Le texte du bouton s'aligne sur la légende : la marge négative compense son rembourrage */}
         <Button
           variant="ghost"
           size="sm"
+          className="-ml-3"
           aria-expanded={isTableShown}
           aria-controls={tableId}
           onClick={() => {

@@ -198,16 +198,25 @@ describe("page Découvrir, le récit de la salle de marché (ADR-015)", () => {
     expect(within(engine).getByText(/moins de 78 ms/)).toBeInTheDocument();
   });
 
-  it("pied de page : les sources officielles viennent de l'API, avec l'avertissement", async () => {
+  it("pied de page : l'avertissement, et les sources sur leur propre page (ADR-029 D4)", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
     await renderAppAt("/discover");
 
-    const footer = await screen.findByRole("region", { name: "Sources officielles citées" });
+    const footer = await screen.findByRole("contentinfo");
+    // Plus de liste de sources dans le pied de page : elles ont leur page, avec leur méthode
     expect(
-      await within(footer).findByRole("link", { name: /Banque centrale européenne/ }),
-    ).toHaveAttribute("target", "_blank");
+      within(footer).queryByRole("region", { name: "Sources officielles citées" }),
+    ).not.toBeInTheDocument();
+    expect(within(footer).getByRole("link", { name: "D'où viennent les données" })).toHaveAttribute(
+      "href",
+      "/sources",
+    );
+    expect(within(footer).getByRole("link", { name: "Sources et méthodologie" })).toHaveAttribute(
+      "href",
+      "/sources",
+    );
     expect(
-      screen.getByText(/aucun conseil en investissement\. Les prix sont réels/),
+      within(footer).getByText(/aucun conseil en investissement\. Les prix sont réels/),
     ).toBeInTheDocument();
   });
 

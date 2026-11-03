@@ -71,7 +71,7 @@ export function SummaryChart({
             <span className="text-xs text-text-muted">{periodPhrase(period)}</span>
           </p>
         </div>
-        <OverviewBadge item={shown} />
+        <OverviewBadge item={shown} isCompact={false} />
       </header>
       <div ref={plotRef} className="relative min-h-[280px] flex-1">
         <div className="absolute inset-0">

@@ -7,24 +7,45 @@ import { classNames } from "@/shared/lib/class-names";
 import { useSessionStore } from "@/shared/lib/session-store";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { ThemeToggle } from "@/shared/ui/ThemeToggle";
+import { Tooltip } from "radix-ui";
 
 import { BrandMark } from "./BrandMark";
 import { DisclaimerBanner } from "./DisclaimerBanner";
 import { PageTransition } from "./PageTransition";
+import { NAV_LINK_CLASSES } from "./nav-link-classes";
+import { type PublicNavItem, PublicNavLink } from "./PublicNavLink";
 import { SiteFooter } from "./SiteFooter";
 
-const MENU = [
-  { to: "/markets", label: "Marchés" },
-  { to: "/strategies", label: "Stratégies" },
-  { to: "/discover", label: "Découvrir" },
-  { to: "/about", label: "À propos" },
+/** La navigation d'un visiteur (ADR-029 D1) : tout se découvre sans compte. */
+const MENU: PublicNavItem[] = [
+  {
+    to: "/markets",
+    label: "Marchés",
+    description: "Les instruments en direct et leurs fiches, sans compte.",
+  },
+  {
+    to: "/discover",
+    label: "Découvrir",
+    description: "Comment fonctionne une salle de marché, étape par étape.",
+  },
+  {
+    to: "/learn",
+    label: "Apprendre",
+    description: "Les parcours de l'Académie et le glossaire des termes financiers.",
+  },
+  {
+    to: "/sources",
+    label: "Sources",
+    description: "D'où vient chaque donnée, et ce qui est calculé ou simulé.",
+  },
+  {
+    to: "/about",
+    label: "À propos",
+    description: "Le projet, pour qui il est fait et qui l'a construit.",
+  },
 ];
-
-const LINK_CLASSES = "inline-flex min-h-10 items-center rounded-field px-3 text-sm";
-
-function menuLinkClasses({ isActive }: { isActive: boolean }) {
-  return classNames(LINK_CLASSES, isActive ? "text-text" : "text-text-muted hover:text-text");
-}
+// Une description s'ouvre vite au survol : elle aide à choisir, elle ne doit pas se faire attendre
+const DESCRIPTION_DELAY_MS = 300;
 
 /** Le seul bouton coloré de l'en-tête : commencer, ou ouvrir le simulateur si une session existe. */
 function AccountLinks() {
@@ -34,17 +55,18 @@ function AccountLinks() {
   }
   return (
     <>
-      <NavLink to="/login" className={menuLinkClasses}>
+      <NavLink to="/login" className={NAV_LINK_CLASSES}>
         Se connecter
       </NavLink>
-      <ButtonLink to="/register">Commencer</ButtonLink>
+      <ButtonLink to="/register">Commencer gratuitement</ButtonLink>
     </>
   );
 }
 
 /**
- * Cadre des pages publiques (refonte 2) : en-tête avec le logo, la recherche Ctrl+K, le menu, le
- * thème et un seul bouton coloré ; pied de page riche en colonnes, avec les sources citées.
+ * Cadre des pages publiques (refonte 2, ADR-029 D1) : en-tête avec le logo, la navigation d'un
+ * visiteur (chaque lien décrit au survol et au focus), le thème, « Se connecter » et un seul bouton
+ * coloré ; pied de page en colonnes.
  */
 export function PublicLayout() {
   const acknowledgeSignOut = useSessionStore((state) => state.acknowledgeSignOut);
@@ -76,16 +98,16 @@ export function PublicLayout() {
             <BrandMark />
             Floorlight
           </Link>
-          <nav
-            aria-label="Navigation du site"
-            className="ml-auto hidden items-center gap-1 lg:flex"
-          >
-            {MENU.map(({ to, label }) => (
-              <NavLink key={to} to={to} className={menuLinkClasses}>
-                {label}
-              </NavLink>
-            ))}
-          </nav>
+          <Tooltip.Provider delayDuration={DESCRIPTION_DELAY_MS}>
+            <nav
+              aria-label="Navigation du site"
+              className="ml-auto hidden items-center gap-1 lg:flex"
+            >
+              {MENU.map((item) => (
+                <PublicNavLink key={item.to} item={item} />
+              ))}
+            </nav>
+          </Tooltip.Provider>
           <div className="ml-auto flex items-center gap-1 lg:ml-0">
             <div className="hidden items-center gap-1 sm:flex">
               <AccountLinks />
@@ -115,11 +137,21 @@ export function PublicLayout() {
           hidden={!isMenuOpen}
           className="border-t border-border px-4 py-3 lg:hidden"
         >
+          {/* Sur un écran tactile, pas de survol : la description s'écrit sous le libellé */}
           <ul className="flex flex-col gap-1">
-            {MENU.map(({ to, label }) => (
-              <li key={to}>
-                <NavLink to={to} className={menuLinkClasses}>
-                  {label}
+            {MENU.map((item) => (
+              <li key={item.to}>
+                <NavLink
+                  to={item.to}
+                  className={({ isActive }) =>
+                    classNames(
+                      "flex min-h-11 flex-col justify-center rounded-field px-3 py-1.5",
+                      isActive ? "bg-surface-2" : "hover:bg-surface-2",
+                    )
+                  }
+                >
+                  <span className="text-sm text-text">{item.label}</span>
+                  <span className="text-xs text-text-muted">{item.description}</span>
                 </NavLink>
               </li>
             ))}

@@ -5,6 +5,36 @@
 
 ---
 
+## 03/11/2026 — Passe de design 3 (accueil, Sources et méthodologie) et site public (ADR-029)
+
+### Fait
+
+- **Reprise** : CI de `143231d` (place disque pour les images de la Phase 7) **verte** (exécution 41714091920) : la tranche 7a est close. Serveurs MCP playwright, chrome-devtools et context7 actifs ; skill `frontend-design` chargée.
+- **Boucle de design** ajoutée comme règle permanente : CLAUDE.md règle d'or 18 et §14 ; grille de relecture dans `docs/02` §11 ; plan de la passe 3 dans `docs/02` §12.
+- **ADR-029 (site public)** : navigation visiteur (Marchés, Découvrir, Apprendre, Sources, À propos, décrites au survol et au focus ; « Se connecter » et un seul bouton coloré) ; même adresse, deux vues (`/markets`) ; lectures publiques en lecture seule, mises en cache, sous le quota par IP du gateway, sans donnée personnelle (catalogue, fiche, bougies et titres d'un instrument ; sources ; plan de l'Académie ; glossaire) ; règle des cours de fournisseurs tiers gardée (réservés aux inscrits, avec la raison) ; page « Sources et méthodologie » ; un lien « source » sur chaque chiffre de l'accueil. La réserve de l'ADR-010 sur la diffusion publique des cotations Yahoo reste à lever avant toute mise en ligne.
+- **Serveur** : market-engine, migration 0035 (ce que fournit chaque source, sa fréquence et son retard, pour les 41 sources), `GET /public/sources`, `/public/instruments/page`, `/{symbol}`, `/{symbol}/candles` (403 `QUOTE_RESERVED` pour un cours tiers), `/public/news?symbol=`, en-têtes `Cache-Control` (15 s pour les prix, 5 min pour les références) ; core-api `GET /api/v1/public/academy` (plan des leçons publiées, sans contenu).
+- **Interface** : pages publiques Marchés, fiche d'un instrument, Apprendre, Sources et méthodologie ; connexion qui dit pourquoi elle est demandée puis ramène à la page ; pied de page sans liste de sources.
+- **Accueil, boucle de design** (sombre et clair ; 1 440, 768 et 390 px) : voir `docs/02` §12 « Résultat ». Hauteur à 1 440 px : 6 916 → 4 859 px (cible de 4 500 px manquée de 359 px). Trace `chrome-devtools` de l'ouverture sur la version de production : aucune tâche longue, aucun décalage (deux corrigés), animation du titre sans image perdue.
+- **Sources et méthodologie, boucle de design** : familles repliables, 9 938 → 3 541 px.
+- **Critique de design de l'accueil** (sous-agent, captures et grille seulement) : 10 remarques ; corrigées : planète plus lisible, décimales uniformes, un badge écrit par liste au lieu de vingt icônes, filtres des actualités en pilules, chevrons et compte à rebours, descriptions des stratégies sur deux lignes, écarts, pied de page sur tablette. Non retenues, avec la raison : `docs/02` §12.
+- **Défaut trouvé et corrigé, d'avant cette session** : avec « moins d'animations » (ou bandeau en pause), chaque écran connecté défilait de côté, sur 15 000 px : les textes pour lecteurs d'écran du bandeau des cotations (position absolue) se plaçaient par rapport à la page dès que la piste ne bougeait plus. Le conteneur du bandeau est désormais `relative` ; test qui le reproduisait d'abord (`responsive.spec.ts`, plateforme réelle).
+- **Chaîne complète** : `task check` vert (plateforme arrêtée). Parcours réels : 5 rouges au premier passage — 2 tests dont l'hypothèse avait changé avec l'ADR-029 (`session-refresh` vérifiait la session sur `/markets`, devenue publique : il prouvait la session même déconnecté ; passé à `/profile`), 1 test trop rapide pour la limite du gateway (`public-links`, 254 requêtes enchaînées ; chaque page finit désormais de charger), et des lenteurs du poste saturé (mémoire d'échange 13,2 Go sur 14,3, `mediaanalysisd` de macOS à 169 %, Android Studio) ; rejoués, tous verts. Lectures publiques : chaque route `GET /public/…` porte désormais son en-tête de cache (`test_public_cache.py`).
+- **Défauts trouvés et corrigés** : la vue visiteur du résumé des marchés dépendait des données (un cours réservé suffisait à la déclencher, même connecté) au lieu de la session ; « 1 places ouvertes » (accord, remplacé par « Places ouvertes : 1 sur 30 ») ; un test d'erreur de la page À propos dépendait de l'ordre d'arrivée de deux alertes (il attend désormais celle qu'il vérifie) ; « et 1 autres » dans le résumé d'une famille de sources.
+- **Tests** : `HomePage.test.tsx` réécrit (15, dont chaque lien « source » vers une méthode publiée ou une adresse du registre), `PublicLayout.test.tsx` (5), `PublicMarketsPage.test.tsx` (3), `PublicInstrumentPage.test.tsx` (3), `SourcesPage.test.tsx` (4), `LearnPage.test.tsx` (3), `sign-in-reason.test.ts` (3), `room-status.test.ts` (2), `access-control.test.tsx` (+1) ; e2e `home.spec.ts`, `discover.spec.ts` mis à jour, `public-links.spec.ts` étendu aux nouvelles pages et aux liens « source ».
+
+### En cours — point de reprise
+
+- Chaîne complète de la tranche : `task check` plateforme arrêtée, puis `MARKET_SESSION_HOURS=ignored task up` (images reconstruites) et `task test:e2e:stack` ; captures après (WebP) et GIF de l'accueil ; critique de design par un sous-agent (captures et grille seulement) ; commits « site public » puis « accueil » puis « Sources et méthodologie » ; push, CI.
+- Ensuite : boucle de design du tableau de bord, puis **point de contrôle visuel** (accueil, Sources et méthodologie, tableau de bord) : s'arrêter et attendre ta validation.
+
+### Problèmes ouverts
+
+- Fichiers devenus inutiles avec la nouvelle page d'accueil : `MoverCard.tsx`, `FloorlightSection.tsx` et ses cartes, `RestrictedValue.tsx`. À supprimer avec ton accord (règle d'or 10).
+- ADR-029 D3 : les cours de Yahoo Finance et de la BCT restent réservés aux inscrits ; à revoir avec toi si tu veux une autre règle pour les visiteurs.
+- Rapprochement titres-instruments : certains titres sont reliés à un instrument sans rapport (un article de Yahoo sur une académie étiqueté AMZN) ; à reprendre avec les actualités (tranche 7c, analyse des sentiments).
+
+---
+
 ## 03/11/2026 — Phase 7, tranche 7a : prédiction de tendance expliquée (IA-PRD-01, XAI, ADM-07, UI-09)
 
 ### Fait
@@ -42,6 +72,7 @@
 - **Parcours réels** (19:44 à 19:58) : 10 rouges sur 124 ; cause principale corrigée (ci-dessus, 404 dans la console) ; ai-service reconstruit ; rejeu des 8 fichiers concernés (académie, marchés, temps réel, trading, données de marché, écrans, paramètres de simulation, prédiction) : **30 verts** ; puis suite web complète (921), format, lint et types verts.
 - **Commit** (20:12) : `5d62e80` (tranche 7a, 119 fichiers) et `735ddb0` (`.mcp.json`), poussés sur `main` ; CI lancée (exécution 41701423076). Ce point de reprise sera commité avec la tranche suivante.
 - **CI de `5d62e80`** : job « Plateforme réelle » rouge deux fois ; le journal du premier essai manquait chez GitHub, la relance a donné la cause : « No space left on device ». L'image d'ai-service pèse 2,4 Go (PyTorch pour processeur seul : 0,7 Go) ; avec les autres images, le disque de la machine (≈ 14 Go libres) était plein. Correction : étape « Place disque pour les images » qui retire les outils préinstallés inutiles au job (Android, .NET, Haskell, CodeQL).
+- **Close** (03/11/2026, après le rechargement) : CI de `143231d` verte (exécution 41714091920).
 - **Après le rechargement de la fenêtre** : vérifier la CI de `5d62e80` (`GH_TOKEN="$(gh auth token --user daliabidi03)" gh run view 41701423076`) ; si un job est rouge, corriger à la cause et ne rejouer que lui ; sinon, tranche 7b.
 - **Reprendre exactement ici** (étapes d'origine) : 1) et 2) faits (chaîne complète passée, échecs corrigés à leur cause et rejoués) ; 3) `MARKET_SESSION_HOURS=ignored task up`, puis la chaîne complète `task test:e2e:stack` ; 4) commit de la tranche (`feat(ia): prédiction de tendance expliquée, modèles IA, mes prédictions [IA-PRD-01] [XAI-INT-01] [XAI-VIS-05] [ADM-07] [UI-09] [NFR-09]`), push avec le jeton de `daliabidi03`, CI verte ; 5) tranche 7b.
 - **Serveurs MCP du projet** (`.mcp.json` : playwright, chrome-devtools, context7) : demandés le 03/11/2026, pas encore ajoutés ; l'ajout par `claude mcp add --scope project` a été refusé par le contrôle des permissions (paquets `npx …@latest` exécutés sur le poste) et attend ton accord.

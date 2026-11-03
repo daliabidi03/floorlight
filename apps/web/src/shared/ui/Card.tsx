@@ -35,20 +35,22 @@ export function Card({
       className={classNames("rounded-card p-6", surface, className)}
     >
       {(title !== undefined || actions !== undefined) && (
-        // Actions à droite du titre, même sous une longue description ; sous lui sur un petit écran
-        <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-          <div className="min-w-0 sm:flex-1">
-            {title !== undefined && (
-              <Heading id={titleId} className="text-lg text-text hyphens-auto">
-                {title}
-              </Heading>
-            )}
-            {description !== undefined && (
-              <p className="mt-1 text-sm text-text-muted">{description}</p>
-            )}
-          </div>
+        // Actions sur la ligne du titre ; la description garde toute la largeur dessous (passe de
+        // design 3) : un badge ne la resserre plus en colonne étroite. Sur un petit écran, tout
+        // s'empile
+        <header className="mb-4 grid grid-cols-1 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4">
+          {title !== undefined && (
+            <Heading id={titleId} className="text-lg text-text hyphens-auto">
+              {title}
+            </Heading>
+          )}
           {actions !== undefined && (
-            <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+            <div className="order-last flex flex-wrap items-center gap-2 pt-2 sm:order-none sm:col-start-2 sm:row-start-1 sm:justify-end sm:pt-0">
+              {actions}
+            </div>
+          )}
+          {description !== undefined && (
+            <p className="text-sm text-text-muted sm:col-span-2">{description}</p>
           )}
         </header>
       )}

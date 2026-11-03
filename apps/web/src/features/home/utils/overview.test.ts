@@ -3,10 +3,12 @@ import { describe, expect, it } from "vitest";
 import { fakeMovers, fakeOverviewItem, fakeVisitorSummary } from "@/test/fake-home";
 
 import {
+  dataKindsOf,
   formatOverviewValue,
   moversTakeaway,
   rankingMeasure,
   rateChangeText,
+  sharedDataKinds,
   summaryTakeaway,
   unitOf,
 } from "./overview";
@@ -23,6 +25,28 @@ describe("résumé des marchés : textes calculés sur les données (ADR-022)", 
       "4,50 %",
     );
     expect(formatOverviewValue(fakeOverviewItem({ lastValue: null }))).toBe("—");
+  });
+
+  it("une même colonne garde deux décimales, sans perdre la précision d'un cours sous 10", () => {
+    // 9,7800 TND et 10,53 TND côte à côte : les zéros de fin ne sont plus écrits
+    expect(formatOverviewValue(fakeOverviewItem({ lastValue: 9.78 }))).toBe("9,78");
+    expect(formatOverviewValue(fakeOverviewItem({ lastValue: 10.53 }))).toBe("10,53");
+    expect(formatOverviewValue(fakeOverviewItem({ lastValue: 9.7825 }))).toBe("9,7825");
+    expect(formatOverviewValue(fakeOverviewItem({ lastValue: 9.5 }))).toBe("9,50");
+  });
+
+  it("une liste dont tous les chiffres ont la même nature la dit une fois", () => {
+    const simulated = fakeOverviewItem({ hasSyntheticHistory: true });
+    const computed = fakeOverviewItem({ provider: "OFFICIAL_CURVE", hasSyntheticHistory: false });
+
+    expect(dataKindsOf(simulated)).toEqual(["simulated", "synthetic"]);
+    expect(dataKindsOf(computed)).toEqual(["computed"]);
+    expect(sharedDataKinds([simulated, { ...simulated, symbol: "AB" }])).toEqual([
+      "simulated",
+      "synthetic",
+    ]);
+    expect(sharedDataKinds([simulated, computed])).toBeNull();
+    expect(sharedDataKinds([])).toBeNull();
   });
 
   it("l'unité est la devise, et rien pour un taux", () => {

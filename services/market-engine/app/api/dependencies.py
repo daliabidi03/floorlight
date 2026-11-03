@@ -46,6 +46,7 @@ from app.services.pairs_backtest_service import PairsBacktestService
 from app.services.performance_service import PerformanceService
 from app.services.period_statistics_repository import PeriodStatisticsRepository
 from app.services.platform_pulse import PlatformPulseReader
+from app.services.public_catalogue_service import PublicCatalogueService
 from app.services.public_demo_service import PublicDemoService
 from app.services.real_history_service import RealHistoryService
 from app.services.reference_repository import ReferenceRepository
@@ -185,6 +186,14 @@ def get_economic_calendar_service(
 
 def get_latest_quotes(redis: Annotated[Redis, Depends(get_redis)]) -> RedisLatestQuotes:
     return RedisLatestQuotes(redis)
+
+
+def get_public_catalogue_service(
+    catalogue: Annotated[CatalogueService, Depends(get_catalogue_service)],
+    quotes: Annotated[RedisLatestQuotes, Depends(get_latest_quotes)],
+    candles: Annotated[CandleService, Depends(get_candle_service)],
+) -> PublicCatalogueService:
+    return PublicCatalogueService(catalogue, quotes, candles)
 
 
 def get_fundamentals_service(
@@ -341,6 +350,7 @@ AppSettings = Annotated[Settings, Depends(get_app_settings)]
 Database = Annotated[DatabaseProbe, Depends(get_database_probe)]
 Clock = Annotated[Callable[[], datetime], Depends(get_clock)]
 Catalogue = Annotated[CatalogueService, Depends(get_catalogue_service)]
+PublicCatalogue = Annotated[PublicCatalogueService, Depends(get_public_catalogue_service)]
 MarketStatus = Annotated[MarketStatusService, Depends(get_market_status_service)]
 Candles = Annotated[CandleService, Depends(get_candle_service)]
 EngineSettingsManager = Annotated[EngineSettingsService, Depends(get_engine_settings_service)]

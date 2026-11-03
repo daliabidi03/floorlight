@@ -6,33 +6,39 @@ import { classNames } from "@/shared/lib/class-names";
 import { ChangeValue } from "@/shared/ui/ChangeValue";
 import { Monogram } from "@/shared/ui/Monogram";
 
-import { formatOverviewValue, unitOf } from "../utils/overview";
-import { RestrictedValue } from "./RestrictedValue";
+import { ReservedSummary } from "./ReservedSummary";
+
+import { formatOverviewValue, rateChangeText, unitOf } from "../utils/overview";
 
 /**
- * Les indices majeurs, à droite du grand graphique : choisir une ligne la montre en grand. Une
- * ligne réservée aux inscrits n'est pas choisissable et le dit.
+ * La liste à droite du grand graphique : choisir une ligne la montre en grand. Les indices majeurs
+ * pour un utilisateur connecté ; pour un visiteur, tout ce qu'il peut voir (indices et taux), et
+ * les cours réservés aux inscrits résumés en une ligne, avec la raison (passe de design 3).
  */
 export function IndexList({
+  title,
   items,
+  reservedCount,
   selected,
   onSelect,
 }: {
+  title: string;
   items: OverviewItemResponse[];
+  reservedCount: number;
   selected: string | null;
   onSelect: (symbol: string) => void;
 }) {
   return (
     <section
       aria-labelledby="major-indices-title"
-      className="flex min-w-0 flex-col rounded-card border border-border bg-surface-1 p-5"
+      className="flex min-w-0 flex-col rounded-card border border-border bg-surface-1 p-5 lg:self-start"
     >
       <h3 id="major-indices-title" className="text-lg">
-        Indices majeurs
+        {title}
       </h3>
       <ul className="mt-1 flex flex-col divide-y divide-border">
         {items.map((item) => {
-          const isChoosable = !item.isRestricted && item.lastValue !== null;
+          const isChoosable = item.lastValue !== null;
           const isSelected = item.symbol === selected;
           return (
             <li key={item.symbol}>
@@ -52,28 +58,34 @@ export function IndexList({
               >
                 <Monogram symbol={item.symbol} size="sm" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium">{item.name}</span>
+                  <span className="line-clamp-2 block text-sm font-medium">{item.name}</span>
                   <span className="font-numeric text-xs text-text-muted">{item.symbol}</span>
                 </span>
-                {item.isRestricted ? (
-                  <RestrictedValue item={item} isCompact />
-                ) : (
-                  <span className="flex flex-col items-end gap-0.5">
-                    <span className="font-numeric text-sm tabular-nums">
-                      {formatOverviewValue(item)}
-                      <span className="ml-1 text-[11px] text-text-muted">{unitOf(item)}</span>
-                    </span>
-                    <ChangeValue ratio={item.changeRatio} className="text-xs" />
+                <span className="flex flex-col items-end gap-0.5">
+                  <span className="font-numeric text-sm tabular-nums">
+                    {formatOverviewValue(item)}
+                    <span className="ml-1 text-xs text-text-muted">{unitOf(item)}</span>
                   </span>
-                )}
+                  <ChangeValue
+                    ratio={item.changeRatio}
+                    text={rateChangeText(item)}
+                    direction={item.change ?? 0}
+                    className="text-xs"
+                  />
+                </span>
               </button>
             </li>
           );
         })}
       </ul>
+      {reservedCount > 0 && (
+        <div className="mt-3 border-t border-border pt-3">
+          <ReservedSummary count={reservedCount} noun="cours" />
+        </div>
+      )}
       <Link
         to="/markets?classe=INDEX"
-        className="mt-auto inline-flex min-h-10 items-center gap-1 pt-2 text-sm text-accent-text hover:underline"
+        className="mt-2 inline-flex min-h-10 items-center gap-1 text-sm text-accent-text hover:underline"
       >
         Voir tous les indices
         <ChevronRight aria-hidden="true" className="size-4" />

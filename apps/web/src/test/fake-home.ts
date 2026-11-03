@@ -4,7 +4,7 @@ import type {
   MarketSummaryResponse,
   MoversResponse,
   NewsResponse,
-  OfficialSourceResponse,
+  PublicSourceResponse,
   OverviewItemResponse,
   PlatformPulseResponse,
   PricePathResponse,
@@ -95,10 +95,16 @@ export function fakePulse(overrides: Partial<PlatformPulseResponse> = {}): Platf
   };
 }
 
-export const FAKE_OFFICIAL_SOURCES: OfficialSourceResponse[] = [
+/** Les sources de la page « Sources » (ADR-029 D4) : deux institutions, un fournisseur, un modèle. */
+export const FAKE_PUBLIC_SOURCES: PublicSourceResponse[] = [
   {
     code: "ECB_YIELD_CURVE",
     name: "Banque centrale européenne, courbe AAA de la zone euro",
+    kind: "DATASET",
+    isOfficial: true,
+    provides: "La courbe des taux zéro AAA de la zone euro, de 3 mois à 30 ans.",
+    cadence:
+      "Chaque jour ouvré à 12:00 (heure d'Europe centrale), pour la veille ; relevée toutes les heures.",
     url: "https://www.ecb.europa.eu/stats/financial_markets_and_interest_rates/euro_area_yield_curves/html/index.en.html",
     licence: "Réutilisation libre avec mention de la source (politique de la BCE)",
     retrievedAt: "2026-10-29T12:00:00Z",
@@ -106,11 +112,40 @@ export const FAKE_OFFICIAL_SOURCES: OfficialSourceResponse[] = [
   {
     code: "US_TREASURY",
     name: "U.S. Department of the Treasury, Daily Treasury Par Yield Curve Rates",
+    kind: "DATASET",
+    isOfficial: true,
+    provides: "La courbe des taux des emprunts d'État américains, de 1 mois à 30 ans.",
+    cadence: "Chaque jour ouvré, vers 18:00 (heure de New York) ; relevée toutes les heures.",
     url: "https://home.treasury.gov/",
     licence: "Domaine public (œuvre du gouvernement fédéral des États-Unis)",
     retrievedAt: "2026-10-29T12:00:00Z",
   },
+  {
+    code: "REAL_DELAYED",
+    name: "Yahoo Finance et Banque centrale de Tunisie (mode Réel différé)",
+    kind: "PROVIDER",
+    isOfficial: false,
+    provides: "Les cours en séance des actions, indices, devises et matières premières.",
+    cadence: "Interrogé par paliers pendant la séance ; retard publié par chaque place.",
+    url: null,
+    licence: "Yahoo : conditions d'utilisation restrictives ; BCT : usage personnel",
+    retrievedAt: null,
+  },
+  {
+    code: "SIMULATED",
+    name: "Moteur de marché Floorlight (mode Simulé)",
+    kind: "MODEL",
+    isOfficial: false,
+    provides: "Les prix produits par le moteur de marché.",
+    cadence: "Un nouveau prix à chaque battement du moteur, en séance.",
+    url: null,
+    licence: "Données produites par un modèle mathématique",
+    retrievedAt: null,
+  },
 ];
+
+/** Les institutions publiques parmi elles (pied de page d'avant, page « À propos »). */
+export const FAKE_OFFICIAL_SOURCES = FAKE_PUBLIC_SOURCES.filter((source) => source.isOfficial);
 
 /** Un instrument ou un taux du résumé des marchés (ADR-022), simulé par défaut. */
 export function fakeOverviewItem(
@@ -399,7 +434,7 @@ export function homeHandlers(
     "POST /api/v1/public/risk-preview": () => jsonResponse(200, fakeRiskPreview()),
     "POST /api/v1/market/public/demo/execution": () => jsonResponse(200, fakeDemoExecution()),
     "GET /api/v1/market/public/pulse": () => jsonResponse(200, fakePulse()),
-    "GET /api/v1/market/public/sources": () => jsonResponse(200, FAKE_OFFICIAL_SOURCES),
+    "GET /api/v1/market/public/sources": () => jsonResponse(200, FAKE_PUBLIC_SOURCES),
     "GET /api/v1/platform/info": () =>
       jsonResponse(200, { name: "Floorlight", version: "0.1.0", environment: "test" }),
     ...overrides,

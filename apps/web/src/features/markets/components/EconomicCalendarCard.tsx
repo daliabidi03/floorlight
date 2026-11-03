@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ChevronRight, ExternalLink } from "lucide-react";
 import { Link } from "react-router";
 
 import { toProblem } from "@/shared/lib/api/problem";
@@ -19,14 +19,21 @@ import { SourcesLine } from "./SourcesLine";
 const EVENTS_SHOWN = 12;
 /** Version courte de la page d'accueil : les toutes prochaines, la carte reste à la hauteur de sa
  * voisine (B2). */
-const EVENTS_SHOWN_COMPACT = 4;
+const EVENTS_SHOWN_COMPACT = 3;
 
 /**
  * Calendrier économique officiel (UI-06, étape 3d) : publications et décisions de banques
  * centrales à venir, chacune avec son compte à rebours, sa source et son lien. Une heure n'est
  * affichée que si la source la publie ; les calendriers non lisibles par programme sont cités.
  */
-export function EconomicCalendarCard({ isCompact = false }: { isCompact?: boolean }) {
+export function EconomicCalendarCard({
+  isCompact = false,
+  headingLevel = 2,
+}: {
+  isCompact?: boolean;
+  /** 3 quand la carte est rangée sous un titre de section (page d'accueil). */
+  headingLevel?: 2 | 3;
+}) {
   const calendar = useEconomicCalendar();
   const timezone = usePreferencesStore((state) => state.timezone);
   const events = calendar.events.slice(0, isCompact ? EVENTS_SHOWN_COMPACT : EVENTS_SHOWN);
@@ -34,7 +41,12 @@ export function EconomicCalendarCard({ isCompact = false }: { isCompact?: boolea
   return (
     <Card
       title="Calendrier économique"
-      description="Prochaines publications officielles et décisions des banques centrales, dans votre fuseau horaire. Le compte à rebours suit l'heure publiée par chaque source."
+      headingLevel={headingLevel}
+      description={
+        isCompact
+          ? "Les prochaines publications officielles, dans votre fuseau horaire."
+          : "Prochaines publications officielles et décisions des banques centrales, dans votre fuseau horaire. Le compte à rebours suit l'heure publiée par chaque source."
+      }
       actions={<DataBadge kind="official" />}
     >
       {calendar.isLoading && calendar.error === null && (
@@ -78,7 +90,7 @@ export function EconomicCalendarCard({ isCompact = false }: { isCompact?: boolea
           className="inline-flex w-fit items-center gap-1 text-sm font-medium text-accent-text underline-offset-4 hover:underline"
         >
           Tout le calendrier
-          <ArrowRight size={14} aria-hidden="true" />
+          <ChevronRight aria-hidden="true" className="size-4" />
         </Link>
       )}
       {!isCompact && calendar.otherCalendars.length > 0 && (

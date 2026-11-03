@@ -84,14 +84,17 @@ test.describe("page Découvrir, le récit de la salle de marché", () => {
     await expect(risk.getByText(/Feu (vert|orange|rouge) · score \d+ sur 100/)).toBeVisible();
     const engine = page.getByRole("region", { name: "Sous le capot" });
     await expect(engine.getByRole("list", { name: "État des services" })).toBeVisible();
-    // Le pied de page lit ses sources à son approche. Les chapitres font grandir la page pendant
-    // le défilement doux, qui peut finir avant le bas réel sur une machine chargée : on y retourne
-    // jusqu'à ce que le défilement soit posé
-    const sources = page.getByRole("region", { name: "Sources officielles citées" });
+    // Le pied de page renvoie aux sources, qui ont leur page (ADR-029 D4). Les chapitres font
+    // grandir la page pendant le défilement doux, qui peut finir avant le bas réel sur une machine
+    // chargée : on y retourne jusqu'à ce que le défilement soit posé
+    const dataOrigin = page.getByRole("contentinfo").getByRole("link", {
+      name: "D'où viennent les données",
+    });
     await expect(async () => {
-      await sources.scrollIntoViewIfNeeded();
-      await expect(sources.getByRole("link").first()).toBeVisible({ timeout: 1_000 });
+      await dataOrigin.scrollIntoViewIfNeeded();
+      await expect(dataOrigin).toBeVisible({ timeout: 1_000 });
     }).toPass({ timeout: 15_000 });
+    await expect(dataOrigin).toHaveAttribute("href", "/sources");
     expect(problems).toEqual([]);
   });
 

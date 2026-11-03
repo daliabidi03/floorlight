@@ -13,6 +13,7 @@ from fastapi import APIRouter, Depends, Path, Query
 
 from app.api.dependencies import Catalogue, DataSources, MarketOverview, StrategyShowcases
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
+from app.api.public_cache import PRICES_MAX_AGE_SECONDS, REFERENCE_MAX_AGE_SECONDS, cached_publicly
 from app.core.config import API_PREFIX
 from app.domain.instrument import SYMBOL_PATTERN, AssetClass
 from app.domain.market_overview import OverviewPeriod
@@ -102,6 +103,7 @@ def get_series(
     summary="Résumé des marchés d'un visiteur : chiffres des sources affichables publiquement",
     response_model=MarketSummaryResponse,
     responses=VALIDATION_RESPONSES,
+    dependencies=[cached_publicly(PRICES_MAX_AGE_SECONDS)],
 )
 def get_public_summary(
     overview: MarketOverview, period: PeriodQuery = OverviewPeriod.ONE_DAY
@@ -115,6 +117,7 @@ def get_public_summary(
     summary="Classements d'un visiteur : instruments simulés et obligations officielles",
     response_model=MoversResponse,
     responses=VALIDATION_RESPONSES,
+    dependencies=[cached_publicly(PRICES_MAX_AGE_SECONDS)],
 )
 def list_public_movers(
     overview: MarketOverview,
@@ -134,6 +137,7 @@ def list_public_movers(
     summary="Courbe d'un instrument affichable publiquement, ou d'un taux à 10 ans",
     response_model=OverviewItemResponse,
     responses={**NOT_FOUND_RESPONSES, **VALIDATION_RESPONSES},
+    dependencies=[cached_publicly(PRICES_MAX_AGE_SECONDS)],
 )
 def get_public_series(
     overview: MarketOverview, symbol: SymbolPath, period: PeriodQuery = OverviewPeriod.ONE_DAY
@@ -160,6 +164,7 @@ def get_strategy_showcase(
     summary="Les stratégies de la bibliothèque testées sur cinq ans d'une obligation officielle",
     response_model=StrategyShowcaseResponse,
     responses=NOT_FOUND_RESPONSES,
+    dependencies=[cached_publicly(REFERENCE_MAX_AGE_SECONDS)],
 )
 def get_public_strategy_showcase(
     showcases: StrategyShowcases, catalogue: Catalogue, sources: DataSources

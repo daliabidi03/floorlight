@@ -21,11 +21,15 @@ function toNumber(value: Numeric): number {
 const NO_NEGATIVE_ZERO = "negative";
 
 /** 1234.5 → « 1 234,50 » */
-export function formatNumber(value: Numeric, fractionDigits = 2): string {
+export function formatNumber(
+  value: Numeric,
+  fractionDigits = 2,
+  maximumFractionDigits = fractionDigits,
+): string {
   return new Intl.NumberFormat(LOCALE, {
     signDisplay: NO_NEGATIVE_ZERO,
     minimumFractionDigits: fractionDigits,
-    maximumFractionDigits: fractionDigits,
+    maximumFractionDigits,
   }).format(toNumber(value));
 }
 

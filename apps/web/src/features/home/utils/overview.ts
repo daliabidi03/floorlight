@@ -1,4 +1,5 @@
 import { formatNumber, formatPercent, formatPlainNumber } from "@/shared/i18n/format";
+import type { DataKind } from "@/shared/ui/DataBadge";
 import type {
   MarketSummaryResponse,
   MoversResponse,
@@ -34,10 +35,10 @@ export function periodPhrase(period: OverviewPeriod): string {
   return PERIOD_PHRASES[period];
 }
 
-/** Chiffres utiles d'un cours : 4 décimales sous 10 (devises), 2 au-delà. */
-function priceDigits(value: number): number {
-  return Math.abs(value) < 10 ? 4 : 2;
-}
+/** Deux décimales toujours ; sous 10 (devises, actions de Tunis), jusqu'à 4 quand elles comptent. */
+const PRICE_DIGITS = 2;
+const SMALL_PRICE_DIGITS = 4;
+const SMALL_PRICE = 10;
 
 /** La dernière valeur, sans son unité : « 5 102,35 », « 1,0842 », « 4,52 % » pour un taux. */
 export function formatOverviewValue(item: OverviewItemResponse): string {
@@ -47,7 +48,11 @@ export function formatOverviewValue(item: OverviewItemResponse): string {
   if (item.kind === "RATE") {
     return `${formatNumber(item.lastValue, 2)} %`;
   }
-  return formatNumber(item.lastValue, priceDigits(item.lastValue));
+  // Les zéros de fin sont retirés (9,7800 → 9,78) : une colonne garde le même nombre de décimales
+  // sans perdre de précision (1,0842 reste 1,0842) — critique de design, passe 3
+  return Math.abs(item.lastValue) < SMALL_PRICE
+    ? formatNumber(item.lastValue, PRICE_DIGITS, SMALL_PRICE_DIGITS)
+    : formatNumber(item.lastValue, PRICE_DIGITS);
 }
 
 /** L'unité écrite après la valeur : la devise ; rien pour un taux (déjà en %). */
@@ -159,4 +164,30 @@ export function pointLabelOf(period: OverviewPeriod): (at: string) => string {
       timeZone: "UTC",
     }).format(date);
   };
+}
+
+/**
+ * Ce que vaut un chiffre du résumé (règle d'or 6) : simulé, calculé sur une courbe officielle, réel
+ * différé d'un fournisseur, ou taux officiel ; « Synthétique » en plus si son historique l'est.
+ */
+export function dataKindsOf(item: OverviewItemResponse): DataKind[] {
+  const kind: DataKind =
+    item.kind === "RATE"
+      ? "official"
+      : item.provider === null
+        ? "simulated"
+        : item.provider === "OFFICIAL_CURVE"
+          ? "computed"
+          : "real-delayed";
+  return item.hasSyntheticHistory ? [kind, "synthetic"] : [kind];
+}
+
+/**
+ * La nature commune de tous les chiffres d'une liste, ou `null` s'ils diffèrent : un seul badge
+ * écrit pour toute la liste plutôt qu'une icône par ligne (critique de design, passe 3).
+ */
+export function sharedDataKinds(items: OverviewItemResponse[]): DataKind[] | null {
+  const keys = new Set(items.map((item) => dataKindsOf(item).join("+")));
+  const [first] = items;
+  return keys.size === 1 && first !== undefined ? dataKindsOf(first) : null;
 }

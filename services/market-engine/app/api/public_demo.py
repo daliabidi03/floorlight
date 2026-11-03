@@ -6,17 +6,18 @@ from typing import Annotated
 from fastapi import APIRouter, Query
 
 from app.api.dependencies import DataSources, PlatformPulse, PublicDemo
+from app.api.public_cache import PRICES_MAX_AGE_SECONDS, REFERENCE_MAX_AGE_SECONDS, cached_publicly
 from app.core.config import API_PREFIX
 from app.schemas.public_demo import (
     MAX_STEPS,
     DemoExecutionResponse,
     DemoOrderRequest,
-    OfficialSourceResponse,
     PlatformPulseResponse,
     PricePathResponse,
+    PublicSourceResponse,
     to_execution_response,
-    to_official_source_response,
     to_price_path_response,
+    to_public_source_response,
     to_pulse_response,
 )
 
@@ -30,6 +31,7 @@ router = APIRouter(prefix=f"{API_PREFIX}/public", tags=["Public"])
     operation_id="getDemoPricePath",
     summary="Trajectoire GBM en base 100, avec la dérive et la volatilité d'un modèle du moteur",
     response_model=PricePathResponse,
+    dependencies=[cached_publicly(PRICES_MAX_AGE_SECONDS)],
 )
 def get_demo_price_path(
     demo: PublicDemo,
@@ -54,6 +56,7 @@ def execute_demo_order(demo: PublicDemo, order: DemoOrderRequest) -> DemoExecuti
     operation_id="getPlatformPulse",
     summary="Pouls de la plateforme : cotations par seconde, délais, services en ligne",
     response_model=PlatformPulseResponse,
+    dependencies=[cached_publicly(PRICES_MAX_AGE_SECONDS)],
 )
 def get_platform_pulse(pulse: PlatformPulse) -> PlatformPulseResponse:
     return to_pulse_response(pulse.read())
@@ -61,9 +64,11 @@ def get_platform_pulse(pulse: PlatformPulse) -> PlatformPulseResponse:
 
 @router.get(
     "/sources",
-    operation_id="listOfficialSources",
-    summary="Institutions publiques dont Floorlight cite les données, avec leur licence",
-    response_model=list[OfficialSourceResponse],
+    operation_id="listPublicSources",
+    summary="Toutes les sources de Floorlight : ce que chacune fournit, sa fréquence et son "
+    "retard, sa licence (page « Sources et méthodologie »)",
+    response_model=list[PublicSourceResponse],
+    dependencies=[cached_publicly(REFERENCE_MAX_AGE_SECONDS)],
 )
-def list_official_sources(sources: DataSources) -> list[OfficialSourceResponse]:
-    return [to_official_source_response(source) for source in sources.find_official()]
+def list_public_sources(sources: DataSources) -> list[PublicSourceResponse]:
+    return [to_public_source_response(source) for source in sources.find_every()]

@@ -1,93 +1,79 @@
-import { ArrowRight } from "lucide-react";
 import { lazy, Suspense } from "react";
 
 import { useSession } from "@/features/auth/hooks/useSession";
+import { methodHref, methodSourceName } from "@/features/sources/utils/methods";
 import { formatPlainNumber } from "@/shared/i18n/format";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { MaskReveal } from "@/shared/ui/motion/MaskReveal";
+import { SourceLink } from "@/shared/ui/SourceLink";
 
 import { usePublicFigures } from "../hooks/usePublicFacts";
+import { LiveRoomStatus } from "./LiveRoomStatus";
 
-// La planète (d3-geo et les contours du monde) arrive après le texte : un fond, hors du flux de la
-// page, qui ne retarde pas le premier affichage (refonte 2, étape 2f)
+// La planète (d3-geo et les contours du monde) arrive après le texte : elle ne retarde pas le
+// premier affichage (refonte 2, étape 2f) ; sa place est réservée, rien ne bouge à son arrivée
 const PlanetBackdrop = lazy(async () => ({
   default: (await import("@/features/markets/components/PlanetBackdrop")).PlanetBackdrop,
 }));
 
+/** Largeurs mesurées de « 1 082 » (l'espace fine vaut une demi-chasse) et de « 30 » : rien ne bouge. */
+const INSTRUMENTS_CLASSES = "inline-block min-w-[4.5ch] font-numeric text-text";
+const PLACES_CLASSES = "inline-block min-w-[2ch] font-numeric text-text";
+
 /**
- * L'ouverture de la page d'accueil (refonte 2) : une phrase, les vrais chiffres de la plateforme
- * (comptés par le serveur), l'inscription gratuite, et la planète des marchés en fond vivant.
+ * L'ouverture de la page d'accueil (passe de design 3, docs/02 §12) : à gauche, le titre, une
+ * phrase et son origine, l'inscription ; à droite, la planète des marchés, nette, et l'état de la
+ * salle en direct. La planète est la seule audace de la page.
  */
 export function HomeHero() {
   const status = useSession();
   const { figures } = usePublicFigures();
-  const facts = [
-    { value: figures?.instruments, label: "instruments" },
-    { value: figures?.places, label: "places de cotation" },
-    { value: figures?.officialSources, label: "sources officielles" },
-  ];
+  const instruments = figures === null ? "—" : formatPlainNumber(figures.instruments);
+  const places = figures === null ? "—" : formatPlainNumber(figures.places);
   return (
-    <section
-      aria-labelledby="hero-title"
-      className="relative isolate overflow-hidden border-b border-border"
-    >
-      <div className="absolute inset-x-0 top-0 -z-10 flex justify-end opacity-70 [mask-image:linear-gradient(to_bottom,black_55%,transparent)] md:opacity-90">
-        <div className="w-full max-w-4xl translate-x-[12%] md:translate-x-[18%]">
-          <Suspense fallback={null}>
-            <PlanetBackdrop />
-          </Suspense>
-        </div>
-      </div>
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,var(--bg)_30%,color-mix(in_oklab,var(--bg)_40%,transparent)_75%)]" />
-      <div className="mx-auto max-w-6xl px-4 pt-16 pb-14 md:px-6 md:pt-24 md:pb-20">
-        <p className="font-numeric text-xs tracking-widest text-accent-text uppercase">
-          Simulateur pédagogique de salle de marché
-        </p>
-        <MaskReveal
-          as="h1"
-          id="hero-title"
-          text="La salle de marché, en direct."
-          isImmediate
-          className="mt-4 max-w-3xl font-display text-[clamp(2.75rem,7vw,5.5rem)] leading-[0.98] font-bold tracking-tight text-balance"
-        />
-        <p className="mt-5 max-w-2xl text-lg text-text-muted">
-          Négociez des actions, des obligations, des matières premières et des devises avec de
-          l'argent virtuel, aux cours réels quand une source publique les donne. Mesurez votre
-          risque, testez vos stratégies, apprenez pas à pas.
-        </p>
-        {/* Le chiffre au-dessus de son libellé : quand il arrive, sa largeur ne pousse rien */}
-        <dl className="mt-6 flex flex-wrap gap-x-10 gap-y-3">
-          {facts.map((fact) => (
-            <div key={fact.label} className="flex flex-col-reverse">
-              <dt className="text-sm text-text-muted">{fact.label}</dt>
-              {/* Large de cinq chiffres (« 1 082 ») avant comme après l'arrivée du nombre : les
-                  chiffres voisins ne bougent pas (NFR-01) */}
-              <dd className="min-w-[5ch] font-numeric text-2xl leading-tight tabular-nums">
-                {fact.value === undefined ? "—" : formatPlainNumber(fact.value)}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3">
-          {status === "authenticated" ? (
-            <ButtonLink to="/dashboard" icon={<ArrowRight aria-hidden="true" className="size-4" />}>
-              Ouvrir le simulateur
+    <section aria-labelledby="hero-title" className="border-b border-border">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 md:px-6 lg:grid-cols-12 lg:gap-8 lg:py-16">
+        <div className="flex flex-col gap-6 lg:col-span-6">
+          <MaskReveal
+            as="h1"
+            id="hero-title"
+            text="La salle de marché, en direct."
+            isImmediate
+            className="font-display text-[clamp(2.75rem,6vw,4.75rem)] leading-[0.98] font-bold tracking-tight text-balance"
+          />
+          <p className="max-w-xl text-lg text-text-muted">
+            Négociez avec de l'argent virtuel sur{" "}
+            <span className={INSTRUMENTS_CLASSES}>{instruments}</span> actions, obligations,
+            matières premières et devises de <span className={PLACES_CLASSES}>{places}</span>{" "}
+            places, et voyez ce que chaque ordre coûte et risque.{" "}
+            <SourceLink href={methodHref("catalogue")} sourceName={methodSourceName("catalogue")} />
+          </p>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+            {status === "authenticated" ? (
+              <ButtonLink to="/dashboard">Ouvrir le simulateur</ButtonLink>
+            ) : (
+              <ButtonLink to="/register">Commencer gratuitement</ButtonLink>
+            )}
+            <ButtonLink to="/markets" variant="ghost">
+              Voir les marchés
             </ButtonLink>
-          ) : (
-            <div className="flex flex-col gap-1">
-              <ButtonLink
-                to="/register"
-                icon={<ArrowRight aria-hidden="true" className="size-4" />}
-              >
-                Commencer gratuitement
-              </ButtonLink>
-              <span className="text-xs text-text-muted">0 €, sans carte bancaire</span>
-            </div>
+          </div>
+          {status !== "authenticated" && (
+            <p className="-mt-3 text-xs text-text-muted">0 €, sans carte bancaire</p>
           )}
-          <ButtonLink to="/discover" variant="ghost">
-            Découvrir comment ça marche
-          </ButtonLink>
         </div>
+        {/* Sur tablette, la planète passe sous le texte : sa largeur est bornée pour ne pas
+            repousser les données d'un écran entier */}
+        <figure className="flex w-full max-w-xl flex-col gap-3 lg:col-span-6 lg:max-w-none">
+          <div className="aspect-[2/1] w-full">
+            <Suspense fallback={null}>
+              <PlanetBackdrop />
+            </Suspense>
+          </div>
+          <figcaption>
+            <LiveRoomStatus />
+          </figcaption>
+        </figure>
       </div>
     </section>
   );

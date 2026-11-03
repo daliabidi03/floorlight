@@ -30,7 +30,7 @@ export function MarketsByClassSection() {
         id="marches-par-classe"
         title="Marchés"
         to="/markets"
-        description="Les plus fortes hausses et baisses, les plus actifs et les plus volatils de chaque marché."
+        description="Les plus fortes hausses et baisses de chaque marché, sur la période choisie."
       />
       <PillTabs
         label="Marché affiché"

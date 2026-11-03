@@ -35,7 +35,7 @@
 
   /* « La planète des marchés » (EXT-11) : océans, terres, et la nuit, une ombre sur les deux */
   --planet-ocean: #0e131b;
-  --planet-land: #263042;
+  --planet-land: #2f3b51;
   --planet-night: color-mix(in oklab, #000 50%, transparent);
 
   /* Grille de terminal (docs/02 §8) : un quadrillage à peine visible, en fond des en-têtes */
@@ -99,8 +99,8 @@
   --info-text: #2b67c3;
 
   --planet-ocean: #fbfaf7;
-  --planet-land: #e6dfd1;
-  --planet-night: color-mix(in oklab, var(--text) 12%, transparent);
+  --planet-land: #d9cfba;
+  --planet-night: color-mix(in oklab, var(--text) 7%, transparent);
 
   --grid-line: color-mix(in oklab, var(--border) 70%, transparent);
 
