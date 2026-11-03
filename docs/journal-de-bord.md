@@ -5,6 +5,21 @@
 
 ---
 
+## 03/11/2026 — `e2e/dashboard.spec.ts` stabilisé à la cause (problème ouvert depuis 2f)
+
+### Causes trouvées
+
+- **Rechargement avant l'enregistrement** : le parcours rechargeait la page dès que l'écran montrait la nouvelle disposition, alors que l'écran change tout de suite et que le serveur enregistre ensuite, un geste après l'autre. Sous charge, le rechargement pouvait relire l'ancienne disposition.
+- **Glisser sur une cible qui bouge** : le glisser visait un point de la planète calculé une fois, pendant que la carte et les marchés en direct arrivaient encore et changeaient la hauteur des widgets ; le lâcher tombait parfois à côté.
+
+### Fait
+
+- Parcours principal au clavier seulement (« Retirer », « Monter » ×2), comme un utilisateur sans souris ; il attend la réponse du serveur qui enregistre exactement la disposition voulue (`layoutSaved`, PUT ou DELETE) avant de recharger.
+- Glisser-déposer dans un parcours à part : il attend la carte dessinée et deux widgets immobiles (`stableBox`), glisse la poignée pas à pas jusqu'au milieu de la planète, puis attend l'enregistrement et vérifie après rechargement. Rien n'est affaibli : mêmes vérifications, une de plus (l'enregistrement par le serveur).
+- Mesure : tout le fichier 4 fois (20 sur 20), les deux parcours de personnalisation 6 fois (12 sur 12) avec deux navigateurs, comme la suite. À quatre navigateurs (au-delà de la limite de `playwright.config.ts`), les échecs sont des chargements de plus de 5 s, pas des glisser manqués : la raison même de cette limite.
+
+---
+
 ## 03/11/2026 — Vérification du travail d'avant la Phase 6 (rapport, B2, B3)
 
 ### Fait

@@ -1,4 +1,4 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, type Response, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
 import { marketOrder } from "./orders";
@@ -31,6 +31,25 @@ const TRADER_DEFAULT = [
   TRANSACTIONS,
 ];
 
+/** Codes des widgets de la disposition par défaut d'un trader, dans l'ordre de TRADER_DEFAULT. */
+const TRADER_DEFAULT_CODES = [
+  "MARKETS_PLANET",
+  "NEWS",
+  "PERFORMANCE",
+  "ALLOCATION",
+  "RISK_SUMMARY",
+  "POSITIONS",
+  "RISK_ALERTS",
+  "POSITION_NEWS",
+  "RECENT_TRANSACTIONS",
+];
+/** Deux boîtes égales à cet écart près (en pixels) : le widget ne bouge plus. */
+const LAYOUT_TOLERANCE_PX = 1;
+/** Intervalle entre deux mesures de la position d'un widget. */
+const LAYOUT_CHECK_INTERVAL_MS = 250;
+/** Pas de souris pendant le glisser : le navigateur reçoit des « dragover » successifs. */
+const DRAG_STEPS = 12;
+
 async function expectNoAccessibilityViolation(page: Page) {
   const results = await analyzeAccessibility(page);
   expect(results.violations).toEqual([]);
@@ -44,6 +63,53 @@ async function widgetTitles(page: Page): Promise<string[]> {
     .evaluateAll((items) =>
       items.map((item) => item.querySelector("h2")?.textContent.trim() ?? ""),
     );
+}
+
+/** Enregistrer une disposition (PUT) ou revenir à celle du rôle (DELETE). */
+const SAVING_METHODS = ["PUT", "DELETE"];
+
+/**
+ * La réponse du serveur qui enregistre exactement cette disposition. À créer avant le geste : on
+ * recharge ensuite la page sans risquer d'interrompre un enregistrement encore en route.
+ */
+function layoutSaved(page: Page, codes: string[]): Promise<Response> {
+  return page.waitForResponse(async (response) => {
+    if (
+      !response.url().endsWith("/api/v1/me/dashboard") ||
+      !SAVING_METHODS.includes(response.request().method()) ||
+      !response.ok()
+    ) {
+      return false;
+    }
+    const saved = (await response.json()) as { widgets: { code: string }[] };
+    return saved.widgets.map((widget) => widget.code).join() === codes.join();
+  });
+}
+
+/** La boîte d'un widget une fois qu'il ne bouge plus (ses données et sa carte sont arrivées). */
+async function stableBox(
+  frame: Locator,
+): Promise<{ x: number; y: number; width: number; height: number }> {
+  let previous = await frame.boundingBox();
+  await expect
+    .poll(
+      async () => {
+        const current = await frame.boundingBox();
+        const isStill =
+          previous !== null &&
+          current !== null &&
+          Math.abs(current.y - previous.y) <= LAYOUT_TOLERANCE_PX &&
+          Math.abs(current.height - previous.height) <= LAYOUT_TOLERANCE_PX;
+        previous = current;
+        return isStill;
+      },
+      { intervals: [LAYOUT_CHECK_INTERVAL_MS] },
+    )
+    .toBe(true);
+  if (previous === null) {
+    throw new Error("Widget absent de l'écran");
+  }
+  return previous;
 }
 
 async function openPortfolio(page: Page, name: string) {
@@ -79,43 +145,34 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
       .click();
     await expect.poll(() => widgetTitles(page)).toEqual(TRADER_DEFAULT);
 
-    // Au clavier : retirer les actualités des positions, monter les alertes
+    // Au clavier : retirer les actualités des positions, monter les alertes, puis les marchés en
+    // direct au-dessus de la planète. Chaque geste est enregistré ; on attend le dernier.
+    const customized = [
+      MARKETS,
+      PLANET,
+      PERFORMANCE,
+      ALLOCATION,
+      RISK,
+      ALERTS,
+      POSITIONS,
+      TRANSACTIONS,
+    ];
+    const saved = layoutSaved(page, [
+      "NEWS",
+      "MARKETS_PLANET",
+      "PERFORMANCE",
+      "ALLOCATION",
+      "RISK_SUMMARY",
+      "RISK_ALERTS",
+      "POSITIONS",
+      "RECENT_TRANSACTIONS",
+    ]);
     await page.getByRole("button", { name: "Personnaliser" }).click();
     await page.getByRole("button", { name: "Retirer « Actualités de mes positions »" }).click();
     await page.getByRole("button", { name: "Monter « Alertes de risque »" }).click();
-    const afterKeyboard = [
-      PLANET,
-      MARKETS,
-      PERFORMANCE,
-      ALLOCATION,
-      RISK,
-      ALERTS,
-      POSITIONS,
-      TRANSACTIONS,
-    ];
-    await expect.poll(() => widgetTitles(page)).toEqual(afterKeyboard);
-    // À la souris : glisser les marchés en direct sur la planète. Le glisser émulé par Playwright ne fait
-    // pas défiler la page pendant le geste : écran assez haut pour les deux.
-    await page.setViewportSize({ width: 1280, height: 2400 });
-    await page.evaluate(() => {
-      window.scrollTo(0, 0);
-    });
-    const frames = page.getByRole("list", { name: "Widgets du tableau de bord" }).locator("> li");
-    await frames
-      .nth(1)
-      .locator("[data-drag-handle]")
-      .dragTo(frames.nth(0), { targetPosition: { x: 40, y: 30 } });
-    const afterDrag = [
-      MARKETS,
-      PLANET,
-      PERFORMANCE,
-      ALLOCATION,
-      RISK,
-      ALERTS,
-      POSITIONS,
-      TRANSACTIONS,
-    ];
-    await expect.poll(() => widgetTitles(page)).toEqual(afterDrag);
+    await page.getByRole("button", { name: "Monter « Marchés en direct »" }).click();
+    await expect.poll(() => widgetTitles(page)).toEqual(customized);
+    await saved;
     await expectNoAccessibilityViolation(page);
     await page.screenshot({
       path: testInfo.outputPath("tableau-personnalise.png"),
@@ -124,11 +181,53 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
 
     // Gardé par le serveur : la même disposition après rechargement
     await page.reload();
-    await expect.poll(() => widgetTitles(page)).toEqual(afterDrag);
+    await expect.poll(() => widgetTitles(page)).toEqual(customized);
+    const restored = layoutSaved(page, TRADER_DEFAULT_CODES);
     await page.getByRole("button", { name: "Personnaliser" }).click();
     await page.getByRole("button", { name: "Revenir à la disposition par défaut" }).click();
     await expect.poll(() => widgetTitles(page)).toEqual(TRADER_DEFAULT);
+    await restored;
 
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("à la souris : un widget glissé-déposé prend la place d'un autre, gardé par le serveur", async ({
+    page,
+  }) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signInAsNewClient(page, "glisser");
+    // Le glisser émulé par Playwright ne fait pas défiler la page pendant le geste : écran assez
+    // haut pour les deux premiers widgets
+    await page.setViewportSize({ width: 1280, height: 2400 });
+    await page.goto("/dashboard");
+    await expect
+      .poll(async () => (await widgetTitles(page)).slice(0, 2))
+      .toEqual([PLANET, MARKETS]);
+    await page.getByRole("button", { name: "Personnaliser" }).click();
+
+    // État stable avant le geste : la carte de la planète est dessinée, et ni la planète ni les
+    // marchés en direct ne bougent plus (leurs données arrivent après le cadre)
+    await expect(page.getByRole("group", { name: "Villes de la carte" })).toBeVisible();
+    const frames = page.getByRole("list", { name: "Widgets du tableau de bord" }).locator("> li");
+    const target = await stableBox(frames.nth(0));
+    await stableBox(frames.nth(1));
+    const handle = await stableBox(frames.nth(1).locator("[data-drag-handle]"));
+
+    // Glisser la poignée des marchés en direct jusqu'au milieu de la planète, pas à pas
+    const dropped = layoutSaved(page, [
+      "NEWS",
+      ...TRADER_DEFAULT_CODES.filter((code) => code !== "NEWS"),
+    ]);
+    await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(target.x + target.width / 2, target.y + 40, { steps: DRAG_STEPS });
+    await page.mouse.up();
+    const swapped = [MARKETS, PLANET, ...TRADER_DEFAULT.slice(2)];
+    await expect.poll(() => widgetTitles(page)).toEqual(swapped);
+    await dropped;
+
+    await page.reload();
+    await expect.poll(() => widgetTitles(page)).toEqual(swapped);
     expect(consoleProblems).toEqual([]);
   });
 
