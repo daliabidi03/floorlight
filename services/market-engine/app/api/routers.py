@@ -43,6 +43,7 @@ from app.api import (
     public_demo,
     public_market,
     public_places,
+    scenarios,
 )
 from app.api.internal_access import INTERNAL_PREFIX, require_service_token
 from floorlight_auth import AUTHENTICATION_RESPONSES, get_authenticated_user
@@ -71,6 +72,7 @@ protected_router.include_router(economic_calendar.router)
 protected_router.include_router(backtests.router)
 protected_router.include_router(option_lab.router)
 protected_router.include_router(pairs_backtests.router)
+protected_router.include_router(scenarios.router)
 protected_router.include_router(jobs.router)
 protected_router.include_router(fundamentals.router)
 protected_router.include_router(news.router)

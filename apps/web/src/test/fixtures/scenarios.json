@@ -1,0 +1,725 @@
+{
+  "scenarios": [
+    {
+      "code": "krach",
+      "title": "Le krach",
+      "summary": "Des records, puis la chute la plus brutale depuis des décennies : votre portefeuille tiendra-t-il ?",
+      "context": "Les actions montent depuis cinq ans et touchent des records. Votre portefeuille est investi à 60 % en actions, 30 % en obligations et 10 % en or. Les séances deviennent agitées.",
+      "inspiration": "Inspiré du krach du 19 octobre 1987, quand les grands indices ont perdu plus de 20 % en une séance ; les chiffres de ce scénario sont fictifs.",
+      "capital": "100000",
+      "currency": "USD",
+      "sessionCount": 20,
+      "assets": [
+        { "code": "ACTIONS", "name": "Panier d'actions", "assetClass": "EQUITY" },
+        { "code": "OBLIGATIONS", "name": "Obligation d'État à 10 ans", "assetClass": "BOND" },
+        { "code": "OR", "name": "Or", "assetClass": "COMMODITY" },
+        { "code": "EURUSD", "name": "Euro contre dollar", "assetClass": "FOREX" }
+      ],
+      "allocation": { "OR": 0.1, "ACTIONS": 0.6, "OBLIGATIONS": 0.3 },
+      "objective": {
+        "kind": "MAX_DRAWDOWN",
+        "threshold": 0.1,
+        "text": "Ne jamais perdre plus de 10 % depuis le plus haut."
+      }
+    },
+    {
+      "code": "hausse-des-taux",
+      "title": "La hausse brutale des taux",
+      "summary": "L'inflation surprend, la banque centrale relève ses taux : actions et obligations baissent ensemble.",
+      "context": "L'inflation dépasse les prévisions depuis plusieurs mois. Votre portefeuille est investi à 40 % en actions, 50 % en obligations d'État et 10 % en or : un portefeuille réputé prudent.",
+      "inspiration": "Inspiré de 2022, quand les banques centrales ont relevé leurs taux plus vite que prévu et que les obligations ont connu l'une de leurs pires années ; les chiffres de ce scénario sont fictifs.",
+      "capital": "100000",
+      "currency": "USD",
+      "sessionCount": 24,
+      "assets": [
+        { "code": "ACTIONS", "name": "Panier d'actions", "assetClass": "EQUITY" },
+        { "code": "OBLIGATIONS", "name": "Obligation d'État à 10 ans", "assetClass": "BOND" },
+        { "code": "OR", "name": "Or", "assetClass": "COMMODITY" },
+        { "code": "EURUSD", "name": "Euro contre dollar", "assetClass": "FOREX" }
+      ],
+      "allocation": { "OR": 0.1, "ACTIONS": 0.4, "OBLIGATIONS": 0.5 },
+      "objective": {
+        "kind": "MIN_FINAL_RETURN",
+        "threshold": -0.05,
+        "text": "Finir avec une perte de 5 % au plus."
+      }
+    },
+    {
+      "code": "bulle",
+      "title": "La bulle",
+      "summary": "Les actions s'envolent sans raison nouvelle, puis la bulle éclate : saurez-vous prendre vos gains à temps ?",
+      "context": "Une nouvelle technologie enthousiasme les investisseurs ; les actions montent chaque semaine. Votre portefeuille est investi à 50 % en actions, 40 % en obligations et 10 % en or.",
+      "inspiration": "Inspiré de la bulle internet de 1999-2000, quand le Nasdaq a plus que doublé avant de perdre près de 80 % ; les chiffres de ce scénario sont fictifs.",
+      "capital": "100000",
+      "currency": "USD",
+      "sessionCount": 28,
+      "assets": [
+        { "code": "ACTIONS", "name": "Panier d'actions", "assetClass": "EQUITY" },
+        { "code": "OBLIGATIONS", "name": "Obligation d'État à 10 ans", "assetClass": "BOND" },
+        { "code": "OR", "name": "Or", "assetClass": "COMMODITY" },
+        { "code": "EURUSD", "name": "Euro contre dollar", "assetClass": "FOREX" }
+      ],
+      "allocation": { "OR": 0.1, "ACTIONS": 0.5, "OBLIGATIONS": 0.4 },
+      "objective": {
+        "kind": "BEAT_REFERENCE",
+        "threshold": null,
+        "text": "Faire mieux que l'investisseur passif, qui garde sa répartition de départ."
+      }
+    },
+    {
+      "code": "flash-crash",
+      "title": "Le flash crash",
+      "summary": "En quelques minutes, les actions perdent près de 10 %, puis tout revient : garderez-vous votre sang-froid ?",
+      "context": "Une semaine calme. Votre portefeuille est investi à 70 % en actions, 20 % en obligations et 10 % en or.",
+      "inspiration": "Inspiré du flash crash du 6 mai 2010, quand les indices américains ont perdu près de 9 % en quelques minutes avant de se reprendre ; les chiffres de ce scénario sont fictifs.",
+      "capital": "100000",
+      "currency": "USD",
+      "sessionCount": 13,
+      "assets": [
+        { "code": "ACTIONS", "name": "Panier d'actions", "assetClass": "EQUITY" },
+        { "code": "OBLIGATIONS", "name": "Obligation d'État à 10 ans", "assetClass": "BOND" },
+        { "code": "OR", "name": "Or", "assetClass": "COMMODITY" },
+        { "code": "EURUSD", "name": "Euro contre dollar", "assetClass": "FOREX" }
+      ],
+      "allocation": { "OR": 0.1, "ACTIONS": 0.7, "OBLIGATIONS": 0.2 },
+      "objective": { "kind": "MIN_FINAL_RETURN", "threshold": 0, "text": "Finir sans perte." }
+    },
+    {
+      "code": "crise-de-liquidite",
+      "title": "La crise de liquidité",
+      "summary": "Tout le monde veut vendre en même temps : même les valeurs refuges baissent, et chaque vente coûte très cher.",
+      "context": "Une inquiétude mondiale grandit. Votre portefeuille est investi à 50 % en actions, 30 % en obligations et 10 % en or ; 10 % sont en liquidités.",
+      "inspiration": "Inspiré de mars 2020, quand même les obligations d'État et l'or ont baissé quelques jours, faute d'acheteurs, avant l'intervention des banques centrales ; les chiffres de ce scénario sont fictifs.",
+      "capital": "100000",
+      "currency": "USD",
+      "sessionCount": 20,
+      "assets": [
+        { "code": "ACTIONS", "name": "Panier d'actions", "assetClass": "EQUITY" },
+        { "code": "OBLIGATIONS", "name": "Obligation d'État à 10 ans", "assetClass": "BOND" },
+        { "code": "OR", "name": "Or", "assetClass": "COMMODITY" },
+        { "code": "EURUSD", "name": "Euro contre dollar", "assetClass": "FOREX" }
+      ],
+      "allocation": { "OR": 0.1, "ACTIONS": 0.5, "OBLIGATIONS": 0.3 },
+      "objective": {
+        "kind": "MIN_FINAL_RETURN",
+        "threshold": -0.1,
+        "text": "Finir avec une perte de 10 % au plus."
+      }
+    }
+  ],
+  "started": {
+    "id": "4710982a-ad93-49b6-b770-7d7b4476fc83",
+    "scenario": {
+      "code": "krach",
+      "title": "Le krach",
+      "summary": "Des records, puis la chute la plus brutale depuis des décennies : votre portefeuille tiendra-t-il ?",
+      "context": "Les actions montent depuis cinq ans et touchent des records. Votre portefeuille est investi à 60 % en actions, 30 % en obligations et 10 % en or. Les séances deviennent agitées.",
+      "inspiration": "Inspiré du krach du 19 octobre 1987, quand les grands indices ont perdu plus de 20 % en une séance ; les chiffres de ce scénario sont fictifs.",
+      "capital": "100000",
+      "currency": "USD",
+      "sessionCount": 20,
+      "assets": [
+        { "code": "ACTIONS", "name": "Panier d'actions", "assetClass": "EQUITY" },
+        { "code": "OBLIGATIONS", "name": "Obligation d'État à 10 ans", "assetClass": "BOND" },
+        { "code": "OR", "name": "Or", "assetClass": "COMMODITY" },
+        { "code": "EURUSD", "name": "Euro contre dollar", "assetClass": "FOREX" }
+      ],
+      "allocation": { "OR": 0.1, "ACTIONS": 0.6, "OBLIGATIONS": 0.3 },
+      "objective": {
+        "kind": "MAX_DRAWDOWN",
+        "threshold": 0.1,
+        "text": "Ne jamais perdre plus de 10 % depuis le plus haut."
+      }
+    },
+    "status": "IN_PROGRESS",
+    "step": 0,
+    "sessionCount": 20,
+    "seed": 2100864609,
+    "cash": "0.00",
+    "value": "100000.00",
+    "returnSinceStart": 0,
+    "referenceReturnSinceStart": 0,
+    "positions": [
+      { "asset": "ACTIONS", "quantity": "600", "price": "100.00", "value": "60000.00" },
+      { "asset": "OBLIGATIONS", "quantity": "300", "price": "100.00", "value": "30000.00" },
+      { "asset": "OR", "quantity": "100", "price": "100.00", "value": "10000.00" },
+      { "asset": "EURUSD", "quantity": "0", "price": "100.00", "value": "0.00" }
+    ],
+    "sessions": [
+      {
+        "session": 0,
+        "closes": {
+          "ACTIONS": "100.00",
+          "OBLIGATIONS": "100.00",
+          "OR": "100.00",
+          "EURUSD": "100.00"
+        },
+        "value": "100000.00",
+        "referenceValue": "100000.00"
+      }
+    ],
+    "phases": [],
+    "pending": [],
+    "trades": [],
+    "startedAt": "2026-11-03T01:28:07.524026Z",
+    "finishedAt": null,
+    "debrief": null
+  },
+  "ordered": {
+    "id": "4710982a-ad93-49b6-b770-7d7b4476fc83",
+    "scenario": {
+      "code": "krach",
+      "title": "Le krach",
+      "summary": "Des records, puis la chute la plus brutale depuis des décennies : votre portefeuille tiendra-t-il ?",
+      "context": "Les actions montent depuis cinq ans et touchent des records. Votre portefeuille est investi à 60 % en actions, 30 % en obligations et 10 % en or. Les séances deviennent agitées.",
+      "inspiration": "Inspiré du krach du 19 octobre 1987, quand les grands indices ont perdu plus de 20 % en une séance ; les chiffres de ce scénario sont fictifs.",
+      "capital": "100000",
+      "currency": "USD",
+      "sessionCount": 20,
+      "assets": [
+        { "code": "ACTIONS", "name": "Panier d'actions", "assetClass": "EQUITY" },
+        { "code": "OBLIGATIONS", "name": "Obligation d'État à 10 ans", "assetClass": "BOND" },
+        { "code": "OR", "name": "Or", "assetClass": "COMMODITY" },
+        { "code": "EURUSD", "name": "Euro contre dollar", "assetClass": "FOREX" }
+      ],
+      "allocation": { "OR": 0.1, "ACTIONS": 0.6, "OBLIGATIONS": 0.3 },
+      "objective": {
+        "kind": "MAX_DRAWDOWN",
+        "threshold": 0.1,
+        "text": "Ne jamais perdre plus de 10 % depuis le plus haut."
+      }
+    },
+    "status": "IN_PROGRESS",
+    "step": 0,
+    "sessionCount": 20,
+    "seed": 2100864609,
+    "cash": "0.00",
+    "value": "100000.00",
+    "returnSinceStart": 0,
+    "referenceReturnSinceStart": 0,
+    "positions": [
+      { "asset": "ACTIONS", "quantity": "600", "price": "100.00", "value": "60000.00" },
+      { "asset": "OBLIGATIONS", "quantity": "300", "price": "100.00", "value": "30000.00" },
+      { "asset": "OR", "quantity": "100", "price": "100.00", "value": "10000.00" },
+      { "asset": "EURUSD", "quantity": "0", "price": "100.00", "value": "0.00" }
+    ],
+    "sessions": [
+      {
+        "session": 0,
+        "closes": {
+          "OR": "100.00",
+          "EURUSD": "100.00",
+          "ACTIONS": "100.00",
+          "OBLIGATIONS": "100.00"
+        },
+        "value": "100000.00",
+        "referenceValue": "100000.00"
+      }
+    ],
+    "phases": [],
+    "pending": [{ "asset": "ACTIONS", "side": "SELL", "quantity": "200" }],
+    "trades": [],
+    "startedAt": "2026-11-03T01:28:07.524026Z",
+    "finishedAt": null,
+    "debrief": null
+  },
+  "played": {
+    "id": "4710982a-ad93-49b6-b770-7d7b4476fc83",
+    "scenario": {
+      "code": "krach",
+      "title": "Le krach",
+      "summary": "Des records, puis la chute la plus brutale depuis des décennies : votre portefeuille tiendra-t-il ?",
+      "context": "Les actions montent depuis cinq ans et touchent des records. Votre portefeuille est investi à 60 % en actions, 30 % en obligations et 10 % en or. Les séances deviennent agitées.",
+      "inspiration": "Inspiré du krach du 19 octobre 1987, quand les grands indices ont perdu plus de 20 % en une séance ; les chiffres de ce scénario sont fictifs.",
+      "capital": "100000",
+      "currency": "USD",
+      "sessionCount": 20,
+      "assets": [
+        { "code": "ACTIONS", "name": "Panier d'actions", "assetClass": "EQUITY" },
+        { "code": "OBLIGATIONS", "name": "Obligation d'État à 10 ans", "assetClass": "BOND" },
+        { "code": "OR", "name": "Or", "assetClass": "COMMODITY" },
+        { "code": "EURUSD", "name": "Euro contre dollar", "assetClass": "FOREX" }
+      ],
+      "allocation": { "OR": 0.1, "ACTIONS": 0.6, "OBLIGATIONS": 0.3 },
+      "objective": {
+        "kind": "MAX_DRAWDOWN",
+        "threshold": 0.1,
+        "text": "Ne jamais perdre plus de 10 % depuis le plus haut."
+      }
+    },
+    "status": "IN_PROGRESS",
+    "step": 5,
+    "sessionCount": 20,
+    "seed": 2100864609,
+    "cash": "19972.01",
+    "value": "102130.01",
+    "returnSinceStart": 0.0213001,
+    "referenceReturnSinceStart": 0.03172,
+    "positions": [
+      { "asset": "ACTIONS", "quantity": "400", "price": "105.07", "value": "42028.00" },
+      { "asset": "OBLIGATIONS", "quantity": "300", "price": "100.09", "value": "30027.00" },
+      { "asset": "OR", "quantity": "100", "price": "101.03", "value": "10103.00" },
+      { "asset": "EURUSD", "quantity": "0", "price": "99.92", "value": "0.00" }
+    ],
+    "sessions": [
+      {
+        "session": 0,
+        "closes": {
+          "OR": "100.00",
+          "EURUSD": "100.00",
+          "ACTIONS": "100.00",
+          "OBLIGATIONS": "100.00"
+        },
+        "value": "100000.00",
+        "referenceValue": "100000.00"
+      },
+      {
+        "session": 1,
+        "closes": {
+          "OR": "100.11",
+          "EURUSD": "100.39",
+          "ACTIONS": "101.58",
+          "OBLIGATIONS": "100.28"
+        },
+        "value": "100699.01",
+        "referenceValue": "101043.00"
+      },
+      {
+        "session": 2,
+        "closes": {
+          "OR": "99.78",
+          "EURUSD": "100.01",
+          "ACTIONS": "99.90",
+          "OBLIGATIONS": "100.06"
+        },
+        "value": "99928.01",
+        "referenceValue": "99936.00"
+      },
+      {
+        "session": 3,
+        "closes": {
+          "OR": "100.27",
+          "EURUSD": "100.24",
+          "ACTIONS": "100.95",
+          "OBLIGATIONS": "100.25"
+        },
+        "value": "100454.01",
+        "referenceValue": "100672.00"
+      },
+      {
+        "session": 4,
+        "closes": {
+          "OR": "100.29",
+          "EURUSD": "99.44",
+          "ACTIONS": "102.19",
+          "OBLIGATIONS": "100.36"
+        },
+        "value": "100985.01",
+        "referenceValue": "101451.00"
+      },
+      {
+        "session": 5,
+        "closes": {
+          "OR": "101.03",
+          "EURUSD": "99.92",
+          "ACTIONS": "105.07",
+          "OBLIGATIONS": "100.09"
+        },
+        "value": "102130.01",
+        "referenceValue": "103172.00"
+      }
+    ],
+    "phases": [
+      {
+        "firstSession": 1,
+        "title": "Un marché nerveux",
+        "headline": "Les indices touchent des records, mais les séances deviennent agitées : les écarts d'un jour à l'autre grandissent.",
+        "liquidityFactor": 1
+      }
+    ],
+    "pending": [],
+    "trades": [
+      {
+        "session": 1,
+        "asset": "ACTIONS",
+        "side": "SELL",
+        "requested": "200",
+        "quantity": "200",
+        "price": "99.96",
+        "notional": "19992.00000000",
+        "commission": "19.99200000",
+        "spreadCost": "5.00000000",
+        "impactCost": "3.00000000",
+        "totalCost": "27.99"
+      }
+    ],
+    "startedAt": "2026-11-03T01:28:07.524026Z",
+    "finishedAt": null,
+    "debrief": null
+  },
+  "finished": {
+    "id": "4710982a-ad93-49b6-b770-7d7b4476fc83",
+    "scenario": {
+      "code": "krach",
+      "title": "Le krach",
+      "summary": "Des records, puis la chute la plus brutale depuis des décennies : votre portefeuille tiendra-t-il ?",
+      "context": "Les actions montent depuis cinq ans et touchent des records. Votre portefeuille est investi à 60 % en actions, 30 % en obligations et 10 % en or. Les séances deviennent agitées.",
+      "inspiration": "Inspiré du krach du 19 octobre 1987, quand les grands indices ont perdu plus de 20 % en une séance ; les chiffres de ce scénario sont fictifs.",
+      "capital": "100000",
+      "currency": "USD",
+      "sessionCount": 20,
+      "assets": [
+        { "code": "ACTIONS", "name": "Panier d'actions", "assetClass": "EQUITY" },
+        { "code": "OBLIGATIONS", "name": "Obligation d'État à 10 ans", "assetClass": "BOND" },
+        { "code": "OR", "name": "Or", "assetClass": "COMMODITY" },
+        { "code": "EURUSD", "name": "Euro contre dollar", "assetClass": "FOREX" }
+      ],
+      "allocation": { "OR": 0.1, "ACTIONS": 0.6, "OBLIGATIONS": 0.3 },
+      "objective": {
+        "kind": "MAX_DRAWDOWN",
+        "threshold": 0.1,
+        "text": "Ne jamais perdre plus de 10 % depuis le plus haut."
+      }
+    },
+    "status": "FINISHED",
+    "step": 20,
+    "sessionCount": 20,
+    "seed": 2100864609,
+    "cash": "19972.01",
+    "value": "95156.01",
+    "returnSinceStart": -0.0484399,
+    "referenceReturnSinceStart": -0.0795,
+    "positions": [
+      { "asset": "ACTIONS", "quantity": "400", "price": "84.33", "value": "33732.00" },
+      { "asset": "OBLIGATIONS", "quantity": "300", "price": "103.51", "value": "31053.00" },
+      { "asset": "OR", "quantity": "100", "price": "103.99", "value": "10399.00" },
+      { "asset": "EURUSD", "quantity": "0", "price": "101.00", "value": "0.00" }
+    ],
+    "sessions": [
+      {
+        "session": 0,
+        "closes": {
+          "OR": "100.00",
+          "EURUSD": "100.00",
+          "ACTIONS": "100.00",
+          "OBLIGATIONS": "100.00"
+        },
+        "value": "100000.00",
+        "referenceValue": "100000.00"
+      },
+      {
+        "session": 1,
+        "closes": {
+          "OR": "100.11",
+          "EURUSD": "100.39",
+          "ACTIONS": "101.58",
+          "OBLIGATIONS": "100.28"
+        },
+        "value": "100699.01",
+        "referenceValue": "101043.00"
+      },
+      {
+        "session": 2,
+        "closes": {
+          "OR": "99.78",
+          "EURUSD": "100.01",
+          "ACTIONS": "99.90",
+          "OBLIGATIONS": "100.06"
+        },
+        "value": "99928.01",
+        "referenceValue": "99936.00"
+      },
+      {
+        "session": 3,
+        "closes": {
+          "OR": "100.27",
+          "EURUSD": "100.24",
+          "ACTIONS": "100.95",
+          "OBLIGATIONS": "100.25"
+        },
+        "value": "100454.01",
+        "referenceValue": "100672.00"
+      },
+      {
+        "session": 4,
+        "closes": {
+          "OR": "100.29",
+          "EURUSD": "99.44",
+          "ACTIONS": "102.19",
+          "OBLIGATIONS": "100.36"
+        },
+        "value": "100985.01",
+        "referenceValue": "101451.00"
+      },
+      {
+        "session": 5,
+        "closes": {
+          "OR": "101.03",
+          "EURUSD": "99.92",
+          "ACTIONS": "105.07",
+          "OBLIGATIONS": "100.09"
+        },
+        "value": "102130.01",
+        "referenceValue": "103172.00"
+      },
+      {
+        "session": 6,
+        "closes": {
+          "OR": "101.63",
+          "EURUSD": "99.66",
+          "ACTIONS": "103.44",
+          "OBLIGATIONS": "99.97"
+        },
+        "value": "101502.01",
+        "referenceValue": "102218.00"
+      },
+      {
+        "session": 7,
+        "closes": {
+          "OR": "102.48",
+          "EURUSD": "99.79",
+          "ACTIONS": "101.85",
+          "OBLIGATIONS": "100.24"
+        },
+        "value": "101032.01",
+        "referenceValue": "101430.00"
+      },
+      {
+        "session": 8,
+        "closes": {
+          "OR": "101.00",
+          "EURUSD": "100.00",
+          "ACTIONS": "102.00",
+          "OBLIGATIONS": "100.00"
+        },
+        "value": "100872.01",
+        "referenceValue": "101300.00"
+      },
+      {
+        "session": 9,
+        "closes": {
+          "OR": "103.58",
+          "EURUSD": "99.93",
+          "ACTIONS": "94.83",
+          "OBLIGATIONS": "101.00"
+        },
+        "value": "98562.01",
+        "referenceValue": "97556.00"
+      },
+      {
+        "session": 10,
+        "closes": {
+          "OR": "104.15",
+          "EURUSD": "100.22",
+          "ACTIONS": "87.03",
+          "OBLIGATIONS": "101.99"
+        },
+        "value": "95796.01",
+        "referenceValue": "93230.00"
+      },
+      {
+        "session": 11,
+        "closes": {
+          "OR": "105.04",
+          "EURUSD": "101.00",
+          "ACTIONS": "79.56",
+          "OBLIGATIONS": "103.00"
+        },
+        "value": "93200.01",
+        "referenceValue": "89140.00"
+      },
+      {
+        "session": 12,
+        "closes": {
+          "OR": "104.01",
+          "EURUSD": "101.74",
+          "ACTIONS": "76.54",
+          "OBLIGATIONS": "103.20"
+        },
+        "value": "91949.01",
+        "referenceValue": "87285.00"
+      },
+      {
+        "session": 13,
+        "closes": {
+          "OR": "104.12",
+          "EURUSD": "101.57",
+          "ACTIONS": "76.88",
+          "OBLIGATIONS": "102.93"
+        },
+        "value": "92015.01",
+        "referenceValue": "87419.00"
+      },
+      {
+        "session": 14,
+        "closes": {
+          "OR": "105.40",
+          "EURUSD": "101.41",
+          "ACTIONS": "76.97",
+          "OBLIGATIONS": "102.61"
+        },
+        "value": "92083.01",
+        "referenceValue": "87505.00"
+      },
+      {
+        "session": 15,
+        "closes": {
+          "OR": "104.61",
+          "EURUSD": "101.65",
+          "ACTIONS": "80.87",
+          "OBLIGATIONS": "102.93"
+        },
+        "value": "93660.01",
+        "referenceValue": "89862.00"
+      },
+      {
+        "session": 16,
+        "closes": {
+          "OR": "104.85",
+          "EURUSD": "101.89",
+          "ACTIONS": "81.30",
+          "OBLIGATIONS": "102.72"
+        },
+        "value": "93793.01",
+        "referenceValue": "90081.00"
+      },
+      {
+        "session": 17,
+        "closes": {
+          "OR": "105.55",
+          "EURUSD": "101.36",
+          "ACTIONS": "85.77",
+          "OBLIGATIONS": "103.18"
+        },
+        "value": "95789.01",
+        "referenceValue": "92971.00"
+      },
+      {
+        "session": 18,
+        "closes": {
+          "OR": "104.91",
+          "EURUSD": "101.50",
+          "ACTIONS": "87.96",
+          "OBLIGATIONS": "103.43"
+        },
+        "value": "96676.01",
+        "referenceValue": "94296.00"
+      },
+      {
+        "session": 19,
+        "closes": {
+          "OR": "103.79",
+          "EURUSD": "101.35",
+          "ACTIONS": "85.52",
+          "OBLIGATIONS": "103.27"
+        },
+        "value": "95540.01",
+        "referenceValue": "92672.00"
+      },
+      {
+        "session": 20,
+        "closes": {
+          "OR": "103.99",
+          "EURUSD": "101.00",
+          "ACTIONS": "84.33",
+          "OBLIGATIONS": "103.51"
+        },
+        "value": "95156.01",
+        "referenceValue": "92050.00"
+      }
+    ],
+    "phases": [
+      {
+        "firstSession": 1,
+        "title": "Un marché nerveux",
+        "headline": "Les indices touchent des records, mais les séances deviennent agitées : les écarts d'un jour à l'autre grandissent.",
+        "liquidityFactor": 1
+      },
+      {
+        "firstSession": 9,
+        "title": "La semaine noire",
+        "headline": "Lundi noir : les ventes s'enchaînent, les actions chutent comme jamais ; les investisseurs se réfugient dans les obligations et l'or.",
+        "liquidityFactor": 2
+      },
+      {
+        "firstSession": 12,
+        "title": "Le rebond hésitant",
+        "headline": "Les banques centrales promettent des liquidités ; les marchés rebondissent, par à-coups.",
+        "liquidityFactor": 1
+      }
+    ],
+    "pending": [],
+    "trades": [
+      {
+        "session": 1,
+        "asset": "ACTIONS",
+        "side": "SELL",
+        "requested": "200",
+        "quantity": "200",
+        "price": "99.96",
+        "notional": "19992.00000000",
+        "commission": "19.99200000",
+        "spreadCost": "5.00000000",
+        "impactCost": "3.00000000",
+        "totalCost": "27.99"
+      }
+    ],
+    "startedAt": "2026-11-03T01:28:07.524026Z",
+    "finishedAt": "2026-11-03T01:28:07.594785Z",
+    "debrief": {
+      "isObjectiveMet": true,
+      "finalValue": "95156.01",
+      "totalReturn": -0.0484399,
+      "maxDrawdown": 0.0996866640862955,
+      "referenceFinalValue": "92050.00",
+      "referenceReturn": -0.0795,
+      "referenceDrawdown": 0.15398557748226263,
+      "lesson": "Un krach arrive sans prévenir, et vendre après la chute fige la perte. Ce qui protège, c'est la répartition décidée avant : les obligations et l'or ont amorti le choc. Réduire un peu les actions quand le marché devient nerveux limite la baisse la plus forte.",
+      "phases": [
+        {
+          "title": "Un marché nerveux",
+          "headline": "Les indices touchent des records, mais les séances deviennent agitées : les écarts d'un jour à l'autre grandissent.",
+          "firstSession": 1,
+          "lastSession": 8,
+          "moves": { "ACTIONS": 0.02, "OBLIGATIONS": 0, "OR": 0.01, "EURUSD": 0 },
+          "liquidityFactor": 1
+        },
+        {
+          "title": "La semaine noire",
+          "headline": "Lundi noir : les ventes s'enchaînent, les actions chutent comme jamais ; les investisseurs se réfugient dans les obligations et l'or.",
+          "firstSession": 9,
+          "lastSession": 11,
+          "moves": { "ACTIONS": -0.22, "OBLIGATIONS": 0.03, "OR": 0.04, "EURUSD": 0.01 },
+          "liquidityFactor": 2
+        },
+        {
+          "title": "Le rebond hésitant",
+          "headline": "Les banques centrales promettent des liquidités ; les marchés rebondissent, par à-coups.",
+          "firstSession": 12,
+          "lastSession": 20,
+          "moves": {
+            "ACTIONS": 0.05995475113122172,
+            "OBLIGATIONS": 0.004951456310679611,
+            "OR": -0.009996191926884996,
+            "EURUSD": 0
+          },
+          "liquidityFactor": 1
+        }
+      ]
+    }
+  },
+  "runs": [
+    {
+      "id": "4710982a-ad93-49b6-b770-7d7b4476fc83",
+      "scenarioCode": "krach",
+      "scenarioTitle": "Le krach",
+      "step": 20,
+      "sessionCount": 20,
+      "status": "FINISHED",
+      "isObjectiveMet": true,
+      "finalReturn": -0.0484399,
+      "startedAt": "2026-11-03T01:28:07.524026Z",
+      "finishedAt": "2026-11-03T01:28:07.594785Z"
+    }
+  ]
+}

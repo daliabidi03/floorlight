@@ -5,6 +5,26 @@
 
 ---
 
+## 03/11/2026 — Phase 6, tranche 6e (jeu) : scénarios de marché jouables (ADR-025)
+
+### Fait
+
+- **Cinq scénarios** (FOR-05) : le krach, la hausse brutale des taux, la bulle, le flash crash, la crise de liquidité ; chacun avec sa situation de départ, un portefeuille déjà investi, un objectif (perte maximale depuis le plus haut, rendement final, ou faire mieux que l'investisseur passif), une durée (13 à 28 séances), et un débriefing : objectif tenu ou non, phases enfin révélées avec le mouvement de chaque actif, leçon, épisode réel dont il s'inspire (krach de 1987, taux de 2022, bulle internet, 6 mai 2010, mars 2020).
+- **Une partie par élève** (market-engine, tables `market_scenarios` et `scenario_runs`, migration 0034) : cours fictifs à base 100, générés au départ avec une graine, chaque phase finissant exactement sur son mouvement (F-SCN-01) ; l'API ne révèle que les séances jouées et les nouvelles des phases commencées ; ordres à la clôture, exécutés à l'ouverture suivante par le modèle d'exécution unique, fourchette et impact multipliés en crise de liquidité (F-SCN-02) ; référence passive et débriefing (F-SCN-03).
+- **Écrans** : Académie › Scénarios de marché (cartes, « Mes parties ») et la partie (nouvelles, portefeuille, ordres, graphiques, exécutions, débriefing, « Rejouer »).
+- **Calibrage vérifié** : sans rien faire, l'investisseur passif manque l'objectif du krach (12 % de perte maximale pour 10 %), de la hausse des taux (−12 % pour −5 %) et de la crise de liquidité (−10,6 % pour −10 %) ; il tient celui du flash crash (+1 %), dont le piège est de vendre au plus bas. Une partie réelle du krach (200 unités d'actions vendues au départ) tient l'objectif de justesse (9,97 %).
+
+### Problèmes trouvés et corrigés
+
+- **Ordre des scénarios** : livrés dans la même transaction, ils avaient la même date de création et s'affichaient par ordre alphabétique ; une colonne `display_order` explicite les range.
+- **Chiffres calculés dans l'interface** : rendements depuis le départ et coût total d'une exécution passent par l'API (règle d'or 15).
+
+### Prochaine étape
+
+Tranche 6e, suite : console de gestion des scénarios (ADM-10 : liste, recherche, création, modification, archivage, audit), pour le formateur et l'administrateur.
+
+---
+
 ## 03/11/2026 — Phase 6, tranche 6d : stratégies avancées, options, couverture, trading de paires (ADR-024)
 
 ### Fait

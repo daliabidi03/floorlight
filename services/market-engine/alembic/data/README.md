@@ -52,3 +52,15 @@ Le catalogue de l'étape D (ADR-016) : 1 020 instruments ajoutés aux 62 d'origi
 - Partners Group : aucun cours chez Yahoo.
 
 **Reconstruction :** `task data:catalogue` (environ 35 minutes la première fois). Les réponses des sources sont gardées dans `data/raw/catalogue-build/`, jamais versionné ; une construction interrompue reprend sans redemander ce qui est déjà téléchargé. Le fichier ne change qu'avec une nouvelle migration.
+
+## `scenarios_de_marche.json`
+
+Les cinq scénarios de marché livrés avec la plateforme (FOR-05, ADR-025) : krach, hausse brutale des taux, bulle, flash crash, crise de liquidité. Lu une seule fois par la migration `0034_scenarios_de_marche.py`, qui les range dans `market_scenarios` ; ensuite, le formateur les modifie depuis la console (ADM-10).
+
+| Contenu | Source | Licence | Écrit le |
+|---|---|---|---|
+| Textes (situation, phases, nouvelles, leçon), répartitions, objectifs, mouvements et volatilités des phases | rédigés pour Floorlight ; chaque scénario cite l'épisode réel dont il s'inspire (krach d'octobre 1987, hausse des taux de 2022, bulle internet de 1999-2000, flash crash du 6 mai 2010, crise de liquidité de mars 2020) | contenu du projet | 03/11/2026 |
+
+**Données synthétiques :** les cours des scénarios sont fictifs (actifs génériques à base 100) et générés à chaque partie avec sa graine (F-SCN-01) ; l'écran porte le badge « Simulé ». Les mouvements ne prétendent pas reproduire les chiffres des épisodes réels.
+
+**Vérification :** `tests/domain/scenarios/test_scenarios.py` relit le fichier par le codec et les bornes du domaine.

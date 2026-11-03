@@ -152,6 +152,9 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-STR-06 | Efficacité d'une couverture vérifiée hors échantillon | FOR-04 | `hedging.py::verify_hedge`, `split_sessions` | `test_hedging.py`, `test_hedge_lab_integration.py` | ✅ |
 | F-STR-07 | Modèle d'une paire et écart réduit | FOR-04 | `market-engine/app/domain/pairs/model.py::estimate_pair`, `PairModel.z_score` | `test_pairs.py` | ✅ |
 | F-STR-08 | Backtest de trading de paires | FOR-04, ANA-03, UI-09 | `pairs/engine.py::run_pairs`, `run_reference`, `services/pairs_backtest_service.py` | `test_pairs.py`, `test_pairs_backtests_integration.py` | ✅ |
+| F-SCN-01 | Cours d'un scénario (phases, bruit centré) | FOR-05 | `market-engine/app/domain/scenarios/paths.py::generate_closes` | `test_scenarios.py` | ✅ |
+| F-SCN-02 | Partie de scénario (ordres, coûts selon la liquidité) | FOR-05 | `scenarios/game.py` (`advance`, `phase_costs`) | `test_scenarios.py`, `test_scenarios_integration.py` | ✅ |
+| F-SCN-03 | Débriefing (investisseur passif, objectif) | FOR-05 | `scenarios/debrief.py::debrief_of` | `test_scenarios.py`, `test_scenarios_integration.py` | ✅ |
 | F-OPT-01 | Prix de Black-Scholes d'un call et d'un put européens | FOR-04 | `market-engine/app/domain/options/black_scholes.py::option_price`, `d1_d2` | `test_black_scholes.py` | ✅ |
 | F-OPT-02 | Sensibilités d'une option (grecques) | FOR-04 | `black_scholes.py::option_greeks` | `test_black_scholes.py` | ✅ |
 | F-OPT-03 | Volatilité historique et taux continu donnés au modèle | FOR-04 | `options/market_inputs.py::historical_volatility`, `continuous_rate` | `test_market_inputs.py`, `test_option_lab_integration.py` | ✅ |
@@ -1447,6 +1450,38 @@ Laboratoire des stratégies avancées de l'Académie (FOR-04, ADR-024). Prix de 
 - **Implémentation :** `options/strategies.py` (`build_legs`, `pnl_at_expiry`, `pnl_today`, `breakevens`, `extremes`, `curve_prices`), `services/option_lab_service.py`
 - **Test :** `test_strategies.py` (exemple à la main ; gain nul au cours du jour et seuils racines exactes pour chaque stratégie, avec hypothesis), `test_option_lab_integration.py`
 - **Affichage :** chiffres clés, diagramme « Gain ou perte selon le cours de l'action » (121 cours régulièrement espacés : ±3 écarts-types d'ici l'échéance, au moins ±25 %, chaque prix d'exercice avec une marge de 10 %) et son tableau.
+
+## Scénarios de marché (F-SCN)
+
+Parties de scénarios de l'Académie (FOR-05, ADR-025). Cours fictifs, sur des actifs génériques à base 100 ; montants en dollars, au centime.
+
+### F-SCN-01 — Cours d'un scénario
+
+- **Exigences :** FOR-05.
+- **Définition :** pour chaque actif et chaque phase de $n$ séances, de mouvement $M$ et de volatilité annualisée $\sigma$ : rendement logarithmique de la séance $i$ $= \ln(1 + M)/n + (\sigma/\sqrt{252})\,(e_i - \bar e)$, avec $e_i$ tirés d'une loi normale par la graine de la partie et $\bar e$ leur moyenne sur la phase. Le bruit est centré : la phase finit exactement sur son mouvement ; la volatilité ne dessine que le chemin. Ouverture d'une séance = clôture de la veille.
+- **Hypothèses et limites :** des cours fictifs, pas une reproduction des épisodes réels dont les scénarios s'inspirent ; aucune corrélation entre actifs en dehors des mouvements des phases.
+- **Exemple calculé à la main :** une phase de 5 séances à +10 % sans volatilité : $1{,}1^{1/5} = 1{,}019245$ par séance, soit **101,92** après la première séance et **110** après la cinquième ; puis −20 % en 5 séances : **88**.
+- **Implémentation :** `market-engine/app/domain/scenarios/paths.py::generate_closes`
+- **Test :** `tests/domain/scenarios/test_scenarios.py` (exemple ci-dessus ; avec bruit, la phase finit sur son mouvement pour toute graine, avec hypothesis ; deux graines, deux chemins)
+- **Affichage :** graphique « Le cours de chaque actif ».
+
+### F-SCN-02 — Partie de scénario
+
+- **Exigences :** FOR-05.
+- **Définition :** départ : la répartition achetée à 100, en unités entières, sans frais, le reste en liquidités. À la clôture de la séance $t$, des ordres au marché ; ils s'exécutent à l'ouverture de $t + 1$ (la clôture de $t$) par le modèle d'exécution unique, ventes d'abord, achats ensuite, ramenés aux liquidités ; ni vente à découvert ni crédit. Coûts d'une phase de facteur de liquidité $L$ : fourchette et coefficient d'impact multipliés par $L$, volume quotidien divisé par $L$, volatilité de la phase pour l'impact.
+- **Exemple calculé à la main (sans frais) :** capital 10 000, 50 unités de A achetées à 100, 5 000 de liquidités ; vente des 50 A décidée à la clôture de la séance 5 (A à 110), exécutée à l'ouverture de la 6 à **110** : liquidités **10 500**. Un achat de 1 000 B à 100 avec 10 000 de liquidités (après la vente de A) : **100** B achetées, liquidités **0**.
+- **Implémentation :** `scenarios/game.py` (`start_state`, `place_order`, `advance`, `phase_costs`) ; parties sous verrou : `services/scenario_service.py`
+- **Test :** `test_scenarios.py`, `test_scenarios_integration.py` (une partie du krach de bout en bout ; rien de l'avenir n'est révélé)
+- **Affichage :** « Votre portefeuille », « Vos ordres », « Vos exécutions ».
+
+### F-SCN-03 — Débriefing
+
+- **Exigences :** FOR-05, CLAUDE.md §10.
+- **Définition :** investisseur passif : la répartition de départ, gardée ; rendement total $V_N/V_0 - 1$ et drawdown maximal (F-RSK-06) sur la valeur à chaque clôture, départ compris. Objectif tenu : rendement final $\ge$ seuil ; ou drawdown $\le$ seuil ; ou valeur finale strictement au-dessus de celle de l'investisseur passif.
+- **Exemple calculé à la main (même partie) :** passif, 50 A + 5 000 : au plus haut **10 500**, à la fin $50 \times 88 + 5\,000 =$ **9 400** (**−6 %**), drawdown $1\,100/10\,500 =$ **10,476 %** ; actif, tout vendu à 110 : **10 500** jusqu'au bout (**+5 %**, drawdown nul). Objectif « finir sans perte » : tenu par l'actif, manqué par le passif ; « au plus 10 % depuis le plus haut » : manqué par le passif, tenu à 11 %.
+- **Implémentation :** `scenarios/debrief.py::debrief_of`, `reference_values` ; textes : `scenarios/objective_text.py`
+- **Test :** `test_scenarios.py`, `test_scenarios_integration.py`
+- **Affichage :** « Débriefing ».
 
 ## IA (F-AI)
 

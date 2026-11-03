@@ -51,6 +51,8 @@ from app.services.real_history_service import RealHistoryService
 from app.services.reference_repository import ReferenceRepository
 from app.services.risk_history import RiskHistoryLoader
 from app.services.risk_service import RiskService
+from app.services.scenario_repository import ScenarioRepository
+from app.services.scenario_service import ScenarioService
 from app.services.simulation_repository import SimulationRepository
 from app.services.strategy_showcase import StrategyShowcaseRepository
 from app.services.world_inflation_service import CountryIndicatorRepository
@@ -262,6 +264,13 @@ def get_pairs_backtest_service(
     )
 
 
+def get_scenario_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+) -> ScenarioService:
+    return ScenarioService(ScenarioRepository(engine), ExecutionParametersService(engine), clock)
+
+
 def get_risk_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
     candles: Annotated[CandleService, Depends(get_candle_service)],
@@ -349,6 +358,7 @@ ExecutionParametersManager = Annotated[
 ExecutionSimulator = Annotated[ExecutionService, Depends(get_execution_service)]
 Backtests = Annotated[BacktestService, Depends(get_backtest_service)]
 PairsBacktests = Annotated[PairsBacktestService, Depends(get_pairs_backtest_service)]
+Scenarios = Annotated[ScenarioService, Depends(get_scenario_service)]
 
 
 def get_market_overview_service(

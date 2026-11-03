@@ -1,0 +1,159 @@
+"""Parties de scénarios de marché (FOR-05 ; ADR-025).
+
+Une partie appartient à son seul joueur (404 pour tout autre). Au départ, le scénario est copié
+dans la partie, sa graine tirée au hasard et tous ses cours générés ; l'API n'en révèle que les
+séances déjà jouées. Chaque coup (ordre, annulation, séance suivante) se joue sous verrou de la
+partie, dans une transaction.
+"""
+
+import secrets
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from datetime import datetime
+from decimal import Decimal
+from uuid import UUID, uuid4
+
+from app.domain.instrument import AssetClass
+from app.domain.scenarios.debrief import Debrief, debrief_of, reference_values
+from app.domain.scenarios.game import (
+    RunState,
+    ScenarioOrder,
+    advance,
+    cancel_orders,
+    place_order,
+    start_state,
+)
+from app.domain.scenarios.paths import generate_closes
+from app.services.errors import NotFoundError, RuleViolationError
+from app.services.execution_parameters_service import ExecutionParametersService
+from app.services.scenario_repository import (
+    RunStatus,
+    RunSummary,
+    ScenarioRepository,
+    StoredRun,
+    StoredScenario,
+)
+from floorlight_execution_model import AssetClass as ExecutionAssetClass
+from floorlight_execution_model import ExecutionParameters
+
+# Graine d'une partie : un entier de 31 bits, tiré au hasard, gardé pour rejouer à l'identique
+SEED_BITS = 31
+
+
+@dataclass(frozen=True, slots=True)
+class RunView:
+    """Ce que le joueur voit : la partie jusqu'à la séance jouée, et le débriefing à la fin."""
+
+    run: StoredRun
+    # Valeur de l'investisseur passif aux mêmes séances
+    reference_values: tuple[Decimal, ...]
+    debrief: Debrief | None
+
+
+class ScenarioService:
+    def __init__(
+        self,
+        scenarios: ScenarioRepository,
+        execution_parameters: ExecutionParametersService,
+        clock: Callable[[], datetime],
+    ) -> None:
+        self.scenarios = scenarios
+        self.execution_parameters = execution_parameters
+        self.clock = clock
+
+    def playable(self) -> list[StoredScenario]:
+        return self.scenarios.list_scenarios(include_archived=False)
+
+    def start(self, owner_id: UUID, code: str) -> RunView:
+        stored = self.scenarios.find_scenario(code)
+        if stored is None or stored.is_archived:
+            raise NotFoundError("SCENARIO_NOT_FOUND", "Aucun scénario jouable de ce nom.")
+        scenario = stored.scenario
+        seed = secrets.randbits(SEED_BITS)
+        closes = generate_closes(scenario, seed)
+        now = self.clock()
+        run = StoredRun(
+            id=uuid4(),
+            owner_id=owner_id,
+            scenario=scenario,
+            seed=seed,
+            closes=closes,
+            state=start_state(scenario, closes),
+            status=RunStatus.IN_PROGRESS,
+            is_objective_met=None,
+            final_return=None,
+            started_at=now,
+            updated_at=now,
+            finished_at=None,
+        )
+        self.scenarios.insert_run(run)
+        return self._view(run)
+
+    def run(self, owner_id: UUID, run_id: UUID) -> RunView:
+        return self._view(self._owned(self.scenarios.find_run(run_id), owner_id))
+
+    def runs(self, owner_id: UUID) -> list[RunSummary]:
+        return self.scenarios.list_runs(owner_id)
+
+    def place_order(self, owner_id: UUID, run_id: UUID, order: ScenarioOrder) -> RunView:
+        return self._play(owner_id, run_id, lambda run: place_order(run.state, run.scenario, order))
+
+    def cancel_orders(self, owner_id: UUID, run_id: UUID) -> RunView:
+        return self._play(owner_id, run_id, lambda run: cancel_orders(run.state))
+
+    def advance(self, owner_id: UUID, run_id: UUID, sessions: int) -> RunView:
+        return self._play(
+            owner_id,
+            run_id,
+            lambda run: advance(
+                run.state, run.scenario, run.closes, self._parameters_of(run), sessions
+            ),
+        )
+
+    def _play(self, owner_id: UUID, run_id: UUID, move: Callable[[StoredRun], RunState]) -> RunView:
+        with self.scenarios.engine.begin() as connection:
+            run = self._owned(self.scenarios.lock_run(connection, run_id), owner_id)
+            try:
+                state = move(run)
+            except ValueError as problem:
+                raise RuleViolationError("INVALID_MOVE", f"{problem}.") from problem
+            played = replace(run, state=state, updated_at=self.clock())
+            if state.step >= run.scenario.session_count and run.status is RunStatus.IN_PROGRESS:
+                debrief = debrief_of(run.scenario, run.closes, state)
+                played = replace(
+                    played,
+                    status=RunStatus.FINISHED,
+                    is_objective_met=debrief.is_objective_met,
+                    final_return=debrief.total_return,
+                    finished_at=played.updated_at,
+                )
+            self.scenarios.save_state(connection, played)
+        return self._view(played)
+
+    def _parameters_of(self, run: StoredRun) -> dict[str, ExecutionParameters]:
+        """Les paramètres d'exécution du moment de la classe d'actif de chaque actif."""
+        classes = {asset.code: asset.asset_class for asset in run.scenario.assets}
+        return {
+            code: self.execution_parameters.of(_execution_class(asset_class)).parameters
+            for code, asset_class in classes.items()
+        }
+
+    @staticmethod
+    def _owned(run: StoredRun | None, owner_id: UUID) -> StoredRun:
+        if run is None or run.owner_id != owner_id:
+            raise NotFoundError("RUN_NOT_FOUND", "Aucune partie de ce nom parmi les vôtres.")
+        return run
+
+    @staticmethod
+    def _view(run: StoredRun) -> RunView:
+        references = reference_values(run.scenario, run.closes)[: run.state.step + 1]
+        debrief = (
+            debrief_of(run.scenario, run.closes, run.state)
+            if run.status is RunStatus.FINISHED
+            else None
+        )
+        return RunView(run=run, reference_values=references, debrief=debrief)
+
+
+def _execution_class(asset_class: AssetClass) -> ExecutionAssetClass:
+    return ExecutionAssetClass(asset_class.value)

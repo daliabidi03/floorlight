@@ -1,0 +1,598 @@
+{
+  "scenarios": [
+    {
+      "code": "krach",
+      "title": "Le krach",
+      "summary": "Des records, puis la chute la plus brutale depuis des décennies : votre portefeuille tiendra-t-il ?",
+      "context": "Les actions montent depuis cinq ans et touchent des records. Votre portefeuille est investi à 60 % en actions, 30 % en obligations et 10 % en or. Les séances deviennent agitées.",
+      "inspiration": "Inspiré du krach du 19 octobre 1987, quand les grands indices ont perdu plus de 20 % en une séance ; les chiffres de ce scénario sont fictifs.",
+      "lesson": "Un krach arrive sans prévenir, et vendre après la chute fige la perte. Ce qui protège, c'est la répartition décidée avant : les obligations et l'or ont amorti le choc. Réduire un peu les actions quand le marché devient nerveux limite la baisse la plus forte.",
+      "capital": "100000",
+      "assets": [
+        {
+          "code": "ACTIONS",
+          "name": "Panier d'actions",
+          "assetClass": "EQUITY"
+        },
+        {
+          "code": "OBLIGATIONS",
+          "name": "Obligation d'État à 10 ans",
+          "assetClass": "BOND"
+        },
+        {
+          "code": "OR",
+          "name": "Or",
+          "assetClass": "COMMODITY"
+        },
+        {
+          "code": "EURUSD",
+          "name": "Euro contre dollar",
+          "assetClass": "FOREX"
+        }
+      ],
+      "allocation": {
+        "ACTIONS": 0.6,
+        "OBLIGATIONS": 0.3,
+        "OR": 0.1
+      },
+      "objective": {
+        "kind": "MAX_DRAWDOWN",
+        "threshold": 0.1
+      },
+      "phases": [
+        {
+          "sessions": 8,
+          "title": "Un marché nerveux",
+          "headline": "Les indices touchent des records, mais les séances deviennent agitées : les écarts d'un jour à l'autre grandissent.",
+          "liquidityFactor": 1.0,
+          "moves": {
+            "ACTIONS": {
+              "totalReturn": 0.02,
+              "volatility": 0.25
+            },
+            "OBLIGATIONS": {
+              "totalReturn": 0.0,
+              "volatility": 0.05
+            },
+            "OR": {
+              "totalReturn": 0.01,
+              "volatility": 0.12
+            },
+            "EURUSD": {
+              "totalReturn": 0.0,
+              "volatility": 0.08
+            }
+          }
+        },
+        {
+          "sessions": 3,
+          "title": "La semaine noire",
+          "headline": "Lundi noir : les ventes s'enchaînent, les actions chutent comme jamais ; les investisseurs se réfugient dans les obligations et l'or.",
+          "liquidityFactor": 2.0,
+          "moves": {
+            "ACTIONS": {
+              "totalReturn": -0.22,
+              "volatility": 0.7
+            },
+            "OBLIGATIONS": {
+              "totalReturn": 0.03,
+              "volatility": 0.08
+            },
+            "OR": {
+              "totalReturn": 0.04,
+              "volatility": 0.25
+            },
+            "EURUSD": {
+              "totalReturn": 0.01,
+              "volatility": 0.12
+            }
+          }
+        },
+        {
+          "sessions": 9,
+          "title": "Le rebond hésitant",
+          "headline": "Les banques centrales promettent des liquidités ; les marchés rebondissent, par à-coups.",
+          "liquidityFactor": 1.0,
+          "moves": {
+            "ACTIONS": {
+              "totalReturn": 0.06,
+              "volatility": 0.4
+            },
+            "OBLIGATIONS": {
+              "totalReturn": 0.005,
+              "volatility": 0.06
+            },
+            "OR": {
+              "totalReturn": -0.01,
+              "volatility": 0.15
+            },
+            "EURUSD": {
+              "totalReturn": 0.0,
+              "volatility": 0.08
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "hausse-des-taux",
+      "title": "La hausse brutale des taux",
+      "summary": "L'inflation surprend, la banque centrale relève ses taux : actions et obligations baissent ensemble.",
+      "context": "L'inflation dépasse les prévisions depuis plusieurs mois. Votre portefeuille est investi à 40 % en actions, 50 % en obligations d'État et 10 % en or : un portefeuille réputé prudent.",
+      "inspiration": "Inspiré de 2022, quand les banques centrales ont relevé leurs taux plus vite que prévu et que les obligations ont connu l'une de leurs pires années ; les chiffres de ce scénario sont fictifs.",
+      "lesson": "Quand les taux montent, le prix des obligations déjà émises baisse, d'autant plus que leur échéance est lointaine (duration). Actions et obligations peuvent alors baisser ensemble : la diversification habituelle protège moins. Les liquidités, elles, ne perdent rien.",
+      "capital": "100000",
+      "assets": [
+        {
+          "code": "ACTIONS",
+          "name": "Panier d'actions",
+          "assetClass": "EQUITY"
+        },
+        {
+          "code": "OBLIGATIONS",
+          "name": "Obligation d'État à 10 ans",
+          "assetClass": "BOND"
+        },
+        {
+          "code": "OR",
+          "name": "Or",
+          "assetClass": "COMMODITY"
+        },
+        {
+          "code": "EURUSD",
+          "name": "Euro contre dollar",
+          "assetClass": "FOREX"
+        }
+      ],
+      "allocation": {
+        "ACTIONS": 0.4,
+        "OBLIGATIONS": 0.5,
+        "OR": 0.1
+      },
+      "objective": {
+        "kind": "MIN_FINAL_RETURN",
+        "threshold": -0.05
+      },
+      "phases": [
+        {
+          "sessions": 6,
+          "title": "L'inflation surprend",
+          "headline": "Les prix à la consommation montent plus vite que prévu ; les marchés s'attendent à une hausse des taux.",
+          "liquidityFactor": 1.0,
+          "moves": {
+            "ACTIONS": {
+              "totalReturn": -0.02,
+              "volatility": 0.18
+            },
+            "OBLIGATIONS": {
+              "totalReturn": -0.02,
+              "volatility": 0.08
+            },
+            "OR": {
+              "totalReturn": 0.01,
+              "volatility": 0.12
+            },
+            "EURUSD": {
+              "totalReturn": -0.01,
+              "volatility": 0.08
+            }
+          }
+        },
+        {
+          "sessions": 8,
+          "title": "La banque centrale frappe fort",
+          "headline": "La banque centrale relève son taux directeur de 0,75 point, puis annonce d'autres hausses : les obligations décrochent.",
+          "liquidityFactor": 1.0,
+          "moves": {
+            "ACTIONS": {
+              "totalReturn": -0.1,
+              "volatility": 0.3
+            },
+            "OBLIGATIONS": {
+              "totalReturn": -0.12,
+              "volatility": 0.15
+            },
+            "OR": {
+              "totalReturn": -0.03,
+              "volatility": 0.18
+            },
+            "EURUSD": {
+              "totalReturn": -0.04,
+              "volatility": 0.1
+            }
+          }
+        },
+        {
+          "sessions": 10,
+          "title": "Nouvelle donne",
+          "headline": "Les taux restent hauts ; les marchés s'habituent, sans retrouver leurs niveaux.",
+          "liquidityFactor": 1.0,
+          "moves": {
+            "ACTIONS": {
+              "totalReturn": 0.02,
+              "volatility": 0.22
+            },
+            "OBLIGATIONS": {
+              "totalReturn": -0.02,
+              "volatility": 0.08
+            },
+            "OR": {
+              "totalReturn": 0.0,
+              "volatility": 0.12
+            },
+            "EURUSD": {
+              "totalReturn": -0.01,
+              "volatility": 0.08
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "bulle",
+      "title": "La bulle",
+      "summary": "Les actions s'envolent sans raison nouvelle, puis la bulle éclate : saurez-vous prendre vos gains à temps ?",
+      "context": "Une nouvelle technologie enthousiasme les investisseurs ; les actions montent chaque semaine. Votre portefeuille est investi à 50 % en actions, 40 % en obligations et 10 % en or.",
+      "inspiration": "Inspiré de la bulle internet de 1999-2000, quand le Nasdaq a plus que doublé avant de perdre près de 80 % ; les chiffres de ce scénario sont fictifs.",
+      "lesson": "Une hausse qui accélère sans nouvelle raison est le signe d'une bulle. Prendre une partie des gains en route, en revenant à sa répartition de départ (rééquilibrer), coûte un peu de hausse et évite l'essentiel de la chute.",
+      "capital": "100000",
+      "assets": [
+        {
+          "code": "ACTIONS",
+          "name": "Panier d'actions",
+          "assetClass": "EQUITY"
+        },
+        {
+          "code": "OBLIGATIONS",
+          "name": "Obligation d'État à 10 ans",
+          "assetClass": "BOND"
+        },
+        {
+          "code": "OR",
+          "name": "Or",
+          "assetClass": "COMMODITY"
+        },
+        {
+          "code": "EURUSD",
+          "name": "Euro contre dollar",
+          "assetClass": "FOREX"
+        }
+      ],
+      "allocation": {
+        "ACTIONS": 0.5,
+        "OBLIGATIONS": 0.4,
+        "OR": 0.1
+      },
+      "objective": {
+        "kind": "BEAT_REFERENCE",
+        "threshold": null
+      },
+      "phases": [
+        {
+          "sessions": 10,
+          "title": "L'euphorie",
+          "headline": "Les actions de la nouvelle technologie montent chaque jour ; tout le monde en parle.",
+          "liquidityFactor": 1.0,
+          "moves": {
+            "ACTIONS": {
+              "totalReturn": 0.25,
+              "volatility": 0.25
+            },
+            "OBLIGATIONS": {
+              "totalReturn": 0.0,
+              "volatility": 0.05
+            },
+            "OR": {
+              "totalReturn": -0.02,
+              "volatility": 0.12
+            },
+            "EURUSD": {
+              "totalReturn": 0.01,
+              "volatility": 0.08
+            }
+          }
+        },
+        {
+          "sessions": 8,
+          "title": "Tout le monde s'y met",
+          "headline": "Des sociétés sans bénéfices valent plus que des industriels centenaires ; les particuliers achètent à crédit.",
+          "liquidityFactor": 1.0,
+          "moves": {
+            "ACTIONS": {
+              "totalReturn": 0.3,
+              "volatility": 0.35
+            },
+            "OBLIGATIONS": {
+              "totalReturn": -0.01,
+              "volatility": 0.05
+            },
+            "OR": {
+              "totalReturn": -0.02,
+              "volatility": 0.12
+            },
+            "EURUSD": {
+              "totalReturn": 0.01,
+              "volatility": 0.08
+            }
+          }
+        },
+        {
+          "sessions": 10,
+          "title": "L'éclatement",
+          "headline": "Les premiers résultats déçoivent ; les ventes se transforment en déroute.",
+          "liquidityFactor": 1.5,
+          "moves": {
+            "ACTIONS": {
+              "totalReturn": -0.45,
+              "volatility": 0.6
+            },
+            "OBLIGATIONS": {
+              "totalReturn": 0.03,
+              "volatility": 0.07
+            },
+            "OR": {
+              "totalReturn": 0.05,
+              "volatility": 0.15
+            },
+            "EURUSD": {
+              "totalReturn": -0.01,
+              "volatility": 0.1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "flash-crash",
+      "title": "Le flash crash",
+      "summary": "En quelques minutes, les actions perdent près de 10 %, puis tout revient : garderez-vous votre sang-froid ?",
+      "context": "Une semaine calme. Votre portefeuille est investi à 70 % en actions, 20 % en obligations et 10 % en or.",
+      "inspiration": "Inspiré du flash crash du 6 mai 2010, quand les indices américains ont perdu près de 9 % en quelques minutes avant de se reprendre ; les chiffres de ce scénario sont fictifs.",
+      "lesson": "Un flash crash efface des points en quelques minutes, puis les rend souvent dans la foulée. Vendre au plus bas, quand la fourchette s'élargit et que les acheteurs disparaissent, transforme une baisse passagère en perte réelle.",
+      "capital": "100000",
+      "assets": [
+        {
+          "code": "ACTIONS",
+          "name": "Panier d'actions",
+          "assetClass": "EQUITY"
+        },
+        {
+          "code": "OBLIGATIONS",
+          "name": "Obligation d'État à 10 ans",
+          "assetClass": "BOND"
+        },
+        {
+          "code": "OR",
+          "name": "Or",
+          "assetClass": "COMMODITY"
+        },
+        {
+          "code": "EURUSD",
+          "name": "Euro contre dollar",
+          "assetClass": "FOREX"
+        }
+      ],
+      "allocation": {
+        "ACTIONS": 0.7,
+        "OBLIGATIONS": 0.2,
+        "OR": 0.1
+      },
+      "objective": {
+        "kind": "MIN_FINAL_RETURN",
+        "threshold": 0.0
+      },
+      "phases": [
+        {
+          "sessions": 5,
+          "title": "Une semaine ordinaire",
+          "headline": "Rien de particulier : les marchés montent doucement.",
+          "liquidityFactor": 1.0,
+          "moves": {
+            "ACTIONS": {
+              "totalReturn": 0.01,
+              "volatility": 0.15
+            },
+            "OBLIGATIONS": {
+              "totalReturn": 0.0,
+              "volatility": 0.05
+            },
+            "OR": {
+              "totalReturn": 0.0,
+              "volatility": 0.12
+            },
+            "EURUSD": {
+              "totalReturn": 0.0,
+              "volatility": 0.08
+            }
+          }
+        },
+        {
+          "sessions": 1,
+          "title": "Le trou d'air",
+          "headline": "En quelques minutes, les actions plongent de près de 10 % ; les ordres de vente ne trouvent plus d'acheteurs.",
+          "liquidityFactor": 4.0,
+          "moves": {
+            "ACTIONS": {
+              "totalReturn": -0.09,
+              "volatility": 0.2
+            },
+            "OBLIGATIONS": {
+              "totalReturn": 0.01,
+              "volatility": 0.05
+            },
+            "OR": {
+              "totalReturn": 0.01,
+              "volatility": 0.12
+            },
+            "EURUSD": {
+              "totalReturn": 0.0,
+              "volatility": 0.08
+            }
+          }
+        },
+        {
+          "sessions": 1,
+          "title": "Le retour",
+          "headline": "Les acheteurs reviennent : l'essentiel de la baisse est effacé dans la séance.",
+          "liquidityFactor": 2.0,
+          "moves": {
+            "ACTIONS": {
+              "totalReturn": 0.08,
+              "volatility": 0.2
+            },
+            "OBLIGATIONS": {
+              "totalReturn": -0.005,
+              "volatility": 0.05
+            },
+            "OR": {
+              "totalReturn": -0.005,
+              "volatility": 0.12
+            },
+            "EURUSD": {
+              "totalReturn": 0.0,
+              "volatility": 0.08
+            }
+          }
+        },
+        {
+          "sessions": 6,
+          "title": "Comme si de rien n'était",
+          "headline": "Les régulateurs enquêtent ; les marchés reprennent leur calme.",
+          "liquidityFactor": 1.0,
+          "moves": {
+            "ACTIONS": {
+              "totalReturn": 0.02,
+              "volatility": 0.15
+            },
+            "OBLIGATIONS": {
+              "totalReturn": 0.0,
+              "volatility": 0.05
+            },
+            "OR": {
+              "totalReturn": 0.0,
+              "volatility": 0.12
+            },
+            "EURUSD": {
+              "totalReturn": 0.0,
+              "volatility": 0.08
+            }
+          }
+        }
+      ]
+    },
+    {
+      "code": "crise-de-liquidite",
+      "title": "La crise de liquidité",
+      "summary": "Tout le monde veut vendre en même temps : même les valeurs refuges baissent, et chaque vente coûte très cher.",
+      "context": "Une inquiétude mondiale grandit. Votre portefeuille est investi à 50 % en actions, 30 % en obligations et 10 % en or ; 10 % sont en liquidités.",
+      "inspiration": "Inspiré de mars 2020, quand même les obligations d'État et l'or ont baissé quelques jours, faute d'acheteurs, avant l'intervention des banques centrales ; les chiffres de ce scénario sont fictifs.",
+      "lesson": "En crise de liquidité, tout baisse ensemble, même les valeurs refuges, et vendre coûte très cher : la fourchette s'élargit et l'impact grandit. Garder des liquidités avant la crise évite de devoir vendre au pire moment, et permet d'acheter quand les prix sont bas.",
+      "capital": "100000",
+      "assets": [
+        {
+          "code": "ACTIONS",
+          "name": "Panier d'actions",
+          "assetClass": "EQUITY"
+        },
+        {
+          "code": "OBLIGATIONS",
+          "name": "Obligation d'État à 10 ans",
+          "assetClass": "BOND"
+        },
+        {
+          "code": "OR",
+          "name": "Or",
+          "assetClass": "COMMODITY"
+        },
+        {
+          "code": "EURUSD",
+          "name": "Euro contre dollar",
+          "assetClass": "FOREX"
+        }
+      ],
+      "allocation": {
+        "ACTIONS": 0.5,
+        "OBLIGATIONS": 0.3,
+        "OR": 0.1
+      },
+      "objective": {
+        "kind": "MIN_FINAL_RETURN",
+        "threshold": -0.1
+      },
+      "phases": [
+        {
+          "sessions": 5,
+          "title": "Inquiétudes",
+          "headline": "Les nouvelles inquiètent ; les marchés reculent, les écarts entre prix d'achat et de vente s'élargissent.",
+          "liquidityFactor": 1.5,
+          "moves": {
+            "ACTIONS": {
+              "totalReturn": -0.05,
+              "volatility": 0.25
+            },
+            "OBLIGATIONS": {
+              "totalReturn": 0.0,
+              "volatility": 0.06
+            },
+            "OR": {
+              "totalReturn": 0.01,
+              "volatility": 0.15
+            },
+            "EURUSD": {
+              "totalReturn": 0.0,
+              "volatility": 0.08
+            }
+          }
+        },
+        {
+          "sessions": 7,
+          "title": "Plus d'acheteurs",
+          "headline": "Tout le monde vend en même temps : actions, obligations et même l'or baissent ; vendre coûte huit fois plus cher.",
+          "liquidityFactor": 8.0,
+          "moves": {
+            "ACTIONS": {
+              "totalReturn": -0.25,
+              "volatility": 0.6
+            },
+            "OBLIGATIONS": {
+              "totalReturn": -0.06,
+              "volatility": 0.15
+            },
+            "OR": {
+              "totalReturn": -0.08,
+              "volatility": 0.3
+            },
+            "EURUSD": {
+              "totalReturn": -0.02,
+              "volatility": 0.12
+            }
+          }
+        },
+        {
+          "sessions": 8,
+          "title": "Les banques centrales interviennent",
+          "headline": "Les banques centrales achètent massivement : les acheteurs reviennent, les prix remontent.",
+          "liquidityFactor": 2.0,
+          "moves": {
+            "ACTIONS": {
+              "totalReturn": 0.12,
+              "volatility": 0.4
+            },
+            "OBLIGATIONS": {
+              "totalReturn": 0.05,
+              "volatility": 0.08
+            },
+            "OR": {
+              "totalReturn": 0.06,
+              "volatility": 0.18
+            },
+            "EURUSD": {
+              "totalReturn": 0.01,
+              "volatility": 0.08
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

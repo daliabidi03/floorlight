@@ -3,6 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { expect, type Page, test, type TestInfo } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
+import { INTERFACE_RUN_ID } from "./interface-scenarios";
 import { marketOrder } from "./orders";
 import {
   loadShift,
@@ -178,6 +179,8 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
           { name: "stratégies avancées", path: "/academy/advanced-strategies" },
           { name: "couverture", path: "/academy/advanced-strategies?onglet=couverture" },
           { name: "trading de paires", path: "/academy/advanced-strategies?onglet=paires" },
+          { name: "scénarios de marché", path: "/academy/scenarios" },
+          { name: "débriefing d'un scénario", path: `/academy/scenarios/runs/${INTERFACE_RUN_ID}` },
         ],
         theme,
       );

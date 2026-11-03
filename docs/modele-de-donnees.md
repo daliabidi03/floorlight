@@ -546,6 +546,8 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `official_reports` | dernier chiffre de chaque période d'un rapport officiel, avec celui de la période d'avant et l'heure du relevé : stocks commerciaux de brut des États-Unis (EIA, chaque semaine ; migration 0022, ADR-014 D5) | ANA-02 |
 | `backtests` | un backtest par ligne (migration 0029, ADR-021 D7) : instrument, devise, période, capital, sources, historique synthétique ou non, versions du modèle et des paramètres d'exécution ; ses stratégies (règles, paramètres, mesures, courbe de valeur, exécutions) en JSON, écrites et lues d'un bloc. Écart avec le plan de la Phase 0 : ni table `strategies` (les stratégies de la bibliothèque sont dans le code, les règles de chaque stratégie testée dans son backtest), ni tables de points et d'exécutions (lues toujours ensemble, jamais à part) | ANA-03, ANA-04, ANA-05, UI-09 |
 | `pairs_backtests` | un backtest de trading de paires par ligne (migration 0033, ADR-024 D4) : les deux instruments et leurs noms, devise commune, période de formation et de trading, capital, règles (formation, seuils d'entrée, de sortie et d'arrêt), modèle estimé (bêta, moyenne et écart-type de l'écart, corrélation) ; la paire et sa référence (mesures, courbe de valeur, exécutions jambe par jambe) et l'écart réduit de chaque séance en JSON ; sources, historique synthétique ou non, versions du modèle et des paramètres d'exécution de chaque instrument | FOR-04, UI-09 |
+| `market_scenarios` | un scénario de marché par ligne (migration 0034, ADR-025) : sa définition en JSON (actifs génériques, répartition de départ, phases avec mouvements, volatilités et liquidité, objectif, textes), sa place dans la liste, archivé ou non ; cinq livrés | FOR-05, ADM-10 |
+| `scenario_runs` | une partie par ligne, à son seul joueur : le scénario copié au départ, la graine, tous les cours générés (révélés séance par séance), la séance jouée, les liquidités, les quantités, les ordres en attente, les exécutions, la valeur à chaque clôture, l'objectif tenu et le rendement final | FOR-05 |
 | `jobs` | file des calculs longs, voir §1 (migration 0029) | NFR-01 |
 
 ```mermaid
@@ -569,6 +571,7 @@ erDiagram
     instruments ||--o{ backtests : "testé sur"
     jobs ||--o| pairs_backtests : "produit"
     instruments ||--o{ pairs_backtests : "A et B de la paire"
+    market_scenarios ||--o{ scenario_runs : "joué dans"
 
     markets {
         text code PK "30 places (21 d'origine, 9 de l'étape D : LSE, BORSA_ITALIANA, BME…) : NYSE, NASDAQ, XETRA, TSE, HKEX, BVMT, CME_GLOBEX, FOREX, BONDS_TND…"
@@ -851,6 +854,30 @@ erDiagram
         jsonb z_scores "écart réduit de chaque séance"
         jsonb execution_parameters_versions "par instrument"
         timestamptz created_at
+    }
+    market_scenarios {
+        text code PK "krach, hausse-des-taux, bulle, flash-crash, crise-de-liquidite…"
+        jsonb definition "actifs, répartition, phases, objectif, textes"
+        boolean is_archived
+        int display_order "unique"
+        uuid updated_by "réf. externe core.users"
+    }
+    scenario_runs {
+        uuid id PK
+        uuid owner_id "réf. externe core.users"
+        text scenario_code FK
+        jsonb scenario "copie du scénario au départ"
+        bigint seed
+        jsonb closes "toutes les séances, révélées une à une"
+        int step "dernière séance jouée"
+        numeric cash
+        jsonb quantities
+        jsonb pending
+        jsonb trades
+        jsonb closing_values
+        text status "IN_PROGRESS, FINISHED"
+        boolean is_objective_met
+        double final_return
     }
     jobs {
         uuid id PK
@@ -1334,7 +1361,7 @@ erDiagram
 |---|---|---|
 | `core.positions.instrument_symbol`, `core.orders.instrument_symbol` | `market.instruments.symbol` | `core-api` garde les instruments en cache, rechargés depuis `market-engine` |
 | `core.scenario_sessions.scenario_code` | `market.market_scenarios.code` | |
-| `market.backtests.owner_id`, `market.pairs_backtests.owner_id`, `*.jobs.owner_id`, `ai.agents.owner_id` | `core.users.id` | UUID seul, aucune donnée personnelle copiée |
+| `market.backtests.owner_id`, `market.pairs_backtests.owner_id`, `market.scenario_runs.owner_id`, `*.jobs.owner_id`, `ai.agents.owner_id` | `core.users.id` | UUID seul, aucune donnée personnelle copiée |
 | `ai.recommendations.portfolio_id` | `core.portfolios.id` | l'application d'une recommandation passe par `POST /api/v1/orders` (feu de risque compris) |
 | `ai.sentiment_scores.article_id` | `market.news_articles.id` | |
 | `market.backtests.execution_parameters_version`, `ai.agent_runs.execution_parameters_version` | `market.execution_parameters` | garantit le « même modèle d'exécution » |
