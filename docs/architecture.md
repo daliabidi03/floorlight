@@ -489,7 +489,8 @@ flowchart LR
 - **Statistiques (ADM-11)** :
   - une fonction SQL par mesure ;
   - les jours clos dans des vues matérialisées, rafraîchies sans bloquer les lectures, au démarrage et chaque nuit ;
-  - la suite calculée à la demande, à partir de la limite gardée dans `statistics_refreshes`.
+  - la suite calculée à la demande, à partir de la limite gardée dans `statistics_refreshes` ;
+  - l'Arène (ADR-026 D8, `GET /api/v1/admin/statistics/arena`) : concours, inscriptions et défis réussis lus à la demande sur un même instantané (`JdbcArenaReadings`), les titres des défis par l'API publique `challenges.ChallengeCatalogue`.
 - **Supervision (ADM-12)** :
   - mesures de Prometheus ;
   - état publié par les processus de market-engine ;

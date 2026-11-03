@@ -13,4 +13,13 @@ public enum ClientPopulation {
             case DEMO -> isDemo;
         };
     }
+
+    /** Filtre des lectures SQL : tous ({@code null}), les seuls comptes de démonstration, ou les seuls vrais. */
+    public Boolean demoFilter() {
+        return switch (this) {
+            case ALL -> null;
+            case REAL -> Boolean.FALSE;
+            case DEMO -> Boolean.TRUE;
+        };
+    }
 }

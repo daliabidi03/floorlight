@@ -48,7 +48,7 @@ public class PlatformStatisticsService {
         LocalDate lastDay = LocalDate.ofInstant(now, ZoneOffset.UTC);
         LocalDate firstDay = lastDay.minusDays(period - 1L);
         Snapshot snapshot = readings.read(
-                firstDay.atStartOfDay(ZoneOffset.UTC).toInstant(), now, demoFilter(population), TOP_INSTRUMENTS);
+                firstDay.atStartOfDay(ZoneOffset.UTC).toInstant(), now, population.demoFilter(), TOP_INSTRUMENTS);
         List<ClientPerformance> clients = performances.clients(population);
         return new PlatformStatistics(
                 firstDay,
@@ -75,14 +75,5 @@ public class PlatformStatisticsService {
                 .map(entry -> new ModuleUsage(entry.getKey(), entry.getValue()))
                 .sorted(Comparator.comparingLong(ModuleUsage::actions).reversed())
                 .toList();
-    }
-
-    /** Tous les clients ({@code null}), les seuls clients de démonstration, ou les seuls vrais. */
-    private static Boolean demoFilter(ClientPopulation population) {
-        return switch (population) {
-            case ALL -> null;
-            case REAL -> Boolean.FALSE;
-            case DEMO -> Boolean.TRUE;
-        };
     }
 }

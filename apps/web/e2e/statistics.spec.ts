@@ -56,6 +56,46 @@ test.describe("statistiques sur la plateforme démarrée", ADMIN_ACCOUNT, () => 
     expect(consoleProblems).toEqual([]);
   });
 
+  test("l'Arène : concours, inscrits et défis réussis, recomptés par population", async ({
+    page,
+  }, testInfo) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await openAdminSession(page);
+    // L'onglet vit dans l'adresse : un lien y mène directement
+    await page.goto("/admin/statistics?onglet=arene");
+    await expect(page.getByRole("tab", { name: "Arène", selected: true })).toBeVisible();
+    await expect(page.getByText("Concours en cours")).toBeVisible();
+    // Les concours, ou l'état vide expliqué sur une plateforme neuve (aucun parcours de l'Arène avant)
+    await expect(
+      page
+        .getByRole("table", { name: "Concours de l'Arène" })
+        .or(page.getByText("Aucun concours sur la période")),
+    ).toBeVisible();
+    // Chaque défi du catalogue, même sans réussite
+    await expect(
+      page.getByRole("list", { name: "Défis réussis" }).getByRole("listitem"),
+    ).toHaveCount(9);
+
+    // Les seuls clients de démonstration : le serveur recompte
+    const demo = page.waitForResponse((response) => {
+      const url = new URL(response.url());
+      return (
+        url.pathname === "/api/v1/admin/statistics/arena" &&
+        url.searchParams.get("population") === "DEMO"
+      );
+    });
+    await page.getByLabel("Clients comptés").selectOption("DEMO");
+    expect((await demo).ok()).toBe(true);
+    await expect(page.getByText("Concours en cours")).toBeVisible();
+
+    const accessibility = await analyzeAccessibility(page);
+    expect(accessibility.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
+      [],
+    );
+    await page.screenshot({ path: testInfo.outputPath("statistiques-arene.png"), fullPage: true });
+    expect(consoleProblems).toEqual([]);
+  });
+
   test("chaque client avec ses performances, et ses portefeuilles un par un", async ({
     page,
   }, testInfo) => {

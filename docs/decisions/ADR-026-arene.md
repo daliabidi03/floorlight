@@ -1,6 +1,6 @@
 # ADR-026 — L'Arène : concours, défis et badges (Phase 6, tranche 6f)
 
-- **Statut :** accepté le 03/11/2026 (concours D1-D4 ; défis et badges D5-D7 ; les statistiques complètent la tranche).
+- **Statut :** accepté le 03/11/2026 (concours D1-D4 ; défis et badges D5-D7 ; statistiques D8).
 - **Exigences concernées :**
   - FOR-06 (concours avec portefeuille dédié, dates, règles et classement ajusté au risque, pas seulement le rendement brut ; défis individuels ; badges) ;
   - ADM-11 (statistiques des concours, décision du 31/10/2026) ;
@@ -67,6 +67,20 @@ Le module `challenges` de core-api existe depuis la Phase 1, vide. Un concours m
 
 - L'export des données personnelles (SEC-05) reçoit une section « arène » : inscriptions aux concours (concours, date, rang et score finals) et défis réussis. La suppression d'un compte l'anonymise (identité) : ses lignes de classement montrent « Compte supprimé ».
 
+## D8 — Statistiques de l'Arène pour l'administration (ADM-11)
+
+- Options :
+  - (a) un champ de plus dans la vue d'ensemble (`GET /api/v1/admin/statistics`) ;
+  - (b) un onglet « Arène » et sa route, `GET /api/v1/admin/statistics/arena?days&population`, mêmes filtres et même permission `statistics:read` ;
+  - (c) les chiffres dans l'Arène, pour le formateur.
+- **Choix : (b).** La vue d'ensemble reste légère (relue toutes les 15 s) ; (c) donnerait au formateur des chiffres de toute la population, réservés à `statistics:read`. L'onglet vit dans l'adresse (`?onglet=arene`), comme ceux de l'Arène.
+- **Lecture SQL dédiée** (ADR-019 D3) : `admin.infrastructure.JdbcArenaReadings`, sur un même instantané ; à la demande, sans vue des jours clos (quelques concours, une ligne par défi réussi). Comptes clients de la population choisie (tous, vrais, démonstration), comme les autres statistiques. Les titres des défis viennent du catalogue, par l'API publique `challenges.ChallengeCatalogue` : l'administration n'en garde aucune copie.
+- **Ce qu'on voit :**
+  - quatre nombres : concours en cours, à venir, inscriptions de la période, badges gagnés pendant la période ;
+  - les concours qui finissent pendant la période ou après (en cours, à venir, terminés, puis archivés ; les plus récents d'abord dans chaque groupe) : inscrits, inscrits qui ont fait exécuter au moins un ordre dans le portefeuille du concours, meilleur score et score médian finals (F-ARN-02) une fois le classement figé ; chacun mène à son classement ;
+  - chaque défi du catalogue, même sans réussite : comptes qui l'ont réussi, et ceux de la période.
+- **Limite dite à l'écran :** un défi se vérifie quand l'élève ouvre l'Arène (D5) : les réussites comptées sont celles **constatées**. Évaluer tous les comptes à chaque lecture des statistiques relirait l'historique de chacun.
+
 ## Écartés
 
 - **Classement au rendement brut** : exclu par le sujet.
@@ -76,5 +90,6 @@ Le module `challenges` de core-api existe depuis la Phase 1, vide. Un concours m
 ## Conséquences
 
 - `core.portfolios` reçoit un type et une fenêtre de trading ; nouvelles tables `competitions`, `competition_entries`, `competition_snapshots` (V48), puis `challenge_completions` (V49).
-- Nouvelles API publiques : `portfolio.CompetitionPortfolios`, `learning.LearnerMilestones` ; `trading.OwnerTrading` donne aussi l'historique des protections.
+- Nouvelles API publiques : `portfolio.CompetitionPortfolios`, `learning.LearnerMilestones`, `challenges.ChallengeCatalogue` ; `trading.OwnerTrading` donne aussi l'historique des protections.
+- Statistiques : `GET /api/v1/admin/statistics/arena`, onglet « Arène » de Administration › Statistiques.
 - L'écran des portefeuilles montre le type « Concours » et ne propose pas de réinitialiser un tel portefeuille.

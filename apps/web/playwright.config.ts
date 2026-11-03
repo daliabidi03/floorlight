@@ -21,6 +21,13 @@ const DEFAULT_WORKERS = Math.max(1, Math.floor(availableParallelism() / 2));
  * requêtes du moteur de marché jusqu'à 5,7 s).
  */
 const MAX_STACK_WORKERS = 2;
+/**
+ * Navigateurs en parallèle pour l'interface seule : 3 au plus. Mesuré le 03/11/2026 sur un poste à
+ * 10 cœurs où la plateforme tourne aussi : à 5, la charge montait de 50 à 110 et un test lourd de
+ * la page Découvrir (planète, défilement mesuré) échouait à chaque passage, jamais le même ; à 3,
+ * 167 tests sur 167 dans le même temps (2,4 min), charge 16. La CI n'en a qu'un (2 processeurs).
+ */
+const MAX_INTERFACE_WORKERS = 3;
 const DESKTOP = { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } };
 /** La mesure des temps de réponse de l'API, lancée seule avant les autres parcours. */
 const LATENCY_SPEC = /api-latency\.spec\.ts$/;
@@ -30,7 +37,10 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: isContinuousIntegration,
   retries: isContinuousIntegration ? 1 : 0,
-  ...(STACK_URL === undefined ? {} : { workers: Math.min(MAX_STACK_WORKERS, DEFAULT_WORKERS) }),
+  workers: Math.min(
+    STACK_URL === undefined ? MAX_INTERFACE_WORKERS : MAX_STACK_WORKERS,
+    DEFAULT_WORKERS,
+  ),
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: STACK_URL ?? PREVIEW_URL,

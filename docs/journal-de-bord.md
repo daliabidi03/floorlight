@@ -5,6 +5,31 @@
 
 ---
 
+## 03/11/2026 — Phase 6, tranche 6f (3/3) : statistiques de l'Arène pour l'administration (ADR-026 D8)
+
+### Fait
+
+- **Onglet « Arène »** d'Administration › Statistiques (ADM-11), `GET /api/v1/admin/statistics/arena?days&population`, permission `statistics:read` : concours en cours et à venir, inscriptions et badges de la période ; chaque concours (en cours, à venir, terminés, archivés) avec ses inscrits, ceux qui ont fait exécuter un ordre dans le portefeuille du concours, meilleur score et score médian finals (F-ARN-02) ; chaque défi avec ses réussites constatées. Mêmes filtres que la vue d'ensemble (période, clients réels ou de démonstration).
+- **Onglets des statistiques dans l'adresse** (`?onglet=arene`), comme ceux de l'Arène : l'onglet passe dans les écrans vérifiés en sombre et en clair.
+- Lecture SQL dédiée (`JdbcArenaReadings`, ADR-019 D3) ; titres des défis par la nouvelle API publique `challenges.ChallengeCatalogue`. Le filtre de population est maintenant une méthode de `ClientPopulation`, partagée par la vue d'ensemble et l'Arène (il était recopié dans le service).
+- ADM-11 est fait.
+
+### Problèmes trouvés et corrigés
+
+- **« figé à la fin » sur des concours qui n'auront jamais de score** (vu sur la capture de la plateforme réelle) : un concours archivé ou sans inscrit montre « — ».
+- **Concours archivés en tête du tableau** : l'ordre est maintenant celui de l'Arène (en cours, à venir, terminés, puis archivés).
+- **Parcours de l'interface seule saturant le poste** : trois passages de `task test:e2e` de suite ont échoué, chaque fois sur un test lourd différent de la page Découvrir (défilement mesuré, WCAG du récit, planète). Chacun passe seul. Cause : cinq navigateurs en parallèle sur un poste où tournent aussi les 23 conteneurs ; charge de 50 à 110. Mesure : trois navigateurs font les 167 tests dans le même temps (2,4 min) à une charge de 16. `playwright.config.ts` borne l'interface seule à 3 navigateurs, comme la plateforme réelle à 2 ; aucun test touché. La CI (un navigateur) ne change pas.
+
+### Problèmes ouverts
+
+- `e2e/home.spec.ts` « au clavier… » a échoué une fois dans `task test:e2e:stack` (déjà vu en B3) : le résumé sur un mois n'est pas arrivé en 5 s. Mesuré dans les journaux de market-engine : entre 12:25:49 et 12:25:58 UTC, **toutes** ses routes publiques ont répondu en 5 à 9 s (classements, résumé, actualités, inflation), contre 0,06 à 0,17 s au calme ; aucune n'a fini entre 12:25:49,2 et 12:25:52,4. Le processus entier s'est figé pendant que le poste était saturé (suite complète, 23 conteneurs) ; rien dans la route elle-même. Seul, le fichier passe (12 sur 12) ; la CI, sur une machine dédiée, l'a passé à chaque commit. Le test n'est pas affaibli ; à reprendre si la CI le confirme.
+
+### Prochaine étape
+
+Tranche 6g : éditeur des contenus pédagogiques (ADM-03, formateur) et suivi des apprenants (`learner_progress:read`, ADR-005), puis le rituel de fin de Phase 6.
+
+---
+
 ## 03/11/2026 — `e2e/dashboard.spec.ts` stabilisé à la cause (problème ouvert depuis 2f)
 
 ### Causes trouvées

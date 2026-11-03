@@ -1498,6 +1498,16 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 - **Test :** `StandingTest` (exemple ci-dessus ; baisse dès le départ comptée depuis le capital ; liquidités seules = 0 ; égalités), `CompetitionIntegrationTest` (un achat suivi d'une baisse de 20 % classe derrière celui resté en liquidités)
 - **Affichage :** Arène, « Classement en direct » puis « Classement final » : score en points (« +5,00 pts »), rendement signé, drawdown, valeur ; bulle « Score ajusté au risque » du glossaire.
 
+### F-ARN-02 — Meilleur score et score médian d'un concours (statistiques)
+
+- **Exigences :** ADM-11 (statistiques des concours, ADR-026 D8).
+- **Définition :** sur les scores finals F-ARN-01 $s_1 \le \dots \le s_n$ des inscrits classés d'un concours (comptes clients de la population choisie) : meilleur score $= s_n$ ; **médiane** $= s_{(n+1)/2}$ si $n$ est impair, $\tfrac{1}{2}(s_{n/2} + s_{n/2+1})$ s'il est pair (interpolation linéaire, `percentile_cont(0.5)` de PostgreSQL). Aucun score tant que le classement n'est pas figé.
+- **Pourquoi la médiane :** un seul élève très en avance ou très en perte ne la déplace pas, contrairement à la moyenne ; elle dit où se situe l'élève du milieu.
+- **Exemple calculé à la main :** deux inscrits, capital 10 000 USD. Le premier achète 50 actions à 100 USD avec 10 USD de commission : valeur $4\,990 + 50 \times 100 = 9\,990$, $R = -0{,}1\,\%$, $DD_{\max} = 10 / 10\,000 = 0{,}1\,\%$, score $-0{,}001 - 0{,}5 \times 0{,}001 = $ **−0,0015** ; le second reste en liquidités : score **0**. Meilleur score **0** ; médiane $(0 - 0{,}0015)/2 = $ **−0,00075**, soit **−0,08 point** à l'écran (deux décimales).
+- **Implémentation :** `core-api/.../admin/infrastructure/JdbcArenaReadings.java` (`max`, `percentile_cont(0.5)`)
+- **Test :** `ArenaStatisticsIntegrationTest` (exemple ci-dessus, sur une vraie base), `ArenaStatisticsPanel.test.tsx` (affichage)
+- **Affichage :** Administration › Statistiques › Arène, colonnes « Meilleur score » et « Score médian » ; « figé à la fin » avant le classement final, « — » sans inscrit ou pour un concours archivé avant.
+
 ## IA (F-AI)
 
 *Prévu en Phase 7 : métriques de prédiction, Markowitz, parité de risque, récompense ajustée au risque de l'agent, z-score d'anomalie, agrégation du sentiment.*
