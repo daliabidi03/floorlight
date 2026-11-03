@@ -5,6 +5,48 @@
 
 ---
 
+## 03/11/2026 — Fin de Phase 6 : rituel (Académie et Arène)
+
+### Identifiants relus un par un (`docs/01`) et passages du sujet d'origine (`docs/00`, §3.3 « Formation et Apprentissage », §5 « Administration et Gestion »)
+
+| ID | Critère d'acceptation | Preuve |
+|---|---|---|
+| OBJ-01, FOR-00 | expérience pédagogique interactive | tranches 6a à 6g ci-dessous ; parcours réel `academy.spec.ts` sur un compte neuf |
+| FOR-01 | 3 parcours, leçons courtes, schémas interactifs, « Essayer dans le simulateur » | 22 leçons (8, 7, 7), 21 schémas ; `AcademyContentFilesTest`, `AcademyIntegrationTest`, `LessonPage.test.tsx`, `academy.spec.ts` |
+| FOR-02 | une fiche complète par classe d'actifs | `AcademyIntegrationTest.eachAssetClassHasACompleteSheet` (Définition, Fonctionnement, Risques, Exemple chiffré) |
+| FOR-03 | exercices faits dans le simulateur, corrigés et expliqués | 11 exercices dont « stop-loss à −5 % » ; `ExerciseGraderTest`, `ExerciseIntegrationTest`, `academy.spec.ts` |
+| FOR-04 | options (call couvert, straddle, spreads), Black-Scholes, couverture, paires | `test_black_scholes.py` (exemples de Hull), `test_hedging.py`, `test_pairs.py`, `advanced-strategies.spec.ts` |
+| FOR-05 | 5 scénarios jouables avec objectif, durée, débriefing | krach, taux, bulle, flash crash, liquidité ; `test_scenarios_integration.py`, `scenarios.spec.ts` |
+| FOR-06 | concours (portefeuille dédié, dates, règles, classement ajusté au risque), défis, badges | `CompetitionIntegrationTest`, `ChallengeIntegrationTest`, `StandingTest` (F-ARN-01 à la main), `arena.spec.ts` |
+| FOR-07 | progression par parcours, scores, compétences, activité | `ProgressPage.test.tsx`, `QuizIntegrationTest`, suivi par le formateur `learning-content.spec.ts` |
+| FOR-08 | quiz d'au moins 5 questions expliquées, évaluation de fin de parcours | `QuizRulesTest`, `QuizIntegrationTest` (400, 404, 409), `EvaluationPage.test.tsx` ; une leçon ne se publie qu'avec 5 questions (`LearningContentRulesTest`) |
+| CTX-02, EXT-08 | interface guidée pour tous | bulles « C'est quoi ? » et « À retenir » sur chaque nouvel écran ; WCAG des nouveaux écrans dans `screens.spec.ts` |
+| CTX-03 | chaque mécanisme relié à l'Académie, et inversement | lien de chaque leçon vers son écran ; bulle → « Apprendre dans l'Académie » ; `GlossaryIntegrationTest` |
+| ADM-03 | contenus pédagogiques : liste, recherche, création, modification, archivage, audités | `LearningContentIntegrationTest`, `learning-content.spec.ts` |
+| ADM-10 | scénarios de marché gérés, audités | `test_scenario_admin_integration.py`, `scenario-admin.spec.ts` |
+| ADM-11 | statistiques, concours compris | `ArenaStatisticsIntegrationTest` (F-ARN-02 à la main), `statistics.spec.ts` |
+
+### Vérifications
+
+- `task check` vert (lint, types, tests web, Python, Java, 167 parcours de l'interface seule, build) et 125 parcours réels verts sur la plateforme démarrée, le 03/11/2026 à 14:31.
+- Matrice : 62 exigences faites, 8 en cours, 87 à faire, 3 reportées ; toutes celles de la Phase 6 sont ✅.
+- Planning : Phase 6 du 02/11 au 03/11/2026, 115 jours d'avance ; jalon J3 atteint.
+
+### Comment le vérifier soi-même (5 étapes)
+
+1. `task up`, puis se connecter en `instructeur@floorlight.test` : Administration › Contenus pédagogiques, « Nouvelle leçon », l'écrire, ajouter 5 questions, « Publier ».
+2. Se connecter avec un compte élève : Académie, la leçon apparaît au bon rang ; lire, passer le quiz, faire un exercice.
+3. Arène : s'inscrire à un concours, passer un ordre, ouvrir « Défis et badges ».
+4. En formateur : Apprendre › Suivi des apprenants, ouvrir l'élève ; en administrateur : Statistiques › Arène.
+5. Académie › Scénarios de marché : jouer le krach jusqu'au débriefing.
+
+### Risques et suites
+
+- Deux tests lourds de l'interface ou de l'accueil peuvent échouer sur un poste saturé (`docs/journal-de-bord.md`, tranche 6f 3/3) ; la CI les passe.
+- La Phase 7 (IA des marchés) demande des modèles à télécharger et à entraîner : licences et taille à vérifier avant de les intégrer.
+
+---
+
 ## 03/11/2026 — Phase 6, tranche 6g : contenus pédagogiques et suivi des apprenants (ADR-027)
 
 ### Fait
