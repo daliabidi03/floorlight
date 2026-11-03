@@ -22,6 +22,9 @@ class JdbcQuizQuestions implements QuizQuestions {
     private static final String COLUMNS =
             "q.lesson_slug, q.position, q.prompt, q.choices::text AS choices, q.answer_index, q.explanation";
 
+    /** Les questions posées aux élèves : actives, d'une leçon publiée (ADR-027 D3). */
+    private static final String ASKED = "q.archived_at IS NULL AND l.status = 'PUBLISHED'";
+
     private final JdbcClient jdbc;
     private final JsonMapper jsonMapper;
 
@@ -33,7 +36,8 @@ class JdbcQuizQuestions implements QuizQuestions {
     @Override
     public List<StoredQuestion> findByLesson(String lessonSlug) {
         return jdbc.sql("SELECT " + COLUMNS
-                        + " FROM core.quiz_questions q WHERE q.lesson_slug = :slug ORDER BY q.position")
+                        + " FROM core.quiz_questions q JOIN core.lessons l ON l.slug = q.lesson_slug"
+                        + " WHERE q.lesson_slug = :slug AND " + ASKED + " ORDER BY q.position")
                 .param("slug", lessonSlug)
                 .query((row, rowNumber) -> questionOf(row))
                 .list();
@@ -43,7 +47,7 @@ class JdbcQuizQuestions implements QuizQuestions {
     public List<StoredQuestion> findByCourse(CourseLevel level) {
         return jdbc.sql("SELECT " + COLUMNS
                         + " FROM core.quiz_questions q JOIN core.lessons l ON l.slug = q.lesson_slug"
-                        + " WHERE l.course_level = :level ORDER BY l.position, q.position")
+                        + " WHERE l.course_level = :level AND " + ASKED + " ORDER BY l.position, q.position")
                 .param("level", level.name())
                 .query((row, rowNumber) -> questionOf(row))
                 .list();

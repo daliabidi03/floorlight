@@ -59,7 +59,20 @@ public enum AuditAction {
     COMPETITION_CREATED("Concours créé"),
     COMPETITION_UPDATED("Concours modifié"),
     COMPETITION_ARCHIVED("Concours archivé"),
-    COMPETITION_JOINED("Inscription à un concours");
+    COMPETITION_JOINED("Inscription à un concours"),
+    COURSE_UPDATED("Parcours modifié"),
+    LESSON_CREATED("Leçon créée"),
+    LESSON_UPDATED("Leçon modifiée"),
+    LESSON_PUBLISHED("Leçon publiée"),
+    LESSON_ARCHIVED("Leçon archivée"),
+    LESSON_MOVED("Leçon déplacée dans son parcours"),
+    QUIZ_QUESTION_ADDED("Question de quiz ajoutée"),
+    QUIZ_QUESTION_REPLACED("Question de quiz remplacée"),
+    QUIZ_QUESTION_ARCHIVED("Question de quiz retirée"),
+    EXERCISE_CREATED("Exercice créé"),
+    EXERCISE_UPDATED("Exercice modifié"),
+    EXERCISE_ARCHIVED("Exercice archivé"),
+    EXERCISE_RESTORED("Exercice rétabli");
 
     private final String label;
 

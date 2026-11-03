@@ -20,8 +20,12 @@ public class AcademyQueries {
         this.academy = academy;
     }
 
-    /** Une leçon, son parcours, et les leçons qui la précèdent et la suivent (null aux bouts). */
-    public record LessonView(PlacedLesson placed, CourseOutline course, LessonOutline previous, LessonOutline next) {}
+    /**
+     * Une leçon, son parcours, son rang parmi les leçons publiées (à partir de 1) et les leçons qui
+     * la précèdent et la suivent (null aux bouts).
+     */
+    public record LessonView(
+            PlacedLesson placed, CourseOutline course, int rank, LessonOutline previous, LessonOutline next) {}
 
     @Transactional(readOnly = true)
     public List<CourseOutline> courses() {
@@ -37,10 +41,11 @@ public class AcademyQueries {
                 .filter(outline -> outline.level() == placed.level())
                 .findFirst()
                 .orElseThrow();
+        // Les voisines dans la liste publiée : un brouillon ou une leçon archivée laisse un rang vide
         List<LessonOutline> lessons = course.lessons();
-        int index = placed.position() - 1;
+        int index = lessons.stream().map(LessonOutline::slug).toList().indexOf(slug);
         LessonOutline previous = index > 0 ? lessons.get(index - 1) : null;
         LessonOutline next = index + 1 < lessons.size() ? lessons.get(index + 1) : null;
-        return new LessonView(placed, course, previous, next);
+        return new LessonView(placed, course, index + 1, previous, next);
     }
 }

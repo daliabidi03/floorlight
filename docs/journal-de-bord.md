@@ -5,6 +5,29 @@
 
 ---
 
+## 03/11/2026 — Phase 6, tranche 6g : contenus pédagogiques et suivi des apprenants (ADR-027)
+
+### Fait
+
+- **Contenus pédagogiques** (ADM-03, `learning_content:manage`, formateur et administrateur) : parcours modifiables ; leçons écrites en brouillon dans un éditeur structuré (sections de blocs, schéma choisi dans le catalogue avec ses valeurs de départ, mots du glossaire, lien vers un écran), modifiées avec leur version (409 si elles ont changé), publiées avec un quiz d'au moins 5 questions, ordonnées, archivées et rétablies ; questions ajoutées, remplacées (l'ancienne gardée pour l'historique) ou retirées ; exercices tirés du catalogue des vérifications, seuils bornés, archivés ou rétablis. Chaque geste au journal d'audit, module « Académie » dans l'usage des modules.
+- **Les élèves ne voient que le publié** : plan des parcours, leçon (404 sinon), quiz et évaluation (questions actives), exercices, lien du glossaire ; rang et voisines calculés sur la liste publiée.
+- **Suivi des apprenants** (`learner_progress:read`, ADR-005) : chaque client sous son pseudonyme, leçons lues, quiz, évaluations et exercices réussis, dernière activité ; puis sa progression, la vue même de « Ma progression » (composant partagé). « À propos » le dit de nouveau.
+- ADM-03, FOR-00 et OBJ-01 sont faits : toutes les exigences de la Phase 6 le sont.
+
+### Problèmes trouvés et corrigés
+
+- **« sur 5 » écrit en dur** dans « Ma progression » : un quiz modifié peut avoir plus de 5 questions. La progression donne le nombre de questions de la meilleure tentative.
+- **Rang d'une leçon** calculé sur son rang en base : avec un brouillon dans le parcours, un élève aurait lu « leçon 9 sur 8 ». Rang et voisines viennent de la liste publiée.
+- **Deux contrats de même nom** (`ExerciseResponse` de l'élève et de l'éditeur) : springdoc n'en gardait qu'un, et le client TypeScript de l'élève perdait `lastCheck` et `isPassed`, sans erreur. Renommés ; `ArchitectureRulesTest.apiContractsHaveDistinctNames` l'interdit désormais (vérifié : il échoue sur l'ancien nom).
+- **Une réponse de quiz vide** passait le domaine (et une réponse absente donnait une erreur 500) : refusée avec une explication.
+- **Archiver une leçon publiée** pouvait laisser un parcours sous 6 leçons (FOR-01) : refusé, expliqué.
+
+### Prochaine étape
+
+Rituel de fin de Phase 6.
+
+---
+
 ## 03/11/2026 — Phase 6, tranche 6f (3/3) : statistiques de l'Arène pour l'administration (ADR-026 D8)
 
 ### Fait

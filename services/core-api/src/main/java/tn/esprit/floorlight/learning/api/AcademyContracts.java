@@ -150,7 +150,7 @@ final class AcademyContracts {
                     lesson.slug(),
                     view.placed().level(),
                     view.course().title(),
-                    view.placed().position(),
+                    view.rank(),
                     view.course().lessons().size(),
                     lesson.title(),
                     lesson.summary(),

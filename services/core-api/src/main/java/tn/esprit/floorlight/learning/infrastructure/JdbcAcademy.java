@@ -38,7 +38,7 @@ class JdbcAcademy implements Academy {
         List<OutlineRow> rows = jdbc.sql("SELECT c.level, c.title AS course_title, c.summary AS course_summary,"
                         + " l.slug, l.title, l.summary, l.duration_minutes, l.asset_class"
                         + " FROM core.courses c JOIN core.lessons l ON l.course_level = c.level"
-                        + " ORDER BY c.position, l.position")
+                        + " WHERE l.status = 'PUBLISHED' ORDER BY c.position, l.position")
                 .query((row, rowNumber) -> new OutlineRow(
                         CourseLevel.valueOf(row.getString("level")),
                         row.getString("course_title"),
@@ -60,7 +60,7 @@ class JdbcAcademy implements Academy {
     @Override
     public Optional<PlacedLesson> findLesson(String slug) {
         return jdbc.sql("SELECT slug, course_level, position, title, summary, duration_minutes, asset_class,"
-                        + " content::text AS content FROM core.lessons WHERE slug = :slug")
+                        + " content::text AS content FROM core.lessons WHERE slug = :slug AND status = 'PUBLISHED'")
                 .param("slug", slug)
                 .query((row, rowNumber) -> new PlacedLesson(
                         CourseLevel.valueOf(row.getString("course_level")), row.getInt("position"), lessonOf(row)))

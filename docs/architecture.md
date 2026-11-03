@@ -424,6 +424,7 @@ flowchart LR
     learning --> portfolio
     learning --> trading
     learning --> market
+    learning --> identity
     admin --> identity
     admin --> learning
     admin --> challenges

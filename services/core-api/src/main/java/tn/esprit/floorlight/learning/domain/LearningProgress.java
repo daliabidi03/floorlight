@@ -20,7 +20,13 @@ public record LearningProgress(List<CourseProgress> courses, List<AcquiredSkill>
     /** Taille de l'historique montré : les dernières actions. */
     public static final int ACTIVITY_LIMIT = 30;
 
-    public record LessonState(LessonOutline lesson, Instant readAt, Integer bestScore, boolean isPassed) {}
+    /**
+     * @param bestScore meilleur score au quiz de la leçon, nul s'il n'a pas été passé
+     * @param questionCount nombre de questions de la tentative de ce meilleur score : un quiz modifié
+     *     par le formateur peut en avoir plus de 5 (ADR-027 D3)
+     */
+    public record LessonState(
+            LessonOutline lesson, Instant readAt, Integer bestScore, Integer questionCount, boolean isPassed) {}
 
     public record EvaluationState(int bestScore, int questionCount, boolean isPassed) {}
 
@@ -91,12 +97,16 @@ public record LearningProgress(List<CourseProgress> courses, List<AcquiredSkill>
                     List<QuizAttempt> quizzes = attempts.stream()
                             .filter(attempt -> lesson.slug().equals(attempt.lessonSlug()))
                             .toList();
-                    Integer best = quizzes.stream()
-                            .map(QuizAttempt::score)
-                            .max(Integer::compare)
+                    QuizAttempt best = quizzes.stream()
+                            .max(Comparator.comparing(QuizAttempt::score))
                             .orElse(null);
                     boolean isPassed = quizzes.stream().anyMatch(QuizAttempt::isPassed);
-                    return new LessonState(lesson, reads.get(lesson.slug()), best, isPassed);
+                    return new LessonState(
+                            lesson,
+                            reads.get(lesson.slug()),
+                            best == null ? null : best.score(),
+                            best == null ? null : best.questions().size(),
+                            isPassed);
                 })
                 .toList();
         List<QuizAttempt> evaluations = attempts.stream()

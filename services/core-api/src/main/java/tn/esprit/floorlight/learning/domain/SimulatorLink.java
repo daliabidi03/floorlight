@@ -1,5 +1,6 @@
 package tn.esprit.floorlight.learning.domain;
 
+import java.util.List;
 import java.util.regex.Pattern;
 
 /**
@@ -8,9 +9,20 @@ import java.util.regex.Pattern;
  */
 public record SimulatorLink(String label, String path) {
 
-    /** Les écrans où l'on pratique ce qu'une leçon explique. */
+    /** Les écrans où l'on pratique ce qu'une leçon explique ; l'éditeur les propose (ADR-027 D1). */
+    public static final List<String> SCREENS = List.of(
+            "/markets",
+            "/trade",
+            "/portfolios",
+            "/transactions",
+            "/strategies",
+            "/my-analyses",
+            "/dashboard",
+            "/academy",
+            "/arena");
+
     private static final Pattern APPLICATION_SCREEN = Pattern.compile(
-            "^/(markets|trade|portfolios|transactions|strategies|my-analyses|dashboard|academy|arena)([/?#][^\\s]*)?$");
+            "^(" + String.join("|", SCREENS.stream().map(Pattern::quote).toList()) + ")([/?#][^\\s]*)?$");
 
     public SimulatorLink {
         if (label == null || label.isBlank()) {

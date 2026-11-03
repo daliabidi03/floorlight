@@ -58,6 +58,16 @@ const BUILT_SCREENS: Record<string, ScreenLoader> = {
   "/admin/users": async () => (await import("@/features/admin/components/UsersPage")).UsersPage,
   "/admin/audit-log": async () =>
     (await import("@/features/admin/components/AuditLogPage")).AuditLogPage,
+  "/admin/learning-content": async () =>
+    (await import("@/features/admin/components/LearningContentPage")).LearningContentPage,
+  "/admin/learning-content/new-lesson": async () =>
+    (await import("@/features/admin/components/LessonEditorPage")).LessonEditorPage,
+  "/admin/learning-content/lessons/:slug": async () =>
+    (await import("@/features/admin/components/LessonEditorPage")).LessonEditorPage,
+  "/academy/learners": async () =>
+    (await import("@/features/academy/components/LearnersPage")).LearnersPage,
+  "/academy/learners/:userId": async () =>
+    (await import("@/features/academy/components/LearnerProgressPage")).LearnerProgressPage,
   "/admin/market-scenarios": async () =>
     (await import("@/features/admin/components/MarketScenariosPage")).MarketScenariosPage,
   "/admin/market-data": async () =>

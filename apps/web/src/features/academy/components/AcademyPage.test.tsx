@@ -82,6 +82,7 @@ describe("Académie (FOR-01, FOR-02)", () => {
       ...firstLesson,
       readAt: "2026-11-02T09:00:00Z",
       bestScore: 5,
+      questionCount: 5,
       isPassed: true,
     };
     beginner.evaluation = { bestScore: 8, questionCount: 10, isPassed: true };

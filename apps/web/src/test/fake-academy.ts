@@ -58,6 +58,7 @@ export function fakeProgress(
         lesson,
         readAt: null,
         bestScore: null,
+        questionCount: null,
         isPassed: false,
       })),
       evaluation: null,

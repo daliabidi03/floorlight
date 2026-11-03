@@ -6,11 +6,17 @@ import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_ACCESS_STANDARD_STREAMS;
 import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_USE_FIELD_INJECTION;
 import static com.tngtech.archunit.library.GeneralCodingRules.NO_CLASSES_SHOULD_USE_JAVA_UTIL_LOGGING;
+import static org.assertj.core.api.Assertions.assertThat;
 
+import com.tngtech.archunit.core.domain.JavaClass;
+import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ImportOption;
 import com.tngtech.archunit.junit.AnalyzeClasses;
 import com.tngtech.archunit.junit.ArchTest;
 import com.tngtech.archunit.lang.ArchRule;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.web.bind.annotation.RestController;
 
 /** Règles de CLAUDE.md §6 et §2, vérifiées à chaque build. */
@@ -43,6 +49,26 @@ class ArchitectureRulesTest {
             .mayNotBeAccessedByAnyLayer()
             .whereLayer("Domain")
             .mayOnlyBeAccessedByLayers("API", "Application", "Infrastructure");
+
+    /**
+     * Le contrat OpenAPI nomme chaque schéma par le nom simple de sa classe : deux DTO de même nom
+     * dans deux contrôleurs n'en font qu'un, sans erreur, et le client TypeScript perd des champs.
+     * Constaté le 03/11/2026 : l'exercice de l'éditeur avait effacé celui de l'élève.
+     */
+    @ArchTest
+    static void apiContractsHaveDistinctNames(JavaClasses imported) {
+        Map<String, List<String>> byName = imported.stream()
+                .filter(type -> type.getPackageName().contains(".api"))
+                .filter(type -> type.isRecord() || type.isEnum())
+                .filter(type -> type.getSimpleName().matches(".*(Response|Request)"))
+                .collect(Collectors.groupingBy(
+                        JavaClass::getSimpleName, Collectors.mapping(JavaClass::getName, Collectors.toList())));
+        assertThat(byName.entrySet().stream()
+                        .filter(entry -> entry.getValue().size() > 1)
+                        .map(entry -> entry.getKey() + " " + entry.getValue())
+                        .toList())
+                .isEmpty();
+    }
 
     /** Le domaine contient les règles métier pures : aucune dépendance à Spring. */
     @ArchTest

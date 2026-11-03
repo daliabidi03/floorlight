@@ -18,6 +18,9 @@ public record QuizQuestion(String prompt, List<String> choices, int answerIndex,
         if (choices == null || choices.size() < MIN_CHOICES || choices.size() > MAX_CHOICES) {
             throw new IllegalArgumentException("« " + prompt + " » : de 3 à 5 réponses attendues");
         }
+        if (choices.stream().anyMatch(choice -> choice == null || choice.isBlank())) {
+            throw new IllegalArgumentException("« " + prompt + " » : réponse vide");
+        }
         choices = List.copyOf(choices);
         if (choices.stream().distinct().count() != choices.size()) {
             throw new IllegalArgumentException("« " + prompt + " » : deux réponses identiques");

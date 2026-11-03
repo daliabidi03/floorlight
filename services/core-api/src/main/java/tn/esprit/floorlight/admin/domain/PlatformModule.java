@@ -16,6 +16,7 @@ public enum PlatformModule {
     MARKET_DATA,
     ADMINISTRATION,
     ARENA,
+    ACADEMY,
     OTHER;
 
     /** Module d'une action du journal ; une action inconnue (retirée depuis) compte dans « autres ». */
@@ -79,6 +80,19 @@ public enum PlatformModule {
                     USERS_EXPORTED,
                     AUDIT_LOG_EXPORTED -> ADMINISTRATION;
             case COMPETITION_CREATED, COMPETITION_UPDATED, COMPETITION_ARCHIVED, COMPETITION_JOINED -> ARENA;
+            case COURSE_UPDATED,
+                    LESSON_CREATED,
+                    LESSON_UPDATED,
+                    LESSON_PUBLISHED,
+                    LESSON_ARCHIVED,
+                    LESSON_MOVED,
+                    QUIZ_QUESTION_ADDED,
+                    QUIZ_QUESTION_REPLACED,
+                    QUIZ_QUESTION_ARCHIVED,
+                    EXERCISE_CREATED,
+                    EXERCISE_UPDATED,
+                    EXERCISE_ARCHIVED,
+                    EXERCISE_RESTORED -> ACADEMY;
         };
     }
 }

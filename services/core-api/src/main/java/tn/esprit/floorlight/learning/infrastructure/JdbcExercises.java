@@ -23,7 +23,8 @@ class JdbcExercises implements Exercises {
     private static final String SELECT = "SELECT e.code, e.lesson_slug, e.title, e.instructions, e.check_type,"
             + " e.parameters::text AS parameters, e.asset_class, e.simulator_label, e.simulator_path"
             + " FROM core.exercises e JOIN core.lessons l ON l.slug = e.lesson_slug"
-            + " JOIN core.courses c ON c.level = l.course_level";
+            + " JOIN core.courses c ON c.level = l.course_level"
+            + " WHERE e.archived_at IS NULL AND l.status = 'PUBLISHED'";
     private static final String ORDER = " ORDER BY c.position, l.position, e.position";
     private static final TypeReference<Map<String, BigDecimal>> PARAMETERS = new TypeReference<>() {};
 
@@ -37,7 +38,7 @@ class JdbcExercises implements Exercises {
 
     @Override
     public List<Exercise> findByLesson(String lessonSlug) {
-        return jdbc.sql(SELECT + " WHERE e.lesson_slug = :slug" + ORDER)
+        return jdbc.sql(SELECT + " AND e.lesson_slug = :slug" + ORDER)
                 .param("slug", lessonSlug)
                 .query((row, rowNumber) -> exerciseOf(row))
                 .list();
@@ -45,7 +46,7 @@ class JdbcExercises implements Exercises {
 
     @Override
     public Optional<Exercise> findByCode(String code) {
-        return jdbc.sql(SELECT + " WHERE e.code = :code")
+        return jdbc.sql(SELECT + " AND e.code = :code")
                 .param("code", code)
                 .query((row, rowNumber) -> exerciseOf(row))
                 .optional();

@@ -41,9 +41,10 @@ public class GlossaryController {
             GlossaryCategory category,
             @Schema(types = {"string", "null"}) String lessonSlug) {
 
-        static GlossaryTermResponse of(GlossaryTerm term) {
+        static GlossaryTermResponse of(GlossaryQueries.Entry entry) {
+            GlossaryTerm term = entry.term();
             return new GlossaryTermResponse(
-                    term.code(), term.term(), term.definition(), term.example(), term.category(), term.lessonSlug());
+                    term.code(), term.term(), term.definition(), term.example(), term.category(), entry.lessonSlug());
         }
     }
 

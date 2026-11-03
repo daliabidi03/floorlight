@@ -39,6 +39,7 @@ describe("Ma progression (FOR-07)", () => {
       ...lesson,
       readAt: "2026-11-02T09:00:00Z",
       bestScore: 4,
+      questionCount: 5,
       isPassed: true,
     };
     progress.skills = [

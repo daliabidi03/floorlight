@@ -23,6 +23,7 @@ export const MODULE_LABELS: Record<ModuleUsageResponseModule, string> = {
   MARKET_DATA: "Marchés et simulation",
   ADMINISTRATION: "Administration",
   ARENA: "Arène",
+  ACADEMY: "Académie (contenus)",
   OTHER: "Autres",
 };
 

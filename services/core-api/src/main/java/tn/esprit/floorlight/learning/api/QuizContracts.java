@@ -135,11 +135,20 @@ final class QuizContracts {
                     description = "Meilleur score au quiz de la leçon")
             Integer bestScore,
 
+            @Schema(
+                    types = {"integer", "null"},
+                    description = "Questions de la tentative de ce meilleur score (5 au moins)")
+            Integer questionCount,
+
             boolean isPassed) {
 
         static LessonProgressResponse of(LessonState state) {
             return new LessonProgressResponse(
-                    LessonOutlineResponse.of(state.lesson()), state.readAt(), state.bestScore(), state.isPassed());
+                    LessonOutlineResponse.of(state.lesson()),
+                    state.readAt(),
+                    state.bestScore(),
+                    state.questionCount(),
+                    state.isPassed());
         }
     }
 

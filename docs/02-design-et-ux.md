@@ -165,11 +165,11 @@ Barre latérale groupée, libellés en français simple :
 | **Laboratoire** | Stratégies & backtesting | ANA-03, ANA-04, ANA-05 |
 | | Agent IA (configuration, journal des décisions, explications) | IA-AGT-* |
 | | Mes analyses | UI-09 |
-| **Apprendre** | Académie (parcours, leçons, exercices, quiz, scénarios, stratégies avancées, progression) | FOR-* |
+| **Apprendre** | Académie (parcours, leçons, exercices, quiz, scénarios, stratégies avancées, progression) · Suivi des apprenants (formateur, « Où en sont mes élèves ? » : chaque élève sous son pseudonyme, puis sa progression, ADR-027 D5) | FOR-*, ADM-03 |
 | | Arène (concours, défis, classements, badges), deux onglets dans l'adresse (`?onglet=defis`) : « Concours », liste des concours (en cours, à venir, terminés) et « Comment se joue le classement » ; « Défis et badges », badges gagnés et une carte par défi (badge, progression, date de réussite) ; un concours (`/arena/competitions/{id}`) : ma participation, règles, classement ajusté au risque sur toute la largeur, en direct puis figé ; le formateur y écrit, modifie et archive les concours (ADR-026) | FOR-06 |
 | **Risk Lab** (`ANALYST`, `ADMIN`) | Stress testing bancaire (banques, scénarios, modèles, résultats, questions XAI) | ST-*, XAI-ST-* |
 | | Actuariat (tarification, marges, sinistralité, provisionnement) | ACT-* |
-| **Administration** (`ADMIN`) | Utilisateurs & rôles · Données de marché & actualités · Contenus pédagogiques · Données IA · Modèles IA · Scénarios de marché · Scénarios de stress · Paramètres de simulation · Résultats · Statistiques (trois onglets dans l'adresse, `?onglet=` : vue d'ensemble, clients et performances, Arène : concours, inscriptions, défis réussis, ADR-026 D8) · Supervision · Journal d'audit | ADM-*, SEC-07 |
+| **Administration** (`ADMIN`) | Utilisateurs & rôles · Données de marché & actualités · Contenus pédagogiques (formateur aussi ; parcours, liste des leçons avec état et quiz, éditeur d'une leçon en onglets Contenu, Quiz, Exercices, ADR-027) · Données IA · Modèles IA · Scénarios de marché · Scénarios de stress · Paramètres de simulation · Résultats · Statistiques (trois onglets dans l'adresse, `?onglet=` : vue d'ensemble, clients et performances, Arène : concours, inscriptions, défis réussis, ADR-026 D8) · Supervision · Journal d'audit | ADM-*, SEC-07 |
 
 Écrans hors barre latérale : page d'accueil publique, connexion / inscription, profil (devise de référence, fuseau horaire, 2FA, export / suppression du compte ; le thème se change par le bouton soleil / lune de la barre du haut), page `/design` (guide vivant du design system, utile en soutenance).
 

@@ -149,9 +149,9 @@ export function AboutPage() {
             comprendre comment fonctionne une salle de marché.
           </li>
           <li>
-            Les enseignants et les formateurs, qui écrivent des concours et des scénarios de marché
-            pour leurs apprenants ; parcours, quiz, exercices et scénarios de l'Académie, concours
-            et défis de l'Arène sont ouverts à tous.
+            Les enseignants et les formateurs, qui écrivent les leçons, les quiz, les exercices, les
+            concours et les scénarios de marché, et suivent la progression de leurs apprenants, vus
+            sous leur pseudonyme.
           </li>
           <li>
             Les analystes, pour mesurer la résistance des banques conventionnelles et islamiques et
