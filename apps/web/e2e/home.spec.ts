@@ -53,6 +53,9 @@ test.describe("page d'accueil, portail de marché", () => {
       "href",
       "/register",
     );
+    // B2 : la recherche d'actif n'est pas sur les pages publiques (elle reste dans l'application)
+    await expect(page.getByRole("button", { name: /Rechercher un actif/ })).toHaveCount(0);
+    await expect(page.getByRole("combobox", { name: /Rechercher/ })).toHaveCount(0);
     await scrollThrough(page);
 
     const summary = page.getByRole("region", { name: "Résumé des marchés" });

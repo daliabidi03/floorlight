@@ -39,3 +39,18 @@ task lighthouse
 Dans `refonte-2/apres/`, en plus des écrans :
 - `accueil.gif` : la page d'accueil parcourue de haut en bas ; `tableau-de-bord.gif` : le tableau de bord d'un client, prix en direct. Images prises par Playwright, assemblées par Pillow (`gif_from_frames.py`, 960 px de large, 0,7 s par image) ;
 - `lighthouse-accueil-mobile.report.html` (et `.json`) : Lighthouse 13.5.0, page d'accueil sur téléphone, passage médian sur trois (`lighthouse.mjs`) : **performance 91** (passages 89, 91, 91), **accessibilité 100**, **décalage de mise en page 0** (cibles : 90, 95, aucun décalage).
+
+### Vérification de B2 et B3 — `refonte-2/b2-b3/` (03/11/2026)
+
+Preuves de la vérification demandée avant la suite de la Phase 6, prises sur la plateforme démarrée (mouvement réduit, cours chargés) ; le comportement lui-même est prouvé par les parcours réels cités.
+
+| Capture | Ce qu'elle montre | Parcours réel qui le prouve |
+|---|---|---|
+| `b2-accueil-sans-recherche.jpg` | l'accueil, sans « Rechercher un actif » (la recherche reste dans l'application, `Ctrl+K`) | `home.spec.ts` |
+| `b2-decouvrir.jpg` | `/discover`, atteinte par le lien « Découvrir » de l'en-tête : la vraie page de contenu | `public-links.spec.ts` |
+| `b2-pied-de-page.jpg` | le pied de page : 16 liens internes, chacun vers sa page | `public-links.spec.ts` (46 liens, sans puis avec session) |
+| `b2-a-propos.jpg` | « À propos » réécrite, rien d'inventé (texte « Pour qui ? » remis à jour le 03/11/2026) | `AboutPage.test.tsx`, `supervision.spec.ts` (version) |
+| `b3-marches-fenetre-filtres.jpg` | Marchés : bouton « Filtres » et sa fenêtre, résultats annoncés | `markets.spec.ts` |
+| `b3-actualites-recherche-instrument.jpg` | actualités : fenêtre « Filtrer les actualités », instruments cherchés en tapant | `markets.spec.ts` |
+| `b3-backtest-compact.jpg` | formulaire de backtest compact : préréglages, sections numérotées, « Lancer » toujours visible | `strategies.spec.ts` |
+| `b3-donnees-de-marche-instruments.jpg`, `b3-donnees-de-marche-flux.jpg` | Données de marché et actualités : recherche, état et « Filtres » sur une barre | `market-data.spec.ts` |

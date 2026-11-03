@@ -5,6 +5,20 @@
 
 ---
 
+## 03/11/2026 — Vérification du travail d'avant la Phase 6 (rapport, B2, B3)
+
+### Fait
+
+- **Rapport et présentation** (commit 6171666) : `docs/rapport/rapport-technique.pdf`, `presentation.pdf`, `presentation.pptx`, `demo.md`, `demo.webm`, tous suivis par git.
+- **B2** (a262609, 7b3757d) et **B3** (61eb9d0) relus point par point sur la plateforme démarrée ; captures dans `docs/captures/design/refonte-2/b2-b3/`, chacune reliée au parcours réel qui prouve le comportement.
+
+### Problèmes trouvés et corrigés
+
+- **« À propos » promettait encore** que les formateurs « pourront suivre la progression de leurs apprenants » et que « parcours, quiz et concours arrivent avec l'Académie » : l'Académie et l'Arène sont en service, et aucun écran ne montre aux formateurs la progression des apprenants. Le texte dit maintenant ce qui existe. La permission `learner_progress:read` (ADR-005, prévue en P6) n'est encore contrôlée par aucune route : à brancher avant la fin de la Phase 6.
+- **Aucun test ne prouvait** l'absence de la recherche d'actif sur les pages publiques : `home.spec.ts` le vérifie.
+
+---
+
 ## 03/11/2026 — Phase 6, tranche 6f (2/3) : défis individuels et badges (ADR-026 D5-D7)
 
 ### Fait
