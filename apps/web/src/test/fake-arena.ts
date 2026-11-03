@@ -1,4 +1,5 @@
 import type {
+  ChallengesResponse,
   CompetitionResponse,
   LeaderboardResponse,
   PortfolioResponse,
@@ -6,6 +7,7 @@ import type {
 
 import type { FakeHandler } from "./fake-api";
 import arena from "./fixtures/arena.json" with { type: "json" };
+import challenges from "./fixtures/challenges.json" with { type: "json" };
 import { jsonResponse } from "./render";
 
 /**
@@ -23,6 +25,13 @@ export const FAKE_COMPETITION_PORTFOLIO = arena.competitionPortfolio as Portfoli
 export const FAKE_ALREADY_JOINED = arena.alreadyJoined;
 export const FAKE_INVALID_COMPETITION = arena.invalid;
 
+/**
+ * Les défis réels (core-api du 03/11/2026) : le trader de démonstration, trois badges gagnés ; le
+ * formateur, aucun.
+ */
+export const FAKE_TRADER_CHALLENGES = challenges.trader as ChallengesResponse;
+export const FAKE_INSTRUCTOR_CHALLENGES = challenges.instructor as ChallengesResponse;
+
 const ROUTE = "/api/v1/competitions";
 
 /** La liste et les classements, tels que le serveur les a renvoyés. */
@@ -32,6 +41,7 @@ export function arenaHandlers(
   const boards = [FAKE_RUNNING_BOARD, FAKE_UPCOMING_BOARD, FAKE_FINISHED_BOARD];
   return {
     [`GET ${ROUTE}`]: () => jsonResponse(200, competitions),
+    "GET /api/v1/me/challenges": () => jsonResponse(200, FAKE_TRADER_CHALLENGES),
     ...Object.fromEntries(
       boards.map((board) => [
         `GET ${ROUTE}/${board.competition.id}/leaderboard`,

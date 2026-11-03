@@ -6,11 +6,16 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.floorlight.trading.OwnerTrading;
 import tn.esprit.floorlight.trading.domain.Order;
+import tn.esprit.floorlight.trading.domain.OrderSource;
 import tn.esprit.floorlight.trading.domain.Orders;
 import tn.esprit.floorlight.trading.domain.Protection;
+import tn.esprit.floorlight.trading.domain.ProtectionLevels;
 import tn.esprit.floorlight.trading.domain.Protections;
 
-/** Ordres et protections en place de portefeuilles donnés, pour les exercices de l'Académie (FOR-03). */
+/**
+ * Ordres et protections de portefeuilles donnés, pour les exercices de l'Académie (FOR-03) et les
+ * défis de l'Arène (FOR-06).
+ */
 @Component
 class OwnerTradingService implements OwnerTrading {
 
@@ -40,6 +45,15 @@ class OwnerTradingService implements OwnerTrading {
                 .toList();
     }
 
+    @Override
+    @Transactional(readOnly = true)
+    public List<ProtectionRecord> protectionsSetOf(List<UUID> portfolioIds) {
+        return portfolioIds.stream()
+                .flatMap(portfolioId -> protections.findByPortfolio(portfolioId).stream())
+                .map(OwnerTradingService::recordOf)
+                .toList();
+    }
+
     private static OrderSummary summaryOf(Order order) {
         return new OrderSummary(
                 order.portfolioId(),
@@ -51,7 +65,18 @@ class OwnerTradingService implements OwnerTrading {
                 order.filledQuantity(),
                 order.limitPrice().orElse(null),
                 order.status().isActive() ? order.statusReason().orElse(null) : null,
-                order.createdAt());
+                order.createdAt(),
+                order.updatedAt());
+    }
+
+    private static ProtectionRecord recordOf(Protection protection) {
+        ProtectionLevels levels = protection.levels();
+        boolean wasStopTriggered = protection
+                .triggeredBy()
+                .filter(source -> source == OrderSource.STOP_LOSS || source == OrderSource.TRAILING_STOP)
+                .isPresent();
+        boolean hasStop = levels.stopLossPrice() != null || levels.trailingPercent() != null || wasStopTriggered;
+        return new ProtectionRecord(protection.portfolioId(), protection.symbol(), hasStop, protection.createdAt());
     }
 
     private static ProtectionSummary summaryOf(Protection protection) {

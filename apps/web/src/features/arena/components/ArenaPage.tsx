@@ -1,142 +1,40 @@
-import { Plus, Trophy } from "lucide-react";
-import { useState } from "react";
+import { useSearchParams } from "react-router";
 
-import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
-import type { CompetitionResponse } from "@/shared/lib/api/generated/core-api";
-import { toProblem } from "@/shared/lib/api/problem";
-import { Button } from "@/shared/ui/Button";
-import { EmptyState } from "@/shared/ui/EmptyState";
-import { ErrorState } from "@/shared/ui/ErrorState";
-import { Notice } from "@/shared/ui/Notice";
 import { PageHeader } from "@/shared/ui/PageHeader";
-import { Skeleton } from "@/shared/ui/Skeleton";
+import { Tabs } from "@/shared/ui/Tabs";
 
-import {
-  useCompetitionChanges,
-  useCompetitions,
-  useJoinCompetitionAction,
-} from "../hooks/useCompetitions";
-import { STATUS_ORDER } from "../utils/competition-text";
-import { CompetitionCard } from "./CompetitionCard";
-import { CompetitionEditorModal } from "./CompetitionEditorModal";
-import { ScoreExplanation } from "./ScoreExplanation";
+import { ChallengesSection } from "./ChallengesSection";
+import { CompetitionsSection } from "./CompetitionsSection";
 
-/** Ceux qui se jouent d'abord, puis ceux qui arrivent, puis les terminés ; chacun par date de début. */
-function inListOrder(competitions: CompetitionResponse[]): CompetitionResponse[] {
-  return [...competitions].sort(
-    (first, second) =>
-      STATUS_ORDER.indexOf(first.status) - STATUS_ORDER.indexOf(second.status) ||
-      first.startsAt.localeCompare(second.startsAt),
-  );
-}
-
-/** L'éditeur : fermé, ouvert pour un nouveau concours (null) ou pour en modifier un. */
-type Editing = { competition: CompetitionResponse | null } | null;
+/** L'onglet ouvert vit dans l'adresse (`?onglet=defis`) : un lien y mène directement. */
+const TAB_PARAMETER = "onglet";
+const COMPETITIONS_TAB = "concours";
+const CHALLENGES_TAB = "defis";
 
 /**
- * L'Arène (FOR-06, ADR-026) : des concours entre élèves, chacun avec son portefeuille dédié, ses
- * dates, ses règles et un classement ajusté au risque. Le formateur les écrit ici (D4).
+ * L'Arène (FOR-06, ADR-026) : des concours entre élèves, au classement ajusté au risque, et des
+ * défis individuels qui donnent chacun un badge.
  */
 export function ArenaPage() {
-  const { hasPermission } = useCurrentUser();
-  const canManage = hasPermission("competition:manage");
-  const canJoin = hasPermission("order:place");
-  const { competitions, error, retry } = useCompetitions();
-  const join = useJoinCompetitionAction();
-  const [editing, setEditing] = useState<Editing>(null);
-  const changes = useCompetitionChanges(() => {
-    setEditing(null);
-  });
-  const openEditor = (competition: CompetitionResponse | null) => {
-    changes.reset();
-    setEditing({ competition });
-  };
+  const [params, setParams] = useSearchParams();
+  const tab = params.get(TAB_PARAMETER) === CHALLENGES_TAB ? CHALLENGES_TAB : COMPETITIONS_TAB;
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Arène"
-        description="Des concours entre élèves : le même capital, les mêmes dates, un portefeuille dédié pour chacun. Le classement tient compte du risque pris, pas seulement du gain."
-        actions={
-          canManage ? (
-            <Button
-              icon={<Plus size={16} aria-hidden="true" />}
-              onClick={() => {
-                openEditor(null);
-              }}
-            >
-              Nouveau concours
-            </Button>
-          ) : undefined
-        }
+        description="Des concours entre élèves, au même capital et aux mêmes dates, classés en tenant compte du risque pris ; et des défis personnels, chacun avec son badge."
       />
-      {!canJoin && (
-        <Notice tone="info" title="Vous suivez les concours sans y concourir">
-          Concourir, c'est trader le portefeuille dédié pendant le concours : l'inscription est
-          réservée aux comptes qui passent des ordres. Les classements restent ouverts.
-        </Notice>
-      )}
-      {join.problem !== null && (
-        <Notice tone="warning" title="Inscription impossible">
-          {join.problem}
-        </Notice>
-      )}
-      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[1fr_24rem]">
-        <section aria-label="Concours" className="flex flex-col gap-4">
-          {error !== null ? (
-            <ErrorState message={toProblem(error).detail} onRetry={retry} />
-          ) : competitions === null ? (
-            <div aria-busy="true" className="flex flex-col gap-4">
-              <Skeleton className="h-48 w-full" />
-              <Skeleton className="h-48 w-full" />
-            </div>
-          ) : competitions.length === 0 ? (
-            <EmptyState
-              icon={<Trophy size={24} aria-hidden="true" />}
-              title="Aucun concours pour l'instant"
-              description={
-                canManage
-                  ? "Écrivez le premier avec « Nouveau concours » : titre, règles, dates et capital."
-                  : "Quand un formateur en ouvrira un, il apparaîtra ici, avec ses dates et ses règles."
-              }
-            />
-          ) : (
-            inListOrder(competitions).map((competition) => (
-              <CompetitionCard
-                key={competition.id}
-                competition={competition}
-                canJoin={canJoin}
-                isJoining={join.joiningId === competition.id}
-                onJoin={() => {
-                  join.join(competition.id);
-                }}
-                onEdit={
-                  canManage
-                    ? () => {
-                        openEditor(competition);
-                      }
-                    : null
-                }
-              />
-            ))
-          )}
-        </section>
-        <ScoreExplanation />
-      </div>
-      {editing !== null && (
-        <CompetitionEditorModal
-          competition={editing.competition}
-          onOpenChange={(isOpen) => {
-            if (!isOpen) {
-              setEditing(null);
-            }
-          }}
-          onSave={(request) => {
-            changes.save(request, editing.competition?.id ?? null);
-          }}
-          isSaving={changes.isSaving}
-          problem={changes.problem}
-        />
-      )}
+      <Tabs
+        label="Arène"
+        value={tab}
+        onValueChange={(value) => {
+          setParams({ [TAB_PARAMETER]: value }, { replace: true });
+        }}
+        items={[
+          { value: COMPETITIONS_TAB, label: "Concours", content: <CompetitionsSection /> },
+          { value: CHALLENGES_TAB, label: "Défis et badges", content: <ChallengesSection /> },
+        ]}
+      />
     </div>
   );
 }

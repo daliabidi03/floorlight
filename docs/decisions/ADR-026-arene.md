@@ -1,6 +1,6 @@
 # ADR-026 — L'Arène : concours, défis et badges (Phase 6, tranche 6f)
 
-- **Statut :** accepté le 03/11/2026 (concours ; défis, badges et statistiques complètent la tranche).
+- **Statut :** accepté le 03/11/2026 (concours D1-D4 ; défis et badges D5-D7 ; les statistiques complètent la tranche).
 - **Exigences concernées :**
   - FOR-06 (concours avec portefeuille dédié, dates, règles et classement ajusté au risque, pas seulement le rendement brut ; défis individuels ; badges) ;
   - ADM-11 (statistiques des concours, décision du 31/10/2026) ;
@@ -46,6 +46,27 @@ Le module `challenges` de core-api existe depuis la Phase 1, vide. Un concours m
 
 - Permission `competition:manage` (formateur, administrateur), dans l'Arène : créer (titre, description, règles, dates, capital, devise), modifier tant que le concours n'a pas commencé, archiver (il disparaît de la liste des élèves ; inscriptions et classements restent). Chaque action est inscrite au journal d'audit.
 
+## D5 — Défis individuels : un catalogue livré, vérifié sur l'historique du compte
+
+- Options :
+  - (a) un catalogue de défis livré avec l'application, chacun vérifié sur l'historique réel du compte, lu par les API publiques des modules ;
+  - (b) des défis écrits par le formateur avec un moteur de règles ;
+  - (c) des défis générés chaque semaine.
+- **Choix : (a).** Comme les exercices (ADR-023 D11), un défi se vérifie sur ce que l'élève a vraiment fait ; (b) demanderait un langage de règles à valider et à expliquer, pour peu de défis ; (c) n'a de sens qu'avec beaucoup d'élèves.
+- **Neuf défis** (FOR-06), chacun avec une cible : premier ordre exécuté ; acheter dans les quatre classes d'actifs ; poser un stop (stop-loss ou suiveur) ; dix ordres exécutés ; cinq leçons lues ; trois quiz de leçon réussis ; une évaluation finale réussie ; s'inscrire à un concours ; finir dans les trois premiers d'un concours d'au moins cinq participants (un podium à trois inscrits ne dirait rien).
+- **Toujours sur l'historique, jamais sur l'état du moment** : ordres exécutés et leur dernière exécution, protections posées un jour (en place, déclenchées ou retirées), lectures et réussites datées, inscriptions et classements finals. Vendre ensuite ne retire rien ; la date d'un défi réussi est celle de l'événement qui l'a rempli (le 5e ordre, la 4e classe d'actifs…), pas celle où l'Arène l'a vu.
+- **Vérifié à la lecture** (`GET /api/v1/me/challenges`) ; la première réussite constatée est gardée (`challenge_completions`) : le badge reste acquis même si l'historique change (portefeuille réinitialisé, concours archivé).
+- Le module `challenges` lit `portfolio.OwnerPositions`, `trading.OwnerTrading`, `market.InstrumentCatalogue` et la nouvelle API `learning.LearnerMilestones` (dates des leçons lues, des quiz et évaluations réussis).
+
+## D6 — Badges : un par défi réussi
+
+- Options : (a) des badges à part, avec leurs propres règles ; (b) un badge par défi, gagné à sa réussite.
+- **Choix : (b).** Un seul mécanisme à expliquer : « réussir un défi donne son badge ». Le nom et l'icône du badge sont dans le catalogue ; l'Arène montre les badges gagnés (avec leur date) et ceux qui restent à gagner, avec leur défi.
+
+## D7 — Données personnelles
+
+- L'export des données personnelles (SEC-05) reçoit une section « arène » : inscriptions aux concours (concours, date, rang et score finals) et défis réussis. La suppression d'un compte l'anonymise (identité) : ses lignes de classement montrent « Compte supprimé ».
+
 ## Écartés
 
 - **Classement au rendement brut** : exclu par le sujet.
@@ -54,5 +75,6 @@ Le module `challenges` de core-api existe depuis la Phase 1, vide. Un concours m
 
 ## Conséquences
 
-- `core.portfolios` reçoit un type et une fenêtre de trading ; nouvelles tables `competitions`, `competition_entries`, `competition_snapshots`.
+- `core.portfolios` reçoit un type et une fenêtre de trading ; nouvelles tables `competitions`, `competition_entries`, `competition_snapshots` (V48), puis `challenge_completions` (V49).
+- Nouvelles API publiques : `portfolio.CompetitionPortfolios`, `learning.LearnerMilestones` ; `trading.OwnerTrading` donne aussi l'historique des protections.
 - L'écran des portefeuilles montre le type « Concours » et ne propose pas de réinitialiser un tel portefeuille.

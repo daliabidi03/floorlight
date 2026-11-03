@@ -30,8 +30,9 @@ async function signOut(page: Page): Promise<void> {
 
 /**
  * L'Arène (FOR-06) de bout en bout : le formateur ouvre un concours déjà commencé, un nouvel élève
- * s'y inscrit, trade son portefeuille dédié et se voit au classement ajusté au risque ; le
- * portefeuille ne se réinitialise pas. Le formateur archive enfin le concours, qui disparaît.
+ * s'y inscrit, trade son portefeuille dédié, voit son défi « Dans l'arène » réussi et se voit au
+ * classement ajusté au risque ; le portefeuille ne se réinitialise pas. Le formateur archive enfin
+ * le concours.
  */
 test.describe("Arène sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
@@ -70,6 +71,21 @@ test.describe("Arène sur la plateforme démarrée", () => {
 
     // Le seul portefeuille du nouvel élève est celui du concours : l'ordre y part
     expect(await marketOrder(page, "Acheter", "KO", "5")).toMatch(/Ordre (exécuté|en attente)/);
+
+    // Défis : l'inscription est un défi réussi, vérifié sur le compte (ADR-026 D5)
+    await page.goto("/arena?onglet=defis");
+    const challenges = page.getByRole("list", { name: "Défis" });
+    await expect(
+      challenges.getByRole("listitem").filter({ hasText: "Dans l'arène" }),
+    ).toContainText(/Gagné le /);
+    await expect(
+      challenges.getByRole("listitem").filter({ hasText: "Les quatre marchés" }),
+    ).toContainText(/sur 4/);
+    const challengesAxe = await analyzeAccessibility(page);
+    expect(challengesAxe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual(
+      [],
+    );
+    await page.screenshot({ path: testInfo.outputPath("arene-defis.png"), fullPage: true });
 
     await page.goto("/arena");
     await page

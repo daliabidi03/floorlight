@@ -8,12 +8,14 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
 import org.springframework.test.web.servlet.assertj.MvcTestResult;
+import tn.esprit.floorlight.learning.LearnerMilestones;
 import tn.esprit.floorlight.support.ApiClient;
 import tn.esprit.floorlight.support.IntegrationTest;
 import tn.esprit.floorlight.support.RecordingIdentityMailer;
@@ -41,6 +43,9 @@ class QuizIntegrationTest {
 
     @Autowired
     private JdbcTemplate jdbcTemplate;
+
+    @Autowired
+    private LearnerMilestones milestones;
 
     private ApiClient api;
     private String learner;
@@ -113,6 +118,32 @@ class QuizIntegrationTest {
 
         assertThat(result).hasStatus(400);
         assertThat(api.body(result).get("code").asString()).isEqualTo("INVALID_ANSWERS");
+    }
+
+    @Test
+    void theArenaCountsEachPassedQuizAndEvaluationOnce() {
+        answer("/api/v1/lessons/" + LESSON + "/quiz/attempts", goodAnswers(LESSON), learner);
+        answer("/api/v1/lessons/" + LESSON + "/quiz/attempts", goodAnswers(LESSON), learner);
+        answer("/api/v1/lessons/" + LESSON + "/quiz/attempts", List.of(9, 9, 9, 9, 9), learner);
+        JsonNode evaluation = api.body(api.post("/api/v1/courses/BEGINNER/evaluations", Map.of(), learner));
+        List<Integer> answers = new ArrayList<>();
+        evaluation
+                .get("questions")
+                .forEach(question -> answers.add(jdbcTemplate.queryForObject(
+                        "SELECT answer_index FROM core.quiz_questions WHERE lesson_slug = ? AND position = ?",
+                        Integer.class,
+                        question.get("lessonSlug").asString(),
+                        question.get("position").asInt())));
+        answer("/api/v1/evaluations/" + evaluation.get("attemptId").asString() + "/answers", answers, learner);
+        UUID userId = UUID.fromString(
+                api.body(api.get("/api/v1/me", learner)).get("id").asString());
+
+        LearnerMilestones.Milestones reached = milestones.of(userId);
+
+        // Le même quiz réussi deux fois compte une fois (ADR-026 D5)
+        assertThat(reached.lessonQuizzesPassed()).hasSize(1);
+        assertThat(reached.evaluationsPassed()).hasSize(1);
+        assertThat(reached.lessonsRead()).isEmpty();
     }
 
     @Test

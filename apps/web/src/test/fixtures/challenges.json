@@ -1,0 +1,192 @@
+{
+  "trader": {
+    "challenges": [
+      {
+        "code": "FIRST_TRADE",
+        "title": "Premier ordre",
+        "description": "Faire exécuter un premier ordre, dans n'importe quel portefeuille.",
+        "target": 1,
+        "progress": 1,
+        "isCompleted": true,
+        "achievedAt": "2026-10-28T15:05:26.556547Z",
+        "badge": { "name": "Premier pas", "icon": "footprints" }
+      },
+      {
+        "code": "FOUR_MARKETS",
+        "title": "Les quatre marchés",
+        "description": "Acheter au moins une fois une action, une obligation, une matière première et une devise.",
+        "target": 4,
+        "progress": 1,
+        "isCompleted": false,
+        "achievedAt": null,
+        "badge": { "name": "Globe-trotter", "icon": "globe" }
+      },
+      {
+        "code": "SAFETY_NET",
+        "title": "Filet de sécurité",
+        "description": "Protéger une position par un stop-loss ou un stop suiveur.",
+        "target": 1,
+        "progress": 0,
+        "isCompleted": false,
+        "achievedAt": null,
+        "badge": { "name": "Prudent", "icon": "shield" }
+      },
+      {
+        "code": "TEN_TRADES",
+        "title": "Dix ordres exécutés",
+        "description": "Faire exécuter dix ordres, achats et ventes confondus.",
+        "target": 10,
+        "progress": 3,
+        "isCompleted": false,
+        "achievedAt": null,
+        "badge": { "name": "Habitué de la salle", "icon": "repeat" }
+      },
+      {
+        "code": "FIVE_LESSONS",
+        "title": "Cinq leçons lues",
+        "description": "Lire cinq leçons de l'Académie.",
+        "target": 5,
+        "progress": 5,
+        "isCompleted": true,
+        "achievedAt": "2026-11-02T22:33:45.822303Z",
+        "badge": { "name": "Curieux", "icon": "book-open" }
+      },
+      {
+        "code": "THREE_QUIZZES",
+        "title": "Trois quiz réussis",
+        "description": "Réussir le quiz de trois leçons différentes.",
+        "target": 3,
+        "progress": 0,
+        "isCompleted": false,
+        "achievedAt": null,
+        "badge": { "name": "Bon élève", "icon": "circle-check" }
+      },
+      {
+        "code": "FINAL_EXAM",
+        "title": "Évaluation finale",
+        "description": "Réussir l'évaluation finale d'un parcours de l'Académie.",
+        "target": 1,
+        "progress": 0,
+        "isCompleted": false,
+        "achievedAt": null,
+        "badge": { "name": "Diplômé", "icon": "graduation-cap" }
+      },
+      {
+        "code": "COMPETITOR",
+        "title": "Dans l'arène",
+        "description": "S'inscrire à un concours.",
+        "target": 1,
+        "progress": 1,
+        "isCompleted": true,
+        "achievedAt": "2026-11-03T02:56:31.988092Z",
+        "badge": { "name": "Compétiteur", "icon": "swords" }
+      },
+      {
+        "code": "PODIUM",
+        "title": "Sur le podium",
+        "description": "Finir dans les trois premiers d'un concours d'au moins cinq participants.",
+        "target": 1,
+        "progress": 0,
+        "isCompleted": false,
+        "achievedAt": null,
+        "badge": { "name": "Médaillé", "icon": "medal" }
+      }
+    ],
+    "badgeCount": 3
+  },
+  "instructor": {
+    "challenges": [
+      {
+        "code": "FIRST_TRADE",
+        "title": "Premier ordre",
+        "description": "Faire exécuter un premier ordre, dans n'importe quel portefeuille.",
+        "target": 1,
+        "progress": 0,
+        "isCompleted": false,
+        "achievedAt": null,
+        "badge": { "name": "Premier pas", "icon": "footprints" }
+      },
+      {
+        "code": "FOUR_MARKETS",
+        "title": "Les quatre marchés",
+        "description": "Acheter au moins une fois une action, une obligation, une matière première et une devise.",
+        "target": 4,
+        "progress": 0,
+        "isCompleted": false,
+        "achievedAt": null,
+        "badge": { "name": "Globe-trotter", "icon": "globe" }
+      },
+      {
+        "code": "SAFETY_NET",
+        "title": "Filet de sécurité",
+        "description": "Protéger une position par un stop-loss ou un stop suiveur.",
+        "target": 1,
+        "progress": 0,
+        "isCompleted": false,
+        "achievedAt": null,
+        "badge": { "name": "Prudent", "icon": "shield" }
+      },
+      {
+        "code": "TEN_TRADES",
+        "title": "Dix ordres exécutés",
+        "description": "Faire exécuter dix ordres, achats et ventes confondus.",
+        "target": 10,
+        "progress": 0,
+        "isCompleted": false,
+        "achievedAt": null,
+        "badge": { "name": "Habitué de la salle", "icon": "repeat" }
+      },
+      {
+        "code": "FIVE_LESSONS",
+        "title": "Cinq leçons lues",
+        "description": "Lire cinq leçons de l'Académie.",
+        "target": 5,
+        "progress": 0,
+        "isCompleted": false,
+        "achievedAt": null,
+        "badge": { "name": "Curieux", "icon": "book-open" }
+      },
+      {
+        "code": "THREE_QUIZZES",
+        "title": "Trois quiz réussis",
+        "description": "Réussir le quiz de trois leçons différentes.",
+        "target": 3,
+        "progress": 0,
+        "isCompleted": false,
+        "achievedAt": null,
+        "badge": { "name": "Bon élève", "icon": "circle-check" }
+      },
+      {
+        "code": "FINAL_EXAM",
+        "title": "Évaluation finale",
+        "description": "Réussir l'évaluation finale d'un parcours de l'Académie.",
+        "target": 1,
+        "progress": 0,
+        "isCompleted": false,
+        "achievedAt": null,
+        "badge": { "name": "Diplômé", "icon": "graduation-cap" }
+      },
+      {
+        "code": "COMPETITOR",
+        "title": "Dans l'arène",
+        "description": "S'inscrire à un concours.",
+        "target": 1,
+        "progress": 0,
+        "isCompleted": false,
+        "achievedAt": null,
+        "badge": { "name": "Compétiteur", "icon": "swords" }
+      },
+      {
+        "code": "PODIUM",
+        "title": "Sur le podium",
+        "description": "Finir dans les trois premiers d'un concours d'au moins cinq participants.",
+        "target": 1,
+        "progress": 0,
+        "isCompleted": false,
+        "achievedAt": null,
+        "badge": { "name": "Médaillé", "icon": "medal" }
+      }
+    ],
+    "badgeCount": 0
+  }
+}

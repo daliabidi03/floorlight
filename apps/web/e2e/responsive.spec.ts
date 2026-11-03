@@ -73,6 +73,7 @@ const PAGES = [
   "/academy/advanced-strategies?onglet=paires",
   "/academy/scenarios",
   "/arena",
+  "/arena?onglet=defis",
   `/arena/competitions/${INTERFACE_COMPETITION_ID}`,
   "/admin/users",
   "/admin/audit-log",

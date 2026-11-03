@@ -185,6 +185,7 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
           { name: "scénarios de marché", path: "/academy/scenarios" },
           { name: "débriefing d'un scénario", path: `/academy/scenarios/runs/${INTERFACE_RUN_ID}` },
           { name: "arène", path: "/arena" },
+          { name: "défis et badges", path: "/arena?onglet=defis" },
         ],
         theme,
       );

@@ -23,6 +23,9 @@ public interface Protections {
 
     List<Protection> findLiveByPortfolio(UUID portfolioId);
 
+    /** Toutes les protections d'un portefeuille, quel que soit leur statut, de la plus ancienne à la plus récente. */
+    List<Protection> findByPortfolio(UUID portfolioId);
+
     List<UUID> findActiveIdsBySymbol(String symbol);
 
     List<String> findActiveSymbols();

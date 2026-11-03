@@ -27,6 +27,10 @@ public interface SpringDataProtections extends JpaRepository<Protection, UUID>, 
     List<Protection> findByPortfolioAndStatus(
             @Param("portfolioId") UUID portfolioId, @Param("statuses") Collection<ProtectionStatus> statuses);
 
+    @Override
+    @Query("SELECT p FROM Protection p WHERE p.portfolioId = :portfolioId ORDER BY p.createdAt")
+    List<Protection> findByPortfolio(@Param("portfolioId") UUID portfolioId);
+
     @Query("SELECT p.id FROM Protection p WHERE p.symbol = :symbol AND p.status = :status ORDER BY p.createdAt")
     List<UUID> findIdsBySymbolAndStatus(@Param("symbol") String symbol, @Param("status") ProtectionStatus status);
 

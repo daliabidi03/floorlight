@@ -5,6 +5,27 @@
 
 ---
 
+## 03/11/2026 — Phase 6, tranche 6f (2/3) : défis individuels et badges (ADR-026 D5-D7)
+
+### Fait
+
+- **Neuf défis** (FOR-06), onglet « Défis et badges » de l'Arène : premier ordre exécuté, les quatre classes d'actifs achetées, un stop posé, dix ordres exécutés, cinq leçons lues, trois quiz de leçon réussis, une évaluation finale réussie, une inscription à un concours, un podium dans un concours d'au moins cinq participants. Chacun donne son badge ; la carte montre l'icône, la progression (« 3 sur 10 ») et la date de réussite.
+- **Vérifiés sur l'historique, pas sur l'état du moment** : le module `challenges` lit les API publiques des autres modules (ordres et historique des protections du trading, catalogue des instruments, nouvelle API `learning.LearnerMilestones`, inscriptions) ; un évaluateur pur date chaque réussite de l'événement qui l'a remplie (le 10e ordre, la 4e classe d'actifs). La première réussite constatée est gardée (`challenge_completions`, V49) : un badge gagné le reste.
+- **Export des données personnelles** (SEC-05) : section « arène » avec les inscriptions aux concours (rang, score et valeur finals) et les défis réussis.
+- FOR-06 est fait.
+
+### Problèmes trouvés et corrigés
+
+- **Données personnelles des concours oubliées** (tranche 6f, 1/3) : les inscriptions n'étaient pas dans l'export du compte ; ajoutées avec les défis (ADR-026 D7), et vérifiées par le test d'intégration.
+- **Un même quiz réussi deux fois** aurait compté deux fois : seule la première réussite de chaque leçon et de chaque parcours compte (`QuizIntegrationTest.theArenaCountsEachPassedQuizAndEvaluationOnce`).
+- **Contrôle superflu** : `recorded_at >= achieved_at` aurait transformé un décalage d'horloge en erreur sur l'écran des défis, sans rien protéger ; retiré avant la première migration.
+
+### Prochaine étape
+
+Tranche 6f, fin : statistiques des concours et des défis pour l'administration (ADM-11).
+
+---
+
 ## 03/11/2026 — Phase 6, tranche 6f (1/3) : les concours de l'Arène (ADR-026)
 
 ### Fait

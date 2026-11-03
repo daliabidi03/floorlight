@@ -418,6 +418,9 @@ flowchart LR
     risk --> portfolio
     risk --> market
     challenges --> portfolio
+    challenges --> trading
+    challenges --> learning
+    challenges --> market
     learning --> portfolio
     learning --> trading
     learning --> market
@@ -467,6 +470,7 @@ flowchart LR
 - **Portefeuille dédié** : le module `challenges` n'appelle que l'API publique `CompetitionPortfolios` du module `portfolio` (ouvrir à l'inscription, valoriser pour le classement). Le portefeuille de concours porte sa fenêtre de trading : le trading la vérifie à la saisie d'un ordre, et le grand livre refuse dans la transaction de l'exécution un ordre en attente déclenché hors de la fenêtre (ADR-026 D1).
 - **Classement** (F-ARN-01) : valeurs relevées à l'inscription, chaque heure (`CompetitionSnapshotJob`) et à la fin ; le classement en direct y ajoute la valeur du moment. Une fois la fin passée, `CompetitionFinalizer` relève la dernière valeur et fige rang, rendement, drawdown et score dans les inscriptions.
 - **Journal d'audit** : concours écrit, modifié, archivé, inscription (`COMPETITION_*`), comptés dans le module « Arène » des statistiques.
+- **Défis et badges** (ADR-026 D5-D6) : à chaque lecture de « Mes défis », `AccountHistoryReader` rassemble l'historique daté du compte par les API publiques (`OwnerPositions`, `OwnerTrading` avec l'historique des protections, `InstrumentCatalogue`, `learning.LearnerMilestones`, inscriptions) ; `ChallengeEvaluator`, pur, en tire la progression et la date de chaque réussite, gardée dans `challenge_completions`.
 
 ### Console d'administration : statistiques et supervision (étape E3, ADR-019)
 

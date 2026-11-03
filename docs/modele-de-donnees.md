@@ -377,7 +377,7 @@ erDiagram
 | `competitions` ✅ | challenges | concours écrit par un formateur : titre, description, règles, dates, capital et devise de chaque portefeuille dédié ; archivé (caché aux élèves) ; `finalized_at` quand le classement final est figé (V48, ADR-026) | FOR-06 |
 | `competition_entries` ✅ | challenges | une inscription par élève et par concours (PK concours + élève), avec son portefeuille dédié (unique) ; rang, rendement, drawdown, score et valeur finals, écrits une fois à la fin (F-ARN-01) | FOR-06 |
 | `competition_snapshots` ✅ | challenges | valeur de chaque portefeuille de concours, relevée à l'inscription, chaque heure et à la fin (PK portefeuille + instant) : la base du drawdown maximal | FOR-06 |
-| `challenges` · `challenge_progress` · `badges` · `user_badges` | challenges | défis individuels et badges | FOR-06 |
+| `challenge_completions` ✅ | challenges | défis individuels réussis (PK élève + code du défi), datés de l'événement qui les a remplis ; le catalogue des neuf défis et de leurs badges est dans le code (`Challenge`), un défi réussi donne son badge (V49, ADR-026 D5-D6) | FOR-06 |
 
 Les parties des scénarios de marché (FOR-05) sont dans le schéma `market` (`scenario_runs`, ADR-025), pas ici.
 
@@ -394,9 +394,6 @@ erDiagram
     competitions ||--o{ competition_entries : "réunit"
     portfolios ||--o| competition_entries : "portefeuille dédié"
     portfolios ||--o{ competition_snapshots : "valeur relevée"
-    badges |o--o{ challenges : "récompense"
-    challenges ||--o{ challenge_progress : "suivi"
-    badges ||--o{ user_badges : "attribué"
 
     courses {
         text level PK "BEGINNER, INTERMEDIATE, ADVANCED"
@@ -494,28 +491,11 @@ erDiagram
         timestamptz taken_at PK
         numeric total_value "24,8 ; >= 0"
     }
-    challenges {
-        uuid id PK
-        text title
-        jsonb rule
-        uuid badge_id FK
-    }
-    challenge_progress {
-        uuid challenge_id PK, FK
+    challenge_completions {
         uuid user_id PK, FK
-        numeric progress
-        timestamptz completed_at
-    }
-    badges {
-        uuid id PK
-        text code UK
-        text title
-        text icon "nom d'icône Lucide"
-    }
-    user_badges {
-        uuid user_id PK, FK
-        uuid badge_id PK, FK
-        timestamptz awarded_at
+        text challenge_code PK "FIRST_TRADE, FOUR_MARKETS… (catalogue dans le code)"
+        timestamptz achieved_at "date de l'événement qui a rempli le défi"
+        timestamptz recorded_at "première fois que l'Arène l'a constaté"
     }
 ```
 
