@@ -1,6 +1,6 @@
 # ADR-024 — Stratégies avancées de l'Académie (Phase 6, tranche 6d)
 
-- **Statut :** accepté le 03/11/2026 (options et couverture ; le trading de paires le complète).
+- **Statut :** accepté le 03/11/2026 (tranche 6d : options, couverture, trading de paires).
 - **Exigences concernées :**
   - FOR-04 (stratégies sur options : call couvert, straddle, spreads, avec diagramme de gain et de perte et prix Black-Scholes ; couverture ; trading de paires) ;
   - EXT-08 et CTX-03 (chaque mot de l'écran au glossaire central, relié à sa leçon) ;
@@ -8,7 +8,7 @@
 - **Liens :**
   - [ADR-021](ADR-021-strategies-et-backtesting.md) : moteur de backtesting, jobs ;
   - [ADR-023](ADR-023-academie-et-arene.md) : Académie, leçons « Les options », « Stratégies d'options », « Couverture et trading de paires » ;
-  - formules F-OPT-01 à F-OPT-04, F-STR-05 et F-STR-06 dans [formules.md](../formules.md).
+  - formules F-OPT-01 à F-OPT-04, F-STR-05 à F-STR-08 dans [formules.md](../formules.md).
 
 ## Contexte
 
@@ -50,6 +50,22 @@ Les leçons de l'Académie dessinent déjà le gain d'une stratégie d'options �
 - **Synchrone** comme les options : `POST /api/v1/market/hedges/evaluate` (`academy:learn`), quelques millisecondes, rien d'enregistré.
 - **Glossaire** (V46) : ratio de couverture, vérification hors échantillon. La base impose un chiffre dans chaque exemple (`CHECK (example ~ '[0-9]')`) : mon premier exemple n'en avait pas, la migration a échoué et a été annulée, l'exemple a été corrigé.
 
+## D4 — Trading de paires : un backtest en calcul long, sur deux jambes, avec sa référence
+
+- Options :
+  - (a) étendre le moteur de backtest d'un instrument (ADR-021) ;
+  - (b) un moteur de paires à part, qui réutilise le modèle d'exécution, les jobs et les mesures ;
+  - (c) un simple graphique de l'écart, sans exécution.
+- **Choix : (b).** Le moteur d'ADR-021 est d'un seul instrument et en position longue seulement ; le tordre pour deux jambes et la vente à découvert le rendrait illisible. (c) ne dirait rien des frais ni du résultat. Le moteur des paires (`app/domain/pairs/`) reprend les fonctions publiques du premier (`market_fill`, `market_at`, `whole_lots`) et ses mesures (`measure_curve`, extraite de `compute_metrics` sans en changer le résultat : les 58 tests du backtest passent tels quels).
+- **Modèle** (F-STR-07) : bêta, moyenne et écart-type de l'écart estimés sur une période de formation (60 à 250 séances, 120 par défaut), avant la période de trading (1 à 5 ans) ; jamais réestimés. Pas de test de cointégration : c'est dit à l'écran.
+- **Règles** (F-STR-08) : entrée au-delà de ±seuil d'entrée (1 à 3 écarts-types, 2), sortie en deçà de ±seuil de sortie (0 à 1, 0,5), arrêt au-delà de ±seuil d'arrêt (2,5 à 6, 4) ; sortie sous l'entrée, arrêt au-dessus (422 sinon). Décision à la clôture, exécution à l'ouverture suivante, comme ADR-021 D2 ; le contrôle « une décision ignore les cours qui la suivent » est repris avec hypothesis.
+- **Défaut trouvé sur données réelles, corrigé avant le commit** : après un arrêt, la paire rentrait dès le lendemain tant que l'écart restait au-delà du seuil d'entrée (or contre argent, deux ans : 98 entrées, 97 arrêts). Règle ajoutée : après un arrêt, aucune entrée tant que l'écart n'est pas revenu près de sa moyenne. Un second défaut, dans la référence (taille réduite d'un lot à la fois, qui n'entrait jamais dans le budget avec un fort impact, et une seule jambe achetée), a été corrigé par la règle du moteur d'ADR-021 (réduction en proportion du dépassement). Chacun a son test, qui échoue sans la correction.
+- **Référence** : la moitié du capital sur chaque instrument, gardée (CLAUDE.md §10, « Référence d'abord »).
+- **Calcul long** (ADR-002 D8) : `POST /api/v1/market/pairs-backtests` (202, `Location`), job `pairs_backtest` pris par `market-jobs`, résultat dans `market.pairs_backtests` (migration 0033), relu par son seul propriétaire ; permission `strategy:run`, comme tout backtest. Un rôle sans elle (formateur) lit l'onglet sans formulaire.
+- **« Mes analyses »** : carte « Mes backtests de paires » (liste exportable en CSV, chacun rouvrable dans l'onglet, `?onglet=paires&resultat=`).
+- **Par défaut** : or contre argent, deux historiques réels. Le résultat du 03/11/2026 est honnête et instructif : le lien s'est rompu pendant le trading, la paire entre une fois puis s'arrête (−3,7 %), quand l'achat-conservation des deux gagne 40,7 %.
+- **Glossaire** (V47) : écart réduit, période de formation.
+
 ## Écartés
 
 - **Volatilité implicite** : il n'y a pas de marché d'options dans le simulateur, donc pas de prix d'option dont la tirer.
@@ -62,4 +78,5 @@ Les leçons de l'Académie dessinent déjà le gain d'une stratégie d'options �
 - Nouveau paquet de domaine `app/domain/options/` (29 tests unitaires, dont la parité call-put et le delta comparé à la pente du prix sur des marchés tirés au hasard) et un service sans état, testé sur une vraie base et un vrai Redis.
 - `InstrumentChoice` (écran « Stratégies ») accepte une liste de classes d'actifs, un libellé et un titre de recherche : le laboratoire des options n'y propose que les actions, celui de la couverture s'en sert deux fois.
 - La page a des onglets gardés dans l'adresse (`?onglet=couverture`) ; « Revoir la leçon » mène à la leçon de l'onglet ouvert.
-- Fixtures `src/test/fixtures/option-lab.json` et `hedge-lab.json` : réponses réelles exportées du moteur, pour les tests de l'écran et l'interface seule des parcours.
+- Fixtures `src/test/fixtures/option-lab.json`, `hedge-lab.json` et `pairs-backtest.json` : réponses réelles exportées du moteur, pour les tests de l'écran et l'interface seule des parcours.
+- Nouvelle table `market.pairs_backtests` (migration 0033) ; le worker `market-jobs` sait calculer deux sortes de jobs.

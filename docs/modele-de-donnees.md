@@ -545,6 +545,7 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `link_checks` | dernière vérification de chaque lien officiel des instruments (`official_links.py`) : atteint, site qui refuse les robots, mort, injoignable, avec le code HTTP et l'heure ; refaite chaque semaine par `official-data` (migration 0024, ADR-014 D7) | règle d'or 6 |
 | `official_reports` | dernier chiffre de chaque période d'un rapport officiel, avec celui de la période d'avant et l'heure du relevé : stocks commerciaux de brut des États-Unis (EIA, chaque semaine ; migration 0022, ADR-014 D5) | ANA-02 |
 | `backtests` | un backtest par ligne (migration 0029, ADR-021 D7) : instrument, devise, période, capital, sources, historique synthétique ou non, versions du modèle et des paramètres d'exécution ; ses stratégies (règles, paramètres, mesures, courbe de valeur, exécutions) en JSON, écrites et lues d'un bloc. Écart avec le plan de la Phase 0 : ni table `strategies` (les stratégies de la bibliothèque sont dans le code, les règles de chaque stratégie testée dans son backtest), ni tables de points et d'exécutions (lues toujours ensemble, jamais à part) | ANA-03, ANA-04, ANA-05, UI-09 |
+| `pairs_backtests` | un backtest de trading de paires par ligne (migration 0033, ADR-024 D4) : les deux instruments et leurs noms, devise commune, période de formation et de trading, capital, règles (formation, seuils d'entrée, de sortie et d'arrêt), modèle estimé (bêta, moyenne et écart-type de l'écart, corrélation) ; la paire et sa référence (mesures, courbe de valeur, exécutions jambe par jambe) et l'écart réduit de chaque séance en JSON ; sources, historique synthétique ou non, versions du modèle et des paramètres d'exécution de chaque instrument | FOR-04, UI-09 |
 | `jobs` | file des calculs longs, voir §1 (migration 0029) | NFR-01 |
 
 ```mermaid
@@ -566,6 +567,8 @@ erDiagram
     data_sources ||--o{ economic_events : "annonce"
     jobs ||--o| backtests : "produit"
     instruments ||--o{ backtests : "testé sur"
+    jobs ||--o| pairs_backtests : "produit"
+    instruments ||--o{ pairs_backtests : "A et B de la paire"
 
     markets {
         text code PK "30 places (21 d'origine, 9 de l'étape D : LSE, BORSA_ITALIANA, BME…) : NYSE, NASDAQ, XETRA, TSE, HKEX, BVMT, CME_GLOBEX, FOREX, BONDS_TND…"
@@ -828,6 +831,25 @@ erDiagram
         text execution_model_version
         int execution_parameters_version
         jsonb strategies "règles, mesures, courbe de valeur, exécutions"
+        timestamptz created_at
+    }
+    pairs_backtests {
+        uuid id PK
+        uuid owner_id "réf. externe core.users"
+        uuid job_id FK "unique"
+        text name
+        text symbol_a FK
+        text symbol_b FK "différent de symbol_a"
+        text currency "devise commune"
+        date formation_first_day
+        date first_day "dernière séance de formation, première décision"
+        date last_day
+        numeric initial_capital
+        jsonb rules "formation, seuils d'entrée, de sortie, d'arrêt"
+        jsonb model "bêta, moyenne et écart-type de l'écart, corrélation"
+        jsonb strategies "paire et référence : mesures, courbe, exécutions"
+        jsonb z_scores "écart réduit de chaque séance"
+        jsonb execution_parameters_versions "par instrument"
         timestamptz created_at
     }
     jobs {
@@ -1312,7 +1334,7 @@ erDiagram
 |---|---|---|
 | `core.positions.instrument_symbol`, `core.orders.instrument_symbol` | `market.instruments.symbol` | `core-api` garde les instruments en cache, rechargés depuis `market-engine` |
 | `core.scenario_sessions.scenario_code` | `market.market_scenarios.code` | |
-| `market.backtests.owner_id`, `*.jobs.owner_id`, `ai.agents.owner_id` | `core.users.id` | UUID seul, aucune donnée personnelle copiée |
+| `market.backtests.owner_id`, `market.pairs_backtests.owner_id`, `*.jobs.owner_id`, `ai.agents.owner_id` | `core.users.id` | UUID seul, aucune donnée personnelle copiée |
 | `ai.recommendations.portfolio_id` | `core.portfolios.id` | l'application d'une recommandation passe par `POST /api/v1/orders` (feu de risque compris) |
 | `ai.sentiment_scores.article_id` | `market.news_articles.id` | |
 | `market.backtests.execution_parameters_version`, `ai.agent_runs.execution_parameters_version` | `market.execution_parameters` | garantit le « même modèle d'exécution » |

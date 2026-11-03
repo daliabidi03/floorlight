@@ -10,18 +10,20 @@ import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { HedgeLab } from "./HedgeLab";
 import { OptionLab } from "./OptionLab";
+import { PAIRS_TAB, PairsLab } from "./PairsLab";
 
 /** L'onglet ouvert vit dans l'adresse (`?onglet=couverture`) : un lien y mène directement. */
 const TAB_PARAMETER = "onglet";
 const TABS = [
   { value: "options", label: "Options", lesson: "strategies-d-options" },
   { value: "couverture", label: "Couverture", lesson: "couverture-et-paires" },
+  { value: PAIRS_TAB, label: "Trading de paires", lesson: "couverture-et-paires" },
 ] as const;
 
 /**
  * Stratégies avancées de l'Académie (FOR-04, ADR-024) : des laboratoires sur de vrais instruments
- * du catalogue, l'un pour les stratégies d'options au prix de Black-Scholes, l'autre pour la
- * couverture d'une position par un autre instrument.
+ * du catalogue : stratégies d'options au prix de Black-Scholes, couverture d'une position par un
+ * autre instrument, backtest de trading de paires.
  */
 export function AdvancedStrategiesPage() {
   const [params, setParams] = useSearchParams();
@@ -33,8 +35,8 @@ export function AdvancedStrategiesPage() {
         description={
           <>
             Composez une stratégie d&apos;options au prix de{" "}
-            <TermLabel label="Black-Scholes" code="black-scholes" />, ou couvrez une position par un
-            autre instrument, sur de vrais instruments du catalogue.
+            <TermLabel label="Black-Scholes" code="black-scholes" />, couvrez une position par un
+            autre instrument, ou testez une paire, sur de vrais instruments du catalogue.
           </>
         }
         actions={
@@ -55,11 +57,13 @@ export function AdvancedStrategiesPage() {
         label="Laboratoires"
         value={tab.value}
         onValueChange={(value) => {
+          // Changer d'onglet oublie le job et le résultat suivis par un autre onglet
           setParams({ [TAB_PARAMETER]: value }, { replace: true });
         }}
         items={[
           { value: "options", label: "Options", content: <OptionLab /> },
           { value: "couverture", label: "Couverture", content: <HedgeLab /> },
+          { value: PAIRS_TAB, label: "Trading de paires", content: <PairsLab /> },
         ]}
       />
     </div>

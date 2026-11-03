@@ -41,6 +41,8 @@ from app.services.news_service import NewsService
 from app.services.official_curve_repository import OfficialCurveRepository
 from app.services.official_report_repository import OfficialReportRepository
 from app.services.option_lab_service import OptionLabService
+from app.services.pairs_backtest_repository import PairsBacktestRepository
+from app.services.pairs_backtest_service import PairsBacktestService
 from app.services.performance_service import PerformanceService
 from app.services.period_statistics_repository import PeriodStatisticsRepository
 from app.services.platform_pulse import PlatformPulseReader
@@ -246,6 +248,20 @@ def get_backtest_service(
     )
 
 
+def get_pairs_backtest_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    executions: Annotated[ExecutionService, Depends(get_execution_service)],
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+) -> PairsBacktestService:
+    return PairsBacktestService(
+        JobRepository(engine),
+        PairsBacktestRepository(engine),
+        CandleRepository(engine),
+        executions,
+        clock,
+    )
+
+
 def get_risk_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
     candles: Annotated[CandleService, Depends(get_candle_service)],
@@ -332,6 +348,7 @@ ExecutionParametersManager = Annotated[
 ]
 ExecutionSimulator = Annotated[ExecutionService, Depends(get_execution_service)]
 Backtests = Annotated[BacktestService, Depends(get_backtest_service)]
+PairsBacktests = Annotated[PairsBacktestService, Depends(get_pairs_backtest_service)]
 
 
 def get_market_overview_service(

@@ -9,6 +9,7 @@ import {
   stubPlatform,
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
+import { FAKE_PAIRS_SUMMARY } from "@/test/fake-advanced-strategies";
 import { fakeBacktest, fakeBacktestSummary } from "@/test/fake-strategies";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
@@ -37,6 +38,7 @@ function stubAnalyses(handlers: Record<string, FakeHandler> = {}, account = TRAD
       jsonResponse(200, [fakeBacktestSummary(SECOND), fakeBacktestSummary(FIRST)]),
     "GET /api/v1/market/backtests/b1": () => jsonResponse(200, FIRST),
     "GET /api/v1/market/backtests/b2": () => jsonResponse(200, SECOND),
+    "GET /api/v1/market/pairs-backtests": () => jsonResponse(200, []),
     ...handlers,
   });
 }
@@ -212,5 +214,19 @@ describe("Mes analyses (UI-09)", () => {
 
     expect(await screen.findByText("Pas de backtest pour votre rôle")).toBeInTheDocument();
     expect(isAsked).toBe(false);
+  });
+
+  it("liste mes backtests de paires, chacun rouvrable dans les stratégies avancées", async () => {
+    stubAnalyses({
+      "GET /api/v1/market/pairs-backtests": () => jsonResponse(200, [FAKE_PAIRS_SUMMARY]),
+    });
+    await renderAppAt("/my-analyses");
+
+    const table = await screen.findByRole("table", { name: "Mes backtests de paires" });
+    const row = within(table).getByRole("row", { name: new RegExp(FAKE_PAIRS_SUMMARY.name) });
+    expect(within(row).getByRole("link", { name: /Rouvrir/ })).toHaveAttribute(
+      "href",
+      `/academy/advanced-strategies?onglet=paires&resultat=${FAKE_PAIRS_SUMMARY.id}`,
+    );
   });
 });

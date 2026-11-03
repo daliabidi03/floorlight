@@ -199,6 +199,8 @@ export const GLOSSARY_CODES = [
   "delta-hedging",
   "hedge-ratio",
   "out-of-sample",
+  "z-score",
+  "formation-period",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

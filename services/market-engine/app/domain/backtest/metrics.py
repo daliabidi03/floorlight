@@ -6,8 +6,10 @@ Taux sans risque du Sharpe : 0 (ADR-021). Le taux du jour serait une donnée que
 ne connaissait pas, et un même taux pour toutes les stratégies ne change pas leur classement.
 """
 
+from collections.abc import Sequence
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import Protocol
 
 from app.domain.backtest.engine import StrategyRun
 from app.domain.risk_metrics import (
@@ -38,24 +40,45 @@ class BacktestMetrics:
     trading_days: int
 
 
+class CostedTrade(Protocol):
+    """Ce qu'une exécution coûte : courtage, fourchette, impact de marché."""
+
+    @property
+    def commission(self) -> Decimal: ...
+
+    @property
+    def spread_cost(self) -> Decimal: ...
+
+    @property
+    def impact_cost(self) -> Decimal: ...
+
+
 def compute_metrics(capital: Decimal, run: StrategyRun) -> BacktestMetrics:
     """La courbe commence au capital de départ, puis une valeur par séance (clôture)."""
-    values = [float(capital), *(float(point.value) for point in run.equity)]
+    return measure_curve(capital, [point.value for point in run.equity], run.trades)
+
+
+def measure_curve(
+    capital: Decimal, closing_values: Sequence[Decimal], trades: Sequence[CostedTrade]
+) -> BacktestMetrics:
+    """Les mesures d'une courbe de valeur (une par séance, à la clôture) et de ses exécutions :
+    celles d'un backtest d'un instrument comme celles du trading de paires (ADR-024 D4)."""
+    values = [float(capital), *(float(value) for value in closing_values)]
     returns = simple_returns(values)
     total_return = values[-1] / values[0] - 1
     return BacktestMetrics(
-        final_value=run.equity[-1].value,
+        final_value=closing_values[-1],
         total_return=total_return,
         annualized_return=annualized_return(total_return, returns.size),
         annualized_volatility=annualized_volatility(returns),
         sharpe_ratio=sharpe_ratio(returns, RISK_FREE_RATE),
         max_drawdown=max_drawdown(values),
-        trade_count=len(run.trades),
-        fees_paid=sum((trade.commission for trade in run.trades), Decimal(0)),
+        trade_count=len(trades),
+        fees_paid=sum((trade.commission for trade in trades), Decimal(0)),
         execution_costs=sum(
-            (trade.spread_cost + trade.impact_cost for trade in run.trades), Decimal(0)
+            (trade.spread_cost + trade.impact_cost for trade in trades), Decimal(0)
         ),
-        trading_days=len(run.equity),
+        trading_days=len(closing_values),
     )
 
 

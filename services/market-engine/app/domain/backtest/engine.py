@@ -179,18 +179,11 @@ def _execute(
     order: _Order, bar: DailyBar, account: _Account, costs: InstrumentCosts
 ) -> _Order | None:
     """Exécute l'ordre à l'ouverture ; rend ce qui reste à vendre (vente partielle), sinon rien."""
-    market = MarketSnapshot(
-        price=bar.open,
-        tick_size=costs.tick_size,
-        lot_size=costs.lot_size,
-        annual_volatility=costs.annual_volatility,
-        average_daily_volume=costs.average_daily_volume,
-        is_session_open=True,
-    )
+    market = market_at(bar.open, costs)
     if order.side is OrderSide.BUY:
         _buy(order, bar.day, market, account, costs)
         return None
-    fill = _fill(OrderSide.SELL, account.quantity, market, costs.parameters)
+    fill = market_fill(OrderSide.SELL, account.quantity, market, costs.parameters)
     account.cash = (account.cash + fill.notional - fill.commission).quantize(AMOUNT_QUANTUM)
     account.quantity -= fill.quantity
     account.trades.append(_trade(bar.day, OrderSide.SELL, order.reason, fill))
@@ -209,7 +202,7 @@ def _buy(
     for _ in range(MAX_SIZING_ATTEMPTS):
         if quantity <= 0:
             return
-        fill = _fill(OrderSide.BUY, quantity, market, costs.parameters)
+        fill = market_fill(OrderSide.BUY, quantity, market, costs.parameters)
         cost = fill.notional + fill.commission
         if cost <= account.cash:
             previous = account.quantity * (account.entry_price or Decimal(0))
@@ -219,7 +212,7 @@ def _buy(
             account.has_entered = True
             account.trades.append(_trade(day, OrderSide.BUY, order.reason, fill))
             return
-        smaller = _whole_lots(quantity * account.cash / cost, costs.lot_size)
+        smaller = whole_lots(quantity * account.cash / cost, costs.lot_size)
         quantity = smaller if smaller < quantity else quantity - costs.lot_size
 
 
@@ -228,16 +221,29 @@ def _affordable_quantity(cash: Decimal, price: Decimal, costs: InstrumentCosts) 
     parameters = costs.parameters
     ask = price * (1 + parameters.spread_bps / BASIS_POINTS_PER_UNIT * HALF)
     unit_cost = ask * (1 + parameters.commission_bps / BASIS_POINTS_PER_UNIT)
-    return _whole_lots(cash / unit_cost, costs.lot_size)
+    return whole_lots(cash / unit_cost, costs.lot_size)
 
 
-def _whole_lots(quantity: Decimal, lot_size: Decimal) -> Decimal:
+def market_at(price: Decimal, costs: InstrumentCosts) -> MarketSnapshot:
+    """Le marché d'un instrument à l'ouverture d'une séance, pour le modèle d'exécution."""
+    return MarketSnapshot(
+        price=price,
+        tick_size=costs.tick_size,
+        lot_size=costs.lot_size,
+        annual_volatility=costs.annual_volatility,
+        average_daily_volume=costs.average_daily_volume,
+        is_session_open=True,
+    )
+
+
+def whole_lots(quantity: Decimal, lot_size: Decimal) -> Decimal:
     return (quantity / lot_size).to_integral_value(rounding=ROUND_FLOOR) * lot_size
 
 
-def _fill(
+def market_fill(
     side: OrderSide, quantity: Decimal, market: MarketSnapshot, parameters: ExecutionParameters
 ) -> Fill:
+    """Un ordre au marché par le modèle d'exécution unique (séance ouverte : toujours exécuté)."""
     outcome = simulate_execution(
         OrderToExecute(side, OrderType.MARKET, quantity), market, parameters
     )

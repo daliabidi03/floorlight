@@ -150,6 +150,8 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-STR-04 | Courbe en base 100 (comparaison de backtests) | UI-09, ANA-05 | `apps/web features/my-analyses/utils/comparison.ts::baseHundredCurves` | `comparison.test.ts` | ✅ |
 | F-STR-05 | Ratio de couverture de variance minimale | FOR-04 | `market-engine/app/domain/hedging.py::estimate_hedge`, `hedge_units` | `test_hedging.py`, `test_hedge_lab_integration.py` | ✅ |
 | F-STR-06 | Efficacité d'une couverture vérifiée hors échantillon | FOR-04 | `hedging.py::verify_hedge`, `split_sessions` | `test_hedging.py`, `test_hedge_lab_integration.py` | ✅ |
+| F-STR-07 | Modèle d'une paire et écart réduit | FOR-04 | `market-engine/app/domain/pairs/model.py::estimate_pair`, `PairModel.z_score` | `test_pairs.py` | ✅ |
+| F-STR-08 | Backtest de trading de paires | FOR-04, ANA-03, UI-09 | `pairs/engine.py::run_pairs`, `run_reference`, `services/pairs_backtest_service.py` | `test_pairs.py`, `test_pairs_backtests_integration.py` | ✅ |
 | F-OPT-01 | Prix de Black-Scholes d'un call et d'un put européens | FOR-04 | `market-engine/app/domain/options/black_scholes.py::option_price`, `d1_d2` | `test_black_scholes.py` | ✅ |
 | F-OPT-02 | Sensibilités d'une option (grecques) | FOR-04 | `black_scholes.py::option_greeks` | `test_black_scholes.py` | ✅ |
 | F-OPT-03 | Volatilité historique et taux continu donnés au modèle | FOR-04 | `options/market_inputs.py::historical_volatility`, `continuous_rate` | `test_market_inputs.py`, `test_option_lab_integration.py` | ✅ |
@@ -1137,6 +1139,28 @@ Les mesures d'un backtest réutilisent celles du risque d'un portefeuille, appli
 - **Implémentation :** `hedging.py::verify_hedge`, `split_sessions` ; `hedge_lab_service.py`
 - **Test :** `test_hedging.py` (exemple ci-dessus ; une mauvaise couverture ajoute du risque), `test_hedge_lab_integration.py`
 - **Affichage :** courbes « Position seule » et « Position couverte », tableau « Le risque, avec et sans couverture », ligne « À retenir ».
+
+### F-STR-07 — Modèle d'une paire et écart réduit
+
+- **Exigences :** FOR-04.
+- **Définition :** sur les seules séances de formation, moindres carrés $\ln A = \alpha + \beta \ln B$ ; écart $s_t = \ln A_t - \beta \ln B_t$, de moyenne $m$ et d'écart-type $e$ (sans biais, $n - 1$) ; chaque jour ensuite, écart réduit $z_t = (s_t - m)/e$. Une paire sans lien positif ($\beta \le 0$) ou un cours immobile ne donne aucun modèle (le job échoue avec une explication).
+- **Hypothèses et limites :** aucun test de cointégration : le modèle suppose que l'écart revient à sa moyenne, ce que la période de trading confirme ou non ; $\beta$, $m$, $e$ fixés à la fin de la formation, jamais réestimés (aucun biais d'anticipation).
+- **Source :** Gatev, Goetzmann et Rouwenhorst (2006), « Pairs Trading: Performance of a Relative-Value Arbitrage Rule » ; Vidyamurthy, *Pairs Trading* (2004), ch. 5.
+- **Exemple calculé à la main :** $\ln B = (0, 1, 2, 3)$, $\ln A = (0, 2, 3, 5)$ : $\beta = 8/5 =$ **1,6**, $\alpha = 2{,}5 - 1{,}6 \times 1{,}5 =$ **0,1** ; écart $(0\,;\,0{,}4\,;\,-0{,}2\,;\,0{,}2)$, moyenne **0,1**, écart-type $\sqrt{0{,}2/3} =$ **0,2582**. Avec $\beta = 1$, $m = 0$, $e = 0{,}1$, A à 125 et B à 100 : $z = \ln(1{,}25)/0{,}1 =$ **2,23**.
+- **Implémentation :** `market-engine/app/domain/pairs/model.py::estimate_pair`, `PairModel.z_score`
+- **Test :** `tests/domain/pairs/test_pairs.py` (« TestModel »)
+- **Affichage :** Académie › Stratégies avancées › Trading de paires (« Le modèle de la paire », graphique « L'écart réduit et ses seuils »).
+
+### F-STR-08 — Backtest de trading de paires
+
+- **Exigences :** FOR-04, ANA-03 (mêmes règles de temps), UI-09.
+- **Définition :** décision à la clôture $t$ avec $z_t$, exécution à l'ouverture de $t + 1$, jambe par jambe, par le modèle d'exécution unique (F-TRD-*). À plat et autorisée à entrer : $z_t \ge z_e$ (seuil d'entrée) → vendre A, acheter B ; $z_t \le -z_e$ → acheter A, vendre B. En position : sortie quand l'écart est revenu ($|z_t| \le z_s$ du bon côté), arrêt quand il s'emballe ($|z_t| \ge z_a$ du mauvais côté). **Après un arrêt, aucune entrée tant que $|z| > z_s$.** Taille à l'ouverture : $q_A = \lfloor 0{,}5\,V / P_A \rfloor$ lots, $q_B = \lfloor \beta\,q_A P_A / P_B \rfloor$ lots. Valeur à la clôture $= $ liquidités $+ q_A P_A + q_B P_B$ (quantités négatives : vendues à découvert). Référence : la moitié du capital sur chaque instrument, achetée à la première ouverture, gardée (CLAUDE.md §10). Mesures : celles de F-STR-02, F-RSK-01, F-RSK-05, F-RSK-06, sur la courbe de valeur (`measure_curve`).
+- **Hypothèses et limites :** ventes à découvert sans dépôt de garantie ni coût d'emprunt ; ni dividendes ni intérêts ; deux instruments de même devise ; une fermeture partielle (volume du jour) se termine les jours suivants.
+- **Exemple calculé à la main (sans frais, $\beta = 1$, $m = 0$, $e = 0{,}1$, B à 100, capital 10 000) :** A 100 → 125 ($z = 2{,}23$) : 40 A vendus à 125, 50 B achetés à 100 ; A → 104 ($z = 0{,}39$) : sortie à 104, gain $40 \times 21 =$ **840** (valeur 10 840). A → 80 ($z = -2{,}23$) : 62 A achetés, 49 B vendus ; A → 98 : gain $62 \times 18 =$ **1 116**. A → 125 puis 160 ($z = 4{,}70$) : arrêt, perte $40 \times 35 =$ **1 400**. Après cet arrêt, A à 130 puis 135 ($z = 2{,}62$ et $3{,}00$) : aucune entrée ; A à 103 ($z = 0{,}30$) puis 125 : nouvelle entrée.
+- **Défaut trouvé et corrigé (03/11/2026) :** sans la règle « après un arrêt, attendre le retour de l'écart », l'or contre l'argent sur deux ans (lien rompu, $z$ jamais sous 0,57) donnait 98 entrées et 97 arrêts, un jour sur deux ; avec elle, une entrée et un arrêt.
+- **Implémentation :** `market-engine/app/domain/pairs/engine.py::run_pairs`, `run_reference` ; `services/pairs_backtest_service.py` ; mesures `backtest/metrics.py::measure_curve`
+- **Test :** `tests/domain/pairs/test_pairs.py` (exemples ci-dessus ; frais payés sur chaque jambe ; référence achetée dans son budget malgré un fort impact ; aucune décision ne change quand les cours qui la suivent changent, avec hypothesis), `tests/integration/test_pairs_backtests_integration.py`
+- **Affichage :** courbes « la paire contre l'achat-conservation », tableau des mesures, exécutions, « Mes analyses ».
 
 ## Académie (F-EDU)
 

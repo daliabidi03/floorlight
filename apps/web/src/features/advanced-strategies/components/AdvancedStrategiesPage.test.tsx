@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -6,6 +6,7 @@ import type {
   HedgeRequest,
   InstrumentSummary,
   OptionStrategyRequest,
+  PairsBacktestCreateRequest,
 } from "@/shared/lib/api/generated/market-engine";
 import {
   fakeAccount,
@@ -15,9 +16,11 @@ import {
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
 import {
+  FAKE_PAIRS_BACKTEST,
   FAKE_SYNTHETIC_HEDGE,
   hedgeLabHandlers,
   optionLabHandlers,
+  pairsBacktestHandlers,
 } from "@/test/fake-advanced-strategies";
 import { catalogueHandlers, FAKE_INSTRUMENTS } from "@/test/fake-market";
 import { jsonResponse, renderAppAt } from "@/test/render";
@@ -252,5 +255,99 @@ describe("Stratégies avancées : laboratoire de la couverture (FOR-04)", () => 
     await user.clear(value);
     await user.type(value, "50");
     expect(screen.getByText("Un montant de 100 à 100 000 000, au centime près.")).toBeVisible();
+  });
+});
+
+function openPairsLab(
+  path: string,
+  handlers: Record<string, FakeHandler> = {},
+  requests: PairsBacktestCreateRequest[] = [],
+  account = TRADER,
+) {
+  stubPlatform({
+    ...sessionHandlers(account),
+    ...catalogueHandlers([...FAKE_INSTRUMENTS, oil("GC", "Or"), oil("SI", "Argent")]),
+    ...optionLabHandlers(),
+    ...pairsBacktestHandlers(requests),
+    ...handlers,
+  });
+  return renderAppAt(path);
+}
+
+describe("Stratégies avancées : trading de paires (FOR-04)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("lance le backtest de paires, le suit, puis montre la paire contre sa référence", async () => {
+    const user = userEvent.setup();
+    const requests: PairsBacktestCreateRequest[] = [];
+    await openPairsLab("/academy/advanced-strategies?onglet=paires", {}, requests);
+
+    expect(await screen.findByText("Aucun backtest de paires affiché")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Lancer le backtest de paires" }));
+
+    const takeaway = await screen.findByText(/Le trading de paires n'a pas fait mieux/);
+    expect(plain(takeaway.textContent)).toContain(
+      "que l'achat-conservation de Or et de Argent : -3,7 % contre +40,7 %, frais compris",
+    );
+    expect(requests[0]).toEqual({
+      symbolA: "GC",
+      symbolB: "SI",
+      years: 2,
+      formationDays: 120,
+      entryZ: 2,
+      exitZ: 0.5,
+      stopZ: 4,
+      initialCapital: "10000",
+    });
+    expect(
+      screen.getByRole("table", { name: "Chaque exécution de la paire, jambe par jambe" }),
+    ).toBeVisible();
+    expect(screen.getByText(/Vente à découvert de \d+ GC/)).toBeVisible();
+    expect(
+      screen.getByRole("group", { name: "Graphique : écart réduit de la paire et ses seuils" }),
+    ).toBeVisible();
+  });
+
+  it("rouvre un résultat depuis l'adresse", async () => {
+    await openPairsLab(
+      `/academy/advanced-strategies?onglet=paires&resultat=${FAKE_PAIRS_BACKTEST.id}`,
+    );
+
+    expect(await screen.findByText(/Le trading de paires n'a pas fait mieux/)).toBeVisible();
+    const trades = screen.getByRole("table", {
+      name: "Chaque exécution de la paire, jambe par jambe",
+    });
+    expect(within(trades).getAllByText("Arrêt : écart emballé")).toHaveLength(2);
+  });
+
+  it("des seuils incohérents sont expliqués avant tout envoi", async () => {
+    const user = userEvent.setup();
+    const requests: PairsBacktestCreateRequest[] = [];
+    await openPairsLab("/academy/advanced-strategies?onglet=paires", {}, requests);
+
+    const exit = await screen.findByRole("slider", { name: "Seuil de sortie" });
+    const entry = screen.getByRole("slider", { name: "Seuil d'entrée" });
+    fireEvent.change(entry, { target: { value: "1" } });
+    fireEvent.change(exit, { target: { value: "1" } });
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Le seuil de sortie doit rester sous le seuil d'entrée.",
+    );
+    expect(screen.getByRole("button", { name: "Lancer le backtest de paires" })).toBeDisabled();
+    await user.click(screen.getByRole("button", { name: "Lancer le backtest de paires" }));
+    expect(requests).toEqual([]);
+  });
+
+  it("un rôle sans backtest le lit, sans formulaire", async () => {
+    const instructor = fakeAccount({
+      roles: ["INSTRUCTOR"],
+      permissions: ["market:read", "academy:learn"],
+    });
+    await openPairsLab("/academy/advanced-strategies?onglet=paires", {}, [], instructor);
+
+    expect(await screen.findByText("Pas de backtest pour votre rôle")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Lancer le backtest de paires" })).toBeNull();
   });
 });

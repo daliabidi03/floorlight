@@ -177,6 +177,7 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
           { name: "évaluation finale", path: "/academy/evaluations/debutant" },
           { name: "stratégies avancées", path: "/academy/advanced-strategies" },
           { name: "couverture", path: "/academy/advanced-strategies?onglet=couverture" },
+          { name: "trading de paires", path: "/academy/advanced-strategies?onglet=paires" },
         ],
         theme,
       );

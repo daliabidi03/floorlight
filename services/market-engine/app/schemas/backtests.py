@@ -287,13 +287,13 @@ def _strategy_response(strategy: StoredStrategy) -> StrategyResultResponse:
         parameters=strategy.parameters,
         rules=to_rules_schema(strategy.rules),
         rules_text=describe_rules(strategy.rules),
-        metrics=_metrics_response(strategy.metrics),
+        metrics=to_metrics_response(strategy.metrics),
         equity=[_point_response(point) for point in strategy.equity],
         trades=[_trade_response(trade) for trade in strategy.trades],
     )
 
 
-def _metrics_response(metrics: BacktestMetrics) -> BacktestMetricsResponse:
+def to_metrics_response(metrics: BacktestMetrics) -> BacktestMetricsResponse:
     return BacktestMetricsResponse(
         final_value=metrics.final_value,
         total_return=metrics.total_return,

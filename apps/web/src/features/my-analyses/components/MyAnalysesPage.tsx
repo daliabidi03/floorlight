@@ -9,11 +9,14 @@ import { Notice } from "@/shared/ui/Notice";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
+import { usePairsBacktests } from "@/features/advanced-strategies/hooks/usePairsBacktests";
+
 import { useComparedBacktests } from "../hooks/useComparedBacktests";
 import { useSavedBacktests } from "../hooks/useSavedBacktests";
 import { compareParamOf, comparedIdsOf, MAX_COMPARED_BACKTESTS } from "../utils/comparison";
 import { BacktestComparison } from "./BacktestComparison";
 import { SavedBacktestsTable } from "./SavedBacktestsTable";
+import { SavedPairsBacktestsTable } from "./SavedPairsBacktestsTable";
 
 const BACKTEST_PERMISSION = "strategy:run";
 const MIN_COMPARED = 2;
@@ -31,6 +34,7 @@ export function MyAnalysesPage() {
   // coup (le routeur navigue en transition) ; elle ne sert qu'à l'ouverture de la page.
   const [selectedIds, setSelectedIds] = useState(() => comparedIdsOf(params.get("compare")));
   const saved = useSavedBacktests(canBacktest);
+  const pairs = usePairsBacktests(canBacktest);
   const savedIds = new Set(saved.backtests?.map((backtest) => backtest.id) ?? []);
   // Un identifiant inconnu (supprimé, ou celui d'un autre) est ignoré, jamais demandé
   const comparedIds = selectedIds.filter((id) => savedIds.has(id));
@@ -106,6 +110,21 @@ export function MyAnalysesPage() {
               )}
             </Card>
           )}
+          <Card
+            title="Mes backtests de paires"
+            description="Testés dans les stratégies avancées de l'Académie ; chacun s'y rouvre."
+          >
+            {pairs.backtests !== null ? (
+              <SavedPairsBacktestsTable backtests={pairs.backtests} />
+            ) : pairs.error !== null ? (
+              <ErrorState
+                message="Vos backtests de paires sont indisponibles pour le moment."
+                onRetry={pairs.retry}
+              />
+            ) : (
+              <Skeleton className="h-32" />
+            )}
+          </Card>
         </>
       ) : (
         <Notice tone="info" title="Pas de backtest pour votre rôle">

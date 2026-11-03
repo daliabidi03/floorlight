@@ -1,6 +1,8 @@
 import type {
   HedgeEvaluationResponse,
   HedgeRequest,
+  PairsBacktestCreateRequest,
+  PairsBacktestResponse,
   OptionStrategyEvaluationResponse,
   OptionStrategyRequest,
   OptionStrategyShapeResponse,
@@ -9,6 +11,8 @@ import type {
 import { type FakeHandler, sentJson } from "./fake-api";
 import hedgeLab from "./fixtures/hedge-lab.json" with { type: "json" };
 import optionLab from "./fixtures/option-lab.json" with { type: "json" };
+import pairsBacktest from "./fixtures/pairs-backtest.json" with { type: "json" };
+import { fakeJob } from "./fake-strategies";
 import { jsonResponse } from "./render";
 
 /**
@@ -60,5 +64,40 @@ export function hedgeLabHandlers(requests: HedgeRequest[] = []): Record<string, 
         request.exposureSymbol === "KO" ? FAKE_SYNTHETIC_HEDGE : FAKE_OIL_HEDGE,
       );
     },
+  };
+}
+
+/**
+ * Un vrai backtest de paires (moteur de marché du 03/11/2026, compte trader de démonstration) :
+ * l'or contre l'argent sur deux ans, historiques réels. Le lien s'est rompu : une entrée, un arrêt.
+ */
+export const FAKE_PAIRS_BACKTEST = pairsBacktest.backtest as PairsBacktestResponse;
+export const FAKE_PAIRS_SUMMARY = pairsBacktest.summary;
+export const PAIRS_JOB_ID = "j0000000-0000-0000-0000-000000000009";
+
+/** Lancement accepté, job fini, résultat relu : le parcours d'un calcul long, d'un coup. */
+export function pairsBacktestHandlers(
+  requests: PairsBacktestCreateRequest[] = [],
+): Record<string, FakeHandler> {
+  return {
+    "POST /api/v1/market/pairs-backtests": (init) => {
+      requests.push(sentJson(init) as PairsBacktestCreateRequest);
+      return jsonResponse(202, fakeJob({ jobId: PAIRS_JOB_ID, kind: "pairs_backtest" }));
+    },
+    [`GET /api/v1/market/jobs/${PAIRS_JOB_ID}`]: () =>
+      jsonResponse(
+        200,
+        fakeJob({
+          jobId: PAIRS_JOB_ID,
+          kind: "pairs_backtest",
+          status: "SUCCEEDED",
+          progress: 100,
+          message: "Terminé",
+          resultId: FAKE_PAIRS_BACKTEST.id,
+        }),
+      ),
+    [`GET /api/v1/market/pairs-backtests/${FAKE_PAIRS_BACKTEST.id}`]: () =>
+      jsonResponse(200, FAKE_PAIRS_BACKTEST),
+    "GET /api/v1/market/pairs-backtests": () => jsonResponse(200, [FAKE_PAIRS_SUMMARY]),
   };
 }

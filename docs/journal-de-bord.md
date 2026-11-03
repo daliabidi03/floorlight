@@ -5,7 +5,7 @@
 
 ---
 
-## 03/11/2026 — Phase 6, tranche 6d (options et couverture) : laboratoires des stratégies avancées (ADR-024)
+## 03/11/2026 — Phase 6, tranche 6d : stratégies avancées, options, couverture, trading de paires (ADR-024)
 
 ### Fait
 
@@ -14,6 +14,7 @@
 - **market-engine** : domaine pur `app/domain/options/` (F-OPT-01 à 04, exemples de Hull recalculés, parité call-put et delta vérifiés sur des marchés tirés au hasard) ; `GET /api/v1/market/option-strategies`, `POST /api/v1/market/option-strategies/evaluate` (permission `academy:learn`, synchrone).
 - **Glossaire** (V45) : grecques, seuil de rentabilité, couverture en delta, reliés à leur leçon.
 - **Couverture** (onglet de la même page, ADR-024 D3) : une position couverte par un autre instrument de même devise ; ratio de variance minimale estimé sur la première moitié de l'année, couverture vérifiée sur la seconde, que l'estimation n'a pas vue (F-STR-05, F-STR-06) ; courbes de la position seule et couverte, risque avec et sans couverture. Glossaire V46 : ratio de couverture, vérification hors échantillon.
+- **Trading de paires** (troisième onglet, ADR-024 D4) : backtest en calcul long (job `pairs_backtest`, worker `market-jobs`, table `market.pairs_backtests`), modèle de la paire estimé sur une période de formation seulement (F-STR-07), deux jambes par le modèle d'exécution unique, décision à la clôture et exécution à l'ouverture suivante, comparé à l'achat-conservation des deux (F-STR-08) ; écart réduit et ses seuils, mesures, exécutions ; rangé dans « Mes analyses », rouvrable. Glossaire V47 : écart réduit, période de formation. FOR-04 est fait.
 
 ### Problèmes trouvés et corrigés
 
@@ -24,10 +25,18 @@
 - **Historique synthétique sans corrélation** : Coca-Cola couvert par PepsiCo donnait ρ = 0,005, parce que l'historique de PepsiCo est synthétique, tiré indépendamment de celui de Coca-Cola. Ce n'est pas une erreur de calcul, mais l'écran ne le disait pas : il le dit maintenant, et la couverture par défaut est le WTI par le Brent (deux historiques réels, ρ = 0,90).
 - **Exemple du glossaire sans chiffre** : la base refuse un exemple sans chiffre ; la migration V46 a échoué au démarrage de core-api, a été annulée par Flyway, puis corrigée avant tout commit.
 - **Tuile trop longue** : « Vendre 84 Pétrole brut Brent (BZ), 9 229,08 USD » tenait sur quatre lignes en gros caractères (capture du parcours) ; la tuile dit « Vendre 84 BZ », le détail passe dans « Méthode ».
+- **Entrées et arrêts en boucle** (trading de paires, données réelles) : l'or contre l'argent sur deux ans donnait 98 entrées et 97 arrêts. Le lien s'était rompu (écart réduit jamais sous 0,57, au-delà de l'arrêt 44 % du temps) et la paire rentrait le lendemain de chaque arrêt. Règle ajoutée : après un arrêt, attendre que l'écart revienne près de sa moyenne. Résultat : une entrée, un arrêt. Un test reproduit le défaut.
+- **Référence à une seule jambe** : la taille de l'achat baissait d'un lot à la fois, et n'entrait jamais dans le budget avec un fort impact de marché ; reprise de la règle du backtest d'ADR-021 (réduction en proportion du dépassement). Un test reproduit le défaut ; un premier essai de ce test passait sans la correction, il a été refait avec un instrument bon marché, jusqu'à échouer sans elle.
+- **Mesures partagées** : `compute_metrics` délègue à `measure_curve`, qui sert aussi aux paires ; les 58 tests du backtest passent sans changement.
+
+### Problèmes ouverts
+
+- `e2e/discover.spec.ts` (« aucun décalage ni tâche longue pendant le défilement ») a relevé une tâche de 54 ms pendant `task check`, sous la charge de toute la suite ; seul, il passe trois fois sur trois. Même famille que `dashboard.spec.ts`, `home.spec.ts` et `risk.spec.ts` : la charge du poste. Le test n'est pas affaibli ; la CI fait foi.
+- Avec un petit capital, un instrument cher se trade par une seule unité (or à 2 761 USD pour 10 000 de capital) : le dimensionnement en lots entiers le montre tel quel ; à garder en tête pour les scénarios (6e).
 
 ### Prochaine étape
 
-Tranche 6d, fin : trading de paires (backtest en job avec le modèle d'exécution unique, comparé à une référence, rangé dans « Mes analyses »).
+Tranche 6e : scénarios de marché jouables (krach, hausse des taux, bulle, flash crash, crise de liquidité) avec objectif, durée et débriefing (FOR-05), et leur gestion par l'administrateur (ADM-10).
 
 ---
 

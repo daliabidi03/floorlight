@@ -69,6 +69,7 @@ const PAGES = [
   "/academy/progress",
   "/academy/advanced-strategies",
   "/academy/advanced-strategies?onglet=couverture",
+  "/academy/advanced-strategies?onglet=paires",
   "/admin/users",
   "/admin/audit-log",
   "/admin/supervision",

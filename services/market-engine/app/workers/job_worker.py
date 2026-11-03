@@ -23,6 +23,8 @@ from app.services.candle_repository import CandleRepository
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.execution_parameters_service import ExecutionParametersService
 from app.services.execution_service import ExecutionService
+from app.services.pairs_backtest_repository import PairsBacktestRepository
+from app.services.pairs_backtest_service import PAIRS_KIND, PairsBacktestService
 from app.services.simulation_repository import SimulationRepository
 from app.workers.heartbeat_file import beat
 from floorlight_jobs import JobRepository, JobWorker, RedisJobEvents
@@ -51,10 +53,17 @@ def run_jobs(settings: Settings, stop: threading.Event) -> None:
             executions,
             lambda: datetime.now(UTC),
         )
+        pairs_backtests = PairsBacktestService(
+            jobs,
+            PairsBacktestRepository(engine),
+            CandleRepository(engine),
+            executions,
+            lambda: datetime.now(UTC),
+        )
         worker = JobWorker(
             jobs,
             RedisJobEvents(redis, settings.service_name),
-            {BACKTEST_KIND: backtests.run},
+            {BACKTEST_KIND: backtests.run, PAIRS_KIND: pairs_backtests.run},
             lambda: datetime.now(UTC),
             beat=lambda: beat(settings.heartbeat_file),
         )
