@@ -43,6 +43,7 @@ from app.api import (
     public_demo,
     public_market,
     public_places,
+    scenario_admin,
     scenarios,
 )
 from app.api.internal_access import INTERNAL_PREFIX, require_service_token
@@ -73,6 +74,7 @@ protected_router.include_router(backtests.router)
 protected_router.include_router(option_lab.router)
 protected_router.include_router(pairs_backtests.router)
 protected_router.include_router(scenarios.router)
+protected_router.include_router(scenario_admin.router)
 protected_router.include_router(jobs.router)
 protected_router.include_router(fundamentals.router)
 protected_router.include_router(news.router)

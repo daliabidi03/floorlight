@@ -203,6 +203,7 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
           { name: "courbes des taux", path: "/admin/simulation-settings?onglet=courbes" },
           { name: "coûts d'exécution", path: "/admin/simulation-settings?onglet=execution" },
           { name: "historique des réglages", path: "/admin/simulation-settings?onglet=historique" },
+          { name: "scénarios de marché (administration)", path: "/admin/market-scenarios" },
           { name: "statistiques", path: "/admin/statistics" },
           { name: "supervision", path: "/admin/supervision" },
           { name: "journal d'audit", path: "/admin/audit-log" },

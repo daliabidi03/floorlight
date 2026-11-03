@@ -93,6 +93,79 @@ class ScenarioRepository:
             row = connection.execute(query, {"code": code}).mappings().one_or_none()
         return None if row is None else _scenario(row)
 
+    def run_counts(self) -> dict[str, int]:
+        """Nombre de parties de chaque scénario (console d'administration)."""
+        query = text("SELECT scenario_code, count(*) AS runs FROM scenario_runs GROUP BY 1")
+        with self.engine.connect() as connection:
+            return {row.scenario_code: int(row.runs) for row in connection.execute(query)}
+
+    def code_exists(self, connection: Connection, code: str) -> bool:
+        query = text("SELECT 1 FROM market_scenarios WHERE code = :code")
+        return connection.execute(query, {"code": code}).first() is not None
+
+    def insert_scenario(
+        self, connection: Connection, scenario: Scenario, author_id: UUID, now: datetime
+    ) -> None:
+        """Un nouveau scénario, placé en fin de liste."""
+        query = text(
+            """
+            INSERT INTO market_scenarios (code, definition, display_order, created_at, updated_at,
+                                          updated_by)
+            VALUES (:code, CAST(:definition AS jsonb),
+                    (SELECT coalesce(max(display_order), 0) + 1 FROM market_scenarios),
+                    :now, :now, :author_id)
+            """
+        )
+        connection.execute(
+            query,
+            {
+                "code": scenario.code,
+                "definition": json.dumps(scenario_to_json(scenario), ensure_ascii=False),
+                "now": now,
+                "author_id": author_id,
+            },
+        )
+
+    def update_scenario(
+        self, connection: Connection, scenario: Scenario, author_id: UUID, now: datetime
+    ) -> bool:
+        """Remplace la définition ; faux si le scénario n'existe pas."""
+        query = text(
+            """
+            UPDATE market_scenarios
+            SET definition = CAST(:definition AS jsonb), updated_at = :now,
+                updated_by = :author_id
+            WHERE code = :code
+            """
+        )
+        result = connection.execute(
+            query,
+            {
+                "code": scenario.code,
+                "definition": json.dumps(scenario_to_json(scenario), ensure_ascii=False),
+                "now": now,
+                "author_id": author_id,
+            },
+        )
+        return result.rowcount == 1
+
+    def set_archived(
+        self, connection: Connection, code: str, is_archived: bool, author_id: UUID, now: datetime
+    ) -> bool:
+        """Archive ou rétablit ; faux si le scénario n'existe pas."""
+        query = text(
+            """
+            UPDATE market_scenarios
+            SET is_archived = :is_archived, updated_at = :now, updated_by = :author_id
+            WHERE code = :code
+            """
+        )
+        result = connection.execute(
+            query,
+            {"code": code, "is_archived": is_archived, "now": now, "author_id": author_id},
+        )
+        return result.rowcount == 1
+
     def insert_run(self, run: StoredRun) -> None:
         query = text(
             """

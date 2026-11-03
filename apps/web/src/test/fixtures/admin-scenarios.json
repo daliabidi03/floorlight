@@ -1,0 +1,120 @@
+{
+  "list": [
+    {
+      "code": "krach",
+      "title": "Le krach",
+      "sessionCount": 20,
+      "objectiveText": "Ne jamais perdre plus de 10 % depuis le plus haut.",
+      "isArchived": false,
+      "updatedAt": "2026-11-03T01:27:41.434809Z",
+      "runCount": 2
+    },
+    {
+      "code": "hausse-des-taux",
+      "title": "La hausse brutale des taux",
+      "sessionCount": 24,
+      "objectiveText": "Finir avec une perte de 5 % au plus.",
+      "isArchived": false,
+      "updatedAt": "2026-11-03T01:27:41.434809Z",
+      "runCount": 0
+    },
+    {
+      "code": "bulle",
+      "title": "La bulle",
+      "sessionCount": 28,
+      "objectiveText": "Faire mieux que l'investisseur passif, qui garde sa répartition de départ.",
+      "isArchived": false,
+      "updatedAt": "2026-11-03T01:27:41.434809Z",
+      "runCount": 0
+    },
+    {
+      "code": "flash-crash",
+      "title": "Le flash crash",
+      "sessionCount": 13,
+      "objectiveText": "Finir sans perte.",
+      "isArchived": false,
+      "updatedAt": "2026-11-03T01:27:41.434809Z",
+      "runCount": 0
+    },
+    {
+      "code": "crise-de-liquidite",
+      "title": "La crise de liquidité",
+      "sessionCount": 20,
+      "objectiveText": "Finir avec une perte de 10 % au plus.",
+      "isArchived": false,
+      "updatedAt": "2026-11-03T01:27:41.434809Z",
+      "runCount": 0
+    }
+  ],
+  "krach": {
+    "code": "krach",
+    "title": "Le krach",
+    "sessionCount": 20,
+    "objectiveText": "Ne jamais perdre plus de 10 % depuis le plus haut.",
+    "isArchived": false,
+    "updatedAt": "2026-11-03T01:27:41.434809Z",
+    "runCount": 2,
+    "definition": {
+      "code": "krach",
+      "title": "Le krach",
+      "summary": "Des records, puis la chute la plus brutale depuis des décennies : votre portefeuille tiendra-t-il ?",
+      "context": "Les actions montent depuis cinq ans et touchent des records. Votre portefeuille est investi à 60 % en actions, 30 % en obligations et 10 % en or. Les séances deviennent agitées.",
+      "inspiration": "Inspiré du krach du 19 octobre 1987, quand les grands indices ont perdu plus de 20 % en une séance ; les chiffres de ce scénario sont fictifs.",
+      "lesson": "Un krach arrive sans prévenir, et vendre après la chute fige la perte. Ce qui protège, c'est la répartition décidée avant : les obligations et l'or ont amorti le choc. Réduire un peu les actions quand le marché devient nerveux limite la baisse la plus forte.",
+      "capital": "100000",
+      "assets": [
+        { "code": "ACTIONS", "name": "Panier d'actions", "assetClass": "EQUITY" },
+        { "code": "OBLIGATIONS", "name": "Obligation d'État à 10 ans", "assetClass": "BOND" },
+        { "code": "OR", "name": "Or", "assetClass": "COMMODITY" },
+        { "code": "EURUSD", "name": "Euro contre dollar", "assetClass": "FOREX" }
+      ],
+      "allocation": { "OR": 0.1, "ACTIONS": 0.6, "OBLIGATIONS": 0.3 },
+      "objective": { "kind": "MAX_DRAWDOWN", "threshold": 0.1 },
+      "phases": [
+        {
+          "sessions": 8,
+          "title": "Un marché nerveux",
+          "headline": "Les indices touchent des records, mais les séances deviennent agitées : les écarts d'un jour à l'autre grandissent.",
+          "liquidityFactor": 1,
+          "moves": {
+            "OR": { "totalReturn": 0.01, "volatility": 0.12 },
+            "EURUSD": { "totalReturn": 0, "volatility": 0.08 },
+            "ACTIONS": { "totalReturn": 0.02, "volatility": 0.25 },
+            "OBLIGATIONS": { "totalReturn": 0, "volatility": 0.05 }
+          }
+        },
+        {
+          "sessions": 3,
+          "title": "La semaine noire",
+          "headline": "Lundi noir : les ventes s'enchaînent, les actions chutent comme jamais ; les investisseurs se réfugient dans les obligations et l'or.",
+          "liquidityFactor": 2,
+          "moves": {
+            "OR": { "totalReturn": 0.04, "volatility": 0.25 },
+            "EURUSD": { "totalReturn": 0.01, "volatility": 0.12 },
+            "ACTIONS": { "totalReturn": -0.22, "volatility": 0.7 },
+            "OBLIGATIONS": { "totalReturn": 0.03, "volatility": 0.08 }
+          }
+        },
+        {
+          "sessions": 9,
+          "title": "Le rebond hésitant",
+          "headline": "Les banques centrales promettent des liquidités ; les marchés rebondissent, par à-coups.",
+          "liquidityFactor": 1,
+          "moves": {
+            "OR": { "totalReturn": -0.01, "volatility": 0.15 },
+            "EURUSD": { "totalReturn": 0, "volatility": 0.08 },
+            "ACTIONS": { "totalReturn": 0.06, "volatility": 0.4 },
+            "OBLIGATIONS": { "totalReturn": 0.005, "volatility": 0.06 }
+          }
+        }
+      ]
+    }
+  },
+  "refused": {
+    "type": "about:blank",
+    "title": "Conflit",
+    "status": 409,
+    "detail": "Le code krach est déjà pris : choisissez-en un autre.",
+    "code": "SCENARIO_CODE_TAKEN"
+  }
+}
