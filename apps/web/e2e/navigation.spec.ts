@@ -13,7 +13,7 @@ test("la page d'accueil présente Floorlight et l'avertissement", async ({ page 
 
   await expect(page).toHaveTitle(/Floorlight/);
   await expect(
-    page.getByRole("heading", { level: 1, name: "La salle de marché, en direct." }),
+    page.getByRole("heading", { level: 1, name: "Voyez clair dans les marchés." }),
   ).toBeVisible();
   await expect(page.getByRole("note")).toContainText("aucun conseil en investissement");
 });

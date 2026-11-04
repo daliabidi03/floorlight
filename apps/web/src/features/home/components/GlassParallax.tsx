@@ -10,8 +10,23 @@ interface GlassParallaxProps {
   children: ReactNode;
 }
 
+/** Une souris ou un pavé : sur un écran tactile, il n'y a rien à suivre, donc rien à calculer. */
+const FOLLOWS_POINTER_QUERY = "(hover: hover) and (pointer: fine)";
+
 /** Une vitre qui suit légèrement la souris : les plans se décalent, comme devant un instrument. */
 export function GlassParallax({ depth, className, children }: GlassParallaxProps) {
+  const isReduced = useReducedMotion() === true;
+  if (isReduced || !window.matchMedia(FOLLOWS_POINTER_QUERY).matches) {
+    return <div className={className}>{children}</div>;
+  }
+  return (
+    <PointerFollower depth={depth} {...(className === undefined ? {} : { className })}>
+      {children}
+    </PointerFollower>
+  );
+}
+
+function PointerFollower({ depth, className, children }: GlassParallaxProps) {
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
   const x = useSpring(
@@ -22,11 +37,7 @@ export function GlassParallax({ depth, className, children }: GlassParallaxProps
     useTransform(pointerY, (value) => value * depth),
     SPRING,
   );
-  const isReduced = useReducedMotion() === true;
   useEffect(() => {
-    if (isReduced) {
-      return undefined;
-    }
     function follow(event: PointerEvent) {
       if (event.pointerType === "mouse") {
         pointerX.set(event.clientX / window.innerWidth - 0.5);
@@ -37,9 +48,9 @@ export function GlassParallax({ depth, className, children }: GlassParallaxProps
     return () => {
       window.removeEventListener("pointermove", follow);
     };
-  }, [isReduced, pointerX, pointerY]);
+  }, [pointerX, pointerY]);
   return (
-    <m.div className={className} style={isReduced ? {} : { x, y }}>
+    <m.div className={className} style={{ x, y }}>
       {children}
     </m.div>
   );

@@ -7,10 +7,9 @@ import { SourceLink } from "@/shared/ui/SourceLink";
 import { NEXT_CHANGE_VERBS, roomStatusOf } from "../utils/room-status";
 
 /**
- * Sous la planète : ce qu'elle montre, en mots (son alternative textuelle) : les places ouvertes
- * et le prochain changement, dans l'heure du visiteur. Largeurs réservées et lien « source » collé
- * au décompte : rien ne bouge quand les chiffres puis le prochain changement arrivent (trace de
- * performance, passe de design 3).
+ * La vitre des places : ce que la planète montre, en mots (son alternative textuelle) : les places
+ * ouvertes et le prochain changement, dans l'heure du visiteur. Hauteur et largeurs réservées,
+ * lien « source » collé au décompte : rien ne bouge quand les chiffres arrivent.
  */
 export function LiveRoomStatus() {
   const { places } = usePublicPlaces();
@@ -18,25 +17,27 @@ export function LiveRoomStatus() {
   const status = roomStatusOf(places);
   const isKnown = status.placeCount > 0;
   return (
-    <p className="flex min-h-12 flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-text-muted">
+    <div className="flex min-h-28 flex-col justify-center gap-1 text-sm text-text-muted">
       {/* « Places ouvertes : 1 sur 30 » se lit juste quel que soit le nombre, sans accord à faire */}
-      <span className="text-text">
+      <p>
         Places ouvertes :{" "}
-        <span className="inline-block min-w-[2ch] text-right font-numeric text-lg">
+        <span className="inline-block min-w-[2ch] text-right font-display text-[2.75rem] leading-none font-extralight tracking-tight text-text">
           {isKnown ? formatPlainNumber(status.openCount) : "—"}
         </span>{" "}
         sur{" "}
-        <span className="inline-block min-w-[2ch] font-numeric">
+        <span className="inline-block min-w-[2ch] font-numeric text-text">
           {isKnown ? formatPlainNumber(status.placeCount) : "—"}
         </span>{" "}
         <SourceLink href={methodHref("openPlaces")} sourceName={methodSourceName("openPlaces")} />
-      </span>
-      {status.next !== null && (
-        <span>
-          {status.next.placeName} {NEXT_CHANGE_VERBS[status.next.becomes]} à{" "}
-          <span className="font-numeric text-text">{formatClock(status.next.at, timezone)}</span>
-        </span>
-      )}
-    </p>
+      </p>
+      <p className="min-h-5">
+        {status.next !== null && (
+          <>
+            {status.next.placeName} {NEXT_CHANGE_VERBS[status.next.becomes]} à{" "}
+            <span className="font-numeric text-text">{formatClock(status.next.at, timezone)}</span>
+          </>
+        )}
+      </p>
+    </div>
   );
 }

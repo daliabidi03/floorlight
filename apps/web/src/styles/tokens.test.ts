@@ -52,16 +52,16 @@ const CHART_TOKENS = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--cha
 describe("tokens de docs/02 §3", () => {
   it("reprend exactement les valeurs du thème sombre", () => {
     expect(dark).toMatchObject({
-      "--bg": "#0a0e14",
-      "--surface-1": "#11161f",
-      "--surface-2": "#171e2a",
-      "--border": "#243042",
-      "--text": "#e8edf4",
-      "--text-muted": "#93a1b5",
-      "--accent": "#f2b544",
-      "--accent-contrast": "#1a1406",
-      "--gain": "#2bd4a4",
-      "--loss": "#ff6b6b",
+      "--bg": "#08070f",
+      "--surface-1": "#100f1c",
+      "--surface-2": "#191828",
+      "--border": "#2a2840",
+      "--text": "#f1f0fa",
+      "--text-muted": "#a5a3bd",
+      "--accent": "#b4a4ff",
+      "--accent-contrast": "#120c2e",
+      "--gain": "#34e3a0",
+      "--loss": "#ff6079",
       "--warning": "#ff9f43",
       "--info": "#5aa9ff",
     });
@@ -69,13 +69,13 @@ describe("tokens de docs/02 §3", () => {
 
   it("reprend exactement les valeurs du thème clair", () => {
     expect(light).toMatchObject({
-      "--bg": "#f7f5f0",
+      "--bg": "#f6f6fc",
       "--surface-1": "#ffffff",
-      "--surface-2": "#f0ece3",
-      "--border": "#e3ded3",
-      "--text": "#141821",
-      "--text-muted": "#5b6474",
-      "--accent": "#b7791f",
+      "--surface-2": "#eeedf8",
+      "--border": "#dedcf0",
+      "--text": "#13122a",
+      "--text-muted": "#55536f",
+      "--accent": "#5b3df5",
       "--gain": "#0f8a6a",
       "--loss": "#d64545",
       "--warning": "#c76a12",

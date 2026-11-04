@@ -60,8 +60,6 @@ export interface GlobeArc {
 export interface GlobeOptions {
   canvas: HTMLCanvasElement;
   pixelRatio: number;
-  /** Points de la sphère avant de garder les terres : moins sur un téléphone. */
-  pointCount: number;
   pointSize: number;
 }
 
@@ -82,6 +80,9 @@ const OPAQUE = 128;
 const ALPHA_CHANNEL = 3;
 const CHANNELS = 4;
 const SPHERE_DETAIL = 64;
+const POINTS_PER_SLICE = 6_000;
+/** Sur un écran dense, les bords restent nets sans anticrénelage, coûteux sur téléphone. */
+const SHARP_PIXEL_RATIO = 2;
 
 interface ColorUniform {
   value: Color;
@@ -113,13 +114,31 @@ function landMask(): (longitude: number, latitude: number) => boolean {
   };
 }
 
-function landPositions(pointCount: number): Float32Array {
+/** Rend la main au navigateur : la page reste fluide pendant le calcul de la planète. */
+function yieldToBrowser(): Promise<void> {
+  return new Promise((resolve) => {
+    setTimeout(resolve, 0);
+  });
+}
+
+/**
+ * Les points de la sphère posés sur un continent, calculés par tranches : d'un seul tenant, ce
+ * calcul gelait un téléphone 189 ms (Lighthouse, 04/11/2026).
+ */
+export async function buildLandPositions(pointCount: number): Promise<Float32Array> {
   const isLand = landMask();
+  await yieldToBrowser();
+  const coordinates = fibonacciCoordinates(pointCount);
+  await yieldToBrowser();
   const positions: number[] = [];
-  for (const [longitude, latitude] of fibonacciCoordinates(pointCount)) {
-    if (isLand(longitude, latitude)) {
-      positions.push(...toSpherePoint(longitude, latitude, LAND_RADIUS));
+  for (let start = 0; start < coordinates.length; start += POINTS_PER_SLICE) {
+    for (const [longitude, latitude] of coordinates.slice(start, start + POINTS_PER_SLICE)) {
+      if (isLand(longitude, latitude)) {
+        const [x, y, z] = toSpherePoint(longitude, latitude, LAND_RADIUS);
+        positions.push(x, y, z);
+      }
     }
+    await yieldToBrowser();
   }
   return new Float32Array(positions);
 }
@@ -150,13 +169,16 @@ export class GlobeScene {
     cityClosed: { value: new Color() },
     arc: { value: new Color() },
   };
+  private readonly land = new Group();
+  private readonly pointSize: number;
   private facingRadians = 0;
 
-  constructor({ canvas, pixelRatio, pointCount, pointSize }: GlobeOptions) {
+  constructor({ canvas, pixelRatio, pointSize }: GlobeOptions) {
+    this.pointSize = pointSize * pixelRatio;
     this.renderer = new WebGLRenderer({
       canvas,
       alpha: true,
-      antialias: true,
+      antialias: pixelRatio < SHARP_PIXEL_RATIO,
       powerPreference: "low-power",
     });
     this.renderer.setPixelRatio(pixelRatio);
@@ -166,12 +188,7 @@ export class GlobeScene {
     this.tilt.rotation.x = NORTH_TILT_RADIANS;
     this.tilt.add(this.earth);
     this.scene.add(this.tilt);
-    this.earth.add(
-      this.oceanMesh(),
-      this.landPoints(pointCount, pointSize * pixelRatio),
-      this.cities,
-      this.arcs,
-    );
+    this.earth.add(this.oceanMesh(), this.land, this.cities, this.arcs);
     this.tilt.add(this.atmosphereMesh());
   }
 
@@ -206,20 +223,21 @@ export class GlobeScene {
     return new Mesh(new SphereGeometry(ATMOSPHERE_RADIUS, SPHERE_DETAIL, SPHERE_DETAIL), material);
   }
 
-  private landPoints(pointCount: number, pointSize: number): Points {
+  /** Les continents arrivent après l'océan, une fois leurs points calculés. */
+  setLand(positions: Float32Array): void {
     const geometry = new BufferGeometry();
-    geometry.setAttribute("position", new BufferAttribute(landPositions(pointCount), 3));
+    geometry.setAttribute("position", new BufferAttribute(positions, 3));
     const material = new ShaderMaterial({
       vertexShader: LAND_VERTEX,
       fragmentShader: LAND_FRAGMENT,
       uniforms: {
         uLand: this.colors.land,
         uLandNight: this.colors.landNight,
-        uPointSize: { value: pointSize },
+        uPointSize: { value: this.pointSize },
         uSun: this.sun,
       },
     });
-    return new Points(geometry, material);
+    this.land.add(new Points(geometry, material));
   }
 
   setColors(colors: GlobeColors): void {

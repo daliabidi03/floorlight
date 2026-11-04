@@ -5,6 +5,28 @@
 
 ---
 
+## 04/11/2026 — Direction B retenue, mesure du coût mobile, plateforme arrêtée par le disque plein
+
+### Fait
+
+- **Choix de l'utilisateur** : direction B « Verre et lumière » (ADR-030). `CLAUDE.md` mis à jour avec son accord (protection levée puis remise), commit `6d4110d`.
+- **Mesure du coût mobile** avant toute application : `main` 89, B brute 80 ; après allègement 87 (FCP et LCP au niveau de `main`). Détail et limites dans l'ADR-030.
+- **Allègement téléphone sans changer l'identité** : planète après le repos de la page, calcul par tranches, 40 000 points, flou de 10 px, aucun suivi de souris au tactile.
+- **Défauts de maquette corrigés** : liens « source » rétablis sur les places et le mouvement du jour, « 0 €, sans carte bancaire » rétabli, largeurs réservées rétablies, phrase complète rétablie, vitre vide remplacée par un message (test ajouté).
+- **Police** : Sora préchargée, Bricolage Grotesque retirée. `docs/02` §2 et §3, ADR-001 à jour.
+- **Contrôles sans Docker** : typage et ESLint verts ; Vitest 958 sur 958 (3 attentes dépassées au premier passage, machine saturée, disparues à la relance).
+
+### Problème ouvert bloquant
+
+- **Disque du poste plein vers 11 h 20** (`ENOSPC`, 228 Go, `Docker.raw` environ 48 Go) : Docker Desktop a tout arrêté, plateforme comprise. L'interface Docker ne répond plus et ne se relance pas seule. Quitter Docker a été refusé par le contrôle automatique : le redémarrage revient à l'utilisateur.
+- Tant que Docker est arrêté : pas de `task check` complet (Testcontainers), pas de parcours réels, pas de Lighthouse sur Nginx. **B n'est donc pas fusionnée dans `main`.**
+
+### Prochaine étape
+
+- Une fois Docker relancé et de la place libérée : `task lighthouse` sur la vraie plateforme, chaîne complète, fusion de B dans `main`, puis application à tout le site, audit complet, tranche 7b et suite.
+
+---
+
 ## 04/11/2026 — Réponses au point de contrôle, planète en 3D, trois directions artistiques
 
 ### Fait
@@ -25,7 +47,7 @@
 
 ### Problèmes ouverts
 
-- **`CLAUDE.md` non modifié** : le fichier est en lecture seule sur le poste (`-r--r--r--`, protection posée localement, origine inconnue). L'ajout de `ui-ux-pro-max`, `taste-skill` et `21st` à la boucle de design attend l'accord de l'utilisateur pour lever cette protection.
+- `CLAUDE.md` était en lecture seule : traité à l'entrée suivante, avec l'accord de l'utilisateur.
 - Maquettes : seuls le typage et ESLint sont passés sur le code touché. `tokens.test.ts` échoue sur la maquette C (fonds `transparent`) ; à traiter sur la direction retenue.
 - Polices des maquettes non préchargées ; Lighthouse et traces de performance à faire sur la direction retenue.
 - Le tableau de bord montre encore la planète 2D sur les trois maquettes : la 3D y arrive avec l'application à tout le site.

@@ -7,12 +7,12 @@ import { usePublicPlaces } from "../hooks/usePublicPlaces";
 import { openFlows, placeHubs } from "../utils/planet";
 import { subsolarPoint } from "../utils/solar-position";
 import { facingLongitude } from "./globe-geometry";
-import { type GlobeColors, GlobeScene } from "./globe-scene";
+import { buildLandPositions, type GlobeColors, GlobeScene } from "./globe-scene";
 
 const ONE_MINUTE_MS = 60_000;
 const MAX_PIXEL_RATIO = 2;
 const DESKTOP_POINTS = 130_000;
-const PHONE_POINTS = 60_000;
+const PHONE_POINTS = 40_000;
 const PHONE_WIDTH_PX = 640;
 const POINT_SIZE = 1.6;
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -66,11 +66,18 @@ export function PlanetGlobe({ className }: { className?: string }) {
     const scene = new GlobeScene({
       canvas,
       pixelRatio: Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO),
-      pointCount: container.clientWidth < PHONE_WIDTH_PX ? PHONE_POINTS : DESKTOP_POINTS,
       pointSize: POINT_SIZE,
     });
     sceneRef.current = scene;
     scene.setColors(readColors());
+    const pointCount = container.clientWidth < PHONE_WIDTH_PX ? PHONE_POINTS : DESKTOP_POINTS;
+    let isShown = true;
+    void buildLandPositions(pointCount).then((positions) => {
+      if (isShown) {
+        scene.setLand(positions);
+        scene.render(0);
+      }
+    });
     const resize = new ResizeObserver(([entry]) => {
       if (entry !== undefined && entry.contentRect.width > 0) {
         scene.resize(entry.contentRect.width, entry.contentRect.height);
@@ -84,6 +91,7 @@ export function PlanetGlobe({ className }: { className?: string }) {
     });
     theme.observe(document.documentElement, { attributeFilter: ["data-theme"] });
     return () => {
+      isShown = false;
       resize.disconnect();
       theme.disconnect();
       scene.dispose();

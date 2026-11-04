@@ -131,6 +131,7 @@ Ajoutée le 31/10/2026 (refonte visuelle 2, ADR-022 D7), dans `market-engine` : 
 | Formulaires | react-hook-form **7.91.0** · `@hookform/resolvers` **5.9.2** · zod **4.6.7** |
 | Interface | Tailwind CSS **4.3.3** (`@tailwindcss/vite`) · `radix-ui` **1.8.1** · lucide-react **1.61.0** |
 | Graphiques | lightweight-charts **5.2.1** · echarts **6.1.0** · three **0.186.1** + `@types/three` **0.186.0** (la planète en 3D, EXT-11 ; la 0.187.0 est trop récente pour être figée) |
+| Police des titres | `@fontsource-variable/sora` **5.3.0** (remplace `@fontsource-variable/bricolage-grotesque` le 04/11/2026, ADR-030) |
 | Client API | **orval 8.45.0** : génère depuis OpenAPI les hooks TanStack Query, les schémas zod et les mocks de test |
 | Qualité | Vitest **5.0.5** · Testing Library React 16.3.3 · jest-dom 7.0.1 · Playwright **1.64.1** · ESLint **10.13.0** + typescript-eslint 8.72.1 · Prettier **3.9.10** |
 
