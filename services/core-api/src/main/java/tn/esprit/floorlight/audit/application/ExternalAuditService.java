@@ -37,6 +37,10 @@ public class ExternalAuditService {
             AuditAction.INSTRUMENT_UPDATED,
             AuditAction.INSTRUMENT_STATUS_CHANGED,
             AuditAction.DATA_SOURCE_UPDATED,
+            AuditAction.MARKET_SCENARIO_CREATED,
+            AuditAction.MARKET_SCENARIO_UPDATED,
+            AuditAction.MARKET_SCENARIO_ARCHIVED,
+            AuditAction.MARKET_SCENARIO_RESTORED,
             AuditAction.AI_MODEL_TRAINED,
             AuditAction.AI_MODEL_ACTIVATED);
 

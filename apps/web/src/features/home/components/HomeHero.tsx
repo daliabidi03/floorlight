@@ -13,9 +13,9 @@ import { SpectrumBeam } from "./SpectrumBeam";
 import { SpectrumLegend } from "./SpectrumLegend";
 import { TopMoverPane } from "./TopMoverPane";
 
-/** Largeurs mesurées de « 1 082 » (l'espace fine vaut une demi-chasse) et de « 30 » : rien ne bouge. */
-const INSTRUMENTS_CLASSES = "inline-block min-w-[4.5ch] font-numeric text-text";
-const PLACES_CLASSES = "inline-block min-w-[2ch] font-numeric text-text";
+/** Largeurs fixes : dans une phrase centrée, le moindre écart déplacerait toute la ligne. */
+const INSTRUMENTS_CLASSES = "inline-block w-[4.5ch] text-left font-numeric text-text";
+const PLACES_CLASSES = "inline-block w-[2ch] text-left font-numeric text-text";
 
 /**
  * L'ouverture de la page d'accueil, direction « Verre et lumière » (docs/02) : le marché est de la

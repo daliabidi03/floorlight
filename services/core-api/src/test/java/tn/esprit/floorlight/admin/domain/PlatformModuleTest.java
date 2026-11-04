@@ -29,6 +29,7 @@ class PlatformModuleTest {
         assertThat(PlatformModule.ofAction("COMPETITION_JOINED")).isEqualTo(PlatformModule.ARENA);
         // Contenus pédagogiques gérés par le formateur (ADM-03, ADR-027 D6)
         assertThat(PlatformModule.ofAction("LESSON_PUBLISHED")).isEqualTo(PlatformModule.ACADEMY);
+        assertThat(PlatformModule.ofAction("MARKET_SCENARIO_CREATED")).isEqualTo(PlatformModule.ACADEMY);
         assertThat(PlatformModule.ofAction("QUIZ_QUESTION_REPLACED")).isEqualTo(PlatformModule.ACADEMY);
     }
 
