@@ -5,6 +5,33 @@
 
 ---
 
+## 04/11/2026 — Réponses au point de contrôle, planète en 3D, trois directions artistiques
+
+### Fait
+
+- **Point de contrôle** : ordre du tableau de bord (planète en tête, EXT-11, puis portefeuille) et prix Yahoo et BCT réservés aux comptes connectés (ADR-029 D3) validés par l'utilisateur.
+- **Commit `9306485`, CI verte** : fichiers inutilisés supprimés à la demande de l'utilisateur (`MoverCard`, `FloorlightSection` et ses cartes, `RestrictedValue`) ; navigation en bas d'écran et positions en cartes sur téléphone ; textes des sources en français simple (migration market-engine 0036, testée).
+- **Planète en vraie 3D** (branche `feature/UI-01-base-direction-artistique`, EXT-11) : three.js, jour et nuit selon le vrai soleil, arcs entre places ouvertes, rotation douce, repli 2D sans WebGL ou sans carte graphique, aucune rotation avec moins d'animations. ADR-001 mis à jour.
+- **Trois directions artistiques, une branche par direction** : A « Salle de nuit », B « Verre et lumière », C « Éditorial financier » ; maquettes réelles de l'accueil et du tableau de bord, données de la plateforme, captures 1 440 et 390 px, sombre et clair, GIF de 10 s (9,4 à 9,9 s mesurées), comparatif dans `docs/captures/design/directions/README.md`.
+- **Outils tiers, ce qui a été constaté** : `ui-ux-pro-max --design-system` a rendu un résultat hors sujet (« Enterprise Gateway », « Contact Sales ») : non retenu, seules ses fiches de styles ont servi. Les règles de `taste-skill` interdisent dégradés, verre et lueurs : le brief de l'utilisateur les demande, il prime. `21st` : un composant lu (tableau à volets), dont le principe a été réécrit à la main avec un seul minuteur (`FlapText.tsx`).
+
+### En cours
+
+- Arrêt demandé par l'utilisateur : il choisit une direction.
+
+### Prochaine étape
+
+- Appliquer la direction choisie à tout le site (section 2), puis l'audit complet (section 3), puis la tranche 7b et la suite.
+
+### Problèmes ouverts
+
+- **`CLAUDE.md` non modifié** : le fichier est en lecture seule sur le poste (`-r--r--r--`, protection posée localement, origine inconnue). L'ajout de `ui-ux-pro-max`, `taste-skill` et `21st` à la boucle de design attend l'accord de l'utilisateur pour lever cette protection.
+- Maquettes : seuls le typage et ESLint sont passés sur le code touché. `tokens.test.ts` échoue sur la maquette C (fonds `transparent`) ; à traiter sur la direction retenue.
+- Polices des maquettes non préchargées ; Lighthouse et traces de performance à faire sur la direction retenue.
+- Le tableau de bord montre encore la planète 2D sur les trois maquettes : la 3D y arrive avec l'application à tout le site.
+
+---
+
 ## 03/11/2026 — Passe de design 3 (accueil, Sources et méthodologie) et site public (ADR-029)
 
 ### Fait
