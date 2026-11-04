@@ -141,6 +141,7 @@ export function LivePositionsWidget({
         <>
           <DataTable
             caption="Positions ouvertes en direct"
+            hasCardsOnPhone
             columns={columns(currency, quotes, tickSizes)}
             rows={positions}
             getRowId={(row) => row.symbol}

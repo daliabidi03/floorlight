@@ -6,7 +6,6 @@ import {
   dataKindsOf,
   formatOverviewValue,
   moversTakeaway,
-  rankingMeasure,
   rateChangeText,
   sharedDataKinds,
   summaryTakeaway,
@@ -58,22 +57,6 @@ describe("résumé des marchés : textes calculés sur les données (ADR-022)", 
     expect(rateChangeText(fakeOverviewItem({ kind: "RATE", change: 0.05 }))).toBe("+0,05 pt");
     expect(rateChangeText(fakeOverviewItem({ kind: "RATE", change: -0.1 }))).toBe("-0,10 pt");
     expect(rateChangeText(fakeOverviewItem())).toBeUndefined();
-  });
-
-  it("dit la mesure d'un classement : activité relative, amplitude ou volatilité annuelle", () => {
-    const item = fakeOverviewItem({ relativeVolume: 2.5, volatility: 0.3 });
-    expect(spaces(rankingMeasure(item, "MOST_ACTIVE", "ONE_DAY") ?? "")).toBe(
-      "Activité × 2,5 de l'habitude",
-    );
-    expect(spaces(rankingMeasure(item, "MOST_VOLATILE", "ONE_DAY") ?? "")).toBe(
-      "Amplitude du jour 30,0 %",
-    );
-    expect(spaces(rankingMeasure(item, "MOST_VOLATILE", "ONE_YEAR") ?? "")).toBe(
-      "Volatilité 30 % par an",
-    );
-    expect(
-      rankingMeasure(fakeOverviewItem({ relativeVolume: null }), "MOST_ACTIVE", "ONE_DAY"),
-    ).toBeNull();
   });
 
   it("« À retenir » compte les indices qui montent et nomme le plus fort mouvement", () => {

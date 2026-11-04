@@ -1,4 +1,4 @@
-import { formatNumber, formatPercent, formatPlainNumber } from "@/shared/i18n/format";
+import { formatNumber, formatPercent } from "@/shared/i18n/format";
 import type { DataKind } from "@/shared/ui/DataBadge";
 import type {
   MarketSummaryResponse,
@@ -67,31 +67,6 @@ export function rateChangeText(item: OverviewItemResponse): string | undefined {
   }
   const sign = item.change > 0 ? "+" : "";
   return `${sign}${formatNumber(item.change, 2)} pt`;
-}
-
-/** La mesure qui classe une carte : activité ou volatilité, en mots courts. */
-export function rankingMeasure(
-  item: OverviewItemResponse,
-  ranking: "MOST_ACTIVE" | "MOST_VOLATILE",
-  period: OverviewPeriod,
-): string | null {
-  if (ranking === "MOST_ACTIVE") {
-    return item.relativeVolume === null
-      ? null
-      : `Activité × ${formatPlainNumber(item.relativeVolume, 1)} de l'habitude`;
-  }
-  if (item.volatility === null) {
-    return null;
-  }
-  return period === "ONE_DAY"
-    ? `Amplitude du jour ${formatPercent(item.volatility, 1).replace("+", "")}`
-    : `Volatilité ${formatPercent(item.volatility, 0).replace("+", "")} par an`;
-}
-
-/** Ce qui est écrit à la place des chiffres réservés aux inscrits. */
-export function restrictedReason(item: OverviewItemResponse): string {
-  const provider = item.providerName ?? "son fournisseur";
-  return `Réservé aux inscrits : les conditions de ${provider} ne permettent pas d'afficher ce cours à un visiteur.`;
 }
 
 /**

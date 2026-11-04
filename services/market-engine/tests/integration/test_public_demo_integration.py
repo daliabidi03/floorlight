@@ -2,6 +2,7 @@
 modèles que la plateforme (GBM du moteur, modèle d'exécution unique), entrées bornées."""
 
 import math
+import re
 from decimal import Decimal
 
 import httpx2
@@ -135,6 +136,20 @@ def test_every_source_says_what_it_provides_how_often_and_its_licence(api: TestC
     assert "Domaine public" in sources["US_TREASURY"]["licence"]
     assert "18:00" in sources["US_TREASURY"]["cadence"]
     assert sources["BBC_RSS"]["kind"] == "RSS"
+
+
+def test_no_source_text_shows_an_internal_project_identifier(api: TestClient) -> None:
+    # Textes affichés sous les graphiques : ni ADR, ni formule, ni commande, ni nom de fichier
+    internal = re.compile(r"ADR-\d|F-[A-Z]{2,4}-\d|task |data:download|termes\.pdf|versionn")
+
+    shown = [
+        (source["code"], field, source[field])
+        for source in api.get(SOURCES).json()
+        for field in ("name", "provides", "cadence", "licence")
+        if internal.search(source[field] or "")
+    ]
+
+    assert shown == []
 
 
 class SteppedClock:

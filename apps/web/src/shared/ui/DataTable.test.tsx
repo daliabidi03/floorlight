@@ -2,6 +2,8 @@ import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { simulatePhoneScreen, simulateWideScreen } from "@/test/screen-size";
+
 import { DataTable, type DataTableColumn } from "./DataTable";
 import { EmptyState } from "./EmptyState";
 
@@ -138,5 +140,30 @@ describe("DataTable", () => {
 
     expect(screen.queryByRole("table")).not.toBeInTheDocument();
     expect(screen.getByText("Aucun instrument")).toBeInTheDocument();
+  });
+
+  it("sur un téléphone, une carte par ligne : titre, puis libellé et valeur", () => {
+    simulatePhoneScreen();
+    render(
+      <DataTable
+        caption="Positions"
+        columns={COLUMNS}
+        rows={ROWS}
+        getRowId={(row) => row.symbol}
+        emptyState={<EmptyState title="Vide" description="Rien" />}
+        hasCardsOnPhone
+      />,
+    );
+
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+    const cards = within(screen.getByRole("list", { name: "Positions" })).getAllByRole("listitem");
+    expect(cards).toHaveLength(3);
+    const alpha = cards.find((card) => card.textContent.includes("ALPHA"));
+    if (alpha === undefined) {
+      throw new Error("carte d'ALPHA introuvable");
+    }
+    expect(within(alpha).getByRole("term")).toHaveTextContent("Prix");
+    expect(within(alpha).getByRole("definition")).toHaveTextContent("300");
+    simulateWideScreen();
   });
 });

@@ -260,6 +260,7 @@ export function PositionsCard({
               content: (
                 <DataTable
                   caption="Positions ouvertes"
+                  hasCardsOnPhone
                   columns={openColumns(
                     portfolioId,
                     currency,
@@ -284,6 +285,7 @@ export function PositionsCard({
               content: (
                 <DataTable
                   caption="Positions fermées"
+                  hasCardsOnPhone
                   columns={closedColumns(currency, timezone, tickSizes)}
                   rows={closed.positions}
                   getRowId={(row) => `${row.symbol}-${row.openedAt}`}

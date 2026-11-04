@@ -6,21 +6,27 @@ import { TickerBand } from "@/features/markets/components/TickerBand";
 import { useRiskAlertNotices } from "@/features/portfolios/hooks/useRiskAlertNotices";
 import { usePreferencesSync } from "@/features/profile/hooks/usePreferencesSync";
 import { useOrderUpdates } from "@/features/trading/hooks/useOrderUpdates";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 
+import { BottomNavigation } from "./BottomNavigation";
 import { DisclaimerBanner } from "./DisclaimerBanner";
 import { PageTransition } from "./PageTransition";
 import { LiveDisclaimerBanner } from "./LiveDisclaimerBanner";
 import { Sidebar } from "./Sidebar";
 import { TopBar } from "./TopBar";
 
+/** Un téléphone : la navigation passe en bas de l'écran (docs/02 §7). */
+const PHONE_QUERY = "(max-width: 767px)";
+
 /**
- * Cadre de l'application connectée : barre latérale, avertissement, barre du haut, bandeau des
+ * Cadre de l'application connectée : barre latérale (en bas sur un téléphone), avertissement, barre du haut, bandeau des
  * cotations, contenu. La connexion temps réel (WebSocket) est ouverte une fois pour toute la
  * session (Providers), pages publiques comprises.
  */
 export function AppShell() {
   usePreferencesSync();
   const { hasPermission, isAwaitingFirstAnswer } = useCurrentUser();
+  const isPhone = useMediaQuery(PHONE_QUERY);
   // Exécutions en direct (TRD-03), où que l'on soit dans l'application
   useOrderUpdates(hasPermission("order:place"));
   // Alertes de risque en direct (RSK-04) : le marché peut faire dépasser une limite à tout moment
@@ -40,7 +46,7 @@ export function AppShell() {
       >
         Aller au contenu
       </a>
-      <Sidebar />
+      {isPhone ? <BottomNavigation /> : <Sidebar />}
       <div className="flex min-w-0 flex-1 flex-col">
         {hasPermission("market:read") ? (
           <LiveDisclaimerBanner />
@@ -53,7 +59,8 @@ export function AppShell() {
         <main
           id="main-content"
           tabIndex={-1}
-          className="relative isolate flex-1 p-4 outline-none md:p-6 lg:p-8"
+          // Sur un téléphone, de la place pour la barre du bas : rien ne reste caché dessous
+          className="relative isolate flex-1 p-4 pb-24 outline-none md:p-6 lg:p-8"
         >
           <div
             aria-hidden="true"

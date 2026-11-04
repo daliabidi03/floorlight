@@ -509,6 +509,34 @@ export const AUTHENTICATION_SCREENS: Screen[] = [
   },
 ];
 
+/** Les quatre écrans de la barre du bas d'un téléphone, dans cet ordre, s'ils sont permis. */
+const PRIMARY_PATHS = ["/dashboard", "/markets", "/trade", "/portfolios"];
+const PRIMARY_COUNT = PRIMARY_PATHS.length;
+/** Libellés courts de la barre du bas : 76 px par rubrique sur un écran de 390 px. */
+const SHORT_LABELS: Record<string, string> = {
+  "/dashboard": "Accueil",
+  "/portfolios": "Portefeuille",
+};
+
+/**
+ * Les écrans sous le pouce sur un téléphone : les plus utilisés que l'utilisateur a le droit de
+ * voir, complétés par ses premiers écrans (un rôle sans portefeuille garde quatre destinations).
+ */
+export function primaryDestinations(
+  groups: NavigationGroup[],
+): (Screen & { shortLabel?: string })[] {
+  const screens = groups.flatMap((group) => group.screens);
+  const preferred = PRIMARY_PATHS.flatMap((path) => {
+    const screen = screens.find((candidate) => candidate.path === path);
+    return screen === undefined ? [] : [screen];
+  });
+  const others = screens.filter((screen) => !preferred.includes(screen));
+  return [...preferred, ...others].slice(0, PRIMARY_COUNT).map((screen) => {
+    const shortLabel = SHORT_LABELS[screen.path];
+    return shortLabel === undefined ? screen : { ...screen, shortLabel };
+  });
+}
+
 /** Écrans visibles pour un utilisateur, selon ses permissions ; les groupes vides disparaissent. */
 export function visibleNavigation(
   hasPermission: (permission: string) => boolean,

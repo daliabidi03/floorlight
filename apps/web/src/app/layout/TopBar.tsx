@@ -1,8 +1,11 @@
+import { Link } from "react-router";
+
 import { UserMenu } from "@/features/auth/components/UserMenu";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { InstrumentSearch } from "@/features/markets/components/InstrumentSearch";
 import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 
+import { BrandMark } from "./BrandMark";
 import { SessionClock } from "./SessionClock";
 
 /**
@@ -14,6 +17,10 @@ export function TopBar() {
   const canReadMarkets = hasPermission("market:read");
   return (
     <header className="flex h-14 min-w-0 items-center justify-between gap-2 border-b border-border bg-surface-1 px-2 sm:px-4 lg:px-6">
+      {/* Sur un téléphone, la barre latérale n'est plus là : le logo mène ici à l'accueil */}
+      <Link to="/" aria-label="Floorlight, page d'accueil" className="shrink-0 md:hidden">
+        <BrandMark />
+      </Link>
       <SessionClock canReadMarkets={canReadMarkets} />
       <div className="flex shrink-0 items-center gap-1">
         {canReadMarkets && <InstrumentSearch />}

@@ -4,8 +4,10 @@ import { type ReactNode, useMemo, useState } from "react";
 import { classNames } from "@/shared/lib/class-names";
 import { type CsvColumn, downloadCsv, toCsv } from "@/shared/lib/csv";
 import type { GlossaryCode } from "@/shared/lib/glossary";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 
 import { Button } from "./Button";
+import { DataTableCards } from "./DataTableCards";
 import { InfoBubble } from "./InfoBubble";
 
 export interface DataTableColumn<Row> {
@@ -38,6 +40,11 @@ interface DataTableProps<Row> {
    * dates de début et de fin) que l'écran regroupe dans une seule cellule.
    */
   csvOnlyColumns?: CsvColumn<Row>[];
+  /**
+   * Sur un téléphone, une carte par ligne au lieu d'un tableau qui sort de l'écran : la première
+   * colonne en titre, les autres en libellé et valeur (décision du 04/11/2026).
+   */
+  hasCardsOnPhone?: boolean;
 }
 
 type SortDirection = "ascending" | "descending";
@@ -48,6 +55,8 @@ interface SortState {
 }
 
 const DEFAULT_PAGE_SIZE = 10;
+/** Sous cette largeur, un tableau de plusieurs colonnes sort de l'écran. */
+const PHONE_QUERY = "(max-width: 639px)";
 
 function compareValues(first: string | number, second: string | number): number {
   if (typeof first === "number" && typeof second === "number") {
@@ -72,7 +81,9 @@ export function DataTable<Row>({
   pageSize = DEFAULT_PAGE_SIZE,
   csvFileName,
   csvOnlyColumns = [],
+  hasCardsOnPhone = false,
 }: DataTableProps<Row>) {
+  const isPhone = useMediaQuery(PHONE_QUERY);
   const [sort, setSort] = useState<SortState | null>(null);
   const [requestedPage, setRequestedPage] = useState(0);
 
@@ -114,77 +125,90 @@ export function DataTable<Row>({
 
   return (
     <div className="flex flex-col gap-3">
-      {/* Positionnée : un texte pour lecteurs d'écran (sr-only, en absolu) reste dans la zone qui défile.
+      {hasCardsOnPhone && isPhone ? (
+        <DataTableCards
+          caption={caption}
+          columns={columns}
+          rows={visibleRows}
+          getRowId={getRowId}
+        />
+      ) : (
+        <>
+          {/* Positionnée : un texte pour lecteurs d'écran (sr-only, en absolu) reste dans la zone qui défile.
           Atteignable au clavier : un tableau sans lien ni bouton doit pouvoir défiler aux flèches
           (WCAG 2.1.1). Un groupe, pas un repère : la carte qui l'entoure porte souvent le même nom. */}
-      <div
-        role="group"
-        aria-label={caption}
-        tabIndex={0}
-        className="relative max-h-[28rem] overflow-auto rounded-card border border-border"
-      >
-        <table className="w-full border-collapse text-sm">
-          <caption className="sr-only">{caption}</caption>
-          <thead>
-            <tr>
-              {columns.map((column) => {
-                const direction = sort?.key === column.key ? sort.direction : undefined;
-                return (
-                  <th
-                    key={column.key}
-                    scope="col"
-                    aria-sort={column.sortValue === undefined ? undefined : (direction ?? "none")}
-                    className={classNames(
-                      "sticky top-0 border-b border-border bg-surface-2 px-4 py-2 font-medium text-text-muted",
-                      column.isNumeric === true ? "text-right" : "text-left",
-                    )}
+          <div
+            role="group"
+            aria-label={caption}
+            tabIndex={0}
+            className="relative max-h-[28rem] overflow-auto rounded-card border border-border"
+          >
+            <table className="w-full border-collapse text-sm">
+              <caption className="sr-only">{caption}</caption>
+              <thead>
+                <tr>
+                  {columns.map((column) => {
+                    const direction = sort?.key === column.key ? sort.direction : undefined;
+                    return (
+                      <th
+                        key={column.key}
+                        scope="col"
+                        aria-sort={
+                          column.sortValue === undefined ? undefined : (direction ?? "none")
+                        }
+                        className={classNames(
+                          "sticky top-0 border-b border-border bg-surface-2 px-4 py-2 font-medium text-text-muted",
+                          column.isNumeric === true ? "text-right" : "text-left",
+                        )}
+                      >
+                        <span className="inline-flex items-center gap-1">
+                          {column.sortValue === undefined ? (
+                            column.header
+                          ) : (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                toggleSort(column.key);
+                              }}
+                              className="inline-flex min-h-10 items-center gap-1 hover:text-text"
+                            >
+                              {column.header}
+                              <SortIcon direction={direction} />
+                            </button>
+                          )}
+                          {column.glossaryCode !== undefined && (
+                            <InfoBubble code={column.glossaryCode} label={column.header} />
+                          )}
+                        </span>
+                      </th>
+                    );
+                  })}
+                </tr>
+              </thead>
+              <tbody>
+                {visibleRows.map((row) => (
+                  <tr
+                    key={getRowId(row)}
+                    className="border-b border-border last:border-b-0 hover:bg-surface-2"
                   >
-                    <span className="inline-flex items-center gap-1">
-                      {column.sortValue === undefined ? (
-                        column.header
-                      ) : (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            toggleSort(column.key);
-                          }}
-                          className="inline-flex min-h-10 items-center gap-1 hover:text-text"
-                        >
-                          {column.header}
-                          <SortIcon direction={direction} />
-                        </button>
-                      )}
-                      {column.glossaryCode !== undefined && (
-                        <InfoBubble code={column.glossaryCode} label={column.header} />
-                      )}
-                    </span>
-                  </th>
-                );
-              })}
-            </tr>
-          </thead>
-          <tbody>
-            {visibleRows.map((row) => (
-              <tr
-                key={getRowId(row)}
-                className="border-b border-border last:border-b-0 hover:bg-surface-2"
-              >
-                {columns.map((column) => (
-                  <td
-                    key={column.key}
-                    className={classNames(
-                      "px-4 py-2 text-text",
-                      column.isNumeric === true ? "text-right font-numeric" : "text-left",
-                    )}
-                  >
-                    {column.render(row)}
-                  </td>
+                    {columns.map((column) => (
+                      <td
+                        key={column.key}
+                        className={classNames(
+                          "px-4 py-2 text-text",
+                          column.isNumeric === true ? "text-right font-numeric" : "text-left",
+                        )}
+                      >
+                        {column.render(row)}
+                      </td>
+                    ))}
+                  </tr>
                 ))}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-text-muted">
         {csvFileName !== undefined && exportableColumns.length > 0 ? (
