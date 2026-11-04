@@ -42,6 +42,7 @@ Simulateur de salle de marché pédagogique · Projet Intégré ESPRIT · Option
 8. **Sous-agents : 3 maximum par session.**
 9. **Mémoire du projet.** Au début de chaque session, relis `docs/journal-de-bord.md` et la matrice. À la fin de chaque étape, mets-les à jour.
 10. **Prudence.** Ne supprime jamais de fichiers ni de données sans me demander. Ne modifie jamais `docs/01-cahier-des-charges.md` sans ma demande explicite.
+    **Disque Docker :** ne jamais conseiller de réduire la taille du disque virtuel de Docker Desktop (limite fixée à 40 Go) : cela recrée un disque vide et efface tous les volumes, base de données comprise (incident du 04/11/2026).
 11. **Ordre strict.** Les étapes que je demande s'exécutent strictement dans l'ordre donné, puis les phases dans l'ordre de `PROMPTS.md`. Une étape ne commence que lorsque la précédente est terminée **et vérifiée**.
 12. **Zéro raccourci.** Ne jamais désactiver, ignorer ou affaiblir un test, un linter ou un contrôle de la CI pour la faire passer. Un échec se corrige à sa cause.
 13. **Le sujet d'origine fait foi.** À chaque fin de phase, relis aussi le PDF original (`docs/00-cahier-des-charges-original.pdf`) pour les exigences de la phase, pas seulement `docs/01`.
