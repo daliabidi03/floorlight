@@ -5,6 +5,23 @@
 
 ---
 
+## 04/11/2026 — Sauvegardes et reconstruction après l'incident
+
+### Fait
+
+- **Règle du disque Docker** dans `CLAUDE.md` (`6c24ddf`) et en mémoire ; limite gardée à 40 Go.
+- **Sauvegardes (ADR-031)** : service `backup`, `task db:backup`, `db:backups`, `db:restore`, `db:restore:test`, dossier `backups/` hors de Docker, 7 dernières gardées, sauvegarde par jour, avant une migration nouvelle, avant `seed:demo`, `seed:demo:reset`, `data:import` et `db:restore`. README et rapport §8.1 à jour.
+- **Preuve de bout en bout, 1 min 41** : conservation correcte ; trois sauvegardes abîmées refusées, base inchangée ; base vidée, restaurée ; mêmes comptes, même chaîne d'audit ; vraie connexion et chaîne recalculée par `core-api`. Déclencheurs vérifiés : pas de sauvegarde sans nouvelle migration, sauvegarde avec une migration nouvelle, boucle quotidienne à délais raccourcis.
+- **Défaut trouvé à la relecture et corrigé** : un échec de `pg_restore` dans le tuyau aurait validé une restauration partielle. Le test de refus le couvre désormais.
+- **Conseil dangereux retiré du README** : `docker compose down -v`.
+- **Incident de construction** : `task up` a échoué une fois car le résolveur du Mac ne trouvait plus `dl-cdn.alpinelinux.org` ; rétabli seul en quelques minutes.
+
+### En cours
+
+- Reconstruction des données : historiques, clients de démonstration, modèles, courbes et actualités.
+
+---
+
 ## 04/11/2026 — Incident : disque Docker recréé, volumes perdus
 
 ### Fait

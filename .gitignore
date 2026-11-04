@@ -5,6 +5,9 @@ Thumbs.db
 *.iml
 .vscode/
 
+# Sauvegardes de la base (ADR-031) : données personnelles, jamais versionnées
+backups/
+
 # Secrets : seul .env.example est versionné
 .env
 .env.*
