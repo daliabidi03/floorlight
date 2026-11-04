@@ -21,7 +21,13 @@ const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, "..", "..", "..");
 const requireFromWeb = createRequire(join(root, "apps", "web", "package.json"));
 const { chromium } = requireFromWeb("@playwright/test");
-const folder = join(here, "refonte-2", "apres");
+const folder =
+  process.env.LIGHTHOUSE_FOLDER ?? join(here, "refonte-2", "apres");
+// La carte graphique, à la demande : sans elle, le navigateur headless passe la planète en 2D
+const GPU_FLAGS =
+  process.env.LIGHTHOUSE_GPU === "1"
+    ? " --use-angle=metal --ignore-gpu-blocklist --enable-gpu"
+    : "";
 mkdirSync(folder, { recursive: true });
 const report = join(folder, "lighthouse-accueil-mobile");
 
@@ -35,7 +41,7 @@ function measure(path) {
       PAGE,
       `--chrome-path=${chromium.executablePath()}`,
       // Le certificat de développement (mkcert) n'est pas connu du Chromium de Playwright
-      "--chrome-flags=--headless=new --ignore-certificate-errors",
+      `--chrome-flags=--headless=new --ignore-certificate-errors${GPU_FLAGS}`,
       "--only-categories=performance,accessibility",
       "--output=json",
       "--output=html",

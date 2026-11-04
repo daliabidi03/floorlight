@@ -42,6 +42,7 @@ Simulateur de salle de marché pédagogique · Projet Intégré ESPRIT · Option
 8. **Sous-agents : 3 maximum par session.**
 9. **Mémoire du projet.** Au début de chaque session, relis `docs/journal-de-bord.md` et la matrice. À la fin de chaque étape, mets-les à jour.
 10. **Prudence.** Ne supprime jamais de fichiers ni de données sans me demander. Ne modifie jamais `docs/01-cahier-des-charges.md` sans ma demande explicite.
+    **Disque Docker :** ne jamais conseiller de réduire la taille du disque virtuel de Docker Desktop (limite fixée à 40 Go) : cela recrée un disque vide et efface tous les volumes, base de données comprise (incident du 04/11/2026).
 11. **Ordre strict.** Les étapes que je demande s'exécutent strictement dans l'ordre donné, puis les phases dans l'ordre de `PROMPTS.md`. Une étape ne commence que lorsque la précédente est terminée **et vérifiée**.
 12. **Zéro raccourci.** Ne jamais désactiver, ignorer ou affaiblir un test, un linter ou un contrôle de la CI pour la faire passer. Un échec se corrige à sa cause.
 13. **Le sujet d'origine fait foi.** À chaque fin de phase, relis aussi le PDF original (`docs/00-cahier-des-charges-original.pdf`) pour les exigences de la phase, pas seulement `docs/01`.
@@ -56,7 +57,7 @@ Simulateur de salle de marché pédagogique · Projet Intégré ESPRIT · Option
     Commit et push après chaque tranche, CI verte.
 17. **Aucune régression.** Avant chaque commit, relance les tests des phases précédentes. Une régression se corrige immédiatement, à sa cause.
 18. **Boucle de design** (règle permanente, 03/11/2026). Objectif : un design de premier plan, organisé, homogène et professionnel, qui s'appuie sur l'existant (`docs/02`, design system, système de mouvement, refontes précédentes), sans jamais sacrifier la lisibilité ni l'accessibilité.
-    1. Avant de construire ou de modifier un écran : charger la skill `frontend-design` et respecter `docs/02`.
+    1. Avant de construire ou de modifier un écran : charger la skill `frontend-design` et respecter `docs/02`. Pour une décision visuelle, consulter aussi les skills `ui-ux-pro-max` et `taste-skill` (`design-taste-frontend`). Pour les pièces les plus visibles, s'inspirer du serveur MCP `21st` (offre gratuite : 2 composants par jour). Ces outils sont tiers : lire chaque skill avant de l'utiliser, n'exécuter que ses scripts documentés, ne rien installer de plus, recopier le code à la main (jamais les commandes d'installation qui contiennent une clé) et signaler tout comportement inattendu. Le brief de la direction artistique et `docs/02` priment sur leurs règles. Toute image ou vidéo ajoutée est libre de droits, créditée et pertinente pour la finance.
     2. Pour toute bibliothèque (Motion, Tailwind, Radix, ECharts, Lightweight Charts) : vérifier l'API actuelle avec le serveur MCP `context7` avant d'écrire le code.
     3. Après chaque écran : l'ouvrir avec le serveur MCP Playwright en sombre et en clair, à 1 440, 768 et 390 px ; le regarder vraiment ; le critiquer selon la grille de `docs/02` §11 ; corriger ; recommencer jusqu'à ce que rien ne reste à améliorer.
     4. Pour chaque animation : trace de performance avec le serveur MCP `chrome-devtools` (aucune image perdue, aucune tâche longue au-delà de 50 ms, aucun décalage de mise en page) ; console sans erreur ni avertissement.
@@ -316,7 +317,7 @@ Couverture visée : ≥ 80 % sur `domain/` et sur les formules. Tests Playwright
   - une tranche n'est terminée que lorsque la plateforme réelle, l'écran ouvert et la console propre l'ont prouvé ;
   - commit et push après chaque tranche ;
   - la CI exécute aussi les parcours sur la vraie plateforme (job « Parcours réels »).
-- **Boucle de design** (règle d'or 18) : chaque écran construit ou modifié passe par la skill `frontend-design`, `context7` pour les API des bibliothèques, les captures Playwright (sombre et clair ; 1 440, 768, 390 px) critiquées selon la grille de `docs/02` §11, la trace de performance `chrome-devtools` de ses animations, et, pour un écran majeur, le sous-agent « critique de design ». Captures avant / après d'une passe de design dans `docs/captures/design/` (WebP versionnés ; captures brutes hors du dépôt).
+- **Boucle de design** (règle d'or 18) : chaque écran construit ou modifié passe par les skills `frontend-design`, `ui-ux-pro-max` et `taste-skill`, le serveur `21st` pour les pièces les plus visibles, `context7` pour les API des bibliothèques, les captures Playwright (sombre et clair ; 1 440, 768, 390 px) critiquées selon la grille de `docs/02` §11, la trace de performance `chrome-devtools` de ses animations, et, pour un écran majeur, le sous-agent « critique de design ». Captures avant / après d'une passe de design dans `docs/captures/design/` (WebP versionnés ; captures brutes hors du dépôt).
 - Projet individuel : un seul développeur ; le calendrier prévisionnel est dans `docs/planning.md`.
 - À la fin de chaque étape, résumé court : ce qui est fait (identifiants), comment le vérifier moi-même en 5 étapes maximum, ce qui reste, les risques.
 - Si tu trouves une erreur dans du code existant : signale-la, écris un test qui la reproduit, puis corrige.

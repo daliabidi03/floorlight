@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.trading.application;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatCode;
 
 import java.math.BigDecimal;
 import java.time.Duration;
@@ -9,14 +10,19 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
+import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.assertj.MockMvcTester;
+import org.springframework.transaction.support.TransactionTemplate;
 import tn.esprit.floorlight.market.PriceChanged;
 import tn.esprit.floorlight.market.application.QuoteCache;
+import tn.esprit.floorlight.portfolio.PortfolioLedger;
 import tn.esprit.floorlight.support.ApiClient;
 import tn.esprit.floorlight.support.IntegrationTest;
 import tn.esprit.floorlight.support.MarketQuotes;
@@ -72,6 +78,15 @@ class PendingOrdersIntegrationTest {
 
     @Autowired
     private TestClock clock;
+
+    @Autowired
+    private PortfolioLedger ledger;
+
+    @Autowired
+    private TransactionTemplate transaction;
+
+    @Autowired
+    private JdbcTemplate jdbc;
 
     @Autowired
     private RecordingOrderUpdates orderUpdates;
@@ -167,6 +182,18 @@ class PendingOrdersIntegrationTest {
     }
 
     @Test
+    void aPriceStillAboveTheLimitDoesNotQueryTheExecutionModel() {
+        Order order = placeLimitBuy(TimeInForce.GTC);
+        int asked = model.queries().size();
+        MarketQuotes.publish(quotes, "AIR", "99");
+
+        execution.retry(order.id());
+
+        assertThat(model.queries()).hasSize(asked);
+        assertThat(orders.findById(order.id()).orElseThrow().status()).isEqualTo(OrderStatus.PENDING);
+    }
+
+    @Test
     void aDayOrderExpiresAfterTheCloseOfItsSession() {
         Order order = placeLimitBuy(TimeInForce.DAY);
         assertThat(order.expiresAt()).isPresent();
@@ -178,6 +205,43 @@ class PendingOrdersIntegrationTest {
         Order expired = orders.findById(order.id()).orElseThrow();
         assertThat(expired.status()).isEqualTo(OrderStatus.EXPIRED);
         assertThat(expired.statusReason()).contains("DAY_ENDED");
+    }
+
+    /**
+     * Défaut du 04/11/2026 : l'expiration lisait l'ordre, attendait le verrou du portefeuille, puis
+     * écrivait sans relire. Un ordre annulé ou expiré pendant cette attente faisait échouer le tour
+     * (conflit de version), et tout le rejeu des clients de démonstration avec lui.
+     */
+    @Test
+    void anOrderChangedWhileItsExpiryWaitsForTheLockIsLeftAlone() {
+        Order order = placeLimitBuy(TimeInForce.DAY);
+        clock.advance(Duration.ofHours(3));
+
+        CompletableFuture<Void> expiry = transaction.execute(status -> {
+            ledger.lockForTrading(order.portfolioId(), order.ownerId()).orElseThrow();
+            CompletableFuture<Void> running = CompletableFuture.runAsync(pendingOrders::expireEndedDayOrders);
+            waitForABlockedQuery();
+            Order held = orders.findById(order.id()).orElseThrow();
+            held.cancel("USER_REQUEST", "Annulé pendant l'attente du verrou", clock.instant());
+            orders.save(held);
+            return running;
+        });
+
+        assertThatCode(() -> expiry.get(PATIENCE.toSeconds(), TimeUnit.SECONDS)).doesNotThrowAnyException();
+        assertThat(orders.findById(order.id()).orElseThrow().status()).isEqualTo(OrderStatus.CANCELLED);
+    }
+
+    private void waitForABlockedQuery() {
+        Instant deadline = Instant.now().plus(PATIENCE);
+        while (Instant.now().isBefore(deadline)) {
+            Integer blocked = jdbc.queryForObject(
+                    "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'", Integer.class);
+            if (blocked != null && blocked > 0) {
+                return;
+            }
+            Thread.onSpinWait();
+        }
+        throw new AssertionError("l'expiration n'a jamais attendu le verrou du portefeuille");
     }
 
     @Test

@@ -5,14 +5,16 @@ importé. Pour chaque facteur de risque du mode Simulé :
 - action, devise, matière première : rendement logarithmique journalier, ln(P(t) / P(t-1)) ;
 - facteur de courbe (niveau, pente, courbure) : variation journalière, x(t) - x(t-1).
 
-On garde les journées communes à tous les facteurs (un jour férié d'une place est écarté), puis
+Une série qui ne couvre pas la fenêtre est mise de côté : un seul titre récent ne doit pas priver
+tous les autres de corrélations, et elle reçoit ses corrélations par défaut (F-MKT-17). On garde
+ensuite les journées communes aux facteurs restants (un jour férié d'une place est écarté), puis
 les `window` dernières, et l'on calcule la corrélation de Pearson de chaque paire.
 """
 
 import itertools
 import math
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 
 import numpy as np
@@ -32,6 +34,8 @@ class CorrelationEstimate:
     first_day: date
     last_day: date
     observations: int
+    # Séries trop courtes pour la fenêtre : hors de la matrice
+    set_aside: list[str] = field(default_factory=list)
 
 
 def log_returns(closes: Mapping[date, float]) -> dict[date, float]:
@@ -59,11 +63,14 @@ def estimate_correlation(
 ) -> CorrelationEstimate:
     """Corrélations de Pearson des séries (rendements ou variations), sur leurs jours communs.
 
-    Lève ValueError s'il y a moins de `MIN_OBSERVATIONS` jours communs, ou si une série ne varie
-    pas (sa corrélation n'est pas définie).
+    Les séries plus courtes que la fenêtre (ou que la plus longue, si aucune ne l'atteint) sont
+    mises de côté. Lève ValueError s'il y a moins de `MIN_OBSERVATIONS` jours communs, ou si une
+    série ne varie pas (sa corrélation n'est pas définie).
     """
-    drivers = list(series)
-    common = sorted(set.intersection(*(set(values) for values in series.values())))[-window:]
+    required = min(window, max(len(values) for values in series.values()))
+    drivers = [driver for driver, values in series.items() if len(values) >= required]
+    kept = [series[driver] for driver in drivers]
+    common = sorted(set.intersection(*(set(values) for values in kept)))[-window:]
     if len(common) < MIN_OBSERVATIONS:
         raise ValueError(
             f"{len(common)} jours communs : il en faut au moins {MIN_OBSERVATIONS} pour estimer"
@@ -78,6 +85,7 @@ def estimate_correlation(
         first_day=common[0],
         last_day=common[-1],
         observations=len(common),
+        set_aside=[driver for driver in series if driver not in drivers],
     )
 
 

@@ -18,7 +18,7 @@ import { collectConsoleProblems, isAgainstRunningStack } from "./session";
  * apprendre ; vraies données avec E2E_BASE_URL. Dans un vrai navigateur : WCAG 2.2 AA dans les deux
  * thèmes, aucun décalage ni tâche longue pendant le défilement, clavier, petit mobile, console propre.
  */
-const HERO = "La salle de marché, en direct.";
+const HERO = "Voyez clair dans les marchés.";
 const QUICK_WHEEL_PX = 600;
 const CAREFUL_WHEEL_PX = 240;
 const WHEEL_PAUSE_MS = 60;

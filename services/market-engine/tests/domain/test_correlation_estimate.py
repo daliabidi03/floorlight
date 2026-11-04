@@ -95,6 +95,24 @@ def test_too_few_common_days_are_refused() -> None:
         estimate_correlation(series)
 
 
+def test_a_series_too_short_for_the_window_is_set_aside_instead_of_sinking_the_estimate() -> None:
+    """Le 04/11/2026, KVUE n'avait plus qu'une séance chez Yahoo : 0 jour commun à 969 séries, donc
+    plus aucune corrélation estimée. La série trop courte reçoit ses corrélations par défaut."""
+    pattern = [1.0, 2.0, 3.0, 4.0]
+    other = [1.0, 3.0, 2.0, 4.0]
+    series = {
+        "A": repeated(pattern, 90),
+        "B": repeated(other, 90),
+        "SHORT": repeated(pattern, 1),
+    }
+
+    estimate = estimate_correlation(series, window=80)
+
+    assert estimate.drivers == ["A", "B"]
+    assert estimate.observations == 80
+    assert estimate.set_aside == ["SHORT"]
+
+
 def test_a_series_that_never_moves_has_no_correlation() -> None:
     series = {"A": repeated([1, 2, 3, 4], 60), "FLAT": repeated([0.0], 60)}
 

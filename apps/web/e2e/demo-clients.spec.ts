@@ -80,8 +80,13 @@ test.describe("clients de démonstration sur la plateforme démarrée", () => {
       .click();
     const journal = page.getByRole("table", { name: "Journal des mouvements de liquidités" });
     await expect(journal).toBeVisible();
-    // Capital de départ versé pendant les premières semaines rejouées (avril à juin 2026)
-    await expect(journal).toContainText(/\d{2}\/0[4-6]\/2026/);
+    // Le plus récent d'abord, 10 lignes par page : le capital de départ est sur la dernière page,
+    // versé pendant les premières semaines rejouées (mai à juillet 2026)
+    const nextPage = page.getByRole("button", { name: "Suivante" });
+    while (await nextPage.isEnabled()) {
+      await nextPage.click();
+    }
+    await expect(journal).toContainText(/\d{2}\/0[5-7]\/2026/);
     await page.screenshot({
       path: testInfo.outputPath("client-demonstration.png"),
       fullPage: true,

@@ -29,3 +29,12 @@ def test_a_single_common_day_leaves_no_possible_start() -> None:
     one_day = HistoryRange("KO", date(2026, 10, 26), date(2026, 10, 26), "YAHOO_FINANCE")
 
     assert replay_bounds_of([one_day]) == ReplayBounds(None, None)
+
+
+def test_a_recent_listing_does_not_empty_the_window_of_the_others() -> None:
+    """Le 04/11/2026, KVUE n'avait plus qu'une séance chez Yahoo : plus aucune date de départ."""
+    recent = HistoryRange("KVUE", date(2026, 10, 30), date(2026, 10, 30), "YAHOO_FINANCE")
+
+    bounds = replay_bounds_of([KO, TTE, recent])
+
+    assert bounds == replay_bounds_of([KO, TTE])

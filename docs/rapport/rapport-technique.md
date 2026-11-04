@@ -277,6 +277,18 @@ Toutes les sources sont dans la table `data_sources` avec leur licence, et affic
 
 ---
 
+### 8.1 Sauvegardes et restauration
+
+**Pourquoi.** Le 04/11/2026, une réduction de la limite de disque de Docker Desktop a recréé un disque vide : tous les volumes ont été perdus, sans aucune sauvegarde. La plateforme a pu être reconstruite grâce aux migrations et aux jeux de données, mais pas ses données accumulées. Cet incident a fixé la règle : une sauvegarde doit vivre hors de Docker.
+
+**Comment** ([ADR-031](../decisions/ADR-031-sauvegardes.md)). `task db:backup` écrit dans `backups/`, sur le disque du poste et hors de git : un `pg_dump` compressé par schéma, l'export de MLflow, un manifeste et les sommes de contrôle. Les 7 dernières sont gardées. Un service `backup` en sauvegarde une par jour tant que la plateforme tourne ; `task up` en prend une s'il existe une nouvelle migration, et les purges en prennent une avant d'agir.
+
+**Deux garanties à défendre.** Les quatre schémas sont lus dans un même instantané PostgreSQL : la sauvegarde est cohérente entre services. La restauration remplace tout dans une seule transaction : un échec laisse la base intacte.
+
+**La preuve.** `task db:restore:test` sauvegarde, vide la base, restaure, compare les comptes et le journal d'audit ligne à ligne, puis ouvre une vraie session et fait recalculer toute la chaîne d'audit par `core-api`. Ce test tourne aussi en CI.
+
+**Limite honnête.** `backups/` est sur le même disque que Docker : il protège d'un effacement de Docker, pas d'une panne du poste.
+
 ## 9. Les modèles financiers et les formules
 
 Chaque formule a sa fiche (définition, unité, source, test calculé à la main) dans [`docs/formules.md`](../formules.md) : **69 fiches**.

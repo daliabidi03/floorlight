@@ -8,6 +8,8 @@ vars:
   PYTHON_SERVICES: [market-engine, ai-service, risk-lab]
   MVNW: '{{if eq OS "windows"}}mvnw.cmd{{else}}./mvnw{{end}}'
   WEB_DIR: apps/web
+  # Services qui écrivent en base : arrêtés le temps d'une restauration (ADR-031)
+  DB_CLIENTS: core-api market-engine market-feed market-jobs news-feed official-data ai-service ai-jobs risk-lab
   # Certificat HTTPS de localhost créé par « task cert » (mkcert), lu par le conteneur web
   CERT_DIR: infra/certs
   # Même image que l'étape de build de services/core-api/Dockerfile : déjà présente après un build.
@@ -77,6 +79,7 @@ tasks:
     deps: [env]
     cmds:
       - task: cert
+      - task: db:backup:before-migrations
       - docker compose up -d --build --wait
       - task: db:query-tracking
       - task: wait:prices
@@ -86,6 +89,82 @@ tasks:
     desc: Attendre que le fil des prix publie (au premier démarrage, il construit d'abord l'historique de départ)
     cmds:
       - docker compose exec -T market-feed python - < infra/scripts/wait_for_price_feed.py
+
+  # --- Sauvegardes (ADR-031) ---------------------------------------------------------------
+  db:analyze:
+    desc: Recalculer les statistiques du planificateur, après un chargement massif (l'autovacuum ne traite pas les tables partitionnées parentes)
+    cmds:
+      - >-
+        docker compose exec -T postgres sh -c
+        'psql -Xq -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c ANALYZE'
+
+  db:backup:
+    desc: "Sauvegarder les schémas et MLflow dans backups/ (hors de Docker) ; les 7 dernières sont gardées"
+    vars:
+      REASON: '{{.REASON | default "manual"}}'
+    cmds:
+      - docker compose up -d --wait postgres mlflow
+      - docker compose run --rm --build --no-deps {{if .PROTECTED}}-e BACKUP_PROTECTED={{.PROTECTED}}{{end}} backup /backup/backup.sh {{.REASON}}
+
+  db:backup:before-migrations:
+    desc: Sauvegarder avant de démarrer des images, s'il existe une migration nouvelle (lancée par task up)
+    cmds:
+      - docker compose up -d --wait postgres mlflow
+      - docker compose run --rm --build --no-deps backup /backup/backup-before-migrations.sh
+
+  db:backups:
+    desc: Lister les sauvegardes, de la plus ancienne à la plus récente
+    silent: true
+    cmds:
+      - docker compose run --rm --build --no-deps -T backup sh -c '. /backup/lib.sh; list_backups'
+
+  db:restore:
+    desc: "Restaurer une sauvegarde : task db:restore NAME=<nom> (voir task db:backups) ; une sauvegarde de sécurité est prise avant"
+    requires:
+      vars: [NAME]
+    cmds:
+      - task: db:backup
+        vars: { REASON: before-restore, PROTECTED: "{{.NAME}}" }
+      - task: db:restore:run
+        vars: { NAME: "{{.NAME}}" }
+
+  db:restore:run:
+    internal: true
+    cmds:
+      - docker compose stop {{.DB_CLIENTS}} mlflow
+      - defer: docker compose start {{.DB_CLIENTS}} mlflow
+      - docker compose run --rm --build --no-deps backup /backup/restore.sh {{.NAME}}
+
+  db:restore:test:
+    desc: "Preuve de bout en bout, en développement : sauvegarde, base vidée, restauration, mêmes comptes et même chaîne d'audit"
+    dotenv: [.env]
+    preconditions:
+      - sh: test "$APP_ENV" = "development"
+        msg: Ce test vide la base, il ne tourne qu'avec APP_ENV=development.
+    cmds:
+      - docker compose run --rm --build --no-deps backup /backup/test-retention.sh
+      - task: db:backup
+        vars: { REASON: restore-test }
+      - docker compose stop {{.DB_CLIENTS}} mlflow
+      - docker compose run --rm --no-deps backup /backup/test-refusal.sh
+      - >-
+        docker compose run --rm --no-deps -e BACKUP_ALLOW_EMPTY=yes backup
+        /backup/empty-database.sh
+      - >-
+        docker compose run --rm --no-deps backup sh -c
+        '. /backup/lib.sh; /backup/restore.sh "$(newest_backup)"'
+      - docker compose up -d --wait {{.DB_CLIENTS}} mlflow
+      - task: db:restore:proof
+
+  db:restore:proof:
+    internal: true
+    dir: "{{.WEB_DIR}}"
+    dotenv: ["../../.env"]
+    env:
+      E2E_BASE_URL: https://localhost:5443
+      E2E_RESTORE_PROOF: "1"
+    cmds:
+      - npx playwright test --no-deps --project=chromium-admin e2e/backup-restore.spec.ts
 
   db:query-tracking:
     desc: Activer le suivi des requêtes (pg_stat_statements) sur une base déjà créée ; sans effet s'il l'est déjà (ADR-018)
@@ -153,20 +232,28 @@ tasks:
       CLIENTS: '{{.CLIENTS | default "200"}}'
       MONTHS: '{{.MONTHS | default "6"}}'
       SEED: '{{.SEED | default "2026"}}'
+      # Lecture unique de 6 mois de séances des 1 082 instruments : bien plus qu'un appel interactif
+      REPLAY_READ_TIMEOUT: 300s
     cmds:
+      - task: db:backup
+        vars: { REASON: before-purge }
       - docker compose stop core-api
       - defer: docker compose start core-api
       - >-
         docker compose run --rm --no-deps
         -e SPRING_PROFILES_ACTIVE=demo-replay
+        -e FLOORLIGHT_MARKET_ENGINE_READ_TIMEOUT={{.REPLAY_READ_TIMEOUT}}
         -e FLOORLIGHT_DEMO_CLIENTS={{.CLIENTS}}
         -e FLOORLIGHT_DEMO_MONTHS={{.MONTHS}}
         -e FLOORLIGHT_DEMO_SEED={{.SEED}}
         core-api
+      - task: db:analyze
 
   seed:demo:reset:
     desc: Retirer tous les clients de démonstration (le journal d'audit, en ajout seul, garde leurs actions ; ADR-017)
     cmds:
+      - task: db:backup
+        vars: { REASON: before-purge }
       - docker compose stop core-api
       - defer: docker compose start core-api
       - >-
@@ -227,10 +314,13 @@ tasks:
   data:import:
     desc: Importer l'historique réel téléchargé (remplace le synthétique), puis relancer le fil des prix
     cmds:
+      - task: db:backup
+        vars: { REASON: before-import }
       - >-
         docker compose run --rm --no-deps
         -v "{{.ROOT_DIR}}/data/raw/market-history:/data/market-history:ro"
         market-engine python -m app.commands.import_history --input /data/market-history
+      - task: db:analyze
       # Le fil relit les corrélations estimées au démarrage
       - docker compose restart market-feed
 

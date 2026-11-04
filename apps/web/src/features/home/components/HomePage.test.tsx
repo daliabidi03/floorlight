@@ -39,9 +39,9 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
     await renderAppAt("/");
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "La salle de marché, en direct." }),
+      screen.getByRole("heading", { level: 1, name: "Voyez clair dans les marchés." }),
     ).toBeInTheDocument();
-    const hero = screen.getByRole("region", { name: "La salle de marché, en direct." });
+    const hero = screen.getByRole("region", { name: "Voyez clair dans les marchés." });
     await waitFor(() => {
       expect(normalized(hero.textContent)).toContain("sur 1 082 actions");
     });
@@ -70,6 +70,19 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
         name: "Source : calcul de Floorlight, méthode « Places ouvertes »",
       }),
     ).toHaveAttribute("href", "/sources#methode-places-ouvertes");
+  });
+
+  it("une vitre sans mouvement du jour le dit au lieu de rester vide", async () => {
+    visitorPlatform({
+      "GET /api/v1/market/public/overview/movers": () =>
+        jsonResponse(503, { status: 503, code: "UNAVAILABLE", detail: "Moteur indisponible" }),
+    });
+    await renderAppAt("/");
+
+    const hero = screen.getByRole("region", { name: "Voyez clair dans les marchés." });
+    expect(
+      await within(hero).findByText("Aucun mouvement du jour à montrer pour le moment."),
+    ).toBeInTheDocument();
   });
 
   it("résume les marchés : un visiteur lit ce qu'il peut voir, et les cours réservés sont comptés", async () => {

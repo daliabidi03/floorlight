@@ -21,7 +21,7 @@ describe("navigation de l'application", () => {
     await renderAppAt("/");
 
     expect(
-      screen.getByRole("heading", { level: 1, name: "La salle de marché, en direct." }),
+      screen.getByRole("heading", { level: 1, name: "Voyez clair dans les marchés." }),
     ).toBeInTheDocument();
     // Avant la connexion, le mode du moteur n'est pas connu : rien n'est promis
     expect(screen.getByRole("note")).toHaveTextContent(

@@ -57,6 +57,9 @@ router = APIRouter(
 )
 public_router = APIRouter(prefix=f"{API_PREFIX}/public/overview", tags=["Public"])
 
+# Sépare les réponses des connectés de celles des visiteurs, qui ne voient pas les mêmes cours
+SIGNED_IN = "signed-in"
+
 
 @router.get(
     "/summary",
@@ -66,9 +69,16 @@ public_router = APIRouter(prefix=f"{API_PREFIX}/public/overview", tags=["Public"
     responses=VALIDATION_RESPONSES,
 )
 def get_summary(
-    overview: MarketOverview, period: PeriodQuery = OverviewPeriod.ONE_DAY
+    overview: MarketOverview,
+    responses: PublicResponses,
+    period: PeriodQuery = OverviewPeriod.ONE_DAY,
 ) -> MarketSummaryResponse:
-    return to_summary_response(overview.summary(period, is_public=False))
+    # La même réponse pour tous les connectés, sans donnée personnelle : gardée comme une publique
+    return responses.get_or_compute(
+        ("summary", period, SIGNED_IN),
+        PRICES_MAX_AGE_SECONDS,
+        lambda: to_summary_response(overview.summary(period, is_public=False)),
+    )
 
 
 @router.get(
@@ -80,13 +90,19 @@ def get_summary(
 )
 def list_movers(
     overview: MarketOverview,
+    responses: PublicResponses,
     period: PeriodQuery = OverviewPeriod.ONE_DAY,
     asset_class: AssetClassQuery = None,
     market_code: MarketCodeQuery = None,
     limit: LimitQuery = DEFAULT_MOVERS,
 ) -> MoversResponse:
-    return to_movers_response(
-        overview.movers(period, asset_class, market_code, limit, is_public=False)
+    # Calcul sur tout le catalogue : deux appels en parallèle bloquaient tout le service 45 s
+    return responses.get_or_compute(
+        ("movers", period, asset_class, market_code, limit, SIGNED_IN),
+        PRICES_MAX_AGE_SECONDS,
+        lambda: to_movers_response(
+            overview.movers(period, asset_class, market_code, limit, is_public=False)
+        ),
     )
 
 

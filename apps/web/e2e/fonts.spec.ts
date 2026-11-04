@@ -20,12 +20,12 @@ const VIEWPORTS = [
 
 /** Graisses déclarées par famille (src/styles/fonts.css) ; la police variable les couvre toutes. */
 const DECLARED_WEIGHTS: Record<string, number[] | "variable"> = {
-  "Bricolage Grotesque Variable": "variable",
+  "Sora Variable": "variable",
   "IBM Plex Sans": [400, 500, 600],
   "IBM Plex Mono": [400, 500],
 };
 const FILE_PREFIXES: Record<string, string> = {
-  "Bricolage Grotesque Variable": "bricolage-grotesque",
+  "Sora Variable": "sora",
   "IBM Plex Sans": "ibm-plex-sans",
   "IBM Plex Mono": "ibm-plex-mono",
 };

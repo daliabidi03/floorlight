@@ -144,8 +144,27 @@ Les valeurs de `.env.example` sont des valeurs **de développement** : changez t
 | `task env` | créer `.env` et y générer les clés de sécurité manquantes (lancé par `task up`) |
 | `task cert` | créer le certificat HTTPS de `localhost` avec mkcert, s'il manque (lancé par `task up`) |
 | `task seed` | comptes de démonstration, un par rôle |
+| `task db:backup` · `task db:backups` | sauvegarder la base et MLflow dans `backups/` · lister les sauvegardes |
+| `task db:restore NAME=<nom>` | restaurer une sauvegarde (une sauvegarde de sécurité est prise avant) |
+| `task db:restore:test` | preuve de bout en bout, en développement : sauvegarde, base vidée, restauration, mêmes comptes et même chaîne d'audit |
 
 `task --list` affiche toutes les commandes.
+
+### Sauvegardes
+
+`task db:backup` écrit dans `backups/`, **hors de Docker** et ignoré par git, un dossier horodaté : un `pg_dump` compressé de chaque schéma (`core`, `market`, `ai`, `risklab`), l'export de MLflow, un manifeste et les sommes de contrôle. Les 7 dernières sauvegardes sont gardées.
+
+Une sauvegarde est prise automatiquement :
+
+- à `task up`, s'il existe une migration que la dernière sauvegarde n'a pas connue ;
+- avant `task seed:demo`, `task seed:demo:reset`, `task data:import` et `task db:restore` ;
+- une fois par jour, tant que la plateforme tourne (service `backup`).
+
+Pour restaurer : `task db:backups`, puis `task db:restore NAME=<nom>`. La restauration remplace tous les schémas en une seule transaction, puis compare les comptes et le journal d'audit à la sauvegarde.
+
+Deux limites à connaître : `backups/` est sur le même disque que Docker, donc une copie ailleurs reste nécessaire contre une panne du poste ; et lire les données chiffrées d'une sauvegarde demande les clés de `.env`, à conserver à part. Détails : [ADR-031](docs/decisions/ADR-031-sauvegardes.md).
+
+> **Ne réduisez jamais la taille du disque virtuel de Docker Desktop** : cela recrée un disque vide et efface tous les volumes, base de données comprise.
 
 ---
 
@@ -196,7 +215,7 @@ docs/                     cahier des charges, décisions (ADR), architecture, ma
 |---|---|
 | `port is already allocated` | un autre programme utilise le port : changez `WEB_PORT`, `GATEWAY_PORT`… dans `.env` |
 | un conteneur reste `unhealthy` | `task logs -- <service>` ; vérifiez la mémoire de Docker Desktop (10 à 12 Go) |
-| la base garde d'anciens mots de passe | les rôles sont créés au premier démarrage : `docker compose down -v` efface les volumes (**toutes les données**) |
+| la base garde d'anciens mots de passe | les rôles sont créés au premier démarrage : remettez dans `.env` les mots de passe d'origine. Effacer les volumes supprime **toutes les données** : sauvegardez d'abord (`task db:backup`) |
 | les tests Java échouent sur Testcontainers | Docker doit être démarré |
 | `task: command not found` | installez Task (section 1) et rouvrez le terminal |
 | `task up` s'arrête : « mkcert est introuvable » ou « autorité … pas installée » | installez mkcert (section 1), lancez une fois `mkcert -install`, puis `task up` |

@@ -14,16 +14,16 @@
 [data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: #0a0e14;
-  --surface-1: #11161f;
-  --surface-2: #171e2a;
-  --border: #243042;
-  --text: #e8edf4;
-  --text-muted: #93a1b5;
-  --accent: #f2b544;
-  --accent-contrast: #1a1406;
-  --gain: #2bd4a4;
-  --loss: #ff6b6b;
+  --bg: #08070f;
+  --surface-1: #100f1c;
+  --surface-2: #191828;
+  --border: #2a2840;
+  --text: #f1f0fa;
+  --text-muted: #a5a3bd;
+  --accent: #b4a4ff;
+  --accent-contrast: #120c2e;
+  --gain: #34e3a0;
+  --loss: #ff6079;
   --warning: #ff9f43;
   --info: #5aa9ff;
 
@@ -37,6 +37,31 @@
   --planet-ocean: #0e131b;
   --planet-land: #2f3b51;
   --planet-night: color-mix(in oklab, #000 50%, transparent);
+
+  /* La planète en 3D (couleurs lues par WebGL : hexadécimales, sans color-mix) */
+  --globe-ocean: #16123a;
+  --globe-ocean-night: #0a0820;
+  --globe-land: #b9b2ff;
+  --globe-land-night: #4a4590;
+  --globe-rim: #8f7bff;
+  --globe-city: #ffffff;
+  --globe-city-closed: #8fa3bf;
+  --globe-arc: #7fdcff;
+
+  /* Le spectre : une couleur par classe d'actifs, jamais celles du gain ou de la perte */
+  --ray-equity: #a18cff;
+  --ray-bond: #4cc9ff;
+  --ray-commodity: #ffc24d;
+  --ray-forex: #ff7ad9;
+  --ray-cash: #8e8ca8;
+  --beam: #ffffff;
+  --page-glow-1: color-mix(in srgb, #6e56ff 34%, transparent);
+  --page-glow-2: color-mix(in srgb, #2bb8ff 20%, transparent);
+  --page-glow-3: color-mix(in srgb, #ff5fd2 16%, transparent);
+  --pane-fill: color-mix(in srgb, #0d0b1e 62%, transparent);
+  --pane-edge: color-mix(in srgb, #ffffff 26%, transparent);
+  --pane-shine: color-mix(in srgb, #ffffff 11%, transparent);
+  --pane-shadow: color-mix(in srgb, #000000 62%, transparent);
 
   /* Grille de terminal (docs/02 §8) : un quadrillage à peine visible, en fond des en-têtes */
   --grid-line: color-mix(in oklab, var(--border) 55%, transparent);
@@ -79,20 +104,20 @@
 [data-theme="light"] {
   color-scheme: light;
 
-  --bg: #f7f5f0;
+  --bg: #f6f6fc;
   --surface-1: #ffffff;
-  --surface-2: #f0ece3;
-  --border: #e3ded3;
-  --text: #141821;
-  --text-muted: #5b6474;
-  --accent: #b7791f;
-  --accent-contrast: #1a1406;
+  --surface-2: #eeedf8;
+  --border: #dedcf0;
+  --text: #13122a;
+  --text-muted: #55536f;
+  --accent: #5b3df5;
+  --accent-contrast: #ffffff;
   --gain: #0f8a6a;
   --loss: #d64545;
   --warning: #c76a12;
   --info: #2f6fd1;
 
-  --accent-text: #905f18;
+  --accent-text: #5236e6;
   --gain-text: #0d785c;
   --loss-text: #c62c2c;
   --warning-text: #9f550e;
@@ -101,6 +126,29 @@
   --planet-ocean: #fbfaf7;
   --planet-land: #d9cfba;
   --planet-night: color-mix(in oklab, var(--text) 7%, transparent);
+
+  --globe-ocean: #ecebff;
+  --globe-ocean-night: #cfcdf3;
+  --globe-land: #5b3df5;
+  --globe-land-night: #3a2aa8;
+  --globe-rim: #a99cff;
+  --globe-city: #ff3d9a;
+  --globe-city-closed: #6b7280;
+  --globe-arc: #0a84d8;
+
+  --ray-equity: #5b3df5;
+  --ray-bond: #0a84d8;
+  --ray-commodity: #c98300;
+  --ray-forex: #d4238f;
+  --ray-cash: #77758f;
+  --beam: #13122a;
+  --page-glow-1: color-mix(in srgb, #7a66ff 26%, transparent);
+  --page-glow-2: color-mix(in srgb, #2bb8ff 22%, transparent);
+  --page-glow-3: color-mix(in srgb, #ff7ad9 20%, transparent);
+  --pane-fill: color-mix(in srgb, #ffffff 72%, transparent);
+  --pane-edge: color-mix(in srgb, #ffffff 92%, transparent);
+  --pane-shine: color-mix(in srgb, #ffffff 80%, transparent);
+  --pane-shadow: color-mix(in srgb, #2a2070 22%, transparent);
 
   --grid-line: color-mix(in oklab, var(--border) 70%, transparent);
 

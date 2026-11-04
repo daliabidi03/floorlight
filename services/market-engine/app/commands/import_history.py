@@ -70,7 +70,9 @@ def summary(report: ImportReport) -> str:
     else:
         lines.append(
             f"  Corrélations estimées sur {correlation.observations} jours communs, du "
-            f"{correlation.first_day:%d/%m/%Y} au {correlation.last_day:%d/%m/%Y}"
+            f"{correlation.first_day:%d/%m/%Y} au {correlation.last_day:%d/%m/%Y}, "
+            f"{len(correlation.drivers)} facteurs ; historique trop court, corrélations par "
+            f"défaut : {', '.join(correlation.set_aside) or 'aucun'}"
         )
     return "\n".join(lines)
 

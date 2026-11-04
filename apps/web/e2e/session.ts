@@ -680,10 +680,18 @@ function isHandledQuotaRefusal(text: string, url: string): boolean {
   );
 }
 
+/**
+ * Diagnostic de Chromium sans écran, pas de l'application : sans compositeur matériel, il recopie
+ * l'image WebGL de la planète à chaque image. Absent avec une vraie carte graphique (trace du
+ * 04/11/2026, console de l'accueil vide).
+ */
+const HEADLESS_WEBGL_READBACK = /GL Driver Message .*GPU stall due to ReadPixels/;
+
 export function collectConsoleProblems(page: Page): string[] {
   const problems: string[] = [];
   page.on("console", (message) => {
-    if (isHandledQuotaRefusal(message.text(), message.location().url)) {
+    const text = message.text();
+    if (isHandledQuotaRefusal(text, message.location().url) || HEADLESS_WEBGL_READBACK.test(text)) {
       return;
     }
     if (message.type() === "error" || message.type() === "warning") {

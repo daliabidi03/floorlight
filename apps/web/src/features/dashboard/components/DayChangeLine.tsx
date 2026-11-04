@@ -23,7 +23,7 @@ export function DayChangeLine({
   const ratio = change.portfolioReturn;
   const direction = trendOf(ratio);
   const since = change.isSinceStart
-    ? `depuis l'ouverture du portefeuille, le ${formatDate(change.startDay)}`
+    ? `depuis l'ouverture, le ${formatDate(change.startDay)}`
     : `depuis la clôture du ${formatDate(change.startDay)}`;
   // Deux lignes fixes (le montant, puis sa référence) : la hauteur ne dépend pas de la largeur
   return (

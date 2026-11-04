@@ -55,6 +55,10 @@ class SettingsView:
     replay_bounds: ReplayBounds
 
 
+# Deux ans : la fenêtre des corrélations (F-MKT-13). En deçà, un titre ne borne plus le rejeu.
+MINIMUM_REPLAY_HISTORY = timedelta(days=730)
+
+
 def replay_bounds_of(ranges: Iterable[HistoryRange]) -> ReplayBounds:
     """Dates de départ possibles, communes à l'historique de tous les instruments.
 
@@ -62,10 +66,15 @@ def replay_bounds_of(ranges: Iterable[HistoryRange]) -> ReplayBounds:
       de veille, donc un prix dès le départ ; aucun prix d'un autre mode ne reste affiché.
     - Les instruments au seul historique synthétique (ajoutés par l'administrateur, D20) ne
       restreignent pas les autres. Sans aucun historique réel, tous comptent.
+    - Un titre coté depuis moins de deux ans non plus : il n'a simplement pas de cours avant sa
+      première séance, comme dans la réalité. S'il n'y a que de tels titres, ils comptent.
     """
     all_ranges = list(ranges)
     real = [item for item in all_ranges if not item.is_synthetic]
-    considered = real or all_ranges
+    established = [
+        item for item in real if item.last_day - item.first_day >= MINIMUM_REPLAY_HISTORY
+    ]
+    considered = established or real or all_ranges
     if not considered:
         return ReplayBounds(None, None)
     first_day = max(item.first_day for item in considered) + timedelta(days=1)

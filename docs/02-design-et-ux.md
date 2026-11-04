@@ -16,13 +16,13 @@ Un professionnel doit aussi y être efficace : raccourcis clavier (`Ctrl+K`…),
 
 ---
 
-## 2. Concept visuel : « La salle de marché, le soir »
+## 2. Concept visuel : « Verre et lumière » (ADR-030, 04/11/2026)
 
-Fond encre profond, les données s'allument comme des écrans de trading, un **seul accent ambre « signal »** pour guider l'œil. Inspiré des terminaux professionnels, avec la clarté d'un manuel bien fait. Le thème clair reprend la même logique sur un fond « papier chaud ».
+Le marché est de la lumière : elle traverse la planète et ressort décomposée en classes d'actifs. Des vitres posées devant portent les chiffres réels. Le fond est une encre violette en sombre, un cristal en clair.
 
-Le nom **Floorlight** (« la lumière du *trading floor* ») porte ce concept : la salle de marché s'allume quand les données arrivent.
+Le nom **Floorlight** (« la lumière du *trading floor* ») porte ce concept : la salle s'éclaire, et voir clair dans le marché est la promesse du produit.
 
-Ce que l'on veut éviter : le look « template SaaS » (dégradés violets, cartes toutes identiques, icônes génériques).
+Chaque couleur de rayon désigne une classe d'actifs, jamais un gain ou une perte. Ce que l'on veut éviter : la couleur sans signification, les cartes toutes identiques, les icônes génériques.
 
 ---
 
@@ -32,16 +32,16 @@ Ce que l'on veut éviter : le look « template SaaS » (dégradés violets, cart
 
 | Token | Valeur | Usage |
 |---|---|---|
-| `--bg` | `#0A0E14` | fond de page |
-| `--surface-1` | `#11161F` | cartes |
-| `--surface-2` | `#171E2A` | cartes imbriquées, survol |
-| `--border` | `#243042` | séparateurs |
-| `--text` | `#E8EDF4` | texte principal |
-| `--text-muted` | `#93A1B5` | texte secondaire |
-| `--accent` | `#F2B544` | accent « signal » : action principale, focus, élément actif |
-| `--accent-contrast` | `#1A1406` | texte sur accent |
-| `--gain` | `#2BD4A4` | hausse, gain |
-| `--loss` | `#FF6B6B` | baisse, perte |
+| `--bg` | `#08070F` | fond de page |
+| `--surface-1` | `#100F1C` | cartes |
+| `--surface-2` | `#191828` | cartes imbriquées, survol |
+| `--border` | `#2A2840` | séparateurs |
+| `--text` | `#F1F0FA` | texte principal |
+| `--text-muted` | `#A5A3BD` | texte secondaire |
+| `--accent` | `#B4A4FF` | accent « lumière » : action principale, focus, élément actif |
+| `--accent-contrast` | `#120C2E` | texte sur accent |
+| `--gain` | `#34E3A0` | hausse, gain |
+| `--loss` | `#FF6079` | baisse, perte |
 | `--warning` | `#FF9F43` | alerte, zone orange |
 | `--info` | `#5AA9FF` | information |
 
@@ -49,13 +49,13 @@ Ce que l'on veut éviter : le look « template SaaS » (dégradés violets, cart
 
 | Token | Valeur |
 |---|---|
-| `--bg` | `#F7F5F0` |
+| `--bg` | `#F6F6FC` |
 | `--surface-1` | `#FFFFFF` |
-| `--surface-2` | `#F0ECE3` |
-| `--border` | `#E3DED3` |
-| `--text` | `#141821` |
-| `--text-muted` | `#5B6474` |
-| `--accent` | `#B7791F` |
+| `--surface-2` | `#EEEDF8` |
+| `--border` | `#DEDCF0` |
+| `--text` | `#13122A` |
+| `--text-muted` | `#55536F` |
+| `--accent` | `#5B3DF5` |
 | `--gain` | `#0F8A6A` |
 | `--loss` | `#D64545` |
 | `--warning` | `#C76A12` |
@@ -68,7 +68,7 @@ Dès qu'une de ces couleurs colore du **texte** (variation en %, statut, lien, m
 
 | Token | Thème sombre | Thème clair | Contraste minimal en clair (base → texte) |
 |---|---|---|---|
-| `--accent-text` | = `--accent` | `#905F18` | 3,09 → 4,64:1 |
+| `--accent-text` | = `--accent` | `#5236E6` | voir `tokens.test.ts` |
 | `--gain-text` | = `--gain` | `#0D785C` | 3,66 → 4,62:1 |
 | `--loss-text` | = `--loss` | `#C62C2C` | 3,71 → 4,69:1 |
 | `--warning-text` | = `--warning` | `#9F550E` | 3,24 → 4,71:1 |
@@ -94,7 +94,7 @@ Vérifier tous les contrastes texte/fond au niveau WCAG AA dans les deux thèmes
 
 | Rôle | Police | Graisse |
 |---|---|---|
-| Titres | **Bricolage Grotesque** | 600, 700 |
+| Titres | **Sora** | 200 (grands chiffres et titre de l'accueil), 500 |
 | Texte d'interface | **IBM Plex Sans** | 400, 500, 600 |
 | Chiffres, prix, code | **IBM Plex Mono** avec `font-variant-numeric: tabular-nums` | 400, 500 |
 
@@ -368,7 +368,7 @@ Chaque écran construit ou modifié est ouvert dans le navigateur (serveur MCP P
 | **Hiérarchie** | Une seule chose domine l'écran ; le regard va du titre à l'information principale, puis aux détails (§6.2). | Deux blocs de même poids se disputent l'attention ; un détail plus gros que l'essentiel. |
 | **Alignement** | Tout commence sur les colonnes de la grille de 12 ; les titres de section au même bord ; les chiffres alignés à droite dans les tableaux. | Un bloc décalé de quelques pixels ; un texte centré au milieu d'un écran aligné à gauche. |
 | **Espacements** | Échelle de 4 px seulement ; même écart entre sections d'une page (96 px sur grand écran, 64 px sur téléphone), même écart dans une carte (24 px). | Écarts différents entre sections sœurs ; carte serrée à côté d'une carte aérée. |
-| **Typographie** | Trois rôles (§3) ; titres en Bricolage Grotesque ; chiffres en IBM Plex Mono à chasse fixe ; lignes de 80 caractères au plus ; aucun texte de donnée sous 14 px ; **aucune étiquette en capitales espacées** (une étiquette s'écrit en minuscules, en texte secondaire de 13 à 14 px). | Capitales espacées au-dessus d'un titre ; paragraphe sur toute la largeur ; trois tailles proches dans une même carte. |
+| **Typographie** | Trois rôles (§3) ; titres en Sora ; chiffres en IBM Plex Mono à chasse fixe ; lignes de 80 caractères au plus ; aucun texte de donnée sous 14 px ; **aucune étiquette en capitales espacées** (une étiquette s'écrit en minuscules, en texte secondaire de 13 à 14 px). | Capitales espacées au-dessus d'un titre ; paragraphe sur toute la largeur ; trois tailles proches dans une même carte. |
 | **Couleurs** | Un seul accent ambre, pour l'action principale et l'élément actif ; gain et perte avec signe et triangle ; contrastes AA dans les deux thèmes. | Deux boutons colorés côte à côte ; une couleur seule pour dire un sens ; un texte gris sur gris. |
 | **Cohérence** | Mêmes composants que les autres écrans (`PageHeader`, `Card`, `DataTable`, `ChangeValue`, `DataBadge`, `InfoBubble`) ; mêmes libellés pour les mêmes actions. | Un bouton maison à côté du composant partagé ; « Valider » ici, « Enregistrer » là pour la même action. |
 | **États** | Chargement (squelette à la taille du contenu), vide (explication et action), erreur (message humain, « Réessayer »), donnée ancienne (badge et heure). | Écran blanc, texte « undefined », squelette plus haut que le contenu qui arrive. |

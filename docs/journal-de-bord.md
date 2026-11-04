@@ -5,6 +5,139 @@
 
 ---
 
+## 04/11/2026 — Sauvegardes et reconstruction après l'incident
+
+### Fait
+
+- **Règle du disque Docker** dans `CLAUDE.md` (`6c24ddf`) et en mémoire ; limite gardée à 40 Go.
+- **Sauvegardes (ADR-031)** : service `backup`, `task db:backup`, `db:backups`, `db:restore`, `db:restore:test`, dossier `backups/` hors de Docker, 7 dernières gardées, sauvegarde par jour, avant une migration nouvelle, avant `seed:demo`, `seed:demo:reset`, `data:import` et `db:restore`. README et rapport §8.1 à jour.
+- **Preuve de bout en bout, 1 min 41** : conservation correcte ; trois sauvegardes abîmées refusées, base inchangée ; base vidée, restaurée ; mêmes comptes, même chaîne d'audit ; vraie connexion et chaîne recalculée par `core-api`. Déclencheurs vérifiés : pas de sauvegarde sans nouvelle migration, sauvegarde avec une migration nouvelle, boucle quotidienne à délais raccourcis.
+- **Défaut trouvé à la relecture et corrigé** : un échec de `pg_restore` dans le tuyau aurait validé une restauration partielle. Le test de refus le couvre désormais.
+- **Conseil dangereux retiré du README** : `docker compose down -v`.
+- **Incident de construction** : `task up` a échoué une fois car le résolveur du Mac ne trouvait plus `dl-cdn.alpinelinux.org` ; rétabli seul en quelques minutes.
+
+- **Défauts révélés par la reconstruction, chacun reproduit par un test puis corrigé** :
+  - **Corrélations jamais estimées** (F-MKT-13) : `KVUE` n'avait plus qu'une séance chez Yahoo, donc 0 jour commun aux 969 séries. Une série qui ne couvre pas la fenêtre est désormais mise de côté et reçoit ses corrélations par défaut (F-MKT-17). Résultat : 968 facteurs sur 371 jours communs, 7 titres trop récents.
+  - **Rejeu sur 1 082 instruments jamais exécuté** : écrit quand le catalogue en comptait 62, il dépassait le délai de 5 s des appels internes. `task seed:demo` lui donne son propre délai (300 s) ; le délai des appels normaux ne change pas.
+  - **Conflit de version à l'expiration d'un ordre** : `expire()` lisait l'ordre, attendait le verrou du portefeuille, puis écrivait sans relire, contrairement à `execute()`, `cancel()` et `modify()`. Une annulation ou un autre tour d'expiration pendant l'attente faisait échouer le tour, et a arrêté le rejeu à la journée 81 sur 132. Le test `anOrderChangedWhileItsExpiryWaitsForTheLockIsLeftAlone` reproduit le conflit.
+- **Premier usage réel de `task db:restore`** : le rejeu interrompu laissait 200 clients partiels ; retour à la sauvegarde `before-purge` en 1 min 22 sur 4,7 millions de bougies, mêmes comptes et même chaîne d'audit.
+
+- **Reconstruction terminée, comparée à l'état d'avant l'incident** (chiffres d'avant : ce journal et le rapport) :
+
+  | Mesure | Avant | Après |
+  |---|---|---|
+  | Instruments · négociables | 1 082 · 1 056 | 1 082 · 1 056 |
+  | Places · sources · sources officielles | 30 · 41 · 20 | 30 · 41 · 20 |
+  | Bougies d'historique | 1 585 308 (30/10, 62 instruments réels) | 4 710 604 |
+  | Clients de démonstration · portefeuilles | 200 · 317 | 200 · 317 |
+  | Ordres acceptés · refusés · annulés du rejeu | 5 126 · 29 · 194 (62 instruments) | 5 186 · 0 · 149 (968 instruments) |
+  | Parcours · leçons | 3 · 22 | 3 · 22 |
+  | Scénarios · défis | 5 · 9 | 5 · 9 |
+  | Concours | non chiffré, créés à la main | 1, de démonstration, créé par le compte formateur |
+  | Modèles IA | KO (au moins) | KO, AAPL, TTE, version 1 active |
+  | Corrélations estimées | oui (21 instruments, 27/10) | 968 facteurs sur 371 jours communs |
+  | Chaîne d'audit | intacte, 23 236 lignes (30/10) | intacte, voir ci-dessous |
+
+  Le rejeu ne peut pas redonner des chiffres identiques : il porte désormais sur 968 instruments au lieu de 62, et sur la période du 04/05 au 03/11. Le journal d'audit repart de zéro : l'ancienne chaîne est perdue. Les actualités et les comptes créés à la main avant l'incident ne reviennent pas. `SEC_CONTACT_EMAIL` reste vide comme avant : 15 sociétés gardent leur instantané de comptes annuels.
+- **Écrans** : nouveau parcours `screen-states.spec.ts`, sur la vraie plateforme : public, client avec données, nouveau client, administrateur, données indisponibles ; 5 parcours verts, console muette.
+
+- **Direction B mesurée sur le vrai Nginx : 92** (92, 92, 93) ; détail et étapes dans l'ADR-030.
+- **Statistiques du planificateur absentes après restauration** (défaut de `task db:restore`) : 41 tables de `core` et 23 de `market` jamais analysées ; latence du risque à 331 puis 529 ms pour un budget de 300 ms. Corrigé à la cause : `ANALYZE` après restauration et après les chargements massifs. Le budget n'a pas été touché.
+- **Charge du poste** : un émulateur Android (4 à 5 cœurs) et un simulateur iOS tournaient pendant les mesures, contre moins d'un cœur pour Floorlight ; ils n'étaient pas la cause de la latence.
+- **Autres défauts trouvés par les parcours réels** :
+  - `MARKET_SCENARIO_*` refusés en 400 par `core-api` depuis la Phase 6 : la gestion des scénarios n'atteignait jamais le journal d'audit, et ces envois étaient retentés toutes les 2 s. Corrigé, boîte d'envoi vidée ;
+  - plage de rejeu vide à cause de `KVUE`, même famille que les corrélations ;
+  - `market-engine` occupé à 104 % : chaque cours d'un instrument simulé interrogeait le moteur pour chaque ordre en attente, même loin de sa limite. Court-circuit exact dans `Order.keepsWaitingAt` : occupation à 14 % ;
+  - `overview/movers` et `summary` recalculés à chaque appel pour les connectés : réponse partagée 15 s, comme pour les visiteurs ;
+  - micro-décalages de l'accueil dus au centrage : largeurs fixes, texte aligné à gauche dans les nombres, vitre ancrée en haut.
+- **Pistes écartées, mesures à l'appui** : ordres en attente (seulement 25), borne de date sur les clôtures (gain de 43 à 30 ms) : le code n'a pas été changé pour si peu.
+- **Instabilité locale des parcours réels, cause établie** : swap du Mac plein (13 Go sur 14) avec Docker, émulateur et simulateurs ; et un parcours en échec laisse le moteur en mode Rejeu ×1000, ce qui fait échouer les suivants. La CI, sur machine propre, donne 137 parcours verts.
+
+### À reprendre dans l'audit
+
+- `simulation-settings.spec.ts` doit remettre le moteur en Réel différé même s'il échoue.
+- `market-data.spec.ts` compte des lignes sur la première page du journal d'audit, comme le faisait `simulation-settings.spec.ts`.
+
+### En cours
+
+- CI de la PR #1, puis fusion de la direction B dans `main`.
+
+---
+
+## 04/11/2026 — Incident : disque Docker recréé, volumes perdus
+
+### Fait
+
+- **Nettoyage autorisé par l'utilisateur** : `docker builder prune` (10,88 Go de cache) et `docker image prune` (0 octet). Disque du poste : 7,5 → 18 Go. Volumes non touchés.
+- **Redis** : le disque plein de 11 h 20 avait abîmé son fichier AOF (`Bad file format`). Le volume n'a pas été réparé, consigne de l'utilisateur ; Redis a redémarré sur un volume neuf par un fichier local non versionné, retiré depuis.
+- **Mesure sur Nginx non obtenue** : `task lighthouse` a été coupé par l'incident.
+
+### Incident (13 h 27, heure de Paris)
+
+- **Faits, d'après les journaux de Docker Desktop** : 13:27:01, modification de `vm.resources.diskSizeM…` dans l'interface graphique ; 13:27:16, `POST /app/settings/gui` puis `engine stop requested` ; 13:27:21, `rawdisk creating Docker.raw`, `resized to 40960MiB`. Le réglage vaut désormais `DiskSizeMiB: 40960`. Aucune commande de la session n'a modifié ce réglage.
+- **Conséquence** : `Docker.raw` est un disque neuf et vide. Plus aucun conteneur, image ni volume sur ce moteur : les 12 volumes ont disparu, dont PostgreSQL de Floorlight et la pile Supabase `apercu`, qui tournait sur le même moteur.
+- **Sauvegardes** : aucun `pg_dump` ni tâche de sauvegarde dans le dépôt, aucun instantané local APFS. Time Machine a une destination configurée, non montée au moment de la vérification.
+- **Code** : non touché par l'incident ; le travail sur B est dans Git, en local.
+
+### En cours
+
+- Arrêt avant reconstruction : elle écrirait des dizaines de Go sur le SSD. L'utilisateur décide d'abord s'il tente une récupération.
+
+### Prochaine étape
+
+- Selon sa décision : `task up`, `task seed`, puis `task lighthouse` et la suite prévue.
+
+---
+
+## 04/11/2026 — Direction B retenue, mesure du coût mobile, plateforme arrêtée par le disque plein
+
+### Fait
+
+- **Choix de l'utilisateur** : direction B « Verre et lumière » (ADR-030). `CLAUDE.md` mis à jour avec son accord (protection levée puis remise), commit `6d4110d`.
+- **Mesure du coût mobile** avant toute application : `main` 89, B brute 80 ; après allègement 87 (FCP et LCP au niveau de `main`). Détail et limites dans l'ADR-030.
+- **Allègement téléphone sans changer l'identité** : planète après le repos de la page, calcul par tranches, 40 000 points, flou de 10 px, aucun suivi de souris au tactile.
+- **Défauts de maquette corrigés** : liens « source » rétablis sur les places et le mouvement du jour, « 0 €, sans carte bancaire » rétabli, largeurs réservées rétablies, phrase complète rétablie, vitre vide remplacée par un message (test ajouté).
+- **Police** : Sora préchargée, Bricolage Grotesque retirée. `docs/02` §2 et §3, ADR-001 à jour.
+- **Contrôles sans Docker** : typage et ESLint verts ; Vitest 958 sur 958 (3 attentes dépassées au premier passage, machine saturée, disparues à la relance).
+
+### Problème ouvert bloquant
+
+- **Disque du poste plein vers 11 h 20** (`ENOSPC`, 228 Go, `Docker.raw` environ 48 Go) : Docker Desktop a tout arrêté, plateforme comprise. L'interface Docker ne répond plus et ne se relance pas seule. Quitter Docker a été refusé par le contrôle automatique : le redémarrage revient à l'utilisateur.
+- Tant que Docker est arrêté : pas de `task check` complet (Testcontainers), pas de parcours réels, pas de Lighthouse sur Nginx. **B n'est donc pas fusionnée dans `main`.**
+
+### Prochaine étape
+
+- Une fois Docker relancé et de la place libérée : `task lighthouse` sur la vraie plateforme, chaîne complète, fusion de B dans `main`, puis application à tout le site, audit complet, tranche 7b et suite.
+
+---
+
+## 04/11/2026 — Réponses au point de contrôle, planète en 3D, trois directions artistiques
+
+### Fait
+
+- **Point de contrôle** : ordre du tableau de bord (planète en tête, EXT-11, puis portefeuille) et prix Yahoo et BCT réservés aux comptes connectés (ADR-029 D3) validés par l'utilisateur.
+- **Commit `9306485`, CI verte** : fichiers inutilisés supprimés à la demande de l'utilisateur (`MoverCard`, `FloorlightSection` et ses cartes, `RestrictedValue`) ; navigation en bas d'écran et positions en cartes sur téléphone ; textes des sources en français simple (migration market-engine 0036, testée).
+- **Planète en vraie 3D** (branche `feature/UI-01-base-direction-artistique`, EXT-11) : three.js, jour et nuit selon le vrai soleil, arcs entre places ouvertes, rotation douce, repli 2D sans WebGL ou sans carte graphique, aucune rotation avec moins d'animations. ADR-001 mis à jour.
+- **Trois directions artistiques, une branche par direction** : A « Salle de nuit », B « Verre et lumière », C « Éditorial financier » ; maquettes réelles de l'accueil et du tableau de bord, données de la plateforme, captures 1 440 et 390 px, sombre et clair, GIF de 10 s (9,4 à 9,9 s mesurées), comparatif dans `docs/captures/design/directions/README.md`.
+- **Outils tiers, ce qui a été constaté** : `ui-ux-pro-max --design-system` a rendu un résultat hors sujet (« Enterprise Gateway », « Contact Sales ») : non retenu, seules ses fiches de styles ont servi. Les règles de `taste-skill` interdisent dégradés, verre et lueurs : le brief de l'utilisateur les demande, il prime. `21st` : un composant lu (tableau à volets), dont le principe a été réécrit à la main avec un seul minuteur (`FlapText.tsx`).
+
+### En cours
+
+- Arrêt demandé par l'utilisateur : il choisit une direction.
+
+### Prochaine étape
+
+- Appliquer la direction choisie à tout le site (section 2), puis l'audit complet (section 3), puis la tranche 7b et la suite.
+
+### Problèmes ouverts
+
+- `CLAUDE.md` était en lecture seule : traité à l'entrée suivante, avec l'accord de l'utilisateur.
+- Maquettes : seuls le typage et ESLint sont passés sur le code touché. `tokens.test.ts` échoue sur la maquette C (fonds `transparent`) ; à traiter sur la direction retenue.
+- Polices des maquettes non préchargées ; Lighthouse et traces de performance à faire sur la direction retenue.
+- Le tableau de bord montre encore la planète 2D sur les trois maquettes : la 3D y arrive avec l'application à tout le site.
+
+---
+
 ## 03/11/2026 — Passe de design 3 (accueil, Sources et méthodologie) et site public (ADR-029)
 
 ### Fait

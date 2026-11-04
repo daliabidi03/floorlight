@@ -82,7 +82,11 @@ public enum PlatformModule {
                     USERS_EXPORTED,
                     AUDIT_LOG_EXPORTED -> ADMINISTRATION;
             case COMPETITION_CREATED, COMPETITION_UPDATED, COMPETITION_ARCHIVED, COMPETITION_JOINED -> ARENA;
-            case COURSE_UPDATED,
+            case MARKET_SCENARIO_CREATED,
+                    MARKET_SCENARIO_UPDATED,
+                    MARKET_SCENARIO_ARCHIVED,
+                    MARKET_SCENARIO_RESTORED,
+                    COURSE_UPDATED,
                     LESSON_CREATED,
                     LESSON_UPDATED,
                     LESSON_PUBLISHED,

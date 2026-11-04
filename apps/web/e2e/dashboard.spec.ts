@@ -245,7 +245,7 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     const hero = page.getByRole("region", { name: "Portefeuille Vitrine" });
     await expect(hero).toContainText(/100\s000,00\sUSD/);
     // Un portefeuille ouvert aujourd'hui : la variation part de son ouverture
-    await expect(hero).toContainText("depuis l'ouverture du portefeuille");
+    await expect(hero).toContainText("depuis l'ouverture, le");
     // La séance est dans la barre du haut, sur chaque écran : l'en-tête ne la répète plus (passe de
     // design 3). Le bouton des marchés y dit combien de places sont ouvertes
     await expect(hero).not.toContainText(/bourses? ouvertes?/);

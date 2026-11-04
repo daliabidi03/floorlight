@@ -171,7 +171,9 @@ class OrderExecution {
         }
         Optional<InstrumentTerms> terms = catalogue.find(order.symbol());
         Optional<LatestPrice> price = latestPrices.latest(order.symbol());
-        if (terms.isEmpty() || price.isEmpty()) {
+        if (terms.isEmpty()
+                || price.isEmpty()
+                || order.keepsWaitingAt(price.get().price())) {
             return;
         }
         SimulationOutcome outcome = model.simulate(ExecutionQuery.of(
@@ -191,16 +193,22 @@ class OrderExecution {
 
     /** Ordre « jour » dont la séance est terminée (ADR-012 D4). */
     void expire(UUID orderId) {
-        transaction.executeWithoutResult(status -> orders.findById(orderId)
+        orders.findById(orderId)
                 .filter(Order::isActive)
-                .ifPresent(order -> {
+                .ifPresent(order -> transaction.executeWithoutResult(status -> {
                     lock(order);
-                    order.expire(clock.instant());
-                    endWaitingProtections(order, clock.instant());
-                    orders.save(order);
-                    audit(order, Set.of(), AuditAction.ORDER_EXPIRED, Map.of("symbol", order.symbol()));
-                    notifyOwner(order);
+                    // Relu sous verrou : une annulation, une exécution ou un autre tour d'expiration
+                    // a pu passer pendant l'attente du portefeuille
+                    orders.findById(orderId).filter(Order::isActive).ifPresent(this::expireNow);
                 }));
+    }
+
+    private void expireNow(Order order) {
+        order.expire(clock.instant());
+        endWaitingProtections(order, clock.instant());
+        orders.save(order);
+        audit(order, Set.of(), AuditAction.ORDER_EXPIRED, Map.of("symbol", order.symbol()));
+        notifyOwner(order);
     }
 
     private Order apply(

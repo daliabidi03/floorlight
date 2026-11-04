@@ -56,8 +56,9 @@ export function MaskReveal({
         {words.map((word, index) => (
           // Les mots d'une phrase fixe : leur rang est une clé stable
           <Fragment key={index}>
-            {/* Le masque descend sous la ligne de base : les jambages (g, p) ne sont pas coupés */}
-            <span className="-mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-bottom">
+            {/* Le masque déborde en bas et en haut : ni les jambages (g, p) ni les accents des
+                capitales (É) ne sont coupés */}
+            <span className="-mt-[0.2em] -mb-[0.12em] inline-block overflow-hidden pt-[0.2em] pb-[0.12em] align-bottom">
               <m.span className="inline-block" variants={isReduced ? REDUCED_WORD : WORD}>
                 {word}
               </m.span>

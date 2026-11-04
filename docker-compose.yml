@@ -409,6 +409,34 @@ services:
     networks: [backend]
 
   # --- Outils : modèles, e-mails, supervision ----------------------------------------
+  # Sauvegardes (ADR-031) : une par jour tant que la plateforme tourne, écrites hors de Docker.
+  backup:
+    build: infra/backup
+    restart: unless-stopped
+    command: ["/backup/daily.sh"]
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_SUPERUSER:?voir .env.example}
+      PGPASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?voir .env.example}
+      PGDATABASE: ${POSTGRES_DB:?voir .env.example}
+    volumes:
+      - ./backups:/backups
+      - mlflow-data:/mlflow
+      # Lues seulement pour savoir si une migration est nouvelle
+      - ./services/core-api/src/main/resources/db/migration:/migrations/core:ro
+      - ./services/market-engine/alembic/versions:/migrations/market:ro
+      - ./services/ai-service/alembic/versions:/migrations/ai:ro
+      - ./services/risk-lab/alembic/versions:/migrations/risklab:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+    networks: [backend]
+
   mlflow:
     image: ghcr.io/mlflow/mlflow:v3.17.2
     restart: unless-stopped

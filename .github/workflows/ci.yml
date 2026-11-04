@@ -152,6 +152,9 @@ jobs:
         run: npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
       - name: Parcours réels (Playwright sur https://localhost:5443)
         run: task test:e2e:stack
+      # Après les parcours : ce test vide puis restaure la base de la plateforme (ADR-031)
+      - name: Sauvegarde et restauration prouvées de bout en bout
+        run: task db:restore:test
       # Après les parcours : il interrompt le gateway le temps de le reconstruire
       - name: Gateway reconstruit, retrouvé sans 502 par le conteneur web
         run: task test:e2e:gateway
