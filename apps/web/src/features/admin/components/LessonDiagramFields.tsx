@@ -5,7 +5,11 @@ import { SelectField } from "@/shared/ui/SelectField";
 import { TextAreaField } from "@/shared/ui/TextAreaField";
 import { TextField } from "@/shared/ui/TextField";
 
-import { DIAGRAM_LABELS, type LessonFormValues } from "../utils/lesson-content-form";
+import {
+  DIAGRAM_LABELS,
+  diagramVariantLabel,
+  type LessonFormValues,
+} from "../utils/lesson-content-form";
 
 interface LessonDiagramFieldsProps {
   diagramTypes: DiagramKindResponse[];
@@ -43,7 +47,10 @@ export function LessonDiagramFields({
         {chosen !== undefined && chosen.variants.length > 0 && (
           <SelectField
             label="Variante"
-            options={chosen.variants.map((variant) => ({ value: variant, label: variant }))}
+            options={chosen.variants.map((variant) => ({
+              value: variant,
+              label: diagramVariantLabel(variant),
+            }))}
             {...register("diagram.variant")}
           />
         )}

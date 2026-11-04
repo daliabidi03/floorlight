@@ -65,6 +65,13 @@ test.describe("système de mouvement", () => {
     expect(moving.some((transform) => transform !== "none")).toBe(true);
 
     await page.emulateMedia({ reducedMotion: "reduce" });
+    // Le navigateur annonce le changement à l'image suivante : Motion doit l'avoir reçu avant le clic
+    await page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(resolve));
+        }),
+    );
     const still = await sampleStyleFromClick(replay, revealLabel, "transform", ANIMATION_WINDOW_MS);
     expect(still).not.toContain("absent");
     expect(still.every((transform) => transform === "none")).toBe(true);

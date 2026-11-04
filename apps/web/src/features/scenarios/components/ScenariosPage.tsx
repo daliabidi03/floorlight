@@ -170,15 +170,18 @@ export function ScenariosPage() {
           ))}
         </div>
       )}
-      <Card title="Mes parties" headingLevel={2}>
-        {runs !== null ? (
-          <RunsTable runs={runs} />
-        ) : runsError !== null ? (
-          <ErrorState message="Vos parties sont indisponibles pour le moment." onRetry={retry} />
-        ) : (
-          <Skeleton className="h-32" />
-        )}
-      </Card>
+      {/* Après les scénarios : leur arrivée ne pousse rien vers le bas pendant le chargement */}
+      {(scenarios !== null || error !== null) && (
+        <Card title="Mes parties" headingLevel={2}>
+          {runs !== null ? (
+            <RunsTable runs={runs} />
+          ) : runsError !== null ? (
+            <ErrorState message="Vos parties sont indisponibles pour le moment." onRetry={retry} />
+          ) : (
+            <Skeleton className="h-32" />
+          )}
+        </Card>
+      )}
     </div>
   );
 }

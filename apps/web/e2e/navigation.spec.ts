@@ -34,6 +34,8 @@ test(
     // Selon le mode du moteur : réels de sources publiques, simulés, ou historiques rejoués (NFR-10)
     await expect(page.getByRole("note")).toHaveText(
       /^Prix (réels de sources publiques, en direct ou différés|simulés|historiques rejoués).* · argent virtuel · aucun conseil en investissement$/,
+      // Le texte visible : la variante courte du téléphone est cachée sur grand écran
+      { useInnerText: true },
     );
   },
 );

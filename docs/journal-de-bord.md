@@ -27,7 +27,7 @@
   | Console du navigateur | aucune erreur | rien |
   | axe-core, sombre et clair | aucune violation | rien |
   | Affichage aux 4 largeurs | 1 débordement | `/academy/learners` : 9 px à 320 px ; champ de largeur fixe, et deux autres identiques par prévention |
-  | Identifiants internes visibles | 5 | `ADR-017` (Statistiques), `NFR-01` (Supervision), `ADR-018` (santé de la base), codes `ST-…` et « Phase 8 » (écrans prévus) ; journal d'audit en français (`ORDER`, `side : BUY`, dates ISO, nombres), la ligne ouverte en entier gardant les valeurs brutes |
+  | Identifiants internes visibles | 5 | `ADR-017` (Statistiques), `NFR-01` (Supervision), `ADR-018` (santé de la base), codes `ST-…` et « Phase 8 » (écrans prévus) ; journal d'audit en français (`ORDER`, `side : BUY`, dates ISO, nombres), la ligne ouverte en entier gardant les valeurs brutes ; variantes de schéma de l'éditeur de leçons (`BUY`, `COVERED_CALL`…) |
   | Valeurs techniques, dates et nombres hors format | aucun | rien |
   | Mêmes chiffres partout | total identique sur 3 écrans, liquidités + investi = total au centime | test ajouté |
   | Formats de tableau | 2 écarts | prix et variations de Marchés alignés à droite ; symboles, devises et délais passés de 12 à 14 px |
@@ -36,6 +36,8 @@
 
 - **Fond de page dans le test de contraste** : le test lisait d'anciens jetons, `--backdrop-glow-*`, que plus rien n'affichait. Il lit maintenant le vrai fond, lueurs croisées comprises, et les jetons morts sont retirés.
 - **Parcours des paramètres de simulation** : un échec ne laisse plus la plateforme en rejeu ×1000 pour les parcours suivants.
+
+- **Défauts trouvés par la CI de la PR #3, corrigés** : le cadre d'attente du globe, plus haut de 96 px que la carte 2D qui le remplace sans carte graphique, décalait Découvrir ; la carte « Mes parties » des scénarios était poussée hors de l'écran à l'arrivée des scénarios (décalage 0,1165). Le test du bandeau lisait aussi le texte court caché ; celui de la liste supposait 16 lignes ; celui du mouvement cliquait avant que le navigateur ait annoncé la préférence (cause déduite : il passe en local, je ne l'ai pas reproduit).
 
 **Limites de l'audit, à dire honnêtement :**
 

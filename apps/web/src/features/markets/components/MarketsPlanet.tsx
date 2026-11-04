@@ -166,7 +166,7 @@ const PlanetView = memo(function PlanetView({
             {isTouchScreen ? (
               flatMap
             ) : (
-              <div className="flex min-h-[20rem] items-center justify-center">
+              <div className="flex min-h-[26rem] items-center justify-center">
                 <PlanetStage
                   className="relative size-full"
                   frameClassName="relative aspect-square w-full max-w-[26rem] overflow-hidden"
