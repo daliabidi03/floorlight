@@ -352,7 +352,7 @@ Modèles du mode Simulé (ADR-007 D5). Les tirages aléatoires sont des paramèt
   - action, devise, matière première : $r_t = \ln(P_t / P_{t-1})$ (jours où les deux prix sont positifs) ;
   - facteur de courbe (niveau, pente, courbure, F-MKT-04) : $\Delta x_t = x_t - x_{t-1}$.
 
-  On garde les jours communs à toutes les séries, puis les 504 derniers (2 ans), et l'on calcule la corrélation de Pearson de chaque paire :
+  Une série qui ne couvre pas la fenêtre de 504 séances est mise de côté : elle reçoit ses corrélations par défaut (F-MKT-17). On garde les jours communs aux séries restantes, puis les 504 derniers (2 ans), et l'on calcule la corrélation de Pearson de chaque paire :
 
   $$ \rho_{XY} = \frac{\sum (x_i - \bar x)(y_i - \bar y)}{\sqrt{\sum (x_i - \bar x)^2 \, \sum (y_i - \bar y)^2}} $$
 
