@@ -22,13 +22,14 @@ test.describe("rendu léger sans carte graphique", () => {
     await expect(page.locator("canvas")).toHaveCount(0);
     const pane = page.locator(".glass-pane").first();
     await expect(pane).toHaveCSS("backdrop-filter", "none");
-    const endless = await page.evaluate(
-      () =>
-        document.getAnimations().filter((animation) => {
-          const timing = animation.effect?.getComputedTiming();
-          return timing?.iterations === Number.POSITIVE_INFINITY;
-        }).length,
+    // Le reflet des squelettes s'arrête avec le chargement : seul un décor sans fin coûte en continu
+    const endless = await page.evaluate(() =>
+      document
+        .getAnimations()
+        .filter((animation) => animation.effect?.getComputedTiming().iterations === Infinity)
+        .map((animation) => (animation as CSSAnimation).animationName)
+        .filter((name) => name !== "shimmer"),
     );
-    expect(endless).toBe(0);
+    expect(endless).toEqual([]);
   });
 });

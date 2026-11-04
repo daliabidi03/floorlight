@@ -41,8 +41,8 @@ const NO_QUOTE = <span className="text-text-muted">—</span>;
 /** En-têtes, chacun avec sa bulle du glossaire central (EXT-08) ; 4 colonnes cachées sur mobile. */
 const HEADERS: { label: string; code: GlossaryCode; className: string }[] = [
   { label: "Instrument", code: "instrument", className: "flex" },
-  { label: "Dernier cours", code: "last-price", className: "flex justify-end md:justify-start" },
-  { label: "Variation", code: "price-change", className: "hidden md:flex" },
+  { label: "Dernier cours", code: "last-price", className: "flex justify-end" },
+  { label: "Variation", code: "price-change", className: "hidden justify-end md:flex" },
   { label: "Place de cotation", code: "exchange", className: "hidden md:flex" },
   { label: "Secteur", code: "sector", className: "hidden md:flex" },
   { label: "Devise", code: "quote-currency", className: "hidden md:flex" },
@@ -77,20 +77,17 @@ const InstrumentRow = memo(function InstrumentRow({
           </ViewTransition>
         </Link>
         <span className="flex items-center gap-2">
-          <span className="font-numeric text-xs text-text-muted">{instrument.symbol}</span>
+          <span className="font-numeric text-sm text-text-muted">{instrument.symbol}</span>
           {!instrument.isTradable && <NonTradableBadge />}
         </span>
       </span>
-      <span
-        role="cell"
-        className="flex min-w-0 flex-col items-end gap-0.5 text-right md:items-start"
-      >
+      <span role="cell" className="flex min-w-0 flex-col items-end gap-0.5 text-right">
         {live === undefined ? (
           NO_QUOTE
         ) : (
           <>
             <LivePrice live={live} tickSize={instrument.tickSize} />
-            <span className="flex max-w-full min-w-0 items-center gap-1 text-xs whitespace-nowrap text-text-muted">
+            <span className="flex max-w-full min-w-0 items-center gap-1 text-sm whitespace-nowrap text-text-muted">
               <QuoteSourceMark source={live.quote.source} platformSource={feedStatus?.source} />
               <span className="min-w-0 truncate">
                 {quoteFreshness(instrument, live.quote, feedStatus?.realDelayed, timezone).short}
@@ -102,7 +99,7 @@ const InstrumentRow = memo(function InstrumentRow({
           </>
         )}
       </span>
-      <span role="cell" className="hidden md:block">
+      <span role="cell" className="hidden text-right md:block">
         {live === undefined ? NO_QUOTE : <PriceChange quote={live.quote} />}
       </span>
       <span role="cell" className="hidden min-w-0 flex-col items-start gap-1 md:flex">

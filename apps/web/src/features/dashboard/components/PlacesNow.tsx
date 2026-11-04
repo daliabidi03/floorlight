@@ -30,7 +30,7 @@ export function PlacesNow() {
         <li key={place.code} className="flex items-center justify-between gap-3 py-2 text-sm">
           <span className="min-w-0">
             <span className="block truncate text-text">{place.name}</span>
-            <span className="font-numeric text-xs text-text-muted">
+            <span className="font-numeric text-sm text-text-muted">
               {place.city ?? "gré à gré"} · {formatClock(now, place.timezone)}
             </span>
           </span>

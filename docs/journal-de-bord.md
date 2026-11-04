@@ -19,20 +19,44 @@
 - **Parcours réels en local** : à charge 56 à 82, 17 échecs sur 25, tous des délais de 5 s dépassés ; à charge 5 à 10 et un seul worker, 14 passés et 2 vrais défauts (ci-dessus). Le verdict final revient à la CI.
 - **Lighthouse mobile sur le vrai Nginx** : 91 (94, 91, 90), accessibilité 100, CLS 0.
 
+- **Audit complet du site (section 3 de la demande)**, `e2e/site-audit.spec.ts` et `task audit:site` : chaque page de chaque rôle (19 visiteur, 57 client, 106 administrateur), chaque lien interne, axe dans les deux thèmes, 1 440, 768, 390 et 320 px, sur vraies données.
+
+  | Contrôle | Résultat | Trouvé et corrigé |
+  |---|---|---|
+  | Liens internes | 182 pages, aucun lien mort | rien |
+  | Console du navigateur | aucune erreur | rien |
+  | axe-core, sombre et clair | aucune violation | rien |
+  | Affichage aux 4 largeurs | 1 débordement | `/academy/learners` : 9 px à 320 px ; champ de largeur fixe, et deux autres identiques par prévention |
+  | Identifiants internes visibles | 5 | `ADR-017` (Statistiques), `NFR-01` (Supervision), `ADR-018` (santé de la base), codes `ST-…` et « Phase 8 » (écrans prévus) ; journal d'audit en français (`ORDER`, `side : BUY`, dates ISO, nombres), la ligne ouverte en entier gardant les valeurs brutes |
+  | Valeurs techniques, dates et nombres hors format | aucun | rien |
+  | Mêmes chiffres partout | total identique sur 3 écrans, liquidités + investi = total au centime | test ajouté |
+  | Formats de tableau | 2 écarts | prix et variations de Marchés alignés à droite ; symboles, devises et délais passés de 12 à 14 px |
+  | Fautes | aucune sur l'interface et 19 000 mots de l'Académie et du glossaire | rien |
+  | États vide, chargement, erreur | couverts par `screen-states.spec.ts` | rien de neuf |
+
+- **Fond de page dans le test de contraste** : le test lisait d'anciens jetons, `--backdrop-glow-*`, que plus rien n'affichait. Il lit maintenant le vrai fond, lueurs croisées comprises, et les jetons morts sont retirés.
+- **Parcours des paramètres de simulation** : un échec ne laisse plus la plateforme en rejeu ×1000 pour les parcours suivants.
+
+**Limites de l'audit, à dire honnêtement :**
+
+- les fautes ont été cherchées par un outil (mots rares proches d'un mot fréquent, accents manquants), pas par une relecture humaine ;
+- le crawl suit les liens, il ne clique pas sur chaque bouton : ceux-ci relèvent des parcours par écran ;
+- le client audité est `trader@floorlight.test` ; un client avec des positions est couvert par `screen-states.spec.ts`, sans axe aux 4 largeurs ;
+- le jargon a été vérifié sur les colonnes et les formulaires (bulles « C'est quoi ? »), pas phrase par phrase.
+
 ### En cours
 
-- Fusion des PR #2 et de cette passe, puis audit complet (section 3 de la demande).
+- Fusion de la PR #3, CI verte.
 
 ### Prochaine étape
 
-- Audit : liens, console, axe-core et affichage à 1 440, 768, 390, 320 px, cohérence des chiffres, textes, états de chaque écran. Puis tranche 7b.
+- Tranche 7b : régimes de marché et anomalies, score de risque et performance attendue par actif (IA-PRD-03, IA-PRD-04).
 
 ### Problèmes ouverts
 
 | # | Problème | Action attendue |
 |---|---|---|
-| 1 | Jetons `--backdrop-glow-*` : plus utilisés par le fond, seul le test de contraste les lit encore | les retirer pendant l'audit et faire porter le test sur `--page-glow-*`, sans le rendre moins exigeant |
-| 2 | Aucune relecture indépendante des écrans refaits : les trois sous-agents de la session sont déjà utilisés (règle d'or 8) | relecture à la prochaine session |
+| 1 | Aucune relecture indépendante des écrans refaits : les trois sous-agents de la session sont déjà utilisés (règle d'or 8) | relecture à la prochaine session |
 
 ---
 

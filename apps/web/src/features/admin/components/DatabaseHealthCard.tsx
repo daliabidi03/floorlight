@@ -34,7 +34,7 @@ export function DatabaseHealthCard({ database }: { database: SupervisionDatabase
                 `${partition.partition} : ${formatNumber(partition.rows, COUNT_DIGITS)} lignes`,
             )
             .join(" ; ")}
-          . Créer les mois manquants (ADR-018 D4).
+          . Créez les mois manquants.
         </Notice>
       )}
     </Card>

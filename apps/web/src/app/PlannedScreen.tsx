@@ -7,27 +7,16 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import type { Screen } from "./navigation";
 
 /**
- * Écran pas encore construit : on affiche honnêtement ce qu'il fera, ses exigences et la phase
- * prévue, plutôt qu'une maquette remplie de fausses données.
+ * Écran pas encore construit : on affiche honnêtement ce qu'il fera, plutôt qu'une maquette remplie
+ * de fausses données. Les exigences et les phases du projet restent dans `navigation.ts`.
  */
 export function PlannedScreen({ screen }: { screen: Screen }) {
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title={screen.title} description={screen.description}>
-        <ul aria-label="Exigences couvertes" className="mt-3 flex flex-wrap gap-2">
-          {screen.requirements.map((requirement) => (
-            <li
-              key={requirement}
-              className="rounded-field border border-border px-2 py-0.5 font-numeric text-xs text-text-muted"
-            >
-              {requirement}
-            </li>
-          ))}
-        </ul>
-      </PageHeader>
+      <PageHeader title={screen.title} description={screen.description} />
       <EmptyState
         icon={<CalendarClock size={32} aria-hidden="true" />}
-        title={`Écran prévu en Phase ${screen.phase}`}
+        title="Écran en préparation"
         description="Cet écran n'est pas encore ouvert : il arrive dans une prochaine étape du projet. En attendant, suivez les marchés en direct."
         action={
           <ButtonLink to="/markets" variant="secondary">

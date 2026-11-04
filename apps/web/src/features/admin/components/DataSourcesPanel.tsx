@@ -74,7 +74,7 @@ export function DataSourcesPanel() {
       render: (source) => (
         <span className="flex flex-col">
           <span className="font-medium text-text">{source.name}</span>
-          <span className="font-numeric text-xs text-text-muted">
+          <span className="font-numeric text-sm text-text-muted">
             {source.code} · {kindLabel(source.kind)}
           </span>
           {source.url !== null && (

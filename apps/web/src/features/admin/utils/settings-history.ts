@@ -15,7 +15,7 @@ import { PARAMETER_DISPLAY, formatParameter } from "./model-parameters";
 const NO_VALUE = "—";
 /** Un changement s'écrit « avant → après » ; les autres détails (service émetteur, horodatage
  * ajoutés par core-api à réception) ne sont pas des réglages. */
-const CHANGE_SEPARATOR = " → ";
+export const CHANGE_SEPARATOR = " → ";
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 const ENGINE_SETTING_LABELS: Record<string, string> = {

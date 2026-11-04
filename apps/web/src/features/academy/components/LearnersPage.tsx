@@ -97,7 +97,7 @@ export function LearnersPage() {
         />
       )}
       <Card title="Élèves">
-        <div className="mb-4 w-72">
+        <div className="mb-4 w-full max-w-72">
           <TextField
             label="Rechercher un élève"
             type="search"

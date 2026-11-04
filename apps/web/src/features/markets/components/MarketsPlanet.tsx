@@ -214,7 +214,7 @@ const PlanetView = memo(function PlanetView({
               }}
             >
               {hub.city}
-              <span className="font-numeric text-xs">
+              <span className="font-numeric text-sm">
                 {String(open)}/{String(hub.places.length)}
               </span>
             </Button>

@@ -28,7 +28,7 @@ export function StatisticsPage() {
           <>
             Clients actifs, ordres, instruments, rendements et usage des modules, chaque client avec
             ses performances, puis les concours et les défis de l'Arène. Les clients de
-            démonstration (ADR-017) peuvent être comptés à part.
+            démonstration peuvent être comptés à part.
           </>
         }
       />

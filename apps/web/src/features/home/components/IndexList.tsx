@@ -59,7 +59,7 @@ export function IndexList({
                 <Monogram symbol={item.symbol} size="sm" />
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 block text-sm font-medium">{item.name}</span>
-                  <span className="font-numeric text-xs text-text-muted">{item.symbol}</span>
+                  <span className="font-numeric text-sm text-text-muted">{item.symbol}</span>
                 </span>
                 <span className="flex flex-col items-end gap-0.5">
                   <span className="font-numeric text-sm tabular-nums">
