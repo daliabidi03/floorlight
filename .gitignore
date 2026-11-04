@@ -38,6 +38,7 @@ apps/web/src/shared/lib/api/generated/
 apps/web/test-results/
 apps/web/playwright-report/
 apps/web/playwright-report-gateway/
+apps/web/playwright-report-restore/
 apps/web/blob-report/
 *.tsbuildinfo
 

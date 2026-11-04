@@ -171,5 +171,6 @@ jobs:
           path: |
             apps/web/playwright-report
             apps/web/playwright-report-gateway
+            apps/web/playwright-report-restore
             stack-logs.txt
           retention-days: 7

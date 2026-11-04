@@ -163,6 +163,8 @@ tasks:
     env:
       E2E_BASE_URL: https://localhost:5443
       E2E_RESTORE_PROOF: "1"
+      # Rapport à part : celui des parcours (playwright-report) sert au budget de latence
+      PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-restore
     cmds:
       - npx playwright test --no-deps --project=chromium-admin e2e/backup-restore.spec.ts
 

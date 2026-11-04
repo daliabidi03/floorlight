@@ -7,6 +7,7 @@ import { useRiskAlertNotices } from "@/features/portfolios/hooks/useRiskAlertNot
 import { usePreferencesSync } from "@/features/profile/hooks/usePreferencesSync";
 import { useOrderUpdates } from "@/features/trading/hooks/useOrderUpdates";
 import { useGlassGlow } from "@/shared/lib/useGlassGlow";
+import { useLightRenderingMark } from "@/shared/lib/useLightRenderingMark";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { GlassSurface } from "@/shared/ui/GlassSurface";
 
@@ -30,6 +31,7 @@ export function AppShell() {
   const { hasPermission, isAwaitingFirstAnswer } = useCurrentUser();
   const isPhone = useMediaQuery(PHONE_QUERY);
   useGlassGlow();
+  useLightRenderingMark();
   // Exécutions en direct (TRD-03), où que l'on soit dans l'application
   useOrderUpdates(hasPermission("order:place"));
   // Alertes de risque en direct (RSK-04) : le marché peut faire dépasser une limite à tout moment
