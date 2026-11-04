@@ -65,3 +65,6 @@ docs/captures/design/passe-3/brut/
 
 # Captures et instantanés du serveur MCP Playwright (relecture de design, jamais versionnés)
 .playwright-mcp/
+
+# Travaux de la skill taste-skill (feuilles de direction, captures de contrôle)
+.taste-skill/

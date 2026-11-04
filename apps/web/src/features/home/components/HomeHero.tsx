@@ -1,6 +1,5 @@
-import { lazy, Suspense } from "react";
-
 import { useSession } from "@/features/auth/hooks/useSession";
+import { PlanetStage } from "@/features/markets/planet3d/PlanetStage";
 import { methodHref, methodSourceName } from "@/features/sources/utils/methods";
 import { formatPlainNumber } from "@/shared/i18n/format";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
@@ -9,12 +8,6 @@ import { SourceLink } from "@/shared/ui/SourceLink";
 
 import { usePublicFigures } from "../hooks/usePublicFacts";
 import { LiveRoomStatus } from "./LiveRoomStatus";
-
-// La planète (d3-geo et les contours du monde) arrive après le texte : elle ne retarde pas le
-// premier affichage (refonte 2, étape 2f) ; sa place est réservée, rien ne bouge à son arrivée
-const PlanetBackdrop = lazy(async () => ({
-  default: (await import("@/features/markets/components/PlanetBackdrop")).PlanetBackdrop,
-}));
 
 /** Largeurs mesurées de « 1 082 » (l'espace fine vaut une demi-chasse) et de « 30 » : rien ne bouge. */
 const INSTRUMENTS_CLASSES = "inline-block min-w-[4.5ch] font-numeric text-text";
@@ -65,10 +58,8 @@ export function HomeHero() {
         {/* Sur tablette, la planète passe sous le texte : sa largeur est bornée pour ne pas
             repousser les données d'un écran entier */}
         <figure className="flex w-full max-w-xl flex-col gap-3 lg:col-span-6 lg:max-w-none">
-          <div className="aspect-[2/1] w-full">
-            <Suspense fallback={null}>
-              <PlanetBackdrop />
-            </Suspense>
+          <div className="aspect-square w-full">
+            <PlanetStage className="size-full" />
           </div>
           <figcaption>
             <LiveRoomStatus />

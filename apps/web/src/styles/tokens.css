@@ -38,6 +38,16 @@
   --planet-land: #2f3b51;
   --planet-night: color-mix(in oklab, #000 50%, transparent);
 
+  /* La planète en 3D (couleurs lues par WebGL : hexadécimales, sans color-mix) */
+  --globe-ocean: #101a2c;
+  --globe-ocean-night: #070b14;
+  --globe-land: #5d7599;
+  --globe-land-night: #26324a;
+  --globe-rim: #3f7fd6;
+  --globe-city: #f2b544;
+  --globe-city-closed: #8fa3bf;
+  --globe-arc: #ffd27a;
+
   /* Grille de terminal (docs/02 §8) : un quadrillage à peine visible, en fond des en-têtes */
   --grid-line: color-mix(in oklab, var(--border) 55%, transparent);
 
@@ -101,6 +111,15 @@
   --planet-ocean: #fbfaf7;
   --planet-land: #d9cfba;
   --planet-night: color-mix(in oklab, var(--text) 7%, transparent);
+
+  --globe-ocean: #e9eef5;
+  --globe-ocean-night: #cdd6e2;
+  --globe-land: #8c7a5b;
+  --globe-land-night: #5f5645;
+  --globe-rim: #8fb4e6;
+  --globe-city: #b5761a;
+  --globe-city-closed: #6b7280;
+  --globe-arc: #b5761a;
 
   --grid-line: color-mix(in oklab, var(--border) 70%, transparent);
 
