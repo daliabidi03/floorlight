@@ -29,11 +29,14 @@ interface SessionState {
   suspendSession: () => void;
   /** Session fermée par l'utilisateur. */
   signOut: () => void;
-  /** Une page publique est affichée : la fermeture volontaire est terminée. */
-  acknowledgeSignOut: () => void;
+  /**
+   * Une page publique est affichée : la fermeture volontaire est terminée. Rend vrai si une
+   * fermeture vient d'être terminée (les données de l'utilisateur sont alors à oublier).
+   */
+  acknowledgeSignOut: () => boolean;
 }
 
-export const useSessionStore = create<SessionState>()((set) => ({
+export const useSessionStore = create<SessionState>()((set, get) => ({
   status: "checking",
   accessToken: null,
   startSession: (accessToken) => {
@@ -52,6 +55,10 @@ export const useSessionStore = create<SessionState>()((set) => ({
     set({ accessToken: null, status: "signed-out" });
   },
   acknowledgeSignOut: () => {
-    set((state) => (state.status === "signed-out" ? { status: "anonymous" } : state));
+    if (get().status !== "signed-out") {
+      return false;
+    }
+    set({ status: "anonymous" });
+    return true;
   },
 }));

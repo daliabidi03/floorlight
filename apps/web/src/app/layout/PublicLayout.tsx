@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Menu, X } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
@@ -70,16 +71,21 @@ function AccountLinks() {
  */
 export function PublicLayout() {
   const acknowledgeSignOut = useSessionStore((state) => state.acknowledgeSignOut);
+  const sessionStatus = useSessionStore((state) => state.status);
+  const queryClient = useQueryClient();
   // Le menu d'un petit écran est ouvert sur une page : il se referme dès qu'on en change
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
   const menuId = useId();
   const location = useLocation();
   const isMenuOpen = menuOpenOn === location.pathname;
-  // Une page publique est affichée : la déconnexion volontaire est terminée. Revenir ensuite sur
-  // un écran protégé renverra vers la connexion, comme pour toute session absente.
+  // Une page publique est affichée : la déconnexion volontaire est terminée, et les données de
+  // l'utilisateur sont oubliées (aucun écran protégé n'est plus affiché pour les relire). Revenir
+  // ensuite sur un écran protégé renverra vers la connexion, comme pour toute session absente.
   useEffect(() => {
-    acknowledgeSignOut();
-  }, [acknowledgeSignOut]);
+    if (sessionStatus === "signed-out" && acknowledgeSignOut()) {
+      queryClient.clear();
+    }
+  }, [sessionStatus, acknowledgeSignOut, queryClient]);
   return (
     <div className="flex min-h-screen flex-col bg-bg text-text">
       <a

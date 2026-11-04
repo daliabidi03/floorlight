@@ -1,4 +1,3 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { Download, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -24,7 +23,6 @@ const EXPORT_FILE_NAME = "floorlight-mes-donnees.json";
 /** Mes données (SEC-05) : tout télécharger, ou supprimer le compte et ses données personnelles. */
 export function PersonalDataCard({ account }: { account: AccountResponse }) {
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const signOut = useSessionStore((state) => state.signOut);
   const [exportProblem, setExportProblem] = useState<ProblemDetails | null>(null);
   const [isExporting, setIsExporting] = useState(false);
@@ -33,12 +31,10 @@ export function PersonalDataCard({ account }: { account: AccountResponse }) {
   const remove = useDeleteMyAccount({
     mutation: {
       onSuccess: () => {
-        // Retour à l'accueil. La session fermée par l'utilisateur (« signed-out ») ne déclenche pas
-        // la garde de l'écran quitté : elle ne renverra pas vers la connexion.
-        void Promise.resolve(navigate("/", { replace: true })).then(() => {
-          signOut();
-          queryClient.clear();
-        });
+        // Session fermée d'abord : l'écran quitté disparaît sans rien relire ; puis retour à
+        // l'accueil, qui oublie les données chargées en s'affichant (voir useLogout)
+        signOut();
+        void navigate("/", { replace: true });
       },
     },
   });

@@ -1,4 +1,3 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 
 import { useLogout as useLogoutRequest } from "@/shared/lib/api/generated/core-api";
@@ -9,21 +8,20 @@ import { useSessionStore } from "@/shared/lib/session-store";
  * avait chargé pour cet utilisateur est oublié.
  */
 export function useLogout(): { logout: () => void; isPending: boolean } {
-  const queryClient = useQueryClient();
   const navigate = useNavigate();
   const signOut = useSessionStore((state) => state.signOut);
   const request = useLogoutRequest();
 
   /**
-   * Aller à la connexion, puis oublier la session et les données chargées. Une session fermée par
-   * l'utilisateur (« signed-out ») ne déclenche pas la garde de l'écran quitté : pas de redirection
-   * ajoutée, quel que soit l'ordre dans lequel React affiche ces changements.
+   * Fermer la session d'abord : la garde des écrans protégés retire aussitôt l'écran quitté, qui ne
+   * relit plus rien (« signed-out » n'ajoute aucune redirection). Puis aller à la connexion ; les
+   * données chargées sont oubliées quand elle s'affiche (`PublicLayout`). Dans l'ordre inverse,
+   * l'écran quitté, encore affiché pendant la navigation, relisait ses données sans jeton (401,
+   * constaté en CI le 04/11/2026).
    */
   function finish() {
-    void Promise.resolve(navigate("/login", { replace: true })).then(() => {
-      signOut();
-      queryClient.clear();
-    });
+    signOut();
+    void navigate("/login", { replace: true });
   }
 
   return {
