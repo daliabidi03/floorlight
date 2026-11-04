@@ -160,8 +160,11 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
       .poll(
         async () => {
           await expect(auditHeading).toBeVisible();
-          await auditTable.waitFor();
-          const count = await page.getByText("Paramètres de simulation modifiés").count();
+          // Cherché : les parcours en parallèle écrivent d'autres lignes, qui repoussaient celles-ci
+          // hors de la première page
+          await page.getByLabel("Rechercher dans le journal").fill("Paramètres de simulation");
+          await auditTable.getByText("Paramètres de simulation modifiés").first().waitFor();
+          const count = await auditTable.getByText("Paramètres de simulation modifiés").count();
           if (count < 4) {
             await page.reload();
           }

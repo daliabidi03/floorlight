@@ -26,6 +26,7 @@ from app.services.candle_service import CandleService
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.data_source_repository import DataSourceRepository
 from app.services.history_service import ensure_history
+from app.services.market_overview_service import MarketOverviewService, Movers
 from app.services.official_curve_repository import OfficialCurveRepository
 from app.services.period_statistics_repository import PeriodStatisticsRepository
 from app.services.period_statistics_service import PeriodStatisticsRefresh
@@ -184,6 +185,31 @@ class TestMovers:
         assert first["symbol"] == "AB"
         assert first["lastDay"] == "2026-10-27"
         assert first["changeRatio"] == pytest.approx(23 / 21 - 1)
+
+    def test_two_signed_in_readers_share_one_computation(
+        self,
+        api: TestClient,
+        authorization: AuthorizationHeader,
+        measured: None,
+        simulated_mode: None,
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Le calcul parcourt tout le catalogue : deux appels simultanés bloquaient tout le service
+        45 s sur la plateforme réelle (04/11/2026)."""
+        computations: list[None] = []
+        original = MarketOverviewService.movers
+
+        def counted(self: MarketOverviewService, *args: Any, **kwargs: Any) -> Movers:
+            computations.append(None)
+            return original(self, *args, **kwargs)
+
+        monkeypatch.setattr(MarketOverviewService, "movers", counted)
+
+        first = get(api, "/api/v1/market/overview/movers", authorization(), limit=3)
+        second = get(api, "/api/v1/market/overview/movers", authorization(), limit=3)
+
+        assert second == first
+        assert len(computations) == 1
 
     def test_a_month_starts_from_the_close_before_its_twenty_one_sessions(
         self, api: TestClient, authorization: AuthorizationHeader, measured: None

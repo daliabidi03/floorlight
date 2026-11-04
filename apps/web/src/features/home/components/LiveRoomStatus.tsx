@@ -22,7 +22,7 @@ export function LiveRoomStatus() {
       {/* « Places ouvertes : 1 sur 30 » se lit juste quel que soit le nombre, sans accord à faire */}
       <p>
         Places ouvertes :{" "}
-        <span className="inline-block h-11 w-[2ch] text-right align-middle font-display text-[2.75rem] leading-[2.75rem] font-extralight tracking-tight text-text">
+        <span className="inline-block h-11 w-[2ch] text-left align-middle font-display text-[2.75rem] leading-[2.75rem] font-extralight tracking-tight text-text">
           {isKnown ? formatPlainNumber(status.openCount) : "—"}
         </span>{" "}
         sur{" "}
