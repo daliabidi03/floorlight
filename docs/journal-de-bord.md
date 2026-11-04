@@ -44,10 +44,23 @@
 - **Direction B mesurée sur le vrai Nginx : 92** (92, 92, 93) ; détail et étapes dans l'ADR-030.
 - **Statistiques du planificateur absentes après restauration** (défaut de `task db:restore`) : 41 tables de `core` et 23 de `market` jamais analysées ; latence du risque à 331 puis 529 ms pour un budget de 300 ms. Corrigé à la cause : `ANALYZE` après restauration et après les chargements massifs. Le budget n'a pas été touché.
 - **Charge du poste** : un émulateur Android (4 à 5 cœurs) et un simulateur iOS tournaient pendant les mesures, contre moins d'un cœur pour Floorlight ; ils n'étaient pas la cause de la latence.
+- **Autres défauts trouvés par les parcours réels** :
+  - `MARKET_SCENARIO_*` refusés en 400 par `core-api` depuis la Phase 6 : la gestion des scénarios n'atteignait jamais le journal d'audit, et ces envois étaient retentés toutes les 2 s. Corrigé, boîte d'envoi vidée ;
+  - plage de rejeu vide à cause de `KVUE`, même famille que les corrélations ;
+  - `market-engine` occupé à 104 % : chaque cours d'un instrument simulé interrogeait le moteur pour chaque ordre en attente, même loin de sa limite. Court-circuit exact dans `Order.keepsWaitingAt` : occupation à 14 % ;
+  - `overview/movers` et `summary` recalculés à chaque appel pour les connectés : réponse partagée 15 s, comme pour les visiteurs ;
+  - micro-décalages de l'accueil dus au centrage : largeurs fixes, texte aligné à gauche dans les nombres, vitre ancrée en haut.
+- **Pistes écartées, mesures à l'appui** : ordres en attente (seulement 25), borne de date sur les clôtures (gain de 43 à 30 ms) : le code n'a pas été changé pour si peu.
+- **Instabilité locale des parcours réels, cause établie** : swap du Mac plein (13 Go sur 14) avec Docker, émulateur et simulateurs ; et un parcours en échec laisse le moteur en mode Rejeu ×1000, ce qui fait échouer les suivants. La CI, sur machine propre, donne 137 parcours verts.
+
+### À reprendre dans l'audit
+
+- `simulation-settings.spec.ts` doit remettre le moteur en Réel différé même s'il échoue.
+- `market-data.spec.ts` compte des lignes sur la première page du journal d'audit, comme le faisait `simulation-settings.spec.ts`.
 
 ### En cours
 
-- Parcours réels, puis fusion de la direction B dans `main`.
+- CI de la PR #1, puis fusion de la direction B dans `main`.
 
 ---
 

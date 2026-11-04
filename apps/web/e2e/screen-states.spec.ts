@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 
+import { marketOrder } from "./orders";
 import {
   ADMIN_ACCOUNT,
   collectConsoleProblems,
@@ -55,13 +56,23 @@ const ADMIN_SCREENS = [
   "/admin/supervision",
   "/admin/audit-log",
 ];
-/** Rejoué par `task seed:demo` : un client avec six mois d'ordres et de positions. */
-const DEMO_CLIENT = "demo-c1-001@clients.floorlight.test";
 const SCREEN_TIMEOUT_MS = 20_000;
 const JOURNEY_TIMEOUT_MS = 5 * 60_000;
 const SERVICE_UNAVAILABLE = 503;
 /** La session reste ouverte : seules les données de l'écran tombent en panne. */
 const SESSION_ROUTES = /^\/api\/v1\/(auth\/.+|me)$/;
+
+/** Un client avec un vrai portefeuille et une position : aucune donnée préchargée n'est requise. */
+async function signInAsClientWithPosition(page: Page): Promise<void> {
+  await signInAsNewClient(page, "etats");
+  await page.goto("/portfolios");
+  await page.getByRole("button", { name: "Ouvrir mon premier portefeuille" }).click();
+  const opening = page.getByRole("dialog", { name: "Ouvrir un portefeuille" });
+  await opening.getByLabel("Nom").fill("États");
+  await opening.getByRole("button", { name: "Ouvrir" }).click();
+  await expect(opening).toBeHidden();
+  await marketOrder(page, "Acheter", "KO", "5");
+}
 
 async function openScreen(page: Page, path: string): Promise<void> {
   await page.goto(path);
@@ -137,7 +148,7 @@ test.describe("états de chaque écran, sur la vraie plateforme", () => {
   });
 
   test("client avec des données : chaque écran, console muette", async ({ page }) => {
-    await signIn(page, DEMO_CLIENT);
+    await signInAsClientWithPosition(page);
     expect(await visit(page, CLIENT_SCREENS)).toEqual([]);
   });
 
@@ -152,7 +163,7 @@ test.describe("états de chaque écran, sur la vraie plateforme", () => {
   });
 
   test("données indisponibles : chaque écran le dit", async ({ page }) => {
-    await signIn(page, DEMO_CLIENT);
+    await signInAsNewClient(page, "panne");
     // Le profil ne lit que la session, gardée ouverte ici : il n'a aucune panne à expliquer
     const screens = CLIENT_SCREENS.filter((path) => path !== "/profile");
     expect(await visitWithoutData(page, screens)).toEqual([]);
