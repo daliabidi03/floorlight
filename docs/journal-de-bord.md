@@ -5,6 +5,31 @@
 
 ---
 
+## 04/11/2026 — Incident : disque Docker recréé, volumes perdus
+
+### Fait
+
+- **Nettoyage autorisé par l'utilisateur** : `docker builder prune` (10,88 Go de cache) et `docker image prune` (0 octet). Disque du poste : 7,5 → 18 Go. Volumes non touchés.
+- **Redis** : le disque plein de 11 h 20 avait abîmé son fichier AOF (`Bad file format`). Le volume n'a pas été réparé, consigne de l'utilisateur ; Redis a redémarré sur un volume neuf par un fichier local non versionné, retiré depuis.
+- **Mesure sur Nginx non obtenue** : `task lighthouse` a été coupé par l'incident.
+
+### Incident (13 h 27, heure de Paris)
+
+- **Faits, d'après les journaux de Docker Desktop** : 13:27:01, modification de `vm.resources.diskSizeM…` dans l'interface graphique ; 13:27:16, `POST /app/settings/gui` puis `engine stop requested` ; 13:27:21, `rawdisk creating Docker.raw`, `resized to 40960MiB`. Le réglage vaut désormais `DiskSizeMiB: 40960`. Aucune commande de la session n'a modifié ce réglage.
+- **Conséquence** : `Docker.raw` est un disque neuf et vide. Plus aucun conteneur, image ni volume sur ce moteur : les 12 volumes ont disparu, dont PostgreSQL de Floorlight et la pile Supabase `apercu`, qui tournait sur le même moteur.
+- **Sauvegardes** : aucun `pg_dump` ni tâche de sauvegarde dans le dépôt, aucun instantané local APFS. Time Machine a une destination configurée, non montée au moment de la vérification.
+- **Code** : non touché par l'incident ; le travail sur B est dans Git, en local.
+
+### En cours
+
+- Arrêt avant reconstruction : elle écrirait des dizaines de Go sur le SSD. L'utilisateur décide d'abord s'il tente une récupération.
+
+### Prochaine étape
+
+- Selon sa décision : `task up`, `task seed`, puis `task lighthouse` et la suite prévue.
+
+---
+
 ## 04/11/2026 — Direction B retenue, mesure du coût mobile, plateforme arrêtée par le disque plein
 
 ### Fait
