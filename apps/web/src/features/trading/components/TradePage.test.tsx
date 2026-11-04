@@ -11,7 +11,12 @@ import {
   stubPlatform,
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
-import { marketHandlers, quoteHandlers } from "@/test/fake-market";
+import {
+  candleHandlers,
+  fakeInstrumentDetail,
+  marketHandlers,
+  quoteHandlers,
+} from "@/test/fake-market";
 import { fakePortfolio } from "@/test/fake-portfolios";
 import { emitRealtime } from "@/test/fake-realtime";
 import { fakeOrder, fakePreTradeCheck, fakePreview } from "@/test/fake-trading";
@@ -19,13 +24,19 @@ import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
 const PORTFOLIO = fakePortfolio();
+const CHARTED_INSTRUMENTS = [
+  fakeInstrumentDetail({ symbol: "KO", name: "Coca-Cola" }),
+  fakeInstrumentDetail({ symbol: "AIR", name: "Airbus" }),
+];
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 function tradingHandlers(overrides: Record<string, FakeHandler> = {}): Record<string, FakeHandler> {
   return {
     ...sessionHandlers(TRADER),
-    ...marketHandlers(),
+    ...marketHandlers(CHARTED_INSTRUMENTS),
     ...quoteHandlers(),
+    ...candleHandlers("KO", {}),
+    ...candleHandlers("AIR", {}),
     "GET /api/v1/portfolios": () => jsonResponse(200, [PORTFOLIO]),
     [`GET /api/v1/portfolios/${PORTFOLIO.id}/positions`]: () => jsonResponse(200, []),
     "GET /api/v1/orders": () => jsonResponse(200, []),
@@ -57,6 +68,57 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
       "href",
       "/portfolios",
     );
+  });
+
+  it("cherche l'instrument dans une liste à saisie et montre son graphique à côté du ticket", async () => {
+    stubPlatform(tradingHandlers());
+    await renderAppAt("/trade");
+    const user = userEvent.setup();
+
+    expect(await screen.findByText("Choisissez un instrument")).toBeInTheDocument();
+    await user.type(screen.getByRole("combobox", { name: "Instrument" }), "coca");
+    await user.click(await screen.findByRole("option", { name: /^KO · / }));
+
+    expect(screen.getByRole("combobox", { name: "Instrument" })).toHaveValue("KO · Coca-Cola");
+    expect(await screen.findByRole("region", { name: /^Cours de / })).toBeInTheDocument();
+    expect(screen.queryByText("Choisissez un instrument")).not.toBeInTheDocument();
+  });
+
+  it("ignore un symbole inconnu ou non négociable reçu dans l'adresse", async () => {
+    stubPlatform(tradingHandlers());
+    await renderAppAt("/trade?symbol=INCONNU");
+
+    expect(await screen.findByText("Choisissez un instrument")).toBeInTheDocument();
+    expect(screen.getByRole("combobox", { name: "Instrument" })).toHaveValue("");
+    expect(screen.getByRole("button", { name: "Acheter" })).toBeDisabled();
+  });
+
+  it("dit le graphique indisponible sans empêcher de passer l'ordre", async () => {
+    stubPlatform(
+      tradingHandlers({
+        "GET /api/v1/market/instruments/KO": () =>
+          jsonResponse(500, { title: "Erreur", status: 500, detail: "Fiche indisponible." }),
+      }),
+    );
+    await renderAppAt("/trade?symbol=KO");
+    const user = userEvent.setup();
+
+    expect(await screen.findByText("Fiche indisponible.")).toBeInTheDocument();
+    await user.type(screen.getByLabelText("Quantité"), "10");
+    expect(screen.getByRole("button", { name: "Acheter 10 KO" })).toBeEnabled();
+  });
+
+  it("garde visible un seuil de protection saisi", async () => {
+    stubPlatform(tradingHandlers());
+    await renderAppAt("/trade?symbol=KO");
+    const user = userEvent.setup();
+
+    const summary = await screen.findByText("Protéger la position (facultatif)");
+    await user.click(summary);
+    await user.type(screen.getByLabelText("Stop-loss (USD)"), "40");
+    await user.click(summary);
+
+    expect(summary.closest("details")).toHaveAttribute("open");
   });
 
   it("estime le coût, puis envoie l'ordre avec une clé d'envoi unique et annonce son exécution", async () => {

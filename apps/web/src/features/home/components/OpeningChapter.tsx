@@ -14,7 +14,7 @@ export function OpeningChapter() {
   return (
     <section id="ouverture" aria-labelledby="ouverture-title" className="pt-10 pb-16 md:pt-14">
       <div className="mx-auto max-w-6xl px-4 md:px-6">
-        <p className="font-numeric text-xs tracking-widest text-accent-text uppercase">Découvrir</p>
+        <p className="text-sm font-medium text-accent-text">Découvrir</p>
         <h1
           id="ouverture-title"
           className="mt-3 max-w-4xl font-display text-3xl leading-tight font-light tracking-[-0.03em] text-balance md:text-5xl"
@@ -34,9 +34,7 @@ export function OpeningChapter() {
       <section aria-labelledby="planet-title" className="mx-auto mt-14 max-w-6xl px-4 md:px-6">
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
           <div className="lg:col-span-8">
-            <p className="font-numeric text-xs tracking-widest text-accent-text uppercase">
-              En direct
-            </p>
+            <p className="text-sm font-medium text-accent-text">En direct</p>
             <h2 id="planet-title" className="mt-2 text-xl">
               La planète des marchés
             </h2>

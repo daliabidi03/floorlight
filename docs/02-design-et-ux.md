@@ -32,6 +32,8 @@ Chaque couleur de rayon désigne une classe d'actifs, jamais un gain ou une pert
 - **Titres** : Sora fine (`font-light`, `font-extralight` pour l'accueil et les grands chiffres) ; `font-numeric` reste réservée aux prix et aux tableaux.
 - **Couleurs de classe d'actifs** : `--ray-equity`, `--ray-bond`, `--ray-commodity`, `--ray-forex`. Les séries de graphiques gardent la palette Okabe-Ito (ADR-019 D7) : lisible par les daltoniens, elle ne change pas.
 
+- **Sans carte graphique** : `data-rendering="light"` retire le flou et les animations continues, et le globe laisse la place à la carte 2D (ADR-030 D4).
+
 ### La planète (EXT-11)
 
 Globe three.js partout où WebGL le permet : accueil, tableau de bord, Découvrir. Choisir une ville le fait tourner vers elle, par le chemin le plus court ; les boutons de villes restent l'accès au clavier. Sans WebGL, la carte 2D interactive. Sur écran tactile : sphère dessinée en CSS sur l'accueil, puis le globe en fondu au premier geste ou après 5 s ; carte 2D dans le tableau de bord.
@@ -381,7 +383,7 @@ Chaque écran construit ou modifié est ouvert dans le navigateur (serveur MCP P
 | **Alignement** | Tout commence sur les colonnes de la grille de 12 ; les titres de section au même bord ; les chiffres alignés à droite dans les tableaux. | Un bloc décalé de quelques pixels ; un texte centré au milieu d'un écran aligné à gauche. |
 | **Espacements** | Échelle de 4 px seulement ; même écart entre sections d'une page (96 px sur grand écran, 64 px sur téléphone), même écart dans une carte (24 px). | Écarts différents entre sections sœurs ; carte serrée à côté d'une carte aérée. |
 | **Typographie** | Trois rôles (§3) ; titres en Sora ; chiffres en IBM Plex Mono à chasse fixe ; lignes de 80 caractères au plus ; aucun texte de donnée sous 14 px ; **aucune étiquette en capitales espacées** (une étiquette s'écrit en minuscules, en texte secondaire de 13 à 14 px). | Capitales espacées au-dessus d'un titre ; paragraphe sur toute la largeur ; trois tailles proches dans une même carte. |
-| **Couleurs** | Un seul accent ambre, pour l'action principale et l'élément actif ; gain et perte avec signe et triangle ; contrastes AA dans les deux thèmes. | Deux boutons colorés côte à côte ; une couleur seule pour dire un sens ; un texte gris sur gris. |
+| **Couleurs** | Un seul accent violet, pour l'action principale et l'élément actif ; le vert et le rouge sont réservés aux gains, aux pertes et aux états de succès ou d'erreur, jamais à un choix (acheter, vendre) ni à l'état d'une place ; gain et perte avec signe et triangle ; contrastes AA dans les deux thèmes. | Deux boutons colorés côte à côte ; une couleur seule pour dire un sens ; un texte gris sur gris. |
 | **Cohérence** | Mêmes composants que les autres écrans (`PageHeader`, `Card`, `DataTable`, `ChangeValue`, `DataBadge`, `InfoBubble`) ; mêmes libellés pour les mêmes actions. | Un bouton maison à côté du composant partagé ; « Valider » ici, « Enregistrer » là pour la même action. |
 | **États** | Chargement (squelette à la taille du contenu), vide (explication et action), erreur (message humain, « Réessayer »), donnée ancienne (badge et heure). | Écran blanc, texte « undefined », squelette plus haut que le contenu qui arrive. |
 | **Animations** | Une seule mise en scène par page ; chaque animation aide à comprendre un changement ; trace `chrome-devtools` : aucune image perdue, aucune tâche longue de plus de 50 ms, aucun décalage (§8 bis). | Fondus d'apparition sur chaque section ; animation qui retarde un clic. |

@@ -31,7 +31,7 @@ describe("Calendrier économique sur la page Marchés (UI-06, étape 3d)", () =>
 
   it("donne l'heure publiée, le compte à rebours et la source de chaque publication", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    await renderAppAt("/markets");
+    await renderAppAt("/markets#economie");
 
     const card = await findCard();
     const events = await within(card).findByRole("list", { name: "Prochaines publications" });
@@ -69,7 +69,7 @@ describe("Calendrier économique sur la page Marchés (UI-06, étape 3d)", () =>
       ...marketHandlers(),
       [CALENDAR_ROUTE]: () => jsonResponse(200, { events: [], sources: [], otherCalendars: [] }),
     });
-    await renderAppAt("/markets");
+    await renderAppAt("/markets#economie");
 
     const card = await findCard();
     expect(await within(card).findByText("Aucune publication à venir")).toBeInTheDocument();
@@ -90,7 +90,7 @@ describe("Calendrier économique sur la page Marchés (UI-06, étape 3d)", () =>
             })
           : jsonResponse(200, { events: [], sources: [], otherCalendars: [] }),
     });
-    await renderAppAt("/markets");
+    await renderAppAt("/markets#economie");
 
     const card = await findCard();
     expect(await within(card).findByText("Calendrier économique indisponible")).toBeInTheDocument();

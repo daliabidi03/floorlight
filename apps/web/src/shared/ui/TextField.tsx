@@ -13,6 +13,8 @@ export interface TextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
   hint?: string;
   /** Message d'erreur : le champ est alors marqué invalide et l'erreur annoncée. */
   error?: string | undefined;
+  /** Libellé lu par les lecteurs d'écran seulement : pour un champ de recherche que tout désigne. */
+  isLabelHidden?: boolean;
   ref?: Ref<HTMLInputElement>;
 }
 
@@ -26,6 +28,7 @@ export function TextField({
   glossaryCode,
   hint,
   error,
+  isLabelHidden = false,
   className,
   ref,
   ...inputProps
@@ -38,7 +41,7 @@ export function TextField({
     .join(" ");
   return (
     <div className={classNames("flex flex-col gap-1", className)}>
-      <span className="inline-flex items-center gap-1">
+      <span className={isLabelHidden ? "sr-only" : "inline-flex items-center gap-1"}>
         <label htmlFor={id} className="text-sm font-medium text-text">
           {label}
         </label>

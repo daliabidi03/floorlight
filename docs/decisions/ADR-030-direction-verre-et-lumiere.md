@@ -53,7 +53,42 @@ CLS 0 et accessibilité 100 à chaque étape. **Limite :** sur téléphone, la p
 6. **Portail de l'accueil chargé à l'approche de l'écran** (`useIsNearViewport`) : sur téléphone, il est loin sous le premier écran et pesait sur son affichage sans être vu.
 7. **Planète différée sur écran tactile** (`usePlanetTurn`) : une sphère de verre dessinée en CSS occupe le premier écran ; la planète arrive en fondu au premier geste ou après 5 s. Grand écran inchangé.
 
+## D4 — Rendu léger sans carte graphique (04/11/2026)
+
+**Défaut trouvé par le budget de latence de la CI.** Deux tentatives, quatre passages, tous au-dessus du budget, avec toutes les routes ralenties en même temps alors que la PR ne touchait aucun service. Le parcours de latence garde le tableau de bord ouvert pendant ses mesures. Mesure à la demande, Chromium sans carte graphique (`--disable-gpu`), sur un Mac M4 :
+
+| Écran | Avant | Après |
+|---|---|---|
+| Tableau de bord | 254 % de processeur | 20 % |
+| Marchés | 144 % | 28 % |
+| Trader | non mesuré | 14 % |
+| Page vide (témoin) | 0 % | 1 % |
+
+100 % = un cœur. La charge de la machine (5 à 30) rend ces chiffres indicatifs ; l'ordre de grandeur, lui, est net.
+
+`failIfMajorPerformanceCaveat` ne suffisait pas : Chromium accepte le contexte WebGL même sans carte graphique, et le globe se dessinait au processeur. Le défaut touche aussi un vrai visiteur : machine virtuelle, bureau à distance, pilote graphique désactivé.
+
+1. **Détection du moteur de rendu** (`graphicsRenderer`) : `WEBGL_debug_renderer_info` reconnaît SwiftShader, llvmpipe, softpipe et le rendu de base de Windows ; le résultat est gardé, le test ne tourne qu'une fois.
+2. **Carte 2D à la place du globe** dès que le rendu n'est pas matériel.
+3. **Marque `data-rendering="light"`** posée au repos de la page, sur grand écran seulement : le téléphone n'a pas de flou et le test retarderait son affichage (D3). Verre plein, plus d'animation continue, bandeau à quatre images par seconde.
+4. **Règles hors de toute couche CSS** : dans `@layer components`, elles perdaient contre les utilitaires `animate-*`. Deux mesures sans effet ont révélé ce piège.
+5. **Le budget de latence n'a pas été touché** (règle d'or 12). `e2e/light-rendering.spec.ts` garde la correction.
+
+## D5 — Après la critique indépendante (04/11/2026)
+
+Les remarques d'un sous-agent qui ne voyait que les captures et la grille :
+
+- **Trader** en deux colonnes : graphique à gauche, ticket à droite qui suit le défilement et monte à côté du titre ; le total estimé et le bouton restent visibles, le détail défile au-dessus d'eux. L'instrument se cherche dans une liste à saisie : le catalogue compte 1 056 instruments négociables.
+- **Acheter / Vendre** : deux grands boutons, choix en inversion du texte et du fond. **Ni vert ni rouge** : acheter n'est pas un gain. La même règle retire le vert de « En séance », qui se lisait à côté des variations.
+- **Marchés** : une ligne de filtres de 60 px, plus de défilement interne, titres de colonnes collants sous la barre, une seule source pour le mode (la barre du haut). Sur téléphone, bandeau d'une ligne et pilules sur une ligne. **Trois onglets** (Instruments, Actualités, Économie), ouverts par l'adresse : sans défilement interne, la liste de 1 082 lignes aurait repoussé ces rubriques à 82 000 px.
+- **Portefeuilles** : grand chiffre, courbe et spectre ; un seul portefeuille occupe toute la largeur ; le bouton d'ouverture devient secondaire quand des portefeuilles sont déjà là.
+- **Verre plus transparent** : 60 % en sombre, 62 % en clair ; 56 % faisait tomber le texte sous 4,5:1 sur le fond de lumière le plus fort, le test de contraste l'a refusé.
+- **Grands chiffres** : l'espace fine des milliers disparaissait en Sora très fine, une espace insécable la remplace à cet endroit seulement.
+- **Non retenu** : remonter les positions au-dessus de la planète (ordre validé en EXT-11) ; retirer les bulles « C'est quoi ? » (EXT-08 les exige).
+
+**Lighthouse mobile après le verre partout et cette passe** : 91 (94, 91, 90), accessibilité 100, CLS 0, sur le vrai Nginx.
+
 ## Conséquences
 
-- Seuil Lighthouse mobile ≥ 90 tenu sur la vraie plateforme : 92.
+- Seuil Lighthouse mobile ≥ 90 tenu sur la vraie plateforme : 92 pour B seule, 91 avec le verre partout.
 - Les branches A et C restent locales, non poussées, jusqu'à la fin de la refonte.

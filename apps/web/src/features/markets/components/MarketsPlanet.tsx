@@ -202,9 +202,10 @@ const PlanetView = memo(function PlanetView({
           return (
             <Button
               key={hub.city}
-              variant={hub.city === selected?.city ? "primary" : "secondary"}
+              variant="secondary"
               size="sm"
               aria-pressed={hub.city === selected?.city}
+              className={hub.city === selected?.city ? "border-accent text-accent-text" : ""}
               onFocus={() => {
                 setChosenCity(hub.city);
               }}

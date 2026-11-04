@@ -22,7 +22,14 @@ interface FilterPillsProps<T extends string> {
   /** Pilule « tout » en tête (aucun filtre) ; sans elle, un second clic retire le filtre. */
   allOption?: { label: string; count: number | null };
   onChange: (value: T | null) => void;
+  /** Ligne : une seule rangée qui défile sur le côté, pour une barre de hauteur fixe. */
+  layout?: "wrap" | "line";
 }
+
+const LAYOUT_CLASSES = {
+  wrap: "flex-wrap",
+  line: "flex-nowrap overflow-x-auto [scrollbar-width:none] xl:gap-1 xl:[&>button]:px-2.5",
+} as const;
 
 /** Valeur de la pilule « tout » : jamais une valeur d'option (en majuscules). */
 const ALL = "*";
@@ -38,6 +45,7 @@ export function FilterPills<T extends string>({
   options,
   allOption,
   onChange,
+  layout = "wrap",
 }: FilterPillsProps<T>) {
   const current = value ?? (allOption === undefined ? "" : ALL);
   const pills: { value: string; label: string; count: number | null; icon?: ReactNode }[] = [
@@ -57,7 +65,7 @@ export function FilterPills<T extends string>({
           onChange(null);
         }
       }}
-      className="flex min-w-0 flex-wrap gap-1.5"
+      className={`flex min-w-0 gap-1.5 ${LAYOUT_CLASSES[layout]}`}
     >
       {pills.map((pill) => (
         <ToggleGroup.Item

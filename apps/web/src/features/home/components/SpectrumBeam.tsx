@@ -1,14 +1,16 @@
 const VIEW_WIDTH = 1000;
 const VIEW_HEIGHT = 600;
 const FOCUS = { x: 500, y: 408 };
+/** Au-delà du cadre : le rayon va jusqu'au bord de l'écran, quelle que soit sa largeur. */
+const RAY_END_X = 1120;
 const ENTRY = { x: -60, y: -40 };
 
 /** Les quatre rayons, de la sphère au bord droit : un par classe d'actifs négociable. */
 const RAY_ENDS = [
-  { token: "--ray-equity", y: 188 },
-  { token: "--ray-bond", y: 306 },
-  { token: "--ray-commodity", y: 424 },
-  { token: "--ray-forex", y: 542 },
+  { token: "--ray-equity", y: 42 },
+  { token: "--ray-bond", y: 174 },
+  { token: "--ray-commodity", y: 306 },
+  { token: "--ray-forex", y: 438 },
 ] as const;
 
 /**
@@ -52,7 +54,7 @@ export function SpectrumBeam() {
             className="ray"
             x1={FOCUS.x}
             y1={FOCUS.y}
-            x2={VIEW_WIDTH}
+            x2={RAY_END_X}
             y2={ray.y}
             stroke={`url(#ray${ray.token})`}
             strokeWidth={18}
@@ -75,7 +77,7 @@ export function SpectrumBeam() {
             key={ray.token}
             x1={FOCUS.x}
             y1={FOCUS.y}
-            x2={VIEW_WIDTH}
+            x2={RAY_END_X}
             y2={ray.y}
             stroke={`url(#ray${ray.token})`}
             strokeWidth={1.5}

@@ -41,7 +41,7 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
 
   it("donne sur la page Marchés les derniers titres, leur éditeur et leur date", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    await renderAppAt("/markets");
+    await renderAppAt("/markets#actualites");
 
     const card = await screen.findByRole("region", { name: "Actualités financières" });
     const items = await headlines(card, "Actualités financières");
@@ -72,7 +72,7 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
   it("filtre le fil par langue et par source, et explique un filtre sans résultat", async () => {
     const user = userEvent.setup();
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    await renderAppAt("/markets");
+    await renderAppAt("/markets#actualites");
     const card = await screen.findByRole("region", { name: "Actualités financières" });
     await headlines(card, "Actualités financières");
 
@@ -117,7 +117,7 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
         return jsonResponse(200, fakeNews(url.searchParams));
       },
     });
-    await renderAppAt("/markets");
+    await renderAppAt("/markets#actualites");
     const card = await screen.findByRole("region", { name: "Actualités financières" });
     await headlines(card, "Actualités financières");
 
@@ -177,7 +177,7 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
         return jsonResponse(200, fakeNews(url.searchParams));
       },
     });
-    await renderAppAt("/markets");
+    await renderAppAt("/markets#actualites");
     const user = userEvent.setup();
     const card = await screen.findByRole("region", { name: "Actualités financières" });
     await headlines(card, "Actualités financières");
@@ -217,7 +217,7 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
         });
       },
     });
-    await renderAppAt("/markets");
+    await renderAppAt("/markets#actualites");
     const user = userEvent.setup();
     const card = await screen.findByRole("region", { name: "Actualités financières" });
     expect(await headlines(card, "Actualités financières")).toHaveLength(12);
@@ -236,7 +236,7 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
       ...marketHandlers(),
       [NEWS_ROUTE]: () => jsonResponse(200, { articles: [], sources: [], lastCollectedAt: null }),
     });
-    await renderAppAt("/markets");
+    await renderAppAt("/markets#actualites");
 
     const card = await screen.findByRole("region", { name: "Actualités financières" });
     expect(await within(card).findByText("Aucune actualité pour l'instant")).toBeInTheDocument();
@@ -252,7 +252,7 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
           ? jsonResponse(503, { status: 503, code: "HTTP_503", detail: "Service indisponible." })
           : jsonResponse(200, { articles: [], sources: [], lastCollectedAt: null }),
     });
-    await renderAppAt("/markets");
+    await renderAppAt("/markets#actualites");
     const user = userEvent.setup();
 
     const card = await screen.findByRole("region", { name: "Actualités financières" });

@@ -1,7 +1,11 @@
 import { z } from "zod";
 
 import { decimalsOfStep, normalizeDecimalInput } from "@/shared/i18n/decimal-input";
-import type { PlaceOrderRequest, PreTradeCheckRequest } from "@/shared/lib/api/generated/core-api";
+import type {
+  OrderPreviewResponse,
+  PlaceOrderRequest,
+  PreTradeCheckRequest,
+} from "@/shared/lib/api/generated/core-api";
 
 import { needsLimit, needsStop } from "./labels";
 import { protectionProblems, protectionRequest } from "./protection-form";
@@ -121,4 +125,11 @@ export function riskRequest(values: OrderValues): PreTradeCheckRequest {
     ...(request.limitPrice === undefined ? {} : { limitPrice: request.limitPrice }),
     ...(request.stopPrice === undefined ? {} : { stopPrice: request.stopPrice }),
   };
+}
+
+/** Total estimé en devise de référence : le règlement et ses frais, connu dès que l'ordre s'exécuterait. */
+export function estimatedTotal(preview: OrderPreviewResponse | null): number | null {
+  const settlement = preview?.settlement ?? null;
+  const fee = preview?.fee ?? null;
+  return settlement === null || fee === null ? null : Number(settlement) + Number(fee);
 }

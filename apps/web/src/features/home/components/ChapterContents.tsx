@@ -6,10 +6,7 @@ import { CHAPTERS } from "../utils/chapters";
 export function ChapterContents() {
   return (
     <nav aria-labelledby="contents-title" className="mt-4">
-      <h2
-        id="contents-title"
-        className="font-numeric text-xs font-normal tracking-widest text-text-muted uppercase"
-      >
+      <h2 id="contents-title" className="text-sm font-medium font-normal text-text-muted">
         Sommaire
       </h2>
       <Stagger

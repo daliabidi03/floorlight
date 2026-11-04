@@ -514,8 +514,7 @@ const PRIMARY_PATHS = ["/dashboard", "/markets", "/trade", "/portfolios"];
 const PRIMARY_COUNT = PRIMARY_PATHS.length;
 /** Libellés courts de la barre du bas : 76 px par rubrique sur un écran de 390 px. */
 const SHORT_LABELS: Record<string, string> = {
-  "/dashboard": "Accueil",
-  "/portfolios": "Portefeuille",
+  "/dashboard": "Tableau",
 };
 
 /**

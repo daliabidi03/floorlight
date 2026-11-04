@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { ChevronDown } from "lucide-react";
+import { useEffect, useId, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { ProblemNotice } from "@/features/auth/components/ProblemNotice";
@@ -8,6 +9,7 @@ import { SessionStateBadge } from "@/features/markets/components/SessionStateBad
 import { useLiveQuotes } from "@/features/markets/hooks/useLiveQuotes";
 import { useMarketStatuses } from "@/features/markets/hooks/useMarketStatuses";
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
+import { formatAmount } from "@/shared/i18n/currencies";
 import { formatPlainNumber } from "@/shared/i18n/format";
 import type {
   OrderPreviewResponse,
@@ -18,7 +20,7 @@ import type {
 import type { InstrumentSummary } from "@/shared/lib/api/generated/market-engine";
 import { type ProblemDetails, toProblem } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
-import { Card } from "@/shared/ui/Card";
+import { ComboboxField } from "@/shared/ui/ComboboxField";
 import { Notice } from "@/shared/ui/Notice";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { SelectField } from "@/shared/ui/SelectField";
@@ -39,6 +41,7 @@ import {
 } from "../utils/labels";
 import {
   type OrderValues,
+  estimatedTotal,
   orderProblems,
   orderSchema,
   riskRequest,
@@ -64,7 +67,11 @@ interface OrderTicketProps {
   positions: PositionResponse[];
   defaults: Pick<OrderValues, "portfolioId" | "symbol" | "side">;
   onPortfolioChange: (portfolioId: string) => void;
+  onSymbolChange: (symbol: string) => void;
 }
+
+/** Panneau de résultat du ticket : du verre clair, et non un champ grisé qui paraît désactivé. */
+const RESULT_PANEL = "rounded-field border border-[var(--glass-border)] bg-[var(--glass-fill)] p-3";
 
 /** Message du résultat : exécuté, en partie, en attente ou refusé. */
 function announce(
@@ -106,7 +113,9 @@ export function OrderTicket({
   positions,
   defaults,
   onPortfolioChange,
+  onSymbolChange,
 }: OrderTicketProps) {
+  const titleId = useId();
   const notify = useToastStore((state) => state.notify);
   const place = usePlaceOrderAction();
   const { mutate: requestPreview, isPending: isEstimating } = useOrderPreview();
@@ -115,6 +124,7 @@ export function OrderTicket({
   const [estimate, setEstimate] = useState<Estimate | null>(null);
   // Clé d'envoi : gardée pour un nouvel essai du même ordre, renouvelée dès qu'il change
   const [submission, setSubmission] = useState<{ request: string; key: string } | null>(null);
+  const [isProtectionOpen, setProtectionOpen] = useState(false);
   const form = useForm<OrderValues>({
     resolver: zodResolver(orderSchema),
     defaultValues: {
@@ -130,7 +140,8 @@ export function OrderTicket({
     },
   });
   const values = useWatch({ control: form.control }) as OrderValues;
-  const instrument = instruments.find((item) => item.symbol === values.symbol);
+  const tradable = instruments.filter((item) => item.isTradable);
+  const instrument = tradable.find((item) => item.symbol === values.symbol);
   const market = markets.find((item) => item.code === instrument?.marketCode);
   const { quotes } = useLiveQuotes(instrument === undefined ? [] : [instrument.symbol]);
   const live = instrument === undefined ? undefined : quotes[instrument.symbol];
@@ -142,6 +153,7 @@ export function OrderTicket({
   const requestText = isComplete ? JSON.stringify(toRequest(values)) : "";
   const currentEstimate = estimate?.request === requestText ? estimate : null;
   const risk = usePreTradeCheck(isComplete ? riskRequest(values) : null);
+  const total = estimatedTotal(currentEstimate?.preview ?? null);
 
   useEffect(() => {
     if (requestText === "") {
@@ -191,14 +203,25 @@ export function OrderTicket({
     );
   });
 
-  const tradable = instruments.filter((item) => item.isTradable);
+  // Un seuil saisi reste visible : il compte dans l'ordre et peut porter une erreur
+  const hasProtection =
+    values.stopLossPrice !== "" || values.takeProfitPrice !== "" || values.trailingPercent !== "";
   return (
-    <Card
-      title="Quel ordre voulez-vous passer ?"
-      description="Argent virtuel : aucun ordre ne part sur un vrai marché."
+    <section
+      aria-labelledby={titleId}
+      className="rounded-card surface-glass flex flex-col border lg:max-h-[calc(100dvh-11rem)]"
     >
-      <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <form
+        noValidate
+        onSubmit={(event) => void submit(event)}
+        className="flex min-h-0 flex-1 flex-col"
+      >
+        <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-5">
+          <header>
+            <h2 id={titleId} className="text-lg text-text">
+              Votre ordre
+            </h2>
+          </header>
           <SelectField
             label="Portefeuille"
             glossaryCode="portfolio"
@@ -212,69 +235,91 @@ export function OrderTicket({
               },
             })}
           />
-          <SelectField
-            label="Instrument"
-            glossaryCode="instrument"
-            options={[
-              { value: "", label: "Choisir un instrument" },
-              ...tradable.map((item) => ({
-                value: item.symbol,
-                label: `${item.symbol} · ${item.name} · ${ASSET_CLASS_LABELS[item.assetClass].singular} (${item.currency})`,
-              })),
-            ]}
-            {...form.register("symbol")}
+          <Controller
+            control={form.control}
+            name="symbol"
+            render={({ field }) => (
+              <ComboboxField
+                label="Instrument"
+                glossaryCode="instrument"
+                placeholder="Tapez un nom ou un symbole"
+                emptyMessage="Aucun instrument négociable ne correspond."
+                options={tradable.map((item) => ({
+                  value: item.symbol,
+                  label: `${item.symbol} · ${item.name}`,
+                  detail: `${ASSET_CLASS_LABELS[item.assetClass].singular} · ${item.currency}`,
+                }))}
+                value={field.value}
+                onChange={(next) => {
+                  field.onChange(next);
+                  onSymbolChange(next);
+                }}
+                ref={field.ref}
+              />
+            )}
           />
-        </div>
-        {instrument !== undefined && (
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm" aria-live="polite">
-            <span>
-              Dernier prix :{" "}
-              {live === undefined ? (
-                <span className="text-text-muted">pas encore reçu</span>
-              ) : (
-                <>
-                  <LivePrice live={live} tickSize={instrument.tickSize} /> {instrument.currency}
-                </>
-              )}
-            </span>
-            {market !== undefined && <SessionStateBadge state={market.sessionState} />}
-            <span className="text-text-muted">
-              Vous détenez {formatPlainNumber(held, 8)} {instrument.symbol}
-            </span>
-          </div>
-        )}
-        {market !== undefined && market.sessionState !== "OPEN" && (
-          <Notice tone="info" title={`${market.name} est fermée`}>
-            <p>
-              Votre ordre attendra son ouverture ; un ordre « jour » vaut pour la prochaine séance.
-            </p>
-          </Notice>
-        )}
-        <Controller
-          control={form.control}
-          name="side"
-          render={({ field }) => (
-            <SegmentedControl
-              label="Sens de l'ordre"
-              value={field.value}
-              options={[
-                { value: "BUY", label: "Acheter" },
-                { value: "SELL", label: "Vendre" },
-              ]}
-              onChange={field.onChange}
-            />
+          {instrument !== undefined && (
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" aria-live="polite">
+              <span>
+                Dernier prix :{" "}
+                {live === undefined ? (
+                  <span className="text-text-muted">pas encore reçu</span>
+                ) : (
+                  <>
+                    <LivePrice live={live} tickSize={instrument.tickSize} /> {instrument.currency}
+                  </>
+                )}
+              </span>
+              {market !== undefined && <SessionStateBadge state={market.sessionState} />}
+              <span className="text-text-muted">
+                Vous détenez {formatPlainNumber(held, 8)} {instrument.symbol}
+              </span>
+            </div>
           )}
-        />
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <SelectField
-            label="Type d'ordre"
-            glossaryCode={ORDER_TYPE_GLOSSARY_CODES[values.orderType]}
-            options={(["MARKET", "LIMIT", "STOP", "STOP_LIMIT"] as const).map((type) => ({
-              value: type,
-              label: ORDER_TYPE_LABELS[type],
-            }))}
-            {...form.register("orderType")}
+          {market !== undefined && market.sessionState !== "OPEN" && (
+            <Notice tone="info" title={`${market.name} est fermée`}>
+              <p>
+                Votre ordre attendra son ouverture ; un ordre « jour » vaut pour la prochaine
+                séance.
+              </p>
+            </Notice>
+          )}
+          <Controller
+            control={form.control}
+            name="side"
+            render={({ field }) => (
+              <SegmentedControl
+                label="Sens de l'ordre"
+                size="large"
+                value={field.value}
+                options={[
+                  { value: "BUY", label: "Acheter" },
+                  { value: "SELL", label: "Vendre" },
+                ]}
+                onChange={field.onChange}
+              />
+            )}
           />
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:[&_select]:text-sm">
+            <SelectField
+              label="Type d'ordre"
+              glossaryCode={ORDER_TYPE_GLOSSARY_CODES[values.orderType]}
+              options={(["MARKET", "LIMIT", "STOP", "STOP_LIMIT"] as const).map((type) => ({
+                value: type,
+                label: ORDER_TYPE_LABELS[type],
+              }))}
+              {...form.register("orderType")}
+            />
+            <SelectField
+              label="Validité"
+              glossaryCode={TIME_IN_FORCE_GLOSSARY_CODES[values.timeInForce]}
+              options={(["DAY", "GTC"] as const).map((validity) => ({
+                value: validity,
+                label: TIME_IN_FORCE_LABELS[validity],
+              }))}
+              {...form.register("timeInForce")}
+            />
+          </div>
           <TextField
             label="Quantité"
             glossaryCode="lot-size"
@@ -315,70 +360,89 @@ export function OrderTicket({
               {...form.register("limitPrice")}
             />
           )}
-          <SelectField
-            label="Validité"
-            glossaryCode={TIME_IN_FORCE_GLOSSARY_CODES[values.timeInForce]}
-            options={(["DAY", "GTC"] as const).map((validity) => ({
-              value: validity,
-              label: TIME_IN_FORCE_LABELS[validity],
-            }))}
-            {...form.register("timeInForce")}
-          />
-        </div>
-        {values.side === "BUY" && (
-          <fieldset className="flex flex-col gap-3 rounded-card border border-border p-4">
-            <legend className="px-1 text-sm font-medium text-text">
-              Protéger la position (facultatif)
-            </legend>
-            <p className="text-sm text-text-muted">
-              Active dès l'exécution de l'achat : un seuil franchi vend toute la position au marché.
-            </p>
-            <ProtectionFields
-              register={(name) => form.register(name)}
+          {values.side === "BUY" && (
+            <details
+              open={isProtectionOpen || hasProtection}
+              className="group rounded-field border border-border"
+            >
+              <summary
+                onClick={(event) => {
+                  // Ouvert ou fermé par l'état seul : le navigateur ne referme pas un seuil saisi
+                  event.preventDefault();
+                  setProtectionOpen((isOpen) => !isOpen);
+                }}
+                className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-field px-3 text-sm font-medium text-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent [&::-webkit-details-marker]:hidden"
+              >
+                Protéger la position (facultatif)
+                <ChevronDown
+                  size={16}
+                  aria-hidden="true"
+                  className="shrink-0 transition-transform group-open:rotate-180"
+                />
+              </summary>
+              <div className="flex flex-col gap-3 px-3 pb-3">
+                <p className="text-sm text-text-muted">
+                  Active dès l'exécution de l'achat : un seuil franchi vend toute la position au
+                  marché.
+                </p>
+                <ProtectionFields
+                  register={(name) => form.register(name)}
+                  currency={instrument?.currency ?? ""}
+                  errors={{
+                    ...(values.stopLossPrice === ""
+                      ? {}
+                      : { stopLossPrice: problems.stopLossPrice }),
+                    ...(values.takeProfitPrice === ""
+                      ? {}
+                      : { takeProfitPrice: problems.takeProfitPrice }),
+                    ...(values.trailingPercent === ""
+                      ? {}
+                      : { trailingPercent: problems.trailingPercent }),
+                  }}
+                />
+              </div>
+            </details>
+          )}
+          <section aria-label="Coût estimé" className={RESULT_PANEL}>
+            <h3 className="mb-2 text-sm font-medium text-text-muted">
+              Coût estimé, au prix du moment
+            </h3>
+            <OrderEstimate
+              preview={currentEstimate?.preview ?? null}
+              problem={currentEstimate?.problem ?? null}
+              isLoading={isEstimating || (requestText !== "" && currentEstimate === null)}
               currency={instrument?.currency ?? ""}
-              errors={{
-                ...(values.stopLossPrice === "" ? {} : { stopLossPrice: problems.stopLossPrice }),
-                ...(values.takeProfitPrice === ""
-                  ? {}
-                  : { takeProfitPrice: problems.takeProfitPrice }),
-                ...(values.trailingPercent === ""
-                  ? {}
-                  : { trailingPercent: problems.trailingPercent }),
-              }}
+              tickSize={instrument?.tickSize ?? "0.01"}
             />
-          </fieldset>
-        )}
-        <section
-          aria-label="Coût estimé"
-          className="rounded-card border border-border bg-surface-2 p-4"
-        >
-          <h3 className="mb-3 text-base">Coût estimé, au prix du moment</h3>
-          <OrderEstimate
-            preview={currentEstimate?.preview ?? null}
-            problem={currentEstimate?.problem ?? null}
-            isLoading={isEstimating || (requestText !== "" && currentEstimate === null)}
-            currency={instrument?.currency ?? ""}
-            tickSize={instrument?.tickSize ?? "0.01"}
-          />
-        </section>
-        <section
-          aria-label="Feu de risque"
-          className="rounded-card border border-border bg-surface-2 p-4"
-        >
-          <h3 className="mb-3 text-base">
-            <TermLabel label="Feu de risque" code="risk-light" />
-          </h3>
-          <RiskLight
-            check={risk.check}
-            problem={risk.problem}
-            isLoading={risk.isLoading}
-            symbol={instrument?.symbol ?? ""}
-          />
-        </section>
-        {place.isError && <ProblemNotice problem={toProblem(place.error)} />}
-        <div className="flex justify-end">
+          </section>
+          <section aria-label="Feu de risque" className={RESULT_PANEL}>
+            <h3 className="mb-2 text-sm font-medium text-text-muted">
+              <TermLabel label="Feu de risque" code="risk-light" />
+            </h3>
+            <RiskLight
+              check={risk.check}
+              problem={risk.problem}
+              isLoading={risk.isLoading}
+              symbol={instrument?.symbol ?? ""}
+            />
+          </section>
+          {place.isError && <ProblemNotice problem={toProblem(place.error)} />}
+        </div>
+        {/* Le bouton reste visible : le détail du ticket défile au-dessus de lui */}
+        <div className="flex flex-col gap-2 border-t border-border px-5 py-4">
+          <p className="flex min-h-8 items-baseline justify-between gap-3" aria-live="polite">
+            <span className="text-sm text-text-muted">Total estimé</span>
+            {total === null || portfolio === undefined ? (
+              <span className="text-sm text-text-muted">à calculer</span>
+            ) : (
+              <span className="font-display text-2xl font-light tracking-tight tabular-nums">
+                {formatAmount(total, portfolio.referenceCurrency)}
+              </span>
+            )}
+          </p>
           <Button
             type="submit"
+            className="w-full"
             disabled={place.isPending || instrument === undefined || risk.check?.isBlocked === true}
           >
             {values.side === "BUY" ? "Acheter" : "Vendre"}
@@ -388,6 +452,6 @@ export function OrderTicket({
           </Button>
         </div>
       </form>
-    </Card>
+    </section>
   );
 }

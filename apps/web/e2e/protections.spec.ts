@@ -34,6 +34,7 @@ test.describe("protections sur la plateforme démarrée", () => {
     // Achat avec take-profit, loin au-dessus du cours
     await page.goto("/trade?symbol=KO");
     await page.getByLabel("Quantité", { exact: true }).fill("3");
+    await page.getByText("Protéger la position (facultatif)").click();
     await page.getByLabel("Take-profit (USD)", { exact: true }).fill("9999");
     await expect(page.getByRole("region", { name: "Coût estimé" })).toContainText(
       /Prix estimé|L'ordre attendrait/,

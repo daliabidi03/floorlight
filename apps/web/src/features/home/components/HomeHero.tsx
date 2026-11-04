@@ -65,7 +65,7 @@ export function HomeHero() {
 
         <div className="relative mt-6 grid flex-1 grid-cols-1 gap-4 lg:mt-0 lg:block lg:min-h-[420px]">
           <SpectrumBeam />
-          <div className="relative -z-10 mx-auto aspect-square w-[min(92vw,420px)] lg:absolute lg:top-[68%] lg:left-1/2 lg:w-[min(74vh,640px)] lg:-translate-x-1/2 lg:-translate-y-1/2">
+          <div className="relative -z-10 mx-auto aspect-square w-[min(92vw,420px)] lg:absolute lg:[mask-image:linear-gradient(to_bottom,black_70%,transparent_97%)] lg:top-[68%] lg:left-1/2 lg:w-[min(74vh,640px)] lg:-translate-x-1/2 lg:-translate-y-1/2">
             <div aria-hidden="true" className="prism-ring" />
             <div aria-hidden="true" className="sphere-core" />
             <PlanetStage className="relative size-full" />
@@ -73,7 +73,7 @@ export function HomeHero() {
           </div>
           <GlassParallax
             depth={-22}
-            className="lg:absolute lg:top-[16%] lg:left-6 lg:w-72 xl:left-14"
+            className="lg:absolute lg:top-[4%] lg:left-6 lg:w-72 xl:left-14"
           >
             <div className="glass-pane px-5 py-3">
               <LiveRoomStatus />
@@ -81,7 +81,7 @@ export function HomeHero() {
           </GlassParallax>
           <GlassParallax
             depth={14}
-            className="lg:absolute lg:top-[58%] lg:left-20 lg:w-72 xl:left-40"
+            className="lg:absolute lg:top-[42%] lg:left-6 lg:w-72 xl:left-14"
           >
             <TopMoverPane />
           </GlassParallax>

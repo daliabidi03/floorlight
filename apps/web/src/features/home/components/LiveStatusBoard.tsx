@@ -35,7 +35,7 @@ export function LiveStatusBoard() {
     >
       <h2
         id="live-board-title"
-        className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 text-xs tracking-widest text-text-muted uppercase"
+        className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 text-xs text-text-muted"
       >
         <span>La salle, en ce moment</span>
         <span aria-hidden="true" className="flex items-center gap-1.5 text-accent-text">

@@ -4,26 +4,29 @@ import { type RefObject, useEffect, useState } from "react";
 const FIRST_FRAME_HEIGHT_PX = 600;
 
 /**
- * Lignes à dessiner dans une liste défilante dont toutes les lignes ont la même hauteur : celles
- * de la partie visible, plus `overscan` de chaque côté. La position de défilement est relue au
- * plus une fois par image (requestAnimationFrame) ; la taille de la zone, à chaque changement.
+ * Lignes à dessiner dans une liste qui défile avec la page, toutes de même hauteur : celles de la
+ * partie à l'écran, plus `overscan` de chaque côté. La position est relue au plus une fois par
+ * image (requestAnimationFrame), au défilement de la page comme quand ce qui précède change de
+ * hauteur.
  */
 export function useFixedRowWindow(
-  scrollArea: RefObject<HTMLElement | null>,
+  listBody: RefObject<HTMLElement | null>,
   rowCount: number,
   rowHeight: number,
   overscan: number,
 ): { first: number; last: number; totalHeight: number } {
   const [viewport, setViewport] = useState({ top: 0, height: FIRST_FRAME_HEIGHT_PX });
   useEffect(() => {
-    const element = scrollArea.current;
+    const element = listBody.current;
     if (element === null) {
       return;
     }
     let frame = 0;
     const measure = () => {
       frame = 0;
-      setViewport({ top: element.scrollTop, height: element.clientHeight });
+      const { top } = element.getBoundingClientRect();
+      // Négatif quand le haut de la liste est passé au-dessus de l'écran
+      setViewport({ top: Math.max(0, -top), height: window.innerHeight });
     };
     const scheduleMeasure = () => {
       if (frame === 0) {
@@ -31,16 +34,19 @@ export function useFixedRowWindow(
       }
     };
     scheduleMeasure();
-    element.addEventListener("scroll", scheduleMeasure, { passive: true });
+    window.addEventListener("scroll", scheduleMeasure, { passive: true });
+    window.addEventListener("resize", scheduleMeasure, { passive: true });
     const observer = new ResizeObserver(scheduleMeasure);
-    observer.observe(element);
+    observer.observe(document.documentElement);
     return () => {
-      element.removeEventListener("scroll", scheduleMeasure);
+      window.removeEventListener("scroll", scheduleMeasure);
+      window.removeEventListener("resize", scheduleMeasure);
       observer.disconnect();
       cancelAnimationFrame(frame);
     };
-  }, [scrollArea]);
-  const first = Math.max(0, Math.floor(viewport.top / rowHeight) - overscan);
+  }, [listBody]);
+  // Page descendue plus bas que la liste : les dernières lignes restent dessinées
+  const first = Math.max(0, Math.min(Math.floor(viewport.top / rowHeight), rowCount) - overscan);
   const last = Math.min(
     rowCount,
     Math.ceil((viewport.top + viewport.height) / rowHeight) + overscan,

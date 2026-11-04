@@ -79,8 +79,8 @@ test.describe("marchés sur la plateforme démarrée", () => {
     // suivante arrive quand la fin approche
     await expect(page.getByText(/^100 affichés sur 1\s082/)).toBeVisible();
     expect(await table.getByRole("row").count()).toBeLessThan(30);
-    await table.getByRole("rowgroup").evaluate((element) => {
-      element.scrollTop = element.scrollHeight;
+    await page.evaluate(() => {
+      window.scrollTo(0, document.documentElement.scrollHeight);
     });
     await expect(page.getByText(/^200 affichés sur 1\s082/)).toBeVisible();
     expect(await table.getByRole("row").count()).toBeLessThan(30);
@@ -317,7 +317,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, "trader@floorlight.test");
 
-    await page.goto("/markets");
+    await page.goto("/markets#economie");
     const card = page.getByRole("region", { name: "Indicateurs macroéconomiques" });
     const table = card.getByRole("table", { name: "Derniers chiffres macroéconomiques par zone" });
     // UI-06 : taux directeurs, inflation, chômage et PIB des 6 zones des devises cotées
@@ -466,7 +466,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, "trader@floorlight.test");
 
-    await page.goto("/markets");
+    await page.goto("/markets#actualites");
     const card = page.getByRole("region", { name: "Actualités financières" });
     await expect(card).toBeVisible();
     // Les titres viennent des flux RSS d'Internet, lus par le conteneur news-feed : la liste,
@@ -541,6 +541,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await card.screenshot({ path: testInfo.outputPath("actualites-filtres.png") });
 
     // De la liste des marchés à la fiche du dollar face au dinar, puis à ses actualités
+    await page.getByRole("tab", { name: "Instruments" }).click();
     await page.getByLabel("Rechercher un instrument").fill("dinar");
     await page
       .getByRole("table", { name: "Instruments" })

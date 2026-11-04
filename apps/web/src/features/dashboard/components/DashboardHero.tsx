@@ -19,6 +19,9 @@ import { ValueSparkline } from "./ValueSparkline";
 /** La valeur bouge à chaque cours ; la variation du jour est recalculée chaque minute. */
 const DAY_CHANGE_REFRESH_MS = 60_000;
 
+/** En Sora très fine, l'espace fine des milliers ne se voit plus : une espace insécable la remplace. */
+const NARROW_SPACE = "\u202f";
+
 /** Bloc de la valeur : même hauteur chargé ou non, rien ne saute quand les chiffres arrivent. */
 const VALUE_BLOCK = "flex min-h-28 min-w-0 flex-col justify-center gap-2";
 
@@ -60,7 +63,7 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
           {problem === null ? (
             <AnimatedNumber
               value={shown.totalValue}
-              format={(value) => formatAmount(value, currency)}
+              format={(value) => formatAmount(value, currency).replaceAll(NARROW_SPACE, " ")}
               decimals={MINOR_UNITS[currency]}
               isCountingFromZero
               className="font-display text-[clamp(1.7rem,8.4vw,3rem)] leading-[1.05] font-extralight tracking-[-0.045em] text-text lg:text-[clamp(2.6rem,5.4vw,4.9rem)]"

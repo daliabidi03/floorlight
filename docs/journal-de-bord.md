@@ -5,6 +5,37 @@
 
 ---
 
+## 04/11/2026 — Verre partout, critique indépendante, rendu sans carte graphique
+
+### Fait
+
+- **`main` à jour de B** : fusion de la PR #1, CI verte sur le commit de fusion.
+- **Verre sur tout le site et globe partout** (PR #2, `4e26b7c`).
+- **Corrections de la critique indépendante** (ADR-030 D5) : Trader en deux colonnes, recherche d'instrument, Marchés sans défilement interne, Portefeuilles avec courbe et spectre, bandeau d'une ligne sur téléphone.
+- **Défaut réel trouvé par la CI : 254 % de processeur sans carte graphique** (ADR-030 D4). Le budget de latence de la PR #2 a échoué quatre fois de suite, toutes routes ralenties, sans aucun service modifié. J'ai d'abord cru à un exécuteur saturé et relancé le job : le même échec est revenu. La mesure a montré que le tableau de bord ouvert occupait 2,5 cœurs en rendu logiciel. Corrigé à la cause, budget intact.
+- **Défaut que j'avais introduit, corrigé** : la preuve de restauration écrasait `playwright-report`, dont `task perf:reference` a besoin ; elle a maintenant son rapport.
+- **Défauts de l'écran vus sur les captures, corrigés** : noms de place et source de cotation qui débordaient sur la colonne voisine ; seuil de protection qui se refermait une fois saisi (test écrit d'abord) ; symbole inconnu ou non négociable dans l'adresse (`?symbol=`) gardé dans le ticket.
+- **Défauts de ma propre refonte, trouvés par les parcours réels et corrigés** : retirer le défilement interne de Marchés repoussait Actualités et Économie sous une liste de 82 000 px, d'où trois onglets ; une page descendue plus bas que la liste ne dessinait plus aucune ligne et ne demandait plus la suite (test écrit d'abord).
+- **Parcours réels en local** : à charge 56 à 82, 17 échecs sur 25, tous des délais de 5 s dépassés ; à charge 5 à 10 et un seul worker, 14 passés et 2 vrais défauts (ci-dessus). Le verdict final revient à la CI.
+- **Lighthouse mobile sur le vrai Nginx** : 91 (94, 91, 90), accessibilité 100, CLS 0.
+
+### En cours
+
+- Fusion des PR #2 et de cette passe, puis audit complet (section 3 de la demande).
+
+### Prochaine étape
+
+- Audit : liens, console, axe-core et affichage à 1 440, 768, 390, 320 px, cohérence des chiffres, textes, états de chaque écran. Puis tranche 7b.
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | Jetons `--backdrop-glow-*` : plus utilisés par le fond, seul le test de contraste les lit encore | les retirer pendant l'audit et faire porter le test sur `--page-glow-*`, sans le rendre moins exigeant |
+| 2 | Aucune relecture indépendante des écrans refaits : les trois sous-agents de la session sont déjà utilisés (règle d'or 8) | relecture à la prochaine session |
+
+---
+
 ## 04/11/2026 — Sauvegardes et reconstruction après l'incident
 
 ### Fait

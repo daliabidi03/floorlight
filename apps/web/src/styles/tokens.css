@@ -92,8 +92,8 @@
    * Floorlight, des cartes translucides au-dessus. Mélanges en sRGB, comme le navigateur compose
    * une transparence : tokens.test.ts vérifie les contrastes sur le cas le plus clair.
    */
-  --glass-fill: color-mix(in srgb, var(--surface-1) 76%, transparent);
-  --glass-border: color-mix(in srgb, var(--text) 18%, transparent);
+  --glass-fill: color-mix(in srgb, var(--surface-1) 60%, transparent);
+  --glass-border: color-mix(in srgb, var(--text) 22%, transparent);
   --glass-highlight: color-mix(in srgb, var(--text) 9%, transparent);
   --glass-glow: color-mix(in srgb, var(--accent) 14%, transparent);
   --glass-shadow: color-mix(in srgb, #000000 50%, transparent);
@@ -171,7 +171,7 @@
   --seq-7: #712c00;
 
   /* Verre du tableau de bord : bordure lumineuse, ombre chaude légère */
-  --glass-fill: color-mix(in srgb, var(--surface-1) 70%, transparent);
+  --glass-fill: color-mix(in srgb, var(--surface-1) 62%, transparent);
   --glass-border: color-mix(in srgb, #ffffff 75%, transparent);
   --glass-highlight: color-mix(in srgb, #ffffff 90%, transparent);
   --glass-glow: color-mix(in srgb, var(--accent) 10%, transparent);

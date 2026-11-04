@@ -1,17 +1,25 @@
 import { Link } from "react-router";
 
+import { PortfolioSpectrum } from "@/features/dashboard/components/PortfolioSpectrum";
+import { ValueSparkline } from "@/features/dashboard/components/ValueSparkline";
 import { formatAmount } from "@/shared/i18n/currencies";
 import { formatDate } from "@/shared/i18n/format";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
+import { Skeleton } from "@/shared/ui/Skeleton";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
+import { usePortfolioPerformance } from "../hooks/usePortfolioPerformance";
 import { ProfitLine } from "./ProfitLine";
 
-/** Un portefeuille dans la liste : sa valeur totale, son gain depuis le début et ses liquidités. */
+/**
+ * Un portefeuille dans la liste : sa valeur totale, son gain depuis le début, sa courbe, sa
+ * répartition en spectre et ses liquidités. Courbe indisponible : la carte garde ses chiffres.
+ */
 export function PortfolioCard({ portfolio }: { portfolio: PortfolioResponse }) {
   const currency = portfolio.referenceCurrency;
+  const { performance, isLoading } = usePortfolioPerformance(portfolio.id);
   return (
-    <article className="flex h-full flex-col gap-3 rounded-card surface-glass border p-5">
+    <article className="@container flex h-full flex-col gap-4 rounded-card surface-glass border p-6">
       <header className="flex items-start justify-between gap-3">
         <h2 className="text-lg hyphens-auto">
           <Link
@@ -32,29 +40,43 @@ export function PortfolioCard({ portfolio }: { portfolio: PortfolioResponse }) {
           </span>
         </span>
       </header>
-      <div>
-        <p className="text-sm text-text-muted">
-          <TermLabel label="Valeur totale" code="total-value" />
-        </p>
-        <p className="font-numeric text-xl text-text">
-          {formatAmount(portfolio.totalValue, currency)}
-        </p>
-        <ProfitLine portfolio={portfolio} />
+      {/* Carte large : les chiffres à gauche, la répartition à droite */}
+      <div className="grid flex-1 grid-cols-1 gap-x-10 gap-y-4 @3xl:grid-cols-2">
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div className="min-w-0">
+              <p className="text-sm text-text-muted">
+                <TermLabel label="Valeur totale" code="total-value" />
+              </p>
+              <p className="font-display text-[clamp(1.75rem,3vw,2.5rem)] leading-tight font-light tracking-tight text-text tabular-nums">
+                {formatAmount(portfolio.totalValue, currency).replaceAll("\u202f", " ")}
+              </p>
+              <ProfitLine portfolio={portfolio} />
+            </div>
+            <div className="flex min-h-14 w-full max-w-60 items-center">
+              {performance !== null && <ValueSparkline points={performance.points} />}
+              {isLoading && <Skeleton className="h-14 w-full" />}
+            </div>
+          </div>
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <PortfolioSpectrum portfolioId={portfolio.id} />
+          <dl className="mt-auto grid grid-cols-2 gap-2 text-sm">
+            <div>
+              <dt className="text-text-muted">
+                <TermLabel label="Liquidités" code="available-cash" />
+              </dt>
+              <dd className="font-numeric">{formatAmount(portfolio.cash, currency)}</dd>
+            </div>
+            <div>
+              <dt className="text-text-muted">
+                <TermLabel label="Valeur investie" code="invested-value" />
+              </dt>
+              <dd className="font-numeric">{formatAmount(portfolio.investedValue, currency)}</dd>
+            </div>
+          </dl>
+        </div>
       </div>
-      <dl className="mt-auto grid grid-cols-2 gap-2 text-sm">
-        <div>
-          <dt className="text-text-muted">
-            <TermLabel label="Liquidités" code="available-cash" />
-          </dt>
-          <dd className="font-numeric">{formatAmount(portfolio.cash, currency)}</dd>
-        </div>
-        <div>
-          <dt className="text-text-muted">
-            <TermLabel label="Valeur investie" code="invested-value" />
-          </dt>
-          <dd className="font-numeric">{formatAmount(portfolio.investedValue, currency)}</dd>
-        </div>
-      </dl>
       <p className="text-xs text-text-muted">
         Ouvert le {formatDate(portfolio.createdAt)}
         {portfolio.resetAt !== null && ` · réinitialisé le ${formatDate(portfolio.resetAt)}`}

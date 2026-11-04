@@ -10,6 +10,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { usePortfolioAllocation } from "../hooks/usePortfolios";
+import { rayColorOf } from "../utils/asset-class-rays";
 import { AllocationBars } from "./AllocationBars";
 
 const CASH = "CASH";
@@ -64,6 +65,7 @@ export function AllocationCard({
               currency={currency}
               labelOf={assetClassLabel}
               isCash={(key) => key === CASH}
+              colorOf={rayColorOf}
             />
             <AllocationBars
               title="Par devise"

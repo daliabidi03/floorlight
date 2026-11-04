@@ -39,13 +39,19 @@ export function PortfoliosPage() {
             mouvements. Ouvrez-en un par stratégie pour les comparer.
           </>
         }
-        actions={<>{portfolios !== null && portfolios.length > 0 && <OpenPortfolioModal />}</>}
+        actions={
+          <>
+            {portfolios !== null && portfolios.length > 0 && (
+              <OpenPortfolioModal triggerVariant="secondary" />
+            )}
+          </>
+        }
       />
 
       {isLoading && (
-        <div aria-busy="true" className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          <Skeleton className="h-48 w-full" />
-          <Skeleton className="h-48 w-full" />
+        <div aria-busy="true" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+          <Skeleton className="h-96 w-full" />
+          <Skeleton className="h-96 w-full" />
         </div>
       )}
       {problem !== null && (
@@ -69,7 +75,11 @@ export function PortfoliosPage() {
           <div aria-live="polite">
             <TakeawayLine>{summarize(portfolios)}</TakeawayLine>
           </div>
-          <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <ul
+            className={
+              portfolios.length === 1 ? "grid grid-cols-1" : "grid grid-cols-1 gap-4 lg:grid-cols-2"
+            }
+          >
             {portfolios.map((portfolio) => (
               <li key={portfolio.id}>
                 <PortfolioCard portfolio={portfolio} />

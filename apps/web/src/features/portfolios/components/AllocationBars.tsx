@@ -10,13 +10,22 @@ interface AllocationBarsProps {
   labelOf: (key: string) => string;
   /** Les liquidités se distinguent en gris : ce n'est pas un placement. */
   isCash: (key: string) => boolean;
+  /** Couleur propre à chaque part (le rayon d'une classe d'actifs) ; sinon, la série principale. */
+  colorOf?: (key: string) => string;
 }
 
 /**
  * Part de chaque classe ou devise dans la valeur totale (UI-03) : une barre horizontale par part,
  * la valeur et le pourcentage écrits à côté (aucune information portée par la couleur seule).
  */
-export function AllocationBars({ title, slices, currency, labelOf, isCash }: AllocationBarsProps) {
+export function AllocationBars({
+  title,
+  slices,
+  currency,
+  labelOf,
+  isCash,
+  colorOf,
+}: AllocationBarsProps) {
   return (
     <figure className="flex min-w-0 flex-col gap-3">
       <figcaption className="text-sm font-medium text-text">{title}</figcaption>
@@ -34,10 +43,13 @@ export function AllocationBars({ title, slices, currency, labelOf, isCash }: All
               <span
                 className={classNames(
                   "block h-2 rounded-full",
-                  // Première couleur de série : l'ambre reste réservé aux actions (docs/02 §11)
+                  // Première couleur de série : l'accent reste réservé aux actions (docs/02 §11)
                   isCash(slice.key) ? "bg-text-muted" : "bg-[var(--chart-1)]",
                 )}
-                style={{ width: `${String(Math.min(100, Number(slice.share) * 100))}%` }}
+                style={{
+                  width: `${String(Math.min(100, Number(slice.share) * 100))}%`,
+                  ...(colorOf === undefined ? {} : { background: colorOf(slice.key) }),
+                }}
               />
             </span>
           </li>

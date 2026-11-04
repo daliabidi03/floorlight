@@ -15,6 +15,7 @@ import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 import { useOrders } from "../hooks/useOrders";
 import { OrdersTable } from "./OrdersTable";
 import { OrderTicket } from "./OrderTicket";
+import { TradeChartPanel } from "./TradeChartPanel";
 
 /**
  * Passer un ordre (TRD-01, TRD-02) : le ticket, son coût estimé par le modèle d'exécution, et les
@@ -32,18 +33,24 @@ export function TradePage() {
   const orders = useOrders(portfolioId);
   const problem = error === null ? null : toProblem(error);
   const side = searchParams.get("side") === "SELL" ? "SELL" : "BUY";
+  const requestedSymbol = searchParams.get("symbol") ?? "";
+  const symbol = catalogue.instruments.some(
+    (item) => item.symbol === requestedSymbol && item.isTradable,
+  )
+    ? requestedSymbol
+    : "";
+
+  const isReady = portfolios !== null && portfolio !== null && !catalogue.isLoading;
+  const header = (
+    <PageHeader
+      title="Passer un ordre"
+      description="Le coût estimé (fourchette, glissement, frais, conversion) s'affiche avant l'envoi."
+    />
+  );
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Passer un ordre"
-        description={
-          <>
-            Choisissez l'instrument, le sens et le type d'ordre : le coût estimé (fourchette,
-            glissement, frais, conversion) s'affiche avant l'envoi.
-          </>
-        }
-      />
+      {!isReady && header}
       {(isLoading || catalogue.isLoading) && <Skeleton className="h-96 w-full" />}
       {problem !== null && (
         <ErrorState
@@ -60,36 +67,53 @@ export function TradePage() {
           action={<ButtonLink to="/portfolios">Ouvrir un portefeuille</ButtonLink>}
         />
       )}
-      {portfolios !== null && portfolio !== null && !catalogue.isLoading && (
-        <>
-          <OrderTicket
-            key={portfolio.id}
-            portfolios={portfolios}
-            instruments={catalogue.instruments}
-            positions={positions ?? []}
-            defaults={{ portfolioId: portfolio.id, symbol: searchParams.get("symbol") ?? "", side }}
-            onPortfolioChange={(next) => {
-              setSearchParams((current) => {
-                current.set("portfolioId", next);
-                return current;
-              });
-            }}
-          />
-          <Card
-            title={`Ordres de « ${portfolio.name} »`}
-            description="Les ordres en attente s'exécutent seuls quand le marché le permet ; vous êtes prévenu en direct."
-          >
-            {orders.isLoading && <Skeleton className="h-32 w-full" />}
-            {orders.error !== null && (
-              <ErrorState message={toProblem(orders.error).detail} onRetry={orders.retry} />
-            )}
-            {orders.orders !== null && <OrdersTable orders={orders.orders} />}
-            <TakeawayLine>
-              un ordre au marché s'exécute tout de suite au meilleur prix disponible ; un ordre à
-              cours limité ne s'exécute jamais au-delà de sa limite.
-            </TakeawayLine>
-          </Card>
-        </>
+      {isReady && (
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_23.75rem] lg:items-start">
+          <div className="lg:col-start-1 lg:row-start-1">{header}</div>
+          {/* Le ticket vient avant le graphique au clavier et sur un téléphone : c'est l'objet de
+              la page. Sur grand écran, il monte à côté du titre : son bouton reste à l'écran */}
+          <div className="lg:sticky lg:top-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+            <OrderTicket
+              key={portfolio.id}
+              portfolios={portfolios}
+              instruments={catalogue.instruments}
+              positions={positions ?? []}
+              defaults={{ portfolioId: portfolio.id, symbol, side }}
+              onPortfolioChange={(next) => {
+                setSearchParams((current) => {
+                  current.set("portfolioId", next);
+                  return current;
+                });
+              }}
+              onSymbolChange={(next) => {
+                setSearchParams(
+                  (current) => {
+                    current.set("symbol", next);
+                    return current;
+                  },
+                  { replace: true },
+                );
+              }}
+            />
+          </div>
+          <div className="flex min-w-0 flex-col gap-6 lg:col-start-1 lg:row-start-2">
+            <TradeChartPanel symbol={symbol} />
+            <Card
+              title={`Ordres de « ${portfolio.name} »`}
+              description="Les ordres en attente s'exécutent seuls quand le marché le permet ; vous êtes prévenu en direct."
+            >
+              {orders.isLoading && <Skeleton className="h-32 w-full" />}
+              {orders.error !== null && (
+                <ErrorState message={toProblem(orders.error).detail} onRetry={orders.retry} />
+              )}
+              {orders.orders !== null && <OrdersTable orders={orders.orders} />}
+              <TakeawayLine>
+                un ordre au marché s'exécute tout de suite au meilleur prix disponible ; un ordre à
+                cours limité ne s'exécute jamais au-delà de sa limite.
+              </TakeawayLine>
+            </Card>
+          </div>
+        </div>
       )}
     </div>
   );

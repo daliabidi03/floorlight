@@ -39,7 +39,14 @@ export function PlanetStage({
   const isReady = isIdle && isItsTurn;
   const isGlobePossible = useMemo(() => isReady && canRenderGlobe(), [isReady]);
   if (!isReady) {
-    return null;
+    // Le cadre attend déjà, à sa taille : aucun trou dans la carte, rien ne bouge à l'arrivée
+    return frameClassName === undefined ? null : (
+      <div aria-hidden="true" className={frameClassName}>
+        <div className="prism-ring" />
+        <div className="sphere-core" />
+        <div className="sphere-glass" />
+      </div>
+    );
   }
   if (!isGlobePossible) {
     return <Suspense fallback={null}>{fallback ?? <PlanetBackdrop />}</Suspense>;

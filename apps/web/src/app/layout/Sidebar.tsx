@@ -50,7 +50,7 @@ export function Sidebar() {
           <div key={group.label} className="mb-3">
             <p
               className={classNames(
-                "px-5 pb-1 text-xs font-medium tracking-wide text-text-muted uppercase",
+                "px-5 pb-1 text-sm font-medium text-text-muted",
                 isCollapsed && "sr-only",
               )}
             >

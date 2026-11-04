@@ -1,5 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 
+/** Choisit un instrument dans le ticket : quelques lettres, puis sa proposition. */
+export async function chooseInstrument(page: Page, symbol: string): Promise<void> {
+  await page.getByRole("combobox", { name: "Instrument" }).fill(symbol);
+  await page.getByRole("option", { name: new RegExp(`^${symbol} · `) }).click();
+}
+
 /**
  * Passe un ordre au marché depuis l'écran Trader et rend le texte du message affiché (« Ordre
  * exécuté », ou « Ordre en attente » si la place est fermée).
