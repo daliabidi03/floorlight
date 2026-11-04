@@ -207,8 +207,7 @@ class PendingOrdersIntegrationTest {
 
         CompletableFuture<Void> expiry = transaction.execute(status -> {
             ledger.lockForTrading(order.portfolioId(), order.ownerId()).orElseThrow();
-            CompletableFuture<Void> running =
-                    CompletableFuture.runAsync(pendingOrders::expireEndedDayOrders);
+            CompletableFuture<Void> running = CompletableFuture.runAsync(pendingOrders::expireEndedDayOrders);
             waitForABlockedQuery();
             Order held = orders.findById(order.id()).orElseThrow();
             held.cancel("USER_REQUEST", "Annulé pendant l'attente du verrou", clock.instant());
@@ -216,18 +215,15 @@ class PendingOrdersIntegrationTest {
             return running;
         });
 
-        assertThatCode(() -> expiry.get(PATIENCE.toSeconds(), TimeUnit.SECONDS))
-                .doesNotThrowAnyException();
-        assertThat(orders.findById(order.id()).orElseThrow().status())
-                .isEqualTo(OrderStatus.CANCELLED);
+        assertThatCode(() -> expiry.get(PATIENCE.toSeconds(), TimeUnit.SECONDS)).doesNotThrowAnyException();
+        assertThat(orders.findById(order.id()).orElseThrow().status()).isEqualTo(OrderStatus.CANCELLED);
     }
 
     private void waitForABlockedQuery() {
         Instant deadline = Instant.now().plus(PATIENCE);
         while (Instant.now().isBefore(deadline)) {
             Integer blocked = jdbc.queryForObject(
-                    "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'",
-                    Integer.class);
+                    "SELECT count(*) FROM pg_stat_activity WHERE wait_event_type = 'Lock'", Integer.class);
             if (blocked != null && blocked > 0) {
                 return;
             }

@@ -191,8 +191,9 @@ class OrderExecution {
 
     /** Ordre « jour » dont la séance est terminée (ADR-012 D4). */
     void expire(UUID orderId) {
-        orders.findById(orderId).filter(Order::isActive).ifPresent(order ->
-                transaction.executeWithoutResult(status -> {
+        orders.findById(orderId)
+                .filter(Order::isActive)
+                .ifPresent(order -> transaction.executeWithoutResult(status -> {
                     lock(order);
                     // Relu sous verrou : une annulation, une exécution ou un autre tour d'expiration
                     // a pu passer pendant l'attente du portefeuille
