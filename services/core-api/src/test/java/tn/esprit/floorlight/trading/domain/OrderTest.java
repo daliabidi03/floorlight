@@ -49,6 +49,34 @@ class OrderTest {
                 .hasValueSatisfying(price -> assertThat(price).isEqualByComparingTo("249.975"));
     }
 
+    /**
+     * Défaut du 04/11/2026 : chaque cours d'un instrument simulé, un par seconde, interrogeait le
+     * moteur pour chaque ordre en attente, y compris très loin de sa limite. À l'achat, le prix
+     * acheteur vaut au moins le cours : au-dessus de la limite, l'ordre attend à coup sûr.
+     */
+    @Test
+    void aLimitBuyWaitingForItsLimitKeepsWaitingWhileThePriceStaysAbove() {
+        Order order = limitBuy("10", TimeInForce.GTC);
+        BigDecimal limit = order.limitPrice().orElseThrow();
+        order.waitFor(WaitReason.LIMIT_NOT_REACHED.name(), "Limite non atteinte.", false, NOW);
+
+        assertThat(order.keepsWaitingAt(limit.add(BigDecimal.ONE))).isTrue();
+        assertThat(order.keepsWaitingAt(limit))
+                .as("à la limite, le modèle décide")
+                .isFalse();
+        assertThat(order.keepsWaitingAt(limit.subtract(BigDecimal.ONE))).isFalse();
+    }
+
+    @Test
+    void anOrderWaitingForAnotherReasonAlwaysGoesBackToTheModel() {
+        Order order = limitBuy("10", TimeInForce.GTC);
+        BigDecimal aboveLimit = order.limitPrice().orElseThrow().add(BigDecimal.ONE);
+
+        order.waitFor(WaitReason.MARKET_CLOSED.name(), "Marché fermé.", false, NOW);
+
+        assertThat(order.keepsWaitingAt(aboveLimit)).isFalse();
+    }
+
     @Test
     void anOrderCannotBeFilledBeyondItsQuantity() {
         Order order = limitBuy("10", TimeInForce.GTC);

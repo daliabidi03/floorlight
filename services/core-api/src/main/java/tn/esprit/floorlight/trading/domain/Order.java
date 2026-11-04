@@ -149,6 +149,22 @@ public class Order {
         return true;
     }
 
+    /**
+     * Vrai si, à ce prix, le modèle d'exécution laisserait à coup sûr l'ordre attendre pour la raison
+     * déjà enregistrée : inutile de l'interroger à chaque cours. Le prix payé n'est jamais meilleur
+     * que le cours (l'écart s'y ajoute à l'achat, s'en retire à la vente) ; le stop compare le cours
+     * lui-même. Le modèle reste seul juge dès que le cours atteint le seuil (ADR-002 D7).
+     */
+    public boolean keepsWaitingAt(BigDecimal price) {
+        if (WaitReason.STOP_NOT_TRIGGERED.name().equals(statusReason)) {
+            return side == OrderSide.BUY ? price.compareTo(stopPrice) < 0 : price.compareTo(stopPrice) > 0;
+        }
+        if (WaitReason.LIMIT_NOT_REACHED.name().equals(statusReason)) {
+            return side == OrderSide.BUY ? price.compareTo(limitPrice) > 0 : price.compareTo(limitPrice) < 0;
+        }
+        return false;
+    }
+
     /** Une exécution : quantité exécutée et prix moyen mis à jour. */
     public void recordFill(BigDecimal fillQuantity, BigDecimal fillPrice, boolean stopTriggered, Instant now) {
         requireActive();

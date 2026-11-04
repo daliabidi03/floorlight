@@ -182,6 +182,18 @@ class PendingOrdersIntegrationTest {
     }
 
     @Test
+    void aPriceStillAboveTheLimitDoesNotQueryTheExecutionModel() {
+        Order order = placeLimitBuy(TimeInForce.GTC);
+        int asked = model.queries().size();
+        MarketQuotes.publish(quotes, "AIR", "99");
+
+        execution.retry(order.id());
+
+        assertThat(model.queries()).hasSize(asked);
+        assertThat(orders.findById(order.id()).orElseThrow().status()).isEqualTo(OrderStatus.PENDING);
+    }
+
+    @Test
     void aDayOrderExpiresAfterTheCloseOfItsSession() {
         Order order = placeLimitBuy(TimeInForce.DAY);
         assertThat(order.expiresAt()).isPresent();

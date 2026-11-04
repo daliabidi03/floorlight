@@ -171,7 +171,9 @@ class OrderExecution {
         }
         Optional<InstrumentTerms> terms = catalogue.find(order.symbol());
         Optional<LatestPrice> price = latestPrices.latest(order.symbol());
-        if (terms.isEmpty() || price.isEmpty()) {
+        if (terms.isEmpty()
+                || price.isEmpty()
+                || order.keepsWaitingAt(price.get().price())) {
             return;
         }
         SimulationOutcome outcome = model.simulate(ExecutionQuery.of(
