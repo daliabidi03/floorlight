@@ -24,7 +24,8 @@ const VIEWPORTS = [
 ];
 const THEMES = ["sombre", "clair"] as const;
 type Theme = (typeof THEMES)[number];
-const SETTLE_MS = 3_500;
+const SETTLE_MS = 5_000;
+const READY_TIMEOUT_MS = 45_000;
 const GIF_PART_MS = 5_000;
 const CAPTURE_TIMEOUT_MS = 6 * 60_000;
 const PURCHASES = [
@@ -48,7 +49,7 @@ async function setTheme(page: Page, theme: Theme): Promise<void> {
   }
 }
 
-async function capture(page: Page, name: string, path: string): Promise<void> {
+async function capture(page: Page, name: string, path: string, ready?: RegExp): Promise<void> {
   for (const theme of THEMES) {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(path);
@@ -57,6 +58,9 @@ async function capture(page: Page, name: string, path: string): Promise<void> {
     for (const viewport of VIEWPORTS) {
       await page.setViewportSize(viewport);
       await page.goto(path);
+      if (ready !== undefined) {
+        await expect(page.getByText(ready).first()).toBeVisible({ timeout: READY_TIMEOUT_MS });
+      }
       await page.waitForTimeout(SETTLE_MS);
       await page.screenshot({
         path: `${FOLDER}${name}-${theme}-${String(viewport.width)}.png`,
@@ -78,15 +82,17 @@ async function recordPart(page: Page, folder: string, start: number): Promise<nu
   return index;
 }
 
+// La vraie carte graphique : sans elle, la planète passe en 2D (au niveau du fichier, Playwright
+// ne relance pas de navigateur pour un groupe de tests)
+test.use({
+  launchOptions: { args: ["--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"] },
+});
+
 test.describe("captures d'une direction artistique", () => {
   test.skip(
     !isAgainstRunningStack || DIRECTION === undefined,
     "À la demande : DIRECTION=<nom> avec E2E_BASE_URL.",
   );
-  test.use({
-    launchOptions: { args: ["--use-angle=metal", "--ignore-gpu-blocklist", "--enable-gpu"] },
-  });
-
   test("accueil et tableau de bord, puis le GIF", async ({ page }) => {
     test.setTimeout(CAPTURE_TIMEOUT_MS);
     await mkdir(FOLDER, { recursive: true });
@@ -122,7 +128,7 @@ test.describe("captures d'une direction artistique", () => {
           .last(),
       ).toBeVisible();
     }
-    await capture(page, "tableau-de-bord", "/dashboard");
+    await capture(page, "tableau-de-bord", "/dashboard", /depuis (l'ouverture|la clôture)/);
 
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto("/dashboard");
