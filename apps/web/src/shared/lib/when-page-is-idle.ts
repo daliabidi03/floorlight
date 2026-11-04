@@ -1,6 +1,7 @@
 /** Au-delà, la tâche part quand même : une page jamais « au repos » ne la prive pas d'affichage. */
 const IDLE_TIMEOUT_MS = 3_000;
-/** Safari ne connaît pas `requestIdleCallback` : un simple délai le remplace. */
+/** Safari ne connaît pas `requestIdleCallback` : un court délai le remplace. */
+const FALLBACK_DELAY_MS = 200;
 const canWaitForIdle = (): boolean => "requestIdleCallback" in globalThis;
 
 /**
@@ -19,7 +20,7 @@ export function whenPageIsIdle(task: () => void): () => void {
       idleHandle = window.requestIdleCallback(task, { timeout: IDLE_TIMEOUT_MS });
       return;
     }
-    idleHandle = window.setTimeout(task, IDLE_TIMEOUT_MS);
+    idleHandle = window.setTimeout(task, FALLBACK_DELAY_MS);
   }
   if (document.readyState === "complete") {
     schedule();

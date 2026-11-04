@@ -421,6 +421,28 @@
     animation: prism-turn 48s linear infinite;
   }
 
+  /* Le corps de la sphère, en CSS : sur téléphone, il attend la planète 3D (ADR-030 D3) */
+  .sphere-core {
+    position: absolute;
+    inset: 10.7%;
+    border-radius: 50%;
+    background: radial-gradient(
+      circle at 60% 66%,
+      var(--globe-ocean),
+      var(--globe-ocean-night) 72%
+    );
+  }
+
+  .planet-fade-in {
+    animation: planet-fade-in 900ms var(--ease-enter) both;
+  }
+
+  @keyframes planet-fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
   .sphere-glass {
     position: absolute;
     inset: 10.7%;

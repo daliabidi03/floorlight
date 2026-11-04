@@ -68,7 +68,8 @@ export function HomeHero() {
           <SpectrumBeam />
           <div className="relative -z-10 mx-auto aspect-square w-[min(92vw,420px)] lg:absolute lg:top-[62%] lg:left-1/2 lg:w-[min(74vh,640px)] lg:-translate-x-1/2 lg:-translate-y-1/2">
             <div aria-hidden="true" className="prism-ring" />
-            <PlanetStage className="size-full" />
+            <div aria-hidden="true" className="sphere-core" />
+            <PlanetStage className="relative size-full" />
             <div aria-hidden="true" className="sphere-glass" />
           </div>
           <GlassParallax

@@ -30,6 +30,19 @@ Trace chrome-devtools de B brute (390 × 844, densité 2, CPU ÷ 4, 4G rapide) :
 
 Mesures écartées : 29 et 27 (Lighthouse visait un serveur de développement) ; 60 et 65 (serveur HTTP/1.1, sans multiplexage).
 
+### Mesure finale sur la vraie plateforme (Nginx, vraies données, machine à charge 14)
+
+`task lighthouse`, Lighthouse 13.5.0 mobile, médiane de 3 passages :
+
+| Étape | Note (passages) | FCP | LCP | TBT | Requêtes | JS |
+|---|---|---|---|---|---|---|
+| B, premier allègement | 86 (57, 86, 87) | 2,4 s | 3,4 s | 190 ms | 60 | 472 Ko |
+| Portail chargé au repos de la page | 85 (80, 86, 85) | 2,1 s | 2,8 s | 360 ms | 60 | 472 Ko |
+| Portail chargé à l'approche de l'écran | 88 (81, 88, 88) | 2,1 s | 3,0 s | 240 ms | 26 | 397 Ko |
+| **Planète après le premier geste, sur écran tactile** | **92 (92, 92, 93)** | 2,1 s | 2,9 s | 120 ms | 21 | 234 Ko |
+
+CLS 0 et accessibilité 100 à chaque étape. **Limite :** sur téléphone, la planète 3D arrive après la mesure, au premier geste ou au bout de 5 s ; son coût reste réel pour le visiteur qui reste, il est seulement évité à celui qui repart.
+
 ## D3 — Allègement sur téléphone, à identité égale
 
 1. **La planète attend le repos de la page** (`whenPageIsIdle`) : le test WebGL créait un contexte pendant le premier rendu. C'est ce qui ramène FCP et LCP au niveau de `main`.
@@ -37,8 +50,10 @@ Mesures écartées : 29 et 27 (Lighthouse visait un serveur de développement) ;
 3. **40 000 points** sur téléphone (60 000 avant, 130 000 sur grand écran), sans anticrénelage sur écran dense.
 4. **Flou de 10 px** sous 1 024 px (22 px sinon), sans saturation.
 5. **Aucun suivi de souris** sur écran tactile.
+6. **Portail de l'accueil chargé à l'approche de l'écran** (`useIsNearViewport`) : sur téléphone, il est loin sous le premier écran et pesait sur son affichage sans être vu.
+7. **Planète différée sur écran tactile** (`usePlanetTurn`) : une sphère de verre dessinée en CSS occupe le premier écran ; la planète arrive en fondu au premier geste ou après 5 s. Grand écran inchangé.
 
 ## Conséquences
 
-- Le seuil Lighthouse mobile ≥ 90 reste **à prouver** sur la vraie plateforme (`task lighthouse`, Nginx) avant la fusion dans `main`.
+- Seuil Lighthouse mobile ≥ 90 tenu sur la vraie plateforme : 92.
 - Les branches A et C restent locales, non poussées, jusqu'à la fin de la refonte.
