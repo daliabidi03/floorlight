@@ -7,21 +7,37 @@ const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 const AMOUNT = /^-?\d+(\.\d+)?$/;
 
 const DETAIL_LABELS: Record<string, string> = {
+  active: "Version active",
   cashAfter: "Liquidités après",
+  cashBefore: "Liquidités avant",
   checkedCount: "Lignes vérifiées",
+  chosen: "Version retenue",
+  clients: "Clients",
+  cohort: "Cohorte",
   commission: "Frais",
+  course: "Parcours",
   currency: "Devise",
   endsAt: "Fin",
+  firstDay: "Premier jour",
   from: "Origine",
   initialCapital: "Capital de départ",
   isActive: "Actif",
   isIntact: "Intact",
+  kind: "Genre",
+  lastDay: "Dernier jour",
+  licence: "Licence",
+  limitPrice: "Cours limite",
   limits: "Limites",
+  mlflowRun: "Entraînement",
   name: "Nom",
+  objective: "Objectif",
   occurredAt: "Survenu le",
   orderId: "Ordre",
+  ordersAccepted: "Ordres acceptés",
+  phases: "Phases",
   portfolioId: "Portefeuille",
   position: "Position",
+  positionsRemoved: "Positions retirées",
   price: "Prix",
   publisher: "Éditeur",
   quantity: "Quantité",
@@ -29,10 +45,17 @@ const DETAIL_LABELS: Record<string, string> = {
   reason: "Motif",
   rows: "Lignes",
   service: "Service",
+  sessions: "Séances",
   side: "Sens",
   startsAt: "Début",
+  stopLoss: "Stop-loss",
+  stopPrice: "Seuil de déclenchement",
   symbol: "Symbole",
+  takeProfit: "Take-profit",
+  text: "Texte",
   title: "Titre",
+  total: "Total",
+  trailingPercent: "Stop suiveur",
   trigger: "Déclencheur",
   type: "Type",
   version: "Version",
@@ -41,11 +64,16 @@ const DETAIL_LABELS: Record<string, string> = {
 /** Noms dont la valeur est un montant ou une quantité, à écrire à la française. */
 const NUMERIC_DETAILS = new Set([
   "cashAfter",
+  "cashBefore",
   "commission",
   "initialCapital",
+  "limitPrice",
   "price",
   "quantity",
   "realizedPnl",
+  "stopLoss",
+  "stopPrice",
+  "takeProfit",
 ]);
 
 const BOOLEANS: Record<string, string> = { true: "oui", false: "non" };
@@ -55,6 +83,9 @@ function isKnownCode<T extends string>(codes: Record<T, string>, value: string):
 }
 
 function readableValue(name: string, value: string): string {
+  if (value === "null") {
+    return "aucun";
+  }
   if (BOOLEANS[value] !== undefined) {
     return BOOLEANS[value];
   }

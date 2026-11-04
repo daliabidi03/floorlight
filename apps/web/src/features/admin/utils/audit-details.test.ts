@@ -28,6 +28,10 @@ describe("détails du journal d'audit", () => {
     expect(auditDetailText("isActive", "false")).toBe("Actif : non");
   });
 
+  it("dit qu'une valeur est absente au lieu d'écrire null", () => {
+    expect(auditDetailText("stopPrice", "null")).toBe("Seuil de déclenchement : aucun");
+  });
+
   it("laisse tel quel ce qu'il ne connaît pas", () => {
     expect(auditDetailText("symbol", "KO")).toBe("Symbole : KO");
     expect(auditDetailText("champInconnu", "valeur")).toBe("champInconnu : valeur");

@@ -23,11 +23,7 @@ export function ValueSparkline({ points }: { points: ValuePointResponse[] }) {
   const first = recent[0];
   const last = recent.at(-1);
   if (shape.last === null || first === undefined || last === undefined) {
-    return (
-      <p className="text-sm text-text-muted">
-        Une seule journée pour l'instant : la courbe se dessine à partir du deuxième jour ouvré.
-      </p>
-    );
+    return <p className="text-sm text-text-muted">Courbe dès le deuxième jour ouvré.</p>;
   }
   return (
     <ChartReveal className="w-full max-w-60">
