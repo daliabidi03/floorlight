@@ -5,7 +5,7 @@ export type Surface = "solid" | "glass";
 /** Une carte en verre (global.css) : fond translucide flouté, bordure lumineuse, ombre légère. */
 export const GLASS_CARD = "surface-glass border";
 
-/** La surface des cartes d'une zone de l'écran : opaque partout, en verre au tableau de bord. */
+/** La surface des cartes d'une zone de l'écran : en verre dans l'application et le site (ADR-030). */
 export const SurfaceContext = createContext<Surface>("solid");
 
 /**

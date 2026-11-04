@@ -23,7 +23,7 @@ export function DataTableCards<Row>({
   return (
     <ul aria-label={caption} className="flex flex-col gap-3">
       {rows.map((row) => (
-        <li key={getRowId(row)} className="rounded-card border border-border bg-surface-1 p-4">
+        <li key={getRowId(row)} className="rounded-card surface-glass border p-4">
           {titleColumn !== undefined && (
             <div className="text-sm font-medium text-text">{titleColumn.render(row)}</div>
           )}

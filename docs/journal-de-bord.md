@@ -58,9 +58,12 @@
 - `simulation-settings.spec.ts` doit remettre le moteur en Réel différé même s'il échoue.
 - `market-data.spec.ts` compte des lignes sur la première page du journal d'audit, comme le faisait `simulation-settings.spec.ts`.
 
+- **CI de la PR #1 verte, 13 jobs sur 13**, preuve de restauration comprise ; direction B fusionnée dans `main` (`c32be36`). Les branches A et C restent locales, non poussées.
+- **Application de B à tout le site, première tranche** : fond de lumière commun, cartes en verre partout, lueur au survol, barres en verre, titres en Sora fine, globe 3D sur le tableau de bord et Découvrir, qui tourne vers la ville choisie.
+
 ### En cours
 
-- CI de la PR #1, puis fusion de la direction B dans `main`.
+- Application de B : reste des écrans, puis audit complet.
 
 ---
 

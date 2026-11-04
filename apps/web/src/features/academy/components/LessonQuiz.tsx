@@ -22,7 +22,7 @@ export function LessonQuiz({ slug }: { slug: string }) {
   return (
     <section
       aria-labelledby="quiz-de-la-lecon"
-      className="flex flex-col gap-4 rounded-card border border-border bg-surface-1 p-5"
+      className="flex flex-col gap-4 rounded-card surface-glass border p-5"
     >
       <h2 id="quiz-de-la-lecon" className="text-xl font-semibold text-text">
         Quiz de la leçon

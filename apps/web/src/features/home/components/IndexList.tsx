@@ -31,7 +31,7 @@ export function IndexList({
   return (
     <section
       aria-labelledby="major-indices-title"
-      className="flex min-w-0 flex-col rounded-card border border-border bg-surface-1 p-5 lg:self-start"
+      className="flex min-w-0 flex-col rounded-card surface-glass border p-5 lg:self-start"
     >
       <h3 id="major-indices-title" className="text-lg">
         {title}

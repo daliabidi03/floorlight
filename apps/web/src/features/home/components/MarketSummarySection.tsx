@@ -62,7 +62,7 @@ export function MarketSummarySection() {
         <>
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             {selected === null ? (
-              <div className="flex min-h-[420px] items-center justify-center rounded-card border border-border bg-surface-1 p-6 text-sm text-text-muted">
+              <div className="flex min-h-[420px] items-center justify-center rounded-card surface-glass border p-6 text-sm text-text-muted">
                 Aucun indice n'est encore mesuré sur cette période : les mesures sont relevées tous
                 les quarts d'heure.
               </div>

@@ -168,7 +168,7 @@ export function InstrumentList({
   // s'interrompait. Seules les ~16 lignes dessinées se mettent à jour, chacune mémoïsée.
   const { quotes } = useLiveQuotes(followed === "" ? [] : followed.split(","));
   return (
-    <div className="rounded-card border border-border bg-surface-1">
+    <div className="rounded-card surface-glass border">
       {/* Un tableau ne contient que des lignes : le compte affiché vient après lui */}
       <div
         role="table"

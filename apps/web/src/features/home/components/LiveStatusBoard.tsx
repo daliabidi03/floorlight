@@ -31,7 +31,7 @@ export function LiveStatusBoard() {
     <section
       ref={ref}
       aria-labelledby="live-board-title"
-      className="rounded-card border border-border bg-surface-1 font-numeric text-sm"
+      className="rounded-card surface-glass border font-numeric text-sm"
     >
       <h2
         id="live-board-title"

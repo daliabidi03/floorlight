@@ -27,7 +27,7 @@ export function FilterPanel({ activeCount, children }: FilterPanelProps) {
           className={isOpen ? "rotate-180 transition-transform" : "transition-transform"}
         />
       </Collapsible.Trigger>
-      <Collapsible.Content className="grid grid-cols-1 gap-3 rounded-card border border-border bg-surface-1 p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <Collapsible.Content className="grid grid-cols-1 gap-3 rounded-card surface-glass border p-4 sm:grid-cols-2 lg:grid-cols-4">
         {children}
       </Collapsible.Content>
     </Collapsible.Root>

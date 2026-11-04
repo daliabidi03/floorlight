@@ -68,6 +68,8 @@ const CAMERA_DISTANCE = 5.6;
 const NORTH_TILT_RADIANS = 0.3;
 /** Un tour en 7 minutes : la rotation se devine, elle ne se regarde pas. */
 const SPIN_RADIANS_PER_SECOND = 0.015;
+/** Part du chemin restant parcourue à chaque image : le globe ralentit en arrivant. */
+const FACING_EASE = 0.08;
 const ATMOSPHERE_RADIUS = 1.2;
 const ATMOSPHERE_STRENGTH = 0.55;
 const LAND_RADIUS = 1.002;
@@ -86,6 +88,11 @@ const SHARP_PIXEL_RATIO = 2;
 
 interface ColorUniform {
   value: Color;
+}
+
+/** L'angle à parcourir par le chemin le plus court : de Tokyo à New York, pas un tour complet. */
+export function shortestTurn(from: number, to: number): number {
+  return Math.atan2(Math.sin(to - from), Math.cos(to - from));
 }
 
 function colorOf(css: string): Color {
@@ -172,6 +179,8 @@ export class GlobeScene {
   private readonly land = new Group();
   private readonly pointSize: number;
   private facingRadians = 0;
+  private targetFacingRadians = 0;
+  private spinRadiansPerSecond = SPIN_RADIANS_PER_SECOND;
 
   constructor({ canvas, pixelRatio, pointSize }: GlobeOptions) {
     this.pointSize = pointSize * pixelRatio;
@@ -251,8 +260,17 @@ export class GlobeScene {
   }
 
   /** La longitude présentée à la caméra au repos. */
-  setFacing(longitude: number): void {
-    this.facingRadians = (longitude * Math.PI) / 180;
+  /** Tourne vers cette longitude : en douceur si `isGradual`, sinon d'un coup (image fixe). */
+  setFacing(longitude: number, isGradual = false): void {
+    this.targetFacingRadians = (longitude * Math.PI) / 180;
+    if (!isGradual) {
+      this.facingRadians = this.targetFacingRadians;
+    }
+  }
+
+  /** Une ville choisie reste face à l'écran : la rotation lente s'arrête. */
+  setSpinning(isSpinning: boolean): void {
+    this.spinRadiansPerSecond = isSpinning ? SPIN_RADIANS_PER_SECOND : 0;
   }
 
   setCities(cities: GlobeCity[], arcs: GlobeArc[]): void {
@@ -331,7 +349,8 @@ export class GlobeScene {
   /** Dessine une image ; `seconds` fait tourner la Terre et courir les lueurs. */
   render(seconds: number): void {
     this.time.value = seconds;
-    this.earth.rotation.y = -this.facingRadians + seconds * SPIN_RADIANS_PER_SECOND;
+    this.facingRadians += shortestTurn(this.facingRadians, this.targetFacingRadians) * FACING_EASE;
+    this.earth.rotation.y = -this.facingRadians + seconds * this.spinRadiansPerSecond;
     this.renderer.render(this.scene, this.camera);
   }
 

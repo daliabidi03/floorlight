@@ -95,6 +95,7 @@
   --glass-fill: color-mix(in srgb, var(--surface-1) 76%, transparent);
   --glass-border: color-mix(in srgb, var(--text) 18%, transparent);
   --glass-highlight: color-mix(in srgb, var(--text) 9%, transparent);
+  --glass-glow: color-mix(in srgb, var(--accent) 14%, transparent);
   --glass-shadow: color-mix(in srgb, #000000 50%, transparent);
   --backdrop-glow-1: color-mix(in srgb, var(--accent) 26%, transparent);
   --backdrop-glow-2: color-mix(in srgb, var(--info) 22%, transparent);
@@ -173,6 +174,7 @@
   --glass-fill: color-mix(in srgb, var(--surface-1) 70%, transparent);
   --glass-border: color-mix(in srgb, #ffffff 75%, transparent);
   --glass-highlight: color-mix(in srgb, #ffffff 90%, transparent);
+  --glass-glow: color-mix(in srgb, var(--accent) 10%, transparent);
   --glass-shadow: color-mix(in srgb, #3a2a10 16%, transparent);
   --backdrop-glow-1: color-mix(in srgb, var(--accent) 28%, transparent);
   --backdrop-glow-2: color-mix(in srgb, var(--info) 18%, transparent);

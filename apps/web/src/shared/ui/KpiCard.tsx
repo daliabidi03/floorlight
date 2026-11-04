@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { formatPercent } from "@/shared/i18n/format";
 import { classNames } from "@/shared/lib/class-names";
+import { useSurfaceClasses } from "@/shared/lib/surface";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 
 import { InfoBubble } from "./InfoBubble";
@@ -72,8 +73,9 @@ export function KpiCard({
   badge,
   valueTrend,
 }: KpiCardProps) {
+  const surface = useSurfaceClasses();
   return (
-    <div className="rounded-card border border-border bg-surface-1 p-5">
+    <div className={classNames("rounded-card p-5", surface)}>
       <div className="flex items-center justify-between gap-2">
         <p className="flex items-center gap-1 text-sm text-text-muted">
           {label}
@@ -83,7 +85,7 @@ export function KpiCard({
       </div>
       <p
         className={classNames(
-          "mt-2 flex items-center gap-1.5 font-numeric text-xl",
+          "mt-2 flex items-center gap-1.5 font-display text-[1.85rem] leading-tight font-light tracking-[-0.02em]",
           valueTrend === undefined && "text-text",
           valueTrend === "up" && "text-gain-text",
           valueTrend === "down" && "text-loss-text",

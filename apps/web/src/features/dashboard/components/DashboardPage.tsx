@@ -12,7 +12,6 @@ import { Button } from "@/shared/ui/Button";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
-import { GlassSurface } from "@/shared/ui/GlassSurface";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
@@ -75,165 +74,158 @@ export function DashboardPage() {
   const widths = rowWidths(shown);
 
   return (
-    <GlassSurface>
-      <div className="relative isolate flex flex-col gap-6">
-        {/* Fond en dégradé doux du tableau « verre » (refonte 2, ADR-022 D9), derrière les cartes */}
-        <div
-          aria-hidden="true"
-          className="dashboard-backdrop pointer-events-none absolute -inset-x-4 -top-4 bottom-0 -z-10 rounded-dialog md:-inset-x-6 md:-top-6"
-        />
-        <PageHeader
-          title={
-            canManagePortfolios
-              ? "Comment va mon portefeuille ?"
-              : "Que se passe-t-il sur les marchés ?"
-          }
-          description="Vos widgets, dans votre ordre : ajoutez, retirez ou déplacez-les avec « Personnaliser »."
-          actions={
-            <>
-              {owned.length > 1 && portfolio !== null && (
-                <SelectField
-                  label="Portefeuille affiché"
-                  value={portfolio.id}
-                  onChange={(event) => {
-                    setSearch({ portfolio: event.target.value });
-                  }}
-                  options={owned.map((found) => ({ value: found.id, label: found.name }))}
-                />
-              )}
-              {dashboard !== null && (
-                <Button
-                  variant="secondary"
-                  icon={<Settings2 size={16} aria-hidden="true" />}
-                  aria-pressed={isEditing}
-                  onClick={() => {
-                    setIsEditing(!isEditing);
-                  }}
-                >
-                  {isEditing ? "Terminer" : "Personnaliser"}
-                </Button>
-              )}
-            </>
-          }
-        />
-
-        {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
-        {portfolio !== null && (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title={
+          canManagePortfolios
+            ? "Comment va mon portefeuille ?"
+            : "Que se passe-t-il sur les marchés ?"
+        }
+        description="Vos widgets, dans votre ordre : ajoutez, retirez ou déplacez-les avec « Personnaliser »."
+        actions={
           <>
-            <LiveValuation portfolioId={portfolio.id} />
-            <DashboardHero portfolio={portfolio} />
-          </>
-        )}
-        {portfolio === null && portfolioStatus !== "pending" && (
-          <section aria-label="Séance" className={classNames("rounded-card p-6", GLASS_CARD)}>
-            <SessionSummary />
-          </section>
-        )}
-
-        {isEditing && dashboard !== null && (
-          <section
-            aria-label="Personnaliser le tableau de bord"
-            className={classNames("flex flex-wrap items-end gap-3 rounded-card p-4", GLASS_CARD)}
-          >
-            <p className="w-full text-sm text-text-muted">
-              Glissez un widget pour le déplacer, ou utilisez Monter et Descendre. Chaque changement
-              est enregistré.
-            </p>
-            <SelectField
-              label="Widget à ajouter"
-              value={chosen}
-              onChange={(event) => {
-                setToAdd(event.target.value as WidgetCode | "");
-              }}
-              options={[
-                {
-                  value: "",
-                  label:
-                    addable.length === 0 ? "Tous les widgets sont affichés" : "Choisir un widget",
-                },
-                ...addable.map((widget) => ({ value: widget.code, label: widget.label })),
-              ]}
-            />
-            <Button
-              disabled={chosen === "" || isSaving}
-              onClick={() => {
-                if (chosen !== "") {
-                  save(addWidget(shown, chosen));
-                  setToAdd("");
-                }
-              }}
-            >
-              Ajouter
-            </Button>
-            <Button
-              variant="ghost"
-              disabled={dashboard.isDefault || isSaving}
-              onClick={restoreDefault}
-            >
-              Revenir à la disposition par défaut
-            </Button>
-          </section>
-        )}
-
-        {isLoading && (
-          <div aria-busy="true" className="flex flex-col gap-4">
-            <Skeleton className="h-40 w-full" />
-            <Skeleton className="h-40 w-full" />
-          </div>
-        )}
-        {problem !== null && (
-          <ErrorState
-            message={problem.detail}
-            correlationId={problem.correlationId}
-            onRetry={retry}
-          />
-        )}
-        {dashboard !== null && dashboard.widgets.length === 0 && (
-          <EmptyState
-            title="Votre tableau de bord est vide"
-            description="Ajoutez les widgets qui vous intéressent avec « Personnaliser », ou revenez à la disposition par défaut."
-          />
-        )}
-        {dashboard !== null && dashboard.widgets.length > 0 && (
-          <ol
-            aria-label="Widgets du tableau de bord"
-            className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2"
-          >
-            {dashboard.widgets.map((widget, index) => (
-              <WidgetFrame
-                key={widget.code}
-                className={classNames(widths[index] === "full" && "lg:col-span-2")}
-                label={widget.label}
-                index={index}
-                count={dashboard.widgets.length}
-                isEditing={isEditing}
-                onMove={(from, to) => {
-                  save(moveWidget(shown, from, to));
+            {owned.length > 1 && portfolio !== null && (
+              <SelectField
+                label="Portefeuille affiché"
+                value={portfolio.id}
+                onChange={(event) => {
+                  setSearch({ portfolio: event.target.value });
                 }}
-                onRemove={() => {
-                  save(removeWidget(shown, widget.code));
-                }}
-                onDragStart={() => {
-                  draggedIndex.current = index;
-                }}
-                onDrop={() => {
-                  if (draggedIndex.current !== null) {
-                    save(moveWidget(shown, draggedIndex.current, index));
-                  }
-                  draggedIndex.current = null;
+                options={owned.map((found) => ({ value: found.id, label: found.name }))}
+              />
+            )}
+            {dashboard !== null && (
+              <Button
+                variant="secondary"
+                icon={<Settings2 size={16} aria-hidden="true" />}
+                aria-pressed={isEditing}
+                onClick={() => {
+                  setIsEditing(!isEditing);
                 }}
               >
-                <DashboardWidgetView
-                  code={widget.code}
-                  portfolio={portfolio}
-                  portfolioStatus={portfolioStatus}
-                  onRetryPortfolios={portfolioList.retry}
-                />
-              </WidgetFrame>
-            ))}
-          </ol>
-        )}
-      </div>
-    </GlassSurface>
+                {isEditing ? "Terminer" : "Personnaliser"}
+              </Button>
+            )}
+          </>
+        }
+      />
+
+      {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
+      {portfolio !== null && (
+        <>
+          <LiveValuation portfolioId={portfolio.id} />
+          <DashboardHero portfolio={portfolio} />
+        </>
+      )}
+      {portfolio === null && portfolioStatus !== "pending" && (
+        <section aria-label="Séance" className={classNames("rounded-card p-6", GLASS_CARD)}>
+          <SessionSummary />
+        </section>
+      )}
+
+      {isEditing && dashboard !== null && (
+        <section
+          aria-label="Personnaliser le tableau de bord"
+          className={classNames("flex flex-wrap items-end gap-3 rounded-card p-4", GLASS_CARD)}
+        >
+          <p className="w-full text-sm text-text-muted">
+            Glissez un widget pour le déplacer, ou utilisez Monter et Descendre. Chaque changement
+            est enregistré.
+          </p>
+          <SelectField
+            label="Widget à ajouter"
+            value={chosen}
+            onChange={(event) => {
+              setToAdd(event.target.value as WidgetCode | "");
+            }}
+            options={[
+              {
+                value: "",
+                label:
+                  addable.length === 0 ? "Tous les widgets sont affichés" : "Choisir un widget",
+              },
+              ...addable.map((widget) => ({ value: widget.code, label: widget.label })),
+            ]}
+          />
+          <Button
+            disabled={chosen === "" || isSaving}
+            onClick={() => {
+              if (chosen !== "") {
+                save(addWidget(shown, chosen));
+                setToAdd("");
+              }
+            }}
+          >
+            Ajouter
+          </Button>
+          <Button
+            variant="ghost"
+            disabled={dashboard.isDefault || isSaving}
+            onClick={restoreDefault}
+          >
+            Revenir à la disposition par défaut
+          </Button>
+        </section>
+      )}
+
+      {isLoading && (
+        <div aria-busy="true" className="flex flex-col gap-4">
+          <Skeleton className="h-40 w-full" />
+          <Skeleton className="h-40 w-full" />
+        </div>
+      )}
+      {problem !== null && (
+        <ErrorState
+          message={problem.detail}
+          correlationId={problem.correlationId}
+          onRetry={retry}
+        />
+      )}
+      {dashboard !== null && dashboard.widgets.length === 0 && (
+        <EmptyState
+          title="Votre tableau de bord est vide"
+          description="Ajoutez les widgets qui vous intéressent avec « Personnaliser », ou revenez à la disposition par défaut."
+        />
+      )}
+      {dashboard !== null && dashboard.widgets.length > 0 && (
+        <ol
+          aria-label="Widgets du tableau de bord"
+          className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2"
+        >
+          {dashboard.widgets.map((widget, index) => (
+            <WidgetFrame
+              key={widget.code}
+              className={classNames(widths[index] === "full" && "lg:col-span-2")}
+              label={widget.label}
+              index={index}
+              count={dashboard.widgets.length}
+              isEditing={isEditing}
+              onMove={(from, to) => {
+                save(moveWidget(shown, from, to));
+              }}
+              onRemove={() => {
+                save(removeWidget(shown, widget.code));
+              }}
+              onDragStart={() => {
+                draggedIndex.current = index;
+              }}
+              onDrop={() => {
+                if (draggedIndex.current !== null) {
+                  save(moveWidget(shown, draggedIndex.current, index));
+                }
+                draggedIndex.current = null;
+              }}
+            >
+              <DashboardWidgetView
+                code={widget.code}
+                portfolio={portfolio}
+                portfolioStatus={portfolioStatus}
+                onRetryPortfolios={portfolioList.retry}
+              />
+            </WidgetFrame>
+          ))}
+        </ol>
+      )}
+    </div>
   );
 }

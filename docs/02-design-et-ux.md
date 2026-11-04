@@ -24,6 +24,18 @@ Le nom **Floorlight** (« la lumière du *trading floor* ») porte ce concept : 
 
 Chaque couleur de rayon désigne une classe d'actifs, jamais un gain ou une perte. Ce que l'on veut éviter : la couleur sans signification, les cartes toutes identiques, les icônes génériques.
 
+### Le verre, partout (ADR-030)
+
+- **Un seul fond de lumière**, fixe, derrière toute l'application et le site public (`.light-room`).
+- **Toutes les cartes en verre** (`.surface-glass`, `useSurfaceClasses`) : flou de 16 px sur grand écran, sans flou et plus couvrant sous 1 024 px. Les éléments flottants (menus, barre de filtres collante) restent opaques.
+- **Lueur au survol** : elle suit la souris dans la carte survolée (`useGlassGlow`), un seul écouteur pour tout l'écran, aucune mise à jour de React ; absente au tactile et avec moins d'animations.
+- **Titres** : Sora fine (`font-light`, `font-extralight` pour l'accueil et les grands chiffres) ; `font-numeric` reste réservée aux prix et aux tableaux.
+- **Couleurs de classe d'actifs** : `--ray-equity`, `--ray-bond`, `--ray-commodity`, `--ray-forex`. Les séries de graphiques gardent la palette Okabe-Ito (ADR-019 D7) : lisible par les daltoniens, elle ne change pas.
+
+### La planète (EXT-11)
+
+Globe three.js partout où WebGL le permet : accueil, tableau de bord, Découvrir. Choisir une ville le fait tourner vers elle, par le chemin le plus court ; les boutons de villes restent l'accès au clavier. Sans WebGL, la carte 2D interactive. Sur écran tactile : sphère dessinée en CSS sur l'accueil, puis le globe en fondu au premier geste ou après 5 s ; carte 2D dans le tableau de bord.
+
 ---
 
 ## 3. Design tokens (`apps/web/src/styles/tokens.css`)

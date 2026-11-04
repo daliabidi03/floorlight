@@ -23,7 +23,7 @@ import { ModelComparisonTable } from "./ModelComparisonTable";
 
 function Figure({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
-    <div className="flex flex-col gap-1 rounded-card border border-border bg-surface-1 p-3">
+    <div className="flex flex-col gap-1 rounded-card surface-glass border p-3">
       <dt className="text-sm text-text-muted">{label}</dt>
       <dd className="font-numeric text-lg text-text">{children}</dd>
     </div>
@@ -115,7 +115,7 @@ export function TrendPredictionView({ prediction }: { prediction: TrendPredictio
           </p>
         }
       />
-      <details className="rounded-card border border-border bg-surface-1 p-4">
+      <details className="rounded-card surface-glass border p-4">
         {/* Le résumé est déjà un bouton : la bulle « C'est quoi ? » va dans le contenu */}
         <summary className="cursor-pointer font-medium text-text">
           Comparaison des modèles ({model.scores.length})

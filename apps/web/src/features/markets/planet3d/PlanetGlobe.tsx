@@ -47,7 +47,17 @@ function readColors(): GlobeColors {
  * La planète des marchés en vraie 3D (EXT-11) : décorative ici, son alternative en mots est à côté
  * d'elle. Elle ne tourne que visible à l'écran ; avec « moins d'animations », une image fixe.
  */
-export function PlanetGlobe({ className }: { className?: string }) {
+export function PlanetGlobe({
+  className,
+  focusLongitude,
+  label,
+}: {
+  className?: string;
+  /** Longitude à garder face à l'écran (ville choisie) ; sans elle, le globe tourne seul. */
+  focusLongitude?: number;
+  /** Ce que montre le globe, en mots ; sans ce texte, il est décoratif. */
+  label?: string;
+}) {
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const sceneRef = useRef<GlobeScene | null>(null);
@@ -106,11 +116,14 @@ export function PlanetGlobe({ className }: { className?: string }) {
     }
     const open = hubs.filter((hub) => hub.state === "OPEN");
     scene.setSun(sun.longitude, sun.latitude);
+    scene.setSpinning(focusLongitude === undefined);
     scene.setFacing(
-      facingLongitude(
-        open.map((hub) => hub.longitude),
-        sun.longitude,
-      ),
+      focusLongitude ??
+        facingLongitude(
+          open.map((hub) => hub.longitude),
+          sun.longitude,
+        ),
+      focusLongitude !== undefined && !isReducedMotion,
     );
     scene.setCities(
       hubs.map(({ longitude, latitude, state }) => ({
@@ -124,7 +137,7 @@ export function PlanetGlobe({ className }: { className?: string }) {
       })),
     );
     scene.render(0);
-  }, [hubs, sun.longitude, sun.latitude]);
+  }, [hubs, sun.longitude, sun.latitude, focusLongitude, isReducedMotion]);
 
   useEffect(() => {
     const scene = sceneRef.current;
@@ -151,7 +164,11 @@ export function PlanetGlobe({ className }: { className?: string }) {
   }, [isReducedMotion]);
 
   return (
-    <div ref={containerRef} aria-hidden="true" className={className}>
+    <div
+      ref={containerRef}
+      className={className}
+      {...(label === undefined ? { "aria-hidden": true } : { role: "img", "aria-label": label })}
+    >
       <canvas ref={canvasRef} className="block size-full" />
     </div>
   );

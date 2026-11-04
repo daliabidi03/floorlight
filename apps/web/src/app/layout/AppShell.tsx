@@ -6,7 +6,9 @@ import { TickerBand } from "@/features/markets/components/TickerBand";
 import { useRiskAlertNotices } from "@/features/portfolios/hooks/useRiskAlertNotices";
 import { usePreferencesSync } from "@/features/profile/hooks/usePreferencesSync";
 import { useOrderUpdates } from "@/features/trading/hooks/useOrderUpdates";
+import { useGlassGlow } from "@/shared/lib/useGlassGlow";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
+import { GlassSurface } from "@/shared/ui/GlassSurface";
 
 import { BottomNavigation } from "./BottomNavigation";
 import { DisclaimerBanner } from "./DisclaimerBanner";
@@ -27,6 +29,7 @@ export function AppShell() {
   usePreferencesSync();
   const { hasPermission, isAwaitingFirstAnswer } = useCurrentUser();
   const isPhone = useMediaQuery(PHONE_QUERY);
+  useGlassGlow();
   // Exécutions en direct (TRD-03), où que l'on soit dans l'application
   useOrderUpdates(hasPermission("order:place"));
   // Alertes de risque en direct (RSK-04) : le marché peut faire dépasser une limite à tout moment
@@ -39,7 +42,8 @@ export function AppShell() {
     return <SessionPending message="Ouverture de votre espace…" />;
   }
   return (
-    <div className="flex min-h-screen bg-bg text-text">
+    <div className="relative isolate flex min-h-screen bg-bg text-text">
+      <div aria-hidden="true" className="light-room fixed -z-10" />
       <a
         href="#main-content"
         className="sr-only z-50 rounded-field bg-accent px-4 py-2 text-accent-contrast focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -68,9 +72,11 @@ export function AppShell() {
           />
           {/* Une seule largeur pour tous les écrans : chaque titre commence au même endroit */}
           <div className="mx-auto w-full max-w-6xl">
-            <PageTransition>
-              <Outlet />
-            </PageTransition>
+            <GlassSurface>
+              <PageTransition>
+                <Outlet />
+              </PageTransition>
+            </GlassSurface>
           </div>
         </main>
       </div>

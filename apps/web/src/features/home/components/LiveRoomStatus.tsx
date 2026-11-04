@@ -21,7 +21,7 @@ export function LiveRoomStatus() {
     <div className="flex min-h-28 flex-col gap-1 text-sm text-text-muted">
       {/* « Places ouvertes : 1 sur 30 » se lit juste quel que soit le nombre, sans accord à faire */}
       <p>
-        Places ouvertes :{" "}
+        <span className="block">Places ouvertes :</span>{" "}
         <span className="inline-block h-11 w-[2ch] text-left align-middle font-display text-[2.75rem] leading-[2.75rem] font-extralight tracking-tight text-text">
           {isKnown ? formatPlainNumber(status.openCount) : "—"}
         </span>{" "}
@@ -31,7 +31,7 @@ export function LiveRoomStatus() {
         </span>{" "}
         <SourceLink href={methodHref("openPlaces")} sourceName={methodSourceName("openPlaces")} />
       </p>
-      <p className="min-h-10">
+      <p className="min-h-5">
         {status.next !== null && (
           <>
             {status.next.placeName} {NEXT_CHANGE_VERBS[status.next.becomes]} à{" "}

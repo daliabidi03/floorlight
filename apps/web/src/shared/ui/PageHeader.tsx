@@ -28,7 +28,9 @@ export function PageHeader({
   return (
     <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0 md:flex-1">
-        <Heading className="text-2xl">{title}</Heading>
+        <Heading className="text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.12] font-light tracking-[-0.03em]">
+          {title}
+        </Heading>
         {description !== undefined && (
           <p className="mt-2 max-w-3xl text-text-muted">{description}</p>
         )}

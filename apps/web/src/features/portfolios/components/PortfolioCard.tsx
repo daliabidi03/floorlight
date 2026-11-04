@@ -11,7 +11,7 @@ import { ProfitLine } from "./ProfitLine";
 export function PortfolioCard({ portfolio }: { portfolio: PortfolioResponse }) {
   const currency = portfolio.referenceCurrency;
   return (
-    <article className="flex h-full flex-col gap-3 rounded-card border border-border bg-surface-1 p-5">
+    <article className="flex h-full flex-col gap-3 rounded-card surface-glass border p-5">
       <header className="flex items-start justify-between gap-3">
         <h2 className="text-lg hyphens-auto">
           <Link

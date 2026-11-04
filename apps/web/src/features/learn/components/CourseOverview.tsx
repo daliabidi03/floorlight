@@ -12,7 +12,7 @@ export function CourseOverview({ course, rank }: { course: CourseResponse; rank:
   return (
     <article
       aria-labelledby={headingId}
-      className="flex flex-col gap-4 rounded-card border border-border bg-surface-1 p-6"
+      className="flex flex-col gap-4 rounded-card surface-glass border p-6"
     >
       <p className="font-numeric text-sm text-accent-text">Parcours {rank}</p>
       <h3 id={headingId} className="text-xl">

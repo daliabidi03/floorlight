@@ -22,7 +22,7 @@ export function SourcesPage() {
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-16 px-4 py-12 md:px-6 md:py-16">
       <header className="flex max-w-3xl flex-col gap-4">
-        <h1 className="font-display text-[clamp(2.25rem,5vw,3.5rem)] leading-tight font-bold tracking-tight text-balance">
+        <h1 className="font-display text-[clamp(2.25rem,5vw,3.5rem)] leading-tight font-light tracking-[-0.03em] text-balance">
           Sources et méthodologie
         </h1>
         <p className="text-lg text-text-muted">

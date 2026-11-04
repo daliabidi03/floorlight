@@ -8,7 +8,7 @@ import { BadgeIcon } from "./BadgeIcon";
 /** Un défi et son badge (ADR-026 D6) : ce qu'il faut faire, où j'en suis, et quand il a été réussi. */
 export function ChallengeCard({ challenge }: { challenge: ChallengeResponse }) {
   return (
-    <li className="flex flex-col gap-3 rounded-card border border-border bg-surface-1 p-5">
+    <li className="flex flex-col gap-3 rounded-card surface-glass border p-5">
       <div className="flex items-center gap-3">
         <BadgeIcon icon={challenge.badge.icon} isEarned={challenge.isCompleted} />
         <div className="min-w-0">

@@ -178,7 +178,7 @@ export function AboutPage() {
       <AboutSection id="valeurs" title="Nos valeurs">
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {VALUES.map((value) => (
-            <li key={value.title} className="rounded-card border border-border bg-surface-1 p-4">
+            <li key={value.title} className="rounded-card surface-glass border p-4">
               <p className="flex items-center gap-2 font-semibold">
                 <span className="text-accent-text">{value.icon}</span>
                 {value.title}

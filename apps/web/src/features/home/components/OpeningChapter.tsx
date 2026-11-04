@@ -17,7 +17,7 @@ export function OpeningChapter() {
         <p className="font-numeric text-xs tracking-widest text-accent-text uppercase">Découvrir</p>
         <h1
           id="ouverture-title"
-          className="mt-3 max-w-4xl font-display text-3xl leading-tight font-bold tracking-tight text-balance md:text-5xl"
+          className="mt-3 max-w-4xl font-display text-3xl leading-tight font-light tracking-[-0.03em] text-balance md:text-5xl"
         >
           Comment fonctionne une salle de marché
         </h1>

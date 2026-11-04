@@ -16,7 +16,7 @@ export function AuthPanel({ title, description, children, footer }: AuthPanelPro
         <h1 className="text-2xl">{title}</h1>
         {description !== undefined && <p className="mt-2 text-text-muted">{description}</p>}
       </header>
-      <div className="rounded-card border border-border bg-surface-1 p-6">{children}</div>
+      <div className="rounded-card surface-glass border p-6">{children}</div>
       {footer !== undefined && (
         <div className="flex flex-col gap-2 text-sm text-text-muted">{footer}</div>
       )}

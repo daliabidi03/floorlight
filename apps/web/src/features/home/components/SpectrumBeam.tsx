@@ -1,6 +1,6 @@
 const VIEW_WIDTH = 1000;
 const VIEW_HEIGHT = 600;
-const FOCUS = { x: 500, y: 372 };
+const FOCUS = { x: 500, y: 408 };
 const ENTRY = { x: -60, y: -40 };
 
 /** Les quatre rayons, de la sphère au bord droit : un par classe d'actifs négociable. */

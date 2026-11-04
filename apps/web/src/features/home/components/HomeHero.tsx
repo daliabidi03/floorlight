@@ -32,7 +32,6 @@ export function HomeHero() {
       aria-labelledby="hero-title"
       className="relative isolate overflow-hidden border-b border-border"
     >
-      <div aria-hidden="true" className="light-room -z-30" />
       <div className="relative mx-auto flex min-h-[calc(100svh-6rem)] max-w-[1500px] flex-col px-4 pt-10 pb-8 md:px-6 lg:pt-12 lg:pb-0">
         <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-4 text-center">
           <MaskReveal
@@ -66,7 +65,7 @@ export function HomeHero() {
 
         <div className="relative mt-6 grid flex-1 grid-cols-1 gap-4 lg:mt-0 lg:block lg:min-h-[420px]">
           <SpectrumBeam />
-          <div className="relative -z-10 mx-auto aspect-square w-[min(92vw,420px)] lg:absolute lg:top-[62%] lg:left-1/2 lg:w-[min(74vh,640px)] lg:-translate-x-1/2 lg:-translate-y-1/2">
+          <div className="relative -z-10 mx-auto aspect-square w-[min(92vw,420px)] lg:absolute lg:top-[68%] lg:left-1/2 lg:w-[min(74vh,640px)] lg:-translate-x-1/2 lg:-translate-y-1/2">
             <div aria-hidden="true" className="prism-ring" />
             <div aria-hidden="true" className="sphere-core" />
             <PlanetStage className="relative size-full" />
