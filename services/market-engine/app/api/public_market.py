@@ -16,6 +16,7 @@ from app.api.dependencies import (
     Macro,
     MarketClock,
     News,
+    PublicResponses,
 )
 from app.api.problems import VALIDATION_RESPONSES
 from app.api.public_cache import PRICES_MAX_AGE_SECONDS, REFERENCE_MAX_AGE_SECONDS, cached_publicly
@@ -52,6 +53,14 @@ router = APIRouter(prefix=f"{API_PREFIX}/public", tags=["Public"])
     dependencies=[cached_publicly(REFERENCE_MAX_AGE_SECONDS)],
 )
 def get_public_figures(
+    catalogue: Catalogue, clock: MarketClock, sources: DataSources, responses: PublicResponses
+) -> PublicFiguresResponse:
+    return responses.get_or_compute(
+        "figures", REFERENCE_MAX_AGE_SECONDS, lambda: _public_figures(catalogue, clock, sources)
+    )
+
+
+def _public_figures(
     catalogue: Catalogue, clock: MarketClock, sources: DataSources
 ) -> PublicFiguresResponse:
     instruments = catalogue.search_instruments(None, None)
@@ -95,6 +104,7 @@ def search_public_instruments(
 )
 def get_public_news(
     news: News,
+    responses: PublicResponses,
     asset_class: Annotated[AssetClass | None, Query(alias="assetClass")] = None,
     symbol: Annotated[
         str | None,
@@ -103,7 +113,11 @@ def get_public_news(
     limit: Annotated[int, Query(ge=1, le=MAX_PUBLIC_ARTICLES)] = 9,
 ) -> NewsResponse:
     query = NewsQuery(symbols=() if symbol is None else (symbol,), asset_class=asset_class)
-    return to_news_response(news.headlines(limit, query))
+    return responses.get_or_compute(
+        ("news", asset_class, symbol, limit),
+        PRICES_MAX_AGE_SECONDS,
+        lambda: to_news_response(news.headlines(limit, query)),
+    )
 
 
 @router.get(
@@ -114,8 +128,14 @@ def get_public_news(
     dependencies=[cached_publicly(REFERENCE_MAX_AGE_SECONDS)],
 )
 def get_world_inflation(
-    indicators: CountryIndicators, sources: DataSources
+    indicators: CountryIndicators, sources: DataSources, responses: PublicResponses
 ) -> WorldInflationResponse:
+    return responses.get_or_compute(
+        "world-inflation", REFERENCE_MAX_AGE_SECONDS, lambda: _world_inflation(indicators, sources)
+    )
+
+
+def _world_inflation(indicators: CountryIndicators, sources: DataSources) -> WorldInflationResponse:
     rows = indicators.inflation()
     found = sources.find_all([WORLD_BANK_SOURCE])
     source = found[0] if found else None
@@ -146,9 +166,14 @@ def get_world_inflation(
 )
 def get_public_economic_calendar(
     calendar: EconomicCalendar,
+    responses: PublicResponses,
     days: Annotated[int, Query(ge=1, le=MAX_PUBLIC_CALENDAR_DAYS)] = 7,
 ) -> EconomicCalendarResponse:
-    return to_economic_calendar_response(calendar.upcoming(days))
+    return responses.get_or_compute(
+        ("economic-calendar", days),
+        REFERENCE_MAX_AGE_SECONDS,
+        lambda: to_economic_calendar_response(calendar.upcoming(days)),
+    )
 
 
 @router.get(
@@ -158,5 +183,11 @@ def get_public_economic_calendar(
     response_model=MacroIndicatorsResponse,
     dependencies=[cached_publicly(REFERENCE_MAX_AGE_SECONDS)],
 )
-def get_public_macro_indicators(macro: Macro) -> MacroIndicatorsResponse:
-    return to_macro_indicators_response(macro.public_overview())
+def get_public_macro_indicators(
+    macro: Macro, responses: PublicResponses
+) -> MacroIndicatorsResponse:
+    return responses.get_or_compute(
+        "macro-indicators",
+        REFERENCE_MAX_AGE_SECONDS,
+        lambda: to_macro_indicators_response(macro.public_overview()),
+    )

@@ -11,7 +11,13 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Query
 
-from app.api.dependencies import Catalogue, DataSources, MarketOverview, StrategyShowcases
+from app.api.dependencies import (
+    Catalogue,
+    DataSources,
+    MarketOverview,
+    PublicResponses,
+    StrategyShowcases,
+)
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.api.public_cache import PRICES_MAX_AGE_SECONDS, REFERENCE_MAX_AGE_SECONDS, cached_publicly
 from app.core.config import API_PREFIX
@@ -106,9 +112,15 @@ def get_series(
     dependencies=[cached_publicly(PRICES_MAX_AGE_SECONDS)],
 )
 def get_public_summary(
-    overview: MarketOverview, period: PeriodQuery = OverviewPeriod.ONE_DAY
+    overview: MarketOverview,
+    responses: PublicResponses,
+    period: PeriodQuery = OverviewPeriod.ONE_DAY,
 ) -> MarketSummaryResponse:
-    return to_summary_response(overview.summary(period, is_public=True))
+    return responses.get_or_compute(
+        ("summary", period),
+        PRICES_MAX_AGE_SECONDS,
+        lambda: to_summary_response(overview.summary(period, is_public=True)),
+    )
 
 
 @public_router.get(
@@ -121,13 +133,18 @@ def get_public_summary(
 )
 def list_public_movers(
     overview: MarketOverview,
+    responses: PublicResponses,
     period: PeriodQuery = OverviewPeriod.ONE_DAY,
     asset_class: AssetClassQuery = None,
     market_code: MarketCodeQuery = None,
     limit: LimitQuery = DEFAULT_MOVERS,
 ) -> MoversResponse:
-    return to_movers_response(
-        overview.movers(period, asset_class, market_code, limit, is_public=True)
+    return responses.get_or_compute(
+        ("movers", period, asset_class, market_code, limit),
+        PRICES_MAX_AGE_SECONDS,
+        lambda: to_movers_response(
+            overview.movers(period, asset_class, market_code, limit, is_public=True)
+        ),
     )
 
 
@@ -140,9 +157,16 @@ def list_public_movers(
     dependencies=[cached_publicly(PRICES_MAX_AGE_SECONDS)],
 )
 def get_public_series(
-    overview: MarketOverview, symbol: SymbolPath, period: PeriodQuery = OverviewPeriod.ONE_DAY
+    overview: MarketOverview,
+    responses: PublicResponses,
+    symbol: SymbolPath,
+    period: PeriodQuery = OverviewPeriod.ONE_DAY,
 ) -> OverviewItemResponse:
-    return to_item_response(overview.series(symbol, period, is_public=True))
+    return responses.get_or_compute(
+        ("series", symbol, period),
+        PRICES_MAX_AGE_SECONDS,
+        lambda: to_item_response(overview.series(symbol, period, is_public=True)),
+    )
 
 
 @router.get(
@@ -167,9 +191,17 @@ def get_strategy_showcase(
     dependencies=[cached_publicly(REFERENCE_MAX_AGE_SECONDS)],
 )
 def get_public_strategy_showcase(
-    showcases: StrategyShowcases, catalogue: Catalogue, sources: DataSources
+    showcases: StrategyShowcases,
+    catalogue: Catalogue,
+    sources: DataSources,
+    responses: PublicResponses,
 ) -> StrategyShowcaseResponse:
-    return _showcase(Audience.PUBLIC, showcases, catalogue, sources)
+    # « Pas encore calculée » est une erreur : jamais gardée, redemandée à chaque visite
+    return responses.get_or_compute(
+        "strategies",
+        REFERENCE_MAX_AGE_SECONDS,
+        lambda: _showcase(Audience.PUBLIC, showcases, catalogue, sources),
+    )
 
 
 def _showcase(

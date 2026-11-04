@@ -7,8 +7,11 @@ from decimal import Decimal
 import httpx2
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine, text
 
+from app.api.public_cache import REFERENCE_MAX_AGE_SECONDS
 from app.services.platform_pulse import PlatformPulseReader
+from app.services.public_response_cache import PublicResponseCache
 
 PRICE_PATH = "/api/v1/market/public/demo/price-path"
 EXECUTION = "/api/v1/market/public/demo/execution"
@@ -132,3 +135,42 @@ def test_every_source_says_what_it_provides_how_often_and_its_licence(api: TestC
     assert "Domaine public" in sources["US_TREASURY"]["licence"]
     assert "18:00" in sources["US_TREASURY"]["cadence"]
     assert sources["BBC_RSS"]["kind"] == "RSS"
+
+
+class SteppedClock:
+    """L'horloge du cache des lectures publiques, avancée à la main."""
+
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def test_a_public_read_is_shared_by_every_visitor_for_its_duration(
+    api: TestClient, integration_app: FastAPI, database_engine: Engine
+) -> None:
+    # ADR-029 D2 : la même réponse pour tous pendant sa durée, sans relire la base
+    clock = SteppedClock()
+    integration_app.state.public_responses = PublicResponseCache(clock)
+    first = api.get(SOURCES).json()
+    renamed = "U.S. Department of the Treasury (renommée par le test)"
+    with database_engine.begin() as connection:
+        original = connection.execute(
+            text("SELECT name FROM data_sources WHERE code = 'US_TREASURY'")
+        ).scalar_one()
+        connection.execute(
+            text("UPDATE data_sources SET name = :name WHERE code = 'US_TREASURY'"),
+            {"name": renamed},
+        )
+    try:
+        assert api.get(SOURCES).json() == first
+        clock.now += REFERENCE_MAX_AGE_SECONDS
+        names = {source["code"]: source["name"] for source in api.get(SOURCES).json()}
+        assert names["US_TREASURY"] == renamed
+    finally:
+        with database_engine.begin() as connection:
+            connection.execute(
+                text("UPDATE data_sources SET name = :name WHERE code = 'US_TREASURY'"),
+                {"name": original},
+            )

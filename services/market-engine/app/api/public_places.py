@@ -9,7 +9,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends
 from sqlalchemy import Engine
 
-from app.api.dependencies import Catalogue, MarketClock, get_database_engine
+from app.api.dependencies import Catalogue, MarketClock, PublicResponses, get_database_engine
 from app.api.public_cache import PRICES_MAX_AGE_SECONDS, cached_publicly
 from app.core.config import API_PREFIX
 from app.schemas.candles import to_source_response
@@ -32,6 +32,15 @@ def list_public_places(
     catalogue: Catalogue,
     clock: MarketClock,
     engine: Annotated[Engine, Depends(get_database_engine)],
+    responses: PublicResponses,
+) -> PublicPlacesResponse:
+    return responses.get_or_compute(
+        "places", PRICES_MAX_AGE_SECONDS, lambda: _public_places(catalogue, clock, engine)
+    )
+
+
+def _public_places(
+    catalogue: Catalogue, clock: MarketClock, engine: Engine
 ) -> PublicPlacesResponse:
     [source] = DataSourceRepository(engine).find_all([LOCATION_SOURCE])
     names = {

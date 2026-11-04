@@ -14,7 +14,7 @@ from app.api.catalogue import (
     MAX_PAGE_NUMBER,
     SymbolPath,
 )
-from app.api.dependencies import Clock, MarketClock, MarketStatus, PublicCatalogue
+from app.api.dependencies import Clock, MarketClock, MarketStatus, PublicCatalogue, PublicResponses
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.api.public_cache import PRICES_MAX_AGE_SECONDS, cached_publicly
 from app.core.config import API_PREFIX
@@ -52,6 +52,7 @@ RESERVED_RESPONSES: dict[int | str, dict[str, Any]] = {
 )
 def page_public_instruments(
     catalogue: PublicCatalogue,
+    responses: PublicResponses,
     market_status: MarketStatus,
     market_clock: MarketClock,
     clock: Clock,
@@ -74,8 +75,16 @@ def page_public_instruments(
     catalogue_filter = CatalogueFilter(
         asset_class, market_code, sector, currency, query, is_tradable_now
     )
-    is_enforced = market_status.current(clock()).is_session_schedule_enforced
-    return to_public_page(catalogue.page(catalogue_filter, market_clock(), is_enforced, page, size))
+
+    def build() -> PublicInstrumentPageResponse:
+        is_enforced = market_status.current(clock()).is_session_schedule_enforced
+        return to_public_page(
+            catalogue.page(catalogue_filter, market_clock(), is_enforced, page, size)
+        )
+
+    return responses.get_or_compute(
+        ("instruments-page", catalogue_filter, page, size), PRICES_MAX_AGE_SECONDS, build
+    )
 
 
 @router.get(
@@ -87,9 +96,16 @@ def page_public_instruments(
     dependencies=[cached_publicly(PRICES_MAX_AGE_SECONDS)],
 )
 def get_public_instrument(
-    symbol: SymbolPath, catalogue: PublicCatalogue, market_clock: MarketClock
+    symbol: SymbolPath,
+    catalogue: PublicCatalogue,
+    market_clock: MarketClock,
+    responses: PublicResponses,
 ) -> PublicInstrumentDetail:
-    return to_public_instrument(catalogue.instrument(symbol, market_clock()))
+    return responses.get_or_compute(
+        ("instrument", symbol),
+        PRICES_MAX_AGE_SECONDS,
+        lambda: to_public_instrument(catalogue.instrument(symbol, market_clock())),
+    )
 
 
 @router.get(
@@ -104,9 +120,14 @@ def get_public_candles(
     symbol: SymbolPath,
     catalogue: PublicCatalogue,
     market_clock: MarketClock,
+    responses: PublicResponses,
     timeframe: Annotated[Timeframe, Query(description="Unité de temps")] = Timeframe.D1,
     limit: Annotated[int, Query(ge=1, le=MAX_CANDLES, description="Nombre de bougies")] = (
         DEFAULT_CANDLES
     ),
 ) -> CandlesResponse:
-    return to_candles_response(catalogue.chart(symbol, timeframe, limit, market_clock()))
+    return responses.get_or_compute(
+        ("candles", symbol, timeframe, limit),
+        PRICES_MAX_AGE_SECONDS,
+        lambda: to_candles_response(catalogue.chart(symbol, timeframe, limit, market_clock())),
+    )

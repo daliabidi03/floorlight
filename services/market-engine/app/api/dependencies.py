@@ -48,6 +48,7 @@ from app.services.period_statistics_repository import PeriodStatisticsRepository
 from app.services.platform_pulse import PlatformPulseReader
 from app.services.public_catalogue_service import PublicCatalogueService
 from app.services.public_demo_service import PublicDemoService
+from app.services.public_response_cache import PublicResponseCache
 from app.services.real_history_service import RealHistoryService
 from app.services.reference_repository import ReferenceRepository
 from app.services.risk_history import RiskHistoryLoader
@@ -85,6 +86,11 @@ def get_clock(request: Request) -> Callable[[], datetime]:
     """Horloge du service (UTC) ; remplacée par une horloge fixe dans les tests."""
     clock: Callable[[], datetime] = request.app.state.clock
     return clock
+
+
+def get_public_responses(request: Request) -> PublicResponseCache:
+    cache: PublicResponseCache = request.app.state.public_responses
+    return cache
 
 
 def get_catalogue_service(
@@ -413,3 +419,4 @@ HedgeLab = Annotated[HedgeLabService, Depends(get_hedge_lab_service)]
 MarketOverview = Annotated[MarketOverviewService, Depends(get_market_overview_service)]
 StrategyShowcases = Annotated[StrategyShowcaseRepository, Depends(get_strategy_showcases)]
 CountryIndicators = Annotated[CountryIndicatorRepository, Depends(get_country_indicators)]
+PublicResponses = Annotated[PublicResponseCache, Depends(get_public_responses)]

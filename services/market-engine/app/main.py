@@ -16,6 +16,7 @@ from app.core.redis_client import create_redis
 from app.core.security import build_access_token_verifier
 from app.services.catalogue_cache import CatalogueCache
 from app.services.platform_pulse import PlatformPulseReader
+from app.services.public_response_cache import PublicResponseCache
 from floorlight_auth import install_authentication
 from floorlight_observability import instrument_app
 
@@ -53,6 +54,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.clock = _utc_now
     # Catalogue actif, partagé par les requêtes de ce processus (ADR-016 D11)
     app.state.catalogue_cache = CatalogueCache()
+    # Lectures publiques partagées par tous les visiteurs quelques secondes (ADR-029 D2)
+    app.state.public_responses = PublicResponseCache()
     install_authentication(app, build_access_token_verifier(settings))
     register_service_problem_handlers(app)
     app.include_router(public_router)

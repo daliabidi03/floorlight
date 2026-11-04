@@ -5,7 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query
 
-from app.api.dependencies import DataSources, PlatformPulse, PublicDemo
+from app.api.dependencies import DataSources, PlatformPulse, PublicDemo, PublicResponses
 from app.api.public_cache import PRICES_MAX_AGE_SECONDS, REFERENCE_MAX_AGE_SECONDS, cached_publicly
 from app.core.config import API_PREFIX
 from app.schemas.public_demo import (
@@ -70,5 +70,11 @@ def get_platform_pulse(pulse: PlatformPulse) -> PlatformPulseResponse:
     response_model=list[PublicSourceResponse],
     dependencies=[cached_publicly(REFERENCE_MAX_AGE_SECONDS)],
 )
-def list_public_sources(sources: DataSources) -> list[PublicSourceResponse]:
-    return [to_public_source_response(source) for source in sources.find_every()]
+def list_public_sources(
+    sources: DataSources, responses: PublicResponses
+) -> list[PublicSourceResponse]:
+    return responses.get_or_compute(
+        "sources",
+        REFERENCE_MAX_AGE_SECONDS,
+        lambda: [to_public_source_response(source) for source in sources.find_every()],
+    )
