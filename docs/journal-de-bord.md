@@ -22,9 +22,28 @@
   - **Conflit de version à l'expiration d'un ordre** : `expire()` lisait l'ordre, attendait le verrou du portefeuille, puis écrivait sans relire, contrairement à `execute()`, `cancel()` et `modify()`. Une annulation ou un autre tour d'expiration pendant l'attente faisait échouer le tour, et a arrêté le rejeu à la journée 81 sur 132. Le test `anOrderChangedWhileItsExpiryWaitsForTheLockIsLeftAlone` reproduit le conflit.
 - **Premier usage réel de `task db:restore`** : le rejeu interrompu laissait 200 clients partiels ; retour à la sauvegarde `before-purge` en 1 min 22 sur 4,7 millions de bougies, mêmes comptes et même chaîne d'audit.
 
+- **Reconstruction terminée, comparée à l'état d'avant l'incident** (chiffres d'avant : ce journal et le rapport) :
+
+  | Mesure | Avant | Après |
+  |---|---|---|
+  | Instruments · négociables | 1 082 · 1 056 | 1 082 · 1 056 |
+  | Places · sources · sources officielles | 30 · 41 · 20 | 30 · 41 · 20 |
+  | Bougies d'historique | 1 585 308 (30/10, 62 instruments réels) | 4 710 604 |
+  | Clients de démonstration · portefeuilles | 200 · 317 | 200 · 317 |
+  | Ordres acceptés · refusés · annulés du rejeu | 5 126 · 29 · 194 (62 instruments) | 5 186 · 0 · 149 (968 instruments) |
+  | Parcours · leçons | 3 · 22 | 3 · 22 |
+  | Scénarios · défis | 5 · 9 | 5 · 9 |
+  | Concours | non chiffré, créés à la main | 1, de démonstration, créé par le compte formateur |
+  | Modèles IA | KO (au moins) | KO, AAPL, TTE, version 1 active |
+  | Corrélations estimées | oui (21 instruments, 27/10) | 968 facteurs sur 371 jours communs |
+  | Chaîne d'audit | intacte, 23 236 lignes (30/10) | intacte, voir ci-dessous |
+
+  Le rejeu ne peut pas redonner des chiffres identiques : il porte désormais sur 968 instruments au lieu de 62, et sur la période du 04/05 au 03/11. Le journal d'audit repart de zéro : l'ancienne chaîne est perdue. Les actualités et les comptes créés à la main avant l'incident ne reviennent pas. `SEC_CONTACT_EMAIL` reste vide comme avant : 15 sociétés gardent leur instantané de comptes annuels.
+- **Écrans** : nouveau parcours `screen-states.spec.ts`, sur la vraie plateforme : public, client avec données, nouveau client, administrateur, données indisponibles ; 5 parcours verts, console muette.
+
 ### En cours
 
-- Reconstruction des données : clients de démonstration, modèles, concours.
+- Mesure de la direction B sur le vrai Nginx.
 
 ---
 
