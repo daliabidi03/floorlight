@@ -1,10 +1,11 @@
 import type { ServiceHealthView } from "@/features/admin/hooks/useServicesHealth";
 import { newsTakeaway } from "@/features/markets/utils/news";
-import { formatAmount, type ReferenceCurrency } from "@/shared/i18n/currencies";
+import { formatAmount, MINOR_UNITS, type ReferenceCurrency } from "@/shared/i18n/currencies";
 import { formatDateTime, formatPlainNumber, formatRate } from "@/shared/i18n/format";
 import type {
   ExecutionHistoryItemResponse,
   PeriodPerformanceResponse,
+  ValuePointResponse,
   PortfolioPerformanceResponse,
   PortfolioResponse,
   PortfolioRiskLightResponse,
@@ -20,6 +21,35 @@ export function dayChangeOf(
   performance: PortfolioPerformanceResponse | null,
 ): PeriodPerformanceResponse | null {
   return performance?.returns.find((period) => period.period === "ONE_DAY") ?? null;
+}
+
+/**
+ * La variation affichée sous la valeur en direct (critique de design, passe 3) : le serveur la
+ * calcule sur la valeur de fin de sa courbe, l'en-tête montre la valeur reçue à chaque cours. Les
+ * deux dataient de moments différents (« 99 984,66 USD, -14,34 USD » pour un départ à 100 000,00).
+ * La valeur de départ (fin de la courbe − variation) est gardée ; la variation part de la valeur en
+ * direct. Calcul en unités mineures (centimes) : aucun arrondi binaire sur un montant.
+ */
+export function liveChangeOf(
+  change: PeriodPerformanceResponse,
+  points: ValuePointResponse[],
+  liveValue: string,
+  currency: ReferenceCurrency,
+): PeriodPerformanceResponse {
+  const last = points.at(-1);
+  if (last === undefined) {
+    return change;
+  }
+  const digits = MINOR_UNITS[currency];
+  const scale = 10 ** digits;
+  const startUnits =
+    Math.round(Number(last.value) * scale) - Math.round(Number(change.valueChange) * scale);
+  const changeUnits = Math.round(Number(liveValue) * scale) - startUnits;
+  return {
+    ...change,
+    valueChange: (changeUnits / scale).toFixed(digits),
+    portfolioReturn: startUnits === 0 ? 0 : changeUnits / startUnits,
+  };
 }
 
 /** Un montant avec son signe écrit : « +290,00 USD », « -12,40 USD ». */
@@ -121,7 +151,8 @@ export function spokenChange(ratio: number): string {
 }
 
 function counted(count: number, singular: string, plural: string): string {
-  return `${String(count)} ${count > 1 ? plural : singular}`;
+  // Séparateur des milliers fr-FR : « 1 056 », jamais « 1056 » (CLAUDE.md §3)
+  return `${formatPlainNumber(count)} ${count > 1 ? plural : singular}`;
 }
 
 /**
@@ -130,8 +161,8 @@ function counted(count: number, singular: string, plural: string): string {
  */
 export function sessionLines(summary: SessionSummaryResponse): string[] {
   const lines = [
-    `${counted(summary.openPlaces, "bourse ouverte", "bourses ouvertes")} sur ${String(summary.totalPlaces)}`,
-    `${counted(summary.tradableNow, "instrument négociable", "instruments négociables")} maintenant sur ${String(summary.tradableTotal)}`,
+    `${counted(summary.openPlaces, "bourse ouverte", "bourses ouvertes")} sur ${formatPlainNumber(summary.totalPlaces)}`,
+    `${counted(summary.tradableNow, "instrument négociable", "instruments négociables")} maintenant sur ${formatPlainNumber(summary.tradableTotal)}`,
   ];
   return summary.isScheduleEnforced
     ? lines

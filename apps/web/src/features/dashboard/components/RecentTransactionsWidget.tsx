@@ -1,7 +1,7 @@
 import { Link } from "react-router";
 
 import { ORDER_TYPE_LABELS, SIDE_LABELS } from "@/features/trading/utils/labels";
-import { formatDateTime, formatPlainNumber } from "@/shared/i18n/format";
+import { formatDateTime, formatNumber, formatPlainNumber } from "@/shared/i18n/format";
 import { useListExecutions } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
@@ -12,6 +12,9 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { transactionsTakeaway } from "../utils/dashboard-text";
+
+/** Décimales d'un montant d'argent (CLAUDE.md §3). */
+const MONEY_DIGITS = 2;
 
 const RECENT_COUNT = 5;
 
@@ -51,6 +54,7 @@ export function RecentTransactionsWidget({
       {items !== null && items.length === 0 && (
         <EmptyState
           title="Aucune transaction"
+          isCompact
           description="Vos ordres exécutés apparaîtront ici."
           action={
             <Link to="/trade" className="font-medium text-accent-text underline">
@@ -73,7 +77,8 @@ export function RecentTransactionsWidget({
                 </span>
               </span>
               <span className="font-numeric whitespace-nowrap">
-                {formatPlainNumber(item.notional)} {item.currency}
+                {/* Un montant : deux décimales toujours (« 1 823,50 », jamais « 1 823,5 ») */}
+                {formatNumber(item.notional, MONEY_DIGITS)} {item.currency}
               </span>
             </li>
           ))}

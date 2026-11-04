@@ -19,6 +19,8 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
+import { trendOf } from "@/shared/lib/trend";
+import { TrendIcon } from "@/shared/ui/TrendIcon";
 
 import { positionsTakeaway, signedAmount } from "../utils/dashboard-text";
 
@@ -83,7 +85,10 @@ function columns(
               Number(row.unrealizedPnl) < 0 && "text-loss-text",
             )}
           >
-            {signedAmount(row.unrealizedPnl, currency)}
+            <span className="inline-flex items-center gap-1">
+              <TrendIcon trend={trendOf(Number(row.unrealizedPnl))} size={12} />
+              {signedAmount(row.unrealizedPnl, currency)}
+            </span>
             {row.unrealizedPnlRatio !== null && (
               <span className="text-xs">{formatPercent(row.unrealizedPnlRatio, 2)}</span>
             )}
@@ -142,6 +147,7 @@ export function LivePositionsWidget({
             emptyState={
               <EmptyState
                 title="Aucune position ouverte"
+                isCompact
                 description="Achetez un instrument depuis l'écran Trader : il apparaîtra ici, au dernier cours."
                 action={
                   <Link

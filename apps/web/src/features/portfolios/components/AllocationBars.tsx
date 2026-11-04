@@ -23,7 +23,8 @@ export function AllocationBars({ title, slices, currency, labelOf, isCash }: All
       <ul aria-label={title} className="flex flex-col gap-3">
         {slices.map((slice) => (
           <li key={slice.key} className="flex flex-col gap-1">
-            <span className="flex flex-wrap items-baseline justify-between gap-x-3 text-sm">
+            {/* Libellé puis montant, toujours l'un sous l'autre : une seule disposition par ligne */}
+            <span className="flex flex-col text-sm">
               <span className="text-text">{labelOf(slice.key)}</span>
               <span className="font-numeric text-text-muted">
                 {formatAmount(slice.value, currency)} · {formatRate(slice.share, 1)}
@@ -33,7 +34,8 @@ export function AllocationBars({ title, slices, currency, labelOf, isCash }: All
               <span
                 className={classNames(
                   "block h-2 rounded-full",
-                  isCash(slice.key) ? "bg-text-muted" : "bg-accent",
+                  // Première couleur de série : l'ambre reste réservé aux actions (docs/02 §11)
+                  isCash(slice.key) ? "bg-text-muted" : "bg-[var(--chart-1)]",
                 )}
                 style={{ width: `${String(Math.min(100, Number(slice.share) * 100))}%` }}
               />

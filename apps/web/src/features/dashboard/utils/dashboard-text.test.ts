@@ -7,6 +7,7 @@ import { fakeExecution } from "@/test/fake-transactions";
 import {
   dayChangeOf,
   heldSymbolsOf,
+  liveChangeOf,
   positionsTakeaway,
   riskLightTakeaway,
   servicesTakeaway,
@@ -45,12 +46,34 @@ describe("textes du tableau de bord vitrine", () => {
       "61 instruments négociables maintenant sur 61",
       "horaires de séance ignorés : démonstration",
     ]);
+    // Au-delà de mille, le séparateur fr-FR (constaté : « 1056 instruments » dans l'en-tête)
+    expect(
+      sessionLines({ ...summary, tradableNow: 1056, tradableTotal: 1056 }).map(normalized),
+    ).toContain("1 056 instruments négociables maintenant sur 1 056");
   });
 
   it("prend la variation du jour dans la période « 1 jour » du serveur", () => {
     expect(dayChangeOf(fakePerformance())?.valueChange).toBe("290.00");
     expect(dayChangeOf(fakePerformance({ returns: [] }))).toBeNull();
     expect(dayChangeOf(null)).toBeNull();
+  });
+
+  it("la variation suit la valeur en direct : l'en-tête ne se contredit jamais", () => {
+    // Courbe : 10 000,00 puis 10 290,00 (+290,00 sur le jour) ; la valeur en direct a bougé depuis
+    const performance = fakePerformance();
+    const period = dayChangeOf(performance);
+    if (period === null) {
+      throw new Error("période d'un jour attendue");
+    }
+
+    const live = liveChangeOf(period, performance.points, "10305.50", "USD");
+
+    // Départ : 10 290,00 − 290,00 = 10 000,00 ; variation : 10 305,50 − 10 000,00 = +305,50
+    expect(live.valueChange).toBe("305.50");
+    expect(live.portfolioReturn).toBeCloseTo(0.03055, 10);
+    expect(live.startDay).toBe(period.startDay);
+    // Sans courbe, la variation du serveur est gardée telle quelle
+    expect(liveChangeOf(period, [], "10305.50", "USD")).toEqual(period);
   });
 
   it("écrit un montant avec son signe, et la variation pour les lecteurs d'écran", () => {

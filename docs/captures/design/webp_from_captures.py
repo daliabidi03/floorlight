@@ -15,6 +15,9 @@ from PIL import Image
 
 # Qualité WebP : le texte reste net à la lecture, une page entière pèse quelques centaines de Ko
 WEBP_QUALITY = 60
+# Nos propres captures : la plus grande (écran connecté d'avant la correction du bandeau, 30 423 sur
+# 12 107 px) dépasse la limite de Pillow contre les images piégées ; elle est relevée pour elles
+Image.MAX_IMAGE_PIXELS = 400_000_000
 # Les variantes gardées : (thème, largeur)
 KEPT_VARIANTS = (("sombre", 1440), ("clair", 1440), ("sombre", 390))
 
@@ -29,7 +32,11 @@ def convert(raw_folder: Path, webp_folder: Path, screens: list[str]) -> list[Pat
             if not source.exists():
                 raise SystemExit(f"Capture absente : {source}")
             target = webp_folder / f"{screen}-{theme}-{width}.webp"
-            Image.open(source).convert("RGB").save(target, "WEBP", quality=WEBP_QUALITY, method=6)
+            image = Image.open(source).convert("RGB")
+            # Rognée à la largeur de l'écran : avant la correction du bandeau des cotations, une
+            # capture d'écran connecté mesurait 30 591 px de large (passe 3, journal de bord)
+            visible = image.crop((0, 0, min(image.width, width), image.height))
+            visible.save(target, "WEBP", quality=WEBP_QUALITY, method=6)
             written.append(target)
     return written
 

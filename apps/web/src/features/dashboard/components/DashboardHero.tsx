@@ -13,9 +13,8 @@ import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { AnimatedNumber } from "@/shared/ui/motion/AnimatedNumber";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
-import { dayChangeOf } from "../utils/dashboard-text";
+import { dayChangeOf, liveChangeOf } from "../utils/dashboard-text";
 import { DayChangeLine } from "./DayChangeLine";
-import { SessionSummary } from "./SessionSummary";
 import { ValueSparkline } from "./ValueSparkline";
 
 /** La valeur bouge à chaque cours ; la variation du jour est recalculée chaque minute. */
@@ -26,8 +25,9 @@ const VALUE_BLOCK = "flex min-h-28 min-w-0 flex-col justify-center gap-2";
 
 /**
  * En-tête du tableau de bord (UI-02, ADR-013 D6) : la valeur totale du portefeuille, qui défile
- * jusqu'au dernier chiffre de l'API à chaque cours ; sa variation du jour ; sa mini-courbe ; la
- * séance et le mode des données. Une grille de terminal discrète en fond (docs/02 §8).
+ * jusqu'au dernier chiffre de l'API à chaque cours ; sa variation du jour, calculée sur cette même
+ * valeur ; sa mini-courbe. La séance et le mode des données sont dans la barre du haut, qui les
+ * montre sur chaque écran (passe de design 3). Une grille de terminal discrète en fond (docs/02 §8).
  */
 export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
   const live = usePortfolio(portfolio.id);
@@ -36,7 +36,12 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
   });
   const shown = live.portfolio ?? portfolio;
   const currency = shown.referenceCurrency;
-  const dayChange = dayChangeOf(performance);
+  const serverChange = dayChangeOf(performance);
+  // La variation part de la valeur affichée, celle du direct : l'en-tête ne se contredit pas
+  const dayChange =
+    serverChange === null || performance === null
+      ? null
+      : liveChangeOf(serverChange, performance.points, shown.totalValue, currency);
   const problem = live.error === null ? null : toProblem(live.error);
   const surface = useSurfaceClasses();
 
@@ -46,7 +51,7 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
       className={classNames("relative overflow-hidden rounded-card p-6", surface)}
     >
       <div aria-hidden="true" className="terminal-grid pointer-events-none absolute inset-0" />
-      <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
+      <div className="relative grid gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:items-center">
         <div className={VALUE_BLOCK}>
           <p className="flex items-center gap-1 text-sm text-text-muted">
             Valeur totale · {shown.name}
@@ -99,7 +104,6 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
             {performance !== null && <RiskDataBadges risk={performance} />}
           </div>
         </div>
-        <SessionSummary />
       </div>
     </section>
   );

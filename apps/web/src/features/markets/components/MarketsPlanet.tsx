@@ -158,9 +158,10 @@ const PlanetView = memo(function PlanetView({
           </Suspense>
         </div>
         {/* Sur grand écran, le détail prend la hauteur de la carte et défile : survoler une ville
-            ne déplace rien sur la page */}
+            ne déplace rien sur la page. Sous la carte (tablette, téléphone), il est borné de même
+            et défile, avec un fondu qui dit que la liste continue (passe de design 3) */}
         <div className="relative min-w-0">
-          <div className="lg:absolute lg:inset-0 lg:overflow-y-auto">
+          <div className="max-h-80 overflow-y-auto [mask-image:linear-gradient(to_bottom,black_85%,transparent)] lg:absolute lg:inset-0 lg:max-h-none lg:[mask-image:none]">
             {selected !== null && (
               <PlaceDetails
                 hub={selected}

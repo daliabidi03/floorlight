@@ -63,7 +63,8 @@ describe("Performance du portefeuille (UI-05)", () => {
       "1 moisdès l'ouverture+2,9 %+2,0 %",
       "Depuis le début+2,9 %+2,0 %",
     ]);
-    expect(normalizeSpaces(card.textContent)).toContain("P&L réalisé39,10 USD");
+    // Un gain ou une perte porte son signe, sa flèche et sa couleur (passe de design 3)
+    expect(normalizeSpaces(card.textContent)).toContain("P&L réalisé+39,10 USD");
     expect(normalizeSpaces(card.textContent)).toContain("P&L latent-12,40 USD");
     expect(normalizeSpaces(card.textContent)).toContain("0,9 point de mieux que l'indice");
     expect(within(card).getByText("Synthétique")).toBeInTheDocument();

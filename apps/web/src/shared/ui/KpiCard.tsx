@@ -23,6 +23,11 @@ interface KpiCardProps {
   glossaryCode?: GlossaryCode;
   /** Badge de données (« Simulé »…) si la valeur n'est pas réelle. */
   badge?: ReactNode;
+  /**
+   * Sens de la valeur elle-même quand c'est un gain ou une perte (P&L) : flèche et couleur, jamais
+   * la couleur seule, ni une perte en gris neutre (critique de design, passe 3).
+   */
+  valueTrend?: ReturnType<typeof trendOf>;
 }
 
 function ChangeLine({
@@ -65,6 +70,7 @@ export function KpiCard({
   changeDecimals = 1,
   glossaryCode,
   badge,
+  valueTrend,
 }: KpiCardProps) {
   return (
     <div className="rounded-card border border-border bg-surface-1 p-5">
@@ -75,7 +81,20 @@ export function KpiCard({
         </p>
         {badge}
       </div>
-      <p className="mt-2 font-numeric text-xl text-text">{value}</p>
+      <p
+        className={classNames(
+          "mt-2 flex items-center gap-1.5 font-numeric text-xl",
+          valueTrend === undefined && "text-text",
+          valueTrend === "up" && "text-gain-text",
+          valueTrend === "down" && "text-loss-text",
+          valueTrend === "flat" && "text-text",
+        )}
+      >
+        {valueTrend !== undefined && valueTrend !== "flat" && (
+          <TrendIcon trend={valueTrend} size={18} />
+        )}
+        {value}
+      </p>
       {change !== undefined && (
         <ChangeLine
           change={change}

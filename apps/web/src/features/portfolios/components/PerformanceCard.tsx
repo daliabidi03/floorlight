@@ -8,6 +8,7 @@ import { KpiCard } from "@/shared/ui/KpiCard";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 import { TermLabel } from "@/shared/ui/TermLabel";
+import { trendOf } from "@/shared/lib/trend";
 
 import { usePortfolioPerformance } from "../hooks/usePortfolioPerformance";
 import {
@@ -19,6 +20,11 @@ import {
 } from "../utils/performance-curve";
 import { RiskDataBadges } from "./RiskDataBadges";
 import { ValueChart } from "./ValueChart";
+
+/** Un gain ou une perte avec son signe écrit : « +39,10 USD », « -12,40 USD ». */
+function signedMoney(amount: string, currency: ReferenceCurrency): string {
+  return `${Number(amount) > 0 ? "+" : ""}${formatAmount(amount, currency)}`;
+}
 
 /**
  * Performance du portefeuille (UI-05) : courbe de valeur face à l'indice de référence, rendements
@@ -60,13 +66,15 @@ export function PerformanceCard({
             <KpiCard
               label="P&L réalisé"
               glossaryCode="realized-pnl"
-              value={formatAmount(performance.realizedPnl, currency)}
+              value={signedMoney(performance.realizedPnl, currency)}
+              valueTrend={trendOf(Number(performance.realizedPnl))}
               period="ventes depuis le début"
             />
             <KpiCard
               label="P&L latent"
               glossaryCode="unrealized-pnl"
-              value={formatAmount(performance.unrealizedPnl, currency)}
+              value={signedMoney(performance.unrealizedPnl, currency)}
+              valueTrend={trendOf(Number(performance.unrealizedPnl))}
               period={
                 performance.isUnrealizedComplete
                   ? "positions ouvertes, au dernier cours"

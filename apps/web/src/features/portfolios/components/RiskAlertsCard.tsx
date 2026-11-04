@@ -41,6 +41,7 @@ export function RiskAlertsCard({
       {alerts !== null && alerts.length === 0 && (
         <EmptyState
           title="Aucune alerte"
+          isCompact
           description="Toutes les limites du portefeuille sont respectées. Si un ordre ou les cours en font dépasser une, l'alerte apparaît ici et vous êtes prévenu."
         />
       )}

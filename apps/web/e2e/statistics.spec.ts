@@ -8,6 +8,10 @@ import {
   openAdminSession,
 } from "./session";
 
+const DAY_MS = 24 * 60 * 60_000;
+/** Le rafraîchissement de nuit (00:10 UTC) et sa durée : la veille reste close jusque-là. */
+const NIGHTLY_REFRESH_WINDOW_MS = 15 * 60_000;
+
 /**
  * Statistiques (ADM-11) et clients avec leurs performances (ADM-09), sur la plateforme démarrée.
  * Les jours clos sont rangés au démarrage de core-api, avec les vrais droits de son rôle : la limite
@@ -30,7 +34,13 @@ test.describe("statistiques sur la plateforme démarrée", ADMIN_ACCOUNT, () => 
     const body = (await (await statistics).json()) as { closedUntil: string };
     const startOfTodayUtc = new Date();
     startOfTodayUtc.setUTCHours(0, 0, 0, 0);
-    expect(new Date(body.closedUntil).getTime()).toBe(startOfTodayUtc.getTime());
+    // Puis chaque nuit à 00:10 UTC (DailyStatisticsRefresh) : entre minuit et ce rafraîchissement,
+    // la veille est encore la dernière journée close (constaté le 04/11/2026, test lancé à minuit)
+    const accepted = [startOfTodayUtc.getTime()];
+    if (Date.now() - startOfTodayUtc.getTime() < NIGHTLY_REFRESH_WINDOW_MS) {
+      accepted.push(startOfTodayUtc.getTime() - DAY_MS);
+    }
+    expect(accepted).toContain(new Date(body.closedUntil).getTime());
 
     await expect(page.getByText("Clients actifs sur 30 jours")).toBeVisible();
     const orders = page.getByRole("region", { name: "Ordres passés par jour" });

@@ -13,9 +13,7 @@ import { StrongestMoves } from "./StrongestMoves";
 function Column({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="flex min-w-0 flex-col gap-2">
-      <h3 className="font-numeric text-xs font-normal tracking-widest text-text-muted uppercase">
-        {title}
-      </h3>
+      <h3 className="text-sm font-medium text-text-muted">{title}</h3>
       {children}
     </section>
   );
@@ -74,7 +72,11 @@ export function MarketsPulseCard({ title }: { title: string }) {
             tabIndex={isFullscreen ? undefined : 0}
             role="group"
             aria-label="Liste des places, qui défile"
-            className={classNames(!isFullscreen && "max-h-80 overflow-y-auto pr-1")}
+            // Le fondu du bas dit que la liste continue : la dernière ligne coupée n'est pas un défaut
+            className={classNames(
+              !isFullscreen &&
+                "max-h-80 overflow-y-auto pr-1 [mask-image:linear-gradient(to_bottom,black_85%,transparent)]",
+            )}
           >
             <PlacesNow />
           </div>

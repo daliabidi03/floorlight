@@ -105,6 +105,8 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     expect(await screen.findByRole("heading", { level: 2, name: SUMMARY })).toBeInTheDocument();
     expect(widgetTitles()).toEqual([SUMMARY, TRANSACTIONS]);
     expect(await screen.findByText("Achat de 10 AAPL")).toBeInTheDocument();
+    // Un montant d'argent a toujours ses deux décimales (CLAUDE.md §3) : 1823.5 → « 1 823,50 USD »
+    expect(screen.getByText(/^1\s823,50\sUSD$/)).toBeInTheDocument();
   });
 
   it("déplace et retire un widget au clavier, et enregistre chaque changement", async () => {
@@ -307,27 +309,38 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     expect(await screen.findByRole("heading", { level: 2, name: SUMMARY })).toBeInTheDocument();
   });
 
-  it("ouvre sur la valeur du portefeuille, sa variation du jour, sa mini-courbe et la séance", async () => {
+  it("ouvre sur la valeur du portefeuille, sa variation du jour et sa mini-courbe", async () => {
+    // Une courbe qui finit à la valeur du portefeuille (100 000,00) : +2 900,00 sur le jour
+    const performance = fakePerformance();
     await showDashboard({
       "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["RECENT_TRANSACTIONS"], true)),
+      [`GET /api/v1/portfolios/${PORTFOLIO.id}/performance`]: () =>
+        jsonResponse(200, {
+          ...performance,
+          points: [
+            { day: "2026-10-27", value: "97100.00" },
+            { day: "2026-10-28", value: "100000.00" },
+          ],
+          returns: performance.returns.map((period) => ({ ...period, valueChange: "2900.00" })),
+        }),
     });
 
     const hero = await screen.findByRole("region", { name: "Portefeuille Croissance" });
     // La valeur exacte de l'API, lue par les lecteurs d'écran (le compteur défile à côté)
     expect(await within(hero).findByText(/^100\s000,00\sUSD$/)).toBeInTheDocument();
-    // Période « 1 jour » du serveur : +290,00 USD, +2,90 %, depuis la clôture du 27/10
-    expect(await within(hero).findByText("hausse de 2,9 % :")).toBeInTheDocument();
-    expect(within(hero).getByText(/^\(\+2,90\s%\)$/)).toBeInTheDocument();
+    // Départ 100 000,00 − 2 900,00 = 97 100,00 ; variation depuis la valeur en direct :
+    // +2 900,00 USD, 2 900 / 97 100 = +2,99 % (3,0 % à une décimale), depuis la clôture du 27/10
+    expect(await within(hero).findByText("hausse de 3,0 % :")).toBeInTheDocument();
+    expect(within(hero).getByText(/^\(\+2,99\s%\)$/)).toBeInTheDocument();
     expect(within(hero).getByText(/depuis la clôture du 27\/10\/2026/)).toBeInTheDocument();
     expect(
       within(hero).getByRole("img", {
         name: "Valeur du portefeuille sur 2 jours ouvrés, du 27/10/2026 au 28/10/2026",
       }),
     ).toBeInTheDocument();
-    expect(await within(hero).findByText("2 bourses ouvertes sur 3")).toBeInTheDocument();
-    expect(
-      within(hero).getByText("4 instruments négociables maintenant sur 5"),
-    ).toBeInTheDocument();
+    // La séance (heure, places ouvertes, mode des données) est dans la barre du haut : l'en-tête
+    // ne la répète plus (critique de design, passe 3)
+    expect(within(hero).queryByText("2 bourses ouvertes sur 3")).not.toBeInTheDocument();
   });
 
   it("dit quel risque le portefeuille prend : feu, raisons, VaR avec confiance et horizon", async () => {

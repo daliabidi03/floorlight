@@ -66,19 +66,21 @@ class DashboardApiIntegrationTest {
         assertThat(codes(body.get("widgets")))
                 .containsExactly(
                         "MARKETS_PLANET",
-                        "NEWS",
-                        "PERFORMANCE",
+                        "POSITIONS",
                         "ALLOCATION",
                         "RISK_SUMMARY",
-                        "POSITIONS",
+                        "PERFORMANCE",
                         "RISK_ALERTS",
                         "POSITION_NEWS",
-                        "RECENT_TRANSACTIONS");
+                        "RECENT_TRANSACTIONS",
+                        "NEWS");
         // La supervision des services n'est pas proposée à un trader
         assertThat(codes(body.get("available")))
                 .doesNotContain("SERVICES_HEALTH")
                 .contains("MACRO_INDICATORS");
-        assertThat(body.get("widgets").get(1).get("label").asString()).isEqualTo("Marchés en direct");
+        // Chaque widget porte son libellé : les positions après la planète, les marchés en dernier
+        assertThat(body.get("widgets").get(1).get("label").asString()).isEqualTo("Positions en direct");
+        assertThat(body.get("widgets").get(8).get("label").asString()).isEqualTo("Marchés en direct");
     }
 
     @Test

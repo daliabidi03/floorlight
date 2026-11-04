@@ -431,3 +431,20 @@ La cible de 4 500 px pour l'accueil est manquée de 359 px : chaque section rest
 - écart sous l'ouverture plus grand qu'entre les sections : égalisé ; unités des cours à 12 px ; pied de page en quatre colonnes sur tablette.
 
 Remarques non retenues : raccourcir les licences de la section « Économie » (règle d'or 6 et attribution CC BY : la licence et la date restent à côté de la donnée) ; titres d'actualité mal reliés à un instrument (défaut de données du rapprochement titres-instruments, noté au journal).
+
+### Résultat : tableau de bord (04/11/2026)
+
+Client de démonstration avec quatre positions (une par classe d'actifs), 1 440 px : 5 149 → 5 223 px (le gain est dans l'ordre et la clarté, pas dans la hauteur : les positions arrivent juste sous la planète) ; 390 px : 12 107 → 11 153 px. Avant la correction du bandeau des cotations, la capture pleine page d'un écran connecté mesurait 30 591 px de large (voir le journal).
+
+**Critique de design du tableau de bord** (sous-agent, captures et grille seulement). Remarques retenues et corrigées :
+
+- l'en-tête se contredisait (« 99 984,66 USD, −14,34 USD » pour un départ à 100 000,00) : la variation part désormais de la valeur en direct (`liveChangeOf`, calcul en centimes, test calculé à la main) ;
+- l'en-tête répétait l'heure, les places ouvertes et le mode des données de la barre du haut : il garde la valeur, la variation, la mini-courbe et le lien ;
+- les positions arrivaient 3 000 px sous le titre « Comment va mon portefeuille ? » : nouvelle disposition par défaut d'un trader, la planète en tête (EXT-11 l'exige), puis positions, répartition et risque, performance, alertes et actualités des positions, transactions ; « Marchés en direct » ferme la page. Une disposition déjà personnalisée est gardée ;
+- pertes sans flèche (P&L en gris, P&L des positions en rouge seul) : signe, flèche et couleur partout ;
+- états vides de widget de 200 px chacun : variante compacte d'`EmptyState` sur une ligne ;
+- capitales espacées (« PLACES ») : casse de phrase ; barres de répartition en ambre : première couleur de série ; libellé puis montant toujours l'un sous l'autre ;
+- montants des dernières transactions à une décimale (« 5 596,6 USD ») et « 1056 » sans séparateur : deux décimales et séparateur fr-FR (tests qui le reproduisaient d'abord) ;
+- sur téléphone, le détail de la ville choisie s'étirait sur 1 500 px : borné et défilant, comme sur grand écran.
+
+Non retenues, avec la raison : navigation en bas de l'écran sous 768 px et positions en cartes empilées (refonte du cadre de l'application, à décider avec toi) ; espace insécable avant « ? » dans les titres (change le nom accessible de chaque titre et des dizaines de tests : à faire en une passe dédiée) ; textes des licences qui citent des identifiants internes (« ADR-010 », « task data:download ») : à reformuler dans une migration de market-engine, noté au journal ; cartes d'une rangée de même hauteur, même quand l'une est vide (décision de la tranche 2c).

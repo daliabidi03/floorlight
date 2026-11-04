@@ -56,12 +56,14 @@ export function PositionNewsWidget({ portfolioId, title }: { portfolioId: string
       {!isLoading && problem === null && held.length === 0 && (
         <EmptyState
           title="Aucune position ouverte"
+          isCompact
           description="Les titres qui concernent vos instruments apparaîtront ici dès votre premier achat."
         />
       )}
       {!isLoading && problem === null && held.length > 0 && news.articles.length === 0 && (
         <EmptyState
           title="Aucun titre récent sur vos positions"
+          isCompact
           description="Les flux sont lus toutes les 15 minutes : un titre qui cite un de vos instruments apparaîtra ici."
         />
       )}

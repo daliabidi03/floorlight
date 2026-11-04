@@ -7,10 +7,11 @@ import java.util.Map;
 /**
  * Disposition par défaut du tableau de bord, selon le rôle (UI-02, ADR-012 D20). Un utilisateur qui a
  * plusieurs rôles reçoit celle de son rôle le plus large : administrateur, formateur, analyste, trader.
- * « La planète des marchés » est en tête pour tous (EXT-11). « Marchés en direct » la suit pour un
- * trader : places, plus fortes variations et derniers titres, la carte qui lui sert le plus. La
- * valeur du portefeuille est dans l'en-tête de l'écran, le résumé « Mon portefeuille » reste à
- * ajouter (ADR-013 D6).
+ * « La planète des marchés » est en tête pour tous (EXT-11). Pour un trader, l'écran pose la question
+ * « Comment va mon portefeuille ? » : ses positions, sa répartition et son risque suivent la planète,
+ * puis sa performance, ses alertes et ses actualités ; « Marchés en direct » ferme la page (passe de
+ * design 3, critique de design du 04/11/2026 : les positions arrivaient 3 000 px plus bas). La
+ * valeur du portefeuille est dans l'en-tête de l'écran (ADR-013 D6).
  */
 public final class DashboardDefaults {
 
@@ -20,14 +21,14 @@ public final class DashboardDefaults {
             Role.TRADER,
             List.of(
                     DashboardWidget.MARKETS_PLANET,
-                    DashboardWidget.NEWS,
-                    DashboardWidget.PERFORMANCE,
+                    DashboardWidget.POSITIONS,
                     DashboardWidget.ALLOCATION,
                     DashboardWidget.RISK_SUMMARY,
-                    DashboardWidget.POSITIONS,
+                    DashboardWidget.PERFORMANCE,
                     DashboardWidget.RISK_ALERTS,
                     DashboardWidget.POSITION_NEWS,
-                    DashboardWidget.RECENT_TRANSACTIONS),
+                    DashboardWidget.RECENT_TRANSACTIONS,
+                    DashboardWidget.NEWS),
             Role.ANALYST,
             List.of(DashboardWidget.MARKETS_PLANET, DashboardWidget.MACRO_INDICATORS, DashboardWidget.NEWS),
             Role.INSTRUCTOR,

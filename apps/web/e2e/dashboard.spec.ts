@@ -19,29 +19,30 @@ const POSITIONS = "Que valent mes positions en ce moment ?";
 const ALERTS = "Une limite de risque est-elle dépassée ?";
 const POSITION_NEWS = "Que dit l'actualité de mes positions ?";
 const TRANSACTIONS = "Qu'ai-je fait dernièrement ?";
+// La planète en tête (EXT-11), puis le portefeuille ; les marchés en direct ferment la page
 const TRADER_DEFAULT = [
   PLANET,
-  MARKETS,
-  PERFORMANCE,
+  POSITIONS,
   ALLOCATION,
   RISK,
-  POSITIONS,
+  PERFORMANCE,
   ALERTS,
   POSITION_NEWS,
   TRANSACTIONS,
+  MARKETS,
 ];
 
 /** Codes des widgets de la disposition par défaut d'un trader, dans l'ordre de TRADER_DEFAULT. */
 const TRADER_DEFAULT_CODES = [
   "MARKETS_PLANET",
-  "NEWS",
-  "PERFORMANCE",
+  "POSITIONS",
   "ALLOCATION",
   "RISK_SUMMARY",
-  "POSITIONS",
+  "PERFORMANCE",
   "RISK_ALERTS",
   "POSITION_NEWS",
   "RECENT_TRANSACTIONS",
+  "NEWS",
 ];
 /** Deux boîtes égales à cet écart près (en pixels) : le widget ne bouge plus. */
 const LAYOUT_TOLERANCE_PX = 1;
@@ -145,26 +146,27 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
       .click();
     await expect.poll(() => widgetTitles(page)).toEqual(TRADER_DEFAULT);
 
-    // Au clavier : retirer les actualités des positions, monter les alertes, puis les marchés en
-    // direct au-dessus de la planète. Chaque geste est enregistré ; on attend le dernier.
+    // Au clavier : retirer les actualités des positions, monter les alertes au-dessus de la
+    // performance, puis les marchés en direct au-dessus des transactions. Chaque geste est
+    // enregistré ; on attend le dernier.
     const customized = [
-      MARKETS,
       PLANET,
-      PERFORMANCE,
+      POSITIONS,
       ALLOCATION,
       RISK,
       ALERTS,
-      POSITIONS,
+      PERFORMANCE,
+      MARKETS,
       TRANSACTIONS,
     ];
     const saved = layoutSaved(page, [
-      "NEWS",
       "MARKETS_PLANET",
-      "PERFORMANCE",
+      "POSITIONS",
       "ALLOCATION",
       "RISK_SUMMARY",
       "RISK_ALERTS",
-      "POSITIONS",
+      "PERFORMANCE",
+      "NEWS",
       "RECENT_TRANSACTIONS",
     ]);
     await page.getByRole("button", { name: "Personnaliser" }).click();
@@ -202,27 +204,27 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     await page.goto("/dashboard");
     await expect
       .poll(async () => (await widgetTitles(page)).slice(0, 2))
-      .toEqual([PLANET, MARKETS]);
+      .toEqual([PLANET, POSITIONS]);
     await page.getByRole("button", { name: "Personnaliser" }).click();
 
     // État stable avant le geste : la carte de la planète est dessinée, et ni la planète ni les
-    // marchés en direct ne bougent plus (leurs données arrivent après le cadre)
+    // positions ne bougent plus (leurs données arrivent après le cadre)
     await expect(page.getByRole("group", { name: "Villes de la carte" })).toBeVisible();
     const frames = page.getByRole("list", { name: "Widgets du tableau de bord" }).locator("> li");
     const target = await stableBox(frames.nth(0));
     await stableBox(frames.nth(1));
     const handle = await stableBox(frames.nth(1).locator("[data-drag-handle]"));
 
-    // Glisser la poignée des marchés en direct jusqu'au milieu de la planète, pas à pas
+    // Glisser la poignée des positions jusqu'au milieu de la planète, pas à pas
     const dropped = layoutSaved(page, [
-      "NEWS",
-      ...TRADER_DEFAULT_CODES.filter((code) => code !== "NEWS"),
+      "POSITIONS",
+      ...TRADER_DEFAULT_CODES.filter((code) => code !== "POSITIONS"),
     ]);
     await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
     await page.mouse.down();
     await page.mouse.move(target.x + target.width / 2, target.y + 40, { steps: DRAG_STEPS });
     await page.mouse.up();
-    const swapped = [MARKETS, PLANET, ...TRADER_DEFAULT.slice(2)];
+    const swapped = [POSITIONS, PLANET, ...TRADER_DEFAULT.slice(2)];
     await expect.poll(() => widgetTitles(page)).toEqual(swapped);
     await dropped;
 
@@ -244,11 +246,12 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     await expect(hero).toContainText(/100\s000,00\sUSD/);
     // Un portefeuille ouvert aujourd'hui : la variation part de son ouverture
     await expect(hero).toContainText("depuis l'ouverture du portefeuille");
-    // Séance (étape C) : les bourses ouvertes, puis les instruments négociables maintenant
-
-    await expect(hero).toContainText(/bourses? ouvertes? sur \d+/);
-
-    await expect(hero).toContainText(/instruments? négociables? maintenant sur \d+/);
+    // La séance est dans la barre du haut, sur chaque écran : l'en-tête ne la répète plus (passe de
+    // design 3). Le bouton des marchés y dit combien de places sont ouvertes
+    await expect(hero).not.toContainText(/bourses? ouvertes?/);
+    await expect(
+      page.getByRole("button", { name: /Marchés : \d+\s*\/\s*\d+ ouverts/ }),
+    ).toBeVisible();
     // Tout en liquidités : rien à mesurer, feu vert ; aucune position, ni actualité de position
     const risk = page.getByRole("region", { name: RISK });
     await expect(risk).toContainText("Feu vert · score 0 sur 100");

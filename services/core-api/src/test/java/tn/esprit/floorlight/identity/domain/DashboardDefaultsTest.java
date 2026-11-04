@@ -15,8 +15,9 @@ class DashboardDefaultsTest {
     @Test
     void eachRoleHasItsOwnDefaultWithThePlanetOfMarketsFirst() {
         assertThat(DashboardDefaults.forRoles(Set.of(Role.TRADER)))
-                .startsWith(DashboardWidget.MARKETS_PLANET, DashboardWidget.NEWS, DashboardWidget.PERFORMANCE)
-                .contains(DashboardWidget.RISK_SUMMARY, DashboardWidget.POSITIONS, DashboardWidget.POSITION_NEWS);
+                .startsWith(DashboardWidget.MARKETS_PLANET, DashboardWidget.POSITIONS, DashboardWidget.ALLOCATION)
+                .contains(DashboardWidget.RISK_SUMMARY, DashboardWidget.PERFORMANCE, DashboardWidget.POSITION_NEWS)
+                .endsWith(DashboardWidget.NEWS);
         assertThat(DashboardDefaults.forRoles(Set.of(Role.ANALYST)))
                 .startsWith(DashboardWidget.MARKETS_PLANET, DashboardWidget.MACRO_INDICATORS);
         assertThat(DashboardDefaults.forRoles(Set.of(Role.INSTRUCTOR)))

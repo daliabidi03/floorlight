@@ -22,6 +22,11 @@
 - **Défauts trouvés et corrigés** : la vue visiteur du résumé des marchés dépendait des données (un cours réservé suffisait à la déclencher, même connecté) au lieu de la session ; « 1 places ouvertes » (accord, remplacé par « Places ouvertes : 1 sur 30 ») ; un test d'erreur de la page À propos dépendait de l'ordre d'arrivée de deux alertes (il attend désormais celle qu'il vérifie) ; « et 1 autres » dans le résumé d'une famille de sources.
 - **Tests** : `HomePage.test.tsx` réécrit (15, dont chaque lien « source » vers une méthode publiée ou une adresse du registre), `PublicLayout.test.tsx` (5), `PublicMarketsPage.test.tsx` (3), `PublicInstrumentPage.test.tsx` (3), `SourcesPage.test.tsx` (4), `LearnPage.test.tsx` (3), `sign-in-reason.test.ts` (3), `room-status.test.ts` (2), `access-control.test.tsx` (+1) ; e2e `home.spec.ts`, `discover.spec.ts` mis à jour, `public-links.spec.ts` étendu aux nouvelles pages et aux liens « source ».
 
+- **Commit `902ccfd`** (site public, accueil, Sources et méthodologie), poussé ; CI lancée.
+- **Tableau de bord, boucle de design et critique** : voir `docs/02` §12 « Résultat : tableau de bord ». Défauts corrigés, chacun reproduit d'abord par un test : en-tête qui se contredisait (variation calculée sur une autre valeur que celle affichée), montants des dernières transactions à une décimale, « 1056 » sans séparateur, détail de la planète étiré sur téléphone.
+- **Lectures publiques partagées côté serveur** (ADR-029 D2 complété) : sous la charge, toutes les lectures de market-engine attendaient (chiffres en 5,6 s, le reste au-delà de 5 s) pendant que core-api répondait en 0,6 s ; les mêmes calculs en Python, refaits pour chaque page ouverte, se mettaient en file. `PublicResponseCache` garde chaque réponse publique 15 s (prix) ou 5 min (références) pour tous ; tests unitaires (expiration, clés, erreurs jamais gardées, taille bornée) et d'intégration (la base n'est pas relue avant l'échéance).
+- **Conflit décision / sujet** : la critique proposait de retirer la planète du haut du tableau de bord ; `docs/01` EXT-11 la veut « en tête du tableau de bord » : le sujet gagne. Compromis : la planète reste en tête, le portefeuille la suit, « Marchés en direct » (qui la suivait depuis le 30/10/2026) passe en fin de page. À confirmer avec toi au point de contrôle.
+
 ### En cours — point de reprise
 
 - Chaîne complète de la tranche : `task check` plateforme arrêtée, puis `MARKET_SESSION_HOURS=ignored task up` (images reconstruites) et `task test:e2e:stack` ; captures après (WebP) et GIF de l'accueil ; critique de design par un sous-agent (captures et grille seulement) ; commits « site public » puis « accueil » puis « Sources et méthodologie » ; push, CI.
@@ -31,6 +36,9 @@
 
 - Fichiers devenus inutiles avec la nouvelle page d'accueil : `MoverCard.tsx`, `FloorlightSection.tsx` et ses cartes, `RestrictedValue.tsx`. À supprimer avec ton accord (règle d'or 10).
 - ADR-029 D3 : les cours de Yahoo Finance et de la BCT restent réservés aux inscrits ; à revoir avec toi si tu veux une autre règle pour les visiteurs.
+- Poste de développement : un processus de VS Code (« Code Helper ») écoute sur des ports que Docker redonne ensuite aux conteneurs de test ; le 04/11/2026, 99 tests d'intégration de core-api ont échoué ainsi (« Invalid first byte: 72 (H) » côté Redis, erreur SSL côté PostgreSQL), puis sont passés au relancement. Aucun réglage de VS Code n'a été modifié.
+- Textes des licences de market-engine qui citent des identifiants internes (« ADR-010 », « F-MKT-04 », « task data:download ») et s'affichent sous les graphiques : à reformuler pour un lecteur, dans une migration.
+- Téléphone : navigation en bas de l'écran et positions en cartes empilées, proposées par la critique du tableau de bord ; refonte du cadre de l'application, à décider avec toi.
 - Rapprochement titres-instruments : certains titres sont reliés à un instrument sans rapport (un article de Yahoo sur une académie étiqueté AMZN) ; à reprendre avec les actualités (tranche 7c, analyse des sentiments).
 
 ---
