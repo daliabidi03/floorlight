@@ -16,9 +16,15 @@
 - **Conseil dangereux retiré du README** : `docker compose down -v`.
 - **Incident de construction** : `task up` a échoué une fois car le résolveur du Mac ne trouvait plus `dl-cdn.alpinelinux.org` ; rétabli seul en quelques minutes.
 
+- **Défauts révélés par la reconstruction, chacun reproduit par un test puis corrigé** :
+  - **Corrélations jamais estimées** (F-MKT-13) : `KVUE` n'avait plus qu'une séance chez Yahoo, donc 0 jour commun aux 969 séries. Une série qui ne couvre pas la fenêtre est désormais mise de côté et reçoit ses corrélations par défaut (F-MKT-17). Résultat : 968 facteurs sur 371 jours communs, 7 titres trop récents.
+  - **Rejeu sur 1 082 instruments jamais exécuté** : écrit quand le catalogue en comptait 62, il dépassait le délai de 5 s des appels internes. `task seed:demo` lui donne son propre délai (300 s) ; le délai des appels normaux ne change pas.
+  - **Conflit de version à l'expiration d'un ordre** : `expire()` lisait l'ordre, attendait le verrou du portefeuille, puis écrivait sans relire, contrairement à `execute()`, `cancel()` et `modify()`. Une annulation ou un autre tour d'expiration pendant l'attente faisait échouer le tour, et a arrêté le rejeu à la journée 81 sur 132. Le test `anOrderChangedWhileItsExpiryWaitsForTheLockIsLeftAlone` reproduit le conflit.
+- **Premier usage réel de `task db:restore`** : le rejeu interrompu laissait 200 clients partiels ; retour à la sauvegarde `before-purge` en 1 min 22 sur 4,7 millions de bougies, mêmes comptes et même chaîne d'audit.
+
 ### En cours
 
-- Reconstruction des données : historiques, clients de démonstration, modèles, courbes et actualités.
+- Reconstruction des données : clients de démonstration, modèles, concours.
 
 ---
 

@@ -225,6 +225,8 @@ tasks:
       CLIENTS: '{{.CLIENTS | default "200"}}'
       MONTHS: '{{.MONTHS | default "6"}}'
       SEED: '{{.SEED | default "2026"}}'
+      # Lecture unique de 6 mois de séances des 1 082 instruments : bien plus qu'un appel interactif
+      REPLAY_READ_TIMEOUT: 300s
     cmds:
       - task: db:backup
         vars: { REASON: before-purge }
@@ -233,6 +235,7 @@ tasks:
       - >-
         docker compose run --rm --no-deps
         -e SPRING_PROFILES_ACTIVE=demo-replay
+        -e FLOORLIGHT_MARKET_ENGINE_READ_TIMEOUT={{.REPLAY_READ_TIMEOUT}}
         -e FLOORLIGHT_DEMO_CLIENTS={{.CLIENTS}}
         -e FLOORLIGHT_DEMO_MONTHS={{.MONTHS}}
         -e FLOORLIGHT_DEMO_SEED={{.SEED}}
