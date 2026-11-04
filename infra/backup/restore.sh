@@ -31,6 +31,11 @@ log "Base de données…"
   done
 } | psql -Xq --set ON_ERROR_STOP=1 --single-transaction --output=/dev/null --file=-
 
+# Une base restaurée n'a aucune statistique : sans elles, le planificateur choisit de mauvais plans
+# (risque d'un portefeuille à 529 ms au lieu de moins de 300, 04/11/2026)
+log "Statistiques du planificateur…"
+psql -Xq --set ON_ERROR_STOP=1 -c "ANALYZE"
+
 log "MLflow…"
 if [ -f "$folder/mlflow.db.gz" ]; then
   rm -f "$MLFLOW_ROOT/mlflow.db" "$MLFLOW_ROOT/mlflow.db-journal"

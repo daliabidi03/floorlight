@@ -32,6 +32,8 @@ Dossier `backups/` à la racine du dépôt, sur le disque du poste, ignoré par 
 
 Les fichiers sont d'abord contrôlés (sommes de contrôle) et lus en entier, puis tous les schémas sont remplacés dans une seule transaction : au moindre échec, la base reste telle qu'elle était. La lecture préalable est indispensable : dans un tuyau, `psql` ne voit pas un échec de `pg_restore` et validerait une restauration partielle (défaut trouvé à la relecture et couvert par `test-refusal.sh`). Une sauvegarde de sécurité est prise avant, et elle ne peut pas chasser celle qu'on restaure. Après restauration, les comptes (avec leur mot de passe haché) et le journal d'audit sont comparés ligne à ligne au contenu sauvegardé. `task db:restore:test` prouve le tout de bout en bout, en CI compris : refus de trois sauvegardes abîmées sans toucher à la base, base vidée, restauration, vraie connexion, chaîne d'audit recalculée par `core-api`.
 
+**Statistiques.** Une base restaurée n'a aucune statistique de planificateur, et l'autovacuum n'analyse jamais les tables partitionnées parentes comme `candles`. Sans elles, `GET /portfolios/{id}/risk` montait à 529 ms au 95e centile ; après `ANALYZE`, il repasse sous le budget de 300 ms, sur la même machine et sous la même charge. `restore.sh` lance donc `ANALYZE`, comme `task data:import` et `task seed:demo` (`task db:analyze`).
+
 ## D5 — Quand
 
 - **À la demande :** `task db:backup`.

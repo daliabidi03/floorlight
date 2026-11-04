@@ -91,6 +91,13 @@ tasks:
       - docker compose exec -T market-feed python - < infra/scripts/wait_for_price_feed.py
 
   # --- Sauvegardes (ADR-031) ---------------------------------------------------------------
+  db:analyze:
+    desc: Recalculer les statistiques du planificateur, après un chargement massif (l'autovacuum ne traite pas les tables partitionnées parentes)
+    cmds:
+      - >-
+        docker compose exec -T postgres sh -c
+        'psql -Xq -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c ANALYZE'
+
   db:backup:
     desc: "Sauvegarder les schémas et MLflow dans backups/ (hors de Docker) ; les 7 dernières sont gardées"
     vars:
@@ -240,6 +247,7 @@ tasks:
         -e FLOORLIGHT_DEMO_MONTHS={{.MONTHS}}
         -e FLOORLIGHT_DEMO_SEED={{.SEED}}
         core-api
+      - task: db:analyze
 
   seed:demo:reset:
     desc: Retirer tous les clients de démonstration (le journal d'audit, en ajout seul, garde leurs actions ; ADR-017)
@@ -312,6 +320,7 @@ tasks:
         docker compose run --rm --no-deps
         -v "{{.ROOT_DIR}}/data/raw/market-history:/data/market-history:ro"
         market-engine python -m app.commands.import_history --input /data/market-history
+      - task: db:analyze
       # Le fil relit les corrélations estimées au démarrage
       - docker compose restart market-feed
 

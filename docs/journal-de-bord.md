@@ -41,9 +41,13 @@
   Le rejeu ne peut pas redonner des chiffres identiques : il porte désormais sur 968 instruments au lieu de 62, et sur la période du 04/05 au 03/11. Le journal d'audit repart de zéro : l'ancienne chaîne est perdue. Les actualités et les comptes créés à la main avant l'incident ne reviennent pas. `SEC_CONTACT_EMAIL` reste vide comme avant : 15 sociétés gardent leur instantané de comptes annuels.
 - **Écrans** : nouveau parcours `screen-states.spec.ts`, sur la vraie plateforme : public, client avec données, nouveau client, administrateur, données indisponibles ; 5 parcours verts, console muette.
 
+- **Direction B mesurée sur le vrai Nginx : 92** (92, 92, 93) ; détail et étapes dans l'ADR-030.
+- **Statistiques du planificateur absentes après restauration** (défaut de `task db:restore`) : 41 tables de `core` et 23 de `market` jamais analysées ; latence du risque à 331 puis 529 ms pour un budget de 300 ms. Corrigé à la cause : `ANALYZE` après restauration et après les chargements massifs. Le budget n'a pas été touché.
+- **Charge du poste** : un émulateur Android (4 à 5 cœurs) et un simulateur iOS tournaient pendant les mesures, contre moins d'un cœur pour Floorlight ; ils n'étaient pas la cause de la latence.
+
 ### En cours
 
-- Mesure de la direction B sur le vrai Nginx.
+- Parcours réels, puis fusion de la direction B dans `main`.
 
 ---
 
