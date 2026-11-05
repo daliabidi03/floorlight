@@ -42,14 +42,14 @@ export function SummaryChart({
   places: PublicPlaceResponse[];
 }) {
   const { series, isLoading, error, retry } = useOverviewSeries(item.symbol, period);
-  // La courbe remplit la hauteur que la liste des indices donne à la carte : aucune place vide
+  // La courbe remplit la hauteur de la carte, fixe : un en-tête plus haut d'une ligne ne pousse rien
   const [plotRef, plotHeight] = useElementHeight<HTMLDivElement>(MIN_CHART_HEIGHT);
   const shown = series ?? item;
   const trend = trendOf(shown.change ?? 0);
   return (
     <section
       aria-labelledby="summary-chart-title"
-      className="flex min-w-0 flex-col gap-4 rounded-card surface-glass border p-5"
+      className="flex min-h-[520px] min-w-0 flex-col gap-4 rounded-card surface-glass border p-5"
     >
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">

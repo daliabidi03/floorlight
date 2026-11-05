@@ -142,7 +142,7 @@ function NewsItem({
             : "font-medium",
         )}
       >
-        <span className="line-clamp-3">{article.title}</span>
+        <span className={isLead ? "line-clamp-2" : "line-clamp-3"}>{article.title}</span>
         <ExternalLink aria-hidden="true" className="mt-1 size-3 shrink-0 opacity-60" />
         <span className="sr-only"> (nouvel onglet)</span>
       </a>

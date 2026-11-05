@@ -99,7 +99,7 @@ Mesures prises avant le retrait du plancher : elles sont refaites sur le commit 
 
 Trace `chrome-devtools` sur téléphone simulé (processeur ÷ 4, 4G rapide) : 541 images en 9 s, pire image 18 ms, aucune tâche longue, aucun décalage, console vide, une image de vidéo perdue au démarrage. La carte graphique reste celle du Mac : le coût sur un vrai téléphone d'entrée de gamme n'est pas mesuré.
 
-**Trouvé à la validation :** les squelettes de six sections étaient moins hauts que leur contenu, de 20 à 335 px : sur un réseau lent, la page sautait. Chaque section réserve désormais sa hauteur chargée (`utils/reserved-heights.ts`), et un parcours retient les réponses pour le vérifier à trois largeurs (`e2e/home.spec.ts`).
+**Trouvé à la validation :** les squelettes de six sections étaient moins hauts que leur contenu, de 20 à 335 px : sur un réseau lent, la page sautait. Chaque section réserve désormais sa hauteur chargée (`utils/reserved-heights.ts`), et un parcours retient les réponses pour le vérifier à trois largeurs (`e2e/home.spec.ts`). La hauteur de la carte du grand graphique est fixe, et la réservation des actualités vaut pour le pire cas : des titres qui remplissent leurs lignes.
 
 ## Relecture par le sous-agent critique
 

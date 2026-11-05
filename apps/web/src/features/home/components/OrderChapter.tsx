@@ -72,6 +72,7 @@ export function OrderChapter() {
   }, [isNear, path, outcome, isPlacing, problem, place]);
 
   const execution = outcome?.execution ?? null;
+  const canPlace = !isPlacing && path !== null;
   return (
     <HomeChapter
       id="l-ordre"
@@ -111,9 +112,12 @@ export function OrderChapter() {
             />
             <Button
               icon={<Send size={18} aria-hidden="true" />}
-              disabled={isPlacing || path === null}
+              // Le bouton garde le focus pendant l'ordre : au clavier, on ne perd pas sa place
+              aria-disabled={!canPlace}
               onClick={() => {
-                place(quantity, volatility);
+                if (canPlace) {
+                  place(quantity, volatility);
+                }
               }}
             >
               Passer l'ordre

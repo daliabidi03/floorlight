@@ -28,7 +28,13 @@ export const TickerItem = memo(function TickerItem({
         className="flex min-h-10 items-center gap-2 px-4 whitespace-nowrap hover:bg-surface-2"
       >
         <span className="font-numeric font-medium text-text">{instrument.symbol}</span>{" "}
-        <LivePrice live={live} tickSize={instrument.tickSize} /> <PriceChange quote={live.quote} />
+        {/* Places fixes, calées à gauche : un signe ou un chiffre de plus ne décale rien */}
+        <span className="inline-flex min-w-[9ch] font-numeric">
+          <LivePrice live={live} tickSize={instrument.tickSize} />
+        </span>{" "}
+        <span className="inline-flex min-w-[10ch] font-numeric">
+          <PriceChange quote={live.quote} />
+        </span>
         <QuoteSourceMark source={live.quote.source} platformSource={platformSource} isCompact />
       </Link>
     </li>
