@@ -51,7 +51,12 @@ import { normalizeForSearch } from "@/shared/lib/search-text";
 
 import { type FakeHandler, sentJson } from "./fake-api";
 import { jsonResponse } from "./render";
-import { fakeInstrumentSentiment, fakeMarketSignals, fakeSentimentThemes } from "./fake-ai";
+import {
+  fakeInstrumentSentiment,
+  fakeMarketSentiment,
+  fakeMarketSignals,
+  fakeSentimentThemes,
+} from "./fake-ai";
 
 /**
  * Réponses du moteur de marché pour les tests de l'interface (le serveur n'est pas démarré) :
@@ -343,6 +348,7 @@ export function marketHandlers(
   const handlers: Record<string, FakeHandler> = {
     "GET /api/v1/market/markets": () => jsonResponse(200, FAKE_MARKETS),
     "GET /api/v1/ai/sentiment/themes": () => jsonResponse(200, fakeSentimentThemes()),
+    "GET /api/v1/ai/sentiment/market": () => jsonResponse(200, fakeMarketSentiment()),
     ...catalogueHandlers(),
     "GET /api/v1/market/macro-indicators": () => jsonResponse(200, FAKE_MACRO_RESPONSE),
     "GET /api/v1/market/economic-calendar": () => jsonResponse(200, FAKE_ECONOMIC_CALENDAR),

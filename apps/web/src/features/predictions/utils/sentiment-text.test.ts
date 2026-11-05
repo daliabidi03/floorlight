@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { formatSentiment, sentimentSummary } from "./sentiment-text";
+import { formatAxisDay, formatSentiment, sentimentSummary } from "./sentiment-text";
 
-const DAY = { day: "2026-10-20", positive: 1, neutral: 0, negative: 0 };
+const DAY = { day: "2026-10-20", rollingScore: 0, positive: 1, neutral: 0, negative: 0 };
 
 describe("textes du sentiment (IA-SNT-01)", () => {
   it("signe le score, sans zéro négatif", () => {
@@ -11,6 +11,10 @@ describe("textes du sentiment (IA-SNT-01)", () => {
     expect(formatSentiment(0)).toBe("0,00");
     expect(formatSentiment(-0.0005)).toBe("0,00");
     expect(formatSentiment(0.004)).toBe("0,00");
+  });
+
+  it("écrit un jour de l'axe en jour et mois", () => {
+    expect(formatAxisDay("2026-10-20")).toBe("20/10");
   });
 
   it("pondère la moyenne par le nombre de titres et écrit les milliers en français", () => {

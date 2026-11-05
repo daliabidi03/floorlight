@@ -47,7 +47,17 @@ export async function mockAi(page: Page): Promise<void> {
         previousArticles: 0,
         firstRecentDay: "2026-10-20",
         method: "Mots des titres de 7 jours",
+      },
+    }),
+  );
+  await page.route("**/api/v1/ai/sentiment/market", (route) =>
+    route.fulfill({
+      json: {
+        days: [],
+        analysedSince: "2026-08-01",
+        method: "FinBERT",
         credit: "FinBERT",
+        disclaimer: "Simulation éducative — pas un conseil en investissement.",
       },
     }),
   );

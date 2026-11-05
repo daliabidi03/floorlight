@@ -1631,13 +1631,14 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 - **Exigences :** IA-SNT-01, ADM-07 (ADR-028 D5, D10).
 - **Score d'un titre :** $s = P(\text{positif}) - P(\text{négatif})$, sans unité, de -1 à +1. Le ton est la classe la plus probable.
 - **Score d'un actif un jour :** la moyenne simple des scores de ses titres de ce jour : $S_{a,j} = \frac{1}{n}\sum_{i=1}^{n} s_i$.
+- **Moyenne glissante d'un jour :** $\bar S_j = \dfrac{\sum_{k=j-6}^{j} n_k S_k}{\sum_{k=j-6}^{j} n_k}$, sur 7 jours de calendrier, où $n_k$ est le nombre de titres du jour $k$ : un jour à un seul titre pèse peu. **Limite :** une moyenne glissante retarde les retournements de quelques jours.
 - **Modèles :** FinBERT en anglais ; TF-IDF sur mots et paires de mots, puis régression logistique, en français. **Référence :** la classe majoritaire, langue par langue.
 - **Validation :** français en validation croisée à 5 plis ; anglais sur 500 phrases du jeu qui a servi à apprendre FinBERT, donc une mesure **optimiste**, dite comme telle à l'écran.
 - **Source :** Araci, *FinBERT*, 2020 ; Malo et al., *Good debt or bad debt*, JASIST, 2013.
-- **Exemple calculé à la main :** un titre positif à 0,80, neutre à 0,15, négatif à 0,05 a un score de **+0,75**. Avec un second titre de score -0,25, le score du jour vaut **(0,75 - 0,25) / 2 = +0,25**.
+- **Exemple calculé à la main :** un titre positif à 0,80, neutre à 0,15, négatif à 0,05 a un score de **+0,75**. Avec un second titre de score -0,25, le score du jour vaut **(0,75 - 0,25) / 2 = +0,25**. Moyenne glissante : le 2 du mois score -1 sur 3 titres, le 8 score +0,5 sur 2 titres ; le 8, elle vaut **(-3 + 1) / 5 = -0,4**.
 - **Implémentation :** `ai-service/app/domain/sentiment.py`, `ai-service/app/ml/sentiment_models.py`
 - **Tests :** `test_sentiment.py`, `test_sentiment_models.py`, `test_sentiment_integration.py`
-- **Affichage :** fiche actif › Ce que disent les actualités ; Modèles d'IA › Sentiment des actualités.
+- **Affichage :** fiche actif › Ce que disent les actualités ; Marchés › Actualités › Sentiment du marché ; Modèles d'IA › Sentiment des actualités.
 
 ### F-AI-12 — Thème en hausse
 

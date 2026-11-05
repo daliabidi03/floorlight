@@ -1,6 +1,7 @@
 import { useLocation, useNavigate } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+import { MarketSentimentCard } from "@/features/predictions/components/MarketSentimentCard";
 import { RisingThemesCard } from "@/features/predictions/components/RisingThemesCard";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -80,7 +81,12 @@ export function MarketsPage() {
             label: "Actualités",
             content: (
               <div className="flex flex-col gap-6">
-                {canUseAi && <RisingThemesCard />}
+                {canUseAi && (
+                  <div className="grid gap-6 xl:grid-cols-2">
+                    <MarketSentimentCard />
+                    <RisingThemesCard />
+                  </div>
+                )}
                 <NewsCard
                   title="Actualités financières"
                   description={NEWS_DESCRIPTION}

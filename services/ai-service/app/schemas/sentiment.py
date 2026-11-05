@@ -5,10 +5,10 @@ from typing import Literal
 
 from pydantic import Field
 
-from app.domain.sentiment import AnalysedArticle, RisingTheme
+from app.domain.sentiment import AnalysedArticle, DailySentiment, RisingTheme
 from app.schemas.trend import DISCLAIMER, CamelModel
-from app.services.sentiment_repository import DailySentiment, SentimentRun
-from app.services.sentiment_service import InstrumentSentiment, SentimentThemes
+from app.services.sentiment_repository import SentimentRun
+from app.services.sentiment_service import InstrumentSentiment, MarketSentiment, SentimentThemes
 
 SentimentLabel = Literal["positive", "neutral", "negative"]
 METHOD = (
@@ -25,6 +25,9 @@ MODEL_CREDIT = (
 class SentimentDayResponse(CamelModel):
     day: date
     score: float = Field(ge=-1, le=1, description="Moyenne des titres du jour, de -1 à +1")
+    rolling_score: float = Field(
+        ge=-1, le=1, description="Moyenne des 7 derniers jours, pondérée par le nombre de titres"
+    )
     articles: int
     positive: int
     neutral: int
@@ -52,6 +55,14 @@ class InstrumentSentimentResponse(CamelModel):
     disclaimer: str
 
 
+class MarketSentimentResponse(CamelModel):
+    days: list[SentimentDayResponse]
+    analysed_since: date
+    method: str
+    credit: str
+    disclaimer: str
+
+
 class RisingThemeResponse(CamelModel):
     word: str
     recent_articles: int
@@ -66,7 +77,6 @@ class SentimentThemesResponse(CamelModel):
     previous_articles: int
     first_recent_day: date
     method: str
-    credit: str
 
 
 class LanguageScoresResponse(CamelModel):
@@ -107,22 +117,36 @@ def _article(article: AnalysedArticle) -> AnalysedArticleResponse:
     )
 
 
-def _day(day: DailySentiment) -> SentimentDayResponse:
-    return SentimentDayResponse(
-        day=day.day,
-        score=day.score,
-        articles=day.articles,
-        positive=day.positive,
-        neutral=day.neutral,
-        negative=day.negative,
-    )
+def _days(days: list[DailySentiment], rolling: list[float]) -> list[SentimentDayResponse]:
+    return [
+        SentimentDayResponse(
+            day=day.day,
+            score=day.score,
+            rolling_score=rolling_score,
+            articles=day.articles,
+            positive=day.positive,
+            neutral=day.neutral,
+            negative=day.negative,
+        )
+        for day, rolling_score in zip(days, rolling, strict=True)
+    ]
 
 
 def to_instrument_response(sentiment: InstrumentSentiment) -> InstrumentSentimentResponse:
     return InstrumentSentimentResponse(
         symbol=sentiment.symbol,
-        days=[_day(day) for day in sentiment.days],
+        days=_days(sentiment.days, sentiment.rolling),
         latest=[_article(article) for article in sentiment.latest],
+        analysed_since=sentiment.analysed_since,
+        method=METHOD,
+        credit=MODEL_CREDIT,
+        disclaimer=DISCLAIMER,
+    )
+
+
+def to_market_response(sentiment: MarketSentiment) -> MarketSentimentResponse:
+    return MarketSentimentResponse(
+        days=_days(sentiment.days, sentiment.rolling),
         analysed_since=sentiment.analysed_since,
         method=METHOD,
         credit=MODEL_CREDIT,
@@ -147,7 +171,6 @@ def to_themes_response(themes: SentimentThemes) -> SentimentThemesResponse:
         previous_articles=themes.previous_articles,
         first_recent_day=themes.first_recent_day,
         method="Mots des titres de 7 jours, comparés aux 4 semaines d'avant",
-        credit=MODEL_CREDIT,
     )
 
 

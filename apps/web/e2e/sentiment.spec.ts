@@ -29,6 +29,9 @@ test.describe("sentiment sur la plateforme démarrée", () => {
     await page.goto("/markets#actualites");
     const themes = page.getByRole("region", { name: "Thèmes en hausse" });
     await expect(themes.getByText(/titres depuis le|Aucun thème ne ressort/)).toBeVisible();
+    const market = page.getByRole("region", { name: "Sentiment du marché" });
+    await expect(market.getByText(/titres? analysés?/).first()).toBeVisible();
+    await expect(market.getByRole("note")).toContainText("Simulation éducative");
 
     await page.goto("/markets/KO");
     const card = page.getByRole("region", { name: "Ce que disent les actualités" });

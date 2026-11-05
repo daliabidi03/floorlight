@@ -1,9 +1,17 @@
 """Score d'un titre (F-AI-11) et thèmes en hausse (F-AI-12) : calculs à la main."""
 
+from datetime import date
+
 import pytest
 
 from app.domain import sentiment
-from app.domain.sentiment import SentimentScores, rising_themes, title_words
+from app.domain.sentiment import (
+    DailySentiment,
+    SentimentScores,
+    rising_themes,
+    rolling_scores,
+    title_words,
+)
 
 
 def test_a_score_is_positive_minus_negative() -> None:
@@ -76,3 +84,24 @@ def test_each_title_is_split_only_once(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert sentiment.rising_themes(recent, previous)
     assert len(calls) == len(recent) + len(previous)
+
+
+def day_of(number: int, score: float, articles: int) -> DailySentiment:
+    return DailySentiment(date(2026, 10, number), score, articles, 0, 0, 0)
+
+
+def test_the_rolling_score_is_weighted_by_titles_over_seven_calendar_days() -> None:
+    days = [day_of(1, 1.0, 1), day_of(2, -1.0, 3), day_of(8, 0.5, 2)]
+
+    # Le 2 : (1 - 3) / 4. Le 8 : le 1er sort de la fenêtre, (-3 + 1) / 5
+    assert rolling_scores(days) == pytest.approx([1.0, -0.5, -0.4])
+
+
+def test_the_rolling_score_stays_between_minus_one_and_one() -> None:
+    days = [day_of(1, 1.0, 3), day_of(2, 1.0, 7), day_of(3, 1.0, 11)]
+
+    assert max(rolling_scores(days)) <= 1.0
+
+
+def test_no_day_gives_no_rolling_score() -> None:
+    assert rolling_scores([]) == []

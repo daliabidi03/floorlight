@@ -5,6 +5,25 @@
 
 ---
 
+## 05/11/2026 — Phase 7, tranche 7c-3 : évolution du sentiment (IA-SNT-02)
+
+### Fait
+
+- **Sentiment du marché** : `GET /api/v1/ai/sentiment/market` et une carte dans l'onglet Actualités, à côté des thèmes. Moyenne glissante sur 7 jours, pondérée par le nombre de titres (F-AI-11, `rolling_scores`, calculée à la main dans `test_sentiment.py`).
+- **Fiche actif** : la même moyenne, avec celle de chaque jour.
+- **Résultat réel** : sur 60 jours, 1 998 titres, moyenne +0,06. La hausse de mi-octobre ressort, puis l'accalmie.
+
+### Problèmes rencontrés et corrigés
+
+- **Relecture des captures** : dates de l'axe chevauchées (« 11/08/202602/09/2026 »), jour court « 11/08 » désormais. Courbe illisible : un jour à un seul titre descendait à -0,9, d'où la moyenne glissante.
+- **Crédit répété** : cité une seule fois par écran, sur la carte du sentiment du marché, comme le demande ADR-028 D5.
+
+### Prochaine étape
+
+- Tranche 7c-4 : le sentiment comme variable des modèles, comparaison « avec / sans sentiment » (IA-SNT-03).
+
+---
+
 ## 05/11/2026 — Phase 7, tranche 7c-2 : sentiment des actualités (IA-SNT-01)
 
 ### Fait

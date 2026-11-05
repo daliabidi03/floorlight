@@ -154,6 +154,26 @@ def test_an_analysis_says_how_each_language_compares_and_resumes_where_it_stoppe
     assert api.get("/api/v1/ai/sentiment/status", headers=admin).json()["analysedArticles"] == 7
 
 
+def test_the_whole_market_is_read_day_by_day(
+    api: TestClient,
+    authorization: Authorization,
+    database_engine: Engine,
+    model_store: MlflowModelStore,
+) -> None:
+    start(api, authorization)
+    assert run_analysis(database_engine, model_store, FakeTitles(TITLES)) == JobStatus.SUCCEEDED
+
+    body = api.get("/api/v1/ai/sentiment/market", headers=authorization()).json()
+
+    # Tous les titres comptent, cités ou non par un actif ; le titre en espagnol reste de côté
+    assert [day["articles"] for day in body["days"]] == [1, 1, 3, 2]
+    assert body["days"][2]["score"] == pytest.approx(0.0)
+    assert body["days"][2]["positive"] == 1
+    assert body["days"][2]["rollingScore"] == pytest.approx(0.0)
+    assert "usage non commercial" in body["credit"]
+    assert "pas un conseil" in body["disclaimer"]
+
+
 def test_unreachable_news_fails_with_an_explanation_and_no_data_is_empty(
     api: TestClient,
     authorization: Authorization,

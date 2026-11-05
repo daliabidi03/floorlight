@@ -7,23 +7,13 @@ from uuid import UUID
 
 from sqlalchemy import Connection, Engine, RowMapping, text
 
-from app.domain.sentiment import AnalysedArticle, SentimentScores
+from app.domain.sentiment import AnalysedArticle, DailySentiment, SentimentScores
 from app.ml.sentiment_models import LanguageScores
 
 COLUMNS = """
     article_id, title, link, publisher, published_at, language, symbols,
     positive, neutral, negative
 """
-
-
-@dataclass(frozen=True)
-class DailySentiment:
-    day: date
-    score: float
-    articles: int
-    positive: int
-    neutral: int
-    negative: int
 
 
 @dataclass(frozen=True)
@@ -100,11 +90,20 @@ class SentimentRepository:
 
     def daily_of(self, symbol: str, since: date) -> list[DailySentiment]:
         """Le sentiment d'un actif, jour par jour : moyenne de ses titres (F-AI-11)."""
+        return self._daily(
+            "symbols @> ARRAY[CAST(:symbol AS text)] AND", {"symbol": symbol, "since": since}
+        )
+
+    def daily_of_market(self, since: date) -> list[DailySentiment]:
+        """Le sentiment de tout le marché, jour par jour : moyenne de tous les titres."""
+        return self._daily("", {"since": since})
+
+    def _daily(self, condition: str, parameters: dict[str, object]) -> list[DailySentiment]:
         with self.engine.connect() as connection:
             rows = (
                 connection.execute(
                     text(
-                        """
+                        f"""
                         SELECT (published_at AT TIME ZONE 'UTC')::date AS day,
                                avg(score) AS score,
                                count(*) AS articles,
@@ -112,12 +111,11 @@ class SentimentRepository:
                                count(*) FILTER (WHERE label = 'neutral') AS neutral,
                                count(*) FILTER (WHERE label = 'negative') AS negative
                         FROM article_sentiments
-                        WHERE symbols @> ARRAY[CAST(:symbol AS text)]
-                          AND (published_at AT TIME ZONE 'UTC')::date >= :since
+                        WHERE {condition} (published_at AT TIME ZONE 'UTC')::date >= :since
                         GROUP BY 1 ORDER BY 1
-                        """
+                        """  # noqa: S608
                     ),
-                    {"symbol": symbol, "since": since},
+                    parameters,
                 )
                 .mappings()
                 .all()

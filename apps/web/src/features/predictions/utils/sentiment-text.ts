@@ -21,6 +21,12 @@ export function formatSentiment(score: number): string {
   return rounded > 0 ? `+${text}` : rounded < 0 ? `-${text}` : text;
 }
 
+/** Un jour de l'axe : « 20/10 », assez court pour ne pas chevaucher ses voisins. */
+export function formatAxisDay(day: string): string {
+  const [, month, dayOfMonth] = day.split("-");
+  return `${dayOfMonth ?? ""}/${month ?? ""}`;
+}
+
 export function formatArticleCount(count: number): string {
   return formatNumber(String(count), 0);
 }

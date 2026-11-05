@@ -3,6 +3,7 @@ import type {
   AssetScoreResponse,
   InstrumentSentimentResponse,
   JobResponse,
+  MarketSentimentResponse,
   MarketSignalsResponse,
   PredictionAnalysisResponse,
   SentimentThemesResponse,
@@ -405,8 +406,24 @@ export function fakeInstrumentSentiment(
   return {
     symbol: "AIR",
     days: [
-      { day: "2026-10-20", score: 0.4, articles: 2, positive: 1, neutral: 1, negative: 0 },
-      { day: "2026-10-21", score: -0.2, articles: 1, positive: 0, neutral: 0, negative: 1 },
+      {
+        day: "2026-10-20",
+        score: 0.4,
+        rollingScore: 0.4,
+        articles: 2,
+        positive: 1,
+        neutral: 1,
+        negative: 0,
+      },
+      {
+        day: "2026-10-21",
+        score: -0.2,
+        rollingScore: 0.2,
+        articles: 1,
+        positive: 0,
+        neutral: 0,
+        negative: 1,
+      },
     ],
     latest: [
       {
@@ -429,6 +446,19 @@ export function fakeInstrumentSentiment(
   };
 }
 
+export function fakeMarketSentiment(
+  overrides: Partial<MarketSentimentResponse> = {},
+): MarketSentimentResponse {
+  return {
+    days: fakeInstrumentSentiment().days,
+    analysedSince: "2026-07-29",
+    method: "FinBERT pour les titres en anglais",
+    credit: FAKE_SENTIMENT_CREDIT,
+    disclaimer: "Simulation éducative — pas un conseil en investissement.",
+    ...overrides,
+  };
+}
+
 export function fakeSentimentThemes(
   overrides: Partial<SentimentThemesResponse> = {},
 ): SentimentThemesResponse {
@@ -440,7 +470,6 @@ export function fakeSentimentThemes(
     previousArticles: 910,
     firstRecentDay: "2026-10-20",
     method: "Mots des titres de 7 jours, comparés aux 4 semaines d'avant",
-    credit: FAKE_SENTIMENT_CREDIT,
     ...overrides,
   };
 }

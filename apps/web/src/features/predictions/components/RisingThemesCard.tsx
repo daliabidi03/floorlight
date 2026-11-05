@@ -34,8 +34,8 @@ export function RisingThemesCard() {
         />
       )}
       {themes !== null && themes.themes.length > 0 && (
-        <div className="flex flex-col gap-3">
-          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="@container flex flex-col gap-3">
+          <ul className="grid grid-cols-1 gap-2 @2xl:grid-cols-2">
             {themes.themes.map((theme) => (
               <li
                 key={theme.word}
@@ -55,7 +55,6 @@ export function RisingThemesCard() {
             {formatDate(themes.firstRecentDay)}, {formatArticleCount(themes.previousArticles)}{" "}
             avant.
           </p>
-          <p className="text-sm text-text-muted">{themes.credit}.</p>
         </div>
       )}
     </Card>
