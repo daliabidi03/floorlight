@@ -5,6 +5,60 @@
 
 ---
 
+## 05/11/2026 — CI sobre, vérification locale temporaire, fusion de la PR #8
+
+### Fait
+
+- **Décisions de l'utilisateur appliquées :** rien à payer, dépôt privé, CI ramenée vers 3 000 minutes par mois, règle temporaire de vérification locale (ADR-032, `CLAUDE.md`, protection remise). Branches A et C de la direction artistique supprimées (`db4148a`, `3a1c1b0`, captures gardées dans `docs/captures/design/directions/`). Classeur de relecture des 60 phrases : `docs/relecture-traduction.xlsx`.
+- **CI mesurée :** 17 940 minutes par mois à l'ancien rythme (116 exécutions rejouées). Nouvelle organisation : 1 524 minutes fixes plus 38 minutes par passage de PR, soit 38 passages par mois dans le budget (ADR-032 D5).
+- **Deux défauts trouvés par la vérification complète, corrigés, tests d'abord :**
+  - la Banque nationale suisse écrit la date dans ses titres (« 2026-11-05 - Martin Schlegel… ») : retirée à la collecte, et dans les titres déjà relevés (migration 0037) ;
+  - Wikidata donne parfois `http://` : le relevé des données officielles s'arrêtait sur le site d'AbbVie, `link_checks` n'acceptant que `https://`.
+- **Un seul navigateur sur la plateforme réelle**, comme en CI (`MAX_STACK_WORKERS = 1`) : à deux, 30 parcours sur 147 échouaient au premier essai.
+- **Portée de l'audit corrigée, à signaler :** un titre de presse anglais cité tel quel (« 1,418.9 g/t ») déclenchait le contrôle des nombres français. Seul ce contrôle, et seulement sur les textes de tiers déclarés dans une autre langue (`lang`), les exclut désormais. Tous les autres contrôles lisent toujours toute la page.
+
+### Preuve de fusion (règle temporaire, ADR-032 D1)
+
+Code vérifié : commit `b7ddd3d`, plus la correction de portée de l'audit (`e2e/site-audit.spec.ts`, aucun code de l'application).
+
+| Vérification | Résultat |
+|---|---|
+| `task check` | tests verts : 1 050 web, 22 + 43 + 18 + 33 + 16 + 3 bibliothèques Python, 1 160 market-engine, 136 ai-service, 19 risk-lab, Java, 188 parcours d'interface. La dernière étape, `docker compose build`, a expiré sur un verrou de téléchargement de `uv`, cache froid juste après son nettoyage : `task build` rejoué seul, vert |
+| `task test:e2e:stack` | **148 réussis, 1 échec, 0 rattrapé**, 133 ignorés par conception (interface seule), 27,9 min, 0 erreur 504, 0 gel |
+| L'échec restant | audit du client, le titre anglais ci-dessus, aux deux tentatives. Après correction de portée, `e2e/site-audit.spec.ts` entier rejoué sur la plateforme réelle : **4 réussis sur 4**, 3,2 min |
+| Après la correction | Prettier, ESLint et types verts sur le fichier modifié |
+
+**Limite de cette preuve :** l'ensemble n'est pas un seul passage entièrement vert. C'est un passage de 148 parcours, plus l'audit rejoué seul après une correction limitée au test.
+
+### Exécutions précédentes sur 8eab7ba, écartées et expliquées
+
+| Exécution | Résultat | Cause |
+|---|---|---|
+| 1 (2 navigateurs) | 131 réussis, 16 échecs | gel de 65 s du conteneur `core-api` (« clock leap ») et 504 partout ; machine en forte pression mémoire |
+| 2 (2 navigateurs, 1 relance) | 119 réussis, 16 rattrapés, 14 échecs | saturation : charge jusqu'à 29 ; pas de gel cette fois, donc le gel seul n'expliquait pas tout |
+| 3 (1 navigateur, 1 relance) | 146 réussis, 1 rattrapé, 2 échecs | une leçon de test restée publiée par l'exécution 2 interrompue, archivée par l'API ; l'audit juste après un pic de charge à 63 |
+| 4 et 5 (ciblées) | échecs sous charge, puis titre daté de la BNS | machine encore chaude, puis vrai défaut, corrigé ci-dessus |
+
+### En cours
+
+- Refonte premium de la page d'accueil, nouvelle branche.
+
+### Prochaine étape
+
+- Page d'accueil et logo, puis arrêt pour validation de l'utilisateur.
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | **Fusions à repasser en CI quand les minutes reviennent** (ADR-032 D4) : PR #8 | `gh workflow run ci.yml --ref main`, `gh workflow run plateforme-reelle.yml --ref main`, lire les relances, corriger, retirer la règle temporaire |
+| 2 | **Capacité de market-engine.** Un seul processus. La veille du risque (ADR-012 D17) y lance `/internal/v1/risk/reports` en continu : 20 appels par minute, environ 0,5 s chacun au calme, plusieurs secondes sous charge. Une lecture simple comme `/market/status` attend alors son tour, jusqu'au 504 | à mesurer avant la mise en ligne : une base réelle, avec beaucoup de portefeuilles, ressemble à ce poste et pas à la CI, dont la base est neuve |
+| 3 | **La base locale grossit à chaque parcours** : 521 portefeuilles, 497 comptes, dont 297 créés en deux jours | à décider avec l'utilisateur : rien n'est supprimé sans son accord (règle d'or 10) |
+| 4 | **Poste chargé :** 24 Go, 12 Go pour Docker, simulateurs iOS ouverts, swap à plus de 10 Go. La vérification locale complète prend alors 30 minutes de calme | pour une vérification fiable : attendre 10 minutes après le démarrage et ne rien lancer de lourd à côté |
+| 5 | Relecture humaine des 60 phrases traduites | l'utilisateur la fera et donnera son nom |
+
+---
+
 ## 05/11/2026 — CI bloquée par la facturation GitHub, préparation de la tranche 7e
 
 ### Fait
