@@ -29,6 +29,7 @@
 | # | Problème | Action attendue |
 |---|---|---|
 | 1 | La dernière bougie quotidienne peut être une séance en cours : volume relatif faible, note calculée sur une clôture provisoire | écarter ou signaler la séance en cours avant la tranche 7e |
+| 2 | **Requête bloquée 20 s, cause non établie.** CI de la PR #5, 05/11/2026 02:11:06 : `GET /api/v1/market/instruments` sur `/admin/audit-log`. Nginx l'a reçue, n'a rien eu de l'amont, a fini en 499 quand le navigateur a abandonné. Le gateway coupe pourtant à 10 s : le blocage serait entre Nginx et le gateway, ou dans un filtre du gateway. Une fois en quatre exécutions complètes, passé à la relance, route non modifiée. Les journaux du gateway et de market-engine pour cette minute manquent du rapport de CI | garder ces journaux dans `stack-logs.txt`, puis chercher à la prochaine occurrence |
 
 ---
 
