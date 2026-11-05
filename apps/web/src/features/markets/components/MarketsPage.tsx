@@ -1,5 +1,7 @@
 import { useLocation, useNavigate } from "react-router";
 
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+import { RisingThemesCard } from "@/features/predictions/components/RisingThemesCard";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -13,6 +15,7 @@ import { MacroIndicatorsCard } from "./MacroIndicatorsCard";
 import { MarketsCatalogue } from "./MarketsCatalogue";
 import { NewsCard } from "./NewsCard";
 
+const AI_PERMISSION = "ai:use";
 const INSTRUMENTS = "instruments";
 const NEWS = "actualites";
 const ECONOMY = "economie";
@@ -37,6 +40,8 @@ export function MarketsPage() {
   const { hash, search } = useLocation();
   const navigate = useNavigate();
   const view = viewOfHash(hash);
+  const { hasPermission } = useCurrentUser();
+  const canUseAi = hasPermission(AI_PERMISSION);
   const catalogue = useInstrumentCatalogue();
   const markets = useMarketStatuses();
   const { status } = useMarketFeedStatus();
@@ -74,11 +79,14 @@ export function MarketsPage() {
             value: NEWS,
             label: "Actualités",
             content: (
-              <NewsCard
-                title="Actualités financières"
-                description={NEWS_DESCRIPTION}
-                filterInstruments={catalogue.instruments}
-              />
+              <div className="flex flex-col gap-6">
+                {canUseAi && <RisingThemesCard />}
+                <NewsCard
+                  title="Actualités financières"
+                  description={NEWS_DESCRIPTION}
+                  filterInstruments={catalogue.instruments}
+                />
+              </div>
             ),
           },
           {

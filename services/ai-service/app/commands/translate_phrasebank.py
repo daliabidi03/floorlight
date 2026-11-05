@@ -8,6 +8,7 @@ n'est jamais mélangé au jeu original sans le dire.
 
 import argparse
 import gzip
+import logging
 from pathlib import Path
 
 import pandas as pd
@@ -18,6 +19,8 @@ MODEL = "Helsinki-NLP/opus-mt-en-fr"
 REVISION = "dd7f6540a7a48a7f4db59e5c0b9c42c8eea67f18"
 BATCH_SIZE = 32
 MAX_TOKENS = 256
+
+_logger = logging.getLogger(__name__)
 
 
 def translate(sentences: list[str]) -> list[str]:
@@ -34,11 +37,12 @@ def translate(sentences: list[str]) -> list[str]:
         )
         output = model.generate(**batch, max_new_tokens=MAX_TOKENS)
         translated.extend(tokenizer.batch_decode(output, skip_special_tokens=True))
-        print(f"{min(start + BATCH_SIZE, len(sentences))} / {len(sentences)}", flush=True)
+        _logger.info("%d phrases sur %d", min(start + BATCH_SIZE, len(sentences)), len(sentences))
     return translated
 
 
 def main() -> None:
+    logging.basicConfig(level=logging.INFO)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("source", type=Path, help="CSV de Financial PhraseBank préparé")
     parser.add_argument("target", type=Path, help="CSV compressé du jeu traduit")

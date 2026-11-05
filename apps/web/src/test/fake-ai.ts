@@ -1,9 +1,11 @@
 import type {
   AssetScoreModelResponse,
   AssetScoreResponse,
+  InstrumentSentimentResponse,
   JobResponse,
   MarketSignalsResponse,
   PredictionAnalysisResponse,
+  SentimentThemesResponse,
   TrendModelResponse,
   TrendPredictionResponse,
 } from "@/shared/lib/api/generated/ai-service";
@@ -390,6 +392,55 @@ export function fakeAssetScore(overrides: Partial<AssetScoreResponse> = {}): Ass
     hasSyntheticDays: false,
     computedAt: "2026-10-27T09:00:00Z",
     disclaimer: "Simulation éducative — pas un conseil en investissement.",
+    ...overrides,
+  };
+}
+
+const FAKE_SENTIMENT_CREDIT =
+  "FinBERT (ProsusAI, CC BY-NC-SA 4.0, usage non commercial) ; Financial PhraseBank v1.0, traduit de l'anglais vers le français par traduction automatique";
+
+export function fakeInstrumentSentiment(
+  overrides: Partial<InstrumentSentimentResponse> = {},
+): InstrumentSentimentResponse {
+  return {
+    symbol: "AIR",
+    days: [
+      { day: "2026-10-20", score: 0.4, articles: 2, positive: 1, neutral: 1, negative: 0 },
+      { day: "2026-10-21", score: -0.2, articles: 1, positive: 0, neutral: 0, negative: 1 },
+    ],
+    latest: [
+      {
+        articleId: 1,
+        title: "Airbus raises its delivery target",
+        link: "https://exemple.test/1",
+        publisher: "Yahoo Finance",
+        publishedAt: "2026-10-21T08:00:00Z",
+        language: "en",
+        label: "positive",
+        score: 0.82,
+      },
+    ],
+    analysedSince: "2026-07-29",
+    method:
+      "FinBERT pour les titres en anglais ; en français, un classifieur appris sur Financial PhraseBank traduit automatiquement. Seuls les titres sont analysés, jamais l'article",
+    credit: FAKE_SENTIMENT_CREDIT,
+    disclaimer: "Simulation éducative — pas un conseil en investissement.",
+    ...overrides,
+  };
+}
+
+export function fakeSentimentThemes(
+  overrides: Partial<SentimentThemesResponse> = {},
+): SentimentThemesResponse {
+  return {
+    themes: [
+      { word: "inflation", recentArticles: 12, previousArticles: 8, lift: 6.2, meanScore: -0.31 },
+    ],
+    recentArticles: 240,
+    previousArticles: 910,
+    firstRecentDay: "2026-10-20",
+    method: "Mots des titres de 7 jours, comparés aux 4 semaines d'avant",
+    credit: FAKE_SENTIMENT_CREDIT,
     ...overrides,
   };
 }

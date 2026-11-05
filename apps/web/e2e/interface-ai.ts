@@ -25,6 +25,35 @@ export async function mockAi(page: Page): Promise<void> {
     const symbol = new URL(route.request().url()).pathname.split("/").at(-1) ?? "";
     return route.fulfill({ json: { symbol, score: null } });
   });
+  await page.route("**/api/v1/ai/sentiment/instruments/*", (route) => {
+    const symbol = new URL(route.request().url()).pathname.split("/").at(-1) ?? "";
+    return route.fulfill({
+      json: {
+        symbol,
+        days: [],
+        latest: [],
+        analysedSince: "2026-08-01",
+        method: "FinBERT",
+        credit: "FinBERT",
+        disclaimer: "Simulation éducative — pas un conseil en investissement.",
+      },
+    });
+  });
+  await page.route("**/api/v1/ai/sentiment/themes", (route) =>
+    route.fulfill({
+      json: {
+        themes: [],
+        recentArticles: 0,
+        previousArticles: 0,
+        firstRecentDay: "2026-10-20",
+        method: "Mots des titres de 7 jours",
+        credit: "FinBERT",
+      },
+    }),
+  );
+  await page.route("**/api/v1/ai/sentiment/status", (route) =>
+    route.fulfill({ json: { latestRun: null, analysedArticles: 0, credit: "FinBERT" } }),
+  );
   await page.route("**/api/v1/ai/asset-analyses", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/v1/ai/asset-score-models", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/v1/ai/trend-models", (route) => route.fulfill({ json: trendModels }));

@@ -320,8 +320,12 @@ services:
       OMP_NUM_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
       MPLCONFIGDIR: /tmp/matplotlib
+      # Poids de FinBERT (440 Mo), téléchargés une fois au premier usage
+      HF_HOME: /models/huggingface
       # Touché à chaque tour de boucle et à chaque bloc de la validation walk-forward
       HEARTBEAT_FILE: /tmp/ai-jobs.heartbeat
+    volumes:
+      - ai-models:/models
     healthcheck:
       # Vivant si le fichier a moins de 60 s : un bloc walk-forward du LSTM prend quelques secondes
       test: ["CMD-SHELL", "test -n \"$$(find /tmp/ai-jobs.heartbeat -newermt '-60 seconds' 2>/dev/null)\""]
@@ -527,6 +531,7 @@ volumes:
   postgres-data:
   redis-data:
   mlflow-data:
+  ai-models:
   prometheus-data:
   grafana-data:
   web-certificates:

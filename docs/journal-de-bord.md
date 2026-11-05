@@ -5,6 +5,43 @@
 
 ---
 
+## 05/11/2026 — Phase 7, tranche 7c-2 : sentiment des actualités (IA-SNT-01)
+
+### Fait
+
+- **Sentiment par titre, par actif et par jour** (ADR-028 D10, F-AI-11, F-AI-12) : FinBERT en anglais, TF-IDF et régression logistique sur le jeu traduit en français, score de -1 à +1, analyse reprise au dernier titre lu.
+- **Résultat réel** : 1 982 titres analysés (1 701 en anglais, 281 en français). FinBERT 87,4 % contre 60,4 % pour la classe majoritaire, mesure optimiste car il a appris sur ce jeu, et l'écran le dit. Français 75,3 % contre 59,4 %.
+- **Écrans** : carte « Ce que disent les actualités » sur la fiche actif, « Thèmes en hausse » dans l'onglet Actualités de Marchés, panneau « Sentiment des actualités » dans Modèles d'IA.
+- **Glossaire** : sentiment des actualités, thème en hausse (V54).
+- **FinBERT hors de l'image** : 440 Mo dans le volume `ai-models`, monté par `ai-jobs` seulement.
+- **Modèle de données** : tables de la tranche 7b, oubliées dans `docs/modele-de-donnees.md`, ajoutées avec celles de la 7c.
+
+### Problèmes rencontrés et corrigés
+
+- **`GET /sentiment/themes` dépassait les 10 s du gateway (504)** : chaque titre était redécoupé pour chaque mot candidat. Vu par le parcours réel sur 1 500 titres, jamais sur les données de test. Test qui le reproduit écrit d'abord (`test_each_title_is_split_only_once`), réponse en moins de 0,6 s ensuite.
+- **Relecture des captures** : milliers non formatés (« 2021 titres »), « -0,00 », légende tronquée, 8 titres en cartes de quatre lignes sur téléphone, courbe sans intérêt pour un seul jour. Tous corrigés, tests à l'appui.
+- **Licence** : ADR-028 D5 veut la restriction sur chaque écran ; la carte des thèmes ne citait rien, le crédit ne disait pas « usage non commercial ». Corrigé.
+
+### En cours
+
+- CI de la PR de la tranche.
+
+### Prochaine étape
+
+- Tranche 7c-3 : évolution du sentiment du marché (IA-SNT-02), puis 7c-4 (IA-SNT-03).
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | **Relecture humaine de la traduction** : ADR-020 D7 demande de publier sa qualité, avec le nom des relecteurs | une personne relit les 60 phrases de `services/ai-service/app/data/relecture-traduction.csv` ; rien n'est inventé à sa place |
+| 2 | FinBERT se trompe sur des titres réels : « Futures Rise, Techs Fall […] Buy Signals In Postelection Rally » reçoit -0,88 | limite du modèle, à garder en tête pour l'usage comme variable en 7c-4 ; la comparaison « avec / sans sentiment » tranchera |
+| 3 | Le flux d'actualités a repris le 04/11 après l'incident Docker : 397 titres sur les 4 semaines d'avant, 1 533 sur 7 jours. Le multiplicateur compare des fréquences, mais ses bases sont déséquilibrées | se résorbe avec le temps |
+| 4 | La dernière bougie quotidienne peut être une séance en cours (tranche 7b-2) | à traiter avant la tranche 7e |
+| 5 | Requête bloquée 20 s en CI, cause non établie (tranche 7b-2) | à surveiller |
+
+---
+
 ## 05/11/2026 — Phase 7, tranche 7b-2 : score des actifs (IA-PRD-04)
 
 ### Fait

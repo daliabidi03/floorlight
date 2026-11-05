@@ -8,7 +8,7 @@
 | Licence | CC BY-NC-SA 3.0, comme le jeu d'origine : usage non commercial, attribution, partage dans les mêmes conditions |
 | Modification | Ajout de `sentence_fr`. Les phrases et les étiquettes d'origine ne sont pas modifiées |
 | Traduction | `Helsinki-NLP/opus-mt-en-fr` (Apache 2.0), révision figée, exécuté sur le poste le 05/11/2026 |
-| Reproduire | `uv run python -m app.commands.translate_phrasebank <phrases.csv> data/financial-phrasebank-fr.csv.gz` |
+| Reproduire | `uv run python -m app.commands.translate_phrasebank <phrases.csv> app/data/financial-phrasebank-fr.csv.gz` |
 | Décision | ADR-020 D7, ADR-028 D10 |
 
 Ce jeu n'est **jamais mélangé** au jeu original sans le dire : un modèle entraîné dessus le déclare, et ses mesures sont données langue par langue.

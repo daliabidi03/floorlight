@@ -15,7 +15,7 @@ from app.core.security import build_access_token_verifier
 from app.ml.model_store import MlflowModelStore
 from app.services.asset_score_repository import AssetScoreRepository
 from app.services.asset_score_service import AssetScoreService
-from app.services.market_history_client import create_market_history
+from app.services.market_history_client import create_market_history, create_news_titles
 from app.services.market_signal_service import MarketSignalService
 from app.services.trend_model_repository import TrendModelRepository
 from app.services.trend_prediction_service import TrendPredictionService
@@ -38,6 +38,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         settings.market_engine_internal_url, settings.internal_api_token
     )
     app.state.market_history = history
+    news_titles = create_news_titles(
+        settings.market_engine_internal_url, settings.internal_api_token
+    )
+    app.state.news_titles = news_titles
     app.state.model_store = MlflowModelStore(settings.mlflow_tracking_uri)
     # Un seul service de prédiction : il garde les modèles chargés et les prédictions récentes
     app.state.trend_predictions = TrendPredictionService(
@@ -49,6 +53,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     )
     yield
     history.client.close()
+    news_titles.client.close()
     engine.dispose()
 
 

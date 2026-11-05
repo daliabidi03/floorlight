@@ -211,6 +211,8 @@ export const GLOSSARY_CODES = [
   "isolation-depth",
   "asset-risk-score",
   "expected-performance",
+  "news-sentiment",
+  "rising-theme",
   "walk-forward",
   "prediction-interval",
   "interval-coverage",
