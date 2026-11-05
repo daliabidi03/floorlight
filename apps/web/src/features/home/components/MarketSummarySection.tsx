@@ -1,20 +1,19 @@
 import { useState } from "react";
 
-import { methodHref, methodSourceName } from "@/features/sources/utils/methods";
-import { formatDateTime } from "@/shared/i18n/format";
+import { usePublicPlaces } from "@/features/markets/hooks/usePublicPlaces";
 import type { OverviewPeriod } from "@/shared/lib/api/generated/market-engine";
+import { classNames } from "@/shared/lib/class-names";
 import { ErrorState } from "@/shared/ui/ErrorState";
-import { SectionTitle } from "@/shared/ui/SectionTitle";
 import { Skeleton } from "@/shared/ui/Skeleton";
-import { SourceLink } from "@/shared/ui/SourceLink";
-import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { useMarketSummary } from "../hooks/useMarketOverview";
-import { summaryTakeaway } from "../utils/overview";
+import { HomeSectionTitle } from "./HomeSectionTitle";
 import { IndexList } from "./IndexList";
 import { IndicatorCards } from "./IndicatorCards";
 import { PeriodPicker } from "./PeriodPicker";
 import { SummaryChart } from "./SummaryChart";
+
+import { RESERVED_HEIGHTS } from "../utils/reserved-heights";
 
 /**
  * « Résumé des marchés » (refonte 2) : le grand graphique d'un indice choisi, la liste des indices
@@ -26,6 +25,7 @@ export function MarketSummarySection() {
   const [period, setPeriod] = useState<OverviewPeriod>("ONE_DAY");
   const [chosen, setChosen] = useState<string | null>(null);
   const { summary, isSignedIn, isLoading, error, retry } = useMarketSummary(period);
+  const { places } = usePublicPlaces();
   const choosable =
     summary === null
       ? []
@@ -43,12 +43,17 @@ export function MarketSummarySection() {
       : [...summary.indices, ...summary.indicators].filter((item) => item.isRestricted).length;
 
   return (
-    <section aria-labelledby="resume-des-marches" className="flex flex-col gap-5">
-      <SectionTitle
+    <section
+      aria-labelledby="resume-des-marches"
+      className={classNames(
+        "mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-20 md:px-8 md:py-28",
+        RESERVED_HEIGHTS.summary,
+      )}
+    >
+      <HomeSectionTitle
         id="resume-des-marches"
-        title="Résumé des marchés"
-        to="/markets?classe=INDEX"
-        description="Les grands indices, le dinar, l'or, le pétrole et les taux à 10 ans, en direct."
+        title="Le marché, maintenant."
+        size="vast"
         actions={<PeriodPicker label="Période du résumé" value={period} onChange={setPeriod} />}
       />
       {error !== null && summary === null ? (
@@ -56,7 +61,7 @@ export function MarketSummarySection() {
       ) : isLoading || summary === null ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <Skeleton className="h-[420px] w-full" />
-          <Skeleton className="h-[420px] w-full" />
+          <Skeleton className="h-[360px] w-full lg:h-[420px]" />
         </div>
       ) : (
         <>
@@ -67,12 +72,13 @@ export function MarketSummarySection() {
                 les quarts d'heure.
               </div>
             ) : (
-              <SummaryChart item={selected} period={period} />
+              <SummaryChart item={selected} period={period} places={places} />
             )}
             <IndexList
               title={isVisitorView ? "À suivre" : "Indices majeurs"}
               items={isVisitorView ? choosable : summary.indices}
               reservedCount={reservedCount}
+              places={places}
               selected={selected?.symbol ?? null}
               onSelect={setChosen}
             />
@@ -83,17 +89,6 @@ export function MarketSummarySection() {
               selected={selected?.symbol ?? null}
               onSelect={setChosen}
             />
-          )}
-          <TakeawayLine>{summaryTakeaway(summary)}</TakeawayLine>
-          {summary.measuredAt !== null && (
-            <p className="flex flex-wrap items-baseline gap-x-2 text-xs text-text-muted">
-              Variations en direct ; cours de départ relevés le {formatDateTime(summary.measuredAt)}
-              .
-              <SourceLink
-                href={methodHref("variations")}
-                sourceName={methodSourceName("variations")}
-              />
-            </p>
           )}
         </>
       )}

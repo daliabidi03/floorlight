@@ -69,3 +69,8 @@ export function methodSourceName(key: MethodKey): string {
   const method = METHODS.find((candidate) => candidate.key === key);
   return `calcul de Floorlight, méthode « ${method?.title ?? key} »`;
 }
+
+/** Le texte d'une méthode : la phrase « comment c'est calculé » d'une fiche de source. */
+export function methodText(key: MethodKey): string {
+  return METHODS.find((method) => method.key === key)?.text ?? "";
+}

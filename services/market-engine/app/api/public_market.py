@@ -32,9 +32,16 @@ from app.schemas.public_market import (
     PublicFiguresResponse,
     SearchHitResponse,
     WorldInflationResponse,
+    to_official_origin,
     to_search_hit_response,
 )
+from app.services.data_source_repository import DataSourceRepository
 from app.services.news_service import NewsQuery
+from app.services.public_provenance import (
+    BOND_SOURCE_CODES,
+    catalogue_built_at,
+    class_origins,
+)
 from app.services.world_inflation_service import WORLD_BANK_SOURCE
 
 MAX_PUBLIC_ARTICLES = 12
@@ -61,20 +68,29 @@ def get_public_figures(
 
 
 def _public_figures(
-    catalogue: Catalogue, clock: MarketClock, sources: DataSources
+    catalogue: Catalogue, clock: MarketClock, sources: DataSourceRepository
 ) -> PublicFiguresResponse:
     instruments = catalogue.search_instruments(None, None)
     counts = Counter(instrument.asset_class for instrument in instruments)
+    by_code = {source.code: source for source in sources.find_all(BOND_SOURCE_CODES)}
     return PublicFiguresResponse(
         instruments=len(instruments),
         tradable=sum(1 for instrument in instruments if instrument.is_tradable),
         by_asset_class=[
-            AssetClassCount(asset_class=asset_class, instruments=counts[asset_class])
+            AssetClassCount(
+                asset_class=asset_class,
+                instruments=counts[asset_class],
+                origins=[
+                    to_official_origin(origin)
+                    for origin in class_origins(asset_class, instruments, by_code)
+                ],
+            )
             for asset_class in AssetClass
             if counts[asset_class] > 0
         ],
         places=len(catalogue.describe_markets(clock())),
         official_sources=len(sources.find_official()),
+        catalogue_built_at=catalogue_built_at(),
     )
 
 

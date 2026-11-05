@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { lettersOf, toneOf } from "./monogram";
+import { lettersOf, TONES, toneOf } from "./monogram";
 
 describe("monogrammes générés (aucun logo de marque)", () => {
   it("garde au plus trois lettres du symbole, sans tiret", () => {
@@ -11,6 +11,12 @@ describe("monogrammes générés (aucun logo de marque)", () => {
 
   it("donne toujours la même teinte de la palette à un même symbole", () => {
     expect(toneOf("KO")).toBe(toneOf("KO"));
-    expect(toneOf("KO")).toMatch(/^--chart-[1-6]$/);
+    expect(TONES).toContain(toneOf("KO"));
+  });
+
+  it("n'emprunte jamais une teinte proche du gain ou de la perte", () => {
+    for (const reserved of ["--gain", "--loss", "--chart-3", "--chart-6"]) {
+      expect(TONES).not.toContain(reserved);
+    }
   });
 });

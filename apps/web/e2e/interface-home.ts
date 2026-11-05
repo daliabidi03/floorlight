@@ -229,9 +229,23 @@ export async function mockHome(page: Page): Promise<void> {
       json: {
         instruments: 1082,
         tradable: 1056,
-        byAssetClass: [],
+        byAssetClass: [
+          {
+            assetClass: "EQUITY",
+            instruments: 956,
+            origins: [
+              {
+                name: "New York Stock Exchange",
+                url: "https://www.nyse.com/",
+                dataDate: "2026-10-30",
+                retrievedAt: "2026-11-05T09:30:00Z",
+              },
+            ],
+          },
+        ],
         places: 30,
         officialSources: 20,
+        catalogueBuiltAt: "2026-10-30T14:33:13Z",
       },
     }),
   );

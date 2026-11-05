@@ -37,3 +37,29 @@ export const NEXT_CHANGE_VERBS: Record<SessionState, string> = {
   CLOSED: "ferme",
   PRE_OPEN: "entre en pré-ouverture",
 };
+
+/** Les instruments cotés en ce moment : ceux des places ouvertes, d'après leurs horaires publiés. */
+export function openInstrumentsOf(places: PublicPlaceResponse[]): number {
+  return places
+    .filter((place) => place.sessionState === "OPEN")
+    .flatMap((place) => place.instruments)
+    .reduce((sum, item) => sum + item.instruments, 0);
+}
+
+/**
+ * Les prochains changements de séance, les plus proches d'abord : une seule place par instant
+ * (l'Europe ferme d'un bloc à 17:30) et par ville, pour montrer le tour du monde.
+ */
+export function nextChangesOf(places: PublicPlaceResponse[], count: number): PublicPlaceResponse[] {
+  const seen = new Set<string>();
+  return [...places]
+    .sort((left, right) => left.nextChangeAt.localeCompare(right.nextChangeAt))
+    .filter((place) => {
+      const name = place.city ?? place.name;
+      const isNew = !seen.has(name) && !seen.has(place.nextChangeAt);
+      seen.add(name);
+      seen.add(place.nextChangeAt);
+      return isNew;
+    })
+    .slice(0, count);
+}

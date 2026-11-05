@@ -88,7 +88,7 @@ test.describe("page Découvrir, le récit de la salle de marché", () => {
     // grandir la page pendant le défilement doux, qui peut finir avant le bas réel sur une machine
     // chargée : on y retourne jusqu'à ce que le défilement soit posé
     const dataOrigin = page.getByRole("contentinfo").getByRole("link", {
-      name: "D'où viennent les données",
+      name: "Sources et méthodologie",
     });
     await expect(async () => {
       await dataOrigin.scrollIntoViewIfNeeded();

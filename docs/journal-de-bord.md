@@ -5,6 +5,89 @@
 
 ---
 
+## 05/11/2026 — Accueil validé et fusionné : vidéo seule, plus aucun décalage
+
+### Fait
+
+- **Validation de l'utilisateur :** accueil et logo validés, avec deux retraits : le plancher de lumière et la section « Un ordre a un prix ». La vidéo tourne seule, en boucle permanente ; avec « réduire les animations », l'image fixe reste. Le chiffre des instruments cotés et l'état des places restent.
+- **Supprimés (accord de l'utilisateur) :** `GlassParallax`, `LiveRoomStatus`, `SpectrumBeam`, `SpectrumLegend`, `TopMoverPane`, puis `LightFloor`, `OrderTicketSection` et leur géométrie.
+- **EXT-11 mis à jour dans `docs/01` à la demande de l'utilisateur :** la planète a sa section dans l'accueil.
+- **Trois défauts réels trouvés par la vérification, corrigés à leur cause, aucun test assoupli :**
+  - six sections de l'accueil avaient un squelette moins haut que leur contenu, de 20 à 335 px : sur un réseau lent, la page sautait. Hauteurs réservées (`utils/reserved-heights.ts`), nouveau parcours « réseau lent » à 1 440, 768 et 390 px ;
+  - le bandeau des cotations : le prix et la variation ont une place fixe, un signe de plus ne pousse plus les cotations suivantes. C'était le décalage intermittent noté au journal ;
+  - page Découvrir : « Passer l'ordre » perdait le focus pendant l'ordre ; il le garde (`aria-disabled`).
+
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `725f926` | vert : 1 064 web, 22 + 43 + 18 + 33 + 16 + 3 bibliothèques Python, 1 167 market-engine, 136 ai-service, 19 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 154 réussis, 133 réservés à l'interface seule, **aucun échec, aucun rattrapage** ; 22 min, charge 3 à 4 |
+| Lighthouse mobile, plateforme réelle | 92 (90, 93, 92), accessibilité 100, CLS 0 |
+
+**Après ce commit :** seuls ce journal, la matrice et les captures changent.
+
+**Machine pendant la vérification :** trois passages ont échoué sans rapport avec le code, sous une charge de 146 à 274 due aux tests d'un autre projet lancés en boucle. L'utilisateur les a arrêtés, le passage suivant est celui du tableau.
+
+### Fusions locales à rejouer en CI quand les minutes reviennent (ADR-032 D4)
+
+PR #8 (`5aa4340`) · PR de cette branche.
+
+### Prochaine étape
+
+- Section 3 de la demande : règle sur les valeurs de marché, audit de tout le site.
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | La sauvegarde `20261104T151805Z-apres-reconstruction` a été évincée par la rotation (7 gardées) : `task db:backup:before-migrations` lancé sans nouvelle migration | Ne le lancer qu'avant une vraie migration ; signalé à l'utilisateur |
+| 2 | Relecture humaine des 60 phrases traduites | L'utilisateur, `docs/relecture-traduction.xlsx` |
+| 3 | Pas de critique indépendante des écrans refaits depuis le quatrième sous-agent : limite de 3 par session | Prochaine session |
+
+---
+
+## 05/11/2026 — Page d'accueil premium et logo : point de contrôle
+
+### Fait
+
+- **Fusion de la PR #8** selon la règle temporaire (entrée suivante).
+- **Accueil refait** (ADR-033) : vidéo du port de Hong Kong (Lam Bill, Pexels, licence vérifiée), plancher de lumière, sections de compositions différentes, ticket d'exécution réglable qui s'additionne (`marketValue`), logo « le F en dalles » et ses deux pistes écartées, champagne et encres, pied de page refait, avertissement dans le pied de page (NFR-10 modifié à la demande de l'utilisateur).
+- **Sources :** fiche `SourceHint` au survol, au focus et au toucher ; `market-engine` donne l'origine de chaque compte ; `e2e/public-links.spec.ts` survole chaque chiffre et vérifie chaque lien sur le réseau réel.
+- **Sous-agent critique :** douze remarques, toutes traitées (ADR-033).
+- **Effets hors de l'accueil :** les pastilles n'empruntent plus ni vert ni rouge sur tout le site ; le logo et le favicon changent partout, car ce sont les mêmes composants.
+
+### Vérification du point de contrôle
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `7998b47` | vert : 1 071 web, 22 + 43 + 18 + 33 + 16 + 3 bibliothèques Python, 1 167 market-engine, 136 ai-service, 19 risk-lab, Java, 190 parcours d'interface, images |
+| Parcours réels complets, même commit | 147 réussis, 1 rattrapé, 3 échecs : le décalage de l'accueil, corrigé ensuite, et un 504 sur `/ai/market-signals` sous charge (la route répond en 2 s au calme) |
+| Parcours rejoués après correction | `screens`, `home` : 10 sur 10 ; `markets`, `site-audit`, `public-links` : verts, 1 rattrapé (décalage du bandeau de cotations) |
+| Lighthouse mobile final | 90 (85, 90, 91), accessibilité 100, CLS 0 |
+| Trace `chrome-devtools` (téléphone simulé) | 60 images/s, aucune tâche longue, aucun décalage |
+
+**Pas encore une preuve de fusion :** les derniers commits sont limités à `HomeHero`, `SourceHint` et `SourceCard`. La vérification complète sera refaite sur le commit fusionné, après validation, avec l'application du logo et des couleurs au reste du site.
+
+### En cours
+
+- En attente de la validation de l'utilisateur.
+
+### Prochaine étape
+
+- Après validation : logo et couleurs sur le reste du site, puis tranche 7e.
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | Cinq composants de l'ancien premier écran ne servent plus (`GlassParallax`, `LiveRoomStatus`, `SpectrumBeam`, `SpectrumLegend`, `TopMoverPane`) | les supprimer avec l'accord de l'utilisateur (règle d'or 10) |
+| 2 | EXT-11 : la planète n'est plus le fond de l'accueil, mais une section | à valider ; `docs/01` n'a pas été modifié sur ce point |
+| 3 | Décalage ponctuel du bandeau de cotations de l'application, relevé sur l'écran « Marchés » : parcours rattrapé pour un client ; le même écart avait fait échouer un parcours sur 8eab7ba, avant cette refonte | à corriger, largeur des lignes du bandeau |
+| 4 | Sous-agents : le critique est le 4e de cette très longue session, la demande de l'utilisateur le réclamant expressément (règle d'or 8 : 3 au plus) | signalé à l'utilisateur |
+
+---
+
 ## 05/11/2026 — CI sobre, vérification locale temporaire, fusion de la PR #8
 
 ### Fait

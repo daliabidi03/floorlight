@@ -8,13 +8,12 @@ import type {
   OverviewItemResponse,
   OverviewPeriod,
 } from "@/shared/lib/api/generated/market-engine";
-import { methodHref, methodSourceName } from "@/features/sources/utils/methods";
+import { usePublicPlaces } from "@/features/markets/hooks/usePublicPlaces";
 import { formatPlainNumber } from "@/shared/i18n/format";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
-import { SourceLink } from "@/shared/ui/SourceLink";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { useMarketMovers } from "../hooks/useMarketOverview";
@@ -50,7 +49,6 @@ export function MoversPanel({
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <PeriodPicker label={`Période : ${name}`} value={period} onChange={setPeriod} />
         <Link
           to={allTo}
           className="inline-flex min-h-10 items-center gap-1 text-sm text-accent-text hover:underline"
@@ -58,6 +56,7 @@ export function MoversPanel({
           Voir tout : {name}
           <ChevronRight aria-hidden="true" className="size-4" />
         </Link>
+        <PeriodPicker label={`Période : ${name}`} value={period} onChange={setPeriod} />
       </div>
       {error !== null && movers === null ? (
         <ErrorState
@@ -88,6 +87,7 @@ function MoversRows({
   isSignedIn: boolean;
   period: OverviewPeriod;
 }) {
+  const { places } = usePublicPlaces();
   if (movers.measured === 0 && movers.restricted > 0) {
     return <RestrictedMarket name={name} restricted={movers.restricted} />;
   }
@@ -112,6 +112,7 @@ function MoversRows({
                       key={item.symbol}
                       item={item}
                       rank={index + 1}
+                      places={places}
                       hasOwnBadge={sharedKinds === null}
                     />
                   ))}
@@ -139,10 +140,9 @@ function MoversRows({
             inscrits et ne sont pas classés ici.{" "}
             <Link to="/sources#cours-reserves" className="underline underline-offset-4">
               Pourquoi ?
-            </Link>{" "}
+            </Link>
           </>
         )}
-        <SourceLink href={methodHref("rankings")} sourceName={methodSourceName("rankings")} />
       </p>
     </div>
   );

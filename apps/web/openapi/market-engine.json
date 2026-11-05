@@ -15521,12 +15521,21 @@
           "instruments": {
             "type": "integer",
             "title": "Instruments"
+          },
+          "origins": {
+            "items": {
+              "$ref": "#/components/schemas/OfficialOriginResponse"
+            },
+            "type": "array",
+            "title": "Origins",
+            "description": "Sites officiels derrière ce compte : places, courbes, banques centrales"
           }
         },
         "type": "object",
         "required": [
           "assetClass",
-          "instruments"
+          "instruments",
+          "origins"
         ],
         "title": "AssetClassCount"
       },
@@ -21078,6 +21087,57 @@
         ],
         "title": "OfficialLinkResponse"
       },
+      "OfficialOriginResponse": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "description": "Nom de la source officielle",
+            "examples": [
+              "Bourse de Tunis"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "title": "Url",
+            "description": "Son site : jamais une page de Floorlight"
+          },
+          "dataDate": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Datadate",
+            "description": "Date de la donnée"
+          },
+          "retrievedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retrievedat",
+            "description": "Dernier relevé de la source, en UTC"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name",
+          "url",
+          "dataDate",
+          "retrievedAt"
+        ],
+        "title": "OfficialOriginResponse"
+      },
       "OfficialReportResponse": {
         "properties": {
           "report": {
@@ -22453,6 +22513,23 @@
         ],
         "title": "PhaseSchema"
       },
+      "PlaceInstruments": {
+        "properties": {
+          "assetClass": {
+            "$ref": "#/components/schemas/AssetClass"
+          },
+          "instruments": {
+            "type": "integer",
+            "title": "Instruments"
+          }
+        },
+        "type": "object",
+        "required": [
+          "assetClass",
+          "instruments"
+        ],
+        "title": "PlaceInstruments"
+      },
       "PlatformPulseResponse": {
         "properties": {
           "quotesPerSecond": {
@@ -22800,6 +22877,12 @@
             "type": "integer",
             "title": "Officialsources",
             "description": "Institutions publiques dont les données sont citées"
+          },
+          "catalogueBuiltAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Cataloguebuiltat",
+            "description": "Date de construction du catalogue, en UTC"
           }
         },
         "type": "object",
@@ -22808,7 +22891,8 @@
           "tradable",
           "byAssetClass",
           "places",
-          "officialSources"
+          "officialSources",
+          "catalogueBuiltAt"
         ],
         "title": "PublicFiguresResponse"
       },
@@ -23236,6 +23320,25 @@
             "examples": [
               "S&P 500"
             ]
+          },
+          "instruments": {
+            "items": {
+              "$ref": "#/components/schemas/PlaceInstruments"
+            },
+            "type": "array",
+            "title": "Instruments",
+            "description": "Instruments actifs cotés ici, par classe d'actifs"
+          },
+          "officialOrigin": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OfficialOriginResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Site officiel de la place ; aucun pour un marché de gré à gré"
           }
         },
         "type": "object",
@@ -23250,7 +23353,9 @@
           "nextChangeAt",
           "nextSessionState",
           "referenceSymbol",
-          "referenceName"
+          "referenceName",
+          "instruments",
+          "officialOrigin"
         ],
         "title": "PublicPlaceResponse"
       },

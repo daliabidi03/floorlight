@@ -540,6 +540,13 @@ export const INTERFACE_PLACES = {
       nextSessionState: "CLOSED",
       referenceSymbol: "SPX",
       referenceName: "S&P 500",
+      instruments: [{ assetClass: "EQUITY", instruments: 40 }],
+      officialOrigin: {
+        name: "New York Stock Exchange",
+        url: "https://www.nyse.com/",
+        dataDate: "2026-10-28",
+        retrievedAt: "2026-11-05T09:30:00Z",
+      },
     },
     {
       code: "EURONEXT_PARIS",
@@ -553,6 +560,13 @@ export const INTERFACE_PLACES = {
       nextSessionState: "CLOSED",
       referenceSymbol: "MC",
       referenceName: "LVMH",
+      instruments: [{ assetClass: "EQUITY", instruments: 40 }],
+      officialOrigin: {
+        name: "New York Stock Exchange",
+        url: "https://www.nyse.com/",
+        dataDate: "2026-10-28",
+        retrievedAt: "2026-11-05T09:30:00Z",
+      },
     },
     {
       code: "TSE",
@@ -566,6 +580,13 @@ export const INTERFACE_PLACES = {
       nextSessionState: "PRE_OPEN",
       referenceSymbol: "7203",
       referenceName: "Toyota Motor",
+      instruments: [{ assetClass: "EQUITY", instruments: 40 }],
+      officialOrigin: {
+        name: "New York Stock Exchange",
+        url: "https://www.nyse.com/",
+        dataDate: "2026-10-28",
+        retrievedAt: "2026-11-05T09:30:00Z",
+      },
     },
     {
       code: "FOREX",
@@ -579,6 +600,13 @@ export const INTERFACE_PLACES = {
       nextSessionState: "CLOSED",
       referenceSymbol: "EURUSD",
       referenceName: "Euro / Dollar américain",
+      instruments: [{ assetClass: "EQUITY", instruments: 40 }],
+      officialOrigin: {
+        name: "New York Stock Exchange",
+        url: "https://www.nyse.com/",
+        dataDate: "2026-10-28",
+        retrievedAt: "2026-11-05T09:30:00Z",
+      },
     },
   ],
   locationSource: {

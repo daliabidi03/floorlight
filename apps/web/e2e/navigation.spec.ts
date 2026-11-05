@@ -15,7 +15,8 @@ test("la page d'accueil présente Floorlight et l'avertissement", async ({ page 
   await expect(
     page.getByRole("heading", { level: 1, name: "Voyez clair dans les marchés." }),
   ).toBeVisible();
-  await expect(page.getByRole("note")).toContainText("aucun conseil en investissement");
+  // L'avertissement est dans le pied de page de l'accueil (NFR-10, ADR-033 D8)
+  await expect(page.getByRole("contentinfo")).toContainText("aucun conseil en investissement");
 });
 
 test(

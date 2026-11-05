@@ -401,6 +401,13 @@ export function fakePublicPlaces(
         nextSessionState: "CLOSED",
         referenceSymbol: "KO",
         referenceName: "Coca-Cola",
+        instruments: [{ assetClass: "EQUITY", instruments: 345 }],
+        officialOrigin: {
+          name: "New York Stock Exchange",
+          url: "https://www.nyse.com/",
+          dataDate: "2026-10-28",
+          retrievedAt: "2026-11-05T09:30:00Z",
+        },
       },
       {
         code: "EURONEXT_PARIS",
@@ -414,6 +421,13 @@ export function fakePublicPlaces(
         nextSessionState: "PRE_OPEN",
         referenceSymbol: "AIR",
         referenceName: "Airbus",
+        instruments: [{ assetClass: "EQUITY", instruments: 39 }],
+        officialOrigin: {
+          name: "Euronext Paris",
+          url: "https://www.euronext.com/en/markets/paris",
+          dataDate: "2026-10-28",
+          retrievedAt: "2026-11-05T09:30:00Z",
+        },
       },
       {
         code: "FOREX",
@@ -427,6 +441,8 @@ export function fakePublicPlaces(
         nextSessionState: "CLOSED",
         referenceSymbol: "EURUSD",
         referenceName: "Euro / Dollar américain",
+        instruments: [{ assetClass: "FOREX", instruments: 44 }],
+        officialOrigin: null,
       },
     ],
     locationSource: {

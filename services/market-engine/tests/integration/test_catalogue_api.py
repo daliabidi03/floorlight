@@ -472,12 +472,16 @@ def test_the_places_of_the_home_map_are_public_and_carry_no_price(api: TestClien
         "timezone",
         "sessionState",
         "nextChangeAt",
+        "instruments",
+        "officialOrigin",
         "nextSessionState",
         "referenceSymbol",
         "referenceName",
     }
     assert nyse["city"] == "New York"
     assert (nyse["referenceSymbol"], nyse["referenceName"]) == ("SPX", "S&P 500")
+    assert nyse["officialOrigin"]["url"] == "https://www.nyse.com/"
+    assert {"EQUITY", "INDEX"} >= {item["assetClass"] for item in nyse["instruments"]}
     assert nyse["sessionState"] in {"PRE_OPEN", "OPEN", "CLOSED"}
     assert body["locationSource"]["code"] == "NATURAL_EARTH"
     assert "Domaine public" in body["locationSource"]["licence"]

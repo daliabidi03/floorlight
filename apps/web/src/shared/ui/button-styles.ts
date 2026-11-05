@@ -11,12 +11,12 @@ const BASE =
   "inline-flex items-center justify-center gap-2 rounded-field text-center font-medium " +
   "transition-[filter,background-color,border-color,transform,box-shadow] duration-fast ease-standard " +
   "active:scale-[0.98] motion-reduce:active:scale-100 " +
-  "disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100";
+  "disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:active:scale-100";
 
 const VARIANTS: Record<ButtonVariant, string> = {
   primary:
     "bg-accent text-accent-contrast hover:brightness-110 " +
-    "hover:shadow-[0_0_24px_-6px_var(--accent)] disabled:shadow-none",
+    "hover:shadow-[0_0_24px_-6px_var(--accent)] disabled:shadow-none aria-disabled:shadow-none",
   secondary: "border border-border bg-surface-2 text-text hover:border-text-muted",
   ghost: "bg-transparent text-text hover:bg-surface-2",
   danger: "border border-loss bg-transparent text-loss-text hover:bg-surface-2",

@@ -4,6 +4,7 @@ import { useIsNearViewport } from "@/shared/lib/useIsNearViewport";
 import { useIsPageIdle } from "@/shared/lib/useIsPageIdle";
 
 import { HomeHero } from "./HomeHero";
+import { SpectrumSection } from "./SpectrumSection";
 
 const HomeMarkets = lazy(async () => ({ default: (await import("./HomeMarkets")).HomeMarkets }));
 
@@ -12,9 +13,8 @@ const MARKETS_APPROACH_PX = 300;
 const MARKETS_PLACEHOLDER = <div aria-busy="true" className="min-h-screen" />;
 
 /**
- * Page d'accueil publique (refonte 2, ADR-022) : un portail de marché vivant. L'ouverture et ses
- * vrais chiffres d'abord ; puis le résumé des marchés, les marchés par classe, les actualités et ce
- * que Floorlight fait apprendre. Ce portail n'est chargé qu'à l'approche de l'écran, page au repos :
+ * Page d'accueil publique (ADR-033) : la salle de marché du monde, à cet instant. Le premier écran
+ * et les quatre marchés d'abord ; le reste n'est chargé qu'à l'approche de l'écran, page au repos :
  * sur téléphone, il pesait sur l'affichage de l'ouverture sans être vu (ADR-030 D3). Le récit
  * « Comment fonctionne une salle de marché » est sur la page « Découvrir ».
  */
@@ -25,6 +25,7 @@ export function HomePage() {
   return (
     <>
       <HomeHero />
+      <SpectrumSection />
       <div ref={portal}>
         {isNear && isIdle ? (
           <Suspense fallback={MARKETS_PLACEHOLDER}>

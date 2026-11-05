@@ -10,8 +10,8 @@ import {
 const FIGURES_STALE_MS = 600_000;
 /** Les flux sont lus toutes les 15 minutes : relire les titres toutes les 5 minutes suffit. */
 const NEWS_REFRESH_MS = 300_000;
-/** Deux rangées de trois sur un grand écran (passe de design 3) : la suite est sur « Marchés ». */
-const HOME_ARTICLES = 6;
+/** Un grand titre, puis deux rangées de trois (ADR-033 D1) : la suite est sur « Marchés ». */
+const HOME_ARTICLES = 7;
 
 /** Instruments, places de cotation et sources officielles, comptés par le serveur. */
 export function usePublicFigures() {

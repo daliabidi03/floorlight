@@ -25,7 +25,12 @@ from app.services.catalogue_repository import CatalogueRepository, IndexList, Re
 from app.services.errors import InstrumentNotFoundError
 from app.services.link_check_repository import LinkCheckRepository
 from app.services.link_checker import LinkCheck
-from app.services.official_links import NO_OFFICIAL_LINK, OfficialLink, links_for
+from app.services.official_links import (
+    MARKET_SITES,
+    NO_OFFICIAL_LINK,
+    OfficialLink,
+    links_for,
+)
 
 # Jours fériés et séances écourtées annoncés à l'écran : ceux des 60 prochains jours
 UPCOMING_CALENDAR_WINDOW = timedelta(days=60)
@@ -86,6 +91,11 @@ class CatalogueService:
             self.repository.catalogue_version(),
             lambda: ActiveCatalogue(self.repository.list_instruments()),
         )
+
+    def market_sites_checked_at(self) -> dict[str, datetime]:
+        """La dernière lecture de chaque site officiel de place (ADR-014 D7)."""
+        checks = self.link_checks.find_all(site.url for site in MARKET_SITES.values())
+        return {url: check.checked_at for url, check in checks.items()}
 
     def describe_markets(self, now: datetime) -> list[MarketView]:
         return [describe_market(market, now) for market in self.repository.list_markets()]

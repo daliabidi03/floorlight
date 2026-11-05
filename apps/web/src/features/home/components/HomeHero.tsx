@@ -1,54 +1,58 @@
 import { useSession } from "@/features/auth/hooks/useSession";
-import { PlanetStage } from "@/features/markets/planet3d/PlanetStage";
-import { methodHref, methodSourceName } from "@/features/sources/utils/methods";
-import { formatPlainNumber } from "@/shared/i18n/format";
+import { usePublicPlaces } from "@/features/markets/hooks/usePublicPlaces";
+import { formatClock, formatPlainNumber } from "@/shared/i18n/format";
+import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import type { Provenance } from "@/shared/lib/provenance";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { MaskReveal } from "@/shared/ui/motion/MaskReveal";
-import { SourceLink } from "@/shared/ui/SourceLink";
+import { SourceHint } from "@/shared/ui/SourceHint";
 
 import { usePublicFigures } from "../hooks/usePublicFacts";
-import { GlassParallax } from "./GlassParallax";
-import { LiveRoomStatus } from "./LiveRoomStatus";
-import { SpectrumBeam } from "./SpectrumBeam";
-import { SpectrumLegend } from "./SpectrumLegend";
-import { TopMoverPane } from "./TopMoverPane";
+import { catalogueProvenance, openPlacesProvenance } from "../utils/provenance";
+import { NEXT_CHANGE_VERBS, openInstrumentsOf, roomStatusOf } from "../utils/room-status";
+import { HeroVideo } from "./HeroVideo";
+import { MediaCredit } from "./MediaCredit";
 
-/** Largeurs fixes : dans une phrase centrée, le moindre écart déplacerait toute la ligne. */
-const INSTRUMENTS_CLASSES = "inline-block w-[4.5ch] text-left font-numeric text-text";
-const PLACES_CLASSES = "inline-block w-[2ch] text-left font-numeric text-text";
+const NOT_KNOWN = "—";
+const NO_BREAK_SPACE = "\u00a0";
+const NO_PROVENANCE: Provenance = { sources: [] };
 
 /**
- * L'ouverture de la page d'accueil, direction « Verre et lumière » (docs/02) : le marché est de la
- * lumière. Elle traverse la planète et ressort décomposée en classes d'actifs ; des vitres posées
- * devant portent les chiffres réels et bougent à des profondeurs différentes.
+ * Le premier écran (ADR-033 D2) : le port de Hong Kong de nuit, en boucle. Le chiffre des
+ * instruments cotés et l'état des places sont les faits du moment, sans aucun cours. Toujours de
+ * nuit, y compris en thème clair : le titre se lit sur la vidéo, la section suivante porte le thème
+ * choisi.
  */
 export function HomeHero() {
   const status = useSession();
   const { figures } = usePublicFigures();
-  const instruments = figures === null ? "—" : formatPlainNumber(figures.instruments);
-  const places = figures === null ? "—" : formatPlainNumber(figures.places);
+  const { places } = usePublicPlaces();
+  const timezone = usePreferencesStore((state) => state.timezone);
+  const room = roomStatusOf(places);
+  const isKnown = places.length > 0;
   return (
     <section
+      id="ouverture"
       aria-labelledby="hero-title"
-      className="relative isolate overflow-hidden border-b border-border"
+      data-theme="dark"
+      className="relative isolate overflow-hidden bg-[var(--night-0)] text-text"
     >
-      <div className="relative mx-auto flex min-h-[calc(100svh-6rem)] max-w-[1500px] flex-col px-4 pt-10 pb-8 md:px-6 lg:pt-12 lg:pb-0">
-        <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center gap-4 text-center">
+      <HeroVideo />
+      <div aria-hidden="true" className="hero-veil absolute inset-0 -z-10" />
+      <div className="mx-auto flex min-h-[calc(100svh-4rem)] max-w-[1500px] flex-col px-4 pt-[clamp(2rem,8vh,5.5rem)] pb-6 md:px-8">
+        <div className="flex max-w-4xl flex-col gap-5">
           <MaskReveal
             as="h1"
             id="hero-title"
             text="Voyez clair dans les marchés."
             isImmediate
-            className="font-display text-[clamp(2.7rem,6.6vw,6.2rem)] leading-[1.06] font-extralight tracking-[-0.045em] text-balance"
+            className="font-display text-[clamp(3rem,7.4vw,7.25rem)] leading-[0.98] font-extralight tracking-[-0.05em] text-balance"
           />
-          <p className="max-w-2xl text-lg text-text">
-            Négociez avec de l'argent virtuel sur{" "}
-            <span className={INSTRUMENTS_CLASSES}>{instruments}</span> actions, obligations,
-            matières premières et devises de <span className={PLACES_CLASSES}>{places}</span>{" "}
-            places, et voyez ce que chaque ordre coûte et risque.{" "}
-            <SourceLink href={methodHref("catalogue")} sourceName={methodSourceName("catalogue")} />
+          <p className="max-w-2xl text-lg text-balance text-text md:text-xl">
+            Un simulateur de salle de marché : de l'argent virtuel, de vraies règles, et le coût de
+            chaque ordre sous vos yeux.
           </p>
-          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-3">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
             {status === "authenticated" ? (
               <ButtonLink to="/dashboard">Ouvrir le simulateur</ButtonLink>
             ) : (
@@ -57,36 +61,61 @@ export function HomeHero() {
             <ButtonLink to="/markets" variant="ghost">
               Voir les marchés
             </ButtonLink>
+            {status !== "authenticated" && (
+              <span className="text-sm text-text-muted">0 €, sans carte bancaire</span>
+            )}
           </div>
-          {status !== "authenticated" && (
-            <p className="-mt-2 text-xs text-text-muted">0 €, sans carte bancaire</p>
-          )}
         </div>
 
-        <div className="relative mt-6 grid flex-1 grid-cols-1 gap-4 lg:mt-0 lg:block lg:min-h-[420px]">
-          <SpectrumBeam />
-          <div className="relative -z-10 mx-auto aspect-square w-[min(92vw,420px)] lg:absolute lg:[mask-image:linear-gradient(to_bottom,black_70%,transparent_97%)] lg:top-[68%] lg:left-1/2 lg:w-[min(74vh,640px)] lg:-translate-x-1/2 lg:-translate-y-1/2">
-            <div aria-hidden="true" className="prism-ring" />
-            <div aria-hidden="true" className="sphere-core" />
-            <PlanetStage className="relative size-full" />
-            <div aria-hidden="true" className="sphere-glass" />
+        <div className="mt-auto grid grid-cols-1 items-end gap-4 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
+          <div className="hero-readout min-h-28">
+            <p className="flex flex-col gap-x-3 sm:flex-row sm:items-baseline">
+              <SourceHint
+                provenance={openPlacesProvenance(places)}
+                label="instruments cotés en ce moment"
+                className="min-w-[2.7ch] font-display text-[clamp(3.25rem,6.5vw,5.75rem)] leading-none font-extralight tracking-[-0.05em] tabular-nums"
+              >
+                {isKnown ? formatPlainNumber(openInstrumentsOf(places)) : NOT_KNOWN}
+              </SourceHint>
+              <span className="text-lg">instruments cotés en ce moment</span>
+            </p>
+            {/* Le chiffre finit sa ligne : quand il arrive, aucun texte n'est poussé */}
+            <p className="mt-2 text-sm text-text">
+              sur{" "}
+              <SourceHint
+                provenance={figures === null ? NO_PROVENANCE : catalogueProvenance(figures)}
+                label="instruments au catalogue"
+                className="font-numeric"
+              >
+                {figures === null ? NOT_KNOWN : formatPlainNumber(figures.instruments)}
+              </SourceHint>
+            </p>
           </div>
-          <GlassParallax
-            depth={-22}
-            className="lg:absolute lg:top-[4%] lg:left-6 lg:w-72 xl:left-14"
-          >
-            <div className="glass-pane px-5 py-3">
-              <LiveRoomStatus />
-            </div>
-          </GlassParallax>
-          <GlassParallax
-            depth={14}
-            className="lg:absolute lg:top-[42%] lg:left-6 lg:w-72 xl:left-14"
-          >
-            <TopMoverPane />
-          </GlassParallax>
-          <SpectrumLegend figures={figures} />
+          <div className="glass-pane flex min-h-24 flex-col justify-center gap-0.5 px-5 py-3 text-sm">
+            <p className="text-text-muted">
+              <SourceHint
+                provenance={openPlacesProvenance(places)}
+                label="places ouvertes"
+                className="inline-block w-[2ch] font-numeric text-text"
+              >
+                {isKnown ? formatPlainNumber(room.openCount) : NOT_KNOWN}
+              </SourceHint>{" "}
+              places ouvertes sur {isKnown ? formatPlainNumber(room.placeCount) : NOT_KNOWN}
+            </p>
+            {/* Une ligne réservée, même vide : la vitre ne grandit pas quand les places arrivent */}
+            <p className="truncate text-text">
+              {room.next === null ? (
+                NO_BREAK_SPACE
+              ) : (
+                <>
+                  {room.next.placeName} {NEXT_CHANGE_VERBS[room.next.becomes]} à{" "}
+                  <span className="font-numeric">{formatClock(room.next.at, timezone)}</span>
+                </>
+              )}
+            </p>
+          </div>
         </div>
+        <MediaCredit />
       </div>
     </section>
   );
