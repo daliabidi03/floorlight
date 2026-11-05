@@ -10,7 +10,7 @@ import {
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
 import { FAKE_PAIRS_SUMMARY } from "@/test/fake-advanced-strategies";
-import { fakePredictionAnalysis } from "@/test/fake-ai";
+import { fakeAssetScore, fakeMarketSignals, fakePredictionAnalysis } from "@/test/fake-ai";
 import { fakeBacktest, fakeBacktestSummary } from "@/test/fake-strategies";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
@@ -41,6 +41,7 @@ function stubAnalyses(handlers: Record<string, FakeHandler> = {}, account = TRAD
     "GET /api/v1/market/backtests/b2": () => jsonResponse(200, SECOND),
     "GET /api/v1/market/pairs-backtests": () => jsonResponse(200, []),
     "GET /api/v1/ai/prediction-analyses": () => jsonResponse(200, []),
+    "GET /api/v1/ai/asset-analyses": () => jsonResponse(200, []),
     ...handlers,
   });
 }
@@ -176,6 +177,66 @@ describe("Mes analyses (UI-09)", () => {
       "href",
       "/strategies",
     );
+  });
+
+  it("rouvre une note gardée telle qu'elle était affichée, sans recalcul", async () => {
+    const user = userEvent.setup();
+    const kept = {
+      id: "k1",
+      symbol: "KO",
+      kind: "ASSET_SCORE",
+      createdAt: "2026-10-27T09:00:00Z",
+      marketSignals: null,
+      assetScore: fakeAssetScore({ symbol: "KO" }),
+    };
+    stubAnalyses({
+      "GET /api/v1/ai/asset-analyses": () => jsonResponse(200, [kept]),
+      "GET /api/v1/ai/asset-analyses/k1": () => jsonResponse(200, kept),
+    });
+    await renderAppAt("/my-analyses");
+
+    const table = await screen.findByRole("table", { name: "Mes signaux et notes gardés" });
+    expect(table).toHaveTextContent("Risque 72, performance 41");
+    await user.click(within(table).getByRole("button", { name: /Rouvrir/ }));
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "Risque et performance attendue : KO",
+    });
+    expect(await within(dialog).findByText("72")).toBeInTheDocument();
+  });
+
+  it("rouvre des signaux gardés et dit quand la liste est indisponible", async () => {
+    const user = userEvent.setup();
+    let isDown = true;
+    const kept = {
+      id: "k2",
+      symbol: "AIR",
+      kind: "MARKET_SIGNALS",
+      createdAt: "2026-10-27T09:00:00Z",
+      marketSignals: fakeMarketSignals(),
+      assetScore: null,
+    };
+    stubAnalyses({
+      "GET /api/v1/ai/asset-analyses": () =>
+        isDown
+          ? jsonResponse(503, { title: "Indisponible", status: 503, detail: "Indisponible." })
+          : jsonResponse(200, [kept]),
+      "GET /api/v1/ai/asset-analyses/k2": () => jsonResponse(200, kept),
+    });
+    await renderAppAt("/my-analyses");
+
+    const message = await screen.findByText("Vos analyses sont indisponibles pour le moment.");
+    isDown = false;
+    const state = message.closest("[role='alert']") ?? document.body;
+    await user.click(within(state as HTMLElement).getByRole("button", { name: "Réessayer" }));
+    const table = await screen.findByRole("table", { name: "Mes signaux et notes gardés" });
+    expect(table).toHaveTextContent("Baisse agitée");
+    await user.click(within(table).getByRole("button", { name: /Rouvrir/ }));
+
+    const dialog = await screen.findByRole("dialog", {
+      name: "Régime et séances inhabituelles : AIR",
+    });
+    expect(await within(dialog).findByText("Baisse agitée")).toBeInTheDocument();
   });
 
   it("le dit quand la liste est indisponible, et réessaie", async () => {

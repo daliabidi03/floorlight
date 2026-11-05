@@ -10,7 +10,7 @@ import {
   sessionHandlers,
   stubPlatform,
 } from "@/test/fake-api";
-import { fakeAiJob, fakeTrendModel } from "@/test/fake-ai";
+import { fakeAiJob, fakeAssetScoreModel, fakeTrendModel } from "@/test/fake-ai";
 import { catalogueHandlers } from "@/test/fake-market";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
@@ -29,6 +29,7 @@ function stubModels(handlers: Record<string, FakeHandler> = {}) {
     ...sessionHandlers(ADMIN),
     ...catalogueHandlers(),
     "GET /api/v1/ai/trend-models": () => jsonResponse(200, [WAITING, ACTIVE]),
+    "GET /api/v1/ai/asset-score-models": () => jsonResponse(200, []),
     ...handlers,
   });
 }
@@ -36,6 +37,62 @@ function stubModels(handlers: Record<string, FakeHandler> = {}) {
 describe("Modèles d'IA (ADM-07)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("dit qu'aucune version du score des actifs n'existe encore", async () => {
+    stubModels();
+    await renderAppAt("/admin/ai-models");
+
+    const card = await screen.findByRole("region", { name: "Score des actifs" });
+    expect(await within(card).findByText("Aucune version entraînée")).toBeInTheDocument();
+  });
+
+  it("montre les versions du score, leur verdict, et active celle qui attend", async () => {
+    const activated = fakeAssetScoreModel({ id: "a2", version: 2 });
+    const activate = vi.fn<FakeHandler>(() => jsonResponse(200, activated));
+    stubModels({
+      "GET /api/v1/ai/asset-score-models": () =>
+        jsonResponse(200, [
+          fakeAssetScoreModel({ id: "a2", version: 2, isActive: false }),
+          fakeAssetScoreModel(),
+        ]),
+      "POST /api/v1/ai/asset-score-models/a2/activate": activate,
+    });
+    await renderAppAt("/admin/ai-models");
+    const user = userEvent.setup();
+
+    const table = await screen.findByRole("table", { name: "Versions du score des actifs" });
+    expect(table).toHaveTextContent("3 instruments");
+    expect(table).toHaveTextContent("pas meilleur que sa référence");
+    await user.click(within(table).getByRole("button", { name: /^Activer/ }));
+    const dialog = await screen.findByRole("dialog", { name: "Activer la version 2 ?" });
+    await user.click(within(dialog).getByRole("button", { name: "Activer" }));
+
+    await waitFor(() => {
+      expect(activate).toHaveBeenCalledOnce();
+    });
+  });
+
+  it("lance un entraînement du score et en suit la progression", async () => {
+    const start = vi.fn<FakeHandler>(() =>
+      jsonResponse(202, fakeAiJob({ status: "QUEUED", progress: 0, message: "En attente" })),
+    );
+    stubModels({
+      "POST /api/v1/ai/asset-score-models/trainings": start,
+      "GET /api/v1/ai/jobs/j1": () => jsonResponse(200, fakeAiJob()),
+    });
+    await renderAppAt("/admin/ai-models");
+    const user = userEvent.setup();
+
+    const card = await screen.findByRole("region", { name: "Score des actifs" });
+    await user.click(within(card).getByRole("button", { name: "Entraîner une nouvelle version" }));
+
+    await waitFor(() => {
+      expect(start).toHaveBeenCalledOnce();
+    });
+    expect(
+      await within(card).findByText("Validation walk-forward : XGBoost, bloc 25 sur 60"),
+    ).toBeInTheDocument();
   });
 
   it("liste les versions par instrument : laquelle prédit, le modèle retenu, face à la référence", async () => {

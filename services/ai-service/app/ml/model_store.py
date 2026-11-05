@@ -13,9 +13,11 @@ from typing import Protocol
 
 from mlflow import MlflowClient
 
+from app.ml.asset_score_models import AssetScoreBundle
 from app.ml.trend_models import TrendModel
 
 EXPERIMENT = "floorlight-tendance"
+ASSET_SCORE_EXPERIMENT = "floorlight-score-actifs"
 BUNDLE_FILE = "trend_bundle.pkl"
 
 
@@ -44,24 +46,28 @@ class ModelStore(Protocol):
 
     def load(self, run_id: str) -> TrendBundle: ...
 
+    def save_asset_scores(self, record: TrainingRecord, bundle: AssetScoreBundle) -> str: ...
+
+    def load_asset_scores(self, run_id: str) -> AssetScoreBundle: ...
+
 
 class MlflowModelStore:
     def __init__(self, tracking_uri: str, artifact_location: str | None = None) -> None:
         self.client = MlflowClient(tracking_uri=tracking_uri)
         self.artifact_location = artifact_location
 
-    def _experiment_id(self) -> str:
-        found = self.client.get_experiment_by_name(EXPERIMENT)
+    def _experiment_id(self, name: str) -> str:
+        found = self.client.get_experiment_by_name(name)
         if found is not None:
             experiment_id: str = found.experiment_id
             return experiment_id
-        created: str = self.client.create_experiment(
-            EXPERIMENT, artifact_location=self.artifact_location
-        )
+        created: str = self.client.create_experiment(name, artifact_location=self.artifact_location)
         return created
 
-    def save(self, record: TrainingRecord, bundle: TrendBundle) -> str:
-        run = self.client.create_run(self._experiment_id(), run_name=record.run_name)
+    def _save(
+        self, experiment: str, record: TrainingRecord, bundle: TrendBundle | AssetScoreBundle
+    ) -> str:
+        run = self.client.create_run(self._experiment_id(experiment), run_name=record.run_name)
         run_id: str = run.info.run_id
         for name, value in record.params.items():
             self.client.log_param(run_id, name, value)
@@ -76,11 +82,27 @@ class MlflowModelStore:
         self.client.set_terminated(run_id)
         return run_id
 
-    def load(self, run_id: str) -> TrendBundle:
+    def _load(self, run_id: str) -> object:
         with tempfile.TemporaryDirectory() as folder:
             path = Path(self.client.download_artifacts(run_id, BUNDLE_FILE, folder))
             # Un paquet écrit par ai-service lui-même, lu dans son propre registre
-            bundle = pickle.loads(path.read_bytes())  # noqa: S301
+            bundle: object = pickle.loads(path.read_bytes())  # noqa: S301
+        return bundle
+
+    def save(self, record: TrainingRecord, bundle: TrendBundle) -> str:
+        return self._save(EXPERIMENT, record, bundle)
+
+    def load(self, run_id: str) -> TrendBundle:
+        bundle = self._load(run_id)
         if not isinstance(bundle, TrendBundle):
+            raise TypeError(f"Artefact inattendu dans l'exécution {run_id}")
+        return bundle
+
+    def save_asset_scores(self, record: TrainingRecord, bundle: AssetScoreBundle) -> str:
+        return self._save(ASSET_SCORE_EXPERIMENT, record, bundle)
+
+    def load_asset_scores(self, run_id: str) -> AssetScoreBundle:
+        bundle = self._load(run_id)
+        if not isinstance(bundle, AssetScoreBundle):
             raise TypeError(f"Artefact inattendu dans l'exécution {run_id}")
         return bundle

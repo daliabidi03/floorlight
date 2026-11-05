@@ -19,6 +19,11 @@ from app.core.config import Settings, get_settings
 from app.core.database import create_database_engine
 from app.core.redis_client import create_redis
 from app.ml.model_store import MlflowModelStore
+from app.services.asset_score_repository import AssetScoreRepository
+from app.services.asset_score_training_service import (
+    ASSET_SCORE_TRAINING_KIND,
+    AssetScoreTrainingService,
+)
 from app.services.market_history_client import create_market_history
 from app.services.trend_model_repository import TrendModelRepository
 from app.services.trend_training_service import TREND_TRAINING_KIND, TrendTrainingService
@@ -60,10 +65,18 @@ async def run_jobs(settings: Settings, stop: threading.Event) -> None:
             TrendModelRepository(engine),
             lambda: datetime.now(UTC),
         )
+        asset_scores = AssetScoreTrainingService(
+            engine,
+            jobs,
+            history,
+            MlflowModelStore(settings.mlflow_tracking_uri),
+            AssetScoreRepository(engine),
+            lambda: datetime.now(UTC),
+        )
         worker = JobWorker(
             jobs,
             RedisJobEvents(redis, settings.service_name),
-            {TREND_TRAINING_KIND: training.run},
+            {TREND_TRAINING_KIND: training.run, ASSET_SCORE_TRAINING_KIND: asset_scores.run},
             lambda: datetime.now(UTC),
             beat=lambda: beat(settings.heartbeat_file),
         )

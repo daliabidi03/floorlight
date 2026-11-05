@@ -116,7 +116,7 @@ def _current_regime(regime: RegimeOfDay, span: RegimeSpan) -> CurrentRegimeRespo
     )
 
 
-def _source(source: DataSourceInfo) -> DataSourceResponse:
+def source_response(source: DataSourceInfo) -> DataSourceResponse:
     return DataSourceResponse(
         code=source.code,
         name=source.name,
@@ -190,7 +190,7 @@ def to_market_signals_response(signals: MarketSignals) -> MarketSignalsResponse:
             common_anomalies=comparison.common_anomalies,
         ),
         method=METHOD,
-        data_sources=[_source(source) for source in signals.sources],
+        data_sources=[source_response(source) for source in signals.sources],
         has_synthetic_days=signals.has_synthetic_days,
         computed_at=signals.computed_at,
         disclaimer=DISCLAIMER,

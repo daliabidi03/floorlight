@@ -1,4 +1,6 @@
 import type {
+  AssetScoreModelResponse,
+  AssetScoreResponse,
   JobResponse,
   MarketSignalsResponse,
   PredictionAnalysisResponse,
@@ -278,6 +280,113 @@ export function fakeMarketSignals(
         retrievedAt: "2026-10-26T18:00:00Z",
       },
     ],
+    hasSyntheticDays: false,
+    computedAt: "2026-10-27T09:00:00Z",
+    disclaimer: "Simulation éducative — pas un conseil en investissement.",
+    ...overrides,
+  };
+}
+
+/** Une version du score des actifs : le risque bat sa référence, le rendement non. */
+export function fakeAssetScoreModel(
+  overrides: Partial<AssetScoreModelResponse> = {},
+): AssetScoreModelResponse {
+  return {
+    id: "a1",
+    version: 1,
+    isActive: true,
+    scores: {
+      riskError: 0.062,
+      riskBaselineError: 0.071,
+      riskBeatsBaseline: true,
+      returnError: 0.055,
+      returnBaselineError: 0.054,
+      returnBeatsBaseline: false,
+      directionAccuracy: 0.53,
+      predictions: 12_400,
+    },
+    riskImportance: [
+      {
+        feature: "volatilite_20j",
+        label: "La volatilité des 20 dernières séances",
+        importance: 0.09,
+      },
+    ],
+    returnImportance: [
+      {
+        feature: "rendement_20j",
+        label: "Le rendement des 20 dernières séances",
+        importance: 0.01,
+      },
+    ],
+    symbols: ["KO", "AAPL", "GC"],
+    dataSources: [
+      {
+        code: "YAHOO_FINANCE",
+        name: "Yahoo Finance",
+        url: "https://finance.yahoo.com",
+        licence: "Usage personnel",
+        retrievedAt: "2026-10-26T18:00:00Z",
+      },
+    ],
+    hasSyntheticDays: false,
+    firstDay: "2021-11-01",
+    lastDay: "2026-10-26",
+    firstTestDay: "2024-01-15",
+    lastTestDay: "2026-09-28",
+    seed: 20261105,
+    mlflowRunId: "run-a1",
+    trainedAt: "2026-10-27T08:00:00Z",
+    ...overrides,
+  };
+}
+
+export function fakeAssetScore(overrides: Partial<AssetScoreResponse> = {}): AssetScoreResponse {
+  const explanation = {
+    baseValue: 0.2,
+    prediction: 0.23,
+    contributions: [
+      {
+        feature: "volatilite_20j",
+        label: "La volatilité des 20 dernières séances",
+        value: 0.014,
+        unit: "RATE" as const,
+        contribution: 0.03,
+      },
+    ],
+    globalImportance: [
+      {
+        feature: "volatilite_20j",
+        label: "La volatilité des 20 dernières séances",
+        importance: 0.09,
+      },
+    ],
+  };
+  return {
+    symbol: "AIR",
+    lastDay: "2026-10-26",
+    horizonSessions: 20,
+    riskScore: 72,
+    performanceScore: 41,
+    expectedVolatility: 0.23,
+    currentVolatility: 0.21,
+    expectedChange: 0.012,
+    lowerChange: -0.06,
+    upperChange: 0.08,
+    intervalLevel: 0.8,
+    riskExplanation: {
+      ...explanation,
+      outputLabel: "Volatilité annualisée attendue",
+      sentence: "La volatilité des 20 dernières séances tire la prévision vers le haut.",
+    },
+    performanceExplanation: {
+      ...explanation,
+      outputLabel: "Rendement logarithmique attendu sur 20 séances",
+      sentence: "Le rendement des 20 dernières séances tire la prévision vers le bas.",
+    },
+    method: "SHAP exact sur les arbres (TreeExplainer), sur le modèle commun appris sur le panier",
+    isInBasket: true,
+    model: fakeAssetScoreModel(),
     hasSyntheticDays: false,
     computedAt: "2026-10-27T09:00:00Z",
     disclaimer: "Simulation éducative — pas un conseil en investissement.",

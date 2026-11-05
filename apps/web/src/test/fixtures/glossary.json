@@ -745,6 +745,22 @@
       "lessonSlug": "fiche-obligations"
     },
     {
+      "code": "expected-performance",
+      "term": "Note de performance attendue",
+      "definition": "Note de 0 à 100 qui situe le rendement attendu d'un actif sur 20 séances par rapport à celui du panier appris. Ce n'est ni une promesse ni un conseil : prédire un rendement est très difficile, et le modèle est comparé à une référence pour le montrer.",
+      "example": "Une note de 60 : le rendement attendu dépasse celui de 60 % des prédictions du panier.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null
+    },
+    {
+      "code": "asset-risk-score",
+      "term": "Note de risque",
+      "definition": "Note de 0 à 100 qui situe la volatilité attendue d'un actif sur 20 séances par rapport à celle du panier d'instruments appris. Plus elle est haute, plus l'actif devrait bouger fort, dans un sens ou dans l'autre.",
+      "example": "Une note de 80 : la volatilité attendue dépasse celle de 80 % des prédictions du panier.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null
+    },
+    {
       "code": "bond",
       "term": "Obligation",
       "definition": "Prêt fait à un État ou à une entreprise : il rapporte des intérêts réguliers (les coupons), et le montant prêté est rendu à l'échéance.",

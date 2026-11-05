@@ -1,3 +1,5 @@
+import { BookmarkPlus } from "lucide-react";
+
 import { SourcesLine } from "@/features/markets/components/SourcesLine";
 import { formatDate, formatDateTime, formatNumber } from "@/shared/i18n/format";
 import type {
@@ -5,6 +7,7 @@ import type {
   MarketSignalsResponse,
 } from "@/shared/lib/api/generated/ai-service";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { ChangeValue } from "@/shared/ui/ChangeValue";
 import { DataBadge } from "@/shared/ui/DataBadge";
@@ -16,6 +19,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
+import { useKeepAsset } from "../hooks/useAssetAnalyses";
 import { useMarketSignals } from "../hooks/useMarketSignals";
 import {
   anomalyImportance,
@@ -95,7 +99,8 @@ function AnomaliesTable({ anomalies }: { anomalies: MarketAnomalyResponse[] }) {
   );
 }
 
-function SignalsView({ signals }: { signals: MarketSignalsResponse }) {
+/** Les signaux tels qu'affichés : sert à la fiche actif comme à « Mes analyses ». */
+export function SignalsView({ signals }: { signals: MarketSignalsResponse }) {
   const timezone = usePreferencesStore((state) => state.timezone);
   const explained = latestExplainedAnomaly(signals.anomalies);
   const { comparison } = signals;
@@ -168,10 +173,25 @@ function SignalsView({ signals }: { signals: MarketSignalsResponse }) {
  */
 export function MarketSignalsCard({ symbol }: { symbol: string }) {
   const { signals, isLoading, problem, retry } = useMarketSignals(symbol);
+  const { keep, isKeeping } = useKeepAsset("MARKET_SIGNALS");
   return (
     <Card
       title="Régime de marché et séances inhabituelles"
       description="Où en est cet actif, et quelles séances sortent de l'ordinaire."
+      actions={
+        signals?.lastDay != null && (
+          <Button
+            variant="secondary"
+            icon={<BookmarkPlus size={16} aria-hidden="true" />}
+            disabled={isKeeping}
+            onClick={() => {
+              keep(symbol);
+            }}
+          >
+            {isKeeping ? "Enregistrement…" : "Garder dans Mes analyses"}
+          </Button>
+        )
+      }
     >
       {isLoading && <Skeleton className="h-64 w-full" />}
       {problem !== null && (

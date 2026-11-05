@@ -9,6 +9,7 @@ const TARGET_LABELS: Record<string, string> = {
   COMPETITION: "Concours",
   INSTRUMENT: "Instrument",
   TREND_MODEL: "Modèle de tendance",
+  ASSET_SCORE_MODEL: "Score des actifs",
   MARKET_SCENARIO: "Scénario de marché",
   DATA_SOURCE: "Source de données",
   DEMO: "Démonstration",

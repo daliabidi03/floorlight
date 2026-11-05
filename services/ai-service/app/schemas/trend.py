@@ -184,7 +184,7 @@ class TrainingRequest(CamelModel):
     symbol: str = Field(pattern=SYMBOL_PATTERN, examples=["KO"])
 
 
-def _importance(values: dict[str, float]) -> list[FeatureImportanceResponse]:
+def importance_response(values: dict[str, float]) -> list[FeatureImportanceResponse]:
     ranked = sorted(values.items(), key=lambda item: item[1], reverse=True)
     return [
         FeatureImportanceResponse(feature=name, label=label_of(name), importance=value)
@@ -213,7 +213,7 @@ def to_model_response(model: TrendModelVersion) -> TrendModelResponse:
             )
             for scores in model.scores
         ],
-        global_importance=_importance(model.global_importance),
+        global_importance=importance_response(model.global_importance),
         data_sources=[
             DataSourceResponse(
                 code=source.code,
@@ -287,7 +287,7 @@ def to_prediction_response(prediction: TrendPrediction) -> TrendPredictionRespon
                 )
                 for item in contributions
             ],
-            global_importance=_importance(prediction.model.global_importance),
+            global_importance=importance_response(prediction.model.global_importance),
             lime_weights=[
                 LimeWeightResponse(feature=name, label=label_of(name), weight=weight)
                 for name, weight in sorted(

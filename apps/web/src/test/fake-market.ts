@@ -367,6 +367,9 @@ export function marketHandlers(
       jsonResponse(200, { symbol: detail.symbol, prediction: null });
     handlers[`GET /api/v1/ai/market-signals/${detail.symbol}`] = () =>
       jsonResponse(200, fakeMarketSignals({ symbol: detail.symbol }));
+    // Aucune note tant qu'un test n'en fournit pas une (IA-PRD-04)
+    handlers[`GET /api/v1/ai/asset-scores/${detail.symbol}`] = () =>
+      jsonResponse(200, { symbol: detail.symbol, score: null });
   }
   return handlers;
 }

@@ -23,6 +23,7 @@ from testcontainers.community.postgres import PostgresContainer
 from testcontainers.community.redis import RedisContainer
 
 from app.api.dependencies import (
+    get_asset_scores,
     get_market_history,
     get_market_signals,
     get_model_store,
@@ -38,6 +39,8 @@ from app.domain.training_data import (
 )
 from app.main import create_app
 from app.ml.model_store import MlflowModelStore
+from app.services.asset_score_repository import AssetScoreRepository
+from app.services.asset_score_service import AssetScoreService
 from app.services.market_signal_service import MarketSignalService
 from app.services.trend_model_repository import TrendModelRepository
 from app.services.trend_prediction_service import TrendPredictionService
@@ -71,7 +74,7 @@ class FakeMarketHistory:
         returns = generator.normal(0.0003, 0.011, SESSIONS)
         self.closes = [float(value) for value in 100 * np.exp(np.cumsum(returns))]
         self.volumes = [float(value) for value in generator.integers(800, 1_200, SESSIONS)]
-        self.days = _business_days(FIXED_NOW.date() - timedelta(days=1), SESSIONS)
+        self.days = business_days(FIXED_NOW.date() - timedelta(days=1), SESSIONS)
         self.calls: list[tuple[str, int]] = []
 
     def daily_series(self, symbol: str, sessions: int) -> DailySeries:
@@ -94,7 +97,7 @@ class FakeMarketHistory:
         )
 
 
-def _business_days(last: date, count: int) -> list[str]:
+def business_days(last: date, count: int) -> list[str]:
     days: list[str] = []
     current = last
     while len(days) < count:
@@ -177,7 +180,10 @@ def market_history() -> FakeMarketHistory:
 def clean_tables(database_engine: Engine) -> None:
     with database_engine.begin() as connection:
         connection.execute(
-            text("TRUNCATE prediction_analyses, trend_models, jobs, audit_outbox CASCADE")
+            text(
+                "TRUNCATE asset_analyses, asset_score_models, prediction_analyses, "
+                "trend_models, jobs, audit_outbox CASCADE"
+            )
         )
 
 
@@ -200,6 +206,10 @@ def integration_app(
     app.dependency_overrides[get_trend_predictions] = lambda: predictions
     signals = MarketSignalService(market_history, lambda: FIXED_NOW)
     app.dependency_overrides[get_market_signals] = lambda: signals
+    asset_scores = AssetScoreService(
+        market_history, model_store, AssetScoreRepository(database_engine), lambda: FIXED_NOW
+    )
+    app.dependency_overrides[get_asset_scores] = lambda: asset_scores
     app.state.clock = lambda: FIXED_NOW
     return app
 

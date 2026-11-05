@@ -5,6 +5,34 @@
 
 ---
 
+## 05/11/2026 — Phase 7, tranche 7b-2 : score des actifs (IA-PRD-04)
+
+### Fait
+
+- **Score des actifs** (ADR-028 D9, F-AI-09, F-AI-10) : deux XGBoost communs sur un panier de 23 instruments, volatilité et rendement à 20 séances, comparés à leurs références, notes de 0 à 100, SHAP sur chaque note.
+- **Résultat réel, sans maquillage** : entraînement en 8 s ; risque 7,6 points d'erreur contre 8,5 pour la référence ; rendement 5,56 % contre 5,50 %, donc **pas meilleur** que prédire zéro. L'écran le dit.
+- **Écrans** : carte sur la fiche actif, panneau dans « Modèles d'IA » (entraîner, activer), « Mes signaux et notes » dans « Mes analyses », rouverts sans recalcul. Le problème ouvert de la tranche 7b-1 est réglé.
+- **Glossaire** : note de risque, note de performance attendue (V53).
+- **Conteneur `ai-jobs` à reconstruire à part** : `docker compose build ai-service` ne le met pas à jour, il a sa propre image. Vu parce que le conteneur restait « Up 10 hours ».
+- **Disque** : 13 Go libres après reconstruction, cache de build nettoyé à nouveau, 16 Go.
+
+### En cours
+
+- CI des PR des tranches 7b-1 et 7b-2.
+
+### Prochaine étape
+
+- Tranche 7c : sentiment des actualités (IA-SNT-01 à 03).
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | La dernière bougie quotidienne peut être une séance en cours : volume relatif faible, note calculée sur une clôture provisoire | écarter ou signaler la séance en cours avant la tranche 7e |
+| 2 | **Requête bloquée 20 s, cause non établie.** CI de la PR #5, 05/11/2026 02:11:06 : `GET /api/v1/market/instruments` sur `/admin/audit-log`. Nginx l'a reçue, n'a rien eu de l'amont, a fini en 499 quand le navigateur a abandonné. Le gateway coupe pourtant à 10 s : le blocage serait entre Nginx et le gateway, ou dans un filtre du gateway. Une fois en quatre exécutions complètes, passé à la relance, route non modifiée. Les journaux du gateway et de market-engine pour cette minute manquent du rapport de CI | garder ces journaux dans `stack-logs.txt`, puis chercher à la prochaine occurrence |
+
+---
+
 ## 05/11/2026 — Phase 7, tranche 7b-1 : régimes et anomalies (IA-PRD-03)
 
 ### Fait
@@ -29,7 +57,7 @@
 
 | # | Problème | Action attendue |
 |---|---|---|
-| 1 | Les signaux ne se gardent pas encore dans « Mes analyses » | à traiter avec le score des actifs, en une seule évolution de « Mes analyses » |
+| 1 | Les signaux ne se gardent pas encore dans « Mes analyses » | réglé en tranche 7b-2 |
 
 ---
 
