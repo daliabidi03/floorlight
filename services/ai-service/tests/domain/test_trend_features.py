@@ -1,17 +1,21 @@
 """Variables de la prédiction de tendance (F-AI-01) : calculs à la main et absence de fuite."""
 
 import math
+from datetime import date, timedelta
 
 import numpy as np
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from app.domain.sentiment import DailySentiment
 from app.domain.trend_features import (
+    ALL_FEATURE_NAMES,
     FEATURE_NAMES,
     HORIZON_SESSIONS,
     WARM_UP,
     build_dataset,
     features_of_day,
+    with_sentiment,
 )
 
 SESSIONS = 80
@@ -73,3 +77,39 @@ def test_no_feature_reads_the_future(closes: list[float], today: int, changed: f
     row = today - WARM_UP
     np.testing.assert_array_equal(before.features[: row + 1], after.features[: row + 1])
     np.testing.assert_array_equal(before.daily_returns[: row + 1], after.daily_returns[: row + 1])
+
+
+def test_sentiment_columns_follow_the_sessions_and_leave_the_other_variables_alone() -> None:
+    start = date(2026, 1, 1)
+    sessions = [(start + timedelta(days=index)).isoformat() for index in range(SESSIONS)]
+    closes = [100.0 + index for index in range(SESSIONS)]
+    plain = build_dataset(sessions, closes, [1000.0] * SESSIONS)
+    news_day = start + timedelta(days=WARM_UP + 2)
+
+    dataset = with_sentiment(
+        plain,
+        [DailySentiment(news_day, 0.5, 2, 2, 0, 0)],
+        [DailySentiment(news_day, -0.25, 8, 0, 0, 8)],
+    )
+
+    assert (plain.sentiments == 0).all()
+    assert (dataset.features == plain.features).all()
+    assert dataset.all_features().shape == (len(plain.days), len(ALL_FEATURE_NAMES))
+    # Le titre compte à partir de la séance suivante, et pendant 7 jours
+    assert dataset.sentiments[:3].tolist() == [[0.0, 0.0]] * 3
+    assert dataset.sentiments[3].tolist() == [0.5, -0.25]
+    assert dataset.sentiments[9].tolist() == [0.5, -0.25]
+    assert dataset.sentiments[10].tolist() == [0.0, 0.0]
+
+
+def test_a_few_titles_do_not_make_a_market_sentiment() -> None:
+    start = date(2026, 1, 1)
+    sessions = [(start + timedelta(days=index)).isoformat() for index in range(SESSIONS)]
+    plain = build_dataset(sessions, [100.0 + index for index in range(SESSIONS)], [1.0] * SESSIONS)
+    news_day = start + timedelta(days=WARM_UP + 2)
+    one_title = [DailySentiment(news_day, 0.9, 1, 1, 0, 0)]
+
+    dataset = with_sentiment(plain, one_title, one_title)
+
+    # Un titre vaut pour son actif, pas pour tout le marché
+    assert dataset.sentiments[3].tolist() == [0.9, 0.0]

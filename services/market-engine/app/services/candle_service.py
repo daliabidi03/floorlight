@@ -1,7 +1,7 @@
 """Bougies d'un graphique (UI-07) : historique et direct assemblés selon le mode du moteur."""
 
 from collections.abc import Iterable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, time, timedelta
 from typing import Protocol
 
@@ -107,14 +107,18 @@ class CandleService:
         ]
         return [ChartCandle(item.candle, item.source) for item in _one_per_day(stored, needed)]
 
-    def training_history(self, symbol: str, sessions: int) -> TrainingHistory:
-        """Les mêmes journées que le graphique D1, avec l'instrument : un modèle entraîné sur
-        des journées synthétiques le sait par leur source."""
-        chart = self.chart(symbol, Timeframe.D1, sessions)
+    def training_history(self, symbol: str, sessions: int, today: date) -> TrainingHistory:
+        """Les journées finies du graphique D1, avec l'instrument : un modèle entraîné sur des
+        journées synthétiques le sait par leur source.
+
+        La journée en cours reste dehors : sa clôture et son volume ne sont pas définitifs.
+        """
+        chart = self.chart(symbol, Timeframe.D1, sessions + 1)
         instrument = self.catalogue.find_instrument(symbol)
         if instrument is None:
             raise InstrumentNotFoundError(symbol)
-        return TrainingHistory(instrument, chart)
+        finished = [item for item in chart.candles if item.candle.open_time.date() < today]
+        return TrainingHistory(instrument, replace(chart, candles=finished[-sessions:]))
 
     def daily_closes(
         self, symbols: Sequence[str], needed: int, until: date | None = None

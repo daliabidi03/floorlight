@@ -1,0 +1,117 @@
+# La plateforme réelle (NFR-06) : construit toutes les images, démarre comme sur un poste (task up)
+# et y exécute les parcours Playwright réels. Ce job dure près d'une heure : il tourne une fois par
+# jour sur main, seulement si main a changé, et à la demande (ADR-032 D2).
+# À la demande : gh workflow run plateforme-reelle.yml --ref <branche>.
+name: Plateforme réelle
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: plateforme-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  freshness:
+    name: Main a-t-elle changé ?
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    outputs:
+      is_needed: ${{ steps.last_success.outputs.is_needed }}
+    steps:
+      - name: Comparer au dernier passage réussi
+        id: last_success
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          last_verified=$(gh run list --repo "$GITHUB_REPOSITORY" --workflow plateforme-reelle.yml \
+            --branch main --status success --limit 1 --json headSha --jq '.[0].headSha // ""')
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$last_verified" = "$GITHUB_SHA" ]; then
+            echo "is_needed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "is_needed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  stack:
+    name: Plateforme réelle — images et parcours
+    needs: freshness
+    if: needs.freshness.outputs.is_needed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: go-task/setup-task@v2
+        with:
+          version: "3.54.0"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      # La référence du budget de latence est relevée sur cette machine (ADR-004 §4 ter)
+      - name: Machine de la CI
+        run: |
+          echo "Processeurs : $(nproc) ; mémoire : $(free -h | awk '/Mem:/ {print $2}')"
+      # Depuis la Phase 7, l'image d'ai-service pèse 2,4 Go (PyTorch pour processeur seul : 0,7 Go).
+      # Avec l'étape de construction et les autres images, le disque de la machine (≈ 14 Go libres)
+      # était plein (« No space left on device », 03/11/2026). On retire les outils préinstallés
+      # que ce job n'utilise jamais (Android, .NET, Haskell, CodeQL) : environ 25 Go de plus.
+      - name: Place disque pour les images
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h / | tail -1
+      - name: Construction des images et démarrage (clés générées pour cette exécution)
+        # Marché ouvert 24 h/24 : les parcours mesurent la latence des prix (NFR-01) quel que soit
+        # le jour ou l'heure de l'exécution, même un week-end (ADR-007).
+        env:
+          MARKET_SESSION_HOURS: ignored
+        run: task up
+      - name: Comptes de démonstration
+        run: task seed
+      - name: Version de Playwright
+        id: playwright
+        working-directory: apps/web
+        run: |
+          version=$(node -p "require('./package-lock.json').packages['node_modules/@playwright/test'].version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      - name: Dépendances des tests
+        working-directory: apps/web
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install chromium
+          npx playwright install-deps chromium
+      - name: Parcours réels (Playwright sur https://localhost:5443)
+        run: task test:e2e:stack
+      # Après les parcours : ce test vide puis restaure la base de la plateforme (ADR-031)
+      - name: Sauvegarde et restauration prouvées de bout en bout
+        run: task db:restore:test
+      # Après les parcours : il interrompt le gateway le temps de le reconstruire
+      - name: Gateway reconstruit, retrouvé sans 502 par le conteneur web
+        run: task test:e2e:gateway
+      # Gardés à chaque exécution, réussie ou non : un parcours sauvé par sa relance automatique
+      # (« flaky ») cache parfois un vrai défaut (une erreur 500 le 28/10/2026).
+      - name: Logs des conteneurs
+        if: always()
+        run: docker compose logs --no-color --timestamps > stack-logs.txt
+      - name: Rapport et logs
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stack-report
+          path: |
+            apps/web/playwright-report
+            apps/web/playwright-report-gateway
+            apps/web/playwright-report-restore
+            stack-logs.txt
+          retention-days: 7

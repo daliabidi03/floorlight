@@ -106,6 +106,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-TRD-10 | Répartition par classe d'actifs et par devise d'exposition | UI-03 | `core-api portfolio/application/PortfolioValuation.java#allocate`, `#exposureCurrency` | `PositionsApiIntegrationTest#theAllocationSplitsTheValueByAssetClassAndByCurrency`, `#aPortfolioWithoutPositionIsAllCash` | ✅ |
 | F-TRD-11 | P&L latent d'une position, en montant et en pourcentage | UI-04 | `PortfolioValuation.java#value` ; `PositionView.java#unrealizedPnlRatio` | `PositionsApiIntegrationTest#anOpenPositionShowsItsLastPriceAndItsUnrealizedResultInPercent`, `OrderApiIntegrationTest#theOpenPositionIsValuedAtTheLastPriceConverted` | ✅ |
 | F-TRD-12 | Stop-loss, take-profit et stop suiveur : seuils et déclenchement | RSK-03, TRD-03, UI-04 | `core-api trading/domain/Protection.java#observe`, `#trailingStopPrice` ; `ProtectionLevels.java#check` | `ProtectionTest`, `ProtectionsIntegrationTest` | ✅ |
+| F-TRD-13 | Ordres d'un rééquilibrage | IA-PRD-02 | `core-api trading/domain/RebalancePlanner.java`, `trading/application/RebalanceService.java` | `RebalancePlannerTest`, `RebalanceApiIntegrationTest` | ✅ |
 | F-RSK-01 | Simulation historique du portefeuille d'aujourd'hui, rendements, volatilité annualisée | RSK-02, UI-08 | `market-engine domain/portfolio_history.py` ; `risk_metrics.py::simple_returns`, `period_return`, `annualized_volatility` | `test_portfolio_history.py`, `test_risk_metrics.py::TestReturnsAndVolatility`, `test_risk_integration.py` | ✅ |
 | F-RSK-02 | VaR et Expected Shortfall historiques | RSK-02, UI-08 | `value_at_risk.py::tail_size`, `historical_loss` | `test_value_at_risk.py::TestTail`, `TestHistorical`, `test_risk_integration.py::test_the_three_var_methods_with_95_percent_and_one_day` | ✅ |
 | F-RSK-03 | VaR et Expected Shortfall paramétriques (loi normale) | RSK-02 | `value_at_risk.py::parametric_loss` | `test_value_at_risk.py::TestParametric` | ✅ |
@@ -161,6 +162,22 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-OPT-04 | Gain ou perte d'une stratégie d'options, seuils, extrêmes, couverture en delta | FOR-04 | `options/strategies.py`, `services/option_lab_service.py` | `test_strategies.py`, `test_option_lab_integration.py` | ✅ |
 
 ---
+| F-AI-01 | Cible et variables de la prédiction de tendance | IA-PRD-01 | `ai-service/app/domain/trend_features.py` | `test_trend_features.py` | ✅ |
+| F-AI-02 | Validation walk-forward avec purge de l'horizon | IA-PRD-01, CLAUDE.md §10 (séries temporelles : jamais de mélange aléatoire) | `ai-service/app/domain/walk_forward.py`, `app/ml/trend_evaluation.py` | — | ✅ |
+| F-AI-03 | Intervalle de prédiction et mesures hors échantillon | IA-PRD-01 (intervalle d'incertitude), CLAUDE.md §10 (référence d'abord) | `ai-service/app/domain/forecast_metrics.py` | — | ✅ |
+| F-AI-04 | Modèles comparés, modèle retenu et prévision affichée | IA-PRD-01 (au moins 3 modèles dont une référence), ADR-028 D4 | `ai-service/app/ml/trend_models.py`, `app/ml/trend_evaluation.py` (`chosen`), `app/schemas/trend.py` (`direction_of`, conversion) | `test_hand_examples.py`, `test_trend_models.py`, `test_trend_schemas.py`, `test_trend_integration.py`) | ✅ |
+| F-AI-05 | Explication locale (SHAP, LIME) et importance globale | XAI-INT-01 à 04, XAI-VIS-01 à 05 | `ai-service/app/ml/trend_explanations.py`, `app/domain/explanation_text.py` ; composant `ExplainCard` | `test_hand_examples.py`, `test_trend_models.py::test_contributions_add_up_to_the_prediction`, `test_global_importance_is_positive_and_named`, `test_the_sentence_names_the_two_strongest_pushes`, `ExplainCard.test.tsx` | ✅ |
+| F-AI-06 | Régime de marché | IA-PRD-03 | `ai-service/app/domain/market_signals.py` | `test_market_signals.py` | ✅ |
+| F-AI-07 | Z-score d'un rendement | IA-PRD-03 | `ai-service/app/domain/market_signals.py` | `test_market_signals.py` | ✅ |
+| F-AI-08 | Anomalies par Isolation Forest | IA-PRD-03, XAI-INT | `ai-service/app/ml/anomaly_detection.py`, `ai-service/app/services/market_signal_service.py` | `test_anomaly_detection.py` | ✅ |
+| F-AI-09 | Cibles du score des actifs | IA-PRD-04 | `ai-service/app/domain/asset_scores.py` | `test_asset_scores.py` | ✅ |
+| F-AI-10 | Notes de risque et de performance attendue | IA-PRD-04, XAI-INT, ADM-07 | `ai-service/app/ml/asset_score_models.py`, `ai-service/app/services/asset_score_service.py` | `test_asset_score_models.py`, `test_asset_score_integration.py` | ✅ |
+| F-AI-11 | Sentiment d'un titre, d'un actif, d'un jour | IA-SNT-01, ADM-07 | `ai-service/app/domain/sentiment.py`, `ai-service/app/ml/sentiment_models.py` | `test_sentiment.py`, `test_sentiment_models.py`, `test_sentiment_integration.py` | ✅ |
+| F-AI-12 | Thème en hausse | IA-SNT-02 | `ai-service/app/domain/sentiment.py` (`rising_themes`) | `test_sentiment.py` | ✅ |
+| F-AI-13 | Le sentiment comme variable, avec ou sans | IA-SNT-03, IA-PRD-01 | `ai-service/app/domain/sentiment.py` (`sentiment_before`), `ai-service/app/domain/trend_features.py` (`with_sentiment`), `ai-service/app/ml/trend_evaluation.py` (`compare_sentiment`) | `test_sentiment.py`, `test_trend_features.py`, `test_trend_models.py`, `test_trend_integration.py` | ✅ |
+| F-AI-14 | Parité de risque | IA-PRD-02 | `ai-service/app/domain/portfolio_optimisation.py`, `ai-service/app/ml/portfolio_models.py` | `test_portfolio_optimisation.py`, `test_portfolio_recommendation_integration.py` | ✅ |
+| F-AI-15 | Markowitz, rendements du modèle | IA-PRD-02 | `ai-service/app/domain/portfolio_optimisation.py` | `test_portfolio_optimisation.py` | ✅ |
+| F-AI-16 | Test d'une répartition sur le passé | IA-PRD-02, CLAUDE.md §10 | `ai-service/app/domain/portfolio_optimisation.py` (`backtest`, `backtest_scores`) | `test_portfolio_optimisation.py` | ✅ |
 
 ## Marché (F-MKT)
 
@@ -761,6 +778,18 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
 - **Exemple calculé à la main :** stop suiveur à 5 % posé à 100 : $S_{\text{suiveur}} = 100 \times 0{,}95 = $ **95** ; le cours monte à 110 : $H = 110$, $S_{\text{suiveur}} = 110 \times 0{,}95 = $ **104,50** ; le cours recule à 105 : rien ($105 > 104{,}50$, et $H$ reste 110) ; à 104,50 : **vente**. Stop-loss 90, take-profit 120 et stop suiveur 10 % posés à 100 : un cours qui tombe à 89 déclenche le **stop-loss**, jamais l'objectif.
 - **Implémentation :** `core-api trading/domain/Protection.java#observe`, `#trailingStopPrice` ; contrôles `ProtectionLevels.java#check` ; déclenchement `trading/application/PendingOrders.java`, `ProtectionTrigger.java`
 - **Test :** `ProtectionTest` (stop-loss, take-profit, stop suiveur 100 → 110 → 104,50, priorité des stops, attente de la position, seuils incohérents) ; `ProtectionsIntegrationTest` (vente de toute la position, stop suiveur, take-profit posé avec l'achat, annulations) ; parcours réel `protections.spec.ts`
+
+### F-TRD-13 — Ordres d'un rééquilibrage
+
+- **Exigences :** IA-PRD-02 (ADR-028 D12).
+- **Écart d'une ligne :** $e_i = p_i \times I - V_i$, où $p_i$ est la part visée, $I$ le capital investi et $V_i$ la valeur du moment, en devise du portefeuille.
+- **Quantité :** $q_i = \lfloor |e_i| / (u_i \times L_i) \rfloor \times L_i$, où $u_i = V_i / Q_i$ est la valeur d'une unité et $L_i$ la quotité. Une vente ne dépasse pas la quantité détenue. Sous une quotité, aucun ordre.
+- **Ordre de passage :** les ventes d'abord, pour libérer de quoi acheter. Chaque ordre suit le circuit normal : un refus n'arrête pas les autres.
+- **Unité :** quantités de l'instrument, `BigDecimal`, arrondi vers le bas.
+- **Exemple calculé à la main :** 10 000 investis. A vaut 70 l'unité, de 7 000 à 5 000 : 2 000 / 70 = 28,57, soit **vendre 28**. B vaut 100 l'unité, de 3 000 à 5 000 : **acheter 20**.
+- **Implémentation :** `core-api/.../trading/domain/RebalancePlanner.java`, `core-api/.../trading/application/RebalanceService.java`
+- **Tests :** `RebalancePlannerTest`, `RebalanceApiIntegrationTest`
+- **Affichage :** portefeuille › Recommandations › Appliquer cette proposition.
 
 ## Risque (F-RSK)
 
@@ -1631,13 +1660,14 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 - **Exigences :** IA-SNT-01, ADM-07 (ADR-028 D5, D10).
 - **Score d'un titre :** $s = P(\text{positif}) - P(\text{négatif})$, sans unité, de -1 à +1. Le ton est la classe la plus probable.
 - **Score d'un actif un jour :** la moyenne simple des scores de ses titres de ce jour : $S_{a,j} = \frac{1}{n}\sum_{i=1}^{n} s_i$.
+- **Moyenne glissante d'un jour :** $\bar S_j = \dfrac{\sum_{k=j-6}^{j} n_k S_k}{\sum_{k=j-6}^{j} n_k}$, sur 7 jours de calendrier, où $n_k$ est le nombre de titres du jour $k$ : un jour à un seul titre pèse peu. **Limite :** une moyenne glissante retarde les retournements de quelques jours.
 - **Modèles :** FinBERT en anglais ; TF-IDF sur mots et paires de mots, puis régression logistique, en français. **Référence :** la classe majoritaire, langue par langue.
 - **Validation :** français en validation croisée à 5 plis ; anglais sur 500 phrases du jeu qui a servi à apprendre FinBERT, donc une mesure **optimiste**, dite comme telle à l'écran.
 - **Source :** Araci, *FinBERT*, 2020 ; Malo et al., *Good debt or bad debt*, JASIST, 2013.
-- **Exemple calculé à la main :** un titre positif à 0,80, neutre à 0,15, négatif à 0,05 a un score de **+0,75**. Avec un second titre de score -0,25, le score du jour vaut **(0,75 - 0,25) / 2 = +0,25**.
+- **Exemple calculé à la main :** un titre positif à 0,80, neutre à 0,15, négatif à 0,05 a un score de **+0,75**. Avec un second titre de score -0,25, le score du jour vaut **(0,75 - 0,25) / 2 = +0,25**. Moyenne glissante : le 2 du mois score -1 sur 3 titres, le 8 score +0,5 sur 2 titres ; le 8, elle vaut **(-3 + 1) / 5 = -0,4**.
 - **Implémentation :** `ai-service/app/domain/sentiment.py`, `ai-service/app/ml/sentiment_models.py`
 - **Tests :** `test_sentiment.py`, `test_sentiment_models.py`, `test_sentiment_integration.py`
-- **Affichage :** fiche actif › Ce que disent les actualités ; Modèles d'IA › Sentiment des actualités.
+- **Affichage :** fiche actif › Ce que disent les actualités ; Marchés › Actualités › Sentiment du marché ; Modèles d'IA › Sentiment des actualités.
 
 ### F-AI-12 — Thème en hausse
 
@@ -1650,6 +1680,52 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 - **Implémentation :** `ai-service/app/domain/sentiment.py` (`rising_themes`)
 - **Tests :** `test_sentiment.py`
 - **Affichage :** Marchés › Actualités › Thèmes en hausse.
+
+### F-AI-13 — Le sentiment comme variable, avec ou sans
+
+- **Exigences :** IA-SNT-03, IA-PRD-01 (ADR-028 D11).
+- **Sentiment connu avant la séance $d$ :** $V_d = \dfrac{\sum_{k=d-7}^{d-1} n_k S_k}{\sum_{k=d-7}^{d-1} n_k}$, où $S_k$ est le score du jour (F-AI-11) et $n_k$ son nombre de titres. Le jour $d$ est exclu pour ne pas lire l'avenir. Sans titre, $V_d = 0$.
+- **Deux variables :** `sentiment_actif_7j` (ses titres, dès un titre) et `sentiment_marche_7j` (tous les titres, dès 5 titres sur la semaine).
+- **Comparaison :** erreur absolue moyenne et bonne direction (F-AI-02) de XGBoost sans et avec ces variables, sur les mêmes séances testées qui avaient des titres.
+- **Conclusion :** seulement avec au moins 30 séances testées et 60 séances apprises au dernier réentraînement.
+- **Exemple calculé à la main :** séance du 9 ; le 2 score +1 sur 1 titre, le 8 score -0,5 sur 3 titres, le 1er et le 9 sont hors fenêtre : $V = (1 - 1{,}5) / 4 =$ **-0,125**.
+- **Implémentation :** `ai-service/app/domain/sentiment.py` (`sentiment_before`), `ai-service/app/domain/trend_features.py` (`with_sentiment`), `ai-service/app/ml/trend_evaluation.py` (`compare_sentiment`)
+- **Tests :** `test_sentiment.py`, `test_trend_features.py`, `test_trend_models.py` (sans titre, mêmes prédictions ; un sentiment utile gagne ; SHAP le nomme), `test_trend_integration.py`
+- **Affichage :** comparaison des modèles, sur la fiche actif et dans Modèles d'IA.
+
+### F-AI-14 — Parité de risque
+
+- **Exigences :** IA-PRD-02 (ADR-028 D12).
+- **Part du risque :** $c_i = \dfrac{w_i (\Sigma w)_i}{w^\top \Sigma w}$, où $w$ sont les parts du capital et $\Sigma$ la covariance annuelle. La somme des $c_i$ vaut 1.
+- **Parité de risque :** les parts telles que tous les $c_i$ valent $1/n$, trouvées par descente cyclique sur les coordonnées (Griveau-Billion et al., 2013).
+- **Covariance :** Ledoit-Wolf sur 252 rendements logarithmiques quotidiens, multipliée par 252 (`TRADING_DAYS_PER_YEAR`).
+- **Source :** Maillard, Roncalli et Teïletche, 2010 ; Ledoit et Wolf, 2004.
+- **Exemple calculé à la main :** deux lignes sans lien, à 10 % et 20 % de volatilité : parts $\propto 1/\sigma$, soit **2/3 et 1/3**. À parts égales, elles portent **20 % et 80 %** du risque (0,0025 et 0,01 sur 0,0125).
+- **Implémentation :** `ai-service/app/domain/portfolio_optimisation.py`, `ai-service/app/ml/portfolio_models.py`
+- **Tests :** `test_portfolio_optimisation.py`, `test_portfolio_recommendation_integration.py`
+- **Affichage :** portefeuille › Recommandations.
+
+### F-AI-15 — Markowitz, rendements du modèle
+
+- **Exigences :** IA-PRD-02 (ADR-028 D12).
+- **Problème :** $\max_w \; \mu^\top w - \dfrac{\lambda}{2} w^\top \Sigma w$, avec $\sum w_i = 1$ et $0 \le w_i \le p$. $\lambda = 4$ ; $p = \max(40\,\%, 2/n)$, plafonné à 1.
+- **Rendements attendus :** $\mu_i = r_i \times 252 / 20$, où $r_i$ est le rendement logarithmique attendu à 20 séances par le score des actifs (F-AI-10).
+- **Résolution :** SLSQP (SciPy).
+- **Source :** Markowitz, *Portfolio Selection*, 1952.
+- **Exemple calculé à la main :** $\mu = (5\,\%, 10\,\%)$, $\sigma = (10\,\%, 20\,\%)$, sans lien ni plafond : $w_1 = \dfrac{(0{,}05 - 0{,}10)/4 + 0{,}04}{0{,}05} =$ **55 %**, $w_2 =$ **45 %**.
+- **Implémentation :** `ai-service/app/domain/portfolio_optimisation.py`
+- **Tests :** `test_portfolio_optimisation.py`
+- **Affichage :** portefeuille › Recommandations.
+
+### F-AI-16 — Test d'une répartition sur le passé
+
+- **Exigences :** IA-PRD-02, CLAUDE.md §10 (ADR-028 D12).
+- **Méthode :** sur les séances qui suivent la première année, chaque mois (21 séances), la méthode ne lit que les séances d'avant et fixe ses parts pour le mois suivant.
+- **Mesures :** rendement simple cumulé $\prod (1 + r_t) - 1$ ; volatilité annualisée $\sigma_{jour} \sqrt{252}$ ; plus forte baisse $\max_t (1 - V_t / \max_{s \le t} V_s)$, un nombre positif = une perte.
+- **Exemple calculé à la main :** rendements +10 %, -50 %, +100 % : la richesse passe par 1,1, 0,55, 1,1 ; rendement cumulé **+10 %**, plus forte baisse **50 %**.
+- **Implémentation :** `ai-service/app/domain/portfolio_optimisation.py` (`backtest`, `backtest_scores`)
+- **Tests :** `test_portfolio_optimisation.py` (un changement futur ne touche aucune décision passée)
+- **Affichage :** portefeuille › Recommandations.
 
 ## Stress testing (F-ST)
 

@@ -5,6 +5,159 @@
 
 ---
 
+## 05/11/2026 — CI sobre, vérification locale temporaire, fusion de la PR #8
+
+### Fait
+
+- **Décisions de l'utilisateur appliquées :** rien à payer, dépôt privé, CI ramenée vers 3 000 minutes par mois, règle temporaire de vérification locale (ADR-032, `CLAUDE.md`, protection remise). Branches A et C de la direction artistique supprimées (`db4148a`, `3a1c1b0`, captures gardées dans `docs/captures/design/directions/`). Classeur de relecture des 60 phrases : `docs/relecture-traduction.xlsx`.
+- **CI mesurée :** 17 940 minutes par mois à l'ancien rythme (116 exécutions rejouées). Nouvelle organisation : 1 524 minutes fixes plus 38 minutes par passage de PR, soit 38 passages par mois dans le budget (ADR-032 D5).
+- **Deux défauts trouvés par la vérification complète, corrigés, tests d'abord :**
+  - la Banque nationale suisse écrit la date dans ses titres (« 2026-11-05 - Martin Schlegel… ») : retirée à la collecte, et dans les titres déjà relevés (migration 0037) ;
+  - Wikidata donne parfois `http://` : le relevé des données officielles s'arrêtait sur le site d'AbbVie, `link_checks` n'acceptant que `https://`.
+- **Un seul navigateur sur la plateforme réelle**, comme en CI (`MAX_STACK_WORKERS = 1`) : à deux, 30 parcours sur 147 échouaient au premier essai.
+- **Portée de l'audit corrigée, à signaler :** un titre de presse anglais cité tel quel (« 1,418.9 g/t ») déclenchait le contrôle des nombres français. Seul ce contrôle, et seulement sur les textes de tiers déclarés dans une autre langue (`lang`), les exclut désormais. Tous les autres contrôles lisent toujours toute la page.
+
+### Preuve de fusion (règle temporaire, ADR-032 D1)
+
+Code vérifié : commit `b7ddd3d`, plus la correction de portée de l'audit (`e2e/site-audit.spec.ts`, aucun code de l'application).
+
+| Vérification | Résultat |
+|---|---|
+| `task check` | tests verts : 1 050 web, 22 + 43 + 18 + 33 + 16 + 3 bibliothèques Python, 1 160 market-engine, 136 ai-service, 19 risk-lab, Java, 188 parcours d'interface. La dernière étape, `docker compose build`, a expiré sur un verrou de téléchargement de `uv`, cache froid juste après son nettoyage : `task build` rejoué seul, vert |
+| `task test:e2e:stack` | **148 réussis, 1 échec, 0 rattrapé**, 133 ignorés par conception (interface seule), 27,9 min, 0 erreur 504, 0 gel |
+| L'échec restant | audit du client, le titre anglais ci-dessus, aux deux tentatives. Après correction de portée, `e2e/site-audit.spec.ts` entier rejoué sur la plateforme réelle : **4 réussis sur 4**, 3,2 min |
+| Après la correction | Prettier, ESLint et types verts sur le fichier modifié |
+
+**Limite de cette preuve :** l'ensemble n'est pas un seul passage entièrement vert. C'est un passage de 148 parcours, plus l'audit rejoué seul après une correction limitée au test.
+
+### Exécutions précédentes sur 8eab7ba, écartées et expliquées
+
+| Exécution | Résultat | Cause |
+|---|---|---|
+| 1 (2 navigateurs) | 131 réussis, 16 échecs | gel de 65 s du conteneur `core-api` (« clock leap ») et 504 partout ; machine en forte pression mémoire |
+| 2 (2 navigateurs, 1 relance) | 119 réussis, 16 rattrapés, 14 échecs | saturation : charge jusqu'à 29 ; pas de gel cette fois, donc le gel seul n'expliquait pas tout |
+| 3 (1 navigateur, 1 relance) | 146 réussis, 1 rattrapé, 2 échecs | une leçon de test restée publiée par l'exécution 2 interrompue, archivée par l'API ; l'audit juste après un pic de charge à 63 |
+| 4 et 5 (ciblées) | échecs sous charge, puis titre daté de la BNS | machine encore chaude, puis vrai défaut, corrigé ci-dessus |
+
+### En cours
+
+- Refonte premium de la page d'accueil, nouvelle branche.
+
+### Prochaine étape
+
+- Page d'accueil et logo, puis arrêt pour validation de l'utilisateur.
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | **Fusions à repasser en CI quand les minutes reviennent** (ADR-032 D4) : PR #8 | `gh workflow run ci.yml --ref main`, `gh workflow run plateforme-reelle.yml --ref main`, lire les relances, corriger, retirer la règle temporaire |
+| 2 | **Capacité de market-engine.** Un seul processus. La veille du risque (ADR-012 D17) y lance `/internal/v1/risk/reports` en continu : 20 appels par minute, environ 0,5 s chacun au calme, plusieurs secondes sous charge. Une lecture simple comme `/market/status` attend alors son tour, jusqu'au 504 | à mesurer avant la mise en ligne : une base réelle, avec beaucoup de portefeuilles, ressemble à ce poste et pas à la CI, dont la base est neuve |
+| 3 | **La base locale grossit à chaque parcours** : 521 portefeuilles, 497 comptes, dont 297 créés en deux jours | à décider avec l'utilisateur : rien n'est supprimé sans son accord (règle d'or 10) |
+| 4 | **Poste chargé :** 24 Go, 12 Go pour Docker, simulateurs iOS ouverts, swap à plus de 10 Go. La vérification locale complète prend alors 30 minutes de calme | pour une vérification fiable : attendre 10 minutes après le démarrage et ne rien lancer de lourd à côté |
+| 5 | Relecture humaine des 60 phrases traduites | l'utilisateur la fera et donnera son nom |
+
+---
+
+## 05/11/2026 — CI bloquée par la facturation GitHub, préparation de la tranche 7e
+
+### Fait
+
+- **Journée en cours écartée** des séries d'entraînement (ADR-028 D9) : le problème ouvert depuis la tranche 7b-2 est réglé, test d'abord. 1 154 tests de market-engine verts.
+
+### En cours
+
+- **PR #8 non fusionnée** : tranches 7c-3, 7c-4, 7d et correction Nginx. `task check` vert, parcours réels verts en local. Dernier passage complet en CI : audit en échec, cause corrigée depuis (`keepalive_requests`), mais le passage de contrôle n'a pas pu tourner.
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | **GitHub Actions refuse de lancer les jobs** depuis le 05/11/2026 07:55 UTC : « recent account payments have failed or your spending limit needs to be increased ». Dépôt privé. Chaque passage complet consomme environ 80 minutes-machine | décision de l'utilisateur sur la facturation ; aucune fusion sans CI verte d'ici là |
+| 2 | Relecture humaine de la traduction (ADR-020 D7) | une personne relit `services/ai-service/app/data/relecture-traduction.csv` |
+| 3 | Branches A et C de la direction artistique gardées en local | décision de l'utilisateur |
+
+---
+
+## 05/11/2026 — Phase 7, tranche 7d : recommandations de portefeuille (IA-PRD-02)
+
+### Fait
+
+- **Deux propositions** (ADR-028 D12, F-AI-14 à 16) : parité de risque, et Markowitz avec les rendements du score des actifs, face à la répartition actuelle et à des parts égales. Gain attendu en risque et en rendement, raison de chaque changement.
+- **Test sur le passé** : chaque mois, la décision ne lit que les séances d'avant. Markowitz en est exclu, et l'écran dit pourquoi.
+- **Application en un clic après confirmation** (F-TRD-13) : la fenêtre montre les ordres aux cours du moment, puis le résultat de chacun. Les ordres suivent le circuit normal : risque, audit, idempotence.
+- **Résultat réel** (KO, GC, AAPL), sur 249 séances : parité +28,1 %, actuelle +22,4 %, parts égales +24,7 %, à risque comparable. Le modèle de rendement ne bat pas sa référence, et l'écran le dit.
+- **Sécurité** : la composition vient de core-api, jamais du navigateur. `InternalCallers` rejoint le noyau partagé.
+
+### Problèmes rencontrés et corrigés
+
+- **Une requête perdue à la 1 000e de la connexion** (audit de la CI de la PR #8, deux essais sur deux). `GET /api/v1/me` échouait en `net::ERR_FAILED` sans atteindre Nginx. Cause : Nginx ferme une connexion HTTP/2 à la 1 000e requête (`keepalive_requests`), et celle lancée au même instant peut être perdue. Preuve : exactement 1 000 requêtes HTTP/2 dans le journal de la CI, le WebSocket mis à part, puis la même erreur reproduite en local avec une limite abaissée à 20. Défaut ancien, révélé par les nouveaux écrans, qui ont fait tomber la limite sur un chargement de page. Relevée à 10 000. L'audit sert de test de non-régression.
+- **Deux fausses pistes écartées en chemin** : des requêtes `fetch` en rafale ne reproduisent pas le défaut, le navigateur les rejoue ; le rejet n'apparaît qu'au chargement d'une page, et rarement.
+
+### Test instable lu et expliqué
+
+- `api-latency` : `/portfolios/{id}/performance` à 308 ms pour 300 au premier essai, sur un runner froid où toutes les routes étaient deux fois plus lentes (médiane 99 ms contre 52), avec un pic isolé à 1 258 ms. 93 ms à l'essai suivant, référence 177 ms. Aucun code de cette route n'a changé. Budget inchangé ; à surveiller s'il revient.
+
+### Prochaine étape
+
+- Tranche 7e : agent de trading (IA-AGT), et traitement de la séance en cours avant cela.
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | Le risque de change n'entre pas dans la covariance : chaque ligne est prise dans sa devise de cotation | dit à l'écran ; à reprendre si des portefeuilles multidevises le demandent |
+
+---
+
+## 05/11/2026 — Phase 7, tranche 7c-4 : le sentiment comme variable (IA-SNT-03)
+
+### Fait
+
+- **« XGBoost avec sentiment »** concourt avec les autres modèles, sur les mêmes blocs walk-forward (ADR-028 D11, F-AI-13). Deux variables sans fuite d'avenir : le sentiment de l'actif et celui du marché, sur les 7 jours d'avant la séance.
+- **Comparaison « avec / sans sentiment » affichée** sous le tableau des modèles, sur la fiche actif et dans Modèles d'IA, sur les seules séances testées qui avaient des titres. Mesures dans MLflow.
+- **Résultat réel, sans maquillage** : 46 séances testées, 39 apprises, écart nul ou presque. L'écran dit « trop tôt pour conclure ». Le sentiment couvre deux mois quand les modèles apprennent sur cinq ans.
+- **Preuve que la chaîne marche** : sur un jeu où le sentiment annonce la cible, le modèle qui le lit gagne, et SHAP le nomme en premier.
+
+### Problèmes rencontrés et corrigés
+
+- **Un faux gain sur AAPL** (3,14 % contre 3,24 %) : il venait de quelques titres isolés de 2023 à 2025, comptés comme « sentiment du marché ». Il faut désormais 5 titres sur la semaine, et le gain a disparu.
+- **Un verdict trompeur** : 46 séances testées passaient pour conclusives, alors que le modèle n'avait presque pas appris sur des titres. Le nombre de séances apprises compte aussi.
+- **Un écart dû au hasard** : le tirage de colonnes de XGBoost faisait différer les deux modèles sans aucun titre. Il est retiré.
+- **Deux tables oubliées** (unités des variables, méthode d'explication) auraient planté le jour où ce modèle aurait été retenu. Un test vérifie maintenant qu'aucune entrée ne manque.
+
+### Prochaine étape
+
+- Tranche 7d : recommandations de portefeuille (IA-PRD-02).
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | Historique de sentiment trop court pour une conclusion : deux mois de titres. GDELT, essayé le 05/11/2026, a répondu 429 à deux reprises | la mesure s'améliore avec le temps ; à revoir si une source historique gratuite se présente |
+| 2 | IA-SNT-03 reste 🟡 : l'agent lira ces variables en tranche 7e | tranche 7e |
+
+---
+
+## 05/11/2026 — Phase 7, tranche 7c-3 : évolution du sentiment (IA-SNT-02)
+
+### Fait
+
+- **Sentiment du marché** : `GET /api/v1/ai/sentiment/market` et une carte dans l'onglet Actualités, à côté des thèmes. Moyenne glissante sur 7 jours, pondérée par le nombre de titres (F-AI-11, `rolling_scores`, calculée à la main dans `test_sentiment.py`).
+- **Fiche actif** : la même moyenne, avec celle de chaque jour.
+- **Résultat réel** : sur 60 jours, 1 998 titres, moyenne +0,06. La hausse de mi-octobre ressort, puis l'accalmie.
+
+### Problèmes rencontrés et corrigés
+
+- **Relecture des captures** : dates de l'axe chevauchées (« 11/08/202602/09/2026 »), jour court « 11/08 » désormais. Courbe illisible : un jour à un seul titre descendait à -0,9, d'où la moyenne glissante.
+- **Crédit répété** : cité une seule fois par écran, sur la carte du sentiment du marché, comme le demande ADR-028 D5.
+
+### Prochaine étape
+
+- Tranche 7c-4 : le sentiment comme variable des modèles, comparaison « avec / sans sentiment » (IA-SNT-03).
+
+---
+
 ## 05/11/2026 — Phase 7, tranche 7c-2 : sentiment des actualités (IA-SNT-01)
 
 ### Fait

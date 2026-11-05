@@ -17,6 +17,12 @@ import {
  * système de design est visitée, sans ce contrôle : ses exemples montrent ces codes.
  */
 const TECHNICAL_ID = "identifiant technique";
+const ENGLISH_NUMBER = "nombre au format anglais";
+/**
+ * Titres de presse cités dans leur langue : « 1,418.9 g/t » reste tel que l'éditeur l'a écrit. Seul
+ * le format des nombres leur est épargné : Floorlight formate ses chiffres, pas ceux qu'il cite.
+ */
+const FOREIGN_QUOTES = 'body [lang]:not([lang="fr"])';
 /** Le journal d'audit montre l'identifiant de chaque cible : c'est sa raison d'être. */
 const AUDIT_LOG = "/admin/audit-log";
 const TEXT_DEFECTS: [string, RegExp][] = [
@@ -29,7 +35,7 @@ const TEXT_DEFECTS: [string, RegExp][] = [
   ["identifiant d'exigence", /\b(TRD|NFR|SEC|OBJ|EXT|ADR|IA-PRD|ST-SCN|REF|CTX)-\d+/],
   ["date au format ISO", /\b20\d{2}-\d{2}-\d{2}\b/],
   // « 98,493 » est un prix français à trois décimales : seul un groupement net est anglais
-  ["nombre au format anglais", /\b\d{1,3}(,\d{3}){2,}\b|\b\d{1,3},\d{3}\.\d+\b/],
+  [ENGLISH_NUMBER, /\b\d{1,3}(,\d{3}){2,}\b|\b\d{1,3},\d{3}\.\d+\b/],
   [TECHNICAL_ID, /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-/],
   [
     "message en anglais",
@@ -121,15 +127,18 @@ async function internalLinks(page: Page): Promise<string[]> {
 
 async function auditText(page: Page, path: string, findings: Finding[]): Promise<void> {
   const text = await page.locator("body").innerText();
+  const quotes = await page.locator(FOREIGN_QUOTES).allInnerTexts();
+  const ownText = quotes.reduce((rest, quote) => rest.replace(quote, ""), text);
   for (const [kind, pattern] of TEXT_DEFECTS) {
-    const match = pattern.exec(text);
+    const audited = kind === ENGLISH_NUMBER ? ownText : text;
+    const match = pattern.exec(audited);
     const isTraceableId = path === AUDIT_LOG && kind === TECHNICAL_ID;
     if (match !== null && !isTraceableId) {
       const start = Math.max(0, match.index - 40);
       findings.push({
         page: path,
         kind,
-        excerpt: text.slice(start, match.index + 60).replace(/\s+/g, " "),
+        excerpt: audited.slice(start, match.index + 60).replace(/\s+/g, " "),
       });
     }
   }

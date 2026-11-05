@@ -7,6 +7,8 @@ import type {
 } from "@/shared/lib/api/generated/ai-service";
 import { formatNumber, formatPercent, formatPoints, formatRate } from "@/shared/i18n/format";
 
+import { formatSentiment } from "./sentiment-text";
+
 export const DIRECTION_LABELS: Record<TrendPredictionResponseDirection, string> = {
   UP: "Hausse prévue",
   DOWN: "Baisse prévue",
@@ -14,6 +16,9 @@ export const DIRECTION_LABELS: Record<TrendPredictionResponseDirection, string> 
 };
 
 const BASELINE = "NAIVE";
+const WITH_SENTIMENT = "XGBOOST_SENTIMENT";
+const ERROR_DIGITS = 2;
+const DIRECTION_DIGITS = 1;
 
 /** Valeur d'une variable, selon son unité : « +1,25 % », « 1,10 % », « 54,2 », « 1,35 × ». */
 export function formatFeatureValue(value: number, unit: FeatureContributionResponseUnit): string {
@@ -26,6 +31,8 @@ export function formatFeatureValue(value: number, unit: FeatureContributionRespo
       return formatNumber(value, 1);
     case "MULTIPLE":
       return `${formatNumber(value, 2)} ×`;
+    case "SCORE":
+      return formatSentiment(value);
   }
 }
 
@@ -64,4 +71,27 @@ export function verdictOf(model: TrendModelResponse): { beats: boolean; text: st
 /** « De −2,10 % à +3,50 % » */
 export function intervalText(prediction: TrendPredictionResponse): string {
   return `de ${formatPercent(prediction.lowerChange, 2)} à ${formatPercent(prediction.upperChange, 2)}`;
+}
+
+/**
+ * La comparaison « avec / sans sentiment » (IA-SNT-03, F-AI-13), sur les seules séances testées
+ * qui avaient des titres. Rien sur une version d'avant la tranche 7c, qui n'a pas ce modèle.
+ */
+export function sentimentComparisonText(model: TrendModelResponse): string | null {
+  if (!model.scores.some((scores) => scores.algorithm === WITH_SENTIMENT)) {
+    return null;
+  }
+  const comparison = model.sentimentComparison;
+  if (comparison === null || comparison === undefined) {
+    return "Avec ou sans sentiment : pas de comparaison pour l'instant, aucune séance testée n'avait de titre analysé.";
+  }
+  const sessions = comparison.sessions > 1 ? `${String(comparison.sessions)} séances` : "1 séance";
+  const errors = `erreur moyenne de ${formatRate(comparison.errorWith, ERROR_DIGITS)} avec, ${formatRate(comparison.errorWithout, ERROR_DIGITS)} sans`;
+  const directions = `bonne direction ${formatRate(comparison.directionWith, DIRECTION_DIGITS)} avec, ${formatRate(comparison.directionWithout, DIRECTION_DIGITS)} sans`;
+  const verdict = !comparison.isConclusive
+    ? `Trop tôt pour conclure : le modèle testé n'a appris que sur ${String(comparison.trainingSessions)} ${comparison.trainingSessions > 1 ? "séances" : "séance"} avec des titres.`
+    : comparison.errorWith < comparison.errorWithout
+      ? "Le sentiment réduit l'erreur."
+      : "Le sentiment ne réduit pas l'erreur.";
+  return `Avec ou sans sentiment, sur ${sessions} avec des titres : ${errors} ; ${directions}. ${verdict}`;
 }

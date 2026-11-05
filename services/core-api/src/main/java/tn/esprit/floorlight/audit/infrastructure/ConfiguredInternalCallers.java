@@ -4,7 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-import tn.esprit.floorlight.audit.domain.InternalCallers;
+import tn.esprit.floorlight.shared.InternalCallers;
 
 /** Jeton de service lu dans la configuration ({@code INTERNAL_API_TOKEN}) ; vide : personne n'entre. */
 @Component

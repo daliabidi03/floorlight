@@ -14,9 +14,11 @@ from app.core.config import API_PREFIX
 from app.schemas.jobs import JobResponse, to_job_response
 from app.schemas.sentiment import (
     InstrumentSentimentResponse,
+    MarketSentimentResponse,
     SentimentStatusResponse,
     SentimentThemesResponse,
     to_instrument_response,
+    to_market_response,
     to_status_response,
     to_themes_response,
 )
@@ -49,6 +51,16 @@ def get_instrument_sentiment(
     sentiment: SentimentReader,
 ) -> InstrumentSentimentResponse:
     return to_instrument_response(sentiment.of_instrument(symbol))
+
+
+@reading_router.get(
+    "/sentiment/market",
+    operation_id="getMarketSentiment",
+    summary="Le sentiment de tous les titres analysés, jour par jour",
+    response_model=MarketSentimentResponse,
+)
+def get_market_sentiment(sentiment: SentimentReader) -> MarketSentimentResponse:
+    return to_market_response(sentiment.of_market())
 
 
 @reading_router.get(

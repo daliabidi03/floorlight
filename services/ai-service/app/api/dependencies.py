@@ -9,6 +9,7 @@ from sqlalchemy import Engine
 
 from app.core.config import Settings
 from app.core.database import DatabaseProbe
+from app.domain.portfolio_recommendation import HoldingsSource
 from app.domain.training_data import NewsTitleSource, TrainingDataSource
 from app.ml.model_store import ModelStore
 from app.services.asset_analysis_service import AssetAnalysisService
@@ -18,6 +19,8 @@ from app.services.asset_score_service import AssetScoreService
 from app.services.asset_score_training_service import AssetScoreTrainingService
 from app.services.job_service import JobService
 from app.services.market_signal_service import MarketSignalService
+from app.services.portfolio_recommendation_repository import PortfolioRecommendationRepository
+from app.services.portfolio_recommendation_service import PortfolioRecommendationService
 from app.services.prediction_analysis_repository import PredictionAnalysisRepository
 from app.services.prediction_analysis_service import PredictionAnalysisService
 from app.services.sentiment_repository import SentimentRepository
@@ -61,6 +64,11 @@ def get_news_titles(request: Request) -> NewsTitleSource:
     return titles
 
 
+def get_portfolio_holdings(request: Request) -> HoldingsSource:
+    holdings: HoldingsSource = request.app.state.portfolio_holdings
+    return holdings
+
+
 def get_model_store(request: Request) -> ModelStore:
     store: ModelStore = request.app.state.model_store
     return store
@@ -95,7 +103,13 @@ def get_trend_training(
     store: Annotated[ModelStore, Depends(get_model_store)],
 ) -> TrendTrainingService:
     return TrendTrainingService(
-        engine, JobRepository(engine), history, store, TrendModelRepository(engine), clock
+        engine,
+        JobRepository(engine),
+        history,
+        store,
+        TrendModelRepository(engine),
+        SentimentRepository(engine),
+        clock,
     )
 
 
@@ -143,6 +157,25 @@ def get_sentiment_scoring(
     )
 
 
+def get_portfolio_recommendations(
+    engine: EngineDependency,
+    clock: ClockDependency,
+    holdings: Annotated[HoldingsSource, Depends(get_portfolio_holdings)],
+    history: Annotated[TrainingDataSource, Depends(get_market_history)],
+    scores: Annotated[AssetScoreService, Depends(get_asset_scores)],
+    store: Annotated[ModelStore, Depends(get_model_store)],
+) -> PortfolioRecommendationService:
+    return PortfolioRecommendationService(
+        JobRepository(engine),
+        holdings,
+        history,
+        scores,
+        store,
+        PortfolioRecommendationRepository(engine),
+        clock,
+    )
+
+
 def get_job_service(engine: EngineDependency, clock: ClockDependency) -> JobService:
     return JobService(JobRepository(engine), clock)
 
@@ -162,3 +195,6 @@ TrendTraining = Annotated[TrendTrainingService, Depends(get_trend_training)]
 TrendModelAdmin = Annotated[TrendModelAdminService, Depends(get_trend_model_admin)]
 PredictionAnalyses = Annotated[PredictionAnalysisService, Depends(get_prediction_analyses)]
 Jobs = Annotated[JobService, Depends(get_job_service)]
+PortfolioRecommendations = Annotated[
+    PortfolioRecommendationService, Depends(get_portfolio_recommendations)
+]

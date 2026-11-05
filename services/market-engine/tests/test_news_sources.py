@@ -107,6 +107,23 @@ class TestTitles:
     def test_entities_and_spaces_are_cleaned(self) -> None:
         assert clean_title("  Fed &amp; ECB\n  hold   rates ") == "Fed & ECB hold rates"
 
+    @pytest.mark.parametrize(
+        ("published", "expected"),
+        [
+            ("2026-11-05 - Martin Schlegel: Monetary policy", "Martin Schlegel: Monetary policy"),
+            ("WP - 2026-11-04 - Simon Beyeler: Inflation", "WP - Simon Beyeler: Inflation"),
+            ("2026-10-30 - Press release - Interim results", "Press release - Interim results"),
+        ],
+    )
+    def test_the_date_written_in_a_title_is_removed(self, published: str, expected: str) -> None:
+        """La Banque nationale suisse date ses titres : la date est déjà celle de l'article."""
+        assert clean_title(published) == expected
+
+    def test_a_date_inside_a_sentence_stays(self) -> None:
+        title = "Rates held until 2026-11-05, the bank says"
+
+        assert clean_title(title) == title
+
     def test_a_very_long_title_is_cut(self) -> None:
         title = clean_title("a" * 500)
 

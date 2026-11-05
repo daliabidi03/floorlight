@@ -42,6 +42,7 @@ from app.ml.model_store import MlflowModelStore
 from app.services.asset_score_repository import AssetScoreRepository
 from app.services.asset_score_service import AssetScoreService
 from app.services.market_signal_service import MarketSignalService
+from app.services.sentiment_repository import SentimentRepository
 from app.services.trend_model_repository import TrendModelRepository
 from app.services.trend_prediction_service import TrendPredictionService
 from floorlight_auth import get_access_token_verifier
@@ -181,7 +182,8 @@ def clean_tables(database_engine: Engine) -> None:
     with database_engine.begin() as connection:
         connection.execute(
             text(
-                "TRUNCATE article_sentiments, sentiment_runs, asset_analyses, asset_score_models, "
+                "TRUNCATE article_sentiments, sentiment_runs, portfolio_recommendations, "
+                "asset_analyses, asset_score_models, "
                 "prediction_analyses, trend_models, jobs, audit_outbox CASCADE"
             )
         )
@@ -201,7 +203,11 @@ def integration_app(
     app.dependency_overrides[get_market_history] = lambda: market_history
     app.dependency_overrides[get_model_store] = lambda: model_store
     predictions = TrendPredictionService(
-        market_history, model_store, TrendModelRepository(database_engine), lambda: FIXED_NOW
+        market_history,
+        model_store,
+        TrendModelRepository(database_engine),
+        SentimentRepository(database_engine),
+        lambda: FIXED_NOW,
     )
     app.dependency_overrides[get_trend_predictions] = lambda: predictions
     signals = MarketSignalService(market_history, lambda: FIXED_NOW)

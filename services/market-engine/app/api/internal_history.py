@@ -1,11 +1,12 @@
 """Historique réel lu par core-api pour rejouer ses clients de démonstration (ADR-017)."""
 
-from datetime import date
+from collections.abc import Callable
+from datetime import date, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Query
+from fastapi import APIRouter, Depends, Query
 
-from app.api.dependencies import Candles, RealHistories
+from app.api.dependencies import Candles, RealHistories, get_clock
 from app.schemas.real_history import RealHistoryResponse, to_real_history_response
 from app.schemas.training_history import TrainingHistoryResponse, to_training_history_response
 from app.services.errors import RuleViolationError
@@ -47,6 +48,8 @@ def read_real_daily_history(
 def read_training_history(
     symbol: str,
     candles: Candles,
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
     sessions: Annotated[int, Query(ge=2, le=MAX_TRAINING_SESSIONS)] = DEFAULT_TRAINING_SESSIONS,
 ) -> TrainingHistoryResponse:
-    return to_training_history_response(candles.training_history(symbol, sessions))
+    today = clock().date()
+    return to_training_history_response(candles.training_history(symbol, sessions, today))

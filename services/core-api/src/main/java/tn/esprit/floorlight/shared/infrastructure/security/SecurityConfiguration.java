@@ -48,6 +48,7 @@ public class SecurityConfiguration {
             "/internal/v1/demo-accounts",
             // Actions d'audit des autres services : jeton de service vérifié par le contrôleur
             "/internal/v1/audit-events",
+            "/internal/v1/portfolios/*/holdings",
             "/actuator/**",
             "/v3/api-docs/**",
             "/swagger-ui/**",

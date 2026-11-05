@@ -12,11 +12,11 @@ import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.floorlight.audit.domain.ExternalAuditEvents;
-import tn.esprit.floorlight.audit.domain.InternalCallers;
 import tn.esprit.floorlight.shared.AuditAction;
 import tn.esprit.floorlight.shared.AuditableAction;
 import tn.esprit.floorlight.shared.BusinessException;
 import tn.esprit.floorlight.shared.BusinessException.Kind;
+import tn.esprit.floorlight.shared.InternalCallers;
 
 /**
  * Actions d'audit des autres services (ADR-007 D12) : inscrites dans le même journal chaîné que

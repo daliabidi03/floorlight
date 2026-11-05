@@ -8,13 +8,15 @@ import re
 import unicodedata
 from collections import Counter, defaultdict
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime, timedelta
 
 POSITIVE = "positive"
 NEUTRAL = "neutral"
 NEGATIVE = "negative"
 LABELS = (POSITIVE, NEUTRAL, NEGATIVE)
 
+# Une semaine de calendrier : un jour à un seul titre ne fait pas la courbe (F-AI-11)
+ROLLING_DAYS = 7
 MIN_WORD_LENGTH = 4
 # Un thème doit revenir au moins trois fois : deux titres ne font pas une tendance
 MIN_RECENT_ARTICLES = 3
@@ -179,6 +181,16 @@ class AnalysedArticle:
 
 
 @dataclass(frozen=True)
+class DailySentiment:
+    day: date
+    score: float
+    articles: int
+    positive: int
+    neutral: int
+    negative: int
+
+
+@dataclass(frozen=True)
 class RisingTheme:
     word: str
     recent_articles: int
@@ -204,6 +216,33 @@ def title_words(title: str) -> set[str]:
         for word in (item.split("'")[-1] for item in words)
         if len(word) >= MIN_WORD_LENGTH and word not in STOP_WORDS_PLAIN
     }
+
+
+def rolling_scores(days: list[DailySentiment]) -> list[float]:
+    """La moyenne glissante de chaque jour, pondérée par le nombre de titres (F-AI-11)."""
+    window = timedelta(days=ROLLING_DAYS)
+    scores = []
+    for current in days:
+        kept = [day for day in days if current.day - window < day.day <= current.day]
+        total = sum(day.score * day.articles for day in kept)
+        articles = sum(day.articles for day in kept)
+        scores.append(max(-1.0, min(1.0, total / articles)))
+    return scores
+
+
+def sentiment_before(days: list[DailySentiment], session: date, min_articles: int = 1) -> float:
+    """Le sentiment connu à l'ouverture d'une séance : les 7 jours d'avant (F-AI-13).
+
+    Le jour même est exclu : un titre paru après la clôture lirait l'avenir. Avec moins de
+    `min_articles` titres, 0 (neutre).
+    """
+    first = session - timedelta(days=ROLLING_DAYS)
+    kept = [day for day in days if first <= day.day < session]
+    articles = sum(day.articles for day in kept)
+    if articles < max(min_articles, 1):
+        return 0.0
+    total = sum(day.score * day.articles for day in kept)
+    return max(-1.0, min(1.0, total / articles))
 
 
 def rising_themes(

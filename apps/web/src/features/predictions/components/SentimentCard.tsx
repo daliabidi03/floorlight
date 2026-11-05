@@ -1,18 +1,14 @@
-import { formatDate } from "@/shared/i18n/format";
 import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
-import { LineChart } from "@/shared/ui/charts/LineChart";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { useInstrumentSentiment } from "../hooks/useSentiment";
-import { formatSentiment, sentimentSummary } from "../utils/sentiment-text";
+import { sentimentSummary } from "../utils/sentiment-text";
 import { SentimentArticleList } from "./SentimentArticleList";
-
-/** Un seul jour ne fait pas une courbe. */
-const MIN_DAYS_FOR_CURVE = 2;
+import { SentimentCurve } from "./SentimentCurve";
 
 /**
  * Ce que disent les actualités d'un instrument (IA-SNT-01) : le sentiment des titres, jour par
@@ -44,23 +40,11 @@ export function SentimentCard({ symbol }: { symbol: string }) {
       {sentiment !== null && hasNews && (
         <div className="flex flex-col gap-4">
           <TakeawayLine>{sentimentSummary(sentiment.days)}</TakeawayLine>
-          {sentiment.days.length >= MIN_DAYS_FOR_CURVE && (
-            <LineChart
-              label={`Sentiment des actualités de ${symbol}, jour par jour`}
-              dates={sentiment.days.map((day) => day.day)}
-              series={[
-                {
-                  key: "score",
-                  label: "Moyenne du jour",
-                  values: sentiment.days.map((day) => day.score),
-                },
-              ]}
-              formatValue={formatSentiment}
-              formatAxisValue={formatSentiment}
-              formatAxisDate={formatDate}
-              formatDate={formatDate}
-            />
-          )}
+          <SentimentCurve
+            label={`Sentiment des actualités de ${symbol}, jour par jour`}
+            days={sentiment.days}
+            isDailyShown
+          />
           {sentiment.latest.length > 0 && <SentimentArticleList articles={sentiment.latest} />}
           <p className="text-sm text-text-muted">{sentiment.method}.</p>
           <p className="text-sm text-text-muted">{sentiment.credit}.</p>

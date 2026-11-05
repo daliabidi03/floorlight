@@ -22,12 +22,14 @@ IntArray = npt.NDArray[np.int64]
 NAIVE = "NAIVE"
 ARIMA_CODE = "ARIMA"
 XGBOOST = "XGBOOST"
+XGBOOST_SENTIMENT = "XGBOOST_SENTIMENT"
 LSTM = "LSTM"
 
 LABELS = {
     NAIVE: "Référence naïve (tendance moyenne)",
     ARIMA_CODE: "ARIMA(1,0,0)",
     XGBOOST: "XGBoost",
+    XGBOOST_SENTIMENT: "XGBoost avec sentiment",
     LSTM: "LSTM",
 }
 
@@ -101,7 +103,8 @@ class XGBoostTrend:
             max_depth=3,
             learning_rate=0.05,
             subsample=0.8,
-            colsample_bytree=0.8,
+            # Toutes les colonnes : un tirage ferait différer les deux XGBoost sans le sentiment
+            colsample_bytree=1.0,
             tree_method="hist",
             random_state=seed,
             n_jobs=1,
@@ -112,6 +115,18 @@ class XGBoostTrend:
 
     def predict(self, data: TrendDataset, rows: IntArray) -> FloatArray:
         return np.asarray(self.model.predict(data.features[rows]), dtype=np.float64)
+
+
+class XGBoostSentimentTrend(XGBoostTrend):
+    """Le même XGBoost, le sentiment en plus : sans titre, il prédit exactement pareil (F-AI-13)."""
+
+    code = XGBOOST_SENTIMENT
+
+    def fit(self, data: TrendDataset, rows: IntArray) -> None:
+        self.model.fit(data.all_features()[rows], data.targets[rows])
+
+    def predict(self, data: TrendDataset, rows: IntArray) -> FloatArray:
+        return np.asarray(self.model.predict(data.all_features()[rows]), dtype=np.float64)
 
 
 class _LstmNetwork(nn.Module):
@@ -185,4 +200,10 @@ class LstmTrend:
 
 def all_models(seed: int) -> list[TrendModel]:
     """La référence d'abord, puis les modèles qui doivent la battre."""
-    return [NaiveDrift(), ArimaReturns(), XGBoostTrend(seed), LstmTrend(seed)]
+    return [
+        NaiveDrift(),
+        ArimaReturns(),
+        XGBoostTrend(seed),
+        XGBoostSentimentTrend(seed),
+        LstmTrend(seed),
+    ]

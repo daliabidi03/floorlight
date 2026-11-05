@@ -73,7 +73,7 @@ ai-service n'est encore qu'un squelette (santé, accès). La phase demande des m
 - **Références naïves affichées, verdict compris.** Sur les vraies données, le modèle de rendement ne bat pas « zéro » : l'écran le dit au lieu de le cacher. C'est un résultat attendu sur des marchés presque efficients, et un enseignement du projet.
 - **Purge de 30 jours communs**, plus que l'horizon de 20 séances : les places n'ont pas les mêmes jours fériés, et 20 séances d'un instrument peuvent couvrir plus de jours du calendrier commun.
 - **« Mes analyses »** : signaux et notes se gardent figés, en JSON tel qu'affiché, dans `asset_analyses` ; ils se rouvrent sans recalcul, même après un changement de modèle.
-- **Limite connue :** la dernière bougie peut être une séance encore en cours, sur les marchés ouverts (24 h sur les matières premières). Le volume relatif y paraît faible. À traiter côté série quotidienne avant la tranche 7e, l'agent lisant les mêmes variables.
+- **Séance en cours** (réglé le 05/11/2026) : la dernière bougie pouvait être une journée inachevée, au volume trompeur. La série d'entraînement s'arrête désormais à la dernière journée finie en UTC. Règle simple et sans dépendance aux horaires : une place fermée à 15 h UTC attend minuit, un retard de quelques heures sans effet sur des modèles quotidiens.
 
 ## D10 — Sentiment des actualités (IA-SNT-01, IA-SNT-02, tranche 7c, 05/11/2026)
 
@@ -84,9 +84,37 @@ ai-service n'est encore qu'un squelette (santé, accès). La phase demande des m
 - **Chaque modèle face à sa référence** : la classe majoritaire, sur chaque langue séparément (ADR-020 D7). Le français est mesuré en validation croisée à 5 plis. FinBERT est mesuré sur un échantillon de 500 phrases du jeu anglais, qui a servi à l'apprendre : sa mesure est **optimiste**, et l'écran le dit.
 - **Reprise au dernier titre lu** : une analyse ne refait jamais ce qui l'est déjà. C'est un calcul long, demandé par l'administrateur, fait par le worker (ADR-002 D8).
 - **Thèmes en hausse** (F-AI-12) : les mots des titres des 7 derniers jours comparés aux 28 d'avant, avec un minimum de 3 titres. Un calcul lisible, sans modèle de sujets : un élève peut le refaire à la main.
+- **Évolution dans le temps** (IA-SNT-02, tranche 7c-3) : une courbe de tout le marché dans l'onglet Actualités, et la même sur la fiche d'un actif. Elle montre une moyenne glissante sur 7 jours, pondérée par le nombre de titres (F-AI-11) : sur la moyenne brute, un jour à un seul titre descendait à -0,9 et la courbe ne disait plus rien. La fiche d'un actif garde aussi la moyenne de chaque jour, lisible sur peu de points.
 - **FinBERT n'est pas dans l'image** : 440 Mo téléchargés au premier usage dans le volume `ai-models` (`HF_HOME`), qui survit aux reconstructions. Seul `ai-jobs` le monte, car seul le worker analyse.
 - **Usage non commercial, attribution affichée** : FinBERT et Financial PhraseBank sont cités sur la carte du sentiment et dans « Modèles d'IA » (licences en D5).
 - **Relecture humaine requise :** ADR-020 D7 demande de publier la qualité de la traduction, avec le nom des relecteurs. `services/ai-service/app/data/relecture-traduction.csv` contient les 60 phrases tirées au hasard. Cette relecture reste à faire par une personne ; rien n'est inventé à sa place.
+
+## D11 — Le sentiment comme variable (IA-SNT-03, tranche 7c-4, 05/11/2026)
+
+- **Un candidat de plus, pas un remplacement.** « XGBoost avec sentiment » est le même XGBoost, avec deux variables en plus : le sentiment de l'actif et celui du marché (F-AI-13). Il concourt avec les autres sur les mêmes blocs walk-forward, et la règle reste celle de D4 : le modèle appris à la plus petite erreur est retenu. S'il gagne, la prévision affichée lit le sentiment, et SHAP le montre.
+- **Pas de fuite d'information.** Une séance ne lit que les titres parus les 7 jours d'avant, jour même exclu : un titre paru après la clôture lirait l'avenir. Tests dédiés.
+- **Un titre isolé n'est pas l'humeur du marché** : il en faut 5 sur la semaine. Sans ce seuil, la première mesure montrait un gain sur AAPL (3,14 % contre 3,24 %) ; il venait de quelques titres isolés de 2023 à 2025 et a disparu.
+- **`colsample_bytree` passe à 1,0 sur XGBoost.** Avec un tirage de colonnes, les deux modèles différaient sans aucun titre, et l'écart affiché aurait été du hasard. Sans titre, ils prédisent désormais exactement pareil (test dédié).
+- **La comparaison porte sur les seules séances testées qui avaient des titres.** Ailleurs, les deux modèles sont identiques : la moyenne de toutes les séances noierait l'écart.
+- **Verdict seulement si l'apprentissage a vu assez de titres** : 30 séances testées et 60 apprises au dernier réentraînement. Sinon l'écran dit « trop tôt pour conclure », avec le nombre.
+- **Résultat du 05/11/2026 sur les données réelles :** 46 séances testées, 39 apprises, écart nul ou presque (AAPL 2,08 % des deux côtés ; KO 2,16 % contre 2,17 %). Le sentiment n'apporte encore rien de mesurable : il couvre deux mois quand les modèles apprennent sur cinq ans.
+- **Historique plus long : non disponible pour l'instant.** La tonalité historique de GDELT a été essayée le 05/11/2026 : l'API a répondu 429 à deux reprises, et n'a pas été forcée. La mesure s'améliore seule à mesure que les titres s'accumulent.
+- **L'agent lira les mêmes variables** (tranche 7e), ce qui complétera IA-SNT-03.
+
+## D12 — Recommandations de portefeuille (IA-PRD-02, tranche 7d, 05/11/2026)
+
+- **La composition vient de core-api, jamais du navigateur.** Nouvelle route interne `GET /internal/v1/portfolios/{id}/holdings?ownerId=`, avec le jeton de service : un portefeuille d'un autre compte n'existe pas pour l'appelant. `InternalCallers` passe du module `audit` au noyau partagé, car deux modules s'en servent désormais.
+- **Deux propositions, deux références.** La parité de risque ne lit que la covariance. Markowitz lit aussi le rendement attendu par le score des actifs (D9) : sans modèle actif, il n'est pas proposé. Chacune est comparée à la répartition actuelle et à des parts égales (CLAUDE.md §10).
+- **Mêmes lignes, sans levier ni vente à découvert.** Le rééquilibrage répartit le capital investi ; les liquidités restent à part. Une ligne pèse au plus 40 % sous Markowitz, ou deux fois sa part égale quand il y a peu de lignes : sans plafond, une petite erreur sur un rendement attendu met tout sur une ligne.
+- **Covariance rétrécie (Ledoit-Wolf)** sur un an de rendements quotidiens : avec plusieurs lignes, l'échantillon seul est instable.
+- **Test sur le passé** (F-AI-16) : chaque mois, la décision ne lit que les séances d'avant. **Markowitz en est exclu** : le modèle de rendement a déjà vu ces séances, le résultat serait trop beau. L'écran le dit.
+- **Aversion au risque de 4**, une valeur moyenne de la littérature, documentée plutôt que réglable : un réglage de plus n'apporterait rien à un élève.
+- **Un calcul en job** (ADR-002 D8), figé tel que montré dans `portfolio_recommendations`.
+- **Limite connue :** les rendements sont pris dans la devise de cotation de chaque ligne : le risque de change n'est pas compté. L'écran le dit.
+- **Le modèle de rendement ne bat pas sa référence** (D9) : l'écran le répète à côté de chaque rendement attendu.
+- **Application en deux temps.** `POST /api/v1/portfolios/{id}/rebalance-previews` montre les ordres sans rien envoyer ; `POST .../rebalances` les passe après confirmation. Les quantités sont calculées par core-api aux cours du moment (F-TRD-13), pas au moment de la proposition. Rien ne contourne le circuit normal : contrôle de risque, audit, idempotence par ordre.
+- **Pas de transaction d'ensemble** : un rééquilibrage est une suite d'ordres de marché, et l'un peut être refusé ou attendre l'ouverture de sa place. Chaque ordre a son résultat, montré à l'écran.
+- **Une proposition périmée est refusée** : si les lignes ont changé, core-api répond `REBALANCE_OUTDATED` et demande une nouvelle proposition.
 
 ## Conséquences
 

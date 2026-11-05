@@ -1,9 +1,18 @@
 """Score d'un titre (F-AI-11) et thèmes en hausse (F-AI-12) : calculs à la main."""
 
+from datetime import date
+
 import pytest
 
 from app.domain import sentiment
-from app.domain.sentiment import SentimentScores, rising_themes, title_words
+from app.domain.sentiment import (
+    DailySentiment,
+    SentimentScores,
+    rising_themes,
+    rolling_scores,
+    sentiment_before,
+    title_words,
+)
 
 
 def test_a_score_is_positive_minus_negative() -> None:
@@ -76,3 +85,44 @@ def test_each_title_is_split_only_once(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert sentiment.rising_themes(recent, previous)
     assert len(calls) == len(recent) + len(previous)
+
+
+def day_of(number: int, score: float, articles: int) -> DailySentiment:
+    return DailySentiment(date(2026, 10, number), score, articles, 0, 0, 0)
+
+
+def test_the_rolling_score_is_weighted_by_titles_over_seven_calendar_days() -> None:
+    days = [day_of(1, 1.0, 1), day_of(2, -1.0, 3), day_of(8, 0.5, 2)]
+
+    # Le 2 : (1 - 3) / 4. Le 8 : le 1er sort de la fenêtre, (-3 + 1) / 5
+    assert rolling_scores(days) == pytest.approx([1.0, -0.5, -0.4])
+
+
+def test_the_rolling_score_stays_between_minus_one_and_one() -> None:
+    days = [day_of(1, 1.0, 3), day_of(2, 1.0, 7), day_of(3, 1.0, 11)]
+
+    assert max(rolling_scores(days)) <= 1.0
+
+
+def test_no_day_gives_no_rolling_score() -> None:
+    assert rolling_scores([]) == []
+
+
+def test_a_session_reads_the_seven_days_before_it() -> None:
+    days = [day_of(1, 0.9, 5), day_of(2, 1.0, 1), day_of(8, -0.5, 3), day_of(9, 0.7, 2)]
+
+    # Séance du 9 : le 1er est trop vieux, le 9 exclu ; restent (1 - 1,5) / 4
+    assert sentiment_before(days, date(2026, 10, 9)) == pytest.approx(-0.125)
+
+
+def test_a_title_of_the_session_day_or_later_changes_nothing() -> None:
+    past = [day_of(5, 0.4, 2)]
+    future = [day_of(9, -1.0, 50), day_of(12, -1.0, 50)]
+
+    session = date(2026, 10, 9)
+    assert sentiment_before(past + future, session) == sentiment_before(past, session)
+
+
+def test_a_session_without_title_is_neutral() -> None:
+    assert sentiment_before([], date(2026, 10, 9)) == 0.0
+    assert sentiment_before([day_of(1, 0.9, 5)], date(2026, 10, 9)) == 0.0

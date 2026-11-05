@@ -11,8 +11,8 @@ from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
 
 from app.domain.explanation_text import FEATURE_LABELS
-from app.domain.trend_model import TrendModelVersion
-from app.ml.trend_models import ARIMA_CODE, LABELS, LSTM, NAIVE, XGBOOST
+from app.domain.trend_model import SentimentComparison, TrendModelVersion
+from app.ml.trend_models import ARIMA_CODE, LABELS, LSTM, NAIVE, XGBOOST, XGBOOST_SENTIMENT
 from app.services.prediction_analysis_repository import PredictionAnalysis
 from app.services.trend_prediction_service import TrendPrediction
 
@@ -25,15 +25,16 @@ METHODS = {
         "LIME en complément"
     ),
     XGBOOST: "SHAP exact sur les arbres (TreeExplainer), LIME en complément",
+    XGBOOST_SENTIMENT: "SHAP exact sur les arbres (TreeExplainer), LIME en complément",
     LSTM: "SHAP générique (KernelExplainer) sur le dernier jour, LIME en complément",
 }
 # En dessous de 0,05 %, la prévision ne dit pas de direction
 FLAT_THRESHOLD = 0.0005
-FeatureUnit = Literal["PERCENT", "RATE", "INDEX", "MULTIPLE"]
+FeatureUnit = Literal["PERCENT", "RATE", "INDEX", "MULTIPLE", "SCORE"]
 Direction = Literal["UP", "DOWN", "FLAT"]
 # Comment lire la valeur d'une variable : une variation signée (rendements, écarts), un taux sans
 # signe (volatilité quotidienne), un indice de 0 à 100 (RSI), un multiple (volume du jour sur le
-# volume moyen)
+# volume moyen), un score de -1 à +1 (sentiment)
 FEATURE_UNITS: dict[str, FeatureUnit] = {
     "rendement_1j": "PERCENT",
     "rendement_5j": "PERCENT",
@@ -43,6 +44,8 @@ FEATURE_UNITS: dict[str, FeatureUnit] = {
     "ecart_moyenne_20j": "PERCENT",
     "ecart_moyenne_50j": "PERCENT",
     "volume_relatif_20j": "MULTIPLE",
+    "sentiment_actif_7j": "SCORE",
+    "sentiment_marche_7j": "SCORE",
 }
 
 
@@ -118,6 +121,18 @@ class AlgorithmScoresResponse(CamelModel):
     beats_baseline: bool = Field(description="Plus petite erreur moyenne que la référence naïve")
 
 
+class SentimentComparisonResponse(CamelModel):
+    """XGBoost sans et avec sentiment, sur les séances testées qui avaient des titres (F-AI-13)."""
+
+    sessions: int = Field(description="Séances testées qui avaient des titres")
+    training_sessions: int = Field(description="Séances avec des titres vues à l'apprentissage")
+    error_without: float
+    error_with: float
+    direction_without: float
+    direction_with: float
+    is_conclusive: bool = Field(description="Assez de séances testées et apprises")
+
+
 class TrendModelResponse(CamelModel):
     id: UUID
     symbol: str
@@ -136,6 +151,9 @@ class TrendModelResponse(CamelModel):
     seed: int
     mlflow_run_id: str
     trained_at: datetime
+    sentiment_comparison: SentimentComparisonResponse | None = Field(
+        default=None, description="Vide tant qu'aucune séance testée n'a de titre"
+    )
 
 
 class TrendPredictionResponse(CamelModel):
@@ -192,6 +210,22 @@ def importance_response(values: dict[str, float]) -> list[FeatureImportanceRespo
     ]
 
 
+def _comparison_response(
+    comparison: SentimentComparison | None,
+) -> SentimentComparisonResponse | None:
+    if comparison is None:
+        return None
+    return SentimentComparisonResponse(
+        sessions=comparison.sessions,
+        training_sessions=comparison.training_sessions,
+        error_without=comparison.error_without,
+        error_with=comparison.error_with,
+        direction_without=comparison.direction_without,
+        direction_with=comparison.direction_with,
+        is_conclusive=comparison.is_conclusive,
+    )
+
+
 def to_model_response(model: TrendModelVersion) -> TrendModelResponse:
     return TrendModelResponse(
         id=model.id,
@@ -224,6 +258,7 @@ def to_model_response(model: TrendModelVersion) -> TrendModelResponse:
             )
             for source in model.data_sources
         ],
+        sentiment_comparison=_comparison_response(model.sentiment_comparison),
         has_synthetic_days=model.has_synthetic_days,
         first_day=model.first_day,
         last_day=model.last_day,

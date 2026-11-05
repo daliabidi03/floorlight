@@ -3,14 +3,17 @@ worker, registre MLflow, prédiction expliquée, activation auditée, analyses g
 
 import math
 from collections.abc import Callable
+from datetime import timedelta
 from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
+from app.domain.sentiment import AnalysedArticle, SentimentScores
 from app.domain.trend_features import FEATURE_NAMES
 from app.ml.model_store import MlflowModelStore
+from app.services.sentiment_repository import SentimentRepository
 from app.services.trend_model_repository import TrendModelRepository
 from app.services.trend_training_service import TREND_TRAINING_KIND, TrendTrainingService
 from floorlight_jobs import Job, JobRepository, JobStatus, JobWorker
@@ -39,7 +42,13 @@ def run_worker_once(
     events = RecordedEvents()
     jobs = JobRepository(engine)
     training = TrendTrainingService(
-        engine, jobs, history, store, TrendModelRepository(engine), lambda: FIXED_NOW
+        engine,
+        jobs,
+        history,
+        store,
+        TrendModelRepository(engine),
+        SentimentRepository(engine),
+        lambda: FIXED_NOW,
     )
     worker = JobWorker(jobs, events, {TREND_TRAINING_KIND: training.run}, lambda: FIXED_NOW)
     return worker.run_once(), events
@@ -79,7 +88,7 @@ def audit_actions(engine: Engine) -> list[str]:
         )
 
 
-def test_training_compares_four_models_and_the_first_version_predicts(
+def test_training_compares_five_models_and_the_first_version_predicts(
     api: TestClient,
     authorization: Authorization,
     database_engine: Engine,
@@ -96,7 +105,7 @@ def test_training_compares_four_models_and_the_first_version_predicts(
     assert finished is not None and finished.status == JobStatus.SUCCEEDED, finished
     # Un signe de vie à chaque bloc walk-forward de chaque modèle : la santé du worker en dépend
     walk_forward = [message for message in events.messages if "walk-forward" in message]
-    assert len(walk_forward) >= 4 * 3
+    assert len(walk_forward) >= 5 * 3
     models = api.get(
         "/api/v1/ai/trend-models", headers=authorization(*ADMIN_PERMISSIONS, role="ADMIN")
     ).json()
@@ -108,8 +117,11 @@ def test_training_compares_four_models_and_the_first_version_predicts(
         "NAIVE",
         "ARIMA",
         "XGBOOST",
+        "XGBOOST_SENTIMENT",
         "LSTM",
     }
+    # Sans titre, rien à comparer : l'écran le dit, aucun chiffre n'est inventé
+    assert model["sentimentComparison"] is None
     baseline = next(score for score in model["scores"] if score["isBaseline"])
     assert baseline["beatsBaseline"] is False
     assert model["hasSyntheticDays"] is True
@@ -147,6 +159,50 @@ def test_training_compares_four_models_and_the_first_version_predicts(
     assert prediction["model"]["chosenAlgorithm"] in {"ARIMA", "XGBOOST", "LSTM"}
     assert any(item["contribution"] != 0 for item in explanation["contributions"])
     assert prediction["baselineChange"] != prediction["expectedChange"]
+
+
+def test_a_title_reaches_the_model_and_the_comparison_is_kept(
+    api: TestClient,
+    authorization: Authorization,
+    database_engine: Engine,
+    market_history: FakeMarketHistory,
+    model_store: MlflowModelStore,
+) -> None:
+    # Des titres il y a 200 jours : leurs séances sont testées et leur résultat est connu
+    published = FIXED_NOW - timedelta(days=200)
+    articles = [
+        AnalysedArticle(
+            article_id=number,
+            title="Coca-Cola profit jumps",
+            link=f"https://exemple.test/{number}",
+            publisher="Essai",
+            published_at=published + timedelta(days=number),
+            language="en",
+            symbols=(SYMBOL,),
+            scores=SentimentScores(0.8, 0.1, 0.1),
+        )
+        for number in range(1, 15)
+    ]
+    SentimentRepository(database_engine).save(articles, {"en": "FINBERT"}, FIXED_NOW)
+
+    api.post(
+        "/api/v1/ai/trend-models/trainings",
+        json={"symbol": SYMBOL},
+        headers=authorization(*ADMIN_PERMISSIONS, role="ADMIN"),
+    )
+    finished, _ = run_worker_once(database_engine, market_history, model_store)
+    assert finished is not None and finished.status == JobStatus.SUCCEEDED, finished
+
+    models = api.get(
+        "/api/v1/ai/trend-models", headers=authorization(*ADMIN_PERMISSIONS, role="ADMIN")
+    ).json()
+    comparison = models[0]["sentimentComparison"]
+    # Du lendemain du premier titre aux 7 jours après le dernier : une vingtaine de séances
+    assert 10 <= comparison["sessions"] <= 22
+    assert comparison["errorWithout"] > 0
+    assert comparison["errorWith"] > 0
+    assert comparison["trainingSessions"] >= 0
+    assert comparison["isConclusive"] is False
 
 
 def test_a_new_version_waits_for_the_administrator_and_activation_is_audited(

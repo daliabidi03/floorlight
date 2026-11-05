@@ -34,6 +34,7 @@ dependencies = [
   "transformers>=5.22.1",
   "sentencepiece>=0.2.2",
   "sacremoses>=0.2.0",
+  "scipy>=1.17",
 ]
 
 [dependency-groups]
@@ -67,7 +68,7 @@ plugins = ["pydantic.mypy"]
 
 # Bibliothèques de calcul sans annotations de types publiées : notre code reste vérifié strictement
 [[tool.mypy.overrides]]
-module = ["statsmodels.*", "shap.*", "lime.*", "sklearn.*", "pandas.*", "transformers.*"]
+module = ["statsmodels.*", "shap.*", "lime.*", "sklearn.*", "pandas.*", "scipy.*", "transformers.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

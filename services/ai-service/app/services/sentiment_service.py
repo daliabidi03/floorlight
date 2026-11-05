@@ -4,8 +4,14 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 
-from app.domain.sentiment import AnalysedArticle, RisingTheme, rising_themes
-from app.services.sentiment_repository import DailySentiment, SentimentRepository, SentimentRun
+from app.domain.sentiment import (
+    AnalysedArticle,
+    DailySentiment,
+    RisingTheme,
+    rising_themes,
+    rolling_scores,
+)
+from app.services.sentiment_repository import SentimentRepository, SentimentRun
 
 DAYS_SHOWN = 90
 LATEST_ARTICLES = 6
@@ -18,7 +24,15 @@ PREVIOUS_DAYS = 28
 class InstrumentSentiment:
     symbol: str
     days: list[DailySentiment]
+    rolling: list[float]
     latest: list[AnalysedArticle]
+    analysed_since: date
+
+
+@dataclass(frozen=True)
+class MarketSentiment:
+    days: list[DailySentiment]
+    rolling: list[float]
     analysed_since: date
 
 
@@ -37,12 +51,19 @@ class SentimentService:
 
     def of_instrument(self, symbol: str) -> InstrumentSentiment:
         since = self.clock().date() - timedelta(days=DAYS_SHOWN)
+        days = self.repository.daily_of(symbol, since)
         return InstrumentSentiment(
             symbol=symbol,
-            days=self.repository.daily_of(symbol, since),
+            days=days,
+            rolling=rolling_scores(days),
             latest=self.repository.latest_of(symbol, LATEST_ARTICLES),
             analysed_since=since,
         )
+
+    def of_market(self) -> MarketSentiment:
+        since = self.clock().date() - timedelta(days=DAYS_SHOWN)
+        days = self.repository.daily_of_market(since)
+        return MarketSentiment(days=days, rolling=rolling_scores(days), analysed_since=since)
 
     def themes(self) -> SentimentThemes:
         now = self.clock()

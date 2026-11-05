@@ -14,7 +14,13 @@ from pathlib import Path
 
 from app.services.history_download import http_client
 from app.services.link_checker import LinkChecker, LinkOutcome, NetworkUnavailableError
-from app.services.official_links import COMPANY_WEBSITE, LinkKind, OfficialLink, all_links
+from app.services.official_links import (
+    COMPANY_WEBSITE,
+    LinkKind,
+    OfficialLink,
+    all_links,
+    secure_website,
+)
 
 # Code de sortie distinct d'un lien mort : la CI sait que rien n'a été vérifié
 NETWORK_UNAVAILABLE_EXIT = 2
@@ -34,7 +40,7 @@ def catalogue_websites() -> list[OfficialLink]:
     """Sites officiels des sociétés du catalogue élargi (Wikidata), sans base."""
     document = json.loads(CATALOGUE_FILE.read_text(encoding="utf-8"))
     return [
-        OfficialLink(LinkKind.ISSUER, COMPANY_WEBSITE, row["officialWebsite"])
+        OfficialLink(LinkKind.ISSUER, COMPANY_WEBSITE, secure_website(row["officialWebsite"]))
         for row in (*document["instruments"], *document["updates"])
         if row.get("officialWebsite")
     ]

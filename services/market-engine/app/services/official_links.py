@@ -353,12 +353,17 @@ def links_for(instrument: Instrument) -> list[OfficialLink]:
     return links
 
 
+def secure_website(url: str) -> str:
+    """Wikidata donne parfois `http://` ; le lien affiché et vérifié est toujours en `https://`."""
+    return url.replace("http://", "https://", 1) if url.startswith("http://") else url
+
+
 def _catalogue_links(instrument: Instrument) -> list[OfficialLink]:
     """Liens tirés du catalogue élargi (ADR-016) : le site officiel d'une société (Wikidata),
     l'agence de la dette du pays émetteur d'une obligation."""
     website = instrument.attributes.get("officialWebsite")
     if instrument.asset_class is AssetClass.EQUITY and isinstance(website, str) and website:
-        return [OfficialLink(LinkKind.ISSUER, COMPANY_WEBSITE, website)]
+        return [OfficialLink(LinkKind.ISSUER, COMPANY_WEBSITE, secure_website(website))]
     agency = DEBT_AGENCIES.get(str(instrument.attributes.get("issuerCountry", "")))
     if instrument.asset_class is AssetClass.BOND and agency is not None:
         return [agency]

@@ -12,6 +12,8 @@ FEATURE_LABELS = {
     "ecart_moyenne_20j": "l'écart à la moyenne des 20 séances",
     "ecart_moyenne_50j": "l'écart à la moyenne des 50 séances",
     "volume_relatif_20j": "le volume par rapport aux 20 dernières séances",
+    "sentiment_actif_7j": "le ton des actualités de l'actif sur 7 jours",
+    "sentiment_marche_7j": "le ton des actualités du marché sur 7 jours",
 }
 
 # En dessous, une contribution ne pousse pas la prévision de façon lisible (0,01 point de %)
