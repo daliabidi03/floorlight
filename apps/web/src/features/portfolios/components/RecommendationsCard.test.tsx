@@ -138,6 +138,99 @@ describe("recommandations de portefeuille (IA-PRD-02)", () => {
     expect(screen.queryByRole("region", { name: "Recommandations" })).not.toBeInTheDocument();
   });
 
+  it("n'envoie rien avant la confirmation, puis montre le résultat de chaque ordre", async () => {
+    const user = userEvent.setup();
+    const applied: unknown[] = [];
+    const recommendation = fakeRecommendation({ portfolioId: PORTFOLIO.id });
+    await show({
+      [RECOMMENDATIONS]: () => jsonResponse(200, { recommendation }),
+      [`POST ${ROUTE}/rebalance-previews`]: () =>
+        jsonResponse(200, {
+          orders: [
+            { symbol: "WILD", side: "SELL", quantity: "20" },
+            { symbol: "CALM", side: "BUY", quantity: "40" },
+          ],
+        }),
+      [`POST ${ROUTE}/rebalances`]: (init) => {
+        applied.push(sentJson(init));
+        return jsonResponse(201, {
+          results: [
+            { symbol: "WILD", side: "SELL", quantity: "20", status: "FILLED", problem: null },
+            {
+              symbol: "CALM",
+              side: "BUY",
+              quantity: "40",
+              status: null,
+              problem: "Liquidités insuffisantes.",
+            },
+          ],
+        });
+      },
+    });
+
+    const card = await screen.findByRole("region", { name: "Recommandations" });
+    await user.click(
+      await within(card).findByRole("button", { name: "Appliquer cette proposition" }),
+    );
+
+    const dialog = await screen.findByRole("dialog", { name: "Appliquer : Parité de risque" });
+    const orders = await within(dialog).findByRole("list", { name: "Ordres à passer" });
+    expect(orders).toHaveTextContent("Vente de 20 WILD");
+    expect(applied).toEqual([]);
+
+    await user.click(within(dialog).getByRole("button", { name: "Confirmer les 2 ordres" }));
+
+    const results = await within(dialog).findByRole("list", { name: "Résultat des ordres" });
+    expect(results).toHaveTextContent("Exécuté");
+    expect(results).toHaveTextContent("Refusé : Liquidités insuffisantes.");
+    expect(applied).toEqual([{ targets: [{ symbol: "CALM", weight: 0.72 }] }]);
+    expect(within(dialog).queryByRole("button", { name: /Confirmer/ })).not.toBeInTheDocument();
+  });
+
+  it("dit qu'une proposition périmée doit être refaite, sans bouton de confirmation", async () => {
+    const user = userEvent.setup();
+    await show({
+      [RECOMMENDATIONS]: () =>
+        jsonResponse(200, {
+          recommendation: fakeRecommendation({ portfolioId: PORTFOLIO.id }),
+        }),
+      [`POST ${ROUTE}/rebalance-previews`]: () =>
+        jsonResponse(422, {
+          title: "Refusé",
+          status: 422,
+          detail: "Le portefeuille a changé depuis cette proposition.",
+        }),
+    });
+
+    const card = await screen.findByRole("region", { name: "Recommandations" });
+    await user.click(
+      await within(card).findByRole("button", { name: "Appliquer cette proposition" }),
+    );
+
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByText(/a changé depuis/)).toBeInTheDocument();
+    expect(within(dialog).queryByRole("button", { name: /Confirmer/ })).not.toBeInTheDocument();
+  });
+
+  it("dit quand aucun ordre n'est nécessaire", async () => {
+    const user = userEvent.setup();
+    await show({
+      [RECOMMENDATIONS]: () =>
+        jsonResponse(200, {
+          recommendation: fakeRecommendation({ portfolioId: PORTFOLIO.id }),
+        }),
+      [`POST ${ROUTE}/rebalance-previews`]: () => jsonResponse(200, { orders: [] }),
+    });
+
+    const card = await screen.findByRole("region", { name: "Recommandations" });
+    await user.click(
+      await within(card).findByRole("button", { name: "Appliquer cette proposition" }),
+    );
+
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByText(/aucun ordre à passer/)).toBeInTheDocument();
+  });
+
   it("signale des données synthétiques et l'absence de modèle de rendement", async () => {
     await show({
       [RECOMMENDATIONS]: () =>

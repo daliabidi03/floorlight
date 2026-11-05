@@ -106,6 +106,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-TRD-10 | Répartition par classe d'actifs et par devise d'exposition | UI-03 | `core-api portfolio/application/PortfolioValuation.java#allocate`, `#exposureCurrency` | `PositionsApiIntegrationTest#theAllocationSplitsTheValueByAssetClassAndByCurrency`, `#aPortfolioWithoutPositionIsAllCash` | ✅ |
 | F-TRD-11 | P&L latent d'une position, en montant et en pourcentage | UI-04 | `PortfolioValuation.java#value` ; `PositionView.java#unrealizedPnlRatio` | `PositionsApiIntegrationTest#anOpenPositionShowsItsLastPriceAndItsUnrealizedResultInPercent`, `OrderApiIntegrationTest#theOpenPositionIsValuedAtTheLastPriceConverted` | ✅ |
 | F-TRD-12 | Stop-loss, take-profit et stop suiveur : seuils et déclenchement | RSK-03, TRD-03, UI-04 | `core-api trading/domain/Protection.java#observe`, `#trailingStopPrice` ; `ProtectionLevels.java#check` | `ProtectionTest`, `ProtectionsIntegrationTest` | ✅ |
+| F-TRD-13 | Ordres d'un rééquilibrage | IA-PRD-02 | `core-api trading/domain/RebalancePlanner.java`, `trading/application/RebalanceService.java` | `RebalancePlannerTest`, `RebalanceApiIntegrationTest` | ✅ |
 | F-RSK-01 | Simulation historique du portefeuille d'aujourd'hui, rendements, volatilité annualisée | RSK-02, UI-08 | `market-engine domain/portfolio_history.py` ; `risk_metrics.py::simple_returns`, `period_return`, `annualized_volatility` | `test_portfolio_history.py`, `test_risk_metrics.py::TestReturnsAndVolatility`, `test_risk_integration.py` | ✅ |
 | F-RSK-02 | VaR et Expected Shortfall historiques | RSK-02, UI-08 | `value_at_risk.py::tail_size`, `historical_loss` | `test_value_at_risk.py::TestTail`, `TestHistorical`, `test_risk_integration.py::test_the_three_var_methods_with_95_percent_and_one_day` | ✅ |
 | F-RSK-03 | VaR et Expected Shortfall paramétriques (loi normale) | RSK-02 | `value_at_risk.py::parametric_loss` | `test_value_at_risk.py::TestParametric` | ✅ |
@@ -161,6 +162,22 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-OPT-04 | Gain ou perte d'une stratégie d'options, seuils, extrêmes, couverture en delta | FOR-04 | `options/strategies.py`, `services/option_lab_service.py` | `test_strategies.py`, `test_option_lab_integration.py` | ✅ |
 
 ---
+| F-AI-01 | Cible et variables de la prédiction de tendance | IA-PRD-01 | `ai-service/app/domain/trend_features.py` | `test_trend_features.py` | ✅ |
+| F-AI-02 | Validation walk-forward avec purge de l'horizon | IA-PRD-01, CLAUDE.md §10 (séries temporelles : jamais de mélange aléatoire) | `ai-service/app/domain/walk_forward.py`, `app/ml/trend_evaluation.py` | — | ✅ |
+| F-AI-03 | Intervalle de prédiction et mesures hors échantillon | IA-PRD-01 (intervalle d'incertitude), CLAUDE.md §10 (référence d'abord) | `ai-service/app/domain/forecast_metrics.py` | — | ✅ |
+| F-AI-04 | Modèles comparés, modèle retenu et prévision affichée | IA-PRD-01 (au moins 3 modèles dont une référence), ADR-028 D4 | `ai-service/app/ml/trend_models.py`, `app/ml/trend_evaluation.py` (`chosen`), `app/schemas/trend.py` (`direction_of`, conversion) | `test_hand_examples.py`, `test_trend_models.py`, `test_trend_schemas.py`, `test_trend_integration.py`) | ✅ |
+| F-AI-05 | Explication locale (SHAP, LIME) et importance globale | XAI-INT-01 à 04, XAI-VIS-01 à 05 | `ai-service/app/ml/trend_explanations.py`, `app/domain/explanation_text.py` ; composant `ExplainCard` | `test_hand_examples.py`, `test_trend_models.py::test_contributions_add_up_to_the_prediction`, `test_global_importance_is_positive_and_named`, `test_the_sentence_names_the_two_strongest_pushes`, `ExplainCard.test.tsx` | ✅ |
+| F-AI-06 | Régime de marché | IA-PRD-03 | `ai-service/app/domain/market_signals.py` | `test_market_signals.py` | ✅ |
+| F-AI-07 | Z-score d'un rendement | IA-PRD-03 | `ai-service/app/domain/market_signals.py` | `test_market_signals.py` | ✅ |
+| F-AI-08 | Anomalies par Isolation Forest | IA-PRD-03, XAI-INT | `ai-service/app/ml/anomaly_detection.py`, `ai-service/app/services/market_signal_service.py` | `test_anomaly_detection.py` | ✅ |
+| F-AI-09 | Cibles du score des actifs | IA-PRD-04 | `ai-service/app/domain/asset_scores.py` | `test_asset_scores.py` | ✅ |
+| F-AI-10 | Notes de risque et de performance attendue | IA-PRD-04, XAI-INT, ADM-07 | `ai-service/app/ml/asset_score_models.py`, `ai-service/app/services/asset_score_service.py` | `test_asset_score_models.py`, `test_asset_score_integration.py` | ✅ |
+| F-AI-11 | Sentiment d'un titre, d'un actif, d'un jour | IA-SNT-01, ADM-07 | `ai-service/app/domain/sentiment.py`, `ai-service/app/ml/sentiment_models.py` | `test_sentiment.py`, `test_sentiment_models.py`, `test_sentiment_integration.py` | ✅ |
+| F-AI-12 | Thème en hausse | IA-SNT-02 | `ai-service/app/domain/sentiment.py` (`rising_themes`) | `test_sentiment.py` | ✅ |
+| F-AI-13 | Le sentiment comme variable, avec ou sans | IA-SNT-03, IA-PRD-01 | `ai-service/app/domain/sentiment.py` (`sentiment_before`), `ai-service/app/domain/trend_features.py` (`with_sentiment`), `ai-service/app/ml/trend_evaluation.py` (`compare_sentiment`) | `test_sentiment.py`, `test_trend_features.py`, `test_trend_models.py`, `test_trend_integration.py` | ✅ |
+| F-AI-14 | Parité de risque | IA-PRD-02 | `ai-service/app/domain/portfolio_optimisation.py`, `ai-service/app/ml/portfolio_models.py` | `test_portfolio_optimisation.py`, `test_portfolio_recommendation_integration.py` | ✅ |
+| F-AI-15 | Markowitz, rendements du modèle | IA-PRD-02 | `ai-service/app/domain/portfolio_optimisation.py` | `test_portfolio_optimisation.py` | ✅ |
+| F-AI-16 | Test d'une répartition sur le passé | IA-PRD-02, CLAUDE.md §10 | `ai-service/app/domain/portfolio_optimisation.py` (`backtest`, `backtest_scores`) | `test_portfolio_optimisation.py` | ✅ |
 
 ## Marché (F-MKT)
 
@@ -761,6 +778,18 @@ Calculés côté serveur (`market-engine/app/domain/indicators.py`) sur les mêm
 - **Exemple calculé à la main :** stop suiveur à 5 % posé à 100 : $S_{\text{suiveur}} = 100 \times 0{,}95 = $ **95** ; le cours monte à 110 : $H = 110$, $S_{\text{suiveur}} = 110 \times 0{,}95 = $ **104,50** ; le cours recule à 105 : rien ($105 > 104{,}50$, et $H$ reste 110) ; à 104,50 : **vente**. Stop-loss 90, take-profit 120 et stop suiveur 10 % posés à 100 : un cours qui tombe à 89 déclenche le **stop-loss**, jamais l'objectif.
 - **Implémentation :** `core-api trading/domain/Protection.java#observe`, `#trailingStopPrice` ; contrôles `ProtectionLevels.java#check` ; déclenchement `trading/application/PendingOrders.java`, `ProtectionTrigger.java`
 - **Test :** `ProtectionTest` (stop-loss, take-profit, stop suiveur 100 → 110 → 104,50, priorité des stops, attente de la position, seuils incohérents) ; `ProtectionsIntegrationTest` (vente de toute la position, stop suiveur, take-profit posé avec l'achat, annulations) ; parcours réel `protections.spec.ts`
+
+### F-TRD-13 — Ordres d'un rééquilibrage
+
+- **Exigences :** IA-PRD-02 (ADR-028 D12).
+- **Écart d'une ligne :** $e_i = p_i \times I - V_i$, où $p_i$ est la part visée, $I$ le capital investi et $V_i$ la valeur du moment, en devise du portefeuille.
+- **Quantité :** $q_i = \lfloor |e_i| / (u_i \times L_i) \rfloor \times L_i$, où $u_i = V_i / Q_i$ est la valeur d'une unité et $L_i$ la quotité. Une vente ne dépasse pas la quantité détenue. Sous une quotité, aucun ordre.
+- **Ordre de passage :** les ventes d'abord, pour libérer de quoi acheter. Chaque ordre suit le circuit normal : un refus n'arrête pas les autres.
+- **Unité :** quantités de l'instrument, `BigDecimal`, arrondi vers le bas.
+- **Exemple calculé à la main :** 10 000 investis. A vaut 70 l'unité, de 7 000 à 5 000 : 2 000 / 70 = 28,57, soit **vendre 28**. B vaut 100 l'unité, de 3 000 à 5 000 : **acheter 20**.
+- **Implémentation :** `core-api/.../trading/domain/RebalancePlanner.java`, `core-api/.../trading/application/RebalanceService.java`
+- **Tests :** `RebalancePlannerTest`, `RebalanceApiIntegrationTest`
+- **Affichage :** portefeuille › Recommandations › Appliquer cette proposition.
 
 ## Risque (F-RSK)
 

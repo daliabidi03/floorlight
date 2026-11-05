@@ -5,6 +5,28 @@
 
 ---
 
+## 05/11/2026 — Phase 7, tranche 7d : recommandations de portefeuille (IA-PRD-02)
+
+### Fait
+
+- **Deux propositions** (ADR-028 D12, F-AI-14 à 16) : parité de risque, et Markowitz avec les rendements du score des actifs, face à la répartition actuelle et à des parts égales. Gain attendu en risque et en rendement, raison de chaque changement.
+- **Test sur le passé** : chaque mois, la décision ne lit que les séances d'avant. Markowitz en est exclu, et l'écran dit pourquoi.
+- **Application en un clic après confirmation** (F-TRD-13) : la fenêtre montre les ordres aux cours du moment, puis le résultat de chacun. Les ordres suivent le circuit normal : risque, audit, idempotence.
+- **Résultat réel** (KO, GC, AAPL), sur 249 séances : parité +28,1 %, actuelle +22,4 %, parts égales +24,7 %, à risque comparable. Le modèle de rendement ne bat pas sa référence, et l'écran le dit.
+- **Sécurité** : la composition vient de core-api, jamais du navigateur. `InternalCallers` rejoint le noyau partagé.
+
+### Prochaine étape
+
+- Tranche 7e : agent de trading (IA-AGT), et traitement de la séance en cours avant cela.
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | Le risque de change n'entre pas dans la covariance : chaque ligne est prise dans sa devise de cotation | dit à l'écran ; à reprendre si des portefeuilles multidevises le demandent |
+
+---
+
 ## 05/11/2026 — Phase 7, tranche 7c-4 : le sentiment comme variable (IA-SNT-03)
 
 ### Fait

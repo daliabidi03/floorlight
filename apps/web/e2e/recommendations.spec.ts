@@ -42,6 +42,16 @@ test.describe("recommandations sur la plateforme démarrée", () => {
     await expect(card.getByRole("table", { name: /Répartition proposée/ })).toContainText("KO");
     const axe = await analyzeAccessibility(page);
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+
+    await card.getByRole("button", { name: "Appliquer cette proposition" }).click();
+    const dialog = page.getByRole("dialog", { name: /^Appliquer : / });
+    await expect(dialog.getByRole("list", { name: "Ordres à passer" })).toContainText(
+      /Vente|Achat/,
+    );
+    await dialog.getByRole("button", { name: /^Confirmer/ }).click();
+    await expect(dialog.getByRole("list", { name: "Résultat des ordres" })).toContainText(
+      /Exécuté|En attente|Refusé/,
+    );
     expect(consoleProblems).toEqual([]);
   });
 });

@@ -112,6 +112,9 @@ ai-service n'est encore qu'un squelette (santé, accès). La phase demande des m
 - **Un calcul en job** (ADR-002 D8), figé tel que montré dans `portfolio_recommendations`.
 - **Limite connue :** les rendements sont pris dans la devise de cotation de chaque ligne : le risque de change n'est pas compté. L'écran le dit.
 - **Le modèle de rendement ne bat pas sa référence** (D9) : l'écran le répète à côté de chaque rendement attendu.
+- **Application en deux temps.** `POST /api/v1/portfolios/{id}/rebalance-previews` montre les ordres sans rien envoyer ; `POST .../rebalances` les passe après confirmation. Les quantités sont calculées par core-api aux cours du moment (F-TRD-13), pas au moment de la proposition. Rien ne contourne le circuit normal : contrôle de risque, audit, idempotence par ordre.
+- **Pas de transaction d'ensemble** : un rééquilibrage est une suite d'ordres de marché, et l'un peut être refusé ou attendre l'ouverture de sa place. Chaque ordre a son résultat, montré à l'écran.
+- **Une proposition périmée est refusée** : si les lignes ont changé, core-api répond `REBALANCE_OUTDATED` et demande une nouvelle proposition.
 
 ## Conséquences
 

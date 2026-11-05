@@ -1,3 +1,4 @@
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { formatRate } from "@/shared/i18n/format";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 import type {
@@ -10,9 +11,11 @@ import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { gainText } from "../utils/recommendation-text";
+import { ApplyRecommendationModal } from "./ApplyRecommendationModal";
 
 const WEIGHT_DIGITS = 1;
 const RISK_PARITY = "RISK_PARITY";
+const ORDER_PERMISSION = "order:place";
 
 function methodTerm(proposal: ProposalResponse): GlossaryCode {
   return proposal.allocation.method === RISK_PARITY ? "risk-parity" : "mean-variance";
@@ -20,12 +23,15 @@ function methodTerm(proposal: ProposalResponse): GlossaryCode {
 
 /** Une proposition : son gain attendu, et ce qui change ligne par ligne, avec la raison. */
 export function RecommendationProposalView({
+  portfolioId,
   current,
   proposal,
 }: {
+  portfolioId: string;
   current: AllocationResponse;
   proposal: ProposalResponse;
 }) {
+  const { hasPermission } = useCurrentUser();
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-text-muted">
@@ -74,6 +80,11 @@ export function RecommendationProposalView({
         <TermLabel label="Part du risque" code="risk-share" /> : ce qu'une ligne apporte au risque
         du portefeuille.
       </p>
+      {hasPermission(ORDER_PERMISSION) && (
+        <div>
+          <ApplyRecommendationModal portfolioId={portfolioId} proposal={proposal} />
+        </div>
+      )}
     </div>
   );
 }

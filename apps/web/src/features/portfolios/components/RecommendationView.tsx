@@ -38,7 +38,11 @@ export function RecommendationView({
         />
       )}
       {proposal !== undefined && (
-        <RecommendationProposalView current={recommendation.current} proposal={proposal} />
+        <RecommendationProposalView
+          portfolioId={recommendation.portfolioId}
+          current={recommendation.current}
+          proposal={proposal}
+        />
       )}
       {recommendation.pastResults.length > 0 && (
         <RecommendationPastTable
