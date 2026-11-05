@@ -40,3 +40,14 @@ def explanation_sentence(contributions: dict[str, float]) -> str:
         verb = "la tire aussi" if (second > 0) == (first > 0) else "la tire"
         sentence += f" ; {FEATURE_LABELS[second_name]} {verb} {_direction(second)}"
     return sentence + "."
+
+
+def anomaly_sentence(contributions: dict[str, float]) -> str:
+    """« Ce qui rend cette séance inhabituelle : … » : les variables qui l'isolent le plus."""
+    isolating = sorted(
+        (item for item in contributions.items() if item[1] < 0), key=lambda item: item[1]
+    )
+    if not isolating:
+        return "Aucune variable ne ressort seule : c'est leur combinaison qui est inhabituelle."
+    names = [FEATURE_LABELS[name] for name, _ in isolating[:2]]
+    return f"Ce qui rend cette séance inhabituelle : {', puis '.join(names)}."

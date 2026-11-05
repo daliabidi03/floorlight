@@ -1,0 +1,133 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import {
+  fakeAccount,
+  type FakeHandler,
+  sessionHandlers,
+  stubPlatform,
+  TRADER_PERMISSIONS,
+} from "@/test/fake-api";
+import { fakeMarketSignals } from "@/test/fake-ai";
+import { marketHandlers } from "@/test/fake-market";
+import { jsonResponse, renderAppAt } from "@/test/render";
+
+const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
+const SYMBOL = "EURUSD";
+const ROUTE = `GET /api/v1/ai/market-signals/${SYMBOL}`;
+
+function stubInstrument(handlers: Record<string, FakeHandler> = {}, account = TRADER) {
+  return stubPlatform({ ...sessionHandlers(account), ...marketHandlers(), ...handlers });
+}
+
+async function signalsCard() {
+  return screen.findByRole("region", { name: "Régime de marché et séances inhabituelles" });
+}
+
+describe("signaux de marché sur la fiche actif (IA-PRD-03)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("dit le régime, compare les deux détecteurs et explique la dernière anomalie", async () => {
+    stubInstrument();
+    await renderAppAt(`/markets/${SYMBOL}`);
+
+    const card = await signalsCard();
+    expect(await within(card).findByText("Baisse agitée")).toBeInTheDocument();
+    expect(card).toHaveTextContent("depuis le 01/10/2026, 18 séances");
+    expect(card).toHaveTextContent(
+      "sur 440 séances jugées, le z-score en signale 2, l'Isolation Forest 1, dont 1 en commun.",
+    );
+    const table = within(card).getByRole("table", { name: "Séances inhabituelles" });
+    expect(table).toHaveTextContent("12/10/2026");
+    expect(table).toHaveTextContent("Z-score et Isolation Forest");
+    expect(
+      within(card).getByRole("heading", { name: "Pourquoi la séance du 12/10/2026 ?" }),
+    ).toBeInTheDocument();
+    expect(card).toHaveTextContent("Simulation éducative");
+  });
+
+  it("le dit quand aucune séance ne sort de l'ordinaire", async () => {
+    stubInstrument({
+      [ROUTE]: () =>
+        jsonResponse(
+          200,
+          fakeMarketSignals({
+            anomalies: [],
+            comparison: {
+              testedSessions: 440,
+              firstTestedDay: "2025-02-03",
+              zscoreAnomalies: 0,
+              forestAnomalies: 0,
+              commonAnomalies: 0,
+            },
+          }),
+        ),
+    });
+    await renderAppAt(`/markets/${SYMBOL}`);
+
+    const card = await signalsCard();
+    expect(await within(card).findByText(/Aucune séance inhabituelle/)).toBeInTheDocument();
+    expect(within(card).queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("explique un historique trop court au lieu d'inventer un régime", async () => {
+    stubInstrument({
+      [ROUTE]: () =>
+        jsonResponse(
+          200,
+          fakeMarketSignals({
+            regime: null,
+            regimePeriods: [],
+            anomalies: [],
+            comparison: {
+              testedSessions: 0,
+              firstTestedDay: null,
+              zscoreAnomalies: 0,
+              forestAnomalies: 0,
+              commonAnomalies: 0,
+            },
+          }),
+        ),
+    });
+    await renderAppAt(`/markets/${SYMBOL}`);
+
+    const card = await signalsCard();
+    expect(await within(card).findByText(/Il faut 70 séances/)).toBeInTheDocument();
+    expect(card).toHaveTextContent("un peu plus d'un an d'historique");
+  });
+
+  it("montre l'erreur du service et permet de réessayer", async () => {
+    let isDown = true;
+    stubInstrument({
+      [ROUTE]: () =>
+        isDown
+          ? jsonResponse(503, { title: "Indisponible", status: 503, detail: "Historique absent." })
+          : jsonResponse(200, fakeMarketSignals()),
+    });
+    await renderAppAt(`/markets/${SYMBOL}`);
+    const user = userEvent.setup();
+
+    const card = await signalsCard();
+    expect(await within(card).findByText("Historique absent.")).toBeInTheDocument();
+    isDown = false;
+    await user.click(within(card).getByRole("button", { name: "Réessayer" }));
+
+    expect(await within(card).findByText("Baisse agitée")).toBeInTheDocument();
+  });
+
+  it("reste invisible sans la permission d'utiliser l'IA", async () => {
+    const reader = fakeAccount({ roles: ["TRADER"], permissions: ["market:read"] });
+    const signals = vi.fn<FakeHandler>(() => jsonResponse(200, fakeMarketSignals()));
+    stubInstrument({ [ROUTE]: signals }, reader);
+    await renderAppAt(`/markets/${SYMBOL}`);
+
+    await screen.findByRole("region", { name: /^Cours de / });
+    expect(
+      screen.queryByRole("region", { name: "Régime de marché et séances inhabituelles" }),
+    ).not.toBeInTheDocument();
+    expect(signals).not.toHaveBeenCalled();
+  });
+});

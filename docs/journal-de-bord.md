@@ -5,6 +5,34 @@
 
 ---
 
+## 05/11/2026 — Phase 7, tranche 7b-1 : régimes et anomalies (IA-PRD-03)
+
+### Fait
+
+- **Signaux de marché** (ADR-028 D8, F-AI-06 à 08) : régime par règles lisibles, anomalies par z-score (référence) et Isolation Forest (modèle), comparés sur les mêmes séances, explication SHAP. Tout instrument du catalogue a les siens, sans modèle à entraîner.
+- **Sans fuite d'information** : le z-score exclut le jour testé de sa fenêtre, la forêt n'apprend que sur le passé. Tests dédiés : changer l'avenir ne change aucun signal passé.
+- **Fiche actif** : carte du régime et des séances inhabituelles. **Graphique** : repères sur les bougies d'un jour, avec leur légende. Sur vraies données : 453 séances jugées par instrument ; AAPL signalé le 04/11/2026 à +5,31 %.
+- **Glossaire** : régime de marché, Isolation Forest, profondeur d'isolement (migration V52).
+- **Corrigé après l'avoir vu à l'écran** : tableau écrasé sur téléphone, titre « Z-score » coupé, barres rouges qui évoquaient une perte, bascule « Cette prédiction » pour une séance passée, repère orange sans légende, +4,88 % et +5,00 % sans explication (rendement logarithmique et variation simple).
+- **Migration V52** : deux échecs au démarrage (terme déjà présent, exemple sans chiffre), annulés proprement par Flyway. Sauvegarde prise avant ; la migration est désormais rejouée dans une transaction annulée avant de reconstruire l'image.
+- **Disque** : passé à 12 Go libres après plusieurs reconstructions, sous le seuil de 15 Go. Cache de build nettoyé, 17 Go libres. Les volumes n'ont pas été touchés.
+
+### En cours
+
+- CI de la PR de la tranche 7b-1.
+
+### Prochaine étape
+
+- Tranche 7b-2 : score de risque et de performance attendue par actif (IA-PRD-04).
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | Les signaux ne se gardent pas encore dans « Mes analyses » | à traiter avec le score des actifs, en une seule évolution de « Mes analyses » |
+
+---
+
 ## 04/11/2026 — Verre partout, critique indépendante, rendu sans carte graphique
 
 ### Fait

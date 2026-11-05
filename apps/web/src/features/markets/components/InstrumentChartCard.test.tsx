@@ -2,7 +2,14 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
+import {
+  fakeAccount,
+  type FakeHandler,
+  sessionHandlers,
+  stubPlatform,
+  TRADER_PERMISSIONS,
+} from "@/test/fake-api";
+import { fakeMarketSignals } from "@/test/fake-ai";
 import { currentChart, fakeCharts } from "@/test/fake-chart";
 import {
   AIRBUS_DAILY_CANDLES,
@@ -46,6 +53,7 @@ function normalizeSpaces(text: string | null): string {
 async function openAirbus(
   requests: URLSearchParams[] = [],
   indicatorRequests: URLSearchParams[] = [],
+  otherHandlers: Record<string, FakeHandler> = {},
 ) {
   stubPlatform({
     ...sessionHandlers(TRADER),
@@ -53,6 +61,7 @@ async function openAirbus(
     ...quoteHandlers([fakeQuote({ symbol: "AIR", price: "190.50", volume: 300_000 })]),
     ...candleHandlers("AIR", { D1: AIRBUS_DAILY_CANDLES, M1: AIRBUS_MINUTE_CANDLES }, requests),
     ...indicatorHandlers("AIR", indicatorRequests),
+    ...otherHandlers,
   });
   await renderAppAt("/markets/AIR");
 }
@@ -179,6 +188,39 @@ describe("Graphique de la fiche actif (UI-07)", () => {
     expect(currentChart().visibleRange).toEqual({ from: -16, to: 4 });
     await user.click(screen.getByRole("button", { name: "Ajuster" }));
     expect(currentChart().visibleRange).toEqual({ from: 0, to: 4 });
+  });
+
+  it("repère les séances inhabituelles sur les bougies d'un jour, pas sur les autres", async () => {
+    const [candle] = AIRBUS_DAILY_CANDLES;
+    if (candle === undefined) {
+      throw new Error("Bougies de test absentes");
+    }
+    const day = candle.time.slice(0, 10);
+    const [anomaly] = fakeMarketSignals().anomalies;
+    if (anomaly === undefined) {
+      throw new Error("Anomalie de test absente");
+    }
+    await openAirbus([], [], {
+      "GET /api/v1/ai/market-signals/AIR": () =>
+        jsonResponse(200, fakeMarketSignals({ anomalies: [{ ...anomaly, day }] })),
+    });
+    const user = userEvent.setup();
+    const card = await chartCard();
+
+    await waitFor(() => {
+      expect(currentChart().series[0]?.markers).toHaveLength(1);
+    });
+    expect(currentChart().series[0]?.markers[0]).toMatchObject({
+      position: "aboveBar",
+      shape: "circle",
+      text: "!",
+    });
+
+    await user.click(within(card).getByRole("radio", { name: "1 minute" }));
+
+    await waitFor(() => {
+      expect(currentChart().series[0]?.markers).toEqual([]);
+    });
   });
 
   it("explique une unité de temps sans bougie", async () => {

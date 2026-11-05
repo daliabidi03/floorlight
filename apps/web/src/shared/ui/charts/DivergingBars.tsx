@@ -7,13 +7,40 @@ export interface DivergingBar {
   valueText: string;
 }
 
+export type DivergingTone = "gainLoss" | "neutral";
+
+const TONES = {
+  gainLoss: {
+    upBar: "bg-gain",
+    downBar: "bg-loss",
+    upText: "text-gain-text",
+    downText: "text-loss-text",
+  },
+  neutral: {
+    upBar: "bg-text-muted",
+    downBar: "bg-[var(--chart-1)]",
+    upText: "text-text-muted",
+    downText: "text-text",
+  },
+} as const;
+
 /**
  * Barres divergentes autour de zéro (docs/02 §6 : contributions XAI). Une barre qui pousse vers le
  * haut part à droite, en couleur de gain ; vers le bas, à gauche, en couleur de perte. La couleur
  * n'est jamais le seul signal : le sens se lit aussi au côté de la barre, à la flèche et au signe
  * de la valeur écrite. L'échelle est la même des deux côtés : la plus grande valeur absolue.
  */
-export function DivergingBars({ label, bars }: { label: string; bars: DivergingBar[] }) {
+export function DivergingBars({
+  label,
+  bars,
+  tone = "gainLoss",
+}: {
+  label: string;
+  bars: DivergingBar[];
+  /** Neutre quand le signe n'est ni un gain ni une perte (une séance plus ou moins inhabituelle). */
+  tone?: DivergingTone;
+}) {
+  const colors = TONES[tone];
   const maximum = Math.max(0, ...bars.map((bar) => Math.abs(bar.value)));
   return (
     <ol aria-label={label} className="flex flex-col gap-2">
@@ -36,7 +63,7 @@ export function DivergingBars({ label, bars }: { label: string; bars: DivergingB
             >
               {isDown && (
                 <span
-                  className="block h-3 rounded-l bg-loss"
+                  className={`block h-3 rounded-l ${colors.downBar}`}
                   style={{ width: `${String(width)}%` }}
                 />
               )}
@@ -44,7 +71,7 @@ export function DivergingBars({ label, bars }: { label: string; bars: DivergingB
             <span aria-hidden="true" className="flex h-3 min-w-0">
               {isUp && (
                 <span
-                  className="block h-3 rounded-r bg-gain"
+                  className={`block h-3 rounded-r ${colors.upBar}`}
                   style={{ width: `${String(width)}%` }}
                 />
               )}
@@ -52,9 +79,9 @@ export function DivergingBars({ label, bars }: { label: string; bars: DivergingB
             <span
               className={
                 isUp
-                  ? "pl-3 text-right font-numeric whitespace-nowrap text-gain-text"
+                  ? `pl-3 text-right font-numeric whitespace-nowrap ${colors.upText}`
                   : isDown
-                    ? "pl-3 text-right font-numeric whitespace-nowrap text-loss-text"
+                    ? `pl-3 text-right font-numeric whitespace-nowrap ${colors.downText}`
                     : "pl-3 text-right font-numeric whitespace-nowrap text-text-muted"
               }
             >

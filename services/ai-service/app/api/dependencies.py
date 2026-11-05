@@ -12,6 +12,7 @@ from app.core.database import DatabaseProbe
 from app.domain.training_data import TrainingDataSource
 from app.ml.model_store import ModelStore
 from app.services.job_service import JobService
+from app.services.market_signal_service import MarketSignalService
 from app.services.prediction_analysis_repository import PredictionAnalysisRepository
 from app.services.prediction_analysis_service import PredictionAnalysisService
 from app.services.trend_model_admin_service import TrendModelAdminService
@@ -58,6 +59,12 @@ def get_trend_predictions(request: Request) -> TrendPredictionService:
     return predictions
 
 
+def get_market_signals(request: Request) -> MarketSignalService:
+    """Un seul service par processus : il garde les signaux calculés 10 minutes."""
+    signals: MarketSignalService = request.app.state.market_signals
+    return signals
+
+
 EngineDependency = Annotated[Engine, Depends(get_database_engine)]
 ClockDependency = Annotated[Callable[[], datetime], Depends(get_clock)]
 
@@ -91,6 +98,7 @@ AppSettings = Annotated[Settings, Depends(get_app_settings)]
 Database = Annotated[DatabaseProbe, Depends(get_database_probe)]
 Clock = ClockDependency
 TrendPredictions = Annotated[TrendPredictionService, Depends(get_trend_predictions)]
+MarketSignalsAnalysis = Annotated[MarketSignalService, Depends(get_market_signals)]
 TrendTraining = Annotated[TrendTrainingService, Depends(get_trend_training)]
 TrendModelAdmin = Annotated[TrendModelAdminService, Depends(get_trend_model_admin)]
 PredictionAnalyses = Annotated[PredictionAnalysisService, Depends(get_prediction_analyses)]
