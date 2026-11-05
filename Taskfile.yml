@@ -423,9 +423,16 @@ tasks:
   test:
     desc: Tous les tests unitaires et d'intégration (Docker requis pour Testcontainers)
     cmds:
+      - task: test:ci
       - task: test:web
       - task: test:python
       - task: test:java
+
+  test:ci:
+    desc: Le choix des jobs de la CI selon les dossiers modifiés (ADR-032)
+    dir: infra/ci
+    cmds:
+      - uv run -q --no-project --python 3.14 python -m unittest test_select_jobs
 
   test:web:
     dir: "{{.WEB_DIR}}"

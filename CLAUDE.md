@@ -55,6 +55,8 @@ Simulateur de salle de marché pédagogique · Projet Intégré ESPRIT · Option
     - la console du navigateur ne montre aucune erreur ni aucun avertissement.
 
     Commit et push après chaque tranche, CI verte.
+
+    **Règle temporaire (ADR-032, 05/11/2026)** : tant que les minutes de GitHub Actions sont épuisées, une vérification locale complète remplace la CI verte. Sur le commit fusionné : `task check` vert et `task test:e2e:stack` vert sur la plateforme réelle, avec la sortie résumée et le commit vérifié notés au journal pour chaque fusion. Cette règle ne couvre que le manque de minutes, jamais une CI rouge pour une autre cause. Dès que les minutes reviennent : relancer la CI sur `main` et sur chaque PR fusionnée en local, corriger tout ce qui serait rouge, puis retirer cette règle.
 17. **Aucune régression.** Avant chaque commit, relance les tests des phases précédentes. Une régression se corrige immédiatement, à sa cause.
 18. **Boucle de design** (règle permanente, 03/11/2026). Objectif : un design de premier plan, organisé, homogène et professionnel, qui s'appuie sur l'existant (`docs/02`, design system, système de mouvement, refontes précédentes), sans jamais sacrifier la lisibilité ni l'accessibilité.
     1. Avant de construire ou de modifier un écran : charger la skill `frontend-design` et respecter `docs/02`. Pour une décision visuelle, consulter aussi les skills `ui-ux-pro-max` et `taste-skill` (`design-taste-frontend`). Pour les pièces les plus visibles, s'inspirer du serveur MCP `21st` (offre gratuite : 2 composants par jour). Ces outils sont tiers : lire chaque skill avant de l'utiliser, n'exécuter que ses scripts documentés, ne rien installer de plus, recopier le code à la main (jamais les commandes d'installation qui contiennent une clé) et signaler tout comportement inattendu. Le brief de la direction artistique et `docs/02` priment sur leurs règles. Toute image ou vidéo ajoutée est libre de droits, créditée et pertinente pour la finance.
@@ -316,7 +318,7 @@ Couverture visée : ≥ 80 % sur `domain/` et sur les formules. Tests Playwright
   - chaque phase est découpée en tranches, construites de bout en bout ;
   - une tranche n'est terminée que lorsque la plateforme réelle, l'écran ouvert et la console propre l'ont prouvé ;
   - commit et push après chaque tranche ;
-  - la CI exécute aussi les parcours sur la vraie plateforme (job « Parcours réels »).
+  - la CI exécute aussi les parcours sur la vraie plateforme : une fois par jour sur `main` si `main` a changé, et à la demande (workflow « Plateforme réelle », ADR-032). Les jobs rapides dépendent des dossiers modifiés.
 - **Boucle de design** (règle d'or 18) : chaque écran construit ou modifié passe par les skills `frontend-design`, `ui-ux-pro-max` et `taste-skill`, le serveur `21st` pour les pièces les plus visibles, `context7` pour les API des bibliothèques, les captures Playwright (sombre et clair ; 1 440, 768, 390 px) critiquées selon la grille de `docs/02` §11, la trace de performance `chrome-devtools` de ses animations, et, pour un écran majeur, le sous-agent « critique de design ». Captures avant / après d'une passe de design dans `docs/captures/design/` (WebP versionnés ; captures brutes hors du dépôt).
 - Projet individuel : un seul développeur ; le calendrier prévisionnel est dans `docs/planning.md`.
 - À la fin de chaque étape, résumé court : ce qui est fait (identifiants), comment le vérifier moi-même en 5 étapes maximum, ce qui reste, les risques.
