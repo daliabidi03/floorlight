@@ -66,11 +66,10 @@ def place_origin(market_code: str, checked_at: Mapping[str, datetime]) -> Offici
     )
 
 
-def _places_origins(
-    instruments: Iterable[Instrument], checked_at: Mapping[str, datetime]
-) -> list[OfficialOrigin]:
-    """Une ligne par site officiel, même si plusieurs marchés le partagent (CME, ICE)."""
-    built_on = catalogue_built_at().date()
+def _places_origins(instruments: Iterable[Instrument]) -> list[OfficialOrigin]:
+    """Une ligne par site officiel, même si plusieurs marchés le partagent (CME, ICE). Le compte
+    date de la construction du catalogue : donnée et récupération sont ce même instant."""
+    built_at = catalogue_built_at()
     origins: dict[str, OfficialOrigin] = {}
     for instrument in instruments:
         site = MARKET_SITES.get(instrument.market_code)
@@ -78,23 +77,23 @@ def _places_origins(
             origins[site.url] = OfficialOrigin(
                 name=site.label,
                 url=site.url,
-                data_date=built_on,
-                retrieved_at=checked_at.get(site.url),
+                data_date=built_at.date(),
+                retrieved_at=built_at,
             )
     return sorted(origins.values(), key=lambda origin: origin.name)
 
 
-def _central_banks_origins(checked_at: Mapping[str, datetime]) -> list[OfficialOrigin]:
+def _central_banks_origins() -> list[OfficialOrigin]:
     """Une devise n'a pas de place : elle est citée par sa banque centrale."""
-    built_on = catalogue_built_at().date()
+    built_at = catalogue_built_at()
     banks = {bank.url: bank for bank in CENTRAL_BANKS.values()}
     return sorted(
         (
             OfficialOrigin(
                 name=bank.label,
                 url=bank.url,
-                data_date=built_on,
-                retrieved_at=checked_at.get(bank.url),
+                data_date=built_at.date(),
+                retrieved_at=built_at,
             )
             for bank in banks.values()
         ),
@@ -118,14 +117,11 @@ def _curves_origins(sources: Mapping[str, DataSource]) -> list[OfficialOrigin]:
 def class_origins(
     asset_class: AssetClass,
     instruments: Iterable[Instrument],
-    checked_at: Mapping[str, datetime],
     sources: Mapping[str, DataSource],
 ) -> list[OfficialOrigin]:
     """Les sites officiels derrière une classe d'actifs du catalogue."""
     if asset_class is AssetClass.BOND:
         return _curves_origins(sources)
     if asset_class is AssetClass.FOREX:
-        return _central_banks_origins(checked_at)
-    return _places_origins(
-        (item for item in instruments if item.asset_class is asset_class), checked_at
-    )
+        return _central_banks_origins()
+    return _places_origins(item for item in instruments if item.asset_class is asset_class)

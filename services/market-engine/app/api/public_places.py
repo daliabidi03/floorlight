@@ -48,7 +48,7 @@ def _public_places(
     instruments = catalogue.search_instruments(None, None)
     names = {instrument.symbol: instrument.name for instrument in instruments}
     counts = Counter((instrument.market_code, instrument.asset_class) for instrument in instruments)
-    checked_at = catalogue.official_sites_checked_at()
+    checked_at = catalogue.market_sites_checked_at()
     return PublicPlacesResponse(
         places=[
             to_public_place(

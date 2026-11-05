@@ -41,7 +41,7 @@
 |---|---|---|
 | 1 | Cinq composants de l'ancien premier écran ne servent plus (`GlassParallax`, `LiveRoomStatus`, `SpectrumBeam`, `SpectrumLegend`, `TopMoverPane`) | les supprimer avec l'accord de l'utilisateur (règle d'or 10) |
 | 2 | EXT-11 : la planète n'est plus le fond de l'accueil, mais une section | à valider ; `docs/01` n'a pas été modifié sur ce point |
-| 3 | Décalage ponctuel du bandeau de cotations de l'application, à l'écran « Marchés » de l'administration : parcours rattrapé, déjà vu avant cette refonte | à corriger, largeur des lignes du bandeau |
+| 3 | Décalage ponctuel du bandeau de cotations de l'application, relevé sur l'écran « Marchés » : parcours rattrapé pour un client ; le même écart avait fait échouer un parcours sur 8eab7ba, avant cette refonte | à corriger, largeur des lignes du bandeau |
 | 4 | Sous-agents : le critique est le 4e de cette très longue session, la demande de l'utilisateur le réclamant expressément (règle d'or 8 : 3 au plus) | signalé à l'utilisateur |
 
 ---

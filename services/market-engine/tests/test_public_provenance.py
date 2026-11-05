@@ -61,11 +61,12 @@ def test_equities_cite_each_official_site_once() -> None:
             instrument("CL", AssetClass.COMMODITY, "CME_GLOBEX"),
         ],
         {},
-        {},
     )
 
     assert [origin.url for origin in origins] == ["https://www.nyse.com/"]
+    # Un compte date de la construction du catalogue : jamais récupéré avant sa propre donnée
     assert origins[0].data_date == catalogue_built_at().date()
+    assert origins[0].retrieved_at == catalogue_built_at()
 
 
 def test_bonds_cite_the_official_curves_with_their_reading() -> None:
@@ -78,7 +79,7 @@ def test_bonds_cite_the_official_curves_with_their_reading() -> None:
         retrieved_at=CHECKED_AT,
     )
 
-    origins = class_origins(AssetClass.BOND, [], {}, {"US_TREASURY": treasury})
+    origins = class_origins(AssetClass.BOND, [], {"US_TREASURY": treasury})
 
     assert [(origin.name, origin.data_date) for origin in origins] == [
         ("Trésor des États-Unis", CHECKED_AT.date())
@@ -92,7 +93,7 @@ def test_every_place_site_is_an_outside_https_address() -> None:
 
 
 def test_currencies_cite_their_central_banks() -> None:
-    origins = class_origins(AssetClass.FOREX, [], {}, {})
+    origins = class_origins(AssetClass.FOREX, [], {})
 
     assert "https://www.ecb.europa.eu/" in {origin.url for origin in origins}
     assert all(origin.url.startswith("https://") for origin in origins)

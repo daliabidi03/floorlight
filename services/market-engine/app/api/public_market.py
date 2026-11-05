@@ -72,7 +72,6 @@ def _public_figures(
 ) -> PublicFiguresResponse:
     instruments = catalogue.search_instruments(None, None)
     counts = Counter(instrument.asset_class for instrument in instruments)
-    checked_at = catalogue.official_sites_checked_at()
     by_code = {source.code: source for source in sources.find_all(BOND_SOURCE_CODES)}
     return PublicFiguresResponse(
         instruments=len(instruments),
@@ -83,7 +82,7 @@ def _public_figures(
                 instruments=counts[asset_class],
                 origins=[
                     to_official_origin(origin)
-                    for origin in class_origins(asset_class, instruments, checked_at, by_code)
+                    for origin in class_origins(asset_class, instruments, by_code)
                 ],
             )
             for asset_class in AssetClass
