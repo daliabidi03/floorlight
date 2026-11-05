@@ -108,7 +108,8 @@ export function StrategiesPage() {
               onRetry={result.retry}
             />
           )}
-          {jobId === null && backtestId === null && (
+          {/* Après le formulaire : son arrivée ne pousse pas cette carte hors de l'écran */}
+          {jobId === null && backtestId === null && templates.templates !== null && (
             <Card>
               <EmptyState
                 icon={<CurvesIcon size={28} aria-hidden="true" />}

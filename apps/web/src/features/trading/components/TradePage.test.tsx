@@ -70,6 +70,19 @@ describe("Passer un ordre (TRD-01, TRD-02)", () => {
     );
   });
 
+  it("sans portefeuille, le message n'attend pas le catalogue et aucun squelette ne le repousse", async () => {
+    stubPlatform(
+      tradingHandlers({
+        "GET /api/v1/portfolios": () => jsonResponse(200, []),
+        "GET /api/v1/market/instruments": () => new Promise<Response>(() => undefined),
+      }),
+    );
+    await renderAppAt("/trade");
+
+    expect(await screen.findByText("Ouvrez d'abord un portefeuille")).toBeInTheDocument();
+    expect(document.querySelector(".animate-shimmer")).toBeNull();
+  });
+
   it("cherche l'instrument dans une liste à saisie et montre son graphique à côté du ticket", async () => {
     stubPlatform(tradingHandlers());
     await renderAppAt("/trade");
