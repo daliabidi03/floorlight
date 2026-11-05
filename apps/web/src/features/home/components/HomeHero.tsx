@@ -88,17 +88,19 @@ export function HomeHero() {
               </SourceHint>
               <span className="text-lg">instruments cotés en ce moment</span>
             </p>
-            <p className="mt-2 max-w-xl text-sm text-text">
+            {/* Le chiffre finit sa ligne : quand il arrive, aucun texte n'est poussé */}
+            <p className="mt-2 text-sm text-text">
               sur{" "}
-              {/* Le même élément avant et après les chiffres : la ligne ne bouge pas d'un pixel */}
               <SourceHint
                 provenance={figures === null ? NO_PROVENANCE : catalogueProvenance(figures)}
                 label="instruments au catalogue"
-                className="font-numeric text-text"
+                className="font-numeric"
               >
                 {figures === null ? NOT_KNOWN : formatPlainNumber(figures.instruments)}
               </SourceHint>
-              . Chaque point du sol est un instrument : il s'allume quand sa place est ouverte.
+            </p>
+            <p className="max-w-xl text-sm text-text">
+              Chaque point du sol est un instrument : il s'allume quand sa place est ouverte.
             </p>
           </div>
           <div
@@ -122,7 +124,7 @@ export function HomeHero() {
                   places ouvertes sur {isKnown ? formatPlainNumber(room.placeCount) : NOT_KNOWN}
                 </p>
                 {/* Une ligne réservée, même vide : la vitre ne grandit pas quand les places arrivent */}
-                <p className="text-text">
+                <p className="truncate text-text">
                   {room.next === null ? (
                     NO_BREAK_SPACE
                   ) : (
