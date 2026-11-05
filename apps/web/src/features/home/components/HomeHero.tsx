@@ -19,6 +19,7 @@ import { LightFloor } from "./LightFloor";
 import { MediaCredit } from "./MediaCredit";
 
 const NOT_KNOWN = "—";
+const NO_BREAK_SPACE = "\u00a0";
 const NO_PROVENANCE: Provenance = { sources: [] };
 
 /**
@@ -81,7 +82,7 @@ export function HomeHero() {
               <SourceHint
                 provenance={openPlacesProvenance(places)}
                 label="instruments cotés en ce moment"
-                className="min-w-[2.2ch] font-display text-[clamp(3.25rem,6.5vw,5.75rem)] leading-none font-extralight tracking-[-0.05em] tabular-nums"
+                className="min-w-[3.1ch] font-display text-[clamp(3.25rem,6.5vw,5.75rem)] leading-none font-extralight tracking-[-0.05em] tabular-nums"
               >
                 {isKnown ? formatPlainNumber(summary.lit) : NOT_KNOWN}
               </SourceHint>
@@ -120,8 +121,11 @@ export function HomeHero() {
                   </SourceHint>{" "}
                   places ouvertes sur {isKnown ? formatPlainNumber(room.placeCount) : NOT_KNOWN}
                 </p>
-                <p className="min-h-5 text-text">
-                  {room.next !== null && (
+                {/* Une ligne réservée, même vide : la vitre ne grandit pas quand les places arrivent */}
+                <p className="text-text">
+                  {room.next === null ? (
+                    NO_BREAK_SPACE
+                  ) : (
                     <>
                       {room.next.placeName} {NEXT_CHANGE_VERBS[room.next.becomes]} à{" "}
                       <span className="font-numeric">{formatClock(room.next.at, timezone)}</span>
