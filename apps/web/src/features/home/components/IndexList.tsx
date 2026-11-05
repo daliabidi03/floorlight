@@ -38,7 +38,7 @@ export function IndexList({
   return (
     <section
       aria-labelledby="major-indices-title"
-      className="flex min-w-0 flex-col rounded-card surface-glass border p-5 lg:self-start"
+      className="flex min-w-0 flex-col rounded-card surface-glass border p-5"
     >
       <h3 id="major-indices-title" className="text-lg">
         {title}
@@ -66,7 +66,9 @@ export function IndexList({
                 <Monogram symbol={item.symbol} size="sm" />
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 block text-sm font-medium">{item.name}</span>
-                  <span className="font-numeric text-sm text-text-muted">{item.symbol}</span>
+                  {item.symbol !== item.name && (
+                    <span className="font-numeric text-sm text-text-muted">{item.symbol}</span>
+                  )}
                 </span>
               </button>
               {isChoosable && (
@@ -83,6 +85,7 @@ export function IndexList({
                     ratio={item.changeRatio}
                     text={rateChangeText(item)}
                     direction={item.change ?? 0}
+                    isNeutral={item.kind === "RATE"}
                     className="text-xs"
                   />
                 </SourceHint>
@@ -98,7 +101,7 @@ export function IndexList({
       )}
       <Link
         to="/markets?classe=INDEX"
-        className="mt-2 inline-flex min-h-10 items-center gap-1 text-sm text-accent-text hover:underline"
+        className="mt-auto inline-flex min-h-10 items-center gap-1 text-sm text-accent-text hover:underline"
       >
         Voir tous les indices
         <ChevronRight aria-hidden="true" className="size-4" />

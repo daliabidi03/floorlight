@@ -1,5 +1,9 @@
-/** Teintes des séries (docs/02 §3) : un monogramme garde toujours la même, tirée de son symbole. */
-const TONES = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6"];
+/**
+ * Un monogramme garde toujours la même teinte, tirée de son symbole. Des bleus, un violet et un
+ * gris : jamais de vert ni de rouge, une pastille ne doit pas se lire comme un gain ou une perte
+ * à côté d'un cours qui évolue en sens contraire (ADR-033 D5).
+ */
+export const TONES = ["--chart-1", "--chart-5", "--accent", "--ray-cash"];
 const MAX_LETTERS = 3;
 
 /** Toujours la même teinte pour un même symbole (somme des codes de ses caractères). */

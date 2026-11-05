@@ -24,7 +24,7 @@ export function MarketsByClassSection() {
   return (
     <section aria-labelledby="marches-par-classe" className="home-band-plum">
       <div className="mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-20 md:px-8 md:py-28">
-        <HomeSectionTitle id="marches-par-classe" title="Ce qui bouge." />
+        <HomeSectionTitle id="marches-par-classe" title="Ce qui bouge." size="quiet" />
         <PillTabs
           label="Marché affiché"
           value={tab}

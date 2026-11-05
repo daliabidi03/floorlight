@@ -44,7 +44,7 @@ function TicketRow({
           label={`${label} : ${usd(amount)}`}
           className={
             isTotal
-              ? "font-display text-[clamp(1.75rem,3.4vw,2.5rem)] font-light tracking-tight tabular-nums"
+              ? "font-numeric text-[clamp(1.5rem,2.8vw,2.25rem)] tabular-nums"
               : "font-numeric tabular-nums"
           }
         >

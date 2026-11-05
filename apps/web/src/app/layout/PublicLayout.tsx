@@ -104,7 +104,13 @@ export function PublicLayout() {
       {/* Sur l'accueil, l'avertissement est dans le pied de page (NFR-10, ADR-033 D8) */}
       {location.pathname !== "/" && <DisclaimerBanner status={null} />}
       <header className="sticky top-0 z-30 border-b border-border bg-[color-mix(in_oklab,var(--bg)_88%,transparent)] backdrop-blur-md">
-        <div className="mx-auto flex min-h-16 max-w-6xl items-center gap-3 px-4 py-2 md:px-6">
+        <div
+          className={classNames(
+            "mx-auto flex min-h-16 items-center gap-3 px-4 py-2",
+            // L'accueil est plus large que les autres pages : logo et titre partent du même bord
+            location.pathname === "/" ? "max-w-[1500px] md:px-8" : "max-w-6xl md:px-6",
+          )}
+        >
           <Link to="/" className="mr-2 flex shrink-0 items-center gap-2.5">
             <BrandMark size={30} />
             <Logotype height={21} />

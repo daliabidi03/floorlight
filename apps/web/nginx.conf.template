@@ -96,6 +96,14 @@ server {
         add_header Strict-Transport-Security "max-age=${HSTS_MAX_AGE}" always;
     }
 
+    # Vidéo du premier écran et logos : lourds et stables, gardés une semaine par le navigateur
+    location ~ ^/(media|brand)/ {
+        expires 7d;
+        add_header Cache-Control "public";
+        add_header X-Content-Type-Options "nosniff" always;
+        add_header Strict-Transport-Security "max-age=${HSTS_MAX_AGE}" always;
+    }
+
     # Application monopage : toute autre adresse renvoie index.html, jamais mis en cache.
     # CSP : aucun script en ligne ; 'unsafe-inline' pour les styles car Radix UI positionne ses
     # fenêtres avec des attributs style (SEC-06).

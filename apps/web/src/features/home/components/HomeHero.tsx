@@ -5,6 +5,7 @@ import { usePublicPlaces } from "@/features/markets/hooks/usePublicPlaces";
 import { formatClock, formatPlainNumber } from "@/shared/i18n/format";
 import { classNames } from "@/shared/lib/class-names";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import type { Provenance } from "@/shared/lib/provenance";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { MaskReveal } from "@/shared/ui/motion/MaskReveal";
 import { SourceHint } from "@/shared/ui/SourceHint";
@@ -18,6 +19,7 @@ import { LightFloor } from "./LightFloor";
 import { MediaCredit } from "./MediaCredit";
 
 const NOT_KNOWN = "—";
+const NO_PROVENANCE: Provenance = { sources: [] };
 
 /**
  * Le premier écran (ADR-033 D2, D3) : le port de Hong Kong de nuit, et sur l'eau le plancher de
@@ -75,31 +77,26 @@ export function HomeHero() {
 
         <div className="mt-auto grid grid-cols-1 items-end gap-4 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
           <div className="hero-readout min-h-32">
-            <p className="flex flex-wrap items-baseline gap-x-3">
+            <p className="flex flex-col gap-x-3 sm:flex-row sm:items-baseline">
               <SourceHint
                 provenance={openPlacesProvenance(places)}
                 label={`${isKnown ? formatPlainNumber(summary.lit) : NOT_KNOWN} instruments cotés en ce moment`}
-                className="font-display text-[clamp(3.25rem,6.5vw,5.75rem)] leading-none font-extralight tracking-[-0.05em] tabular-nums"
+                className="min-w-[2.2ch] font-display text-[clamp(3.25rem,6.5vw,5.75rem)] leading-none font-extralight tracking-[-0.05em] tabular-nums"
               >
                 {isKnown ? formatPlainNumber(summary.lit) : NOT_KNOWN}
               </SourceHint>
               <span className="text-lg">instruments cotés en ce moment</span>
             </p>
-            <p className="mt-2 max-w-xl text-sm text-text-muted">
-              {figures === null ? (
-                <span>sur tout le catalogue</span>
-              ) : (
-                <>
-                  sur{" "}
-                  <SourceHint
-                    provenance={catalogueProvenance(figures)}
-                    label={`${formatPlainNumber(figures.instruments)} instruments au catalogue`}
-                    className="font-numeric text-text"
-                  >
-                    {formatPlainNumber(figures.instruments)}
-                  </SourceHint>
-                </>
-              )}
+            <p className="mt-2 max-w-xl text-sm text-text">
+              sur{" "}
+              {/* Le même élément avant et après les chiffres : la ligne ne bouge pas d'un pixel */}
+              <SourceHint
+                provenance={figures === null ? NO_PROVENANCE : catalogueProvenance(figures)}
+                label={`${figures === null ? NOT_KNOWN : formatPlainNumber(figures.instruments)} instruments au catalogue`}
+                className="font-numeric text-text"
+              >
+                {figures === null ? NOT_KNOWN : formatPlainNumber(figures.instruments)}
+              </SourceHint>
               . Chaque point du sol est un instrument : il s'allume quand sa place est ouverte.
             </p>
           </div>
@@ -107,8 +104,8 @@ export function HomeHero() {
             aria-live="polite"
             className={classNames(
               "glass-pane min-h-24 flex-col justify-center gap-0.5 px-5 py-3 text-sm",
-              // Sur téléphone, le plancher passe d'abord : la vitre n'apparaît qu'au toucher d'une place
-              hovered === null ? "hidden sm:flex" : "flex",
+              // Sur écran étroit, le plancher passe d'abord : la vitre vient au toucher d'une place
+              hovered === null ? "hidden lg:flex" : "flex",
             )}
           >
             {hovered === null ? (

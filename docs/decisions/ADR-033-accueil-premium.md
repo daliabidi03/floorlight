@@ -77,6 +77,26 @@ Pied de page refait : logo, promesse, navigation, sources officielles lues dans 
 
 Le bandeau quitte la page d'accueil. L'avertissement reste discret dans le pied de page, et dans l'espace connecté avant le premier ordre (bandeau de l'application). Les autres pages publiques gardent leur bandeau.
 
+## Mesures finales (05/11/2026, plateforme réelle, Nginx, HTTP/2)
+
+| Mesure | Avant allègement | Final |
+|---|---|---|
+| Lighthouse mobile, Performance (3 passages) | 86 (61, 86, 89) | **91 (90, 93, 91)** |
+| Accessibilité | 100 | **100** |
+| CLS | 0,020 | **0,002**, puis dernier décalage retiré |
+| Temps de blocage | 310 ms | 190 ms |
+| Poids au premier chargement | 1 178 Ko | 403 Ko |
+
+**Ce qui a compté :** le plancher dessiné par tranches, après le repos de la page ; sur téléphone, la vidéo au premier geste ou après 5 s, comme la planète ; la hauteur du plancher en CSS ; un même élément pour le chiffre avant et après son arrivée.
+
+**Limite :** une mesure sur machine chargée (charge 11) a donné 83 (72, 83, 94). La note varie avec la charge de ce poste ; la mesure ci-dessus a été prise à charge 7.
+
+Trace `chrome-devtools` sur téléphone simulé (processeur ÷ 4, 4G rapide) : 541 images en 9 s, pire image 18 ms, aucune tâche longue, aucun décalage, console vide, une image de vidéo perdue au démarrage. La carte graphique reste celle du Mac : le coût sur un vrai téléphone d'entrée de gamme n'est pas mesuré.
+
+## Relecture par le sous-agent critique
+
+Douze remarques, toutes traitées : carte de secours du globe, grand titre trop grand, chevauchement sur téléphone, pastilles et taux ambigus, raccord du premier écran, en-tête hors grille, plancher écrasé sur écran étroit, ticket ouvert, calendrier, bloc marché, titres identiques, légende sur les rayures. Effets sur le reste du site : les pastilles n'empruntent plus ni vert ni rouge, et une variation de taux n'est plus colorée en gain ou en perte sur l'accueil.
+
 ## Conséquences
 
 - Le ticket s'additionne : l'API donne `marketValue`, la valeur avant tout coût.

@@ -1,8 +1,10 @@
 import { ChevronRight, ExternalLink } from "lucide-react";
 import { Link } from "react-router";
 
+import type { DataSourceResponse } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import type { Provenance } from "@/shared/lib/provenance";
 import { Card } from "@/shared/ui/Card";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -20,6 +22,25 @@ const EVENTS_SHOWN = 12;
 /** Version courte de la page d'accueil : les toutes prochaines, la carte reste à la hauteur de sa
  * voisine (B2). */
 const EVENTS_SHOWN_COMPACT = 3;
+/** « AAAA-MM-JJ » : les jours de l'API se comparent comme du texte. */
+const DAY_LENGTH = 10;
+
+/** La fiche d'une publication : le calendrier officiel qui l'annonce, et son dernier relevé. */
+function calendarProvenance(source: DataSourceResponse | undefined): Provenance {
+  return {
+    sources:
+      source === undefined
+        ? []
+        : [
+            {
+              name: source.name,
+              url: source.url,
+              dataNote: null,
+              retrievedAt: source.retrievedAt,
+            },
+          ],
+  };
+}
 
 /**
  * Calendrier économique officiel (UI-06, étape 3d) : publications et décisions de banques
@@ -36,8 +57,13 @@ export function EconomicCalendarCard({
 }) {
   const calendar = useEconomicCalendar();
   const timezone = usePreferencesStore((state) => state.timezone);
-  const events = calendar.events.slice(0, isCompact ? EVENTS_SHOWN_COMPACT : EVENTS_SHOWN);
+  const today = new Date().toISOString().slice(0, DAY_LENGTH);
+  // « Prochaines publications » : sur l'accueil, la veille que l'API donne aussi n'a pas sa place
+  const events = isCompact
+    ? calendar.events.filter((event) => event.day >= today).slice(0, EVENTS_SHOWN_COMPACT)
+    : calendar.events.slice(0, EVENTS_SHOWN);
   const urlOf = Object.fromEntries(calendar.sources.map((source) => [source.code, source.url]));
+  const sourceOf = new Map(calendar.sources.map((source) => [source.code, source]));
   return (
     <Card
       title="Calendrier économique"
@@ -80,6 +106,9 @@ export function EconomicCalendarCard({
               event={event}
               sourceUrl={urlOf[event.source] ?? null}
               timezone={timezone}
+              {...(isCompact
+                ? { provenance: calendarProvenance(sourceOf.get(event.source)), isCompact }
+                : {})}
             />
           ))}
         </ol>
@@ -118,7 +147,7 @@ export function EconomicCalendarCard({
           </ul>
         </div>
       )}
-      {calendar.sources.length > 0 && (
+      {!isCompact && calendar.sources.length > 0 && (
         <SourcesLine sources={calendar.sources} timezone={timezone} />
       )}
     </Card>

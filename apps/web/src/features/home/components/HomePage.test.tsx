@@ -315,7 +315,7 @@ describe("page d'accueil, la salle de marché du monde (ADR-033)", () => {
     expect(normalized(strategies.textContent)).toContain("sur Bon du Trésor américain 2035");
     expect(normalized(strategies.textContent)).toContain("100 000 USD au départ");
     expect(within(strategies).getByText(/« Achat-conservation »/)).toBeInTheDocument();
-    expect(normalized(strategies.textContent)).toContain("+4,2 %");
+    expect(normalized(strategies.textContent)).toContain("+4,20 %");
 
     await userEvent.hover(
       within(strategies).getByRole("button", { name: /^Achat-conservation : / }),
@@ -380,7 +380,9 @@ describe("page d'accueil, la salle de marché du monde (ADR-033)", () => {
     expect(
       within(economy).getByText(/Banque mondiale, Licence CC BY 4\.0 de la Banque mondiale/),
     ).toBeInTheDocument();
-    await userEvent.hover(within(economy).getByRole("button", { name: /voir la source$/ }));
+    await userEvent.hover(
+      within(economy).getByRole("button", { name: /inflation médiane.*voir la source$/ }),
+    );
     const official = await within(await screen.findByRole("dialog")).findByRole("link", {
       name: "Source : Banque mondiale, World Development Indicators (nouvel onglet)",
     });

@@ -3,6 +3,7 @@ import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 
 import type { AssetClass, PublicPlaceResponse } from "@/shared/lib/api/generated/market-engine";
 import { useElementWidth } from "@/shared/lib/use-element-width";
+import { useIsPageIdle } from "@/shared/lib/useIsPageIdle";
 
 import {
   type FloorPlan,
@@ -13,12 +14,20 @@ import {
   tileCorners,
 } from "../utils/light-floor";
 
-/** La hauteur du plancher, en part de sa largeur, bornée pour les très grands et petits écrans. */
+/**
+ * La hauteur du plancher, en part de sa largeur, bornée pour les très grands et petits écrans. Le
+ * cadre a les mêmes règles en CSS (`.light-floor`) : sa taille est connue avant le premier dessin,
+ * et rien ne se décale quand la largeur est mesurée.
+ */
 const HEIGHT_RATIO = 0.27;
-const MIN_HEIGHT_PX = 180;
-const MAX_HEIGHT_PX = 320;
+/** Sur écran étroit, il monte jusque sous les boutons : il reste la pièce maîtresse. */
+const NARROW_HEIGHT_RATIO = 0.72;
+const NARROW_SCREEN_PX = 1024;
+const MIN_HEIGHT_PX = 240;
+const MAX_HEIGHT_PX = 420;
 /** Le bord proche déborde de l'écran : le plancher continue hors du cadre. */
 const NEAR_WIDTH_RATIO = 1.7;
+const NARROW_NEAR_WIDTH_RATIO = 2.6;
 const MAX_PIXEL_RATIO = 2;
 const LIT_ALPHA = 0.95;
 const PRE_OPEN_ALPHA = 0.4;
@@ -26,6 +35,8 @@ const CLOSED_ALPHA = 0.16;
 /** Le halo d'un point allumé : une tache plus large et très légère, sans filtre coûteux. */
 const HALO_SPREAD = 0.56;
 const HALO_ALPHA = 0.16;
+/** Le plancher se dessine par tranches : une seule tâche gelait la page sur un téléphone. */
+const TILES_PER_FRAME = 220;
 /** Scintillement des dalles allumées : quelques-unes à la fois, 20 images par seconde au plus. */
 const SPARKLE_FRAME_MS = 50;
 const SPARKLES_AT_ONCE = 26;
@@ -47,8 +58,13 @@ interface Sparkle {
 }
 
 function viewOf(width: number): FloorView {
-  const height = Math.min(MAX_HEIGHT_PX, Math.max(MIN_HEIGHT_PX, width * HEIGHT_RATIO));
-  return { width, height, nearWidth: width * NEAR_WIDTH_RATIO };
+  const isNarrow = width < NARROW_SCREEN_PX;
+  const wanted = width * (isNarrow ? NARROW_HEIGHT_RATIO : HEIGHT_RATIO);
+  return {
+    width,
+    height: Math.min(MAX_HEIGHT_PX, Math.max(MIN_HEIGHT_PX, wanted)),
+    nearWidth: width * (isNarrow ? NARROW_NEAR_WIDTH_RATIO : NEAR_WIDTH_RATIO),
+  };
 }
 
 function colorsOf(element: HTMLElement): Record<AssetClass, string> {
@@ -99,27 +115,61 @@ function prepare(canvas: HTMLCanvasElement, view: FloorView): CanvasRenderingCon
   return context;
 }
 
+interface FloorStroke {
+  tile: FloorTile;
+  alpha: number;
+  color: string;
+  spread: number;
+}
+
+/** D'abord les halos, puis les points : l'ordre de peinture du plancher. */
+function strokesOf(plan: FloorPlan, colors: Record<AssetClass, string>): FloorStroke[] {
+  const halos = plan.tiles
+    .filter((tile) => tile.state === "OPEN")
+    .map((tile) => ({
+      tile,
+      alpha: HALO_ALPHA,
+      color: colors[tile.assetClass],
+      spread: HALO_SPREAD,
+    }));
+  const points = plan.tiles.map((tile) => ({
+    tile,
+    alpha: alphaOf(tile),
+    color: tile.state === "CLOSED" ? CLOSED_COLOR : colors[tile.assetClass],
+    spread: 0,
+  }));
+  return [...halos, ...points];
+}
+
+/** Peint le plancher par tranches, une par image ; rend de quoi arrêter un dessin dépassé. */
 function drawFloor(
   canvas: HTMLCanvasElement,
   plan: FloorPlan,
   view: FloorView,
   colors: Record<AssetClass, string>,
-) {
+): () => void {
   const context = prepare(canvas, view);
   if (context === null) {
-    return;
+    return () => undefined;
   }
-  const lit = plan.tiles.filter((tile) => tile.state === "OPEN");
-  context.globalAlpha = HALO_ALPHA;
-  for (const tile of lit) {
-    context.fillStyle = colors[tile.assetClass];
-    fillTile(context, tile, plan, view, HALO_SPREAD);
-  }
-  for (const tile of plan.tiles) {
-    context.globalAlpha = alphaOf(tile);
-    context.fillStyle = tile.state === "CLOSED" ? CLOSED_COLOR : colors[tile.assetClass];
-    fillTile(context, tile, plan, view);
-  }
+  const strokes = strokesOf(plan, colors);
+  let position = 0;
+  let frame = 0;
+  const paintSlice = () => {
+    for (const stroke of strokes.slice(position, position + TILES_PER_FRAME)) {
+      context.globalAlpha = stroke.alpha;
+      context.fillStyle = stroke.color;
+      fillTile(context, stroke.tile, plan, view, stroke.spread);
+    }
+    position += TILES_PER_FRAME;
+    if (position < strokes.length) {
+      frame = requestAnimationFrame(paintSlice);
+    }
+  };
+  frame = requestAnimationFrame(paintSlice);
+  return () => {
+    cancelAnimationFrame(frame);
+  };
 }
 
 /** Le plancher vit tant qu'il est à l'écran : il s'arrête hors champ et page cachée. */
@@ -215,16 +265,19 @@ export function LightFloor({ places, onHover }: LightFloorProps) {
   const [sparkleLayer, setSparkleLayer] = useState<HTMLCanvasElement | null>(null);
   const isReduced = useReducedMotion() === true;
   const isVisible = useFloorIsVisible(frame);
+  // Après le repos de la page : le titre et les chiffres s'affichent d'abord
+  const isIdle = useIsPageIdle();
   const plan = useMemo(() => floorPlanOf(places), [places]);
   const view = useMemo(() => viewOf(width), [width]);
   const lastPlace = useRef<string | null>(null);
 
   useEffect(() => {
-    if (floor !== null && width > 0 && plan.tiles.length > 0) {
-      drawFloor(floor, plan, view, colorsOf(floor));
+    if (floor === null || !isIdle || width === 0 || plan.tiles.length === 0) {
+      return undefined;
     }
-  }, [floor, plan, view, width]);
-  useSparkles(sparkleLayer, plan, view, isVisible && !isReduced && width > 0);
+    return drawFloor(floor, plan, view, colorsOf(floor));
+  }, [floor, isIdle, plan, view, width]);
+  useSparkles(sparkleLayer, plan, view, isIdle && isVisible && !isReduced && width > 0);
 
   function reportPlaceAt(clientX: number, clientY: number) {
     const bounds = floor?.getBoundingClientRect();
@@ -244,7 +297,6 @@ export function LightFloor({ places, onHover }: LightFloorProps) {
       ref={frame}
       aria-hidden="true"
       className="light-floor pointer-events-none absolute inset-x-0 bottom-0 -z-10"
-      style={{ height: view.height }}
     >
       <canvas
         ref={setFloor}

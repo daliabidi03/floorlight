@@ -51,36 +51,44 @@ export function SummaryChart({
       aria-labelledby="summary-chart-title"
       className="flex min-w-0 flex-col gap-4 rounded-card surface-glass border p-5"
     >
-      <header className="flex flex-wrap items-start gap-x-4 gap-y-2">
-        <Monogram symbol={shown.symbol} size="lg" />
-        <div className="min-w-0 flex-1">
-          <h3 id="summary-chart-title" className="flex flex-wrap items-center gap-2 text-lg">
+      <header className="flex flex-col gap-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          <Monogram symbol={shown.symbol} size="lg" />
+          <h3
+            id="summary-chart-title"
+            className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-lg"
+          >
             {shown.name}
-            <span className="rounded-field border border-border px-1.5 py-0.5 font-numeric text-xs font-normal text-text-muted">
-              {shown.symbol}
-            </span>
-          </h3>
-          <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <SourceHint
-              provenance={itemProvenance(shown, places)}
-              label={`${shown.name} : ${formatOverviewValue(shown)} ${unitOf(shown)}`}
-              className="font-display text-[clamp(2rem,4vw,3.25rem)] leading-none font-extralight tracking-tight tabular-nums"
-            >
-              {formatOverviewValue(shown)}
-            </SourceHint>
-            {unitOf(shown) !== "" && (
-              <span className="font-numeric text-xs text-text-muted">{unitOf(shown)}</span>
+            {shown.symbol !== shown.name && (
+              <span className="rounded-field border border-border px-1.5 py-0.5 font-numeric text-xs font-normal text-text-muted">
+                {shown.symbol}
+              </span>
             )}
-            <ChangeValue
-              ratio={shown.changeRatio}
-              text={rateChangeText(shown)}
-              direction={shown.change ?? 0}
-              className="text-base"
-            />
-            <span className="text-xs text-text-muted">{periodPhrase(period)}</span>
-          </p>
+          </h3>
+          <div className="w-full sm:w-auto">
+            <OverviewBadge item={shown} isCompact={false} />
+          </div>
         </div>
-        <OverviewBadge item={shown} isCompact={false} />
+        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+          <SourceHint
+            provenance={itemProvenance(shown, places)}
+            label={`${shown.name} : ${formatOverviewValue(shown)} ${unitOf(shown)}`}
+            className="font-display text-[clamp(2rem,4vw,3.25rem)] leading-none font-extralight tracking-tight tabular-nums"
+          >
+            {formatOverviewValue(shown)}
+          </SourceHint>
+          {unitOf(shown) !== "" && (
+            <span className="font-numeric text-xs text-text-muted">{unitOf(shown)}</span>
+          )}
+          <ChangeValue
+            ratio={shown.changeRatio}
+            text={rateChangeText(shown)}
+            direction={shown.change ?? 0}
+            isNeutral={shown.kind === "RATE"}
+            className="text-base"
+          />
+          <span className="text-xs text-text-muted">{periodPhrase(period)}</span>
+        </p>
       </header>
       <div ref={plotRef} className="relative min-h-[280px] flex-1">
         <div className="absolute inset-0">

@@ -47,6 +47,7 @@ export function MarketSummarySection() {
       <HomeSectionTitle
         id="resume-des-marches"
         title="Le marché, maintenant."
+        size="vast"
         actions={<PeriodPicker label="Période du résumé" value={period} onChange={setPeriod} />}
       />
       {error !== null && summary === null ? (

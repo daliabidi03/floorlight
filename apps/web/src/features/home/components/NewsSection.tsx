@@ -42,6 +42,7 @@ export function NewsSection() {
       <HomeSectionTitle
         id="actualites"
         title="Les titres du jour."
+        size="quiet"
         actions={
           // Les mêmes pilules que les autres filtres du site (critique de design, passe 3)
           <FilterPills<AssetClass>
@@ -70,7 +71,7 @@ export function NewsSection() {
         </p>
       ) : (
         <ul className="grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-3 max-md:[&>li:nth-child(n+5)]:hidden">
-          {articles.map((article, index) => (
+          {leadFirst(articles).map((article, index) => (
             <NewsItem
               key={article.link}
               article={article}
@@ -88,6 +89,12 @@ export function NewsSection() {
       )}
     </section>
   );
+}
+
+/** En grand, le titre le plus récent qui cite un instrument : ici, on parle de marchés. */
+function leadFirst(articles: NewsArticleResponse[]): NewsArticleResponse[] {
+  const lead = articles.find((article) => article.symbols.length > 0);
+  return lead === undefined ? articles : [lead, ...articles.filter((item) => item !== lead)];
 }
 
 function NewsItem({
@@ -127,11 +134,11 @@ function NewsItem({
         className={classNames(
           "group inline-flex items-start gap-1 text-text hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
           isLead
-            ? "max-w-5xl font-display text-[clamp(1.9rem,4vw,3.75rem)] leading-[1.08] font-extralight tracking-[-0.03em]"
+            ? "max-w-4xl font-display text-[clamp(1.5rem,2.6vw,2.25rem)] leading-[1.18] font-light tracking-[-0.02em]"
             : "font-medium",
         )}
       >
-        <span className={isLead ? undefined : "line-clamp-3"}>{article.title}</span>
+        <span className="line-clamp-3">{article.title}</span>
         <ExternalLink aria-hidden="true" className="mt-1 size-3 shrink-0 opacity-60" />
         <span className="sr-only"> (nouvel onglet)</span>
       </a>

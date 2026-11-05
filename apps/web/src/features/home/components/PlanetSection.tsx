@@ -46,11 +46,11 @@ export function PlanetSection() {
             ))}
           </ol>
         </div>
-        <div className="relative mx-auto aspect-square w-[min(92vw,420px)] lg:col-span-6 lg:w-[min(52vw,720px)] lg:translate-x-[8%]">
-          <div aria-hidden="true" className="prism-ring" />
-          <div aria-hidden="true" className="sphere-core" />
-          <PlanetStage className="relative size-full" />
-          <div aria-hidden="true" className="sphere-glass" />
+        <div className="relative lg:col-span-6">
+          <PlanetStage
+            className="relative size-full"
+            frameClassName="relative mx-auto aspect-square w-[min(92vw,420px)] lg:w-[min(52vw,720px)] lg:translate-x-[8%]"
+          />
         </div>
       </div>
     </section>

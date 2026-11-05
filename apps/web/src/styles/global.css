@@ -408,8 +408,18 @@
 
   /* Le plancher se dissout vers le bas : les chiffres du premier écran se lisent sur la nuit */
   .light-floor {
-    -webkit-mask-image: linear-gradient(to top, transparent 4%, #000 62%);
-    mask-image: linear-gradient(to top, transparent 4%, #000 62%);
+    height: clamp(240px, 27vw, 420px);
+    -webkit-mask-image: linear-gradient(to top, transparent 12%, #000 66%);
+    mask-image: linear-gradient(to top, transparent 12%, #000 66%);
+  }
+
+  /* Sur écran étroit, les chiffres occupent le bas : le plancher s'arrête au-dessus d'eux */
+  @media (max-width: 1023px) {
+    .light-floor {
+      height: clamp(240px, 72vw, 420px);
+      -webkit-mask-image: linear-gradient(to top, transparent 36%, #000 66%);
+      mask-image: linear-gradient(to top, transparent 36%, #000 66%);
+    }
   }
 
   /* Sur téléphone, le texte occupe toute la largeur : le voile vient du haut, pas de la gauche */
@@ -449,8 +459,8 @@
     background: linear-gradient(
       to bottom,
       var(--night-0),
-      var(--night-indigo) 34%,
-      var(--dawn) 70%,
+      var(--night-indigo) 30%,
+      color-mix(in srgb, var(--dawn) 72%, var(--night-indigo)) 56%,
       var(--bg)
     );
   }
@@ -477,17 +487,14 @@
       linear-gradient(170deg, var(--night-indigo), var(--night-0));
   }
 
-  /* Le ticket d'exécution : un reçu de verre, dentelé en bas comme un vrai ticket */
+  /* Le ticket d'exécution : un reçu de verre, ses lignes séparées par des pointillés */
   .order-ticket {
-    --tooth: 9px;
     position: relative;
     background: linear-gradient(150deg, var(--pane-shine), transparent 40%), var(--pane-fill);
-    box-shadow: inset 0 0 0 1px var(--pane-edge);
-    border-radius: 18px 18px 0 0;
-    mask:
-      linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
-      radial-gradient(circle at 50% 0, #000 calc(var(--tooth) - 0.5px), transparent var(--tooth))
-        bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
+    box-shadow:
+      inset 0 0 0 1px var(--pane-edge),
+      0 24px 60px -28px var(--pane-shadow);
+    border-radius: 18px;
   }
 
   .glass-pane {

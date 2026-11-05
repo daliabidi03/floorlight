@@ -2,6 +2,7 @@ import { Link } from "react-router";
 
 import { formatNumber, formatPercent } from "@/shared/i18n/format";
 import type { ShowcaseStrategyResponse } from "@/shared/lib/api/generated/market-engine";
+import { classNames } from "@/shared/lib/class-names";
 import type { Provenance } from "@/shared/lib/provenance";
 import { trendOf } from "@/shared/lib/trend";
 import { ChangeValue } from "@/shared/ui/ChangeValue";
@@ -15,6 +16,8 @@ const NUMBER_CELL = "py-3 pl-6 text-right font-numeric whitespace-nowrap";
 
 interface StrategyShowcaseTableProps {
   strategies: ShowcaseStrategyResponse[];
+  /** La ligne dont le rendement est écrit en grand à côté du tableau. */
+  bestId: string;
   provenance: Provenance;
 }
 
@@ -23,7 +26,11 @@ interface StrategyShowcaseTableProps {
  * colonnes alignées d'une ligne à l'autre et nommées une seule fois. Sur mobile, le nom et le
  * rendement suffisent ; les autres mesures apparaissent quand la largeur le permet.
  */
-export function StrategyShowcaseTable({ strategies, provenance }: StrategyShowcaseTableProps) {
+export function StrategyShowcaseTable({
+  strategies,
+  bestId,
+  provenance,
+}: StrategyShowcaseTableProps) {
   return (
     <div className="relative overflow-x-auto">
       <table className="w-full text-sm">
@@ -52,7 +59,13 @@ export function StrategyShowcaseTable({ strategies, provenance }: StrategyShowca
         </thead>
         <tbody>
           {strategies.map((strategy) => (
-            <tr key={strategy.templateId} className="border-b border-border last:border-0">
+            <tr
+              key={strategy.templateId}
+              className={classNames(
+                "border-b border-border last:border-0",
+                strategy.templateId === bestId && "bg-[var(--section-tint-1)]",
+              )}
+            >
               <th scope="row" className="w-full max-w-0 py-3 pr-4 text-left font-normal">
                 <Link to="/strategies" className="font-medium text-text hover:text-accent-text">
                   {strategy.name}

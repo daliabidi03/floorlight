@@ -49,7 +49,6 @@ export function MoversPanel({
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <PeriodPicker label={`Période : ${name}`} value={period} onChange={setPeriod} />
         <Link
           to={allTo}
           className="inline-flex min-h-10 items-center gap-1 text-sm text-accent-text hover:underline"
@@ -57,6 +56,7 @@ export function MoversPanel({
           Voir tout : {name}
           <ChevronRight aria-hidden="true" className="size-4" />
         </Link>
+        <PeriodPicker label={`Période : ${name}`} value={period} onChange={setPeriod} />
       </div>
       {error !== null && movers === null ? (
         <ErrorState

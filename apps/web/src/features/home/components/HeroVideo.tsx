@@ -1,6 +1,7 @@
 import { useReducedMotion } from "motion/react";
 import { useState } from "react";
 
+import { usePlanetTurn } from "@/features/markets/planet3d/usePlanetTurn";
 import { classNames } from "@/shared/lib/class-names";
 import { useIsPageIdle } from "@/shared/lib/useIsPageIdle";
 
@@ -24,14 +25,16 @@ function isConnectionFrugal(): boolean {
 /**
  * Le fond du premier écran (ADR-033 D2) : le port de Hong Kong de nuit, vidéo de Lam Bill (Pexels).
  * L'image fixe s'affiche d'abord : c'est elle que mesure le premier affichage. La vidéo arrive une
- * fois la page au repos et passe devant en fondu dès sa première image. Sans animation demandée, ou
- * sur une connexion économe, l'image reste.
+ * fois la page au repos, et sur téléphone au premier geste ou après quelques secondes, comme la
+ * planète ; elle passe devant en fondu dès sa première image. Sans animation demandée, ou sur une
+ * connexion économe, l'image reste.
  */
 export function HeroVideo() {
   const isReduced = useReducedMotion() === true;
   const isIdle = useIsPageIdle();
+  const isItsTurn = usePlanetTurn();
   const [isPlaying, setIsPlaying] = useState(false);
-  const canPlay = isIdle && !isReduced && !isConnectionFrugal();
+  const canPlay = isIdle && isItsTurn && !isReduced && !isConnectionFrugal();
   return (
     <div aria-hidden="true" className="absolute inset-0 -z-20">
       <picture>

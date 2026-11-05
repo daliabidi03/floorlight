@@ -12,6 +12,8 @@ interface ChangeValueProps {
   /** Sens de l'écart quand `text` est donné. */
   direction?: number;
   fractionDigits?: number;
+  /** Vrai pour un taux : il monte ou descend, sans être un gain ni une perte. */
+  isNeutral?: boolean;
   className?: string;
 }
 
@@ -24,6 +26,7 @@ export function ChangeValue({
   text,
   direction,
   fractionDigits = 2,
+  isNeutral = false,
   className,
 }: ChangeValueProps) {
   if (ratio === null && text === undefined) {
@@ -37,9 +40,9 @@ export function ChangeValue({
     <span
       className={classNames(
         "inline-flex items-center gap-1 font-numeric whitespace-nowrap tabular-nums",
-        trend === "up" && "text-gain-text",
-        trend === "down" && "text-loss-text",
-        trend === "flat" && "text-text-muted",
+        !isNeutral && trend === "up" && "text-gain-text",
+        !isNeutral && trend === "down" && "text-loss-text",
+        (isNeutral || trend === "flat") && "text-text-muted",
         className,
       )}
     >
