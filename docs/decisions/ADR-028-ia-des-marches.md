@@ -73,7 +73,7 @@ ai-service n'est encore qu'un squelette (santé, accès). La phase demande des m
 - **Références naïves affichées, verdict compris.** Sur les vraies données, le modèle de rendement ne bat pas « zéro » : l'écran le dit au lieu de le cacher. C'est un résultat attendu sur des marchés presque efficients, et un enseignement du projet.
 - **Purge de 30 jours communs**, plus que l'horizon de 20 séances : les places n'ont pas les mêmes jours fériés, et 20 séances d'un instrument peuvent couvrir plus de jours du calendrier commun.
 - **« Mes analyses »** : signaux et notes se gardent figés, en JSON tel qu'affiché, dans `asset_analyses` ; ils se rouvrent sans recalcul, même après un changement de modèle.
-- **Limite connue :** la dernière bougie peut être une séance encore en cours, sur les marchés ouverts (24 h sur les matières premières). Le volume relatif y paraît faible. À traiter côté série quotidienne avant la tranche 7e, l'agent lisant les mêmes variables.
+- **Séance en cours** (réglé le 05/11/2026) : la dernière bougie pouvait être une journée inachevée, au volume trompeur. La série d'entraînement s'arrête désormais à la dernière journée finie en UTC. Règle simple et sans dépendance aux horaires : une place fermée à 15 h UTC attend minuit, un retard de quelques heures sans effet sur des modèles quotidiens.
 
 ## D10 — Sentiment des actualités (IA-SNT-01, IA-SNT-02, tranche 7c, 05/11/2026)
 

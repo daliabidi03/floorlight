@@ -5,6 +5,26 @@
 
 ---
 
+## 05/11/2026 — CI bloquée par la facturation GitHub, préparation de la tranche 7e
+
+### Fait
+
+- **Journée en cours écartée** des séries d'entraînement (ADR-028 D9) : le problème ouvert depuis la tranche 7b-2 est réglé, test d'abord. 1 154 tests de market-engine verts.
+
+### En cours
+
+- **PR #8 non fusionnée** : tranches 7c-3, 7c-4, 7d et correction Nginx. `task check` vert, parcours réels verts en local. Dernier passage complet en CI : audit en échec, cause corrigée depuis (`keepalive_requests`), mais le passage de contrôle n'a pas pu tourner.
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | **GitHub Actions refuse de lancer les jobs** depuis le 05/11/2026 07:55 UTC : « recent account payments have failed or your spending limit needs to be increased ». Dépôt privé. Chaque passage complet consomme environ 80 minutes-machine | décision de l'utilisateur sur la facturation ; aucune fusion sans CI verte d'ici là |
+| 2 | Relecture humaine de la traduction (ADR-020 D7) | une personne relit `services/ai-service/app/data/relecture-traduction.csv` |
+| 3 | Branches A et C de la direction artistique gardées en local | décision de l'utilisateur |
+
+---
+
 ## 05/11/2026 — Phase 7, tranche 7d : recommandations de portefeuille (IA-PRD-02)
 
 ### Fait

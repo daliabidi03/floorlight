@@ -3,8 +3,10 @@
 from collections.abc import Iterator
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from typing import cast
 
 import pytest
+from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
@@ -84,3 +86,20 @@ def test_the_route_is_internal_and_bounded(internal_api: TestClient) -> None:
     assert internal_api.get(f"{ROUTE}/INCONNU", headers=HEADERS).status_code == 404
     too_many = internal_api.get(f"{ROUTE}/MSFT", params={"sessions": 3000}, headers=HEADERS)
     assert too_many.status_code == 400
+
+
+@pytest.mark.usefixtures("simulated_mode")
+def test_the_unfinished_day_stays_out_of_the_training_history(
+    internal_api: TestClient, known_history: list[date]
+) -> None:
+    """Une séance en cours n'a ni clôture ni volume définitifs : un modèle ne doit pas la lire."""
+    last = known_history[-1]
+    application = cast(FastAPI, internal_api.app)
+    application.state.clock = lambda: datetime(last.year, last.month, last.day, 15, tzinfo=UTC)
+
+    response = internal_api.get(f"{ROUTE}/MSFT", params={"sessions": 5}, headers=HEADERS)
+
+    days = [day["day"] for day in response.json()["days"]]
+    assert last.isoformat() not in days
+    assert len(days) == 5
+    assert days[-1] == known_history[-2].isoformat()
