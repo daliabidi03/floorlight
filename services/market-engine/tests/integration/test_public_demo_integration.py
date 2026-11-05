@@ -61,13 +61,9 @@ def test_a_demo_purchase_goes_through_the_single_execution_model(api: TestClient
     assert Decimal(body["notional"]) == Decimal("10003")
     # Le ticket s'additionne : valeur au marché, fourchette et glissement, frais, total débité
     assert Decimal(body["marketValue"]) == Decimal("10000")
-    assert (
-        Decimal(body["marketValue"])
-        + Decimal(body["spreadCost"])
-        + Decimal(body["impactCost"])
-        + Decimal(body["commission"])
-        == Decimal(body["totalCost"])
-    )
+    assert Decimal(body["marketValue"]) + Decimal(body["spreadCost"]) + Decimal(
+        body["impactCost"]
+    ) + Decimal(body["commission"]) == Decimal(body["totalCost"])
     assert Decimal(body["spreadCost"]) == Decimal("2.5")
     assert Decimal(body["impactCost"]) == Decimal("0.5")
     # Frais : 10 003 · 10 pb = 10,003 (F-TRD-06) ; débit 10 013,003
