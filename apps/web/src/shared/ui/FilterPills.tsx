@@ -24,6 +24,8 @@ interface FilterPillsProps<T extends string> {
   onChange: (value: T | null) => void;
   /** Ligne : une seule rangée qui défile sur le côté, pour une barre de hauteur fixe. */
   layout?: "wrap" | "line";
+  /** Faux quand le nombre de résultats n'a pas de sens : aucune place n'est réservée à un compte. */
+  hasCounts?: boolean;
 }
 
 const LAYOUT_CLASSES = {
@@ -46,6 +48,7 @@ export function FilterPills<T extends string>({
   allOption,
   onChange,
   layout = "wrap",
+  hasCounts = true,
 }: FilterPillsProps<T>) {
   const current = value ?? (allOption === undefined ? "" : ALL);
   const pills: { value: string; label: string; count: number | null; icon?: ReactNode }[] = [
@@ -76,7 +79,7 @@ export function FilterPills<T extends string>({
         >
           {pill.icon}
           {pill.label}
-          <FilterCount count={pill.count} />
+          {hasCounts && <FilterCount count={pill.count} />}
         </ToggleGroup.Item>
       ))}
     </ToggleGroup.Root>

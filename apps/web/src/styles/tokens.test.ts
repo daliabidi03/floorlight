@@ -45,6 +45,7 @@ const TEXT_TOKENS = [
   "--loss-text",
   "--warning-text",
   "--info-text",
+  "--gold",
 ];
 const UI_TOKENS = ["--accent", "--gain", "--loss", "--warning", "--info"];
 const CHART_TOKENS = ["--chart-1", "--chart-2", "--chart-3", "--chart-4", "--chart-5", "--chart-6"];

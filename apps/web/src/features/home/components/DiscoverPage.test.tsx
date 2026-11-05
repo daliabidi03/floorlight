@@ -198,19 +198,11 @@ describe("page Découvrir, le récit de la salle de marché (ADR-015)", () => {
     expect(within(engine).getByText(/moins de 78 ms/)).toBeInTheDocument();
   });
 
-  it("pied de page : l'avertissement, et les sources sur leur propre page (ADR-029 D4)", async () => {
+  it("pied de page : l'avertissement, les sources officielles et leur page (ADR-033 D7)", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
     await renderAppAt("/discover");
 
     const footer = await screen.findByRole("contentinfo");
-    // Plus de liste de sources dans le pied de page : elles ont leur page, avec leur méthode
-    expect(
-      within(footer).queryByRole("region", { name: "Sources officielles citées" }),
-    ).not.toBeInTheDocument();
-    expect(within(footer).getByRole("link", { name: "D'où viennent les données" })).toHaveAttribute(
-      "href",
-      "/sources",
-    );
     expect(within(footer).getByRole("link", { name: "Sources et méthodologie" })).toHaveAttribute(
       "href",
       "/sources",

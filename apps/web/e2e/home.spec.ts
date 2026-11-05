@@ -13,12 +13,15 @@ import {
 import { collectConsoleProblems, isAgainstRunningStack } from "./session";
 
 /**
- * Page d'accueil, portail de marché vivant (refonte 2, ADR-022) : l'ouverture et ses vrais
- * chiffres, le résumé des marchés, les marchés par classe, les actualités et ce que Floorlight fait
- * apprendre ; vraies données avec E2E_BASE_URL. Dans un vrai navigateur : WCAG 2.2 AA dans les deux
- * thèmes, aucun décalage ni tâche longue pendant le défilement, clavier, petit mobile, console propre.
+ * Page d'accueil (ADR-033) : le port de nuit et son plancher de lumière, les quatre marchés, le
+ * ticket d'exécution, le marché, ce qui bouge, la planète et les titres du jour ; vraies données
+ * avec E2E_BASE_URL. Dans un vrai navigateur : WCAG 2.2 AA dans les deux thèmes, aucun décalage ni
+ * tâche longue pendant le défilement, clavier, petit mobile, console propre.
  */
 const HERO = "Voyez clair dans les marchés.";
+const SUMMARY = "Le marché, maintenant.";
+const MOVERS = "Ce qui bouge.";
+const NEWS = "Les titres du jour.";
 const QUICK_WHEEL_PX = 600;
 const CAREFUL_WHEEL_PX = 240;
 const WHEEL_PAUSE_MS = 60;
@@ -49,10 +52,10 @@ test.describe("page d'accueil, portail de marché", () => {
 
     await expect(page.getByRole("heading", { level: 1, name: HERO })).toBeVisible();
     const hero = page.getByRole("region", { name: HERO });
-    await expect(hero).toContainText(/sur \d[\d\u202f\u00a0]* actions/);
+    await expect(hero).toContainText(/\d[\d\u202f\u00a0]*\s*instruments cotés en ce moment/);
     await expect(
-      hero.getByRole("link", { name: /^Source : calcul de Floorlight/ }).first(),
-    ).toHaveAttribute("href", "/sources#methode-catalogue");
+      hero.getByRole("button", { name: /instruments cotés en ce moment/ }),
+    ).toBeVisible();
     await expect(hero.getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
       "href",
       "/register",
@@ -62,25 +65,25 @@ test.describe("page d'accueil, portail de marché", () => {
     await expect(page.getByRole("combobox", { name: /Rechercher/ })).toHaveCount(0);
     await scrollThrough(page);
 
-    const summary = page.getByRole("region", { name: "Résumé des marchés" });
+    const summary = page.getByRole("region", { name: SUMMARY });
     const watchList = summary.getByRole("region", { name: "À suivre" });
     // Un visiteur ne voit aucun cours de Yahoo Finance : ces cours sont comptés, jamais chiffrés
     await expect(watchList).toContainText("réservés aux inscrits");
     await expect(watchList.getByRole("button", { name: /S&P 500/ })).toHaveCount(0);
-    await expect(watchList.getByRole("button", { name: /TUNINDEX/ })).toContainText("%");
+    await expect(
+      watchList.getByRole("button", { name: /^TUNINDEX : .*voir la source$/ }),
+    ).toContainText("%");
     await expect(summary.getByRole("group", { name: /Graphique/ })).toBeVisible();
-    await expect(summary.getByText("À retenir")).toBeVisible();
 
-    const markets = page.getByRole("region", { name: "Marchés" });
+    const markets = page.getByRole("region", { name: MOVERS });
     await expect(markets.getByRole("tab", { name: "Actions", selected: true })).toBeVisible();
     await expect(
       markets.getByRole("region", { name: "Plus fortes hausses : Actions" }),
     ).toBeVisible();
-    await expect(page.getByRole("region", { name: "Actualités" })).toBeVisible();
-    // Les sources ont leur page : le pied de page y renvoie (ADR-029 D4)
-    await expect(
-      page.getByRole("contentinfo").getByRole("link", { name: "D'où viennent les données" }),
-    ).toHaveAttribute("href", "/sources");
+    await expect(page.getByRole("region", { name: NEWS })).toBeVisible();
+    // L'avertissement est discret, dans le pied de page (NFR-10, ADR-033 D8)
+    await expect(page.getByRole("note")).toHaveCount(0);
+    await expect(page.getByRole("contentinfo")).toContainText("aucun conseil en investissement");
     expect(problems).toEqual([]);
   });
 
@@ -90,7 +93,7 @@ test.describe("page d'accueil, portail de marché", () => {
       await page.goto("/");
       await scrollThrough(page);
       await expect(
-        page.getByRole("region", { name: "Résumé des marchés" }).getByText("À retenir"),
+        page.getByRole("region", { name: SUMMARY }).getByRole("group", { name: /Graphique/ }),
       ).toBeVisible();
       // Tout est chargé ; l'analyse se fait depuis le haut, où l'en-tête collant ne cache rien
       await page.evaluate(() => {
@@ -105,15 +108,42 @@ test.describe("page d'accueil, portail de marché", () => {
     page,
   }) => {
     await page.goto("/");
-    const markets = page.getByRole("region", { name: "Marchés" });
+    const markets = page.getByRole("region", { name: MOVERS });
     await markets.getByRole("tab", { name: "Actions" }).focus();
     await page.keyboard.press("ArrowRight");
     await expect(markets.getByRole("tab", { name: "Devises", selected: true })).toBeFocused();
 
-    const summary = page.getByRole("region", { name: "Résumé des marchés" });
+    const summary = page.getByRole("region", { name: SUMMARY });
     await summary.getByRole("radio", { name: "1 mois" }).click();
     await expect(summary.getByRole("radio", { name: "1 mois" })).toBeChecked();
     await expect(summary.getByText(/sur un mois/).first()).toBeVisible();
+  });
+
+  test("au clavier : une fiche de source s'ouvre au focus, Entrée mène à son lien", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const figure = page.getByRole("button", { name: /instruments cotés en ce moment/ });
+    await expect(figure).not.toContainText("—");
+    await page.getByRole("link", { name: "Voir les marchés" }).focus();
+    await page.keyboard.press("Tab");
+    await expect(figure).toBeFocused();
+
+    const card = page.getByRole("dialog");
+    await expect(card).toBeVisible();
+    await page.keyboard.press("Enter");
+    await expect(card.getByRole("link", { name: /^Source : / }).first()).toBeFocused();
+    await page.keyboard.press("Escape");
+    await expect(figure).toBeFocused();
+  });
+
+  test("avec moins d'animations, l'image fixe remplace la vidéo", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await page.waitForLoadState("networkidle");
+
+    await expect(page.locator("video")).toHaveCount(0);
+    await expect(page.locator("picture img")).toBeVisible();
   });
 
   test("aucun décalage ni tâche longue pendant le défilement de toute la page", async ({

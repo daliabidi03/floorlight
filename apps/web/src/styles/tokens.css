@@ -63,6 +63,23 @@
   --pane-shine: color-mix(in srgb, #ffffff 11%, transparent);
   --pane-shadow: color-mix(in srgb, #000000 62%, transparent);
 
+  /*
+   * Nuit de la page d'accueil (ADR-033 D5) : quatre encres profondes pour les fonds, un champagne
+   * pour les détails précieux. Jamais une couleur de marché : gain, perte et rayons gardent leur sens.
+   */
+  --night-0: #05040c;
+  --night-1: #0b0a1e;
+  --night-indigo: #17134a;
+  --night-petrol: #0a2436;
+  --night-plum: #260f3e;
+  --gold: #f3dcae;
+  --gold-strong: #e3bd76;
+  --dawn: var(--night-1);
+  --hairline: color-mix(in srgb, var(--text) 14%, transparent);
+  --section-tint-1: color-mix(in srgb, var(--night-indigo) 55%, transparent);
+  --section-tint-2: color-mix(in srgb, var(--night-petrol) 60%, transparent);
+  --section-tint-3: color-mix(in srgb, var(--night-plum) 50%, transparent);
+
   /* Grille de terminal (docs/02 §8) : un quadrillage à peine visible, en fond des en-têtes */
   --grid-line: color-mix(in oklab, var(--border) 55%, transparent);
 
@@ -147,6 +164,20 @@
   --pane-edge: color-mix(in srgb, #ffffff 92%, transparent);
   --pane-shine: color-mix(in srgb, #ffffff 80%, transparent);
   --pane-shadow: color-mix(in srgb, #2a2070 22%, transparent);
+
+  --night-0: #05040c;
+  --night-1: #0b0a1e;
+  --night-indigo: #17134a;
+  --night-petrol: #0a2436;
+  --night-plum: #260f3e;
+  /* Assombri : ce champagne colore aussi du petit texte sur fond clair (4,5:1 au moins) */
+  --gold: #806014;
+  --gold-strong: #6e5210;
+  --dawn: #b7aef0;
+  --hairline: color-mix(in srgb, var(--text) 12%, transparent);
+  --section-tint-1: color-mix(in srgb, #dcd8ff 55%, transparent);
+  --section-tint-2: color-mix(in srgb, #cfeaf6 55%, transparent);
+  --section-tint-3: color-mix(in srgb, #f4dcf0 45%, transparent);
 
   --grid-line: color-mix(in oklab, var(--border) 70%, transparent);
 

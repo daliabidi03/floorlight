@@ -1,39 +1,46 @@
 import { Link } from "react-router";
 
-import type { OverviewItemResponse } from "@/shared/lib/api/generated/market-engine";
+import type {
+  OverviewItemResponse,
+  PublicPlaceResponse,
+} from "@/shared/lib/api/generated/market-engine";
 import { trendOf } from "@/shared/lib/trend";
 import { ChangeValue } from "@/shared/ui/ChangeValue";
 import { Sparkline } from "@/shared/ui/charts/Sparkline";
 import { Monogram } from "@/shared/ui/Monogram";
+import { SourceHint } from "@/shared/ui/SourceHint";
 
 import { formatOverviewValue, unitOf } from "../utils/overview";
+import { itemProvenance } from "../utils/provenance";
 import { OverviewBadge } from "./OverviewBadge";
 
 /**
  * Une ligne d'un classement de la page d'accueil (passe de design 3) : son rang, la pastille, le
- * nom et le symbole, la courbe de la période, le dernier cours et la variation. Toute la ligne
- * mène à la fiche de l'instrument.
+ * nom et le symbole, la courbe de la période, le dernier cours et la variation. Le nom mène à la
+ * fiche de l'instrument ; le chiffre montre sa source (ADR-033 D4).
  */
 export function MoverRow({
   item,
   rank,
+  places,
   hasOwnBadge = true,
 }: {
   item: OverviewItemResponse;
   rank: number;
+  places: PublicPlaceResponse[];
   /** Faux quand toute la liste partage la même nature, dite une seule fois sous les classements. */
   hasOwnBadge?: boolean;
 }) {
   return (
-    <li>
+    <li className="grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-center gap-3 px-2 py-2.5">
+      <span className="font-numeric text-sm text-text-muted">{rank}</span>
       <Link
         to={`/markets/${encodeURIComponent(item.symbol)}`}
-        className="grid grid-cols-[1.5rem_auto_minmax(0,1fr)_auto] items-center gap-3 rounded-field px-2 py-2.5 transition-colors duration-[var(--duration-fast)] hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-accent motion-reduce:transition-none sm:grid-cols-[1.5rem_auto_minmax(0,1fr)_auto_auto] md:grid-cols-[1.5rem_auto_minmax(0,1fr)_auto] lg:grid-cols-[1.5rem_auto_minmax(0,1fr)_auto_auto]"
+        className="flex min-w-0 items-center gap-3 rounded-field hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <span className="font-numeric text-sm text-text-muted">{rank}</span>
         <Monogram symbol={item.symbol} size="sm" />
-        <span className="min-w-0">
-          <span className="block truncate text-sm font-medium text-text">{item.name}</span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-medium">{item.name}</span>
           <span className="flex items-center gap-2 whitespace-nowrap">
             <span className="font-numeric text-sm text-text-muted">{item.symbol}</span>
             {hasOwnBadge && item.provider !== "YAHOO_FINANCE" && item.provider !== "BCT" && (
@@ -51,14 +58,18 @@ export function MoverRow({
             height={24}
           />
         </span>
-        <span className="flex flex-col items-end gap-0.5">
-          <span className="font-numeric text-sm tabular-nums">
-            {formatOverviewValue(item)}
-            <span className="ml-1 text-xs text-text-muted">{unitOf(item)}</span>
-          </span>
-          <ChangeValue ratio={item.changeRatio} className="text-xs" />
-        </span>
       </Link>
+      <SourceHint
+        provenance={itemProvenance(item, places)}
+        label={`${item.name} : ${formatOverviewValue(item)} ${unitOf(item)}`}
+        className="flex flex-col items-end gap-0.5"
+      >
+        <span className="font-numeric text-sm tabular-nums">
+          {formatOverviewValue(item)}
+          <span className="ml-1 text-xs text-text-muted">{unitOf(item)}</span>
+        </span>
+        <ChangeValue ratio={item.changeRatio} className="text-xs" />
+      </SourceHint>
     </li>
   );
 }

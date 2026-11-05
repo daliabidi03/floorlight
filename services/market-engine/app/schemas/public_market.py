@@ -1,7 +1,7 @@
 """Schémas des routes publiques de la page d'accueil : chiffres du catalogue et recherche
 (ADR-022 D1, D5). Faits publics seulement : aucun cours."""
 
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import Field
 
@@ -9,11 +9,31 @@ from app.domain.instrument import AssetClass
 from app.domain.instrument_search import MatchedField, SearchHit
 from app.schemas.candles import DataSourceResponse
 from app.schemas.catalogue import CamelModel
+from app.services.public_provenance import OfficialOrigin
+
+
+class OfficialOriginResponse(CamelModel):
+    name: str = Field(description="Nom de la source officielle", examples=["Bourse de Tunis"])
+    url: str = Field(description="Son site : jamais une page de Floorlight")
+    data_date: date | None = Field(description="Date de la donnée")
+    retrieved_at: datetime | None = Field(description="Dernier relevé de la source, en UTC")
+
+
+def to_official_origin(origin: OfficialOrigin) -> OfficialOriginResponse:
+    return OfficialOriginResponse(
+        name=origin.name,
+        url=origin.url,
+        data_date=origin.data_date,
+        retrieved_at=origin.retrieved_at,
+    )
 
 
 class AssetClassCount(CamelModel):
     asset_class: AssetClass
     instruments: int
+    origins: list[OfficialOriginResponse] = Field(
+        description="Sites officiels derrière ce compte : places, courbes, banques centrales"
+    )
 
 
 class PublicFiguresResponse(CamelModel):
@@ -22,6 +42,7 @@ class PublicFiguresResponse(CamelModel):
     by_asset_class: list[AssetClassCount]
     places: int = Field(description="Places de cotation")
     official_sources: int = Field(description="Institutions publiques dont les données sont citées")
+    catalogue_built_at: datetime = Field(description="Date de construction du catalogue, en UTC")
 
 
 class SearchHitResponse(CamelModel):

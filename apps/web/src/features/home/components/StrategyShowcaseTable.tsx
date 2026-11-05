@@ -2,9 +2,11 @@ import { Link } from "react-router";
 
 import { formatNumber, formatPercent } from "@/shared/i18n/format";
 import type { ShowcaseStrategyResponse } from "@/shared/lib/api/generated/market-engine";
+import type { Provenance } from "@/shared/lib/provenance";
 import { trendOf } from "@/shared/lib/trend";
 import { ChangeValue } from "@/shared/ui/ChangeValue";
 import { Sparkline } from "@/shared/ui/charts/Sparkline";
+import { SourceHint } from "@/shared/ui/SourceHint";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
 /** Les courbes sont en base 100 (F-STR-04) : la ligne pointillée marque le capital de départ. */
@@ -13,6 +15,7 @@ const NUMBER_CELL = "py-3 pl-6 text-right font-numeric whitespace-nowrap";
 
 interface StrategyShowcaseTableProps {
   strategies: ShowcaseStrategyResponse[];
+  provenance: Provenance;
 }
 
 /**
@@ -20,7 +23,7 @@ interface StrategyShowcaseTableProps {
  * colonnes alignées d'une ligne à l'autre et nommées une seule fois. Sur mobile, le nom et le
  * rendement suffisent ; les autres mesures apparaissent quand la largeur le permet.
  */
-export function StrategyShowcaseTable({ strategies }: StrategyShowcaseTableProps) {
+export function StrategyShowcaseTable({ strategies, provenance }: StrategyShowcaseTableProps) {
   return (
     <div className="relative overflow-x-auto">
       <table className="w-full text-sm">
@@ -69,7 +72,9 @@ export function StrategyShowcaseTable({ strategies }: StrategyShowcaseTableProps
                 />
               </td>
               <td className={NUMBER_CELL}>
-                <ChangeValue ratio={strategy.totalReturn} className="justify-end" />
+                <SourceHint provenance={provenance} label={`Rendement : ${strategy.name}`}>
+                  <ChangeValue ratio={strategy.totalReturn} className="justify-end" />
+                </SourceHint>
               </td>
               <td className={`hidden sm:table-cell ${NUMBER_CELL}`}>
                 {strategy.sharpeRatio === null ? "—" : formatNumber(strategy.sharpeRatio, 2)}

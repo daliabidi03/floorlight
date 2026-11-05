@@ -1,12 +1,11 @@
 import { useState } from "react";
 
-import { MacroIndicatorsCard } from "@/features/markets/components/MacroIndicatorsCard";
 import { PillTabs } from "@/shared/ui/PillTabs";
-import { SectionTitle } from "@/shared/ui/SectionTitle";
 
+import { HomeSectionTitle } from "./HomeSectionTitle";
 import { MoversPanel } from "./MoversPanel";
 
-type MarketTab = "EQUITY" | "FOREX" | "COMMODITY" | "BOND" | "BVMT" | "ECONOMY";
+type MarketTab = "EQUITY" | "FOREX" | "COMMODITY" | "BOND" | "BVMT";
 
 const TABS: { value: MarketTab; label: string; to: string }[] = [
   { value: "EQUITY", label: "Actions", to: "/markets?classe=EQUITY" },
@@ -14,43 +13,35 @@ const TABS: { value: MarketTab; label: string; to: string }[] = [
   { value: "COMMODITY", label: "Matières premières", to: "/markets?classe=COMMODITY" },
   { value: "BOND", label: "Obligations", to: "/markets?classe=BOND" },
   { value: "BVMT", label: "Bourse de Tunis", to: "/markets?place=BVMT" },
-  { value: "ECONOMY", label: "Économie", to: "/markets#economie" },
 ];
 
 /**
- * Les marchés par classe d'actifs (refonte 2), en onglets pilule : actions, devises, matières
- * premières, obligations, la Bourse de Tunis et l'économie (chiffres officiels). Seul l'onglet
- * ouvert interroge l'API.
+ * Ce qui bouge (ADR-033 D1) : les plus fortes hausses et baisses par classe d'actifs, en onglets
+ * pilule, et la Bourse de Tunis. Seul l'onglet ouvert interroge l'API.
  */
 export function MarketsByClassSection() {
   const [tab, setTab] = useState<MarketTab>("EQUITY");
   return (
-    <section aria-labelledby="marches-par-classe" className="flex flex-col gap-5">
-      <SectionTitle
-        id="marches-par-classe"
-        title="Marchés"
-        to="/markets"
-        description="Les plus fortes hausses et baisses de chaque marché, sur la période choisie."
-      />
-      <PillTabs
-        label="Marché affiché"
-        value={tab}
-        onChange={setTab}
-        items={TABS.map(({ value, label, to }) => ({
-          value,
-          label,
-          content:
-            value === "ECONOMY" ? (
-              <MacroIndicatorsCard title="Les chiffres officiels des grandes économies" />
-            ) : (
+    <section aria-labelledby="marches-par-classe" className="home-band-plum">
+      <div className="mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-20 md:px-8 md:py-28">
+        <HomeSectionTitle id="marches-par-classe" title="Ce qui bouge." />
+        <PillTabs
+          label="Marché affiché"
+          value={tab}
+          onChange={setTab}
+          items={TABS.map(({ value, label, to }) => ({
+            value,
+            label,
+            content: (
               <MoversPanel
                 name={label}
                 selection={value === "BVMT" ? { marketCode: "BVMT" } : { assetClass: value }}
                 allTo={to}
               />
             ),
-        }))}
-      />
+          }))}
+        />
+      </div>
     </section>
   );
 }

@@ -1,6 +1,7 @@
 import type {
   OverviewItemResponse,
   OverviewPeriod,
+  PublicPlaceResponse,
 } from "@/shared/lib/api/generated/market-engine";
 import { trendOf } from "@/shared/lib/trend";
 import { ChangeValue } from "@/shared/ui/ChangeValue";
@@ -8,6 +9,7 @@ import { CandleSkeleton } from "@/shared/ui/CandleSkeleton";
 import { LineChart } from "@/shared/ui/charts/LineChart";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Monogram } from "@/shared/ui/Monogram";
+import { SourceHint } from "@/shared/ui/SourceHint";
 
 import { useElementHeight } from "@/shared/lib/use-element-height";
 
@@ -20,6 +22,7 @@ import {
   rateChangeText,
   unitOf,
 } from "../utils/overview";
+import { itemProvenance } from "../utils/provenance";
 import { OverviewBadge } from "./OverviewBadge";
 
 const MIN_CHART_HEIGHT = 280;
@@ -32,9 +35,11 @@ const MIN_CHART_HEIGHT = 280;
 export function SummaryChart({
   item,
   period,
+  places,
 }: {
   item: OverviewItemResponse;
   period: OverviewPeriod;
+  places: PublicPlaceResponse[];
 }) {
   const { series, isLoading, error, retry } = useOverviewSeries(item.symbol, period);
   // La courbe remplit la hauteur que la liste des indices donne à la carte : aucune place vide
@@ -56,9 +61,13 @@ export function SummaryChart({
             </span>
           </h3>
           <p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <span className="font-numeric text-[2rem] leading-none tabular-nums">
+            <SourceHint
+              provenance={itemProvenance(shown, places)}
+              label={`${shown.name} : ${formatOverviewValue(shown)} ${unitOf(shown)}`}
+              className="font-display text-[clamp(2rem,4vw,3.25rem)] leading-none font-extralight tracking-tight tabular-nums"
+            >
               {formatOverviewValue(shown)}
-            </span>
+            </SourceHint>
             {unitOf(shown) !== "" && (
               <span className="font-numeric text-xs text-text-muted">{unitOf(shown)}</span>
             )}

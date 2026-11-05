@@ -2,17 +2,18 @@ import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
-import { sourceGroupAnchor } from "@/features/sources/utils/source-groups";
 import { formatDateTime, formatRelativeTime } from "@/shared/i18n/format";
-import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
+import type { AssetClass, NewsArticleResponse } from "@/shared/lib/api/generated/market-engine";
+import { classNames } from "@/shared/lib/class-names";
 import { useNow } from "@/shared/lib/use-now";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { FilterPills } from "@/shared/ui/FilterPills";
-import { SectionTitle } from "@/shared/ui/SectionTitle";
 import { Skeleton } from "@/shared/ui/Skeleton";
-import { SourceLink } from "@/shared/ui/SourceLink";
+import { SourceHint } from "@/shared/ui/SourceHint";
 
 import { usePublicNews } from "../hooks/usePublicFacts";
+import { articleProvenance } from "../utils/provenance";
+import { HomeSectionTitle } from "./HomeSectionTitle";
 
 /** Les classes d'actifs qui ont des titres d'actualité ; « Toutes » en tête. */
 const FILTERS: { value: AssetClass; label: string }[] = [
@@ -22,24 +23,25 @@ const FILTERS: { value: AssetClass; label: string }[] = [
   { value: "BOND", label: "Obligations" },
 ];
 const ONE_MINUTE_MS = 60_000;
-const ARTICLE_SKELETONS = 6;
+const ARTICLE_SKELETONS = 7;
 
 /**
- * « Actualités » de la page d'accueil (refonte 2) : les derniers titres en grille de trois
- * colonnes, « il y a N minutes · source », puis le titre, qui mène à l'article chez l'éditeur ;
- * filtrables par classe d'actifs. Titres, sources et liens seulement, jamais le texte (CLAUDE.md §10).
+ * Les titres du jour (ADR-033 D1) : le plus récent en grand, les suivants en liste ; chacun mène à
+ * l'article chez son éditeur et montre sa fiche de source. Filtrables par classe d'actifs. Titres,
+ * sources et liens seulement, jamais le texte (CLAUDE.md §10).
  */
 export function NewsSection() {
   const [filter, setFilter] = useState<AssetClass | null>(null);
   const { articles, lastCollectedAt, isLoading, error, retry } = usePublicNews(filter);
   const now = useNow(ONE_MINUTE_MS);
   return (
-    <section aria-labelledby="actualites" className="flex flex-col gap-5">
-      <SectionTitle
+    <section
+      aria-labelledby="actualites"
+      className="mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-20 md:px-8 md:py-28"
+    >
+      <HomeSectionTitle
         id="actualites"
-        title="Actualités"
-        to="/markets#actualites"
-        description="Les derniers titres de la presse financière et des banques centrales."
+        title="Les titres du jour."
         actions={
           // Les mêmes pilules que les autres filtres du site (critique de design, passe 3)
           <FilterPills<AssetClass>
@@ -48,16 +50,14 @@ export function NewsSection() {
             allOption={{ label: "Toutes", count: null }}
             options={FILTERS.map((option) => ({ ...option, count: null }))}
             onChange={setFilter}
+            hasCounts={false}
           />
         }
       />
       {error !== null && articles.length === 0 ? (
         <ErrorState message="Les actualités n'ont pas pu être lues." onRetry={retry} />
       ) : isLoading ? (
-        <ul
-          aria-hidden="true"
-          className="grid grid-cols-1 gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-3"
-        >
+        <ul aria-hidden="true" className="grid grid-cols-1 gap-6 md:grid-cols-3">
           {Array.from({ length: ARTICLE_SKELETONS }, (_, index) => (
             <li key={index}>
               <Skeleton className="h-20 w-full" />
@@ -69,57 +69,89 @@ export function NewsSection() {
           Aucun titre pour cette classe d'actifs dans les derniers flux lus ; essayez « Toutes ».
         </p>
       ) : (
-        // Sur un téléphone, les quatre derniers titres suffisent : la suite est sur « Marchés »
-        <ul className="grid grid-cols-1 gap-x-8 gap-y-6 max-md:[&>li:nth-child(n+5)]:hidden md:grid-cols-2 lg:grid-cols-3">
-          {articles.map((article) => (
-            <li key={article.link} className="flex flex-col gap-1.5">
-              <p className="text-xs text-text-muted">
-                <time dateTime={article.publishedAt} title={formatDateTime(article.publishedAt)}>
-                  {formatRelativeTime(article.publishedAt, now)}
-                </time>{" "}
-                · {article.publisher}
-              </p>
-              <a
-                href={article.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                lang={article.language}
-                className="group inline-flex items-start gap-1 font-medium text-text hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-              >
-                <span className="line-clamp-3">{article.title}</span>
-                <ExternalLink aria-hidden="true" className="mt-1 size-3 shrink-0 opacity-60" />
-                <span className="sr-only"> (nouvel onglet)</span>
-              </a>
-              {article.symbols.length > 0 && (
-                <p className="flex flex-wrap gap-1">
-                  {article.symbols.slice(0, 4).map((symbol) => (
-                    <Link
-                      key={symbol}
-                      to={`/markets/${encodeURIComponent(symbol)}`}
-                      className="inline-flex min-h-6 items-center rounded-field border border-border px-1.5 font-numeric text-[11px] text-text-muted hover:text-text"
-                    >
-                      {symbol}
-                    </Link>
-                  ))}
-                </p>
-              )}
-              {/* L'attribution exigée par le flux, quand elle dit plus que l'éditeur déjà nommé */}
-              {article.attribution !== article.publisher && (
-                <p className="text-[11px] text-text-muted">{article.attribution}</p>
-              )}
-            </li>
+        <ul className="grid grid-cols-1 gap-x-10 gap-y-8 md:grid-cols-3 max-md:[&>li:nth-child(n+5)]:hidden">
+          {articles.map((article, index) => (
+            <NewsItem
+              key={article.link}
+              article={article}
+              collectedAt={lastCollectedAt}
+              now={now}
+              isLead={index === 0}
+            />
           ))}
         </ul>
       )}
       {lastCollectedAt !== null && (
         <p className="text-xs text-text-muted">
-          Flux lus pour la dernière fois le {formatDateTime(lastCollectedAt)}.{" "}
-          <SourceLink
-            href={`/sources#${sourceGroupAnchor("RSS")}`}
-            sourceName="flux d'actualités cités"
-          />
+          Flux lus pour la dernière fois le {formatDateTime(lastCollectedAt)}.
         </p>
       )}
     </section>
+  );
+}
+
+function NewsItem({
+  article,
+  collectedAt,
+  now,
+  isLead,
+}: {
+  article: NewsArticleResponse;
+  collectedAt: string | null;
+  now: Date;
+  isLead: boolean;
+}) {
+  return (
+    <li
+      className={classNames(
+        "flex flex-col gap-1.5",
+        isLead
+          ? "border-b border-[var(--hairline)] pb-8 md:col-span-3"
+          : "border-t border-[var(--hairline)] pt-4 first-of-type:border-0",
+      )}
+    >
+      <p className="text-sm text-text-muted">
+        <SourceHint
+          provenance={articleProvenance(article, collectedAt)}
+          label={`${article.publisher}, ${formatRelativeTime(article.publishedAt, now)}`}
+        >
+          <time dateTime={article.publishedAt}>{formatRelativeTime(article.publishedAt, now)}</time>{" "}
+          · {article.publisher}
+        </SourceHint>
+      </p>
+      <a
+        href={article.link}
+        target="_blank"
+        rel="noopener noreferrer"
+        lang={article.language}
+        className={classNames(
+          "group inline-flex items-start gap-1 text-text hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent",
+          isLead
+            ? "max-w-5xl font-display text-[clamp(1.9rem,4vw,3.75rem)] leading-[1.08] font-extralight tracking-[-0.03em]"
+            : "font-medium",
+        )}
+      >
+        <span className={isLead ? undefined : "line-clamp-3"}>{article.title}</span>
+        <ExternalLink aria-hidden="true" className="mt-1 size-3 shrink-0 opacity-60" />
+        <span className="sr-only"> (nouvel onglet)</span>
+      </a>
+      {article.symbols.length > 0 && (
+        <p className="flex flex-wrap gap-1">
+          {article.symbols.slice(0, 4).map((symbol) => (
+            <Link
+              key={symbol}
+              to={`/markets/${encodeURIComponent(symbol)}`}
+              className="inline-flex min-h-6 items-center rounded-field border border-border px-1.5 font-numeric text-xs text-text-muted hover:text-text"
+            >
+              {symbol}
+            </Link>
+          ))}
+        </p>
+      )}
+      {/* L'attribution exigée par le flux, quand elle dit plus que l'éditeur déjà nommé */}
+      {article.attribution !== article.publisher && (
+        <p className="text-xs text-text-muted">{article.attribution}</p>
+      )}
+    </li>
   );
 }

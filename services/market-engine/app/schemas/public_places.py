@@ -8,10 +8,18 @@ from datetime import datetime
 
 from pydantic import Field
 
+from app.domain.instrument import AssetClass
 from app.domain.trading_session import SessionState
 from app.schemas.candles import DataSourceResponse
 from app.schemas.catalogue import CamelModel
+from app.schemas.public_market import OfficialOriginResponse, to_official_origin
 from app.services.catalogue_service import MarketView
+from app.services.public_provenance import OfficialOrigin
+
+
+class PlaceInstruments(CamelModel):
+    asset_class: AssetClass
+    instruments: int
 
 
 class PublicPlaceResponse(CamelModel):
@@ -35,6 +43,12 @@ class PublicPlaceResponse(CamelModel):
         examples=["SPX"],
     )
     reference_name: str | None = Field(description="Nom de cet instrument", examples=["S&P 500"])
+    instruments: list[PlaceInstruments] = Field(
+        description="Instruments actifs cotés ici, par classe d'actifs : le plancher de lumière"
+    )
+    official_origin: OfficialOriginResponse | None = Field(
+        description="Site officiel de la place ; aucun pour un marché de gré à gré"
+    )
 
 
 class PublicPlacesResponse(CamelModel):
@@ -42,7 +56,12 @@ class PublicPlacesResponse(CamelModel):
     location_source: DataSourceResponse = Field(description="Source des coordonnées des villes")
 
 
-def to_public_place(view: MarketView, instrument_names: dict[str, str]) -> PublicPlaceResponse:
+def to_public_place(
+    view: MarketView,
+    instrument_names: dict[str, str],
+    instruments: list[PlaceInstruments],
+    origin: OfficialOrigin | None,
+) -> PublicPlaceResponse:
     """`instrument_names` : les instruments actifs ; un repère archivé n'est pas donné."""
     location = view.market.location
     reference = view.market.reference_symbol
@@ -59,4 +78,6 @@ def to_public_place(view: MarketView, instrument_names: dict[str, str]) -> Publi
         session_state=view.status.state,
         next_change_at=view.status.next_change_at,
         next_session_state=view.status.next_state,
+        instruments=instruments,
+        official_origin=None if origin is None else to_official_origin(origin),
     )

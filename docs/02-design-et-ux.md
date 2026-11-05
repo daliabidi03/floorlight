@@ -58,6 +58,9 @@ Globe three.js partout où WebGL le permet : accueil, tableau de bord, Découvri
 | `--loss` | `#FF6079` | baisse, perte |
 | `--warning` | `#FF9F43` | alerte, zone orange |
 | `--info` | `#5AA9FF` | information |
+| `--night-0`, `--night-1` | `#05040C`, `#0B0A1E` | nuit du premier écran (ADR-033 D5) |
+| `--night-indigo`, `--night-petrol`, `--night-plum` | `#17134A`, `#0A2436`, `#260F3E` | encres des bandes de l'accueil |
+| `--gold` | `#F3DCAE` | détail précieux : logo, ligne fine ; jamais une couleur de marché |
 
 ### Couleurs — thème clair
 
@@ -383,13 +386,13 @@ Chaque écran construit ou modifié est ouvert dans le navigateur (serveur MCP P
 | **Alignement** | Tout commence sur les colonnes de la grille de 12 ; les titres de section au même bord ; les chiffres alignés à droite dans les tableaux. | Un bloc décalé de quelques pixels ; un texte centré au milieu d'un écran aligné à gauche. |
 | **Espacements** | Échelle de 4 px seulement ; même écart entre sections d'une page (96 px sur grand écran, 64 px sur téléphone), même écart dans une carte (24 px). | Écarts différents entre sections sœurs ; carte serrée à côté d'une carte aérée. |
 | **Typographie** | Trois rôles (§3) ; titres en Sora ; chiffres en IBM Plex Mono à chasse fixe ; lignes de 80 caractères au plus ; aucun texte de donnée sous 14 px ; **aucune étiquette en capitales espacées** (une étiquette s'écrit en minuscules, en texte secondaire de 13 à 14 px). | Capitales espacées au-dessus d'un titre ; paragraphe sur toute la largeur ; trois tailles proches dans une même carte. |
-| **Couleurs** | Un seul accent violet, pour l'action principale et l'élément actif ; le vert et le rouge sont réservés aux gains, aux pertes et aux états de succès ou d'erreur, jamais à un choix (acheter, vendre) ni à l'état d'une place ; gain et perte avec signe et triangle ; contrastes AA dans les deux thèmes. | Deux boutons colorés côte à côte ; une couleur seule pour dire un sens ; un texte gris sur gris. |
+| **Couleurs** | Un seul accent violet, pour l'action principale et l'élément actif ; le champagne `--gold` pour les détails précieux seulement ; le vert et le rouge sont réservés aux gains, aux pertes et aux états de succès ou d'erreur, jamais à un choix (acheter, vendre) ni à l'état d'une place ; gain et perte avec signe et triangle ; contrastes AA dans les deux thèmes. | Deux boutons colorés côte à côte ; une couleur seule pour dire un sens ; un texte gris sur gris. |
 | **Cohérence** | Mêmes composants que les autres écrans (`PageHeader`, `Card`, `DataTable`, `ChangeValue`, `DataBadge`, `InfoBubble`) ; mêmes libellés pour les mêmes actions. | Un bouton maison à côté du composant partagé ; « Valider » ici, « Enregistrer » là pour la même action. |
 | **États** | Chargement (squelette à la taille du contenu), vide (explication et action), erreur (message humain, « Réessayer »), donnée ancienne (badge et heure). | Écran blanc, texte « undefined », squelette plus haut que le contenu qui arrive. |
 | **Animations** | Une seule mise en scène par page ; chaque animation aide à comprendre un changement ; trace `chrome-devtools` : aucune image perdue, aucune tâche longue de plus de 50 ms, aucun décalage (§8 bis). | Fondus d'apparition sur chaque section ; animation qui retarde un clic. |
 | **Lisibilité des chiffres** | Chasse fixe, séparateurs `fr-FR`, devise ou unité toujours écrite, signe et triangle pour une variation, même nombre de décimales dans une colonne. | Des chiffres qui tremblent quand ils changent ; « 0,0 % » pour un portefeuille. |
 | **Défilement et densité** | L'essentiel tient dans le premier écran ; chaque section justifie sa place ; les filtres sont compacts (§7). | Une page qui oblige à défiler pour trouver l'action principale ; une rangée de cartes presque vides. |
-| **Transparence** | Chaque chiffre, fait ou affirmation porte son origine : un lien discret « source » vers le site d'origine (nouvel onglet, nom de la source dans le libellé accessible), ou vers la méthode sur la page « Sources et méthodologie » quand le chiffre est calculé par Floorlight. Données simulées et synthétiques badgées. | Un chiffre sans origine ; une adresse complète affichée en clair. |
+| **Transparence** | Chaque chiffre, fait ou affirmation porte son origine : un lien discret « source » vers le site d'origine (nouvel onglet, nom de la source dans le libellé accessible). Sur l'accueil, une fiche au survol, au focus et au toucher donne la source, ses dates et, pour un chiffre calculé, la méthode en une phrase (ADR-033 D4). Ailleurs, le lien peut mener à la méthode sur la page « Sources et méthodologie ». Données simulées et synthétiques badgées. | Un chiffre sans origine ; une adresse complète affichée en clair. |
 | **Accessibilité** | Clavier complet, focus visible, cibles de 40 px, bulle « C'est quoi ? » sur chaque terme technique, `prefers-reduced-motion` respecté, console sans erreur ni avertissement. | Un bouton icône sans nom ; un terme financier sans explication. |
 
 ## 12. Passe de design 3 (03/11/2026)
@@ -462,3 +465,13 @@ Client de démonstration avec quatre positions (une par classe d'actifs), 1 440 
 - sur téléphone, le détail de la ville choisie s'étirait sur 1 500 px : borné et défilant, comme sur grand écran.
 
 Non retenues, avec la raison : navigation en bas de l'écran sous 768 px et positions en cartes empilées (refonte du cadre de l'application, à décider avec toi) ; espace insécable avant « ? » dans les titres (change le nom accessible de chaque titre et des dizaines de tests : à faire en une passe dédiée) ; textes des licences qui citent des identifiants internes (« ADR-010 », « task data:download ») : à reformuler dans une migration de market-engine, noté au journal ; cartes d'une rangée de même hauteur, même quand l'une est vide (décision de la tranche 2c).
+
+## 13. Accueil premium (05/11/2026, ADR-033)
+
+**L'idée :** sur la page d'accueil, le *trading floor* devient un plancher de lumière. Chaque point est un instrument réel, allumé quand sa place est ouverte.
+
+- **Premier écran :** port de Hong Kong de nuit, titre à gauche sur le ciel, plancher sur l'eau. De nuit dans les deux thèmes ; une aube colorée le relie au thème choisi.
+- **Sections :** une composition différente chacune, titre court, une phrase utile au plus, pas d'étiquette au-dessus du titre.
+- **Sources :** `SourceHint` et `SourceCard` (`shared/ui`). Le texte « source » n'apparaît que dans la fiche ; un chiffre sans fiche est un défaut.
+- **Logo :** `BrandMark` (le F en dalles) et `Logotype`.
+- **Bandes :** `.home-band-indigo`, `.home-band-petrol`, `.home-band-plum` ; le ticket d'exécution, `.order-ticket`.

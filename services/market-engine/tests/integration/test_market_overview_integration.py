@@ -326,6 +326,9 @@ class TestPublicFacts:
         assert body["instruments"] == active
         assert body["tradable"] == active - indices
         assert sum(item["instruments"] for item in body["byAssetClass"]) == active
+        assert body["catalogueBuiltAt"].startswith("2026-10-30")
+        for count in body["byAssetClass"]:
+            assert all(origin["url"].startswith("https://") for origin in count["origins"])
         assert body["officialSources"] == official
         assert body["places"] > 0
 

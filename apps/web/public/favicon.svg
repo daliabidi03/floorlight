@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <title>Floorlight</title>
-  <rect width="32" height="32" rx="7" fill="#0A0E14"/>
-  <path d="M6 23h20" stroke="#243042" stroke-width="2" stroke-linecap="round"/>
-  <path d="M7 19l5-6 4 3 5-7 4 4" fill="none" stroke="#F2B544" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><title>Floorlight</title><rect width="64" height="64" rx="14" fill="#0B0A1E"/><g transform="translate(9 9) scale(.72)"><path fill="#F1F0FA" d="M4.00 62.00L24.00 62.00L29.84 30.86L43.35 30.86L43.16 21.81L31.53 21.81L32.82 14.98L53.22 14.98L52.00 9.64L24.73 9.64Z"/><path fill="#F3DCAE" d="M43.52 14.53L52.62 14.53L51.62 10.00L43.37 10.00Z"/></g></svg>

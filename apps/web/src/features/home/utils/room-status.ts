@@ -1,3 +1,4 @@
+import { formatClock } from "@/shared/i18n/format";
 import type { PublicPlaceResponse, SessionState } from "@/shared/lib/api/generated/market-engine";
 
 export interface RoomStatus {
@@ -37,3 +38,33 @@ export const NEXT_CHANGE_VERBS: Record<SessionState, string> = {
   CLOSED: "ferme",
   PRE_OPEN: "entre en pré-ouverture",
 };
+
+const STATE_WORDS: Record<SessionState, string> = {
+  OPEN: "Ouverte",
+  CLOSED: "Fermée",
+  PRE_OPEN: "En pré-ouverture",
+};
+
+/** L'état d'une place en mots : « Ouverte · ferme à 16:30 ». */
+export function placeStateText(place: PublicPlaceResponse, timezone: string): string {
+  const verb = NEXT_CHANGE_VERBS[place.nextSessionState];
+  return `${STATE_WORDS[place.sessionState]} · ${verb} à ${formatClock(place.nextChangeAt, timezone)}`;
+}
+
+/**
+ * Les prochains changements de séance, les plus proches d'abord : une seule place par instant
+ * (l'Europe ferme d'un bloc à 17:30) et par ville, pour montrer le tour du monde.
+ */
+export function nextChangesOf(places: PublicPlaceResponse[], count: number): PublicPlaceResponse[] {
+  const seen = new Set<string>();
+  return [...places]
+    .sort((left, right) => left.nextChangeAt.localeCompare(right.nextChangeAt))
+    .filter((place) => {
+      const name = place.city ?? place.name;
+      const isNew = !seen.has(name) && !seen.has(place.nextChangeAt);
+      seen.add(name);
+      seen.add(place.nextChangeAt);
+      return isNew;
+    })
+    .slice(0, count);
+}

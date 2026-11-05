@@ -17,6 +17,8 @@ function place(overrides: Partial<PublicPlaceResponse>): PublicPlaceResponse {
     nextSessionState: "OPEN",
     referenceSymbol: "SPX",
     referenceName: "S&P 500",
+    instruments: [],
+    officialOrigin: null,
     ...overrides,
   };
 }

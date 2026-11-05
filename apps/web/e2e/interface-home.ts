@@ -42,6 +42,7 @@ export const INTERFACE_DEMO_EXECUTION = {
   bid: "99.975",
   ask: "100.025",
   executedPrice: "100.03",
+  marketValue: "10000.00000000",
   notional: "10003.00000000",
   spreadCost: "2.50000000",
   impactCost: "0.50000000",
@@ -229,9 +230,23 @@ export async function mockHome(page: Page): Promise<void> {
       json: {
         instruments: 1082,
         tradable: 1056,
-        byAssetClass: [],
+        byAssetClass: [
+          {
+            assetClass: "EQUITY",
+            instruments: 956,
+            origins: [
+              {
+                name: "New York Stock Exchange",
+                url: "https://www.nyse.com/",
+                dataDate: "2026-10-30",
+                retrievedAt: "2026-11-05T09:30:00Z",
+              },
+            ],
+          },
+        ],
         places: 30,
         officialSources: 20,
+        catalogueBuiltAt: "2026-10-30T14:33:13Z",
       },
     }),
   );

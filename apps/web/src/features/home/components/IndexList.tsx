@@ -1,14 +1,19 @@
 import { ChevronRight } from "lucide-react";
 import { Link } from "react-router";
 
-import type { OverviewItemResponse } from "@/shared/lib/api/generated/market-engine";
+import type {
+  OverviewItemResponse,
+  PublicPlaceResponse,
+} from "@/shared/lib/api/generated/market-engine";
 import { classNames } from "@/shared/lib/class-names";
 import { ChangeValue } from "@/shared/ui/ChangeValue";
 import { Monogram } from "@/shared/ui/Monogram";
+import { SourceHint } from "@/shared/ui/SourceHint";
 
 import { ReservedSummary } from "./ReservedSummary";
 
 import { formatOverviewValue, rateChangeText, unitOf } from "../utils/overview";
+import { itemProvenance } from "../utils/provenance";
 
 /**
  * La liste à droite du grand graphique : choisir une ligne la montre en grand. Les indices majeurs
@@ -19,12 +24,14 @@ export function IndexList({
   title,
   items,
   reservedCount,
+  places,
   selected,
   onSelect,
 }: {
   title: string;
   items: OverviewItemResponse[];
   reservedCount: number;
+  places: PublicPlaceResponse[];
   selected: string | null;
   onSelect: (symbol: string) => void;
 }) {
@@ -41,7 +48,7 @@ export function IndexList({
           const isChoosable = item.lastValue !== null;
           const isSelected = item.symbol === selected;
           return (
-            <li key={item.symbol}>
+            <li key={item.symbol} className="flex items-center gap-2">
               <button
                 type="button"
                 disabled={!isChoosable}
@@ -50,7 +57,7 @@ export function IndexList({
                   onSelect(item.symbol);
                 }}
                 className={classNames(
-                  "flex w-full items-center gap-3 rounded-field px-2 py-1.5 text-left leading-tight transition-colors duration-[var(--duration-fast)] motion-reduce:transition-none",
+                  "flex min-w-0 flex-1 items-center gap-3 rounded-field px-2 py-1.5 text-left leading-tight transition-colors duration-[var(--duration-fast)] motion-reduce:transition-none",
                   isChoosable && "hover:bg-surface-2",
                   isSelected && "bg-surface-2",
                   "focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-default",
@@ -61,7 +68,13 @@ export function IndexList({
                   <span className="line-clamp-2 block text-sm font-medium">{item.name}</span>
                   <span className="font-numeric text-sm text-text-muted">{item.symbol}</span>
                 </span>
-                <span className="flex flex-col items-end gap-0.5">
+              </button>
+              {isChoosable && (
+                <SourceHint
+                  provenance={itemProvenance(item, places)}
+                  label={`${item.name} : ${formatOverviewValue(item)} ${unitOf(item)}`}
+                  className="flex shrink-0 flex-col items-end gap-0.5"
+                >
                   <span className="font-numeric text-sm tabular-nums">
                     {formatOverviewValue(item)}
                     <span className="ml-1 text-xs text-text-muted">{unitOf(item)}</span>
@@ -72,8 +85,8 @@ export function IndexList({
                     direction={item.change ?? 0}
                     className="text-xs"
                   />
-                </span>
-              </button>
+                </SourceHint>
+              )}
             </li>
           );
         })}

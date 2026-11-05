@@ -17,14 +17,21 @@ describe("navigation de l'application", () => {
     vi.unstubAllGlobals();
   });
 
-  it("présente Floorlight sur la page d'accueil, avec l'avertissement NFR-10", async () => {
+  it("présente Floorlight sur la page d'accueil, l'avertissement NFR-10 dans le pied de page", async () => {
     await renderAppAt("/");
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Voyez clair dans les marchés." }),
     ).toBeInTheDocument();
-    // Avant la connexion, le mode du moteur n'est pas connu : rien n'est promis
-    expect(screen.getByRole("note")).toHaveTextContent(
+    // Décision du 05/11/2026 (ADR-033 D8) : plus de bandeau au-dessus de l'accueil
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+    expect(screen.getByRole("contentinfo")).toHaveTextContent("aucun conseil en investissement");
+  });
+
+  it("garde le bandeau d'avertissement sur les autres pages publiques", async () => {
+    await renderAppAt("/about");
+
+    expect(await screen.findByRole("note")).toHaveTextContent(
       "Prix réels de sources publiques ou simulés, toujours signalés · argent virtuel · aucun conseil en investissement",
     );
   });

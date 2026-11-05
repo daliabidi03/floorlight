@@ -36,6 +36,87 @@ async function internalLinks(page: Page): Promise<string[]> {
   return [...new Set(hrefs)].sort();
 }
 
+interface SourceAddress {
+  href: string;
+  target: string | null;
+  rel: string | null;
+  text: string;
+}
+
+/** Le survol de chaque chiffre de l'accueil, puis la vérification de chaque adresse en ligne. */
+const HINTS_TIMEOUT_MS = 300_000;
+const MIN_SOURCE_HINTS = 20;
+const LINK_TIMEOUT_MS = 15_000;
+const WHOLE_PAGE_PX = 11_000;
+const WHEEL_STEP_PX = 600;
+const WHEEL_PAUSE_MS = 80;
+/** Une page disparue ; un site qui refuse les robots est vivant (ADR-014 D7). */
+const DEAD_STATUSES = [404, 410];
+
+/** Les sites officiels du registre : sources citées, places et banques centrales. */
+async function officialHosts(page: Page): Promise<Set<string>> {
+  const read = async <Body>(path: string) => (await (await page.request.get(path)).json()) as Body;
+  const sources = await read<{ url: string | null }[]>("/api/v1/market/public/sources");
+  const { places } = await read<{ places: { officialOrigin: { url: string } | null }[] }>(
+    "/api/v1/market/public/places",
+  );
+  const { byAssetClass } = await read<{ byAssetClass: { origins: { url: string }[] }[] }>(
+    "/api/v1/market/public/figures",
+  );
+  const urls = [
+    ...sources.map((source) => source.url),
+    ...places.map((place) => place.officialOrigin?.url ?? null),
+    ...byAssetClass.flatMap((share) => share.origins.map((origin) => origin.url)),
+  ];
+  return new Set(urls.flatMap((url) => (url === null ? [] : [new URL(url).host])));
+}
+
+/** Un article mène chez son éditeur : hors du registre, seule la presse citée par son flux. */
+function isPressArticle(href: string, official: Set<string>): boolean {
+  const { host, pathname } = new URL(href);
+  return official.has(host) || pathname.length > 1;
+}
+
+async function scrollToTheEnd(page: Page): Promise<void> {
+  for (let position = 0; position < WHOLE_PAGE_PX; position += WHEEL_STEP_PX) {
+    await page.mouse.wheel(0, WHEEL_STEP_PX);
+    await page.waitForTimeout(WHEEL_PAUSE_MS);
+  }
+}
+
+/** Ouvre la fiche d'un chiffre au survol et lit ses liens. */
+async function addressesOfHint(page: Page, index: number): Promise<SourceAddress[]> {
+  const hint = page.locator("[data-source-hint]").nth(index);
+  await hint.scrollIntoViewIfNeeded();
+  await hint.hover();
+  const card = page.getByRole("dialog");
+  await expect(card).toBeVisible();
+  const links = await card.getByRole("link").evaluateAll((items) =>
+    items.map((link) => ({
+      href: link.getAttribute("href") ?? "",
+      target: link.getAttribute("target"),
+      rel: link.getAttribute("rel"),
+      text: link.textContent.trim(),
+    })),
+  );
+  await page.mouse.move(0, 0);
+  await expect(card).toHaveCount(0);
+  return links;
+}
+
+/** Une adresse vivante : ni 404, ni 410, ni domaine disparu. Un délai dépassé ne prouve rien. */
+async function expectNotDead(page: Page, href: string): Promise<void> {
+  try {
+    const response = await page.request.get(href, {
+      timeout: LINK_TIMEOUT_MS,
+      failOnStatusCode: false,
+    });
+    expect(DEAD_STATUSES, href).not.toContain(response.status());
+  } catch (error) {
+    expect(String(error), href).not.toMatch(/ENOTFOUND|EAI_AGAIN.*NXDOMAIN/);
+  }
+}
+
 /**
  * B2 (pages publiques finales) : chaque lien des pages publiques mène à une vraie page. Sans
  * session, un écran réservé renvoie à la connexion, qui garde l'adresse demandée ; avec une session,
@@ -100,73 +181,45 @@ test.describe("liens des pages publiques", () => {
     expect(consoleProblems).toEqual([]);
   });
 
-  test("chaque lien « source » de l'accueil mène à une méthode publiée ou à une adresse officielle", async ({
+  test("chaque chiffre de l'accueil a une fiche : lien externe, officiel et valide", async ({
     page,
   }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(HINTS_TIMEOUT_MS);
     const consoleProblems = collectConsoleProblems(page);
-    // Le registre des sources, lu dans l'API publique : les seules adresses externes admises
-    const sources = (await (await page.request.get("/api/v1/market/public/sources")).json()) as {
-      url: string | null;
-    }[];
-    const inflation = (await (
-      await page.request.get("/api/v1/market/public/world-inflation")
-    ).json()) as { source: { url: string | null } | null };
-    const officialUrls = new Set(
-      [...sources.map((source) => source.url), inflation.source?.url].filter(
-        (url): url is string => typeof url === "string",
-      ),
-    );
+    const official = await officialHosts(page);
 
     await page.goto("/");
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    // Toutes les sections se chargent à leur approche : on parcourt la page jusqu'en bas
-    for (let position = 0; position < 8_000; position += 600) {
-      await page.mouse.wheel(0, 600);
-      await page.waitForTimeout(60);
-    }
+    await scrollToTheEnd(page);
     await expect(
-      page.getByRole("region", { name: "Économie" }).getByText("À retenir"),
+      page.getByRole("region", { name: "Les titres du jour." }).getByRole("listitem").first(),
     ).toBeVisible();
-    const sourceLinks = page.getByRole("link", { name: /^Source : / });
-    const hrefs = await sourceLinks.evaluateAll((links) =>
-      links.map((link) => ({
-        href: link.getAttribute("href") ?? "",
-        target: link.getAttribute("target"),
-        rel: link.getAttribute("rel"),
-      })),
-    );
 
-    const anchors = new Set<string>();
-    for (const link of hrefs) {
-      if (link.href.startsWith("/")) {
-        const target = new URL(link.href, page.url());
-        expect(target.pathname, link.href).toBe("/sources");
-        anchors.add(target.hash.slice(1));
-      } else {
-        expect(link.href, "adresse officielle en HTTPS").toMatch(/^https:\/\//);
-        expect(officialUrls.has(link.href), `${link.href} absente du registre des sources`).toBe(
-          true,
-        );
-        expect(link.target).toBe("_blank");
-        expect(link.rel).toBe("noopener noreferrer");
+    const hints = page.locator("[data-source-hint]");
+    const hintCount = await hints.count();
+    expect(hintCount, "les chiffres de la page").toBeGreaterThan(MIN_SOURCE_HINTS);
+    const links: SourceAddress[] = [];
+    for (let index = 0; index < hintCount; index += 1) {
+      links.push(...(await addressesOfHint(page, index)));
+    }
+
+    expect(links.length).toBeGreaterThan(0);
+    for (const link of links) {
+      expect(link.href, "adresse en HTTPS").toMatch(/^https:\/\//);
+      expect(new URL(link.href).host, "jamais une page de Floorlight").not.toMatch(
+        /localhost|floorlight/,
+      );
+      expect(link.target).toBe("_blank");
+      expect(link.rel).toBe("noopener noreferrer");
+      expect(link.text, "le mot « source », jamais l'adresse").toBe("source");
+    }
+    const registered = links.filter((link) => !isPressArticle(link.href, official));
+    expect(registered, "chaque adresse hors presse vient du registre officiel").toEqual([]);
+
+    for (const href of new Set(links.map((link) => link.href))) {
+      if (official.has(new URL(href).host)) {
+        await expectNotDead(page, href);
       }
-    }
-    // Les chiffres toujours présents ont leur lien ; ceux qui attendent leurs données (vitrine des
-    // stratégies calculée quelques minutes après le démarrage) sont vérifiés s'ils sont affichés
-    for (const always of [
-      "methode-catalogue",
-      "methode-places-ouvertes",
-      "methode-variations",
-      "methode-classements",
-    ]) {
-      expect(anchors.has(always), always).toBe(true);
-    }
-    // Chaque ancre visée existe sur la page des sources
-    await page.goto("/sources");
-    await expect(page.getByRole("heading", { level: 3 }).first()).toBeVisible();
-    for (const anchor of anchors) {
-      await expect(page.locator(`[id="${anchor}"]`), anchor).toHaveCount(1);
     }
     expect(consoleProblems).toEqual([]);
   });

@@ -377,6 +377,119 @@
       radial-gradient(56% 50% at 66% 100%, var(--page-glow-3), transparent 72%);
   }
 
+  /* La page d'accueil (ADR-033 D5) : la nuit du port, puis des bandes de couleur profonde */
+  .hero-veil {
+    background:
+      linear-gradient(
+        to right,
+        color-mix(in srgb, var(--night-1) 76%, transparent) 0%,
+        color-mix(in srgb, var(--night-1) 34%, transparent) 42%,
+        transparent 68%
+      ),
+      linear-gradient(
+        to bottom,
+        color-mix(in srgb, var(--night-1) 70%, transparent) 0%,
+        color-mix(in srgb, var(--night-1) 22%, transparent) 40%,
+        transparent 60%
+      ),
+      linear-gradient(
+        to top,
+        var(--night-0) 0%,
+        color-mix(in srgb, var(--night-0) 72%, transparent) 26%,
+        transparent 52%
+      ),
+      linear-gradient(
+        110deg,
+        color-mix(in srgb, var(--night-indigo) 52%, transparent),
+        color-mix(in srgb, var(--night-petrol) 24%, transparent) 62%,
+        color-mix(in srgb, var(--night-plum) 34%, transparent)
+      );
+  }
+
+  /* Le plancher se dissout vers le bas : les chiffres du premier écran se lisent sur la nuit */
+  .light-floor {
+    -webkit-mask-image: linear-gradient(to top, transparent 4%, #000 62%);
+    mask-image: linear-gradient(to top, transparent 4%, #000 62%);
+  }
+
+  /* Sur téléphone, le texte occupe toute la largeur : le voile vient du haut, pas de la gauche */
+  @media (max-width: 639px) {
+    .hero-veil {
+      background:
+        linear-gradient(
+          to bottom,
+          color-mix(in srgb, var(--night-1) 86%, transparent) 0%,
+          color-mix(in srgb, var(--night-1) 54%, transparent) 46%,
+          transparent 64%
+        ),
+        linear-gradient(to top, var(--night-0) 0%, transparent 40%);
+    }
+  }
+
+  /* Une nappe d'ombre derrière les chiffres : le plancher reste visible tout autour */
+  .hero-readout {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .hero-readout::before {
+    content: "";
+    position: absolute;
+    inset: -2.5rem -6rem -2rem -3rem;
+    z-index: -1;
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--night-0) 92%, transparent) 55%,
+      transparent
+    );
+  }
+
+  /* L'aube : la nuit du port passe au thème choisi par une couleur, jamais par du gris */
+  .home-dawn {
+    background: linear-gradient(
+      to bottom,
+      var(--night-0),
+      var(--night-indigo) 34%,
+      var(--dawn) 70%,
+      var(--bg)
+    );
+  }
+
+  .home-band-indigo {
+    background: linear-gradient(170deg, var(--section-tint-1), transparent 72%);
+    border-block: 1px solid var(--hairline);
+  }
+
+  .home-band-petrol {
+    background: linear-gradient(190deg, var(--section-tint-2), transparent 78%);
+    border-block: 1px solid var(--hairline);
+  }
+
+  .home-band-plum {
+    background: linear-gradient(160deg, transparent 20%, var(--section-tint-3));
+    border-block: 1px solid var(--hairline);
+  }
+
+  .home-closing {
+    background:
+      radial-gradient(70% 90% at 82% 10%, var(--night-plum), transparent 70%),
+      radial-gradient(60% 80% at 8% 100%, var(--night-petrol), transparent 70%),
+      linear-gradient(170deg, var(--night-indigo), var(--night-0));
+  }
+
+  /* Le ticket d'exécution : un reçu de verre, dentelé en bas comme un vrai ticket */
+  .order-ticket {
+    --tooth: 9px;
+    position: relative;
+    background: linear-gradient(150deg, var(--pane-shine), transparent 40%), var(--pane-fill);
+    box-shadow: inset 0 0 0 1px var(--pane-edge);
+    border-radius: 18px 18px 0 0;
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth)) no-repeat,
+      radial-gradient(circle at 50% 0, #000 calc(var(--tooth) - 0.5px), transparent var(--tooth))
+        bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x;
+  }
+
   .glass-pane {
     position: relative;
     border-radius: 22px;

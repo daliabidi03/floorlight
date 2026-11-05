@@ -1,7 +1,14 @@
+import { ArrowUpRight } from "lucide-react";
+import { useRef } from "react";
 import { Link } from "react-router";
+
+import { HERO_VIDEO_URL } from "@/features/home/components/MediaCredit";
+import { useOfficialSources } from "@/features/home/hooks/useOfficialSources";
+import { useIsNearViewport } from "@/shared/lib/useIsNearViewport";
 
 import { BrandMark } from "./BrandMark";
 import { DISCLAIMER_TAIL } from "./disclaimer";
+import { Logotype } from "./Logotype";
 
 interface FooterColumn {
   title: string;
@@ -50,60 +57,114 @@ const COLUMNS: FooterColumn[] = [
     ],
   },
 ];
+/** Assez pour montrer d'où viennent les données ; la liste complète est sur « Sources ». */
+const SOURCES_SHOWN = 8;
+/** La liste n'est demandée qu'à l'approche du pied de page. */
+const FOOTER_APPROACH_PX = 400;
+
+/** Les institutions publiques citées par le site, lues dans l'API, chacune vers son site. */
+function OfficialSources() {
+  const frame = useRef<HTMLElement>(null);
+  const isNear = useIsNearViewport(frame, FOOTER_APPROACH_PX);
+  const { sources } = useOfficialSources(isNear);
+  return (
+    <section
+      ref={frame}
+      aria-labelledby="footer-sources"
+      className="min-h-32 border-t border-[var(--hairline)] py-8"
+    >
+      <h2 id="footer-sources" className="text-sm font-semibold">
+        Sources officielles
+      </h2>
+      <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-text-muted">
+        {sources.slice(0, SOURCES_SHOWN).map((source) => (
+          <li key={source.code}>
+            {source.url === null ? (
+              source.name
+            ) : (
+              <a
+                href={source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-8 items-center gap-1 hover:text-text"
+              >
+                {source.name}
+                <ArrowUpRight aria-hidden="true" className="size-3" />
+                <span className="sr-only"> (nouvel onglet)</span>
+              </a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 /**
- * Pied de page des pages publiques (ADR-029) : les marchés, comprendre (dont « Sources et
- * méthodologie », qui cite chaque source), le simulateur, le projet ; puis l'avertissement de
- * toujours (NFR-10).
+ * Pied de page des pages publiques (ADR-033 D7) : le logo et sa promesse, la navigation, les sources
+ * officielles, puis le projet, l'avertissement et les crédits des médias, discrets mais toujours là
+ * (NFR-10).
  */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-border bg-surface-1">
-      {/* Tablette : le projet sur toute la largeur, puis les quatre colonnes de liens */}
-      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-x-8 gap-y-10 px-4 py-14 md:grid-cols-4 md:px-6 lg:grid-cols-5">
-        <div className="col-span-2 flex flex-col gap-3 md:col-span-4 lg:col-span-1">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 font-display text-lg font-semibold"
-          >
-            <BrandMark />
-            Floorlight
-          </Link>
-          <p className="text-sm text-text-muted">
-            Simulateur pédagogique de salle de marché. Projet Intégré ESPRIT, option Fintech,
-            2026-2027.
+    <footer className="border-t border-[var(--hairline)] bg-surface-1">
+      <div className="mx-auto max-w-[1500px] px-4 pt-14 pb-8 md:px-8">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-10 md:grid-cols-4 lg:grid-cols-[minmax(0,1.6fr)_repeat(4,minmax(0,1fr))]">
+          <div className="col-span-2 flex flex-col gap-4 md:col-span-4 lg:col-span-1">
+            <Link to="/" className="inline-flex w-fit items-center gap-3">
+              <BrandMark size={38} />
+              <Logotype height={24} />
+            </Link>
+            <p className="max-w-xs text-sm text-text-muted">
+              La lumière sur la salle de marché : apprendre à lire les marchés, sans risquer un
+              centime.
+            </p>
+          </div>
+          {COLUMNS.map((column) => (
+            <nav key={column.title} aria-label={column.title}>
+              {/* La note tient sur la ligne du titre : les premiers liens des colonnes restent alignés */}
+              <h2 className="text-sm font-semibold text-text">
+                {column.title}
+                {column.note !== undefined && (
+                  <span className="ml-2 text-xs font-normal text-text-muted">{column.note}</span>
+                )}
+              </h2>
+              <ul className="mt-3 flex flex-col gap-1 text-sm">
+                {column.links.map((link) => (
+                  <li key={link.to}>
+                    <Link
+                      to={link.to}
+                      className="inline-flex min-h-8 items-center text-text-muted hover:text-text"
+                    >
+                      {link.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ))}
+        </div>
+        <div className="mt-10">
+          <OfficialSources />
+        </div>
+        <div className="flex flex-col gap-2 border-t border-[var(--hairline)] pt-6 text-xs text-text-muted">
+          <p>
+            Simulation éducative : {DISCLAIMER_TAIL}. Les prix sont réels quand une source publique
+            les donne, calculés ou simulés sinon, et toujours signalés.
+          </p>
+          <p>
+            Projet Intégré ESPRIT, option Fintech, 2026-2027. Vidéo du port de Hong Kong :{" "}
+            <a
+              href={HERO_VIDEO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline decoration-dotted underline-offset-4 hover:text-text"
+            >
+              Lam Bill, Pexels
+            </a>
+            . Logotype dessiné d'après Sora (licence OFL).
           </p>
         </div>
-        {COLUMNS.map((column) => (
-          <nav key={column.title} aria-label={column.title}>
-            {/* La note tient sur la ligne du titre : les premiers liens des colonnes restent alignés */}
-            <h2 className="text-sm font-semibold text-text">
-              {column.title}
-              {column.note !== undefined && (
-                <span className="ml-2 text-xs font-normal text-text-muted">{column.note}</span>
-              )}
-            </h2>
-            <ul className="mt-3 flex flex-col gap-1.5 text-sm">
-              {column.links.map((link) => (
-                <li key={link.to}>
-                  <Link
-                    to={link.to}
-                    className="inline-flex min-h-8 items-center text-text-muted hover:text-text"
-                  >
-                    {link.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        ))}
-        <p className="col-span-2 border-t border-border pt-6 text-xs text-text-muted md:col-span-4 lg:col-span-5">
-          Simulation éducative : {DISCLAIMER_TAIL}. Les prix sont réels quand une source publique
-          les donne, calculés ou simulés sinon, et toujours signalés.{" "}
-          <Link to="/sources" className="underline underline-offset-4 hover:text-text">
-            D'où viennent les données
-          </Link>
-        </p>
       </div>
     </footer>
   );

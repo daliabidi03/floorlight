@@ -4,18 +4,17 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { catalogueQueryOf } from "@/features/markets/utils/catalogue-query";
 import { ANONYMOUS_HANDLERS, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
-import { sourceGroupAnchor } from "@/features/sources/utils/source-groups";
-import { METHOD_ANCHORS } from "@/features/sources/utils/methods";
-import {
-  FAKE_PUBLIC_SOURCES,
-  FAKE_WORLD_INFLATION,
-  homeHandlers,
-  overviewHandlers,
-} from "@/test/fake-home";
+import { homeHandlers, overviewHandlers } from "@/test/fake-home";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 // Le portail sous l'ouverture est un fichier JavaScript à part : chargé d'avance pour les tests
 import "./HomeMarkets";
+
+const SUMMARY = "Le marché, maintenant.";
+const MOVERS = "Ce qui bouge.";
+const STRATEGIES = "Cinq ans pour juger une idée.";
+const ECONOMY = "Ce que regardent les banques centrales.";
+const NEWS = "Les titres du jour.";
 
 function visitorPlatform(overrides = {}) {
   return stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers(), ...overviewHandlers(overrides) });
@@ -29,7 +28,7 @@ function normalized(text: string | null): string {
   return (text ?? "").replace(/[\u00a0\u202f]/g, " ");
 }
 
-describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () => {
+describe("page d'accueil, la salle de marché du monde (ADR-033)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
@@ -42,16 +41,12 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
       screen.getByRole("heading", { level: 1, name: "Voyez clair dans les marchés." }),
     ).toBeInTheDocument();
     const hero = screen.getByRole("region", { name: "Voyez clair dans les marchés." });
+    // Les instruments des places ouvertes : New York (345) et le Forex (44) ; Paris est fermée
     await waitFor(() => {
-      expect(normalized(hero.textContent)).toContain("sur 1 082 actions");
+      expect(normalized(hero.textContent)).toMatch(/389\s*instruments cotés en ce moment/);
     });
-    expect(normalized(hero.textContent)).toContain("de 30 places");
-    // Chaque chiffre a son origine : ici, le calcul de Floorlight, expliqué sur la page Sources
-    expect(
-      within(hero).getByRole("link", {
-        name: "Source : calcul de Floorlight, méthode « Instruments, places et sources »",
-      }),
-    ).toHaveAttribute("href", "/sources#methode-catalogue");
+    expect(normalized(hero.textContent)).toContain("sur 1 082");
+    expect(normalized(hero.textContent)).toContain("2 places ouvertes sur 3");
     expect(within(hero).getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
       "href",
       "/register",
@@ -61,35 +56,54 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
       "href",
       "/markets",
     );
-    // Sous la planète, son alternative en mots : les places ouvertes, sans accord à deviner
-    await waitFor(() => {
-      expect(normalized(hero.textContent)).toContain("Places ouvertes : 2 sur 3");
-    });
-    expect(
-      within(hero).getByRole("link", {
-        name: "Source : calcul de Floorlight, méthode « Places ouvertes »",
-      }),
-    ).toHaveAttribute("href", "/sources#methode-places-ouvertes");
+    // L'avertissement a quitté le haut de l'accueil pour le pied de page (NFR-10, ADR-033 D8)
+    expect(screen.queryByRole("note")).not.toBeInTheDocument();
+    const footer = screen.getByRole("contentinfo");
+    expect(within(footer).getByText(/aucun conseil en investissement/)).toBeInTheDocument();
   });
 
-  it("une vitre sans mouvement du jour le dit au lieu de rester vide", async () => {
-    visitorPlatform({
-      "GET /api/v1/market/public/overview/movers": () =>
-        jsonResponse(503, { status: 503, code: "UNAVAILABLE", detail: "Moteur indisponible" }),
-    });
+  it("chaque chiffre du premier écran montre ses sources officielles, jamais une page du site", async () => {
+    visitorPlatform();
     await renderAppAt("/");
 
-    const hero = screen.getByRole("region", { name: "Voyez clair dans les marchés." });
+    const trigger = await screen.findByRole("button", {
+      name: /^389 instruments cotés en ce moment : voir la source$/,
+    });
+    await userEvent.hover(trigger);
+
+    const dialog = await screen.findByRole("dialog");
+    const link = within(dialog).getByRole("link", {
+      name: "Source : New York Stock Exchange (nouvel onglet)",
+    });
+    expect(link).toHaveAttribute("href", "https://www.nyse.com/");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(within(dialog).getAllByText("Donnée du 28/10/2026").length).toBeGreaterThan(0);
+    expect(within(dialog).getAllByText(/^Site relu le/).length).toBeGreaterThan(0);
+  });
+
+  it("un nombre d'instruments dit comment il est calculé et cite ses sources", async () => {
+    visitorPlatform();
+    await renderAppAt("/");
+
+    await userEvent.hover(
+      await screen.findByRole("button", { name: "956 Actions : voir la source" }),
+    );
+
+    const dialog = await screen.findByRole("dialog");
     expect(
-      await within(hero).findByText("Aucun mouvement du jour à montrer pour le moment."),
+      within(dialog).getByText(/Floorlight compte les instruments actifs/),
     ).toBeInTheDocument();
+    expect(within(dialog).getByText("Donnée du 30/10/2026")).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole("link", { name: /^Source : New York Stock Exchange/ }),
+    ).toHaveAttribute("href", "https://www.nyse.com/");
   });
 
   it("résume les marchés : un visiteur lit ce qu'il peut voir, et les cours réservés sont comptés", async () => {
     visitorPlatform();
     await renderAppAt("/");
 
-    const summary = await region("Résumé des marchés");
+    const summary = await region(SUMMARY);
     const watchList = await within(summary).findByRole("region", { name: "À suivre" });
     // Le S&P 500 et l'or, réservés aux inscrits, ne sont ni chiffrés ni montrés vides : comptés
     expect(normalized(watchList.textContent)).not.toContain("S&P 500");
@@ -99,10 +113,13 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
       "/sources#cours-reserves",
     );
     // Le TUNINDEX, simulé, est montré en grand d'office
-    const tunindex = within(watchList).getByRole("button", { name: /TUNINDEX/ });
+    const tunindex = within(watchList).getByRole("button", {
+      name: /^(?!.*voir la source).*TUNINDEX/,
+    });
     expect(tunindex).toHaveAttribute("aria-pressed", "true");
-    expect(normalized(tunindex.textContent)).toContain("9 090,00");
-    expect(within(tunindex).getByText("en hausse de")).toBeInTheDocument();
+    const value = within(watchList).getByRole("button", { name: /^TUNINDEX : .* voir la source$/ });
+    expect(normalized(value.textContent)).toContain("9 090,00");
+    expect(within(value).getByText("en hausse de")).toBeInTheDocument();
     const chart = within(summary).getByRole("region", { name: /TUNINDEX/ });
     expect(normalized(chart.textContent)).toContain("+1,00 %");
     expect(within(chart).getByText("Simulé")).toBeInTheDocument();
@@ -110,26 +127,21 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
     expect(
       within(summary).queryByRole("list", { name: "Devises, matières premières et taux" }),
     ).not.toBeInTheDocument();
-    expect(
-      within(summary).getByText(
-        "Depuis la clôture de la veille, 1 indice sur 1 monte ; le plus fort mouvement : TUNINDEX, qui monte de 1,00 %.",
-      ),
-    ).toBeInTheDocument();
-    expect(
-      within(summary).getByRole("link", {
-        name: "Source : calcul de Floorlight, méthode « Variations »",
-      }),
-    ).toHaveAttribute("href", "/sources#methode-variations");
+    // Un cours simulé le dit dans sa fiche : aucune source officielle ne le publie
+    await userEvent.hover(value);
+    expect(within(await screen.findByRole("dialog")).getByText("Simulé")).toBeInTheDocument();
   });
 
   it("un taux, choisi dans « À suivre », passe dans le grand graphique avec son écart en points", async () => {
     visitorPlatform();
     await renderAppAt("/");
 
-    const summary = await region("Résumé des marchés");
+    const summary = await region(SUMMARY);
     const watchList = await within(summary).findByRole("region", { name: "À suivre" });
     await userEvent.click(
-      within(watchList).getByRole("button", { name: /Taux à 10 ans des États-Unis/ }),
+      within(watchList).getByRole("button", {
+        name: /^(?!.*voir la source).*Taux à 10 ans des États-Unis/,
+      }),
     );
 
     const chart = await within(summary).findByRole("region", {
@@ -138,7 +150,9 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
     expect(normalized(chart.textContent)).toContain("4,52 %");
     expect(normalized(chart.textContent)).toContain("+0,05 pt");
     expect(
-      within(watchList).getByRole("button", { name: /Taux à 10 ans des États-Unis/ }),
+      within(watchList).getByRole("button", {
+        name: /^(?!.*voir la source).*Taux à 10 ans des États-Unis/,
+      }),
     ).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -146,23 +160,20 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
     visitorPlatform();
     await renderAppAt("/");
 
-    const markets = await region("Marchés");
+    const markets = await region(MOVERS);
     const gainers = await within(markets).findByRole("region", {
       name: "Plus fortes hausses : Actions",
     });
-    const row = within(gainers).getByRole("link", { name: /Amen Bank/ });
-    expect(row).toHaveAttribute("href", "/markets/AB");
-    expect(normalized(row.textContent)).toContain("+5,00 %");
+    expect(within(gainers).getByRole("link", { name: /Amen Bank/ })).toHaveAttribute(
+      "href",
+      "/markets/AB",
+    );
+    expect(normalized(gainers.textContent)).toContain("+5,00 %");
     const losers = within(markets).getByRole("region", { name: "Plus fortes baisses : Actions" });
     expect(normalized(losers.textContent)).toContain("-10,00 %");
     expect(normalized(markets.textContent)).toContain(
       "885 autres instruments de ce marché sont réservés aux inscrits et ne sont pas classés ici.",
     );
-    expect(
-      within(markets).getByRole("link", {
-        name: "Source : calcul de Floorlight, méthode « Plus fortes hausses et baisses »",
-      }),
-    ).toHaveAttribute("href", "/sources#methode-classements");
 
     // « Voir tout » ouvre l'écran Marchés déjà filtré : son paramètre est « classe »
     const all = within(markets).getByRole("link", { name: "Voir tout : Actions" });
@@ -179,11 +190,11 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
     );
   });
 
-  it("montre les actualités en grille, avec leur source, et les filtre par classe d'actifs", async () => {
+  it("montre le grand titre du jour et les suivants, avec leur fiche, et les filtre par classe d'actifs", async () => {
     const fetchSpy = visitorPlatform();
     await renderAppAt("/");
 
-    const news = await region("Actualités");
+    const news = await region(NEWS);
     const title = await within(news).findByRole("link", {
       name: /La BCE maintient ses taux directeurs/,
     });
@@ -194,11 +205,20 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
       "/markets/EURUSD",
     );
 
+    await userEvent.hover(
+      within(news).getAllByRole("button", { name: /voir la source$/ })[0] as Element,
+    );
+    const card = await screen.findByRole("dialog");
+    expect(within(card).getByRole("link", { name: /^Source : / })).toHaveAttribute(
+      "href",
+      "https://www.ecb.europa.eu/press/pr/1",
+    );
+
     await userEvent.click(within(news).getByRole("radio", { name: "Devises" }));
     await waitFor(() => {
       expect(
         fetchSpy.mock.calls.some(([input]) =>
-          input.includes("/api/v1/market/public/news?limit=6&assetClass=FOREX"),
+          input.includes("/api/v1/market/public/news?limit=7&assetClass=FOREX"),
         ),
       ).toBe(true);
     });
@@ -212,11 +232,14 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
     });
     await renderAppAt("/");
 
-    const summary = await region("Résumé des marchés");
+    const summary = await region(SUMMARY);
     const indices = await within(summary).findByRole("region", { name: "Indices majeurs" });
-    const spx = await within(indices).findByRole("button", { name: /S&P 500/ });
+    const spx = await within(indices).findByRole("button", {
+      name: /^(?!.*voir la source).*S&P 500/,
+    });
     expect(spx).toBeEnabled();
-    expect(within(spx).getByText("en baisse de")).toBeInTheDocument();
+    const value = within(indices).getByRole("button", { name: /^S&P 500 : .* voir la source$/ });
+    expect(within(value).getByText("en baisse de")).toBeInTheDocument();
     expect(normalized(indices.textContent)).not.toContain("réservés aux inscrits");
     // Connectée, elle a aussi la rangée du dinar, de l'or et des taux
     expect(
@@ -236,12 +259,12 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
     });
     await renderAppAt("/");
 
-    const summary = await region("Résumé des marchés");
+    const summary = await region(SUMMARY);
     expect(
       await within(summary).findByText("Le résumé des marchés n'a pas pu être lu."),
     ).toBeInTheDocument();
     expect(within(summary).getByRole("button", { name: /Réessayer/ })).toBeInTheDocument();
-    expect(await region("Actualités")).toBeInTheDocument();
+    expect(await region(NEWS)).toBeInTheDocument();
   });
 
   it("un marché sans mouvement le dit au lieu de cartes vides", async () => {
@@ -262,7 +285,7 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
     });
     await renderAppAt("/");
 
-    const markets = await region("Marchés");
+    const markets = await region(MOVERS);
     expect(
       await within(markets).findByText("Aucune hausse depuis la clôture de la veille."),
     ).toBeInTheDocument();
@@ -277,7 +300,7 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
     visitorPlatform();
     await renderAppAt("/");
 
-    const strategies = await region("Stratégies");
+    const strategies = await region(STRATEGIES);
     const table = await within(strategies).findByRole("table", {
       name: "Stratégies de la bibliothèque et leur backtest",
     });
@@ -289,17 +312,17 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
     ).toBeInTheDocument();
     expect(normalized(table.textContent)).toContain("+4,20 %");
     expect(normalized(table.textContent)).toContain("-18,3 %");
-    expect(normalized(strategies.textContent)).toContain(
-      "sur Bon du Trésor américain 2035 avec 100 000 USD de départ",
+    expect(normalized(strategies.textContent)).toContain("sur Bon du Trésor américain 2035");
+    expect(normalized(strategies.textContent)).toContain("100 000 USD au départ");
+    expect(within(strategies).getByText(/« Achat-conservation »/)).toBeInTheDocument();
+    expect(normalized(strategies.textContent)).toContain("+4,2 %");
+
+    await userEvent.hover(
+      within(strategies).getByRole("button", { name: /^Achat-conservation : / }),
     );
     expect(
-      within(strategies).getByText(/« Achat-conservation » a le mieux rendu \(\+4,2 %\)/),
+      within(await screen.findByRole("dialog")).getByText(/Chaque stratégie est testée/),
     ).toBeInTheDocument();
-    expect(
-      within(strategies).getByRole("link", {
-        name: "Source : calcul de Floorlight, méthode « Stratégies de la bibliothèque »",
-      }),
-    ).toHaveAttribute("href", "/sources#methode-strategies");
   });
 
   it("dit que la vitrine des stratégies se calcule encore, sans erreur", async () => {
@@ -309,7 +332,7 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
     });
     await renderAppAt("/");
 
-    const strategies = await region("Stratégies");
+    const strategies = await region(STRATEGIES);
     expect(
       await within(strategies).findByText(/se calculent quelques minutes après le démarrage/),
     ).toBeInTheDocument();
@@ -320,7 +343,7 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
     visitorPlatform();
     await renderAppAt("/");
 
-    const calendar = await within(await region("Économie")).findByRole("region", {
+    const calendar = await within(await region(ECONOMY)).findByRole("region", {
       name: "Calendrier économique",
     });
     const events = await within(calendar).findByRole("list", { name: "Prochaines publications" });
@@ -339,7 +362,7 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
     visitorPlatform();
     await renderAppAt("/");
 
-    const economy = await region("Économie");
+    const economy = await region(ECONOMY);
     expect(
       await within(economy).findByRole("img", {
         name: /l'inflation médiane des 3 pays publiés est de 6,1 %/,
@@ -353,11 +376,12 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
     );
     const rows = within(economy).getAllByRole("row");
     expect(rows[1]).toHaveTextContent("Argentine");
-    // La Banque mondiale est citée avec sa licence, et son lien « source » ouvre la donnée officielle
+    // La Banque mondiale est citée avec sa licence, et sa fiche ouvre la donnée officielle
     expect(
       within(economy).getByText(/Banque mondiale, Licence CC BY 4\.0 de la Banque mondiale/),
     ).toBeInTheDocument();
-    const official = within(economy).getByRole("link", {
+    await userEvent.hover(within(economy).getByRole("button", { name: /voir la source$/ }));
+    const official = await within(await screen.findByRole("dialog")).findByRole("link", {
       name: "Source : Banque mondiale, World Development Indicators (nouvel onglet)",
     });
     expect(official).toHaveAttribute("href", "https://data.worldbank.org/indicator/FP.CPI.TOTL.ZG");
@@ -365,53 +389,13 @@ describe("page d'accueil, portail de marché vivant (refonte 2, ADR-022)", () =>
     expect(official).toHaveAttribute("rel", "noopener noreferrer");
   });
 
-  it("l'onglet Économie montre les chiffres officiels, lus sur la route publique", async () => {
-    const fetchSpy = visitorPlatform();
-    await renderAppAt("/");
-
-    const markets = await region("Marchés");
-    await userEvent.click(within(markets).getByRole("tab", { name: "Économie" }));
-    expect(
-      await within(markets).findByRole("region", {
-        name: "Derniers chiffres macroéconomiques par zone",
-      }),
-    ).toBeInTheDocument();
-    expect(
-      fetchSpy.mock.calls.some(([input]) =>
-        input.includes("/api/v1/market/public/macro-indicators"),
-      ),
-    ).toBe(true);
-  });
-
-  it("chaque lien « source » de l'accueil mène à une méthode de la page Sources ou à une adresse officielle", async () => {
+  it("aucun lien « source » de l'accueil ne mène à une page de Floorlight", async () => {
     visitorPlatform();
     await renderAppAt("/");
 
-    // Toutes les sections chargées : la dernière à arriver est l'inflation, puis les actualités
-    await within(await region("Économie")).findByRole("img", { name: /inflation médiane/ });
-    await within(await region("Actualités")).findByRole("link", { name: /La BCE maintient/ });
-    const sourceLinks = screen.getAllByRole("link", { name: /^Source : / });
-    expect(sourceLinks.length).toBeGreaterThanOrEqual(8);
-    const knownAnchors = new Set<string>([
-      ...Object.values(METHOD_ANCHORS),
-      sourceGroupAnchor("RSS"),
-    ]);
-    const officialUrls = new Set(
-      [...FAKE_PUBLIC_SOURCES.map((source) => source.url), FAKE_WORLD_INFLATION.source?.url].filter(
-        (url) => url !== null && url !== undefined,
-      ),
-    );
-    for (const link of sourceLinks) {
-      const href = link.getAttribute("href") ?? "";
-      if (href.startsWith("/")) {
-        const target = new URL(href, "http://localhost");
-        expect(target.pathname).toBe("/sources");
-        expect(knownAnchors.has(target.hash.slice(1))).toBe(true);
-      } else {
-        expect(officialUrls.has(href)).toBe(true);
-        expect(link).toHaveAttribute("target", "_blank");
-        expect(link).toHaveAttribute("rel", "noopener noreferrer");
-      }
-    }
+    await within(await region(ECONOMY)).findByRole("img", { name: /inflation médiane/ });
+    await within(await region(NEWS)).findByRole("link", { name: /La BCE maintient/ });
+    expect(screen.queryAllByRole("link", { name: /^Source : / })).toEqual([]);
+    expect(screen.getAllByRole("button", { name: /voir la source$/ }).length).toBeGreaterThan(8);
   });
 });
