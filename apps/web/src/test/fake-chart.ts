@@ -14,6 +14,8 @@ export interface FakeSeries {
   updates: unknown[];
   /** Lignes horizontales (ex. seuils 30 et 70 du RSI) */
   priceLines: Record<string, unknown>[];
+  /** Repères posés sur la série (séances inhabituelles) */
+  markers: Record<string, unknown>[];
 }
 
 export interface FakeChart {
@@ -49,10 +51,12 @@ function fakeSeries(definition: { type: string }, options: unknown, pane: number
     data: [],
     updates: [],
     priceLines: [],
+    markers: [],
   };
   return {
     record: series,
     api: {
+      record: series,
       setData: (data: unknown[]) => {
         series.data = data;
       },
@@ -65,6 +69,19 @@ function fakeSeries(definition: { type: string }, options: unknown, pane: number
       createPriceLine: (options: Record<string, unknown>) => {
         series.priceLines.push(options);
       },
+    },
+  };
+}
+
+/** Même interface que le greffon de lightweight-charts : les repères restent lisibles par le test. */
+export function createSeriesMarkers(
+  series: { record: FakeSeries },
+  markers: Record<string, unknown>[],
+) {
+  series.record.markers = markers;
+  return {
+    setMarkers: (next: Record<string, unknown>[]) => {
+      series.record.markers = next;
     },
   };
 }

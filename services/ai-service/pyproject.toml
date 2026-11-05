@@ -64,7 +64,7 @@ plugins = ["pydantic.mypy"]
 
 # Bibliothèques de calcul sans annotations de types publiées : notre code reste vérifié strictement
 [[tool.mypy.overrides]]
-module = ["statsmodels.*", "shap.*", "lime.*"]
+module = ["statsmodels.*", "shap.*", "lime.*", "sklearn.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

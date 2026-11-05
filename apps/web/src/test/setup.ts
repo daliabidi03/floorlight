@@ -19,6 +19,7 @@ vi.mock("@/shared/lib/realtime/realtime-client", () => import("./fake-realtime")
 vi.mock("lightweight-charts", async (importOriginal) => ({
   ...(await importOriginal<typeof import("lightweight-charts")>()),
   createChart: (await import("./fake-chart")).createChart,
+  createSeriesMarkers: (await import("./fake-chart")).createSeriesMarkers,
 }));
 
 // Les animations sont jouées instantanément : un test lit l'état final, jamais une image du milieu.

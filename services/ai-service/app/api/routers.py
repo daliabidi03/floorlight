@@ -9,7 +9,7 @@ Le test `test_route_protection.py` parcourt toutes les routes : une route oubli√
 
 from fastapi import APIRouter, Depends
 
-from app.api import access, health, jobs, predictions, trend_models
+from app.api import access, health, jobs, market_signals, predictions, trend_models
 from floorlight_auth import AUTHENTICATION_RESPONSES, get_authenticated_user
 
 public_router = APIRouter()
@@ -20,5 +20,6 @@ protected_router = APIRouter(
 )
 protected_router.include_router(access.router)
 protected_router.include_router(predictions.router)
+protected_router.include_router(market_signals.router)
 protected_router.include_router(trend_models.router)
 protected_router.include_router(jobs.router)

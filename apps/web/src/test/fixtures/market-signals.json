@@ -1,0 +1,69 @@
+{
+  "symbol": "KO",
+  "lastDay": "2026-10-26",
+  "regime": {
+    "code": "CALM_RISE",
+    "label": "Hausse calme",
+    "sentence": "Le cours est au-dessus de sa moyenne des 50 séances, et sa volatilité reste proche de sa normale de l'année.",
+    "since": "2026-09-14",
+    "sessions": 30,
+    "trendGap": 0.032,
+    "volatilityRatio": 0.94
+  },
+  "regimePeriods": [
+    {
+      "code": "CALM_RISE",
+      "label": "Hausse calme",
+      "firstDay": "2026-09-14",
+      "lastDay": "2026-10-26",
+      "sessions": 30
+    }
+  ],
+  "anomalies": [
+    {
+      "day": "2026-05-14",
+      "change": -0.052,
+      "zScore": -3.6,
+      "detectors": ["ZSCORE", "ISOLATION_FOREST"],
+      "forestScore": 0.08,
+      "baseValue": 10.4,
+      "contributions": [
+        {
+          "feature": "rendement_1j",
+          "label": "Le rendement de la dernière séance",
+          "value": -0.053,
+          "unit": "PERCENT",
+          "contribution": -1.8
+        },
+        {
+          "feature": "volume_relatif_20j",
+          "label": "Le volume par rapport aux 20 dernières séances",
+          "value": 2.8,
+          "unit": "MULTIPLE",
+          "contribution": -0.9
+        }
+      ],
+      "sentence": "Ce qui rend cette séance inhabituelle : le rendement de la dernière séance, puis le volume par rapport aux 20 dernières séances."
+    }
+  ],
+  "comparison": {
+    "testedSessions": 440,
+    "firstTestedDay": "2025-02-03",
+    "zscoreAnomalies": 1,
+    "forestAnomalies": 1,
+    "commonAnomalies": 1
+  },
+  "method": "Z-score sur les 60 séances précédentes (référence simple) et Isolation Forest réentraînée chaque trimestre sur le seul passé, expliquée par SHAP (TreeExplainer)",
+  "dataSources": [
+    {
+      "code": "YAHOO_FINANCE",
+      "name": "Yahoo Finance",
+      "url": "https://finance.yahoo.com",
+      "licence": "Usage personnel",
+      "retrievedAt": "2026-10-26T18:00:00Z"
+    }
+  ],
+  "hasSyntheticDays": false,
+  "computedAt": "2026-10-27T09:00:00Z",
+  "disclaimer": "Simulation éducative — pas un conseil en investissement."
+}

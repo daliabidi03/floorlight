@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 
 import { Card } from "./Card";
-import { DivergingBars } from "./charts/DivergingBars";
+import { DivergingBars, type DivergingTone } from "./charts/DivergingBars";
 import { HorizontalBars } from "./charts/HorizontalBars";
 import { SegmentedControl } from "./SegmentedControl";
 import { TakeawayLine } from "./TakeawayLine";
@@ -50,14 +50,15 @@ interface ExplainCardProps {
   checkWeights?: ExplainCheckWeight[];
   /** Le niveau de confiance de la sortie (intervalle, couverture), sous la phrase. */
   confidence?: ReactNode;
+  /** Ce qui est expliqué (« Cette prédiction », « Cette séance »). */
+  localLabel?: string;
+  /** Neutre quand une contribution ne pousse ni vers un gain ni vers une perte. */
+  barTone?: DivergingTone;
 }
 
 type Scope = "local" | "global";
 
-const SCOPE_OPTIONS: { value: Scope; label: string }[] = [
-  { value: "local", label: "Cette prédiction" },
-  { value: "global", label: "Le modèle en général" },
-];
+const GLOBAL_LABEL = "Le modèle en général";
 /** Au-delà, les variables restantes pèsent trop peu pour être lues sur le graphique. */
 const MAX_BARS = 8;
 
@@ -92,6 +93,8 @@ export function ExplainCard({
   globalImportance,
   checkWeights = [],
   confidence,
+  localLabel = "Cette prédiction",
+  barTone = "gainLoss",
 }: ExplainCardProps) {
   const [scope, setScope] = useState<Scope>("local");
   const shown = contributions.slice(0, MAX_BARS);
@@ -119,7 +122,10 @@ export function ExplainCard({
         <SegmentedControl
           label="Portée de l'explication"
           value={scope}
-          options={SCOPE_OPTIONS}
+          options={[
+            { value: "local", label: localLabel },
+            { value: "global", label: GLOBAL_LABEL },
+          ]}
           onChange={setScope}
         />
       }
@@ -137,6 +143,7 @@ export function ExplainCard({
             </p>
             <DivergingBars
               label="Contribution de chaque variable à cette prédiction"
+              tone={barTone}
               bars={shown.map((item) => ({
                 key: item.key,
                 label: item.label,

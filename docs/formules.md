@@ -1565,6 +1565,41 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 - **Tests :** `test_hand_examples.py` (exemple ci-dessus), `test_trend_models.py::test_contributions_add_up_to_the_prediction` (pour chaque modèle), `test_global_importance_is_positive_and_named`, `test_the_sentence_names_the_two_strongest_pushes`, `ExplainCard.test.tsx`
 - **Affichage :** ExplainCard : « Cette prédiction » (barres divergentes et tableau des contributions, en points de %) / « Le modèle en général » (importance moyenne).
 
+
+### F-AI-06 — Régime de marché
+
+- **Exigences :** IA-PRD-03 (ADR-028 D8).
+- **Définition :** deux questions posées chaque jour $t$, avec les seules séances déjà connues. **Tendance :** $g_t = P_t / \bar{P}_{50} - 1$, l'écart de la clôture à sa moyenne des 50 séances. **Agitation :** $r_t = \sigma_{20,t} / \mathrm{m\acute{e}diane}(\sigma_{20})$ sur les 252 dernières valeurs, $\sigma_{20}$ étant l'écart type (ddof 1) des 20 derniers rendements logarithmiques.
+- **Régimes :** $g_t \ge 0$ : hausse, sinon baisse ; $r_t \ge 1{,}25$ : agitée, sinon calme.
+- **Unité :** $g_t$ en fraction, $r_t$ sans unité.
+- **Source :** règle de l'équipe, volontairement lisible ; moyenne mobile et volatilité réalisée sont classiques (Hull, *Options, Futures, and Other Derivatives*).
+- **Exemple calculé à la main :** rendements alternés $\pm 1\,\%$ avec une dérive positive : les rendements restent dans la même plage, donc $r_t \approx 1$, et $g_t > 0$ : **hausse calme**.
+- **Implémentation :** `ai-service/app/domain/market_signals.py`
+- **Tests :** `test_market_signals.py` (exemples ; propriété « changer l'avenir ne change aucun régime passé », hypothesis)
+- **Affichage :** fiche actif › Régime de marché et séances inhabituelles.
+
+### F-AI-07 — Z-score d'un rendement
+
+- **Exigences :** IA-PRD-03 (ADR-028 D8).
+- **Formule :** $z_t = (r_t - \bar{r}) / s$, où $\bar{r}$ et $s$ (ddof 1) portent sur les 60 rendements **précédents** : le jour testé n'entre pas dans sa fenêtre, un choc ne cache donc pas son propre écart. Séance signalée si $|z_t| \ge 3$.
+- **Unité :** nombre d'écarts types, signé.
+- **Exemple calculé à la main :** 60 rendements alternant $+1\,\%$ et $-1\,\%$ : moyenne 0, $s = \sqrt{60 \times 0{,}0001 / 59} = 1{,}00844\,\%$. Un rendement de $+5\,\%$ donne $z = 5 / 1{,}00844 =$ **4,958**.
+- **Implémentation :** `ai-service/app/domain/market_signals.py`
+- **Tests :** `test_market_signals.py` (exemple ci-dessus ; le jour testé hors de sa fenêtre ; absence de fuite)
+- **Affichage :** fiche actif, colonne Z-score ; repères du graphique en bougies d'un jour.
+
+### F-AI-08 — Anomalies par Isolation Forest
+
+- **Exigences :** IA-PRD-03, XAI-INT (ADR-028 D8).
+- **Méthode :** 100 arbres, part attendue d'anomalies 1 %, graine 42. La forêt apprend sur les seules séances passées (252 au moins), est réentraînée chaque trimestre (63 séances), puis juge les séances du trimestre. Variables : celles de F-AI-01.
+- **Sortie :** écart à la frontière apprise (`-decision_function`), positif pour une anomalie ; explication SHAP (TreeExplainer) : valeur de base + somme des contributions = profondeur moyenne d'isolement. Une contribution négative raccourcit le chemin, donc pousse vers l'anomalie.
+- **Référence :** le z-score (F-AI-07), jugé sur les mêmes séances ; la carte affiche les deux décomptes et leur partie commune.
+- **Source :** Liu, Ting, Zhou, *Isolation Forest*, ICDM 2008.
+- **Exemple :** une série calme de 600 séances, avec un choc de −20 % et un volume multiplié par 4 à la séance 500 : la forêt signale cette séance, et une variable de rendement ou de volume y pèse le plus.
+- **Implémentation :** `ai-service/app/ml/anomaly_detection.py`, `ai-service/app/services/market_signal_service.py`
+- **Tests :** `test_anomaly_detection.py` (détection, somme SHAP, même graine mêmes résultats, changer l'avenir ne change aucune anomalie passée)
+- **Affichage :** fiche actif › Pourquoi la séance du… (carte d'explication) ; repères du graphique.
+
 ## Stress testing (F-ST)
 
 *Prévu en Phase 8 : mécanismes M1 à M7 de l'ADR-003, ratios bancaires, pertes de crédit, score de résilience, zones de vulnérabilité.*

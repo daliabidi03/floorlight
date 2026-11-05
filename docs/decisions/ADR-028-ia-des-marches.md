@@ -58,6 +58,13 @@ ai-service n'est encore qu'un squelette (santé, accès). La phase demande des m
 
 - Graine fixée et inscrite dans MLflow ; mêmes données et même graine donnent les mêmes mesures (test).
 
+## D8 — Régimes et anomalies (IA-PRD-03, tranche 7b, 05/11/2026)
+
+- **Régimes par règles, pas par un modèle.** Tendance par rapport à la moyenne des 50 séances, volatilité par rapport à sa médiane de l'année (F-AI-06). Un modèle à états cachés estimé sur toute la série réécrirait le passé à chaque nouvelle séance : ce serait un biais d'anticipation à l'écran. La règle se refait à la main et ne change jamais un jour passé. L'agent de la tranche 7e pourra s'en servir.
+- **Deux détecteurs, comparés sur les mêmes séances.** Z-score (référence simple, F-AI-07) et Isolation Forest (F-AI-08). La carte dit combien chacun en signale et combien sont communes (CLAUDE.md §10).
+- **Calcul à la demande, sans modèle stocké.** La forêt est non supervisée : rien à valider avant usage, et tout instrument du catalogue a ses signaux, là où la prédiction n'existe que pour le panier. Le premier appel prend de 1 à 3 s, résultat gardé 10 minutes. La carte a son squelette, la page n'attend pas.
+- **Anomalie ≠ gain ou perte** : les barres de son explication sont neutres, ni vertes ni rouges.
+
 ## Conséquences
 
 - Dépendances d'ai-service : numpy, pandas, scikit-learn, statsmodels, xgboost, torch (processeur seulement), shap, lime, mlflow ; puis transformers (7c), gymnasium et stable-baselines3 (7e). Toutes s'installent sous Python 3.14 (essai du 03/11/2026). Sur macOS, XGBoost demande OpenMP : `brew install libomp` (README, prérequis).

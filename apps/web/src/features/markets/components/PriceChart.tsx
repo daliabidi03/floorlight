@@ -2,10 +2,13 @@ import {
   CandlestickSeries,
   ColorType,
   createChart,
+  createSeriesMarkers,
   HistogramSeries,
   type IChartApi,
   type ISeriesApi,
+  type ISeriesMarkersPluginApi,
   LineSeries,
+  type Time,
   type UTCTimestamp,
 } from "lightweight-charts";
 import { Maximize2, ZoomIn, ZoomOut } from "lucide-react";
@@ -47,11 +50,20 @@ interface PriceChartProps {
   description: string;
   /** Indicateurs techniques (ANA-01) : sur les prix ou chacun dans son panneau */
   indicators?: ChartIndicator[];
+  /** Repères posés sur des bougies (séances inhabituelles, IA-PRD-03) */
+  markers?: ChartMarker[];
   /** Première et dernière bougies visibles (indices dans `bars`), à chaque zoom ou défilement */
   onVisibleRangeChange?: (range: VisibleRange) => void;
 }
 
 const NO_INDICATORS: ChartIndicator[] = [];
+const NO_MARKERS: ChartMarker[] = [];
+
+/** Un repère au-dessus d'une bougie : `time` est exactement celui d'une bougie du graphique. */
+export interface ChartMarker {
+  time: number;
+  text: string;
+}
 
 export interface VisibleRange {
   first: number;
@@ -71,6 +83,19 @@ interface ChartParts {
   price: PriceSeries;
   volume: ISeriesApi<"Histogram"> | null;
   indicators: DrawnIndicatorLine[];
+  markers: ISeriesMarkersPluginApi<Time>;
+}
+
+function drawMarkers(parts: ChartParts, markers: ChartMarker[], colors: ChartColors) {
+  parts.markers.setMarkers(
+    markers.map((marker) => ({
+      time: marker.time as UTCTimestamp,
+      position: "aboveBar",
+      shape: "circle",
+      color: colors.marker,
+      text: marker.text,
+    })),
+  );
 }
 
 function priceData(bar: ChartBar, chartType: ChartType) {
@@ -167,7 +192,7 @@ function buildChart(
   }
   const firstOwnPane = hasVolume ? 2 : 1;
   const drawn = addIndicatorSeries(chart, indicators, firstOwnPane, colors, tickSize);
-  return { chart, price, volume, indicators: drawn };
+  return { chart, price, volume, indicators: drawn, markers: createSeriesMarkers(price, []) };
 }
 
 /** Volume de l'axe : « 4 M », « 850 k » (format court fr-FR). */
@@ -199,6 +224,7 @@ function zoom(chart: IChartApi, factor: number) {
 export function PriceChart(props: PriceChartProps) {
   const { bars, chartType, timeframe, tickSize, timezone, visibleBars, description } = props;
   const indicators = props.indicators ?? NO_INDICATORS;
+  const markers = props.markers ?? NO_MARKERS;
   const layout = indicatorLayout(indicators);
   const height = CHART_HEIGHT + ownPaneCount(indicators) * INDICATOR_PANE_HEIGHT;
   const containerRef = useRef<HTMLDivElement>(null);
@@ -211,6 +237,7 @@ export function PriceChart(props: PriceChartProps) {
   });
   // Indicateurs reçus au moment où le graphique est (re)créé : seule leur forme le recrée
   const currentIndicators = useEffectEvent(() => indicators);
+  const currentMarkers = useEffectEvent(() => markers);
   const hasVolume = bars.some((bar) => bar.volume > 0);
 
   // Le graphique est recréé quand sa forme change ; les données suivent dans l'effet suivant.
@@ -236,6 +263,7 @@ export function PriceChart(props: PriceChartProps) {
       parts.price.applyOptions(seriesColors(chartType, next));
       parts.volume?.setData(drawnRef.current.map((bar) => volumeData(bar, next)));
       setIndicatorData(parts.indicators, currentIndicators(), next);
+      drawMarkers(parts, currentMarkers(), next);
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -287,6 +315,15 @@ export function PriceChart(props: PriceChartProps) {
       setIndicatorData(parts.indicators, indicators, colors);
     }
   }, [indicators, chartType, timeframe, tickSize, timezone, hasVolume, layout]);
+
+  // Repères, reposés avec les bougies : un repère doit tomber sur une bougie déjà dessinée
+  useEffect(() => {
+    const parts = partsRef.current;
+    const colors = colorsRef.current;
+    if (parts !== null && colors !== null) {
+      drawMarkers(parts, markers, colors);
+    }
+  }, [markers, bars, chartType, timeframe, tickSize, timezone, hasVolume, layout]);
 
   return (
     <figure className="flex flex-col gap-2">

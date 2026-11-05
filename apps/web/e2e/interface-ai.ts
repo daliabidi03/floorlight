@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 
+import marketSignals from "../src/test/fixtures/market-signals.json" with { type: "json" };
 import prediction from "../src/test/fixtures/trend-prediction.json" with { type: "json" };
 import trendModels from "../src/test/fixtures/trend-models.json" with { type: "json" };
 
@@ -15,6 +16,10 @@ export async function mockAi(page: Page): Promise<void> {
     return route.fulfill({
       json: { symbol, prediction: symbol === prediction.symbol ? prediction : null },
     });
+  });
+  await page.route("**/api/v1/ai/market-signals/*", (route) => {
+    const symbol = new URL(route.request().url()).pathname.split("/").at(-1) ?? "";
+    return route.fulfill({ json: { ...marketSignals, symbol } });
   });
   await page.route("**/api/v1/ai/trend-models", (route) => route.fulfill({ json: trendModels }));
   await page.route("**/api/v1/ai/prediction-analyses", (route) => route.fulfill({ json: [] }));

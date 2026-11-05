@@ -13,6 +13,8 @@ import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { CandleSkeleton } from "@/shared/ui/CandleSkeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
+import { useAnomalyMarkers } from "@/features/predictions/hooks/useAnomalyMarkers";
+
 import { useInstrumentChart } from "../hooks/useInstrumentChart";
 import { useInstrumentIndicators } from "../hooks/useInstrumentIndicators";
 import { chartTakeaway, dataKindsOf, formatBarTime, visibleBarsOf } from "../utils/chart-data";
@@ -43,6 +45,7 @@ export function InstrumentChartCard({ instrument }: { instrument: InstrumentDeta
   const studiesProblem = studies.error === null ? null : toProblem(studies.error);
   const problem = chart.error === null ? null : toProblem(chart.error);
   const choice = timeframeChoice(timeframe);
+  const markers = useAnomalyMarkers(instrument.symbol, timeframe, chart.bars);
   // Période et phrase « À retenir » : celles des bougies affichées (zoom, défilement compris)
   const shown = visibleBarsOf(chart.bars, visibleRange, choice.visible);
   const first = shown[0];
@@ -140,9 +143,16 @@ export function InstrumentChartCard({ instrument }: { instrument: InstrumentDeta
             timezone={timezone}
             visibleBars={choice.visible}
             indicators={studies.indicators}
+            markers={markers}
             description={`Graphique en ${chartType === "candles" ? "chandeliers" : "ligne"} du cours de ${instrument.name}, une bougie par ${choice.name}, ${period}.`}
             onVisibleRangeChange={setVisibleRange}
           />
+          {markers.length > 0 && (
+            <p className="text-sm text-text-muted">
+              Les repères orange marquent les séances inhabituelles relevées par le z-score ou
+              l'Isolation Forest.
+            </p>
+          )}
           <TakeawayLine>
             {chartTakeaway(shown, timeframe, timezone, instrument.tickSize, instrument.currency)}
           </TakeawayLine>

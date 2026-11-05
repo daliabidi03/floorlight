@@ -1,5 +1,6 @@
 import type {
   JobResponse,
+  MarketSignalsResponse,
   PredictionAnalysisResponse,
   TrendModelResponse,
   TrendPredictionResponse,
@@ -183,6 +184,103 @@ export function fakeAiJob(overrides: Partial<JobResponse> = {}): JobResponse {
     createdAt: "2026-11-03T10:00:00Z",
     startedAt: "2026-11-03T10:00:01Z",
     finishedAt: null,
+    ...overrides,
+  };
+}
+
+/** Signaux d'un instrument : un krach vu par les deux détecteurs, une séance vue par la forêt. */
+export function fakeMarketSignals(
+  overrides: Partial<MarketSignalsResponse> = {},
+): MarketSignalsResponse {
+  return {
+    symbol: "AIR",
+    lastDay: "2026-10-26",
+    regime: {
+      code: "AGITATED_FALL",
+      label: "Baisse agitée",
+      sentence:
+        "Le cours est sous sa moyenne des 50 séances, et sa volatilité dépasse nettement sa normale de l'année.",
+      since: "2026-10-01",
+      sessions: 18,
+      trendGap: -0.043,
+      volatilityRatio: 1.62,
+    },
+    regimePeriods: [
+      {
+        code: "CALM_RISE",
+        label: "Hausse calme",
+        firstDay: "2026-06-01",
+        lastDay: "2026-09-30",
+        sessions: 86,
+      },
+      {
+        code: "AGITATED_FALL",
+        label: "Baisse agitée",
+        firstDay: "2026-10-01",
+        lastDay: "2026-10-26",
+        sessions: 18,
+      },
+    ],
+    anomalies: [
+      {
+        day: "2026-10-12",
+        change: -0.081,
+        zScore: -4.4,
+        detectors: ["ZSCORE", "ISOLATION_FOREST"],
+        forestScore: 0.12,
+        baseValue: 10.5,
+        contributions: [
+          {
+            feature: "rendement_1j",
+            label: "Le rendement de la dernière séance",
+            value: -0.084,
+            unit: "PERCENT",
+            contribution: -2.1,
+          },
+          {
+            feature: "volume_relatif_20j",
+            label: "Le volume par rapport aux 20 dernières séances",
+            value: 3.4,
+            unit: "MULTIPLE",
+            contribution: -1.2,
+          },
+        ],
+        sentence:
+          "Ce qui rend cette séance inhabituelle : le rendement de la dernière séance, puis le volume par rapport aux 20 dernières séances.",
+      },
+      {
+        day: "2026-08-03",
+        change: 0.035,
+        zScore: 3.2,
+        detectors: ["ZSCORE"],
+        forestScore: null,
+        baseValue: null,
+        contributions: [],
+        sentence:
+          "Le rendement de la séance sort de 3 écarts types de sa moyenne des 60 séances précédentes.",
+      },
+    ],
+    comparison: {
+      testedSessions: 440,
+      firstTestedDay: "2025-02-03",
+      zscoreAnomalies: 2,
+      forestAnomalies: 1,
+      commonAnomalies: 1,
+    },
+    method:
+      "Z-score sur les 60 séances précédentes (référence simple) et Isolation Forest réentraînée chaque trimestre sur le seul passé, expliquée par SHAP (TreeExplainer)",
+    dataSources: [
+      {
+        code: "YAHOO_FINANCE",
+        name: "Yahoo Finance",
+        url: "https://finance.yahoo.com",
+        licence: "Usage personnel",
+        retrievedAt: "2026-10-26T18:00:00Z",
+      },
+    ],
+    hasSyntheticDays: false,
+    computedAt: "2026-10-27T09:00:00Z",
+    disclaimer: "Simulation éducative — pas un conseil en investissement.",
     ...overrides,
   };
 }

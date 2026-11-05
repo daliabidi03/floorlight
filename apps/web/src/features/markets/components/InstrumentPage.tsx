@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowLeftRight } from "lucide-react";
 import { Link, useParams } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+import { MarketSignalsCard } from "@/features/predictions/components/MarketSignalsCard";
 import { TrendPredictionCard } from "@/features/predictions/components/TrendPredictionCard";
 import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
@@ -134,7 +135,12 @@ export function InstrumentPage() {
           </header>
           <InstrumentQuoteCard instrument={sheet.instrument} />
           <InstrumentChartCard instrument={sheet.instrument} />
-          {hasPermission(AI_PERMISSION) && <TrendPredictionCard symbol={sheet.instrument.symbol} />}
+          {hasPermission(AI_PERMISSION) && (
+            <>
+              <TrendPredictionCard symbol={sheet.instrument.symbol} />
+              <MarketSignalsCard symbol={sheet.instrument.symbol} />
+            </>
+          )}
           <InstrumentFundamentalsCard instrument={sheet.instrument} />
           <NewsCard
             symbol={sheet.instrument.symbol}

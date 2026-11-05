@@ -22,7 +22,12 @@ from sqlalchemy import Engine, create_engine, text
 from testcontainers.community.postgres import PostgresContainer
 from testcontainers.community.redis import RedisContainer
 
-from app.api.dependencies import get_market_history, get_model_store, get_trend_predictions
+from app.api.dependencies import (
+    get_market_history,
+    get_market_signals,
+    get_model_store,
+    get_trend_predictions,
+)
 from app.core.config import Settings, get_settings
 from app.core.redis_client import create_redis
 from app.domain.training_data import (
@@ -33,6 +38,7 @@ from app.domain.training_data import (
 )
 from app.main import create_app
 from app.ml.model_store import MlflowModelStore
+from app.services.market_signal_service import MarketSignalService
 from app.services.trend_model_repository import TrendModelRepository
 from app.services.trend_prediction_service import TrendPredictionService
 from floorlight_auth import get_access_token_verifier
@@ -192,6 +198,8 @@ def integration_app(
         market_history, model_store, TrendModelRepository(database_engine), lambda: FIXED_NOW
     )
     app.dependency_overrides[get_trend_predictions] = lambda: predictions
+    signals = MarketSignalService(market_history, lambda: FIXED_NOW)
+    app.dependency_overrides[get_market_signals] = lambda: signals
     app.state.clock = lambda: FIXED_NOW
     return app
 

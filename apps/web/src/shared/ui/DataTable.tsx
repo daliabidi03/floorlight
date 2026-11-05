@@ -158,7 +158,8 @@ export function DataTable<Row>({
                         }
                         className={classNames(
                           "sticky top-0 border-b border-border bg-surface-2 px-4 py-2 font-medium text-text-muted",
-                          column.isNumeric === true ? "text-right" : "text-left",
+                          // Un titre de colonne de chiffres est court : il ne se coupe jamais
+                          column.isNumeric === true ? "text-right whitespace-nowrap" : "text-left",
                         )}
                       >
                         <span className="inline-flex items-center gap-1">

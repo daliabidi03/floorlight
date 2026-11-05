@@ -14,6 +14,7 @@ from app.core.database import SqlAlchemyDatabaseProbe, create_database_engine
 from app.core.security import build_access_token_verifier
 from app.ml.model_store import MlflowModelStore
 from app.services.market_history_client import create_market_history
+from app.services.market_signal_service import MarketSignalService
 from app.services.trend_model_repository import TrendModelRepository
 from app.services.trend_prediction_service import TrendPredictionService
 from floorlight_auth import install_authentication
@@ -40,6 +41,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.trend_predictions = TrendPredictionService(
         history, app.state.model_store, TrendModelRepository(engine), app.state.clock
     )
+    app.state.market_signals = MarketSignalService(history, app.state.clock)
     yield
     history.client.close()
     engine.dispose()

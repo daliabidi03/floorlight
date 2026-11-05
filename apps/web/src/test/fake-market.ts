@@ -51,6 +51,7 @@ import { normalizeForSearch } from "@/shared/lib/search-text";
 
 import { type FakeHandler, sentJson } from "./fake-api";
 import { jsonResponse } from "./render";
+import { fakeMarketSignals } from "./fake-ai";
 
 /**
  * Réponses du moteur de marché pour les tests de l'interface (le serveur n'est pas démarré) :
@@ -364,6 +365,8 @@ export function marketHandlers(
     // Fiche actif : aucun modèle de tendance entraîné, sauf si un test en fournit un (IA-PRD-01)
     handlers[`GET /api/v1/ai/predictions/${detail.symbol}`] = () =>
       jsonResponse(200, { symbol: detail.symbol, prediction: null });
+    handlers[`GET /api/v1/ai/market-signals/${detail.symbol}`] = () =>
+      jsonResponse(200, fakeMarketSignals({ symbol: detail.symbol }));
   }
   return handlers;
 }

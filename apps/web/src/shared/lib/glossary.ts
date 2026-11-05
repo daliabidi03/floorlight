@@ -206,6 +206,9 @@ export const GLOSSARY_CODES = [
   // IA des marchés : prédiction de tendance et ses explications (Phase 7, ADR-028)
   "trend-prediction",
   "naive-baseline",
+  "market-regime",
+  "isolation-forest",
+  "isolation-depth",
   "walk-forward",
   "prediction-interval",
   "interval-coverage",

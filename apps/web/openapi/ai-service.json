@@ -921,6 +921,182 @@
         }
       }
     },
+    "/api/v1/ai/market-signals/{symbol}": {
+      "get": {
+        "tags": [
+          "Signaux de marché"
+        ],
+        "summary": "Le régime de marché d'un instrument et ses séances anormales, expliquées",
+        "operationId": "getMarketSignals",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+              "description": "Symbole, ex. KO",
+              "title": "Symbol"
+            },
+            "description": "Symbole, ex. KO"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarketSignalsResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Une source du service ne répond pas (historique, registre des modèles)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ai/trend-models": {
       "get": {
         "tags": [
@@ -1955,6 +2131,57 @@
         ],
         "title": "AlgorithmScoresResponse"
       },
+      "CurrentRegimeResponse": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/Regime"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label",
+            "examples": [
+              "Hausse calme"
+            ]
+          },
+          "sentence": {
+            "type": "string",
+            "title": "Sentence",
+            "description": "Ce que dit ce régime, en français simple"
+          },
+          "since": {
+            "type": "string",
+            "format": "date",
+            "title": "Since",
+            "description": "Première séance de ce régime"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions",
+            "description": "Nombre de séances passées dans ce régime"
+          },
+          "trendGap": {
+            "type": "number",
+            "title": "Trendgap",
+            "description": "Écart de la clôture à sa moyenne des 50 séances"
+          },
+          "volatilityRatio": {
+            "type": "number",
+            "title": "Volatilityratio",
+            "description": "Volatilité des 20 séances rapportée à sa médiane de l'année écoulée"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "label",
+          "sentence",
+          "since",
+          "sessions",
+          "trendGap",
+          "volatilityRatio"
+        ],
+        "title": "CurrentRegimeResponse"
+      },
       "DataSourceResponse": {
         "properties": {
           "code": {
@@ -2008,6 +2235,48 @@
         ],
         "title": "DataSourceResponse",
         "description": "Une source des données d'entraînement, citée à l'écran (règle d'or 6)."
+      },
+      "DetectorComparisonResponse": {
+        "properties": {
+          "testedSessions": {
+            "type": "integer",
+            "title": "Testedsessions",
+            "description": "Séances jugées par les deux détecteurs"
+          },
+          "firstTestedDay": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Firsttestedday"
+          },
+          "zscoreAnomalies": {
+            "type": "integer",
+            "title": "Zscoreanomalies"
+          },
+          "forestAnomalies": {
+            "type": "integer",
+            "title": "Forestanomalies"
+          },
+          "commonAnomalies": {
+            "type": "integer",
+            "title": "Commonanomalies"
+          }
+        },
+        "type": "object",
+        "required": [
+          "testedSessions",
+          "firstTestedDay",
+          "zscoreAnomalies",
+          "forestAnomalies",
+          "commonAnomalies"
+        ],
+        "title": "DetectorComparisonResponse"
       },
       "ExplanationResponse": {
         "properties": {
@@ -2362,6 +2631,183 @@
         ],
         "title": "LimeWeightResponse"
       },
+      "MarketAnomalyResponse": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "change": {
+            "type": "number",
+            "title": "Change",
+            "description": "Variation de la séance"
+          },
+          "zScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Zscore",
+            "description": "Écart à la moyenne des 60 séances précédentes"
+          },
+          "detectors": {
+            "items": {
+              "type": "string",
+              "enum": [
+                "ZSCORE",
+                "ISOLATION_FOREST"
+              ]
+            },
+            "type": "array",
+            "title": "Detectors",
+            "description": "Les détecteurs qui l'ont signalée"
+          },
+          "forestScore": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forestscore",
+            "description": "Écart à la frontière apprise par la forêt"
+          },
+          "baseValue": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Basevalue",
+            "description": "Profondeur moyenne d'isolement (SHAP)"
+          },
+          "contributions": {
+            "items": {
+              "$ref": "#/components/schemas/FeatureContributionResponse"
+            },
+            "type": "array",
+            "title": "Contributions",
+            "description": "Une contribution négative pousse la séance vers l'anomalie (SHAP)"
+          },
+          "sentence": {
+            "type": "string",
+            "title": "Sentence",
+            "description": "Pourquoi cette séance est inhabituelle"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "change",
+          "zScore",
+          "detectors",
+          "forestScore",
+          "baseValue",
+          "contributions",
+          "sentence"
+        ],
+        "title": "MarketAnomalyResponse"
+      },
+      "MarketSignalsResponse": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "lastDay": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lastday",
+            "description": "Dernière clôture connue ; rien sans historique"
+          },
+          "regime": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CurrentRegimeResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Rien tant que l'historique compte moins de 70 séances"
+          },
+          "regimePeriods": {
+            "items": {
+              "$ref": "#/components/schemas/RegimePeriodResponse"
+            },
+            "type": "array",
+            "title": "Regimeperiods"
+          },
+          "anomalies": {
+            "items": {
+              "$ref": "#/components/schemas/MarketAnomalyResponse"
+            },
+            "type": "array",
+            "title": "Anomalies",
+            "description": "De la plus récente à la plus ancienne"
+          },
+          "comparison": {
+            "$ref": "#/components/schemas/DetectorComparisonResponse"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method"
+          },
+          "dataSources": {
+            "items": {
+              "$ref": "#/components/schemas/DataSourceResponse"
+            },
+            "type": "array",
+            "title": "Datasources"
+          },
+          "hasSyntheticDays": {
+            "type": "boolean",
+            "title": "Hassyntheticdays",
+            "description": "Au moins une journée produite par un modèle"
+          },
+          "computedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Computedat"
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "lastDay",
+          "regime",
+          "regimePeriods",
+          "anomalies",
+          "comparison",
+          "method",
+          "dataSources",
+          "hasSyntheticDays",
+          "computedAt",
+          "disclaimer"
+        ],
+        "title": "MarketSignalsResponse"
+      },
       "PredictionAnalysisRequest": {
         "properties": {
           "symbol": {
@@ -2446,6 +2892,50 @@
         ],
         "title": "ProblemDetail",
         "description": "Corps d'une réponse d'erreur (RFC 9457)."
+      },
+      "Regime": {
+        "type": "string",
+        "enum": [
+          "CALM_RISE",
+          "AGITATED_RISE",
+          "CALM_FALL",
+          "AGITATED_FALL"
+        ],
+        "title": "Regime"
+      },
+      "RegimePeriodResponse": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/Regime"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "firstDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Firstday"
+          },
+          "lastDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Lastday"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "label",
+          "firstDay",
+          "lastDay",
+          "sessions"
+        ],
+        "title": "RegimePeriodResponse"
       },
       "TrainingRequest": {
         "properties": {
