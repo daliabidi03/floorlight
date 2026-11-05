@@ -18,6 +18,7 @@ from app.ml.trend_models import TrendModel
 
 EXPERIMENT = "floorlight-tendance"
 ASSET_SCORE_EXPERIMENT = "floorlight-score-actifs"
+SENTIMENT_EXPERIMENT = "floorlight-sentiment"
 BUNDLE_FILE = "trend_bundle.pkl"
 
 
@@ -48,6 +49,8 @@ class ModelStore(Protocol):
 
     def save_asset_scores(self, record: TrainingRecord, bundle: AssetScoreBundle) -> str: ...
 
+    def save_measures(self, record: TrainingRecord) -> str: ...
+
     def load_asset_scores(self, run_id: str) -> AssetScoreBundle: ...
 
 
@@ -65,7 +68,10 @@ class MlflowModelStore:
         return created
 
     def _save(
-        self, experiment: str, record: TrainingRecord, bundle: TrendBundle | AssetScoreBundle
+        self,
+        experiment: str,
+        record: TrainingRecord,
+        bundle: TrendBundle | AssetScoreBundle | None,
     ) -> str:
         run = self.client.create_run(self._experiment_id(experiment), run_name=record.run_name)
         run_id: str = run.info.run_id
@@ -75,10 +81,11 @@ class MlflowModelStore:
             self.client.log_metric(run_id, name, metric)
         for name, tag in record.tags.items():
             self.client.set_tag(run_id, name, tag)
-        with tempfile.TemporaryDirectory() as folder:
-            path = Path(folder) / BUNDLE_FILE
-            path.write_bytes(pickle.dumps(bundle))
-            self.client.log_artifact(run_id, str(path))
+        if bundle is not None:
+            with tempfile.TemporaryDirectory() as folder:
+                path = Path(folder) / BUNDLE_FILE
+                path.write_bytes(pickle.dumps(bundle))
+                self.client.log_artifact(run_id, str(path))
         self.client.set_terminated(run_id)
         return run_id
 
@@ -100,6 +107,10 @@ class MlflowModelStore:
 
     def save_asset_scores(self, record: TrainingRecord, bundle: AssetScoreBundle) -> str:
         return self._save(ASSET_SCORE_EXPERIMENT, record, bundle)
+
+    def save_measures(self, record: TrainingRecord) -> str:
+        """Une analyse sans modèle à garder : seules ses mesures vont dans MLflow."""
+        return self._save(SENTIMENT_EXPERIMENT, record, None)
 
     def load_asset_scores(self, run_id: str) -> AssetScoreBundle:
         bundle = self._load(run_id)

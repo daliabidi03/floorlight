@@ -6,6 +6,7 @@ officielle avant toute mise en ligne, sans toucher aux pipelines.
 """
 
 from dataclasses import dataclass
+from datetime import datetime
 from typing import Protocol
 
 
@@ -54,6 +55,23 @@ class DailySeries:
 
 class TrainingDataSource(Protocol):
     def daily_series(self, symbol: str, sessions: int) -> DailySeries: ...
+
+
+@dataclass(frozen=True)
+class NewsTitle:
+    """Un titre d'actualité : jamais le texte de l'article, qui n'est pas stocké."""
+
+    id: int
+    title: str
+    link: str
+    publisher: str
+    published_at: datetime
+    language: str
+    symbols: tuple[str, ...]
+
+
+class NewsTitleSource(Protocol):
+    def articles_after(self, after_id: int, limit: int) -> list[NewsTitle]: ...
 
 
 class SeriesNotFoundError(Exception):

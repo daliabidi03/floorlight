@@ -75,6 +75,19 @@ ai-service n'est encore qu'un squelette (santé, accès). La phase demande des m
 - **« Mes analyses »** : signaux et notes se gardent figés, en JSON tel qu'affiché, dans `asset_analyses` ; ils se rouvrent sans recalcul, même après un changement de modèle.
 - **Limite connue :** la dernière bougie peut être une séance encore en cours, sur les marchés ouverts (24 h sur les matières premières). Le volume relatif y paraît faible. À traiter côté série quotidienne avant la tranche 7e, l'agent lisant les mêmes variables.
 
+## D10 — Sentiment des actualités (IA-SNT-01, IA-SNT-02, tranche 7c, 05/11/2026)
+
+- **Un modèle par langue.** En anglais, FinBERT (ProsusAI, révision figée). En français, TF-IDF sur mots et paires de mots puis régression logistique, appris sur `financial-phrasebank-fr`, traduit automatiquement (ADR-020 D7). Avec 4 836 phrases traduites, un modèle simple s'entraîne en quelques secondes, se lit et se compare sans cacher les limites du jeu.
+- **Les autres langues restent de côté** : aucun modèle n'a appris à les lire, le titre n'a donc pas de score. Mieux vaut un trou visible qu'un score sans fondement.
+- **Seuls les titres sont lus et gardés** (CLAUDE.md §10) : titre, éditeur, date, lien et scores. Jamais le texte de l'article.
+- **Le score** va de -1 à +1 : probabilité positive moins probabilité négative. Le score d'un actif un jour donné est la moyenne de ses titres de ce jour (F-AI-11).
+- **Chaque modèle face à sa référence** : la classe majoritaire, sur chaque langue séparément (ADR-020 D7). Le français est mesuré en validation croisée à 5 plis. FinBERT est mesuré sur un échantillon de 500 phrases du jeu anglais, qui a servi à l'apprendre : sa mesure est **optimiste**, et l'écran le dit.
+- **Reprise au dernier titre lu** : une analyse ne refait jamais ce qui l'est déjà. C'est un calcul long, demandé par l'administrateur, fait par le worker (ADR-002 D8).
+- **Thèmes en hausse** (F-AI-12) : les mots des titres des 7 derniers jours comparés aux 28 d'avant, avec un minimum de 3 titres. Un calcul lisible, sans modèle de sujets : un élève peut le refaire à la main.
+- **FinBERT n'est pas dans l'image** : 440 Mo téléchargés au premier usage dans le volume `ai-models` (`HF_HOME`), qui survit aux reconstructions. Seul `ai-jobs` le monte, car seul le worker analyse.
+- **Usage non commercial, attribution affichée** : FinBERT et Financial PhraseBank sont cités sur la carte du sentiment et dans « Modèles d'IA » (licences en D5).
+- **Relecture humaine requise :** ADR-020 D7 demande de publier la qualité de la traduction, avec le nom des relecteurs. `services/ai-service/app/data/relecture-traduction.csv` contient les 60 phrases tirées au hasard. Cette relecture reste à faire par une personne ; rien n'est inventé à sa place.
+
 ## Conséquences
 
 - Dépendances d'ai-service : numpy, pandas, scikit-learn, statsmodels, xgboost, torch (processeur seulement), shap, lime, mlflow ; puis transformers (7c), gymnasium et stable-baselines3 (7e). Toutes s'installent sous Python 3.14 (essai du 03/11/2026). Sur macOS, XGBoost demande OpenMP : `brew install libomp` (README, prérequis).

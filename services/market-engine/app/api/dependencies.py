@@ -343,6 +343,10 @@ def get_performance_service(
     )
 
 
+def get_news_repository(engine: Annotated[Engine, Depends(get_database_engine)]) -> NewsRepository:
+    return NewsRepository(engine)
+
+
 def get_news_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
     clock: Annotated[Callable[[], datetime], Depends(get_clock)],
@@ -371,6 +375,7 @@ DataSources = Annotated[DataSourceRepository, Depends(get_data_source_repository
 Fundamentals = Annotated[FundamentalsService, Depends(get_fundamentals_service)]
 LatestQuotes = Annotated[RedisLatestQuotes, Depends(get_latest_quotes)]
 News = Annotated[NewsService, Depends(get_news_service)]
+NewsArticles = Annotated[NewsRepository, Depends(get_news_repository)]
 RealHistories = Annotated[RealHistoryService, Depends(get_real_history_service)]
 NewsFeedAdmin = Annotated[NewsFeedAdminService, Depends(get_news_feed_admin_service)]
 InstrumentAdmin = Annotated[InstrumentAdminService, Depends(get_instrument_admin_service)]

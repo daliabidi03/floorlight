@@ -9,7 +9,7 @@ from sqlalchemy import Engine
 
 from app.core.config import Settings
 from app.core.database import DatabaseProbe
-from app.domain.training_data import TrainingDataSource
+from app.domain.training_data import NewsTitleSource, TrainingDataSource
 from app.ml.model_store import ModelStore
 from app.services.asset_analysis_service import AssetAnalysisService
 from app.services.asset_score_admin_service import AssetScoreAdminService
@@ -20,6 +20,9 @@ from app.services.job_service import JobService
 from app.services.market_signal_service import MarketSignalService
 from app.services.prediction_analysis_repository import PredictionAnalysisRepository
 from app.services.prediction_analysis_service import PredictionAnalysisService
+from app.services.sentiment_repository import SentimentRepository
+from app.services.sentiment_scoring_service import SentimentScoringService
+from app.services.sentiment_service import SentimentService
 from app.services.trend_model_admin_service import TrendModelAdminService
 from app.services.trend_model_repository import TrendModelRepository
 from app.services.trend_prediction_service import TrendPredictionService
@@ -51,6 +54,11 @@ def get_clock(request: Request) -> Callable[[], datetime]:
 def get_market_history(request: Request) -> TrainingDataSource:
     history: TrainingDataSource = request.app.state.market_history
     return history
+
+
+def get_news_titles(request: Request) -> NewsTitleSource:
+    titles: NewsTitleSource = request.app.state.news_titles
+    return titles
 
 
 def get_model_store(request: Request) -> ModelStore:
@@ -120,6 +128,21 @@ def get_asset_analyses(engine: EngineDependency, clock: ClockDependency) -> Asse
     return AssetAnalysisService(engine, clock)
 
 
+def get_sentiment_reader(engine: EngineDependency, clock: ClockDependency) -> SentimentService:
+    return SentimentService(SentimentRepository(engine), clock)
+
+
+def get_sentiment_scoring(
+    engine: EngineDependency,
+    clock: ClockDependency,
+    titles: Annotated[NewsTitleSource, Depends(get_news_titles)],
+    store: Annotated[ModelStore, Depends(get_model_store)],
+) -> SentimentScoringService:
+    return SentimentScoringService(
+        engine, JobRepository(engine), titles, store, SentimentRepository(engine), clock
+    )
+
+
 def get_job_service(engine: EngineDependency, clock: ClockDependency) -> JobService:
     return JobService(JobRepository(engine), clock)
 
@@ -131,6 +154,8 @@ TrendPredictions = Annotated[TrendPredictionService, Depends(get_trend_predictio
 MarketSignalsAnalysis = Annotated[MarketSignalService, Depends(get_market_signals)]
 AssetScores = Annotated[AssetScoreService, Depends(get_asset_scores)]
 AssetAnalyses = Annotated[AssetAnalysisService, Depends(get_asset_analyses)]
+SentimentReader = Annotated[SentimentService, Depends(get_sentiment_reader)]
+SentimentScoring = Annotated[SentimentScoringService, Depends(get_sentiment_scoring)]
 AssetScoreTraining = Annotated[AssetScoreTrainingService, Depends(get_asset_score_training)]
 AssetScoreAdmin = Annotated[AssetScoreAdminService, Depends(get_asset_score_admin)]
 TrendTraining = Annotated[TrendTrainingService, Depends(get_trend_training)]

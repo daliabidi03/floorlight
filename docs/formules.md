@@ -1626,6 +1626,31 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 - **Tests :** `test_asset_score_models.py` (note, somme SHAP, même graine mêmes mesures, changer l'avenir ne change aucune prédiction antérieure), `test_asset_score_integration.py`
 - **Affichage :** fiche actif › Risque et performance attendue ; Modèles d'IA › Score des actifs ; Mes analyses.
 
+### F-AI-11 — Sentiment d'un titre, d'un actif, d'un jour
+
+- **Exigences :** IA-SNT-01, ADM-07 (ADR-028 D5, D10).
+- **Score d'un titre :** $s = P(\text{positif}) - P(\text{négatif})$, sans unité, de -1 à +1. Le ton est la classe la plus probable.
+- **Score d'un actif un jour :** la moyenne simple des scores de ses titres de ce jour : $S_{a,j} = \frac{1}{n}\sum_{i=1}^{n} s_i$.
+- **Modèles :** FinBERT en anglais ; TF-IDF sur mots et paires de mots, puis régression logistique, en français. **Référence :** la classe majoritaire, langue par langue.
+- **Validation :** français en validation croisée à 5 plis ; anglais sur 500 phrases du jeu qui a servi à apprendre FinBERT, donc une mesure **optimiste**, dite comme telle à l'écran.
+- **Source :** Araci, *FinBERT*, 2020 ; Malo et al., *Good debt or bad debt*, JASIST, 2013.
+- **Exemple calculé à la main :** un titre positif à 0,80, neutre à 0,15, négatif à 0,05 a un score de **+0,75**. Avec un second titre de score -0,25, le score du jour vaut **(0,75 - 0,25) / 2 = +0,25**.
+- **Implémentation :** `ai-service/app/domain/sentiment.py`, `ai-service/app/ml/sentiment_models.py`
+- **Tests :** `test_sentiment.py`, `test_sentiment_models.py`, `test_sentiment_integration.py`
+- **Affichage :** fiche actif › Ce que disent les actualités ; Modèles d'IA › Sentiment des actualités.
+
+### F-AI-12 — Thème en hausse
+
+- **Exigences :** IA-SNT-02 (ADR-028 D10).
+- **Multiplicateur d'un mot :** $\text{lift} = \dfrac{(c + 1) / R}{(b + 1) / P}$, où $c$ est le nombre de titres récents qui le contiennent, $b$ celui des titres d'avant, $R$ et $P$ le nombre total de titres de chaque période. Le $+1$ évite une division par zéro quand le mot est nouveau.
+- **Périodes :** 7 derniers jours contre les 28 d'avant. **Seuil :** au moins 3 titres récents ; deux titres ne font pas une tendance.
+- **Ton du thème :** moyenne des scores (F-AI-11) des titres récents qui contiennent le mot.
+- **Source :** rapport de fréquences lissé, méthode classique de l'analyse de texte.
+- **Exemple calculé à la main :** 11 titres sur 100 cette semaine, 4 sur 400 avant : $(12/100)/(5/400) = 0{,}12 / 0{,}0125 =$ **×9,6**.
+- **Implémentation :** `ai-service/app/domain/sentiment.py` (`rising_themes`)
+- **Tests :** `test_sentiment.py`
+- **Affichage :** Marchés › Actualités › Thèmes en hausse.
+
 ## Stress testing (F-ST)
 
 *Prévu en Phase 8 : mécanismes M1 à M7 de l'ADR-003, ratios bancaires, pertes de crédit, score de résilience, zones de vulnérabilité.*

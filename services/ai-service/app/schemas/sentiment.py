@@ -1,0 +1,181 @@
+"""Contrats du sentiment des actualités (IA-SNT-01, IA-SNT-02)."""
+
+from datetime import date, datetime
+from typing import Literal
+
+from pydantic import Field
+
+from app.domain.sentiment import AnalysedArticle, RisingTheme
+from app.schemas.trend import DISCLAIMER, CamelModel
+from app.services.sentiment_repository import DailySentiment, SentimentRun
+from app.services.sentiment_service import InstrumentSentiment, SentimentThemes
+
+SentimentLabel = Literal["positive", "neutral", "negative"]
+METHOD = (
+    "FinBERT pour les titres en anglais ; en français, un classifieur appris sur Financial "
+    "PhraseBank traduit automatiquement. Seuls les titres sont analysés, jamais l'article"
+)
+MODEL_CREDIT = (
+    "FinBERT (ProsusAI, CC BY-NC-SA 4.0, usage non commercial) ; Financial PhraseBank v1.0 "
+    "(Malo et al., 2013, CC BY-NC-SA 3.0, usage non commercial), traduit de l'anglais vers le "
+    "français par traduction automatique"
+)
+
+
+class SentimentDayResponse(CamelModel):
+    day: date
+    score: float = Field(ge=-1, le=1, description="Moyenne des titres du jour, de -1 à +1")
+    articles: int
+    positive: int
+    neutral: int
+    negative: int
+
+
+class AnalysedArticleResponse(CamelModel):
+    article_id: int
+    title: str
+    link: str
+    publisher: str
+    published_at: datetime
+    language: str
+    label: SentimentLabel
+    score: float = Field(ge=-1, le=1)
+
+
+class InstrumentSentimentResponse(CamelModel):
+    symbol: str
+    days: list[SentimentDayResponse]
+    latest: list[AnalysedArticleResponse]
+    analysed_since: date
+    method: str
+    credit: str
+    disclaimer: str
+
+
+class RisingThemeResponse(CamelModel):
+    word: str
+    recent_articles: int
+    previous_articles: int
+    lift: float = Field(description="Fréquence récente rapportée à celle des 4 semaines d'avant")
+    mean_score: float = Field(description="Sentiment moyen des titres récents qui en parlent")
+
+
+class SentimentThemesResponse(CamelModel):
+    themes: list[RisingThemeResponse]
+    recent_articles: int
+    previous_articles: int
+    first_recent_day: date
+    method: str
+    credit: str
+
+
+class LanguageScoresResponse(CamelModel):
+    language: str
+    model: str
+    accuracy: float
+    macro_f1: float
+    baseline_accuracy: float
+    sentences: int
+    note: str
+
+
+class SentimentRunResponse(CamelModel):
+    id: str
+    articles: int
+    scores: list[LanguageScoresResponse]
+    seed: int
+    mlflow_run_id: str
+    finished_at: datetime
+
+
+class SentimentStatusResponse(CamelModel):
+    latest_run: SentimentRunResponse | None
+    analysed_articles: int
+    credit: str
+
+
+def _article(article: AnalysedArticle) -> AnalysedArticleResponse:
+    return AnalysedArticleResponse(
+        article_id=article.article_id,
+        title=article.title,
+        link=article.link,
+        publisher=article.publisher,
+        published_at=article.published_at,
+        language=article.language,
+        label=article.scores.label,
+        score=max(-1.0, min(1.0, article.scores.score)),
+    )
+
+
+def _day(day: DailySentiment) -> SentimentDayResponse:
+    return SentimentDayResponse(
+        day=day.day,
+        score=day.score,
+        articles=day.articles,
+        positive=day.positive,
+        neutral=day.neutral,
+        negative=day.negative,
+    )
+
+
+def to_instrument_response(sentiment: InstrumentSentiment) -> InstrumentSentimentResponse:
+    return InstrumentSentimentResponse(
+        symbol=sentiment.symbol,
+        days=[_day(day) for day in sentiment.days],
+        latest=[_article(article) for article in sentiment.latest],
+        analysed_since=sentiment.analysed_since,
+        method=METHOD,
+        credit=MODEL_CREDIT,
+        disclaimer=DISCLAIMER,
+    )
+
+
+def _theme(theme: RisingTheme) -> RisingThemeResponse:
+    return RisingThemeResponse(
+        word=theme.word,
+        recent_articles=theme.recent_articles,
+        previous_articles=theme.previous_articles,
+        lift=theme.lift,
+        mean_score=theme.mean_score,
+    )
+
+
+def to_themes_response(themes: SentimentThemes) -> SentimentThemesResponse:
+    return SentimentThemesResponse(
+        themes=[_theme(theme) for theme in themes.themes],
+        recent_articles=themes.recent_articles,
+        previous_articles=themes.previous_articles,
+        first_recent_day=themes.first_recent_day,
+        method="Mots des titres de 7 jours, comparés aux 4 semaines d'avant",
+        credit=MODEL_CREDIT,
+    )
+
+
+def to_status_response(run: SentimentRun | None, analysed: int) -> SentimentStatusResponse:
+    return SentimentStatusResponse(
+        latest_run=(
+            None
+            if run is None
+            else SentimentRunResponse(
+                id=str(run.id),
+                articles=run.articles,
+                scores=[
+                    LanguageScoresResponse(
+                        language=item.language,
+                        model=item.model,
+                        accuracy=item.accuracy,
+                        macro_f1=item.macro_f1,
+                        baseline_accuracy=item.baseline_accuracy,
+                        sentences=item.sentences,
+                        note=item.note,
+                    )
+                    for item in run.scores
+                ],
+                seed=run.seed,
+                mlflow_run_id=run.mlflow_run_id,
+                finished_at=run.finished_at,
+            )
+        ),
+        analysed_articles=analysed,
+        credit=MODEL_CREDIT,
+    )

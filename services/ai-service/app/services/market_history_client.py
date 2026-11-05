@@ -4,11 +4,14 @@
 avec sa source et sa nature (observée ou produite par un modèle).
 """
 
+from datetime import datetime
+
 import httpx2
 
 from app.domain.training_data import (
     DailySeries,
     DataSourceInfo,
+    NewsTitle,
     SeriesNotFoundError,
     TrainingDataSource,
     TrainingDataUnavailableError,
@@ -17,6 +20,7 @@ from app.services.errors import NotFoundError, UnavailableError
 
 TIMEOUT_SECONDS = 10.0
 HISTORY_PATH = "/internal/v1/history/daily-closes/{symbol}"
+NEWS_PATH = "/internal/v1/news/articles"
 NOT_FOUND = 404
 
 
@@ -61,8 +65,43 @@ class MarketHistoryClient:
         )
 
 
+class NewsArticlesClient:
+    """Les titres d'actualité à analyser (IA-SNT-01), lus chez market-engine."""
+
+    def __init__(self, client: httpx2.Client, token: str | None) -> None:
+        self.client = client
+        self.token = token
+
+    def articles_after(self, after_id: int, limit: int) -> list[NewsTitle]:
+        headers = {} if self.token is None else {"Authorization": f"Bearer {self.token}"}
+        try:
+            response = self.client.get(
+                NEWS_PATH, params={"afterId": after_id, "limit": limit}, headers=headers
+            )
+        except httpx2.HTTPError as error:
+            raise TrainingDataUnavailableError(type(error).__name__) from error
+        if not response.is_success:
+            raise TrainingDataUnavailableError(f"HTTP {response.status_code}")
+        return [
+            NewsTitle(
+                id=item["id"],
+                title=item["title"],
+                link=item["link"],
+                publisher=item["publisher"],
+                published_at=datetime.fromisoformat(item["publishedAt"]),
+                language=item["language"],
+                symbols=tuple(item["symbols"]),
+            )
+            for item in response.json()
+        ]
+
+
 def create_market_history(base_url: str, token: str | None) -> MarketHistoryClient:
     return MarketHistoryClient(httpx2.Client(base_url=base_url, timeout=TIMEOUT_SECONDS), token)
+
+
+def create_news_titles(base_url: str, token: str | None) -> NewsArticlesClient:
+    return NewsArticlesClient(httpx2.Client(base_url=base_url, timeout=TIMEOUT_SECONDS), token)
 
 
 def read_series(history: TrainingDataSource, symbol: str, sessions: int) -> DailySeries:

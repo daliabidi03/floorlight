@@ -47,9 +47,49 @@ class NewsSourceChoice:
     name: str
 
 
+@dataclass(frozen=True, slots=True)
+class ArticleForAnalysis:
+    """Un titre à analyser (IA-SNT-01) : jamais le texte de l'article, qui n'est pas stocké."""
+
+    id: int
+    title: str
+    link: str
+    publisher: str
+    published_at: datetime
+    language: str
+    symbols: tuple[str, ...]
+
+
 class NewsRepository:
     def __init__(self, engine: Engine) -> None:
         self.engine = engine
+
+    def articles_after(self, after_id: int, limit: int) -> list[ArticleForAnalysis]:
+        """Les articles suivants, du plus ancien au plus récent : ai-service reprend là."""
+        query = text(
+            """
+            SELECT a.id, a.title, a.link, a.published_at, a.symbols, f.publisher, f.language
+            FROM news_articles a
+            JOIN news_feeds f ON f.code = a.feed_code
+            WHERE a.id > :after_id
+            ORDER BY a.id
+            LIMIT :limit
+            """
+        )
+        with self.engine.connect() as connection:
+            rows = connection.execute(query, {"after_id": after_id, "limit": limit}).mappings()
+            return [
+                ArticleForAnalysis(
+                    id=row["id"],
+                    title=row["title"],
+                    link=row["link"],
+                    publisher=row["publisher"],
+                    published_at=row["published_at"],
+                    language=row["language"],
+                    symbols=tuple(row["symbols"]),
+                )
+                for row in rows
+            ]
 
     def active_feeds(self) -> list[NewsFeed]:
         query = text(

@@ -1063,6 +1063,24 @@ erDiagram
     }
 ```
 
+### 4.2 Construit en tranche 7b (score des actifs, ADR-028 D9)
+
+Migration Alembic 0003.
+
+| Table | Rôle | Exigences |
+|---|---|---|
+| `asset_score_models` | une ligne par version du modèle commun : mesures et références (`scores`), importances, panier (`symbols`), sources, périodes, graine, identifiant MLflow, version active | IA-PRD-04, ADM-07 |
+| `asset_analyses` | signaux et notes gardés par un utilisateur, figés en JSON (`content`) ; `kind` vaut `MARKET_SIGNALS` ou `ASSET_SCORE` | IA-PRD-03, IA-PRD-04, UI-09 |
+
+### 4.3 Construit en tranche 7c (sentiment des actualités, ADR-028 D10)
+
+Migration Alembic 0004. Le titre et ses métadonnées sont copiés depuis `market` par `GET /internal/v1/news/articles` : aucune jointure entre schémas. Jamais le texte de l'article (CLAUDE.md §10).
+
+| Table | Rôle | Exigences |
+|---|---|---|
+| `article_sentiments` | un titre analysé : `article_id` (identifiant côté `market`, sans clé étrangère), titre, éditeur, date, lien, langue, `symbols`, probabilités, `score` de -1 à +1, `label`, modèle, `scored_at` | IA-SNT-01, IA-SNT-02 |
+| `sentiment_runs` | une ligne par analyse : nombre de titres, mesures de chaque modèle par langue (`scores`), graine, identifiant MLflow, auteur, `finished_at` | IA-SNT-01, ADM-07 |
+
 ---
 
 ## 5. Schéma `risklab` (risk-lab)

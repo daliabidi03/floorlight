@@ -30,6 +30,8 @@ function stubModels(handlers: Record<string, FakeHandler> = {}) {
     ...catalogueHandlers(),
     "GET /api/v1/ai/trend-models": () => jsonResponse(200, [WAITING, ACTIVE]),
     "GET /api/v1/ai/asset-score-models": () => jsonResponse(200, []),
+    "GET /api/v1/ai/sentiment/status": () =>
+      jsonResponse(200, { latestRun: null, analysedArticles: 0, credit: "FinBERT" }),
     ...handlers,
   });
 }
@@ -37,6 +39,42 @@ function stubModels(handlers: Record<string, FakeHandler> = {}) {
 describe("Modèles d'IA (ADM-07)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("montre les mesures du sentiment par langue, face à leur référence", async () => {
+    stubModels({
+      "GET /api/v1/ai/sentiment/status": () =>
+        jsonResponse(200, {
+          analysedArticles: 1900,
+          credit: "FinBERT",
+          latestRun: {
+            id: "r1",
+            articles: 12,
+            seed: 1,
+            mlflowRunId: "m1",
+            finishedAt: "2026-11-05T08:00:00Z",
+            scores: [
+              {
+                language: "fr",
+                model: "TFIDF_LOGISTIC_FR",
+                accuracy: 0.754,
+                macroF1: 0.7,
+                baselineAccuracy: 0.594,
+                sentences: 4836,
+                note: "Jeu traduit automatiquement de l'anglais ; validation croisée à 5 plis.",
+              },
+            ],
+          },
+        }),
+    });
+    await renderAppAt("/admin/ai-models");
+
+    const table = await screen.findByRole("table", { name: "Mesures du sentiment par langue" });
+    expect(table).toHaveTextContent("Français");
+    expect(table).toHaveTextContent("traduit automatiquement");
+    expect(screen.getByRole("region", { name: "Sentiment des actualités" })).toHaveTextContent(
+      /1\s900 titres analysés/,
+    );
   });
 
   it("dit qu'aucune version du score des actifs n'existe encore", async () => {

@@ -24,7 +24,12 @@ from app.services.asset_score_training_service import (
     ASSET_SCORE_TRAINING_KIND,
     AssetScoreTrainingService,
 )
-from app.services.market_history_client import create_market_history
+from app.services.market_history_client import create_market_history, create_news_titles
+from app.services.sentiment_repository import SentimentRepository
+from app.services.sentiment_scoring_service import (
+    SENTIMENT_SCORING_KIND,
+    SentimentScoringService,
+)
 from app.services.trend_model_repository import TrendModelRepository
 from app.services.trend_training_service import TREND_TRAINING_KIND, TrendTrainingService
 from app.workers.heartbeat_file import beat
@@ -43,6 +48,9 @@ async def run_jobs(settings: Settings, stop: threading.Event) -> None:
     engine = create_database_engine(settings.database_url)
     redis = create_redis(settings)
     history = create_market_history(
+        settings.market_engine_internal_url, settings.internal_api_token
+    )
+    news_titles = create_news_titles(
         settings.market_engine_internal_url, settings.internal_api_token
     )
     audit_stop = asyncio.Event()
@@ -73,10 +81,22 @@ async def run_jobs(settings: Settings, stop: threading.Event) -> None:
             AssetScoreRepository(engine),
             lambda: datetime.now(UTC),
         )
+        sentiment = SentimentScoringService(
+            engine,
+            jobs,
+            news_titles,
+            MlflowModelStore(settings.mlflow_tracking_uri),
+            SentimentRepository(engine),
+            lambda: datetime.now(UTC),
+        )
         worker = JobWorker(
             jobs,
             RedisJobEvents(redis, settings.service_name),
-            {TREND_TRAINING_KIND: training.run, ASSET_SCORE_TRAINING_KIND: asset_scores.run},
+            {
+                TREND_TRAINING_KIND: training.run,
+                ASSET_SCORE_TRAINING_KIND: asset_scores.run,
+                SENTIMENT_SCORING_KIND: sentiment.run,
+            },
             lambda: datetime.now(UTC),
             beat=lambda: beat(settings.heartbeat_file),
         )
@@ -87,6 +107,7 @@ async def run_jobs(settings: Settings, stop: threading.Event) -> None:
         audit_stop.set()
         await audit
         history.client.close()
+        news_titles.client.close()
         redis.close()
         engine.dispose()
         _logger.info("worker des calculs longs arrêté")

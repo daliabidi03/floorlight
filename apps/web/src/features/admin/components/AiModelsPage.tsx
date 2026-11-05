@@ -7,6 +7,7 @@ import type { TrendModelResponse } from "@/shared/lib/api/generated/ai-service";
 
 import { useTrendModels } from "../hooks/useTrendModels";
 import { AssetScoreModelsCard } from "./AssetScoreModelsCard";
+import { SentimentAnalysisCard } from "./SentimentAnalysisCard";
 import { TrendModelVersionsTable } from "./TrendModelVersionsTable";
 import { TrendTrainingCard } from "./TrendTrainingCard";
 
@@ -32,6 +33,7 @@ export function AiModelsPage() {
         description="Prédiction de tendance : versions par instrument, mesures hors échantillon face à la référence naïve, activation et ré-entraînement."
       />
       <AssetScoreModelsCard />
+      <SentimentAnalysisCard />
       <TrendTrainingCard />
       {models !== null ? (
         models.length === 0 ? (

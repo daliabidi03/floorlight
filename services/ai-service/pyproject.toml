@@ -31,6 +31,9 @@ dependencies = [
   # sous macOS, la roue habituelle n'a déjà que le processeur
   "xgboost-cpu==3.4.1 ; sys_platform == 'linux'",
   "xgboost==3.4.1 ; sys_platform != 'linux'",
+  "transformers>=5.22.1",
+  "sentencepiece>=0.2.2",
+  "sacremoses>=0.2.0",
 ]
 
 [dependency-groups]
@@ -64,7 +67,7 @@ plugins = ["pydantic.mypy"]
 
 # Bibliothèques de calcul sans annotations de types publiées : notre code reste vérifié strictement
 [[tool.mypy.overrides]]
-module = ["statsmodels.*", "shap.*", "lime.*", "sklearn.*"]
+module = ["statsmodels.*", "shap.*", "lime.*", "sklearn.*", "pandas.*", "transformers.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

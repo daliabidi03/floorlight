@@ -17,6 +17,7 @@ from app.api import (
     jobs,
     market_signals,
     predictions,
+    sentiment,
     trend_models,
 )
 from floorlight_auth import AUTHENTICATION_RESPONSES, get_authenticated_user
@@ -32,6 +33,8 @@ protected_router.include_router(predictions.router)
 protected_router.include_router(market_signals.router)
 protected_router.include_router(asset_scores.scores_router)
 protected_router.include_router(asset_analyses.router)
+protected_router.include_router(sentiment.reading_router)
+protected_router.include_router(sentiment.analysis_router)
 protected_router.include_router(asset_scores.models_router)
 protected_router.include_router(trend_models.router)
 protected_router.include_router(jobs.router)

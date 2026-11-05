@@ -51,7 +51,7 @@ import { normalizeForSearch } from "@/shared/lib/search-text";
 
 import { type FakeHandler, sentJson } from "./fake-api";
 import { jsonResponse } from "./render";
-import { fakeMarketSignals } from "./fake-ai";
+import { fakeInstrumentSentiment, fakeMarketSignals, fakeSentimentThemes } from "./fake-ai";
 
 /**
  * Réponses du moteur de marché pour les tests de l'interface (le serveur n'est pas démarré) :
@@ -342,6 +342,7 @@ export function marketHandlers(
 ): Record<string, FakeHandler> {
   const handlers: Record<string, FakeHandler> = {
     "GET /api/v1/market/markets": () => jsonResponse(200, FAKE_MARKETS),
+    "GET /api/v1/ai/sentiment/themes": () => jsonResponse(200, fakeSentimentThemes()),
     ...catalogueHandlers(),
     "GET /api/v1/market/macro-indicators": () => jsonResponse(200, FAKE_MACRO_RESPONSE),
     "GET /api/v1/market/economic-calendar": () => jsonResponse(200, FAKE_ECONOMIC_CALENDAR),
@@ -370,6 +371,8 @@ export function marketHandlers(
     // Aucune note tant qu'un test n'en fournit pas une (IA-PRD-04)
     handlers[`GET /api/v1/ai/asset-scores/${detail.symbol}`] = () =>
       jsonResponse(200, { symbol: detail.symbol, score: null });
+    handlers[`GET /api/v1/ai/sentiment/instruments/${detail.symbol}`] = () =>
+      jsonResponse(200, fakeInstrumentSentiment({ symbol: detail.symbol }));
   }
   return handlers;
 }

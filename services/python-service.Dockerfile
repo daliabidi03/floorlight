@@ -28,7 +28,8 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 FROM python:3.14.9-slim-trixie AS runtime
 ARG SERVICE
 RUN groupadd --system --gid 10001 floorlight \
-    && useradd --system --uid 10001 --gid floorlight --no-create-home floorlight
+    && useradd --system --uid 10001 --gid floorlight --no-create-home floorlight \
+    && install -d -o floorlight -g floorlight /models
 COPY --from=build /opt/venv /opt/venv
 WORKDIR /app
 COPY --from=build /src/services/${SERVICE}/app ./app

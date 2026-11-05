@@ -5,6 +5,7 @@ import { Link, useParams } from "react-router";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { AssetScoreCard } from "@/features/predictions/components/AssetScoreCard";
 import { MarketSignalsCard } from "@/features/predictions/components/MarketSignalsCard";
+import { SentimentCard } from "@/features/predictions/components/SentimentCard";
 import { TrendPredictionCard } from "@/features/predictions/components/TrendPredictionCard";
 import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
@@ -141,6 +142,7 @@ export function InstrumentPage() {
               <TrendPredictionCard symbol={sheet.instrument.symbol} />
               <MarketSignalsCard symbol={sheet.instrument.symbol} />
               <AssetScoreCard symbol={sheet.instrument.symbol} />
+              <SentimentCard symbol={sheet.instrument.symbol} />
             </>
           )}
           <InstrumentFundamentalsCard instrument={sheet.instrument} />
