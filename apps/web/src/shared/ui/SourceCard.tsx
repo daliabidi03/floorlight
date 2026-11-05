@@ -22,7 +22,7 @@ export function SourceCard({ provenance }: { provenance: Provenance }) {
       )}
       {method !== undefined && <p className="text-text-muted">{method}</p>}
       {sources.length > 0 && (
-        <ul className="flex max-h-56 flex-col gap-3 overflow-y-auto">
+        <ul className="flex flex-col gap-3">
           {sources.map((source) => (
             <li key={`${source.name}-${source.url ?? ""}`} className="flex flex-col gap-0.5">
               <p className="font-medium text-text">{source.name}</p>

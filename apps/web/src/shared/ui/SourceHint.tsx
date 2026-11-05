@@ -93,7 +93,7 @@ export function SourceHint({ provenance, label, className, children }: SourceHin
         onBlur={onBlur}
         onKeyDown={onKeyDown}
         className={classNames(
-          "cursor-help text-left decoration-current decoration-dotted underline-offset-4 hover:underline focus-visible:underline",
+          "cursor-help text-left decoration-current decoration-dotted decoration-1 underline-offset-4 hover:underline focus-visible:underline",
           className,
         )}
       >
@@ -123,7 +123,7 @@ export function SourceHint({ provenance, label, className, children }: SourceHin
           }}
           onPointerEnter={onPointerEnter}
           onPointerLeave={onPointerLeave}
-          className="z-50 w-[min(20rem,calc(100vw-2rem))] rounded-card border border-border bg-surface-1 p-4 text-sm text-text shadow-[0_18px_48px_var(--pane-shadow)]"
+          className="z-50 max-h-[min(24rem,var(--radix-popover-content-available-height))] w-[min(20rem,calc(100vw-2rem))] overflow-y-auto rounded-card border border-border bg-surface-1 p-4 text-sm text-text shadow-[0_18px_48px_var(--pane-shadow)]"
         >
           <SourceCard provenance={provenance} />
         </Popover.Content>

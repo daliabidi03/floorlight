@@ -82,7 +82,7 @@ export function HomeHero() {
               <SourceHint
                 provenance={openPlacesProvenance(places)}
                 label="instruments cotés en ce moment"
-                className="min-w-[3.1ch] font-display text-[clamp(3.25rem,6.5vw,5.75rem)] leading-none font-extralight tracking-[-0.05em] tabular-nums"
+                className="min-w-[2.7ch] font-display text-[clamp(3.25rem,6.5vw,5.75rem)] leading-none font-extralight tracking-[-0.05em] tabular-nums"
               >
                 {isKnown ? formatPlainNumber(summary.lit) : NOT_KNOWN}
               </SourceHint>

@@ -5,6 +5,47 @@
 
 ---
 
+## 05/11/2026 — Page d'accueil premium et logo : point de contrôle
+
+### Fait
+
+- **Fusion de la PR #8** selon la règle temporaire (entrée suivante).
+- **Accueil refait** (ADR-033) : vidéo du port de Hong Kong (Lam Bill, Pexels, licence vérifiée), plancher de lumière, sections de compositions différentes, ticket d'exécution réglable qui s'additionne (`marketValue`), logo « le F en dalles » et ses deux pistes écartées, champagne et encres, pied de page refait, avertissement dans le pied de page (NFR-10 modifié à la demande de l'utilisateur).
+- **Sources :** fiche `SourceHint` au survol, au focus et au toucher ; `market-engine` donne l'origine de chaque compte ; `e2e/public-links.spec.ts` survole chaque chiffre et vérifie chaque lien sur le réseau réel.
+- **Sous-agent critique :** douze remarques, toutes traitées (ADR-033).
+- **Effets hors de l'accueil :** les pastilles n'empruntent plus ni vert ni rouge sur tout le site ; le logo et le favicon changent partout, car ce sont les mêmes composants.
+
+### Vérification du point de contrôle
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `7998b47` | vert : 1 071 web, 22 + 43 + 18 + 33 + 16 + 3 bibliothèques Python, 1 167 market-engine, 136 ai-service, 19 risk-lab, Java, 190 parcours d'interface, images |
+| Parcours réels complets, même commit | 147 réussis, 1 rattrapé, 3 échecs : le décalage de l'accueil, corrigé ensuite, et un 504 sur `/ai/market-signals` sous charge (la route répond en 2 s au calme) |
+| Parcours rejoués après correction | `screens`, `home` : 10 sur 10 ; `markets`, `site-audit`, `public-links` : verts, 1 rattrapé (décalage du bandeau de cotations) |
+| Lighthouse mobile final | 90 (85, 90, 91), accessibilité 100, CLS 0 |
+| Trace `chrome-devtools` (téléphone simulé) | 60 images/s, aucune tâche longue, aucun décalage |
+
+**Pas encore une preuve de fusion :** les derniers commits sont limités à `HomeHero`, `SourceHint` et `SourceCard`. La vérification complète sera refaite sur le commit fusionné, après validation, avec l'application du logo et des couleurs au reste du site.
+
+### En cours
+
+- En attente de la validation de l'utilisateur.
+
+### Prochaine étape
+
+- Après validation : logo et couleurs sur le reste du site, puis tranche 7e.
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | Cinq composants de l'ancien premier écran ne servent plus (`GlassParallax`, `LiveRoomStatus`, `SpectrumBeam`, `SpectrumLegend`, `TopMoverPane`) | les supprimer avec l'accord de l'utilisateur (règle d'or 10) |
+| 2 | EXT-11 : la planète n'est plus le fond de l'accueil, mais une section | à valider ; `docs/01` n'a pas été modifié sur ce point |
+| 3 | Décalage ponctuel du bandeau de cotations de l'application, à l'écran « Marchés » de l'administration : parcours rattrapé, déjà vu avant cette refonte | à corriger, largeur des lignes du bandeau |
+| 4 | Sous-agents : le critique est le 4e de cette très longue session, la demande de l'utilisateur le réclamant expressément (règle d'or 8 : 3 au plus) | signalé à l'utilisateur |
+
+---
+
 ## 05/11/2026 — CI sobre, vérification locale temporaire, fusion de la PR #8
 
 ### Fait

@@ -81,15 +81,15 @@ Le bandeau quitte la page d'accueil. L'avertissement reste discret dans le pied 
 
 | Mesure | Avant allègement | Final |
 |---|---|---|
-| Lighthouse mobile, Performance (3 passages) | 86 (61, 86, 89) | **91 (90, 93, 91)** |
+| Lighthouse mobile, Performance (3 passages) | 86 (61, 86, 89) | **90 (85, 90, 91)** |
 | Accessibilité | 100 | **100** |
-| CLS | 0,020 | **0,002**, puis dernier décalage retiré |
-| Temps de blocage | 310 ms | 190 ms |
-| Poids au premier chargement | 1 178 Ko | 403 Ko |
+| CLS | 0,020 | **0** |
+| Temps de blocage | 310 ms | 170 ms |
+| Poids au premier chargement | 1 178 Ko | 404 Ko |
 
 **Ce qui a compté :** le plancher dessiné par tranches, après le repos de la page ; sur téléphone, la vidéo au premier geste ou après 5 s, comme la planète ; la hauteur du plancher en CSS ; un même élément pour le chiffre avant et après son arrivée.
 
-**Limite :** une mesure sur machine chargée (charge 11) a donné 83 (72, 83, 94). La note varie avec la charge de ce poste ; la mesure ci-dessus a été prise à charge 7.
+**Limite :** la médiane est au seuil, sans marge, et la note suit la charge de ce poste : 91 et 93 sur deux séries à charge 7 à 9, 83 sur une série à charge 11. La mesure ci-dessus est celle de la version finale, à charge 7.
 
 Trace `chrome-devtools` sur téléphone simulé (processeur ÷ 4, 4G rapide) : 541 images en 9 s, pire image 18 ms, aucune tâche longue, aucun décalage, console vide, une image de vidéo perdue au démarrage. La carte graphique reste celle du Mac : le coût sur un vrai téléphone d'entrée de gamme n'est pas mesuré.
 
