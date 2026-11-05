@@ -163,7 +163,7 @@ describe("Mode Réel différé (OBJ-03, ADR-007 D17)", () => {
     const coca = within(table).getByText("91,62").closest('[role="row"]');
     expect(bond).toHaveTextContent("Simulé");
     expect(coca).not.toHaveTextContent("Simulé");
-    expect(screen.getByText("Prix en direct")).toHaveTextContent("Réel différé");
+    expect(screen.getAllByRole("banner")[0]).toHaveTextContent("Réel différé");
   });
 
   it("chaque ligne de la liste dit le délai de sa cotation, ou pourquoi elle est simulée", async () => {

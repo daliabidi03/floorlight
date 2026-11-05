@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
 import { THEME_VARIANTS, usePreferences } from "./preferences";
+import { chooseInstrument } from "./orders";
 import {
   collectConsoleProblems,
   INTERFACE_STRUCTURE_ONLY,
@@ -137,7 +138,7 @@ test.describe("ordres sur la plateforme démarrée", () => {
       .getByRole("navigation", { name: "Navigation principale" })
       .getByRole("link", { name: "Trader" })
       .click();
-    await page.getByLabel("Instrument", { exact: true }).selectOption("AIR");
+    await chooseInstrument(page, "AIR");
     await page.getByLabel("Type d'ordre", { exact: true }).selectOption("LIMIT");
     await page.getByLabel("Quantité", { exact: true }).fill("5");
     await page.getByLabel("Cours limite (EUR)", { exact: true }).fill("1");

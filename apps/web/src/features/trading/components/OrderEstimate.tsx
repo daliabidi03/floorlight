@@ -99,7 +99,7 @@ export function OrderEstimate({
   const isConverted = preview.exchangePairs !== "";
   return (
     <div aria-live="polite" className="flex flex-col gap-3">
-      <dl className="grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
         <div>
           <dt className="text-text-muted">Prix estimé</dt>
           <dd className="font-numeric">
@@ -136,16 +136,8 @@ export function OrderEstimate({
             {formatNumber(fill.commission)} {currency}
           </dd>
         </div>
-        {preview.settlement !== null && preview.fee !== null && (
-          <div>
-            <dt className="text-text-muted">Total en {reference}</dt>
-            <dd className="font-numeric">
-              {formatAmount(Number(preview.settlement) + Number(preview.fee), reference)}
-            </dd>
-          </div>
-        )}
         {isConverted && (
-          <div className="sm:col-span-2">
+          <div className="col-span-2">
             <dt className="text-text-muted">
               <TermLabel label="Taux de change" code="exchange-rate" />
             </dt>
@@ -161,7 +153,7 @@ export function OrderEstimate({
           </div>
         )}
         {preview.cashAfter !== null && (
-          <div className="sm:col-span-2">
+          <div className="col-span-2">
             <dt className="text-text-muted">
               <TermLabel label="Liquidités après l'ordre" code="available-cash" />
             </dt>

@@ -366,13 +366,6 @@
  * ou si l'utilisateur demande moins de transparence, la carte redevient opaque.
  */
 @layer components {
-  .dashboard-backdrop {
-    background:
-      radial-gradient(60% 55% at 8% 0%, var(--backdrop-glow-1), transparent 70%),
-      radial-gradient(50% 45% at 95% 12%, var(--backdrop-glow-2), transparent 70%),
-      radial-gradient(60% 50% at 50% 100%, var(--backdrop-glow-3), transparent 70%);
-  }
-
   /* « Verre et lumière » : le fond de lumière, la vitre, la sphère et son anneau de spectre */
   .light-room {
     position: absolute;
@@ -380,7 +373,8 @@
     background:
       radial-gradient(46% 42% at 22% 12%, var(--page-glow-1), transparent 72%),
       radial-gradient(40% 40% at 86% 18%, var(--page-glow-2), transparent 72%),
-      radial-gradient(52% 46% at 62% 104%, var(--page-glow-3), transparent 72%);
+      radial-gradient(44% 44% at 6% 74%, var(--page-glow-2), transparent 72%),
+      radial-gradient(56% 50% at 66% 100%, var(--page-glow-3), transparent 72%);
   }
 
   .glass-pane {
@@ -492,6 +486,7 @@
   }
 
   .surface-glass {
+    position: relative;
     border-color: var(--glass-border);
     background-color: var(--glass-fill);
     box-shadow:
@@ -499,6 +494,52 @@
       0 14px 32px -20px var(--glass-shadow);
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
+  }
+
+  /* Sur téléphone, le verre sans flou : plus couvrant, et léger pour le processeur graphique */
+  @media (max-width: 1023px) {
+    .surface-glass {
+      background-color: color-mix(in srgb, var(--surface-1) 90%, transparent);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* Barre latérale et barres du haut : du verre posé sur le fond de lumière */
+  .glass-bar {
+    background-color: color-mix(in srgb, var(--surface-1) 78%, transparent);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+  }
+
+  @media (max-width: 1023px) {
+    .glass-bar {
+      background-color: var(--surface-1);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+
+  /* La lueur suit la souris (useGlassGlow) ; rien sur écran tactile ni avec moins d'animations */
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .surface-glass::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(
+        320px circle at var(--glow-x, 50%) var(--glow-y, 0%),
+        var(--glass-glow),
+        transparent 72%
+      );
+      transition: opacity var(--duration-standard) var(--ease-standard);
+    }
+
+    .surface-glass:hover::before {
+      opacity: 1;
+    }
   }
 
   @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
@@ -513,10 +554,6 @@
       -webkit-backdrop-filter: none;
       backdrop-filter: none;
     }
-
-    .dashboard-backdrop {
-      background: none;
-    }
   }
 }
 
@@ -528,4 +565,28 @@
   html {
     scroll-padding-top: 5rem;
   }
+}
+
+/*
+ * Sans carte graphique, le processeur refait chaque image : le verre devient plein, les animations
+ * continues s'arrêtent et le bandeau avance par petits sauts (ADR-030 ; 254 % de processeur mesurés
+ * sans cette règle). Hors de toute couche : elle doit passer devant les utilitaires `animate-*`.
+ */
+:root[data-rendering="light"] .surface-glass,
+:root[data-rendering="light"] .glass-pane,
+:root[data-rendering="light"] .glass-bar {
+  background-color: color-mix(in srgb, var(--surface-1) 90%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+:root[data-rendering="light"] .prism-ring,
+:root[data-rendering="light"] .ray,
+:root[data-rendering="light"] .animate-planet-glow,
+:root[data-rendering="light"] .animate-planet-flow {
+  animation: none;
+}
+
+:root[data-rendering="light"] .animate-ticker {
+  animation-timing-function: steps(240);
 }

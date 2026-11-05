@@ -31,6 +31,8 @@ import {
   NO_AUDIT_FILTERS,
   useAuditLog,
 } from "../hooks/useAuditLog";
+import { auditDetailText } from "../utils/audit-details";
+import { auditTargetLabel } from "../utils/audit-targets";
 import { AuditEntryPanel } from "./AuditEntryPanel";
 import { AuditIntegrityCard } from "./AuditIntegrityCard";
 import { ExportCsvButton } from "./ExportCsvButton";
@@ -51,7 +53,10 @@ function targetOf(entry: AuditLogEntryResponse): string {
   if (entry.targetType === null) {
     return "—";
   }
-  return entry.targetDisplayName ?? `${entry.targetType} ${entry.targetId ?? ""}`.trim();
+  return (
+    entry.targetDisplayName ??
+    `${auditTargetLabel(entry.targetType)} ${entry.targetId ?? ""}`.trim()
+  );
 }
 
 function actionOf(value: string): SearchAuditLogsActionItem | "" {
@@ -139,7 +144,7 @@ export function AuditLogPage() {
       render: (entry) => (
         <span className="text-text-muted">
           {Object.entries(entry.details)
-            .map(([name, value]) => `${name} : ${value}`)
+            .map(([name, value]) => auditDetailText(name, value))
             .join(" · ") || "—"}
         </span>
       ),

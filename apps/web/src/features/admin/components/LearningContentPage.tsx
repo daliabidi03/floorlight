@@ -175,7 +175,7 @@ export function LearningContentPage() {
       )}
       <Card title="Leçons">
         <div className="mb-4 flex flex-wrap items-end gap-4">
-          <div className="w-72">
+          <div className="w-full max-w-72">
             <TextField
               label="Rechercher une leçon"
               type="search"

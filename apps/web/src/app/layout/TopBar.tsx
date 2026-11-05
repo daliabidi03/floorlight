@@ -16,7 +16,7 @@ export function TopBar() {
   const { hasPermission } = useCurrentUser();
   const canReadMarkets = hasPermission("market:read");
   return (
-    <header className="flex h-14 min-w-0 items-center justify-between gap-2 border-b border-border bg-surface-1 px-2 sm:px-4 lg:px-6">
+    <header className="flex h-14 min-w-0 items-center justify-between gap-2 glass-bar border-b border-border px-2 sm:px-4 lg:px-6">
       {/* Sur un téléphone, la barre latérale n'est plus là : le logo mène ici à l'accueil */}
       <Link to="/" aria-label="Floorlight, page d'accueil" className="shrink-0 md:hidden">
         <BrandMark />

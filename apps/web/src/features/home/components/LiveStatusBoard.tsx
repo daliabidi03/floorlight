@@ -31,11 +31,11 @@ export function LiveStatusBoard() {
     <section
       ref={ref}
       aria-labelledby="live-board-title"
-      className="rounded-card border border-border bg-surface-1 font-numeric text-sm"
+      className="rounded-card surface-glass border font-numeric text-sm"
     >
       <h2
         id="live-board-title"
-        className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 text-xs tracking-widest text-text-muted uppercase"
+        className="flex items-center justify-between gap-3 border-b border-border px-4 py-3 text-xs text-text-muted"
       >
         <span>La salle, en ce moment</span>
         <span aria-hidden="true" className="flex items-center gap-1.5 text-accent-text">

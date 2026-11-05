@@ -106,7 +106,7 @@ export function NewsCard({ title, description, symbol, filterInstruments }: News
           <div aria-busy={news.isRefreshing} className="flex flex-col gap-4">
             {days.map((day) => (
               <div key={day.day}>
-                <h3 className="mb-2 font-numeric text-xs font-normal tracking-widest text-text-muted uppercase">
+                <h3 className="mb-2 text-sm font-medium font-normal text-text-muted">
                   {day.label}
                 </h3>
                 <ul

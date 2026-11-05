@@ -3,6 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { analyzeAccessibility } from "./accessibility";
 import { closeNotifications } from "./notifications";
 import { collectConsoleProblems, isAgainstRunningStack, signInAsNewClient } from "./session";
+import { chooseInstrument } from "./orders";
 
 /** Un instrument par classe d'actifs du sujet (OBJ-02) : action, obligation, matière première, devise. */
 const ONE_PER_CLASS = [
@@ -22,7 +23,7 @@ async function openFromSidebar(page: Page, name: string) {
 /** Achat au marché depuis l'écran Trader ; rend le titre du message affiché. */
 async function buy(page: Page, symbol: string, quantity: string): Promise<string> {
   await openFromSidebar(page, "Trader");
-  await page.getByLabel("Instrument", { exact: true }).selectOption(symbol);
+  await chooseInstrument(page, symbol);
   await page.getByLabel("Quantité", { exact: true }).fill(quantity);
   await expect(page.getByRole("region", { name: "Coût estimé" })).toContainText(
     /Prix estimé|L'ordre attendrait/,

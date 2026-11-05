@@ -144,6 +144,7 @@ Les valeurs de `.env.example` sont des valeurs **de développement** : changez t
 | `task env` | créer `.env` et y générer les clés de sécurité manquantes (lancé par `task up`) |
 | `task cert` | créer le certificat HTTPS de `localhost` avec mkcert, s'il manque (lancé par `task up`) |
 | `task seed` | comptes de démonstration, un par rôle |
+| `task audit:site` | audit complet sur la plateforme démarrée : chaque page de chaque rôle, liens, textes, axe dans les deux thèmes, 4 largeurs |
 | `task db:backup` · `task db:backups` | sauvegarder la base et MLflow dans `backups/` · lister les sauvegardes |
 | `task db:restore NAME=<nom>` | restaurer une sauvegarde (une sauvegarde de sécurité est prise avant) |
 | `task db:restore:test` | preuve de bout en bout, en développement : sauvegarde, base vidée, restauration, mêmes comptes et même chaîne d'audit |

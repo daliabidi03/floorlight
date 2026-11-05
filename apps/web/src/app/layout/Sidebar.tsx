@@ -33,7 +33,7 @@ export function Sidebar() {
     <nav
       aria-label="Navigation principale"
       className={classNames(
-        "sticky top-0 z-20 flex h-screen shrink-0 flex-col border-r border-border bg-surface-1 transition-[width] duration-200",
+        "glass-bar sticky top-0 z-20 flex h-screen shrink-0 flex-col border-r border-border transition-[width] duration-200",
         isCollapsed ? "w-[var(--sidebar-width-collapsed)]" : "w-[var(--sidebar-width)]",
       )}
     >
@@ -50,7 +50,7 @@ export function Sidebar() {
           <div key={group.label} className="mb-3">
             <p
               className={classNames(
-                "px-5 pb-1 text-xs font-medium tracking-wide text-text-muted uppercase",
+                "px-5 pb-1 text-sm font-medium text-text-muted",
                 isCollapsed && "sr-only",
               )}
             >

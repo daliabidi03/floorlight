@@ -67,7 +67,7 @@ export function NewsFeedsPanel() {
       render: (feed) => (
         <span className="flex flex-col">
           <span className="font-medium text-text">{feed.publisher}</span>
-          <span className="font-numeric text-xs text-text-muted">
+          <span className="font-numeric text-sm text-text-muted">
             {feed.code} · {LANGUAGE_LABELS[feed.language]}
           </span>
           <a

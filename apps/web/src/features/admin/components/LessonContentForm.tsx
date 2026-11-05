@@ -4,7 +4,7 @@ import { Controller, useFieldArray, useForm } from "react-hook-form";
 
 import type { CatalogueResponse } from "@/shared/lib/api/generated/core-api";
 import { Button } from "@/shared/ui/Button";
-import type { ComboboxOption } from "@/shared/ui/MultiCombobox";
+import type { ComboboxOption } from "@/shared/ui/combobox-options";
 import { MultiCombobox } from "@/shared/ui/MultiCombobox";
 import { Notice } from "@/shared/ui/Notice";
 import { SelectField } from "@/shared/ui/SelectField";

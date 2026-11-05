@@ -6,7 +6,10 @@ import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { useSession } from "@/features/auth/hooks/useSession";
 import { classNames } from "@/shared/lib/class-names";
 import { useSessionStore } from "@/shared/lib/session-store";
+import { useGlassGlow } from "@/shared/lib/useGlassGlow";
+import { useLightRenderingMark } from "@/shared/lib/useLightRenderingMark";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
+import { GlassSurface } from "@/shared/ui/GlassSurface";
 import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 import { Tooltip } from "radix-ui";
 
@@ -78,6 +81,8 @@ export function PublicLayout() {
   const menuId = useId();
   const location = useLocation();
   const isMenuOpen = menuOpenOn === location.pathname;
+  useGlassGlow();
+  useLightRenderingMark();
   // Une page publique est affichée : la déconnexion volontaire est terminée, et les données de
   // l'utilisateur sont oubliées (aucun écran protégé n'est plus affiché pour les relire). Revenir
   // ensuite sur un écran protégé renverra vers la connexion, comme pour toute session absente.
@@ -87,7 +92,8 @@ export function PublicLayout() {
     }
   }, [sessionStatus, acknowledgeSignOut, queryClient]);
   return (
-    <div className="flex min-h-screen flex-col bg-bg text-text">
+    <div className="relative isolate flex min-h-screen flex-col bg-bg text-text">
+      <div aria-hidden="true" className="light-room fixed -z-10" />
       <a
         href="#main-content"
         className="sr-only z-50 rounded-field bg-accent px-4 py-2 text-accent-contrast focus:not-sr-only focus:fixed focus:top-2 focus:left-2"
@@ -172,9 +178,11 @@ export function PublicLayout() {
           aria-hidden="true"
           className="terminal-grid pointer-events-none absolute inset-x-0 top-0 -z-10 h-96"
         />
-        <PageTransition>
-          <Outlet />
-        </PageTransition>
+        <GlassSurface>
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
+        </GlassSurface>
       </main>
       <SiteFooter />
     </div>

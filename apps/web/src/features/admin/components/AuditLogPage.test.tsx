@@ -6,6 +6,7 @@ import { useToastStore } from "@/shared/ui/toast-store";
 import { captureDownloads } from "@/test/downloads";
 import { type FakeHandler, fakeAccount, sessionHandlers, stubPlatform } from "@/test/fake-api";
 import { jsonResponse, renderAppAt } from "@/test/render";
+import { auditTargetLabel } from "../utils/audit-targets";
 
 const ENTRY = {
   id: 42,
@@ -52,6 +53,12 @@ describe("Journal d'audit (SEC-07, EXT-07)", () => {
     expect(row).toHaveTextContent("before : TRADER");
     expect(row).toHaveTextContent("abababababab…");
     expect(row).not.toHaveTextContent("@");
+  });
+
+  it("nomme en français une cible sans nom propre, jamais par son code", () => {
+    expect(auditTargetLabel("ORDER")).toBe("Ordre");
+    expect(auditTargetLabel("MARKET_SCENARIO")).toBe("Scénario de marché");
+    expect(auditTargetLabel("TYPE_FUTUR")).toBe("TYPE_FUTUR");
   });
 
   it("cherche dans tout le journal, trie par date et ouvre une ligne en entier", async () => {

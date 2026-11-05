@@ -147,18 +147,26 @@ function composite(top: string, alpha: number, bottom: string): string {
   return `#${mixed.map((channel) => channel.toString(16).padStart(2, "0")).join("")}`;
 }
 
+const PAGE_GLOWS = ["--page-glow-1", "--page-glow-2", "--page-glow-3"];
+
 describe.each(Object.entries(variants))(
   "tableau de bord « verre » — thème %s (ADR-022 D9)",
   (_name, tokens) => {
-    // Le pire cas : une carte en verre posée au cœur de chaque lueur du fond, à pleine intensité
-    const glowsOnBackground = ["--backdrop-glow-1", "--backdrop-glow-2", "--backdrop-glow-3"].map(
-      (glow) => {
-        const { color, alpha } = translucent(tokens, glow);
-        return composite(color, alpha, resolve(tokens, "--bg"));
-      },
+    // Le pire cas : une carte en verre posée au cœur de chaque lueur du fond, à pleine intensité,
+    // ou là où deux lueurs se croisent
+    const glowOver = (glow: string, backdrop: string) => {
+      const { color, alpha } = translucent(tokens, glow);
+      return composite(color, alpha, backdrop);
+    };
+    const background = resolve(tokens, "--bg");
+    const glowsOnBackground = PAGE_GLOWS.map((glow) => glowOver(glow, background));
+    const crossedGlows = PAGE_GLOWS.flatMap((glow) =>
+      PAGE_GLOWS.filter((other) => other !== glow).map((other) =>
+        glowOver(other, glowOver(glow, background)),
+      ),
     );
     const fill = translucent(tokens, "--glass-fill");
-    const glassCards = [resolve(tokens, "--bg"), ...glowsOnBackground].map((backdrop) =>
+    const glassCards = [background, ...glowsOnBackground, ...crossedGlows].map((backdrop) =>
       composite(fill.color, fill.alpha, backdrop),
     );
 

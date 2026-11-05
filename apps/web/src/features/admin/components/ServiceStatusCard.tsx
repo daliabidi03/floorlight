@@ -46,7 +46,7 @@ export function ServiceStatusCard({ service }: { service: ServiceHealthView }) {
     <article
       aria-busy={isChecking}
       aria-labelledby={`service-${service.name}`}
-      className="flex h-full min-w-0 flex-col gap-3 rounded-card border border-border bg-surface-1 p-5"
+      className="flex h-full min-w-0 flex-col gap-3 rounded-card surface-glass border p-5"
     >
       {/* Sur un écran étroit, l'état passe sous le nom plutôt que d'élargir la carte (NFR-03). */}
       <header className="flex items-start justify-between gap-3">

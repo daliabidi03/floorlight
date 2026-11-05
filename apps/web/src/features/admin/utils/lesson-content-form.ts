@@ -34,6 +34,21 @@ export const BLOCK_KIND_LABELS: Record<BlockRequestKind, string> = {
 };
 
 /** Le nom de chaque schéma interactif (ADR-023 D4, F-EDU) : un nouveau schéma sans nom ne compile pas. */
+const DIAGRAM_VARIANT_LABELS: Record<string, string> = {
+  BUY: "Achat",
+  SELL: "Vente",
+  CALL: "Option d'achat (call)",
+  PUT: "Option de vente (put)",
+  COVERED_CALL: "Achat couvert (covered call)",
+  STRADDLE: "Straddle",
+  BULL_CALL_SPREAD: "Écart haussier (bull call spread)",
+};
+
+/** Nom français d'une variante de schéma ; une variante encore inconnue reste lisible telle quelle. */
+export function diagramVariantLabel(variant: string): string {
+  return DIAGRAM_VARIANT_LABELS[variant] ?? variant;
+}
+
 export const DIAGRAM_LABELS: Record<DiagramKindResponseType, string> = {
   ORDER_BOOK: "Carnet d'ordres",
   TOTAL_RETURN: "Rendement total d'une action",

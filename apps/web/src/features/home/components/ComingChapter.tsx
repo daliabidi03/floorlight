@@ -23,7 +23,7 @@ export function ComingChapter({ id, phase, lead, takeaway, capabilities }: Comin
   return (
     <HomeChapter id={id} lead={lead} takeaway={takeaway}>
       <div className="rounded-card border border-dashed border-border p-6">
-        <p className="inline-flex items-center gap-2 rounded-field border border-border px-2.5 py-1 font-numeric text-xs tracking-widest text-text-muted uppercase">
+        <p className="inline-flex items-center gap-2 rounded-field border border-border px-2.5 py-1 text-sm font-medium text-text-muted">
           À venir · {phase}
         </p>
         <p className="mt-4 text-sm text-text-muted">

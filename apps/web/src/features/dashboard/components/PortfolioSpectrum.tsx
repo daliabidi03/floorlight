@@ -1,17 +1,11 @@
 import { usePortfolioAllocation } from "@/features/portfolios/hooks/usePortfolios";
+import { rayColorOf } from "@/features/portfolios/utils/asset-class-rays";
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
 import { formatRate } from "@/shared/i18n/format";
 import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 const CASH = "CASH";
-const RAY_TOKENS: Record<string, string> = {
-  EQUITY: "--ray-equity",
-  BOND: "--ray-bond",
-  COMMODITY: "--ray-commodity",
-  FOREX: "--ray-forex",
-  CASH: "--ray-cash",
-};
 
 function labelOf(key: string): string {
   return key === CASH ? "Liquidités" : ASSET_CLASS_LABELS[key as AssetClass].plural;
@@ -19,7 +13,10 @@ function labelOf(key: string): string {
 
 /** Le portefeuille décomposé comme la lumière : une bande par classe d'actifs, à sa vraie part. */
 export function PortfolioSpectrum({ portfolioId }: { portfolioId: string }) {
-  const { allocation } = usePortfolioAllocation(portfolioId);
+  const { allocation, error } = usePortfolioAllocation(portfolioId);
+  if (error !== null) {
+    return <p className="text-sm text-text-muted">Répartition indisponible pour le moment.</p>;
+  }
   if (allocation === null) {
     return <Skeleton className="h-16 w-full" />;
   }
@@ -34,7 +31,7 @@ export function PortfolioSpectrum({ portfolioId }: { portfolioId: string }) {
             style={{
               width: `${String(Number(slice.share) * 100)}%`,
               minWidth: "3px",
-              background: `var(${RAY_TOKENS[slice.key] ?? "--ray-cash"})`,
+              background: rayColorOf(slice.key),
             }}
           />
         ))}
@@ -45,7 +42,7 @@ export function PortfolioSpectrum({ portfolioId }: { portfolioId: string }) {
             <span
               aria-hidden="true"
               className="size-2 rounded-full"
-              style={{ background: `var(${RAY_TOKENS[slice.key] ?? "--ray-cash"})` }}
+              style={{ background: rayColorOf(slice.key) }}
             />
             <span className="text-text-muted">{labelOf(slice.key)}</span>
             <span className="font-numeric text-text">{formatRate(slice.share, 1)}</span>

@@ -3,6 +3,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { analyzeAccessibility } from "./accessibility";
 import { closeNotifications } from "./notifications";
 import { collectConsoleProblems, isAgainstRunningStack, signInAsNewClient } from "./session";
+import { chooseInstrument } from "./orders";
 
 async function expectNoAccessibilityViolation(page: Page) {
   const results = await analyzeAccessibility(page);
@@ -15,7 +16,7 @@ async function prepareCocaColaPurchase(page: Page, quantity: string) {
     .getByRole("navigation", { name: "Navigation principale" })
     .getByRole("link", { name: "Trader" })
     .click();
-  await page.getByLabel("Instrument", { exact: true }).selectOption("KO");
+  await chooseInstrument(page, "KO");
   await page.getByLabel("Quantité", { exact: true }).fill(quantity);
 }
 

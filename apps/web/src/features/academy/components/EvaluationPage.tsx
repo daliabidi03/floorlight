@@ -80,7 +80,7 @@ export function EvaluationPage() {
             />
           )}
           {evaluation === null && (
-            <section className="flex flex-col items-start gap-4 rounded-card border border-border bg-surface-1 p-5">
+            <section className="flex flex-col items-start gap-4 rounded-card surface-glass border p-5">
               <p className="flex items-start gap-2 text-text">
                 <ClipboardCheck
                   size={20}
@@ -98,7 +98,7 @@ export function EvaluationPage() {
           {evaluation !== null && result === null && (
             <section
               aria-label="Questions de l'évaluation"
-              className="rounded-card border border-border bg-surface-1 p-5"
+              className="rounded-card surface-glass border p-5"
             >
               <QuizForm
                 key={evaluation.attemptId}
@@ -122,7 +122,7 @@ export function EvaluationPage() {
           {result !== null && (
             <section
               aria-label="Correction de l'évaluation"
-              className="rounded-card border border-border bg-surface-1 p-5"
+              className="rounded-card surface-glass border p-5"
             >
               <QuizResults
                 result={result}

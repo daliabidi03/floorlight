@@ -5,6 +5,63 @@
 
 ---
 
+## 04/11/2026 — Verre partout, critique indépendante, rendu sans carte graphique
+
+### Fait
+
+- **`main` à jour de B** : fusion de la PR #1, CI verte sur le commit de fusion.
+- **Verre sur tout le site et globe partout** (PR #2, `4e26b7c`).
+- **Corrections de la critique indépendante** (ADR-030 D5) : Trader en deux colonnes, recherche d'instrument, Marchés sans défilement interne, Portefeuilles avec courbe et spectre, bandeau d'une ligne sur téléphone.
+- **Défaut réel trouvé par la CI : 254 % de processeur sans carte graphique** (ADR-030 D4). Le budget de latence de la PR #2 a échoué quatre fois de suite, toutes routes ralenties, sans aucun service modifié. J'ai d'abord cru à un exécuteur saturé et relancé le job : le même échec est revenu. La mesure a montré que le tableau de bord ouvert occupait 2,5 cœurs en rendu logiciel. Corrigé à la cause, budget intact.
+- **Défaut que j'avais introduit, corrigé** : la preuve de restauration écrasait `playwright-report`, dont `task perf:reference` a besoin ; elle a maintenant son rapport.
+- **Défauts de l'écran vus sur les captures, corrigés** : noms de place et source de cotation qui débordaient sur la colonne voisine ; seuil de protection qui se refermait une fois saisi (test écrit d'abord) ; symbole inconnu ou non négociable dans l'adresse (`?symbol=`) gardé dans le ticket.
+- **Défauts de ma propre refonte, trouvés par les parcours réels et corrigés** : retirer le défilement interne de Marchés repoussait Actualités et Économie sous une liste de 82 000 px, d'où trois onglets ; une page descendue plus bas que la liste ne dessinait plus aucune ligne et ne demandait plus la suite (test écrit d'abord).
+- **Parcours réels en local** : à charge 56 à 82, 17 échecs sur 25, tous des délais de 5 s dépassés ; à charge 5 à 10 et un seul worker, 14 passés et 2 vrais défauts (ci-dessus). Le verdict final revient à la CI.
+- **Lighthouse mobile sur le vrai Nginx** : 91 (94, 91, 90), accessibilité 100, CLS 0.
+
+- **Audit complet du site (section 3 de la demande)**, `e2e/site-audit.spec.ts` et `task audit:site` : chaque page de chaque rôle (19 visiteur, 57 client, 106 administrateur), chaque lien interne, axe dans les deux thèmes, 1 440, 768, 390 et 320 px, sur vraies données.
+
+  | Contrôle | Résultat | Trouvé et corrigé |
+  |---|---|---|
+  | Liens internes | 182 pages, aucun lien mort | rien |
+  | Console du navigateur | aucune erreur | rien |
+  | axe-core, sombre et clair | aucune violation | rien |
+  | Affichage aux 4 largeurs | 1 débordement | `/academy/learners` : 9 px à 320 px ; champ de largeur fixe, et deux autres identiques par prévention |
+  | Identifiants internes visibles | 5 | `ADR-017` (Statistiques), `NFR-01` (Supervision), `ADR-018` (santé de la base), codes `ST-…` et « Phase 8 » (écrans prévus) ; journal d'audit en français (`ORDER`, `side : BUY`, dates ISO, nombres), la ligne ouverte en entier gardant les valeurs brutes ; variantes de schéma de l'éditeur de leçons (`BUY`, `COVERED_CALL`…) |
+  | Valeurs techniques, dates et nombres hors format | aucun | rien |
+  | Mêmes chiffres partout | total identique sur 3 écrans, liquidités + investi = total au centime | test ajouté |
+  | Formats de tableau | 2 écarts | prix et variations de Marchés alignés à droite ; symboles, devises et délais passés de 12 à 14 px |
+  | Fautes | aucune sur l'interface et 19 000 mots de l'Académie et du glossaire | rien |
+  | États vide, chargement, erreur | couverts par `screen-states.spec.ts` | rien de neuf |
+
+- **Fond de page dans le test de contraste** : le test lisait d'anciens jetons, `--backdrop-glow-*`, que plus rien n'affichait. Il lit maintenant le vrai fond, lueurs croisées comprises, et les jetons morts sont retirés.
+- **Parcours des paramètres de simulation** : un échec ne laisse plus la plateforme en rejeu ×1000 pour les parcours suivants.
+
+- **Défauts trouvés par la CI de la PR #3, corrigés** : le cadre d'attente du globe, plus haut de 96 px que la carte 2D qui le remplace sans carte graphique, décalait Découvrir ; la carte « Mes parties » des scénarios était poussée hors de l'écran à l'arrivée des scénarios (décalage 0,1165) ; le message « Une seule journée… », sur 4 lignes dans une colonne étroite, agrandissait l'en-tête du tableau de bord (0,107) ; le journal d'audit écrivait `stopPrice : null`. Le test du bandeau lisait aussi le texte court caché ; celui de la liste supposait 16 lignes ; celui du mouvement cliquait avant que le navigateur ait annoncé la préférence (cause déduite : il passe en local, je ne l'ai pas reproduit).
+
+**Limites de l'audit, à dire honnêtement :**
+
+- les fautes ont été cherchées par un outil (mots rares proches d'un mot fréquent, accents manquants), pas par une relecture humaine ;
+- le crawl suit les liens, il ne clique pas sur chaque bouton : ceux-ci relèvent des parcours par écran ;
+- le client audité est `trader@floorlight.test` ; un client avec des positions est couvert par `screen-states.spec.ts`, sans axe aux 4 largeurs ;
+- le jargon a été vérifié sur les colonnes et les formulaires (bulles « C'est quoi ? »), pas phrase par phrase.
+
+### En cours
+
+- Fusion de la PR #3, CI verte.
+
+### Prochaine étape
+
+- Tranche 7b : régimes de marché et anomalies, score de risque et performance attendue par actif (IA-PRD-03, IA-PRD-04).
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | Aucune relecture indépendante des écrans refaits : les trois sous-agents de la session sont déjà utilisés (règle d'or 8) | relecture à la prochaine session |
+
+---
+
 ## 04/11/2026 — Sauvegardes et reconstruction après l'incident
 
 ### Fait
@@ -58,9 +115,12 @@
 - `simulation-settings.spec.ts` doit remettre le moteur en Réel différé même s'il échoue.
 - `market-data.spec.ts` compte des lignes sur la première page du journal d'audit, comme le faisait `simulation-settings.spec.ts`.
 
+- **CI de la PR #1 verte, 13 jobs sur 13**, preuve de restauration comprise ; direction B fusionnée dans `main` (`c32be36`). Les branches A et C restent locales, non poussées.
+- **Application de B à tout le site, première tranche** : fond de lumière commun, cartes en verre partout, lueur au survol, barres en verre, titres en Sora fine, globe 3D sur le tableau de bord et Découvrir, qui tourne vers la ville choisie.
+
 ### En cours
 
-- CI de la PR #1, puis fusion de la direction B dans `main`.
+- Application de B : reste des écrans, puis audit complet.
 
 ---
 

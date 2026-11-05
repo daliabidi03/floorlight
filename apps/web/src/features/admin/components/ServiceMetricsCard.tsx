@@ -98,8 +98,8 @@ export function ServiceMetricsCard({ metrics }: { metrics: SupervisionMetricsRes
             )}
             <span>
               API au gateway : 95e centile à {milliseconds(latency)}, objectif sous{" "}
-              {formatNumber(metrics.apiLatencyTargetMilliseconds, MILLISECOND_DIGITS)} ms (NFR-01)
-              {isWithinTarget ? " — tenu." : " — dépassé."}
+              {formatNumber(metrics.apiLatencyTargetMilliseconds, MILLISECOND_DIGITS)} ms :{" "}
+              {isWithinTarget ? "tenu." : "dépassé."}
             </span>
           </p>
           <DataTable

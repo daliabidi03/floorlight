@@ -31,7 +31,7 @@ export function IndexList({
   return (
     <section
       aria-labelledby="major-indices-title"
-      className="flex min-w-0 flex-col rounded-card border border-border bg-surface-1 p-5 lg:self-start"
+      className="flex min-w-0 flex-col rounded-card surface-glass border p-5 lg:self-start"
     >
       <h3 id="major-indices-title" className="text-lg">
         {title}
@@ -59,7 +59,7 @@ export function IndexList({
                 <Monogram symbol={item.symbol} size="sm" />
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 block text-sm font-medium">{item.name}</span>
-                  <span className="font-numeric text-xs text-text-muted">{item.symbol}</span>
+                  <span className="font-numeric text-sm text-text-muted">{item.symbol}</span>
                 </span>
                 <span className="flex flex-col items-end gap-0.5">
                   <span className="font-numeric text-sm tabular-nums">

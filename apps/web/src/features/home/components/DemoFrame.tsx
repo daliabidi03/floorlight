@@ -16,9 +16,9 @@ interface DemoFrameProps {
  */
 export function DemoFrame({ label, badge, inWords, children }: DemoFrameProps) {
   return (
-    <figure className="rounded-card border border-border bg-surface-1">
+    <figure className="rounded-card surface-glass border">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3">
-        <p className="font-numeric text-xs tracking-widest text-text-muted uppercase">{label}</p>
+        <p className="text-sm font-medium text-text-muted">{label}</p>
         {badge}
       </div>
       <div className="p-5">{children}</div>

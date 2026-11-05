@@ -38,9 +38,7 @@ export function CommodityFundamentals({
             className="flex flex-col gap-1 rounded-card border border-border bg-surface-2 p-4"
           >
             <div className="flex items-center gap-2">
-              <p className="text-xs font-medium tracking-wide text-text-muted uppercase">
-                Dernier chiffre officiel
-              </p>
+              <p className="text-sm font-medium text-text-muted">Dernier chiffre officiel</p>
               <DataBadge kind="official" />
             </div>
             <p className="font-semibold text-text">{label?.title ?? report.report}</p>
@@ -68,9 +66,7 @@ export function CommodityFundamentals({
             key={factor.title}
             className="flex flex-col gap-2 rounded-card border border-border bg-surface-2 p-4"
           >
-            <p className="text-xs font-medium tracking-wide text-text-muted uppercase">
-              {FACTOR_SIDE_LABELS[factor.side]}
-            </p>
+            <p className="text-sm font-medium text-text-muted">{FACTOR_SIDE_LABELS[factor.side]}</p>
             <p className="font-semibold text-text">{factor.title}</p>
             <p className="text-sm text-text">{factor.explanation}</p>
             <p className="text-sm text-text">

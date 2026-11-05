@@ -6,6 +6,7 @@ import type { PublicPlaceResponse } from "@/shared/lib/api/generated/market-engi
 import { toProblem } from "@/shared/lib/api/problem";
 import { classNames } from "@/shared/lib/class-names";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import { useMediaQuery } from "@/shared/lib/use-media-query";
 import { useNow } from "@/shared/lib/use-now";
 import { Button } from "@/shared/ui/Button";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -14,6 +15,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import type { LiveQuote } from "../api/quote-store";
+import { PlanetStage } from "../planet3d/PlanetStage";
 import { useLiveQuotes } from "../hooks/useLiveQuotes";
 import { usePublicPlaces } from "../hooks/usePublicPlaces";
 import { overTheCounter, type PlaceHub, placeHubs, planetTakeaway } from "../utils/planet";
@@ -25,6 +27,7 @@ import { SessionStateBadge } from "./SessionStateBadge";
 const PlanetMap = lazy(async () => ({ default: (await import("./PlanetMap")).PlanetMap }));
 
 const ONE_MINUTE_MS = 60_000;
+const TOUCH_SCREEN_QUERY = "(max-width: 1023px) and (pointer: coarse)";
 /** Hauteur réservée aux lignes sous la liste des villes (gré à gré, « À retenir », légende, sources). */
 const PLANET_FOOTER_HEIGHT = "min-h-44";
 
@@ -126,6 +129,8 @@ const PlanetView = memo(function PlanetView({
   const timezone = usePreferencesStore((state) => state.timezone);
   const [chosenCity, setChosenCity] = useState<string | null>(null);
   const [isTableShown, setIsTableShown] = useState(false);
+  // Sur écran tactile, la carte reste plate : plus légère, et ses villes se touchent (ADR-030 D3)
+  const isTouchScreen = useMediaQuery(TOUCH_SCREEN_QUERY);
   const hubs = useMemo(() => placeHubs(places), [places]);
   const otc = overTheCounter(places);
   const selected: PlaceHub | null =
@@ -137,6 +142,17 @@ const PlanetView = memo(function PlanetView({
   const openCount = places.filter((place) => place.sessionState === "OPEN").length;
   const summary = `Carte du monde : ${String(openCount)} places de cotation ouvertes sur ${String(places.length)}, dans ${String(hubs.length)} villes ; la nuit couvre la moitié du globe opposée au soleil.`;
 
+  const flatMap = (
+    <PlanetMap
+      hubs={hubs}
+      now={now}
+      selectedCity={selected?.city ?? null}
+      onSelect={setChosenCity}
+      summary={summary}
+      isCompact={isCompact}
+    />
+  );
+
   return (
     <div className="flex flex-col gap-4">
       <div
@@ -147,14 +163,19 @@ const PlanetView = memo(function PlanetView({
       >
         <div className="min-w-0">
           <Suspense fallback={<MapPlaceholder />}>
-            <PlanetMap
-              hubs={hubs}
-              now={now}
-              selectedCity={selected?.city ?? null}
-              onSelect={setChosenCity}
-              summary={summary}
-              isCompact={isCompact}
-            />
+            {isTouchScreen ? (
+              flatMap
+            ) : (
+              <div className="flex min-h-[26rem] items-center justify-center">
+                <PlanetStage
+                  className="relative size-full"
+                  frameClassName="relative aspect-square w-full max-w-[26rem] overflow-hidden"
+                  label={summary}
+                  fallback={flatMap}
+                  {...(selected === null ? {} : { focusLongitude: selected.longitude })}
+                />
+              </div>
+            )}
           </Suspense>
         </div>
         {/* Sur grand écran, le détail prend la hauteur de la carte et défile : survoler une ville
@@ -181,9 +202,10 @@ const PlanetView = memo(function PlanetView({
           return (
             <Button
               key={hub.city}
-              variant={hub.city === selected?.city ? "primary" : "secondary"}
+              variant="secondary"
               size="sm"
               aria-pressed={hub.city === selected?.city}
+              className={hub.city === selected?.city ? "border-accent text-accent-text" : ""}
               onFocus={() => {
                 setChosenCity(hub.city);
               }}
@@ -192,7 +214,7 @@ const PlanetView = memo(function PlanetView({
               }}
             >
               {hub.city}
-              <span className="font-numeric text-xs">
+              <span className="font-numeric text-sm">
                 {String(open)}/{String(hub.places.length)}
               </span>
             </Button>

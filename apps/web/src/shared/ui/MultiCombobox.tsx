@@ -2,12 +2,8 @@ import { X } from "lucide-react";
 import { type KeyboardEvent, useId, useState } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
-import { normalizeForSearch } from "@/shared/lib/search-text";
 
-export interface ComboboxOption {
-  value: string;
-  label: string;
-}
+import { type ComboboxOption, matchingOptions } from "./combobox-options";
 
 interface MultiComboboxProps {
   label: string;
@@ -43,16 +39,11 @@ export function MultiCombobox({
   const [text, setText] = useState("");
   const [isOpen, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
-  const needle = normalizeForSearch(text.trim());
-  const suggestions = options
-    .filter(
-      (option) =>
-        !values.includes(option.value) &&
-        (needle === "" ||
-          normalizeForSearch(option.label).includes(needle) ||
-          normalizeForSearch(option.value).includes(needle)),
-    )
-    .slice(0, MAX_SUGGESTIONS);
+  const suggestions = matchingOptions(
+    options.filter((option) => !values.includes(option.value)),
+    text,
+    MAX_SUGGESTIONS,
+  );
   const isListShown = isOpen && suggestions.length > 0;
   const labelOf = (value: string) =>
     options.find((option) => option.value === value)?.label ?? value;

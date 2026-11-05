@@ -27,7 +27,7 @@ export const ORDER_TYPE_GLOSSARY_CODES: Record<OrderResponseOrderType, GlossaryC
 };
 
 export const TIME_IN_FORCE_LABELS: Record<OrderResponseTimeInForce, string> = {
-  DAY: "Jour (jusqu'à la clôture)",
+  DAY: "Jour",
   GTC: "Jusqu'à annulation",
 };
 

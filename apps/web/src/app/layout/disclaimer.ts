@@ -7,6 +7,28 @@ export const DISCLAIMER_TAIL = "argent virtuel · aucun conseil en investissemen
 /** Avant la connexion, ou sans accès aux marchés : le mode n'est pas connu, rien n'est promis. */
 const UNKNOWN_MODE = "Prix réels de sources publiques ou simulés, toujours signalés";
 
+/** Le mode en quelques mots, pour la ligne unique du bandeau sur téléphone. */
+function shortPricesDescription(status: MarketStatusResponse | null): string {
+  if (status === null) {
+    return "Prix réels ou simulés";
+  }
+  if (!status.isFeedRunning) {
+    return "Prix figés";
+  }
+  if (status.mode === "HISTORICAL_REPLAY") {
+    return "Prix rejoués";
+  }
+  if (status.mode === "SIMULATED" || fallbackExplanation(status.realDelayed, "UTC") !== null) {
+    return "Prix simulés";
+  }
+  return "Prix réels ou différés";
+}
+
+/** Bandeau court sur téléphone : même vérité sur le mode, sans prendre trois lignes d'écran. */
+export function shortDisclaimerText(status: MarketStatusResponse | null): string {
+  return `${shortPricesDescription(status)} · argent virtuel · aucun conseil`;
+}
+
 /**
  * D'où viennent les prix affichés, selon le mode du moteur de marché (règle d'or 6 : jamais un prix
  * simulé présenté comme réel). Décision du 28/10/2026 : le bandeau dit la vérité du mode actif.

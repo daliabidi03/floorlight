@@ -64,6 +64,8 @@ type OpenValues = z.infer<typeof openSchema>;
 interface OpenPortfolioModalProps {
   /** Libellé du bouton : « Ouvrir mon premier portefeuille » quand la liste est vide. */
   triggerLabel?: string;
+  /** Secondaire quand la page montre déjà des portefeuilles : le contenu passe avant le bouton. */
+  triggerVariant?: "primary" | "secondary";
 }
 
 /**
@@ -73,6 +75,7 @@ interface OpenPortfolioModalProps {
  */
 export function OpenPortfolioModal({
   triggerLabel = "Ouvrir un portefeuille",
+  triggerVariant = "primary",
 }: OpenPortfolioModalProps) {
   const [isOpen, setIsOpen] = useState(false);
   const open = useOpenPortfolioAction();
@@ -117,7 +120,11 @@ export function OpenPortfolioModal({
       }}
       title="Ouvrir un portefeuille"
       description="De l'argent virtuel pour s'entraîner : aucun euro réel n'est engagé."
-      trigger={<Button icon={<Plus size={16} aria-hidden="true" />}>{triggerLabel}</Button>}
+      trigger={
+        <Button variant={triggerVariant} icon={<Plus size={16} aria-hidden="true" />}>
+          {triggerLabel}
+        </Button>
+      }
     >
       <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-4">
         <TextField

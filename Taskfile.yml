@@ -163,6 +163,8 @@ tasks:
     env:
       E2E_BASE_URL: https://localhost:5443
       E2E_RESTORE_PROOF: "1"
+      # Rapport à part : celui des parcours (playwright-report) sert au budget de latence
+      PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-restore
     cmds:
       - npx playwright test --no-deps --project=chromium-admin e2e/backup-restore.spec.ts
 
@@ -472,6 +474,17 @@ tasks:
       PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-gateway
     cmds:
       - npx playwright test e2e/gateway-rebuild.spec.ts --project chromium --no-deps
+
+  audit:site:
+    desc: "Audit complet sur la plateforme démarrée : chaque page de chaque rôle, liens, textes, axe en sombre et en clair, 4 largeurs (une quinzaine de minutes)"
+    dir: "{{.WEB_DIR}}"
+    env:
+      E2E_BASE_URL: https://localhost:5443
+      E2E_SITE_AUDIT: "1"
+      # Rapport à part : celui des parcours (playwright-report) sert au budget de latence
+      PLAYWRIGHT_HTML_OUTPUT_DIR: playwright-report-audit
+    cmds:
+      - npx playwright test e2e/site-audit.spec.ts --no-deps --workers=1
 
   perf:reference:
     desc: "Relevé de référence du budget de latence, depuis une exécution réussie de la CI dont le job « Plateforme réelle » a été relancé une fois (task perf:reference RUN=<numéro>)"

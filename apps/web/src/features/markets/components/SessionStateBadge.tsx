@@ -6,7 +6,8 @@ import { classNames } from "@/shared/lib/class-names";
 import { SESSION_STATE_LABELS } from "../utils/labels";
 
 const STYLES: Record<SessionState, { Icon: typeof CircleDot; className: string }> = {
-  OPEN: { Icon: CircleDot, className: "border-gain text-gain-text" },
+  // Ouvert : vif sans être vert, le vert reste réservé aux gains affichés juste à côté
+  OPEN: { Icon: CircleDot, className: "border-text-muted text-text" },
   PRE_OPEN: { Icon: Hourglass, className: "border-warning text-warning-text" },
   CLOSED: { Icon: CircleOff, className: "border-border text-text-muted" },
 };

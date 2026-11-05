@@ -68,6 +68,8 @@ const PAGES = [
   "/register",
   "/dashboard",
   "/markets",
+  "/markets#actualites",
+  "/markets#economie",
   "/markets/KO",
   "/trade",
   "/portfolios",
@@ -105,7 +107,7 @@ const PAGES = [
  * élargir la page (constaté : textes pour lecteurs d'écran du tableau macroéconomique).
  */
 const TABLES_LOADED_AFTER_TITLE: Record<string, string> = {
-  "/markets": "Derniers chiffres macroéconomiques par zone",
+  "/markets#economie": "Derniers chiffres macroéconomiques par zone",
   "/admin/simulation-settings?onglet=modeles": "Paramètres des modèles de prix : Actions",
   "/admin/market-data": "Instruments du catalogue",
   "/admin/market-scenarios": "Scénarios de marché",

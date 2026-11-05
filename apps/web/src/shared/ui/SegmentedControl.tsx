@@ -14,7 +14,22 @@ interface SegmentedControlProps<T extends string> {
   value: T;
   options: SegmentedOption<T>[];
   onChange: (value: T) => void;
+  /** Large : pleine largeur, pour un choix qui engage (acheter ou vendre). */
+  size?: "regular" | "large";
 }
+
+const GROUP_CLASSES = {
+  regular: "inline-flex max-w-full flex-wrap",
+  large: "grid auto-cols-fr grid-flow-col",
+} as const;
+
+// Choix large : texte et fond inversés, net sans emprunter les couleurs de gain et de perte
+const ITEM_CLASSES = {
+  regular:
+    "min-h-10 min-w-10 px-3 text-sm hover:text-text data-[state=on]:bg-surface-1 data-[state=on]:font-medium data-[state=on]:text-text",
+  large:
+    "min-h-12 px-4 text-base font-semibold hover:text-text data-[state=on]:bg-text data-[state=on]:text-bg",
+} as const;
 
 /**
  * Choix d'une option parmi quelques-unes (unité de temps, type de graphique). Radix gère le
@@ -26,6 +41,7 @@ export function SegmentedControl<T extends string>({
   value,
   options,
   onChange,
+  size = "regular",
 }: SegmentedControlProps<T>) {
   return (
     <ToggleGroup.Root
@@ -38,14 +54,14 @@ export function SegmentedControl<T extends string>({
           onChange(chosen.value);
         }
       }}
-      className="inline-flex max-w-full flex-wrap rounded-field border border-border bg-surface-2 p-0.5"
+      className={`${GROUP_CLASSES[size]} rounded-field border border-border bg-surface-2 p-0.5`}
     >
       {options.map((option) => (
         <ToggleGroup.Item
           key={option.value}
           value={option.value}
           aria-label={option.accessibleName}
-          className="min-h-10 min-w-10 rounded-field px-3 text-sm whitespace-nowrap text-text-muted hover:text-text data-[state=on]:bg-surface-1 data-[state=on]:font-medium data-[state=on]:text-text"
+          className={`${ITEM_CLASSES[size]} rounded-field whitespace-nowrap text-text-muted`}
         >
           {option.label}
         </ToggleGroup.Item>

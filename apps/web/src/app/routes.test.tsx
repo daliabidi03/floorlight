@@ -77,11 +77,11 @@ describe("navigation de l'application", () => {
     },
   );
 
-  it("indique la phase prévue des écrans pas encore construits", async () => {
+  it("annonce un écran pas encore construit sans montrer les codes internes du projet", async () => {
     await renderAppAt("/stress-testing");
 
-    expect(await screen.findByText("Écran prévu en Phase 8")).toBeInTheDocument();
-    expect(screen.getByRole("list", { name: "Exigences couvertes" })).toHaveTextContent("ST-00");
+    expect(await screen.findByText("Écran en préparation")).toBeInTheDocument();
+    expect(document.body).not.toHaveTextContent(/ST-\d|Phase \d/);
   });
 
   it("regroupe la barre latérale comme docs/02 §5", async () => {

@@ -36,7 +36,7 @@ export function StatisticsFiltersBar({
         options={PERIODS}
         onChange={onPeriodChange}
       />
-      <div className="w-64">
+      <div className="w-full max-w-64">
         <SelectField
           label="Clients comptés"
           value={population}

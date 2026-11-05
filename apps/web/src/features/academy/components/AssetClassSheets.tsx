@@ -38,7 +38,7 @@ export function AssetClassSheets({ sheets }: { sheets: LessonOutlineResponse[] }
           return (
             <li
               key={sheet.slug}
-              className="relative flex h-full flex-col gap-2 rounded-card border border-border bg-surface-1 p-4 focus-within:outline-2 focus-within:outline-accent hover:border-text-muted"
+              className="relative flex h-full flex-col gap-2 rounded-card surface-glass border p-4 focus-within:outline-2 focus-within:outline-accent hover:border-text-muted"
             >
               <Icon size={20} aria-hidden="true" className="text-accent-text" />
               <Link

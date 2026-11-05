@@ -114,7 +114,7 @@ export function InstrumentsPanel() {
       render: (item) => (
         <span className="flex flex-col">
           <span>{item.name}</span>
-          <span className="font-numeric text-xs font-normal text-text-muted">
+          <span className="font-numeric text-sm font-normal text-text-muted">
             {item.symbol} · {ASSET_CLASS_LABELS[item.assetClass].singular}
           </span>
         </span>
@@ -127,7 +127,7 @@ export function InstrumentsPanel() {
       render: (item) => (
         <span className="flex flex-col">
           <span className="min-w-36">{marketNames.get(item.marketCode) ?? item.marketCode}</span>
-          <span className="font-numeric text-xs text-text-muted">{item.currency}</span>
+          <span className="font-numeric text-sm text-text-muted">{item.currency}</span>
         </span>
       ),
     },

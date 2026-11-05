@@ -36,7 +36,7 @@ export function DiagramFrame({
   return (
     <section
       aria-label="Schéma interactif"
-      className="flex flex-col gap-5 rounded-card border border-border bg-surface-1 p-5"
+      className="flex flex-col gap-5 rounded-card surface-glass border p-5"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex max-w-prose flex-col gap-1">

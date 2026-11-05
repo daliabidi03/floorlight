@@ -31,14 +31,12 @@ function ChapterTitle({ id }: { id: ChapterId }) {
           {number}
         </span>
       </Parallax>
-      <p className="mt-2 font-numeric text-xs tracking-widest text-accent-text uppercase">
-        Chapitre {number}
-      </p>
+      <p className="mt-2 text-sm font-medium text-accent-text">Chapitre {number}</p>
       <MaskReveal
         as="h2"
         id={`${id}-title`}
         text={title}
-        className="mt-2 font-display text-[clamp(2.25rem,4.6vw,4.5rem)] leading-[1.02] font-semibold text-balance"
+        className="mt-2 font-display text-[clamp(2.25rem,4.6vw,4.5rem)] leading-[1.06] font-extralight tracking-[-0.035em] text-balance"
       />
     </>
   );

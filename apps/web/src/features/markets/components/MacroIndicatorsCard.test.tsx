@@ -26,7 +26,7 @@ describe("Indicateurs macroéconomiques sur la page Marchés (UI-06)", () => {
 
   it("affiche chaque zone avec ses 4 indicateurs, la tendance et la période", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    await renderAppAt("/markets");
+    await renderAppAt("/markets#economie");
 
     const table = await screen.findByRole("table", { name: TABLE_NAME });
     const headers = within(table)
@@ -55,7 +55,7 @@ describe("Indicateurs macroéconomiques sur la page Marchés (UI-06)", () => {
 
   it("résume les décisions de taux et cite les sources avec leur date", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    await renderAppAt("/markets");
+    await renderAppAt("/markets#economie");
 
     await screen.findByRole("table", { name: TABLE_NAME });
 
@@ -88,7 +88,7 @@ describe("Indicateurs macroéconomiques sur la page Marchés (UI-06)", () => {
           sources: [...FAKE_MACRO_RESPONSE.sources, ...TUNISIA_SOURCES],
         }),
     });
-    await renderAppAt("/markets");
+    await renderAppAt("/markets#economie");
 
     const table = await screen.findByRole("table", { name: TABLE_NAME });
     const tunisia = within(table)
@@ -109,7 +109,7 @@ describe("Indicateurs macroéconomiques sur la page Marchés (UI-06)", () => {
 
   it("explique chaque indicateur dans une bulle", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    await renderAppAt("/markets");
+    await renderAppAt("/markets#economie");
     const user = userEvent.setup();
 
     await user.click(await screen.findByRole("button", { name: "C'est quoi : Taux directeur ?" }));
@@ -123,7 +123,7 @@ describe("Indicateurs macroéconomiques sur la page Marchés (UI-06)", () => {
       ...marketHandlers(),
       [MACRO_ROUTE]: () => jsonResponse(200, { indicators: [], sources: [] }),
     });
-    await renderAppAt("/markets");
+    await renderAppAt("/markets#economie");
 
     expect(await screen.findByText("Aucun indicateur enregistré")).toBeInTheDocument();
     expect(screen.queryByRole("table", { name: TABLE_NAME })).not.toBeInTheDocument();
@@ -139,7 +139,7 @@ describe("Indicateurs macroéconomiques sur la page Marchés (UI-06)", () => {
           ? jsonResponse(503, { status: 503, code: "HTTP_503", detail: "Service indisponible." })
           : jsonResponse(200, { indicators: [], sources: [] }),
     });
-    await renderAppAt("/markets");
+    await renderAppAt("/markets#economie");
     const user = userEvent.setup();
 
     const alert = await screen.findByRole("alert");

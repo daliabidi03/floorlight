@@ -62,9 +62,7 @@ export function OfficialLinksCard({
         <ul aria-label={`Liens officiels : ${instrument.name}`} className="flex flex-col gap-3">
           {links.map((link) => (
             <li key={link.url} className="flex flex-col gap-0.5">
-              <span className="text-xs font-medium tracking-wide text-text-muted uppercase">
-                {KIND_LABELS[link.kind]}
-              </span>
+              <span className="text-sm font-medium text-text-muted">{KIND_LABELS[link.kind]}</span>
               <a
                 href={link.url}
                 target="_blank"

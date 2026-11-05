@@ -36,13 +36,13 @@ const LOADING_ROWS = 8;
 /** Les cotations suivent les lignes visibles 150 ms après la fin du défilement. */
 const SUBSCRIPTION_DELAY_MS = 150;
 const COLUMNS =
-  "grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.3fr)_minmax(0,0.9fr)_minmax(0,1.5fr)_minmax(0,1.4fr)_minmax(0,0.6fr)] items-center gap-3 px-4";
+  "grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_minmax(0,0.9fr)_minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,0.6fr)] items-center gap-3 px-4";
 const NO_QUOTE = <span className="text-text-muted">—</span>;
 /** En-têtes, chacun avec sa bulle du glossaire central (EXT-08) ; 4 colonnes cachées sur mobile. */
 const HEADERS: { label: string; code: GlossaryCode; className: string }[] = [
   { label: "Instrument", code: "instrument", className: "flex" },
-  { label: "Dernier cours", code: "last-price", className: "flex justify-end md:justify-start" },
-  { label: "Variation", code: "price-change", className: "hidden md:flex" },
+  { label: "Dernier cours", code: "last-price", className: "flex justify-end" },
+  { label: "Variation", code: "price-change", className: "hidden justify-end md:flex" },
   { label: "Place de cotation", code: "exchange", className: "hidden md:flex" },
   { label: "Secteur", code: "sector", className: "hidden md:flex" },
   { label: "Devise", code: "quote-currency", className: "hidden md:flex" },
@@ -77,19 +77,21 @@ const InstrumentRow = memo(function InstrumentRow({
           </ViewTransition>
         </Link>
         <span className="flex items-center gap-2">
-          <span className="font-numeric text-xs text-text-muted">{instrument.symbol}</span>
+          <span className="font-numeric text-sm text-text-muted">{instrument.symbol}</span>
           {!instrument.isTradable && <NonTradableBadge />}
         </span>
       </span>
-      <span role="cell" className="flex flex-col items-end gap-0.5 text-right md:items-start">
+      <span role="cell" className="flex min-w-0 flex-col items-end gap-0.5 text-right">
         {live === undefined ? (
           NO_QUOTE
         ) : (
           <>
             <LivePrice live={live} tickSize={instrument.tickSize} />
-            <span className="flex items-center gap-1 text-xs whitespace-nowrap text-text-muted">
+            <span className="flex max-w-full min-w-0 items-center gap-1 text-sm whitespace-nowrap text-text-muted">
               <QuoteSourceMark source={live.quote.source} platformSource={feedStatus?.source} />
-              {quoteFreshness(instrument, live.quote, feedStatus?.realDelayed, timezone).short}
+              <span className="min-w-0 truncate">
+                {quoteFreshness(instrument, live.quote, feedStatus?.realDelayed, timezone).short}
+              </span>
             </span>
             <span className="md:hidden">
               <PriceChange quote={live.quote} />
@@ -97,11 +99,11 @@ const InstrumentRow = memo(function InstrumentRow({
           </>
         )}
       </span>
-      <span role="cell" className="hidden md:block">
+      <span role="cell" className="hidden text-right md:block">
         {live === undefined ? NO_QUOTE : <PriceChange quote={live.quote} />}
       </span>
       <span role="cell" className="hidden min-w-0 flex-col items-start gap-1 md:flex">
-        <span className="truncate text-sm">{market?.name ?? instrument.marketCode}</span>
+        <span className="max-w-full truncate text-sm">{market?.name ?? instrument.marketCode}</span>
         {market !== undefined && <SessionStateBadge state={market.sessionState} />}
       </span>
       <span role="cell" className="hidden truncate text-sm text-text-muted md:block">
@@ -144,21 +146,20 @@ export function InstrumentList({
   feedStatus,
 }: InstrumentListProps) {
   const timezone = usePreferencesStore((state) => state.timezone);
-  const scrollArea = useRef<HTMLDivElement>(null);
+  const listBody = useRef<HTMLDivElement>(null);
   const rowCount = isLoading ? LOADING_ROWS : instruments.length + (hasNextPage ? 1 : 0);
   const { first, last, totalHeight } = useFixedRowWindow(
-    scrollArea,
+    listBody,
     rowCount,
     ROW_HEIGHT_PX,
     OVERSCAN,
   );
   const rows = Array.from({ length: last - first }, (_, offset) => first + offset);
-  const lastIndex = rows.at(-1) ?? 0;
   useEffect(() => {
-    if (hasNextPage && !isFetchingNextPage && lastIndex >= instruments.length - LOAD_AHEAD_ROWS) {
+    if (hasNextPage && !isFetchingNextPage && last >= instruments.length - LOAD_AHEAD_ROWS) {
       onNeedMore();
     }
-  }, [hasNextPage, isFetchingNextPage, lastIndex, instruments.length, onNeedMore]);
+  }, [hasNextPage, isFetchingNextPage, last, instruments.length, onNeedMore]);
   const visibleSymbols = rows
     .map((index) => instruments[index]?.symbol)
     .filter((symbol): symbol is string => symbol !== undefined);
@@ -168,7 +169,7 @@ export function InstrumentList({
   // s'interrompait. Seules les ~16 lignes dessinées se mettent à jour, chacune mémoïsée.
   const { quotes } = useLiveQuotes(followed === "" ? [] : followed.split(","));
   return (
-    <div className="rounded-card border border-border bg-surface-1">
+    <div className="rounded-card surface-glass border">
       {/* Un tableau ne contient que des lignes : le compte affiché vient après lui */}
       <div
         role="table"
@@ -179,7 +180,8 @@ export function InstrumentList({
         <div
           role="row"
           aria-rowindex={1}
-          className={`${COLUMNS} min-h-10 border-b border-border text-xs font-medium text-text-muted`}
+          // Les titres restent lisibles sous la barre de filtres, qui colle aussi sur grand écran
+          className={`${COLUMNS} sticky top-0 z-10 min-h-10 rounded-t-card border-b border-border bg-surface-1 text-sm font-medium text-text-muted xl:top-[4.25rem]`}
         >
           {HEADERS.map((header) => (
             <span
@@ -192,7 +194,7 @@ export function InstrumentList({
             </span>
           ))}
         </div>
-        <div ref={scrollArea} role="rowgroup" className="h-[65vh] min-h-96 overflow-auto">
+        <div ref={listBody} role="rowgroup">
           <div className="relative w-full" style={{ height: totalHeight }}>
             {rows.map((index) => {
               const instrument = instruments[index];

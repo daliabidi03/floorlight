@@ -44,7 +44,7 @@ export function SummaryChart({
   return (
     <section
       aria-labelledby="summary-chart-title"
-      className="flex min-w-0 flex-col gap-4 rounded-card border border-border bg-surface-1 p-5"
+      className="flex min-w-0 flex-col gap-4 rounded-card surface-glass border p-5"
     >
       <header className="flex flex-wrap items-start gap-x-4 gap-y-2">
         <Monogram symbol={shown.symbol} size="lg" />

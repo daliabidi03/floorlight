@@ -183,7 +183,7 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     expect(last?.get("dayMove")).toBe("UP");
 
     // « Tout effacer » retire tous les filtres d'un coup
-    await user.click(within(bar).getByRole("button", { name: "Tout effacer" }));
+    await user.click(screen.getByRole("button", { name: "Tout effacer" }));
     expect(await screen.findByText("3 instruments")).toBeInTheDocument();
     expect(router.state.location.search).toBe("");
   });
@@ -284,6 +284,7 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
       ...marketHandlers(),
       ...catalogueHandlers(LONG_CATALOGUE),
     });
+    vi.stubGlobal("innerHeight", 600);
     await renderAppAt("/markets");
 
     const table = await instrumentTable();
@@ -295,10 +296,12 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     if (body === undefined) {
       throw new Error("Le corps de la liste est introuvable.");
     }
-    Object.defineProperty(body, "clientHeight", { configurable: true, value: 10 * ROW_HEIGHT_PX });
+    // La liste défile avec la page : son haut est passé 90 lignes au-dessus de l'écran
+    vi.spyOn(body, "getBoundingClientRect").mockReturnValue({
+      top: -90 * ROW_HEIGHT_PX,
+    } as DOMRect);
     await act(async () => {
-      body.scrollTop = 90 * ROW_HEIGHT_PX;
-      fireEvent.scroll(body);
+      fireEvent.scroll(window);
       await new Promise((resolve) => requestAnimationFrame(resolve));
     });
 
@@ -306,6 +309,53 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     expect(within(table).getByText("Société 095")).toBeInTheDocument();
     expect(within(table).queryByText("Société 001")).not.toBeInTheDocument();
     expect(table).toHaveAttribute("aria-rowcount", "151");
+  });
+
+  it("demande la suite et garde des lignes quand la page a défilé au-delà de la liste", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      ...catalogueHandlers(LONG_CATALOGUE),
+    });
+    vi.stubGlobal("innerHeight", 600);
+    await renderAppAt("/markets");
+
+    const table = await instrumentTable();
+    expect(await screen.findByText("100 affichés sur 150")).toBeInTheDocument();
+    const [body] = within(table).getAllByRole("rowgroup");
+    if (body === undefined) {
+      throw new Error("Le corps de la liste est introuvable.");
+    }
+    vi.spyOn(body, "getBoundingClientRect").mockReturnValue({
+      top: -500 * ROW_HEIGHT_PX,
+    } as DOMRect);
+    await act(async () => {
+      fireEvent.scroll(window);
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    });
+
+    expect(await screen.findByText("150 affichés sur 150")).toBeInTheDocument();
+    expect(await within(table).findByText("Société 149")).toBeInTheDocument();
+  });
+
+  it("range les actualités et l'économie dans des onglets, ouverts par l'adresse", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
+    await renderAppAt("/markets#economie");
+    const user = userEvent.setup();
+
+    expect(await screen.findByRole("tab", { name: "Économie" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(
+      await screen.findByRole("region", { name: "Calendrier économique" }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("table", { name: "Instruments" })).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: "Instruments" }));
+
+    expect(await instrumentTable()).toBeInTheDocument();
+    expect(screen.queryByRole("region", { name: "Calendrier économique" })).not.toBeInTheDocument();
   });
 
   it("affiche une erreur compréhensible et permet de réessayer", async () => {

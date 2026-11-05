@@ -27,7 +27,7 @@ export function SpectrumLegend({ figures }: { figures: PublicFiguresResponse | n
         <li
           key={assetClass}
           className="lg:absolute lg:right-0 lg:left-0 lg:-translate-y-1/2"
-          style={{ top: `${String(31.4 + index * 19.66)}%` }}
+          style={{ top: `${String(7 + index * 22)}%` }}
         >
           <Link
             to={`/markets?classe=${assetClass}`}

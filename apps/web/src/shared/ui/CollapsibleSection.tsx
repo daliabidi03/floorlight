@@ -29,7 +29,7 @@ export function CollapsibleSection({
     <Collapsible.Root
       open={isOpen}
       onOpenChange={onOpenChange}
-      className="rounded-card border border-border bg-surface-1"
+      className="rounded-card surface-glass border"
     >
       <h3 className="text-base">
         <Collapsible.Trigger className="flex w-full items-start gap-3 rounded-card p-4 text-left hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">

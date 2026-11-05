@@ -68,7 +68,7 @@ export function InstrumentModelsPanel() {
         render: (item) => (
           <span className="flex flex-col">
             <span className="font-medium text-text">{item.name}</span>
-            <span className="font-numeric text-xs text-text-muted">
+            <span className="font-numeric text-sm text-text-muted">
               {item.symbol}
               {isAdjusted(item.parameters, item.defaults) && (
                 <span className="font-sans text-accent-text"> · réglé</span>

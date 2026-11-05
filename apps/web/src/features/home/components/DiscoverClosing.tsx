@@ -10,7 +10,10 @@ export function DiscoverClosing() {
       aria-labelledby="essayer-title"
       className="mx-auto mt-16 mb-20 flex max-w-6xl flex-col items-start gap-4 px-4 md:px-6"
     >
-      <h2 id="essayer-title" className="font-display text-2xl font-bold md:text-3xl">
+      <h2
+        id="essayer-title"
+        className="font-display text-2xl font-light tracking-[-0.02em] md:text-3xl"
+      >
         À vous de passer un ordre
       </h2>
       <p className="max-w-2xl text-text-muted">

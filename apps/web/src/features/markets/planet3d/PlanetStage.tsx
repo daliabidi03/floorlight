@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo } from "react";
+import { lazy, type ReactNode, Suspense, useMemo } from "react";
 
 import { useIsPageIdle } from "@/shared/lib/useIsPageIdle";
 
@@ -19,20 +19,56 @@ const PlanetBackdrop = lazy(async () => ({
  * principal ; sur téléphone, il attend aussi le premier geste ou quelques secondes (`usePlanetTurn`).
  * La place est réservée par le parent : rien ne bouge quand la planète arrive.
  */
-export function PlanetStage({ className }: { className?: string }) {
+export function PlanetStage({
+  className,
+  focusLongitude,
+  label,
+  fallback,
+  frameClassName,
+}: {
+  className?: string;
+  focusLongitude?: number;
+  label?: string;
+  /** Ce qui remplace le globe sans WebGL ; par défaut, la carte décorative. */
+  fallback?: ReactNode;
+  /** Classes d'un cadre de verre autour du globe, seulement quand il s'affiche. */
+  frameClassName?: string;
+}) {
   const isIdle = useIsPageIdle();
   const isItsTurn = usePlanetTurn();
   const isReady = isIdle && isItsTurn;
   const isGlobePossible = useMemo(() => isReady && canRenderGlobe(), [isReady]);
   if (!isReady) {
-    return null;
+    // Le cadre attend déjà, à sa taille : aucun trou dans la carte, rien ne bouge à l'arrivée
+    return frameClassName === undefined ? null : (
+      <div aria-hidden="true" className={frameClassName}>
+        <div className="prism-ring" />
+        <div className="sphere-core" />
+        <div className="sphere-glass" />
+      </div>
+    );
   }
+  if (!isGlobePossible) {
+    return <Suspense fallback={null}>{fallback ?? <PlanetBackdrop />}</Suspense>;
+  }
+  const globe = (
+    <PlanetGlobe
+      className={`planet-fade-in ${className ?? ""}`}
+      {...(focusLongitude === undefined ? {} : { focusLongitude })}
+      {...(label === undefined ? {} : { label })}
+    />
+  );
   return (
     <Suspense fallback={null}>
-      {isGlobePossible ? (
-        <PlanetGlobe className={`planet-fade-in ${className ?? ""}`} />
+      {frameClassName === undefined ? (
+        globe
       ) : (
-        <PlanetBackdrop />
+        <div className={frameClassName}>
+          <div aria-hidden="true" className="prism-ring" />
+          <div aria-hidden="true" className="sphere-core" />
+          {globe}
+          <div aria-hidden="true" className="sphere-glass" />
+        </div>
       )}
     </Suspense>
   );

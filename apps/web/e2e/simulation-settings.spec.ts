@@ -26,10 +26,36 @@ async function applyAndConfirm(page: Page): Promise<void> {
  * depuis l'étape B, ADR-010) ; toute la plateforme suit dans la seconde, et chaque changement est
  * inscrit au journal d'audit chaîné de core-api (ADM-06, OBJ-03, SEC-07).
  */
+/** Remet le moteur en Réel différé par l'API : l'écran peut être la cause de l'échec. */
+async function restoreRealDelayed(page: Page): Promise<void> {
+  const refreshed = await page.request.post("/api/v1/auth/refresh", {
+    headers: { Accept: "application/json" },
+  });
+  const { accessToken } = (await refreshed.json()) as { accessToken: string };
+  const headers = { Authorization: `Bearer ${accessToken}` };
+  const response = await page.request.get("/api/v1/market/engine-settings", { headers });
+  const settings = (await response.json()) as { mode: string };
+  if (settings.mode !== "REAL_DELAYED") {
+    await page.request.put("/api/v1/market/engine-settings", {
+      headers,
+      data: { ...settings, mode: "REAL_DELAYED" },
+    });
+  }
+}
+
 test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_ACCOUNT, () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
   // Ces parcours changent le même moteur et lisent son journal : l'un après l'autre
   test.describe.configure({ mode: "serial" });
+
+  // Un parcours interrompu ne laisse pas la plateforme en rejeu accéléré pour les suivants
+  let wasRealDelayed = false;
+  test.afterEach(async ({ page }, testInfo) => {
+    if (wasRealDelayed && testInfo.status !== testInfo.expectedStatus) {
+      await restoreRealDelayed(page);
+    }
+    wasRealDelayed = false;
+  });
 
   test("l'écran des paramètres de simulation respecte WCAG 2.2 AA", async ({ page }) => {
     const consoleProblems = collectConsoleProblems(page);
@@ -73,7 +99,7 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
 
     await page.goto("/admin/simulation-settings");
     await expect(page.getByRole("radio", { name: /Réel différé/ })).toBeEnabled();
-    const wasRealDelayed = await page.getByRole("radio", { name: /Réel différé/ }).isChecked();
+    wasRealDelayed = await page.getByRole("radio", { name: /Réel différé/ }).isChecked();
 
     // Rejeu historique à la vitesse maximale, depuis la première date proposée
     await page.getByRole("radio", { name: /Rejeu historique/ }).check();

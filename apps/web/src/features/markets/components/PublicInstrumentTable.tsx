@@ -88,7 +88,7 @@ export function PublicInstrumentTable({ rows, placesByCode }: PublicInstrumentTa
                     {instrument.name}
                   </Link>
                   <span className="mt-0.5 flex items-center gap-2">
-                    <span className="font-numeric text-xs text-text-muted">
+                    <span className="font-numeric text-sm text-text-muted">
                       {instrument.symbol}
                     </span>
                     {!instrument.isTradable && <NonTradableBadge />}

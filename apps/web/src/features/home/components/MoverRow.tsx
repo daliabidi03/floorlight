@@ -35,7 +35,7 @@ export function MoverRow({
         <span className="min-w-0">
           <span className="block truncate text-sm font-medium text-text">{item.name}</span>
           <span className="flex items-center gap-2 whitespace-nowrap">
-            <span className="font-numeric text-xs text-text-muted">{item.symbol}</span>
+            <span className="font-numeric text-sm text-text-muted">{item.symbol}</span>
             {hasOwnBadge && item.provider !== "YAHOO_FINANCE" && item.provider !== "BCT" && (
               <OverviewBadge item={item} />
             )}
