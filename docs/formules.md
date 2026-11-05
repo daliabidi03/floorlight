@@ -1664,6 +1664,40 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 - **Tests :** `test_sentiment.py`, `test_trend_features.py`, `test_trend_models.py` (sans titre, mêmes prédictions ; un sentiment utile gagne ; SHAP le nomme), `test_trend_integration.py`
 - **Affichage :** comparaison des modèles, sur la fiche actif et dans Modèles d'IA.
 
+### F-AI-14 — Parité de risque
+
+- **Exigences :** IA-PRD-02 (ADR-028 D12).
+- **Part du risque :** $c_i = \dfrac{w_i (\Sigma w)_i}{w^\top \Sigma w}$, où $w$ sont les parts du capital et $\Sigma$ la covariance annuelle. La somme des $c_i$ vaut 1.
+- **Parité de risque :** les parts telles que tous les $c_i$ valent $1/n$, trouvées par descente cyclique sur les coordonnées (Griveau-Billion et al., 2013).
+- **Covariance :** Ledoit-Wolf sur 252 rendements logarithmiques quotidiens, multipliée par 252 (`TRADING_DAYS_PER_YEAR`).
+- **Source :** Maillard, Roncalli et Teïletche, 2010 ; Ledoit et Wolf, 2004.
+- **Exemple calculé à la main :** deux lignes sans lien, à 10 % et 20 % de volatilité : parts $\propto 1/\sigma$, soit **2/3 et 1/3**. À parts égales, elles portent **20 % et 80 %** du risque (0,0025 et 0,01 sur 0,0125).
+- **Implémentation :** `ai-service/app/domain/portfolio_optimisation.py`, `ai-service/app/ml/portfolio_models.py`
+- **Tests :** `test_portfolio_optimisation.py`, `test_portfolio_recommendation_integration.py`
+- **Affichage :** portefeuille › Recommandations.
+
+### F-AI-15 — Markowitz, rendements du modèle
+
+- **Exigences :** IA-PRD-02 (ADR-028 D12).
+- **Problème :** $\max_w \; \mu^\top w - \dfrac{\lambda}{2} w^\top \Sigma w$, avec $\sum w_i = 1$ et $0 \le w_i \le p$. $\lambda = 4$ ; $p = \max(40\,\%, 2/n)$, plafonné à 1.
+- **Rendements attendus :** $\mu_i = r_i \times 252 / 20$, où $r_i$ est le rendement logarithmique attendu à 20 séances par le score des actifs (F-AI-10).
+- **Résolution :** SLSQP (SciPy).
+- **Source :** Markowitz, *Portfolio Selection*, 1952.
+- **Exemple calculé à la main :** $\mu = (5\,\%, 10\,\%)$, $\sigma = (10\,\%, 20\,\%)$, sans lien ni plafond : $w_1 = \dfrac{(0{,}05 - 0{,}10)/4 + 0{,}04}{0{,}05} =$ **55 %**, $w_2 =$ **45 %**.
+- **Implémentation :** `ai-service/app/domain/portfolio_optimisation.py`
+- **Tests :** `test_portfolio_optimisation.py`
+- **Affichage :** portefeuille › Recommandations.
+
+### F-AI-16 — Test d'une répartition sur le passé
+
+- **Exigences :** IA-PRD-02, CLAUDE.md §10 (ADR-028 D12).
+- **Méthode :** sur les séances qui suivent la première année, chaque mois (21 séances), la méthode ne lit que les séances d'avant et fixe ses parts pour le mois suivant.
+- **Mesures :** rendement simple cumulé $\prod (1 + r_t) - 1$ ; volatilité annualisée $\sigma_{jour} \sqrt{252}$ ; plus forte baisse $\max_t (1 - V_t / \max_{s \le t} V_s)$, un nombre positif = une perte.
+- **Exemple calculé à la main :** rendements +10 %, -50 %, +100 % : la richesse passe par 1,1, 0,55, 1,1 ; rendement cumulé **+10 %**, plus forte baisse **50 %**.
+- **Implémentation :** `ai-service/app/domain/portfolio_optimisation.py` (`backtest`, `backtest_scores`)
+- **Tests :** `test_portfolio_optimisation.py` (un changement futur ne touche aucune décision passée)
+- **Affichage :** portefeuille › Recommandations.
+
 ## Stress testing (F-ST)
 
 *Prévu en Phase 8 : mécanismes M1 à M7 de l'ADR-003, ratios bancaires, pertes de crédit, score de résilience, zones de vulnérabilité.*

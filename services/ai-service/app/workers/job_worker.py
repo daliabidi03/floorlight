@@ -20,11 +20,18 @@ from app.core.database import create_database_engine
 from app.core.redis_client import create_redis
 from app.ml.model_store import MlflowModelStore
 from app.services.asset_score_repository import AssetScoreRepository
+from app.services.asset_score_service import AssetScoreService
 from app.services.asset_score_training_service import (
     ASSET_SCORE_TRAINING_KIND,
     AssetScoreTrainingService,
 )
 from app.services.market_history_client import create_market_history, create_news_titles
+from app.services.portfolio_holdings_client import create_portfolio_holdings
+from app.services.portfolio_recommendation_repository import PortfolioRecommendationRepository
+from app.services.portfolio_recommendation_service import (
+    PORTFOLIO_RECOMMENDATION_KIND,
+    PortfolioRecommendationService,
+)
 from app.services.sentiment_repository import SentimentRepository
 from app.services.sentiment_scoring_service import (
     SENTIMENT_SCORING_KIND,
@@ -47,6 +54,9 @@ IDLE_SECONDS = 1.0
 async def run_jobs(settings: Settings, stop: threading.Event) -> None:
     engine = create_database_engine(settings.database_url)
     redis = create_redis(settings)
+    holdings = create_portfolio_holdings(
+        settings.core_api_internal_url, settings.internal_api_token
+    )
     history = create_market_history(
         settings.market_engine_internal_url, settings.internal_api_token
     )
@@ -90,6 +100,18 @@ async def run_jobs(settings: Settings, stop: threading.Event) -> None:
             SentimentRepository(engine),
             lambda: datetime.now(UTC),
         )
+        store = MlflowModelStore(settings.mlflow_tracking_uri)
+        recommendations = PortfolioRecommendationService(
+            jobs,
+            holdings,
+            history,
+            AssetScoreService(
+                history, store, AssetScoreRepository(engine), lambda: datetime.now(UTC)
+            ),
+            store,
+            PortfolioRecommendationRepository(engine),
+            lambda: datetime.now(UTC),
+        )
         worker = JobWorker(
             jobs,
             RedisJobEvents(redis, settings.service_name),
@@ -97,6 +119,7 @@ async def run_jobs(settings: Settings, stop: threading.Event) -> None:
                 TREND_TRAINING_KIND: training.run,
                 ASSET_SCORE_TRAINING_KIND: asset_scores.run,
                 SENTIMENT_SCORING_KIND: sentiment.run,
+                PORTFOLIO_RECOMMENDATION_KIND: recommendations.run,
             },
             lambda: datetime.now(UTC),
             beat=lambda: beat(settings.heartbeat_file),
@@ -108,6 +131,7 @@ async def run_jobs(settings: Settings, stop: threading.Event) -> None:
         audit_stop.set()
         await audit
         history.client.close()
+        holdings.client.close()
         news_titles.client.close()
         redis.close()
         engine.dispose()

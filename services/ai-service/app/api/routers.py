@@ -16,6 +16,7 @@ from app.api import (
     health,
     jobs,
     market_signals,
+    portfolio_recommendations,
     predictions,
     sentiment,
     trend_models,
@@ -33,6 +34,7 @@ protected_router.include_router(predictions.router)
 protected_router.include_router(market_signals.router)
 protected_router.include_router(asset_scores.scores_router)
 protected_router.include_router(asset_analyses.router)
+protected_router.include_router(portfolio_recommendations.router)
 protected_router.include_router(sentiment.reading_router)
 protected_router.include_router(sentiment.analysis_router)
 protected_router.include_router(asset_scores.models_router)

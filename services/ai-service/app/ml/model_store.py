@@ -19,6 +19,7 @@ from app.ml.trend_models import TrendModel
 EXPERIMENT = "floorlight-tendance"
 ASSET_SCORE_EXPERIMENT = "floorlight-score-actifs"
 SENTIMENT_EXPERIMENT = "floorlight-sentiment"
+PORTFOLIO_EXPERIMENT = "floorlight-recommandations"
 BUNDLE_FILE = "trend_bundle.pkl"
 
 
@@ -49,7 +50,9 @@ class ModelStore(Protocol):
 
     def save_asset_scores(self, record: TrainingRecord, bundle: AssetScoreBundle) -> str: ...
 
-    def save_measures(self, record: TrainingRecord) -> str: ...
+    def save_measures(
+        self, record: TrainingRecord, experiment: str = SENTIMENT_EXPERIMENT
+    ) -> str: ...
 
     def load_asset_scores(self, run_id: str) -> AssetScoreBundle: ...
 
@@ -108,9 +111,9 @@ class MlflowModelStore:
     def save_asset_scores(self, record: TrainingRecord, bundle: AssetScoreBundle) -> str:
         return self._save(ASSET_SCORE_EXPERIMENT, record, bundle)
 
-    def save_measures(self, record: TrainingRecord) -> str:
+    def save_measures(self, record: TrainingRecord, experiment: str = SENTIMENT_EXPERIMENT) -> str:
         """Une analyse sans modèle à garder : seules ses mesures vont dans MLflow."""
-        return self._save(SENTIMENT_EXPERIMENT, record, None)
+        return self._save(experiment, record, None)
 
     def load_asset_scores(self, run_id: str) -> AssetScoreBundle:
         bundle = self._load(run_id)

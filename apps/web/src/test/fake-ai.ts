@@ -4,6 +4,7 @@ import type {
   InstrumentSentimentResponse,
   JobResponse,
   MarketSentimentResponse,
+  PortfolioRecommendationResponse,
   MarketSignalsResponse,
   PredictionAnalysisResponse,
   SentimentThemesResponse,
@@ -470,6 +471,87 @@ export function fakeSentimentThemes(
     previousArticles: 910,
     firstRecentDay: "2026-10-20",
     method: "Mots des titres de 7 jours, comparés aux 4 semaines d'avant",
+    ...overrides,
+  };
+}
+
+export function fakeRecommendation(
+  overrides: Partial<PortfolioRecommendationResponse> = {},
+): PortfolioRecommendationResponse {
+  const line = {
+    symbol: "CALM",
+    currentWeight: 0.3,
+    targetWeight: 0.72,
+    currentRiskShare: 0.05,
+    targetRiskShare: 0.5,
+    expectedReturn: 0.02,
+    sentence: "CALM pèse 30 % du capital et 5 % du risque : sa part monte à 72 %.",
+  };
+  return {
+    id: "c0c0c0c0-0000-0000-0000-000000000001",
+    portfolioId: "a1a1a1a1-0000-0000-0000-000000000001",
+    referenceCurrency: "USD",
+    investedValue: "10000.00",
+    isValuationComplete: true,
+    current: {
+      method: "CURRENT",
+      label: "Répartition actuelle",
+      expectedReturn: 0.06,
+      volatility: 0.18,
+    },
+    equalWeight: {
+      method: "EQUAL_WEIGHT",
+      label: "Parts égales (référence)",
+      expectedReturn: 0.05,
+      volatility: 0.14,
+    },
+    proposals: [
+      {
+        allocation: {
+          method: "RISK_PARITY",
+          label: "Parité de risque",
+          expectedReturn: 0.04,
+          volatility: 0.11,
+        },
+        description: "Chaque ligne apporte le même risque.",
+        lines: [line],
+      },
+      {
+        allocation: {
+          method: "MARKOWITZ_ML",
+          label: "Markowitz, rendements du modèle",
+          expectedReturn: 0.07,
+          volatility: 0.15,
+        },
+        description: "Le meilleur rendement attendu, moins le coût de son risque.",
+        lines: [{ ...line, targetWeight: 0.4 }],
+      },
+    ],
+    pastResults: [
+      {
+        method: "CURRENT",
+        label: "Répartition actuelle",
+        totalReturn: 0.12,
+        annualVolatility: 0.18,
+        maxDrawdown: 0.2,
+      },
+      {
+        method: "RISK_PARITY",
+        label: "Parité de risque",
+        totalReturn: 0.08,
+        annualVolatility: 0.1,
+        maxDrawdown: 0.09,
+      },
+    ],
+    pastSessions: 252,
+    firstDay: "2024-11-05",
+    lastDay: "2026-11-04",
+    returnModelVersion: 3,
+    returnModelBeatsBaseline: false,
+    hasSyntheticDays: false,
+    computedAt: "2026-11-05T08:00:00Z",
+    methodNote: "Covariance sur un an de rendements quotidiens",
+    disclaimer: "Simulation éducative — pas un conseil en investissement.",
     ...overrides,
   };
 }

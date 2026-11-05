@@ -21,6 +21,7 @@ import { PerformanceCard } from "./PerformanceCard";
 import { PortfolioJournalCard } from "./PortfolioJournalCard";
 import { PositionRiskCard } from "./PositionRiskCard";
 import { PositionsCard } from "./PositionsCard";
+import { RecommendationsCard } from "./RecommendationsCard";
 import { RenamePortfolioModal } from "./RenamePortfolioModal";
 import { ResetPortfolioModal } from "./ResetPortfolioModal";
 import { RiskAlertsCard } from "./RiskAlertsCard";
@@ -144,6 +145,7 @@ export function PortfolioPage() {
           <AllocationCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
           <RiskCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
           <PositionRiskCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
+          <RecommendationsCard portfolioId={portfolio.id} />
           <RiskLimitsCard portfolioId={portfolio.id} />
           <RiskAlertsCard portfolioId={portfolio.id} />
           <RiskSnapshotsCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />

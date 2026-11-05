@@ -1083,6 +1083,14 @@ Migration Alembic 0004. Le titre et ses métadonnées sont copiés depuis `marke
 
 Migration Alembic 0005 : `trend_models.sentiment_comparison` (jsonb), la comparaison « avec / sans sentiment » d'une version, vide tant qu'aucune séance testée n'a de titre (IA-SNT-03, F-AI-13).
 
+### 4.4 Construit en tranche 7d (recommandations, ADR-028 D12)
+
+Migration Alembic 0006.
+
+| Table | Rôle | Exigences |
+|---|---|---|
+| `portfolio_recommendations` | chaque proposition, figée telle que montrée (`content`) ; `portfolio_id` et `owner_id` viennent de `core`, sans clé étrangère | IA-PRD-02 |
+
 ---
 
 ## 5. Schéma `risklab` (risk-lab)

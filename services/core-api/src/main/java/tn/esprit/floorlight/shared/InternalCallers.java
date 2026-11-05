@@ -1,4 +1,4 @@
-package tn.esprit.floorlight.audit.domain;
+package tn.esprit.floorlight.shared;
 
 /**
  * Appelants internes de confiance (ADR-002 D10) : un autre service de la plateforme, sur le réseau

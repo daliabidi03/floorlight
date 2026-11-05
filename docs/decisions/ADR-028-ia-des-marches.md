@@ -101,6 +101,18 @@ ai-service n'est encore qu'un squelette (santé, accès). La phase demande des m
 - **Historique plus long : non disponible pour l'instant.** La tonalité historique de GDELT a été essayée le 05/11/2026 : l'API a répondu 429 à deux reprises, et n'a pas été forcée. La mesure s'améliore seule à mesure que les titres s'accumulent.
 - **L'agent lira les mêmes variables** (tranche 7e), ce qui complétera IA-SNT-03.
 
+## D12 — Recommandations de portefeuille (IA-PRD-02, tranche 7d, 05/11/2026)
+
+- **La composition vient de core-api, jamais du navigateur.** Nouvelle route interne `GET /internal/v1/portfolios/{id}/holdings?ownerId=`, avec le jeton de service : un portefeuille d'un autre compte n'existe pas pour l'appelant. `InternalCallers` passe du module `audit` au noyau partagé, car deux modules s'en servent désormais.
+- **Deux propositions, deux références.** La parité de risque ne lit que la covariance. Markowitz lit aussi le rendement attendu par le score des actifs (D9) : sans modèle actif, il n'est pas proposé. Chacune est comparée à la répartition actuelle et à des parts égales (CLAUDE.md §10).
+- **Mêmes lignes, sans levier ni vente à découvert.** Le rééquilibrage répartit le capital investi ; les liquidités restent à part. Une ligne pèse au plus 40 % sous Markowitz, ou deux fois sa part égale quand il y a peu de lignes : sans plafond, une petite erreur sur un rendement attendu met tout sur une ligne.
+- **Covariance rétrécie (Ledoit-Wolf)** sur un an de rendements quotidiens : avec plusieurs lignes, l'échantillon seul est instable.
+- **Test sur le passé** (F-AI-16) : chaque mois, la décision ne lit que les séances d'avant. **Markowitz en est exclu** : le modèle de rendement a déjà vu ces séances, le résultat serait trop beau. L'écran le dit.
+- **Aversion au risque de 4**, une valeur moyenne de la littérature, documentée plutôt que réglable : un réglage de plus n'apporterait rien à un élève.
+- **Un calcul en job** (ADR-002 D8), figé tel que montré dans `portfolio_recommendations`.
+- **Limite connue :** les rendements sont pris dans la devise de cotation de chaque ligne : le risque de change n'est pas compté. L'écran le dit.
+- **Le modèle de rendement ne bat pas sa référence** (D9) : l'écran le répète à côté de chaque rendement attendu.
+
 ## Conséquences
 
 - Dépendances d'ai-service : numpy, pandas, scikit-learn, statsmodels, xgboost, torch (processeur seulement), shap, lime, mlflow ; puis transformers (7c), gymnasium et stable-baselines3 (7e). Toutes s'installent sous Python 3.14 (essai du 03/11/2026). Sur macOS, XGBoost demande OpenMP : `brew install libomp` (README, prérequis).

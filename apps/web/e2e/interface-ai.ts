@@ -61,6 +61,9 @@ export async function mockAi(page: Page): Promise<void> {
       },
     }),
   );
+  await page.route("**/api/v1/ai/portfolio-recommendations*", (route) =>
+    route.fulfill({ json: { recommendation: null } }),
+  );
   await page.route("**/api/v1/ai/sentiment/status", (route) =>
     route.fulfill({ json: { latestRun: null, analysedArticles: 0, credit: "FinBERT" } }),
   );
