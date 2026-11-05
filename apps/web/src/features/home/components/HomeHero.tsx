@@ -117,7 +117,7 @@ export function HomeHero() {
                   <SourceHint
                     provenance={openPlacesProvenance(places)}
                     label="places ouvertes"
-                    className="font-numeric text-text"
+                    className="inline-block w-[2ch] font-numeric text-text"
                   >
                     {isKnown ? formatPlainNumber(room.openCount) : NOT_KNOWN}
                   </SourceHint>{" "}
