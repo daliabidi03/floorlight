@@ -1,4 +1,3 @@
-import { formatClock } from "@/shared/i18n/format";
 import type { PublicPlaceResponse, SessionState } from "@/shared/lib/api/generated/market-engine";
 
 export interface RoomStatus {
@@ -39,16 +38,12 @@ export const NEXT_CHANGE_VERBS: Record<SessionState, string> = {
   PRE_OPEN: "entre en pré-ouverture",
 };
 
-const STATE_WORDS: Record<SessionState, string> = {
-  OPEN: "Ouverte",
-  CLOSED: "Fermée",
-  PRE_OPEN: "En pré-ouverture",
-};
-
-/** L'état d'une place en mots : « Ouverte · ferme à 16:30 ». */
-export function placeStateText(place: PublicPlaceResponse, timezone: string): string {
-  const verb = NEXT_CHANGE_VERBS[place.nextSessionState];
-  return `${STATE_WORDS[place.sessionState]} · ${verb} à ${formatClock(place.nextChangeAt, timezone)}`;
+/** Les instruments cotés en ce moment : ceux des places ouvertes, d'après leurs horaires publiés. */
+export function openInstrumentsOf(places: PublicPlaceResponse[]): number {
+  return places
+    .filter((place) => place.sessionState === "OPEN")
+    .flatMap((place) => place.instruments)
+    .reduce((sum, item) => sum + item.instruments, 0);
 }
 
 /**

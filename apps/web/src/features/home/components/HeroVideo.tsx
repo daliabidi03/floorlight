@@ -23,12 +23,25 @@ function isConnectionFrugal(): boolean {
   return connection?.saveData === true || /(^|-)2g$|^3g$/.test(connection?.effectiveType ?? "");
 }
 
+function keepPoster() {
+  return undefined;
+}
+
+/** Une vidéo muette démarre seule partout, mais Safari veut `muted` posé sur l'élément lui-même. */
+function startSilently(video: HTMLVideoElement | null) {
+  if (video !== null) {
+    video.muted = true;
+    // Un refus (mode économie d'énergie d'un iPhone) n'est pas une panne : l'image fixe reste
+    video.play().catch(keepPoster);
+  }
+}
+
 /**
- * Le fond du premier écran (ADR-033 D2) : le port de Hong Kong de nuit, vidéo de Lam Bill (Pexels).
- * L'image fixe s'affiche d'abord : c'est elle que mesure le premier affichage. La vidéo arrive une
- * fois la page au repos, et sur téléphone au premier geste ou après quelques secondes, comme la
- * planète ; elle passe devant en fondu dès sa première image. Sans animation demandée, sur une
- * connexion économe ou sans carte graphique, l'image reste.
+ * Le fond du premier écran (ADR-033 D2) : le port de Hong Kong de nuit, vidéo de Lam Bill (Pexels),
+ * en boucle permanente. L'image fixe s'affiche d'abord : c'est elle que mesure le premier affichage.
+ * La vidéo arrive une fois la page au repos, et sur téléphone au premier geste ou après quelques
+ * secondes ; elle passe devant en fondu dès sa première image. Avec « réduire les animations », sur
+ * une connexion économe ou sans carte graphique, l'image reste.
  */
 export function HeroVideo() {
   const isReduced = useReducedMotion() === true;
@@ -51,10 +64,12 @@ export function HeroVideo() {
       </picture>
       {canPlay && (
         <video
+          ref={startSilently}
           autoPlay
           muted
           loop
           playsInline
+          preload="auto"
           disablePictureInPicture
           tabIndex={-1}
           onPlaying={() => {

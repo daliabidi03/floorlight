@@ -16887,11 +16887,6 @@
             "type": "string",
             "title": "Executedprice"
           },
-          "marketValue": {
-            "type": "string",
-            "title": "Marketvalue",
-            "description": "Quantité exécutée fois dernier prix : la valeur avant tout coût"
-          },
           "notional": {
             "type": "string",
             "title": "Notional",
@@ -16950,7 +16945,6 @@
           "bid",
           "ask",
           "executedPrice",
-          "marketValue",
           "notional",
           "spreadCost",
           "impactCost",
@@ -23333,7 +23327,7 @@
             },
             "type": "array",
             "title": "Instruments",
-            "description": "Instruments actifs cotés ici, par classe d'actifs : le plancher de lumière"
+            "description": "Instruments actifs cotés ici, par classe d'actifs"
           },
           "officialOrigin": {
             "anyOf": [

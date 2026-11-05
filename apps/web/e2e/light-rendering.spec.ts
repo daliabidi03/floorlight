@@ -19,8 +19,8 @@ test.describe("rendu léger sans carte graphique", () => {
     await page.goto("/");
 
     await expect(page.locator("html")).toHaveAttribute("data-rendering", "light");
-    // Ni globe ni vidéo ; le plancher de lumière reste, dessiné une fois, sans scintillement
-    await expect(page.locator("canvas:not(.light-floor canvas)")).toHaveCount(0);
+    // Ni globe ni vidéo : l'image fixe suffit
+    await expect(page.locator("canvas")).toHaveCount(0);
     await expect(page.locator("video")).toHaveCount(0);
     const pane = page.locator(".glass-pane").first();
     await expect(pane).toHaveCSS("backdrop-filter", "none");

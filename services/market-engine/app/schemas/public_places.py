@@ -44,7 +44,7 @@ class PublicPlaceResponse(CamelModel):
     )
     reference_name: str | None = Field(description="Nom de cet instrument", examples=["S&P 500"])
     instruments: list[PlaceInstruments] = Field(
-        description="Instruments actifs cotés ici, par classe d'actifs : le plancher de lumière"
+        description="Instruments actifs cotés ici, par classe d'actifs"
     )
     official_origin: OfficialOriginResponse | None = Field(
         description="Site officiel de la place ; aucun pour un marché de gré à gré"

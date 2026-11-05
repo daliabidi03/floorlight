@@ -64,9 +64,6 @@ class DemoExecutionResponse(CamelModel):
     bid: Decimal = Field(description="Prix acheteur (bid) : on vend à ce prix")
     ask: Decimal = Field(description="Prix vendeur (ask) : on achète à ce prix, avant l'impact")
     executed_price: Decimal
-    market_value: Decimal = Field(
-        description="Quantité exécutée fois dernier prix : la valeur avant tout coût"
-    )
     notional: Decimal = Field(description="Quantité exécutée fois prix d'exécution")
     spread_cost: Decimal = Field(description="Coût de la demi-fourchette")
     impact_cost: Decimal = Field(description="Coût de l'impact de la taille de l'ordre (slippage)")
@@ -125,7 +122,6 @@ def to_execution_response(execution: DemoExecution) -> DemoExecutionResponse:
         bid=execution.bid,
         ask=execution.ask,
         executed_price=fill.price,
-        market_value=fill.quantity * execution.price,
         notional=fill.notional,
         spread_cost=fill.spread_cost,
         impact_cost=fill.impact_cost,

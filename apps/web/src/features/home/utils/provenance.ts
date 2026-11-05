@@ -24,8 +24,6 @@ const CURRENCIES_NOTE =
   "Floorlight compte les paires de devises de son catalogue, suivies d'après les statistiques des banques centrales.";
 const SIMULATED_NOTE =
   "Cours simulé par le moteur de marché de Floorlight : aucune source officielle ne publie ce cours en réutilisation libre. La place de cotation reste citée.";
-const DEMO_NOTE =
-  "Calculé par le modèle d'exécution de Floorlight, le même que pour un vrai ordre du simulateur, sur une action fictive à 100 USD. Aucune donnée de marché n'entre dans ce calcul.";
 
 function fromOrigin(origin: OfficialOriginResponse, retrievedLabel?: string): ProvenanceSource {
   return {
@@ -157,9 +155,4 @@ export function articleProvenance(
       },
     ],
   };
-}
-
-/** Le ticket de démonstration : un calcul réel, sur une action fictive. */
-export function demoOrderProvenance(): Provenance {
-  return { kind: "demo", method: DEMO_NOTE, sources: [] };
 }

@@ -13,9 +13,8 @@ import {
 import { collectConsoleProblems, isAgainstRunningStack } from "./session";
 
 /**
- * Page d'accueil (ADR-033) : le port de nuit et son plancher de lumière, les quatre marchés, le
- * ticket d'exécution, le marché, ce qui bouge, la planète et les titres du jour ; vraies données
- * avec E2E_BASE_URL. Dans un vrai navigateur : WCAG 2.2 AA dans les deux thèmes, aucun décalage ni
+ * Page d'accueil (ADR-033) : le port de nuit, les quatre marchés, le marché, ce qui bouge, la
+ * planète et les titres du jour ; vraies données avec E2E_BASE_URL. Dans un vrai navigateur : WCAG 2.2 AA dans les deux thèmes, aucun décalage ni
  * tâche longue pendant le défilement, clavier, petit mobile, console propre.
  */
 const HERO = "Voyez clair dans les marchés.";

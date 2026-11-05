@@ -1,6 +1,6 @@
-# ADR-033 — Page d'accueil premium : le plancher de lumière
+# ADR-033 — Page d'accueil premium
 
-- **Statut :** accepté le 05/11/2026 (demande de l'utilisateur, décisions de conception en autonomie ; D3 et le logo restent soumis à sa validation au point de contrôle).
+- **Statut :** accepté le 05/11/2026. Validé par l'utilisateur le même jour, avec deux retraits : le plancher de lumière (D3) et la section « Un ordre a un prix » (D1). La vidéo seule, en boucle permanente, reste en fond.
 - **Exigences concernées :** UI-01, EXT-11, NFR-01, NFR-02, NFR-03, NFR-10 ; règles d'or 6, 15 et 18.
 - **Liens :** [ADR-030](ADR-030-direction-verre-et-lumiere.md) (direction, gardée et poussée plus loin), [ADR-029](ADR-029-site-public.md) D3 (cours de fournisseurs tiers), [`docs/02`](../02-design-et-ux.md) §2 et §13.
 
@@ -10,9 +10,11 @@ L'utilisateur garde la direction « Verre et lumière » et veut aller beaucoup 
 
 ## D1 — Des sections qui ne se ressemblent pas
 
-Titres courts, une phrase utile au plus. Chaque section a sa propre composition : un chiffre géant à la vraie échelle des actions, un ticket d'exécution, un graphique et sa liste, deux classements, une planète qui déborde de l'écran, un grand rendement à côté d'un tableau, une carte et un calendrier, un grand titre et ses suivants, trois dessins décalés.
+Titres courts, une phrase utile au plus. Chaque section a sa propre composition : un chiffre géant à la vraie échelle des actions, un graphique et sa liste, deux classements, une planète qui déborde de l'écran, un grand rendement à côté d'un tableau, une carte et un calendrier, un grand titre et ses suivants, trois dessins décalés.
 
 Les textes de méthode restent sur la page « Sources et méthodologie » et dans les fiches.
+
+**Retrait du 05/11/2026 :** la section « Un ordre a un prix » (le ticket d'exécution) est retirée à la validation de l'utilisateur.
 
 ## D2 — La vidéo de fond
 
@@ -29,7 +31,9 @@ Les textes de méthode restent sur la page « Sources et méthodologie » et dan
 
 **Conséquence sur EXT-11 :** la planète quitte le premier écran pour une section à elle. Elle reste sur la page d'accueil, mais n'est plus son fond. `docs/01` n'est pas modifié sans demande de l'utilisateur : point à valider.
 
-## D3 — L'élément innovant : le plancher de lumière
+## D3 — Le plancher de lumière (retiré à la validation)
+
+**Décision de l'utilisateur du 05/11/2026 :** l'effet est retiré du premier écran, le chiffre des instruments cotés et l'état des places sont gardés. La description ci-dessous reste pour l'historique.
 
 **L'idée :** *Floorlight*, la lumière du *trading floor*. Sur l'eau du port s'étend un plancher en perspective. Chaque point est un instrument réel du catalogue, rangé par place d'ouest en est. Il s'allume quand sa place est ouverte. La lumière traverse donc le plancher au fil de la journée, et le week-end la salle s'éteint.
 
@@ -78,6 +82,8 @@ Pied de page refait : logo, promesse, navigation, sources officielles lues dans 
 Le bandeau quitte la page d'accueil. L'avertissement reste discret dans le pied de page, et dans l'espace connecté avant le premier ordre (bandeau de l'application). Les autres pages publiques gardent leur bandeau.
 
 ## Mesures finales (05/11/2026, plateforme réelle, Nginx, HTTP/2)
+
+Mesures prises avant le retrait du plancher : elles sont refaites sur le commit fusionné, voir le journal.
 
 | Mesure | Avant allègement | Final |
 |---|---|---|

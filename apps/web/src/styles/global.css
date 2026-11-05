@@ -406,22 +406,6 @@
       );
   }
 
-  /* Le plancher se dissout vers le bas : les chiffres du premier écran se lisent sur la nuit */
-  .light-floor {
-    height: clamp(240px, 27vw, 420px);
-    -webkit-mask-image: linear-gradient(to top, transparent 12%, #000 66%);
-    mask-image: linear-gradient(to top, transparent 12%, #000 66%);
-  }
-
-  /* Sur écran étroit, les chiffres occupent le bas : le plancher s'arrête au-dessus d'eux */
-  @media (max-width: 1023px) {
-    .light-floor {
-      height: clamp(240px, 72vw, 420px);
-      -webkit-mask-image: linear-gradient(to top, transparent 36%, #000 66%);
-      mask-image: linear-gradient(to top, transparent 36%, #000 66%);
-    }
-  }
-
   /* Sur téléphone, le texte occupe toute la largeur : le voile vient du haut, pas de la gauche */
   @media (max-width: 639px) {
     .hero-veil {
@@ -436,7 +420,7 @@
     }
   }
 
-  /* Une nappe d'ombre derrière les chiffres : le plancher reste visible tout autour */
+  /* Une nappe d'ombre derrière les chiffres : ils se lisent sur toutes les images de la vidéo */
   .hero-readout {
     position: relative;
     isolation: isolate;
@@ -485,16 +469,6 @@
       radial-gradient(70% 90% at 82% 10%, var(--night-plum), transparent 70%),
       radial-gradient(60% 80% at 8% 100%, var(--night-petrol), transparent 70%),
       linear-gradient(170deg, var(--night-indigo), var(--night-0));
-  }
-
-  /* Le ticket d'exécution : un reçu de verre, ses lignes séparées par des pointillés */
-  .order-ticket {
-    position: relative;
-    background: linear-gradient(150deg, var(--pane-shine), transparent 40%), var(--pane-fill);
-    box-shadow:
-      inset 0 0 0 1px var(--pane-edge),
-      0 24px 60px -28px var(--pane-shadow);
-    border-radius: 18px;
   }
 
   .glass-pane {
@@ -576,31 +550,14 @@
     box-shadow: inset 0 0 44px 2px color-mix(in srgb, #ffffff 26%, transparent);
   }
 
-  .ray {
-    fill: none;
-    stroke-linecap: round;
-    animation: ray-breathe 7s ease-in-out infinite;
-  }
-
   @keyframes prism-turn {
     to {
       transform: rotate(360deg);
     }
   }
 
-  @keyframes ray-breathe {
-    0%,
-    100% {
-      opacity: 0.62;
-    }
-    50% {
-      opacity: 1;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .prism-ring,
-    .ray {
+    .prism-ring {
       animation: none;
     }
   }
@@ -701,7 +658,6 @@
 }
 
 :root[data-rendering="light"] .prism-ring,
-:root[data-rendering="light"] .ray,
 :root[data-rendering="light"] .animate-planet-glow,
 :root[data-rendering="light"] .animate-planet-flow {
   animation: none;

@@ -79,7 +79,7 @@ function RayFigure({
 }
 
 /**
- * Quatre marchés (ADR-033 D1) : la lumière sortie du plancher se décompose en classes d'actifs.
+ * Quatre marchés (ADR-033 D1) : la lumière se décompose en classes d'actifs.
  * Les actions dominent à leur vraie échelle ; devises, obligations et matières premières suivent.
  */
 export function SpectrumSection() {

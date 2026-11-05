@@ -468,10 +468,8 @@ Non retenues, avec la raison : navigation en bas de l'écran sous 768 px et posi
 
 ## 13. Accueil premium (05/11/2026, ADR-033)
 
-**L'idée :** sur la page d'accueil, le *trading floor* devient un plancher de lumière. Chaque point est un instrument réel, allumé quand sa place est ouverte.
-
-- **Premier écran :** port de Hong Kong de nuit, titre à gauche sur le ciel, plancher sur l'eau. De nuit dans les deux thèmes ; une aube colorée le relie au thème choisi.
+- **Premier écran :** port de Hong Kong de nuit, en boucle permanente, titre à gauche sur le ciel, chiffre des instruments cotés et état des places. De nuit dans les deux thèmes ; une aube colorée le relie au thème choisi. Le plancher de lumière a été retiré à la validation.
 - **Sections :** une composition différente chacune, titre court, une phrase utile au plus, pas d'étiquette au-dessus du titre.
 - **Sources :** `SourceHint` et `SourceCard` (`shared/ui`). Le texte « source » n'apparaît que dans la fiche ; un chiffre sans fiche est un défaut.
 - **Logo :** `BrandMark` (le F en dalles) et `Logotype`.
-- **Bandes :** `.home-band-indigo`, `.home-band-petrol`, `.home-band-plum` ; le ticket d'exécution, `.order-ticket`.
+- **Bandes :** `.home-band-indigo`, `.home-band-petrol`, `.home-band-plum`.

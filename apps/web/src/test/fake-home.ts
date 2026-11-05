@@ -59,7 +59,6 @@ export function fakeDemoExecution(): DemoExecutionResponse {
     bid: "99.975",
     ask: "100.025",
     executedPrice: "100.03",
-    marketValue: "10000.00000000",
     notional: "10003.00000000",
     spreadCost: "2.50000000",
     impactCost: "0.50000000",
