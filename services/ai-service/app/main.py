@@ -17,6 +17,7 @@ from app.services.asset_score_repository import AssetScoreRepository
 from app.services.asset_score_service import AssetScoreService
 from app.services.market_history_client import create_market_history, create_news_titles
 from app.services.market_signal_service import MarketSignalService
+from app.services.sentiment_repository import SentimentRepository
 from app.services.trend_model_repository import TrendModelRepository
 from app.services.trend_prediction_service import TrendPredictionService
 from floorlight_auth import install_authentication
@@ -45,7 +46,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.model_store = MlflowModelStore(settings.mlflow_tracking_uri)
     # Un seul service de prédiction : il garde les modèles chargés et les prédictions récentes
     app.state.trend_predictions = TrendPredictionService(
-        history, app.state.model_store, TrendModelRepository(engine), app.state.clock
+        history,
+        app.state.model_store,
+        TrendModelRepository(engine),
+        SentimentRepository(engine),
+        app.state.clock,
     )
     app.state.market_signals = MarketSignalService(history, app.state.clock)
     app.state.asset_scores = AssetScoreService(

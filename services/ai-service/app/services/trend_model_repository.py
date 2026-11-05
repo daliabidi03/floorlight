@@ -7,13 +7,17 @@ from uuid import UUID
 from sqlalchemy import Connection, Engine, RowMapping, text
 
 from app.domain.training_data import DataSourceInfo
-from app.domain.trend_model import AlgorithmScores, TrendModelVersion
+from app.domain.trend_model import AlgorithmScores, SentimentComparison, TrendModelVersion
 
 COLUMNS = """
     id, symbol, version, is_active, chosen_algorithm, scores, global_importance, data_sources,
     has_synthetic_days, first_day, last_day, first_test_day, last_test_day, seed, mlflow_run_id,
-    trained_by, trained_at
+    trained_by, trained_at, sentiment_comparison
 """
+
+
+def _comparison(values: dict[str, float] | None) -> SentimentComparison | None:
+    return None if values is None else SentimentComparison(**values)  # type: ignore[arg-type]
 
 
 def _version(row: RowMapping) -> TrendModelVersion:
@@ -35,6 +39,7 @@ def _version(row: RowMapping) -> TrendModelVersion:
         mlflow_run_id=row["mlflow_run_id"],
         trained_by=row["trained_by"],
         trained_at=row["trained_at"],
+        sentiment_comparison=_comparison(row["sentiment_comparison"]),
     )
 
 
@@ -63,6 +68,10 @@ class TrendModelRepository:
         values["scores"] = json.dumps([asdict(scores) for scores in model.scores])
         values["global_importance"] = json.dumps(model.global_importance)
         values["data_sources"] = json.dumps([asdict(source) for source in model.data_sources])
+        comparison = model.sentiment_comparison
+        values["sentiment_comparison"] = (
+            None if comparison is None else json.dumps(asdict(comparison))
+        )
         connection.execute(
             text(
                 f"""
@@ -71,7 +80,8 @@ class TrendModelRepository:
                         CAST(:scores AS jsonb), CAST(:global_importance AS jsonb),
                         CAST(:data_sources AS jsonb), :has_synthetic_days,
                         :first_day, :last_day, :first_test_day, :last_test_day, :seed,
-                        :mlflow_run_id, :trained_by, :trained_at)
+                        :mlflow_run_id, :trained_by, :trained_at,
+                        CAST(:sentiment_comparison AS jsonb))
                 """  # noqa: S608 : liste de colonnes constante, valeurs en paramètres
             ),
             values,

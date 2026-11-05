@@ -95,7 +95,13 @@ def get_trend_training(
     store: Annotated[ModelStore, Depends(get_model_store)],
 ) -> TrendTrainingService:
     return TrendTrainingService(
-        engine, JobRepository(engine), history, store, TrendModelRepository(engine), clock
+        engine,
+        JobRepository(engine),
+        history,
+        store,
+        TrendModelRepository(engine),
+        SentimentRepository(engine),
+        clock,
     )
 
 

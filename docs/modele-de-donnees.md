@@ -1081,6 +1081,8 @@ Migration Alembic 0004. Le titre et ses métadonnées sont copiés depuis `marke
 | `article_sentiments` | un titre analysé : `article_id` (identifiant côté `market`, sans clé étrangère), titre, éditeur, date, lien, langue, `symbols`, probabilités, `score` de -1 à +1, `label`, modèle, `scored_at` | IA-SNT-01, IA-SNT-02 |
 | `sentiment_runs` | une ligne par analyse : nombre de titres, mesures de chaque modèle par langue (`scores`), graine, identifiant MLflow, auteur, `finished_at` | IA-SNT-01, ADM-07 |
 
+Migration Alembic 0005 : `trend_models.sentiment_comparison` (jsonb), la comparaison « avec / sans sentiment » d'une version, vide tant qu'aucune séance testée n'a de titre (IA-SNT-03, F-AI-13).
+
 ---
 
 ## 5. Schéma `risklab` (risk-lab)

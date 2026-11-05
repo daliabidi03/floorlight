@@ -2,12 +2,13 @@
 
 import json
 from dataclasses import asdict, dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from uuid import UUID
 
 from sqlalchemy import Connection, Engine, RowMapping, text
 
-from app.domain.sentiment import AnalysedArticle, DailySentiment, SentimentScores
+from app.domain.sentiment import ROLLING_DAYS, AnalysedArticle, DailySentiment, SentimentScores
+from app.domain.trend_features import TrendDataset, with_sentiment
 from app.ml.sentiment_models import LanguageScores
 
 COLUMNS = """
@@ -121,6 +122,11 @@ class SentimentRepository:
                 .all()
             )
         return [DailySentiment(**row) for row in rows]
+
+    def add_to(self, dataset: TrendDataset, symbol: str) -> TrendDataset:
+        """Le sentiment connu avant chaque séance d'un jeu de tendance (F-AI-13)."""
+        since = date.fromisoformat(dataset.days[0]) - timedelta(days=ROLLING_DAYS)
+        return with_sentiment(dataset, self.daily_of(symbol, since), self.daily_of_market(since))
 
     def latest_of(self, symbol: str, limit: int) -> list[AnalysedArticle]:
         with self.engine.connect() as connection:

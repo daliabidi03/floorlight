@@ -5100,7 +5100,8 @@
               "PERCENT",
               "RATE",
               "INDEX",
-              "MULTIPLE"
+              "MULTIPLE",
+              "SCORE"
             ],
             "title": "Unit",
             "description": "Variation signée (PERCENT), taux (RATE), indice 0-100 (INDEX) ou multiple"
@@ -5874,6 +5875,53 @@
         ],
         "title": "ScoreExplanationResponse"
       },
+      "SentimentComparisonResponse": {
+        "properties": {
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions",
+            "description": "Séances testées qui avaient des titres"
+          },
+          "trainingSessions": {
+            "type": "integer",
+            "title": "Trainingsessions",
+            "description": "Séances avec des titres vues à l'apprentissage"
+          },
+          "errorWithout": {
+            "type": "number",
+            "title": "Errorwithout"
+          },
+          "errorWith": {
+            "type": "number",
+            "title": "Errorwith"
+          },
+          "directionWithout": {
+            "type": "number",
+            "title": "Directionwithout"
+          },
+          "directionWith": {
+            "type": "number",
+            "title": "Directionwith"
+          },
+          "isConclusive": {
+            "type": "boolean",
+            "title": "Isconclusive",
+            "description": "Assez de séances testées et apprises"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sessions",
+          "trainingSessions",
+          "errorWithout",
+          "errorWith",
+          "directionWithout",
+          "directionWith",
+          "isConclusive"
+        ],
+        "title": "SentimentComparisonResponse",
+        "description": "XGBoost sans et avec sentiment, sur les séances testées qui avaient des titres (F-AI-13)."
+      },
       "SentimentDayResponse": {
         "properties": {
           "day": {
@@ -6164,6 +6212,17 @@
             "type": "string",
             "format": "date-time",
             "title": "Trainedat"
+          },
+          "sentimentComparison": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SentimentComparisonResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vide tant qu'aucune séance testée n'a de titre"
           }
         },
         "type": "object",

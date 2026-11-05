@@ -1,6 +1,6 @@
 """Entraîner la prédiction de tendance d'un instrument (IA-PRD-01, ADM-07, ADR-028 D2 à D4).
 
-Un calcul long : l'administrateur le demande (`enqueue`), le worker le fait (`run`). Les quatre
+Un calcul long : l'administrateur le demande (`enqueue`), le worker le fait (`run`). Les cinq
 modèles sont évalués en walk-forward, puis ajustés sur toutes les lignes connues ; le paquet va
 dans MLflow, la version et sa trace d'audit sont écrites dans la même transaction. La première
 version d'un instrument devient active ; les suivantes attendent l'administrateur.
@@ -18,12 +18,13 @@ from app.domain.training_data import (
     TrainingDataUnavailableError,
 )
 from app.domain.trend_features import build_dataset
-from app.domain.trend_model import AlgorithmScores, TrendModelVersion
+from app.domain.trend_model import AlgorithmScores, SentimentComparison, TrendModelVersion
 from app.ml.model_store import ModelStore, TrainingRecord, TrendBundle
-from app.ml.trend_evaluation import MIN_TRAIN_ROWS, REFIT_STEP, evaluate
+from app.ml.trend_evaluation import MIN_TRAIN_ROWS, REFIT_STEP, compare_sentiment, evaluate
 from app.ml.trend_explanations import global_importance
 from app.ml.trend_models import LABELS, all_models
 from app.services.market_history_client import read_series
+from app.services.sentiment_repository import SentimentRepository
 from app.services.trend_model_repository import TrendModelRepository
 from floorlight_audit import Author, record_action
 from floorlight_auth import AccountType, AuthenticatedUser
@@ -39,6 +40,18 @@ TARGET = "TREND_MODEL"
 EXISTENCE_CHECK_SESSIONS = 2
 
 
+def comparison_metrics(comparison: SentimentComparison | None) -> dict[str, float]:
+    """La comparaison « avec / sans sentiment » dans MLflow (CLAUDE.md §10)."""
+    if comparison is None:
+        return {}
+    return {
+        "sentiment.mae_sans": comparison.error_without,
+        "sentiment.mae_avec": comparison.error_with,
+        "sentiment.direction_sans": comparison.direction_without,
+        "sentiment.direction_avec": comparison.direction_with,
+    }
+
+
 class TrendTrainingService:
     def __init__(
         self,
@@ -47,6 +60,7 @@ class TrendTrainingService:
         history: TrainingDataSource,
         store: ModelStore,
         models: TrendModelRepository,
+        sentiments: SentimentRepository,
         clock: Callable[[], datetime],
         seed: int = DEFAULT_SEED,
     ) -> None:
@@ -55,6 +69,7 @@ class TrendTrainingService:
         self.history = history
         self.store = store
         self.models = models
+        self.sentiments = sentiments
         self.clock = clock
         self.seed = seed
 
@@ -79,7 +94,9 @@ class TrendTrainingService:
             raise JobFailedError(
                 "L'historique est indisponible pour l'instant : relancez plus tard."
             ) from error
-        dataset = build_dataset(series.days, series.closes, series.volumes)
+        dataset = self.sentiments.add_to(
+            build_dataset(series.days, series.closes, series.volumes), symbol
+        )
         try:
             evaluation = evaluate(
                 dataset,
@@ -101,6 +118,7 @@ class TrendTrainingService:
             model.fit(dataset, labelled)
             fitted[model.code] = model
         chosen = evaluation.chosen().code
+        comparison = compare_sentiment(evaluation, dataset)
         progress.report(85, "Explication globale du modèle retenu")
         importance = global_importance(fitted[chosen], dataset, labelled, self.seed)
         intervals = {
@@ -130,15 +148,22 @@ class TrendTrainingService:
                     "min_train_rows": str(MIN_TRAIN_ROWS),
                     "refit_step": str(REFIT_STEP),
                     "chosen": chosen,
+                    "sentiment_sessions": str(0 if comparison is None else comparison.sessions),
+                    "sentiment_training_sessions": str(
+                        0 if comparison is None else comparison.training_sessions
+                    ),
                 },
                 metrics={
-                    f"{item.code}.{name}": value
-                    for item in scores
-                    for name, value in (
-                        ("mae", item.mean_absolute_error),
-                        ("direction", item.direction_accuracy),
-                        ("couverture", item.interval_coverage),
-                    )
+                    **{
+                        f"{item.code}.{name}": value
+                        for item in scores
+                        for name, value in (
+                            ("mae", item.mean_absolute_error),
+                            ("direction", item.direction_accuracy),
+                            ("couverture", item.interval_coverage),
+                        )
+                    },
+                    **comparison_metrics(comparison),
                 },
                 tags={
                     "sources": ",".join(series.source_codes()),
@@ -174,6 +199,7 @@ class TrendTrainingService:
                     mlflow_run_id=run_id,
                     trained_by=job.owner_id,
                     trained_at=self.clock(),
+                    sentiment_comparison=comparison,
                 ),
             )
             record_action(

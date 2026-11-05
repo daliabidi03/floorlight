@@ -1652,6 +1652,18 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 - **Tests :** `test_sentiment.py`
 - **Affichage :** Marchés › Actualités › Thèmes en hausse.
 
+### F-AI-13 — Le sentiment comme variable, avec ou sans
+
+- **Exigences :** IA-SNT-03, IA-PRD-01 (ADR-028 D11).
+- **Sentiment connu avant la séance $d$ :** $V_d = \dfrac{\sum_{k=d-7}^{d-1} n_k S_k}{\sum_{k=d-7}^{d-1} n_k}$, où $S_k$ est le score du jour (F-AI-11) et $n_k$ son nombre de titres. Le jour $d$ est exclu pour ne pas lire l'avenir. Sans titre, $V_d = 0$.
+- **Deux variables :** `sentiment_actif_7j` (ses titres, dès un titre) et `sentiment_marche_7j` (tous les titres, dès 5 titres sur la semaine).
+- **Comparaison :** erreur absolue moyenne et bonne direction (F-AI-02) de XGBoost sans et avec ces variables, sur les mêmes séances testées qui avaient des titres.
+- **Conclusion :** seulement avec au moins 30 séances testées et 60 séances apprises au dernier réentraînement.
+- **Exemple calculé à la main :** séance du 9 ; le 2 score +1 sur 1 titre, le 8 score -0,5 sur 3 titres, le 1er et le 9 sont hors fenêtre : $V = (1 - 1{,}5) / 4 =$ **-0,125**.
+- **Implémentation :** `ai-service/app/domain/sentiment.py` (`sentiment_before`), `ai-service/app/domain/trend_features.py` (`with_sentiment`), `ai-service/app/ml/trend_evaluation.py` (`compare_sentiment`)
+- **Tests :** `test_sentiment.py`, `test_trend_features.py`, `test_trend_models.py` (sans titre, mêmes prédictions ; un sentiment utile gagne ; SHAP le nomme), `test_trend_integration.py`
+- **Affichage :** comparaison des modèles, sur la fiche actif et dans Modèles d'IA.
+
 ## Stress testing (F-ST)
 
 *Prévu en Phase 8 : mécanismes M1 à M7 de l'ADR-003, ratios bancaires, pertes de crédit, score de résilience, zones de vulnérabilité.*

@@ -5,6 +5,35 @@
 
 ---
 
+## 05/11/2026 — Phase 7, tranche 7c-4 : le sentiment comme variable (IA-SNT-03)
+
+### Fait
+
+- **« XGBoost avec sentiment »** concourt avec les autres modèles, sur les mêmes blocs walk-forward (ADR-028 D11, F-AI-13). Deux variables sans fuite d'avenir : le sentiment de l'actif et celui du marché, sur les 7 jours d'avant la séance.
+- **Comparaison « avec / sans sentiment » affichée** sous le tableau des modèles, sur la fiche actif et dans Modèles d'IA, sur les seules séances testées qui avaient des titres. Mesures dans MLflow.
+- **Résultat réel, sans maquillage** : 46 séances testées, 39 apprises, écart nul ou presque. L'écran dit « trop tôt pour conclure ». Le sentiment couvre deux mois quand les modèles apprennent sur cinq ans.
+- **Preuve que la chaîne marche** : sur un jeu où le sentiment annonce la cible, le modèle qui le lit gagne, et SHAP le nomme en premier.
+
+### Problèmes rencontrés et corrigés
+
+- **Un faux gain sur AAPL** (3,14 % contre 3,24 %) : il venait de quelques titres isolés de 2023 à 2025, comptés comme « sentiment du marché ». Il faut désormais 5 titres sur la semaine, et le gain a disparu.
+- **Un verdict trompeur** : 46 séances testées passaient pour conclusives, alors que le modèle n'avait presque pas appris sur des titres. Le nombre de séances apprises compte aussi.
+- **Un écart dû au hasard** : le tirage de colonnes de XGBoost faisait différer les deux modèles sans aucun titre. Il est retiré.
+- **Deux tables oubliées** (unités des variables, méthode d'explication) auraient planté le jour où ce modèle aurait été retenu. Un test vérifie maintenant qu'aucune entrée ne manque.
+
+### Prochaine étape
+
+- Tranche 7d : recommandations de portefeuille (IA-PRD-02).
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | Historique de sentiment trop court pour une conclusion : deux mois de titres. GDELT, essayé le 05/11/2026, a répondu 429 à deux reprises | la mesure s'améliore avec le temps ; à revoir si une source historique gratuite se présente |
+| 2 | IA-SNT-03 reste 🟡 : l'agent lira ces variables en tranche 7e | tranche 7e |
+
+---
+
 ## 05/11/2026 — Phase 7, tranche 7c-3 : évolution du sentiment (IA-SNT-02)
 
 ### Fait

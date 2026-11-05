@@ -13,16 +13,22 @@ import numpy.typing as npt
 
 from app.domain.forecast_metrics import ForecastScores, ResidualInterval, residual_interval, score
 from app.domain.trend_features import HORIZON_SESSIONS, TrendDataset
+from app.domain.trend_model import SentimentComparison
 from app.domain.walk_forward import WalkForwardBlock, walk_forward_blocks
-from app.ml.trend_models import NAIVE, TrendModel
+from app.ml.trend_models import NAIVE, XGBOOST, XGBOOST_SENTIMENT, TrendModel
 
 FloatArray = npt.NDArray[np.float64]
+IntArray = npt.NDArray[np.int64]
 
 # Un an de séances avant la première prédiction ; réentraînement chaque trimestre
 MIN_TRAIN_ROWS = 252
 REFIT_STEP = 63
 # Erreurs passées nécessaires pour tirer un intervalle
 MIN_RESIDUALS = 30
+# Sous un mois et demi de séances testées, un écart avec ou sans sentiment ne dit rien
+MIN_CONCLUSIVE_SESSIONS = 30
+# Sous un trimestre de séances apprises, le modèle n'a pas eu de quoi se servir du sentiment
+MIN_TRAINED_SESSIONS = 60
 
 
 @dataclass(frozen=True)
@@ -41,9 +47,16 @@ class TrendEvaluation:
     models: list[ModelEvaluation]
     first_test_day: str
     last_test_day: str
+    # Les lignes testées, dans l'ordre des erreurs de chaque modèle
+    test_rows: IntArray
+    # Les lignes du dernier réentraînement testé
+    last_training_rows: IntArray
+
+    def of(self, code: str) -> ModelEvaluation:
+        return next(model for model in self.models if model.code == code)
 
     def baseline(self) -> ModelEvaluation:
-        return next(model for model in self.models if model.code == NAIVE)
+        return self.of(NAIVE)
 
     def chosen(self) -> ModelEvaluation:
         """Le modèle appris à la plus petite erreur moyenne hors échantillon (ADR-028 D4). La
@@ -126,4 +139,48 @@ def evaluate(
         )
     first_row = labelled[blocks[0].test_start]
     last_row = labelled[blocks[-1].test_end - 1]
-    return TrendEvaluation(evaluations, dataset.days[first_row], dataset.days[last_row])
+    test_rows = np.concatenate([labelled[block.test_start : block.test_end] for block in blocks])
+    return TrendEvaluation(
+        evaluations,
+        dataset.days[first_row],
+        dataset.days[last_row],
+        test_rows,
+        labelled[: blocks[-1].train_end],
+    )
+
+
+def compare_sentiment(
+    evaluation: TrendEvaluation, dataset: TrendDataset
+) -> SentimentComparison | None:
+    """Les deux XGBoost sur les seules séances testées qui avaient des titres (F-AI-13).
+
+    Ailleurs, ils prédisent pareil : la moyenne de toutes les séances noierait l'écart.
+    """
+    rows = evaluation.test_rows
+    actual = dataset.targets[rows]
+    # Un mouvement nul n'a pas de direction, il ne compte pas (F-AI-03)
+    compared = np.any(dataset.sentiments[rows] != 0, axis=1) & (actual != 0)
+    if not compared.any():
+        return None
+    moves = actual[compared]
+
+    def measures(code: str) -> tuple[float, float]:
+        errors = evaluation.of(code).residuals[compared]
+        direction = np.sign(moves) == np.sign(moves - errors)
+        return float(np.mean(np.abs(errors))), float(direction.mean())
+
+    error_without, direction_without = measures(XGBOOST)
+    error_with, direction_with = measures(XGBOOST_SENTIMENT)
+    sessions = int(compared.sum())
+    learned = dataset.sentiments[evaluation.last_training_rows]
+    training_sessions = int(np.any(learned != 0, axis=1).sum())
+    return SentimentComparison(
+        sessions=sessions,
+        training_sessions=training_sessions,
+        error_without=error_without,
+        error_with=error_with,
+        direction_without=direction_without,
+        direction_with=direction_with,
+        is_conclusive=sessions >= MIN_CONCLUSIVE_SESSIONS
+        and training_sessions >= MIN_TRAINED_SESSIONS,
+    )

@@ -89,6 +89,18 @@ ai-service n'est encore qu'un squelette (santé, accès). La phase demande des m
 - **Usage non commercial, attribution affichée** : FinBERT et Financial PhraseBank sont cités sur la carte du sentiment et dans « Modèles d'IA » (licences en D5).
 - **Relecture humaine requise :** ADR-020 D7 demande de publier la qualité de la traduction, avec le nom des relecteurs. `services/ai-service/app/data/relecture-traduction.csv` contient les 60 phrases tirées au hasard. Cette relecture reste à faire par une personne ; rien n'est inventé à sa place.
 
+## D11 — Le sentiment comme variable (IA-SNT-03, tranche 7c-4, 05/11/2026)
+
+- **Un candidat de plus, pas un remplacement.** « XGBoost avec sentiment » est le même XGBoost, avec deux variables en plus : le sentiment de l'actif et celui du marché (F-AI-13). Il concourt avec les autres sur les mêmes blocs walk-forward, et la règle reste celle de D4 : le modèle appris à la plus petite erreur est retenu. S'il gagne, la prévision affichée lit le sentiment, et SHAP le montre.
+- **Pas de fuite d'information.** Une séance ne lit que les titres parus les 7 jours d'avant, jour même exclu : un titre paru après la clôture lirait l'avenir. Tests dédiés.
+- **Un titre isolé n'est pas l'humeur du marché** : il en faut 5 sur la semaine. Sans ce seuil, la première mesure montrait un gain sur AAPL (3,14 % contre 3,24 %) ; il venait de quelques titres isolés de 2023 à 2025 et a disparu.
+- **`colsample_bytree` passe à 1,0 sur XGBoost.** Avec un tirage de colonnes, les deux modèles différaient sans aucun titre, et l'écart affiché aurait été du hasard. Sans titre, ils prédisent désormais exactement pareil (test dédié).
+- **La comparaison porte sur les seules séances testées qui avaient des titres.** Ailleurs, les deux modèles sont identiques : la moyenne de toutes les séances noierait l'écart.
+- **Verdict seulement si l'apprentissage a vu assez de titres** : 30 séances testées et 60 apprises au dernier réentraînement. Sinon l'écran dit « trop tôt pour conclure », avec le nombre.
+- **Résultat du 05/11/2026 sur les données réelles :** 46 séances testées, 39 apprises, écart nul ou presque (AAPL 2,08 % des deux côtés ; KO 2,16 % contre 2,17 %). Le sentiment n'apporte encore rien de mesurable : il couvre deux mois quand les modèles apprennent sur cinq ans.
+- **Historique plus long : non disponible pour l'instant.** La tonalité historique de GDELT a été essayée le 05/11/2026 : l'API a répondu 429 à deux reprises, et n'a pas été forcée. La mesure s'améliore seule à mesure que les titres s'accumulent.
+- **L'agent lira les mêmes variables** (tranche 7e), ce qui complétera IA-SNT-03.
+
 ## Conséquences
 
 - Dépendances d'ai-service : numpy, pandas, scikit-learn, statsmodels, xgboost, torch (processeur seulement), shap, lime, mlflow ; puis transformers (7c), gymnasium et stable-baselines3 (7e). Toutes s'installent sous Python 3.14 (essai du 03/11/2026). Sur macOS, XGBoost demande OpenMP : `brew install libomp` (README, prérequis).

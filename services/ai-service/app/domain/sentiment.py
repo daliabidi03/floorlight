@@ -230,6 +230,21 @@ def rolling_scores(days: list[DailySentiment]) -> list[float]:
     return scores
 
 
+def sentiment_before(days: list[DailySentiment], session: date, min_articles: int = 1) -> float:
+    """Le sentiment connu à l'ouverture d'une séance : les 7 jours d'avant (F-AI-13).
+
+    Le jour même est exclu : un titre paru après la clôture lirait l'avenir. Avec moins de
+    `min_articles` titres, 0 (neutre).
+    """
+    first = session - timedelta(days=ROLLING_DAYS)
+    kept = [day for day in days if first <= day.day < session]
+    articles = sum(day.articles for day in kept)
+    if articles < max(min_articles, 1):
+        return 0.0
+    total = sum(day.score * day.articles for day in kept)
+    return max(-1.0, min(1.0, total / articles))
+
+
 def rising_themes(
     recent: list[tuple[str, float]], previous: list[str], limit: int = THEMES_SHOWN
 ) -> list[RisingTheme]:

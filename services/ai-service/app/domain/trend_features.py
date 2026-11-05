@@ -6,10 +6,13 @@ suivantes, connue seulement à t + horizon.
 """
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from datetime import date
 
 import numpy as np
 import numpy.typing as npt
+
+from app.domain.sentiment import DailySentiment, sentiment_before
 
 HORIZON_SESSIONS = 5
 RSI_PERIOD = 14
@@ -29,6 +32,12 @@ FEATURE_NAMES = (
     "volume_relatif_20j",
 )
 
+# Lues par le seul XGBoost avec sentiment : les autres gardent leurs huit variables (F-AI-13)
+# Un titre isolé ne dit pas l'humeur de tout le marché : cinq titres au moins sur la semaine
+MIN_MARKET_ARTICLES = 5
+SENTIMENT_FEATURE_NAMES = ("sentiment_actif_7j", "sentiment_marche_7j")
+ALL_FEATURE_NAMES = (*FEATURE_NAMES, *SENTIMENT_FEATURE_NAMES)
+
 FloatArray = npt.NDArray[np.float64]
 
 
@@ -38,15 +47,21 @@ class TrendDataset:
 
     `targets[i]` vaut NaN pour les `horizon` derniers jours (l'avenir n'est pas encore connu).
     `daily_returns[i]` : le rendement logarithmique du jour de la ligne i (variable de l'ARIMA).
+    `sentiments[i]` : le sentiment de l'actif et du marché avant ce jour, 0 sans titre (F-AI-13).
     """
 
     days: list[str]
     features: FloatArray
     targets: FloatArray
     daily_returns: FloatArray
+    sentiments: FloatArray
 
     def labelled_rows(self) -> npt.NDArray[np.int64]:
         return np.flatnonzero(~np.isnan(self.targets))
+
+    def all_features(self) -> FloatArray:
+        """Les huit variables, puis les deux du sentiment : l'ordre de `ALL_FEATURE_NAMES`."""
+        return np.column_stack([self.features, self.sentiments])
 
 
 def _log_return(closes: FloatArray, today: int, sessions: int) -> float:
@@ -109,4 +124,22 @@ def build_dataset(
         features=features.reshape(len(rows), len(FEATURE_NAMES)),
         targets=targets,
         daily_returns=returns,
+        sentiments=np.zeros((len(rows), len(SENTIMENT_FEATURE_NAMES)), dtype=np.float64),
     )
+
+
+def with_sentiment(
+    dataset: TrendDataset,
+    instrument_days: list[DailySentiment],
+    market_days: list[DailySentiment],
+) -> TrendDataset:
+    """Le sentiment connu avant chaque séance : celui de l'actif, puis celui de tout le marché."""
+    sessions = [date.fromisoformat(day) for day in dataset.days]
+    sentiments = [
+        [
+            sentiment_before(instrument_days, session),
+            sentiment_before(market_days, session, MIN_MARKET_ARTICLES),
+        ]
+        for session in sessions
+    ]
+    return replace(dataset, sentiments=np.asarray(sentiments, dtype=np.float64))

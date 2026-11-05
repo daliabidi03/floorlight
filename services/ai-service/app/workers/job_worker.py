@@ -71,6 +71,7 @@ async def run_jobs(settings: Settings, stop: threading.Event) -> None:
             history,
             MlflowModelStore(settings.mlflow_tracking_uri),
             TrendModelRepository(engine),
+            SentimentRepository(engine),
             lambda: datetime.now(UTC),
         )
         asset_scores = AssetScoreTrainingService(

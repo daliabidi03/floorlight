@@ -23,6 +23,7 @@ from app.ml.trend_explanations import LocalExplanation, explain
 from app.ml.trend_models import NAIVE
 from app.services.errors import NotFoundError
 from app.services.market_history_client import read_series
+from app.services.sentiment_repository import SentimentRepository
 from app.services.trend_model_repository import TrendModelRepository
 
 # Assez de séances pour les variables (50), la séquence du LSTM (20) et le fond des explications
@@ -70,11 +71,13 @@ class TrendPredictionService:
         history: TrainingDataSource,
         store: ModelStore,
         models: TrendModelRepository,
+        sentiments: SentimentRepository,
         clock: Callable[[], datetime],
     ) -> None:
         self.history = history
         self.store = store
         self.models = models
+        self.sentiments = sentiments
         self.clock = clock
         self._bundles: dict[str, TrendBundle] = {}
         self._predictions: dict[tuple[str, str], TrendPrediction] = {}
@@ -106,7 +109,9 @@ class TrendPredictionService:
             return cached
         bundle = self._bundle(model)
         series: DailySeries = read_series(self.history, symbol, PREDICTION_SESSIONS)
-        dataset = build_dataset(series.days, series.closes, series.volumes)
+        dataset = self.sentiments.add_to(
+            build_dataset(series.days, series.closes, series.volumes), symbol
+        )
         row = len(dataset.days) - 1
         lower, upper = bundle.intervals[bundle.chosen]
         last_row = np.array([row], dtype=np.int64)

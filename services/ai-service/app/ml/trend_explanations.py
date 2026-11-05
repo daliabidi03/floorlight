@@ -18,16 +18,21 @@ import shap
 import torch
 from lime.lime_tabular import LimeTabularExplainer
 
-from app.domain.trend_features import FEATURE_NAMES, HORIZON_SESSIONS, TrendDataset
+from app.domain.trend_features import (
+    ALL_FEATURE_NAMES,
+    FEATURE_NAMES,
+    HORIZON_SESSIONS,
+    TrendDataset,
+)
 from app.ml.trend_models import (
     ARIMA_CODE,
     LSTM,
     NAIVE,
-    XGBOOST,
     ArimaReturns,
     LstmTrend,
     NaiveDrift,
     TrendModel,
+    XGBoostSentimentTrend,
     XGBoostTrend,
 )
 
@@ -63,10 +68,18 @@ def global_importance(
     """Importance moyenne de chaque variable (moyenne des |SHAP|) sur un échantillon fixé."""
     sample = _sample(rows, seed)
     values = [explain(model, dataset, int(row), rows, seed, with_lime=False) for row in sample]
+    _, names = _variables(model, dataset)
     return {
         name: float(np.mean([abs(item.contributions[index].contribution) for item in values]))
-        for index, name in enumerate(FEATURE_NAMES)
+        for index, name in enumerate(names)
     }
+
+
+def _variables(model: TrendModel, dataset: TrendDataset) -> tuple[FloatArray, tuple[str, ...]]:
+    """Les colonnes que lit le modèle et leurs noms : un seul modèle lit le sentiment."""
+    if isinstance(model, XGBoostSentimentTrend):
+        return dataset.all_features(), ALL_FEATURE_NAMES
+    return dataset.features, FEATURE_NAMES
 
 
 def _sample(rows: IntArray, seed: int) -> IntArray:
@@ -76,11 +89,11 @@ def _sample(rows: IntArray, seed: int) -> IntArray:
 
 
 def _contributions(
-    dataset: TrendDataset, row: int, values: FloatArray
+    variables: FloatArray, names: tuple[str, ...], row: int, values: FloatArray
 ) -> list[FeatureContribution]:
     return [
-        FeatureContribution(name, float(dataset.features[row, index]), float(values[index]))
-        for index, name in enumerate(FEATURE_NAMES)
+        FeatureContribution(name, float(variables[row, index]), float(values[index]))
+        for index, name in enumerate(names)
     ]
 
 
@@ -119,10 +132,12 @@ def explain(
 ) -> LocalExplanation:
     single = np.array([row], dtype=np.int64)
     prediction = float(model.predict(dataset, single)[0])
-    zero = np.zeros(len(FEATURE_NAMES))
+    variables, names = _variables(model, dataset)
+    zero = np.zeros(len(names))
     if model.code == NAIVE and isinstance(model, NaiveDrift):
-        return LocalExplanation(model.drift, prediction, _contributions(dataset, row, zero), {})
-    background = dataset.features[_sample(training_rows, seed)]
+        contributions = _contributions(variables, names, row, zero)
+        return LocalExplanation(model.drift, prediction, contributions, {})
+    background = variables[_sample(training_rows, seed)]
     if model.code == ARIMA_CODE and isinstance(model, ArimaReturns):
         # Forme fermée, exacte : seul le dernier rendement (la variable rendement_1j) compte
         values = zero.copy()
@@ -131,16 +146,16 @@ def explain(
         )
         base = prediction - float(values.sum())
         predict_function = _arima_predictor(model)
-    elif model.code == XGBOOST and isinstance(model, XGBoostTrend):
+    elif isinstance(model, XGBoostTrend):
         explainer = shap.TreeExplainer(model.model)
-        values = np.asarray(explainer.shap_values(dataset.features[single])[0], dtype=np.float64)
+        values = np.asarray(explainer.shap_values(variables[single])[0], dtype=np.float64)
         base = float(np.asarray(explainer.expected_value).ravel()[0])
         predict_function = model.model.predict
     elif model.code == LSTM and isinstance(model, LstmTrend):
         predict_function = _last_day_predictor(model, dataset, row)
         kernel = shap.KernelExplainer(predict_function, background, seed=seed)
         values = np.asarray(
-            kernel.shap_values(dataset.features[single], nsamples=KERNEL_SAMPLES, silent=True)[0],
+            kernel.shap_values(variables[single], nsamples=KERNEL_SAMPLES, silent=True)[0],
             dtype=np.float64,
         )
         base = float(np.asarray(kernel.expected_value).ravel()[0])
@@ -149,17 +164,18 @@ def explain(
     lime_weights: dict[str, float] = {}
     if with_lime:
         lime = LimeTabularExplainer(
-            dataset.features[training_rows],
-            feature_names=list(FEATURE_NAMES),
+            variables[training_rows],
+            feature_names=list(names),
             mode="regression",
             random_state=seed,
             discretize_continuous=False,
         )
         result = lime.explain_instance(
-            dataset.features[row],
+            variables[row],
             predict_function,
-            num_features=len(FEATURE_NAMES),
+            num_features=len(names),
             num_samples=LIME_SAMPLES,
         )
-        lime_weights = {FEATURE_NAMES[index]: float(weight) for index, weight in result.as_map()[1]}
-    return LocalExplanation(base, prediction, _contributions(dataset, row, values), lime_weights)
+        lime_weights = {names[index]: float(weight) for index, weight in result.as_map()[1]}
+    contributions = _contributions(variables, names, row, values)
+    return LocalExplanation(base, prediction, contributions, lime_weights)
