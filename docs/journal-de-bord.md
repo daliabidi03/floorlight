@@ -15,6 +15,15 @@
 - **Résultat réel** (KO, GC, AAPL), sur 249 séances : parité +28,1 %, actuelle +22,4 %, parts égales +24,7 %, à risque comparable. Le modèle de rendement ne bat pas sa référence, et l'écran le dit.
 - **Sécurité** : la composition vient de core-api, jamais du navigateur. `InternalCallers` rejoint le noyau partagé.
 
+### Problèmes rencontrés et corrigés
+
+- **Une requête perdue à la 1 000e de la connexion** (audit de la CI de la PR #8, deux essais sur deux). `GET /api/v1/me` échouait en `net::ERR_FAILED` sans atteindre Nginx. Cause : Nginx ferme une connexion HTTP/2 à la 1 000e requête (`keepalive_requests`), et celle lancée au même instant peut être perdue. Preuve : exactement 1 000 requêtes HTTP/2 dans le journal de la CI, le WebSocket mis à part, puis la même erreur reproduite en local avec une limite abaissée à 20. Défaut ancien, révélé par les nouveaux écrans, qui ont fait tomber la limite sur un chargement de page. Relevée à 10 000. L'audit sert de test de non-régression.
+- **Deux fausses pistes écartées en chemin** : des requêtes `fetch` en rafale ne reproduisent pas le défaut, le navigateur les rejoue ; le rejet n'apparaît qu'au chargement d'une page, et rarement.
+
+### Test instable lu et expliqué
+
+- `api-latency` : `/portfolios/{id}/performance` à 308 ms pour 300 au premier essai, sur un runner froid où toutes les routes étaient deux fois plus lentes (médiane 99 ms contre 52), avec un pic isolé à 1 258 ms. 93 ms à l'essai suivant, référence 177 ms. Aucun code de cette route n'a changé. Budget inchangé ; à surveiller s'il revient.
+
 ### Prochaine étape
 
 - Tranche 7e : agent de trading (IA-AGT), et traitement de la séance en cours avant cela.
