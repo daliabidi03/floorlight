@@ -25,7 +25,7 @@ Les textes de méthode restent sur la page « Sources et méthodologie » et dan
 
 **Licence vérifiée le 05/11/2026** sur `pexels.com/license` : usage gratuit, modification permise, attribution non requise. Interdits respectés : ne pas revendre de copies, ne pas suggérer l'approbation d'une marque, ne pas redistribuer sur une banque d'images. Le crédit reste affiché, par choix.
 
-**Technique :** nuit seulement (34,5 s à 47,5 s de l'original), recadrée pour retirer la rambarde, boucle en fondu enchaîné de 1,2 s. Grand écran : WebM 2,1 Mo et MP4 1,5 Mo ; téléphone : 0,8 et 0,5 Mo. L'image fixe s'affiche d'abord ; la vidéo arrive une fois la page au repos. Avec « réduire les animations », ou sur une connexion économe ou lente, l'image reste. Détails et reproduction : `apps/web/public/media/hero/README.md`.
+**Technique :** nuit seulement (34,5 s à 47,5 s de l'original), recadrée pour retirer la rambarde, boucle en fondu enchaîné de 1,2 s. Grand écran : WebM 2,1 Mo et MP4 1,5 Mo ; téléphone : 0,8 et 0,5 Mo. L'image fixe s'affiche d'abord ; la vidéo arrive une fois la page au repos. Avec « réduire les animations », ou sur une connexion économe ou lente, l'image reste. Détails et reproduction : `docs/medias-accueil.md`.
 
 **Conséquence sur EXT-11 :** la planète quitte le premier écran pour une section à elle. Elle reste sur la page d'accueil, mais n'est plus son fond. `docs/01` n'est pas modifié sans demande de l'utilisateur : point à valider.
 

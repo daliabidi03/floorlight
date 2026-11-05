@@ -4,4 +4,4 @@
 - `apres/` : `hero-*` pour le premier écran, `page-*` pour la page entière ; sombre et clair, à 1 440, 768 et 390 px, sur la plateforme réelle.
 - `accueil-premium.gif` : la vidéo et le plancher de lumière, puis la descente dans la page.
 
-Vidéo du premier écran : Lam Bill, Pexels (`apps/web/public/media/hero/README.md`).
+Vidéo du premier écran : Lam Bill, Pexels (`docs/medias-accueil.md`).
