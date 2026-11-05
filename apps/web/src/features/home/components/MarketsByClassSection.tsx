@@ -1,9 +1,12 @@
 import { useState } from "react";
 
+import { classNames } from "@/shared/lib/class-names";
 import { PillTabs } from "@/shared/ui/PillTabs";
 
 import { HomeSectionTitle } from "./HomeSectionTitle";
 import { MoversPanel } from "./MoversPanel";
+
+import { RESERVED_HEIGHTS } from "../utils/reserved-heights";
 
 type MarketTab = "EQUITY" | "FOREX" | "COMMODITY" | "BOND" | "BVMT";
 
@@ -22,7 +25,10 @@ const TABS: { value: MarketTab; label: string; to: string }[] = [
 export function MarketsByClassSection() {
   const [tab, setTab] = useState<MarketTab>("EQUITY");
   return (
-    <section aria-labelledby="marches-par-classe" className="home-band-plum">
+    <section
+      aria-labelledby="marches-par-classe"
+      className={classNames("home-band-plum", RESERVED_HEIGHTS.movers)}
+    >
       <div className="mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-20 md:px-8 md:py-28">
         <HomeSectionTitle id="marches-par-classe" title="Ce qui bouge." size="quiet" />
         <PillTabs

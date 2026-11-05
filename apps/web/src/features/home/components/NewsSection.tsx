@@ -13,6 +13,7 @@ import { SourceHint } from "@/shared/ui/SourceHint";
 
 import { usePublicNews } from "../hooks/usePublicFacts";
 import { articleProvenance } from "../utils/provenance";
+import { RESERVED_HEIGHTS } from "../utils/reserved-heights";
 import { HomeSectionTitle } from "./HomeSectionTitle";
 
 /** Les classes d'actifs qui ont des titres d'actualité ; « Toutes » en tête. */
@@ -37,7 +38,10 @@ export function NewsSection() {
   return (
     <section
       aria-labelledby="actualites"
-      className="mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-20 md:px-8 md:py-28"
+      className={classNames(
+        "mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-20 md:px-8 md:py-28",
+        RESERVED_HEIGHTS.news,
+      )}
     >
       <HomeSectionTitle
         id="actualites"
@@ -58,7 +62,10 @@ export function NewsSection() {
       {error !== null && articles.length === 0 ? (
         <ErrorState message="Les actualités n'ont pas pu être lues." onRetry={retry} />
       ) : isLoading ? (
-        <ul aria-hidden="true" className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <ul
+          aria-hidden="true"
+          className="grid grid-cols-1 gap-6 md:grid-cols-3 max-md:[&>li:nth-child(n+5)]:hidden"
+        >
           {Array.from({ length: ARTICLE_SKELETONS }, (_, index) => (
             <li key={index}>
               <Skeleton className="h-20 w-full" />

@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import { usePublicPlaces } from "@/features/markets/hooks/usePublicPlaces";
 import type { OverviewPeriod } from "@/shared/lib/api/generated/market-engine";
+import { classNames } from "@/shared/lib/class-names";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
@@ -11,6 +12,8 @@ import { IndexList } from "./IndexList";
 import { IndicatorCards } from "./IndicatorCards";
 import { PeriodPicker } from "./PeriodPicker";
 import { SummaryChart } from "./SummaryChart";
+
+import { RESERVED_HEIGHTS } from "../utils/reserved-heights";
 
 /**
  * « Résumé des marchés » (refonte 2) : le grand graphique d'un indice choisi, la liste des indices
@@ -42,7 +45,10 @@ export function MarketSummarySection() {
   return (
     <section
       aria-labelledby="resume-des-marches"
-      className="mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-20 md:px-8 md:py-28"
+      className={classNames(
+        "mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-20 md:px-8 md:py-28",
+        RESERVED_HEIGHTS.summary,
+      )}
     >
       <HomeSectionTitle
         id="resume-des-marches"
@@ -55,7 +61,7 @@ export function MarketSummarySection() {
       ) : isLoading || summary === null ? (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
           <Skeleton className="h-[420px] w-full" />
-          <Skeleton className="h-[420px] w-full" />
+          <Skeleton className="h-[360px] w-full lg:h-[420px]" />
         </div>
       ) : (
         <>

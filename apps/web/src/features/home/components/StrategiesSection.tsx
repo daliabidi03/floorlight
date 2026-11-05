@@ -10,6 +10,7 @@ import { TrendIcon } from "@/shared/ui/TrendIcon";
 
 import { useStrategyShowcase } from "../hooks/useEconomyOverview";
 import { strategiesProvenance } from "../utils/provenance";
+import { RESERVED_HEIGHTS } from "../utils/reserved-heights";
 import { HomeSectionTitle } from "./HomeSectionTitle";
 import { StrategyShowcaseTable } from "./StrategyShowcaseTable";
 
@@ -37,7 +38,10 @@ export function StrategiesSection() {
   return (
     <section
       aria-labelledby="strategies"
-      className="mx-auto flex max-w-[1500px] flex-col gap-10 px-4 py-20 md:px-8 md:py-28"
+      className={classNames(
+        "mx-auto flex max-w-[1500px] flex-col gap-10 px-4 py-20 md:px-8 md:py-28",
+        RESERVED_HEIGHTS.strategies,
+      )}
     >
       <HomeSectionTitle
         id="strategies"

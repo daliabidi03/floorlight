@@ -18,6 +18,20 @@ import { collectConsoleProblems, isAgainstRunningStack } from "./session";
  * tâche longue pendant le défilement, clavier, petit mobile, console propre.
  */
 const HERO = "Voyez clair dans les marchés.";
+
+/** La hauteur de chaque section de la page, par son titre. */
+function sectionHeights(page: Page): Promise<Record<string, number>> {
+  return page.locator("main section[aria-labelledby]").evaluateAll((sections) => {
+    const heights: Record<string, number> = {};
+    for (const section of sections) {
+      if (section.parentElement?.closest("section") === null) {
+        const title = section.getAttribute("aria-labelledby") ?? "";
+        heights[title] = Math.round(section.getBoundingClientRect().height);
+      }
+    }
+    return heights;
+  });
+}
 const SUMMARY = "Le marché, maintenant.";
 const MOVERS = "Ce qui bouge.";
 const NEWS = "Les titres du jour.";
@@ -162,6 +176,39 @@ test.describe("page d'accueil, portail de marché", () => {
     expect(pageLongTasks(tasks), JSON.stringify(tasks)).toEqual([]);
     expect(report.layoutShift, report.shiftedElements.join(" | ")).toBe(0);
   });
+
+  for (const width of [1440, 768, 390]) {
+    test(`réseau lent, ${width} px : aucune section ne change de hauteur quand ses données arrivent`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto("/");
+      await expect(page.getByRole("heading", { level: 1, name: HERO })).toBeVisible();
+      await page.waitForLoadState("networkidle");
+
+      let answerRequests: () => void = () => undefined;
+      const slowNetwork = new Promise<void>((resolve) => {
+        answerRequests = resolve;
+      });
+      await page.route(/\/api\/v1\//, async (route) => {
+        await slowNetwork;
+        await route.fallback();
+      });
+      await page.evaluate(() => {
+        window.scrollTo(0, document.documentElement.scrollHeight);
+      });
+      await expect(page.getByRole("heading", { name: "Le marché, maintenant." })).toBeAttached();
+
+      const whileLoading = await sectionHeights(page);
+      answerRequests();
+      await page.waitForLoadState("networkidle");
+      await expect(
+        page.getByRole("heading", { name: "Cinq ans pour juger une idée." }),
+      ).toBeAttached();
+
+      expect(await sectionHeights(page)).toEqual(whileLoading);
+    });
+  }
 
   test("sur un petit mobile, la page tient dans la largeur de l'écran", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });

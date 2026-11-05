@@ -3,10 +3,12 @@ import { useMemo } from "react";
 import { usePublicPlaces } from "@/features/markets/hooks/usePublicPlaces";
 import { PlanetStage } from "@/features/markets/planet3d/PlanetStage";
 import { formatClock } from "@/shared/i18n/format";
+import { classNames } from "@/shared/lib/class-names";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { SourceHint } from "@/shared/ui/SourceHint";
 
 import { placeProvenance } from "../utils/provenance";
+import { RESERVED_HEIGHTS } from "../utils/reserved-heights";
 import { NEXT_CHANGE_VERBS, nextChangesOf } from "../utils/room-status";
 import { HomeSectionTitle } from "./HomeSectionTitle";
 
@@ -21,7 +23,10 @@ export function PlanetSection() {
   const timezone = usePreferencesStore((state) => state.timezone);
   const changes = useMemo(() => nextChangesOf(places, SHOWN_CHANGES), [places]);
   return (
-    <section aria-labelledby="planete" className="home-band-petrol relative overflow-hidden">
+    <section
+      aria-labelledby="planete"
+      className={classNames("home-band-petrol relative overflow-hidden", RESERVED_HEIGHTS.planet)}
+    >
       <div className="mx-auto grid max-w-[1500px] grid-cols-1 items-center gap-10 px-4 py-20 md:px-8 md:py-28 lg:grid-cols-12">
         <div className="relative z-10 flex flex-col gap-8 lg:col-span-6">
           <HomeSectionTitle
