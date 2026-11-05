@@ -118,10 +118,7 @@ function NewsItem({
       )}
     >
       <p className="text-sm text-text-muted">
-        <SourceHint
-          provenance={articleProvenance(article, collectedAt)}
-          label={`${article.publisher}, ${formatRelativeTime(article.publishedAt, now)}`}
-        >
+        <SourceHint provenance={articleProvenance(article, collectedAt)}>
           <time dateTime={article.publishedAt}>{formatRelativeTime(article.publishedAt, now)}</time>{" "}
           · {article.publisher}
         </SourceHint>

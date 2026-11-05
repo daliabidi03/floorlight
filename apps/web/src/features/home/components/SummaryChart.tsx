@@ -72,7 +72,7 @@ export function SummaryChart({
         <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <SourceHint
             provenance={itemProvenance(shown, places)}
-            label={`${shown.name} : ${formatOverviewValue(shown)} ${unitOf(shown)}`}
+            label={shown.name}
             className="font-display text-[clamp(2rem,4vw,3.25rem)] leading-none font-extralight tracking-tight tabular-nums"
           >
             {formatOverviewValue(shown)}

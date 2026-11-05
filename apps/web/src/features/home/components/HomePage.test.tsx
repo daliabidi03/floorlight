@@ -46,7 +46,7 @@ describe("page d'accueil, la salle de marché du monde (ADR-033)", () => {
       expect(normalized(hero.textContent)).toMatch(/389\s*instruments cotés en ce moment/);
     });
     expect(normalized(hero.textContent)).toContain("sur 1 082");
-    expect(normalized(hero.textContent)).toContain("2 places ouvertes sur 3");
+    expect(normalized(hero.textContent)).toMatch(/2.*places ouvertes sur 3/);
     expect(within(hero).getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
       "href",
       "/register",
@@ -117,7 +117,7 @@ describe("page d'accueil, la salle de marché du monde (ADR-033)", () => {
       name: /^(?!.*voir la source).*TUNINDEX/,
     });
     expect(tunindex).toHaveAttribute("aria-pressed", "true");
-    const value = within(watchList).getByRole("button", { name: /^TUNINDEX : .* voir la source$/ });
+    const value = within(watchList).getByRole("button", { name: /TUNINDEX : voir la source$/ });
     expect(normalized(value.textContent)).toContain("9 090,00");
     expect(within(value).getByText("en hausse de")).toBeInTheDocument();
     const chart = within(summary).getByRole("region", { name: /TUNINDEX/ });
@@ -238,7 +238,7 @@ describe("page d'accueil, la salle de marché du monde (ADR-033)", () => {
       name: /^(?!.*voir la source).*S&P 500/,
     });
     expect(spx).toBeEnabled();
-    const value = within(indices).getByRole("button", { name: /^S&P 500 : .* voir la source$/ });
+    const value = within(indices).getByRole("button", { name: /S&P 500 : voir la source$/ });
     expect(within(value).getByText("en baisse de")).toBeInTheDocument();
     expect(normalized(indices.textContent)).not.toContain("réservés aux inscrits");
     // Connectée, elle a aussi la rangée du dinar, de l'or et des taux
@@ -318,7 +318,9 @@ describe("page d'accueil, la salle de marché du monde (ADR-033)", () => {
     expect(normalized(strategies.textContent)).toContain("+4,20 %");
 
     await userEvent.hover(
-      within(strategies).getByRole("button", { name: /^Achat-conservation : / }),
+      within(strategies).getAllByRole("button", {
+        name: /Achat-conservation : voir la source$/,
+      })[0] as Element,
     );
     expect(
       within(await screen.findByRole("dialog")).getByText(/Chaque stratégie est testée/),

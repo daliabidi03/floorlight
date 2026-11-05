@@ -50,7 +50,7 @@ function RayFigure({
       ) : (
         <SourceHint
           provenance={classProvenance(figures, assetClass)}
-          label={`${text} ${label}`}
+          label={label}
           className={numberClasses}
         >
           {text}

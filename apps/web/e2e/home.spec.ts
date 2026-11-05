@@ -71,7 +71,7 @@ test.describe("page d'accueil, portail de marché", () => {
     await expect(watchList).toContainText("réservés aux inscrits");
     await expect(watchList.getByRole("button", { name: /S&P 500/ })).toHaveCount(0);
     await expect(
-      watchList.getByRole("button", { name: /^TUNINDEX : .*voir la source$/ }),
+      watchList.getByRole("button", { name: /TUNINDEX : voir la source$/ }),
     ).toContainText("%");
     await expect(summary.getByRole("group", { name: /Graphique/ })).toBeVisible();
 
@@ -108,6 +108,7 @@ test.describe("page d'accueil, portail de marché", () => {
     page,
   }) => {
     await page.goto("/");
+    await scrollThrough(page);
     const markets = page.getByRole("region", { name: MOVERS });
     await markets.getByRole("tab", { name: "Actions" }).focus();
     await page.keyboard.press("ArrowRight");

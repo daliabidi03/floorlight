@@ -63,7 +63,7 @@ export function StrategyShowcaseTable({
               key={strategy.templateId}
               className={classNames(
                 "border-b border-border last:border-0",
-                strategy.templateId === bestId && "bg-[var(--section-tint-1)]",
+                strategy.templateId === bestId && "bg-surface-2",
               )}
             >
               <th scope="row" className="w-full max-w-0 py-3 pr-4 text-left font-normal">
@@ -85,7 +85,7 @@ export function StrategyShowcaseTable({
                 />
               </td>
               <td className={NUMBER_CELL}>
-                <SourceHint provenance={provenance} label={`Rendement : ${strategy.name}`}>
+                <SourceHint provenance={provenance} label={strategy.name}>
                   <ChangeValue ratio={strategy.totalReturn} className="justify-end" />
                 </SourceHint>
               </td>

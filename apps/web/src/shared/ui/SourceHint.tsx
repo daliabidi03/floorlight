@@ -20,8 +20,8 @@ const CLOSE_DELAY_MS = 220;
 
 interface SourceHintProps {
   provenance: Provenance;
-  /** Ce que montre le chiffre, lu par les lecteurs d'écran : « 956 actions ». */
-  label: string;
+  /** Ce dont parle le chiffre, ajouté pour les lecteurs d'écran : « actions » après « 956 ». */
+  label?: string;
   className?: string;
   children: ReactNode;
 }
@@ -35,7 +35,10 @@ export function SourceHint({ provenance, label, className, children }: SourceHin
   const [isOpen, setIsOpen] = useState(false);
   const timer = useRef<number | undefined>(undefined);
   const content = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const hasFocusInside = useRef(false);
+  /** Vrai quand la fiche rend le focus au chiffre : ce retour ne doit pas la rouvrir. */
+  const isGivingFocusBack = useRef(false);
 
   function schedule(next: boolean, delay: number) {
     window.clearTimeout(timer.current);
@@ -57,7 +60,9 @@ export function SourceHint({ provenance, label, className, children }: SourceHin
   }
 
   function onFocus(event: FocusEvent<HTMLButtonElement>) {
-    if (event.currentTarget.matches(":focus-visible")) {
+    if (isGivingFocusBack.current) {
+      isGivingFocusBack.current = false;
+    } else if (event.currentTarget.matches(":focus-visible")) {
       setIsOpen(true);
     }
   }
@@ -79,9 +84,9 @@ export function SourceHint({ provenance, label, className, children }: SourceHin
   return (
     <Popover.Root open={isOpen} onOpenChange={setIsOpen}>
       <Popover.Trigger
+        ref={trigger}
         type="button"
         data-source-hint=""
-        aria-label={`${label} : voir la source`}
         onPointerEnter={onPointerEnter}
         onPointerLeave={onPointerLeave}
         onFocus={onFocus}
@@ -92,7 +97,8 @@ export function SourceHint({ provenance, label, className, children }: SourceHin
           className,
         )}
       >
-        {children}
+        {children}{" "}
+        <span className="sr-only">{label === undefined ? "" : `${label} `}: voir la source</span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
@@ -105,8 +111,10 @@ export function SourceHint({ provenance, label, className, children }: SourceHin
             event.preventDefault();
           }}
           onCloseAutoFocus={(event) => {
-            if (!hasFocusInside.current) {
-              event.preventDefault();
+            event.preventDefault();
+            if (hasFocusInside.current) {
+              isGivingFocusBack.current = true;
+              trigger.current?.focus();
             }
             hasFocusInside.current = false;
           }}

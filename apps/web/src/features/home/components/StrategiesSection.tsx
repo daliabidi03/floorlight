@@ -63,7 +63,7 @@ export function StrategiesSection() {
           <div className="flex flex-col gap-3">
             <SourceHint
               provenance={strategiesProvenance(showcase)}
-              label={`${best.name} : ${formatPercent(best.totalReturn, RETURN_DIGITS)}`}
+              label={best.name}
               className={classNames(
                 "inline-flex items-center gap-3 font-display text-[clamp(3.5rem,7vw,6.5rem)] leading-none font-extralight tracking-[-0.05em] tabular-nums",
                 TREND_COLORS[trendOf(best.totalReturn)],

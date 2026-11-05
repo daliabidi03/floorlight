@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { ProblemNotice } from "@/features/auth/components/ProblemNotice";
 import { LIGHT_LABELS } from "@/features/portfolios/utils/limit-labels";
 import { formatMoney, formatPlainNumber } from "@/shared/i18n/format";
+import { classNames } from "@/shared/lib/class-names";
 import { useDebouncedValue } from "@/shared/lib/use-debounced-value";
 import { RangeField } from "@/shared/ui/RangeField";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -31,25 +32,34 @@ function TicketRow({
   isTotal = false,
 }: {
   label: string;
-  amount: string;
+  /** Aucun montant pendant le premier calcul : la ligne garde sa hauteur, rien ne bouge. */
+  amount: string | null;
   isTotal?: boolean;
 }) {
-  const provenance = demoOrderProvenance();
+  const amountClasses = isTotal
+    ? "font-numeric text-[clamp(1.5rem,2.8vw,2.25rem)] leading-tight tabular-nums"
+    : "font-numeric tabular-nums";
   return (
-    <div className="flex items-baseline justify-between gap-6 py-2.5">
-      <dt className={isTotal ? "text-base font-medium" : "text-text-muted"}>{label}</dt>
-      <dd>
-        <SourceHint
-          provenance={provenance}
-          label={`${label} : ${usd(amount)}`}
-          className={
-            isTotal
-              ? "font-numeric text-[clamp(1.5rem,2.8vw,2.25rem)] tabular-nums"
-              : "font-numeric tabular-nums"
-          }
-        >
-          {usd(amount)}
-        </SourceHint>
+    <div
+      className={classNames(
+        "flex items-baseline justify-between gap-6 py-2.5",
+        isTotal && "mt-2 border-t border-dashed border-[var(--hairline)] pt-4",
+      )}
+    >
+      <dt className={isTotal ? "shrink-0 text-base font-medium" : "shrink-0 text-text-muted"}>
+        {label}
+      </dt>
+      {/* Toute la largeur restante : le montant s'écrit à droite sans déplacer la ligne */}
+      <dd className="min-w-0 flex-1 text-right">
+        {amount === null ? (
+          <span className={amountClasses}>
+            <Skeleton className="inline-block h-[1em] w-32 align-middle" />
+          </span>
+        ) : (
+          <SourceHint provenance={demoOrderProvenance()} label={label} className={amountClasses}>
+            {usd(amount)}
+          </SourceHint>
+        )}
       </dd>
     </div>
   );
@@ -106,32 +116,18 @@ export function OrderTicketSection() {
               <div className="pt-4">
                 <ProblemNotice problem={problem} />
               </div>
-            ) : execution === null ? (
-              <div aria-busy="true" className="flex flex-col gap-3 pt-4">
-                {outcome === null || isPlacing ? (
-                  <>
-                    <Skeleton className="h-6 w-full" />
-                    <Skeleton className="h-6 w-full" />
-                    <Skeleton className="h-6 w-full" />
-                    <Skeleton className="h-6 w-full" />
-                    <Skeleton className="h-10 w-full" />
-                  </>
-                ) : (
-                  <p className="text-text-muted">
-                    Feu {LIGHT_LABELS[outcome.risk.light].toLowerCase()} : cet ordre dépasse ce que
-                    le contrôle du risque autorise. Il n'est pas exécuté.
-                  </p>
-                )}
-              </div>
+            ) : outcome !== null && execution === null ? (
+              <p className="pt-4 text-text-muted">
+                Feu {LIGHT_LABELS[outcome.risk.light].toLowerCase()} : cet ordre dépasse ce que le
+                contrôle du risque autorise. Il n'est pas exécuté.
+              </p>
             ) : (
               <dl aria-busy={isPlacing}>
-                <TicketRow label="Au prix du marché" amount={execution.marketValue} />
-                <TicketRow label="Fourchette" amount={execution.spreadCost} />
-                <TicketRow label="Glissement" amount={execution.impactCost} />
-                <TicketRow label="Frais" amount={execution.commission} />
-                <div className="mt-2 border-t border-dashed border-[var(--hairline)] pt-2">
-                  <TicketRow label="Total débité" amount={execution.totalCost} isTotal />
-                </div>
+                <TicketRow label="Au prix du marché" amount={execution?.marketValue ?? null} />
+                <TicketRow label="Fourchette" amount={execution?.spreadCost ?? null} />
+                <TicketRow label="Glissement" amount={execution?.impactCost ?? null} />
+                <TicketRow label="Frais" amount={execution?.commission ?? null} />
+                <TicketRow label="Total débité" amount={execution?.totalCost ?? null} isTotal />
               </dl>
             )}
           </figure>

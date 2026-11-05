@@ -4,6 +4,7 @@ import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import type { AssetClass, PublicPlaceResponse } from "@/shared/lib/api/generated/market-engine";
 import { useElementWidth } from "@/shared/lib/use-element-width";
 import { useIsPageIdle } from "@/shared/lib/useIsPageIdle";
+import { isRenderingLight } from "@/shared/lib/useLightRenderingMark";
 
 import {
   type FloorPlan,
@@ -277,7 +278,8 @@ export function LightFloor({ places, onHover }: LightFloorProps) {
     }
     return drawFloor(floor, plan, view, colorsOf(floor));
   }, [floor, isIdle, plan, view, width]);
-  useSparkles(sparkleLayer, plan, view, isIdle && isVisible && !isReduced && width > 0);
+  const canSparkle = isIdle && isVisible && !isReduced && width > 0 && !isRenderingLight();
+  useSparkles(sparkleLayer, plan, view, canSparkle);
 
   function reportPlaceAt(clientX: number, clientY: number) {
     const bounds = floor?.getBoundingClientRect();

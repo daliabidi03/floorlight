@@ -22,7 +22,7 @@ const PROVENANCE: Provenance = {
 function renderHint() {
   render(
     <>
-      <SourceHint provenance={PROVENANCE} label="956 actions">
+      <SourceHint provenance={PROVENANCE} label="actions">
         956
       </SourceHint>
       <button type="button">Suivant</button>
@@ -71,6 +71,21 @@ describe("SourceHint", () => {
     });
   });
 
+  it("Échap rend le focus au chiffre, sans rouvrir la fiche", async () => {
+    const user = userEvent.setup();
+    const trigger = renderHint();
+
+    await user.tab();
+    await screen.findByText("Bourse de Tunis");
+    await user.keyboard("{Enter}");
+    await user.keyboard("{Escape}");
+
+    expect(trigger).toHaveFocus();
+    await waitFor(() => {
+      expect(screen.queryByText("Bourse de Tunis")).not.toBeInTheDocument();
+    });
+  });
+
   it("au toucher, un appui ouvre la fiche", async () => {
     const user = userEvent.setup({ pointerEventsCheck: 0 });
     const trigger = renderHint();
@@ -95,7 +110,7 @@ describe("SourceHint", () => {
       </SourceHint>,
     );
 
-    await user.hover(screen.getByRole("button", { name: "Sotemail : voir la source" }));
+    await user.hover(screen.getByRole("button", { name: "10,32 Sotemail : voir la source" }));
 
     expect(await screen.findByText("Prix simulé par le moteur de marché.")).toBeInTheDocument();
     expect(screen.queryByRole("link")).not.toBeInTheDocument();

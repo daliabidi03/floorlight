@@ -80,7 +80,7 @@ export function HomeHero() {
             <p className="flex flex-col gap-x-3 sm:flex-row sm:items-baseline">
               <SourceHint
                 provenance={openPlacesProvenance(places)}
-                label={`${isKnown ? formatPlainNumber(summary.lit) : NOT_KNOWN} instruments cotés en ce moment`}
+                label="instruments cotés en ce moment"
                 className="min-w-[2.2ch] font-display text-[clamp(3.25rem,6.5vw,5.75rem)] leading-none font-extralight tracking-[-0.05em] tabular-nums"
               >
                 {isKnown ? formatPlainNumber(summary.lit) : NOT_KNOWN}
@@ -92,7 +92,7 @@ export function HomeHero() {
               {/* Le même élément avant et après les chiffres : la ligne ne bouge pas d'un pixel */}
               <SourceHint
                 provenance={figures === null ? NO_PROVENANCE : catalogueProvenance(figures)}
-                label={`${figures === null ? NOT_KNOWN : formatPlainNumber(figures.instruments)} instruments au catalogue`}
+                label="instruments au catalogue"
                 className="font-numeric text-text"
               >
                 {figures === null ? NOT_KNOWN : formatPlainNumber(figures.instruments)}
@@ -113,7 +113,7 @@ export function HomeHero() {
                 <p className="text-text-muted">
                   <SourceHint
                     provenance={openPlacesProvenance(places)}
-                    label={`${isKnown ? formatPlainNumber(room.openCount) : NOT_KNOWN} places ouvertes sur ${isKnown ? formatPlainNumber(room.placeCount) : NOT_KNOWN}`}
+                    label="places ouvertes"
                     className="font-numeric text-text"
                   >
                     {isKnown ? formatPlainNumber(room.openCount) : NOT_KNOWN}
@@ -132,9 +132,7 @@ export function HomeHero() {
             ) : (
               <>
                 <p className="truncate font-medium text-text">
-                  <SourceHint provenance={placeProvenance(hovered)} label={hovered.name}>
-                    {hovered.name}
-                  </SourceHint>
+                  <SourceHint provenance={placeProvenance(hovered)}>{hovered.name}</SourceHint>
                 </p>
                 <p className="min-h-5 text-text-muted">{placeStateText(hovered, timezone)}</p>
               </>

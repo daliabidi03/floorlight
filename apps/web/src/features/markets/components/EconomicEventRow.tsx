@@ -67,7 +67,7 @@ export function EconomicEventRow({
         {provenance === undefined ? (
           <span className="text-sm text-text">{when}</span>
         ) : (
-          <SourceHint provenance={provenance} label={`${eventLabel(event)} : ${when}`}>
+          <SourceHint provenance={provenance} label={eventLabel(event)}>
             <span className="text-sm text-text">{when}</span>
           </SourceHint>
         )}

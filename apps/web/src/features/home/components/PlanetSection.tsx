@@ -37,7 +37,7 @@ export function PlanetSection() {
                 </span>
                 <SourceHint
                   provenance={placeProvenance(place)}
-                  label={`${place.city ?? place.name} : ${formatClock(place.nextChangeAt, timezone)}`}
+                  label={place.city ?? place.name}
                   className="font-display text-2xl font-light tabular-nums"
                 >
                   {formatClock(place.nextChangeAt, timezone)}

@@ -74,7 +74,7 @@ export function IndexList({
               {isChoosable && (
                 <SourceHint
                   provenance={itemProvenance(item, places)}
-                  label={`${item.name} : ${formatOverviewValue(item)} ${unitOf(item)}`}
+                  label={item.name}
                   className="flex shrink-0 flex-col items-end gap-0.5"
                 >
                   <span className="font-numeric text-sm tabular-nums">

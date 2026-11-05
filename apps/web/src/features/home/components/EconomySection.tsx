@@ -39,9 +39,7 @@ export function EconomySection() {
             )}
             {takeaway !== null && inflation !== null && (
               <TakeawayLine>
-                <SourceHint provenance={inflationProvenance(inflation)} label={takeaway}>
-                  {takeaway}
-                </SourceHint>
+                <SourceHint provenance={inflationProvenance(inflation)}>{takeaway}</SourceHint>
               </TakeawayLine>
             )}
             {inflation?.source !== null && inflation?.source !== undefined && (

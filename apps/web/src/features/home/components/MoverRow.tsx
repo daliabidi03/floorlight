@@ -61,7 +61,7 @@ export function MoverRow({
       </Link>
       <SourceHint
         provenance={itemProvenance(item, places)}
-        label={`${item.name} : ${formatOverviewValue(item)} ${unitOf(item)}`}
+        label={item.name}
         className="flex flex-col items-end gap-0.5"
       >
         <span className="font-numeric text-sm tabular-nums">
