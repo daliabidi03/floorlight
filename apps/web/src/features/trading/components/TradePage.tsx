@@ -51,7 +51,11 @@ export function TradePage() {
   return (
     <div className="flex flex-col gap-6">
       {!isReady && header}
-      {(isLoading || catalogue.isLoading) && <Skeleton className="h-96 w-full" />}
+      {/* Sans portefeuille, le message s'affiche seul : il n'attend pas le catalogue, et le
+          squelette ne le repousse pas plus bas le temps que celui-ci arrive */}
+      {(isLoading || (catalogue.isLoading && portfolios?.length !== 0)) && (
+        <Skeleton className="h-96 w-full" />
+      )}
       {problem !== null && (
         <ErrorState
           message={problem.detail}

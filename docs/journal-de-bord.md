@@ -46,9 +46,7 @@
 - le client audité est `trader@floorlight.test` ; un client avec des positions est couvert par `screen-states.spec.ts`, sans axe aux 4 largeurs ;
 - le jargon a été vérifié sur les colonnes et les formulaires (bulles « C'est quoi ? »), pas phrase par phrase.
 
-### En cours
-
-- Fusion de la PR #3, CI verte.
+- **PR #3 fusionnée (`01243b9`), CI verte, 13 jobs sur 13.** Un test y était passé à la relance : décalage de `/strategies` à 0,1009, pour une limite de 0,1. J'ai fusionné sans l'avoir vu : mon contrôle lisait un journal vide. Mesure de tous les écrans connectés ensuite : deux écrans à reprendre, `/trade` sans portefeuille (0,125) et `/strategies` (0,097), corrigés ; les autres sont sous 0,05.
 
 ### Prochaine étape
 
