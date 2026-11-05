@@ -65,3 +65,26 @@ def test_errors_are_explained_and_the_permission_is_checked(
     assert (unavailable.status_code, unavailable.json()["code"]) == (503, "HISTORY_UNAVAILABLE")
     assert malformed.status_code == 400
     assert refused.status_code == 403
+
+
+def test_kept_signals_reopen_as_shown_and_only_for_their_owner(
+    api: TestClient, authorization: Authorization
+) -> None:
+    kept = api.post(
+        "/api/v1/ai/asset-analyses",
+        json={"symbol": SYMBOL, "kind": "MARKET_SIGNALS"},
+        headers=authorization(),
+    )
+
+    assert kept.status_code == 201, kept.text
+    body = kept.json()
+    assert body["assetScore"] is None
+    assert body["marketSignals"]["symbol"] == SYMBOL
+    listed = api.get("/api/v1/ai/asset-analyses", headers=authorization()).json()
+    assert [item["id"] for item in listed] == [body["id"]]
+    reopened = api.get(f"/api/v1/ai/asset-analyses/{body['id']}", headers=authorization())
+    assert reopened.json() == body
+    stranger = authorization(subject="00000000-0000-0000-0000-000000000099")
+    hidden = api.get(f"/api/v1/ai/asset-analyses/{body['id']}", headers=stranger)
+    assert (hidden.status_code, hidden.json()["code"]) == (404, "ASSET_ANALYSIS_NOT_FOUND")
+    assert api.get("/api/v1/ai/asset-analyses", headers=stranger).json() == []

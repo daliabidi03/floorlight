@@ -10,6 +10,7 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { usePairsBacktests } from "@/features/advanced-strategies/hooks/usePairsBacktests";
+import { useAssetAnalyses } from "@/features/predictions/hooks/useAssetAnalyses";
 import { usePredictionAnalyses } from "@/features/predictions/hooks/usePredictionAnalyses";
 
 import { useComparedBacktests } from "../hooks/useComparedBacktests";
@@ -18,6 +19,8 @@ import { compareParamOf, comparedIdsOf, MAX_COMPARED_BACKTESTS } from "../utils/
 import { BacktestComparison } from "./BacktestComparison";
 import { SavedBacktestsTable } from "./SavedBacktestsTable";
 import { SavedPairsBacktestsTable } from "./SavedPairsBacktestsTable";
+import { SavedAssetAnalysesTable } from "./SavedAssetAnalysesTable";
+import { SavedAssetAnalysisModal } from "./SavedAssetAnalysisModal";
 import { SavedPredictionModal } from "./SavedPredictionModal";
 import { SavedPredictionsTable } from "./SavedPredictionsTable";
 
@@ -37,6 +40,8 @@ export function MyAnalysesPage() {
   const canUseAi = hasPermission(AI_PERMISSION);
   const predictions = usePredictionAnalyses(canUseAi);
   const [openedPredictionId, setOpenedPredictionId] = useState<string | null>(null);
+  const assetAnalyses = useAssetAnalyses(canUseAi);
+  const [openedAssetAnalysisId, setOpenedAssetAnalysisId] = useState<string | null>(null);
   const [params, setParams] = useSearchParams();
   // La sélection est un état de l'écran : une case se coche dès le clic. L'adresse la suit, après
   // coup (le routeur navigue en transition) ; elle ne sert qu'à l'ouverture de la page.
@@ -157,6 +162,32 @@ export function MyAnalysesPage() {
           )}
         </Card>
       )}
+      {canUseAi && (
+        <Card
+          title="Mes signaux et notes"
+          description="Le régime, les séances inhabituelles et les notes d'un instrument, figés le jour où vous les avez gardés."
+        >
+          {assetAnalyses.analyses !== null ? (
+            <SavedAssetAnalysesTable
+              analyses={assetAnalyses.analyses}
+              onOpen={setOpenedAssetAnalysisId}
+            />
+          ) : assetAnalyses.error !== null ? (
+            <ErrorState
+              message="Vos analyses sont indisponibles pour le moment."
+              onRetry={assetAnalyses.retry}
+            />
+          ) : (
+            <Skeleton className="h-32" />
+          )}
+        </Card>
+      )}
+      <SavedAssetAnalysisModal
+        analysisId={openedAssetAnalysisId}
+        onClose={() => {
+          setOpenedAssetAnalysisId(null);
+        }}
+      />
       <SavedPredictionModal
         analysisId={openedPredictionId}
         onClose={() => {

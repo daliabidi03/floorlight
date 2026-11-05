@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowLeftRight } from "lucide-react";
 import { Link, useParams } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+import { AssetScoreCard } from "@/features/predictions/components/AssetScoreCard";
 import { MarketSignalsCard } from "@/features/predictions/components/MarketSignalsCard";
 import { TrendPredictionCard } from "@/features/predictions/components/TrendPredictionCard";
 import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
@@ -139,6 +140,7 @@ export function InstrumentPage() {
             <>
               <TrendPredictionCard symbol={sheet.instrument.symbol} />
               <MarketSignalsCard symbol={sheet.instrument.symbol} />
+              <AssetScoreCard symbol={sheet.instrument.symbol} />
             </>
           )}
           <InstrumentFundamentalsCard instrument={sheet.instrument} />

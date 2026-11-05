@@ -1600,6 +1600,32 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 - **Tests :** `test_anomaly_detection.py` (détection, somme SHAP, même graine mêmes résultats, changer l'avenir ne change aucune anomalie passée)
 - **Affichage :** fiche actif › Pourquoi la séance du… (carte d'explication) ; repères du graphique.
 
+
+### F-AI-09 — Cibles du score des actifs
+
+- **Exigences :** IA-PRD-04 (ADR-028 D9).
+- **Variables :** celles de F-AI-01, sur chaque instrument d'un panier de 23 actions, devises et matières premières.
+- **Cibles du jour $t$ :** rendement logarithmique $\ln(P_{t+20} / P_t)$ ; volatilité annualisée $\sigma_{20}^{+} \sqrt{252}$, $\sigma_{20}^{+}$ étant l'écart type (ddof 1) des 20 rendements logarithmiques qui suivent $t$. Inconnues pour les 20 dernières séances.
+- **Unité :** fractions (0,18 = 18 % par an).
+- **Exemple calculé à la main :** 20 rendements alternant $+1\,\%$ et $-1\,\%$ : $\sigma = \sqrt{20 \times 0{,}0001 / 19} = 1{,}02598\,\%$, soit $1{,}02598\,\% \times \sqrt{252} =$ **16,287 % par an**.
+- **Implémentation :** `ai-service/app/domain/asset_scores.py`
+- **Tests :** `test_asset_scores.py` (exemple ci-dessus ; dernières séances sans cible ; une cible ne touche pas les variables antérieures)
+
+### F-AI-10 — Notes de risque et de performance attendue
+
+- **Exigences :** IA-PRD-04, XAI-INT, ADM-07 (ADR-028 D9).
+- **Modèles :** deux XGBoost communs à tout le panier, un par cible. **Références naïves :** la volatilité d'aujourd'hui dure ; le rendement à venir vaut zéro.
+- **Validation :** elle avance dans le temps pour tout le panier : deux ans de séances communes, réentraînement chaque trimestre, purge de 30 jours communs. Une cible à 20 séances est ainsi toujours connue avant d'apprendre, même quand les places n'ont pas les mêmes jours fériés.
+- **Note :** $\mathrm{note}(x) = $ le rang centile de la prédiction $x$ parmi les prédictions hors échantillon du panier, de 0 à 100. Note de risque haute : forte volatilité attendue, ni bonne ni mauvaise en soi.
+- **Intervalle du rendement :** 10e et 90e centiles des erreurs hors échantillon (F-AI-03).
+- **Explication :** SHAP (TreeExplainer) : valeur de base + somme des contributions = prédiction.
+- **Résultat du 05/11/2026 (Yahoo Finance, 23 instruments, 2024 à 2026) :** risque 7,6 points d'erreur contre 8,5 pour la référence ; rendement 5,56 % contre 5,50 %, le modèle **ne bat pas** sa référence, et l'écran le dit. Bon sens sur 53,6 % des prédictions.
+- **Source :** XGBoost, Chen et Guestrin, 2016 ; SHAP, Lundberg et Lee, 2017.
+- **Exemple calculé à la main :** 1 001 prédictions de 0 à 1 000 : une valeur de 500 se lit **50**, une valeur sous le minimum **0**, au-dessus du maximum **100**.
+- **Implémentation :** `ai-service/app/ml/asset_score_models.py`, `ai-service/app/services/asset_score_service.py`
+- **Tests :** `test_asset_score_models.py` (note, somme SHAP, même graine mêmes mesures, changer l'avenir ne change aucune prédiction antérieure), `test_asset_score_integration.py`
+- **Affichage :** fiche actif › Risque et performance attendue ; Modèles d'IA › Score des actifs ; Mes analyses.
+
 ## Stress testing (F-ST)
 
 *Prévu en Phase 8 : mécanismes M1 à M7 de l'ADR-003, ratios bancaires, pertes de crédit, score de résilience, zones de vulnérabilité.*

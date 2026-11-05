@@ -209,6 +209,8 @@ export const GLOSSARY_CODES = [
   "market-regime",
   "isolation-forest",
   "isolation-depth",
+  "asset-risk-score",
+  "expected-performance",
   "walk-forward",
   "prediction-interval",
   "interval-coverage",

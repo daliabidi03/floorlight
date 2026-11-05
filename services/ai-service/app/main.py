@@ -13,6 +13,8 @@ from app.core.config import Settings, get_settings
 from app.core.database import SqlAlchemyDatabaseProbe, create_database_engine
 from app.core.security import build_access_token_verifier
 from app.ml.model_store import MlflowModelStore
+from app.services.asset_score_repository import AssetScoreRepository
+from app.services.asset_score_service import AssetScoreService
 from app.services.market_history_client import create_market_history
 from app.services.market_signal_service import MarketSignalService
 from app.services.trend_model_repository import TrendModelRepository
@@ -42,6 +44,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         history, app.state.model_store, TrendModelRepository(engine), app.state.clock
     )
     app.state.market_signals = MarketSignalService(history, app.state.clock)
+    app.state.asset_scores = AssetScoreService(
+        history, app.state.model_store, AssetScoreRepository(engine), app.state.clock
+    )
     yield
     history.client.close()
     engine.dispose()

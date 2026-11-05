@@ -21,6 +21,12 @@ export async function mockAi(page: Page): Promise<void> {
     const symbol = new URL(route.request().url()).pathname.split("/").at(-1) ?? "";
     return route.fulfill({ json: { ...marketSignals, symbol } });
   });
+  await page.route("**/api/v1/ai/asset-scores/*", (route) => {
+    const symbol = new URL(route.request().url()).pathname.split("/").at(-1) ?? "";
+    return route.fulfill({ json: { symbol, score: null } });
+  });
+  await page.route("**/api/v1/ai/asset-analyses", (route) => route.fulfill({ json: [] }));
+  await page.route("**/api/v1/ai/asset-score-models", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/v1/ai/trend-models", (route) => route.fulfill({ json: trendModels }));
   await page.route("**/api/v1/ai/prediction-analyses", (route) => route.fulfill({ json: [] }));
 }

@@ -65,6 +65,16 @@ ai-service n'est encore qu'un squelette (santé, accès). La phase demande des m
 - **Calcul à la demande, sans modèle stocké.** La forêt est non supervisée : rien à valider avant usage, et tout instrument du catalogue a ses signaux, là où la prédiction n'existe que pour le panier. Le premier appel prend de 1 à 3 s, résultat gardé 10 minutes. La carte a son squelette, la page n'attend pas.
 - **Anomalie ≠ gain ou perte** : les barres de son explication sont neutres, ni vertes ni rouges.
 
+## D9 — Score des actifs (IA-PRD-04, tranche 7b, 05/11/2026)
+
+- **Un modèle commun, pas un par instrument.** Le catalogue compte plus de 1 000 instruments : un modèle chacun coûterait cher et laisserait la plupart sans note. Deux XGBoost apprennent sur un panier de 23 actions, devises et matières premières, puis notent tout instrument assez ancien. Une note hors du panier le dit.
+- **Note = rang dans le panier**, de 0 à 100 (F-AI-10). Elle se lit sans connaître les chiffres bruts, qui restent affichés à côté.
+- **Notes neutres**, ni vertes ni rouges : un risque élevé n'est pas une perte.
+- **Références naïves affichées, verdict compris.** Sur les vraies données, le modèle de rendement ne bat pas « zéro » : l'écran le dit au lieu de le cacher. C'est un résultat attendu sur des marchés presque efficients, et un enseignement du projet.
+- **Purge de 30 jours communs**, plus que l'horizon de 20 séances : les places n'ont pas les mêmes jours fériés, et 20 séances d'un instrument peuvent couvrir plus de jours du calendrier commun.
+- **« Mes analyses »** : signaux et notes se gardent figés, en JSON tel qu'affiché, dans `asset_analyses` ; ils se rouvrent sans recalcul, même après un changement de modèle.
+- **Limite connue :** la dernière bougie peut être une séance encore en cours, sur les marchés ouverts (24 h sur les matières premières). Le volume relatif y paraît faible. À traiter côté série quotidienne avant la tranche 7e, l'agent lisant les mêmes variables.
+
 ## Conséquences
 
 - Dépendances d'ai-service : numpy, pandas, scikit-learn, statsmodels, xgboost, torch (processeur seulement), shap, lime, mlflow ; puis transformers (7c), gymnasium et stable-baselines3 (7e). Toutes s'installent sous Python 3.14 (essai du 03/11/2026). Sur macOS, XGBoost demande OpenMP : `brew install libomp` (README, prérequis).

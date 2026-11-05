@@ -11,6 +11,11 @@ from app.core.config import Settings
 from app.core.database import DatabaseProbe
 from app.domain.training_data import TrainingDataSource
 from app.ml.model_store import ModelStore
+from app.services.asset_analysis_service import AssetAnalysisService
+from app.services.asset_score_admin_service import AssetScoreAdminService
+from app.services.asset_score_repository import AssetScoreRepository
+from app.services.asset_score_service import AssetScoreService
+from app.services.asset_score_training_service import AssetScoreTrainingService
 from app.services.job_service import JobService
 from app.services.market_signal_service import MarketSignalService
 from app.services.prediction_analysis_repository import PredictionAnalysisRepository
@@ -65,6 +70,12 @@ def get_market_signals(request: Request) -> MarketSignalService:
     return signals
 
 
+def get_asset_scores(request: Request) -> AssetScoreService:
+    """Un seul service par processus : il garde le modèle chargé et les notes 10 minutes."""
+    scores: AssetScoreService = request.app.state.asset_scores
+    return scores
+
+
 EngineDependency = Annotated[Engine, Depends(get_database_engine)]
 ClockDependency = Annotated[Callable[[], datetime], Depends(get_clock)]
 
@@ -80,6 +91,21 @@ def get_trend_training(
     )
 
 
+def get_asset_score_training(
+    engine: EngineDependency,
+    clock: ClockDependency,
+    history: Annotated[TrainingDataSource, Depends(get_market_history)],
+    store: Annotated[ModelStore, Depends(get_model_store)],
+) -> AssetScoreTrainingService:
+    return AssetScoreTrainingService(
+        engine, JobRepository(engine), history, store, AssetScoreRepository(engine), clock
+    )
+
+
+def get_asset_score_admin(engine: EngineDependency) -> AssetScoreAdminService:
+    return AssetScoreAdminService(engine, AssetScoreRepository(engine))
+
+
 def get_trend_model_admin(engine: EngineDependency) -> TrendModelAdminService:
     return TrendModelAdminService(engine, TrendModelRepository(engine))
 
@@ -88,6 +114,10 @@ def get_prediction_analyses(
     engine: EngineDependency, clock: ClockDependency
 ) -> PredictionAnalysisService:
     return PredictionAnalysisService(PredictionAnalysisRepository(engine), clock)
+
+
+def get_asset_analyses(engine: EngineDependency, clock: ClockDependency) -> AssetAnalysisService:
+    return AssetAnalysisService(engine, clock)
 
 
 def get_job_service(engine: EngineDependency, clock: ClockDependency) -> JobService:
@@ -99,6 +129,10 @@ Database = Annotated[DatabaseProbe, Depends(get_database_probe)]
 Clock = ClockDependency
 TrendPredictions = Annotated[TrendPredictionService, Depends(get_trend_predictions)]
 MarketSignalsAnalysis = Annotated[MarketSignalService, Depends(get_market_signals)]
+AssetScores = Annotated[AssetScoreService, Depends(get_asset_scores)]
+AssetAnalyses = Annotated[AssetAnalysisService, Depends(get_asset_analyses)]
+AssetScoreTraining = Annotated[AssetScoreTrainingService, Depends(get_asset_score_training)]
+AssetScoreAdmin = Annotated[AssetScoreAdminService, Depends(get_asset_score_admin)]
 TrendTraining = Annotated[TrendTrainingService, Depends(get_trend_training)]
 TrendModelAdmin = Annotated[TrendModelAdminService, Depends(get_trend_model_admin)]
 PredictionAnalyses = Annotated[PredictionAnalysisService, Depends(get_prediction_analyses)]

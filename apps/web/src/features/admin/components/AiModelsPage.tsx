@@ -6,6 +6,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import type { TrendModelResponse } from "@/shared/lib/api/generated/ai-service";
 
 import { useTrendModels } from "../hooks/useTrendModels";
+import { AssetScoreModelsCard } from "./AssetScoreModelsCard";
 import { TrendModelVersionsTable } from "./TrendModelVersionsTable";
 import { TrendTrainingCard } from "./TrendTrainingCard";
 
@@ -30,6 +31,7 @@ export function AiModelsPage() {
         title="Modèles d'IA"
         description="Prédiction de tendance : versions par instrument, mesures hors échantillon face à la référence naïve, activation et ré-entraînement."
       />
+      <AssetScoreModelsCard />
       <TrendTrainingCard />
       {models !== null ? (
         models.length === 0 ? (
