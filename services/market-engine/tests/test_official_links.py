@@ -22,6 +22,7 @@ from app.services.official_links import (
     LinkKind,
     all_links,
     links_for,
+    secure_website,
 )
 
 NOW = datetime(2026, 10, 29, 16, tzinfo=UTC)
@@ -176,3 +177,18 @@ class TestChecker:
             LinkChecker(client, lambda: NOW, pause=lambda _: None).check_all(
                 ["https://example.org/"]
             )
+
+
+def test_a_website_published_over_http_is_given_over_https() -> None:
+    """Wikidata donne parfois `http://` : `link_checks` n'accepte que `https://`, et le relevé des
+    données officielles s'arrêtait sur cette adresse (05/11/2026)."""
+    assert secure_website("http://www.abbvie.com") == "https://www.abbvie.com"
+    assert secure_website("https://www.abbvie.com") == "https://www.abbvie.com"
+
+
+def test_a_company_keeps_a_secure_link() -> None:
+    company = instrument("ABBV", AssetClass.EQUITY, "NYSE", officialWebsite="http://www.abbvie.com")
+
+    assert [link.url for link in all_links([company]) if "abbvie" in link.url] == [
+        "https://www.abbvie.com"
+    ]

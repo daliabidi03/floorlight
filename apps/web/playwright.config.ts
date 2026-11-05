@@ -15,12 +15,12 @@ const isContinuousIntegration = process.env.CI !== undefined;
 /** Valeur par défaut de Playwright : un navigateur pour deux cœurs (1 en CI, sur 2 processeurs). */
 const DEFAULT_WORKERS = Math.max(1, Math.floor(availableParallelism() / 2));
 /**
- * Navigateurs en parallèle sur la plateforme réelle : 2 au plus. Ils tournent sur la même machine
- * que ses conteneurs : avec 5 navigateurs (sur un poste à 10 cœurs), le processeur saturé retardait
- * la plateforme elle-même (constaté le 28/10/2026 : prix livrés en 1 à 3 s au lieu de 10 à 40 ms,
- * requêtes du moteur de marché jusqu'à 5,7 s).
+ * Un seul navigateur sur la plateforme réelle, comme en CI. Ils tournent sur la même machine que ses
+ * conteneurs. Mesuré le 05/11/2026 sur un poste à 10 cœurs, avec une base bien remplie : à 2, 30
+ * parcours sur 147 échouaient au premier essai (504, charge 29) et l'ensemble durait 37 minutes ; à
+ * 1, 2 échecs sans lien avec la charge, en 30 minutes.
  */
-const MAX_STACK_WORKERS = 2;
+const MAX_STACK_WORKERS = 1;
 /**
  * Navigateurs en parallèle pour l'interface seule : 3 au plus. Mesuré le 03/11/2026 sur un poste à
  * 10 cœurs où la plateforme tourne aussi : à 5, la charge montait de 50 à 110 et un test lourd de

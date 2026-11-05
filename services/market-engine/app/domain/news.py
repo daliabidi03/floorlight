@@ -22,6 +22,8 @@ MAX_TITLE_LENGTH = 300
 MAX_LINK_LENGTH = 2000
 SAFE_LINK_SCHEMES = frozenset({"http", "https"})
 _SPACES = re.compile(r"\s+")
+# La Banque nationale suisse écrit la date dans ses titres : « 2026-11-05 - Martin Schlegel: … »
+_DATE_IN_TITLE = re.compile(r"(?:^|(?<= - ))\d{4}-\d{2}-\d{2} - ")
 
 
 @dataclass(frozen=True, slots=True)
@@ -144,8 +146,9 @@ def instruments_cited(title: str, keywords: Sequence[NewsKeyword]) -> tuple[str,
 
 
 def clean_title(raw: str) -> str:
-    """Titre affichable : entités HTML décodées, espaces réduits, longueur bornée."""
-    title = _SPACES.sub(" ", html.unescape(raw)).strip()
+    """Titre affichable : entités HTML décodées, espaces réduits, sans la date que la source y écrit
+    (elle est déjà celle de l'article), longueur bornée."""
+    title = _DATE_IN_TITLE.sub("", _SPACES.sub(" ", html.unescape(raw)).strip())
     if len(title) <= MAX_TITLE_LENGTH:
         return title
     return title[: MAX_TITLE_LENGTH - 1].rstrip() + "…"
