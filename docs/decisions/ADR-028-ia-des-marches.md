@@ -126,7 +126,7 @@ ai-service n'est encore qu'un squelette (santé, accès). La phase demande des m
 - **Découpage : les 252 dernières séances pour le test, le reste, quatre ans au plus, pour apprendre.** La mise à l'échelle n'apprend que sur le passé (test dédié). **Pas de walk-forward à plusieurs plis, écart assumé à §10 :** réentraîner l'agent à chaque pli multiplierait la minute d'attente. La prédiction garde son walk-forward ; ici, un seul pli hors échantillon, strictement postérieur, et un test vérifie qu'une séance future ne change aucune décision passée.
 - **Références :** achat conservé et croisement de moyennes (20, 50), sur les mêmes séances et avec les mêmes coûts (F-AI-18). L'agent fait souvent moins bien, surtout sur une année de forte hausse : l'écran le dit tel quel.
 - **Régime et stratégie proposée :** la règle de D8 lit le régime de chaque séance ; la stratégie vient d'une table par régime (`STRATEGY_OF_REGIME`), pas du réseau. L'écran montre aussi ce que l'agent a réellement fait dans chaque régime.
-- **Explication par occultation (F-AI-19), pas SHAP.** Chaque variable est remise à sa moyenne, et l'on mesure l'écart de confiance. Le calcul est fidèle à l'action retenue et tient en une passe par décision, pour 252 décisions. Une politique dépend aussi de la position courante, que l'on ne masque pas.
+- **Explication :** d'abord par occultation, **remplacée par SHAP et LIME en D15** : le critère de XAI-INT les demande. Les entraînements déjà gardés restent tels quels, avec leur méthode d'origine.
 - **Confiance de DQN :** ses valeurs Q n'ont pas d'échelle de probabilité. Un softmax brut donnait environ 34 % partout ; divisées par 0,01 (un point de rendement quotidien), elles se lisent. Le glossaire dit que ce n'est pas une probabilité de gagner.
 - **Figé tel que montré.** `agent_runs.content` garde le résultat complet ; les avis vont dans `agent_decision_reviews`, à part : juger une décision ne change rien à ce que l'agent a fait.
 - **Un droit :** `ai:use`. Un entraînement appartient à son auteur : celui d'un autre compte répond 404.
@@ -149,6 +149,27 @@ Le cahier dit qu'un administrateur « gère » les données utilisées par les m
 - **Version :** une empreinte SHA-256 pour un fichier, une révision figée pour FinBERT, la date de dernière mise à jour pour l'historique et les titres. Une empreinte de tout l'historique demanderait de relire 4,6 millions de séances à chaque ouverture, pour une valeur qui change chaque jour.
 - **Les chiffres de l'historique** viennent de `history_ranges`, déjà tenue à jour à l'écriture, par `GET /internal/v1/history/coverage` : aucune bougie n'est relue. Si market-engine ne répond pas, le jeu passe à « Indisponible » et le reste de l'écran se lit.
 - **Limite connue :** la couverture range un instrument sous sa source principale, sans détailler les journées d'une source secondaire.
+
+## D15 — Une explication pour chaque modèle (XAI-00, XAI-INT, XAI-VIS, tranche 7g, 06/11/2026)
+
+Le rituel de fin de phase a montré des manques : XAI-00 vise tous les modèles, et le critère de XAI-INT demande SHAP, avec LIME en complément.
+
+| Modèle | Local | Contrôle | Global | Écran |
+|---|---|---|---|---|
+| Tendance (XGBoost, LSTM, ARIMA) | SHAP | LIME | moyenne des \|SHAP\| | fiche actif |
+| Score des actifs (risque et performance) | SHAP exact | LIME | moyenne des \|SHAP\| | fiche actif |
+| Anomalies (Isolation Forest) | SHAP exact | LIME, chaque séance signalée | moyenne des \|SHAP\| | fiche actif |
+| Agent de trading (PPO, DQN) | SHAP (KernelExplainer) sur la confiance | LIME, changements de position | moyenne des \|SHAP\| | Agent IA |
+| Sentiment d'un titre (FinBERT, français) | SHAP sur les mots | LIME sur le texte | mots qui pèsent le plus | fiche actif |
+| Recommandations | décomposition d'Euler, exacte | sans objet | part de risque par ligne | portefeuille |
+
+- **Recommandations : pas de SHAP, et c'est voulu.** Une répartition vient d'un calcul, pas d'un modèle appris. La décomposition d'Euler (F-AI-20) explique tout l'écart de risque, et répond à XAI-INT-03. La seule partie apprise, le rendement attendu, s'explique dans le score de chaque actif.
+- **Agent : SHAP sur la confiance, pas sur l'action.** Une action est un choix discret ; la confiance dans cette action est continue, donc additive. Coût mesuré : 2 secondes de plus par entraînement.
+- **Sentiment : à la demande.** FinBERT relit le titre jusqu'à 256 fois, soit une demi-minute sur processeur. Expliquer les 3 000 titres d'avance prendrait plusieurs heures pour des titres jamais ouverts. Le calcul passe par un job et son résultat reste (`article_explanations`). Un titre pas encore expliqué répond 200 avec `explanation: null` : c'est un état normal, pas une erreur.
+- **`ExplainCard` partout**, avec sa bascule locale et globale (XAI-VIS-05). Pour un titre, le « général » est calculé sur les titres déjà expliqués : il s'enrichit à l'usage, et l'écran ne prétend pas décrire tout le modèle.
+- **Limite connue :** LIME pour le score des actifs demande un échantillon gardé avec le modèle. Les versions déjà entraînées restent expliquées par SHAP seul ; les suivantes ont les deux.
+- **Modèles IA (ADM-07) :** l'agent n'a ni version active ni activation : ses entraînements appartiennent à leurs auteurs et restent figés. L'administrateur voit les 20 derniers. Régimes, anomalies et recommandations n'ont pas de version : ils se recalculent à chaque lecture, et l'écran le dit.
+- **Mes analyses (UI-09)** montre aussi les recommandations de chaque portefeuille.
 
 ## Conséquences
 

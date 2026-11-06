@@ -12,6 +12,7 @@ import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { gainText } from "../utils/recommendation-text";
 import { ApplyRecommendationModal } from "./ApplyRecommendationModal";
+import { RiskChangeExplanation } from "./RiskChangeExplanation";
 
 const WEIGHT_DIGITS = 1;
 const RISK_PARITY = "RISK_PARITY";
@@ -80,6 +81,7 @@ export function RecommendationProposalView({
         <TermLabel label="Part du risque" code="risk-share" /> : ce qu'une ligne apporte au risque
         du portefeuille.
       </p>
+      <RiskChangeExplanation current={current} proposal={proposal} />
       {hasPermission(ORDER_PERMISSION) && (
         <div>
           <ApplyRecommendationModal portfolioId={portfolioId} proposal={proposal} />

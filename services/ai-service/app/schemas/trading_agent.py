@@ -8,14 +8,15 @@ from uuid import UUID
 from pydantic import Field
 
 from app.ml.trading_agent import AgentAlgorithm
-from app.schemas.trend import DISCLAIMER, CamelModel
+from app.schemas.trend import DISCLAIMER, FEATURE_UNITS, CamelModel, FeatureUnit
 from app.services.trading_agent_service import ACTION_NAMES
 
 METHOD = (
     "L'agent apprend sur les séances anciennes, puis décide seul sur la dernière année, qu'il n'a "
     "jamais vue. Chaque changement de position paie les coûts du modèle d'exécution unique."
 )
-EXPLANATION_METHOD = (
+# Les premiers entraînements, gardés tels quels, ont été expliqués autrement
+OCCLUSION_METHOD = (
     "Chaque variable est remise à sa moyenne : l'écart de confiance dans l'action dit ce qu'elle "
     "a pesé."
 )
@@ -64,6 +65,7 @@ class ReasonResponse(CamelModel):
     feature: str
     label: str
     value: float = Field(description="Valeur de la variable ce jour-là")
+    unit: FeatureUnit = Field(description="Pour écrire la valeur à l'écran")
     effect: float = Field(description="Positif : la variable poussait à cette action")
 
 
@@ -76,7 +78,13 @@ class DecisionResponse(CamelModel):
     confidence: float = Field(description="Confiance de l'agent dans son action, de 0 à 1")
     regime: str | None
     why: str = Field(description="Ce qui a le plus porté la décision, en français simple")
+    base_confidence: float | None = Field(
+        default=None, description="Valeur de base de SHAP : base + effets = confiance"
+    )
     reasons: list[ReasonResponse]
+    lime_weights: list[ImportanceResponse] = Field(
+        default=[], description="Contrôle LIME, sur les changements de position"
+    )
     review: ReviewVerdict | None = Field(description="Votre avis sur cette décision")
 
 
@@ -103,12 +111,12 @@ class AgentRunSummaryResponse(CamelModel):
     test_last_day: date
     is_synthetic: bool = Field(description="Vrai : une partie de l'historique est synthétique")
     comparison: list[ComparisonResponse]
+    seed: int
+    training_steps: int
 
 
 class AgentRunResponse(AgentRunSummaryResponse):
     currency: str
-    seed: int
-    training_steps: int
     train_first_day: date
     train_last_day: date
     average_cost_ratio: float = Field(description="Coût moyen d'un changement de position")
@@ -124,7 +132,7 @@ class AgentRunResponse(AgentRunSummaryResponse):
         default=True, description="Faux si l'administrateur a écarté le sentiment"
     )
     method: str = METHOD
-    explanation_method: str = EXPLANATION_METHOD
+    explanation_method: str = OCCLUSION_METHOD
     disclaimer: str = DISCLAIMER
 
 
@@ -134,7 +142,14 @@ def to_run_summary(content: dict[str, Any]) -> AgentRunSummaryResponse:
 
 def to_run_response(content: dict[str, Any]) -> AgentRunResponse:
     decisions = [
-        {**decision, "action_label": ACTION_NAMES[decision["action"]]}
+        {
+            **decision,
+            "action_label": ACTION_NAMES[decision["action"]],
+            "reasons": [
+                {**reason, "unit": FEATURE_UNITS[reason["feature"]]}
+                for reason in decision["reasons"]
+            ],
+        }
         for decision in content["decisions"]
     ]
     return AgentRunResponse.model_validate({**content, "decisions": decisions}, by_name=True)

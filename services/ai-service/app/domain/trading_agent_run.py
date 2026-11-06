@@ -13,6 +13,13 @@ class ReasonLine:
 
 
 @dataclass(frozen=True)
+class ImportanceLine:
+    feature: str
+    label: str
+    effect: float
+
+
+@dataclass(frozen=True)
 class DecisionLine:
     """Une décision du journal : l'état, l'action, la confiance, l'explication (IA-AGT-04)."""
 
@@ -23,7 +30,11 @@ class DecisionLine:
     confidence: float
     regime: str | None
     why: str
+    # La confiance moyenne des séances d'entraînement : base + effets = confiance (F-AI-19)
+    base_confidence: float
     reasons: list[ReasonLine]
+    # Contrôle LIME, sur les changements de position et la dernière séance
+    lime_weights: list[ImportanceLine]
 
 
 @dataclass(frozen=True)
@@ -52,13 +63,6 @@ class RegimeLine:
 
 
 @dataclass(frozen=True)
-class ImportanceLine:
-    feature: str
-    label: str
-    effect: float
-
-
-@dataclass(frozen=True)
 class Curves:
     days: list[str]
     agent: list[float]
@@ -78,6 +82,7 @@ class SourceLine:
 class AgentRun:
     # Faux quand l'administrateur a écarté le sentiment des entraînements (ADM-04)
     uses_sentiment: bool
+    explanation_method: str
     id: UUID
     symbol: str
     algorithm: str

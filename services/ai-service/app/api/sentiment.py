@@ -8,8 +8,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Response, status
 
-from app.api.dependencies import SentimentReader, SentimentScoring
-from app.api.problems import VALIDATION_RESPONSES
+from app.api.dependencies import SentimentReader, SentimentScoring, TitleExplanations
+from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.schemas.jobs import JobResponse, to_job_response
 from app.schemas.sentiment import (
@@ -17,9 +17,11 @@ from app.schemas.sentiment import (
     MarketSentimentResponse,
     SentimentStatusResponse,
     SentimentThemesResponse,
+    StoredTitleExplanationResponse,
     to_instrument_response,
     to_market_response,
     to_status_response,
+    to_stored_explanation_response,
     to_themes_response,
 )
 from app.schemas.trend import SYMBOL_PATTERN
@@ -51,6 +53,39 @@ def get_instrument_sentiment(
     sentiment: SentimentReader,
 ) -> InstrumentSentimentResponse:
     return to_instrument_response(sentiment.of_instrument(symbol))
+
+
+@reading_router.post(
+    "/sentiment/articles/{articleId}/explanations",
+    operation_id="startTitleExplanation",
+    summary="Demander pourquoi un titre a ce score : un calcul long, suivi par son job",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=JobResponse,
+    responses=NOT_FOUND_RESPONSES,
+)
+def start_title_explanation(
+    article_id: Annotated[int, Path(alias="articleId", ge=1)],
+    user: CurrentUser,
+    explanations: TitleExplanations,
+    response: Response,
+) -> JobResponse:
+    job = explanations.enqueue(user, article_id)
+    response.headers["Location"] = f"{API_PREFIX}/jobs/{job.id}"
+    return to_job_response(job)
+
+
+@reading_router.get(
+    "/sentiment/articles/{articleId}/explanation",
+    operation_id="getTitleExplanation",
+    summary="Le poids de chaque mot d'un titre dans son score, s'il a déjà été demandé",
+    response_model=StoredTitleExplanationResponse,
+    responses=NOT_FOUND_RESPONSES,
+)
+def get_title_explanation(
+    article_id: Annotated[int, Path(alias="articleId", ge=1)],
+    explanations: TitleExplanations,
+) -> StoredTitleExplanationResponse:
+    return to_stored_explanation_response(explanations.explained(article_id))
 
 
 @reading_router.get(

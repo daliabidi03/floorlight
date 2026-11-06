@@ -30,6 +30,12 @@ test.describe("agent de trading sur la plateforme démarrée", () => {
     await expect(page.getByText(/L'agent fait (mieux|moins bien) que/)).toBeVisible();
     await expect(page.getByRole("note").filter({ hasText: "pas un conseil" })).toBeVisible();
 
+    // La dernière décision s'explique, et SHAP s'additionne jusqu'à la confiance
+    await expect(page.getByRole("heading", { name: /^Pourquoi « / })).toBeVisible();
+    await expect(page.getByText(/valeur de base/)).toBeVisible();
+    await page.getByRole("radio", { name: "Le modèle en général" }).click();
+    await expect(page.getByText(/Importance des variables/)).toBeVisible();
+
     // Une décision se juge, et l'avis reste
     await page.getByRole("radio", { name: "Toutes les séances" }).click();
     await journal

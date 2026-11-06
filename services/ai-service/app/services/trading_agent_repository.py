@@ -10,6 +10,8 @@ from sqlalchemy import Engine, text
 
 from app.domain.trading_agent_run import AgentRun
 
+MAX_RECENT_RUNS = 20
+
 
 class TradingAgentRepository:
     def __init__(self, engine: Engine) -> None:
@@ -46,6 +48,17 @@ class TradingAgentRepository:
         )
         with self.engine.connect() as connection:
             return [row[0] for row in connection.execute(query, {"owner_id": owner_id})]
+
+    def recent(self) -> list[dict[str, Any]]:
+        """Les derniers entraînements de tous les comptes, pour « Modèles IA » (ADM-07)."""
+        query = text(
+            """
+            SELECT content - 'decisions' - 'curves' AS summary
+            FROM agent_runs ORDER BY created_at DESC LIMIT :limit
+            """
+        )
+        with self.engine.connect() as connection:
+            return [row[0] for row in connection.execute(query, {"limit": MAX_RECENT_RUNS})]
 
     def find(self, run_id: UUID, owner_id: UUID) -> dict[str, Any] | None:
         query = text("SELECT content FROM agent_runs WHERE id = :id AND owner_id = :owner_id")

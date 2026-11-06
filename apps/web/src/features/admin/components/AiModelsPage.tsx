@@ -6,6 +6,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import type { TrendModelResponse } from "@/shared/lib/api/generated/ai-service";
 
 import { useTrendModels } from "../hooks/useTrendModels";
+import { AgentRunsCard } from "./AgentRunsCard";
 import { AssetScoreModelsCard } from "./AssetScoreModelsCard";
 import { SentimentAnalysisCard } from "./SentimentAnalysisCard";
 import { TrendModelVersionsTable } from "./TrendModelVersionsTable";
@@ -34,6 +35,14 @@ export function AiModelsPage() {
       />
       <AssetScoreModelsCard />
       <SentimentAnalysisCard />
+      <AgentRunsCard />
+      <Card title="Recalculés à chaque lecture">
+        <p className="text-text">
+          Les régimes de marché, les séances inhabituelles et les recommandations de portefeuille
+          n'ont pas de version à activer : ils se recalculent sur les dernières données, avec leurs
+          méthodes et leurs sources affichées à côté de chaque résultat.
+        </p>
+      </Card>
       <TrendTrainingCard />
       {models !== null ? (
         models.length === 0 ? (

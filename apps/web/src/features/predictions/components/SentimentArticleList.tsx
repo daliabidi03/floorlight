@@ -6,6 +6,7 @@ import type {
 import { classNames } from "@/shared/lib/class-names";
 
 import { formatSentiment, SENTIMENT_LABELS } from "../utils/sentiment-text";
+import { TitleExplanationModal } from "./TitleExplanationModal";
 
 const TONE_CLASSES: Record<AnalysedArticleResponseLabel, string> = {
   positive: "text-gain-text",
@@ -34,9 +35,12 @@ export function SentimentArticleList({ articles }: { articles: AnalysedArticleRe
             {SENTIMENT_LABELS[article.label]}{" "}
             <span className="font-numeric">{formatSentiment(article.score)}</span>
           </p>
-          <p className="col-span-2 text-xs text-text-muted">
+          <p className="text-xs text-text-muted">
             {article.publisher}, {formatDate(article.publishedAt)}
           </p>
+          <div className="justify-self-end">
+            <TitleExplanationModal article={article} />
+          </div>
         </li>
       ))}
     </ul>

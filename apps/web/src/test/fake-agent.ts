@@ -49,7 +49,25 @@ function decision(day: string, action: string, isInvested: boolean): DecisionRes
     regime: "UP_CALM",
     why: "Surtout le rendement sur 5 séances, puis la volatilité sur 20 séances.",
     reasons: [
-      { feature: "rendement_5j", label: "le rendement sur 5 séances", value: 0.03, effect: 0.11 },
+      {
+        feature: "rendement_5j",
+        label: "le rendement sur 5 séances",
+        value: 0.03,
+        unit: "PERCENT",
+        effect: 0.11,
+      },
+      {
+        feature: "rsi_14",
+        label: "le RSI sur 14 séances",
+        value: 62.4,
+        unit: "INDEX",
+        effect: -0.03,
+      },
+    ],
+    baseConfidence: 0.54,
+    limeWeights: [
+      { feature: "rendement_5j", label: "le rendement sur 5 séances", effect: 0.09 },
+      { feature: "rsi_14", label: "le RSI sur 14 séances", effect: -0.01 },
     ],
     review: null,
   };
@@ -112,7 +130,7 @@ export function fakeAgentRun(overrides: Partial<AgentRunResponse> = {}): AgentRu
       },
     ],
     method: "PPO, 40 000 pas",
-    explanationMethod: "Occultation : l'effet sur la confiance de chaque variable",
+    explanationMethod: "SHAP (KernelExplainer) sur la confiance dans l'action retenue.",
     disclaimer: "Simulation éducative — pas un conseil en investissement.",
     ...overrides,
   };
@@ -128,5 +146,7 @@ export function fakeAgentRunSummary(run: AgentRunResponse): AgentRunSummaryRespo
     testLastDay: run.testLastDay,
     isSynthetic: run.isSynthetic,
     comparison: run.comparison,
+    seed: run.seed,
+    trainingSteps: run.trainingSteps,
   };
 }

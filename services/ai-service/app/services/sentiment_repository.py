@@ -149,6 +149,21 @@ class SentimentRepository:
         since = date.fromisoformat(dataset.days[0]) - timedelta(days=ROLLING_DAYS)
         return with_sentiment(dataset, self.daily_of(symbol, since), self.daily_of_market(since))
 
+    def find_article(self, article_id: int) -> AnalysedArticle | None:
+        with self.engine.connect() as connection:
+            row = (
+                connection.execute(
+                    text(
+                        f"SELECT {COLUMNS} FROM article_sentiments "  # noqa: S608
+                        "WHERE article_id = :article_id"
+                    ),
+                    {"article_id": article_id},
+                )
+                .mappings()
+                .one_or_none()
+            )
+        return None if row is None else _article(row)
+
     def latest_of(self, symbol: str, limit: int) -> list[AnalysedArticle]:
         with self.engine.connect() as connection:
             rows = (

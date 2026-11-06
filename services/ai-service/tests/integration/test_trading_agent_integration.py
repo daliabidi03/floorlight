@@ -133,7 +133,15 @@ def test_each_decision_is_explained_and_can_be_judged(
 
     assert 0 <= decision["confidence"] <= 1
     assert decision["why"].startswith("Surtout ")
-    assert len(decision["reasons"]) == 2
+    effects = sum(reason["effect"] for reason in decision["reasons"])
+    assert decision["baseConfidence"] + effects == pytest.approx(decision["confidence"], abs=1e-6)
+    assert {reason["unit"] for reason in decision["reasons"]} <= {
+        "PERCENT",
+        "RATE",
+        "INDEX",
+        "MULTIPLE",
+        "SCORE",
+    }
     assert accepted.status_code == 204
     assert read_again["decisions"][10]["review"] == "DISAGREE"
 
@@ -207,4 +215,22 @@ def test_the_service_checks_the_permission(
         ROUTE, json={"symbol": "KO", "algorithm": "PPO"}, headers=authorization("market:read")
     )
 
+    assert refused.status_code == 403
+
+
+def test_the_administrator_sees_the_recent_runs_of_every_account(
+    api: TestClient,
+    with_series: None,
+    authorization: Authorization,
+    database_engine: Engine,
+    model_store: MlflowModelStore,
+) -> None:
+    run = trained_run(api, authorization, database_engine, model_store, str(uuid4()))
+
+    listed = api.get("/api/v1/ai/agent-models/runs", headers=authorization("ai_model:manage"))
+    refused = api.get("/api/v1/ai/agent-models/runs", headers=authorization())
+
+    assert run["id"] in {item["id"] for item in listed.json()}
+    assert listed.json()[0]["trainingSteps"] == SHORT_TRAINING
+    assert "decisions" not in listed.json()[0]
     assert refused.status_code == 403

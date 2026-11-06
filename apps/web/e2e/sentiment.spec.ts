@@ -4,6 +4,7 @@ import { analyzeAccessibility } from "./accessibility";
 import { ADMIN_ACCOUNT, collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
 
 const ANALYSIS_TIMEOUT_MS = 8 * 60_000;
+const EXPLANATION_TIMEOUT_MS = 2 * 60_000;
 
 /**
  * Sentiment sur la plateforme démarrée (IA-SNT-01, IA-SNT-02, ADM-07) : l'administrateur lance
@@ -43,4 +44,32 @@ test.describe("sentiment sur la plateforme démarrée", () => {
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
     expect(consoleProblems).toEqual([]);
   });
+
+  test(
+    "le poids de chaque mot d'un titre, calculé à la demande",
+    ADMIN_ACCOUNT,
+    async ({ page }) => {
+      test.setTimeout(EXPLANATION_TIMEOUT_MS + 60_000);
+      const consoleProblems = collectConsoleProblems(page);
+      await signIn(page, "admin@floorlight.test");
+      await page.goto("/markets/KO");
+
+      const card = page.getByRole("region", { name: "Ce que disent les actualités" });
+      await card.scrollIntoViewIfNeeded();
+      await card
+        .getByRole("button", { name: /^Pourquoi ce score \?/ })
+        .first()
+        .click();
+      const dialog = page.getByRole("dialog");
+      const start = dialog.getByRole("button", { name: "Expliquer ce titre" });
+      const result = dialog.getByRole("heading", { name: "Le poids de chaque mot" });
+      await expect(start.or(result)).toBeVisible({ timeout: 20_000 });
+      if (await start.isVisible()) {
+        await start.click();
+      }
+      await expect(result).toBeVisible({ timeout: EXPLANATION_TIMEOUT_MS });
+      await expect(dialog.getByText(/valeur de base/)).toBeVisible();
+      expect(consoleProblems).toEqual([]);
+    },
+  );
 });

@@ -1,11 +1,12 @@
 """Contrats du sentiment des actualités (IA-SNT-01, IA-SNT-02)."""
 
 from datetime import date, datetime
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field
 
 from app.domain.sentiment import AnalysedArticle, DailySentiment, RisingTheme
+from app.domain.title_explanation import EXPLANATION_METHOD, WordEffect, title_sentence
 from app.schemas.trend import DISCLAIMER, CamelModel
 from app.services.sentiment_repository import SentimentRun
 from app.services.sentiment_service import InstrumentSentiment, MarketSentiment, SentimentThemes
@@ -43,6 +44,40 @@ class AnalysedArticleResponse(CamelModel):
     language: str
     label: SentimentLabel
     score: float = Field(ge=-1, le=1)
+
+
+class WordEffectResponse(CamelModel):
+    position: int = Field(description="Place du mot dans le titre, à partir de 0")
+    word: str
+    contribution: float = Field(description="Ce que le mot ajoute au score (SHAP)")
+
+
+class WordCheckResponse(CamelModel):
+    position: int
+    weight: float = Field(description="Poids signé donné par LIME")
+
+
+class WordImportanceResponse(CamelModel):
+    word: str
+    importance: float = Field(description="Poids moyen du mot sur les titres déjà expliqués")
+
+
+class TitleExplanationResponse(CamelModel):
+    article_id: int
+    title: str
+    base_score: float = Field(description="Le score du modèle sans aucun mot")
+    score: float
+    sentence: str = Field(description="L'explication en français simple")
+    words: list[WordEffectResponse]
+    lime_weights: list[WordCheckResponse]
+    important_words: list[WordImportanceResponse]
+    method: str = EXPLANATION_METHOD
+
+
+class StoredTitleExplanationResponse(CamelModel):
+    explanation: TitleExplanationResponse | None = Field(
+        description="Rien tant que personne n'a demandé l'explication de ce titre"
+    )
 
 
 class InstrumentSentimentResponse(CamelModel):
@@ -114,6 +149,39 @@ def _article(article: AnalysedArticle) -> AnalysedArticleResponse:
         language=article.language,
         label=article.scores.label,
         score=max(-1.0, min(1.0, article.scores.score)),
+    )
+
+
+def to_stored_explanation_response(
+    content: dict[str, Any] | None,
+) -> StoredTitleExplanationResponse:
+    if content is None:
+        return StoredTitleExplanationResponse(explanation=None)
+    return StoredTitleExplanationResponse(explanation=_title_explanation(content))
+
+
+def _title_explanation(content: dict[str, Any]) -> TitleExplanationResponse:
+    words = [WordEffect(**item) for item in content["words"]]
+    return TitleExplanationResponse(
+        article_id=content["article_id"],
+        title=content["title"],
+        base_score=content["base_score"],
+        score=content["score"],
+        sentence=title_sentence(words),
+        words=[
+            WordEffectResponse(
+                position=item.position, word=item.word, contribution=item.contribution
+            )
+            for item in words
+        ],
+        lime_weights=[
+            WordCheckResponse(position=int(position), weight=weight)
+            for position, weight in content["lime_weights"].items()
+        ],
+        important_words=[
+            WordImportanceResponse(word=word, importance=importance)
+            for word, importance in content["important_words"]
+        ],
     )
 
 

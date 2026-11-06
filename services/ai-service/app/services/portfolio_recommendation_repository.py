@@ -10,6 +10,8 @@ from sqlalchemy import Engine, text
 
 from app.domain.portfolio_recommendation import Recommendation
 
+MAX_LISTED = 50
+
 
 class PortfolioRecommendationRepository:
     def __init__(self, engine: Engine) -> None:
@@ -34,6 +36,20 @@ class PortfolioRecommendationRepository:
                     "created_at": at,
                 },
             )
+
+    def list_of(self, owner_id: UUID) -> list[dict[str, Any]]:
+        """Les propositions d'un utilisateur, de la plus récente à la plus ancienne (UI-09)."""
+        query = text(
+            """
+            SELECT content FROM portfolio_recommendations
+            WHERE owner_id = :owner_id
+            ORDER BY created_at DESC
+            LIMIT :limit
+            """
+        )
+        with self.engine.connect() as connection:
+            rows = connection.execute(query, {"owner_id": owner_id, "limit": MAX_LISTED})
+            return [row[0] for row in rows]
 
     def latest(self, portfolio_id: UUID, owner_id: UUID) -> dict[str, Any] | None:
         with self.engine.connect() as connection:

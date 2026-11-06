@@ -5,6 +5,54 @@
 
 ---
 
+## 06/11/2026 — Tranche 7g : une explication pour chaque modèle, et rituel de fin de Phase 7
+
+### Fait
+
+- **Rituel :** identifiants de la Phase 7 relus dans `docs/01` et dans le PDF (§3.4, §3.6, §5). Il a montré que l'agent, les recommandations et le sentiment n'avaient pas l'explication demandée : la tranche 7g les ajoute (ADR-028 D15).
+- **Agent :** SHAP sur la confiance dans l'action, LIME sur les changements de position, `ExplainCard` avec la bascule locale et générale. L'entraînement passe de 26 à 28 secondes, avec les mêmes décisions à l'identique.
+- **Recommandations :** « Pourquoi le risque change ? » décompose tout l'écart de volatilité, ligne par ligne (F-AI-20, XAI-INT-03).
+- **Sentiment :** « Pourquoi ? » sur chaque titre donne le poids de chaque mot (F-AI-21), calculé à la demande, gardé ensuite.
+- **Score des actifs et anomalies :** LIME en contrôle de SHAP.
+- **Modèles IA (ADM-07) :** derniers entraînements de l'agent, et ce qui se recalcule à chaque lecture.
+- **Mes analyses (UI-09) :** les recommandations de portefeuille s'y retrouvent.
+- **Planète sans WebGL :** la carte de repli est centrée dans son cadre.
+- **Vérifié en lançant :** parcours réels de l'agent, des recommandations et du sentiment ; un titre expliqué en 13 à 30 secondes ; console propre.
+- **Un défaut trouvé en lançant :** un titre pas encore expliqué répondait 404, ce qui écrivait une erreur en console. Il répond maintenant 200 avec `explanation: null`.
+- **Un défaut trouvé par la vérification complète :** les 17 analyses déjà gardées n'avaient pas `limeWeights`, devenu obligatoire : « Mes analyses » répondait 500. Le champ a maintenant une valeur par défaut, et `test_stored_results.py` relit un résultat ancien.
+
+### État de la Phase 7
+
+| Exigences | État |
+|---|---|
+| OBJ-07, IA-00, IA-PRD-01 à 04, IA-AGT-01 à 04, IA-SNT-02, IA-SNT-03, ADM-04, UI-09 | terminées |
+| XAI-INT-01 à 04 | terminées pour les modèles de marché |
+| IA-SNT-01 | terminée, sauf la relecture humaine de la traduction (0 phrase sur 60), que l'utilisateur doit faire |
+| XAI-00, XAI-VIS-01 à 05, ADM-07, NFR-09 | partie marché terminée ; la suite arrive avec risk-lab (Phases 8 et 9) |
+
+### Prochaine étape
+
+Phase 8 : AI Stress Testing bancaire.
+
+### Problèmes ouverts
+
+- **Sauvegardes :** chaque sauvegarde avant migration retire la plus ancienne (7 gardées). Celles du 05/11/2026, dont `20261105T234048Z-before-import` et `apres-reconstruction`, ont ainsi disparu.
+
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `a5d59b8` | vert : 1 122 web, 22 + 43 + 18 + 33 + 16 + 3 bibliothèques Python, 1 182 market-engine, 232 ai-service, 19 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 159 réussis, 133 réservés à l'interface seule, **aucun échec, aucun rattrapage** ; 24 min, charge 2 à 6 |
+
+**Une vérification a échoué avant celle-ci (commit `e8a4fb2`) :** les analyses gardées étaient illisibles, défaut réel corrigé en `a5d59b8`. Le test du temps réel a aussi échoué une fois (1,2 s puis 3,3 s, pour 1 s permise) sous forte charge de la machine ; il passe 3 fois sur 3 seul et n'a pas échoué depuis. Rien n'a été affaibli.
+
+**Après ce commit :** seul ce journal change.
+
+**Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4) :** cette PR s'ajoute à la liste.
+
+---
+
 ## 06/11/2026 — Tranche 7f : Données IA (ADM-04)
 
 ### Fait

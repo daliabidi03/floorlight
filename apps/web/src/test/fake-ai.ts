@@ -251,6 +251,7 @@ export function fakeMarketSignals(
             contribution: -1.2,
           },
         ],
+        limeWeights: [],
         sentence:
           "Ce qui rend cette séance inhabituelle : le rendement de la dernière séance, puis le volume par rapport aux 20 dernières séances.",
       },
@@ -259,6 +260,7 @@ export function fakeMarketSignals(
         change: 0.035,
         zScore: 3.2,
         detectors: ["ZSCORE"],
+        limeWeights: [],
         forestScore: null,
         baseValue: null,
         contributions: [],
@@ -381,11 +383,13 @@ export function fakeAssetScore(overrides: Partial<AssetScoreResponse> = {}): Ass
     riskExplanation: {
       ...explanation,
       outputLabel: "Volatilité annualisée attendue",
+      limeWeights: [],
       sentence: "La volatilité des 20 dernières séances tire la prévision vers le haut.",
     },
     performanceExplanation: {
       ...explanation,
       outputLabel: "Rendement logarithmique attendu sur 20 séances",
+      limeWeights: [],
       sentence: "Le rendement des 20 dernières séances tire la prévision vers le bas.",
     },
     method: "SHAP exact sur les arbres (TreeExplainer), sur le modèle commun appris sur le panier",
@@ -515,6 +519,11 @@ export function fakeRecommendation(
         },
         description: "Chaque ligne apporte le même risque.",
         lines: [line],
+        riskChange: {
+          sentence: "Le risque baisse de 7,0 points, surtout grâce à KO.",
+          method: "Décomposition d'Euler, exacte.",
+          lines: [{ symbol: line.symbol, contribution: -0.07 }],
+        },
       },
       {
         allocation: {
@@ -525,6 +534,11 @@ export function fakeRecommendation(
         },
         description: "Le meilleur rendement attendu, moins le coût de son risque.",
         lines: [{ ...line, targetWeight: 0.4 }],
+        riskChange: {
+          sentence: "Le risque baisse de 3,0 points, surtout grâce à KO.",
+          method: "Décomposition d'Euler, exacte.",
+          lines: [{ symbol: line.symbol, contribution: -0.03 }],
+        },
       },
     ],
     pastResults: [

@@ -1,5 +1,6 @@
 """Une proposition de répartition et sa composition de départ (IA-PRD-02, ADR-028 D12)."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
@@ -37,6 +38,15 @@ class PortfolioHoldings:
 
 class HoldingsSource(Protocol):
     def holdings(self, portfolio_id: UUID, owner_id: UUID) -> PortfolioHoldings: ...
+
+
+# En dessous d'un dixième de point de volatilité, le changement ne se lit pas
+MIN_RISK_CHANGE = 0.001
+RISK_CHANGE_METHOD = (
+    "Décomposition d'Euler, exacte : la part de risque de chaque ligne, avant et après, explique "
+    "tout l'écart de volatilité. Ce n'est pas SHAP : une répartition vient d'un calcul, pas d'un "
+    "modèle appris ; le rendement attendu s'explique, lui, dans le score de chaque actif."
+)
 
 
 @dataclass(frozen=True)
@@ -94,6 +104,43 @@ class Recommendation:
     return_model_beats_baseline: bool | None
     has_synthetic_days: bool
     computed_at: datetime
+
+
+def risk_change_of(
+    line: ProposedLine | Mapping[str, float], volatility_before: float, volatility_after: float
+) -> float:
+    """F-AI-20 : ce qu'une ligne change au risque du portefeuille, en points de volatilité.
+
+    Part de risque multipliée par la volatilité (décomposition d'Euler), après moins avant : la
+    somme des lignes donne exactement l'écart de volatilité entre les deux portefeuilles.
+    """
+    target = line["target_risk_share"] if isinstance(line, Mapping) else line.target_risk_share
+    current = line["current_risk_share"] if isinstance(line, Mapping) else line.current_risk_share
+    return float(target) * volatility_after - float(current) * volatility_before
+
+
+def _points(change: float) -> str:
+    value = round(abs(change) * 100, 1)
+    unit = "point" if value < 2 else "points"
+    return f"{value:.1f} {unit}".replace(".", ",")
+
+
+def risk_change_sentence(changes: dict[str, float]) -> str:
+    """Le changement de risque en français simple, avec la ligne qui pèse le plus de chaque côté."""
+    total = sum(changes.values())
+    if abs(total) < MIN_RISK_CHANGE:
+        return "Le risque du portefeuille ne change presque pas."
+    verb = "monte" if total > 0 else "baisse"
+    sign = 1 if total > 0 else -1
+    helping = max(changes, key=lambda symbol: sign * changes[symbol])
+    against = max(changes, key=lambda symbol: -sign * changes[symbol])
+    sentence = f"Le risque {verb} de {_points(total)}, surtout à cause de {helping}"
+    if total < 0:
+        sentence = f"Le risque {verb} de {_points(total)}, surtout grâce à {helping}"
+    if sign * changes[against] < 0:
+        pull = "le freine" if total > 0 else "l'augmente"
+        sentence += f" ; {against} {pull} de {_points(changes[against])}"
+    return f"{sentence}."
 
 
 def line_sentence(

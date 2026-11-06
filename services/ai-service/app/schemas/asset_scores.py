@@ -20,6 +20,7 @@ from app.schemas.trend import (
     DataSourceResponse,
     FeatureContributionResponse,
     FeatureImportanceResponse,
+    LimeWeightResponse,
     importance_response,
     label_of,
 )
@@ -65,6 +66,10 @@ class ScoreExplanationResponse(CamelModel):
     prediction: float
     contributions: list[FeatureContributionResponse]
     global_importance: list[FeatureImportanceResponse]
+    lime_weights: list[LimeWeightResponse] = Field(
+        default=[],
+        description="Complément LIME ; vide pour une version ou une analyse plus ancienne",
+    )
     sentence: str
 
 
@@ -180,6 +185,12 @@ def _explanation(
             for item in contributions
         ],
         global_importance=importance_response(importance),
+        lime_weights=[
+            LimeWeightResponse(feature=name, label=label_of(name), weight=weight)
+            for name, weight in sorted(
+                explanation.lime_weights.items(), key=lambda item: abs(item[1]), reverse=True
+            )
+        ],
         sentence=sentence,
     )
 

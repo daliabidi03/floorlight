@@ -39,6 +39,7 @@ test.describe("recommandations sur la plateforme démarrée", () => {
       timeout: CALCULATION_TIMEOUT_MS,
     });
     await expect(card.getByRole("note")).toContainText("Simulation éducative");
+    await expect(card.getByRole("heading", { name: "Pourquoi le risque change ?" })).toBeVisible();
     await expect(card.getByRole("table", { name: /Répartition proposée/ })).toContainText("KO");
     const axe = await analyzeAccessibility(page);
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);

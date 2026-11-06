@@ -43,7 +43,8 @@
           "contribution": -0.9
         }
       ],
-      "sentence": "Ce qui rend cette séance inhabituelle : le rendement de la dernière séance, puis le volume par rapport aux 20 dernières séances."
+      "sentence": "Ce qui rend cette séance inhabituelle : le rendement de la dernière séance, puis le volume par rapport aux 20 dernières séances.",
+      "limeWeights": []
     }
   ],
   "comparison": {

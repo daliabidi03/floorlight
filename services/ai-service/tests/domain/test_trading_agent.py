@@ -147,5 +147,11 @@ def test_a_decision_reads_in_plain_french_with_its_two_strongest_reasons() -> No
     ]
 
     assert decision_reasons(contributions) == (
-        "Surtout le rendement sur 5 séances, puis le sentiment des actualités sur l'actif."
+        "Surtout le sentiment des actualités sur l'actif, puis le RSI sur 14 séances."
+    )
+
+
+def test_a_decision_that_nothing_pushes_says_so() -> None:
+    assert decision_reasons([Contribution("rsi_14", 72.0, -0.02)]) == (
+        "Aucune variable ne se détache : l'agent suit sa préférence moyenne."
     )

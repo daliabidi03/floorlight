@@ -1108,6 +1108,14 @@ Migration Alembic 0008. La table prévue `datasets` n'est pas créée : la descr
 |---|---|---|
 | `dataset_settings` | la décision sur un jeu (`is_used`), sa raison, son auteur et sa date ; sans ligne, le jeu est utilisé ; `updated_by` vient de `core`, sans clé étrangère | ADM-04 |
 
+### 4.7 Construit en tranche 7g (XAI de tous les modèles, ADR-028 D15)
+
+Migrations Alembic 0009 (liens en HTTPS) et 0010.
+
+| Table | Rôle | Exigences |
+|---|---|---|
+| `article_explanations` | le poids de chaque mot d'un titre, calculé à la première demande ; un seul résultat par titre | XAI-00 |
+
 ---
 
 ## 5. Schéma `risklab` (risk-lab)

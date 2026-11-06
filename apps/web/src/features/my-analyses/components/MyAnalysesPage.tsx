@@ -11,6 +11,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { usePairsBacktests } from "@/features/advanced-strategies/hooks/usePairsBacktests";
 import { useAgentRuns } from "@/features/ai-agent/hooks/useAgentRuns";
+import { useMyRecommendations } from "@/features/portfolios/hooks/useMyRecommendations";
 import { useAssetAnalyses } from "@/features/predictions/hooks/useAssetAnalyses";
 import { usePredictionAnalyses } from "@/features/predictions/hooks/usePredictionAnalyses";
 
@@ -25,6 +26,7 @@ import { SavedAssetAnalysesTable } from "./SavedAssetAnalysesTable";
 import { SavedAssetAnalysisModal } from "./SavedAssetAnalysisModal";
 import { SavedPredictionModal } from "./SavedPredictionModal";
 import { SavedPredictionsTable } from "./SavedPredictionsTable";
+import { SavedRecommendationsTable } from "./SavedRecommendationsTable";
 
 const BACKTEST_PERMISSION = "strategy:run";
 const AI_PERMISSION = "ai:use";
@@ -42,6 +44,7 @@ export function MyAnalysesPage() {
   const canUseAi = hasPermission(AI_PERMISSION);
   const predictions = usePredictionAnalyses(canUseAi);
   const agentRuns = useAgentRuns(canUseAi);
+  const recommendations = useMyRecommendations(canUseAi);
   const [openedPredictionId, setOpenedPredictionId] = useState<string | null>(null);
   const assetAnalyses = useAssetAnalyses(canUseAi);
   const [openedAssetAnalysisId, setOpenedAssetAnalysisId] = useState<string | null>(null);
@@ -197,6 +200,21 @@ export function MyAnalysesPage() {
           setOpenedPredictionId(null);
         }}
       />
+      {canUseAi && (
+        <Card title="Recommandations de portefeuille">
+          {recommendations.isLoading && <Skeleton className="h-24 w-full" />}
+          {recommendations.recommendations !== null && (
+            <SavedRecommendationsTable recommendations={recommendations.recommendations} />
+          )}
+          {recommendations.problem !== null && (
+            <ErrorState
+              message={recommendations.problem.detail}
+              correlationId={recommendations.problem.correlationId}
+              onRetry={recommendations.retry}
+            />
+          )}
+        </Card>
+      )}
       {canUseAi && (
         <Card title="Agent de trading">
           {agentRuns.isLoading && <Skeleton className="h-24 w-full" />}
