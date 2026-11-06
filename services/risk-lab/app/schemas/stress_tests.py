@@ -6,8 +6,9 @@ from uuid import UUID
 
 from pydantic import Field
 
+from app.domain.bank_panel import BankType, indicator_label
 from app.domain.scenario_ranking import RankedScenario
-from app.domain.stress_outcome import Zone
+from app.domain.stress_outcome import HeatRow, Zone
 from app.domain.stress_scenarios import (
     MAX_HORIZON_YEARS,
     SHOCK_BOUNDS,
@@ -25,6 +26,15 @@ METHOD = (
 )
 
 
+ATTRIBUTION_METHOD = (
+    "Valeur de Shapley exacte : le scénario est rejoué avec chaque combinaison de chocs. "
+    "Les barres s'additionnent pour redonner la baisse de la solvabilité. Elles expliquent ce "
+    "calcul et ses hypothèses, pas le sort d'une vraie banque."
+)
+GAP_METHOD = (
+    "Valeur de Shapley exacte : à même taille de bilan, chaque groupe de postes passe d'une banque "
+    "à l'autre, dans toutes les combinaisons. Les barres s'additionnent pour redonner l'écart."
+)
 MODEL_METHOD = (
     "Chaque modèle apprend sur 400 banques américaines jusqu'en 2006, puis prédit 2007 à 2010, "
     "qu'il n'a jamais vues. La chaîne de calcul garde la régression : une forêt ou un réseau peut "
@@ -85,6 +95,66 @@ class RankedScenarioResponse(CamelModel):
     plausibility: float = Field(description="Indice de 0 à 100, ce n'est pas une probabilité")
     weight: float = Field(description="Sévérité pondérée par la plausibilité")
     consequence: str
+
+
+class HeatCellResponse(CamelModel):
+    code: str
+    label: str
+    worst: float = Field(description="L'indicateur au plus mal sur tout le scénario")
+    change: float = Field(description="Son écart à la valeur de 2024")
+    zone: Zone
+
+
+class HeatRowResponse(CamelModel):
+    code: str
+    name: str
+    cells: list[HeatCellResponse]
+
+
+class ContributionResponse(CamelModel):
+    code: str
+    label: str
+    points: float = Field(description="Effet sur la solvabilité, en points : négatif, elle baisse")
+
+
+class ChannelLossResponse(CamelModel):
+    code: str
+    label: str
+    amount: float = Field(description="En millions de dinars, sur toute la durée du scénario")
+    share: float
+    indicator: str
+
+
+class BankExplanationResponse(CamelModel):
+    bank_code: str
+    bank_name: str
+    solvency_points: float
+    contributions: list[ContributionResponse]
+    drivers_answer: str
+    channels: list[ChannelLossResponse]
+    channels_answer: str
+
+
+class PanelBankResponse(CamelModel):
+    code: str
+    name: str
+    solvency_points: float
+
+
+class StressExplanationsResponse(CamelModel):
+    banks: list[BankExplanationResponse]
+    panel: list[PanelBankResponse]
+    method: str = ATTRIBUTION_METHOD
+
+
+class BankGapResponse(CamelModel):
+    first_name: str
+    second_name: str
+    first_points: float
+    second_points: float
+    contributions: list[ContributionResponse]
+    answer: str
+    method: str = GAP_METHOD
 
 
 class StressTestRequest(CamelModel):
@@ -214,6 +284,23 @@ def shock_bounds() -> list[ShockBoundsResponse]:
         )
         for variable, bounds in SHOCK_BOUNDS.items()
     ]
+
+
+def to_heat_row(row: HeatRow, bank_type: BankType) -> HeatRowResponse:
+    return HeatRowResponse(
+        code=row.code,
+        name=row.name,
+        cells=[
+            HeatCellResponse(
+                code=cell.code.value,
+                label=indicator_label(cell.code, bank_type),
+                worst=cell.worst,
+                change=cell.change,
+                zone=cell.zone,
+            )
+            for cell in row.cells
+        ],
+    )
 
 
 def to_ranked_response(ranked: RankedScenario) -> RankedScenarioResponse:

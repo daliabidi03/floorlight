@@ -164,6 +164,20 @@ def test_the_ranking_puts_what_matters_first_with_its_consequence(
     assert all(item["consequence"].startswith("La solvabilité perd") for item in ranking)
 
 
+def test_the_heatmap_gives_every_indicator_for_every_scenario(
+    api: TestClient, authorization: Authorization
+) -> None:
+    rows = api.get(f"{ROUTE}/heatmaps/ISLAMIC-SECTOR", headers=authorization()).json()
+
+    assert len(rows) == 11
+    assert len(rows[0]["cells"]) == 7
+    labels = {cell["code"]: cell["label"] for cell in rows[0]["cells"]}
+    assert labels["NPL_RATIO"] == "Financements non performants"
+    recession = next(row for row in rows if row["code"] == "RECESSION")
+    solvency = next(cell for cell in recession["cells"] if cell["code"] == "SOLVENCY_RATIO")
+    assert solvency["change"] < 0
+
+
 def test_an_unknown_bank_has_no_ranking(api: TestClient, authorization: Authorization) -> None:
     response = api.get(f"{ROUTE}/rankings/INCONNUE", headers=authorization())
 

@@ -10,6 +10,7 @@ from app.domain.historical_scenarios import EPISODES, historical_scenario
 from app.domain.scenario_plausibility import plausibility_index
 from app.domain.scenario_ranking import RankedScenario, rank
 from app.domain.stress_chain import project
+from app.domain.stress_outcome import HeatRow, heat_cells
 from app.domain.stress_scenarios import (
     MAX_HORIZON_YEARS,
     PREDEFINED_SCENARIOS,
@@ -163,6 +164,19 @@ class ScenarioService:
             for item in self.listed(author)
         ]
         return sorted(ranked, key=lambda item: -item.weight)
+
+    def heatmap(self, author: AuthenticatedUser, bank_code: str) -> list[HeatRow]:
+        """ST-RES-05 : chaque scénario, chaque indicateur, pour une banque."""
+        bank = bank_of(bank_code)
+        sensitivity = reference_sensitivity()
+        return [
+            HeatRow(
+                item.scenario.code,
+                item.scenario.name,
+                heat_cells(project(bank, item.scenario, sensitivity)),
+            )
+            for item in self.listed(author)
+        ]
 
     def enqueue_generation(
         self, author: AuthenticatedUser, bank_code: str, kind: str, threshold: float | None

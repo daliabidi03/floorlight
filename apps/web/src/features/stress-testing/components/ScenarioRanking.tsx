@@ -6,6 +6,7 @@ import type {
   RankedScenarioResponse,
 } from "@/shared/lib/api/generated/risk-lab";
 import { Card } from "@/shared/ui/Card";
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { DataTable } from "@/shared/ui/DataTable";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { SelectField } from "@/shared/ui/SelectField";
@@ -20,6 +21,7 @@ export function ScenarioRanking({ banks }: { banks: BankSummaryResponse[] }) {
   return (
     <Card
       title="Quels scénarios comptent"
+      actions={<DataBadge kind="simulated" />}
       description="Classés par sévérité pondérée par la plausibilité. L'indice de plausibilité compare les scénarios entre eux : ce n'est pas une probabilité."
     >
       <div className="flex flex-col gap-4">

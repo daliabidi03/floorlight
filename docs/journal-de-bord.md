@@ -5,6 +5,42 @@
 
 ---
 
+## 06/11/2026 — Tranche 8e : résultats du stress test
+
+### Fait
+
+- **Trajectoires (ST-RES-02, ST-RES-04) :** une courbe par banque pour l'indicateur choisi, de fin 2024 à la fin du scénario, et la ligne « À retenir ».
+- **Carte de chaleur (ST-RES-05, ST-RES-07, ST-MDL-06, XAI-VIS-04) :** tous les scénarios sur tous les indicateurs, pour une banque. Chaque case donne le point le plus bas, l'écart à 2024 et la zone en toutes lettres.
+- **Comparaison par type (ST-RES-06, ST-BNK-02) :** moyennes des conventionnelles et des islamiques présentes dans le test.
+- **Rapport PDF (ST-RES-01) :** chiffres de l'écran, méthode, sources et mention « Simulation éducative ». Vrai texte, relu avec `pypdf` dans les tests.
+- **Mes analyses (UI-09) :** chaque stress test se rouvre tel qu'il a été calculé, ou part en PDF.
+- **Vérifié en lançant :** 5 parcours réels verts, PDF téléchargé et ouvert, écran regardé en sombre et en clair à 1 440, 768 et 390 px, console propre. Deux défauts vus sur les captures et corrigés : les graduations arrondies disaient 13 % pour 12,5 %, et la carte de chaleur ne montrait pas l'écart à 2024.
+
+- **Tranche 8f, panneau « Questions » (XAI-ST-01 à 06, ST-MDL-02, ADR-037 D9) :** cinq cartes, chacune avec sa réponse en une phrase et son graphique : quels chocs, quels canaux de pertes, pourquoi cette banque, conventionnelle contre islamique, deux banques au choix. Valeur de Shapley exacte sur la chaîne : la somme des barres redonne l'écart, et un test le vérifie sur le résultat enregistré.
+- **Règle 19, défaut trouvé et corrigé :** les résultats de scénario portaient le badge de leur donnée de départ (« Calculé », « Rapporté »), pas « Simulé ». Toutes les cartes issues d'un scénario le portent maintenant, le classement de la tranche 8c compris.
+- **Ce que le calcul apprend :** sur « Chocs simultanés », les conventionnelles perdent 3,6 points de plus que les islamiques, surtout à cause du bilan (financements, titres). Le modèle de banque ne pèse que 0,1 point : le partage des pertes et le risque commercial déplacé se compensent presque, sous les hypothèses de D4.
+
+### Prochaine étape
+
+Tranche 8g : administration des scénarios et des seuils (ADM-05, ST-MDL-04, partie risk-lab d'ADM-07), puis le rituel de fin de Phase 8.
+
+### Problèmes ouverts
+
+- Critique de design indépendante des écrans de stress testing : les trois sous-agents de la session sont déjà passés, relecture faite seul selon `docs/02` §11, à refaire dans une prochaine session.
+
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `a1a8ae7` | vert du premier coup : 1 161 web, 1 182 market-engine, 232 ai-service, 152 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 164 réussis, 133 réservés à l'interface seule, 0 échec, 0 relance ; 23,9 min, charge 2 à 6 |
+
+Machine libre : les tests d'`appli-mobile` arrêtés et Android Studio fermés par l'utilisateur, ce qui explique le passage net.
+
+Après ce commit : seul ce journal change. Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4).
+
+---
+
 ## 06/11/2026 — Tranches 8c et 8d : scénarios et comparaison des modèles
 
 ### Fait

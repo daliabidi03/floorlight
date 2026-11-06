@@ -32,6 +32,7 @@ export function BankStressCard({ bank, horizon }: { bank: BankResultResponse; ho
       actions={
         <span className="flex items-center gap-3">
           <DataBadge kind={originKind(bank.origin)} />
+          <DataBadge kind="simulated" />
           <ZoneMark zone={bank.worstZone} />
         </span>
       }

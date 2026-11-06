@@ -122,6 +122,8 @@ Ajoutées le 03/11/2026 (Phase 7, tranche 7a, ADR-028), dans `ai-service` : NumP
 
 Ajoutée le 05/11/2026 (Phase 7, tranche 7d, ADR-028 D12), dans `ai-service` : **SciPy 1.18.1** (BSD-3-Clause ; optimisation sous contraintes de Markowitz). Elle était déjà présente par scikit-learn et statsmodels : la déclarer fixe la dépendance directe.
 
+Ajoutées le 06/11/2026 (Phase 8, tranche 8e, ADR-037 D8), dans `risk-lab` : **ReportLab 5.1.0** (rapport PDF d'un stress test) et, pour ses tests, **pypdf 7.0.0** et `types-reportlab`. `market-engine` garde ReportLab 5.0.1 et pypdf 6.20.1 : chaque service fige les siennes dans son `uv.lock`, et aucun code n'est partagé entre les deux rapports.
+
 Ajoutées le 06/11/2026 (Phase 7, tranche 7e, ADR-028 D13), dans `ai-service` : **Gymnasium 1.4.0** (MIT ; l'environnement de l'agent) et **Stable-Baselines3 2.9.2** (MIT ; PPO et DQN).
 
 Ajoutées le 06/11/2026 (Phase 8, tranche 8b, ADR-037), dans `risk-lab` : NumPy et pandas aux versions du tableau ci-dessus (estimation des sensibilités) ; `floorlight-jobs` (calculs longs) ; pour les tests, Hypothesis et Testcontainers, comme dans les autres services.

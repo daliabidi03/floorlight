@@ -50,6 +50,47 @@ function stubAnalyses(handlers: Record<string, FakeHandler> = {}, account = TRAD
 }
 
 describe("Mes analyses (UI-09)", () => {
+  it("garde mes stress tests : chacun se rouvre et part en PDF", async () => {
+    stubAnalyses(
+      {
+        "GET /api/v1/risk-lab/stress-tests": () =>
+          jsonResponse(200, [
+            {
+              id: "run-1",
+              scenarioCode: "RECESSION",
+              scenarioName: "Récession",
+              computedAt: "2026-11-06T09:00:00Z",
+              horizon: 3,
+            },
+          ]),
+      },
+      fakeAccount({ roles: ["ANALYST"], permissions: ["stress_test:run"] }),
+    );
+    await renderAppAt("/my-analyses");
+
+    const row = await screen.findByRole("row", { name: /Récession/ });
+    expect(row).toHaveTextContent("3 ans");
+    expect(within(row).getByRole("link", { name: "Récession" })).toHaveAttribute(
+      "href",
+      "/stress-testing?run=run-1",
+    );
+    expect(within(row).getByRole("button", { name: "Rapport PDF de Récession" })).toBeEnabled();
+  });
+
+  it("invite à lancer un premier stress test", async () => {
+    stubAnalyses(
+      { "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, []) },
+      fakeAccount({ roles: ["ANALYST"], permissions: ["stress_test:run"] }),
+    );
+    await renderAppAt("/my-analyses");
+
+    expect(await screen.findByText("Aucun stress test")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Ouvrir le stress testing" })).toHaveAttribute(
+      "href",
+      "/stress-testing",
+    );
+  });
+
   it("garde mes recommandations : le risque avant, et celui de chaque proposition", async () => {
     stubAnalyses({
       "GET /api/v1/ai/portfolio-recommendations/mine": () =>

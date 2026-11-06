@@ -4,11 +4,14 @@ import { describe, expect, it } from "vitest";
 
 import type {
   BankDetailResponse,
+  BankGapResponse,
   BankSummaryResponse,
+  HeatRowResponse,
   ModelComparisonResponse,
   RankedScenarioResponse,
   ScenarioResponse,
   ShockBoundsResponse,
+  StressExplanationsResponse,
   StressRunResponse,
 } from "@/shared/lib/api/generated/risk-lab";
 import {
@@ -18,6 +21,7 @@ import {
   sessionHandlers,
   stubPlatform,
 } from "@/test/fake-api";
+import { captureDownloads } from "@/test/downloads";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const ANALYST = fakeAccount({ roles: ["ANALYST"], permissions: ["stress_test:run"] });
@@ -132,6 +136,59 @@ const RANKED: RankedScenarioResponse = {
   consequence: "La solvabilité perd 4,2 points et reste au-dessus du minimum.",
 };
 
+const HEAT_ROW: HeatRowResponse = {
+  code: "RECESSION",
+  name: "Récession",
+  cells: [
+    {
+      code: "SOLVENCY_RATIO",
+      label: "Ratio de solvabilité",
+      worst: 0.095,
+      change: -0.039,
+      zone: "RED",
+    },
+  ],
+};
+
+const EXPLANATIONS: StressExplanationsResponse = {
+  method: "Valeur de Shapley exacte.",
+  panel: [
+    { code: "ISLAMIC-SECTOR", name: "Banques islamiques tunisiennes (3)", solvencyPoints: -3.9 },
+    { code: "ISLAMIC-A", name: "Banque islamique A", solvencyPoints: -2.1 },
+  ],
+  banks: [
+    {
+      bankCode: "ISLAMIC-SECTOR",
+      bankName: "Banques islamiques tunisiennes (3)",
+      solvencyPoints: -3.9,
+      contributions: [
+        { code: "POLICY_RATE", label: "Taux d'intérêt", points: -2.9 },
+        { code: "UNEMPLOYMENT", label: "Chômage", points: -1 },
+      ],
+      driversAnswer: "Le choc le plus lourd : taux d'intérêt, 2,9 points sur les 3,9 perdus.",
+      channels: [
+        {
+          code: "MARKET",
+          label: "Marché",
+          amount: 228,
+          share: 0.7,
+          indicator: "Titres : 12,0 % du bilan",
+        },
+      ],
+      channelsAnswer: "Le canal marché pèse le plus : 228 MDT, soit 70,0 % des pertes.",
+    },
+  ],
+};
+const GAP: BankGapResponse = {
+  firstName: "Banque islamique A",
+  secondName: "Banques islamiques tunisiennes (3)",
+  firstPoints: -2.1,
+  secondPoints: -3.9,
+  contributions: [{ code: "MARKET_BOOK", label: "Titres et biens loués", points: -1.8 }],
+  answer: "Écart de 1,8 point en défaveur de Banques islamiques tunisiennes (3).",
+  method: "Valeur de Shapley exacte.",
+};
+
 const COMPARISON: ModelComparisonResponse = {
   id: "c1",
   computedAt: "2026-11-06T09:00:00Z",
@@ -166,6 +223,10 @@ function stubBanks(handlers: Record<string, FakeHandler> = {}) {
     "GET /api/v1/risk-lab/scenarios/rankings/CONVENTIONAL-SECTOR": () =>
       jsonResponse(200, [RANKED]),
     "GET /api/v1/risk-lab/scenarios/rankings/ISLAMIC-SECTOR": () => jsonResponse(200, [RANKED]),
+    "GET /api/v1/risk-lab/scenarios/heatmaps/CONVENTIONAL-SECTOR": () =>
+      jsonResponse(200, [HEAT_ROW]),
+    "GET /api/v1/risk-lab/stress-tests/run-1/explanations": () => jsonResponse(200, EXPLANATIONS),
+    "GET /api/v1/risk-lab/stress-tests/run-1/bank-gaps": () => jsonResponse(200, GAP),
     ...handlers,
   });
 }
@@ -246,6 +307,114 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     expect(table).toHaveTextContent("Rouge");
     expect(screen.getByText(/passe sous le minimum en année 3/)).toBeInTheDocument();
     expect(screen.getByText(/absorbent/)).toHaveTextContent(/18 MDT/);
+  });
+
+  it("montre les trajectoires, l'export PDF, et chaque type de banque (ST-RES-01, 02, 06)", async () => {
+    const user = userEvent.setup();
+    const report = new Blob(["%PDF-"]);
+    const twoTypes = {
+      ...RUN,
+      banks: RUN.banks.flatMap((bank) => [
+        bank,
+        { ...bank, bankCode: "C", bankName: "Banque C", bankType: "CONVENTIONAL" as const },
+      ]),
+    };
+    const downloads = captureDownloads();
+    stubBanks({
+      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, [twoTypes]),
+      "GET /api/v1/risk-lab/stress-tests/run-1": () => jsonResponse(200, twoTypes),
+      "GET /api/v1/risk-lab/stress-tests/run-1/report.pdf": () =>
+        new Response(report, { status: 200, headers: { "Content-Type": "application/pdf" } }),
+    });
+    await renderAppAt("/stress-testing");
+
+    expect(
+      await screen.findByRole("heading", { name: "Comment chaque indicateur évolue" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: /ratio de solvabilité de chaque banque/ }),
+    ).toBeVisible();
+    expect(screen.getByRole("table", { name: "Comparaison par type de banque" })).toHaveTextContent(
+      /-3,9\spts/,
+    );
+    expect(screen.getByText(/perdent autant de solvabilité/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /^Rapport PDF/ }));
+    await waitFor(() => {
+      expect(downloads.names).toEqual(["stress-test-rapport.pdf"]);
+    });
+  });
+
+  it("répond à chaque question par une phrase et son graphique (XAI-ST-02 à 06)", async () => {
+    stubBanks({
+      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, [RUN]),
+      "GET /api/v1/risk-lab/stress-tests/run-1": () => jsonResponse(200, RUN),
+    });
+    await renderAppAt("/stress-testing");
+
+    const panel = await screen.findByRole("region", { name: "Questions" });
+    expect(await within(panel).findByText(/Le choc le plus lourd : taux d'intérêt/)).toBeVisible();
+    expect(within(panel).getByText(/Le canal marché pèse le plus/)).toBeVisible();
+    expect(
+      await within(panel).findByRole("heading", {
+        name: "Pourquoi cette banque est-elle plus vulnérable ?",
+      }),
+    ).toBeVisible();
+    expect(
+      within(panel).getByRole("heading", {
+        name: "Qu'est-ce qui sépare une banque conventionnelle d'une banque islamique ?",
+      }),
+    ).toBeVisible();
+    expect(
+      within(panel).getByRole("heading", {
+        name: "Pourquoi ces deux banques divergent-elles ?",
+      }),
+    ).toBeVisible();
+    expect(within(panel).getAllByText(/en défaveur de/)).toHaveLength(3);
+    // Règle 19 : chaque réponse sort d'un scénario, chaque carte le dit
+    expect(within(panel).getAllByText("Simulé")).toHaveLength(5);
+  });
+
+  it("garde le reste de la réponse quand une explication échoue", async () => {
+    stubBanks({
+      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, [RUN]),
+      "GET /api/v1/risk-lab/stress-tests/run-1": () => jsonResponse(200, RUN),
+      "GET /api/v1/risk-lab/stress-tests/run-1/explanations": () =>
+        jsonResponse(503, { detail: "Le calcul ne répond pas." }),
+    });
+    await renderAppAt("/stress-testing");
+
+    const panel = await screen.findByRole("region", { name: "Questions" });
+    expect(await within(panel).findByRole("button", { name: /Réessayer/ })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Comment chaque indicateur évolue" })).toBeVisible();
+  });
+
+  it("n'affiche pas de comparaison quand le test ne compte qu'un type de banque", async () => {
+    stubBanks({
+      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, [RUN]),
+      "GET /api/v1/risk-lab/stress-tests/run-1": () => jsonResponse(200, RUN),
+    });
+    await renderAppAt("/stress-testing");
+
+    await screen.findByRole("heading", { name: "Comment chaque indicateur évolue" });
+    expect(
+      screen.queryByRole("table", { name: "Comparaison par type de banque" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("carte de chaleur : chaque case dit sa valeur et sa zone en toutes lettres (ST-RES-05)", async () => {
+    const user = userEvent.setup();
+    stubBanks();
+    await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Scénarios" }));
+
+    const heatmap = await screen.findByRole("table", { name: "Scénarios et indicateurs" });
+    const row = within(heatmap).getByRole("row", { name: /Récession/ });
+    expect(row).toHaveTextContent(/9,5\s%/);
+    expect(row).toHaveTextContent("Rouge");
+    expect(
+      screen.getByText(/Scénario le plus dur : Récession, avec un indicateur en zone rouge/),
+    ).toBeVisible();
   });
 
   it("classe les scénarios qui comptent, avec leur conséquence (ST-SCN-11)", async () => {

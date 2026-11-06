@@ -58,6 +58,33 @@ test.describe("stress testing sur la plateforme démarrée", () => {
         name: "Avant et après le scénario : Banques conventionnelles tunisiennes (19)",
       }),
     ).toContainText("Créances classées");
+
+    await expect(
+      page.getByRole("heading", { name: "Comment chaque indicateur évolue" }),
+    ).toBeVisible();
+    await page.getByRole("combobox", { name: "Indicateur" }).selectOption("NPL_RATIO");
+    await expect(page.getByRole("table", { name: "Comparaison par type de banque" })).toContainText(
+      "Islamiques",
+    );
+    const questions = page.getByRole("region", { name: "Questions" });
+    await expect(questions.getByText(/Le choc le plus lourd/)).toBeVisible({ timeout: 15_000 });
+    await expect(questions.getByText(/Le canal .* pèse le plus/)).toBeVisible();
+    await expect(
+      questions.getByRole("heading", {
+        name: "Qu'est-ce qui sépare une banque conventionnelle d'une banque islamique ?",
+      }),
+    ).toBeVisible();
+    await questions.getByLabel("Seconde banque").selectOption("ISLAMIC-C");
+    await expect(questions.getByText(/Banque islamique C/).first()).toBeVisible();
+
+    const report = page.waitForEvent("download");
+    await page.getByRole("button", { name: /^Rapport PDF/ }).click();
+    expect((await report).suggestedFilename()).toBe("stress-test-rapport.pdf");
+
+    await page.goto("/my-analyses");
+    await expect(page.getByRole("table", { name: "Mes stress tests" })).toContainText(
+      "Chocs simultanés",
+    );
     expect(consoleProblems).toEqual([]);
   });
 
@@ -67,6 +94,10 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     await signIn(page, ANALYST_EMAIL);
     await page.goto("/stress-testing");
     await page.getByRole("tab", { name: "Scénarios" }).click();
+
+    const heatmap = page.getByRole("table", { name: "Scénarios et indicateurs" });
+    await expect(heatmap).toContainText("Crise de 2008");
+    await expect(heatmap).toContainText("Ratio de solvabilité");
 
     const ranking = page.getByRole("table", { name: "Scénarios classés pour cette banque" });
     await expect(ranking).toContainText("Crise de 2008");
