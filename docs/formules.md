@@ -183,6 +183,17 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-AI-19 | Confiance et explication SHAP d'une décision de l'agent | IA-AGT-04, XAI-INT | `ai-service/app/ml/trading_agent.py` (`action_probabilities`, `DecisionExplainer`) | `test_trading_agent_model.py` | ✅ |
 | F-AI-20 | Décomposition du changement de risque d'une proposition | IA-PRD-02, XAI-INT-03 | `ai-service/app/domain/portfolio_recommendation.py` (`risk_change_of`) | `test_portfolio_recommendation.py` | ✅ |
 | F-AI-21 | Poids des mots d'un titre | XAI-00, IA-SNT-01 | `ai-service/app/ml/sentiment_explanations.py` (`explain_title`) | `test_sentiment_explanations.py` | ✅ |
+| F-ST-01 | Indicateurs d'une banque | ST-MDL-01 | `risk-lab/app/domain/bank_panel.py` (`indicators_of`) | `test_bank_panel.py` | ✅ |
+| F-ST-02 | Profil d'un groupe de banques | ST-BNK-01 | `bank_panel.py` | `test_bank_panel.py` | ✅ |
+| F-ST-03 | Créances classées sous un scénario | ST-MDL-01 | `stress_chain.py` (`next_npl_ratio`), `reference_satellite.py` | `test_stress_chain.py`, `test_reference_satellite.py` | ✅ |
+| F-ST-04 | Pertes de crédit | ST-MDL-03 | `stress_chain.py` (`credit_loss`) | `test_stress_chain.py` | ✅ |
+| F-ST-05 | Pertes de marché | ST-MDL-03 | `stress_chain.py` (`market_loss`) | `test_stress_chain.py` | ✅ |
+| F-ST-06 | Marge sous un choc de taux | ST-BNK-03 | `stress_chain.py` (`_margin_change`) | `test_stress_chain.py` | ✅ |
+| F-ST-07 | Partage des pertes | ST-BNK-03 | `stress_chain.py` (`shared_loss`) | `test_stress_chain.py` | ✅ |
+| F-ST-08 | Liquidité | ST-MDL-01 | `stress_chain.py` (`_outflows`) | `test_stress_chain.py` | ✅ |
+| F-ST-09 | Zones de vulnérabilité | ST-MDL-04 | `stress_outcome.py` (`zone_of`) | `test_stress_outcome.py` | ✅ |
+| F-ST-10 | Besoin en capital | ST-MDL-05 | `stress_outcome.py` (`capital_need`) | `test_stress_outcome.py` | ✅ |
+| F-ST-11 | Score de résilience | ST-MDL-05 | `stress_outcome.py` (`resilience_score`) | `test_stress_outcome.py` | ✅ |
 
 ## Marché (F-MKT)
 
@@ -1807,6 +1818,88 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 - **Implémentation :** `risk-lab/app/domain/bank_panel.py`
 - **Tests :** `test_bank_panel.py`
 - **Affichage :** Stress testing › détail d'une banque, avec ses hypothèses.
+
+### F-ST-03 — Les créances classées sous un scénario
+
+- **Exigences :** ST-MDL-01, ADR-037 D2.
+- **Formule :** $NPL_t = NPL_{t-1} \cdot \exp(\beta_{PIB} \cdot \Delta PIB_t + \beta_U \cdot (U_t - U_{t-1}) + \beta_r \cdot (r_t - r_{t-1})) + d_t$, où $d_t$ est le choc direct de défaut, et chaque écart se lit par rapport à la trajectoire de base.
+- **Estimation :** moindres carrés sur 24 années de variation relative du ratio moyen de prêts non performants (FDIC). Une variable au mauvais signe sort du modèle.
+- **Résultat du 06/11/2026 :** $\beta_U = 0,075$ ; $\beta_{PIB} = -0,009$ ; $\beta_r = 0$.
+- **Exemple calculé à la main :** 10 % de départ, +2 points de chômage, -4 points de croissance, +1 point de défaut : $10\,\% \times \exp(0,15 + 0,036) + 1 =$ **13,04 %**.
+- **Implémentation :** `risk-lab/app/domain/stress_chain.py` (`next_npl_ratio`), `app/ml/reference_satellite.py`
+- **Tests :** `test_stress_chain.py`, `test_reference_satellite.py`
+- **Affichage :** Stress testing › résultat, Méthode.
+
+### F-ST-04 — Les pertes de crédit (M2)
+
+- **Exigences :** ST-MDL-03, ADR-003 M2.
+- **Formule :** perte = nouveaux impayés × taux de perte + stock × couverture × baisse nouvelle des garanties. Taux de perte = couverture × (1 + baisse des garanties), borné à 100 %.
+- **Exemple calculé à la main :** de 10 % à 12 % sur 1 000 d'engagements, 50 % de couverture, garanties à -20 % : $20 \times 60\,\% + 100 \times 50\,\% \times 20\,\% = 12 + 10 =$ **22**.
+- **Implémentation :** `stress_chain.py` (`credit_loss`)
+- **Tests :** `test_stress_chain.py`
+- **Affichage :** Stress testing › Pertes de crédit.
+
+### F-ST-05 — Les pertes de marché (M2, M5)
+
+- **Exigences :** ST-MDL-03, ADR-003 M2 et M5.
+- **Formule :** titres × duration × hausse nouvelle du taux. Conventionnelle : plus la part en actions × baisse nouvelle des marchés. Islamique : plus les financements participatifs × baisse des marchés, et les biens loués × valeur résiduelle × baisse des garanties.
+- **Exemple calculé à la main :** 200 de titres, 3 ans, +2 points : **12** ; 10 % en actions, marchés à -30 % : **6**. Islamique : $50 \times 30\,\% = 15$ ; $100 \times 30\,\% \times 20\,\% = 6$.
+- **Implémentation :** `stress_chain.py` (`market_loss`)
+- **Tests :** `test_stress_chain.py` (une obligation ne perd qu'une fois tant que le taux reste haut)
+- **Affichage :** Stress testing › Pertes de marché.
+
+### F-ST-06 — La marge sous un choc de taux (M1)
+
+- **Exigences :** ST-BNK-03, ADR-003 M1.
+- **Formule :** conventionnelle : $-$ gap × total actif × taux. Islamique : $-$ part reversée × dépôts participatifs × taux (risque commercial déplacé) ; la marge des Mourabaha ne bouge pas.
+- **Exemple calculé à la main :** 1 200 d'actifs, gap de 5 %, +3 points : **-1,8**. 200 de dépôts participatifs, 50 % reversés, +3 points : **-3**.
+- **Implémentation :** `stress_chain.py` (`_margin_change`)
+- **Tests :** `test_stress_chain.py`
+- **Affichage :** Stress testing › Marge nette.
+
+### F-ST-07 — Le partage des pertes (M3)
+
+- **Exigences :** ST-BNK-03, ADR-003 M3.
+- **Formule :** part financée = dépôts participatifs / financements ; absorbé = perte × part financée × $(1 - \alpha)$. Le reste va à la banque.
+- **Exemple calculé à la main :** perte de 100, 200 sur 800 financés, $\alpha = 0,35$ : $100 \times 25\,\% \times 65\,\% =$ **16,25** absorbés, **83,75** pour la banque.
+- **Implémentation :** `stress_chain.py` (`shared_loss`)
+- **Tests :** `test_stress_chain.py`
+- **Affichage :** Stress testing › ce que les titulaires absorbent.
+
+### F-ST-08 — La liquidité (M7)
+
+- **Exigences :** ST-MDL-01, ADR-003 M7.
+- **Formule :** retraits = dépôts × 0,5 % par point de croissance perdu ; plus dépôts participatifs × 2 % par point de taux non reversé. Actifs liquides et dépôts baissent d'autant.
+- **Exemple calculé à la main :** 1 000 de dépôts, -4 points : **20** de retraits. 200 de dépôts participatifs, +3 points, 50 % reversés : $200 \times 2\,\% \times 1,5 =$ **6**.
+- **Implémentation :** `stress_chain.py` (`_outflows`)
+- **Tests :** `test_stress_chain.py`
+- **Affichage :** Stress testing › Actifs liquides sur dépôts.
+
+### F-ST-09 — Les zones de vulnérabilité
+
+- **Exigences :** ST-MDL-04, ADR-037 D5.
+- **Règle :** deux seuils par indicateur. Solvabilité : orange sous 12 %, rouge sous 10 %. Une valeur sur le seuil reste dans la zone la plus sûre.
+- **Implémentation :** `risk-lab/app/domain/stress_outcome.py` (`zone_of`)
+- **Tests :** `test_stress_outcome.py`
+- **Affichage :** Stress testing › Zone finale.
+
+### F-ST-10 — Le besoin en capital
+
+- **Exigences :** ST-MDL-05.
+- **Formule :** $\max(0, \text{minimum} \times \text{actifs pondérés} - \text{fonds propres au plus bas})$.
+- **Exemple calculé à la main :** 10 % de 1 000 = 100 ; il reste 70 : **30**.
+- **Implémentation :** `stress_outcome.py` (`capital_need`)
+- **Tests :** `test_stress_outcome.py`
+- **Affichage :** Stress testing › Besoin en capital.
+
+### F-ST-11 — Le score de résilience
+
+- **Exigences :** ST-MDL-05.
+- **Formule :** $100 \times (\text{solvabilité au plus bas} - \text{minimum}) / (\text{départ} - \text{minimum})$, borné entre 0 et 100.
+- **Exemple calculé à la main :** départ 14 %, plus bas 12 %, minimum 10 % : **50**.
+- **Implémentation :** `stress_outcome.py` (`resilience_score`)
+- **Tests :** `test_stress_outcome.py`
+- **Affichage :** Stress testing › Score de résilience.
 
 ## Actuariat (F-ACT)
 

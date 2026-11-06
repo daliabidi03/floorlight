@@ -9,7 +9,7 @@ vars:
   MVNW: '{{if eq OS "windows"}}mvnw.cmd{{else}}./mvnw{{end}}'
   WEB_DIR: apps/web
   # Services qui écrivent en base : arrêtés le temps d'une restauration (ADR-031)
-  DB_CLIENTS: core-api market-engine market-feed market-jobs news-feed official-data ai-service ai-jobs risk-lab
+  DB_CLIENTS: core-api market-engine market-feed market-jobs news-feed official-data ai-service ai-jobs risk-lab risk-jobs
   # Certificat HTTPS de localhost créé par « task cert » (mkcert), lu par le conteneur web
   CERT_DIR: infra/certs
   # Même image que l'étape de build de services/core-api/Dockerfile : déjà présente après un build.

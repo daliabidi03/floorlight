@@ -85,10 +85,10 @@ describe("navigation de l'application", () => {
   );
 
   it("annonce un écran pas encore construit sans montrer les codes internes du projet", async () => {
-    await renderAppAt("/stress-testing");
+    await renderAppAt("/actuarial");
 
     expect(await screen.findByText("Écran en préparation")).toBeInTheDocument();
-    expect(document.body).not.toHaveTextContent(/ST-\d|Phase \d/);
+    expect(document.body).not.toHaveTextContent(/ACT-\d|Phase \d/);
   });
 
   it("regroupe la barre latérale comme docs/02 §5", async () => {

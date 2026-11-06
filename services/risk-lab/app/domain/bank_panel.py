@@ -41,6 +41,31 @@ class IndicatorCode(StrEnum):
     LIQUIDITY_RATIO = "LIQUIDITY_RATIO"
 
 
+INDICATOR_LABELS = {
+    IndicatorCode.SOLVENCY_RATIO: "Ratio de solvabilité",
+    IndicatorCode.COST_OF_RISK: "Coût du risque",
+    IndicatorCode.ROA: "ROA",
+    IndicatorCode.ROE: "ROE",
+    IndicatorCode.LIQUIDITY_RATIO: "Actifs liquides sur dépôts",
+}
+# Le même code, un mot différent : une banque islamique ne prête pas à intérêt (ADR-003 §4)
+TYPED_LABELS = {
+    IndicatorCode.NPL_RATIO: {
+        BankType.CONVENTIONAL: "Créances classées",
+        BankType.ISLAMIC: "Financements non performants",
+    },
+    IndicatorCode.NET_MARGIN: {
+        BankType.CONVENTIONAL: "Marge nette d'intérêt",
+        BankType.ISLAMIC: "Marge nette de financement",
+    },
+}
+
+
+def indicator_label(code: IndicatorCode, bank_type: BankType) -> str:
+    typed = TYPED_LABELS.get(code)
+    return INDICATOR_LABELS[code] if typed is None else typed[bank_type]
+
+
 @dataclass(frozen=True)
 class BankProfile:
     """Bilan et compte de résultat d'une année, en millions de dinars."""
@@ -64,6 +89,9 @@ class BankProfile:
     npl_reserves: float
     # Engagements bruts, le dénominateur de la part des créances classées
     exposures: float
+    # Islamique seulement : biens loués, et financements traités comme des actions (M2)
+    ijara: float = 0.0
+    equity_like_financing: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -129,6 +157,8 @@ def islamic_profile(islamic: Mapping[str, float], sector: Mapping[str, float]) -
         npl_amount=islamic["NPL_AMOUNT"],
         npl_reserves=islamic["NPL_AMOUNT"] * _share(islamic["NPL_COVERAGE"]),
         exposures=islamic["NPL_AMOUNT"] / _share(islamic["NPL_RATIO"]),
+        ijara=islamic["IJARA"],
+        equity_like_financing=islamic["OTHER_FINANCING"],
     )
 
 
@@ -233,6 +263,7 @@ ISLAMIC_ASSUMPTIONS = (
     "Fonds propres déduits du résultat net et du ROE publiés.",
     "Actifs pondérés déduits du ratio de solvabilité publié.",
     "Actifs liquides : la BCT ne les publie pas pour ces banques ; part du secteur appliquée.",
+    "« Autres financements » traités comme Moucharaka et Moudaraba : la BCT ne les détaille pas.",
 )
 CONVENTIONAL_ASSUMPTIONS = (
     "Calculé : le secteur des 22 banques résidentes, moins les 3 banques islamiques.",

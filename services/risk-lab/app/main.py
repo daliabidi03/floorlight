@@ -2,6 +2,7 @@
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 
 from fastapi import FastAPI
 
@@ -19,10 +20,15 @@ DESCRIPTION = (
 )
 
 
+def _utc_now() -> datetime:
+    return datetime.now(UTC)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     settings: Settings = app.state.settings
     engine = create_database_engine(settings.database_url)
+    app.state.database_engine = engine
     app.state.database_probe = SqlAlchemyDatabaseProbe(engine)
     yield
     engine.dispose()
@@ -37,6 +43,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         lifespan=lifespan,
     )
     app.state.settings = settings
+    app.state.clock = _utc_now
     install_authentication(app, build_access_token_verifier(settings))
     register_service_problem_handlers(app)
     app.include_router(public_router)

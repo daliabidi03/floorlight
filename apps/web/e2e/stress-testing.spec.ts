@@ -34,6 +34,29 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     expect(consoleProblems).toEqual([]);
   });
 
+  test("d'un scénario à la perte de solvabilité de chaque type de banque", async ({ page }) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, ANALYST_EMAIL);
+    await page.goto("/stress-testing");
+
+    await page.getByLabel("Scénario").selectOption("SIMULTANEOUS");
+    await page.getByRole("button", { name: "Lancer le stress test" }).click();
+
+    const result = page.getByRole("table", {
+      name: "Avant et après le scénario : Banques islamiques tunisiennes (3)",
+    });
+    await expect(result).toBeVisible({ timeout: 30_000 });
+    await expect(result).toContainText("Ratio de solvabilité");
+    await expect(result).toContainText("Financements non performants");
+    await expect(page.getByText(/dépôts participatifs absorbent/)).toBeVisible();
+    await expect(
+      page.getByRole("table", {
+        name: "Avant et après le scénario : Banques conventionnelles tunisiennes (19)",
+      }),
+    ).toContainText("Créances classées");
+    expect(consoleProblems).toEqual([]);
+  });
+
   test("le panel n'est pas public", async ({ request }) => {
     expect((await request.get("/api/v1/risk-lab/banks")).status()).toBe(401);
   });

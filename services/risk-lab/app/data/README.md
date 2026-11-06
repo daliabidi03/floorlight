@@ -11,3 +11,14 @@
 | Limite | les chiffres de 2024 sont provisoires selon la BCT |
 
 Rien n'est corrigé ni complété ici. Ce qui en est déduit (les banques conventionnelles, les fonds propres, les banques individuelles) est calculé par `app/domain/bank_panel.py`, et étiqueté comme tel à l'écran.
+
+# Banques américaines et séries macroéconomiques
+
+| | |
+|---|---|
+| Fichiers | `fdic-panel.csv.gz` : 7 205 lignes banque-année, 400 banques, 2001 à 2025. `macro-usa.csv` : 26 années |
+| Sources | FDIC BankFind Suite, données de fin d'année (domaine public) ; Banque mondiale, WDI : croissance du PIB et chômage (CC BY 4.0) ; Réserve fédérale, H.15 : taux à 3 mois, moyenne annuelle (domaine public) |
+| Récupération | FDIC et H.15 le 31/10/2026 ; Banque mondiale le 06/11/2026 |
+| Échantillon | 100 banques par quartile de taille, graine 20261106, parmi celles présentes au moins 5 ans : les banques disparues pendant la crise restent dans le tirage |
+| Reproduire | `uv run --project ../../libs/datasets python -m app.commands.build_stress_panel ../../data` |
+| Limite | chiffres révisés de la FDIC, pas ceux connus à l'époque (ADR-020 D5) ; banques américaines seulement : les sensibilités donnent un ordre de grandeur pour la Tunisie |

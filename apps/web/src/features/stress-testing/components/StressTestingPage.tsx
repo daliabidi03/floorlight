@@ -1,10 +1,15 @@
+import { useSearchParams } from "react-router";
+
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useBanks } from "../hooks/useBanks";
+import { useStressRun, useStressRuns, useStressScenarios } from "../hooks/useStressTests";
 import { BankPanelTable } from "./BankPanelTable";
+import { StressRunResult } from "./StressRunResult";
+import { StressTestForm } from "./StressTestForm";
 
 const CONVENTIONAL = "CONVENTIONAL";
 const ISLAMIC = "ISLAMIC";
@@ -15,12 +20,21 @@ const ISLAMIC = "ISLAMIC";
  */
 export function StressTestingPage() {
   const { banks, problem, retry } = useBanks();
+  const { scenarios } = useStressScenarios();
+  const { runs } = useStressRuns();
+  const [params] = useSearchParams();
+  const chosen = params.get("run") ?? runs?.[0]?.id ?? null;
+  const { run } = useStressRun(chosen);
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Cette banque résiste-t-elle au scénario ?"
         description="Les banques du panel, à fin 2024, d'après la Banque centrale de Tunisie."
       />
+      {banks !== null && scenarios !== null && (
+        <StressTestForm banks={banks} scenarios={scenarios} />
+      )}
+      {run !== null && <StressRunResult key={run.id} run={run} />}
       {banks !== null && (
         <>
           <Card

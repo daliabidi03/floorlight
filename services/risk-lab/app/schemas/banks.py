@@ -9,6 +9,7 @@ from app.domain.bank_panel import (
     DataOrigin,
     IndicatorCode,
     deposits_of,
+    indicator_label,
     indicators_of,
 )
 from app.services.bank_catalogue import (
@@ -19,24 +20,6 @@ from app.services.bank_catalogue import (
     ReportedFigure,
 )
 
-INDICATOR_LABELS = {
-    IndicatorCode.SOLVENCY_RATIO: "Ratio de solvabilité",
-    IndicatorCode.COST_OF_RISK: "Coût du risque",
-    IndicatorCode.ROA: "ROA",
-    IndicatorCode.ROE: "ROE",
-    IndicatorCode.LIQUIDITY_RATIO: "Actifs liquides sur dépôts",
-}
-# Le même code, un mot différent : une banque islamique ne prête pas à intérêt (ADR-003 §4)
-TYPED_LABELS = {
-    IndicatorCode.NPL_RATIO: {
-        BankType.CONVENTIONAL: "Créances classées",
-        BankType.ISLAMIC: "Financements non performants",
-    },
-    IndicatorCode.NET_MARGIN: {
-        BankType.CONVENTIONAL: "Marge nette d'intérêt",
-        BankType.ISLAMIC: "Marge nette de financement",
-    },
-}
 FIGURE_LABELS = {
     "TOTAL_ASSETS": "Total actif",
     "TOTAL_ASSETS_SHARE": "Part du total actif du secteur",
@@ -107,11 +90,6 @@ class BankDetailResponse(BankSummaryResponse):
     assumptions: list[str]
     reported: list[ReportedFigureResponse]
     source: BankSourceResponse
-
-
-def indicator_label(code: IndicatorCode, bank_type: BankType) -> str:
-    typed = TYPED_LABELS.get(code)
-    return INDICATOR_LABELS[code] if typed is None else typed[bank_type]
 
 
 def _indicators(bank: Bank) -> list[IndicatorResponse]:

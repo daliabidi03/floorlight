@@ -8,7 +8,10 @@ dependencies = [
   "alembic>=1.20.1",
   "fastapi>=0.162.0",
   "floorlight-auth",
+  "floorlight-jobs",
   "floorlight-observability",
+  "numpy>=2.5.4",
+  "pandas>=3.1.0",
   "psycopg[binary]>=3.2",
   "pydantic>=2.14.1",
   "pydantic-settings>=2.11",
@@ -19,13 +22,16 @@ dependencies = [
 [dependency-groups]
 dev = [
   "httpx2>=2.16.0",
+  "hypothesis>=6.150.0",
   "mypy>=2.4.0",
   "pytest>=9.1.1",
   "ruff>=0.17.2",
+  "testcontainers[postgres]>=4.15.0",
 ]
 
 [tool.uv.sources]
 floorlight-auth = { path = "../../libs/auth", editable = true }
+floorlight-jobs = { path = "../../libs/jobs", editable = true }
 floorlight-observability = { path = "../../libs/observability", editable = true }
 
 [tool.mypy]
@@ -35,3 +41,7 @@ plugins = ["pydantic.mypy"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+[[tool.mypy.overrides]]
+module = ["pandas.*"]
+ignore_missing_imports = true
