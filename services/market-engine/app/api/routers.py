@@ -16,6 +16,7 @@ from fastapi import APIRouter, Depends
 
 from app.api import (
     access,
+    admin_results,
     backtests,
     candles,
     catalogue,
@@ -83,6 +84,7 @@ protected_router.include_router(fundamentals.router)
 protected_router.include_router(news.router)
 protected_router.include_router(news_feeds.router)
 protected_router.include_router(instrument_admin.router)
+protected_router.include_router(admin_results.router)
 
 internal_router = APIRouter(
     prefix=INTERNAL_PREFIX,

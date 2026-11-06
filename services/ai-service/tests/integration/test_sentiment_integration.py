@@ -6,6 +6,7 @@ from datetime import timedelta
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
+from sqlalchemy import text as sql
 
 from app.domain.sentiment import SentimentScores
 from app.domain.training_data import NewsTitle, TrainingDataUnavailableError
@@ -199,3 +200,16 @@ def test_permissions_are_checked_by_the_service(
     assert api.get("/api/v1/ai/sentiment/status", headers=trader).status_code == 403
     assert api.post("/api/v1/ai/sentiment/analyses", headers=trader).status_code == 403
     assert api.get("/api/v1/ai/sentiment/themes", headers=reader).status_code == 403
+
+
+def test_starting_an_analysis_enters_the_audit_log(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    started = api.post(
+        "/api/v1/ai/sentiment/analyses", headers=authorization(*ADMIN_PERMISSIONS, role="ADMIN")
+    )
+
+    assert started.status_code == 202
+    with database_engine.connect() as connection:
+        actions = connection.execute(sql("SELECT action, target_id FROM audit_outbox")).all()
+    assert actions == [("AI_ANALYSIS_STARTED", started.json()["jobId"])]

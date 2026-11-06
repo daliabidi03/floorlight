@@ -191,3 +191,13 @@ def test_two_banks_can_be_compared_on_a_run_that_tested_only_one_of_them(
     assert sum(item["points"] for item in body["contributions"]) == pytest.approx(difference)
     assert unknown.status_code == 404
     assert refused.status_code == 404
+
+
+def test_the_administration_finds_every_stress_test(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    stress_test(api, authorization, database_engine, str(uuid4()))
+
+    found = api.get("/api/v1/risk-lab/admin/results", headers=authorization("results:read")).json()
+
+    assert [(item["kindLabel"], item["name"]) for item in found] == [("Stress test", "Récession")]

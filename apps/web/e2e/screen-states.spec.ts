@@ -49,6 +49,7 @@ const ADMIN_SCREENS = [
   "/admin/market-data",
   "/admin/simulation-settings",
   "/admin/market-scenarios",
+  "/admin/results",
   "/admin/statistics",
   "/admin/statistics?onglet=arene",
   "/admin/learning-content",

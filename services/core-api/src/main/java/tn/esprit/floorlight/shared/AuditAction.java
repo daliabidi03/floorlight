@@ -50,6 +50,7 @@ public enum AuditAction {
     STRESS_THRESHOLD_CHANGED("Seuil de stress modifié"),
     AI_MODEL_TRAINED("Modèle d'IA entraîné"),
     AI_MODEL_ACTIVATED("Version de modèle d'IA activée"),
+    AI_ANALYSIS_STARTED("Analyse d'IA lancée"),
     AI_DATASET_EXCLUDED("Jeu de données d'IA écarté des entraînements"),
     AI_DATASET_USED("Jeu de données d'IA repris dans les entraînements"),
     PORTFOLIO_OPENED("Portefeuille ouvert"),

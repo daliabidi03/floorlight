@@ -8,7 +8,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Path, Response, status
 
-from app.api.dependencies import SentimentReader, SentimentScoring, TitleExplanations
+from app.api.dependencies import Clock, SentimentReader, SentimentScoring, TitleExplanations
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.schemas.jobs import JobResponse, to_job_response
@@ -25,7 +25,9 @@ from app.schemas.sentiment import (
     to_themes_response,
 )
 from app.schemas.trend import SYMBOL_PATTERN
+from floorlight_audit import Author
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, require_permission
+from floorlight_observability import current_correlation_id
 
 reading_router = APIRouter(
     prefix=API_PREFIX,
@@ -127,8 +129,8 @@ def get_sentiment_status(sentiment: SentimentReader) -> SentimentStatusResponse:
     response_model=JobResponse,
 )
 def start_sentiment_analysis(
-    user: CurrentUser, scoring: SentimentScoring, response: Response
+    user: CurrentUser, scoring: SentimentScoring, clock: Clock, response: Response
 ) -> JobResponse:
-    job = scoring.enqueue(user)
+    job = scoring.enqueue(Author(user, current_correlation_id(), clock()))
     response.headers["Location"] = f"{API_PREFIX}/jobs/{job.id}"
     return to_job_response(job)

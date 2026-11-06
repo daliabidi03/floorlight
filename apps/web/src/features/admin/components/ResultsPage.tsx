@@ -1,0 +1,132 @@
+import { FolderSearch } from "lucide-react";
+import { useState } from "react";
+
+import { formatDateTime } from "@/shared/i18n/format";
+import { Button } from "@/shared/ui/Button";
+import { Card } from "@/shared/ui/Card";
+import { DataTable } from "@/shared/ui/DataTable";
+import { EmptyState } from "@/shared/ui/EmptyState";
+import { FilterPills } from "@/shared/ui/FilterPills";
+import { Notice } from "@/shared/ui/Notice";
+import { PageHeader } from "@/shared/ui/PageHeader";
+import { Skeleton } from "@/shared/ui/Skeleton";
+import { TextField } from "@/shared/ui/TextField";
+
+import { useAdminResults } from "../hooks/useAdminResults";
+import {
+  ownerText,
+  RESULT_MODULES,
+  type ResultModule,
+  type ResultRow,
+  resultKey,
+} from "../utils/admin-results";
+
+/**
+ * Résultats des simulations (ADM-08, ADR-039 D1) : tout ce qui a été calculé sur la plateforme, par
+ * qui et quand. Un résultat ne se crée ni ne se modifie : c'est une trace, figée telle que montrée
+ * à son auteur. Seul son auteur le rouvre : l'administration voit qu'il existe, pas son contenu.
+ */
+export function ResultsPage() {
+  const [query, setQuery] = useState("");
+  const [moduleChoice, setModuleChoice] = useState<ResultModule | null>(null);
+  const { rows, missing, isLoading, retry } = useAdminResults(query);
+  const shown = rows.filter((row) => moduleChoice === null || row.module === moduleChoice);
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Résultats des simulations"
+        description="Tout ce qui a été calculé sur la plateforme, par qui et quand : les 200 plus récents de chaque module."
+      />
+      {missing.map((item) => (
+        <Notice key={item.module} tone="warning" title={`Résultats manquants : ${item.module}`}>
+          <span className="flex flex-wrap items-center gap-3">
+            {item.detail}
+            <Button variant="secondary" size="sm" onClick={retry}>
+              Réessayer
+            </Button>
+          </span>
+        </Notice>
+      ))}
+      <Card>
+        <div className="mb-4 flex flex-col gap-4">
+          <div className="max-w-sm">
+            <TextField
+              label="Chercher un résultat"
+              placeholder="KO, Récession, Tarif…"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+              }}
+            />
+          </div>
+          <FilterPills<ResultModule>
+            label="Module"
+            value={moduleChoice}
+            onChange={setModuleChoice}
+            allOption={{ label: "Tous", count: rows.length }}
+            options={RESULT_MODULES.map((value) => ({
+              value,
+              label: value,
+              count: rows.filter((row) => row.module === value).length,
+            }))}
+          />
+        </div>
+        {isLoading ? (
+          <Skeleton className="h-48 w-full" />
+        ) : (
+          <DataTable<ResultRow>
+            caption="Résultats de la plateforme"
+            rows={shown}
+            getRowId={resultKey}
+            csvFileName="resultats-de-la-plateforme.csv"
+            hasCardsOnPhone
+            pageSize={20}
+            emptyState={
+              <EmptyState
+                icon={<FolderSearch size={24} aria-hidden="true" />}
+                title="Aucun résultat"
+                description="Rien ne correspond : essayez un autre mot, ou un autre module."
+              />
+            }
+            columns={[
+              {
+                key: "name",
+                header: "Résultat",
+                render: (row) => row.name,
+                sortValue: (row) => row.name,
+                csvValue: (row) => row.name,
+              },
+              {
+                key: "kind",
+                header: "Type",
+                render: (row) => row.kindLabel,
+                sortValue: (row) => row.kindLabel,
+                csvValue: (row) => row.kindLabel,
+              },
+              {
+                key: "module",
+                header: "Module",
+                render: (row) => row.module,
+                csvValue: (row) => row.module,
+              },
+              {
+                key: "owner",
+                header: "Auteur",
+                render: ownerText,
+                sortValue: ownerText,
+                csvValue: ownerText,
+              },
+              {
+                key: "date",
+                header: "Calculé le",
+                render: (row) => formatDateTime(row.createdAt),
+                sortValue: (row) => row.createdAt,
+                csvValue: (row) => row.createdAt,
+              },
+            ]}
+          />
+        )}
+      </Card>
+    </div>
+  );
+}
