@@ -14,6 +14,8 @@ interface ChartCardProps {
   dataTable: ReactNode;
   /** Le tableau est la lecture principale : ses données restent dépliées, repliables. */
   isDataOpen?: boolean;
+  /** À droite du titre : l'origine des données (badge). */
+  actions?: ReactNode;
   children: ReactNode;
 }
 
@@ -27,10 +29,11 @@ export function ChartCard({
   takeaway,
   dataTable,
   isDataOpen = false,
+  actions,
   children,
 }: ChartCardProps) {
   return (
-    <Card title={title} description={subtitle} headingLevel={3}>
+    <Card title={title} description={subtitle} headingLevel={3} actions={actions}>
       <div className="flex flex-col gap-3">
         {children}
         {takeaway !== undefined && <TakeawayLine>{takeaway}</TakeawayLine>}

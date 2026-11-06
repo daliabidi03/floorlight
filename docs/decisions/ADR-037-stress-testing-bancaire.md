@@ -98,3 +98,26 @@ Le gain de RMSE ne justifierait pas de perdre la monotonie, propriété exigée 
 - **Rapport PDF :** ReportLab, comme pour les backtests (ADR-021 D10). Il reprend le résultat enregistré : un rapport rouvert plus tard donne les mêmes chiffres qu'à l'écran. Réservé à l'auteur du test, comme le résultat lui-même.
 
 **Écarté : ECharts.** Le projet n'a aucun graphique ECharts à ce jour, malgré `CLAUDE.md` §4. Une carte de chaleur en tableau n'en a pas besoin, et ajouter 300 Ko pour cet écran ne se justifie pas.
+
+## D9 — Expliquer par la valeur de Shapley exacte, pas par SHAP sur un modèle (tranche 8f)
+
+| Option | Pour | Contre |
+|---|---|---|
+| **Shapley exact sur la chaîne de calcul (retenue)** | répond sur le vrai résultat ; aucune approximation ; la somme des barres redonne l'écart ; 128 projections au plus, 2 ms | ne dit rien des modèles comparés en D7 |
+| SHAP ou LIME sur un modèle appris | outils du cahier, déjà utilisés en Phase 7 | expliquerait un modèle qui n'alimente pas la chaîne (D7) ; approximation d'un calcul déjà exact |
+| Retirer un choc à la fois | une ligne de code | les parts ne s'additionnent pas : chômage et croissance se recouvrent |
+
+**Ce que les joueurs représentent :**
+
+- **XAI-ST-02 :** les chocs du scénario (7 au plus). Un choc absent est retiré sur toutes les années.
+- **XAI-ST-03, 05, 06 :** cinq groupes de postes du bilan, plus le modèle de banque quand les deux types diffèrent. La seconde banque est d'abord ramenée à la taille de la première : prendre les fonds propres d'une grande banque et les financements d'une petite n'aurait aucun sens, alors que les ratios ne changent pas avec la taille (test).
+- **XAI-ST-04 :** pas de Shapley : les pertes de chaque canal se lisent directement dans la chaîne, et les quatre canaux redonnent la baisse des fonds propres.
+
+**La grandeur expliquée** est l'écart entre la solvabilité de 2024 et son point le plus bas, comme dans la carte de chaleur.
+
+**Rejeu :** l'explication repart des chocs et des sensibilités enregistrés avec le test, pas du scénario courant. Un scénario retiré depuis reste explicable, et un test ancien aussi : rien n'a été ajouté aux résultats gardés. Le calcul est assez rapide pour ne pas être un job.
+
+**Limite dite à l'écran :** ces parts expliquent la chaîne de calcul, donc ses hypothèses (D4). Elles ne disent pas ce qui se passerait dans une vraie banque.
+
+**Écart constaté :** sur « Chocs simultanés », le modèle de banque ne pèse que 0,1 point entre conventionnelles et islamiques. L'écart de 3,6 points vient surtout du bilan (financements, titres). Le partage des pertes avec les déposants et le risque commercial déplacé se compensent presque. Ce résultat dépend des hypothèses alpha et risque commercial déplacé de D4.
+

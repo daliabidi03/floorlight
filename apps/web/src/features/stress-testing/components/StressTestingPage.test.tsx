@@ -4,12 +4,14 @@ import { describe, expect, it } from "vitest";
 
 import type {
   BankDetailResponse,
+  BankGapResponse,
   BankSummaryResponse,
   HeatRowResponse,
   ModelComparisonResponse,
   RankedScenarioResponse,
   ScenarioResponse,
   ShockBoundsResponse,
+  StressExplanationsResponse,
   StressRunResponse,
 } from "@/shared/lib/api/generated/risk-lab";
 import {
@@ -148,6 +150,45 @@ const HEAT_ROW: HeatRowResponse = {
   ],
 };
 
+const EXPLANATIONS: StressExplanationsResponse = {
+  method: "Valeur de Shapley exacte.",
+  panel: [
+    { code: "ISLAMIC-SECTOR", name: "Banques islamiques tunisiennes (3)", solvencyPoints: -3.9 },
+    { code: "ISLAMIC-A", name: "Banque islamique A", solvencyPoints: -2.1 },
+  ],
+  banks: [
+    {
+      bankCode: "ISLAMIC-SECTOR",
+      bankName: "Banques islamiques tunisiennes (3)",
+      solvencyPoints: -3.9,
+      contributions: [
+        { code: "POLICY_RATE", label: "Taux d'intérêt", points: -2.9 },
+        { code: "UNEMPLOYMENT", label: "Chômage", points: -1 },
+      ],
+      driversAnswer: "Le choc le plus lourd : taux d'intérêt, 2,9 points sur les 3,9 perdus.",
+      channels: [
+        {
+          code: "MARKET",
+          label: "Marché",
+          amount: 228,
+          share: 0.7,
+          indicator: "Titres : 12,0 % du bilan",
+        },
+      ],
+      channelsAnswer: "Le canal marché pèse le plus : 228 MDT, soit 70,0 % des pertes.",
+    },
+  ],
+};
+const GAP: BankGapResponse = {
+  firstName: "Banque islamique A",
+  secondName: "Banques islamiques tunisiennes (3)",
+  firstPoints: -2.1,
+  secondPoints: -3.9,
+  contributions: [{ code: "MARKET_BOOK", label: "Titres et biens loués", points: -1.8 }],
+  answer: "Écart de 1,8 point en défaveur de Banques islamiques tunisiennes (3).",
+  method: "Valeur de Shapley exacte.",
+};
+
 const COMPARISON: ModelComparisonResponse = {
   id: "c1",
   computedAt: "2026-11-06T09:00:00Z",
@@ -184,6 +225,8 @@ function stubBanks(handlers: Record<string, FakeHandler> = {}) {
     "GET /api/v1/risk-lab/scenarios/rankings/ISLAMIC-SECTOR": () => jsonResponse(200, [RANKED]),
     "GET /api/v1/risk-lab/scenarios/heatmaps/CONVENTIONAL-SECTOR": () =>
       jsonResponse(200, [HEAT_ROW]),
+    "GET /api/v1/risk-lab/stress-tests/run-1/explanations": () => jsonResponse(200, EXPLANATIONS),
+    "GET /api/v1/risk-lab/stress-tests/run-1/bank-gaps": () => jsonResponse(200, GAP),
     ...handlers,
   });
 }
@@ -300,6 +343,50 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     await waitFor(() => {
       expect(downloads.names).toEqual(["stress-test-rapport.pdf"]);
     });
+  });
+
+  it("répond à chaque question par une phrase et son graphique (XAI-ST-02 à 06)", async () => {
+    stubBanks({
+      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, [RUN]),
+      "GET /api/v1/risk-lab/stress-tests/run-1": () => jsonResponse(200, RUN),
+    });
+    await renderAppAt("/stress-testing");
+
+    const panel = await screen.findByRole("region", { name: "Questions" });
+    expect(await within(panel).findByText(/Le choc le plus lourd : taux d'intérêt/)).toBeVisible();
+    expect(within(panel).getByText(/Le canal marché pèse le plus/)).toBeVisible();
+    expect(
+      await within(panel).findByRole("heading", {
+        name: "Pourquoi cette banque est-elle plus vulnérable ?",
+      }),
+    ).toBeVisible();
+    expect(
+      within(panel).getByRole("heading", {
+        name: "Qu'est-ce qui sépare une banque conventionnelle d'une banque islamique ?",
+      }),
+    ).toBeVisible();
+    expect(
+      within(panel).getByRole("heading", {
+        name: "Pourquoi ces deux banques divergent-elles ?",
+      }),
+    ).toBeVisible();
+    expect(within(panel).getAllByText(/en défaveur de/)).toHaveLength(3);
+    // Règle 19 : chaque réponse sort d'un scénario, chaque carte le dit
+    expect(within(panel).getAllByText("Simulé")).toHaveLength(5);
+  });
+
+  it("garde le reste de la réponse quand une explication échoue", async () => {
+    stubBanks({
+      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, [RUN]),
+      "GET /api/v1/risk-lab/stress-tests/run-1": () => jsonResponse(200, RUN),
+      "GET /api/v1/risk-lab/stress-tests/run-1/explanations": () =>
+        jsonResponse(503, { detail: "Le calcul ne répond pas." }),
+    });
+    await renderAppAt("/stress-testing");
+
+    const panel = await screen.findByRole("region", { name: "Questions" });
+    expect(await within(panel).findByRole("button", { name: /Réessayer/ })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "Comment chaque indicateur évolue" })).toBeVisible();
   });
 
   it("n'affiche pas de comparaison quand le test ne compte qu'un type de banque", async () => {

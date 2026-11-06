@@ -1,15 +1,23 @@
 """Le stress testing (ST-00), réservé à la permission `stress_test:run`."""
 
+from dataclasses import asdict
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Path, Response, status
+from fastapi import APIRouter, Depends, Path, Query, Response, status
 
-from app.api.dependencies import ClockDependency, Scenarios, StressModels, StressTests
+from app.api.dependencies import (
+    ClockDependency,
+    Scenarios,
+    StressExplanations,
+    StressModels,
+    StressTests,
+)
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.schemas.jobs import JobResponse, to_job_response
 from app.schemas.stress_tests import (
+    BankGapResponse,
     HeatRowResponse,
     LatestComparisonResponse,
     RankedScenarioResponse,
@@ -17,6 +25,7 @@ from app.schemas.stress_tests import (
     ScenarioRequest,
     ScenarioResponse,
     ShockBoundsResponse,
+    StressExplanationsResponse,
     StressRunResponse,
     StressRunSummaryResponse,
     StressTestRequest,
@@ -225,6 +234,39 @@ def get_stress_test_report(
             "Cache-Control": "private, no-store",
         },
     )
+
+
+@router.get(
+    "/stress-tests/{runId}/explanations",
+    operation_id="getStressExplanations",
+    summary="Quels chocs et quels canaux pèsent, banque par banque",
+    response_model=StressExplanationsResponse,
+    responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
+)
+def get_stress_explanations(
+    run_id: Annotated[UUID, Path(alias="runId")],
+    user: CurrentUser,
+    explanations: StressExplanations,
+) -> StressExplanationsResponse:
+    explained = explanations.explanations(user, run_id)
+    return StressExplanationsResponse.model_validate(asdict(explained))
+
+
+@router.get(
+    "/stress-tests/{runId}/bank-gaps",
+    operation_id="getStressBankGap",
+    summary="Pourquoi deux banques réagissent différemment au même scénario",
+    response_model=BankGapResponse,
+    responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
+)
+def get_stress_bank_gap(
+    run_id: Annotated[UUID, Path(alias="runId")],
+    first: Annotated[str, Query(max_length=40)],
+    second: Annotated[str, Query(max_length=40)],
+    user: CurrentUser,
+    explanations: StressExplanations,
+) -> BankGapResponse:
+    return BankGapResponse.model_validate(asdict(explanations.gap(user, run_id, first, second)))
 
 
 @router.get(

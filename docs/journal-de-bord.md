@@ -16,9 +16,17 @@
 - **Mes analyses (UI-09) :** chaque stress test se rouvre tel qu'il a été calculé, ou part en PDF.
 - **Vérifié en lançant :** 5 parcours réels verts, PDF téléchargé et ouvert, écran regardé en sombre et en clair à 1 440, 768 et 390 px, console propre. Deux défauts vus sur les captures et corrigés : les graduations arrondies disaient 13 % pour 12,5 %, et la carte de chaleur ne montrait pas l'écart à 2024.
 
+- **Tranche 8f, panneau « Questions » (XAI-ST-01 à 06, ST-MDL-02, ADR-037 D9) :** cinq cartes, chacune avec sa réponse en une phrase et son graphique : quels chocs, quels canaux de pertes, pourquoi cette banque, conventionnelle contre islamique, deux banques au choix. Valeur de Shapley exacte sur la chaîne : la somme des barres redonne l'écart, et un test le vérifie sur le résultat enregistré.
+- **Règle 19, défaut trouvé et corrigé :** les résultats de scénario portaient le badge de leur donnée de départ (« Calculé », « Rapporté »), pas « Simulé ». Toutes les cartes issues d'un scénario le portent maintenant, le classement de la tranche 8c compris.
+- **Ce que le calcul apprend :** sur « Chocs simultanés », les conventionnelles perdent 3,6 points de plus que les islamiques, surtout à cause du bilan (financements, titres). Le modèle de banque ne pèse que 0,1 point : le partage des pertes et le risque commercial déplacé se compensent presque, sous les hypothèses de D4.
+
 ### Prochaine étape
 
-Tranche 8f : panneau « Questions », avec la valeur de Shapley exacte sur la chaîne de calcul (XAI-ST-01 à 06, ST-MDL-02).
+Tranche 8g : administration des scénarios et des seuils (ADM-05, ST-MDL-04, partie risk-lab d'ADM-07), puis le rituel de fin de Phase 8.
+
+### Problèmes ouverts
+
+- Critique de design indépendante des écrans de stress testing : les trois sous-agents de la session sont déjà passés, relecture faite seul selon `docs/02` §11, à refaire dans une prochaine session.
 
 ---
 

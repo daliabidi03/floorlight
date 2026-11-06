@@ -52,7 +52,7 @@ export function StressTestingPage() {
               content: (
                 <div className="flex flex-col gap-6">
                   <StressTestForm banks={banks} scenarios={scenarios} />
-                  {run !== null && <StressRunResult key={run.id} run={run} />}
+                  {run !== null && <StressRunResult key={run.id} run={run} banks={banks} />}
                 </div>
               ),
             },

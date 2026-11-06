@@ -4,6 +4,7 @@ import { formatRate } from "@/shared/i18n/format";
 import type { StressRunResponse } from "@/shared/lib/api/generated/risk-lab";
 import { ChartCard } from "@/shared/ui/ChartCard";
 import { LineChart } from "@/shared/ui/charts/LineChart";
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { DataTable } from "@/shared/ui/DataTable";
 import { SelectField } from "@/shared/ui/SelectField";
 
@@ -31,6 +32,7 @@ export function IndicatorTrajectories({ run }: { run: StressRunResponse }) {
   return (
     <ChartCard
       title="Comment chaque indicateur évolue"
+      actions={<DataBadge kind="simulated" />}
       subtitle={`${label}, en %, de fin 2024 à la fin du scénario.${isPartial ? ` Les ${String(charted.length)} banques qui bougent le plus ; toutes sont dans les données.` : ""}`}
       takeaway={trajectoryTakeaway(run, code)}
       dataTable={

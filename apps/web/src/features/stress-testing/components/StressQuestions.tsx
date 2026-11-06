@@ -1,0 +1,125 @@
+import { useState } from "react";
+
+import type { BankSummaryResponse, StressRunResponse } from "@/shared/lib/api/generated/risk-lab";
+import { ErrorState } from "@/shared/ui/ErrorState";
+import { SelectField } from "@/shared/ui/SelectField";
+import { Skeleton } from "@/shared/ui/Skeleton";
+
+import { useStressExplanations } from "../hooks/useStressExplanations";
+import { referenceBank } from "../utils/stress-questions";
+import { BankGapCard } from "./BankGapCard";
+import { LossChannelsCard } from "./LossChannelsCard";
+import { ShockDriversCard } from "./ShockDriversCard";
+
+const CONVENTIONAL_SECTOR = "CONVENTIONAL-SECTOR";
+const ISLAMIC_SECTOR = "ISLAMIC-SECTOR";
+
+function bankOptions(banks: { code: string; name: string }[]) {
+  return banks.map((bank) => ({ value: bank.code, label: bank.name }));
+}
+
+/** Deux banques de profils proches : celles dont le contraste apprend le plus par défaut. */
+function fictionalPair(banks: BankSummaryResponse[]): [string, string] {
+  const [first, second] = banks.filter((bank) => bank.origin === "SYNTHETIC");
+  return [first?.code ?? CONVENTIONAL_SECTOR, second?.code ?? ISLAMIC_SECTOR];
+}
+
+/**
+ * Le panneau « Questions » (XAI-ST-01 à 06) : une carte par question, une réponse en une phrase et
+ * le graphique qui la justifie. Tout vient du scénario enregistré, rejoué sur la même chaîne.
+ */
+export function StressQuestions({
+  run,
+  banks,
+}: {
+  run: StressRunResponse;
+  banks: BankSummaryResponse[];
+}) {
+  const { explanations, problem, retry } = useStressExplanations(run.id);
+  const [chosenCode, setChosenCode] = useState(run.banks[0]?.bankCode ?? "");
+  const [defaultFirst, defaultSecond] = fictionalPair(banks);
+  const [firstCode, setFirstCode] = useState(defaultFirst);
+  const [secondCode, setSecondCode] = useState(defaultSecond);
+  const chosen = explanations?.banks.find((bank) => bank.bankCode === chosenCode);
+  const reference = explanations === null ? null : referenceBank(explanations.panel, chosenCode);
+  return (
+    <section aria-labelledby="questions-du-test" className="flex flex-col gap-4">
+      <div className="flex flex-col gap-1">
+        <h2 id="questions-du-test" className="text-lg">
+          Questions
+        </h2>
+        {explanations !== null && <p className="text-sm text-text-muted">{explanations.method}</p>}
+      </div>
+      {problem !== null && (
+        <ErrorState
+          message={problem.detail}
+          correlationId={problem.correlationId}
+          onRetry={retry}
+        />
+      )}
+      {explanations === null && problem === null && <Skeleton className="h-96 w-full" />}
+      {explanations !== null && chosen !== undefined && (
+        <>
+          <div className="max-w-sm">
+            <SelectField
+              label="Banque expliquée"
+              value={chosenCode}
+              onChange={(event) => {
+                setChosenCode(event.target.value);
+              }}
+              options={explanations.banks.map((bank) => ({
+                value: bank.bankCode,
+                label: bank.bankName,
+              }))}
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
+            <ShockDriversCard bank={chosen} />
+            <LossChannelsCard bank={chosen} />
+            {reference !== null && (
+              <BankGapCard
+                runId={run.id}
+                question="Pourquoi cette banque est-elle plus vulnérable ?"
+                first={reference.code}
+                second={chosenCode}
+              />
+            )}
+            <BankGapCard
+              runId={run.id}
+              question="Qu'est-ce qui sépare une banque conventionnelle d'une banque islamique ?"
+              first={CONVENTIONAL_SECTOR}
+              second={ISLAMIC_SECTOR}
+            />
+            <div className="xl:col-span-2">
+              <BankGapCard
+                runId={run.id}
+                question="Pourquoi ces deux banques divergent-elles ?"
+                first={firstCode}
+                second={secondCode}
+              >
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <SelectField
+                    label="Première banque"
+                    value={firstCode}
+                    onChange={(event) => {
+                      setFirstCode(event.target.value);
+                    }}
+                    options={bankOptions(explanations.panel)}
+                  />
+                  <SelectField
+                    label="Seconde banque"
+                    value={secondCode}
+                    onChange={(event) => {
+                      setSecondCode(event.target.value);
+                    }}
+                    options={bankOptions(explanations.panel)}
+                  />
+                </div>
+              </BankGapCard>
+            </div>
+          </div>
+        </>
+      )}
+    </section>
+  );
+}

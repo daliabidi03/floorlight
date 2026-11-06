@@ -4,6 +4,7 @@ from collections.abc import Callable
 from typing import Any, cast
 from uuid import uuid4
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
@@ -136,4 +137,54 @@ def test_a_stress_test_gives_a_pdf_report_to_its_owner_only(
     assert report.status_code == 200
     assert report.headers["content-type"] == "application/pdf"
     assert report.content.startswith(b"%PDF-")
+    assert refused.status_code == 404
+
+
+def test_the_explanations_add_up_to_what_the_run_stored(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    subject = str(uuid4())
+    run = stress_test(api, authorization, database_engine, subject)
+
+    answer = api.get(f"{ROUTE}/{run['id']}/explanations", headers=authorization(subject=subject))
+
+    assert answer.status_code == 200
+    explained = answer.json()["banks"]
+    assert [item["bankCode"] for item in explained] == [bank["bankCode"] for bank in run["banks"]]
+    stored = run["banks"][0]["indicators"][0]
+    assert stored["code"] == "SOLVENCY_RATIO"
+    lost = (min(stored["values"]) - stored["start"]) * 100
+    shares = [item["points"] for item in explained[0]["contributions"]]
+    assert sum(shares) == pytest.approx(lost)
+    assert explained[0]["driversAnswer"]
+    assert len(answer.json()["panel"]) == 8
+
+
+def test_two_banks_can_be_compared_on_a_run_that_tested_only_one_of_them(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    subject = str(uuid4())
+    run = stress_test(api, authorization, database_engine, subject)
+
+    gap = api.get(
+        f"{ROUTE}/{run['id']}/bank-gaps",
+        params={"first": "CONVENTIONAL-B", "second": "ISLAMIC-C"},
+        headers=authorization(subject=subject),
+    )
+    unknown = api.get(
+        f"{ROUTE}/{run['id']}/bank-gaps",
+        params={"first": "INCONNUE", "second": "ISLAMIC-C"},
+        headers=authorization(subject=subject),
+    )
+    refused = api.get(
+        f"{ROUTE}/{run['id']}/bank-gaps",
+        params={"first": "CONVENTIONAL-B", "second": "ISLAMIC-C"},
+        headers=authorization(subject=str(uuid4())),
+    )
+
+    assert gap.status_code == 200
+    body = gap.json()
+    difference = body["secondPoints"] - body["firstPoints"]
+    assert sum(item["points"] for item in body["contributions"]) == pytest.approx(difference)
+    assert unknown.status_code == 404
     assert refused.status_code == 404

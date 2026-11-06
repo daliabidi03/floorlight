@@ -1,6 +1,7 @@
 import { formatNumber, formatPoints, formatRate } from "@/shared/i18n/format";
 import type { StressRunResponse } from "@/shared/lib/api/generated/risk-lab";
 import { Card } from "@/shared/ui/Card";
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { DataTable } from "@/shared/ui/DataTable";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
@@ -17,7 +18,8 @@ export function BankTypeComparison({ run }: { run: StressRunResponse }) {
   }
   return (
     <Card
-      title="Conventionnelles ou islamiques : qui encaisse le mieux ?"
+      title="Quel type de banque encaisse le mieux ?"
+      actions={<DataBadge kind="simulated" />}
       description="Moyennes des banques de chaque type dans ce test."
       headingLevel={3}
     >

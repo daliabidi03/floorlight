@@ -8,6 +8,7 @@ import type {
 } from "@/shared/lib/api/generated/risk-lab";
 import { classNames } from "@/shared/lib/class-names";
 import { Card } from "@/shared/ui/Card";
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -52,6 +53,7 @@ export function ScenarioHeatmap({ banks }: { banks: BankSummaryResponse[] }) {
   return (
     <Card
       title="Ce que chaque scénario touche"
+      actions={<DataBadge kind="simulated" />}
       description="Chaque case : l'indicateur au plus mal, son écart à 2024, et sa zone."
       headingLevel={3}
     >

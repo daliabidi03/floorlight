@@ -198,6 +198,9 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ST-13 | Monte Carlo | ST-SCN-02 | `scenario_generation.py` (`monte_carlo`) | `test_scenario_generation.py` | ✅ |
 | F-ST-14 | Stress test inversé | ST-SCN-02 | `scenario_generation.py` (`reverse_stress_test`) | `test_scenario_generation.py` | ✅ |
 | F-ST-15 | Comparaison des modèles sur une crise | ST-MDL-07 | `stress_models.py` | `test_stress_models.py` | ✅ |
+| F-ST-16 | Valeur de Shapley exacte | XAI-ST-02, ST-MDL-02 | `stress_attribution.py` (`shapley_values`, `shock_contributions`) | `test_stress_attribution.py` |
+| F-ST-17 | Écart entre deux banques | XAI-ST-03, 05, 06 | `stress_attribution.py` (`gap_contributions`, `scaled_to`) | `test_stress_attribution.py` |
+| F-ST-18 | Pertes par canal | XAI-ST-04 | `stress_attribution.py` (`loss_channels`) | `test_stress_attribution.py` |
 
 ## Marché (F-MKT)
 
@@ -1945,3 +1948,31 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 ## Actuariat (F-ACT)
 
 *Prévu en Phase 9 : prime pure, prime commerciale, GLM Poisson / Gamma / Tweedie, Gini et courbe de Lorenz, Chain-Ladder, Mack, Bornhuetter-Ferguson, IBNR, probabilité de ruine.*
+
+### F-ST-16 — La valeur de Shapley exacte
+
+**Définition.** La part d'un joueur *i* parmi *N* est son apport moyen, sur tous les ordres d'arrivée possibles :
+
+φᵢ = Σ_{S ⊆ N∖{i}} [ |S|! (|N| − |S| − 1)! / |N|! ] × [ v(S ∪ {i}) − v(S) ]
+
+Ici, les joueurs sont les chocs du scénario, et v(S) est l'écart de solvabilité, en points, quand seuls les chocs de S sont joués. Les parts s'additionnent : Σ φᵢ = v(N) − v(∅).
+
+**Exemple à la main.** v(∅) = 0, v(a) = 1, v(b) = 2, v(a, b) = 4. Pour a : ½ × (1 − 0) + ½ × (4 − 2) = 1,5. Pour b : ½ × (2 − 0) + ½ × (4 − 1) = 2,5. Somme : 4 = v(a, b). Second exemple, le jeu des gants : un gant gauche, deux droits, une paire vaut 1 : 2/3 pour le gauche, 1/6 pour chaque droit.
+
+**Unité :** points de solvabilité. **Source :** L. S. Shapley, « A Value for n-Person Games », *Contributions to the Theory of Games II*, 1953. **Test :** `test_two_players_by_hand`, `test_the_glove_game_by_hand`, `test_the_shocks_add_up_to_the_lost_solvency`.
+
+### F-ST-17 — L'écart entre deux banques
+
+**Définition.** La seconde banque est ramenée à la taille de la première : chaque poste est multiplié par `total_assets₁ / total_assets₂`. Les joueurs sont les groupes de postes (F-ST-16), et v(S) est l'écart de solvabilité de la première banque quand les groupes de S sont repris de la seconde. Les parts redonnent : Σ φᵢ = écart₂ − écart₁.
+
+**Exemple à la main.** Une banque de 10 000 MDT avec 1 200 de fonds propres et une de 5 000 avec 400 : la seconde est multipliée par 2, soit 10 000 et 800. Son ratio de fonds propres sur actifs reste de 8 %.
+
+**Unité :** points de solvabilité. **Test :** `test_changing_the_size_of_a_bank_changes_none_of_its_ratios`, `test_the_factors_add_up_to_the_gap_between_two_banks`, `test_two_identical_banks_have_no_gap`.
+
+### F-ST-18 — Les pertes par canal
+
+**Définition.** Crédit, marché et autres revenus sont la somme des pertes de chaque année. La marge est le reste : baisse des fonds propres − crédit − marché − autres revenus. Les quatre redonnent donc la baisse des fonds propres.
+
+**Exemple à la main.** Fonds propres de 1 000, puis 800. Crédit 120, marché 50, autres revenus 10 : marge = 200 − 120 − 50 − 10 = 20.
+
+**Unité :** millions de dinars. **Test :** `test_the_channels_add_up_to_the_fall_of_equity`.

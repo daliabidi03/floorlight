@@ -13,6 +13,7 @@ from app.ml.model_store import ModelStore
 from app.services.job_service import JobService
 from app.services.scenario_repository import ScenarioRepository
 from app.services.scenario_service import ScenarioService
+from app.services.stress_explanation_service import StressExplanationService
 from app.services.stress_model_service import StressModelService
 from app.services.stress_test_repository import StressTestRepository
 from app.services.stress_test_service import StressTestService
@@ -80,3 +81,10 @@ def get_stress_tests(
 
 Jobs = Annotated[JobService, Depends(get_job_service)]
 StressTests = Annotated[StressTestService, Depends(get_stress_tests)]
+
+
+def get_stress_explanations(tests: StressTests) -> StressExplanationService:
+    return StressExplanationService(tests)
+
+
+StressExplanations = Annotated[StressExplanationService, Depends(get_stress_explanations)]
