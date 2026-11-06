@@ -29,6 +29,7 @@ WORLD_BANK_URL = (
 WORLD_BANK_INDICATORS = {
     "gdp_growth": "NY.GDP.MKTP.KD.ZG",
     "unemployment": "SL.UEM.TOTL.ZS",
+    "equity_return": "CM.MKT.INDX.ZG",
 }
 PANEL_COLUMNS = {
     "noncurrent_loans_ratio_percent": "npl_percent",

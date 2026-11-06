@@ -5,6 +5,28 @@
 
 ---
 
+## 06/11/2026 — Tranche 8c : scénarios modifiables, générés et classés
+
+### Fait
+
+- **Éditeur (ST-SCN-01) :** curseurs par variable et par année, horizon de 1 à 3 ans, repartir d'un modèle, enregistrer. Bornes vérifiées par le serveur.
+- **Combinaison (ST-SCN-10) :** jusqu'à 4 scénarios dans un même stress test.
+- **Trois crises rejouées (ST-SCN-02) :** 2008, COVID-19, hausse des taux de 2022, avec les vrais chiffres américains, marchés compris (Banque mondiale).
+- **Monte Carlo et test inversé (ST-SCN-02) :** 2 000 années corrélées ; le choc le plus plausible qui amène une banque à un seuil.
+- **Classement (ST-SCN-11) :** sévérité pondérée par la plausibilité, avec la conséquence en une phrase. Pour les banques conventionnelles, la hausse des taux de 2022 arrive devant 2008.
+- **Écran en trois onglets :** Lancer un test, Scénarios, Banques.
+- **Vérifié en lançant :** parcours réel (composer, générer un test inversé, classer, retirer), console propre.
+
+### Prochaine étape
+
+Tranche 8d : comparer trois familles de modèles, validation sur la crise de 2008.
+
+### Problèmes ouverts
+
+- Les repères de plausibilité pour le défaut, les garanties et les revenus sont posés par l'équipe : aucun historique public (ADR-037 D6).
+
+---
+
 ## 06/11/2026 — Tranches 8a et 8b : banques et chaîne de calcul du stress test
 
 ### Fait

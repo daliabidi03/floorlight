@@ -56,7 +56,7 @@ def database_engine(database_url: str) -> Iterator[Engine]:
 @pytest.fixture
 def clean_tables(database_engine: Engine) -> None:
     with database_engine.begin() as connection:
-        connection.execute(text("TRUNCATE stress_test_runs, jobs CASCADE"))
+        connection.execute(text("TRUNCATE stress_scenarios, stress_test_runs, jobs CASCADE"))
 
 
 @pytest.fixture

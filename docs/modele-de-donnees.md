@@ -1122,6 +1122,8 @@ Migrations Alembic 0009 (liens en HTTPS) et 0010.
 
 ### 5.1 Stress testing bancaire
 
+**Construit en Phase 8 (ADR-037), écarts avec le plan :** les banques, leurs indicateurs et les chiffres publiés vivent dans `risk-lab/app/data/` et le code, sans table : aucun utilisateur ne les édite. Tables créées : `jobs`, `stress_test_runs` (résultat figé, `content`), `stress_scenarios` (composés et générés ; modèles et crises restent dans le code).
+
 | Entité | Rôle | Exigences |
 |---|---|---|
 | `banks` | banque, type `CONVENTIONAL` ou `ISLAMIC`, réelle ou synthétique | ST-BNK-01 |

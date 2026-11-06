@@ -194,6 +194,9 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ST-09 | Zones de vulnérabilité | ST-MDL-04 | `stress_outcome.py` (`zone_of`) | `test_stress_outcome.py` | ✅ |
 | F-ST-10 | Besoin en capital | ST-MDL-05 | `stress_outcome.py` (`capital_need`) | `test_stress_outcome.py` | ✅ |
 | F-ST-11 | Score de résilience | ST-MDL-05 | `stress_outcome.py` (`resilience_score`) | `test_stress_outcome.py` | ✅ |
+| F-ST-12 | Plausibilité d'un scénario | ST-SCN-11 | `scenario_plausibility.py` | `test_scenario_plausibility.py` | ✅ |
+| F-ST-13 | Monte Carlo | ST-SCN-02 | `scenario_generation.py` (`monte_carlo`) | `test_scenario_generation.py` | ✅ |
+| F-ST-14 | Stress test inversé | ST-SCN-02 | `scenario_generation.py` (`reverse_stress_test`) | `test_scenario_generation.py` | ✅ |
 
 ## Marché (F-MKT)
 
@@ -1781,7 +1784,7 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 
 - **Exigences :** IA-PRD-02, XAI-INT-03, ADR-028 D15.
 - **Formule :** avec $RC_i = w_i (\Sigma w)_i / \sigma(w)$ la contribution d'une ligne à la volatilité (décomposition d'Euler), $\Delta_i = RC_i(\text{proposition}) - RC_i(\text{actuelle})$. La somme des $\Delta_i$ vaut exactement $\sigma(\text{proposition}) - \sigma(\text{actuelle})$.
-- **Pourquoi pas SHAP :** une répartition vient d'un calcul, pas d'un modèle appris : la décomposition est exacte et se vérifie à la main. Le rendement attendu, seule partie apprise, s'explique dans le score de chaque actif (F-AI-11).
+- **Pourquoi pas SHAP :** une répartition vient d'un calcul, pas d'un modèle appris : la décomposition est exacte et se vérifie à la main. Le rendement attendu, seule partie apprise, s'explique dans le score de chaque actif (F-AI-10).
 - **Exemple calculé à la main :** deux lignes sans lien, à 20 % et 30 % de volatilité. De 50/50 à 60/40 : la variance passe de 0,0325 à 0,0288, la volatilité de 18,03 % à 16,97 %. Risque par ligne : 5,55 et 12,48 points avant, 8,49 et 8,49 après. $\Delta$ : **+2,94** et **-4,00** points ; somme -1,06 point.
 - **Implémentation :** `ai-service/app/domain/portfolio_recommendation.py` (`risk_change_of`, `risk_change_sentence`)
 - **Tests :** `test_portfolio_recommendation.py`, `test_portfolio_recommendation_integration.py`
@@ -1900,6 +1903,33 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 - **Implémentation :** `stress_outcome.py` (`resilience_score`)
 - **Tests :** `test_stress_outcome.py`
 - **Affichage :** Stress testing › Score de résilience.
+
+### F-ST-12 — La plausibilité d'un scénario
+
+- **Exigences :** ST-SCN-11, ADR-037 D6.
+- **Formule :** $d^2 = z^\top \Sigma^{-1} z + \sum_j (o_j / u_j)^2$ sur l'année la plus extrême, où $z$ regroupe croissance, chômage, taux et marchés, $\Sigma$ leur covariance historique, $o_j$ les chocs sans historique et $u_j$ leur repère. Indice = $100 \cdot \exp(-d^2 / (2 \cdot 7))$.
+- **Exemple calculé à la main :** variables indépendantes d'écart type 1, écarts de 2 et 1, et 3 points de défaut : $d^2 = 4 + 1 + 9 = 14$ ; indice = $100 \cdot e^{-1} =$ **36,8**.
+- **Limite :** l'indice classe ; ce n'est pas une probabilité.
+- **Implémentation :** `risk-lab/app/domain/scenario_plausibility.py`
+- **Tests :** `test_scenario_plausibility.py`
+- **Affichage :** Stress testing › Quels scénarios comptent.
+
+### F-ST-13 — Monte Carlo
+
+- **Exigences :** ST-SCN-02, ADR-037 D6.
+- **Méthode :** 2 000 années $\sim \mathcal{N}(0, \Sigma)$ (Cholesky), graine 20261106, prolongées sur 3 ans ; on projette la banque, et on retient le tirage au quantile 95 % de la solvabilité au plus bas.
+- **Implémentation :** `risk-lab/app/ml/scenario_generation.py` (`monte_carlo`)
+- **Tests :** `test_scenario_generation.py` (le scénario retenu redonne la solvabilité annoncée ; même graine, même scénario)
+- **Affichage :** Stress testing › Générer un scénario.
+
+### F-ST-14 — Le stress test inversé
+
+- **Exigences :** ST-SCN-02, ADR-037 D6.
+- **Méthode :** $g$ = gradient de la solvabilité par différences finies ; sens $s = \Sigma g$ normé en distance de Mahalanobis ; dichotomie sur l'ampleur $k$ telle que la solvabilité au plus bas vaille le seuil.
+- **Pourquoi $\Sigma g$ :** à perte donnée, c'est le choc de plus petite distance de Mahalanobis (minimiser $z^\top \Sigma^{-1} z$ sous $g^\top z$ fixé donne $z \propto \Sigma g$).
+- **Implémentation :** `scenario_generation.py` (`reverse_stress_test`)
+- **Tests :** `test_scenario_generation.py` (la solvabilité atteint le seuil à 0,1 point près)
+- **Affichage :** Stress testing › Générer un scénario.
 
 ## Actuariat (F-ACT)
 

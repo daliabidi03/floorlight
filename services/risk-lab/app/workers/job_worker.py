@@ -10,6 +10,8 @@ from types import FrameType
 from app.core.config import get_settings
 from app.core.database import create_database_engine
 from app.core.redis_client import create_redis
+from app.services.scenario_repository import ScenarioRepository
+from app.services.scenario_service import SCENARIO_GENERATION_KIND, ScenarioService
 from app.services.stress_test_repository import StressTestRepository
 from app.services.stress_test_service import STRESS_TEST_KIND, StressTestService
 from app.workers.heartbeat_file import beat
@@ -35,11 +37,14 @@ def main() -> None:
     engine = create_database_engine(settings.database_url)
     redis = create_redis(settings)
     jobs = JobRepository(engine)
-    tests = StressTestService(jobs, StressTestRepository(engine), lambda: datetime.now(UTC))
+    scenarios = ScenarioService(jobs, ScenarioRepository(engine), lambda: datetime.now(UTC))
+    tests = StressTestService(
+        jobs, StressTestRepository(engine), scenarios, lambda: datetime.now(UTC)
+    )
     worker = JobWorker(
         jobs,
         RedisJobEvents(redis, settings.service_name),
-        {STRESS_TEST_KIND: tests.run},
+        {STRESS_TEST_KIND: tests.run, SCENARIO_GENERATION_KIND: scenarios.run_generation},
         lambda: datetime.now(UTC),
         beat=lambda: beat(settings.heartbeat_file),
     )

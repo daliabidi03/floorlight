@@ -13,6 +13,8 @@ import numpy as np
 import numpy.typing as npt
 import pandas as pd
 
+from app.domain.historical_scenarios import MacroYear
+from app.domain.scenario_plausibility import MacroHistory
 from app.domain.stress_chain import CreditSensitivity
 
 DATA_FOLDER = Path(__file__).resolve().parents[1] / "data"
@@ -64,6 +66,31 @@ def fit_sensitivity(panel: pd.DataFrame, macro: pd.DataFrame) -> CreditSensitivi
         unemployment=max(fitted.get("unemployment_change", 0.0), 0.0),
         policy_rate=max(fitted.get("rate_change", 0.0), 0.0),
     )
+
+
+def macro_years() -> dict[int, MacroYear]:
+    """Les années macroéconomiques, pour rejouer une crise réelle."""
+    return {
+        int(year): MacroYear(
+            row["gdp_growth"], row["unemployment"], row["short_rate"], row["equity_return"]
+        )
+        for year, row in read_macro().iterrows()
+    }
+
+
+@lru_cache(maxsize=1)
+def macro_history() -> MacroHistory:
+    """La covariance des mouvements annuels, dans l'ordre de `CORRELATED` (F-ST-12)."""
+    macro = read_macro()
+    moves = pd.DataFrame(
+        {
+            "gdp": macro["gdp_growth"] - macro["gdp_growth"].mean(),
+            "unemployment": macro["unemployment"].diff(),
+            "rate": macro["short_rate"].diff(),
+            "equity": macro["equity_return"] - macro["equity_return"].mean(),
+        }
+    ).dropna()
+    return MacroHistory(covariance=np.cov(moves.to_numpy(), rowvar=False))
 
 
 @lru_cache(maxsize=1)

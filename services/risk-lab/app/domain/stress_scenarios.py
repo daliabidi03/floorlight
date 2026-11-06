@@ -33,6 +33,17 @@ SHOCK_LABELS = {
 }
 
 
+SHOCK_UNITS = {
+    ShockVariable.GDP_GROWTH: "points",
+    ShockVariable.UNEMPLOYMENT: "points",
+    ShockVariable.POLICY_RATE: "points",
+    ShockVariable.EQUITY_MARKET: "%",
+    ShockVariable.DEFAULT_RATE: "points",
+    ShockVariable.COLLATERAL_VALUE: "%",
+    ShockVariable.REVENUE: "%",
+}
+
+
 @dataclass(frozen=True)
 class Scenario:
     code: str
@@ -58,6 +69,29 @@ class Scenario:
             },
             horizon=self.horizon,
         )
+
+
+# Ce qu'un écart peut valoir : au-delà, un curseur ne décrit plus un scénario lisible
+SHOCK_BOUNDS = {
+    ShockVariable.GDP_GROWTH: (-15.0, 5.0),
+    ShockVariable.UNEMPLOYMENT: (-5.0, 20.0),
+    ShockVariable.POLICY_RATE: (-5.0, 15.0),
+    ShockVariable.EQUITY_MARKET: (-80.0, 30.0),
+    ShockVariable.DEFAULT_RATE: (-2.0, 20.0),
+    ShockVariable.COLLATERAL_VALUE: (-60.0, 20.0),
+    ShockVariable.REVENUE: (-60.0, 20.0),
+}
+
+
+def out_of_bounds(shocks: dict[ShockVariable, tuple[float, ...]]) -> list[ShockVariable]:
+    """Les variables dont un écart sort de ses bornes (ST-SCN-01)."""
+    return [
+        variable
+        for variable, path in shocks.items()
+        if any(
+            not SHOCK_BOUNDS[variable][0] <= value <= SHOCK_BOUNDS[variable][1] for value in path
+        )
+    ]
 
 
 NO_SHOCK = Scenario("NO_SHOCK", "Sans choc", "La trajectoire de base.", {})

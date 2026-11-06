@@ -1,18 +1,24 @@
+import { useState } from "react";
 import { useSearchParams } from "react-router";
 
-import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
+import { PillTabs } from "@/shared/ui/PillTabs";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useBanks } from "../hooks/useBanks";
 import { useStressRun, useStressRuns, useStressScenarios } from "../hooks/useStressTests";
-import { BankPanelTable } from "./BankPanelTable";
+import { BankPanels } from "./BankPanels";
+import { ScenarioEditor } from "./ScenarioEditor";
+import { ScenarioGeneration } from "./ScenarioGeneration";
+import { ScenarioList } from "./ScenarioList";
+import { ScenarioRanking } from "./ScenarioRanking";
 import { StressRunResult } from "./StressRunResult";
 import { StressTestForm } from "./StressTestForm";
 
-const CONVENTIONAL = "CONVENTIONAL";
-const ISLAMIC = "ISLAMIC";
+type StressTab = "test" | "scenarios" | "banks";
+
+const OWN_KINDS = ["CUSTOM", "MONTE_CARLO", "REVERSE"];
 
 /**
  * Stress testing bancaire (ST-00) : le panel de banques. Deux profils viennent de la BCT ; les six
@@ -25,6 +31,7 @@ export function StressTestingPage() {
   const [params] = useSearchParams();
   const chosen = params.get("run") ?? runs?.[0]?.id ?? null;
   const { run } = useStressRun(chosen);
+  const [tab, setTab] = useState<StressTab>("test");
   return (
     <div className="flex flex-col gap-6">
       <PageHeader
@@ -32,32 +39,42 @@ export function StressTestingPage() {
         description="Les banques du panel, à fin 2024, d'après la Banque centrale de Tunisie."
       />
       {banks !== null && scenarios !== null && (
-        <StressTestForm banks={banks} scenarios={scenarios} />
-      )}
-      {run !== null && <StressRunResult key={run.id} run={run} />}
-      {banks !== null && (
-        <>
-          <Card
-            title="Banques conventionnelles"
-            description="Elles prêtent à intérêt : un choc de taux les touche directement."
-          >
-            <BankPanelTable
-              caption="Banques conventionnelles du panel"
-              banks={banks.filter((bank) => bank.bankType === CONVENTIONAL)}
-              badLoansHeading="Créances classées"
-            />
-          </Card>
-          <Card
-            title="Banques islamiques"
-            description="Elles financent par Mourabaha et Ijara, et partagent les pertes avec les titulaires de dépôts participatifs."
-          >
-            <BankPanelTable
-              caption="Banques islamiques du panel"
-              banks={banks.filter((bank) => bank.bankType === ISLAMIC)}
-              badLoansHeading="Non performants"
-            />
-          </Card>
-        </>
+        <PillTabs<StressTab>
+          label="Parties du stress testing"
+          value={tab}
+          onChange={setTab}
+          items={[
+            {
+              value: "test",
+              label: "Lancer un test",
+              content: (
+                <div className="flex flex-col gap-6">
+                  <StressTestForm banks={banks} scenarios={scenarios} />
+                  {run !== null && <StressRunResult key={run.id} run={run} />}
+                </div>
+              ),
+            },
+            {
+              value: "scenarios",
+              label: "Scénarios",
+              content: (
+                <div className="flex flex-col gap-6">
+                  <ScenarioRanking banks={banks} />
+                  <ScenarioGeneration banks={banks} />
+                  <ScenarioEditor scenarios={scenarios} />
+                  <ScenarioList
+                    scenarios={scenarios.filter((item) => OWN_KINDS.includes(item.kind))}
+                  />
+                </div>
+              ),
+            },
+            {
+              value: "banks",
+              label: "Banques",
+              content: <BankPanels banks={banks} />,
+            },
+          ]}
+        />
       )}
       {problem !== null && (
         <ErrorState

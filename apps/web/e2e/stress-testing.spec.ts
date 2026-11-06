@@ -4,6 +4,7 @@ import { analyzeAccessibility } from "./accessibility";
 import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
 
 const ANALYST_EMAIL = "analyste@floorlight.test";
+const GENERATION_TIMEOUT_MS = 30_000;
 
 /**
  * Stress testing sur la plateforme réelle (ST-00) : un analyste lit le panel de banques, et chaque
@@ -16,6 +17,7 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, ANALYST_EMAIL);
     await page.goto("/stress-testing");
+    await page.getByRole("tab", { name: "Banques" }).click();
 
     const islamic = page.getByRole("table", { name: "Banques islamiques du panel" });
     await expect(islamic).toContainText("Banques islamiques tunisiennes (3)");
@@ -39,7 +41,8 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     await signIn(page, ANALYST_EMAIL);
     await page.goto("/stress-testing");
 
-    await page.getByLabel("Scénario").selectOption("SIMULTANEOUS");
+    await page.getByRole("button", { name: "Hausse des taux", exact: true }).click();
+    await page.getByRole("button", { name: "Chocs simultanés", exact: true }).click();
     await page.getByRole("button", { name: "Lancer le stress test" }).click();
 
     const result = page.getByRole("table", {
@@ -54,6 +57,36 @@ test.describe("stress testing sur la plateforme démarrée", () => {
         name: "Avant et après le scénario : Banques conventionnelles tunisiennes (19)",
       }),
     ).toContainText("Créances classées");
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("composer, générer et classer des scénarios", async ({ page }) => {
+    test.setTimeout(test.info().timeout + GENERATION_TIMEOUT_MS);
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, ANALYST_EMAIL);
+    await page.goto("/stress-testing");
+    await page.getByRole("tab", { name: "Scénarios" }).click();
+
+    const ranking = page.getByRole("table", { name: "Scénarios classés pour cette banque" });
+    await expect(ranking).toContainText("Crise de 2008");
+    await expect(ranking).toContainText("La solvabilité perd");
+
+    const name = `Essai ${String(Date.now())}`;
+    await page.getByLabel("Nom du scénario").fill(name);
+    await page.getByLabel("Repartir d'un modèle").selectOption("RECESSION");
+    await page.getByRole("button", { name: "Enregistrer le scénario" }).click();
+    await expect(page.getByRole("region", { name: "Mes scénarios" })).toContainText(name);
+
+    await page.getByRole("button", { name: "Lancer le test inversé" }).click();
+    await expect(page.getByText("Scénario généré")).toBeVisible({ timeout: GENERATION_TIMEOUT_MS });
+    await expect(page.getByRole("region", { name: "Mes scénarios" })).toContainText("Inversé");
+    await page
+      .getByRole("button", { name: /^Retirer Inversé/ })
+      .first()
+      .click();
+
+    await page.getByRole("button", { name: `Retirer ${name}` }).click();
+    await expect(page.getByRole("region", { name: "Mes scénarios" })).not.toContainText(name);
     expect(consoleProblems).toEqual([]);
   });
 

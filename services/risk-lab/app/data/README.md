@@ -17,7 +17,7 @@ Rien n'est corrigé ni complété ici. Ce qui en est déduit (les banques conven
 | | |
 |---|---|
 | Fichiers | `fdic-panel.csv.gz` : 7 205 lignes banque-année, 400 banques, 2001 à 2025. `macro-usa.csv` : 26 années |
-| Sources | FDIC BankFind Suite, données de fin d'année (domaine public) ; Banque mondiale, WDI : croissance du PIB et chômage (CC BY 4.0) ; Réserve fédérale, H.15 : taux à 3 mois, moyenne annuelle (domaine public) |
+| Sources | FDIC BankFind Suite, données de fin d'année (domaine public) ; Banque mondiale, WDI : croissance du PIB, chômage (CC BY 4.0) et variation annuelle de l'indice S&P Global (source S&P, reprise par la Banque mondiale) ; Réserve fédérale, H.15 : taux à 3 mois, moyenne annuelle (domaine public) |
 | Récupération | FDIC et H.15 le 31/10/2026 ; Banque mondiale le 06/11/2026 |
 | Échantillon | 100 banques par quartile de taille, graine 20261106, parmi celles présentes au moins 5 ans : les banques disparues pendant la crise restent dans le tirage |
 | Reproduire | `uv run --project ../../libs/datasets python -m app.commands.build_stress_panel ../../data` |

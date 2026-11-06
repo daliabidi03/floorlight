@@ -61,3 +61,13 @@ Tout le calcul tient dans `domain/stress_chain.py`, sans base ni réseau. **Bila
 - **Solvabilité :** rouge sous 10 %, le minimum de la BCT (rapport 2024, p. 8). Orange sous 12 %, deux points au-dessus, repère de l'équipe. Les autres seuils sont des repères de lecture, modifiables par l'administrateur (tranche 8g).
 - **Besoin en capital :** ce qu'il faut pour revenir à 10 % au pire moment.
 - **Score de résilience :** 100 si la solvabilité ne bouge pas, 0 au minimum ou en dessous, proportionnel entre les deux.
+
+## D6 — Scénarios modifiables, rejoués, générés, classés (tranche 8c)
+
+- **Un modèle ne se modifie pas : on en repart.** L'éditeur charge un modèle dans ses curseurs, et l'analyste enregistre le sien. Les modèles et les crises vivent dans le code, ses scénarios en base. Bornes vérifiées par le serveur.
+- **Combiner :** jusqu'à 4 scénarios ; leurs chocs s'additionnent année par année.
+- **Crises rejouées, avec les vrais chiffres américains :** 2008, COVID-19, hausse des taux de 2022 (Banque mondiale, Réserve fédérale). La croissance se mesure à la moyenne des trois années d'avant ; chômage et taux, à l'année d'avant ; les marchés cumulent les variations publiées. Ni le défaut ni les garanties ne sont repris : ils découlent de la chaîne.
+- **Monte Carlo :** 2 000 années tirées avec la covariance historique, par Cholesky, graine fixée. Copule écartée : avec 25 années de données, la queue de distribution ne s'estime pas. Le scénario retenu est le tirage au quantile 95 % de la solvabilité au plus bas.
+- **Test inversé :** le gradient de la solvabilité, multiplié par la covariance, donne le sens de choc le plus plausible (une perte donnée au plus court chemin en distance de Mahalanobis). Une dichotomie trouve l'ampleur qui atteint le seuil. Une banque déjà sous le seuil, ou qui résiste à 8 écarts types, reçoit une explication.
+- **Plausibilité :** distance de Mahalanobis sur l'année la plus extrême, transformée en indice de 0 à 100. **Ce n'est pas une probabilité**, et l'écran le dit. Défaut, garanties et revenus n'ont pas d'historique public : ils comptent par un repère annuel posé par l'équipe.
+- **Classement (ST-SCN-11) :** sévérité pondérée par la plausibilité. Un scénario très grave mais invraisemblable passe après un scénario moins grave et courant.
