@@ -1122,7 +1122,7 @@ Migrations Alembic 0009 (liens en HTTPS) et 0010.
 
 ### 5.1 Stress testing bancaire
 
-**Construit en Phase 8 (ADR-037), écarts avec le plan :** les banques, leurs indicateurs et les chiffres publiés vivent dans `risk-lab/app/data/` et le code, sans table : aucun utilisateur ne les édite. Tables créées : `jobs`, `stress_test_runs` (résultat figé, `content`), `stress_scenarios` (composés et générés ; modèles et crises restent dans le code).
+**Construit en Phase 8 (ADR-037), écarts avec le plan :** les banques, leurs indicateurs et les chiffres publiés vivent dans `risk-lab/app/data/` et le code, sans table : aucun utilisateur ne les édite. Tables créées : `jobs`, `stress_test_runs` (résultat figé, `content`), `stress_scenarios` (composés et générés ; modèles et crises restent dans le code). Tranche 8g (ADR-037 D10) : `stress_scenarios` accepte le type `SHARED` ; `stress_scenario_states` (archivé ou non, par code, jamais de suppression), `stress_thresholds` (seuils réglés, une ligne absente garde la valeur par défaut) et `audit_outbox` (table de `floorlight-audit`).
 
 | Entité | Rôle | Exigences |
 |---|---|---|

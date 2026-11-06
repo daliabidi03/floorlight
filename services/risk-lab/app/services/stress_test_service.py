@@ -7,7 +7,7 @@ from uuid import UUID, uuid4
 
 from app.domain.bank_panel import Bank, IndicatorCode, indicator_label
 from app.domain.stress_chain import CreditSensitivity, Projection, project
-from app.domain.stress_outcome import DEFAULT_THRESHOLDS, outcome_of, zone_of
+from app.domain.stress_outcome import DEFAULT_THRESHOLDS, Threshold, outcome_of, zone_of
 from app.domain.stress_run import BankResult, IndicatorLine, ShockLine, StressRun
 from app.domain.stress_scenarios import SHOCK_LABELS, Scenario
 from app.ml.reference_satellite import reference_sensitivity
@@ -25,8 +25,9 @@ class StressRunNotFoundError(NotFoundError):
         super().__init__("STRESS_RUN_NOT_FOUND", "Ce stress test n'existe pas.")
 
 
-def _indicator_line(projection: Projection, code: IndicatorCode) -> IndicatorLine:
-    threshold = DEFAULT_THRESHOLDS[code]
+def _indicator_line(
+    projection: Projection, code: IndicatorCode, threshold: Threshold
+) -> IndicatorLine:
     values = [result.indicators[code] for result in projection.years]
     return IndicatorLine(
         code=code.value,
@@ -37,15 +38,18 @@ def _indicator_line(projection: Projection, code: IndicatorCode) -> IndicatorLin
     )
 
 
-def bank_result(projection: Projection) -> BankResult:
-    outcome = outcome_of(projection)
+def bank_result(
+    projection: Projection, thresholds: dict[IndicatorCode, Threshold] | None = None
+) -> BankResult:
+    chosen = thresholds or DEFAULT_THRESHOLDS
+    outcome = outcome_of(projection, chosen)
     bank = projection.bank
     return BankResult(
         bank_code=bank.code,
         bank_name=bank.name,
         bank_type=bank.bank_type.value,
         origin=bank.origin.value,
-        indicators=[_indicator_line(projection, code) for code in IndicatorCode],
+        indicators=[_indicator_line(projection, code, chosen[code]) for code in IndicatorCode],
         credit_losses=outcome.credit_losses,
         market_losses=outcome.market_losses,
         revenue_losses=outcome.revenue_losses,
@@ -59,7 +63,11 @@ def bank_result(projection: Projection) -> BankResult:
 
 
 def build_run(
-    banks: list[Bank], scenario: Scenario, sensitivity: CreditSensitivity, at: datetime
+    banks: list[Bank],
+    scenario: Scenario,
+    sensitivity: CreditSensitivity,
+    at: datetime,
+    thresholds: dict[IndicatorCode, Threshold] | None = None,
 ) -> StressRun:
     return StressRun(
         id=uuid4(),
@@ -71,7 +79,7 @@ def build_run(
             ShockLine(variable.value, SHOCK_LABELS[variable], list(path))
             for variable, path in scenario.shocks.items()
         ],
-        banks=[bank_result(project(bank, scenario, sensitivity)) for bank in banks],
+        banks=[bank_result(project(bank, scenario, sensitivity), thresholds) for bank in banks],
         computed_at=at.isoformat(),
         gdp_sensitivity=sensitivity.gdp_growth,
         unemployment_sensitivity=sensitivity.unemployment,
@@ -90,6 +98,7 @@ class StressTestService:
         self.jobs = jobs
         self.repository = repository
         self.scenarios = scenarios
+        self.thresholds = scenarios.thresholds
         self.clock = clock
 
     def enqueue(
@@ -110,7 +119,9 @@ class StressTestService:
         except NotFoundError as error:
             raise JobFailedError(error.detail) from error
         progress.report(30, "Projection des banques, année par année")
-        run = build_run(banks, scenario, reference_sensitivity(), self.clock())
+        run = build_run(
+            banks, scenario, reference_sensitivity(), self.clock(), self.thresholds.current()
+        )
         progress.report(90, "Enregistrement")
         self.repository.insert(run, job.owner_id, self.clock())
         return run.id

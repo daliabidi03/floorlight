@@ -4,7 +4,7 @@ from dataclasses import dataclass
 
 from app.domain.bank_panel import IndicatorCode
 from app.domain.stress_chain import Projection
-from app.domain.stress_outcome import outcome_of
+from app.domain.stress_outcome import Threshold, outcome_of
 
 PERCENT = 100.0
 NARROW_NO_BREAK_SPACE = "\u202f"
@@ -28,9 +28,13 @@ def _points(value: float) -> str:
     return f"{value:.1f}".replace(".", ",")
 
 
-def consequence_of(projection: Projection, severity: float) -> str:
+def consequence_of(
+    projection: Projection,
+    severity: float,
+    thresholds: dict[IndicatorCode, Threshold] | None = None,
+) -> str:
     """Le résumé d'un scénario pour cette banque, en une phrase."""
-    outcome = outcome_of(projection)
+    outcome = outcome_of(projection, thresholds)
     lost = f"La solvabilité perd {_points(severity)} points"
     if outcome.years_before_breach is not None and outcome.capital_need < MIN_STATED_NEED:
         return f"{lost} et touche le minimum en année {outcome.years_before_breach}."
@@ -43,7 +47,11 @@ def consequence_of(projection: Projection, severity: float) -> str:
     return f"{lost} et reste au-dessus du minimum."
 
 
-def rank(projection: Projection, plausibility: float) -> RankedScenario:
+def rank(
+    projection: Projection,
+    plausibility: float,
+    thresholds: dict[IndicatorCode, Threshold] | None = None,
+) -> RankedScenario:
     start = projection.start[IndicatorCode.SOLVENCY_RATIO]
     lowest = min(result.indicators[IndicatorCode.SOLVENCY_RATIO] for result in projection.years)
     severity = (start - lowest) * PERCENT
@@ -53,5 +61,5 @@ def rank(projection: Projection, plausibility: float) -> RankedScenario:
         severity=severity,
         plausibility=plausibility,
         weight=severity * plausibility / PERCENT,
-        consequence=consequence_of(projection, severity),
+        consequence=consequence_of(projection, severity, thresholds),
     )

@@ -57,7 +57,13 @@ public enum PlatformModule {
                     PROTECTION_REMOVED,
                     PROTECTION_TRIGGERED -> TRADING;
             case PORTFOLIO_OPENED, PORTFOLIO_RESET -> PORTFOLIOS;
-            case RISK_LIMITS_CHANGED, ORDER_BLOCKED_BY_RISK -> RISK;
+            case RISK_LIMITS_CHANGED,
+                    ORDER_BLOCKED_BY_RISK,
+                    STRESS_SCENARIO_CREATED,
+                    STRESS_SCENARIO_UPDATED,
+                    STRESS_SCENARIO_ARCHIVED,
+                    STRESS_SCENARIO_RESTORED,
+                    STRESS_THRESHOLD_CHANGED -> RISK;
             case SIMULATION_SETTINGS_CHANGED,
                     SIMULATION_PARAMETERS_CHANGED,
                     EXECUTION_PARAMETERS_CHANGED,

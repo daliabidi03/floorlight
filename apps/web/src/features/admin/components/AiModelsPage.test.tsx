@@ -35,6 +35,7 @@ function stubModels(handlers: Record<string, FakeHandler> = {}) {
       jsonResponse(200, [fakeAgentRunSummary(fakeAgentRun())]),
     "GET /api/v1/ai/sentiment/status": () =>
       jsonResponse(200, { latestRun: null, analysedArticles: 0, credit: "FinBERT" }),
+    "GET /api/v1/risk-lab/model-comparisons/latest": () => jsonResponse(200, { comparison: null }),
     ...handlers,
   });
 }
@@ -42,6 +43,17 @@ function stubModels(handlers: Record<string, FakeHandler> = {}) {
 describe("Modèles d'IA (ADM-07)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it("montre aussi les modèles du stress testing, et dit qu'ils ne s'activent pas", async () => {
+    stubModels();
+    await renderAppAt("/admin/ai-models");
+
+    const section = await screen.findByRole("region", { name: "Modèles du stress testing" });
+    expect(section).toHaveTextContent("la chaîne de calcul garde la régression");
+    expect(
+      await within(section).findByRole("button", { name: /Comparer les modèles/ }),
+    ).toBeEnabled();
   });
 
   it("montre les mesures du sentiment par langue, face à leur référence", async () => {

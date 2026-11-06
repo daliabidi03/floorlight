@@ -1885,6 +1885,7 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 ### F-ST-09 — Les zones de vulnérabilité
 
 - **Exigences :** ST-MDL-04, ADR-037 D5.
+- **Réglable :** l'administrateur règle les seuils orange et rouge (ADR-037 D10) ; les valeurs de cette fiche sont celles par défaut. Le sens de chaque indicateur reste fixe.
 - **Règle :** deux seuils par indicateur. Solvabilité : orange sous 12 %, rouge sous 10 %. Une valeur sur le seuil reste dans la zone la plus sûre.
 - **Implémentation :** `risk-lab/app/domain/stress_outcome.py` (`zone_of`)
 - **Tests :** `test_stress_outcome.py`

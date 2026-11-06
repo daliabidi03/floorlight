@@ -13,10 +13,12 @@ from app.ml.model_store import ModelStore
 from app.services.job_service import JobService
 from app.services.scenario_repository import ScenarioRepository
 from app.services.scenario_service import ScenarioService
+from app.services.stress_admin_service import StressAdminService
 from app.services.stress_explanation_service import StressExplanationService
 from app.services.stress_model_service import StressModelService
 from app.services.stress_test_repository import StressTestRepository
 from app.services.stress_test_service import StressTestService
+from app.services.threshold_repository import ThresholdRepository
 from floorlight_jobs import JobRepository
 
 
@@ -67,7 +69,9 @@ StressModels = Annotated[StressModelService, Depends(get_stress_models)]
 
 
 def get_scenarios(engine: EngineDependency, clock: ClockDependency) -> ScenarioService:
-    return ScenarioService(JobRepository(engine), ScenarioRepository(engine), clock)
+    return ScenarioService(
+        JobRepository(engine), ScenarioRepository(engine), ThresholdRepository(engine), clock
+    )
 
 
 Scenarios = Annotated[ScenarioService, Depends(get_scenarios)]
@@ -88,3 +92,10 @@ def get_stress_explanations(tests: StressTests) -> StressExplanationService:
 
 
 StressExplanations = Annotated[StressExplanationService, Depends(get_stress_explanations)]
+
+
+def get_stress_admin(engine: EngineDependency) -> StressAdminService:
+    return StressAdminService(engine, ScenarioRepository(engine), ThresholdRepository(engine))
+
+
+StressAdmin = Annotated[StressAdminService, Depends(get_stress_admin)]

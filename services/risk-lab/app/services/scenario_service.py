@@ -29,6 +29,7 @@ from app.ml.scenario_generation import (
 from app.services.bank_catalogue import load_catalogue
 from app.services.errors import NotFoundError, ServiceError
 from app.services.scenario_repository import SavedScenario, ScenarioRepository
+from app.services.threshold_repository import ThresholdRepository
 from floorlight_auth import AuthenticatedUser
 from floorlight_jobs import Job, JobFailedError, JobRepository, ProgressReporter
 
@@ -37,6 +38,7 @@ HISTORICAL = "HISTORICAL"
 CUSTOM = "CUSTOM"
 MONTE_CARLO = "MONTE_CARLO"
 REVERSE = "REVERSE"
+SHARED = "SHARED"
 SCENARIO_GENERATION_KIND = "scenario_generation"
 DEFAULT_SEED = 20261106
 MAX_COMBINED = 4
@@ -66,6 +68,15 @@ class ScenarioTooLongError(ServiceError):
         )
 
 
+def check_shocks(horizon: int, shocks: dict[ShockVariable, tuple[float, ...]]) -> None:
+    """Une trajectoire par choc, de la durée du scénario, dans les bornes de chaque variable."""
+    if any(len(path) != horizon for path in shocks.values()):
+        raise ScenarioTooLongError
+    beyond = out_of_bounds(shocks)
+    if beyond:
+        raise ScenarioOutOfBoundsError(beyond)
+
+
 @dataclass(frozen=True)
 class ListedScenario:
     kind: str
@@ -92,24 +103,31 @@ class ScenarioService:
         self,
         jobs: JobRepository,
         repository: ScenarioRepository,
+        thresholds: ThresholdRepository,
         clock: Callable[[], datetime],
         seed: int = DEFAULT_SEED,
     ) -> None:
         self.jobs = jobs
         self.repository = repository
+        self.thresholds = thresholds
         self.clock = clock
         self.seed = seed
+
+    def _active_built_ins(self) -> list[ListedScenario]:
+        archived = self.repository.archived_codes()
+        return [item for item in built_in_scenarios() if item.scenario.code not in archived]
 
     def listed(self, author: AuthenticatedUser) -> list[ListedScenario]:
         saved = self.repository.list_of(author.user_id)
         return [
-            *built_in_scenarios(),
+            *self._active_built_ins(),
             *(ListedScenario(item.kind, item.scenario) for item in saved),
         ]
 
     def resolve(self, owner_id: UUID, code: str) -> Scenario:
         built_in = next(
-            (item.scenario for item in built_in_scenarios() if item.scenario.code == code), None
+            (item.scenario for item in self._active_built_ins() if item.scenario.code == code),
+            None,
         )
         if built_in is not None:
             return built_in
@@ -137,11 +155,7 @@ class ScenarioService:
         horizon: int,
         shocks: dict[ShockVariable, tuple[float, ...]],
     ) -> SavedScenario:
-        if any(len(path) != horizon for path in shocks.values()):
-            raise ScenarioTooLongError
-        beyond = out_of_bounds(shocks)
-        if beyond:
-            raise ScenarioOutOfBoundsError(beyond)
+        check_shocks(horizon, shocks)
         scenario_id = uuid4()
         scenario = Scenario(str(scenario_id), name, description, shocks, horizon)
         self.repository.insert(scenario_id, author.user_id, CUSTOM, scenario, self.clock())
@@ -156,10 +170,12 @@ class ScenarioService:
         bank = bank_of(bank_code)
         sensitivity = reference_sensitivity()
         history = macro_history()
+        thresholds = self.thresholds.current()
         ranked = [
             rank(
                 project(bank, item.scenario, sensitivity),
                 plausibility_index(item.scenario, history),
+                thresholds,
             )
             for item in self.listed(author)
         ]
@@ -169,11 +185,12 @@ class ScenarioService:
         """ST-RES-05 : chaque scénario, chaque indicateur, pour une banque."""
         bank = bank_of(bank_code)
         sensitivity = reference_sensitivity()
+        thresholds = self.thresholds.current()
         return [
             HeatRow(
                 item.scenario.code,
                 item.scenario.name,
-                heat_cells(project(bank, item.scenario, sensitivity)),
+                heat_cells(project(bank, item.scenario, sensitivity), thresholds),
             )
             for item in self.listed(author)
         ]

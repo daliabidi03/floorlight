@@ -364,7 +364,8 @@ services:
       context: .
       dockerfile: services/python-service.Dockerfile
       args: { SERVICE: risk-lab }
-    # Worker des calculs longs de risk-lab : stress tests (Phase 8, ADR-037)
+    # Worker des calculs longs de risk-lab : stress tests (Phase 8, ADR-037) ; il livre aussi le
+    # journal d'audit de risk-lab à core-api (ADR-007 D12)
     command: ["python", "-m", "app.workers.job_worker"]
     depends_on:
       risk-lab:
@@ -378,6 +379,8 @@ services:
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD}
       MLFLOW_TRACKING_URI: http://mlflow:5000
+      CORE_API_INTERNAL_URL: http://core-api:8081
+      INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
       OMP_NUM_THREADS: "1"
       OPENBLAS_NUM_THREADS: "1"
       HEARTBEAT_FILE: /tmp/risk-jobs.heartbeat

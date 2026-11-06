@@ -113,7 +113,12 @@ class InternalAuditIntegrationTest {
                 "MARKET_SCENARIO_CREATED",
                 "MARKET_SCENARIO_UPDATED",
                 "MARKET_SCENARIO_ARCHIVED",
-                "MARKET_SCENARIO_RESTORED"
+                "MARKET_SCENARIO_RESTORED",
+                "STRESS_SCENARIO_CREATED",
+                "STRESS_SCENARIO_UPDATED",
+                "STRESS_SCENARIO_ARCHIVED",
+                "STRESS_SCENARIO_RESTORED",
+                "STRESS_THRESHOLD_CHANGED"
             })
     void theAdministrationOfMarketDataAndModelsIsChained(String action) {
         String count = "SELECT count(*) FROM core.audit_logs WHERE action = ?";

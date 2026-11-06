@@ -121,3 +121,30 @@ Le gain de RMSE ne justifierait pas de perdre la monotonie, propriété exigée 
 
 **Écart constaté :** sur « Chocs simultanés », le modèle de banque ne pèse que 0,1 point entre conventionnelles et islamiques. L'écart de 3,6 points vient surtout du bilan (financements, titres). Le partage des pertes avec les déposants et le risque commercial déplacé se compensent presque. Ce résultat dépend des hypothèses alpha et risque commercial déplacé de D4.
 
+## D10 — L'administrateur publie, archive et règle ; il ne réécrit pas l'histoire (tranche 8g)
+
+**Scénarios (ADM-05).** Trois sortes de scénarios cohabitent, et chacune a ses droits :
+
+| Scénario | Publier | Modifier | Archiver | Pourquoi |
+|---|---|---|---|---|
+| Modèle prédéfini (ST-SCN-03 à 10) | non, il vit dans le code | **non : on en repart** | oui | le plan et les tests s'appuient sur lui ; le réécrire changerait tous les résultats futurs sans trace dans le code |
+| Crise rejouée (2008, COVID-19, 2022) | non | **non : on en repart** | oui | ce sont des faits : des chiffres officiels, pas un réglage (règle 19) |
+| Scénario partagé | oui | oui | oui | publié par l'administrateur, visible de tous les analystes |
+| Scénario d'un analyste | non | non | non | son travail personnel, que l'administration ne voit pas |
+
+**Écarté :** copier les modèles en base pour les rendre modifiables. Une seconde source de vérité, et un modèle qui ne dirait plus ce que son nom annonce.
+
+**Rien n'est supprimé.** Archiver écrit un état (`stress_scenario_states`) : réactiver le change. Un scénario archivé quitte les prochains tests, et les résultats déjà calculés le gardent, car ils portent leurs chocs (D9).
+
+**Seuils (ST-MDL-04).** `stress_thresholds` ne garde que ce que l'administrateur a réglé : une ligne absente laisse le seuil par défaut du code. Le sens (`is_low_bad`) reste dans le code : ce n'est pas un réglage, c'est ce que l'indicateur veut dire. Le serveur refuse un orange atteint après le rouge, comme l'écran.
+
+Le seuil rouge de solvabilité sert aussi de minimum au besoin en capital et au score de résilience (F-ST-10, F-ST-11) : le régler change ces deux résultats, et l'écran le dit.
+
+**Les résultats enregistrés ne bougent pas.** Un test garde les zones calculées avec les seuils de son jour. Une carte de chaleur et un classement, recalculés à chaque lecture, suivent les seuils du moment.
+
+**Alertes :** une banque qui atteint la zone rouge déclenche une alerte en tête du résultat. Pas de notification : un test est lancé par quelqu'un qui regarde son résultat.
+
+**Audit :** cinq actions (`STRESS_SCENARIO_CREATED`, `_UPDATED`, `_ARCHIVED`, `_RESTORED`, `STRESS_THRESHOLD_CHANGED`) écrites dans la même transaction que le changement, livrées par `risk-jobs` à `core-api` (ADR-007 D12), et rangées dans le module Risque du journal.
+
+**ADM-07 :** l'écran des modèles d'IA montre la comparaison du stress testing et permet de la relancer. Rien à activer : la chaîne garde la régression (D7), et l'écran le dit.
+

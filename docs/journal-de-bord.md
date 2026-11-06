@@ -5,6 +5,44 @@
 
 ---
 
+## 06/11/2026 — Tranche 8g et fin de la Phase 8 : administration du stress testing, rituel
+
+### Fait
+
+- **Scénarios (ADM-05, ADR-037 D10) :** `/admin/stress-scenarios` : chercher, publier pour tous les analystes, modifier un scénario partagé, archiver, réactiver. Un modèle ou une crise rejouée ne se réécrit pas : on en repart. Rien n'est supprimé.
+- **Seuils (ST-MDL-04) :** réglables indicateur par indicateur, refusés côté serveur s'ils sont dans le mauvais ordre. Les tests déjà calculés gardent leurs zones.
+- **Alertes (ST-MDL-04) :** une banque en zone rouge déclenche une alerte en tête du résultat.
+- **Audit :** cinq actions dans la transaction du changement, livrées par `risk-jobs`, visibles au journal (parcours réel), rangées dans le module Risque.
+- **Modèles (ADM-07, partie risk-lab) :** la comparaison se lit et se relance depuis `/admin/ai-models`. Rien à activer : la chaîne garde la régression, et l'écran le dit.
+- **Vérifié en lançant :** parcours réel complet (publier, voir côté analyste, archiver, régler, remettre, lire le journal), refus en cas de permission manquante, écran en sombre et en clair, 1 440, 768 et 390 px, console propre.
+
+### Rituel de fin de Phase 8
+
+Relus un par un dans `docs/01` et, pour le sujet d'origine, §3.5 (pages 3 et 4), §3.6.2 (pages 4 et 5) et §5 (page 5) du PDF : OBJ-08, OBJ-09, ST-00, ST-SCN-01 à 11, ST-BNK-01 à 03, ST-MDL-01 à 07, ST-RES-01 à 07, XAI-ST-01 à 06, ADM-05 : **tous cochés**.
+
+| Exigence du plan | Preuve |
+|---|---|
+| « Aucun choc » redonne la trajectoire de base | `test_no_shock_keeps_every_indicator_at_its_starting_point`, `test_without_shock_the_bank_keeps_its_score_and_needs_no_capital` |
+| Un choc plus fort n'améliore jamais la solvabilité | `test_a_stronger_shock_never_improves_solvency` (Hypothesis) |
+| Chaque formule vérifiée à la main | F-ST-01 à 18, chacune avec son exemple et son test |
+| Accès réservé à ANALYST et ADMIN | `stress_test:run` n'est donné qu'à ces deux rôles (V3) ; refus 403 testés |
+| Spécificités des deux modèles documentées | `docs/formules.md`, M1 à M7 (ADR-003) |
+
+**Restent partiels, par construction :** OBJ-10 et XAI-00 attendent l'actuariat (Phase 9) ; ADM-07 attend l'actuariat et la Phase 10.
+
+**Lecture attentive du sujet :** il parle d'IA « pour réaliser des stress tests ». La chaîne garde une régression satellite, et la comparaison montre qu'aucun modèle plus complexe ne bat la référence sur les créances classées. Ce résultat, honnête, est à défendre devant les professeurs : voir ADR-037 D7.
+
+### Prochaine étape
+
+Phase 9 : actuariat.
+
+### Problèmes ouverts
+
+- Les hypothèses de modélisation du stress testing (alpha, risque commercial déplacé, duration, écart de refixation) restent à confirmer avec l'encadrant.
+- Critique de design indépendante des écrans de stress testing : à faire dans une prochaine session.
+
+---
+
 ## 06/11/2026 — Tranche 8e : résultats du stress test
 
 ### Fait

@@ -27,7 +27,7 @@ PYTHON_LIBRARIES = (
 # Qui dépend de qui : relevé dans les `pyproject.toml`, avec les dépendances indirectes
 LIBRARY_USERS = {
     "libs/auth": ("libs/audit", *PYTHON_SERVICES),
-    "libs/audit": ("services/ai-service",),
+    "libs/audit": ("services/ai-service", "services/risk-lab"),
     "libs/execution-model": ("services/market-engine", "services/ai-service"),
     "libs/jobs": PYTHON_SERVICES,
     "libs/observability": PYTHON_SERVICES,

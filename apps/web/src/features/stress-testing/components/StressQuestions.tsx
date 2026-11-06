@@ -2,6 +2,7 @@ import { useState } from "react";
 
 import type { BankSummaryResponse, StressRunResponse } from "@/shared/lib/api/generated/risk-lab";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
@@ -45,9 +46,16 @@ export function StressQuestions({
   return (
     <section aria-labelledby="questions-du-test" className="flex flex-col gap-4">
       <div className="flex flex-col gap-1">
-        <h2 id="questions-du-test" className="text-lg">
-          Questions
-        </h2>
+        <div className="flex items-center gap-2">
+          <h2 id="questions-du-test" className="text-lg">
+            Questions
+          </h2>
+          <InfoBubble
+            code="shap-value"
+            label="Valeur de Shapley"
+            context="Ici, elle est exacte : le calcul rejoue le scénario pour chaque combinaison."
+          />
+        </div>
         {explanations !== null && <p className="text-sm text-text-muted">{explanations.method}</p>}
       </div>
       {problem !== null && (
