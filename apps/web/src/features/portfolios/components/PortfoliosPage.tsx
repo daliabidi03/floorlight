@@ -5,6 +5,7 @@ import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
@@ -41,6 +42,7 @@ export function PortfoliosPage() {
         }
         actions={
           <>
+            <DataBadge kind="simulated" />
             {portfolios !== null && portfolios.length > 0 && (
               <OpenPortfolioModal triggerVariant="secondary" />
             )}

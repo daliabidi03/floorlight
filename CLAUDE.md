@@ -64,6 +64,13 @@ Simulateur de salle de marché pédagogique · Projet Intégré ESPRIT · Option
     3. Après chaque écran : l'ouvrir avec le serveur MCP Playwright en sombre et en clair, à 1 440, 768 et 390 px ; le regarder vraiment ; le critiquer selon la grille de `docs/02` §11 ; corriger ; recommencer jusqu'à ce que rien ne reste à améliorer.
     4. Pour chaque animation : trace de performance avec le serveur MCP `chrome-devtools` (aucune image perdue, aucune tâche longue au-delà de 50 ms, aucun décalage de mise en page) ; console sans erreur ni avertissement.
     5. Écrans majeurs (accueil, tableau de bord, marchés, trader, portefeuille) : relecture par un sous-agent « critique de design » qui ne voit que les captures et la grille, pas le code ; ses remarques justifiées sont corrigées. Trois sous-agents au plus par session (règle 8).
+19. **Valeurs de marché** (règle permanente, 05/11/2026, ADR-034). Aucune valeur de marché n'est inventée, estimée en silence ou approximée. Chaque valeur affichée appartient à l'une de ces catégories, toujours indiquée :
+    - **officielle** : publiée par l'institution elle-même (BCT, Trésor américain, BCE, Bundesbank, SEC, FRED, Banque mondiale…), avec lien et date ;
+    - **cotation différée** : venue d'un fournisseur public nommé (Yahoo Finance), avec l'heure, le retard et le lien officiel de la place de cotation ;
+    - **calculée** à partir d'une donnée officielle (prix d'une obligation à partir d'une courbe officielle) : la donnée de départ, sa source, sa date et la méthode sont dites ;
+    - **simulée** (mode Simulé, scénarios, Bourse de Tunis faute de source autorisée) : étiquetée « Simulé » partout, jamais présentée comme réelle.
+
+    Une valeur qui n'entre dans aucune catégorie est corrigée ou retirée.
 
 ---
 

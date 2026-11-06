@@ -47,14 +47,17 @@ class RealDelayedFeed:
         routes: Mapping[str, QuoteRoute],
         settings: EngineSettings,
         price_scales: Mapping[str, Decimal] | None = None,
+        known_quotes: Mapping[str, Quote] | None = None,
     ) -> None:
         """`simulated` : fil du mode Simulé (instruments sans route, repli) ; `routes` : symbole
         Floorlight → fournisseur et symbole chez lui ; `settings` : réglages du mode Réel différé ;
-        `price_scales` : facteur des prix du fournisseur quand il n'est pas 1 (cents → dollars)."""
+        `price_scales` : facteur des prix du fournisseur quand il n'est pas 1 (cents → dollars) ;
+        `known_quotes` : dernières cotations publiées avant un redémarrage."""
         self.simulated = simulated
         self.routes = dict(routes)
         self.settings = settings
         self.price_scales = dict(price_scales or {})
+        self.known_quotes = dict(known_quotes or {})
         self.health = {route.provider: ProviderHealth() for route in self.routes.values()}
         self.candles = CandleAggregator()
         self._received: dict[str, ProviderQuote] = {}
@@ -136,7 +139,16 @@ class RealDelayedFeed:
     # --- MarketFeed ---------------------------------------------------------------------------
 
     def initial_quotes(self, now: datetime) -> list[Quote]:
-        return self.simulated.initial_quotes(now)
+        """Un redémarrage ne repasse pas un instrument en simulé (règle d'or 19) : son dernier cours
+        réel reste affiché, avec sa vraie heure, jusqu'à la prochaine réponse du fournisseur."""
+        restored = [
+            self._restored(quote, now)
+            for symbol, quote in sorted(self.known_quotes.items())
+            if symbol in self.routes and quote.source is self._source_of(symbol)
+        ]
+        symbols = {quote.symbol for quote in restored}
+        simulated = self.simulated.initial_quotes(now)
+        return [*(quote for quote in simulated if quote.symbol not in symbols), *restored]
 
     def tick(self, now: datetime) -> list[Quote]:
         simulated = self.simulated.tick(now)
@@ -208,6 +220,23 @@ class RealDelayedFeed:
         if symbol not in self.routes or self._is_falling_back(symbol):
             return False
         return symbol in self._published or symbol in self._received
+
+    def _restored(self, quote: Quote, now: datetime) -> Quote:
+        """La dernière cotation réelle, republiée sans bougie : celle de son heure existe déjà."""
+        quoted_at = quote.quoted_at or quote.generated_at
+        session = quote.session
+        self._published[quote.symbol] = ProviderQuote(
+            quote.price,
+            session.previous_close,
+            session.open,
+            session.high,
+            session.low,
+            session.volume,
+            quoted_at,
+        )
+        self._sequences[quote.symbol] = quote.sequence + 1
+        self.simulated.simulator.prices[quote.symbol] = float(quote.price)
+        return replace(quote, sequence=quote.sequence + 1, generated_at=now, quoted_at=quoted_at)
 
     def _real_quote(self, symbol: str, received: ProviderQuote, now: datetime) -> Quote:
         tick = self.simulated.instruments[symbol].tick_size

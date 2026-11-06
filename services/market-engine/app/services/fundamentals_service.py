@@ -40,6 +40,7 @@ from app.domain.fundamentals import (
 )
 from app.domain.instrument import AssetClass, Instrument
 from app.domain.macro import RATE_DECIMALS, MacroIndicatorKind, MacroReading, Zone, latest_readings
+from app.domain.official_curve import CURVE_METHODS
 from app.domain.quote import DataSource as QuoteSource
 from app.domain.quote import Quote, quote_from_message
 from app.services.catalogue_repository import CatalogueRepository
@@ -189,8 +190,10 @@ class OfficialCurveUsed:
     retrieved_at: datetime
     credit_spread_bps: int
     # Vrai si l'obligation est calculée sur une courbe qui n'est pas celle de son émetteur (OAT et
-    # BTP sur la courbe AAA de la BCE) : son écart de crédit est une estimation fixe
+    # BTP sur la courbe AAA de la BCE) : son écart de crédit vient alors de `credit_spread_source`
     is_spread_estimated: bool
+    credit_spread_source: str | None
+    method: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -332,6 +335,8 @@ class FundamentalsService:
             retrieved_at=latest[0].retrieved_at,
             credit_spread_bps=spread,
             is_spread_estimated=spread != 0,
+            credit_spread_source=_spread_source(instrument),
+            method=CURVE_METHODS[str(code)],
         )
 
     def _equity(self, instrument: Instrument) -> EquitySheet | None:
@@ -440,6 +445,11 @@ class FundamentalsService:
             _differential(base.policy_rate, quote.policy_rate),
             _differential(base.inflation, quote.inflation),
         )
+
+
+def _spread_source(instrument: Instrument) -> str | None:
+    source = instrument.attributes.get("creditSpreadSource")
+    return None if source is None else str(source)
 
 
 def _foreign_currency(

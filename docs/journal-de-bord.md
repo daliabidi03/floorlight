@@ -5,6 +5,81 @@
 
 ---
 
+## 06/11/2026 — Valeurs de marché : règle permanente et audit de tout le site
+
+### Fait
+
+- **Règle d'or 19** ajoutée à `CLAUDE.md` (protection levée puis remise, accord de l'utilisateur) et à `docs/02` §14 ; décisions dans ADR-034.
+- **Audit de tout le site**, sur le code et sur la plateforme réelle (relevé des badges de 34 écrans, visiteur, client, administrateur).
+
+### Résultat de l'audit
+
+| Écran | Valeur | Catégorie | Verdict |
+|---|---|---|---|
+| Accueil | Instruments cotés, places ouvertes | calculée, sur les horaires publiés | conforme, fiche au survol |
+| Accueil | Comptes du catalogue | référentiel : listes officielles, Wikipédia, Wikidata | conforme, fiche au survol |
+| Accueil | Taux à 10 ans (États-Unis, Allemagne), inflation, calendrier | officielle | conforme, lien et date |
+| Accueil, connecté | Cartes dinar, euro, or, pétrole, taux | selon le fournisseur | **corrigé** : aucun badge, chaque carte a le sien |
+| Accueil et marchés | USD/TND et paires en dinar | officielle (BCT) | **corrigé** : badge « Réel différé », désormais « Statistique officielle » |
+| Accueil, « Ce qui bouge » | Classement des actions | cotation différée | **corrigé** : des actions tunisiennes simulées s'y classaient parmi les vraies ; elles restent dans leur onglet |
+| Accueil, « Ce qui bouge » | Liste mêlée | variable | **corrigé** : une ligne de cotation différée n'avait pas de badge |
+| Accueil | Stratégies sur cinq ans | calculée (backtest), synthétique si besoin | conforme, badge et fiche |
+| Marchés | Liste et bandeau des cotations | selon l'instrument | conforme : marque par ligne, retard écrit |
+| Fiche | Cotation | différée : fournisseur, heure, retard ; lien de la place dans « Liens officiels » | conforme |
+| Fiche obligation | Prix calculé | calculée | **corrigé** : la fiche dit la source de l'écart et la méthode |
+| Fiche obligation | OAT-2036, BTP-2036 | calculée | **corrigé** : écart réglé à la main, sans source ; migration 0038, historique recalculé |
+| Fiche | Comptes, notes, données par classe | officielle, source citée | conforme |
+| Tableau de bord | Plus fortes variations | cotation différée | **corrigé** : simulations à ±30 % en attente de la première cotation, classées sans marque ; retirées du classement |
+| Tableau de bord | Positions en direct | selon l'instrument | **corrigé** : aucune marque |
+| Marchés, fiches, tableau de bord | Cours après un redémarrage du fil | cotation différée | **corrigé** : un instrument réel repassait en « Simulé » jusqu'à 35 min ; il garde son dernier cours, avec sa vraie heure |
+| Trader | Ticket d'ordre | selon l'instrument | **corrigé** : aucune marque |
+| Trader, portefeuilles, transactions, Arène | Montants en argent virtuel | simulée | **corrigé** : seul le badge du mode s'affichait, « Simulé » ajouté |
+| Scénarios, stratégies avancées | Parcours et prix théoriques | simulée | conforme, badge présent |
+| Académie | Schémas des leçons | simulée | **corrigé** : badge « Démonstration » |
+| Administration | Prix de départ, paramètres | réglage de la simulation | traité avec la section 4 de la demande |
+| Administration | Statistiques, supervision | mesures de la plateforme, pas des valeurs de marché | hors du champ de la règle |
+
+**Aucune valeur retirée :** chacune a trouvé sa catégorie après correction.
+
+**Deux approximations restent, dites à l'écran (ADR-034 D4) :** les taux au pair du Trésor lus comme des taux zéro, et le lissage de Nelson-Siegel, de l'ordre de 10 points de base.
+
+**Garde permanent :** `src/test/market-value-labels.test.ts` refuse un cours en direct sans origine ; un test d'intégration refuse un écart de crédit sans source.
+
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `3618513` | vert : 1 066 web, 22 + 43 + 18 + 33 + 16 + 3 bibliothèques Python, 1 172 market-engine, 136 ai-service, 19 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 154 réussis, 133 réservés à l'interface seule, **aucun échec, aucun rattrapage** ; 22 min, charge 2 à 6 |
+
+**Après ce commit :** seul ce journal change.
+
+**Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4) :** la PR de cette section s'ajoute à la liste de l'entrée précédente.
+
+### Obtenir les cours réels de la Bourse de Tunis
+
+Relevé le 05/11/2026 sur la [page Market Data officielle](https://tunis-stockexchange.com/en/service-market-data). Conditions et tarifs n'y sont pas publiés.
+
+1. **Choisir le besoin :** cours différés ou fin de journée, actions et indices, affichage sur une plateforme pédagogique, sans redistribution. La Bourse propose le temps réel, le différé, la fin de journée et l'historique, y compris pour des sites et applications.
+2. **Écrire à la Bourse :** marketdata@tse.tn, ou +216 71 197 910. Présenter le projet (ESPRIT, pédagogique, sans revenu), demander la grille tarifaire, un tarif universitaire ou non commercial, et le contrat.
+3. **Ou passer par un diffuseur agréé :** la Bourse renvoie à ses [distributeurs](https://bvmt.com.tn/en-gb/node/31835) ; je n'ai pas pu lire leur liste automatiquement. ICE annonce aussi ces données dans son [flux consolidé](https://developer.ice.com/fixed-income-data-services/catalog/tunis-stock-exchange-bvmt).
+4. **Obtenir l'accord par écrit :** titres et indices couverts, délai, affichage public ou réservé aux inscrits, historique, durée, mention obligatoire.
+5. **Puis le brancher :** un fournisseur derrière `MarketDataProvider`, la licence dans les sources, un ADR. La Bourse de Tunis passe alors de « Simulé » à « Réel différé ».
+
+Toute dépense reste une décision de l'utilisateur.
+
+### Prochaine étape
+
+- Section 4 de la demande : administration des données de marché, conforme au cahier.
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | Taux zéro du Trésor : les calculer par récurrence depuis les taux au pair enlèverait une approximation | Refaire les facteurs des courbes américaines, décision à prendre (ADR-034 D4) |
+
+---
+
 ## 05/11/2026 — Accueil validé et fusionné : vidéo seule, plus aucun décalage
 
 ### Fait

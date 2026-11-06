@@ -117,6 +117,15 @@ def authorization(token_factory: TokenFactory) -> Callable[..., dict[str, str]]:
     return header
 
 
+def _in_mode(database_engine: Engine, mode: str) -> Iterator[None]:
+    with database_engine.begin() as connection:
+        original = connection.execute(text("SELECT mode FROM engine_settings")).scalar_one()
+        connection.execute(text("UPDATE engine_settings SET mode = :mode"), {"mode": mode})
+    yield
+    with database_engine.begin() as connection:
+        connection.execute(text("UPDATE engine_settings SET mode = :mode"), {"mode": original})
+
+
 @pytest.fixture
 def simulated_mode(database_engine: Engine) -> Iterator[None]:
     """Mode Simulé le temps du test, quel que soit l'ordre des tests.
@@ -124,9 +133,10 @@ def simulated_mode(database_engine: Engine) -> Iterator[None]:
     Une base neuve est en Réel différé (migration 0015) : un test qui compte sur le Simulé ne doit
     pas dépendre d'un autre test qui l'aurait choisi avant lui.
     """
-    with database_engine.begin() as connection:
-        original = connection.execute(text("SELECT mode FROM engine_settings")).scalar_one()
-        connection.execute(text("UPDATE engine_settings SET mode = 'SIMULATED'"))
-    yield
-    with database_engine.begin() as connection:
-        connection.execute(text("UPDATE engine_settings SET mode = :mode"), {"mode": original})
+    yield from _in_mode(database_engine, "SIMULATED")
+
+
+@pytest.fixture
+def real_delayed_mode(database_engine: Engine) -> Iterator[None]:
+    """Mode Réel différé le temps du test, quel que soit l'ordre des tests."""
+    yield from _in_mode(database_engine, "REAL_DELAYED")

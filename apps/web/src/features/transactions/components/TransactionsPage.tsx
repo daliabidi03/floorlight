@@ -5,6 +5,7 @@ import { toProblem } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Pagination } from "@/shared/ui/Pagination";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -32,6 +33,7 @@ export function TransactionsPage() {
             frais dans la devise de cotation de l'instrument.
           </>
         }
+        actions={<DataBadge kind="simulated" />}
       />
       <HistoryFiltersBar
         key={JSON.stringify(history.view.filters)}

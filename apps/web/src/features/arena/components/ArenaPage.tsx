@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router";
 
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Tabs } from "@/shared/ui/Tabs";
 
@@ -22,6 +23,7 @@ export function ArenaPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Arène"
+        actions={<DataBadge kind="simulated" />}
         description="Des concours entre élèves, au même capital et aux mêmes dates, classés en tenant compte du risque pris ; et des défis personnels, chacun avec son badge."
       />
       <Tabs

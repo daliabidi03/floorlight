@@ -33,6 +33,14 @@ describe("Marque de l'origine d'un prix (règle d'or 6)", () => {
     expect(screen.getByText("Simulé")).toHaveClass("sr-only");
   });
 
+  it("le cours de la BCT est officiel, même quand la plateforme est en Réel différé", () => {
+    renderWithQueryClient(
+      <QuoteSourceMark source="REAL_DELAYED" provider="BCT" platformSource="REAL_DELAYED" />,
+    );
+
+    expect(screen.getByText("Statistique officielle")).toBeInTheDocument();
+  });
+
   it("ailleurs, montre le badge complet seulement quand l'origine diffère", () => {
     renderWithQueryClient(<QuoteSourceMark source="SIMULATED" platformSource="REAL_DELAYED" />);
     expect(screen.getByText("Simulé")).not.toHaveClass("sr-only");

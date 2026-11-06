@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
 import tn.esprit.floorlight.market.domain.Quote;
+import tn.esprit.floorlight.market.domain.QuoteSource;
 import tn.esprit.floorlight.shared.BusinessException;
 
 /** Lecture des dernières cotations (UI-06), réservée à la permission market:read. */
@@ -33,10 +34,15 @@ public class QuoteQueries {
 
     /**
      * Les plus fortes variations du jour, à la hausse comme à la baisse : par variation absolue
-     * décroissante, puis par symbole, pour que la liste ne saute pas d'une cotation à l'autre.
+     * décroissante, puis par symbole, pour que la liste ne saute pas d'une cotation à l'autre. Dès
+     * qu'une cotation est réelle, les simulées sortent du classement (règle d'or 19) : une action
+     * tunisienne simulée, ou un instrument qui attend sa première cotation, n'est pas un fait du jour.
      */
     public List<Quote> strongestMoves(int count) {
-        return cache.all().stream()
+        List<Quote> quotes = cache.all();
+        boolean hasRealQuotes = quotes.stream().anyMatch(quote -> quote.source() != QuoteSource.SIMULATED);
+        return quotes.stream()
+                .filter(quote -> !hasRealQuotes || quote.source() != QuoteSource.SIMULATED)
                 .sorted(Comparator.comparing(
                                 (Quote quote) -> quote.changeRatio().abs())
                         .reversed()

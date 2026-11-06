@@ -8,6 +8,7 @@ import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
@@ -45,6 +46,7 @@ export function TradePage() {
     <PageHeader
       title="Passer un ordre"
       description="Le coût estimé (fourchette, glissement, frais, conversion) s'affiche avant l'envoi."
+      actions={<DataBadge kind="simulated" />}
     />
   );
 

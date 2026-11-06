@@ -2,8 +2,10 @@ import { Link } from "react-router";
 
 import { LivePrice } from "@/features/markets/components/LivePrice";
 import { PriceChange } from "@/features/markets/components/PriceChange";
+import { QuoteSourceMark } from "@/features/markets/components/QuoteSourceMark";
 import { useInstrumentCatalogue } from "@/features/markets/hooks/useInstrumentCatalogue";
 import { useLiveQuotes } from "@/features/markets/hooks/useLiveQuotes";
+import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatus";
 import { toProblem } from "@/shared/lib/api/problem";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -20,6 +22,7 @@ export function StrongestMoves({ count }: { count: number }) {
   const { instruments, isLoading: isCatalogueLoading } = useInstrumentCatalogue();
   const candidates = useStrongestMoveCandidates(count);
   const { quotes, isLoading } = useLiveQuotes(candidates.symbols);
+  const platformSource = useMarketFeedStatus().status?.source;
   if (candidates.error !== null) {
     const problem = toProblem(candidates.error);
     return (
@@ -60,7 +63,14 @@ export function StrongestMoves({ count }: { count: number }) {
               <span className="block truncate text-xs text-text-muted">{instrument?.name}</span>
             </Link>
             <span className="flex flex-col items-end gap-0.5">
-              <LivePrice live={live} tickSize={instrument?.tickSize ?? "0.01"} />
+              <span className="inline-flex items-center gap-1">
+                <QuoteSourceMark
+                  source={live.quote.source}
+                  provider={instrument?.quoteProvider}
+                  platformSource={platformSource}
+                />
+                <LivePrice live={live} tickSize={instrument?.tickSize ?? "0.01"} />
+              </span>
               <PriceChange quote={live.quote} />
             </span>
           </li>

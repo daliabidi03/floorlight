@@ -70,6 +70,44 @@ def test_before_the_first_answer_every_instrument_is_simulated_and_labelled_so()
     assert {quote.source for quote in quotes} == {DataSource.SIMULATED}
 
 
+def test_after_a_restart_a_real_quote_stays_real_with_its_true_time() -> None:
+    simulated = build_feed()
+    simulated.settings = replace(REAL_SETTINGS, mode=MarketMode.SIMULATED)
+    before = RealDelayedFeed(simulated, {"KO": KO_ROUTE}, REAL_SETTINGS)
+    poll_provider_once(before, YAHOO, FakeProvider(KO_AT_10), TUESDAY_SESSION)
+    last = {q.symbol: q for q in before.tick(TUESDAY_SESSION + timedelta(seconds=1))}["KO"]
+
+    restarted = build_feed()
+    restarted.settings = replace(REAL_SETTINGS, mode=MarketMode.SIMULATED)
+    feed = RealDelayedFeed(restarted, {"KO": KO_ROUTE}, REAL_SETTINGS, known_quotes={"KO": last})
+    start = TUESDAY_SESSION + timedelta(minutes=5)
+
+    first = {quote.symbol: quote for quote in feed.initial_quotes(start)}
+    next_tick = {q.symbol: q for q in feed.tick(start + timedelta(seconds=1))}
+
+    assert first["KO"].source is DataSource.REAL_DELAYED
+    assert first["KO"].price == last.price
+    assert first["KO"].quoted_at == KO_AT_10.quoted_at
+    assert first["KO"].sequence > last.sequence
+    # Le simulateur ne repasse pas par-dessus, et rien ne vient toucher les bougies du jour
+    assert "KO" not in next_tick
+    assert not [item for item in feed.pending_candles() if item[0] == "KO"]
+
+
+def test_a_simulated_quote_is_not_restored_as_a_real_one() -> None:
+    simulated = build_feed()
+    simulated.settings = replace(REAL_SETTINGS, mode=MarketMode.SIMULATED)
+    last = next(q for q in simulated.tick(TUESDAY_SESSION) if q.symbol == "KO")
+
+    restarted = build_feed()
+    restarted.settings = replace(REAL_SETTINGS, mode=MarketMode.SIMULATED)
+    feed = RealDelayedFeed(restarted, {"KO": KO_ROUTE}, REAL_SETTINGS, known_quotes={"KO": last})
+
+    first = {quote.symbol: quote for quote in feed.initial_quotes(TUESDAY_SESSION)}
+
+    assert first["KO"].source is DataSource.SIMULATED
+
+
 def test_a_real_quote_replaces_the_simulated_one_with_its_session() -> None:
     feed = real_feed()
     poll_provider_once(feed, YAHOO, FakeProvider(KO_AT_10), TUESDAY_SESSION)

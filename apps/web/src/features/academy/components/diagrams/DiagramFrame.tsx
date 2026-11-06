@@ -43,7 +43,8 @@ export function DiagramFrame({
           <h2 className="text-base font-semibold text-text">Schéma interactif</h2>
           <p className="text-sm text-text-muted">{caption}</p>
         </div>
-        {isSynthetic && <DataBadge kind="synthetic" />}
+        {/* Les chiffres d'un schéma sont un exemple de la leçon, jamais un cours du marché */}
+        <DataBadge kind={isSynthetic ? "synthetic" : "demo"} />
       </div>
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
         <div className="flex flex-col gap-4">

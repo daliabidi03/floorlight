@@ -473,3 +473,23 @@ Non retenues, avec la raison : navigation en bas de l'écran sous 768 px et posi
 - **Sources :** `SourceHint` et `SourceCard` (`shared/ui`). Le texte « source » n'apparaît que dans la fiche ; un chiffre sans fiche est un défaut.
 - **Logo :** `BrandMark` (le F en dalles) et `Logotype`.
 - **Bandes :** `.home-band-indigo`, `.home-band-petrol`, `.home-band-plum`.
+
+---
+
+## 14. Valeurs de marché : quatre catégories (05/11/2026, ADR-034)
+
+Aucune valeur de marché n'est inventée, estimée en silence ou approximée (CLAUDE.md, règle d'or 19). Chaque valeur affichée porte sa catégorie.
+
+| Catégorie | Badge | Ce que l'écran dit |
+|---|---|---|
+| Officielle | « Statistique officielle », « Comptes publiés » | l'institution, le lien, la date |
+| Cotation différée | « Réel différé » | le fournisseur, l'heure, le retard, le lien officiel de la place |
+| Calculée | « Calculé » | la donnée de départ, sa source, sa date, la méthode |
+| Simulée | « Simulé », « Synthétique », « Rejeu », « Démonstration » | jamais présentée comme réelle ; la raison quand l'instrument devrait être réel |
+
+**Où l'indiquer :**
+
+- Le badge de la barre du haut vaut pour tout l'écran. Une valeur d'une autre catégorie porte sa propre marque (`QuoteSourceMark`, `OverviewBadge`).
+- Une liste homogène porte un seul badge ; une liste mêlée en porte un par ligne.
+- Le détail (lien, date, méthode) tient dans une fiche au survol (`SourceHint`) ou dans la fiche de l'instrument, jamais dans un pavé.
+- Tout composant qui affiche `LivePrice` affiche aussi l'origine du cours : un test le vérifie (`src/test/market-value-labels.test.ts`).

@@ -88,7 +88,11 @@ const InstrumentRow = memo(function InstrumentRow({
           <>
             <LivePrice live={live} tickSize={instrument.tickSize} />
             <span className="flex max-w-full min-w-0 items-center gap-1 text-sm whitespace-nowrap text-text-muted">
-              <QuoteSourceMark source={live.quote.source} platformSource={feedStatus?.source} />
+              <QuoteSourceMark
+                source={live.quote.source}
+                provider={instrument.quoteProvider}
+                platformSource={feedStatus?.source}
+              />
               <span className="min-w-0 truncate">
                 {quoteFreshness(instrument, live.quote, feedStatus?.realDelayed, timezone).short}
               </span>

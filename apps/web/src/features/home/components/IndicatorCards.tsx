@@ -5,6 +5,7 @@ import { ChangeValue } from "@/shared/ui/ChangeValue";
 import { Sparkline } from "@/shared/ui/charts/Sparkline";
 
 import { formatOverviewValue, rateChangeText, unitOf } from "../utils/overview";
+import { OverviewBadge } from "./OverviewBadge";
 
 /**
  * Rangée de cartes sous le grand graphique : le dinar, l'euro, l'or, le pétrole et les taux à
@@ -45,7 +46,7 @@ export function IndicatorCards({
             >
               <span className="flex items-center justify-between gap-2">
                 <span className="truncate text-sm font-medium">{item.name}</span>
-                <span className="font-numeric text-[11px] text-text-muted">{item.symbol}</span>
+                <OverviewBadge item={item} />
               </span>
               <span className="font-numeric text-lg tabular-nums">
                 {formatOverviewValue(item)}

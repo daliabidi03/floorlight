@@ -92,7 +92,7 @@ class QuoteRestIntegrationTest {
     private static final String MOVE_MESSAGE = """
             {"schemaVersion": 1, "symbol": "%s", "price": "%s", "previousClose": "100", "open": "100",
              "high": "103", "low": "97", "volume": 10, "sequence": %d,
-             "generatedAt": "2026-10-27T14:00:%02dZ", "source": "SIMULATED"}
+             "generatedAt": "2026-10-27T14:00:%02dZ", "source": "REAL_DELAYED"}
             """;
 
     @Test

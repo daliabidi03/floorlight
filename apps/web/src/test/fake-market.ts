@@ -1487,6 +1487,8 @@ export const FAKE_US_BOND_FUNDAMENTALS: BondFundamentalsResponse = {
     retrievedAt: "2026-10-27T01:02:00Z",
     creditSpreadBps: 0,
     isSpreadEstimated: false,
+    creditSpreadSource: null,
+    method: "taux au pair du Trésor, lus comme des taux zéro, lissés par Nelson-Siegel",
   },
   ratings: [
     ["SP_GLOBAL", "AA+", "2026-06-26", "Fortune (Bloomberg), 27/06/2026"],
