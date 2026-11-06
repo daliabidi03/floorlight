@@ -53,6 +53,17 @@ Phase 10 : administration et supervision.
 - Mes essais ont laissé plusieurs tarifs et produits d'essai dans le compte de démonstration `analyste@floorlight.test`, sur cette base locale. Rien n'est supprimé sans votre accord.
 - Critique de design indépendante des écrans d'actuariat : à faire dans une prochaine session.
 
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `b5d3c69` | vert du premier coup sur ce commit : 1 207 web, 1 182 market-engine, 232 ai-service, 270 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 170 réussis, 133 réservés à l'interface seule, 0 échec, 0 relance ; 27,3 min, charge 2 à 6 |
+
+**Ce qui n'a pas été vert du premier coup, et pourquoi :** sur `f1e11d7`, tous les tests sont passés, mais la construction des images a échoué : « Timeout (300s) when waiting for lock ». Après le nettoyage du cache de build, les images Python se reconstruisent ensemble et s'attendent dans le cache partagé de `uv`. Corrigé à sa cause : `UV_LOCK_TIMEOUT=1800` dans `python-service.Dockerfile` (`b5d3c69`). C'est très probablement aussi la cause du téléchargement de `scipy` « interrompu » noté le 06/11 pour la fusion des tranches 8c et 8d.
+
+Après ce commit : seul ce journal change. Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4).
+
 ---
 
 ## 06/11/2026 — Tranche 8g et fin de la Phase 8 : administration du stress testing, rituel
