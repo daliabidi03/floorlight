@@ -6676,6 +6676,224 @@
           }
         }
       }
+    },
+    "/api/v1/ai/admin/results": {
+      "get": {
+        "tags": [
+          "Administration des résultats"
+        ],
+        "summary": "Les résultats les plus récents de tous les utilisateurs",
+        "operationId": "listAiResults",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "query",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Query"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ResultSummaryResponse"
+                  },
+                  "title": "Response Listairesults"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9371,6 +9589,42 @@
           "strategy"
         ],
         "title": "RegimeResponse"
+      },
+      "ResultSummaryResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kindLabel": {
+            "type": "string",
+            "title": "Kindlabel"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "ownerId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Ownerid"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kindLabel",
+          "name",
+          "ownerId",
+          "createdAt"
+        ],
+        "title": "ResultSummaryResponse"
       },
       "ReviewRequest": {
         "properties": {

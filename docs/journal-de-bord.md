@@ -5,6 +5,45 @@
 
 ---
 
+## 06/11/2026 — Phase 10 : administration et supervision
+
+### Fait
+
+- **Résultats (ADM-08, ADR-039 D1) :** `/admin/results` réunit marché, IA et Risk Lab : ce qui a été calculé, par qui et quand, avec recherche, filtre par module et export CSV. Si un service ne répond pas, les autres restent à l'écran, et l'écran dit lequel manque.
+- **Modèles (ADM-07, ADR-039 D2) :** les modèles de la plateforme se gèrent dans `/admin/ai-models`. Les tarifs restent à l'analyste qui les a entraînés, et figurent dans les résultats.
+- **Revue de l'audit (ADR-039 D3) :** chaque écriture sous une permission de gestion relue. **Un manque trouvé :** lancer une analyse du sentiment n'écrivait rien au journal. Corrigé (`AI_ANALYSIS_STARTED`), avec un test d'intégration.
+- **Vérifié en lançant :** parcours réel, 287 vrais résultats à l'écran, pseudonymes venus de `core-api`, écran en sombre et en clair, 1 440 et 390 px, console propre.
+
+### Rituel de fin de Phase 10
+
+Relus un par un dans `docs/01` et au §5 du PDF (pages 5 et 6) : ADM-01 à ADM-12, NFR-05 : **tous cochés**.
+
+| Exigence | Preuve |
+|---|---|
+| Un écran par élément | 12 écrans dans `/admin`, tous construits : aucune entrée de navigation sans écran |
+| Liste, recherche, création, modification, archivage | selon l'élément ; ADM-02 et ADM-08 limités par décision (ADR-035, ADR-039 D1) |
+| Modèles : versions, métriques, activation, réentraînement | `/admin/ai-models` |
+| Statistiques : utilisateurs actifs, ordres, concours, modules | `/admin/statistics` |
+| Supervision : services, erreurs, latence (Grafana) | `/admin/supervision`, tableau de bord Grafana |
+| Chaque action d'administration auditée | revue d'ADR-039 D3 |
+
+**Limite :** la revue de l'audit a été faite à la main. Aucun test ne vérifie qu'une nouvelle route d'écriture déclare une action.
+
+### Prochaine étape
+
+Phase 11 : fonctionnalités originales.
+
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `f01a611` | vert du premier coup : 1 217 web, 1 183 market-engine, 235 ai-service, 272 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 171 réussis, 133 réservés à l'interface seule, 0 échec, 0 relance ; 25,3 min, charge 3 à 8 |
+
+Après ce commit : seul ce journal change. Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4).
+
+---
+
 ## 06/11/2026 — Phase 9 : actuariat
 
 ### Fait

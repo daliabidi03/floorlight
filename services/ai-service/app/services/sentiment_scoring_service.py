@@ -25,10 +25,12 @@ from app.ml.sentiment_models import (
     read_phrasebank,
 )
 from app.services.sentiment_repository import SentimentRepository, SentimentRun
-from floorlight_auth import AuthenticatedUser
+from floorlight_audit import Author, record_action
 from floorlight_jobs import Job, JobFailedError, JobRepository, ProgressReporter
 
 SENTIMENT_SCORING_KIND = "sentiment_scoring"
+ANALYSIS_STARTED = "AI_ANALYSIS_STARTED"
+AUDIT_TARGET = "SENTIMENT_ANALYSIS"
 ARTICLES_PER_PAGE = 200
 DEFAULT_SEED = 20261105
 ENGLISH = "en"
@@ -56,8 +58,14 @@ class SentimentScoringService:
         self.english = english or FinbertClassifier()
         self.seed = seed
 
-    def enqueue(self, author: AuthenticatedUser) -> Job:
-        return self.jobs.enqueue(author.user_id, SENTIMENT_SCORING_KIND, {}, self.clock())
+    def enqueue(self, author: Author) -> Job:
+        """Une action d'administration : elle entre au journal d'audit."""
+        job = self.jobs.enqueue(author.user.user_id, SENTIMENT_SCORING_KIND, {}, self.clock())
+        with self.engine.begin() as connection:
+            record_action(
+                connection, author, ANALYSIS_STARTED, (AUDIT_TARGET, str(job.id)), {"kind": "news"}
+            )
+        return job
 
     def _analysed(
         self, page: list[NewsTitle], classifiers: dict[str, SentimentClassifier]

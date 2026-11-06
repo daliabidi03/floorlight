@@ -564,3 +564,23 @@ def test_the_triangles_say_their_source(api: TestClient, authorization: Authoriz
     assert [item["code"] for item in triangles] == ["RAA", "GENINS", "UKMOTOR", "SYNTHETIC"]
     assert all(item["source"] for item in triangles)
     assert [item["isSynthetic"] for item in triangles] == [False, False, False, True]
+
+
+def test_the_administration_finds_the_results_of_everyone(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    trained(api, authorization, database_engine, str(uuid4()))
+    claim_model_of(api, authorization, database_engine, str(uuid4()))
+    api.post(
+        f"{ROUTE}/reserving-studies", json={"triangleCode": "UKMOTOR"}, headers=authorization(USE)
+    )
+    assert run_study(database_engine, RESERVING_KIND).status is JobStatus.SUCCEEDED
+    route = "/api/v1/risk-lab/admin/results"
+    headers = authorization("results:read")
+
+    found = api.get(route, headers=headers).json()
+    searched = api.get(route, params={"query": "tarif"}, headers=headers).json()
+
+    assert {item["kindLabel"] for item in found} == {"Tarif", "Sinistralité", "Provisionnement"}
+    assert [item["name"] for item in searched] == ["Tarif GLM"]
+    assert api.get(route, headers=authorization(USE)).status_code == 403

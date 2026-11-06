@@ -84,13 +84,6 @@ describe("navigation de l'application", () => {
     },
   );
 
-  it("annonce un écran pas encore construit sans montrer les codes internes du projet", async () => {
-    await renderAppAt("/admin/results");
-
-    expect(await screen.findByText("Écran en préparation")).toBeInTheDocument();
-    expect(document.body).not.toHaveTextContent(/ADM-\d|Phase \d/);
-  });
-
   it("regroupe la barre latérale comme docs/02 §5", async () => {
     await renderAppAt("/dashboard");
     // La barre latérale attend le profil (permissions) pour proposer les écrans réservés

@@ -628,3 +628,32 @@ def test_a_typed_name_is_written_as_text_never_read_as_markup(
     assert response.status_code == 200
     words = report_words(response.content)
     assert f"{name} (construite sans code)" in words
+
+
+def test_the_administration_finds_the_results_of_everyone(
+    api: TestClient,
+    trader: Callable[..., dict[str, str]],
+    worker: JobWorker,
+    authorization: Callable[..., dict[str, str]],
+    chosen_history: None,
+) -> None:
+    body = backtest_body(name="Résultat à retrouver")
+    assert api.post("/api/v1/market/backtests", json=body, headers=trader()).status_code == 202
+    assert worker.run_once() is not None
+    route = "/api/v1/market/admin/results"
+
+    found = api.get(route, headers=authorization("results:read")).json()
+    searched = api.get(
+        route, params={"query": "retrouver"}, headers=authorization("results:read")
+    ).json()
+    missed = api.get(
+        route, params={"query": "absent"}, headers=authorization("results:read")
+    ).json()
+    refused = api.get(route, headers=authorization("market:read"))
+
+    names = [item["name"] for item in found]
+    assert "Résultat à retrouver" in names
+    assert found[names.index("Résultat à retrouver")]["kindLabel"] == "Backtest"
+    assert [item["name"] for item in searched] == ["Résultat à retrouver"]
+    assert missed == []
+    assert refused.status_code == 403

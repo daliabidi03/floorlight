@@ -49,6 +49,7 @@ public class ExternalAuditService {
             AuditAction.STRESS_THRESHOLD_CHANGED,
             AuditAction.AI_MODEL_TRAINED,
             AuditAction.AI_MODEL_ACTIVATED,
+            AuditAction.AI_ANALYSIS_STARTED,
             AuditAction.AI_DATASET_EXCLUDED,
             AuditAction.AI_DATASET_USED);
 

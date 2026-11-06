@@ -108,6 +108,7 @@ class InternalAuditIntegrationTest {
                 "DATA_REFRESH_REQUESTED",
                 "AI_MODEL_TRAINED",
                 "AI_MODEL_ACTIVATED",
+                "AI_ANALYSIS_STARTED",
                 "AI_DATASET_EXCLUDED",
                 "AI_DATASET_USED",
                 "MARKET_SCENARIO_CREATED",

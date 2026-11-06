@@ -209,7 +209,7 @@ def clean_tables(database_engine: Engine) -> None:
     with database_engine.begin() as connection:
         connection.execute(
             text(
-                "TRUNCATE dataset_settings, article_sentiments, sentiment_runs, "
+                "TRUNCATE dataset_settings, article_sentiments, sentiment_runs, agent_runs, "
                 "portfolio_recommendations, "
                 "asset_analyses, asset_score_models, "
                 "prediction_analyses, trend_models, jobs, audit_outbox CASCADE"
