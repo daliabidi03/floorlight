@@ -8,10 +8,13 @@ FROM ghcr.io/astral-sh/uv:0.13.5 AS uv
 FROM python:3.14.9-slim-trixie AS build
 ARG SERVICE
 COPY --from=uv /uv /usr/local/bin/uv
+# UV_LOCK_TIMEOUT : les images se construisent en parallèle et partagent le cache de uv ; quand l'une
+# télécharge une grosse dépendance, les autres l'attendent, parfois plus que les 300 s par défaut.
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     UV_PYTHON_DOWNLOADS=never \
-    UV_PROJECT_ENVIRONMENT=/opt/venv
+    UV_PROJECT_ENVIRONMENT=/opt/venv \
+    UV_LOCK_TIMEOUT=1800
 WORKDIR /src/services/${SERVICE}
 
 # Les dépendances d'abord : cette couche reste en cache tant que uv.lock ne change pas.
