@@ -33,6 +33,15 @@ Relus un par un dans `docs/01` et au §5 du PDF (pages 5 et 6) : ADM-01 à ADM-1
 
 Phase 11 : fonctionnalités originales.
 
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `f01a611` | vert du premier coup : 1 217 web, 1 183 market-engine, 235 ai-service, 272 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 171 réussis, 133 réservés à l'interface seule, 0 échec, 0 relance ; 25,3 min, charge 3 à 8 |
+
+Après ce commit : seul ce journal change. Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4).
+
 ---
 
 ## 06/11/2026 — Phase 9 : actuariat
