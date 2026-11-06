@@ -25,7 +25,7 @@ from app.domain.instrument_definition import (
     FOREX_START,
     INDEX_START,
 )
-from app.domain.official_curve import OfficialCurve, bond_clean_price
+from app.domain.official_curve import OfficialCurve, bond_clean_price, spread_source_text
 from app.domain.reference_statistics import (
     DailyBar,
     ReferenceStatistics,
@@ -617,10 +617,8 @@ class CatalogueBuilder:
         if bond.curve is not None:
             attributes["officialCurve"] = bond.curve
         if spread_note:
-            attributes["creditSpreadSource"] = (
-                f"Estimé : taux à 10 ans {spread_note['countryRate']} % moins celui de l'Allemagne "
-                f"{spread_note['germanyRate']} %, BCE (statistiques de convergence), "
-                f"{spread_note['month']}"
+            attributes["creditSpreadSource"] = spread_source_text(
+                spread_note["countryRate"], spread_note["germanyRate"], spread_note["month"]
             )
         curve = self.curves.get(bond.curve) if bond.curve is not None else None
         fixed_rate = FixedRateBond(

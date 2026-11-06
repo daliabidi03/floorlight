@@ -116,18 +116,22 @@ def symbols_of(items: list[dict[str, Any]]) -> list[str]:
 
 class TestMovers:
     def test_a_trader_sees_every_instrument_ranked_by_its_change(
-        self, api: TestClient, authorization: AuthorizationHeader, measured: None
+        self,
+        api: TestClient,
+        authorization: AuthorizationHeader,
+        measured: None,
+        real_delayed_mode: None,
     ) -> None:
         body = get(
             api, "/api/v1/market/overview/movers", authorization(), assetClass="EQUITY", limit=5
         )
 
-        assert body["measured"] == 4
+        # AB et AL sont simulées : elles ne se classent pas parmi les cours réels (règle d'or 19)
+        assert body["measured"] == 2
         assert body["restricted"] == 0
-        # +5 % (AB) avant +4,7619 % (AAPL) ; -10 % à égalité : l'ordre des symboles décide
-        assert symbols_of(body["gainers"]) == ["AB", "AAPL"]
-        assert symbols_of(body["losers"]) == ["AL", "KO"]
-        apple = body["gainers"][1]
+        assert symbols_of(body["gainers"]) == ["AAPL"]
+        assert symbols_of(body["losers"]) == ["KO"]
+        apple = body["gainers"][0]
         assert apple["changeRatio"] == pytest.approx(110 / 105 - 1)
         assert apple["change"] == pytest.approx(5.0)
         assert apple["lastValue"] == 110
@@ -137,6 +141,27 @@ class TestMovers:
         # Volume du jour 3 000 contre 1 000 d'habitude
         assert symbols_of(body["mostActive"])[0] == "AAPL"
         assert apple["relativeVolume"] == pytest.approx(3.0)
+
+    def test_the_tunis_tab_ranks_its_simulated_shares_among_themselves(
+        self,
+        api: TestClient,
+        authorization: AuthorizationHeader,
+        measured: None,
+        real_delayed_mode: None,
+    ) -> None:
+        body = get(
+            api,
+            "/api/v1/market/overview/movers",
+            authorization(),
+            assetClass="EQUITY",
+            marketCode="BVMT",
+            limit=5,
+        )
+
+        # +5 % pour AB, -10 % pour AL, chacune avec sa nature : aucun fournisseur
+        assert symbols_of(body["gainers"]) == ["AB"]
+        assert symbols_of(body["losers"]) == ["AL"]
+        assert body["gainers"][0]["provider"] is None
 
     def test_a_visitor_only_sees_simulated_instruments_and_counts_the_others(
         self, api: TestClient, database_engine: Engine, measured: None

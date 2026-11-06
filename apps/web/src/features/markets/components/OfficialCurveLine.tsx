@@ -4,12 +4,12 @@ import type {
 } from "@/shared/lib/api/generated/market-engine";
 import { formatDate, formatDateTime } from "@/shared/i18n/format";
 
-/** « , plus un écart de crédit estimé de 75 points de base (…) » ; rien pour l'émetteur de la courbe. */
+/** « , plus un écart de crédit de 97 points de base (…) » ; rien pour l'émetteur de la courbe. */
 function spreadText(curve: OfficialCurveUsedResponse): string {
-  if (!curve.isSpreadEstimated) {
+  if (curve.creditSpreadSource === null) {
     return "";
   }
-  return `, plus un écart de crédit estimé de ${String(curve.creditSpreadBps)} points de base (fixe : aucune source officielle quotidienne et gratuite ne publie les taux de cet émetteur)`;
+  return `, plus un écart de crédit de ${String(curve.creditSpreadBps)} points de base (${curve.creditSpreadSource})`;
 }
 
 /**
@@ -52,7 +52,7 @@ export function OfficialCurveLine({
         ? "Prix calculé sur "
         : "En mode Réel différé, prix calculé sur "}
       {source} {dates}
-      {spreadText(curve)}. {curve.licence}.
+      {spreadText(curve)}. Méthode : {curve.method}. {curve.licence}.
     </p>
   );
 }

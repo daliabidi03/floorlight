@@ -5,8 +5,10 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { ProblemNotice } from "@/features/auth/components/ProblemNotice";
 import { LivePrice } from "@/features/markets/components/LivePrice";
+import { QuoteSourceMark } from "@/features/markets/components/QuoteSourceMark";
 import { SessionStateBadge } from "@/features/markets/components/SessionStateBadge";
 import { useLiveQuotes } from "@/features/markets/hooks/useLiveQuotes";
+import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatus";
 import { useMarketStatuses } from "@/features/markets/hooks/useMarketStatuses";
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
 import { formatAmount } from "@/shared/i18n/currencies";
@@ -144,6 +146,7 @@ export function OrderTicket({
   const instrument = tradable.find((item) => item.symbol === values.symbol);
   const market = markets.find((item) => item.code === instrument?.marketCode);
   const { quotes } = useLiveQuotes(instrument === undefined ? [] : [instrument.symbol]);
+  const platformSource = useMarketFeedStatus().status?.source;
   const live = instrument === undefined ? undefined : quotes[instrument.symbol];
   const held = positions.find((position) => position.symbol === values.symbol)?.quantity ?? "0";
   const portfolio = portfolios.find((item) => item.id === values.portfolioId);
@@ -266,7 +269,12 @@ export function OrderTicket({
                   <span className="text-text-muted">pas encore reçu</span>
                 ) : (
                   <>
-                    <LivePrice live={live} tickSize={instrument.tickSize} /> {instrument.currency}
+                    <LivePrice live={live} tickSize={instrument.tickSize} /> {instrument.currency}{" "}
+                    <QuoteSourceMark
+                      source={live.quote.source}
+                      provider={instrument.quoteProvider}
+                      platformSource={platformSource}
+                    />
                   </>
                 )}
               </span>

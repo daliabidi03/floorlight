@@ -29,6 +29,7 @@ describe("courbe officielle d'une obligation (étape 3)", () => {
       "href",
       "https://home.treasury.gov/resource-center/data-chart-center/interest-rates",
     );
+    expect(line.textContent).toContain("Méthode : taux au pair du Trésor");
     expect(line.textContent).toContain("Domaine public");
     expect(line.textContent).not.toContain("écart de crédit");
   });
@@ -39,17 +40,21 @@ describe("courbe officielle d'une obligation (étape 3)", () => {
     expect(screen.getByText(/^En mode Réel différé, prix calculé sur/)).toBeInTheDocument();
   });
 
-  it("donne l'écart de crédit estimé d'un émetteur qui n'a pas sa propre courbe", () => {
+  it("dit l'écart de crédit d'un émetteur sans courbe propre, avec sa source officielle", () => {
     render(
       <OfficialCurveLine
-        curve={{ ...TREASURY_CURVE, creditSpreadBps: 75, isSpreadEstimated: true }}
+        curve={{
+          ...TREASURY_CURVE,
+          creditSpreadBps: 97,
+          creditSpreadSource: "taux à 10 ans de 4,44 % moins celui de l'Allemagne, 3,473 %, BCE",
+        }}
         priceSource="COMPUTED_FROM_CURVE"
         timezone="UTC"
       />,
     );
 
     expect(screen.getByText(/^Prix calculé sur/).textContent).toContain(
-      "plus un écart de crédit estimé de 75 points de base",
+      "plus un écart de crédit de 97 points de base (taux à 10 ans de 4,44 % moins celui de l'Allemagne, 3,473 %, BCE)",
     );
   });
 });

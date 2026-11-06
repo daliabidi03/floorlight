@@ -43,9 +43,7 @@ export function MoverRow({
           <span className="block truncate text-sm font-medium">{item.name}</span>
           <span className="flex items-center gap-2 whitespace-nowrap">
             <span className="font-numeric text-sm text-text-muted">{item.symbol}</span>
-            {hasOwnBadge && item.provider !== "YAHOO_FINANCE" && item.provider !== "BCT" && (
-              <OverviewBadge item={item} />
-            )}
+            {hasOwnBadge && <OverviewBadge item={item} />}
           </span>
         </span>
         {/* La courbe s'efface quand les deux classements se partagent une largeur moyenne : le nom

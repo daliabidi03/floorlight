@@ -156,7 +156,7 @@ async def _start_feed(
             # Sans fournisseur (obligations, TUNINDEX), un instrument reste simulé
             routes = await asyncio.to_thread(catalogue.quote_routes)
             scales = await asyncio.to_thread(catalogue.provider_price_scales)
-            feed = RealDelayedFeed(simulated, routes, engine_settings, scales)
+            feed = RealDelayedFeed(simulated, routes, engine_settings, scales, latest)
     _logger.info(
         "fil des prix démarré",
         extra={

@@ -13,6 +13,7 @@ from datetime import UTC, date, datetime, time
 from enum import StrEnum
 
 from app.domain.candles import Timeframe, series_of_mode
+from app.domain.engine_settings import MarketMode
 from app.domain.instrument import AssetClass, Instrument
 from app.domain.market_overview import (
     SESSIONS_IN_PERIOD,
@@ -174,7 +175,7 @@ class MarketOverviewService:
         ]
         shown = [i for i in selection if not is_public or is_publicly_displayable(i)]
         stored = self.statistics.of_period(period)
-        measured = [instrument for instrument in shown if instrument.symbol in stored]
+        measured = self._comparable([i for i in shown if i.symbol in stored])
         live = self._live_closes([instrument.symbol for instrument in measured])
         items = {
             instrument.symbol: self._item(instrument, stored[instrument.symbol], live, period)
@@ -201,6 +202,15 @@ class MarketOverviewService:
                 for ranking, entries in chosen.items()
             },
         )
+
+    def _comparable(self, measured: list[Instrument]) -> list[Instrument]:
+        """En Réel différé, un classement ne mêle pas des cours simulés à des cours réels (règle
+        d'or 19) : les instruments sans fournisseur n'y entrent que si aucun autre n'en a (onglet
+        Bourse de Tunis)."""
+        if self.simulation.engine_settings().mode is not MarketMode.REAL_DELAYED:
+            return measured
+        real = [instrument for instrument in measured if instrument.quote_route is not None]
+        return real or measured
 
     def summary(self, period: OverviewPeriod, is_public: bool) -> MarketSummary:
         """Les indices majeurs, puis le dinar, l'euro, l'or, le pétrole et les taux à 10 ans."""

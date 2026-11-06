@@ -1,7 +1,7 @@
 /**
  * La hauteur de chaque section une fois ses données arrivées, mesurée sur la plateforme réelle à
  * chaque seuil de largeur (05/11/2026). Réservée dès le squelette : sur un réseau lent, rien ne saute
- * quand les réponses arrivent (NFR-02). `e2e/home.spec.ts` vérifie qu'elle tient.
+ * quand les réponses arrivent (NFR-01). `e2e/home.spec.ts` vérifie qu'elle tient.
  */
 export const RESERVED_HEIGHTS = {
   summary: "min-h-[1240px] md:min-h-[1300px] lg:min-h-[1025px] xl:min-h-[975px]",

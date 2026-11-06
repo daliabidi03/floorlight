@@ -56,7 +56,11 @@ export function InstrumentQuoteCard({ instrument }: { instrument: InstrumentDeta
       actions={
         status === null ? undefined : (
           <span className="inline-flex items-center gap-1">
-            <DataModeBadge status={status} source={quote.source} />
+            <DataModeBadge
+              status={status}
+              source={quote.source}
+              provider={instrument.quoteProvider}
+            />
             <InfoBubble code="data-mode" label="Mode des données" />
           </span>
         )

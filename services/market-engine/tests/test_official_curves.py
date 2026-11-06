@@ -11,7 +11,7 @@ import pytest
 
 from app.domain.bond_pricing import FixedRateBond
 from app.domain.instrument import AssetClass, Instrument
-from app.domain.official_curve import OfficialCurve, bond_clean_price
+from app.domain.official_curve import OfficialCurve, bond_clean_price, spread_source_text
 from app.services.market_data_provider import ProviderUnavailableError
 from app.services.official_curve_collector import OfficialCurveCollector
 from app.services.official_curve_provider import OfficialCurveProvider
@@ -177,3 +177,10 @@ def test_without_any_curve_or_curve_link_the_provider_does_not_answer() -> None:
         provider([]).latest_quote("BUND-2035")
     with pytest.raises(ProviderUnavailableError, match="aucune courbe officielle associée"):
         provider([TODAY_CURVE], lambda _: None).latest_quote("TN-2033")
+
+
+def test_the_spread_source_is_written_in_french() -> None:
+    assert spread_source_text(4.44, 3.473, "2026-09") == (
+        "taux à 10 ans de 4,44 % moins celui de l'Allemagne, 3,473 %, "
+        "BCE, statistiques de convergence, 09/2026"
+    )

@@ -2,15 +2,21 @@ import { Link } from "react-router";
 
 import type { LiveQuote } from "@/features/markets/api/quote-store";
 import { LivePrice } from "@/features/markets/components/LivePrice";
-import { useTickSizes } from "@/features/markets/hooks/useInstrumentCatalogue";
+import { QuoteSourceMark } from "@/features/markets/components/QuoteSourceMark";
+import { useQuoteProviders, useTickSizes } from "@/features/markets/hooks/useInstrumentCatalogue";
 import { useLiveQuotes } from "@/features/markets/hooks/useLiveQuotes";
+import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatus";
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
 import { formatPrice } from "@/features/markets/utils/price-format";
 import { usePortfolioPositions } from "@/features/portfolios/hooks/usePortfolios";
 import { formatAmount, type ReferenceCurrency } from "@/shared/i18n/currencies";
 import { formatPercent, formatPlainNumber } from "@/shared/i18n/format";
 import type { PositionResponse } from "@/shared/lib/api/generated/core-api";
-import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
+import type {
+  AssetClass,
+  DataSource,
+  QuoteProvider,
+} from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
 import { classNames } from "@/shared/lib/class-names";
 import { Card } from "@/shared/ui/Card";
@@ -24,10 +30,17 @@ import { TrendIcon } from "@/shared/ui/TrendIcon";
 
 import { positionsTakeaway, signedAmount } from "../utils/dashboard-text";
 
+/** Ce qu'il faut pour dire la catégorie de chaque cours (règle d'or 19). */
+interface QuoteOrigins {
+  platformSource: DataSource | undefined;
+  providers: Record<string, QuoteProvider | null>;
+}
+
 function columns(
   currency: ReferenceCurrency,
   quotes: Record<string, LiveQuote>,
   tickSizes: Record<string, string>,
+  origins: QuoteOrigins,
 ): DataTableColumn<PositionResponse>[] {
   return [
     {
@@ -52,7 +65,16 @@ function columns(
         const live = quotes[row.symbol];
         const tickSize = tickSizes[row.symbol];
         if (live !== undefined && tickSize !== undefined) {
-          return <LivePrice live={live} tickSize={tickSize} />;
+          return (
+            <span className="inline-flex items-center gap-1">
+              <QuoteSourceMark
+                source={live.quote.source}
+                provider={origins.providers[row.symbol]}
+                platformSource={origins.platformSource}
+              />
+              <LivePrice live={live} tickSize={tickSize} />
+            </span>
+          );
         }
         return row.lastPrice === null ? (
           <span className="text-text-muted">pas encore reçu</span>
@@ -114,6 +136,8 @@ export function LivePositionsWidget({
   const { positions, isLoading, error, retry } = usePortfolioPositions(portfolioId, "OPEN");
   const { quotes } = useLiveQuotes(positions?.map((position) => position.symbol) ?? []);
   const tickSizes = useTickSizes();
+  const providers = useQuoteProviders();
+  const platformSource = useMarketFeedStatus().status?.source;
   const problem = error === null ? null : toProblem(error);
   const takeaway = positions === null ? null : positionsTakeaway(positions, currency);
   return (
@@ -142,7 +166,7 @@ export function LivePositionsWidget({
           <DataTable
             caption="Positions ouvertes en direct"
             hasCardsOnPhone
-            columns={columns(currency, quotes, tickSizes)}
+            columns={columns(currency, quotes, tickSizes, { platformSource, providers })}
             rows={positions}
             getRowId={(row) => row.symbol}
             emptyState={

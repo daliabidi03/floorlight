@@ -145,6 +145,10 @@ class OfficialCurveUsedResponse(CamelModel):
         description="Vrai : la courbe n'est pas celle de l'émetteur, l'écart est une estimation"
         " fixe"
     )
+    credit_spread_source: str | None = Field(
+        description="D'où vient l'écart de crédit ; aucune source sans écart"
+    )
+    method: str = Field(description="Comment la courbe officielle devient un prix")
 
 
 class BondFundamentalsResponse(CamelModel):
@@ -285,6 +289,8 @@ def _to_official_curve(curve: OfficialCurveUsed | None) -> OfficialCurveUsedResp
         retrieved_at=curve.retrieved_at,
         credit_spread_bps=curve.credit_spread_bps,
         is_spread_estimated=curve.is_spread_estimated,
+        credit_spread_source=curve.credit_spread_source,
+        method=curve.method,
     )
 
 

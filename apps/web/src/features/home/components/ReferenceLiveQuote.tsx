@@ -31,7 +31,11 @@ export function ReferenceLiveQuote({ symbol }: { symbol: string }) {
           <LivePrice live={live} tickSize={instrument.tickSize} />
           <span>{instrument.currency}</span>
           <PriceChange quote={live.quote} />
-          <QuoteSourceMark source={live.quote.source} platformSource={undefined} />
+          <QuoteSourceMark
+            source={live.quote.source}
+            provider={instrument.quoteProvider}
+            platformSource={undefined}
+          />
         </>
       )}
     </p>

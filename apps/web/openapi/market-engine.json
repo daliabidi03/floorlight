@@ -21017,6 +21017,23 @@
             "type": "boolean",
             "title": "Isspreadestimated",
             "description": "Vrai : la courbe n'est pas celle de l'émetteur, l'écart est une estimation fixe"
+          },
+          "creditSpreadSource": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Creditspreadsource",
+            "description": "D'où vient l'écart de crédit ; aucune source sans écart"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "description": "Comment la courbe officielle devient un prix"
           }
         },
         "type": "object",
@@ -21028,7 +21045,9 @@
           "day",
           "retrievedAt",
           "creditSpreadBps",
-          "isSpreadEstimated"
+          "isSpreadEstimated",
+          "creditSpreadSource",
+          "method"
         ],
         "title": "OfficialCurveUsedResponse"
       },

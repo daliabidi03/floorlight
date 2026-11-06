@@ -40,6 +40,9 @@ describe("résumé des marchés : textes calculés sur les données (ADR-022)", 
 
     expect(dataKindsOf(simulated)).toEqual(["simulated", "synthetic"]);
     expect(dataKindsOf(computed)).toEqual(["computed"]);
+    expect(dataKindsOf(fakeOverviewItem({ provider: "BCT", hasSyntheticHistory: false }))).toEqual([
+      "official",
+    ]);
     expect(sharedDataKinds([simulated, { ...simulated, symbol: "AB" }])).toEqual([
       "simulated",
       "synthetic",

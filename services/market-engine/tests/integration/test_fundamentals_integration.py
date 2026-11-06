@@ -274,11 +274,19 @@ def test_a_bond_priced_on_an_official_curve_names_it_with_its_dates(
     assert bund["bond"]["price"]["source"] == "COMPUTED_FROM_CURVE"
     # La source de la courbe est citée avec sa licence, sous la fiche
     assert "BUNDESBANK_YIELD_CURVE" in {source["code"] for source in bund["sources"]}
-    # L'OAT est calculée sur la courbe AAA de la BCE, plus un écart de crédit estimé
+    assert curve["creditSpreadSource"] is None
+    assert (
+        curve["method"] == "taux zéro de la Bundesbank, lissés par un ajustement de Nelson-Siegel"
+    )
+    # L'OAT est calculée sur la courbe AAA de la BCE, plus un écart tiré des taux de la BCE
     assert oat["officialCurve"]["code"] == "ECB_YIELD_CURVE"
     assert (oat["officialCurve"]["creditSpreadBps"], oat["officialCurve"]["isSpreadEstimated"]) == (
-        75,
+        97,
         True,
+    )
+    assert oat["officialCurve"]["creditSpreadSource"] == (
+        "taux à 10 ans de 4,44 % moins celui de l'Allemagne, 3,473 %, "
+        "BCE, statistiques de convergence, 09/2026"
     )
     # Le BTA tunisien n'a pas de courbe officielle : il reste simulé
     assert tunisian["officialCurve"] is None
@@ -532,3 +540,21 @@ def test_importing_the_retrieved_reports_gives_the_snapshot_back(
         "PETR4",
         "VALE3",
     ]
+
+
+def test_every_bond_above_its_curve_says_where_its_spread_comes_from(
+    database_engine: Engine,
+) -> None:
+    """Règle d'or 19 : un écart de crédit vient d'une donnée officielle, jamais d'un réglage."""
+    with database_engine.connect() as connection:
+        without_source = connection.execute(
+            text(
+                """
+                SELECT symbol FROM instruments
+                WHERE asset_class = 'BOND'
+                  AND (attributes ->> 'creditSpreadBps')::int <> 0
+                  AND NOT attributes ? 'creditSpreadSource'
+                """
+            )
+        ).all()
+    assert without_source == []

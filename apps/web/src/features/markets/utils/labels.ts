@@ -1,4 +1,5 @@
 import type {
+  QuoteProvider,
   AssetClass,
   DataSource,
   MarketMode,
@@ -94,6 +95,11 @@ export const DATA_KIND_OF_SOURCE: Record<DataSource, DataKind> = {
   // Obligation : prix calculé sur la courbe de taux officielle publiée, pas une cotation
   COMPUTED_FROM_CURVE: "computed",
 };
+
+/** La catégorie d'un cours (règle d'or 19) : celui de la BCT est officiel, pas une cotation différée. */
+export function quoteDataKind(source: DataSource, provider?: QuoteProvider | null): DataKind {
+  return source === "REAL_DELAYED" && provider === "BCT" ? "official" : DATA_KIND_OF_SOURCE[source];
+}
 
 /** L'origine d'un prix, en toutes lettres : « au cours de 94,36 (Réel différé) ». */
 export const SOURCE_LABELS: Record<DataSource, string> = {

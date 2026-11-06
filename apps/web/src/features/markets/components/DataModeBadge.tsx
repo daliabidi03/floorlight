@@ -1,10 +1,14 @@
 import { CirclePause, TriangleAlert } from "lucide-react";
 
-import type { DataSource, MarketStatusResponse } from "@/shared/lib/api/generated/market-engine";
+import type {
+  DataSource,
+  MarketStatusResponse,
+  QuoteProvider,
+} from "@/shared/lib/api/generated/market-engine";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { DataBadge } from "@/shared/ui/DataBadge";
 
-import { DATA_KIND_OF_SOURCE } from "../utils/labels";
+import { quoteDataKind } from "../utils/labels";
 import { fallbackExplanation } from "../utils/real-delayed";
 
 /**
@@ -15,10 +19,12 @@ import { fallbackExplanation } from "../utils/real-delayed";
 export function DataModeBadge({
   status,
   source,
+  provider,
   labelClassName,
 }: {
   status: MarketStatusResponse;
   source?: DataSource;
+  provider?: QuoteProvider | null;
   /** Classes du libellé (barre du haut : l'icône seule sous 380 px, le nom lu tout de même). */
   labelClassName?: string;
 }) {
@@ -48,7 +54,7 @@ export function DataModeBadge({
   }
   return (
     <DataBadge
-      kind={DATA_KIND_OF_SOURCE[source ?? status.source]}
+      kind={quoteDataKind(source ?? status.source, provider)}
       {...(labelClassName === undefined ? {} : { labelClassName })}
     />
   );

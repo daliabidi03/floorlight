@@ -35,7 +35,12 @@ export const TickerItem = memo(function TickerItem({
         <span className="inline-flex min-w-[10ch] font-numeric">
           <PriceChange quote={live.quote} />
         </span>
-        <QuoteSourceMark source={live.quote.source} platformSource={platformSource} isCompact />
+        <QuoteSourceMark
+          source={live.quote.source}
+          provider={instrument.quoteProvider}
+          platformSource={platformSource}
+          isCompact
+        />
       </Link>
     </li>
   );

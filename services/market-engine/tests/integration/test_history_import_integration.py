@@ -218,7 +218,7 @@ def test_the_bund_is_priced_on_the_bundesbank_curve_and_the_oat_on_the_ecb_curve
 
     bund = history(database_engine, "BUND-2035")
     oat = history(database_engine, "OAT-2036")
-    # Le prix du 29/12, au pas de 0,01 près : Bund sur la Bundesbank, OAT sur la BCE + 75 points
+    # Le prix du 29/12, au pas de 0,01 près : Bund sur la Bundesbank, OAT sur la BCE + 97 points
     assert float(bund[-1][1]) == pytest.approx(
         expected("BUND-2035", "BUNDESBANK_YIELD_CURVE"), abs=0.01
     )

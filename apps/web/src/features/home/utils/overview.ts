@@ -153,7 +153,9 @@ export function dataKindsOf(item: OverviewItemResponse): DataKind[] {
         ? "simulated"
         : item.provider === "OFFICIAL_CURVE"
           ? "computed"
-          : "real-delayed";
+          : item.provider === "BCT"
+            ? "official"
+            : "real-delayed";
   return item.hasSyntheticHistory ? [kind, "synthetic"] : [kind];
 }
 

@@ -10,6 +10,7 @@ import { ErrorState } from "@/shared/ui/ErrorState";
 import { KpiCard } from "@/shared/ui/KpiCard";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { useLiveValuation } from "../hooks/useLiveValuation";
@@ -86,11 +87,12 @@ export function PortfolioPage() {
         <>
           <header className="flex flex-wrap items-end justify-between gap-4">
             <div className="flex flex-col gap-2">
-              <p className="text-sm text-text-muted">
+              <p className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
                 <TermLabel
                   label={`Portefeuille en ${portfolio.referenceCurrency}`}
                   code="reference-currency"
                 />
+                <DataBadge kind="simulated" />
               </p>
               <h1 className="text-2xl hyphens-auto">{portfolio.name}</h1>
               <p className="text-sm text-text-muted">
