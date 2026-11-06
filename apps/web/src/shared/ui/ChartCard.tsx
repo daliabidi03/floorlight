@@ -12,6 +12,8 @@ interface ChartCardProps {
   takeaway?: ReactNode;
   /** Les mêmes données en tableau : sans survol, sans couleur, lisible par un lecteur d'écran. */
   dataTable: ReactNode;
+  /** Le tableau est la lecture principale : ses données restent dépliées, repliables. */
+  isDataOpen?: boolean;
   children: ReactNode;
 }
 
@@ -19,13 +21,20 @@ interface ChartCardProps {
  * Carte d'un graphique (docs/02 §6) : titre, unité et période, le graphique, la ligne « À retenir »
  * et ses données en tableau, dépliées à la demande.
  */
-export function ChartCard({ title, subtitle, takeaway, dataTable, children }: ChartCardProps) {
+export function ChartCard({
+  title,
+  subtitle,
+  takeaway,
+  dataTable,
+  isDataOpen = false,
+  children,
+}: ChartCardProps) {
   return (
     <Card title={title} description={subtitle} headingLevel={3}>
       <div className="flex flex-col gap-3">
         {children}
         {takeaway !== undefined && <TakeawayLine>{takeaway}</TakeawayLine>}
-        <details className="text-sm">
+        <details className="text-sm" open={isDataOpen}>
           <summary className="cursor-pointer text-text-muted hover:text-text">
             Voir les données
           </summary>

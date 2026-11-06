@@ -29,11 +29,19 @@ export function DataTableCards<Row>({
           )}
           <dl className="mt-3 flex flex-col gap-2 border-t border-border pt-3 text-sm">
             {otherColumns.map((column) => (
-              <div key={column.key} className="flex items-baseline justify-between gap-4">
+              <div
+                key={column.key}
+                className={
+                  column.isSentence === true
+                    ? "flex flex-col gap-1"
+                    : "flex items-baseline justify-between gap-4"
+                }
+              >
                 <dt className="text-text-muted">{column.header}</dt>
                 <dd
                   className={classNames(
-                    "min-w-0 text-right text-text",
+                    "min-w-0 text-text",
+                    column.isSentence !== true && "text-right",
                     column.isNumeric === true && "font-numeric",
                   )}
                 >

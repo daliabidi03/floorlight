@@ -1091,6 +1091,15 @@ Migration Alembic 0006.
 |---|---|---|
 | `portfolio_recommendations` | chaque proposition, figée telle que montrée (`content`) ; `portfolio_id` et `owner_id` viennent de `core`, sans clé étrangère | IA-PRD-02 |
 
+### 4.5 Construit en tranche 7e (agent de trading, ADR-028 D13) — écarts avec le plan
+
+Migration Alembic 0007. Les tables prévues `agents` et `agent_decisions` ne sont pas créées : un entraînement, ses mesures et ses décisions forment un tout figé, lu d'un seul bloc et jamais interrogé ligne à ligne.
+
+| Table | Rôle | Exigences |
+|---|---|---|
+| `agent_runs` | chaque entraînement, figé tel que montré (`content`) : comparaison, régimes, importance, courbes, décisions, sources ; `owner_id` vient de `core`, sans clé étrangère | IA-AGT-01 à 04, UI-09 |
+| `agent_decision_reviews` | l'avis d'un utilisateur sur une décision (`run_id`, `day`), à part du résultat figé | IA-AGT-04 |
+
 ---
 
 ## 5. Schéma `risklab` (risk-lab)

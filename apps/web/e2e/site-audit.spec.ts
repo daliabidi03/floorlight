@@ -78,6 +78,7 @@ const CLIENT_START = [
   "/transactions",
   "/strategies",
   "/my-analyses",
+  "/ai-agent",
   "/academy",
   "/academy/progress",
   "/academy/advanced-strategies",

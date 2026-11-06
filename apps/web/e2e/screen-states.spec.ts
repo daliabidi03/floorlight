@@ -35,6 +35,7 @@ const CLIENT_SCREENS = [
   "/transactions",
   "/strategies",
   "/my-analyses",
+  "/ai-agent",
   "/academy",
   "/academy/progress",
   "/academy/advanced-strategies",

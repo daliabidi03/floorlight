@@ -122,6 +122,8 @@ Ajoutées le 03/11/2026 (Phase 7, tranche 7a, ADR-028), dans `ai-service` : NumP
 
 Ajoutée le 05/11/2026 (Phase 7, tranche 7d, ADR-028 D12), dans `ai-service` : **SciPy 1.18.1** (BSD-3-Clause ; optimisation sous contraintes de Markowitz). Elle était déjà présente par scikit-learn et statsmodels : la déclarer fixe la dépendance directe.
 
+Ajoutées le 06/11/2026 (Phase 7, tranche 7e, ADR-028 D13), dans `ai-service` : **Gymnasium 1.4.0** (MIT ; l'environnement de l'agent) et **Stable-Baselines3 2.9.2** (MIT ; PPO et DQN).
+
 Ajoutées le 05/11/2026 (Phase 7, tranche 7c, ADR-028 D10), dans `ai-service` : **transformers 5.22.1** (Apache-2.0 ; FinBERT et la traduction du jeu de sentiment), **sentencepiece 0.2.2** (Apache-2.0) et **sacremoses 0.2.0** (MIT), nécessaires au modèle de traduction. Le modèle FinBERT n'est pas dans l'image : il est téléchargé dans le volume `ai-models`.
 
 Ajoutée le 31/10/2026 (refonte visuelle 2, ADR-022 D7), dans `market-engine` : **pycountry 26.2.16** (LGPL-2.1, version du 17/02/2026, utilisée comme bibliothèque, sans modification) : la table officielle ISO 3166-1, pour relier le code alpha-3 de la Banque mondiale au code numérique des contours de la carte de l'inflation.

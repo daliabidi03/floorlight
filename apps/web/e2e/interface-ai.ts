@@ -68,6 +68,7 @@ export async function mockAi(page: Page): Promise<void> {
     route.fulfill({ json: { latestRun: null, analysedArticles: 0, credit: "FinBERT" } }),
   );
   await page.route("**/api/v1/ai/asset-analyses", (route) => route.fulfill({ json: [] }));
+  await page.route("**/api/v1/ai/agent-runs", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/v1/ai/asset-score-models", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/v1/ai/trend-models", (route) => route.fulfill({ json: trendModels }));
   await page.route("**/api/v1/ai/prediction-analyses", (route) => route.fulfill({ json: [] }));

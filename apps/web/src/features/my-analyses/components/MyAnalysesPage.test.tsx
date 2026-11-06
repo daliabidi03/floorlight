@@ -10,6 +10,7 @@ import {
   TRADER_PERMISSIONS,
 } from "@/test/fake-api";
 import { FAKE_PAIRS_SUMMARY } from "@/test/fake-advanced-strategies";
+import { fakeAgentRun, fakeAgentRunSummary } from "@/test/fake-agent";
 import { fakeAssetScore, fakeMarketSignals, fakePredictionAnalysis } from "@/test/fake-ai";
 import { fakeBacktest, fakeBacktestSummary } from "@/test/fake-strategies";
 import { jsonResponse, renderAppAt } from "@/test/render";
@@ -35,6 +36,7 @@ const SECOND = fakeBacktest({
 function stubAnalyses(handlers: Record<string, FakeHandler> = {}, account = TRADER) {
   return stubPlatform({
     ...sessionHandlers(account),
+    "GET /api/v1/ai/agent-runs": () => jsonResponse(200, []),
     "GET /api/v1/market/backtests": () =>
       jsonResponse(200, [fakeBacktestSummary(SECOND), fakeBacktestSummary(FIRST)]),
     "GET /api/v1/market/backtests/b1": () => jsonResponse(200, FIRST),
@@ -47,6 +49,23 @@ function stubAnalyses(handlers: Record<string, FakeHandler> = {}, account = TRAD
 }
 
 describe("Mes analyses (UI-09)", () => {
+  it("garde mes entraînements de l'agent : chacun se rouvre, face à l'achat conservé", async () => {
+    const run = fakeAgentRun();
+    stubAnalyses({
+      "GET /api/v1/ai/agent-runs": () => jsonResponse(200, [fakeAgentRunSummary(run)]),
+    });
+    await renderAppAt("/my-analyses");
+
+    const table = await screen.findByRole("table", { name: "Mes entraînements de l'agent" });
+    const row = within(table).getByRole("row", { name: /KO/ });
+    expect(row).toHaveTextContent("+8,0 %");
+    expect(row).toHaveTextContent("+12,0 %");
+    expect(within(row).getByRole("link", { name: "KO" })).toHaveAttribute(
+      "href",
+      "/ai-agent?run=run-1",
+    );
+  });
+
   it("liste mes backtests : rouvrables, exportables en PDF, la meilleure stratégie de chacun", async () => {
     stubAnalyses();
     await renderAppAt("/my-analyses");

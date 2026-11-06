@@ -35,6 +35,8 @@ dependencies = [
   "sentencepiece>=0.2.2",
   "sacremoses>=0.2.0",
   "scipy>=1.17",
+  "gymnasium>=1.0",
+  "stable-baselines3>=2.4",
 ]
 
 [dependency-groups]

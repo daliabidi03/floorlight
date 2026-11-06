@@ -55,3 +55,19 @@ export function niceRangeTicks(
   }
   return ticks;
 }
+
+/** Une date sur `every`, sans répéter un libellé : deux repères d'un même mois n'en font qu'un. */
+export function distinctAxisLabels(
+  dates: string[],
+  every: number,
+  format: (day: string) => string,
+): { index: number; label: string }[] {
+  const labels: { index: number; label: string }[] = [];
+  dates.forEach((day, index) => {
+    const label = format(day);
+    if (index % every === 0 && label !== labels.at(-1)?.label) {
+      labels.push({ index, label });
+    }
+  });
+  return labels;
+}

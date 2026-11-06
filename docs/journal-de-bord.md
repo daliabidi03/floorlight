@@ -5,6 +5,33 @@
 
 ---
 
+## 06/11/2026 — Tranche 7e : agent de trading (IA-AGT-01 à 04)
+
+### Fait
+
+- **Agent par renforcement (IA-AGT-01, ADR-028 D13) :** environnement Gymnasium, PPO et DQN (Stable-Baselines3), mêmes coûts que le trading manuel (`libs/execution-model`), en job, sur l'historique réel de l'instrument choisi.
+- **État (IA-AGT-02, complète IA-SNT-03) :** les variables de la prédiction, dont le sentiment, et la position courante.
+- **Régime et stratégie (IA-AGT-03) :** le régime de chaque séance, la stratégie proposée, et ce que l'agent a réellement fait dans chaque régime.
+- **Journal et avis (IA-AGT-04) :** chaque décision avec sa confiance et ce qui l'a portée (occultation, F-AI-19) ; comparaison à l'achat conservé et au croisement de moyennes (F-AI-18) ; avis « d'accord / pas d'accord » gardé à part.
+- **Mes analyses (UI-09) :** chaque entraînement se rouvre tel qu'il a été calculé.
+- **Une erreur de conception trouvée en lisant le résultat :** à 40 000 pas, PPO ne faisait plus aucune opération. La première récompense pénalisait chaque jour de baisse : le calcul à la main donne -0,24 % par séance contre +0,05 % de rendement moyen, donc ne jamais investir était la meilleure réponse. Corrigé d'après ce calcul, pas d'après l'année de test : seule une baisse record se paie, et la somme vaut rendement total moins baisse maximale (F-AI-17).
+- **Résultat réel sur KO, une seule graine et une année de test à +39,6 % :** PPO -1,4 % (30 opérations), DQN +9,2 % (61 opérations), croisement +17,5 %. L'agent fait moins bien que l'achat conservé, et l'écran le dit.
+- **Corrigé dans un composant partagé :** `LineChart` répétait deux fois un même mois sur son axe (`distinctAxisLabels`) ; `DataTableCards` accepte une phrase sous son libellé (`isSentence`) ; `ChartCard` peut garder ses données ouvertes (`isDataOpen`).
+- **Vérifié en lançant :** parcours réel (entraîner, lire, juger, recharger, rouvrir depuis Mes analyses), état vide, et état d'erreur avec ai-service arrêté. Captures en sombre et clair à 1 440, 768 et 390 px : aucun débordement, console propre.
+- **Non fait, règle des sous-agents :** quatre sous-agents ont déjà été utilisés dans cette session. La critique de design indépendante attend une prochaine session.
+- **Pas de trace de performance :** cet écran n'ajoute aucune animation.
+
+### Prochaine étape
+
+Tranche 7f : Données IA (ADM-04, OBJ-07), puis rituel de fin de Phase 7.
+
+### Problèmes ouverts
+
+- **À décider au rituel :** l'agent s'explique par occultation, `PROMPTS.md` parle de SHAP pour tous les modèles.
+- Un seul pli hors échantillon pour l'agent, écart assumé (ADR-028 D13).
+
+---
+
 ## 06/11/2026 — Logo et palette sur le reste du site
 
 ### Fait
