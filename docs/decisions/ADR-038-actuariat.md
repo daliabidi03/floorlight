@@ -46,3 +46,36 @@ Le sujet demande de modéliser des produits d'assurance, d'estimer les primes, l
 Les conditions d'un produit sont des montants en `numeric`, et des chargements en parts du tarif. Un produit s'archive et ne se supprime pas : une analyse peut le citer.
 
 **Tarif et devise :** les modèles apprennent sur des contrats automobiles en euros. Un tarif ne se calcule donc que pour un produit de la branche automobile en euros : convertir ou transposer ferait croire à une précision qui n'existe pas. Un produit d'une autre branche ou d'une autre devise reste utilisable pour la simulation de ruine, avec ses propres hypothèses.
+
+## D4 — Tarifer : trois algorithmes, une référence, un modèle refait à la demande (tranche 9b)
+
+**Trois choix pour l'utilisateur,** avec les variables qu'il retient : GLM (Poisson pour la fréquence, Gamma pour le coût), GLM Tweedie sur la prime pure, gradient boosting (fréquence et coût). Le GLM découpe les âges en tranches : leur effet n'est pas droit.
+
+**Résultat du 06/11/2026, 20 000 contrats mis de côté :**
+
+| Tarif | Déviance de la prime | Déviance de la fréquence | Déviance du coût | Gini |
+|---|---|---|---|---|
+| Prime unique (référence) | 34,09 | 0,472 | 1,397 | 0 |
+| GLM | 33,62 | 0,454 | **1,504** | 0,313 |
+| GLM Tweedie | 33,53 | non mesurée | non mesurée | 0,324 |
+| Gradient boosting | 33,38 | 0,455 | 1,379 | 0,374 |
+
+**Ce que ce tableau dit honnêtement :** tous les tarifs battent la prime unique. Mais sur le coût moyen seul, le GLM fait **moins bien** que la référence : 3 200 sinistres pour plus de 70 paramètres. L'écran le dit. Le coût moyen de ce jeu se prédit mal, ce que la littérature constate aussi : presque tout le gain vient de la fréquence.
+
+**Le modèle n'est pas gardé.** Le fichier de contrats est versionné, le calcul a une graine, et un test vérifie que deux entraînements donnent le même tarif. Le calculateur refait donc le modèle à la demande et le garde en mémoire.
+
+| Option | Pour | Contre |
+|---|---|---|
+| **Refaire à la demande (retenue)** | aucun fichier de modèle, aucune désérialisation à sécuriser ; une version = fichier + algorithme + variables + graine | premier calcul de 1 à 4 secondes |
+| Enregistrer le modèle dans MLflow | premier calcul immédiat | fichiers `pickle` à recharger, pour un gain d'une seconde |
+
+MLflow garde les mesures (`floorlight-actuarial-models`), comme pour les modèles du stress testing.
+
+**Explication.** Pour un contrat, chaque combinaison de variables est rejouée sur 48 contrats de fond : c'est la définition de SHAP, calculée exactement, en euros de prime, quel que soit l'algorithme (F-ACT-07). 512 combinaisons au plus, 0,3 seconde. LIME sert de contrôle sur la variable principale.
+
+**Écarté : SHAP sur les arbres (`TreeExplainer`).** Il travaille sur le logarithme de chaque modèle, fréquence et coût à part, et ne couvre pas les GLM : l'utilisateur lirait des unités différentes selon l'algorithme.
+
+**Incertitude.** Le tarif est réappris 6 fois sur un tirage avec remise, et le demi-écart entre les quantiles 10 et 90 donne une marge relative (F-ACT-06). Cette marge mesure le modèle, pas le hasard des sinistres.
+
+**Écart avec le plan :** XGBoost n'est pas utilisé. `HistGradientBoostingRegressor` de scikit-learn gère déjà les pertes de Poisson et Gamma, et garde l'image plus légère (ADR-037 D7).
+

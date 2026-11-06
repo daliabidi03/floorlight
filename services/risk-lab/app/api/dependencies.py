@@ -11,6 +11,8 @@ from app.core.config import Settings
 from app.core.database import DatabaseProbe
 from app.ml.model_store import ModelStore
 from app.services.job_service import JobService
+from app.services.pricing_repository import PricingRepository
+from app.services.pricing_service import PricingService
 from app.services.product_repository import ProductRepository
 from app.services.product_service import ProductService
 from app.services.scenario_repository import ScenarioRepository
@@ -108,3 +110,15 @@ def get_products(engine: EngineDependency, clock: ClockDependency) -> ProductSer
 
 
 Products = Annotated[ProductService, Depends(get_products)]
+
+
+def get_pricing(
+    engine: EngineDependency,
+    clock: ClockDependency,
+    products: Products,
+    store: Annotated[ModelStore, Depends(get_model_store)],
+) -> PricingService:
+    return PricingService(JobRepository(engine), PricingRepository(engine), products, store, clock)
+
+
+Pricing = Annotated[PricingService, Depends(get_pricing)]

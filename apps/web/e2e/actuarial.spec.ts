@@ -4,6 +4,7 @@ import { analyzeAccessibility } from "./accessibility";
 import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
 
 const ANALYST_EMAIL = "analyste@floorlight.test";
+const TRAINING_TIMEOUT_MS = 60_000;
 
 /** Actuariat sur la plateforme réelle (ACT-00 à ACT-04) : du produit à la provision. */
 test.describe("actuariat sur la plateforme démarrée", () => {
@@ -39,6 +40,44 @@ test.describe("actuariat sur la plateforme démarrée", () => {
 
     const axe = await analyzeAccessibility(page);
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("tarifer : entraîner, comparer, calculer une prime expliquée", async ({ page }) => {
+    test.setTimeout(test.info().timeout + TRAINING_TIMEOUT_MS);
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, ANALYST_EMAIL);
+    await page.goto("/actuarial");
+
+    const productName = `Auto tiers ${String(Date.now())}`;
+    await page.getByRole("button", { name: "Créer un produit" }).first().click();
+    const editor = page.getByRole("dialog", { name: "Créer un produit" });
+    await editor.getByLabel("Nom du produit").fill(productName);
+    await editor.getByRole("button", { name: "Enregistrer le produit" }).click();
+    await expect(editor).toBeHidden();
+
+    await page.getByRole("tab", { name: "Tarification" }).click();
+    const modelName = `Tarif ${String(Date.now())}`;
+    await page.getByLabel("Nom du tarif").fill(modelName);
+    await page.getByRole("button", { name: "Entraîner le tarif" }).click();
+    await expect(page.getByText("Tarif entraîné")).toBeVisible({ timeout: TRAINING_TIMEOUT_MS });
+
+    const comparison = page.getByRole("table", { name: "Comparaison des tarifs" });
+    await expect(comparison).toContainText(modelName);
+    await expect(page.getByText(/bat la prime unique/)).toBeVisible();
+
+    await page.getByLabel("Tarif", { exact: true }).selectOption({ label: modelName });
+    await page.getByLabel("Produit", { exact: true }).selectOption({ label: productName });
+    await page.getByRole("button", { name: "Calculer la prime" }).click();
+    await expect(page.getByRole("heading", { name: /Prime commerciale/ })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText(/Simulation éducative/)).toBeVisible();
+    await expect(page.getByText(/de la moyenne du portefeuille/)).toBeVisible();
+
+    await page.getByRole("tab", { name: "Produits" }).click();
+    await page.getByRole("button", { name: `Archiver ${productName}` }).click();
+    await expect(page.getByRole("button", { name: `Réactiver ${productName}` })).toBeVisible();
     expect(consoleProblems).toEqual([]);
   });
 });

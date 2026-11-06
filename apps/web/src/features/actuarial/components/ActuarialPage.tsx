@@ -4,9 +4,10 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { PillTabs } from "@/shared/ui/PillTabs";
 
 import { InsuranceDatasetCard } from "./InsuranceDatasetCard";
+import { PricingPanel } from "./PricingPanel";
 import { ProductsCard } from "./ProductsCard";
 
-type ActuarialTab = "products";
+type ActuarialTab = "products" | "pricing";
 
 /** Le module d'actuariat (ACT-00 à ACT-04) : du produit à la provision, sur de vrais contrats. */
 export function ActuarialPage() {
@@ -32,6 +33,7 @@ export function ActuarialPage() {
               </div>
             ),
           },
+          { value: "pricing", label: "Tarification", content: <PricingPanel /> },
         ]}
       />
     </div>

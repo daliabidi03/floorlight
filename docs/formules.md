@@ -202,6 +202,12 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ST-17 | Écart entre deux banques | XAI-ST-03, 05, 06 | `stress_attribution.py` (`gap_contributions`, `scaled_to`) | `test_stress_attribution.py` |
 | F-ST-18 | Pertes par canal | XAI-ST-04 | `stress_attribution.py` (`loss_channels`) | `test_stress_attribution.py` |
 | F-ACT-01 | Fréquence, coût moyen, prime pure d'un portefeuille | ACT-01 | `insurance_data.py` (`summary_of`) | `test_insurance_data.py` |
+| F-ACT-02 | Prime pure d'un contrat | ACT-01 | `pricing_models.py` (`predict_premium`) | `test_pricing_models.py` |
+| F-ACT-03 | Part couverte : franchise et plafond | ACT-00, ACT-01 | `pricing.py` (`coverage_factor`) | `test_pricing.py` |
+| F-ACT-04 | Prime commerciale | ACT-01 | `pricing.py` (`commercial_premium`) | `test_pricing.py` |
+| F-ACT-05 | Courbe de Lorenz et indice de Gini | ACT-01 | `pricing.py` (`lorenz_curve`) | `test_pricing.py` |
+| F-ACT-06 | Incertitude d'un tarif | ACT-01 | `pricing.py` (`relative_spread`) | `test_pricing.py` |
+| F-ACT-07 | Part de chaque variable, en euros | ACT-01, XAI-00 | `pricing_models.py` (`explain_contract`) | `test_pricing_models.py` |
 
 ## Marché (F-MKT)
 
@@ -1986,3 +1992,51 @@ Ici, les joueurs sont les chocs du scénario, et v(S) est l'écart de solvabilit
 **Exemple à la main.** Deux contrats, 1 an et 3 ans, 2 sinistres pour 900 EUR : fréquence 2 / 4 = 0,5 par an ; coût moyen 900 / 2 = 450 EUR ; prime pure 900 / 4 = 225 EUR, soit 0,5 × 450.
 
 **Unité :** sinistres par an, euros, euros par an. **Test :** `test_the_summary_by_hand`.
+
+### F-ACT-02 — La prime pure d'un contrat
+
+**Définition.** Prime pure = fréquence × coût moyen, chacun prédit pour ce contrat. Un modèle Tweedie prédit directement la prime pure.
+
+**Exemple à la main.** 0,08 sinistre par an à 1 900 EUR : 0,08 × 1 900 = 152 EUR par an.
+
+**Unité :** euros par an. **Test :** `test_the_premium_is_the_frequency_times_the_mean_cost`.
+
+### F-ACT-03 — La part couverte : franchise et plafond
+
+**Définition.** Part = E[(min(X, L) − d)⁺] / E[X], sur les sinistres observés, avec X le coût, d la franchise, L le plafond. Un sinistre sous la franchise ne coûte rien à l'assureur ; au-dessus du plafond, il s'arrête au plafond.
+
+**Exemple à la main.** Sinistres de 100 et 300 EUR, soit 200 en moyenne. Franchise 150 : 0 et 150 payés, 75 en moyenne, part de 37,5 %. Plafond 200 : 100 et 200 payés, part de 75 %. Franchise 50 et plafond 200 : 50 et 150 payés, part de 50 %.
+
+**Unité :** part de 0 à 1. **Test :** `test_a_deductible_by_hand`, `test_a_limit_by_hand`, `test_a_deductible_and_a_limit_together_by_hand`.
+
+### F-ACT-04 — La prime commerciale
+
+**Définition.** Prime commerciale = prime pure / (1 − frais − bénéfice). Les chargements sont des parts du tarif, pas de la prime pure.
+
+**Exemple à la main.** Prime pure 70 EUR, frais 25 %, bénéfice 5 % : 70 / 0,70 = 100 EUR, dont 25 de frais, 5 de bénéfice et 70 pour les sinistres. Ajouter 30 % à 70 donnerait 91 EUR : il manquerait de quoi payer les chargements promis.
+
+**Arrondi :** au centime, arrondi bancaire (`HALF_EVEN`). **Test :** `test_loadings_are_shares_of_the_price_not_of_the_pure_premium`.
+
+### F-ACT-05 — La courbe de Lorenz et l'indice de Gini
+
+**Définition.** Les contrats sont classés du moins risqué au plus risqué selon le tarif. La courbe porte, pour chaque part de l'exposition, la part de la charge observée. Gini = 1 − 2 × aire sous la courbe.
+
+**Exemple à la main.** Deux contrats d'un an, un seul sinistré et bien classé : la courbe passe par (0 ; 0), (0,5 ; 0), (1 ; 1). Aire = 1/4, Gini = 1/2. Mal classés, le Gini vaut −1/2.
+
+**Unité :** sans unité. **Source :** Frees, Meyers et Cummings, « Summarizing Insurance Scores Using a Gini Index », *JASA*, 2011. **Test :** `test_the_gini_by_hand`.
+
+### F-ACT-06 — L'incertitude d'un tarif
+
+**Définition.** Le tarif est réappris 6 fois sur un tirage avec remise. Pour chaque contrat, (q90 − q10) / (2 × médiane) ; la marge est la médiane sur 1 000 contrats. L'intervalle affiché vaut prime × (1 ± marge).
+
+**Exemple à la main.** Cinq réapprentissages donnent 80, 90, 100, 110, 120. Par interpolation, q10 = 84, q90 = 116, médiane 100 : 32 / 200 = 16 %.
+
+**Limite :** cette marge mesure le modèle, pas le hasard des sinistres. **Test :** `test_the_spread_by_hand`.
+
+### F-ACT-07 — La part de chaque variable, en euros
+
+**Définition.** La valeur de Shapley (F-ST-16), avec v(S) = moyenne de la prime prédite quand le contrat garde ses valeurs sur les variables de S et que le reste vient de 48 contrats de fond. Les parts s'additionnent : Σ φᵢ = prime du contrat − prime moyenne du fond.
+
+**Exemple à la main.** Celui de F-ST-16 : v(∅) = 0, v(a) = 1, v(b) = 2, v(a, b) = 4 donne 1,5 et 2,5.
+
+**Unité :** euros de prime pure, avant franchise et plafond. **Test :** `test_the_shares_add_up_to_the_gap_with_the_average_contract`, sur les trois algorithmes.

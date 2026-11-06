@@ -5,17 +5,26 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Path, status
 
-from app.api.dependencies import Products
+from app.api.dependencies import Pricing, Products
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.schemas.actuarial import (
     InsuranceDatasetResponse,
+    PricingModelRequest,
+    PricingModelResponse,
+    PricingVariableResponse,
     ProductRequest,
     ProductResponse,
     ProductStatusRequest,
+    QuoteRequest,
+    QuoteResponse,
+    pricing_variables,
     to_dataset_response,
+    to_pricing_model,
     to_product_response,
+    to_quote_response,
 )
+from app.schemas.jobs import JobResponse, to_job_response
 from app.services.insurance_data import load_policies, summary_of
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, require_permission
 
@@ -93,3 +102,55 @@ def set_insurance_product_status(
     products: Products,
 ) -> ProductResponse:
     return to_product_response(products.set_archived(user, product_id, request.is_archived))
+
+
+@router.get(
+    "/pricing-variables",
+    operation_id="listPricingVariables",
+    summary="Les variables d'un tarif : bornes et valeurs possibles",
+    response_model=list[PricingVariableResponse],
+)
+def list_pricing_variables() -> list[PricingVariableResponse]:
+    return pricing_variables()
+
+
+@router.post(
+    "/pricing-models",
+    operation_id="startPricingTraining",
+    summary="Entraîner un modèle de tarification : un calcul long",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=JobResponse,
+    responses=VALIDATION_RESPONSES,
+)
+def start_pricing_training(
+    request: PricingModelRequest, user: CurrentUser, pricing: Pricing
+) -> JobResponse:
+    job = pricing.enqueue(user, request.name, request.algorithm, request.variables)
+    return to_job_response(job)
+
+
+@router.get(
+    "/pricing-models",
+    operation_id="listPricingModels",
+    summary="Mes modèles de tarification, à comparer",
+    response_model=list[PricingModelResponse],
+)
+def list_pricing_models(user: CurrentUser, pricing: Pricing) -> list[PricingModelResponse]:
+    return [to_pricing_model(row) for row in pricing.models(user)]
+
+
+@router.post(
+    "/pricing-models/{modelId}/quotes",
+    operation_id="quotePremium",
+    summary="La prime d'un contrat, expliquée",
+    response_model=QuoteResponse,
+    responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
+)
+def quote_premium(
+    model_id: Annotated[UUID, Path(alias="modelId")],
+    request: QuoteRequest,
+    user: CurrentUser,
+    pricing: Pricing,
+) -> QuoteResponse:
+    quote = pricing.quote(user, model_id, request.product_id, request.contract.to_contract())
+    return to_quote_response(quote)

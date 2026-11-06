@@ -257,7 +257,8 @@ export function LineChart({
                   key={index}
                   x={xOf(index)}
                   y={baseline + AXIS_LABEL_OFFSET}
-                  textAnchor="middle"
+                  // Le dernier libellé s'aligne sur le bord : centré, il sortirait du graphique
+                  textAnchor={index === count - 1 ? "end" : "middle"}
                   className="fill-text-muted font-numeric text-[11px]"
                 >
                   {label}
