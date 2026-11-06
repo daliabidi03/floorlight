@@ -17,6 +17,7 @@ from app.services.candle_service import CandleService
 from app.services.catalogue_cache import CatalogueCache
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.catalogue_service import CatalogueService
+from app.services.data_refresh_service import DataRefreshService
 from app.services.data_source_admin_service import DataSourceAdminService
 from app.services.data_source_repository import DataSourceRepository
 from app.services.economic_calendar_service import EconomicCalendarService
@@ -97,7 +98,13 @@ def get_catalogue_service(
     request: Request, engine: Annotated[Engine, Depends(get_database_engine)]
 ) -> CatalogueService:
     cache: CatalogueCache = request.app.state.catalogue_cache
-    return CatalogueService(CatalogueRepository(engine), LinkCheckRepository(engine), cache)
+    return CatalogueService(
+        CatalogueRepository(engine),
+        LinkCheckRepository(engine),
+        CandleRepository(engine),
+        DataSourceRepository(engine),
+        cache,
+    )
 
 
 def get_market_status_service(
@@ -228,15 +235,21 @@ def get_news_feed_admin_service(
 
 def get_instrument_admin_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
-    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
 ) -> InstrumentAdminService:
-    return InstrumentAdminService(engine, lambda: clock().date())
+    return InstrumentAdminService(engine)
 
 
 def get_data_source_admin_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
 ) -> DataSourceAdminService:
-    return DataSourceAdminService(engine)
+    return DataSourceAdminService(engine, clock)
+
+
+def get_data_refresh_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> DataRefreshService:
+    return DataRefreshService(engine)
 
 
 def get_execution_parameters_service(
@@ -380,6 +393,7 @@ RealHistories = Annotated[RealHistoryService, Depends(get_real_history_service)]
 NewsFeedAdmin = Annotated[NewsFeedAdminService, Depends(get_news_feed_admin_service)]
 InstrumentAdmin = Annotated[InstrumentAdminService, Depends(get_instrument_admin_service)]
 DataSourceAdmin = Annotated[DataSourceAdminService, Depends(get_data_source_admin_service)]
+DataRefreshes = Annotated[DataRefreshService, Depends(get_data_refresh_service)]
 ExecutionParametersManager = Annotated[
     ExecutionParametersService, Depends(get_execution_parameters_service)
 ]

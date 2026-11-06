@@ -308,7 +308,7 @@ Présentation des résultats sous forme de :
 L'administrateur gère efficacement :
 
 - **ADM-01** — Les **comptes utilisateurs et leurs autorisations**.
-- **ADM-02** — Les **données du marché et les actualités**.
+- **ADM-02** — Les **données du marché et les actualités**. Décision de l'utilisateur du 05/11/2026 (ADR-035) : l'administrateur **gère** ces données, il ne les invente pas. Il active ou masque un instrument du catalogue, corrige ses textes descriptifs, gère les flux d'actualités et les sources, relance une mise à jour, voit l'état de chaque source. Il ne crée pas d'instrument : un nouvel instrument n'entre que par l'import du catalogue à partir des listes officielles (`task data:catalogue`), avec ses sources. Chaque instrument, dans l'administration comme dans les fiches, montre ses liens officiels (au moins un ; s'il n'a pas de site d'émetteur, la page officielle de sa place ou de l'institution, avec la raison) et son historique : source nommée, période, dernière mise à jour, nombre de séances, page officielle quand elle existe.
 - **ADM-03** — Les **modules de formation et les contenus pédagogiques**.
 - **ADM-04** — Les **données utilisées par les modèles d'IA**.
 - **ADM-05** — Les **scénarios de stress testing**.
@@ -319,7 +319,7 @@ L'administrateur gère efficacement :
 - **ADM-10** — Les différents **scénarios de marché**.
 - **ADM-11** — Consulter les **statistiques globales** de la plateforme.
 - **ADM-12** — **Superviser le fonctionnement** de la plateforme.
-  *Acceptation (ADM) :* console d'administration avec un écran par élément (liste, recherche, création, modification, archivage) ; modèles IA : versions, métriques, activation, ré-entraînement ; statistiques : utilisateurs actifs, ordres, concours, usage des modules ; supervision : état des services, erreurs, latence (Grafana) ; chaque action d'administration est auditée.
+  *Acceptation (ADM) :* console d'administration avec un écran par élément (liste, recherche, création, modification, archivage ; pour ADM-02, ni création ni caractéristiques financières) ; modèles IA : versions, métriques, activation, ré-entraînement ; statistiques : utilisateurs actifs, ordres, concours, usage des modules ; supervision : état des services, erreurs, latence (Grafana) ; chaque action d'administration est auditée.
 
 ---
 

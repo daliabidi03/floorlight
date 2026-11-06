@@ -22,6 +22,7 @@ import { changeRatioOf, QUOTE_SOURCE_BADGES } from "../utils/public-quote";
 import { InstrumentTermsCard } from "./InstrumentTermsCard";
 import { NewsArticleItem } from "./NewsArticleItem";
 import { NonTradableBadge } from "./NonTradableBadge";
+import { InstrumentHistoryCard } from "./InstrumentHistoryCard";
 import { OfficialLinksCard } from "./OfficialLinksCard";
 import { PriceChart } from "./PriceChart";
 import { SessionStateBadge } from "./SessionStateBadge";
@@ -181,7 +182,10 @@ export function PublicInstrumentPage() {
             </Card>
           )}
 
-          <OfficialLinksCard instrument={instrument} />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <OfficialLinksCard instrument={instrument} />
+            <InstrumentHistoryCard instrument={instrument} />
+          </div>
 
           {instrument.isTradable && (
             <p className="flex flex-wrap items-center gap-3 border-t border-border pt-6 text-text-muted">

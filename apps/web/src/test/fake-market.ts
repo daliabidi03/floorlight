@@ -1,5 +1,8 @@
 import type { QuoteResponse } from "@/shared/lib/api/generated/core-api";
 import type {
+  AdminInstrumentDetailResponse,
+  DataRefreshResponse,
+  InstrumentHistoryResponse,
   AdminDataSourceResponse,
   AdminInstrumentResponse,
   BondFundamentalsResponse,
@@ -163,6 +166,24 @@ export const FAKE_INSTRUMENTS: InstrumentSummary[] = [
   },
 ];
 
+export const FAKE_INSTRUMENT_HISTORY: InstrumentHistoryResponse = {
+  sourceCode: "YAHOO_FINANCE",
+  sourceName: "Yahoo Finance",
+  sourceUrl: "https://finance.yahoo.com",
+  isSynthetic: false,
+  firstDay: "2021-10-27",
+  lastDay: "2026-10-26",
+  sessions: 1258,
+  updatedAt: "2026-10-27T23:10:00Z",
+  officialPage: {
+    kind: "HISTORY",
+    label: "NYSE : données historiques",
+    url: "https://www.nyse.com/market-data/historical",
+    outcome: "REACHABLE",
+    checkedAt: "2026-10-29T19:11:40Z",
+  },
+};
+
 /** Profil d'une action (ADR-016) : secteur commun, activité, identifiants, indices. */
 export function fakeEquityProfile(overrides: Partial<EquityProfile> = {}): EquityProfile {
   return {
@@ -219,7 +240,8 @@ export function fakeInstrumentDetail(overrides: Partial<InstrumentDetail> = {}):
         checkedAt: "2026-10-29T19:11:40Z",
       },
     ],
-    noOfficialLinkReason: null,
+    linkNote: null,
+    history: FAKE_INSTRUMENT_HISTORY,
     ...overrides,
   };
 }
@@ -976,31 +998,26 @@ export const FAKE_INSTRUMENT_CHOICES: InstrumentChoicesResponse = {
     {
       assetClass: "EQUITY",
       markets: [
-        { code: "NYSE", name: "New York Stock Exchange", currency: "USD" },
-        { code: "EURONEXT_PARIS", name: "Euronext Paris", currency: "EUR" },
+        { code: "NYSE", name: "New York Stock Exchange" },
+        { code: "EURONEXT_PARIS", name: "Euronext Paris" },
       ],
     },
     {
       assetClass: "BOND",
       markets: [
-        { code: "BONDS_US", name: "Bons du Trésor américain (de gré à gré)", currency: "USD" },
-        {
-          code: "BONDS_EUR",
-          name: "Emprunts d'État de la zone euro (de gré à gré)",
-          currency: "EUR",
-        },
+        { code: "BONDS_US", name: "Bons du Trésor américain (de gré à gré)" },
+        { code: "BONDS_EUR", name: "Emprunts d'État de la zone euro (de gré à gré)" },
       ],
     },
     {
       assetClass: "COMMODITY",
-      markets: [{ code: "CME_GLOBEX", name: "CME Globex", currency: "USD" }],
+      markets: [{ code: "CME_GLOBEX", name: "CME Globex" }],
     },
     {
       assetClass: "FOREX",
-      markets: [{ code: "FOREX", name: "Marché des changes", currency: null }],
+      markets: [{ code: "FOREX", name: "Marché des changes" }],
     },
   ],
-  pairCurrencies: ["USD", "EUR", "GBP", "JPY", "CHF"],
 };
 
 export const FAKE_DATA_SOURCES: AdminDataSourceResponse[] = [
@@ -1011,6 +1028,20 @@ export const FAKE_DATA_SOURCES: AdminDataSourceResponse[] = [
     url: "https://finance.yahoo.com",
     licence: "Conditions d'utilisation de Yahoo : usage personnel et pédagogique",
     retrievedAt: "2026-10-27T23:10:00Z",
+    cadence: "Importé à la demande",
+    state: "IMPORT",
+    version: 1,
+    updatedAt: "2026-10-27T22:00:00Z",
+  },
+  {
+    code: "BBC_RSS",
+    name: "BBC News",
+    kind: "RSS",
+    url: "https://www.bbc.com/news",
+    licence: "Titres et liens seulement",
+    retrievedAt: "2026-10-20T10:00:00Z",
+    cadence: "Toutes les 15 minutes",
+    state: "LATE",
     version: 1,
     updatedAt: "2026-10-27T22:00:00Z",
   },
@@ -1021,10 +1052,31 @@ export const FAKE_DATA_SOURCES: AdminDataSourceResponse[] = [
     url: null,
     licence: "Données produites par un modèle mathématique (ADR-007 D5)",
     retrievedAt: null,
+    cadence: "",
+    state: "INTERNAL",
     version: 1,
     updatedAt: "2026-10-27T22:00:00Z",
   },
 ];
+
+export const FAKE_DATA_REFRESHES: DataRefreshResponse[] = [
+  { feed: "NEWS", requestedAt: null, handledAt: null },
+  {
+    feed: "OFFICIAL_DATA",
+    requestedAt: "2026-10-27T09:00:00Z",
+    handledAt: "2026-10-27T09:00:40Z",
+  },
+];
+
+/** Un instrument ouvert dans l'administration : ses liens officiels et son historique. */
+function fakeManagedDetail(instrument: AdminInstrumentResponse): AdminInstrumentDetailResponse {
+  return {
+    ...instrument,
+    officialLinks: fakeInstrumentDetail().officialLinks,
+    linkNote: null,
+    history: FAKE_INSTRUMENT_HISTORY,
+  };
+}
 
 /** Une page des instruments gérés, filtrée par état et par texte comme le fait le serveur. */
 export function fakeManagedInstrumentPage(params: URLSearchParams): AdminInstrumentPageResponse {
@@ -1061,13 +1113,19 @@ export function instrumentAdminHandlers(
     ...Object.fromEntries(
       FAKE_MANAGED_INSTRUMENTS.map((instrument) => [
         `GET /api/v1/market/admin/instruments/${instrument.symbol}`,
-        () => jsonResponse(200, instrument),
+        () => jsonResponse(200, fakeManagedDetail(instrument)),
       ]),
     ),
-    "POST /api/v1/market/admin/instruments": instrumentAnswer(201),
     "PUT /api/v1/market/admin/instruments/KO": instrumentAnswer(200),
     "PUT /api/v1/market/admin/instruments/KO/status": instrumentAnswer(200),
     "GET /api/v1/market/data-sources": () => jsonResponse(200, FAKE_DATA_SOURCES),
+    "GET /api/v1/market/admin/data-refreshes": () => jsonResponse(200, FAKE_DATA_REFRESHES),
+    "POST /api/v1/market/admin/data-refreshes/NEWS": () =>
+      jsonResponse(202, {
+        feed: "NEWS",
+        requestedAt: "2026-10-28T09:00:00Z",
+        handledAt: null,
+      }),
     "PUT /api/v1/market/data-sources/YAHOO_FINANCE": (init) =>
       jsonResponse(200, { ...FAKE_DATA_SOURCES[0], ...(sentJson(init) as object) }),
   };

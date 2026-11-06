@@ -15,7 +15,9 @@ import { TextField } from "@/shared/ui/TextField";
 
 import { useDataSources } from "../hooks/useDataSources";
 import { SOURCE_KIND_LABELS } from "../utils/instrument-admin";
+import { DataRefreshButtons } from "./DataRefreshButtons";
 import { DataSourceModal } from "./DataSourceModal";
+import { SourceStateMark } from "./SourceStateMark";
 
 const PAGE_SIZE = 10;
 
@@ -96,6 +98,17 @@ export function DataSourcesPanel() {
       render: (source) => <span className="block max-w-md min-w-56">{source.licence}</span>,
     },
     {
+      key: "state",
+      header: "État",
+      sortValue: (source) => source.state,
+      render: (source) => (
+        <span className="flex flex-col gap-0.5">
+          <SourceStateMark state={source.state} />
+          <span className="max-w-48 text-xs text-text-muted">{source.cadence}</span>
+        </span>
+      ),
+    },
+    {
       key: "retrieved",
       header: "Récupérée le",
       sortValue: (source) => source.retrievedAt ?? "",
@@ -123,6 +136,7 @@ export function DataSourcesPanel() {
       title="Sources de données"
       description="Chaque chiffre affiché cite sa source : son nom, son lien et sa licence viennent d'ici."
     >
+      <DataRefreshButtons />
       <div className="mb-4 flex flex-col gap-3">
         <div className="flex flex-col gap-3">
           <TextField

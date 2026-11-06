@@ -24,6 +24,7 @@ from sqlalchemy.exc import SQLAlchemyError
 from app.core.config import Settings, get_settings
 from app.core.database import create_database_engine
 from app.core.redis_client import create_redis
+from app.services.data_refresh_service import DataFeed, DataRefreshService
 from app.services.news_collector import NewsCollectionReport, collect_news, news_http_client
 from app.workers.heartbeat_file import beat
 from app.workers.news_status import NEWS_STATUS_KEY
@@ -38,6 +39,7 @@ HEARTBEAT_INTERVAL_SECONDS = 15.0
 def run_news_feed(settings: Settings, stop: threading.Event) -> None:
     engine = create_database_engine(settings.database_url)
     redis = create_redis(settings)
+    refreshes = DataRefreshService(engine)
     last: NewsCollectionReport | None = None
     last_run_at: datetime | None = None
     try:
@@ -54,6 +56,8 @@ def run_news_feed(settings: Settings, stop: threading.Event) -> None:
                 next_run = time.monotonic() + COLLECTION_INTERVAL_SECONDS
                 while not stop.is_set() and time.monotonic() < next_run:
                     _heartbeat(redis, last_run_at, last, settings.heartbeat_file)
+                    if refreshes.take(DataFeed.NEWS, datetime.now(UTC)):
+                        break
                     stop.wait(HEARTBEAT_INTERVAL_SECONDS)
     finally:
         redis.close()

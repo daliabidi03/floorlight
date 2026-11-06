@@ -14,6 +14,7 @@ from app.schemas.catalogue import (
     CommodityTerms,
     CurrencyPairTerms,
     EquityProfile,
+    InstrumentHistoryResponse,
     InstrumentPageResponse,
     InstrumentSummary,
     MarketResponse,
@@ -72,7 +73,8 @@ class PublicInstrumentDetail(InstrumentSummary):
     currency_pair: CurrencyPairTerms | None
     commodity: CommodityTerms | None
     official_links: list[OfficialLinkResponse]
-    no_official_link_reason: str | None
+    link_note: str | None
+    history: InstrumentHistoryResponse | None
     quote: PublicQuoteResponse | None
     is_quote_reserved: bool
     reserved_reason: str | None = Field(description="Pourquoi le cours est réservé ; vide sinon")

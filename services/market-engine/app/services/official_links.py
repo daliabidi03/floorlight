@@ -7,7 +7,7 @@ les robots (Cloudflare, Akamai) : leur lien reste donné, car c'est la page offi
 l'écran dit qu'il n'a pas pu être vérifié automatiquement (table `link_checks`).
 """
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 
@@ -20,6 +20,7 @@ class LinkKind(StrEnum):
     INDEX_PROVIDER = "INDEX_PROVIDER"
     CENTRAL_BANK = "CENTRAL_BANK"
     MARKET = "MARKET"  # place de cotation
+    HISTORY = "HISTORY"  # page officielle où consulter l'historique
 
 
 @dataclass(frozen=True, slots=True)
@@ -325,15 +326,141 @@ MARKET_SITES: dict[str, OfficialLink] = {
 }
 
 
-# Instruments sans aucun lien officiel vérifié : la raison, à l'écran
-_NO_TUNISIAN_TREASURY_PAGE = (
-    "Le site du ministère des Finances tunisien présente un certificat de sécurité invalide, "
-    "et aucune page officielle des bons du Trésor assimilables n'a été trouvée."
+def _history(label: str, url: str) -> OfficialLink:
+    return OfficialLink(LinkKind.HISTORY, label, url)
+
+
+_EURONEXT_HISTORY = _history(
+    "Euronext : cherchez l'instrument, onglet « Historical price »",
+    "https://live.euronext.com/en/products/equities/list",
 )
-NO_OFFICIAL_LINK = {
-    "TN-2033": _NO_TUNISIAN_TREASURY_PAGE,
-    "TN-2030": _NO_TUNISIAN_TREASURY_PAGE,
+_CME_HISTORY = _history(
+    "CME Group : données historiques (DataMine)",
+    "https://www.cmegroup.com/market-data/datamine-historical-data.html",
+)
+_ICE_HISTORY = _history("ICE : rapports de marché", "https://www.ice.com/report-center")
+_TUNIS_HISTORY = _history(
+    "Bourse de Tunis : historique de la cote",
+    "https://tunis-stockexchange.com/market-watch#historique",
+)
+
+# Page officielle où consulter l'historique, relevée le 05/11/2026 avec l'agent `Floorlight/0.1`
+# et contrôlée chaque semaine comme les autres liens. Elle mène à la place : y chercher le symbole.
+HISTORY_PAGES: dict[str, OfficialLink] = {
+    "NYSE": _history("NYSE : données historiques", "https://www.nyse.com/market-data/historical"),
+    "NASDAQ": _history(
+        "Nasdaq : cours historiques",
+        "https://www.nasdaq.com/market-activity/quotes/historical",
+    ),
+    "EURONEXT_PARIS": _EURONEXT_HISTORY,
+    "EURONEXT_AMSTERDAM": _EURONEXT_HISTORY,
+    "EURONEXT_BRUSSELS": _EURONEXT_HISTORY,
+    "XETRA": _history(
+        "Deutsche Börse : cherchez l'instrument, cours historiques",
+        "https://live.deutsche-boerse.com/en",
+    ),
+    "SIX": _history(
+        "SIX : recherche des actions, cours historiques",
+        "https://www.six-group.com/en/market-data/shares/share-explorer.html",
+    ),
+    "TSE": _history(
+        "Japan Exchange Group : statistiques des actions",
+        "https://www.jpx.co.jp/english/markets/statistics-equities/index.html",
+    ),
+    "HKEX": _history(
+        "Bourse de Hong Kong : cours des actions",
+        "https://www.hkex.com.hk/Market-Data/Securities-Prices/Equities?sc_lang=en",
+    ),
+    "TWSE": _history(
+        "Bourse de Taïwan : historique des séances",
+        "https://www.twse.com.tw/en/trading/historical/stock-day.html",
+    ),
+    "KRX": _history(
+        "Korea Exchange : données de marché",
+        "https://data.krx.co.kr/contents/MDC/MAIN/main/index.cmd",
+    ),
+    "NSE": _history(
+        "National Stock Exchange of India : historique par titre",
+        "https://www.nseindia.com/report-detail/eq_security",
+    ),
+    "SAO_PAULO": _history(
+        "B3 : données historiques",
+        "https://www.b3.com.br/en_us/market-data-and-indices/data-services/market-data/"
+        "historical-data/",
+    ),
+    "BVMT": _TUNIS_HISTORY,
+    "BONDS_TND": _TUNIS_HISTORY,
+    "CME_GLOBEX": _CME_HISTORY,
+    "CBOT_GRAINS": _CME_HISTORY,
+    "ICE_US_COFFEE": _ICE_HISTORY,
+    "ICE_US_SUGAR": _ICE_HISTORY,
+    "ICE_US_COCOA": _ICE_HISTORY,
+    "ICE_US_COTTON": _ICE_HISTORY,
+    "ICE_US_OJ": _ICE_HISTORY,
+    "LSE": _history(
+        "London Stock Exchange : recherche des cours",
+        "https://www.londonstockexchange.com/en/price-explorer",
+    ),
+    "BORSA_ITALIANA": _history(
+        "Borsa Italiana : cherchez l'instrument, données historiques",
+        "https://www.borsaitaliana.it/borsa/azioni/listino-a-z.html",
+    ),
+    "BME": _history(
+        "Bolsas y Mercados Españoles : données de marché",
+        "https://www.bolsasymercados.es/en/bme-exchange.html",
+    ),
+    "NASDAQ_HELSINKI": _history(
+        "Nasdaq Nordic : cherchez l'instrument, cours historiques",
+        "https://www.nasdaq.com/european-market-activity/shares",
+    ),
+    "CBOE_BZX": _history(
+        "Cboe : statistiques historiques",
+        "https://www.cboe.com/markets/us/equities/market-statistics/historical-market-volume",
+    ),
 }
+# Une obligation se lit sur la courbe qui donne son prix
+CURVE_HISTORY_PAGES: dict[str, OfficialLink] = {
+    "US_TREASURY": _history(
+        "Trésor des États-Unis : taux publiés chaque jour",
+        "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView"
+        "?type=daily_treasury_yield_curve&field_tdr_date_value=2026",
+    ),
+    "ECB_YIELD_CURVE": _history(
+        "BCE : courbes de taux de la zone euro",
+        "https://www.ecb.europa.eu/stats/financial_markets_and_interest_rates/"
+        "euro_area_yield_curves/html/index.en.html",
+    ),
+    "BUNDESBANK_YIELD_CURVE": _history(
+        "Bundesbank : structure des taux",
+        "https://www.bundesbank.de/en/statistics/money-and-capital-markets/"
+        "interest-rates-and-yields/term-structure-of-interest-rates",
+    ),
+}
+# Le cours d'une paire : celui de la banque centrale de sa devise, quand elle le publie
+_TND_HISTORY = _history(
+    "Banque centrale de Tunisie : cours moyens, avec les archives",
+    "https://www.bct.gov.tn/bct/siteprod/cours.jsp",
+)
+_ECB_FX_HISTORY = _history(
+    "BCE : cours de référence de l'euro",
+    "https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/"
+    "html/index.en.html",
+)
+_FED_FX_HISTORY = _history(
+    "Réserve fédérale : historique des cours de change",
+    "https://www.federalreserve.gov/releases/h10/hist/",
+)
+
+# Le site de l'émetteur manque : pourquoi, à l'écran
+_NO_TUNISIAN_TREASURY_PAGE = (
+    "Le site du ministère des Finances tunisien présente un certificat de sécurité invalide : "
+    "voici la Banque centrale de Tunisie et la Bourse de Tunis, où ces titres se négocient."
+)
+_NO_INSTRUMENT_PAGE = (
+    "Aucun site propre à cet instrument n'est relevé : voici la page officielle de sa place de "
+    "cotation."
+)
+TUNISIAN_TREASURY_BONDS = frozenset({"TN-2030", "TN-2033"})
 
 
 def links_for(instrument: Instrument) -> list[OfficialLink]:
@@ -347,10 +474,35 @@ def links_for(instrument: Instrument) -> list[OfficialLink]:
             bank = CENTRAL_BANKS.get(str(instrument.attributes.get(currency_key, "")))
             if bank is not None:
                 links.append(bank)
+    if instrument.symbol in TUNISIAN_TREASURY_BONDS:
+        links.extend((CENTRAL_BANKS["TND"], MARKET_SITES["BVMT"]))
     site = MARKET_SITES.get(instrument.market_code)
     if site is not None:
         links.append(site)
     return links
+
+
+def link_note_for(instrument: Instrument, links: Sequence[OfficialLink]) -> str | None:
+    """Pourquoi le site propre à l'instrument manque ; rien quand il y est."""
+    if instrument.symbol in TUNISIAN_TREASURY_BONDS:
+        return _NO_TUNISIAN_TREASURY_PAGE
+    return _NO_INSTRUMENT_PAGE if all(link.kind is LinkKind.MARKET for link in links) else None
+
+
+def history_page_for(instrument: Instrument) -> OfficialLink | None:
+    """La page officielle où consulter l'historique, quand elle existe."""
+    curve = CURVE_HISTORY_PAGES.get(str(instrument.attributes.get("officialCurve", "")))
+    if curve is not None:
+        return curve
+    if instrument.asset_class is AssetClass.FOREX:
+        currencies = {
+            instrument.attributes.get("baseCurrency"),
+            instrument.attributes.get("quoteCurrency"),
+        }
+        if "TND" in currencies:
+            return _TND_HISTORY
+        return _ECB_FX_HISTORY if "EUR" in currencies else _FED_FX_HISTORY
+    return HISTORY_PAGES.get(instrument.market_code)
 
 
 def secure_website(url: str) -> str:
@@ -377,7 +529,17 @@ def all_links(instruments: Iterable[Instrument] = ()) -> list[OfficialLink]:
     for links in LINKS_BY_SYMBOL.values():
         for link in links:
             seen.setdefault(link.url, link)
-    for link in (*CENTRAL_BANKS.values(), *MARKET_SITES.values(), *DEBT_AGENCIES.values()):
+    fixed = (
+        *CENTRAL_BANKS.values(),
+        *MARKET_SITES.values(),
+        *DEBT_AGENCIES.values(),
+        *HISTORY_PAGES.values(),
+        *CURVE_HISTORY_PAGES.values(),
+        _TND_HISTORY,
+        _ECB_FX_HISTORY,
+        _FED_FX_HISTORY,
+    )
+    for link in fixed:
         seen.setdefault(link.url, link)
     for instrument in instruments:
         for link in _catalogue_links(instrument):

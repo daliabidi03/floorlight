@@ -16,10 +16,11 @@ SYNTHETIC_SOURCE = "SYNTHETIC"
 # instrument, puisque l'historique est toujours écrit d'un bloc
 RECORD_HISTORY_RANGE = text(
     """
-    INSERT INTO history_ranges (symbol, first_day, last_day, source)
-    VALUES (:symbol, :first_day, :last_day, :source)
+    INSERT INTO history_ranges (symbol, first_day, last_day, source, sessions)
+    VALUES (:symbol, :first_day, :last_day, :source, :sessions)
     ON CONFLICT (symbol) DO UPDATE
-    SET first_day = excluded.first_day, last_day = excluded.last_day, source = excluded.source
+    SET first_day = excluded.first_day, last_day = excluded.last_day, source = excluded.source,
+        sessions = excluded.sessions, updated_at = now()
     """
 )
 
@@ -52,6 +53,8 @@ class HistoryRange:
     first_day: date
     last_day: date
     source: str
+    sessions: int = 0
+    updated_at: datetime | None = None
     # Vrai si tout l'historique est synthétique (instrument sans données réelles importées)
     is_synthetic: bool = False
 
@@ -337,7 +340,8 @@ class CandleRepository:
         l'écriture de l'historique (migration 0027) : aucune bougie n'est relue."""
         query = text(
             """
-            SELECT symbol, first_day, last_day, source, source = :synthetic AS is_synthetic
+            SELECT symbol, first_day, last_day, source, sessions, updated_at,
+                   source = :synthetic AS is_synthetic
             FROM history_ranges
             """
         )
@@ -349,7 +353,8 @@ class CandleRepository:
         """Première et dernière journée d'historique d'un instrument (migration 0027)."""
         query = text(
             """
-            SELECT symbol, first_day, last_day, source, source = :synthetic AS is_synthetic
+            SELECT symbol, first_day, last_day, source, sessions, updated_at,
+                   source = :synthetic AS is_synthetic
             FROM history_ranges
             WHERE symbol = :symbol
             """
@@ -493,4 +498,10 @@ class CandleRepository:
 def _history_range(symbol: str, candles: Sequence[Candle], source: str) -> dict[str, object]:
     """Bornes d'un historique journalier, en jours UTC, comme `open_time::date` en base."""
     days = [candle.open_time.astimezone(UTC).date() for candle in candles]
-    return {"symbol": symbol, "first_day": min(days), "last_day": max(days), "source": source}
+    return {
+        "symbol": symbol,
+        "first_day": min(days),
+        "last_day": max(days),
+        "source": source,
+        "sessions": len(days),
+    }

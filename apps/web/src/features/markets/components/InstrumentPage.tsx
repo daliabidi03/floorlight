@@ -26,6 +26,7 @@ import {
 import { instrumentTransitionName } from "../utils/view-transition";
 import { InstrumentChartCard } from "./InstrumentChartCard";
 import { InstrumentFundamentalsCard } from "./InstrumentFundamentalsCard";
+import { InstrumentHistoryCard } from "./InstrumentHistoryCard";
 import { OfficialLinksCard } from "./OfficialLinksCard";
 import { NewsCard } from "./NewsCard";
 import { NonTradableBadge } from "./NonTradableBadge";
@@ -155,7 +156,10 @@ export function InstrumentPage() {
             <InstrumentTermsCard instrument={sheet.instrument} />
             <TradingHoursCard market={sheet.instrument.market} />
           </div>
-          <OfficialLinksCard instrument={sheet.instrument} />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <OfficialLinksCard instrument={sheet.instrument} />
+            <InstrumentHistoryCard instrument={sheet.instrument} />
+          </div>
         </>
       )}
     </div>

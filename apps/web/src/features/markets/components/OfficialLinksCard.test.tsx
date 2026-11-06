@@ -37,13 +37,12 @@ describe("Liens officiels d'un instrument (étape 3e)", () => {
               checkedAt: "2026-10-29T19:11:40Z",
             },
           ],
-          noOfficialLinkReason:
-            "Le site du ministère des Finances présente un certificat invalide.",
+          linkNote: "Le site du ministère des Finances présente un certificat invalide.",
         })}
       />,
     );
 
-    expect(screen.getByText("Aucun lien officiel vérifié")).toBeInTheDocument();
+    expect(screen.getByText("Tous les liens sont à revoir")).toBeInTheDocument();
     expect(screen.getByText(/certificat invalide/)).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Ancienne page/ })).not.toBeInTheDocument();
   });
