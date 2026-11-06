@@ -11,6 +11,8 @@ from app.core.config import Settings
 from app.core.database import DatabaseProbe
 from app.ml.model_store import ModelStore
 from app.services.job_service import JobService
+from app.services.product_repository import ProductRepository
+from app.services.product_service import ProductService
 from app.services.scenario_repository import ScenarioRepository
 from app.services.scenario_service import ScenarioService
 from app.services.stress_admin_service import StressAdminService
@@ -99,3 +101,10 @@ def get_stress_admin(engine: EngineDependency) -> StressAdminService:
 
 
 StressAdmin = Annotated[StressAdminService, Depends(get_stress_admin)]
+
+
+def get_products(engine: EngineDependency, clock: ClockDependency) -> ProductService:
+    return ProductService(ProductRepository(engine), clock)
+
+
+Products = Annotated[ProductService, Depends(get_products)]

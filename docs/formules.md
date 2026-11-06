@@ -201,6 +201,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ST-16 | Valeur de Shapley exacte | XAI-ST-02, ST-MDL-02 | `stress_attribution.py` (`shapley_values`, `shock_contributions`) | `test_stress_attribution.py` |
 | F-ST-17 | Écart entre deux banques | XAI-ST-03, 05, 06 | `stress_attribution.py` (`gap_contributions`, `scaled_to`) | `test_stress_attribution.py` |
 | F-ST-18 | Pertes par canal | XAI-ST-04 | `stress_attribution.py` (`loss_channels`) | `test_stress_attribution.py` |
+| F-ACT-01 | Fréquence, coût moyen, prime pure d'un portefeuille | ACT-01 | `insurance_data.py` (`summary_of`) | `test_insurance_data.py` |
 
 ## Marché (F-MKT)
 
@@ -1977,3 +1978,11 @@ Ici, les joueurs sont les chocs du scénario, et v(S) est l'écart de solvabilit
 **Exemple à la main.** Fonds propres de 1 000, puis 800. Crédit 120, marché 50, autres revenus 10 : marge = 200 − 120 − 50 − 10 = 20.
 
 **Unité :** millions de dinars. **Test :** `test_the_channels_add_up_to_the_fall_of_equity`.
+
+### F-ACT-01 — Fréquence, coût moyen et prime pure d'un portefeuille
+
+**Définition.** Fréquence = sinistres / années d'exposition. Coût moyen = charge / sinistres. Prime pure = charge / années d'exposition, soit fréquence × coût moyen.
+
+**Exemple à la main.** Deux contrats, 1 an et 3 ans, 2 sinistres pour 900 EUR : fréquence 2 / 4 = 0,5 par an ; coût moyen 900 / 2 = 450 EUR ; prime pure 900 / 4 = 225 EUR, soit 0,5 × 450.
+
+**Unité :** sinistres par an, euros, euros par an. **Test :** `test_the_summary_by_hand`.
