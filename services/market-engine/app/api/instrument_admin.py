@@ -8,27 +8,39 @@ from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
-from app.api.dependencies import Clock, DataSourceAdmin, InstrumentAdmin
+from app.api.dependencies import (
+    Catalogue,
+    Clock,
+    DataRefreshes,
+    DataSourceAdmin,
+    InstrumentAdmin,
+    MarketStatus,
+)
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.domain.csv_document import MEDIA_TYPE as CSV_MEDIA_TYPE
 from app.domain.csv_document import csv_document
 from app.domain.instrument import SYMBOL_PATTERN, AssetClass
+from app.domain.quote_route import QuoteProvider
 from app.schemas.instrument_admin import (
     AdminDataSourceResponse,
+    AdminInstrumentDetailResponse,
     AdminInstrumentPageResponse,
     AdminInstrumentResponse,
+    DataRefreshResponse,
     DataSourceUpdate,
     InstrumentChoicesResponse,
-    InstrumentCreate,
     InstrumentUpdate,
     StatusUpdate,
+    to_admin_instrument_detail,
     to_admin_instrument_page,
     to_admin_instrument_response,
+    to_data_refresh_response,
     to_data_source_response,
     to_instrument_choices_response,
 )
 from app.services.audit_outbox import Author
+from app.services.data_refresh_service import DataFeed
 from app.services.instrument_admin_service import (
     AdminInstrument,
     InstrumentListQuery,
@@ -50,13 +62,13 @@ router = APIRouter(
 CONFLICT: dict[int | str, dict[str, Any]] = {
     status.HTTP_409_CONFLICT: {
         "model": ProblemDetail,
-        "description": "Symbole déjà pris, ou modifié depuis sa lecture",
+        "description": "Modifié depuis sa lecture",
     },
 }
 RULES: dict[int | str, dict[str, Any]] = {
     status.HTTP_422_UNPROCESSABLE_CONTENT: {
         "model": ProblemDetail,
-        "description": "Place, caractéristiques ou lien qui ne respectent pas les règles",
+        "description": "Lien qui ne respecte pas les règles",
     },
 }
 
@@ -68,6 +80,8 @@ def _author(user: CurrentUser, clock: Clock) -> Author:
     return Author(user, current_correlation_id(), clock())
 
 
+# Les fournisseurs en direct : leur dernière réponse est publiée par le fil des prix
+SOURCE_OF_PROVIDER = {QuoteProvider.YAHOO_FINANCE: "REAL_DELAYED", QuoteProvider.BCT: "BCT_RATES"}
 DEFAULT_PAGE_SIZE = 50
 MAX_PAGE_SIZE = 200
 MARKET_CODE_PATTERN = r"^[A-Z][A-Z_]{1,29}$"
@@ -146,7 +160,7 @@ def page_managed_instruments(
 @router.get(
     "/admin/instruments/choices",
     operation_id="getInstrumentChoices",
-    summary="Places de chaque classe d'actifs et devises des paires, pour créer un instrument",
+    summary="Places de chaque classe d'actifs présentes au catalogue, pour filtrer la liste",
     response_model=InstrumentChoicesResponse,
 )
 def get_instrument_choices(admin: InstrumentAdmin) -> InstrumentChoicesResponse:
@@ -192,35 +206,20 @@ def _export_row(item: AdminInstrument) -> list[str | None]:
 @router.get(
     "/admin/instruments/{symbol}",
     operation_id="getManagedInstrument",
-    summary="Un instrument, archivé ou non, avec sa version (à renvoyer avec une modification)",
-    response_model=AdminInstrumentResponse,
+    summary="Un instrument, archivé ou non : sa version, ses liens officiels et son historique",
+    response_model=AdminInstrumentDetailResponse,
     responses=NOT_FOUND_RESPONSES,
 )
-def get_managed_instrument(admin: InstrumentAdmin, symbol: SymbolPath) -> AdminInstrumentResponse:
-    return to_admin_instrument_response(admin.instrument(symbol))
-
-
-@router.post(
-    "/admin/instruments",
-    operation_id="createInstrument",
-    summary="Ajouter un instrument : modèle de sa classe, 5 ans d'historique synthétique (audité)",
-    status_code=status.HTTP_201_CREATED,
-    response_model=AdminInstrumentResponse,
-    responses={**VALIDATION_RESPONSES, **CONFLICT, **RULES},
-)
-def create_instrument(
-    instrument: InstrumentCreate, admin: InstrumentAdmin, user: CurrentUser, clock: Clock
-) -> AdminInstrumentResponse:
-    created = admin.create(
-        instrument.new_instrument(), instrument.reference_price, _author(user, clock)
-    )
-    return to_admin_instrument_response(created)
+def get_managed_instrument(
+    admin: InstrumentAdmin, catalogue: Catalogue, symbol: SymbolPath
+) -> AdminInstrumentDetailResponse:
+    return to_admin_instrument_detail(admin.instrument(symbol), catalogue.origin_of(symbol))
 
 
 @router.put(
     "/admin/instruments/{symbol}",
     operation_id="updateInstrument",
-    summary="Modifier les informations descriptives d'un instrument (audité)",
+    summary="Corriger les textes descriptifs d'un instrument (audité)",
     response_model=AdminInstrumentResponse,
     responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES, **CONFLICT},
 )
@@ -238,7 +237,7 @@ def update_instrument(
 @router.put(
     "/admin/instruments/{symbol}/status",
     operation_id="changeInstrumentStatus",
-    summary="Archiver un instrument (ni coté ni affiché) ou le réactiver (audité)",
+    summary="Masquer un instrument (archivé, ni coté ni affiché) ou le réactiver (audité)",
     response_model=AdminInstrumentResponse,
     responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES, **CONFLICT},
 )
@@ -256,11 +255,19 @@ def change_instrument_status(
 @router.get(
     "/data-sources",
     operation_id="listDataSources",
-    summary="Sources de données citées : nom, lien, licence, dernière récupération",
+    summary="Sources de données citées : nom, lien, licence, dernière récupération, état",
     response_model=list[AdminDataSourceResponse],
 )
-def list_data_sources(admin: DataSourceAdmin) -> list[AdminDataSourceResponse]:
-    return [to_data_source_response(source) for source in admin.current()]
+def list_data_sources(
+    admin: DataSourceAdmin, status_service: MarketStatus, clock: Clock
+) -> list[AdminDataSourceResponse]:
+    delayed = status_service.current(clock()).real_delayed
+    last_answers = {
+        SOURCE_OF_PROVIDER[provider.provider]: provider.last_success_at
+        for provider in (delayed.providers if delayed is not None else [])
+        if provider.provider in SOURCE_OF_PROVIDER and provider.last_success_at is not None
+    }
+    return [to_data_source_response(source) for source in admin.current(last_answers)]
 
 
 @router.put(
@@ -279,3 +286,27 @@ def update_data_source(
 ) -> AdminDataSourceResponse:
     updated = admin.update(code, update.changes(), update.version, _author(user, clock))
     return to_data_source_response(updated)
+
+
+@router.get(
+    "/admin/data-refreshes",
+    operation_id="listDataRefreshes",
+    summary="Les mises à jour que l'on peut relancer, et où elles en sont",
+    response_model=list[DataRefreshResponse],
+)
+def list_data_refreshes(refreshes: DataRefreshes) -> list[DataRefreshResponse]:
+    return [to_data_refresh_response(refresh) for refresh in refreshes.current()]
+
+
+@router.post(
+    "/admin/data-refreshes/{feed}",
+    operation_id="requestDataRefresh",
+    summary="Relancer une mise à jour : la collecte part dans la minute (audité)",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=DataRefreshResponse,
+    responses=VALIDATION_RESPONSES,
+)
+def request_data_refresh(
+    feed: DataFeed, refreshes: DataRefreshes, user: CurrentUser, clock: Clock
+) -> DataRefreshResponse:
+    return to_data_refresh_response(refreshes.request(feed, _author(user, clock)))

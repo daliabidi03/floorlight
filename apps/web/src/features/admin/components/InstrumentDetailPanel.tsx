@@ -1,7 +1,10 @@
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
+import { InstrumentHistoryCard } from "@/features/markets/components/InstrumentHistoryCard";
+import { OfficialLinksCard } from "@/features/markets/components/OfficialLinksCard";
 import { formatPrice } from "@/features/markets/utils/price-format";
 import { formatDateTime } from "@/shared/i18n/format";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { SidePanel } from "@/shared/ui/SidePanel";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
@@ -17,9 +20,9 @@ interface InstrumentDetailPanelProps {
 }
 
 /**
- * Le détail d'un instrument dans un panneau latéral (ADM-02, refonte 2 ADR-022 D11) : ses
- * caractéristiques, son prix de départ, sa source, et les actions (modifier, archiver,
- * réactiver), chacune inscrite au journal d'audit.
+ * Le détail d'un instrument dans un panneau latéral (ADM-02, ADR-035) : ses caractéristiques, son
+ * prix de départ, ses liens officiels, son historique, et les actions (corriger ses textes, le
+ * masquer, le réactiver), chacune inscrite au journal d'audit.
  */
 export function InstrumentDetailPanel({
   symbol,
@@ -63,9 +66,10 @@ export function InstrumentDetailPanel({
             <dd className="font-numeric">
               {instrument.tickSize} · {instrument.lotSize}
             </dd>
-            <dt className="text-text-muted">Prix de départ (Simulé)</dt>
-            <dd className="font-numeric">
+            <dt className="text-text-muted">Prix de départ du mode Simulé</dt>
+            <dd className="flex flex-wrap items-center gap-2 font-numeric">
               {formatPrice(instrument.referencePrice, instrument.tickSize)} {instrument.currency}
+              <DataBadge kind="simulated" />
             </dd>
             <dt className="text-text-muted">Chez Yahoo</dt>
             <dd className="font-numeric">{instrument.historySymbol ?? "—"}</dd>
@@ -80,6 +84,8 @@ export function InstrumentDetailPanel({
             {instrument.isActive && <InstrumentEditModal instrument={instrument} />}
             <InstrumentStatusButton instrument={instrument} />
           </div>
+          <OfficialLinksCard instrument={instrument} />
+          <InstrumentHistoryCard instrument={instrument} />
         </div>
       )}
     </SidePanel>

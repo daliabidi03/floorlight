@@ -3,7 +3,7 @@ d'un instrument avec ses liens officiels et leur dernière vérification (ADR-01
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from typing import Protocol
 
@@ -20,15 +20,18 @@ from app.domain.instrument import AssetClass, Instrument, Market
 from app.domain.instrument_search import SearchHit, search
 from app.domain.session_summary import SessionSummary, summarize_session, tradable_now
 from app.domain.trading_session import CalendarDay, MarketStatus
+from app.services.candle_repository import CandleRepository
 from app.services.catalogue_cache import ActiveCatalogue, CatalogueCache
 from app.services.catalogue_repository import CatalogueRepository, IndexList, ReferencePrice
+from app.services.data_source_repository import DataSource, DataSourceRepository
 from app.services.errors import InstrumentNotFoundError
 from app.services.link_check_repository import LinkCheckRepository
 from app.services.link_checker import LinkCheck
 from app.services.official_links import (
     MARKET_SITES,
-    NO_OFFICIAL_LINK,
     OfficialLink,
+    history_page_for,
+    link_note_for,
     links_for,
 )
 
@@ -52,12 +55,33 @@ class CheckedLink:
 
 
 @dataclass(frozen=True, slots=True)
+class HistoryOrigin:
+    """D'où vient l'historique d'un instrument, sans relire ses bougies (ADR-035)."""
+
+    source: DataSource
+    first_day: date
+    last_day: date
+    sessions: int
+    updated_at: datetime | None
+    is_synthetic: bool
+    official_page: CheckedLink | None
+
+
+@dataclass(frozen=True, slots=True)
+class InstrumentOrigin:
+    """Ses liens officiels, jamais vides, et son historique."""
+
+    links: list[CheckedLink]
+    link_note: str | None
+    history: HistoryOrigin | None
+
+
+@dataclass(frozen=True, slots=True)
 class InstrumentView:
     instrument: Instrument
     market: MarketView
     reference: ReferencePrice
-    official_links: list[CheckedLink]
-    no_official_link_reason: str | None
+    origin: InstrumentOrigin
     index_lists: list[IndexList]
 
 
@@ -79,10 +103,14 @@ class CatalogueService:
         self,
         repository: CatalogueRepository,
         link_checks: LinkCheckRepository,
+        candles: CandleRepository,
+        sources: DataSourceRepository,
         cache: CatalogueCache | None = None,
     ) -> None:
         self.repository = repository
         self.link_checks = link_checks
+        self.candles = candles
+        self.sources = sources
         self.cache = cache or CatalogueCache()
 
     def _active_catalogue(self) -> ActiveCatalogue:
@@ -171,13 +199,43 @@ class CatalogueService:
             for market in self.repository.list_markets()
             if market.code == instrument.market_code
         )
-        links = links_for(instrument)
-        checks = self.link_checks.find_all(link.url for link in links)
         return InstrumentView(
             instrument,
             describe_market(market, now),
             reference,
-            [CheckedLink(link, checks.get(link.url)) for link in links],
-            NO_OFFICIAL_LINK.get(instrument.symbol) if not links else None,
+            self._origin(instrument),
             self.repository.index_lists_of(symbol),
+        )
+
+    def origin_of(self, symbol: str) -> InstrumentOrigin:
+        """Liens et historique d'un instrument, archivé ou non (administration)."""
+        instrument = self.repository.find_instrument(symbol)
+        if instrument is None:
+            raise InstrumentNotFoundError(symbol)
+        return self._origin(instrument)
+
+    def _origin(self, instrument: Instrument) -> InstrumentOrigin:
+        links = links_for(instrument)
+        page = history_page_for(instrument)
+        urls = [link.url for link in links] + ([] if page is None else [page.url])
+        checks = self.link_checks.find_all(urls)
+        checked_page = None if page is None else CheckedLink(page, checks.get(page.url))
+        return InstrumentOrigin(
+            [CheckedLink(link, checks.get(link.url)) for link in links],
+            link_note_for(instrument, links),
+            self._history(instrument.symbol, checked_page),
+        )
+
+    def _history(self, symbol: str, page: CheckedLink | None) -> HistoryOrigin | None:
+        bounds = self.candles.history_range_of(symbol)
+        if bounds is None:
+            return None
+        return HistoryOrigin(
+            source=self.sources.find_all([bounds.source])[0],
+            first_day=bounds.first_day,
+            last_day=bounds.last_day,
+            sessions=bounds.sessions,
+            updated_at=bounds.updated_at,
+            is_synthetic=bounds.is_synthetic,
+            official_page=page,
         )

@@ -5,6 +5,24 @@
 
 ---
 
+## 06/11/2026 — Administration des données de marché, conforme au cahier
+
+### Fait
+
+- **ADM-02 revu (ADR-035, `docs/01` mis à jour à la demande de l'utilisateur) :** un administrateur ne crée plus d'instrument. Le serveur refuse (405) ; une correction qui touche autre chose que les textes est refusée (400). Un nouvel instrument n'entre que par `task data:catalogue`.
+- **Fichiers supprimés pour cela :** `InstrumentCreateModal.tsx` et `tests/domain/test_instrument_definition.py`.
+- **Relancer une mise à jour :** actualités et données officielles, auditées, prises dans la minute par les processus de collecte.
+- **État de chaque source :** à jour, en retard, jamais relevée, import ponctuel, calcul interne.
+- **Aucun instrument sans lien :** vérifié par un test sur les 1 082 instruments. Les BTA tunisiens renvoient à la BCT et à la Bourse de Tunis, avec la raison.
+- **Historique sur chaque fiche et dans l'administration :** source, période, séances, dernière mise à jour, page officielle. Pages d'historique ajoutées au contrôle automatique des liens.
+- **Bourse de Tunis :** page officielle d'historique relevée, `tunis-stockexchange.com/market-watch#historique`. Elle publie aussi des bulletins quotidiens en PDF ; les lire n'autorise pas à les reprendre dans le site : la démarche de l'entrée suivante reste nécessaire.
+
+### Prochaine étape
+
+- Section 5 de la demande : tableau de bord « verre intelligent ».
+
+---
+
 ## 06/11/2026 — Valeurs de marché : règle permanente et audit de tout le site
 
 ### Fait

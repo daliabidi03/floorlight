@@ -267,132 +267,38 @@ describe("Instruments et sources de données (ADM-02)", () => {
     });
   });
 
-  it("ajoute une action : la place donne la devise, seul le secteur de sa classe est envoyé", async () => {
-    const user = userEvent.setup();
-    const fetchSpy = await openMarketData();
+  it("ne propose aucun ajout d'instrument : il n'entre que par l'import du catalogue", async () => {
+    await openMarketData();
 
-    await user.click(await screen.findByRole("button", { name: "Ajouter un instrument" }));
-    const dialog = await screen.findByRole("dialog", { name: "Ajouter un instrument" });
-    await user.selectOptions(within(dialog).getByLabelText("Place de cotation"), "EURONEXT_PARIS");
-    await user.type(within(dialog).getByLabelText("Symbole"), "NESN");
-    await user.type(within(dialog).getByLabelText("Nom"), "Nestlé");
-    await user.type(
-      within(dialog).getByLabelText("Description"),
-      "Action d'une entreprise suisse.",
+    await screen.findByRole("table", { name: "Instruments du catalogue" });
+    expect(screen.queryByRole("button", { name: /Ajouter un instrument/ })).not.toBeInTheDocument();
+    expect(screen.getByText(/n'entre que par l'import du catalogue/)).toBeVisible();
+  });
+
+  it("ouvre un instrument avec ses liens officiels et l'origine de son historique", async () => {
+    const user = userEvent.setup();
+    await openMarketData();
+
+    const panel = await openInstrument(user, /Coca-Cola/);
+
+    expect(within(panel).getByRole("list", { name: /Liens officiels/ })).toBeVisible();
+    expect(within(panel).getByRole("link", { name: /Yahoo Finance/ })).toBeVisible();
+    expect(within(panel).getByText("du 27/10/2021 au 26/10/2026")).toBeVisible();
+    expect(within(panel).getByRole("link", { name: /NYSE : données historiques/ })).toHaveAttribute(
+      "href",
+      "https://www.nyse.com/market-data/historical",
     );
-    await user.selectOptions(within(dialog).getByLabelText("Secteur"), "CONSUMER_STAPLES");
-    await user.type(within(dialog).getByLabelText("Prix de départ (EUR)"), "88.4");
-    await user.click(within(dialog).getByRole("button", { name: "Ajouter" }));
-
-    await waitFor(() => {
-      expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Instrument ajouté");
-    });
-    expect(sentTo(fetchSpy, "POST", "/admin/instruments")).toEqual({
-      symbol: "NESN",
-      name: "Nestlé",
-      assetClass: "EQUITY",
-      marketCode: "EURONEXT_PARIS",
-      tickSize: "0.01",
-      lotSize: "1",
-      description: "Action d'une entreprise suisse.",
-      historySymbol: null,
-      referencePrice: "88.4",
-      terms: { sector: "CONSUMER_STAPLES" },
-    });
   });
 
-  it("ajoute une obligation : prix calculé sur la courbe, coupon envoyé en décimale", async () => {
-    const user = userEvent.setup();
-    const fetchSpy = await openMarketData();
-
-    await user.click(await screen.findByRole("button", { name: "Ajouter un instrument" }));
-    const dialog = await screen.findByRole("dialog", { name: "Ajouter un instrument" });
-    await user.selectOptions(within(dialog).getByLabelText("Classe d'actifs"), "BOND");
-    await user.selectOptions(within(dialog).getByLabelText("Place de cotation"), "BONDS_EUR");
-    expect(within(dialog).queryByLabelText(/Prix de départ/)).not.toBeInTheDocument();
-    expect(
-      within(dialog).getByText(/calculé sur la courbe des taux de sa devise \(EUR\)/),
-    ).toBeVisible();
-    await user.type(within(dialog).getByLabelText("Symbole"), "BUND-2030");
-    await user.type(within(dialog).getByLabelText("Nom"), "Bund 2,50 % 2030");
-    await user.type(within(dialog).getByLabelText("Description"), "Obligation d'État.");
-    await user.type(within(dialog).getByLabelText("Émetteur"), "Allemagne");
-    await user.type(within(dialog).getByLabelText("Coupon annuel (%)"), "2.5");
-    await user.type(within(dialog).getByLabelText("Échéance"), "2030-08-15");
-    await user.click(within(dialog).getByRole("button", { name: "Ajouter" }));
-
-    await waitFor(() => {
-      expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Instrument ajouté");
-    });
-    expect(sentTo(fetchSpy, "POST", "/admin/instruments")).toMatchObject({
-      assetClass: "BOND",
-      marketCode: "BONDS_EUR",
-      tickSize: "0.001",
-      referencePrice: null,
-      terms: {
-        issuer: "Allemagne",
-        issuerCountry: null,
-        couponRate: "0.025",
-        maturityDate: "2030-08-15",
-        couponFrequency: 1,
-        creditSpreadBps: 0,
-      },
-    });
-  });
-
-  it("refuse une action sans secteur choisi, et le dit sous la liste", async () => {
-    const user = userEvent.setup();
-    const fetchSpy = await openMarketData();
-
-    await user.click(await screen.findByRole("button", { name: "Ajouter un instrument" }));
-    const dialog = await screen.findByRole("dialog", { name: "Ajouter un instrument" });
-    await user.type(within(dialog).getByLabelText("Symbole"), "NESN");
-    await user.type(within(dialog).getByLabelText("Nom"), "Nestlé");
-    await user.type(within(dialog).getByLabelText("Description"), "Action.");
-    await user.type(within(dialog).getByLabelText("Prix de départ (USD)"), "88.4");
-    await user.click(within(dialog).getByRole("button", { name: "Ajouter" }));
-
-    const sector = within(dialog).getByLabelText("Secteur");
-    expect(sector).toHaveAttribute("aria-invalid", "true");
-    expect(sector).toHaveAccessibleDescription("Choisissez le secteur.");
-    // Rien n'est envoyé au serveur
-    expect(sentTo(fetchSpy, "POST", "/admin/instruments")).toBeNull();
-  });
-
-  it("explique dans la fenêtre un ajout refusé par le serveur", async () => {
-    const user = userEvent.setup();
-    await openMarketData(
-      instrumentAdminHandlers(() =>
-        jsonResponse(409, {
-          status: 409,
-          code: "INSTRUMENT_SYMBOL_TAKEN",
-          detail: "Un instrument porte déjà le symbole KO.",
-        }),
-      ),
-    );
-
-    await user.click(await screen.findByRole("button", { name: "Ajouter un instrument" }));
-    const dialog = await screen.findByRole("dialog", { name: "Ajouter un instrument" });
-    await user.type(within(dialog).getByLabelText("Symbole"), "KO");
-    await user.type(within(dialog).getByLabelText("Nom"), "Coca");
-    await user.type(within(dialog).getByLabelText("Description"), "Action.");
-    await user.selectOptions(within(dialog).getByLabelText("Secteur"), "CONSUMER_STAPLES");
-    await user.type(within(dialog).getByLabelText("Prix de départ (USD)"), "90");
-    await user.click(within(dialog).getByRole("button", { name: "Ajouter" }));
-
-    expect(
-      await within(dialog).findByText("Un instrument porte déjà le symbole KO."),
-    ).toBeVisible();
-  });
-
-  it("modifie le secteur d'une action, sans toucher aux caractéristiques financières", async () => {
+  it("corrige le secteur d'une action, sans toucher aux caractéristiques financières", async () => {
     const user = userEvent.setup();
     const fetchSpy = await openMarketData();
 
     const panel = await openInstrument(user, /Coca-Cola/);
-    await user.click(within(panel).getByRole("button", { name: "Modifier KO" }));
-    const dialog = await screen.findByRole("dialog", { name: "Modifier KO" });
+    await user.click(within(panel).getByRole("button", { name: "Corriger KO" }));
+    const dialog = await screen.findByRole("dialog", { name: "Corriger KO" });
     expect(within(dialog).queryByLabelText(/Pas de cotation/)).not.toBeInTheDocument();
+    expect(within(dialog).queryByLabelText(/Yahoo/)).not.toBeInTheDocument();
     // Un des 11 secteurs communs (ADR-016 D3), plus de texte libre
     const sector = within(dialog).getByLabelText("Secteur");
     expect(sector).toHaveValue("CONSUMER_STAPLES");
@@ -401,12 +307,11 @@ describe("Instruments et sources de données (ADM-02)", () => {
     await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }));
 
     await waitFor(() => {
-      expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Instrument modifié");
+      expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Instrument corrigé");
     });
     expect(sentTo(fetchSpy, "PUT", "/admin/instruments/KO")).toEqual({
       name: "Coca-Cola",
       description: "Action : une part du capital de l'entreprise, cotée en bourse.",
-      historySymbol: "KO",
       sector: "CONSUMER_DISCRETIONARY",
       unit: null,
       issuer: null,
@@ -486,12 +391,42 @@ describe("Instruments et sources de données (ADM-02)", () => {
 
     await user.click(await screen.findByRole("tab", { name: "Sources de données" }));
     const table = await screen.findByRole("table", { name: "Sources de données citées" });
-    expect(screen.getByRole("status")).toHaveTextContent("2 sources affichées sur 2");
+    expect(screen.getByRole("status")).toHaveTextContent("3 sources affichées sur 3");
     await user.click(screen.getByRole("radio", { name: "Modèle, 1 résultat" }));
 
-    expect(screen.getByRole("status")).toHaveTextContent("1 source affichée sur 2");
+    expect(screen.getByRole("status")).toHaveTextContent("1 source affichée sur 3");
     expect(within(table).queryByText(/Yahoo Finance/)).not.toBeInTheDocument();
-    await user.click(screen.getByRole("radio", { name: "Toutes, 2 résultats" }));
-    expect(screen.getByRole("status")).toHaveTextContent("2 sources affichées sur 2");
+    await user.click(screen.getByRole("radio", { name: "Toutes, 3 résultats" }));
+    expect(screen.getByRole("status")).toHaveTextContent("3 sources affichées sur 3");
+  });
+
+  it("dit l'état de chaque source, à l'icône et au mot", async () => {
+    const user = userEvent.setup();
+    await openMarketData();
+
+    await user.click(await screen.findByRole("tab", { name: "Sources de données" }));
+    const table = await screen.findByRole("table", { name: "Sources de données citées" });
+
+    expect(within(table).getByText("En retard")).toBeVisible();
+    expect(within(table).getByText("Toutes les 15 minutes")).toBeVisible();
+    expect(within(table).getByText("Calcul interne")).toBeVisible();
+  });
+
+  it("relance une mise à jour, et dit où elle en est", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = await openMarketData();
+
+    await user.click(await screen.findByRole("tab", { name: "Sources de données" }));
+    await user.click(await screen.findByRole("button", { name: "Relancer : Actualités" }));
+
+    await waitFor(() => {
+      expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Mise à jour relancée");
+    });
+    expect(
+      fetchSpy.mock.calls.some(
+        ([url, init]) => init?.method === "POST" && url.endsWith("/admin/data-refreshes/NEWS"),
+      ),
+    ).toBe(true);
+    expect(screen.getByText(/^Relancée le /)).toBeVisible();
   });
 });

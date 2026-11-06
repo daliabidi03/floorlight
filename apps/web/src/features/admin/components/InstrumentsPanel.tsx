@@ -35,7 +35,6 @@ import {
 } from "../hooks/useManagedInstruments";
 import { termsSummary } from "../utils/instrument-admin";
 import { ExportCsvButton } from "./ExportCsvButton";
-import { InstrumentCreateModal } from "./InstrumentCreateModal";
 import { InstrumentDetailPanel } from "./InstrumentDetailPanel";
 import { SavedViewsMenu } from "./SavedViewsMenu";
 
@@ -171,15 +170,7 @@ export function InstrumentsPanel() {
   return (
     <Card
       title="Instruments"
-      description="Un instrument ajouté est coté dans la seconde, avec le modèle de prix de sa classe et 5 ans d'historique synthétique. Un instrument archivé n'est plus coté ni affiché."
-      actions={
-        choices === null ? undefined : (
-          <InstrumentCreateModal
-            markets={choices.markets}
-            pairCurrencies={choices.pairCurrencies}
-          />
-        )
-      }
+      description="Un instrument n'entre que par l'import du catalogue, avec ses sources. Ici, on le masque, on corrige ses textes, on voit d'où il vient."
     >
       <div className="flex flex-col gap-4">
         {/* Une barre : la recherche, l'état, les filtres, puis les outils du tableau à droite */}

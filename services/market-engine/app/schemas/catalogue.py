@@ -17,7 +17,12 @@ from app.domain.quote_route import QuoteProvider
 from app.domain.sector_taxonomy import SECTOR_LABELS, Sector
 from app.domain.session_summary import SessionSummary
 from app.domain.trading_session import SessionState
-from app.services.catalogue_service import InstrumentView, MarketView
+from app.services.catalogue_service import (
+    CheckedLink,
+    HistoryOrigin,
+    InstrumentView,
+    MarketView,
+)
 from app.services.link_checker import LinkOutcome
 from app.services.official_links import LinkKind
 
@@ -175,6 +180,22 @@ class OfficialLinkResponse(CamelModel):
     checked_at: datetime | None = Field(description="Heure de la dernière vérification")
 
 
+class InstrumentHistoryResponse(CamelModel):
+    """D'où vient l'historique : source nommée, période, séances, page officielle."""
+
+    source_code: str = Field(examples=["YAHOO_FINANCE"])
+    source_name: str = Field(examples=["Yahoo Finance"])
+    source_url: str | None
+    is_synthetic: bool = Field(description="Vrai : historique généré, aucune donnée réelle")
+    first_day: date
+    last_day: date
+    sessions: int = Field(description="Nombre de séances de l'historique")
+    updated_at: datetime | None = Field(description="Dernière écriture de l'historique (UTC)")
+    official_page: OfficialLinkResponse | None = Field(
+        description="Page officielle où consulter cet historique, quand elle existe"
+    )
+
+
 class InstrumentDetail(InstrumentSummary):
     description: str = Field(description="Explication en une phrase, affichée sur la fiche")
     market: MarketResponse
@@ -189,9 +210,8 @@ class InstrumentDetail(InstrumentSummary):
         description="Pages officielles de l'émetteur, du contrat, de l'indice, des banques "
         "centrales et de la place, avec leur dernière vérification (vérifiées chaque semaine)"
     )
-    no_official_link_reason: str | None = Field(
-        description="Aucun lien officiel vérifié : pourquoi ; vide sinon"
-    )
+    link_note: str | None = Field(description="Pourquoi le site de l'émetteur manque ; vide sinon")
+    history: InstrumentHistoryResponse | None = Field(description="Vide sans historique")
 
 
 def to_market_response(view: MarketView) -> MarketResponse:
@@ -309,17 +329,34 @@ def to_instrument_detail(view: InstrumentView) -> InstrumentDetail:
         commodity=CommodityTerms.model_validate(attributes)
         if asset_class is AssetClass.COMMODITY
         else None,
-        official_links=[
-            OfficialLinkResponse(
-                kind=checked.link.kind,
-                label=checked.link.label,
-                url=checked.link.url,
-                outcome=None if checked.check is None else checked.check.outcome,
-                checked_at=None if checked.check is None else checked.check.checked_at,
-            )
-            for checked in view.official_links
-        ],
-        no_official_link_reason=view.no_official_link_reason,
+        official_links=[to_official_link(checked) for checked in view.origin.links],
+        link_note=view.origin.link_note,
+        history=None if view.origin.history is None else to_history_response(view.origin.history),
+    )
+
+
+def to_official_link(checked: CheckedLink) -> OfficialLinkResponse:
+    return OfficialLinkResponse(
+        kind=checked.link.kind,
+        label=checked.link.label,
+        url=checked.link.url,
+        outcome=None if checked.check is None else checked.check.outcome,
+        checked_at=None if checked.check is None else checked.check.checked_at,
+    )
+
+
+def to_history_response(history: HistoryOrigin) -> InstrumentHistoryResponse:
+    page = history.official_page
+    return InstrumentHistoryResponse(
+        source_code=history.source.code,
+        source_name=history.source.name,
+        source_url=history.source.url,
+        is_synthetic=history.is_synthetic,
+        first_day=history.first_day,
+        last_day=history.last_day,
+        sessions=history.sessions,
+        updated_at=history.updated_at,
+        official_page=None if page is None else to_official_link(page),
     )
 
 

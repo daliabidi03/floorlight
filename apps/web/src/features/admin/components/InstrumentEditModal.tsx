@@ -21,10 +21,6 @@ const MAX_TEXT = 80;
 const editSchema = z.object({
   name: z.string().trim().min(1, "Indiquez le nom.").max(MAX_TEXT, "80 caractères au plus."),
   description: z.string().trim().min(1, "Décrivez l'instrument en une phrase."),
-  historySymbol: z
-    .string()
-    .trim()
-    .regex(/^([A-Z0-9.=^-]{1,20})?$/, "Ex. NESN.SW, GBPJPY=X, CL=F."),
   // Un des 11 secteurs communs (ADR-016 D3) ; vide seulement pour une action qui n'en a pas
   sector: z.union([z.enum(Sector), z.literal("")]),
   unit: z.string().trim().max(MAX_TEXT),
@@ -41,9 +37,9 @@ function blankToNull(value: string): string | null {
 }
 
 /**
- * Modification des informations descriptives d'un instrument (ADM-02) : nom, description,
- * symbole chez le fournisseur, secteur, unité ou émetteur. Les caractéristiques financières ne
- * changent pas : l'historique et les cotations en dépendent (ADR-007 D20).
+ * Correction des textes descriptifs d'un instrument (ADM-02, ADR-035) : nom, description, secteur,
+ * unité ou émetteur. Les caractéristiques financières et le symbole chez le fournisseur viennent de
+ * l'import du catalogue : l'historique et les cotations en dépendent.
  */
 export function InstrumentEditModal({ instrument }: { instrument: AdminInstrumentResponse }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -55,7 +51,6 @@ export function InstrumentEditModal({ instrument }: { instrument: AdminInstrumen
     defaultValues: {
       name: instrument.name,
       description: instrument.description,
-      historySymbol: instrument.historySymbol ?? "",
       sector: terms.sector ?? "",
       unit: terms.unit ?? "",
       issuer: terms.issuer ?? "",
@@ -72,7 +67,6 @@ export function InstrumentEditModal({ instrument }: { instrument: AdminInstrumen
         data: {
           name: values.name,
           description: values.description,
-          historySymbol: blankToNull(values.historySymbol),
           sector: values.sector === "" ? null : values.sector,
           unit: blankToNull(values.unit),
           issuer: blankToNull(values.issuer),
@@ -82,7 +76,7 @@ export function InstrumentEditModal({ instrument }: { instrument: AdminInstrumen
       },
       {
         onSuccess: () => {
-          notify({ tone: "success", title: "Instrument modifié", description: values.name });
+          notify({ tone: "success", title: "Instrument corrigé", description: values.name });
           setIsOpen(false);
         },
       },
@@ -96,16 +90,16 @@ export function InstrumentEditModal({ instrument }: { instrument: AdminInstrumen
         setIsOpen(open);
         edit.reset();
       }}
-      title={`Modifier ${instrument.symbol}`}
-      description="Informations descriptives seulement : la place, la devise, le pas de cotation et les caractéristiques financières ne changent pas."
+      title={`Corriger ${instrument.symbol}`}
+      description="Les textes seulement : la place, la devise, le pas de cotation et le symbole chez le fournisseur viennent de l'import du catalogue."
       trigger={
         <Button
           variant="secondary"
           size="sm"
           icon={<Pencil size={16} aria-hidden="true" />}
-          aria-label={`Modifier ${instrument.symbol}`}
+          aria-label={`Corriger ${instrument.symbol}`}
         >
-          Modifier
+          Corriger
         </Button>
       }
     >
@@ -150,12 +144,6 @@ export function InstrumentEditModal({ instrument }: { instrument: AdminInstrumen
             />
           </div>
         )}
-        <TextField
-          label="Symbole chez Yahoo Finance (facultatif)"
-          hint="Pour l'historique réel (import) et le mode Réel différé."
-          error={errors.historySymbol?.message}
-          {...form.register("historySymbol")}
-        />
         {edit.isError && <ProblemNotice problem={toProblem(edit.error)} />}
         <div className="flex justify-end gap-3">
           <Button

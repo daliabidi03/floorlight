@@ -200,8 +200,27 @@ const INTERFACE_COCA_COLA: InstrumentDetail = {
   currencyPair: null,
   commodity: null,
   referencePrice: { value: "91.18", asOf: "2026-10-26", source: "Clôture de l'interface seule" },
-  officialLinks: [],
-  noOfficialLinkReason: "Interface seule : aucun lien vérifié.",
+  officialLinks: [
+    {
+      kind: "MARKET",
+      label: "New York Stock Exchange",
+      url: "https://www.nyse.com/",
+      outcome: "REACHABLE",
+      checkedAt: "2026-10-29T19:11:40Z",
+    },
+  ],
+  linkNote: null,
+  history: {
+    sourceCode: "YAHOO_FINANCE",
+    sourceName: "Yahoo Finance",
+    sourceUrl: "https://finance.yahoo.com",
+    isSynthetic: false,
+    firstDay: "2021-10-27",
+    lastDay: "2026-10-26",
+    sessions: 1258,
+    updatedAt: "2026-10-27T23:10:00Z",
+    officialPage: null,
+  },
 };
 
 /** Trois journées synthétiques de Coca-Cola, pour le graphique de la fiche actif. */
@@ -505,23 +524,20 @@ const INTERFACE_MANAGED_INSTRUMENTS = {
   totalCount: 2,
 };
 
-/** Les places de chaque classe et les devises des paires : les choix des filtres et de l'ajout. */
+/** Les places de chaque classe : les choix des filtres. */
 const INTERFACE_INSTRUMENT_CHOICES = {
   markets: [
     {
       assetClass: "EQUITY",
-      markets: [{ code: "NYSE", name: "New York Stock Exchange", currency: "USD" }],
+      markets: [{ code: "NYSE", name: "New York Stock Exchange" }],
     },
     {
       assetClass: "BOND",
-      markets: [
-        { code: "BONDS_US", name: "Bons du Trésor américain (de gré à gré)", currency: "USD" },
-      ],
+      markets: [{ code: "BONDS_US", name: "Bons du Trésor américain (de gré à gré)" }],
     },
     { assetClass: "COMMODITY", markets: [] },
     { assetClass: "FOREX", markets: [] },
   ],
-  pairCurrencies: ["USD", "EUR"],
 };
 
 /** Glossaire central (bulles « C'est quoi ? »), tel qu'exporté de core-api, pour l'interface seule. */

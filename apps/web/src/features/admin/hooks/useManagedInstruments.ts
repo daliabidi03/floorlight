@@ -11,7 +11,6 @@ import {
   InstrumentStatusFilter,
   type PageManagedInstrumentsParams,
   useChangeInstrumentStatus,
-  useCreateInstrument,
   useGetInstrumentChoices,
   useGetManagedInstrument,
   usePageManagedInstruments,
@@ -134,11 +133,6 @@ function useRefreshInstruments() {
       queryClient.invalidateQueries({ queryKey: getListInstrumentsQueryKey() }),
       queryClient.invalidateQueries({ queryKey: getGetModelParametersQueryKey() }),
     ]);
-}
-
-export function useAddInstrument() {
-  const refresh = useRefreshInstruments();
-  return useCreateInstrument({ mutation: { onSuccess: refresh } });
 }
 
 export function useEditInstrument() {

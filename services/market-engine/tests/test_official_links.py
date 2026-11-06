@@ -4,6 +4,7 @@ vérification des adresses, sur un faux réseau."""
 import socket
 from datetime import UTC, datetime
 from decimal import Decimal
+from urllib.parse import urlsplit
 
 import httpx2
 import pytest
@@ -17,10 +18,12 @@ from app.services.link_checker import (
     classify,
 )
 from app.services.official_links import (
-    LINKS_BY_SYMBOL,
-    NO_OFFICIAL_LINK,
+    CURVE_HISTORY_PAGES,
+    HISTORY_PAGES,
     LinkKind,
     all_links,
+    history_page_for,
+    link_note_for,
     links_for,
     secure_website,
 )
@@ -67,9 +70,64 @@ class TestLinks:
         assert all(url.startswith("https://") for url in urls)
         assert len(urls) == len(set(urls))
 
-    def test_an_instrument_without_link_says_why(self) -> None:
-        assert "TN-2033" not in LINKS_BY_SYMBOL
-        assert "certificat" in NO_OFFICIAL_LINK["TN-2033"]
+    def test_a_tunisian_treasury_bond_has_two_links_and_says_why_its_treasury_is_missing(
+        self,
+    ) -> None:
+        bond = instrument("TN-2033", AssetClass.BOND, "BONDS_TND", issuerCountry="TN")
+
+        links = links_for(bond)
+
+        assert [link.kind for link in links] == [LinkKind.CENTRAL_BANK, LinkKind.MARKET]
+        assert "certificat" in (link_note_for(bond, links) or "")
+
+    def test_a_company_without_website_falls_back_on_its_place_and_says_so(self) -> None:
+        company = instrument("ZZZ", AssetClass.EQUITY, "NYSE")
+
+        links = links_for(company)
+
+        assert [link.kind for link in links] == [LinkKind.MARKET]
+        assert "place de cotation" in (link_note_for(company, links) or "")
+
+    def test_a_company_with_its_website_needs_no_note(self) -> None:
+        company = instrument(
+            "ZZZ", AssetClass.EQUITY, "NYSE", officialWebsite="https://example.com/"
+        )
+
+        assert link_note_for(company, links_for(company)) is None
+
+    def test_the_history_page_follows_the_curve_the_currency_or_the_place(self) -> None:
+        bund = instrument(
+            "BUND-2035",
+            AssetClass.BOND,
+            "BONDS_EUR",
+            officialCurve="BUNDESBANK_YIELD_CURVE",
+        )
+        dinar = instrument(
+            "USDTND", AssetClass.FOREX, "FOREX", baseCurrency="USD", quoteCurrency="TND"
+        )
+        euro = instrument(
+            "EURCHF", AssetClass.FOREX, "FOREX", baseCurrency="EUR", quoteCurrency="CHF"
+        )
+        yen = instrument(
+            "USDJPY", AssetClass.FOREX, "FOREX", baseCurrency="USD", quoteCurrency="JPY"
+        )
+        tunis = instrument("BIAT", AssetClass.EQUITY, "BVMT")
+
+        pages = [history_page_for(item) for item in (bund, dinar, euro, yen, tunis)]
+
+        assert [urlsplit(page.url).hostname for page in pages if page is not None] == [
+            "www.bundesbank.de",
+            "www.bct.gov.tn",
+            "www.ecb.europa.eu",
+            "www.federalreserve.gov",
+            "tunis-stockexchange.com",
+        ]
+
+    def test_every_history_page_is_a_checked_address(self) -> None:
+        checked = {link.url for link in all_links()}
+
+        assert {page.url for page in HISTORY_PAGES.values()} <= checked
+        assert {page.url for page in CURVE_HISTORY_PAGES.values()} <= checked
 
 
 def response(status: int, headers: dict[str, str] | None = None, text: str = "") -> httpx2.Response:

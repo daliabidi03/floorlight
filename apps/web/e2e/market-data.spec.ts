@@ -126,11 +126,14 @@ test.describe("flux d'actualités sur la plateforme démarrée", ADMIN_ACCOUNT, 
     await table.getByRole("button", { name: /HG · Matière première/ }).click();
     const panel = page.getByRole("dialog", { name: /\(HG\)$/ });
     await expect(panel).toBeVisible();
+    // Chaque instrument dit ses liens officiels et d'où vient son historique
+    await expect(panel.getByRole("list", { name: /Liens officiels/ })).toBeVisible();
+    await expect(panel.getByText(/^du \d{2}\/\d{2}\/\d{4} au/)).toBeVisible();
 
     /** Renomme le cuivre et rend son nom précédent. */
     async function renameCopper(name: string): Promise<string> {
-      await panel.getByRole("button", { name: "Modifier HG" }).click();
-      const dialog = page.getByRole("dialog", { name: "Modifier HG" });
+      await panel.getByRole("button", { name: "Corriger HG" }).click();
+      const dialog = page.getByRole("dialog", { name: "Corriger HG" });
       const previous = await dialog.getByLabel("Nom").inputValue();
       await dialog.getByLabel("Nom").fill(name);
       await dialog.getByRole("button", { name: "Enregistrer" }).click();
@@ -185,24 +188,13 @@ test.describe("flux d'actualités sur la plateforme démarrée", ADMIN_ACCOUNT, 
       .toBeGreaterThanOrEqual(2);
     expect(consoleProblems).toEqual([]);
 
-    // Cas d'erreur : un symbole déjà pris est refusé, rien n'est créé (seule la réponse 409 dans
-    // la console, journalisée par le navigateur)
+    // Aucun instrument ne se crée à la main : il n'entre que par l'import du catalogue (ADR-035)
     await page.goto("/admin/market-data");
-    await page.getByRole("button", { name: "Ajouter un instrument" }).click();
-    const dialog = page.getByRole("dialog", { name: "Ajouter un instrument" });
-    await dialog.getByLabel("Symbole", { exact: true }).fill("KO");
-    await dialog.getByLabel("Nom").fill("Doublon");
-    await dialog.getByLabel("Description").fill("Essai d'un symbole déjà pris.");
-    await dialog.getByLabel("Secteur", { exact: true }).selectOption("CONSUMER_STAPLES");
-    await dialog.getByLabel("Prix de départ (USD)").fill("90");
-    await dialog.getByRole("button", { name: "Ajouter" }).click();
-    await expect(dialog.getByText("Un instrument porte déjà le symbole KO.")).toBeVisible();
-    await dialog.getByRole("button", { name: "Annuler" }).click();
-    await page.getByRole("radio", { name: "Tous" }).click();
-    await expect(table.getByText("Doublon")).toHaveCount(0);
-    expect(consoleProblems).toEqual([
-      "error : Failed to load resource: the server responded with a status of 409 ()",
-    ]);
+    await expect(page.getByRole("button", { name: "Ajouter un instrument" })).toHaveCount(0);
+    const created = await page.request.post("/api/v1/market/admin/instruments", {
+      data: { symbol: "BB", name: "Invention" },
+    });
+    expect(created.ok()).toBe(false);
   });
 });
 

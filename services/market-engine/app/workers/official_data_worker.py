@@ -30,6 +30,7 @@ from app.services.backtest_service import BacktestService
 from app.services.candle_repository import CandleRepository
 from app.services.candle_service import CandleService
 from app.services.catalogue_repository import CatalogueRepository
+from app.services.data_refresh_service import DataFeed, DataRefreshService
 from app.services.data_source_repository import DataSourceRepository
 from app.services.economic_calendar_collector import EconomicCalendarCollector
 from app.services.economic_event_repository import EconomicEventRepository
@@ -128,6 +129,7 @@ def run_official_data(settings: Settings, stop: threading.Event) -> None:
                 StrategyShowcaseRepository(engine),
                 lambda: datetime.now(UTC),
             )
+            refreshes = DataRefreshService(engine)
             next_calendar_run = time.monotonic()
             next_statistics_run = time.monotonic()
             next_showcase_run = time.monotonic()
@@ -153,6 +155,9 @@ def run_official_data(settings: Settings, stop: threading.Event) -> None:
                         statistics, next_statistics_run
                     )
                     next_showcase_run = _refresh_showcase_when_due(showcase, next_showcase_run)
+                    if refreshes.take(DataFeed.OFFICIAL_DATA, datetime.now(UTC)):
+                        next_calendar_run = time.monotonic()
+                        break
                     stop.wait(HEARTBEAT_INTERVAL_SECONDS)
     finally:
         engine.dispose()

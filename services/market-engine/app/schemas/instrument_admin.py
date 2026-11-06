@@ -3,13 +3,20 @@
 from datetime import date, datetime
 from decimal import Decimal
 
-from pydantic import Field
+from pydantic import ConfigDict, Field
 
-from app.domain.instrument import SYMBOL_PATTERN, AssetClass
-from app.domain.instrument_definition import InstrumentTerms, NewInstrument
+from app.domain.instrument import AssetClass
 from app.domain.sector_taxonomy import Sector
-from app.schemas.catalogue import CamelModel
-from app.services.data_source_admin_service import AdminDataSource, SourceChanges
+from app.schemas.catalogue import (
+    CamelModel,
+    InstrumentHistoryResponse,
+    OfficialLinkResponse,
+    to_history_response,
+    to_official_link,
+)
+from app.services.catalogue_service import InstrumentOrigin
+from app.services.data_refresh_service import DataFeed, DataRefresh
+from app.services.data_source_admin_service import AdminDataSource, SourceChanges, SourceState
 from app.services.instrument_admin_service import (
     AdminInstrument,
     AdminInstrumentPage,
@@ -20,9 +27,6 @@ from app.services.instrument_admin_service import (
 MAX_NAME_LENGTH = 80
 MAX_DESCRIPTION_LENGTH = 500
 MAX_TEXT_LENGTH = 80
-# Symbole chez le fournisseur d'historique et de cotations (ex. TTE.PA, EURUSD=X, CL=F)
-HISTORY_SYMBOL_PATTERN = r"^[A-Z0-9.=^-]{1,20}$"
-CURRENCY_PATTERN = r"^[A-Z]{3}$"
 COUNTRY_PATTERN = r"^[A-Z]{2}$"
 
 
@@ -30,33 +34,17 @@ class InstrumentTermsBody(CamelModel):
     """Caractéristiques de la classe d'actifs ; celles des autres classes restent vides."""
 
     sector: Sector | None = Field(default=None, description="Action : un des 11 secteurs communs")
-    unit: str | None = Field(
-        default=None, max_length=MAX_TEXT_LENGTH, description="Matière première, ex. baril"
-    )
-    base_currency: str | None = Field(default=None, pattern=CURRENCY_PATTERN)
-    quote_currency: str | None = Field(default=None, pattern=CURRENCY_PATTERN)
-    issuer: str | None = Field(default=None, max_length=MAX_TEXT_LENGTH, description="Obligation")
-    issuer_country: str | None = Field(default=None, pattern=COUNTRY_PATTERN, examples=["DE"])
+    unit: str | None = Field(default=None, description="Matière première, ex. baril")
+    base_currency: str | None = None
+    quote_currency: str | None = None
+    issuer: str | None = Field(default=None, description="Obligation")
+    issuer_country: str | None = Field(default=None, examples=["DE"])
     coupon_rate: Decimal | None = Field(
         default=None, description="Décimale par an : 0.025 pour 2,5 %", examples=["0.025"]
     )
     maturity_date: date | None = None
     coupon_frequency: int | None = Field(default=None, description="Coupons par an : 1, 2 ou 4")
     credit_spread_bps: int | None = Field(default=None, description="Écart de crédit (pb)")
-
-    def terms(self) -> InstrumentTerms:
-        return InstrumentTerms(
-            sector=self.sector,
-            unit=self.unit,
-            base_currency=self.base_currency,
-            quote_currency=self.quote_currency,
-            issuer=self.issuer,
-            issuer_country=self.issuer_country,
-            coupon_rate=self.coupon_rate,
-            maturity_date=self.maturity_date,
-            coupon_frequency=self.coupon_frequency,
-            credit_spread_bps=self.credit_spread_bps,
-        )
 
 
 class AdminInstrumentResponse(CamelModel):
@@ -70,16 +58,25 @@ class AdminInstrumentResponse(CamelModel):
     description: str
     history_symbol: str | None = Field(description="Symbole chez le fournisseur (Yahoo)")
     terms: InstrumentTermsBody
-    reference_price: Decimal = Field(description="Prix de départ du mode Simulé")
+    reference_price: Decimal = Field(description="Prix de départ du mode Simulé, valeur simulée")
     is_active: bool = Field(description="Faux : archivé, ni coté ni affiché")
     version: int = Field(description="À renvoyer avec une modification (contrôle des conflits)")
     updated_at: datetime
 
 
+class AdminInstrumentDetailResponse(AdminInstrumentResponse):
+    """Un instrument ouvert dans l'administration : ses liens officiels et son historique."""
+
+    official_links: list[OfficialLinkResponse] = Field(
+        description="Au moins un lien : émetteur, contrat, banques centrales, place de cotation"
+    )
+    link_note: str | None = Field(description="Pourquoi le site de l'émetteur manque ; vide sinon")
+    history: InstrumentHistoryResponse | None = Field(description="Vide sans historique")
+
+
 class MarketChoiceResponse(CamelModel):
     code: str
     name: str
-    currency: str | None = Field(description="Devise de la place ; nulle pour le Forex")
 
 
 class AssetClassMarketsResponse(CamelModel):
@@ -89,7 +86,6 @@ class AssetClassMarketsResponse(CamelModel):
 
 class InstrumentChoicesResponse(CamelModel):
     markets: list[AssetClassMarketsResponse] = Field(description="Places de chaque classe")
-    pair_currencies: list[str] = Field(description="Devises des paires que l'on peut créer")
 
 
 class AdminInstrumentPageResponse(CamelModel):
@@ -99,40 +95,14 @@ class AdminInstrumentPageResponse(CamelModel):
     total_count: int = Field(description="Instruments qui passent les filtres, toutes pages")
 
 
-class InstrumentCreate(CamelModel):
-    symbol: str = Field(pattern=SYMBOL_PATTERN.pattern, examples=["NESN"])
-    name: str = Field(min_length=1, max_length=MAX_NAME_LENGTH)
-    asset_class: AssetClass
-    market_code: str = Field(min_length=1, max_length=40)
-    tick_size: Decimal = Field(gt=0, examples=["0.01"])
-    lot_size: Decimal = Field(gt=0, examples=["1"])
-    description: str = Field(min_length=1, max_length=MAX_DESCRIPTION_LENGTH)
-    history_symbol: str | None = Field(default=None, pattern=HISTORY_SYMBOL_PATTERN)
-    reference_price: Decimal | None = Field(
-        default=None, gt=0, description="Prix de départ ; calculé sur la courbe pour une obligation"
-    )
-    terms: InstrumentTermsBody = Field(default_factory=InstrumentTermsBody)
-
-    def new_instrument(self) -> NewInstrument:
-        return NewInstrument(
-            symbol=self.symbol,
-            name=self.name.strip(),
-            asset_class=self.asset_class,
-            market_code=self.market_code,
-            tick_size=self.tick_size,
-            lot_size=self.lot_size,
-            description=self.description.strip(),
-            history_symbol=self.history_symbol,
-            terms=self.terms.terms(),
-        )
-
-
 class InstrumentUpdate(CamelModel):
-    """Informations descriptives : les caractéristiques financières ne changent pas."""
+    """Textes descriptifs. Tout autre champ est refusé (422) : les caractéristiques financières et
+    le symbole chez le fournisseur viennent de l'import du catalogue (ADR-035)."""
+
+    model_config = ConfigDict(extra="forbid")
 
     name: str = Field(min_length=1, max_length=MAX_NAME_LENGTH)
     description: str = Field(min_length=1, max_length=MAX_DESCRIPTION_LENGTH)
-    history_symbol: str | None = Field(default=None, pattern=HISTORY_SYMBOL_PATTERN)
     sector: Sector | None = Field(default=None, description="Action : un des 11 secteurs communs")
     unit: str | None = Field(default=None, max_length=MAX_TEXT_LENGTH)
     issuer: str | None = Field(default=None, max_length=MAX_TEXT_LENGTH)
@@ -143,7 +113,6 @@ class InstrumentUpdate(CamelModel):
         return InstrumentChanges(
             name=self.name.strip(),
             description=self.description.strip(),
-            history_symbol=self.history_symbol,
             sector=self.sector,
             descriptive={
                 "unit": self.unit,
@@ -165,8 +134,19 @@ class AdminDataSourceResponse(CamelModel):
     url: str | None
     licence: str
     retrieved_at: datetime | None = Field(description="Dernière récupération (import, collecte)")
+    cadence: str = Field(description="Fréquence de mise à jour, en mots")
+    state: SourceState = Field(
+        description="UP_TO_DATE, LATE (en retard), NEVER (jamais relevée), IMPORT (import ponctuel)"
+        ", INTERNAL (calcul de Floorlight)"
+    )
     version: int
     updated_at: datetime
+
+
+class DataRefreshResponse(CamelModel):
+    feed: DataFeed = Field(description="NEWS (actualités), OFFICIAL_DATA (données officielles)")
+    requested_at: datetime | None = Field(description="Dernière demande ; vide sans demande")
+    handled_at: datetime | None = Field(description="Prise en charge ; vide si elle est en attente")
 
 
 class DataSourceUpdate(CamelModel):
@@ -220,19 +200,26 @@ def to_admin_instrument_response(item: AdminInstrument) -> AdminInstrumentRespon
     )
 
 
+def to_admin_instrument_detail(
+    item: AdminInstrument, origin: InstrumentOrigin
+) -> AdminInstrumentDetailResponse:
+    return AdminInstrumentDetailResponse(
+        **to_admin_instrument_response(item).model_dump(),
+        official_links=[to_official_link(checked) for checked in origin.links],
+        link_note=origin.link_note,
+        history=None if origin.history is None else to_history_response(origin.history),
+    )
+
+
 def to_instrument_choices_response(choices: InstrumentChoices) -> InstrumentChoicesResponse:
     return InstrumentChoicesResponse(
         markets=[
             AssetClassMarketsResponse(
                 asset_class=asset_class,
-                markets=[
-                    MarketChoiceResponse(code=item.code, name=item.name, currency=item.currency)
-                    for item in markets
-                ],
+                markets=[MarketChoiceResponse(code=item.code, name=item.name) for item in markets],
             )
             for asset_class, markets in choices.markets.items()
         ],
-        pair_currencies=list(choices.pair_currencies),
     )
 
 
@@ -245,6 +232,12 @@ def to_admin_instrument_page(page: AdminInstrumentPage) -> AdminInstrumentPageRe
     )
 
 
+def to_data_refresh_response(refresh: DataRefresh) -> DataRefreshResponse:
+    return DataRefreshResponse(
+        feed=refresh.feed, requested_at=refresh.requested_at, handled_at=refresh.handled_at
+    )
+
+
 def to_data_source_response(source: AdminDataSource) -> AdminDataSourceResponse:
     return AdminDataSourceResponse(
         code=source.code,
@@ -253,6 +246,8 @@ def to_data_source_response(source: AdminDataSource) -> AdminDataSourceResponse:
         url=source.url,
         licence=source.licence,
         retrieved_at=source.retrieved_at,
+        cadence=source.cadence,
+        state=source.state,
         version=source.version,
         updated_at=source.updated_at,
     )

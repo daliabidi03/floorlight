@@ -13316,229 +13316,6 @@
             }
           }
         }
-      },
-      "post": {
-        "tags": [
-          "Données de marché et actualités"
-        ],
-        "summary": "Ajouter un instrument : modèle de sa classe, 5 ans d'historique synthétique (audité)",
-        "operationId": "createInstrument",
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/InstrumentCreate"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "Successful Response",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/AdminInstrumentResponse"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Jeton d'accès absent, expiré ou invalide",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
-                  "properties": {
-                    "type": {
-                      "default": "about:blank",
-                      "description": "Type d'erreur (RFC 9457)",
-                      "title": "Type",
-                      "type": "string"
-                    },
-                    "title": {
-                      "description": "Résumé de l'erreur, en français",
-                      "title": "Title",
-                      "type": "string"
-                    },
-                    "status": {
-                      "description": "Code de statut HTTP",
-                      "title": "Status",
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "description": "Explication pour l'utilisateur, en français",
-                      "title": "Detail",
-                      "type": "string"
-                    },
-                    "code": {
-                      "description": "Code stable, lu par l'interface",
-                      "title": "Code",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "title",
-                    "status",
-                    "detail",
-                    "code"
-                  ],
-                  "title": "ProblemDetail",
-                  "type": "object"
-                },
-                "example": {
-                  "type": "about:blank",
-                  "title": "Non authentifié",
-                  "status": 401,
-                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
-                  "code": "UNAUTHENTICATED"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Clés publiques de core-api momentanément illisibles",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
-                  "properties": {
-                    "type": {
-                      "default": "about:blank",
-                      "description": "Type d'erreur (RFC 9457)",
-                      "title": "Type",
-                      "type": "string"
-                    },
-                    "title": {
-                      "description": "Résumé de l'erreur, en français",
-                      "title": "Title",
-                      "type": "string"
-                    },
-                    "status": {
-                      "description": "Code de statut HTTP",
-                      "title": "Status",
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "description": "Explication pour l'utilisateur, en français",
-                      "title": "Detail",
-                      "type": "string"
-                    },
-                    "code": {
-                      "description": "Code stable, lu par l'interface",
-                      "title": "Code",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "title",
-                    "status",
-                    "detail",
-                    "code"
-                  ],
-                  "title": "ProblemDetail",
-                  "type": "object"
-                },
-                "example": {
-                  "type": "about:blank",
-                  "title": "Authentification indisponible",
-                  "status": 503,
-                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
-                  "code": "AUTHENTICATION_UNAVAILABLE"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Permission manquante",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
-                  "properties": {
-                    "type": {
-                      "default": "about:blank",
-                      "description": "Type d'erreur (RFC 9457)",
-                      "title": "Type",
-                      "type": "string"
-                    },
-                    "title": {
-                      "description": "Résumé de l'erreur, en français",
-                      "title": "Title",
-                      "type": "string"
-                    },
-                    "status": {
-                      "description": "Code de statut HTTP",
-                      "title": "Status",
-                      "type": "integer"
-                    },
-                    "detail": {
-                      "description": "Explication pour l'utilisateur, en français",
-                      "title": "Detail",
-                      "type": "string"
-                    },
-                    "code": {
-                      "description": "Code stable, lu par l'interface",
-                      "title": "Code",
-                      "type": "string"
-                    }
-                  },
-                  "required": [
-                    "title",
-                    "status",
-                    "detail",
-                    "code"
-                  ],
-                  "title": "ProblemDetail",
-                  "type": "object"
-                },
-                "example": {
-                  "type": "about:blank",
-                  "title": "Accès refusé",
-                  "status": 403,
-                  "detail": "Permission requise : <permission>.",
-                  "code": "FORBIDDEN"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Paramètre invalide",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ValidationProblem"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "Symbole déjà pris, ou modifié depuis sa lecture",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          },
-          "422": {
-            "description": "Place, caractéristiques ou lien qui ne respectent pas les règles",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ProblemDetail"
-                }
-              }
-            }
-          }
-        }
       }
     },
     "/api/v1/market/admin/instruments/choices": {
@@ -13546,7 +13323,7 @@
         "tags": [
           "Données de marché et actualités"
         ],
-        "summary": "Places de chaque classe d'actifs et devises des paires, pour créer un instrument",
+        "summary": "Places de chaque classe d'actifs présentes au catalogue, pour filtrer la liste",
         "operationId": "getInstrumentChoices",
         "responses": {
           "200": {
@@ -14015,7 +13792,7 @@
         "tags": [
           "Données de marché et actualités"
         ],
-        "summary": "Un instrument, archivé ou non, avec sa version (à renvoyer avec une modification)",
+        "summary": "Un instrument, archivé ou non : sa version, ses liens officiels et son historique",
         "operationId": "getManagedInstrument",
         "security": [
           {
@@ -14042,7 +13819,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/AdminInstrumentResponse"
+                  "$ref": "#/components/schemas/AdminInstrumentDetailResponse"
                 }
               }
             }
@@ -14222,7 +13999,7 @@
         "tags": [
           "Données de marché et actualités"
         ],
-        "summary": "Modifier les informations descriptives d'un instrument (audité)",
+        "summary": "Corriger les textes descriptifs d'un instrument (audité)",
         "operationId": "updateInstrument",
         "security": [
           {
@@ -14444,7 +14221,7 @@
             }
           },
           "409": {
-            "description": "Symbole déjà pris, ou modifié depuis sa lecture",
+            "description": "Modifié depuis sa lecture",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -14461,7 +14238,7 @@
         "tags": [
           "Données de marché et actualités"
         ],
-        "summary": "Archiver un instrument (ni coté ni affiché) ou le réactiver (audité)",
+        "summary": "Masquer un instrument (archivé, ni coté ni affiché) ou le réactiver (audité)",
         "operationId": "changeInstrumentStatus",
         "security": [
           {
@@ -14683,7 +14460,7 @@
             }
           },
           "409": {
-            "description": "Symbole déjà pris, ou modifié depuis sa lecture",
+            "description": "Modifié depuis sa lecture",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -14700,7 +14477,7 @@
         "tags": [
           "Données de marché et actualités"
         ],
-        "summary": "Sources de données citées : nom, lien, licence, dernière récupération",
+        "summary": "Sources de données citées : nom, lien, licence, dernière récupération, état",
         "operationId": "listDataSources",
         "responses": {
           "200": {
@@ -15111,7 +14888,7 @@
             }
           },
           "409": {
-            "description": "Symbole déjà pris, ou modifié depuis sa lecture",
+            "description": "Modifié depuis sa lecture",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -15121,11 +14898,405 @@
             }
           },
           "422": {
-            "description": "Place, caractéristiques ou lien qui ne respectent pas les règles",
+            "description": "Lien qui ne respecte pas les règles",
             "content": {
               "application/problem+json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/market/admin/data-refreshes": {
+      "get": {
+        "tags": [
+          "Données de marché et actualités"
+        ],
+        "summary": "Les mises à jour que l'on peut relancer, et où elles en sont",
+        "operationId": "listDataRefreshes",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DataRefreshResponse"
+                  },
+                  "type": "array",
+                  "title": "Response Listdatarefreshes"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/market/admin/data-refreshes/{feed}": {
+      "post": {
+        "tags": [
+          "Données de marché et actualités"
+        ],
+        "summary": "Relancer une mise à jour : la collecte part dans la minute (audité)",
+        "operationId": "requestDataRefresh",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "feed",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/DataFeed"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DataRefreshResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
                 }
               }
             }
@@ -15246,6 +15417,15 @@
             "title": "Retrievedat",
             "description": "Dernière récupération (import, collecte)"
           },
+          "cadence": {
+            "type": "string",
+            "title": "Cadence",
+            "description": "Fréquence de mise à jour, en mots"
+          },
+          "state": {
+            "$ref": "#/components/schemas/SourceState",
+            "description": "UP_TO_DATE, LATE (en retard), NEVER (jamais relevée), IMPORT (import ponctuel), INTERNAL (calcul de Floorlight)"
+          },
           "version": {
             "type": "integer",
             "title": "Version"
@@ -15264,10 +15444,135 @@
           "url",
           "licence",
           "retrievedAt",
+          "cadence",
+          "state",
           "version",
           "updatedAt"
         ],
         "title": "AdminDataSourceResponse"
+      },
+      "AdminInstrumentDetailResponse": {
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "assetClass": {
+            "$ref": "#/components/schemas/AssetClass"
+          },
+          "marketCode": {
+            "type": "string",
+            "title": "Marketcode"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "tickSize": {
+            "type": "string",
+            "title": "Ticksize"
+          },
+          "lotSize": {
+            "type": "string",
+            "title": "Lotsize"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "historySymbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Historysymbol",
+            "description": "Symbole chez le fournisseur (Yahoo)"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/InstrumentTermsBody"
+          },
+          "referencePrice": {
+            "type": "string",
+            "title": "Referenceprice",
+            "description": "Prix de départ du mode Simulé, valeur simulée"
+          },
+          "isActive": {
+            "type": "boolean",
+            "title": "Isactive",
+            "description": "Faux : archivé, ni coté ni affiché"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version",
+            "description": "À renvoyer avec une modification (contrôle des conflits)"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updatedat"
+          },
+          "officialLinks": {
+            "items": {
+              "$ref": "#/components/schemas/OfficialLinkResponse"
+            },
+            "type": "array",
+            "title": "Officiallinks",
+            "description": "Au moins un lien : émetteur, contrat, banques centrales, place de cotation"
+          },
+          "linkNote": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Linknote",
+            "description": "Pourquoi le site de l'émetteur manque ; vide sinon"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InstrumentHistoryResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vide sans historique"
+          }
+        },
+        "type": "object",
+        "required": [
+          "symbol",
+          "name",
+          "assetClass",
+          "marketCode",
+          "currency",
+          "tickSize",
+          "lotSize",
+          "description",
+          "historySymbol",
+          "terms",
+          "referencePrice",
+          "isActive",
+          "version",
+          "updatedAt",
+          "officialLinks",
+          "linkNote",
+          "history"
+        ],
+        "title": "AdminInstrumentDetailResponse",
+        "description": "Un instrument ouvert dans l'administration : ses liens officiels et son historique."
       },
       "AdminInstrumentPageResponse": {
         "properties": {
@@ -15349,12 +15654,12 @@
             "description": "Symbole chez le fournisseur (Yahoo)"
           },
           "terms": {
-            "$ref": "#/components/schemas/InstrumentTermsBody-Output"
+            "$ref": "#/components/schemas/InstrumentTermsBody"
           },
           "referencePrice": {
             "type": "string",
             "title": "Referenceprice",
-            "description": "Prix de départ du mode Simulé"
+            "description": "Prix de départ du mode Simulé, valeur simulée"
           },
           "isActive": {
             "type": "boolean",
@@ -16675,6 +16980,55 @@
           "updatedAt"
         ],
         "title": "CurveParametersResponse"
+      },
+      "DataFeed": {
+        "type": "string",
+        "enum": [
+          "NEWS",
+          "OFFICIAL_DATA"
+        ],
+        "title": "DataFeed"
+      },
+      "DataRefreshResponse": {
+        "properties": {
+          "feed": {
+            "$ref": "#/components/schemas/DataFeed",
+            "description": "NEWS (actualités), OFFICIAL_DATA (données officielles)"
+          },
+          "requestedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Requestedat",
+            "description": "Dernière demande ; vide sans demande"
+          },
+          "handledAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Handledat",
+            "description": "Prise en charge ; vide si elle est en attente"
+          }
+        },
+        "type": "object",
+        "required": [
+          "feed",
+          "requestedAt",
+          "handledAt"
+        ],
+        "title": "DataRefreshResponse"
       },
       "DataSource": {
         "type": "string",
@@ -18564,127 +18918,13 @@
             "type": "array",
             "title": "Markets",
             "description": "Places de chaque classe"
-          },
-          "pairCurrencies": {
-            "items": {
-              "type": "string"
-            },
-            "type": "array",
-            "title": "Paircurrencies",
-            "description": "Devises des paires que l'on peut créer"
           }
         },
         "type": "object",
         "required": [
-          "markets",
-          "pairCurrencies"
+          "markets"
         ],
         "title": "InstrumentChoicesResponse"
-      },
-      "InstrumentCreate": {
-        "properties": {
-          "symbol": {
-            "type": "string",
-            "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
-            "title": "Symbol",
-            "examples": [
-              "NESN"
-            ]
-          },
-          "name": {
-            "type": "string",
-            "maxLength": 80,
-            "minLength": 1,
-            "title": "Name"
-          },
-          "assetClass": {
-            "$ref": "#/components/schemas/AssetClass"
-          },
-          "marketCode": {
-            "type": "string",
-            "maxLength": 40,
-            "minLength": 1,
-            "title": "Marketcode"
-          },
-          "tickSize": {
-            "anyOf": [
-              {
-                "type": "number",
-                "exclusiveMinimum": 0.0
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Ticksize",
-            "examples": [
-              "0.01"
-            ]
-          },
-          "lotSize": {
-            "anyOf": [
-              {
-                "type": "number",
-                "exclusiveMinimum": 0.0
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "title": "Lotsize",
-            "examples": [
-              "1"
-            ]
-          },
-          "description": {
-            "type": "string",
-            "maxLength": 500,
-            "minLength": 1,
-            "title": "Description"
-          },
-          "historySymbol": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[A-Z0-9.=^-]{1,20}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Historysymbol"
-          },
-          "referencePrice": {
-            "anyOf": [
-              {
-                "type": "number",
-                "exclusiveMinimum": 0.0
-              },
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Referenceprice",
-            "description": "Prix de départ ; calculé sur la courbe pour une obligation"
-          },
-          "terms": {
-            "$ref": "#/components/schemas/InstrumentTermsBody-Input"
-          }
-        },
-        "type": "object",
-        "required": [
-          "symbol",
-          "name",
-          "assetClass",
-          "marketCode",
-          "tickSize",
-          "lotSize",
-          "description"
-        ],
-        "title": "InstrumentCreate"
       },
       "InstrumentDetail": {
         "properties": {
@@ -18857,7 +19097,7 @@
             "title": "Officiallinks",
             "description": "Pages officielles de l'émetteur, du contrat, de l'indice, des banques centrales et de la place, avec leur dernière vérification (vérifiées chaque semaine)"
           },
-          "noOfficialLinkReason": {
+          "linkNote": {
             "anyOf": [
               {
                 "type": "string"
@@ -18866,8 +19106,19 @@
                 "type": "null"
               }
             ],
-            "title": "Noofficiallinkreason",
-            "description": "Aucun lien officiel vérifié : pourquoi ; vide sinon"
+            "title": "Linknote",
+            "description": "Pourquoi le site de l'émetteur manque ; vide sinon"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InstrumentHistoryResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Vide sans historique"
           }
         },
         "type": "object",
@@ -18893,9 +19144,97 @@
           "currencyPair",
           "commodity",
           "officialLinks",
-          "noOfficialLinkReason"
+          "linkNote",
+          "history"
         ],
         "title": "InstrumentDetail"
+      },
+      "InstrumentHistoryResponse": {
+        "properties": {
+          "sourceCode": {
+            "type": "string",
+            "title": "Sourcecode",
+            "examples": [
+              "YAHOO_FINANCE"
+            ]
+          },
+          "sourceName": {
+            "type": "string",
+            "title": "Sourcename",
+            "examples": [
+              "Yahoo Finance"
+            ]
+          },
+          "sourceUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Sourceurl"
+          },
+          "isSynthetic": {
+            "type": "boolean",
+            "title": "Issynthetic",
+            "description": "Vrai : historique généré, aucune donnée réelle"
+          },
+          "firstDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Firstday"
+          },
+          "lastDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Lastday"
+          },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions",
+            "description": "Nombre de séances de l'historique"
+          },
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updatedat",
+            "description": "Dernière écriture de l'historique (UTC)"
+          },
+          "officialPage": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OfficialLinkResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Page officielle où consulter cet historique, quand elle existe"
+          }
+        },
+        "type": "object",
+        "required": [
+          "sourceCode",
+          "sourceName",
+          "sourceUrl",
+          "isSynthetic",
+          "firstDay",
+          "lastDay",
+          "sessions",
+          "updatedAt",
+          "officialPage"
+        ],
+        "title": "InstrumentHistoryResponse",
+        "description": "D'où vient l'historique : source nommée, période, séances, page officielle."
       },
       "InstrumentPageResponse": {
         "properties": {
@@ -19148,7 +19487,7 @@
         ],
         "title": "InstrumentSummary"
       },
-      "InstrumentTermsBody-Input": {
+      "InstrumentTermsBody": {
         "properties": {
           "sector": {
             "anyOf": [
@@ -19163,74 +19502,6 @@
           },
           "unit": {
             "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 80
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Unit",
-            "description": "Matière première, ex. baril"
-          },
-          "baseCurrency": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[A-Z]{3}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Basecurrency"
-          },
-          "quoteCurrency": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[A-Z]{3}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Quotecurrency"
-          },
-          "issuer": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 80
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Issuer",
-            "description": "Obligation"
-          },
-          "issuerCountry": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[A-Z]{2}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Issuercountry",
-            "examples": [
-              "DE"
-            ]
-          },
-          "couponRate": {
-            "anyOf": [
-              {
-                "type": "number"
-              },
               {
                 "type": "string"
               },
@@ -19238,84 +19509,13 @@
                 "type": "null"
               }
             ],
-            "title": "Couponrate",
-            "description": "Décimale par an : 0.025 pour 2,5 %",
-            "examples": [
-              "0.025"
-            ]
-          },
-          "maturityDate": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Maturitydate"
-          },
-          "couponFrequency": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Couponfrequency",
-            "description": "Coupons par an : 1, 2 ou 4"
-          },
-          "creditSpreadBps": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Creditspreadbps",
-            "description": "Écart de crédit (pb)"
-          }
-        },
-        "type": "object",
-        "title": "InstrumentTermsBody",
-        "description": "Caractéristiques de la classe d'actifs ; celles des autres classes restent vides."
-      },
-      "InstrumentTermsBody-Output": {
-        "properties": {
-          "sector": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Sector"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Action : un des 11 secteurs communs"
-          },
-          "unit": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 80
-              },
-              {
-                "type": "null"
-              }
-            ],
             "title": "Unit",
             "description": "Matière première, ex. baril"
           },
           "baseCurrency": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[A-Z]{3}$"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -19326,8 +19526,7 @@
           "quoteCurrency": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[A-Z]{3}$"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -19338,8 +19537,7 @@
           "issuer": {
             "anyOf": [
               {
-                "type": "string",
-                "maxLength": 80
+                "type": "string"
               },
               {
                 "type": "null"
@@ -19351,8 +19549,7 @@
           "issuerCountry": {
             "anyOf": [
               {
-                "type": "string",
-                "pattern": "^[A-Z]{2}$"
+                "type": "string"
               },
               {
                 "type": "null"
@@ -19433,18 +19630,6 @@
             "minLength": 1,
             "title": "Description"
           },
-          "historySymbol": {
-            "anyOf": [
-              {
-                "type": "string",
-                "pattern": "^[A-Z0-9.=^-]{1,20}$"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Historysymbol"
-          },
           "sector": {
             "anyOf": [
               {
@@ -19499,6 +19684,7 @@
             "description": "Version lue : 409 si l'instrument a changé depuis"
           }
         },
+        "additionalProperties": false,
         "type": "object",
         "required": [
           "name",
@@ -19506,7 +19692,7 @@
           "version"
         ],
         "title": "InstrumentUpdate",
-        "description": "Informations descriptives : les caractéristiques financières ne changent pas."
+        "description": "Textes descriptifs. Tout autre champ est refusé (422) : les caractéristiques financières et\nle symbole chez le fournisseur viennent de l'import du catalogue (ADR-035)."
       },
       "IssuerRatingResponse": {
         "properties": {
@@ -19699,7 +19885,8 @@
           "CONTRACT",
           "INDEX_PROVIDER",
           "CENTRAL_BANK",
-          "MARKET"
+          "MARKET",
+          "HISTORY"
         ],
         "title": "LinkKind"
       },
@@ -19907,25 +20094,12 @@
           "name": {
             "type": "string",
             "title": "Name"
-          },
-          "currency": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Currency",
-            "description": "Devise de la place ; nulle pour le Forex"
           }
         },
         "type": "object",
         "required": [
           "code",
-          "name",
-          "currency"
+          "name"
         ],
         "title": "MarketChoiceResponse"
       },
@@ -23091,7 +23265,7 @@
             "type": "array",
             "title": "Officiallinks"
           },
-          "noOfficialLinkReason": {
+          "linkNote": {
             "anyOf": [
               {
                 "type": "string"
@@ -23100,7 +23274,17 @@
                 "type": "null"
               }
             ],
-            "title": "Noofficiallinkreason"
+            "title": "Linknote"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/InstrumentHistoryResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "quote": {
             "anyOf": [
@@ -23152,7 +23336,8 @@
           "currencyPair",
           "commodity",
           "officialLinks",
-          "noOfficialLinkReason",
+          "linkNote",
+          "history",
           "quote",
           "isQuoteReserved",
           "reservedReason"
@@ -24770,6 +24955,17 @@
         ],
         "title": "SimulationModel",
         "description": "Modèle de prix d'un instrument (`simulation_parameters.model`)."
+      },
+      "SourceState": {
+        "type": "string",
+        "enum": [
+          "UP_TO_DATE",
+          "LATE",
+          "NEVER",
+          "IMPORT",
+          "INTERNAL"
+        ],
+        "title": "SourceState"
       },
       "SpotOrigin": {
         "type": "string",

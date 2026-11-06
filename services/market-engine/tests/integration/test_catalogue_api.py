@@ -312,9 +312,8 @@ def test_every_instrument_has_a_complete_sheet(
         )
         assert sheet.status_code == 200, instrument["symbol"]
         assert sheet.json()["market"]["code"] == instrument["marketCode"]
-        # Chaque instrument a au moins un lien officiel, ou la raison de son absence (étape 3e)
-        body = sheet.json()
-        assert body["officialLinks"] or body["noOfficialLinkReason"], instrument["symbol"]
+        # Chaque instrument a au moins un lien officiel (ADR-035)
+        assert sheet.json()["officialLinks"], instrument["symbol"]
 
 
 def test_a_sheet_gives_its_official_links_with_their_last_check(
@@ -342,8 +341,8 @@ def test_a_sheet_gives_its_official_links_with_their_last_check(
     ]
     # Le site de CME Group refuse les robots : lien donné, non vérifié automatiquement
     assert [link["outcome"] for link in oil["officialLinks"]] == ["BOT_PROTECTED", "BOT_PROTECTED"]
-    assert bta["officialLinks"] == []
-    assert "certificat" in bta["noOfficialLinkReason"]
+    assert [link["kind"] for link in bta["officialLinks"]] == ["CENTRAL_BANK", "MARKET"]
+    assert "certificat" in bta["linkNote"]
 
 
 def test_a_bond_sheet_gives_its_coupon_and_maturity(
