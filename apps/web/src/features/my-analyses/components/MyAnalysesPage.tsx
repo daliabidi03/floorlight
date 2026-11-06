@@ -14,6 +14,7 @@ import { useAgentRuns } from "@/features/ai-agent/hooks/useAgentRuns";
 import { useMyRecommendations } from "@/features/portfolios/hooks/useMyRecommendations";
 import { useAssetAnalyses } from "@/features/predictions/hooks/useAssetAnalyses";
 import { usePredictionAnalyses } from "@/features/predictions/hooks/usePredictionAnalyses";
+import { useStressRuns } from "@/features/stress-testing/hooks/useStressTests";
 
 import { useComparedBacktests } from "../hooks/useComparedBacktests";
 import { useSavedBacktests } from "../hooks/useSavedBacktests";
@@ -27,21 +28,25 @@ import { SavedAssetAnalysisModal } from "./SavedAssetAnalysisModal";
 import { SavedPredictionModal } from "./SavedPredictionModal";
 import { SavedPredictionsTable } from "./SavedPredictionsTable";
 import { SavedRecommendationsTable } from "./SavedRecommendationsTable";
+import { SavedStressTestsTable } from "./SavedStressTestsTable";
 
 const BACKTEST_PERMISSION = "strategy:run";
 const AI_PERMISSION = "ai:use";
+const STRESS_TEST_PERMISSION = "stress_test:run";
 const MIN_COMPARED = 2;
 
 /**
  * Mes analyses (UI-09) : les résultats enregistrés, rouvrables, comparables et exportables (CSV et
  * PDF). La sélection comparée est gardée dans l'adresse (`?compare=`) : un rechargement la garde.
- * Les prédictions gardées et l'agent s'y rouvrent tels qu'ils ont été calculés ; les stress tests
- * et l'actuariat s'y ajouteront avec leurs phases.
+ * Les prédictions gardées, l'agent et les stress tests s'y rouvrent tels qu'ils ont été calculés ;
+ * l'actuariat s'y ajoutera avec sa phase.
  */
 export function MyAnalysesPage() {
   const { hasPermission } = useCurrentUser();
   const canBacktest = hasPermission(BACKTEST_PERMISSION);
   const canUseAi = hasPermission(AI_PERMISSION);
+  const canStressTest = hasPermission(STRESS_TEST_PERMISSION);
+  const stressRuns = useStressRuns(canStressTest);
   const predictions = usePredictionAnalyses(canUseAi);
   const agentRuns = useAgentRuns(canUseAi);
   const recommendations = useMyRecommendations(canUseAi);
@@ -228,9 +233,22 @@ export function MyAnalysesPage() {
           )}
         </Card>
       )}
+      {canStressTest && (
+        <Card title="Stress tests">
+          {stressRuns.isLoading && <Skeleton className="h-24 w-full" />}
+          {stressRuns.runs !== null && <SavedStressTestsTable runs={stressRuns.runs} />}
+          {stressRuns.problem !== null && (
+            <ErrorState
+              message={stressRuns.problem.detail}
+              correlationId={stressRuns.problem.correlationId}
+              onRetry={stressRuns.retry}
+            />
+          )}
+        </Card>
+      )}
       <Notice tone="info" title="Bientôt sur cette page">
-        Les stress tests (Phase 8) et les études actuarielles (Phase 9) s'ajouteront ici,
-        rouvrables, comparables et exportables de la même façon.
+        Les études actuarielles (Phase 9) s'ajouteront ici, rouvrables, comparables et exportables
+        de la même façon.
       </Notice>
     </div>
   );

@@ -89,3 +89,12 @@ Régression linéaire, forêt aléatoire et réseau de neurones, face à la réf
 Le gain de RMSE ne justifierait pas de perdre la monotonie, propriété exigée par le plan de la Phase 8. Les modèles ML servent à comparer et à montrer ce qui pèse, pas à piloter la chaîne.
 
 **scikit-learn plutôt que PyTorch et XGBoost :** le critère demande un réseau et une forêt, et risk-lab n'a pas besoin de plus. Son image reste plus légère que celle d'ai-service. Les trois familles et la référence sont enregistrées dans MLflow.
+
+## D8 — Les résultats : ce que l'écran compare, et comment (tranche 8e)
+
+- **Trajectoires :** une courbe par banque pour l'indicateur choisi, de fin 2024 à la fin du scénario. Six courbes au plus (`docs/02` §3) : au-delà, celles des banques qui bougent le plus, et le sous-titre le dit. Toutes les banques restent dans le tableau de données.
+- **Carte de chaleur :** calculée à la demande (`GET /scenarios/heatmaps/{bankCode}`) pour une banque et tous les scénarios, comme le classement. Chaque case donne l'indicateur **au plus mal sur tout le scénario**, pas sa valeur finale : une banque qui passe sous le minimum en année 1 puis remonte a bien franchi le seuil. L'écart à 2024 et la zone sont écrits : la couleur ne fait que souligner. Tableau HTML plutôt que graphique : les valeurs se lisent directement et au lecteur d'écran.
+- **Comparaison par type :** moyennes simples des banques de chaque type présentes dans le test, sans pondérer par la taille. La comparaison disparaît si le test ne compte qu'un type.
+- **Rapport PDF :** ReportLab, comme pour les backtests (ADR-021 D10). Il reprend le résultat enregistré : un rapport rouvert plus tard donne les mêmes chiffres qu'à l'écran. Réservé à l'auteur du test, comme le résultat lui-même.
+
+**Écarté : ECharts.** Le projet n'a aucun graphique ECharts à ce jour, malgré `CLAUDE.md` §4. Une carte de chaleur en tableau n'en a pas besoin, et ajouter 300 Ko pour cet écran ne se justifie pas.

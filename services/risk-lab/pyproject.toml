@@ -16,6 +16,7 @@ dependencies = [
   "psycopg[binary]>=3.2",
   "pydantic>=2.14.1",
   "pydantic-settings>=2.11",
+  "reportlab>=5.0.1",
   "scikit-learn>=1.9.1",
   "shap>=0.54.1",
   "sqlalchemy>=2.1.6",
@@ -29,7 +30,9 @@ dev = [
   "mypy>=2.4.0",
   "pytest>=9.1.1",
   "ruff>=0.17.2",
+  "pypdf>=6.20.1",
   "testcontainers[postgres]>=4.15.0",
+  "types-reportlab>=5.0.0.20261008",
 ]
 
 [tool.uv.sources]

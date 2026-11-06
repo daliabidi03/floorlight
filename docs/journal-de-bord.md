@@ -5,6 +5,23 @@
 
 ---
 
+## 06/11/2026 — Tranche 8e : résultats du stress test
+
+### Fait
+
+- **Trajectoires (ST-RES-02, ST-RES-04) :** une courbe par banque pour l'indicateur choisi, de fin 2024 à la fin du scénario, et la ligne « À retenir ».
+- **Carte de chaleur (ST-RES-05, ST-RES-07, ST-MDL-06, XAI-VIS-04) :** tous les scénarios sur tous les indicateurs, pour une banque. Chaque case donne le point le plus bas, l'écart à 2024 et la zone en toutes lettres.
+- **Comparaison par type (ST-RES-06, ST-BNK-02) :** moyennes des conventionnelles et des islamiques présentes dans le test.
+- **Rapport PDF (ST-RES-01) :** chiffres de l'écran, méthode, sources et mention « Simulation éducative ». Vrai texte, relu avec `pypdf` dans les tests.
+- **Mes analyses (UI-09) :** chaque stress test se rouvre tel qu'il a été calculé, ou part en PDF.
+- **Vérifié en lançant :** 5 parcours réels verts, PDF téléchargé et ouvert, écran regardé en sombre et en clair à 1 440, 768 et 390 px, console propre. Deux défauts vus sur les captures et corrigés : les graduations arrondies disaient 13 % pour 12,5 %, et la carte de chaleur ne montrait pas l'écart à 2024.
+
+### Prochaine étape
+
+Tranche 8f : panneau « Questions », avec la valeur de Shapley exacte sur la chaîne de calcul (XAI-ST-01 à 06, ST-MDL-02).
+
+---
+
 ## 06/11/2026 — Tranches 8c et 8d : scénarios et comparaison des modèles
 
 ### Fait

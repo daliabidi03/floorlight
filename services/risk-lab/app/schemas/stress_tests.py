@@ -6,8 +6,9 @@ from uuid import UUID
 
 from pydantic import Field
 
+from app.domain.bank_panel import BankType, indicator_label
 from app.domain.scenario_ranking import RankedScenario
-from app.domain.stress_outcome import Zone
+from app.domain.stress_outcome import HeatRow, Zone
 from app.domain.stress_scenarios import (
     MAX_HORIZON_YEARS,
     SHOCK_BOUNDS,
@@ -85,6 +86,20 @@ class RankedScenarioResponse(CamelModel):
     plausibility: float = Field(description="Indice de 0 à 100, ce n'est pas une probabilité")
     weight: float = Field(description="Sévérité pondérée par la plausibilité")
     consequence: str
+
+
+class HeatCellResponse(CamelModel):
+    code: str
+    label: str
+    worst: float = Field(description="L'indicateur au plus mal sur tout le scénario")
+    change: float = Field(description="Son écart à la valeur de 2024")
+    zone: Zone
+
+
+class HeatRowResponse(CamelModel):
+    code: str
+    name: str
+    cells: list[HeatCellResponse]
 
 
 class StressTestRequest(CamelModel):
@@ -214,6 +229,23 @@ def shock_bounds() -> list[ShockBoundsResponse]:
         )
         for variable, bounds in SHOCK_BOUNDS.items()
     ]
+
+
+def to_heat_row(row: HeatRow, bank_type: BankType) -> HeatRowResponse:
+    return HeatRowResponse(
+        code=row.code,
+        name=row.name,
+        cells=[
+            HeatCellResponse(
+                code=cell.code.value,
+                label=indicator_label(cell.code, bank_type),
+                worst=cell.worst,
+                change=cell.change,
+                zone=cell.zone,
+            )
+            for cell in row.cells
+        ],
+    )
 
 
 def to_ranked_response(ranked: RankedScenario) -> RankedScenarioResponse:

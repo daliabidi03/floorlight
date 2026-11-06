@@ -5,11 +5,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Path, Response, status
 
-from app.api.dependencies import Scenarios, StressModels, StressTests
+from app.api.dependencies import ClockDependency, Scenarios, StressModels, StressTests
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.schemas.jobs import JobResponse, to_job_response
 from app.schemas.stress_tests import (
+    HeatRowResponse,
     LatestComparisonResponse,
     RankedScenarioResponse,
     ScenarioGenerationRequest,
@@ -20,12 +21,15 @@ from app.schemas.stress_tests import (
     StressRunSummaryResponse,
     StressTestRequest,
     shock_bounds,
+    to_heat_row,
     to_latest_comparison,
     to_ranked_response,
     to_run_response,
     to_run_summary,
     to_scenario_response,
 )
+from app.services.scenario_service import bank_of
+from app.services.stress_report import PDF_MEDIA_TYPE, render_stress_report
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, require_permission
 
 router = APIRouter(
@@ -126,6 +130,22 @@ def rank_stress_scenarios(
     return [to_ranked_response(item) for item in scenarios.ranking(user, bank_code)]
 
 
+@router.get(
+    "/scenarios/heatmaps/{bankCode}",
+    operation_id="getScenarioHeatmap",
+    summary="Chaque scénario, chaque indicateur, pour une banque",
+    response_model=list[HeatRowResponse],
+    responses=NOT_FOUND_RESPONSES,
+)
+def get_scenario_heatmap(
+    bank_code: Annotated[str, Path(alias="bankCode", max_length=40)],
+    user: CurrentUser,
+    scenarios: Scenarios,
+) -> list[HeatRowResponse]:
+    bank_type = bank_of(bank_code).bank_type
+    return [to_heat_row(row, bank_type) for row in scenarios.heatmap(user, bank_code)]
+
+
 @router.post(
     "/model-comparisons",
     operation_id="startModelComparison",
@@ -175,6 +195,36 @@ def start_stress_test(
 )
 def list_stress_tests(user: CurrentUser, tests: StressTests) -> list[StressRunSummaryResponse]:
     return [to_run_summary(content) for content in tests.runs(user)]
+
+
+@router.get(
+    "/stress-tests/{runId}/report.pdf",
+    operation_id="getStressTestReport",
+    summary="Le rapport PDF d'un de mes stress tests",
+    response_class=Response,
+    responses={
+        status.HTTP_200_OK: {
+            "content": {PDF_MEDIA_TYPE: {"schema": {"type": "string", "format": "binary"}}},
+            "description": "Le rapport, à télécharger",
+        },
+        **NOT_FOUND_RESPONSES,
+    },
+)
+def get_stress_test_report(
+    run_id: Annotated[UUID, Path(alias="runId")],
+    user: CurrentUser,
+    tests: StressTests,
+    clock: ClockDependency,
+) -> Response:
+    pdf = render_stress_report(tests.run_of(user, run_id), clock())
+    return Response(
+        content=pdf,
+        media_type=PDF_MEDIA_TYPE,
+        headers={
+            "Content-Disposition": f'attachment; filename="stress-test-{run_id}.pdf"',
+            "Cache-Control": "private, no-store",
+        },
+    )
 
 
 @router.get(

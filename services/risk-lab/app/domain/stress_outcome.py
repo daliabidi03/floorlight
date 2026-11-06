@@ -49,6 +49,40 @@ def zone_of(value: float, threshold: Threshold) -> Zone:
 
 
 @dataclass(frozen=True)
+class HeatCell:
+    """Un indicateur au plus mal sur tout le scénario, et son écart au départ."""
+
+    code: IndicatorCode
+    worst: float
+    change: float
+    zone: Zone
+
+
+@dataclass(frozen=True)
+class HeatRow:
+    """Un scénario et tous les indicateurs de la carte de chaleur."""
+
+    code: str
+    name: str
+    cells: list[HeatCell]
+
+
+def heat_cells(
+    projection: Projection, thresholds: dict[IndicatorCode, Threshold] | None = None
+) -> list[HeatCell]:
+    """Une ligne de la carte de chaleur (ST-RES-05) : un scénario, tous les indicateurs."""
+    chosen = thresholds or DEFAULT_THRESHOLDS
+    cells = []
+    for code, threshold in chosen.items():
+        values = [result.indicators[code] for result in projection.years]
+        worst = min(values) if threshold.is_low_bad else max(values)
+        cells.append(
+            HeatCell(code, worst, worst - projection.start[code], zone_of(worst, threshold))
+        )
+    return cells
+
+
+@dataclass(frozen=True)
 class Outcome:
     credit_losses: float
     market_losses: float

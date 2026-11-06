@@ -120,3 +120,20 @@ def test_the_service_checks_the_permission(api: TestClient, authorization: Autho
     refused = api.post(ROUTE, json=REQUEST, headers=authorization("market:read"))
 
     assert refused.status_code == 403
+
+
+def test_a_stress_test_gives_a_pdf_report_to_its_owner_only(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    subject = str(uuid4())
+    run = stress_test(api, authorization, database_engine, subject)
+
+    report = api.get(f"{ROUTE}/{run['id']}/report.pdf", headers=authorization(subject=subject))
+    refused = api.get(
+        f"{ROUTE}/{run['id']}/report.pdf", headers=authorization(subject=str(uuid4()))
+    )
+
+    assert report.status_code == 200
+    assert report.headers["content-type"] == "application/pdf"
+    assert report.content.startswith(b"%PDF-")
+    assert refused.status_code == 404

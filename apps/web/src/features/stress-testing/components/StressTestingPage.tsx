@@ -12,6 +12,7 @@ import { BankPanels } from "./BankPanels";
 import { ModelComparisonPanel } from "./ModelComparisonPanel";
 import { ScenarioEditor } from "./ScenarioEditor";
 import { ScenarioGeneration } from "./ScenarioGeneration";
+import { ScenarioHeatmap } from "./ScenarioHeatmap";
 import { ScenarioList } from "./ScenarioList";
 import { ScenarioRanking } from "./ScenarioRanking";
 import { StressRunResult } from "./StressRunResult";
@@ -60,6 +61,7 @@ export function StressTestingPage() {
               label: "Scénarios",
               content: (
                 <div className="flex flex-col gap-6">
+                  <ScenarioHeatmap banks={banks} />
                   <ScenarioRanking banks={banks} />
                   <ScenarioGeneration banks={banks} />
                   <ScenarioEditor scenarios={scenarios} />

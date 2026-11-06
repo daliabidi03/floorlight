@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import type {
   BankDetailResponse,
   BankSummaryResponse,
+  HeatRowResponse,
   ModelComparisonResponse,
   RankedScenarioResponse,
   ScenarioResponse,
@@ -18,6 +19,7 @@ import {
   sessionHandlers,
   stubPlatform,
 } from "@/test/fake-api";
+import { captureDownloads } from "@/test/downloads";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const ANALYST = fakeAccount({ roles: ["ANALYST"], permissions: ["stress_test:run"] });
@@ -132,6 +134,20 @@ const RANKED: RankedScenarioResponse = {
   consequence: "La solvabilité perd 4,2 points et reste au-dessus du minimum.",
 };
 
+const HEAT_ROW: HeatRowResponse = {
+  code: "RECESSION",
+  name: "Récession",
+  cells: [
+    {
+      code: "SOLVENCY_RATIO",
+      label: "Ratio de solvabilité",
+      worst: 0.095,
+      change: -0.039,
+      zone: "RED",
+    },
+  ],
+};
+
 const COMPARISON: ModelComparisonResponse = {
   id: "c1",
   computedAt: "2026-11-06T09:00:00Z",
@@ -166,6 +182,8 @@ function stubBanks(handlers: Record<string, FakeHandler> = {}) {
     "GET /api/v1/risk-lab/scenarios/rankings/CONVENTIONAL-SECTOR": () =>
       jsonResponse(200, [RANKED]),
     "GET /api/v1/risk-lab/scenarios/rankings/ISLAMIC-SECTOR": () => jsonResponse(200, [RANKED]),
+    "GET /api/v1/risk-lab/scenarios/heatmaps/CONVENTIONAL-SECTOR": () =>
+      jsonResponse(200, [HEAT_ROW]),
     ...handlers,
   });
 }
@@ -246,6 +264,70 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     expect(table).toHaveTextContent("Rouge");
     expect(screen.getByText(/passe sous le minimum en année 3/)).toBeInTheDocument();
     expect(screen.getByText(/absorbent/)).toHaveTextContent(/18 MDT/);
+  });
+
+  it("montre les trajectoires, l'export PDF, et chaque type de banque (ST-RES-01, 02, 06)", async () => {
+    const user = userEvent.setup();
+    const report = new Blob(["%PDF-"]);
+    const twoTypes = {
+      ...RUN,
+      banks: RUN.banks.flatMap((bank) => [
+        bank,
+        { ...bank, bankCode: "C", bankName: "Banque C", bankType: "CONVENTIONAL" as const },
+      ]),
+    };
+    const downloads = captureDownloads();
+    stubBanks({
+      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, [twoTypes]),
+      "GET /api/v1/risk-lab/stress-tests/run-1": () => jsonResponse(200, twoTypes),
+      "GET /api/v1/risk-lab/stress-tests/run-1/report.pdf": () =>
+        new Response(report, { status: 200, headers: { "Content-Type": "application/pdf" } }),
+    });
+    await renderAppAt("/stress-testing");
+
+    expect(
+      await screen.findByRole("heading", { name: "Comment chaque indicateur évolue" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("group", { name: /ratio de solvabilité de chaque banque/ }),
+    ).toBeVisible();
+    expect(screen.getByRole("table", { name: "Comparaison par type de banque" })).toHaveTextContent(
+      /-3,9\spts/,
+    );
+    expect(screen.getByText(/perdent autant de solvabilité/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /^Rapport PDF/ }));
+    await waitFor(() => {
+      expect(downloads.names).toEqual(["stress-test-rapport.pdf"]);
+    });
+  });
+
+  it("n'affiche pas de comparaison quand le test ne compte qu'un type de banque", async () => {
+    stubBanks({
+      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, [RUN]),
+      "GET /api/v1/risk-lab/stress-tests/run-1": () => jsonResponse(200, RUN),
+    });
+    await renderAppAt("/stress-testing");
+
+    await screen.findByRole("heading", { name: "Comment chaque indicateur évolue" });
+    expect(
+      screen.queryByRole("table", { name: "Comparaison par type de banque" }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("carte de chaleur : chaque case dit sa valeur et sa zone en toutes lettres (ST-RES-05)", async () => {
+    const user = userEvent.setup();
+    stubBanks();
+    await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Scénarios" }));
+
+    const heatmap = await screen.findByRole("table", { name: "Scénarios et indicateurs" });
+    const row = within(heatmap).getByRole("row", { name: /Récession/ });
+    expect(row).toHaveTextContent(/9,5\s%/);
+    expect(row).toHaveTextContent("Rouge");
+    expect(
+      screen.getByText(/Scénario le plus dur : Récession, avec un indicateur en zone rouge/),
+    ).toBeVisible();
   });
 
   it("classe les scénarios qui comptent, avec leur conséquence (ST-SCN-11)", async () => {
