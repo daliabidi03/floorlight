@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 from enum import StrEnum
 from functools import lru_cache
-from urllib.parse import urlsplit
+from urllib.parse import urlsplit, urlunsplit
 
 from app.domain.instrument import AssetClass
 
@@ -161,6 +161,13 @@ def is_safe_link(link: str) -> bool:
         return False
     parts = urlsplit(link)
     return parts.scheme.lower() in SAFE_LINK_SCHEMES and bool(parts.netloc)
+
+
+def secure_link(link: str) -> str:
+    """Le lien d'un article en HTTPS : un flux officiel publie parfois ses liens en HTTP (Banque du
+    Japon, relevé du 06/11/2026), et Floorlight n'envoie personne sur une page en clair."""
+    parts = urlsplit(link)
+    return urlunsplit(parts._replace(scheme="https")) if parts.scheme.lower() == "http" else link
 
 
 class FeedLanguage(StrEnum):

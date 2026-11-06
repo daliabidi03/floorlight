@@ -16,7 +16,7 @@ from xml.etree.ElementTree import Element, ParseError
 from defusedxml import DefusedXmlException
 from defusedxml.ElementTree import fromstring
 
-from app.domain.news import FeedItem, clean_title, is_safe_link
+from app.domain.news import FeedItem, clean_title, is_safe_link, secure_link
 
 DUBLIN_CORE = "{http://purl.org/dc/elements/1.1/}"
 CENTRAL_BANK_RSS = "{http://www.cbwiki.net/wiki/index.php/Specification_1.2/}"
@@ -53,7 +53,7 @@ def _item(element: Element, namespace: str) -> FeedItem | None:
     published_at = _published_at(element)
     if not title or not is_safe_link(link) or published_at is None:
         return None
-    return FeedItem(title, link, published_at)
+    return FeedItem(title, secure_link(link), published_at)
 
 
 def _published_at(element: Element) -> datetime | None:

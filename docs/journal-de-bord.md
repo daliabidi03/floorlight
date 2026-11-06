@@ -14,6 +14,7 @@
 - **L'écran signale deux vérifications réelles :** 105 840 séances synthétiques, et la relecture humaine de la traduction, toujours à faire (0 phrase sur 60).
 - **Défaut trouvé dans du code fusionné (PR #11) :** core-api ne connaissait pas `DATA_REFRESH_REQUESTED`. Chaque « relancer une mise à jour » était refusé au journal d'audit, puis réessayé toutes les 2 secondes. Une action était bloquée depuis 02:29 (5 443 essais), sans rien à l'écran. Trouvé en lisant les journaux de `market-feed`, reproduit par un test, corrigé : l'action en attente est arrivée au journal.
 - **Autre défaut trouvé par la vérification (PR #9) :** à 1 440 px, la section de la planète perdait 156 px pendant le chargement du globe, ou sans WebGL, parce que son cadre disparaissait. Le test « réseau lent » échouait une fois sur trois. `PlanetStage` garde maintenant son cadre dans tous les états, et un test de composant couvre chacun.
+- **Défaut trouvé par le parcours réel :** le flux de la Banque du Japon publie ses liens en HTTP, et alterne HTTP et HTTPS pour un même article depuis le 05/11/2026. `secure_link` les passe en HTTPS à l'import et à la lecture ; les migrations 0040 (market) et 0009 (ai) convertissent ce qui peut l'être sans rien supprimer.
 - **Nouveau garde :** `infra/ci/test_audit_actions.py` refuse toute action d'un service Python absente de la liste de core-api. Il tourne dans `task test:ci` et dans la CI.
 - **Glossaire (V59) :** empreinte d'un fichier ; la définition de l'apprentissage par renforcement suit la nouvelle récompense.
 - **Données locales touchées :** deux entraînements d'essai de l'agent, antérieurs au renommage de `sentence` en `why`, ont été réécrits à la main dans la base locale pour rester lisibles. Rien n'a été supprimé.
@@ -25,6 +26,7 @@ Tranche 7g : XAI de tous les modèles, puis rituel de fin de Phase 7.
 
 ### Problèmes ouverts
 
+- **À décider par l'utilisateur :** 50 articles de la Banque du Japon existent en double dans `market.news_articles` (un lien HTTP, un lien HTTPS), et 50 titres en double dans `ai.article_sentiments`, dont le sentiment compte donc deux fois. Rien n'a été supprimé (règle d'or 10) : une suppression a été refusée par le contrôle des permissions. Écart limité : 50 titres sur environ 3 100.
 - **Après chaque parcours complet, des cours restent « Simulé » un temps :** les essais en mode simulé remplacent les cotations gardées dans Redis, et le fil Yahoo met environ 35 minutes à tout relire. Ils sont étiquetés, mais `RealDelayedFeed` ne peut rien reprendre dans ce cas.
 
 ---
