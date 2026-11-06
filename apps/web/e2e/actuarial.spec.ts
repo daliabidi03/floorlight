@@ -116,4 +116,56 @@ test.describe("actuariat sur la plateforme démarrée", () => {
     await expect(page.getByText(/points (au-dessus|en dessous) de la moyenne/)).toBeVisible();
     expect(consoleProblems).toEqual([]);
   });
+
+  test("provisionner : les méthodes côte à côte, puis Mes analyses", async ({ page }) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, ANALYST_EMAIL);
+    await page.goto("/actuarial");
+    await page.getByRole("tab", { name: "Provisions" }).click();
+
+    await page.getByLabel("Triangle", { exact: true }).selectOption("RAA");
+    await page.getByRole("button", { name: "Calculer la provision" }).click();
+    await expect(page.getByText(/Chain-Ladder provisionne 52\s135/).first()).toBeVisible({
+      timeout: TRAINING_TIMEOUT_MS,
+    });
+    await expect(
+      page.getByRole("table", { name: "Rétro-test sur la dernière diagonale" }),
+    ).toContainText("Bornhuetter-Ferguson");
+
+    await page.goto("/my-analyses");
+    const studies = page.getByRole("table", { name: "Mes études actuarielles" });
+    await expect(studies).toContainText("Provisionnement");
+    await studies.getByRole("link", { name: "Responsabilité civile américaine" }).first().click();
+    await expect(page.getByText(/Chain-Ladder provisionne 52\s135/).first()).toBeVisible();
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("simuler la ruine d'un produit", async ({ page }) => {
+    test.setTimeout(test.info().timeout + TRAINING_TIMEOUT_MS);
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, ANALYST_EMAIL);
+    await page.goto("/actuarial");
+
+    const productName = `Auto ruine ${String(Date.now())}`;
+    await page.getByRole("button", { name: "Créer un produit" }).first().click();
+    const editor = page.getByRole("dialog", { name: "Créer un produit" });
+    await editor.getByLabel("Nom du produit").fill(productName);
+    await editor.getByLabel("Franchise").fill("150");
+    await editor.getByRole("button", { name: "Enregistrer le produit" }).click();
+    await expect(editor).toBeHidden();
+
+    await page.getByRole("tab", { name: "Risques" }).click();
+    await page.getByLabel("Produit simulé").selectOption({ label: productName });
+    await page.getByRole("button", { name: "Lancer la simulation" }).click();
+    await expect(page.getByRole("heading", { name: /Probabilité de ruine/ }).first()).toBeVisible({
+      timeout: TRAINING_TIMEOUT_MS,
+    });
+    await expect(page.getByRole("table", { name: "Capital en fin d'année" })).toBeAttached();
+    await expect(page.getByText("Simulé").first()).toBeVisible();
+
+    await page.getByRole("tab", { name: "Produits" }).click();
+    await page.getByRole("button", { name: `Archiver ${productName}` }).click();
+    await expect(page.getByRole("button", { name: `Réactiver ${productName}` })).toBeVisible();
+    expect(consoleProblems).toEqual([]);
+  });
 });

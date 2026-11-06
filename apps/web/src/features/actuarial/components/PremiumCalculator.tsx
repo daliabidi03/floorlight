@@ -12,9 +12,10 @@ import { Notice } from "@/shared/ui/Notice";
 import { SelectField } from "@/shared/ui/SelectField";
 
 import { useQuote } from "../hooks/usePricing";
+import { isContractValid } from "../utils/contract-fields";
 import { priceableProducts } from "../utils/margin-text";
 import { DEFAULT_CONTRACT } from "../utils/pricing-text";
-import { ContractFields, isContractValid } from "./ContractFields";
+import { ContractFields } from "./ContractFields";
 import { QuoteResult } from "./QuoteResult";
 
 interface PremiumCalculatorProps {

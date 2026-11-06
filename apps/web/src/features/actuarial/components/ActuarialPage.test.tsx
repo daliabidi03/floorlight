@@ -12,6 +12,9 @@ import type {
   PricingVariableResponse,
   ProductResponse,
   QuoteResponse,
+  ReservingStudyResponse,
+  RuinStudyResponse,
+  TriangleResponse,
 } from "@/shared/lib/api/generated/risk-lab";
 import {
   fakeAccount,
@@ -52,6 +55,7 @@ const DATASET: InsuranceDatasetResponse = {
   claimFrequency: 0.076,
   meanClaimCost: 1958.83,
   purePremium: 148.93,
+  costVariation: 3.5,
 };
 
 function stubActuarial(handlers: Record<string, FakeHandler> = {}) {
@@ -537,5 +541,259 @@ describe("Actuariat : la sinistralité (ACT-03)", () => {
     expect(screen.getByText(/Simulation éducative/)).toBeVisible();
     expect(screen.getByText("Ce contrat est 2,2 points au-dessus de la moyenne.")).toBeVisible();
     expect(screen.getAllByText(/\+2,2\spts/).length).toBeGreaterThan(0);
+  });
+});
+
+const TRIANGLES: TriangleResponse[] = [
+  {
+    code: "RAA",
+    name: "Responsabilité civile américaine",
+    description: "Sinistres cumulés déclarés.",
+    source: "Reinsurance Association of America.",
+    isSynthetic: false,
+  },
+];
+const STUDY: ReservingStudyResponse = {
+  id: "s1",
+  createdAt: "2026-11-06T10:00:00Z",
+  triangleCode: "RAA",
+  triangleName: "Responsabilité civile américaine",
+  description: "Sinistres cumulés déclarés.",
+  source: "Reinsurance Association of America.",
+  isSynthetic: false,
+  origins: ["1981", "1982"],
+  ages: [12, 24],
+  values: [
+    [5012, 8269],
+    [106, null],
+  ],
+  factors: [1.65],
+  cumulativeFactors: [1.65, 1],
+  aPriori: 21000,
+  isAPrioriGiven: false,
+  lines: [
+    {
+      origin: "1981",
+      latest: 8269,
+      ultimate: 8269,
+      reserve: 0,
+      mackError: 0,
+      fergusonReserve: 0,
+      boostedReserve: 0,
+    },
+    {
+      origin: "1982",
+      latest: 106,
+      ultimate: 175,
+      reserve: 69,
+      mackError: 12,
+      fergusonReserve: 80,
+      boostedReserve: 90,
+    },
+  ],
+  totalReserve: 52135,
+  totalMackError: 26881,
+  totalFerguson: 57241,
+  totalBoosted: 105345,
+  actualDiagonal: 15059,
+  ladderDiagonal: 22360,
+  fergusonDiagonal: 20897,
+  boostedDiagonal: 27253,
+  method: "Chain-Ladder complète le triangle.",
+};
+const RUIN: RuinStudyResponse = {
+  id: "r1",
+  createdAt: "2026-11-06T10:00:00Z",
+  productName: "Auto tiers",
+  currency: "EUR",
+  assumptions: {
+    contracts: 2000,
+    frequency: 0.076,
+    meanCost: 1958,
+    costVariation: 3.5,
+    deductible: 150,
+    limit: 50000,
+    premium: 212,
+    expenseLoading: 0.25,
+    capital: 200000,
+    years: 3,
+    simulations: 5000,
+  },
+  result: {
+    ruinProbability: 0.0124,
+    ruinLow: 0.0098,
+    ruinHigh: 0.0156,
+    meanClaims: 240000,
+    expectedClaims: 238000,
+    claimsDeviation: 40000,
+    claimsTail: 400000,
+    netPremium: 318000,
+    histogram: [
+      { low: 100000, high: 200000, share: 0.3 },
+      { low: 200000, high: 300000, share: 0.7 },
+    ],
+    surplus: [{ year: 1, low: 150000, median: 270000, high: 320000 }],
+  },
+  seed: 20261106,
+  method: "Nombre de sinistres selon une loi de Poisson.",
+};
+
+describe("Actuariat : le provisionnement (ACT-04)", () => {
+  function stubReserving(handlers: Record<string, FakeHandler> = {}) {
+    return stubPricing({
+      [`GET ${ROUTE}/triangles`]: () => jsonResponse(200, TRIANGLES),
+      [`GET ${ROUTE}/reserving-studies`]: () => jsonResponse(200, [STUDY]),
+      ...handlers,
+    });
+  }
+
+  it("invite à calculer une première provision", async () => {
+    const user = userEvent.setup();
+    stubReserving({ [`GET ${ROUTE}/reserving-studies`]: () => jsonResponse(200, []) });
+    await renderAppAt("/actuarial");
+    await user.click(await screen.findByRole("tab", { name: "Provisions" }));
+
+    expect(await screen.findByText("Aucune étude")).toBeVisible();
+  });
+
+  it("montre le triangle, les méthodes et leur source", async () => {
+    const user = userEvent.setup();
+    stubReserving();
+    await renderAppAt("/actuarial");
+    await user.click(await screen.findByRole("tab", { name: "Provisions" }));
+
+    expect(await screen.findByRole("table", { name: /Sinistres cumulés/ })).toHaveTextContent(
+      /8\s269/,
+    );
+    expect(
+      screen.getByRole("table", { name: "Provision par année de survenance" }),
+    ).toHaveTextContent("1982");
+    expect(screen.getByText(/Chain-Ladder provisionne 52\s135, à 26\s881 près/)).toBeVisible();
+    expect(screen.getByText("Historique réel")).toBeVisible();
+    expect(screen.getAllByText(/Reinsurance Association of America/).length).toBeGreaterThan(0);
+  });
+
+  it("classe les méthodes selon la dernière diagonale cachée", async () => {
+    const user = userEvent.setup();
+    stubReserving();
+    await renderAppAt("/actuarial");
+    await user.click(await screen.findByRole("tab", { name: "Provisions" }));
+
+    const table = await screen.findByRole("table", {
+      name: "Rétro-test sur la dernière diagonale",
+    });
+    const [, closest] = within(table).getAllByRole("row");
+    expect(closest).toHaveTextContent("Bornhuetter-Ferguson");
+    expect(closest).toHaveTextContent(/\+38,8\s%/);
+    expect(screen.getByText(/Bornhuetter-Ferguson tombe le plus près/)).toBeVisible();
+  });
+
+  it("étiquette un triangle synthétique", async () => {
+    const user = userEvent.setup();
+    stubReserving({
+      [`GET ${ROUTE}/reserving-studies`]: () =>
+        jsonResponse(200, [{ ...STUDY, isSynthetic: true, triangleCode: "SYNTHETIC" }]),
+    });
+    await renderAppAt("/actuarial");
+    await user.click(await screen.findByRole("tab", { name: "Provisions" }));
+
+    expect(await screen.findByText("Synthétique")).toBeVisible();
+  });
+
+  it("envoie le triangle et l'a priori, et refuse un a priori négatif", async () => {
+    const user = userEvent.setup();
+    let sent: unknown = null;
+    stubReserving({
+      [`POST ${ROUTE}/reserving-studies`]: (init) => {
+        sent = sentJson(init);
+        return jsonResponse(400, { detail: "Refusé pour le test." });
+      },
+    });
+    await renderAppAt("/actuarial");
+    await user.click(await screen.findByRole("tab", { name: "Provisions" }));
+
+    const field = await screen.findByLabelText("A priori par année");
+    await user.type(field, "-5");
+    expect(screen.getByRole("button", { name: "Calculer la provision" })).toBeDisabled();
+    await user.clear(field);
+    await user.type(field, "21000,5");
+    await user.click(screen.getByRole("button", { name: "Calculer la provision" }));
+
+    await waitFor(() => {
+      expect(sent).toEqual({ triangleCode: "RAA", aPriori: 21000.5 });
+    });
+  });
+});
+
+describe("Actuariat : la ruine (ACT-00)", () => {
+  function stubRuin(handlers: Record<string, FakeHandler> = {}) {
+    return stubPricing({
+      [`GET ${ROUTE}/ruin-simulations`]: () => jsonResponse(200, [RUIN]),
+      ...handlers,
+    });
+  }
+
+  it("part des chiffres des contrats de référence, et les envoie", async () => {
+    const user = userEvent.setup();
+    let sent: unknown = null;
+    stubRuin({
+      [`POST ${ROUTE}/ruin-simulations`]: (init) => {
+        sent = sentJson(init);
+        return jsonResponse(400, { detail: "Refusé pour le test." });
+      },
+    });
+    await renderAppAt("/actuarial");
+    await user.click(await screen.findByRole("tab", { name: "Risques" }));
+
+    expect(await screen.findByLabelText("Fréquence annuelle")).toHaveValue("0,076");
+    await user.click(screen.getByRole("button", { name: "Lancer la simulation" }));
+
+    await waitFor(() => {
+      expect(sent).toMatchObject({
+        productId: "p1",
+        contracts: 2000,
+        frequency: 0.076,
+        meanCost: 1958.83,
+        costVariation: 3.5,
+        years: 3,
+      });
+    });
+  });
+
+  it("montre la ruine et son intervalle, étiquetés comme une simulation", async () => {
+    const user = userEvent.setup();
+    stubRuin();
+    await renderAppAt("/actuarial");
+    await user.click(await screen.findByRole("tab", { name: "Risques" }));
+
+    expect(
+      await screen.findByRole("heading", { name: /Probabilité de ruine : 1,24\s%/ }),
+    ).toBeVisible();
+    expect(screen.getByText(/Entre 0,98\s%\set 1,56\s%\sà 95\s%/)).toBeVisible();
+    expect(screen.getAllByText("Simulé").length).toBeGreaterThan(0);
+    expect(screen.getByText(/dépassent les sinistres attendus/)).toBeVisible();
+  });
+
+  it("dit quand les primes ne couvrent pas les sinistres", async () => {
+    const user = userEvent.setup();
+    stubRuin({
+      [`GET ${ROUTE}/ruin-simulations`]: () =>
+        jsonResponse(200, [
+          { ...RUIN, result: { ...RUIN.result, netPremium: 100000, ruinProbability: 0.9 } },
+        ]),
+    });
+    await renderAppAt("/actuarial");
+    await user.click(await screen.findByRole("tab", { name: "Risques" }));
+
+    expect(await screen.findByText(/le capital s'use/)).toBeVisible();
+  });
+
+  it("demande un produit actif avant de simuler", async () => {
+    const user = userEvent.setup();
+    stubRuin({ [`GET ${ROUTE}/products`]: () => jsonResponse(200, []) });
+    await renderAppAt("/actuarial");
+    await user.click(await screen.findByRole("tab", { name: "Risques" }));
+
+    expect(await screen.findByText("Aucun produit actif")).toBeVisible();
   });
 });

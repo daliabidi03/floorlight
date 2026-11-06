@@ -126,6 +126,8 @@ Ajoutées le 06/11/2026 (Phase 8, tranche 8e, ADR-037 D8), dans `risk-lab` : **R
 
 Ajoutée le 06/11/2026 (Phase 9, tranche 9b, ADR-038 D4), dans `risk-lab` : **lime 0.2.0.1** (contrôle des explications de la prime), déjà présente dans `ai-service`.
 
+Ajoutée le 06/11/2026 (Phase 9, tranche 9e, ADR-038 D7), dans `risk-lab` : **chainladder 0.10.1** (MPL-2.0 ; triangles publiés et erreur de Mack), qui apporte `numba`, `llvmlite`, `sparse` et `patsy`.
+
 Ajoutées le 06/11/2026 (Phase 7, tranche 7e, ADR-028 D13), dans `ai-service` : **Gymnasium 1.4.0** (MIT ; l'environnement de l'agent) et **Stable-Baselines3 2.9.2** (MIT ; PPO et DQN).
 
 Ajoutées le 06/11/2026 (Phase 8, tranche 8b, ADR-037), dans `risk-lab` : NumPy et pandas aux versions du tableau ci-dessus (estimation des sensibilités) ; `floorlight-jobs` (calculs longs) ; pour les tests, Hypothesis et Testcontainers, comme dans les autres services.

@@ -16,6 +16,7 @@ from app.domain.insurance_product import (
 from app.domain.margins import MarginLine
 from app.ml.claim_models import CLAIM_ALGORITHM_LABELS, ClaimAlgorithm
 from app.ml.pricing_models import ALGORITHM_LABELS, VARIABLES, Algorithm, VariableKind
+from app.ml.reserving import TRIANGLES, TriangleCode
 from app.schemas.banks import CamelModel
 from app.services.claim_service import EXPLANATION_METHOD as CLAIM_EXPLANATION_METHOD
 from app.services.claim_service import ClaimProbability
@@ -36,6 +37,19 @@ from app.services.pricing_service import EXPLANATION_METHOD, Contract, Quote, ch
 MAX_COVERAGES = 10
 MAX_LOADING = Decimal("0.8")
 DISCLAIMER = "Simulation éducative — pas un conseil en investissement."
+MAX_RUIN_CONTRACTS = 20_000
+MAX_RUIN_YEARS = 5
+MAX_RUIN_SIMULATIONS = 5_000
+RESERVING_METHOD = (
+    "Chain-Ladder complète le triangle avec les rapports observés. Mack mesure son incertitude. "
+    "Bornhuetter-Ferguson mêle le triangle et un a priori. L'apprentissage, optionnel, apprend le "
+    "rapport suivant. Le rétro-test cache la dernière diagonale et juge chaque méthode dessus."
+)
+RUIN_METHOD = (
+    "Nombre de sinistres selon une loi de Poisson, coût selon une loi lognormale, franchise et "
+    "plafond du produit appliqués à chaque sinistre. La ruine se constate en fin d'année."
+)
+StudyTab = Literal["pricing", "claims", "reserving", "ruin"]
 PRICING_METHOD = (
     "Appris sur 80 % des contrats, jugé sur les 20 % mis de côté, tirés au hasard : le jeu n'a pas "
     "de dates. La référence fait payer la même prime à tous."
@@ -142,6 +156,7 @@ class InsuranceDatasetResponse(CamelModel):
     claim_frequency: float
     mean_claim_cost: float
     pure_premium: float
+    cost_variation: float
 
 
 def to_product_response(product: InsuranceProduct) -> ProductResponse:
@@ -177,6 +192,7 @@ def to_dataset_response(summary: PortfolioSummary) -> InsuranceDatasetResponse:
         claim_frequency=summary.claim_frequency,
         mean_claim_cost=summary.mean_claim_cost,
         pure_premium=summary.pure_premium,
+        cost_variation=summary.cost_variation,
     )
 
 
@@ -571,4 +587,156 @@ def to_claim_probability(result: ClaimProbability) -> ClaimProbabilityResponse:
             importance=_weights(result.importance),
             check_weights=_weights(result.check_weights),
         ),
+    )
+
+
+class TriangleResponse(CamelModel):
+    code: TriangleCode
+    name: str
+    description: str
+    source: str
+    is_synthetic: bool
+
+
+class ReservingRequest(CamelModel):
+    triangle_code: TriangleCode
+    a_priori: float | None = Field(default=None, gt=0, le=1e12)
+
+
+class ReservingLineResponse(CamelModel):
+    origin: str
+    latest: float
+    ultimate: float
+    reserve: float
+    mack_error: float
+    ferguson_reserve: float
+    boosted_reserve: float
+
+
+class ReservingStudyResponse(CamelModel):
+    id: UUID
+    created_at: datetime
+    triangle_code: TriangleCode
+    triangle_name: str
+    description: str
+    source: str
+    is_synthetic: bool
+    origins: list[str]
+    ages: list[int]
+    values: list[list[float | None]]
+    factors: list[float]
+    cumulative_factors: list[float]
+    a_priori: float
+    is_a_priori_given: bool
+    lines: list[ReservingLineResponse]
+    total_reserve: float
+    total_mack_error: float
+    total_ferguson: float
+    total_boosted: float
+    actual_diagonal: float
+    ladder_diagonal: float
+    ferguson_diagonal: float
+    boosted_diagonal: float
+    method: str = RESERVING_METHOD
+
+
+class RuinRequest(CamelModel):
+    product_id: UUID
+    contracts: int = Field(ge=100, le=MAX_RUIN_CONTRACTS)
+    frequency: float = Field(gt=0, le=1)
+    mean_cost: float = Field(gt=0, le=1e7)
+    cost_variation: float = Field(gt=0, le=30)
+    premium: float = Field(gt=0, le=1e6)
+    capital: float = Field(ge=0, le=1e11)
+    years: int = Field(ge=1, le=MAX_RUIN_YEARS)
+    simulations: int = Field(default=5_000, ge=500, le=MAX_RUIN_SIMULATIONS)
+
+
+class RuinAssumptionsResponse(CamelModel):
+    contracts: int
+    frequency: float
+    mean_cost: float
+    cost_variation: float
+    deductible: float
+    limit: float | None
+    premium: float
+    expense_loading: float
+    capital: float
+    years: int
+    simulations: int
+
+
+class HistogramBarResponse(CamelModel):
+    low: float
+    high: float
+    share: float
+
+
+class SurplusYearResponse(CamelModel):
+    year: int
+    low: float
+    median: float
+    high: float
+
+
+class RuinResultResponse(CamelModel):
+    ruin_probability: float
+    ruin_low: float
+    ruin_high: float
+    mean_claims: float
+    expected_claims: float
+    claims_deviation: float
+    claims_tail: float
+    net_premium: float
+    histogram: list[HistogramBarResponse]
+    surplus: list[SurplusYearResponse]
+
+
+class RuinStudyResponse(CamelModel):
+    id: UUID
+    created_at: datetime
+    product_name: str
+    currency: str
+    assumptions: RuinAssumptionsResponse
+    result: RuinResultResponse
+    seed: int
+    method: str = RUIN_METHOD
+
+
+class StudySummaryResponse(CamelModel):
+    id: UUID
+    tab: StudyTab
+    kind_label: str
+    name: str
+    created_at: datetime
+
+
+def triangles() -> list[TriangleResponse]:
+    return [
+        TriangleResponse(
+            code=code,
+            name=info.name,
+            description=info.description,
+            source=info.source,
+            is_synthetic=info.is_synthetic,
+        )
+        for code, info in TRIANGLES.items()
+    ]
+
+
+def to_reserving_study(row: dict[str, Any]) -> ReservingStudyResponse:
+    return ReservingStudyResponse(id=row["id"], created_at=row["created_at"], **row["content"])
+
+
+def to_ruin_study(row: dict[str, Any]) -> RuinStudyResponse:
+    return RuinStudyResponse(id=row["id"], created_at=row["created_at"], **row["content"])
+
+
+def study_summary(row: dict[str, Any], tab: StudyTab, kind_label: str) -> StudySummaryResponse:
+    return StudySummaryResponse(
+        id=row["id"],
+        tab=tab,
+        kind_label=kind_label,
+        name=row["name"],
+        created_at=row["created_at"],
     )

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 
+import { useActuarialStudies } from "@/features/actuarial/hooks/useStudies";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -20,6 +21,7 @@ import { useComparedBacktests } from "../hooks/useComparedBacktests";
 import { useSavedBacktests } from "../hooks/useSavedBacktests";
 import { compareParamOf, comparedIdsOf, MAX_COMPARED_BACKTESTS } from "../utils/comparison";
 import { BacktestComparison } from "./BacktestComparison";
+import { SavedActuarialStudiesTable } from "./SavedActuarialStudiesTable";
 import { SavedAgentRunsTable } from "./SavedAgentRunsTable";
 import { SavedBacktestsTable } from "./SavedBacktestsTable";
 import { SavedPairsBacktestsTable } from "./SavedPairsBacktestsTable";
@@ -33,13 +35,14 @@ import { SavedStressTestsTable } from "./SavedStressTestsTable";
 const BACKTEST_PERMISSION = "strategy:run";
 const AI_PERMISSION = "ai:use";
 const STRESS_TEST_PERMISSION = "stress_test:run";
+const ACTUARIAL_PERMISSION = "actuarial:use";
 const MIN_COMPARED = 2;
 
 /**
  * Mes analyses (UI-09) : les résultats enregistrés, rouvrables, comparables et exportables (CSV et
  * PDF). La sélection comparée est gardée dans l'adresse (`?compare=`) : un rechargement la garde.
- * Les prédictions gardées, l'agent et les stress tests s'y rouvrent tels qu'ils ont été calculés ;
- * l'actuariat s'y ajoutera avec sa phase.
+ * Les prédictions gardées, l'agent, les stress tests et les études actuarielles s'y rouvrent tels
+ * qu'ils ont été calculés.
  */
 export function MyAnalysesPage() {
   const { hasPermission } = useCurrentUser();
@@ -47,6 +50,8 @@ export function MyAnalysesPage() {
   const canUseAi = hasPermission(AI_PERMISSION);
   const canStressTest = hasPermission(STRESS_TEST_PERMISSION);
   const stressRuns = useStressRuns(canStressTest);
+  const canUseActuarial = hasPermission(ACTUARIAL_PERMISSION);
+  const actuarial = useActuarialStudies(canUseActuarial);
   const predictions = usePredictionAnalyses(canUseAi);
   const agentRuns = useAgentRuns(canUseAi);
   const recommendations = useMyRecommendations(canUseAi);
@@ -246,10 +251,19 @@ export function MyAnalysesPage() {
           )}
         </Card>
       )}
-      <Notice tone="info" title="Bientôt sur cette page">
-        Les études actuarielles (Phase 9) s'ajouteront ici, rouvrables, comparables et exportables
-        de la même façon.
-      </Notice>
+      {canUseActuarial && (
+        <Card title="Études actuarielles">
+          {actuarial.isLoading && <Skeleton className="h-24 w-full" />}
+          {actuarial.studies !== null && <SavedActuarialStudiesTable studies={actuarial.studies} />}
+          {actuarial.problem !== null && (
+            <ErrorState
+              message={actuarial.problem.detail}
+              correlationId={actuarial.problem.correlationId}
+              onRetry={actuarial.retry}
+            />
+          )}
+        </Card>
+      )}
     </div>
   );
 }

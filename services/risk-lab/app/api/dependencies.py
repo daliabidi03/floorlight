@@ -24,6 +24,8 @@ from app.services.stress_explanation_service import StressExplanationService
 from app.services.stress_model_service import StressModelService
 from app.services.stress_test_repository import StressTestRepository
 from app.services.stress_test_service import StressTestService
+from app.services.study_repository import StudyRepository
+from app.services.study_service import StudyService
 from app.services.threshold_repository import ThresholdRepository
 from floorlight_jobs import JobRepository
 
@@ -142,3 +144,12 @@ def get_claims(
 
 
 Claims = Annotated[ClaimService, Depends(get_claims)]
+
+
+def get_studies(
+    engine: EngineDependency, clock: ClockDependency, products: Products
+) -> StudyService:
+    return StudyService(JobRepository(engine), StudyRepository(engine), products, clock)
+
+
+Studies = Annotated[StudyService, Depends(get_studies)]

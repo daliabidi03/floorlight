@@ -15,6 +15,8 @@ from app.services.pricing_repository import ClaimModelRepository, PricingReposit
 from app.services.pricing_service import PRICING_TRAINING_KIND, PricingService
 from app.services.product_repository import ProductRepository
 from app.services.product_service import ProductService
+from app.services.study_repository import StudyRepository
+from app.services.study_service import RESERVING_KIND, RUIN_KIND, StudyService
 from floorlight_jobs import Job, JobRepository, JobStatus, JobWorker
 from tests.integration.conftest import FIXED_NOW
 
@@ -433,3 +435,132 @@ def test_a_claim_model_belongs_to_its_author(
     )
 
     assert refused.status_code == 404
+
+
+def run_study(engine: Engine, kind: str) -> Job:
+    jobs = JobRepository(engine)
+    products = ProductService(ProductRepository(engine), lambda: FIXED_NOW)
+    service = StudyService(jobs, StudyRepository(engine), products, lambda: FIXED_NOW)
+    handlers = {RESERVING_KIND: service.run_reserving, RUIN_KIND: service.run_ruin}
+    worker = JobWorker(jobs, RecordedEvents(), {kind: handlers[kind]}, lambda: FIXED_NOW)
+    finished = worker.run_once()
+    assert finished is not None
+    return finished
+
+
+def test_a_reserving_study_compares_the_methods_and_stays_available(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    headers = authorization(USE)
+    started = api.post(f"{ROUTE}/reserving-studies", json={"triangleCode": "RAA"}, headers=headers)
+    assert started.status_code == 202
+    assert run_study(database_engine, RESERVING_KIND).status is JobStatus.SUCCEEDED
+
+    study = api.get(f"{ROUTE}/reserving-studies", headers=headers).json()[0]
+
+    assert study["totalReserve"] == pytest.approx(52_135.23, abs=1)
+    assert study["totalMackError"] > 0
+    assert study["totalFerguson"] > 0
+    assert len(study["lines"]) == 10
+    assert study["values"][0][0] == 5012
+    assert study["values"][9][1] is None
+    assert study["isSynthetic"] is False
+
+
+def test_the_synthetic_triangle_says_what_it_is(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    headers = authorization(USE)
+    api.post(
+        f"{ROUTE}/reserving-studies",
+        json={"triangleCode": "SYNTHETIC", "aPriori": 12000},
+        headers=headers,
+    )
+    assert run_study(database_engine, RESERVING_KIND).status is JobStatus.SUCCEEDED
+
+    study = api.get(f"{ROUTE}/reserving-studies", headers=headers).json()[0]
+
+    assert study["isSynthetic"] is True
+    assert study["aPriori"] == 12000
+    assert study["isAPrioriGiven"] is True
+
+
+def test_a_ruin_simulation_uses_the_terms_of_the_product(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    subject = str(uuid4())
+    headers = authorization(USE, subject=subject)
+    product = api.post(
+        f"{ROUTE}/products", json={**PRODUCT, "deductible": "150.00"}, headers=headers
+    ).json()
+    request = {
+        "productId": product["id"],
+        "contracts": 1000,
+        "frequency": 0.08,
+        "meanCost": 2000,
+        "costVariation": 2,
+        "premium": 250,
+        "capital": 50000,
+        "years": 3,
+        "simulations": 1000,
+    }
+
+    started = api.post(f"{ROUTE}/ruin-simulations", json=request, headers=headers)
+    assert started.status_code == 202
+    assert run_study(database_engine, RUIN_KIND).status is JobStatus.SUCCEEDED
+
+    study = api.get(f"{ROUTE}/ruin-simulations", headers=headers).json()[0]
+
+    assert study["currency"] == "EUR"
+    assert study["assumptions"]["deductible"] == 150
+    assert study["assumptions"]["expenseLoading"] == 0.25
+    result = study["result"]
+    assert result["ruinLow"] <= result["ruinProbability"] <= result["ruinHigh"]
+    assert result["netPremium"] == pytest.approx(1000 * 250 * 0.75)
+    assert len(result["surplus"]) == 3
+
+
+def test_a_ruin_simulation_refuses_the_product_of_someone_else(
+    api: TestClient, authorization: Authorization
+) -> None:
+    product = api.post(f"{ROUTE}/products", json=PRODUCT, headers=authorization(USE)).json()
+
+    refused = api.post(
+        f"{ROUTE}/ruin-simulations",
+        json={
+            "productId": product["id"],
+            "contracts": 1000,
+            "frequency": 0.08,
+            "meanCost": 2000,
+            "costVariation": 2,
+            "premium": 250,
+            "capital": 0,
+            "years": 1,
+        },
+        headers=authorization(USE, subject=str(uuid4())),
+    )
+
+    assert refused.status_code == 404
+
+
+def test_every_study_reaches_my_analyses(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    subject = str(uuid4())
+    headers = authorization(USE, subject=subject)
+    trained(api, authorization, database_engine, subject)
+    api.post(f"{ROUTE}/reserving-studies", json={"triangleCode": "UKMOTOR"}, headers=headers)
+    assert run_study(database_engine, RESERVING_KIND).status is JobStatus.SUCCEEDED
+
+    studies = api.get(f"{ROUTE}/studies", headers=headers).json()
+
+    assert {item["tab"] for item in studies} == {"pricing", "reserving"}
+    assert api.get(f"{ROUTE}/studies", headers=authorization(USE)).json() == []
+
+
+def test_the_triangles_say_their_source(api: TestClient, authorization: Authorization) -> None:
+    triangles = api.get(f"{ROUTE}/triangles", headers=authorization(USE)).json()
+
+    assert [item["code"] for item in triangles] == ["RAA", "GENINS", "UKMOTOR", "SYNTHETIC"]
+    assert all(item["source"] for item in triangles)
+    assert [item["isSynthetic"] for item in triangles] == [False, False, False, True]

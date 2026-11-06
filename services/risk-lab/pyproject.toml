@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.14,<3.15"
 dependencies = [
   "alembic>=1.20.1",
+  "chainladder>=0.10.1",
   "fastapi>=0.162.0",
   "floorlight-audit",
   "floorlight-auth",
@@ -54,3 +55,8 @@ addopts = "-ra"
 [[tool.mypy.overrides]]
 module = ["pandas.*", "sklearn.*", "shap.*", "mlflow.*", "lime.*"]
 ignore_missing_imports = true
+
+# Paquet annoté en partie seulement : mypy le lit comme une boîte noire
+[[tool.mypy.overrides]]
+module = ["chainladder.*"]
+follow_imports = "skip"

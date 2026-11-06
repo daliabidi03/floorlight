@@ -40,3 +40,6 @@ Rien n'est corrigé ni complété ici. Ce qui en est déduit (les banques conven
 
 Les triangles de la CAS (`data/raw/risk-lab/actuarial/cas-schedule-p`) ne sont **pas** repris ici : leurs conditions interdisent la reproduction et la diffusion. Le provisionnement utilise les exemples du paquet `chainladder` et un triangle synthétique étiqueté.
 
+# Triangles de développement
+
+Livrés avec le paquet `chainladder` (MPL-2.0), jamais copiés ici : RAA (Reinsurance Association of America, 1991), GenIns (Taylor et Ashe, 1983), UK Motor (Christofides, 1997). Le triangle synthétique est généré par `domain/reserving.py`, graine 20261106, et porte le badge « Synthétique » à l'écran.

@@ -31,6 +31,8 @@ class PortfolioSummary:
     claim_frequency: float
     mean_claim_cost: float
     pure_premium: float
+    # L'écart-type du coût d'un sinistre, en part de sa moyenne
+    cost_variation: float
 
 
 @lru_cache(maxsize=1)
@@ -43,6 +45,8 @@ def summary_of(policies: pd.DataFrame) -> PortfolioSummary:
     exposure = float(policies["exposure"].sum())
     claims = int(policies["claim_count"].sum())
     amount = float(policies["claim_amount"].sum())
+    claimed = policies[policies["claim_count"] > 0]
+    costs = claimed["claim_amount"] / claimed["claim_count"]
     return PortfolioSummary(
         policy_count=len(policies),
         exposure_years=exposure,
@@ -51,4 +55,5 @@ def summary_of(policies: pd.DataFrame) -> PortfolioSummary:
         claim_frequency=claims / exposure,
         mean_claim_cost=amount / claims,
         pure_premium=amount / exposure,
+        cost_variation=float(costs.std(ddof=0) / costs.mean()),
     )

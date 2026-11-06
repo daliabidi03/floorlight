@@ -22,6 +22,8 @@ from app.services.scenario_service import SCENARIO_GENERATION_KIND, ScenarioServ
 from app.services.stress_model_service import MODEL_COMPARISON_KIND, StressModelService
 from app.services.stress_test_repository import StressTestRepository
 from app.services.stress_test_service import STRESS_TEST_KIND, StressTestService
+from app.services.study_repository import StudyRepository
+from app.services.study_service import RESERVING_KIND, RUIN_KIND, StudyService
 from app.services.threshold_repository import ThresholdRepository
 from app.workers.heartbeat_file import beat
 from floorlight_audit import deliver_audit_events_forever
@@ -77,6 +79,12 @@ async def run_jobs(settings: Settings, stop: threading.Event) -> None:
             MlflowModelStore(settings.mlflow_tracking_uri),
             lambda: datetime.now(UTC),
         )
+        studies = StudyService(
+            jobs,
+            StudyRepository(engine),
+            ProductService(ProductRepository(engine), lambda: datetime.now(UTC)),
+            lambda: datetime.now(UTC),
+        )
         worker = JobWorker(
             jobs,
             RedisJobEvents(redis, settings.service_name),
@@ -86,6 +94,8 @@ async def run_jobs(settings: Settings, stop: threading.Event) -> None:
                 MODEL_COMPARISON_KIND: models.run,
                 PRICING_TRAINING_KIND: pricing.run,
                 CLAIM_TRAINING_KIND: claims.run,
+                RESERVING_KIND: studies.run_reserving,
+                RUIN_KIND: studies.run_ruin,
             },
             lambda: datetime.now(UTC),
             beat=lambda: beat(settings.heartbeat_file),

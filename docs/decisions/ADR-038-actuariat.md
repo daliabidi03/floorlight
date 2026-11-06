@@ -95,3 +95,42 @@ La marge et le ratio sinistres sur primes se calculent sur les 20 000 contrats m
 
 **Référence :** la même probabilité pour tous. **Explication et incertitude :** les mêmes qu'en D4, en points de probabilité.
 
+## D7 — Provisionner : des triangles publiés, et un rétro-test (tranche 9e)
+
+**Triangles.** Trois triangles de référence, publiés et livrés avec le paquet `chainladder` (licence MPL-2.0) : RAA, GenIns et UK Motor, plus un triangle synthétique étiqueté. Les triangles de la CAS restent sur le poste (D2).
+
+**Les formules sont écrites deux fois sans le paquet :** Chain-Ladder et Bornhuetter-Ferguson vivent dans `domain/reserving.py`, testés à la main sur un triangle de 3 × 3, et redonnent les valeurs publiées par T. Mack (1993) : 52 135 pour RAA, 18 680 856 pour GenIns. Seule l'erreur de Mack vient de `chainladder`.
+
+**Écart connu :** l'erreur de Mack vaut 26 881 sur RAA, quand Mack publie 26 909. La différence vient de l'extrapolation du dernier sigma, qui varie selon les outils.
+
+**Rétro-test.** La dernière diagonale est cachée, puis chaque méthode la prévoit. C'est la seule façon de comparer des méthodes sur si peu de lignes.
+
+| Triangle | Réel | Chain-Ladder | Bornhuetter-Ferguson | Apprentissage |
+|---|---|---|---|---|
+| RAA | 15 059 | 22 360 | 20 897 | 27 253 |
+| GenIns | 5 581 583 | 4 841 124 | 4 633 443 | 5 084 912 |
+| UK Motor | 10 055 | 9 906 | 9 274 | 9 728 |
+| Synthétique | 6 184 | 6 012 | 5 544 | 6 029 |
+
+**Aucune méthode ne gagne partout, et l'écran le montre.** Sur RAA, très volatil, les trois se trompent de 39 à 81 %.
+
+**Approche par apprentissage (optionnelle dans ACT-04) :** le gradient boosting apprend le rapport suivant à partir de l'âge et du montant. Avec 45 lignes, il extrapole mal : 105 345 sur RAA contre 52 135 pour Chain-Ladder. Il reste à l'écran, comparé, jamais présenté comme meilleur.
+
+**A priori de Bornhuetter-Ferguson :** donné par l'utilisateur, sinon la moyenne des charges finales de Chain-Ladder. L'écran dit lequel des deux a servi.
+
+**Écart avec le plan des calculs longs :** le calcul prend moins d'une seconde, mais suit tout de même la règle des jobs (CLAUDE.md §5) : le résultat doit être gardé et rouvert dans Mes analyses.
+
+## D8 — La ruine : Poisson, lognormale, et une vérification par la formule (tranche 9f)
+
+**Modèle.** Chaque année, le nombre de sinistres suit une loi de Poisson et chaque coût une loi lognormale, avec la franchise et le plafond du produit appliqués sinistre par sinistre. Le capital reçoit les primes nettes de frais et paie les sinistres. La ruine se constate en fin d'année.
+
+**Hypothèses visibles :** la fréquence, le coût moyen et sa dispersion partent des contrats de référence et se modifient à l'écran. Un produit d'une autre branche ou d'une autre devise s'y simule avec ses propres hypothèses (D3).
+
+**Garde-fou.** La moyenne simulée se compare à la formule fermée de la lognormale tronquée (F-ACT-13) : un test vérifie qu'elles s'accordent à 1 % près, et l'écran affiche les deux.
+
+**Intervalle.** Wilson plutôt que l'intervalle normal : pour une ruine rare, ce dernier peut descendre sous zéro, ou donner une largeur nulle quand aucune ruine n'est simulée.
+
+**Limites dites à l'écran ou ici :** pas de réassurance, pas de revenus financiers, ruine constatée en fin d'année seulement, et sinistres indépendants d'une année à l'autre. Une crise qui touche tout le monde en même temps n'est pas représentée.
+
+**Bornes :** 20 000 contrats, 5 ans, 5 000 simulations, pour rester sous quelques secondes et 100 Mo de mémoire.
+

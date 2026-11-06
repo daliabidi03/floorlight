@@ -28,9 +28,10 @@ import {
   CLAIM_ALGORITHM_OPTIONS,
   claimTakeaway,
 } from "../utils/claim-text";
+import { isContractValid } from "../utils/contract-fields";
 import { DEFAULT_CONTRACT } from "../utils/pricing-text";
 import { ClaimResult } from "./ClaimResult";
-import { ContractFields, isContractValid } from "./ContractFields";
+import { ContractFields } from "./ContractFields";
 import { TrainingCard } from "./TrainingCard";
 
 const SCORE_DIGITS = 3;

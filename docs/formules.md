@@ -210,6 +210,12 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ACT-07 | Part de chaque variable, en euros | ACT-01, XAI-00 | `pricing_models.py` (`explain_contract`) | `test_pricing_models.py` |
 | F-ACT-08 | Marge et ratio sinistres sur primes | ACT-02 | `margins.py` (`MarginLine`, `paid_claims`) | `test_margins.py` |
 | F-ACT-09 | Probabilité de sinistre et calibration | ACT-03 | `claim_models.py` | `test_claim_models.py` |
+| F-ACT-10 | Chain-Ladder | ACT-04 | `reserving.py` (`chain_ladder`) | `test_reserving.py` |
+| F-ACT-11 | Erreur de Mack | ACT-04 | `ml/reserving.py` (`mack_errors`) | `test_pricing_integration.py` |
+| F-ACT-12 | Bornhuetter-Ferguson | ACT-04 | `reserving.py` (`bornhuetter_ferguson`) | `test_reserving.py` |
+| F-ACT-13 | Coût payé d'un sinistre, loi lognormale | ACT-00 | `ruin.py` (`expected_paid_cost`) | `test_ruin.py` |
+| F-ACT-14 | Charge annuelle de sinistres | ACT-00 | `ruin.py` (`simulate_claims`) | `test_ruin.py` |
+| F-ACT-15 | Probabilité de ruine et intervalle de Wilson | ACT-00 | `ruin.py` (`ruin_result`, `wilson_interval`) | `test_ruin.py` |
 
 ## Marché (F-MKT)
 
@@ -2064,3 +2070,57 @@ Le score de Brier vaut la moyenne de (p − y)², avec y = 1 si le contrat est s
 **Exemple à la main.** Deux contrats annoncés à 0,1 et 0,4, le second sinistré : (0,01 + 0,36) / 2 = 0,185.
 
 **Unité :** probabilité. **Source :** G. W. Brier, « Verification of Forecasts Expressed in Terms of Probability », *Monthly Weather Review*, 1950. **Test :** `test_the_brier_score_by_hand`, `test_the_calibration_by_hand`.
+
+### F-ACT-10 — Chain-Ladder
+
+**Définition.** Rapport d'un âge au suivant : f = Σ C(i, k+1) / Σ C(i, k), sur les années connues aux deux âges. Charge finale = dernier montant connu × produit des rapports restants. Provision = charge finale − dernier montant connu.
+
+**Exemple à la main.** Triangle 100, 150, 165 / 110, 168 / 120. f₁ = 318 / 210 = 1,5143 ; f₂ = 165 / 150 = 1,1. Charges finales : 165 ; 168 × 1,1 = 184,8 ; 120 × 1,5143 × 1,1 = 199,886. Provisions : 0 + 16,8 + 79,886 = 96,686.
+
+**Source :** T. Mack, « Distribution-free Calculation of the Standard Error of Chain Ladder Reserve Estimates », *ASTIN Bulletin*, 1993. **Test :** `test_chain_ladder_by_hand`, `test_chain_ladder_gives_the_published_reserves` (52 135 sur RAA, 18 680 856 sur GenIns).
+
+### F-ACT-11 — L'erreur de Mack
+
+**Définition.** L'écart-type de la provision Chain-Ladder, tiré de la dispersion des rapports autour de leur moyenne, sans supposer de loi. Calculée par le paquet `chainladder`.
+
+**Limite :** 26 881 sur RAA, pour 26 909 chez Mack : le dernier sigma s'extrapole différemment selon les outils (ADR-038 D7).
+
+**Unité :** celle du triangle. **Test :** `test_a_reserving_study_compares_the_methods_and_stays_available`.
+
+### F-ACT-12 — Bornhuetter-Ferguson
+
+**Définition.** Provision d'une année = a priori × (1 − 1 / rapport total restant).
+
+**Exemple à la main.** Avec le triangle de F-ACT-10 et un a priori de 200 : année 3, rapport 1,5143 × 1,1 = 1,6657, part à venir 1 − 1 / 1,6657 = 39,97 %, provision 79,93. Année 2 : 200 × (1 − 1 / 1,1) = 18,18.
+
+**Rétro-test.** La dernière diagonale est cachée. Chain-Ladder prévoit dernier montant × (rapport − 1). Sur ce triangle, un an plus tôt, 100 devient 150, soit 1,5 : l'année 2 devait gagner 110 × 0,5 = 55 ; elle a gagné 58.
+
+**Source :** R. Bornhuetter et R. Ferguson, « The Actuary and IBNR », *Proceedings of the CAS*, 1972. **Test :** `test_bornhuetter_ferguson_by_hand`, `test_the_backtest_by_hand`.
+
+### F-ACT-13 — Le coût payé d'un sinistre, loi lognormale
+
+**Définition.** Avec une moyenne m et un coefficient de variation c : σ² = ln(1 + c²), μ = ln m − σ²/2. Pour une limite u : E[min(X, u)] = m Φ((ln u − μ − σ²)/σ) + u (1 − Φ((ln u − μ)/σ)). Coût payé = E[min(X, L)] − E[min(X, d)].
+
+**Exemple à la main.** m = 100, c = 1 : σ² = ln 2 = 0,6931 ; μ = ln 100 − 0,3466 = 4,2586.
+
+**Unité :** devise du produit. **Test :** `test_the_lognormal_parameters_by_hand`, `test_the_formula_agrees_with_a_large_sample`.
+
+### F-ACT-14 — La charge annuelle de sinistres
+
+**Définition.** S = X₁ + … + X_N, avec N de loi de Poisson de paramètre (contrats × fréquence), et chaque Xᵢ lognormal, après franchise et plafond. Simulation par Monte Carlo, graine fixée.
+
+**Contrôle.** E[S] = contrats × fréquence × coût payé (F-ACT-13). La moyenne simulée doit s'en approcher.
+
+**Exemple à la main.** 1 000 contrats à 8 % et 2 000 EUR : 80 sinistres, 160 000 EUR attendus par an.
+
+**Unité :** devise du produit par an. **Test :** `test_the_simulated_mean_agrees_with_the_formula`.
+
+### F-ACT-15 — La probabilité de ruine et l'intervalle de Wilson
+
+**Définition.** Capital(t) = capital de départ + t × primes nettes − somme des sinistres. Une simulation est ruinée si Capital(t) ≤ 0 pour une fin d'année t, même si une année suivante remonte. Probabilité = part des simulations ruinées.
+
+**Intervalle à 95 %, méthode de Wilson :** (p + z²/2n ± z √(p(1−p)/n + z²/4n²)) / (1 + z²/n), z = 1,96.
+
+**Exemple à la main.** Capital 100, primes nettes 100 par an. Sinistres de 150 puis 200 : fin d'année 1, 50 ; fin d'année 2, −50 : ruine. Aucune ruine sur 1 000 simulations : Wilson donne de 0 à 0,38 %, et non zéro.
+
+**Unité :** probabilité. **Source :** E. B. Wilson, « Probable Inference », *JASA*, 1927. **Test :** `test_the_ruin_by_hand`, `test_a_recovery_does_not_cancel_a_ruin`, `test_the_wilson_interval_by_hand`, `test_more_capital_never_raises_the_ruin`.

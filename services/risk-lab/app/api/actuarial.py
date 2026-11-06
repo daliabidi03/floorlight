@@ -5,7 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Path, Query, status
 
-from app.api.dependencies import Claims, Margins, Pricing, Products
+from app.api.dependencies import Claims, Margins, Pricing, Products, Studies
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.schemas.actuarial import (
@@ -23,7 +23,14 @@ from app.schemas.actuarial import (
     ProductStatusRequest,
     QuoteRequest,
     QuoteResponse,
+    ReservingRequest,
+    ReservingStudyResponse,
+    RuinRequest,
+    RuinStudyResponse,
+    StudySummaryResponse,
+    TriangleResponse,
     pricing_variables,
+    study_summary,
     to_claim_model,
     to_claim_probability,
     to_dataset_response,
@@ -31,10 +38,14 @@ from app.schemas.actuarial import (
     to_pricing_model,
     to_product_response,
     to_quote_response,
+    to_reserving_study,
+    to_ruin_study,
+    triangles,
 )
 from app.schemas.jobs import JobResponse, to_job_response
 from app.services.insurance_data import load_policies, summary_of
 from app.services.margin_service import Segment
+from app.services.study_service import RESERVING, RUIN
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, require_permission
 
 PERMISSION = "actuarial:use"
@@ -224,3 +235,81 @@ def compute_claim_probability(
 ) -> ClaimProbabilityResponse:
     result = claims.probability(user, model_id, request.contract.to_contract())
     return to_claim_probability(result)
+
+
+@router.get(
+    "/triangles",
+    operation_id="listTriangles",
+    summary="Les triangles de développement disponibles",
+    response_model=list[TriangleResponse],
+)
+def list_triangles() -> list[TriangleResponse]:
+    return triangles()
+
+
+@router.post(
+    "/reserving-studies",
+    operation_id="startReservingStudy",
+    summary="Provisionner un triangle : un calcul long",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=JobResponse,
+    responses=VALIDATION_RESPONSES,
+)
+def start_reserving_study(
+    request: ReservingRequest, user: CurrentUser, studies: Studies
+) -> JobResponse:
+    return to_job_response(studies.enqueue_reserving(user, request.triangle_code, request.a_priori))
+
+
+@router.get(
+    "/reserving-studies",
+    operation_id="listReservingStudies",
+    summary="Mes études de provisionnement",
+    response_model=list[ReservingStudyResponse],
+)
+def list_reserving_studies(user: CurrentUser, studies: Studies) -> list[ReservingStudyResponse]:
+    return [to_reserving_study(row) for row in studies.studies(user, RESERVING)]
+
+
+@router.post(
+    "/ruin-simulations",
+    operation_id="startRuinSimulation",
+    summary="Simuler la charge de sinistres et la ruine d'un produit : un calcul long",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=JobResponse,
+    responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
+)
+def start_ruin_simulation(request: RuinRequest, user: CurrentUser, studies: Studies) -> JobResponse:
+    parameters = request.model_dump(mode="json")
+    return to_job_response(studies.enqueue_ruin(user, parameters))
+
+
+@router.get(
+    "/ruin-simulations",
+    operation_id="listRuinSimulations",
+    summary="Mes simulations de ruine",
+    response_model=list[RuinStudyResponse],
+)
+def list_ruin_simulations(user: CurrentUser, studies: Studies) -> list[RuinStudyResponse]:
+    return [to_ruin_study(row) for row in studies.studies(user, RUIN)]
+
+
+@router.get(
+    "/studies",
+    operation_id="listActuarialStudies",
+    summary="Toutes mes études actuarielles, pour Mes analyses",
+    response_model=list[StudySummaryResponse],
+)
+def list_actuarial_studies(
+    user: CurrentUser, studies: Studies, pricing: Pricing, claims: Claims
+) -> list[StudySummaryResponse]:
+    summaries = [
+        *(study_summary(row, "pricing", "Tarif") for row in pricing.models(user)),
+        *(study_summary(row, "claims", "Sinistralité") for row in claims.models(user)),
+        *(
+            study_summary(row, "reserving", "Provisionnement")
+            for row in studies.studies(user, RESERVING)
+        ),
+        *(study_summary(row, "ruin", "Simulation de ruine") for row in studies.studies(user, RUIN)),
+    ]
+    return sorted(summaries, key=lambda item: item.created_at, reverse=True)
