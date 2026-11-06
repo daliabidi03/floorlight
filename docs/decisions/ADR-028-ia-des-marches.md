@@ -132,6 +132,24 @@ ai-service n'est encore qu'un squelette (santé, accès). La phase demande des m
 - **Un droit :** `ai:use`. Un entraînement appartient à son auteur : celui d'un autre compte répond 404.
 - **Limite connue :** une seule graine et une seule année de test. Un résultat isolé ne prouve pas qu'une méthode vaut mieux qu'une autre, et l'écran n'en tire aucune conclusion générale.
 
+## D14 — Données IA (ADM-04, tranche 7f, 06/11/2026)
+
+Le cahier dit qu'un administrateur « gère » les données utilisées par les modèles. Comme pour ADM-02 (ADR-035), gérer n'est pas inventer.
+
+| Option | Pour | Contre |
+|---|---|---|
+| **Voir chaque jeu, et écarter seulement ce qui peut l'être (retenue)** | répond à « gérer » ; aucune donnée sans source | la liste des jeux change dans le code, pas à l'écran |
+| Consultation seule | très simple | l'administrateur ne gère rien |
+| Téléverser ou modifier un jeu depuis l'écran | souple | une donnée sans source ni licence entrerait dans un modèle, contraire à CLAUDE.md §10 et à la règle d'or 19 |
+
+- **Quatre jeux, mesurés à l'ouverture :** l'historique quotidien, le sentiment des actualités, Financial PhraseBank en français et les poids de FinBERT. Chacun dit sa nature, son contenu, sa source, sa licence, sa version et les modèles qu'il nourrit.
+- **Un nouveau jeu arrive par `libs/datasets`**, avec sa source, sa licence et ses contrôles de qualité, comme un nouvel instrument arrive par le catalogue.
+- **Seul le sentiment peut être écarté.** Sans historique, ou sans les modèles de sentiment, plus rien ne tourne : le serveur répond 409 (`DATASET_REQUIRED`). Écarté, le sentiment vaut zéro partout, comme une séance sans titre. Les modèles déjà appris ne changent pas.
+- **La décision demande une raison, reste affichée et va au journal d'audit.** L'agent et MLflow gardent la trace : `usesSentiment` pour chaque entraînement de l'agent, étiquette `sentiment` pour chaque version de la tendance.
+- **Version :** une empreinte SHA-256 pour un fichier, une révision figée pour FinBERT, la date de dernière mise à jour pour l'historique et les titres. Une empreinte de tout l'historique demanderait de relire 4,6 millions de séances à chaque ouverture, pour une valeur qui change chaque jour.
+- **Les chiffres de l'historique** viennent de `history_ranges`, déjà tenue à jour à l'écriture, par `GET /internal/v1/history/coverage` : aucune bougie n'est relue. Si market-engine ne répond pas, le jeu passe à « Indisponible » et le reste de l'écran se lit.
+- **Limite connue :** la couverture range un instrument sous sa source principale, sans détailler les journées d'une source secondaire.
+
 ## Conséquences
 
 - Dépendances d'ai-service : numpy, pandas, scikit-learn, statsmodels, xgboost, torch (processeur seulement), shap, lime, mlflow ; puis transformers (7c), gymnasium et stable-baselines3 (7e). Toutes s'installent sous Python 3.14 (essai du 03/11/2026). Sur macOS, XGBoost demande OpenMP : `brew install libomp` (README, prérequis).

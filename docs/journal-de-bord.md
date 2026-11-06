@@ -5,6 +5,45 @@
 
 ---
 
+## 06/11/2026 — Tranche 7f : Données IA (ADM-04)
+
+### Fait
+
+- **Écran `/admin/ai-data` (ADR-028 D14) :** quatre jeux mesurés à l'ouverture, avec leur nature, leur contenu, leur source, leur licence, leur version et les modèles qu'ils nourrissent. Valeurs réelles : 4 671 250 séances, 3 178 titres, 4 836 phrases.
+- **Gérer sans inventer :** un administrateur écarte le sentiment des prochains entraînements, avec une raison, et le reprend. Les trois autres jeux sont indispensables : le serveur refuse (409). Un nouveau jeu arrive par `libs/datasets`, jamais depuis l'écran.
+- **L'écran signale deux vérifications réelles :** 105 840 séances synthétiques, et la relecture humaine de la traduction, toujours à faire (0 phrase sur 60).
+- **Défaut trouvé dans du code fusionné (PR #11) :** core-api ne connaissait pas `DATA_REFRESH_REQUESTED`. Chaque « relancer une mise à jour » était refusé au journal d'audit, puis réessayé toutes les 2 secondes. Une action était bloquée depuis 02:29 (5 443 essais), sans rien à l'écran. Trouvé en lisant les journaux de `market-feed`, reproduit par un test, corrigé : l'action en attente est arrivée au journal.
+- **Autre défaut trouvé par la vérification (PR #9) :** à 1 440 px, la section de la planète perdait 156 px pendant le chargement du globe, ou sans WebGL, parce que son cadre disparaissait. Le test « réseau lent » échouait une fois sur trois. `PlanetStage` garde maintenant son cadre dans tous les états, et un test de composant couvre chacun.
+- **Défaut trouvé par le parcours réel :** le flux de la Banque du Japon publie ses liens en HTTP, et alterne HTTP et HTTPS pour un même article depuis le 05/11/2026. `secure_link` les passe en HTTPS à l'import et à la lecture ; les migrations 0040 (market) et 0009 (ai) convertissent ce qui peut l'être sans rien supprimer.
+- **Nouveau garde :** `infra/ci/test_audit_actions.py` refuse toute action d'un service Python absente de la liste de core-api. Il tourne dans `task test:ci` et dans la CI.
+- **Glossaire (V59) :** empreinte d'un fichier ; la définition de l'apprentissage par renforcement suit la nouvelle récompense.
+- **Données locales touchées :** deux entraînements d'essai de l'agent, antérieurs au renommage de `sentence` en `why`, ont été réécrits à la main dans la base locale pour rester lisibles. Rien n'a été supprimé.
+- **Vérifié en lançant :** parcours réel (lire, écarter, reprendre, deux lignes au journal d'audit), état d'erreur en test de composant et service coupé en intégration.
+
+### Prochaine étape
+
+Tranche 7g : XAI de tous les modèles, puis rituel de fin de Phase 7.
+
+### Problèmes ouverts
+
+- **À décider par l'utilisateur :** 50 articles de la Banque du Japon existent en double dans `market.news_articles` (un lien HTTP, un lien HTTPS), et 50 titres en double dans `ai.article_sentiments`, dont le sentiment compte donc deux fois. Rien n'a été supprimé (règle d'or 10) : une suppression a été refusée par le contrôle des permissions. Écart limité : 50 titres sur environ 3 100.
+- **Après chaque parcours complet, des cours restent « Simulé » un temps :** les essais en mode simulé remplacent les cotations gardées dans Redis, et le fil Yahoo met environ 35 minutes à tout relire. Ils sont étiquetés, mais `RealDelayedFeed` ne peut rien reprendre dans ce cas.
+
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `dedd6f6` | vert : 1 115 web, 22 + 43 + 18 + 33 + 16 + 3 bibliothèques Python, 1 182 market-engine, 203 ai-service, 19 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 158 réussis, 133 réservés à l'interface seule, **aucun échec, aucun rattrapage** ; 23 min, charge 2 à 6 |
+
+**Deux vérifications ont échoué avant celle-ci, sur de vrais défauts :** la planète à 1 440 px (`5eb4422`), les liens de la Banque du Japon (commit de la planète). Corrigés à leur cause ; aucun test n'a été affaibli.
+
+**Après ce commit :** seul ce journal change.
+
+**Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4) :** cette PR s'ajoute à la liste.
+
+---
+
 ## 06/11/2026 — Tranche 7e : agent de trading (IA-AGT-01 à 04)
 
 ### Fait

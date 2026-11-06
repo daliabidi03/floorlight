@@ -6,7 +6,8 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query
 
-from app.api.dependencies import Candles, RealHistories, get_clock
+from app.api.dependencies import Candles, HistoryCoverage, RealHistories, get_clock
+from app.schemas.history_coverage import SourceCoverageResponse, to_coverage_response
 from app.schemas.real_history import RealHistoryResponse, to_real_history_response
 from app.schemas.training_history import TrainingHistoryResponse, to_training_history_response
 from app.services.errors import RuleViolationError
@@ -53,3 +54,13 @@ def read_training_history(
 ) -> TrainingHistoryResponse:
     today = clock().date()
     return to_training_history_response(candles.training_history(symbol, sessions, today))
+
+
+@router.get(
+    "/history/coverage",
+    operation_id="readHistoryCoverage",
+    summary="Ce que couvre l'historique quotidien, source par source",
+    response_model=list[SourceCoverageResponse],
+)
+def read_history_coverage(coverage: HistoryCoverage) -> list[SourceCoverageResponse]:
+    return to_coverage_response(coverage.by_source())

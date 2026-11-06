@@ -120,6 +120,9 @@ class AgentRunResponse(AgentRunSummaryResponse):
     curves: CurvesResponse
     decisions: list[DecisionResponse]
     sources: list[SourceResponse]
+    uses_sentiment: bool = Field(
+        default=True, description="Faux si l'administrateur a écarté le sentiment"
+    )
     method: str = METHOD
     explanation_method: str = EXPLANATION_METHOD
     disclaimer: str = DISCLAIMER

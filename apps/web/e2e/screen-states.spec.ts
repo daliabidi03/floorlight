@@ -53,6 +53,7 @@ const ADMIN_SCREENS = [
   "/admin/statistics?onglet=arene",
   "/admin/learning-content",
   "/admin/ai-models",
+  "/admin/ai-data",
   "/academy/learners",
   "/admin/supervision",
   "/admin/audit-log",

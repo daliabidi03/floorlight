@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from app.domain.news import MAX_TITLE_LENGTH, clean_title, is_safe_link
+from app.domain.news import MAX_TITLE_LENGTH, clean_title, is_safe_link, secure_link
 from app.services.news_sources import NewsFormatError, parse_rss
 
 FIXTURES = Path(__file__).parent / "fixtures" / "news"
@@ -145,6 +145,18 @@ class TestTitles:
 )
 def test_only_web_links_are_kept(link: str, is_safe: bool) -> None:
     assert is_safe_link(link) is is_safe
+
+
+@pytest.mark.parametrize(
+    ("link", "secured"),
+    [
+        ("http://www.boj.or.jp/en/about/rel.htm", "https://www.boj.or.jp/en/about/rel.htm"),
+        ("HTTP://example.org/a?b=1#c", "https://example.org/a?b=1#c"),
+        ("https://example.org/a", "https://example.org/a"),
+    ],
+)
+def test_an_article_link_is_kept_in_https(link: str, secured: str) -> None:
+    assert secure_link(link) == secured
 
 
 def test_an_rss_1_feed_gives_its_titles_links_and_dublin_core_dates() -> None:

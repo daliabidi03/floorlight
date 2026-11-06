@@ -76,6 +76,8 @@ class SourceLine:
 
 @dataclass(frozen=True)
 class AgentRun:
+    # Faux quand l'administrateur a écarté le sentiment des entraînements (ADM-04)
+    uses_sentiment: bool
     id: UUID
     symbol: str
     algorithm: str

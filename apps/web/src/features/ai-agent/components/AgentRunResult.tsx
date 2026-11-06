@@ -162,6 +162,7 @@ export function AgentRunResult({ run }: { run: AgentRunResponse }) {
           Appris du {formatDate(run.trainFirstDay)} au {formatDate(run.trainLastDay)}, graine{" "}
           {String(run.seed)}, {String(run.trainingSteps)} pas. Coût moyen d'un changement de
           position : {formatRate(run.averageCostRatio, 2)}.
+          {!run.usesSentiment && " Sentiment des actualités écarté par l'administrateur."}
         </p>
         {run.sources.length > 0 && (
           <p className="text-xs text-text-muted">

@@ -139,6 +139,35 @@ def test_the_latest_headlines_come_with_their_publisher_and_sources(
     assert body["lastCollectedAt"] == "2026-10-28T03:00:00Z"
 
 
+@pytest.fixture
+def old_http_link(database_engine: Engine) -> Iterator[str]:
+    """Un article gardé avant `secure_link`, retiré après le test pour ne pas gêner les suivants."""
+    link = "http://www.boj.or.jp/en/about/release_2026/exemple.htm"
+    with database_engine.begin() as connection:
+        connection.execute(
+            text(
+                "INSERT INTO news_articles (link, title, published_at, feed_code, fetched_at) "
+                "SELECT :link, 'Exemple inventé', now(), code, now() FROM news_feeds LIMIT 1"
+            ),
+            {"link": link},
+        )
+    yield link
+    with database_engine.begin() as connection:
+        connection.execute(text("DELETE FROM news_articles WHERE link = :link"), {"link": link})
+
+
+@pytest.mark.usefixtures("collected")
+def test_an_old_link_in_http_is_served_in_https(
+    api: TestClient, authorization: AuthorizationHeader, old_http_link: str
+) -> None:
+    links = {
+        article["link"] for article in api.get(ROUTE, headers=authorization()).json()["articles"]
+    }
+
+    assert old_http_link not in links
+    assert old_http_link.replace("http://", "https://") in links
+
+
 @pytest.mark.usefixtures("collected")
 def test_an_equity_gets_the_headlines_of_its_own_feed(
     api: TestClient, authorization: AuthorizationHeader

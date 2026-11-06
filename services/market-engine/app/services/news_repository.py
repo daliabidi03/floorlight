@@ -13,6 +13,7 @@ from app.domain.news import (
     NewsKeyword,
     NewsTheme,
     instruments_cited,
+    secure_link,
 )
 from app.domain.text_search import ACCENTED, PLAIN
 
@@ -82,7 +83,7 @@ class NewsRepository:
                 ArticleForAnalysis(
                     id=row["id"],
                     title=row["title"],
-                    link=row["link"],
+                    link=secure_link(row["link"]),
                     publisher=row["publisher"],
                     published_at=row["published_at"],
                     language=row["language"],
@@ -289,7 +290,7 @@ class NewsRepository:
 def _to_article(row: RowMapping) -> NewsArticle:
     return NewsArticle(
         title=row["title"],
-        link=row["link"],
+        link=secure_link(row["link"]),
         published_at=row["published_at"],
         feed_code=row["feed_code"],
         publisher=row["publisher"],

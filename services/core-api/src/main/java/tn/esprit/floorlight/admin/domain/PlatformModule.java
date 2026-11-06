@@ -67,8 +67,9 @@ public enum PlatformModule {
                     INSTRUMENT_CREATED,
                     INSTRUMENT_UPDATED,
                     INSTRUMENT_STATUS_CHANGED,
-                    DATA_SOURCE_UPDATED -> MARKET_DATA;
-            case AI_MODEL_TRAINED, AI_MODEL_ACTIVATED -> ARTIFICIAL_INTELLIGENCE;
+                    DATA_SOURCE_UPDATED,
+                    DATA_REFRESH_REQUESTED -> MARKET_DATA;
+            case AI_MODEL_TRAINED, AI_MODEL_ACTIVATED, AI_DATASET_EXCLUDED, AI_DATASET_USED -> ARTIFICIAL_INTELLIGENCE;
             case USER_INVITED,
                     INVITATION_ACCEPTED,
                     ROLES_CHANGED,

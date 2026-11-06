@@ -1100,6 +1100,14 @@ Migration Alembic 0007. Les tables prévues `agents` et `agent_decisions` ne son
 | `agent_runs` | chaque entraînement, figé tel que montré (`content`) : comparaison, régimes, importance, courbes, décisions, sources ; `owner_id` vient de `core`, sans clé étrangère | IA-AGT-01 à 04, UI-09 |
 | `agent_decision_reviews` | l'avis d'un utilisateur sur une décision (`run_id`, `day`), à part du résultat figé | IA-AGT-04 |
 
+### 4.6 Construit en tranche 7f (Données IA, ADR-028 D14) — écarts avec le plan
+
+Migration Alembic 0008. La table prévue `datasets` n'est pas créée : la description d'un jeu vit dans le code (`domain/ai_datasets.py`), et ses chiffres se mesurent à la lecture. Seule la décision de l'administrateur se garde.
+
+| Table | Rôle | Exigences |
+|---|---|---|
+| `dataset_settings` | la décision sur un jeu (`is_used`), sa raison, son auteur et sa date ; sans ligne, le jeu est utilisé ; `updated_by` vient de `core`, sans clé étrangère | ADM-04 |
+
 ---
 
 ## 5. Schéma `risklab` (risk-lab)

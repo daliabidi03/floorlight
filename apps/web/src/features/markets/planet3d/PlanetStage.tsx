@@ -17,7 +17,8 @@ const PlanetBackdrop = lazy(async () => ({
  * La planète : en 3D si le navigateur le permet, en carte 2D sinon (sans WebGL ni carte graphique).
  * Le choix attend le repos de la page, car créer un contexte WebGL pour le tester bloque le fil
  * principal ; sur téléphone, il attend aussi le premier geste ou quelques secondes (`usePlanetTurn`).
- * La place est réservée par le parent : rien ne bouge quand la planète arrive.
+ * Le cadre reste à sa taille dans tous les états (attente, chargement, carte de repli) : rien ne
+ * bouge quand la planète arrive ; sans cadre, la place est réservée par le parent.
  */
 export function PlanetStage({
   className,
@@ -38,18 +39,24 @@ export function PlanetStage({
   const isItsTurn = usePlanetTurn();
   const isReady = isIdle && isItsTurn;
   const isGlobePossible = useMemo(() => isReady && canRenderGlobe(), [isReady]);
-  if (!isReady) {
-    // Le cadre attend déjà, à sa taille : aucun trou dans la carte, rien ne bouge à l'arrivée
-    return frameClassName === undefined ? null : (
+  const waitingFrame =
+    frameClassName === undefined ? null : (
       <div aria-hidden="true" className={frameClassName}>
         <div className="prism-ring" />
         <div className="sphere-core" />
         <div className="sphere-glass" />
       </div>
     );
+  if (!isReady) {
+    return waitingFrame;
   }
   if (!isGlobePossible) {
-    return <Suspense fallback={null}>{fallback ?? <PlanetBackdrop />}</Suspense>;
+    const flatMap = fallback ?? <PlanetBackdrop />;
+    return (
+      <Suspense fallback={waitingFrame}>
+        {frameClassName === undefined ? flatMap : <div className={frameClassName}>{flatMap}</div>}
+      </Suspense>
+    );
   }
   const globe = (
     <PlanetGlobe
@@ -59,7 +66,7 @@ export function PlanetStage({
     />
   );
   return (
-    <Suspense fallback={null}>
+    <Suspense fallback={waitingFrame}>
       {frameClassName === undefined ? (
         globe
       ) : (

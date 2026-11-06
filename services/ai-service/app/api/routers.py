@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends
 
 from app.api import (
     access,
+    ai_datasets,
     asset_analyses,
     asset_scores,
     health,
@@ -41,4 +42,5 @@ protected_router.include_router(sentiment.reading_router)
 protected_router.include_router(sentiment.analysis_router)
 protected_router.include_router(asset_scores.models_router)
 protected_router.include_router(trend_models.router)
+protected_router.include_router(ai_datasets.router)
 protected_router.include_router(jobs.router)
