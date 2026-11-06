@@ -29,7 +29,7 @@ LIBRARY_USERS = {
     "libs/auth": ("libs/audit", *PYTHON_SERVICES),
     "libs/audit": ("services/ai-service",),
     "libs/execution-model": ("services/market-engine", "services/ai-service"),
-    "libs/jobs": ("services/market-engine", "services/ai-service"),
+    "libs/jobs": PYTHON_SERVICES,
     "libs/observability": PYTHON_SERVICES,
     "libs/datasets": (),
 }

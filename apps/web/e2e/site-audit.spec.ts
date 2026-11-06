@@ -98,6 +98,7 @@ const ADMIN_START = [
   "/admin/learning-content",
   "/admin/ai-models",
   "/admin/ai-data",
+  "/stress-testing",
   "/academy/learners",
   "/admin/supervision",
   "/admin/audit-log",

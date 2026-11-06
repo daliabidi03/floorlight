@@ -1,0 +1,92 @@
+import { formatNumber, formatRate } from "@/shared/i18n/format";
+import type {
+  BankResultResponse,
+  IndicatorPathResponse,
+} from "@/shared/lib/api/generated/risk-lab";
+import { Card } from "@/shared/ui/Card";
+import { DataBadge } from "@/shared/ui/DataBadge";
+import { DataTable } from "@/shared/ui/DataTable";
+import { TakeawayLine } from "@/shared/ui/TakeawayLine";
+
+import { millionsOfDinars, originKind } from "../utils/bank-format";
+import { bankTakeaway } from "../utils/stress-text";
+import { ZoneMark } from "./ZoneMark";
+
+const RATE_DIGITS = 1;
+
+function Fact({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="flex flex-col gap-0.5">
+      <dt className="text-sm text-text-muted">{label}</dt>
+      <dd className="font-numeric text-text">{value}</dd>
+    </div>
+  );
+}
+
+/** Une banque sous un scénario : avant, après, pertes, zones (ST-RES-04, ST-MDL-03 à 05). */
+export function BankStressCard({ bank, horizon }: { bank: BankResultResponse; horizon: number }) {
+  const years = Array.from({ length: horizon }, (_, index) => index);
+  return (
+    <Card
+      title={bank.bankName}
+      actions={
+        <span className="flex items-center gap-3">
+          <DataBadge kind={originKind(bank.origin)} />
+          <ZoneMark zone={bank.worstZone} />
+        </span>
+      }
+    >
+      <div className="flex flex-col gap-4">
+        <TakeawayLine>{bankTakeaway(bank)}</TakeawayLine>
+        <dl className="grid grid-cols-2 gap-x-6 gap-y-3 md:grid-cols-3 xl:grid-cols-6">
+          <Fact
+            label="Score de résilience"
+            value={`${formatNumber(bank.resilienceScore, 0)} / 100`}
+          />
+          <Fact label="Pertes de crédit" value={millionsOfDinars(bank.creditLosses)} />
+          <Fact label="Pertes de marché" value={millionsOfDinars(bank.marketLosses)} />
+          <Fact label="Baisse de revenus" value={millionsOfDinars(bank.revenueLosses)} />
+          <Fact label="Impact sur les fonds propres" value={millionsOfDinars(bank.equityImpact)} />
+          <Fact label="Besoin en capital" value={millionsOfDinars(bank.capitalNeed)} />
+        </dl>
+        {bank.absorbedByDepositors > 0 && (
+          <p className="text-sm text-text-muted">
+            Les titulaires de dépôts participatifs absorbent{" "}
+            {millionsOfDinars(bank.absorbedByDepositors)} de pertes.
+          </p>
+        )}
+        <DataTable<IndicatorPathResponse>
+          caption={`Avant et après le scénario : ${bank.bankName}`}
+          rows={bank.indicators}
+          getRowId={(line) => line.code}
+          emptyState={null}
+          hasCardsOnPhone
+          columns={[
+            { key: "label", header: "Indicateur", render: (line) => line.label },
+            {
+              key: "start",
+              header: "2024",
+              isNumeric: true,
+              render: (line) => formatRate(line.start, RATE_DIGITS),
+            },
+            ...years.map((year) => ({
+              key: `year-${String(year)}`,
+              header: `Année ${String(year + 1)}`,
+              isNumeric: true,
+              render: (line: IndicatorPathResponse) =>
+                formatRate(line.values[year] ?? 0, RATE_DIGITS),
+            })),
+            {
+              key: "zone",
+              header: "Zone finale",
+              render: (line) => {
+                const last = line.zones.at(-1);
+                return last === undefined ? "" : <ZoneMark zone={last} />;
+              },
+            },
+          ]}
+        />
+      </div>
+    </Card>
+  );
+}

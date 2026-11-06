@@ -1,0 +1,113 @@
+"""Un stress test de bout en bout : le job, le résultat figé, les refus (ST-00)."""
+
+from collections.abc import Callable
+from typing import Any, cast
+from uuid import uuid4
+
+from fastapi.testclient import TestClient
+from sqlalchemy import Engine
+
+from app.services.stress_test_repository import StressTestRepository
+from app.services.stress_test_service import STRESS_TEST_KIND, StressTestService
+from floorlight_jobs import Job, JobRepository, JobStatus, JobWorker
+from tests.integration.conftest import FIXED_NOW
+
+Authorization = Callable[..., dict[str, str]]
+
+ROUTE = "/api/v1/risk-lab/stress-tests"
+REQUEST = {"bankCodes": ["CONVENTIONAL-SECTOR", "ISLAMIC-SECTOR"], "scenarioCode": "RECESSION"}
+
+
+class RecordedEvents:
+    def publish(self, job: Job) -> None:
+        """Rien à publier dans un test."""
+
+
+def run_job(engine: Engine) -> None:
+    jobs = JobRepository(engine)
+    service = StressTestService(jobs, StressTestRepository(engine), lambda: FIXED_NOW)
+    worker = JobWorker(jobs, RecordedEvents(), {STRESS_TEST_KIND: service.run}, lambda: FIXED_NOW)
+    finished = worker.run_once()
+    assert finished is not None
+    assert finished.status is JobStatus.SUCCEEDED
+
+
+def stress_test(
+    api: TestClient, authorization: Authorization, engine: Engine, subject: str
+) -> dict[str, Any]:
+    headers = authorization(subject=subject)
+    assert api.post(ROUTE, json=REQUEST, headers=headers).status_code == 202
+    run_job(engine)
+    listed = api.get(ROUTE, headers=headers).json()
+    return cast(dict[str, Any], api.get(f"{ROUTE}/{listed[0]['id']}", headers=headers).json())
+
+
+def test_a_stress_test_gives_each_bank_its_trajectory_and_its_losses(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    run = stress_test(api, authorization, database_engine, str(uuid4()))
+
+    assert run["scenarioName"] == "Récession"
+    assert run["horizon"] == 3
+    conventional, islamic = run["banks"]
+    assert conventional["bankType"] == "CONVENTIONAL"
+    solvency = next(item for item in islamic["indicators"] if item["code"] == "SOLVENCY_RATIO")
+    assert len(solvency["values"]) == 3
+    assert solvency["values"][0] < solvency["start"]
+    assert islamic["absorbedByDepositors"] > 0
+    assert conventional["absorbedByDepositors"] == 0
+    assert 0 <= islamic["resilienceScore"] <= 100
+    assert run["unemploymentSensitivity"] > 0
+
+
+def test_the_islamic_bank_keeps_its_own_words(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    run = stress_test(api, authorization, database_engine, str(uuid4()))
+
+    labels = {item["code"]: item["label"] for item in run["banks"][1]["indicators"]}
+    assert labels["NPL_RATIO"] == "Financements non performants"
+
+
+def test_a_stress_test_is_read_only_by_its_owner(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    run = stress_test(api, authorization, database_engine, str(uuid4()))
+
+    stranger = authorization(subject=str(uuid4()))
+    assert api.get(f"{ROUTE}/{run['id']}", headers=stranger).status_code == 404
+
+
+def test_an_unknown_bank_or_scenario_is_refused(
+    api: TestClient, authorization: Authorization
+) -> None:
+    bank = api.post(
+        ROUTE,
+        json={"bankCodes": ["INCONNUE"], "scenarioCode": "RECESSION"},
+        headers=authorization(),
+    )
+    scenario = api.post(
+        ROUTE,
+        json={"bankCodes": ["ISLAMIC-A"], "scenarioCode": "INCONNU"},
+        headers=authorization(),
+    )
+    empty = api.post(
+        ROUTE, json={"bankCodes": [], "scenarioCode": "RECESSION"}, headers=authorization()
+    )
+
+    assert (bank.status_code, bank.json()["code"]) == (404, "BANK_NOT_FOUND")
+    assert (scenario.status_code, scenario.json()["code"]) == (404, "SCENARIO_NOT_FOUND")
+    assert empty.status_code == 400
+
+
+def test_the_eight_scenarios_are_listed(api: TestClient, authorization: Authorization) -> None:
+    scenarios = api.get("/api/v1/risk-lab/scenarios", headers=authorization()).json()
+
+    assert len(scenarios) == 8
+    assert scenarios[0]["shocks"][0]["label"] == "Taux d'intérêt"
+
+
+def test_the_service_checks_the_permission(api: TestClient, authorization: Authorization) -> None:
+    refused = api.post(ROUTE, json=REQUEST, headers=authorization("market:read"))
+
+    assert refused.status_code == 403

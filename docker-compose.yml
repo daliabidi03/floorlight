@@ -358,6 +358,33 @@ services:
       retries: 30
       start_period: 15s
 
+  risk-jobs:
+    <<: *python-service
+    build:
+      context: .
+      dockerfile: services/python-service.Dockerfile
+      args: { SERVICE: risk-lab }
+    # Worker des calculs longs de risk-lab : stress tests (Phase 8, ADR-037)
+    command: ["python", "-m", "app.workers.job_worker"]
+    depends_on:
+      risk-lab:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql+psycopg://risklab_app:${RISKLAB_DB_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD}
+      HEARTBEAT_FILE: /tmp/risk-jobs.heartbeat
+    healthcheck:
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp/risk-jobs.heartbeat -newermt '-60 seconds' 2>/dev/null)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+
   # --- Points d'entrée ----------------------------------------------------------------
   gateway:
     build: services/gateway

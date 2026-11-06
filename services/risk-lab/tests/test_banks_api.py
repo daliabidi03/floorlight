@@ -1,0 +1,75 @@
+"""Le panel de banques à travers l'API : lecture, sources, droits."""
+
+from fastapi.testclient import TestClient
+
+from app.core.config import API_PREFIX
+from floorlight_auth.testing import TokenFactory
+
+ROUTE = f"{API_PREFIX}/banks"
+PERMISSION = "stress_test:run"
+
+
+def bearer(factory: TokenFactory, *permissions: str) -> dict[str, str]:
+    token = factory.issue(roles=["ANALYST"], permissions=list(permissions), accountType="CLIENT")
+    return {"Authorization": f"Bearer {token}"}
+
+
+def test_the_panel_has_two_real_profiles_and_six_synthetic_banks(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    banks = client.get(ROUTE, headers=bearer(token_factory, PERMISSION)).json()
+
+    origins = [bank["origin"] for bank in banks]
+    assert origins.count("REPORTED") == 1
+    assert origins.count("COMPUTED") == 1
+    assert origins.count("SYNTHETIC") == 6
+    assert len(banks[0]["indicators"]) == 7
+
+
+def test_a_word_changes_with_the_type_of_bank(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    headers = bearer(token_factory, PERMISSION)
+    islamic = client.get(f"{ROUTE}/ISLAMIC-SECTOR", headers=headers).json()
+    conventional = client.get(f"{ROUTE}/CONVENTIONAL-SECTOR", headers=headers).json()
+
+    label = {item["code"]: item["label"] for item in islamic["indicators"]}
+    other = {item["code"]: item["label"] for item in conventional["indicators"]}
+    assert label["NPL_RATIO"] == "Financements non performants"
+    assert other["NPL_RATIO"] == "Créances classées"
+    assert label["NET_MARGIN"] == "Marge nette de financement"
+
+
+def test_a_real_profile_cites_its_table_and_its_page(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    detail = client.get(f"{ROUTE}/ISLAMIC-SECTOR", headers=bearer(token_factory, PERMISSION)).json()
+
+    solvency = next(
+        item
+        for item in detail["reported"]
+        if item["label"] == "Ratio de solvabilité" and item["year"] == 2024
+    )
+    assert (solvency["value"], solvency["table"], solvency["page"]) == (13.4, "Tableau 39", 59)
+    assert detail["source"]["url"].endswith("sup_bc_fr_2024.pdf")
+    assert any("Actifs liquides" in item for item in detail["assumptions"])
+
+
+def test_a_synthetic_bank_says_it_is_fictional(
+    client: TestClient, token_factory: TokenFactory
+) -> None:
+    detail = client.get(f"{ROUTE}/ISLAMIC-A", headers=bearer(token_factory, PERMISSION)).json()
+
+    assert detail["origin"] == "SYNTHETIC"
+    assert detail["reported"] == []
+    assert "fictive" in detail["assumptions"][0]
+
+
+def test_an_unknown_bank_is_refused(client: TestClient, token_factory: TokenFactory) -> None:
+    response = client.get(f"{ROUTE}/INCONNUE", headers=bearer(token_factory, PERMISSION))
+
+    assert (response.status_code, response.json()["code"]) == (404, "BANK_NOT_FOUND")
+
+
+def test_the_service_checks_the_permission(client: TestClient, token_factory: TokenFactory) -> None:
+    assert client.get(ROUTE, headers=bearer(token_factory, "market:read")).status_code == 403

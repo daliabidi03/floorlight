@@ -1,0 +1,146 @@
+"""Les scénarios de stress (ST-SCN-03 à 10, ADR-037 D3).
+
+Un scénario dit, année par année, de combien chaque variable s'écarte de sa trajectoire de base.
+Sans écart, la banque reste exactement à son point de départ : c'est la référence de tout résultat.
+"""
+
+from dataclasses import dataclass
+from enum import StrEnum
+
+MAX_HORIZON_YEARS = 3
+
+
+class ShockVariable(StrEnum):
+    """Unité entre parenthèses ; un écart en points se lit par rapport à la situation de base."""
+
+    GDP_GROWTH = "GDP_GROWTH"  # points de croissance, dans l'année
+    UNEMPLOYMENT = "UNEMPLOYMENT"  # points de chômage, en niveau
+    POLICY_RATE = "POLICY_RATE"  # points de taux, en niveau
+    EQUITY_MARKET = "EQUITY_MARKET"  # % de baisse des marchés, en niveau
+    DEFAULT_RATE = "DEFAULT_RATE"  # points de créances classées ajoutés dans l'année
+    COLLATERAL_VALUE = "COLLATERAL_VALUE"  # % de baisse des garanties, en niveau
+    REVENUE = "REVENUE"  # % de baisse des commissions et autres revenus
+
+
+SHOCK_LABELS = {
+    ShockVariable.GDP_GROWTH: "Croissance du PIB",
+    ShockVariable.UNEMPLOYMENT: "Chômage",
+    ShockVariable.POLICY_RATE: "Taux d'intérêt",
+    ShockVariable.EQUITY_MARKET: "Marchés financiers",
+    ShockVariable.DEFAULT_RATE: "Défaut des emprunteurs",
+    ShockVariable.COLLATERAL_VALUE: "Valeur des garanties",
+    ShockVariable.REVENUE: "Revenus",
+}
+
+
+@dataclass(frozen=True)
+class Scenario:
+    code: str
+    name: str
+    description: str
+    # Une valeur par année ; une variable absente reste sur sa trajectoire de base
+    shocks: dict[ShockVariable, tuple[float, ...]]
+    horizon: int = MAX_HORIZON_YEARS
+
+    def value(self, variable: ShockVariable, year: int) -> float:
+        """L'écart d'une variable une année donnée (0 pour la première), ou zéro."""
+        path = self.shocks.get(variable, ())
+        return path[year] if year < len(path) else 0.0
+
+    def scaled(self, factor: float) -> Scenario:
+        return Scenario(
+            code=self.code,
+            name=self.name,
+            description=self.description,
+            shocks={
+                variable: tuple(value * factor for value in path)
+                for variable, path in self.shocks.items()
+            },
+            horizon=self.horizon,
+        )
+
+
+NO_SHOCK = Scenario("NO_SHOCK", "Sans choc", "La trajectoire de base.", {})
+
+
+def combine(scenarios: list[Scenario], code: str, name: str) -> Scenario:
+    """Plusieurs chocs à la fois (ST-SCN-10) : leurs écarts s'additionnent année par année."""
+    horizon = max(scenario.horizon for scenario in scenarios)
+    shocks = {
+        variable: tuple(
+            sum(scenario.value(variable, year) for scenario in scenarios) for year in range(horizon)
+        )
+        for variable in ShockVariable
+        if any(variable in scenario.shocks for scenario in scenarios)
+    }
+    description = " ; ".join(scenario.name for scenario in scenarios)
+    return Scenario(code, name, description, shocks, horizon)
+
+
+RATE_SHOCK = Scenario(
+    "RATE_SHOCK",
+    "Hausse des taux",
+    "Les taux montent de 3 points et y restent deux ans.",
+    {ShockVariable.POLICY_RATE: (3.0, 3.0, 2.0)},
+)
+MARKET_CRASH = Scenario(
+    "MARKET_CRASH",
+    "Chute des marchés",
+    "Les marchés perdent 30 % la première année et ne remontent que lentement.",
+    {ShockVariable.EQUITY_MARKET: (-30.0, -25.0, -15.0)},
+)
+UNEMPLOYMENT_RISE = Scenario(
+    "UNEMPLOYMENT_RISE",
+    "Hausse du chômage",
+    "Le chômage monte de 4 points en deux ans.",
+    {ShockVariable.UNEMPLOYMENT: (2.0, 4.0, 3.0)},
+)
+RECESSION = Scenario(
+    "RECESSION",
+    "Récession",
+    "La croissance perd 4 points, puis 2 ; le chômage suit.",
+    {
+        ShockVariable.GDP_GROWTH: (-4.0, -2.0, 0.0),
+        ShockVariable.UNEMPLOYMENT: (1.5, 3.0, 2.5),
+        ShockVariable.REVENUE: (-5.0, -5.0, 0.0),
+    },
+)
+DEFAULT_WAVE = Scenario(
+    "DEFAULT_WAVE",
+    "Vague de défauts",
+    "Les créances classées gagnent 3 points, puis 2, puis 1.",
+    {ShockVariable.DEFAULT_RATE: (3.0, 2.0, 1.0)},
+)
+ASSET_QUALITY = Scenario(
+    "ASSET_QUALITY",
+    "Dégradation des actifs",
+    "Les garanties perdent 20 % de leur valeur : chaque impayé coûte plus cher.",
+    {
+        ShockVariable.COLLATERAL_VALUE: (-10.0, -20.0, -20.0),
+        ShockVariable.DEFAULT_RATE: (1.0, 1.0, 0.0),
+    },
+)
+REVENUE_DROP = Scenario(
+    "REVENUE_DROP",
+    "Chute des revenus",
+    "Les commissions et les autres revenus baissent de 20 %.",
+    {ShockVariable.REVENUE: (-20.0, -20.0, -10.0)},
+)
+SIMULTANEOUS_SHOCKS = combine(
+    [RECESSION, RATE_SHOCK, MARKET_CRASH], "SIMULTANEOUS", "Chocs simultanés"
+)
+
+PREDEFINED_SCENARIOS = (
+    RATE_SHOCK,
+    MARKET_CRASH,
+    UNEMPLOYMENT_RISE,
+    RECESSION,
+    DEFAULT_WAVE,
+    ASSET_QUALITY,
+    REVENUE_DROP,
+    SIMULTANEOUS_SHOCKS,
+)
+
+
+def predefined(code: str) -> Scenario | None:
+    return next((item for item in PREDEFINED_SCENARIOS if item.code == code), None)

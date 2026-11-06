@@ -5,6 +5,39 @@
 
 ---
 
+## 06/11/2026 — Tranches 8a et 8b : banques et chaîne de calcul du stress test
+
+### Fait
+
+- **Panel réel (ST-BNK-01, ADR-037 D1) :** 148 chiffres relevés dans le rapport de la BCT, chacun avec son tableau et sa page. Deux profils réels, les banques islamiques et les banques conventionnelles, et six banques fictives étiquetées.
+- **Sensibilités estimées, pas inventées (D2) :** 400 banques américaines, 24 ans de données : +7,5 % de créances classées par point de chômage, -0,9 % par point de croissance. Le taux sort avec le mauvais signe (il baisse pendant les crises) : il est contraint à zéro, et c'est dit.
+- **Chaîne de calcul (D4) :** huit scénarios, crédit, marché, marge, partage des pertes, liquidité, fonds propres, zones, besoin en capital, score de résilience.
+- **Deux modèles bancaires (ST-BNK-03) :** gap de taux d'un côté ; risque commercial déplacé et pertes partagées avec les titulaires de l'autre. M4 et M6 sont écartés, avec leur raison.
+- **Propriétés testées :** sans choc, chaque indicateur garde sa valeur de 2024 pour les 8 banques ; sur 60 cas tirés au hasard, un choc plus fort n'améliore jamais la solvabilité.
+- **Worker :** `risk-jobs`, sur le modèle d'`ai-jobs`.
+- **Vérifié en lançant :** parcours réel de bout en bout. Sous chocs simultanés, les banques conventionnelles passent de 14,5 % à 6,1 % de solvabilité, les islamiques de 13,4 % à 8,6 %.
+
+### Prochaine étape
+
+Tranche 8c : scénarios modifiables, génération et classement.
+
+### Problèmes ouverts
+
+- Hypothèses de modélisation à confronter à un encadrant : duration, gap, alpha, retraits (ADR-037 D4).
+
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `fea7830` | vert : 1 130 web, 22 + 43 + 18 + 33 + 16 + 3 bibliothèques Python, 1 182 market-engine, 232 ai-service, 94 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 162 réussis, 133 réservés à l'interface seule, **aucun échec, aucun rattrapage** ; 25 min, charge 2 à 20 |
+
+**Après ce commit :** seul ce journal change.
+
+**Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4) :** cette PR s'ajoute à la liste.
+
+---
+
 ## 06/11/2026 — Tranche 7g : une explication pour chaque modèle, et rituel de fin de Phase 7
 
 ### Fait

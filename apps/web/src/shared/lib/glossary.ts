@@ -236,6 +236,13 @@ export const GLOSSARY_CODES = [
   "reinforcement-learning",
   "agent-confidence",
   "data-fingerprint",
+  "solvency-ratio",
+  "npl-ratio",
+  "cost-of-risk",
+  "net-margin",
+  "participatory-deposits",
+  "murabaha",
+  "ijara",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

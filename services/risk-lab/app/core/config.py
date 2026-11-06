@@ -1,6 +1,7 @@
 """Configuration du service, lue dans les variables d'environnement (aucun secret dans le code)."""
 
 from functools import lru_cache
+from pathlib import Path
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -29,6 +30,11 @@ class Settings(BaseSettings):
     core_api_jwks_url: str = Field(default=DEFAULT_JWKS_URL, alias="CORE_API_JWKS_URL")
     jwt_issuer: str = Field(default=DEFAULT_ISSUER, alias="JWT_ISSUER")
     jwt_audience: str = Field(default=DEFAULT_AUDIENCE, alias="JWT_AUDIENCE")
+    # Progression des calculs longs (ADR-002 D8)
+    redis_host: str = Field(default="localhost", alias="REDIS_HOST")
+    redis_port: int = Field(default=6379, alias="REDIS_PORT")
+    redis_password: str | None = Field(default=None, alias="REDIS_PASSWORD")
+    heartbeat_file: Path | None = Field(default=None, alias="HEARTBEAT_FILE")
 
 
 @lru_cache

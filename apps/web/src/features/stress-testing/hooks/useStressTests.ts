@@ -1,0 +1,71 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { useCallback, useState } from "react";
+
+import {
+  getListStressTestsQueryKey,
+  useGetStressTest,
+  useListStressScenarios,
+  useListStressTests,
+  useStartStressTest,
+} from "@/shared/lib/api/generated/risk-lab";
+import { toProblem } from "@/shared/lib/api/problem";
+
+/** Les scénarios prédéfinis (ST-SCN-03 à 10). */
+export function useStressScenarios() {
+  const query = useListStressScenarios();
+  return {
+    scenarios: query.data?.status === 200 ? query.data.data : null,
+    problem: query.error === null ? null : toProblem(query.error),
+    retry: () => void query.refetch(),
+  };
+}
+
+/** Mes stress tests, du plus récent au plus ancien. */
+export function useStressRuns(isEnabled = true) {
+  const query = useListStressTests({ query: { enabled: isEnabled } });
+  return {
+    runs: query.data?.status === 200 ? query.data.data : null,
+    isLoading: isEnabled && query.isPending,
+    problem: query.error === null ? null : toProblem(query.error),
+    retry: () => void query.refetch(),
+  };
+}
+
+/** Un stress test, tel qu'il a été calculé. */
+export function useStressRun(runId: string | null) {
+  const query = useGetStressTest(runId ?? "", { query: { enabled: runId !== null } });
+  return {
+    run: query.data?.status === 200 ? query.data.data : null,
+    isLoading: runId !== null && query.isPending,
+    problem: query.error === null ? null : toProblem(query.error),
+    retry: () => void query.refetch(),
+  };
+}
+
+/** Lancer un stress test : un calcul long, suivi par son job. */
+export function useStartStress() {
+  const queryClient = useQueryClient();
+  const [jobId, setJobId] = useState<string | null>(null);
+  const mutation = useStartStressTest({
+    mutation: {
+      onSuccess: (response) => {
+        if (response.status === 202) {
+          setJobId(response.data.jobId);
+        }
+      },
+    },
+  });
+  const refresh = useCallback(
+    () => void queryClient.invalidateQueries({ queryKey: getListStressTestsQueryKey() }),
+    [queryClient],
+  );
+  return {
+    start: (bankCodes: string[], scenarioCode: string) => {
+      mutation.mutate({ data: { bankCodes, scenarioCode } });
+    },
+    isStarting: mutation.isPending,
+    problem: mutation.error === null ? null : toProblem(mutation.error),
+    jobId,
+    refresh,
+  };
+}

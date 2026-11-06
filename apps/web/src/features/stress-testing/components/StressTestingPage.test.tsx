@@ -1,0 +1,215 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+
+import type {
+  BankDetailResponse,
+  BankSummaryResponse,
+  ScenarioResponse,
+  StressRunResponse,
+} from "@/shared/lib/api/generated/risk-lab";
+import {
+  fakeAccount,
+  type FakeHandler,
+  sentJson,
+  sessionHandlers,
+  stubPlatform,
+} from "@/test/fake-api";
+import { jsonResponse, renderAppAt } from "@/test/render";
+
+const ANALYST = fakeAccount({ roles: ["ANALYST"], permissions: ["stress_test:run"] });
+const INDICATORS: BankSummaryResponse["indicators"] = [
+  { code: "SOLVENCY_RATIO", label: "Ratio de solvabilité", value: 0.134 },
+  { code: "NPL_RATIO", label: "Financements non performants", value: 0.067 },
+  { code: "COST_OF_RISK", label: "Coût du risque", value: 0.0104 },
+  { code: "ROA", label: "ROA", value: 0.0101 },
+  { code: "ROE", label: "ROE", value: 0.112 },
+  { code: "NET_MARGIN", label: "Marge nette de financement", value: 0.0368 },
+  { code: "LIQUIDITY_RATIO", label: "Actifs liquides sur dépôts", value: 0.126 },
+];
+const ISLAMIC: BankSummaryResponse = {
+  code: "ISLAMIC-SECTOR",
+  name: "Banques islamiques tunisiennes (3)",
+  bankType: "ISLAMIC",
+  origin: "REPORTED",
+  totalAssets: 12378.07,
+  indicators: INDICATORS,
+};
+const FICTIONAL: BankSummaryResponse = {
+  ...ISLAMIC,
+  code: "ISLAMIC-A",
+  name: "Banque islamique A",
+  origin: "SYNTHETIC",
+};
+const CONVENTIONAL: BankSummaryResponse = {
+  ...ISLAMIC,
+  code: "CONVENTIONAL-SECTOR",
+  name: "Banques conventionnelles tunisiennes (19)",
+  bankType: "CONVENTIONAL",
+  origin: "COMPUTED",
+};
+const DETAIL: BankDetailResponse = {
+  ...ISLAMIC,
+  balance: [{ label: "Financements", amount: 9068 }],
+  assumptions: ["Fonds propres déduits du résultat net et du ROE publiés."],
+  reported: [
+    {
+      year: 2024,
+      label: "Ratio de solvabilité",
+      value: 13.4,
+      unit: "%",
+      table: "Tableau 39",
+      page: 59,
+    },
+  ],
+  source: {
+    name: "Banque centrale de Tunisie",
+    url: "https://www.bct.gov.tn/rapport.pdf",
+    licence: "Usage personnel, source citée",
+  },
+};
+
+const SCENARIO: ScenarioResponse = {
+  code: "RECESSION",
+  name: "Récession",
+  description: "La croissance perd 4 points, puis 2.",
+  horizon: 3,
+  shocks: [{ variable: "GDP_GROWTH", label: "Croissance du PIB", values: [-4, -2, 0] }],
+};
+const RUN: StressRunResponse = {
+  id: "run-1",
+  scenarioCode: "RECESSION",
+  scenarioName: "Récession",
+  computedAt: "2026-11-06T09:00:00Z",
+  horizon: 3,
+  scenarioDescription: "La croissance perd 4 points, puis 2.",
+  shocks: SCENARIO.shocks,
+  gdpSensitivity: -0.009,
+  unemploymentSensitivity: 0.075,
+  rateSensitivity: 0,
+  method: "Bilan statique.",
+  banks: [
+    {
+      bankCode: "ISLAMIC-SECTOR",
+      bankName: "Banques islamiques tunisiennes (3)",
+      bankType: "ISLAMIC",
+      origin: "REPORTED",
+      indicators: [
+        {
+          code: "SOLVENCY_RATIO",
+          label: "Ratio de solvabilité",
+          start: 0.134,
+          values: [0.126, 0.118, 0.095],
+          zones: ["GREEN", "ORANGE", "RED"],
+        },
+      ],
+      creditLosses: 120,
+      marketLosses: 30,
+      revenueLosses: 10,
+      absorbedByDepositors: 18,
+      equityImpact: -160,
+      capitalNeed: 42,
+      resilienceScore: 0,
+      yearsBeforeBreach: 3,
+      worstZone: "RED",
+    },
+  ],
+};
+
+function stubBanks(handlers: Record<string, FakeHandler> = {}) {
+  return stubPlatform({
+    ...sessionHandlers(ANALYST),
+    "GET /api/v1/risk-lab/banks": () => jsonResponse(200, [CONVENTIONAL, ISLAMIC, FICTIONAL]),
+    "GET /api/v1/risk-lab/banks/ISLAMIC-SECTOR": () => jsonResponse(200, DETAIL),
+    "GET /api/v1/risk-lab/scenarios": () => jsonResponse(200, [SCENARIO]),
+    "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, []),
+    ...handlers,
+  });
+}
+
+describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
+  it("sépare les deux types de banques, et dit d'où viennent les chiffres", async () => {
+    stubBanks();
+    await renderAppAt("/stress-testing");
+
+    const islamic = await screen.findByRole("table", { name: "Banques islamiques du panel" });
+    expect(within(islamic).getByRole("row", { name: /islamique A/ })).toHaveTextContent("Synth");
+    expect(islamic).toHaveTextContent(/13,4\s%/);
+    expect(islamic).toHaveTextContent("Non performants");
+    expect(
+      screen.getByRole("table", { name: "Banques conventionnelles du panel" }),
+    ).toHaveTextContent("Créances classées");
+  });
+
+  it("ouvre une banque : bilan, hypothèses, tableau et page du rapport", async () => {
+    const user = userEvent.setup();
+    stubBanks();
+    await renderAppAt("/stress-testing");
+
+    const panel = await screen.findByRole("table", { name: "Banques islamiques du panel" });
+    await user.click(
+      within(panel).getByRole("button", { name: "Banques islamiques tunisiennes (3)" }),
+    );
+
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByText(/9\s068 MDT/)).toBeInTheDocument();
+    expect(dialog).toHaveTextContent("Fonds propres déduits");
+    await user.click(within(dialog).getByRole("button", { name: "Ce que publie la BCT" }));
+    expect(await within(dialog).findByText("Tableau 39, page 59")).toBeInTheDocument();
+    expect(within(dialog).getByRole("link")).toHaveAttribute(
+      "href",
+      "https://www.bct.gov.tn/rapport.pdf",
+    );
+  });
+
+  it("lance un stress test sur les deux profils réels, par défaut", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = stubBanks({
+      "POST /api/v1/risk-lab/stress-tests": () =>
+        jsonResponse(202, { jobId: "job-1", status: "QUEUED", progress: 0 }),
+      "GET /api/v1/risk-lab/jobs/job-1": () =>
+        jsonResponse(200, { jobId: "job-1", status: "RUNNING", progress: 30, message: "Calcul" }),
+    });
+    await renderAppAt("/stress-testing");
+
+    await user.click(await screen.findByRole("button", { name: "Lancer le stress test" }));
+
+    await waitFor(() => {
+      const call = fetchSpy.mock.calls.find(
+        ([url, init]) => url.endsWith("/stress-tests") && init?.method === "POST",
+      );
+      expect(sentJson(call?.[1])).toEqual({
+        bankCodes: ["CONVENTIONAL-SECTOR", "ISLAMIC-SECTOR"],
+        scenarioCode: "RECESSION",
+      });
+    });
+  });
+
+  it("montre le dernier stress test : avant, après, pertes et zones", async () => {
+    stubBanks({
+      "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, [RUN]),
+      "GET /api/v1/risk-lab/stress-tests/run-1": () => jsonResponse(200, RUN),
+    });
+    await renderAppAt("/stress-testing");
+
+    const table = await screen.findByRole("table", {
+      name: "Avant et après le scénario : Banques islamiques tunisiennes (3)",
+    });
+    expect(table).toHaveTextContent(/13,4\s%/);
+    expect(table).toHaveTextContent(/9,5\s%/);
+    expect(table).toHaveTextContent("Rouge");
+    expect(screen.getByText(/passe sous le minimum en année 3/)).toBeInTheDocument();
+    expect(screen.getByText(/absorbent/)).toHaveTextContent(/18 MDT/);
+  });
+
+  it("propose de réessayer quand le service ne répond pas", async () => {
+    stubBanks({
+      "GET /api/v1/risk-lab/banks": () =>
+        jsonResponse(503, { title: "Indisponible", detail: "risk-lab ne répond pas." }),
+    });
+    await renderAppAt("/stress-testing");
+
+    expect(await screen.findByText("risk-lab ne répond pas.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Réessayer/ })).toBeInTheDocument();
+  });
+});

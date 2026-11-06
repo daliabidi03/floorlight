@@ -1,0 +1,24 @@
+import { formatNumber, formatRate } from "@/shared/i18n/format";
+import type { IndicatorCode, IndicatorResponse } from "@/shared/lib/api/generated/risk-lab";
+import type { DataKind } from "@/shared/ui/DataBadge";
+
+const RATE_DIGITS = 1;
+
+/** Le ratio d'un indicateur, écrit à la française ; rien s'il manque. */
+export function indicatorText(indicators: IndicatorResponse[], code: IndicatorCode): string {
+  const indicator = indicators.find((item) => item.code === code);
+  return indicator === undefined ? "" : formatRate(indicator.value, RATE_DIGITS);
+}
+
+/** « 12 378 MDT ». */
+export function millionsOfDinars(amount: number): string {
+  return `${formatNumber(amount, 0)} MDT`;
+}
+
+/** Le badge d'une banque : publié, calculé d'après ce qui est publié, ou fictif (règle d'or 6). */
+export function originKind(origin: string): DataKind {
+  if (origin === "REPORTED") {
+    return "reported";
+  }
+  return origin === "COMPUTED" ? "computed" : "synthetic";
+}

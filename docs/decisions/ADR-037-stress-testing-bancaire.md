@@ -1,0 +1,63 @@
+# ADR-037 — Stress testing bancaire
+
+- **Statut :** accepté le 06/11/2026, décisions d'application en autonomie.
+- **Exigences concernées :** OBJ-08, OBJ-09, ST-00, ST-BNK-01 à 03, ST-MDL-01 à 07, ST-SCN-01 à 11, ST-RES-01 à 07, XAI-ST-01 à 06, ADM-05.
+- **Liens :** ADR-003 (banques islamiques), ADR-020 (jeux de données), `docs/formules.md` (F-ST).
+
+## D1 — Le panel vient de ce que la BCT publie
+
+Le rapport de supervision 2024 donne, tableau par tableau, le bilan et les ratios des 22 banques résidentes, et un chapitre entier sur les 3 banques islamiques. `services/risk-lab/app/data/bct-secteur.csv` garde ces chiffres, chacun avec son tableau et sa page.
+
+| Banque du panel | Origine | Badge |
+|---|---|---|
+| Banques islamiques tunisiennes (3) | publiée, quelques postes déduits | Comptes publiés |
+| Banques conventionnelles tunisiennes (19) | calculée : le secteur moins les islamiques | Calculé |
+| 3 banques conventionnelles, 3 islamiques (A, B, C) | fictives, calibrées sur leur type | Synthétique |
+
+- **Pas de table `banks`.** La description vit dans le code et le fichier source, comme les jeux de « Données IA » (ADR-028 D14). Aucun utilisateur n'édite une banque, et un chiffre publié ne se corrige pas à l'écran.
+- **Ce qui n'est pas publié est dit :** fonds propres déduits du résultat et du ROE, actifs pondérés déduits du ratio de solvabilité, actifs liquides des banques islamiques pris à la part du secteur. Chaque banque porte ces hypothèses, affichées.
+- **Aucune banque réelle n'est nommée** : les profils réels sont des agrégats (ADR-003 §5).
+- **Montants en `float` :** une projection n'est jamais comptabilisée (CLAUDE.md §9).
+
+## D2 — Les sensibilités de crédit viennent de vraies données américaines
+
+Les banques tunisiennes n'ont pas d'historique assez long : 3 banques islamiques sur une dizaine d'années, sans crise comparable. Les sensibilités viennent donc de la FDIC : 400 banques tirées par taille, 2001 à 2025, avec les banques disparues pendant la crise.
+
+| Option | Pour | Contre |
+|---|---|---|
+| **Variation relative, par année, sur le ratio moyen (retenue)** | se transpose d'un système à l'autre : une banque à 15 % de créances ne bouge pas comme une banque à 1 % ; R² de 0,36 | 24 points |
+| Variation en points, banque par banque | 6 805 lignes | R² de 0,02 ; ramène 2 points américains à un système dix fois plus chargé |
+
+**Résultat du 06/11/2026 :** +7,5 % de créances classées par point de chômage, -0,9 % par point de croissance.
+
+**Le taux est contraint à zéro.** Sur ces données, il sort avec le mauvais signe : les taux baissent pendant les crises. Sans contrainte, une hausse de taux réduirait les impayés, et un choc plus fort améliorerait la banque. L'effet du taux passe par la marge et les titres.
+
+Le panel et les séries macro sont versionnés (86 Ko, données publiques) : les modèles tournent sans `data/`, en conteneur comme en CI.
+
+## D3 — Un scénario est un écart à la trajectoire de base
+
+Chaque variable donne son écart, année par année. Les huit scénarios de ST-SCN-03 à 10 sont choisis par l'équipe, pas calibrés sur une crise : leurs ordres de grandeur sont dits à l'écran, et l'analyste pourra les modifier (tranche 8c).
+
+## D4 — Une chaîne pure, à bilan statique
+
+Tout le calcul tient dans `domain/stress_chain.py`, sans base ni réseau. **Bilan statique, comme le test de l'EBA :** le résultat de base est distribué, et seul l'écart à ce résultat touche les fonds propres. Sans choc, chaque indicateur garde donc exactement sa valeur de 2024. C'est une propriété testée, pas une convention.
+
+| Mécanisme de l'ADR-003 | Conventionnelle | Islamique |
+|---|---|---|
+| M1, choc de taux | gap de refixation | la marge des Mourabaha ne bouge pas ; la banque reverse une part aux titulaires (risque commercial déplacé) |
+| M2, pertes de crédit | nouveaux impayés × taux de perte | idem, plus Ijara (valeur résiduelle) et « autres financements » traités comme des actions |
+| M3, partage des pertes | aucun | les titulaires absorbent leur part, sauf alpha |
+| M5, titres | duration | idem pour les sukuk |
+| M7, liquidité | retraits liés à la croissance | plus des retraits de dépôts participatifs si le taux monte |
+
+**M4 (formule IFSB de solvabilité) n'est pas appliqué :** la BCT calcule le même ratio pour tous, et l'ADR-003 demande de recopier la formule depuis le texte de l'IFSB. Le ratio publié reste la référence. **M6 (concentration)** attend des données par secteur, que la BCT ne publie pas par groupe de banques.
+
+**Hypothèses de modélisation :** duration de 3 ans, gap de 5 % du bilan, 50 % reversés aux titulaires, alpha de 0,35, et les taux de retraits ne sont pas publiés. Elles sont regroupées dans `StressParameters`, et citées à l'écran. Pertes jamais compensées par un impôt : c'est prudent, et dit.
+
+**Une hausse n'annule pas une perte :** une perte sur titres ne se reprend pas si le taux redescend, et une hausse de marché ne rapporte rien.
+
+## D5 — Zones, capital, résilience
+
+- **Solvabilité :** rouge sous 10 %, le minimum de la BCT (rapport 2024, p. 8). Orange sous 12 %, deux points au-dessus, repère de l'équipe. Les autres seuils sont des repères de lecture, modifiables par l'administrateur (tranche 8g).
+- **Besoin en capital :** ce qu'il faut pour revenir à 10 % au pire moment.
+- **Score de résilience :** 100 si la solvabilité ne bouge pas, 0 au minimum ou en dessous, proportionnel entre les deux.
