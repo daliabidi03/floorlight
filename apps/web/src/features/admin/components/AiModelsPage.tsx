@@ -45,7 +45,7 @@ export function AiModelsPage() {
           </h2>
           <p className="text-sm text-text-muted">
             Comparés sur la crise de 2008, sans version à activer : la chaîne de calcul garde la
-            régression, seule à se vérifier à la main (ADR-037 D7).
+            régression, seule à se vérifier à la main.
           </p>
         </div>
         <ModelComparisonPanel />
