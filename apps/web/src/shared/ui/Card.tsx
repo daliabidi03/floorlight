@@ -1,7 +1,9 @@
-import { type ReactNode, useId } from "react";
+import { type ReactNode, useContext, useId } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
-import { useSurfaceClasses } from "@/shared/lib/surface";
+import { QuietCardsContext, useSurfaceClasses } from "@/shared/lib/surface";
+
+import { CardHint } from "./CardHint";
 
 interface CardProps {
   title?: string;
@@ -28,7 +30,9 @@ export function Card({
 }: CardProps) {
   const titleId = useId();
   const surface = useSurfaceClasses();
+  const isQuiet = useContext(QuietCardsContext);
   const Heading = headingLevel === 2 ? "h2" : "h3";
+  const isHint = isQuiet && title !== undefined && description !== undefined;
   return (
     <section
       aria-labelledby={title === undefined ? undefined : titleId}
@@ -42,6 +46,7 @@ export function Card({
           {title !== undefined && (
             <Heading id={titleId} className="text-lg text-text hyphens-auto">
               {title}
+              {isHint && <CardHint title={title} text={description} />}
             </Heading>
           )}
           {actions !== undefined && (
@@ -49,7 +54,7 @@ export function Card({
               {actions}
             </div>
           )}
-          {description !== undefined && (
+          {description !== undefined && !isHint && (
             <p className="text-sm text-text-muted sm:col-span-2">{description}</p>
           )}
         </header>

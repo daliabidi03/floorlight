@@ -7,8 +7,9 @@ import { useLiveValuation } from "@/features/portfolios/hooks/useLiveValuation";
 import { usePortfolioPositions, usePortfolios } from "@/features/portfolios/hooks/usePortfolios";
 import { classNames } from "@/shared/lib/class-names";
 import { toProblem } from "@/shared/lib/api/problem";
-import { GLASS_CARD } from "@/shared/lib/surface";
+import { GLASS_CARD, QuietCardsContext } from "@/shared/lib/surface";
 import { Button } from "@/shared/ui/Button";
+import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -20,10 +21,14 @@ import {
   addableWidgets,
   addWidget,
   moveWidget,
+  PORTFOLIO_WIDGETS,
   removeWidget,
   rowWidths,
   type WidgetCode,
 } from "../utils/dashboard-layout";
+import { AdminBriefing } from "./AdminBriefing";
+import { BriefingPanel } from "./BriefingPanel";
+import { DashboardGuide } from "./DashboardGuide";
 import { DashboardHero } from "./DashboardHero";
 import { DashboardHeroPlaceholder } from "./DashboardHeroPlaceholder";
 import { DashboardWidgetView, type PortfolioStatus } from "./DashboardWidgetView";
@@ -48,6 +53,7 @@ function LiveValuation({ portfolioId }: { portfolioId: string }) {
 export function DashboardPage() {
   const { hasPermission } = useCurrentUser();
   const canManagePortfolios = hasPermission("portfolio:manage");
+  const isSupervisor = hasPermission("supervision:read");
   const portfolioList = usePortfolios(canManagePortfolios);
   const { portfolios } = portfolioList;
   const [search, setSearch] = useSearchParams();
@@ -68,7 +74,12 @@ export function DashboardPage() {
         ? "pending"
         : "ready";
   const portfolio = owned.find((found) => found.id === search.get("portfolio")) ?? owned[0] ?? null;
-  const shown = dashboard?.widgets.map((widget) => widget.code) ?? [];
+  // Sans portefeuille, huit cartes vides répéteraient la même chose : une seule invitation suffit
+  const hasNoPortfolio = canManagePortfolios && portfolioStatus === "ready" && portfolio === null;
+  const widgets = (dashboard?.widgets ?? []).filter(
+    (widget) => isEditing || !hasNoPortfolio || !PORTFOLIO_WIDGETS.includes(widget.code),
+  );
+  const shown = widgets.map((widget) => widget.code);
   const addable = dashboard === null ? [] : addableWidgets(dashboard.available, shown);
   const chosen = toAdd !== "" && addable.some((widget) => widget.code === toAdd) ? toAdd : "";
   const widths = rowWidths(shown);
@@ -77,11 +88,12 @@ export function DashboardPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={
-          canManagePortfolios
-            ? "Comment va mon portefeuille ?"
-            : "Que se passe-t-il sur les marchés ?"
+          isSupervisor
+            ? "Comment va la plateforme ?"
+            : canManagePortfolios && !hasNoPortfolio
+              ? "Comment va mon portefeuille ?"
+              : "Que se passe-t-il sur les marchés ?"
         }
-        description="Vos widgets, dans votre ordre : ajoutez, retirez ou déplacez-les avec « Personnaliser »."
         actions={
           <>
             {owned.length > 1 && portfolio !== null && (
@@ -110,18 +122,36 @@ export function DashboardPage() {
         }
       />
 
+      {isSupervisor && <AdminBriefing />}
       {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
       {portfolio !== null && (
-        <>
-          <LiveValuation portfolioId={portfolio.id} />
+        <div className="grid min-w-0 grid-cols-1 gap-6 xl:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
           <DashboardHero portfolio={portfolio} />
-        </>
+          <BriefingPanel portfolio={portfolio} />
+        </div>
       )}
-      {portfolio === null && portfolioStatus !== "pending" && (
+      {portfolio !== null && <LiveValuation portfolioId={portfolio.id} />}
+      {!isSupervisor && !canManagePortfolios && (
         <section aria-label="Séance" className={classNames("rounded-card p-6", GLASS_CARD)}>
           <SessionSummary />
         </section>
       )}
+      {!isSupervisor && hasNoPortfolio && (
+        <section
+          aria-label="Premier portefeuille"
+          className={classNames(
+            "flex flex-wrap items-center justify-between gap-4 rounded-card p-6",
+            GLASS_CARD,
+          )}
+        >
+          <p className="max-w-xl text-text">
+            Ouvrez un portefeuille virtuel : ce tableau de bord suivra sa valeur, ses risques et ce
+            qui bouge pour vous.
+          </p>
+          <ButtonLink to="/portfolios">Ouvrir un portefeuille</ButtonLink>
+        </section>
+      )}
+      <DashboardGuide isAdmin={isSupervisor} />
 
       {isEditing && dashboard !== null && (
         <section
@@ -187,44 +217,46 @@ export function DashboardPage() {
           description="Ajoutez les widgets qui vous intéressent avec « Personnaliser », ou revenez à la disposition par défaut."
         />
       )}
-      {dashboard !== null && dashboard.widgets.length > 0 && (
-        <ol
-          aria-label="Widgets du tableau de bord"
-          className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2"
-        >
-          {dashboard.widgets.map((widget, index) => (
-            <WidgetFrame
-              key={widget.code}
-              className={classNames(widths[index] === "full" && "lg:col-span-2")}
-              label={widget.label}
-              index={index}
-              count={dashboard.widgets.length}
-              isEditing={isEditing}
-              onMove={(from, to) => {
-                save(moveWidget(shown, from, to));
-              }}
-              onRemove={() => {
-                save(removeWidget(shown, widget.code));
-              }}
-              onDragStart={() => {
-                draggedIndex.current = index;
-              }}
-              onDrop={() => {
-                if (draggedIndex.current !== null) {
-                  save(moveWidget(shown, draggedIndex.current, index));
-                }
-                draggedIndex.current = null;
-              }}
-            >
-              <DashboardWidgetView
-                code={widget.code}
-                portfolio={portfolio}
-                portfolioStatus={portfolioStatus}
-                onRetryPortfolios={portfolioList.retry}
-              />
-            </WidgetFrame>
-          ))}
-        </ol>
+      {dashboard !== null && widgets.length > 0 && (
+        <QuietCardsContext.Provider value={!isEditing}>
+          <ol
+            aria-label="Widgets du tableau de bord"
+            className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-2"
+          >
+            {widgets.map((widget, index) => (
+              <WidgetFrame
+                key={widget.code}
+                className={classNames(widths[index] === "full" && "lg:col-span-2")}
+                label={widget.label}
+                index={index}
+                count={widgets.length}
+                isEditing={isEditing}
+                onMove={(from, to) => {
+                  save(moveWidget(shown, from, to));
+                }}
+                onRemove={() => {
+                  save(removeWidget(shown, widget.code));
+                }}
+                onDragStart={() => {
+                  draggedIndex.current = index;
+                }}
+                onDrop={() => {
+                  if (draggedIndex.current !== null) {
+                    save(moveWidget(shown, draggedIndex.current, index));
+                  }
+                  draggedIndex.current = null;
+                }}
+              >
+                <DashboardWidgetView
+                  code={widget.code}
+                  portfolio={portfolio}
+                  portfolioStatus={portfolioStatus}
+                  onRetryPortfolios={portfolioList.retry}
+                />
+              </WidgetFrame>
+            ))}
+          </ol>
+        </QuietCardsContext.Provider>
       )}
     </div>
   );

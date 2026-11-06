@@ -198,6 +198,7 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
   }) => {
     const consoleProblems = collectConsoleProblems(page);
     await signInAsNewClient(page, "glisser");
+    await openPortfolio(page, "Glisser");
     // Le glisser émulé par Playwright ne fait pas défiler la page pendant le geste : écran assez
     // haut pour les deux premiers widgets
     await page.setViewportSize({ width: 1280, height: 2400 });

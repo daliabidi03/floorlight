@@ -6,6 +6,7 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { KpiCard } from "@/shared/ui/KpiCard";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { MoreDetails } from "@/shared/ui/MoreDetails";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 import { TermLabel } from "@/shared/ui/TermLabel";
 import { trendOf } from "@/shared/lib/trend";
@@ -159,20 +160,22 @@ export function PerformanceCard({
             </p>
           )}
           {takeaway !== null && <TakeawayLine>{takeaway}</TakeawayLine>}
-          {performance.benchmark.isClosestAvailable && (
-            <p className="text-xs text-text-muted">
-              Pas d'indice dans la devise du portefeuille : le plus proche est pris, sans l'effet du
-              change.
-            </p>
-          )}
-          {performance.sources.length > 0 && (
-            <p className="text-xs text-text-muted">
-              Sources :{" "}
-              {performance.sources
-                .map((source) => `${source.name} (${source.licence})`)
-                .join(" ; ")}
-            </p>
-          )}
+          <MoreDetails label="Méthode et sources">
+            {performance.benchmark.isClosestAvailable && (
+              <p className="text-xs text-text-muted">
+                Pas d'indice dans la devise du portefeuille : le plus proche est pris, sans l'effet
+                du change.
+              </p>
+            )}
+            {performance.sources.length > 0 && (
+              <p className="text-xs text-text-muted">
+                Sources :{" "}
+                {performance.sources
+                  .map((source) => `${source.name} (${source.licence})`)
+                  .join(" ; ")}
+              </p>
+            )}
+          </MoreDetails>
         </div>
       )}
     </Card>

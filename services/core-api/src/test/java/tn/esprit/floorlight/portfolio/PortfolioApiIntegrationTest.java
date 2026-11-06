@@ -3,7 +3,9 @@ package tn.esprit.floorlight.portfolio;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.math.BigDecimal;
 import java.util.Map;
+import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -151,6 +153,38 @@ class PortfolioApiIntegrationTest {
                         jdbcTemplate.update("DELETE FROM core.portfolio_transactions WHERE portfolio_id = ?::uuid", id))
                 .rootCause()
                 .hasMessageContaining("ajout seul");
+    }
+
+    @Test
+    void theDashboardSaysWhatChangedSinceThePreviousVisit() {
+        String id = open("Visites", "USD", "1000.00").get("id").asString();
+        String route = ROUTE + "/" + id + "/visits";
+
+        JsonNode first = api.body(api.post(route, Map.of(), trader));
+        // Une visite ancienne, à 900 : le portefeuille vaut 100 de plus aujourd'hui
+        jdbcTemplate.update(
+                "UPDATE core.portfolio_visits SET visited_at = now() - interval '1 day', total_value = 900"
+                        + " WHERE portfolio_id = ?",
+                UUID.fromString(id));
+        JsonNode second = api.body(api.post(route, Map.of(), trader));
+        JsonNode reloaded = api.body(api.post(route, Map.of(), trader));
+
+        assertThat(first.get("previousVisitAt").isNull()).isTrue();
+        assertThat(first.get("tradeCount").asLong()).isZero();
+        assertThat(second.get("previousVisitAt").isNull()).isFalse();
+        assertThat(new BigDecimal(second.get("valueChange").asString())).isEqualByComparingTo("100");
+        assertThat(second.get("referenceCurrency").asString()).isEqualTo("USD");
+        // Recharger la page ne fait pas une nouvelle visite : le point de comparaison reste
+        assertThat(reloaded.get("previousVisitAt")).isEqualTo(second.get("previousVisitAt"));
+    }
+
+    @Test
+    void theVisitOfSomeoneElsesPortfolioDoesNotExist() {
+        String id = open("Privé", "USD", "1000.00").get("id").asString();
+        String stranger = api.login(api.registerVerifiedClient("autre", "Autre"), ApiClient.STRONG_PASSWORD)
+                .accessToken();
+
+        assertThat(api.post(ROUTE + "/" + id + "/visits", Map.of(), stranger)).hasStatus(404);
     }
 
     @Test

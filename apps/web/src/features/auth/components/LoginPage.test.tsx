@@ -88,7 +88,7 @@ describe("connexion (SEC-01)", () => {
     await user.click(screen.getByRole("button", { name: "Valider le code" }));
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Comment va mon portefeuille ?" }),
+      await screen.findByRole("heading", { level: 1, name: "Comment va la plateforme ?" }),
     ).toBeInTheDocument();
     expect(loginWithTotp).toHaveBeenCalledTimes(1);
   });

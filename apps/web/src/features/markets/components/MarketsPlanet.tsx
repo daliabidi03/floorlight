@@ -12,6 +12,7 @@ import { Button } from "@/shared/ui/Button";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { MoreDetails } from "@/shared/ui/MoreDetails";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import type { LiveQuote } from "../api/quote-store";
@@ -153,6 +154,28 @@ const PlanetView = memo(function PlanetView({
     />
   );
 
+  const tableButton = (
+    <Button
+      variant="ghost"
+      size="sm"
+      className="self-start"
+      icon={<Table2 size={16} aria-hidden="true" />}
+      aria-expanded={isTableShown}
+      onClick={() => {
+        setIsTableShown(!isTableShown);
+      }}
+    >
+      {isTableShown ? "Masquer le tableau des places" : "Voir les places en tableau"}
+    </Button>
+  );
+  const credits = (
+    <p className="text-xs text-text-muted">
+      Villes : {locationSourceText}. Terres : Natural Earth 1:110m, paquet world-atlas (domaine
+      public). Nuit : position du soleil calculée à la minute (formules de la NOAA). États des
+      places : horaires et jours fériés publiés, calculés par le serveur.
+    </p>
+  );
+
   return (
     <div className="flex flex-col gap-4">
       <div
@@ -166,10 +189,18 @@ const PlanetView = memo(function PlanetView({
             {isTouchScreen ? (
               flatMap
             ) : (
-              <div className="flex min-h-[26rem] items-center justify-center">
+              <div
+                className={classNames(
+                  "flex items-center justify-center",
+                  isCompact ? "min-h-[19rem]" : "min-h-[26rem]",
+                )}
+              >
                 <PlanetStage
                   className="relative size-full"
-                  frameClassName="relative aspect-square w-full max-w-[26rem] overflow-hidden"
+                  frameClassName={classNames(
+                    "relative aspect-square w-full overflow-hidden",
+                    isCompact ? "max-w-[19rem]" : "max-w-[26rem]",
+                  )}
                   label={summary}
                   fallback={flatMap}
                   {...(selected === null ? {} : { focusLongitude: selected.longitude })}
@@ -182,7 +213,7 @@ const PlanetView = memo(function PlanetView({
             ne déplace rien sur la page. Sous la carte (tablette, téléphone), il est borné de même
             et défile, avec un fondu qui dit que la liste continue (passe de design 3) */}
         <div className="relative min-w-0">
-          <div className="max-h-80 overflow-y-auto [mask-image:linear-gradient(to_bottom,black_85%,transparent)] lg:absolute lg:inset-0 lg:max-h-none lg:[mask-image:none]">
+          <div className="max-h-72 overflow-y-auto [mask-image:linear-gradient(to_bottom,black_85%,transparent)] lg:absolute lg:inset-0 lg:max-h-none lg:[mask-image:none]">
             {selected !== null && (
               <PlaceDetails
                 hub={selected}
@@ -236,25 +267,21 @@ const PlanetView = memo(function PlanetView({
         )}
 
         <TakeawayLine>{planetTakeaway(places, timezone)}</TakeawayLine>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Legend />
-          <Button
-            variant="ghost"
-            size="sm"
-            icon={<Table2 size={16} aria-hidden="true" />}
-            aria-expanded={isTableShown}
-            onClick={() => {
-              setIsTableShown(!isTableShown);
-            }}
-          >
-            {isTableShown ? "Masquer le tableau des places" : "Voir les places en tableau"}
-          </Button>
-        </div>
-        <p className="text-xs text-text-muted">
-          Villes : {locationSourceText}. Terres : Natural Earth 1:110m, paquet world-atlas (domaine
-          public). Nuit : position du soleil calculée à la minute (formules de la NOAA). États des
-          places : horaires et jours fériés publiés, calculés par le serveur.
-        </p>
+        {isCompact ? (
+          <MoreDetails label="Légende, tableau et sources">
+            <Legend />
+            {tableButton}
+            {credits}
+          </MoreDetails>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <Legend />
+              {tableButton}
+            </div>
+            {credits}
+          </>
+        )}
       </div>
       {isTableShown && (
         <PlacesTable

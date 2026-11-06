@@ -5,6 +5,29 @@
 
 ---
 
+## 06/11/2026 — Tableau de bord « verre intelligent »
+
+### Fait
+
+- **Client (ADR-036) :** en haut, la valeur du portefeuille et « Ce qui compte maintenant » : alertes, changements depuis la dernière visite, position qui bouge le plus, feu de risque, prochaine échéance, proposition de rééquilibrage. Chaque ligne mène au geste à faire.
+- **Administrateur :** « Comment va la plateforme ? » : services, sources à revoir, clients actifs, ordres du jour, erreurs, avec les liens vers les écrans.
+- **Explications :** bulles sur chaque carte, sources et méthode repliées, « Comment lire cet écran », six termes de plus au glossaire.
+- **Sans portefeuille :** une seule invitation au lieu de huit cartes vides.
+- **Corrigé en passant :** la variation d'un cours change de largeur à zéro, ce qui décalait les lignes des marchés.
+- **Boucle de design :** captures avant et après, GIF, mesure à 60 images par seconde.
+
+### Écarts à la boucle de design
+
+- **Pas de critique indépendante :** limite de 3 sous-agents atteinte dans cette session. Relecture par l'auteur contre `docs/02` §11, à refaire par un sous-agent dans une prochaine session.
+- **Mesure par Playwright, pas par `chrome-devtools` :** ce dernier aurait demandé de saisir le mot de passe de démonstration dans un appel d'outil.
+- **21st :** recherche seulement, aucun composant repris.
+
+### Prochaine étape
+
+- Section 6 de la demande : logo et palette sur le reste du site, puis tranche 7e.
+
+---
+
 ## 06/11/2026 — Administration des données de marché, conforme au cahier
 
 ### Fait

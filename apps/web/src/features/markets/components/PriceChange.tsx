@@ -4,6 +4,9 @@ import { classNames } from "@/shared/lib/class-names";
 import { trendOf } from "@/shared/lib/trend";
 import { TrendIcon } from "@/shared/ui/TrendIcon";
 
+/** La place du signe, quand la variation est nulle : la largeur ne bouge pas à la cotation suivante. */
+const SIGN_PLACE = "\u00a0";
+
 /** Variation depuis la clôture précédente : flèche, signe et couleur (jamais la couleur seule). */
 export function PriceChange({ quote }: { quote: QuoteResponse }) {
   const ratio = Number(quote.changeRatio);
@@ -14,7 +17,10 @@ export function PriceChange({ quote }: { quote: QuoteResponse }) {
         ratio > 0 ? "text-gain-text" : ratio < 0 ? "text-loss-text" : "text-text-muted",
       )}
     >
-      <TrendIcon trend={trendOf(ratio)} />
+      <span className="inline-flex w-3.5 justify-center">
+        <TrendIcon trend={trendOf(ratio)} />
+      </span>
+      {ratio === 0 && SIGN_PLACE}
       {formatPercent(ratio, 2)}
     </span>
   );

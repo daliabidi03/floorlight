@@ -113,6 +113,14 @@
       "lessonSlug": null
     },
     {
+      "code": "dashboard-briefing",
+      "term": "Ce qui compte maintenant",
+      "definition": "Un résumé de ce qui demande votre attention : alertes, ce qui a changé depuis votre dernière visite, la position qui bouge le plus, la prochaine échéance, une proposition disponible. Chaque ligne mène au geste à faire.",
+      "example": "« +120,40 USD depuis votre visite d'hier soir, 3 ordres exécutés » mène à l'historique.",
+      "category": "DATA",
+      "lessonSlug": null
+    },
+    {
       "code": "revenue",
       "term": "Chiffre d'affaires",
       "definition": "Total des ventes de l'année, avant toute dépense.",
@@ -135,6 +143,14 @@
       "example": "Un portefeuille à 60 % en actions et 40 % en obligations est réparti sur deux classes d'actifs.",
       "category": "MARKETS",
       "lessonSlug": "diversifier"
+    },
+    {
+      "code": "active-clients",
+      "term": "Clients actifs",
+      "definition": "Les clients qui ont utilisé la plateforme ce jour-là : une connexion, un ordre ou une leçon.",
+      "example": "12 aujourd'hui et 48 sur 7 jours : beaucoup reviennent d'un jour à l'autre sans être là tous les jours.",
+      "category": "DATA",
+      "lessonSlug": null
     },
     {
       "code": "previous-close",
@@ -406,6 +422,14 @@
       "definition": "Moyenne des écarts entre la prévision et la réalité, sans tenir compte de leur signe. Plus elle est petite, plus le modèle est précis.",
       "example": "Erreurs de +1 %, −3 % et +2 % : erreur absolue moyenne de 2 %.",
       "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null
+    },
+    {
+      "code": "data-source-state",
+      "term": "État d'une source",
+      "definition": "Où en est la collecte d'une source : à jour, en retard, jamais relevée. Un import ponctuel et un calcul interne n'ont pas de retard.",
+      "example": "Un flux d'actualités relu toutes les 15 minutes passe « en retard » après 2 heures sans lecture.",
+      "category": "DATA",
       "lessonSlug": null
     },
     {
@@ -831,6 +855,14 @@
       "example": "Passé à 15:00 à Paris, où la séance ferme à 17:30 : s'il n'est pas exécuté, il expire à 17:30.",
       "category": "TRADING",
       "lessonSlug": "passer-son-premier-ordre"
+    },
+    {
+      "code": "daily-orders",
+      "term": "Ordres du jour",
+      "definition": "Les ordres passés aujourd'hui par tous les clients, avec ceux qui ont été exécutés et ceux que le contrôle du risque a refusés.",
+      "example": "1 234 ordres, dont 1 200 exécutés et 4 refusés : les autres attendent leur prix.",
+      "category": "TRADING",
+      "lessonSlug": null
     },
     {
       "code": "stop-order",
@@ -1265,6 +1297,14 @@
       "lessonSlug": null
     },
     {
+      "code": "service-availability",
+      "term": "Services qui répondent",
+      "definition": "Le nombre de services de la plateforme qui répondent à leur dernière vérification, sur le nombre total. Si un service ne répond pas, son nom est donné.",
+      "example": "« 4/5 » : un service sur cinq ne répond plus, l'écran dit lequel.",
+      "category": "DATA",
+      "lessonSlug": null
+    },
+    {
       "code": "breakeven-price",
       "term": "Seuil de rentabilité",
       "definition": "Cours de l'actif à l'échéance pour lequel une stratégie ne gagne ni ne perd, primes comprises.",
@@ -1343,6 +1383,14 @@
       "example": "GBP/USD = 1,27 et USD/TND = 3,10 : 1 GBP = 1,27 × 3,10 = 3,937 TND.",
       "category": "TRADING",
       "lessonSlug": "fiche-devises"
+    },
+    {
+      "code": "error-ratio",
+      "term": "Taux d'erreur",
+      "definition": "La part des réponses en erreur du service sur les 5 dernières minutes. L'écran montre le service le plus touché ; à partir de 1 %, il faut regarder.",
+      "example": "0,20 % : 2 réponses en erreur sur 1 000.",
+      "category": "DATA",
+      "lessonSlug": null
     },
     {
       "code": "direction-accuracy",

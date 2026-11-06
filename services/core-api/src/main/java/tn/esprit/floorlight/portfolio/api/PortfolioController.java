@@ -29,9 +29,11 @@ import tn.esprit.floorlight.portfolio.api.PortfolioContracts.PortfolioTransactio
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.PositionResponse;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.PositionStatus;
 import tn.esprit.floorlight.portfolio.api.PortfolioContracts.RenamePortfolioRequest;
+import tn.esprit.floorlight.portfolio.api.PortfolioContracts.SinceLastVisitResponse;
 import tn.esprit.floorlight.portfolio.application.PerformanceService;
 import tn.esprit.floorlight.portfolio.application.PortfolioOwner;
 import tn.esprit.floorlight.portfolio.application.PortfolioService;
+import tn.esprit.floorlight.portfolio.application.PortfolioVisitService;
 import tn.esprit.floorlight.portfolio.application.PositionView;
 
 /**
@@ -47,10 +49,22 @@ public class PortfolioController {
 
     private final PortfolioService portfolios;
     private final PerformanceService performance;
+    private final PortfolioVisitService visits;
 
-    public PortfolioController(PortfolioService portfolios, PerformanceService performance) {
+    public PortfolioController(
+            PortfolioService portfolios, PerformanceService performance, PortfolioVisitService visits) {
         this.portfolios = portfolios;
         this.performance = performance;
+        this.visits = visits;
+    }
+
+    @PostMapping("/{portfolioId}/visits")
+    @Operation(
+            operationId = "recordPortfolioVisit",
+            summary = "Noter la visite du tableau de bord ; répond ce qui a changé depuis la précédente")
+    public SinceLastVisitResponse recordPortfolioVisit(
+            @AuthenticationPrincipal Jwt jwt, @PathVariable UUID portfolioId) {
+        return SinceLastVisitResponse.from(visits.record(ownerOf(jwt), portfolioId));
     }
 
     @GetMapping
