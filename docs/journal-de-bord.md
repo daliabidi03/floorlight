@@ -5,6 +5,20 @@
 
 ---
 
+## 06/11/2026 — Logo et palette sur le reste du site
+
+### Fait
+
+- **Constat, sur captures des pages publiques et d'accès :** le logo, le pied de page, le fond de nuit et les couleurs passent déjà par des composants et des tokens partagés. Rien à refaire écran par écran.
+- **Complété :** la page `/design` montre le logo et les couleurs de l'accueil (champagne, nuit, bandes, aube) avec leur contraste.
+- **Non fait, faute de demande :** les aperçus de partage (Open Graph) ; ils demandent l'adresse publique du site.
+
+### Prochaine étape
+
+- Tranche 7e : agent de trading (IA-AGT-01 à 04).
+
+---
+
 ## 06/11/2026 — Tableau de bord « verre intelligent »
 
 ### Fait

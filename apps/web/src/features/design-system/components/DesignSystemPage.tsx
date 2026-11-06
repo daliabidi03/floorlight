@@ -1,6 +1,7 @@
 import { ThemeToggle } from "@/shared/ui/ThemeToggle";
 
 import { ActionsGallery } from "./ActionsGallery";
+import { BrandGallery } from "./BrandGallery";
 import { ColorTokens } from "./ColorTokens";
 import { DataGallery } from "./DataGallery";
 import { EditorialGallery } from "./EditorialGallery";
@@ -37,6 +38,12 @@ export function DesignSystemPage() {
         description="Tokens de docs/02 §3, définis dans styles/tokens.css."
       >
         <ColorTokens />
+      </GallerySection>
+      <GallerySection
+        title="Logo"
+        description="Un F en dalles sur le plancher de la salle ; une dalle s'allume au fond."
+      >
+        <BrandGallery />
       </GallerySection>
       <GallerySection title="Typographie" description="Trois polices, une échelle de 12 à 44 px.">
         <TypographyScale />
