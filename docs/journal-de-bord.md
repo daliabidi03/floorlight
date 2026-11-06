@@ -27,6 +27,26 @@ Tranche 8e : résultats, trajectoires, carte de chaleur, comparaison par type de
 
 - Les repères de plausibilité pour le défaut, les garanties et les revenus sont posés par l'équipe : aucun historique public (ADR-037 D6).
 
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `65c47cc` | vert au deuxième essai : 1 140 web, 1 182 market-engine, 232 ai-service, 131 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 163 réussis, 133 réservés à l'interface seule, **1 échec relancé seul et réussi** ; 29 min, charge 5 à 12 |
+| `e2e/public-links.spec.ts`, seul, même commit | 3 réussis sur 3 |
+
+**Ce qui n'a pas été vert du premier coup, et pourquoi :**
+
+- `task check`, premier passage : délai dépassé dans `LoginPage.test.tsx`, machine saturée (charge 38 : `contactsd`, Mail, Siri, sans lien avec le projet).
+- `task check`, deuxième passage : téléchargement de `scipy` interrompu pendant la construction d'une image.
+- Parcours réels : `www.nasdaqomxnordic.com` introuvable au DNS, deux fois de suite, avec 8,7 Go de swap sur 9,2. Le site répond juste après, et le parcours rejoué passe. **La vérification complète n'a donc pas tourné d'une seule traite** : ce test a été rejoué à part.
+
+Aucun test n'a été affaibli.
+
+**Après ce commit :** seul ce journal change.
+
+**Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4) :** cette PR s'ajoute à la liste.
+
 ---
 
 ## 06/11/2026 — Tranches 8a et 8b : banques et chaîne de calcul du stress test
