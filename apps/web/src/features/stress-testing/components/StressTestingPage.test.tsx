@@ -307,6 +307,10 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     expect(table).toHaveTextContent("Rouge");
     expect(screen.getByText(/passe sous le minimum en année 3/)).toBeInTheDocument();
     expect(screen.getByText(/absorbent/)).toHaveTextContent(/18 MDT/);
+    expect(screen.getByText("Alerte de vulnérabilité")).toBeVisible();
+    expect(
+      screen.getByText("Une banque atteint la zone rouge : Banques islamiques tunisiennes (3)."),
+    ).toBeVisible();
   });
 
   it("montre les trajectoires, l'export PDF, et chaque type de banque (ST-RES-01, 02, 06)", async () => {

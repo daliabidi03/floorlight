@@ -13,7 +13,7 @@ import { useStartStress } from "../hooks/useStressTests";
 const DEFAULT_BANKS = ["CONVENTIONAL-SECTOR", "ISLAMIC-SECTOR"];
 const MAX_COMBINED = 4;
 const SCENARIO_GROUPS = [
-  { title: "Modèles", kinds: ["PREDEFINED"] },
+  { title: "Modèles", kinds: ["PREDEFINED", "SHARED"] },
   { title: "Crises rejouées", kinds: ["HISTORICAL"] },
   { title: "Mes scénarios", kinds: ["CUSTOM", "MONTE_CARLO", "REVERSE"] },
 ];

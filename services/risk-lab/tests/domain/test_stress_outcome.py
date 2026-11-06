@@ -12,6 +12,7 @@ from app.domain.stress_outcome import (
     Zone,
     capital_need,
     heat_cells,
+    is_ordered,
     outcome_of,
     resilience_score,
     zone_of,
@@ -95,6 +96,20 @@ def test_the_heatmap_keeps_the_worst_year_of_each_indicator() -> None:
     assert cells[solvency].zone is Zone.RED
     assert cells[bad_loans].worst == pytest.approx(0.10)
     assert cells[bad_loans].change == pytest.approx(0.05)
+
+
+@pytest.mark.parametrize(
+    ("threshold", "expected"),
+    [
+        (Threshold(0.12, 0.10, is_low_bad=True), True),
+        (Threshold(0.10, 0.12, is_low_bad=True), False),
+        (Threshold(0.15, 0.20, is_low_bad=False), True),
+        (Threshold(0.20, 0.15, is_low_bad=False), False),
+        (Threshold(0.10, 0.10, is_low_bad=True), False),
+    ],
+)
+def test_orange_comes_before_red(threshold: Threshold, expected: bool) -> None:
+    assert is_ordered(threshold) is expected
 
 
 def test_without_shock_the_heatmap_shows_no_change() -> None:

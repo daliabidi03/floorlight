@@ -3,7 +3,9 @@ import type { BankSummaryResponse, StressRunResponse } from "@/shared/lib/api/ge
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { MoreDetails } from "@/shared/ui/MoreDetails";
+import { Notice } from "@/shared/ui/Notice";
 
+import { vulnerabilityAlert } from "../utils/stress-text";
 import { BankStressCard } from "./BankStressCard";
 import { BankTypeComparison } from "./BankTypeComparison";
 import { IndicatorTrajectories } from "./IndicatorTrajectories";
@@ -19,6 +21,7 @@ export function StressRunResult({
   banks: BankSummaryResponse[];
 }) {
   const timezone = usePreferencesStore((state) => state.timezone);
+  const alert = vulnerabilityAlert(run.banks);
   return (
     <div className="flex flex-col gap-6">
       <section aria-labelledby="scenario-joue" className="glass-pane flex flex-col gap-1 p-6">
@@ -36,6 +39,11 @@ export function StressRunResult({
           <StressReportButton runId={run.id} name={run.scenarioName} />
         </div>
       </section>
+      {alert !== null && (
+        <Notice tone="warning" title="Alerte de vulnérabilité">
+          {alert}
+        </Notice>
+      )}
       <IndicatorTrajectories run={run} />
       <BankTypeComparison run={run} />
       <StressQuestions run={run} banks={banks} />

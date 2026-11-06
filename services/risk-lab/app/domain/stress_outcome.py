@@ -48,6 +48,13 @@ def zone_of(value: float, threshold: Threshold) -> Zone:
     return Zone.ORANGE if value > threshold.orange else Zone.GREEN
 
 
+def is_ordered(threshold: Threshold) -> bool:
+    """Le seuil orange vient toujours avant le rouge, dans le sens où l'indicateur se dégrade."""
+    if threshold.is_low_bad:
+        return threshold.orange > threshold.red
+    return threshold.orange < threshold.red
+
+
 @dataclass(frozen=True)
 class HeatCell:
     """Un indicateur au plus mal sur tout le scénario, et son écart au départ."""

@@ -58,8 +58,8 @@ def clean_tables(database_engine: Engine) -> None:
     with database_engine.begin() as connection:
         connection.execute(
             text(
-                "TRUNCATE stress_model_comparisons, stress_scenarios, stress_test_runs, jobs "
-                "CASCADE"
+                "TRUNCATE stress_model_comparisons, stress_scenarios, stress_scenario_states, "
+                "stress_test_runs, stress_thresholds, audit_outbox, jobs CASCADE"
             )
         )
 

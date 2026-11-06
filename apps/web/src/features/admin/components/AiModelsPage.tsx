@@ -6,6 +6,8 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import type { TrendModelResponse } from "@/shared/lib/api/generated/ai-service";
 
 import { useTrendModels } from "../hooks/useTrendModels";
+import { ModelComparisonPanel } from "@/features/stress-testing/components/ModelComparisonPanel";
+
 import { AgentRunsCard } from "./AgentRunsCard";
 import { AssetScoreModelsCard } from "./AssetScoreModelsCard";
 import { SentimentAnalysisCard } from "./SentimentAnalysisCard";
@@ -36,6 +38,18 @@ export function AiModelsPage() {
       <AssetScoreModelsCard />
       <SentimentAnalysisCard />
       <AgentRunsCard />
+      <section aria-labelledby="modeles-stress" className="flex flex-col gap-4">
+        <div className="flex flex-col gap-1">
+          <h2 id="modeles-stress" className="text-lg">
+            Modèles du stress testing
+          </h2>
+          <p className="text-sm text-text-muted">
+            Comparés sur la crise de 2008, sans version à activer : la chaîne de calcul garde la
+            régression, seule à se vérifier à la main.
+          </p>
+        </div>
+        <ModelComparisonPanel />
+      </section>
       <Card title="Recalculés à chaque lecture">
         <p className="text-text">
           Les régimes de marché, les séances inhabituelles et les recommandations de portefeuille

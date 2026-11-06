@@ -9,8 +9,15 @@ export type ShockPaths = Partial<Record<ShockVariable, number[]>>;
 
 const MAX_YEARS = 3;
 
+export const MIN_NAME_LENGTH = 3;
+export const HORIZON_OPTIONS = [
+  { value: "1", label: "1 an" },
+  { value: "2", label: "2 ans" },
+  { value: "3", label: "3 ans" },
+];
+
 /** Repartir d'un modèle (ST-SCN-03 à 10 : chaque modèle est modifiable). */
-export function pathsOf(scenario: ScenarioResponse | undefined): ShockPaths {
+export function pathsOf(scenario: Pick<ScenarioResponse, "shocks"> | undefined): ShockPaths {
   const paths: ShockPaths = {};
   for (const shock of scenario?.shocks ?? []) {
     const variable = shock.variable as ShockVariable;

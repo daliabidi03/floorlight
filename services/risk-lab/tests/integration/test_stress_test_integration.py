@@ -12,6 +12,7 @@ from app.services.scenario_repository import ScenarioRepository
 from app.services.scenario_service import ScenarioService
 from app.services.stress_test_repository import StressTestRepository
 from app.services.stress_test_service import STRESS_TEST_KIND, StressTestService
+from app.services.threshold_repository import ThresholdRepository
 from floorlight_jobs import Job, JobRepository, JobStatus, JobWorker
 from tests.integration.conftest import FIXED_NOW
 
@@ -31,7 +32,9 @@ class RecordedEvents:
 
 def run_job(engine: Engine) -> None:
     jobs = JobRepository(engine)
-    scenarios = ScenarioService(jobs, ScenarioRepository(engine), lambda: FIXED_NOW)
+    scenarios = ScenarioService(
+        jobs, ScenarioRepository(engine), ThresholdRepository(engine), lambda: FIXED_NOW
+    )
     service = StressTestService(jobs, StressTestRepository(engine), scenarios, lambda: FIXED_NOW)
     worker = JobWorker(jobs, RecordedEvents(), {STRESS_TEST_KIND: service.run}, lambda: FIXED_NOW)
     finished = worker.run_once()
