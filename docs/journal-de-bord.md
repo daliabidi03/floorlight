@@ -28,6 +28,17 @@ Tranche 8g : administration des scénarios et des seuils (ADM-05, ST-MDL-04, par
 
 - Critique de design indépendante des écrans de stress testing : les trois sous-agents de la session sont déjà passés, relecture faite seul selon `docs/02` §11, à refaire dans une prochaine session.
 
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `a1a8ae7` | vert du premier coup : 1 161 web, 1 182 market-engine, 232 ai-service, 152 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 164 réussis, 133 réservés à l'interface seule, 0 échec, 0 relance ; 23,9 min, charge 2 à 6 |
+
+Machine libre : les tests d'`appli-mobile` arrêtés et Android Studio fermés par l'utilisateur, ce qui explique le passage net.
+
+Après ce commit : seul ce journal change. Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4).
+
 ---
 
 ## 06/11/2026 — Tranches 8c et 8d : scénarios et comparaison des modèles
