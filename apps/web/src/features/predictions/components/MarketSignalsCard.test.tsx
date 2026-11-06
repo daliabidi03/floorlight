@@ -30,6 +30,80 @@ describe("signaux de marché sur la fiche actif (IA-PRD-03)", () => {
     vi.unstubAllGlobals();
   });
 
+  it("dit ce qui s'est passé autour d'une séance, sans en faire une cause (EXT-10)", async () => {
+    const user = userEvent.setup();
+    stubInstrument({
+      [`GET /api/v1/market/instruments/${SYMBOL}/moves/2026-10-12/context`]: () =>
+        jsonResponse(200, {
+          symbol: SYMBOL,
+          day: "2026-10-12",
+          firstDay: "2026-10-11",
+          lastDay: "2026-10-13",
+          articles: [
+            {
+              title: "La BCE surprend les marchés",
+              link: "https://www.ecb.europa.eu/press/1",
+              publishedAt: "2026-10-12T12:30:00Z",
+              publisher: "Banque centrale européenne",
+              attribution: "Banque centrale européenne",
+              dayDistance: 0,
+            },
+          ],
+          events: [
+            {
+              title: "Décision de politique monétaire",
+              source: "ECB",
+              zone: "EA",
+              day: "2026-10-11",
+              startsAt: null,
+              dayDistance: -1,
+            },
+          ],
+          sentence: "Autour de cette séance : 1 actualité et 1 événement du calendrier.",
+          warning:
+            "Ces éléments sont proches dans le temps : cela ne prouve pas qu'ils ont fait bouger le prix.",
+        }),
+    });
+    await renderAppAt(`/markets/${SYMBOL}`);
+
+    const card = await signalsCard();
+    await user.click(await within(card).findByRole("button", { name: /autour du 12\/10\/2026/ }));
+
+    const dialog = await screen.findByRole("dialog");
+    expect(await within(dialog).findByText(/1 actualité et 1 événement/)).toBeVisible();
+    expect(
+      within(dialog).getByRole("link", { name: "La BCE surprend les marchés" }),
+    ).toHaveAttribute("href", "https://www.ecb.europa.eu/press/1");
+    expect(dialog).toHaveTextContent("le jour même");
+    expect(dialog).toHaveTextContent("la veille");
+    expect(within(dialog).getByRole("note")).toHaveTextContent("ne prouve pas");
+  });
+
+  it("dit quand rien n'explique une séance", async () => {
+    const user = userEvent.setup();
+    stubInstrument({
+      [`GET /api/v1/market/instruments/${SYMBOL}/moves/2026-10-12/context`]: () =>
+        jsonResponse(200, {
+          symbol: SYMBOL,
+          day: "2026-10-12",
+          firstDay: "2026-10-11",
+          lastDay: "2026-10-13",
+          articles: [],
+          events: [],
+          sentence:
+            "Aucune explication trouvée dans les actualités et le calendrier de cette fenêtre.",
+          warning: "Cela ne prouve rien.",
+        }),
+    });
+    await renderAppAt(`/markets/${SYMBOL}`);
+
+    const card = await signalsCard();
+    await user.click(await within(card).findByRole("button", { name: /autour du 12\/10\/2026/ }));
+
+    expect(await screen.findByText(/Aucune explication trouvée/)).toBeVisible();
+    expect(screen.queryByRole("region", { name: "Actualités" })).not.toBeInTheDocument();
+  });
+
   it("dit le régime, compare les deux détecteurs et explique la dernière anomalie", async () => {
     stubInstrument();
     await renderAppAt(`/markets/${SYMBOL}`);

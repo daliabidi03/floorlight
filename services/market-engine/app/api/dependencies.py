@@ -48,6 +48,7 @@ from app.services.pairs_backtest_service import PairsBacktestService
 from app.services.performance_service import PerformanceService
 from app.services.period_statistics_repository import PeriodStatisticsRepository
 from app.services.platform_pulse import PlatformPulseReader
+from app.services.price_move_service import PriceMoveService
 from app.services.public_catalogue_service import PublicCatalogueService
 from app.services.public_demo_service import PublicDemoService
 from app.services.public_response_cache import PublicResponseCache
@@ -367,6 +368,14 @@ def get_news_repository(engine: Annotated[Engine, Depends(get_database_engine)])
     return NewsRepository(engine)
 
 
+def get_price_move_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> PriceMoveService:
+    return PriceMoveService(
+        CatalogueRepository(engine), NewsRepository(engine), EconomicEventRepository(engine)
+    )
+
+
 def get_news_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
     clock: Annotated[Callable[[], datetime], Depends(get_clock)],
@@ -395,6 +404,7 @@ DataSources = Annotated[DataSourceRepository, Depends(get_data_source_repository
 Fundamentals = Annotated[FundamentalsService, Depends(get_fundamentals_service)]
 LatestQuotes = Annotated[RedisLatestQuotes, Depends(get_latest_quotes)]
 News = Annotated[NewsService, Depends(get_news_service)]
+PriceMoves = Annotated[PriceMoveService, Depends(get_price_move_service)]
 NewsArticles = Annotated[NewsRepository, Depends(get_news_repository)]
 RealHistories = Annotated[RealHistoryService, Depends(get_real_history_service)]
 HistoryCoverage = Annotated[HistoryCoverageService, Depends(get_history_coverage_service)]

@@ -379,3 +379,44 @@ def test_reading_the_news_requires_the_market_permission(
     api: TestClient, authorization: AuthorizationHeader
 ) -> None:
     assert api.get(ROUTE, headers=authorization("portfolio:manage")).status_code == 403
+
+
+@pytest.mark.usefixtures("collected")
+def test_a_price_move_finds_what_was_said_around_it(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    body = api.get(
+        "/api/v1/market/instruments/KO/moves/2026-10-27/context", headers=authorization()
+    ).json()
+
+    assert body["firstDay"] == "2026-10-26"
+    assert body["lastDay"] == "2026-10-28"
+    assert body["articles"]
+    assert all(item["dayDistance"] in (-1, 0, 1) for item in body["articles"])
+    assert all(item["link"].startswith("https://") for item in body["articles"])
+    assert "ne prouve pas" in body["warning"]
+    assert body["sentence"].startswith("Autour de cette séance")
+
+
+@pytest.mark.usefixtures("collected")
+def test_a_price_move_without_news_says_so(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    body = api.get(
+        "/api/v1/market/instruments/KO/moves/2020-03-16/context", headers=authorization()
+    ).json()
+
+    assert body["articles"] == []
+    assert body["sentence"].startswith("Aucune explication trouvée")
+
+
+def test_a_price_move_of_an_unknown_instrument_is_refused(
+    api: TestClient, authorization: AuthorizationHeader
+) -> None:
+    missing = api.get(
+        "/api/v1/market/instruments/INCONNU/moves/2026-10-27/context", headers=authorization()
+    )
+    invalid = api.get("/api/v1/market/instruments/KO/moves/hier/context", headers=authorization())
+
+    assert missing.status_code == 404
+    assert invalid.status_code == 400

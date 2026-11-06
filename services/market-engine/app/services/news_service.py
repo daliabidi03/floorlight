@@ -84,7 +84,7 @@ class NewsService:
             instrument = self.catalogue.find_instrument(symbol)
             if instrument is None:
                 raise InstrumentNotFoundError(symbol)
-            zones.update(dict.fromkeys(_zones_of(instrument)))
+            zones.update(dict.fromkeys(zones_of(instrument)))
         class_symbols: tuple[str, ...] = ()
         class_themes: tuple[NewsTheme, ...] = ()
         if query.asset_class is not None:
@@ -108,7 +108,7 @@ class NewsService:
         )
 
 
-def _zones_of(instrument: Instrument) -> tuple[str, ...]:
+def zones_of(instrument: Instrument) -> tuple[str, ...]:
     """Zones monétaires dont les communiqués concernent l'instrument."""
     attributes = instrument.attributes
     if instrument.asset_class is AssetClass.FOREX:

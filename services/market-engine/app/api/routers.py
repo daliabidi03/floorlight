@@ -42,6 +42,7 @@ from app.api import (
     news_feeds,
     option_lab,
     pairs_backtests,
+    price_moves,
     public_catalogue,
     public_demo,
     public_market,
@@ -85,6 +86,7 @@ protected_router.include_router(news.router)
 protected_router.include_router(news_feeds.router)
 protected_router.include_router(instrument_admin.router)
 protected_router.include_router(admin_results.router)
+protected_router.include_router(price_moves.router)
 
 internal_router = APIRouter(
     prefix=INTERNAL_PREFIX,

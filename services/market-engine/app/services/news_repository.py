@@ -35,6 +35,7 @@ class NewsFilters:
     class_symbols: tuple[str, ...] = field(default_factory=tuple)
     class_themes: tuple[NewsTheme, ...] = field(default_factory=tuple)
     published_after: datetime | None = None
+    published_before: datetime | None = None
     title_pattern: str | None = None
 
     @property
@@ -235,6 +236,8 @@ class NewsRepository:
                    OR f.theme = ANY(CAST(:class_themes AS text[])))
               AND (CAST(:published_after AS timestamptz) IS NULL
                    OR a.published_at >= :published_after)
+              AND (CAST(:published_before AS timestamptz) IS NULL
+                   OR a.published_at <= :published_before)
               AND (CAST(:title_pattern AS text) IS NULL
                    OR translate(lower(a.title), :accented, :plain) LIKE :title_pattern
                       ESCAPE '\\')
@@ -252,6 +255,7 @@ class NewsRepository:
             "class_symbols": list(filters.class_symbols),
             "class_themes": [theme.value for theme in filters.class_themes],
             "published_after": filters.published_after,
+            "published_before": filters.published_before,
             "title_pattern": filters.title_pattern,
             "accented": ACCENTED,
             "plain": PLAIN,
@@ -278,6 +282,14 @@ class NewsRepository:
         query = text("SELECT DISTINCT language FROM news_feeds WHERE is_active ORDER BY language")
         with self.engine.connect() as connection:
             return list(connection.execute(query).scalars())
+
+    def oldest_published_at(self) -> datetime | None:
+        """Le plus ancien article gardé : avant lui, chercher ne trouverait rien."""
+        with self.engine.connect() as connection:
+            oldest: datetime | None = connection.execute(
+                text("SELECT min(published_at) FROM news_articles")
+            ).scalar_one()
+        return oldest
 
     def last_collected_at(self) -> datetime | None:
         with self.engine.connect() as connection:
