@@ -53,6 +53,7 @@ from app.services.strategy_showcase import (
     StrategyShowcaseRefresh,
     StrategyShowcaseRepository,
 )
+from app.services.strategy_study_repository import StrategyStudyRepository
 from app.services.world_inflation_service import CountryIndicatorRepository, WorldInflationCollector
 from app.workers.heartbeat_file import beat
 from floorlight_jobs import JobRepository
@@ -123,6 +124,7 @@ def run_official_data(settings: Settings, stop: threading.Event) -> None:
                         SimulationRepository(engine),
                         ExecutionParametersService(engine),
                     ),
+                    StrategyStudyRepository(engine),
                     lambda: datetime.now(UTC),
                 ),
                 CandleRepository(engine),

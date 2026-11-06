@@ -61,6 +61,8 @@ from app.services.scenario_repository import ScenarioRepository
 from app.services.scenario_service import ScenarioService
 from app.services.simulation_repository import SimulationRepository
 from app.services.strategy_showcase import StrategyShowcaseRepository
+from app.services.strategy_study_repository import StrategyStudyRepository
+from app.services.strategy_study_service import StrategyStudyService
 from app.services.world_inflation_service import CountryIndicatorRepository
 from floorlight_jobs import JobRepository
 
@@ -283,7 +285,18 @@ def get_backtest_service(
         BacktestRepository(engine),
         CandleRepository(engine),
         executions,
+        StrategyStudyRepository(engine),
         clock,
+    )
+
+
+def get_strategy_study_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    backtests: Annotated[BacktestService, Depends(get_backtest_service)],
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+) -> StrategyStudyService:
+    return StrategyStudyService(
+        JobRepository(engine), StrategyStudyRepository(engine), backtests, clock
     )
 
 
@@ -417,6 +430,7 @@ ExecutionParametersManager = Annotated[
 ]
 ExecutionSimulator = Annotated[ExecutionService, Depends(get_execution_service)]
 Backtests = Annotated[BacktestService, Depends(get_backtest_service)]
+StrategyStudies = Annotated[StrategyStudyService, Depends(get_strategy_study_service)]
 PairsBacktests = Annotated[PairsBacktestService, Depends(get_pairs_backtest_service)]
 Scenarios = Annotated[ScenarioService, Depends(get_scenario_service)]
 ScenarioAdmin = Annotated[ScenarioAdminService, Depends(get_scenario_admin_service)]

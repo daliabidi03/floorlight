@@ -2124,3 +2124,46 @@ Le score de Brier vaut la moyenne de (p − y)², avec y = 1 si le contrat est s
 **Exemple à la main.** Capital 100, primes nettes 100 par an. Sinistres de 150 puis 200 : fin d'année 1, 50 ; fin d'année 2, −50 : ruine. Aucune ruine sur 1 000 simulations : Wilson donne de 0 à 0,38 %, et non zéro.
 
 **Unité :** probabilité. **Source :** E. B. Wilson, « Probable Inference », *JASA*, 1927. **Test :** `test_the_ruin_by_hand`, `test_a_recovery_does_not_cancel_a_ruin`, `test_the_wilson_interval_by_hand`, `test_more_capital_never_raises_the_ruin`.
+
+## Fonctionnalités originales (F-EXT)
+
+### F-EXT-01 — Le ratio de Sharpe dégonflé
+
+**Pourquoi.** Parmi N essais sans aucun talent, le meilleur Sharpe dépasse zéro par pur hasard. Le ratio dégonflé mesure ce qui reste une fois ce hasard retiré.
+
+**Repère du hasard.** SR₀ = σ × ((1 − γ) × Φ⁻¹(1 − 1/N) + γ × Φ⁻¹(1 − 1/(N × e))), où σ est l'écart-type des Sharpe des essais et γ = 0,5772 la constante d'Euler-Mascheroni. Avec un seul essai, SR₀ = 0.
+
+**Ratio dégonflé.** DSR = Φ( (SR − SR₀) × √(T − 1) / √(1 − γ₃ × SR + (γ₄ − 1)/4 × SR²) ), avec T le nombre de séances, γ₃ l'asymétrie et γ₄ le kurtosis des rendements journaliers. Sharpe et σ sont journaliers, jamais annualisés ici.
+
+**Exemple à la main.** 10 essais, σ = 0,02 : Φ⁻¹(0,9) = 1,2816 et Φ⁻¹(1 − 1/(10 × 2,7183)) = 1,7885. SR₀ = 0,02 × (0,4228 × 1,2816 + 0,5772 × 1,7885) = 0,02 × 1,5742 = 0,0315.
+
+Puis SR = 0,08, T = 500, loi normale (γ₃ = 0, γ₄ = 3) : (0,08 − 0,0315) × √499 = 1,0839 ; le dénominateur vaut √(1 + 0,5 × 0,0064) = 1,0016 ; 1,0839 / 1,0016 = 1,0822 ; Φ(1,0822) = 0,860.
+
+**Unité :** probabilité. **Source :** D. H. Bailey et M. López de Prado, « The Deflated Sharpe Ratio », *The Journal of Portfolio Management*, 2014. **Test :** `test_the_expected_maximum_by_hand`, `test_the_deflated_sharpe_by_hand`.
+
+### F-EXT-02 — La règle d'avertissement du surapprentissage
+
+**Définition.** L'écran avertit si le Sharpe des séances vues est positif et que :
+
+1. le Sharpe des séances gardées vaut moins de la moitié de celui des séances vues (ou n'existe pas) ;
+2. ou le Sharpe dégonflé reste sous 95 %.
+
+**Exemple à la main.** Sharpe vu 2,0, Sharpe gardé 0,9 : 0,9 < 1,0, avertissement. Sharpe gardé 1,2 et dégonflé 0,97 : aucun. Sharpe gardé 1,2 et dégonflé 0,90 : avertissement.
+
+**Séparation.** Les 20 % de séances les plus récentes de la période sont gardées. Sur 100 séances à partir du rang 10, la première séance gardée a le rang 10 + 80 = 90.
+
+**Unité :** règle. **Test :** `test_half_the_sharpe_lost_gives_a_warning`, `test_a_low_deflated_sharpe_gives_a_warning`, `test_a_steady_strategy_gives_no_warning`, `test_the_last_fifth_of_the_period_is_set_aside`.
+
+### F-EXT-03 — Le bootstrap par blocs
+
+**Définition.** Pour chaque séance t de la période : g_t = ouverture_t / clôture_(t−1) et s_t = clôture_t / ouverture_t. Un chemin tire au hasard, avec remise, des blocs de 20 séances consécutives (le bloc reprend au début s'il dépasse la fin), jusqu'à couvrir la période. Puis, en partant de la clôture de la veille de la période :
+
+ouverture'_t = clôture'_(t−1) × g_k, clôture'_t = ouverture'_t × s_k, où k est la séance tirée.
+
+La première séance connue n'a pas de veille : son g vaut 1.
+
+**Paramètres.** 200 chemins, blocs de 20 séances, graine fixe enregistrée avec le résultat. Chaque chemin est rejoué avec le même moteur et les mêmes frais. L'éventail donne, séance par séance, les centiles 5, 50 et 95 de la valeur.
+
+**Exemple à la main.** Clôture de la veille 100. Séance tirée : g = 1,01 et s = 0,98. Ouverture 101, clôture 98,98.
+
+**Unité :** prix, puis valeur du portefeuille en devise de l'instrument. **Source :** H. R. Künstler, « The Jackknife and the Bootstrap for General Stationary Observations », *The Annals of Statistics*, 1989. **Test :** `test_blocks_keep_neighbouring_sessions_together`, `test_a_resampled_history_keeps_the_calendar_and_the_warm_up`, `test_a_period_starting_with_the_history_does_not_read_its_last_session`.

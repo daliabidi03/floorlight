@@ -43,6 +43,7 @@ function stubAnalyses(handlers: Record<string, FakeHandler> = {}, account = TRAD
     "GET /api/v1/market/backtests/b1": () => jsonResponse(200, FIRST),
     "GET /api/v1/market/backtests/b2": () => jsonResponse(200, SECOND),
     "GET /api/v1/market/pairs-backtests": () => jsonResponse(200, []),
+    "GET /api/v1/market/strategy-studies": () => jsonResponse(200, []),
     "GET /api/v1/ai/prediction-analyses": () => jsonResponse(200, []),
     "GET /api/v1/ai/asset-analyses": () => jsonResponse(200, []),
     ...handlers,
@@ -376,6 +377,38 @@ describe("Mes analyses (UI-09)", () => {
     await waitFor(() => {
       expect(screen.getByText("Aucun backtest enregistré")).toBeInTheDocument();
     });
+  });
+
+  it("range les tests de robustesse, chacun rouvert par son adresse (EXT-14, EXT-15)", async () => {
+    stubAnalyses({
+      "GET /api/v1/market/strategy-studies": () =>
+        jsonResponse(200, [
+          {
+            id: "s1",
+            kind: "PATHS",
+            name: "Momentum sur KO : 200 chemins",
+            createdAt: "2026-11-07T10:00:00Z",
+          },
+          {
+            id: "s2",
+            kind: "TUNING",
+            name: "Réglage de Momentum sur KO",
+            createdAt: "2026-11-07T10:01:00Z",
+          },
+        ]),
+    });
+    await renderAppAt("/my-analyses");
+
+    expect(await screen.findByRole("link", { name: /200 chemins/ })).toHaveAttribute(
+      "href",
+      "/strategies?chemins=s1",
+    );
+    expect(screen.getByRole("link", { name: "Réglage de Momentum sur KO" })).toHaveAttribute(
+      "href",
+      "/strategies?reglage=s2",
+    );
+    expect(screen.getByText("Éventail des chemins")).toBeInTheDocument();
+    expect(screen.getByText("Surapprentissage")).toBeInTheDocument();
   });
 
   it("ne demande pas de backtests à un rôle qui n'en lance pas", async () => {

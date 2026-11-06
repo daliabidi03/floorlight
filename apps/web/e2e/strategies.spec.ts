@@ -7,6 +7,8 @@ import { collectConsoleProblems, isAgainstRunningStack, signInAsNewClient } from
 
 /** Un backtest de 4 stratégies sur 5 ans prend quelques secondes ; la CI a 2 processeurs. */
 const BACKTEST_TIMEOUT_MS = 60_000;
+/** 200 rejeux de 5 ans (EXT-15), ou 24 réglages (EXT-14), sur le même worker. */
+const ROBUSTNESS_TIMEOUT_MS = 240_000;
 
 /** « 2026-10-26 » → « 26/10/2026 ». */
 function frenchDay(day: string): string {
@@ -36,6 +38,49 @@ async function runBacktest(page: Page): Promise<string> {
  */
 test.describe("stratégies sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
+
+  test("un client éprouve son résultat : surapprentissage, éventail, Mes analyses", async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(ROBUSTNESS_TIMEOUT_MS * 2 + 60_000);
+    const consoleProblems = collectConsoleProblems(page);
+    await signInAsNewClient(page, "robustesse");
+    await page.goto("/strategies");
+    await expect(page.getByLabel("Début")).not.toHaveValue("");
+    const name = await runBacktest(page);
+    await expect(page.getByRole("heading", { level: 2, name })).toBeVisible();
+
+    await page.getByLabel("Stratégie à tester").selectOption({ label: "Momentum" });
+    await page.getByRole("button", { name: "Chercher le surapprentissage" }).click();
+    await expect(page.getByRole("heading", { name: /^Réglage de Momentum sur KO/ })).toBeVisible({
+      timeout: ROBUSTNESS_TIMEOUT_MS,
+    });
+    await expect(page.getByRole("table", { name: /Séances vues jusqu'au/ })).toBeVisible();
+    await expect(page.locator("dt", { hasText: "Sharpe dégonflé" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Voir 200 chemins possibles" }).click();
+    await expect(
+      page.getByRole("heading", { name: /^200 chemins possibles pour Momentum/ }),
+    ).toBeVisible({
+      timeout: ROBUSTNESS_TIMEOUT_MS,
+    });
+    await expect(page.getByText(/Neuf chemins sur dix/)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Pire baisse de chaque chemin" })).toBeVisible();
+    const axe = await analyzeAccessibility(page);
+    expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+
+    await page.goto("/my-analyses");
+    await page.getByRole("link", { name: /Momentum sur KO : 200 chemins/ }).click();
+    await expect(
+      page.getByRole("heading", { name: /^200 chemins possibles pour Momentum/ }),
+    ).toBeVisible();
+
+    await page.goto("/my-analyses");
+    await page.getByRole("link", { name: "Réglage de Momentum sur KO" }).click();
+    await expect(page.getByRole("heading", { name: /^Réglage de Momentum sur KO/ })).toBeVisible();
+
+    expect(consoleProblems, testInfo.title).toEqual([]);
+  });
 
   test("un client compare quatre stratégies, puis rouvre le résultat", async ({
     page,

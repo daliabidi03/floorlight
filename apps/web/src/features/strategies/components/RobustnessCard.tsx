@@ -1,0 +1,110 @@
+import { useState } from "react";
+
+import type {
+  BacktestResponse,
+  StrategyTemplateResponse,
+} from "@/shared/lib/api/generated/market-engine";
+import { Button } from "@/shared/ui/Button";
+import { Card } from "@/shared/ui/Card";
+import { ErrorState } from "@/shared/ui/ErrorState";
+import { JobProgress } from "@/shared/ui/JobProgress";
+import { Notice } from "@/shared/ui/Notice";
+import { SelectField } from "@/shared/ui/SelectField";
+import { TermLabel } from "@/shared/ui/TermLabel";
+
+import { useRobustnessStudy } from "../hooks/useRobustnessStudy";
+import { isFinished } from "../utils/job-message";
+import { isTunable } from "../utils/robustness";
+
+interface RobustnessCardProps {
+  backtest: BacktestResponse;
+  templates: readonly StrategyTemplateResponse[];
+}
+
+/**
+ * Peut-on croire ce backtest ? Deux tests lancés à la demande (EXT-14, EXT-15) : l'éventail des
+ * chemins possibles, et le réglage jugé sur des séances gardées. Une référence sans réglage n'a
+ * que le premier.
+ */
+export function RobustnessCard({ backtest, templates }: RobustnessCardProps) {
+  const study = useRobustnessStudy();
+  const [strategyKey, setStrategyKey] = useState(backtest.strategies[0]?.key ?? "");
+  const strategy = backtest.strategies.find((item) => item.key === strategyKey);
+  const canTune = strategy !== undefined && isTunable(strategy.templateId, templates);
+  const isBusy = study.isStarting || (study.job !== null && !isFinished(study.job.status));
+
+  return (
+    <Card
+      title="Peut-on croire ce résultat ?"
+      description="Un backtest n'est qu'une histoire parmi d'autres : ces deux tests disent quelle confiance lui accorder."
+      headingLevel={3}
+    >
+      <div className="flex flex-col gap-4">
+        {backtest.strategies.length > 1 && (
+          <SelectField
+            label="Stratégie à tester"
+            className="max-w-sm"
+            value={strategyKey}
+            options={backtest.strategies.map((item) => ({ value: item.key, label: item.name }))}
+            onChange={(event) => {
+              setStrategyKey(event.target.value);
+            }}
+          />
+        )}
+        <div className="flex flex-wrap gap-3">
+          <Button
+            variant="secondary"
+            disabled={isBusy}
+            onClick={() => {
+              study.runPaths(backtest.id, strategyKey);
+            }}
+          >
+            Voir 200 chemins possibles
+          </Button>
+          {canTune && (
+            <Button
+              variant="secondary"
+              disabled={isBusy}
+              onClick={() => {
+                study.runTuning({
+                  symbol: backtest.symbol,
+                  firstDay: backtest.firstDay,
+                  lastDay: backtest.lastDay,
+                  initialCapital: backtest.initialCapital,
+                  templateId: strategy.templateId ?? "",
+                });
+              }}
+            >
+              Chercher le surapprentissage
+            </Button>
+          )}
+        </div>
+        <p className="text-sm text-text-muted">
+          <TermLabel label="Le bootstrap par blocs" code="block-bootstrap" /> refait l'historique ;
+          le <TermLabel label="surapprentissage" code="overfitting" /> se voit sur des séances
+          gardées de côté.{" "}
+          {!canTune && "Cette stratégie n'a aucun réglage à vérifier : seul l'éventail s'applique."}
+        </p>
+        {study.problem !== null && (
+          <Notice tone="error" title="Test refusé">
+            {study.problem}
+          </Notice>
+        )}
+        {study.jobId !== null && study.job !== null && (
+          <JobProgress
+            title="Test de robustesse"
+            status={study.job.status}
+            progress={study.job.progress}
+            message={study.job.message}
+            error={study.job.error}
+            onCancel={study.cancel}
+            isCancelling={study.isCancelling}
+          />
+        )}
+        {study.jobId !== null && study.job === null && study.jobError !== null && (
+          <ErrorState message="Ce calcul est introuvable ou n'est plus lisible." />
+        )}
+      </div>
+    </Card>
+  );
+}

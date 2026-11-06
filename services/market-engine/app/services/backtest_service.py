@@ -28,6 +28,7 @@ from app.services.backtest_repository import (
 from app.services.candle_repository import SYNTHETIC_SOURCE, CandleRepository, HistoryRange
 from app.services.errors import NotFoundError, RuleViolationError
 from app.services.execution_service import ExecutionContext, ExecutionService
+from app.services.strategy_study_repository import StrategyStudyRepository
 from floorlight_execution_model import MODEL_VERSION
 from floorlight_jobs import Job, JobFailedError, JobRepository, ProgressReporter
 
@@ -100,12 +101,14 @@ class BacktestService:
         backtests: BacktestRepository,
         candles: CandleRepository,
         executions: ExecutionService,
+        trials: StrategyStudyRepository,
         clock: Callable[[], datetime],
     ) -> None:
         self.jobs = jobs
         self.backtests = backtests
         self.candles = candles
         self.executions = executions
+        self.trials = trials
         self.clock = clock
 
     def templates(self) -> tuple[StrategyTemplate, ...]:
@@ -118,7 +121,7 @@ class BacktestService:
                 "STRATEGY_COUNT", f"De 1 à {MAX_STRATEGIES} stratégies par backtest."
             )
         self.executions.context_of(request.symbol)
-        self._check_period(request)
+        self.check_period(request)
         for choice in request.strategies:
             _protected(_rules_of(choice), request)
         return self.jobs.enqueue(owner_id, BACKTEST_KIND, _request_to_json(request), self.clock())
@@ -146,14 +149,30 @@ class BacktestService:
             created_at=self.clock(),
         )
         self.backtests.save(backtest)
+        self._count_trials(backtest)
         return backtest.id
+
+    def _count_trials(self, backtest: StoredBacktest) -> None:
+        """EXT-14 : un backtest est un essai de réglage comme un autre."""
+        for strategy in backtest.strategies:
+            template = find_template(strategy.template_id or "")
+            if template is None or not template.parameters:
+                continue
+            self.trials.record_trials(
+                backtest.owner_id,
+                backtest.symbol,
+                (backtest.first_day, backtest.last_day),
+                template.id,
+                [template.resolved(strategy.parameters)],
+                self.clock(),
+            )
 
     def compute(
         self, request: BacktestRequest, report: Callable[[int, str], None]
     ) -> ComputedBacktest:
         """Le calcul seul : historique, puis chaque stratégie avec le modèle d'exécution unique."""
         report(READING_PROGRESS, "Lecture de l'historique")
-        bars, sources = self._history(request)
+        bars, sources = self.history_of(request)
         first_index = next(
             (index for index, bar in enumerate(bars) if bar.day >= request.first_day), len(bars)
         )
@@ -164,7 +183,7 @@ class BacktestService:
                 f"il en faut au moins {MIN_TRADING_DAYS}."
             )
         context = self.executions.context_of(request.symbol)
-        costs = _costs(context)
+        costs = costs_of(context)
         strategies: list[StoredStrategy] = []
         count = len(request.strategies)
         for index, choice in enumerate(request.strategies):
@@ -230,7 +249,7 @@ class BacktestService:
     def summaries(self, owner_id: UUID) -> list[BacktestSummary]:
         return self.backtests.list_for_owner(owner_id)
 
-    def _check_period(self, request: BacktestRequest) -> None:
+    def check_period(self, request: BacktestRequest) -> None:
         if (request.last_day - request.first_day).days < MIN_CALENDAR_DAYS:
             raise RuleViolationError(
                 "PERIOD_TOO_SHORT", "La période doit couvrir au moins un mois."
@@ -243,7 +262,7 @@ class BacktestService:
                 f"{bounds.last_day:%d/%m/%Y}.",
             )
 
-    def _history(self, request: BacktestRequest) -> tuple[list[DailyBar], list[str]]:
+    def history_of(self, request: BacktestRequest) -> tuple[list[DailyBar], list[str]]:
         """Séances jusqu'au dernier jour demandé, avec celles d'avant qui amorcent les
         indicateurs ; une seule bougie par jour, et la source de chacune."""
         stored = self.candles.load(
@@ -296,7 +315,7 @@ def _protected(chosen: ChosenRules, request: BacktestRequest) -> ChosenRules:
     return ChosenRules(chosen.name, chosen.template_id, rules)
 
 
-def _costs(context: ExecutionContext) -> InstrumentCosts:
+def costs_of(context: ExecutionContext) -> InstrumentCosts:
     return InstrumentCosts(
         parameters=context.parameters,
         tick_size=context.instrument.tick_size,

@@ -49,6 +49,7 @@ from app.api import (
     public_places,
     scenario_admin,
     scenarios,
+    strategy_studies,
 )
 from app.api.internal_access import INTERNAL_PREFIX, require_service_token
 from floorlight_auth import AUTHENTICATION_RESPONSES, get_authenticated_user
@@ -67,6 +68,7 @@ protected_router = APIRouter(
 protected_router.include_router(access.router)
 protected_router.include_router(catalogue.router)
 protected_router.include_router(market_status.router)
+protected_router.include_router(strategy_studies.router)
 protected_router.include_router(market_overview.router)
 protected_router.include_router(candles.router)
 protected_router.include_router(engine_settings.router)
