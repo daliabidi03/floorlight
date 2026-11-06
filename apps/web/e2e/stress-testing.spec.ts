@@ -5,6 +5,7 @@ import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session
 
 const ANALYST_EMAIL = "analyste@floorlight.test";
 const GENERATION_TIMEOUT_MS = 30_000;
+const COMPARISON_TIMEOUT_MS = 90_000;
 
 /**
  * Stress testing sur la plateforme réelle (ST-00) : un analyste lit le panel de banques, et chaque
@@ -87,6 +88,25 @@ test.describe("stress testing sur la plateforme démarrée", () => {
 
     await page.getByRole("button", { name: `Retirer ${name}` }).click();
     await expect(page.getByRole("region", { name: "Mes scénarios" })).not.toContainText(name);
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("trois familles de modèles jugées sur la crise de 2008", async ({ page }) => {
+    test.setTimeout(test.info().timeout + COMPARISON_TIMEOUT_MS);
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, ANALYST_EMAIL);
+    await page.goto("/stress-testing");
+    await page.getByRole("tab", { name: "Modèles" }).click();
+
+    await page.getByRole("button", { name: "Comparer les modèles" }).click();
+
+    const scores = page.getByRole("table", {
+      name: "Mesures des modèles : Variation des créances classées",
+    });
+    await expect(scores).toContainText("Forêt aléatoire", { timeout: COMPARISON_TIMEOUT_MS });
+    await expect(scores).toContainText("Réseau de neurones");
+    await expect(scores).toContainText("Régression linéaire");
+    await expect(page.getByText(/référence/).first()).toBeVisible();
     expect(consoleProblems).toEqual([]);
   });
 

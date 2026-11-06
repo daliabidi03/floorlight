@@ -25,6 +25,13 @@ METHOD = (
 )
 
 
+MODEL_METHOD = (
+    "Chaque modèle apprend sur 400 banques américaines jusqu'en 2006, puis prédit 2007 à 2010, "
+    "qu'il n'a jamais vues. La chaîne de calcul garde la régression : une forêt ou un réseau peut "
+    "améliorer une banque quand le choc grandit, et aucun ne se transpose à des ratios tunisiens."
+)
+
+
 class ShockResponse(CamelModel):
     variable: str
     label: str
@@ -132,6 +139,54 @@ class StressRunResponse(StressRunSummaryResponse):
     unemployment_sensitivity: float
     rate_sensitivity: float
     method: str = METHOD
+
+
+class ModelScoresResponse(CamelModel):
+    family: str = Field(examples=["RANDOM_FOREST"])
+    label: str
+    rmse: float
+    mae: float
+    r2: float
+
+
+class FactorImportanceResponse(CamelModel):
+    feature: str
+    label: str
+    importance: float = Field(description="Moyenne des |SHAP| sur la forêt aléatoire")
+
+
+class TargetComparisonResponse(CamelModel):
+    target: str
+    label: str
+    scores: list[ModelScoresResponse] = Field(description="Du meilleur au moins bon")
+    best_family: str
+    beats_reference: bool
+    importance: list[FactorImportanceResponse]
+
+
+class ModelComparisonResponse(CamelModel):
+    id: UUID
+    computed_at: datetime
+    train_rows: int
+    test_rows: int
+    last_training_year: int
+    last_test_year: int
+    seed: int
+    mlflow_run_id: str
+    targets: list[TargetComparisonResponse]
+    method: str = MODEL_METHOD
+
+
+class LatestComparisonResponse(CamelModel):
+    comparison: ModelComparisonResponse | None
+
+
+def to_latest_comparison(content: dict[str, Any] | None) -> LatestComparisonResponse:
+    if content is None:
+        return LatestComparisonResponse(comparison=None)
+    return LatestComparisonResponse(
+        comparison=ModelComparisonResponse.model_validate(content, by_name=True)
+    )
 
 
 def to_scenario_response(kind: str, scenario: Scenario) -> ScenarioResponse:

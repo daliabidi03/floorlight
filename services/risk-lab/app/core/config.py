@@ -35,6 +35,7 @@ class Settings(BaseSettings):
     redis_port: int = Field(default=6379, alias="REDIS_PORT")
     redis_password: str | None = Field(default=None, alias="REDIS_PASSWORD")
     heartbeat_file: Path | None = Field(default=None, alias="HEARTBEAT_FILE")
+    mlflow_tracking_uri: str = Field(default="http://mlflow:5000", alias="MLFLOW_TRACKING_URI")
 
 
 @lru_cache

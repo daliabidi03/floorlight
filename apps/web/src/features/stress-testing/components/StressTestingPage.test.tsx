@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import type {
   BankDetailResponse,
   BankSummaryResponse,
+  ModelComparisonResponse,
   RankedScenarioResponse,
   ScenarioResponse,
   ShockBoundsResponse,
@@ -131,6 +132,28 @@ const RANKED: RankedScenarioResponse = {
   consequence: "La solvabilité perd 4,2 points et reste au-dessus du minimum.",
 };
 
+const COMPARISON: ModelComparisonResponse = {
+  id: "c1",
+  computedAt: "2026-11-06T09:00:00Z",
+  trainRows: 1817,
+  testRows: 1370,
+  lastTrainingYear: 2006,
+  lastTestYear: 2010,
+  seed: 20261106,
+  mlflowRunId: "run-1",
+  method: "Apprentissage jusqu'en 2006.",
+  targets: [
+    {
+      target: "npl_change",
+      label: "Variation des créances classées",
+      scores: [{ family: "NAIVE", label: "Référence", rmse: 2.292, mae: 1.239, r2: -0.064 }],
+      bestFamily: "NAIVE",
+      beatsReference: false,
+      importance: [{ feature: "npl_before", label: "les créances", importance: 0.35 }],
+    },
+  ],
+};
+
 function stubBanks(handlers: Record<string, FakeHandler> = {}) {
   return stubPlatform({
     ...sessionHandlers(ANALYST),
@@ -139,6 +162,7 @@ function stubBanks(handlers: Record<string, FakeHandler> = {}) {
     "GET /api/v1/risk-lab/scenarios": () => jsonResponse(200, [SCENARIO]),
     "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, []),
     "GET /api/v1/risk-lab/scenarios/bounds": () => jsonResponse(200, BOUNDS),
+    "GET /api/v1/risk-lab/model-comparisons/latest": () => jsonResponse(200, { comparison: null }),
     "GET /api/v1/risk-lab/scenarios/rankings/CONVENTIONAL-SECTOR": () =>
       jsonResponse(200, [RANKED]),
     "GET /api/v1/risk-lab/scenarios/rankings/ISLAMIC-SECTOR": () => jsonResponse(200, [RANKED]),
@@ -263,6 +287,31 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
         shocks: [{ variable: "GDP_GROWTH", values: [-4, -2, 0] }],
       });
     });
+  });
+
+  it("invite à comparer les modèles, puis montre les mesures sur la crise (ST-MDL-07)", async () => {
+    const user = userEvent.setup();
+    stubBanks();
+    await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Modèles" }));
+
+    expect(await screen.findByText("Pas encore de comparaison")).toBeInTheDocument();
+  });
+
+  it("dit quand aucun modèle ne bat la référence", async () => {
+    const user = userEvent.setup();
+    stubBanks({
+      "GET /api/v1/risk-lab/model-comparisons/latest": () =>
+        jsonResponse(200, { comparison: COMPARISON }),
+    });
+    await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Modèles" }));
+
+    const table = await screen.findByRole("table", {
+      name: "Mesures des modèles : Variation des créances classées",
+    });
+    expect(table).toHaveTextContent("2,292");
+    expect(screen.getByText(/Aucun modèle ne bat la référence/)).toBeInTheDocument();
   });
 
   it("propose de réessayer quand le service ne répond pas", async () => {

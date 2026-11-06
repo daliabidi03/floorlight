@@ -71,3 +71,21 @@ Tout le calcul tient dans `domain/stress_chain.py`, sans base ni réseau. **Bila
 - **Test inversé :** le gradient de la solvabilité, multiplié par la covariance, donne le sens de choc le plus plausible (une perte donnée au plus court chemin en distance de Mahalanobis). Une dichotomie trouve l'ampleur qui atteint le seuil. Une banque déjà sous le seuil, ou qui résiste à 8 écarts types, reçoit une explication.
 - **Plausibilité :** distance de Mahalanobis sur l'année la plus extrême, transformée en indice de 0 à 100. **Ce n'est pas une probabilité**, et l'écran le dit. Défaut, garanties et revenus n'ont pas d'historique public : ils comptent par un repère annuel posé par l'équipe.
 - **Classement (ST-SCN-11) :** sévérité pondérée par la plausibilité. Un scénario très grave mais invraisemblable passe après un scénario moins grave et courant.
+
+## D7 — Trois familles comparées sur une vraie crise (tranche 8d)
+
+Régression linéaire, forêt aléatoire et réseau de neurones, face à la référence « rien ne change ». Apprentissage sur les banques américaines jusqu'en 2006, test sur 2007 à 2010. Variables de la banque : celles de l'année d'avant ; macroéconomie : celle de l'année prédite, ce qu'un scénario fournit.
+
+**Résultat du 06/11/2026, créances classées :** RMSE de 2,29 points pour la référence, 2,31 pour la régression, 2,36 pour la forêt, 2,68 pour le réseau. **Aucun modèle ne bat la référence.** Appris sur des années calmes, aucun n'a vu de crise. **ROA :** la forêt fait le mieux (1,51 contre 1,58). L'écran le dit tel quel.
+
+**Pourquoi la chaîne garde la régression, et pas le meilleur modèle :**
+
+| Critère | Régression | Forêt, réseau |
+|---|---|---|
+| Un choc plus fort ne peut pas améliorer la banque | oui, avec les signes contraints | non garanti |
+| Se transpose à des ratios tunisiens dix fois plus élevés | oui : variation relative | non : hors de leur zone d'apprentissage |
+| Se vérifie à la main | oui | non |
+
+Le gain de RMSE ne justifierait pas de perdre la monotonie, propriété exigée par le plan de la Phase 8. Les modèles ML servent à comparer et à montrer ce qui pèse, pas à piloter la chaîne.
+
+**scikit-learn plutôt que PyTorch et XGBoost :** le critère demande un réseau et une forêt, et risk-lab n'a pas besoin de plus. Son image reste plus légère que celle d'ai-service. Les trois familles et la référence sont enregistrées dans MLflow.

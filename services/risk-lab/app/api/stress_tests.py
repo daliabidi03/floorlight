@@ -5,11 +5,12 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Path, Response, status
 
-from app.api.dependencies import Scenarios, StressTests
+from app.api.dependencies import Scenarios, StressModels, StressTests
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.schemas.jobs import JobResponse, to_job_response
 from app.schemas.stress_tests import (
+    LatestComparisonResponse,
     RankedScenarioResponse,
     ScenarioGenerationRequest,
     ScenarioRequest,
@@ -19,6 +20,7 @@ from app.schemas.stress_tests import (
     StressRunSummaryResponse,
     StressTestRequest,
     shock_bounds,
+    to_latest_comparison,
     to_ranked_response,
     to_run_response,
     to_run_summary,
@@ -122,6 +124,31 @@ def rank_stress_scenarios(
     scenarios: Scenarios,
 ) -> list[RankedScenarioResponse]:
     return [to_ranked_response(item) for item in scenarios.ranking(user, bank_code)]
+
+
+@router.post(
+    "/model-comparisons",
+    operation_id="startModelComparison",
+    summary="Comparer les familles de modèles sur la crise de 2008 : un calcul long",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=JobResponse,
+)
+def start_model_comparison(
+    user: CurrentUser, models: StressModels, response: Response
+) -> JobResponse:
+    job = models.enqueue(user)
+    response.headers["Location"] = f"{API_PREFIX}/jobs/{job.id}"
+    return to_job_response(job)
+
+
+@router.get(
+    "/model-comparisons/latest",
+    operation_id="getLatestModelComparison",
+    summary="La dernière comparaison des modèles, rien s'il n'y en a pas encore",
+    response_model=LatestComparisonResponse,
+)
+def get_latest_model_comparison(models: StressModels) -> LatestComparisonResponse:
+    return to_latest_comparison(models.latest())
 
 
 @router.post(

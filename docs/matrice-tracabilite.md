@@ -138,7 +138,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **ST-MDL-04** | Détecter les situations de vulnérabilité | P8 | risk-lab `domain/stress_outcome` | Stress testing (`/stress-testing`) › zones | `test_stress_outcome.py` · **reste** : seuils paramétrables (8g) | 🟨 |
 | **ST-MDL-05** | Évaluer la résilience des établissements bancaires | P8 | risk-lab `domain/stress_outcome` | Stress testing (`/stress-testing`) › score, besoin en capital, année de franchissement | `test_stress_outcome.py` | ✅ |
 | **ST-MDL-06** | Comparer différents scénarios de stress | P8 | risk-lab | Stress testing › Modèles · Résultats | — | ⬜ |
-| **ST-MDL-07** | Comparer plusieurs modèles pour identifier les approches les plus performantes | P8 | risk-lab | Stress testing › Modèles · Résultats | — | ⬜ |
+| **ST-MDL-07** | Comparer plusieurs modèles pour identifier les approches les plus performantes | P8 | risk-lab `ml/stress_models`, `services/stress_model_service`, MLflow | Stress testing › Modèles · `POST /api/v1/risk-lab/model-comparisons` (202, job) · `GET /api/v1/risk-lab/model-comparisons/latest` | `test_stress_models.py` (crise jamais vue, reproductibilité), `test_model_comparison_integration.py`, `stress-testing.spec.ts` | ✅ |
 | **ST-RES-01** | Tableaux de bord | P8 | risk-lab | Stress testing › Résultats | — | ⬜ |
 | **ST-RES-02** | Graphiques | P8 | risk-lab | Stress testing › Résultats | — | ⬜ |
 | **ST-RES-03** | Indicateurs de risque | P8 | risk-lab | Stress testing › Résultats | — | ⬜ |

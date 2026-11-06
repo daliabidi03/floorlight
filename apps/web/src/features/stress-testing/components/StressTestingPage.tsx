@@ -9,6 +9,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { useBanks } from "../hooks/useBanks";
 import { useStressRun, useStressRuns, useStressScenarios } from "../hooks/useStressTests";
 import { BankPanels } from "./BankPanels";
+import { ModelComparisonPanel } from "./ModelComparisonPanel";
 import { ScenarioEditor } from "./ScenarioEditor";
 import { ScenarioGeneration } from "./ScenarioGeneration";
 import { ScenarioList } from "./ScenarioList";
@@ -16,7 +17,7 @@ import { ScenarioRanking } from "./ScenarioRanking";
 import { StressRunResult } from "./StressRunResult";
 import { StressTestForm } from "./StressTestForm";
 
-type StressTab = "test" | "scenarios" | "banks";
+type StressTab = "test" | "scenarios" | "models" | "banks";
 
 const OWN_KINDS = ["CUSTOM", "MONTE_CARLO", "REVERSE"];
 
@@ -67,6 +68,11 @@ export function StressTestingPage() {
                   />
                 </div>
               ),
+            },
+            {
+              value: "models",
+              label: "Modèles",
+              content: <ModelComparisonPanel />,
             },
             {
               value: "banks",

@@ -5,7 +5,7 @@
 
 ---
 
-## 06/11/2026 — Tranche 8c : scénarios modifiables, générés et classés
+## 06/11/2026 — Tranches 8c et 8d : scénarios et comparaison des modèles
 
 ### Fait
 
@@ -17,9 +17,11 @@
 - **Écran en trois onglets :** Lancer un test, Scénarios, Banques.
 - **Vérifié en lançant :** parcours réel (composer, générer un test inversé, classer, retirer), console propre.
 
+- **Tranche 8d, comparaison des modèles (ST-MDL-07, ADR-037 D7) :** régression, forêt aléatoire et réseau de neurones, face à la référence, appris jusqu'en 2006 et testés sur 2007 à 2010, enregistrés dans MLflow. **Aucun modèle ne bat la référence sur les créances classées** : ils n'avaient jamais vu de crise. L'écran le dit. La chaîne garde la régression, seule à garantir qu'un choc plus fort n'améliore pas la banque.
+
 ### Prochaine étape
 
-Tranche 8d : comparer trois familles de modèles, validation sur la crise de 2008.
+Tranche 8e : résultats, trajectoires, carte de chaleur, comparaison par type de banque, PDF.
 
 ### Problèmes ouverts
 

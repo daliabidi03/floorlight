@@ -197,6 +197,7 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ST-12 | Plausibilité d'un scénario | ST-SCN-11 | `scenario_plausibility.py` | `test_scenario_plausibility.py` | ✅ |
 | F-ST-13 | Monte Carlo | ST-SCN-02 | `scenario_generation.py` (`monte_carlo`) | `test_scenario_generation.py` | ✅ |
 | F-ST-14 | Stress test inversé | ST-SCN-02 | `scenario_generation.py` (`reverse_stress_test`) | `test_scenario_generation.py` | ✅ |
+| F-ST-15 | Comparaison des modèles sur une crise | ST-MDL-07 | `stress_models.py` | `test_stress_models.py` | ✅ |
 
 ## Marché (F-MKT)
 
@@ -1930,6 +1931,16 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 - **Implémentation :** `scenario_generation.py` (`reverse_stress_test`)
 - **Tests :** `test_scenario_generation.py` (la solvabilité atteint le seuil à 0,1 point près)
 - **Affichage :** Stress testing › Générer un scénario.
+
+### F-ST-15 — La comparaison des modèles sur une crise
+
+- **Exigences :** ST-MDL-07, ADR-037 D7.
+- **Mesures :** $RMSE = \sqrt{\frac{1}{n}\sum (y_i - \hat y_i)^2}$ ; $MAE = \frac{1}{n}\sum |y_i - \hat y_i|$ ; $R^2 = 1 - \frac{\sum (y_i - \hat y_i)^2}{\sum (y_i - \bar y)^2}$. Un $R^2$ négatif : le modèle fait moins bien que la moyenne.
+- **Exemple calculé à la main :** réel (1, 3), prédit (2, 2) : RMSE = **1**, MAE = **1**, $R^2 = 1 - 2/2 =$ **0**.
+- **Découpage :** apprentissage jusqu'en 2006, test sur 2007 à 2010 ; aucune ligne de test n'entre dans l'apprentissage (test dédié).
+- **Implémentation :** `risk-lab/app/ml/stress_models.py`
+- **Tests :** `test_stress_models.py`, `test_model_comparison_integration.py`
+- **Affichage :** Stress testing › Modèles.
 
 ## Actuariat (F-ACT)
 
