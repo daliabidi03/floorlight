@@ -26,6 +26,18 @@
 
 - Section 6 de la demande : logo et palette sur le reste du site, puis tranche 7e.
 
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `77ac7d8` | vert : 1 084 web, 22 + 43 + 18 + 33 + 16 + 3 bibliothèques Python, 1 176 market-engine, 136 ai-service, 19 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 154 réussis, 133 réservés à l'interface seule, **aucun échec, aucun rattrapage** ; 22 min, charge 1 à 4 |
+| Mesure sur la plateforme réelle | 310 images, pire image 17 ms, aucune tâche longue, aucun décalage, console propre |
+
+**Après ce commit :** seul ce journal change.
+
+**Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4) :** cette PR s'ajoute à la liste.
+
 ---
 
 ## 06/11/2026 — Administration des données de marché, conforme au cahier
