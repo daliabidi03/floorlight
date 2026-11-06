@@ -1,19 +1,34 @@
 """Contrats du stress testing (ST-00, ADR-037)."""
 
 from datetime import datetime
-from typing import Any
+from typing import Any, Literal
 from uuid import UUID
 
 from pydantic import Field
 
+from app.domain.scenario_ranking import RankedScenario
 from app.domain.stress_outcome import Zone
-from app.domain.stress_scenarios import PREDEFINED_SCENARIOS, SHOCK_LABELS, Scenario
+from app.domain.stress_scenarios import (
+    MAX_HORIZON_YEARS,
+    SHOCK_BOUNDS,
+    SHOCK_LABELS,
+    SHOCK_UNITS,
+    Scenario,
+    ShockVariable,
+)
 from app.schemas.banks import CamelModel
 
 METHOD = (
     "Bilan statique : sans choc, chaque indicateur garde sa valeur de 2024. Les sensibilités de "
     "crédit sont estimées sur 24 ans de banques américaines (FDIC, Banque mondiale), faute "
     "d'historique assez long en Tunisie : elles donnent un ordre de grandeur, pas une prévision."
+)
+
+
+MODEL_METHOD = (
+    "Chaque modèle apprend sur 400 banques américaines jusqu'en 2006, puis prédit 2007 à 2010, "
+    "qu'il n'a jamais vues. La chaîne de calcul garde la régression : une forêt ou un réseau peut "
+    "améliorer une banque quand le choc grandit, et aucun ne se transpose à des ratios tunisiens."
 )
 
 
@@ -25,15 +40,58 @@ class ShockResponse(CamelModel):
 
 class ScenarioResponse(CamelModel):
     code: str = Field(examples=["RECESSION"])
+    kind: str = Field(
+        description="PREDEFINED, HISTORICAL, CUSTOM, MONTE_CARLO ou REVERSE",
+        examples=["PREDEFINED"],
+    )
     name: str
     description: str
     horizon: int
     shocks: list[ShockResponse]
 
 
+class ShockInput(CamelModel):
+    variable: ShockVariable
+    values: list[float] = Field(min_length=1, max_length=MAX_HORIZON_YEARS)
+
+
+class ScenarioRequest(CamelModel):
+    name: str = Field(min_length=3, max_length=80)
+    description: str = Field(default="", max_length=300)
+    horizon: int = Field(ge=1, le=MAX_HORIZON_YEARS)
+    shocks: list[ShockInput] = Field(min_length=1, max_length=len(ShockVariable))
+
+
+class ShockBoundsResponse(CamelModel):
+    variable: ShockVariable
+    label: str
+    minimum: float
+    maximum: float
+    unit: str = Field(examples=["points"])
+
+
+class ScenarioGenerationRequest(CamelModel):
+    bank_code: str = Field(max_length=40)
+    kind: Literal["MONTE_CARLO", "REVERSE"]
+    threshold: float | None = Field(
+        default=None, gt=0, lt=0.5, description="Le seuil de solvabilité visé, pour REVERSE"
+    )
+
+
+class RankedScenarioResponse(CamelModel):
+    code: str
+    name: str
+    severity: float = Field(description="Points de solvabilité perdus au plus bas")
+    plausibility: float = Field(description="Indice de 0 à 100, ce n'est pas une probabilité")
+    weight: float = Field(description="Sévérité pondérée par la plausibilité")
+    consequence: str
+
+
 class StressTestRequest(CamelModel):
     bank_codes: list[str] = Field(min_length=1, max_length=8)
-    scenario_code: str = Field(max_length=40)
+    scenario_codes: list[str] = Field(
+        min_length=1, max_length=4, description="Plusieurs scénarios s'additionnent"
+    )
 
 
 class IndicatorPathResponse(CamelModel):
@@ -83,9 +141,58 @@ class StressRunResponse(StressRunSummaryResponse):
     method: str = METHOD
 
 
-def to_scenario_response(scenario: Scenario) -> ScenarioResponse:
+class ModelScoresResponse(CamelModel):
+    family: str = Field(examples=["RANDOM_FOREST"])
+    label: str
+    rmse: float
+    mae: float
+    r2: float
+
+
+class FactorImportanceResponse(CamelModel):
+    feature: str
+    label: str
+    importance: float = Field(description="Moyenne des |SHAP| sur la forêt aléatoire")
+
+
+class TargetComparisonResponse(CamelModel):
+    target: str
+    label: str
+    scores: list[ModelScoresResponse] = Field(description="Du meilleur au moins bon")
+    best_family: str
+    beats_reference: bool
+    importance: list[FactorImportanceResponse]
+
+
+class ModelComparisonResponse(CamelModel):
+    id: UUID
+    computed_at: datetime
+    train_rows: int
+    test_rows: int
+    last_training_year: int
+    last_test_year: int
+    seed: int
+    mlflow_run_id: str
+    targets: list[TargetComparisonResponse]
+    method: str = MODEL_METHOD
+
+
+class LatestComparisonResponse(CamelModel):
+    comparison: ModelComparisonResponse | None
+
+
+def to_latest_comparison(content: dict[str, Any] | None) -> LatestComparisonResponse:
+    if content is None:
+        return LatestComparisonResponse(comparison=None)
+    return LatestComparisonResponse(
+        comparison=ModelComparisonResponse.model_validate(content, by_name=True)
+    )
+
+
+def to_scenario_response(kind: str, scenario: Scenario) -> ScenarioResponse:
     return ScenarioResponse(
         code=scenario.code,
+        kind=kind,
         name=scenario.name,
         description=scenario.description,
         horizon=scenario.horizon,
@@ -96,8 +203,28 @@ def to_scenario_response(scenario: Scenario) -> ScenarioResponse:
     )
 
 
-def predefined_scenarios() -> list[ScenarioResponse]:
-    return [to_scenario_response(scenario) for scenario in PREDEFINED_SCENARIOS]
+def shock_bounds() -> list[ShockBoundsResponse]:
+    return [
+        ShockBoundsResponse(
+            variable=variable,
+            label=SHOCK_LABELS[variable],
+            minimum=bounds[0],
+            maximum=bounds[1],
+            unit=SHOCK_UNITS[variable],
+        )
+        for variable, bounds in SHOCK_BOUNDS.items()
+    ]
+
+
+def to_ranked_response(ranked: RankedScenario) -> RankedScenarioResponse:
+    return RankedScenarioResponse(
+        code=ranked.code,
+        name=ranked.name,
+        severity=ranked.severity,
+        plausibility=ranked.plausibility,
+        weight=ranked.weight,
+        consequence=ranked.consequence,
+    )
 
 
 def to_run_response(content: dict[str, Any]) -> StressRunResponse:

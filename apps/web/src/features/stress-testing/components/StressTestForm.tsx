@@ -5,13 +5,18 @@ import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { JobProgress } from "@/shared/ui/JobProgress";
 import { Notice } from "@/shared/ui/Notice";
-import { SelectField } from "@/shared/ui/SelectField";
 import { TogglePill } from "@/shared/ui/TogglePill";
 
 import { useFollowedRiskJob } from "../hooks/useFollowedRiskJob";
 import { useStartStress } from "../hooks/useStressTests";
 
 const DEFAULT_BANKS = ["CONVENTIONAL-SECTOR", "ISLAMIC-SECTOR"];
+const MAX_COMBINED = 4;
+const SCENARIO_GROUPS = [
+  { title: "Modèles", kinds: ["PREDEFINED"] },
+  { title: "Crises rejouées", kinds: ["HISTORICAL"] },
+  { title: "Mes scénarios", kinds: ["CUSTOM", "MONTE_CARLO", "REVERSE"] },
+];
 
 /** Choisir les banques et le scénario, lancer le stress test (ST-00). */
 export function StressTestForm({
@@ -22,31 +27,51 @@ export function StressTestForm({
   scenarios: ScenarioResponse[];
 }) {
   const [bankCodes, setBankCodes] = useState(DEFAULT_BANKS);
-  const [scenarioCode, setScenarioCode] = useState(scenarios[0]?.code ?? "");
+  const [scenarioCodes, setScenarioCodes] = useState(
+    scenarios[0] === undefined ? [] : [scenarios[0].code],
+  );
   const stress = useStartStress();
   const { job, cancel, isCancelling } = useFollowedRiskJob(stress.jobId, stress.refresh);
   const isRunning = job !== null && (job.status === "QUEUED" || job.status === "RUNNING");
-  const scenario = scenarios.find((item) => item.code === scenarioCode);
+  const chosen = scenarios.filter((item) => scenarioCodes.includes(item.code));
   return (
     <Card title="Lancer un stress test">
       <form
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          stress.start(bankCodes, scenarioCode);
+          stress.start(bankCodes, scenarioCodes);
         }}
       >
-        <SelectField
-          label="Scénario"
-          value={scenarioCode}
-          onChange={(event) => {
-            setScenarioCode(event.target.value);
-          }}
-          options={scenarios.map((item) => ({ value: item.code, label: item.name }))}
-        />
-        {scenario !== undefined && (
-          <p className="text-sm text-text-muted">{scenario.description}</p>
-        )}
+        {SCENARIO_GROUPS.map((group) => {
+          const items = scenarios.filter((item) => group.kinds.includes(item.kind));
+          return items.length === 0 ? null : (
+            <fieldset key={group.title} className="flex flex-col gap-2">
+              <legend className="text-sm font-medium text-text">{group.title}</legend>
+              <div className="flex flex-wrap gap-2">
+                {items.map((item) => (
+                  <TogglePill
+                    key={item.code}
+                    label={item.name}
+                    isPressed={scenarioCodes.includes(item.code)}
+                    onChange={(isPressed) => {
+                      setScenarioCodes(
+                        isPressed
+                          ? [...scenarioCodes, item.code].slice(-MAX_COMBINED)
+                          : scenarioCodes.filter((code) => code !== item.code),
+                      );
+                    }}
+                  />
+                ))}
+              </div>
+            </fieldset>
+          );
+        })}
+        <p className="text-sm text-text-muted">
+          {chosen.length > 1
+            ? `${String(chosen.length)} scénarios combinés : leurs chocs s'additionnent.`
+            : (chosen[0]?.description ?? "Choisissez au moins un scénario.")}
+        </p>
         <fieldset className="flex flex-col gap-2">
           <legend className="text-sm font-medium text-text">Banques à tester</legend>
           <div className="flex flex-wrap gap-2">
@@ -67,7 +92,12 @@ export function StressTestForm({
           </div>
         </fieldset>
         <div>
-          <Button type="submit" disabled={bankCodes.length === 0 || stress.isStarting || isRunning}>
+          <Button
+            type="submit"
+            disabled={
+              bankCodes.length === 0 || scenarioCodes.length === 0 || stress.isStarting || isRunning
+            }
+          >
             {stress.isStarting ? "Envoi…" : "Lancer le stress test"}
           </Button>
         </div>

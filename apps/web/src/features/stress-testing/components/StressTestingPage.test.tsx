@@ -5,7 +5,10 @@ import { describe, expect, it } from "vitest";
 import type {
   BankDetailResponse,
   BankSummaryResponse,
+  ModelComparisonResponse,
+  RankedScenarioResponse,
   ScenarioResponse,
+  ShockBoundsResponse,
   StressRunResponse,
 } from "@/shared/lib/api/generated/risk-lab";
 import {
@@ -71,6 +74,7 @@ const DETAIL: BankDetailResponse = {
 
 const SCENARIO: ScenarioResponse = {
   code: "RECESSION",
+  kind: "PREDEFINED",
   name: "Récession",
   description: "La croissance perd 4 points, puis 2.",
   horizon: 3,
@@ -116,6 +120,40 @@ const RUN: StressRunResponse = {
   ],
 };
 
+const BOUNDS: ShockBoundsResponse[] = [
+  { variable: "POLICY_RATE", label: "Taux d'intérêt", minimum: -5, maximum: 15, unit: "points" },
+];
+const RANKED: RankedScenarioResponse = {
+  code: "RECESSION",
+  name: "Récession",
+  severity: 4.2,
+  plausibility: 38,
+  weight: 1.6,
+  consequence: "La solvabilité perd 4,2 points et reste au-dessus du minimum.",
+};
+
+const COMPARISON: ModelComparisonResponse = {
+  id: "c1",
+  computedAt: "2026-11-06T09:00:00Z",
+  trainRows: 1817,
+  testRows: 1370,
+  lastTrainingYear: 2006,
+  lastTestYear: 2010,
+  seed: 20261106,
+  mlflowRunId: "run-1",
+  method: "Apprentissage jusqu'en 2006.",
+  targets: [
+    {
+      target: "npl_change",
+      label: "Variation des créances classées",
+      scores: [{ family: "NAIVE", label: "Référence", rmse: 2.292, mae: 1.239, r2: -0.064 }],
+      bestFamily: "NAIVE",
+      beatsReference: false,
+      importance: [{ feature: "npl_before", label: "les créances", importance: 0.35 }],
+    },
+  ],
+};
+
 function stubBanks(handlers: Record<string, FakeHandler> = {}) {
   return stubPlatform({
     ...sessionHandlers(ANALYST),
@@ -123,14 +161,21 @@ function stubBanks(handlers: Record<string, FakeHandler> = {}) {
     "GET /api/v1/risk-lab/banks/ISLAMIC-SECTOR": () => jsonResponse(200, DETAIL),
     "GET /api/v1/risk-lab/scenarios": () => jsonResponse(200, [SCENARIO]),
     "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, []),
+    "GET /api/v1/risk-lab/scenarios/bounds": () => jsonResponse(200, BOUNDS),
+    "GET /api/v1/risk-lab/model-comparisons/latest": () => jsonResponse(200, { comparison: null }),
+    "GET /api/v1/risk-lab/scenarios/rankings/CONVENTIONAL-SECTOR": () =>
+      jsonResponse(200, [RANKED]),
+    "GET /api/v1/risk-lab/scenarios/rankings/ISLAMIC-SECTOR": () => jsonResponse(200, [RANKED]),
     ...handlers,
   });
 }
 
 describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
   it("sépare les deux types de banques, et dit d'où viennent les chiffres", async () => {
+    const user = userEvent.setup();
     stubBanks();
     await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Banques" }));
 
     const islamic = await screen.findByRole("table", { name: "Banques islamiques du panel" });
     expect(within(islamic).getByRole("row", { name: /islamique A/ })).toHaveTextContent("Synth");
@@ -146,6 +191,7 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     stubBanks();
     await renderAppAt("/stress-testing");
 
+    await user.click(await screen.findByRole("tab", { name: "Banques" }));
     const panel = await screen.findByRole("table", { name: "Banques islamiques du panel" });
     await user.click(
       within(panel).getByRole("button", { name: "Banques islamiques tunisiennes (3)" }),
@@ -180,7 +226,7 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
       );
       expect(sentJson(call?.[1])).toEqual({
         bankCodes: ["CONVENTIONAL-SECTOR", "ISLAMIC-SECTOR"],
-        scenarioCode: "RECESSION",
+        scenarioCodes: ["RECESSION"],
       });
     });
   });
@@ -200,6 +246,72 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     expect(table).toHaveTextContent("Rouge");
     expect(screen.getByText(/passe sous le minimum en année 3/)).toBeInTheDocument();
     expect(screen.getByText(/absorbent/)).toHaveTextContent(/18 MDT/);
+  });
+
+  it("classe les scénarios qui comptent, avec leur conséquence (ST-SCN-11)", async () => {
+    const user = userEvent.setup();
+    stubBanks();
+    await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Scénarios" }));
+
+    const table = await screen.findByRole("table", { name: "Scénarios classés pour cette banque" });
+    expect(table).toHaveTextContent("38 / 100");
+    expect(table).toHaveTextContent("reste au-dessus du minimum");
+  });
+
+  it("n'enregistre un scénario qu'avec un nom et au moins un choc (ST-SCN-01)", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = stubBanks({
+      "POST /api/v1/risk-lab/scenarios": () =>
+        jsonResponse(201, { ...SCENARIO, code: "s1", kind: "CUSTOM" }),
+    });
+    await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Scénarios" }));
+
+    const save = await screen.findByRole("button", { name: "Enregistrer le scénario" });
+    expect(save).toBeDisabled();
+
+    await user.type(screen.getByLabelText("Nom du scénario"), "Choc maison");
+    await user.selectOptions(screen.getByLabelText("Repartir d'un modèle"), "RECESSION");
+    expect(save).toBeEnabled();
+    await user.click(save);
+
+    await waitFor(() => {
+      const call = fetchSpy.mock.calls.find(
+        ([url, init]) => url.endsWith("/scenarios") && init?.method === "POST",
+      );
+      expect(sentJson(call?.[1])).toEqual({
+        name: "Choc maison",
+        description: "",
+        horizon: 3,
+        shocks: [{ variable: "GDP_GROWTH", values: [-4, -2, 0] }],
+      });
+    });
+  });
+
+  it("invite à comparer les modèles, puis montre les mesures sur la crise (ST-MDL-07)", async () => {
+    const user = userEvent.setup();
+    stubBanks();
+    await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Modèles" }));
+
+    expect(await screen.findByText("Pas encore de comparaison")).toBeInTheDocument();
+  });
+
+  it("dit quand aucun modèle ne bat la référence", async () => {
+    const user = userEvent.setup();
+    stubBanks({
+      "GET /api/v1/risk-lab/model-comparisons/latest": () =>
+        jsonResponse(200, { comparison: COMPARISON }),
+    });
+    await renderAppAt("/stress-testing");
+    await user.click(await screen.findByRole("tab", { name: "Modèles" }));
+
+    const table = await screen.findByRole("table", {
+      name: "Mesures des modèles : Variation des créances classées",
+    });
+    expect(table).toHaveTextContent("2,292");
+    expect(screen.getByText(/Aucun modèle ne bat la référence/)).toBeInTheDocument();
   });
 
   it("propose de réessayer quand le service ne répond pas", async () => {

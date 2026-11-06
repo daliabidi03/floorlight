@@ -10,11 +10,14 @@ dependencies = [
   "floorlight-auth",
   "floorlight-jobs",
   "floorlight-observability",
+  "mlflow-skinny>=3.17.2",
   "numpy>=2.5.4",
   "pandas>=3.1.0",
   "psycopg[binary]>=3.2",
   "pydantic>=2.14.1",
   "pydantic-settings>=2.11",
+  "scikit-learn>=1.9.1",
+  "shap>=0.54.1",
   "sqlalchemy>=2.1.6",
   "uvicorn[standard]>=0.54.0",
 ]
@@ -43,5 +46,5 @@ testpaths = ["tests"]
 addopts = "-ra"
 
 [[tool.mypy.overrides]]
-module = ["pandas.*"]
+module = ["pandas.*", "sklearn.*", "shap.*", "mlflow.*"]
 ignore_missing_imports = true

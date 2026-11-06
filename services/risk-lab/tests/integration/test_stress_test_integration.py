@@ -7,6 +7,8 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
+from app.services.scenario_repository import ScenarioRepository
+from app.services.scenario_service import ScenarioService
 from app.services.stress_test_repository import StressTestRepository
 from app.services.stress_test_service import STRESS_TEST_KIND, StressTestService
 from floorlight_jobs import Job, JobRepository, JobStatus, JobWorker
@@ -15,7 +17,10 @@ from tests.integration.conftest import FIXED_NOW
 Authorization = Callable[..., dict[str, str]]
 
 ROUTE = "/api/v1/risk-lab/stress-tests"
-REQUEST = {"bankCodes": ["CONVENTIONAL-SECTOR", "ISLAMIC-SECTOR"], "scenarioCode": "RECESSION"}
+REQUEST = {
+    "bankCodes": ["CONVENTIONAL-SECTOR", "ISLAMIC-SECTOR"],
+    "scenarioCodes": ["RECESSION"],
+}
 
 
 class RecordedEvents:
@@ -25,7 +30,8 @@ class RecordedEvents:
 
 def run_job(engine: Engine) -> None:
     jobs = JobRepository(engine)
-    service = StressTestService(jobs, StressTestRepository(engine), lambda: FIXED_NOW)
+    scenarios = ScenarioService(jobs, ScenarioRepository(engine), lambda: FIXED_NOW)
+    service = StressTestService(jobs, StressTestRepository(engine), scenarios, lambda: FIXED_NOW)
     worker = JobWorker(jobs, RecordedEvents(), {STRESS_TEST_KIND: service.run}, lambda: FIXED_NOW)
     finished = worker.run_once()
     assert finished is not None
@@ -83,16 +89,16 @@ def test_an_unknown_bank_or_scenario_is_refused(
 ) -> None:
     bank = api.post(
         ROUTE,
-        json={"bankCodes": ["INCONNUE"], "scenarioCode": "RECESSION"},
+        json={"bankCodes": ["INCONNUE"], "scenarioCodes": ["RECESSION"]},
         headers=authorization(),
     )
     scenario = api.post(
         ROUTE,
-        json={"bankCodes": ["ISLAMIC-A"], "scenarioCode": "INCONNU"},
+        json={"bankCodes": ["ISLAMIC-A"], "scenarioCodes": ["INCONNU"]},
         headers=authorization(),
     )
     empty = api.post(
-        ROUTE, json={"bankCodes": [], "scenarioCode": "RECESSION"}, headers=authorization()
+        ROUTE, json={"bankCodes": [], "scenarioCodes": ["RECESSION"]}, headers=authorization()
     )
 
     assert (bank.status_code, bank.json()["code"]) == (404, "BANK_NOT_FOUND")
@@ -100,10 +106,13 @@ def test_an_unknown_bank_or_scenario_is_refused(
     assert empty.status_code == 400
 
 
-def test_the_eight_scenarios_are_listed(api: TestClient, authorization: Authorization) -> None:
+def test_the_eight_models_and_the_three_crises_are_listed(
+    api: TestClient, authorization: Authorization
+) -> None:
     scenarios = api.get("/api/v1/risk-lab/scenarios", headers=authorization()).json()
 
-    assert len(scenarios) == 8
+    assert [item["kind"] for item in scenarios].count("PREDEFINED") == 8
+    assert [item["kind"] for item in scenarios].count("HISTORICAL") == 3
     assert scenarios[0]["shocks"][0]["label"] == "Taux d'intérêt"
 
 

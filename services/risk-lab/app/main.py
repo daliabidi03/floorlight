@@ -11,6 +11,7 @@ from app.api.routers import protected_router, public_router
 from app.core.config import Settings, get_settings
 from app.core.database import SqlAlchemyDatabaseProbe, create_database_engine
 from app.core.security import build_access_token_verifier
+from app.ml.model_store import MlflowModelStore
 from floorlight_auth import install_authentication
 from floorlight_observability import instrument_app
 
@@ -44,6 +45,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     app.state.clock = _utc_now
+    app.state.model_store = MlflowModelStore(settings.mlflow_tracking_uri)
     install_authentication(app, build_access_token_verifier(settings))
     register_service_problem_handlers(app)
     app.include_router(public_router)

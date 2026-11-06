@@ -9,7 +9,11 @@ from sqlalchemy import Engine
 
 from app.core.config import Settings
 from app.core.database import DatabaseProbe
+from app.ml.model_store import ModelStore
 from app.services.job_service import JobService
+from app.services.scenario_repository import ScenarioRepository
+from app.services.scenario_service import ScenarioService
+from app.services.stress_model_service import StressModelService
 from app.services.stress_test_repository import StressTestRepository
 from app.services.stress_test_service import StressTestService
 from floorlight_jobs import JobRepository
@@ -45,8 +49,33 @@ def get_job_service(engine: EngineDependency, clock: ClockDependency) -> JobServ
     return JobService(JobRepository(engine), clock)
 
 
-def get_stress_tests(engine: EngineDependency, clock: ClockDependency) -> StressTestService:
-    return StressTestService(JobRepository(engine), StressTestRepository(engine), clock)
+def get_model_store(request: Request) -> ModelStore:
+    store: ModelStore = request.app.state.model_store
+    return store
+
+
+def get_stress_models(
+    engine: EngineDependency,
+    clock: ClockDependency,
+    store: Annotated[ModelStore, Depends(get_model_store)],
+) -> StressModelService:
+    return StressModelService(engine, JobRepository(engine), store, clock)
+
+
+StressModels = Annotated[StressModelService, Depends(get_stress_models)]
+
+
+def get_scenarios(engine: EngineDependency, clock: ClockDependency) -> ScenarioService:
+    return ScenarioService(JobRepository(engine), ScenarioRepository(engine), clock)
+
+
+Scenarios = Annotated[ScenarioService, Depends(get_scenarios)]
+
+
+def get_stress_tests(
+    engine: EngineDependency, clock: ClockDependency, scenarios: Scenarios
+) -> StressTestService:
+    return StressTestService(JobRepository(engine), StressTestRepository(engine), scenarios, clock)
 
 
 Jobs = Annotated[JobService, Depends(get_job_service)]

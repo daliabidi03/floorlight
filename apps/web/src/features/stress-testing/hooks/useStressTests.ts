@@ -60,8 +60,8 @@ export function useStartStress() {
     [queryClient],
   );
   return {
-    start: (bankCodes: string[], scenarioCode: string) => {
-      mutation.mutate({ data: { bankCodes, scenarioCode } });
+    start: (bankCodes: string[], scenarioCodes: string[]) => {
+      mutation.mutate({ data: { bankCodes, scenarioCodes } });
     },
     isStarting: mutation.isPending,
     problem: mutation.error === null ? null : toProblem(mutation.error),

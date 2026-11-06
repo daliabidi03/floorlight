@@ -377,6 +377,9 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD}
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
       HEARTBEAT_FILE: /tmp/risk-jobs.heartbeat
     healthcheck:
       test: ["CMD-SHELL", "test -n \"$$(find /tmp/risk-jobs.heartbeat -newermt '-60 seconds' 2>/dev/null)\""]

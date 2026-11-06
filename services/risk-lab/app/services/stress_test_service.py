@@ -9,25 +9,15 @@ from app.domain.bank_panel import Bank, IndicatorCode, indicator_label
 from app.domain.stress_chain import CreditSensitivity, Projection, project
 from app.domain.stress_outcome import DEFAULT_THRESHOLDS, outcome_of, zone_of
 from app.domain.stress_run import BankResult, IndicatorLine, ShockLine, StressRun
-from app.domain.stress_scenarios import SHOCK_LABELS, Scenario, predefined
+from app.domain.stress_scenarios import SHOCK_LABELS, Scenario
 from app.ml.reference_satellite import reference_sensitivity
-from app.services.bank_catalogue import load_catalogue
 from app.services.errors import NotFoundError
+from app.services.scenario_service import ScenarioService, bank_of
 from app.services.stress_test_repository import StressTestRepository
 from floorlight_auth import AuthenticatedUser
 from floorlight_jobs import Job, JobFailedError, JobRepository, ProgressReporter
 
 STRESS_TEST_KIND = "stress_test"
-
-
-class UnknownBankError(NotFoundError):
-    def __init__(self, code: str) -> None:
-        super().__init__("BANK_NOT_FOUND", f"Banque inconnue : {code}.")
-
-
-class UnknownScenarioError(NotFoundError):
-    def __init__(self, code: str) -> None:
-        super().__init__("SCENARIO_NOT_FOUND", f"Scénario inconnu : {code}.")
 
 
 class StressRunNotFoundError(NotFoundError):
@@ -94,31 +84,33 @@ class StressTestService:
         self,
         jobs: JobRepository,
         repository: StressTestRepository,
+        scenarios: ScenarioService,
         clock: Callable[[], datetime],
     ) -> None:
         self.jobs = jobs
         self.repository = repository
+        self.scenarios = scenarios
         self.clock = clock
 
-    def enqueue(self, author: AuthenticatedUser, bank_codes: list[str], scenario_code: str) -> Job:
-        catalogue = load_catalogue()
+    def enqueue(
+        self, author: AuthenticatedUser, bank_codes: list[str], scenario_codes: list[str]
+    ) -> Job:
         for code in bank_codes:
-            if catalogue.find(code) is None:
-                raise UnknownBankError(code)
-        if predefined(scenario_code) is None:
-            raise UnknownScenarioError(scenario_code)
-        parameters = {"bank_codes": bank_codes, "scenario_code": scenario_code}
+            bank_of(code)
+        self.scenarios.resolved_mix(author.user_id, scenario_codes)
+        parameters = {"bank_codes": bank_codes, "scenario_codes": scenario_codes}
         return self.jobs.enqueue(author.user_id, STRESS_TEST_KIND, parameters, self.clock())
 
     def run(self, job: Job, progress: ProgressReporter) -> UUID:
-        catalogue = load_catalogue()
-        banks = [catalogue.find(str(code)) for code in job.parameters["bank_codes"]]
-        scenario = predefined(str(job.parameters["scenario_code"]))
-        if scenario is None or any(bank is None for bank in banks):
-            raise JobFailedError("Le scénario ou une banque n'existe plus.")
+        try:
+            banks = [bank_of(str(code)) for code in job.parameters["bank_codes"]]
+            scenario = self.scenarios.resolved_mix(
+                job.owner_id, [str(code) for code in job.parameters["scenario_codes"]]
+            )
+        except NotFoundError as error:
+            raise JobFailedError(error.detail) from error
         progress.report(30, "Projection des banques, année par année")
-        chosen = [bank for bank in banks if bank is not None]
-        run = build_run(chosen, scenario, reference_sensitivity(), self.clock())
+        run = build_run(banks, scenario, reference_sensitivity(), self.clock())
         progress.report(90, "Enregistrement")
         self.repository.insert(run, job.owner_id, self.clock())
         return run.id
