@@ -45,6 +45,17 @@
 
 **Garde permanent :** `src/test/market-value-labels.test.ts` refuse un cours en direct sans origine ; un test d'intégration refuse un écart de crédit sans source.
 
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `3618513` | vert : 1 066 web, 22 + 43 + 18 + 33 + 16 + 3 bibliothèques Python, 1 172 market-engine, 136 ai-service, 19 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 154 réussis, 133 réservés à l'interface seule, **aucun échec, aucun rattrapage** ; 22 min, charge 2 à 6 |
+
+**Après ce commit :** seul ce journal change.
+
+**Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4) :** la PR de cette section s'ajoute à la liste de l'entrée précédente.
+
 ### Obtenir les cours réels de la Bourse de Tunis
 
 Relevé le 05/11/2026 sur la [page Market Data officielle](https://tunis-stockexchange.com/en/service-market-data). Conditions et tarifs n'y sont pas publiés.
