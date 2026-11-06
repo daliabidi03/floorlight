@@ -47,14 +47,17 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
   const problem = live.error === null ? null : toProblem(live.error);
 
   return (
-    <section aria-label={`Portefeuille ${shown.name}`} className="relative isolate pr-3 pb-3">
+    <section
+      aria-label={`Portefeuille ${shown.name}`}
+      className="relative isolate h-full min-w-0 pr-3 pb-3"
+    >
       <div aria-hidden="true" className="light-room -z-20 rounded-[22px]" />
       <div
         aria-hidden="true"
         className="glass-pane absolute inset-[18px_0_0_18px] -z-10 opacity-70"
       />
       <div aria-hidden="true" className="glass-pane absolute inset-[9px_6px_6px_9px] -z-10" />
-      <div className="glass-pane grid gap-6 p-6 md:p-8 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] lg:items-center">
+      <div className="glass-pane grid h-full content-start gap-6 p-6 md:p-8">
         <div className={VALUE_BLOCK}>
           <p className="flex items-center gap-1 text-sm text-text-muted">
             Valeur totale · {shown.name}
@@ -66,7 +69,7 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
               format={(value) => formatAmount(value, currency).replaceAll(NARROW_SPACE, " ")}
               decimals={MINOR_UNITS[currency]}
               isCountingFromZero
-              className="font-display text-[clamp(1.7rem,8.4vw,3rem)] leading-[1.05] font-extralight tracking-[-0.045em] text-text lg:text-[clamp(2.6rem,5.4vw,4.9rem)]"
+              className="font-display text-[clamp(1.7rem,8.4vw,2.6rem)] leading-[1.05] font-extralight tracking-[-0.03em] whitespace-nowrap text-text"
             />
           ) : (
             <ErrorState

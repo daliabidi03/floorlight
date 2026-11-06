@@ -478,4 +478,103 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
     ).toBeInTheDocument();
     expect(await screen.findByRole("group", { name: "Villes de la carte" })).toBeInTheDocument();
   });
+
+  it("dit ce qui compte maintenant, chaque ligne menant au geste à faire", async () => {
+    await showDashboard({
+      "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["POSITIONS"], true)),
+      [`POST /api/v1/portfolios/${PORTFOLIO.id}/visits`]: () =>
+        jsonResponse(200, {
+          previousVisitAt: "2026-11-05T21:04:00Z",
+          valueChange: "120.40",
+          referenceCurrency: "USD",
+          tradeCount: 3,
+        }),
+    });
+
+    const briefing = await screen.findByRole("region", { name: /Ce qui compte maintenant/ });
+
+    expect(await within(briefing).findByText(/3 ordres exécutés/)).toBeVisible();
+    expect(within(briefing).getByRole("link", { name: "Voir l'historique" })).toHaveAttribute(
+      "href",
+      "/transactions",
+    );
+  });
+
+  it("sans portefeuille, une seule invitation remplace les cartes vides", async () => {
+    await showDashboard({
+      "GET /api/v1/portfolios": () => jsonResponse(200, []),
+      "GET /api/v1/me/dashboard": () =>
+        jsonResponse(200, dashboard(["MARKETS_PLANET", "POSITIONS", "RISK_SUMMARY"], true)),
+    });
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Que se passe-t-il sur les marchés ?" }),
+    ).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: "Ouvrir un portefeuille" })).toBeVisible();
+    expect(widgetTitles()).toEqual(["Où les marchés sont-ils ouverts en ce moment ?"]);
+  });
+
+  it("un superviseur voit la plateforme d'un coup d'œil, avec les écrans où agir", async () => {
+    const admin = fakeAccount({
+      roles: ["ADMIN"],
+      permissions: ["market:read", "supervision:read", "market_data:manage", "statistics:read"],
+    });
+    stubPlatform({
+      ...sessionHandlers(admin),
+      ...marketHandlers(),
+      "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["MARKETS_PLANET"], true)),
+      "GET /api/v1/market/data-sources": () => jsonResponse(200, []),
+      "GET /api/v1/admin/statistics": () =>
+        jsonResponse(200, {
+          activeClients: { today: 12, last7Days: 48, last30Days: 90 },
+          days: [{ day: "2026-11-06", ordersPlaced: 64, ordersFilled: 62, ordersRejected: 0 }],
+        }),
+      "GET /api/v1/admin/supervision": () =>
+        jsonResponse(200, {
+          metrics: {
+            isAvailable: true,
+            services: [
+              {
+                job: "core-api",
+                isUp: true,
+                availability24h: 1,
+                requestsPerSecond: 3,
+                errorRatio: 0,
+                p95LatencyMilliseconds: 40,
+              },
+            ],
+            apiP95LatencyMilliseconds: 80,
+            apiLatencyTargetMilliseconds: 300,
+          },
+          sources: [],
+          database: { sizeBytes: 1, isQueryTrackingAvailable: false, slowQueries: [] },
+          checkedAt: "2026-11-06T10:00:00Z",
+        }),
+    });
+    await renderAppAt("/dashboard");
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Comment va la plateforme ?" }),
+    ).toBeInTheDocument();
+    const glance = await screen.findByRole("region", { name: "En un coup d'œil" });
+    expect(await within(glance).findByText("1/1")).toBeVisible();
+    expect(await within(glance).findByText("62 exécutés, 0 refusés.")).toBeVisible();
+    expect(within(glance).getByRole("link", { name: "Voir les sources" })).toHaveAttribute(
+      "href",
+      "/admin/market-data",
+    );
+  });
+
+  it("garde l'explication repliée, et l'ouvre à la demande", async () => {
+    const user = userEvent.setup();
+    await showDashboard({
+      "GET /api/v1/me/dashboard": () => jsonResponse(200, dashboard(["POSITIONS"], true)),
+    });
+
+    const guide = await screen.findByRole("button", { name: "Comment lire cet écran" });
+    expect(screen.queryByText(/une visite compte après 30 minutes/)).not.toBeInTheDocument();
+    await user.click(guide);
+
+    expect(screen.getByText(/une visite compte après 30 minutes/)).toBeVisible();
+  });
 });

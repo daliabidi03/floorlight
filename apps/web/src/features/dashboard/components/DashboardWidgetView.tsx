@@ -11,7 +11,7 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
-import { WIDGET_QUESTIONS, type WidgetCode } from "../utils/dashboard-layout";
+import { PORTFOLIO_WIDGETS, WIDGET_QUESTIONS, type WidgetCode } from "../utils/dashboard-layout";
 import { LivePositionsWidget } from "./LivePositionsWidget";
 import { MarketsPulseCard } from "./MarketsPulseCard";
 import { PortfolioSummaryWidget } from "./PortfolioSummaryWidget";
@@ -22,17 +22,6 @@ import { ServicesHealthWidget } from "./ServicesHealthWidget";
 
 /** Où en est la liste des portefeuilles de l'utilisateur : une liste vide n'est sûre qu'arrivée. */
 export type PortfolioStatus = "pending" | "failed" | "ready";
-
-const PORTFOLIO_WIDGETS: WidgetCode[] = [
-  "PORTFOLIO_SUMMARY",
-  "PERFORMANCE",
-  "ALLOCATION",
-  "RISK_SUMMARY",
-  "POSITIONS",
-  "RISK_ALERTS",
-  "POSITION_NEWS",
-  "RECENT_TRANSACTIONS",
-];
 
 /** Un widget qui ne dépend d'aucun portefeuille (marchés, actualités, supervision). */
 function MarketWidget({ code, title }: { code: WidgetCode; title: string }) {

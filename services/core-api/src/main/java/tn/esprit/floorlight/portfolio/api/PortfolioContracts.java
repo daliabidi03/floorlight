@@ -14,6 +14,7 @@ import tn.esprit.floorlight.portfolio.application.Allocation;
 import tn.esprit.floorlight.portfolio.application.AllocationSlice;
 import tn.esprit.floorlight.portfolio.application.PortfolioSummary;
 import tn.esprit.floorlight.portfolio.application.PositionView;
+import tn.esprit.floorlight.portfolio.application.SinceLastVisit;
 import tn.esprit.floorlight.portfolio.domain.CloseReason;
 import tn.esprit.floorlight.portfolio.domain.PortfolioKind;
 import tn.esprit.floorlight.portfolio.domain.PortfolioTransaction;
@@ -47,6 +48,30 @@ final class PortfolioContracts {
             String initialCapital) {}
 
     record RenamePortfolioRequest(@NotBlank @Size(max = 60) String name) {}
+
+    record SinceLastVisitResponse(
+            @Schema(
+                    description = "Visite précédente ; vide à la toute première visite",
+                    types = {"string", "null"},
+                    format = "date-time")
+            Instant previousVisitAt,
+
+            @Schema(description = "Valeur totale d'aujourd'hui − celle de la visite précédente", example = "120.40")
+            String valueChange,
+
+            ReferenceCurrency referenceCurrency,
+
+            @Schema(description = "Achats et ventes exécutés depuis la visite précédente", example = "3")
+            long tradeCount) {
+
+        static SinceLastVisitResponse from(SinceLastVisit change) {
+            return new SinceLastVisitResponse(
+                    change.previousVisitAt(),
+                    change.valueChange().toPlainString(),
+                    change.referenceCurrency(),
+                    change.tradeCount());
+        }
+    }
 
     record PortfolioResponse(
             UUID id,

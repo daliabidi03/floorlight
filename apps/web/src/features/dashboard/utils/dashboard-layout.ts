@@ -21,6 +21,18 @@ export const WIDGET_QUESTIONS: Record<WidgetCode, string> = {
   SERVICES_HEALTH: "La plateforme répond-elle ?",
 };
 
+/** Les widgets qui parlent d'un portefeuille : sans portefeuille, ils n'ont rien à montrer. */
+export const PORTFOLIO_WIDGETS: WidgetCode[] = [
+  "PORTFOLIO_SUMMARY",
+  "PERFORMANCE",
+  "ALLOCATION",
+  "RISK_SUMMARY",
+  "POSITIONS",
+  "RISK_ALERTS",
+  "POSITION_NEWS",
+  "RECENT_TRANSACTIONS",
+];
+
 /**
  * Largeur de chaque widget sur grand écran : toute la ligne pour les cartes, courbes et tableaux,
  * une demi-ligne pour les listes courtes. L'ordre visuel reste celui de l'utilisateur : aucune

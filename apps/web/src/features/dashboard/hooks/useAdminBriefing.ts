@@ -1,0 +1,23 @@
+import { keepPreviousData } from "@tanstack/react-query";
+
+import { useDataSources } from "@/features/admin/hooks/useDataSources";
+import { usePlatformSupervision } from "@/features/admin/hooks/usePlatformSupervision";
+import { useGetPlatformStatistics } from "@/shared/lib/api/generated/core-api";
+
+const STATISTICS_DAYS = 7;
+const STATISTICS_REFRESH_MS = 60_000;
+
+/** Ce qu'il faut pour voir la plateforme d'un coup d'œil (UI-02, ADM-11, ADM-12). */
+export function useAdminBriefing() {
+  const { supervision } = usePlatformSupervision();
+  const { sources } = useDataSources();
+  const statistics = useGetPlatformStatistics(
+    { days: STATISTICS_DAYS },
+    { query: { placeholderData: keepPreviousData, refetchInterval: STATISTICS_REFRESH_MS } },
+  );
+  return {
+    supervision,
+    sources,
+    statistics: statistics.data?.status === 200 ? statistics.data.data : null,
+  };
+}

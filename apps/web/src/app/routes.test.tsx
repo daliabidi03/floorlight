@@ -53,10 +53,10 @@ describe("navigation de l'application", () => {
   )("ouvre l'écran %s dans le cadre de l'application", async (path, expected) => {
     await renderAppAt(path);
 
-    // Certains écrans sont chargés à la demande : on attend leur titre.
-    expect(
-      await screen.findByRole("heading", { level: 1, name: expected.title }),
-    ).toBeInTheDocument();
+    // Certains écrans sont chargés à la demande : on attend leur titre. Ce compte supervise la
+    // plateforme : son tableau de bord pose une autre question que celui d'un client
+    const title = path === "/dashboard" ? "Comment va la plateforme ?" : expected.title;
+    expect(await screen.findByRole("heading", { level: 1, name: title })).toBeInTheDocument();
     expect(screen.getByRole("navigation", { name: "Navigation principale" })).toBeInTheDocument();
     expect(screen.getByRole("note")).toHaveTextContent(
       "argent virtuel · aucun conseil en investissement",
@@ -133,7 +133,7 @@ describe("navigation de l'application", () => {
     await renderAppAt("/login");
 
     expect(
-      await screen.findByRole("heading", { level: 1, name: "Comment va mon portefeuille ?" }),
+      await screen.findByRole("heading", { level: 1, name: "Comment va la plateforme ?" }),
     ).toBeInTheDocument();
   });
 });

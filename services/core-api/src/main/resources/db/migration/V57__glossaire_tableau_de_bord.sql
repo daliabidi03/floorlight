@@ -1,0 +1,20 @@
+-- Glossaire du tableau de bord « verre intelligent » (UI-02, EXT-08, ADR-036).
+INSERT INTO glossary_terms (code, category, term, definition, example) VALUES
+('dashboard-briefing', 'DATA', $$Ce qui compte maintenant$$,
+ $$Un résumé de ce qui demande votre attention : alertes, ce qui a changé depuis votre dernière visite, la position qui bouge le plus, la prochaine échéance, une proposition disponible. Chaque ligne mène au geste à faire.$$,
+ $$« +120,40 USD depuis votre visite d'hier soir, 3 ordres exécutés » mène à l'historique.$$),
+('service-availability', 'DATA', $$Services qui répondent$$,
+ $$Le nombre de services de la plateforme qui répondent à leur dernière vérification, sur le nombre total. Si un service ne répond pas, son nom est donné.$$,
+ $$« 4/5 » : un service sur cinq ne répond plus, l'écran dit lequel.$$),
+('data-source-state', 'DATA', $$État d'une source$$,
+ $$Où en est la collecte d'une source : à jour, en retard, jamais relevée. Un import ponctuel et un calcul interne n'ont pas de retard.$$,
+ $$Un flux d'actualités relu toutes les 15 minutes passe « en retard » après 2 heures sans lecture.$$),
+('active-clients', 'DATA', $$Clients actifs$$,
+ $$Les clients qui ont utilisé la plateforme ce jour-là : une connexion, un ordre ou une leçon.$$,
+ $$12 aujourd'hui et 48 sur 7 jours : beaucoup reviennent d'un jour à l'autre sans être là tous les jours.$$),
+('daily-orders', 'TRADING', $$Ordres du jour$$,
+ $$Les ordres passés aujourd'hui par tous les clients, avec ceux qui ont été exécutés et ceux que le contrôle du risque a refusés.$$,
+ $$1 234 ordres, dont 1 200 exécutés et 4 refusés : les autres attendent leur prix.$$),
+('error-ratio', 'DATA', $$Taux d'erreur$$,
+ $$La part des réponses en erreur du service sur les 5 dernières minutes. L'écran montre le service le plus touché ; à partir de 1 %, il faut regarder.$$,
+ $$0,20 % : 2 réponses en erreur sur 1 000.$$);

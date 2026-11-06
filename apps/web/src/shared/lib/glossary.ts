@@ -225,6 +225,13 @@ export const GLOSSARY_CODES = [
   "lime",
   "feature-importance",
   "log-return",
+  // Tableau de bord
+  "dashboard-briefing",
+  "service-availability",
+  "data-source-state",
+  "active-clients",
+  "daily-orders",
+  "error-ratio",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

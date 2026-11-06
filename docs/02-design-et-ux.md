@@ -493,3 +493,13 @@ Aucune valeur de marché n'est inventée, estimée en silence ou approximée (CL
 - Une liste homogène porte un seul badge ; une liste mêlée en porte un par ligne.
 - Le détail (lien, date, méthode) tient dans une fiche au survol (`SourceHint`) ou dans la fiche de l'instrument, jamais dans un pavé.
 - Tout composant qui affiche `LivePrice` affiche aussi l'origine du cours : un test le vérifie (`src/test/market-value-labels.test.ts`).
+
+---
+
+## 15. Tableau de bord « verre intelligent » (06/11/2026, ADR-036)
+
+- **En haut, ce qui compte maintenant :** la valeur du portefeuille à gauche, le résumé à droite. Chaque ligne donne le fait, en chiffres, une phrase, puis le geste à faire.
+- **Administrateur :** « Comment va la plateforme ? », cinq relevés en texte, chacun menant à son écran.
+- **Une phrase au plus sous un bloc :** « À retenir ». La description d'une carte passe dans une bulle (`CardHint`), sources et méthode dans un détail replié (`MoreDetails`).
+- **Sans portefeuille :** une seule invitation, jamais une série de cartes vides.
+- **Une couleur porte un sens :** vert et rouge sur le chiffre qui gagne ou perd, ambre sur une alerte, jamais sur la mise en page.
