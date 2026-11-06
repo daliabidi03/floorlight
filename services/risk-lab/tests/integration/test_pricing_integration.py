@@ -9,8 +9,9 @@ from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 
 from app.ml.model_store import TrainingRecord
-from app.services import pricing_service
-from app.services.pricing_repository import PricingRepository
+from app.services import claim_service, pricing_service
+from app.services.claim_service import CLAIM_TRAINING_KIND, ClaimService
+from app.services.pricing_repository import ClaimModelRepository, PricingRepository
 from app.services.pricing_service import PRICING_TRAINING_KIND, PricingService
 from app.services.product_repository import ProductRepository
 from app.services.product_service import ProductService
@@ -93,6 +94,7 @@ def fewer_refits(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("app.ml.pricing_models.REFITS", 2)
     monkeypatch.setattr("app.ml.pricing_models.GLOBAL_CONTRACTS", 3)
     pricing_service.fitted_model.cache_clear()
+    claim_service.fitted_claim_model.cache_clear()
 
 
 def test_a_training_is_compared_to_the_reference(
@@ -249,3 +251,185 @@ def test_the_variables_give_their_bounds_and_their_choices(
     assert by_code["driver_age"]["options"] == []
     assert {"value": "R11", "label": "Île-de-France"} in by_code["region"]["options"]
     assert {"value": "Regular", "label": "Essence"} in by_code["fuel"]["options"]
+
+
+def margins_of(
+    api: TestClient,
+    headers: dict[str, str],
+    model: dict[str, Any],
+    product: dict[str, Any],
+    **extra: str | float,
+) -> dict[str, Any]:
+    answer = api.get(
+        f"{ROUTE}/margins",
+        params={"modelId": model["id"], "productId": product["id"], **extra},
+        headers=headers,
+    )
+    assert answer.status_code == 200
+    report: dict[str, Any] = answer.json()
+    return report
+
+
+def test_the_margin_of_a_product_follows_its_loadings(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    subject = str(uuid4())
+    headers = authorization(USE, subject=subject)
+    model = trained(api, authorization, database_engine, subject)
+    product = api.post(f"{ROUTE}/products", json=PRODUCT, headers=headers).json()
+
+    report = margins_of(api, headers, model, product)
+
+    # Chargements de 30 % : le tarif prévoit 70 % de sinistres
+    assert report["current"]["lossRatio"] == pytest.approx(0.70)
+    assert report["current"]["margin"] > 0
+    assert report["simulated"] == report["current"]
+    assert report["segmentLabel"] == "Zone"
+    assert len(report["segments"]) == 6
+    total = sum(item["current"]["premiums"] for item in report["segments"])
+    assert total == pytest.approx(report["current"]["premiums"])
+
+
+def test_a_higher_tariff_raises_the_margin_and_lowers_the_ratio(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    subject = str(uuid4())
+    headers = authorization(USE, subject=subject)
+    model = trained(api, authorization, database_engine, subject)
+    product = api.post(f"{ROUTE}/products", json=PRODUCT, headers=headers).json()
+
+    report = margins_of(api, headers, model, product, rateChange=0.10)
+
+    current, simulated = report["current"], report["simulated"]
+    assert simulated["premiums"] == pytest.approx(current["premiums"] * 1.10)
+    assert simulated["expectedClaims"] == pytest.approx(current["expectedClaims"])
+    assert simulated["lossRatio"] == pytest.approx(0.70 / 1.10)
+
+
+def test_a_higher_deductible_lowers_the_claims_only(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    subject = str(uuid4())
+    headers = authorization(USE, subject=subject)
+    model = trained(api, authorization, database_engine, subject)
+    product = api.post(f"{ROUTE}/products", json=PRODUCT, headers=headers).json()
+
+    report = margins_of(api, headers, model, product, deductible=500)
+
+    current, simulated = report["current"], report["simulated"]
+    assert simulated["premiums"] == pytest.approx(current["premiums"])
+    assert simulated["expectedClaims"] < current["expectedClaims"]
+    assert simulated["observedClaims"] < current["observedClaims"]
+
+
+@pytest.mark.parametrize("segment", ["DRIVER_AGE", "BONUS_MALUS", "VEHICLE_AGE", "FUEL", "REGION"])
+def test_every_segment_adds_up(
+    api: TestClient,
+    authorization: Authorization,
+    database_engine: Engine,
+    segment: str,
+) -> None:
+    subject = str(uuid4())
+    headers = authorization(USE, subject=subject)
+    model = trained(api, authorization, database_engine, subject)
+    product = api.post(f"{ROUTE}/products", json=PRODUCT, headers=headers).json()
+
+    report = margins_of(api, headers, model, product, segment=segment)
+
+    assert sum(item["current"]["exposure"] for item in report["segments"]) == pytest.approx(
+        report["current"]["exposure"]
+    )
+    assert all(item["value"] != "nan" for item in report["segments"])
+
+
+def test_a_tariff_change_outside_its_bounds_is_refused(
+    api: TestClient, authorization: Authorization
+) -> None:
+    refused = api.get(
+        f"{ROUTE}/margins",
+        params={"modelId": str(uuid4()), "productId": str(uuid4()), "rateChange": 3},
+        headers=authorization(USE),
+    )
+
+    assert refused.status_code == 400
+
+
+CLAIM_TRAINING = {
+    "name": "Sinistres logistique",
+    "algorithm": "LOGISTIC",
+    "variables": ["bonus_malus", "driver_age"],
+}
+
+
+def claim_model_of(
+    api: TestClient, authorization: Authorization, engine: Engine, subject: str
+) -> dict[str, Any]:
+    headers = authorization(USE, subject=subject)
+    started = api.post(f"{ROUTE}/claim-models", json=CLAIM_TRAINING, headers=headers)
+    assert started.status_code == 202
+    worker = JobWorker(
+        JobRepository(engine),
+        RecordedEvents(),
+        {
+            CLAIM_TRAINING_KIND: ClaimService(
+                JobRepository(engine),
+                ClaimModelRepository(engine),
+                FakeStore(),
+                lambda: FIXED_NOW,
+            ).run
+        },
+        lambda: FIXED_NOW,
+    )
+    finished = worker.run_once()
+    assert finished is not None
+    assert finished.status is JobStatus.SUCCEEDED
+    models: list[dict[str, Any]] = api.get(f"{ROUTE}/claim-models", headers=headers).json()
+    return models[0]
+
+
+def test_a_claim_model_is_compared_to_the_reference(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    model = claim_model_of(api, authorization, database_engine, str(uuid4()))
+
+    assert model["reference"]["auc"] == 0.5
+    assert model["measures"]["auc"] > 0.5
+    assert model["measures"]["brier"] <= model["reference"]["brier"]
+    assert len(model["measures"]["predicted"]) == 10
+    assert model["algorithmLabel"] == "Régression logistique"
+
+
+def test_a_probability_is_explained_and_has_its_interval(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    subject = str(uuid4())
+    headers = authorization(USE, subject=subject)
+    model = claim_model_of(api, authorization, database_engine, subject)
+
+    answer = api.post(
+        f"{ROUTE}/claim-models/{model['id']}/probabilities",
+        json={"contract": CONTRACT},
+        headers=headers,
+    )
+
+    assert answer.status_code == 200
+    result = answer.json()
+    assert 0 < result["low"] < result["probability"] < result["high"] < 1
+    explanation = result["explanation"]
+    shares = sum(item["contribution"] for item in explanation["contributions"])
+    assert shares == pytest.approx(explanation["output"] - explanation["baseValue"], rel=1e-6)
+    assert explanation["sentence"].startswith("Ce contrat est")
+
+
+def test_a_claim_model_belongs_to_its_author(
+    api: TestClient, authorization: Authorization, database_engine: Engine
+) -> None:
+    model = claim_model_of(api, authorization, database_engine, str(uuid4()))
+
+    refused = api.post(
+        f"{ROUTE}/claim-models/{model['id']}/probabilities",
+        json={"contract": CONTRACT},
+        headers=authorization(USE, subject=str(uuid4())),
+    )
+
+    assert refused.status_code == 404

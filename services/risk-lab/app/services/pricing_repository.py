@@ -1,4 +1,4 @@
-"""Les modèles de tarification d'un analyste (table `pricing_models`)."""
+"""Les modèles d'un analyste : tarification (`pricing_models`) et sinistralité (`claim_models`)."""
 
 import json
 from datetime import datetime
@@ -7,8 +7,12 @@ from uuid import UUID
 
 from sqlalchemy import Engine, text
 
+COLUMNS = "id, name, algorithm, content, mlflow_run_id, created_at"
+
 
 class PricingRepository:
+    TABLE = "pricing_models"
+
     def __init__(self, engine: Engine) -> None:
         self.engine = engine
 
@@ -25,12 +29,12 @@ class PricingRepository:
         with self.engine.begin() as connection:
             connection.execute(
                 text(
-                    """
-                    INSERT INTO pricing_models
+                    f"""
+                    INSERT INTO {self.TABLE}
                         (id, owner_id, name, algorithm, content, mlflow_run_id, created_at)
                     VALUES (:id, :owner_id, :name, :algorithm, CAST(:content AS jsonb),
                             :mlflow_run_id, :at)
-                    """
+                    """  # noqa: S608
                 ),
                 {
                     "id": model_id,
@@ -45,7 +49,7 @@ class PricingRepository:
 
     def list_of(self, owner_id: UUID) -> list[dict[str, Any]]:
         query = text(
-            "SELECT id, name, algorithm, content, mlflow_run_id, created_at FROM pricing_models "
+            f"SELECT {COLUMNS} FROM {self.TABLE} "  # noqa: S608
             "WHERE owner_id = :owner_id ORDER BY created_at DESC"
         )
         with self.engine.connect() as connection:
@@ -54,7 +58,7 @@ class PricingRepository:
 
     def find(self, model_id: UUID, owner_id: UUID) -> dict[str, Any] | None:
         query = text(
-            "SELECT id, name, algorithm, content, mlflow_run_id, created_at FROM pricing_models "
+            f"SELECT {COLUMNS} FROM {self.TABLE} "  # noqa: S608
             "WHERE id = :id AND owner_id = :owner_id"
         )
         with self.engine.connect() as connection:
@@ -64,3 +68,7 @@ class PricingRepository:
                 .one_or_none()
             )
         return None if row is None else dict(row)
+
+
+class ClaimModelRepository(PricingRepository):
+    TABLE = "claim_models"

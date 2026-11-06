@@ -3,7 +3,11 @@ import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import type {
+  ClaimModelResponse,
+  ClaimProbabilityResponse,
   InsuranceDatasetResponse,
+  MarginLineResponse,
+  MarginReportResponse,
   PricingModelResponse,
   PricingVariableResponse,
   ProductResponse,
@@ -246,6 +250,7 @@ function stubPricing(handlers: Record<string, FakeHandler> = {}) {
   return stubActuarial({
     [`GET ${ROUTE}/pricing-variables`]: () => jsonResponse(200, VARIABLES),
     [`GET ${ROUTE}/pricing-models`]: () => jsonResponse(200, [MODEL]),
+    [`GET ${ROUTE}/claim-models`]: () => jsonResponse(200, []),
     ...handlers,
   });
 }
@@ -342,7 +347,7 @@ describe("Actuariat : la tarification (ACT-01)", () => {
     await renderAppAt("/actuarial");
     await user.click(await screen.findByRole("tab", { name: "Tarification" }));
 
-    expect(await screen.findByText("Aucun produit actif")).toBeVisible();
+    expect(await screen.findByText("Aucun produit à tarifer")).toBeVisible();
     expect(screen.queryByRole("button", { name: "Calculer la prime" })).not.toBeInTheDocument();
   });
 
@@ -357,5 +362,180 @@ describe("Actuariat : la tarification (ACT-01)", () => {
     await user.click(await screen.findByRole("button", { name: "Calculer la prime" }));
 
     expect(await screen.findByText(/appris sur des contrats automobiles/)).toBeVisible();
+  });
+});
+
+const LINE: MarginLineResponse = {
+  exposure: 10500,
+  premiums: 2000000,
+  expectedClaims: 1400000,
+  observedClaims: 1500000,
+  margin: 600000,
+  lossRatio: 0.7,
+  observedRatio: 0.75,
+};
+const REPORT: MarginReportResponse = {
+  productName: "Auto tiers",
+  modelName: "Tarif GLM",
+  currency: "EUR",
+  segmentLabel: "Zone",
+  currentDeductible: 150,
+  current: LINE,
+  simulated: { ...LINE, premiums: 2200000, margin: 800000, lossRatio: 0.636 },
+  segments: [
+    {
+      value: "F",
+      label: "F, la plus urbaine",
+      current: { ...LINE, observedRatio: 0.92 },
+      simulated: LINE,
+    },
+    {
+      value: "A",
+      label: "A, la plus rurale",
+      current: { ...LINE, observedRatio: 0.55 },
+      simulated: LINE,
+    },
+  ],
+  method: "Sur les 20 000 contrats mis de côté.",
+};
+
+describe("Actuariat : les marges (ACT-02)", () => {
+  it("demande un tarif et un produit avant de mesurer", async () => {
+    const user = userEvent.setup();
+    stubPricing({ [`GET ${ROUTE}/pricing-models`]: () => jsonResponse(200, []) });
+    await renderAppAt("/actuarial");
+    await user.click(await screen.findByRole("tab", { name: "Marges" }));
+
+    expect(await screen.findByText("Il faut un tarif et un produit")).toBeVisible();
+  });
+
+  it("montre la marge, la simulation, et le segment le plus lourd", async () => {
+    const user = userEvent.setup();
+    stubPricing({ [`GET ${ROUTE}/margins`]: () => jsonResponse(200, REPORT) });
+    await renderAppAt("/actuarial");
+    await user.click(await screen.findByRole("tab", { name: "Marges" }));
+
+    expect(await screen.findByText("Aujourd'hui")).toBeVisible();
+    expect(screen.getByText("Simulation", { selector: "h3" })).toBeVisible();
+    expect(await screen.findByText(/fait passer la marge de/)).toBeVisible();
+    expect(screen.getByText(/F, la plus urbaine, à 92,0\s%/)).toBeVisible();
+    expect(screen.getByText(/Le tarif prévoit 70,0\s% de sinistres/)).toBeVisible();
+    expect(screen.getAllByText("Simulé").length).toBeGreaterThan(0);
+  });
+
+  it("demande la marge du produit, et sa propre franchise au départ", async () => {
+    const user = userEvent.setup();
+    const asked: URL[] = [];
+    stubPricing({
+      [`GET ${ROUTE}/margins`]: (_init, url) => {
+        asked.push(url);
+        return jsonResponse(200, REPORT);
+      },
+    });
+    await renderAppAt("/actuarial");
+    await user.click(await screen.findByRole("tab", { name: "Marges" }));
+
+    await screen.findByText("Aujourd'hui");
+    expect(asked[0]?.searchParams.get("deductible")).toBe("150");
+    expect(asked[0]?.searchParams.get("segment")).toBe("AREA");
+  });
+});
+
+const CLAIM_MODEL: ClaimModelResponse = {
+  id: "c1",
+  name: "Sinistres logistique",
+  algorithm: "LOGISTIC",
+  algorithmLabel: "Régression logistique",
+  variables: [{ value: "bonus_malus", label: "Bonus-malus" }],
+  measures: {
+    auc: 0.678,
+    brier: 0.036,
+    logLoss: 0.15,
+    claimRate: 0.038,
+    predicted: [0.01, 0.1],
+    observed: [0.012, 0.09],
+  },
+  reference: {
+    auc: 0.5,
+    brier: 0.037,
+    logLoss: 0.16,
+    claimRate: 0.038,
+    predicted: [0.04, 0.04],
+    observed: [0.03, 0.05],
+  },
+  importance: [{ code: "bonus_malus", label: "Bonus-malus", weight: 0.02 }],
+  spread: 0.1,
+  trainRows: 80000,
+  testRows: 20000,
+  seed: 20261106,
+  mlflowRunId: "run-2",
+  createdAt: "2026-11-06T10:00:00Z",
+  method: "Appris sur 80 % des contrats.",
+};
+const PROBABILITY: ClaimProbabilityResponse = {
+  modelId: "c1",
+  modelName: "Sinistres logistique",
+  modelCreatedAt: "2026-11-06T10:00:00Z",
+  probability: 0.098,
+  low: 0.088,
+  high: 0.108,
+  disclaimer: "Simulation éducative — pas un conseil en investissement.",
+  explanation: {
+    sentence: "Ce contrat est 2,2 points au-dessus de la moyenne.",
+    method: "Valeur de Shapley exacte",
+    baseValue: 0.076,
+    output: 0.098,
+    contributions: [
+      { code: "bonus_malus", label: "Bonus-malus", valueText: "60", contribution: 0.022 },
+    ],
+    importance: [{ code: "bonus_malus", label: "Bonus-malus", weight: 0.02 }],
+    checkWeights: [{ code: "bonus_malus", label: "Bonus-malus", weight: 0.1 }],
+  },
+};
+
+describe("Actuariat : la sinistralité (ACT-03)", () => {
+  it("invite à entraîner un premier modèle", async () => {
+    const user = userEvent.setup();
+    stubPricing({ [`GET ${ROUTE}/claim-models`]: () => jsonResponse(200, []) });
+    await renderAppAt("/actuarial");
+    await user.click(await screen.findByRole("tab", { name: "Sinistralité" }));
+
+    expect(await screen.findByText("Aucun modèle")).toBeVisible();
+  });
+
+  it("compare à une probabilité unique, et montre la calibration", async () => {
+    const user = userEvent.setup();
+    stubPricing({ [`GET ${ROUTE}/claim-models`]: () => jsonResponse(200, [CLAIM_MODEL]) });
+    await renderAppAt("/actuarial");
+    await user.click(await screen.findByRole("tab", { name: "Sinistralité" }));
+
+    const table = await screen.findByRole("table", {
+      name: "Comparaison des modèles de sinistralité",
+    });
+    expect(table).toHaveTextContent("0,678");
+    expect(within(table).getByRole("row", { name: /Probabilité unique/ })).toHaveTextContent(
+      "0,500",
+    );
+    expect(screen.getByText(/bat la probabilité unique/)).toBeVisible();
+    expect(screen.getByRole("group", { name: /probabilité annoncée/ })).toBeVisible();
+  });
+
+  it("donne la probabilité d'un contrat, son intervalle et son explication", async () => {
+    const user = userEvent.setup();
+    stubPricing({
+      [`GET ${ROUTE}/claim-models`]: () => jsonResponse(200, [CLAIM_MODEL]),
+      [`POST ${ROUTE}/claim-models/c1/probabilities`]: () => jsonResponse(200, PROBABILITY),
+    });
+    await renderAppAt("/actuarial");
+    await user.click(await screen.findByRole("tab", { name: "Sinistralité" }));
+    await user.click(await screen.findByRole("button", { name: "Calculer la probabilité" }));
+
+    expect(
+      await screen.findByRole("heading", { name: /au moins un sinistre en un an : 9,8\s%/ }),
+    ).toBeVisible();
+    expect(screen.getByText(/De 8,8\s%\sà 10,8\s%/)).toBeVisible();
+    expect(screen.getByText(/Simulation éducative/)).toBeVisible();
+    expect(screen.getByText("Ce contrat est 2,2 points au-dessus de la moyenne.")).toBeVisible();
+    expect(screen.getAllByText(/\+2,2\spts/).length).toBeGreaterThan(0);
   });
 });

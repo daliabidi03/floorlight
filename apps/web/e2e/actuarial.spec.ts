@@ -75,9 +75,45 @@ test.describe("actuariat sur la plateforme démarrée", () => {
     await expect(page.getByText(/Simulation éducative/)).toBeVisible();
     await expect(page.getByText(/de la moyenne du portefeuille/)).toBeVisible();
 
+    await page.getByRole("tab", { name: "Marges" }).click();
+    await page.getByLabel("Tarif mesuré").selectOption({ label: modelName });
+    await page.getByLabel("Produit mesuré").selectOption({ label: productName });
+    await expect(page.getByText(/Le tarif prévoit 70,0\s% de sinistres/)).toBeVisible({
+      timeout: 15_000,
+    });
+    await page.getByLabel("Découper par").selectOption("DRIVER_AGE");
+    await expect(page.getByRole("list", { name: /Sinistres observés par âge/ })).toContainText(
+      "18-25",
+    );
+
     await page.getByRole("tab", { name: "Produits" }).click();
     await page.getByRole("button", { name: `Archiver ${productName}` }).click();
     await expect(page.getByRole("button", { name: `Réactiver ${productName}` })).toBeVisible();
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("sinistralité : entraîner, vérifier, expliquer un contrat", async ({ page }) => {
+    test.setTimeout(test.info().timeout + TRAINING_TIMEOUT_MS);
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, ANALYST_EMAIL);
+    await page.goto("/actuarial");
+    await page.getByRole("tab", { name: "Sinistralité" }).click();
+
+    const name = `Sinistres ${String(Date.now())}`;
+    await page.getByLabel("Nom du modèle").fill(name);
+    await page.getByRole("button", { name: "Entraîner le modèle" }).click();
+    await expect(page.getByText("Modèle entraîné")).toBeVisible({ timeout: TRAINING_TIMEOUT_MS });
+
+    const comparison = page.getByRole("table", { name: "Comparaison des modèles de sinistralité" });
+    await expect(comparison).toContainText(name);
+    await expect(page.getByText(/bat la probabilité unique/)).toBeVisible();
+
+    await page.getByLabel("Modèle", { exact: true }).selectOption({ label: name });
+    await page.getByRole("button", { name: "Calculer la probabilité" }).click();
+    await expect(page.getByRole("heading", { name: /au moins un sinistre en un an/ })).toBeVisible({
+      timeout: 15_000,
+    });
+    await expect(page.getByText(/points (au-dessus|en dessous) de la moyenne/)).toBeVisible();
     expect(consoleProblems).toEqual([]);
   });
 });

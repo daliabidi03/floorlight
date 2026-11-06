@@ -208,6 +208,8 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ACT-05 | Courbe de Lorenz et indice de Gini | ACT-01 | `pricing.py` (`lorenz_curve`) | `test_pricing.py` |
 | F-ACT-06 | Incertitude d'un tarif | ACT-01 | `pricing.py` (`relative_spread`) | `test_pricing.py` |
 | F-ACT-07 | Part de chaque variable, en euros | ACT-01, XAI-00 | `pricing_models.py` (`explain_contract`) | `test_pricing_models.py` |
+| F-ACT-08 | Marge et ratio sinistres sur primes | ACT-02 | `margins.py` (`MarginLine`, `paid_claims`) | `test_margins.py` |
+| F-ACT-09 | Probabilité de sinistre et calibration | ACT-03 | `claim_models.py` | `test_claim_models.py` |
 
 ## Marché (F-MKT)
 
@@ -2040,3 +2042,25 @@ Ici, les joueurs sont les chocs du scénario, et v(S) est l'écart de solvabilit
 **Exemple à la main.** Celui de F-ST-16 : v(∅) = 0, v(a) = 1, v(b) = 2, v(a, b) = 4 donne 1,5 et 2,5.
 
 **Unité :** euros de prime pure, avant franchise et plafond. **Test :** `test_the_shares_add_up_to_the_gap_with_the_average_contract`, sur les trois algorithmes.
+
+### F-ACT-08 — La marge et le ratio sinistres sur primes
+
+**Définition.** Marge = primes collectées − sinistres attendus. Ratio = sinistres / primes.
+
+**Exemple à la main.** 100 EUR de primes, 70 EUR de sinistres attendus : marge de 30 EUR, ratio de 70 %. Si 85 EUR de sinistres sont observés, le ratio observé vaut 85 %.
+
+**Franchise sur le portefeuille.** Deux sinistres pour 600 EUR, soit 300 chacun ; franchise 100 : 2 × 200 = 400 EUR payés. Plafond 250 : 2 × 250 = 500 EUR.
+
+**Unité :** euros, part des primes. **Test :** `test_the_margin_by_hand`, `test_a_deductible_applies_to_each_claim`, `test_a_limit_applies_to_each_claim`.
+
+### F-ACT-09 — La probabilité de sinistre et sa calibration
+
+**Définition.** Le modèle prédit P(au moins un sinistre) pour un contrat, avec son exposition en variable. La probabilité affichée vaut pour un an d'exposition.
+
+La calibration classe les contrats par probabilité annoncée, en 10 tranches de même taille, et compare, dans chaque tranche, la moyenne annoncée à la part de contrats sinistrés.
+
+Le score de Brier vaut la moyenne de (p − y)², avec y = 1 si le contrat est sinistré.
+
+**Exemple à la main.** Deux contrats annoncés à 0,1 et 0,4, le second sinistré : (0,01 + 0,36) / 2 = 0,185.
+
+**Unité :** probabilité. **Source :** G. W. Brier, « Verification of Forecasts Expressed in Terms of Probability », *Monthly Weather Review*, 1950. **Test :** `test_the_brier_score_by_hand`, `test_the_calibration_by_hand`.

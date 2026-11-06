@@ -60,7 +60,7 @@ def clean_tables(database_engine: Engine) -> None:
             text(
                 "TRUNCATE stress_model_comparisons, stress_scenarios, stress_scenario_states, "
                 "stress_test_runs, stress_thresholds, audit_outbox, insurance_products, "
-                "pricing_models, jobs "
+                "pricing_models, claim_models, jobs "
                 "CASCADE"
             )
         )

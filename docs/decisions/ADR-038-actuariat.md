@@ -79,3 +79,19 @@ MLflow garde les mesures (`floorlight-actuarial-models`), comme pour les modèle
 
 **Écart avec le plan :** XGBoost n'est pas utilisé. `HistGradientBoostingRegressor` de scikit-learn gère déjà les pertes de Poisson et Gamma, et garde l'image plus légère (ADR-037 D7).
 
+## D5 — La marge se mesure sur des contrats que le tarif n'a jamais vus (tranche 9c)
+
+La marge et le ratio sinistres sur primes se calculent sur les 20 000 contrats mis de côté. Le tarif prévoit toujours le même ratio (1 − chargements), par construction : le comparer aux **sinistres observés** sur ces contrats est ce qui apprend quelque chose. L'écran montre les deux.
+
+**Simulation « et si » :** une variation du tarif change les primes, une franchise change les sinistres. Le portefeuille reste le même : aucun client perdu ou gagné. Mesurer l'élasticité demanderait des données de résiliation, que ce jeu n'a pas. L'écran le dit.
+
+**Limite :** le jeu ne donne que le coût moyen d'un contrat, pas chaque sinistre. Un contrat à deux sinistres compte deux sinistres de ce coût moyen pour la franchise.
+
+## D6 — La sinistralité : l'exposition entre dans le modèle (tranche 9d)
+
+**Pourquoi l'exposition compte.** Un contrat suivi trois mois a moins de chances d'être sinistré qu'un contrat suivi un an. Classer sans en tenir compte confondrait les deux. L'exposition, au logarithme, entre donc comme une variable. Le modèle est jugé sur l'exposition réelle de chaque contrat, et l'écran donne la probabilité pour **une année entière**.
+
+**Résultat :** une AUC de 0,68 à 0,69 sur les contrats mis de côté. C'est modeste, et c'est le niveau attendu : le sinistre automobile tient largement du hasard. L'AUC dit que le modèle classe, la courbe de calibration dit que ses probabilités sont justes : l'écran montre les deux.
+
+**Référence :** la même probabilité pour tous. **Explication et incertitude :** les mêmes qu'en D4, en points de probabilité.
+

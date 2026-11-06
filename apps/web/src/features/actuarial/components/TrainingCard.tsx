@@ -1,6 +1,8 @@
 import { useState } from "react";
 
-import type { Algorithm, PricingVariableResponse } from "@/shared/lib/api/generated/risk-lab";
+import { useFollowedRiskJob } from "@/features/stress-testing/hooks/useFollowedRiskJob";
+import type { PricingVariableResponse } from "@/shared/lib/api/generated/risk-lab";
+import type { ProblemDetails } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { JobProgress } from "@/shared/ui/JobProgress";
@@ -9,41 +11,61 @@ import { SelectField } from "@/shared/ui/SelectField";
 import { TextField } from "@/shared/ui/TextField";
 import { TogglePill } from "@/shared/ui/TogglePill";
 
-import { useFollowedRiskJob } from "@/features/stress-testing/hooks/useFollowedRiskJob";
-
-import { useStartPricing } from "../hooks/usePricing";
-import { ALGORITHM_OPTIONS } from "../utils/pricing-text";
-
 const MIN_NAME_LENGTH = 3;
 
-/** Choisir les variables et l'algorithme, puis entraîner (ACT-01). */
-export function PricingTrainingCard({ variables }: { variables: PricingVariableResponse[] }) {
+interface TrainingCardProps<Algorithm extends string> {
+  title: string;
+  description: string;
+  nameLabel: string;
+  submitLabel: string;
+  doneTitle: string;
+  algorithms: readonly { value: Algorithm; label: string }[];
+  variables: PricingVariableResponse[];
+  starting: {
+    start: (data: { name: string; algorithm: Algorithm; variables: string[] }) => void;
+    isStarting: boolean;
+    problem: ProblemDetails | null;
+    jobId: string | null;
+    refresh: () => void;
+  };
+}
+
+/** Choisir les variables et l'algorithme, puis entraîner (ACT-01, ACT-03). */
+export function TrainingCard<Algorithm extends string>({
+  title,
+  description,
+  nameLabel,
+  submitLabel,
+  doneTitle,
+  algorithms,
+  variables,
+  starting,
+}: TrainingCardProps<Algorithm>) {
   const [name, setName] = useState("");
-  const [algorithm, setAlgorithm] = useState<Algorithm>("GLM");
+  const [algorithm, setAlgorithm] = useState<Algorithm | undefined>(algorithms[0]?.value);
   const [chosen, setChosen] = useState(variables.map((variable) => variable.code));
-  const starting = useStartPricing();
   const { job, cancel, isCancelling } = useFollowedRiskJob(starting.jobId, starting.refresh);
   const isRunning = job !== null && (job.status === "QUEUED" || job.status === "RUNNING");
   const canStart =
     name.trim().length >= MIN_NAME_LENGTH &&
     chosen.length > 0 &&
+    algorithm !== undefined &&
     !starting.isStarting &&
     !isRunning;
   return (
-    <Card
-      title="Entraîner un tarif"
-      description="Appris sur 80 % des contrats, jugé sur les 20 % mis de côté, face à une prime unique."
-    >
+    <Card title={title} description={description}>
       <form
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          starting.start({ name: name.trim(), algorithm, variables: chosen });
+          if (algorithm !== undefined) {
+            starting.start({ name: name.trim(), algorithm, variables: chosen });
+          }
         }}
       >
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           <TextField
-            label="Nom du tarif"
+            label={nameLabel}
             value={name}
             onChange={(event) => {
               setName(event.target.value);
@@ -55,11 +77,11 @@ export function PricingTrainingCard({ variables }: { variables: PricingVariableR
             onChange={(event) => {
               setAlgorithm(event.target.value as Algorithm);
             }}
-            options={[...ALGORITHM_OPTIONS]}
+            options={[...algorithms]}
           />
         </div>
         <fieldset className="flex flex-col gap-2">
-          <legend className="text-sm font-medium text-text">Variables du tarif</legend>
+          <legend className="text-sm font-medium text-text">Variables retenues</legend>
           <div className="flex flex-wrap gap-2">
             {variables.map((variable) => (
               <TogglePill
@@ -79,7 +101,7 @@ export function PricingTrainingCard({ variables }: { variables: PricingVariableR
         </fieldset>
         <div>
           <Button type="submit" disabled={!canStart}>
-            {starting.isStarting ? "Envoi…" : "Entraîner le tarif"}
+            {starting.isStarting ? "Envoi…" : submitLabel}
           </Button>
         </div>
         {starting.problem !== null && (
@@ -89,7 +111,7 @@ export function PricingTrainingCard({ variables }: { variables: PricingVariableR
         )}
         {job !== null && job.status !== "SUCCEEDED" && (
           <JobProgress
-            title="Entraînement du tarif"
+            title={submitLabel}
             status={job.status}
             progress={job.progress}
             message={job.message}
@@ -98,7 +120,7 @@ export function PricingTrainingCard({ variables }: { variables: PricingVariableR
             isCancelling={isCancelling}
           />
         )}
-        {job?.status === "SUCCEEDED" && <Notice tone="success" title="Tarif entraîné" />}
+        {job?.status === "SUCCEEDED" && <Notice tone="success" title={doneTitle} />}
       </form>
     </Card>
   );

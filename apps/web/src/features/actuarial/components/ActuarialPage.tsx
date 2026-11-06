@@ -3,11 +3,13 @@ import { useState } from "react";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PillTabs } from "@/shared/ui/PillTabs";
 
+import { ClaimsPanel } from "./ClaimsPanel";
 import { InsuranceDatasetCard } from "./InsuranceDatasetCard";
+import { MarginsPanel } from "./MarginsPanel";
 import { PricingPanel } from "./PricingPanel";
 import { ProductsCard } from "./ProductsCard";
 
-type ActuarialTab = "products" | "pricing";
+type ActuarialTab = "products" | "pricing" | "margins" | "claims";
 
 /** Le module d'actuariat (ACT-00 à ACT-04) : du produit à la provision, sur de vrais contrats. */
 export function ActuarialPage() {
@@ -34,6 +36,8 @@ export function ActuarialPage() {
             ),
           },
           { value: "pricing", label: "Tarification", content: <PricingPanel /> },
+          { value: "margins", label: "Marges", content: <MarginsPanel /> },
+          { value: "claims", label: "Sinistralité", content: <ClaimsPanel /> },
         ]}
       />
     </div>

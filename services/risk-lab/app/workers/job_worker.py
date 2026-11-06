@@ -12,7 +12,8 @@ from app.core.config import Settings, get_settings
 from app.core.database import create_database_engine
 from app.core.redis_client import create_redis
 from app.ml.model_store import MlflowModelStore
-from app.services.pricing_repository import PricingRepository
+from app.services.claim_service import CLAIM_TRAINING_KIND, ClaimService
+from app.services.pricing_repository import ClaimModelRepository, PricingRepository
 from app.services.pricing_service import PRICING_TRAINING_KIND, PricingService
 from app.services.product_repository import ProductRepository
 from app.services.product_service import ProductService
@@ -70,6 +71,12 @@ async def run_jobs(settings: Settings, stop: threading.Event) -> None:
             MlflowModelStore(settings.mlflow_tracking_uri),
             lambda: datetime.now(UTC),
         )
+        claims = ClaimService(
+            jobs,
+            ClaimModelRepository(engine),
+            MlflowModelStore(settings.mlflow_tracking_uri),
+            lambda: datetime.now(UTC),
+        )
         worker = JobWorker(
             jobs,
             RedisJobEvents(redis, settings.service_name),
@@ -78,6 +85,7 @@ async def run_jobs(settings: Settings, stop: threading.Event) -> None:
                 SCENARIO_GENERATION_KIND: scenarios.run_generation,
                 MODEL_COMPARISON_KIND: models.run,
                 PRICING_TRAINING_KIND: pricing.run,
+                CLAIM_TRAINING_KIND: claims.run,
             },
             lambda: datetime.now(UTC),
             beat=lambda: beat(settings.heartbeat_file),

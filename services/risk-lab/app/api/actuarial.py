@@ -3,13 +3,18 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Path, status
+from fastapi import APIRouter, Depends, Path, Query, status
 
-from app.api.dependencies import Pricing, Products
+from app.api.dependencies import Claims, Margins, Pricing, Products
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.schemas.actuarial import (
+    ClaimModelRequest,
+    ClaimModelResponse,
+    ClaimProbabilityRequest,
+    ClaimProbabilityResponse,
     InsuranceDatasetResponse,
+    MarginReportResponse,
     PricingModelRequest,
     PricingModelResponse,
     PricingVariableResponse,
@@ -19,13 +24,17 @@ from app.schemas.actuarial import (
     QuoteRequest,
     QuoteResponse,
     pricing_variables,
+    to_claim_model,
+    to_claim_probability,
     to_dataset_response,
+    to_margin_report,
     to_pricing_model,
     to_product_response,
     to_quote_response,
 )
 from app.schemas.jobs import JobResponse, to_job_response
 from app.services.insurance_data import load_policies, summary_of
+from app.services.margin_service import Segment
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, require_permission
 
 PERMISSION = "actuarial:use"
@@ -154,3 +163,64 @@ def quote_premium(
 ) -> QuoteResponse:
     quote = pricing.quote(user, model_id, request.product_id, request.contract.to_contract())
     return to_quote_response(quote)
+
+
+@router.get(
+    "/margins",
+    operation_id="getProductMargins",
+    summary="Marge et ratio sinistres sur primes par segment, et simulation « et si »",
+    response_model=MarginReportResponse,
+    responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
+)
+def get_product_margins(
+    model_id: Annotated[UUID, Query(alias="modelId")],
+    product_id: Annotated[UUID, Query(alias="productId")],
+    margins: Margins,
+    user: CurrentUser,
+    segment: Segment = Segment.AREA,
+    rate_change: Annotated[float, Query(alias="rateChange", ge=-0.5, le=1.0)] = 0.0,
+    deductible: Annotated[float | None, Query(ge=0, le=100_000)] = None,
+) -> MarginReportResponse:
+    report = margins.report(user, model_id, product_id, segment, rate_change, deductible)
+    return to_margin_report(report, segment)
+
+
+@router.post(
+    "/claim-models",
+    operation_id="startClaimTraining",
+    summary="Entraîner un modèle de sinistralité : un calcul long",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=JobResponse,
+    responses=VALIDATION_RESPONSES,
+)
+def start_claim_training(
+    request: ClaimModelRequest, user: CurrentUser, claims: Claims
+) -> JobResponse:
+    return to_job_response(claims.enqueue(user, request.name, request.algorithm, request.variables))
+
+
+@router.get(
+    "/claim-models",
+    operation_id="listClaimModels",
+    summary="Mes modèles de sinistralité, à comparer",
+    response_model=list[ClaimModelResponse],
+)
+def list_claim_models(user: CurrentUser, claims: Claims) -> list[ClaimModelResponse]:
+    return [to_claim_model(row) for row in claims.models(user)]
+
+
+@router.post(
+    "/claim-models/{modelId}/probabilities",
+    operation_id="computeClaimProbability",
+    summary="La probabilité de sinistre d'un contrat, expliquée",
+    response_model=ClaimProbabilityResponse,
+    responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
+)
+def compute_claim_probability(
+    model_id: Annotated[UUID, Path(alias="modelId")],
+    request: ClaimProbabilityRequest,
+    user: CurrentUser,
+    claims: Claims,
+) -> ClaimProbabilityResponse:
+    result = claims.probability(user, model_id, request.contract.to_contract())
+    return to_claim_probability(result)

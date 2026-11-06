@@ -221,7 +221,7 @@ class PricingService:
             raise PricingModelNotFoundError
         return found
 
-    def _priceable(self, author: AuthenticatedUser, product_id: UUID) -> InsuranceProduct:
+    def priceable(self, author: AuthenticatedUser, product_id: UUID) -> InsuranceProduct:
         product = self.products.product(author, product_id)
         if product.terms.branch is not InsuranceBranch.MOTOR or product.terms.currency != CURRENCY:
             raise ProductNotPriceableError
@@ -232,7 +232,7 @@ class PricingService:
     ) -> Quote:
         """F-ACT-02 à 04, F-ACT-06, F-ACT-07 : la prime d'un contrat, et pourquoi."""
         stored = self.model(author, model_id)
-        product = self._priceable(author, product_id)
+        product = self.priceable(author, product_id)
         check_choices(contract)
         content = stored["content"]
         variables = tuple(content["variables"])

@@ -10,8 +10,10 @@ from sqlalchemy import Engine
 from app.core.config import Settings
 from app.core.database import DatabaseProbe
 from app.ml.model_store import ModelStore
+from app.services.claim_service import ClaimService
 from app.services.job_service import JobService
-from app.services.pricing_repository import PricingRepository
+from app.services.margin_service import MarginService
+from app.services.pricing_repository import ClaimModelRepository, PricingRepository
 from app.services.pricing_service import PricingService
 from app.services.product_repository import ProductRepository
 from app.services.product_service import ProductService
@@ -122,3 +124,21 @@ def get_pricing(
 
 
 Pricing = Annotated[PricingService, Depends(get_pricing)]
+
+
+def get_margins(pricing: Pricing) -> MarginService:
+    return MarginService(pricing)
+
+
+Margins = Annotated[MarginService, Depends(get_margins)]
+
+
+def get_claims(
+    engine: EngineDependency,
+    clock: ClockDependency,
+    store: Annotated[ModelStore, Depends(get_model_store)],
+) -> ClaimService:
+    return ClaimService(JobRepository(engine), ClaimModelRepository(engine), store, clock)
+
+
+Claims = Annotated[ClaimService, Depends(get_claims)]

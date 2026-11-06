@@ -4,6 +4,7 @@ Le jeu n'a pas de dates : l'évaluation se fait sur 20 % de contrats mis de côt
 version se refait à l'identique à partir de son algorithme, de ses variables et de sa graine.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
 from itertools import combinations
@@ -81,6 +82,9 @@ VARIABLES = {
 }
 
 
+Predict = Callable[[pd.DataFrame], FloatArray]
+
+
 class Regressor(Protocol):
     def predict(self, features: pd.DataFrame) -> FloatArray: ...
 
@@ -150,6 +154,16 @@ def _encoder(variables: tuple[str, ...], seed: int, *, is_scaled: bool) -> Colum
             step = StandardScaler() if is_scaled else "passthrough"
         steps.append((name, step, [name]))
     return ColumnTransformer(steps, verbose_feature_names_out=False)
+
+
+def encoder_with(
+    variables: tuple[str, ...], seed: int, is_scaled: bool, extra: str
+) -> ColumnTransformer:
+    """Le même encodage, plus une variable propre au modèle (l'exposition, au logarithme)."""
+    encoder = _encoder(variables, seed, is_scaled=is_scaled)
+    log = FunctionTransformer(np.log, feature_names_out="one-to-one")
+    encoder.transformers.append((extra, log, [extra]))
+    return encoder
 
 
 def _glm(variables: tuple[str, ...], estimator: object, seed: int) -> Pipeline:
@@ -310,16 +324,15 @@ def _coalitions(names: tuple[str, ...]) -> list[frozenset[str]]:
     ]
 
 
-def explain_contract(
-    model: PricingModel, contract: pd.DataFrame, background: pd.DataFrame
+def shapley_of_row(
+    predict: Predict, names: tuple[str, ...], contract: pd.DataFrame, background: pd.DataFrame
 ) -> dict[str, float]:
-    """F-ACT-07 : la valeur de Shapley exacte de chaque variable, en euros de prime.
+    """F-ACT-07 : la valeur de Shapley exacte de chaque variable, dans l'unité de `predict`.
 
     Pour chaque combinaison de variables, le contrat garde ses valeurs sur ces variables et le
     reste vient du portefeuille de fond. Tout est prédit d'un coup : quelques centaines de
     combinaisons, une seule requête au modèle.
     """
-    names = model.variables
     coalitions = _coalitions(names)
     frames = []
     for coalition in coalitions:
@@ -327,28 +340,51 @@ def explain_contract(
         for name in coalition:
             frame[name] = contract[name].iloc[0]
         frames.append(frame)
-    predictions = model.predict_premium(pd.concat(frames, ignore_index=True))
+    predictions = predict(pd.concat(frames, ignore_index=True))
     means = predictions.reshape(len(coalitions), len(background)).mean(axis=1)
     worth = dict(zip(coalitions, means.tolist(), strict=True))
     return shapley_values(list(names), worth.__getitem__)
 
 
-def global_importance(
-    model: PricingModel, contracts: pd.DataFrame, background: pd.DataFrame
+def explain_contract(
+    model: PricingModel, contract: pd.DataFrame, background: pd.DataFrame
+) -> dict[str, float]:
+    """La part de chaque variable dans la prime, en euros."""
+    return shapley_of_row(model.predict_premium, model.variables, contract, background)
+
+
+def importance_of(
+    predict: Predict, names: tuple[str, ...], contracts: pd.DataFrame, background: pd.DataFrame
 ) -> dict[str, float]:
     """L'importance d'une variable : la moyenne de |Shapley| sur des contrats tirés au hasard."""
     shares = [
-        explain_contract(model, contracts.iloc[[index]], background)
+        shapley_of_row(predict, names, contracts.iloc[[index]], background)
         for index in range(min(GLOBAL_CONTRACTS, len(contracts)))
     ]
-    return {name: float(np.mean([abs(item[name]) for item in shares])) for name in model.variables}
+    return {name: float(np.mean([abs(item[name]) for item in shares])) for name in names}
+
+
+def global_importance(
+    model: PricingModel, contracts: pd.DataFrame, background: pd.DataFrame
+) -> dict[str, float]:
+    return importance_of(model.predict_premium, model.variables, contracts, background)
 
 
 def lime_check(
     model: PricingModel, contract: pd.DataFrame, background: pd.DataFrame, seed: int
 ) -> dict[str, float]:
+    return lime_of_row(model.predict_premium, model.variables, contract, background, seed)
+
+
+def lime_of_row(
+    predict_rows: Predict,
+    variables: tuple[str, ...],
+    contract: pd.DataFrame,
+    background: pd.DataFrame,
+    seed: int,
+) -> dict[str, float]:
     """LIME, en complément (XAI-INT) : un modèle linéaire local, sur les mêmes variables."""
-    names = list(model.variables)
+    names = list(variables)
     choices = [
         index for index, name in enumerate(names) if VARIABLES[name].kind is VariableKind.CHOICE
     ]
@@ -372,7 +408,7 @@ def lime_check(
         for name in names:
             if VARIABLES[name].kind is not VariableKind.CHOICE:
                 table[name] = table[name].clip(background[name].min(), background[name].max())
-        return model.predict_premium(table)
+        return predict_rows(table)
 
     explainer = LimeTabularExplainer(
         encoded(background),

@@ -10,27 +10,12 @@ import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { Notice } from "@/shared/ui/Notice";
 import { SelectField } from "@/shared/ui/SelectField";
-import { TextField } from "@/shared/ui/TextField";
 
 import { useQuote } from "../hooks/usePricing";
+import { priceableProducts } from "../utils/margin-text";
 import { DEFAULT_CONTRACT } from "../utils/pricing-text";
+import { ContractFields, isContractValid } from "./ContractFields";
 import { QuoteResult } from "./QuoteResult";
-
-/** `driver_age` côté serveur, `driverAge` dans le contrat envoyé. */
-function contractKey(code: string): keyof ContractRequest {
-  return code.replace(/_(\w)/g, (_, letter: string) =>
-    letter.toUpperCase(),
-  ) as keyof ContractRequest;
-}
-
-function isInBounds(variable: PricingVariableResponse, value: number): boolean {
-  const { minimum, maximum } = variable;
-  return (
-    Number.isInteger(value) &&
-    (minimum === null || value >= minimum) &&
-    (maximum === null || value <= maximum)
-  );
-}
 
 interface PremiumCalculatorProps {
   models: PricingModelResponse[];
@@ -40,20 +25,13 @@ interface PremiumCalculatorProps {
 
 /** Le calculateur de prime pour un profil d'assuré, expliqué par XAI (ACT-01). */
 export function PremiumCalculator({ models, products, variables }: PremiumCalculatorProps) {
-  const active = products.filter((product) => !product.isArchived);
+  const active = priceableProducts(products);
   const [modelId, setModelId] = useState(models[0]?.id ?? "");
   const [productId, setProductId] = useState(active[0]?.id ?? "");
   const [contract, setContract] = useState<ContractRequest>(DEFAULT_CONTRACT);
   const { compute, quote, isComputing, problem } = useQuote();
   const canCompute =
-    modelId !== "" &&
-    productId !== "" &&
-    !isComputing &&
-    variables.every(
-      (variable) =>
-        variable.options.length > 0 ||
-        isInBounds(variable, Number(contract[contractKey(variable.code)])),
-    );
+    modelId !== "" && productId !== "" && !isComputing && isContractValid(variables, contract);
   return (
     <div className="flex flex-col gap-6">
       <Card
@@ -85,33 +63,7 @@ export function PremiumCalculator({ models, products, variables }: PremiumCalcul
               options={active.map((product) => ({ value: product.id, label: product.name }))}
             />
           </div>
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-            {variables.map((variable) => {
-              const key = contractKey(variable.code);
-              return variable.options.length > 0 ? (
-                <SelectField
-                  key={variable.code}
-                  label={variable.label}
-                  value={String(contract[key])}
-                  onChange={(event) => {
-                    setContract({ ...contract, [key]: event.target.value });
-                  }}
-                  options={variable.options}
-                />
-              ) : (
-                <TextField
-                  key={variable.code}
-                  label={variable.label}
-                  inputMode="numeric"
-                  value={String(contract[key])}
-                  hint={`De ${String(variable.minimum)} à ${String(variable.maximum)}`}
-                  onChange={(event) => {
-                    setContract({ ...contract, [key]: Number(event.target.value) });
-                  }}
-                />
-              );
-            })}
-          </div>
+          <ContractFields variables={variables} contract={contract} onChange={setContract} />
           <div>
             <Button type="submit" disabled={!canCompute}>
               {isComputing ? "Calcul…" : "Calculer la prime"}

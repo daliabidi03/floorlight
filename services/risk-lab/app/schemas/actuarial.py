@@ -13,8 +13,12 @@ from app.domain.insurance_product import (
     InsuranceProduct,
     ProductTerms,
 )
+from app.domain.margins import MarginLine
+from app.ml.claim_models import CLAIM_ALGORITHM_LABELS, ClaimAlgorithm
 from app.ml.pricing_models import ALGORITHM_LABELS, VARIABLES, Algorithm, VariableKind
 from app.schemas.banks import CamelModel
+from app.services.claim_service import EXPLANATION_METHOD as CLAIM_EXPLANATION_METHOD
+from app.services.claim_service import ClaimProbability
 from app.services.insurance_data import (
     CURRENCY,
     FULL_POLICY_COUNT,
@@ -26,6 +30,7 @@ from app.services.insurance_data import (
     PortfolioSummary,
     load_policies,
 )
+from app.services.margin_service import SEGMENT_LABELS, MarginReport, Segment
 from app.services.pricing_service import EXPLANATION_METHOD, Contract, Quote, choices_of
 
 MAX_COVERAGES = 10
@@ -34,6 +39,14 @@ DISCLAIMER = "Simulation éducative — pas un conseil en investissement."
 PRICING_METHOD = (
     "Appris sur 80 % des contrats, jugé sur les 20 % mis de côté, tirés au hasard : le jeu n'a pas "
     "de dates. La référence fait payer la même prime à tous."
+)
+CLAIM_METHOD = (
+    "Appris sur 80 % des contrats, jugé sur les 20 % mis de côté. La référence annonce la même "
+    "probabilité à tous. L'exposition entre dans le modèle : la probabilité vaut pour une année."
+)
+MARGIN_METHOD = (
+    "Sur les 20 000 contrats mis de côté, ramenés à leur exposition. La simulation change le tarif "
+    "ou la franchise, à portefeuille égal : elle ne suppose aucun client perdu ou gagné."
 )
 NUMBER_BOUNDS = {
     "driver_age": (18, 100),
@@ -384,3 +397,178 @@ def pricing_variables() -> list[PricingVariableResponse]:
             )
         )
     return variables
+
+
+class MarginLineResponse(CamelModel):
+    exposure: float
+    premiums: float
+    expected_claims: float
+    observed_claims: float
+    margin: float
+    loss_ratio: float
+    observed_ratio: float
+
+
+class SegmentMarginResponse(CamelModel):
+    value: str
+    label: str
+    current: MarginLineResponse
+    simulated: MarginLineResponse
+
+
+class MarginReportResponse(CamelModel):
+    product_name: str
+    model_name: str
+    currency: str
+    segment_label: str
+    current_deductible: float
+    current: MarginLineResponse
+    simulated: MarginLineResponse
+    segments: list[SegmentMarginResponse]
+    method: str = MARGIN_METHOD
+
+
+def _margin_line(line: MarginLine) -> MarginLineResponse:
+    return MarginLineResponse(
+        exposure=line.exposure,
+        premiums=line.premiums,
+        expected_claims=line.expected_claims,
+        observed_claims=line.observed_claims,
+        margin=line.margin,
+        loss_ratio=line.loss_ratio,
+        observed_ratio=line.observed_ratio,
+    )
+
+
+def to_margin_report(report: MarginReport, segment: Segment) -> MarginReportResponse:
+    return MarginReportResponse(
+        product_name=report.product_name,
+        model_name=report.model_name,
+        currency=report.currency,
+        segment_label=SEGMENT_LABELS[segment],
+        current_deductible=report.current_deductible,
+        current=_margin_line(report.current),
+        simulated=_margin_line(report.simulated),
+        segments=[
+            SegmentMarginResponse(
+                value=item.value,
+                label=_option_label(segment.value.lower(), item.value),
+                current=_margin_line(item.current),
+                simulated=_margin_line(item.simulated),
+            )
+            for item in report.segments
+        ],
+    )
+
+
+class ClaimModelRequest(CamelModel):
+    name: str = Field(min_length=3, max_length=80)
+    algorithm: ClaimAlgorithm
+    variables: list[str] = Field(min_length=1, max_length=len(VARIABLES))
+
+
+class ClaimMeasuresResponse(CamelModel):
+    auc: float
+    brier: float
+    log_loss: float
+    claim_rate: float
+    predicted: list[float]
+    observed: list[float]
+
+
+class ClaimModelResponse(CamelModel):
+    id: UUID
+    name: str
+    algorithm: ClaimAlgorithm
+    algorithm_label: str
+    variables: list[VariableOptionResponse]
+    measures: ClaimMeasuresResponse
+    reference: ClaimMeasuresResponse
+    importance: list[VariableWeightResponse]
+    spread: float
+    train_rows: int
+    test_rows: int
+    seed: int
+    mlflow_run_id: str
+    created_at: datetime
+    method: str = CLAIM_METHOD
+
+
+class ClaimProbabilityRequest(CamelModel):
+    contract: ContractRequest
+
+
+class ClaimProbabilityResponse(CamelModel):
+    model_id: UUID
+    model_name: str
+    model_created_at: datetime
+    probability: float
+    low: float
+    high: float
+    explanation: QuoteExplanationResponse
+    disclaimer: str
+
+
+def _claim_measures(measures: dict[str, Any]) -> ClaimMeasuresResponse:
+    calibration = measures["calibration"]
+    return ClaimMeasuresResponse(
+        auc=measures["auc"],
+        brier=measures["brier"],
+        log_loss=measures["log_loss"],
+        claim_rate=measures["claim_rate"],
+        predicted=calibration["predicted"],
+        observed=calibration["observed"],
+    )
+
+
+def to_claim_model(row: dict[str, Any]) -> ClaimModelResponse:
+    content = row["content"]
+    algorithm = ClaimAlgorithm(row["algorithm"])
+    return ClaimModelResponse(
+        id=row["id"],
+        name=row["name"],
+        algorithm=algorithm,
+        algorithm_label=CLAIM_ALGORITHM_LABELS[algorithm],
+        variables=[
+            VariableOptionResponse(value=name, label=VARIABLES[name].label)
+            for name in content["variables"]
+        ],
+        measures=_claim_measures(content["measures"]),
+        reference=_claim_measures(content["reference"]),
+        importance=_weights(content["importance"]),
+        spread=content["spread"],
+        train_rows=content["train_rows"],
+        test_rows=content["test_rows"],
+        seed=content["seed"],
+        mlflow_run_id=row["mlflow_run_id"],
+        created_at=row["created_at"],
+    )
+
+
+def to_claim_probability(result: ClaimProbability) -> ClaimProbabilityResponse:
+    return ClaimProbabilityResponse(
+        model_id=result.model_id,
+        model_name=result.model_name,
+        model_created_at=result.model_created_at,
+        probability=result.probability,
+        low=result.low,
+        high=result.high,
+        disclaimer=DISCLAIMER,
+        explanation=QuoteExplanationResponse(
+            sentence=result.sentence,
+            method=CLAIM_EXPLANATION_METHOD,
+            base_value=result.base_rate,
+            output=result.probability,
+            contributions=[
+                QuoteContributionResponse(
+                    code=code,
+                    label=VARIABLES[code].label,
+                    value_text=_option_label(code, value),
+                    contribution=contribution,
+                )
+                for code, value, contribution in result.contributions
+            ],
+            importance=_weights(result.importance),
+            check_weights=_weights(result.check_weights),
+        ),
+    )
