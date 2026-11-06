@@ -30,6 +30,19 @@ Tranche 7f : Données IA (ADM-04, OBJ-07), puis rituel de fin de Phase 7.
 - **À décider au rituel :** l'agent s'explique par occultation, `PROMPTS.md` parle de SHAP pour tous les modèles.
 - Un seul pli hors échantillon pour l'agent, écart assumé (ADR-028 D13).
 
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `e99241f` | vert : 1 101 web, 22 + 43 + 18 + 33 + 16 + 3 bibliothèques Python, 1 176 market-engine, 181 ai-service, 19 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 156 réussis, 133 réservés à l'interface seule, **aucun échec, aucun rattrapage** ; 23 min, charge 1 à 6 |
+
+**Une première vérification a échoué au contrôle de types** (commit `3f8004f`) : mypy couvre aussi les tests, et il n'avait été lancé que sur `app`. Corrigé en `e99241f`.
+
+**Après ce commit :** seul ce journal change.
+
+**Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4) :** cette PR s'ajoute à la liste.
+
 ---
 
 ## 06/11/2026 — Logo et palette sur le reste du site
