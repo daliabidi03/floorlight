@@ -21,6 +21,26 @@
 
 - Section 5 de la demande : tableau de bord « verre intelligent ».
 
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `7da27de` | vert : 1 066 web, 22 + 43 + 18 + 33 + 16 + 3 bibliothèques Python, 1 176 market-engine, 136 ai-service, 19 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 154 réussis, 133 réservés à l'interface seule, **aucun échec, aucun rattrapage** ; 22 min, charge 2 à 4 |
+| Relance sur la plateforme réelle | actualités demandées puis prises en charge en 29 s, inscrites à l'audit |
+| Contrôle des liens | les 37 pages d'historique sont joignables ou protégées contre les robots |
+
+**Après ce commit :** seuls ce journal et une phrase de l'ADR-035 changent.
+
+**Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4) :** cette PR s'ajoute à la liste.
+
+### Problèmes ouverts
+
+| # | Problème | Action attendue |
+|---|---|---|
+| 1 | 8 sites de sociétés issus de Wikidata sont morts (Mizuho, Takeda, Waters, West Pharma…) : le lien est masqué, celui de la place reste | Corrigés à la prochaine `task data:catalogue` |
+| 2 | 80 liens injoignables au dernier contrôle, à trier : site lent, certificat ou panne | À revoir à la prochaine passe sur les liens |
+
 ---
 
 ## 06/11/2026 — Valeurs de marché : règle permanente et audit de tout le site

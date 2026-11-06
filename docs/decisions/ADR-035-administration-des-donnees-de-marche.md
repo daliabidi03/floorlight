@@ -56,4 +56,4 @@ Ces pages entrent dans le contrôle automatique des liens (`all_links`).
 ## Conséquences
 
 - Les tests de création et le domaine `instrument_definition` qui les servait sont retirés ; il n'en reste que les paramètres de départ du catalogue.
-- Trois pages d'historique refusent les robots (NSE, CME) ou dépendent d'un menu : elles sont données comme telles, et la fiche dit « le site refuse les robots ».
+- La page d'historique de la NSE refuse les robots : elle est donnée telle quelle, et la fiche dit « le site refuse les robots ». Les autres pages ont répondu au contrôle du 06/11/2026.
