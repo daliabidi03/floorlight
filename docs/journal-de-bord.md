@@ -41,6 +41,17 @@ Phase 9 : actuariat.
 - Les hypothèses de modélisation du stress testing (alpha, risque commercial déplacé, duration, écart de refixation) restent à confirmer avec l'encadrant.
 - Critique de design indépendante des écrans de stress testing : à faire dans une prochaine session.
 
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `35d9c02` | vert du premier coup : 1 173 web, 1 182 market-engine, 232 ai-service, 169 risk-lab, Java, parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 165 réussis, 133 réservés à l'interface seule, 0 échec, 0 relance ; 25,3 min, charge 2 à 7 |
+
+**Ce qui n'a pas été vert du premier coup, et pourquoi :** sur `a6cf3f0`, l'audit du site a refusé la page `/admin/ai-models`, deux fois de suite : j'avais écrit « (ADR-037 D7) » dans un texte affiché. Le test avait raison. Le texte est corrigé (`35d9c02`), le test n'a pas changé, et la vérification complète a été refaite.
+
+Après ce commit : seul ce journal change. Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4).
+
 ---
 
 ## 06/11/2026 — Tranche 8e : résultats du stress test
