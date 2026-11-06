@@ -3,11 +3,9 @@
 import numpy as np
 import pytest
 
-from app.domain.trading_agent import AgentAction
 from app.ml.trading_agent import (
     AgentAlgorithm,
     action_probabilities,
-    occlusion_effects,
     read_decisions,
     split_market,
     train_model,
@@ -60,8 +58,8 @@ class TestNoLeak:
         changed[110:] = 1_000_000.0
         later = split_market(closes, changed, costs, 40)
 
-        before = read_decisions(model, split.test, NAMES, raw[80:])
-        after = read_decisions(model, later.test, NAMES, changed[80:])
+        before = read_decisions(model, split.test, NAMES, raw[80:], split.train.features, 11)
+        after = read_decisions(model, later.test, NAMES, changed[80:], later.train.features, 11)
 
         assert [item.action for item in before[:30]] == [item.action for item in after[:30]]
 
@@ -75,8 +73,8 @@ class TestTraining:
         first = train_model(algorithm, split.train, seed=7, steps=SHORT_TRAINING)
         second = train_model(algorithm, split.train, seed=7, steps=SHORT_TRAINING)
 
-        one = read_decisions(first, split.test, NAMES, raw[80:])
-        other = read_decisions(second, split.test, NAMES, raw[80:])
+        one = read_decisions(first, split.test, NAMES, raw[80:], split.train.features, 11)
+        other = read_decisions(second, split.test, NAMES, raw[80:], split.train.features, 11)
         assert [item.action for item in one] == [item.action for item in other]
         assert [item.confidence for item in one] == pytest.approx(
             [item.confidence for item in other]
@@ -89,13 +87,39 @@ class TestTraining:
         split = split_market(closes, raw, costs, 40)
         model = train_model(algorithm, split.train, seed=11, steps=SHORT_TRAINING)
 
-        decisions = read_decisions(model, split.test, NAMES, raw[80:])
+        decisions = read_decisions(model, split.test, NAMES, raw[80:], split.train.features, 11)
 
         assert len(decisions) == 40
         assert all(0 <= item.confidence <= 1 for item in decisions)
         assert all(
             [part.feature for part in item.contributions] == list(NAMES) for item in decisions
         )
+
+    def test_the_contributions_add_up_to_the_confidence(self, algorithm: AgentAlgorithm) -> None:
+        closes, raw, costs = series()
+        split = split_market(closes, raw, costs, 40)
+        model = train_model(algorithm, split.train, seed=11, steps=SHORT_TRAINING)
+
+        decisions = read_decisions(model, split.test, NAMES, raw[80:], split.train.features, 11)
+
+        for item in decisions:
+            explained = item.base_confidence + sum(part.effect for part in item.contributions)
+            assert explained == pytest.approx(item.confidence, abs=1e-6)
+
+    def test_lime_checks_the_position_changes_and_the_last_session(
+        self, algorithm: AgentAlgorithm
+    ) -> None:
+        closes, raw, costs = series()
+        split = split_market(closes, raw, costs, 40)
+        model = train_model(algorithm, split.train, seed=11, steps=SHORT_TRAINING)
+
+        decisions = read_decisions(model, split.test, NAMES, raw[80:], split.train.features, 11)
+
+        assert set(decisions[-1].lime_weights) == set(NAMES)
+        was_invested = False
+        for item in decisions[:-1]:
+            assert bool(item.lime_weights) == (item.is_invested != was_invested)
+            was_invested = item.is_invested
 
 
 def test_the_probabilities_of_an_action_add_up_to_one() -> None:
@@ -106,12 +130,3 @@ def test_the_probabilities_of_an_action_add_up_to_one() -> None:
 
     assert probabilities.shape == (1, 3)
     assert probabilities.sum() == pytest.approx(1.0)
-
-
-def test_masking_every_variable_explains_the_action_with_one_effect_each() -> None:
-    market = train_part()
-    model = train_model(AgentAlgorithm.PPO, market, seed=5, steps=SHORT_TRAINING)
-
-    effects = occlusion_effects(model, market.observation(10, False), AgentAction.BUY)
-
-    assert effects.shape == (len(NAMES),)

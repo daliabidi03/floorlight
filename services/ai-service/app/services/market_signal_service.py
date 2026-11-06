@@ -8,7 +8,7 @@ est gardé 10 minutes.
 
 import threading
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 
 import numpy as np
@@ -46,6 +46,7 @@ class MarketAnomaly:
     base_value: float | None
     contributions: list[FeatureContribution]
     sentence: str
+    lime_weights: dict[str, float] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -99,6 +100,7 @@ def _merged(
                     if forest is None
                     else anomaly_sentence({c.feature: c.contribution for c in contributions})
                 ),
+                lime_weights={} if forest is None else forest.lime_weights,
             )
         )
     return anomalies

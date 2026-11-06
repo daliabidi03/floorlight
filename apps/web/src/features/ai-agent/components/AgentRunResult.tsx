@@ -117,42 +117,21 @@ export function AgentRunResult({ run }: { run: AgentRunResponse }) {
         />
       </ChartCard>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <Card title="Ce qu'il fait selon le marché">
-          <ul className="flex flex-col divide-y divide-[var(--hairline)]">
-            {run.regimes.map((line) => (
-              <li key={line.regime} className="flex flex-col gap-0.5 py-3 first:pt-0 last:pb-0">
-                <p className="flex flex-wrap items-baseline justify-between gap-x-4">
-                  <span className="font-medium text-text">{line.label}</span>
-                  <span className="font-numeric text-sm text-text-muted">
-                    investi {formatRate(line.exposure, 0)} de {sessionsText(line.sessions)}
-                  </span>
-                </p>
-                <p className="text-sm text-text-muted">{line.strategy}</p>
-              </li>
-            ))}
-          </ul>
-        </Card>
-        <Card title="Ce qui pèse dans ses décisions">
-          <ol className="flex flex-col gap-2">
-            {run.importance.slice(0, 6).map((line) => {
-              const largest = run.importance[0]?.effect ?? 1;
-              const width = largest > 0 ? (line.effect / largest) * 100 : 0;
-              return (
-                <li key={line.feature} className="flex flex-col gap-1 text-sm">
-                  <span>{line.label}</span>
-                  <span aria-hidden="true" className="h-1.5 rounded-full bg-surface-2">
-                    <span
-                      className="block h-full rounded-full bg-[var(--chart-1)]"
-                      style={{ width: `${String(width)}%` }}
-                    />
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
-        </Card>
-      </div>
+      <Card title="Ce qu'il fait selon le marché">
+        <ul className="grid grid-cols-1 gap-x-8 gap-y-3 lg:grid-cols-2">
+          {run.regimes.map((line) => (
+            <li key={line.regime} className="flex flex-col gap-0.5">
+              <p className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <span className="font-medium text-text">{line.label}</span>
+                <span className="font-numeric text-sm text-text-muted">
+                  investi {formatRate(line.exposure, 0)} de {sessionsText(line.sessions)}
+                </span>
+              </p>
+              <p className="text-sm text-text-muted">{line.strategy}</p>
+            </li>
+          ))}
+        </ul>
+      </Card>
 
       <DecisionJournal run={run} />
 

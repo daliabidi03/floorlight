@@ -39,6 +39,14 @@ def test_the_forest_finds_a_crash_and_explains_it_by_its_return() -> None:
     assert [item.feature for item in shock.contributions] == list(FEATURE_NAMES)
 
 
+def test_lime_checks_every_session_the_forest_flags() -> None:
+    days, closes, volumes = with_shock()
+
+    detection = detect_anomalies(build_dataset(days, closes, volumes), ANOMALY_SEED)
+
+    assert all(set(item.lime_weights) == set(FEATURE_NAMES) for item in detection.anomalies)
+
+
 def test_shap_values_add_up_to_the_expected_isolation_depth() -> None:
     days, closes, volumes = with_shock()
     dataset = build_dataset(days, closes, volumes)

@@ -6,6 +6,7 @@ import numpy as np
 import pytest
 
 from app.domain.asset_scores import AssetPanel, asset_rows, merged_panel
+from app.domain.trend_features import FEATURE_NAMES
 from app.ml.asset_score_models import (
     MIN_TRAIN_DAYS,
     PERCENTILES,
@@ -111,6 +112,26 @@ def test_contributions_add_up_to_the_prediction() -> None:
         float(bundle.risk_model.predict(features.reshape(1, -1))[0]), abs=1e-4
     )
     assert bundle.return_interval[0] < 0 < bundle.return_interval[1]
+
+
+def test_lime_checks_each_variable_when_the_version_kept_its_sample() -> None:
+    data = panel()
+    bundle = fit_bundle(data, evaluate_panel(data, SEED), SEED)
+    features = data.features[-1]
+
+    explanation = explain_row(bundle.risk_model, features, bundle.training_sample, SEED)
+
+    assert set(explanation.lime_weights) == set(FEATURE_NAMES)
+
+
+def test_an_older_version_without_sample_stays_explained_by_shap() -> None:
+    data = panel()
+    bundle = fit_bundle(data, evaluate_panel(data, SEED), SEED)
+
+    explanation = explain_row(bundle.risk_model, data.features[-1], None, SEED)
+
+    assert explanation.lime_weights == {}
+    assert len(explanation.contributions) == len(FEATURE_NAMES)
 
 
 def test_global_importance_points_at_volatility_for_the_risk_model() -> None:

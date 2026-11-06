@@ -54,6 +54,10 @@ interface ExplainCardProps {
   localLabel?: string;
   /** Neutre quand une contribution ne pousse ni vers un gain ni vers une perte. */
   barTone?: DivergingTone;
+  /** Ce que sont les lignes du tableau (« Variable », « Ligne »). */
+  rowHeading?: string;
+  /** Ce que dit la colonne de valeur (« Valeur ce jour-là », « Part du capital »). */
+  valueHeading?: string;
 }
 
 type Scope = "local" | "global";
@@ -95,6 +99,8 @@ export function ExplainCard({
   confidence,
   localLabel = "Cette prédiction",
   barTone = "gainLoss",
+  rowHeading = "Variable",
+  valueHeading = "Valeur ce jour-là",
 }: ExplainCardProps) {
   const [scope, setScope] = useState<Scope>("local");
   const shown = contributions.slice(0, MAX_BARS);
@@ -157,10 +163,10 @@ export function ExplainCard({
                 <thead>
                   <tr className="border-b border-border text-left text-text-muted">
                     <th scope="col" className="py-2 font-medium">
-                      Variable
+                      {rowHeading}
                     </th>
                     <th scope="col" className="py-2 text-right font-medium">
-                      Valeur ce jour-là
+                      {valueHeading}
                     </th>
                     <th scope="col" className="py-2 text-right font-medium">
                       <TermLabel label="Contribution" code="shap-value" />

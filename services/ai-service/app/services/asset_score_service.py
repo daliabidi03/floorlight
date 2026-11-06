@@ -99,8 +99,10 @@ class AssetScoreService:
         bundle = self._bundle(model)
         panel = asset_rows(symbol, series.days, series.closes, series.volumes)
         features = panel.features[-1]
-        risk = explain_row(bundle.risk_model, features)
-        performance = explain_row(bundle.return_model, features)
+        risk = explain_row(bundle.risk_model, features, bundle.training_sample, bundle.seed)
+        performance = explain_row(
+            bundle.return_model, features, bundle.training_sample, bundle.seed
+        )
         lower, upper = bundle.return_interval
         score = AssetScore(
             symbol=symbol,

@@ -32,6 +32,24 @@ router = APIRouter(
 )
 
 
+models_router = APIRouter(
+    prefix=API_PREFIX,
+    tags=["Modèles IA"],
+    dependencies=[Depends(require_permission("ai_model:manage"))],
+    responses=PERMISSION_RESPONSES,
+)
+
+
+@models_router.get(
+    "/agent-models/runs",
+    operation_id="listRecentAgentRuns",
+    summary="Les derniers entraînements de l'agent, sur toute la plateforme",
+    response_model=list[AgentRunSummaryResponse],
+)
+def list_recent_agent_runs(agent: TradingAgent) -> list[AgentRunSummaryResponse]:
+    return [to_run_summary(content) for content in agent.recent_runs()]
+
+
 @router.post(
     "/agent-runs",
     operation_id="startAgentRun",

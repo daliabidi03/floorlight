@@ -1,16 +1,18 @@
+import { Sparkles } from "lucide-react";
 import { useState } from "react";
 
 import { formatDate, formatPercent } from "@/shared/i18n/format";
 import type { AgentRunResponse, DecisionResponse } from "@/shared/lib/api/generated/ai-service";
+import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { DataTable } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
-import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { SegmentedControl } from "@/shared/ui/SegmentedControl";
 import { TakeawayLine } from "@/shared/ui/TakeawayLine";
 
 import { useReviewDecision } from "../hooks/useAgentRuns";
 import { journalRows, type JournalView, reviewSummary } from "../utils/agent-text";
+import { DecisionExplanation } from "./DecisionExplanation";
 import { ReviewButtons } from "./ReviewButtons";
 
 const PAGE_SIZE = 12;
@@ -29,6 +31,9 @@ export function DecisionJournal({ run }: { run: AgentRunResponse }) {
   const review = useReviewDecision(run.id);
   const summary = reviewSummary(run.decisions);
   const [view, setView] = useState<JournalView>("changes");
+  const rows = journalRows(run.decisions, view);
+  const [explainedDay, setExplainedDay] = useState<string | null>(null);
+  const explained = run.decisions.find((decision) => decision.day === explainedDay) ?? rows[0];
   return (
     <Card
       title="Le journal de ses décisions"
@@ -43,7 +48,7 @@ export function DecisionJournal({ run }: { run: AgentRunResponse }) {
     >
       <DataTable<DecisionResponse>
         caption="Journal des décisions de l'agent"
-        rows={journalRows(run.decisions, view)}
+        rows={rows}
         getRowId={(decision) => decision.day}
         pageSize={PAGE_SIZE}
         hasCardsOnPhone
@@ -91,6 +96,22 @@ export function DecisionJournal({ run }: { run: AgentRunResponse }) {
             render: (decision) => <span className="text-sm">{decision.why}</span>,
           },
           {
+            key: "explain",
+            header: "Explication",
+            render: (decision) => (
+              <Button
+                variant={decision.day === explained?.day ? "secondary" : "ghost"}
+                size="sm"
+                aria-pressed={decision.day === explained?.day}
+                aria-label={`Expliquer la décision du ${formatDate(decision.day)}`}
+                icon={<Sparkles size={16} aria-hidden="true" />}
+                onClick={() => {
+                  setExplainedDay(decision.day);
+                }}
+              />
+            ),
+          },
+          {
             key: "review",
             header: "Votre avis",
             render: (decision) => (
@@ -104,10 +125,10 @@ export function DecisionJournal({ run }: { run: AgentRunResponse }) {
           },
         ]}
       />
-      <p className="mt-3 text-sm text-text-muted">
-        {run.explanationMethod} <InfoBubble code="agent-confidence" label="Confiance de l'agent" />
-      </p>
       {summary !== null && <TakeawayLine>{summary}</TakeawayLine>}
+      <div className="mt-6">
+        {explained !== undefined && <DecisionExplanation run={run} decision={explained} />}
+      </div>
     </Card>
   );
 }

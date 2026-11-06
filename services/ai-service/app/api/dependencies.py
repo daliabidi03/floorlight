@@ -28,6 +28,8 @@ from app.services.prediction_analysis_service import PredictionAnalysisService
 from app.services.sentiment_repository import SentimentRepository
 from app.services.sentiment_scoring_service import SentimentScoringService
 from app.services.sentiment_service import SentimentService
+from app.services.title_explanation_repository import TitleExplanationRepository
+from app.services.title_explanation_service import TitleExplanationService
 from app.services.trading_agent_repository import TradingAgentRepository
 from app.services.trading_agent_service import TradingAgentService
 from app.services.trend_model_admin_service import TrendModelAdminService
@@ -161,6 +163,17 @@ def get_sentiment_scoring(
     )
 
 
+def get_title_explanations(
+    engine: EngineDependency, clock: ClockDependency
+) -> TitleExplanationService:
+    return TitleExplanationService(
+        JobRepository(engine),
+        SentimentRepository(engine),
+        TitleExplanationRepository(engine),
+        clock,
+    )
+
+
 def get_portfolio_recommendations(
     engine: EngineDependency,
     clock: ClockDependency,
@@ -192,6 +205,7 @@ MarketSignalsAnalysis = Annotated[MarketSignalService, Depends(get_market_signal
 AssetScores = Annotated[AssetScoreService, Depends(get_asset_scores)]
 AssetAnalyses = Annotated[AssetAnalysisService, Depends(get_asset_analyses)]
 SentimentReader = Annotated[SentimentService, Depends(get_sentiment_reader)]
+TitleExplanations = Annotated[TitleExplanationService, Depends(get_title_explanations)]
 SentimentScoring = Annotated[SentimentScoringService, Depends(get_sentiment_scoring)]
 AssetScoreTraining = Annotated[AssetScoreTrainingService, Depends(get_asset_score_training)]
 AssetScoreAdmin = Annotated[AssetScoreAdminService, Depends(get_asset_score_admin)]

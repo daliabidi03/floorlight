@@ -10,6 +10,7 @@ import {
   sessionHandlers,
   stubPlatform,
 } from "@/test/fake-api";
+import { fakeAgentRun, fakeAgentRunSummary } from "@/test/fake-agent";
 import { fakeAiJob, fakeAssetScoreModel, fakeTrendModel } from "@/test/fake-ai";
 import { catalogueHandlers } from "@/test/fake-market";
 import { jsonResponse, renderAppAt } from "@/test/render";
@@ -30,6 +31,8 @@ function stubModels(handlers: Record<string, FakeHandler> = {}) {
     ...catalogueHandlers(),
     "GET /api/v1/ai/trend-models": () => jsonResponse(200, [WAITING, ACTIVE]),
     "GET /api/v1/ai/asset-score-models": () => jsonResponse(200, []),
+    "GET /api/v1/ai/agent-models/runs": () =>
+      jsonResponse(200, [fakeAgentRunSummary(fakeAgentRun())]),
     "GET /api/v1/ai/sentiment/status": () =>
       jsonResponse(200, { latestRun: null, analysedArticles: 0, credit: "FinBERT" }),
     ...handlers,
@@ -75,6 +78,17 @@ describe("Modèles d'IA (ADM-07)", () => {
     expect(screen.getByRole("region", { name: "Sentiment des actualités" })).toHaveTextContent(
       /1\s900 titres analysés/,
     );
+  });
+
+  it("montre les derniers entraînements de l'agent, face à l'achat conservé", async () => {
+    stubModels();
+    await renderAppAt("/admin/ai-models");
+
+    const table = await screen.findByRole("table", { name: "Derniers entraînements de l'agent" });
+    expect(table).toHaveTextContent("KO");
+    expect(table).toHaveTextContent("+8,0");
+    expect(table).toHaveTextContent("+12,0");
+    expect(table).toHaveTextContent("40000");
   });
 
   it("dit qu'aucune version du score des actifs n'existe encore", async () => {

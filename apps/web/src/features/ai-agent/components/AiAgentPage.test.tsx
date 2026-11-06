@@ -54,6 +54,39 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     expect(within(journal).getAllByRole("row").slice(1)).toHaveLength(3);
   });
 
+  it("explique la dernière décision, puis celle que l'on choisit, avec SHAP et LIME", async () => {
+    const user = userEvent.setup();
+    stubAgent();
+    await renderAppAt("/ai-agent");
+
+    expect(
+      await screen.findByRole("heading", { name: "Pourquoi « Vendre » le 05/11/2026 ?" }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/LIME/)).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Expliquer la décision du 03/11/2026" }));
+
+    expect(
+      screen.getByRole("heading", { name: "Pourquoi « Acheter » le 03/11/2026 ?" }),
+    ).toBeInTheDocument();
+
+    await user.click(screen.getByRole("radio", { name: "Le modèle en général" }));
+
+    expect(screen.getByText(/Importance des variables/)).toBeInTheDocument();
+  });
+
+  it("dit comment un ancien entraînement était expliqué, sans inventer de valeur de base", async () => {
+    const decisions = RUN.decisions.map((decision) => ({ ...decision, baseConfidence: null }));
+    stubAgent({
+      "GET /api/v1/ai/agent-runs/run-1": () =>
+        jsonResponse(200, { ...RUN, decisions, explanationMethod: "Occultation des variables." }),
+    });
+    await renderAppAt("/ai-agent");
+
+    expect(await screen.findByText("Occultation des variables.")).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: /^Pourquoi « / })).not.toBeInTheDocument();
+  });
+
   it("garde l'avis donné sur une décision", async () => {
     const user = userEvent.setup();
     const fetchSpy = stubAgent({

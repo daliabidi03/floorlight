@@ -37,6 +37,7 @@ function stubAnalyses(handlers: Record<string, FakeHandler> = {}, account = TRAD
   return stubPlatform({
     ...sessionHandlers(account),
     "GET /api/v1/ai/agent-runs": () => jsonResponse(200, []),
+    "GET /api/v1/ai/portfolio-recommendations/mine": () => jsonResponse(200, []),
     "GET /api/v1/market/backtests": () =>
       jsonResponse(200, [fakeBacktestSummary(SECOND), fakeBacktestSummary(FIRST)]),
     "GET /api/v1/market/backtests/b1": () => jsonResponse(200, FIRST),
@@ -49,6 +50,41 @@ function stubAnalyses(handlers: Record<string, FakeHandler> = {}, account = TRAD
 }
 
 describe("Mes analyses (UI-09)", () => {
+  it("garde mes recommandations : le risque avant, et celui de chaque proposition", async () => {
+    stubAnalyses({
+      "GET /api/v1/ai/portfolio-recommendations/mine": () =>
+        jsonResponse(200, [
+          {
+            id: "r1",
+            portfolioId: "p1",
+            computedAt: "2026-11-05T09:00:00Z",
+            current: {
+              method: "CURRENT",
+              label: "Actuelle",
+              expectedReturn: null,
+              volatility: 0.18,
+            },
+            proposals: [
+              {
+                method: "RISK_PARITY",
+                label: "Parité de risque",
+                expectedReturn: null,
+                volatility: 0.11,
+              },
+            ],
+          },
+        ]),
+    });
+    await renderAppAt("/my-analyses");
+
+    const table = await screen.findByRole("table", {
+      name: "Mes recommandations de portefeuille",
+    });
+    expect(table).toHaveTextContent(/18,0\s%/);
+    expect(table).toHaveTextContent(/Parité de risque : 11,0\s%/);
+    expect(within(table).getByRole("link")).toHaveAttribute("href", "/portfolios/p1");
+  });
+
   it("garde mes entraînements de l'agent : chacun se rouvre, face à l'achat conservé", async () => {
     const run = fakeAgentRun();
     stubAnalyses({

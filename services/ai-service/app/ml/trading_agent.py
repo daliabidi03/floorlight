@@ -11,7 +11,9 @@ from enum import StrEnum
 
 import numpy as np
 import numpy.typing as npt
+import shap
 import torch
+from lime.lime_tabular import LimeTabularExplainer
 from stable_baselines3 import DQN, PPO
 from stable_baselines3.common.base_class import BaseAlgorithm
 from stable_baselines3.common.callbacks import BaseCallback
@@ -20,6 +22,7 @@ from torch.distributions import Categorical
 
 from app.domain.trading_agent import AgentAction, Contribution
 from app.ml.trading_environment import AgentMarket, TradingEnvironment
+from app.ml.trend_explanations import BACKGROUND_ROWS, KERNEL_SAMPLES, LIME_SAMPLES
 
 FloatArray = npt.NDArray[np.float64]
 
@@ -139,16 +142,70 @@ def action_probabilities(model: BaseAlgorithm, observations: npt.NDArray[np.floa
         return _as_array(distribution.probs)
 
 
-def occlusion_effects(
-    model: BaseAlgorithm, observation: npt.NDArray[np.float32], action: AgentAction
-) -> FloatArray:
-    """F-AI-19 : remettre chaque variable à sa moyenne (zéro une fois réduite) et voir de combien
-    la confiance dans l'action retenue recule. Positif : la variable poussait à cette action."""
-    count = observation.size - 1
-    masked = np.tile(observation, (count + 1, 1))
-    masked[np.arange(count), np.arange(count)] = 0.0
-    confidence = action_probabilities(model, masked)[:, int(action)]
-    return np.asarray(confidence[-1] - confidence[:-1], dtype=np.float64)
+def _confidence_of(
+    model: BaseAlgorithm, action: AgentAction, is_invested: bool
+) -> Callable[[FloatArray], FloatArray]:
+    """La confiance dans une action quand seules les variables changent : la position reste."""
+
+    def confidence(features: FloatArray) -> FloatArray:
+        positions = np.full((len(features), 1), float(is_invested))
+        observations = np.hstack([features, positions]).astype(np.float32)
+        return action_probabilities(model, observations)[:, int(action)]
+
+    return confidence
+
+
+class DecisionExplainer:
+    """SHAP sur la confiance dans l'action retenue (F-AI-19) ; LIME en contrôle.
+
+    Le fond et les plages de LIME viennent des seules séances d'entraînement.
+    """
+
+    def __init__(
+        self,
+        model: BaseAlgorithm,
+        train_features: FloatArray,
+        feature_names: tuple[str, ...],
+        seed: int,
+    ) -> None:
+        generator = np.random.default_rng(seed)
+        size = min(BACKGROUND_ROWS, len(train_features))
+        chosen = np.sort(generator.choice(len(train_features), size=size, replace=False))
+        self.model = model
+        self.background = train_features[chosen]
+        self.feature_names = feature_names
+        self.seed = seed
+        self.lime = LimeTabularExplainer(
+            train_features,
+            feature_names=list(feature_names),
+            mode="regression",
+            random_state=seed,
+            discretize_continuous=False,
+        )
+
+    def shap_values(
+        self, features: FloatArray, action: AgentAction, is_invested: bool
+    ) -> tuple[float, FloatArray]:
+        """La valeur de base et l'effet de chaque variable : leur somme donne la confiance."""
+        kernel = shap.KernelExplainer(
+            _confidence_of(self.model, action, is_invested), self.background, seed=self.seed
+        )
+        values = kernel.shap_values(features[np.newaxis, :], nsamples=KERNEL_SAMPLES, silent=True)
+        return (
+            float(np.asarray(kernel.expected_value).ravel()[0]),
+            np.asarray(values, dtype=np.float64)[0],
+        )
+
+    def lime_weights(
+        self, features: FloatArray, action: AgentAction, is_invested: bool
+    ) -> dict[str, float]:
+        result = self.lime.explain_instance(
+            features,
+            _confidence_of(self.model, action, is_invested),
+            num_features=len(self.feature_names),
+            num_samples=LIME_SAMPLES,
+        )
+        return {self.feature_names[index]: float(weight) for index, weight in result.as_map()[1]}
 
 
 @dataclass(frozen=True)
@@ -158,7 +215,9 @@ class AgentChoice:
     action: AgentAction
     is_invested: bool
     confidence: float
+    base_confidence: float
     contributions: list[Contribution]
+    lime_weights: dict[str, float]
 
 
 def read_decisions(
@@ -166,24 +225,44 @@ def read_decisions(
     market: AgentMarket,
     feature_names: tuple[str, ...],
     raw_features: FloatArray,
+    train_features: FloatArray,
+    seed: int,
 ) -> list[AgentChoice]:
-    """Rejoue la période de test séance par séance, sans jamais lire la séance suivante."""
+    """Rejoue la période de test séance par séance, sans jamais lire la séance suivante.
+
+    LIME ne contrôle que les changements de position et la dernière séance : le journal s'ouvre sur
+    elles, et les 252 séances demanderaient trop de calcul pour un simple contrôle.
+    """
+    explainer = DecisionExplainer(model, train_features, feature_names, seed)
     choices: list[AgentChoice] = []
     is_invested = False
+    last_session = len(market.closes) - 1
     for today in range(len(market.closes)):
         observation = market.observation(today, is_invested)
         probabilities = action_probabilities(model, observation[np.newaxis, :])[0]
         action = AgentAction(int(probabilities.argmax()))
+        was_invested = is_invested
         if action is AgentAction.BUY:
             is_invested = True
         elif action is AgentAction.SELL:
             is_invested = False
-        effects = occlusion_effects(model, observation, action)
+        features = market.features[today]
+        base_confidence, effects = explainer.shap_values(features, action, was_invested)
         contributions = [
             Contribution(name, float(raw_features[today, column]), float(effects[column]))
             for column, name in enumerate(feature_names)
         ]
+        is_checked = is_invested != was_invested or today == last_session
         choices.append(
-            AgentChoice(action, is_invested, float(probabilities[int(action)]), contributions)
+            AgentChoice(
+                action=action,
+                is_invested=is_invested,
+                confidence=float(probabilities[int(action)]),
+                base_confidence=base_confidence,
+                contributions=contributions,
+                lime_weights=(
+                    explainer.lime_weights(features, action, was_invested) if is_checked else {}
+                ),
+            )
         )
     return choices

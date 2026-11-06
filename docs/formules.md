@@ -180,7 +180,9 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-AI-16 | Test d'une répartition sur le passé | IA-PRD-02, CLAUDE.md §10 | `ai-service/app/domain/portfolio_optimisation.py` (`backtest`, `backtest_scores`) | `test_portfolio_optimisation.py` | ✅ |
 | F-AI-17 | Récompense de l'agent de trading | IA-AGT-01 | `ai-service/app/domain/trading_agent.py` (`step_reward`) | `test_trading_agent.py`, `test_trading_environment.py` | ✅ |
 | F-AI-18 | Mesures de performance de l'agent et de ses références | IA-AGT-04 | `ai-service/app/domain/trading_agent.py` (`performance_of`) | `test_trading_agent.py` | ✅ |
-| F-AI-19 | Confiance et explication d'une décision de l'agent (occultation) | IA-AGT-04 | `ai-service/app/ml/trading_agent.py` (`action_probabilities`, `occlusion_effects`) | `test_trading_agent_model.py` | ✅ |
+| F-AI-19 | Confiance et explication SHAP d'une décision de l'agent | IA-AGT-04, XAI-INT | `ai-service/app/ml/trading_agent.py` (`action_probabilities`, `DecisionExplainer`) | `test_trading_agent_model.py` | ✅ |
+| F-AI-20 | Décomposition du changement de risque d'une proposition | IA-PRD-02, XAI-INT-03 | `ai-service/app/domain/portfolio_recommendation.py` (`risk_change_of`) | `test_portfolio_recommendation.py` | ✅ |
+| F-AI-21 | Poids des mots d'un titre | XAI-00, IA-SNT-01 | `ai-service/app/ml/sentiment_explanations.py` (`explain_title`) | `test_sentiment_explanations.py` | ✅ |
 
 ## Marché (F-MKT)
 
@@ -1754,14 +1756,35 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 
 ### F-AI-19 — Confiance et explication d'une décision de l'agent
 
-- **Exigences :** IA-AGT-04, ADR-028 D13.
+- **Exigences :** IA-AGT-04, XAI-INT-01 à 04, ADR-028 D13 et D15.
 - **Confiance :** avec PPO, la probabilité que la politique donne à l'action. Avec DQN, $\text{softmax}(Q / 0,01)$ : les valeurs $Q$ se comptent en rendements quotidiens, et 1 point d'écart entre deux actions se lit déjà nettement. Ce n'est pas une probabilité de gagner.
-- **Explication par occultation :** pour chaque variable, on la remet à sa moyenne (zéro une fois réduite) et on mesure $e_i = c - c_{\setminus i}$, où $c$ est la confiance dans l'action retenue. Positif : la variable poussait à cette action.
+- **Explication :** SHAP (KernelExplainer) sur la confiance $c$ dans l'action retenue, la position du jour restant fixée, face à 25 séances d'entraînement. $c = \text{base} + \sum_i e_i$ : la confiance moyenne sur ce fond, plus l'effet de chaque variable. Un effet positif poussait à cette action.
+- **Contrôle :** LIME, sur les changements de position et la dernière séance.
 - **Importance :** $|e_i|$ moyen sur toutes les décisions de l'année de test.
-- **Exemple calculé à la main :** confiance 0,70 ; sans la variable A, 0,55 ; sans la variable B, 0,75. Effets : A **+0,15**, B **-0,05**. La décision se lit : « Surtout A, puis B. »
-- **Implémentation :** `ai-service/app/ml/trading_agent.py` (`action_probabilities`, `occlusion_effects`, `read_decisions`)
-- **Tests :** `test_trading_agent_model.py` (un effet par variable, probabilités de somme 1)
+- **Exemple calculé à la main :** base 14,5 %, effets +32,9, +20,2, +6,0, +2,9, -2,0, +1,8, +1,0, +0,6 et 0,0 points : $14,5 + 63,0 = $ **77,5 %**, la confiance de la décision à l'arrondi près (relevé réel du 30/10/2026 sur KO).
+- **Implémentation :** `ai-service/app/ml/trading_agent.py` (`action_probabilities`, `DecisionExplainer`, `read_decisions`)
+- **Tests :** `test_trading_agent_model.py` (les contributions s'additionnent jusqu'à la confiance, LIME sur les changements de position)
 - **Affichage :** Agent IA › Le journal de ses décisions.
+
+### F-AI-20 — D'où vient le changement de risque d'une proposition
+
+- **Exigences :** IA-PRD-02, XAI-INT-03, ADR-028 D15.
+- **Formule :** avec $RC_i = w_i (\Sigma w)_i / \sigma(w)$ la contribution d'une ligne à la volatilité (décomposition d'Euler), $\Delta_i = RC_i(\text{proposition}) - RC_i(\text{actuelle})$. La somme des $\Delta_i$ vaut exactement $\sigma(\text{proposition}) - \sigma(\text{actuelle})$.
+- **Pourquoi pas SHAP :** une répartition vient d'un calcul, pas d'un modèle appris : la décomposition est exacte et se vérifie à la main. Le rendement attendu, seule partie apprise, s'explique dans le score de chaque actif (F-AI-11).
+- **Exemple calculé à la main :** deux lignes sans lien, à 20 % et 30 % de volatilité. De 50/50 à 60/40 : la variance passe de 0,0325 à 0,0288, la volatilité de 18,03 % à 16,97 %. Risque par ligne : 5,55 et 12,48 points avant, 8,49 et 8,49 après. $\Delta$ : **+2,94** et **-4,00** points ; somme -1,06 point.
+- **Implémentation :** `ai-service/app/domain/portfolio_recommendation.py` (`risk_change_of`, `risk_change_sentence`)
+- **Tests :** `test_portfolio_recommendation.py`, `test_portfolio_recommendation_integration.py`
+- **Affichage :** portefeuille › Recommandations › Pourquoi le risque change ?
+
+### F-AI-21 — Le poids des mots d'un titre
+
+- **Exigences :** XAI-00, IA-SNT-01, ADR-028 D15.
+- **Méthode :** chaque variable de SHAP dit si un mot reste dans le titre ; le fond est le titre vide. Score du modèle $s = \text{positif} - \text{négatif}$ ; $s(\text{titre}) = s(\varnothing) + \sum_i e_i$. Jusqu'à 8 mots, les 256 combinaisons sont lues et le résultat est exact ; au-delà, elles sont échantillonnées.
+- **Contrôle :** LIME sur le texte, 128 versions du titre.
+- **Exemple calculé à la main :** un modèle linéaire donne +0,5 à « profits », -0,3 à « fall », 0 à « today ». Pour « Profits fall today », les effets valent **+0,5**, **-0,3** et **0** ; le score, **+0,2**.
+- **Implémentation :** `ai-service/app/ml/sentiment_explanations.py` (`explain_title`), `app/domain/title_explanation.py`
+- **Tests :** `test_sentiment_explanations.py`, `test_title_explanation.py`, `test_title_explanation_integration.py`
+- **Affichage :** fiche actif › Ce que disent les actualités › Pourquoi ?
 
 ## Stress testing (F-ST)
 

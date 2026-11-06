@@ -17,6 +17,7 @@ import numpy.typing as npt
 from app.domain.market_signals import Regime, regimes_by_day
 from app.domain.trading_agent import (
     ACTION_LABELS,
+    EXPLANATION_METHOD,
     FEATURE_LABELS,
     REGIME_LABELS,
     STRATEGY_OF_REGIME,
@@ -25,7 +26,6 @@ from app.domain.trading_agent import (
     crossover_positions,
     decision_reasons,
     performance_of,
-    strongest,
     value_curve,
 )
 from app.domain.trading_agent_run import (
@@ -168,9 +168,14 @@ def _decision_line(
         confidence=choice.confidence,
         regime=None if regime is None else regime.value,
         why=decision_reasons(choice.contributions),
+        base_confidence=choice.base_confidence,
         reasons=[
             ReasonLine(part.feature, FEATURE_LABELS[part.feature], part.value, part.effect)
-            for part in strongest(choice.contributions)
+            for part in sorted(choice.contributions, key=lambda item: -abs(item.effect))
+        ],
+        lime_weights=[
+            ImportanceLine(name, FEATURE_LABELS[name], weight)
+            for name, weight in choice.lime_weights.items()
         ],
     )
 
@@ -252,8 +257,15 @@ class TradingAgentService:
                 f"Entraînement de {algorithm.value}",
             ),
         )
-        progress.report(88, "Lecture des décisions sur la dernière année")
-        choices = read_decisions(model, split.test, ALL_FEATURE_NAMES, raw[-TEST_SESSIONS:])
+        progress.report(85, "Lecture et explication des décisions sur la dernière année")
+        choices = read_decisions(
+            model,
+            split.test,
+            ALL_FEATURE_NAMES,
+            raw[-TEST_SESSIONS:],
+            split.train.features,
+            self.seed,
+        )
         run = self._result(job, series, dataset.days, algorithm, split, choices)
         progress.report(95, "Enregistrement")
         self.store.save_measures(self._record(run), AGENT_EXPERIMENT)
@@ -285,6 +297,7 @@ class TradingAgentService:
         current = regime_of.get(test_days[-1])
         return AgentRun(
             uses_sentiment=self.sentiments.is_used(),
+            explanation_method=EXPLANATION_METHOD,
             id=uuid4(),
             symbol=series.symbol,
             algorithm=algorithm.value,
@@ -356,6 +369,9 @@ class TradingAgentService:
 
     def runs(self, author: AuthenticatedUser) -> list[dict[str, Any]]:
         return self.repository.list_of(author.user_id)
+
+    def recent_runs(self) -> list[dict[str, Any]]:
+        return self.repository.recent()
 
     def run_of(self, author: AuthenticatedUser, run_id: UUID) -> dict[str, Any]:
         content = self.repository.find(run_id, author.user_id)

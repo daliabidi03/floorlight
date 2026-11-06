@@ -20,6 +20,10 @@ TRADING_DAYS_PER_YEAR = 252
 # Une baisse nouvelle compte moitié plus que son seul rendement : l'agent évite les creux
 # Un point de baisse maximale coûte un point de rendement
 RISK_AVERSION = 1.0
+EXPLANATION_METHOD = (
+    "SHAP (KernelExplainer) sur la confiance dans l'action retenue, face aux séances "
+    "d'entraînement ; LIME contrôle les changements de position."
+)
 SHORT_AVERAGE = 20
 LONG_AVERAGE = 50
 
@@ -170,13 +174,15 @@ class Contribution:
     effect: float
 
 
-def strongest(contributions: list[Contribution]) -> list[Contribution]:
-    """Les variables qui ont le plus pesé, de la plus forte à la plus faible."""
-    ordered = sorted(contributions, key=lambda item: (-abs(item.effect), item.feature))
-    return ordered[:SHOWN_REASONS]
+def strongest_pushes(contributions: list[Contribution]) -> list[Contribution]:
+    """Les variables qui ont le plus poussé vers cette action : un effet négatif la freinait."""
+    pushes = [item for item in contributions if item.effect > 0]
+    return sorted(pushes, key=lambda item: (-item.effect, item.feature))[:SHOWN_REASONS]
 
 
 def decision_reasons(contributions: list[Contribution]) -> str:
     """Ce qui a le plus porté une décision, en français simple."""
-    reasons = [FEATURE_LABELS[item.feature] for item in strongest(contributions)]
+    reasons = [FEATURE_LABELS[item.feature] for item in strongest_pushes(contributions)]
+    if not reasons:
+        return "Aucune variable ne se détache : l'agent suit sa préférence moyenne."
     return f"Surtout {', puis '.join(reasons)}."

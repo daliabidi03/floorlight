@@ -54,7 +54,11 @@ export function PlanetStage({
     const flatMap = fallback ?? <PlanetBackdrop />;
     return (
       <Suspense fallback={waitingFrame}>
-        {frameClassName === undefined ? flatMap : <div className={frameClassName}>{flatMap}</div>}
+        {frameClassName === undefined ? (
+          flatMap
+        ) : (
+          <div className={`${frameClassName} flex items-center`}>{flatMap}</div>
+        )}
       </Suspense>
     );
   }

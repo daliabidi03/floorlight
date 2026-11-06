@@ -16,7 +16,9 @@ from app.schemas.jobs import JobResponse, to_job_response
 from app.schemas.portfolio_recommendations import (
     LatestRecommendationResponse,
     PortfolioRecommendationRequest,
+    RecommendationSummaryResponse,
     to_latest_response,
+    to_recommendation_summary,
 )
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, require_permission
 
@@ -45,6 +47,18 @@ def start_portfolio_recommendation(
     job = recommendations.enqueue(user, request.portfolio_id)
     response.headers["Location"] = f"{API_PREFIX}/jobs/{job.id}"
     return to_job_response(job)
+
+
+@router.get(
+    "/portfolio-recommendations/mine",
+    operation_id="listMyPortfolioRecommendations",
+    summary="Mes propositions, de la plus récente à la plus ancienne",
+    response_model=list[RecommendationSummaryResponse],
+)
+def list_my_portfolio_recommendations(
+    user: CurrentUser, recommendations: PortfolioRecommendations
+) -> list[RecommendationSummaryResponse]:
+    return [to_recommendation_summary(item) for item in recommendations.of_user(user)]
 
 
 @router.get(

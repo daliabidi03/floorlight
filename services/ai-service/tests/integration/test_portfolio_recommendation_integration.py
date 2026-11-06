@@ -193,6 +193,14 @@ def test_a_proposal_lowers_the_risk_and_tells_the_past(
     past = {item["method"] for item in cast(list[dict[str, object]], body["pastResults"])}
     assert past == {"CURRENT", "EQUAL_WEIGHT", "RISK_PARITY"}
     assert "pas un conseil" in cast(str, body["disclaimer"])
+    change = cast(dict[str, object], proposals[0]["riskChange"])
+    risk_lines = cast(list[dict[str, float]], change["lines"])
+    explained = sum(line["contribution"] for line in risk_lines)
+    assert explained == pytest.approx(cast(float, parity["volatility"]) - current["volatility"])
+    assert cast(str, change["sentence"]).startswith("Le risque baisse de")
+    mine = api.get("/api/v1/ai/portfolio-recommendations/mine", headers=headers).json()
+    assert [item["id"] for item in mine] == [body["id"]]
+    assert len(mine[0]["proposals"]) == 2
 
 
 def test_without_a_return_model_only_risk_parity_is_proposed(

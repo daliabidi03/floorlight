@@ -37,6 +37,11 @@ from app.services.sentiment_scoring_service import (
     SENTIMENT_SCORING_KIND,
     SentimentScoringService,
 )
+from app.services.title_explanation_repository import TitleExplanationRepository
+from app.services.title_explanation_service import (
+    TITLE_EXPLANATION_KIND,
+    TitleExplanationService,
+)
 from app.services.trading_agent_repository import TradingAgentRepository
 from app.services.trading_agent_service import AGENT_TRAINING_KIND, TradingAgentService
 from app.services.trend_model_repository import TrendModelRepository
@@ -122,6 +127,12 @@ async def run_jobs(settings: Settings, stop: threading.Event) -> None:
             TradingAgentRepository(engine),
             lambda: datetime.now(UTC),
         )
+        explanations = TitleExplanationService(
+            jobs,
+            SentimentRepository(engine),
+            TitleExplanationRepository(engine),
+            lambda: datetime.now(UTC),
+        )
         worker = JobWorker(
             jobs,
             RedisJobEvents(redis, settings.service_name),
@@ -131,6 +142,7 @@ async def run_jobs(settings: Settings, stop: threading.Event) -> None:
                 SENTIMENT_SCORING_KIND: sentiment.run,
                 PORTFOLIO_RECOMMENDATION_KIND: recommendations.run,
                 AGENT_TRAINING_KIND: agent.run,
+                TITLE_EXPLANATION_KIND: explanations.run,
             },
             lambda: datetime.now(UTC),
             beat=lambda: beat(settings.heartbeat_file),

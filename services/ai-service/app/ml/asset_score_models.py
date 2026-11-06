@@ -11,13 +11,14 @@ from dataclasses import dataclass
 import numpy as np
 import numpy.typing as npt
 import shap
+from lime.lime_tabular import LimeTabularExplainer
 from xgboost import XGBRegressor
 
 from app.domain.asset_scores import AssetPanel
 from app.domain.forecast_metrics import INTERVAL_LEVEL, residual_interval
 from app.domain.trend_features import FEATURE_NAMES
 from app.domain.walk_forward import walk_forward_blocks
-from app.ml.trend_explanations import FeatureContribution, LocalExplanation
+from app.ml.trend_explanations import LIME_SAMPLES, FeatureContribution, LocalExplanation
 
 FloatArray = npt.NDArray[np.float64]
 IntArray = npt.NDArray[np.int64]
@@ -30,6 +31,7 @@ REFIT_DAYS = 63
 PURGE_DAYS = 30
 PERCENTILES = np.linspace(0, 100, 101)
 IMPORTANCE_ROWS = 300
+TRAINING_SAMPLE_ROWS = 1000
 MIN_TESTED_ROWS = 100
 
 
@@ -68,6 +70,8 @@ class AssetScoreBundle:
     return_interval: tuple[float, float]
     interval_level: float
     seed: int
+    # Un échantillon des variables d'entraînement, pour les plages de LIME
+    training_sample: FloatArray | None = None
 
 
 class TooFewSessionsError(ValueError):
@@ -162,6 +166,7 @@ def fit_bundle(panel: AssetPanel, evaluation: AssetScoreEvaluation, seed: int) -
         return_interval=(interval.lower, interval.upper),
         interval_level=INTERVAL_LEVEL,
         seed=seed,
+        training_sample=panel.features[rows][-TRAINING_SAMPLE_ROWS:],
     )
 
 
@@ -170,7 +175,31 @@ def percentile_score(value: float, levels: FloatArray) -> int:
     return int(np.clip(np.searchsorted(levels, value, side="right") - 1, 0, 100))
 
 
-def explain_row(model: XGBRegressor, features: FloatArray) -> LocalExplanation:
+def lime_weights_of(
+    model: XGBRegressor, features: FloatArray, training_sample: FloatArray | None, seed: int
+) -> dict[str, float]:
+    """Le contrôle LIME ; vide pour une version entraînée avant son ajout."""
+    if training_sample is None:
+        return {}
+    lime = LimeTabularExplainer(
+        training_sample,
+        feature_names=list(FEATURE_NAMES),
+        mode="regression",
+        random_state=seed,
+        discretize_continuous=False,
+    )
+    result = lime.explain_instance(
+        features, model.predict, num_features=len(FEATURE_NAMES), num_samples=LIME_SAMPLES
+    )
+    return {FEATURE_NAMES[index]: float(weight) for index, weight in result.as_map()[1]}
+
+
+def explain_row(
+    model: XGBRegressor,
+    features: FloatArray,
+    training_sample: FloatArray | None = None,
+    seed: int = 0,
+) -> LocalExplanation:
     """SHAP exact sur les arbres : valeur de base + somme des contributions = prédiction."""
     explainer = shap.TreeExplainer(model)
     values = np.asarray(explainer.shap_values(features.reshape(1, -1)), dtype=np.float64)[0]
@@ -184,7 +213,7 @@ def explain_row(model: XGBRegressor, features: FloatArray) -> LocalExplanation:
             )
             for column, name in enumerate(FEATURE_NAMES)
         ],
-        lime_weights={},
+        lime_weights=lime_weights_of(model, features, training_sample, seed),
     )
 
 

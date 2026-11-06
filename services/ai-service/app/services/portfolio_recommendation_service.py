@@ -136,6 +136,9 @@ class PortfolioRecommendationService:
             self.clock(),
         )
 
+    def of_user(self, author: AuthenticatedUser) -> list[dict[str, Any]]:
+        return self.repository.list_of(author.user_id)
+
     def latest(self, author: AuthenticatedUser, portfolio_id: UUID) -> dict[str, Any] | None:
         return self.repository.latest(portfolio_id, author.user_id)
 

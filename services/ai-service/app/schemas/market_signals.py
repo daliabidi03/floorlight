@@ -17,6 +17,7 @@ from app.schemas.trend import (
     CamelModel,
     DataSourceResponse,
     FeatureContributionResponse,
+    LimeWeightResponse,
     label_of,
 )
 from app.services.market_signal_service import MarketAnomaly, MarketSignals
@@ -76,6 +77,9 @@ class MarketAnomalyResponse(CamelModel):
         description="Une contribution négative pousse la séance vers l'anomalie (SHAP)"
     )
     sentence: str = Field(description="Pourquoi cette séance est inhabituelle")
+    lime_weights: list[LimeWeightResponse] = Field(
+        description="Contrôle LIME ; vide pour une séance vue par le seul z-score"
+    )
 
 
 class DetectorComparisonResponse(CamelModel):
@@ -154,6 +158,12 @@ def _anomaly(anomaly: MarketAnomaly) -> MarketAnomalyResponse:
             for item in sorted(anomaly.contributions, key=lambda item: item.contribution)
         ],
         sentence=anomaly.sentence,
+        lime_weights=[
+            LimeWeightResponse(feature=name, label=label_of(name), weight=weight)
+            for name, weight in sorted(
+                anomaly.lime_weights.items(), key=lambda item: abs(item[1]), reverse=True
+            )
+        ],
     )
 
 
