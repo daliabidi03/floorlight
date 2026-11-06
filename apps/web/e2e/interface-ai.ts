@@ -69,6 +69,7 @@ export async function mockAi(page: Page): Promise<void> {
   );
   await page.route("**/api/v1/ai/asset-analyses", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/v1/ai/agent-runs", (route) => route.fulfill({ json: [] }));
+  await page.route("**/api/v1/risk-lab/banks", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/v1/ai/agent-models/runs", (route) => route.fulfill({ json: [] }));
   await page.route("**/api/v1/ai/portfolio-recommendations/mine", (route) =>
     route.fulfill({ json: [] }),

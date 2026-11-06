@@ -1,0 +1,23 @@
+-- Glossaire du stress testing bancaire (ST-BNK-01, ST-MDL-01, EXT-08, ADR-037).
+INSERT INTO glossary_terms (code, category, term, definition, example) VALUES
+('solvency-ratio', 'RISK', $$Ratio de solvabilité$$,
+ $$Les fonds propres d'une banque rapportés à ses actifs pondérés par les risques. Il mesure sa capacité à absorber des pertes. En Tunisie, il ne peut pas descendre sous 10 %.$$,
+ $$1 134 MDT de fonds propres pour 8 463 MDT d'actifs pondérés donnent 13,4 %.$$),
+('npl-ratio', 'RISK', $$Créances classées$$,
+ $$La part des engagements d'une banque que ses clients ne remboursent plus normalement. Dans une banque islamique, on parle de financements non performants.$$,
+ $$754 MDT classés sur 11 254 MDT d'engagements donnent 6,7 %.$$),
+('cost-of-risk', 'RISK', $$Coût du risque$$,
+ $$Ce que la banque met de côté dans l'année pour couvrir ses impayés, rapporté à ses crédits. Il passe directement en charge dans le résultat.$$,
+ $$94 MDT de provisions pour 9 068 MDT de financements donnent 1,04 %.$$),
+('net-margin', 'RISK', $$Marge nette$$,
+ $$Ce que la banque gagne sur son activité de prêt, rapporté à son bilan. Marge d'intérêt pour une banque conventionnelle, marge de financement pour une banque islamique.$$,
+ $$455 MDT de marge pour 12 378 MDT d'actifs donnent 3,7 %.$$),
+('participatory-deposits', 'RISK', $$Dépôts participatifs$$,
+ $$Les comptes d'investissement d'une banque islamique. Leurs titulaires partagent les profits et, sauf faute de la banque, supportent les pertes : ce ne sont pas des dépôts garantis.$$,
+ $$1 921 MDT sur 9 422 MDT de dépôts dans les banques islamiques tunisiennes en 2024.$$),
+('murabaha', 'RISK', $$Mourabaha$$,
+ $$La banque islamique achète un bien et le revend à son client avec une marge fixée dans le contrat. La marge ne change pas si les taux du marché bougent.$$,
+ $$65 % du portefeuille des banques islamiques tunisiennes en 2024.$$),
+('ijara', 'RISK', $$Ijara$$,
+ $$Une location : la banque islamique reste propriétaire du bien et le loue à son client. Elle supporte donc le risque sur la valeur du bien à la fin du contrat.$$,
+ $$16 % du portefeuille des banques islamiques tunisiennes en 2024.$$);

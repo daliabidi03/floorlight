@@ -265,6 +265,14 @@
       "lessonSlug": "backtester-sans-se-tromper"
     },
     {
+      "code": "cost-of-risk",
+      "term": "Coût du risque",
+      "definition": "Ce que la banque met de côté dans l'année pour couvrir ses impayés, rapporté à ses crédits. Il passe directement en charge dans le résultat.",
+      "example": "94 MDT de provisions pour 9 068 MDT de financements donnent 1,04 %.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
       "code": "hedging",
       "term": "Couverture",
       "definition": "Position prise pour compenser une perte possible sur une autre : elle réduit le risque, et aussi le gain possible.",
@@ -289,6 +297,14 @@
       "lessonSlug": "couverture-et-paires"
     },
     {
+      "code": "npl-ratio",
+      "term": "Créances classées",
+      "definition": "La part des engagements d'une banque que ses clients ne remboursent plus normalement. Dans une banque islamique, on parle de financements non performants.",
+      "example": "754 MDT classés sur 11 254 MDT d'engagements donnent 6,7 %.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
       "code": "moving-average-crossover",
       "term": "Croisement de moyennes mobiles",
       "definition": "Comparer une moyenne courte et une moyenne longue des cours : la courte au-dessus de la longue signale une tendance haussière, en dessous une tendance baissière.",
@@ -310,6 +326,14 @@
       "definition": "Compte ou donnée de démonstration : un client fictif, créé pour montrer la plateforme en marche. Ses ordres ont été rejoués aux vrais cours passés, par le même modèle d'exécution qu'un vrai client ; ce n'est jamais un vrai client.",
       "example": "200 clients de démonstration, 6 mois d'ordres rejoués : les statistiques de l'administration les séparent des vrais clients.",
       "category": "DATA",
+      "lessonSlug": null
+    },
+    {
+      "code": "participatory-deposits",
+      "term": "Dépôts participatifs",
+      "definition": "Les comptes d'investissement d'une banque islamique. Leurs titulaires partagent les profits et, sauf faute de la banque, supportent les pertes : ce ne sont pas des dépôts garantis.",
+      "example": "1 921 MDT sur 9 422 MDT de dépôts dans les banques islamiques tunisiennes en 2024.",
+      "category": "RISK",
       "lessonSlug": null
     },
     {
@@ -577,6 +601,14 @@
       "lessonSlug": null
     },
     {
+      "code": "ijara",
+      "term": "Ijara",
+      "definition": "Une location : la banque islamique reste propriétaire du bien et le loue à son client. Elle supporte donc le risque sur la valeur du bien à la fin du contrat.",
+      "example": "16 % du portefeuille des banques islamiques tunisiennes en 2024.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
       "code": "feature-importance",
       "term": "Importance des variables",
       "definition": "Poids de chaque variable dans les prévisions du modèle en général, et non dans une seule : la moyenne des contributions SHAP, prises sans leur signe.",
@@ -729,6 +761,14 @@
       "lessonSlug": null
     },
     {
+      "code": "net-margin",
+      "term": "Marge nette",
+      "definition": "Ce que la banque gagne sur son activité de prêt, rapporté à son bilan. Marge d'intérêt pour une banque conventionnelle, marge de financement pour une banque islamique.",
+      "example": "455 MDT de marge pour 12 378 MDT d'actifs donnent 3,7 %.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
       "code": "commodity",
       "term": "Matière première",
       "definition": "Produit de base échangé en grande quantité : pétrole, gaz, métaux, produits agricoles. Son prix dépend de l'offre, de la demande et des stocks.",
@@ -759,6 +799,14 @@
       "example": "Cours de 120 aujourd'hui, de 100 il y a 60 séances : momentum de +20 %.",
       "category": "TECHNICAL_ANALYSIS",
       "lessonSlug": "moyennes-mobiles"
+    },
+    {
+      "code": "murabaha",
+      "term": "Mourabaha",
+      "definition": "La banque islamique achète un bien et le revend à son client avec une marge fixée dans le contrat. La marge ne change pas si les taux du marché bougent.",
+      "example": "65 % du portefeuille des banques islamiques tunisiennes en 2024.",
+      "category": "RISK",
+      "lessonSlug": null
     },
     {
       "code": "ema",
@@ -1151,6 +1199,14 @@
       "example": "Rendement 8 %, taux sans risque 3 %, volatilité 10 % : (8 % − 3 %) / 10 % = 0,5.",
       "category": "RISK",
       "lessonSlug": "sharpe-et-sortino"
+    },
+    {
+      "code": "solvency-ratio",
+      "term": "Ratio de solvabilité",
+      "definition": "Les fonds propres d'une banque rapportés à ses actifs pondérés par les risques. Il mesure sa capacité à absorber des pertes. En Tunisie, il ne peut pas descendre sous 10 %.",
+      "example": "1 134 MDT de fonds propres pour 8 463 MDT d'actifs pondérés donnent 13,4 %.",
+      "category": "RISK",
+      "lessonSlug": null
     },
     {
       "code": "sortino-ratio",

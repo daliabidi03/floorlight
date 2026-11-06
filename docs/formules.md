@@ -1788,7 +1788,25 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 
 ## Stress testing (F-ST)
 
-*Prévu en Phase 8 : mécanismes M1 à M7 de l'ADR-003, ratios bancaires, pertes de crédit, score de résilience, zones de vulnérabilité.*
+### F-ST-01 — Les indicateurs d'une banque
+
+- **Exigences :** ST-MDL-01, ADR-037.
+- **Formules, sur le bilan de fin d'année :** solvabilité = fonds propres / actifs pondérés ; créances classées = encours classé / engagements ; coût du risque = dotations / crédits ; ROA = résultat net / total actif ; ROE = résultat net / fonds propres ; marge nette = marge / total actif ; liquidité = actifs liquides / dépôts.
+- **Exemple calculé à la main :** banques islamiques, 2024 : $754 / 11\,253,7 =$ **6,7 %** ; $94 / 9\,068 =$ **1,04 %**.
+- **Implémentation :** `risk-lab/app/domain/bank_panel.py` (`indicators_of`)
+- **Tests :** `test_bank_panel.py` (les indicateurs retrouvent les ratios publiés)
+- **Affichage :** Stress testing › détail d'une banque.
+
+### F-ST-02 — Le profil d'un groupe de banques
+
+- **Exigences :** ST-BNK-01, ADR-037 D1.
+- **Fonds propres :** résultat net / ROE publié. **Actifs pondérés :** fonds propres / ratio de solvabilité publié. **Engagements :** encours classé / part des créances classées.
+- **Banques islamiques :** total actif = part du secteur × total du secteur. **Banques conventionnelles :** le secteur moins les banques islamiques, poste par poste.
+- **Exemple calculé à la main :** $125 / 11,2\,\% = 1\,116,1$ MDT de fonds propres ; $1\,116,1 / 13,4\,\% = 8\,328,9$ MDT d'actifs pondérés ; $7,1\,\% \times 174\,339 = 12\,378,1$ MDT de total actif.
+- **Limite :** le ROE publié se calcule sur des fonds propres moyens : les fonds propres déduits sont une estimation.
+- **Implémentation :** `risk-lab/app/domain/bank_panel.py`
+- **Tests :** `test_bank_panel.py`
+- **Affichage :** Stress testing › détail d'une banque, avec ses hypothèses.
 
 ## Actuariat (F-ACT)
 

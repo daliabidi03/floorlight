@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.api.problems import register_service_problem_handlers
 from app.api.routers import protected_router, public_router
 from app.core.config import Settings, get_settings
 from app.core.database import SqlAlchemyDatabaseProbe, create_database_engine
@@ -37,6 +38,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     app.state.settings = settings
     install_authentication(app, build_access_token_verifier(settings))
+    register_service_problem_handlers(app)
     app.include_router(public_router)
     app.include_router(protected_router)
     instrument_app(app)
