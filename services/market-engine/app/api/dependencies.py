@@ -28,6 +28,7 @@ from app.services.execution_service import ExecutionService
 from app.services.fundamentals_repository import FundamentalsRepository
 from app.services.fundamentals_service import FundamentalsService, RedisLatestQuotes
 from app.services.hedge_lab_service import HedgeLabService
+from app.services.history_coverage_service import HistoryCoverageService
 from app.services.indicator_service import IndicatorService
 from app.services.instrument_admin_service import InstrumentAdminService
 from app.services.link_check_repository import LinkCheckRepository
@@ -175,6 +176,12 @@ def get_real_history_service(
     return RealHistoryService(
         CandleRepository(engine), CatalogueRepository(engine), DataSourceRepository(engine)
     )
+
+
+def get_history_coverage_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> HistoryCoverageService:
+    return HistoryCoverageService(CandleRepository(engine), DataSourceRepository(engine))
 
 
 def get_data_source_repository(
@@ -390,6 +397,7 @@ LatestQuotes = Annotated[RedisLatestQuotes, Depends(get_latest_quotes)]
 News = Annotated[NewsService, Depends(get_news_service)]
 NewsArticles = Annotated[NewsRepository, Depends(get_news_repository)]
 RealHistories = Annotated[RealHistoryService, Depends(get_real_history_service)]
+HistoryCoverage = Annotated[HistoryCoverageService, Depends(get_history_coverage_service)]
 NewsFeedAdmin = Annotated[NewsFeedAdminService, Depends(get_news_feed_admin_service)]
 InstrumentAdmin = Annotated[InstrumentAdminService, Depends(get_instrument_admin_service)]
 DataSourceAdmin = Annotated[DataSourceAdminService, Depends(get_data_source_admin_service)]

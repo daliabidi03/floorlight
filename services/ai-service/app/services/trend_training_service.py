@@ -167,6 +167,7 @@ class TrendTrainingService:
                 },
                 tags={
                     "sources": ",".join(series.source_codes()),
+                    "sentiment": "utilisé" if self.sentiments.is_used() else "écarté",
                     "journees_synthetiques": str(series.has_synthetic_days).lower(),
                     # ADR-020 D6 : un modèle entraîné sur Yahoo n'est pas pour une mise en ligne
                     "usage": "local, pédagogique, non commercial",

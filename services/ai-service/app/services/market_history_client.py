@@ -4,10 +4,12 @@
 avec sa source et sa nature (observée ou produite par un modèle).
 """
 
-from datetime import datetime
+from datetime import date, datetime
+from typing import Any
 
 import httpx2
 
+from app.domain.ai_datasets import DatasetSource
 from app.domain.training_data import (
     DailySeries,
     DataSourceInfo,
@@ -20,7 +22,9 @@ from app.services.errors import NotFoundError, UnavailableError
 
 TIMEOUT_SECONDS = 10.0
 HISTORY_PATH = "/internal/v1/history/daily-closes/{symbol}"
+COVERAGE_PATH = "/internal/v1/history/coverage"
 NEWS_PATH = "/internal/v1/news/articles"
+SYNTHETIC_SOURCE_CODE = "SYNTHETIC"
 NOT_FOUND = 404
 
 
@@ -64,6 +68,17 @@ class MarketHistoryClient:
             ],
         )
 
+    def coverage(self) -> list[DatasetSource]:
+        """Ce que couvre l'historique, source par source (ADM-04)."""
+        headers = {} if self.token is None else {"Authorization": f"Bearer {self.token}"}
+        try:
+            response = self.client.get(COVERAGE_PATH, headers=headers)
+        except httpx2.HTTPError as error:
+            raise TrainingDataUnavailableError(type(error).__name__) from error
+        if not response.is_success:
+            raise TrainingDataUnavailableError(f"HTTP {response.status_code}")
+        return [_coverage_line(line) for line in response.json()]
+
 
 class NewsArticlesClient:
     """Les titres d'actualité à analyser (IA-SNT-01), lus chez market-engine."""
@@ -94,6 +109,21 @@ class NewsArticlesClient:
             )
             for item in response.json()
         ]
+
+
+def _coverage_line(line: dict[str, Any]) -> DatasetSource:
+    source = line["source"]
+    retrieved_at = source["retrievedAt"]
+    return DatasetSource(
+        name=source["name"],
+        url=source["url"],
+        licence=source["licence"],
+        retrieved_at=None if retrieved_at is None else datetime.fromisoformat(retrieved_at),
+        rows=line["sessions"],
+        first_day=date.fromisoformat(line["firstDay"]),
+        last_day=date.fromisoformat(line["lastDay"]),
+        is_synthetic=source["code"] == SYNTHETIC_SOURCE_CODE,
+    )
 
 
 def create_market_history(base_url: str, token: str | None) -> MarketHistoryClient:

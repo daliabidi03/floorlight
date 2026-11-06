@@ -32,9 +32,9 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - name: Tests du choix des jobs
+      - name: Tests du choix des jobs et des actions d'audit
         working-directory: infra/ci
-        run: python3 -m unittest test_select_jobs
+        run: python3 -m unittest test_select_jobs test_audit_actions
       - name: Choix des jobs
         id: selection
         env:

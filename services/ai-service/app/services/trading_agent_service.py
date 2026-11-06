@@ -284,6 +284,7 @@ class TradingAgentService:
         regime_of = {item.day: item.regime for item in regimes_by_day(series.days, series.closes)}
         current = regime_of.get(test_days[-1])
         return AgentRun(
+            uses_sentiment=self.sentiments.is_used(),
             id=uuid4(),
             symbol=series.symbol,
             algorithm=algorithm.value,

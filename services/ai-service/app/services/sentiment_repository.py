@@ -7,14 +7,26 @@ from uuid import UUID
 
 from sqlalchemy import Connection, Engine, RowMapping, text
 
+from app.domain.ai_datasets import DatasetCode
 from app.domain.sentiment import ROLLING_DAYS, AnalysedArticle, DailySentiment, SentimentScores
 from app.domain.trend_features import TrendDataset, with_sentiment
 from app.ml.sentiment_models import LanguageScores
+from app.services.dataset_settings_repository import DatasetSettingsRepository
 
+# Les éditeurs cités à l'écran : au-delà, la liste ne dit plus rien
+MAX_PUBLISHERS = 8
 COLUMNS = """
     article_id, title, link, publisher, published_at, language, symbols,
     positive, neutral, negative
 """
+
+
+@dataclass(frozen=True)
+class NewsCoverage:
+    titles: int
+    first_day: date
+    last_day: date
+    publishers: list[tuple[str, int]]
 
 
 @dataclass(frozen=True)
@@ -123,8 +135,17 @@ class SentimentRepository:
             )
         return [DailySentiment(**row) for row in rows]
 
+    def is_used(self) -> bool:
+        """Faux quand l'administrateur a écarté ce jeu des entraînements (ADM-04)."""
+        return DatasetSettingsRepository(self.engine).is_used(DatasetCode.NEWS_SENTIMENT)
+
     def add_to(self, dataset: TrendDataset, symbol: str) -> TrendDataset:
-        """Le sentiment connu avant chaque séance d'un jeu de tendance (F-AI-13)."""
+        """Le sentiment connu avant chaque séance d'un jeu de tendance (F-AI-13).
+
+        Écarté par l'administrateur, il vaut zéro partout, comme une séance sans titre.
+        """
+        if not self.is_used():
+            return dataset
         since = date.fromisoformat(dataset.days[0]) - timedelta(days=ROLLING_DAYS)
         return with_sentiment(dataset, self.daily_of(symbol, since), self.daily_of_market(since))
 
@@ -201,6 +222,25 @@ class SentimentRepository:
             seed=row["seed"],
             mlflow_run_id=row["mlflow_run_id"],
             finished_at=row["finished_at"],
+        )
+
+    def coverage(self) -> NewsCoverage | None:
+        """Les titres analysés, leurs dates et leurs éditeurs, du plus cité au moins cité."""
+        with self.engine.connect() as connection:
+            rows = connection.execute(
+                text(
+                    "SELECT publisher, count(*) AS titles, min(published_at) AS first_at, "
+                    "max(published_at) AS last_at FROM article_sentiments "
+                    "GROUP BY publisher ORDER BY titles DESC, publisher"
+                )
+            ).all()
+        if not rows:
+            return None
+        return NewsCoverage(
+            titles=sum(row.titles for row in rows),
+            first_day=min(row.first_at for row in rows).date(),
+            last_day=max(row.last_at for row in rows).date(),
+            publishers=[(row.publisher, row.titles) for row in rows[:MAX_PUBLISHERS]],
         )
 
     def count(self) -> int:

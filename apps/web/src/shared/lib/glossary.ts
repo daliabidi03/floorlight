@@ -235,6 +235,7 @@ export const GLOSSARY_CODES = [
   // Agent de trading
   "reinforcement-learning",
   "agent-confidence",
+  "data-fingerprint",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

@@ -12,11 +12,13 @@ from app.core.database import DatabaseProbe
 from app.domain.portfolio_recommendation import HoldingsSource
 from app.domain.training_data import NewsTitleSource, TrainingDataSource
 from app.ml.model_store import ModelStore
+from app.services.ai_data_service import AiDataService, HistoryCoverageSource
 from app.services.asset_analysis_service import AssetAnalysisService
 from app.services.asset_score_admin_service import AssetScoreAdminService
 from app.services.asset_score_repository import AssetScoreRepository
 from app.services.asset_score_service import AssetScoreService
 from app.services.asset_score_training_service import AssetScoreTrainingService
+from app.services.dataset_settings_repository import DatasetSettingsRepository
 from app.services.job_service import JobService
 from app.services.market_signal_service import MarketSignalService
 from app.services.portfolio_recommendation_repository import PortfolioRecommendationRepository
@@ -197,6 +199,20 @@ TrendTraining = Annotated[TrendTrainingService, Depends(get_trend_training)]
 TrendModelAdmin = Annotated[TrendModelAdminService, Depends(get_trend_model_admin)]
 PredictionAnalyses = Annotated[PredictionAnalysisService, Depends(get_prediction_analyses)]
 Jobs = Annotated[JobService, Depends(get_job_service)]
+
+
+def get_ai_data(
+    engine: EngineDependency,
+    history: Annotated[TrainingDataSource, Depends(get_market_history)],
+) -> AiDataService:
+    if not isinstance(history, HistoryCoverageSource):
+        raise TypeError("La source d'historique ne dit pas ce qu'elle couvre")
+    return AiDataService(
+        engine, history, SentimentRepository(engine), DatasetSettingsRepository(engine)
+    )
+
+
+AiData = Annotated[AiDataService, Depends(get_ai_data)]
 
 
 def get_trading_agent(

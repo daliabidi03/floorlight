@@ -31,6 +31,7 @@ from app.api.dependencies import (
 )
 from app.core.config import Settings, get_settings
 from app.core.redis_client import create_redis
+from app.domain.ai_datasets import DatasetSource
 from app.domain.training_data import (
     DailySeries,
     DataSourceInfo,
@@ -77,6 +78,32 @@ class FakeMarketHistory:
         self.volumes = [float(value) for value in generator.integers(800, 1_200, SESSIONS)]
         self.days = business_days(FIXED_NOW.date() - timedelta(days=1), SESSIONS)
         self.calls: list[tuple[str, int]] = []
+        self.is_coverage_down = False
+
+    def coverage(self) -> list[DatasetSource]:
+        if self.is_coverage_down:
+            raise TrainingDataUnavailableError("ConnectError")
+        return [
+            DatasetSource(
+                name="Yahoo Finance",
+                url="https://finance.yahoo.com",
+                licence="Cours différés, usage pédagogique",
+                retrieved_at=FIXED_NOW,
+                rows=2_000,
+                first_day=date(2021, 1, 4),
+                last_day=date(2026, 10, 30),
+            ),
+            DatasetSource(
+                name=SYNTHETIC_SOURCE.name,
+                url=None,
+                licence=SYNTHETIC_SOURCE.licence,
+                retrieved_at=None,
+                rows=500,
+                first_day=date(2022, 1, 3),
+                last_day=date(2026, 10, 30),
+                is_synthetic=True,
+            ),
+        ]
 
     def daily_series(self, symbol: str, sessions: int) -> DailySeries:
         self.calls.append((symbol, sessions))
@@ -182,7 +209,8 @@ def clean_tables(database_engine: Engine) -> None:
     with database_engine.begin() as connection:
         connection.execute(
             text(
-                "TRUNCATE article_sentiments, sentiment_runs, portfolio_recommendations, "
+                "TRUNCATE dataset_settings, article_sentiments, sentiment_runs, "
+                "portfolio_recommendations, "
                 "asset_analyses, asset_score_models, "
                 "prediction_analyses, trend_models, jobs, audit_outbox CASCADE"
             )

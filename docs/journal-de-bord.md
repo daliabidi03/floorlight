@@ -5,6 +5,29 @@
 
 ---
 
+## 06/11/2026 — Tranche 7f : Données IA (ADM-04)
+
+### Fait
+
+- **Écran `/admin/ai-data` (ADR-028 D14) :** quatre jeux mesurés à l'ouverture, avec leur nature, leur contenu, leur source, leur licence, leur version et les modèles qu'ils nourrissent. Valeurs réelles : 4 671 250 séances, 3 178 titres, 4 836 phrases.
+- **Gérer sans inventer :** un administrateur écarte le sentiment des prochains entraînements, avec une raison, et le reprend. Les trois autres jeux sont indispensables : le serveur refuse (409). Un nouveau jeu arrive par `libs/datasets`, jamais depuis l'écran.
+- **L'écran signale deux vérifications réelles :** 105 840 séances synthétiques, et la relecture humaine de la traduction, toujours à faire (0 phrase sur 60).
+- **Défaut trouvé dans du code fusionné (PR #11) :** core-api ne connaissait pas `DATA_REFRESH_REQUESTED`. Chaque « relancer une mise à jour » était refusé au journal d'audit, puis réessayé toutes les 2 secondes. Une action était bloquée depuis 02:29 (5 443 essais), sans rien à l'écran. Trouvé en lisant les journaux de `market-feed`, reproduit par un test, corrigé : l'action en attente est arrivée au journal.
+- **Nouveau garde :** `infra/ci/test_audit_actions.py` refuse toute action d'un service Python absente de la liste de core-api. Il tourne dans `task test:ci` et dans la CI.
+- **Glossaire (V59) :** empreinte d'un fichier ; la définition de l'apprentissage par renforcement suit la nouvelle récompense.
+- **Données locales touchées :** deux entraînements d'essai de l'agent, antérieurs au renommage de `sentence` en `why`, ont été réécrits à la main dans la base locale pour rester lisibles. Rien n'a été supprimé.
+- **Vérifié en lançant :** parcours réel (lire, écarter, reprendre, deux lignes au journal d'audit), état d'erreur en test de composant et service coupé en intégration.
+
+### Prochaine étape
+
+Tranche 7g : XAI de tous les modèles, puis rituel de fin de Phase 7.
+
+### Problèmes ouverts
+
+- **Après chaque parcours complet, des cours restent « Simulé » un temps :** les essais en mode simulé remplacent les cotations gardées dans Redis, et le fil Yahoo met environ 35 minutes à tout relire. Ils sont étiquetés, mais `RealDelayedFeed` ne peut rien reprendre dans ce cas.
+
+---
+
 ## 06/11/2026 — Tranche 7e : agent de trading (IA-AGT-01 à 04)
 
 ### Fait
