@@ -47,9 +47,9 @@ class Series:
             days=self.days[-count:],
             closes=[float(value) for value in self.closes[-count:]],
             volumes=[1_000_000.0] * count,
-            sources=[SYNTHETIC_SOURCE] * count,
+            sources=["SYNTHETIC"] * count,
             observed=[False] * count,
-            source_infos=[],
+            source_infos=[SYNTHETIC_SOURCE],
         )
 
 

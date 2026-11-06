@@ -53,7 +53,7 @@ class TestEnvironment:
         env = TradingEnvironment(market([100.0, 110.0, 121.0], cost=0.01))
         env.reset()
 
-        _, reward, is_finished, _, _ = env.step(int(AgentAction.BUY))
+        _, reward, is_finished, _, _ = env.step(np.int64(AgentAction.BUY))
 
         # 1 x 0,99 x 1,10 = 1,089
         assert env.value == pytest.approx(1.089)
@@ -64,7 +64,7 @@ class TestEnvironment:
         env = TradingEnvironment(market([100.0, 200.0, 300.0]))
         env.reset()
 
-        _, reward, _, _, _ = env.step(int(AgentAction.HOLD))
+        _, reward, _, _, _ = env.step(np.int64(AgentAction.HOLD))
 
         assert (env.value, reward) == (1.0, 0.0)
 
@@ -72,10 +72,10 @@ class TestEnvironment:
         env = TradingEnvironment(market([100.0, 80.0, 90.0, 80.0, 70.0], cost=0.0))
         env.reset()
 
-        env.step(int(AgentAction.BUY))
-        env.step(int(AgentAction.HOLD))
-        _, back_to_the_low, _, _, _ = env.step(int(AgentAction.HOLD))
-        _, new_record, _, _, _ = env.step(int(AgentAction.HOLD))
+        env.step(np.int64(AgentAction.BUY))
+        env.step(np.int64(AgentAction.HOLD))
+        _, back_to_the_low, _, _, _ = env.step(np.int64(AgentAction.HOLD))
+        _, new_record, _, _, _ = env.step(np.int64(AgentAction.HOLD))
 
         assert back_to_the_low == pytest.approx(np.log(80 / 90))
         # De 20 % à 30 % de baisse : 10 points de plus à payer
