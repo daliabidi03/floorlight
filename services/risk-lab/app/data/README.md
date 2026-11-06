@@ -22,3 +22,24 @@ Rien n'est corrigé ni complété ici. Ce qui en est déduit (les banques conven
 | Échantillon | 100 banques par quartile de taille, graine 20261106, parmi celles présentes au moins 5 ans : les banques disparues pendant la crise restent dans le tirage |
 | Reproduire | `uv run --project ../../libs/datasets python -m app.commands.build_stress_panel ../../data` |
 | Limite | chiffres révisés de la FDIC, pas ceux connus à l'époque (ADR-020 D5) ; banques américaines seulement : les sensibilités donnent un ordre de grandeur pour la Tunisie |
+
+# Contrats d'assurance automobile (freMTPL2)
+
+| | |
+|---|---|
+| Fichier | `fremtpl2-sample.csv.gz` : 100 000 contrats tirés au hasard parmi 678 013, 0,9 Mo |
+| Source | C. Dutang et A. Charpentier (2018), *CASdatasets: Insurance datasets*, jeux `freMTPL2freq` et `freMTPL2sev`, copie OpenML : <https://www.openml.org/d/41214> et <https://www.openml.org/d/41215> |
+| Licence | CC0 selon OpenML ; paquet d'origine CASdatasets sous GPL (2 ou plus). Auteurs cités |
+| Récupération | 31/10/2026 (`task data:ml`) |
+| Unités | exposition en années, montants en euros |
+| Reproduire | `uv run --project ../../libs/datasets python -m app.commands.build_actuarial_data ../../data` |
+
+**Traitements (ADR-038 D2) :** exposition plafonnée à 1 an, au plus 4 sinistres par contrat, montant annuel d'un contrat plafonné à 200 000 EUR, un sinistre déclaré sans aucun montant n'est pas compté, un sinistre sans contrat est écarté. Le tirage est uniforme, graine 20261106.
+
+**Limite :** données d'un assureur français, en responsabilité civile automobile. Les modèles ne valent que pour cette branche et cette monnaie.
+
+Les triangles de la CAS (`data/raw/risk-lab/actuarial/cas-schedule-p`) ne sont **pas** repris ici : leurs conditions interdisent la reproduction et la diffusion. Le provisionnement utilise les exemples du paquet `chainladder` et un triangle synthétique étiqueté.
+
+# Triangles de développement
+
+Livrés avec le paquet `chainladder` (MPL-2.0), jamais copiés ici : RAA (Reinsurance Association of America, 1991), GenIns (Taylor et Ashe, 1983), UK Motor (Christofides, 1997). Le triangle synthétique est généré par `domain/reserving.py`, graine 20261106, et porte le badge « Synthétique » à l'écran.

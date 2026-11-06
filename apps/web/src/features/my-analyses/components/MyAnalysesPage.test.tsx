@@ -77,6 +77,31 @@ describe("Mes analyses (UI-09)", () => {
     expect(within(row).getByRole("button", { name: "Rapport PDF de Récession" })).toBeEnabled();
   });
 
+  it("garde mes études actuarielles : chacune se rouvre dans son onglet", async () => {
+    stubAnalyses(
+      {
+        "GET /api/v1/risk-lab/actuarial/studies": () =>
+          jsonResponse(200, [
+            {
+              id: "s1",
+              tab: "reserving",
+              kindLabel: "Provisionnement",
+              name: "Responsabilité civile américaine",
+              createdAt: "2026-11-06T09:00:00Z",
+            },
+          ]),
+      },
+      fakeAccount({ roles: ["ANALYST"], permissions: ["actuarial:use"] }),
+    );
+    await renderAppAt("/my-analyses");
+
+    const row = await screen.findByRole("row", { name: /Responsabilité civile américaine/ });
+    expect(row).toHaveTextContent("Provisionnement");
+    expect(
+      within(row).getByRole("link", { name: "Responsabilité civile américaine" }),
+    ).toHaveAttribute("href", "/actuarial?onglet=reserving&etude=s1");
+  });
+
   it("invite à lancer un premier stress test", async () => {
     stubAnalyses(
       { "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, []) },
@@ -158,7 +183,6 @@ describe("Mes analyses (UI-09)", () => {
       within(first).getByRole("button", { name: "Rapport PDF de KO du 26/10/2021 au 26/10/2026" }),
     ).toBeEnabled();
     expect(screen.getByText("Cochez au moins deux backtests")).toBeInTheDocument();
-    expect(screen.getByText("Bientôt sur cette page")).toBeInTheDocument();
   });
 
   it("exporte la liste en CSV : nombres à la virgule, instrument, devise et dates à part", async () => {

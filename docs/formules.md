@@ -201,6 +201,21 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ST-16 | Valeur de Shapley exacte | XAI-ST-02, ST-MDL-02 | `stress_attribution.py` (`shapley_values`, `shock_contributions`) | `test_stress_attribution.py` |
 | F-ST-17 | Écart entre deux banques | XAI-ST-03, 05, 06 | `stress_attribution.py` (`gap_contributions`, `scaled_to`) | `test_stress_attribution.py` |
 | F-ST-18 | Pertes par canal | XAI-ST-04 | `stress_attribution.py` (`loss_channels`) | `test_stress_attribution.py` |
+| F-ACT-01 | Fréquence, coût moyen, prime pure d'un portefeuille | ACT-01 | `insurance_data.py` (`summary_of`) | `test_insurance_data.py` |
+| F-ACT-02 | Prime pure d'un contrat | ACT-01 | `pricing_models.py` (`predict_premium`) | `test_pricing_models.py` |
+| F-ACT-03 | Part couverte : franchise et plafond | ACT-00, ACT-01 | `pricing.py` (`coverage_factor`) | `test_pricing.py` |
+| F-ACT-04 | Prime commerciale | ACT-01 | `pricing.py` (`commercial_premium`) | `test_pricing.py` |
+| F-ACT-05 | Courbe de Lorenz et indice de Gini | ACT-01 | `pricing.py` (`lorenz_curve`) | `test_pricing.py` |
+| F-ACT-06 | Incertitude d'un tarif | ACT-01 | `pricing.py` (`relative_spread`) | `test_pricing.py` |
+| F-ACT-07 | Part de chaque variable, en euros | ACT-01, XAI-00 | `pricing_models.py` (`explain_contract`) | `test_pricing_models.py` |
+| F-ACT-08 | Marge et ratio sinistres sur primes | ACT-02 | `margins.py` (`MarginLine`, `paid_claims`) | `test_margins.py` |
+| F-ACT-09 | Probabilité de sinistre et calibration | ACT-03 | `claim_models.py` | `test_claim_models.py` |
+| F-ACT-10 | Chain-Ladder | ACT-04 | `reserving.py` (`chain_ladder`) | `test_reserving.py` |
+| F-ACT-11 | Erreur de Mack | ACT-04 | `ml/reserving.py` (`mack_errors`) | `test_pricing_integration.py` |
+| F-ACT-12 | Bornhuetter-Ferguson | ACT-04 | `reserving.py` (`bornhuetter_ferguson`) | `test_reserving.py` |
+| F-ACT-13 | Coût payé d'un sinistre, loi lognormale | ACT-00 | `ruin.py` (`expected_paid_cost`) | `test_ruin.py` |
+| F-ACT-14 | Charge annuelle de sinistres | ACT-00 | `ruin.py` (`simulate_claims`) | `test_ruin.py` |
+| F-ACT-15 | Probabilité de ruine et intervalle de Wilson | ACT-00 | `ruin.py` (`ruin_result`, `wilson_interval`) | `test_ruin.py` |
 
 ## Marché (F-MKT)
 
@@ -1977,3 +1992,135 @@ Ici, les joueurs sont les chocs du scénario, et v(S) est l'écart de solvabilit
 **Exemple à la main.** Fonds propres de 1 000, puis 800. Crédit 120, marché 50, autres revenus 10 : marge = 200 − 120 − 50 − 10 = 20.
 
 **Unité :** millions de dinars. **Test :** `test_the_channels_add_up_to_the_fall_of_equity`.
+
+### F-ACT-01 — Fréquence, coût moyen et prime pure d'un portefeuille
+
+**Définition.** Fréquence = sinistres / années d'exposition. Coût moyen = charge / sinistres. Prime pure = charge / années d'exposition, soit fréquence × coût moyen.
+
+**Exemple à la main.** Deux contrats, 1 an et 3 ans, 2 sinistres pour 900 EUR : fréquence 2 / 4 = 0,5 par an ; coût moyen 900 / 2 = 450 EUR ; prime pure 900 / 4 = 225 EUR, soit 0,5 × 450.
+
+**Unité :** sinistres par an, euros, euros par an. **Test :** `test_the_summary_by_hand`.
+
+### F-ACT-02 — La prime pure d'un contrat
+
+**Définition.** Prime pure = fréquence × coût moyen, chacun prédit pour ce contrat. Un modèle Tweedie prédit directement la prime pure.
+
+**Exemple à la main.** 0,08 sinistre par an à 1 900 EUR : 0,08 × 1 900 = 152 EUR par an.
+
+**Unité :** euros par an. **Test :** `test_the_premium_is_the_frequency_times_the_mean_cost`.
+
+### F-ACT-03 — La part couverte : franchise et plafond
+
+**Définition.** Part = E[(min(X, L) − d)⁺] / E[X], sur les sinistres observés, avec X le coût, d la franchise, L le plafond. Un sinistre sous la franchise ne coûte rien à l'assureur ; au-dessus du plafond, il s'arrête au plafond.
+
+**Exemple à la main.** Sinistres de 100 et 300 EUR, soit 200 en moyenne. Franchise 150 : 0 et 150 payés, 75 en moyenne, part de 37,5 %. Plafond 200 : 100 et 200 payés, part de 75 %. Franchise 50 et plafond 200 : 50 et 150 payés, part de 50 %.
+
+**Unité :** part de 0 à 1. **Test :** `test_a_deductible_by_hand`, `test_a_limit_by_hand`, `test_a_deductible_and_a_limit_together_by_hand`.
+
+### F-ACT-04 — La prime commerciale
+
+**Définition.** Prime commerciale = prime pure / (1 − frais − bénéfice). Les chargements sont des parts du tarif, pas de la prime pure.
+
+**Exemple à la main.** Prime pure 70 EUR, frais 25 %, bénéfice 5 % : 70 / 0,70 = 100 EUR, dont 25 de frais, 5 de bénéfice et 70 pour les sinistres. Ajouter 30 % à 70 donnerait 91 EUR : il manquerait de quoi payer les chargements promis.
+
+**Arrondi :** au centime, arrondi bancaire (`HALF_EVEN`). **Test :** `test_loadings_are_shares_of_the_price_not_of_the_pure_premium`.
+
+### F-ACT-05 — La courbe de Lorenz et l'indice de Gini
+
+**Définition.** Les contrats sont classés du moins risqué au plus risqué selon le tarif. La courbe porte, pour chaque part de l'exposition, la part de la charge observée. Gini = 1 − 2 × aire sous la courbe.
+
+**Exemple à la main.** Deux contrats d'un an, un seul sinistré et bien classé : la courbe passe par (0 ; 0), (0,5 ; 0), (1 ; 1). Aire = 1/4, Gini = 1/2. Mal classés, le Gini vaut −1/2.
+
+**Unité :** sans unité. **Source :** Frees, Meyers et Cummings, « Summarizing Insurance Scores Using a Gini Index », *JASA*, 2011. **Test :** `test_the_gini_by_hand`.
+
+### F-ACT-06 — L'incertitude d'un tarif
+
+**Définition.** Le tarif est réappris 6 fois sur un tirage avec remise. Pour chaque contrat, (q90 − q10) / (2 × médiane) ; la marge est la médiane sur 1 000 contrats. L'intervalle affiché vaut prime × (1 ± marge).
+
+**Exemple à la main.** Cinq réapprentissages donnent 80, 90, 100, 110, 120. Par interpolation, q10 = 84, q90 = 116, médiane 100 : 32 / 200 = 16 %.
+
+**Limite :** cette marge mesure le modèle, pas le hasard des sinistres. **Test :** `test_the_spread_by_hand`.
+
+### F-ACT-07 — La part de chaque variable, en euros
+
+**Définition.** La valeur de Shapley (F-ST-16), avec v(S) = moyenne de la prime prédite quand le contrat garde ses valeurs sur les variables de S et que le reste vient de 48 contrats de fond. Les parts s'additionnent : Σ φᵢ = prime du contrat − prime moyenne du fond.
+
+**Exemple à la main.** Celui de F-ST-16 : v(∅) = 0, v(a) = 1, v(b) = 2, v(a, b) = 4 donne 1,5 et 2,5.
+
+**Unité :** euros de prime pure, avant franchise et plafond. **Test :** `test_the_shares_add_up_to_the_gap_with_the_average_contract`, sur les trois algorithmes.
+
+### F-ACT-08 — La marge et le ratio sinistres sur primes
+
+**Définition.** Marge = primes collectées − sinistres attendus. Ratio = sinistres / primes.
+
+**Exemple à la main.** 100 EUR de primes, 70 EUR de sinistres attendus : marge de 30 EUR, ratio de 70 %. Si 85 EUR de sinistres sont observés, le ratio observé vaut 85 %.
+
+**Franchise sur le portefeuille.** Deux sinistres pour 600 EUR, soit 300 chacun ; franchise 100 : 2 × 200 = 400 EUR payés. Plafond 250 : 2 × 250 = 500 EUR.
+
+**Unité :** euros, part des primes. **Test :** `test_the_margin_by_hand`, `test_a_deductible_applies_to_each_claim`, `test_a_limit_applies_to_each_claim`.
+
+### F-ACT-09 — La probabilité de sinistre et sa calibration
+
+**Définition.** Le modèle prédit P(au moins un sinistre) pour un contrat, avec son exposition en variable. La probabilité affichée vaut pour un an d'exposition.
+
+La calibration classe les contrats par probabilité annoncée, en 10 tranches de même taille, et compare, dans chaque tranche, la moyenne annoncée à la part de contrats sinistrés.
+
+Le score de Brier vaut la moyenne de (p − y)², avec y = 1 si le contrat est sinistré.
+
+**Exemple à la main.** Deux contrats annoncés à 0,1 et 0,4, le second sinistré : (0,01 + 0,36) / 2 = 0,185.
+
+**Unité :** probabilité. **Source :** G. W. Brier, « Verification of Forecasts Expressed in Terms of Probability », *Monthly Weather Review*, 1950. **Test :** `test_the_brier_score_by_hand`, `test_the_calibration_by_hand`.
+
+### F-ACT-10 — Chain-Ladder
+
+**Définition.** Rapport d'un âge au suivant : f = Σ C(i, k+1) / Σ C(i, k), sur les années connues aux deux âges. Charge finale = dernier montant connu × produit des rapports restants. Provision = charge finale − dernier montant connu.
+
+**Exemple à la main.** Triangle 100, 150, 165 / 110, 168 / 120. f₁ = 318 / 210 = 1,5143 ; f₂ = 165 / 150 = 1,1. Charges finales : 165 ; 168 × 1,1 = 184,8 ; 120 × 1,5143 × 1,1 = 199,886. Provisions : 0 + 16,8 + 79,886 = 96,686.
+
+**Source :** T. Mack, « Distribution-free Calculation of the Standard Error of Chain Ladder Reserve Estimates », *ASTIN Bulletin*, 1993. **Test :** `test_chain_ladder_by_hand`, `test_chain_ladder_gives_the_published_reserves` (52 135 sur RAA, 18 680 856 sur GenIns).
+
+### F-ACT-11 — L'erreur de Mack
+
+**Définition.** L'écart-type de la provision Chain-Ladder, tiré de la dispersion des rapports autour de leur moyenne, sans supposer de loi. Calculée par le paquet `chainladder`.
+
+**Limite :** 26 881 sur RAA, pour 26 909 chez Mack : le dernier sigma s'extrapole différemment selon les outils (ADR-038 D7).
+
+**Unité :** celle du triangle. **Test :** `test_a_reserving_study_compares_the_methods_and_stays_available`.
+
+### F-ACT-12 — Bornhuetter-Ferguson
+
+**Définition.** Provision d'une année = a priori × (1 − 1 / rapport total restant).
+
+**Exemple à la main.** Avec le triangle de F-ACT-10 et un a priori de 200 : année 3, rapport 1,5143 × 1,1 = 1,6657, part à venir 1 − 1 / 1,6657 = 39,97 %, provision 79,93. Année 2 : 200 × (1 − 1 / 1,1) = 18,18.
+
+**Rétro-test.** La dernière diagonale est cachée. Chain-Ladder prévoit dernier montant × (rapport − 1). Sur ce triangle, un an plus tôt, 100 devient 150, soit 1,5 : l'année 2 devait gagner 110 × 0,5 = 55 ; elle a gagné 58.
+
+**Source :** R. Bornhuetter et R. Ferguson, « The Actuary and IBNR », *Proceedings of the CAS*, 1972. **Test :** `test_bornhuetter_ferguson_by_hand`, `test_the_backtest_by_hand`.
+
+### F-ACT-13 — Le coût payé d'un sinistre, loi lognormale
+
+**Définition.** Avec une moyenne m et un coefficient de variation c : σ² = ln(1 + c²), μ = ln m − σ²/2. Pour une limite u : E[min(X, u)] = m Φ((ln u − μ − σ²)/σ) + u (1 − Φ((ln u − μ)/σ)). Coût payé = E[min(X, L)] − E[min(X, d)].
+
+**Exemple à la main.** m = 100, c = 1 : σ² = ln 2 = 0,6931 ; μ = ln 100 − 0,3466 = 4,2586.
+
+**Unité :** devise du produit. **Test :** `test_the_lognormal_parameters_by_hand`, `test_the_formula_agrees_with_a_large_sample`.
+
+### F-ACT-14 — La charge annuelle de sinistres
+
+**Définition.** S = X₁ + … + X_N, avec N de loi de Poisson de paramètre (contrats × fréquence), et chaque Xᵢ lognormal, après franchise et plafond. Simulation par Monte Carlo, graine fixée.
+
+**Contrôle.** E[S] = contrats × fréquence × coût payé (F-ACT-13). La moyenne simulée doit s'en approcher.
+
+**Exemple à la main.** 1 000 contrats à 8 % et 2 000 EUR : 80 sinistres, 160 000 EUR attendus par an.
+
+**Unité :** devise du produit par an. **Test :** `test_the_simulated_mean_agrees_with_the_formula`.
+
+### F-ACT-15 — La probabilité de ruine et l'intervalle de Wilson
+
+**Définition.** Capital(t) = capital de départ + t × primes nettes − somme des sinistres. Une simulation est ruinée si Capital(t) ≤ 0 pour une fin d'année t, même si une année suivante remonte. Probabilité = part des simulations ruinées.
+
+**Intervalle à 95 %, méthode de Wilson :** (p + z²/2n ± z √(p(1−p)/n + z²/4n²)) / (1 + z²/n), z = 1,96.
+
+**Exemple à la main.** Capital 100, primes nettes 100 par an. Sinistres de 150 puis 200 : fin d'année 1, 50 ; fin d'année 2, −50 : ruine. Aucune ruine sur 1 000 simulations : Wilson donne de 0 à 0,38 %, et non zéro.
+
+**Unité :** probabilité. **Source :** E. B. Wilson, « Probable Inference », *JASA*, 1927. **Test :** `test_the_ruin_by_hand`, `test_a_recovery_does_not_cancel_a_ruin`, `test_the_wilson_interval_by_hand`, `test_more_capital_never_raises_the_ruin`.

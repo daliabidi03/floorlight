@@ -210,7 +210,7 @@ export const NAVIGATION: NavigationGroup[] = [
       {
         path: "/actuarial",
         label: "Actuariat",
-        title: "Actuariat",
+        title: "Ce produit d'assurance est-il bien tarifé ?",
         description: "Tarification, marges, sinistralité et provisionnement des sinistres.",
         requirements: ["ACT-00", "ACT-01", "ACT-02", "ACT-03", "ACT-04"],
         phase: 9,

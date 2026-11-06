@@ -5,6 +5,67 @@
 
 ---
 
+## 06/11/2026 — Phase 9 : actuariat
+
+### Fait
+
+- **9a, produits (ACT-00) :** créer, modifier, archiver un produit : branche, garanties, franchise, plafond, chargements, devise. Contrats de référence : 100 000 contrats freMTPL2, avec leur source, leur licence et leurs traitements affichés.
+- **9b, tarification (ACT-01) :** variables et algorithme au choix, déviance, Lorenz, Gini, comparaison à une prime unique, prime commerciale avec franchise, plafond et chargements, intervalle, explication exacte en euros, contrôle LIME.
+- **9c, marges (ACT-02) :** marge et ratio par segment, sur des contrats que le tarif n'a jamais vus, attendu et observé côte à côte, simulation « et si ».
+- **9d, sinistralité (ACT-03) :** logistique ou gradient boosting, AUC, Brier, calibration, probabilité d'un contrat expliquée.
+- **9e, provisions (ACT-04) :** triangles publiés et synthétique, Chain-Ladder, Mack, Bornhuetter-Ferguson, apprentissage, rétro-test sur la dernière diagonale.
+- **9f, risques (ACT-00) :** Monte Carlo de la charge de sinistres, probabilité de ruine avec intervalle de Wilson, capital année par année.
+- **Mes analyses (UI-09) :** toutes les études s'y retrouvent, et se rouvrent dans leur onglet.
+- **Glossaire :** 20 termes d'actuariat (V61).
+- **Vérifié en lançant :** 5 parcours réels, dont la tarification de bout en bout, exigée par CLAUDE.md §12 ; écrans regardés en sombre et en clair, 1 440 et 390 px, console propre.
+
+### Ce que les chiffres disent
+
+- Tous les tarifs battent la prime unique (déviance 33,4 à 33,6 contre 34,1, Gini 0,31 à 0,37). Sur le coût moyen seul, le GLM fait **moins bien** que la référence : l'écran le dit.
+- Chain-Ladder redonne les valeurs publiées par Mack sans le paquet : 52 135 sur RAA, 18 680 856 sur GenIns.
+- Sur RAA, aucune méthode ne prévoit bien la dernière diagonale (39 à 81 % d'écart). L'apprentissage, avec 45 lignes, provisionne le double de Chain-Ladder. Il reste à l'écran, comparé, jamais présenté comme meilleur.
+
+### Rituel de fin de Phase 9
+
+Relus un par un dans `docs/01` et au §3.7 du PDF (page 5) : ACT-00 à ACT-04, XAI-00, OBJ-10 : **tous cochés**.
+
+| Exigence | Preuve |
+|---|---|
+| Créer et modifier un produit | parcours réel `créer un produit, le modifier, l'archiver` |
+| Variables et algorithme au choix, métriques, comparaison | `test_pricing_integration.py`, `tarifer : entraîner, comparer…` |
+| Prime pure, prime commerciale, calculateur expliqué | F-ACT-02 à 07, `test_a_premium_is_explained_and_uses_the_loadings` |
+| Marge par produit et segment, « et si » | F-ACT-08, `test_a_higher_tariff_raises_the_margin_and_lowers_the_ratio` |
+| Probabilité, calibration, explication | F-ACT-09, `test_a_probability_is_explained_and_has_its_interval` |
+| Triangles, Chain-Ladder, Mack, BF, IBNR, ML comparé | F-ACT-10 à 12, `test_chain_ladder_gives_the_published_reserves` |
+| Monte Carlo et ruine | F-ACT-13 à 15, `test_the_simulated_mean_agrees_with_the_formula` |
+| Chaque formule vérifiée à la main | F-ACT-01 à 15 |
+
+Sujet d'origine, §3.7 : « prédire les marges de prime », « probabilité qu'un sinistre survienne », « provisionnement » : couverts. ADM-07 reste partiel jusqu'à la Phase 10.
+
+### Prochaine étape
+
+Phase 10 : administration et supervision.
+
+### Problèmes ouverts
+
+- Les triangles de la CAS restent sur le poste : les utiliser en démonstration demanderait l'accord de la CAS.
+- La simulation de ruine ignore la réassurance, les revenus financiers et les crises communes (ADR-038 D8).
+- Mes essais ont laissé plusieurs tarifs et produits d'essai dans le compte de démonstration `analyste@floorlight.test`, sur cette base locale. Rien n'est supprimé sans votre accord.
+- Critique de design indépendante des écrans d'actuariat : à faire dans une prochaine session.
+
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `b5d3c69` | vert du premier coup sur ce commit : 1 207 web, 1 182 market-engine, 232 ai-service, 270 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 170 réussis, 133 réservés à l'interface seule, 0 échec, 0 relance ; 27,3 min, charge 2 à 6 |
+
+**Ce qui n'a pas été vert du premier coup, et pourquoi :** sur `f1e11d7`, tous les tests sont passés, mais la construction des images a échoué : « Timeout (300s) when waiting for lock ». Après le nettoyage du cache de build, les images Python se reconstruisent ensemble et s'attendent dans le cache partagé de `uv`. Corrigé à sa cause : `UV_LOCK_TIMEOUT=1800` dans `python-service.Dockerfile` (`b5d3c69`). C'est très probablement aussi la cause du téléchargement de `scipy` « interrompu » noté le 06/11 pour la fusion des tranches 8c et 8d.
+
+Après ce commit : seul ce journal change. Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4).
+
+---
+
 ## 06/11/2026 — Tranche 8g et fin de la Phase 8 : administration du stress testing, rituel
 
 ### Fait

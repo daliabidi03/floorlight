@@ -81,6 +81,14 @@
       "lessonSlug": "backtester-sans-se-tromper"
     },
     {
+      "code": "bornhuetter-ferguson",
+      "term": "Bornhuetter-Ferguson",
+      "definition": "Une méthode de provision qui mêle ce que dit le triangle et une estimation a priori. Elle reste stable sur les années récentes, où le triangle dit peu.",
+      "example": "Pour une année connue à 20 %, 80 % de la provision vient de l'a priori.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
       "code": "candlestick",
       "term": "Bougie (chandelier)",
       "definition": "Résume une période du graphique : le corps va de l'ouverture à la clôture, les mèches jusqu'au plus haut et au plus bas. Sa couleur dit si le prix a monté ou baissé.",
@@ -126,6 +134,22 @@
       "definition": "Un résumé de ce qui demande votre attention : alertes, ce qui a changé depuis votre dernière visite, la position qui bouge le plus, la prochaine échéance, une proposition disponible. Chaque ligne mène au geste à faire.",
       "example": "« +120,40 USD depuis votre visite d'hier soir, 3 ordres exécutés » mène à l'historique.",
       "category": "DATA",
+      "lessonSlug": null
+    },
+    {
+      "code": "chain-ladder",
+      "term": "Chain-Ladder",
+      "definition": "La méthode de référence pour provisionner : elle suppose que les sinistres récents se développeront comme les anciens, et complète le triangle avec les rapports observés.",
+      "example": "Si les sinistres passent en moyenne de 100 à 150 entre deux années, 200 deviennent 300.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
+      "code": "premium-loading",
+      "term": "Chargement",
+      "definition": "La part du tarif qui ne paie pas les sinistres : les frais de gestion et de vente, et le bénéfice de l'assureur.",
+      "example": "25 % de frais et 5 % de bénéfice laissent 70 % du tarif pour les sinistres.",
+      "category": "RISK",
       "lessonSlug": null
     },
     {
@@ -249,6 +273,22 @@
       "lessonSlug": "fiche-obligations"
     },
     {
+      "code": "calibration-curve",
+      "term": "Courbe de calibration",
+      "definition": "Compare ce que le modèle annonce à ce qui arrive vraiment. Quand il annonce 10 %, environ 10 % des contrats doivent connaître un sinistre.",
+      "example": "Des contrats annoncés à 5 % avec 5,2 % de sinistres observés sont bien calibrés.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
+      "code": "lorenz-curve",
+      "term": "Courbe de Lorenz",
+      "definition": "Les contrats sont classés du moins risqué au plus risqué selon le tarif, et la courbe montre quelle part des sinistres ils portent. Plus elle s'écarte de la diagonale, mieux le tarif sépare les risques.",
+      "example": "Si les 50 % de contrats jugés les moins risqués ne portent que 25 % des sinistres, le tarif classe bien.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
       "code": "yield-curve",
       "term": "Courbe des taux",
       "definition": "Taux d'intérêt d'un même émetteur selon la durée du prêt, de quelques mois à 30 ans.",
@@ -358,6 +398,14 @@
       "definition": "Argent emprunté par l'entreprise : prêts bancaires et obligations émises.",
       "example": "45,49 Md USD à rembourser, à court et à long terme.",
       "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": null
+    },
+    {
+      "code": "model-deviance",
+      "term": "Déviance",
+      "definition": "L'erreur d'un modèle adaptée à ce qu'il prédit : un nombre de sinistres ou un coût. Plus elle est basse, mieux le modèle colle aux données mises de côté.",
+      "example": "Une déviance de 33,4 bat une référence à 34,1.",
+      "category": "RISK",
       "lessonSlug": null
     },
     {
@@ -473,6 +521,14 @@
       "lessonSlug": null
     },
     {
+      "code": "mack-standard-error",
+      "term": "Erreur de Mack",
+      "definition": "Mesure l'incertitude d'une provision Chain-Ladder, à partir de la dispersion des rapports observés. Elle dit de combien la provision peut se tromper.",
+      "example": "Une provision de 1 000 avec une erreur de 150 peut raisonnablement valoir 700 ou 1 300.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
       "code": "data-source-state",
       "term": "État d'une source",
       "definition": "Où en est la collecte d'une source : à jour, en retard, jamais relevée. Un import ponctuel et un calcul interne n'ont pas de retard.",
@@ -521,6 +577,14 @@
       "lessonSlug": null
     },
     {
+      "code": "insurance-exposure",
+      "term": "Exposition",
+      "definition": "Le temps pendant lequel un contrat a été couvert, en années. C'est la bonne mesure du risque porté, pas le nombre de contrats.",
+      "example": "Deux contrats suivis six mois chacun font 1 année d'exposition.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
       "code": "risk-light",
       "term": "Feu de risque",
       "definition": "Un score de 0 à 100 pour la limite la plus sollicitée, avant chaque ordre et pour le portefeuille tel qu'il est : 60 au seuil d'avertissement, 100 au seuil de blocage. Vert sous 60, orange de 60 à 99, rouge à 100 ou si l'ordre est bloqué. Trois raisons disent pourquoi.",
@@ -545,6 +609,14 @@
       "lessonSlug": "les-couts-d-une-operation"
     },
     {
+      "code": "insurance-deductible",
+      "term": "Franchise",
+      "definition": "La somme qui reste à la charge de l'assuré à chaque sinistre. Un sinistre plus petit que la franchise ne coûte rien à l'assureur.",
+      "example": "Sur un sinistre de 300 EUR, une franchise de 150 EUR laisse 150 EUR à l'assureur.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
       "code": "coupon-frequency",
       "term": "Fréquence des coupons",
       "definition": "Nombre de coupons versés chaque année.",
@@ -558,6 +630,14 @@
       "definition": "Nombre moyen de chocs soudains par an (λ, modèle de Merton).",
       "example": "0,5 : un saut tous les deux ans en moyenne.",
       "category": "SIMULATION",
+      "lessonSlug": null
+    },
+    {
+      "code": "claim-frequency",
+      "term": "Fréquence des sinistres",
+      "definition": "Le nombre de sinistres par année d'exposition. Un contrat suivi six mois compte pour une demi-année.",
+      "example": "4 007 sinistres pour 52 703 années d'exposition donnent 7,6 %.",
+      "category": "RISK",
       "lessonSlug": null
     },
     {
@@ -601,6 +681,14 @@
       "lessonSlug": null
     },
     {
+      "code": "ibnr-reserve",
+      "term": "IBNR",
+      "definition": "Les sinistres survenus mais pas encore déclarés ou pas encore payés en entier. C'est l'argent à garder pour ce que l'on ne connaît pas encore.",
+      "example": "Une charge finale estimée à 1 200 pour 1 000 déjà connus donne 200 d'IBNR.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
       "code": "ijara",
       "term": "Ijara",
       "definition": "Une location : la banque islamique reste propriétaire du bien et le loue à son client. Elle supporte donc le risque sur la valeur du bien à la fin du contrat.",
@@ -631,6 +719,14 @@
       "example": "Hausses moyennes 2/3, baisses moyennes 1/3 : RS = 2, RSI = 100 − 100 / 3 = 66,7.",
       "category": "TECHNICAL_ANALYSIS",
       "lessonSlug": "rsi-macd-bollinger"
+    },
+    {
+      "code": "gini-index",
+      "term": "Indice de Gini",
+      "definition": "Mesure en un chiffre l'écart entre la courbe de Lorenz et la diagonale. 0 : le tarif ne classe rien. Plus il monte, mieux le tarif sépare les bons et les mauvais risques.",
+      "example": "Un Gini de 0,37 classe mieux les contrats qu'un Gini de 0,31.",
+      "category": "RISK",
+      "lessonSlug": null
     },
     {
       "code": "benchmark-index",
@@ -758,6 +854,14 @@
       "definition": "Hors séance, aucun prix n'est fixé : le dernier cours affiché reste celui de la clôture.",
       "example": "À 22:00 à Paris, Euronext est fermée : Airbus garde le cours de sa clôture de 17:30.",
       "category": "MARKETS",
+      "lessonSlug": null
+    },
+    {
+      "code": "premium-margin",
+      "term": "Marge de prime",
+      "definition": "La différence entre les primes collectées et les sinistres attendus. Elle doit couvrir les frais et laisser un bénéfice.",
+      "example": "100 EUR de primes et 70 EUR de sinistres attendus laissent 30 EUR de marge.",
+      "category": "RISK",
       "lessonSlug": null
     },
     {
@@ -1049,6 +1153,14 @@
       "lessonSlug": "la-salle-de-marche"
     },
     {
+      "code": "coverage-limit",
+      "term": "Plafond de garantie",
+      "definition": "L'indemnisation maximale par sinistre. Au-delà, le reste n'est pas pris en charge.",
+      "example": "Avec un plafond de 200 EUR, un sinistre de 300 EUR coûte 200 EUR à l'assureur.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
       "code": "day-low",
       "term": "Plus bas",
       "definition": "Cours le plus faible atteint pendant la séance.",
@@ -1105,12 +1217,28 @@
       "lessonSlug": null
     },
     {
+      "code": "commercial-premium",
+      "term": "Prime commerciale",
+      "definition": "Ce que l'assuré paie : la prime pure, plus les frais et le bénéfice de l'assureur. Les chargements sont des parts du tarif, pas de la prime pure.",
+      "example": "Une prime pure de 70 EUR avec 30 % de chargements donne 100 EUR, et non 91 EUR.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
       "code": "option-premium",
       "term": "Prime d'une option",
       "definition": "Prix payé par l'acheteur d'une option à son vendeur ; c'est tout ce que l'acheteur peut perdre.",
       "example": "Prime de 4 par action sur 100 actions : 400 payés, la perte maximale de l'acheteur.",
       "category": "DERIVATIVES",
       "lessonSlug": "les-options"
+    },
+    {
+      "code": "pure-premium",
+      "term": "Prime pure",
+      "definition": "Ce que coûtent en moyenne les sinistres d'un contrat sur un an, sans frais ni bénéfice. Elle vaut la fréquence multipliée par le coût moyen.",
+      "example": "0,08 sinistre par an à 1 900 EUR donne une prime pure de 152 EUR.",
+      "category": "RISK",
+      "lessonSlug": null
     },
     {
       "code": "computed-price",
@@ -1169,6 +1297,22 @@
       "lessonSlug": null
     },
     {
+      "code": "ruin-probability",
+      "term": "Probabilité de ruine",
+      "definition": "La chance que les sinistres épuisent le capital et les primes sur la période simulée. Elle dépend du capital de départ, du tarif et de la dispersion des sinistres.",
+      "example": "12 ruines sur 10 000 simulations donnent 0,12 %.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
+      "code": "claim-probability",
+      "term": "Probabilité de sinistre",
+      "definition": "La chance qu'un contrat connaisse au moins un sinistre dans l'année. Un sinistre peut aussi arriver deux fois : ce n'est pas la fréquence.",
+      "example": "Une fréquence de 8 % par an donne une probabilité d'environ 7,7 %.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
       "code": "isolation-depth",
       "term": "Profondeur d'isolement",
       "definition": "Le nombre moyen de coupes qu'il faut à l'Isolation Forest pour isoler une séance. Moins il en faut, plus la séance est inhabituelle.",
@@ -1215,6 +1359,14 @@
       "example": "Même rendement que l'exemple de Sharpe, volatilité des baisses de 6 % : (8 % − 3 %) / 6 % = 0,83.",
       "category": "RISK",
       "lessonSlug": "sharpe-et-sortino"
+    },
+    {
+      "code": "loss-ratio",
+      "term": "Ratio sinistres sur primes",
+      "definition": "Les sinistres payés rapportés aux primes encaissées. Sous 100 %, les primes couvrent les sinistres, avant les frais.",
+      "example": "70 EUR de sinistres pour 100 EUR de primes donnent 70 %.",
+      "category": "RISK",
+      "lessonSlug": null
     },
     {
       "code": "real-delayed",
@@ -1534,6 +1686,14 @@
       "definition": "Argent disponible tout de suite sur les comptes de l'entreprise.",
       "example": "10,27 Md USD : de quoi rembourser une partie de la dette sans attendre.",
       "category": "FUNDAMENTAL_ANALYSIS",
+      "lessonSlug": null
+    },
+    {
+      "code": "development-triangle",
+      "term": "Triangle de développement",
+      "definition": "Un tableau des sinistres par année de survenance et par année de recul. Le coin en bas à droite est vide : c'est ce qu'il reste à prévoir.",
+      "example": "Les sinistres de 2020 sont connus sur 5 ans, ceux de 2024 sur 1 an.",
+      "category": "RISK",
       "lessonSlug": null
     },
     {

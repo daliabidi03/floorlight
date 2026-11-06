@@ -1292,6 +1292,8 @@ erDiagram
 
 ### 5.2 Actuariat
 
+**Construit en Phase 9 (ADR-038), écarts avec le plan :** les contrats et les triangles vivent dans `risk-lab/app/data/` et le paquet `chainladder`, sans table : aucun utilisateur ne les édite. Tables créées : `insurance_products`, `pricing_models`, `claim_models` (mesures figées ; le modèle se refait à la demande), `actuarial_studies` (provisionnement et ruine, type `RESERVING` ou `RUIN`). Une prime et une marge se recalculent à chaque lecture : rien n'est gardé.
+
 | Entité | Rôle | Exigences |
 |---|---|---|
 | `insurance_products` | produit d'assurance : garanties, franchise, plafond, chargements | ACT-00, ACT-02 |

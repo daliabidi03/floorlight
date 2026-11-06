@@ -7,6 +7,7 @@ from mlflow.entities import Metric, Param, RunTag
 from mlflow.tracking import MlflowClient
 
 EXPERIMENT = "floorlight-stress-models"
+ACTUARIAL_EXPERIMENT = "floorlight-actuarial-models"
 
 
 @dataclass(frozen=True)
@@ -15,6 +16,7 @@ class TrainingRecord:
     params: dict[str, str]
     metrics: dict[str, float]
     tags: dict[str, str]
+    experiment: str = EXPERIMENT
 
 
 class ModelStore(Protocol):
@@ -25,15 +27,15 @@ class MlflowModelStore:
     def __init__(self, tracking_uri: str) -> None:
         self.client = MlflowClient(tracking_uri=tracking_uri)
 
-    def _experiment_id(self) -> str:
-        experiment = self.client.get_experiment_by_name(EXPERIMENT)
+    def _experiment_id(self, name: str) -> str:
+        experiment = self.client.get_experiment_by_name(name)
         if experiment is not None:
             return str(experiment.experiment_id)
-        return str(self.client.create_experiment(EXPERIMENT))
+        return str(self.client.create_experiment(name))
 
     def save_measures(self, record: TrainingRecord) -> str:
         run = self.client.create_run(
-            self._experiment_id(), run_name=record.run_name, tags=record.tags
+            self._experiment_id(record.experiment), run_name=record.run_name, tags=record.tags
         )
         run_id = str(run.info.run_id)
         self.client.log_batch(

@@ -45,6 +45,8 @@ interface ExplainCardProps {
   output: number;
   /** Écrit une sortie, une valeur de base ou une contribution (même unité). */
   formatOutput: (value: number) => string;
+  /** Écrit une contribution quand son unité diffère de la sortie : « +1,2 pts » pour un taux. */
+  formatContribution?: (value: number) => string;
   contributions: ExplainContribution[];
   globalImportance: ExplainImportance[];
   checkWeights?: ExplainCheckWeight[];
@@ -93,6 +95,7 @@ export function ExplainCard({
   baseValue,
   output,
   formatOutput,
+  formatContribution = formatOutput,
   contributions,
   globalImportance,
   checkWeights = [],
@@ -154,7 +157,7 @@ export function ExplainCard({
                 key: item.key,
                 label: item.label,
                 value: item.contribution,
-                valueText: formatOutput(item.contribution),
+                valueText: formatContribution(item.contribution),
               }))}
             />
             <div className="relative overflow-x-auto">
@@ -183,7 +186,7 @@ export function ExplainCard({
                         {item.valueText}
                       </td>
                       <td className="py-2 text-right font-numeric text-text">
-                        {formatOutput(item.contribution)}
+                        {formatContribution(item.contribution)}
                       </td>
                     </tr>
                   ))}
@@ -214,7 +217,7 @@ export function ExplainCard({
                 key: item.key,
                 label: item.label,
                 value: item.importance,
-                valueText: formatOutput(item.importance).replace(/^\+/, ""),
+                valueText: formatContribution(item.importance).replace(/^\+/, ""),
               }))}
             />
             <TakeawayLine>

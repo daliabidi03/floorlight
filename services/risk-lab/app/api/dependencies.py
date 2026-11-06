@@ -10,7 +10,13 @@ from sqlalchemy import Engine
 from app.core.config import Settings
 from app.core.database import DatabaseProbe
 from app.ml.model_store import ModelStore
+from app.services.claim_service import ClaimService
 from app.services.job_service import JobService
+from app.services.margin_service import MarginService
+from app.services.pricing_repository import ClaimModelRepository, PricingRepository
+from app.services.pricing_service import PricingService
+from app.services.product_repository import ProductRepository
+from app.services.product_service import ProductService
 from app.services.scenario_repository import ScenarioRepository
 from app.services.scenario_service import ScenarioService
 from app.services.stress_admin_service import StressAdminService
@@ -18,6 +24,8 @@ from app.services.stress_explanation_service import StressExplanationService
 from app.services.stress_model_service import StressModelService
 from app.services.stress_test_repository import StressTestRepository
 from app.services.stress_test_service import StressTestService
+from app.services.study_repository import StudyRepository
+from app.services.study_service import StudyService
 from app.services.threshold_repository import ThresholdRepository
 from floorlight_jobs import JobRepository
 
@@ -99,3 +107,49 @@ def get_stress_admin(engine: EngineDependency) -> StressAdminService:
 
 
 StressAdmin = Annotated[StressAdminService, Depends(get_stress_admin)]
+
+
+def get_products(engine: EngineDependency, clock: ClockDependency) -> ProductService:
+    return ProductService(ProductRepository(engine), clock)
+
+
+Products = Annotated[ProductService, Depends(get_products)]
+
+
+def get_pricing(
+    engine: EngineDependency,
+    clock: ClockDependency,
+    products: Products,
+    store: Annotated[ModelStore, Depends(get_model_store)],
+) -> PricingService:
+    return PricingService(JobRepository(engine), PricingRepository(engine), products, store, clock)
+
+
+Pricing = Annotated[PricingService, Depends(get_pricing)]
+
+
+def get_margins(pricing: Pricing) -> MarginService:
+    return MarginService(pricing)
+
+
+Margins = Annotated[MarginService, Depends(get_margins)]
+
+
+def get_claims(
+    engine: EngineDependency,
+    clock: ClockDependency,
+    store: Annotated[ModelStore, Depends(get_model_store)],
+) -> ClaimService:
+    return ClaimService(JobRepository(engine), ClaimModelRepository(engine), store, clock)
+
+
+Claims = Annotated[ClaimService, Depends(get_claims)]
+
+
+def get_studies(
+    engine: EngineDependency, clock: ClockDependency, products: Products
+) -> StudyService:
+    return StudyService(JobRepository(engine), StudyRepository(engine), products, clock)
+
+
+Studies = Annotated[StudyService, Depends(get_studies)]
