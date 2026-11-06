@@ -78,7 +78,8 @@ class MarketAnomalyResponse(CamelModel):
     )
     sentence: str = Field(description="Pourquoi cette séance est inhabituelle")
     lime_weights: list[LimeWeightResponse] = Field(
-        description="Contrôle LIME ; vide pour une séance vue par le seul z-score"
+        default=[],
+        description="Contrôle LIME ; vide pour le seul z-score ou une analyse plus ancienne",
     )
 
 

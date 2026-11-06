@@ -88,7 +88,7 @@ function Explanation({
         label: item.label,
         importance: item.importance,
       }))}
-      checkWeights={explanation.limeWeights.map((item) => ({
+      checkWeights={(explanation.limeWeights ?? []).map((item) => ({
         key: item.feature,
         label: item.label,
         weight: item.weight,

@@ -19,6 +19,7 @@
 - **Planète sans WebGL :** la carte de repli est centrée dans son cadre.
 - **Vérifié en lançant :** parcours réels de l'agent, des recommandations et du sentiment ; un titre expliqué en 13 à 30 secondes ; console propre.
 - **Un défaut trouvé en lançant :** un titre pas encore expliqué répondait 404, ce qui écrivait une erreur en console. Il répond maintenant 200 avec `explanation: null`.
+- **Un défaut trouvé par la vérification complète :** les 17 analyses déjà gardées n'avaient pas `limeWeights`, devenu obligatoire : « Mes analyses » répondait 500. Le champ a maintenant une valeur par défaut, et `test_stored_results.py` relit un résultat ancien.
 
 ### État de la Phase 7
 

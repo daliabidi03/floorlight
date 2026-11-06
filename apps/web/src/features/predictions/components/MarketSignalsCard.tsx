@@ -150,7 +150,7 @@ export function SignalsView({ signals }: { signals: MarketSignalsResponse }) {
             contribution: item.contribution,
           }))}
           globalImportance={anomalyImportance(signals.anomalies)}
-          checkWeights={explained.limeWeights.map((item) => ({
+          checkWeights={(explained.limeWeights ?? []).map((item) => ({
             key: item.feature,
             label: item.label,
             weight: item.weight,

@@ -67,7 +67,8 @@ class ScoreExplanationResponse(CamelModel):
     contributions: list[FeatureContributionResponse]
     global_importance: list[FeatureImportanceResponse]
     lime_weights: list[LimeWeightResponse] = Field(
-        description="Complément LIME ; vide pour une version plus ancienne"
+        default=[],
+        description="Complément LIME ; vide pour une version ou une analyse plus ancienne",
     )
     sentence: str
 
