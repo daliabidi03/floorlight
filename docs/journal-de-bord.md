@@ -38,6 +38,19 @@ Phase 8 : AI Stress Testing bancaire.
 
 - **Sauvegardes :** chaque sauvegarde avant migration retire la plus ancienne (7 gardées). Celles du 05/11/2026, dont `20261105T234048Z-before-import` et `apres-reconstruction`, ont ainsi disparu.
 
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `a5d59b8` | vert : 1 122 web, 22 + 43 + 18 + 33 + 16 + 3 bibliothèques Python, 1 182 market-engine, 232 ai-service, 19 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 159 réussis, 133 réservés à l'interface seule, **aucun échec, aucun rattrapage** ; 24 min, charge 2 à 6 |
+
+**Une vérification a échoué avant celle-ci (commit `e8a4fb2`) :** les analyses gardées étaient illisibles, défaut réel corrigé en `a5d59b8`. Le test du temps réel a aussi échoué une fois (1,2 s puis 3,3 s, pour 1 s permise) sous forte charge de la machine ; il passe 3 fois sur 3 seul et n'a pas échoué depuis. Rien n'a été affaibli.
+
+**Après ce commit :** seul ce journal change.
+
+**Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4) :** cette PR s'ajoute à la liste.
+
 ---
 
 ## 06/11/2026 — Tranche 7f : Données IA (ADM-04)
