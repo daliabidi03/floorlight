@@ -116,6 +116,22 @@ ai-service n'est encore qu'un squelette (santé, accès). La phase demande des m
 - **Pas de transaction d'ensemble** : un rééquilibrage est une suite d'ordres de marché, et l'un peut être refusé ou attendre l'ouverture de sa place. Chaque ordre a son résultat, montré à l'écran.
 - **Une proposition périmée est refusée** : si les lignes ont changé, core-api répond `REBALANCE_OUTDATED` et demande une nouvelle proposition.
 
+## D13 — Agent de trading (IA-AGT-01 à 04, tranche 7e, 06/11/2026)
+
+- **Environnement Gymnasium, une position à la fois.** Trois actions : conserver, acheter, vendre. L'agent décide à la clôture d'une séance et gagne le mouvement jusqu'à la suivante : il ne voit jamais le prix qu'il va toucher. Tout investi ou tout en liquidités, sans vente à découvert : c'est lisible, et cela se compare directement à l'achat conservé.
+- **Coûts du modèle d'exécution unique.** Chaque changement de position paie `simulate_execution` (`libs/execution-model`) sur un ordre de référence de 100 000 : spread, impact et frais de la classe d'actif, avec la volatilité et le volume de la séance (CLAUDE.md §9).
+- **État :** les variables de la prédiction de tendance (`ALL_FEATURE_NAMES`, avec le sentiment de D11) et la position courante.
+- **PPO et DQN, de Stable-Baselines3.** Réseau de 32 et 32 neurones, 40 000 pas, sur processeur : une trentaine de secondes par entraînement, en job (ADR-002 D8).
+- **Récompense (F-AI-17) : rendement total moins baisse maximale.** La première version pénalisait chaque jour de baisse : le calcul à la main montre que ne jamais investir devenait la meilleure réponse, et PPO l'a appris (0 opération). **La correction vient de ce calcul, pas de l'année de test :** λ n'a pas été réglé pour améliorer le résultat affiché. Un point de baisse maximale coûte un point de rendement.
+- **Découpage : les 252 dernières séances pour le test, le reste, quatre ans au plus, pour apprendre.** La mise à l'échelle n'apprend que sur le passé (test dédié). **Pas de walk-forward à plusieurs plis, écart assumé à §10 :** réentraîner l'agent à chaque pli multiplierait la minute d'attente. La prédiction garde son walk-forward ; ici, un seul pli hors échantillon, strictement postérieur, et un test vérifie qu'une séance future ne change aucune décision passée.
+- **Références :** achat conservé et croisement de moyennes (20, 50), sur les mêmes séances et avec les mêmes coûts (F-AI-18). L'agent fait souvent moins bien, surtout sur une année de forte hausse : l'écran le dit tel quel.
+- **Régime et stratégie proposée :** la règle de D8 lit le régime de chaque séance ; la stratégie vient d'une table par régime (`STRATEGY_OF_REGIME`), pas du réseau. L'écran montre aussi ce que l'agent a réellement fait dans chaque régime.
+- **Explication par occultation (F-AI-19), pas SHAP.** Chaque variable est remise à sa moyenne, et l'on mesure l'écart de confiance. Le calcul est fidèle à l'action retenue et tient en une passe par décision, pour 252 décisions. Une politique dépend aussi de la position courante, que l'on ne masque pas.
+- **Confiance de DQN :** ses valeurs Q n'ont pas d'échelle de probabilité. Un softmax brut donnait environ 34 % partout ; divisées par 0,01 (un point de rendement quotidien), elles se lisent. Le glossaire dit que ce n'est pas une probabilité de gagner.
+- **Figé tel que montré.** `agent_runs.content` garde le résultat complet ; les avis vont dans `agent_decision_reviews`, à part : juger une décision ne change rien à ce que l'agent a fait.
+- **Un droit :** `ai:use`. Un entraînement appartient à son auteur : celui d'un autre compte répond 404.
+- **Limite connue :** une seule graine et une seule année de test. Un résultat isolé ne prouve pas qu'une méthode vaut mieux qu'une autre, et l'écran n'en tire aucune conclusion générale.
+
 ## Conséquences
 
 - Dépendances d'ai-service : numpy, pandas, scikit-learn, statsmodels, xgboost, torch (processeur seulement), shap, lime, mlflow ; puis transformers (7c), gymnasium et stable-baselines3 (7e). Toutes s'installent sous Python 3.14 (essai du 03/11/2026). Sur macOS, XGBoost demande OpenMP : `brew install libomp` (README, prérequis).

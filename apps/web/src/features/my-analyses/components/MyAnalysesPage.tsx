@@ -10,6 +10,7 @@ import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { usePairsBacktests } from "@/features/advanced-strategies/hooks/usePairsBacktests";
+import { useAgentRuns } from "@/features/ai-agent/hooks/useAgentRuns";
 import { useAssetAnalyses } from "@/features/predictions/hooks/useAssetAnalyses";
 import { usePredictionAnalyses } from "@/features/predictions/hooks/usePredictionAnalyses";
 
@@ -17,6 +18,7 @@ import { useComparedBacktests } from "../hooks/useComparedBacktests";
 import { useSavedBacktests } from "../hooks/useSavedBacktests";
 import { compareParamOf, comparedIdsOf, MAX_COMPARED_BACKTESTS } from "../utils/comparison";
 import { BacktestComparison } from "./BacktestComparison";
+import { SavedAgentRunsTable } from "./SavedAgentRunsTable";
 import { SavedBacktestsTable } from "./SavedBacktestsTable";
 import { SavedPairsBacktestsTable } from "./SavedPairsBacktestsTable";
 import { SavedAssetAnalysesTable } from "./SavedAssetAnalysesTable";
@@ -31,14 +33,15 @@ const MIN_COMPARED = 2;
 /**
  * Mes analyses (UI-09) : les résultats enregistrés, rouvrables, comparables et exportables (CSV et
  * PDF). La sélection comparée est gardée dans l'adresse (`?compare=`) : un rechargement la garde.
- * Les prédictions gardées s'y rouvrent telles qu'elles étaient affichées ; l'agent IA, les stress
- * tests et l'actuariat s'y ajouteront avec leurs phases.
+ * Les prédictions gardées et l'agent s'y rouvrent tels qu'ils ont été calculés ; les stress tests
+ * et l'actuariat s'y ajouteront avec leurs phases.
  */
 export function MyAnalysesPage() {
   const { hasPermission } = useCurrentUser();
   const canBacktest = hasPermission(BACKTEST_PERMISSION);
   const canUseAi = hasPermission(AI_PERMISSION);
   const predictions = usePredictionAnalyses(canUseAi);
+  const agentRuns = useAgentRuns(canUseAi);
   const [openedPredictionId, setOpenedPredictionId] = useState<string | null>(null);
   const assetAnalyses = useAssetAnalyses(canUseAi);
   const [openedAssetAnalysisId, setOpenedAssetAnalysisId] = useState<string | null>(null);
@@ -194,9 +197,22 @@ export function MyAnalysesPage() {
           setOpenedPredictionId(null);
         }}
       />
+      {canUseAi && (
+        <Card title="Agent de trading">
+          {agentRuns.isLoading && <Skeleton className="h-24 w-full" />}
+          {agentRuns.runs !== null && <SavedAgentRunsTable runs={agentRuns.runs} />}
+          {agentRuns.problem !== null && (
+            <ErrorState
+              message={agentRuns.problem.detail}
+              correlationId={agentRuns.problem.correlationId}
+              onRetry={agentRuns.retry}
+            />
+          )}
+        </Card>
+      )}
       <Notice tone="info" title="Bientôt sur cette page">
-        Les décisions de l'agent IA (Phase 7), les stress tests (Phase 8) et les études actuarielles
-        (Phase 9) s'ajouteront ici, rouvrables, comparables et exportables de la même façon.
+        Les stress tests (Phase 8) et les études actuarielles (Phase 9) s'ajouteront ici,
+        rouvrables, comparables et exportables de la même façon.
       </Notice>
     </div>
   );

@@ -1,0 +1,112 @@
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { describe, expect, it } from "vitest";
+
+import { fakeAgentRun, fakeAgentRunSummary } from "@/test/fake-agent";
+import {
+  fakeAccount,
+  type FakeHandler,
+  sentJson,
+  sessionHandlers,
+  stubPlatform,
+  TRADER_PERMISSIONS,
+} from "@/test/fake-api";
+import { jsonResponse, renderAppAt } from "@/test/render";
+
+const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
+const RUN = fakeAgentRun();
+
+function stubAgent(handlers: Record<string, FakeHandler> = {}) {
+  return stubPlatform({
+    ...sessionHandlers(TRADER),
+    "GET /api/v1/ai/agent-runs": () => jsonResponse(200, [fakeAgentRunSummary(RUN)]),
+    "GET /api/v1/ai/agent-runs/run-1": () => jsonResponse(200, RUN),
+    ...handlers,
+  });
+}
+
+describe("Agent de trading (IA-AGT-01 à 04)", () => {
+  it("compare l'agent à ses références sur une période qu'il n'a jamais vue", async () => {
+    stubAgent();
+    await renderAppAt("/ai-agent");
+
+    expect(await screen.findByText(/une période qu'il n'a jamais vue/)).toBeInTheDocument();
+    const takeaway = screen.getByText(/^L'agent fait moins bien que l'achat conservé/);
+    expect(takeaway).toHaveTextContent("avec une baisse maximale plus faible");
+    expect(screen.getByText(/pas un conseil en investissement/)).toHaveAttribute("role", "note");
+    expect(screen.getByText(/investi 100\s%\sde 1 séance$/)).toBeInTheDocument();
+    expect(screen.getByText(/investi 20\s%\sde 120 séances$/)).toBeInTheDocument();
+  });
+
+  it("ouvre le journal sur les changements de position, le plus récent d'abord", async () => {
+    const user = userEvent.setup();
+    stubAgent();
+    await renderAppAt("/ai-agent");
+
+    const journal = await screen.findByRole("table", { name: "Journal des décisions de l'agent" });
+    const rows = within(journal).getAllByRole("row").slice(1);
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveTextContent("05/11/2026");
+    expect(rows[1]).toHaveTextContent("03/11/2026");
+
+    await user.click(screen.getByRole("radio", { name: "Toutes les séances" }));
+
+    expect(within(journal).getAllByRole("row").slice(1)).toHaveLength(3);
+  });
+
+  it("garde l'avis donné sur une décision", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = stubAgent({
+      "PUT /api/v1/ai/agent-runs/run-1/decisions/2026-11-05/review": () =>
+        jsonResponse(200, { ...RUN.decisions[2], review: "AGREE" }),
+    });
+    await renderAppAt("/ai-agent");
+
+    await user.click(
+      await screen.findByRole("button", { name: "D'accord avec la décision du 05/11/2026" }),
+    );
+
+    await waitFor(() => {
+      const review = fetchSpy.mock.calls.find(([url]) => url.includes("/review"));
+      expect(sentJson(review?.[1])).toEqual({ verdict: "AGREE" });
+    });
+  });
+
+  it("invite à un premier entraînement quand il n'y en a aucun", async () => {
+    stubAgent({ "GET /api/v1/ai/agent-runs": () => jsonResponse(200, []) });
+    await renderAppAt("/ai-agent");
+
+    expect(await screen.findByText("Pas encore d'entraînement")).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
+  });
+
+  it("dit pourquoi un entraînement est refusé", async () => {
+    const user = userEvent.setup();
+    stubAgent({
+      "POST /api/v1/ai/agent-runs": () =>
+        jsonResponse(400, {
+          title: "Instrument refusé",
+          detail: "L'agent ne décide que sur un instrument négociable.",
+        }),
+    });
+    await renderAppAt("/ai-agent");
+
+    await user.click(await screen.findByRole("button", { name: "Entraîner" }));
+
+    expect(await screen.findByText("Entraînement refusé")).toBeInTheDocument();
+    expect(
+      screen.getByText("L'agent ne décide que sur un instrument négociable."),
+    ).toBeInTheDocument();
+  });
+
+  it("propose de réessayer quand la liste ne répond pas", async () => {
+    stubAgent({
+      "GET /api/v1/ai/agent-runs": () =>
+        jsonResponse(503, { title: "Service indisponible", detail: "ai-service ne répond pas." }),
+    });
+    await renderAppAt("/ai-agent");
+
+    expect(await screen.findByText("ai-service ne répond pas.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Réessayer/ })).toBeInTheDocument();
+  });
+});

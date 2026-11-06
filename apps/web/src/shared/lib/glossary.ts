@@ -232,6 +232,9 @@ export const GLOSSARY_CODES = [
   "active-clients",
   "daily-orders",
   "error-ratio",
+  // Agent de trading
+  "reinforcement-learning",
+  "agent-confidence",
 ] as const;
 
 export type GlossaryCode = (typeof GLOSSARY_CODES)[number];

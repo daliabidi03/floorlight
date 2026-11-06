@@ -20,6 +20,12 @@ const COLOR_TOKENS = [
   { name: "--warning-text", usage: "alerte, zone orange (texte)", isText: true },
   { name: "--info", usage: "information (icônes, graphiques)", isText: false },
   { name: "--info-text", usage: "information (texte)", isText: true },
+  { name: "--gold", usage: "lumière du logo, détails précieux seulement", isText: false },
+  { name: "--night-1", usage: "nuit du premier écran de l'accueil", isText: false },
+  { name: "--night-indigo", usage: "bande de section indigo", isText: false },
+  { name: "--night-petrol", usage: "bande de section pétrole", isText: false },
+  { name: "--night-plum", usage: "bande de section prune", isText: false },
+  { name: "--dawn", usage: "aube entre la nuit et le thème choisi", isText: false },
 ] as const;
 
 const CHART_TOKENS = [

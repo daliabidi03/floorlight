@@ -1,0 +1,132 @@
+import type {
+  AgentRunResponse,
+  AgentRunSummaryResponse,
+  ComparisonResponse,
+  DecisionResponse,
+} from "@/shared/lib/api/generated/ai-service";
+
+const COMPARISON: ComparisonResponse[] = [
+  {
+    code: "AGENT",
+    label: "Agent PPO",
+    totalReturn: 0.08,
+    annualVolatility: 0.12,
+    sharpe: 0.6,
+    maxDrawdown: 0.05,
+    trades: 2,
+    exposure: 0.4,
+  },
+  {
+    code: "BUY_AND_HOLD",
+    label: "Achat conservé",
+    totalReturn: 0.12,
+    annualVolatility: 0.18,
+    sharpe: 0.7,
+    maxDrawdown: 0.2,
+    trades: 1,
+    exposure: 1,
+  },
+  {
+    code: "CROSSOVER",
+    label: "Croisement de moyennes",
+    totalReturn: 0.03,
+    annualVolatility: 0.1,
+    sharpe: 0.2,
+    maxDrawdown: 0.1,
+    trades: 4,
+    exposure: 0.5,
+  },
+];
+
+function decision(day: string, action: string, isInvested: boolean): DecisionResponse {
+  return {
+    day,
+    close: 70.5,
+    action,
+    actionLabel: { BUY: "Acheter", SELL: "Vendre", HOLD: "Rester" }[action] ?? action,
+    isInvested,
+    confidence: 0.62,
+    regime: "UP_CALM",
+    why: "Surtout le rendement sur 5 séances, puis la volatilité sur 20 séances.",
+    reasons: [
+      { feature: "rendement_5j", label: "le rendement sur 5 séances", value: 0.03, effect: 0.11 },
+    ],
+    review: null,
+  };
+}
+
+/** Un entraînement de l'agent sur KO, au format d'ai-service. */
+export function fakeAgentRun(overrides: Partial<AgentRunResponse> = {}): AgentRunResponse {
+  return {
+    id: "run-1",
+    symbol: "KO",
+    algorithm: "PPO",
+    computedAt: "2026-11-06T09:00:00Z",
+    testFirstDay: "2025-11-06",
+    testLastDay: "2026-11-05",
+    isSynthetic: false,
+    comparison: COMPARISON,
+    currency: "USD",
+    seed: 20261106,
+    trainingSteps: 40000,
+    trainFirstDay: "2021-11-05",
+    trainLastDay: "2025-11-05",
+    averageCostRatio: 0.0013,
+    currentRegime: "UP_CALM",
+    currentRegimeLabel: "Hausse calme",
+    proposedStrategy: "Suivre la tendance, en gardant un stop.",
+    regimes: [
+      {
+        regime: "UP_CALM",
+        label: "Hausse calme",
+        strategy: "Suivre la tendance",
+        sessions: 1,
+        exposure: 1,
+      },
+      {
+        regime: "DOWN_VOLATILE",
+        label: "Baisse agitée",
+        strategy: "Rester à l'écart",
+        sessions: 120,
+        exposure: 0.2,
+      },
+    ],
+    importance: [{ feature: "rendement_5j", label: "le rendement sur 5 séances", effect: 0.12 }],
+    curves: {
+      days: ["2025-11-06", "2026-11-05"],
+      agent: [100, 108],
+      buyAndHold: [100, 112],
+      crossover: [100, 103],
+    },
+    decisions: [
+      decision("2026-11-03", "BUY", true),
+      decision("2026-11-04", "HOLD", true),
+      decision("2026-11-05", "SELL", false),
+    ],
+    sources: [
+      {
+        code: "yahoo",
+        name: "Yahoo Finance",
+        url: "https://finance.yahoo.com/quote/KO/history/",
+        licence: "Cours différés, usage pédagogique",
+      },
+    ],
+    method: "PPO, 40 000 pas",
+    explanationMethod: "Occultation : l'effet sur la confiance de chaque variable",
+    disclaimer: "Simulation éducative — pas un conseil en investissement.",
+    ...overrides,
+  };
+}
+
+export function fakeAgentRunSummary(run: AgentRunResponse): AgentRunSummaryResponse {
+  return {
+    id: run.id,
+    symbol: run.symbol,
+    algorithm: run.algorithm,
+    computedAt: run.computedAt,
+    testFirstDay: run.testFirstDay,
+    testLastDay: run.testLastDay,
+    isSynthetic: run.isSynthetic,
+    comparison: run.comparison,
+  };
+}

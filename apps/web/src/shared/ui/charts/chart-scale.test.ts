@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { labelEvery, niceRangeTicks, niceTicks } from "./chart-scale";
+import { distinctAxisLabels, labelEvery, niceRangeTicks, niceTicks } from "./chart-scale";
 
 describe("graduations des graphiques", () => {
   it("monte de 0 par pas ronds jusqu'au-dessus du maximum", () => {
@@ -27,5 +27,24 @@ describe("graduations des graphiques", () => {
 
   it("donne de l'air à une courbe plate", () => {
     expect(niceRangeTicks(100, 100)).toEqual([99, 99.5, 100, 100.5, 101]);
+  });
+});
+
+describe("libellés de l'axe des dates", () => {
+  it("ne répète pas un libellé : deux repères d'un même mois n'en font qu'un", () => {
+    const days = ["2026-01-02", "2026-01-20", "2026-01-28", "2026-02-10"];
+
+    expect(distinctAxisLabels(days, 1, (day) => day.slice(0, 7))).toEqual([
+      { index: 0, label: "2026-01" },
+      { index: 3, label: "2026-02" },
+    ]);
+  });
+
+  it("garde une date sur `every`", () => {
+    const days = ["2026-01-02", "2026-02-02", "2026-03-02", "2026-04-02"];
+
+    expect(distinctAxisLabels(days, 2, (day) => day.slice(0, 7)).map((tick) => tick.index)).toEqual(
+      [0, 2],
+    );
   });
 });

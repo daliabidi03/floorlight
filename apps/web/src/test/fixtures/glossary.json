@@ -17,6 +17,14 @@
       "lessonSlug": "fiche-actions"
     },
     {
+      "code": "reinforcement-learning",
+      "term": "Apprentissage par renforcement",
+      "definition": "Un programme apprend par essais et erreurs : il agit, reçoit une récompense, et retient ce qui a bien marché. Ici, la récompense est le gain du jour, moins une pénalité quand le portefeuille s'enfonce sous son plus haut.",
+      "example": "Après 20 000 décisions rejouées, l'agent sait qu'acheter juste avant une baisse lui coûte plus que rester en liquidités.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null
+    },
+    {
       "code": "backtest",
       "term": "Backtest",
       "definition": "Rejouer une stratégie sur l'historique d'un actif : chaque jour, elle décide avec les seuls cours connus ce jour-là, et ses ordres passent avec les mêmes frais qu'un vrai ordre. Le résultat dit ce qu'elle aurait donné, pas ce qu'elle donnera.",
@@ -183,6 +191,14 @@
       "example": "Parts de 50 %, 30 % et 20 % : 0,25 + 0,09 + 0,04 = 0,38, comme 2,6 positions égales.",
       "category": "RISK",
       "lessonSlug": "diversifier"
+    },
+    {
+      "code": "agent-confidence",
+      "term": "Confiance de l'agent",
+      "definition": "La part que l'agent donne à l'action qu'il choisit, entre ses trois actions : acheter, vendre, conserver. Ce n'est pas la probabilité d'avoir raison : c'est sa préférence ce jour-là.",
+      "example": "60 % sur « Acheter » : l'agent préfère acheter, sans écarter les deux autres actions.",
+      "category": "ARTIFICIAL_INTELLIGENCE",
+      "lessonSlug": null
     },
     {
       "code": "index-constituent",

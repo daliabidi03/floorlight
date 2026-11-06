@@ -26,6 +26,8 @@ from app.services.prediction_analysis_service import PredictionAnalysisService
 from app.services.sentiment_repository import SentimentRepository
 from app.services.sentiment_scoring_service import SentimentScoringService
 from app.services.sentiment_service import SentimentService
+from app.services.trading_agent_repository import TradingAgentRepository
+from app.services.trading_agent_service import TradingAgentService
 from app.services.trend_model_admin_service import TrendModelAdminService
 from app.services.trend_model_repository import TrendModelRepository
 from app.services.trend_prediction_service import TrendPredictionService
@@ -195,6 +197,25 @@ TrendTraining = Annotated[TrendTrainingService, Depends(get_trend_training)]
 TrendModelAdmin = Annotated[TrendModelAdminService, Depends(get_trend_model_admin)]
 PredictionAnalyses = Annotated[PredictionAnalysisService, Depends(get_prediction_analyses)]
 Jobs = Annotated[JobService, Depends(get_job_service)]
+
+
+def get_trading_agent(
+    engine: EngineDependency,
+    clock: ClockDependency,
+    history: Annotated[TrainingDataSource, Depends(get_market_history)],
+    store: Annotated[ModelStore, Depends(get_model_store)],
+) -> TradingAgentService:
+    return TradingAgentService(
+        JobRepository(engine),
+        history,
+        SentimentRepository(engine),
+        store,
+        TradingAgentRepository(engine),
+        clock,
+    )
+
+
+TradingAgent = Annotated[TradingAgentService, Depends(get_trading_agent)]
 PortfolioRecommendations = Annotated[
     PortfolioRecommendationService, Depends(get_portfolio_recommendations)
 ]

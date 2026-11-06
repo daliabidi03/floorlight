@@ -17,6 +17,8 @@ export interface DataTableColumn<Row> {
   glossaryCode?: GlossaryCode;
   /** Chiffres : alignés à droite, en police mono (docs/02 §6, règle 7). */
   isNumeric?: boolean;
+  /** Une phrase : sur téléphone, elle passe sous son libellé, alignée à gauche. */
+  isSentence?: boolean;
   render: (row: Row) => ReactNode;
   /** Valeur utilisée pour trier ; la colonne n'est pas triable si elle est absente. */
   sortValue?: (row: Row) => string | number;

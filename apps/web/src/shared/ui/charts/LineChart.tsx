@@ -4,7 +4,7 @@ import type { Trend } from "@/shared/lib/trend";
 import { useElementWidth } from "@/shared/lib/use-element-width";
 
 import { ChartReveal } from "../motion/ChartReveal";
-import { labelEvery, niceRangeTicks } from "./chart-scale";
+import { distinctAxisLabels, labelEvery, niceRangeTicks } from "./chart-scale";
 import {
   areaPath,
   indexAt,
@@ -252,20 +252,17 @@ export function LineChart({
                   </text>
                 </g>
               ))}
-              {dates.map(
-                (day, index) =>
-                  index % every === 0 && (
-                    <text
-                      key={day}
-                      x={xOf(index)}
-                      y={baseline + AXIS_LABEL_OFFSET}
-                      textAnchor="middle"
-                      className="fill-text-muted font-numeric text-[11px]"
-                    >
-                      {formatAxisDate(day)}
-                    </text>
-                  ),
-              )}
+              {distinctAxisLabels(dates, every, formatAxisDate).map(({ index, label }) => (
+                <text
+                  key={index}
+                  x={xOf(index)}
+                  y={baseline + AXIS_LABEL_OFFSET}
+                  textAnchor="middle"
+                  className="fill-text-muted font-numeric text-[11px]"
+                >
+                  {label}
+                </text>
+              ))}
               {area !== undefined && series[0] !== undefined && (
                 <>
                   <defs>

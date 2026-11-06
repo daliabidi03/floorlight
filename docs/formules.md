@@ -178,6 +178,9 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-AI-14 | Parité de risque | IA-PRD-02 | `ai-service/app/domain/portfolio_optimisation.py`, `ai-service/app/ml/portfolio_models.py` | `test_portfolio_optimisation.py`, `test_portfolio_recommendation_integration.py` | ✅ |
 | F-AI-15 | Markowitz, rendements du modèle | IA-PRD-02 | `ai-service/app/domain/portfolio_optimisation.py` | `test_portfolio_optimisation.py` | ✅ |
 | F-AI-16 | Test d'une répartition sur le passé | IA-PRD-02, CLAUDE.md §10 | `ai-service/app/domain/portfolio_optimisation.py` (`backtest`, `backtest_scores`) | `test_portfolio_optimisation.py` | ✅ |
+| F-AI-17 | Récompense de l'agent de trading | IA-AGT-01 | `ai-service/app/domain/trading_agent.py` (`step_reward`) | `test_trading_agent.py`, `test_trading_environment.py` | ✅ |
+| F-AI-18 | Mesures de performance de l'agent et de ses références | IA-AGT-04 | `ai-service/app/domain/trading_agent.py` (`performance_of`) | `test_trading_agent.py` | ✅ |
+| F-AI-19 | Confiance et explication d'une décision de l'agent (occultation) | IA-AGT-04 | `ai-service/app/ml/trading_agent.py` (`action_probabilities`, `occlusion_effects`) | `test_trading_agent_model.py` | ✅ |
 
 ## Marché (F-MKT)
 
@@ -1726,6 +1729,39 @@ Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calcul�
 - **Implémentation :** `ai-service/app/domain/portfolio_optimisation.py` (`backtest`, `backtest_scores`)
 - **Tests :** `test_portfolio_optimisation.py` (un changement futur ne touche aucune décision passée)
 - **Affichage :** portefeuille › Recommandations.
+
+### F-AI-17 — Récompense de l'agent de trading
+
+- **Exigences :** IA-AGT-01 (récompense ajustée au risque), ADR-028 D13.
+- **Formule :** à chaque séance, $r = \ln\dfrac{V_1}{V_0} - \lambda \cdot \max(0,\ D_1 - D_{max})$, où $V$ est la valeur du portefeuille après coûts, $D = 1 - V / \text{plus haut}$ la baisse depuis le plus haut, $D_{max}$ la pire baisse de l'épisode jusqu'ici, et $\lambda = 1$.
+- **Sens :** sur un épisode, les récompenses s'additionnent en $\ln\dfrac{V_{fin}}{V_{début}} - \lambda \cdot \text{baisse maximale}$ : l'agent cherche le rendement total, moins un point par point de baisse maximale. Une baisse déjà payée ne se paie pas deux fois.
+- **Pourquoi pas une pénalité sur chaque jour de baisse :** pour une action à 1,2 % de volatilité quotidienne, un jour de baisse perd en moyenne 0,96 %, une séance sur deux, soit 0,48 % par séance. Avec $\lambda = 0,5$, cela coûte 0,24 % par séance, contre 0,05 % de rendement moyen : ne jamais investir devient la meilleure réponse. C'est ce qu'a appris PPO à 40 000 pas (0 opération) : la raison est arithmétique, et la récompense a été corrigée sans regarder l'année de test.
+- **Coût :** un changement de position paie `execution_cost_ratio`, calculé par le modèle d'exécution unique (`libs/execution-model`) sur un ordre de référence de 100 000.
+- **Exemple calculé à la main :** valeurs 1 ; 1,2 ; 0,9 ; 1,1. Baisse maximale : $1 - 0,9 / 1,2 = 25\,\%$. Somme des récompenses : $\ln 1,1 - 0,25 = 0,09531 - 0,25 = $ **-0,15469**. Séance par séance : $\ln 1,2 = 0,18232$ ; $\ln 0,75 - 0,25 = -0,53768$ ; $\ln(1,1 / 0,9) = 0,20067$ ; même total.
+- **Implémentation :** `ai-service/app/domain/trading_agent.py` (`step_reward`, `drawdown_of`), `ai-service/app/ml/trading_environment.py`
+- **Tests :** `test_trading_agent.py` (`TestReward`), `test_trading_environment.py` (une baisse déjà payée ne se repaie pas)
+- **Affichage :** Agent IA › Méthode et sources.
+
+### F-AI-18 — Mesures de performance de l'agent et de ses références
+
+- **Exigences :** IA-AGT-04, ADR-028 D13.
+- **Mesures :** sur les valeurs quotidiennes parties de 1, après coûts : rendement total $V_{fin} / V_{début} - 1$ ; volatilité annualisée $\sigma_{jour} \sqrt{252}$, sur les rendements logarithmiques ; Sharpe $\bar{r} / \sigma_{jour} \times \sqrt{252}$, **sans taux sans risque** ; baisse maximale $\max(1 - V_t / \text{plus haut}_t)$, nombre positif ; allers et retours : chaque changement de position ; part des séances investies.
+- **Mêmes règles pour tous :** l'agent, l'achat conservé et le croisement de moyennes (20 et 50 séances) passent par `value_curve`, avec les mêmes coûts et sur les mêmes séances.
+- **Exemple calculé à la main :** valeurs 1 ; 1,1 ; 0,99 ; 1,2, investi sur les trois premières séances : rendement total **+20 %** ; baisse maximale $(1,10 - 0,99) / 1,10 =$ **10 %** ; **2** allers et retours ; part investie **75 %**.
+- **Implémentation :** `ai-service/app/domain/trading_agent.py` (`performance_of`, `value_curve`, `buy_and_hold_positions`, `crossover_positions`)
+- **Tests :** `test_trading_agent.py` (`TestPerformance`)
+- **Affichage :** Agent IA › L'agent face à ses références.
+
+### F-AI-19 — Confiance et explication d'une décision de l'agent
+
+- **Exigences :** IA-AGT-04, ADR-028 D13.
+- **Confiance :** avec PPO, la probabilité que la politique donne à l'action. Avec DQN, $\text{softmax}(Q / 0,01)$ : les valeurs $Q$ se comptent en rendements quotidiens, et 1 point d'écart entre deux actions se lit déjà nettement. Ce n'est pas une probabilité de gagner.
+- **Explication par occultation :** pour chaque variable, on la remet à sa moyenne (zéro une fois réduite) et on mesure $e_i = c - c_{\setminus i}$, où $c$ est la confiance dans l'action retenue. Positif : la variable poussait à cette action.
+- **Importance :** $|e_i|$ moyen sur toutes les décisions de l'année de test.
+- **Exemple calculé à la main :** confiance 0,70 ; sans la variable A, 0,55 ; sans la variable B, 0,75. Effets : A **+0,15**, B **-0,05**. La décision se lit : « Surtout A, puis B. »
+- **Implémentation :** `ai-service/app/ml/trading_agent.py` (`action_probabilities`, `occlusion_effects`, `read_decisions`)
+- **Tests :** `test_trading_agent_model.py` (un effet par variable, probabilités de somme 1)
+- **Affichage :** Agent IA › Le journal de ses décisions.
 
 ## Stress testing (F-ST)
 
