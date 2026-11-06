@@ -25,6 +25,17 @@ Tranche 8c : scénarios modifiables, génération et classement.
 
 - Hypothèses de modélisation à confronter à un encadrant : duration, gap, alpha, retraits (ADR-037 D4).
 
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `fea7830` | vert : 1 130 web, 22 + 43 + 18 + 33 + 16 + 3 bibliothèques Python, 1 182 market-engine, 232 ai-service, 94 risk-lab, Java, 193 parcours d'interface, images |
+| `task test:e2e:stack`, même commit | 162 réussis, 133 réservés à l'interface seule, **aucun échec, aucun rattrapage** ; 25 min, charge 2 à 20 |
+
+**Après ce commit :** seul ce journal change.
+
+**Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4) :** cette PR s'ajoute à la liste.
+
 ---
 
 ## 06/11/2026 — Tranche 7g : une explication pour chaque modèle, et rituel de fin de Phase 7
