@@ -227,6 +227,9 @@ const PlanetView = memo(function PlanetView({
         </div>
       </div>
 
+      <p className="text-sm text-text-muted">
+        À côté de chaque ville : ses places ouvertes, sur toutes ses places de cotation.
+      </p>
       <div role="group" aria-label="Villes de la carte" className="flex flex-wrap gap-2">
         {hubs.map((hub) => {
           const open = hub.places.filter((place) => place.sessionState === "OPEN").length;
@@ -236,7 +239,12 @@ const PlanetView = memo(function PlanetView({
               variant="secondary"
               size="sm"
               aria-pressed={hub.city === selected?.city}
-              className={hub.city === selected?.city ? "border-accent text-accent-text" : ""}
+              aria-label={`${hub.city} : ${String(open)} ${open > 1 ? "places ouvertes" : "place ouverte"} sur ${String(hub.places.length)}`}
+              className={
+                hub.city === selected?.city
+                  ? "border-accent bg-surface-2 font-medium text-accent-text"
+                  : ""
+              }
               onFocus={() => {
                 setChosenCity(hub.city);
               }}
