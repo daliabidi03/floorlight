@@ -24,16 +24,19 @@ export function DiscoverFigures() {
           },
         ];
   return (
-    <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:grid-cols-1">
+    <dl className="grid grid-cols-1 gap-5 sm:grid-cols-3">
       {rows.map(({ label, value }) => (
-        <div key={label} className="flex items-center gap-3">
-          <dd className="min-w-[5ch] font-display text-4xl font-extralight tabular-nums">
-            {value}
-          </dd>
+        <div key={label} className="flex flex-col-reverse gap-1">
           <dt className="text-text-muted">{label}</dt>
-          {figures !== null && (
-            <FigureQuestion provenance={catalogueProvenance(figures)} label={`${value} ${label}`} />
-          )}
+          <dd className="flex items-center gap-1">
+            <span className="font-display text-4xl font-extralight tabular-nums">{value}</span>
+            {figures !== null && (
+              <FigureQuestion
+                provenance={catalogueProvenance(figures)}
+                label={`${value} ${label}`}
+              />
+            )}
+          </dd>
         </div>
       ))}
     </dl>
