@@ -130,7 +130,7 @@ jobs:
       - name: Types (mypy strict)
         run: uv run mypy ${{ startsWith(matrix.project, 'libs/') && 'src tests' || 'app tests alembic' }}
       - name: Tests
-        run: uv run pytest -q
+        run: uv run pytest -q ${{ startsWith(matrix.project, 'services/') && '--cov --cov-report=term:skip-covered' || '' }}
 
   java:
     name: Java — ${{ matrix.service }}

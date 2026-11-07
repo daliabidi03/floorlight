@@ -448,12 +448,14 @@ tasks:
   test:python:
     cmds:
       - for: { var: PYTHON_PROJECTS }
-        cmd: cd {{.ITEM}} && uv run pytest -q
+        # Les services mesurent aussi la couverture de leur domaine : 80 % au moins (NFR-06)
+        cmd: cd {{.ITEM}} && uv run pytest -q {{if hasPrefix "services/" .ITEM}}--cov --cov-report=term:skip-covered{{end}}
 
   test:java:
     cmds:
       - for: { var: JAVA_SERVICES }
-        cmd: cd services/{{.ITEM}} && {{.MVNW}} -B -q test
+        # « verify » et non « test » : c'est lui qui contrôle la couverture du domaine (JaCoCo)
+        cmd: cd services/{{.ITEM}} && {{.MVNW}} -B -q verify
 
   test:e2e:
     desc: Tests de bout en bout sur l'interface seule (sans services)

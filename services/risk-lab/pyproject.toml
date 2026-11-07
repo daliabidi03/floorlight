@@ -36,6 +36,8 @@ dev = [
   "pypdf>=6.20.1",
   "testcontainers[postgres]>=4.15.0",
   "types-reportlab>=5.0.0.20261008",
+  "pytest-cov==7.1.0",
+  "coverage==7.16.2",
 ]
 
 [tool.uv.sources]
@@ -51,6 +53,14 @@ plugins = ["pydantic.mypy"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
+
+
+[tool.coverage.run]
+source = ["app/domain", "app/ml"]
+
+[tool.coverage.report]
+# NFR-06 : 80 % au moins sur le domaine et les formules (`pytest --cov`)
+fail_under = 80
 
 [[tool.mypy.overrides]]
 module = ["pandas.*", "sklearn.*", "shap.*", "mlflow.*", "lime.*"]
