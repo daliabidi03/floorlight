@@ -2204,3 +2204,16 @@ Sans gain avant frais, la part n'existe pas et seule la première condition s'ap
 **Exemple à la main.** 2 positions sans stop sur 4 : 50 %, détecté. 1 sur 4 : 25 %, non détecté.
 
 **Unité :** part. **Test :** `halfThePositionsWithoutStopLossIsAHabit`, `oneForgottenStopLossInFourIsNotAHabit`, `aTakeProfitAloneGuardsNoLoss`.
+
+### F-EXT-08 — Le compte d'une stratégie en direct et l'écart au backtest
+
+**Définition.** En partant du capital alloué C :
+
+- achat : capital − (quantité × prix) − frais ; quantité + q ; prix moyen pondéré par les quantités ;
+- vente : capital + (quantité × prix) − frais ; quantité − q.
+
+Valeur à un cours P = capital restant + quantité × P. Rendement = valeur / C − 1. Écart = rendement de la marche réelle − rendement du backtest de la même période, en points.
+
+**Exemple à la main.** C = 1 000 USD. Achat de 5 titres à 100 avec 1 de frais : il reste 499. À 110 : 499 + 5 × 110 = 1 049, soit +4,9 %. Backtest de la même période à +6 % : écart de −1,1 point.
+
+**Unité :** devise de l'instrument, et points de rendement. **Test :** `LiveLedgerTest`, `LiveStrategyIntegrationTest.theGapComparesTheMarchToTheSamePeriodBacktest`.

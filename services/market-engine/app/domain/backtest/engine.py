@@ -145,6 +145,30 @@ def run_strategy(
     return StrategyRun(tuple(equity), tuple(account.trades))
 
 
+def decide_at_close(
+    rules: StrategyRules,
+    closes: Sequence[Decimal],
+    quantity: Decimal,
+    entry_price: Decimal | None,
+    has_entered: bool,
+) -> tuple[OrderSide, TradeReason] | None:
+    """La décision du backtest (EXT-16), à la dernière clôture connue : le même code, pour que la
+    marche réelle ne puisse pas décider autrement. Rien d'autre que ces clôtures n'est lu."""
+    cursor = Cursor()
+    cursor.today = len(closes) - 1
+    book = SignalBook(rules, [float(close) for close in closes], cursor)
+    account = _Account(
+        cash=Decimal(0), quantity=quantity, entry_price=entry_price, has_entered=has_entered
+    )
+    order = _decide(rules, book, account, closes[-1])
+    return None if order is None else (order.side, order.reason)
+
+
+def affordable_quantity(cash: Decimal, price: Decimal, costs: InstrumentCosts) -> Decimal:
+    """La taille d'un achat, celle du backtest : lots entiers payables, frais compris."""
+    return _affordable_quantity(cash, price, costs)
+
+
 def _decide(
     rules: StrategyRules, book: SignalBook, account: _Account, close: Decimal
 ) -> _Order | None:

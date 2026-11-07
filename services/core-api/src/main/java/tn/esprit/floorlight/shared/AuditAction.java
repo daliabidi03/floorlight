@@ -63,6 +63,8 @@ public enum AuditAction {
     ORDER_EXPIRED("Ordre expiré"),
     PROTECTION_SET("Protection d'une position réglée"),
     PROTECTION_REMOVED("Protection d'une position retirée"),
+    LIVE_STRATEGY_STARTED("Stratégie en direct lancée"),
+    LIVE_STRATEGY_STOPPED("Stratégie en direct arrêtée"),
     PROTECTION_TRIGGERED("Protection déclenchée"),
     RISK_LIMITS_CHANGED("Limites de risque d'un portefeuille modifiées"),
     ORDER_BLOCKED_BY_RISK("Ordre bloqué par une limite de risque"),

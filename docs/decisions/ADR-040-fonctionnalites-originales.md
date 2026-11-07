@@ -87,3 +87,32 @@
 **Accessibilité du PDF :** du vrai texte dans l'ordre de lecture, un titre pour chaque section repris dans le plan du document, la langue déclarée. ReportLab ne produit pas de PDF balisé (PDF/UA) : c'est une limite connue.
 
 `CLAUDE.md` §6 ne liste pas encore ce module : ce fichier reste sous protection, la mise à jour attend l'accord de l'utilisateur.
+
+## D6 — La stratégie en direct : mêmes règles que le backtest, même chemin qu'un ordre manuel (EXT-16)
+
+**Qui fait quoi.** `core-api` garde l'état et passe les ordres ; `market-engine` décide, car les règles et leurs indicateurs y vivent. La décision appelle le code même du backtest, `decide_at_close` : la marche réelle ne peut pas décider autrement.
+
+**Une décision par clôture,** comme le backtest, qui décide à la clôture et exécute à la séance suivante. La décision lit l'historique journalier **jusqu'à la dernière séance close**, jamais celle du jour : le test d'intégration place un cours de 500 dans la séance en cours, et il n'est pas lu.
+
+| Option pour décider | Pour | Contre |
+|---|---|---|
+| **À chaque clôture journalière (retenue)** | exactement la cadence du backtest : l'écart mesuré a un sens | une stratégie ne réagit pas dans la journée |
+| À chaque cotation | plus vivant | d'autres règles que le backtest, donc un écart sans signification, et un biais d'anticipation facile à introduire |
+
+**Le même chemin qu'un ordre manuel.** `OrderService` reçoit une nouvelle origine, `STRATEGY`, et passe par le même `submit` : instrument négociable, quantité détenue, feu de risque, limites, modèle d'exécution unique, audit `ORDER_PLACED`. `isCheckedAgainstRiskLimits` regroupe `MANUAL` et `STRATEGY` : seule une protection, qui réduit le risque, échappe aux limites.
+
+**Jamais d'ordre hors séance.** Le ticker tourne chaque minute, mais il n'agit que place ouverte, selon la règle qui juge les ordres manuels (`is_session_open`). Une décision dépassée attend l'ouverture.
+
+**Une décision, jamais deux ordres.** Une ligne unique par stratégie et par clôture, et une clé d'idempotence tirée de cette clôture : un plantage entre l'ordre et sa trace ne repasse pas l'ordre.
+
+**Le compte de la stratégie n'existe pas à part.** Quantité, prix moyen et capital restant sont relus dans ses exécutions (`LiveLedger`, F-EXT-08) : ils ne peuvent pas s'écarter de ce qui a été exécuté.
+
+**Le capital alloué** borne la taille des achats, avec la formule du backtest (lots entiers, frais compris). Il est exprimé dans la devise de l'instrument, comme le capital d'un backtest.
+
+**L'écart.** À la dernière clôture, le rendement de la marche réelle moins celui du backtest rejoué sur la même période, en points. Il vient du prix réellement obtenu et de ce que la première décision porte sur la veille du lancement.
+
+**Arrêter ne vend rien.** La position reste au portefeuille, et l'écran le dit. Vendre à l'arrêt serait une décision prise à la place de l'utilisateur.
+
+**Bornes :** 5 stratégies en marche par personne, une par instrument et par portefeuille. Une stratégie ne vend que ce qu'elle a acheté : une vente manuelle de la même position fait refuser sa vente, et la raison s'affiche.
+
+**Écarté :** le rejeu d'une stratégie par le module `demo`. Les clients de démonstration restent manuels.

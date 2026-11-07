@@ -7,6 +7,8 @@ import { collectConsoleProblems, isAgainstRunningStack, signInAsNewClient } from
 
 /** Un backtest de 4 stratégies sur 5 ans prend quelques secondes ; la CI a 2 processeurs. */
 const BACKTEST_TIMEOUT_MS = 60_000;
+/** Une minute pour le ticker, une pour que l'écran relise, et de la marge sur la CI. */
+const LIVE_DECISION_TIMEOUT_MS = 150_000;
 /** 200 rejeux de 5 ans (EXT-15), ou 24 réglages (EXT-14), sur le même worker. */
 const ROBUSTNESS_TIMEOUT_MS = 240_000;
 
@@ -38,6 +40,49 @@ async function runBacktest(page: Page): Promise<string> {
  */
 test.describe("stratégies sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
+
+  test("une stratégie tourne en direct, explique sa décision et s'arrête (EXT-16)", async ({
+    page,
+  }) => {
+    test.setTimeout(LIVE_DECISION_TIMEOUT_MS + 90_000);
+    const consoleProblems = collectConsoleProblems(page);
+    await signInAsNewClient(page, "direct");
+    await page.goto("/portfolios");
+    await page.getByRole("button", { name: "Ouvrir mon premier portefeuille" }).click();
+    const opening = page.getByRole("dialog", { name: "Ouvrir un portefeuille" });
+    await opening.getByLabel("Nom").fill("Direct");
+    await opening.getByLabel("Devise de référence", { exact: true }).selectOption("USD");
+    await opening.getByRole("button", { name: "Ouvrir" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Direct" })).toBeVisible();
+
+    await page.goto("/strategies");
+    await expect(page.getByLabel("Début")).not.toHaveValue("");
+    await runBacktest(page);
+    await page.getByLabel("Stratégie à tester").selectOption({ label: "Momentum" });
+    await page.getByLabel("Capital alloué (USD)").fill("1000");
+    await page.getByRole("button", { name: "Faire tourner en direct" }).click();
+    await expect(page.getByText("Stratégie lancée")).toBeVisible();
+
+    const follow = page.getByRole("button", { name: "Suivre Momentum sur KO" });
+    await expect(follow).toBeVisible();
+    await follow.click();
+    const details = page.getByRole("dialog", { name: "Momentum sur KO" });
+    // Le ticker passe chaque minute, l'écran relit au même rythme
+    await expect(details.getByRole("table", { name: "Décisions de la stratégie" })).toContainText(
+      /parce que|Aucune condition/,
+      { timeout: LIVE_DECISION_TIMEOUT_MS },
+    );
+    const axe = await analyzeAccessibility(page);
+    expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+
+    await details.getByRole("button", { name: "Arrêter la stratégie" }).click();
+    await expect(details.getByRole("button", { name: "Arrêter la stratégie" })).toBeHidden();
+    await page.keyboard.press("Escape");
+    await expect(
+      page.getByRole("table", { name: "Mes stratégies en direct" }).getByText("Arrêtée"),
+    ).toBeVisible();
+    expect(consoleProblems).toEqual([]);
+  });
 
   test("un client éprouve son résultat : surapprentissage, éventail, Mes analyses", async ({
     page,

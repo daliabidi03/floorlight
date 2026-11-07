@@ -15,6 +15,7 @@ import { TermLabel } from "@/shared/ui/TermLabel";
 import { useRobustnessStudy } from "../hooks/useRobustnessStudy";
 import { isFinished } from "../utils/job-message";
 import { isTunable } from "../utils/robustness";
+import { GoLiveForm } from "./GoLiveForm";
 
 interface RobustnessCardProps {
   backtest: BacktestResponse;
@@ -104,6 +105,12 @@ export function RobustnessCard({ backtest, templates }: RobustnessCardProps) {
         {study.jobId !== null && study.job === null && study.jobError !== null && (
           <ErrorState message="Ce calcul est introuvable ou n'est plus lisible." />
         )}
+        <div className="flex flex-col gap-2 border-t border-border pt-4">
+          <p className="text-sm text-text-muted">
+            Envie de la voir tourner ? Branchez-la sur les cotations en direct, en argent virtuel.
+          </p>
+          <GoLiveForm backtest={backtest} strategyKey={strategyKey} />
+        </div>
       </div>
     </Card>
   );

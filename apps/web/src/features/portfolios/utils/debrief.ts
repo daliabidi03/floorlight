@@ -22,6 +22,7 @@ const EXIT_SENTENCES: Record<PositionDebriefResponse["exitSource"], string> = {
   STOP_LOSS: "Votre stop-loss l'a vendue automatiquement, ce qui a arrêté la baisse à ce niveau.",
   TAKE_PROFIT: "Votre take-profit l'a vendue automatiquement : le gain visé était atteint.",
   TRAILING_STOP: "Votre stop suiveur l'a vendue automatiquement quand le cours a reculé.",
+  STRATEGY: "Votre stratégie en direct l'a vendue, selon ses règles.",
 };
 
 export const VERDICT_LABELS: Record<HabitVerdict, string> = {

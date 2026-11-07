@@ -16,7 +16,7 @@ import tn.esprit.floorlight.TestcontainersConfiguration;
  */
 @Target(ElementType.TYPE)
 @Retention(RetentionPolicy.RUNTIME)
-@SpringBootTest(properties = "floorlight.reports.schedule=-")
+@SpringBootTest(properties = {"floorlight.reports.schedule=-", "floorlight.live-strategies.schedule=-"})
 @AutoConfigureMockMvc
 @Import(TestcontainersConfiguration.class)
 public @interface IntegrationTest {}

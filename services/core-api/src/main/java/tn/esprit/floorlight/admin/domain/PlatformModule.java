@@ -55,6 +55,8 @@ public enum PlatformModule {
                     ORDER_EXPIRED,
                     PROTECTION_SET,
                     PROTECTION_REMOVED,
+                    LIVE_STRATEGY_STARTED,
+                    LIVE_STRATEGY_STOPPED,
                     PROTECTION_TRIGGERED -> TRADING;
             case PORTFOLIO_OPENED, PORTFOLIO_RESET -> PORTFOLIOS;
             case RISK_LIMITS_CHANGED,

@@ -26,6 +26,8 @@ function stubStrategies(handlers: Record<string, FakeHandler> = {}) {
     "GET /api/v1/market/strategy-templates": () => jsonResponse(200, FAKE_TEMPLATES),
     "GET /api/v1/market/instruments/KO/history-range": () => jsonResponse(200, KO_RANGE),
     [`GET /api/v1/market/backtests/${BACKTEST_ID}`]: () => jsonResponse(200, fakeBacktest()),
+    "GET /api/v1/live-strategies": () => jsonResponse(200, []),
+    "GET /api/v1/portfolios": () => jsonResponse(200, []),
     ...handlers,
   });
 }

@@ -3,6 +3,7 @@ import { LineChart as CurvesIcon } from "lucide-react";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router";
 
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { getListBacktestsQueryKey } from "@/shared/lib/api/generated/market-engine";
 import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -19,9 +20,11 @@ import { useStartBacktest } from "../hooks/useStartBacktest";
 import { useStrategyTemplates } from "../hooks/useStrategyTemplates";
 import { BacktestMeasures, BacktestResultView } from "./BacktestResultView";
 import { BacktestSetupForm } from "./BacktestSetupForm";
+import { LiveStrategiesCard } from "./LiveStrategiesCard";
 import { RobustnessCard } from "./RobustnessCard";
 import { StrategyStudyResults } from "./StrategyStudyResults";
 
+const PORTFOLIO_PERMISSION = "portfolio:manage";
 /** Instrument proposé à l'ouverture : Coca-Cola, la référence de la page d'accueil. */
 const DEFAULT_SYMBOL = "KO";
 
@@ -34,6 +37,8 @@ const DEFAULT_SYMBOL = "KO";
  */
 export function StrategiesPage() {
   const queryClient = useQueryClient();
+  const { hasPermission } = useCurrentUser();
+  const canTrade = hasPermission(PORTFOLIO_PERMISSION);
   const [params, setParams] = useSearchParams();
   const jobId = params.get("job");
   const backtestId = params.get("backtest");
@@ -137,6 +142,7 @@ export function StrategiesPage() {
         <RobustnessCard backtest={result.backtest} templates={templates.templates} />
       )}
       {isStudyOpen && <StrategyStudyResults pathsId={pathsStudyId} tuningId={tuningStudyId} />}
+      {canTrade && <LiveStrategiesCard />}
     </div>
   );
 }

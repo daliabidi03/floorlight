@@ -32,6 +32,7 @@ from app.services.history_coverage_service import HistoryCoverageService
 from app.services.indicator_service import IndicatorService
 from app.services.instrument_admin_service import InstrumentAdminService
 from app.services.link_check_repository import LinkCheckRepository
+from app.services.live_strategy_service import LiveStrategyService
 from app.services.macro_repository import MacroRepository
 from app.services.macro_service import MacroService
 from app.services.market_overview_service import MarketOverviewService
@@ -290,6 +291,20 @@ def get_backtest_service(
     )
 
 
+def get_live_strategy_service(
+    backtests: Annotated[BacktestService, Depends(get_backtest_service)],
+    status: Annotated[MarketStatusService, Depends(get_market_status_service)],
+    market_clock: Annotated[Callable[[], datetime], Depends(get_market_clock)],
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+) -> LiveStrategyService:
+    return LiveStrategyService(
+        backtests,
+        lambda: status.current(clock()).is_session_schedule_enforced,
+        market_clock,
+        clock,
+    )
+
+
 def get_strategy_study_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
     backtests: Annotated[BacktestService, Depends(get_backtest_service)],
@@ -430,6 +445,7 @@ ExecutionParametersManager = Annotated[
 ]
 ExecutionSimulator = Annotated[ExecutionService, Depends(get_execution_service)]
 Backtests = Annotated[BacktestService, Depends(get_backtest_service)]
+LiveStrategies = Annotated[LiveStrategyService, Depends(get_live_strategy_service)]
 StrategyStudies = Annotated[StrategyStudyService, Depends(get_strategy_study_service)]
 PairsBacktests = Annotated[PairsBacktestService, Depends(get_pairs_backtest_service)]
 Scenarios = Annotated[ScenarioService, Depends(get_scenario_service)]

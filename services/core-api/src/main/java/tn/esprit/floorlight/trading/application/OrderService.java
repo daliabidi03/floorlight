@@ -121,6 +121,22 @@ public class OrderService {
     }
 
     /**
+     * Un ordre d'une stratégie en direct (EXT-16) : le même chemin qu'un ordre manuel, feu de risque
+     * et limites compris. La clé d'idempotence tient à la clôture décidée : une décision ne passe
+     * jamais deux ordres.
+     */
+    Order placeForStrategy(UUID ownerId, UUID portfolioId, OrderTicket ticket, UUID idempotencyKey) {
+        return submit(
+                new OrderOwner(ownerId, Set.of()),
+                portfolioId,
+                ticket,
+                idempotencyKey,
+                OrderSource.STRATEGY,
+                Optional.empty(),
+                Optional.empty());
+    }
+
+    /**
      * Vente automatique de toute la position quand sa protection se déclenche (RSK-03) : un ordre
      * au marché, valable jusqu'à annulation. La clé d'idempotence est la protection elle-même : un
      * même déclenchement ne vend jamais deux fois.
@@ -170,7 +186,7 @@ public class OrderService {
         if (exchangeRates.rate(terms.currency(), account.referenceCurrency()).isEmpty()) {
             throw rateUnavailable(terms.currency(), account.referenceCurrency());
         }
-        if (source == OrderSource.MANUAL) {
+        if (source.isCheckedAgainstRiskLimits()) {
             requireWithinRiskLimits(owner, portfolioId, ticket, ticket.quantity());
         }
         SimulationOutcome outcome = simulate(ExecutionQuery.of(ticket, ticket.quantity(), false, price.price()));
@@ -285,7 +301,7 @@ public class OrderService {
         OrderRules.check(ticket, terms.tickSize(), terms.lotSize()).ifPresent(problem -> {
             throw new BusinessException(Kind.RULE_VIOLATION, problem.code(), problem.detail());
         });
-        if (order.source() == OrderSource.MANUAL) {
+        if (order.source().isCheckedAgainstRiskLimits()) {
             requireWithinRiskLimits(
                     owner, order.portfolioId(), ticket, change.quantity().subtract(order.filledQuantity()));
         }
