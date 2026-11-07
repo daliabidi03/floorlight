@@ -27,7 +27,7 @@ test.describe("administration du stress testing sur la plateforme démarrée", (
       await page.goto("/admin/stress-scenarios");
 
       const name = `Partagé ${String(Date.now())}`;
-      await page.getByRole("button", { name: "Partir de Récession" }).click();
+      await page.getByRole("button", { name: "En partir : Récession" }).click();
       const editor = page.getByRole("dialog", { name: "Publier un scénario" });
       await editor.getByLabel("Nom du scénario").fill(name);
       await editor.getByRole("button", { name: "Enregistrer le scénario" }).click();

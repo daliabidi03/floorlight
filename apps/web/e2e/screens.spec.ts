@@ -3,6 +3,7 @@ import { writeFile } from "node:fs/promises";
 import { expect, type Page, test, type TestInfo } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
+import { adminScreens, type AuditedScreen, clientScreens, PUBLIC_SCREENS } from "./audited-screens";
 import { INTERFACE_RUN_ID } from "./interface-scenarios";
 import { marketOrder } from "./orders";
 import {
@@ -36,13 +37,11 @@ type Theme = (typeof THEMES)[number];
 const GOOD_LAYOUT_SHIFT = 0.1;
 /** Durée d'observation des animations en direct. */
 const LIVE_WATCH_MS = 1500;
-
-interface Screen {
-  name: string;
-  path: string;
-  /** Pages publiques : polices préchargées et squelettes à la bonne taille, aucun décalage. */
-  isPublic?: boolean;
-}
+/** Arrêts de tabulation lus sur chaque écran : l'en-tête, la navigation, le début du contenu. */
+const KEYBOARD_STOPS = 15;
+/** Chaque écran est chargé, analysé, observé, puis chacun de ses onglets est analysé. */
+const PUBLIC_SCREENS_TIMEOUT_MS = 4 * 60_000;
+const SIGNED_IN_SCREENS_TIMEOUT_MS = 8 * 60_000;
 
 interface ScreenReport {
   screen: string;
@@ -67,7 +66,85 @@ async function setTheme(page: Page, theme: Theme) {
   }
 }
 
-async function checkScreens(page: Page, testInfo: TestInfo, screens: Screen[], theme: Theme) {
+/** Le premier lien de cette liste vers une fiche : l'adresse vient des données de la plateforme. */
+async function firstLink(page: Page, listPath: string, prefix: string): Promise<string> {
+  await page.goto(listPath);
+  const link = page.locator(`main a[href^="${prefix}"]`).first();
+  await expect(link).toBeVisible();
+  const href = await link.getAttribute("href");
+  expect(href).not.toBeNull();
+  return href ?? listPath;
+}
+
+interface FocusStop {
+  name: string;
+  isMarked: boolean;
+  isCovered: boolean;
+}
+
+function readFocusStop(): FocusStop | null {
+  const element = document.activeElement;
+  if (!(element instanceof HTMLElement) || element === document.body) {
+    return null;
+  }
+  const style = getComputedStyle(element);
+  const hasOutline = style.outlineStyle !== "none" && Number.parseFloat(style.outlineWidth) > 0;
+  const box = element.getBoundingClientRect();
+  const onTop = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+  return {
+    name: `${element.tagName} ${element.getAttribute("aria-label") ?? element.innerText.slice(0, 40)}`,
+    isMarked: hasOutline || style.boxShadow !== "none",
+    isCovered: onTop !== null && !element.contains(onTop) && !onTop.contains(element),
+  };
+}
+
+/** Le clavier parcourt l'écran : chaque arrêt porte une marque, rien ne le cache (WCAG 2.4.7, 2.4.11). */
+async function checkKeyboard(page: Page, screen: AuditedScreen, theme: Theme) {
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.body.focus();
+  });
+  const faults: string[] = [];
+  for (let stop = 0; stop < KEYBOARD_STOPS; stop += 1) {
+    await page.keyboard.press("Tab");
+    const focus = await page.evaluate(readFocusStop);
+    if (focus === null) {
+      break;
+    }
+    if (!focus.isMarked) {
+      faults.push(`sans marque : ${focus.name}`);
+    }
+    if (focus.isCovered) {
+      faults.push(`caché : ${focus.name}`);
+    }
+  }
+  expect(faults, `clavier : ${screen.name} (${theme.name})`).toEqual([]);
+}
+
+/** Chaque onglet de l'écran ouvert : ce qu'il cache n'existe pas dans la page tant qu'on ne l'ouvre pas. */
+async function checkTabs(page: Page, screen: AuditedScreen, theme: Theme) {
+  const tabs = page.getByRole("main").getByRole("tab");
+  const labels = await tabs.allInnerTexts();
+  for (const label of labels) {
+    const tab = tabs.getByText(label, { exact: true });
+    // Des onglets imbriqués disparaissent avec l'onglet parent quand un autre s'ouvre
+    const isGone = (await tab.count()) === 0;
+    if (isGone || (await tab.getAttribute("aria-selected")) === "true") {
+      continue;
+    }
+    await tab.click();
+    await page.waitForLoadState("networkidle");
+    const results = await analyzeAccessibility(page);
+    expect(results.violations, `${screen.name}, onglet ${label} (${theme.name})`).toEqual([]);
+  }
+}
+
+async function checkScreens(
+  page: Page,
+  testInfo: TestInfo,
+  screens: AuditedScreen[],
+  theme: Theme,
+) {
   const reports: ScreenReport[] = [];
   for (const screen of screens) {
     await page.goto(screen.path);
@@ -91,6 +168,8 @@ async function checkScreens(page: Page, testInfo: TestInfo, screens: Screen[], t
       longTasks: live.longTasks,
       tracedTasks,
     });
+    await checkKeyboard(page, screen, theme);
+    await checkTabs(page, screen, theme);
   }
   const file = testInfo.outputPath(`rendu-${theme.name}.json`);
   await writeFile(file, JSON.stringify(reports, null, 2));
@@ -123,28 +202,15 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
 
   for (const theme of THEMES) {
     test(`écrans publics, thème ${theme.name}`, async ({ page }, testInfo) => {
-      // Cinq écrans, chacun chargé, analysé (axe) puis observé : 20 à 25 s en CI, le délai par
-      // défaut de 30 s ne laissait aucune marge (échec du 03/11/2026 à 31,8 s)
-      test.setTimeout(120_000);
+      test.setTimeout(PUBLIC_SCREENS_TIMEOUT_MS);
       await watchLoadShifts(page);
       await page.goto("/");
       await setTheme(page, theme);
-      await checkScreens(
-        page,
-        testInfo,
-        [
-          { name: "accueil", path: "/", isPublic: true },
-          { name: "découvrir", path: "/discover", isPublic: true },
-          { name: "connexion", path: "/login", isPublic: true },
-          { name: "design", path: "/design", isPublic: true },
-          { name: "à propos", path: "/about", isPublic: true },
-        ],
-        theme,
-      );
+      await checkScreens(page, testInfo, PUBLIC_SCREENS, theme);
     });
 
     test(`écrans d'un client, thème ${theme.name}`, async ({ page }, testInfo) => {
-      test.setTimeout(180_000);
+      test.setTimeout(SIGNED_IN_SCREENS_TIMEOUT_MS);
       await signInAsNewClient(page, `ecrans-${theme.value}`);
       await page.goto("/portfolios");
       await page.getByRole("button", { name: "Ouvrir mon premier portefeuille" }).click();
@@ -159,68 +225,21 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
       await marketOrder(page, "Acheter", "KO", "5");
       await setTheme(page, theme);
       await watchLoadShifts(page);
-      await checkScreens(
-        page,
-        testInfo,
-        [
-          { name: "tableau de bord", path: "/dashboard" },
-          { name: "marchés", path: "/markets" },
-          { name: "fiche d'un actif", path: "/markets/KO" },
-          { name: "trader", path: "/trade?symbol=KO" },
-          { name: "portefeuilles", path: "/portfolios" },
-          { name: "portefeuille", path: portfolioPath },
-          { name: "historique", path: "/transactions" },
-          { name: "stratégies", path: "/strategies" },
-          { name: "profil", path: "/profile" },
-          { name: "mes analyses", path: "/my-analyses" },
-          { name: "agent de trading", path: "/ai-agent" },
-          { name: "académie", path: "/academy" },
-          // Une leçon et ses deux sortes de dessins : diagramme de gain et courbes (ADR-023 D4)
-          { name: "leçon d'options", path: "/academy/lessons/strategies-d-options" },
-          { name: "leçon des moyennes mobiles", path: "/academy/lessons/moyennes-mobiles" },
-          { name: "ma progression", path: "/academy/progress" },
-          { name: "évaluation finale", path: "/academy/evaluations/debutant" },
-          { name: "stratégies avancées", path: "/academy/advanced-strategies" },
-          { name: "couverture", path: "/academy/advanced-strategies?onglet=couverture" },
-          { name: "trading de paires", path: "/academy/advanced-strategies?onglet=paires" },
-          { name: "scénarios de marché", path: "/academy/scenarios" },
-          { name: "débriefing d'un scénario", path: `/academy/scenarios/runs/${INTERFACE_RUN_ID}` },
-          { name: "arène", path: "/arena" },
-          { name: "défis et badges", path: "/arena?onglet=defis" },
-        ],
-        theme,
-      );
+      const screens = clientScreens({
+        portfolioPath,
+        scenarioRunPath: `/academy/scenarios/runs/${INTERFACE_RUN_ID}`,
+      });
+      await checkScreens(page, testInfo, screens, theme);
     });
 
     test(`écrans d'administration, thème ${theme.name} @admin`, async ({ page }, testInfo) => {
-      test.setTimeout(120_000);
+      test.setTimeout(SIGNED_IN_SCREENS_TIMEOUT_MS);
       await signIn(page, "admin@floorlight.test");
       await setTheme(page, theme);
+      const learnerPath = await firstLink(page, "/academy/learners", "/academy/learners/");
+      const competitionPath = await firstLink(page, "/arena", "/arena/competitions/");
       await watchLoadShifts(page);
-      await checkScreens(
-        page,
-        testInfo,
-        [
-          { name: "utilisateurs", path: "/admin/users" },
-          { name: "données de marché", path: "/admin/market-data" },
-          { name: "paramètres de simulation", path: "/admin/simulation-settings" },
-          // Chaque onglet, dans les deux thèmes (refonte 2, ADR-022 D11)
-          { name: "modèles de prix", path: "/admin/simulation-settings?onglet=modeles" },
-          { name: "courbes des taux", path: "/admin/simulation-settings?onglet=courbes" },
-          { name: "coûts d'exécution", path: "/admin/simulation-settings?onglet=execution" },
-          { name: "historique des réglages", path: "/admin/simulation-settings?onglet=historique" },
-          { name: "scénarios de marché (administration)", path: "/admin/market-scenarios" },
-          { name: "statistiques", path: "/admin/statistics" },
-          { name: "statistiques de l'Arène", path: "/admin/statistics?onglet=arene" },
-          { name: "contenus pédagogiques", path: "/admin/learning-content" },
-          { name: "modèles d'IA", path: "/admin/ai-models" },
-          { name: "données des modèles d'IA", path: "/admin/ai-data" },
-          { name: "suivi des apprenants", path: "/academy/learners" },
-          { name: "supervision", path: "/admin/supervision" },
-          { name: "journal d'audit", path: "/admin/audit-log" },
-        ],
-        theme,
-      );
+      await checkScreens(page, testInfo, adminScreens({ learnerPath, competitionPath }), theme);
     });
   }
 });

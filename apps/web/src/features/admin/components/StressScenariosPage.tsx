@@ -144,7 +144,7 @@ export function StressScenariosPage() {
                         variant="ghost"
                         size="sm"
                         icon={<CopyPlus size={16} aria-hidden="true" />}
-                        aria-label={`Partir de ${scenario.name}`}
+                        aria-label={`En partir : ${scenario.name}`}
                         onClick={() => {
                           setEdited({ source: scenario, isNew: true });
                         }}

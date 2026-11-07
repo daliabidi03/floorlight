@@ -54,7 +54,8 @@ export function PublicInstrumentPage() {
         Tous les marchés
       </Link>
       {sheet.isLoading && (
-        <div aria-busy="true" className="flex flex-col gap-4">
+        // Tout l'écran est réservé : le pied de page n'apparaît pas pour être aussitôt repoussé
+        <div aria-busy="true" className="flex min-h-dvh flex-col gap-4">
           <Skeleton className="h-10 w-64" />
           <Skeleton className="h-64 w-full" />
         </div>
@@ -141,6 +142,14 @@ export function PublicInstrumentPage() {
               </div>
             </Card>
           ) : null}
+
+          {!instrument.isQuoteReserved && sheet.bars === null && sheet.chartError === null && (
+            <Card title="Un an de séances" description="Clôture de chaque séance.">
+              <div aria-busy="true">
+                <Skeleton className="h-90 w-full" />
+              </div>
+            </Card>
+          )}
 
           {!instrument.isQuoteReserved && sheet.bars !== null && sheet.bars.length > 0 && (
             <Card title="Un an de séances" description="Clôture de chaque séance.">
