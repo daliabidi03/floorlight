@@ -165,6 +165,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
       "lundi 09:00 → lundi 17:30",
     );
     // Liens officiels (étape 3e) : relations investisseurs et place, avec leur vérification
+    await page.getByRole("tab", { name: "Liens officiels" }).click();
     const links = page.getByRole("list", { name: "Liens officiels : Airbus" });
     await expect(links.getByRole("link", { name: /Relations investisseurs/ })).toHaveAttribute(
       "href",
@@ -561,6 +562,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
       .getByRole("link", { name: /Dollar américain \/ Dinar tunisien/ })
       .click();
     await expect(page).toHaveURL(/\/markets\/USDTND$/);
+    await page.getByRole("tab", { name: /^Actualités/ }).click();
     const pairNews = page.getByRole("region", {
       name: "Actualités : Dollar américain / Dinar tunisien",
     });
