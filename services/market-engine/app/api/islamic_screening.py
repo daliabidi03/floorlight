@@ -7,6 +7,7 @@ from app.api.problems import VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.domain.islamic_screening import ScreeningThresholds
 from app.schemas.islamic_screening import (
+    ASSUMPTION,
     ScreenedInstrumentResponse,
     ScreeningRequest,
     ScreeningResponse,
@@ -64,6 +65,7 @@ def screen_instruments(request: ScreeningRequest, screening: IslamicScreening) -
         max_debt_share=thresholds.max_debt_share,
         max_cash_share=thresholds.max_cash_share,
         max_non_compliant_revenue_share=thresholds.max_non_compliant_revenue_share,
+        assumption=ASSUMPTION,
     )
 
 

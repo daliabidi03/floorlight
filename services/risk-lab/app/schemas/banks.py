@@ -93,6 +93,9 @@ class BankDetailResponse(BankSummaryResponse):
     source: BankSourceResponse
 
 
+ASSUMPTION_MENTION = "Hypothèse à valider par l'encadrant"
+
+
 class StressAssumptionResponse(CamelModel):
     code: str
     label: str
@@ -103,7 +106,7 @@ class StressAssumptionResponse(CamelModel):
 
 class StressAssumptionsResponse(CamelModel):
     assumptions: list[StressAssumptionResponse]
-    mention: str = "Hypothèse à valider par l'encadrant"
+    mention: str
 
 
 def to_stress_assumptions(assumptions: list[StressAssumption]) -> StressAssumptionsResponse:
@@ -117,7 +120,8 @@ def to_stress_assumptions(assumptions: list[StressAssumption]) -> StressAssumpti
                 source=item.source,
             )
             for item in assumptions
-        ]
+        ],
+        mention=ASSUMPTION_MENTION,
     )
 
 

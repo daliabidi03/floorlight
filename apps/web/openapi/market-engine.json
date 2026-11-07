@@ -27944,8 +27944,7 @@
           },
           "assumption": {
             "type": "string",
-            "title": "Assumption",
-            "default": "Hypothèse à valider par l'encadrant"
+            "title": "Assumption"
           }
         },
         "type": "object",
@@ -27953,7 +27952,8 @@
           "instruments",
           "maxDebtShare",
           "maxCashShare",
-          "maxNonCompliantRevenueShare"
+          "maxNonCompliantRevenueShare",
+          "assumption"
         ],
         "title": "ScreeningResponse"
       },

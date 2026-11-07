@@ -12989,13 +12989,13 @@
           },
           "mention": {
             "type": "string",
-            "title": "Mention",
-            "default": "Hypothèse à valider par l'encadrant"
+            "title": "Mention"
           }
         },
         "type": "object",
         "required": [
-          "assumptions"
+          "assumptions",
+          "mention"
         ],
         "title": "StressAssumptionsResponse"
       },

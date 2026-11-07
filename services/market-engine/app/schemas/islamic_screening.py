@@ -51,7 +51,7 @@ class ScreeningResponse(CamelModel):
     max_cash_share: Decimal
     max_non_compliant_revenue_share: Decimal
     notice: str = NOTICE
-    assumption: str = ASSUMPTION
+    assumption: str
 
 
 class ScreeningThresholdsBody(CamelModel):
