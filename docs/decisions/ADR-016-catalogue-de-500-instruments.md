@@ -8,6 +8,8 @@
   - [ADR-014](ADR-014-donnees-officielles.md) : courbes officielles, émissions types, liens officiels ;
   - fiches F-RSK-01 et F-MKT-18 de `docs/formules.md`.
 
+> **Complété le 07/11/2026 (ADR-043) :** 62 places de cotation connues par leurs horaires, 115 places au registre, 23 indices principaux de plus.
+
 ## Contexte
 
 L'utilisateur demande au moins 500 instruments :

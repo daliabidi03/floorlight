@@ -1,0 +1,4598 @@
+{
+ "description": "Les places du monde (EXT-24) : construit par data/seeds/places/construire_places.py.",
+ "builtAt": "2026-11-07",
+ "sources": [
+  {
+   "name": "ISO 10383, codes MIC",
+   "url": "https://www.iso20022.org/market-identifier-codes",
+   "licence": "liste publique de l'autorité d'enregistrement"
+  },
+  {
+   "name": "World Federation of Exchanges, membres",
+   "url": "https://www.world-exchanges.org/membership-events",
+   "licence": "page publique, noms seulement"
+  },
+  {
+   "name": "exchange_calendars 4.13.2",
+   "url": "https://github.com/gerrymanoim/exchange_calendars",
+   "licence": "Apache-2.0"
+  },
+  {
+   "name": "Natural Earth, Populated Places",
+   "url": "https://www.naturalearthdata.com/",
+   "licence": "domaine public"
+  }
+ ],
+ "places": [
+  {
+   "mic": "XADS",
+   "name": "Abu Dhabi Securities Exchange",
+   "isoName": "ABU DHABI SECURITIES EXCHANGE",
+   "countryCode": "AE",
+   "city": "Abu Dhabi",
+   "latitude": 24.466684,
+   "longitude": 54.366593,
+   "timezone": "Asia/Dubai",
+   "website": "https://www.adx.ae",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "FTSE ADX General",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XAMM",
+   "name": "Amman Stock Exchange",
+   "isoName": "AMMAN STOCK EXCHANGE",
+   "countryCode": "JO",
+   "city": "Amman",
+   "latitude": 31.951971,
+   "longitude": 35.931354,
+   "timezone": "Asia/Amman",
+   "website": "https://www.exchange.jo",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "ASE General",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "AIXK",
+   "name": "Astana International Exchange",
+   "isoName": "ASTANA INTERNATIONAL EXCHANGE LTD",
+   "countryCode": "KZ",
+   "city": "Astana",
+   "latitude": null,
+   "longitude": null,
+   "timezone": "Asia/Almaty",
+   "website": "https://www.aix.kz",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Asia/Almaty",
+    "windows": [
+     {
+      "opens": "MON 11:00",
+      "closes": "MON 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 11:00",
+      "closes": "TUE 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 11:00",
+      "closes": "WED 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 11:00",
+      "closes": "THU 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 11:00",
+      "closes": "FRI 17:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier AIXK",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-01-02",
+     "2026-01-07",
+     "2026-03-09",
+     "2026-03-23",
+     "2026-03-24",
+     "2026-03-25",
+     "2026-05-01",
+     "2026-05-07",
+     "2026-05-08",
+     "2026-05-27",
+     "2026-07-06",
+     "2026-08-31",
+     "2026-10-26",
+     "2026-12-16",
+     "2027-01-01",
+     "2027-01-04",
+     "2027-01-07",
+     "2027-03-08",
+     "2027-03-22",
+     "2027-03-23",
+     "2027-03-24",
+     "2027-05-03",
+     "2027-05-07",
+     "2027-05-10",
+     "2027-07-06",
+     "2027-08-30",
+     "2027-10-25",
+     "2027-12-16"
+    ],
+    "earlyCloses": {}
+   },
+   "index": null
+  },
+  {
+   "mic": "XASX",
+   "name": "Australian Securities Exchange",
+   "isoName": "ASX - ALL MARKETS",
+   "countryCode": "AU",
+   "city": "Sydney",
+   "latitude": -33.918065,
+   "longitude": 151.183234,
+   "timezone": "Australia/Sydney",
+   "website": "https://www.asx.com.au",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Australia/Sydney",
+    "windows": [
+     {
+      "opens": "MON 10:00",
+      "closes": "MON 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 10:00",
+      "closes": "TUE 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 10:00",
+      "closes": "WED 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 10:00",
+      "closes": "THU 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 10:00",
+      "closes": "FRI 16:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XASX",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-01-26",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-06-08",
+     "2026-12-25",
+     "2026-12-28",
+     "2027-01-01",
+     "2027-01-26",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-06-14",
+     "2027-12-27",
+     "2027-12-28"
+    ],
+    "earlyCloses": {
+     "2026-12-24": "14:10",
+     "2026-12-31": "14:10",
+     "2027-12-24": "14:10",
+     "2027-12-31": "14:10"
+    }
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "S&P/ASX 200",
+    "symbol": "AXJO",
+    "historySymbol": "^AXJO",
+    "price": "9020.8",
+    "asOf": "2026-11-06",
+    "currency": "AUD",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "BVMF",
+   "name": "B3 - Brasil Bolsa Balcão",
+   "isoName": "B3 S.A. - BRASIL BOLSA BALCAO",
+   "countryCode": "BR",
+   "city": "São Paulo",
+   "latitude": -23.556734,
+   "longitude": -46.626966,
+   "timezone": "America/Sao_Paulo",
+   "website": "https://www.b3.com.br",
+   "isWfeMember": true,
+   "marketCode": "SAO_PAULO",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "Ibovespa",
+    "symbol": "IBOV"
+   }
+  },
+  {
+   "mic": "XBAH",
+   "name": "Bahrain Bourse",
+   "isoName": "BAHRAIN BOURSE",
+   "countryCode": "BH",
+   "city": "Manama",
+   "latitude": 26.236136,
+   "longitude": 50.583052,
+   "timezone": "Asia/Bahrain",
+   "website": "https://www.bahrainbourse.com.bh",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "Bahrain All Share",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "BSEX",
+   "name": "Baku Stock Exchange",
+   "isoName": "BAKU STOCK EXCHANGE",
+   "countryCode": "AZ",
+   "city": "Baku",
+   "latitude": 40.397218,
+   "longitude": 49.860271,
+   "timezone": "Asia/Baku",
+   "website": "https://www.bse.az",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": null
+  },
+  {
+   "mic": "XBDA",
+   "name": "Bermuda Stock Exchange",
+   "isoName": "BERMUDA STOCK EXCHANGE LTD",
+   "countryCode": "BM",
+   "city": "Hamilton",
+   "latitude": 32.29419,
+   "longitude": -64.783937,
+   "timezone": "Atlantic/Bermuda",
+   "website": "https://www.bsx.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Atlantic/Bermuda",
+    "windows": [
+     {
+      "opens": "MON 09:00",
+      "closes": "MON 16:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:00",
+      "closes": "TUE 16:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:00",
+      "closes": "WED 16:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:00",
+      "closes": "THU 16:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:00",
+      "closes": "FRI 16:30",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XBDA",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-04-03",
+     "2026-05-22",
+     "2026-06-15",
+     "2026-07-30",
+     "2026-07-31",
+     "2026-09-07",
+     "2026-11-11",
+     "2026-12-25",
+     "2026-12-28",
+     "2027-01-01",
+     "2027-03-26",
+     "2027-05-28",
+     "2027-06-21",
+     "2027-07-29",
+     "2027-07-30",
+     "2027-09-06",
+     "2027-11-11",
+     "2027-12-27",
+     "2027-12-28"
+    ],
+    "earlyCloses": {
+     "2026-12-24": "14:00",
+     "2027-12-24": "14:00"
+    }
+   },
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "BSX Composite",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XSTU",
+   "name": "Boerse Stuttgart Group",
+   "isoName": "BOERSE STUTTGART",
+   "countryCode": "DE",
+   "city": "Stuttgart",
+   "latitude": 48.77998,
+   "longitude": 9.199996,
+   "timezone": "Europe/Berlin",
+   "website": "https://www.boerse-stuttgart.de",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Berlin",
+    "windows": [
+     {
+      "opens": "MON 07:30",
+      "closes": "MON 22:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 07:30",
+      "closes": "TUE 22:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 07:30",
+      "closes": "WED 22:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 07:30",
+      "closes": "THU 22:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 07:30",
+      "closes": "FRI 22:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XSTU",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-12-24",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": null
+  },
+  {
+   "mic": "XPTY",
+   "name": "Bolsa Latinoamericana de Valores (Latinex)",
+   "isoName": "LATIN AMERICAN STOCK EXCHANGE, INC.",
+   "countryCode": "PA",
+   "city": "Panama City",
+   "latitude": 8.969963,
+   "longitude": -79.534983,
+   "timezone": "America/Panama",
+   "website": "https://www.latinexbolsa.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "BVPSI",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XMEX",
+   "name": "Bolsa Mexicana de Valores",
+   "isoName": "BOLSA MEXICANA DE VALORES (MEXICAN STOCK EXCHANGE)",
+   "countryCode": "MX",
+   "city": "Mexico City",
+   "latitude": 19.444388,
+   "longitude": -99.132934,
+   "timezone": "America/Mexico_City",
+   "website": "https://www.bmv.com.mx",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "America/Mexico_City",
+    "windows": [
+     {
+      "opens": "MON 08:30",
+      "closes": "MON 15:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 08:30",
+      "closes": "TUE 15:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 08:30",
+      "closes": "WED 15:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 08:30",
+      "closes": "THU 15:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 08:30",
+      "closes": "FRI 15:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XMEX",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-02-02",
+     "2026-03-16",
+     "2026-04-02",
+     "2026-04-03",
+     "2026-05-01",
+     "2026-09-16",
+     "2026-11-02",
+     "2026-11-16",
+     "2026-12-25",
+     "2027-01-01",
+     "2027-02-01",
+     "2027-03-15",
+     "2027-03-25",
+     "2027-03-26",
+     "2027-09-16",
+     "2027-11-02",
+     "2027-11-15"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "S&P/BMV IPC",
+    "symbol": "MXX",
+    "historySymbol": "^MXX",
+    "price": "71393.57",
+    "asOf": "2026-11-06",
+    "currency": "MXN",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XBUE",
+   "name": "Bolsa de Comercio de Buenos Aires",
+   "isoName": "BOLSA DE COMERCIO DE BUENOS AIRES",
+   "countryCode": "AR",
+   "city": "Buenos Aires",
+   "latitude": -34.600556,
+   "longitude": -58.399477,
+   "timezone": "America/Argentina/Buenos_Aires",
+   "website": "https://www.bcba.sba.com.ar",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "America/Argentina/Buenos_Aires",
+    "windows": [
+     {
+      "opens": "MON 11:00",
+      "closes": "MON 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 11:00",
+      "closes": "TUE 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 11:00",
+      "closes": "WED 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 11:00",
+      "closes": "THU 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 11:00",
+      "closes": "FRI 17:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XBUE",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-02-16",
+     "2026-02-17",
+     "2026-03-24",
+     "2026-04-02",
+     "2026-04-03",
+     "2026-05-01",
+     "2026-05-25",
+     "2026-06-17",
+     "2026-07-09",
+     "2026-08-17",
+     "2026-10-12",
+     "2026-11-23",
+     "2026-12-08",
+     "2026-12-25",
+     "2027-01-01",
+     "2027-02-08",
+     "2027-02-09",
+     "2027-03-24",
+     "2027-03-25",
+     "2027-03-26",
+     "2027-04-02",
+     "2027-05-25",
+     "2027-06-17",
+     "2027-07-09",
+     "2027-08-16",
+     "2027-10-11",
+     "2027-11-22",
+     "2027-12-08"
+    ],
+    "earlyCloses": {
+     "2026-12-24": "13:00",
+     "2026-12-31": "13:00",
+     "2027-12-24": "13:00",
+     "2027-12-31": "13:00"
+    }
+   },
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "S&P Merval",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XIST",
+   "name": "Borsa İstanbul",
+   "isoName": "BORSA ISTANBUL",
+   "countryCode": "TR",
+   "city": "Istanbul",
+   "latitude": 41.106942,
+   "longitude": 29.008056,
+   "timezone": "Europe/Istanbul",
+   "website": "https://www.borsaistanbul.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Istanbul",
+    "windows": [
+     {
+      "opens": "MON 10:00",
+      "closes": "MON 18:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 10:00",
+      "closes": "TUE 18:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 10:00",
+      "closes": "WED 18:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 10:00",
+      "closes": "THU 18:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 10:00",
+      "closes": "FRI 18:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XIST",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-03-20",
+     "2026-04-23",
+     "2026-05-01",
+     "2026-05-19",
+     "2026-05-27",
+     "2026-05-28",
+     "2026-05-29",
+     "2026-07-15",
+     "2026-10-29",
+     "2027-01-01",
+     "2027-03-09",
+     "2027-03-10",
+     "2027-03-11",
+     "2027-04-23",
+     "2027-05-17",
+     "2027-05-18",
+     "2027-05-19",
+     "2027-07-15",
+     "2027-08-30",
+     "2027-10-29"
+    ],
+    "earlyCloses": {
+     "2026-03-19": "12:30",
+     "2026-05-26": "12:30",
+     "2026-10-28": "12:30",
+     "2027-03-08": "12:30",
+     "2027-10-28": "12:30"
+    }
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "BIST 100",
+    "symbol": "XU100",
+    "historySymbol": "XU100.IS",
+    "price": "11482.6",
+    "asOf": "2026-11-06",
+    "currency": "TRY",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XBOT",
+   "name": "Botswana Stock Exchange",
+   "isoName": "BOTSWANA STOCK EXCHANGE",
+   "countryCode": "BW",
+   "city": "Gaborone",
+   "latitude": -24.646314,
+   "longitude": 25.911948,
+   "timezone": "Africa/Gaborone",
+   "website": "https://www.bse.co.bw",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "DCI",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XKUW",
+   "name": "Boursa Kuwait",
+   "isoName": "KUWAIT STOCK EXCHANGE",
+   "countryCode": "KW",
+   "city": "Kuwait City",
+   "latitude": 29.371664,
+   "longitude": 47.976355,
+   "timezone": "Asia/Kuwait",
+   "website": "https://www.kuwaitse.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "Premier Market",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XBRV",
+   "name": "Bourse Régionale des Valeurs Mobilières S.A",
+   "isoName": "BOURSE REGIONALE DES VALEURS MOBILIERES",
+   "countryCode": "CI",
+   "city": "Abidjan",
+   "latitude": 5.321943,
+   "longitude": -4.041994,
+   "timezone": "Africa/Abidjan",
+   "website": "https://www.brvm.org",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "BRVM Composite",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XCAS",
+   "name": "Bourse de Casablanca",
+   "isoName": "CASABLANCA STOCK EXCHANGE",
+   "countryCode": "MA",
+   "city": "Casablanca",
+   "latitude": 33.601922,
+   "longitude": -7.618313,
+   "timezone": "Africa/Casablanca",
+   "website": "https://www.casablanca-bourse.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "MASI",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XKLS",
+   "name": "Bursa Malaysia",
+   "isoName": "BURSA MALAYSIA",
+   "countryCode": "MY",
+   "city": "Kuala Lumpur",
+   "latitude": 3.168612,
+   "longitude": 101.698037,
+   "timezone": "Asia/Kuala_Lumpur",
+   "website": "https://www.bursamalaysia.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Asia/Kuala_Lumpur",
+    "windows": [
+     {
+      "opens": "MON 09:00",
+      "closes": "MON 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:00",
+      "closes": "TUE 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:00",
+      "closes": "WED 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:00",
+      "closes": "THU 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:00",
+      "closes": "FRI 17:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XKLS",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-02-02",
+     "2026-02-17",
+     "2026-02-18",
+     "2026-03-23",
+     "2026-05-01",
+     "2026-05-27",
+     "2026-06-01",
+     "2026-06-17",
+     "2026-08-25",
+     "2026-08-31",
+     "2026-09-16",
+     "2026-11-09",
+     "2026-12-25",
+     "2027-01-01",
+     "2027-01-22",
+     "2027-02-01",
+     "2027-02-08",
+     "2027-02-24",
+     "2027-03-09",
+     "2027-03-10",
+     "2027-05-17",
+     "2027-05-20",
+     "2027-06-07",
+     "2027-08-31",
+     "2027-09-16",
+     "2027-10-28"
+    ],
+    "earlyCloses": {
+     "2026-02-16": "12:30",
+     "2026-03-20": "12:30",
+     "2027-02-05": "12:30",
+     "2027-03-08": "12:30"
+    }
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "FTSE Bursa Malaysia KLCI",
+    "symbol": "KLSE",
+    "historySymbol": "^KLSE",
+    "price": "1616.58",
+    "asOf": "2026-11-06",
+    "currency": "MYR",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XCME",
+   "name": "CME Group",
+   "isoName": "CHICAGO MERCANTILE EXCHANGE",
+   "countryCode": "US",
+   "city": "Chicago",
+   "latitude": 41.831937,
+   "longitude": -87.752001,
+   "timezone": "America/Chicago",
+   "website": "https://www.cmegroup.com",
+   "isWfeMember": true,
+   "marketCode": "CME_GLOBEX",
+   "schedule": null,
+   "index": null
+  },
+  {
+   "mic": "XCNQ",
+   "name": "Canadian Securities Exchange",
+   "isoName": "CANADIAN SECURITIES EXCHANGE",
+   "countryCode": "CA",
+   "city": "Toronto",
+   "latitude": 43.701926,
+   "longitude": -79.421967,
+   "timezone": "America/Toronto",
+   "website": "https://www.thecse.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": null
+  },
+  {
+   "mic": "XCBO",
+   "name": "Cboe Global Markets",
+   "isoName": "CBOE GLOBAL MARKETS INC.",
+   "countryCode": "US",
+   "city": "Chicago",
+   "latitude": 41.831937,
+   "longitude": -87.752001,
+   "timezone": "America/Chicago",
+   "website": "http://markets.cboe.com/",
+   "isWfeMember": true,
+   "marketCode": "CBOE_BZX",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "VIX",
+    "symbol": "VIX"
+   }
+  },
+  {
+   "mic": "CCFX",
+   "name": "China Financial Futures Exchange",
+   "isoName": "CHINA FINANCIAL FUTURES EXCHANGE",
+   "countryCode": "CN",
+   "city": "Shanghai",
+   "latitude": 31.218398,
+   "longitude": 121.434559,
+   "timezone": "Asia/Shanghai",
+   "website": "https://www.cffex.com.cn",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": null
+  },
+  {
+   "mic": "XCHG",
+   "name": "Chittagong Stock Exchange PLC",
+   "isoName": "CHITTAGONG STOCK EXCHANGE LTD.",
+   "countryCode": "BD",
+   "city": "Chittagong",
+   "latitude": null,
+   "longitude": null,
+   "timezone": "Asia/Dhaka",
+   "website": "https://www.csebd.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "CSE All Share",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XCOL",
+   "name": "Colombo Stock Exchange",
+   "isoName": "COLOMBO STOCK EXCHANGE",
+   "countryCode": "LK",
+   "city": "Colombo",
+   "latitude": 6.931966,
+   "longitude": 79.857751,
+   "timezone": "Asia/Colombo",
+   "website": "https://www.cse.lk",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "ASPI",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XCYS",
+   "name": "Cyprus Stock Exchange",
+   "isoName": "CYPRUS STOCK EXCHANGE",
+   "countryCode": "CY",
+   "city": "Nicosia",
+   "latitude": 35.166677,
+   "longitude": 33.366635,
+   "timezone": "Asia/Nicosia",
+   "website": "https://www.cse.com.cy",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "CSE General",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XDCE",
+   "name": "Dalian Commodity Exchange",
+   "isoName": "DALIAN COMMODITY EXCHANGE",
+   "countryCode": "CN",
+   "city": "Dalian",
+   "latitude": 38.924784,
+   "longitude": 121.627885,
+   "timezone": "Asia/Shanghai",
+   "website": "http://portal.dce.com.cn/dce/",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": null
+  },
+  {
+   "mic": "XDAR",
+   "name": "Dar es Salaam Stock Exchange PLC",
+   "isoName": "DAR ES  SALAAM STOCK EXCHANGE",
+   "countryCode": "TZ",
+   "city": "Dar es Salaam",
+   "latitude": -6.798067,
+   "longitude": 39.266396,
+   "timezone": "Africa/Dar_es_Salaam",
+   "website": "https://www.darstockexchange.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "DSEI",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XETR",
+   "name": "Deutsche Börse AG",
+   "isoName": "XETRA",
+   "countryCode": "DE",
+   "city": "Frankfurt",
+   "latitude": 50.099977,
+   "longitude": 8.675015,
+   "timezone": "Europe/Berlin",
+   "website": "https://www.deutsche-boerse.com",
+   "isWfeMember": true,
+   "marketCode": "XETRA",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "DAX",
+    "symbol": "DAX"
+   }
+  },
+  {
+   "mic": "XDHA",
+   "name": "Dhaka Stock Exchange PLC.",
+   "isoName": "DHAKA STOCK EXCHANGE LTD",
+   "countryCode": "BD",
+   "city": "Dhaka",
+   "latitude": 23.725006,
+   "longitude": 90.406634,
+   "timezone": "Asia/Dhaka",
+   "website": "https://www.dsebd.org",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "DSEX",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XDFM",
+   "name": "Dubai Financial Market",
+   "isoName": "DUBAI FINANCIAL MARKET",
+   "countryCode": "AE",
+   "city": "Dubai",
+   "latitude": 25.231942,
+   "longitude": 55.278029,
+   "timezone": "Asia/Dubai",
+   "website": "https://www.dfm.co.ae",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "DFM General",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XCAI",
+   "name": "The Egyptian Exchange",
+   "isoName": "EGYPTIAN EXCHANGE",
+   "countryCode": "EG",
+   "city": "Cairo",
+   "latitude": 30.051906,
+   "longitude": 31.248022,
+   "timezone": "Africa/Cairo",
+   "website": "https://www.egyptse.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "EGX 30",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XGHA",
+   "name": "Ghana Stock Exchange",
+   "isoName": "GHANA STOCK EXCHANGE",
+   "countryCode": "GH",
+   "city": "Accra",
+   "latitude": 5.551981,
+   "longitude": -0.218662,
+   "timezone": "Africa/Accra",
+   "website": "https://www.gse.com.gh",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "GSE Composite",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XHKG",
+   "name": "Hong Kong Exchanges and Clearing",
+   "isoName": "HONG KONG EXCHANGES AND CLEARING LTD",
+   "countryCode": "HK",
+   "city": "Hong Kong",
+   "latitude": 22.306927,
+   "longitude": 114.183064,
+   "timezone": "Asia/Hong_Kong",
+   "website": "https://www.hkex.com.hk",
+   "isWfeMember": true,
+   "marketCode": "HKEX",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "Hang Seng",
+    "symbol": "HSI"
+   }
+  },
+  {
+   "mic": "XIDX",
+   "name": "Indonesia Stock Exchange",
+   "isoName": "INDONESIA STOCK EXCHANGE",
+   "countryCode": "ID",
+   "city": "Jakarta",
+   "latitude": -6.172472,
+   "longitude": 106.827492,
+   "timezone": "Asia/Jakarta",
+   "website": "https://www.idx.co.id",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Asia/Jakarta",
+    "windows": [
+     {
+      "opens": "MON 09:00",
+      "closes": "MON 15:50",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:00",
+      "closes": "TUE 15:50",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:00",
+      "closes": "WED 15:50",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:00",
+      "closes": "THU 15:50",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:00",
+      "closes": "FRI 15:50",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XIDX",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-02-17",
+     "2026-04-03",
+     "2026-05-01",
+     "2026-05-14",
+     "2026-06-01",
+     "2026-08-17",
+     "2026-12-25",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-03-26",
+     "2027-05-06",
+     "2027-06-01",
+     "2027-08-17",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "IDX Composite",
+    "symbol": "JKSE",
+    "historySymbol": "^JKSE",
+    "price": "5050.429",
+    "asOf": "2026-11-06",
+    "currency": "IDR",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XNYS",
+   "name": "Intercontinental Exchange, Inc.",
+   "isoName": "NEW YORK STOCK EXCHANGE, INC.",
+   "countryCode": "US",
+   "city": "New York",
+   "latitude": 40.751925,
+   "longitude": -73.981963,
+   "timezone": "America/New_York",
+   "website": "https://www.nyse.com",
+   "isWfeMember": true,
+   "marketCode": "NYSE",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "NYSE Composite",
+    "symbol": "SPX"
+   }
+  },
+  {
+   "mic": "XTKS",
+   "name": "Japan Exchange Group, Inc.",
+   "isoName": "TOKYO STOCK EXCHANGE",
+   "countryCode": "JP",
+   "city": "Tokyo",
+   "latitude": 35.686963,
+   "longitude": 139.749462,
+   "timezone": "Asia/Tokyo",
+   "website": "https://www.jpx.co.jp",
+   "isWfeMember": true,
+   "marketCode": "TSE",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "Nikkei 225",
+    "symbol": "N225"
+   }
+  },
+  {
+   "mic": "XJSE",
+   "name": "Johannesburg Stock Exchange",
+   "isoName": "JOHANNESBURG STOCK EXCHANGE",
+   "countryCode": "ZA",
+   "city": "Johannesburg",
+   "latitude": -26.168099,
+   "longitude": 28.028064,
+   "timezone": "Africa/Johannesburg",
+   "website": "https://www.jse.co.za",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Africa/Johannesburg",
+    "windows": [
+     {
+      "opens": "MON 09:00",
+      "closes": "MON 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:00",
+      "closes": "TUE 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:00",
+      "closes": "WED 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:00",
+      "closes": "THU 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:00",
+      "closes": "FRI 17:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XJSE",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-04-27",
+     "2026-05-01",
+     "2026-06-16",
+     "2026-08-10",
+     "2026-09-24",
+     "2026-12-16",
+     "2026-12-25",
+     "2027-01-01",
+     "2027-03-22",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-04-27",
+     "2027-06-16",
+     "2027-08-09",
+     "2027-09-24",
+     "2027-12-16",
+     "2027-12-27"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "FTSE/JSE Top 40",
+    "symbol": "J200",
+    "historySymbol": "^J200.JO",
+    "price": "104713.98",
+    "asOf": "2026-11-06",
+    "currency": "ZAR",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XKAZ",
+   "name": "Kazakhstan Stock Exchange",
+   "isoName": "KAZAKHSTAN STOCK EXCHANGE",
+   "countryCode": "KZ",
+   "city": "Almaty",
+   "latitude": 43.326936,
+   "longitude": 76.91309,
+   "timezone": "Asia/Almaty",
+   "website": "https://www.kase.kz",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "KASE",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XKRX",
+   "name": "Korea Exchange",
+   "isoName": "KOREA EXCHANGE (STOCK MARKET)",
+   "countryCode": "KR",
+   "city": "Seoul",
+   "latitude": 37.568295,
+   "longitude": 126.997785,
+   "timezone": "Asia/Seoul",
+   "website": "http://eng.krx.co.kr",
+   "isWfeMember": true,
+   "marketCode": "KRX",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "KOSPI",
+    "symbol": "KOSPI"
+   }
+  },
+  {
+   "mic": "XLUX",
+   "name": "Luxembourg Stock Exchange",
+   "isoName": "LUXEMBOURG STOCK EXCHANGE",
+   "countryCode": "LU",
+   "city": "Luxembourg",
+   "latitude": 49.61166,
+   "longitude": 6.130003,
+   "timezone": "Europe/Luxembourg",
+   "website": "https://www.luxse.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Luxembourg",
+    "windows": [
+     {
+      "opens": "MON 09:00",
+      "closes": "MON 17:40",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:00",
+      "closes": "TUE 17:40",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:00",
+      "closes": "WED 17:40",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:00",
+      "closes": "THU 17:40",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:00",
+      "closes": "FRI 17:40",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XLUX",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-12-25",
+     "2027-01-01",
+     "2027-03-26",
+     "2027-03-29"
+    ],
+    "earlyCloses": {
+     "2026-12-24": "14:05",
+     "2026-12-31": "14:05",
+     "2027-12-24": "14:05",
+     "2027-12-31": "14:05"
+    }
+   },
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "LuxX",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XMAL",
+   "name": "Malta Stock Exchange",
+   "isoName": "MALTA STOCK EXCHANGE",
+   "countryCode": "MT",
+   "city": "Valletta",
+   "latitude": 35.899733,
+   "longitude": 14.514711,
+   "timezone": "Europe/Malta",
+   "website": "https://www.borzamalta.com.mt",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "MSE Equity Price",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XMUS",
+   "name": "Muscat Stock Exchange",
+   "isoName": "MUSCAT STOCK EXCHANGE",
+   "countryCode": "OM",
+   "city": "Muscat",
+   "latitude": 23.613325,
+   "longitude": 58.593312,
+   "timezone": "Asia/Muscat",
+   "website": "https://www.msx.om",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "MSX 30",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XNZE",
+   "name": "NZX Limited",
+   "isoName": "NZX - ALL MARKETS",
+   "countryCode": "NZ",
+   "city": "Auckland",
+   "latitude": -36.848055,
+   "longitude": 174.763027,
+   "timezone": "Pacific/Auckland",
+   "website": "https://www.nzx.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Pacific/Auckland",
+    "windows": [
+     {
+      "opens": "MON 10:00",
+      "closes": "MON 16:45",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 10:00",
+      "closes": "TUE 16:45",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 10:00",
+      "closes": "WED 16:45",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 10:00",
+      "closes": "THU 16:45",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 10:00",
+      "closes": "FRI 16:45",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XNZE",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-01-02",
+     "2026-02-06",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-04-27",
+     "2026-06-01",
+     "2026-07-10",
+     "2026-10-26",
+     "2026-12-25",
+     "2026-12-28",
+     "2027-01-01",
+     "2027-01-04",
+     "2027-02-08",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-04-26",
+     "2027-06-07",
+     "2027-06-25",
+     "2027-10-25",
+     "2027-12-27",
+     "2027-12-28"
+    ],
+    "earlyCloses": {
+     "2026-12-24": "12:45",
+     "2026-12-31": "12:45",
+     "2027-12-24": "12:45",
+     "2027-12-31": "12:45"
+    }
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "S&P/NZX 50",
+    "symbol": "NZ50",
+    "historySymbol": "^NZ50",
+    "price": "13998.5",
+    "asOf": "2026-11-06",
+    "currency": "NZD",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XNAI",
+   "name": "Nairobi Securities Exchange",
+   "isoName": "NAIROBI STOCK EXCHANGE",
+   "countryCode": "KE",
+   "city": "Nairobi",
+   "latitude": -1.281401,
+   "longitude": 36.814711,
+   "timezone": "Africa/Nairobi",
+   "website": "https://www.nse.co.ke",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "NSE 20",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XNAM",
+   "name": "Namibia Securities Exchange (NSX)",
+   "isoName": "NAMIBIAN STOCK EXCHANGE",
+   "countryCode": "NA",
+   "city": "Windhoek",
+   "latitude": -22.570006,
+   "longitude": 17.083546,
+   "timezone": "Africa/Windhoek",
+   "website": "https://www.nsx.com.na",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "NSX Overall",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XNAS",
+   "name": "Nasdaq",
+   "isoName": "NASDAQ - ALL MARKETS",
+   "countryCode": "US",
+   "city": "New York",
+   "latitude": 40.751925,
+   "longitude": -73.981963,
+   "timezone": "America/New_York",
+   "website": "https://www.nasdaq.com",
+   "isWfeMember": true,
+   "marketCode": "NASDAQ",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "Nasdaq Composite",
+    "symbol": "IXIC"
+   }
+  },
+  {
+   "mic": "XNSE",
+   "name": "National Stock Exchange of India Limited",
+   "isoName": "NATIONAL STOCK EXCHANGE OF INDIA",
+   "countryCode": "IN",
+   "city": "Mumbai",
+   "latitude": 19.018936,
+   "longitude": 72.855043,
+   "timezone": "Asia/Kolkata",
+   "website": "https://www.nseindia.com",
+   "isWfeMember": true,
+   "marketCode": "NSE",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "NIFTY 50",
+    "symbol": "NIFTY50"
+   }
+  },
+  {
+   "mic": "XNSA",
+   "name": "Nigerian Exchange Group",
+   "isoName": "THE NIGERIAN STOCK EXCHANGE",
+   "countryCode": "NG",
+   "city": "Lagos",
+   "latitude": 6.445208,
+   "longitude": 3.389585,
+   "timezone": "Africa/Lagos",
+   "website": "https://www.nse.com.ng",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "NGX All Share",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XBOG",
+   "name": "nuam exchange",
+   "isoName": "BOLSA DE VALORES DE COLOMBIA",
+   "countryCode": "CO",
+   "city": "Bogota",
+   "latitude": 4.598369,
+   "longitude": -74.08529,
+   "timezone": "America/Bogota",
+   "website": "https://www.bvc.com.co",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "America/New_York",
+    "windows": [
+     {
+      "opens": "MON 09:30",
+      "closes": "MON 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:30",
+      "closes": "TUE 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:30",
+      "closes": "WED 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:30",
+      "closes": "THU 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:30",
+      "closes": "FRI 16:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XBOG",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-01-12",
+     "2026-03-23",
+     "2026-04-02",
+     "2026-04-03",
+     "2026-05-01",
+     "2026-05-18",
+     "2026-06-08",
+     "2026-06-15",
+     "2026-06-29",
+     "2026-07-20",
+     "2026-08-07",
+     "2026-08-17",
+     "2026-10-12",
+     "2026-11-02",
+     "2026-11-16",
+     "2026-12-08",
+     "2026-12-25",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-01-11",
+     "2027-03-22",
+     "2027-03-25",
+     "2027-03-26",
+     "2027-05-10",
+     "2027-05-31",
+     "2027-06-07",
+     "2027-07-05",
+     "2027-07-20",
+     "2027-08-16",
+     "2027-10-18",
+     "2027-11-01",
+     "2027-11-15",
+     "2027-12-08",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "MSCI COLCAP",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XSGO",
+   "name": "nuam exchange",
+   "isoName": "SANTIAGO STOCK EXCHANGE",
+   "countryCode": "CL",
+   "city": "Santiago",
+   "latitude": -33.448068,
+   "longitude": -70.668987,
+   "timezone": "America/Santiago",
+   "website": "https://www.bolsadesantiago.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "America/Santiago",
+    "windows": [
+     {
+      "opens": "MON 09:30",
+      "closes": "MON 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:30",
+      "closes": "TUE 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:30",
+      "closes": "WED 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:30",
+      "closes": "THU 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:30",
+      "closes": "FRI 16:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XSGO",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-04-03",
+     "2026-05-01",
+     "2026-05-21",
+     "2026-06-29",
+     "2026-07-16",
+     "2026-09-18",
+     "2026-10-12",
+     "2026-12-08",
+     "2026-12-25",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-03-26",
+     "2027-05-21",
+     "2027-06-21",
+     "2027-06-28",
+     "2027-07-16",
+     "2027-10-11",
+     "2027-11-01",
+     "2027-12-08",
+     "2027-12-31"
+    ],
+    "earlyCloses": {
+     "2026-04-02": "13:30",
+     "2026-09-17": "13:30",
+     "2026-12-24": "12:30",
+     "2026-12-30": "12:30",
+     "2027-03-25": "13:30",
+     "2027-09-17": "13:30",
+     "2027-12-24": "12:30",
+     "2027-12-30": "12:30"
+    }
+   },
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "S&P IPSA",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XLIM",
+   "name": "nuam exchange",
+   "isoName": "BOLSA DE VALORES DE LIMA",
+   "countryCode": "PE",
+   "city": "Lima",
+   "latitude": -12.046067,
+   "longitude": -77.052008,
+   "timezone": "America/Lima",
+   "website": "https://www.bvl.com.pe",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "America/Lima",
+    "windows": [
+     {
+      "opens": "MON 09:00",
+      "closes": "MON 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:00",
+      "closes": "TUE 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:00",
+      "closes": "WED 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:00",
+      "closes": "THU 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:00",
+      "closes": "FRI 16:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XLIM",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-04-02",
+     "2026-04-03",
+     "2026-05-01",
+     "2026-06-29",
+     "2026-07-23",
+     "2026-07-28",
+     "2026-07-29",
+     "2026-08-06",
+     "2026-10-08",
+     "2026-12-08",
+     "2026-12-09",
+     "2026-12-25",
+     "2027-01-01",
+     "2027-03-25",
+     "2027-03-26",
+     "2027-06-07",
+     "2027-06-29",
+     "2027-07-23",
+     "2027-07-28",
+     "2027-07-29",
+     "2027-08-06",
+     "2027-08-30",
+     "2027-10-08",
+     "2027-11-01",
+     "2027-12-08",
+     "2027-12-09"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "S&P/BVL Peru General",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XKAR",
+   "name": "Pakistan Stock Exchange Ltd.",
+   "isoName": "THE PAKISTAN STOCK EXCHANGE LIMITED",
+   "countryCode": "PK",
+   "city": "Karachi",
+   "latitude": 24.871938,
+   "longitude": 66.988063,
+   "timezone": "Asia/Karachi",
+   "website": "https://www.psx.com.pk",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Asia/Karachi",
+    "windows": [
+     {
+      "opens": "MON 09:32",
+      "closes": "MON 15:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:32",
+      "closes": "TUE 15:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:32",
+      "closes": "WED 15:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:32",
+      "closes": "THU 15:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:32",
+      "closes": "FRI 15:30",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XKAR",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-02-05",
+     "2026-03-23",
+     "2026-05-01",
+     "2026-05-28",
+     "2026-08-14",
+     "2026-11-09",
+     "2026-12-25",
+     "2027-02-05",
+     "2027-03-23",
+     "2027-05-28",
+     "2027-11-09"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "KSE-100",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XPAE",
+   "name": "Palestine Exchange",
+   "isoName": "PALESTINE SECURITIES EXCHANGE",
+   "countryCode": "PS",
+   "city": "Nablus",
+   "latitude": 32.221482,
+   "longitude": 35.254427,
+   "timezone": "Asia/Hebron",
+   "website": "https://www.pex.ps",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "Al-Quds",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XPHS",
+   "name": "Philippine Stock Exchange",
+   "isoName": "PHILIPPINE STOCK EXCHANGE, INC.",
+   "countryCode": "PH",
+   "city": "Manila",
+   "latitude": 14.606105,
+   "longitude": 120.980271,
+   "timezone": "Asia/Manila",
+   "website": "https://www.pse.com.ph",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Asia/Manila",
+    "windows": [
+     {
+      "opens": "MON 09:30",
+      "closes": "MON 15:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:30",
+      "closes": "TUE 15:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:30",
+      "closes": "WED 15:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:30",
+      "closes": "THU 15:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:30",
+      "closes": "FRI 15:30",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XPHS",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-02-17",
+     "2026-03-20",
+     "2026-04-02",
+     "2026-04-03",
+     "2026-04-09",
+     "2026-05-01",
+     "2026-05-27",
+     "2026-06-12",
+     "2026-08-21",
+     "2026-08-31",
+     "2026-11-30",
+     "2026-12-08",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-30",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-03-10",
+     "2027-03-25",
+     "2027-03-26",
+     "2027-04-09",
+     "2027-05-17",
+     "2027-08-30",
+     "2027-11-01",
+     "2027-11-30",
+     "2027-12-08",
+     "2027-12-24",
+     "2027-12-30",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "PSEi",
+    "symbol": "PSEI",
+    "historySymbol": "PSEI.PS",
+    "price": "5761.95",
+    "asOf": "2026-11-06",
+    "currency": "PHP",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "DSMD",
+   "name": "Qatar Stock Exchange",
+   "isoName": "QATAR STOCK EXCHANGE",
+   "countryCode": "QA",
+   "city": "Doha",
+   "latitude": 25.286556,
+   "longitude": 51.532968,
+   "timezone": "Asia/Qatar",
+   "website": "https://www.qatarexchange.qa",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "QE Index",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XSWX",
+   "name": "SIX Group",
+   "isoName": "SIX SWISS EXCHANGE",
+   "countryCode": "CH",
+   "city": "Zürich",
+   "latitude": 47.381934,
+   "longitude": 8.548064,
+   "timezone": "Europe/Zurich",
+   "website": "https://www.six-group.com/en/site/exchanges.html",
+   "isWfeMember": true,
+   "marketCode": "SIX",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "SMI",
+    "symbol": "SMI"
+   }
+  },
+  {
+   "mic": "XSAU",
+   "name": "Saudi Tadawul Group (STG)",
+   "isoName": "SAUDI STOCK EXCHANGE",
+   "countryCode": "SA",
+   "city": "Riyadh",
+   "latitude": 24.642779,
+   "longitude": 46.770796,
+   "timezone": "Asia/Riyadh",
+   "website": "https://www.tadawul.com.sa",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Asia/Riyadh",
+    "windows": [
+     {
+      "opens": "MON 10:00",
+      "closes": "MON 15:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 10:00",
+      "closes": "TUE 15:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 10:00",
+      "closes": "WED 15:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 10:00",
+      "closes": "THU 15:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "SUN 10:00",
+      "closes": "SUN 15:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XSAU",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-02-22",
+     "2026-03-17",
+     "2026-03-18",
+     "2026-03-19",
+     "2026-03-22",
+     "2026-03-23",
+     "2026-05-24",
+     "2026-05-25",
+     "2026-05-26",
+     "2026-05-27",
+     "2026-05-28",
+     "2026-09-23",
+     "2027-02-22",
+     "2027-03-07",
+     "2027-03-08",
+     "2027-03-09",
+     "2027-03-10",
+     "2027-03-11",
+     "2027-05-16",
+     "2027-05-17",
+     "2027-05-18",
+     "2027-05-19",
+     "2027-05-20",
+     "2027-09-23"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "Tadawul All Share",
+    "symbol": "TASI",
+    "historySymbol": "^TASI.SR",
+    "price": "10095.42",
+    "asOf": "2026-11-05",
+    "currency": "SAR",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XSGE",
+   "name": "Shanghai Futures Exchange",
+   "isoName": "SHANGHAI FUTURES EXCHANGE",
+   "countryCode": "CN",
+   "city": "Shanghai",
+   "latitude": 31.218398,
+   "longitude": 121.434559,
+   "timezone": "Asia/Shanghai",
+   "website": "https://www.shfe.com.cn",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": null
+  },
+  {
+   "mic": "XSHG",
+   "name": "Shanghai Stock Exchange",
+   "isoName": "SHANGHAI STOCK EXCHANGE",
+   "countryCode": "CN",
+   "city": "Shanghai",
+   "latitude": 31.218398,
+   "longitude": 121.434559,
+   "timezone": "Asia/Shanghai",
+   "website": "https://www.sse.com.cn",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Asia/Shanghai",
+    "windows": [
+     {
+      "opens": "MON 09:30",
+      "closes": "MON 11:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "MON 13:00",
+      "closes": "MON 15:00"
+     },
+     {
+      "opens": "TUE 09:30",
+      "closes": "TUE 11:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 13:00",
+      "closes": "TUE 15:00"
+     },
+     {
+      "opens": "WED 09:30",
+      "closes": "WED 11:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 13:00",
+      "closes": "WED 15:00"
+     },
+     {
+      "opens": "THU 09:30",
+      "closes": "THU 11:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 13:00",
+      "closes": "THU 15:00"
+     },
+     {
+      "opens": "FRI 09:30",
+      "closes": "FRI 11:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 13:00",
+      "closes": "FRI 15:00"
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XSHG",
+    "calendarUntil": "2026-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-01-02",
+     "2026-02-16",
+     "2026-02-17",
+     "2026-02-18",
+     "2026-02-19",
+     "2026-02-20",
+     "2026-02-23",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-05-04",
+     "2026-05-05",
+     "2026-06-19",
+     "2026-09-25",
+     "2026-10-01",
+     "2026-10-02",
+     "2026-10-05",
+     "2026-10-06",
+     "2026-10-07"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "SSE Composite",
+    "symbol": "SSEC",
+    "historySymbol": "000001.SS",
+    "price": "3649.177",
+    "asOf": "2026-11-06",
+    "currency": "CNY",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XSHE",
+   "name": "Shenzhen Stock Exchange",
+   "isoName": "SHENZHEN STOCK EXCHANGE",
+   "countryCode": "CN",
+   "city": "Shenzhen",
+   "latitude": 22.554316,
+   "longitude": 114.120177,
+   "timezone": "Asia/Shanghai",
+   "website": "https://www.szse.cn",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Asia/Shanghai",
+    "windows": [
+     {
+      "opens": "MON 09:30",
+      "closes": "MON 11:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "MON 13:00",
+      "closes": "MON 15:00"
+     },
+     {
+      "opens": "TUE 09:30",
+      "closes": "TUE 11:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 13:00",
+      "closes": "TUE 15:00"
+     },
+     {
+      "opens": "WED 09:30",
+      "closes": "WED 11:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 13:00",
+      "closes": "WED 15:00"
+     },
+     {
+      "opens": "THU 09:30",
+      "closes": "THU 11:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 13:00",
+      "closes": "THU 15:00"
+     },
+     {
+      "opens": "FRI 09:30",
+      "closes": "FRI 11:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 13:00",
+      "closes": "FRI 15:00"
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XSHG",
+    "calendarUntil": "2026-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-01-02",
+     "2026-02-16",
+     "2026-02-17",
+     "2026-02-18",
+     "2026-02-19",
+     "2026-02-20",
+     "2026-02-23",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-05-04",
+     "2026-05-05",
+     "2026-06-19",
+     "2026-09-25",
+     "2026-10-01",
+     "2026-10-02",
+     "2026-10-05",
+     "2026-10-06",
+     "2026-10-07"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "SZSE Component",
+    "symbol": "SZSEC",
+    "historySymbol": "399001.SZ",
+    "price": "11175.78",
+    "asOf": "2026-11-06",
+    "currency": "CNY",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XSES",
+   "name": "Singapore Exchange",
+   "isoName": "SINGAPORE EXCHANGE",
+   "countryCode": "SG",
+   "city": "Singapore",
+   "latitude": 1.294979,
+   "longitude": 103.853875,
+   "timezone": "Asia/Singapore",
+   "website": "https://www.sgx.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Asia/Singapore",
+    "windows": [
+     {
+      "opens": "MON 09:00",
+      "closes": "MON 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:00",
+      "closes": "TUE 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:00",
+      "closes": "WED 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:00",
+      "closes": "THU 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:00",
+      "closes": "FRI 17:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XSES",
+    "calendarUntil": "2026-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-02-17",
+     "2026-02-18",
+     "2026-04-03",
+     "2026-05-01",
+     "2026-05-27",
+     "2026-06-01",
+     "2026-08-10",
+     "2026-11-09",
+     "2026-12-25"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "Straits Times",
+    "symbol": "STI",
+    "historySymbol": "^STI",
+    "price": "5179.17",
+    "asOf": "2026-11-06",
+    "currency": "SGD",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XMAU",
+   "name": "Stock Exchange of Mauritius",
+   "isoName": "STOCK EXCHANGE OF MAURITIUS LTD",
+   "countryCode": "MU",
+   "city": "Port Louis",
+   "latitude": -20.166639,
+   "longitude": 57.499994,
+   "timezone": "Indian/Mauritius",
+   "website": "https://www.stockexchangeofmauritius.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "SEMDEX",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XBKK",
+   "name": "The Stock Exchange of Thailand",
+   "isoName": "STOCK EXCHANGE OF THAILAND",
+   "countryCode": "TH",
+   "city": "Bangkok",
+   "latitude": 13.751945,
+   "longitude": 100.514699,
+   "timezone": "Asia/Bangkok",
+   "website": "https://www.set.or.th",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Asia/Bangkok",
+    "windows": [
+     {
+      "opens": "MON 10:00",
+      "closes": "MON 16:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 10:00",
+      "closes": "TUE 16:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 10:00",
+      "closes": "WED 16:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 10:00",
+      "closes": "THU 16:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 10:00",
+      "closes": "FRI 16:30",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XBKK",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-01-02",
+     "2026-03-03",
+     "2026-04-06",
+     "2026-04-13",
+     "2026-04-14",
+     "2026-04-15",
+     "2026-05-01",
+     "2026-05-04",
+     "2026-06-01",
+     "2026-06-03",
+     "2026-07-28",
+     "2026-07-29",
+     "2026-08-12",
+     "2026-10-13",
+     "2026-10-23",
+     "2026-12-07",
+     "2026-12-10",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-02-22",
+     "2027-04-06",
+     "2027-04-13",
+     "2027-04-14",
+     "2027-04-15",
+     "2027-05-03",
+     "2027-05-04",
+     "2027-05-20",
+     "2027-06-03",
+     "2027-07-19",
+     "2027-07-28",
+     "2027-08-12",
+     "2027-10-13",
+     "2027-10-25",
+     "2027-12-06",
+     "2027-12-10",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "SET",
+    "symbol": "SET",
+    "historySymbol": "^SET.BK",
+    "price": "1465.7",
+    "asOf": "2026-11-06",
+    "currency": "THB",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XTSE",
+   "name": "TMX Group Limited",
+   "isoName": "TORONTO STOCK EXCHANGE",
+   "countryCode": "CA",
+   "city": "Toronto",
+   "latitude": 43.701926,
+   "longitude": -79.421967,
+   "timezone": "America/Toronto",
+   "website": "https://www.tse.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "America/Toronto",
+    "windows": [
+     {
+      "opens": "MON 09:30",
+      "closes": "MON 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:30",
+      "closes": "TUE 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:30",
+      "closes": "WED 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:30",
+      "closes": "THU 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:30",
+      "closes": "FRI 16:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XTSE",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-02-16",
+     "2026-04-03",
+     "2026-05-18",
+     "2026-07-01",
+     "2026-08-03",
+     "2026-09-07",
+     "2026-10-12",
+     "2026-12-25",
+     "2026-12-28",
+     "2027-01-01",
+     "2027-02-15",
+     "2027-03-26",
+     "2027-05-24",
+     "2027-07-01",
+     "2027-08-02",
+     "2027-09-06",
+     "2027-10-11",
+     "2027-12-27",
+     "2027-12-28"
+    ],
+    "earlyCloses": {
+     "2026-12-24": "13:00",
+     "2027-12-24": "13:00"
+    }
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "S&P/TSX Composite",
+    "symbol": "GSPTSE",
+    "historySymbol": "^GSPTSE",
+    "price": "35789.09",
+    "asOf": "2026-11-06",
+    "currency": "CAD",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "ROCO",
+   "name": "Taipei Exchange",
+   "isoName": "TAIPEI EXCHANGE",
+   "countryCode": "TW",
+   "city": "Taipei",
+   "latitude": 25.035833,
+   "longitude": 121.568333,
+   "timezone": "Asia/Taipei",
+   "website": "https://www.tpex.org.tw",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "TPEx Composite",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XTAF",
+   "name": "Taiwan Futures Exchange",
+   "isoName": "TAIWAN FUTURES EXCHANGE",
+   "countryCode": "TW",
+   "city": "Taipei",
+   "latitude": 25.035833,
+   "longitude": 121.568333,
+   "timezone": "Asia/Taipei",
+   "website": "https://www.taifex.com.tw",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": null
+  },
+  {
+   "mic": "XTAI",
+   "name": "Taiwan Stock Exchange",
+   "isoName": "TAIWAN STOCK EXCHANGE",
+   "countryCode": "TW",
+   "city": "Taipei",
+   "latitude": 25.035833,
+   "longitude": 121.568333,
+   "timezone": "Asia/Taipei",
+   "website": "https://www.twse.com.tw/en/",
+   "isWfeMember": true,
+   "marketCode": "TWSE",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "TAIEX",
+    "symbol": "TAIEX"
+   }
+  },
+  {
+   "mic": "XTAE",
+   "name": "Tel-Aviv Stock Exchange",
+   "isoName": "TEL AVIV STOCK EXCHANGE",
+   "countryCode": "IL",
+   "city": "Tel Aviv",
+   "latitude": 32.081937,
+   "longitude": 34.768066,
+   "timezone": "Asia/Jerusalem",
+   "website": "https://www.tase.co.il",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "TA-125",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XTUN",
+   "name": "Tunis Stock Exchange",
+   "isoName": "TUNIS STOCK EXCHANGE (BOURSE DE TUNIS)",
+   "countryCode": "TN",
+   "city": "Tunis",
+   "latitude": 36.802778,
+   "longitude": 10.179678,
+   "timezone": "Africa/Tunis",
+   "website": "https://www.bvmt.com.tn",
+   "isWfeMember": true,
+   "marketCode": "BVMT",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "TUNINDEX",
+    "symbol": "TUNINDEX"
+   }
+  },
+  {
+   "mic": "XSTC",
+   "name": "Vietnam Exchange (VNX)",
+   "isoName": "HOCHIMINH STOCK EXCHANGE",
+   "countryCode": "VN",
+   "city": "Ho Chi Minh City",
+   "latitude": 10.781971,
+   "longitude": 106.693081,
+   "timezone": "Asia/Ho_Chi_Minh",
+   "website": "https://www.hsx.vn",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "VN-Index",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "HSTC",
+   "name": "Vietnam Exchange (VNX)",
+   "isoName": "HANOI STOCK EXCHANGE",
+   "countryCode": "VN",
+   "city": "Hanoi",
+   "latitude": 21.035273,
+   "longitude": 105.848068,
+   "timezone": "Asia/Ho_Chi_Minh",
+   "website": "https://www.hnx.vn",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "HNX-Index",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XWAR",
+   "name": "Warsaw Stock Exchange",
+   "isoName": "WARSAW STOCK EXCHANGE/EQUITIES/MAIN MARKET",
+   "countryCode": "PL",
+   "city": "Warsaw",
+   "latitude": 52.251947,
+   "longitude": 20.998054,
+   "timezone": "Europe/Warsaw",
+   "website": "https://www.gpw.pl",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Warsaw",
+    "windows": [
+     {
+      "opens": "MON 09:00",
+      "closes": "MON 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:00",
+      "closes": "TUE 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:00",
+      "closes": "WED 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:00",
+      "closes": "THU 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:00",
+      "closes": "FRI 17:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XWAR",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-01-06",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-06-04",
+     "2026-11-11",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-01-06",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-05-03",
+     "2027-05-27",
+     "2027-11-01",
+     "2027-11-11",
+     "2027-12-24",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "WIG20",
+    "symbol": "WIG20",
+    "historySymbol": "WIG20.WA",
+    "price": "4131.37",
+    "asOf": "2026-11-06",
+    "currency": "PLN",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XZCE",
+   "name": "Zhengzhou Commodity Exchange",
+   "isoName": "ZHENGZHOU COMMODITY EXCHANGE",
+   "countryCode": "CN",
+   "city": "Zhengzhou",
+   "latitude": 34.756942,
+   "longitude": 113.663147,
+   "timezone": "Asia/Shanghai",
+   "website": "https://www.czce.com.cn",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": null
+  },
+  {
+   "mic": "XABX",
+   "name": "Abaxx Exchange Pte. Ltd",
+   "isoName": "ABAXX EXCHANGE",
+   "countryCode": "SG",
+   "city": "Singapore",
+   "latitude": 1.294979,
+   "longitude": 103.853875,
+   "timezone": "Asia/Singapore",
+   "website": "https://www.abaxx.exchange",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": null
+  },
+  {
+   "mic": "XBDV",
+   "name": "Angola Stock Exchange and Derivatives (BODIVA)",
+   "isoName": "BOLSA DE DIVIDA E VALORES DE ANGOLA (BODIVA) - ANGOLA SECURITIES EXCHANGE",
+   "countryCode": "AO",
+   "city": "Luanda",
+   "latitude": -8.83634,
+   "longitude": 13.232481,
+   "timezone": "Africa/Luanda",
+   "website": "https://www.bodiva.ao",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": null
+  },
+  {
+   "mic": "BIVA",
+   "name": "BIVA-Bolsa Institucional de Valores",
+   "isoName": "BOLSA INSTITUCIONAL DE VALORES",
+   "countryCode": "MX",
+   "city": "Mexico City",
+   "latitude": 19.444388,
+   "longitude": -99.132934,
+   "timezone": "America/Mexico_City",
+   "website": "https://www.biva.mx",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "FTSE BIVA",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "CTS3",
+   "name": "Cape Town Stock Exchange (CTSE)",
+   "isoName": "CAPE TOWN STOCK EXCHANGE",
+   "countryCode": "ZA",
+   "city": "Cape Town",
+   "latitude": -33.918065,
+   "longitude": 18.433042,
+   "timezone": "Africa/Johannesburg",
+   "website": "https://www.ctexchange.co.za",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": null
+  },
+  {
+   "mic": "DGCX",
+   "name": "Dubai Gold & Commodities Exchange",
+   "isoName": "DUBAI GOLD AND COMMODITIES EXCHANGE DMCC",
+   "countryCode": "AE",
+   "city": "Dubai",
+   "latitude": 25.231942,
+   "longitude": 55.278029,
+   "timezone": "Asia/Dubai",
+   "website": "https://www.dgcx.ae",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": null
+  },
+  {
+   "mic": "DCSX",
+   "name": "Dutch Caribbean Securities Exchange (DCSX)",
+   "isoName": "DUTCH CARIBBEAN SECURITIES EXCHANGE",
+   "countryCode": "CW",
+   "city": "Willemstad",
+   "latitude": 12.20043,
+   "longitude": -69.019984,
+   "timezone": "America/Curacao",
+   "website": "https://www.dcsx.an",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": null
+  },
+  {
+   "mic": "XJAM",
+   "name": "Jamaica Stock Exchange",
+   "isoName": "JAMAICA STOCK EXCHANGE",
+   "countryCode": "JM",
+   "city": "Kingston",
+   "latitude": 17.977077,
+   "longitude": -76.767434,
+   "timezone": "America/Jamaica",
+   "website": "https://www.jamstockex.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "JSE Market",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XMEM",
+   "name": "MEMX, LLC",
+   "isoName": "MEMX LLC",
+   "countryCode": "US",
+   "city": "New York",
+   "latitude": 40.751925,
+   "longitude": -73.981963,
+   "timezone": "America/New_York",
+   "website": "https://memx.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "America/New_York",
+    "windows": [
+     {
+      "opens": "MON 09:30",
+      "closes": "MON 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:30",
+      "closes": "TUE 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:30",
+      "closes": "WED 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:30",
+      "closes": "THU 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:30",
+      "closes": "FRI 16:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XNYS",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-01-19",
+     "2026-02-16",
+     "2026-04-03",
+     "2026-05-25",
+     "2026-06-19",
+     "2026-07-03",
+     "2026-09-07",
+     "2026-11-26",
+     "2026-12-25",
+     "2027-01-01",
+     "2027-01-18",
+     "2027-02-15",
+     "2027-03-26",
+     "2027-05-31",
+     "2027-06-18",
+     "2027-07-05",
+     "2027-09-06",
+     "2027-11-25",
+     "2027-12-24"
+    ],
+    "earlyCloses": {
+     "2026-11-27": "13:00",
+     "2026-12-24": "13:00",
+     "2027-11-26": "13:00"
+    }
+   },
+   "index": null
+  },
+  {
+   "mic": "TRPX",
+   "name": "MERJ Exchange Limited",
+   "isoName": "MERJ EXCHANGE LIMITED",
+   "countryCode": "SC",
+   "city": "Victoria",
+   "latitude": -4.616632,
+   "longitude": 55.44999,
+   "timezone": "Indian/Mahe",
+   "website": "https://www.merj.exchange",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": null
+  },
+  {
+   "mic": "XBVM",
+   "name": "Mozambique Stock Exchange",
+   "isoName": "MOZAMBIQUE STOCK  EXCHANGE",
+   "countryCode": "MZ",
+   "city": "Maputo",
+   "latitude": -25.953332,
+   "longitude": 32.587217,
+   "timezone": "Africa/Maputo",
+   "website": "https://www.bolsadevalores.co.mz",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": null
+  },
+  {
+   "mic": "NEEQ",
+   "name": "National Equities Exchange and Quotations",
+   "isoName": "NATIONAL EQUITIES EXCHANGE AND QUOTATIONS",
+   "countryCode": "CN",
+   "city": "Beijing",
+   "latitude": 39.930838,
+   "longitude": 116.38634,
+   "timezone": "Asia/Shanghai",
+   "website": "https://www.neeq.com.cn",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": null
+  },
+  {
+   "mic": "XNEP",
+   "name": "Nepal Stock Exchange Limited",
+   "isoName": "NEPAL STOCK EXCHANGE",
+   "countryCode": "NP",
+   "city": "Kathmandu",
+   "latitude": 27.718638,
+   "longitude": 85.314696,
+   "timezone": "Asia/Kathmandu",
+   "website": "https://www.nepalstock.com",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "NEPSE",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "RSEX",
+   "name": "Rwanda Stock Exchange",
+   "isoName": "RWANDA STOCK EXCHANGE",
+   "countryCode": "RW",
+   "city": "Kigali",
+   "latitude": -1.951644,
+   "longitude": 30.058586,
+   "timezone": "Africa/Kigali",
+   "website": "https://www.rse.rw",
+   "isWfeMember": true,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "RSE All Share",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XPAR",
+   "name": "Euronext - Euronext Paris",
+   "isoName": "EURONEXT - EURONEXT PARIS",
+   "countryCode": "FR",
+   "city": "Paris",
+   "latitude": 48.868639,
+   "longitude": 2.33139,
+   "timezone": "Europe/Paris",
+   "website": "https://www.euronext.com",
+   "isWfeMember": false,
+   "marketCode": "EURONEXT_PARIS",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "CAC 40",
+    "symbol": "CAC40"
+   }
+  },
+  {
+   "mic": "XAMS",
+   "name": "Euronext - Euronext Amsterdam",
+   "isoName": "EURONEXT - EURONEXT AMSTERDAM",
+   "countryCode": "NL",
+   "city": "Amsterdam",
+   "latitude": 52.351915,
+   "longitude": 4.914694,
+   "timezone": "Europe/Amsterdam",
+   "website": "https://www.euronext.com",
+   "isWfeMember": false,
+   "marketCode": "EURONEXT_AMSTERDAM",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "AEX",
+    "symbol": "AEX"
+   }
+  },
+  {
+   "mic": "XBRU",
+   "name": "Euronext - Euronext Brussels",
+   "isoName": "EURONEXT - EURONEXT BRUSSELS",
+   "countryCode": "BE",
+   "city": "Brussels",
+   "latitude": 50.835263,
+   "longitude": 4.331371,
+   "timezone": "Europe/Brussels",
+   "website": "https://www.euronext.com",
+   "isWfeMember": false,
+   "marketCode": "EURONEXT_BRUSSELS",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "BEL 20",
+    "symbol": "BEL20"
+   }
+  },
+  {
+   "mic": "XLIS",
+   "name": "Euronext - Euronext Lisbon",
+   "isoName": "EURONEXT - EURONEXT LISBON",
+   "countryCode": "PT",
+   "city": "Lisbon",
+   "latitude": 38.724669,
+   "longitude": -9.146812,
+   "timezone": "Europe/Lisbon",
+   "website": "https://www.euronext.com",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Lisbon",
+    "windows": [
+     {
+      "opens": "MON 08:00",
+      "closes": "MON 16:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 08:00",
+      "closes": "TUE 16:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 08:00",
+      "closes": "WED 16:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 08:00",
+      "closes": "THU 16:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 08:00",
+      "closes": "FRI 16:30",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XLIS",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-12-25",
+     "2027-01-01",
+     "2027-03-26",
+     "2027-03-29"
+    ],
+    "earlyCloses": {
+     "2026-12-24": "13:05",
+     "2026-12-31": "13:05",
+     "2027-12-24": "13:05",
+     "2027-12-31": "13:05"
+    }
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "PSI",
+    "symbol": "PSI20",
+    "historySymbol": "PSI20.LS",
+    "price": "9476.73",
+    "asOf": "2026-11-06",
+    "currency": "EUR",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XDUB",
+   "name": "Irish Stock Exchange - ALL Market",
+   "isoName": "IRISH STOCK EXCHANGE - ALL MARKET",
+   "countryCode": "IE",
+   "city": "Dublin",
+   "latitude": 53.335007,
+   "longitude": -6.250852,
+   "timezone": "Europe/Dublin",
+   "website": "https://www.ise.ie",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Dublin",
+    "windows": [
+     {
+      "opens": "MON 08:00",
+      "closes": "MON 16:28",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 08:00",
+      "closes": "TUE 16:28",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 08:00",
+      "closes": "WED 16:28",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 08:00",
+      "closes": "THU 16:28",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 08:00",
+      "closes": "FRI 16:28",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XDUB",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-05-04",
+     "2026-12-25",
+     "2026-12-28",
+     "2027-01-01",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-05-03",
+     "2027-12-27",
+     "2027-12-28"
+    ],
+    "earlyCloses": {
+     "2026-12-24": "12:28",
+     "2026-12-31": "12:28",
+     "2027-12-24": "12:28",
+     "2027-12-31": "12:28"
+    }
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "ISEQ All-Share",
+    "symbol": "ISEQ",
+    "historySymbol": "^ISEQ",
+    "price": "14695.08",
+    "asOf": "2026-11-06",
+    "currency": "EUR",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XOSL",
+   "name": "Oslo Bors",
+   "isoName": "OSLO BORS",
+   "countryCode": "NO",
+   "city": "Oslo",
+   "latitude": 59.918636,
+   "longitude": 10.748033,
+   "timezone": "Europe/Oslo",
+   "website": "https://www.oslobors.no",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Oslo",
+    "windows": [
+     {
+      "opens": "MON 09:00",
+      "closes": "MON 16:20",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:00",
+      "closes": "TUE 16:20",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:00",
+      "closes": "WED 16:20",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:00",
+      "closes": "THU 16:20",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:00",
+      "closes": "FRI 16:20",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XOSL",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-04-02",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-05-14",
+     "2026-05-25",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-03-25",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-05-06",
+     "2027-05-17",
+     "2027-12-24",
+     "2027-12-31"
+    ],
+    "earlyCloses": {
+     "2026-04-01": "13:00",
+     "2027-03-24": "13:00"
+    }
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "OBX",
+    "symbol": "OBX",
+    "historySymbol": "OBX.OL",
+    "price": "1967.86",
+    "asOf": "2026-11-06",
+    "currency": "NOK",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XLON",
+   "name": "London Stock Exchange",
+   "isoName": "LONDON STOCK EXCHANGE",
+   "countryCode": "GB",
+   "city": "London",
+   "latitude": 51.501941,
+   "longitude": -0.118668,
+   "timezone": "Europe/London",
+   "website": "https://www.londonstockexchange.com",
+   "isWfeMember": false,
+   "marketCode": "LSE",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "FTSE 100",
+    "symbol": "FTSE100"
+   }
+  },
+  {
+   "mic": "XMAD",
+   "name": "Bolsa DE Madrid",
+   "isoName": "BOLSA DE MADRID",
+   "countryCode": "ES",
+   "city": "Madrid",
+   "latitude": 40.401972,
+   "longitude": -3.685298,
+   "timezone": "Europe/Madrid",
+   "website": "https://www.bolsamadrid.es",
+   "isWfeMember": false,
+   "marketCode": "BME",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "IBEX 35",
+    "symbol": "IBEX35"
+   }
+  },
+  {
+   "mic": "XMIL",
+   "name": "Borsa Italiana S.p.a.",
+   "isoName": "BORSA ITALIANA S.P.A.",
+   "countryCode": "IT",
+   "city": "Milan",
+   "latitude": 45.471921,
+   "longitude": 9.203063,
+   "timezone": "Europe/Rome",
+   "website": "https://www.borsaitaliana.it",
+   "isWfeMember": false,
+   "marketCode": "BORSA_ITALIANA",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "FTSE MIB",
+    "symbol": "FTSEMIB"
+   }
+  },
+  {
+   "mic": "ASEX",
+   "name": "Athens Stock Exchange",
+   "isoName": "ATHENS STOCK EXCHANGE",
+   "countryCode": "GR",
+   "city": "Athens",
+   "latitude": 37.985272,
+   "longitude": 23.731375,
+   "timezone": "Europe/Athens",
+   "website": "https://www.athexgroup.gr",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "ATHEX Composite",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XWBO",
+   "name": "Wiener Boerse AG",
+   "isoName": "WIENER BOERSE AG",
+   "countryCode": "AT",
+   "city": "Vienna",
+   "latitude": 48.201961,
+   "longitude": 16.364693,
+   "timezone": "Europe/Vienna",
+   "website": "https://www.wienerboerse.at",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Vienna",
+    "windows": [
+     {
+      "opens": "MON 09:00",
+      "closes": "MON 17:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:00",
+      "closes": "TUE 17:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:00",
+      "closes": "WED 17:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:00",
+      "closes": "THU 17:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:00",
+      "closes": "FRI 17:30",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XWBO",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-10-26",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-10-26",
+     "2027-12-24",
+     "2027-12-31"
+    ],
+    "earlyCloses": {
+     "2026-12-30": "14:15",
+     "2027-12-30": "14:15"
+    }
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "ATX",
+    "symbol": "ATX",
+    "historySymbol": "^ATX",
+    "price": "6434.8",
+    "asOf": "2026-11-06",
+    "currency": "EUR",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XPRA",
+   "name": "Prague Stock Exchange",
+   "isoName": "PRAGUE STOCK EXCHANGE",
+   "countryCode": "CZ",
+   "city": "Prague",
+   "latitude": 50.085283,
+   "longitude": 14.464034,
+   "timezone": "Europe/Prague",
+   "website": "https://www.pse.cz",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Prague",
+    "windows": [
+     {
+      "opens": "MON 09:00",
+      "closes": "MON 16:20",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:00",
+      "closes": "TUE 16:20",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:00",
+      "closes": "WED 16:20",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:00",
+      "closes": "THU 16:20",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:00",
+      "closes": "FRI 16:20",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XPRA",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-05-08",
+     "2026-07-06",
+     "2026-09-28",
+     "2026-10-28",
+     "2026-11-17",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-07-05",
+     "2027-07-06",
+     "2027-09-28",
+     "2027-10-28",
+     "2027-11-17",
+     "2027-12-24",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "PX",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XBUD",
+   "name": "Budapest Stock Exchange",
+   "isoName": "BUDAPEST STOCK EXCHANGE",
+   "countryCode": "HU",
+   "city": "Budapest",
+   "latitude": 47.501952,
+   "longitude": 19.081375,
+   "timezone": "Europe/Budapest",
+   "website": "https://www.bet.hu",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Budapest",
+    "windows": [
+     {
+      "opens": "MON 09:00",
+      "closes": "MON 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:00",
+      "closes": "TUE 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:00",
+      "closes": "WED 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:00",
+      "closes": "THU 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:00",
+      "closes": "FRI 17:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XBUD",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-01-02",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-05-25",
+     "2026-08-20",
+     "2026-08-21",
+     "2026-10-23",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-03-15",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-05-17",
+     "2027-08-20",
+     "2027-11-01",
+     "2027-12-24",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "BUX",
+    "symbol": "BUX",
+    "historySymbol": "^BUX.BD",
+    "price": "143453.78",
+    "asOf": "2026-11-06",
+    "currency": "HUF",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XSTO",
+   "name": "Nasdaq Stockholm AB",
+   "isoName": "NASDAQ STOCKHOLM AB",
+   "countryCode": "SE",
+   "city": "Stockholm",
+   "latitude": 59.352706,
+   "longitude": 18.095389,
+   "timezone": "Europe/Stockholm",
+   "website": "https://www.nasdaqomxnordic.com",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Stockholm",
+    "windows": [
+     {
+      "opens": "MON 09:00",
+      "closes": "MON 17:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:00",
+      "closes": "TUE 17:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:00",
+      "closes": "WED 17:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:00",
+      "closes": "THU 17:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:00",
+      "closes": "FRI 17:30",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XSTO",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-01-06",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-05-14",
+     "2026-06-19",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-01-06",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-05-06",
+     "2027-06-25",
+     "2027-12-24",
+     "2027-12-31"
+    ],
+    "earlyCloses": {
+     "2026-01-05": "13:00",
+     "2026-04-02": "13:00",
+     "2026-04-30": "13:00",
+     "2026-05-13": "13:00",
+     "2026-10-30": "13:00",
+     "2027-01-05": "13:00",
+     "2027-03-25": "13:00",
+     "2027-04-30": "13:00",
+     "2027-05-05": "13:00",
+     "2027-11-05": "13:00"
+    }
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "OMX Stockholm 30",
+    "symbol": "OMX",
+    "historySymbol": "^OMX",
+    "price": "3267.884",
+    "asOf": "2026-11-06",
+    "currency": "SEK",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XCSE",
+   "name": "Nasdaq Copenhagen A/s",
+   "isoName": "NASDAQ COPENHAGEN A/S",
+   "countryCode": "DK",
+   "city": "København",
+   "latitude": 55.68051,
+   "longitude": 12.56154,
+   "timezone": "Europe/Copenhagen",
+   "website": "https://www.nasdaqomxnordic.com",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Copenhagen",
+    "windows": [
+     {
+      "opens": "MON 09:00",
+      "closes": "MON 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:00",
+      "closes": "TUE 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:00",
+      "closes": "WED 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:00",
+      "closes": "THU 17:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:00",
+      "closes": "FRI 17:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XCSE",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-04-02",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-05-14",
+     "2026-05-15",
+     "2026-05-25",
+     "2026-06-05",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-03-25",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-05-06",
+     "2027-05-07",
+     "2027-05-17",
+     "2027-12-24",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "IMPORTED",
+    "name": "OMX Copenhagen 25",
+    "symbol": "OMXC25",
+    "historySymbol": "^OMXC25",
+    "price": "2008.9724",
+    "asOf": "2026-11-06",
+    "currency": "DKK",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XHEL",
+   "name": "Nasdaq Helsinki LTD",
+   "isoName": "NASDAQ HELSINKI LTD",
+   "countryCode": "FI",
+   "city": "Helsinki",
+   "latitude": 60.177509,
+   "longitude": 24.932181,
+   "timezone": "Europe/Helsinki",
+   "website": "https://www.nasdaqomxnordic.com",
+   "isWfeMember": false,
+   "marketCode": "NASDAQ_HELSINKI",
+   "schedule": null,
+   "index": {
+    "status": "IMPORTED",
+    "name": "OMX Helsinki 25",
+    "symbol": "OMXH25",
+    "historySymbol": "^OMXH25",
+    "price": "6221.792",
+    "asOf": "2026-11-06",
+    "currency": "EUR",
+    "instrumentType": "INDEX"
+   }
+  },
+  {
+   "mic": "XICE",
+   "name": "Nasdaq Iceland Hf.",
+   "isoName": "NASDAQ ICELAND HF.",
+   "countryCode": "IS",
+   "city": "Reykjavík",
+   "latitude": 64.150024,
+   "longitude": -21.950015,
+   "timezone": "Atlantic/Reykjavik",
+   "website": "https://www.nasdaqomxnordic.com",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Atlantic/Reykjavik",
+    "windows": [
+     {
+      "opens": "MON 09:30",
+      "closes": "MON 15:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:30",
+      "closes": "TUE 15:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:30",
+      "closes": "WED 15:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:30",
+      "closes": "THU 15:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:30",
+      "closes": "FRI 15:30",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XICE",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-04-02",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-04-23",
+     "2026-05-01",
+     "2026-05-14",
+     "2026-05-25",
+     "2026-06-17",
+     "2026-08-03",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-03-25",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-04-22",
+     "2027-05-06",
+     "2027-05-17",
+     "2027-06-17",
+     "2027-08-02",
+     "2027-12-24",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "OMX Iceland",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XRIS",
+   "name": "Nasdaq Riga AS",
+   "isoName": "NASDAQ RIGA AS",
+   "countryCode": "LV",
+   "city": "Riga",
+   "latitude": 56.950024,
+   "longitude": 24.099965,
+   "timezone": "Europe/Riga",
+   "website": "https://www.nasdaqbaltic.com",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Riga",
+    "windows": [
+     {
+      "opens": "MON 10:00",
+      "closes": "MON 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 10:00",
+      "closes": "TUE 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 10:00",
+      "closes": "WED 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 10:00",
+      "closes": "THU 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 10:00",
+      "closes": "FRI 16:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XRIS",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-05-04",
+     "2026-05-14",
+     "2026-06-23",
+     "2026-06-24",
+     "2026-11-18",
+     "2026-12-24",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-05-04",
+     "2027-05-06",
+     "2027-06-23",
+     "2027-06-24",
+     "2027-11-18",
+     "2027-12-24",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "OMX Riga",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XLIT",
+   "name": "AB Nasdaq Vilnius",
+   "isoName": "AB NASDAQ VILNIUS",
+   "countryCode": "LT",
+   "city": "Vilnius",
+   "latitude": 54.683366,
+   "longitude": 25.316635,
+   "timezone": "Europe/Vilnius",
+   "website": "https://www.nasdaqbaltic.com",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Vilnius",
+    "windows": [
+     {
+      "opens": "MON 10:00",
+      "closes": "MON 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 10:00",
+      "closes": "TUE 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 10:00",
+      "closes": "WED 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 10:00",
+      "closes": "THU 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 10:00",
+      "closes": "FRI 16:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XLIT",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-02-16",
+     "2026-03-11",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-05-14",
+     "2026-06-24",
+     "2026-07-06",
+     "2026-11-02",
+     "2026-12-24",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-02-16",
+     "2027-03-11",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-05-06",
+     "2027-06-24",
+     "2027-07-06",
+     "2027-11-01",
+     "2027-11-02",
+     "2027-12-24",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "OMX Vilnius",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XTAL",
+   "name": "Nasdaq Tallinn AS",
+   "isoName": "NASDAQ TALLINN AS",
+   "countryCode": "EE",
+   "city": "Tallinn",
+   "latitude": 59.433877,
+   "longitude": 24.728041,
+   "timezone": "Europe/Tallinn",
+   "website": "https://www.nasdaqbaltic.com",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Tallinn",
+    "windows": [
+     {
+      "opens": "MON 10:00",
+      "closes": "MON 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 10:00",
+      "closes": "TUE 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 10:00",
+      "closes": "WED 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 10:00",
+      "closes": "THU 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 10:00",
+      "closes": "FRI 16:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XTAL",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-02-24",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-05-14",
+     "2026-06-23",
+     "2026-06-24",
+     "2026-08-20",
+     "2026-12-24",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-02-24",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-05-06",
+     "2027-06-23",
+     "2027-06-24",
+     "2027-08-20",
+     "2027-12-24",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "OMX Tallinn",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XLJU",
+   "name": "Ljubljana Stock Exchange (official Market)",
+   "isoName": "LJUBLJANA STOCK EXCHANGE (OFFICIAL MARKET)",
+   "countryCode": "SI",
+   "city": "Ljubljana",
+   "latitude": 46.055288,
+   "longitude": 14.514969,
+   "timezone": "Europe/Ljubljana",
+   "website": "https://www.ljse.si",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Ljubljana",
+    "windows": [
+     {
+      "opens": "MON 09:15",
+      "closes": "MON 15:15",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:15",
+      "closes": "TUE 15:15",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:15",
+      "closes": "WED 15:15",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:15",
+      "closes": "THU 15:15",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:15",
+      "closes": "FRI 15:15",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XLJU",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-01-02",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-04-27",
+     "2026-05-01",
+     "2026-06-25",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-02-08",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-04-27",
+     "2027-06-25",
+     "2027-11-01",
+     "2027-12-24",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "SBI TOP",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XZAG",
+   "name": "Zagreb Stock Exchange",
+   "isoName": "ZAGREB STOCK EXCHANGE",
+   "countryCode": "HR",
+   "city": "Zagreb",
+   "latitude": 45.800007,
+   "longitude": 15.999995,
+   "timezone": "Europe/Zagreb",
+   "website": "https://www.zse.hr",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Zagreb",
+    "windows": [
+     {
+      "opens": "MON 09:00",
+      "closes": "MON 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 09:00",
+      "closes": "TUE 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 09:00",
+      "closes": "WED 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 09:00",
+      "closes": "THU 16:00",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 09:00",
+      "closes": "FRI 16:00",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XZAG",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-01-06",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-06-04",
+     "2026-06-22",
+     "2026-08-05",
+     "2026-11-18",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-01-06",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-05-27",
+     "2027-06-22",
+     "2027-08-05",
+     "2027-11-01",
+     "2027-11-18",
+     "2027-12-24",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "CROBEX",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XBEL",
+   "name": "Belgrade Stock Exchange",
+   "isoName": "BELGRADE STOCK EXCHANGE",
+   "countryCode": "RS",
+   "city": "Belgrade",
+   "latitude": 44.820591,
+   "longitude": 20.466045,
+   "timezone": "Europe/Belgrade",
+   "website": "https://bgdx.rs/",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "BELEX15",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XBRA",
+   "name": "Bratislava Stock Exchange",
+   "isoName": "BRATISLAVA STOCK EXCHANGE",
+   "countryCode": "SK",
+   "city": "Bratislava",
+   "latitude": 48.150018,
+   "longitude": 17.116981,
+   "timezone": "Europe/Bratislava",
+   "website": "https://www.bsse.sk",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Bratislava",
+    "windows": [
+     {
+      "opens": "MON 11:00",
+      "closes": "MON 15:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 11:00",
+      "closes": "TUE 15:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 11:00",
+      "closes": "WED 15:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 11:00",
+      "closes": "THU 15:30",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 11:00",
+      "closes": "FRI 15:30",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XBRA",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-01-06",
+     "2026-04-03",
+     "2026-04-06",
+     "2026-05-01",
+     "2026-05-08",
+     "2026-09-15",
+     "2026-11-17",
+     "2026-12-24",
+     "2026-12-25",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-01-06",
+     "2027-03-26",
+     "2027-03-29",
+     "2027-07-05",
+     "2027-09-15",
+     "2027-11-01",
+     "2027-11-17",
+     "2027-12-24",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "SAX",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XBOM",
+   "name": "BSE LTD",
+   "isoName": "BSE LTD",
+   "countryCode": "IN",
+   "city": "Mumbai",
+   "latitude": 19.018936,
+   "longitude": 72.855043,
+   "timezone": "Asia/Kolkata",
+   "website": "https://www.bseindia.com",
+   "isWfeMember": false,
+   "marketCode": "NSE",
+   "schedule": null,
+   "index": {
+    "status": "IN_CATALOGUE",
+    "name": "BSE Sensex",
+    "symbol": "SENSEX"
+   }
+  },
+  {
+   "mic": "MISX",
+   "name": "Moscow Exchange - ALL Markets",
+   "isoName": "MOSCOW EXCHANGE - ALL MARKETS",
+   "countryCode": "RU",
+   "city": "Moscow",
+   "latitude": 55.75411,
+   "longitude": 37.613577,
+   "timezone": "Europe/Moscow",
+   "website": "https://www.moex.com",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": {
+    "timezone": "Europe/Moscow",
+    "windows": [
+     {
+      "opens": "MON 10:00",
+      "closes": "MON 18:45",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "TUE 10:00",
+      "closes": "TUE 18:45",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "WED 10:00",
+      "closes": "WED 18:45",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "THU 10:00",
+      "closes": "THU 18:45",
+      "preOpenMinutes": 60
+     },
+     {
+      "opens": "FRI 10:00",
+      "closes": "FRI 18:45",
+      "preOpenMinutes": 60
+     }
+    ],
+    "calendarSource": "exchange_calendars 4.13.2 (licence Apache-2.0), calendrier XMOS",
+    "calendarUntil": "2027-12-31",
+    "closedDates": [
+     "2026-01-01",
+     "2026-01-02",
+     "2026-01-07",
+     "2026-02-23",
+     "2026-03-09",
+     "2026-05-01",
+     "2026-05-11",
+     "2026-06-12",
+     "2026-11-04",
+     "2026-12-31",
+     "2027-01-01",
+     "2027-01-04",
+     "2027-01-07",
+     "2027-02-23",
+     "2027-03-08",
+     "2027-05-03",
+     "2027-05-10",
+     "2027-06-14",
+     "2027-11-04",
+     "2027-12-31"
+    ],
+    "earlyCloses": {}
+   },
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "MOEX Russia",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XUGA",
+   "name": "Uganda Securities Exchange",
+   "isoName": "UGANDA SECURITIES EXCHANGE",
+   "countryCode": "UG",
+   "city": "Kampala",
+   "latitude": 0.318605,
+   "longitude": 32.581378,
+   "timezone": "Africa/Kampala",
+   "website": "https://www.use.or.ug",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "USE All Share",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XLUS",
+   "name": "Lusaka Stock Exchange",
+   "isoName": "LUSAKA STOCK EXCHANGE",
+   "countryCode": "ZM",
+   "city": "Lusaka",
+   "latitude": -15.414698,
+   "longitude": 28.281382,
+   "timezone": "Africa/Lusaka",
+   "website": "https://www.luse.co.zm",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "LuSE All Share",
+    "symbol": null
+   }
+  },
+  {
+   "mic": "XZIM",
+   "name": "Zimbabwe Stock Exchange",
+   "isoName": "ZIMBABWE STOCK EXCHANGE",
+   "countryCode": "ZW",
+   "city": "Harare",
+   "latitude": -17.815844,
+   "longitude": 31.042764,
+   "timezone": "Africa/Harare",
+   "website": "https://www.zse.co.zw",
+   "isWfeMember": false,
+   "marketCode": null,
+   "schedule": null,
+   "index": {
+    "status": "NAMED_ONLY",
+    "name": "ZSE All Share",
+    "symbol": null
+   }
+  }
+ ]
+}

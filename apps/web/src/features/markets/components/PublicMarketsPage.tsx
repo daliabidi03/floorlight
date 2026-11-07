@@ -70,9 +70,14 @@ export function PublicMarketsPage() {
             <SourceLink href={methodHref("catalogue")} sourceName={methodSourceName("catalogue")} />
           </p>
         </div>
-        <ButtonLink to="/register" variant="secondary">
-          Commencer gratuitement
-        </ButtonLink>
+        <div className="flex flex-wrap gap-3">
+          <ButtonLink to="/markets/places" variant="ghost">
+            Toutes les places du monde
+          </ButtonLink>
+          <ButtonLink to="/register" variant="secondary">
+            Commencer gratuitement
+          </ButtonLink>
+        </div>
       </header>
 
       <p id="cours-reserves" className="max-w-3xl border-l-2 border-accent pl-4 text-sm">

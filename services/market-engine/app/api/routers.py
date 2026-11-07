@@ -47,6 +47,7 @@ from app.api import (
     news_feeds,
     option_lab,
     pairs_backtests,
+    place_registry,
     price_moves,
     public_catalogue,
     public_demo,
@@ -62,6 +63,7 @@ from floorlight_auth import AUTHENTICATION_RESPONSES, get_authenticated_user
 public_router = APIRouter()
 public_router.include_router(health.router)
 public_router.include_router(public_places.router)
+public_router.include_router(place_registry.router)
 public_router.include_router(public_demo.router)
 public_router.include_router(market_overview.public_router)
 public_router.include_router(public_market.router)

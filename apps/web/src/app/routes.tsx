@@ -27,6 +27,10 @@ const BUILT_SCREENS: Record<string, ScreenLoader> = {
   "/markets": async () => (await import("@/features/markets/components/MarketsPage")).MarketsPage,
   "/markets/:symbol": async () =>
     (await import("@/features/markets/components/InstrumentPage")).InstrumentPage,
+  "/markets/places": async () =>
+    (await import("@/features/markets/components/PlacesRegistryPage")).PlacesRegistryPage,
+  "/markets/places/:mic": async () =>
+    (await import("@/features/markets/components/PlaceDetailPage")).PlaceDetailPage,
   "/trade": async () => (await import("@/features/trading/components/TradePage")).TradePage,
   "/portfolios": async () =>
     (await import("@/features/portfolios/components/PortfoliosPage")).PortfoliosPage,
@@ -102,6 +106,10 @@ const VISITOR_SCREENS: Record<string, ScreenLoader> = {
     (await import("@/features/markets/components/PublicMarketsPage")).PublicMarketsPage,
   "/markets/:symbol": async () =>
     (await import("@/features/markets/components/PublicInstrumentPage")).PublicInstrumentPage,
+  "/markets/places": async () =>
+    (await import("@/features/markets/components/PublicPlacePages")).PublicPlacesRegistryPage,
+  "/markets/places/:mic": async () =>
+    (await import("@/features/markets/components/PublicPlacePages")).PublicPlaceDetailPage,
 };
 
 /** Pages publiques de contenu, chargées à la demande. */

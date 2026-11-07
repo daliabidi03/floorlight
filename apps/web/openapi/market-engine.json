@@ -58,6 +58,70 @@
         }
       }
     },
+    "/api/v1/market/public/place-registry": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Toutes les places boursières du monde, avec leur état quand il est connu",
+        "operationId": "listRegisteredPlaces",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceRegistryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/market/public/place-registry/{mic}": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Une place : ses horaires et jours fermés, son indice et ses composants",
+        "operationId": "getRegisteredPlace",
+        "parameters": [
+          {
+            "name": "mic",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9]{4}$",
+              "title": "Mic"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlaceDetailResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/market/public/demo/price-path": {
       "get": {
         "tags": [
@@ -7260,7 +7324,7 @@
                 "type": "string"
               },
               "minItems": 1,
-              "maxItems": 4,
+              "maxItems": 6,
               "description": "Indicateurs demandés, ex. SMA:20, BOLLINGER:20:2, RSI:14, MACD:12:26:9",
               "title": "Specs"
             },
@@ -19360,6 +19424,15 @@
         ],
         "title": "Comparison"
       },
+      "ComponentsStatus": {
+        "type": "string",
+        "enum": [
+          "IMPORTED",
+          "NO_FREE_LIST",
+          "NO_MAIN_INDEX"
+        ],
+        "title": "ComponentsStatus"
+      },
       "ConditionSchema": {
         "properties": {
           "left": {
@@ -25751,6 +25824,30 @@
         ],
         "title": "PhaseSchema"
       },
+      "PlaceDetailResponse": {
+        "properties": {
+          "place": {
+            "$ref": "#/components/schemas/RegisteredPlaceResponse"
+          },
+          "market": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MarketResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Horaires et jours fermés, s'ils sont connus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "place",
+          "market"
+        ],
+        "title": "PlaceDetailResponse"
+      },
       "PlaceInstruments": {
         "properties": {
           "assetClass": {
@@ -25767,6 +25864,37 @@
           "instruments"
         ],
         "title": "PlaceInstruments"
+      },
+      "PlaceRegistryResponse": {
+        "properties": {
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/RegisteredPlaceResponse"
+            },
+            "type": "array",
+            "title": "Places"
+          },
+          "builtAt": {
+            "type": "string",
+            "format": "date",
+            "title": "Builtat",
+            "description": "Date de construction du registre"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DataSourceResponse"
+            },
+            "type": "array",
+            "title": "Sources"
+          }
+        },
+        "type": "object",
+        "required": [
+          "places",
+          "builtAt",
+          "sources"
+        ],
+        "title": "PlaceRegistryResponse"
       },
       "PlatformPulseResponse": {
         "properties": {
@@ -26959,6 +27087,153 @@
           "source"
         ],
         "title": "ReferencePriceResponse"
+      },
+      "RegisteredPlaceResponse": {
+        "properties": {
+          "mic": {
+            "type": "string",
+            "title": "Mic",
+            "description": "Code ISO 10383",
+            "examples": [
+              "XPAR"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name",
+            "examples": [
+              "Euronext Paris"
+            ]
+          },
+          "isoName": {
+            "type": "string",
+            "title": "Isoname",
+            "description": "Nom publié dans la liste ISO 10383"
+          },
+          "countryCode": {
+            "type": "string",
+            "title": "Countrycode",
+            "description": "Code ISO 3166",
+            "examples": [
+              "FR"
+            ]
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          },
+          "timezone": {
+            "type": "string",
+            "title": "Timezone",
+            "description": "Fuseau horaire IANA",
+            "examples": [
+              "Europe/Paris"
+            ]
+          },
+          "website": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Website",
+            "description": "Site officiel, d'après la liste ISO 10383"
+          },
+          "isWfeMember": {
+            "type": "boolean",
+            "title": "Iswfemember",
+            "description": "Membre de la World Federation of Exchanges"
+          },
+          "marketCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Marketcode",
+            "description": "Place de cotation du catalogue ; vide si ses horaires ne sont pas connus"
+          },
+          "sessionState": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SessionState"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "État maintenant ; vide : inconnu"
+          },
+          "nextChangeAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextchangeat"
+          },
+          "indexName": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indexname",
+            "description": "Indice principal ; vide s'il n'est pas retenu"
+          },
+          "indexSymbol": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Indexsymbol",
+            "description": "Instrument de cet indice ; vide : sans cotation"
+          },
+          "components": {
+            "$ref": "#/components/schemas/ComponentsStatus"
+          },
+          "componentCount": {
+            "type": "integer",
+            "title": "Componentcount",
+            "description": "Composants de l'indice au catalogue"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mic",
+          "name",
+          "isoName",
+          "countryCode",
+          "city",
+          "timezone",
+          "website",
+          "isWfeMember",
+          "marketCode",
+          "sessionState",
+          "nextChangeAt",
+          "indexName",
+          "indexSymbol",
+          "components",
+          "componentCount"
+        ],
+        "title": "RegisteredPlaceResponse"
       },
       "ReplayClockResponse": {
         "properties": {
