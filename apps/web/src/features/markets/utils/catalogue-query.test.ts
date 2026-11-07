@@ -22,6 +22,7 @@ describe("filtres de l'écran Marchés dans l'adresse (ADR-016 D9, ADR-022 D10)"
       currency: null,
       isTradableNow: false,
       dayMove: null,
+      sort: null,
       text: "barclays",
     });
   });

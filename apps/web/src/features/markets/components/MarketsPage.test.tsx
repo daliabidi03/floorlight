@@ -1,4 +1,4 @@
-import { act, fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -317,7 +317,7 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     await renderAppAt("/markets");
 
     const bar = await screen.findByRole("group", { name: "Filtres des instruments" });
-    expect(within(bar).getByRole("group", { name: "Classe d'actif" })).toBeInTheDocument();
+    expect(within(bar).getByRole("radiogroup", { name: "Classe d'actif" })).toBeInTheDocument();
     expect(within(bar).getByLabelText("Rechercher un instrument")).toBeInTheDocument();
     expect(within(bar).getByRole("button", { name: /Filtres/ })).toBeInTheDocument();
   });

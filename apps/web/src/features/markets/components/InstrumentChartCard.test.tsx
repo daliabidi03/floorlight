@@ -63,7 +63,7 @@ async function openAirbus(
     ...indicatorHandlers("AIR", indicatorRequests),
     ...otherHandlers,
   });
-  await renderAppAt("/markets/AIR");
+  await renderAppAt("/markets/AIR?onglet=graphique");
 }
 
 async function chartCard(): Promise<HTMLElement> {
@@ -261,7 +261,7 @@ describe("Graphique de la fiche actif (UI-07)", () => {
           detail: "Le moteur de marché est momentanément indisponible.",
         }),
     });
-    await renderAppAt("/markets/AIR");
+    await renderAppAt("/markets/AIR?onglet=graphique");
 
     expect(
       await screen.findByText(/Le moteur de marché est momentanément indisponible/),
@@ -347,7 +347,7 @@ describe("Graphique de la fiche actif (UI-07)", () => {
             detail: "Le moteur de marché est momentanément indisponible.",
           }),
       });
-      await renderAppAt("/markets/AIR");
+      await renderAppAt("/markets/AIR?onglet=graphique");
       await chartCard();
 
       await chooseIndicators("RSI 14");

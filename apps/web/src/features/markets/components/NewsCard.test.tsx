@@ -158,7 +158,7 @@ describe("Fil d'actualités (UI-06, OBJ-03)", () => {
 
   it("ne garde sur la fiche d'un instrument que ses actualités", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers([COCA_COLA]) });
-    await renderAppAt("/markets/KO");
+    await renderAppAt("/markets/KO?onglet=actualites");
 
     const card = await screen.findByRole("region", { name: "Actualités : Coca-Cola" });
     expect(await headlines(card, "Actualités : Coca-Cola")).toHaveLength(1);

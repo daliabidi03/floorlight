@@ -256,7 +256,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
 
   it("rien de l'ancienne fiche ne disparaît : chaque carte vit dans son onglet (EXT-23)", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    await renderAppAt("/markets/KO");
+    await renderAppAt("/markets/EURUSD");
     const user = userEvent.setup();
 
     for (const [tab, headings] of TABS_AND_CARDS) {
@@ -269,7 +269,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
 
   it("garde l'onglet dans l'adresse, et l'ouvre au rechargement (EXT-23)", async () => {
     stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    const { router } = await renderAppAt("/markets/KO?onglet=liens");
+    const { router } = await renderAppAt("/markets/EURUSD?onglet=liens");
 
     expect(await screen.findByRole("tab", { name: "Liens officiels" })).toHaveAttribute(
       "aria-selected",
@@ -283,7 +283,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
 
   it("ne charge le contenu d'un onglet qu'au clic (EXT-23)", async () => {
     const fetchSpy = stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
-    await renderAppAt("/markets/KO");
+    await renderAppAt("/markets/EURUSD");
     await screen.findByRole("tab", { name: "Aperçu" });
 
     const asked = () => fetchSpy.mock.calls.map(([input]) => String(input));
@@ -303,7 +303,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
       permissions: TRADER_PERMISSIONS.filter((permission) => permission !== "ai:use"),
     });
     stubPlatform({ ...sessionHandlers(noAi), ...marketHandlers() });
-    await renderAppAt("/markets/KO?onglet=prediction");
+    await renderAppAt("/markets/EURUSD?onglet=prediction");
 
     expect(await screen.findByRole("tab", { name: "Aperçu" })).toHaveAttribute(
       "aria-selected",
