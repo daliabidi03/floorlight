@@ -58,7 +58,7 @@ export function StickyTabs({
             </RadixTabs.Trigger>
           ))}
         </RadixTabs.List>
-        {aside !== undefined && <div className="hidden shrink-0 pr-3 lg:block">{aside}</div>}
+        {aside !== undefined && <div className="hidden shrink-0 pr-3 2xl:block">{aside}</div>}
       </div>
       {items.map((item) => (
         <RadixTabs.Content key={item.value} value={item.value} className="pt-6 focus:outline-none">

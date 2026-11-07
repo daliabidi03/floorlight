@@ -610,3 +610,36 @@ test.describe("marchés sur la plateforme démarrée", () => {
     }
   });
 });
+
+test.describe("fiche à onglets et tri du catalogue (EXT-22, EXT-23)", () => {
+  test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
+
+  test("trie tout le catalogue, garde le tri dans l'adresse et la fiche ouvre ses onglets", async ({
+    page,
+  }) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "trader@floorlight.test");
+    await page.goto("/markets");
+
+    await page.getByRole("button", { name: /^Variation : trier par ordre décroissant/ }).click();
+    await expect(page).toHaveURL(/tri=variation&ordre=desc/);
+    await expect(page.getByRole("columnheader", { name: /Variation/ })).toHaveAttribute(
+      "aria-sort",
+      "descending",
+    );
+
+    await page.goto("/markets/KO?onglet=technique");
+    await expect(page.getByRole("tab", { name: "Technique" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(page.getByRole("region", { name: "Lecture des indicateurs" })).toContainText(
+      "RSI 14",
+    );
+
+    await page.getByRole("tab", { name: "Liens officiels" }).click();
+    await expect(page).toHaveURL(/onglet=liens/);
+    await expect(page.getByRole("heading", { name: "Liens officiels" })).toBeVisible();
+    expect(consoleProblems).toEqual([]);
+  });
+});
