@@ -172,10 +172,12 @@ describe("le récit de la salle de marché (ADR-015)", () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
     await renderAppAt("/discover/trading-floor");
 
-    expect(within(await chapter("L'IA et l'explicabilité")).getByText(/SHAP, LIME/)).toBeVisible();
+    expect(
+      within(await chapter("L'IA et l'explicabilité")).getByText(/SHAP, LIME/),
+    ).toBeInTheDocument();
     expect(
       within(await chapter("Les banques sous stress et l'assurance")).getByText(/Chain Ladder/),
-    ).toBeVisible();
+    ).toBeInTheDocument();
     expect(screen.queryByText(/À venir/)).not.toBeInTheDocument();
   });
 

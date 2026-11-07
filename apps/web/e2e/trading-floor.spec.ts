@@ -158,7 +158,7 @@ test.describe("le récit de la salle de marché", () => {
       await new Promise((resolve) => setTimeout(resolve, 1000));
       await route.continue();
     });
-    await page.goto(`${TRADING_FLOOR_PATH}#le-risque");
+    await page.goto(`${TRADING_FLOOR_PATH}#le-risque`);
 
     await expect(page.getByRole("heading", { level: 2, name: "Le risque" })).toBeInViewport();
     await expect(page.locator("#le-risque")).toBeFocused();
@@ -194,7 +194,7 @@ test.describe("le récit de la salle de marché", () => {
       await fontsReleased;
       await route.continue();
     });
-    await page.goto(`${TRADING_FLOOR_PATH}#le-prix");
+    await page.goto(`${TRADING_FLOOR_PATH}#le-prix`);
     // Le texte simple, ou la formule dessinée : ce qui est montré à cet endroit
     const formula = page.locator("#le-prix").getByText(/exp\(/).filter({ visible: true }).first();
     await formula.scrollIntoViewIfNeeded();

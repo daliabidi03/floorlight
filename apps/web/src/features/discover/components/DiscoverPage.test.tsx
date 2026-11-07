@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ANONYMOUS_HANDLERS, stubPlatform } from "@/test/fake-api";
-import { homeHandlers } from "@/test/fake-home";
+import { homeHandlers, overviewHandlers } from "@/test/fake-home";
 import { renderAppAt } from "@/test/render";
 
 import { AUDIENCES, QUESTIONS, STEPS } from "../utils/discover-content";
@@ -22,7 +22,7 @@ const REQUIRED_SECTIONS = [
 const FORBIDDEN_WORDS = /partenaire|témoignage|nos clients|ils nous font confiance/i;
 
 function renderDiscover() {
-  stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
+  stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers(), ...overviewHandlers() });
   return renderAppAt("/discover");
 }
 

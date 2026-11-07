@@ -109,7 +109,10 @@ export function LearningChapter() {
               Des parcours, des leçons, des exercices et des quiz, avec la progression de chacun ;
               puis l'Arène : concours, défis, classements et badges.
             </p>
-            <Link to="/learn" className="mt-2 inline-flex min-h-10 items-center text-accent-text underline">
+            <Link
+              to="/learn"
+              className="mt-2 inline-flex min-h-10 items-center text-accent-text underline"
+            >
               Voir les parcours
             </Link>
           </div>

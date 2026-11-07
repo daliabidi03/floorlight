@@ -7,7 +7,11 @@ import { HERO_VIDEO_URL } from "@/features/sources/utils/credits";
  */
 export function CreditsSection() {
   return (
-    <section id="credits" aria-labelledby="credits-title" className="flex scroll-mt-24 flex-col gap-6">
+    <section
+      id="credits"
+      aria-labelledby="credits-title"
+      className="flex scroll-mt-24 flex-col gap-6"
+    >
       <div className="flex max-w-3xl flex-col gap-2">
         <h2 id="credits-title" className="text-2xl">
           Crédits

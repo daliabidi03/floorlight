@@ -1,8 +1,10 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { Provenance } from "@/shared/lib/provenance";
+import { stubPlatform } from "@/test/fake-api";
+import { renderWithQueryClient } from "@/test/render";
 
 import { FigureQuestion } from "./FigureQuestion";
 
@@ -14,7 +16,7 @@ const PROVENANCE: Provenance = {
 const BUTTON_NAME = "D'où vient ce chiffre : 956 actions ?";
 
 function renderQuestion() {
-  render(
+  renderWithQueryClient(
     <>
       <p>Autour du chiffre</p>
       <FigureQuestion provenance={PROVENANCE} label="956 actions" />
@@ -24,6 +26,14 @@ function renderQuestion() {
 }
 
 describe("le bouton « ? » d'un chiffre (EXT-20)", () => {
+  beforeEach(() => {
+    stubPlatform({});
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
   it("ne s'ouvre pas au survol", async () => {
     const user = userEvent.setup();
     const button = renderQuestion();
