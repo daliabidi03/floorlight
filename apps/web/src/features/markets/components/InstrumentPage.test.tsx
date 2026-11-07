@@ -286,7 +286,7 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     await renderAppAt("/markets/EURUSD");
     await screen.findByRole("tab", { name: "Aperçu" });
 
-    const asked = () => fetchSpy.mock.calls.map(([input]) => String(input));
+    const asked = () => fetchSpy.mock.calls.map(([input]) => input);
     expect(asked().some((url) => url.includes("/fundamentals"))).toBe(false);
     expect(asked().some((url) => url.includes("/candles"))).toBe(false);
 

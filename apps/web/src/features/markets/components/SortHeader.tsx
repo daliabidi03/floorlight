@@ -13,17 +13,6 @@ interface SortHeaderProps {
   onChange: (sort: CatalogueSort | null) => void;
 }
 
-/** Le sens du tri d'une colonne, tel qu'un lecteur d'écran doit le lire. */
-export function ariaSortOf(
-  sort: CatalogueSort | null,
-  column: SortColumn,
-): "ascending" | "descending" | "none" {
-  if (sort?.column !== column) {
-    return "none";
-  }
-  return sort.direction === "ASC" ? "ascending" : "descending";
-}
-
 function directionText(sort: CatalogueSort | null, column: SortColumn): string {
   const next = nextSort(sort, column);
   if (next === null) {

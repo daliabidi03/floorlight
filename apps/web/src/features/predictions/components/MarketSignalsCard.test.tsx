@@ -64,7 +64,7 @@ describe("signaux de marché sur la fiche actif (IA-PRD-03)", () => {
             "Ces éléments sont proches dans le temps : cela ne prouve pas qu'ils ont fait bouger le prix.",
         }),
     });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=technique`);
 
     const card = await signalsCard();
     await user.click(await within(card).findByRole("button", { name: /autour du 12\/10\/2026/ }));
@@ -95,7 +95,7 @@ describe("signaux de marché sur la fiche actif (IA-PRD-03)", () => {
           warning: "Cela ne prouve rien.",
         }),
     });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=technique`);
 
     const card = await signalsCard();
     await user.click(await within(card).findByRole("button", { name: /autour du 12\/10\/2026/ }));
@@ -106,7 +106,7 @@ describe("signaux de marché sur la fiche actif (IA-PRD-03)", () => {
 
   it("dit le régime, compare les deux détecteurs et explique la dernière anomalie", async () => {
     stubInstrument();
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=technique`);
 
     const card = await signalsCard();
     expect(await within(card).findByText("Baisse agitée")).toBeInTheDocument();
@@ -140,7 +140,7 @@ describe("signaux de marché sur la fiche actif (IA-PRD-03)", () => {
           }),
         ),
     });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=technique`);
 
     const card = await signalsCard();
     expect(await within(card).findByText(/Aucune séance inhabituelle/)).toBeInTheDocument();
@@ -166,7 +166,7 @@ describe("signaux de marché sur la fiche actif (IA-PRD-03)", () => {
           }),
         ),
     });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=technique`);
 
     const card = await signalsCard();
     expect(await within(card).findByText(/Il faut 70 séances/)).toBeInTheDocument();
@@ -181,7 +181,7 @@ describe("signaux de marché sur la fiche actif (IA-PRD-03)", () => {
           ? jsonResponse(503, { title: "Indisponible", status: 503, detail: "Historique absent." })
           : jsonResponse(200, fakeMarketSignals()),
     });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=technique`);
     const user = userEvent.setup();
 
     const card = await signalsCard();
@@ -196,9 +196,9 @@ describe("signaux de marché sur la fiche actif (IA-PRD-03)", () => {
     const reader = fakeAccount({ roles: ["TRADER"], permissions: ["market:read"] });
     const signals = vi.fn<FakeHandler>(() => jsonResponse(200, fakeMarketSignals()));
     stubInstrument({ [ROUTE]: signals }, reader);
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=technique`);
 
-    await screen.findByRole("region", { name: /^Cours de / });
+    await screen.findByRole("region", { name: "Lecture des indicateurs" });
     expect(
       screen.queryByRole("region", { name: "Régime de marché et séances inhabituelles" }),
     ).not.toBeInTheDocument();

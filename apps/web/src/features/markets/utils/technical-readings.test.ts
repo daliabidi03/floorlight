@@ -1,10 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type {
-  IndicatorKind,
-  IndicatorPane,
-  IndicatorsResponse,
-} from "@/shared/lib/api/generated/market-engine";
+import type { IndicatorKind, IndicatorsResponse } from "@/shared/lib/api/generated/market-engine";
 
 import { TECHNICAL_SPECS, technicalReadings } from "./technical-readings";
 
@@ -17,7 +13,7 @@ function responseOf(lines: Lines): IndicatorsResponse {
     indicators: Object.entries(lines).map(([spec, values]) => ({
       spec,
       kind: spec.split(":")[0] as IndicatorKind,
-      pane: "OWN" as IndicatorPane,
+      pane: "OWN",
       lines: Object.entries(values).map(([key, value]) => ({
         key,
         label: key,

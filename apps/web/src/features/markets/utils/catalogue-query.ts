@@ -99,6 +99,17 @@ export function nextSort(current: CatalogueSort | null, column: SortColumn): Cat
     : null;
 }
 
+/** Le sens du tri d'une colonne, tel qu'un lecteur d'écran doit le lire. */
+export function ariaSortOf(
+  sort: CatalogueSort | null,
+  column: SortColumn,
+): "ascending" | "descending" | "none" {
+  if (sort?.column !== column) {
+    return "none";
+  }
+  return sort.direction === "ASC" ? "ascending" : "descending";
+}
+
 const MARKET_CODE = /^[A-Z][A-Z_]{1,29}$/;
 const CURRENCY = /^[A-Z]{3}$/;
 

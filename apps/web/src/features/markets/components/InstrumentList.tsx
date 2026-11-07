@@ -17,7 +17,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import type { LiveQuote } from "../api/quote-store";
 import { useLiveQuotes } from "../hooks/useLiveQuotes";
-import type { CatalogueSort } from "../utils/catalogue-query";
+import { ariaSortOf, type CatalogueSort } from "../utils/catalogue-query";
 import { ASSET_CLASS_LABELS } from "../utils/labels";
 import { quoteFreshness } from "../utils/quote-freshness";
 import { instrumentTransitionName } from "../utils/view-transition";
@@ -26,7 +26,7 @@ import { NonTradableBadge } from "./NonTradableBadge";
 import { PriceChange } from "./PriceChange";
 import { QuoteSourceMark } from "./QuoteSourceMark";
 import { SessionStateBadge } from "./SessionStateBadge";
-import { ariaSortOf, SortHeader } from "./SortHeader";
+import { SortHeader } from "./SortHeader";
 
 /** Hauteur fixe d'une ligne : la liste virtuelle place chaque ligne sans la mesurer. */
 const ROW_HEIGHT_PX = 76;

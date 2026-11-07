@@ -10,13 +10,13 @@ import { DataBadge } from "@/shared/ui/DataBadge";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
-import type { CatalogueSort } from "../utils/catalogue-query";
+import { ariaSortOf, type CatalogueSort } from "../utils/catalogue-query";
 import { ASSET_CLASS_LABELS } from "../utils/labels";
 import { formatPrice } from "../utils/price-format";
 import { changeRatioOf, QUOTE_SOURCE_BADGES } from "../utils/public-quote";
 import { NonTradableBadge } from "./NonTradableBadge";
 import { SessionStateBadge } from "./SessionStateBadge";
-import { ariaSortOf, SortHeader } from "./SortHeader";
+import { SortHeader } from "./SortHeader";
 
 interface PublicInstrumentTableProps {
   rows: PublicInstrumentRow[];
