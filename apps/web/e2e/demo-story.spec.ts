@@ -6,6 +6,8 @@ const ANALYST_EMAIL = "analyste@floorlight.test";
 const BEGINNER_EMAIL = "debutant@floorlight.test";
 const COMPETITION_TITLE = "Concours de la promotion";
 const PARTICIPANTS = 5;
+/** Sur une plateforme qui vient de redémarrer, la première marge refait le tarif. */
+const FIRST_REPORT_TIMEOUT_MS = 60_000;
 
 /**
  * L'histoire de démonstration de `task seed` (NFR-07), telle qu'on la montre : chaque situation
@@ -56,7 +58,9 @@ test.describe("histoire de démonstration sur la plateforme démarrée", () => {
     await page.goto("/actuarial?onglet=margins");
     await page.getByLabel("Tarif mesuré").selectOption({ label: "Tarif par arbres de décision" });
     await page.getByLabel("Produit mesuré").selectOption({ label: "Auto sans chargement" });
-    await expect(page.getByText("Produit déficitaire")).toBeVisible();
+    await expect(page.getByText("Produit déficitaire")).toBeVisible({
+      timeout: FIRST_REPORT_TIMEOUT_MS,
+    });
     expect(consoleProblems).toEqual([]);
   });
 });

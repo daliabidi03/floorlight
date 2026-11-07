@@ -264,11 +264,12 @@ def pricing_variables(session: Session) -> list[str]:
     return [item["code"] for item in variables]
 
 
-def tell_insurance_story(password: str) -> str:
-    analyst = sign_in(ANALYST_EMAIL, password)
-    products = analyst.get("/api/v1/risk-lab/actuarial/products")
-    if any(item["name"] == DEFICIT_PRODUCT["name"] for item in products):
-        return "déjà en place"
+def pricing_model_id(analyst: Session) -> str:
+    """Le tarif de l'histoire : celui qui existe déjà, ou un nouvel entraînement."""
+    models = analyst.get("/api/v1/risk-lab/actuarial/pricing-models")
+    known = next((item for item in models if item["name"] == PRICING_MODEL_NAME), None)
+    if known is not None:
+        return str(known["id"])
     job = analyst.post(
         "/api/v1/risk-lab/actuarial/pricing-models",
         {
@@ -277,9 +278,30 @@ def tell_insurance_story(password: str) -> str:
             "variables": pricing_variables(analyst),
         },
     )
-    wait_for_job(analyst, job)
-    analyst.post("/api/v1/risk-lab/actuarial/products", DEFICIT_PRODUCT)
-    return f"{DEFICIT_PRODUCT['name']}, tarif {PRICING_MODEL_NAME}"
+    return wait_for_job(analyst, job)
+
+
+def deficit_product_id(analyst: Session) -> str:
+    products = analyst.get("/api/v1/risk-lab/actuarial/products")
+    known = next((item for item in products if item["name"] == DEFICIT_PRODUCT["name"]), None)
+    if known is not None:
+        return str(known["id"])
+    return str(analyst.post("/api/v1/risk-lab/actuarial/products", DEFICIT_PRODUCT)["id"])
+
+
+def tell_insurance_story(password: str) -> str:
+    """Lit la marge une fois : le tarif est refait à la première lecture, l'écran n'attendra pas."""
+    analyst = sign_in(ANALYST_EMAIL, password)
+    model_id = pricing_model_id(analyst)
+    product_id = deficit_product_id(analyst)
+    margins = analyst.get(
+        f"/api/v1/risk-lab/actuarial/margins?modelId={model_id}&productId={product_id}"
+    )
+    observed_ratio = margins["current"]["observedRatio"]
+    if observed_ratio <= 1:
+        raise StoryError(f"le produit n'est plus déficitaire : {observed_ratio:.3f}")
+    shown = f"{observed_ratio * 100:.1f}".replace(".", ",")
+    return f"{DEFICIT_PRODUCT['name']} : {shown} % de sinistres observés sur primes"
 
 
 def main() -> int:

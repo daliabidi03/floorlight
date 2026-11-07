@@ -7,7 +7,7 @@ Ce guide sert à préparer la présentation : le scénario de démonstration en 
 À faire la veille, puis à revérifier une heure avant.
 
 1. `MARKET_SESSION_HOURS=ignored task up` : les ordres s'exécutent même si la Bourse de New York est fermée.
-2. `task seed` : comptes de démonstration et histoire. La commande affiche les quatre situations créées.
+2. `task seed` : comptes de démonstration et histoire. La commande affiche les quatre situations créées, et prépare le calcul des marges : sans elle, la première lecture après un redémarrage prend plusieurs secondes.
 3. Ouvrir `https://localhost:5443` et accepter le certificat autosigné.
 4. Ouvrir trois fenêtres privées, une par compte. Le mot de passe est `DEMO_ACCOUNTS_PASSWORD` dans `.env`.
 

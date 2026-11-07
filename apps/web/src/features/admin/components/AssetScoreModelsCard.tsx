@@ -133,7 +133,7 @@ export function AssetScoreModelsCard() {
         {error !== null && (
           <ErrorState message="Les versions sont indisponibles pour le moment." onRetry={retry} />
         )}
-        {error === null && models === null && <Skeleton className="h-32" />}
+        {error === null && models === null && <Skeleton className="h-[28rem]" />}
         {models !== null && models.length === 0 && (
           <EmptyState
             title="Aucune version entraînée"

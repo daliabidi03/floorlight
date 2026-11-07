@@ -107,7 +107,7 @@ test.describe("captures du guide utilisateur", () => {
     await page.goto("/actuarial?onglet=margins");
     await page.getByLabel("Tarif mesuré").selectOption({ label: "Tarif par arbres de décision" });
     await page.getByLabel("Produit mesuré").selectOption({ label: "Auto sans chargement" });
-    await expect(page.getByText("Produit déficitaire")).toBeVisible();
+    await expect(page.getByText("Produit déficitaire")).toBeVisible({ timeout: 60_000 });
     await shoot(page, "31-marges");
     await open(page, "/actuarial?onglet=pricing", "32-tarification");
     await open(page, "/actuarial?onglet=reserving", "33-provisions");
