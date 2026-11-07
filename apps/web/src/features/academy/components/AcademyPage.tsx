@@ -10,6 +10,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { useCourses } from "../hooks/useCourses";
 import { useLearningProgress } from "../hooks/useLearningProgress";
 import { AssetClassSheets } from "./AssetClassSheets";
+import { AssistantCard } from "./AssistantCard";
 import { CourseCard } from "./CourseCard";
 
 const SKELETON_COURSES = 3;
@@ -57,6 +58,7 @@ export function AcademyPage() {
           </div>
         }
       />
+      <AssistantCard />
       {isLoading && (
         <div aria-busy="true" className="flex flex-col gap-4">
           <Skeleton className="h-36 w-full" />

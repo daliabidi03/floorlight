@@ -22,9 +22,15 @@ interface PriceMoveModalProps {
  * ce panneau dit ce qui s'est passé autour, avec sa source, son heure et sa distance. Il ne désigne
  * jamais de cause.
  */
+const MODEL_REASONS = 3;
+
 export function PriceMoveModal({ symbol, anomaly, onClose }: PriceMoveModalProps) {
   const timezone = usePreferencesStore((state) => state.timezone);
   const { context, problem, retry } = usePriceMoveContext(symbol, anomaly.day);
+  // SHAP : une contribution négative pousse la séance vers l'anomalie
+  const modelReasons = [...anomaly.contributions]
+    .sort((first, second) => first.contribution - second.contribution)
+    .slice(0, MODEL_REASONS);
   return (
     <Modal
       open
@@ -49,6 +55,18 @@ export function PriceMoveModal({ symbol, anomaly, onClose }: PriceMoveModalProps
         {context !== null && (
           <>
             <TakeawayLine>{context.sentence}</TakeawayLine>
+            {modelReasons.length > 0 && (
+              <section aria-label="Ce que le modèle a vu" className="flex flex-col gap-2">
+                <h3 className="text-sm font-medium text-text">Ce que le modèle a vu</h3>
+                <ul className="flex flex-col gap-1">
+                  {modelReasons.map((item) => (
+                    <li key={item.feature} className="text-sm text-text">
+                      {item.label}
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
             {context.events.length > 0 && (
               <section aria-label="Calendrier économique" className="flex flex-col gap-2">
                 <h3 className="flex items-center gap-2 text-sm font-medium text-text">

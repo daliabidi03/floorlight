@@ -185,3 +185,32 @@ Sur la fiche d'une obligation, l'utilisateur règle une courbe et voit son prix 
 **Aucun prix du laboratoire ne devient un cours :** rien n'est enregistré, la réponse est un calcul, sous le badge « Calculé », avec la phrase « ni un cours, ni une prévision ».
 
 **Écarté :** calibrer Vasicek sur la courbe. Le but est de voir ce que chaque paramètre change, pas de produire un modèle de plus.
+
+## D11 — L'assistant pédagogique répond avec le glossaire, et dit quand il ne sait pas (EXT-09)
+
+| Option | Pour | Contre |
+|---|---|---|
+| **Un moteur local sur le glossaire et les leçons (retenue)** | gratuit, sans clé, sans donnée envoyée ; ses réponses sont vérifiables, car ce sont celles de l'Académie | ne reformule pas, et ne répond qu'au vocabulaire |
+| Un modèle de langue externe | des réponses plus souples | un service payant ou une clé obligatoire, et des réponses qu'on ne peut pas garantir |
+
+**Un adaptateur :** `VocabularyAssistant` est une interface. Le moteur livré, `GlossaryAssistant`, rapproche les mots de la question de ceux des termes (F-EXT-12). Un autre moteur pourrait s'y brancher sans toucher au reste.
+
+**Rien d'inventé :** sous le seuil, il répond que le mot n'est pas dans le glossaire. Le cahier ne lui demande que le vocabulaire : c'est son périmètre.
+
+**Désactivable :** `floorlight.assistant.enabled=false`, et la carte disparaît de l'Académie.
+
+## D12 — La visite guidée ne fait que naviguer (EXT-13)
+
+**Un panneau, pas un voile :** un `section` étiqueté, non bloquant, dans le coin de l'écran. La page reste utilisable et lisible, avec ses vraies données ; un cadre lumineux désigne l'élément expliqué.
+
+**Au clavier et au lecteur d'écran :** le titre de l'étape reçoit le focus à chaque changement, donc il est annoncé. Échap met en pause. Le cadre est purement visuel.
+
+**Quittable et reprenable :** l'étape reste en mémoire dans le navigateur, même après un rechargement, et le menu du compte propose de reprendre.
+
+**Proposée une fois :** une carte sur le tableau de bord à la première connexion, jamais une fenêtre qui s'impose.
+
+**Le mode démonstration** enchaîne les étapes toutes les 8 secondes pour la soutenance. **Aucune étape n'écrit :** la visite ne fait qu'ouvrir des pages. Quitter rend la main à tout moment.
+
+**Mouvement réduit :** ni le panneau ni le cadre ne s'animent, donc rien à désactiver.
+
+**Écarté :** une bibliothèque de visite. Elle apporterait un voile modal et un poids de plus pour ce que 150 lignes font.

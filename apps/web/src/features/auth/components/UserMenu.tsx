@@ -2,6 +2,7 @@ import { LogOut, UserRound } from "lucide-react";
 import { Popover } from "radix-ui";
 import { Link } from "react-router";
 
+import { TourMenuActions } from "@/features/tour/components/TourMenuActions";
 import { Button } from "@/shared/ui/Button";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { ThemeToggle } from "@/shared/ui/ThemeToggle";
@@ -51,6 +52,7 @@ export function UserMenu() {
               Mon profil
             </Link>
           </Popover.Close>
+          <TourMenuActions />
           {/* Sur un téléphone, la barre du haut n'a plus la place du bouton de thème */}
           <div className="sm:hidden">
             <ThemeToggle hasLabel />

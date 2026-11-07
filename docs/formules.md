@@ -2251,3 +2251,11 @@ Valeur à un cours P = capital restant + quantité × P. Rendement = valeur / C 
 Prix d'une obligation au coupon de 5 %, à deux ans, sur une courbe plate à 5 % : 5 × e^(−0,05) + 105 × e^(−0,10) = 4,756 + 95,009 = 99,765.
 
 **Unité :** taux annuel continu, et prix pour un nominal de 100. **Source :** O. Vasicek, « An Equilibrium Characterization of the Term Structure », *Journal of Financial Economics*, 1977. **Test :** `test_curve_lab.py`.
+
+### F-EXT-12 — Le rapprochement de l'assistant
+
+**Définition.** Mots utiles de la question Q et du terme T : sans accents, sans casse, sans mots vides, au singulier. Trouvés = |Q ∩ T|. Score = max(trouvés / |T|, trouvés / |Q|), plus 1 si le terme figure tel quel dans la question. Le meilleur score répond s'il atteint 0,6 ; à égalité, le terme qui a le plus de mots trouvés.
+
+**Exemple à la main.** « Que veut dire Sharpe ? » : Q = {sharpe}. « Ratio de Sharpe » : T = {ratio, sharpe}. Trouvés = 1 ; score = max(1/2, 1/1) = 1 : réponse. « Le ratio d'endettement » : Q = {ratio, endettement} ; score = max(1/2, 1/2) = 0,5 : pas de réponse.
+
+**Unité :** score sans unité. **Test :** `GlossaryAssistantTest`.
