@@ -24,6 +24,7 @@ from typing import Protocol
 from redis import Redis
 
 from app.domain.bond_pricing import FixedRateBond, year_fraction, yield_to_maturity
+from app.domain.catalogue_filter import QuoteFigures
 from app.domain.fundamentals import (
     CommodityFactor,
     CompanyFigure,
@@ -114,6 +115,20 @@ class RedisLatestQuotes:
                 quote = json.loads(message)
                 changes[symbol] = Decimal(quote["price"]) - Decimal(quote["previousClose"])
         return changes
+
+    def quote_figures(self, symbols: Sequence[str]) -> dict[str, QuoteFigures]:
+        """Dernier cours et clôture de la veille de plusieurs instruments, pour le tri (EXT-22)."""
+        if not symbols:
+            return {}
+        messages = self.redis.mget([latest_quote_key(symbol) for symbol in symbols])
+        figures: dict[str, QuoteFigures] = {}
+        for symbol, message in zip(symbols, messages, strict=True):
+            if message is not None:
+                quote = json.loads(message)
+                figures[symbol] = QuoteFigures(
+                    Decimal(quote["price"]), Decimal(quote["previousClose"])
+                )
+        return figures
 
 
 @dataclass(frozen=True, slots=True)

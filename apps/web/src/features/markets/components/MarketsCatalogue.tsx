@@ -101,6 +101,10 @@ export function MarketsCatalogue({
             onNeedMore={pages.fetchNextPage}
             marketsByCode={marketsByCode}
             feedStatus={feedStatus}
+            sort={query.sort}
+            onSortChange={(sort) => {
+              change({ ...query, sort });
+            }}
           />
         </>
       )}

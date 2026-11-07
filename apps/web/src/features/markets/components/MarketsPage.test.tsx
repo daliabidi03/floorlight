@@ -278,6 +278,50 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     expect(askedTexts).toEqual(["", "coca"]);
   });
 
+  it("trie les colonnes par le serveur, dans les deux sens, et le garde dans l'adresse (EXT-22)", async () => {
+    const asked: string[] = [];
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      "GET /api/v1/market/instruments/page": (_init, url) => {
+        asked.push(`${url.searchParams.get("sort") ?? ""} ${url.searchParams.get("order") ?? ""}`);
+        return jsonResponse(200, fakeInstrumentPage(FAKE_INSTRUMENTS, url.searchParams));
+      },
+    });
+    const { router } = await renderAppAt("/markets");
+    const user = userEvent.setup();
+    const table = await instrumentTable();
+    const header = within(table).getByRole("columnheader", { name: /Variation/ });
+    expect(header).toHaveAttribute("aria-sort", "none");
+
+    await user.click(within(header).getByRole("button", { name: /trier par ordre décroissant/ }));
+    await waitFor(() => {
+      expect(header).toHaveAttribute("aria-sort", "descending");
+    });
+    expect(router.state.location.search).toBe("?tri=variation&ordre=desc");
+
+    await user.click(within(header).getByRole("button", { name: /trier par ordre croissant/ }));
+    await waitFor(() => {
+      expect(header).toHaveAttribute("aria-sort", "ascending");
+    });
+
+    await user.click(within(header).getByRole("button", { name: /retirer le tri/ }));
+    await waitFor(() => {
+      expect(header).toHaveAttribute("aria-sort", "none");
+    });
+    expect(asked).toEqual([" ", "DAY_CHANGE DESC", "DAY_CHANGE ASC"]);
+  });
+
+  it("garde les classes d'actifs dans la barre des filtres (EXT-22)", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
+    await renderAppAt("/markets");
+
+    const bar = await screen.findByRole("group", { name: "Filtres des instruments" });
+    expect(within(bar).getByRole("group", { name: "Classe d'actif" })).toBeInTheDocument();
+    expect(within(bar).getByLabelText("Rechercher un instrument")).toBeInTheDocument();
+    expect(within(bar).getByRole("button", { name: /Filtres/ })).toBeInTheDocument();
+  });
+
   it("ne dessine que les lignes visibles et demande la suite à l'approche de la fin", async () => {
     stubPlatform({
       ...sessionHandlers(TRADER),

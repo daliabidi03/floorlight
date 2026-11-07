@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ANONYMOUS_HANDLERS, stubPlatform } from "@/test/fake-api";
@@ -57,6 +58,33 @@ describe("fiche d'un instrument pour un visiteur (ADR-029 D2, D3)", () => {
       "href",
       "/login?redirection=%2Fmarkets%2FUST-2031",
     );
+  });
+
+  it("rien de l'ancienne fiche publique ne disparaît : chaque carte vit dans son onglet (EXT-23)", async () => {
+    visitorPlatform();
+    await renderAppAt("/markets/UST-2031");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("tab", { name: "Données et provenance" }));
+    expect(await screen.findByRole("heading", { name: /^Caractéristiques/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Horaires/ })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: /^Historique/ })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("tab", { name: "Liens officiels" }));
+    expect(await screen.findByRole("heading", { name: "Liens officiels" })).toBeInTheDocument();
+    // Trader reste à portée de vue, quel que soit l'onglet
+    expect(screen.getByRole("link", { name: "Se connecter pour trader" })).toBeInTheDocument();
+  });
+
+  it("ne demande pas les bougies ni les titres tant que leur onglet n'est pas ouvert", async () => {
+    const fetchSpy = visitorPlatform();
+    await renderAppAt("/markets/UST-2031?onglet=liens");
+
+    await screen.findByRole("heading", { name: "Liens officiels" });
+
+    const asked = fetchSpy.mock.calls.map(([input]) => input);
+    expect(asked.some((url) => url.includes("/candles"))).toBe(false);
+    expect(asked.some((url) => url.includes("/public/news"))).toBe(false);
   });
 
   it("le graphique prend la place de son squelette sans recréer la carte", async () => {

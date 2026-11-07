@@ -10,11 +10,14 @@ from typing import Protocol
 from app.domain.catalogue_filter import (
     CatalogueFacets,
     CatalogueFilter,
+    CatalogueSort,
     InstrumentPage,
     LiveState,
+    QuoteFigures,
     day_move_of,
     filter_catalogue,
     page_of,
+    sort_instruments,
 )
 from app.domain.instrument import AssetClass, Instrument, Market
 from app.domain.instrument_search import SearchHit, search
@@ -90,6 +93,8 @@ class DayChanges(Protocol):
 
     def day_changes(self, symbols: Sequence[str]) -> dict[str, Decimal]: ...
 
+    def quote_figures(self, symbols: Sequence[str]) -> dict[str, QuoteFigures]: ...
+
 
 def describe_market(market: Market, now: datetime) -> MarketView:
     """État de la place maintenant, et les jours hors de l'ordinaire à venir (date locale)."""
@@ -142,7 +147,8 @@ class CatalogueService:
         ordres) et le sens de leur variation du jour, lu sur leur dernière cotation publiée : la
         variation que montre la liste (ADR-022 D10)."""
         instruments = self._active_catalogue().instruments
-        changes = quotes.day_changes([instrument.symbol for instrument in instruments])
+        symbols = [instrument.symbol for instrument in instruments]
+        changes = quotes.day_changes(symbols)
         tradable = tradable_now(
             self.repository.list_markets(), instruments, at, is_schedule_enforced
         )
@@ -153,15 +159,27 @@ class CatalogueService:
                 for symbol, change in changes.items()
                 if (move := day_move_of(change)) is not None
             },
+            figures=quotes.quote_figures(symbols),
         )
 
     def page_instruments(
-        self, catalogue_filter: CatalogueFilter, live: LiveState, page: int, size: int
+        self,
+        catalogue_filter: CatalogueFilter,
+        live: LiveState,
+        page: int,
+        size: int,
+        sort: CatalogueSort | None = None,
     ) -> tuple[InstrumentPage, CatalogueFacets]:
-        """Une page des instruments actifs qui passent les filtres, les mieux trouvés d'abord, et
-        les options de chaque filtre comptées avec les autres filtres choisis."""
+        """Une page des instruments actifs qui passent les filtres, triés sur la colonne choisie ou,
+        sans tri, les mieux trouvés d'abord, et les options de chaque filtre comptées avec les
+        autres filtres choisis."""
         filtered = filter_catalogue(self._active_catalogue().instruments, catalogue_filter, live)
-        return page_of(filtered.instruments, page, size), filtered.facets
+        instruments = (
+            filtered.instruments
+            if sort is None
+            else sort_instruments(filtered.instruments, sort, live)
+        )
+        return page_of(instruments, page, size), filtered.facets
 
     def whole_catalogue_json(self, serialize: Callable[[list[Instrument]], bytes]) -> bytes:
         """Tous les instruments actifs, en JSON, reconstruits seulement quand le catalogue a

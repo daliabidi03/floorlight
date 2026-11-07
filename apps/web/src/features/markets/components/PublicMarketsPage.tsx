@@ -89,8 +89,12 @@ export function PublicMarketsPage() {
       </p>
 
       <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
-          <label className="relative block lg:w-80">
+        <div
+          role="group"
+          aria-label="Filtres des instruments"
+          className="glass-bar flex flex-col gap-2 rounded-card border border-border p-2 md:flex-row md:items-center"
+        >
+          <label className="relative block md:w-56 md:shrink-0">
             <span className="sr-only">Rechercher un instrument</span>
             <Search
               size={16}
@@ -108,19 +112,22 @@ export function PublicMarketsPage() {
               className="min-h-11 w-full rounded-field border border-border bg-surface-1 pr-3 pl-9 text-sm text-text placeholder:text-text-muted"
             />
           </label>
-          <FilterPills<AssetClass>
-            label="Classe d'actifs"
-            value={query.assetClass}
-            allOption={{ label: "Toutes", count: catalogue?.totalCount ?? null }}
-            options={ASSET_CLASSES.map((assetClass) => ({
-              value: assetClass,
-              label: ASSET_CLASS_LABELS[assetClass].plural,
-              count: classCounts.get(assetClass) ?? (catalogue === null ? null : 0),
-            }))}
-            onChange={(assetClass) => {
-              show({ ...query, assetClass });
-            }}
-          />
+          <div className="min-w-0 flex-1">
+            <FilterPills<AssetClass>
+              label="Classe d'actifs"
+              layout="line"
+              value={query.assetClass}
+              allOption={{ label: "Toutes", count: catalogue?.totalCount ?? null }}
+              options={ASSET_CLASSES.map((assetClass) => ({
+                value: assetClass,
+                label: ASSET_CLASS_LABELS[assetClass].plural,
+                count: classCounts.get(assetClass) ?? (catalogue === null ? null : 0),
+              }))}
+              onChange={(assetClass) => {
+                show({ ...query, assetClass });
+              }}
+            />
+          </div>
           <TogglePill
             label="Ouverts maintenant"
             count={catalogue?.facets.tradableNow ?? null}
@@ -144,7 +151,14 @@ export function PublicMarketsPage() {
                 <span className="font-numeric">{formatPlainNumber(catalogue.totalCount)}</span>{" "}
                 {catalogue.totalCount > 1 ? "instruments" : "instrument"}
               </p>
-              <PublicInstrumentTable rows={catalogue.items} placesByCode={placesByCode} />
+              <PublicInstrumentTable
+                rows={catalogue.items}
+                placesByCode={placesByCode}
+                sort={query.sort}
+                onSortChange={(sort) => {
+                  show({ ...query, sort });
+                }}
+              />
               <Pagination
                 page={catalogue.page}
                 pageCount={Math.ceil(catalogue.totalCount / PUBLIC_PAGE_SIZE)}

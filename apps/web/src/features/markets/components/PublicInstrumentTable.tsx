@@ -7,17 +7,22 @@ import type {
 } from "@/shared/lib/api/generated/market-engine";
 import { ChangeValue } from "@/shared/ui/ChangeValue";
 import { DataBadge } from "@/shared/ui/DataBadge";
+import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
+import type { CatalogueSort } from "../utils/catalogue-query";
 import { ASSET_CLASS_LABELS } from "../utils/labels";
 import { formatPrice } from "../utils/price-format";
 import { changeRatioOf, QUOTE_SOURCE_BADGES } from "../utils/public-quote";
 import { NonTradableBadge } from "./NonTradableBadge";
 import { SessionStateBadge } from "./SessionStateBadge";
+import { ariaSortOf, SortHeader } from "./SortHeader";
 
 interface PublicInstrumentTableProps {
   rows: PublicInstrumentRow[];
   placesByCode: Map<string, PublicPlaceResponse>;
+  sort: CatalogueSort | null;
+  onSortChange: (sort: CatalogueSort | null) => void;
 }
 
 const NO_VALUE = <span className="text-text-muted">—</span>;
@@ -50,24 +55,60 @@ function PriceCell({ row }: { row: PublicInstrumentRow }) {
  * Le catalogue d'un visiteur (ADR-029 D2, D3) : chaque instrument mène à sa fiche publique ; un
  * cours de fournisseur tiers est nommé « Réservé aux inscrits », jamais remplacé par un autre.
  */
-export function PublicInstrumentTable({ rows, placesByCode }: PublicInstrumentTableProps) {
+export function PublicInstrumentTable({
+  rows,
+  placesByCode,
+  sort,
+  onSortChange,
+}: PublicInstrumentTableProps) {
   return (
     <div className="relative overflow-x-auto">
       <table className="w-full text-sm">
         <caption className="sr-only">Instruments du catalogue</caption>
         <thead>
           <tr className="border-b border-border text-left text-text-muted">
-            <th scope="col" className="py-3 pr-4 font-medium">
-              <TermLabel label="Instrument" code="instrument" />
+            <th scope="col" aria-sort={ariaSortOf(sort, "NAME")} className="py-2 pr-4 font-medium">
+              <SortHeader label="Instrument" column="NAME" sort={sort} onChange={onSortChange} />
+              <InfoBubble code="instrument" label="Instrument" />
             </th>
-            <th scope="col" className="py-3 pr-4 text-right font-medium md:text-left">
-              <TermLabel label="Dernier cours" code="last-price" />
+            <th
+              scope="col"
+              aria-sort={ariaSortOf(sort, "LAST_PRICE")}
+              className="py-2 pr-4 text-right font-medium md:text-left"
+            >
+              <SortHeader
+                label="Dernier cours"
+                column="LAST_PRICE"
+                sort={sort}
+                onChange={onSortChange}
+              />
+              <InfoBubble code="last-price" label="Dernier cours" />
             </th>
-            <th scope="col" className="hidden py-3 pr-4 font-medium md:table-cell">
-              <TermLabel label="Variation" code="price-change" />
+            <th
+              scope="col"
+              aria-sort={ariaSortOf(sort, "DAY_CHANGE")}
+              className="hidden py-2 pr-4 font-medium md:table-cell"
+            >
+              <SortHeader
+                label="Variation"
+                column="DAY_CHANGE"
+                sort={sort}
+                onChange={onSortChange}
+              />
+              <InfoBubble code="price-change" label="Variation" />
             </th>
-            <th scope="col" className="hidden py-3 pr-4 font-medium lg:table-cell">
-              <TermLabel label="Place de cotation" code="exchange" />
+            <th
+              scope="col"
+              aria-sort={ariaSortOf(sort, "MARKET")}
+              className="hidden py-2 pr-4 font-medium lg:table-cell"
+            >
+              <SortHeader
+                label="Place de cotation"
+                column="MARKET"
+                sort={sort}
+                onChange={onSortChange}
+              />
+              <InfoBubble code="exchange" label="Place de cotation" />
             </th>
             <th scope="col" className="hidden py-3 font-medium lg:table-cell">
               <TermLabel label="Classe d'actifs" code="asset-class" />

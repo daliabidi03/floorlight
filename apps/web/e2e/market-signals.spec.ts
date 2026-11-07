@@ -14,7 +14,7 @@ test.describe("signaux de marché sur la plateforme démarrée", () => {
   test("un analyste lit le régime de KO et ses séances inhabituelles", async ({ page }) => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, "analyste@floorlight.test");
-    await page.goto("/markets/KO");
+    await page.goto("/markets/KO?onglet=technique");
 
     const card = page.getByRole("region", { name: "Régime de marché et séances inhabituelles" });
     await expect(card.getByText(/^(Hausse|Baisse) (calme|agitée)$/)).toBeVisible({
