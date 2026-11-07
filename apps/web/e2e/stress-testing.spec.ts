@@ -4,6 +4,7 @@ import { analyzeAccessibility } from "./accessibility";
 import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
 
 const ANALYST_EMAIL = "analyste@floorlight.test";
+const RUN_TIMEOUT_MS = 30_000;
 const GENERATION_TIMEOUT_MS = 30_000;
 const COMPARISON_TIMEOUT_MS = 90_000;
 
@@ -44,12 +45,22 @@ test.describe("stress testing sur la plateforme démarrée", () => {
 
     await page.getByRole("button", { name: "Hausse des taux", exact: true }).click();
     await page.getByRole("button", { name: "Chocs simultanés", exact: true }).click();
+    // L'écran montre d'abord le dernier résultat ; le nouveau le remplace, et remet ses choix à zéro.
+    // La liste n'est relue qu'à la fin du calcul : c'est elle qui dit que le nouveau résultat arrive.
+    const listRefreshed = page.waitForResponse(
+      (response) =>
+        response.request().method() === "GET" &&
+        new URL(response.url()).pathname === "/api/v1/risk-lab/stress-tests",
+      { timeout: RUN_TIMEOUT_MS },
+    );
     await page.getByRole("button", { name: "Lancer le stress test" }).click();
+    await listRefreshed;
+    await page.waitForLoadState("networkidle");
 
     const result = page.getByRole("table", {
       name: "Avant et après le scénario : Banques islamiques tunisiennes (3)",
     });
-    await expect(result).toBeVisible({ timeout: 30_000 });
+    await expect(result).toBeVisible({ timeout: RUN_TIMEOUT_MS });
     await expect(result).toContainText("Ratio de solvabilité");
     await expect(result).toContainText("Financements non performants");
     await expect(page.getByText(/dépôts participatifs absorbent/)).toBeVisible();
