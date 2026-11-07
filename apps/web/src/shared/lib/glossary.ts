@@ -154,6 +154,8 @@ export const GLOSSARY_CODES = [
   "monte-carlo-var",
   "beta",
   "sharpe-ratio",
+  "overtrading",
+  "disposition-effect",
   "overfitting",
   "deflated-sharpe",
   "block-bootstrap",

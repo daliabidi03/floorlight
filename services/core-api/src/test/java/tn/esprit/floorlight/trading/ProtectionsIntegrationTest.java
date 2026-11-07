@@ -140,6 +140,22 @@ class ProtectionsIntegrationTest {
     }
 
     @Test
+    void theCoachSaysThatTheStopLossClosedThePosition() throws InterruptedException {
+        order("BUY", "10", Map.of());
+        assertThat(protect(Map.of("stopLossPrice", "95"))).hasStatusOk();
+
+        newPrice("94.50");
+
+        assertThat(automaticSale("STOP_LOSS")).isPresent();
+        JsonNode debrief = api.body(api.get("/api/v1/portfolios/" + portfolioId + "/debrief", trader));
+        JsonNode position = debrief.get("positions").get(0);
+        assertThat(position.get("exitSource").asString()).isEqualTo("STOP_LOSS");
+        assertThat(position.get("hasStopLoss").asBoolean()).isTrue();
+        assertThat(new BigDecimal(position.get("realizedPnl").asString()).signum())
+                .isNegative();
+    }
+
+    @Test
     void aStopLossSellsTheWholePositionWhenThePriceFallsToIt() throws InterruptedException {
         order("BUY", "10", Map.of());
         assertThat(protect(Map.of("stopLossPrice", "95"))).hasStatusOk();

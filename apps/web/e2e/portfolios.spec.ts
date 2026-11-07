@@ -2,6 +2,7 @@ import { expect, type Page, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
 import { INTERFACE_PORTFOLIO_ID } from "./interface-portfolios";
+import { marketOrder } from "./orders";
 import { THEME_VARIANTS, usePreferences } from "./preferences";
 import {
   collectConsoleProblems,
@@ -87,6 +88,40 @@ test.describe("écrans des portefeuilles (interface seule)", () => {
  */
 test.describe("portefeuilles sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
+
+  test("le coach explique une position fermée et lit les habitudes (EXT-03)", async ({ page }) => {
+    test.setTimeout(120_000);
+    const consoleProblems = collectConsoleProblems(page);
+    await signInAsNewClient(page, "coach");
+    await page.goto("/portfolios");
+    await page.getByRole("button", { name: "Ouvrir mon premier portefeuille" }).click();
+    const opening = page.getByRole("dialog", { name: "Ouvrir un portefeuille" });
+    await opening.getByLabel("Nom").fill("Coach");
+    await opening.getByLabel("Devise de référence", { exact: true }).selectOption("USD");
+    await opening.getByRole("button", { name: "Ouvrir" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Coach" })).toBeVisible();
+    const address = page.url();
+
+    await expect(page.getByText("Aucune position fermée pour l'instant")).toBeVisible();
+
+    await expect(marketOrder(page, "Acheter", "KO", "2")).resolves.toContain("Ordre exécuté");
+    await expect(marketOrder(page, "Vendre", "KO", "2")).resolves.toContain("Ordre exécuté");
+
+    await page.goto(address);
+    await page.getByRole("tab", { name: /^Fermées/ }).click();
+    await page.getByRole("button", { name: "Comprendre la position KO" }).click();
+    const debrief = page.getByRole("dialog", { name: "Débriefing de KO" });
+    await expect(debrief).toContainText("Vous avez acheté 2 KO");
+    await expect(debrief).toContainText("Vous avez fermé la position vous-même.");
+    await expect(debrief).toContainText("Aucun stop-loss ne la couvrait");
+    const axe = await analyzeAccessibility(page);
+    expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    await page.keyboard.press("Escape");
+
+    await expect(page.getByRole("heading", { name: "Vos habitudes de trading" })).toBeVisible();
+    await expect(page.getByText("Pas encore assez de positions").first()).toBeVisible();
+    expect(consoleProblems).toEqual([]);
+  });
 
   test("un nouveau client ouvre, renomme et réinitialise ses portefeuilles", async ({
     page,

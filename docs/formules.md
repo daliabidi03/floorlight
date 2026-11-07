@@ -2167,3 +2167,40 @@ La première séance connue n'a pas de veille : son g vaut 1.
 **Exemple à la main.** Clôture de la veille 100. Séance tirée : g = 1,01 et s = 0,98. Ouverture 101, clôture 98,98.
 
 **Unité :** prix, puis valeur du portefeuille en devise de l'instrument. **Source :** H. R. Künstler, « The Jackknife and the Bootstrap for General Stationary Observations », *The Annals of Statistics*, 1989. **Test :** `test_blocks_keep_neighbouring_sessions_together`, `test_a_resampled_history_keeps_the_calendar_and_the_warm_up`, `test_a_period_starting_with_the_history_does_not_read_its_last_session`.
+
+### F-EXT-04 — Les chiffres d'une position fermée
+
+**Définition.** Mouvement du cours = prix moyen de sortie / prix moyen d'entrée − 1. P&L réalisé : F-TRD-09, frais compris. Frais = somme des lignes de frais du journal, sur le même instrument, entre l'ouverture et la fermeture. Gain avant frais = P&L réalisé + frais.
+
+**Exemple à la main.** 10 titres achetés à 100 et revendus à 110, frais 1 + 1 + 2 = 4. Gain avant frais 100, P&L réalisé 96, mouvement +10 %.
+
+**Unité :** devise du portefeuille, et part pour le mouvement. **Test :** `DebriefIntegrationTest.aClosedPositionIsToldWithItsExecutionsFeesAndExit`, `debrief.test.ts`.
+
+### F-EXT-05 — Le sur-trading
+
+**Définition.** Détecté si l'une des deux conditions est vraie :
+
+1. au moins 10 positions fermées en 7 jours glissants ;
+2. à partir de 5 positions, frais totaux / somme des gains avant frais des positions gagnantes ≥ 30 %.
+
+Sans gain avant frais, la part n'existe pas et seule la première condition s'applique.
+
+**Exemple à la main.** 5 positions à 7 de net et 3 de frais : 15 de frais pour 50 de gains avant frais, soit 30 % : détecté.
+
+**Unité :** part, et nombre de positions. **Source :** B. M. Barber et T. Odean, « Trading Is Hazardous to Your Wealth », *The Journal of Finance*, 2000 (l'idée que l'activité coûte) ; les seuils sont des choix pédagogiques. **Test :** `TradingHabitsTest` (`feesTakingAThirdOfTheGainsAreOvertrading`, `tenPositionsClosedInAWeekAreOvertradingWhateverTheFees`, `theWeekIsSlidingNotACalendarWeek`).
+
+### F-EXT-06 — L'effet de disposition
+
+**Définition.** À partir de 3 positions gagnantes et 3 perdantes : détention moyenne des pertes ≥ 1,5 × détention moyenne des gains.
+
+**Exemple à la main.** Gains gardés 4 h, pertes gardées 8 h : 8 ≥ 6, détecté. Pertes gardées 6 h : 6 ≥ 6, détecté aussi, le seuil est inclus.
+
+**Unité :** heures. **Source :** H. Shefrin et M. Statman, « The Disposition to Sell Winners Too Early and Ride Losers Too Long », *The Journal of Finance*, 1985 ; le seuil est un choix pédagogique. **Test :** `lossesKeptLongerThanGainsAreTheDispositionEffect`, `theRatioAtOneAndAHalfIsDetected`, `theDispositionEffectNeedsGainsAndLosses`.
+
+### F-EXT-07 — L'absence de stop-loss
+
+**Définition.** Une position est couverte si un stop-loss ou un stop suiveur a existé pendant sa vie ; un take-profit seul ne limite aucune perte. À partir de 3 positions : positions sans couverture / positions ≥ 50 %.
+
+**Exemple à la main.** 2 positions sans stop sur 4 : 50 %, détecté. 1 sur 4 : 25 %, non détecté.
+
+**Unité :** part. **Test :** `halfThePositionsWithoutStopLossIsAHabit`, `oneForgottenStopLossInFourIsNotAHabit`, `aTakeProfitAloneGuardsNoLoss`.

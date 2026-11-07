@@ -218,6 +218,17 @@ public class Protection {
         return symbol;
     }
 
+    /**
+     * Un stop-loss ou un stop suiveur a-t-il couvert ces instants ? Un take-profit seul ne limite
+     * aucune perte. Une protection close s'arrête à sa dernière mise à jour.
+     */
+    public boolean guardedLossesBetween(Instant from, Instant to) {
+        boolean limitsLosses = stopLossPrice != null || trailingPercent != null;
+        boolean hasStarted = !createdAt.isAfter(to);
+        boolean wasStillThere = status.isLive() || !updatedAt.isBefore(from);
+        return limitsLosses && hasStarted && wasStillThere;
+    }
+
     public ProtectionLevels levels() {
         return new ProtectionLevels(stopLossPrice, takeProfitPrice, trailingPercent);
     }

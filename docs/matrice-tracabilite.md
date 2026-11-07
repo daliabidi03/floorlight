@@ -220,7 +220,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 |---|---|---|---|---|---|---|
 | **EXT-01** | Machine à remonter le temps | P11 | market-engine · core-api `learning` | Académie › Scénarios | — | ⬜ |
 | **EXT-02** | Duel contre l'IA | P11 | ai-service · core-api `challenges` | Arène | — | ⬜ |
-| **EXT-03** | Coach de débriefing | P11 | core-api `learning`, `portfolio` | Portefeuilles (positions fermées) | — | ⬜ |
+| **EXT-03** | Coach de débriefing | P11 | core-api `trading`, `portfolio` (ADR-040 D4) | Portefeuilles › positions fermées (« Comprendre ») · « Vos habitudes de trading » · `GET /api/v1/portfolios/{portfolioId}/debrief` | `TradingHabitsTest` (F-EXT-05 à F-EXT-07) · `DebriefIntegrationTest` · `ProtectionTest` · `debrief.test.ts` · `TradingHabitsCard.test.tsx` · `e2e/portfolios.spec.ts` | ✅ |
 | **EXT-04** | Marché tunisien | P11 | market-engine | Marchés | — | ⬜ |
 | **EXT-05** | Filtre de conformité islamique | P11 | core-api `risk` | Portefeuilles | — | ⬜ |
 | **EXT-06** | Laboratoire de courbe des taux | P11 | market-engine | Fiche actif (obligations) | — | ⬜ |

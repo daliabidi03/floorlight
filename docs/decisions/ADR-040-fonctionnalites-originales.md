@@ -45,3 +45,22 @@
 **Graine fixe :** deux lancements donnent le même éventail. La graine est enregistrée et affichée.
 
 **Les chemins portent le badge « Synthétique » :** ils n'ont jamais eu lieu. Le « Backtest réel » reste à côté, et sa place dans la distribution est dite.
+
+## D4 — Le coach de débriefing lit, il ne conclut pas sur peu de positions (EXT-03)
+
+**Rien de nouveau n'est enregistré.** Une position garde déjà ses dates, ses prix moyens et son P&L ; le journal garde ses frais ; les exécutions disent quel ordre l'a fermée ; les protections disent si un stop la couvrait. Le coach rapproche ces faits à la demande : aucune table, aucune copie à tenir à jour.
+
+**Il vit dans `trading`,** qui dépend déjà de `portfolio` : le module `portfolio` n'expose qu'une lecture, `ClosedPositions`. La matrice prévoyait aussi `learning` : ce n'était pas nécessaire, le contenu pédagogique passe par le glossaire central.
+
+**Le serveur rend des faits, l'écran écrit les phrases.** Les nombres gardent ainsi le format fr-FR à un seul endroit.
+
+**Trois habitudes, trois règles écrites (F-EXT-05 à F-EXT-07),** chacune avec son minimum de positions. Sous ce minimum, le coach dit « Pas encore assez de positions » : deux pertes ne font pas un biais.
+
+| Option pour l'effet de disposition | Pour | Contre |
+|---|---|---|
+| **Durée de détention des gains et des pertes (retenue)** | se calcule sur les positions fermées ; simple à expliquer et à vérifier | une mesure indirecte du biais |
+| Mesure d'Odean (PGR et PLR) | la référence académique | demande de reconstituer les positions ouvertes à chaque vente, avec leur cours du moment |
+
+**Une position retirée par une réinitialisation n'est pas débriefée :** personne ne l'a vendue.
+
+**Limite :** les habitudes portent sur les 100 dernières positions d'un portefeuille. Le coach ne dit pas ce que le cours a fait entre l'entrée et la sortie : il faudrait relire les bougies, pour une phrase de plus.

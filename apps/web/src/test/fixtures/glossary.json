@@ -489,6 +489,14 @@
       "lessonSlug": "fiche-obligations"
     },
     {
+      "code": "disposition-effect",
+      "term": "Effet de disposition",
+      "definition": "La tendance à vendre vite ce qui gagne et à garder longtemps ce qui perd, pour ne pas reconnaître une perte. La perte reste ouverte, et elle peut grandir.",
+      "example": "Des gains gardés 4 heures et des pertes gardées 12 heures : 3 fois plus longtemps.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
       "code": "issuer",
       "term": "Émetteur",
       "definition": "État ou entreprise qui a emprunté en émettant l'obligation : c'est lui qui doit payer les coupons et rembourser.",
@@ -1613,6 +1621,14 @@
       "term": "Surapprentissage",
       "definition": "Une stratégie trop réglée sur le passé : elle a appris le hasard de cette période, pas une règle durable. Elle brille sur les séances vues et déçoit sur les autres.",
       "example": "Un Sharpe de 2,1 sur les séances vues et de 0,3 sur les séances gardées est un signal d'alerte.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
+      "code": "overtrading",
+      "term": "Sur-trading",
+      "definition": "Passer trop d'ordres : chaque aller-retour paie des frais, et ces frais finissent par manger les gains. Beaucoup d'activité ne veut pas dire de meilleurs résultats.",
+      "example": "Sur 100 USD gagnés avant frais, 35 USD de frais laissent 65 USD.",
       "category": "RISK",
       "lessonSlug": null
     },
