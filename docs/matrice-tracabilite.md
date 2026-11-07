@@ -16,10 +16,10 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 149 |
+| ✅ fait et testé | 151 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 6 |
 | ⬜ à faire | 0 |
-| ⏸ reportée (Phase 2B en attente) | 5 |
+| ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
 
