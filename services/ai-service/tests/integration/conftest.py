@@ -143,6 +143,9 @@ def database_url() -> Iterator[str]:
             connection.execute(text(f"CREATE ROLE ai_app LOGIN PASSWORD '{SERVICE_ROLE_PASSWORD}'"))
             connection.execute(text("CREATE SCHEMA ai AUTHORIZATION ai_app"))
             connection.execute(text("ALTER ROLE ai_app SET search_path = ai"))
+            # Comme infra/postgres/init : aucun droit par défaut, donc pas de table temporaire
+            connection.execute(text("REVOKE ALL ON DATABASE floorlight FROM PUBLIC"))
+            connection.execute(text("GRANT CONNECT ON DATABASE floorlight TO ai_app"))
         administrator.dispose()
         host = postgres.get_container_host_ip()
         port = postgres.get_exposed_port(5432)

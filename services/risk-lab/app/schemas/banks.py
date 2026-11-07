@@ -12,6 +12,7 @@ from app.domain.bank_panel import (
     indicator_label,
     indicators_of,
 )
+from app.domain.stress_assumptions import AssumptionUnit, StressAssumption
 from app.services.bank_catalogue import (
     SOURCE_LICENCE,
     SOURCE_NAME,
@@ -90,6 +91,34 @@ class BankDetailResponse(BankSummaryResponse):
     assumptions: list[str]
     reported: list[ReportedFigureResponse]
     source: BankSourceResponse
+
+
+class StressAssumptionResponse(CamelModel):
+    code: str
+    label: str
+    value: float
+    unit: AssumptionUnit
+    source: str
+
+
+class StressAssumptionsResponse(CamelModel):
+    assumptions: list[StressAssumptionResponse]
+    mention: str = "Hypothèse à valider par l'encadrant"
+
+
+def to_stress_assumptions(assumptions: list[StressAssumption]) -> StressAssumptionsResponse:
+    return StressAssumptionsResponse(
+        assumptions=[
+            StressAssumptionResponse(
+                code=item.code,
+                label=item.label,
+                value=item.value,
+                unit=item.unit,
+                source=item.source,
+            )
+            for item in assumptions
+        ]
+    )
 
 
 def _indicators(bank: Bank) -> list[IndicatorResponse]:

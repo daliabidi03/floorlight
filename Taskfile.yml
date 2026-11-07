@@ -119,6 +119,23 @@ tasks:
     cmds:
       - docker compose run --rm --build --no-deps -T backup sh -c '. /backup/lib.sh; list_backups'
 
+  db:clean-test:
+    desc: Retirer de la base locale ce que les parcours automatiques y ont laissé, après une sauvegarde (EXT-18)
+    cmds:
+      - task: db:backup
+        vars: { REASON: before-clean-test }
+      - task: db:clean-test:run
+
+  db:clean-test:run:
+    internal: true
+    preconditions:
+      - sh: grep -q '^APP_ENV=development' .env
+        msg: Réservé au développement (APP_ENV=development dans .env)
+    cmds:
+      - >-
+        docker compose exec -T postgres sh -c
+        'psql -Xq -U "$POSTGRES_USER" -d "$POSTGRES_DB"' < infra/scripts/clean_test_data.sql
+
   db:restore:
     desc: "Restaurer une sauvegarde : task db:restore NAME=<nom> (voir task db:backups) ; une sauvegarde de sécurité est prise avant"
     requires:
@@ -439,7 +456,7 @@ tasks:
     desc: Le choix des jobs de la CI (ADR-032) et les actions d'audit acceptées par core-api
     dir: infra/ci
     cmds:
-      - uv run -q --no-project --python 3.14 python -m unittest test_select_jobs test_audit_actions test_traceability test_seed_story
+      - uv run -q --no-project --python 3.14 python -m unittest test_select_jobs test_audit_actions test_traceability test_seed_story test_clean_test_data
 
   test:web:
     dir: "{{.WEB_DIR}}"
@@ -476,6 +493,8 @@ tasks:
     env:
       E2E_BASE_URL: https://localhost:5443
     cmds:
+      # Comptes et analyses des parcours retirés même après un échec (EXT-18)
+      - defer: { task: db:clean-test:run }
       # Un fichier précis : task test:e2e:stack -- e2e/risk-limits.spec.ts. La mesure des temps de
       # réponse, lancée seule avant les autres (playwright.config.ts), n'est alors pas rejouée.
       - npx playwright test {{if .CLI_ARGS}}--no-deps {{.CLI_ARGS}}{{end}}

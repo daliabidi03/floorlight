@@ -174,6 +174,8 @@
 
 **Les seuils se règlent** dans la console, entre 5 % et 50 %, sous `simulation_settings:manage`, avec une trace au journal d'audit (`ISLAMIC_SCREENING_CHANGED`).
 
+**Complété le 07/11/2026 (ADR-041 D2) :** seuils stricts, troisième seuil sur les revenus non conformes, mention « hypothèse à valider par l'encadrant ».
+
 ## D10 — Le laboratoire de courbe : deux modèles, et jamais un cours (EXT-06)
 
 Sur la fiche d'une obligation, l'utilisateur règle une courbe et voit son prix changer. **Nelson-Siegel** décrit la forme d'une courbe ; **Vasicek** la déduit de la dynamique du taux court, en forme fermée (F-EXT-11).

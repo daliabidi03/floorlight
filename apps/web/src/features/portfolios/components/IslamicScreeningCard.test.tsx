@@ -38,7 +38,9 @@ describe("conformité islamique (EXT-05)", () => {
           ],
           maxDebtShare: "0.30",
           maxCashShare: "0.30",
+          maxNonCompliantRevenueShare: "0.05",
           notice: "Filtre pédagogique inspiré de la norme 21 de l'AAOIFI.",
+          assumption: "Hypothèse à valider par l'encadrant",
         }),
     });
 
@@ -47,7 +49,10 @@ describe("conformité islamique (EXT-05)", () => {
     const table = await screen.findByRole("table", { name: /Filtre de conformité/ });
     expect(within(table).getByRole("row", { name: /KO/ })).toHaveTextContent(/Conforme.*20,0\s%/);
     expect(within(table).getByRole("row", { name: /AAPL/ })).toHaveTextContent(/Non évalué.*—/);
-    expect(screen.getByText(/au plus 30\s% et 30\s%/)).toBeVisible();
+    expect(
+      screen.getByText(/sous 30\s% et 30\s% de la capitalisation, revenus non conformes sous 5\s%/),
+    ).toBeVisible();
+    expect(screen.getByText("Hypothèse à valider par l'encadrant")).toBeVisible();
   });
 
   it("le dit quand il n'y a rien à filtrer", async () => {

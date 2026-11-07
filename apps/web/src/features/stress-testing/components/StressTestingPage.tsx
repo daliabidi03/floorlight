@@ -15,6 +15,7 @@ import { ScenarioGeneration } from "./ScenarioGeneration";
 import { ScenarioHeatmap } from "./ScenarioHeatmap";
 import { ScenarioList } from "./ScenarioList";
 import { ScenarioRanking } from "./ScenarioRanking";
+import { StressAssumptionsCard } from "./StressAssumptionsCard";
 import { StressRunResult } from "./StressRunResult";
 import { StressTestForm } from "./StressTestForm";
 
@@ -74,7 +75,12 @@ export function StressTestingPage() {
             {
               value: "models",
               label: "Modèles",
-              content: <ModelComparisonPanel />,
+              content: (
+                <div className="flex flex-col gap-6">
+                  <StressAssumptionsCard />
+                  <ModelComparisonPanel />
+                </div>
+              ),
             },
             {
               value: "banks",

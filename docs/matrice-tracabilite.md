@@ -1,13 +1,13 @@
 # Matrice de traçabilité — Floorlight
 
 > Exigence → phase → service et module → écran / endpoint → tests → statut.
-> Source des exigences : [`docs/01-cahier-des-charges.md`](01-cahier-des-charges.md) (160 identifiants, tous repris ici ; NFR-11 à NFR-13 ajoutées le 27/10/2026, EXT-11 le 29/10/2026, EXT-10, EXT-12 et EXT-13 le 31/10/2026, EXT-14 à EXT-16 le 31/10/2026). Plan des phases : [`PROMPTS.md`](../PROMPTS.md).
+> Source des exigences : [`docs/01-cahier-des-charges.md`](01-cahier-des-charges.md) (188 identifiants, tous repris ici ; NFR-11 à NFR-13 ajoutées le 27/10/2026, EXT-11 le 29/10/2026, EXT-10, EXT-12 et EXT-13 le 31/10/2026, EXT-14 à EXT-16 le 31/10/2026, EXT-17 à EXT-44 le 07/11/2026). Plan des phases : [`PROMPTS.md`](../PROMPTS.md).
 > Toutes les exigences sont obligatoires, y compris celles que le sujet formule au conditionnel (décision du 26/10/2026).
 > Mise à jour à chaque fin d'étape (CLAUDE.md, règle d'or 9). Une ligne ne passe à ✅ qu'avec une preuve dans la colonne « Tests » (test automatisé, commande ou capture).
 
 **Statuts :** ⬜ à faire · 🟨 en cours · ✅ fait et testé · ⏸ reportée (ajout de l'équipe mis en attente, ne bloque pas les autres phases)
 
-**Phases :** P0 Comprendre et planifier · P1 Socle et design system · P2 Identité, sécurité, audit · P2B Mise en ligne · P3 Marchés et données · P4 Trading, portefeuille, risque · P5 Stratégies et backtesting · P6 Académie et Arène · P7 IA marchés et XAI · P8 Stress testing bancaire et XAI · P9 Actuariat · P10 Administration et supervision · P11 Fonctionnalités originales · P12 Qualité finale et soutenance.
+**Phases :** P0 Comprendre et planifier · P1 Socle et design system · P2 Identité, sécurité, audit · P2B Mise en ligne · P3 Marchés et données · P4 Trading, portefeuille, risque · P5 Stratégies et backtesting · P6 Académie et Arène · P7 IA marchés et XAI · P8 Stress testing bancaire et XAI · P9 Actuariat · P10 Administration et supervision · P11 Fonctionnalités originales · P12 Qualité finale et soutenance · P13 Série de travaux du 07/11/2026, lots 0 à 8.
 Quand deux phases sont indiquées, la première construit l'exigence, la seconde la complète ou la vérifie.
 
 Les colonnes « Service · module » et « Écran » indiquent la **cible prévue** (voir `docs/architecture.md` et `docs/02-design-et-ux.md` §5) ; elles sont corrigées si l'implémentation diffère. Les endpoints sont ajoutés au moment de l'implémentation.
@@ -18,7 +18,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 |---|---|
 | ✅ fait et testé | 157 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 0 |
+| ⬜ à faire | 28 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -234,6 +234,34 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-14** | Détecteur de surapprentissage : essais de réglage comptés, test hors échantillon, ratio de Sharpe dégonflé | P11 | market-engine `backtest` · web `strategies` | Stratégies › « Peut-on croire ce résultat ? » · `POST /api/v1/market/strategy-studies/tunings` · `GET .../tunings/{studyId}` | `tests/domain/test_robustness.py` (F-EXT-01, F-EXT-02) · `test_strategy_studies_integration.py` · `TuningStudyView.test.tsx` · `e2e/strategies.spec.ts` | ✅ |
 | **EXT-15** | Éventail des chemins possibles : 200 historiques rééchantillonnés par blocs, centiles des résultats | P11 | market-engine `backtest` (job) · web `strategies`, `my-analyses` | Stratégies · Mes analyses · `POST /api/v1/market/strategy-studies/paths` · `GET .../paths/{studyId}` · `GET /api/v1/market/strategy-studies` | `tests/domain/test_robustness.py` (F-EXT-03) · `test_strategy_studies_integration.py` · `PathsStudyView.test.tsx` · `MyAnalysesPage.test.tsx` · `e2e/strategies.spec.ts` | ✅ |
 | **EXT-16** | Stratégie en marche réelle sur les cotations en direct, ordres automatiques expliqués, écart au backtest | P11 | core-api `trading` (ADR-040 D6) · market-engine `backtest` · web `strategies` | Stratégies › « Mes stratégies en direct » · `POST /api/v1/live-strategies` · `GET /api/v1/live-strategies/{strategyId}` · `POST .../stop` | `tests/domain/test_live_decision.py` · `test_live_strategies_integration.py` · `LiveLedgerTest` · `LiveStrategyIntegrationTest` · `live-strategies.test.ts` · `e2e/strategies.spec.ts` | ✅ |
+| **EXT-17** | Hypothèses à valider, affichées | P13 lot 0 | market-engine · risk-lab · web | Portefeuille › Conformité islamique · Admin › Paramètres · Stress testing | à faire | ⬜ |
+| **EXT-18** | Base sans doublon ni donnée de test | P13 lot 0 | market-engine · ai-service · infra | `task db:clean-test` | à faire | ⬜ |
+| **EXT-19** | Page d'accueil continuée | P13 lot 1 | web `home`, `sources` | `/` · `/sources` | à faire | ⬜ |
+| **EXT-20** | Chiffres expliqués au clic | P13 lot 1 | web `home` | `/` | à faire | ⬜ |
+| **EXT-21** | Découvrir, pour tout le monde | P13 lot 1 | web `home` | `/discover` | à faire | ⬜ |
+| **EXT-22** | Marchés : classes dans les filtres et colonnes triables | P13 lot 2 | market-engine · web `markets` | `/markets` | à faire | ⬜ |
+| **EXT-23** | Fiche instrument à onglets | P13 lot 2 | web `markets` | `/markets/:symbol` | à faire | ⬜ |
+| **EXT-24** | Registre des places boursières du monde | P13 lot 3 | market-engine · web `markets` | `/markets`, fiche de place | à faire | ⬜ |
+| **EXT-25** | Indices et composants par import | P13 lot 3 | market-engine | fiche de place | à faire | ⬜ |
+| **EXT-26** | Places intégrées partout | P13 lot 3 | web | filtres, carte, tableau de bord, Ctrl+K, Stratégies, Agent IA, Salle des jeux | à faire | ⬜ |
+| **EXT-27** | Gestion complète des utilisateurs | P13 lot 4 | core-api `identity`, `admin` · web `admin` | `/admin/users` | à faire | ⬜ |
+| **EXT-28** | Portefeuille d'exemple vivant | P13 lot 5 | `task seed` · core-api · web | `/trade`, `/portfolios`, `/transactions` | à faire | ⬜ |
+| **EXT-29** | Aucune page vide | P13 lot 5 | `task seed` · web | pages inventoriées | à faire | ⬜ |
+| **EXT-30** | Mes analyses, claire | P13 lot 5 | web `my-analyses` | `/my-analyses` | à faire | ⬜ |
+| **EXT-31** | Académie présentée pour les clients | P13 lot 5 | web `academy` | `/academy` | à faire | ⬜ |
+| **EXT-32** | Stratégies sans doublon, expliquées | P13 lot 6 | market-engine · web `strategies` | `/strategies` | à faire | ⬜ |
+| **EXT-33** | Choix de l'instrument sur tout le catalogue | P13 lot 6 | web `strategies`, `ai-agent` | `/strategies` · `/ai-agent` | à faire | ⬜ |
+| **EXT-34** | Rapport de fin de backtest expliqué | P13 lot 6 | market-engine · web `strategies` | `/strategies`, PDF | à faire | ⬜ |
+| **EXT-35** | Test de robustesse face à l'incertitude | P13 lot 6 | market-engine · web `strategies` | `/strategies` | à faire | ⬜ |
+| **EXT-36** | Agent IA expliqué, « Simulé » expliqué | P13 lot 6 | web `ai-agent`, `shared/ui` | `/ai-agent`, partout | à faire | ⬜ |
+| **EXT-37** | Salle des jeux : situations réelles rejouées | P13 lot 7 | market-engine · web `game-room` | `/game-room` | à faire | ⬜ |
+| **EXT-38** | Salle des jeux : mondes fictifs | P13 lot 7 | market-engine · web `game-room` | `/game-room` | à faire | ⬜ |
+| **EXT-39** | Salle des jeux : outils du joueur | P13 lot 7 | market-engine · ai-service · web `game-room` | `/game-room/levels/:code` | à faire | ⬜ |
+| **EXT-40** | Salle des jeux : niveaux, score et classement | P13 lot 7 | market-engine · web `game-room`, `arena` | `/game-room` · `/arena` | à faire | ⬜ |
+| **EXT-41** | Salle des jeux : rapport de fin de niveau | P13 lot 7 | market-engine · web `game-room` | `/game-room/levels/:code` | à faire | ⬜ |
+| **EXT-42** | Harmonisation au niveau de référence | P13 lot 8 | web | tableau de bord, toutes les pages | à faire | ⬜ |
+| **EXT-43** | Relecture à 768 px et critique indépendante | P13 lot 8 | web | tous les écrans | à faire | ⬜ |
+| **EXT-44** | Documentation finale à jour | P13 lot 8 | documentation | `docs/rapport` · `docs/soutenance.md` | à faire | ⬜ |
 
 ### 13. Exigences non fonctionnelles (ajouts de l'équipe)
 

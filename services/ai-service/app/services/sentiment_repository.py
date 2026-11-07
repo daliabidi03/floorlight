@@ -95,7 +95,7 @@ class SentimentRepository:
                     VALUES (:article_id, :title, :link, :publisher, :published_at, :language,
                         :symbols, :positive, :neutral, :negative, :score, :label, :model,
                         :scored_at)
-                    ON CONFLICT (article_id) DO NOTHING
+                    ON CONFLICT DO NOTHING
                     """
                 ),
                 rows,

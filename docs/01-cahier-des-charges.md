@@ -361,6 +361,66 @@ L'administrateur gère efficacement :
 - **EXT-16 — Stratégie en marche réelle** (ajoutée le 31/10/2026, Phase 11) : une stratégie construite tourne sur les cotations en direct, dans un portefeuille virtuel. Renforce ANA-04, TRD-01, IA-AGT-04.
   *Acceptation :* l'utilisateur branche une stratégie de la bibliothèque ou du constructeur sur un portefeuille virtuel et un instrument, l'arrête à tout moment ; chaque ordre automatique passe par le même chemin qu'un ordre manuel (feu de risque, limites, modèle d'exécution unique, audit) et est expliqué en français (« acheté parce que… ») ; l'écart entre le backtest de la même période et la marche réelle est mesuré et affiché ; mêmes règles de décision que le backtest, sans biais d'anticipation ; jamais d'ordre hors des horaires de séance.
 
+
+### Série du 07/11/2026 (EXT-17 à EXT-44, ajoutées avec l'autorisation explicite de l'utilisateur)
+
+- **EXT-17 — Hypothèses à valider, affichées** : le filtre islamique et le stress testing montrent leurs hypothèses, chacune avec sa source. Renforce EXT-05, ST-MDL-01 à 05.
+  *Acceptation :* seuils par défaut de la norme 21 de l'AAOIFI, stricts : dette portant intérêt / capitalisation < 30 %, liquidités et placements à intérêt / capitalisation < 30 %, revenus non conformes < 5 % ; trois seuils paramétrables, réglés sous permission et audités ; un critère sans donnée est dit « non mesuré », jamais réputé rempli en silence ; chaque hypothèse du stress testing est listée à l'écran avec sa valeur réelle et sa source ; partout la mention « hypothèse à valider par l'encadrant ».
+- **EXT-18 — Base sans doublon ni donnée de test** : ce que voient les utilisateurs vient de `task seed`, pas des parcours automatiques. Renforce NFR-07, IA-SNT-01.
+  *Acceptation :* un article n'existe qu'une fois par page, en HTTP comme en HTTPS, et un titre n'est analysé qu'une fois (contraintes d'unicité en base, testées) ; `task db:clean-test` retire, après sauvegarde, les comptes, scénarios, tarifs et produits créés par les parcours, sans toucher au journal d'audit ni à ce que crée `task seed` ; il se rejoue sans erreur et les parcours réels le lancent à la fin.
+- **EXT-19 — Page d'accueil continuée** : la vidéo reste, son crédit part dans la page des sources. Renforce UI-01, EXT-11.
+  *Acceptation :* la ligne de crédit de la vidéo n'est plus sur l'accueil ; elle figure dans une rubrique « Crédits » de la page des sources, avec auteur, plateforme et licence ; la page passe la boucle de design (trois largeurs, deux thèmes) ; aucune donnée codée en dur ; la vidéo n'est pas modifiée.
+- **EXT-20 — Chiffres expliqués au clic** : dans « Quatre marchés, une seule salle », plus de fenêtre au survol. Renforce CTX-02, NFR-02.
+  *Acceptation :* à côté de chaque chiffre, un bouton « ? » de taille tactile ouvre la fenêtre au clic ; rien ne s'ouvre au survol ; utilisable au clavier (Entrée, Espace), fermeture avec Échap ou un clic à l'extérieur, focus rendu au bouton ; nom accessible explicite ; utilisable au toucher à 390 px.
+- **EXT-21 — Découvrir, pour tout le monde** : la page dit ce qu'est Floorlight à quelqu'un qui n'en a jamais entendu parler. Renforce OBJ-01, CTX-02.
+  *Acceptation :* la page présente ce qu'est Floorlight, pour qui (débutant, étudiant, analyste, enseignant), ce qu'on y fait, le fonctionnement en 3 étapes, l'origine des données, la sécurité, une FAQ et un appel à l'action ; aucun partenaire, témoignage ou chiffre inventé, chaque nombre vient de l'API ; FAQ utilisable au clavier.
+- **EXT-22 — Marchés : classes dans les filtres et colonnes triables** : Renforce UI-06, TRD-01.
+  *Acceptation :* les boutons de classe et leurs nombres sont dans la barre des filtres, au même niveau que les autres ; « Dernier cours », « Variation » et les autres colonnes numériques se trient en ordre croissant et décroissant, par le serveur, sur tout le catalogue ; le tri et les filtres restent dans l'URL ; `aria-sort` exact ; temps de réponse conforme à NFR-01.
+- **EXT-23 — Fiche instrument à onglets** : Renforce UI-06, ADM-02.
+  *Acceptation :* barre d'onglets collante (Aperçu, Graphique, Technique, Fondamentaux, Actualités et sentiment, Prédiction IA, Données et provenance, Liens officiels) ; chaque onglet charge son contenu au clic, l'onglet est dans l'URL et survit au rechargement ; navigation au clavier selon le modèle des onglets ; un inventaire écrit avant la refonte est vérifié après : rien de ce qui existait n'a disparu, sur la fiche connectée comme sur la fiche publique.
+- **EXT-24 — Registre des places boursières du monde** : Renforce TRD-01, TRD-02, EXT-11.
+  *Acceptation :* la liste vient de sources officielles gratuites (ISO 10383 pour les codes MIC, membres de la World Federation of Exchanges, sites des places), citées avec date ; pour chaque place : nom, pays, code MIC, fuseau, horaires et jours fériés (ou la mention qu'ils ne sont pas connus), état ouvert ou fermé en direct calculé par le serveur, indice principal, site officiel avec lien ; ADR-016 et page des sources à jour.
+- **EXT-25 — Indices et composants par import** : Renforce ADM-02.
+  *Acceptation :* l'indice principal de chaque place et ses composants entrent par l'import, jamais à la main, quand une liste officielle gratuite existe ; sinon la fiche de la place le dit ; chaque instrument suit ADR-010 : sans source gratuite, il est simulé et étiqueté.
+- **EXT-26 — Places intégrées partout** : Renforce UI-06.
+  *Acceptation :* les places sont présentes dans les filtres de Marchés, la carte et l'horloge du monde, le tableau de bord, la recherche Ctrl+K, Stratégies, l'Agent IA et la Salle des jeux ; un parcours réel le vérifie.
+- **EXT-27 — Gestion complète des utilisateurs** : Renforce ADM-01, ADM-09, SEC-06, SEC-07.
+  *Acceptation :* l'administrateur recherche, filtre, crée, modifie, attribue les rôles, suspend et réactive, déverrouille, réinitialise le mot de passe (lien par e-mail, Mailpit en local) et la 2FA, déconnecte toutes les sessions, supprime avec confirmation, exporte en CSV, agit par lots et consulte l'historique d'audit de chaque utilisateur ; on ne peut ni retirer le dernier administrateur ni s'enlever son propre rôle ; chaque action est vérifiée côté serveur et auditée.
+- **EXT-28 — Portefeuille d'exemple vivant** : Renforce UI-03, TRD-04, TRD-05.
+  *Acceptation :* Trader, Portefeuilles et Historique sont remplis dès l'ouverture pour chaque compte de `task seed`, administrateur compris : positions ouvertes et fermées, ordres en attente et historique, valorisés en direct par le fil des prix ; créé par `task seed`, étiqueté « Exemple » ; argent virtuel ; rejouable sans doublon.
+- **EXT-29 — Aucune page vide** : Renforce CTX-02, NFR-07.
+  *Acceptation :* un inventaire liste chaque page encore vide pour chaque rôle ; chacune reçoit des exemples réalistes créés par `task seed` et étiquetés « Exemple » ; les états vides restent gérés pour un compte neuf.
+- **EXT-30 — Mes analyses, claire** : Renforce UI-05.
+  *Acceptation :* filtres (type, statut, date, instrument), statut lisible, comparaison de plusieurs analyses, réouverture du résultat, export ; tout vient de l'API ; états vide, chargement et erreur.
+- **EXT-31 — Académie présentée pour les clients** : Renforce FOR-01 à FOR-03, UI-08.
+  *Acceptation :* chaque parcours montre sa progression, son niveau, sa durée et la prochaine leçon conseillée, à partir de la progression réelle ; un débutant sait quoi faire en arrivant.
+- **EXT-32 — Stratégies sans doublon, expliquées** : Renforce ANA-04, FOR-04.
+  *Acceptation :* les doublons sont retirés et une garde testée empêche leur retour ; chaque stratégie dit en langage simple l'idée, quand elle marche, quand elle échoue.
+- **EXT-33 — Choix de l'instrument sur tout le catalogue** : Renforce ANA-04, IA-AGT-01.
+  *Acceptation :* backtesting et agent IA proposent tout le catalogue (1 082 instruments et plus), avec recherche et filtres par classe, place et devise ; un instrument sans historique suffisant est signalé avant le lancement ; utilisable au clavier.
+- **EXT-34 — Rapport de fin de backtest expliqué** : Renforce ANA-05, XAI.
+  *Acceptation :* le rapport explique le résultat avec ses chiffres : comparaison au buy and hold, meilleures et pires opérations, périodes décisives, effet des frais, origine du drawdown, et conclut en langage simple ; chaque phrase est calculée à partir des résultats, testée, jamais inventée ; export PDF accessible.
+- **EXT-35 — Test de robustesse face à l'incertitude** : Renforce ANA-05, EXT-14, EXT-15.
+  *Acceptation :* un job lance bootstrap par blocs des rendements historiques, chemins GBM et Merton calibrés, walk-forward, sensibilité aux paramètres et aux frais ; l'écran montre l'éventail des résultats, la probabilité de perte, les 5 % les pires et un verdict « robuste » ou « fragile » expliqué selon une règle écrite ; graine fixe, même modèle d'exécution ; formules dans `docs/formules.md` avec exemples à la main ; chemins étiquetés « Synthétique ».
+- **EXT-36 — Agent IA expliqué, « Simulé » expliqué** : Renforce IA-AGT-01, CTX-02.
+  *Acceptation :* chaque méthode d'apprentissage dit ce qu'elle apprend, ses forces, ses limites, quand la choisir ; partout où « Simulé » apparaît, une bulle ⓘ l'explique en une phrase simple, utilisable au clavier.
+- **EXT-37 — Salle des jeux : situations réelles rejouées** : Renforce EXT-01, FOR-05.
+  *Acceptation :* Jeudi noir 1929, Lundi noir 1987, bulle Internet 2000, crise de 2008, krach éclair 2010, dette de la zone euro 2011, Covid 2020, hausse des taux 2022 et d'autres crises documentées ; données réelles quand une source gratuite et autorisée existe ; sinon scénario simulé calibré sur des ordres de grandeur documentés, avec ses sources et l'étiquette « Simulé ».
+- **EXT-38 — Salle des jeux : mondes fictifs** : Renforce FOR-05, FOR-06.
+  *Acceptation :* marchés, entreprises et événements inventés pour comprendre un phénomène (bulle, panique, contagion, choc de taux, étude de marché) ; étiquette « Fictif » partout ; aucun nom réel.
+- **EXT-39 — Salle des jeux : outils du joueur** : Renforce ANA-04, IA-AGT-04.
+  *Acceptation :* ordres manuels, stratégies du module Stratégies, modèles mathématiques (GBM, Merton, retour à la moyenne…) et agent IA ; le même modèle d'exécution que le trading (spread, frais, glissement), portefeuille virtuel.
+- **EXT-40 — Salle des jeux : niveaux, score et classement** : Renforce FOR-06, UI-08.
+  *Acceptation :* un niveau est réussi si le joueur finit en gain en respectant la contrainte de risque annoncée au départ ; il ouvre alors le suivant ; niveaux regroupés en chapitres de difficulté croissante ; score cumulé (rendement, rendement ajusté du risque, drawdown), formule dans `docs/formules.md` avec un exemple à la main ; classement relié à l'Arène, sans doublon.
+- **EXT-41 — Salle des jeux : rapport de fin de niveau** : Renforce FOR-07, EXT-03.
+  *Acceptation :* à la fin de chaque niveau, un rapport « Ce qui s'est passé et pourquoi », avec ce que le joueur aurait pu mieux faire, calculé à partir de sa partie ; avertissement de simulation éducative.
+- **EXT-42 — Harmonisation au niveau de référence** : Renforce UI-01, UI-03.
+  *Acceptation :* tableau de bord et pages harmonisés : densité lisible, listes de suivi, carte de chaleur, plus fortes variations, horloge des places, calendrier macro ; principes des grandes plateformes, aucune copie ; chaque chiffre vient de l'API.
+- **EXT-43 — Relecture à 768 px et critique indépendante** : Renforce NFR-03.
+  *Acceptation :* chaque écran est relu à 768 px dans les deux thèmes ; une critique indépendante ne voit que les captures et la grille de `docs/02` §11 ; ses remarques justifiées sont corrigées.
+- **EXT-44 — Documentation finale à jour** : Renforce NFR-08.
+  *Acceptation :* `docs/rapport` (rapport technique, présentation, démo) et `docs/soutenance.md` décrivent l'état réel final ; rien n'est inventé.
+
 ---
 
 ## 13. Exigences non fonctionnelles (ajouts de l'équipe)

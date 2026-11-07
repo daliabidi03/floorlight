@@ -180,7 +180,7 @@ simulateur-salle-marche/                # dossier local ; dépôt GitHub privé 
 │   ├── gateway/
 │   ├── core-api/src/main/java/tn/esprit/floorlight/
 │   │   ├── identity/ market/ trading/ portfolio/ risk/
-│   │   ├── learning/ challenges/ admin/ audit/ shared/
+│   │   ├── learning/ challenges/ reporting/ admin/ audit/ shared/
 │   │   └── <module>/{api,application,domain,infrastructure}/
 │   ├── market-engine/app/
 │   ├── ai-service/app/
