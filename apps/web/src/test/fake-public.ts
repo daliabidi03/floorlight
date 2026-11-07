@@ -118,7 +118,7 @@ export function fakeDisplayableDetail(): PublicInstrumentDetail {
   };
 }
 
-const BOND_CANDLES: CandlesResponse = {
+export const BOND_CANDLES: CandlesResponse = {
   symbol: FAKE_BOND.symbol,
   timeframe: "D1",
   candles: AIRBUS_DAILY_CANDLES,
