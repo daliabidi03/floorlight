@@ -61,7 +61,11 @@ export function StickyTabs({
         {aside !== undefined && <div className="hidden shrink-0 pr-3 2xl:block">{aside}</div>}
       </div>
       {items.map((item) => (
-        <RadixTabs.Content key={item.value} value={item.value} className="mt-6 rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent">
+        <RadixTabs.Content
+          key={item.value}
+          value={item.value}
+          className="mt-6 rounded-card focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+        >
           {item.content}
         </RadixTabs.Content>
       ))}
