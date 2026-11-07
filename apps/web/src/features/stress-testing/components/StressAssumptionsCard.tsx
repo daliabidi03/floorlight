@@ -37,6 +37,7 @@ export function StressAssumptionsCard() {
       {assumptions !== null && (
         <div className="flex flex-col gap-3">
           <AssumptionMention text={assumptions.mention} />
+          <p className="text-sm text-text-muted">{assumptions.note}</p>
           <DataTable<StressAssumptionResponse>
             caption="Hypothèses du stress test et leurs sources"
             hasCardsOnPhone

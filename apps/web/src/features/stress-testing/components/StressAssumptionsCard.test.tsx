@@ -14,6 +14,7 @@ describe("hypothèses du stress test (EXT-17)", () => {
       [ASSUMPTIONS]: () =>
         jsonResponse(200, {
           mention: "Hypothèse à valider par l'encadrant",
+          note: "Chaque valeur est choisie par l'équipe : la BCT n'en publie aucune.",
           assumptions: [
             {
               code: "SECURITIES_DURATION",
@@ -49,6 +50,7 @@ describe("hypothèses du stress test (EXT-17)", () => {
       /0,5\s% par point/,
     );
     expect(screen.getByText("Hypothèse à valider par l'encadrant")).toBeVisible();
+    expect(screen.getByText(/la BCT n'en publie aucune/)).toBeVisible();
   });
 
   it("dit quand le service ne répond pas", async () => {

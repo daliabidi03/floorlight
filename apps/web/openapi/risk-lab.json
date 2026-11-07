@@ -12990,12 +12990,17 @@
           "mention": {
             "type": "string",
             "title": "Mention"
+          },
+          "note": {
+            "type": "string",
+            "title": "Note"
           }
         },
         "type": "object",
         "required": [
           "assumptions",
-          "mention"
+          "mention",
+          "note"
         ],
         "title": "StressAssumptionsResponse"
       },

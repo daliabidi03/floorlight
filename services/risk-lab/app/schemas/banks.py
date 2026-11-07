@@ -12,7 +12,7 @@ from app.domain.bank_panel import (
     indicator_label,
     indicators_of,
 )
-from app.domain.stress_assumptions import AssumptionUnit, StressAssumption
+from app.domain.stress_assumptions import TEAM_VALUE_NOTE, AssumptionUnit, StressAssumption
 from app.services.bank_catalogue import (
     SOURCE_LICENCE,
     SOURCE_NAME,
@@ -107,6 +107,7 @@ class StressAssumptionResponse(CamelModel):
 class StressAssumptionsResponse(CamelModel):
     assumptions: list[StressAssumptionResponse]
     mention: str
+    note: str
 
 
 def to_stress_assumptions(assumptions: list[StressAssumption]) -> StressAssumptionsResponse:
@@ -122,6 +123,7 @@ def to_stress_assumptions(assumptions: list[StressAssumption]) -> StressAssumpti
             for item in assumptions
         ],
         mention=ASSUMPTION_MENTION,
+        note=TEAM_VALUE_NOTE,
     )
 
 
