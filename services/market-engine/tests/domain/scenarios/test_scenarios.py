@@ -36,11 +36,12 @@ from app.domain.scenarios.game import (
     start_state,
 )
 from app.domain.scenarios.objective_text import objective_text
-from app.domain.scenarios.paths import generate_closes
+from app.domain.scenarios.paths import generate_closes, rebased_closes
 from app.services.scenario_codec import scenario_from_json, scenario_to_json
 from floorlight_execution_model import ExecutionParameters, OrderSide
 
 SCENARIOS_FILE = Path(__file__).parents[3] / "alembic" / "data" / "scenarios_de_marche.json"
+CRISES_FILE = Path(__file__).parents[3] / "alembic" / "data" / "crises_reelles.json"
 STILL = AssetMove(0.0, 0.0)
 FREE = ExecutionParameters(
     spread_bps=Decimal(0),
@@ -132,6 +133,25 @@ class TestDefinition:
 
 
 class TestPaths:
+    def test_the_real_crises_are_valid_and_dated(self) -> None:
+        crises = json.loads(CRISES_FILE.read_text(encoding="utf-8"))
+
+        scenarios = [scenario_from_json(item) for item in crises]
+
+        assert [item.code for item in scenarios] == ["crise-2008", "covid-2020", "taux-2022"]
+        for crisis in scenarios:
+            assert crisis.history is not None
+            assert all(any(ch.isdigit() for ch in phase.headline) for phase in crisis.phases)
+
+    def test_real_closes_keep_the_real_returns(self) -> None:
+        # 200 puis 220 : +10 %, soit 100 puis 110, quelle que soit l'échelle du cours
+        rows = rebased_closes(
+            {"A": [Decimal(200), Decimal(220)], "B": [Decimal(1), Decimal("0.9")]}
+        )
+
+        assert rows[0] == {"A": Decimal("100.00"), "B": Decimal("100.00")}
+        assert rows[1] == {"A": Decimal("110.00"), "B": Decimal("90.00")}
+
     def test_each_phase_ends_exactly_on_its_move(self) -> None:
         # (1,1)^(1/5) par séance ; 110 à la fin de la phase 1, 110 x 0,8 = 88 à la fin
         assert CLOSES[0] == {"A": Decimal(100), "B": Decimal(100)}

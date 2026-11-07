@@ -26,6 +26,12 @@ from app.services.execution_service import ExecutionService
 from app.services.pairs_backtest_repository import PairsBacktestRepository
 from app.services.pairs_backtest_service import PAIRS_KIND, PairsBacktestService
 from app.services.simulation_repository import SimulationRepository
+from app.services.strategy_study_repository import StrategyStudyRepository
+from app.services.strategy_study_service import (
+    PATHS_KIND,
+    TUNING_KIND,
+    StrategyStudyService,
+)
 from app.workers.heartbeat_file import beat
 from floorlight_jobs import JobRepository, JobWorker, RedisJobEvents
 from floorlight_observability import build_logging_config
@@ -51,7 +57,11 @@ def run_jobs(settings: Settings, stop: threading.Event) -> None:
             BacktestRepository(engine),
             CandleRepository(engine),
             executions,
+            StrategyStudyRepository(engine),
             lambda: datetime.now(UTC),
+        )
+        strategy_studies = StrategyStudyService(
+            jobs, StrategyStudyRepository(engine), backtests, lambda: datetime.now(UTC)
         )
         pairs_backtests = PairsBacktestService(
             jobs,
@@ -63,7 +73,12 @@ def run_jobs(settings: Settings, stop: threading.Event) -> None:
         worker = JobWorker(
             jobs,
             RedisJobEvents(redis, settings.service_name),
-            {BACKTEST_KIND: backtests.run, PAIRS_KIND: pairs_backtests.run},
+            {
+                BACKTEST_KIND: backtests.run,
+                PAIRS_KIND: pairs_backtests.run,
+                TUNING_KIND: strategy_studies.run_tuning,
+                PATHS_KIND: strategy_studies.run_paths,
+            },
             lambda: datetime.now(UTC),
             beat=lambda: beat(settings.heartbeat_file),
         )

@@ -22,7 +22,9 @@ import tn.esprit.floorlight.support.ManualTaskExecutor;
 import tn.esprit.floorlight.support.RecordingIdentityMailer;
 import tn.esprit.floorlight.support.RecordingOrderUpdates;
 import tn.esprit.floorlight.support.ScriptedExecutionModel;
+import tn.esprit.floorlight.support.ScriptedLiveStrategyEngine;
 import tn.esprit.floorlight.support.ScriptedPerformanceCalculator;
+import tn.esprit.floorlight.support.ScriptedReportRenderer;
 import tn.esprit.floorlight.support.ScriptedRiskCalculator;
 import tn.esprit.floorlight.support.TestClock;
 
@@ -118,6 +120,18 @@ public class TestcontainersConfiguration {
     }
 
     /** Horloge que les tests peuvent avancer ; elle suit l'heure réelle par défaut. */
+    @Bean
+    @Primary
+    ScriptedLiveStrategyEngine scriptedLiveStrategyEngine() {
+        return new ScriptedLiveStrategyEngine();
+    }
+
+    @Bean
+    @Primary
+    ScriptedReportRenderer scriptedReportRenderer() {
+        return new ScriptedReportRenderer();
+    }
+
     @Bean
     @Primary
     TestClock testClock() {

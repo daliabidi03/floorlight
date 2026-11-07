@@ -94,6 +94,10 @@ def _exit(rules: StrategyRules) -> str:
     return "Ne vendre qu'au stop-loss ou au take-profit."
 
 
+def describe_conditions(conditions: tuple[Condition, ...], match: Match) -> str:
+    return _conditions(conditions, match)
+
+
 def _conditions(conditions: tuple[Condition, ...], match: Match) -> str:
     link = " et " if match is Match.ALL else " ou "
     return link.join(describe_condition(condition) for condition in conditions)

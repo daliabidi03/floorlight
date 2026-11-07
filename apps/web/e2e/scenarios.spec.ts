@@ -5,6 +5,9 @@ import { collectConsoleProblems, isAgainstRunningStack, signInAsNewClient } from
 
 const KRACH_SESSIONS = 20;
 const FIVE_SESSIONS = 5;
+const RATES_SESSIONS = 40;
+/** Le premier duel entraîne l'agent ; les suivants relisent sa partie. */
+const DUEL_TIMEOUT_MS = 300_000;
 
 /**
  * Scénarios de marché (FOR-05) : un nouvel élève joue le krach jusqu'au bout. Il vend une partie
@@ -60,6 +63,41 @@ test.describe("scénarios de marché sur la plateforme démarrée", () => {
     await expect(page.getByRole("table", { name: "Mes parties" })).toContainText(
       `Terminée (${String(KRACH_SESSIONS)} séances)`,
     );
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("une crise réelle se joue en accéléré, puis le duel contre l'agent classe les joueurs (EXT-01, EXT-02)", async ({
+    page,
+  }) => {
+    test.setTimeout(DUEL_TIMEOUT_MS + 90_000);
+    const consoleProblems = collectConsoleProblems(page);
+    await signInAsNewClient(page, "crise");
+    await page.goto("/academy/scenarios");
+    const crises = page.getByRole("region", { name: "Remonter le temps : les crises réelles" });
+    await expect(crises.getByText("Rejeu").first()).toBeVisible();
+    await crises.getByRole("button", { name: "Jouer La hausse des taux de 2022" }).click();
+    await expect(page.getByText(/Cours réels ramenés à 100 le 16\/08\/2022/)).toBeVisible();
+    await expect(page.getByText(/16 août 2022/).first()).toBeVisible();
+
+    for (let played = FIVE_SESSIONS; played <= RATES_SESSIONS; played += FIVE_SESSIONS) {
+      await page.getByRole("button", { name: "Jouer 5 séances" }).click();
+      if (played < RATES_SESSIONS) {
+        await expect(
+          page.getByText(`Séance ${String(played)} sur ${String(RATES_SESSIONS)}`),
+        ).toBeVisible();
+      }
+    }
+    await expect(page.getByRole("heading", { level: 2, name: "Débriefing" })).toBeVisible();
+
+    // L'agent ne joue qu'une fois par crise : un joueur suivant lit directement le classement
+    const challenge = page.getByRole("button", { name: "Défier l'agent" });
+    const standings = page.getByRole("table", { name: "Classement du duel" });
+    await expect(challenge.or(standings)).toBeVisible();
+    if (await challenge.isVisible()) {
+      await challenge.click();
+    }
+    await expect(standings).toBeVisible({ timeout: DUEL_TIMEOUT_MS });
+    await expect(standings).toContainText("L'agent PPO");
     expect(consoleProblems).toEqual([]);
   });
 });

@@ -3,6 +3,7 @@ import { Outlet } from "react-router";
 import { SessionPending } from "@/features/auth/components/SessionPending";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { TickerBand } from "@/features/markets/components/TickerBand";
+import { GuidedTour } from "@/features/tour/components/GuidedTour";
 import { useRiskAlertNotices } from "@/features/portfolios/hooks/useRiskAlertNotices";
 import { usePreferencesSync } from "@/features/profile/hooks/usePreferencesSync";
 import { useOrderUpdates } from "@/features/trading/hooks/useOrderUpdates";
@@ -46,6 +47,7 @@ export function AppShell() {
   return (
     <div className="relative isolate flex min-h-screen bg-bg text-text">
       <div aria-hidden="true" className="light-room fixed -z-10" />
+      <GuidedTour />
       <a
         href="#main-content"
         className="sr-only z-50 rounded-field bg-accent px-4 py-2 text-accent-contrast focus:not-sr-only focus:fixed focus:top-2 focus:left-2"

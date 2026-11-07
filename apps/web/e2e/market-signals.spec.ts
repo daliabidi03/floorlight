@@ -23,6 +23,17 @@ test.describe("signaux de marché sur la plateforme démarrée", () => {
     await expect(card.getByText(/séances jugées|plus d'un an d'historique/)).toBeVisible();
     await expect(card.getByRole("note")).toContainText("Simulation éducative");
 
+    const around = card.getByRole("button", { name: /autour du/ }).first();
+    if ((await around.count()) > 0) {
+      await around.click();
+      const dialog = page.getByRole("dialog");
+      await expect(
+        dialog.getByText(/Autour de cette séance|Aucune explication trouvée/),
+      ).toBeVisible();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toBeHidden();
+    }
+
     const axe = await analyzeAccessibility(page);
     expect(axe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
     expect(consoleProblems).toEqual([]);

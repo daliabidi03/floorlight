@@ -20,6 +20,7 @@ from app.api import (
     backtests,
     candles,
     catalogue,
+    curve_lab,
     economic_calendar,
     engine_settings,
     execution_parameters,
@@ -30,9 +31,13 @@ from app.api import (
     internal_catalogue,
     internal_executions,
     internal_history,
+    internal_live_strategies,
     internal_news,
     internal_performance,
+    internal_reports,
     internal_risk,
+    internal_scenario_duels,
+    islamic_screening,
     jobs,
     macro,
     market_overview,
@@ -42,12 +47,14 @@ from app.api import (
     news_feeds,
     option_lab,
     pairs_backtests,
+    price_moves,
     public_catalogue,
     public_demo,
     public_market,
     public_places,
     scenario_admin,
     scenarios,
+    strategy_studies,
 )
 from app.api.internal_access import INTERNAL_PREFIX, require_service_token
 from floorlight_auth import AUTHENTICATION_RESPONSES, get_authenticated_user
@@ -66,6 +73,10 @@ protected_router = APIRouter(
 protected_router.include_router(access.router)
 protected_router.include_router(catalogue.router)
 protected_router.include_router(market_status.router)
+protected_router.include_router(strategy_studies.router)
+protected_router.include_router(curve_lab.router)
+protected_router.include_router(islamic_screening.router)
+protected_router.include_router(islamic_screening.admin_router)
 protected_router.include_router(market_overview.router)
 protected_router.include_router(candles.router)
 protected_router.include_router(engine_settings.router)
@@ -85,6 +96,7 @@ protected_router.include_router(news.router)
 protected_router.include_router(news_feeds.router)
 protected_router.include_router(instrument_admin.router)
 protected_router.include_router(admin_results.router)
+protected_router.include_router(price_moves.router)
 
 internal_router = APIRouter(
     prefix=INTERNAL_PREFIX,
@@ -92,6 +104,9 @@ internal_router = APIRouter(
     include_in_schema=False,
 )
 internal_router.include_router(internal_catalogue.router)
+internal_router.include_router(internal_reports.router)
+internal_router.include_router(internal_scenario_duels.router)
+internal_router.include_router(internal_live_strategies.router)
 internal_router.include_router(internal_executions.router)
 internal_router.include_router(internal_history.router)
 internal_router.include_router(internal_news.router)

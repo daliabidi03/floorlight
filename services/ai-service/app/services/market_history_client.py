@@ -6,10 +6,12 @@ avec sa source et sa nature (observée ou produite par un modèle).
 
 from datetime import date, datetime
 from typing import Any
+from uuid import UUID
 
 import httpx2
 
 from app.domain.ai_datasets import DatasetSource
+from app.domain.scenario_duel import DuelContext, DuelRefusedError, DuelRunNotFoundError
 from app.domain.training_data import (
     DailySeries,
     DataSourceInfo,
@@ -26,12 +28,44 @@ COVERAGE_PATH = "/internal/v1/history/coverage"
 NEWS_PATH = "/internal/v1/news/articles"
 SYNTHETIC_SOURCE_CODE = "SYNTHETIC"
 NOT_FOUND = 404
+UNPROCESSABLE = 422
+DUEL_PATH = "/internal/v1/scenario-runs/{run_id}/duel"
 
 
 class MarketHistoryClient:
     def __init__(self, client: httpx2.Client, token: str | None) -> None:
         self.client = client
         self.token = token
+
+    def duel_context(self, owner_id: UUID, run_id: UUID) -> DuelContext:
+        """Une partie finie (EXT-02). Un refus de market-engine garde sa raison, pour l'écran."""
+        headers = {} if self.token is None else {"Authorization": f"Bearer {self.token}"}
+        try:
+            response = self.client.get(
+                DUEL_PATH.format(run_id=run_id), params={"ownerId": str(owner_id)}, headers=headers
+            )
+        except httpx2.HTTPError as error:
+            raise TrainingDataUnavailableError(type(error).__name__) from error
+        if response.status_code == NOT_FOUND:
+            raise DuelRunNotFoundError(str(run_id))
+        if response.status_code == UNPROCESSABLE:
+            raise DuelRefusedError(str(response.json().get("detail")))
+        if not response.is_success:
+            raise TrainingDataUnavailableError(f"HTTP {response.status_code}")
+        body = response.json()
+        return DuelContext(
+            code=body["code"],
+            title=body["title"],
+            capital=float(body["capital"]),
+            currency=body["currency"],
+            first_day=body["firstDay"],
+            last_day=body["lastDay"],
+            symbol=body["symbol"],
+            player_value=float(body["playerValue"]),
+            player_return=float(body["playerReturn"]),
+            reference_value=float(body["referenceValue"]),
+            reference_return=float(body["referenceReturn"]),
+        )
 
     def daily_series(self, symbol: str, sessions: int) -> DailySeries:
         headers = {} if self.token is None else {"Authorization": f"Bearer {self.token}"}

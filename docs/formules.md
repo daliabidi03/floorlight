@@ -1550,6 +1550,14 @@ Parties de scénarios de l'Académie (FOR-05, ADR-025). Cours fictifs, sur des a
 - **Test :** `test_scenarios.py`, `test_scenarios_integration.py`
 - **Affichage :** « Débriefing ».
 
+### F-SCN-04 — Les cours réels d'une crise rejouée
+
+**Définition.** Cours rebasé d'un actif à la séance t = 100 × clôture(t) / clôture(0), arrondi au centime, où 0 est la première séance de la période. Les rendements ne changent pas ; seule l'échelle change.
+
+**Exemple à la main.** Clôtures 200 puis 220 : 100 puis 110, soit +10 %. Clôtures 1 puis 0,90 : 100 puis 90, soit −10 %.
+
+**Unité :** base 100. **Test :** `test_real_closes_keep_the_real_returns`.
+
 ## Arène (F-ARN)
 
 Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calculés par core-api (`challenges`).
@@ -2124,3 +2132,130 @@ Le score de Brier vaut la moyenne de (p − y)², avec y = 1 si le contrat est s
 **Exemple à la main.** Capital 100, primes nettes 100 par an. Sinistres de 150 puis 200 : fin d'année 1, 50 ; fin d'année 2, −50 : ruine. Aucune ruine sur 1 000 simulations : Wilson donne de 0 à 0,38 %, et non zéro.
 
 **Unité :** probabilité. **Source :** E. B. Wilson, « Probable Inference », *JASA*, 1927. **Test :** `test_the_ruin_by_hand`, `test_a_recovery_does_not_cancel_a_ruin`, `test_the_wilson_interval_by_hand`, `test_more_capital_never_raises_the_ruin`.
+
+## Fonctionnalités originales (F-EXT)
+
+### F-EXT-01 — Le ratio de Sharpe dégonflé
+
+**Pourquoi.** Parmi N essais sans aucun talent, le meilleur Sharpe dépasse zéro par pur hasard. Le ratio dégonflé mesure ce qui reste une fois ce hasard retiré.
+
+**Repère du hasard.** SR₀ = σ × ((1 − γ) × Φ⁻¹(1 − 1/N) + γ × Φ⁻¹(1 − 1/(N × e))), où σ est l'écart-type des Sharpe des essais et γ = 0,5772 la constante d'Euler-Mascheroni. Avec un seul essai, SR₀ = 0.
+
+**Ratio dégonflé.** DSR = Φ( (SR − SR₀) × √(T − 1) / √(1 − γ₃ × SR + (γ₄ − 1)/4 × SR²) ), avec T le nombre de séances, γ₃ l'asymétrie et γ₄ le kurtosis des rendements journaliers. Sharpe et σ sont journaliers, jamais annualisés ici.
+
+**Exemple à la main.** 10 essais, σ = 0,02 : Φ⁻¹(0,9) = 1,2816 et Φ⁻¹(1 − 1/(10 × 2,7183)) = 1,7885. SR₀ = 0,02 × (0,4228 × 1,2816 + 0,5772 × 1,7885) = 0,02 × 1,5742 = 0,0315.
+
+Puis SR = 0,08, T = 500, loi normale (γ₃ = 0, γ₄ = 3) : (0,08 − 0,0315) × √499 = 1,0839 ; le dénominateur vaut √(1 + 0,5 × 0,0064) = 1,0016 ; 1,0839 / 1,0016 = 1,0822 ; Φ(1,0822) = 0,860.
+
+**Unité :** probabilité. **Source :** D. H. Bailey et M. López de Prado, « The Deflated Sharpe Ratio », *The Journal of Portfolio Management*, 2014. **Test :** `test_the_expected_maximum_by_hand`, `test_the_deflated_sharpe_by_hand`.
+
+### F-EXT-02 — La règle d'avertissement du surapprentissage
+
+**Définition.** L'écran avertit si le Sharpe des séances vues est positif et que :
+
+1. le Sharpe des séances gardées vaut moins de la moitié de celui des séances vues (ou n'existe pas) ;
+2. ou le Sharpe dégonflé reste sous 95 %.
+
+**Exemple à la main.** Sharpe vu 2,0, Sharpe gardé 0,9 : 0,9 < 1,0, avertissement. Sharpe gardé 1,2 et dégonflé 0,97 : aucun. Sharpe gardé 1,2 et dégonflé 0,90 : avertissement.
+
+**Séparation.** Les 20 % de séances les plus récentes de la période sont gardées. Sur 100 séances à partir du rang 10, la première séance gardée a le rang 10 + 80 = 90.
+
+**Unité :** règle. **Test :** `test_half_the_sharpe_lost_gives_a_warning`, `test_a_low_deflated_sharpe_gives_a_warning`, `test_a_steady_strategy_gives_no_warning`, `test_the_last_fifth_of_the_period_is_set_aside`.
+
+### F-EXT-03 — Le bootstrap par blocs
+
+**Définition.** Pour chaque séance t de la période : g_t = ouverture_t / clôture_(t−1) et s_t = clôture_t / ouverture_t. Un chemin tire au hasard, avec remise, des blocs de 20 séances consécutives (le bloc reprend au début s'il dépasse la fin), jusqu'à couvrir la période. Puis, en partant de la clôture de la veille de la période :
+
+ouverture'_t = clôture'_(t−1) × g_k, clôture'_t = ouverture'_t × s_k, où k est la séance tirée.
+
+La première séance connue n'a pas de veille : son g vaut 1.
+
+**Paramètres.** 200 chemins, blocs de 20 séances, graine fixe enregistrée avec le résultat. Chaque chemin est rejoué avec le même moteur et les mêmes frais. L'éventail donne, séance par séance, les centiles 5, 50 et 95 de la valeur.
+
+**Exemple à la main.** Clôture de la veille 100. Séance tirée : g = 1,01 et s = 0,98. Ouverture 101, clôture 98,98.
+
+**Unité :** prix, puis valeur du portefeuille en devise de l'instrument. **Source :** H. R. Künstler, « The Jackknife and the Bootstrap for General Stationary Observations », *The Annals of Statistics*, 1989. **Test :** `test_blocks_keep_neighbouring_sessions_together`, `test_a_resampled_history_keeps_the_calendar_and_the_warm_up`, `test_a_period_starting_with_the_history_does_not_read_its_last_session`.
+
+### F-EXT-04 — Les chiffres d'une position fermée
+
+**Définition.** Mouvement du cours = prix moyen de sortie / prix moyen d'entrée − 1. P&L réalisé : F-TRD-09, frais compris. Frais = somme des lignes de frais du journal, sur le même instrument, entre l'ouverture et la fermeture. Gain avant frais = P&L réalisé + frais.
+
+**Exemple à la main.** 10 titres achetés à 100 et revendus à 110, frais 1 + 1 + 2 = 4. Gain avant frais 100, P&L réalisé 96, mouvement +10 %.
+
+**Unité :** devise du portefeuille, et part pour le mouvement. **Test :** `DebriefIntegrationTest.aClosedPositionIsToldWithItsExecutionsFeesAndExit`, `debrief.test.ts`.
+
+### F-EXT-05 — Le sur-trading
+
+**Définition.** Détecté si l'une des deux conditions est vraie :
+
+1. au moins 10 positions fermées en 7 jours glissants ;
+2. à partir de 5 positions, frais totaux / somme des gains avant frais des positions gagnantes ≥ 30 %.
+
+Sans gain avant frais, la part n'existe pas et seule la première condition s'applique.
+
+**Exemple à la main.** 5 positions à 7 de net et 3 de frais : 15 de frais pour 50 de gains avant frais, soit 30 % : détecté.
+
+**Unité :** part, et nombre de positions. **Source :** B. M. Barber et T. Odean, « Trading Is Hazardous to Your Wealth », *The Journal of Finance*, 2000 (l'idée que l'activité coûte) ; les seuils sont des choix pédagogiques. **Test :** `TradingHabitsTest` (`feesTakingAThirdOfTheGainsAreOvertrading`, `tenPositionsClosedInAWeekAreOvertradingWhateverTheFees`, `theWeekIsSlidingNotACalendarWeek`).
+
+### F-EXT-06 — L'effet de disposition
+
+**Définition.** À partir de 3 positions gagnantes et 3 perdantes : détention moyenne des pertes ≥ 1,5 × détention moyenne des gains.
+
+**Exemple à la main.** Gains gardés 4 h, pertes gardées 8 h : 8 ≥ 6, détecté. Pertes gardées 6 h : 6 ≥ 6, détecté aussi, le seuil est inclus.
+
+**Unité :** heures. **Source :** H. Shefrin et M. Statman, « The Disposition to Sell Winners Too Early and Ride Losers Too Long », *The Journal of Finance*, 1985 ; le seuil est un choix pédagogique. **Test :** `lossesKeptLongerThanGainsAreTheDispositionEffect`, `theRatioAtOneAndAHalfIsDetected`, `theDispositionEffectNeedsGainsAndLosses`.
+
+### F-EXT-07 — L'absence de stop-loss
+
+**Définition.** Une position est couverte si un stop-loss ou un stop suiveur a existé pendant sa vie ; un take-profit seul ne limite aucune perte. À partir de 3 positions : positions sans couverture / positions ≥ 50 %.
+
+**Exemple à la main.** 2 positions sans stop sur 4 : 50 %, détecté. 1 sur 4 : 25 %, non détecté.
+
+**Unité :** part. **Test :** `halfThePositionsWithoutStopLossIsAHabit`, `oneForgottenStopLossInFourIsNotAHabit`, `aTakeProfitAloneGuardsNoLoss`.
+
+### F-EXT-08 — Le compte d'une stratégie en direct et l'écart au backtest
+
+**Définition.** En partant du capital alloué C :
+
+- achat : capital − (quantité × prix) − frais ; quantité + q ; prix moyen pondéré par les quantités ;
+- vente : capital + (quantité × prix) − frais ; quantité − q.
+
+Valeur à un cours P = capital restant + quantité × P. Rendement = valeur / C − 1. Écart = rendement de la marche réelle − rendement du backtest de la même période, en points.
+
+**Exemple à la main.** C = 1 000 USD. Achat de 5 titres à 100 avec 1 de frais : il reste 499. À 110 : 499 + 5 × 110 = 1 049, soit +4,9 %. Backtest de la même période à +6 % : écart de −1,1 point.
+
+**Unité :** devise de l'instrument, et points de rendement. **Test :** `LiveLedgerTest`, `LiveStrategyIntegrationTest.theGapComparesTheMarchToTheSamePeriodBacktest`.
+
+### F-EXT-09 — Le classement du duel
+
+**Définition.** Valeur finale de l'agent = capital × (1 + rendement de l'agent). Les joueurs sont classés par rendement, du meilleur au moins bon. Moins de 0,1 point d'écart : même rang.
+
+**Exemple à la main.** Capital 100 000. Vous +3 %, l'agent +1 %, l'investisseur passif −20 %. Rangs 1, 2, 3 ; valeur de l'agent 101 000 ; vous battez l'agent de 2,0 points.
+
+**Unité :** devise du scénario, et points de rendement. **Test :** `test_scenario_duel_domain.py`, `test_the_standings_and_the_debrief_compare_the_same_capital`.
+
+### F-EXT-10 — Le filtre de conformité islamique
+
+**Définition.** Nombre d'actions ≈ résultat net / bénéfice dilué par action. Capitalisation = cours × nombre d'actions. Part de dette = dette financière / capitalisation. Part de liquidités = liquidités / capitalisation. Conforme si l'activité n'est pas exclue et si les deux parts restent sous leur seuil, seuil compris.
+
+**Exemple à la main.** Résultat 100, bénéfice par action 2 : 50 actions. Cours 10 : capitalisation 500. Dette 100 : 20 %. Liquidités 50 : 10 %. Seuils 30 % : conforme.
+
+**Unité :** part. **Source :** AAOIFI, norme de charia n° 21 (titres financiers), seuils repris à titre pédagogique. **Test :** `test_islamic_screening.py`, `test_islamic_balance.py`.
+
+### F-EXT-11 — Le taux zéro-coupon de Vasicek
+
+**Définition.** B(t) = (1 − e^(−a t)) / a. R∞ = b − σ² / (2 a²). R(t) = R∞ + (r − R∞) × B(t) / t + σ² / (4 a) × B(t)² / t. En t = 0 : R(0) = r.
+
+**Exemple à la main.** σ = 0, a = 1, b = 5 %, r = 3 %, t = 1 : B(1) = 0,63212 ; R(1) = 5 % − 2 % × 0,63212 = 3,7358 %.
+
+Prix d'une obligation au coupon de 5 %, à deux ans, sur une courbe plate à 5 % : 5 × e^(−0,05) + 105 × e^(−0,10) = 4,756 + 95,009 = 99,765.
+
+**Unité :** taux annuel continu, et prix pour un nominal de 100. **Source :** O. Vasicek, « An Equilibrium Characterization of the Term Structure », *Journal of Financial Economics*, 1977. **Test :** `test_curve_lab.py`.
+
+### F-EXT-12 — Le rapprochement de l'assistant
+
+**Définition.** Mots utiles de la question Q et du terme T : sans accents, sans casse, sans mots vides, au singulier. Trouvés = |Q ∩ T|. Score = max(trouvés / |T|, trouvés / |Q|), plus 1 si le terme figure tel quel dans la question. Le meilleur score répond s'il atteint 0,6 ; à égalité, le terme qui a le plus de mots trouvés.
+
+**Exemple à la main.** « Que veut dire Sharpe ? » : Q = {sharpe}. « Ratio de Sharpe » : T = {ratio, sharpe}. Trouvés = 1 ; score = max(1/2, 1/1) = 1 : réponse. « Le ratio d'endettement » : Q = {ratio, endettement} ; score = max(1/2, 1/2) = 0,5 : pas de réponse.
+
+**Unité :** score sans unité. **Test :** `GlossaryAssistantTest`.

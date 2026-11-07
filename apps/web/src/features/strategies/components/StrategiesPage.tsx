@@ -3,6 +3,7 @@ import { LineChart as CurvesIcon } from "lucide-react";
 import { useEffect } from "react";
 import { useSearchParams } from "react-router";
 
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { getListBacktestsQueryKey } from "@/shared/lib/api/generated/market-engine";
 import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -14,25 +15,36 @@ import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { useBacktest } from "../hooks/useBacktest";
 import { useFollowedJob } from "../hooks/useFollowedJob";
+import { PATHS_STUDY_PARAM, TUNING_STUDY_PARAM } from "../hooks/useRobustnessStudy";
 import { useStartBacktest } from "../hooks/useStartBacktest";
 import { useStrategyTemplates } from "../hooks/useStrategyTemplates";
 import { BacktestMeasures, BacktestResultView } from "./BacktestResultView";
 import { BacktestSetupForm } from "./BacktestSetupForm";
+import { LiveStrategiesCard } from "./LiveStrategiesCard";
+import { RobustnessCard } from "./RobustnessCard";
+import { StrategyStudyResults } from "./StrategyStudyResults";
 
+const PORTFOLIO_PERMISSION = "portfolio:manage";
 /** Instrument proposé à l'ouverture : Coca-Cola, la référence de la page d'accueil. */
 const DEFAULT_SYMBOL = "KO";
 
 /**
  * Stratégies et backtesting (ANA-03, ANA-04, ANA-05) : choisir un instrument, une période et des
  * stratégies, lancer le calcul (job suivi en direct, NFR-01), puis comparer les courbes et les
- * mesures. L'adresse garde le job suivi (`?job=`) puis le résultat (`?backtest=`) : un
- * rechargement reprend où l'on en était, et « Mes analyses » rouvre un résultat.
+ * mesures, puis éprouver le résultat (EXT-14, EXT-15). L'adresse garde le job suivi (`?job=`)
+ * puis le résultat (`?backtest=`) : un rechargement reprend où l'on en était, et « Mes analyses »
+ * rouvre un résultat.
  */
 export function StrategiesPage() {
   const queryClient = useQueryClient();
+  const { hasPermission } = useCurrentUser();
+  const canTrade = hasPermission(PORTFOLIO_PERMISSION);
   const [params, setParams] = useSearchParams();
   const jobId = params.get("job");
   const backtestId = params.get("backtest");
+  const pathsStudyId = params.get(PATHS_STUDY_PARAM);
+  const tuningStudyId = params.get(TUNING_STUDY_PARAM);
+  const isStudyOpen = pathsStudyId !== null || tuningStudyId !== null;
   const templates = useStrategyTemplates();
   const start = useStartBacktest((startedJobId) => {
     setParams({ job: startedJobId });
@@ -109,20 +121,28 @@ export function StrategiesPage() {
             />
           )}
           {/* Après le formulaire : son arrivée ne pousse pas cette carte hors de l'écran */}
-          {jobId === null && backtestId === null && templates.templates !== null && (
-            <Card>
-              <EmptyState
-                icon={<CurvesIcon size={28} aria-hidden="true" />}
-                title="Aucun backtest affiché"
-                description="Choisissez un instrument, une période et des stratégies, puis lancez le backtest : les courbes et les mesures s'afficheront ici."
-              />
-            </Card>
-          )}
+          {jobId === null &&
+            backtestId === null &&
+            !isStudyOpen &&
+            templates.templates !== null && (
+              <Card>
+                <EmptyState
+                  icon={<CurvesIcon size={28} aria-hidden="true" />}
+                  title="Aucun backtest affiché"
+                  description="Choisissez un instrument, une période et des stratégies, puis lancez le backtest : les courbes et les mesures s'afficheront ici."
+                />
+              </Card>
+            )}
         </div>
       </div>
       {backtestId !== null && result.backtest !== null && (
         <BacktestMeasures backtest={result.backtest} />
       )}
+      {backtestId !== null && result.backtest !== null && templates.templates !== null && (
+        <RobustnessCard backtest={result.backtest} templates={templates.templates} />
+      )}
+      {isStudyOpen && <StrategyStudyResults pathsId={pathsStudyId} tuningId={tuningStudyId} />}
+      {canTrade && <LiveStrategiesCard />}
     </div>
   );
 }

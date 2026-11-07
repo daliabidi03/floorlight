@@ -146,17 +146,19 @@ export function MarketScenariosPage() {
                 header: "Actions",
                 render: (scenario) => (
                   <span className="flex flex-wrap gap-1">
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      icon={<Pencil size={16} aria-hidden="true" />}
-                      aria-label={`Modifier ${scenario.title}`}
-                      onClick={() => {
-                        open({ sourceCode: scenario.code, isNew: false });
-                      }}
-                    >
-                      Modifier
-                    </Button>
+                    {!scenario.isHistorical && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        icon={<Pencil size={16} aria-hidden="true" />}
+                        aria-label={`Modifier ${scenario.title}`}
+                        onClick={() => {
+                          open({ sourceCode: scenario.code, isNew: false });
+                        }}
+                      >
+                        Modifier
+                      </Button>
+                    )}
                     <ArchiveButton
                       isActive={!scenario.isArchived}
                       target={scenario.title}

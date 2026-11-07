@@ -102,6 +102,18 @@ class ExecutionService:
             ),
         )
 
+    def is_session_open(
+        self, symbol: str, market_time: datetime, is_schedule_enforced: bool
+    ) -> bool:
+        """La règle des ordres manuels : une stratégie en direct n'a pas d'horaires à elle."""
+        instrument = self.context_of(symbol).instrument
+        market = next(
+            market
+            for market in self.catalogue.list_markets()
+            if market.code == instrument.market_code
+        )
+        return not is_schedule_enforced or market.schedule.is_open_at(market_time)
+
     def simulate(
         self,
         request: ExecutionRequest,

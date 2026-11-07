@@ -81,6 +81,14 @@
       "lessonSlug": "backtester-sans-se-tromper"
     },
     {
+      "code": "block-bootstrap",
+      "term": "Bootstrap par blocs",
+      "definition": "Fabriquer un autre historique possible en tirant au hasard des blocs de séances réelles : les séances voisines restent ensemble, et les périodes agitées le restent aussi.",
+      "example": "Avec des blocs de 20 séances, 240 séances se refont à partir de 12 tirages.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
       "code": "bornhuetter-ferguson",
       "term": "Bornhuetter-Ferguson",
       "definition": "Une méthode de provision qui mêle ce que dit le triangle et une estimation a priori. Elle reste stable sur les années récentes, où le triangle dit peu.",
@@ -479,6 +487,14 @@
       "example": "Échéance le 15/05/2035 : le dernier coupon et les 1 000 USD prêtés sont versés ce jour-là.",
       "category": "BONDS",
       "lessonSlug": "fiche-obligations"
+    },
+    {
+      "code": "disposition-effect",
+      "term": "Effet de disposition",
+      "definition": "La tendance à vendre vite ce qui gagne et à garder longtemps ce qui perd, pour ne pas reconnaître une perte. La perte reste ouverte, et elle peut grandir.",
+      "example": "Des gains gardés 4 heures et des pertes gardées 12 heures : 3 fois plus longtemps.",
+      "category": "RISK",
+      "lessonSlug": null
     },
     {
       "code": "issuer",
@@ -1545,6 +1561,14 @@
       "lessonSlug": "strategies-d-options"
     },
     {
+      "code": "deflated-sharpe",
+      "term": "Sharpe dégonflé",
+      "definition": "La probabilité que le Sharpe observé dépasse vraiment zéro, une fois compté le nombre de réglages essayés : plus on essaie, plus le meilleur résultat peut venir du hasard.",
+      "example": "Un meilleur Sharpe trouvé parmi 24 réglages et dégonflé à 60 % n'est pas une preuve.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
       "code": "historical-simulation",
       "term": "Simulation historique",
       "definition": "On rejoue la dernière année avec le portefeuille d'aujourd'hui : mêmes quantités, cours de chaque séance passée, convertis au taux du jour. Les indicateurs décrivent ainsi le risque de la composition actuelle.",
@@ -1591,6 +1615,22 @@
       "example": "Call 100 payé 4 et put 100 payé 3,50 : gain si l'actif finit au-dessus de 107,50 ou au-dessous de 92,50.",
       "category": "DERIVATIVES",
       "lessonSlug": "strategies-d-options"
+    },
+    {
+      "code": "overfitting",
+      "term": "Surapprentissage",
+      "definition": "Une stratégie trop réglée sur le passé : elle a appris le hasard de cette période, pas une règle durable. Elle brille sur les séances vues et déçoit sur les autres.",
+      "example": "Un Sharpe de 2,1 sur les séances vues et de 0,3 sur les séances gardées est un signal d'alerte.",
+      "category": "RISK",
+      "lessonSlug": null
+    },
+    {
+      "code": "overtrading",
+      "term": "Sur-trading",
+      "definition": "Passer trop d'ordres : chaque aller-retour paie des frais, et ces frais finissent par manger les gains. Beaucoup d'activité ne veut pas dire de meilleurs résultats.",
+      "example": "Sur 100 USD gagnés avant frais, 35 USD de frais laissent 65 USD.",
+      "category": "RISK",
+      "lessonSlug": null
     },
     {
       "code": "symbol",

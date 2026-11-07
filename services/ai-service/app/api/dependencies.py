@@ -25,6 +25,8 @@ from app.services.portfolio_recommendation_repository import PortfolioRecommenda
 from app.services.portfolio_recommendation_service import PortfolioRecommendationService
 from app.services.prediction_analysis_repository import PredictionAnalysisRepository
 from app.services.prediction_analysis_service import PredictionAnalysisService
+from app.services.scenario_duel_repository import ScenarioDuelRepository
+from app.services.scenario_duel_service import DuelContextSource, ScenarioDuelService
 from app.services.sentiment_repository import SentimentRepository
 from app.services.sentiment_scoring_service import SentimentScoringService
 from app.services.sentiment_service import SentimentService
@@ -245,7 +247,27 @@ def get_trading_agent(
     )
 
 
+def get_scenario_duels(
+    request: Request,
+    engine: EngineDependency,
+    clock: ClockDependency,
+    history: Annotated[TrainingDataSource, Depends(get_market_history)],
+    store: Annotated[ModelStore, Depends(get_model_store)],
+) -> ScenarioDuelService:
+    contexts: DuelContextSource = request.app.state.market_history
+    return ScenarioDuelService(
+        JobRepository(engine),
+        history,
+        contexts,
+        SentimentRepository(engine),
+        store,
+        ScenarioDuelRepository(engine),
+        clock,
+    )
+
+
 TradingAgent = Annotated[TradingAgentService, Depends(get_trading_agent)]
+ScenarioDuels = Annotated[ScenarioDuelService, Depends(get_scenario_duels)]
 PortfolioRecommendations = Annotated[
     PortfolioRecommendationService, Depends(get_portfolio_recommendations)
 ]

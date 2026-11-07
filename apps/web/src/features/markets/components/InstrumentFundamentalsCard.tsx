@@ -9,6 +9,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useInstrumentFundamentals } from "../hooks/useInstrumentFundamentals";
 import { BondFundamentals } from "./BondFundamentals";
+import { CurveLabCard } from "./CurveLabCard";
 import { CommodityFundamentals } from "./CommodityFundamentals";
 import { CurrencyFundamentals } from "./CurrencyFundamentals";
 import { EquityFundamentals } from "./EquityFundamentals";
@@ -104,7 +105,10 @@ export function InstrumentFundamentalsCard({ instrument }: { instrument: Instrum
         <CurrencyFundamentals pair={fundamentals.currencyPair} />
       )}
       {fundamentals?.bond != null && instrument.bond !== null && (
-        <BondFundamentals terms={instrument.bond} bond={fundamentals.bond} timezone={timezone} />
+        <div className="flex flex-col gap-6">
+          <BondFundamentals terms={instrument.bond} bond={fundamentals.bond} timezone={timezone} />
+          <CurveLabCard symbol={instrument.symbol} />
+        </div>
       )}
       {fundamentals?.commodity != null && (
         <CommodityFundamentals

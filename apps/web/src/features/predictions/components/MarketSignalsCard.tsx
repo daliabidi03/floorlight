@@ -1,4 +1,5 @@
 import { BookmarkPlus } from "lucide-react";
+import { useState } from "react";
 
 import { SourcesLine } from "@/features/markets/components/SourcesLine";
 import { formatDate, formatDateTime, formatNumber } from "@/shared/i18n/format";
@@ -28,6 +29,7 @@ import {
   latestExplainedAnomaly,
 } from "../utils/market-signals";
 import { formatFeatureValue } from "../utils/prediction-text";
+import { PriceMoveModal } from "./PriceMoveModal";
 
 /** Assez de lignes pour voir les dernières alertes ; le graphique les montre toutes. */
 const SHOWN_ANOMALIES = 8;
@@ -64,38 +66,72 @@ function CurrentRegime({ signals }: { signals: MarketSignalsResponse }) {
   );
 }
 
-function AnomaliesTable({ anomalies }: { anomalies: MarketAnomalyResponse[] }) {
+function AnomaliesTable({
+  anomalies,
+  symbol,
+}: {
+  anomalies: MarketAnomalyResponse[];
+  symbol: string;
+}) {
+  const [opened, setOpened] = useState<MarketAnomalyResponse | null>(null);
   return (
-    <DataTable<MarketAnomalyResponse>
-      caption="Séances inhabituelles"
-      rows={anomalies}
-      emptyState={null}
-      hasCardsOnPhone
-      getRowId={(anomaly) => anomaly.day}
-      columns={[
-        { key: "day", header: "Séance", render: (anomaly) => formatDate(anomaly.day) },
-        {
-          key: "change",
-          header: "Variation",
-          isNumeric: true,
-          render: (anomaly) => <ChangeValue ratio={anomaly.change} />,
-        },
-        {
-          key: "zScore",
-          header: "Z-score",
-          isNumeric: true,
-          render: (anomaly) =>
-            anomaly.zScore === null ? "" : formatNumber(String(anomaly.zScore), Z_SCORE_DIGITS),
-        },
-        {
-          key: "detectors",
-          header: "Repérée par",
-          render: (anomaly) =>
-            anomaly.detectors.map((detector) => DETECTOR_LABELS[detector]).join(" et "),
-        },
-        { key: "sentence", header: "Pourquoi", render: (anomaly) => anomaly.sentence },
-      ]}
-    />
+    <>
+      <DataTable<MarketAnomalyResponse>
+        caption="Séances inhabituelles"
+        rows={anomalies}
+        emptyState={null}
+        hasCardsOnPhone
+        getRowId={(anomaly) => anomaly.day}
+        columns={[
+          { key: "day", header: "Séance", render: (anomaly) => formatDate(anomaly.day) },
+          {
+            key: "change",
+            header: "Variation",
+            isNumeric: true,
+            render: (anomaly) => <ChangeValue ratio={anomaly.change} />,
+          },
+          {
+            key: "zScore",
+            header: "Z-score",
+            isNumeric: true,
+            render: (anomaly) =>
+              anomaly.zScore === null ? "" : formatNumber(String(anomaly.zScore), Z_SCORE_DIGITS),
+          },
+          {
+            key: "detectors",
+            header: "Repérée par",
+            render: (anomaly) =>
+              anomaly.detectors.map((detector) => DETECTOR_LABELS[detector]).join(" et "),
+          },
+          { key: "sentence", header: "Pourquoi", render: (anomaly) => anomaly.sentence },
+          {
+            key: "context",
+            header: "Autour de la séance",
+            render: (anomaly) => (
+              <Button
+                variant="ghost"
+                size="sm"
+                aria-label={`Voir ce qui s'est passé autour du ${formatDate(anomaly.day)}`}
+                onClick={() => {
+                  setOpened(anomaly);
+                }}
+              >
+                Voir
+              </Button>
+            ),
+          },
+        ]}
+      />
+      {opened !== null && (
+        <PriceMoveModal
+          symbol={symbol}
+          anomaly={opened}
+          onClose={() => {
+            setOpened(null);
+          }}
+        />
+      )}
+    </>
   );
 }
 
@@ -118,7 +154,10 @@ export function SignalsView({ signals }: { signals: MarketSignalsResponse }) {
       )}
       {signals.anomalies.length > 0 && (
         <>
-          <AnomaliesTable anomalies={signals.anomalies.slice(0, SHOWN_ANOMALIES)} />
+          <AnomaliesTable
+            anomalies={signals.anomalies.slice(0, SHOWN_ANOMALIES)}
+            symbol={signals.symbol}
+          />
           <p className="flex flex-wrap gap-x-4 text-sm text-text-muted">
             <TermLabel label="Z-score" code="z-score" />
             <TermLabel label="Isolation Forest" code="isolation-forest" />

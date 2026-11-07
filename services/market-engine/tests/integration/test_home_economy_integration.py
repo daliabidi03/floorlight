@@ -27,6 +27,7 @@ from app.services.execution_service import ExecutionService
 from app.services.history_service import ensure_history
 from app.services.simulation_repository import SimulationRepository
 from app.services.strategy_showcase import StrategyShowcaseRefresh, StrategyShowcaseRepository
+from app.services.strategy_study_repository import StrategyStudyRepository
 from app.services.world_inflation_service import (
     COUNTRIES_URL,
     INFLATION_URL,
@@ -50,6 +51,7 @@ def showcase_refresh(engine: Engine) -> StrategyShowcaseRefresh:
                 SimulationRepository(engine),
                 ExecutionParametersService(engine),
             ),
+            StrategyStudyRepository(engine),
             lambda: FIXED_NOW,
         ),
         CandleRepository(engine),

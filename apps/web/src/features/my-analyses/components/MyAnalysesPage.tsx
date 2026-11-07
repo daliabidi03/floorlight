@@ -13,12 +13,14 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { usePairsBacktests } from "@/features/advanced-strategies/hooks/usePairsBacktests";
 import { useAgentRuns } from "@/features/ai-agent/hooks/useAgentRuns";
 import { useMyRecommendations } from "@/features/portfolios/hooks/useMyRecommendations";
+import { useWeeklyReports } from "@/features/portfolios/hooks/useWeeklyReports";
 import { useAssetAnalyses } from "@/features/predictions/hooks/useAssetAnalyses";
 import { usePredictionAnalyses } from "@/features/predictions/hooks/usePredictionAnalyses";
 import { useStressRuns } from "@/features/stress-testing/hooks/useStressTests";
 
 import { useComparedBacktests } from "../hooks/useComparedBacktests";
 import { useSavedBacktests } from "../hooks/useSavedBacktests";
+import { useSavedStrategyStudies } from "../hooks/useSavedStrategyStudies";
 import { compareParamOf, comparedIdsOf, MAX_COMPARED_BACKTESTS } from "../utils/comparison";
 import { BacktestComparison } from "./BacktestComparison";
 import { SavedActuarialStudiesTable } from "./SavedActuarialStudiesTable";
@@ -30,9 +32,12 @@ import { SavedAssetAnalysisModal } from "./SavedAssetAnalysisModal";
 import { SavedPredictionModal } from "./SavedPredictionModal";
 import { SavedPredictionsTable } from "./SavedPredictionsTable";
 import { SavedRecommendationsTable } from "./SavedRecommendationsTable";
+import { SavedStrategyStudiesTable } from "./SavedStrategyStudiesTable";
 import { SavedStressTestsTable } from "./SavedStressTestsTable";
+import { SavedWeeklyReportsTable } from "./SavedWeeklyReportsTable";
 
 const BACKTEST_PERMISSION = "strategy:run";
+const PORTFOLIO_PERMISSION = "portfolio:manage";
 const AI_PERMISSION = "ai:use";
 const STRESS_TEST_PERMISSION = "stress_test:run";
 const ACTUARIAL_PERMISSION = "actuarial:use";
@@ -62,7 +67,10 @@ export function MyAnalysesPage() {
   // La sélection est un état de l'écran : une case se coche dès le clic. L'adresse la suit, après
   // coup (le routeur navigue en transition) ; elle ne sert qu'à l'ouverture de la page.
   const [selectedIds, setSelectedIds] = useState(() => comparedIdsOf(params.get("compare")));
+  const canManagePortfolios = hasPermission(PORTFOLIO_PERMISSION);
+  const weeklyReports = useWeeklyReports(canManagePortfolios);
   const saved = useSavedBacktests(canBacktest);
+  const studies = useSavedStrategyStudies(canBacktest);
   const pairs = usePairsBacktests(canBacktest);
   const savedIds = new Set(saved.backtests?.map((backtest) => backtest.id) ?? []);
   // Un identifiant inconnu (supprimé, ou celui d'un autre) est ignoré, jamais demandé
@@ -140,6 +148,21 @@ export function MyAnalysesPage() {
             </Card>
           )}
           <Card
+            title="Mes tests de robustesse"
+            description="Surapprentissage et éventail des chemins, tels qu'ils ont été calculés."
+          >
+            {studies.studies !== null ? (
+              <SavedStrategyStudiesTable studies={studies.studies} />
+            ) : studies.error !== null ? (
+              <ErrorState
+                message="Vos tests de robustesse sont indisponibles pour le moment."
+                onRetry={studies.retry}
+              />
+            ) : (
+              <Skeleton className="h-48" />
+            )}
+          </Card>
+          <Card
             title="Mes backtests de paires"
             description="Testés dans les stratégies avancées de l'Académie ; chacun s'y rouvre."
           >
@@ -210,6 +233,23 @@ export function MyAnalysesPage() {
           setOpenedPredictionId(null);
         }}
       />
+      {canManagePortfolios && (
+        <Card
+          title="Mes rapports hebdomadaires"
+          description="Un PDF par portefeuille, produit chaque lundi : valeur, ordres, risque et alertes de la semaine."
+        >
+          {weeklyReports.reports !== null ? (
+            <SavedWeeklyReportsTable reports={weeklyReports.reports} />
+          ) : weeklyReports.error !== null ? (
+            <ErrorState
+              message="Vos rapports sont indisponibles pour le moment."
+              onRetry={weeklyReports.retry}
+            />
+          ) : (
+            <Skeleton className="h-48" />
+          )}
+        </Card>
+      )}
       {canUseAi && (
         <Card title="Recommandations de portefeuille">
           {recommendations.isLoading && <Skeleton className="h-24 w-full" />}

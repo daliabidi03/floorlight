@@ -1,3 +1,4 @@
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { ArrowLeft } from "lucide-react";
 import { useParams } from "react-router";
 
@@ -13,12 +14,15 @@ import { useScenarioRun } from "../hooks/useScenarioRun";
 import { useStartScenarioRun } from "../hooks/useStartScenarioRun";
 import { SCENARIOS_PATH } from "../utils/scenario-paths";
 import { DebriefSection } from "./DebriefSection";
+import { ScenarioDuelCard } from "./ScenarioDuelCard";
 import { NewsFeed } from "./NewsFeed";
 import { PositionsCard } from "./PositionsCard";
 import { RunCharts } from "./RunCharts";
 import { RunStatusCard } from "./RunStatusCard";
 import { ScenarioOrderForm } from "./ScenarioOrderForm";
 import { TradesCard } from "./TradesCard";
+
+const AI_PERMISSION = "ai:use";
 
 /**
  * Une partie de scénario (FOR-05) : où l'on en est, les nouvelles, le portefeuille, les ordres et
@@ -28,6 +32,8 @@ export function ScenarioRunPage() {
   const { runId = "" } = useParams();
   const game = useScenarioRun(runId);
   const replay = useStartScenarioRun();
+  const { hasPermission } = useCurrentUser();
+  const canUseAi = hasPermission(AI_PERMISSION);
   const run = game.run;
   return (
     <div className="flex flex-col gap-6">
@@ -37,7 +43,7 @@ export function ScenarioRunPage() {
           run === null ? undefined : (
             <span className="inline-flex flex-wrap items-center gap-2">
               Objectif : {run.scenario.objective.text}
-              <DataBadge kind="simulated" />
+              <DataBadge kind={(run.scenario.history ?? null) === null ? "simulated" : "replay"} />
             </span>
           )
         }
@@ -66,6 +72,9 @@ export function ScenarioRunPage() {
               }}
               isReplaying={replay.startingCode !== null}
             />
+          )}
+          {run.debrief !== null && (run.scenario.history ?? null) !== null && canUseAi && (
+            <ScenarioDuelCard runId={run.id} />
           )}
           {game.moveProblem !== null && (
             <Notice tone="warning" title="Coup refusé">

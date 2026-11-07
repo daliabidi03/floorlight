@@ -5,6 +5,72 @@
 
 ---
 
+## 07/11/2026 — Phase 11 : fonctionnalités originales
+
+### Fait
+
+| Exigence | Ce qui existe | Preuve en lançant |
+|---|---|---|
+| EXT-10 | Une séance inhabituelle s'explique par ses actualités, son calendrier et ce que le modèle a vu, sans jamais conclure à une cause | parcours réel sur KO |
+| EXT-14 | Réglage sur 80 % des séances, jugement sur les 20 % gardés, essais comptés, Sharpe dégonflé | sur KO, Momentum : Sharpe 0,07 vu, 0,95 gardé, dégonflé 37,4 % : avertissement |
+| EXT-15 | 200 historiques rééchantillonnés par blocs, centiles, distributions, badge « Synthétique » | 3 secondes pour 5 ans ; neuf chemins sur dix entre −22,4 % et +136,4 % |
+| EXT-03 | Coach : chaque position fermée expliquée, trois habitudes selon des règles écrites | client de démonstration : gains gardés 16,9 j, pertes 26,8 j, effet de disposition signalé |
+| EXT-12 | Rapport hebdomadaire en PDF, sans action de l'utilisateur | 48 rapports produits en 4 minutes au démarrage, PDF relu à l'œil |
+| EXT-16 | Stratégie en direct, même chemin qu'un ordre manuel, écart au backtest | ordre réel : « Acheté parce que la variation sur 60 séances est au-dessus de 0 %. » |
+| EXT-01 | Crises de 2008, 2020 et 2022 avec les vrais cours en base 100 | parcours réel, 40 séances jouées |
+| EXT-02 | Duel contre l'agent PPO, entraîné sur le seul passé de la crise | 29 secondes ; agent à −15,5 % sur 2022 |
+| EXT-04 | Constat : TUNINDEX, 72 valeurs simulées et étiquetées, paires en dinar officielles | matrice |
+| EXT-05 | Filtre islamique en trois verdicts, seuils réglables et audités | parcours réel |
+| EXT-06 | Laboratoire de courbe, Nelson-Siegel et Vasicek, depuis la courbe officielle | parcours réel sur l'OAT 2036 |
+| EXT-09 | Assistant de vocabulaire sur le glossaire, sans service externe | parcours réel, dit quand il ne sait pas |
+| EXT-13 | Visite guidée, reprise, mode démonstration, ne fait que naviguer | parcours réel au clavier |
+
+Décisions : ADR-040 D1 à D12. Formules : F-EXT-01 à F-EXT-12, F-SCN-04. Nouveau module `reporting` dans `core-api`. Aucune dépendance nouvelle.
+
+### Rituel de fin de phase
+
+- `docs/01` §12 relu identifiant par identifiant : tous cochés dans la matrice.
+- PDF original relu : le sujet ne porte pas ces fonctions, son N.B. autorise de nouvelles idées.
+- Sections 0 à 11 : toutes ✅ ou reportées, condition d'entrée de la Phase 11.
+
+### Ce que la vérification a trouvé
+
+Trois passages ont été nécessaires. Chaque défaut venait de cette phase.
+
+| Trouvé par | Défaut | Correction |
+|---|---|---|
+| `task check` | La borne de l'historique interne passée à 6 000 séances contredisait un test | Test aligné sur la nouvelle borne, même contrôle |
+| axe-core, 6 parcours réels | Le bouton « Voir » avait un nom accessible sans ce mot | Nom accessible corrigé |
+| Parcours réel | Un second joueur voit le classement du duel sans bouton « Défier » | Le parcours accepte les deux cas ; l'écran était juste |
+| Capture à l'œil | Panneau de la visite transparent : couleur inexistante, illisible sur téléphone | `bg-surface-1` ; aucun test ne pouvait le voir |
+| Relecture du code | Message d'échec du rapport dans une couleur inexistante | `text-loss-text` |
+| Relance lue dans le journal | « Rendement actuariel » apparaissait deux fois dans la carte, selon le moment | Le chiffre du laboratoire s'appelle « Rendement sur votre courbe » |
+
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `9f1d90d` | vert : 1266 web, 1 296 market-engine, 245 ai-service, 272 risk-lab, Java, 193 parcours d'interface |
+| `task test:e2e:stack`, même commit | 180 réussis, 133 réservés à l'interface seule, 0 échec, 0 relance ; 26,5 min |
+
+Après ce commit : seul ce journal change. Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4).
+
+### Prochaine étape
+
+Phase 12 : audit de conformité phrase par phrase, OWASP, accessibilité, revue design, histoire de démonstration, documentation finale.
+
+### Problèmes ouverts
+
+- **CLAUDE.md §6** ne cite pas le module `reporting` : le fichier est protégé, la mise à jour attend ton accord.
+- **Revue design incomplète :** captures en deux thèmes et trois largeurs partielles pour cette phase ; le duel n'a pas été regardé à l'œil. À reprendre en Phase 12, avec la critique indépendante, qui attend une nouvelle session (limite de sous-agents atteinte).
+- **Filtre islamique :** seuils à valider avec l'encadrant. 22 actions seulement ont un rapport annuel importé, les autres restent « non évalué ». Il ne distingue pas les banques islamiques.
+- **Le rejeu d'une crise exige l'historique réel :** sur une base neuve sans `task data:import`, la partie est refusée, et le dit.
+- **Marché tunisien :** toujours simulé, faute de source autorisée.
+- **Scénarios d'essai** laissés par les parcours réels dans la base locale (« Krach d'essai ») : rien n'est supprimé sans ton accord.
+- Restent ouverts : doublons BoJ, relecture de traduction, hypothèses de modélisation à confirmer, CI à rejouer quand les minutes reviennent.
+
+---
+
 ## 06/11/2026 — Phase 10 : administration et supervision
 
 ### Fait

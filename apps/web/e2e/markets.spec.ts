@@ -24,6 +24,19 @@ function instrumentsText(count: number): RegExp {
 test.describe("marchés sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
 
+  test("le laboratoire de courbe price une obligation sur deux modèles (EXT-06)", async ({
+    page,
+  }) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "trader@floorlight.test");
+    await page.goto("/markets/OAT-2036");
+    await expect(page.getByRole("heading", { name: "Laboratoire de courbe" })).toBeVisible();
+    await expect(page.getByText("Prix sur votre courbe")).toBeVisible();
+    await page.getByRole("radio", { name: "Vasicek" }).click();
+    await expect(page.getByLabel(/^Vitesse a/)).toBeVisible();
+    expect(consoleProblems).toEqual([]);
+  });
+
   test("un trader parcourt le catalogue, cherche un actif et ouvre sa fiche", async ({
     page,
   }, testInfo) => {

@@ -7,7 +7,8 @@
       "objectiveText": "Ne jamais perdre plus de 10 % depuis le plus haut.",
       "isArchived": false,
       "updatedAt": "2026-11-03T01:27:41.434809Z",
-      "runCount": 2
+      "runCount": 2,
+      "isHistorical": false
     },
     {
       "code": "hausse-des-taux",
@@ -16,7 +17,8 @@
       "objectiveText": "Finir avec une perte de 5 % au plus.",
       "isArchived": false,
       "updatedAt": "2026-11-03T01:27:41.434809Z",
-      "runCount": 0
+      "runCount": 0,
+      "isHistorical": false
     },
     {
       "code": "bulle",
@@ -25,7 +27,8 @@
       "objectiveText": "Faire mieux que l'investisseur passif, qui garde sa répartition de départ.",
       "isArchived": false,
       "updatedAt": "2026-11-03T01:27:41.434809Z",
-      "runCount": 0
+      "runCount": 0,
+      "isHistorical": false
     },
     {
       "code": "flash-crash",
@@ -34,7 +37,8 @@
       "objectiveText": "Finir sans perte.",
       "isArchived": false,
       "updatedAt": "2026-11-03T01:27:41.434809Z",
-      "runCount": 0
+      "runCount": 0,
+      "isHistorical": false
     },
     {
       "code": "crise-de-liquidite",
@@ -43,7 +47,8 @@
       "objectiveText": "Finir avec une perte de 10 % au plus.",
       "isArchived": false,
       "updatedAt": "2026-11-03T01:27:41.434809Z",
-      "runCount": 0
+      "runCount": 0,
+      "isHistorical": false
     }
   ],
   "krach": {
@@ -63,13 +68,36 @@
       "lesson": "Un krach arrive sans prévenir, et vendre après la chute fige la perte. Ce qui protège, c'est la répartition décidée avant : les obligations et l'or ont amorti le choc. Réduire un peu les actions quand le marché devient nerveux limite la baisse la plus forte.",
       "capital": "100000",
       "assets": [
-        { "code": "ACTIONS", "name": "Panier d'actions", "assetClass": "EQUITY" },
-        { "code": "OBLIGATIONS", "name": "Obligation d'État à 10 ans", "assetClass": "BOND" },
-        { "code": "OR", "name": "Or", "assetClass": "COMMODITY" },
-        { "code": "EURUSD", "name": "Euro contre dollar", "assetClass": "FOREX" }
+        {
+          "code": "ACTIONS",
+          "name": "Panier d'actions",
+          "assetClass": "EQUITY"
+        },
+        {
+          "code": "OBLIGATIONS",
+          "name": "Obligation d'État à 10 ans",
+          "assetClass": "BOND"
+        },
+        {
+          "code": "OR",
+          "name": "Or",
+          "assetClass": "COMMODITY"
+        },
+        {
+          "code": "EURUSD",
+          "name": "Euro contre dollar",
+          "assetClass": "FOREX"
+        }
       ],
-      "allocation": { "OR": 0.1, "ACTIONS": 0.6, "OBLIGATIONS": 0.3 },
-      "objective": { "kind": "MAX_DRAWDOWN", "threshold": 0.1 },
+      "allocation": {
+        "OR": 0.1,
+        "ACTIONS": 0.6,
+        "OBLIGATIONS": 0.3
+      },
+      "objective": {
+        "kind": "MAX_DRAWDOWN",
+        "threshold": 0.1
+      },
       "phases": [
         {
           "sessions": 8,
@@ -77,10 +105,22 @@
           "headline": "Les indices touchent des records, mais les séances deviennent agitées : les écarts d'un jour à l'autre grandissent.",
           "liquidityFactor": 1,
           "moves": {
-            "OR": { "totalReturn": 0.01, "volatility": 0.12 },
-            "EURUSD": { "totalReturn": 0, "volatility": 0.08 },
-            "ACTIONS": { "totalReturn": 0.02, "volatility": 0.25 },
-            "OBLIGATIONS": { "totalReturn": 0, "volatility": 0.05 }
+            "OR": {
+              "totalReturn": 0.01,
+              "volatility": 0.12
+            },
+            "EURUSD": {
+              "totalReturn": 0,
+              "volatility": 0.08
+            },
+            "ACTIONS": {
+              "totalReturn": 0.02,
+              "volatility": 0.25
+            },
+            "OBLIGATIONS": {
+              "totalReturn": 0,
+              "volatility": 0.05
+            }
           }
         },
         {
@@ -89,10 +129,22 @@
           "headline": "Lundi noir : les ventes s'enchaînent, les actions chutent comme jamais ; les investisseurs se réfugient dans les obligations et l'or.",
           "liquidityFactor": 2,
           "moves": {
-            "OR": { "totalReturn": 0.04, "volatility": 0.25 },
-            "EURUSD": { "totalReturn": 0.01, "volatility": 0.12 },
-            "ACTIONS": { "totalReturn": -0.22, "volatility": 0.7 },
-            "OBLIGATIONS": { "totalReturn": 0.03, "volatility": 0.08 }
+            "OR": {
+              "totalReturn": 0.04,
+              "volatility": 0.25
+            },
+            "EURUSD": {
+              "totalReturn": 0.01,
+              "volatility": 0.12
+            },
+            "ACTIONS": {
+              "totalReturn": -0.22,
+              "volatility": 0.7
+            },
+            "OBLIGATIONS": {
+              "totalReturn": 0.03,
+              "volatility": 0.08
+            }
           }
         },
         {
@@ -101,14 +153,27 @@
           "headline": "Les banques centrales promettent des liquidités ; les marchés rebondissent, par à-coups.",
           "liquidityFactor": 1,
           "moves": {
-            "OR": { "totalReturn": -0.01, "volatility": 0.15 },
-            "EURUSD": { "totalReturn": 0, "volatility": 0.08 },
-            "ACTIONS": { "totalReturn": 0.06, "volatility": 0.4 },
-            "OBLIGATIONS": { "totalReturn": 0.005, "volatility": 0.06 }
+            "OR": {
+              "totalReturn": -0.01,
+              "volatility": 0.15
+            },
+            "EURUSD": {
+              "totalReturn": 0,
+              "volatility": 0.08
+            },
+            "ACTIONS": {
+              "totalReturn": 0.06,
+              "volatility": 0.4
+            },
+            "OBLIGATIONS": {
+              "totalReturn": 0.005,
+              "volatility": 0.06
+            }
           }
         }
       ]
-    }
+    },
+    "isHistorical": false
   },
   "refused": {
     "type": "about:blank",

@@ -118,7 +118,10 @@ def test_the_list_is_searched_without_accents(
     found = api.get(ADMIN_ROUTE, params={"query": "liquidite"}, headers=instructor()).json()
     assert [item["code"] for item in found] == ["crise-de-liquidite"]
     everything = api.get(ADMIN_ROUTE, headers=instructor()).json()
-    assert [item["code"] for item in everything][:5] == [
+    assert [item["code"] for item in everything][:8] == [
+        "crise-2008",
+        "covid-2020",
+        "taux-2022",
         "krach",
         "hausse-des-taux",
         "bulle",
@@ -160,3 +163,17 @@ def test_managing_scenarios_needs_the_permission(
     learner = instructor(permissions=("academy:learn",))
     assert api.get(ADMIN_ROUTE, headers=learner).status_code == 403
     assert api.post(ADMIN_ROUTE, json=definition(), headers=learner).status_code == 403
+
+
+def test_a_real_crisis_cannot_be_rewritten(
+    api: TestClient, instructor: Callable[..., dict[str, str]]
+) -> None:
+    answer = api.put(
+        f"{ADMIN_ROUTE}/crise-2008", json=definition(code="crise-2008"), headers=instructor()
+    )
+
+    assert answer.status_code == 422
+    assert answer.json()["code"] == "HISTORICAL_SCENARIO"
+    listed = api.get(ADMIN_ROUTE, headers=instructor()).json()
+    assert next(item for item in listed if item["code"] == "crise-2008")["isHistorical"] is True
+    assert next(item for item in listed if item["code"] == "krach")["isHistorical"] is False

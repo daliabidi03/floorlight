@@ -20,10 +20,16 @@ import { Tabs } from "@/shared/ui/Tabs";
 import { ProtectionModal } from "@/features/trading/components/ProtectionModal";
 import { ProtectionSummary } from "@/features/trading/components/ProtectionSummary";
 import { useProtections } from "@/features/trading/hooks/useProtections";
-import type { ProtectionResponse } from "@/shared/lib/api/generated/core-api";
+import type {
+  PositionDebriefResponse,
+  ProtectionResponse,
+} from "@/shared/lib/api/generated/core-api";
 
+import { usePortfolioDebrief } from "../hooks/usePortfolioDebrief";
 import { usePortfolioPositions } from "../hooks/usePortfolios";
+import { debriefKey } from "../utils/debrief";
 import { formatHoldingDuration } from "../utils/holding";
+import { PositionDebriefButton } from "./PositionDebriefButton";
 
 /** Un prix aux décimales du pas de l'instrument (« 191,60 »). */
 function priceText(price: string, tickSize: string | undefined): string {
@@ -156,6 +162,7 @@ function closedColumns(
   currency: ReferenceCurrency,
   timezone: string,
   tickSizes: Record<string, string>,
+  debriefs: Record<string, PositionDebriefResponse>,
 ): DataTableColumn<PositionResponse>[] {
   return [
     { key: "symbol", header: "Instrument", render: instrumentCell, sortValue: (row) => row.symbol },
@@ -192,7 +199,7 @@ function closedColumns(
       header: "Prix d'entrée → de sortie",
       isNumeric: true,
       render: (row) => (
-        <span className="whitespace-nowrap">
+        <span className="sm:whitespace-nowrap">
           {priceText(row.averagePrice, tickSizes[row.symbol])} →{" "}
           {row.averageExitPrice === null
             ? "retirée"
@@ -214,6 +221,14 @@ function closedColumns(
       header: "Fermée par",
       render: (row) => (row.closeReason === "RESET" ? "Réinitialisation" : "Vente"),
     },
+    {
+      key: "debrief",
+      header: "Débriefing",
+      render: (row) => {
+        const debrief = debriefs[debriefKey(row.symbol, row.openedAt)];
+        return debrief === undefined ? null : <PositionDebriefButton position={debrief} />;
+      },
+    },
   ];
 }
 
@@ -230,6 +245,13 @@ export function PositionsCard({
 }) {
   const open = usePortfolioPositions(portfolioId, "OPEN");
   const closed = usePortfolioPositions(portfolioId, "CLOSED");
+  const { debrief } = usePortfolioDebrief(portfolioId);
+  const debriefs = Object.fromEntries(
+    (debrief?.positions ?? []).map((position) => [
+      debriefKey(position.symbol, position.openedAt),
+      position,
+    ]),
+  );
   const timezone = usePreferencesStore((state) => state.timezone);
   const tickSizes = useTickSizes();
   const { protections } = useProtections(portfolioId);
@@ -286,7 +308,7 @@ export function PositionsCard({
                 <DataTable
                   caption="Positions fermées"
                   hasCardsOnPhone
-                  columns={closedColumns(currency, timezone, tickSizes)}
+                  columns={closedColumns(currency, timezone, tickSizes, debriefs)}
                   rows={closed.positions}
                   getRowId={(row) => `${row.symbol}-${row.openedAt}`}
                   emptyState={

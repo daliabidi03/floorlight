@@ -1,12 +1,14 @@
 """Un scénario en JSON (colonne `definition` de `market_scenarios`, fichier des scénarios livrés,
 copie gardée dans chaque partie) : écrit et relu d'un bloc, vérifié par le domaine à la lecture."""
 
+from datetime import date
 from decimal import Decimal
 from typing import Any
 
 from app.domain.instrument import AssetClass
 from app.domain.scenarios.definition import (
     AssetMove,
+    HistoricalReplay,
     Objective,
     ObjectiveKind,
     Phase,
@@ -16,6 +18,17 @@ from app.domain.scenarios.definition import (
 
 
 def scenario_to_json(scenario: Scenario) -> dict[str, Any]:
+    data = _scenario_fields(scenario)
+    if scenario.history is not None:
+        data["history"] = {
+            "firstDay": scenario.history.first_day.isoformat(),
+            "lastDay": scenario.history.last_day.isoformat(),
+            "symbols": dict(scenario.history.symbols),
+        }
+    return data
+
+
+def _scenario_fields(scenario: Scenario) -> dict[str, Any]:
     return {
         "code": scenario.code,
         "title": scenario.title,
@@ -83,4 +96,15 @@ def scenario_from_json(data: dict[str, Any]) -> Scenario:
             if data["objective"].get("threshold") is None
             else float(data["objective"]["threshold"]),
         ),
+        history=_history_from_json(data.get("history")),
+    )
+
+
+def _history_from_json(data: dict[str, Any] | None) -> HistoricalReplay | None:
+    if data is None:
+        return None
+    return HistoricalReplay(
+        first_day=date.fromisoformat(data["firstDay"]),
+        last_day=date.fromisoformat(data["lastDay"]),
+        symbols=dict(data["symbols"]),
     )

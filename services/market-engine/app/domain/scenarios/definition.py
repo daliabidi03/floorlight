@@ -8,6 +8,7 @@ explication en français.
 
 import re
 from dataclasses import dataclass
+from datetime import date
 from decimal import Decimal
 from enum import StrEnum
 
@@ -113,6 +114,20 @@ class Phase:
 
 
 @dataclass(frozen=True, slots=True)
+class HistoricalReplay:
+    """Une crise réelle (EXT-01, ADR-040 D7) : `first_day` est la base 100, puis une séance jouée
+    par séance réelle jusqu'à `last_day`. `symbols` : l'instrument du catalogue de chaque actif."""
+
+    first_day: date
+    last_day: date
+    symbols: dict[str, str]
+
+    def __post_init__(self) -> None:
+        if self.first_day >= self.last_day:
+            raise ValueError("Une crise rejouée commence avant de finir")
+
+
+@dataclass(frozen=True, slots=True)
 class Scenario:
     code: str
     title: str
@@ -126,6 +141,8 @@ class Scenario:
     allocation: dict[str, float]
     phases: tuple[Phase, ...]
     objective: Objective
+    # Sans elle, les cours sont générés ; avec elle, ce sont ceux qui ont réellement eu lieu
+    history: HistoricalReplay | None = None
 
     def __post_init__(self) -> None:
         if not CODE_PATTERN.fullmatch(self.code) or len(self.code) > MAX_CODE_LENGTH:
@@ -152,6 +169,8 @@ class Scenario:
         for phase in self.phases:
             if set(phase.moves) != codes:
                 raise ValueError(f"La phase « {phase.title} » donne le mouvement de chaque actif")
+        if self.history is not None and set(self.history.symbols) != codes:
+            raise ValueError("Une crise rejouée donne l'instrument de chaque actif")
         if set(self.allocation) - codes:
             raise ValueError("La répartition de départ ne porte que sur les actifs du scénario")
         if any(weight < 0 for weight in self.allocation.values()):

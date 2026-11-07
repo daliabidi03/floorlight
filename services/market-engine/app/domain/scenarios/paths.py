@@ -11,6 +11,7 @@ flottante, cours arrondis au centime pour l'affichage et l'exécution (CLAUDE.md
 """
 
 import math
+from collections.abc import Mapping, Sequence
 from decimal import ROUND_HALF_EVEN, Decimal
 
 import numpy as np
@@ -40,6 +41,23 @@ def generate_closes(scenario: Scenario, seed: int) -> tuple[dict[str, Decimal], 
                 current[code] *= math.exp(log_returns[session])
             rows.append(_rounded(current))
     return tuple(rows)
+
+
+def rebased_closes(
+    closes_by_asset: Mapping[str, Sequence[Decimal]],
+) -> tuple[dict[str, Decimal], ...]:
+    """F-SCN-04 : des cours réels ramenés à 100 à la première séance, comme un scénario généré.
+    L'échelle change, jamais les rendements : l'arrondi au centime reste celui des scénarios."""
+    sessions = len(next(iter(closes_by_asset.values())))
+    return tuple(
+        _rounded(
+            {
+                code: float(STARTING_PRICE) * float(closes[index]) / float(closes[0])
+                for code, closes in closes_by_asset.items()
+            }
+        )
+        for index in range(sessions)
+    )
 
 
 def _rounded(prices: dict[str, float]) -> dict[str, Decimal]:

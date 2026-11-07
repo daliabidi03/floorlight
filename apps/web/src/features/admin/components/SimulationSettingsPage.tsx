@@ -10,6 +10,7 @@ import { useEngineSettings } from "../hooks/useEngineSettings";
 import { CurrentModeSummary } from "./CurrentModeSummary";
 import { DataModeForm } from "./DataModeForm";
 import { ExecutionParametersCard } from "./ExecutionParametersCard";
+import { IslamicScreeningSettingsCard } from "./IslamicScreeningSettingsCard";
 import { InstrumentModelsPanel } from "./InstrumentModelsPanel";
 import { SettingsHistory } from "./SettingsHistory";
 import { YieldCurvesPanel } from "./YieldCurvesPanel";
@@ -84,6 +85,11 @@ export function SimulationSettingsPage() {
               { value: "modeles", label: "Modèles de prix", content: <InstrumentModelsPanel /> },
               { value: "courbes", label: "Courbes des taux", content: <YieldCurvesPanel /> },
               { value: "execution", label: "Exécution", content: <ExecutionParametersCard /> },
+              {
+                value: "conformite",
+                label: "Conformité islamique",
+                content: <IslamicScreeningSettingsCard />,
+              },
               { value: "historique", label: "Historique", content: <SettingsHistory /> },
             ]}
           />

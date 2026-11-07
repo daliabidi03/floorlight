@@ -5,6 +5,7 @@ Le krach dure 20 séances (8 + 3 + 9). La répartition de départ (60 % actions,
 """
 
 from collections.abc import Callable, Iterator
+from datetime import date
 from decimal import Decimal
 from typing import Any
 from uuid import UUID, uuid4
@@ -13,7 +14,11 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
 
+from app.domain.synthetic_history import business_days_before
+from app.services.candle_repository import CandleRepository
+from app.services.history_service import ensure_history
 from floorlight_auth.testing import TokenFactory
+from tests.integration.test_backtests_integration import candles
 
 ROUTE = "/api/v1/market/scenario-runs"
 KRACH_SESSIONS = 20
@@ -47,19 +52,22 @@ def start(api: TestClient, headers: dict[str, str], code: str = "krach") -> Any:
     return response.json()
 
 
-def test_five_scenarios_are_playable(
+def test_five_scenarios_and_three_real_crises_are_playable(
     api: TestClient, learner: Callable[..., dict[str, str]]
 ) -> None:
     listed = api.get("/api/v1/market/scenarios", headers=learner(uuid4())).json()
 
     assert [item["code"] for item in listed] == [
+        "crise-2008",
+        "covid-2020",
+        "taux-2022",
         "krach",
         "hausse-des-taux",
         "bulle",
         "flash-crash",
         "crise-de-liquidite",
     ]
-    krach = listed[0]
+    krach = listed[3]
     assert krach["sessionCount"] == KRACH_SESSIONS
     assert krach["objective"]["kind"] == "MAX_DRAWDOWN"
     assert krach["objective"]["text"] == "Ne jamais perdre plus de 10\u00a0% depuis le plus haut."
@@ -175,3 +183,58 @@ def test_scenarios_belong_to_the_academy(
     headers = learner(uuid4(), permissions=("market:read",))
     assert api.get("/api/v1/market/scenarios", headers=headers).status_code == 403
     assert api.post(ROUTE, json={"scenarioCode": "krach"}, headers=headers).status_code == 403
+
+
+def test_a_crisis_refuses_to_replay_on_a_synthetic_history(
+    api: TestClient, learner: Callable[..., dict[str, str]]
+) -> None:
+    """La base de test ne porte que des séances synthétiques récentes : rien ne remplace le réel."""
+    answer = api.post(
+        "/api/v1/market/scenario-runs",
+        json={"scenarioCode": "crise-2008"},
+        headers=learner(uuid4()),
+    )
+
+    assert answer.status_code == 422
+    assert answer.json()["code"] == "HISTORY_UNAVAILABLE"
+
+
+def test_a_crisis_is_listed_with_its_real_period(
+    api: TestClient, learner: Callable[..., dict[str, str]]
+) -> None:
+    scenarios = api.get("/api/v1/market/scenarios", headers=learner(uuid4())).json()
+
+    crisis = next(item for item in scenarios if item["code"] == "covid-2020")
+    assert crisis["history"] == {"firstDay": "2020-02-19", "lastDay": "2020-04-30"}
+    assert next(item for item in scenarios if item["code"] == "krach")["history"] is None
+
+
+def test_a_crisis_is_replayed_with_its_real_closes(
+    api: TestClient, learner: Callable[..., dict[str, str]], database_engine: Engine
+) -> None:
+    """Quatre actifs et 41 séances depuis le 16/08/2022 : la base, puis 40 séances jouées."""
+    repository = CandleRepository(database_engine)
+    days = sorted(
+        day for day in business_days_before(date(2022, 10, 13), 60) if day >= date(2022, 8, 16)
+    )
+    closes = [Decimal(200 + index) for index in range(len(days))]
+    session_count = 40
+    days = days[: session_count + 1]
+    closes = closes[: session_count + 1]
+    symbols = ("SPX", "KO", "GC", "EURUSD")
+    for symbol in symbols:
+        repository.replace_history(symbol, candles(days, closes), "YAHOO_FINANCE")
+    try:
+        started = api.post(
+            "/api/v1/market/scenario-runs",
+            json={"scenarioCode": "taux-2022"},
+            headers=learner(uuid4()),
+        )
+    finally:
+        for symbol in symbols:
+            repository.replace_history(symbol, [], "SYNTHETIC")
+        ensure_history(database_engine, date(2026, 10, 27))
+
+    assert started.status_code == 201, started.text
+    run = started.json()
+    assert run["scenario"]["history"] == {"firstDay": "2022-08-16", "lastDay": "2022-10-12"}

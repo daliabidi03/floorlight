@@ -37,7 +37,7 @@ export const INTERFACE_STRUCTURE_ONLY =
   "Structure de l'interface, vérifiée avec l'API simulée (CI) ; parcours réels dans identity.spec.ts.";
 
 /** Mot de passe des comptes de démonstration (task seed), lu dans .env par « task test:e2e:stack ». */
-const DEMO_PASSWORD = process.env.DEMO_ACCOUNTS_PASSWORD ?? "";
+export const DEMO_PASSWORD = process.env.DEMO_ACCOUNTS_PASSWORD ?? "";
 
 const ADMIN_PERMISSIONS = [
   "market:read",

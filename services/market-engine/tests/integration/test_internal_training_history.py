@@ -84,7 +84,7 @@ def test_ai_service_reads_daily_closes_with_the_source_of_each_day(
 def test_the_route_is_internal_and_bounded(internal_api: TestClient) -> None:
     assert internal_api.get(f"{ROUTE}/MSFT").status_code == 401
     assert internal_api.get(f"{ROUTE}/INCONNU", headers=HEADERS).status_code == 404
-    too_many = internal_api.get(f"{ROUTE}/MSFT", params={"sessions": 3000}, headers=HEADERS)
+    too_many = internal_api.get(f"{ROUTE}/MSFT", params={"sessions": 6001}, headers=HEADERS)
     assert too_many.status_code == 400
 
 

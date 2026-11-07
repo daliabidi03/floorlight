@@ -27,6 +27,7 @@ from app.services.execution_parameters_service import ExecutionParametersService
 from app.services.execution_service import ExecutionService
 from app.services.history_service import ensure_history
 from app.services.simulation_repository import SimulationRepository
+from app.services.strategy_study_repository import StrategyStudyRepository
 from floorlight_auth.testing import TokenFactory
 from floorlight_jobs import Job, JobRepository, JobWorker, RedisJobEvents, job_event
 from tests.integration.conftest import FIXED_NOW
@@ -124,6 +125,7 @@ def worker(database_engine: Engine, events: RecordedEvents) -> JobWorker:
         BacktestRepository(database_engine),
         CandleRepository(database_engine),
         executions,
+        StrategyStudyRepository(database_engine),
         lambda: FIXED_NOW,
     )
     return JobWorker(jobs, events, {BACKTEST_KIND: service.run}, lambda: FIXED_NOW)

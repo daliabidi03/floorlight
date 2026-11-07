@@ -12,6 +12,7 @@ import { Button } from "@/shared/ui/Button";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
+import { TourInvitation } from "@/features/tour/components/TourInvitation";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -121,6 +122,7 @@ export function DashboardPage() {
           </>
         }
       />
+      <TourInvitation />
 
       {isSupervisor && <AdminBriefing />}
       {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}

@@ -210,6 +210,10 @@ public class Position {
         return currency;
     }
 
+    public ReferenceCurrency referenceCurrency() {
+        return referenceCurrency;
+    }
+
     public BigDecimal quantity() {
         return quantity.stripTrailingZeros();
     }

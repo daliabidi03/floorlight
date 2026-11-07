@@ -191,6 +191,9 @@ erDiagram
 | ~~`pre_trade_checks`~~ | risk | écartée (ADR-012 D14) : le feu de risque est recalculé à chaque saisie sans être enregistré ; seule la tentative bloquée est tracée, au journal d'audit (`ORDER_BLOCKED_BY_RISK`) | RSK-01 |
 | `risk_snapshots` ✅ | risk | effet de chaque exécution sur le risque, en **ajout seul** (déclencheur PostgreSQL), une ligne par exécution : valeur totale, part sur les marchés, poids de l'instrument, VaR historique 95 % à 1 jour (part et montant), volatilité annualisée et score de diversification, juste avant et juste après (ADR-012 D16) | RSK-04, OBJ-06 |
 | `risk_alerts` ✅ | risk | limites dépassées : une ligne par dépassement, de son ouverture (cause : après un ordre, par l'évolution des cours, après un changement de limites) à sa fermeture quand la mesure repasse sous le seuil ; une seule ouverte par limite et par cible (index unique partiel) ; dernière mesure, accusé de lecture, verrou optimiste (ADR-012 D17) | RSK-04, OBJ-06 |
+| `weekly_reports` ✅ | reporting | rapport hebdomadaire d'un portefeuille (EXT-12) : ce que le rapport a lu, figé en JSON. **Ajout seul**, un par portefeuille et par semaine (ADR-040 D5) |
+| `live_strategies` ✅ | trading | stratégie branchée sur un portefeuille et un instrument, ses règles et son capital alloué ; une seule en marche par instrument et par portefeuille (EXT-16, ADR-040 D6) |
+| `live_strategy_decisions` ✅ | trading | ce qu'une stratégie a décidé à une clôture et pourquoi. **Ajout seul**, une par clôture |
 
 Indicateurs de risque (RSK-02, UI-08) : calculés à la demande par market-engine sur l'historique des cours, à partir de la composition du moment ; rien n'est enregistré (ADR-012 D13).
 
@@ -535,6 +538,8 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `pairs_backtests` | un backtest de trading de paires par ligne (migration 0033, ADR-024 D4) : les deux instruments et leurs noms, devise commune, période de formation et de trading, capital, règles (formation, seuils d'entrée, de sortie et d'arrêt), modèle estimé (bêta, moyenne et écart-type de l'écart, corrélation) ; la paire et sa référence (mesures, courbe de valeur, exécutions jambe par jambe) et l'écart réduit de chaque séance en JSON ; sources, historique synthétique ou non, versions du modèle et des paramètres d'exécution de chaque instrument | FOR-04, UI-09 |
 | `market_scenarios` | un scénario de marché par ligne (migration 0034, ADR-025) : sa définition en JSON (actifs génériques, répartition de départ, phases avec mouvements, volatilités et liquidité, objectif, textes), sa place dans la liste, archivé ou non ; cinq livrés | FOR-05, ADM-10 |
 | `scenario_runs` | une partie par ligne, à son seul joueur : le scénario copié au départ, la graine, tous les cours générés (révélés séance par séance), la séance jouée, les liquidités, les quantités, les ordres en attente, les exécutions, la valeur à chaque clôture, l'objectif tenu et le rendement final | FOR-05 |
+| `tuning_trials` | chaque réglage distinct essayé par personne, instrument, période et stratégie (migration 0041, ADR-040 D2) | EXT-14 |
+| `strategy_studies` | un test de robustesse par ligne : surapprentissage ou éventail des chemins (migration 0041) | EXT-14, EXT-15 |
 | `jobs` | file des calculs longs, voir §1 (migration 0029) | NFR-01 |
 
 ```mermaid
@@ -891,6 +896,7 @@ erDiagram
 | `asset_scores` | score de risque et de performance attendue par actif | IA-PRD-04 |
 | `recommendations` | rééquilibrages proposés, gain attendu, statut | IA-PRD-02 |
 | `agents` · `agent_runs` · `agent_decisions` | agent RL : configuration, entraînements et évaluations, journal des décisions | IA-AGT-01 à 04 |
+| `scenario_agent_plays` | ce que l'agent a joué sur chaque crise réelle : une seule fois, pour tous les joueurs (migration 0011, ADR-040 D8) |
 | `jobs` | voir §1 | |
 
 ### 4.1 Construit en tranche 7a (prédiction de tendance, ADR-028) — écarts avec le plan

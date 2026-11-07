@@ -1,6 +1,7 @@
 package tn.esprit.floorlight.identity.application;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -28,6 +29,12 @@ class UserDirectoryService implements UserDirectory {
     public Map<UUID, String> displayNames(Collection<UUID> userIds) {
         return accounts.findAllById(userIds).stream()
                 .collect(Collectors.toUnmodifiableMap(UserAccount::id, UserAccount::displayName));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean isDemoAccount(UUID userId) {
+        return accounts.findAllById(List.of(userId)).stream().anyMatch(UserAccount::isDemo);
     }
 
     @Override

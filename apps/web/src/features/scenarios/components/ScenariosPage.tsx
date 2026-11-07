@@ -1,6 +1,12 @@
 import { Play } from "lucide-react";
 
-import { type CurrencyCode, formatDateTime, formatMoney, formatNumber } from "@/shared/i18n/format";
+import {
+  type CurrencyCode,
+  formatDate,
+  formatDateTime,
+  formatMoney,
+  formatNumber,
+} from "@/shared/i18n/format";
 import type {
   ScenarioResponse,
   ScenarioRunSummaryResponse,
@@ -31,9 +37,23 @@ function ScenarioCard({
   onStart: () => void;
   isStarting: boolean;
 }) {
+  const history = scenario.history ?? null;
   return (
-    <Card title={scenario.title} description={scenario.summary} headingLevel={2}>
+    <Card
+      title={scenario.title}
+      description={scenario.summary}
+      headingLevel={3}
+      actions={<DataBadge kind={history === null ? "simulated" : "replay"} />}
+    >
       <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-[10rem_1fr]">
+        {history !== null && (
+          <>
+            <dt className="font-medium">Période réelle</dt>
+            <dd>
+              du {formatDate(history.firstDay)} au {formatDate(history.lastDay)}
+            </dd>
+          </>
+        )}
         <dt className="font-medium">Objectif</dt>
         <dd>{scenario.objective.text}</dd>
         <dt className="font-medium">Durée</dt>
@@ -132,12 +152,9 @@ export function ScenariosPage() {
         title="Scénarios de marché"
         description="Un krach, une bulle, une crise de liquidité… Vous gérez un portefeuille déjà investi, séance par séance, avec un objectif à tenir ; à la fin, le débriefing explique ce qui s'est passé."
       />
-      <Notice tone="info" title="Cours fictifs, argent du scénario">
-        <span className="inline-flex flex-wrap items-center gap-2">
-          Chaque scénario s'inspire d'un épisode réel, mais ses cours sont générés pour la partie,
-          sur des actifs génériques à base 100 ; le capital ne touche pas vos portefeuilles.
-          <DataBadge kind="simulated" />
-        </span>
+      <Notice tone="info" title="Argent du scénario">
+        Le capital ne touche pas vos portefeuilles. Une crise réelle rejoue les cours qui ont eu
+        lieu, ramenés à 100 ; un scénario inventé génère ses cours pour la partie.
       </Notice>
       {start.problem !== null && (
         <Notice tone="warning" title="Partie impossible à commencer">
@@ -157,18 +174,34 @@ export function ScenariosPage() {
           description="Un formateur peut en écrire depuis la console d'administration."
         />
       ) : (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-          {scenarios.map((scenario) => (
-            <ScenarioCard
-              key={scenario.code}
-              scenario={scenario}
-              onStart={() => {
-                start.start(scenario.code);
-              }}
-              isStarting={start.startingCode === scenario.code}
-            />
-          ))}
-        </div>
+        [
+          {
+            title: "Remonter le temps : les crises réelles",
+            items: scenarios.filter((scenario) => (scenario.history ?? null) !== null),
+          },
+          {
+            title: "Scénarios inventés",
+            items: scenarios.filter((scenario) => (scenario.history ?? null) === null),
+          },
+        ]
+          .filter((group) => group.items.length > 0)
+          .map((group) => (
+            <section key={group.title} aria-label={group.title} className="flex flex-col gap-3">
+              <h2 className="font-display text-xl text-text">{group.title}</h2>
+              <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                {group.items.map((scenario) => (
+                  <ScenarioCard
+                    key={scenario.code}
+                    scenario={scenario}
+                    onStart={() => {
+                      start.start(scenario.code);
+                    }}
+                    isStarting={start.startingCode === scenario.code}
+                  />
+                ))}
+              </div>
+            </section>
+          ))
       )}
       {/* Après les scénarios : leur arrivée ne pousse rien vers le bas pendant le chargement */}
       {(scenarios !== null || error !== null) && (

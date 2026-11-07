@@ -17,6 +17,7 @@ from app.services.candle_service import CandleService
 from app.services.catalogue_cache import CatalogueCache
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.catalogue_service import CatalogueService
+from app.services.curve_lab_service import CurveLabService
 from app.services.data_refresh_service import DataRefreshService
 from app.services.data_source_admin_service import DataSourceAdminService
 from app.services.data_source_repository import DataSourceRepository
@@ -31,7 +32,9 @@ from app.services.hedge_lab_service import HedgeLabService
 from app.services.history_coverage_service import HistoryCoverageService
 from app.services.indicator_service import IndicatorService
 from app.services.instrument_admin_service import InstrumentAdminService
+from app.services.islamic_screening_service import IslamicScreeningService
 from app.services.link_check_repository import LinkCheckRepository
+from app.services.live_strategy_service import LiveStrategyService
 from app.services.macro_repository import MacroRepository
 from app.services.macro_service import MacroService
 from app.services.market_overview_service import MarketOverviewService
@@ -48,6 +51,7 @@ from app.services.pairs_backtest_service import PairsBacktestService
 from app.services.performance_service import PerformanceService
 from app.services.period_statistics_repository import PeriodStatisticsRepository
 from app.services.platform_pulse import PlatformPulseReader
+from app.services.price_move_service import PriceMoveService
 from app.services.public_catalogue_service import PublicCatalogueService
 from app.services.public_demo_service import PublicDemoService
 from app.services.public_response_cache import PublicResponseCache
@@ -60,6 +64,8 @@ from app.services.scenario_repository import ScenarioRepository
 from app.services.scenario_service import ScenarioService
 from app.services.simulation_repository import SimulationRepository
 from app.services.strategy_showcase import StrategyShowcaseRepository
+from app.services.strategy_study_repository import StrategyStudyRepository
+from app.services.strategy_study_service import StrategyStudyService
 from app.services.world_inflation_service import CountryIndicatorRepository
 from floorlight_jobs import JobRepository
 
@@ -282,7 +288,48 @@ def get_backtest_service(
         BacktestRepository(engine),
         CandleRepository(engine),
         executions,
+        StrategyStudyRepository(engine),
         clock,
+    )
+
+
+def get_curve_lab_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    market_time: Annotated[Callable[[], datetime], Depends(get_market_clock)],
+) -> CurveLabService:
+    return CurveLabService(
+        CatalogueRepository(engine), OfficialCurveRepository(engine), market_time
+    )
+
+
+def get_islamic_screening_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    fundamentals: Annotated[FundamentalsService, Depends(get_fundamentals_service)],
+) -> IslamicScreeningService:
+    return IslamicScreeningService(engine, CatalogueRepository(engine), fundamentals)
+
+
+def get_live_strategy_service(
+    backtests: Annotated[BacktestService, Depends(get_backtest_service)],
+    status: Annotated[MarketStatusService, Depends(get_market_status_service)],
+    market_clock: Annotated[Callable[[], datetime], Depends(get_market_clock)],
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+) -> LiveStrategyService:
+    return LiveStrategyService(
+        backtests,
+        lambda: status.current(clock()).is_session_schedule_enforced,
+        market_clock,
+        clock,
+    )
+
+
+def get_strategy_study_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    backtests: Annotated[BacktestService, Depends(get_backtest_service)],
+    clock: Annotated[Callable[[], datetime], Depends(get_clock)],
+) -> StrategyStudyService:
+    return StrategyStudyService(
+        JobRepository(engine), StrategyStudyRepository(engine), backtests, clock
     )
 
 
@@ -304,7 +351,12 @@ def get_scenario_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
     clock: Annotated[Callable[[], datetime], Depends(get_clock)],
 ) -> ScenarioService:
-    return ScenarioService(ScenarioRepository(engine), ExecutionParametersService(engine), clock)
+    return ScenarioService(
+        ScenarioRepository(engine),
+        ExecutionParametersService(engine),
+        CandleRepository(engine),
+        clock,
+    )
 
 
 def get_scenario_admin_service(
@@ -367,6 +419,14 @@ def get_news_repository(engine: Annotated[Engine, Depends(get_database_engine)])
     return NewsRepository(engine)
 
 
+def get_price_move_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+) -> PriceMoveService:
+    return PriceMoveService(
+        CatalogueRepository(engine), NewsRepository(engine), EconomicEventRepository(engine)
+    )
+
+
 def get_news_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
     clock: Annotated[Callable[[], datetime], Depends(get_clock)],
@@ -395,6 +455,7 @@ DataSources = Annotated[DataSourceRepository, Depends(get_data_source_repository
 Fundamentals = Annotated[FundamentalsService, Depends(get_fundamentals_service)]
 LatestQuotes = Annotated[RedisLatestQuotes, Depends(get_latest_quotes)]
 News = Annotated[NewsService, Depends(get_news_service)]
+PriceMoves = Annotated[PriceMoveService, Depends(get_price_move_service)]
 NewsArticles = Annotated[NewsRepository, Depends(get_news_repository)]
 RealHistories = Annotated[RealHistoryService, Depends(get_real_history_service)]
 HistoryCoverage = Annotated[HistoryCoverageService, Depends(get_history_coverage_service)]
@@ -407,6 +468,10 @@ ExecutionParametersManager = Annotated[
 ]
 ExecutionSimulator = Annotated[ExecutionService, Depends(get_execution_service)]
 Backtests = Annotated[BacktestService, Depends(get_backtest_service)]
+CurveLab = Annotated[CurveLabService, Depends(get_curve_lab_service)]
+IslamicScreening = Annotated[IslamicScreeningService, Depends(get_islamic_screening_service)]
+LiveStrategies = Annotated[LiveStrategyService, Depends(get_live_strategy_service)]
+StrategyStudies = Annotated[StrategyStudyService, Depends(get_strategy_study_service)]
 PairsBacktests = Annotated[PairsBacktestService, Depends(get_pairs_backtest_service)]
 Scenarios = Annotated[ScenarioService, Depends(get_scenario_service)]
 ScenarioAdmin = Annotated[ScenarioAdminService, Depends(get_scenario_admin_service)]

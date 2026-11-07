@@ -43,6 +43,10 @@ class StrategyTemplate:
     parameters: tuple[TemplateParameter, ...]
     rules_of: Callable[[Mapping[str, float]], StrategyRules]
 
+    def resolved(self, values: Mapping[str, float]) -> dict[str, float]:
+        """Tous les réglages : un paramètre absent prend sa valeur par défaut."""
+        return {item.name: values.get(item.name, item.default) for item in self.parameters}
+
     def build(self, values: Mapping[str, float]) -> StrategyRules:
         """Les règles pour ces valeurs ; un paramètre absent prend sa valeur par défaut."""
         unknown = set(values) - {parameter.name for parameter in self.parameters}

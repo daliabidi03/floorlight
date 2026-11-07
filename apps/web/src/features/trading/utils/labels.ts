@@ -59,10 +59,11 @@ export function needsStop(type: OrderResponseOrderType): boolean {
   return type === "STOP" || type === "STOP_LIMIT";
 }
 
-/** Qui a passé l'ordre : vous, ou une protection de la position (RSK-03). */
+/** Qui a passé l'ordre : vous, une protection de la position (RSK-03) ou une stratégie (EXT-16). */
 export const SOURCE_LABELS: Record<OrderResponseSource, string> = {
   MANUAL: "Passé par vous",
   STOP_LOSS: "Déclenché par le stop-loss",
   TAKE_PROFIT: "Déclenché par le take-profit",
   TRAILING_STOP: "Déclenché par le stop suiveur",
+  STRATEGY: "Passé par une stratégie en direct",
 };

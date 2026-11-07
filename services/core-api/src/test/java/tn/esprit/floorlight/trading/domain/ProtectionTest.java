@@ -26,6 +26,24 @@ class ProtectionTest {
     }
 
     @Test
+    void aTakeProfitAloneGuardsNoLoss() {
+        Protection target = active(null, "150", null, "100");
+
+        assertThat(target.guardedLossesBetween(NOW.minusSeconds(60), NOW.plusSeconds(60)))
+                .isFalse();
+    }
+
+    @Test
+    void aStopLossGuardsLossesFromItsCreationOnly() {
+        Protection stop = active("90", null, null, "100");
+
+        assertThat(stop.guardedLossesBetween(NOW.minusSeconds(60), NOW.plusSeconds(60)))
+                .isTrue();
+        assertThat(stop.guardedLossesBetween(NOW.minusSeconds(120), NOW.minusSeconds(60)))
+                .isFalse();
+    }
+
+    @Test
     void aStopLossSellsWhenThePriceFallsToIt() {
         Protection protection = active("95", null, null, "100");
 

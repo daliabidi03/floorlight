@@ -1,4 +1,4 @@
-import { type CurrencyCode, formatMoney, formatNumber } from "@/shared/i18n/format";
+import { type CurrencyCode, formatDate, formatMoney, formatNumber } from "@/shared/i18n/format";
 import type {
   RevealedSessionResponse,
   ScenarioRunResponse,
@@ -20,6 +20,7 @@ function sessionLabel(session: string): string {
  * l'investisseur passif, et le cours de chaque actif (base 100).
  */
 export function RunCharts({ run }: { run: ScenarioRunResponse }) {
+  const history = run.scenario.history ?? null;
   const currency = run.scenario.currency as CurrencyCode;
   const sessions = run.sessions.map((item) => String(item.session));
   const money = (value: number) => formatMoney(value, currency);
@@ -87,7 +88,11 @@ export function RunCharts({ run }: { run: ScenarioRunResponse }) {
       </ChartCard>
       <ChartCard
         title="Le cours de chaque actif"
-        subtitle="Base 100 au départ, à la clôture de chaque séance jouée ; cours fictifs du scénario"
+        subtitle={
+          history === null
+            ? "Base 100 au départ, à la clôture de chaque séance jouée ; cours fictifs du scénario"
+            : `Cours réels ramenés à 100 le ${formatDate(history.firstDay)}, à la clôture de chaque séance jouée`
+        }
         dataTable={
           <DataTable<RevealedSessionResponse>
             caption="Cours de chaque actif, séance par séance"
