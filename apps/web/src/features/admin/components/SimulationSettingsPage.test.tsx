@@ -20,11 +20,14 @@ import {
   modelParametersHandlers,
   quoteHandlers,
 } from "@/test/fake-market";
+import { bodiesSentTo } from "@/test/fake-home";
 import { useToastStore } from "@/shared/ui/toast-store";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const ADMIN = fakeAccount();
 const PAGE = "/admin/simulation-settings";
+const ISLAMIC_THRESHOLDS_PATH = "/api/v1/market/islamic-screening/thresholds";
+const ISLAMIC_THRESHOLDS = `GET ${ISLAMIC_THRESHOLDS_PATH}`;
 
 async function openSettings(handlers = engineSettingsHandlers(), path = PAGE) {
   const fetchSpy = stubPlatform({
@@ -302,6 +305,55 @@ describe("Paramètres de simulation : mode et rejeu (ADM-06)", () => {
     const dialog = screen.getByRole("dialog", { name: "Appliquer ces réglages ?" });
     const alert = await within(dialog).findByRole("alert");
     expect(within(alert).getByText(/modifiés entre-temps/)).toBeInTheDocument();
+  });
+
+  it("ouvre chacun de ses onglets au clic", async () => {
+    const user = userEvent.setup();
+    await openSettings({
+      ...engineSettingsHandlers(),
+      [ISLAMIC_THRESHOLDS]: () =>
+        jsonResponse(200, {
+          maxDebtShare: "0.30",
+          maxCashShare: "0.30",
+          maxNonCompliantRevenueShare: "0.05",
+        }),
+    });
+
+    const tabs = within(await screen.findByRole("tablist")).getAllByRole("tab");
+    for (const tab of tabs) {
+      await user.click(tab);
+      expect(tab).toHaveAttribute("aria-selected", "true");
+    }
+  });
+
+  it("règle les trois seuils du filtre islamique, avec la mention à valider (EXT-17)", async () => {
+    const user = userEvent.setup();
+    const fetchSpy = await openSettings(
+      {
+        ...engineSettingsHandlers(),
+        [ISLAMIC_THRESHOLDS]: () =>
+          jsonResponse(200, {
+            maxDebtShare: "0.30",
+            maxCashShare: "0.30",
+            maxNonCompliantRevenueShare: "0.05",
+          }),
+        [`PUT ${ISLAMIC_THRESHOLDS_PATH}`]: () => new Response(null, { status: 204 }),
+      },
+      `${PAGE}?onglet=conformite`,
+    );
+
+    expect(
+      await screen.findByRole("heading", { name: "Filtre de conformité islamique" }),
+    ).toBeVisible();
+    expect(await screen.findByText("Hypothèse à valider par l'encadrant")).toBeVisible();
+    expect(screen.getByLabelText(/Revenus non conformes/)).toHaveValue("0.05");
+
+    await user.click(screen.getByRole("button", { name: "Enregistrer les seuils" }));
+
+    expect(await screen.findByText("Seuils enregistrés")).toBeVisible();
+    expect(bodiesSentTo(fetchSpy, "PUT", ISLAMIC_THRESHOLDS_PATH)).toEqual([
+      { maxDebtShare: "0.30", maxCashShare: "0.30", maxNonCompliantRevenueShare: "0.05" },
+    ]);
   });
 
   it("garde l'onglet ouvert dans l'adresse", async () => {
