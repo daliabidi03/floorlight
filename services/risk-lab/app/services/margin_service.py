@@ -66,6 +66,11 @@ class MarginReport:
     segments: list[SegmentMargin]
 
 
+def worst_first(segments: list[SegmentMargin]) -> list[SegmentMargin]:
+    """Les sinistres observés d'abord : le ratio attendu est le même partout, par construction."""
+    return sorted(segments, key=lambda item: -item.current.observed_ratio)
+
+
 def segment_values(contracts: pd.DataFrame, segment: Segment) -> pd.Series:
     if segment in COLUMNS:
         return contracts[COLUMNS[segment]].astype(str)
@@ -164,5 +169,5 @@ class MarginService:
             current_deductible=deductible,
             current=current,
             simulated=simulated,
-            segments=sorted(segments, key=lambda item: -item.current.loss_ratio),
+            segments=worst_first(segments),
         )

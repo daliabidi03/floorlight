@@ -36,16 +36,18 @@ export function marginTakeaway(report: MarginReportResponse): string {
   return `${effect} Sinistres les plus lourds observés : ${worst.label}, à ${formatRate(worst.current.observedRatio, RATE_DIGITS)} des primes.`;
 }
 
-/**
- * L'écart entre le tarif et le réel : un tarif peut promettre 70 % et en observer 90 %. Au-delà de
- * 100 %, les primes ne paient plus les sinistres : le produit est déficitaire, et l'écran le dit.
- */
+/** L'écart entre le tarif et le réel : un tarif peut promettre 70 % et en observer 90 %. */
 export function observedGap(report: MarginReportResponse): string {
-  const { lossRatio, observedRatio, observedClaims, premiums } = report.current;
-  const gap = `Le tarif prévoit ${formatRate(lossRatio, RATE_DIGITS)} de sinistres ; ces contrats en ont connu ${formatRate(observedRatio, RATE_DIGITS)}.`;
+  const { lossRatio, observedRatio } = report.current;
+  return `Le tarif prévoit ${formatRate(lossRatio, RATE_DIGITS)} de sinistres ; ces contrats en ont connu ${formatRate(observedRatio, RATE_DIGITS)}.`;
+}
+
+/** Au-delà de 100 % observés, les primes ne paient plus les sinistres : l'écran le dit. */
+export function deficitOf(report: MarginReportResponse): string | null {
+  const { observedClaims, premiums } = report.current;
   if (observedClaims <= premiums) {
-    return gap;
+    return null;
   }
   const loss = moneyOf(observedClaims - premiums, report.currency);
-  return `${gap} Produit déficitaire : ils ont coûté ${loss} de plus que leurs primes.`;
+  return `Sur ces contrats, les sinistres ont coûté ${loss} de plus que les primes encaissées.`;
 }

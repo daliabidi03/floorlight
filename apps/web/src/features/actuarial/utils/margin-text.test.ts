@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { MarginReportResponse } from "@/shared/lib/api/generated/risk-lab";
 
-import { observedGap } from "./margin-text";
+import { deficitOf } from "./margin-text";
 
 function reportWith(observedClaims: number): MarginReportResponse {
   const premiums = 1_000;
@@ -18,12 +18,12 @@ function reportWith(observedClaims: number): MarginReportResponse {
   return { current: line, simulated: line, currency: "EUR" } as MarginReportResponse;
 }
 
-describe("écart entre le tarif et le réel", () => {
-  it("compare seulement quand les primes paient les sinistres", () => {
-    expect(observedGap(reportWith(900))).not.toContain("déficitaire");
+describe("déficit d'un produit", () => {
+  it("ne dit rien quand les primes paient les sinistres", () => {
+    expect(deficitOf(reportWith(900))).toBeNull();
   });
 
-  it("dit le déficit et son montant quand les sinistres dépassent les primes", () => {
-    expect(observedGap(reportWith(1_040))).toMatch(/Produit déficitaire : .*40,00.*EUR/);
+  it("donne le montant quand les sinistres dépassent les primes", () => {
+    expect(deficitOf(reportWith(1_040))).toMatch(/ont coûté 40,00.*EUR de plus que les primes/);
   });
 });

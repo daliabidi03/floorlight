@@ -56,7 +56,7 @@ test.describe("histoire de démonstration sur la plateforme démarrée", () => {
     await page.goto("/actuarial?onglet=margins");
     await page.getByLabel("Tarif mesuré").selectOption({ label: "Tarif par arbres de décision" });
     await page.getByLabel("Produit mesuré").selectOption({ label: "Auto sans chargement" });
-    await expect(page.getByText(/Produit déficitaire : ils ont coûté/)).toBeVisible();
+    await expect(page.getByText("Produit déficitaire")).toBeVisible();
     expect(consoleProblems).toEqual([]);
   });
 });
