@@ -5,8 +5,7 @@ produit d'assurance déficitaire. Tout passe par l'API publique, comme un utilis
 règle métier s'applique, aucune ligne n'est écrite directement en base. Relancer le script ne
 recrée rien : chaque histoire vérifie d'abord si elle existe déjà.
 
-Exécuté dans le conteneur market-engine, comme `wait_for_price_feed.py` :
-`docker compose exec -T -e DEMO_ACCOUNTS_PASSWORD market-engine python - < infra/scripts/seed_story.py`.
+Exécuté dans le conteneur market-engine, comme `wait_for_price_feed.py`, par `task seed`.
 """
 
 import json
