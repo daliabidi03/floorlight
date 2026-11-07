@@ -20,7 +20,7 @@ const GESTURES: { title: string; to: string; label: string; picture: ReactNode }
   },
   {
     title: "Mesurer ce qu'on risque",
-    to: "/discover#le-risque",
+    to: "/discover/trading-floor#le-risque",
     label: "Découvrir le risque",
     picture: <MeasureIllustration />,
   },

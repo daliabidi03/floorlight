@@ -31,7 +31,7 @@ const MENU: PublicNavItem[] = [
   {
     to: "/discover",
     label: "Découvrir",
-    description: "Comment fonctionne une salle de marché, étape par étape.",
+    description: "Ce qu'est Floorlight, pour qui, et comment commencer.",
   },
   {
     to: "/learn",

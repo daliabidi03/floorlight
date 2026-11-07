@@ -5,7 +5,7 @@ import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
 import { formatPlainNumber } from "@/shared/i18n/format";
 import type { AssetClass, PublicFiguresResponse } from "@/shared/lib/api/generated/market-engine";
 import { classNames } from "@/shared/lib/class-names";
-import { SourceHint } from "@/shared/ui/SourceHint";
+import { FigureQuestion } from "@/shared/ui/FigureQuestion";
 
 import { usePublicFigures } from "../hooks/usePublicFacts";
 import { classProvenance } from "../utils/provenance";
@@ -45,17 +45,18 @@ function RayFigure({
   );
   return (
     <div className="flex min-w-0 flex-col gap-3">
-      {figures === null ? (
-        <p className={numberClasses}>{text}</p>
-      ) : (
-        <SourceHint
-          provenance={classProvenance(figures, assetClass)}
-          label={label}
-          className={numberClasses}
-        >
+      <div className="flex items-start gap-1">
+        <p className={numberClasses}>
           {text}
-        </SourceHint>
-      )}
+          <span className="sr-only"> {label}</span>
+        </p>
+        {figures !== null && (
+          <FigureQuestion
+            provenance={classProvenance(figures, assetClass)}
+            label={`${text} ${label}`}
+          />
+        )}
+      </div>
       {/* La vraie part de la classe : les actions écrasent le reste, et c'est une information */}
       <div aria-hidden="true" className="h-0.5 w-full bg-[var(--hairline)]">
         <div
@@ -79,8 +80,9 @@ function RayFigure({
 }
 
 /**
- * Quatre marchés (ADR-033 D1) : la lumière se décompose en classes d'actifs.
- * Les actions dominent à leur vraie échelle ; devises, obligations et matières premières suivent.
+ * Quatre marchés (ADR-033 D1) : la lumière se décompose en classes d'actifs. Les actions dominent à
+ * leur vraie échelle ; devises, obligations et matières premières suivent. Chaque chiffre a son
+ * bouton « ? », ouvert au clic (EXT-20).
  */
 export function SpectrumSection() {
   const { figures } = usePublicFigures();

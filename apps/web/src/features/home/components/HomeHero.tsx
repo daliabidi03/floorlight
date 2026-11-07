@@ -11,7 +11,6 @@ import { usePublicFigures } from "../hooks/usePublicFacts";
 import { catalogueProvenance, openPlacesProvenance } from "../utils/provenance";
 import { NEXT_CHANGE_VERBS, openInstrumentsOf, roomStatusOf } from "../utils/room-status";
 import { HeroVideo } from "./HeroVideo";
-import { MediaCredit } from "./MediaCredit";
 
 const NOT_KNOWN = "—";
 const NO_BREAK_SPACE = "\u00a0";
@@ -115,7 +114,6 @@ export function HomeHero() {
             </p>
           </div>
         </div>
-        <MediaCredit />
       </div>
     </section>
   );

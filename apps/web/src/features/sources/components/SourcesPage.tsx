@@ -4,6 +4,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { usePublicSources } from "../hooks/usePublicSources";
 import { groupSources } from "../utils/source-groups";
+import { CreditsSection } from "./CreditsSection";
 import { DataNatures } from "./DataNatures";
 import { MethodList } from "./MethodList";
 import { SourceGroupSection } from "./SourceGroupSection";
@@ -13,7 +14,8 @@ const SKELETON_GROUPS = 3;
 /**
  * Sources et méthodologie (ADR-029 D4) : ce qui est réel, différé, calculé ou simulé, et pourquoi ;
  * chaque source avec ce qu'elle fournit, sa fréquence, son retard, sa licence et son lien
- * officiel ; la méthode de chaque chiffre calculé par Floorlight. Page publique, lue dans l'API.
+ * officiel ; la méthode de chaque chiffre calculé par Floorlight ; les crédits. Page publique, lue
+ * dans l'API.
  */
 export function SourcesPage() {
   const { sources, hasError, retry } = usePublicSources();
@@ -63,6 +65,8 @@ export function SourcesPage() {
       </section>
 
       <MethodList />
+
+      <CreditsSection />
     </div>
   );
 }

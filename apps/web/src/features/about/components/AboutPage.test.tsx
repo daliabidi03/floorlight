@@ -42,7 +42,7 @@ describe("page À propos (B2)", () => {
     // La technique est au chapitre « Sous le capot », plus sur cette page
     expect(screen.getByRole("link", { name: "le chapitre « Sous le capot »" })).toHaveAttribute(
       "href",
-      "/discover#sous-le-capot",
+      "/discover/trading-floor#sous-le-capot",
     );
     expect(screen.queryByText(/Licence Apache-2.0/)).not.toBeInTheDocument();
   });

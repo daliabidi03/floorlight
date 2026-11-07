@@ -106,7 +106,10 @@ const VISITOR_SCREENS: Record<string, ScreenLoader> = {
 
 /** Pages publiques de contenu, chargées à la demande. */
 const PUBLIC_PAGES: Record<string, ScreenLoader> = {
-  "/discover": async () => (await import("@/features/home/components/DiscoverPage")).DiscoverPage,
+  "/discover": async () =>
+    (await import("@/features/discover/components/DiscoverPage")).DiscoverPage,
+  "/discover/trading-floor": async () =>
+    (await import("@/features/home/components/TradingFloorPage")).TradingFloorPage,
   "/about": async () => (await import("@/features/about/components/AboutPage")).AboutPage,
   "/sources": async () => (await import("@/features/sources/components/SourcesPage")).SourcesPage,
   "/learn": async () => (await import("@/features/learn/components/LearnPage")).LearnPage,

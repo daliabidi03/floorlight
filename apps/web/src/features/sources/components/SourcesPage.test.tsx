@@ -27,6 +27,19 @@ describe("Sources et méthodologie (ADR-029 D4)", () => {
     scrollIntoView.mockClear();
   });
 
+  it("réunit les crédits : la vidéo de l'accueil, son auteur et sa licence (EXT-19)", async () => {
+    stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
+    await renderAppAt("/sources");
+
+    const credits = await screen.findByRole("region", { name: "Crédits" });
+    expect(within(credits).getByRole("link", { name: "Lam Bill, sur Pexels" })).toHaveAttribute(
+      "href",
+      "https://www.pexels.com/video/hong-kong-city-at-night-7206746/",
+    );
+    expect(within(credits).getByText(/Licence Pexels/)).toBeVisible();
+    expect(within(credits).getByText(/TradingView Lightweight Charts/)).toBeVisible();
+  });
+
   it("dit la nature de chaque chiffre, puis chaque source par famille, avec sa licence et son lien", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
     await renderAppAt("/sources");

@@ -23,7 +23,7 @@ const NODES: Node[] = [
   { name: "gateway", label: "gateway", role: "porte d'entrée unique", x: 248, y: 104 },
   { name: "core-api", label: "core-api", role: "ordres, portefeuilles", x: 4, y: 208 },
   { name: "market-engine", label: "market-engine", role: "prix, exécution", x: 166, y: 208 },
-  { name: "ai-service", label: "ai-service", role: "IA (Phase 7)", x: 330, y: 208 },
+  { name: "ai-service", label: "ai-service", role: "prédictions, agent", x: 330, y: 208 },
   { name: "risk-lab", label: "risk-lab", role: "stress, actuariat", x: 492, y: 208 },
   { name: "redis", label: "Redis", role: "cotations en direct", x: 84, y: 316 },
   { name: "postgres", label: "PostgreSQL", role: "un schéma par service", x: 248, y: 316 },

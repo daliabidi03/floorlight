@@ -1,5 +1,6 @@
 import { GraduationCap, Search } from "lucide-react";
 import { useState } from "react";
+import { Link } from "react-router";
 
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -14,7 +15,7 @@ import { HomeChapter } from "./HomeChapter";
 
 /**
  * Chapitre 04, l'apprentissage : le glossaire central, interrogeable en direct (le même que les
- * bulles « C'est quoi ? » de chaque écran), et l'Académie, annoncée honnêtement pour la Phase 6.
+ * bulles « C'est quoi ? » de chaque écran), et l'Académie, qui le prolonge en parcours.
  */
 export function LearningChapter() {
   const { ref, isNear } = useChapterVisibility();
@@ -100,15 +101,17 @@ export function LearningChapter() {
             )}
           </div>
         </DemoFrame>
-        <div className="flex gap-4 rounded-card border border-dashed border-border p-5">
+        <div className="flex gap-4 rounded-card border border-border p-5">
           <GraduationCap size={24} aria-hidden="true" className="mt-0.5 shrink-0 text-accent" />
           <div>
-            <p className="font-semibold">L'Académie : à venir, en Phase 6</p>
+            <p className="font-semibold">L'Académie</p>
             <p className="mt-1 text-sm text-text-muted">
               Des parcours, des leçons, des exercices et des quiz, avec la progression de chacun ;
-              puis l'Arène : concours, défis, classements et badges. Rien n'est montré avant
-              d'exister.
+              puis l'Arène : concours, défis, classements et badges.
             </p>
+            <Link to="/learn" className="mt-2 inline-flex min-h-10 items-center text-accent-text underline">
+              Voir les parcours
+            </Link>
           </div>
         </div>
       </div>
