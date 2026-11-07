@@ -18,6 +18,7 @@ import { usePortfolio, usePortfolioPositions } from "../hooks/usePortfolios";
 import { cashShare, profitRatio } from "../utils/performance";
 import { AllocationCard } from "./AllocationCard";
 import { CompetitionWindowLine } from "./CompetitionWindowLine";
+import { IslamicScreeningCard } from "./IslamicScreeningCard";
 import { PerformanceCard } from "./PerformanceCard";
 import { PortfolioJournalCard } from "./PortfolioJournalCard";
 import { PositionRiskCard } from "./PositionRiskCard";
@@ -147,6 +148,7 @@ export function PortfolioPage() {
           <PerformanceCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
           <PositionsCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
           <TradingHabitsCard portfolioId={portfolio.id} />
+          <IslamicScreeningCard portfolioId={portfolio.id} />
           <WeeklyReportCard portfolioId={portfolio.id} />
           <AllocationCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />
           <RiskCard portfolioId={portfolio.id} currency={portfolio.referenceCurrency} />

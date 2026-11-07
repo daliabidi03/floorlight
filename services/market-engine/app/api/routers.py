@@ -20,6 +20,7 @@ from app.api import (
     backtests,
     candles,
     catalogue,
+    curve_lab,
     economic_calendar,
     engine_settings,
     execution_parameters,
@@ -36,6 +37,7 @@ from app.api import (
     internal_reports,
     internal_risk,
     internal_scenario_duels,
+    islamic_screening,
     jobs,
     macro,
     market_overview,
@@ -72,6 +74,9 @@ protected_router.include_router(access.router)
 protected_router.include_router(catalogue.router)
 protected_router.include_router(market_status.router)
 protected_router.include_router(strategy_studies.router)
+protected_router.include_router(curve_lab.router)
+protected_router.include_router(islamic_screening.router)
+protected_router.include_router(islamic_screening.admin_router)
 protected_router.include_router(market_overview.router)
 protected_router.include_router(candles.router)
 protected_router.include_router(engine_settings.router)

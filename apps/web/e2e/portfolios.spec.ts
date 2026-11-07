@@ -112,6 +112,10 @@ test.describe("portefeuilles sur la plateforme démarrée", () => {
     await expect(page.getByText("Aucune position fermée pour l'instant")).toBeVisible();
 
     await expect(marketOrder(page, "Acheter", "KO", "2")).resolves.toContain("Ordre exécuté");
+    await page.goto(address);
+    await expect(page.getByRole("heading", { name: "Conformité islamique" })).toBeVisible();
+    await expect(page.getByRole("table", { name: /Filtre de conformité/ })).toContainText("KO");
+    await expect(page.getByText(/norme 21 de l'AAOIFI/)).toBeHidden();
     await expect(marketOrder(page, "Vendre", "KO", "2")).resolves.toContain("Ordre exécuté");
 
     await page.goto(address);

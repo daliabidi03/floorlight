@@ -2233,3 +2233,21 @@ Valeur à un cours P = capital restant + quantité × P. Rendement = valeur / C 
 **Exemple à la main.** Capital 100 000. Vous +3 %, l'agent +1 %, l'investisseur passif −20 %. Rangs 1, 2, 3 ; valeur de l'agent 101 000 ; vous battez l'agent de 2,0 points.
 
 **Unité :** devise du scénario, et points de rendement. **Test :** `test_scenario_duel_domain.py`, `test_the_standings_and_the_debrief_compare_the_same_capital`.
+
+### F-EXT-10 — Le filtre de conformité islamique
+
+**Définition.** Nombre d'actions ≈ résultat net / bénéfice dilué par action. Capitalisation = cours × nombre d'actions. Part de dette = dette financière / capitalisation. Part de liquidités = liquidités / capitalisation. Conforme si l'activité n'est pas exclue et si les deux parts restent sous leur seuil, seuil compris.
+
+**Exemple à la main.** Résultat 100, bénéfice par action 2 : 50 actions. Cours 10 : capitalisation 500. Dette 100 : 20 %. Liquidités 50 : 10 %. Seuils 30 % : conforme.
+
+**Unité :** part. **Source :** AAOIFI, norme de charia n° 21 (titres financiers), seuils repris à titre pédagogique. **Test :** `test_islamic_screening.py`, `test_islamic_balance.py`.
+
+### F-EXT-11 — Le taux zéro-coupon de Vasicek
+
+**Définition.** B(t) = (1 − e^(−a t)) / a. R∞ = b − σ² / (2 a²). R(t) = R∞ + (r − R∞) × B(t) / t + σ² / (4 a) × B(t)² / t. En t = 0 : R(0) = r.
+
+**Exemple à la main.** σ = 0, a = 1, b = 5 %, r = 3 %, t = 1 : B(1) = 0,63212 ; R(1) = 5 % − 2 % × 0,63212 = 3,7358 %.
+
+Prix d'une obligation au coupon de 5 %, à deux ans, sur une courbe plate à 5 % : 5 × e^(−0,05) + 105 × e^(−0,10) = 4,756 + 95,009 = 99,765.
+
+**Unité :** taux annuel continu, et prix pour un nominal de 100. **Source :** O. Vasicek, « An Equilibrium Characterization of the Term Structure », *Journal of Financial Economics*, 1977. **Test :** `test_curve_lab.py`.

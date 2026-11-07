@@ -30,6 +30,7 @@ public class ExternalAuditService {
             AuditAction.SIMULATION_SETTINGS_CHANGED,
             AuditAction.SIMULATION_PARAMETERS_CHANGED,
             AuditAction.EXECUTION_PARAMETERS_CHANGED,
+            AuditAction.ISLAMIC_SCREENING_CHANGED,
             AuditAction.NEWS_FEED_CREATED,
             AuditAction.NEWS_FEED_UPDATED,
             AuditAction.NEWS_FEED_STATUS_CHANGED,

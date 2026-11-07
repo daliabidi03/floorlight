@@ -17,6 +17,7 @@ from app.services.candle_service import CandleService
 from app.services.catalogue_cache import CatalogueCache
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.catalogue_service import CatalogueService
+from app.services.curve_lab_service import CurveLabService
 from app.services.data_refresh_service import DataRefreshService
 from app.services.data_source_admin_service import DataSourceAdminService
 from app.services.data_source_repository import DataSourceRepository
@@ -31,6 +32,7 @@ from app.services.hedge_lab_service import HedgeLabService
 from app.services.history_coverage_service import HistoryCoverageService
 from app.services.indicator_service import IndicatorService
 from app.services.instrument_admin_service import InstrumentAdminService
+from app.services.islamic_screening_service import IslamicScreeningService
 from app.services.link_check_repository import LinkCheckRepository
 from app.services.live_strategy_service import LiveStrategyService
 from app.services.macro_repository import MacroRepository
@@ -291,6 +293,22 @@ def get_backtest_service(
     )
 
 
+def get_curve_lab_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    market_time: Annotated[Callable[[], datetime], Depends(get_market_clock)],
+) -> CurveLabService:
+    return CurveLabService(
+        CatalogueRepository(engine), OfficialCurveRepository(engine), market_time
+    )
+
+
+def get_islamic_screening_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    fundamentals: Annotated[FundamentalsService, Depends(get_fundamentals_service)],
+) -> IslamicScreeningService:
+    return IslamicScreeningService(engine, CatalogueRepository(engine), fundamentals)
+
+
 def get_live_strategy_service(
     backtests: Annotated[BacktestService, Depends(get_backtest_service)],
     status: Annotated[MarketStatusService, Depends(get_market_status_service)],
@@ -450,6 +468,8 @@ ExecutionParametersManager = Annotated[
 ]
 ExecutionSimulator = Annotated[ExecutionService, Depends(get_execution_service)]
 Backtests = Annotated[BacktestService, Depends(get_backtest_service)]
+CurveLab = Annotated[CurveLabService, Depends(get_curve_lab_service)]
+IslamicScreening = Annotated[IslamicScreeningService, Depends(get_islamic_screening_service)]
 LiveStrategies = Annotated[LiveStrategyService, Depends(get_live_strategy_service)]
 StrategyStudies = Annotated[StrategyStudyService, Depends(get_strategy_study_service)]
 PairsBacktests = Annotated[PairsBacktestService, Depends(get_pairs_backtest_service)]

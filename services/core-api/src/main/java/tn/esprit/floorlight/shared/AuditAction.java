@@ -39,6 +39,7 @@ public enum AuditAction {
     INSTRUMENT_STATUS_CHANGED("Instrument archivé ou réactivé"),
     DATA_SOURCE_UPDATED("Source de données modifiée"),
     DATA_REFRESH_REQUESTED("Mise à jour de données relancée"),
+    ISLAMIC_SCREENING_CHANGED("Seuils du filtre de conformité islamique modifiés"),
     MARKET_SCENARIO_CREATED("Scénario de marché créé"),
     MARKET_SCENARIO_UPDATED("Scénario de marché modifié"),
     MARKET_SCENARIO_ARCHIVED("Scénario de marché archivé"),

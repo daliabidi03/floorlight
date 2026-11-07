@@ -69,6 +69,7 @@ public enum PlatformModule {
             case SIMULATION_SETTINGS_CHANGED,
                     SIMULATION_PARAMETERS_CHANGED,
                     EXECUTION_PARAMETERS_CHANGED,
+                    ISLAMIC_SCREENING_CHANGED,
                     NEWS_FEED_CREATED,
                     NEWS_FEED_UPDATED,
                     NEWS_FEED_STATUS_CHANGED,

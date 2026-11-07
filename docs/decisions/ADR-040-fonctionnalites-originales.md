@@ -154,3 +154,34 @@
 **Le débriefing ne juge pas l'agent :** il dit ce qu'il a fait, chaque décision avec son assurance et son explication SHAP, et l'avertissement « Simulation éducative ».
 
 **Écarté :** un classement entre joueurs. L'Arène en a déjà un, et le duel oppose chacun à la même référence.
+
+## D9 — Le filtre de conformité islamique ne conclut que sur ce qu'il sait (EXT-05)
+
+**Inspiré de la norme 21 de l'AAOIFI,** à valider avec l'encadrant, comme le demande le sujet. L'écran le dit, et rappelle qu'il ne remplace pas un comité de charia.
+
+**Trois verdicts,** jamais deux : conforme, non conforme, et **non évalué**. Sur un millier d'actions, 22 ont un rapport annuel importé. Dire « conforme » sans bilan serait inventer une information.
+
+| Règle | Seuil par défaut | Donnée |
+|---|---|---|
+| Activité | banque et assurance exclues | secteur du catalogue |
+| Obligation classique | exclue | classe d'actif |
+| Dette / capitalisation | 30 % | rapport annuel et cours |
+| Liquidités / capitalisation | 30 % | rapport annuel et cours |
+
+**La capitalisation est calculée,** donc dite comme telle (règle d'or 19) : cours × (résultat net / bénéfice dilué par action). Une perte ne donne pas de nombre d'actions : la société reste non évaluée.
+
+**Limites, dites à l'écran :** le secteur ne distingue pas une banque islamique d'une banque conventionnelle, et la part de revenus non conformes (5 % dans la norme) n'est pas dans les rapports importés.
+
+**Les seuils se règlent** dans la console, entre 5 % et 50 %, sous `simulation_settings:manage`, avec une trace au journal d'audit (`ISLAMIC_SCREENING_CHANGED`).
+
+## D10 — Le laboratoire de courbe : deux modèles, et jamais un cours (EXT-06)
+
+Sur la fiche d'une obligation, l'utilisateur règle une courbe et voit son prix changer. **Nelson-Siegel** décrit la forme d'une courbe ; **Vasicek** la déduit de la dynamique du taux court, en forme fermée (F-EXT-11).
+
+**Le point de départ est réel :** les facteurs de la dernière courbe officielle de l'obligation, son écart de crédit, et sa date. Pour Vasicek, le taux court et le taux long viennent de cette courbe ; la vitesse (0,3) et la volatilité (1 %) sont des valeurs de départ, à régler. Une obligation sans courbe officielle part de son coupon, et l'écran le dit.
+
+**Le prix passe par `clean_price`,** le code des obligations du simulateur, avec l'écart de crédit.
+
+**Aucun prix du laboratoire ne devient un cours :** rien n'est enregistré, la réponse est un calcul, sous le badge « Calculé », avec la phrase « ni un cours, ni une prévision ».
+
+**Écarté :** calibrer Vasicek sur la courbe. Le but est de voir ce que chaque paramètre change, pas de produire un modèle de plus.
