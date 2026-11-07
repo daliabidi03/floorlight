@@ -1418,6 +1418,21 @@ erDiagram
 
 ---
 
+## 5 bis. Tables relevées par l'audit de la Phase 12
+
+Comparaison du 07/11/2026 entre la base réelle et ce document : huit tables manquaient. Les partitions (`audit_logs_*`, `executions_*`, `candles_*`) suivent leur table mère et ne sont pas listées.
+
+| Table | Rôle | Colonnes principales |
+|---|---|---|
+| `core.saved_views` | vues enregistrées des tableaux d'administration (V38) | `user_id`, `screen`, `name`, `state` (JSON) |
+| `core.portfolio_visits` | dernière visite d'un portefeuille, pour dire ce qui a changé (V56) | `portfolio_id`, `visited_at`, `total_value`, `previous_visited_at`, `previous_total_value` |
+| `market.country_indicators` | indicateurs par pays de la Banque mondiale | `country_code`, `indicator`, `year`, `value`, `source`, `retrieved_at` |
+| `market.data_refreshes` | demandes de relance d'un flux par l'administrateur | `feed`, `requested_at`, `handled_at` |
+| `market.islamic_screening_settings` | seuils du filtre islamique, une seule ligne (ADR-040) | `max_debt_share`, `max_cash_share`, `updated_at`, `updated_by` |
+| `market.period_statistics` | variation et volatilité déjà calculées par période (0030) | `symbol`, `period`, `start_close`, `end_close`, `volatility`, `relative_volume`, `points` (JSON) |
+| `market.strategy_showcases` | vitrine des stratégies, recalculée (0031) | `audience`, `symbol`, `first_day`, `last_day`, `strategies` (JSON), `computed_at` |
+| `risklab.stress_model_comparisons` | comparaisons des trois familles de modèles (ADR-037 D7) | `content` (JSON), `mlflow_run_id`, `started_by`, `created_at` |
+
 ## 6. Références entre services (sans clé étrangère)
 
 | Colonne | Pointe vers | Remarque |

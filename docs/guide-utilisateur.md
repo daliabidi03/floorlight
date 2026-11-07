@@ -1,0 +1,234 @@
+# Guide utilisateur — Floorlight
+
+Floorlight reproduit une salle de marché pour apprendre sans risquer d'argent. L'argent y est virtuel, et rien ici n'est un conseil en investissement.
+
+Ce guide suit l'ordre dans lequel on découvre la plateforme : d'abord sans compte, puis comme client, comme analyste, enfin comme administrateur. Les captures montrent la démonstration créée par `task seed`.
+
+## Sommaire
+
+1. [Avant de commencer](#1-avant-de-commencer)
+2. [Découvrir sans compte](#2-découvrir-sans-compte)
+3. [Le tableau de bord](#3-le-tableau-de-bord)
+4. [Marchés et fiches](#4-marchés-et-fiches)
+5. [Passer un ordre](#5-passer-un-ordre)
+6. [Suivre un portefeuille](#6-suivre-un-portefeuille)
+7. [Tester une stratégie](#7-tester-une-stratégie)
+8. [L'agent de trading et Mes analyses](#8-lagent-de-trading-et-mes-analyses)
+9. [Apprendre dans l'Académie](#9-apprendre-dans-lacadémie)
+10. [Concourir dans l'Arène](#10-concourir-dans-larène)
+11. [Stress testing bancaire](#11-stress-testing-bancaire)
+12. [Actuariat](#12-actuariat)
+13. [Administrer la plateforme](#13-administrer-la-plateforme)
+14. [Questions fréquentes](#14-questions-fréquentes)
+
+## 1. Avant de commencer
+
+**Les rôles.** Ce que vous voyez dépend de votre rôle.
+
+| Rôle | Ce qu'il fait |
+|---|---|
+| Trader (client) | trade, apprend, concourt, teste des stratégies |
+| Formateur | crée les leçons et les concours, suit les élèves |
+| Analyste | utilise le stress testing et l'actuariat |
+| Administrateur | gère les comptes, les données de marché, les modèles et les réglages |
+
+**Lire une valeur.** Chaque chiffre de marché porte un badge qui dit sa nature :
+
+| Badge | Ce qu'il veut dire |
+|---|---|
+| Statistique officielle | publiée par une institution, avec lien et date |
+| Réel différé | cours d'un fournisseur public, avec l'heure et le retard |
+| Calculé | déduit d'une donnée officielle, méthode à l'appui |
+| Simulé, Synthétique, Rejeu | produit par un modèle ou rejoué, jamais présenté comme réel |
+
+La page **Sources** détaille chaque fournisseur, sa licence et ce qu'il couvre.
+
+**Comprendre un mot.** L'icône ⓘ à côté d'un terme ouvre sa définition, avec un exemple chiffré. Le glossaire complet est dans **Apprendre**.
+
+**Le clavier.** `Ctrl K` ouvre la recherche d'un instrument. Toute l'interface s'utilise au clavier. Le bouton soleil ou lune change de thème, et votre choix est gardé dans votre profil.
+
+## 2. Découvrir sans compte
+
+Sans compte, vous pouvez parcourir les marchés, lire les fiches, le glossaire et les sources.
+
+![Liste des marchés vue par un visiteur](captures/guide/01-marches-visiteur.webp)
+
+Certains cours sont réservés aux inscrits : les conditions de leur fournisseur ne permettent pas de les afficher à un visiteur. La fiche reste lisible, sans le prix.
+
+Pour créer un compte, choisissez **Commencer gratuitement**, puis validez le lien reçu par e-mail. Le mot de passe compte au moins 12 caractères. La double authentification s'active ensuite dans **Mon profil**.
+
+## 3. Le tableau de bord
+
+Il répond à une question : **comment va mon portefeuille ?**
+
+![Tableau de bord d'un client](captures/guide/10-tableau-de-bord.webp)
+
+- **Ce qui compte maintenant** liste ce qui a changé depuis votre dernière visite, vos alertes, la position qui bouge le plus et la prochaine échéance économique. Chaque ligne mène à l'action à faire.
+- **Personnaliser** choisit et ordonne les blocs.
+- **Comment lire cet écran** déplie une explication courte.
+
+À la première visite, **Commencer la visite** présente les écrans principaux en deux minutes. Vous la retrouvez dans le menu du compte.
+
+## 4. Marchés et fiches
+
+**Marchés** a trois onglets : Instruments, Actualités et Économie. Recherchez par symbole, nom ou ISIN. Les filtres réduisent la liste par classe d'actifs, place ou secteur.
+
+![Liste des marchés](captures/guide/11-marches.webp)
+
+Une fiche réunit le cours, le graphique, les indicateurs, la prévision de l'IA et les liens officiels. La section **Liens officiels** mène à l'émetteur ou à la place de cotation, et **Historique** dit d'où viennent les données.
+
+![Fiche d'une action](captures/guide/12-fiche-action.webp)
+
+Le prix d'une obligation est **calculé** : aucune cotation gratuite n'existe. La fiche indique la courbe de taux utilisée, sa date et la méthode.
+
+![Fiche d'une obligation](captures/guide/13-fiche-obligation.webp)
+
+**La prévision de l'IA** s'accompagne d'un intervalle, de la version du modèle et d'une explication. Si le modèle ne fait pas mieux qu'une référence simple, l'écran le dit. Lisez-la comme un exercice : elle ne prédit pas le marché.
+
+## 5. Passer un ordre
+
+![Écran Trader](captures/guide/14-trader.webp)
+
+1. Choisissez le portefeuille et l'instrument.
+2. Choisissez le sens, le type d'ordre et sa validité.
+3. Saisissez la quantité. **Le coût estimé** (fourchette, glissement, frais, conversion) et **le feu de risque** s'affichent avant l'envoi.
+4. Ajoutez au besoin un stop-loss, un take-profit ou un stop suiveur.
+5. Envoyez.
+
+| Type d'ordre | Quand il s'exécute |
+|---|---|
+| Au marché | tout de suite, au meilleur prix disponible |
+| À cours limité | seulement à votre prix ou mieux |
+| Stop | quand le cours atteint votre seuil, au marché |
+| Stop limite | quand le cours atteint le seuil, puis à votre limite |
+
+Si le marché est fermé, l'ordre attend l'ouverture. Si un ordre dépasse une limite de risque, il est refusé et la raison est affichée.
+
+## 6. Suivre un portefeuille
+
+Vous pouvez ouvrir plusieurs portefeuilles, un par stratégie. Chacun a son capital virtuel et sa devise de référence.
+
+![Portefeuille](captures/guide/16-portefeuille.webp)
+
+- **Performance** compare le portefeuille au S&P 500.
+- **Positions** donne le prix moyen, le P&L latent et les protections. Le bouton **Protéger** ajoute un stop.
+- **Fermées** montre les positions soldées. **Comprendre** explique chacune d'elles.
+- **Vos habitudes de trading** analyse vos positions fermées, par exemple si vous coupez vos gains trop vite.
+- **Risque** présente la VaR, l'Expected Shortfall, la concentration et les limites que vous réglez vous-même.
+
+**Historique** liste chaque exécution de tous vos portefeuilles, avec un export CSV.
+
+## 7. Tester une stratégie
+
+**Stratégies** rejoue une règle sur l'historique réel d'un actif, avec les mêmes frais que vos vrais ordres.
+
+![Stratégies et backtesting](captures/guide/18-strategies.webp)
+
+1. Choisissez un préréglage, ou composez vos stratégies.
+2. Choisissez l'instrument, la période et le capital.
+3. **Lancez le backtest**.
+
+Sous le résultat, deux questions testent sa solidité :
+
+- **Chercher le surapprentissage** essaie plusieurs réglages et compte les essais. Plus on essaie, moins un bon résultat est surprenant.
+- **Voir 200 chemins possibles** montre que l'historique n'est qu'un chemin parmi d'autres.
+
+Une stratégie peut ensuite passer **en direct** : elle décide à chaque clôture et passe de vrais ordres virtuels sur votre portefeuille, soumis aux mêmes limites de risque.
+
+## 8. L'agent de trading et Mes analyses
+
+**Agent IA** entraîne un agent sur un instrument, en une minute environ. Son résultat est comparé à l'achat conservé et à une stratégie simple, avec les mêmes coûts. Chaque décision est expliquée, et vous pouvez dire si vous êtes d'accord.
+
+**Mes analyses** garde tout ce que vous avez calculé : backtests, tests de robustesse, prédictions, recommandations, entraînements, rapports hebdomadaires. Vous pouvez les rouvrir, les comparer et les exporter.
+
+![Mes analyses](captures/guide/20-mes-analyses.webp)
+
+## 9. Apprendre dans l'Académie
+
+Trois parcours : Débutant, Intermédiaire et Avancé. Une leçon explique un mécanisme, propose un schéma à manipuler, puis un quiz et un exercice dans le simulateur. **Un mot à comprendre ?** répond à une question de vocabulaire à partir du glossaire.
+
+![Académie](captures/guide/21-academie.webp)
+
+**Ma progression** montre vos leçons validées, vos scores et vos compétences. Une leçon est validée à 80 % de bonnes réponses. Un quiz se refait, et le meilleur score est gardé.
+
+![Ma progression](captures/guide/22-progression.webp)
+
+**Scénarios de marché** rejoue une crise réelle. Vous tradez pendant le scénario, puis vous lisez un débriefing. Vous pouvez aussi défier l'agent sur la même crise. **Stratégies avancées** couvre la couverture et le trading de paires.
+
+## 10. Concourir dans l'Arène
+
+Inscrivez-vous à un concours pour recevoir un portefeuille dédié. Tout le monde part du même capital, sur les mêmes dates.
+
+![Classement d'un concours](captures/guide/26-classement.webp)
+
+Le score corrige le rendement du risque pris : `score = rendement − ½ × baisse maximale`. L'onglet **Défis et badges** propose aussi des objectifs personnels.
+
+## 11. Stress testing bancaire
+
+*Pour les analystes.* La question : **cette banque résiste-t-elle au scénario ?**
+
+![Résultat d'un stress test](captures/guide/30-stress-test.webp)
+
+1. Choisissez un scénario, une crise rejouée ou votre propre scénario.
+2. Choisissez les banques à tester.
+3. Lancez : le calcul se termine en quelques secondes et se retrouve dans **Mes analyses**.
+
+Le résultat présente la trajectoire de chaque indicateur, les zones vert, orange et rouge, le besoin en capital, et le poids de chaque choc. Le **Rapport PDF** résume le tout.
+
+Les agrégats viennent de la Banque centrale de Tunisie. Les banques A, B et C sont **synthétiques**, et l'écran l'indique. Les scénarios, eux, sont **simulés**.
+
+Une banque islamique ne réagit pas comme une banque conventionnelle : les titulaires de comptes participatifs absorbent une part des pertes. La carte **Quel type de banque encaisse le mieux ?** compare les deux.
+
+## 12. Actuariat
+
+*Pour les analystes.* La question : **ce produit d'assurance est-il bien tarifé ?**
+
+| Onglet | Ce qu'il permet |
+|---|---|
+| Produits | créer un produit : garanties, franchise, plafond, chargements |
+| Tarification | entraîner un tarif, le comparer à une prime unique, calculer une prime |
+| Marges | mesurer ce qu'un produit rapporte, par segment, et simuler un changement |
+| Sinistralité | estimer la probabilité d'un sinistre |
+| Provisions | Chain-Ladder, Bornhuetter-Ferguson et erreur de Mack |
+| Risques | simuler la charge totale et la probabilité de ruine |
+
+![Marges d'un produit](captures/guide/31-marges.webp)
+
+Les marges se mesurent sur des contrats que le tarif n'a jamais vus. **Et si ?** change le tarif ou la franchise, à portefeuille égal. Si les sinistres observés dépassent les primes, l'écran annonce un **produit déficitaire**.
+
+## 13. Administrer la plateforme
+
+*Pour les administrateurs.* Le tableau de bord répond à : **comment va la plateforme ?**
+
+![Tableau de bord de l'administrateur](captures/guide/40-tableau-de-bord-admin.webp)
+
+| Écran | Ce qu'il permet |
+|---|---|
+| Utilisateurs et rôles | inviter, désactiver, changer un rôle, voir les permissions |
+| Données de marché | masquer un instrument, corriger ses textes, gérer les flux, voir l'état des sources |
+| Paramètres de simulation | changer de mode, régler les modèles de prix, les courbes et les coûts |
+| Scénarios | publier les scénarios de marché et de stress |
+| Contenus pédagogiques | écrire et publier des leçons (aussi pour le formateur) |
+| Modèles d'IA | comparer, activer, ré-entraîner |
+| Résultats | retrouver tout ce qui a été calculé, par qui et quand |
+| Statistiques | clients actifs, ordres, usage des modules |
+| Supervision | santé des services et des sources, requêtes coûteuses |
+| Journal d'audit | toutes les actions sensibles, chaînées et vérifiables |
+
+Un administrateur **ne peut pas créer un instrument** : ce serait inventer un actif réel. Un instrument n'entre que par l'import du catalogue, à partir des listes officielles.
+
+![Journal d'audit](captures/guide/47-journal-d-audit.webp)
+
+## 14. Questions fréquentes
+
+**Pourquoi mon ordre attend-il ?** La place est fermée. Un ordre « jour » vaut pour la prochaine séance.
+
+**Pourquoi mon ordre est-il refusé ?** Il dépasse une limite de risque, ou vos liquidités ne suffisent pas. Le message donne la raison. Vous réglez vos limites sur la page du portefeuille, dans la carte des limites de risque.
+
+**Pourquoi un cours est-il « Simulé » ?** Aucune source autorisée n'existe pour cet instrument, ou la source est indisponible. C'est le cas de la Bourse de Tunis.
+
+**Pourquoi la prévision de l'IA est-elle si prudente ?** Sur un marché presque efficient, prévoir une variation est très difficile. L'écran le montre au lieu de le cacher.
+
+**Puis-je remettre mon portefeuille à zéro ?** Oui, avec **Réinitialiser**. Un portefeuille de concours ne se réinitialise pas.
+
+**Comment supprimer mon compte ?** Dans **Mon profil**. Vous pouvez aussi y exporter vos données.
