@@ -68,7 +68,7 @@ test.describe("page d'accueil, portail de marché", () => {
     // Selon l'heure : ce qui est coté, ou, toutes les places fermées, ce qui est suivi (ADR-042 D6)
     await expect(hero).toContainText(/\d[\d\u202f\u00a0]*\s*instruments (cotés|suivis)/);
     await expect(
-      hero.getByRole("button", { name: /instruments cotés en ce moment/ }),
+      hero.getByRole("button", { name: /instruments (cotés|suivis)/ }).first(),
     ).toBeVisible();
     await expect(hero.getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
       "href",
