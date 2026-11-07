@@ -44,7 +44,7 @@ export function PublicInstrumentPage() {
   const loginPath = `/login?redirection=${encodeURIComponent(`/markets/${symbol}`)}`;
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 md:px-6">
+    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-6 px-4 py-10 md:px-6">
       <Link
         to="/markets"
         className="inline-flex w-fit items-center gap-1 text-sm text-text-muted hover:text-text"

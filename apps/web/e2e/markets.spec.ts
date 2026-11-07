@@ -562,7 +562,10 @@ test.describe("marchés sur la plateforme démarrée", () => {
       .getByRole("link", { name: /Dollar américain \/ Dinar tunisien/ })
       .click();
     await expect(page).toHaveURL(/\/markets\/USDTND$/);
-    await page.getByRole("tab", { name: /^Actualités/ }).click();
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Dollar américain \/ Dinar tunisien/ }),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Actualités et sentiment" }).click();
     const pairNews = page.getByRole("region", {
       name: "Actualités : Dollar américain / Dinar tunisien",
     });
