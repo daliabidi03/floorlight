@@ -34,7 +34,7 @@ jobs:
           fetch-depth: 0
       - name: Tests du choix des jobs et des actions d'audit
         working-directory: infra/ci
-        run: python3 -m unittest test_select_jobs test_audit_actions
+        run: python3 -m unittest test_select_jobs test_audit_actions test_traceability
       - name: Choix des jobs
         id: selection
         env:
