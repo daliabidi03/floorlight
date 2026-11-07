@@ -206,7 +206,7 @@ function LabBody({ start, symbol }: { start: CurveLabStartResponse; symbol: stri
               <dd className="font-numeric text-text">{formatNumber(pricing.startPrice, 3)}</dd>
             </div>
             <div>
-              <dt className="text-text-muted">Rendement actuariel</dt>
+              <dt className="text-text-muted">Rendement sur votre courbe</dt>
               <dd className="font-numeric text-text">{percent(pricing.yieldToMaturity)}</dd>
             </div>
           </dl>
