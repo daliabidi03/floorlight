@@ -5,6 +5,41 @@
 
 ---
 
+## 07/11/2026 — Lot 1 : accueil et Découvrir, fusionné
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Accueil : ne pas toucher à la vidéo, retirer le crédit | ligne retirée du premier écran et du pied de page, vidéo inchangée | `e2e/home.spec.ts` |
+| Crédit dans la page des sources, rubrique Crédits | `/sources#credits` : vidéo, logotype, licences | `SourcesPage.test.tsx`, capture à 768 px |
+| Continuer le design de toute la page | passe complète et critique indépendante : marchés fermés sans grand zéro, cartes à leur hauteur, surlignage complet, escalier retiré | captures en deux thèmes et trois largeurs |
+| Bouton « ? » au clic, clavier, Échap, clic extérieur, toucher | `FigureQuestion`, cible de 44 px, rien au survol | `FigureQuestion.test.tsx`, `e2e/home.spec.ts` |
+| Découvrir réécrite pour tout le monde | ce que c'est, pour qui, ce qu'on y fait, 3 étapes, données, sécurité, FAQ, appel à l'action | `DiscoverPage.test.tsx`, `e2e/discover.spec.ts` |
+| Aucun partenaire, témoignage ou chiffre inventé | chiffres lus dans l'API, garde sur les mots interdits | `DiscoverPage.test.tsx` |
+
+**Reporté :** le panneau des villes de la planète (remarque 3 de la critique) va au lot 3, qui reprend la carte.
+
+**Décisions prises à ta place (ADR-042) :** le récit « Comment fonctionne une salle de marché » garde sa page, `/discover/trading-floor`, avec toutes ses démonstrations · ses annonces « à venir, Phase 7 » étaient fausses et sont retirées · le pied de page perd aussi le crédit, avec un lien « Crédits » · le premier écran dit « instruments suivis » quand tout est fermé · les trois tailles de titres de l'accueil restent, choix écrit de l'ADR-033.
+
+**Critique indépendante (1 sous-agent sur 3) :** accueil 7/10, Découvrir 6/10 avant corrections. Défaut bloquant corrigé : appel à l'action illisible en thème clair.
+
+**Défauts trouvés :** décalage de chargement de Découvrir · **liste publique des marchés qui se réorganisait à l'arrivée des places**, selon l'ordre des réponses · liste de définitions invalide pour axe · cibles trop proches après la suppression d'un vide.
+
+### Vérification de fusion (ADR-032 D1)
+
+| Contrôle | Résultat |
+|---|---|
+| `task lint`, `task typecheck`, tests Python et Java | verts |
+| `task test:web` | 1 286 passés, dernier commit |
+| `task test:e2e` | 199 passés ; `discover`, `home`, `trading-floor` rejoués : 28 passés |
+| `web` reconstruite | seule image changée dans ce lot |
+| `task test:e2e:stack` | 190 passés, 4 échecs corrigés ci-dessus ; puis `home`, `discover`, `planet`, `public-links` et les écrans publics rejoués : verts |
+
+### Prochaine étape
+
+Lot 2 : marchés et fiche instrument, déjà écrit en grande partie.
+
+---
+
 ## 07/11/2026 — Lot 0 : décisions appliquées, fusionné
 
 ### Fait
