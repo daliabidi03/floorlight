@@ -46,6 +46,15 @@ Trois passages ont été nécessaires. Chaque défaut venait de cette phase.
 | Relecture du code | Message d'échec du rapport dans une couleur inexistante | `text-loss-text` |
 | Relance lue dans le journal | « Rendement actuariel » apparaissait deux fois dans la carte, selon le moment | Le chiffre du laboratoire s'appelle « Rendement sur votre courbe » |
 
+### Vérification de fusion (ADR-032 D1)
+
+| Vérification | Résultat |
+|---|---|
+| `task check`, commit `9f1d90d` | vert : 1266 web, 1 296 market-engine, 245 ai-service, 272 risk-lab, Java, 193 parcours d'interface |
+| `task test:e2e:stack`, même commit | 180 réussis, 133 réservés à l'interface seule, 0 échec, 0 relance ; 26,5 min |
+
+Après ce commit : seul ce journal change. Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4).
+
 ### Prochaine étape
 
 Phase 12 : audit de conformité phrase par phrase, OWASP, accessibilité, revue design, histoire de démonstration, documentation finale.
