@@ -8,6 +8,7 @@ import {
   useGetScreeningThresholds,
 } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
+import { AssumptionMention } from "@/shared/ui/AssumptionMention";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -17,13 +18,17 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 const MIN_SHARE = 0.05;
 const MAX_SHARE = 0.5;
+const MIN_REVENUE_SHARE = 0.01;
+const MAX_REVENUE_SHARE = 0.2;
 const STEP = 0.01;
+const ASSUMPTION = "Hypothèse à valider par l'encadrant";
 
 /** Les seuils du filtre de conformité islamique (EXT-05) : réglés ici, inscrits au journal. */
-function ThresholdsForm({ debt, cash }: { debt: number; cash: number }) {
+function ThresholdsForm({ debt, cash, revenue }: { debt: number; cash: number; revenue: number }) {
   const queryClient = useQueryClient();
   const [maxDebtShare, setMaxDebtShare] = useState(debt);
   const [maxCashShare, setMaxCashShare] = useState(cash);
+  const [maxRevenueShare, setMaxRevenueShare] = useState(revenue);
   const change = useChangeScreeningThresholds({
     mutation: {
       onSuccess: () => {
@@ -34,7 +39,7 @@ function ThresholdsForm({ debt, cash }: { debt: number; cash: number }) {
   return (
     <div className="flex max-w-xl flex-col gap-3">
       <RangeField
-        label="Dette, en part de la capitalisation"
+        label="Dette portant intérêt, en part de la capitalisation"
         min={MIN_SHARE}
         max={MAX_SHARE}
         step={STEP}
@@ -43,13 +48,22 @@ function ThresholdsForm({ debt, cash }: { debt: number; cash: number }) {
         onChange={setMaxDebtShare}
       />
       <RangeField
-        label="Liquidités, en part de la capitalisation"
+        label="Liquidités et placements à intérêt, en part de la capitalisation"
         min={MIN_SHARE}
         max={MAX_SHARE}
         step={STEP}
         value={maxCashShare}
         valueText={formatRate(maxCashShare, 0)}
         onChange={setMaxCashShare}
+      />
+      <RangeField
+        label="Revenus non conformes, en part du chiffre d'affaires"
+        min={MIN_REVENUE_SHARE}
+        max={MAX_REVENUE_SHARE}
+        step={STEP}
+        value={maxRevenueShare}
+        valueText={formatRate(maxRevenueShare, 0)}
+        onChange={setMaxRevenueShare}
       />
       <div>
         <Button
@@ -60,6 +74,7 @@ function ThresholdsForm({ debt, cash }: { debt: number; cash: number }) {
               data: {
                 maxDebtShare: maxDebtShare.toFixed(2),
                 maxCashShare: maxCashShare.toFixed(2),
+                maxNonCompliantRevenueShare: maxRevenueShare.toFixed(2),
               },
             });
           }}
@@ -87,17 +102,21 @@ export function IslamicScreeningSettingsCard() {
   return (
     <Card
       title="Filtre de conformité islamique"
-      description="Des seuils inspirés de la norme 21 de l'AAOIFI, à valider avec l'encadrant."
+      description="Par défaut, les seuils de la norme 21 de l'AAOIFI : un chiffre doit rester strictement dessous."
     >
       {thresholds === null && query.error === null && <Skeleton className="h-40 w-full" />}
       {query.error !== null && (
         <ErrorState message={toProblem(query.error).detail} onRetry={() => void query.refetch()} />
       )}
       {thresholds !== null && (
-        <ThresholdsForm
-          debt={Number(thresholds.maxDebtShare)}
-          cash={Number(thresholds.maxCashShare)}
-        />
+        <div className="flex flex-col gap-3">
+          <AssumptionMention text={ASSUMPTION} />
+          <ThresholdsForm
+            debt={Number(thresholds.maxDebtShare)}
+            cash={Number(thresholds.maxCashShare)}
+            revenue={Number(thresholds.maxNonCompliantRevenueShare)}
+          />
+        </div>
       )}
     </Card>
   );

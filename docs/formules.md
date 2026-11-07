@@ -2236,11 +2236,11 @@ Valeur à un cours P = capital restant + quantité × P. Rendement = valeur / C 
 
 ### F-EXT-10 — Le filtre de conformité islamique
 
-**Définition.** Nombre d'actions ≈ résultat net / bénéfice dilué par action. Capitalisation = cours × nombre d'actions. Part de dette = dette financière / capitalisation. Part de liquidités = liquidités / capitalisation. Conforme si l'activité n'est pas exclue et si les deux parts restent sous leur seuil, seuil compris.
+**Définition.** Nombre d'actions ≈ résultat net / bénéfice dilué par action. Capitalisation = cours × nombre d'actions. Part de dette = dette financière / capitalisation. Part de liquidités = trésorerie et équivalents / capitalisation. Part de revenus non conformes = revenus non conformes / chiffre d'affaires. Conforme si l'activité n'est pas exclue et si chaque part reste **strictement** sous son seuil : 30 %, 30 % et 5 % par défaut. Atteindre un seuil, c'est le dépasser. La part de revenus non conformes n'est pas dans les rapports importés : le critère est dit « non mesuré », jamais réputé rempli.
 
-**Exemple à la main.** Résultat 100, bénéfice par action 2 : 50 actions. Cours 10 : capitalisation 500. Dette 100 : 20 %. Liquidités 50 : 10 %. Seuils 30 % : conforme.
+**Exemple à la main.** Résultat 100, bénéfice par action 2 : 50 actions. Cours 10 : capitalisation 500. Dette 100 : 20 %. Liquidités 50 : 10 %. Seuils 30 % : conforme, revenus non mesurés. Dette 150 : 30 %, seuil atteint : non conforme. Revenus non conformes mesurés à 5 % : non conforme.
 
-**Unité :** part. **Source :** AAOIFI, norme de charia n° 21 (titres financiers), seuils repris à titre pédagogique. **Test :** `test_islamic_screening.py`, `test_islamic_balance.py`.
+**Unité :** part. **Source :** AAOIFI, norme de charia n° 21 (titres financiers), seuils repris à titre pédagogique, hypothèse à valider par l'encadrant (décision de l'utilisateur du 07/11/2026). **Test :** `test_islamic_screening.py`, `test_islamic_balance.py`.
 
 ### F-EXT-11 — Le taux zéro-coupon de Vasicek
 

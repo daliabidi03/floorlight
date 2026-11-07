@@ -7,6 +7,7 @@ from app.api.problems import VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.domain.islamic_screening import ScreeningThresholds
 from app.schemas.islamic_screening import (
+    ASSUMPTION,
     ScreenedInstrumentResponse,
     ScreeningRequest,
     ScreeningResponse,
@@ -54,12 +55,17 @@ def screen_instruments(request: ScreeningRequest, screening: IslamicScreening) -
                 cash_share=None
                 if item.screening.cash_share is None
                 else float(item.screening.cash_share),
+                non_compliant_revenue_share=None
+                if item.screening.non_compliant_revenue_share is None
+                else float(item.screening.non_compliant_revenue_share),
                 fiscal_year=item.fiscal_year,
             )
             for item in screening.screen_all(request.symbols)
         ],
         max_debt_share=thresholds.max_debt_share,
         max_cash_share=thresholds.max_cash_share,
+        max_non_compliant_revenue_share=thresholds.max_non_compliant_revenue_share,
+        assumption=ASSUMPTION,
     )
 
 
@@ -72,7 +78,9 @@ def screen_instruments(request: ScreeningRequest, screening: IslamicScreening) -
 def get_thresholds(screening: IslamicScreening) -> ScreeningThresholdsBody:
     thresholds = screening.thresholds()
     return ScreeningThresholdsBody(
-        max_debt_share=thresholds.max_debt_share, max_cash_share=thresholds.max_cash_share
+        max_debt_share=thresholds.max_debt_share,
+        max_cash_share=thresholds.max_cash_share,
+        max_non_compliant_revenue_share=thresholds.max_non_compliant_revenue_share,
     )
 
 
@@ -87,6 +95,8 @@ def change_thresholds(
     body: ScreeningThresholdsBody, user: CurrentUser, screening: IslamicScreening, clock: Clock
 ) -> None:
     screening.change_thresholds(
-        ScreeningThresholds(body.max_debt_share, body.max_cash_share),
+        ScreeningThresholds(
+            body.max_debt_share, body.max_cash_share, body.max_non_compliant_revenue_share
+        ),
         Author(user, current_correlation_id(), clock()),
     )

@@ -6,11 +6,14 @@ from fastapi import APIRouter, Depends, Path
 
 from app.api.problems import NOT_FOUND_RESPONSES
 from app.core.config import API_PREFIX
+from app.domain.stress_assumptions import stress_assumptions
 from app.schemas.banks import (
     BankDetailResponse,
     BankSummaryResponse,
+    StressAssumptionsResponse,
     to_bank_detail,
     to_bank_summary,
+    to_stress_assumptions,
 )
 from app.services.bank_catalogue import load_catalogue
 from app.services.errors import NotFoundError
@@ -28,6 +31,16 @@ router = APIRouter(
     dependencies=[Depends(require_permission("stress_test:run"))],
     responses=PERMISSION_RESPONSES,
 )
+
+
+@router.get(
+    "/stress-assumptions",
+    operation_id="listStressAssumptions",
+    summary="Les hypothèses du stress test, chacune avec sa source",
+    response_model=StressAssumptionsResponse,
+)
+def list_stress_assumptions() -> StressAssumptionsResponse:
+    return to_stress_assumptions(stress_assumptions())
 
 
 @router.get(

@@ -57,18 +57,32 @@ def test_a_company_without_a_report_is_not_called_compliant(
     assert item["debtShare"] is None
 
 
+DEFAULT_THRESHOLDS = {
+    "maxDebtShare": "0.30",
+    "maxCashShare": "0.30",
+    "maxNonCompliantRevenueShare": "0.05",
+}
+
+
 def test_the_administrator_tightens_the_thresholds_and_leaves_a_trace(
     api: TestClient,
     administrator: Callable[[], dict[str, str]],
     database_engine: Engine,
 ) -> None:
     changed = api.put(
-        THRESHOLDS, json={"maxDebtShare": "0.25", "maxCashShare": "0.20"}, headers=administrator()
+        THRESHOLDS,
+        json={
+            "maxDebtShare": "0.25",
+            "maxCashShare": "0.20",
+            "maxNonCompliantRevenueShare": "0.04",
+        },
+        headers=administrator(),
     )
     try:
         assert changed.status_code == 204
         read = api.get(THRESHOLDS, headers=administrator()).json()
         assert Decimal(read["maxDebtShare"]) == Decimal("0.25")
+        assert Decimal(read["maxNonCompliantRevenueShare"]) == Decimal("0.04")
         with database_engine.connect() as connection:
             traces = connection.execute(
                 text("SELECT count(*) FROM audit_outbox WHERE action = 'ISLAMIC_SCREENING_CHANGED'")
@@ -77,7 +91,7 @@ def test_the_administrator_tightens_the_thresholds_and_leaves_a_trace(
     finally:
         api.put(
             THRESHOLDS,
-            json={"maxDebtShare": "0.30", "maxCashShare": "0.30"},
+            json=DEFAULT_THRESHOLDS,
             headers=administrator(),
         )
 
@@ -86,15 +100,13 @@ def test_a_threshold_out_of_bounds_is_refused(
     api: TestClient, administrator: Callable[[], dict[str, str]]
 ) -> None:
     answer = api.put(
-        THRESHOLDS, json={"maxDebtShare": "0.90", "maxCashShare": "0.30"}, headers=administrator()
+        THRESHOLDS, json={**DEFAULT_THRESHOLDS, "maxDebtShare": "0.90"}, headers=administrator()
     )
 
     assert answer.status_code == 400
 
 
 def test_a_reader_cannot_change_the_thresholds(api: TestClient, reader: dict[str, str]) -> None:
-    answer = api.put(
-        THRESHOLDS, json={"maxDebtShare": "0.30", "maxCashShare": "0.30"}, headers=reader
-    )
+    answer = api.put(THRESHOLDS, json=DEFAULT_THRESHOLDS, headers=reader)
 
     assert answer.status_code == 403

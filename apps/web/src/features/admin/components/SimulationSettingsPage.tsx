@@ -16,7 +16,7 @@ import { SettingsHistory } from "./SettingsHistory";
 import { YieldCurvesPanel } from "./YieldCurvesPanel";
 
 /** Les onglets, par thème ; leur nom vit dans l'adresse (`?onglet=courbes`). */
-const TABS = ["mode", "modeles", "courbes", "execution", "historique"] as const;
+const TABS = ["mode", "modeles", "courbes", "execution", "conformite", "historique"] as const;
 type SettingsTab = (typeof TABS)[number];
 const TAB_PARAMETER = "onglet";
 

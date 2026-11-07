@@ -90,6 +90,23 @@ test.describe("paramètres de simulation sur la plateforme démarrée", ADMIN_AC
     expect(consoleProblems).toEqual([]);
   });
 
+  test("l'administrateur ouvre les trois seuils du filtre islamique, à valider (EXT-17)", async ({
+    page,
+  }) => {
+    await signIn(page, "admin@floorlight.test");
+    await page.goto("/admin/simulation-settings");
+
+    await page.getByRole("tab", { name: "Conformité islamique" }).click();
+
+    await expect(
+      page.getByRole("heading", { name: "Filtre de conformité islamique" }),
+    ).toBeVisible();
+    await expect(page.getByText("Hypothèse à valider par l'encadrant")).toBeVisible();
+    await expect(page.getByLabel(/Revenus non conformes/)).toHaveValue("0.05");
+    await page.getByRole("button", { name: "Enregistrer les seuils" }).click();
+    await expect(page.getByText("Seuils enregistrés")).toBeVisible();
+  });
+
   test("l'administrateur rejoue l'historique, passe en Simulé puis en Réel différé", async ({
     page,
   }, testInfo) => {

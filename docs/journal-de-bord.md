@@ -5,6 +5,106 @@
 
 ---
 
+## 07/11/2026 — Lot 0 : décisions appliquées, fusionné
+
+### Fait
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| `CLAUDE.md` §6 : module `reporting`, protection remise | fait | `ls -l` : `-r--r--r--` |
+| Filtre islamique : seuils AAOIFI, paramétrables, mention | seuils stricts à 30 %, 30 % et 5 %, migration 0045, trois réglages audités, mention à l'écran | `test_islamic_screening.py`, `SimulationSettingsPage.test.tsx`, parcours `simulation-settings.spec.ts`, capture à 390 px |
+| Stress testing : hypothèses gardées, chacune avec sa source et la mention | `GET /api/v1/risk-lab/stress-assumptions`, valeurs lues dans le code | `test_stress_assumptions.py`, parcours `stress-testing.spec.ts`, capture à 1 440 px |
+| Traduction : `docs/relecture-traduction.md` | 60 phrases, cases et signature vides : relecture par l'utilisateur, plus tard | 60 lignes comptées |
+| Doublons Banque du Japon : sauvegarde, suppression, unicité | sauvegarde `20261107T123602Z-manual`, migrations 0044 et ai 0012 : 4 026 articles, 4 100 titres | `test_news_unique_links.py`, `test_sentiment_unique_titles.py` |
+| Données de test retirées, `task seed` gardé | `task db:clean-test`, lancé aussi à la fin de chaque parcours réel | 1 215 comptes traités : 387 supprimés, 828 désactivés ; lignes en ajout seul inchangées ; `task seed` retrouve son histoire |
+| Exigences EXT, plan au journal | EXT-17 à EXT-44 dans `docs/01`, matrice à 188 identifiants, plan et chapitres de la Salle des jeux | `test_traceability` |
+| Demande enregistrée mot pour mot | `docs/demandes/2026-11-07-lots-0-a-8.md` | fichier |
+
+**Reporté :** aucun point. La signature de la traduction attend l'utilisateur, ce qu'il a décidé.
+
+### Décisions prises à ta place (ADR-041)
+
+- **Comptes de test avec lignes en ajout seul : désactivés, pas supprimés.** Sinon il fallait percer les déclencheurs, ce que ta décision du 31/10 refuse.
+- **Seuils stricts :** tu as écrit « moins de 30 % ». Atteindre un seuil, c'est le dépasser.
+- **Revenus non conformes dits « non mesurés » :** la donnée n'est pas importée, rien n'est estimé.
+- **121 doublons de titres retirés, pas 50 :** l'index d'unicité exige de tous les retirer.
+
+### Défauts trouvés et corrigés
+
+| Trouvé par | Défaut | Correction |
+|---|---|---|
+| Regard sur l'écran | **Phase 11 :** l'onglet « Conformité islamique » ne s'ouvrait pas, les seuils étaient inaccessibles à l'administrateur | onglet déclaré, garde « chaque onglet s'ouvre », parcours réel |
+| Répétition du nettoyage en transaction annulée | Le premier script voulait effacer des lignes en ajout seul | réécrit, garde `test_clean_test_data.py` |
+| Application réelle de la migration | Le rôle `ai_app` ne peut pas créer de table temporaire ; la base de test le permettait | sous-requête ; les bases de test perdent ce droit, comme en production |
+| `task typecheck` | Un champ à valeur par défaut devient optionnel dans OpenAPI | champs obligatoires |
+| `test:web`, 1 fois sur 3, seul | **Test instable, défaut réel :** squelette et graphique étaient deux cartes, React recréait la section | une seule carte, test d'abord, 8 passages sur 8 |
+| `test:python` | Trois articles d'essai partageaient un lien | trois liens |
+| Parcours réel | Le test cherchait un texte devenu présent dans la description | il vise l'avertissement replié |
+| Regard sur l'écran | La même phrase sur chaque ligne doublait leur hauteur et cachait une hypothèse | une seule note au-dessus du tableau |
+
+### Vérification de fusion (ADR-032 D1)
+
+| Contrôle | Résultat |
+|---|---|
+| Lint, types | verts |
+| `task test` | verts : 1 275 web, 1 303 market-engine, 247 ai-service, 277 risk-lab, bibliothèques, Java |
+| `task test:e2e` | 193 passés, 0 relance |
+| `task build:images` | vert ; `risk-lab`, `risk-jobs` et `web` reconstruites après les dernières corrections |
+| `task test:e2e:stack` | 183 passés, 137 réservés à l'interface seule, 2 échecs corrigés ci-dessus, 31,5 minutes ; puis `demo-story`, `portfolios`, `simulation-settings`, `stress-testing` rejoués seuls : 19 passés |
+
+**Écart de procédure :** le deuxième échec venait d'un `task seed` oublié après `task up`, qui prépare le premier calcul de marge. Après un redémarrage : `task seed`, puis les parcours.
+
+**Disque :** une construction complète laisse 13 Go de cache, `docker builder prune -f` les rend aussitôt. Le lot se termine à la fusion par cette purge.
+
+### Prochaine étape
+
+Lot 1 : accueil, Découvrir, crédits.
+
+### Problèmes ouverts
+
+- `db:clean-test` écrit en SQL : il ne s'inscrit pas au journal d'audit (ADR-041 D1).
+- Lot 4 : la suppression d'un utilisateur devra respecter l'ajout seul.
+- À 390 px, l'onglet actif d'une rangée défilante n'est pas ramené à l'écran (reprise au lot 8).
+
+---
+
+## 07/11/2026 — Série de travaux « Lots 0 à 8 » : plan
+
+Demande de l'utilisateur du 07/11/2026, identifiants EXT-17 à EXT-44 ajoutés à `docs/01` §12 avec son autorisation explicite. Un lot = une branche = une PR fusionnée. Tests ciblés pendant le lot ; `task check` et parcours réels une seule fois en fin de lot. Aucune construction d'images sous 25 Go libres sur le Mac. Critiques de design indépendantes : trois au plus dans la session.
+
+| Lot | Branche | Exigences | Écrans | Endpoints et données | Tests |
+|---|---|---|---|---|---|
+| 0. Décisions | `feature/EXT-17-decisions-et-plan` | EXT-17, EXT-18 | Portefeuille › Conformité islamique · Admin › Paramètres · Stress testing › Hypothèses | `GET /api/v1/risk-lab/stress-assumptions` · seuils du filtre, dont revenus non conformes · migrations market 0044, ai 0012 : doublons retirés, unicité · `task db:clean-test` | `test_islamic_screening.py`, `test_stress_assumptions.py`, migrations sur PostgreSQL réel, `IslamicScreeningCard.test.tsx`, `StressAssumptionsCard.test.tsx` |
+| 1. Accueil, Découvrir | `feature/EXT-19-accueil-decouvrir` | EXT-19, EXT-20, EXT-21 | `/`, `/discover`, `/sources` (Crédits) | aucun nouveau ; crédits servis par la page des sources | `HomePage.test.tsx`, `DiscoverPage.test.tsx`, `SourcesPage.test.tsx`, `e2e/home.spec.ts`, `e2e/discover.spec.ts` |
+| 2. Marchés, fiche | `feature/EXT-22-marches-fiche` | EXT-22, EXT-23 | `/markets`, `/markets/:symbol?tab=` | tri serveur sur le catalogue (`sort`, `order`) | `test_catalogue_*`, `MarketsPage.test.tsx`, `InstrumentPage.test.tsx`, inventaire avant/après, `e2e/markets.spec.ts` |
+| 3. Places du monde | `feature/EXT-24-places-du-monde` | EXT-24, EXT-25, EXT-26 | `/markets` (filtres, carte, tableau), fiche de place `/markets/places/:mic`, Ctrl+K, tableau de bord | `GET /api/v1/market/places`, `GET /api/v1/market/places/{mic}` · import ISO 10383 et WFE · `index_lists` | `test_place_registry.py`, `test_trading_session.py`, `e2e/places.spec.ts` ; ADR-016 et page des sources |
+| 4. Utilisateurs | `feature/EXT-27-utilisateurs` | EXT-27 | `/admin/users`, fiche utilisateur | `/api/v1/admin/users/**` : création, rôles, suspension, déverrouillage, réinitialisations, sessions, suppression, export, actions groupées, historique | `AdminUser*IntegrationTest`, `UsersPage.test.tsx`, `e2e/admin-users.spec.ts` (Mailpit) |
+| 5. Pages vivantes | `feature/EXT-28-pages-vivantes` | EXT-28 à EXT-31 | `/trade`, `/portfolios`, `/transactions`, `/my-analyses`, `/academy`, chaque page encore vide | `task seed` étendu, marque « Exemple » · `GET /api/v1/my-analyses` si la vue unique manque | `test_seed_story.py`, `e2e/example-portfolio.spec.ts`, `MyAnalysesPage.test.tsx`, `AcademyPage.test.tsx` |
+| 6. Stratégies, agent | `feature/EXT-32-strategies-agent` | EXT-32 à EXT-36 | `/strategies`, `/ai-agent`, rapport PDF | `InstrumentPicker` partagé · `POST /api/v1/market/robustness-tests` (job) · garde d'unicité | `test_backtest_report.py`, `test_robustness.py`, fiches `docs/formules.md`, `e2e/strategies.spec.ts` |
+| 7. Salle des jeux | `feature/EXT-37-salle-des-jeux` | EXT-37 à EXT-41 | `/game-room`, `/game-room/levels/:code`, onglet dans `/arena` | `/api/v1/market/game-room/**` · tables `game_levels`, `game_runs`, `game_scores` | `test_game_room_*.py`, F-GAM-* dans `docs/formules.md`, `e2e/game-room.spec.ts` |
+| 8. Finitions | `feature/EXT-42-finitions` | EXT-42 à EXT-44 | toutes les pages, tableau de bord | aucun nouveau | captures à 768 px, critique indépendante, `docs/rapport`, `docs/soutenance.md` |
+
+### Salle des jeux : chapitres et niveaux proposés
+
+Chaque niveau annonce son capital, sa durée et sa contrainte de risque (perte maximale depuis le plus haut). La provenance de chaque situation est vérifiée au Lot 7 : réelle si une source gratuite et autorisée existe, sinon « Simulé », calibrée sur des ordres de grandeur sourcés.
+
+| Chapitre | Niveau | Nature | Contrainte de départ |
+|---|---|---|---|
+| 1. Premiers réflexes | Le marché tranquille · La rumeur · L'étude de marché | Fictif | perte max 15 %, 15 %, 12 % |
+| 2. Les grands mécanismes | La bulle · La panique bancaire · La contagion · Le choc de taux | Fictif | 20 %, 20 %, 18 %, 15 % |
+| 3. Les crises récentes | Hausse des taux 2022 · Covid 2020 · Dette de la zone euro 2011 · Krach éclair 2010 · Crise de 2008 | Réel, sauf krach éclair (séance reconstituée, Simulé) | 15 %, 15 %, 12 %, 8 %, 15 % |
+| 4. La longue histoire | Bulle Internet 2000 · Crise russe et LTCM 1998 · Crise asiatique 1997 · Lundi noir 1987 · Jeudi noir 1929 | Réel si la source l'autorise, sinon Simulé | 15 %, 12 %, 12 %, 10 %, 15 % |
+| 5. Maîtrise | 2008 sous contrainte · 1929 sous contrainte · La tempête parfaite | Réel ou Simulé · Fictif | 8 %, 8 %, 10 % |
+
+### Décisions de l'utilisateur appliquées en tête de série
+
+1. `CLAUDE.md` §6 cite le module `reporting`, protection levée puis remise.
+2. Filtre islamique : seuils de la norme 21 de l'AAOIFI, stricts (moins de 30 %, moins de 30 %, moins de 5 %), paramétrables, affichés « hypothèse à valider par l'encadrant ». Hypothèses du stress testing gardées, chacune avec sa source et la même mention.
+3. `docs/relecture-traduction.md` remplace le classeur pour la relecture, avec la signature de Mouhamed Ali ABIDI à apposer par lui-même.
+4. Doublons de la Banque du Japon retirés après sauvegarde, avec une contrainte d'unicité. Données de test de la base locale retirées, tout ce que crée `task seed` gardé.
+
+---
+
 ## 07/11/2026 — Phase 12 : qualité finale
 
 ### Fait

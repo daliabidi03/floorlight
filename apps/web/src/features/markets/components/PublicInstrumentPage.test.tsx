@@ -1,10 +1,12 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { ANONYMOUS_HANDLERS, stubPlatform } from "@/test/fake-api";
 import { homeHandlers } from "@/test/fake-home";
-import { publicReadHandlers, RESERVED_REASON } from "@/test/fake-public";
-import { renderAppAt } from "@/test/render";
+import { BOND_CANDLES, publicReadHandlers, RESERVED_REASON } from "@/test/fake-public";
+import { jsonResponse, renderAppAt } from "@/test/render";
+
+const BOND_CANDLES_ROUTE = "GET /api/v1/market/public/instruments/UST-2031/candles";
 
 function visitorPlatform() {
   return stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers(), ...publicReadHandlers() });
@@ -55,6 +57,35 @@ describe("fiche d'un instrument pour un visiteur (ADR-029 D2, D3)", () => {
       "href",
       "/login?redirection=%2Fmarkets%2FUST-2031",
     );
+  });
+
+  it("le graphique prend la place de son squelette sans recréer la carte", async () => {
+    const handlers = publicReadHandlers();
+    const candlesHandler = handlers[BOND_CANDLES_ROUTE];
+    if (candlesHandler === undefined) throw new Error("bougies de test manquantes");
+    let answerCandles = (): void => undefined;
+    const candles = new Promise<Response>((resolve) => {
+      answerCandles = () => {
+        resolve(jsonResponse(200, BOND_CANDLES));
+      };
+    });
+    stubPlatform({
+      ...ANONYMOUS_HANDLERS,
+      ...homeHandlers(),
+      ...handlers,
+      [BOND_CANDLES_ROUTE]: () => candles,
+    });
+    await renderAppAt("/markets/UST-2031");
+
+    const card = await screen.findByRole("region", { name: "Un an de séances" });
+    expect(card.querySelector("[aria-busy]")).not.toBeNull();
+
+    answerCandles();
+
+    await waitFor(() => {
+      expect(card.querySelector("[aria-busy]")).toBeNull();
+    });
+    expect(card).toBeInTheDocument();
   });
 
   it("un symbole inconnu le dit et renvoie vers la liste des marchés", async () => {

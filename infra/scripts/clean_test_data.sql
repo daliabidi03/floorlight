@@ -1,0 +1,128 @@
+-- Retire ce que les parcours automatiques laissent dans la base locale (EXT-18).
+--
+-- Quatre règles, dans cet ordre :
+-- 1. un compte de parcours s'appelle « Parcours … » : ses analyses partent avec lui ;
+-- 2. s'il a une ligne en ajout seul (exécution, mouvement de liquidités, mesure de risque), il est
+--    désactivé, et cette ligne reste : aucune exception aux déclencheurs (ADR-017 D6, décision du
+--    31/10/2026). Sinon il est supprimé ;
+-- 3. un compte de `task seed` s'appelle « … (démo) » : il ne garde que ce que `seed_story.py` crée ;
+-- 4. un nom horodaté (« Tarif 1794… », « essai-1794… ») vient d'un parcours, quel que soit son auteur.
+--
+-- Les clients de démonstration (ADR-017) ne sont pas touchés, ni le journal d'audit (SEC-07). Lancé
+-- par `task db:clean-test`, en développement seulement, et rejouable sans erreur.
+
+\set ON_ERROR_STOP on
+
+BEGIN;
+
+CREATE TEMP TABLE test_accounts ON COMMIT DROP AS
+    SELECT id FROM core.users WHERE NOT is_demo AND display_name LIKE 'Parcours %';
+
+CREATE TEMP TABLE seed_accounts ON COMMIT DROP AS
+    SELECT id FROM core.users WHERE NOT is_demo AND display_name LIKE '% (démo)';
+
+CREATE TEMP TABLE test_competitions ON COMMIT DROP AS
+    SELECT id FROM core.competitions WHERE title ~ '^Concours [0-9]{13}$';
+
+-- Un portefeuille naît avec son capital : tout compte qui en a un possède une ligne en ajout seul
+CREATE TEMP TABLE retired_accounts ON COMMIT DROP AS
+    SELECT DISTINCT owner_id AS id FROM core.portfolios
+    WHERE owner_id IN (SELECT id FROM test_accounts);
+
+CREATE TEMP TABLE removed_accounts ON COMMIT DROP AS
+    SELECT id FROM test_accounts EXCEPT SELECT id FROM retired_accounts;
+
+-- Le cœur : les comptes retirés arrêtent tout, puis se désactivent
+UPDATE core.orders
+SET status = 'CANCELLED', status_detail = 'Compte de parcours retiré', updated_at = now(),
+    version = version + 1
+WHERE status IN ('PENDING', 'PARTIALLY_FILLED')
+  AND owner_id IN (SELECT id FROM retired_accounts);
+UPDATE core.protections
+SET status = 'CANCELLED', status_detail = 'Compte de parcours retiré', updated_at = now(),
+    version = version + 1
+WHERE status IN ('WAITING_FOR_POSITION', 'ACTIVE')
+  AND owner_id IN (SELECT id FROM retired_accounts);
+UPDATE core.live_strategies
+SET status = 'STOPPED', stopped_at = now()
+WHERE status <> 'STOPPED' AND owner_id IN (SELECT id FROM retired_accounts);
+UPDATE core.users
+SET status = 'DISABLED', updated_at = now(), version = version + 1
+WHERE status <> 'DISABLED' AND id IN (SELECT id FROM retired_accounts);
+
+DELETE FROM core.competition_snapshots WHERE portfolio_id IN (
+    SELECT portfolio_id FROM core.competition_entries
+    WHERE competition_id IN (SELECT id FROM test_competitions));
+DELETE FROM core.competition_entries WHERE competition_id IN (SELECT id FROM test_competitions);
+DELETE FROM core.competitions WHERE id IN (SELECT id FROM test_competitions);
+DELETE FROM core.lessons WHERE slug ~ '^la-fourchette-en-seance-[0-9]{6}$';
+DELETE FROM core.saved_views WHERE name ~ '^Parcours [0-9]{13}$';
+DELETE FROM core.weekly_reports WHERE owner_id IN (SELECT id FROM test_accounts);
+DELETE FROM core.refresh_tokens WHERE user_id IN (SELECT id FROM test_accounts);
+
+DELETE FROM core.challenge_completions WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.dashboard_layouts WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.exercise_attempts WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.lesson_reads WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.quiz_attempts WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.saved_views WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.user_preferences WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.user_roles WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.verification_tokens WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.users WHERE id IN (SELECT id FROM removed_accounts);
+
+-- Le marché : `seed_story.py` n'y crée aucune analyse
+DELETE FROM market.scenario_runs
+WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts)
+   OR scenario_code ~ '^essai-[0-9]{13}$';
+DELETE FROM market.market_scenarios WHERE code ~ '^essai-[0-9]{13}$';
+DELETE FROM market.backtests
+WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+DELETE FROM market.pairs_backtests
+WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+DELETE FROM market.strategy_studies
+WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+DELETE FROM market.tuning_trials
+WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+DELETE FROM market.jobs
+WHERE status IN ('SUCCEEDED', 'FAILED', 'CANCELLED')
+  AND owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+
+-- L'IA : les modèles de la plateforme restent, seules les analyses par personne partent
+DELETE FROM ai.agent_runs
+WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+DELETE FROM ai.asset_analyses
+WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+DELETE FROM ai.prediction_analyses
+WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+DELETE FROM ai.portfolio_recommendations
+WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+DELETE FROM ai.jobs
+WHERE status IN ('SUCCEEDED', 'FAILED', 'CANCELLED')
+  AND owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+
+-- Le Risk Lab : `seed_story.py` y crée un stress test, un tarif et un produit
+DELETE FROM risklab.stress_test_runs
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND scenario <> 'RATE_SHOCK');
+DELETE FROM risklab.stress_scenarios
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR name ~ '^(Partagé|Essai) [0-9]{13}$'
+   OR name LIKE 'Inversé : %';
+DELETE FROM risklab.pricing_models
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND name <> 'Tarif par arbres de décision');
+DELETE FROM risklab.insurance_products
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND name <> 'Auto sans chargement');
+DELETE FROM risklab.actuarial_studies
+WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+DELETE FROM risklab.claim_models
+WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+DELETE FROM risklab.jobs
+WHERE status IN ('SUCCEEDED', 'FAILED', 'CANCELLED')
+  AND owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+
+COMMIT;
+
+ANALYZE core.users, core.competitions, core.lessons;

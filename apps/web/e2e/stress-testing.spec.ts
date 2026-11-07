@@ -15,6 +15,19 @@ const COMPARISON_TIMEOUT_MS = 90_000;
 test.describe("stress testing sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
 
+  test("les hypothèses du calcul sont listées avec leurs sources, à valider (EXT-17)", async ({
+    page,
+  }) => {
+    await signIn(page, ANALYST_EMAIL);
+    await page.goto("/stress-testing");
+    await page.getByRole("tab", { name: "Modèles" }).click();
+
+    const table = page.getByRole("table", { name: "Hypothèses du stress test et leurs sources" });
+    await expect(table.getByRole("row", { name: /Duration modifiée/ })).toContainText("3,0 ans");
+    await expect(table.getByRole("row", { name: /alpha/ })).toContainText("IFSB GN-4");
+    await expect(page.getByText("Hypothèse à valider par l'encadrant")).toBeVisible();
+  });
+
   test("du panel à la page du rapport de la BCT", async ({ page }) => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, ANALYST_EMAIL);

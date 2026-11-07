@@ -143,37 +143,39 @@ export function PublicInstrumentPage() {
             </Card>
           ) : null}
 
-          {!instrument.isQuoteReserved && sheet.bars === null && sheet.chartError === null && (
-            <Card title="Un an de séances" description="Clôture de chaque séance.">
-              <div aria-busy="true">
-                <Skeleton className="h-90 w-full" />
-              </div>
-            </Card>
-          )}
-
-          {!instrument.isQuoteReserved && sheet.bars !== null && sheet.bars.length > 0 && (
-            <Card title="Un an de séances" description="Clôture de chaque séance.">
-              <PriceChart
-                bars={sheet.bars}
-                chartType="line"
-                timeframe="D1"
-                tickSize={instrument.tickSize}
-                timezone={timezone}
-                visibleBars={VISIBLE_DAYS}
-                description={`Graphique en ligne du cours de ${instrument.name}, une séance par point, sur un an.`}
-              />
-              <TakeawayLine>
-                {chartTakeaway(
-                  sheet.bars,
-                  "D1",
-                  timezone,
-                  instrument.tickSize,
-                  instrument.currency,
+          {/* Une seule carte : le graphique remplace son squelette, sans la recréer */}
+          {!instrument.isQuoteReserved &&
+            (sheet.bars === null ? sheet.chartError === null : sheet.bars.length > 0) && (
+              <Card title="Un an de séances" description="Clôture de chaque séance.">
+                {sheet.bars === null ? (
+                  <div aria-busy="true">
+                    <Skeleton className="h-90 w-full" />
+                  </div>
+                ) : (
+                  <>
+                    <PriceChart
+                      bars={sheet.bars}
+                      chartType="line"
+                      timeframe="D1"
+                      tickSize={instrument.tickSize}
+                      timezone={timezone}
+                      visibleBars={VISIBLE_DAYS}
+                      description={`Graphique en ligne du cours de ${instrument.name}, une séance par point, sur un an.`}
+                    />
+                    <TakeawayLine>
+                      {chartTakeaway(
+                        sheet.bars,
+                        "D1",
+                        timezone,
+                        instrument.tickSize,
+                        instrument.currency,
+                      )}
+                    </TakeawayLine>
+                    <SourcesLine sources={sheet.chartSources} timezone={timezone} />
+                  </>
                 )}
-              </TakeawayLine>
-              <SourcesLine sources={sheet.chartSources} timezone={timezone} />
-            </Card>
-          )}
+              </Card>
+            )}
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
             <InstrumentTermsCard instrument={instrument} />

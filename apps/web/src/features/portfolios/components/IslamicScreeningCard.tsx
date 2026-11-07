@@ -1,6 +1,7 @@
 import { formatRate } from "@/shared/i18n/format";
 import type { ScreenedInstrumentResponse } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
+import { AssumptionMention } from "@/shared/ui/AssumptionMention";
 import { Card } from "@/shared/ui/Card";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { DataTable } from "@/shared/ui/DataTable";
@@ -34,11 +35,11 @@ export function IslamicScreeningCard({ portfolioId }: { portfolioId: string }) {
   const thresholds =
     screening === null
       ? ""
-      : `Dette et liquidités au plus ${formatRate(screening.maxDebtShare, 0)} et ${formatRate(screening.maxCashShare, 0)} de la capitalisation.`;
+      : `Dette et liquidités sous ${formatRate(screening.maxDebtShare, 0)} et ${formatRate(screening.maxCashShare, 0)} de la capitalisation, revenus non conformes sous ${formatRate(screening.maxNonCompliantRevenueShare, 0)}.`;
   return (
     <Card
       title="Conformité islamique"
-      description="Un filtre pédagogique inspiré des normes de l'AAOIFI, position par position."
+      description="Un filtre pédagogique, aux seuils de la norme 21 de l'AAOIFI, position par position."
       actions={<DataBadge kind="computed" />}
     >
       {isLoading && <Skeleton className="h-32 w-full" />}
@@ -80,6 +81,7 @@ export function IslamicScreeningCard({ portfolioId }: { portfolioId: string }) {
             ]}
           />
           <p className="text-sm text-text-muted">{thresholds}</p>
+          <AssumptionMention text={screening.assumption} />
           <MoreDetails label="Ce que ce filtre ne dit pas">
             <p className="text-sm text-text-muted">{screening.notice}</p>
           </MoreDetails>

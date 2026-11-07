@@ -27865,6 +27865,18 @@
             "title": "Cashshare",
             "description": "Liquidités / capitalisation calculée"
           },
+          "nonCompliantRevenueShare": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Noncompliantrevenueshare",
+            "description": "Revenus non conformes / chiffre d'affaires ; absent : non mesuré"
+          },
           "fiscalYear": {
             "anyOf": [
               {
@@ -27921,17 +27933,27 @@
             "type": "string",
             "title": "Maxcashshare"
           },
+          "maxNonCompliantRevenueShare": {
+            "type": "string",
+            "title": "Maxnoncompliantrevenueshare"
+          },
           "notice": {
             "type": "string",
             "title": "Notice",
-            "default": "Filtre pédagogique inspiré de la norme 21 de l'AAOIFI, à valider avec l'encadrant : il ne remplace pas l'avis d'un comité de charia. Il ne distingue pas les banques islamiques au sein du secteur financier, et il ne mesure pas la part de revenus non conformes, absente des rapports importés."
+            "default": "Seuils repris de la norme de charia n° 21 de l'AAOIFI : ce filtre pédagogique ne remplace pas l'avis d'un comité de charia. Il ne distingue pas les banques islamiques au sein du secteur financier. Les liquidités lues sont la trésorerie et ses équivalents du rapport annuel : les placements à intérêt n'y sont pas isolés. La part de revenus non conformes n'est pas dans les rapports importés : ce critère est non mesuré, pas réputé rempli."
+          },
+          "assumption": {
+            "type": "string",
+            "title": "Assumption"
           }
         },
         "type": "object",
         "required": [
           "instruments",
           "maxDebtShare",
-          "maxCashShare"
+          "maxCashShare",
+          "maxNonCompliantRevenueShare",
+          "assumption"
         ],
         "title": "ScreeningResponse"
       },
@@ -27962,12 +27984,26 @@
               }
             ],
             "title": "Maxcashshare"
+          },
+          "maxNonCompliantRevenueShare": {
+            "anyOf": [
+              {
+                "type": "number",
+                "maximum": 0.2,
+                "minimum": 0.01
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "title": "Maxnoncompliantrevenueshare"
           }
         },
         "type": "object",
         "required": [
           "maxDebtShare",
-          "maxCashShare"
+          "maxCashShare",
+          "maxNonCompliantRevenueShare"
         ],
         "title": "ScreeningThresholdsBody"
       },
@@ -27980,12 +28016,17 @@
           "maxCashShare": {
             "type": "string",
             "title": "Maxcashshare"
+          },
+          "maxNonCompliantRevenueShare": {
+            "type": "string",
+            "title": "Maxnoncompliantrevenueshare"
           }
         },
         "type": "object",
         "required": [
           "maxDebtShare",
-          "maxCashShare"
+          "maxCashShare",
+          "maxNonCompliantRevenueShare"
         ],
         "title": "ScreeningThresholdsBody"
       },

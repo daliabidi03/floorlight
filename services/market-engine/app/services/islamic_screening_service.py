@@ -58,12 +58,14 @@ class IslamicScreeningService:
                     """
                     UPDATE islamic_screening_settings
                     SET max_debt_share = :debt, max_cash_share = :cash,
+                        max_non_compliant_revenue_share = :revenue,
                         updated_at = :at, updated_by = :by
                     """
                 ),
                 {
                     "debt": thresholds.max_debt_share,
                     "cash": thresholds.max_cash_share,
+                    "revenue": thresholds.max_non_compliant_revenue_share,
                     "at": author.now,
                     "by": author.user.user_id,
                 },
@@ -74,8 +76,8 @@ class IslamicScreeningService:
                 CHANGED,
                 AUDIT_TARGET,
                 {
-                    "before": f"{before.max_debt_share} / {before.max_cash_share}",
-                    "after": f"{thresholds.max_debt_share} / {thresholds.max_cash_share}",
+                    "before": _audit_text(before),
+                    "after": _audit_text(thresholds),
                 },
             )
 
@@ -97,11 +99,25 @@ class IslamicScreeningService:
         )
 
 
+def _audit_text(thresholds: ScreeningThresholds) -> str:
+    return (
+        f"{thresholds.max_debt_share} / {thresholds.max_cash_share} "
+        f"/ {thresholds.max_non_compliant_revenue_share}"
+    )
+
+
 def _read_thresholds(connection: Connection) -> ScreeningThresholds:
     row = connection.execute(
-        text("SELECT max_debt_share, max_cash_share FROM islamic_screening_settings")
+        text(
+            """
+            SELECT max_debt_share, max_cash_share, max_non_compliant_revenue_share
+            FROM islamic_screening_settings
+            """
+        )
     ).one()
-    return ScreeningThresholds(row.max_debt_share, row.max_cash_share)
+    return ScreeningThresholds(
+        row.max_debt_share, row.max_cash_share, row.max_non_compliant_revenue_share
+    )
 
 
 def _balance_of(equity: EquitySheet | None) -> CompanyBalance | None:

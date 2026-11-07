@@ -15,6 +15,6 @@ Ce jeu n'est **jamais mélangé** au jeu original sans le dire : un modèle entr
 
 ## Qualité de la traduction
 
-**Relecture humaine : à faire.** L'ADR-020 D7 exige un échantillon relu phrase par phrase, avec le nom des relecteurs. `relecture-traduction.csv` contient 60 phrases tirées au hasard (graine 42). Le relecteur remplit le classeur `docs/relecture-traduction.xlsx`, tiré du même fichier : une phrase anglaise, sa traduction, un verdict « correcte » ou « à corriger », et, si besoin, le problème (« sens changé » ou « étiquette changée »). Ses réponses sont ensuite reportées dans la colonne `verdict` du CSV : `fidele`, `sens_change` ou `etiquette_changee`. Aucun résultat n'est publié ici tant que cette relecture n'est pas faite.
+**Relecture humaine : à faire.** L'ADR-020 D7 exige un échantillon relu phrase par phrase, avec le nom des relecteurs. `relecture-traduction.csv` contient 60 phrases tirées au hasard (graine 42). Le relecteur remplit `docs/relecture-traduction.md`, tiré du même fichier (le classeur `docs/relecture-traduction.xlsx` en est la version tableur) : une phrase anglaise, sa traduction, une case « validé », et, si besoin, le problème (« sens changé » ou « étiquette changée »). Ses réponses sont ensuite reportées dans la colonne `verdict` du CSV : `fidele`, `sens_change` ou `etiquette_changee`. Aucun résultat n'est publié ici tant que cette relecture n'est pas faite.
 
 Contrôles automatiques du 05/11/2026 : aucune traduction vide, une phrase identique à l'originale, rapport médian des longueurs 1,16 (de 0,59 à 2,19).
