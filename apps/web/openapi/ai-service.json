@@ -3213,6 +3213,446 @@
         }
       }
     },
+    "/api/v1/ai/scenario-duels": {
+      "post": {
+        "tags": [
+          "Agent de trading"
+        ],
+        "summary": "Défier l'agent sur une crise réelle terminée (calcul long : suivi par son job)",
+        "operationId": "startScenarioDuel",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScenarioDuelRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/ai/scenario-duels/{runId}": {
+      "get": {
+        "tags": [
+          "Agent de trading"
+        ],
+        "summary": "Le classement et le débriefing du duel d'une partie ; rien tant qu'il n'est pas joué",
+        "operationId": "getScenarioDuel",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "runId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Runid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ScenarioDuelResponse"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "title": "Response Getscenarioduel"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/ai/agent-models/runs": {
       "get": {
         "tags": [
@@ -8382,6 +8822,70 @@
         ],
         "title": "DetectorComparisonResponse"
       },
+      "DuelStandingResponse": {
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "title": "Rank"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "finalValue": {
+            "type": "number",
+            "title": "Finalvalue"
+          },
+          "totalReturn": {
+            "type": "number",
+            "title": "Totalreturn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "rank",
+          "name",
+          "finalValue",
+          "totalReturn"
+        ],
+        "title": "DuelStandingResponse"
+      },
+      "DuelTradeResponse": {
+        "properties": {
+          "day": {
+            "type": "string",
+            "format": "date",
+            "title": "Day"
+          },
+          "close": {
+            "type": "number",
+            "title": "Close"
+          },
+          "action": {
+            "type": "string",
+            "title": "Action"
+          },
+          "confidence": {
+            "type": "number",
+            "title": "Confidence",
+            "description": "La part de sa politique sur cette action, de 0 à 1"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why",
+            "description": "Ce qui a le plus porté la décision, selon SHAP"
+          }
+        },
+        "type": "object",
+        "required": [
+          "day",
+          "close",
+          "action",
+          "confidence",
+          "why"
+        ],
+        "title": "DuelTradeResponse"
+      },
       "ExplanationResponse": {
         "properties": {
           "method": {
@@ -9727,6 +10231,121 @@
           "lines"
         ],
         "title": "RiskChangeResponse"
+      },
+      "ScenarioDuelRequest": {
+        "properties": {
+          "runId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Runid"
+          }
+        },
+        "type": "object",
+        "required": [
+          "runId"
+        ],
+        "title": "ScenarioDuelRequest"
+      },
+      "ScenarioDuelResponse": {
+        "properties": {
+          "runId": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Runid"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "capital": {
+            "type": "number",
+            "title": "Capital"
+          },
+          "firstDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Firstday"
+          },
+          "lastDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Lastday"
+          },
+          "standings": {
+            "items": {
+              "$ref": "#/components/schemas/DuelStandingResponse"
+            },
+            "type": "array",
+            "title": "Standings"
+          },
+          "debrief": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Debrief"
+          },
+          "algorithm": {
+            "type": "string",
+            "title": "Algorithm"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "trainingSteps": {
+            "type": "integer",
+            "title": "Trainingsteps"
+          },
+          "trainLastDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Trainlastday"
+          },
+          "maxDrawdown": {
+            "type": "number",
+            "title": "Maxdrawdown"
+          },
+          "trades": {
+            "items": {
+              "$ref": "#/components/schemas/DuelTradeResponse"
+            },
+            "type": "array",
+            "title": "Trades"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "default": "L'agent apprend sur les seules séances d'avant la crise, puis décide à chaque clôture avec ce qu'il sait ce jour-là. Il ne joue que le S&P 500 ou ses liquidités, avec les mêmes coûts que vous. Cours réels : ceux de votre partie."
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "default": "Simulation éducative — pas un conseil en investissement."
+          }
+        },
+        "type": "object",
+        "required": [
+          "runId",
+          "title",
+          "currency",
+          "capital",
+          "firstDay",
+          "lastDay",
+          "standings",
+          "debrief",
+          "algorithm",
+          "seed",
+          "trainingSteps",
+          "trainLastDay",
+          "maxDrawdown",
+          "trades"
+        ],
+        "title": "ScenarioDuelResponse"
       },
       "ScoreExplanationResponse": {
         "properties": {

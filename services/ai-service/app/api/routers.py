@@ -20,6 +20,7 @@ from app.api import (
     market_signals,
     portfolio_recommendations,
     predictions,
+    scenario_duels,
     sentiment,
     trading_agent,
     trend_models,
@@ -39,6 +40,7 @@ protected_router.include_router(asset_scores.scores_router)
 protected_router.include_router(asset_analyses.router)
 protected_router.include_router(portfolio_recommendations.router)
 protected_router.include_router(trading_agent.router)
+protected_router.include_router(scenario_duels.router)
 protected_router.include_router(trading_agent.models_router)
 protected_router.include_router(sentiment.reading_router)
 protected_router.include_router(sentiment.analysis_router)

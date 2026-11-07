@@ -1550,6 +1550,14 @@ Parties de scénarios de l'Académie (FOR-05, ADR-025). Cours fictifs, sur des a
 - **Test :** `test_scenarios.py`, `test_scenarios_integration.py`
 - **Affichage :** « Débriefing ».
 
+### F-SCN-04 — Les cours réels d'une crise rejouée
+
+**Définition.** Cours rebasé d'un actif à la séance t = 100 × clôture(t) / clôture(0), arrondi au centime, où 0 est la première séance de la période. Les rendements ne changent pas ; seule l'échelle change.
+
+**Exemple à la main.** Clôtures 200 puis 220 : 100 puis 110, soit +10 %. Clôtures 1 puis 0,90 : 100 puis 90, soit −10 %.
+
+**Unité :** base 100. **Test :** `test_real_closes_keep_the_real_returns`.
+
 ## Arène (F-ARN)
 
 Concours entre élèves (FOR-06, [ADR-026](decisions/ADR-026-arene.md)), calculés par core-api (`challenges`).
@@ -2217,3 +2225,11 @@ Valeur à un cours P = capital restant + quantité × P. Rendement = valeur / C 
 **Exemple à la main.** C = 1 000 USD. Achat de 5 titres à 100 avec 1 de frais : il reste 499. À 110 : 499 + 5 × 110 = 1 049, soit +4,9 %. Backtest de la même période à +6 % : écart de −1,1 point.
 
 **Unité :** devise de l'instrument, et points de rendement. **Test :** `LiveLedgerTest`, `LiveStrategyIntegrationTest.theGapComparesTheMarchToTheSamePeriodBacktest`.
+
+### F-EXT-09 — Le classement du duel
+
+**Définition.** Valeur finale de l'agent = capital × (1 + rendement de l'agent). Les joueurs sont classés par rendement, du meilleur au moins bon. Moins de 0,1 point d'écart : même rang.
+
+**Exemple à la main.** Capital 100 000. Vous +3 %, l'agent +1 %, l'investisseur passif −20 %. Rangs 1, 2, 3 ; valeur de l'agent 101 000 ; vous battez l'agent de 2,0 points.
+
+**Unité :** devise du scénario, et points de rendement. **Test :** `test_scenario_duel_domain.py`, `test_the_standings_and_the_debrief_compare_the_same_capital`.

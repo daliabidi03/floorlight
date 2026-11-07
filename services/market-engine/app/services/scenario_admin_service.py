@@ -77,6 +77,11 @@ class ScenarioAdminService:
         return self.get(scenario.code)
 
     def update(self, code: str, scenario: Scenario, author: Author) -> ManagedScenario:
+        if self.get(code).stored.scenario.history is not None:
+            raise RuleViolationError(
+                "HISTORICAL_SCENARIO",
+                "Une crise réelle ne se modifie pas : ses cours sont ceux qui ont eu lieu.",
+            )
         if scenario.code != code:
             raise RuleViolationError(
                 "SCENARIO_CODE_CHANGED",

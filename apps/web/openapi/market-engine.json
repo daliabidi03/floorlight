@@ -17226,6 +17226,11 @@
             "type": "boolean",
             "title": "Isarchived"
           },
+          "isHistorical": {
+            "type": "boolean",
+            "title": "Ishistorical",
+            "description": "Une crise réelle : elle ne se modifie pas"
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
@@ -17247,6 +17252,7 @@
           "sessionCount",
           "objectiveText",
           "isArchived",
+          "isHistorical",
           "updatedAt",
           "runCount",
           "definition"
@@ -17275,6 +17281,11 @@
             "type": "boolean",
             "title": "Isarchived"
           },
+          "isHistorical": {
+            "type": "boolean",
+            "title": "Ishistorical",
+            "description": "Une crise réelle : elle ne se modifie pas"
+          },
           "updatedAt": {
             "type": "string",
             "format": "date-time",
@@ -17293,6 +17304,7 @@
           "sessionCount",
           "objectiveText",
           "isArchived",
+          "isHistorical",
           "updatedAt",
           "runCount"
         ],
@@ -26165,6 +26177,26 @@
         ],
         "title": "ScenarioDefinitionSchema"
       },
+      "ScenarioHistoryResponse": {
+        "properties": {
+          "firstDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Firstday"
+          },
+          "lastDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Lastday"
+          }
+        },
+        "type": "object",
+        "required": [
+          "firstDay",
+          "lastDay"
+        ],
+        "title": "ScenarioHistoryResponse"
+      },
       "ScenarioOrderRequest": {
         "properties": {
           "asset": {
@@ -26253,6 +26285,17 @@
           },
           "objective": {
             "$ref": "#/components/schemas/ObjectiveResponse"
+          },
+          "history": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScenarioHistoryResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Une crise réelle : ses cours sont ceux qui ont eu lieu"
           }
         },
         "type": "object",

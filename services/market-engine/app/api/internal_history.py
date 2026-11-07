@@ -18,7 +18,8 @@ router = APIRouter(tags=["Interne"])
 MAX_PERIOD_DAYS = 550
 # Clôtures pour l'entraînement des modèles d'ai-service (ADR-028 D3) : 5 ans par défaut, 10 au plus
 DEFAULT_TRAINING_SESSIONS = 1260
-MAX_TRAINING_SESSIONS = 2520
+# Toute la profondeur de la base : le duel relit les années d'avant 2008 (EXT-02)
+MAX_TRAINING_SESSIONS = 6000
 
 
 @router.get(

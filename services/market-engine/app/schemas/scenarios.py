@@ -4,7 +4,7 @@ Pendant la partie, rien de l'avenir : ni les phases à venir (leurs titres annon
 ni les cours des séances non jouées, ni la leçon. Le débriefing arrive avec la dernière séance.
 """
 
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from uuid import UUID
 
@@ -42,6 +42,11 @@ class ObjectiveResponse(CamelModel):
     text: str = Field(description="L'objectif en français simple")
 
 
+class ScenarioHistoryResponse(CamelModel):
+    first_day: date
+    last_day: date
+
+
 class ScenarioResponse(CamelModel):
     code: str = Field(examples=["krach"])
     title: str
@@ -54,6 +59,9 @@ class ScenarioResponse(CamelModel):
     assets: list[ScenarioAssetResponse]
     allocation: dict[str, float] = Field(description="Part du capital investie au départ")
     objective: ObjectiveResponse
+    history: ScenarioHistoryResponse | None = Field(
+        default=None, description="Une crise réelle : ses cours sont ceux qui ont eu lieu"
+    )
 
 
 class ScenarioRunCreateRequest(CamelModel):
@@ -187,6 +195,11 @@ def to_scenario_response(scenario: Scenario) -> ScenarioResponse:
             kind=scenario.objective.kind,
             threshold=scenario.objective.threshold,
             text=objective_text(scenario.objective),
+        ),
+        history=None
+        if scenario.history is None
+        else ScenarioHistoryResponse(
+            first_day=scenario.history.first_day, last_day=scenario.history.last_day
         ),
     )
 

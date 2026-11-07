@@ -538,6 +538,8 @@ Les tables `portfolios`, `users` et les tables de formation sont dans le même s
 | `pairs_backtests` | un backtest de trading de paires par ligne (migration 0033, ADR-024 D4) : les deux instruments et leurs noms, devise commune, période de formation et de trading, capital, règles (formation, seuils d'entrée, de sortie et d'arrêt), modèle estimé (bêta, moyenne et écart-type de l'écart, corrélation) ; la paire et sa référence (mesures, courbe de valeur, exécutions jambe par jambe) et l'écart réduit de chaque séance en JSON ; sources, historique synthétique ou non, versions du modèle et des paramètres d'exécution de chaque instrument | FOR-04, UI-09 |
 | `market_scenarios` | un scénario de marché par ligne (migration 0034, ADR-025) : sa définition en JSON (actifs génériques, répartition de départ, phases avec mouvements, volatilités et liquidité, objectif, textes), sa place dans la liste, archivé ou non ; cinq livrés | FOR-05, ADM-10 |
 | `scenario_runs` | une partie par ligne, à son seul joueur : le scénario copié au départ, la graine, tous les cours générés (révélés séance par séance), la séance jouée, les liquidités, les quantités, les ordres en attente, les exécutions, la valeur à chaque clôture, l'objectif tenu et le rendement final | FOR-05 |
+| `tuning_trials` | chaque réglage distinct essayé par personne, instrument, période et stratégie (migration 0041, ADR-040 D2) | EXT-14 |
+| `strategy_studies` | un test de robustesse par ligne : surapprentissage ou éventail des chemins (migration 0041) | EXT-14, EXT-15 |
 | `jobs` | file des calculs longs, voir §1 (migration 0029) | NFR-01 |
 
 ```mermaid
@@ -894,6 +896,7 @@ erDiagram
 | `asset_scores` | score de risque et de performance attendue par actif | IA-PRD-04 |
 | `recommendations` | rééquilibrages proposés, gain attendu, statut | IA-PRD-02 |
 | `agents` · `agent_runs` · `agent_decisions` | agent RL : configuration, entraînements et évaluations, journal des décisions | IA-AGT-01 à 04 |
+| `scenario_agent_plays` | ce que l'agent a joué sur chaque crise réelle : une seule fois, pour tous les joueurs (migration 0011, ADR-040 D8) |
 | `jobs` | voir §1 | |
 
 ### 4.1 Construit en tranche 7a (prédiction de tendance, ADR-028) — écarts avec le plan

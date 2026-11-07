@@ -49,14 +49,14 @@ test.describe(
       });
 
       await page.goto("/academy/scenarios");
-      await expect(page.getByRole("heading", { level: 2, name: title })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 3, name: title })).toBeVisible();
 
       await page.goto("/admin/market-scenarios");
       await page.getByRole("textbox", { name: "Chercher un scénario" }).fill(code);
       await page.getByRole("button", { name: `Archiver ${title}` }).click();
       await expect(page.getByRole("row", { name: new RegExp(title) })).toContainText("Archivé");
       await page.goto("/academy/scenarios");
-      await expect(page.getByRole("heading", { level: 2, name: "Le krach" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 3, name: "Le krach" })).toBeVisible();
       await expect(page.getByRole("heading", { level: 2, name: title })).toHaveCount(0);
       expect(consoleProblems).toEqual([]);
     });

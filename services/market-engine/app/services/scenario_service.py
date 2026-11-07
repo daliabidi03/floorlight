@@ -7,14 +7,16 @@ partie, dans une transaction.
 """
 
 import secrets
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
-from datetime import datetime
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 from uuid import UUID, uuid4
 
+from app.domain.candles import CandleSeries, Timeframe
 from app.domain.instrument import AssetClass
 from app.domain.scenarios.debrief import Debrief, debrief_of, reference_values
+from app.domain.scenarios.definition import HistoricalReplay
 from app.domain.scenarios.game import (
     RunState,
     ScenarioOrder,
@@ -23,7 +25,8 @@ from app.domain.scenarios.game import (
     place_order,
     start_state,
 )
-from app.domain.scenarios.paths import generate_closes
+from app.domain.scenarios.paths import generate_closes, rebased_closes
+from app.services.candle_repository import SYNTHETIC_SOURCE, CandleRepository
 from app.services.errors import NotFoundError, RuleViolationError
 from app.services.execution_parameters_service import ExecutionParametersService
 from app.services.scenario_repository import (
@@ -38,6 +41,10 @@ from floorlight_execution_model import ExecutionParameters
 
 # Graine d'une partie : un entier de 31 bits, tiré au hasard, gardé pour rejouer à l'identique
 SEED_BITS = 31
+# Dix-neuf ans d'historique au plus, relus de la fin vers le début
+MAX_HISTORY_BARS = 6_000
+# Une place fermée le premier jour : sa dernière clôture connue compte
+WEEK_DAYS = 7
 
 
 @dataclass(frozen=True, slots=True)
@@ -55,10 +62,12 @@ class ScenarioService:
         self,
         scenarios: ScenarioRepository,
         execution_parameters: ExecutionParametersService,
+        candles: CandleRepository,
         clock: Callable[[], datetime],
     ) -> None:
         self.scenarios = scenarios
         self.execution_parameters = execution_parameters
+        self.candles = candles
         self.clock = clock
 
     def playable(self) -> list[StoredScenario]:
@@ -70,7 +79,11 @@ class ScenarioService:
             raise NotFoundError("SCENARIO_NOT_FOUND", "Aucun scénario jouable de ce nom.")
         scenario = stored.scenario
         seed = secrets.randbits(SEED_BITS)
-        closes = generate_closes(scenario, seed)
+        closes = (
+            generate_closes(scenario, seed)
+            if scenario.history is None
+            else self._real_closes(scenario.history, scenario.session_count)
+        )
         now = self.clock()
         run = StoredRun(
             id=uuid4(),
@@ -88,6 +101,40 @@ class ScenarioService:
         )
         self.scenarios.insert_run(run)
         return self._view(run)
+
+    def _real_closes(
+        self, history: HistoricalReplay, session_count: int
+    ) -> tuple[dict[str, Decimal], ...]:
+        """Les cours de la crise, sur le calendrier du premier actif. Rien de synthétique : une
+        crise « réelle » rejouée sur un historique inventé serait un mensonge (règle d'or 19)."""
+        by_asset: dict[str, dict[date, Decimal]] = {}
+        for code, symbol in history.symbols.items():
+            by_asset[code] = self._closes_of(symbol, history)
+        first_asset = next(iter(by_asset.values()))
+        calendar = sorted(day for day in first_asset if day >= history.first_day)
+        if len(calendar) != session_count + 1:
+            raise _history_missing()
+        closes_by_asset = {
+            code: [_close_at(closes, day) for day in calendar] for code, closes in by_asset.items()
+        }
+        return rebased_closes(closes_by_asset)
+
+    def _closes_of(self, symbol: str, history: HistoricalReplay) -> dict[date, Decimal]:
+        stored = self.candles.load(
+            symbol,
+            Timeframe.D1,
+            [CandleSeries.HISTORICAL],
+            MAX_HISTORY_BARS,
+            before=datetime.combine(history.last_day + timedelta(days=1), time(), UTC),
+        )
+        kept = {
+            item.candle.open_time.date(): item
+            for item in stored
+            if item.candle.open_time.date() >= history.first_day - timedelta(days=WEEK_DAYS)
+        }
+        if not kept or any(item.source == SYNTHETIC_SOURCE for item in kept.values()):
+            raise _history_missing()
+        return {day: item.candle.close for day, item in kept.items()}
 
     def run(self, owner_id: UUID, run_id: UUID) -> RunView:
         return self._view(self._owned(self.scenarios.find_run(run_id), owner_id))
@@ -153,6 +200,21 @@ class ScenarioService:
             else None
         )
         return RunView(run=run, reference_values=references, debrief=debrief)
+
+
+def _close_at(closes: Mapping[date, Decimal], day: date) -> Decimal:
+    """La clôture de ce jour, ou la dernière connue : les places ne ferment pas ensemble."""
+    known = [known_day for known_day in closes if known_day <= day]
+    if not known:
+        raise _history_missing()
+    return closes[max(known)]
+
+
+def _history_missing() -> RuleViolationError:
+    return RuleViolationError(
+        "HISTORY_UNAVAILABLE",
+        "L'historique réel de cette crise n'est pas chargé sur cette plateforme.",
+    )
 
 
 def _execution_class(asset_class: AssetClass) -> ExecutionAssetClass:

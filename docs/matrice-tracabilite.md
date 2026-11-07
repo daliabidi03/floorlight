@@ -218,8 +218,8 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | ID | Exigence (résumé) | Phase | Service · module | Écran / endpoint | Tests | Statut |
 |---|---|---|---|---|---|---|
-| **EXT-01** | Machine à remonter le temps | P11 | market-engine · core-api `learning` | Académie › Scénarios | — | ⬜ |
-| **EXT-02** | Duel contre l'IA | P11 | ai-service · core-api `challenges` | Arène | — | ⬜ |
+| **EXT-01** | Machine à remonter le temps | P11 | market-engine `domain/scenarios` (ADR-040 D7) · web `scenarios` | Académie › Scénarios › « Remonter le temps : les crises réelles » · `GET /api/v1/market/scenarios` | `test_scenarios.py` (F-SCN-04) · `test_scenarios_integration.py` · `test_scenario_admin_integration.py` · `ScenariosPage.test.tsx` · `e2e/scenarios.spec.ts` | ✅ |
+| **EXT-02** | Duel contre l'IA | P11 | ai-service (ADR-040 D8) · market-engine · web `scenarios` | Débriefing d'une crise réelle · `POST /api/v1/ai/scenario-duels` · `GET /api/v1/ai/scenario-duels/{runId}` | `test_scenario_duel_domain.py` (F-EXT-09) · `test_scenario_duel_integration.py` · `ScenarioDuelCard.test.tsx` · `e2e/scenarios.spec.ts` | ✅ |
 | **EXT-03** | Coach de débriefing | P11 | core-api `trading`, `portfolio` (ADR-040 D4) | Portefeuilles › positions fermées (« Comprendre ») · « Vos habitudes de trading » · `GET /api/v1/portfolios/{portfolioId}/debrief` | `TradingHabitsTest` (F-EXT-05 à F-EXT-07) · `DebriefIntegrationTest` · `ProtectionTest` · `debrief.test.ts` · `TradingHabitsCard.test.tsx` · `e2e/portfolios.spec.ts` | ✅ |
 | **EXT-04** | Marché tunisien | P11 | market-engine | Marchés | — | ⬜ |
 | **EXT-05** | Filtre de conformité islamique | P11 | core-api `risk` | Portefeuilles | — | ⬜ |

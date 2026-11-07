@@ -87,6 +87,7 @@ class AdminScenarioSummaryResponse(CamelModel):
     session_count: int
     objective_text: str
     is_archived: bool
+    is_historical: bool = Field(description="Une crise réelle : elle ne se modifie pas")
     updated_at: datetime
     run_count: int = Field(description="Parties jouées, en cours ou terminées")
 
@@ -103,6 +104,7 @@ def to_admin_summary(managed: ManagedScenario) -> AdminScenarioSummaryResponse:
         session_count=scenario.session_count,
         objective_text=objective_text(scenario.objective),
         is_archived=managed.stored.is_archived,
+        is_historical=scenario.history is not None,
         updated_at=managed.stored.updated_at,
         run_count=managed.run_count,
     )

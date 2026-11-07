@@ -333,7 +333,12 @@ def get_scenario_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
     clock: Annotated[Callable[[], datetime], Depends(get_clock)],
 ) -> ScenarioService:
-    return ScenarioService(ScenarioRepository(engine), ExecutionParametersService(engine), clock)
+    return ScenarioService(
+        ScenarioRepository(engine),
+        ExecutionParametersService(engine),
+        CandleRepository(engine),
+        clock,
+    )
 
 
 def get_scenario_admin_service(

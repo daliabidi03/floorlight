@@ -32,6 +32,8 @@ from app.services.portfolio_recommendation_service import (
     PORTFOLIO_RECOMMENDATION_KIND,
     PortfolioRecommendationService,
 )
+from app.services.scenario_duel_repository import ScenarioDuelRepository
+from app.services.scenario_duel_service import SCENARIO_DUEL_KIND, ScenarioDuelService
 from app.services.sentiment_repository import SentimentRepository
 from app.services.sentiment_scoring_service import (
     SENTIMENT_SCORING_KIND,
@@ -127,6 +129,15 @@ async def run_jobs(settings: Settings, stop: threading.Event) -> None:
             TradingAgentRepository(engine),
             lambda: datetime.now(UTC),
         )
+        duels = ScenarioDuelService(
+            jobs,
+            history,
+            history,
+            SentimentRepository(engine),
+            store,
+            ScenarioDuelRepository(engine),
+            lambda: datetime.now(UTC),
+        )
         explanations = TitleExplanationService(
             jobs,
             SentimentRepository(engine),
@@ -142,6 +153,7 @@ async def run_jobs(settings: Settings, stop: threading.Event) -> None:
                 SENTIMENT_SCORING_KIND: sentiment.run,
                 PORTFOLIO_RECOMMENDATION_KIND: recommendations.run,
                 AGENT_TRAINING_KIND: agent.run,
+                SCENARIO_DUEL_KIND: duels.run,
                 TITLE_EXPLANATION_KIND: explanations.run,
             },
             lambda: datetime.now(UTC),

@@ -116,3 +116,41 @@
 **Bornes :** 5 stratégies en marche par personne, une par instrument et par portefeuille. Une stratégie ne vend que ce qu'elle a acheté : une vente manuelle de la même position fait refuser sa vente, et la raison s'affiche.
 
 **Écarté :** le rejeu d'une stratégie par le module `demo`. Les clients de démonstration restent manuels.
+
+## D7 — La machine à remonter le temps : les vrais cours dans le moteur des scénarios (EXT-01)
+
+**Trois crises réelles,** dans le moteur de scénarios de la Phase 6 : l'automne 2008, le choc de 2020 et la hausse des taux de l'été 2022. Une partie se joue séance par séance, en accéléré (1, 5 ou toutes les séances), avec les ordres et le débriefing des scénarios.
+
+**Les cours sont ceux qui ont eu lieu,** ramenés à 100 à la première séance (F-SCN-04) : le joueur lit des rendements réels, avec le badge « Rejeu ». Les quatre actifs portent leur vrai nom : S&P 500, Coca-Cola, or et euro contre dollar.
+
+| Option pour les cours d'une crise | Pour | Contre |
+|---|---|---|
+| **L'historique réel de la base (retenue)** | exact, sourcé, déjà importé jusqu'à 2007 | exige l'historique réel : la partie est refusée sinon |
+| Reproduire la crise avec les phases des scénarios | marche partout | des cours inventés présentés comme ceux de 2008 : contraire à la règle d'or 19 |
+| Une copie figée des cours dans le dépôt | indépendant de la base | redistribue des cotations de Yahoo Finance |
+
+**Rien de synthétique.** Une séance synthétique, ou une séance manquante, refuse la partie et le dit. Le calendrier est celui du premier actif ; une place fermée ce jour-là garde sa dernière clôture.
+
+**Le pétrole est écarté :** son cours de clôture a été négatif le 20 avril 2020, ce qu'un jeu en base 100 ne sait pas représenter. Il n'y a pas d'obligation : aucun historique d'obligation ne remonte à 2008 dans la base.
+
+**Trois périodes tenues en 60 séances,** la longueur maximale d'une partie. Pour 2022, c'est la fin de l'été, de Jackson Hole à l'intervention de la Banque d'Angleterre, et non toute l'année.
+
+**Une crise ne se modifie pas :** l'écran d'administration masque « Modifier » et le serveur refuse. Elle peut être archivée.
+
+## D8 — Le duel contre l'agent : sur une crise réelle, une partie par crise (EXT-02)
+
+| Option | Pour | Contre |
+|---|---|---|
+| **L'agent de trading, sur les crises réelles (retenue)** | le vrai agent PPO, entraîné sur le vrai passé de la crise ; rien de la crise ne fuit | ne couvre pas les scénarios inventés |
+| Sur tous les scénarios | plus de parties | un scénario inventé n'a ni passé réel ni séances d'avant, ses variables n'auraient aucun sens |
+| Une règle simple qui jouerait le rôle de l'IA | immédiat | ce ne serait pas l'agent |
+
+**Aucune fuite.** L'agent apprend sur les séances d'avant la crise : la mise à l'échelle des variables aussi. Il décide ensuite à chaque clôture, avec `read_decisions`, le code de l'agent de trading. Les coûts sont ceux du modèle d'exécution unique.
+
+**L'agent joue une fois par crise.** Son résultat est gardé (`scenario_agent_plays`) : tous les joueurs affrontent la même partie, et le premier duel seul demande un entraînement. La graine est fixée et affichée.
+
+**Le même capital, mais pas les mêmes actifs :** le joueur a quatre actifs ; l'agent ne sait que tenir le S&P 500 ou rester en liquidités. L'écran le dit. Le classement compare les valeurs finales du joueur, de l'agent et de l'investisseur passif.
+
+**Le débriefing ne juge pas l'agent :** il dit ce qu'il a fait, chaque décision avec son assurance et son explication SHAP, et l'avertissement « Simulation éducative ».
+
+**Écarté :** un classement entre joueurs. L'Arène en a déjà un, et le duel oppose chacun à la même référence.

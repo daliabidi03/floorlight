@@ -35,6 +35,7 @@ from app.api import (
     internal_performance,
     internal_reports,
     internal_risk,
+    internal_scenario_duels,
     jobs,
     macro,
     market_overview,
@@ -99,6 +100,7 @@ internal_router = APIRouter(
 )
 internal_router.include_router(internal_catalogue.router)
 internal_router.include_router(internal_reports.router)
+internal_router.include_router(internal_scenario_duels.router)
 internal_router.include_router(internal_live_strategies.router)
 internal_router.include_router(internal_executions.router)
 internal_router.include_router(internal_history.router)

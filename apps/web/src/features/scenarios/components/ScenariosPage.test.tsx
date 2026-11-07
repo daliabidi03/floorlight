@@ -37,14 +37,14 @@ describe("Scénarios de marché (FOR-05)", () => {
       await screen.findByRole("heading", { level: 1, name: "Scénarios de marché" }),
     ).toBeVisible();
     // Les cartes arrivent avec la liste des scénarios, après le titre de la page
-    expect(await screen.findByRole("heading", { level: 2, name: "Le krach" })).toBeVisible();
+    expect(await screen.findByRole("heading", { level: 3, name: "Le krach" })).toBeVisible();
     for (const title of [
       "La hausse brutale des taux",
       "La bulle",
       "Le flash crash",
       "La crise de liquidité",
     ]) {
-      expect(screen.getByRole("heading", { level: 2, name: title })).toBeVisible();
+      expect(screen.getByRole("heading", { level: 3, name: title })).toBeVisible();
     }
     expect(
       screen.getByText(/Ne jamais perdre plus de 10 % depuis le plus haut\./, {
