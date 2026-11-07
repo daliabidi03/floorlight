@@ -210,8 +210,10 @@ tasks:
       - 'echo "Mailpit         http://localhost:8025  (e-mails : vérification, mot de passe oublié)"'
 
   seed:
-    desc: Créer les comptes de démonstration, un par rôle (plateforme démarrée, APP_ENV=development)
+    desc: Créer les comptes de démonstration et leur histoire (plateforme démarrée, APP_ENV=development)
     silent: true
+    # Mot de passe des comptes de démonstration (DEMO_ACCOUNTS_PASSWORD), lu dans .env
+    dotenv: [".env"]
     cmds:
       # Route interne, jamais routée par le gateway ; elle n'existe qu'en développement (ADR-005 §7)
       - docker compose exec -T core-api curl -fsS -X POST http://localhost:8081/internal/v1/demo-accounts
@@ -221,6 +223,10 @@ tasks:
       - echo "  instructeur@floorlight.test  INSTRUCTOR  (collaborateur)"
       - echo "  analyste@floorlight.test     ANALYST     (collaborateur)"
       - echo "  trader@floorlight.test       TRADER      (client)"
+      - echo "  debutant@floorlight.test     TRADER      (client de l'histoire de démonstration)"
+      - echo ""
+      - echo "Histoire de démonstration :"
+      - docker compose exec -T -e DEMO_ACCOUNTS_PASSWORD market-engine python - < infra/scripts/seed_story.py
 
   seed:demo:
     desc: "Clients de démonstration : 200 clients TRADER, 6 mois rejoués aux prix réels, en développement seulement (environ 20 min ; ADR-017)"
@@ -432,7 +438,7 @@ tasks:
     desc: Le choix des jobs de la CI (ADR-032) et les actions d'audit acceptées par core-api
     dir: infra/ci
     cmds:
-      - uv run -q --no-project --python 3.14 python -m unittest test_select_jobs test_audit_actions test_traceability
+      - uv run -q --no-project --python 3.14 python -m unittest test_select_jobs test_audit_actions test_traceability test_seed_story
 
   test:web:
     dir: "{{.WEB_DIR}}"

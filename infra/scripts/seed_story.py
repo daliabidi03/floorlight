@@ -1,0 +1,306 @@
+"""L'histoire de démonstration de `task seed` (NFR-07) : quatre situations à montrer.
+
+Un débutant qui progresse, un concours en cours, une banque fragile face à une hausse des taux, un
+produit d'assurance déficitaire. Tout passe par l'API publique, comme un utilisateur : chaque
+règle métier s'applique, aucune ligne n'est écrite directement en base. Relancer le script ne
+recrée rien : chaque histoire vérifie d'abord si elle existe déjà.
+
+Exécuté dans le conteneur market-engine, comme `wait_for_price_feed.py` :
+`docker compose exec -T -e DEMO_ACCOUNTS_PASSWORD market-engine python - < infra/scripts/seed_story.py`.
+"""
+
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+import uuid
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+GATEWAY_URL = os.environ.get("STORY_GATEWAY_URL", "http://gateway:8080")
+REQUEST_TIMEOUT_SECONDS = 60
+JOB_POLL_SECONDS = 2
+JOB_TIMEOUT_SECONDS = 600
+HTTP_OK_LIMIT = 300
+
+BEGINNER_EMAIL = "debutant@floorlight.test"
+COMPETITOR_EMAILS = (
+    "trader@floorlight.test",
+    "concurrent1@floorlight.test",
+    "concurrent2@floorlight.test",
+    "concurrent3@floorlight.test",
+)
+INSTRUCTOR_EMAIL = "instructeur@floorlight.test"
+ANALYST_EMAIL = "analyste@floorlight.test"
+
+BEGINNER_PORTFOLIO = "Mes premiers pas"
+BEGINNER_CAPITAL = "100000"
+BEGINNER_ORDERS = (("KO", "20"), ("EURUSD", "5000"), ("GC", "1"))
+BEGINNER_COURSE = "BEGINNER"
+LESSONS_TO_FINISH = 4
+
+COMPETITION_TITLE = "Concours de la promotion"
+COMPETITION_DAYS_LEFT = 21
+COMPETITION_CAPITAL = "100000"
+# Quatre paris différents, sous la limite d'exposition : le classement se départage vraiment
+COMPETITOR_ORDERS = (
+    ("KO", "150", "BUY"),
+    ("EURUSD", "15000", "BUY"),
+    ("GC", "2", "BUY"),
+    ("UST-2031", "100", "BUY"),
+)
+BEGINNER_COMPETITION_ORDER = ("KO", "50", "BUY")
+
+RATE_SCENARIO = "RATE_SHOCK"
+FRAGILE_BANKS = ("CONVENTIONAL-A", "CONVENTIONAL-C", "ISLAMIC-A", "ISLAMIC-C")
+
+PRICING_MODEL_NAME = "Tarif par arbres de décision"
+PRICING_ALGORITHM = "GRADIENT_BOOSTING"
+DEFICIT_PRODUCT = {
+    "name": "Auto sans chargement",
+    "branch": "MOTOR",
+    "coverages": ["Responsabilité civile"],
+    "deductible": "0.00",
+    "coverageLimit": None,
+    # Aucun chargement : les primes égalent les sinistres que le tarif prévoit, et rien de plus
+    "expenseLoading": "0.0000",
+    "profitLoading": "0.0000",
+    "currency": "EUR",
+}
+
+
+class StoryError(Exception):
+    """Une étape de l'histoire a échoué : `task seed` doit le dire, pas continuer en silence."""
+
+
+@dataclass(frozen=True)
+class Session:
+    """Un utilisateur connecté, qui appelle l'API comme le ferait l'interface."""
+
+    email: str
+    access_token: str
+
+    def call(self, method: str, path: str, body: object = None, key: str | None = None) -> Any:
+        return request(method, path, body, self.access_token, key)
+
+    def get(self, path: str) -> Any:
+        return self.call("GET", path)
+
+    def post(self, path: str, body: object = None, key: str | None = None) -> Any:
+        return self.call("POST", path, {} if body is None else body, key)
+
+
+def request(
+    method: str,
+    path: str,
+    body: object = None,
+    access_token: str | None = None,
+    idempotency_key: str | None = None,
+) -> Any:
+    headers = {"Content-Type": "application/json"}
+    if access_token is not None:
+        headers["Authorization"] = f"Bearer {access_token}"
+    if idempotency_key is not None:
+        headers["Idempotency-Key"] = idempotency_key
+    data = None if body is None else json.dumps(body).encode()
+    prepared = urllib.request.Request(
+        f"{GATEWAY_URL}{path}", data=data, headers=headers, method=method
+    )
+    try:
+        with urllib.request.urlopen(prepared, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+            content = response.read()
+    except urllib.error.HTTPError as error:
+        raise StoryError(f"{method} {path} : {error.code} {error.read()[:300]!r}") from error
+    return json.loads(content) if content else None
+
+
+def sign_in(email: str, password: str) -> Session:
+    answer = request("POST", "/api/v1/auth/login", {"email": email, "password": password})
+    return Session(email, answer["accessToken"])
+
+
+def wait_for_job(session: Session, job: dict[str, Any]) -> str:
+    """Attend la fin d'un calcul long et rend l'identifiant de son résultat."""
+    limit = time.monotonic() + JOB_TIMEOUT_SECONDS
+    current = job
+    while time.monotonic() < limit:
+        current = session.get(f"/api/v1/risk-lab/jobs/{job['jobId']}")
+        if current["status"] == "SUCCEEDED":
+            return str(current["resultId"])
+        if current["status"] in ("FAILED", "CANCELLED"):
+            raise StoryError(f"calcul {current['kind']} : {current['message']}")
+        time.sleep(JOB_POLL_SECONDS)
+    raise StoryError(f"calcul {job['kind']} : pas de résultat en {JOB_TIMEOUT_SECONDS} s")
+
+
+def first_guess(question_count: int) -> list[int]:
+    """La première tentative d'un débutant : il coche le premier choix à chaque question."""
+    return [0] * question_count
+
+
+def corrected_answers(graded: list[dict[str, Any]]) -> list[int]:
+    """Ce qu'il a retenu : les bonnes réponses données par la correction de sa tentative."""
+    return [int(answer["answerIndex"]) for answer in graded]
+
+
+def place_market_order(session: Session, portfolio_id: str, line: tuple[str, str, str]) -> None:
+    symbol, quantity, side = line
+    session.post(
+        "/api/v1/orders",
+        {
+            "portfolioId": portfolio_id,
+            "symbol": symbol,
+            "side": side,
+            "orderType": "MARKET",
+            "quantity": quantity,
+            "timeInForce": "DAY",
+        },
+        key=str(uuid.uuid4()),
+    )
+
+
+def finish_lesson(session: Session, slug: str) -> None:
+    """Il lit la leçon, se trompe au quiz, puis le réussit avec la correction."""
+    session.post(f"/api/v1/lessons/{slug}/read")
+    quiz = session.get(f"/api/v1/lessons/{slug}/quiz")
+    attempt = {"answers": first_guess(len(quiz["questions"]))}
+    result = session.post(f"/api/v1/lessons/{slug}/quiz/attempts", attempt)
+    session.post(
+        f"/api/v1/lessons/{slug}/quiz/attempts",
+        {"answers": corrected_answers(result["answers"])},
+    )
+
+
+def tell_beginner_story(password: str) -> str:
+    session = sign_in(BEGINNER_EMAIL, password)
+    portfolios = session.get("/api/v1/portfolios")
+    if any(item["name"] == BEGINNER_PORTFOLIO for item in portfolios):
+        return "déjà en place"
+    portfolio = session.post(
+        "/api/v1/portfolios",
+        {
+            "name": BEGINNER_PORTFOLIO,
+            "referenceCurrency": "USD",
+            "initialCapital": BEGINNER_CAPITAL,
+        },
+    )
+    for symbol, quantity in BEGINNER_ORDERS:
+        place_market_order(session, portfolio["id"], (symbol, quantity, "BUY"))
+    courses = session.get("/api/v1/courses")["courses"]
+    beginner = next(course for course in courses if course["level"] == BEGINNER_COURSE)
+    lessons = beginner["lessons"][:LESSONS_TO_FINISH]
+    for lesson in lessons:
+        finish_lesson(session, lesson["slug"])
+    return f"{len(lessons)} leçons réussies au deuxième essai, 3 ordres"
+
+
+def running_competition(session: Session) -> dict[str, Any] | None:
+    listed = session.get("/api/v1/competitions")
+    return next(
+        (
+            item
+            for item in listed
+            if item["title"] == COMPETITION_TITLE and item["status"] == "RUNNING"
+        ),
+        None,
+    )
+
+
+def open_competition(session: Session) -> dict[str, Any]:
+    now = datetime.now(UTC)
+    competition: dict[str, Any] = session.post(
+        "/api/v1/competitions",
+        {
+            "title": COMPETITION_TITLE,
+            "description": "Trois semaines pour faire le meilleur score ajusté du risque.",
+            "rules": "Toutes les classes d'actifs. Le classement tient compte du risque pris.",
+            "startsAt": (now - timedelta(minutes=5)).isoformat(),
+            "endsAt": (now + timedelta(days=COMPETITION_DAYS_LEFT)).isoformat(),
+            "initialCapital": COMPETITION_CAPITAL,
+            "referenceCurrency": "USD",
+        },
+    )
+    return competition
+
+
+def join_and_trade(
+    email: str, password: str, competition_id: str, line: tuple[str, str, str]
+) -> None:
+    session = sign_in(email, password)
+    competition = session.get(f"/api/v1/competitions/{competition_id}")
+    if competition["myEntry"] is not None:
+        return
+    joined = session.post(f"/api/v1/competitions/{competition_id}/entries")
+    place_market_order(session, joined["myEntry"]["portfolioId"], line)
+
+
+def tell_competition_story(password: str) -> str:
+    instructor = sign_in(INSTRUCTOR_EMAIL, password)
+    competition = running_competition(instructor) or open_competition(instructor)
+    for email, line in zip(COMPETITOR_EMAILS, COMPETITOR_ORDERS, strict=True):
+        join_and_trade(email, password, competition["id"], line)
+    join_and_trade(BEGINNER_EMAIL, password, competition["id"], BEGINNER_COMPETITION_ORDER)
+    return f"{len(COMPETITOR_EMAILS) + 1} participants"
+
+
+def tell_bank_story(password: str) -> str:
+    analyst = sign_in(ANALYST_EMAIL, password)
+    runs = analyst.get("/api/v1/risk-lab/stress-tests")
+    if any(run["scenarioCode"] == RATE_SCENARIO for run in runs):
+        return "déjà calculée"
+    job = analyst.post(
+        "/api/v1/risk-lab/stress-tests",
+        {"bankCodes": list(FRAGILE_BANKS), "scenarioCodes": [RATE_SCENARIO]},
+    )
+    wait_for_job(analyst, job)
+    return f"{len(FRAGILE_BANKS)} banques face à {RATE_SCENARIO}"
+
+
+def pricing_variables(session: Session) -> list[str]:
+    variables = session.get("/api/v1/risk-lab/actuarial/pricing-variables")
+    return [item["code"] for item in variables]
+
+
+def tell_insurance_story(password: str) -> str:
+    analyst = sign_in(ANALYST_EMAIL, password)
+    products = analyst.get("/api/v1/risk-lab/actuarial/products")
+    if any(item["name"] == DEFICIT_PRODUCT["name"] for item in products):
+        return "déjà en place"
+    job = analyst.post(
+        "/api/v1/risk-lab/actuarial/pricing-models",
+        {
+            "name": PRICING_MODEL_NAME,
+            "algorithm": PRICING_ALGORITHM,
+            "variables": pricing_variables(analyst),
+        },
+    )
+    wait_for_job(analyst, job)
+    analyst.post("/api/v1/risk-lab/actuarial/products", DEFICIT_PRODUCT)
+    return f"{DEFICIT_PRODUCT['name']}, tarif {PRICING_MODEL_NAME}"
+
+
+def main() -> int:
+    password = os.environ.get("DEMO_ACCOUNTS_PASSWORD")
+    if not password:
+        print("DEMO_ACCOUNTS_PASSWORD manquant : voir .env.example")
+        return 1
+    stories = (
+        ("Un débutant qui progresse", tell_beginner_story),
+        ("Un concours en cours", tell_competition_story),
+        ("Une banque fragile, hausse des taux", tell_bank_story),
+        ("Un produit d'assurance déficitaire", tell_insurance_story),
+    )
+    try:
+        for title, tell in stories:
+            print(f"{title} : {tell(password)}", flush=True)
+    except StoryError as error:
+        print(f"Histoire de démonstration incomplète : {error}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
