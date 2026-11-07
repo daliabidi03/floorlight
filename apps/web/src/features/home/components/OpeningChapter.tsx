@@ -1,4 +1,5 @@
 import { ChapterContents } from "./ChapterContents";
+import { LiveStatusBoard } from "./LiveStatusBoard";
 
 /**
  * Chapitre 00, l'ouverture du récit (ADR-015 D1 ; B2, ADR-022 D13) : une page de contenu, pas une
@@ -22,6 +23,9 @@ export function OpeningChapter() {
         </p>
         <div className="mt-6">
           <ChapterContents />
+        </div>
+        <div className="mt-8 max-w-md">
+          <LiveStatusBoard />
         </div>
       </div>
     </section>

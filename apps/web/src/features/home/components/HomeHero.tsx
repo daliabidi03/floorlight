@@ -9,7 +9,7 @@ import { SourceHint } from "@/shared/ui/SourceHint";
 
 import { usePublicFigures } from "../hooks/usePublicFacts";
 import { catalogueProvenance, openPlacesProvenance } from "../utils/provenance";
-import { NEXT_CHANGE_VERBS, openInstrumentsOf, roomStatusOf } from "../utils/room-status";
+import { heroCountOf, NEXT_CHANGE_VERBS, roomStatusOf } from "../utils/room-status";
 import { HeroVideo } from "./HeroVideo";
 
 const NOT_KNOWN = "—";
@@ -29,6 +29,7 @@ export function HomeHero() {
   const timezone = usePreferencesStore((state) => state.timezone);
   const room = roomStatusOf(places);
   const isKnown = places.length > 0;
+  const heroCount = heroCountOf(places, figures?.instruments ?? null);
   return (
     <section
       id="ouverture"
@@ -68,26 +69,32 @@ export function HomeHero() {
 
         <div className="mt-auto grid grid-cols-1 items-end gap-4 pt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]">
           <div className="hero-readout min-h-28">
-            <p className="flex flex-col gap-x-3 sm:flex-row sm:items-baseline">
-              <SourceHint
-                provenance={openPlacesProvenance(places)}
-                label="instruments cotés en ce moment"
-                className="min-w-[2.7ch] font-display text-[clamp(3.25rem,6.5vw,5.75rem)] leading-none font-extralight tracking-[-0.05em] tabular-nums"
-              >
-                {isKnown ? formatPlainNumber(openInstrumentsOf(places)) : NOT_KNOWN}
-              </SourceHint>
-              <span className="text-lg">instruments cotés en ce moment</span>
-            </p>
+            <SourceHint
+              provenance={
+                heroCount.isRoomClosed && figures !== null
+                  ? catalogueProvenance(figures)
+                  : openPlacesProvenance(places)
+              }
+              label={heroCount.label}
+              className="font-display text-[clamp(3.25rem,6.5vw,5.75rem)] leading-none font-extralight tracking-[-0.05em] tabular-nums"
+            >
+              {heroCount.count === null ? NOT_KNOWN : formatPlainNumber(heroCount.count)}
+            </SourceHint>
             {/* Le chiffre finit sa ligne : quand il arrive, aucun texte n'est poussé */}
-            <p className="mt-2 text-sm text-text">
-              sur{" "}
-              <SourceHint
-                provenance={figures === null ? NO_PROVENANCE : catalogueProvenance(figures)}
-                label="instruments au catalogue"
-                className="font-numeric"
-              >
-                {figures === null ? NOT_KNOWN : formatPlainNumber(figures.instruments)}
-              </SourceHint>
+            <p className="mt-2 text-lg">
+              {heroCount.label}
+              {!heroCount.isRoomClosed && (
+                <>
+                  , sur{" "}
+                  <SourceHint
+                    provenance={figures === null ? NO_PROVENANCE : catalogueProvenance(figures)}
+                    label="instruments au catalogue"
+                    className="font-numeric"
+                  >
+                    {figures === null ? NOT_KNOWN : formatPlainNumber(figures.instruments)}
+                  </SourceHint>
+                </>
+              )}
             </p>
           </div>
           <div className="glass-pane flex min-h-24 flex-col justify-center gap-0.5 px-5 py-3 text-sm">

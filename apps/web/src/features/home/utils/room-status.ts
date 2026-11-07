@@ -1,5 +1,8 @@
 import type { PublicPlaceResponse, SessionState } from "@/shared/lib/api/generated/market-engine";
 
+const OPEN_COUNT_LABEL = "instruments cotés en ce moment";
+const CLOSED_COUNT_LABEL = "instruments suivis, toutes les places sont fermées";
+
 export interface RoomStatus {
   openCount: number;
   placeCount: number;
@@ -37,6 +40,24 @@ export const NEXT_CHANGE_VERBS: Record<SessionState, string> = {
   CLOSED: "ferme",
   PRE_OPEN: "entre en pré-ouverture",
 };
+
+/** Le grand chiffre du premier écran : ce qui est coté, ou ce qui est suivi quand tout est fermé. */
+export interface HeroCount {
+  count: number | null;
+  label: string;
+  isRoomClosed: boolean;
+}
+
+/** Toutes les places fermées, un grand zéro passerait pour une panne : le catalogue prend sa place. */
+export function heroCountOf(places: PublicPlaceResponse[], catalogue: number | null): HeroCount {
+  const open = openInstrumentsOf(places);
+  if (places.length === 0) {
+    return { count: null, label: OPEN_COUNT_LABEL, isRoomClosed: false };
+  }
+  return open > 0
+    ? { count: open, label: OPEN_COUNT_LABEL, isRoomClosed: false }
+    : { count: catalogue, label: CLOSED_COUNT_LABEL, isRoomClosed: true };
+}
 
 /** Les instruments cotés en ce moment : ceux des places ouvertes, d'après leurs horaires publiés. */
 export function openInstrumentsOf(places: PublicPlaceResponse[]): number {

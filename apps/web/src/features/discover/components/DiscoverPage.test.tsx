@@ -61,7 +61,7 @@ describe("page Découvrir, pour tout le monde (EXT-21)", () => {
     });
     await user.click(question);
 
-    expect(await screen.findByText("Calculé")).toBeVisible();
+    expect(within(await screen.findByRole("dialog")).getByText("Calculé")).toBeVisible();
   });
 
   it("déplie une question au clavier", async () => {
