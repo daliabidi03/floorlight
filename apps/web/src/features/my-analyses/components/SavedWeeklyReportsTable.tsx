@@ -22,6 +22,7 @@ export function SavedWeeklyReportsTable({ reports }: { reports: WeeklyReportResp
       csvFileName="mes-rapports-hebdomadaires.csv"
       emptyState={
         <EmptyState
+          isCompact
           icon={<FileText size={24} aria-hidden="true" />}
           title="Aucun rapport pour l'instant"
           description="Chaque lundi, un rapport par portefeuille se range ici automatiquement."

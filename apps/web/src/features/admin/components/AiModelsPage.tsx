@@ -33,7 +33,7 @@ export function AiModelsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Modèles d'IA"
-        description="Prédiction de tendance : versions par instrument, mesures hors échantillon face à la référence naïve, activation et ré-entraînement."
+        description="Chaque modèle, ses mesures hors échantillon face à sa référence, son activation et son ré-entraînement."
       />
       <AssetScoreModelsCard />
       <SentimentAnalysisCard />

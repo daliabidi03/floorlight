@@ -45,7 +45,7 @@ export function PerformanceDistributionCard({ buckets }: { buckets: PerformanceB
           key: bucketLabel(bucket),
           label: bucketLabel(bucket),
           value: bucket.clients,
-          valueText: `${count(bucket.clients)} clients`,
+          valueText: `${count(bucket.clients)} client${bucket.clients > 1 ? "s" : ""}`,
         }))}
       />
     </ChartCard>

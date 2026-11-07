@@ -32,6 +32,7 @@ export function SavedStrategyStudiesTable({ studies }: { studies: StudySummaryRe
       csvFileName="mes-tests-de-robustesse.csv"
       emptyState={
         <EmptyState
+          isCompact
           icon={<ShieldQuestion size={24} aria-hidden="true" />}
           title="Aucun test de robustesse"
           description="Après un backtest, demandez si le résultat tient : le test se retrouve ici."

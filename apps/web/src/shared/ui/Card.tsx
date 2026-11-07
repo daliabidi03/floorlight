@@ -44,7 +44,10 @@ export function Card({
         // s'empile
         <header className="mb-4 grid grid-cols-1 gap-y-1 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-x-4">
           {title !== undefined && (
-            <Heading id={titleId} className="text-lg text-text hyphens-auto">
+            <Heading
+              id={titleId}
+              className="text-lg text-text text-balance [overflow-wrap:anywhere]"
+            >
               {title}
               {isHint && <CardHint title={title} text={description} />}
             </Heading>

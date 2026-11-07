@@ -52,13 +52,14 @@ const DEFAULT_HEIGHT = 300;
 const MARGIN = { top: 12, bottom: 28, left: 64 };
 const RIGHT_WITHOUT_LABELS = 12;
 /** Place des étiquettes au bout des courbes (au plus 4 séries étiquetées, docs/02 §6). */
-const RIGHT_WITH_LABELS = 132;
+const RIGHT_WITH_LABELS = 176;
 const MAX_DIRECT_LABELS = 4;
 /** Sous cette largeur (téléphone), les noms au bout des courbes écraseraient le tracé : la légende suffit. */
 const MIN_WIDTH_FOR_DIRECT_LABELS = 560;
 const LABEL_GAP = 16;
 const LABEL_OFFSET = 8;
-const LABEL_MAX_CHARACTERS = 18;
+// Assez pour distinguer « Banque conventionnelle A » de « Banque conventionnelle C »
+const LABEL_MAX_CHARACTERS = 26;
 const TICK_LABEL_GAP = 8;
 const AXIS_LABEL_OFFSET = 18;
 const AXIS_LABEL_WIDTH = 64;

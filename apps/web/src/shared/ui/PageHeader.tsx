@@ -15,7 +15,7 @@ interface PageHeaderProps {
 /**
  * En-tête de chaque écran de l'application (étape C, homogénéité) : le titre, une description à
  * une largeur de lecture confortable, et les actions à droite, alignées sur la dernière ligne (sous
- * le texte sur un petit écran).
+ * le texte sur un petit écran). Le titre est équilibré : un « ? » ne reste jamais seul à la ligne.
  */
 export function PageHeader({
   title,
@@ -28,7 +28,7 @@ export function PageHeader({
   return (
     <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="min-w-0 md:flex-1">
-        <Heading className="text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.12] font-light tracking-[-0.03em]">
+        <Heading className="text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.12] font-light tracking-[-0.03em] text-balance">
           {title}
         </Heading>
         {description !== undefined && (

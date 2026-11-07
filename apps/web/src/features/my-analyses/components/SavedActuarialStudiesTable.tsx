@@ -17,6 +17,7 @@ export function SavedActuarialStudiesTable({ studies }: { studies: StudySummaryR
       csvFileName="mes-etudes-actuarielles.csv"
       emptyState={
         <EmptyState
+          isCompact
           icon={<ShieldCheck size={24} aria-hidden="true" />}
           title="Aucune étude actuarielle"
           description="Tarifez un produit ou provisionnez un triangle : le résultat se retrouve ici."

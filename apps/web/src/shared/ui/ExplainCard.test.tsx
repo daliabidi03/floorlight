@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -56,6 +56,31 @@ describe("ExplainCard (XAI-INT, XAI-VIS)", () => {
     expect(bars).toHaveTextContent("▼ -0.03 pts");
     expect(screen.getByRole("row", { name: /Volatilité 1,10 %/ })).toBeInTheDocument();
     expect(screen.getByText(/désigne la même variable principale que SHAP/)).toBeInTheDocument();
+  });
+
+  it("ne dessine aucune barre pour une contribution écrite 0,00", () => {
+    renderWithQueryClient(
+      <ExplainCard
+        sentence="Aucune variable ne déplace la prévision."
+        method="SHAP exact"
+        outputLabel="Rendement prévu"
+        outputGlossaryCode="log-return"
+        baseValue={0.002}
+        output={0.002}
+        formatOutput={POINTS}
+        contributions={[
+          { key: "r1", label: "Rendement 1 séance", valueText: "+0,10 %", contribution: 0.00001 },
+        ]}
+        globalImportance={[]}
+        checkWeights={[]}
+      />,
+    );
+
+    const line = screen.getByRole("list", {
+      name: "Contribution de chaque variable à cette prédiction",
+    });
+    expect(within(line).getByRole("listitem")).toHaveTextContent("0.00 pts");
+    expect(line.querySelector("[style]")).toBeNull();
   });
 
   it("prévient quand LIME désigne une autre variable que SHAP", () => {

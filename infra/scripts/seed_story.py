@@ -231,10 +231,11 @@ def join_and_trade(
 ) -> None:
     session = sign_in(email, password)
     competition = session.get(f"/api/v1/competitions/{competition_id}")
-    if competition["myEntry"] is not None:
-        return
-    joined = session.post(f"/api/v1/competitions/{competition_id}/entries")
-    place_market_order(session, joined["myEntry"]["portfolioId"], line)
+    if competition["myEntry"] is None:
+        competition = session.post(f"/api/v1/competitions/{competition_id}/entries")
+    portfolio_id = competition["myEntry"]["portfolioId"]
+    if not session.get(f"/api/v1/portfolios/{portfolio_id}/positions"):
+        place_market_order(session, portfolio_id, line)
 
 
 def tell_competition_story(password: str) -> str:

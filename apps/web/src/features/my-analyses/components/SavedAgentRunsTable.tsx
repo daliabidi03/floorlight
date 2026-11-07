@@ -17,6 +17,7 @@ export function SavedAgentRunsTable({ runs }: { runs: AgentRunSummaryResponse[] 
       csvFileName="mes-agents.csv"
       emptyState={
         <EmptyState
+          isCompact
           icon={<Bot size={24} aria-hidden="true" />}
           title="Aucun entraînement"
           description="Entraînez l'agent sur un instrument : son journal se retrouve ici."
