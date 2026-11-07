@@ -3,7 +3,7 @@ import { expect, type Locator, test } from "@playwright/test";
 
 import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
 
-/** Un écran haut et les 8 lignes d'avance : jamais les 1 082 instruments du catalogue. */
+/** Un écran haut et les 8 lignes d'avance : jamais les 1 105 instruments du catalogue. */
 const MAX_DRAWN_ROWS = 30;
 /** NFR-01 : un prix généré s'affiche moins d'1 seconde après sa génération. */
 const MAX_DISPLAY_DELAY_MS = 1_000;
@@ -86,7 +86,7 @@ test.describe("cotations en temps réel sur la plateforme démarrée", () => {
 
     await page.goto("/markets");
     const table = page.getByRole("table", { name: "Instruments" });
-    // 1 082 instruments au catalogue (ADR-016) : seules les lignes dessinées (celles de l'écran et
+    // 1 105 instruments au catalogue (ADR-016) : seules les lignes dessinées (celles de l'écran et
     // 8 d'avance, liste virtuelle) suivent leur cotation ; le bandeau, les 62 du catalogue d'origine
     await expect(table.locator("[data-generated-at]").first()).toBeVisible();
     await expect

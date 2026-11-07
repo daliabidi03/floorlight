@@ -233,13 +233,13 @@ const PlanetView = memo(function PlanetView({
       <div role="group" aria-label="Villes de la carte" className="flex flex-wrap gap-2">
         {hubs.map((hub) => {
           const open = hub.places.filter((place) => place.sessionState === "OPEN").length;
+          const openText = `${String(open)} ${open > 1 ? "places ouvertes" : "place ouverte"}`;
           return (
             <Button
               key={hub.city}
               variant="secondary"
               size="sm"
               aria-pressed={hub.city === selected?.city}
-              aria-label={`${hub.city} : ${String(open)} ${open > 1 ? "places ouvertes" : "place ouverte"} sur ${String(hub.places.length)}`}
               className={
                 hub.city === selected?.city
                   ? "border-accent bg-surface-2 font-medium text-accent-text"
@@ -252,10 +252,12 @@ const PlanetView = memo(function PlanetView({
                 setChosenCity(hub.city);
               }}
             >
+              {/* Le nom lu commence par le texte visible (WCAG 2.5.3) ; « 1/2 » est dit en toutes lettres */}
               {hub.city}
-              <span className="font-numeric text-sm">
+              <span aria-hidden="true" className="font-numeric text-sm">
                 {String(open)}/{String(hub.places.length)}
               </span>
+              <span className="sr-only">{`, ${openText} sur ${String(hub.places.length)}`}</span>
             </Button>
           );
         })}

@@ -2,6 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import type { RegisteredPlaceResponse } from "@/shared/lib/api/generated/market-engine";
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
 import { fakeEquityProfile, fakeInstrumentDetail, marketHandlers } from "@/test/fake-market";
 import { jsonResponse, renderAppAt } from "@/test/render";
@@ -18,6 +19,25 @@ const AIRBUS = fakeInstrumentDetail({
     activity: "Aéronautique et défense",
   }),
 });
+
+const PLACE_REGISTRY = "GET /api/v1/market/public/place-registry";
+const AMMAN: RegisteredPlaceResponse = {
+  mic: "XAMM",
+  name: "Amman Stock Exchange",
+  isoName: "AMMAN STOCK EXCHANGE",
+  countryCode: "JO",
+  city: "Amman",
+  timezone: "Asia/Amman",
+  website: "https://www.exchange.jo",
+  isWfeMember: true,
+  marketCode: null,
+  sessionState: null,
+  nextChangeAt: null,
+  indexName: "ASE General",
+  indexSymbol: null,
+  components: "NO_FREE_LIST",
+  componentCount: 0,
+};
 
 describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
   afterEach(() => {
@@ -116,5 +136,29 @@ describe("Recherche d'actif Ctrl+K (docs/02 §7)", () => {
     await screen.findByRole("heading", { level: 1, name: "Mon profil" });
     expect(screen.queryByRole("button", { name: /Rechercher un actif/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /^Marchés :/ })).not.toBeInTheDocument();
+  });
+
+  it("trouve aussi une place du monde par son pays et ouvre sa fiche (EXT-26)", async () => {
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      [PLACE_REGISTRY]: () =>
+        jsonResponse(200, { places: [AMMAN], builtAt: "2026-11-07", sources: [] }),
+      [`${PLACE_REGISTRY}/XAMM`]: () => jsonResponse(200, { place: AMMAN, market: null }),
+    });
+    await renderAppAt("/dashboard");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: /Rechercher un actif/ }));
+    await user.type(screen.getByRole("combobox"), "jordanie");
+    const option = await within(screen.getByRole("listbox")).findByRole("option", {
+      name: /Amman Stock Exchange · XAMM/,
+    });
+    expect(option).toHaveTextContent("Place de cotation · Jordanie");
+    await user.click(option);
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Amman Stock Exchange/ }),
+    ).toBeInTheDocument();
   });
 });

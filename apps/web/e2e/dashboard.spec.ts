@@ -334,6 +334,11 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
       // « Que se passe-t-il sur les marchés ? » (étape C) : places, variations et titres en direct
       const pulse = page.getByRole("region", { name: "Que se passe-t-il sur les marchés ?" });
       await expect(page.getByRole("list", { name: "Places de cotation maintenant" })).toBeVisible();
+      // Le registre des places du monde se rejoint depuis le tableau de bord (EXT-26)
+      await expect(pulse.getByRole("link", { name: "Toutes les places du monde" })).toHaveAttribute(
+        "href",
+        "/markets/places",
+      );
       await expect(
         page.getByRole("list", { name: "Plus fortes variations du jour" }),
       ).toBeVisible();

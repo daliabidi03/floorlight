@@ -48,17 +48,18 @@ test.describe("marchés sur la plateforme démarrée", () => {
       .getByRole("link", { name: "Marchés" })
       .click();
     await expect(page.getByRole("heading", { level: 1, name: "Marchés" })).toBeVisible();
-    // Catalogue de plus de 1 000 instruments (étape D, ADR-016) : le filtre de classe dit combien
-    // chaque classe en compte ; les indices se suivent sans se négocier
-    await expect(page.getByText(/^1\s082 instruments$/)).toBeVisible();
+    // Catalogue de plus de 1 000 instruments (étape D, ADR-016), dont les indices des places du
+    // monde (ADR-043) : le filtre de classe dit combien chaque classe en compte ; les indices se
+    // suivent sans se négocier
+    await expect(page.getByText(/^1\s105 instruments$/)).toBeVisible();
     const classes = page.getByRole("radiogroup", { name: "Classe d'actif" });
     const classNames = [
-      /^Toutes, 1\s082 résultats$/,
+      /^Toutes, 1\s105 résultats$/,
       "Actions, 956 résultats",
       "Obligations, 31 résultats",
       "Matières premières, 25 résultats",
       "Devises, 44 résultats",
-      "Indices, 26 résultats",
+      "Indices, 49 résultats",
     ];
     await expect(classes.getByRole("radio")).toHaveCount(classNames.length);
     for (const [index, name] of classNames.entries()) {
@@ -73,12 +74,18 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await filtersButton.click();
     await expect(
       filtersDialog.getByLabel("Place de cotation", { exact: true }).locator("option"),
-    ).toHaveCount(31);
+    ).toHaveCount(53);
+    // Les places du monde dont l'indice est importé entrent dans le filtre (EXT-26)
+    await expect(
+      filtersDialog
+        .getByLabel("Place de cotation", { exact: true })
+        .locator("option", { hasText: "Australian Securities Exchange" }),
+    ).toHaveCount(1);
     await expect(
       filtersDialog.getByLabel("Secteur", { exact: true }).locator("option"),
     ).toHaveCount(12);
     await expect(
-      filtersDialog.getByRole("button", { name: /^Voir 1\s082 instruments$/ }),
+      filtersDialog.getByRole("button", { name: /^Voir 1\s105 instruments$/ }),
     ).toBeVisible();
     const axeDialog = await analyzeAccessibility(page);
     expect(axeDialog.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
@@ -90,12 +97,12 @@ test.describe("marchés sur la plateforme démarrée", () => {
 
     // Liste virtuelle : 100 instruments reçus, une vingtaine de lignes dessinées ; la page
     // suivante arrive quand la fin approche
-    await expect(page.getByText(/^100 affichés sur 1\s082/)).toBeVisible();
+    await expect(page.getByText(/^100 affichés sur 1\s105/)).toBeVisible();
     expect(await table.getByRole("row").count()).toBeLessThan(30);
     await page.evaluate(() => {
       window.scrollTo(0, document.documentElement.scrollHeight);
     });
-    await expect(page.getByText(/^200 affichés sur 1\s082/)).toBeVisible();
+    await expect(page.getByText(/^200 affichés sur 1\s105/)).toBeVisible();
     expect(await table.getByRole("row").count()).toBeLessThan(30);
 
     // Recherche filtrée par le serveur : sans accents ni majuscules, dans le symbole ou le nom
@@ -113,7 +120,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await page.getByLabel("Rechercher un instrument").fill("zzzz");
     await expect(page.getByText("Aucun instrument ne correspond")).toBeVisible();
     await page.getByRole("button", { name: "Tout effacer" }).click();
-    await expect(page.getByText(/^1\s082 instruments$/)).toBeVisible();
+    await expect(page.getByText(/^1\s105 instruments$/)).toBeVisible();
 
     // Instruments négociables maintenant, puis en hausse depuis la veille : chaque option dit
     // combien elle en donne, la liste en montre autant ; les pastilles se retirent une à une
@@ -139,7 +146,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await chips.getByRole("button", { name: "Retirer le filtre : En hausse" }).click();
     await expect(page.getByText(instrumentsText(openCount))).toBeVisible();
     await chips.getByRole("button", { name: "Retirer le filtre : Ouvert maintenant" }).click();
-    await expect(page.getByText(/^1\s082 instruments$/)).toBeVisible();
+    await expect(page.getByText(/^1\s105 instruments$/)).toBeVisible();
 
     // Ctrl+K depuis n'importe quel écran, puis Entrée
     await page.keyboard.press("Control+k");
