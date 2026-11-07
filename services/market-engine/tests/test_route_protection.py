@@ -39,7 +39,18 @@ PUBLIC_OVERVIEW_PATHS = {
     f"{API_PREFIX}/public/instruments/{{symbol}}",
     f"{API_PREFIX}/public/instruments/{{symbol}}/candles",
 }
-PUBLIC_PATHS = {HEALTH_PATH, PUBLIC_PLACES_PATH, *PUBLIC_DEMO_PATHS, *PUBLIC_OVERVIEW_PATHS}
+# Registre des places du monde (EXT-24) : faits publics, sans aucun prix
+PUBLIC_REGISTRY_PATHS = {
+    f"{API_PREFIX}/public/place-registry",
+    f"{API_PREFIX}/public/place-registry/{{mic}}",
+}
+PUBLIC_PATHS = {
+    HEALTH_PATH,
+    PUBLIC_PLACES_PATH,
+    *PUBLIC_DEMO_PATHS,
+    *PUBLIC_OVERVIEW_PATHS,
+    *PUBLIC_REGISTRY_PATHS,
+}
 # `{symbol}`, `{job_id}`… : remplacés par une valeur quelconque, la requête doit échouer avant.
 PATH_PARAMETER = re.compile(r"\{[^}]+\}")
 

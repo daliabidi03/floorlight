@@ -37,7 +37,11 @@ CITIES_URL = (
     "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/"
     "ne_10m_populated_places_simple.geojson"
 )
-YAHOO_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=5d&interval=1d"
+YAHOO_URL = "https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range=1y&interval=1d"
+TRADING_DAYS_PER_YEAR = 252
+MIN_SESSIONS_FOR_VOLATILITY = 20
+# Valeur de départ d'un indice quand l'historique est trop court (instrument_definition.INDEX_START)
+INDEX_START_VOLATILITY = 0.18
 USER_AGENT = "Mozilla/5.0 (compatible; floorlight-catalogue)"
 START, END = "2026-01-01", "2027-12-31"
 SAMPLE_START, SAMPLE_END = "2026-06-01", "2026-06-30"
@@ -98,7 +102,7 @@ CITY_ALIASES = {
     "PASIG CITY": "Manila",
     "JERSEY CITY": "New York",
     "EDEN ISLAND": "Victoria",
-    "ASTANA": "Astana",
+    "ASTANA": "Nur-Sultan",
 }
 
 
@@ -240,16 +244,28 @@ def yahoo_quote(symbol: str, cache: pathlib.Path) -> dict[str, object] | None:
     if not results:
         return None
     meta = results[0]["meta"]
+    closes = [value for value in (results[0].get("indicators", {}).get("quote") or [{}])[0].get("close") or [] if value]
     price = meta.get("regularMarketPrice")
     moment = meta.get("regularMarketTime")
     if not price or not moment or not meta.get("currency"):
         return None
     return {
         "price": str(price),
+        "volatility": volatility_of(closes),
         "asOf": dt.datetime.fromtimestamp(moment, dt.UTC).date().isoformat(),
         "currency": meta["currency"].upper(),
         "instrumentType": meta.get("instrumentType"),
     }
+
+
+def volatility_of(closes: list[float]) -> float:
+    """Volatilité annualisée des rendements simples sur un an (F-RSK-01, n - 1, racine de 252)."""
+    if len(closes) < MIN_SESSIONS_FOR_VOLATILITY:
+        return INDEX_START_VOLATILITY
+    returns = [closes[i] / closes[i - 1] - 1 for i in range(1, len(closes))]
+    mean = sum(returns) / len(returns)
+    variance = sum((value - mean) ** 2 for value in returns) / (len(returns) - 1)
+    return round((variance * TRADING_DAYS_PER_YEAR) ** 0.5, 2)
 
 
 def symbol_of(yahoo: str) -> str:

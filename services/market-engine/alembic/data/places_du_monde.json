@@ -67,9 +67,9 @@
    "name": "Astana International Exchange",
    "isoName": "ASTANA INTERNATIONAL EXCHANGE LTD",
    "countryCode": "KZ",
-   "city": "Astana",
-   "latitude": null,
-   "longitude": null,
+   "city": "Nur-Sultan",
+   "latitude": 51.181125,
+   "longitude": 71.427774,
    "timezone": "Asia/Almaty",
    "website": "https://www.aix.kz",
    "isWfeMember": true,
@@ -212,6 +212,7 @@
     "symbol": "AXJO",
     "historySymbol": "^AXJO",
     "price": "9020.8",
+    "volatility": 0.13,
     "asOf": "2026-11-06",
     "currency": "AUD",
     "instrumentType": "INDEX"
@@ -497,6 +498,7 @@
     "symbol": "MXX",
     "historySymbol": "^MXX",
     "price": "71393.57",
+    "volatility": 0.17,
     "asOf": "2026-11-06",
     "currency": "MXN",
     "instrumentType": "INDEX"
@@ -669,6 +671,7 @@
     "symbol": "XU100",
     "historySymbol": "XU100.IS",
     "price": "11482.6",
+    "volatility": 0.25,
     "asOf": "2026-11-06",
     "currency": "TRY",
     "instrumentType": "INDEX"
@@ -835,6 +838,7 @@
     "symbol": "KLSE",
     "historySymbol": "^KLSE",
     "price": "1616.58",
+    "volatility": 0.1,
     "asOf": "2026-11-06",
     "currency": "MYR",
     "instrumentType": "INDEX"
@@ -1177,6 +1181,7 @@
     "symbol": "JKSE",
     "historySymbol": "^JKSE",
     "price": "5050.429",
+    "volatility": 0.29,
     "asOf": "2026-11-06",
     "currency": "IDR",
     "instrumentType": "INDEX"
@@ -1293,6 +1298,7 @@
     "symbol": "J200",
     "historySymbol": "^J200.JO",
     "price": "104713.98",
+    "volatility": 0.21,
     "asOf": "2026-11-06",
     "currency": "ZAR",
     "instrumentType": "INDEX"
@@ -1520,6 +1526,7 @@
     "symbol": "NZ50",
     "historySymbol": "^NZ50",
     "price": "13998.5",
+    "volatility": 0.11,
     "asOf": "2026-11-06",
     "currency": "NZD",
     "instrumentType": "INDEX"
@@ -2037,6 +2044,7 @@
     "symbol": "PSEI",
     "historySymbol": "PSEI.PS",
     "price": "5761.95",
+    "volatility": 0.18,
     "asOf": "2026-11-06",
     "currency": "PHP",
     "instrumentType": "INDEX"
@@ -2157,6 +2165,7 @@
     "symbol": "TASI",
     "historySymbol": "^TASI.SR",
     "price": "10095.42",
+    "volatility": 0.18,
     "asOf": "2026-11-05",
     "currency": "SAR",
     "instrumentType": "INDEX"
@@ -2269,6 +2278,7 @@
     "symbol": "SSEC",
     "historySymbol": "000001.SS",
     "price": "3649.177",
+    "volatility": 0.15,
     "asOf": "2026-11-06",
     "currency": "CNY",
     "instrumentType": "INDEX"
@@ -2366,6 +2376,7 @@
     "symbol": "SZSEC",
     "historySymbol": "399001.SZ",
     "price": "11175.78",
+    "volatility": 0.27,
     "asOf": "2026-11-06",
     "currency": "CNY",
     "instrumentType": "INDEX"
@@ -2434,6 +2445,7 @@
     "symbol": "STI",
     "historySymbol": "^STI",
     "price": "5179.17",
+    "volatility": 0.12,
     "asOf": "2026-11-06",
     "currency": "SGD",
     "instrumentType": "INDEX"
@@ -2548,6 +2560,7 @@
     "symbol": "SET",
     "historySymbol": "^SET.BK",
     "price": "1465.7",
+    "volatility": 0.18,
     "asOf": "2026-11-06",
     "currency": "THB",
     "instrumentType": "INDEX"
@@ -2629,6 +2642,7 @@
     "symbol": "GSPTSE",
     "historySymbol": "^GSPTSE",
     "price": "35789.09",
+    "volatility": 0.14,
     "asOf": "2026-11-06",
     "currency": "CAD",
     "instrumentType": "INDEX"
@@ -2836,6 +2850,7 @@
     "symbol": "WIG20",
     "historySymbol": "WIG20.WA",
     "price": "4131.37",
+    "volatility": 0.18,
     "asOf": "2026-11-06",
     "currency": "PLN",
     "instrumentType": "INDEX"
@@ -3248,6 +3263,7 @@
     "symbol": "PSI20",
     "historySymbol": "PSI20.LS",
     "price": "9476.73",
+    "volatility": 0.13,
     "asOf": "2026-11-06",
     "currency": "EUR",
     "instrumentType": "INDEX"
@@ -3324,6 +3340,7 @@
     "symbol": "ISEQ",
     "historySymbol": "^ISEQ",
     "price": "14695.08",
+    "volatility": 0.19,
     "asOf": "2026-11-06",
     "currency": "EUR",
     "instrumentType": "INDEX"
@@ -3403,6 +3420,7 @@
     "symbol": "OBX",
     "historySymbol": "OBX.OL",
     "price": "1967.86",
+    "volatility": 0.18,
     "asOf": "2026-11-06",
     "currency": "NOK",
     "instrumentType": "INDEX"
@@ -3554,6 +3572,7 @@
     "symbol": "ATX",
     "historySymbol": "^ATX",
     "price": "6434.8",
+    "volatility": 0.19,
     "asOf": "2026-11-06",
     "currency": "EUR",
     "instrumentType": "INDEX"
@@ -3708,6 +3727,7 @@
     "symbol": "BUX",
     "historySymbol": "^BUX.BD",
     "price": "143453.78",
+    "volatility": 0.18,
     "asOf": "2026-11-06",
     "currency": "HUF",
     "instrumentType": "INDEX"
@@ -3795,6 +3815,7 @@
     "symbol": "OMX",
     "historySymbol": "^OMX",
     "price": "3267.884",
+    "volatility": 0.15,
     "asOf": "2026-11-06",
     "currency": "SEK",
     "instrumentType": "INDEX"
@@ -3873,6 +3894,7 @@
     "symbol": "OMXC25",
     "historySymbol": "^OMXC25",
     "price": "2008.9724",
+    "volatility": 0.16,
     "asOf": "2026-11-06",
     "currency": "DKK",
     "instrumentType": "INDEX"
@@ -3897,6 +3919,7 @@
     "symbol": "OMXH25",
     "historySymbol": "^OMXH25",
     "price": "6221.792",
+    "volatility": 0.15,
     "asOf": "2026-11-06",
     "currency": "EUR",
     "instrumentType": "INDEX"

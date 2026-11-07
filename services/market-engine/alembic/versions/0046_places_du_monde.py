@@ -26,6 +26,15 @@ depends_on: str | Sequence[str] | None = None
 PLACES_FILE = Path(__file__).parents[1] / "data" / "places_du_monde.json"
 LOCATION_DIGITS = 4
 INDEX_TICK = "0.01"
+# Les paramètres de départ d'un indice (instrument_definition.INDEX_START), volatilité mesurée
+INDEX_MODEL = "MERTON"
+INDEX_PARAMETERS = {
+    "drift": 0.06,
+    "jumpIntensity": 0.3,
+    "jumpMean": -0.05,
+    "jumpVolatility": 0.05,
+    "averageDailyVolume": 0,
+}
 SOURCES = (
     {
         "code": "ISO_MIC_LIST",
@@ -111,7 +120,8 @@ def _insert_indices(connection: sa.Connection, places: list[dict[str, Any]]) -> 
                     reference_price_as_of, reference_price_source, provider_price_scale,
                     quote_provider, display_order)
                 VALUES (:symbol, :name, 'INDEX', :market, :currency, :tick, 1, :description,
-                    '{}', :history, :price, :as_of, :source, 1, 'YAHOO_FINANCE', :display_order)
+                    CAST(:attributes AS jsonb), :history, :price, :as_of, :source, 1,
+                    'YAHOO_FINANCE', :display_order)
                 """
             ),
             {
@@ -121,12 +131,27 @@ def _insert_indices(connection: sa.Connection, places: list[dict[str, Any]]) -> 
                 "currency": index["currency"],
                 "tick": INDEX_TICK,
                 "description": f"Indice principal de {place['name']}.",
+                # La fiche cite le site officiel de la place, d'après la liste ISO 10383 (ADM-02)
+                "attributes": json.dumps(
+                    {"placeName": place["name"], "placeWebsite": place["website"]},
+                    ensure_ascii=False,
+                ),
                 "history": index["historySymbol"],
                 "price": index["price"],
                 "as_of": index["asOf"],
                 "source": f"Yahoo Finance, dernier cours du {index['asOf']}",
                 "display_order": last_order + offset,
             },
+        )
+        parameters = json.dumps({**INDEX_PARAMETERS, "volatility": index["volatility"]})
+        connection.execute(
+            sa.text(
+                """
+                INSERT INTO simulation_parameters (symbol, model, parameters, default_parameters)
+                VALUES (:symbol, :model, CAST(:parameters AS jsonb), CAST(:parameters AS jsonb))
+                """
+            ),
+            {"symbol": index["symbol"], "model": INDEX_MODEL, "parameters": parameters},
         )
         if place["marketCode"] is None:
             connection.execute(
@@ -227,6 +252,10 @@ def downgrade() -> None:
         sa.text("UPDATE markets SET reference_symbol = NULL WHERE code = ANY(:codes)"),
         {"codes": markets},
     )
+    for table in ("candles", "simulation_parameters", "history_ranges"):
+        # Nom de table constant de ce fichier
+        statement = sa.text(f"DELETE FROM {table} WHERE symbol = ANY(:symbols)")  # noqa: S608
+        connection.execute(statement, {"symbols": symbols})
     connection.execute(
         sa.text("DELETE FROM instruments WHERE symbol = ANY(:symbols)"), {"symbols": symbols}
     )

@@ -476,10 +476,19 @@ def links_for(instrument: Instrument) -> list[OfficialLink]:
                 links.append(bank)
     if instrument.symbol in TUNISIAN_TREASURY_BONDS:
         links.extend((CENTRAL_BANKS["TND"], MARKET_SITES["BVMT"]))
-    site = MARKET_SITES.get(instrument.market_code)
+    site = MARKET_SITES.get(instrument.market_code) or _place_site(instrument)
     if site is not None:
         links.append(site)
     return links
+
+
+def _place_site(instrument: Instrument) -> OfficialLink | None:
+    """Le site d'une place du registre (ADR-043), d'après la liste ISO 10383."""
+    website = instrument.attributes.get("placeWebsite")
+    name = instrument.attributes.get("placeName")
+    if not isinstance(website, str) or not website or not isinstance(name, str):
+        return None
+    return OfficialLink(LinkKind.MARKET, name, secure_website(website))
 
 
 def link_note_for(instrument: Instrument, links: Sequence[OfficialLink]) -> str | None:
