@@ -17,6 +17,7 @@ import {
 const PUBLIC_SCREENS = [
   "/",
   "/discover",
+  "/discover/trading-floor",
   "/markets",
   "/markets/UST-2031",
   "/learn",

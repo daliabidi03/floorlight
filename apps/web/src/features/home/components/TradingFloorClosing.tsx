@@ -1,10 +1,10 @@
 import { AccountActions } from "./AccountActions";
 
 /**
- * La fin de « Découvrir » (B2) : après les sept chapitres, essayer avec de l'argent virtuel. Un
- * visiteur s'inscrit ou se connecte ; un client connecté ouvre le simulateur.
+ * La fin du récit (B2) : après les sept chapitres, essayer avec de l'argent virtuel. Un visiteur
+ * s'inscrit ou se connecte ; un client connecté ouvre le simulateur.
  */
-export function DiscoverClosing() {
+export function TradingFloorClosing() {
   return (
     <section
       aria-labelledby="essayer-title"

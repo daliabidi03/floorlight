@@ -57,7 +57,9 @@ export function EconomySection() {
               </p>
             )}
           </div>
-          <EconomicCalendarCard isCompact headingLevel={3} />
+          <div className="self-start">
+            <EconomicCalendarCard isCompact headingLevel={3} />
+          </div>
         </div>
       </div>
     </section>

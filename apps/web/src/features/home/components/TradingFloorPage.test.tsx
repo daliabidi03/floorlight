@@ -17,14 +17,14 @@ function chapter(name: string | RegExp) {
   return screen.findByRole("region", { name });
 }
 
-describe("page Découvrir, le récit de la salle de marché (ADR-015)", () => {
+describe("le récit de la salle de marché (ADR-015)", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
   });
 
   it("raconte la salle de marché en chapitres numérotés, avec un sommaire", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    await renderAppAt("/discover");
+    await renderAppAt("/discover/trading-floor");
 
     expect(
       screen.getByRole("heading", { level: 1, name: "Comment fonctionne une salle de marché" }),
@@ -63,7 +63,7 @@ describe("page Découvrir, le récit de la salle de marché (ADR-015)", () => {
 
   it("le prix : la trajectoire du moteur, avec les vrais paramètres du modèle et son badge", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    await renderAppAt("/discover");
+    await renderAppAt("/discover/trading-floor");
 
     const price = await chapter("Le prix");
     expect(await within(price).findByText("6,00 % par an")).toBeInTheDocument();
@@ -76,7 +76,7 @@ describe("page Découvrir, le récit de la salle de marché (ADR-015)", () => {
 
   it("l'ordre : contrôle du risque d'abord, puis exécution payée sur le capital de core-api", async () => {
     const fetchSpy = stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    await renderAppAt("/discover");
+    await renderAppAt("/discover/trading-floor");
 
     const order = await chapter("L'ordre");
     // Les étapes s'allument l'une après l'autre : on attend la dernière, le portefeuille
@@ -113,7 +113,7 @@ describe("page Découvrir, le récit de la salle de marché (ADR-015)", () => {
           ),
       }),
     });
-    await renderAppAt("/discover");
+    await renderAppAt("/discover/trading-floor");
 
     const stages = within(await chapter("L'ordre")).getByRole("list", {
       name: "Étapes de l'ordre",
@@ -127,7 +127,7 @@ describe("page Découvrir, le récit de la salle de marché (ADR-015)", () => {
 
   it("le risque : bouger la volatilité redemande le feu et la VaR au serveur", async () => {
     const fetchSpy = stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    await renderAppAt("/discover");
+    await renderAppAt("/discover/trading-floor");
 
     const risk = await chapter("Le risque");
     expect((await within(risk).findAllByText(/Feu vert/)).length).toBeGreaterThan(0);
@@ -150,7 +150,7 @@ describe("page Découvrir, le récit de la salle de marché (ADR-015)", () => {
 
   it("l'apprentissage : le glossaire central se cherche en direct ; l'Académie est annoncée", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    await renderAppAt("/discover");
+    await renderAppAt("/discover/trading-floor");
 
     const learning = await chapter("L'apprentissage");
     expect(
@@ -162,21 +162,23 @@ describe("page Découvrir, le récit de la salle de marché (ADR-015)", () => {
     for (const item of within(found).getAllByRole("listitem")) {
       expect(item.textContent.toLowerCase()).toMatch(/volatilit/);
     }
-    expect(within(learning).getByText("L'Académie : à venir, en Phase 6")).toBeInTheDocument();
+    expect(within(learning).getByRole("link", { name: "Voir les parcours" })).toHaveAttribute(
+      "href",
+      "/learn",
+    );
   });
 
-  it("l'IA, les banques et l'assurance : annoncées à venir, sans aucun résultat", async () => {
+  it("l'IA, les banques et l'assurance : ce que chaque module fait, sans rien annoncer", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    await renderAppAt("/discover");
+    await renderAppAt("/discover/trading-floor");
 
     expect(
-      within(await chapter("L'IA et l'explicabilité")).getByText("À venir · Phase 7"),
+      within(await chapter("L'IA et l'explicabilité")).getByText(/SHAP, LIME/),
     ).toBeInTheDocument();
     expect(
-      within(await chapter("Les banques sous stress et l'assurance")).getByText(
-        "À venir · Phases 8 et 9",
-      ),
+      within(await chapter("Les banques sous stress et l'assurance")).getByText(/Chain Ladder/),
     ).toBeInTheDocument();
+    expect(screen.queryByText(/À venir/)).not.toBeInTheDocument();
   });
 
   it("sous le capot : les mesures de Prometheus, une mesure absente n'est jamais zéro", async () => {
@@ -186,7 +188,7 @@ describe("page Découvrir, le récit de la salle de marché (ADR-015)", () => {
         "GET /api/v1/market/public/pulse": () => jsonResponse(200, fakePulse()),
       }),
     });
-    await renderAppAt("/discover");
+    await renderAppAt("/discover/trading-floor");
 
     const engine = await chapter("Sous le capot");
     expect(await within(engine).findByText("9,5")).toBeInTheDocument();
@@ -200,7 +202,7 @@ describe("page Découvrir, le récit de la salle de marché (ADR-015)", () => {
 
   it("pied de page : l'avertissement, les sources officielles et leur page (ADR-033 D7)", async () => {
     stubPlatform({ ...ANONYMOUS_HANDLERS, ...homeHandlers() });
-    await renderAppAt("/discover");
+    await renderAppAt("/discover/trading-floor");
 
     const footer = await screen.findByRole("contentinfo");
     expect(within(footer).getByRole("link", { name: "Sources et méthodologie" })).toHaveAttribute(
@@ -220,7 +222,7 @@ describe("page Découvrir, le récit de la salle de marché (ADR-015)", () => {
           jsonResponse(503, { status: 503, code: "UNAVAILABLE", detail: "Moteur indisponible" }),
       }),
     });
-    await renderAppAt("/discover");
+    await renderAppAt("/discover/trading-floor");
 
     const price = await chapter("Le prix");
     expect(

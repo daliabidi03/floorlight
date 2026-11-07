@@ -42,7 +42,7 @@ export function PublicMarketsPage() {
   // L'adresse suit chaque frappe ; la demande au serveur attend la fin de la frappe
   const sentText = useDebouncedValue(query.text, SEARCH_DELAY_MS);
   const { catalogue, error, retry } = usePublicCatalogue({ ...query, text: sentText }, page);
-  const { places } = usePublicPlaces();
+  const { places, isLoading: isLoadingPlaces } = usePublicPlaces();
   const placesByCode = new Map(places.map((place) => [place.code, place]));
 
   function show(next: CatalogueQuery, nextPage = 0) {
@@ -131,7 +131,8 @@ export function PublicMarketsPage() {
           />
         </div>
 
-        {catalogue !== null ? (
+        {/* Le nom d'une place élargit sa colonne : la liste les attend, sans jamais en dépendre */}
+        {catalogue !== null && !isLoadingPlaces ? (
           catalogue.items.length === 0 ? (
             <EmptyState
               title="Aucun instrument ne correspond"

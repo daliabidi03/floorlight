@@ -31,7 +31,7 @@ const MENU: PublicNavItem[] = [
   {
     to: "/discover",
     label: "Découvrir",
-    description: "Comment fonctionne une salle de marché, étape par étape.",
+    description: "Ce qu'est Floorlight, pour qui, et comment commencer.",
   },
   {
     to: "/learn",
@@ -49,6 +49,7 @@ const MENU: PublicNavItem[] = [
     description: "Le projet, pour qui il est fait et qui l'a construit.",
   },
 ];
+const WIDE_PAGES = ["/", "/discover"];
 // Une description s'ouvre vite au survol : elle aide à choisir, elle ne doit pas se faire attendre
 const DESCRIPTION_DELAY_MS = 300;
 
@@ -107,8 +108,8 @@ export function PublicLayout() {
         <div
           className={classNames(
             "mx-auto flex min-h-16 items-center gap-3 px-4 py-2",
-            // L'accueil est plus large que les autres pages : logo et titre partent du même bord
-            location.pathname === "/" ? "max-w-[1500px] md:px-8" : "max-w-6xl md:px-6",
+            // Ces pages sont plus larges que les autres : logo et titre partent du même bord
+            WIDE_PAGES.includes(location.pathname) ? "max-w-[1500px] md:px-8" : "max-w-6xl md:px-6",
           )}
         >
           <Link to="/" className="mr-2 flex shrink-0 items-center gap-2.5">

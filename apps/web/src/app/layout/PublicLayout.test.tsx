@@ -10,7 +10,7 @@ import { renderAppAt } from "@/test/render";
 
 const MENU = [
   { label: "Marchés", href: "/markets", description: /instruments en direct/ },
-  { label: "Découvrir", href: "/discover", description: /salle de marché, étape par étape/ },
+  { label: "Découvrir", href: "/discover", description: /Ce qu'est Floorlight, pour qui/ },
   { label: "Apprendre", href: "/learn", description: /parcours de l'Académie/ },
   { label: "Sources", href: "/sources", description: /D'où vient chaque donnée/ },
   { label: "À propos", href: "/about", description: /Le projet/ },

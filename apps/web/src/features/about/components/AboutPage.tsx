@@ -197,7 +197,7 @@ export function AboutPage() {
         <p className="text-sm text-text-muted">
           Comment c'est construit, et avec quelles bibliothèques :{" "}
           <Link
-            to="/discover#sous-le-capot"
+            to="/discover/trading-floor#sous-le-capot"
             className="text-info-text underline underline-offset-4"
           >
             le chapitre « Sous le capot »

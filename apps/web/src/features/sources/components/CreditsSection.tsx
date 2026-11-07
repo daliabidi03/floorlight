@@ -1,0 +1,45 @@
+import { LibraryAttributions } from "@/features/home/components/LibraryAttributions";
+import { HERO_VIDEO_URL } from "@/features/sources/utils/credits";
+
+/**
+ * Les crédits (EXT-19) : ceux de la vidéo du premier écran et du logotype, puis les licences des
+ * bibliothèques. La vidéo n'exige pas d'attribution (licence Pexels) : le crédit reste un choix.
+ */
+export function CreditsSection() {
+  return (
+    <section
+      id="credits"
+      aria-labelledby="credits-title"
+      className="flex scroll-mt-24 flex-col gap-6"
+    >
+      <div className="flex max-w-3xl flex-col gap-2">
+        <h2 id="credits-title" className="font-display text-2xl font-light">
+          Crédits
+        </h2>
+        <p className="text-text-muted">Ce que Floorlight doit aux autres, avec leurs licences.</p>
+      </div>
+      <dl className="grid grid-cols-1 gap-x-8 gap-y-6 sm:grid-cols-2">
+        <div className="flex flex-col gap-1 border-t border-border pt-4">
+          <dt className="font-medium">Vidéo de la page d'accueil</dt>
+          <dd className="text-text-muted">
+            Le port de Hong Kong de nuit, par{" "}
+            <a
+              href={HERO_VIDEO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-text underline underline-offset-4"
+            >
+              Lam Bill, sur Pexels
+            </a>
+            . Licence Pexels : usage gratuit, modification permise.
+          </dd>
+        </div>
+        <div className="flex flex-col gap-1 border-t border-border pt-4">
+          <dt className="font-medium">Logotype</dt>
+          <dd className="text-text-muted">Dessiné d'après Sora, licence SIL Open Font 1.1.</dd>
+        </div>
+      </dl>
+      <LibraryAttributions />
+    </section>
+  );
+}

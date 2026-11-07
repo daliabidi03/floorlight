@@ -7,6 +7,7 @@ const PUBLIC_PAGES = [
   "/",
   "/markets",
   "/discover",
+  "/discover/trading-floor",
   "/learn",
   "/sources",
   "/about",

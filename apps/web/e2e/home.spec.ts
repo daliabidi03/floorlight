@@ -65,9 +65,10 @@ test.describe("page d'accueil, portail de marché", () => {
 
     await expect(page.getByRole("heading", { level: 1, name: HERO })).toBeVisible();
     const hero = page.getByRole("region", { name: HERO });
-    await expect(hero).toContainText(/\d[\d\u202f\u00a0]*\s*instruments cotés en ce moment/);
+    // Selon l'heure : ce qui est coté, ou, toutes les places fermées, ce qui est suivi (ADR-042 D6)
+    await expect(hero).toContainText(/\d[\d\u202f\u00a0]*\s*instruments (cotés|suivis)/);
     await expect(
-      hero.getByRole("button", { name: /instruments cotés en ce moment/ }),
+      hero.getByRole("button", { name: /instruments (cotés|suivis)/ }).first(),
     ).toBeVisible();
     await expect(hero.getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
       "href",
@@ -133,11 +134,44 @@ test.describe("page d'accueil, portail de marché", () => {
     await expect(summary.getByText(/sur un mois/).first()).toBeVisible();
   });
 
+  test("« Quatre marchés » : chaque chiffre s'explique au clic sur « ? », jamais au survol", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    const section = page.getByRole("region", { name: "Quatre marchés, une seule salle." });
+    const question = section.getByRole("button", { name: /D'où vient ce chiffre : .* Actions \?/ });
+    const card = page.getByRole("dialog");
+
+    await question.hover();
+    await expect(card).toBeHidden();
+
+    await question.click();
+    await expect(card).toBeVisible();
+    await page.mouse.click(4, 4);
+    await expect(card).toBeHidden();
+
+    await question.focus();
+    await page.keyboard.press("Enter");
+    await expect(card).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(card).toBeHidden();
+    await expect(question).toBeFocused();
+  });
+
+  test("le crédit de la vidéo a quitté l'accueil pour la page des sources", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText("Lam Bill")).toHaveCount(0);
+
+    await page.goto("/sources#credits");
+    await expect(page.getByRole("link", { name: "Lam Bill, sur Pexels" })).toBeVisible();
+  });
+
   test("au clavier : une fiche de source s'ouvre au focus, Entrée mène à son lien", async ({
     page,
   }) => {
     await page.goto("/");
-    const figure = page.getByRole("button", { name: /instruments cotés en ce moment/ });
+    const figure = page.getByRole("button", { name: /instruments (cotés|suivis)/ }).first();
     await expect(figure).not.toContainText("—");
     await page.getByRole("link", { name: "Voir les marchés" }).focus();
     await page.keyboard.press("Tab");

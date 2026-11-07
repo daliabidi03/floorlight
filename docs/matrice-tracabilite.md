@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 159 |
+| ✅ fait et testé | 162 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 26 |
+| ⬜ à faire | 23 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -236,9 +236,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-16** | Stratégie en marche réelle sur les cotations en direct, ordres automatiques expliqués, écart au backtest | P11 | core-api `trading` (ADR-040 D6) · market-engine `backtest` · web `strategies` | Stratégies › « Mes stratégies en direct » · `POST /api/v1/live-strategies` · `GET /api/v1/live-strategies/{strategyId}` · `POST .../stop` | `tests/domain/test_live_decision.py` · `test_live_strategies_integration.py` · `LiveLedgerTest` · `LiveStrategyIntegrationTest` · `live-strategies.test.ts` · `e2e/strategies.spec.ts` | ✅ |
 | **EXT-17** | Hypothèses à valider, affichées | P13 lot 0 | market-engine · risk-lab · web | Portefeuille › Conformité islamique · Admin › Paramètres · Stress testing › Modèles · `GET /api/v1/risk-lab/stress-assumptions` | `test_islamic_screening.py`, `test_islamic_screening_integration.py`, `test_stress_assumptions.py`, `IslamicScreeningCard.test.tsx`, `StressAssumptionsCard.test.tsx`, `SimulationSettingsPage.test.tsx`, parcours réels `stress-testing.spec.ts`, `simulation-settings.spec.ts` | ✅ |
 | **EXT-18** | Base sans doublon ni donnée de test | P13 lot 0 | market-engine · ai-service · infra | `task db:clean-test` · migrations market 0044, ai 0012 | `test_news_unique_links.py`, `test_sentiment_unique_titles.py`, `test_clean_test_data.py` · lancé sur la base locale (ADR-041 D1) · lancé à la fin de chaque `task test:e2e:stack` : 208 comptes actifs après le parcours complet | ✅ |
-| **EXT-19** | Page d'accueil continuée | P13 lot 1 | web `home`, `sources` | `/` · `/sources` | à faire | ⬜ |
-| **EXT-20** | Chiffres expliqués au clic | P13 lot 1 | web `home` | `/` | à faire | ⬜ |
-| **EXT-21** | Découvrir, pour tout le monde | P13 lot 1 | web `home` | `/discover` | à faire | ⬜ |
+| **EXT-19** | Page d'accueil continuée | P13 lot 1 | web `home`, `sources` | `/` · `/sources#credits` | `SourcesPage.test.tsx`, `room-status.test.ts` (`heroCountOf`), `e2e/home.spec.ts`, ADR-042 D5 et D6 | ✅ |
+| **EXT-20** | Chiffres expliqués au clic | P13 lot 1 | web `home`, `shared/ui` | `/` | `FigureQuestion.test.tsx`, `HomePage.test.tsx`, `e2e/home.spec.ts` | ✅ |
+| **EXT-21** | Découvrir, pour tout le monde | P13 lot 1 | web `discover`, `home` | `/discover` · `/discover/trading-floor` | `DiscoverPage.test.tsx`, `TradingFloorPage.test.tsx`, `e2e/discover.spec.ts`, `e2e/trading-floor.spec.ts`, ADR-042 D2 | ✅ |
 | **EXT-22** | Marchés : classes dans les filtres et colonnes triables | P13 lot 2 | market-engine · web `markets` | `/markets` | à faire | ⬜ |
 | **EXT-23** | Fiche instrument à onglets | P13 lot 2 | web `markets` | `/markets/:symbol` | à faire | ⬜ |
 | **EXT-24** | Registre des places boursières du monde | P13 lot 3 | market-engine · web `markets` | `/markets`, fiche de place | à faire | ⬜ |

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { fakePublicPlaces } from "@/test/fake-market";
 
-import { openInstrumentsOf, roomStatusOf } from "./room-status";
+import { heroCountOf, openInstrumentsOf, roomStatusOf } from "./room-status";
 
 describe("l'état de la salle sous la planète", () => {
   it("compte les places ouvertes et annonce le tout prochain changement, dans n'importe quelle place", () => {
@@ -29,5 +29,22 @@ describe("l'état de la salle sous la planète", () => {
 
   it("sans place connue, aucun instrument n'est coté", () => {
     expect(openInstrumentsOf([])).toBe(0);
+  });
+
+  it("le grand chiffre dit ce qui est coté, ou ce qui est suivi quand tout est fermé", () => {
+    const { places } = fakePublicPlaces();
+    const closed = places.map((place) => ({ ...place, sessionState: "CLOSED" as const }));
+
+    expect(heroCountOf(places, 1082)).toEqual({
+      count: 389,
+      label: "instruments cotés en ce moment",
+      isRoomClosed: false,
+    });
+    expect(heroCountOf(closed, 1082)).toEqual({
+      count: 1082,
+      label: "instruments suivis, toutes les places sont fermées",
+      isRoomClosed: true,
+    });
+    expect(heroCountOf([], 1082).count).toBeNull();
   });
 });

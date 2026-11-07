@@ -2,7 +2,6 @@ import { ArrowUpRight } from "lucide-react";
 import { useRef } from "react";
 import { Link } from "react-router";
 
-import { HERO_VIDEO_URL } from "@/features/home/components/MediaCredit";
 import { useOfficialSources } from "@/features/home/hooks/useOfficialSources";
 import { useIsNearViewport } from "@/shared/lib/useIsNearViewport";
 
@@ -33,7 +32,8 @@ const COLUMNS: FooterColumn[] = [
   {
     title: "Comprendre",
     links: [
-      { to: "/discover", label: "Comment fonctionne une salle de marché" },
+      { to: "/discover", label: "Découvrir Floorlight" },
+      { to: "/discover/trading-floor", label: "Comment fonctionne une salle de marché" },
       { to: "/learn", label: "Apprendre" },
       { to: "/sources", label: "Sources et méthodologie" },
     ],
@@ -126,7 +126,9 @@ export function SiteFooter() {
               <h2 className="text-sm font-semibold text-text">
                 {column.title}
                 {column.note !== undefined && (
-                  <span className="ml-2 text-xs font-normal text-text-muted">{column.note}</span>
+                  <span className="ml-2 text-xs font-normal whitespace-nowrap text-text-muted">
+                    {column.note}
+                  </span>
                 )}
               </h2>
               <ul className="mt-3 flex flex-col gap-1 text-sm">
@@ -153,16 +155,13 @@ export function SiteFooter() {
             les donne, calculés ou simulés sinon, et toujours signalés.
           </p>
           <p>
-            Projet Intégré ESPRIT, option Fintech, 2026-2027. Vidéo du port de Hong Kong :{" "}
-            <a
-              href={HERO_VIDEO_URL}
-              target="_blank"
-              rel="noopener noreferrer"
+            Projet Intégré ESPRIT, option Fintech, 2026-2027.{" "}
+            <Link
+              to="/sources#credits"
               className="underline decoration-dotted underline-offset-4 hover:text-text"
             >
-              Lam Bill, Pexels
-            </a>
-            . Logotype dessiné d'après Sora (licence OFL).
+              Crédits
+            </Link>
           </p>
         </div>
       </div>

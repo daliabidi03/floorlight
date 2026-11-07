@@ -81,12 +81,15 @@ describe("page d'accueil, la salle de marché du monde (ADR-033)", () => {
     expect(within(dialog).getAllByText(/^Site relu le/).length).toBeGreaterThan(0);
   });
 
-  it("un nombre d'instruments dit comment il est calculé et cite ses sources", async () => {
+  it("un nombre d'instruments s'explique au clic sur « ? », jamais au survol (EXT-20)", async () => {
     visitorPlatform();
     await renderAppAt("/");
 
-    await userEvent.hover(
-      await screen.findByRole("button", { name: "956 Actions : voir la source" }),
+    await userEvent.hover(await screen.findByText("956"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    await userEvent.click(
+      await screen.findByRole("button", { name: "D'où vient ce chiffre : 956 Actions ?" }),
     );
 
     const dialog = await screen.findByRole("dialog");

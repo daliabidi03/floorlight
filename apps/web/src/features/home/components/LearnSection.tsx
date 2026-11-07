@@ -20,7 +20,7 @@ const GESTURES: { title: string; to: string; label: string; picture: ReactNode }
   },
   {
     title: "Mesurer ce qu'on risque",
-    to: "/discover#le-risque",
+    to: "/discover/trading-floor#le-risque",
     label: "Découvrir le risque",
     picture: <MeasureIllustration />,
   },
@@ -35,12 +35,8 @@ export function LearnSection() {
     >
       <HomeSectionTitle id="apprendre" title="Comprendre, s'exercer, mesurer." />
       <ul className="mt-14 grid grid-cols-1 gap-12 md:grid-cols-3 md:gap-8">
-        {GESTURES.map(({ title, to, label, picture }, index) => (
-          <li
-            key={to}
-            className="flex flex-col gap-5 md:data-[step='1']:mt-14 md:data-[step='2']:mt-28"
-            data-step={index}
-          >
+        {GESTURES.map(({ title, to, label, picture }) => (
+          <li key={to} className="flex flex-col gap-5">
             {picture}
             <p className="font-display text-2xl font-light">{title}</p>
             <Link

@@ -1,8 +1,8 @@
 import { useEffect } from "react";
 
-import { ComingChapter } from "./ComingChapter";
 import { EngineRoomChapter } from "./EngineRoomChapter";
 import { LearningChapter } from "./LearningChapter";
+import { ModuleChapter } from "./ModuleChapter";
 import { OrderChapter } from "./OrderChapter";
 import { PriceChapter } from "./PriceChapter";
 import { RiskChapter } from "./RiskChapter";
@@ -29,27 +29,25 @@ export function HomeStory() {
       <OrderChapter />
       <RiskChapter />
       <LearningChapter />
-      <ComingChapter
+      <ModuleChapter
         id="ia-et-explicabilite"
-        phase="Phase 7"
         lead={
           <p>
             Une IA qui prédit un prix doit dire avec quelle incertitude, et pourquoi. Dans
-            Floorlight, chaque prédiction viendra avec son intervalle, la date et la version de son
+            Floorlight, chaque prédiction arrive avec son intervalle, la date et la version de son
             modèle, et son explication.
           </p>
         }
         takeaway="un modèle d'IA n'est utile que s'il bat une référence simple et s'il sait expliquer ses choix."
         capabilities={[
-          "Prédire les tendances des marchés, avec un intervalle d'incertitude, comparé à une référence simple (naïve, régression linéaire).",
+          "Prédire les tendances des marchés, avec un intervalle d'incertitude, face à une référence simple (naïve, régression linéaire).",
           "Recommander un portefeuille, détecter les anomalies de prix et analyser le sentiment des actualités (FinBERT).",
           "Un agent de trading par renforcement, qui passe ses ordres par le même modèle d'exécution que vous.",
           "Expliquer chaque résultat (SHAP, LIME) : les variables qui ont le plus compté, et dans quel sens.",
         ]}
       />
-      <ComingChapter
+      <ModuleChapter
         id="banques-et-assurance"
-        phase="Phases 8 et 9"
         lead={
           <p>
             Une banque tient-elle si les taux bondissent ou si l'économie plonge ? Le stress test
