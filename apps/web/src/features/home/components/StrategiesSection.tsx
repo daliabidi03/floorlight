@@ -77,8 +77,8 @@ export function StrategiesSection() {
               {formatPercent(best.totalReturn, RETURN_DIGITS)}
             </SourceHint>
             <p className="text-text-muted">
-              « {best.name} », du {formatDate(showcase.firstDay)} au {formatDate(showcase.lastDay)},
-              sur {showcase.instrumentName}, avec{" "}
+              La meilleure des cinq : « {best.name} », du {formatDate(showcase.firstDay)} au{" "}
+              {formatDate(showcase.lastDay)}, sur {showcase.instrumentName}, avec{" "}
               {formatMoney(showcase.initialCapital, showcase.currency as ReferenceCurrency, 0)} au
               départ. Un rendement passé ne promet rien.
             </p>

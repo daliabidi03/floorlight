@@ -1,5 +1,4 @@
-import { AccountActions } from "@/features/home/components/AccountActions";
-
+import { DiscoverActions } from "./DiscoverActions";
 import { DiscoverFigures } from "./DiscoverFigures";
 
 /** Le premier écran de « Découvrir » (EXT-21) : ce qu'est Floorlight, dit à qui n'en a jamais entendu parler. */
@@ -18,11 +17,11 @@ export function DiscoverHero() {
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-end">
         <div className="flex flex-col gap-6 lg:col-span-7">
           <p className="max-w-2xl text-xl leading-relaxed text-text">
-            Floorlight reproduit le poste d'un opérateur de marché : les ordres, le risque et les
-            analyses, sur les actions, les obligations, les matières premières et les devises. Les
-            cours sont réels quand une source publique les donne, et votre argent reste virtuel.
+            Floorlight reproduit le poste d'un opérateur de marché, sur les actions, les
+            obligations, les matières premières et les devises. Les cours sont réels quand une
+            source publique les donne ; votre argent, lui, reste virtuel.
           </p>
-          <AccountActions />
+          <DiscoverActions />
         </div>
         <div className="lg:col-span-5">
           <DiscoverFigures />

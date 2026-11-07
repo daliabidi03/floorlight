@@ -30,3 +30,12 @@ Le pied de page répétait le crédit de la vidéo sur chaque page publique, acc
 ## D6 — Marchés fermés : pas de grand zéro
 
 Le premier écran affichait « 0 instruments cotés » le week-end, ce qui ressemblait à une panne. Quand aucune place n'est ouverte, il affiche le catalogue suivi et le dit (« toutes les places sont fermées »). `heroCountOf` le décide à partir des places réelles, et le chiffre garde sa fiche de source.
+
+## D7 — Remarques de la critique indépendante (07/11/2026)
+
+**Corrigé :** appel à l'action illisible en thème clair (bande gardée de nuit), planète déplacée après l'origine des données, largeur de l'en-tête alignée sur le contenu, cartes à la hauteur de leur contenu, surlignage sur toute la ligne, escalier de « Comprendre, s'exercer, mesurer » retiré, mêmes mots d'action que l'accueil, écart de 26 indices dit à côté des quatre chiffres, « la meilleure des cinq », singulier de « place ouverte », bouton « ? » plus lisible, titres de Sources alignés.
+
+**Non retenu :** trois tailles de titres sur l'accueil. C'est un choix écrit de l'ADR-033 D1 (« dix titres identiques feraient un motif ») ; la taille suit ce qui domine chaque section. Le bandeau reste absent de l'accueil seulement (NFR-10, décision du 05/11/2026).
+
+**Reporté au lot 3 :** le panneau des villes de la planète (liste coupée, lien répété, état choisi, « 0/7 » non expliqué), que le lot 3 reprend.
+

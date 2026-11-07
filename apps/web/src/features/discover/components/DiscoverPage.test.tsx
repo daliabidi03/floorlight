@@ -95,7 +95,7 @@ describe("page Découvrir, pour tout le monde (EXT-21)", () => {
     await renderDiscover();
 
     const closing = await screen.findByRole("region", { name: "Votre premier ordre vous attend" });
-    expect(within(closing).getByRole("link", { name: "S'inscrire" })).toHaveAttribute(
+    expect(within(closing).getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
       "href",
       "/register",
     );

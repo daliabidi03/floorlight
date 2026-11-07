@@ -37,7 +37,7 @@ export function SourcesPage() {
 
       <section aria-labelledby="sources" className="flex flex-col gap-6">
         <div className="flex max-w-3xl flex-col gap-2">
-          <h2 id="sources" className="text-2xl">
+          <h2 id="sources" className="font-display text-2xl font-light">
             Les sources
           </h2>
           <p className="text-text-muted">

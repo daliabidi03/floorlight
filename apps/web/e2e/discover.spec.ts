@@ -53,7 +53,7 @@ test.describe("page Découvrir, pour tout le monde", () => {
     await expect(question).toBeFocused();
 
     const closing = page.getByRole("region", { name: "Votre premier ordre vous attend" });
-    await expect(closing.getByRole("link", { name: "S'inscrire" })).toHaveAttribute(
+    await expect(closing.getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
       "href",
       "/register",
     );

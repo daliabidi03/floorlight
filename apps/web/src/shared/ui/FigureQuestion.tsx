@@ -24,7 +24,7 @@ export function FigureQuestion({ provenance, label }: FigureQuestionProps) {
       >
         <span
           aria-hidden="true"
-          className="inline-flex size-6 items-center justify-center rounded-full border border-border text-sm text-text-muted group-hover:border-accent group-hover:text-text group-data-[state=open]:border-accent group-data-[state=open]:text-text"
+          className="inline-flex size-7 items-center justify-center rounded-full border border-text-muted text-sm text-text group-hover:border-accent group-hover:text-text group-data-[state=open]:border-accent group-data-[state=open]:text-text"
         >
           ?
         </span>

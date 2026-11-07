@@ -99,6 +99,12 @@ export function SpectrumSection() {
             ))}
           </div>
         </div>
+        {figures !== null && (
+          <p className="text-text-muted">
+            Avec {formatPlainNumber(figures.instruments - figures.tradable)} indices suivis, qui ne
+            se négocient pas : {formatPlainNumber(figures.instruments)} instruments en tout.
+          </p>
+        )}
       </div>
     </section>
   );

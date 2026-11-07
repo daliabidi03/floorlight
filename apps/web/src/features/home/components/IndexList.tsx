@@ -38,7 +38,7 @@ export function IndexList({
   return (
     <section
       aria-labelledby="major-indices-title"
-      className="flex min-w-0 flex-col rounded-card surface-glass border p-5"
+      className="flex min-w-0 flex-col self-start rounded-card surface-glass border p-5"
     >
       <h3 id="major-indices-title" className="text-lg">
         {title}
@@ -48,7 +48,13 @@ export function IndexList({
           const isChoosable = item.lastValue !== null;
           const isSelected = item.symbol === selected;
           return (
-            <li key={item.symbol} className="flex items-center gap-2">
+            <li
+              key={item.symbol}
+              className={classNames(
+                "flex items-center gap-2 rounded-field",
+                isSelected && "bg-surface-2",
+              )}
+            >
               <button
                 type="button"
                 disabled={!isChoosable}
@@ -59,7 +65,6 @@ export function IndexList({
                 className={classNames(
                   "flex min-w-0 flex-1 items-center gap-3 rounded-field px-2 py-1.5 text-left leading-tight transition-colors duration-[var(--duration-fast)] motion-reduce:transition-none",
                   isChoosable && "hover:bg-surface-2",
-                  isSelected && "bg-surface-2",
                   "focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-default",
                 )}
               >

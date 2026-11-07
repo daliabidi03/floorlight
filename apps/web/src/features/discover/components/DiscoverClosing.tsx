@@ -1,9 +1,13 @@
-import { AccountActions } from "@/features/home/components/AccountActions";
+import { DiscoverActions } from "./DiscoverActions";
 
-/** L'appel à l'action de « Découvrir » (EXT-21) : un visiteur s'inscrit, un client ouvre le simulateur. */
+/** L'appel à l'action (EXT-21) : la nuit de l'accueil revient, dans les deux thèmes. */
 export function DiscoverClosing() {
   return (
-    <section aria-labelledby="commencer" className="home-closing">
+    <section
+      aria-labelledby="commencer"
+      data-theme="dark"
+      className="home-closing relative isolate overflow-hidden text-text"
+    >
       <div className="mx-auto flex max-w-[1500px] flex-col items-start gap-6 px-4 py-20 md:px-8 md:py-28">
         <h2
           id="commencer"
@@ -14,7 +18,7 @@ export function DiscoverClosing() {
         <p className="max-w-2xl text-lg">
           Un compte gratuit, un portefeuille virtuel, et aucun euro en jeu.
         </p>
-        <AccountActions />
+        <DiscoverActions />
       </div>
     </section>
   );

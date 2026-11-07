@@ -126,7 +126,9 @@ export function SiteFooter() {
               <h2 className="text-sm font-semibold text-text">
                 {column.title}
                 {column.note !== undefined && (
-                  <span className="ml-2 text-xs font-normal text-text-muted">{column.note}</span>
+                  <span className="ml-2 text-xs font-normal whitespace-nowrap text-text-muted">
+                    {column.note}
+                  </span>
                 )}
               </h2>
               <ul className="mt-3 flex flex-col gap-1 text-sm">

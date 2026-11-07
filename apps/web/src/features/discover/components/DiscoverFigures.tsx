@@ -29,7 +29,7 @@ export function DiscoverFigures() {
         <div key={label} className="flex flex-col-reverse gap-1">
           <dt className="text-text-muted">{label}</dt>
           <dd className="flex min-h-11 items-center gap-1">
-            <span className="font-display text-4xl font-extralight tabular-nums">{value}</span>
+            <span className="font-display text-5xl font-extralight tabular-nums">{value}</span>
             {figures !== null && (
               <FigureQuestion
                 provenance={catalogueProvenance(figures)}

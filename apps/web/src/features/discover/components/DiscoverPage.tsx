@@ -17,11 +17,11 @@ export function DiscoverPage() {
   return (
     <>
       <DiscoverHero />
-      <DiscoverPlanet />
       <AudienceSection />
       <ActivitiesSection />
       <ThreeSteps />
       <DataOriginSection />
+      <DiscoverPlanet />
       <SecuritySection />
       <DiscoverFaq />
       <DiscoverClosing />

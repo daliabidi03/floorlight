@@ -20,7 +20,7 @@ export function ThreeSteps() {
             >
               {formatPlainNumber(index + 1)}
             </span>
-            <h3 className="text-xl">{title}</h3>
+            <h3 className="font-display text-xl font-light">{title}</h3>
             <p className="max-w-[38ch] text-text-muted">{description}</p>
           </li>
         ))}

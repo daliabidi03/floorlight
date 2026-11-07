@@ -21,9 +21,13 @@ const ORIGINS: { kind: DataKind; text: string }[] = [
     kind: "simulated",
     text: "Produit par un modèle, quand aucune source gratuite n'existe, et toujours étiqueté.",
   },
+  {
+    kind: "synthetic",
+    text: "Un historique généré et calibré sur l'actif, quand l'historique réel n'est pas importé.",
+  },
 ];
 
-/** D'où viennent les données (EXT-21, règle d'or 19) : les quatre natures d'un chiffre. */
+/** D'où viennent les données (EXT-21, règle d'or 19) : les natures d'un chiffre. */
 export function DataOriginSection() {
   return (
     <section

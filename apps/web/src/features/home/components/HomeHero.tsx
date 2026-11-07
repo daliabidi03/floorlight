@@ -106,7 +106,8 @@ export function HomeHero() {
               >
                 {isKnown ? formatPlainNumber(room.openCount) : NOT_KNOWN}
               </SourceHint>{" "}
-              places ouvertes sur {isKnown ? formatPlainNumber(room.placeCount) : NOT_KNOWN}
+              {room.openCount > 1 ? "places ouvertes" : "place ouverte"} sur{" "}
+              {isKnown ? formatPlainNumber(room.placeCount) : NOT_KNOWN}
             </p>
             {/* Une ligne réservée, même vide : la vitre ne grandit pas quand les places arrivent */}
             <p className="truncate text-text">
