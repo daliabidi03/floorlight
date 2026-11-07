@@ -28,7 +28,7 @@ export function DiscoverFigures() {
       {rows.map(({ label, value }) => (
         <div key={label} className="flex flex-col-reverse gap-1">
           <dt className="text-text-muted">{label}</dt>
-          <dd className="flex items-center gap-1">
+          <dd className="flex min-h-11 items-center gap-1">
             <span className="font-display text-4xl font-extralight tabular-nums">{value}</span>
             {figures !== null && (
               <FigureQuestion

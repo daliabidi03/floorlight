@@ -65,7 +65,8 @@ test.describe("page d'accueil, portail de marché", () => {
 
     await expect(page.getByRole("heading", { level: 1, name: HERO })).toBeVisible();
     const hero = page.getByRole("region", { name: HERO });
-    await expect(hero).toContainText(/\d[\d\u202f\u00a0]*\s*instruments cotés en ce moment/);
+    // Selon l'heure : ce qui est coté, ou, toutes les places fermées, ce qui est suivi (ADR-042 D6)
+    await expect(hero).toContainText(/\d[\d\u202f\u00a0]*\s*instruments (cotés|suivis)/);
     await expect(
       hero.getByRole("button", { name: /instruments cotés en ce moment/ }),
     ).toBeVisible();
@@ -170,7 +171,7 @@ test.describe("page d'accueil, portail de marché", () => {
     page,
   }) => {
     await page.goto("/");
-    const figure = page.getByRole("button", { name: /instruments cotés en ce moment/ });
+    const figure = page.getByRole("button", { name: /instruments (cotés|suivis)/ }).first();
     await expect(figure).not.toContainText("—");
     await page.getByRole("link", { name: "Voir les marchés" }).focus();
     await page.keyboard.press("Tab");
