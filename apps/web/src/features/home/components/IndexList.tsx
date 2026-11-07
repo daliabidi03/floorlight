@@ -106,7 +106,7 @@ export function IndexList({
       )}
       <Link
         to="/markets?classe=INDEX"
-        className="mt-auto inline-flex min-h-10 items-center gap-1 text-sm text-accent-text hover:underline"
+        className="mt-3 inline-flex min-h-10 items-center gap-1 text-sm text-accent-text hover:underline"
       >
         Voir tous les indices
         <ChevronRight aria-hidden="true" className="size-4" />
