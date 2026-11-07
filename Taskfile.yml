@@ -80,7 +80,8 @@ tasks:
     cmds:
       - task: cert
       - task: db:backup:before-migrations
-      - docker compose up -d --build --wait
+      - task: build:images
+      - docker compose up -d --wait
       - task: db:query-tracking
       - task: wait:prices
       - task: urls
@@ -517,6 +518,15 @@ tasks:
       - cd {{.WEB_DIR}} && npm run build
       - for: { var: JAVA_SERVICES }
         cmd: cd services/{{.ITEM}} && {{.MVNW}} -B -q package -DskipTests
+      - task: build:images
+
+  build:images:
+    desc: Construire les images Docker sans extraire deux fois la même couche
+    cmds:
+      # Une image de chaque famille d'abord, les autres reprennent ensuite le cache. Construites
+      # ensemble, ai-service et ai-jobs extraient PyTorch deux fois à la fois : le pic de disque
+      # double et peut remplir le Mac (07/11/2026).
+      - docker compose build ai-service risk-lab market-engine
       - docker compose build
 
   check:
