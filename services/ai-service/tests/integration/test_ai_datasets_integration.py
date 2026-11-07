@@ -39,7 +39,7 @@ def add_articles(engine: Engine) -> None:
         AnalysedArticle(
             article_id=index,
             title=f"Titre {index}",
-            link="https://example.org/article",
+            link=f"https://example.org/article-{index}",
             publisher=publisher,
             published_at=published,
             language="en",
