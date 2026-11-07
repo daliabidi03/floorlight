@@ -32,6 +32,8 @@
 | Images | moteur de marché, ses quatre services et `web` |
 | `task test:e2e:stack` | 191 passés, 4 échecs de ce lot corrigés ; `markets`, `screens` rejoués : verts |
 
+**Écart de procédure :** la PR #26 a été fusionnée alors que `task lint:web` venait d'échouer sur la mise en forme de `StickyTabs.tsx` : la commande enchaînait la fusion sans s'arrêter sur cet échec. Corrigé aussitôt par une PR de suivi (Prettier seul, aucun changement de code), lint et types revérifiés verts. Les fusions suivantes vérifient le code de sortie avant de fusionner.
+
 ---
 
 ## 07/11/2026 — Lot 1 : accueil et Découvrir, fusionné
