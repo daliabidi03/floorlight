@@ -111,7 +111,7 @@ function AnomaliesTable({
               <Button
                 variant="ghost"
                 size="sm"
-                aria-label={`Ce qui s'est passé autour du ${formatDate(anomaly.day)}`}
+                aria-label={`Voir ce qui s'est passé autour du ${formatDate(anomaly.day)}`}
                 onClick={() => {
                   setOpened(anomaly);
                 }}

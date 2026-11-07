@@ -89,13 +89,15 @@ test.describe("scénarios de marché sur la plateforme démarrée", () => {
     }
     await expect(page.getByRole("heading", { level: 2, name: "Débriefing" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Défier l'agent" }).click();
-    await expect(page.getByRole("table", { name: "Classement du duel" })).toBeVisible({
-      timeout: DUEL_TIMEOUT_MS,
-    });
-    await expect(page.getByRole("table", { name: "Classement du duel" })).toContainText(
-      "L'agent PPO",
-    );
+    // L'agent ne joue qu'une fois par crise : un joueur suivant lit directement le classement
+    const challenge = page.getByRole("button", { name: "Défier l'agent" });
+    const standings = page.getByRole("table", { name: "Classement du duel" });
+    await expect(challenge.or(standings)).toBeVisible();
+    if (await challenge.isVisible()) {
+      await challenge.click();
+    }
+    await expect(standings).toBeVisible({ timeout: DUEL_TIMEOUT_MS });
+    await expect(standings).toContainText("L'agent PPO");
     expect(consoleProblems).toEqual([]);
   });
 });

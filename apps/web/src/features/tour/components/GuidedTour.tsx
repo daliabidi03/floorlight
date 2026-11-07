@@ -78,7 +78,7 @@ export function GuidedTour() {
       <TourSpotlight selector={step.target} stepId={step.id} />
       <section
         aria-label="Visite guidée"
-        className="fixed right-4 bottom-20 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 rounded-card border border-border bg-surface p-4 shadow-lg md:bottom-4"
+        className="fixed right-4 bottom-20 z-50 flex w-[min(24rem,calc(100vw-2rem))] flex-col gap-3 rounded-card border border-border bg-surface-1 p-4 text-text shadow-lg md:bottom-4"
       >
         <p className="text-sm text-text-muted">
           Étape {stepIndex + 1} sur {steps.length}

@@ -16,7 +16,7 @@ export function WeeklyReportDownloadButton({ report }: { report: WeeklyReportRes
       >
         {isPreparing ? "Préparation…" : "Télécharger"}
       </Button>
-      {problem !== null && <span className="text-sm text-danger-text">{problem}</span>}
+      {problem !== null && <span className="text-sm text-loss-text">{problem}</span>}
     </span>
   );
 }
