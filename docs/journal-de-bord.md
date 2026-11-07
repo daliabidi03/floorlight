@@ -5,6 +5,35 @@
 
 ---
 
+## 07/11/2026 — Lot 2 : marchés et fiche instrument, fusionné
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Boutons de classe dans la barre des filtres, au même niveau | une seule rangée dès la tablette : recherche, classes, « Filtres » ; même barre sur la page publique | `MarketsPage.test.tsx`, capture à 1 440 px |
+| « Dernier cours », « Variation » et autres colonnes triables, dans les deux sens | tri par le serveur sur tout le catalogue, six colonnes, `aria-sort`, tri dans l'adresse (`?tri=variation&ordre=desc`) ; un visiteur ne trie que sur les cours affichables | `test_catalogue_sort.py`, `test_public_catalogue_integration.py`, `catalogue-query.test.ts`, parcours réel |
+| Fiche à onglets collants, chargés au clic, onglet dans l'adresse | `StickyTabs` : Aperçu, Graphique, Technique, Fondamentaux, Actualités et sentiment, Prédiction IA, Données et provenance, Liens officiels ; seul l'onglet ouvert se monte | `InstrumentPage.test.tsx`, `PublicInstrumentPage.test.tsx`, parcours réel |
+| Inventaire avant, vérification après | `docs/inventaires/fiche-instrument.md`, vérifié par un test qui ouvre chaque onglet | `InstrumentPage.test.tsx` « rien de l'ancienne fiche ne disparaît » |
+
+**Ajouts :** lecture des indicateurs (RSI, moyennes, MACD, Bollinger, ATR) dans l'onglet Technique, avec règles écrites et testées · dernier cours et son origine dans la barre à partir de 1 536 px.
+
+**Reporté :** tri sur téléphone (les colonnes de variation n'y sont pas affichées) · critique indépendante des marchés, faite avec le trader et les portefeuilles au lot 5 (limite de trois sous-agents).
+
+**Décisions prises à ta place :** limite d'indicateurs par requête portée de 4 à 6 (le graphique en garde 4) · sur téléphone, la barre d'onglets défile et ramène l'onglet ouvert à l'écran.
+
+**Défauts trouvés et corrigés :** onglet Technique en erreur (limite de 4) · contenu d'onglet focalisable sans marque de focus · fiche publique plus courte qui faisait apparaître le pied de page · `scrollIntoView` absent de jsdom.
+
+### Vérification de fusion (ADR-032 D1)
+
+| Contrôle | Résultat |
+|---|---|
+| Lint, types | verts |
+| `task test` | 1 307 tests web, 1 313 market-engine, 247 ai-service, 277 risk-lab, Java ; la limite d'indicateurs testée à 7 |
+| `task test:e2e` | 201 passés |
+| Images | moteur de marché, ses quatre services et `web` |
+| `task test:e2e:stack` | 191 passés, 4 échecs de ce lot corrigés ; `markets`, `screens` rejoués : verts |
+
+---
+
 ## 07/11/2026 — Lot 1 : accueil et Découvrir, fusionné
 
 | Ma demande | Ce qui est fait | Preuve |

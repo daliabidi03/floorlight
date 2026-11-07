@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 162 |
+| ✅ fait et testé | 164 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 23 |
+| ⬜ à faire | 21 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -239,8 +239,8 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-19** | Page d'accueil continuée | P13 lot 1 | web `home`, `sources` | `/` · `/sources#credits` | `SourcesPage.test.tsx`, `room-status.test.ts` (`heroCountOf`), `e2e/home.spec.ts`, ADR-042 D5 et D6 | ✅ |
 | **EXT-20** | Chiffres expliqués au clic | P13 lot 1 | web `home`, `shared/ui` | `/` | `FigureQuestion.test.tsx`, `HomePage.test.tsx`, `e2e/home.spec.ts` | ✅ |
 | **EXT-21** | Découvrir, pour tout le monde | P13 lot 1 | web `discover`, `home` | `/discover` · `/discover/trading-floor` | `DiscoverPage.test.tsx`, `TradingFloorPage.test.tsx`, `e2e/discover.spec.ts`, `e2e/trading-floor.spec.ts`, ADR-042 D2 | ✅ |
-| **EXT-22** | Marchés : classes dans les filtres et colonnes triables | P13 lot 2 | market-engine · web `markets` | `/markets` | à faire | ⬜ |
-| **EXT-23** | Fiche instrument à onglets | P13 lot 2 | web `markets` | `/markets/:symbol` | à faire | ⬜ |
+| **EXT-22** | Marchés : classes dans les filtres et colonnes triables | P13 lot 2 | market-engine · web `markets` | `/markets` · `GET /api/v1/market/instruments/page?sort=&order=` | `test_catalogue_sort.py`, `test_public_catalogue_integration.py`, `catalogue-query.test.ts`, `MarketsPage.test.tsx`, `e2e/markets.spec.ts` | ✅ |
+| **EXT-23** | Fiche instrument à onglets | P13 lot 2 | web `markets` | `/markets/:symbol?onglet=` | `docs/inventaires/fiche-instrument.md`, `InstrumentPage.test.tsx`, `PublicInstrumentPage.test.tsx`, `technical-readings.test.ts`, `e2e/markets.spec.ts` | ✅ |
 | **EXT-24** | Registre des places boursières du monde | P13 lot 3 | market-engine · web `markets` | `/markets`, fiche de place | à faire | ⬜ |
 | **EXT-25** | Indices et composants par import | P13 lot 3 | market-engine | fiche de place | à faire | ⬜ |
 | **EXT-26** | Places intégrées partout | P13 lot 3 | web | filtres, carte, tableau de bord, Ctrl+K, Stratégies, Agent IA, Salle des jeux | à faire | ⬜ |
