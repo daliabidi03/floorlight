@@ -19,7 +19,13 @@ from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.api.public_cache import PRICES_MAX_AGE_SECONDS, cached_publicly
 from app.core.config import API_PREFIX
 from app.domain.candles import Timeframe
-from app.domain.catalogue_filter import MAX_PAGE_SIZE, CatalogueFilter
+from app.domain.catalogue_filter import (
+    MAX_PAGE_SIZE,
+    CatalogueFilter,
+    CatalogueSort,
+    SortColumn,
+    SortDirection,
+)
 from app.domain.instrument import AssetClass
 from app.domain.sector_taxonomy import Sector
 from app.schemas.candles import CandlesResponse, to_candles_response
@@ -71,19 +77,28 @@ def page_public_instruments(
     ] = None,
     page: Annotated[int, Query(ge=0, le=MAX_PAGE_NUMBER)] = 0,
     size: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = DEFAULT_PAGE_SIZE,
+    sort: Annotated[
+        SortColumn | None,
+        Query(description="Colonne de tri ; un cours réservé reste à la fin"),
+    ] = None,
+    order: Annotated[SortDirection, Query(description="Sens du tri")] = SortDirection.ASC,
 ) -> PublicInstrumentPageResponse:
     catalogue_filter = CatalogueFilter(
         asset_class, market_code, sector, currency, query, is_tradable_now
     )
 
+    chosen_sort = None if sort is None else CatalogueSort(sort, order)
+
     def build() -> PublicInstrumentPageResponse:
         is_enforced = market_status.current(clock()).is_session_schedule_enforced
         return to_public_page(
-            catalogue.page(catalogue_filter, market_clock(), is_enforced, page, size)
+            catalogue.page(catalogue_filter, market_clock(), is_enforced, page, size, chosen_sort)
         )
 
     return responses.get_or_compute(
-        ("instruments-page", catalogue_filter, page, size), PRICES_MAX_AGE_SECONDS, build
+        ("instruments-page", catalogue_filter, page, size, chosen_sort),
+        PRICES_MAX_AGE_SECONDS,
+        build,
     )
 
 

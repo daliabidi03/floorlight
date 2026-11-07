@@ -7,14 +7,17 @@ import { AssetScoreCard } from "@/features/predictions/components/AssetScoreCard
 import { MarketSignalsCard } from "@/features/predictions/components/MarketSignalsCard";
 import { SentimentCard } from "@/features/predictions/components/SentimentCard";
 import { TrendPredictionCard } from "@/features/predictions/components/TrendPredictionCard";
-import type { AssetClass } from "@/shared/lib/api/generated/market-engine";
+import type { AssetClass, InstrumentDetail } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
+import { StickyTabs } from "@/shared/ui/StickyTabs";
+import type { TabItem } from "@/shared/ui/Tabs";
 import { TermLabel } from "@/shared/ui/TermLabel";
+import { useUrlTab } from "@/shared/lib/use-url-tab";
 
 import { useInstrumentSheet } from "../hooks/useInstrumentSheet";
 import {
@@ -24,6 +27,7 @@ import {
   SESSION_STATE_LABELS,
 } from "../utils/labels";
 import { instrumentTransitionName } from "../utils/view-transition";
+import { InstrumentBarQuote } from "./InstrumentBarQuote";
 import { InstrumentChartCard } from "./InstrumentChartCard";
 import { InstrumentFundamentalsCard } from "./InstrumentFundamentalsCard";
 import { InstrumentHistoryCard } from "./InstrumentHistoryCard";
@@ -33,6 +37,7 @@ import { NonTradableBadge } from "./NonTradableBadge";
 import { InstrumentQuoteCard } from "./InstrumentQuoteCard";
 import { InstrumentTermsCard } from "./InstrumentTermsCard";
 import { SessionStateBadge } from "./SessionStateBadge";
+import { TechnicalReadingsCard } from "./TechnicalReadingsCard";
 import { TradingHoursCard } from "./TradingHoursCard";
 
 const AI_PERMISSION = "ai:use";
@@ -48,15 +53,105 @@ const NEWS_DESCRIPTIONS: Record<AssetClass, string> = {
     "Titres sur l'indice et sur sa place ; pour le TUNINDEX, l'actualité économique tunisienne.",
 };
 
+const ALL_TABS = [
+  "apercu",
+  "graphique",
+  "technique",
+  "fondamentaux",
+  "actualites",
+  "prediction",
+  "donnees",
+  "liens",
+] as const;
+const TABS_WITHOUT_AI = ALL_TABS.filter((tab) => tab !== "prediction");
+
+/** Les onglets de la fiche (EXT-23) : seul celui qui est ouvert se charge. */
+function instrumentTabs(instrument: InstrumentDetail, canUseAi: boolean): TabItem[] {
+  const { symbol, name, assetClass } = instrument;
+  const predictionTab = {
+    value: "prediction",
+    label: "Prédiction IA",
+    content: (
+      <div className="flex flex-col gap-6">
+        <TrendPredictionCard symbol={symbol} />
+        <AssetScoreCard symbol={symbol} />
+      </div>
+    ),
+  };
+  return [
+    {
+      value: "apercu",
+      label: "Aperçu",
+      content: (
+        <div className="flex flex-col gap-6">
+          <InstrumentQuoteCard instrument={instrument} />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <InstrumentTermsCard instrument={instrument} />
+            <TradingHoursCard market={instrument.market} />
+          </div>
+        </div>
+      ),
+    },
+    {
+      value: "graphique",
+      label: "Graphique",
+      content: <InstrumentChartCard instrument={instrument} />,
+    },
+    {
+      value: "technique",
+      label: "Technique",
+      content: (
+        <div className="flex flex-col gap-6">
+          <TechnicalReadingsCard symbol={symbol} />
+          {canUseAi && <MarketSignalsCard symbol={symbol} />}
+        </div>
+      ),
+    },
+    {
+      value: "fondamentaux",
+      label: "Fondamentaux",
+      content: <InstrumentFundamentalsCard instrument={instrument} />,
+    },
+    {
+      value: "actualites",
+      label: canUseAi ? "Actualités et sentiment" : "Actualités",
+      content: (
+        <div className="flex flex-col gap-6">
+          {canUseAi && <SentimentCard symbol={symbol} />}
+          <NewsCard
+            symbol={symbol}
+            title={`Actualités : ${name}`}
+            description={NEWS_DESCRIPTIONS[assetClass]}
+          />
+        </div>
+      ),
+    },
+    ...(canUseAi ? [predictionTab] : []),
+    {
+      value: "donnees",
+      label: "Données et provenance",
+      content: <InstrumentHistoryCard instrument={instrument} />,
+    },
+    {
+      value: "liens",
+      label: "Liens officiels",
+      content: <OfficialLinksCard instrument={instrument} />,
+    },
+  ];
+}
+
 /**
- * Fiche actif (UI-07, ANA-01, ANA-02, UI-06, IA-PRD-01) : identité de l'instrument, graphique,
- * tendance prévue par l'IA, analyse fondamentale et horaires de sa place.
+ * Fiche actif (UI-07, ANA-01, ANA-02, UI-06, IA-PRD-01, EXT-23) : l'identité de l'instrument, puis
+ * une barre d'onglets collante. L'onglet est dans l'adresse ; l'inventaire de ce qui vit dans chacun
+ * est tenu dans `docs/inventaires/fiche-instrument.md`.
  */
 export function InstrumentPage() {
   const { symbol = "" } = useParams();
   const sheet = useInstrumentSheet(symbol);
   const { hasPermission } = useCurrentUser();
   const problem = sheet.error === null ? null : toProblem(sheet.error);
+  const canUseAi = hasPermission(AI_PERMISSION);
+  const [tab, selectTab] = useUrlTab(canUseAi ? ALL_TABS : TABS_WITHOUT_AI);
 
   return (
     <div className="flex flex-col gap-6">
@@ -136,30 +231,14 @@ export function InstrumentPage() {
               </ButtonLink>
             )}
           </header>
-          <InstrumentQuoteCard instrument={sheet.instrument} />
-          <InstrumentChartCard instrument={sheet.instrument} />
-          {hasPermission(AI_PERMISSION) && (
-            <>
-              <TrendPredictionCard symbol={sheet.instrument.symbol} />
-              <MarketSignalsCard symbol={sheet.instrument.symbol} />
-              <AssetScoreCard symbol={sheet.instrument.symbol} />
-              <SentimentCard symbol={sheet.instrument.symbol} />
-            </>
-          )}
-          <InstrumentFundamentalsCard instrument={sheet.instrument} />
-          <NewsCard
-            symbol={sheet.instrument.symbol}
-            title={`Actualités : ${sheet.instrument.name}`}
-            description={NEWS_DESCRIPTIONS[sheet.instrument.assetClass]}
+          <StickyTabs
+            label="Parties de la fiche"
+            value={tab}
+            onValueChange={selectTab}
+            stickyTopClassName="top-2"
+            aside={<InstrumentBarQuote instrument={sheet.instrument} />}
+            items={instrumentTabs(sheet.instrument, canUseAi)}
           />
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <InstrumentTermsCard instrument={sheet.instrument} />
-            <TradingHoursCard market={sheet.instrument.market} />
-          </div>
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <OfficialLinksCard instrument={sheet.instrument} />
-            <InstrumentHistoryCard instrument={sheet.instrument} />
-          </div>
         </>
       )}
     </div>

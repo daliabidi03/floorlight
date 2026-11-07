@@ -29,7 +29,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
   }) => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, "trader@floorlight.test");
-    await page.goto("/markets/OAT-2036");
+    await page.goto("/markets/OAT-2036?onglet=fondamentaux");
     await expect(page.getByRole("heading", { name: "Laboratoire de courbe" })).toBeVisible();
     await expect(page.getByText("Prix sur votre courbe")).toBeVisible();
     await page.getByRole("radio", { name: "Vasicek" }).click();
@@ -165,6 +165,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
       "lundi 09:00 → lundi 17:30",
     );
     // Liens officiels (étape 3e) : relations investisseurs et place, avec leur vérification
+    await page.getByRole("tab", { name: "Liens officiels" }).click();
     const links = page.getByRole("list", { name: "Liens officiels : Airbus" });
     await expect(links.getByRole("link", { name: /Relations investisseurs/ })).toHaveAttribute(
       "href",
@@ -244,14 +245,14 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(page.getByText(/Source : exchange_calendars .*calendrier XNYS/)).toBeVisible();
 
     // Une paire avec le dinar : la zone Tunisie est suivie (BCT, INS ; étape 3, ADR-014 D5)
-    await page.goto("/markets/USDTND");
+    await page.goto("/markets/USDTND?onglet=fondamentaux");
     await expect(
       page.getByRole("columnheader", { name: "Tunisie (TND)", exact: true }),
     ).toBeVisible();
     await page.screenshot({ path: testInfo.outputPath("fiche-usdtnd.png"), fullPage: true });
 
     // Une zone que Floorlight ne suit pas : dit, aucun écart inventé
-    await page.goto("/markets/USDINR");
+    await page.goto("/markets/USDINR?onglet=fondamentaux");
     await expect(
       page.getByText(
         "Floorlight ne suit pas encore le taux directeur ni l'inflation de cette zone : INR.",
@@ -266,7 +267,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, "analyste@floorlight.test");
 
-    await page.goto("/markets/AIR");
+    await page.goto("/markets/AIR?onglet=graphique");
     const card = page.getByRole("region", { name: "Cours de Airbus" });
     await expect(card.getByText(/En EUR, une bougie par 1 jour, du /)).toBeVisible();
     // Historique de 5 ans au moins (ANA-03) : réel s'il a été importé, sinon synthétique
@@ -312,7 +313,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
 
     // 1 minute sur le Forex : des bougies si le marché a coté depuis le démarrage du moteur,
     // sinon (week-end) l'explication de l'état vide
-    await page.goto("/markets/EURUSD");
+    await page.goto("/markets/EURUSD?onglet=graphique");
     const forex = page.getByRole("region", { name: "Cours de Euro / Dollar américain" });
     await forex.getByRole("radio", { name: "1 minute" }).click();
     await expect(
@@ -390,7 +391,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await signIn(page, "instructeur@floorlight.test");
 
     // ANA-02 : comptes 2025 publiés à la SEC, ratios au cours du moment
-    await page.goto("/markets/KO");
+    await page.goto("/markets/KO?onglet=fondamentaux");
     const card = page.getByRole("region", { name: "Analyse fondamentale" });
     const accounts = card.getByRole("table", { name: "Comptes de l'exercice 2025 et de 2024" });
     await expect(accounts.getByRole("row", { name: /Chiffre d'affaires/ })).toContainText(
@@ -412,7 +413,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await card.screenshot({ path: testInfo.outputPath("fondamental-action.png") });
 
     // TotalEnergies publie en USD et cote en EUR : rapport ESEF, BPA converti
-    await page.goto("/markets/TTE");
+    await page.goto("/markets/TTE?onglet=fondamentaux");
     await expect(
       card.getByRole("table", { name: "Comptes de l'exercice 2025 et de 2024" }),
     ).toContainText("proposé au titre de 2025");
@@ -422,7 +423,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
 
     // Toyota dépose un 20-F à la SEC (étape 3, ADR-014) : exercice clos le 31/03/2025, et le
     // rapport suivant, déjà dû, n'a pas encore ses chiffres structurés
-    await page.goto("/markets/7203");
+    await page.goto("/markets/7203?onglet=fondamentaux");
     await expect(card.getByText("Comptes d'un exercice ancien")).toBeVisible();
     await expect(
       card.getByRole("link", {
@@ -431,12 +432,12 @@ test.describe("marchés sur la plateforme démarrée", () => {
     ).toHaveAttribute("href", /^https:\/\/www\.sec\.gov\/Archives\/edgar\/data\/1094517\//);
 
     // Siemens : aucune source structurée, gratuite et vérifiée ; la fiche dit pourquoi
-    await page.goto("/markets/SIE");
+    await page.goto("/markets/SIE?onglet=fondamentaux");
     await expect(card.getByText("Comptes annuels non disponibles")).toBeVisible();
     await expect(card.getByText(/aucun dépôt allemand/)).toBeVisible();
 
     // Une paire : taux directeur et inflation des deux zones, et leur écart
-    await page.goto("/markets/EURUSD");
+    await page.goto("/markets/EURUSD?onglet=fondamentaux");
     const zones = card.getByRole("table", { name: "Taux directeur et inflation des deux zones" });
     await expect(zones.getByRole("columnheader", { name: "Zone euro (EUR)" })).toBeVisible();
     await expect(zones.getByRole("row", { name: /Taux directeur/ })).toContainText(/pt/);
@@ -444,7 +445,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await card.screenshot({ path: testInfo.outputPath("fondamental-devises.png") });
 
     // Une obligation : rendement actuariel et notes de l'État émetteur, avec leur source
-    await page.goto("/markets/OAT-2036");
+    await page.goto("/markets/OAT-2036?onglet=fondamentaux");
     const ratings = card.getByRole("table", {
       name: "Notation de l'État émetteur : France",
     });
@@ -454,7 +455,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await card.screenshot({ path: testInfo.outputPath("fondamental-obligation.png") });
 
     // Une matière première : les facteurs d'offre et de demande, et ce qu'il faut suivre
-    await page.goto("/markets/CL");
+    await page.goto("/markets/CL?onglet=fondamentaux");
     const factors = card.getByRole("list", {
       name: "Facteurs d'offre et de demande : Pétrole brut WTI",
     });
@@ -561,6 +562,10 @@ test.describe("marchés sur la plateforme démarrée", () => {
       .getByRole("link", { name: /Dollar américain \/ Dinar tunisien/ })
       .click();
     await expect(page).toHaveURL(/\/markets\/USDTND$/);
+    await expect(
+      page.getByRole("heading", { level: 1, name: /Dollar américain \/ Dinar tunisien/ }),
+    ).toBeVisible();
+    await page.getByRole("tab", { name: "Actualités et sentiment" }).click();
     const pairNews = page.getByRole("region", {
       name: "Actualités : Dollar américain / Dinar tunisien",
     });
@@ -608,5 +613,38 @@ test.describe("marchés sur la plateforme démarrée", () => {
       const results = await new AxeBuilder({ page }).withRules(["target-size"]).analyze();
       expect(results.violations, `décalage de ${String(offset)} px`).toEqual([]);
     }
+  });
+});
+
+test.describe("fiche à onglets et tri du catalogue (EXT-22, EXT-23)", () => {
+  test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
+
+  test("trie tout le catalogue, garde le tri dans l'adresse et la fiche ouvre ses onglets", async ({
+    page,
+  }) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "trader@floorlight.test");
+    await page.goto("/markets");
+
+    await page.getByRole("button", { name: /^Variation : trier par ordre décroissant/ }).click();
+    await expect(page).toHaveURL(/tri=variation&ordre=desc/);
+    await expect(page.getByRole("columnheader", { name: /Variation/ })).toHaveAttribute(
+      "aria-sort",
+      "descending",
+    );
+
+    await page.goto("/markets/KO?onglet=technique");
+    await expect(page.getByRole("tab", { name: "Technique" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(page.getByRole("region", { name: "Lecture des indicateurs" })).toContainText(
+      "RSI 14",
+    );
+
+    await page.getByRole("tab", { name: "Liens officiels" }).click();
+    await expect(page).toHaveURL(/onglet=liens/);
+    await expect(page.getByRole("heading", { name: "Liens officiels" })).toBeVisible();
+    expect(consoleProblems).toEqual([]);
   });
 });

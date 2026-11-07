@@ -37,7 +37,7 @@ describe("score de l'actif sur sa fiche (IA-PRD-04)", () => {
 
   it("donne les deux notes, l'incertitude, la référence et l'explication", async () => {
     stubInstrument({ [ROUTE]: scored() });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=prediction`);
 
     const card = await screen.findByRole("region", { name: CARD });
     expect(await within(card).findByText("72")).toBeInTheDocument();
@@ -53,7 +53,7 @@ describe("score de l'actif sur sa fiche (IA-PRD-04)", () => {
 
   it("explique aussi la note de performance", async () => {
     stubInstrument({ [ROUTE]: scored() });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=prediction`);
     const user = userEvent.setup();
 
     const card = await screen.findByRole("region", { name: CARD });
@@ -64,7 +64,7 @@ describe("score de l'actif sur sa fiche (IA-PRD-04)", () => {
 
   it("dit quand l'instrument n'a pas servi à l'apprentissage", async () => {
     stubInstrument({ [ROUTE]: scored({ isInBasket: false }) });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=prediction`);
 
     const card = await screen.findByRole("region", { name: CARD });
     expect(await within(card).findByText("Instrument hors du panier appris")).toBeInTheDocument();
@@ -72,7 +72,7 @@ describe("score de l'actif sur sa fiche (IA-PRD-04)", () => {
 
   it("n'invente aucune note sans modèle", async () => {
     stubInstrument();
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=prediction`);
 
     const card = await screen.findByRole("region", { name: CARD });
     expect(await within(card).findByText("Pas encore de note pour cet instrument")).toBeVisible();
@@ -87,7 +87,7 @@ describe("score de l'actif sur sa fiche (IA-PRD-04)", () => {
           ? jsonResponse(503, { title: "Indisponible", status: 503, detail: "Modèle injoignable." })
           : scored()(init, url),
     });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=prediction`);
     const user = userEvent.setup();
 
     const card = await screen.findByRole("region", { name: CARD });
@@ -114,7 +114,7 @@ describe("score de l'actif sur sa fiche (IA-PRD-04)", () => {
       "POST /api/v1/ai/asset-analyses": keep,
       "GET /api/v1/ai/asset-analyses": () => jsonResponse(200, []),
     });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=prediction`);
     const user = userEvent.setup();
 
     const card = await screen.findByRole("region", { name: CARD });

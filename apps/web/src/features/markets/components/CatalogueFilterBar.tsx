@@ -22,11 +22,11 @@ interface CatalogueFilterBarProps {
 }
 
 /**
- * Barre de filtres de l'écran Marchés (ADR-016 D9, refonte 2 ADR-022 D10, B3 ADR-022 D14),
- * une seule ligne, collante sur un écran large : la recherche intelligente, le bouton « Filtres »
- * qui ouvre les autres (place, secteur, devise, ouvert maintenant, variation du jour) en disant
- * combien sont choisis, et les classes d'actifs en pilules. Les filtres actifs sont des pastilles
- * sous la barre ; tout vit dans l'adresse (un lien les partage).
+ * Barre de filtres de l'écran Marchés (ADR-016 D9, refonte 2 ADR-022 D10, EXT-22), une seule
+ * ligne dès la tablette, collante sur un écran large : la recherche intelligente, les classes
+ * d'actifs en pilules, puis le bouton « Filtres » qui ouvre les autres (place, secteur, devise,
+ * ouvert maintenant, variation du jour) en disant combien sont choisis. Les filtres actifs sont
+ * des pastilles sous la barre ; tout vit dans l'adresse (un lien les partage).
  */
 export function CatalogueFilterBar({
   query,
@@ -42,48 +42,48 @@ export function CatalogueFilterBar({
       <div
         role="group"
         aria-label="Filtres des instruments"
-        className="glass-bar z-20 flex flex-col gap-2 rounded-card border border-border p-2 xl:sticky xl:top-2 xl:flex-row xl:items-center"
+        className="glass-bar z-20 flex flex-col gap-2 rounded-card border border-border p-2 md:flex-row md:items-center xl:sticky xl:top-2"
       >
-        <div className="flex min-w-0 items-center gap-2 xl:w-[19rem] xl:shrink-0">
-          <TextField
-            label="Rechercher un instrument"
-            isLabelHidden
-            type="search"
-            value={query.text}
-            onChange={(event) => {
-              onChange({ ...query, text: event.target.value });
+        <TextField
+          label="Rechercher un instrument"
+          isLabelHidden
+          type="search"
+          value={query.text}
+          onChange={(event) => {
+            onChange({ ...query, text: event.target.value });
+          }}
+          placeholder="Symbole, nom, ISIN…"
+          maxLength={50}
+          className="min-w-0 md:w-56 md:shrink-0"
+        />
+        <div className="min-w-0 flex-1">
+          <FilterPills
+            label="Classe d'actif"
+            layout="line"
+            value={query.assetClass}
+            allOption={{
+              label: "Toutes",
+              count:
+                assetClassCounts === null
+                  ? null
+                  : assetClassCounts.reduce((sum, item) => sum + item.count, 0),
             }}
-            placeholder="Symbole, nom, ISIN…"
-            maxLength={50}
-            className="min-w-0 flex-1"
-          />
-          <CatalogueFiltersDialog
-            query={query}
-            facets={facets}
-            marketsByCode={marketsByCode}
-            totalCount={totalCount}
-            onChange={onChange}
+            options={ASSET_CLASSES.map((assetClass) => ({
+              value: assetClass,
+              label: ASSET_CLASS_LABELS[assetClass].plural,
+              count: countOf(assetClassCounts, assetClass),
+            }))}
+            onChange={(assetClass) => {
+              onChange({ ...query, assetClass });
+            }}
           />
         </div>
-        <FilterPills
-          label="Classe d'actif"
-          layout="line"
-          value={query.assetClass}
-          allOption={{
-            label: "Toutes",
-            count:
-              assetClassCounts === null
-                ? null
-                : assetClassCounts.reduce((sum, item) => sum + item.count, 0),
-          }}
-          options={ASSET_CLASSES.map((assetClass) => ({
-            value: assetClass,
-            label: ASSET_CLASS_LABELS[assetClass].plural,
-            count: countOf(assetClassCounts, assetClass),
-          }))}
-          onChange={(assetClass) => {
-            onChange({ ...query, assetClass });
-          }}
+        <CatalogueFiltersDialog
+          query={query}
+          facets={facets}
+          marketsByCode={marketsByCode}
+          totalCount={totalCount}
+          onChange={onChange}
         />
       </div>
       <ActiveFilterChips
@@ -95,7 +95,7 @@ export function CatalogueFilterBar({
           },
         }))}
         onClearAll={() => {
-          onChange(EMPTY_CATALOGUE_QUERY);
+          onChange({ ...EMPTY_CATALOGUE_QUERY, sort: query.sort });
         }}
       />
     </>

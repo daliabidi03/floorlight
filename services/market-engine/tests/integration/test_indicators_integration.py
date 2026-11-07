@@ -74,7 +74,7 @@ def test_badly_written_indicators_are_explained(
     unknown = api.get(ROUTE, params={"specs": ["VWAP:20"]}, headers=authorization())
     too_many = api.get(
         ROUTE,
-        params={"specs": ["SMA:10", "SMA:20", "SMA:50", "SMA:100", "SMA:200"]},
+        params={"specs": ["SMA:5", "SMA:10", "SMA:20", "SMA:50", "SMA:100", "SMA:150", "SMA:200"]},
         headers=authorization(),
     )
     missing = api.get(ROUTE, headers=authorization())

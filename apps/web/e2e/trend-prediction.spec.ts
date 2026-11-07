@@ -98,7 +98,7 @@ test.describe("prédiction de tendance sur la plateforme démarrée", () => {
     const trader = await traderContext.newPage();
     const traderProblems = collectConsoleProblems(trader);
     await signIn(trader, "trader@floorlight.test");
-    await trader.goto(`/markets/${SYMBOL}`);
+    await trader.goto(`/markets/${SYMBOL}?onglet=prediction`);
     const card = trader.getByRole("region", { name: "Tendance prévue par l'IA" });
     await expect(card.getByText(/^(Hausse prévue|Baisse prévue|Pas de sens net)$/)).toBeVisible({
       timeout: 60_000,

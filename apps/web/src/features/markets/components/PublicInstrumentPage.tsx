@@ -1,51 +1,50 @@
-import { ArrowLeft, Lock } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router";
 
 import { toProblem } from "@/shared/lib/api/problem";
-import { formatDateTime } from "@/shared/i18n/format";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
+import { useUrlTab } from "@/shared/lib/use-url-tab";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
-import { ChangeValue } from "@/shared/ui/ChangeValue";
-import { DataBadge } from "@/shared/ui/DataBadge";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
-import { TakeawayLine } from "@/shared/ui/TakeawayLine";
+import { StickyTabs } from "@/shared/ui/StickyTabs";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { usePublicInstrumentSheet } from "../hooks/usePublicInstrumentSheet";
-import { chartTakeaway } from "../utils/chart-data";
 import { ASSET_CLASS_GLOSSARY_CODES, ASSET_CLASS_LABELS } from "../utils/labels";
-import { formatPrice } from "../utils/price-format";
-import { changeRatioOf, QUOTE_SOURCE_BADGES } from "../utils/public-quote";
 import { InstrumentTermsCard } from "./InstrumentTermsCard";
 import { NewsArticleItem } from "./NewsArticleItem";
 import { NonTradableBadge } from "./NonTradableBadge";
 import { InstrumentHistoryCard } from "./InstrumentHistoryCard";
 import { OfficialLinksCard } from "./OfficialLinksCard";
-import { PriceChart } from "./PriceChart";
+import { PublicInstrumentOverview } from "./PublicInstrumentOverview";
 import { SessionStateBadge } from "./SessionStateBadge";
 import { SourcesLine } from "./SourcesLine";
 import { TradingHoursCard } from "./TradingHoursCard";
 
-const VISIBLE_DAYS = 130;
+const TABS = ["apercu", "actualites", "donnees", "liens"] as const;
 
 /**
- * La fiche d'un instrument pour un visiteur (ADR-029 D2, D3) : son identité, son cours et son
- * graphique s'il est affichable (sinon, la raison et la connexion), ses caractéristiques, ses
- * horaires, ses liens officiels et ses derniers titres. Passer un ordre demande un compte.
+ * La fiche d'un instrument pour un visiteur (ADR-029 D2, D3, EXT-23) : son identité, puis ses
+ * onglets : son cours et son graphique s'il est affichable, ses derniers titres, ses
+ * caractéristiques et horaires, ses liens officiels. Passer un ordre demande un compte.
  */
 export function PublicInstrumentPage() {
   const { symbol = "" } = useParams();
-  const sheet = usePublicInstrumentSheet(symbol);
+  const [tab, selectTab] = useUrlTab(TABS);
+  const sheet = usePublicInstrumentSheet(symbol, {
+    hasChart: tab === "apercu",
+    hasNews: tab === "actualites",
+  });
   const timezone = usePreferencesStore((state) => state.timezone);
   const problem = sheet.error === null ? null : toProblem(sheet.error);
   const instrument = sheet.instrument;
   const loginPath = `/login?redirection=${encodeURIComponent(`/markets/${symbol}`)}`;
 
   return (
-    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 md:px-6">
+    <div className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-6 px-4 py-10 md:px-6">
       <Link
         to="/markets"
         className="inline-flex w-fit items-center gap-1 text-sm text-text-muted hover:text-text"
@@ -99,104 +98,70 @@ export function PublicInstrumentPage() {
             </span>
           </header>
 
-          {instrument.quote !== null && !instrument.isQuoteReserved ? (
-            <Card title="Dernier cours">
-              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-                <span className="font-numeric text-3xl text-text">
-                  {formatPrice(instrument.quote.price, instrument.tickSize)}{" "}
-                  <span className="text-base text-text-muted">{instrument.currency}</span>
-                </span>
-                <ChangeValue
-                  ratio={changeRatioOf(instrument.quote.price, instrument.quote.previousClose)}
-                  className="text-lg"
-                />
-                <DataBadge kind={QUOTE_SOURCE_BADGES[instrument.quote.source]} />
-              </div>
-              <p className="mt-2 text-sm text-text-muted">
-                Depuis la clôture de la veille, au{" "}
-                {formatDateTime(instrument.quote.quotedAt, timezone)}.
-              </p>
-            </Card>
-          ) : instrument.isQuoteReserved ? (
-            <Card title="Dernier cours">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-                <p className="flex max-w-2xl items-start gap-3 text-text">
-                  <Lock size={18} aria-hidden="true" className="mt-0.5 shrink-0 text-accent-text" />
-                  <span>
-                    Réservé aux inscrits.{" "}
-                    <span className="text-text-muted">{instrument.reservedReason}</span>{" "}
-                    <Link
-                      to="/sources#cours-reserves"
-                      className="text-accent-text underline underline-offset-4"
-                    >
-                      Pourquoi ?
-                    </Link>
-                  </span>
-                </p>
-                <span className="flex shrink-0 flex-wrap gap-2">
-                  <ButtonLink to={loginPath} variant="secondary">
-                    Se connecter
-                  </ButtonLink>
-                  <ButtonLink to="/register">Commencer gratuitement</ButtonLink>
-                </span>
-              </div>
-            </Card>
-          ) : null}
-
-          {/* Une seule carte : le graphique remplace son squelette, sans la recréer */}
-          {!instrument.isQuoteReserved &&
-            (sheet.bars === null ? sheet.chartError === null : sheet.bars.length > 0) && (
-              <Card title="Un an de séances" description="Clôture de chaque séance.">
-                {sheet.bars === null ? (
-                  <div aria-busy="true">
-                    <Skeleton className="h-90 w-full" />
-                  </div>
-                ) : (
-                  <>
-                    <PriceChart
-                      bars={sheet.bars}
-                      chartType="line"
-                      timeframe="D1"
-                      tickSize={instrument.tickSize}
-                      timezone={timezone}
-                      visibleBars={VISIBLE_DAYS}
-                      description={`Graphique en ligne du cours de ${instrument.name}, une séance par point, sur un an.`}
+          <StickyTabs
+            label="Parties de la fiche"
+            value={tab}
+            onValueChange={selectTab}
+            stickyTopClassName="top-[4.5rem]"
+            items={[
+              {
+                value: "apercu",
+                label: "Aperçu",
+                content: (
+                  <PublicInstrumentOverview
+                    instrument={instrument}
+                    sheet={sheet}
+                    timezone={timezone}
+                    loginPath={loginPath}
+                  />
+                ),
+              },
+              {
+                value: "actualites",
+                label: "Actualités",
+                content:
+                  sheet.headlines === null ? (
+                    <Skeleton className="h-64 w-full" />
+                  ) : sheet.headlines.articles.length > 0 ? (
+                    <Card title={`Actualités : ${instrument.name}`}>
+                      <ul className="flex flex-col gap-4">
+                        {sheet.headlines.articles.map((article) => (
+                          <NewsArticleItem
+                            key={article.link}
+                            article={article}
+                            timezone={timezone}
+                          />
+                        ))}
+                      </ul>
+                      <SourcesLine sources={sheet.headlines.sources} timezone={timezone} />
+                    </Card>
+                  ) : (
+                    <EmptyState
+                      title="Pas de titre récent"
+                      description="Aucune actualité récente ne cite cet instrument."
                     />
-                    <TakeawayLine>
-                      {chartTakeaway(
-                        sheet.bars,
-                        "D1",
-                        timezone,
-                        instrument.tickSize,
-                        instrument.currency,
-                      )}
-                    </TakeawayLine>
-                    <SourcesLine sources={sheet.chartSources} timezone={timezone} />
-                  </>
-                )}
-              </Card>
-            )}
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <InstrumentTermsCard instrument={instrument} />
-            <TradingHoursCard market={instrument.market} />
-          </div>
-
-          {sheet.headlines !== null && sheet.headlines.articles.length > 0 && (
-            <Card title={`Actualités : ${instrument.name}`}>
-              <ul className="flex flex-col gap-4">
-                {sheet.headlines.articles.map((article) => (
-                  <NewsArticleItem key={article.link} article={article} timezone={timezone} />
-                ))}
-              </ul>
-              <SourcesLine sources={sheet.headlines.sources} timezone={timezone} />
-            </Card>
-          )}
-
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <OfficialLinksCard instrument={instrument} />
-            <InstrumentHistoryCard instrument={instrument} />
-          </div>
+                  ),
+              },
+              {
+                value: "donnees",
+                label: "Données et provenance",
+                content: (
+                  <div className="flex flex-col gap-6">
+                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+                      <InstrumentTermsCard instrument={instrument} />
+                      <TradingHoursCard market={instrument.market} />
+                    </div>
+                    <InstrumentHistoryCard instrument={instrument} />
+                  </div>
+                ),
+              },
+              {
+                value: "liens",
+                label: "Liens officiels",
+                content: <OfficialLinksCard instrument={instrument} />,
+              },
+            ]}
+          />
 
           {instrument.isTradable && (
             <p className="flex flex-wrap items-center gap-3 border-t border-border pt-6 text-text-muted">

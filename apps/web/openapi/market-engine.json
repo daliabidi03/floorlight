@@ -794,6 +794,35 @@
               "default": 50,
               "title": "Size"
             }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SortColumn"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Colonne de tri ; un cours réservé reste à la fin",
+              "title": "Sort"
+            },
+            "description": "Colonne de tri ; un cours réservé reste à la fin"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection",
+              "description": "Sens du tri",
+              "default": "ASC"
+            },
+            "description": "Sens du tri"
           }
         ],
         "responses": {
@@ -1858,6 +1887,35 @@
               "default": 50,
               "title": "Size"
             }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SortColumn"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Colonne de tri ; sans elle, les mieux trouvés",
+              "title": "Sort"
+            },
+            "description": "Colonne de tri ; sans elle, les mieux trouvés"
+          },
+          {
+            "name": "order",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/SortDirection",
+              "description": "Sens du tri",
+              "default": "ASC"
+            },
+            "description": "Sens du tri"
           }
         ],
         "responses": {
@@ -28307,6 +28365,26 @@
         ],
         "title": "SimulationModel",
         "description": "Modèle de prix d'un instrument (`simulation_parameters.model`)."
+      },
+      "SortColumn": {
+        "type": "string",
+        "enum": [
+          "NAME",
+          "LAST_PRICE",
+          "DAY_CHANGE",
+          "MARKET",
+          "SECTOR",
+          "CURRENCY"
+        ],
+        "title": "SortColumn"
+      },
+      "SortDirection": {
+        "type": "string",
+        "enum": [
+          "ASC",
+          "DESC"
+        ],
+        "title": "SortDirection"
       },
       "SourceState": {
         "type": "string",

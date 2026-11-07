@@ -1,4 +1,5 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "@/test/fake-api";
@@ -11,6 +12,16 @@ import {
 import { jsonResponse, renderAppAt } from "@/test/render";
 
 const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
+/** L'inventaire de `docs/inventaires/fiche-instrument.md`, onglet par onglet. */
+const TABS_AND_CARDS: [string, RegExp[]][] = [
+  ["Aperçu", [/^Cotation/, /^Caractéristiques/, /^Horaires/]],
+  ["Graphique", [/^Cours de/]],
+  ["Technique", [/^Lecture des indicateurs/]],
+  ["Fondamentaux", [/Analyse fondamentale/]],
+  ["Actualités et sentiment", [/^Actualités/]],
+  ["Données et provenance", [/^Historique/]],
+  ["Liens officiels", [/Liens officiels/]],
+];
 
 const TREASURY_2035 = fakeInstrumentDetail({
   symbol: "UST-2035",
@@ -241,6 +252,65 @@ describe("Fiche actif (TRD-01, UI-07)", () => {
     expect(
       screen.getByText(/au 02\/10\/2026\. Source : Clôture du 02\/10\/2026/),
     ).toHaveTextContent(/18\s703,05 TND/);
+  });
+
+  it("rien de l'ancienne fiche ne disparaît : chaque carte vit dans son onglet (EXT-23)", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
+    await renderAppAt("/markets/EURUSD");
+    const user = userEvent.setup();
+
+    for (const [tab, headings] of TABS_AND_CARDS) {
+      await user.click(await screen.findByRole("tab", { name: tab }));
+      for (const heading of headings) {
+        expect(await screen.findByRole("heading", { name: heading })).toBeInTheDocument();
+      }
+    }
+  });
+
+  it("garde l'onglet dans l'adresse, et l'ouvre au rechargement (EXT-23)", async () => {
+    stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
+    const { router } = await renderAppAt("/markets/EURUSD?onglet=liens");
+
+    expect(await screen.findByRole("tab", { name: "Liens officiels" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+
+    await userEvent.setup().click(screen.getByRole("tab", { name: "Graphique" }));
+
+    expect(router.state.location.search).toBe("?onglet=graphique");
+  });
+
+  it("ne charge le contenu d'un onglet qu'au clic (EXT-23)", async () => {
+    const fetchSpy = stubPlatform({ ...sessionHandlers(TRADER), ...marketHandlers() });
+    await renderAppAt("/markets/EURUSD");
+    await screen.findByRole("tab", { name: "Aperçu" });
+
+    const asked = () => fetchSpy.mock.calls.map(([input]) => input);
+    expect(asked().some((url) => url.includes("/fundamentals"))).toBe(false);
+    expect(asked().some((url) => url.includes("/candles"))).toBe(false);
+
+    await userEvent.setup().click(screen.getByRole("tab", { name: "Fondamentaux" }));
+
+    await waitFor(() => {
+      expect(asked().some((url) => url.includes("/fundamentals"))).toBe(true);
+    });
+  });
+
+  it("n'ouvre pas la prédiction à un compte sans IA, même par l'adresse (EXT-23)", async () => {
+    const noAi = fakeAccount({
+      roles: ["TRADER"],
+      permissions: TRADER_PERMISSIONS.filter((permission) => permission !== "ai:use"),
+    });
+    stubPlatform({ ...sessionHandlers(noAi), ...marketHandlers() });
+    await renderAppAt("/markets/EURUSD?onglet=prediction");
+
+    expect(await screen.findByRole("tab", { name: "Aperçu" })).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    expect(screen.queryByRole("tab", { name: "Prédiction IA" })).not.toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Actualités" })).toBeInTheDocument();
   });
 
   it("explique qu'un symbole inconnu n'existe pas, avec un lien vers les marchés", async () => {

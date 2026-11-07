@@ -8,6 +8,7 @@ donnerait avec les autres filtres choisis : un filtre ne compte pas contre ses p
 peut donc toujours passer d'une place à l'autre sans tout effacer.
 """
 
+import unicodedata
 from collections import Counter
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -38,12 +39,49 @@ def day_move_of(change: Decimal) -> DayMove | None:
 
 
 @dataclass(frozen=True, slots=True)
+class QuoteFigures:
+    """Le dernier cours et la clôture de la veille d'un instrument, pour le tri (EXT-22)."""
+
+    price: Decimal
+    previous_close: Decimal
+
+    @property
+    def day_change_ratio(self) -> Decimal | None:
+        """La variation affichée par la liste ; sans clôture de la veille, elle n'existe pas."""
+        if self.previous_close <= 0:
+            return None
+        return self.price / self.previous_close - 1
+
+
+@dataclass(frozen=True, slots=True)
 class LiveState:
-    """Ce qui change pendant la séance : les instruments négociables maintenant et le sens de leur
-    variation du jour. Un instrument sans cotation publiée n'a pas de sens."""
+    """Ce qui change pendant la séance : les instruments négociables maintenant, le sens de leur
+    variation du jour et leurs chiffres. Un instrument sans cotation publiée n'a ni sens ni chiffre.
+    """
 
     tradable_now: frozenset[str] = frozenset()
     moves: Mapping[str, DayMove] = field(default_factory=dict)
+    figures: Mapping[str, QuoteFigures] = field(default_factory=dict)
+
+
+class SortColumn(StrEnum):
+    NAME = "NAME"
+    LAST_PRICE = "LAST_PRICE"
+    DAY_CHANGE = "DAY_CHANGE"
+    MARKET = "MARKET"
+    SECTOR = "SECTOR"
+    CURRENCY = "CURRENCY"
+
+
+class SortDirection(StrEnum):
+    ASC = "ASC"
+    DESC = "DESC"
+
+
+@dataclass(frozen=True, slots=True)
+class CatalogueSort:
+    column: SortColumn
+    direction: SortDirection = SortDirection.ASC
 
 
 class Criterion(StrEnum):
@@ -168,6 +206,48 @@ def filter_catalogue(
         day_moves=_counts(counted[Criterion.DAY_MOVE], lambda item: live.moves.get(item.symbol)),
     )
     return FilteredCatalogue(kept, facets)
+
+
+def _plain_text(text: str) -> str:
+    """Sans accents ni casse : « Électricité » se range avec le E."""
+    decomposed = unicodedata.normalize("NFD", text)
+    return "".join(letter for letter in decomposed if not unicodedata.combining(letter)).casefold()
+
+
+def _sort_value(
+    instrument: Instrument, column: SortColumn, live: LiveState
+) -> Decimal | str | None:
+    figures = live.figures.get(instrument.symbol)
+    match column:
+        case SortColumn.NAME:
+            return _plain_text(instrument.name)
+        case SortColumn.LAST_PRICE:
+            return None if figures is None else figures.price
+        case SortColumn.DAY_CHANGE:
+            return None if figures is None else figures.day_change_ratio
+        case SortColumn.MARKET:
+            return _plain_text(instrument.market_code)
+        case SortColumn.SECTOR:
+            return None if instrument.sector is None else instrument.sector.value
+        case SortColumn.CURRENCY:
+            return instrument.currency
+
+
+def sort_instruments(
+    instruments: Sequence[Instrument], sort: CatalogueSort, live: LiveState
+) -> list[Instrument]:
+    """Le catalogue trié sur une colonne, dans les deux sens (EXT-22). Un instrument sans valeur
+    reste à la fin dans les deux sens ; à égalité, chacun garde sa place d'origine."""
+    known: list[tuple[Decimal | str, Instrument]] = []
+    unknown: list[Instrument] = []
+    for instrument in instruments:
+        value = _sort_value(instrument, sort.column, live)
+        if value is None:
+            unknown.append(instrument)
+        else:
+            known.append((value, instrument))
+    known.sort(key=lambda pair: pair[0], reverse=sort.direction is SortDirection.DESC)
+    return [instrument for _, instrument in known] + unknown
 
 
 def page_of(instruments: Sequence[Instrument], page: int, size: int) -> InstrumentPage:

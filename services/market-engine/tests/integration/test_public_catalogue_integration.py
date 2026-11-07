@@ -96,3 +96,16 @@ def test_public_headlines_can_be_filtered_by_instrument(api: TestClient) -> None
     assert response.status_code == 200
     assert response.headers["cache-control"] == "public, max-age=15"
     assert malformed.status_code == 400
+
+
+def test_a_visitor_sorts_on_displayable_quotes_only(api: TestClient, redis_client: Redis) -> None:
+    """Le plus haut cours est réservé : le tri d'un visiteur ne doit pas le trahir (EXT-22)."""
+    publish(redis_client, RESERVED, "60.00", "9000000.00")
+    publish(redis_client, DISPLAYABLE, "10.00", "10.40")
+
+    page = api.get(PAGE, params={"sort": "LAST_PRICE", "order": "DESC", "size": 200})
+
+    assert page.status_code == 200
+    symbols = [row["instrument"]["symbol"] for row in page.json()["items"]]
+    assert symbols[0] != RESERVED
+    assert DISPLAYABLE in symbols

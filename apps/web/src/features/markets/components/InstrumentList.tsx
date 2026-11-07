@@ -5,6 +5,7 @@ import type {
   InstrumentSummary,
   MarketResponse,
   MarketStatusResponse,
+  SortColumn,
 } from "@/shared/lib/api/generated/market-engine";
 import { formatNumber } from "@/shared/i18n/format";
 import type { GlossaryCode } from "@/shared/lib/glossary";
@@ -16,6 +17,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import type { LiveQuote } from "../api/quote-store";
 import { useLiveQuotes } from "../hooks/useLiveQuotes";
+import { ariaSortOf, type CatalogueSort } from "../utils/catalogue-query";
 import { ASSET_CLASS_LABELS } from "../utils/labels";
 import { quoteFreshness } from "../utils/quote-freshness";
 import { instrumentTransitionName } from "../utils/view-transition";
@@ -24,6 +26,7 @@ import { NonTradableBadge } from "./NonTradableBadge";
 import { PriceChange } from "./PriceChange";
 import { QuoteSourceMark } from "./QuoteSourceMark";
 import { SessionStateBadge } from "./SessionStateBadge";
+import { SortHeader } from "./SortHeader";
 
 /** Hauteur fixe d'une ligne : la liste virtuelle place chaque ligne sans la mesurer. */
 const ROW_HEIGHT_PX = 76;
@@ -39,13 +42,23 @@ const COLUMNS =
   "grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_minmax(0,0.9fr)_minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,0.6fr)] items-center gap-3 px-4";
 const NO_QUOTE = <span className="text-text-muted">—</span>;
 /** En-têtes, chacun avec sa bulle du glossaire central (EXT-08) ; 4 colonnes cachées sur mobile. */
-const HEADERS: { label: string; code: GlossaryCode; className: string }[] = [
-  { label: "Instrument", code: "instrument", className: "flex" },
-  { label: "Dernier cours", code: "last-price", className: "flex justify-end" },
-  { label: "Variation", code: "price-change", className: "hidden justify-end md:flex" },
-  { label: "Place de cotation", code: "exchange", className: "hidden md:flex" },
-  { label: "Secteur", code: "sector", className: "hidden md:flex" },
-  { label: "Devise", code: "quote-currency", className: "hidden md:flex" },
+const HEADERS: { label: string; code: GlossaryCode; className: string; column: SortColumn }[] = [
+  { label: "Instrument", code: "instrument", className: "flex", column: "NAME" },
+  {
+    label: "Dernier cours",
+    code: "last-price",
+    className: "flex justify-end",
+    column: "LAST_PRICE",
+  },
+  {
+    label: "Variation",
+    code: "price-change",
+    className: "hidden justify-end md:flex",
+    column: "DAY_CHANGE",
+  },
+  { label: "Place de cotation", code: "exchange", className: "hidden md:flex", column: "MARKET" },
+  { label: "Secteur", code: "sector", className: "hidden md:flex", column: "SECTOR" },
+  { label: "Devise", code: "quote-currency", className: "hidden md:flex", column: "CURRENCY" },
 ];
 
 interface RowProps {
@@ -130,6 +143,8 @@ interface InstrumentListProps {
   onNeedMore: () => void;
   marketsByCode: Map<string, MarketResponse>;
   feedStatus: MarketStatusResponse | null;
+  sort: CatalogueSort | null;
+  onSortChange: (sort: CatalogueSort | null) => void;
 }
 
 /**
@@ -148,6 +163,8 @@ export function InstrumentList({
   onNeedMore,
   marketsByCode,
   feedStatus,
+  sort,
+  onSortChange,
 }: InstrumentListProps) {
   const timezone = usePreferencesStore((state) => state.timezone);
   const listBody = useRef<HTMLDivElement>(null);
@@ -191,9 +208,15 @@ export function InstrumentList({
             <span
               key={header.code}
               role="columnheader"
+              aria-sort={ariaSortOf(sort, header.column)}
               className={`items-center gap-1 ${header.className}`}
             >
-              {header.label}
+              <SortHeader
+                label={header.label}
+                column={header.column}
+                sort={sort}
+                onChange={onSortChange}
+              />
               <InfoBubble code={header.code} label={header.label} />
             </span>
           ))}

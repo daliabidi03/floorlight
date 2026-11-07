@@ -3,6 +3,8 @@ import type {
   DayMove,
   PageInstrumentsParams,
   Sector,
+  SortColumn,
+  SortDirection,
 } from "@/shared/lib/api/generated/market-engine";
 
 import { ASSET_CLASSES, SECTOR_LABELS } from "./labels";
@@ -11,6 +13,11 @@ import { ASSET_CLASSES, SECTOR_LABELS } from "./labels";
  * Filtres de l'écran Marchés (ADR-016 D9, ADR-022 D10), lus et écrits dans l'adresse : un lien
  * les partage.
  */
+export interface CatalogueSort {
+  column: SortColumn;
+  direction: SortDirection;
+}
+
 export interface CatalogueQuery {
   assetClass: AssetClass | null;
   marketCode: string | null;
@@ -19,6 +26,7 @@ export interface CatalogueQuery {
   isTradableNow: boolean;
   dayMove: DayMove | null;
   text: string;
+  sort: CatalogueSort | null;
 }
 
 export const EMPTY_CATALOGUE_QUERY: CatalogueQuery = {
@@ -29,6 +37,7 @@ export const EMPTY_CATALOGUE_QUERY: CatalogueQuery = {
   isTradableNow: false,
   dayMove: null,
   text: "",
+  sort: null,
 };
 
 /** Noms des paramètres de l'adresse ; « place » est celui des liens de la planète (EXT-11). */
@@ -40,7 +49,22 @@ const PARAMETERS = {
   isTradableNow: "ouvert",
   dayMove: "variation",
   text: "q",
+  sortColumn: "tri",
+  sortDirection: "ordre",
 } as const;
+
+/** « ?tri=cours&ordre=desc » : l'adresse parle français, l'API anglais (EXT-22). */
+const SORT_WORDS: Record<SortColumn, string> = {
+  NAME: "nom",
+  LAST_PRICE: "cours",
+  DAY_CHANGE: "variation",
+  MARKET: "place",
+  SECTOR: "secteur",
+  CURRENCY: "devise",
+};
+const DESCENDING_WORD = "desc";
+/** Un chiffre se lit d'abord du plus grand au plus petit ; un texte, de A à Z. */
+const NUMERIC_COLUMNS: SortColumn[] = ["LAST_PRICE", "DAY_CHANGE"];
 
 /** « ?variation=hausse » : l'adresse parle français, l'API anglais. */
 const DAY_MOVE_WORDS: Record<DayMove, string> = { UP: "hausse", DOWN: "baisse" };
@@ -50,6 +74,40 @@ function dayMoveOf(word: string | null): DayMove | null {
     return "UP";
   }
   return word === DAY_MOVE_WORDS.DOWN ? "DOWN" : null;
+}
+
+function sortOf(search: URLSearchParams): CatalogueSort | null {
+  const word = search.get(PARAMETERS.sortColumn);
+  const column = (Object.keys(SORT_WORDS) as SortColumn[]).find(
+    (candidate) => SORT_WORDS[candidate] === word,
+  );
+  if (column === undefined) {
+    return null;
+  }
+  const isDescending = search.get(PARAMETERS.sortDirection) === DESCENDING_WORD;
+  return { column, direction: isDescending ? "DESC" : "ASC" };
+}
+
+/** Le tri après un clic sur une colonne : un sens, l'autre, puis l'ordre du catalogue. */
+export function nextSort(current: CatalogueSort | null, column: SortColumn): CatalogueSort | null {
+  const first: SortDirection = NUMERIC_COLUMNS.includes(column) ? "DESC" : "ASC";
+  if (current?.column !== column) {
+    return { column, direction: first };
+  }
+  return current.direction === first
+    ? { column, direction: first === "ASC" ? "DESC" : "ASC" }
+    : null;
+}
+
+/** Le sens du tri d'une colonne, tel qu'un lecteur d'écran doit le lire. */
+export function ariaSortOf(
+  sort: CatalogueSort | null,
+  column: SortColumn,
+): "ascending" | "descending" | "none" {
+  if (sort?.column !== column) {
+    return "none";
+  }
+  return sort.direction === "ASC" ? "ascending" : "descending";
 }
 
 const MARKET_CODE = /^[A-Z][A-Z_]{1,29}$/;
@@ -77,6 +135,7 @@ export function catalogueQueryOf(search: URLSearchParams): CatalogueQuery {
     isTradableNow: search.get(PARAMETERS.isTradableNow) === "1",
     dayMove: dayMoveOf(search.get(PARAMETERS.dayMove)),
     text: (search.get(PARAMETERS.text) ?? "").slice(0, 50),
+    sort: sortOf(search),
   };
 }
 
@@ -104,6 +163,12 @@ export function searchParamsOf(query: CatalogueQuery): URLSearchParams {
   if (query.text.trim() !== "") {
     search.set(PARAMETERS.text, query.text);
   }
+  if (query.sort !== null) {
+    search.set(PARAMETERS.sortColumn, SORT_WORDS[query.sort.column]);
+    if (query.sort.direction === "DESC") {
+      search.set(PARAMETERS.sortDirection, DESCENDING_WORD);
+    }
+  }
   return search;
 }
 
@@ -117,6 +182,7 @@ export function pageParamsOf(query: CatalogueQuery): PageInstrumentsParams {
     ...(query.isTradableNow ? { isTradableNow: true } : {}),
     ...(query.dayMove === null ? {} : { dayMove: query.dayMove }),
     ...(query.text.trim() === "" ? {} : { query: query.text.trim() }),
+    ...(query.sort === null ? {} : { sort: query.sort.column, order: query.sort.direction }),
   };
 }
 

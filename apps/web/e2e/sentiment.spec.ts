@@ -34,7 +34,7 @@ test.describe("sentiment sur la plateforme démarrée", () => {
     await expect(market.getByText(/titres? analysés?/).first()).toBeVisible();
     await expect(market.getByRole("note")).toContainText("Simulation éducative");
 
-    await page.goto("/markets/KO");
+    await page.goto("/markets/KO?onglet=actualites");
     const card = page.getByRole("region", { name: "Ce que disent les actualités" });
     await card.scrollIntoViewIfNeeded();
     await expect(card.getByText(/titres? analysés?|Pas de titre analysé/).first()).toBeVisible({
@@ -52,7 +52,7 @@ test.describe("sentiment sur la plateforme démarrée", () => {
       test.setTimeout(EXPLANATION_TIMEOUT_MS + 60_000);
       const consoleProblems = collectConsoleProblems(page);
       await signIn(page, "admin@floorlight.test");
-      await page.goto("/markets/KO");
+      await page.goto("/markets/KO?onglet=actualites");
 
       const card = page.getByRole("region", { name: "Ce que disent les actualités" });
       await card.scrollIntoViewIfNeeded();

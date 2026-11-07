@@ -27,7 +27,7 @@ describe("sentiment des actualités (IA-SNT-01, IA-SNT-02)", () => {
 
   it("résume le ton des titres, en montre la courbe et cite les modèles", async () => {
     stub();
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=actualites`);
 
     const card = await screen.findByRole("region", { name: CARD });
     expect(await within(card).findByText(/3 titres analysés/)).toBeInTheDocument();
@@ -49,7 +49,7 @@ describe("sentiment des actualités (IA-SNT-01, IA-SNT-02)", () => {
       [`GET /api/v1/ai/sentiment/instruments/${SYMBOL}`]: () =>
         jsonResponse(200, fakeInstrumentSentiment({ days: day === undefined ? [] : [day] })),
     });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=actualites`);
 
     const card = await screen.findByRole("region", { name: CARD });
     expect(await within(card).findByText(/sur 1 jour avec des actualités/)).toBeInTheDocument();
@@ -61,7 +61,7 @@ describe("sentiment des actualités (IA-SNT-01, IA-SNT-02)", () => {
       [`GET /api/v1/ai/sentiment/instruments/${SYMBOL}`]: () =>
         jsonResponse(200, fakeInstrumentSentiment({ days: [], latest: [] })),
     });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=actualites`);
 
     const card = await screen.findByRole("region", { name: CARD });
     expect(
@@ -74,7 +74,7 @@ describe("sentiment des actualités (IA-SNT-01, IA-SNT-02)", () => {
       [`GET /api/v1/ai/sentiment/instruments/${SYMBOL}`]: () =>
         jsonResponse(503, { title: "Indisponible", status: 503, detail: "Sentiment absent." }),
     });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=actualites`);
 
     const card = await screen.findByRole("region", { name: CARD });
     expect(await within(card).findByText("Sentiment absent.")).toBeInTheDocument();

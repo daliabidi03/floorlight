@@ -26,7 +26,7 @@ test.describe("score des actifs sur la plateforme démarrée", () => {
       "instruments",
     );
 
-    await page.goto("/markets/KO");
+    await page.goto("/markets/KO?onglet=prediction");
     const card = page.getByRole("region", { name: "Risque et performance attendue" });
     await expect(card.getByText(/sur 100, /).first()).toBeVisible({ timeout: 20_000 });
     await expect(card.getByRole("note")).toContainText("Simulation éducative");

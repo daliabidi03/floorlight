@@ -10,7 +10,14 @@ from fastapi import APIRouter, Depends, Path, Query, Response
 from app.api.dependencies import Catalogue, Clock, LatestQuotes, MarketClock, MarketStatus
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
-from app.domain.catalogue_filter import MAX_PAGE_SIZE, CatalogueFilter, DayMove
+from app.domain.catalogue_filter import (
+    MAX_PAGE_SIZE,
+    CatalogueFilter,
+    CatalogueSort,
+    DayMove,
+    SortColumn,
+    SortDirection,
+)
 from app.domain.instrument import SYMBOL_PATTERN, AssetClass
 from app.domain.sector_taxonomy import Sector
 from app.schemas.catalogue import (
@@ -128,13 +135,20 @@ def page_instruments(
     ] = None,
     page: Annotated[int, Query(ge=0, le=MAX_PAGE_NUMBER)] = 0,
     size: Annotated[int, Query(ge=1, le=MAX_PAGE_SIZE)] = DEFAULT_PAGE_SIZE,
+    sort: Annotated[
+        SortColumn | None, Query(description="Colonne de tri ; sans elle, les mieux trouvés")
+    ] = None,
+    order: Annotated[SortDirection, Query(description="Sens du tri")] = SortDirection.ASC,
 ) -> InstrumentPageResponse:
     catalogue_filter = CatalogueFilter(
         asset_class, market_code, sector, currency, query, is_tradable_now, day_move
     )
     is_enforced = status.current(clock()).is_session_schedule_enforced
     live = catalogue.live_state(market_clock(), is_enforced, quotes)
-    return to_instrument_page(*catalogue.page_instruments(catalogue_filter, live, page, size))
+    chosen_sort = None if sort is None else CatalogueSort(sort, order)
+    return to_instrument_page(
+        *catalogue.page_instruments(catalogue_filter, live, page, size, chosen_sort)
+    )
 
 
 @router.get(

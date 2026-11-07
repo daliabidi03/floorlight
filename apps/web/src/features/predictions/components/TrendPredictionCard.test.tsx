@@ -39,7 +39,7 @@ describe("Tendance prévue sur la fiche actif (IA-PRD-01, XAI-INT)", () => {
     stubInstrument({
       [PREDICTION_ROUTE]: () => jsonResponse(200, { symbol: SYMBOL, prediction: PREDICTION }),
     });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=prediction`);
 
     const card = await predictionCard();
     expect(await within(card).findByText("Hausse prévue")).toBeInTheDocument();
@@ -74,7 +74,7 @@ describe("Tendance prévue sur la fiche actif (IA-PRD-01, XAI-INT)", () => {
           prediction: { ...PREDICTION, model, hasSyntheticDays: true },
         }),
     });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=prediction`);
 
     const card = await predictionCard();
     expect(
@@ -89,7 +89,7 @@ describe("Tendance prévue sur la fiche actif (IA-PRD-01, XAI-INT)", () => {
       [PREDICTION_ROUTE]: () => jsonResponse(200, { symbol: SYMBOL, prediction: PREDICTION }),
       "POST /api/v1/ai/prediction-analyses": () => jsonResponse(201, fakePredictionAnalysis()),
     });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=prediction`);
     const card = await predictionCard();
 
     await user.click(await within(card).findByRole("button", { name: "Garder dans Mes analyses" }));
@@ -107,7 +107,7 @@ describe("Tendance prévue sur la fiche actif (IA-PRD-01, XAI-INT)", () => {
     stubInstrument({
       [PREDICTION_ROUTE]: () => jsonResponse(200, { symbol: SYMBOL, prediction: null }),
     });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=prediction`);
 
     const card = await predictionCard();
     expect(
@@ -126,7 +126,7 @@ describe("Tendance prévue sur la fiche actif (IA-PRD-01, XAI-INT)", () => {
           detail: "L'historique des prix est indisponible : réessayez plus tard.",
         }),
     });
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=prediction`);
 
     const card = await predictionCard();
     expect(
@@ -140,7 +140,7 @@ describe("Tendance prévue sur la fiche actif (IA-PRD-01, XAI-INT)", () => {
   it("n'apparaît pas sans la permission d'utiliser l'IA", async () => {
     const viewer = fakeAccount({ roles: ["INSTRUCTOR"], permissions: ["market:read"] });
     stubInstrument({}, viewer);
-    await renderAppAt(`/markets/${SYMBOL}`);
+    await renderAppAt(`/markets/${SYMBOL}?onglet=prediction`);
 
     expect(await screen.findByRole("heading", { level: 1 })).toBeInTheDocument();
     expect(screen.queryByRole("region", { name: "Tendance prévue par l'IA" })).toBeNull();

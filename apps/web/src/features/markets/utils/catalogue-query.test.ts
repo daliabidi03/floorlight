@@ -4,6 +4,7 @@ import {
   catalogueQueryOf,
   EMPTY_CATALOGUE_QUERY,
   hasFilters,
+  nextSort,
   pageParamsOf,
   searchParamsOf,
 } from "./catalogue-query";
@@ -21,6 +22,7 @@ describe("filtres de l'écran Marchés dans l'adresse (ADR-016 D9, ADR-022 D10)"
       currency: null,
       isTradableNow: false,
       dayMove: null,
+      sort: null,
       text: "barclays",
     });
   });
@@ -44,5 +46,38 @@ describe("filtres de l'écran Marchés dans l'adresse (ADR-016 D9, ADR-022 D10)"
     expect(pageParamsOf(query)).toEqual({ sector: "FINANCIALS", query: "bnp" });
     expect(hasFilters(query)).toBe(true);
     expect(hasFilters(EMPTY_CATALOGUE_QUERY)).toBe(false);
+  });
+});
+
+describe("tri du catalogue dans l'adresse (EXT-22)", () => {
+  it("lit et écrit le tri en français, et l'envoie en anglais au serveur", () => {
+    const query = catalogueQueryOf(new URLSearchParams("tri=cours&ordre=desc"));
+
+    expect(query.sort).toEqual({ column: "LAST_PRICE", direction: "DESC" });
+    expect(searchParamsOf(query).toString()).toBe("tri=cours&ordre=desc");
+    expect(pageParamsOf(query)).toEqual({ sort: "LAST_PRICE", order: "DESC" });
+  });
+
+  it("ignore une colonne inconnue", () => {
+    expect(catalogueQueryOf(new URLSearchParams("tri=plaisir")).sort).toBeNull();
+  });
+
+  it("un chiffre se trie d'abord du plus grand, puis du plus petit, puis plus du tout", () => {
+    const first = nextSort(null, "DAY_CHANGE");
+    const second = nextSort(first, "DAY_CHANGE");
+
+    expect(first).toEqual({ column: "DAY_CHANGE", direction: "DESC" });
+    expect(second).toEqual({ column: "DAY_CHANGE", direction: "ASC" });
+    expect(nextSort(second, "DAY_CHANGE")).toBeNull();
+  });
+
+  it("un texte se trie d'abord de A à Z", () => {
+    expect(nextSort(null, "NAME")).toEqual({ column: "NAME", direction: "ASC" });
+  });
+
+  it("une autre colonne repart de son premier sens", () => {
+    const sorted = nextSort(null, "LAST_PRICE");
+
+    expect(nextSort(sorted, "CURRENCY")).toEqual({ column: "CURRENCY", direction: "ASC" });
   });
 });

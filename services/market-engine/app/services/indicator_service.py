@@ -13,7 +13,8 @@ from app.domain.indicators import Series, atr, bollinger, ema, macd, rsi, sma
 from app.services.candle_service import CandleService
 
 # Lisibilité (docs/02 §6 : pas plus de 6 séries sur un graphique) : 4 indicateurs à la fois.
-MAX_INDICATORS = 4
+# Le graphique en trace 4 au plus ; la lecture des indicateurs de la fiche en lit 6 (EXT-23)
+MAX_INDICATORS = 6
 
 
 @dataclass(frozen=True, slots=True)

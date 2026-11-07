@@ -18,6 +18,7 @@ export function usePublicCatalogue(query: CatalogueQuery, page: number) {
       ...(query.currency === null ? {} : { currency: query.currency }),
       ...(query.text === "" ? {} : { query: query.text }),
       isTradableNow: query.isTradableNow,
+      ...(query.sort === null ? {} : { sort: query.sort.column, order: query.sort.direction }),
       page,
       size: PUBLIC_PAGE_SIZE,
     },
