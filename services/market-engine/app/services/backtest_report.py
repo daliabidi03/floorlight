@@ -1,26 +1,22 @@
 """Rapport PDF d'un backtest (UI-09, ADR-021 D10) : ce qui a été testé et comment, les courbes de
 valeur, les mesures côte à côte et les règles de chaque stratégie en français, comme à l'écran.
 
-Rédigé avec ReportLab (licence BSD) : du vrai texte, dans l'ordre de lecture, avec les métadonnées
-du document (titre, auteur, sujet). Polices standard du PDF (Helvetica) : l'espace fine
-insécable de fr-FR y est remplacée par l'espace insécable, qu'elles savent écrire.
+Du vrai texte, dans l'ordre de lecture, avec les métadonnées du document (titre, auteur, sujet).
 """
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import datetime
-from decimal import ROUND_HALF_UP, Decimal
+from decimal import Decimal
 from enum import StrEnum
 from io import BytesIO
-from xml.sax.saxutils import escape
 
 from reportlab.graphics.charts.lineplots import LinePlot
 from reportlab.graphics.shapes import Drawing, Line, String
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
-from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import (
     Flowable,
     KeepTogether,
@@ -30,29 +26,36 @@ from reportlab.platypus import (
     Table,
     TableStyle,
 )
-from reportlab.platypus.doctemplate import BaseDocTemplate
 
-from app.domain.backtest.description import THOUSANDS_SEPARATOR, describe_rules
+from app.domain.backtest.description import describe_rules
 from app.domain.backtest.engine import EquityPoint
 from app.domain.backtest.metrics import RISK_FREE_RATE, BacktestMetrics
 from app.services.backtest_repository import StoredBacktest, StoredStrategy
 from app.services.data_source_repository import DataSource
+from app.services.report_pdf import (
+    BORDER_COLOR,
+    CELL_PADDING,
+    FONT,
+    MARGIN,
+    NO_VALUE,
+    SURFACE_COLOR,
+    decimal_text,
+    footer_writer,
+    money,
+    pdf_text,
+    percent,
+    rate,
+    report_styles,
+    rounded,
+    xml,
+)
 
-NO_BREAK_SPACE = chr(0x00A0)
-NO_VALUE = "—"
-FONT = "Helvetica"
-CELL_PADDING = 4
-PERCENT = 100
-MARGIN = 18 * mm
 CHART_HEIGHT = 70 * mm
 LEGEND_ROW_HEIGHT = 6 * mm
 DATE_LABELS = 6
 # Couleurs et tirets des courbes : ceux de l'écran (tokens.css, thème clair ; docs/02 §3)
 SERIES_COLORS = ["#56B4E9", "#E69F00", "#009E73", "#CC79A7", "#0072B2", "#D55E00"]
 SERIES_DASHES: list[list[float] | None] = [None, [7, 4], [2, 3], [9, 3, 2, 3], [1, 4], [12, 4]]
-BORDER_COLOR = "#E3DED3"
-SURFACE_COLOR = "#F0ECE3"
-MUTED_COLOR = "#5B6474"
 DISCLAIMER = (
     "Simulation éducative sur l'historique : un résultat passé ne promet rien pour l'avenir. "
     "Aucun conseil en investissement."
@@ -72,20 +75,20 @@ def render_backtest_report(
         rightMargin=MARGIN,
         topMargin=MARGIN,
         bottomMargin=MARGIN,
-        title=_pdf_text(backtest.name),
+        title=pdf_text(backtest.name),
         author="Floorlight",
         subject="Rapport de backtest",
     )
-    styles = _styles()
+    styles = report_styles()
     width = A4[0] - 2 * MARGIN
     story: list[Flowable] = [
-        Paragraph(_xml(backtest.name), styles["title"]),
+        Paragraph(xml(backtest.name), styles["title"]),
         Paragraph(
             f"Floorlight · rapport de backtest · généré le {generated_at:%d/%m/%Y à %H:%M} UTC",
             styles["muted"],
         ),
         Spacer(1, 4 * mm),
-        Paragraph(f"<b>{_xml(DISCLAIMER)}</b>", styles["notice"]),
+        Paragraph(f"<b>{xml(DISCLAIMER)}</b>", styles["notice"]),
         Spacer(1, 4 * mm),
         *_tested(backtest, sources, styles),
         *_method(backtest, styles),
@@ -106,7 +109,7 @@ def render_backtest_report(
                 _measures_table(backtest, styles, width),
                 Paragraph(
                     "La meilleure valeur de chaque ligne est en gras. Sharpe calculé avec un taux "
-                    f"sans risque de {_percent(RISK_FREE_RATE, is_signed=False)}.",
+                    f"sans risque de {percent(RISK_FREE_RATE, is_signed=False)}.",
                     styles["muted"],
                 ),
             ]
@@ -114,32 +117,9 @@ def render_backtest_report(
         Paragraph("Règles de chaque stratégie", styles["heading"]),
         *[_rules(strategy, styles) for strategy in backtest.strategies],
     ]
-    document.build(story, onFirstPage=_footer, onLaterPages=_footer)
+    footer = footer_writer(FOOTER)
+    document.build(story, onFirstPage=footer, onLaterPages=footer)
     return buffer.getvalue()
-
-
-def _styles() -> dict[str, ParagraphStyle]:
-    base = getSampleStyleSheet()
-    body = ParagraphStyle("body", parent=base["BodyText"], fontName=FONT, fontSize=9.5)
-    return {
-        "title": ParagraphStyle("title", parent=base["Title"], fontSize=17, alignment=0),
-        "heading": ParagraphStyle(
-            "heading", parent=base["Heading2"], fontSize=12, spaceBefore=8, spaceAfter=4
-        ),
-        "body": body,
-        "muted": ParagraphStyle("muted", parent=body, textColor=colors.HexColor(MUTED_COLOR)),
-        "notice": ParagraphStyle(
-            "notice",
-            parent=body,
-            backColor=colors.HexColor(SURFACE_COLOR),
-            borderPadding=6,
-            leading=13,
-        ),
-        # Six colonnes au plus : « Achat-conservation » se coupe à son trait d'union
-        "cell": ParagraphStyle(
-            "cell", parent=body, fontSize=8.5, leading=10.5, embeddedHyphenation=1
-        ),
-    }
 
 
 def _tested(
@@ -149,12 +129,12 @@ def _tested(
     return [
         Paragraph("Ce qui a été testé", styles["heading"]),
         Paragraph(
-            f"Instrument : <b>{_xml(backtest.symbol)}</b> · période du "
+            f"Instrument : <b>{xml(backtest.symbol)}</b> · période du "
             f"{backtest.first_day:%d/%m/%Y} au {backtest.last_day:%d/%m/%Y} · capital de départ "
-            f"{_money(backtest.initial_capital, backtest.currency)} · historique {history}.",
+            f"{money(backtest.initial_capital, backtest.currency)} · historique {history}.",
             styles["body"],
         ),
-        Paragraph(f"Sources : {_xml(_cited(sources))}", styles["muted"]),
+        Paragraph(f"Sources : {xml(_cited(sources))}", styles["muted"]),
     ]
 
 
@@ -176,7 +156,7 @@ def _method(backtest: StoredBacktest, styles: dict[str, ParagraphStyle]) -> list
             "Sans biais d'anticipation : chaque jour, la stratégie décide à la clôture avec les "
             "seuls cours connus, et son ordre passe le lendemain à l'ouverture, avec la fourchette "
             "et les frais du trading manuel (modèle d'exécution "
-            f"{_xml(backtest.execution_model_version)}, paramètres version "
+            f"{xml(backtest.execution_model_version)}, paramètres version "
             f"{backtest.execution_parameters_version}). Position longue, tout le capital investi "
             "en lots entiers.",
             styles["body"],
@@ -223,7 +203,7 @@ def _curves(strategies: Sequence[StoredStrategy], width: float) -> Drawing:
         if dash is not None:
             swatch.strokeDashArray = dash
         drawing.add(swatch)
-        drawing.add(String(x + 10 * mm, y, _pdf_text(strategy.name), fontName=FONT, fontSize=8))
+        drawing.add(String(x + 10 * mm, y, pdf_text(strategy.name), fontName=FONT, fontSize=8))
     return drawing
 
 
@@ -244,7 +224,7 @@ def _day_label(days: Sequence[EquityPoint]) -> Callable[[float], str]:
 
 
 def _axis_amount(value: float) -> str:
-    return _decimal_text(Decimal(round(value)), 0)
+    return decimal_text(Decimal(round(value)), 0)
 
 
 class Better(StrEnum):
@@ -272,7 +252,7 @@ RATIO_DIGITS = 2
 def _displayed(value: Decimal | float | None, digits: int) -> float | None:
     """Une valeur arrondie comme elle s'écrit : 9,9547 et 9,9479 USD (9,95 tous deux) sont à
     égalité, aucune n'est dite meilleure."""
-    return None if value is None else float(_rounded(Decimal(str(value)), digits))
+    return None if value is None else float(rounded(Decimal(str(value)), digits))
 
 
 # Les mêmes lignes, dans le même ordre, que le tableau de l'écran (MetricsComparisonTable.tsx)
@@ -281,25 +261,25 @@ MEASURES = (
         "Valeur finale",
         Better.HIGHER,
         lambda metrics: _displayed(metrics.final_value, CENTS),
-        lambda metrics, currency: _money(metrics.final_value, currency),
+        lambda metrics, currency: money(metrics.final_value, currency),
     ),
     Measure(
         "Rendement",
         Better.HIGHER,
         lambda metrics: _displayed(metrics.total_return, PERCENT_TENTHS),
-        lambda metrics, _: _percent(metrics.total_return),
+        lambda metrics, _: percent(metrics.total_return),
     ),
     Measure(
         "Rendement annualisé",
         Better.HIGHER,
         lambda metrics: _displayed(metrics.annualized_return, PERCENT_TENTHS),
-        lambda metrics, _: _optional(metrics.annualized_return, _percent),
+        lambda metrics, _: _optional(metrics.annualized_return, percent),
     ),
     Measure(
         "Volatilité annualisée",
         Better.LOWER,
         lambda metrics: _displayed(metrics.annualized_volatility, PERCENT_TENTHS),
-        lambda metrics, _: _optional(metrics.annualized_volatility, _rate),
+        lambda metrics, _: _optional(metrics.annualized_volatility, rate),
     ),
     Measure(
         "Ratio de Sharpe",
@@ -311,7 +291,7 @@ MEASURES = (
         "Drawdown maximal",
         Better.LOWER,
         lambda metrics: _displayed(metrics.max_drawdown, PERCENT_TENTHS),
-        lambda metrics, _: _percent(-metrics.max_drawdown),
+        lambda metrics, _: percent(-metrics.max_drawdown),
     ),
     Measure(
         "Transactions",
@@ -323,13 +303,13 @@ MEASURES = (
         "Frais payés",
         Better.LOWER,
         lambda metrics: _displayed(metrics.fees_paid, CENTS),
-        lambda metrics, currency: _money(metrics.fees_paid, currency),
+        lambda metrics, currency: money(metrics.fees_paid, currency),
     ),
     Measure(
         "Fourchette et impact",
         Better.LOWER,
         lambda metrics: _displayed(metrics.execution_costs, CENTS),
-        lambda metrics, currency: _money(metrics.execution_costs, currency),
+        lambda metrics, currency: money(metrics.execution_costs, currency),
     ),
 )
 
@@ -341,14 +321,14 @@ def _measures_table(
     cell = styles["cell"]
     rows = [
         [Paragraph("<b>Mesure</b>", cell)]
-        + [Paragraph(f"<b>{_xml(strategy.name)}</b>", cell) for strategy in strategies]
+        + [Paragraph(f"<b>{xml(strategy.name)}</b>", cell) for strategy in strategies]
     ]
     for measure in MEASURES:
         best = best_index(
             [measure.value_of(strategy.metrics) for strategy in strategies], measure.better
         )
         texts = [
-            _xml(measure.text_of(strategy.metrics, backtest.currency)) for strategy in strategies
+            xml(measure.text_of(strategy.metrics, backtest.currency)) for strategy in strategies
         ]
         rows.append(
             [Paragraph(measure.label, cell)]
@@ -386,60 +366,19 @@ def best_index(values: Sequence[float | None], better: Better) -> int | None:
 
 def _rules(strategy: StoredStrategy, styles: dict[str, ParagraphStyle]) -> KeepTogether:
     origin = "" if strategy.template_id is not None else " (construite sans code)"
-    sentences = "<br/>".join(f"• {_xml(sentence)}" for sentence in describe_rules(strategy.rules))
+    sentences = "<br/>".join(f"• {xml(sentence)}" for sentence in describe_rules(strategy.rules))
     return KeepTogether(
         [
-            Paragraph(f"<b>{_xml(strategy.name)}</b>{origin}", styles["body"]),
+            Paragraph(f"<b>{xml(strategy.name)}</b>{origin}", styles["body"]),
             Paragraph(sentences, styles["muted"]),
             Spacer(1, 2 * mm),
         ]
     )
 
 
-def _footer(canvas: Canvas, _document: BaseDocTemplate) -> None:
-    canvas.setFont(FONT, 7.5)
-    canvas.drawRightString(A4[0] - MARGIN, 10 * mm, f"{FOOTER} · page {canvas.getPageNumber()}")
-
-
-def _money(value: Decimal, currency: str) -> str:
-    return f"{_decimal_text(value, 2)} {currency}"
-
-
-def _percent(ratio: float, is_signed: bool = True) -> str:
-    """+12,3 % ; « + » seulement au-dessus de zéro une fois arrondi."""
-    value = _rounded(Decimal(str(ratio * PERCENT)), 1)
-    sign = "+" if is_signed and value > 0 else ""
-    return f"{sign}{_decimal_text(value, 1)}{NO_BREAK_SPACE}%"
-
-
-def _rate(ratio: float) -> str:
-    return _percent(ratio, is_signed=False)
-
-
 def _ratio(value: float) -> str:
-    return _decimal_text(Decimal(str(value)), 2)
-
-
-def _rounded(value: Decimal, digits: int) -> Decimal:
-    """Arrondi de l'écran (Intl : au plus proche, la moitié loin de zéro), jamais « -0 »."""
-    rounded = value.quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP)
-    return abs(rounded) if rounded.is_zero() else rounded
-
-
-def _decimal_text(value: Decimal, digits: int) -> str:
-    """fr-FR : 1 234,56 (espace insécable, que les polices du PDF savent écrire)."""
-    text = f"{_rounded(value, digits):,.{digits}f}"
-    return text.replace(",", NO_BREAK_SPACE).replace(".", ",")
+    return decimal_text(Decimal(str(value)), 2)
 
 
 def _optional(value: float | None, render: Callable[[float], str]) -> str:
     return NO_VALUE if value is None else render(value)
-
-
-def _pdf_text(text: str) -> str:
-    return text.replace(THOUSANDS_SEPARATOR, NO_BREAK_SPACE)
-
-
-def _xml(text: str) -> str:
-    """Un texte saisi (nom d'une stratégie construite) n'est jamais lu comme une balise."""
-    return escape(_pdf_text(text))

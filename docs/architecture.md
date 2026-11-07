@@ -407,6 +407,7 @@ flowchart LR
     risk["risk"]:::module
     learning["learning"]:::module
     challenges["challenges"]:::module
+    reporting["reporting<br/>rapport hebdomadaire (ADR-040 D5)"]:::module
     admin["admin"]:::module
     audit["audit"]:::module
     demo["demo<br/>rejeu des clients de démonstration<br/>(profil demo-replay seulement)"]:::module
@@ -417,6 +418,10 @@ flowchart LR
     trading --> market
     risk --> portfolio
     risk --> market
+    reporting --> portfolio
+    reporting --> trading
+    reporting --> risk
+    reporting --> identity
     challenges --> portfolio
     challenges --> trading
     challenges --> learning

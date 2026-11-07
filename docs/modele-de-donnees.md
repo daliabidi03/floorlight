@@ -191,6 +191,7 @@ erDiagram
 | ~~`pre_trade_checks`~~ | risk | écartée (ADR-012 D14) : le feu de risque est recalculé à chaque saisie sans être enregistré ; seule la tentative bloquée est tracée, au journal d'audit (`ORDER_BLOCKED_BY_RISK`) | RSK-01 |
 | `risk_snapshots` ✅ | risk | effet de chaque exécution sur le risque, en **ajout seul** (déclencheur PostgreSQL), une ligne par exécution : valeur totale, part sur les marchés, poids de l'instrument, VaR historique 95 % à 1 jour (part et montant), volatilité annualisée et score de diversification, juste avant et juste après (ADR-012 D16) | RSK-04, OBJ-06 |
 | `risk_alerts` ✅ | risk | limites dépassées : une ligne par dépassement, de son ouverture (cause : après un ordre, par l'évolution des cours, après un changement de limites) à sa fermeture quand la mesure repasse sous le seuil ; une seule ouverte par limite et par cible (index unique partiel) ; dernière mesure, accusé de lecture, verrou optimiste (ADR-012 D17) | RSK-04, OBJ-06 |
+| `weekly_reports` ✅ | reporting | rapport hebdomadaire d'un portefeuille (EXT-12) : ce que le rapport a lu, figé en JSON. **Ajout seul**, un par portefeuille et par semaine (ADR-040 D5) |
 
 Indicateurs de risque (RSK-02, UI-08) : calculés à la demande par market-engine sur l'historique des cours, à partir de la composition du moment ; rien n'est enregistré (ADR-012 D13).
 

@@ -32,6 +32,7 @@ from app.api import (
     internal_history,
     internal_news,
     internal_performance,
+    internal_reports,
     internal_risk,
     jobs,
     macro,
@@ -96,6 +97,7 @@ internal_router = APIRouter(
     include_in_schema=False,
 )
 internal_router.include_router(internal_catalogue.router)
+internal_router.include_router(internal_reports.router)
 internal_router.include_router(internal_executions.router)
 internal_router.include_router(internal_history.router)
 internal_router.include_router(internal_news.router)

@@ -1,3 +1,5 @@
+import { readFile } from "node:fs/promises";
+
 import { expect, type Page, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
@@ -6,11 +8,16 @@ import { marketOrder } from "./orders";
 import { THEME_VARIANTS, usePreferences } from "./preferences";
 import {
   collectConsoleProblems,
+  DEMO_PASSWORD,
   INTERFACE_STRUCTURE_ONLY,
   isAgainstRunningStack,
   openAdminSession,
+  signIn,
   signInAsNewClient,
 } from "./session";
+
+/** Un client de démonstration de plusieurs semaines (task seed:demo). */
+const DEMO_CLIENT = "demo-c1-056@clients.floorlight.test";
 
 async function expectNoAccessibilityViolation(page: Page) {
   const results = await analyzeAccessibility(page);
@@ -120,6 +127,56 @@ test.describe("portefeuilles sur la plateforme démarrée", () => {
 
     await expect(page.getByRole("heading", { name: "Vos habitudes de trading" })).toBeVisible();
     await expect(page.getByText("Pas encore assez de positions").first()).toBeVisible();
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("un portefeuille tout neuf attend son premier rapport (EXT-12)", async ({ page }) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signInAsNewClient(page, "rapport");
+    await page.goto("/portfolios");
+    await page.getByRole("button", { name: "Ouvrir mon premier portefeuille" }).click();
+    const opening = page.getByRole("dialog", { name: "Ouvrir un portefeuille" });
+    await opening.getByLabel("Nom").fill("Tout neuf");
+    await opening.getByRole("button", { name: "Ouvrir" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Tout neuf" })).toBeVisible();
+
+    await page.getByRole("button", { name: "Télécharger le dernier rapport" }).click();
+
+    await expect(page.getByText("Pas encore de rapport")).toBeVisible();
+    await expect(page.getByText(/son premier rapport arrivera lundi prochain/)).toBeVisible();
+    // Le navigateur journalise lui-même la réponse 422 : seule ligne admise
+    expect(new Set(consoleProblems)).toEqual(
+      new Set(["error : Failed to load resource: the server responded with a status of 422 ()"]),
+    );
+  });
+
+  test("le rapport hebdomadaire se télécharge en PDF et se range dans Mes analyses (EXT-12)", async ({
+    page,
+  }, testInfo) => {
+    test.setTimeout(120_000);
+    const consoleProblems = collectConsoleProblems(page);
+    const hasDemoClients = await page.request.post("/api/v1/auth/login", {
+      data: { email: DEMO_CLIENT, password: DEMO_PASSWORD },
+    });
+    test.skip(!hasDemoClients.ok(), "Nécessite un client de plusieurs semaines (task seed:demo).");
+    await signIn(page, DEMO_CLIENT);
+    await page.goto("/portfolios");
+    await page.locator('a[href^="/portfolios/"]').first().click();
+    await expect(page.getByRole("heading", { name: "Rapport de la semaine" })).toBeVisible();
+
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Télécharger le dernier rapport" }).click();
+    const report = await download;
+    expect(report.suggestedFilename()).toMatch(/^rapport-\d{4}-\d{2}-\d{2}\.pdf$/);
+    const path = testInfo.outputPath("rapport-hebdomadaire.pdf");
+    await report.saveAs(path);
+    expect((await readFile(path)).subarray(0, 5).toString()).toBe("%PDF-");
+
+    await page.goto("/my-analyses");
+    await expect(page.getByRole("heading", { name: "Mes rapports hebdomadaires" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: /^Télécharger le rapport de / }).first(),
+    ).toBeVisible();
     expect(consoleProblems).toEqual([]);
   });
 

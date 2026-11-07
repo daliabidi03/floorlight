@@ -64,3 +64,26 @@
 **Une position retirée par une réinitialisation n'est pas débriefée :** personne ne l'a vendue.
 
 **Limite :** les habitudes portent sur les 100 dernières positions d'un portefeuille. Le coach ne dit pas ce que le cours a fait entre l'entrée et la sortie : il faudrait relire les bougies, pour une phrase de plus.
+
+## D5 — Le rapport hebdomadaire : un module qui lit, et une photographie (EXT-12)
+
+**Un nouveau module, `reporting`.** Le rapport a besoin du portefeuille, des ordres et du risque. `trading` et `risk` dépendent déjà de `portfolio` : le rapport ne peut vivre dans aucun des trois sans créer un cycle. Il les lit par trois API publiques en lecture seule, `WeeklyPortfolioFacts`, `WeeklyTradingFacts` et `WeeklyRiskFacts`.
+
+**Une photographie, pas un calcul rejoué.** Chaque rapport garde ce qu'il a lu, en JSON. Un rapport de la semaine 44 dit toujours la même chose, même après une réinitialisation.
+
+| Option pour rédiger le PDF | Pour | Contre |
+|---|---|---|
+| **market-engine, par une route interne (retenue)** | ReportLab y rédige déjà les backtests ; un seul style ; aucune dépendance Java | un appel réseau au téléchargement |
+| Une bibliothèque Java (OpenPDF, PDFBox) | core-api autonome | deux styles de rapport à tenir, une dépendance de plus |
+
+**Un portefeuille à la fois, toutes les 5 secondes.** Le module partage un ordonnanceur de 2 fils avec les cotations. Un calcul de performance et un calcul de risque par portefeuille, mille portefeuilles : tout faire d'un coup le tiendrait un quart d'heure. Au goutte-à-goutte, tout est prêt en moins d'une heure et demie.
+
+**La file se remplit au démarrage comme le lundi :** une plateforme arrêtée le lundi rattrape sa semaine. Une panne du calcul reporte le rapport, sans rien perdre : une ligne unique par portefeuille et par semaine évite aussi tout doublon.
+
+**Le téléchargement à la demande** produit le rapport s'il n'existe pas encore : personne n'attend le goutte-à-goutte. Un portefeuille ouvert après la fin de la semaine n'a rien à dire sur elle : l'écran annonce son premier rapport.
+
+**Limites, dites dans le rapport :** la valeur, les positions et le risque sont ceux du moment où le rapport est produit ; la performance vient de la courbe, séance par séance. Un concours a son classement : il n'a pas de rapport.
+
+**Accessibilité du PDF :** du vrai texte dans l'ordre de lecture, un titre pour chaque section repris dans le plan du document, la langue déclarée. ReportLab ne produit pas de PDF balisé (PDF/UA) : c'est une limite connue.
+
+`CLAUDE.md` §6 ne liste pas encore ce module : ce fichier reste sous protection, la mise à jour attend l'accord de l'utilisateur.

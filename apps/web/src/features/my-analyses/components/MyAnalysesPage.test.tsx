@@ -44,6 +44,7 @@ function stubAnalyses(handlers: Record<string, FakeHandler> = {}, account = TRAD
     "GET /api/v1/market/backtests/b2": () => jsonResponse(200, SECOND),
     "GET /api/v1/market/pairs-backtests": () => jsonResponse(200, []),
     "GET /api/v1/market/strategy-studies": () => jsonResponse(200, []),
+    "GET /api/v1/weekly-reports": () => jsonResponse(200, []),
     "GET /api/v1/ai/prediction-analyses": () => jsonResponse(200, []),
     "GET /api/v1/ai/asset-analyses": () => jsonResponse(200, []),
     ...handlers,
@@ -409,6 +410,28 @@ describe("Mes analyses (UI-09)", () => {
     );
     expect(screen.getByText("Éventail des chemins")).toBeInTheDocument();
     expect(screen.getByText("Surapprentissage")).toBeInTheDocument();
+  });
+
+  it("range les rapports hebdomadaires, téléchargeables (EXT-12)", async () => {
+    stubAnalyses({
+      "GET /api/v1/weekly-reports": () =>
+        jsonResponse(200, [
+          {
+            id: "r1",
+            portfolioId: "p1",
+            portfolioName: "Principal",
+            firstDay: "2026-10-26",
+            lastDay: "2026-11-01",
+            createdAt: "2026-11-02T06:00:00Z",
+          },
+        ]),
+    });
+    await renderAppAt("/my-analyses");
+
+    expect(await screen.findByText("Du 26/10/2026 au 01/11/2026")).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Télécharger le rapport de Principal" }),
+    ).toBeInTheDocument();
   });
 
   it("ne demande pas de backtests à un rôle qui n'en lance pas", async () => {
