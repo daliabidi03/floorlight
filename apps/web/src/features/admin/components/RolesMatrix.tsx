@@ -40,7 +40,12 @@ export function RolesMatrix() {
         l'administrateur en a {adminPermissionCount}. Chaque permission est vérifiée par le serveur
         à chaque appel.
       </TakeawayLine>
-      <div className="max-h-[32rem] overflow-auto rounded-card border border-border">
+      <div
+        role="group"
+        aria-label="Permissions données par chaque rôle"
+        tabIndex={0}
+        className="max-h-[32rem] overflow-auto rounded-card border border-border"
+      >
         <table className="w-full border-collapse text-sm">
           <caption className="sr-only">Permissions données par chaque rôle</caption>
           <thead>

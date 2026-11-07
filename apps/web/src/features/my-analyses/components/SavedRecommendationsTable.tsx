@@ -24,6 +24,7 @@ export function SavedRecommendationsTable({
       hasCardsOnPhone
       emptyState={
         <EmptyState
+          isCompact
           icon={<Scale size={24} aria-hidden="true" />}
           title="Aucune recommandation"
           description="Demandez une proposition depuis un portefeuille : elle se retrouve ici."

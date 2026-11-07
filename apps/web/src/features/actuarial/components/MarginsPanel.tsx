@@ -18,12 +18,14 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { RangeField } from "@/shared/ui/RangeField";
 import { SelectField } from "@/shared/ui/SelectField";
+import { Notice } from "@/shared/ui/Notice";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { usePricingModels } from "../hooks/usePricing";
 import { useMargins } from "../hooks/useMargins";
 import { useProducts } from "../hooks/useProducts";
 import {
+  deficitOf,
   marginTakeaway,
   observedGap,
   priceableProducts,
@@ -65,6 +67,14 @@ function LineFacts({
         <div className="flex flex-col">
           <dt className="text-sm text-text-muted">Sinistres sur primes</dt>
           <dd className="font-numeric text-text">{formatRate(line.lossRatio, RATE_DIGITS)}</dd>
+        </div>
+        <div className="flex flex-col">
+          <dt className="text-sm text-text-muted">Sinistres observés</dt>
+          <dd className="font-numeric text-text">{moneyOf(line.observedClaims, currency)}</dd>
+        </div>
+        <div className="flex flex-col">
+          <dt className="text-sm text-text-muted">Observés sur primes</dt>
+          <dd className="font-numeric text-text">{formatRate(line.observedRatio, RATE_DIGITS)}</dd>
         </div>
       </dl>
     </div>
@@ -135,6 +145,11 @@ function MarginResult({
           {report !== null && <p className="text-sm text-text-muted">{report.method}</p>}
         </div>
       </Card>
+      {report !== null && deficitOf(report) !== null && (
+        <Notice tone="warning" title="Produit déficitaire">
+          {deficitOf(report)}
+        </Notice>
+      )}
       {report !== null && (
         <ChartCard
           title="Quels segments coûtent le plus ?"

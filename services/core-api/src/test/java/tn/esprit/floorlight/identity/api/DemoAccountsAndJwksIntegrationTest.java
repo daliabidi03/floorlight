@@ -48,7 +48,7 @@ class DemoAccountsAndJwksIntegrationTest {
 
         assertThat(second).hasStatusOk();
         assertThat(api.body(second).get("created").size()).isZero();
-        assertThat(api.body(second).get("accounts").size()).isEqualTo(4);
+        assertThat(api.body(second).get("accounts").size()).isEqualTo(8);
         for (DemoAccountsService.DemoAccount demo : DemoAccountsService.DEMO_ACCOUNTS) {
             String token =
                     api.login(demo.email(), TestKeys.DEMO_ACCOUNTS_PASSWORD).accessToken();

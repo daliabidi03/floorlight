@@ -57,6 +57,7 @@ export function SavedBacktestsTable({
       ]}
       emptyState={
         <EmptyState
+          isCompact
           icon={<FlaskConical size={24} aria-hidden="true" />}
           title="Aucun backtest enregistré"
           description="Chaque backtest calculé dans l'écran Stratégies est rangé ici, rouvrable et exportable."

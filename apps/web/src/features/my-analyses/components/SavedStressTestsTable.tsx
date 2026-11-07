@@ -18,6 +18,7 @@ export function SavedStressTestsTable({ runs }: { runs: StressRunSummaryResponse
       csvFileName="mes-stress-tests.csv"
       emptyState={
         <EmptyState
+          isCompact
           icon={<Landmark size={24} aria-hidden="true" />}
           title="Aucun stress test"
           description="Lancez un scénario sur le panel de banques : le résultat se retrouve ici."

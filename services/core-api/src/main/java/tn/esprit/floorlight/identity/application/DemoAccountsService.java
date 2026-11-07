@@ -33,7 +33,12 @@ public class DemoAccountsService {
             new DemoAccount(
                     "instructeur@floorlight.test", "Formation (démo)", AccountType.COLLABORATOR, Role.INSTRUCTOR),
             new DemoAccount("analyste@floorlight.test", "Analyse (démo)", AccountType.COLLABORATOR, Role.ANALYST),
-            new DemoAccount("trader@floorlight.test", "Trader (démo)", AccountType.CLIENT, Role.TRADER));
+            new DemoAccount("trader@floorlight.test", "Trader (démo)", AccountType.CLIENT, Role.TRADER),
+            // Les clients de l'histoire de démonstration (infra/scripts/seed_story.py)
+            new DemoAccount("debutant@floorlight.test", "Débutant (démo)", AccountType.CLIENT, Role.TRADER),
+            new DemoAccount("concurrent1@floorlight.test", "Concurrent 1 (démo)", AccountType.CLIENT, Role.TRADER),
+            new DemoAccount("concurrent2@floorlight.test", "Concurrent 2 (démo)", AccountType.CLIENT, Role.TRADER),
+            new DemoAccount("concurrent3@floorlight.test", "Concurrent 3 (démo)", AccountType.CLIENT, Role.TRADER));
 
     private final UserAccounts accounts;
     private final UserPreferencesStore preferencesStore;

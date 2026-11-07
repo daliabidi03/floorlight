@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from app.domain.margins import MarginLine, paid_claims
+from app.services.margin_service import SegmentMargin, worst_first
 
 
 def test_the_margin_by_hand() -> None:
@@ -45,3 +46,13 @@ def test_a_claim_under_the_deductible_costs_nothing() -> None:
     paid = paid_claims(np.array([80.0]), np.array([1.0]), 100.0, None)
 
     assert paid.tolist() == [0.0]
+
+
+def test_the_worst_segment_comes_first_by_observed_claims() -> None:
+    def segment(value: str, observed: float) -> SegmentMargin:
+        line = MarginLine(exposure=1, premiums=100, expected_claims=70, observed_claims=observed)
+        return SegmentMargin(value, line, line)
+
+    ranked = worst_first([segment("A", 84), segment("D", 158), segment("B", 78)])
+
+    assert [item.value for item in ranked] == ["D", "A", "B"]

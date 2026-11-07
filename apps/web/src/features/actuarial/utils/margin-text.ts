@@ -41,3 +41,13 @@ export function observedGap(report: MarginReportResponse): string {
   const { lossRatio, observedRatio } = report.current;
   return `Le tarif prévoit ${formatRate(lossRatio, RATE_DIGITS)} de sinistres ; ces contrats en ont connu ${formatRate(observedRatio, RATE_DIGITS)}.`;
 }
+
+/** Au-delà de 100 % observés, les primes ne paient plus les sinistres : l'écran le dit. */
+export function deficitOf(report: MarginReportResponse): string | null {
+  const { observedClaims, premiums } = report.current;
+  if (observedClaims <= premiums) {
+    return null;
+  }
+  const loss = moneyOf(observedClaims - premiums, report.currency);
+  return `Sur ces contrats, les sinistres ont coûté ${loss} de plus que les primes encaissées.`;
+}

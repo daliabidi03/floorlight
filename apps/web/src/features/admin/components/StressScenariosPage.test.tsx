@@ -67,7 +67,7 @@ describe("Scénarios de stress et seuils (ADM-05)", () => {
     const table = await screen.findByRole("table", { name: "Scénarios de stress" });
     const model = within(table).getByRole("row", { name: /Récession/ });
     expect(model).toHaveTextContent("Modèle");
-    expect(within(model).getByRole("button", { name: "Partir de Récession" })).toBeEnabled();
+    expect(within(model).getByRole("button", { name: "En partir : Récession" })).toBeEnabled();
     expect(
       within(model).queryByRole("button", { name: "Modifier Récession" }),
     ).not.toBeInTheDocument();
@@ -105,7 +105,7 @@ describe("Scénarios de stress et seuils (ADM-05)", () => {
     });
     await renderAppAt("/admin/stress-scenarios");
 
-    await user.click(await screen.findByRole("button", { name: "Partir de Récession" }));
+    await user.click(await screen.findByRole("button", { name: "En partir : Récession" }));
     const dialog = await screen.findByRole("dialog", { name: "Publier un scénario" });
     const save = within(dialog).getByRole("button", { name: "Enregistrer le scénario" });
     expect(save).toBeDisabled();

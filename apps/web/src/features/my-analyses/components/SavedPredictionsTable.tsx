@@ -35,6 +35,7 @@ export function SavedPredictionsTable({ analyses, onOpen }: SavedPredictionsTabl
       ]}
       emptyState={
         <EmptyState
+          isCompact
           icon={<BrainCircuit size={24} aria-hidden="true" />}
           title="Aucune prédiction gardée"
           description="Ouvrez la fiche d'un instrument, puis « Garder dans Mes analyses » sous sa tendance prévue."

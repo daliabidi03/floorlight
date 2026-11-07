@@ -156,7 +156,8 @@ export function ExplainCard({
               bars={shown.map((item) => ({
                 key: item.key,
                 label: item.label,
-                value: item.contribution,
+                // Une contribution écrite « 0,00 » ne pèse rien à cette précision : pas de barre
+                value: /[1-9]/.test(formatContribution(item.contribution)) ? item.contribution : 0,
                 valueText: formatContribution(item.contribution),
               }))}
             />

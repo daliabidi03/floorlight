@@ -90,11 +90,22 @@ task up
 
 `task up` crée `.env` à partir de `.env.example` s'il n'existe pas, y **génère les clés de sécurité** manquantes (chiffrement, signature des jetons, chaîne d'audit : jamais dans git), crée le **certificat HTTPS local** s'il manque (`task cert`), construit les images et attend que **chaque conteneur soit en bonne santé**. La première fois, comptez une dizaine de minutes (téléchargement des images et des dépendances).
 
-Puis créez les comptes de démonstration, un par rôle :
+Puis créez les comptes de démonstration et leur histoire :
 
 ```bash
 task seed
 ```
+
+La commande passe par l'API, comme un utilisateur, et peut être relancée sans rien recréer. Elle raconte quatre situations, à voir avec les comptes ci-dessous :
+
+| Histoire | Où la voir | Compte |
+|---|---|---|
+| Un débutant qui progresse : quatre leçons, un quiz raté puis réussi, ses premiers ordres | Académie › Ma progression | `debutant@floorlight.test` |
+| Un concours en cours, avec cinq participants | Arène | `debutant@floorlight.test` |
+| Une banque fragile face à une hausse des taux | Mes analyses › Hausse des taux | `analyste@floorlight.test` |
+| Un produit d'assurance déficitaire | Actuariat › Marges, produit « Auto sans chargement » | `analyste@floorlight.test` |
+
+Le scénario complet est dans [docs/soutenance.md](docs/soutenance.md), l'usage de chaque écran dans [docs/guide-utilisateur.md](docs/guide-utilisateur.md).
 
 | Compte | Rôle | Type |
 |---|---|---|
@@ -102,6 +113,8 @@ task seed
 | `instructeur@floorlight.test` | Formateur | collaborateur |
 | `analyste@floorlight.test` | Analyste | collaborateur |
 | `trader@floorlight.test` | Trader | client |
+| `debutant@floorlight.test` | Trader | client, personnage de l'histoire |
+| `concurrent1@floorlight.test` à `concurrent3@floorlight.test` | Trader | clients, participants du concours |
 
 Mot de passe : la valeur `DEMO_ACCOUNTS_PASSWORD` de votre `.env`. Le domaine `.test` est réservé : aucun e-mail ne peut partir vers une vraie personne.
 
@@ -200,12 +213,15 @@ docs/                     cahier des charges, décisions (ADR), architecture, ma
 
 | Document | Contenu |
 |---|---|
-| [`docs/01-cahier-des-charges.md`](docs/01-cahier-des-charges.md) | les 153 exigences et leurs critères d'acceptation |
+| [`docs/01-cahier-des-charges.md`](docs/01-cahier-des-charges.md) | les 160 exigences et leurs critères d'acceptation |
 | [`docs/02-design-et-ux.md`](docs/02-design-et-ux.md) | identité visuelle, carte des écrans |
 | [`docs/architecture.md`](docs/architecture.md) | diagrammes C4, flux des prix, d'un ordre, d'un job long, de l'authentification |
 | [`docs/modele-de-donnees.md`](docs/modele-de-donnees.md) | entités par service |
 | [`docs/decisions/`](docs/decisions/) | décisions techniques (ADR), dont la mise en ligne (ADR-006) |
 | [`docs/matrice-tracabilite.md`](docs/matrice-tracabilite.md) | exigence → module → écran → test → statut |
+| [`docs/audit-conformite.md`](docs/audit-conformite.md) · [`docs/audit-securite.md`](docs/audit-securite.md) | le sujet relu phrase par phrase, la revue OWASP |
+| [`docs/guide-utilisateur.md`](docs/guide-utilisateur.md) | chaque écran, avec captures |
+| [`docs/soutenance.md`](docs/soutenance.md) | scénario de 15 minutes, 20 questions, plan des slides |
 | [`docs/journal-de-bord.md`](docs/journal-de-bord.md) · [`docs/planning.md`](docs/planning.md) | avancement et calendrier |
 
 ---

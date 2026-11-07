@@ -5,6 +5,70 @@
 
 ---
 
+## 07/11/2026 — Phase 12 : qualité finale
+
+### Fait
+
+| Étape | Ce qui existe | Preuve |
+|---|---|---|
+| 1. Conformité | `docs/audit-conformite.md` : 125 phrases du sujet, chacune reliée à un écran, une route et un test | `infra/ci/test_traceability.py` refuse un test cité qui n'existe pas ; il a déjà refusé une citation inventée |
+| 2. OWASP | `docs/audit-securite.md`, A01 à A10, routes sondées, fausses alertes, limites | MLflow, Mailpit, Prometheus et Grafana restreints à 127.0.0.1 ; Pillow 13.0.0 |
+| 3. Accessibilité | `e2e/audited-screens.ts` : chaque route, un test refuse un oubli ; axe sur chaque écran et chaque onglet, dans les deux thèmes ; 15 arrêts clavier par écran | deux défauts WCAG corrigés (zone défilante des rôles, bouton « En partir ») ; fiches publiques de 0,43 à 0 de décalage |
+| 4. Design | 36 écrans capturés sur la vraie plateforme, en sombre et clair à 1 440 px, en clair à 390 px, relus selon `docs/02` §6, §10 et §11 | défauts corrigés, ci-dessous |
+| 5. Parcours critiques | inscription, ordre, portefeuille · stress test · tarification · histoire de démonstration | 184 parcours verts sur la plateforme réelle |
+| 6. `task seed` | `infra/scripts/seed_story.py`, par l'API publique, rejouable | débutant : 4 leçons, quiz ratés puis réussis à 5 sur 5 · concours : 5 participants · Banque conventionnelle C : solvabilité de 11,6 % à 8,2 %, 174,7 MDT de besoin en capital · Auto sans chargement : 104,1 % de sinistres observés, soit 57 030,68 EUR de plus que les primes |
+| 7. Documentation | `README.md`, `docs/guide-utilisateur.md` et 16 captures, `docs/architecture.md`, huit tables manquantes au modèle de données | tous les liens de captures résolus |
+| 8. Soutenance | `docs/soutenance.md` : scénario de 15 minutes, 20 questions, plan des slides | chaque réponse renvoie à son ADR ou à sa formule |
+| 9. Matrice | **157 ✅, 3 ⏸ (NFR-11 à 13, reportées sur demande), 0 🟨, 0 ⬜** | réserve : la CI reste à rejouer (ADR-032 D4) |
+
+**Couverture, mesurée pour la première fois et désormais imposée (80 %) :** `core-api` 96,4 % des lignes de `domain/` · market-engine 98 % · ai-service 98 % · risk-lab 99 % · `libs/execution-model` 93 %.
+
+### Vérification de fusion (ADR-032 D1)
+
+| Contrôle | Résultat |
+|---|---|
+| Commit vérifié | d62fbe5 |
+| `task check` | vert : 1 270 tests web, 1 296 market-engine, 245 ai-service, 273 risk-lab, 135 bibliothèques, 793 core-api, 93 gateway, 193 parcours d'interface, images construites |
+| `task test:e2e:stack` | 184 passés, 137 réservés à l'interface seule, 0 échec, **0 relance**, 31,6 minutes |
+
+Après ce commit : seul ce journal change. Fusion à rejouer en CI quand les minutes reviennent (ADR-032 D4).
+
+### Problèmes rencontrés et corrigés
+
+| Trouvé par | Défaut | Correction |
+|---|---|---|
+| Lecture des captures | « À retenir » citait le segment A à 83,8 % comme le plus lourd, alors que le D était à 158,1 % : le tri suivait un ratio identique partout | tri sur les sinistres observés, `test_the_worst_segment_comes_first_by_observed_claims` |
+| Lecture des captures | Barre pleine pour une contribution de « 0,00 pts » | plus de barre sous la précision affichée, test ajouté |
+| Lecture des captures | Deux courbes étiquetées « Banque convention… » : impossible de les distinguer | marge et longueur d'étiquette agrandies |
+| Lecture des captures | « 1 clients », un « ? » seul à la ligne, césure « ou-verts », cinq grands états vides dans Mes analyses, description fausse de Modèles d'IA | corrigés |
+| Parcours réels | Stratégies et Modèles d'IA au-delà du seuil de décalage de 0,1 | squelettes à la vraie hauteur : 0,098 devient 0,004 et 0,102 devient 0,002 |
+| Lecture d'une relance | Le test du stress choisissait une banque dans l'ancien résultat encore affiché | il attend le nouveau résultat ; l'application n'était pas en cause |
+| Construction | Disque du Mac saturé deux fois (1,3 Go libres) : `ai-service` et `ai-jobs` extrayaient PyTorch en même temps | `task build:images` : une image de chaque famille d'abord. **Les 8 volumes sont intacts** ; seuls des conteneurs arrêtés, des images et du cache ont été retirés |
+
+### Prochaine étape
+
+Aucune phase ne reste à lancer, sauf la Phase 2B, sur demande.
+
+### Problèmes ouverts
+
+**Décisions de l'utilisateur :**
+
+- `CLAUDE.md` §6 ne cite pas le module `reporting` : sa protection ne se lève qu'avec accord.
+- Valider avec l'encadrant les seuils du filtre islamique et les hypothèses du stress testing.
+- Relire les 60 phrases de `relecture-traduction` (0 sur 60) et y inscrire le nom du relecteur.
+- Les 50 doublons de la Banque du Japon, à garder ou à retirer.
+- Les scénarios « Krach d'essai » et les tarifs de test restés dans la base locale.
+
+**À faire dès que possible :**
+
+- Rejouer la CI sur `main` et sur les PR #8 à #23, puis retirer la règle temporaire (ADR-032 D4).
+- **Critique de design indépendante :** la limite de trois sous-agents était atteinte, la revue de la Phase 12 est donc la mienne. À refaire dans une nouvelle session, par un regard qui ne voit que les captures.
+- `docs/rapport/` date d'avant les Phases 7 à 12 : le rapport et sa présentation ne sont pas à jour.
+
+**Limites connues :** Bourse de Tunis simulée · courbes du Trésor au pair, lues comme des taux zéro · risque de change hors covariance · 22 sociétés seulement ont un rapport annuel · aucun quota par utilisateur sur les calculs longs · rebinding DNS non couvert · le premier calcul de marge après un redémarrage prend plusieurs secondes, `task seed` le prépare.
+
+---
+
 ## 07/11/2026 — Phase 11 : fonctionnalités originales
 
 ### Fait

@@ -35,6 +35,8 @@
 | P11 | Fonctionnalités originales | 2 sem. | S30–S31 | 17/05 → 28/05/2027 |
 | P12 | Qualité finale et soutenance | 2 sem. | S32–S33 | 31/05 → 11/06/2027 |
 
+**État au 07/11/2026 :** les phases P1 à P12 sont terminées, très en avance sur ce calendrier. La phase P2B reste en attente, à la demande (NFR-11 à NFR-13).
+
 ## 3. Jalons
 
 | Jalon | Date visée | Ce qu'on peut montrer |

@@ -57,7 +57,7 @@ export function LearnPage() {
         ) : (
           <div aria-busy="true" className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             {Array.from({ length: SKELETON_COURSES }, (_, index) => (
-              <Skeleton key={index} className="h-80 w-full" />
+              <Skeleton key={index} className="h-[30rem] w-full" />
             ))}
           </div>
         )}

@@ -110,7 +110,7 @@ const InstrumentRow = memo(function InstrumentRow({
         <span className="max-w-full truncate text-sm">{market?.name ?? instrument.marketCode}</span>
         {market !== undefined && <SessionStateBadge state={market.sessionState} />}
       </span>
-      <span role="cell" className="hidden truncate text-sm text-text-muted md:block">
+      <span role="cell" className="hidden text-sm leading-tight text-text-muted md:block">
         {instrument.sectorLabel ?? ASSET_CLASS_LABELS[instrument.assetClass].singular}
       </span>
       <span role="cell" className="hidden font-numeric text-sm md:block">

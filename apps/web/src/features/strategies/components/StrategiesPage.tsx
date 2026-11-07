@@ -90,7 +90,8 @@ export function StrategiesPage() {
               onRetry={templates.retry}
             />
           ) : (
-            <Skeleton className="h-96" />
+            // À la hauteur du formulaire : la carte du dessous ne se fait pas repousser
+            <Skeleton className="h-[70rem]" />
           )}
         </Card>
         <div className="flex min-w-0 flex-col gap-6">

@@ -460,6 +460,14 @@ Chaque client de démonstration appelle l'API HTTP de ce processus avec son jeto
 
 Sur la plateforme, `at` et `asOf` sont absents (port `ReplayedInstant` vide).
 
+### Histoire de démonstration (`task seed`, Phase 12)
+
+`infra/scripts/seed_story.py` tourne dans le conteneur `market-engine`, sans dépendance, et appelle le **gateway** avec le jeton de chaque compte. Il n'écrit jamais en base : un refus du risque pré-trade s'applique à lui comme à n'importe quel client. Chaque histoire vérifie d'abord si elle existe déjà, la commande se relance donc sans rien recréer. Son résultat est vérifié à l'écran par `e2e/demo-story.spec.ts`.
+
+### Stratégies en direct (EXT-16, ADR-040)
+
+`LiveStrategyTicker` réveille `LiveStrategyService` : pour chaque stratégie active, `core-api` demande sa décision à `market-engine` (port `LiveStrategyEngine`, route `/internal/v1/live-strategies`), qui rejoue la règle sur les clôtures. Un ordre passe ensuite par `OrderService.placeForStrategy`, soit le même chemin qu'un ordre manuel. Le risque, les frais et l'audit s'appliquent donc à l'identique. Chaque décision, même « ne rien faire », est gardée avec sa raison dans `live_strategy_decisions`.
+
 ### Arène : concours (tranche 6f, ADR-026)
 
 ```mermaid

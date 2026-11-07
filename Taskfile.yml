@@ -80,7 +80,8 @@ tasks:
     cmds:
       - task: cert
       - task: db:backup:before-migrations
-      - docker compose up -d --build --wait
+      - task: build:images
+      - docker compose up -d --wait
       - task: db:query-tracking
       - task: wait:prices
       - task: urls
@@ -210,8 +211,10 @@ tasks:
       - 'echo "Mailpit         http://localhost:8025  (e-mails : vérification, mot de passe oublié)"'
 
   seed:
-    desc: Créer les comptes de démonstration, un par rôle (plateforme démarrée, APP_ENV=development)
+    desc: Créer les comptes de démonstration et leur histoire (plateforme démarrée, APP_ENV=development)
     silent: true
+    # Mot de passe des comptes de démonstration (DEMO_ACCOUNTS_PASSWORD), lu dans .env
+    dotenv: [".env"]
     cmds:
       # Route interne, jamais routée par le gateway ; elle n'existe qu'en développement (ADR-005 §7)
       - docker compose exec -T core-api curl -fsS -X POST http://localhost:8081/internal/v1/demo-accounts
@@ -221,6 +224,10 @@ tasks:
       - echo "  instructeur@floorlight.test  INSTRUCTOR  (collaborateur)"
       - echo "  analyste@floorlight.test     ANALYST     (collaborateur)"
       - echo "  trader@floorlight.test       TRADER      (client)"
+      - echo "  debutant@floorlight.test     TRADER      (client de l'histoire de démonstration)"
+      - echo ""
+      - echo "Histoire de démonstration :"
+      - docker compose exec -T -e DEMO_ACCOUNTS_PASSWORD market-engine python - < infra/scripts/seed_story.py
 
   seed:demo:
     desc: "Clients de démonstration : 200 clients TRADER, 6 mois rejoués aux prix réels, en développement seulement (environ 20 min ; ADR-017)"
@@ -432,7 +439,7 @@ tasks:
     desc: Le choix des jobs de la CI (ADR-032) et les actions d'audit acceptées par core-api
     dir: infra/ci
     cmds:
-      - uv run -q --no-project --python 3.14 python -m unittest test_select_jobs test_audit_actions
+      - uv run -q --no-project --python 3.14 python -m unittest test_select_jobs test_audit_actions test_traceability test_seed_story
 
   test:web:
     dir: "{{.WEB_DIR}}"
@@ -442,12 +449,14 @@ tasks:
   test:python:
     cmds:
       - for: { var: PYTHON_PROJECTS }
-        cmd: cd {{.ITEM}} && uv run pytest -q
+        # Les services mesurent aussi la couverture de leur domaine : 80 % au moins (NFR-06)
+        cmd: cd {{.ITEM}} && uv run pytest -q {{if hasPrefix "services/" .ITEM}}--cov --cov-report=term:skip-covered{{end}}
 
   test:java:
     cmds:
       - for: { var: JAVA_SERVICES }
-        cmd: cd services/{{.ITEM}} && {{.MVNW}} -B -q test
+        # « verify » et non « test » : c'est lui qui contrôle la couverture du domaine (JaCoCo)
+        cmd: cd services/{{.ITEM}} && {{.MVNW}} -B -q verify
 
   test:e2e:
     desc: Tests de bout en bout sur l'interface seule (sans services)
@@ -509,6 +518,15 @@ tasks:
       - cd {{.WEB_DIR}} && npm run build
       - for: { var: JAVA_SERVICES }
         cmd: cd services/{{.ITEM}} && {{.MVNW}} -B -q package -DskipTests
+      - task: build:images
+
+  build:images:
+    desc: Construire les images Docker sans extraire deux fois la même couche
+    cmds:
+      # Une image de chaque famille d'abord, les autres reprennent ensuite le cache. Construites
+      # ensemble, ai-service et ai-jobs extraient PyTorch deux fois à la fois : le pic de disque
+      # double et peut remplir le Mac (07/11/2026).
+      - docker compose build ai-service risk-lab market-engine
       - docker compose build
 
   check:
