@@ -17,8 +17,8 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | Statut | Nombre |
 |---|---|
 | ✅ fait et testé | 157 |
-| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 28 |
+| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 2 |
+| ⬜ à faire | 26 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -234,8 +234,8 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-14** | Détecteur de surapprentissage : essais de réglage comptés, test hors échantillon, ratio de Sharpe dégonflé | P11 | market-engine `backtest` · web `strategies` | Stratégies › « Peut-on croire ce résultat ? » · `POST /api/v1/market/strategy-studies/tunings` · `GET .../tunings/{studyId}` | `tests/domain/test_robustness.py` (F-EXT-01, F-EXT-02) · `test_strategy_studies_integration.py` · `TuningStudyView.test.tsx` · `e2e/strategies.spec.ts` | ✅ |
 | **EXT-15** | Éventail des chemins possibles : 200 historiques rééchantillonnés par blocs, centiles des résultats | P11 | market-engine `backtest` (job) · web `strategies`, `my-analyses` | Stratégies · Mes analyses · `POST /api/v1/market/strategy-studies/paths` · `GET .../paths/{studyId}` · `GET /api/v1/market/strategy-studies` | `tests/domain/test_robustness.py` (F-EXT-03) · `test_strategy_studies_integration.py` · `PathsStudyView.test.tsx` · `MyAnalysesPage.test.tsx` · `e2e/strategies.spec.ts` | ✅ |
 | **EXT-16** | Stratégie en marche réelle sur les cotations en direct, ordres automatiques expliqués, écart au backtest | P11 | core-api `trading` (ADR-040 D6) · market-engine `backtest` · web `strategies` | Stratégies › « Mes stratégies en direct » · `POST /api/v1/live-strategies` · `GET /api/v1/live-strategies/{strategyId}` · `POST .../stop` | `tests/domain/test_live_decision.py` · `test_live_strategies_integration.py` · `LiveLedgerTest` · `LiveStrategyIntegrationTest` · `live-strategies.test.ts` · `e2e/strategies.spec.ts` | ✅ |
-| **EXT-17** | Hypothèses à valider, affichées | P13 lot 0 | market-engine · risk-lab · web | Portefeuille › Conformité islamique · Admin › Paramètres · Stress testing | à faire | ⬜ |
-| **EXT-18** | Base sans doublon ni donnée de test | P13 lot 0 | market-engine · ai-service · infra | `task db:clean-test` | à faire | ⬜ |
+| **EXT-17** | Hypothèses à valider, affichées | P13 lot 0 | market-engine · risk-lab · web | Portefeuille › Conformité islamique · Admin › Paramètres · Stress testing › Modèles · `GET /api/v1/risk-lab/stress-assumptions` | `test_islamic_screening.py`, `test_islamic_screening_integration.py`, `test_stress_assumptions.py`, `IslamicScreeningCard.test.tsx`, `StressAssumptionsCard.test.tsx` · **reste** : parcours réel `stress-testing.spec.ts` et écrans, en attente de l'image | 🟨 |
+| **EXT-18** | Base sans doublon ni donnée de test | P13 lot 0 | market-engine · ai-service · infra | `task db:clean-test` · migrations market 0044, ai 0012 | `test_news_unique_links.py`, `test_sentiment_unique_titles.py`, `test_clean_test_data.py` · lancé sur la base locale (ADR-041 D1) · **reste** : lancement automatique en fin de `task test:e2e:stack`, à prouver | 🟨 |
 | **EXT-19** | Page d'accueil continuée | P13 lot 1 | web `home`, `sources` | `/` · `/sources` | à faire | ⬜ |
 | **EXT-20** | Chiffres expliqués au clic | P13 lot 1 | web `home` | `/` | à faire | ⬜ |
 | **EXT-21** | Découvrir, pour tout le monde | P13 lot 1 | web `home` | `/discover` | à faire | ⬜ |

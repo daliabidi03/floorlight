@@ -5,6 +5,64 @@
 
 ---
 
+## 07/11/2026 — Lot 0 : décisions appliquées, fusion en attente du disque
+
+### Fait
+
+| Décision | Ce qui existe | Preuve |
+|---|---|---|
+| 1. `CLAUDE.md` §6 | module `reporting` cité, protection remise (`-r--r--r--`) | `ls -l` |
+| 2. Filtre islamique (EXT-17) | seuils stricts, troisième seuil sur les revenus non conformes, mention à l'écran, migration market 0045 | `test_islamic_screening.py`, intégration, `IslamicScreeningCard.test.tsx` |
+| 2. Hypothèses du stress (EXT-17) | `GET /api/v1/risk-lab/stress-assumptions`, carte dans l'onglet « Modèles », valeurs lues dans le code | `test_stress_assumptions.py`, `StressAssumptionsCard.test.tsx`, parcours écrit dans `stress-testing.spec.ts` |
+| 3. Traduction | `docs/relecture-traduction.md` : 60 phrases, cases vides, signature à apposer par l'utilisateur | contrôle du nombre de lignes |
+| 4. Doublons (EXT-18) | sauvegarde `20261107T123602Z-manual`, migrations market 0044 et ai 0012 **appliquées à la base locale** : 4 026 articles, 4 100 titres, aucun doublon, 10 explications gardées | 4 tests sur vrai PostgreSQL |
+| 4. Données de test (EXT-18) | `task db:clean-test`, **lancé sur la base locale** : 1 215 comptes de parcours traités | voir ci-dessous |
+
+**Données de test, résultat réel :** 387 comptes supprimés, 828 désactivés parce qu'ils possèdent des lignes en ajout seul (ADR-041 D1, décision du 31/10/2026 reconduite). Journal d'audit, exécutions, mouvements et mesures inchangés au nombre près (23 764, 5 619, 11 984, 1 263). 208 comptes actifs. Deuxième passage sans effet. `task seed` retrouve toute son histoire.
+
+**Écart par rapport à la question posée :** 121 titres en double côté IA, pas 50, dont 71 hors Banque du Japon. L'index d'unicité exigeait de tous les retirer.
+
+### Défauts trouvés et corrigés
+
+| Trouvé par | Défaut | Correction |
+|---|---|---|
+| Répétition du nettoyage en transaction annulée | Le premier script voulait effacer des lignes en ajout seul | réécrit, garde `test_clean_test_data.py` |
+| Application réelle de la migration | Le rôle `ai_app` ne peut pas créer de table temporaire ; la base de test le permettait | sous-requête ; les bases de test des trois services perdent ce droit, comme en production |
+| `task typecheck` | Un champ Pydantic à valeur par défaut devient optionnel dans OpenAPI | champs obligatoires |
+| `test:web`, 1 fois sur 3, seul | **Test instable, défaut réel :** squelette et graphique étaient deux cartes, React recréait la section | une seule carte, test qui reproduisait d'abord, 8 passages sur 8 |
+| `test:python` | Trois articles d'essai partageaient un même lien | trois liens |
+
+### Vérification
+
+| Contrôle | Résultat, commit `d532556` |
+|---|---|
+| `task lint`, `task typecheck` | verts |
+| `task test` | verts : 1 273 web, 1 303 market-engine, 247 ai-service, 276 risk-lab, bibliothèques, Java |
+| `task test:e2e` | 193 passés, 129 réservés à la plateforme réelle, 0 relance |
+| `task build` (images) | **non lancé :** 24,89 Go libres, seuil de 25 Go |
+| `task test:e2e:stack` | **non lancé :** il exige les nouvelles images |
+| Écrans à l'œil | **non faits :** ils exigent les nouvelles images |
+
+### En cours
+
+Lot 0 prêt, branche `feature/EXT-17-decisions-et-plan` poussée, **pas de PR fusionnée**. EXT-17 et EXT-18 restent 🟨.
+
+État de la plateforme : relancée sans construction, 19 conteneurs sains. La base est en 0044 (market) et 0012 (ai) ; la migration 0045 attend la prochaine image. En attendant, `sentiment_repository.py` a été copié à la main dans le conteneur `ai-jobs`, car l'index d'unicité aurait fait échouer son ancienne écriture ; la prochaine image le remplace.
+
+Lot 1 préparé sur la branche locale `feature/EXT-19-accueil-decouvrir` (nouveaux fichiers et tests seulement, non branchés, jamais lancés).
+
+### Prochaine étape
+
+Dès 25 Go libres : `task build:images`, `MARKET_SESSION_HOURS=ignored task up`, `task test:e2e:stack`, écrans du lot 0, fusion, puis lot 1.
+
+### Problèmes ouverts
+
+- **Disque :** chaque lot reconstruit des images, et une construction laisse environ 10 Go de cache (relevé du 05/11/2026). Sans purge du cache de construction entre les lots, le seuil de 25 Go bloquera chaque lot.
+- `db:clean-test` écrit en SQL : il ne s'inscrit pas au journal d'audit (ADR-041 D1).
+- Lot 4 : la suppression d'un utilisateur devra respecter l'ajout seul.
+
+---
+
 ## 07/11/2026 — Série de travaux « Lots 0 à 8 » : plan
 
 Demande de l'utilisateur du 07/11/2026, identifiants EXT-17 à EXT-44 ajoutés à `docs/01` §12 avec son autorisation explicite. Un lot = une branche = une PR fusionnée. Tests ciblés pendant le lot ; `task check` et parcours réels une seule fois en fin de lot. Aucune construction d'images sous 25 Go libres sur le Mac. Critiques de design indépendantes : trois au plus dans la session.
