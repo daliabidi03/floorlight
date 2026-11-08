@@ -1,0 +1,80 @@
+import { expect, type Page, test } from "@playwright/test";
+
+import { analyzeAccessibility } from "./accessibility";
+import { INTERFACE_GAME_RUN_ID, mockFinishedGameRun } from "./interface-game-room";
+import { collectConsoleProblems, isAgainstRunningStack, openAdminSession } from "./session";
+
+/** Le cadre de l'application : l'état du marché et le bandeau des cotations, sans gateway. */
+async function mockFrame(page: Page): Promise<void> {
+  await page.route("**/api/v1/market/status", (route) =>
+    route.fulfill({
+      json: {
+        mode: "SIMULATED",
+        source: "SIMULATED",
+        isFeedRunning: true,
+        isSessionScheduleEnforced: false,
+        tickIntervalMs: 1000,
+        heartbeatAt: new Date().toISOString(),
+        replay: null,
+        realDelayed: null,
+      },
+    }),
+  );
+  await page.route(/\/api\/v1\/quotes\?/, (route) => route.fulfill({ json: [] }));
+}
+
+/**
+ * La Salle des jeux, interface seule (EXT-37 à EXT-41) : la salle, une partie en cours avec ses
+ * outils, le rapport de fin de niveau et le classement de l'Arène, sur les réponses réelles
+ * exportées de market-engine. Aucune violation d'accessibilité, console propre.
+ */
+test.describe("Salle des jeux, interface seule", () => {
+  test.skip(isAgainstRunningStack, "La vraie partie est jouée par game-room.spec.ts.");
+
+  test.beforeEach(async ({ page }) => {
+    await openAdminSession(page);
+    await mockFrame(page);
+  });
+
+  test("la salle, une partie en cours et ses outils", async ({ page }) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await page.goto("/game-room");
+
+    await expect(page.getByRole("heading", { level: 1, name: "Salle des jeux" })).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Rejouer le niveau 1 : Le marché tranquille" }),
+    ).toBeVisible();
+    const roomAxe = await analyzeAccessibility(page);
+    expect(roomAxe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+
+    await page.goto(`/game-room/runs/${INTERFACE_GAME_RUN_ID}`);
+    await expect(page.getByRole("meter", { name: "Perte depuis le plus haut" })).toBeVisible();
+    await expect(
+      page
+        .getByRole("region", { name: "Outils du joueur" })
+        .getByRole("table", { name: "Le cours dans cinq séances, selon chaque modèle" }),
+    ).toBeVisible();
+    const runAxe = await analyzeAccessibility(page);
+    expect(runAxe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("le rapport de fin de niveau et le classement de l'Arène", async ({ page }) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await mockFinishedGameRun(page);
+    await page.goto(`/game-room/runs/${INTERFACE_GAME_RUN_ID}`);
+
+    const report = page.getByRole("region", { name: "Niveau réussi" });
+    await expect(report.getByRole("button", { name: "Niveau suivant" })).toBeVisible();
+    const reportAxe = await analyzeAccessibility(page);
+    expect(reportAxe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+
+    await page.goto("/arena?onglet=salle-des-jeux");
+    await expect(
+      page.getByRole("table", { name: "Classement de la Salle des jeux" }),
+    ).toContainText("Admin (démo) (vous)");
+    const arenaAxe = await analyzeAccessibility(page);
+    expect(arenaAxe.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
+    expect(consoleProblems).toEqual([]);
+  });
+});

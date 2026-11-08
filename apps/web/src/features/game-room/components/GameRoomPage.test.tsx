@@ -66,7 +66,9 @@ describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
       await screen.findByRole("button", { name: "Jouer le niveau 1 : Le marché tranquille" }),
     ).toBeEnabled();
     expect(screen.getAllByRole("button", { name: /^Jouer le niveau/ })).toHaveLength(1);
-    expect(screen.getAllByText("S'ouvre quand le niveau précédent est réussi.").length).toBe(
+    // Un niveau fermé le dit, et pourquoi, aux lecteurs d'écran aussi
+    expect(screen.getAllByText("Fermé")).toHaveLength(FAKE_ROOM.levelCount - 1);
+    expect(screen.getAllByText(": s'ouvre quand le niveau précédent est réussi.")).toHaveLength(
       FAKE_ROOM.levelCount - 1,
     );
     expect(screen.getByText("0 sur 20")).toBeVisible();

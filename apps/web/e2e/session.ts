@@ -13,6 +13,7 @@ import { mockAcademy } from "./interface-academy";
 import { mockAi } from "./interface-ai";
 import { mockAdvancedStrategies } from "./interface-advanced-strategies";
 import { mockArena } from "./interface-arena";
+import { mockGameRoom } from "./interface-game-room";
 import { mockScenarios } from "./interface-scenarios";
 import { mockPortfolios } from "./interface-portfolios";
 import { mockTrading } from "./interface-trading";
@@ -115,6 +116,7 @@ async function mockAdminSession(page: Page): Promise<void> {
   await mockAdvancedStrategies(page);
   await mockScenarios(page);
   await mockArena(page);
+  await mockGameRoom(page);
   await mockAi(page);
   // WebSocket simulé : la connexion s'ouvre sans serveur STOMP, donc sans cotation en direct
   // (les parcours réels, eux, utilisent le vrai WebSocket : realtime.spec.ts).

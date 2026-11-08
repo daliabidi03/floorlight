@@ -173,8 +173,10 @@ def _percent(fraction: float, decimals: int = 1) -> str:
 
 
 def _signed(fraction: float) -> str:
-    sign = "+" if fraction >= 0 else "-"
-    return f"{sign}{abs(fraction) * PERCENT:.1f} %".replace(".", ",")
+    """+2,4 % ; -3,1 % ; 0,0 % sans signe, comme à l'écran (CLAUDE.md §3)."""
+    rounded = round(fraction * PERCENT, 1)
+    sign = "" if rounded == 0 else "+" if rounded > 0 else "-"
+    return f"{sign}{abs(rounded):.1f} %".replace(".", ",")
 
 
 def _money(amount: Decimal) -> str:

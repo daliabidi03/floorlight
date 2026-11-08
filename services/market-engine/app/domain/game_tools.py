@@ -177,8 +177,8 @@ def project(closes: Sequence[Decimal], seed: int) -> list[Projection]:
             _projected(
                 "ORNSTEIN_UHLENBECK",
                 "Ornstein-Uhlenbeck, retour à la moyenne",
-                f"Le cours revient vers {mean:.2f} ; demi-vie de l'écart : {half_life:.1f} "
-                "séances.".replace(".", ","),
+                f"Le cours revient vers {_decimal(mean, 2)} ; demi-vie de l'écart : "
+                f"{_decimal(half_life, 1)} séances.",
                 _mean_reversion_step(speed, mean, volatility),
                 last,
                 seed,
@@ -215,8 +215,8 @@ def strategy_advice(closes: Sequence[Decimal], quantity: Decimal) -> list[Strate
         if template is None:
             continue
         rules = template.build(settings)
-        described = ", ".join(
-            f"{parameter.label.lower()} {settings[parameter.name]:g} {parameter.unit}"
+        described = " ; ".join(
+            f"{parameter.label} : {settings[parameter.name]:g} {parameter.unit}"
             for parameter in template.parameters
             if parameter.name in settings
         )
@@ -380,5 +380,11 @@ def _percent(fraction: float, decimals: int) -> str:
 
 
 def _signed(fraction: float) -> str:
-    sign = "+" if fraction >= 0 else "-"
-    return f"{sign}{abs(fraction) * 100:.1f} %".replace(".", ",")
+    """+2,4 % ; -3,1 % ; 0,0 % sans signe, comme à l'écran (CLAUDE.md §3)."""
+    rounded = round(fraction * 100, 1)
+    sign = "" if rounded == 0 else "+" if rounded > 0 else "-"
+    return f"{sign}{abs(rounded):.1f} %".replace(".", ",")
+
+
+def _decimal(value: float, decimals: int) -> str:
+    return f"{value:.{decimals}f}".replace(".", ",")

@@ -77,18 +77,12 @@ export function GameRoomPage() {
             </dl>
           </Card>
           {room.chapters.map((chapter) => (
-            <section
+            <Card
               key={chapter.number}
-              aria-labelledby={`chapitre-${String(chapter.number)}`}
-              className="flex flex-col gap-4"
+              title={`Chapitre ${String(chapter.number)} : ${chapter.title}`}
+              description={chapter.summary}
             >
-              <header>
-                <h2 id={`chapitre-${String(chapter.number)}`} className="text-xl text-text">
-                  Chapitre {chapter.number} : {chapter.title}
-                </h2>
-                <p className="mt-1 max-w-3xl text-sm text-text-muted">{chapter.summary}</p>
-              </header>
-              <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              <ol>
                 {chapter.levels.map((level) => (
                   <LevelCard
                     key={level.code}
@@ -101,7 +95,7 @@ export function GameRoomPage() {
                   />
                 ))}
               </ol>
-            </section>
+            </Card>
           ))}
           <p className="text-sm text-text-muted">{room.disclaimer}</p>
         </>

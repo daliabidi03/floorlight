@@ -26,10 +26,13 @@ export function LevelReportCard({
   return (
     <Card title={isPassed ? "Niveau réussi" : "Niveau manqué"}>
       <div className="flex flex-col gap-6">
-        <Notice tone={isPassed ? "success" : "warning"} title={run.levelTitle}>
+        <Notice
+          tone={isPassed ? "success" : "warning"}
+          title={isPassed ? "Le niveau suivant est ouvert" : "Pour réussir ce niveau"}
+        >
           {isPassed
-            ? "Vous finissez en gain sans dépasser la perte autorisée : le niveau suivant est ouvert."
-            : `Pour réussir : finir en gain, sans perdre plus de ${formatRate(run.maxDrawdownAllowed, 0)} depuis le plus haut.`}
+            ? "Vous finissez en gain sans dépasser la perte autorisée."
+            : `Finir en gain, sans perdre plus de ${formatRate(run.maxDrawdownAllowed, 0)} depuis le plus haut.`}
         </Notice>
         <dl className="grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>

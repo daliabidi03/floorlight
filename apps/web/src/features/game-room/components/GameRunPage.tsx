@@ -82,12 +82,12 @@ export function GameRunPage() {
               {play.moveProblem}
             </Notice>
           )}
-          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <RunStatusCard run={scenario} isMoving={play.isMoving} onAdvance={play.advance} />
-            <Card title="Votre contrainte">
+          {run.status === PLAYING && (
+            <Card>
               <DrawdownMeter drawdown={run.drawdownSoFar} allowed={run.maxDrawdownAllowed} />
             </Card>
-          </div>
+          )}
+          <RunStatusCard run={scenario} isMoving={play.isMoving} onAdvance={play.advance} />
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <NewsFeed run={scenario} />
             {scenario.status === "IN_PROGRESS" ? (

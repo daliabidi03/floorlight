@@ -138,3 +138,13 @@ def test_without_a_jump_merton_says_it_is_the_gbm() -> None:
     merton = project(geometric(100, 1.01, 8), SEED)[1]
 
     assert merton.explanation.startswith("Aucune séance jouée n'est un saut")
+
+
+def test_texts_read_like_the_screen() -> None:
+    # Retour à la moyenne vers 10 : le point final reste un point, la virgule sert aux décimales
+    prices = [Decimal(str(round(price, 6))) for price in (20, 18, 16.4, 15.12, 14.096, 13.2768)]
+    reversion = project(prices, SEED)[2]
+    assert reversion.explanation.endswith("séances.")
+    assert "10,00" in reversion.explanation
+    settings = strategy_advice(geometric(100, 1.01, 12), Decimal(0))[1].settings
+    assert settings == "Période du RSI : 5 séances"

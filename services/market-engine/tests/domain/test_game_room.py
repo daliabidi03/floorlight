@@ -5,6 +5,7 @@ from decimal import Decimal
 from app.domain.game_room import (
     Level,
     Nature,
+    _signed,
     level_report,
     level_score,
     outcome_of,
@@ -90,3 +91,10 @@ def test_the_report_says_what_happened_and_what_could_have_been_better() -> None
     assert better[2] == (
         "Votre exécution a coûté 20,00 USD en frais et coûts d'exécution, soit 0,02 % du capital."
     )
+
+
+def test_a_zero_change_has_no_sign() -> None:
+    assert _signed(0.0) == "0,0 %"
+    assert _signed(-0.0004) == "0,0 %"
+    assert _signed(0.024) == "+2,4 %"
+    assert _signed(-0.031) == "-3,1 %"
