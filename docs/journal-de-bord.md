@@ -22,6 +22,7 @@ Demande du 08/11/2026 (`docs/demandes/2026-11-08-verification-fusion-et-lot-9.md
 | Lighthouse de l'accueil sur téléphone | performance 92 (93, 90, 92), accessibilité 100, décalage 0 | `task lighthouse`, `exit=0` |
 | Comptes du §13 du rapport | 4 778 tests, dont 343 cas de parcours (67 fichiers) | rapport §13, présentation |
 | `task rapport` (PDF et PPTX) | rapport technique 34 pages, présentation 17 diapositives en PDF et PPTX ; les nombres du §13 relus dans les PDF | `rapport-exit=0` |
+| Fusion (ADR-032) | PR #34 fusionnée dans `main` (`09001637`) après tous les `exit=0` ci-dessus ; son arbre est identique à la pointe vérifiée `a086b535` (`git diff` vide) ; cache de construction purgé (8,8 Go) | `gh pr view 34` : `MERGED` |
 
 **Défaut trouvé par les parcours réels et corrigé :** la première version de `Tabs` ramenait l'onglet ouvert à l'écran avec `scrollIntoView`. Monté sous l'écran, à l'arrivée des marchés de l'accueil, il faisait descendre toute la page de 965 à 2 314 px sans que le visiteur ne touche à rien, d'où le décalage mesuré par `home.spec.ts` (pied de page déplacé, 0,34). Seule la rangée défile maintenant, à l'horizontale. Reproduit par `Tabs.test.tsx` (2 échecs sur l'ancien code, verts après) et par un parcours réel nouveau (« à l'approche des marchés, la page reste où le visiteur l'a laissée »).
 
