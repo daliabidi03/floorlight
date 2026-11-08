@@ -177,6 +177,8 @@ def test_the_history_range_bounds_the_period(
         "symbol": "KO",
         "firstDay": KO_DAYS[0].isoformat(),
         "lastDay": KO_DAYS[-1].isoformat(),
+        # Le nombre de séances signale un historique trop court avant le lancement (EXT-33)
+        "sessions": len(KO_DAYS),
         "isSynthetic": True,
     }
     index = api.get("/api/v1/market/instruments/SPX/history-range", headers=trader())

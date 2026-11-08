@@ -110,6 +110,11 @@ class HistoryRangeResponse(CamelModel):
     symbol: str = Field(examples=["KO"])
     first_day: date
     last_day: date
+    sessions: int = Field(
+        description="Séances de l'historique : un calcul qui en demande plus est signalé avant "
+        "son lancement (EXT-33)",
+        examples=[1260],
+    )
     is_synthetic: bool = Field(description="Vrai si l'historique est synthétique (étiqueté)")
 
 
@@ -335,5 +340,6 @@ def to_history_range_response(bounds: HistoryRange) -> HistoryRangeResponse:
         symbol=bounds.symbol,
         first_day=bounds.first_day,
         last_day=bounds.last_day,
+        sessions=bounds.sessions,
         is_synthetic=bounds.is_synthetic,
     )

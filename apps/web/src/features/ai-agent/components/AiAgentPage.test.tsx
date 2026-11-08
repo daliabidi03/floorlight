@@ -41,6 +41,25 @@ describe("Agent de trading (IA-AGT-01 à 04)", () => {
     );
   });
 
+  it("dit avant le lancement qu'un historique est trop court pour l'agent (EXT-33)", async () => {
+    stubAgent({
+      "GET /api/v1/market/instruments/KO/history-range": () =>
+        jsonResponse(200, {
+          symbol: "KO",
+          firstDay: "2026-01-02",
+          lastDay: "2026-11-06",
+          sessions: 213,
+          isSynthetic: false,
+        }),
+    });
+    await renderAppAt("/ai-agent");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "KO n'a que 213 séances d'historique ; il en faut 554 pour entraîner l'agent.",
+    );
+    expect(screen.getByRole("button", { name: "Entraîner" })).toBeDisabled();
+  });
+
   it("compare l'agent à ses références sur une période qu'il n'a jamais vue", async () => {
     stubAgent();
     await renderAppAt("/ai-agent");

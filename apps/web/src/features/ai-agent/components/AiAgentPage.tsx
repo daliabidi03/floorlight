@@ -3,6 +3,11 @@ import { useSearchParams } from "react-router";
 
 import { useFollowedAiJob } from "@/features/admin/hooks/useFollowedAiJob";
 import { InstrumentChoice } from "@/features/strategies/components/InstrumentChoice";
+import { useHistoryRange } from "@/features/strategies/hooks/useHistoryRange";
+import {
+  AGENT_MIN_SESSIONS,
+  historyShortfall,
+} from "@/features/strategies/utils/instrument-filter";
 import type { AgentAlgorithm } from "@/shared/lib/api/generated/ai-service";
 import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
@@ -39,6 +44,9 @@ export function AiAgentPage() {
   const chosen = params.get("run") ?? list.runs?.[0]?.id ?? null;
   const { run, isLoading, problem, retry } = useAgentRun(chosen);
   const isRunning = job !== null && (job.status === "QUEUED" || job.status === "RUNNING");
+  const { range } = useHistoryRange(symbol);
+  const shortfall =
+    range === null ? null : historyShortfall(range, AGENT_MIN_SESSIONS, "entraîner l'agent");
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title="Agent de trading IA" actions={<DataBadge kind="simulated" />} />
@@ -54,6 +62,7 @@ export function AiAgentPage() {
             symbol={symbol}
             onChoose={setSymbol}
             searchTitle="Choisir l'instrument de l'agent"
+            warning={shortfall}
           />
           <SelectField
             label="Méthode d'apprentissage"
@@ -63,7 +72,7 @@ export function AiAgentPage() {
             }}
             options={ALGORITHMS}
           />
-          <Button type="submit" disabled={training.isStarting || isRunning}>
+          <Button type="submit" disabled={training.isStarting || isRunning || shortfall !== null}>
             {training.isStarting ? "Envoi…" : "Entraîner"}
           </Button>
         </form>

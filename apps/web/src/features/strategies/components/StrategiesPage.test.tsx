@@ -92,6 +92,23 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     ).toBeEnabled();
   });
 
+  it("cherche l'instrument dans tout le catalogue, filtré par classe, place et devise (EXT-33)", async () => {
+    stubStrategies();
+    await renderAppAt("/strategies");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: /^Instrument/ }));
+    const filters = await screen.findByRole("group", { name: "Filtres du catalogue" });
+    await user.selectOptions(within(filters).getByLabelText("Devise"), "EUR");
+
+    const options = within(screen.getByRole("listbox")).getAllByRole("option");
+    expect(options.length).toBeGreaterThan(0);
+    for (const option of options) {
+      expect(option).toHaveTextContent("EUR");
+    }
+    expect(screen.getByText(/retenus par les filtres/)).toBeVisible();
+  });
+
   it("un préréglage remplit les stratégies, la période et les protections communes", async () => {
     const user = userEvent.setup();
     const start = vi.fn<FakeHandler>(() => jsonResponse(202, fakeJob()));

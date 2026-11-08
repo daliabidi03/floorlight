@@ -21699,6 +21699,14 @@
             "format": "date",
             "title": "Lastday"
           },
+          "sessions": {
+            "type": "integer",
+            "title": "Sessions",
+            "description": "Séances de l'historique : un calcul qui en demande plus est signalé avant son lancement (EXT-33)",
+            "examples": [
+              1260
+            ]
+          },
           "isSynthetic": {
             "type": "boolean",
             "title": "Issynthetic",
@@ -21710,6 +21718,7 @@
           "symbol",
           "firstDay",
           "lastDay",
+          "sessions",
           "isSynthetic"
         ],
         "title": "HistoryRangeResponse",

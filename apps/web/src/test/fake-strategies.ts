@@ -238,6 +238,7 @@ export const KO_RANGE: HistoryRangeResponse = {
   symbol: "KO",
   firstDay: "2007-01-03",
   lastDay: "2026-10-26",
+  sessions: 4987,
   isSynthetic: false,
 };
 

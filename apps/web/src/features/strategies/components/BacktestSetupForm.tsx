@@ -29,6 +29,7 @@ import { ChosenStrategy } from "./ChosenStrategy";
 import { InstrumentChoice } from "./InstrumentChoice";
 import { StrategyBuilder } from "./StrategyBuilder";
 import { StrategyLibrary } from "./StrategyLibrary";
+import { BACKTEST_MIN_SESSIONS, historyShortfall } from "../utils/instrument-filter";
 
 interface BacktestSetupFormProps {
   templates: StrategyTemplateResponse[];
@@ -95,6 +96,8 @@ export function BacktestSetupForm({
     () => new Set(["strategies", "instrument", "capital", "protections"]),
   );
   const isFull = strategies.fields.length >= MAX_STRATEGIES;
+  const shortfall =
+    range === null ? null : historyShortfall(range, BACKTEST_MIN_SESSIONS, "un backtest");
 
   // Un nouvel instrument : sa période par défaut, dans son propre historique
   useEffect(() => {
@@ -266,6 +269,7 @@ export function BacktestSetupForm({
                 setValue("symbol", chosen, { shouldValidate: true });
               }}
               error={errors.symbol?.message}
+              warning={shortfall}
             />
             {range !== null && (
               <p className="flex flex-wrap items-center gap-2 text-sm text-text-muted">
@@ -382,7 +386,11 @@ export function BacktestSetupForm({
           {String(strategies.fields.length)}{" "}
           {strategies.fields.length > 1 ? "stratégies" : "stratégie"} · {symbol} · {periodText}
         </p>
-        <Button type="submit" icon={<Play size={16} aria-hidden="true" />} disabled={isStarting}>
+        <Button
+          type="submit"
+          icon={<Play size={16} aria-hidden="true" />}
+          disabled={isStarting || shortfall !== null}
+        >
           {isStarting ? "Lancement…" : "Lancer le backtest"}
         </Button>
       </div>
