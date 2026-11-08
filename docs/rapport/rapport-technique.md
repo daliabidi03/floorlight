@@ -1,8 +1,8 @@
 # Floorlight — Rapport technique
 
-**Simulateur pédagogique de salle de marché** · Projet Intégré ESPRIT, option Fintech, 2026-2027 · projet individuel de Mouhamed Ali ABIDI · état au 02/11/2026 (fin de la Phase 5, refonte visuelle 2 en cours).
+**Simulateur pédagogique de salle de marché** · Projet Intégré ESPRIT, option Fintech, 2026-2027 · projet individuel de Mouhamed Ali ABIDI · état au 08/11/2026 : Phases 0 à 12 terminées, série de travaux « lots 0 à 8 » codée (lots 0 à 3 fusionnés, lots 4 à 8 testés, vérification sur la plateforme réelle en attente d'espace disque, §13).
 
-> Lire ce rapport : chaque affirmation renvoie au fichier du dépôt qui la prouve (liens relatifs, ouvrables dans le dépôt). Les captures ont été prises le 02/11/2026 sur la plateforme démarrée ([`apps/web/e2e/report-captures.spec.ts`](../../apps/web/e2e/report-captures.spec.ts)). Les diagrammes sont écrits en Mermaid ([`diagrammes/`](diagrammes/)) et rendus en SVG.
+> Lire ce rapport : chaque affirmation renvoie au fichier du dépôt qui la prouve (liens relatifs, ouvrables dans le dépôt). Les captures du §4 ont été prises le 02/11/2026 sur la plateforme démarrée ; celles de la Salle des jeux et du tableau de bord du lot 8 sont dans [`docs/captures/design/`](../captures/design/) ([`apps/web/e2e/report-captures.spec.ts`](../../apps/web/e2e/report-captures.spec.ts)). Les diagrammes sont écrits en Mermaid ([`diagrammes/`](diagrammes/)) et rendus en SVG.
 
 ## Sommaire
 
@@ -36,21 +36,36 @@
 
 **Ses principes**, écrits dans [`CLAUDE.md`](../../CLAUDE.md) et tenus depuis le premier jour :
 - **données honnêtes** : chaque prix dit s'il est réel différé, calculé, rejoué ou simulé ; chaque source est citée avec sa licence ;
-- **exactitude financière** : montants en décimal exact (jamais en virgule flottante), 69 formules documentées et testées ;
+- **exactitude financière** : montants en décimal exact (jamais en virgule flottante), 190 formules documentées et testées, chacune avec un exemple calculé à la main ;
 - **rien sans preuve** : une fonctionnalité n'est terminée que si ses tests passent et si son parcours réel passe sur la plateforme démarrée.
 
-**Chiffres clés réels** (relevés le 02/11/2026) :
+**Chiffres clés réels** (relevés le 08/11/2026) :
 
 | Mesure | Valeur | Preuve |
 |---|---|---|
-| Instruments au catalogue | **1 082** : 956 actions, 31 obligations, 25 matières premières, 44 paires de devises, 26 indices (1 056 négociables) | `GET /api/v1/market/public/figures` · [`catalogue_facts.py`](../../services/market-engine/tests/integration/catalogue_facts.py) |
-| Places de cotation | **30** (dont la Bourse de Tunis) | même route · [`ADR-016`](../decisions/ADR-016-catalogue-de-500-instruments.md) |
-| Sources de données citées | **41** codes de source, dont **20** officielles | [`data_sources`](../../services/market-engine/alembic/versions/) · `GET /api/v1/market/public/sources` |
-| Exigences du cahier des charges | **160**, dont **48** faites, **9** partielles, **100** à venir, **3** reportées | [`matrice-tracabilite.md`](../matrice-tracabilite.md) |
-| Tests automatisés | **2 654** (détail au §13) | §13 |
-| Formules documentées | **69** fiches | [`formules.md`](../formules.md) |
-| Décisions d'architecture (ADR) | **22** | [`docs/decisions/`](../decisions/) |
-| Historique | 177 commits depuis le 26/10/2026 | `git log` |
+| Instruments au catalogue | **1 105** : 956 actions, 31 obligations, 25 matières premières, 44 paires de devises, 49 indices ; 62 instruments vedettes | [`catalogue_facts.py`](../../services/market-engine/tests/integration/catalogue_facts.py) · [`e2e/markets.spec.ts`](../../apps/web/e2e/markets.spec.ts) |
+| Places boursières | **115** au registre (ISO 10383 croisé avec la WFE), dont 62 avec horaires et jours fériés et 53 qui portent des instruments | [ADR-043](../decisions/ADR-043-places-du-monde.md) · [`test_place_registry.py`](../../services/market-engine/tests/domain/test_place_registry.py) |
+| Sources de données citées | **44** codes de source, dont **22** officielles | `GET /api/v1/market/public/sources` · [`test_public_demo_integration.py`](../../services/market-engine/tests/integration/test_public_demo_integration.py) |
+| Exigences du cahier des charges | **188** : **182** faites, **3** du lot 8 (finitions, en cours de vérification), **3** reportées (mise en ligne) | [`matrice-tracabilite.md`](../matrice-tracabilite.md) |
+| Formules documentées | **190** fiches, chacune avec son test | [`formules.md`](../formules.md) |
+| Décisions d'architecture (ADR) | **48** | [`docs/decisions/`](../decisions/) |
+| Historique | plus de 420 commits depuis le 26/10/2026 | `git log` |
+
+### 1.1 Ce que Floorlight fait aujourd'hui
+
+| Module | Ce qu'on y fait | Décisions |
+|---|---|---|
+| Marchés et trading | 1 105 instruments en direct (simulé, rejeu historique ou réel différé), fiche à onglets, ordres au marché, limite, stop et stop-limite, coût et risque avant l'envoi, protections | [ADR-012](../decisions/ADR-012-trading-portefeuille-risque.md), [ADR-016](../decisions/ADR-016-catalogue-de-500-instruments.md), [ADR-034](../decisions/ADR-034-valeurs-de-marche.md) |
+| Portefeuilles et risque | P&L réalisé et latent, VaR et ES, limites de risque, alertes, performance contre un indice, portefeuille d'exemple étiqueté « Exemple » | [ADR-012](../decisions/ADR-012-trading-portefeuille-risque.md), [ADR-045](../decisions/ADR-045-portefeuilles-d-exemple.md) |
+| Stratégies | backtests au même modèle d'exécution que les ordres, rapport expliqué, test face à l'incertitude (300 histoires, verdict écrit), stratégie en marche réelle | [ADR-021](../decisions/ADR-021-strategies-et-backtesting.md), [ADR-040](../decisions/ADR-040-fonctionnalites-originales.md), [ADR-046](../decisions/ADR-046-strategies-et-agent.md) |
+| IA des marchés et XAI | prédiction de tendance comparée à une référence simple, recommandations, régimes et anomalies, sentiment des actualités (FinBERT), agent de trading PPO et DQN, explications SHAP et LIME | [ADR-028](../decisions/ADR-028-ia-des-marches.md) |
+| Académie et Arène | parcours, leçons, quiz, évaluations, stratégies avancées, scénarios de marché et crises réelles rejouées, concours au classement ajusté au risque, défis et badges | [ADR-023](../decisions/ADR-023-academie-et-arene.md) à [ADR-027](../decisions/ADR-027-contenus-pedagogiques.md) |
+| Salle des jeux | 20 niveaux en 5 chapitres (crises réelles, simulées et mondes fictifs), outils du joueur (modèles, stratégies, agent), score, classement dans l'Arène, rapport de fin de niveau | [ADR-047](../decisions/ADR-047-salle-des-jeux.md) |
+| Stress testing bancaire | banques conventionnelles et islamiques, scénarios, modèles comparés, résultats expliqués | [ADR-003](../decisions/ADR-003-banques-non-conventionnelles.md), [ADR-037](../decisions/ADR-037-stress-testing-bancaire.md) |
+| Actuariat | tarification, marges, sinistralité, provisionnement (Chain Ladder), probabilité de ruine | [ADR-038](../decisions/ADR-038-actuariat.md) |
+| Administration et supervision | comptes (cycle de vie complet, actions groupées, continuité de l'administrateur), données de marché, paramètres de simulation, résultats, statistiques, supervision, journal d'audit chaîné | [ADR-019](../decisions/ADR-019-console-d-administration.md), [ADR-039](../decisions/ADR-039-administration-des-resultats.md), [ADR-044](../decisions/ADR-044-gestion-des-utilisateurs.md) |
+| Tableau de bord | planète des marchés, liste de suivi, carte de chaleur, plus fortes variations, calendrier macroéconomique, widgets du portefeuille, disposition personnalisable | [ADR-036](../decisions/ADR-036-tableau-de-bord-verre-intelligent.md), [ADR-048](../decisions/ADR-048-finitions.md) |
+| Site public | accueil, Découvrir, places du monde, sources et méthodologie, sans compte | [ADR-029](../decisions/ADR-029-site-public.md), [ADR-042](../decisions/ADR-042-accueil-et-decouvrir.md), [ADR-043](../decisions/ADR-043-places-du-monde.md) |
 
 ![Page d'accueil publique, thème sombre](captures/01-accueil.jpg)
 
@@ -58,29 +73,29 @@
 
 ## 2. Le cahier des charges et sa couverture
 
-Le sujet a été réécrit en **160 exigences** numérotées, chacune avec un critère d'acceptation ([`docs/01-cahier-des-charges.md`](../01-cahier-des-charges.md)). La [matrice de traçabilité](../matrice-tracabilite.md) relie chaque exigence à son module, son écran, son API, ses tests et son statut.
+Le sujet a été réécrit en exigences numérotées, chacune avec un critère d'acceptation ([`docs/01-cahier-des-charges.md`](../01-cahier-des-charges.md)) : 160 au départ, 188 avec les fonctionnalités originales (EXT-01 à EXT-16) et la série de travaux du 07/11/2026 (EXT-17 à EXT-44). La [matrice de traçabilité](../matrice-tracabilite.md) relie chaque exigence à son module, son écran, son API, ses tests et son statut.
 
-| Section du cahier des charges | Faites ✅ | Partielles 🟨 | À venir ⬜ | Reportées ⏸ | Phase prévue |
-|---|---:|---:|---:|---:|---|
-| 0. Contexte (CTX) | 2 | 0 | 4 | 0 | P6–P12 |
-| 1. Objectifs (OBJ) | 5 | 0 | 5 | 0 | P6–P9 |
-| 2. Interface utilisateur (UI) | 7 | 2 | 0 | 0 | refonte 2 en cours |
-| 3.1 Opérations de trading (TRD) | 5 | 0 | 0 | 0 | ✔ P4 |
-| 3.2 Gestion du risque (RSK) | 4 | 0 | 0 | 0 | ✔ P4 |
-| 3.3 Analyse financière (ANA) | 5 | 0 | 0 | 0 | ✔ P3–P5 |
-| 4. Formation (FOR) | 0 | 0 | 9 | 0 | P6 |
-| 5. Intelligence artificielle (IA, IA-PRD, IA-AGT, IA-SNT) | 0 | 0 | 12 | 0 | P7 |
-| 6. Stress testing bancaire (ST-*) | 0 | 0 | 29 | 0 | P8 |
-| 7. IA explicable (XAI-*) | 0 | 0 | 16 | 0 | P7–P8 |
-| 8. Actuariat (ACT) | 0 | 0 | 5 | 0 | P9 |
-| 9. Sécurité (SEC) | 7 | 1 | 0 | 0 | ✔ P2 |
-| 10. Administration (ADM) | 5 | 1 | 6 | 0 | P10 |
-| 11. Benchmark (REF) | 1 | 0 | 0 | 0 | ✔ P0 |
-| 12. Fonctionnalités originales (EXT) | 3 | 0 | 13 | 0 | P11 |
-| 13. Exigences non fonctionnelles (NFR) | 4 | 5 | 1 | 3 | continu ; 3 attendent la mise en ligne |
-| **Total** | **48** | **9** | **100** | **3** | |
+| Section du cahier des charges | Faites ✅ | À vérifier | Reportées ⏸ |
+|---|---:|---:|---:|
+| 0. Contexte (CTX) | 6 | 0 | 0 |
+| 1. Objectifs (OBJ) | 10 | 0 | 0 |
+| 2. Interface utilisateur (UI) | 9 | 0 | 0 |
+| 3.1 Opérations de trading (TRD) | 5 | 0 | 0 |
+| 3.2 Gestion du risque (RSK) | 4 | 0 | 0 |
+| 3.3 Analyse financière (ANA) | 5 | 0 | 0 |
+| 4. Formation (FOR) | 9 | 0 | 0 |
+| 5. Intelligence artificielle (IA, IA-PRD, IA-AGT, IA-SNT) | 12 | 0 | 0 |
+| 6. Stress testing bancaire (ST-*) | 29 | 0 | 0 |
+| 7. IA explicable (XAI-*) | 16 | 0 | 0 |
+| 8. Actuariat (ACT) | 5 | 0 | 0 |
+| 9. Sécurité (SEC) | 8 | 0 | 0 |
+| 10. Administration (ADM) | 12 | 0 | 0 |
+| 11. Benchmark (REF) | 1 | 0 | 0 |
+| 12. Fonctionnalités originales (EXT) | 41 | 3 | 0 |
+| 13. Exigences non fonctionnelles (NFR) | 10 | 0 | 3 |
+| **Total** | **182** | **3** | **3** |
 
-**Ce qui reste** : les Phases 6 (Académie et Arène), 7 (IA des marchés et XAI), 8 (stress testing bancaire et XAI), 9 (actuariat), 10 (supervision), 11 (fonctionnalités originales) et 12 (qualité finale), dans l'ordre de [`PROMPTS.md`](../../PROMPTS.md) et du [planning](../planning.md). La mise en ligne (Phase 2B) attend : coût 0 € imposé ([ADR-006](../decisions/ADR-006-mise-en-ligne.md)).
+**À vérifier** : EXT-42 à EXT-44 (lot 8 : harmonisation du tableau de bord, relecture à 768 px, documentation finale), codés et testés, dont la preuve finale est le passage complet des parcours sur la plateforme réelle (§13). **Reportées** : NFR-11 à NFR-13, qui supposent une mise en ligne ; elle attend une solution à 0 € ([ADR-006](../decisions/ADR-006-mise-en-ligne.md)).
 
 ---
 
@@ -100,9 +115,9 @@ Les rôles ADMIN et INSTRUCTOR sont **réservés aux collaborateurs** ([`Role.ja
 | Passer un ordre (`/trade`) | `order:place` | – | ✓ | – | – | ✓ |
 | Portefeuilles, historique (`/portfolios`, `/transactions`) | `portfolio:manage` | – | ✓ | – | – | ✓ |
 | Stratégies et backtests (`/strategies`) | `strategy:run` | – | ✓ | ✓ | – | ✓ |
-| Agent IA · Académie · Arène *(à venir)* | `ai:use` · `academy:learn` · `arena:compete` | – | ✓ | ✓ | –/✓/✓ | ✓ |
-| Stress testing · Actuariat *(à venir)* | `stress_test:run` · `actuarial:use` | – | – | ✓ | – | ✓ |
-| Contenus pédagogiques, scénarios *(à venir)* | `learning_content:manage`, `market_scenario:manage` | – | – | – | ✓ | ✓ |
+| Agent IA · Académie et Salle des jeux · Arène | `ai:use` · `academy:learn` · `arena:compete` | – | ✓ | ✓ | –/✓/✓ | ✓ |
+| Stress testing · Actuariat | `stress_test:run` · `actuarial:use` | – | – | ✓ | – | ✓ |
+| Contenus pédagogiques, scénarios | `learning_content:manage`, `market_scenario:manage` | – | – | – | ✓ | ✓ |
 | Utilisateurs et rôles · Journal d'audit · Données de marché · Paramètres de simulation · Statistiques · Supervision | `user:*` · `audit:*` · `market_data:manage` · `simulation_settings:manage` · `statistics:read` · `supervision:read` | – | – | – | – | ✓ |
 
 Sources : [`navigation.ts`](../../apps/web/src/app/navigation.ts) (écrans et permissions), [`routes.tsx`](../../apps/web/src/app/routes.tsx), [`RequirePermission.tsx`](../../apps/web/src/features/auth/components/RequirePermission.tsx) ; côté serveur, `@PreAuthorize` dans chaque contrôleur ([exemple](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/api/AdminUserController.java)) et `require_permission` en Python ([`dependencies.py`](../../libs/auth/src/floorlight_auth/dependencies.py)).
@@ -121,10 +136,12 @@ Sources : [`navigation.ts`](../../apps/web/src/app/navigation.ts) (écrans et pe
 | 2. S'inscrire | Pseudonyme, e-mail, mot de passe (12 caractères au moins) ; un e-mail de confirmation est envoyé ([`RegistrationService.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/application/RegistrationService.java)). | `/register` |
 | 3. Se connecter | Après confirmation ; 2FA si activée. | `/login` |
 | 4. Ouvrir un portefeuille | Argent virtuel dans une devise de référence (USD, EUR, TND…). | `/portfolios` |
-| 5. Suivre les marchés | Catalogue de 1 082 instruments, filtres, fiche de chaque actif (graphique, indicateurs, fondamentaux, actualités). | `/markets`, `/markets/KO` |
+| 5. Suivre les marchés | Catalogue de 1 105 instruments, filtres (dont la place de cotation), fiche à onglets de chaque actif ; « Suivre » l'ajoute à la liste de suivi du tableau de bord. | `/markets`, `/markets/KO` |
 | 6. Passer un ordre | Au marché, limite, stop, stop-limite ; coût estimé (fourchette, glissement, frais, change) et **feu de risque** affichés avant l'envoi ; protections facultatives. | `/trade?symbol=KO` |
 | 7. Suivre son portefeuille | Positions en direct, P&L réalisé et latent, risque (VaR, ES, diversification), alertes. | `/portfolios/{id}` |
-| 8. Tester une stratégie | Quatre stratégies comparées sur l'historique, avec le même modèle d'exécution que les vrais ordres. | `/strategies`, `/my-analyses` |
+| 8. Tester une stratégie | Quatre stratégies comparées sur l'historique, avec le même modèle d'exécution que les vrais ordres, puis face à l'incertitude. | `/strategies`, `/my-analyses` |
+| 9. Apprendre | Leçons, quiz, scénarios de marché et crises réelles rejouées. | `/academy` |
+| 10. Jouer | Les niveaux de la Salle des jeux, les outils du joueur, le rapport de fin de niveau, puis le classement de l'Arène. | `/game-room`, `/arena` |
 
 ![Inscription](captures/03-inscription.jpg)
 
@@ -496,16 +513,18 @@ Le détail, minute par minute, avec les comptes et les adresses, est dans [`demo
 
 ## 18. Limites honnêtes et suite prévue
 
-**Limites actuelles** (constatées dans le code le 02/11/2026) :
-- **IA, stress testing, XAI, actuariat, académie** : pas encore construits (100 exigences à venir) ; `ai-service` et `risk-lab` n'exposent que leur santé et leur accès. 13 permissions de ces modules ne protègent donc encore aucune route.
-- **Données** : Yahoo et la BCT sont pour un usage local ; la mise en ligne demandera d'autres sources ou des autorisations ([ADR-010](../decisions/ADR-010-sources-temps-reel.md)). La Bourse de Tunis est simulée.
+**Limites actuelles** (constatées le 08/11/2026) :
+- **Vérification des lots 4 à 8 sur la plateforme réelle** : tous leurs tests sans image sont verts, mais la construction des images, `task seed` et le passage complet de `task test:e2e:stack` attendent 25 Go libres sur le disque (règle de l'utilisateur, incident du 04/11/2026). Leurs branches ne sont pas fusionnées dans `main` tant que cette preuve manque.
+- **CI GitHub Actions** : minutes épuisées depuis le 05/11/2026 ; une vérification locale complète la remplace, notée au journal pour chaque fusion ([ADR-032](../decisions/ADR-032-ci-sobre-et-verification-locale.md)).
+- **Données** : Yahoo Finance et la BCT servent un usage local ; une mise en ligne demanderait d'autres sources ou des autorisations ([ADR-010](../decisions/ADR-010-sources-temps-reel.md)). La Bourse de Tunis est simulée, faute de source autorisée ([ADR-034](../decisions/ADR-034-valeurs-de-marche.md)).
+- **Crises d'avant 2007** : l'historique de la plateforme commence en 2007 ; 1929, 1987, 1997, 1998 et 2000 sont des scénarios simulés, calibrés sur les chiffres cités de l'époque et étiquetés « Simulé » ([ADR-047](../decisions/ADR-047-salle-des-jeux.md)).
+- **Seuils pédagogiques à valider par l'encadrant** : filtre islamique (AAOIFI, norme 21), hypothèses du stress testing, verdict « robuste » ou « fragile », pondérations du score de la Salle des jeux.
+- **Agent dans la Salle des jeux** : une partie compte 20 à 60 séances ; l'agent PPO du module Agent IA en demande 554 réelles, l'outil du joueur est donc un agent Q-learning entraîné à l'instant sur des histoires synthétiques, comparé à « rester investi ».
 - **Changement de rôle** : il prend effet au prochain rafraîchissement du jeton (15 min au plus) ; la désactivation d'un compte, elle, coupe tout de suite.
 - **Limitation de débit** : si Redis est arrêté, les requêtes passent (choix délibéré pour ne pas bloquer la plateforme).
-- **Lighthouse** et les captures « après » de la refonte : prévus en fin de refonte visuelle.
-- **Documentation du modèle de données** : [`docs/modele-de-donnees.md`](../modele-de-donnees.md) décrit la cible ; ce rapport (§8) décrit l'état réel. Sa mise à jour est prévue.
-- **Mise en ligne** (Phase 2B) : en attente, coût 0 € imposé.
+- **Mise en ligne** (Phase 2B, NFR-11 à NFR-13) : en attente, coût 0 € imposé.
 
-**Suite prévue** ([planning](../planning.md)) : fin de la refonte visuelle (écrans d'administration, Lighthouse, captures) ; puis Phase 6 (Académie et Arène), 7 (IA des marchés et XAI), 8 (stress testing bancaire et XAI), 9 (actuariat), 10 (supervision), 11 (fonctionnalités originales), 12 (qualité finale et soutenance).
+**Suite prévue** : dès que l'espace disque le permet, construire les images, `task seed`, rejouer tous les parcours réels, puis fusionner les lots 4 à 8 dans l'ordre ; relancer la CI dès le retour des minutes ; faire valider les seuils pédagogiques ; préparer la mise en ligne à 0 €.
 
 ---
 
@@ -528,26 +547,52 @@ Le détail, minute par minute, avec les comptes et les adresses, est dans [`demo
 | VaR | Valeur à risque : perte qui n'est dépassée qu'avec une faible probabilité |
 | XAI | IA explicable |
 
-**Les 22 ADR** ([`docs/decisions/`](../decisions/)) :
-[001 Stack](../decisions/ADR-001-stack.md) ·
-[002 Architecture](../decisions/ADR-002-architecture.md) ·
-[003 Banques non conventionnelles](../decisions/ADR-003-banques-non-conventionnelles.md) ·
-[004 Socle technique](../decisions/ADR-004-socle-technique.md) ·
-[005 Sécurité, identité, audit](../decisions/ADR-005-securite-identite-audit.md) ·
-[006 Mise en ligne](../decisions/ADR-006-mise-en-ligne.md) ·
+**Les 48 ADR** ([`docs/decisions/`](../decisions/)) :
+[001 Versions de la stack technique](../decisions/ADR-001-stack.md) ·
+[002 Architecture : un cœur Java modulaire, trois services Python de calcul, un gateway](../decisions/ADR-002-architecture.md) ·
+[003 « Banques non conventionnelles » = banques islamiques (participatives)](../decisions/ADR-003-banques-non-conventionnelles.md) ·
+[004 Socle technique de la Phase 1](../decisions/ADR-004-socle-technique.md) ·
+[005 Sécurité, identité et journal d'audit](../decisions/ADR-005-securite-identite-audit.md) ·
+[006 Mise en ligne : hébergement, Supabase, déploiement continu, SEO](../decisions/ADR-006-mise-en-ligne.md) ·
 [007 Marchés et données](../decisions/ADR-007-marches-et-donnees.md) ·
-[008 Interface guidée et glossaire](../decisions/ADR-008-interface-guidee-et-glossaire.md) ·
-[009 Catalogue élargi et calendriers](../decisions/ADR-009-catalogue-elargi-et-calendriers.md) ·
-[010 Sources temps réel](../decisions/ADR-010-sources-temps-reel.md) ·
-[011 Actualités](../decisions/ADR-011-actualites-sources-et-filtres.md) ·
-[012 Trading, portefeuille, risque](../decisions/ADR-012-trading-portefeuille-risque.md) ·
-[013 Identité visuelle](../decisions/ADR-013-identite-visuelle-mouvement-planete.md) ·
-[014 Données officielles](../decisions/ADR-014-donnees-officielles.md) ·
-[015 Page d'accueil signature](../decisions/ADR-015-page-accueil-signature.md) ·
-[016 Catalogue élargi](../decisions/ADR-016-catalogue-de-500-instruments.md) ·
-[017 Clients de démonstration](../decisions/ADR-017-clients-de-demonstration.md) ·
-[018 Base de données](../decisions/ADR-018-base-de-donnees.md) ·
-[019 Console d'administration](../decisions/ADR-019-console-d-administration.md) ·
-[020 Jeux de données de l'IA](../decisions/ADR-020-jeux-de-donnees-de-l-ia.md) ·
-[021 Stratégies et backtesting](../decisions/ADR-021-strategies-et-backtesting.md) ·
-[022 Refonte visuelle 2](../decisions/ADR-022-refonte-visuelle-2.md)
+[008 Interface guidée et glossaire central (étape A)](../decisions/ADR-008-interface-guidee-et-glossaire.md) ·
+[009 Catalogue élargi, indices de référence et calendriers des places (étape B1)](../decisions/ADR-009-catalogue-elargi-et-calendriers.md) ·
+[010 Sources des cotations réelles : Yahoo Finance et Banque centrale de Tunisie, Réel différé par défaut (étape B2)](../decisions/ADR-010-sources-temps-reel.md) ·
+[011 Actualités : 12 éditeurs aux conditions vérifiées, thèmes, filtres et liens avec les instruments (étape B3)](../decisions/ADR-011-actualites-sources-et-filtres.md) ·
+[012 Trading, portefeuilles et risque](../decisions/ADR-012-trading-portefeuille-risque.md) ·
+[013 Identité visuelle, mouvement et « La planète des marchés » (étape 2)](../decisions/ADR-013-identite-visuelle-mouvement-planete.md) ·
+[014 Données officielles : courbes de taux du jour et obligations calculées sur elles (étape 3)](../decisions/ADR-014-donnees-officielles.md) ·
+[015 Page d'accueil signature : « Comment fonctionne une salle de marché » (étape B)](../decisions/ADR-015-page-accueil-signature.md) ·
+[016 Catalogue d'au moins 500 instruments (étape D)](../decisions/ADR-016-catalogue-de-500-instruments.md) ·
+[017 Clients de démonstration rejoués aux prix réels (étape E)](../decisions/ADR-017-clients-de-demonstration.md) ·
+[018 Base de données : suivi des requêtes, partitions, index, statistiques (étape E2)](../decisions/ADR-018-base-de-donnees.md) ·
+[019 Console d'administration : clients et performances, statistiques, supervision (étape E3)](../decisions/ADR-019-console-d-administration.md) ·
+[020 Jeux de données de l'IA et du Risk Lab (étape 4)](../decisions/ADR-020-jeux-de-donnees-de-l-ia.md) ·
+[021 Stratégies et backtesting, calculs longs](../decisions/ADR-021-strategies-et-backtesting.md) ·
+[022 Refonte visuelle 2 : portail de marché, tableau de bord « verre », Marchés, administration](../decisions/ADR-022-refonte-visuelle-2.md) ·
+[023 Académie et Arène](../decisions/ADR-023-academie-et-arene.md) ·
+[024 Stratégies avancées de l'Académie](../decisions/ADR-024-strategies-avancees.md) ·
+[025 Scénarios de marché jouables](../decisions/ADR-025-scenarios-de-marche.md) ·
+[026 L'Arène : concours, défis et badges](../decisions/ADR-026-arene.md) ·
+[027 Contenus pédagogiques et suivi des apprenants](../decisions/ADR-027-contenus-pedagogiques.md) ·
+[028 IA des marchés et XAI](../decisions/ADR-028-ia-des-marches.md) ·
+[029 Site public : se laisser découvrir sans compte](../decisions/ADR-029-site-public.md) ·
+[030 Direction artistique « Verre et lumière »](../decisions/ADR-030-direction-verre-et-lumiere.md) ·
+[031 Sauvegardes et restauration de la base](../decisions/ADR-031-sauvegardes.md) ·
+[032 CI sobre en minutes et vérification locale temporaire](../decisions/ADR-032-ci-sobre-et-verification-locale.md) ·
+[033 Page d'accueil premium](../decisions/ADR-033-accueil-premium.md) ·
+[034 Valeurs de marché : quatre catégories, aucune valeur sans origine](../decisions/ADR-034-valeurs-de-marche.md) ·
+[035 L'administrateur gère les données de marché, il ne les invente pas](../decisions/ADR-035-administration-des-donnees-de-marche.md) ·
+[036 Tableau de bord « verre intelligent »](../decisions/ADR-036-tableau-de-bord-verre-intelligent.md) ·
+[037 Stress testing bancaire](../decisions/ADR-037-stress-testing-bancaire.md) ·
+[038 Module d'actuariat](../decisions/ADR-038-actuariat.md) ·
+[039 Résultats des simulations et revue de l'audit](../decisions/ADR-039-administration-des-resultats.md) ·
+[040 Fonctionnalités originales](../decisions/ADR-040-fonctionnalites-originales.md) ·
+[041 Série de travaux du 07/11/2026 : décisions de tête](../decisions/ADR-041-serie-du-7-novembre.md) ·
+[042 Accueil et Découvrir pour tout le monde](../decisions/ADR-042-accueil-et-decouvrir.md) ·
+[043 Toutes les places boursières du monde](../decisions/ADR-043-places-du-monde.md) ·
+[044 Gestion complète des utilisateurs](../decisions/ADR-044-gestion-des-utilisateurs.md) ·
+[045 Portefeuilles d'exemple créés par `task seed`](../decisions/ADR-045-portefeuilles-d-exemple.md) ·
+[046 Stratégies expliquées, face à l'incertitude, agent expliqué](../decisions/ADR-046-strategies-et-agent.md) ·
+[047 La Salle des jeux](../decisions/ADR-047-salle-des-jeux.md) ·
+[048 Finitions : tableau de bord au niveau de référence](../decisions/ADR-048-finitions.md)
