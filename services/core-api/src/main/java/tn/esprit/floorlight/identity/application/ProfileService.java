@@ -14,7 +14,6 @@ import tn.esprit.floorlight.identity.domain.PasswordHasher;
 import tn.esprit.floorlight.identity.domain.PasswordPolicy;
 import tn.esprit.floorlight.identity.domain.Role;
 import tn.esprit.floorlight.identity.domain.RoleCatalog;
-import tn.esprit.floorlight.identity.domain.SavedViews;
 import tn.esprit.floorlight.identity.domain.UserAccount;
 import tn.esprit.floorlight.identity.domain.UserAccounts;
 import tn.esprit.floorlight.identity.domain.UserPreferences;
@@ -35,12 +34,11 @@ public class ProfileService {
 
     private final UserAccounts accounts;
     private final UserPreferencesStore preferencesStore;
-    private final SavedViews savedViews;
     private final RoleCatalog roleCatalog;
     private final PasswordHasher passwordHasher;
     private final SecondFactor secondFactor;
     private final SessionService sessions;
-    private final OneTimeTokens oneTimeTokens;
+    private final AccountErasure erasure;
     private final List<PersonalDataSection> personalDataSections;
     private final IdentityAudit audit;
     private final Clock clock;
@@ -48,23 +46,21 @@ public class ProfileService {
     ProfileService(
             UserAccounts accounts,
             UserPreferencesStore preferencesStore,
-            SavedViews savedViews,
             RoleCatalog roleCatalog,
             PasswordHasher passwordHasher,
             SecondFactor secondFactor,
             SessionService sessions,
-            OneTimeTokens oneTimeTokens,
+            AccountErasure erasure,
             List<PersonalDataSection> personalDataSections,
             IdentityAudit audit,
             Clock clock) {
         this.accounts = accounts;
         this.preferencesStore = preferencesStore;
-        this.savedViews = savedViews;
         this.roleCatalog = roleCatalog;
         this.passwordHasher = passwordHasher;
         this.secondFactor = secondFactor;
         this.sessions = sessions;
-        this.oneTimeTokens = oneTimeTokens;
+        this.erasure = erasure;
         this.personalDataSections = personalDataSections;
         this.audit = audit;
         this.clock = clock;
@@ -152,11 +148,7 @@ public class ProfileService {
                     "Vous êtes le dernier administrateur actif : nommez-en un autre avant de supprimer votre compte.");
         }
         audit.ownAction(user, AuditAction.ACCOUNT_DELETED);
-        sessions.revokeAll(user.id(), now);
-        oneTimeTokens.cancelAll(user.id(), now);
-        preferencesStore.deleteById(user.id());
-        savedViews.deleteAllOf(user.id());
-        user.anonymize(now);
+        erasure.erase(user, now);
     }
 
     private UserAccount activeUser(UUID userId) {

@@ -17,6 +17,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -27,8 +28,13 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 import tn.esprit.floorlight.identity.api.AccountContracts.AccountResponse;
+import tn.esprit.floorlight.identity.api.AdminUserContracts.BulkOutcomeResponse;
+import tn.esprit.floorlight.identity.api.AdminUserContracts.BulkUserActionRequest;
+import tn.esprit.floorlight.identity.api.AdminUserContracts.BulkUserActionResponse;
+import tn.esprit.floorlight.identity.api.AdminUserContracts.DeleteUserRequest;
 import tn.esprit.floorlight.identity.api.AdminUserContracts.InviteUserRequest;
 import tn.esprit.floorlight.identity.api.AdminUserContracts.PermissionResponse;
+import tn.esprit.floorlight.identity.api.AdminUserContracts.RenameUserRequest;
 import tn.esprit.floorlight.identity.api.AdminUserContracts.RoleResponse;
 import tn.esprit.floorlight.identity.api.AdminUserContracts.RolesRequest;
 import tn.esprit.floorlight.identity.api.AdminUserContracts.StatusRequest;
@@ -37,6 +43,8 @@ import tn.esprit.floorlight.identity.application.AccountView;
 import tn.esprit.floorlight.identity.application.InvitationService;
 import tn.esprit.floorlight.identity.application.UserAdministrationService;
 import tn.esprit.floorlight.identity.application.UserAdministrationService.UserExport;
+import tn.esprit.floorlight.identity.application.UserBulkActionService;
+import tn.esprit.floorlight.identity.application.UserBulkActionService.BulkOutcome;
 import tn.esprit.floorlight.identity.application.UserFilters;
 import tn.esprit.floorlight.identity.application.UserPage;
 import tn.esprit.floorlight.identity.domain.AccountStatus;
@@ -61,12 +69,17 @@ public class AdminUserController {
     static final String TOTAL_COUNT_HEADER = "X-Total-Count";
 
     private final UserAdministrationService administrationService;
+    private final UserBulkActionService bulkActionService;
     private final InvitationService invitationService;
     private final Clock clock;
 
     public AdminUserController(
-            UserAdministrationService administrationService, InvitationService invitationService, Clock clock) {
+            UserAdministrationService administrationService,
+            UserBulkActionService bulkActionService,
+            InvitationService invitationService,
+            Clock clock) {
         this.administrationService = administrationService;
+        this.bulkActionService = bulkActionService;
         this.invitationService = invitationService;
         this.clock = clock;
     }
@@ -183,6 +196,62 @@ public class AdminUserController {
     @Operation(operationId = "resetUserTotp", summary = "Réinitialiser la double authentification (téléphone perdu)")
     public AccountResponse resetUserTotp(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID userId) {
         return response(administrationService.resetTotp(CurrentUser.actorOf(jwt), userId));
+    }
+
+    @PutMapping("/users/{userId}/display-name")
+    @PreAuthorize("hasAuthority('user:manage')")
+    @Operation(operationId = "renameUser", summary = "Modifier le pseudonyme d'un compte")
+    public AccountResponse renameUser(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID userId,
+            @Valid @RequestBody RenameUserRequest request) {
+        return response(administrationService.rename(CurrentUser.actorOf(jwt), userId, request.displayName()));
+    }
+
+    @PostMapping("/users/{userId}/password-reset")
+    @PreAuthorize("hasAuthority('user:manage')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(
+            operationId = "sendUserPasswordReset",
+            summary = "Envoyer au compte un lien de réinitialisation du mot de passe")
+    public void sendUserPasswordReset(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID userId) {
+        administrationService.sendPasswordReset(CurrentUser.actorOf(jwt), userId);
+    }
+
+    @DeleteMapping("/users/{userId}/sessions")
+    @PreAuthorize("hasAuthority('user:manage')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(operationId = "revokeUserSessions", summary = "Déconnecter le compte de tous ses appareils")
+    public void revokeUserSessions(@AuthenticationPrincipal Jwt jwt, @PathVariable UUID userId) {
+        administrationService.revokeSessions(CurrentUser.actorOf(jwt), userId);
+    }
+
+    @PostMapping("/users/{userId}/deletion")
+    @PreAuthorize("hasAuthority('user:manage')")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(
+            operationId = "deleteUser",
+            summary = "Supprimer un compte (données personnelles effacées, historique en ajout seul gardé)")
+    public void deleteUser(
+            @AuthenticationPrincipal Jwt jwt,
+            @PathVariable UUID userId,
+            @Valid @RequestBody DeleteUserRequest request) {
+        administrationService.delete(CurrentUser.actorOf(jwt), userId, request.confirmation());
+    }
+
+    @PostMapping("/users/bulk-actions")
+    @PreAuthorize("hasAuthority('user:manage')")
+    @Operation(
+            operationId = "applyUserBulkAction",
+            summary =
+                    "Désactiver, réactiver, déverrouiller ou déconnecter plusieurs comptes ; résultat compte par compte")
+    public BulkUserActionResponse applyUserBulkAction(
+            @AuthenticationPrincipal Jwt jwt, @Valid @RequestBody BulkUserActionRequest request) {
+        List<BulkOutcome> outcomes =
+                bulkActionService.apply(CurrentUser.actorOf(jwt), request.action(), request.userIds());
+        int doneCount = (int) outcomes.stream().filter(BulkOutcome::isDone).count();
+        return new BulkUserActionResponse(
+                outcomes.stream().map(BulkOutcomeResponse::of).toList(), doneCount, outcomes.size() - doneCount);
     }
 
     @GetMapping("/roles")
