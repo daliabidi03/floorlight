@@ -36,7 +36,8 @@ export function Modal({
     >
       {trigger !== undefined && <Dialog.Trigger asChild>{trigger}</Dialog.Trigger>}
       <Dialog.Portal>
-        <Dialog.Overlay className="fixed inset-0 z-40 bg-black/60" />
+        {/* Même niveau que le panneau latéral : ouverte depuis lui, la fenêtre l'assombrit aussi */}
+        <Dialog.Overlay className="fixed inset-0 z-50 bg-black/60" />
         <Dialog.Content
           {...(description === undefined ? { "aria-describedby": undefined } : {})}
           className={classNames(

@@ -1,5 +1,6 @@
 """Construction de l'application FastAPI du service."""
 
+import threading
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
@@ -12,6 +13,7 @@ from app.core.config import Settings, get_settings
 from app.core.database import SqlAlchemyDatabaseProbe, create_database_engine
 from app.core.security import build_access_token_verifier
 from app.ml.model_store import MlflowModelStore
+from app.services.pricing_service import warm_up_pricing_models
 from floorlight_auth import install_authentication
 from floorlight_observability import instrument_app
 
@@ -31,6 +33,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     engine = create_database_engine(settings.database_url)
     app.state.database_engine = engine
     app.state.database_probe = SqlAlchemyDatabaseProbe(engine)
+    if settings.warm_up_pricing_models:
+        # En arrière-plan : le service répond tout de suite, les modèles suivent vite
+        threading.Thread(
+            target=warm_up_pricing_models, args=(engine,), name="pricing-warm-up", daemon=True
+        ).start()
     yield
     engine.dispose()
 

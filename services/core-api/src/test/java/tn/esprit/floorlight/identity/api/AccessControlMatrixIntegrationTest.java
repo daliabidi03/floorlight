@@ -76,6 +76,19 @@ class AccessControlMatrixIntegrationTest {
             new ProtectedEndpoint(HttpMethod.POST, "/api/v1/admin/users/{id}/unlock", null),
             new ProtectedEndpoint(HttpMethod.POST, "/api/v1/admin/users/{id}/totp-reset", null),
             new ProtectedEndpoint(HttpMethod.POST, "/api/v1/admin/users/{id}/invitation", null),
+            // Gestion complète des utilisateurs (EXT-27)
+            new ProtectedEndpoint(
+                    HttpMethod.PUT, "/api/v1/admin/users/{id}/display-name", "{\"displayName\":\"Cible\"}"),
+            new ProtectedEndpoint(HttpMethod.POST, "/api/v1/admin/users/{id}/password-reset", null),
+            new ProtectedEndpoint(HttpMethod.DELETE, "/api/v1/admin/users/{id}/sessions", null),
+            new ProtectedEndpoint(
+                    HttpMethod.POST,
+                    "/api/v1/admin/users/{id}/deletion",
+                    "{\"confirmation\":\"cible@floorlight.test\"}"),
+            new ProtectedEndpoint(
+                    HttpMethod.POST,
+                    "/api/v1/admin/users/bulk-actions",
+                    "{\"action\":\"UNLOCK\",\"userIds\":[\"%s\"]}"),
             new ProtectedEndpoint(HttpMethod.GET, "/api/v1/admin/roles", null),
             new ProtectedEndpoint(HttpMethod.GET, "/api/v1/admin/permissions", null),
             new ProtectedEndpoint(HttpMethod.GET, "/api/v1/admin/audit-logs", null),

@@ -6,6 +6,8 @@
 
 ## D1 — Les données de test : retirer ce qui peut l'être, désactiver le reste
 
+> **Complété le 08/11/2026 (ADR-044 D6) :** les comptes gardés pour leurs lignes en ajout seul sont désormais anonymisés comme une suppression, et sortent des listes.
+
 **Contexte.** L'utilisateur demande de supprimer les données de test de la base locale et de garder tout ce que crée `task seed`. Les parcours réels ont laissé 1 215 comptes « Parcours … », dont 828 possèdent des exécutions, des mouvements de liquidités ou des mesures de risque. Ces trois tables sont en ajout seul, et des déclencheurs refusent toute suppression.
 
 **Option écartée :** désactiver les déclencheurs le temps du nettoyage. L'utilisateur a écarté cette porte le 31/10/2026 (ADR-017 D6), et sa nouvelle demande ne la rouvre pas.

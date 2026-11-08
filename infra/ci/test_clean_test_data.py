@@ -31,6 +31,25 @@ class CleanTestDataTest(unittest.TestCase):
         self.assertIn("name <> 'Auto sans chargement'", SQL)
         self.assertIn("scenario <> 'RATE_SHOCK'", SQL)
 
+    def test_a_kept_account_is_anonymized_like_a_deletion(self) -> None:
+        # ADR-044 D1 : mêmes effacements que UserAccount.anonymize et AccountErasure
+        erased = re.search(r"UPDATE core\.users\s+SET (.+?)\s+WHERE (.+?);", SQL, re.DOTALL)
+        assert erased is not None
+        for assignment in (
+            "status = 'DELETED'",
+            "email_lookup = NULL",
+            "email_encrypted = NULL",
+            "display_name = 'Compte supprimé'",
+            "password_hash = NULL",
+            "totp_secret_encrypted = NULL",
+        ):
+            self.assertIn(assignment, erased.group(1))
+        self.assertIn("retired_accounts", erased.group(2))
+        for table in ("saved_views", "user_preferences", "user_roles", "verification_tokens"):
+            self.assertIn(
+                f"DELETE FROM core.{table} WHERE user_id IN (SELECT id FROM retired_accounts)", SQL
+            )
+
     def test_everything_runs_in_one_transaction(self) -> None:
         self.assertLess(SQL.index("BEGIN;"), SQL.index("DELETE"))
         self.assertLess(SQL.rindex("DELETE"), SQL.index("COMMIT;"))

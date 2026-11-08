@@ -1,5 +1,7 @@
 """Tarifer : entraîner, comparer, calculer une prime expliquée (ACT-01, ADR-038 D4)."""
 
+import logging
+import threading
 from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import datetime
@@ -8,6 +10,8 @@ from typing import Any
 from uuid import UUID, uuid4
 
 import pandas as pd
+from sqlalchemy import Engine
+from sqlalchemy.exc import SQLAlchemyError
 
 from app.domain.insurance_product import InsuranceBranch, InsuranceProduct
 from app.domain.pricing import commercial_premium, coverage_factor, premium_sentence, to_money
@@ -113,11 +117,52 @@ class Quote:
     explanation: QuoteExplanation
 
 
-@lru_cache(maxsize=6)
+_logger = logging.getLogger(__name__)
+# Modèles ajustés gardés en mémoire par le service ; les plus récents sont préparés au démarrage
+MAX_FITTED_MODELS = 6
+# Un ajustement à la fois : une requête qui arrive pendant la préparation attend son résultat au
+# lieu de refaire le même calcul en parallèle
+_FIT_LOCK = threading.Lock()
+
+
 def fitted_model(algorithm: Algorithm, variables: tuple[str, ...], seed: int) -> PricingModel:
     """Le même modèle qu'à l'entraînement : mêmes contrats, mêmes variables, même graine."""
+    with _FIT_LOCK:
+        return _fit_once(algorithm, variables, seed)
+
+
+@lru_cache(maxsize=MAX_FITTED_MODELS)
+def _fit_once(algorithm: Algorithm, variables: tuple[str, ...], seed: int) -> PricingModel:
     train, _ = split_policies(load_policies(), seed)
     return fit_pricing(train, algorithm, variables, seed)
+
+
+def prepared_model_count() -> int:
+    """Nombre de modèles ajustés gardés en mémoire."""
+    return _fit_once.cache_info().currsize
+
+
+def forget_fitted_models() -> None:
+    """Oublie les modèles ajustés : le prochain usage les ajuste à nouveau."""
+    with _FIT_LOCK:
+        _fit_once.cache_clear()
+
+
+def warm_up_pricing_models(engine: Engine) -> int:
+    """
+    Ajuste à l'avance les derniers modèles enregistrés : le premier calcul de marges ou de devis
+    après un redémarrage ne dépasse plus le délai du gateway (10 s). Renvoie le nombre de modèles
+    préparés ; une base injoignable est signalée au journal et laisse l'ajustement à la demande.
+    """
+    try:
+        recipes = PricingRepository(engine).latest_recipes(MAX_FITTED_MODELS)
+    except SQLAlchemyError:
+        _logger.warning("préparation des modèles de tarification impossible : base injoignable")
+        return 0
+    for algorithm, variables, seed in recipes:
+        fitted_model(Algorithm(algorithm), variables, seed)
+    _logger.info("modèles de tarification préparés : %d", len(recipes))
+    return len(recipes)
 
 
 def checked_variables(variables: list[str]) -> tuple[str, ...]:

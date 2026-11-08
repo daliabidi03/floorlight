@@ -56,6 +56,21 @@ class PricingRepository:
             rows = connection.execute(query, {"owner_id": owner_id}).mappings().all()
         return [dict(row) for row in rows]
 
+    def latest_recipes(self, limit: int) -> list[tuple[str, tuple[str, ...], int]]:
+        """Algorithme, variables et graine des derniers modèles, tous auteurs, sans doublon."""
+        query = text(
+            f"""
+            SELECT algorithm, content -> 'variables' AS variables,
+                   (content ->> 'seed')::int AS seed, max(created_at) AS latest
+            FROM {self.TABLE}
+            GROUP BY algorithm, content -> 'variables', (content ->> 'seed')::int
+            ORDER BY latest DESC LIMIT :limit
+            """  # noqa: S608
+        )
+        with self.engine.connect() as connection:
+            rows = connection.execute(query, {"limit": limit}).mappings().all()
+        return [(row["algorithm"], tuple(row["variables"]), row["seed"]) for row in rows]
+
     def find(self, model_id: UUID, owner_id: UUID) -> dict[str, Any] | None:
         query = text(
             f"SELECT {COLUMNS} FROM {self.TABLE} "  # noqa: S608
