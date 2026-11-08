@@ -3,8 +3,8 @@
 -- Quatre règles, dans cet ordre :
 -- 1. un compte de parcours s'appelle « Parcours … » : ses analyses partent avec lui ;
 -- 2. s'il a une ligne en ajout seul (exécution, mouvement de liquidités, mesure de risque), il est
---    désactivé, et cette ligne reste : aucune exception aux déclencheurs (ADR-017 D6, décision du
---    31/10/2026). Sinon il est supprimé ;
+--    anonymisé comme une suppression (SEC-05, ADR-044 D1) et cette ligne reste : aucune exception
+--    aux déclencheurs (ADR-017 D6, décision du 31/10/2026). Sinon il est supprimé ;
 -- 3. un compte de `task seed` s'appelle « … (démo) » : il ne garde que ce que `seed_story.py` crée ;
 -- 4. un nom horodaté (« Tarif 1794… », « essai-1794… ») vient d'un parcours, quel que soit son auteur.
 --
@@ -46,9 +46,18 @@ WHERE status IN ('WAITING_FOR_POSITION', 'ACTIVE')
 UPDATE core.live_strategies
 SET status = 'STOPPED', stopped_at = now()
 WHERE status <> 'STOPPED' AND owner_id IN (SELECT id FROM retired_accounts);
+-- Anonymisé comme par l'écran des comptes (ADR-044 D1) : rien ne permet plus de retrouver le compte,
+-- qui sort des listes ; son historique en ajout seul garde son sens
+DELETE FROM core.saved_views WHERE user_id IN (SELECT id FROM retired_accounts);
+DELETE FROM core.user_preferences WHERE user_id IN (SELECT id FROM retired_accounts);
+DELETE FROM core.user_roles WHERE user_id IN (SELECT id FROM retired_accounts);
+DELETE FROM core.verification_tokens WHERE user_id IN (SELECT id FROM retired_accounts);
 UPDATE core.users
-SET status = 'DISABLED', updated_at = now(), version = version + 1
-WHERE status <> 'DISABLED' AND id IN (SELECT id FROM retired_accounts);
+SET status = 'DELETED', email_lookup = NULL, email_encrypted = NULL,
+    display_name = 'Compte supprimé', password_hash = NULL, is_totp_enabled = false,
+    totp_secret_encrypted = NULL, pending_totp_secret_encrypted = NULL, last_totp_time_step = NULL,
+    updated_at = now(), version = version + 1
+WHERE status <> 'DELETED' AND id IN (SELECT id FROM retired_accounts);
 
 DELETE FROM core.competition_snapshots WHERE portfolio_id IN (
     SELECT portfolio_id FROM core.competition_entries

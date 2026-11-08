@@ -114,7 +114,11 @@ describe("Gestion complète des utilisateurs (EXT-27)", () => {
 
   it("supprime un compte seulement après la recopie de son adresse, puis ferme le panneau", async () => {
     const deletion = vi.fn<FakeHandler>(() => new Response(null, { status: 204 }));
-    platform({ [`POST /api/v1/admin/users/${CLIENT.id}/deletion`]: deletion });
+    const detail = vi.fn<FakeHandler>(() => jsonResponse(200, CLIENT));
+    platform({
+      [`POST /api/v1/admin/users/${CLIENT.id}/deletion`]: deletion,
+      [`GET /api/v1/admin/users/${CLIENT.id}`]: detail,
+    });
     await renderAppAt("/admin/users");
     const user = userEvent.setup();
 
@@ -144,6 +148,11 @@ describe("Gestion complète des utilisateurs (EXT-27)", () => {
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
     expect(useToastStore.getState().toasts.at(-1)?.title).toBe("Compte supprimé");
+    // Le compte supprimé n'est plus relu : le serveur répondrait 404
+    const readsAfterDeletion = detail.mock.calls.length;
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(detail).toHaveBeenCalledTimes(readsAfterDeletion);
+    expect(readsAfterDeletion).toBe(1);
   });
 
   it("envoie un lien de réinitialisation et déconnecte un compte de tous ses appareils", async () => {

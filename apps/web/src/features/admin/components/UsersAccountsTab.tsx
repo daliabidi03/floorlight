@@ -135,7 +135,8 @@ export function UsersAccountsTab() {
     {
       key: "email",
       header: "E-mail",
-      render: (user) => <span className="break-all">{user.email ?? "—"}</span>,
+      // Sur une ligne : sur téléphone, le tableau défile dans son cadre plutôt que de couper l'adresse
+      render: (user) => <span className="whitespace-nowrap">{user.email ?? "—"}</span>,
     },
     {
       key: "accountType",

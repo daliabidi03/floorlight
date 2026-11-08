@@ -35,19 +35,23 @@ test.describe("gestion des utilisateurs sur la plateforme démarrée", () => {
       await page.goto("/admin/users");
       const table = page.getByRole("table", { name: "Comptes utilisateurs" });
       const search = page.getByLabel("Rechercher un compte");
+      // Chaque compte par son adresse, unique : un pseudonyme peut revenir d'un parcours précédent
+      const rowOf = (email: string) => table.getByRole("row").filter({ hasText: email });
 
       // Le premier client : déconnecté de partout, puis un lien de réinitialisation par e-mail
       await search.fill(firstEmail);
-      await table.getByRole("button", { name: "Parcours gestion-un" }).click();
+      await rowOf(firstEmail).getByRole("button", { name: "Parcours gestion-un" }).click();
       const panel = page.getByRole("dialog");
       await panel.getByRole("button", { name: "Déconnecter partout" }).click();
-      await expect(page.getByText("Toutes les sessions sont fermées")).toBeVisible();
+      await expect(
+        page.getByText("Toutes les sessions sont fermées", { exact: true }),
+      ).toBeVisible();
       await firstSession.reload();
       await expect(firstSession).toHaveURL(/\/login/);
 
       await panel.getByRole("button", { name: "Envoyer un lien de réinitialisation" }).click();
       await expect(
-        page.getByText("Lien de réinitialisation envoyé à l'adresse du compte"),
+        page.getByText("Lien de réinitialisation envoyé à l'adresse du compte", { exact: true }),
       ).toBeVisible();
       const link = await linkFromMailpit(page, firstEmail);
       expect(link).toContain("/reset-password#token=");
@@ -62,7 +66,7 @@ test.describe("gestion des utilisateurs sur la plateforme démarrée", () => {
       // Renommé : le nom garde « Parcours » pour que le nettoyage des parcours le retrouve
       await panel.getByLabel("Pseudonyme").fill("Parcours gestion-renommé");
       await panel.getByRole("button", { name: "Enregistrer le pseudonyme" }).click();
-      await expect(page.getByText("Pseudonyme enregistré")).toBeVisible();
+      await expect(page.getByText("Pseudonyme enregistré", { exact: true })).toBeVisible();
       await panel.getByRole("tab", { name: "Journal" }).click();
       for (const label of [
         "Sessions fermées par un administrateur",
@@ -71,23 +75,28 @@ test.describe("gestion des utilisateurs sur la plateforme démarrée", () => {
       ]) {
         await expect(panel.getByText(label).first()).toBeVisible();
       }
-      await page.keyboard.press("Escape");
+      // Échap fermerait d'abord la notification affichée : le panneau se ferme par son bouton
+      await panel.getByRole("button", { name: "Fermer" }).click();
 
       // Les deux clients désactivés d'un coup ; le résumé le dit
       await search.fill("Parcours gestion");
-      await table.getByRole("checkbox", { name: "Sélectionner Parcours gestion-renommé" }).check();
-      await table.getByRole("checkbox", { name: "Sélectionner Parcours gestion-deux" }).check();
+      await rowOf(firstEmail)
+        .getByRole("checkbox", { name: "Sélectionner Parcours gestion-renommé" })
+        .check();
+      await rowOf(secondEmail)
+        .getByRole("checkbox", { name: "Sélectionner Parcours gestion-deux" })
+        .check();
       const bar = page.getByRole("group", { name: "Actions sur les comptes sélectionnés" });
       await expect(bar).toContainText("2 comptes sélectionnés");
       expect((await analyzeAccessibility(page)).violations).toEqual([]);
       await bar.getByRole("button", { name: "Désactiver" }).click();
-      await expect(page.getByText("2 comptes désactivés")).toBeVisible();
+      await expect(page.getByText("2 comptes désactivés", { exact: true })).toBeVisible();
       await secondSession.reload();
       await expect(secondSession).toHaveURL(/\/login/);
 
       // Le second supprimé, après la recopie de son adresse : il disparaît de la liste
       await search.fill(secondEmail);
-      await table.getByRole("button", { name: "Parcours gestion-deux" }).click();
+      await rowOf(secondEmail).getByRole("button", { name: "Parcours gestion-deux" }).click();
       await panel.getByRole("button", { name: "Supprimer le compte…" }).click();
       const confirm = page.getByRole("dialog", {
         name: "Supprimer le compte de Parcours gestion-deux ?",

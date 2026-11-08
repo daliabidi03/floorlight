@@ -21,12 +21,20 @@ import {
  */
 export function useUserActions() {
   const queryClient = useQueryClient();
-  // La liste, le détail du compte et son journal : tout ce qui commence par « /api/v1/admin/ »
-  const refreshList = () =>
+  // La liste, le détail du compte et son journal : tout ce qui commence par « /api/v1/admin/ ».
+  // Après une suppression, ce qui concerne le compte supprimé n'est plus relu (le serveur
+  // répondrait 404) : le panneau se ferme et ces données sont oubliées.
+  const refreshList = (deletedUserId?: string) =>
     queryClient.invalidateQueries({
-      predicate: (query) => String(query.queryKey[0]).startsWith("/api/v1/admin/"),
+      predicate: (query) =>
+        String(query.queryKey[0]).startsWith("/api/v1/admin/") &&
+        (deletedUserId === undefined || !JSON.stringify(query.queryKey).includes(deletedUserId)),
     });
-  const options = { mutation: { onSuccess: refreshList } };
+  const options = {
+    mutation: {
+      onSuccess: () => refreshList(),
+    },
+  };
   return {
     invite: useInviteUser(options),
     changeRoles: useChangeUserRoles(options),
@@ -37,7 +45,11 @@ export function useUserActions() {
     rename: useRenameUser(options),
     sendPasswordReset: useSendUserPasswordReset(options),
     revokeSessions: useRevokeUserSessions(options),
-    deleteUser: useDeleteUser(options),
+    deleteUser: useDeleteUser({
+      mutation: {
+        onSuccess: (_response, { userId }) => refreshList(userId),
+      },
+    }),
     applyBulkAction: useApplyUserBulkAction(options),
   };
 }

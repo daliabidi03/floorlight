@@ -27,3 +27,13 @@ Désactiver, réactiver, déverrouiller et fermer les sessions s'appliquent à 1
 ## D5 — Réinitialisation du mot de passe
 
 L'administrateur ne voit ni ne choisit jamais de mot de passe : il envoie un lien de réinitialisation à l'adresse du compte (Mailpit en local), le même que « Mot de passe oublié », valable 30 minutes. L'envoi est audité au nom de l'administrateur.
+
+## D6 — Les comptes de test gardés sont anonymisés
+
+`task db:clean-test` ne pouvait que désactiver les comptes de parcours qui ont une ligne en ajout seul (ADR-041 D1) : 946 comptes « Parcours … » encombraient la liste des comptes. Ils sont désormais anonymisés par le même effacement que l'écran (D1) : leurs lignes en ajout seul restent intactes, ils sortent des listes. Un compte supprimé par un parcours réel reste lui aussi en ligne anonyme (statut `DELETED`), comme toute suppression réelle.
+
+## Conséquences
+
+- `AccountErasure` sert aux deux suppressions (Profil et administration) : une seule liste d'effacements à tenir à jour.
+- Les actions sur soi-même passent par Profil ; l'écran ne les propose pas et le serveur les refuse.
+- Le journal d'audit n'enregistre aucun pseudonyme (`USER_RENAMED` sans détail) : le nom affiché est relu au moment de l'affichage et disparaît avec la suppression.
