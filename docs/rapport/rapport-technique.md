@@ -1,6 +1,6 @@
 # Floorlight — Rapport technique
 
-**Simulateur pédagogique de salle de marché** · Projet Intégré ESPRIT, option Fintech, 2026-2027 · projet individuel de Mouhamed Ali ABIDI · état au 08/11/2026 : Phases 0 à 12 terminées, série de travaux « lots 0 à 8 » codée (lots 0 à 3 fusionnés, lots 4 à 8 testés, vérification sur la plateforme réelle en attente d'espace disque, §13).
+**Simulateur pédagogique de salle de marché** · Projet Intégré ESPRIT, option Fintech, 2026-2027 · projet individuel de Mouhamed Ali ABIDI · état au 08/11/2026 : Phases 0 à 12 terminées, série de travaux « lots 0 à 9 » fusionnée dans `main` après vérification complète sur la plateforme réelle (§13).
 
 > Lire ce rapport : chaque affirmation renvoie au fichier du dépôt qui la prouve (liens relatifs, ouvrables dans le dépôt). Les captures du §4 ont été prises le 02/11/2026 sur la plateforme démarrée ; celles de la Salle des jeux et du tableau de bord du lot 8 sont dans [`docs/captures/design/`](../captures/design/) ([`apps/web/e2e/report-captures.spec.ts`](../../apps/web/e2e/report-captures.spec.ts)). Les diagrammes sont écrits en Mermaid ([`diagrammes/`](diagrammes/)) et rendus en SVG.
 
@@ -44,11 +44,11 @@
 | Mesure | Valeur | Preuve |
 |---|---|---|
 | Instruments au catalogue | **1 105** : 956 actions, 31 obligations, 25 matières premières, 44 paires de devises, 49 indices ; 62 instruments vedettes | [`catalogue_facts.py`](../../services/market-engine/tests/integration/catalogue_facts.py) · [`e2e/markets.spec.ts`](../../apps/web/e2e/markets.spec.ts) |
-| Places boursières | **115** au registre (ISO 10383 croisé avec la WFE), dont 62 avec horaires et jours fériés et 53 qui portent des instruments | [ADR-043](../decisions/ADR-043-places-du-monde.md) · [`test_place_registry.py`](../../services/market-engine/tests/domain/test_place_registry.py) |
+| Places boursières | **164** au registre : les membres et affiliés de la WFE, 29 grandes places hors de la fédération, et une bourse de valeurs (ISO 10383) pour chacun des 48 pays qui n'en avaient pas ; 62 avec horaires et jours fériés, 53 qui portent des instruments | [ADR-043](../decisions/ADR-043-places-du-monde.md) · [`test_place_registry.py`](../../services/market-engine/tests/domain/test_place_registry.py) |
 | Sources de données citées | **44** codes de source, dont **22** officielles | `GET /api/v1/market/public/sources` · [`test_public_demo_integration.py`](../../services/market-engine/tests/integration/test_public_demo_integration.py) |
 | Exigences du cahier des charges | **188** : **182** faites, **3** du lot 8 (finitions, en cours de vérification), **3** reportées (mise en ligne) | [`matrice-tracabilite.md`](../matrice-tracabilite.md) |
 | Formules documentées | **190** fiches, chacune avec son test | [`formules.md`](../formules.md) |
-| Décisions d'architecture (ADR) | **48** | [`docs/decisions/`](../decisions/) |
+| Décisions d'architecture (ADR) | **49** | [`docs/decisions/`](../decisions/) |
 | Historique | plus de 420 commits depuis le 26/10/2026 | `git log` |
 
 ### 1.1 Ce que Floorlight fait aujourd'hui
@@ -91,11 +91,11 @@ Le sujet a été réécrit en exigences numérotées, chacune avec un critère d
 | 9. Sécurité (SEC) | 8 | 0 | 0 |
 | 10. Administration (ADM) | 12 | 0 | 0 |
 | 11. Benchmark (REF) | 1 | 0 | 0 |
-| 12. Fonctionnalités originales (EXT) | 41 | 3 | 0 |
+| 12. Fonctionnalités originales (EXT) | 44 | 0 | 0 |
 | 13. Exigences non fonctionnelles (NFR) | 10 | 0 | 3 |
-| **Total** | **182** | **3** | **3** |
+| **Total** | **185** | **0** | **3** |
 
-**À vérifier** : EXT-42 à EXT-44 (lot 8 : harmonisation du tableau de bord, relecture à 768 px, documentation finale), codés et testés, dont la preuve finale est le passage complet des parcours sur la plateforme réelle (§13). **Reportées** : NFR-11 à NFR-13, qui supposent une mise en ligne ; elle attend une solution à 0 € ([ADR-006](../decisions/ADR-006-mise-en-ligne.md)).
+Les dernières, EXT-42 à EXT-44 (harmonisation du tableau de bord, relecture à 768 px, documentation finale), ont été vérifiées le 08/11/2026 par le passage complet des parcours sur la plateforme réelle (§13). **Reportées** : NFR-11 à NFR-13, qui supposent une mise en ligne ; elle attend une solution à 0 € ([ADR-006](../decisions/ADR-006-mise-en-ligne.md)).
 
 ---
 
@@ -385,24 +385,25 @@ Versions figées le 26/10/2026 ([ADR-001](../decisions/ADR-001-stack.md)).
 
 ## 13. Qualité
 
-**Tests automatisés** (comptés le 02/11/2026) :
+**Tests automatisés** (comptés le 08/11/2026 sur le passage final de `task check`, tous verts) :
 
 | Partie | Tests | Outils |
 |---|---:|---|
-| core-api | 502 (108 classes) | JUnit 5, Testcontainers (vraie PostgreSQL et Redis), ArchUnit, Spring Modulith |
-| gateway | 55 | JUnit 5, Testcontainers |
-| market-engine | 1 038 | pytest, hypothesis, vraie PostgreSQL |
-| ai-service · risk-lab | 19 · 19 | pytest |
-| Bibliothèques Python partagées | 132 | pytest |
-| Interface (composants et logique) | 715 (121 fichiers) | Vitest, Testing Library |
-| Parcours de bout en bout | 174 cas (33 fichiers) | Playwright, axe-core ; une partie sur l'interface seule, une partie sur la **plateforme réelle** |
-| **Total** | **2 654** | |
+| core-api | 887 (148 classes) | JUnit 5, Testcontainers (vraie PostgreSQL et Redis), ArchUnit, Spring Modulith |
+| gateway | 93 (12 classes) | JUnit 5, Testcontainers |
+| market-engine | 1 365 | pytest, hypothesis, vraie PostgreSQL |
+| ai-service · risk-lab | 248 · 281 | pytest |
+| Bibliothèques Python partagées | 136 | pytest |
+| Interface (composants et logique) | 1 395 (232 fichiers) | Vitest, Testing Library |
+| Contrôles du dépôt | 30 | unittest : choix des jobs de la CI, traçabilité de la matrice, récit de `task seed`, nettoyage des données de test |
+| Parcours de bout en bout | 343 cas (67 fichiers) | Playwright, axe-core : 208 sur l'interface seule, 203 sur la **plateforme réelle** (certains tournent dans les deux modes) |
+| **Total** | **4 778** | |
 
 **Contrôles avant chaque commit** : `task check` lance linters (ESLint, Prettier, Ruff, mypy, Spotless), types, tous les tests et la construction ([`Taskfile.yml`](../../Taskfile.yml)). **Avant chaque fin de tranche** : les parcours réels sur la plateforme démarrée (`task test:e2e:stack`).
 
 **CI GitHub Actions** ([`ci.yml`](../../.github/workflows/ci.yml)) : quatre jobs, *Interface web*, *Python* (par projet), *Java* (par service), *Plateforme réelle — images et parcours* (construit toutes les images, démarre la plateforme et rejoue les parcours). Un second flux vérifie chaque lundi que les liens officiels répondent ([`liens-officiels.yml`](../../.github/workflows/liens-officiels.yml)).
 
-**Mesures de performance** : chaque lecture d'API doit rester sous **300 ms au 95e centile** ([`api-latency.spec.ts`](../../apps/web/e2e/api-latency.spec.ts)) et ne pas régresser de plus de 30 % ([`latency-budget.ts`](../../apps/web/e2e/latency-budget.ts)) ; les parcours mesurent aussi les tâches longues et les décalages de mise en page ([`rendering.ts`](../../apps/web/e2e/rendering.ts)). **Lighthouse** : prévu en fin de refonte visuelle (objectif Performance ≥ 90 sur mobile, Accessibilité ≥ 95), **pas encore mesuré**.
+**Mesures de performance** : chaque lecture d'API doit rester sous **300 ms au 95e centile** ([`api-latency.spec.ts`](../../apps/web/e2e/api-latency.spec.ts)) et ne pas régresser de plus de 30 % ([`latency-budget.ts`](../../apps/web/e2e/latency-budget.ts)) ; les parcours mesurent aussi les tâches longues et les décalages de mise en page ([`rendering.ts`](../../apps/web/e2e/rendering.ts)). **Lighthouse** (`task lighthouse`, page d'accueil sur téléphone, médiane de trois passages, plateforme réelle, 08/11/2026) : performance **92** (93, 90, 92 ; cible 90), accessibilité **100** (cible 95), décalage de mise en page **0** (cible ≤ 0,1). La première mesure du jour donnait 86 et un décalage de 0,133 : la ligne « instruments cotés en ce moment, sur 1 105 » passait sur deux lignes à l'arrivée des chiffres ; corrigé et couvert par `home.spec.ts` (320, 390 et 412 px).
 
 ---
 
@@ -417,7 +418,7 @@ simulateur-salle-marche/
 │   ├── 01-cahier-des-charges.md             les 160 exigences numérotées
 │   ├── 02-design-et-ux.md                   les règles de design
 │   ├── matrice-tracabilite.md               exigence → code → test → statut
-│   ├── formules.md · decisions/ (22 ADR)    formules · décisions techniques
+│   ├── formules.md · decisions/ (49 ADR)    formules · décisions techniques
 │   ├── journal-de-bord.md · planning.md     ce qui a été fait, quand
 │   └── rapport/                             ce rapport, la présentation, la démonstration
 ├── apps/web/            interface React (src/features/<écran>, src/shared/ui, e2e/)
@@ -503,7 +504,7 @@ Le détail, minute par minute, avec les comptes et les adresses, est dans [`demo
 25. *Que veut dire « banque non conventionnelle » ?* Une banque islamique ; le stress testing les comparera aux banques conventionnelles ([ADR-003](../decisions/ADR-003-banques-non-conventionnelles.md)).
 
 **La qualité et l'organisation**
-26. *Comment savez-vous que ça marche ?* 2 654 tests automatiques, dont des parcours complets sur la vraie plateforme, et une CI qui démarre toute la plateforme.
+26. *Comment savez-vous que ça marche ?* 4 778 tests automatiques, dont des parcours complets sur la vraie plateforme, et une CI qui démarre toute la plateforme.
 27. *Comment travaillez-vous seul sur un projet de cette taille ?* Une phase à la fois, des tranches verticales finies de bout en bout, un journal de bord et une matrice de traçabilité tenus à jour.
 28. *Le site est-il accessible ?* Clavier, lecteurs d'écran, contrastes vérifiés par test, axe-core sur chaque écran dans les deux thèmes.
 29. *Combien ça coûte ?* 0 € : outils et données gratuits ; la mise en ligne attend une solution gratuite ([ADR-006](../decisions/ADR-006-mise-en-ligne.md)).
@@ -514,17 +515,16 @@ Le détail, minute par minute, avec les comptes et les adresses, est dans [`demo
 ## 18. Limites honnêtes et suite prévue
 
 **Limites actuelles** (constatées le 08/11/2026) :
-- **Vérification des lots 4 à 8 sur la plateforme réelle** : tous leurs tests sans image sont verts, mais la construction des images, `task seed` et le passage complet de `task test:e2e:stack` attendent 25 Go libres sur le disque (règle de l'utilisateur, incident du 04/11/2026). Leurs branches ne sont pas fusionnées dans `main` tant que cette preuve manque.
 - **CI GitHub Actions** : minutes épuisées depuis le 05/11/2026 ; une vérification locale complète la remplace, notée au journal pour chaque fusion ([ADR-032](../decisions/ADR-032-ci-sobre-et-verification-locale.md)).
 - **Données** : Yahoo Finance et la BCT servent un usage local ; une mise en ligne demanderait d'autres sources ou des autorisations ([ADR-010](../decisions/ADR-010-sources-temps-reel.md)). La Bourse de Tunis est simulée, faute de source autorisée ([ADR-034](../decisions/ADR-034-valeurs-de-marche.md)).
 - **Crises d'avant 2007** : l'historique de la plateforme commence en 2007 ; 1929, 1987, 1997, 1998 et 2000 sont des scénarios simulés, calibrés sur les chiffres cités de l'époque et étiquetés « Simulé » ([ADR-047](../decisions/ADR-047-salle-des-jeux.md)).
-- **Seuils pédagogiques à valider par l'encadrant** : filtre islamique (AAOIFI, norme 21), hypothèses du stress testing, verdict « robuste » ou « fragile », pondérations du score de la Salle des jeux.
+- **Seuils pédagogiques à valider par l'encadrant** : filtre islamique (AAOIFI, norme 21), hypothèses du stress testing, verdict « robuste » ou « fragile ». Les pondérations du score de la Salle des jeux et la liste de suivi à 50 instruments ont été validées le 08/11/2026 ([ADR-047](../decisions/ADR-047-salle-des-jeux.md), [ADR-048](../decisions/ADR-048-finitions.md)).
 - **Agent dans la Salle des jeux** : une partie compte 20 à 60 séances ; l'agent PPO du module Agent IA en demande 554 réelles, l'outil du joueur est donc un agent Q-learning entraîné à l'instant sur des histoires synthétiques, comparé à « rester investi ».
 - **Changement de rôle** : il prend effet au prochain rafraîchissement du jeton (15 min au plus) ; la désactivation d'un compte, elle, coupe tout de suite.
 - **Limitation de débit** : si Redis est arrêté, les requêtes passent (choix délibéré pour ne pas bloquer la plateforme).
 - **Mise en ligne** (Phase 2B, NFR-11 à NFR-13) : en attente, coût 0 € imposé.
 
-**Suite prévue** : dès que l'espace disque le permet, construire les images, `task seed`, rejouer tous les parcours réels, puis fusionner les lots 4 à 8 dans l'ordre ; relancer la CI dès le retour des minutes ; faire valider les seuils pédagogiques ; préparer la mise en ligne à 0 €.
+**Suite prévue** : relancer la CI sur `main` et sur chaque PR fusionnée en local dès le retour des minutes ; faire valider les seuils pédagogiques ; préparer la mise en ligne à 0 €.
 
 ---
 
@@ -547,7 +547,7 @@ Le détail, minute par minute, avec les comptes et les adresses, est dans [`demo
 | VaR | Valeur à risque : perte qui n'est dépassée qu'avec une faible probabilité |
 | XAI | IA explicable |
 
-**Les 48 ADR** ([`docs/decisions/`](../decisions/)) :
+**Les 49 ADR** ([`docs/decisions/`](../decisions/)) :
 [001 Versions de la stack technique](../decisions/ADR-001-stack.md) ·
 [002 Architecture : un cœur Java modulaire, trois services Python de calcul, un gateway](../decisions/ADR-002-architecture.md) ·
 [003 « Banques non conventionnelles » = banques islamiques (participatives)](../decisions/ADR-003-banques-non-conventionnelles.md) ·
@@ -595,4 +595,5 @@ Le détail, minute par minute, avec les comptes et les adresses, est dans [`demo
 [045 Portefeuilles d'exemple créés par `task seed`](../decisions/ADR-045-portefeuilles-d-exemple.md) ·
 [046 Stratégies expliquées, face à l'incertitude, agent expliqué](../decisions/ADR-046-strategies-et-agent.md) ·
 [047 La Salle des jeux](../decisions/ADR-047-salle-des-jeux.md) ·
-[048 Finitions : tableau de bord au niveau de référence](../decisions/ADR-048-finitions.md)
+[048 Finitions : tableau de bord au niveau de référence](../decisions/ADR-048-finitions.md) ·
+[049 Lot 9 : reports de la série](../decisions/ADR-049-lot-9-reports.md)

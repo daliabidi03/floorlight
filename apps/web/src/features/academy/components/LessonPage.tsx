@@ -1,7 +1,8 @@
-import { ArrowLeft, CheckCircle2, Clock, Play } from "lucide-react";
+import { CheckCircle2, Clock, Play } from "lucide-react";
 import { Link, useParams } from "react-router";
 
 import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
+import { BackLink } from "@/shared/ui/BackLink";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { EmptyState } from "@/shared/ui/EmptyState";
@@ -33,13 +34,7 @@ export function LessonPage() {
   useMarkLessonRead(slug, lesson !== null);
   return (
     <div className="flex flex-col gap-8">
-      <Link
-        to="/academy"
-        className="inline-flex w-fit items-center gap-1 text-sm text-text-muted hover:text-text"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Académie
-      </Link>
+      <BackLink to="/academy" label="Académie" />
       {isLoading && (
         <div aria-busy="true" className="flex flex-col gap-4">
           <Skeleton className="h-10 w-3/4" />

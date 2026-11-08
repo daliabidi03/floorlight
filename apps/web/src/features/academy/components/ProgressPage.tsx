@@ -1,6 +1,4 @@
-import { ArrowLeft } from "lucide-react";
-import { Link } from "react-router";
-
+import { BackLink } from "@/shared/ui/BackLink";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -17,13 +15,7 @@ export function ProgressPage() {
   const { progress, isLoading, error, retry } = useLearningProgress();
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        to="/academy"
-        className="inline-flex w-fit items-center gap-1 text-sm text-text-muted hover:text-text"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Académie
-      </Link>
+      <BackLink to="/academy" label="Académie" />
       <PageHeader
         title="Ma progression"
         description="Une leçon est validée par son quiz (80 % de bonnes réponses : 4 sur 5), un parcours par son évaluation finale."

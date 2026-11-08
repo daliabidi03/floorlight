@@ -80,8 +80,11 @@ export function HomeHero() {
             >
               {heroCount.count === null ? NOT_KNOWN : formatPlainNumber(heroCount.count)}
             </SourceHint>
-            {/* Le chiffre finit sa ligne : quand il arrive, aucun texte n'est poussé */}
-            <p className="mt-2 text-lg">
+            {/* Le chiffre finit sa ligne : quand il arrive, aucun texte n'est poussé. Sur un écran
+                étroit, « sur 1 105 » fait passer la phrase sur deux lignes : elles sont réservées
+                d'avance, et le nombre garde sa place (5 chiffres) avant d'arriver, pour que le bas
+                de l'ouverture ne bouge pas à l'arrivée des chiffres */}
+            <p className="mt-2 text-lg max-md:min-h-[2lh]">
               {heroCount.label}
               {!heroCount.isRoomClosed && (
                 <>
@@ -89,7 +92,7 @@ export function HomeHero() {
                   <SourceHint
                     provenance={figures === null ? NO_PROVENANCE : catalogueProvenance(figures)}
                     label="instruments au catalogue"
-                    className="font-numeric"
+                    className="inline-block min-w-[5ch] font-numeric"
                   >
                     {figures === null ? NOT_KNOWN : formatPlainNumber(figures.instruments)}
                   </SourceHint>
@@ -98,7 +101,10 @@ export function HomeHero() {
             </p>
           </div>
           <div className="glass-pane flex min-h-24 flex-col justify-center gap-0.5 px-5 py-3 text-sm">
+            {/* Le libellé d'abord, les nombres ensuite : « place ouverte » devenu « places
+                ouvertes » à l'arrivée des places poussait le nombre de fin (Lighthouse du 08/11/2026) */}
             <p className="text-text-muted">
+              Places ouvertes :{" "}
               <SourceHint
                 provenance={openPlacesProvenance(places)}
                 label="places ouvertes"
@@ -106,8 +112,7 @@ export function HomeHero() {
               >
                 {isKnown ? formatPlainNumber(room.openCount) : NOT_KNOWN}
               </SourceHint>{" "}
-              {room.openCount > 1 ? "places ouvertes" : "place ouverte"} sur{" "}
-              {isKnown ? formatPlainNumber(room.placeCount) : NOT_KNOWN}
+              sur {isKnown ? formatPlainNumber(room.placeCount) : NOT_KNOWN}
             </p>
             {/* Une ligne réservée, même vide : la vitre ne grandit pas quand les places arrivent */}
             <p className="truncate text-text">

@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { PageHeader } from "@/shared/ui/PageHeader";
-import { PillTabs } from "@/shared/ui/PillTabs";
+import { Tabs } from "@/shared/ui/Tabs";
 
 import { ClaimsPanel } from "./ClaimsPanel";
 import { InsuranceDatasetCard } from "./InsuranceDatasetCard";
@@ -32,10 +32,10 @@ export function ActuarialPage() {
         title="Ce produit d'assurance est-il bien tarifé ?"
         description="Composer un produit, le tarifer, mesurer sa marge, provisionner et simuler le risque."
       />
-      <PillTabs<ActuarialTab>
+      <Tabs<ActuarialTab>
         label="Parties de l'actuariat"
         value={tab}
-        onChange={setTab}
+        onValueChange={setTab}
         items={[
           {
             value: "products",

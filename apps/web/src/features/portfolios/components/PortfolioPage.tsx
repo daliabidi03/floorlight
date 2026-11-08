@@ -1,6 +1,6 @@
-import { ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router";
 
+import { BackLink } from "@/shared/ui/BackLink";
 import { formatAmount } from "@/shared/i18n/currencies";
 import { formatDate, formatRate } from "@/shared/i18n/format";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
@@ -55,13 +55,7 @@ export function PortfolioPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        to="/portfolios"
-        className="inline-flex w-fit items-center gap-1 text-sm text-text-muted hover:text-text"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Tous mes portefeuilles
-      </Link>
+      <BackLink to="/portfolios" label="Tous mes portefeuilles" />
       {isLoading && (
         <div aria-busy="true" className="flex flex-col gap-4">
           <Skeleton className="h-10 w-64" />
@@ -95,10 +89,13 @@ export function PortfolioPage() {
                   label={`Portefeuille en ${portfolio.referenceCurrency}`}
                   code="reference-currency"
                 />
+              </p>
+              {/* La nature des données suit toujours le titre (ADR-049 D2) */}
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+                <h1 className="text-2xl hyphens-auto">{portfolio.name}</h1>
                 <DataBadge kind="simulated" />
                 {portfolio.kind === "EXAMPLE" && <DataBadge kind="example" />}
-              </p>
-              <h1 className="text-2xl hyphens-auto">{portfolio.name}</h1>
+              </div>
               <p className="text-sm text-text-muted">
                 Ouvert le {formatDate(portfolio.createdAt)} avec{" "}
                 {formatAmount(portfolio.initialCapital, portfolio.referenceCurrency)}

@@ -30,7 +30,7 @@ Le fil rouge : **une personne qui apprend, un marché réel, puis ce que les pro
 | 0:00 | Accueil | la vidéo, les places ouvertes, le nombre d'instruments | « Floorlight reproduit une salle de marché pour apprendre sans risquer d'argent. » |
 | 1:00 | Fenêtre 1, tableau de bord | ce qui compte maintenant, la liste de suivi, la carte de chaleur, le calendrier | « Comme sur les grandes plateformes : ce que je suis, ce qui bouge, ce qui arrive ; chaque chiffre vient de l'API. » |
 | 2:00 | Académie › Ma progression | quatre leçons validées, un quiz raté puis réussi | « Le débutant s'est trompé, a lu la correction, puis a validé. La progression vient de ses vraies tentatives. » |
-| 3:00 | Marchés › fiche KO, puis « Suivre » | badge de source, heure, lien de la place de cotation ; l'étoile ajoute KO à la liste de suivi | « Chaque cours dit d'où il vient : officiel, différé, calculé ou simulé. 115 places du monde ont leur fiche. » |
+| 3:00 | Marchés › fiche KO, puis « Suivre » | badge de source, heure, lien de la place de cotation ; l'étoile ajoute KO à la liste de suivi | « Chaque cours dit d'où il vient : officiel, différé, calculé ou simulé. 164 places du monde ont leur fiche. » |
 | 4:00 | Trader › ticket d'ordre | coût estimé, feu de risque, envoi | « Le coût est estimé par le même modèle d'exécution que le backtest et l'agent. » |
 | 5:00 | Portefeuille | position, P&L latent, transaction | « Exécution, liquidités et position sont écrites dans la même transaction. » |
 | 5:30 | Trader, ordre énorme | le refus avant exécution, avec sa raison | « Le contrôle pré-trade est côté serveur : le bouton n'est pas la sécurité. » |
@@ -142,8 +142,7 @@ Mieux vaut les dire que les laisser trouver.
 - La plateforme tourne en local : la mise en ligne (NFR-11 à NFR-13) est reportée.
 - Les crises d'avant 2007 (1929, 1987, 1997, 1998, 2000) sont simulées dans la Salle des jeux : l'historique de la plateforme commence en 2007. Chacune cite ses sources et porte l'étiquette « Simulé ».
 - L'agent de la Salle des jeux est un Q-learning entraîné à l'instant sur des histoires synthétiques : une partie est trop courte pour l'agent PPO, qui demande 554 séances réelles.
-- Les pondérations du score de la Salle des jeux et le verdict « robuste » ou « fragile » sont des choix pédagogiques, à valider par l'encadrant.
-- Les lots 4 à 8 sont testés, mais leur vérification sur la plateforme réelle attendait de l'espace disque au 08/11/2026 : dire où elle en est le jour de la soutenance (journal de bord).
+- Le verdict « robuste » ou « fragile » est un choix pédagogique, à valider par l'encadrant ; les pondérations du score de la Salle des jeux ont été validées le 08/11/2026 (ADR-047).
 
 ## 5. Plan des slides
 

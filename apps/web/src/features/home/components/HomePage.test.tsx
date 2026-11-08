@@ -46,7 +46,7 @@ describe("page d'accueil, la salle de marché du monde (ADR-033)", () => {
       expect(normalized(hero.textContent)).toMatch(/389\s*instruments cotés en ce moment/);
     });
     expect(normalized(hero.textContent)).toContain("sur 1 082");
-    expect(normalized(hero.textContent)).toMatch(/2.*places ouvertes sur 3/);
+    expect(normalized(hero.textContent)).toMatch(/Places ouvertes : 2.* sur 3/);
     expect(within(hero).getByRole("link", { name: "Commencer gratuitement" })).toHaveAttribute(
       "href",
       "/register",

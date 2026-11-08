@@ -8,7 +8,7 @@ import { renderWithQueryClient } from "@/test/render";
 
 import { DataBadge } from "./DataBadge";
 
-/** Étiquettes de données (règle d'or 6) ; « Simulé » expliqué partout par sa bulle (EXT-36). */
+/** Étiquettes de données (règle d'or 6) ; « Simulé », « Fictif » et « Historique réel » expliqués par leur bulle. */
 describe("DataBadge", () => {
   afterEach(() => {
     vi.unstubAllGlobals();
@@ -30,15 +30,35 @@ describe("DataBadge", () => {
     expect(await screen.findByText(/ce n'est pas un vrai cours/)).toBeVisible();
   });
 
+  it.each([
+    ["fictional", "Fictif", /seul le mécanisme est vrai/],
+    ["historical", "Historique réel", /Cours réels du passé/],
+  ] as const)(
+    "« %s » s'explique aussi par sa bulle (lot 9, ADR-049 D3)",
+    async (kind, label, sentence) => {
+      stubPlatform({});
+      renderWithQueryClient(
+        <MemoryRouter>
+          <DataBadge kind={kind} />
+        </MemoryRouter>,
+      );
+      const user = userEvent.setup();
+
+      await user.click(screen.getByRole("button", { name: `C'est quoi : ${label} ?` }));
+
+      expect(await screen.findByText(sentence)).toBeVisible();
+    },
+  );
+
   it("les autres étiquettes gardent leur définition au survol, sans bouton en plus", () => {
     stubPlatform({});
     renderWithQueryClient(
       <MemoryRouter>
-        <DataBadge kind="historical" />
+        <DataBadge kind="official" />
       </MemoryRouter>,
     );
 
-    expect(screen.getByText("Historique réel")).toBeVisible();
+    expect(screen.getByText("Statistique officielle")).toBeVisible();
     expect(screen.queryByRole("button")).toBeNull();
   });
 });

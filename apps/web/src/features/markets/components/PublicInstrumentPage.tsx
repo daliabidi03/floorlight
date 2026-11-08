@@ -1,6 +1,6 @@
-import { ArrowLeft } from "lucide-react";
 import { Link, useParams } from "react-router";
 
+import { BackLink } from "@/shared/ui/BackLink";
 import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { useUrlTab } from "@/shared/lib/use-url-tab";
@@ -9,7 +9,7 @@ import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
-import { StickyTabs } from "@/shared/ui/StickyTabs";
+import { Tabs } from "@/shared/ui/Tabs";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { usePublicInstrumentSheet } from "../hooks/usePublicInstrumentSheet";
@@ -45,13 +45,7 @@ export function PublicInstrumentPage() {
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-6xl flex-col gap-6 px-4 py-10 md:px-6">
-      <Link
-        to="/markets"
-        className="inline-flex w-fit items-center gap-1 text-sm text-text-muted hover:text-text"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Tous les marchés
-      </Link>
+      <BackLink to="/markets" label="Tous les marchés" />
       {sheet.isLoading && (
         // Tout l'écran est réservé : le pied de page n'apparaît pas pour être aussitôt repoussé
         <div aria-busy="true" className="flex min-h-dvh flex-col gap-4">
@@ -98,7 +92,7 @@ export function PublicInstrumentPage() {
             </span>
           </header>
 
-          <StickyTabs
+          <Tabs
             label="Parties de la fiche"
             value={tab}
             onValueChange={selectTab}

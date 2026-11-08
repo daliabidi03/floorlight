@@ -1,8 +1,9 @@
-import { ArrowLeft, Pencil } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { useState } from "react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+import { BackLink } from "@/shared/ui/BackLink";
 import { formatPoints } from "@/shared/i18n/format";
 import type { LeaderboardResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
@@ -72,13 +73,7 @@ export function CompetitionPage() {
   const summary = leaderboard === null ? null : takeaway(leaderboard);
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        to="/arena"
-        className="inline-flex items-center gap-1 self-start text-sm font-medium text-accent-text underline"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Arène
-      </Link>
+      <BackLink to="/arena" label="Arène" />
       {problem?.status === 404 && (
         <EmptyState
           title="Concours introuvable"

@@ -1,5 +1,5 @@
 import { ViewTransition } from "react";
-import { ArrowLeft, ArrowLeftRight } from "lucide-react";
+import { ArrowLeftRight } from "lucide-react";
 import { Link, useParams } from "react-router";
 
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
@@ -7,6 +7,7 @@ import { AssetScoreCard } from "@/features/predictions/components/AssetScoreCard
 import { MarketSignalsCard } from "@/features/predictions/components/MarketSignalsCard";
 import { SentimentCard } from "@/features/predictions/components/SentimentCard";
 import { TrendPredictionCard } from "@/features/predictions/components/TrendPredictionCard";
+import { BackLink } from "@/shared/ui/BackLink";
 import type { AssetClass, InstrumentDetail } from "@/shared/lib/api/generated/market-engine";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
@@ -14,7 +15,7 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { InfoBubble } from "@/shared/ui/InfoBubble";
-import { StickyTabs } from "@/shared/ui/StickyTabs";
+import { Tabs } from "@/shared/ui/Tabs";
 import type { TabItem } from "@/shared/ui/Tabs";
 import { TermLabel } from "@/shared/ui/TermLabel";
 import { useUrlTab } from "@/shared/lib/use-url-tab";
@@ -156,13 +157,7 @@ export function InstrumentPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        to="/markets"
-        className="inline-flex w-fit items-center gap-1 text-sm text-text-muted hover:text-text"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Tous les marchés
-      </Link>
+      <BackLink to="/markets" label="Tous les marchés" />
       {sheet.isLoading && (
         <div aria-busy="true" className="flex flex-col gap-4">
           <Skeleton className="h-10 w-64" />
@@ -235,7 +230,7 @@ export function InstrumentPage() {
               )}
             </div>
           </header>
-          <StickyTabs
+          <Tabs
             label="Parties de la fiche"
             value={tab}
             onValueChange={selectTab}

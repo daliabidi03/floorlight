@@ -5,7 +5,7 @@ import { classNames } from "@/shared/lib/class-names";
 import { type CsvColumn, downloadCsv, toCsv } from "@/shared/lib/csv";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
-import { type ScrollEdges, useScrollEdges } from "@/shared/lib/use-scroll-edges";
+import { edgeShadowOf, hiddenSideOf, useScrollEdges } from "@/shared/lib/use-scroll-edges";
 
 import { Button } from "./Button";
 import { DataTableCards } from "./DataTableCards";
@@ -156,7 +156,7 @@ export function DataTable<Row>({
             data-hidden-columns={hiddenSideOf(edges)}
             className={classNames(
               "relative max-h-[28rem] overflow-auto rounded-card border border-border",
-              EDGE_SHADOWS[hiddenSideOf(edges) ?? "aucun"],
+              edgeShadowOf(edges),
             )}
           >
             <table className="w-full border-collapse text-sm">
@@ -274,28 +274,4 @@ export function DataTable<Row>({
       </div>
     </div>
   );
-}
-
-type HiddenSide = "gauche" | "droite" | "deux";
-
-/**
- * L'ombre intérieure du bord derrière lequel des colonnes restent cachées : sur tablette, un
- * tableau large défile dans sa carte, et rien ne le disait (relecture à 768 px, EXT-43). Une ombre
- * intérieure reste au bord de la zone pendant le défilement.
- */
-const EDGE_SHADOWS: Record<HiddenSide | "aucun", string> = {
-  aucun: "",
-  gauche: "shadow-[inset_14px_0_12px_-12px_rgb(0_0_0_/_0.45)]",
-  droite: "shadow-[inset_-14px_0_12px_-12px_rgb(0_0_0_/_0.45)]",
-  deux: "shadow-[inset_14px_0_12px_-12px_rgb(0_0_0_/_0.45),inset_-14px_0_12px_-12px_rgb(0_0_0_/_0.45)]",
-};
-
-function hiddenSideOf(edges: ScrollEdges): HiddenSide | undefined {
-  if (edges.canScrollLeft && edges.canScrollRight) {
-    return "deux";
-  }
-  if (edges.canScrollLeft) {
-    return "gauche";
-  }
-  return edges.canScrollRight ? "droite" : undefined;
 }

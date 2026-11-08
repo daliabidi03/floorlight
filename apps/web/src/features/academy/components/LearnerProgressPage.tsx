@@ -1,6 +1,6 @@
-import { ArrowLeft } from "lucide-react";
-import { Link, useParams } from "react-router";
+import { useParams } from "react-router";
 
+import { BackLink } from "@/shared/ui/BackLink";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
@@ -17,13 +17,7 @@ export function LearnerProgressPage() {
   const name = learners?.find((learner) => learner.userId === userId)?.displayName;
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        to="/academy/learners"
-        className="inline-flex w-fit items-center gap-1 text-sm text-text-muted hover:text-text"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Suivi des apprenants
-      </Link>
+      <BackLink to="/academy/learners" label="Suivi des apprenants" />
       <PageHeader
         title={name === undefined ? "Progression d'un élève" : `Progression de ${name}`}
         description="Ce que l'élève voit dans « Ma progression » : parcours, scores aux quiz, compétences acquises et activité."

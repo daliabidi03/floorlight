@@ -122,8 +122,6 @@ export function DashboardPage() {
           </>
         }
       />
-      <TourInvitation />
-
       {isSupervisor && <AdminBriefing />}
       {portfolioStatus === "pending" && <DashboardHeroPlaceholder />}
       {portfolio !== null && (
@@ -153,6 +151,9 @@ export function DashboardPage() {
           <ButtonLink to="/portfolios">Ouvrir un portefeuille</ButtonLink>
         </section>
       )}
+      {/* L'invitation à la visite vient après l'essentiel : sur tablette, la valeur du portefeuille
+      arrivait vers 1 050 px (critique à 768 px, ADR-049 D6) */}
+      <TourInvitation />
       <DashboardGuide isAdmin={isSupervisor} />
 
       {isEditing && dashboard !== null && (

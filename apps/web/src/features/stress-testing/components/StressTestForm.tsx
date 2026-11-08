@@ -22,9 +22,12 @@ const SCENARIO_GROUPS = [
 export function StressTestForm({
   banks,
   scenarios,
+  onReloadBanks,
 }: {
   banks: BankSummaryResponse[];
   scenarios: ScenarioResponse[];
+  /** Relire le panel de banques, quand il est arrivé vide. */
+  onReloadBanks: () => void;
 }) {
   const [bankCodes, setBankCodes] = useState(DEFAULT_BANKS);
   const [scenarioCodes, setScenarioCodes] = useState(
@@ -74,6 +77,15 @@ export function StressTestForm({
         </p>
         <fieldset className="flex flex-col gap-2">
           <legend className="text-sm font-medium text-text">Banques à tester</legend>
+          {banks.length === 0 && (
+            // Jamais une liste vide sans explication (lot 9, critique à 768 px)
+            <div className="flex flex-wrap items-center gap-3 text-sm text-text-muted">
+              <p>Aucune banque disponible pour l'instant : le panel arrive avec la plateforme.</p>
+              <Button variant="secondary" size="sm" onClick={onReloadBanks}>
+                Réessayer
+              </Button>
+            </div>
+          )}
           <div className="flex flex-wrap gap-2">
             {banks.map((bank) => (
               <TogglePill

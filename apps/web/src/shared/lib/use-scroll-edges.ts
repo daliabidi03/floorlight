@@ -37,3 +37,32 @@ export function useScrollEdges(
   }, [ref, contentKey]);
   return edges;
 }
+
+/** Le côté où du contenu reste caché : à gauche, à droite, des deux côtés. */
+export type HiddenSide = "gauche" | "droite" | "deux";
+
+export function hiddenSideOf(edges: ScrollEdges): HiddenSide | undefined {
+  if (edges.canScrollLeft && edges.canScrollRight) {
+    return "deux";
+  }
+  if (edges.canScrollLeft) {
+    return "gauche";
+  }
+  return edges.canScrollRight ? "droite" : undefined;
+}
+
+/**
+ * L'ombre intérieure du bord derrière lequel du contenu reste caché (relecture à 768 px, EXT-43) :
+ * une zone qui défile le dit, sans dépendre de la couleur de son fond. Elle reste au bord pendant
+ * le défilement.
+ */
+const EDGE_SHADOWS: Record<HiddenSide, string> = {
+  gauche: "shadow-[inset_14px_0_12px_-12px_rgb(0_0_0_/_0.45)]",
+  droite: "shadow-[inset_-14px_0_12px_-12px_rgb(0_0_0_/_0.45)]",
+  deux: "shadow-[inset_14px_0_12px_-12px_rgb(0_0_0_/_0.45),inset_-14px_0_12px_-12px_rgb(0_0_0_/_0.45)]",
+};
+
+export function edgeShadowOf(edges: ScrollEdges): string {
+  const side = hiddenSideOf(edges);
+  return side === undefined ? "" : EDGE_SHADOWS[side];
+}

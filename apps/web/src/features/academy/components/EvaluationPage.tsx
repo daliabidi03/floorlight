@@ -1,7 +1,8 @@
-import { ArrowLeft, ClipboardCheck } from "lucide-react";
+import { ClipboardCheck } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "react-router";
 
+import { BackLink } from "@/shared/ui/BackLink";
 import type { EvaluationResponse, QuizResultResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
 import { Button } from "@/shared/ui/Button";
@@ -50,13 +51,7 @@ export function EvaluationPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        to="/academy"
-        className="inline-flex w-fit items-center gap-1 text-sm text-text-muted hover:text-text"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Académie
-      </Link>
+      <BackLink to="/academy" label="Académie" />
       {level === null ? (
         <EmptyState
           title="Parcours introuvable"

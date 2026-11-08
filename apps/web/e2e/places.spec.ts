@@ -16,7 +16,7 @@ test.describe("places du monde sur la plateforme démarrée", () => {
     await page.goto("/markets/places");
 
     const table = page.getByRole("table", { name: "Places boursières du monde" });
-    await expect(page.getByRole("heading", { name: "115 places" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "164 places" })).toBeVisible();
     await page.getByLabel("Rechercher une place").fill("australie");
     await table.getByRole("link", { name: "Australian Securities Exchange" }).click();
 
