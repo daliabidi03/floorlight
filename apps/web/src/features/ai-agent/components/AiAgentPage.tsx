@@ -16,12 +16,13 @@ import { SelectField } from "@/shared/ui/SelectField";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useAgentRun, useAgentRuns, useStartAgentTraining } from "../hooks/useAgentRuns";
+import { AGENT_METHODS } from "../utils/agent-methods";
+import { AgentMethodCard } from "./AgentMethodCard";
 import { AgentRunResult } from "./AgentRunResult";
 
-const ALGORITHMS: { value: AgentAlgorithm; label: string }[] = [
-  { value: "PPO", label: "PPO : apprend une façon de décider" },
-  { value: "DQN", label: "DQN : apprend la valeur de chaque action" },
-];
+const ALGORITHMS: { value: AgentAlgorithm; label: string }[] = (
+  Object.keys(AGENT_METHODS) as AgentAlgorithm[]
+).map((value) => ({ value, label: AGENT_METHODS[value].label }));
 
 /**
  * L'agent de trading (IA-AGT-01 à 04) : il apprend sur le passé d'un instrument, puis décide seul
@@ -66,6 +67,9 @@ export function AiAgentPage() {
             {training.isStarting ? "Envoi…" : "Entraîner"}
           </Button>
         </form>
+        <div className="mt-4">
+          <AgentMethodCard algorithm={algorithm} />
+        </div>
         {training.problem !== null && (
           <div className="mt-4">
             <Notice tone="error" title="Entraînement refusé">

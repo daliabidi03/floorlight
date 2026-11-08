@@ -14,6 +14,14 @@ import {
 
 import { type GlossaryCode, useGlossaryTerm } from "@/shared/lib/glossary";
 
+import { InfoBubble } from "./InfoBubble";
+
+/**
+ * Les étiquettes expliquées partout par une bulle ⓘ utilisable au clavier (EXT-36) : « Simulé »
+ * revient sur de nombreux écrans, et sa phrase du glossaire dit ce qu'il veut dire.
+ */
+const EXPLAINED_KINDS: ReadonlySet<DataKind> = new Set(["simulated"]);
+
 export type DataKind =
   | "demo"
   | "example"
@@ -116,13 +124,22 @@ export function DataBadge({
       </span>
     );
   }
-  return (
+  const badge = (
     <span
       title={term?.definition ?? label}
       className="inline-flex items-center gap-1 rounded-field border border-info px-2 py-0.5 text-xs font-medium whitespace-nowrap text-info-text"
     >
       <Icon size={12} aria-hidden="true" />
       <span className={labelClassName}>{label}</span>
+    </span>
+  );
+  if (!EXPLAINED_KINDS.has(kind)) {
+    return badge;
+  }
+  return (
+    <span className="inline-flex items-center gap-0.5">
+      {badge}
+      <InfoBubble code={glossaryCode} label={label} />
     </span>
   );
 }

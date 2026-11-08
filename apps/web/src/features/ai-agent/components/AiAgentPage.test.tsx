@@ -26,6 +26,21 @@ function stubAgent(handlers: Record<string, FakeHandler> = {}) {
 }
 
 describe("Agent de trading (IA-AGT-01 à 04)", () => {
+  it("explique chaque méthode : ce qu'elle apprend, ses forces, ses limites, quand la choisir (EXT-36)", async () => {
+    stubAgent();
+    await renderAppAt("/ai-agent");
+    const user = userEvent.setup();
+
+    const ppo = await screen.findByRole("region", { name: "La méthode PPO en bref" });
+    for (const heading of ["Ce qu'elle apprend", "Ses forces", "Ses limites", "Quand la choisir"]) {
+      expect(ppo).toHaveTextContent(heading);
+    }
+    await user.selectOptions(screen.getByLabelText("Méthode d'apprentissage"), "DQN");
+    expect(screen.getByRole("region", { name: "La méthode DQN en bref" })).toHaveTextContent(
+      "La valeur de chaque action dans chaque situation",
+    );
+  });
+
   it("compare l'agent à ses références sur une période qu'il n'a jamais vue", async () => {
     stubAgent();
     await renderAppAt("/ai-agent");
