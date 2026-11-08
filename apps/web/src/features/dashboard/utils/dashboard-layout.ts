@@ -8,6 +8,8 @@ export type WidgetCode = DashboardWidgetResponseCode;
  */
 export const WIDGET_QUESTIONS: Record<WidgetCode, string> = {
   MARKETS_PLANET: "Où les marchés sont-ils ouverts en ce moment ?",
+  WATCHLIST: "Comment vont les instruments que je suis ?",
+  MARKET_HEATMAP: "Qu'est-ce qui monte et qui baisse aujourd'hui ?",
   PORTFOLIO_SUMMARY: "Combien vaut mon portefeuille ?",
   PERFORMANCE: "Mon portefeuille fait-il mieux que son indice ?",
   ALLOCATION: "Où est placé mon argent ?",
@@ -18,6 +20,7 @@ export const WIDGET_QUESTIONS: Record<WidgetCode, string> = {
   RECENT_TRANSACTIONS: "Qu'ai-je fait dernièrement ?",
   NEWS: "Que se passe-t-il sur les marchés ?",
   MACRO_INDICATORS: "Que disent les chiffres de l'économie ?",
+  ECONOMIC_CALENDAR: "Quelles publications arrivent ?",
   SERVICES_HEALTH: "La plateforme répond-elle ?",
 };
 
@@ -40,6 +43,8 @@ export const PORTFOLIO_WIDGETS: WidgetCode[] = [
  */
 export const WIDGET_WIDTHS: Record<WidgetCode, "full" | "half"> = {
   MARKETS_PLANET: "full",
+  WATCHLIST: "half",
+  MARKET_HEATMAP: "full",
   PORTFOLIO_SUMMARY: "full",
   PERFORMANCE: "full",
   ALLOCATION: "half",
@@ -50,6 +55,7 @@ export const WIDGET_WIDTHS: Record<WidgetCode, "full" | "half"> = {
   RECENT_TRANSACTIONS: "full",
   NEWS: "full",
   MACRO_INDICATORS: "full",
+  ECONOMIC_CALENDAR: "half",
   SERVICES_HEALTH: "full",
 };
 

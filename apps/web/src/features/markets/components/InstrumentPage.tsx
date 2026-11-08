@@ -27,6 +27,7 @@ import {
   SESSION_STATE_LABELS,
 } from "../utils/labels";
 import { instrumentTransitionName } from "../utils/view-transition";
+import { WatchButton } from "./WatchButton";
 import { InstrumentBarQuote } from "./InstrumentBarQuote";
 import { InstrumentChartCard } from "./InstrumentChartCard";
 import { InstrumentFundamentalsCard } from "./InstrumentFundamentalsCard";
@@ -222,14 +223,17 @@ export function InstrumentPage() {
                 )}
               </span>
             </div>
-            {sheet.instrument.isTradable && hasPermission("order:place") && (
-              <ButtonLink
-                to={`/trade?symbol=${encodeURIComponent(sheet.instrument.symbol)}`}
-                icon={<ArrowLeftRight size={16} aria-hidden="true" />}
-              >
-                Trader {sheet.instrument.symbol}
-              </ButtonLink>
-            )}
+            <div className="flex flex-wrap items-start gap-2">
+              <WatchButton symbol={sheet.instrument.symbol} />
+              {sheet.instrument.isTradable && hasPermission("order:place") && (
+                <ButtonLink
+                  to={`/trade?symbol=${encodeURIComponent(sheet.instrument.symbol)}`}
+                  icon={<ArrowLeftRight size={16} aria-hidden="true" />}
+                >
+                  Trader {sheet.instrument.symbol}
+                </ButtonLink>
+              )}
+            </div>
           </header>
           <StickyTabs
             label="Parties de la fiche"

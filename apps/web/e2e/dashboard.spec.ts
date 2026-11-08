@@ -19,9 +19,14 @@ const POSITIONS = "Que valent mes positions en ce moment ?";
 const ALERTS = "Une limite de risque est-elle dépassée ?";
 const POSITION_NEWS = "Que dit l'actualité de mes positions ?";
 const TRANSACTIONS = "Qu'ai-je fait dernièrement ?";
-// La planète en tête (EXT-11), puis le portefeuille ; les marchés en direct ferment la page
+const WATCHLIST = "Comment vont les instruments que je suis ?";
+const HEATMAP = "Qu'est-ce qui monte et qui baisse aujourd'hui ?";
+const CALENDAR = "Quelles publications arrivent ?";
+// La planète en tête (EXT-11), la liste de suivi, puis le portefeuille ; la carte de chaleur et
+// le calendrier (EXT-42) avant les marchés en direct, qui ferment la page
 const TRADER_DEFAULT = [
   PLANET,
+  WATCHLIST,
   POSITIONS,
   ALLOCATION,
   RISK,
@@ -29,12 +34,15 @@ const TRADER_DEFAULT = [
   ALERTS,
   POSITION_NEWS,
   TRANSACTIONS,
+  HEATMAP,
+  CALENDAR,
   MARKETS,
 ];
 
 /** Codes des widgets de la disposition par défaut d'un trader, dans l'ordre de TRADER_DEFAULT. */
 const TRADER_DEFAULT_CODES = [
   "MARKETS_PLANET",
+  "WATCHLIST",
   "POSITIONS",
   "ALLOCATION",
   "RISK_SUMMARY",
@@ -42,6 +50,8 @@ const TRADER_DEFAULT_CODES = [
   "RISK_ALERTS",
   "POSITION_NEWS",
   "RECENT_TRANSACTIONS",
+  "MARKET_HEATMAP",
+  "ECONOMIC_CALENDAR",
   "NEWS",
 ];
 /** Deux boîtes égales à cet écart près (en pixels) : le widget ne bouge plus. */
@@ -147,27 +157,33 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     await expect.poll(() => widgetTitles(page)).toEqual(TRADER_DEFAULT);
 
     // Au clavier : retirer les actualités des positions, monter les alertes au-dessus de la
-    // performance, puis les marchés en direct au-dessus des transactions. Chaque geste est
+    // performance, puis les marchés en direct au-dessus du calendrier. Chaque geste est
     // enregistré ; on attend le dernier.
     const customized = [
       PLANET,
+      WATCHLIST,
       POSITIONS,
       ALLOCATION,
       RISK,
       ALERTS,
       PERFORMANCE,
-      MARKETS,
       TRANSACTIONS,
+      HEATMAP,
+      MARKETS,
+      CALENDAR,
     ];
     const saved = layoutSaved(page, [
       "MARKETS_PLANET",
+      "WATCHLIST",
       "POSITIONS",
       "ALLOCATION",
       "RISK_SUMMARY",
       "RISK_ALERTS",
       "PERFORMANCE",
-      "NEWS",
       "RECENT_TRANSACTIONS",
+      "MARKET_HEATMAP",
+      "NEWS",
+      "ECONOMIC_CALENDAR",
     ]);
     await page.getByRole("button", { name: "Personnaliser" }).click();
     await page.getByRole("button", { name: "Retirer « Actualités de mes positions »" }).click();
@@ -205,27 +221,27 @@ test.describe("tableau de bord sur la plateforme démarrée", () => {
     await page.goto("/dashboard");
     await expect
       .poll(async () => (await widgetTitles(page)).slice(0, 2))
-      .toEqual([PLANET, POSITIONS]);
+      .toEqual([PLANET, WATCHLIST]);
     await page.getByRole("button", { name: "Personnaliser" }).click();
 
-    // État stable avant le geste : la carte de la planète est dessinée, et ni la planète ni les
-    // positions ne bougent plus (leurs données arrivent après le cadre)
+    // État stable avant le geste : la carte de la planète est dessinée, et ni la planète ni la
+    // liste de suivi ne bougent plus (leurs données arrivent après le cadre)
     await expect(page.getByRole("group", { name: "Villes de la carte" })).toBeVisible();
     const frames = page.getByRole("list", { name: "Widgets du tableau de bord" }).locator("> li");
     const target = await stableBox(frames.nth(0));
     await stableBox(frames.nth(1));
     const handle = await stableBox(frames.nth(1).locator("[data-drag-handle]"));
 
-    // Glisser la poignée des positions jusqu'au milieu de la planète, pas à pas
+    // Glisser la poignée de la liste de suivi jusqu'au milieu de la planète, pas à pas
     const dropped = layoutSaved(page, [
-      "POSITIONS",
-      ...TRADER_DEFAULT_CODES.filter((code) => code !== "POSITIONS"),
+      "WATCHLIST",
+      ...TRADER_DEFAULT_CODES.filter((code) => code !== "WATCHLIST"),
     ]);
     await page.mouse.move(handle.x + handle.width / 2, handle.y + handle.height / 2);
     await page.mouse.down();
     await page.mouse.move(target.x + target.width / 2, target.y + 40, { steps: DRAG_STEPS });
     await page.mouse.up();
-    const swapped = [POSITIONS, PLANET, ...TRADER_DEFAULT.slice(2)];
+    const swapped = [WATCHLIST, PLANET, ...TRADER_DEFAULT.slice(2)];
     await expect.poll(() => widgetTitles(page)).toEqual(swapped);
     await dropped;
 
