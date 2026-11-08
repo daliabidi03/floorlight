@@ -95,7 +95,7 @@ def trained(
 def fewer_refits(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr("app.ml.pricing_models.REFITS", 2)
     monkeypatch.setattr("app.ml.pricing_models.GLOBAL_CONTRACTS", 3)
-    pricing_service.fitted_model.cache_clear()
+    pricing_service.forget_fitted_models()
     claim_service.fitted_claim_model.cache_clear()
 
 

@@ -349,6 +349,9 @@ services:
       CORE_API_JWKS_URL: http://core-api:8081/internal/v1/auth/jwks
       JWT_ISSUER: floorlight-core-api
       JWT_AUDIENCE: floorlight
+      # Derniers modèles de tarification ajustés au démarrage, en arrière-plan : le premier calcul
+      # de marges reste sous le délai de 10 s du gateway
+      WARM_UP_PRICING_MODELS: "true"
     healthcheck:
       # Requête HTTP écrite par bash (/dev/tcp), sans lancer Python : 3 ms de processeur au lieu
       # de 110 ms toutes les 10 s (NFR-01, ADR-004 §4 ter)

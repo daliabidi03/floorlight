@@ -36,6 +36,8 @@ class Settings(BaseSettings):
     redis_password: str | None = Field(default=None, alias="REDIS_PASSWORD")
     heartbeat_file: Path | None = Field(default=None, alias="HEARTBEAT_FILE")
     mlflow_tracking_uri: str = Field(default="http://mlflow:5000", alias="MLFLOW_TRACKING_URI")
+    # Le service (pas le worker) ajuste au démarrage les derniers modèles de tarification
+    warm_up_pricing_models: bool = Field(default=False, alias="WARM_UP_PRICING_MODELS")
     # Journal d'audit livré à core-api (SEC-07) : adresse interne et jeton de service (ADR-002 D10)
     core_api_internal_url: str = Field(
         default="http://core-api:8081", alias="CORE_API_INTERNAL_URL"
