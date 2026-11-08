@@ -97,12 +97,20 @@ CITY_ALIASES = {
     "KUWAIT": "Kuwait City",
     "PANAMA": "Panama City",
     "COPENHAGEN": "København",
-    "CHITTAGONG": "Chittagong",
+    "CHITTAGONG": "Chattogram",
     "NICOSIA (LEFKOSIA)": "Nicosia",
     "PASIG CITY": "Manila",
     "JERSEY CITY": "New York",
     "EDEN ISLAND": "Victoria",
     "ASTANA": "Nur-Sultan",
+    # Lot 9 : l'ISO 10383 écrit ces villes autrement que Natural Earth
+    "NASAU": "Nassau",
+    "GUATEMALA": "Guatemala City",
+    "GEORGETOWN": "George Town",
+    "LAO": "Vientiane",
+    "ULAAN BAATAR": "Ulaanbaatar",
+    "EL SALVADOR": "San Salvador",
+    "PORT OF SPAIN": "Port-of-Spain",
 }
 
 
@@ -144,6 +152,11 @@ def city_coordinates(cache: pathlib.Path) -> dict[tuple[str, str], tuple[str, fl
         if known is None or rank < 3:
             places[key] = (item["name"], float(item["latitude"]), float(item["longitude"]))
     return places
+
+
+def city_name(city: str) -> str:
+    """Une ville absente de Natural Earth, écrite comme les autres : « St. Peter Port »."""
+    return " ".join(word.capitalize() for word in city.split())
 
 
 def clean_name(name: str) -> str:
@@ -315,7 +328,7 @@ def place_row(
         "name": place.wfe_name or clean_name(record["MARKET NAME-INSTITUTION DESCRIPTION"]),
         "isoName": record["MARKET NAME-INSTITUTION DESCRIPTION"],
         "countryCode": country,
-        "city": match[0] if match else city.capitalize(),
+        "city": match[0] if match else city_name(city),
         "latitude": match[1] if match else None,
         "longitude": match[2] if match else None,
         "timezone": place.timezone,
