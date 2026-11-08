@@ -24,6 +24,8 @@ PERCENT = 100
 # Une phase où un actif a gagné au moins le double du portefeuille, et 2 % au moins, est manquée
 MISSED_GAIN_FACTOR = 2.0
 MIN_MISSED_GAIN = 0.02
+# Les frais pèsent souvent moins de 0,1 % du capital : deux décimales pour qu'ils se lisent
+COST_DECIMALS = 2
 
 
 class Nature(StrEnum):
@@ -151,7 +153,7 @@ def level_report(
     if costs > 0:
         better.append(
             f"{_executions(len(trades))} {_money(costs)} USD en frais et coûts d'exécution, "
-            f"soit {_percent(float(costs / capital))} du capital."
+            f"soit {_percent(float(costs / capital), COST_DECIMALS)} du capital."
         )
     if not better:
         better.append("Rien à redire : gain, contrainte respectée, et aucune occasion manquée.")
@@ -166,8 +168,8 @@ def _executions(count: int) -> str:
     return "Votre exécution a coûté" if count == 1 else f"Vos {count} exécutions ont coûté"
 
 
-def _percent(fraction: float) -> str:
-    return f"{fraction * PERCENT:.1f} %".replace(".", ",")
+def _percent(fraction: float, decimals: int = 1) -> str:
+    return f"{fraction * PERCENT:.{decimals}f} %".replace(".", ",")
 
 
 def _signed(fraction: float) -> str:

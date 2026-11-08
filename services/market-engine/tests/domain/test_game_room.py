@@ -75,7 +75,7 @@ def test_the_report_says_what_happened_and_what_could_have_been_better() -> None
         notional=Decimal(9000),
         commission=Decimal("9"),
         spread_cost=Decimal("4.5"),
-        impact_cost=Decimal("1.5"),
+        impact_cost=Decimal("6.5"),
     )
 
     happened, better = level_report(debrief(-0.12, 0.2), values, [trade], LEVEL, NAMES)
@@ -88,5 +88,5 @@ def test_the_report_says_what_happened_and_what_could_have_been_better() -> None
     assert better[0].startswith("Pendant « L'éclatement », votre portefeuille a perdu 20,0 %")
     assert better[1].startswith("Pendant « L'euphorie », Panier d'actions a gagné 25,0 %")
     assert better[2] == (
-        "Votre exécution a coûté 15,00 USD en frais et coûts d'exécution, soit 0,0 % du capital."
+        "Votre exécution a coûté 20,00 USD en frais et coûts d'exécution, soit 0,02 % du capital."
     )

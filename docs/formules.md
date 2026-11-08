@@ -220,6 +220,30 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-ACT-13 | Coût payé d'un sinistre, loi lognormale | ACT-00 | `ruin.py` (`expected_paid_cost`) | `test_ruin.py` |
 | F-ACT-14 | Charge annuelle de sinistres | ACT-00 | `ruin.py` (`simulate_claims`) | `test_ruin.py` |
 | F-ACT-15 | Probabilité de ruine et intervalle de Wilson | ACT-00 | `ruin.py` (`ruin_result`, `wilson_interval`) | `test_ruin.py` |
+| F-EXT-01 | Ratio de Sharpe dégonflé | EXT-14 | `market-engine/app/domain/backtest/robustness.py::deflated_sharpe`, `expected_maximum_sharpe` | `test_robustness.py` | ✅ |
+| F-EXT-02 | Avertissement de surapprentissage | EXT-14 | `backtest/robustness.py::overfit_warning`, `split_index` | `test_robustness.py` | ✅ |
+| F-EXT-03 | Bootstrap par blocs | EXT-15 | `backtest/robustness.py::resampled_bars` | `test_robustness.py` | ✅ |
+| F-EXT-04 | Chiffres d'une position fermée | EXT-03 | `core-api` `portfolio/application/ClosedPositionsService.java`, `web` `portfolios/utils/debrief.ts` | `DebriefIntegrationTest`, `debrief.test.ts` | ✅ |
+| F-EXT-05 | Sur-trading | EXT-03 | `core-api` `trading/domain/TradingHabits.java` | `TradingHabitsTest` | ✅ |
+| F-EXT-06 | Effet de disposition | EXT-03 | `trading/domain/TradingHabits.java` | `TradingHabitsTest` | ✅ |
+| F-EXT-07 | Absence de stop-loss | EXT-03 | `trading/domain/TradingHabits.java` | `TradingHabitsTest` | ✅ |
+| F-EXT-08 | Compte d'une stratégie en direct, écart au backtest | EXT-16 | `core-api` `trading/domain/LiveLedger.java` | `LiveLedgerTest`, `LiveStrategyIntegrationTest` | ✅ |
+| F-EXT-09 | Classement du duel | EXT-02 | `ai-service/app/domain/scenario_duel.py` | `test_scenario_duel_domain.py` | ✅ |
+| F-EXT-10 | Filtre de conformité islamique | EXT-05 | `market-engine/app/domain/islamic_screening.py` | `test_islamic_screening.py`, `test_islamic_balance.py` | ✅ |
+| F-EXT-11 | Taux zéro-coupon de Vasicek | EXT-06 | `market-engine/app/domain/curve_lab.py` | `test_curve_lab.py` | ✅ |
+| F-EXT-12 | Rapprochement de l'assistant | EXT-09 | `core-api` `learning/domain/GlossaryAssistant.java` | `GlossaryAssistantTest` | ✅ |
+| F-EXT-13 | Calibration du GBM | EXT-35 | `backtest/uncertainty.py::calibrate_gbm` | `test_uncertainty.py` | ✅ |
+| F-EXT-14 | Calibration de Merton à sauts | EXT-35 | `backtest/uncertainty.py::calibrate_merton` | `test_uncertainty.py` | ✅ |
+| F-EXT-15 | Sous-périodes (walk-forward) | EXT-35 | `backtest/uncertainty.py::walk_forward_windows` | `test_uncertainty.py` | ✅ |
+| F-EXT-16 | Probabilité de perte, moyenne des 5 % pires | EXT-35 | `backtest/uncertainty.py::loss_probability`, `worst_share_average` | `test_uncertainty.py` | ✅ |
+| F-EXT-17 | Verdict « robuste » ou « fragile » | EXT-35 | `backtest/uncertainty.py::verdict_of` | `test_uncertainty.py`, `test_strategy_studies_integration.py` | ✅ |
+| F-GAM-01 | Un niveau réussi | EXT-40 | `market-engine/app/domain/game_room.py::outcome_of`, `unlocked_levels` | `test_game_room.py`, `test_game_room_integration.py` | ✅ |
+| F-GAM-02 | Score d'un niveau, score cumulé | EXT-40 | `game_room.py::level_score`, `total_score` | `test_game_room.py` | ✅ |
+| F-GAM-03 | Rapport de fin de niveau | EXT-41 | `game_room.py::level_report` | `test_game_room.py` | ✅ |
+| F-GAM-04 | Classement de la Salle des jeux | EXT-40 | `core-api` `challenges/domain/GameRoomRanking.java` | `GameRoomRankingTest`, `GameRoomLeaderboardIntegrationTest` | ✅ |
+| F-GAM-05 | Ce que projettent les modèles | EXT-39 | `market-engine/app/domain/game_tools.py::project`, `fit_mean_reversion` | `test_game_tools.py` | ✅ |
+| F-GAM-06 | Ce que décident les stratégies | EXT-39 | `game_tools.py::strategy_advice` | `test_game_tools.py` | ✅ |
+| F-GAM-07 | Ce que choisit l'agent (Q-learning) | EXT-39 | `game_tools.py::train_agent` | `test_game_tools.py` | ✅ |
 
 ## Marché (F-MKT)
 
@@ -2342,3 +2366,61 @@ Prix d'une obligation au coupon de 5 %, à deux ans, sur une courbe plate à 5 %
 **Exemple à la main.** Rendements (0,05 ; 0,10 ; −0,02 ; 0,08 ; 0,01) : 20 % ≤ 40 % ; sous-périodes (0,02 ; −0,01 ; 0,03 ; 0,01) : 3 sur 4 ; frais doublés : +4 % ; voisins (+3 % ; +1 %) : robuste. Sous-périodes (0,02 ; −0,01 ; −0,03 ; −0,01) et frais doublés −0,5 % : fragile (sous-périodes, frais doublés).
 
 **Unité :** sans unité. **Source :** seuils choisis par l'équipe, à valider par l'encadrant (ADR-046). **Test :** `test_uncertainty.py`, `test_strategy_studies_integration.py`.
+
+## Salle des jeux (F-GAM)
+
+### F-GAM-01 — Un niveau réussi
+
+**Définition.** Un niveau est réussi si la partie finit en gain, R > 0, et si sa perte maximale depuis le plus haut, D (F-RSK-06), ne dépasse pas la perte annoncée au départ, D ≤ D_max. R et D sont ceux du débriefing de la partie de scénario (FOR-05). Le niveau réussi ouvre le suivant, dans l'ordre ; le premier est toujours ouvert.
+
+**Exemple à la main.** D_max = 15 %. R = +5 %, D = 4 % : réussi. R = +5 %, D = 18 % : manqué (contrainte dépassée). R = −1 %, D = 2 % : manqué (perte).
+
+**Unité :** sans unité. **Source :** EXT-40. **Test :** `test_game_room.py`, `test_game_room_integration.py`.
+
+### F-GAM-02 — Le score d'un niveau et le score cumulé
+
+**Définition.** S = arrondi(1 000 · R + 100 · R / max(D ; 1 %) − 500 · D) pour un niveau réussi, 0 sinon. Le premier terme récompense le rendement, le deuxième le rendement par unité de perte (borné à 1 % de perte pour ne pas s'envoler), le troisième pénalise la perte maximale. Le score cumulé additionne le meilleur score de chaque niveau réussi : rejouer un niveau ne compte qu'une fois.
+
+**Exemple à la main.** R = 0,05, D = 0,04 : 50 + 100 × 1,25 − 20 = 155. R = 0,10, D = 0,005 : 100 + 100 × 10 − 2,5 = 1 097,5, arrondi à 1 098. Meilleurs scores 155 et 40 : score cumulé 195.
+
+**Unité :** points. **Source :** pondérations choisies par l'équipe, à valider par l'encadrant (ADR-047 D3). **Test :** `test_game_room.py`.
+
+### F-GAM-03 — Le rapport de fin de niveau
+
+**Définition.** Pour chaque phase : le mouvement le plus haut et le plus bas des actifs, et le rendement du portefeuille du joueur, V(dernière séance de la phase) / V(séance d'avant la phase) − 1. Puis le rendement final face à celui de l'investisseur passif. « Ce que vous auriez pu mieux faire » : la contrainte dépassée (si D > D_max) ; la phase où le portefeuille a le plus perdu ; la première phase où un actif a gagné au moins 2 % et au moins deux fois le portefeuille ; les frais (courtage + fourchette + impact) en part du capital. Sans rien de cela : « Rien à redire ».
+
+**Exemple à la main.** Valeurs 100 000, 105 000, 110 000 puis 95 000, 88 000 ; phase 1 (séances 1 et 2) : 110 000 / 100 000 − 1 = +10 % ; phase 2 : 88 000 / 110 000 − 1 = −20 %, la pire. Actions +25 % en phase 1, plus de deux fois +10 % : occasion manquée. Frais 9 + 4,5 + 6,5 = 20 USD, soit 0,02 % de 100 000.
+
+**Unité :** pourcentages et USD. **Source :** EXT-41. **Test :** `test_game_room.py`.
+
+### F-GAM-04 — Le classement de la Salle des jeux
+
+**Définition.** Score cumulé décroissant (F-GAM-02), puis nombre de niveaux réussis décroissant. Deux joueurs égaux sur les deux partagent le même rang, et le rang suivant est sauté (classement « olympique »). Une ligne par joueur, sous son nom d'affichage.
+
+**Exemple à la main.** (1 500 ; 3), (900 ; 2), (900 ; 2), (120 ; 1) : rangs 1, 2, 2, 4. (900 ; 4) passe devant (900 ; 2).
+
+**Unité :** rang. **Source :** EXT-40. **Test :** `GameRoomRankingTest`, `GameRoomLeaderboardIntegrationTest`.
+
+### F-GAM-05 — Ce que projettent les modèles
+
+**Définition.** Sur les seules séances déjà jouées d'un actif : GBM calibré (F-EXT-13), Merton calibré (F-EXT-14 ; sans saut observé, il se confond avec le GBM), et Ornstein-Uhlenbeck calibré par la régression X(t+1) = a + b · X(t) + e : b = cov(X(t), X(t+1)) / var(X(t)), a = moyenne(X(t+1)) − b · moyenne(X(t)), κ = −ln b, θ = a / (1 − b), σ = s · √(2κ / (1 − b²)), s l'écart-type des résidus ; sans objet si b n'est pas entre 0 et 1. Chaque modèle tire 500 chemins de 5 séances (graine : celle de la partie plus la séance jouée) : 5e, 50e et 95e centiles du cours final, et part des chemins qui finissent plus bas que le dernier cours.
+
+**Exemple à la main.** X(0) = 20 et X(t+1) = 2 + 0,8 · X(t), sans bruit : b = 0,8, κ = −ln 0,8 = 0,2231, θ = 2 / 0,2 = 10, σ = 0 ; demi-vie de l'écart ln 2 / κ = 3,1 séances. Cours 100 × 1,01^t : b > 1, aucun retour à la moyenne.
+
+**Unité :** cours de l'actif, probabilité. **Source :** modèles du moteur de marché (F-MKT-01 à F-MKT-03). **Test :** `test_game_tools.py`.
+
+### F-GAM-06 — Ce que décident les stratégies
+
+**Définition.** Les stratégies du module Stratégies, réglées pour une partie de 20 à 60 séances : moyennes mobiles de 3 et 8 séances, RSI sur 5 séances (30 et 70), momentum sur 5 séances, bandes de Bollinger sur 5 séances (2 écarts-types). Leur décision à la dernière clôture jouée vient du code même du backtest (`decide_at_close`), selon que le joueur détient l'actif : acheter, vendre, garder, rester à l'écart ; « attendre » tant que la plus longue période plus une séance n'est pas jouée.
+
+**Exemple à la main.** 12 cours montant de 1 % par séance, sans position : la moyenne de 3 séances dépasse celle de 8, le momentum est positif (acheter) ; le RSI vaut 100, pas en survente, le cours n'est pas sous sa bande basse (rester à l'écart). 5 cours : il faut 9 séances pour les moyennes 3 et 8 (attendre).
+
+**Unité :** décision. **Source :** EXT-39, F-STR. **Test :** `test_game_tools.py`.
+
+### F-GAM-07 — Ce que choisit l'agent
+
+**Définition.** Q-learning tabulaire. État : 4 · [P(t) > P(t − 1)] + 2 · [P(t) > moyenne des 3 derniers cours] + [investi]. Actions : liquidités (0) ou investi (1). Gain d'une séance : a · ln(P(t + 1) / P(t)) − c · [a ≠ position], avec c = (fourchette / 2 + courtage) / 10 000, le coût d'un achat ou d'une vente du modèle d'exécution (impact non compté). Mise à jour Q(s, a) ← Q(s, a) + α · (r + γ · max Q(s′, ·) − Q(s, a)), α = 0,1, γ = 0,95, exploration ε = 0,1 ; 400 histoires de 10 séances tirées d'un GBM calibré sur les séances jouées. Puis 200 autres histoires : rendement moyen de l'agent face à « rester investi ». L'agent choisit l'action de plus grande valeur Q dans l'état du moment.
+
+**Exemple à la main.** Fourchette 10 pb, courtage 5 pb : c = 5 + 5 = 10 pb = 0,1 %. Cours +1 % par séance sans volatilité : être investi rapporte ln 1,01 = 0,995 % par séance, plus que le coût d'entrée de 0,1 % : l'agent apprend à être investi ; à −1 % par séance, il apprend les liquidités.
+
+**Unité :** décision, valeur Q en rendement log. **Source :** Sutton et Barto, *Reinforcement Learning: An Introduction*, 2e éd., 2018, §6.5. **Test :** `test_game_tools.py`.
