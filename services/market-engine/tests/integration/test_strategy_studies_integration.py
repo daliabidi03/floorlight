@@ -28,6 +28,7 @@ from app.services.strategy_study_repository import StrategyStudyRepository
 from app.services.strategy_study_service import (
     PATHS_KIND,
     TUNING_KIND,
+    UNCERTAINTY_KIND,
     StrategyStudyService,
 )
 from floorlight_auth.testing import TokenFactory
@@ -97,6 +98,7 @@ def worker(database_engine: Engine, redis_client: Redis) -> JobWorker:
             BACKTEST_KIND: backtests.run,
             TUNING_KIND: studies.run_tuning,
             PATHS_KIND: studies.run_paths,
+            UNCERTAINTY_KIND: studies.run_uncertainty,
         },
         lambda: FIXED_NOW,
     )
@@ -253,6 +255,63 @@ def test_the_fan_is_reproducible_and_uses_the_same_execution_model(
     assert 0 <= first["actualRank"] <= 1
     assert "chemins sur dix" in first["sentence"]
     assert [source["code"] for source in first["sources"]] == ["SYNTHETIC"]
+
+
+def test_the_uncertainty_test_gives_a_verdict_from_every_angle_reproducibly(
+    api: TestClient,
+    saw_history: None,
+    worker: JobWorker,
+    trader: Callable[..., dict[str, str]],
+) -> None:
+    headers = trader(uuid4())
+    job = api.post(
+        "/api/v1/market/backtests",
+        json=backtest_body({"templateId": "momentum", "parameters": {"period": 20}}),
+        headers=headers,
+    ).json()
+    backtest_id = finished(api, worker, job, headers)
+
+    studies = []
+    for _ in range(2):
+        started = api.post(
+            "/api/v1/market/strategy-studies/uncertainty",
+            json={"backtestId": str(backtest_id), "strategyKey": "s1"},
+            headers=headers,
+        )
+        assert started.status_code == 202
+        study_id = finished(api, worker, started.json(), headers)
+        studies.append(
+            api.get(
+                f"/api/v1/market/strategy-studies/uncertainty/{study_id}", headers=headers
+            ).json()
+        )
+
+    first, second = studies
+    assert first["percentiles"] == second["percentiles"]
+    assert [(method["code"], method["isSynthetic"]) for method in first["methods"]] == [
+        ("BOOTSTRAP", False),
+        ("GBM", True),
+        ("MERTON", True),
+    ]
+    assert len(first["walkForward"]) == 4
+    assert [fee["multiplier"] for fee in first["fees"]] == [0.0, 1.0, 2.0, 3.0]
+    # Plus de frais, jamais plus de rendement : le même modèle d'exécution
+    returns = [fee["totalReturn"] for fee in first["fees"]]
+    assert returns == sorted(returns, reverse=True)
+    assert [neighbour["value"] for neighbour in first["neighbours"]] == [15.0, 25.0]
+    assert 0 <= first["lossProbability"] <= 1
+    assert first["worstShareAverage"] <= first["percentiles"][0]
+    assert sum(bar["share"] for bar in first["returns"]) == pytest.approx(1)
+    criteria = [criterion["label"] for criterion in first["verdict"]["criteria"]]
+    assert criteria == [
+        "Probabilité de perte",
+        "Sous-périodes",
+        "Frais doublés",
+        "Réglages voisins",
+    ]
+    assert first["verdict"]["sentence"].startswith(("Robuste", "Fragile"))
+    listed = api.get("/api/v1/market/strategy-studies", headers=headers).json()
+    assert {study["kind"] for study in listed} == {"UNCERTAINTY"}
 
 
 def test_the_studies_are_listed_for_their_owner_alone(

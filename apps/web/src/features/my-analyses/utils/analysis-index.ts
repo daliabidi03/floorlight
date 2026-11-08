@@ -18,6 +18,7 @@ import type {
 import {
   PATHS_STUDY_PARAM,
   TUNING_STUDY_PARAM,
+  UNCERTAINTY_STUDY_PARAM,
 } from "@/features/strategies/hooks/useRobustnessStudy";
 
 import { ASSET_ANALYSIS_LABELS } from "./asset-analysis-labels";
@@ -90,6 +91,7 @@ const JOB_TYPES: Record<string, AnalysisType> = {
   backtest: "BACKTEST",
   strategy_tuning: "ROBUSTNESS",
   strategy_paths: "ROBUSTNESS",
+  strategy_uncertainty: "ROBUSTNESS",
   pairs_backtest: "PAIRS",
   agent_training: "AGENT",
   portfolio_recommendation: "RECOMMENDATION",
@@ -99,7 +101,12 @@ const JOB_TYPES: Record<string, AnalysisType> = {
   pricing_training: "ACTUARIAL",
   claim_training: "ACTUARIAL",
 };
-const PATHS_KIND = "PATHS";
+/** Le paramètre d'adresse qui rouvre chaque sorte d'étude de robustesse. */
+const STUDY_PARAMS: Record<string, string> = {
+  PATHS: PATHS_STUDY_PARAM,
+  TUNING: TUNING_STUDY_PARAM,
+  UNCERTAINTY: UNCERTAINTY_STUDY_PARAM,
+};
 
 function done(
   entry: Omit<AnalysisEntry, "status" | "detail" | "isSynthetic"> & { isSynthetic?: boolean },
@@ -153,7 +160,7 @@ export function indexAnalyses(sources: AnalysisSources): AnalysisEntry[] {
         at: study.createdAt,
         reopen: {
           kind: "link",
-          to: `/strategies?${study.kind === PATHS_KIND ? PATHS_STUDY_PARAM : TUNING_STUDY_PARAM}=${study.id}`,
+          to: `/strategies?${STUDY_PARAMS[study.kind] ?? TUNING_STUDY_PARAM}=${study.id}`,
         },
       }),
     ),

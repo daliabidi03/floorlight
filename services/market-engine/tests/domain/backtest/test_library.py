@@ -8,7 +8,7 @@ from app.domain.backtest.library import (
     TEMPLATES,
     find_template,
 )
-from app.domain.backtest.rules import Comparison, OperandKind
+from app.domain.backtest.rules import Comparison, OperandKind, first_duplicate
 
 
 def test_the_library_has_the_five_requested_strategies() -> None:
@@ -80,3 +80,23 @@ def test_out_of_range_or_inconsistent_parameters_are_refused(
 
 def test_an_unknown_template_is_not_found() -> None:
     assert find_template("martingale") is None
+
+
+def test_every_strategy_says_its_idea_when_it_works_and_when_it_fails() -> None:
+    for template in TEMPLATES:
+        for text in (template.description, template.works_when, template.fails_when):
+            assert text.endswith("."), template.id
+            assert len(text) > 30, template.id
+        assert template.works_when != template.fails_when
+
+
+def test_two_strategies_with_the_same_rules_are_a_duplicate_whatever_their_name() -> None:
+    crossover = find_template("moving-average-crossover")
+    assert crossover is not None
+    default = crossover.build({})
+    explicit = crossover.build({"fast": 20, "slow": 50})
+    other = crossover.build({"fast": 10, "slow": 50})
+
+    assert first_duplicate([default, other, explicit]) == (1, 3)
+    assert first_duplicate([default, other]) is None
+    assert first_duplicate([]) is None

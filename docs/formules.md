@@ -153,6 +153,10 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-STR-06 | Efficacité d'une couverture vérifiée hors échantillon | FOR-04 | `hedging.py::verify_hedge`, `split_sessions` | `test_hedging.py`, `test_hedge_lab_integration.py` | ✅ |
 | F-STR-07 | Modèle d'une paire et écart réduit | FOR-04 | `market-engine/app/domain/pairs/model.py::estimate_pair`, `PairModel.z_score` | `test_pairs.py` | ✅ |
 | F-STR-08 | Backtest de trading de paires | FOR-04, ANA-03, UI-09 | `pairs/engine.py::run_pairs`, `run_reference`, `services/pairs_backtest_service.py` | `test_pairs.py`, `test_pairs_backtests_integration.py` | ✅ |
+| F-STR-09 | Positions refermées au coût moyen | EXT-34 | `backtest/explanation.py::round_trips` | `test_explanation.py` | ✅ |
+| F-STR-10 | Variation mensuelle de la valeur | EXT-34 | `backtest/explanation.py::monthly_changes` | `test_explanation.py` | ✅ |
+| F-STR-11 | Plus forte baisse : sommet, creux, reprise | EXT-34 | `backtest/explanation.py::deepest_drawdown` | `test_explanation.py` | ✅ |
+| F-STR-12 | Conclusion du rapport expliqué | EXT-34 | `backtest/explanation.py::conclusion_of` | `test_explanation.py`, `test_backtest_report.py` | ✅ |
 | F-SCN-01 | Cours d'un scénario (phases, bruit centré) | FOR-05 | `market-engine/app/domain/scenarios/paths.py::generate_closes` | `test_scenarios.py` | ✅ |
 | F-SCN-02 | Partie de scénario (ordres, coûts selon la liquidité) | FOR-05 | `scenarios/game.py` (`advance`, `phase_costs`) | `test_scenarios.py`, `test_scenarios_integration.py` | ✅ |
 | F-SCN-03 | Débriefing (investisseur passif, objectif) | FOR-05 | `scenarios/debrief.py::debrief_of` | `test_scenarios.py`, `test_scenarios_integration.py` | ✅ |
@@ -1232,6 +1236,45 @@ Les mesures d'un backtest réutilisent celles du risque d'un portefeuille, appli
 - **Test :** `tests/domain/pairs/test_pairs.py` (exemples ci-dessus ; frais payés sur chaque jambe ; référence achetée dans son budget malgré un fort impact ; aucune décision ne change quand les cours qui la suivent changent, avec hypothesis), `tests/integration/test_pairs_backtests_integration.py`
 - **Affichage :** courbes « la paire contre l'achat-conservation », tableau des mesures, exécutions, « Mes analyses ».
 
+### F-STR-09 — Positions refermées au coût moyen
+
+- **Exigences :** EXT-34.
+- **Définition :** les exécutions d'une stratégie sont lues dans l'ordre. Un achat ajoute $q$ titres et son coût $C \mathrel{+}= N + f$ (montant $N$, frais $f$ : courtage, fourchette et impact). Une vente de $q_v \le Q$ titres referme une position au coût moyen $\bar c = C / Q$ : résultat $R = N_v - f_v - \bar c\,q_v$ ; puis $Q \mathrel{-}= q_v$, $C \mathrel{-}= \bar c\,q_v$. La position est refermée quand $Q = 0$ ; la meilleure et la pire opération sont celles de plus grand et de plus petit $R$.
+- **Unité :** devise de cotation de l'instrument.
+- **Exemple calculé à la main :** 10 titres achetés à 100 (frais 2 : coût 1 002, $\bar c = 100{,}20$), vendus à 110 (frais 2) : $R = 1\,100 - 2 - 1\,002 =$ **+96** ; 10 achetés à 105 (coût 1 052), vendus à 100 : $R = 1\,000 - 2 - 1\,052 =$ **−54**.
+- **Implémentation :** `market-engine/app/domain/backtest/explanation.py::round_trips`
+- **Test :** `tests/domain/backtest/test_explanation.py`
+
+### F-STR-10 — Variation mensuelle de la valeur
+
+- **Exigences :** EXT-34.
+- **Définition :** $V_m$ la valeur à la dernière séance du mois $m$, $V_0 = K$ le capital de départ : $r_m = V_m / V_{m-1} - 1$. Les mois décisifs sont ceux de plus grand et de plus petit $r_m$ ; il en faut au moins deux.
+- **Unité :** fraction (affichée en %, à une décimale, avec son signe).
+- **Exemple calculé à la main :** $K = 10\,000$ ; fins de mois 10 050, 10 096, 10 042 : $r = $ **+0,5 %**, **+0,46 %**, **−0,53 %** ; le plus favorable : janvier ; le plus défavorable : mars.
+- **Implémentation :** `explanation.py::monthly_changes`
+- **Test :** `test_explanation.py`
+
+### F-STR-11 — Plus forte baisse : sommet, creux, reprise
+
+- **Exigences :** EXT-34 (renforce F-RSK sur le drawdown maximal).
+- **Définition :** pour chaque séance, $P_t = \max_{s \le t} V_s$ et $d_t = 1 - V_t / P_t$. La plus forte baisse est $\max_t d_t$ ; son sommet est la séance de $P_t$, son creux la séance $t$ ; la reprise est la première séance après le creux où $V \ge P$ (aucune : « pas retrouvé son sommet »). Le rapport dit aussi si la stratégie était investie au creux (quantité détenue $> 0$).
+- **Unité :** fraction positive (une baisse de 25 % vaut 0,25).
+- **Exemple calculé à la main :** sommet 10 096 le 27/02, creux 10 042 le 31/03 : $d = 1 - 10\,042 / 10\,096 =$ **0,53 %**, jamais reprise, en liquidités au creux.
+- **Implémentation :** `explanation.py::deepest_drawdown`
+- **Test :** `test_explanation.py`
+
+### F-STR-12 — Conclusion du rapport expliqué
+
+- **Exigences :** EXT-34.
+- **Définition :** avec $\Delta = 100\,(R_s - R_{ref})$ l'écart de rendement en points avec l'achat-conservation du même backtest, et $D_s < D_{ref}$ (baisse maximale plus faible) :
+  - $|\Delta| < 1$ : « à peu près autant » (avec ou sans meilleure protection) ;
+  - $\Delta \ge 1$ : « mieux, avec des baisses moins fortes » si $D_s < D_{ref}$, sinon « plus, au prix de baisses plus fortes » ;
+  - $\Delta \le -1$ : « moins, mais a mieux protégé » si $D_s < D_{ref}$, sinon « moins bien sur les deux ».
+  Toujours suivie de « Sur le passé seulement : ce n'est pas une promesse pour l'avenir. »
+- **Exemple calculé à la main :** $R_s = +0{,}42\,\%$, $R_{ref} = +8\,\%$ : $\Delta = -7{,}6$ ; $D_s = 0{,}53\,\% < 12\,\%$ : « a moins rapporté que garder le titre, mais a mieux protégé le capital dans les baisses ».
+- **Implémentation :** `explanation.py::conclusion_of`
+- **Test :** `test_explanation.py`, `tests/test_backtest_report.py` (phrases dans le PDF)
+
 ## Académie (F-EDU)
 
 Schémas interactifs des leçons (ADR-023 D4) : des formules d'une ligne recalculées dans l'interface à chaque mouvement de curseur, pour illustrer. Nombres à virgule flottante, affichage seulement (CLAUDE.md §9) ; les pourcentages arrivent comme dans la leçon (5 pour 5 %). Chaque exemple est celui de la leçon, calculé à la main.
@@ -2259,3 +2302,43 @@ Prix d'une obligation au coupon de 5 %, à deux ans, sur une courbe plate à 5 %
 **Exemple à la main.** « Que veut dire Sharpe ? » : Q = {sharpe}. « Ratio de Sharpe » : T = {ratio, sharpe}. Trouvés = 1 ; score = max(1/2, 1/1) = 1 : réponse. « Le ratio d'endettement » : Q = {ratio, endettement} ; score = max(1/2, 1/2) = 0,5 : pas de réponse.
 
 **Unité :** score sans unité. **Test :** `GlossaryAssistantTest`.
+
+### F-EXT-13 — La calibration du GBM (test face à l'incertitude, EXT-35)
+
+**Définition.** rₜ = ln(Pₜ / Pₜ₋₁), les rendements logarithmiques de clôture à clôture sur la période du backtest. m = moyenne(r), s = écart-type(r) (n − 1 au dénominateur). Dérive journalière μ = m + s² / 2 (correction d'Itô : le pas de `gbm_step` retire σ²/2). Volatilité journalière σ = s. Un chemin : chaque séance ouvre au cours de la veille et clôture à Pₜ₋₁ · exp((μ − σ²/2) + σ Z), Z ~ N(0, 1).
+
+**Exemple à la main.** r = (0,01 ; −0,01 ; 0,02 ; 0) : m = 0,005 ; s² = (0,005² + 0,015² + 0,015² + 0,005²) / 3 = 0,0005 / 3 = 0,00016667 ; s = 0,012910 ; μ = 0,005 + 0,00008333 = 0,0050833.
+
+**Unité :** par séance. **Source :** J. Hull, *Options, Futures, and Other Derivatives*, chapitre sur le mouvement brownien géométrique. **Test :** `tests/domain/backtest/test_uncertainty.py`.
+
+### F-EXT-14 — La calibration de Merton à sauts
+
+**Définition.** Une séance est un saut si |rₜ − m| > 3 s. λ = nombre de sauts / nombre de séances ; μJ et σJ : moyenne et écart-type des sauts (σJ = 0 s'il n'y en a qu'un). La diffusion est calibrée sur les autres séances : σ = leur écart-type, et μ = leur moyenne + σ²/2 + λκ, avec κ = exp(μJ + σJ²/2) − 1, retiré par `merton_step` : la moyenne des séances ordinaires est gardée, les sauts s'y ajoutent.
+
+**Exemple à la main.** 100 séances de ±0,01 et une de −0,20 : s ≈ 0,022 ; |−0,20 − m| > 3 s : un saut. λ = 1/101 ; μJ = −0,20 ; σJ = 0 ; σ = écart-type des 100 séances ordinaires.
+
+**Unité :** par séance. **Source :** R. C. Merton, « Option pricing when underlying stock returns are discontinuous », *Journal of Financial Economics*, 1976. **Test :** `test_uncertainty.py`.
+
+### F-EXT-15 — Les sous-périodes (walk-forward)
+
+**Définition.** Les N séances testées, à partir de la première séance f, sont coupées en 4 sous-périodes successives : bornes f + round(N × k / 4), k = 0 à 4. La stratégie y est rejouée telle quelle, avec ses séances d'amorçage d'avant, sans être réglée à nouveau ; chaque sous-période donne son rendement.
+
+**Exemple à la main.** f = 10, 50 séances au total : N = 40, bornes 10, 20, 30, 40, 50.
+
+**Unité :** séances. **Test :** `test_uncertainty.py`.
+
+### F-EXT-16 — La probabilité de perte et la moyenne des 5 % pires
+
+**Définition.** Sur les R rendements finaux de toutes les histoires (100 rééchantillonnées, 100 GBM, 100 Merton) : probabilité de perte = part des R < 0 ; moyenne des 5 % pires = moyenne des k plus petits, k = max(1, ⌈0,05 × nombre⌉).
+
+**Exemple à la main.** R = (−0,10 ; 0,05 ; 0,20 ; −0,02) : probabilité 2/4 = 50 % ; k = 1 : −0,10. Pour 40 histoires de 0,01 à 0,40 : k = 2, moyenne (0,01 + 0,02)/2 = 0,015.
+
+**Unité :** part, rendement. **Test :** `test_uncertainty.py`.
+
+### F-EXT-17 — Le verdict « robuste » ou « fragile »
+
+**Définition.** Quatre critères. (1) Probabilité de perte ≤ 40 %. (2) Au moins la moitié des sous-périodes gagnantes (F-EXT-15). (3) Rendement positif avec des frais deux fois plus élevés (fourchette, courtage et impact multipliés par 2, même modèle d'exécution). (4) Chaque réglage changé seul de ±25 %, dans ses bornes et à son pas, garde un rendement positif ; sans objet pour une stratégie sans réglage. **Robuste** si chaque critère applicable est rempli, **fragile** sinon, avec la liste des critères manqués.
+
+**Exemple à la main.** Rendements (0,05 ; 0,10 ; −0,02 ; 0,08 ; 0,01) : 20 % ≤ 40 % ; sous-périodes (0,02 ; −0,01 ; 0,03 ; 0,01) : 3 sur 4 ; frais doublés : +4 % ; voisins (+3 % ; +1 %) : robuste. Sous-périodes (0,02 ; −0,01 ; −0,03 ; −0,01) et frais doublés −0,5 % : fragile (sous-périodes, frais doublés).
+
+**Unité :** sans unité. **Source :** seuils choisis par l'équipe, à valider par l'encadrant (ADR-046). **Test :** `test_uncertainty.py`, `test_strategy_studies_integration.py`.

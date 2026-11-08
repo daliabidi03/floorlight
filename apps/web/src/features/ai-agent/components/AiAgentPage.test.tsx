@@ -26,6 +26,40 @@ function stubAgent(handlers: Record<string, FakeHandler> = {}) {
 }
 
 describe("Agent de trading (IA-AGT-01 à 04)", () => {
+  it("explique chaque méthode : ce qu'elle apprend, ses forces, ses limites, quand la choisir (EXT-36)", async () => {
+    stubAgent();
+    await renderAppAt("/ai-agent");
+    const user = userEvent.setup();
+
+    const ppo = await screen.findByRole("region", { name: "La méthode PPO en bref" });
+    for (const heading of ["Ce qu'elle apprend", "Ses forces", "Ses limites", "Quand la choisir"]) {
+      expect(ppo).toHaveTextContent(heading);
+    }
+    await user.selectOptions(screen.getByLabelText("Méthode d'apprentissage"), "DQN");
+    expect(screen.getByRole("region", { name: "La méthode DQN en bref" })).toHaveTextContent(
+      "La valeur de chaque action dans chaque situation",
+    );
+  });
+
+  it("dit avant le lancement qu'un historique est trop court pour l'agent (EXT-33)", async () => {
+    stubAgent({
+      "GET /api/v1/market/instruments/KO/history-range": () =>
+        jsonResponse(200, {
+          symbol: "KO",
+          firstDay: "2026-01-02",
+          lastDay: "2026-11-06",
+          sessions: 213,
+          isSynthetic: false,
+        }),
+    });
+    await renderAppAt("/ai-agent");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "KO n'a que 213 séances d'historique ; il en faut 554 pour entraîner l'agent.",
+    );
+    expect(screen.getByRole("button", { name: "Entraîner" })).toBeDisabled();
+  });
+
   it("compare l'agent à ses références sur une période qu'il n'a jamais vue", async () => {
     stubAgent();
     await renderAppAt("/ai-agent");

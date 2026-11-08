@@ -1,6 +1,6 @@
 import { Search } from "lucide-react";
 import { Dialog } from "radix-ui";
-import { type KeyboardEvent, useId, useState } from "react";
+import { type KeyboardEvent, type ReactNode, useId, useState } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
 
@@ -22,6 +22,8 @@ interface CommandPaletteProps {
   onSelect: (item: CommandPaletteItem) => void;
   /** Message quand aucun élément ne correspond. */
   emptyMessage: string;
+  /** Filtres sous le champ (classe, place, devise…), et ce qu'ils retiennent. */
+  toolbar?: ReactNode;
 }
 
 /**
@@ -39,6 +41,7 @@ export function CommandPalette({
   items,
   onSelect,
   emptyMessage,
+  toolbar,
 }: CommandPaletteProps) {
   const listId = useId();
   const [requestedIndex, setActiveIndex] = useState(0);
@@ -88,6 +91,9 @@ export function CommandPalette({
               className="min-h-14 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-text-muted"
             />
           </div>
+          {toolbar !== undefined && (
+            <div className="border-b border-border px-4 py-3">{toolbar}</div>
+          )}
           <ul
             id={listId}
             role="listbox"

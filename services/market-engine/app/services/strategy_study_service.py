@@ -30,6 +30,23 @@ from app.domain.backtest.robustness import (
     resampled_bars,
     split_index,
 )
+from app.domain.backtest.rules import StrategyRules
+from app.domain.backtest.uncertainty import (
+    FEE_MULTIPLIERS,
+    STRESSED_FEE_MULTIPLIER,
+    calibrate_gbm,
+    calibrate_merton,
+    gbm_path_step,
+    log_returns,
+    loss_probability,
+    merton_path_step,
+    neighbour_settings,
+    scaled_costs,
+    simulated_bars,
+    verdict_of,
+    walk_forward_windows,
+    worst_share_average,
+)
 from app.services.backtest_repository import StoredBacktest, StoredStrategy
 from app.services.backtest_service import (
     MIN_TRADING_DAYS,
@@ -45,8 +62,18 @@ from floorlight_jobs import Job, JobFailedError, JobRepository, ProgressReporter
 
 TUNING_KIND = "strategy_tuning"
 PATHS_KIND = "strategy_paths"
+UNCERTAINTY_KIND = "strategy_uncertainty"
 TUNING = "TUNING"
 PATHS = "PATHS"
+UNCERTAINTY = "UNCERTAINTY"
+# Le test face à l'incertitude (EXT-35) : 100 histoires par méthode, trois méthodes
+UNCERTAINTY_PATHS = 100
+UNCERTAINTY_METHODS = {
+    "BOOTSTRAP": ("Historiques rééchantillonnés par blocs", False),
+    "GBM": ("Chemins GBM calibrés", True),
+    "MERTON": ("Chemins de Merton à sauts calibrés", True),
+}
+UNCERTAINTY_SHARE = 75
 DEFAULT_SEED = 20261107
 HISTOGRAM_BINS = 12
 TRADING_DAYS_PER_YEAR = 252
@@ -291,6 +318,130 @@ class StrategyStudyService:
         study_id = uuid4()
         name = f"{strategy.name} sur {backtest.symbol} : {PATH_COUNT} chemins"
         self.repository.insert(study_id, job.owner_id, PATHS, name, content, self.clock())
+        return study_id
+
+    def start_uncertainty(self, owner_id: UUID, backtest_id: UUID, strategy_key: str) -> Job:
+        self._strategy(owner_id, backtest_id, strategy_key)
+        parameters = {"backtest_id": str(backtest_id), "strategy_key": strategy_key}
+        return self.jobs.enqueue(owner_id, UNCERTAINTY_KIND, parameters, self.clock())
+
+    def run_uncertainty(self, job: Job, progress: ProgressReporter) -> UUID:
+        """EXT-35 : la même stratégie, le même modèle d'exécution, sur d'autres histoires possibles,
+        d'autres sous-périodes, d'autres frais et d'autres réglages, puis un verdict écrit."""
+        backtest, strategy = self._strategy(
+            job.owner_id,
+            UUID(str(job.parameters["backtest_id"])),
+            str(job.parameters["strategy_key"]),
+        )
+        capital = backtest.initial_capital
+        history = self._history(backtest.symbol, backtest.first_day, backtest.last_day, capital)
+        bars, first_index, costs = history.bars, history.first_index, history.costs
+        if [bar.day for bar in bars[first_index:]] != [point.day for point in strategy.equity]:
+            raise JobFailedError("L'historique a changé depuis ce backtest : relancez-le d'abord.")
+
+        def final_return(
+            path: list[DailyBar],
+            rules: StrategyRules = strategy.rules,
+            start: int = first_index,
+            chosen_costs: InstrumentCosts = costs,
+        ) -> float:
+            run = run_strategy(path, start, rules, capital, chosen_costs)
+            return float(run.equity[-1].value / capital) - 1 if run.equity else 0.0
+
+        random = np.random.default_rng(self.seed)
+        observed = log_returns(bars, first_index)
+        gbm, merton = calibrate_gbm(observed), calibrate_merton(observed)
+        draws: dict[str, Callable[[], list[DailyBar]]] = {
+            "BOOTSTRAP": lambda: resampled_bars(bars, first_index, random),
+            "GBM": lambda: simulated_bars(bars, first_index, gbm_path_step(gbm), random),
+            "MERTON": lambda: simulated_bars(bars, first_index, merton_path_step(merton), random),
+        }
+        by_method: dict[str, FloatArray] = {}
+        total = len(draws) * UNCERTAINTY_PATHS
+        for position, (code, draw) in enumerate(draws.items()):
+            values = []
+            for index in range(UNCERTAINTY_PATHS):
+                done = position * UNCERTAINTY_PATHS + index
+                progress.report(
+                    TUNING_START + UNCERTAINTY_SHARE * done // total,
+                    UNCERTAINTY_METHODS[code][0],
+                )
+                values.append(final_return(draw()))
+            by_method[code] = np.array(values)
+        progress.report(TUNING_START + UNCERTAINTY_SHARE, "Sous-périodes, frais et réglages")
+        folds = [
+            (bars[start].day, bars[end - 1].day, final_return(bars[:end], start=start))
+            for start, end in walk_forward_windows(first_index, len(bars))
+        ]
+        fees = [
+            (multiplier, final_return(bars, chosen_costs=scaled_costs(costs, multiplier)))
+            for multiplier in FEE_MULTIPLIERS
+        ]
+        template = find_template(strategy.template_id or "")
+        neighbours = (
+            []
+            if template is None
+            else [
+                (label, value, final_return(bars, rules=template.build(values)))
+                for label, value, values in neighbour_settings(
+                    template, template.resolved(strategy.parameters)
+                )
+            ]
+        )
+        all_returns = np.concatenate(list(by_method.values()))
+        verdict = verdict_of(
+            all_returns,
+            [value for _, _, value in folds],
+            dict(fees)[STRESSED_FEE_MULTIPLIER],
+            [value for _, _, value in neighbours],
+        )
+        content = {
+            "symbol": backtest.symbol,
+            "currency": backtest.currency,
+            "strategy_name": strategy.name,
+            "seed": self.seed,
+            "sources": list(backtest.sources),
+            "paths_per_method": UNCERTAINTY_PATHS,
+            "actual_return": strategy.metrics.total_return,
+            "loss_probability": loss_probability(all_returns),
+            "worst_share_average": worst_share_average(all_returns),
+            "percentiles": np.percentile(all_returns, [5, 50, 95]).tolist(),
+            "returns": [asdict(bar) for bar in histogram_of(all_returns, HISTOGRAM_BINS)],
+            "methods": [
+                {
+                    "code": code,
+                    "label": UNCERTAINTY_METHODS[code][0],
+                    "is_synthetic": UNCERTAINTY_METHODS[code][1],
+                    "loss_probability": loss_probability(values),
+                    "percentiles": np.percentile(values, [5, 50, 95]).tolist(),
+                }
+                for code, values in by_method.items()
+            ],
+            "calibration": {"gbm": asdict(gbm), "merton": asdict(merton)},
+            "walk_forward": [
+                {
+                    "first_day": first.isoformat(),
+                    "last_day": last.isoformat(),
+                    "total_return": value,
+                }
+                for first, last, value in folds
+            ],
+            "fees": [
+                {"multiplier": multiplier, "total_return": value} for multiplier, value in fees
+            ],
+            "neighbours": [
+                {"label": label, "value": value, "total_return": result}
+                for label, value, result in neighbours
+            ],
+            "verdict": {
+                "is_robust": verdict.is_robust,
+                "sentence": verdict.sentence,
+                "criteria": [asdict(criterion) for criterion in verdict.criteria],
+            },
+        }
+        study_id = uuid4()
+        name = f"{strategy.name} sur {backtest.symbol} : face à l'incertitude"
+        self.repository.insert(study_id, job.owner_id, UNCERTAINTY, name, content, self.clock())
         return study_id
 
     def studies(self, owner_id: UUID) -> list[dict[str, Any]]:

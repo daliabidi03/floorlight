@@ -95,6 +95,8 @@ export const FAKE_TEMPLATES: StrategyTemplateResponse[] = [
     name: "Achat-conservation",
     description:
       "Acheter le premier jour, garder jusqu'au bout : la référence de toute comparaison.",
+    worksWhen: "Quand le marché lui donne raison.",
+    failsWhen: "Quand le marché lui donne tort.",
     parameters: [],
     rules: HOLD_RULES,
     rulesText: [
@@ -106,6 +108,8 @@ export const FAKE_TEMPLATES: StrategyTemplateResponse[] = [
     id: "moving-average-crossover",
     name: "Croisement de moyennes mobiles",
     description: "Investi tant que la moyenne courte est au-dessus de la longue.",
+    worksWhen: "Quand le marché lui donne raison.",
+    failsWhen: "Quand le marché lui donne tort.",
     parameters: [
       {
         name: "fast",
@@ -136,6 +140,8 @@ export const FAKE_TEMPLATES: StrategyTemplateResponse[] = [
     id: "rsi-reversal",
     name: "RSI : survente et surachat",
     description: "Acheter sous le seuil de survente, vendre au-dessus du seuil de surachat.",
+    worksWhen: "Quand le marché lui donne raison.",
+    failsWhen: "Quand le marché lui donne tort.",
     parameters: [
       {
         name: "period",
@@ -175,6 +181,8 @@ export const FAKE_TEMPLATES: StrategyTemplateResponse[] = [
     id: "momentum",
     name: "Momentum",
     description: "Investi tant que le cours est plus haut qu'il y a N séances.",
+    worksWhen: "Quand le marché lui donne raison.",
+    failsWhen: "Quand le marché lui donne tort.",
     parameters: [
       {
         name: "period",
@@ -196,6 +204,8 @@ export const FAKE_TEMPLATES: StrategyTemplateResponse[] = [
     id: "mean-reversion",
     name: "Retour à la moyenne",
     description: "Acheter sous la bande basse de Bollinger, vendre au-dessus de la moyenne.",
+    worksWhen: "Quand le marché lui donne raison.",
+    failsWhen: "Quand le marché lui donne tort.",
     parameters: [
       {
         name: "period",
@@ -228,6 +238,7 @@ export const KO_RANGE: HistoryRangeResponse = {
   symbol: "KO",
   firstDay: "2007-01-03",
   lastDay: "2026-10-26",
+  sessions: 4987,
   isSynthetic: false,
 };
 
@@ -286,6 +297,13 @@ function fakeStrategy(
       value,
     })),
     trades: [],
+    explanation: [
+      { title: "Face à l'achat-conservation", sentences: [`${name} finit à +12,1 %.`] },
+      {
+        title: "En bref",
+        sentences: ["Sur le passé seulement : ce n'est pas une promesse pour l'avenir."],
+      },
+    ],
   };
 }
 

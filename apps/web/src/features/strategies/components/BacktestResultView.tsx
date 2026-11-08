@@ -9,6 +9,7 @@ import { money } from "../utils/backtest-format";
 import { BacktestMetricsTable } from "./BacktestMetricsTable";
 import { BacktestReportButton } from "./BacktestReportButton";
 import { EquityCurvesCard } from "./EquityCurvesCard";
+import { StrategyExplanationCard } from "./StrategyExplanationCard";
 import { StrategyRulesCard } from "./StrategyRulesCard";
 
 /**
@@ -70,6 +71,7 @@ export function BacktestMeasures({ backtest }: { backtest: BacktestResponse }) {
       <Card title="Mesures de chaque stratégie" headingLevel={3}>
         <BacktestMetricsTable backtest={backtest} />
       </Card>
+      <StrategyExplanationCard backtest={backtest} />
       <StrategyRulesCard backtest={backtest} />
       <Notice tone="info" title="Simulation éducative">
         Un résultat passé ne promet rien pour l'avenir. Aucun conseil en investissement.

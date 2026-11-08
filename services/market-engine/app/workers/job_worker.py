@@ -30,6 +30,7 @@ from app.services.strategy_study_repository import StrategyStudyRepository
 from app.services.strategy_study_service import (
     PATHS_KIND,
     TUNING_KIND,
+    UNCERTAINTY_KIND,
     StrategyStudyService,
 )
 from app.workers.heartbeat_file import beat
@@ -78,6 +79,7 @@ def run_jobs(settings: Settings, stop: threading.Event) -> None:
                 PAIRS_KIND: pairs_backtests.run,
                 TUNING_KIND: strategy_studies.run_tuning,
                 PATHS_KIND: strategy_studies.run_paths,
+                UNCERTAINTY_KIND: strategy_studies.run_uncertainty,
             },
             lambda: datetime.now(UTC),
             beat=lambda: beat(settings.heartbeat_file),

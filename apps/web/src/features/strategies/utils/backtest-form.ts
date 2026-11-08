@@ -31,6 +31,39 @@ const PERCENT = 100;
 /** Comme le serveur (CUSTOM_NAME_MAX_LENGTH). */
 export const BUILT_NAME_MAX_LENGTH = 60;
 
+/**
+ * Clé d'une stratégie : deux stratégies de même clé ont les mêmes règles, quel que soit leur nom ;
+ * les comparer ne montrerait rien (EXT-32, la même garde que le serveur).
+ */
+export function strategyKeyOf(choice: {
+  source: "library" | "built";
+  templateId?: string;
+  parameters?: Record<string, number>;
+  rules?: unknown;
+}): string {
+  if (choice.source === "built") {
+    return `built:${JSON.stringify(choice.rules)}`;
+  }
+  const parameters = Object.entries(choice.parameters ?? {}).sort(([first], [second]) =>
+    first.localeCompare(second),
+  );
+  return `library:${choice.templateId ?? ""}:${JSON.stringify(parameters)}`;
+}
+
+/** Les rangs (à partir de 1) des deux premières stratégies identiques, ou null. */
+export function firstDuplicate(
+  choices: Parameters<typeof strategyKeyOf>[0][],
+): [number, number] | null {
+  const keys = choices.map(strategyKeyOf);
+  for (let later = 1; later < keys.length; later += 1) {
+    const earlier = keys.indexOf(keys[later] ?? "");
+    if (earlier < later) {
+      return [earlier + 1, later + 1];
+    }
+  }
+  return null;
+}
+
 export const backtestSchema = z
   .object({
     symbol: z.string().min(1, "Choisissez un instrument."),
@@ -92,6 +125,14 @@ export const backtestSchema = z
           message: "De 0,5 à 90 %, ou vide pour aucune protection commune.",
         });
       }
+    }
+    const duplicate = firstDuplicate(values.strategies);
+    if (duplicate !== null) {
+      context.addIssue({
+        code: "custom",
+        path: ["strategies"],
+        message: `Les stratégies ${String(duplicate[0])} et ${String(duplicate[1])} sont identiques : changez les paramètres de l'une, ou retirez-la.`,
+      });
     }
     const span = (Date.parse(values.lastDay) - Date.parse(values.firstDay)) / DAY_MS;
     if (span < MIN_PERIOD_DAYS) {

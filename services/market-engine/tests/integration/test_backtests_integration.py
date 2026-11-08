@@ -177,6 +177,8 @@ def test_the_history_range_bounds_the_period(
         "symbol": "KO",
         "firstDay": KO_DAYS[0].isoformat(),
         "lastDay": KO_DAYS[-1].isoformat(),
+        # Le nombre de séances signale un historique trop court avant le lancement (EXT-33)
+        "sessions": len(KO_DAYS),
         "isSynthetic": True,
     }
     index = api.get("/api/v1/market/instruments/SPX/history-range", headers=trader())
@@ -352,6 +354,74 @@ def test_my_jobs_are_listed_newest_first_with_their_status_and_only_to_me(
     assert api.get("/api/v1/market/jobs", headers=trader(uuid4())).json() == []
     # Aucun calcul laissé en file : le worker des tests suivants ne doit pas le prendre
     api.post(f"/api/v1/market/jobs/{second['jobId']}/cancel", headers=trader(owner))
+
+
+def test_each_strategy_of_a_reopened_backtest_comes_with_its_explained_report(
+    api: TestClient,
+    chosen_history: None,
+    trader: Callable[..., dict[str, str]],
+    worker: JobWorker,
+) -> None:
+    owner = uuid4()
+    job = api.post("/api/v1/market/backtests", json=backtest_body(), headers=trader(owner)).json()
+    worker.run_once()
+    result_id = api.get(f"/api/v1/market/jobs/{job['jobId']}", headers=trader(owner)).json()[
+        "resultId"
+    ]
+
+    strategies = api.get(f"/api/v1/market/backtests/{result_id}", headers=trader(owner)).json()[
+        "strategies"
+    ]
+
+    titles = [section["title"] for section in strategies[1]["explanation"]]
+    assert titles == [
+        "Face à l'achat-conservation",
+        "Meilleure et pire opération",
+        "Périodes décisives",
+        "Effet des frais",
+        "Origine de la plus forte baisse",
+        "En bref",
+    ]
+    reference = strategies[0]["explanation"][0]["sentences"][0]
+    assert reference.startswith("C'est la référence de la comparaison")
+
+
+def test_two_identical_strategies_are_refused_before_queueing(
+    api: TestClient,
+    chosen_history: None,
+    trader: Callable[..., dict[str, str]],
+    worker: JobWorker,
+) -> None:
+    owner = uuid4()
+    crossover = {"templateId": "moving-average-crossover"}
+    same_rules = {"templateId": "moving-average-crossover", "parameters": {"fast": 20, "slow": 50}}
+    other_rules = {"templateId": "moving-average-crossover", "parameters": {"fast": 10}}
+
+    refused = api.post(
+        "/api/v1/market/backtests",
+        json=backtest_body(strategies=[crossover, other_rules, same_rules]),
+        headers=trader(owner),
+    )
+
+    assert refused.status_code == 422
+    assert refused.json()["code"] == "DUPLICATE_STRATEGY"
+    assert "1 et 3" in refused.json()["detail"]
+    assert worker.run_once() is None
+    accepted = api.post(
+        "/api/v1/market/backtests",
+        json=backtest_body(strategies=[crossover, other_rules]),
+        headers=trader(owner),
+    )
+    assert accepted.status_code == 202
+    api.post(f"/api/v1/market/jobs/{accepted.json()['jobId']}/cancel", headers=trader(owner))
+
+
+def test_every_strategy_of_the_library_is_explained_in_plain_words(
+    api: TestClient, trader: Callable[..., dict[str, str]]
+) -> None:
+    templates = api.get("/api/v1/market/strategy-templates", headers=trader()).json()
+
+    assert all(item["worksWhen"] and item["failsWhen"] for item in templates)
 
 
 def test_too_few_sessions_fail_with_an_explanation(

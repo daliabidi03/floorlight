@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import { FAKE_TEMPLATES } from "@/test/fake-strategies";
 
-import { backtestSchema, defaultChoices, defaultPeriod, toBacktestRequest } from "./backtest-form";
+import {
+  backtestSchema,
+  choiceOf,
+  defaultChoices,
+  defaultPeriod,
+  firstDuplicate,
+  toBacktestRequest,
+} from "./backtest-form";
 
 const VALUES = {
   symbol: "KO",
@@ -21,6 +28,7 @@ describe("formulaire du backtest", () => {
         symbol: "KO",
         firstDay: "2007-01-03",
         lastDay: "2026-10-26",
+        sessions: 4987,
         isSynthetic: false,
       }),
     ).toEqual({
@@ -32,6 +40,7 @@ describe("formulaire du backtest", () => {
         symbol: "NEW",
         firstDay: "2025-03-03",
         lastDay: "2026-10-26",
+        sessions: 420,
         isSynthetic: true,
       }),
     ).toEqual({
@@ -89,5 +98,31 @@ describe("formulaire du backtest", () => {
       "La période doit couvrir au moins un mois.",
     ]);
     expect(problems({ strategies: [] })).toEqual(["Ajoutez au moins une stratégie."]);
+  });
+});
+
+describe("stratégies sans doublon (EXT-32)", () => {
+  const crossover = FAKE_TEMPLATES.find((template) => template.id === "moving-average-crossover");
+  if (crossover === undefined) {
+    throw new Error("modèle absent");
+  }
+  const byDefault = choiceOf(crossover);
+  const tuned = { ...byDefault, parameters: { ...byDefault.parameters, fast: 10 } };
+
+  it("deux copies aux mêmes réglages sont un doublon, d'autres réglages non", () => {
+    expect(firstDuplicate([byDefault, tuned, { ...byDefault }])).toEqual([1, 3]);
+    expect(firstDuplicate([byDefault, tuned])).toBeNull();
+  });
+
+  it("le formulaire refuse un doublon, avec les rangs à corriger", () => {
+    const result = backtestSchema.safeParse({
+      ...VALUES,
+      strategies: [byDefault, { ...byDefault }],
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.error?.issues.map((issue) => issue.message)).toContain(
+      "Les stratégies 1 et 2 sont identiques : changez les paramètres de l'une, ou retirez-la.",
+    );
   });
 });

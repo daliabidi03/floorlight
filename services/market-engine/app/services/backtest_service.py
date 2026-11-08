@@ -16,7 +16,7 @@ from uuid import UUID, uuid4
 from app.domain.backtest.engine import DailyBar, InstrumentCosts, run_strategy
 from app.domain.backtest.library import BUY_AND_HOLD, TEMPLATES, StrategyTemplate, find_template
 from app.domain.backtest.metrics import compute_metrics
-from app.domain.backtest.rules import StrategyRules, with_common_protections
+from app.domain.backtest.rules import StrategyRules, first_duplicate, with_common_protections
 from app.domain.candles import CandleSeries, Timeframe
 from app.services.backtest_codec import rules_from_json, rules_to_json
 from app.services.backtest_repository import (
@@ -124,8 +124,17 @@ class BacktestService:
             )
         self.executions.context_of(request.symbol)
         self.check_period(request)
-        for choice in request.strategies:
-            _protected(_rules_of(choice), request)
+        chosen = [_rules_of(choice) for choice in request.strategies]
+        duplicate = first_duplicate([item.rules for item in chosen])
+        if duplicate is not None:
+            first, second = duplicate
+            raise RuleViolationError(
+                "DUPLICATE_STRATEGY",
+                f"Les stratégies {first} et {second} ont les mêmes règles : changez les paramètres "
+                "de l'une, ou retirez-la.",
+            )
+        for item in chosen:
+            _protected(item, request)
         return self.jobs.enqueue(owner_id, BACKTEST_KIND, _request_to_json(request), self.clock())
 
     def run(self, job: Job, progress: ProgressReporter) -> UUID:
