@@ -177,6 +177,10 @@ class ScenarioService:
             self.scenarios.save_state(connection, played)
         return self._view(played)
 
+    def execution_parameters_of(self, run: StoredRun) -> dict[str, ExecutionParameters]:
+        """Les paramètres d'exécution de chaque actif de la partie (outils du joueur, EXT-39)."""
+        return self._parameters_of(run)
+
     def _parameters_of(self, run: StoredRun) -> dict[str, ExecutionParameters]:
         """Les paramètres d'exécution du moment de la classe d'actif de chaque actif."""
         classes = {asset.code: asset.asset_class for asset in run.scenario.assets}

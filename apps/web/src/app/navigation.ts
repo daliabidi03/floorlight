@@ -11,6 +11,7 @@ import {
   FileBarChart,
   FlaskConical,
   FolderSearch,
+  Gamepad2,
   GraduationCap,
   History,
   Landmark,
@@ -170,6 +171,17 @@ export const NAVIGATION: NavigationGroup[] = [
         ],
         phase: 6,
         icon: GraduationCap,
+        permission: "academy:learn",
+      },
+      {
+        path: "/game-room",
+        label: "Salle des jeux",
+        title: "Salle des jeux",
+        description:
+          "Vingt niveaux de crises réelles et de mondes inventés : finir en gain sans dépasser la perte annoncée.",
+        requirements: ["EXT-37", "EXT-38", "EXT-39", "EXT-40", "EXT-41"],
+        phase: 13,
+        icon: Gamepad2,
         permission: "academy:learn",
       },
       {
@@ -419,6 +431,17 @@ export const OTHER_SCREENS: Screen[] = [
     requirements: ["FOR-07"],
     phase: 6,
     icon: GraduationCap,
+    permission: "academy:learn",
+  },
+  {
+    path: "/game-room/runs/:gameRunId",
+    label: "Partie de niveau",
+    title: "Partie de niveau",
+    description:
+      "Une partie de la Salle des jeux : séance par séance, puis le rapport de fin de niveau.",
+    requirements: ["EXT-39", "EXT-40", "EXT-41"],
+    phase: 13,
+    icon: Gamepad2,
     permission: "academy:learn",
   },
   {

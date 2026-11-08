@@ -3,6 +3,7 @@ import {
   Clock,
   Database,
   BookOpen,
+  Drama,
   FileText,
   FlaskConical,
   History,
@@ -25,6 +26,7 @@ const EXPLAINED_KINDS: ReadonlySet<DataKind> = new Set(["simulated"]);
 export type DataKind =
   | "demo"
   | "example"
+  | "fictional"
   | "simulated"
   | "synthetic"
   | "replay"
@@ -47,6 +49,11 @@ const LABELS: Record<DataKind, { label: string; glossaryCode: GlossaryCode; Icon
       label: "Exemple",
       glossaryCode: "example-data",
       Icon: Lightbulb,
+    },
+    fictional: {
+      label: "Fictif",
+      glossaryCode: "fictional-world",
+      Icon: Drama,
     },
     simulated: {
       label: "Simulé",

@@ -1,0 +1,120 @@
+import { screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import {
+  fakeAccount,
+  type FakeHandler,
+  sessionHandlers,
+  stubPlatform,
+  TRADER_PERMISSIONS,
+} from "@/test/fake-api";
+import {
+  FAKE_GAME_PASSED,
+  FAKE_ROOM,
+  FAKE_ROOM_AFTER_PASS,
+  gameRoomHandlers,
+} from "@/test/fake-game-room";
+import { jsonResponse, renderAppAt } from "@/test/render";
+
+const TRADER = fakeAccount({ roles: ["TRADER"], permissions: TRADER_PERMISSIONS });
+
+function open(handlers: Record<string, FakeHandler> = {}) {
+  const fetchSpy = stubPlatform({ ...sessionHandlers(TRADER), ...gameRoomHandlers(), ...handlers });
+  return { fetchSpy, rendered: renderAppAt("/game-room") };
+}
+
+describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("montre cinq chapitres de niveaux, chacun avec sa nature et sa perte autorisée", async () => {
+    open();
+
+    expect(await screen.findByRole("heading", { level: 1, name: "Salle des jeux" })).toBeVisible();
+    await screen.findByRole("region", { name: "Chapitre 1 : Premiers réflexes" });
+    const chapters = screen.getAllByRole("heading", { level: 2 });
+    expect(chapters.map((heading) => heading.textContent)).toEqual(
+      FAKE_ROOM.chapters.map((chapter) => `Chapitre ${String(chapter.number)} : ${chapter.title}`),
+    );
+    const first = screen.getByRole("region", { name: "Chapitre 1 : Premiers réflexes" });
+    expect(within(first).getAllByRole("listitem")).toHaveLength(3);
+    const firstLevel = within(first)
+      .getByRole("heading", { name: "Niveau 1 : Le marché tranquille" })
+      .closest("li") as HTMLElement;
+    // Un monde inventé porte l'étiquette « Fictif » ; une crise réelle « Historique réel »
+    expect(within(firstLevel).getByText("Fictif")).toBeVisible();
+    expect(within(firstLevel).getByText("15 %")).toBeVisible();
+    const recent = screen.getByRole("region", { name: "Chapitre 3 : Les crises récentes" });
+    expect(within(recent).getAllByText("Historique réel").length).toBeGreaterThan(0);
+    expect(within(recent).getAllByText("Simulé").length).toBeGreaterThan(0);
+    // Une crise réelle mène aux places où se cotent ses instruments (EXT-26)
+    const debt = within(recent)
+      .getByRole("heading", { name: "Niveau 10 : La crise de la dette de 2011" })
+      .closest("li") as HTMLElement;
+    expect(within(debt).getByRole("link", { name: /^Frankfurt/ })).toHaveAttribute(
+      "href",
+      "/markets/places/XETR",
+    );
+  });
+
+  it("n'ouvre que le premier niveau à un nouveau joueur", async () => {
+    open();
+
+    expect(
+      await screen.findByRole("button", { name: "Jouer le niveau 1 : Le marché tranquille" }),
+    ).toBeEnabled();
+    expect(screen.getAllByRole("button", { name: /^Jouer le niveau/ })).toHaveLength(1);
+    // Un niveau fermé le dit, et pourquoi, aux lecteurs d'écran aussi
+    expect(screen.getAllByText("Fermé")).toHaveLength(FAKE_ROOM.levelCount - 1);
+    expect(screen.getAllByText(": s'ouvre quand le niveau précédent est réussi.")).toHaveLength(
+      FAKE_ROOM.levelCount - 1,
+    );
+    expect(screen.getByText("0 sur 20")).toBeVisible();
+  });
+
+  it("montre un niveau réussi, son meilleur score, et ouvre le suivant", async () => {
+    open({ "GET /api/v1/market/game-room": () => jsonResponse(200, FAKE_ROOM_AFTER_PASS) });
+
+    const replay = await screen.findByRole("button", {
+      name: "Rejouer le niveau 1 : Le marché tranquille",
+    });
+    const passed = replay.closest("li") as HTMLElement;
+    expect(within(passed).getByText("Réussi")).toBeVisible();
+    expect(within(passed).getByText(String(FAKE_GAME_PASSED.score))).toBeVisible();
+    expect(screen.getByRole("button", { name: "Jouer le niveau 2 : La rumeur" })).toBeEnabled();
+    expect(screen.getByText("1 sur 20")).toBeVisible();
+  });
+
+  it("joue le premier niveau et mène à sa partie", async () => {
+    const user = userEvent.setup();
+    const { fetchSpy } = open();
+
+    await user.click(
+      await screen.findByRole("button", { name: "Jouer le niveau 1 : Le marché tranquille" }),
+    );
+
+    expect(
+      await screen.findByRole("heading", { level: 1, name: "Le marché tranquille" }),
+    ).toBeVisible();
+    expect(fetchSpy).toHaveBeenCalledWith(
+      "/api/v1/market/game-room/levels/marche-tranquille/runs",
+      expect.objectContaining({ method: "POST" }),
+    );
+  });
+
+  it("dit pourquoi la salle ne s'affiche pas, et permet de réessayer", async () => {
+    open({
+      "GET /api/v1/market/game-room": () =>
+        jsonResponse(503, {
+          title: "Service indisponible",
+          status: 503,
+          detail: "Le moteur de marché ne répond pas.",
+        }),
+    });
+
+    expect(await screen.findByText("Le moteur de marché ne répond pas.")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Réessayer" })).toBeVisible();
+  });
+});

@@ -26,6 +26,10 @@ class CleanTestDataTest(unittest.TestCase):
         for condition in accounts:
             self.assertIn("NOT is_demo", condition)
 
+    def test_game_runs_leave_before_the_scenario_runs_they_point_to(self) -> None:
+        game_runs = SQL.index("DELETE FROM market.game_runs")
+        self.assertLess(game_runs, SQL.index("DELETE FROM market.scenario_runs"))
+
     def test_what_the_seed_creates_is_kept(self) -> None:
         self.assertIn("name <> 'Tarif par arbres de décision'", SQL)
         self.assertIn("name <> 'Auto sans chargement'", SQL)

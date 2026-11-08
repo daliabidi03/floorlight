@@ -1,0 +1,265 @@
+"""Les échanges de la Salle des jeux (EXT-37 à EXT-41)."""
+
+from datetime import datetime
+from decimal import Decimal
+from uuid import UUID
+
+from pydantic import Field
+
+from app.domain.game_room import NATURE_LABELS, Level, Nature
+from app.domain.game_tools import (
+    PROJECTION_HORIZON,
+    AgentAdvice,
+    Projection,
+    StrategyAction,
+    StrategyAdvice,
+)
+from app.schemas.catalogue import CamelModel
+from app.services.game_room_service import GameOverview, GameRunView, GameTools
+
+DISCLAIMER = "Simulation éducative — pas un conseil en investissement."
+TOOLS_METHOD = (
+    "Chaque avis est tiré des seules séances déjà jouées. Les modèles et l'agent tirent des "
+    "histoires synthétiques calibrées sur ces séances : ils décrivent ce qui est plausible, pas ce "
+    "qui va arriver. Vos ordres restent les vôtres, avec le même modèle d'exécution que le trading."
+)
+
+
+class GamePlaceResponse(CamelModel):
+    mic: str = Field(examples=["XNYS"])
+    name: str
+    city: str
+
+
+class GameLevelResponse(CamelModel):
+    code: str = Field(examples=["la-bulle"])
+    chapter: int
+    position: int
+    title: str
+    summary: str
+    nature: Nature
+    nature_label: str = Field(description="« Fictif », « Simulé » ou « Réel », affiché partout")
+    max_drawdown: float = Field(
+        description="Perte maximale depuis le plus haut, annoncée au départ"
+    )
+    scenario_code: str
+    is_open: bool
+    is_passed: bool
+    best_score: int | None
+    attempts: int
+    places: list[GamePlaceResponse] = Field(
+        description="Places de cotation des instruments rejoués (crise réelle) ; aucune sinon"
+    )
+
+
+class GameChapterResponse(CamelModel):
+    number: int
+    title: str
+    summary: str
+    levels: list[GameLevelResponse]
+
+
+class GameRoomResponse(CamelModel):
+    chapters: list[GameChapterResponse]
+    total_score: int = Field(description="Le meilleur score de chaque niveau réussi, additionnés")
+    passed_levels: int
+    level_count: int
+    disclaimer: str = DISCLAIMER
+
+
+class GameRunResponse(CamelModel):
+    id: UUID
+    level_code: str
+    level_title: str
+    nature: Nature
+    nature_label: str
+    max_drawdown_allowed: float
+    drawdown_so_far: float = Field(
+        description="Perte maximale depuis le plus haut, sur les séances déjà jouées"
+    )
+    next_level_code: str | None = Field(description="Le niveau suivant ; aucun après le dernier")
+    scenario_run_id: UUID = Field(description="La partie de scénario : ordres et séances")
+    status: str = Field(examples=["PLAYING"], description="PLAYING, PASSED ou FAILED")
+    final_return: float | None
+    max_drawdown: float | None
+    score: int | None
+    happened: list[str] = Field(description="Ce qui s'est passé et pourquoi")
+    better: list[str] = Field(description="Ce que vous auriez pu mieux faire")
+    started_at: datetime
+    finished_at: datetime | None
+    disclaimer: str = DISCLAIMER
+
+
+class GameLeaderboardLineResponse(CamelModel):
+    owner_id: UUID
+    score: int
+    passed_levels: int
+
+
+def _level_response(
+    progress_level: Level, title: str, summary: str, **state: object
+) -> dict[str, object]:
+    return {
+        "code": progress_level.code,
+        "chapter": progress_level.chapter,
+        "position": progress_level.position,
+        "title": title,
+        "summary": summary,
+        "nature": progress_level.nature,
+        "nature_label": NATURE_LABELS[progress_level.nature],
+        "max_drawdown": progress_level.max_drawdown,
+        "scenario_code": progress_level.scenario_code,
+        **state,
+    }
+
+
+def to_game_room_response(overview: GameOverview) -> GameRoomResponse:
+    chapters = [
+        GameChapterResponse(
+            number=chapter.number,
+            title=chapter.title,
+            summary=chapter.summary,
+            levels=[
+                GameLevelResponse(
+                    **_level_response(
+                        item.level,
+                        item.scenario_title,
+                        item.scenario_summary,
+                        is_open=item.is_open,
+                        is_passed=item.is_passed,
+                        best_score=item.best_score,
+                        attempts=item.attempts,
+                        places=[
+                            GamePlaceResponse(mic=place.mic, name=place.name, city=place.city)
+                            for place in item.places
+                        ],
+                    )
+                )
+                for item in overview.levels
+                if item.level.chapter == chapter.number
+            ],
+        )
+        for chapter in overview.chapters
+    ]
+    return GameRoomResponse(
+        chapters=chapters,
+        total_score=overview.total_score,
+        passed_levels=sum(1 for item in overview.levels if item.is_passed),
+        level_count=len(overview.levels),
+    )
+
+
+def to_game_run_response(view: GameRunView) -> GameRunResponse:
+    run, level = view.run, view.level
+    report = run.report or {}
+    return GameRunResponse(
+        id=run.id,
+        level_code=level.code,
+        level_title=view.scenario.run.scenario.title,
+        nature=level.nature,
+        nature_label=NATURE_LABELS[level.nature],
+        max_drawdown_allowed=level.max_drawdown,
+        drawdown_so_far=view.drawdown_so_far,
+        next_level_code=view.next_level_code,
+        scenario_run_id=run.scenario_run_id,
+        status=run.status,
+        final_return=run.final_return,
+        max_drawdown=run.max_drawdown,
+        score=run.score,
+        happened=list(report.get("happened", [])),
+        better=list(report.get("better", [])),
+        started_at=run.started_at,
+        finished_at=run.finished_at,
+    )
+
+
+class ProjectionResponse(CamelModel):
+    code: str = Field(examples=["GBM"], description="GBM, MERTON ou ORNSTEIN_UHLENBECK")
+    label: str
+    is_applicable: bool
+    explanation: str
+    low: float | None = Field(description="5e centile du cours dans 5 séances")
+    median: float | None
+    high: float | None = Field(description="95e centile du cours dans 5 séances")
+    loss_probability: float | None = Field(description="Part des chemins qui finissent plus bas")
+
+
+class StrategyAdviceResponse(CamelModel):
+    template_id: str
+    name: str
+    settings: str = Field(description="Les réglages, adaptés à une partie courte")
+    action: StrategyAction
+    explanation: str
+
+
+class AgentAdviceResponse(CamelModel):
+    is_applicable: bool
+    explanation: str
+    should_invest: bool | None
+    value_invested: float | None = Field(description="Valeur attendue (Q) en étant investi")
+    value_in_cash: float | None = Field(description="Valeur attendue (Q) en liquidités")
+    agent_average_return: float | None
+    reference_average_return: float | None = Field(
+        description="« Rester investi » sur les mêmes histoires d'essai"
+    )
+
+
+class GameToolsResponse(CamelModel):
+    asset: str
+    asset_name: str
+    step: int = Field(description="La dernière séance jouée, seule lue avec les précédentes")
+    last_close: Decimal
+    horizon: int = Field(description="Séances projetées par les modèles")
+    projections: list[ProjectionResponse]
+    strategies: list[StrategyAdviceResponse]
+    agent: AgentAdviceResponse
+    method: str = TOOLS_METHOD
+    disclaimer: str = DISCLAIMER
+
+
+def _projection_response(projection: Projection) -> ProjectionResponse:
+    return ProjectionResponse(
+        code=projection.code,
+        label=projection.label,
+        is_applicable=projection.is_applicable,
+        explanation=projection.explanation,
+        low=projection.low,
+        median=projection.median,
+        high=projection.high,
+        loss_probability=projection.loss_probability,
+    )
+
+
+def _strategy_response(advice: StrategyAdvice) -> StrategyAdviceResponse:
+    return StrategyAdviceResponse(
+        template_id=advice.template_id,
+        name=advice.name,
+        settings=advice.settings,
+        action=advice.action,
+        explanation=advice.explanation,
+    )
+
+
+def _agent_response(agent: AgentAdvice) -> AgentAdviceResponse:
+    return AgentAdviceResponse(
+        is_applicable=agent.is_applicable,
+        explanation=agent.explanation,
+        should_invest=agent.should_invest,
+        value_invested=agent.value_invested,
+        value_in_cash=agent.value_in_cash,
+        agent_average_return=agent.agent_average_return,
+        reference_average_return=agent.reference_average_return,
+    )
+
+
+def to_game_tools_response(tools: GameTools) -> GameToolsResponse:
+    return GameToolsResponse(
+        asset=tools.asset,
+        asset_name=tools.asset_name,
+        step=tools.step,
+        last_close=tools.last_close,
+        horizon=PROJECTION_HORIZON,
+        projections=[_projection_response(item) for item in tools.projections],
+        strategies=[_strategy_response(item) for item in tools.strategies],
+        agent=_agent_response(tools.agent),
+    )

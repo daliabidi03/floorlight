@@ -17,9 +17,10 @@ import { toProblem } from "@/shared/lib/api/problem";
  * séances. Chaque coup renvoie la partie à jour, rangée tout de suite dans le cache : l'écran
  * suit sans relire.
  */
-export function useScenarioRun(runId: string) {
+export function useScenarioRun(runId: string, isEnabled = true) {
   const queryClient = useQueryClient();
-  const query = useGetScenarioRun(runId);
+  // La Salle des jeux ne connaît la partie de scénario qu'après avoir lu sa partie de niveau
+  const query = useGetScenarioRun(runId, { query: { enabled: isEnabled } });
   const remember = (run: ScenarioRunResponse, headers: Headers) => {
     queryClient.setQueryData(getGetScenarioRunQueryKey(runId), { status: 200, data: run, headers });
     if (run.status === "FINISHED") {

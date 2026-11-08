@@ -5,6 +5,31 @@
 
 ---
 
+## 08/11/2026 — Lot 7 : Salle des jeux codée, vérification sur la plateforme en attente du disque
+
+**Fait** (branche `feature/EXT-37-salle-des-jeux`, empilée sur le lot 6, ADR-047) :
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Situations réelles rejouées (EXT-37) | 2008, 2011 (nouveau), 2020, 2022 aux vrais cours ; 1929, 1987, 1997, 1998, 2000 et le krach éclair de 2010 simulés, avec leurs sources | `test_scenarios_integration.py`, `test_game_room_integration.py`, `data/seeds/salle-des-jeux/README.md` |
+| Mondes fictifs, aucun nom réel (EXT-38) | 8 mondes inventés ; étiquette « Fictif » nouvelle, expliquée par le glossaire (V67) ; les scénarios « bulle » et « hausse des taux » de l'Académie, qui citaient le Nasdaq et 2022, remplacés dans la salle par des versions inventées | `GameRoomPage.test.tsx`, `GlossaryIntegrationTest`, contrôle des noms réels sur le fichier des scénarios |
+| Outils du joueur (EXT-39) | ordres manuels au même modèle d'exécution ; stratégies du module Stratégies ; GBM, Merton, Ornstein-Uhlenbeck ; agent Q-learning comparé à « rester investi » ; séances jouées seules | `test_game_tools.py` (11), `test_game_room_integration.py`, `GameRunPage.test.tsx` |
+| Niveaux, score, classement relié à l'Arène (EXT-40) | 20 niveaux en 5 chapitres, réussite = gain dans la perte annoncée, niveau suivant ouvert, score F-GAM-02, classement core-api dans l'Arène, perte depuis le plus haut suivie pendant la partie | `test_game_room.py`, `GameRoomRankingTest`, `GameRoomLeaderboardIntegrationTest`, `GameRoomLeaderboardSection.test.tsx` |
+| Rapport de fin de niveau (EXT-41) | phrases calculées à partir de la partie, avertissement de simulation éducative, niveau suivant et rejouer | `test_game_room.py`, `GameRunPage.test.tsx` |
+| Places dans la Salle des jeux (EXT-26) | chaque crise réelle dit où se cotent ses instruments, lien vers la fiche de la place ; EXT-26 passe à ✅ | `test_game_room_integration.py`, `GameRoomPage.test.tsx` |
+
+Contrats : export réel de core-api par un test temporaire (supprimé aussitôt) : il confirme les deux ajouts faits à la main au lot 5 (`EXAMPLE`, `isExampleAccount`). Fixtures web : réponses réelles de market-engine sur une base de test. Parcours réel écrit : `e2e/game-room.spec.ts` ; la partie de niveau entre dans l'audit d'accessibilité (`e2e/screens.spec.ts`).
+
+**Défauts trouvés et corrigés :** noms accessibles collés (« Jouer » et le titre, « Niveau 1 : » et le titre) ; deux niveaux au même titre (« La crise de 2008 » en Maîtrise) : le numéro du niveau entre dans le nom du bouton ; le modèle d'Ornstein-Uhlenbeck et la stratégie portaient le même nom ; Merton identique au GBM sans le dire ; frais du rapport arrondis à « 0,0 % » ; ordre des places perdu par le `jsonb` ; le nettoyage des données de test aurait buté sur la clé étrangère des parties de niveau (test ajouté) ; index des formules sans F-EXT-01 à 17 (ajoutés).
+
+**Décisions prises à ta place (ADR-047) :** D1 chapitres et pertes autorisées ; D3 pondérations du score ; D4 agent Q-learning entraîné à l'instant dans une partie (l'agent PPO demande 554 séances réelles) ; D6 les scénarios de la salle jouables aussi dans l'Académie, sans score.
+
+**Bloquant :** espace libre 23,5 Go décimaux, sous la règle des 25 Go ; `docker builder prune -f` n'a rendu que 3,5 Mo. La vérification des lots 4 à 7 sur la plateforme (images, `task seed`, `task test:e2e:stack`, captures, critique n° 2) attend l'espace. La migration 0048 et le nettoyage modifié seront joués pour la première fois sur la base locale à ce moment-là (répétition du nettoyage avec `ROLLBACK` d'abord).
+
+**Prochaine étape :** lot 8 (finitions, revue à 768 px, critique n° 3, `docs/rapport`, `docs/soutenance.md`).
+
+---
+
 ## 08/11/2026 — Lots 4 à 6 codés, vérification sur la plateforme en attente du disque
 
 **État :** trois branches empilées, chacune poussée ou à pousser, aucune fusionnée :

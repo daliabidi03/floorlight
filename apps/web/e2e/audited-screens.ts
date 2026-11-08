@@ -14,6 +14,7 @@ export interface AuditedScreen {
 export interface ClientPaths {
   portfolioPath: string;
   scenarioRunPath: string;
+  gameRunPath: string;
 }
 
 export interface AdminPaths {
@@ -70,8 +71,11 @@ export function clientScreens(paths: ClientPaths): AuditedScreen[] {
     { name: "trading de paires", path: "/academy/advanced-strategies?onglet=paires" },
     { name: "scénarios de marché", path: "/academy/scenarios" },
     { name: "débriefing d'un scénario", path: paths.scenarioRunPath },
+    { name: "salle des jeux", path: "/game-room" },
+    { name: "partie de niveau", path: paths.gameRunPath },
     { name: "arène", path: "/arena" },
     { name: "défis et badges", path: "/arena?onglet=defis" },
+    { name: "classement de la salle des jeux", path: "/arena?onglet=salle-des-jeux" },
   ];
 }
 

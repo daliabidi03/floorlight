@@ -92,6 +92,7 @@ export const GLOSSARY_CODES = [
   "synthetic-history",
   "demo-data",
   "example-data",
+  "fictional-world",
   "real-delayed",
   "historical-replay",
   "official-statistic",

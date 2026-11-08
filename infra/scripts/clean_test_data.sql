@@ -80,7 +80,10 @@ DELETE FROM core.user_roles WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.verification_tokens WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.users WHERE id IN (SELECT id FROM removed_accounts);
 
--- Le marché : `seed_story.py` n'y crée aucune analyse
+-- Le marché : `seed_story.py` n'y crée aucune analyse. Une partie de la Salle des jeux pointe sa
+-- partie de scénario : elle part avant elle (EXT-40)
+DELETE FROM market.game_runs
+WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
 DELETE FROM market.scenario_runs
 WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts)
    OR scenario_code ~ '^essai-[0-9]{13}$';

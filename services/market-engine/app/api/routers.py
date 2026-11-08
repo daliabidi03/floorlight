@@ -25,11 +25,13 @@ from app.api import (
     engine_settings,
     execution_parameters,
     fundamentals,
+    game_room,
     health,
     indicators,
     instrument_admin,
     internal_catalogue,
     internal_executions,
+    internal_game_room,
     internal_history,
     internal_live_strategies,
     internal_news,
@@ -91,6 +93,7 @@ protected_router.include_router(backtests.router)
 protected_router.include_router(option_lab.router)
 protected_router.include_router(pairs_backtests.router)
 protected_router.include_router(scenarios.router)
+protected_router.include_router(game_room.router)
 protected_router.include_router(scenario_admin.router)
 protected_router.include_router(jobs.router)
 protected_router.include_router(fundamentals.router)
@@ -108,6 +111,7 @@ internal_router = APIRouter(
 internal_router.include_router(internal_catalogue.router)
 internal_router.include_router(internal_reports.router)
 internal_router.include_router(internal_scenario_duels.router)
+internal_router.include_router(internal_game_room.router)
 internal_router.include_router(internal_live_strategies.router)
 internal_router.include_router(internal_executions.router)
 internal_router.include_router(internal_history.router)

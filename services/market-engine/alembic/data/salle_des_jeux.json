@@ -1,0 +1,1827 @@
+{
+ "description": "Salle des jeux (EXT-37 à EXT-40, ADR-047) : construit par data/seeds/salle-des-jeux/construire_salle_des_jeux.py",
+ "scenarios": [
+  {
+   "code": "marche-tranquille",
+   "title": "Le marché tranquille",
+   "summary": "Un marché calme qui monte doucement : apprendre à ne pas trop agir.",
+   "context": "La Brasserie Lumen, entreprise de Valmont, publie des résultats réguliers. Votre portefeuille est investi à 60 % dans ses actions et à 30 % en obligations de Valmont.",
+   "inspiration": "Monde fictif : entreprises, pays et chiffres inventés pour comprendre le phénomène.",
+   "lesson": "Sur un marché calme, chaque aller-retour coûte des frais sans rien rapporter : rester investi et laisser faire est souvent le meilleur choix.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "LUMEN",
+     "name": "Actions de la Brasserie Lumen",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OBLIG",
+     "name": "Obligation de l'État de Valmont à 10 ans",
+     "assetClass": "BOND"
+    },
+    {
+     "code": "OR",
+     "name": "Or",
+     "assetClass": "COMMODITY"
+    }
+   ],
+   "allocation": {
+    "LUMEN": 0.6,
+    "OBLIG": 0.3
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 10,
+     "title": "Des semaines sans histoire",
+     "headline": "Les ventes de Lumen progressent comme prévu.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "LUMEN": {
+       "totalReturn": 0.03,
+       "volatility": 0.12
+      },
+      "OBLIG": {
+       "totalReturn": 0.002,
+       "volatility": 0.03
+      },
+      "OR": {
+       "totalReturn": 0.0,
+       "volatility": 0.1
+      }
+     }
+    },
+    {
+     "sessions": 10,
+     "title": "Un trimestre solide",
+     "headline": "Lumen confirme ses objectifs ; le marché reste calme.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "LUMEN": {
+       "totalReturn": 0.02,
+       "volatility": 0.14
+      },
+      "OBLIG": {
+       "totalReturn": 0.002,
+       "volatility": 0.03
+      },
+      "OR": {
+       "totalReturn": 0.01,
+       "volatility": 0.1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "code": "la-rumeur",
+   "title": "La rumeur",
+   "summary": "Une rumeur de rachat fait bondir une action, puis elle est démentie.",
+   "context": "Nova Robotique, société de Valmont, fait l'objet d'une rumeur de rachat. Vous détenez 30 % de vos fonds en actions Nova et 50 % en obligations.",
+   "inspiration": "Monde fictif : entreprises, pays et chiffres inventés pour comprendre le phénomène.",
+   "lesson": "Acheter sur une rumeur, c'est payer cher une nouvelle qui n'existe pas encore. Quand le démenti tombe, la hausse disparaît plus vite qu'elle n'est venue.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "NOVA",
+     "name": "Actions de Nova Robotique",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OBLIG",
+     "name": "Obligation de l'État de Valmont à 10 ans",
+     "assetClass": "BOND"
+    },
+    {
+     "code": "OR",
+     "name": "Or",
+     "assetClass": "COMMODITY"
+    }
+   ],
+   "allocation": {
+    "NOVA": 0.3,
+    "OBLIG": 0.5
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 6,
+     "title": "Le calme",
+     "headline": "Nova publie un carnet de commandes stable.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "NOVA": {
+       "totalReturn": 0.01,
+       "volatility": 0.2
+      },
+      "OBLIG": {
+       "totalReturn": 0.0,
+       "volatility": 0.03
+      },
+      "OR": {
+       "totalReturn": 0.0,
+       "volatility": 0.1
+      }
+     }
+    },
+    {
+     "sessions": 4,
+     "title": "La rumeur",
+     "headline": "Un site d'information évoque un rachat de Nova par un géant.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "NOVA": {
+       "totalReturn": 0.25,
+       "volatility": 0.45
+      },
+      "OBLIG": {
+       "totalReturn": 0.0,
+       "volatility": 0.03
+      },
+      "OR": {
+       "totalReturn": 0.0,
+       "volatility": 0.1
+      }
+     }
+    },
+    {
+     "sessions": 3,
+     "title": "Le démenti",
+     "headline": "Nova dément : aucune discussion n'a eu lieu.",
+     "liquidityFactor": 2.0,
+     "moves": {
+      "NOVA": {
+       "totalReturn": -0.22,
+       "volatility": 0.6
+      },
+      "OBLIG": {
+       "totalReturn": 0.002,
+       "volatility": 0.03
+      },
+      "OR": {
+       "totalReturn": 0.0,
+       "volatility": 0.1
+      }
+     }
+    },
+    {
+     "sessions": 7,
+     "title": "Retour au calme",
+     "headline": "L'action Nova retrouve son niveau d'avant la rumeur.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "NOVA": {
+       "totalReturn": -0.01,
+       "volatility": 0.22
+      },
+      "OBLIG": {
+       "totalReturn": 0.001,
+       "volatility": 0.03
+      },
+      "OR": {
+       "totalReturn": 0.0,
+       "volatility": 0.1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "code": "etude-de-marche",
+   "title": "L'étude de marché",
+   "summary": "Une étude change le regard sur un secteur : un gagnant, un perdant.",
+   "context": "Verde Énergie et Carbo Industries se partagent le marché de l'énergie de Valmont. Votre portefeuille est investi à parts égales dans les deux, 30 % chacune.",
+   "inspiration": "Monde fictif : entreprises, pays et chiffres inventés pour comprendre le phénomène.",
+   "lesson": "Une même nouvelle ne touche pas toutes les entreprises d'un secteur de la même façon : lire ce qu'elle change pour chacune vaut mieux que vendre ou acheter tout le secteur.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "VERDE",
+     "name": "Actions de Verde Énergie",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "CARBO",
+     "name": "Actions de Carbo Industries",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OBLIG",
+     "name": "Obligation de l'État de Valmont à 10 ans",
+     "assetClass": "BOND"
+    }
+   ],
+   "allocation": {
+    "VERDE": 0.3,
+    "CARBO": 0.3,
+    "OBLIG": 0.3
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 5,
+     "title": "Avant l'étude",
+     "headline": "Les deux sociétés progressent ensemble.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "VERDE": {
+       "totalReturn": 0.02,
+       "volatility": 0.2
+      },
+      "CARBO": {
+       "totalReturn": 0.02,
+       "volatility": 0.2
+      },
+      "OBLIG": {
+       "totalReturn": 0.0,
+       "volatility": 0.03
+      }
+     }
+    },
+    {
+     "sessions": 5,
+     "title": "L'étude",
+     "headline": "L'Institut de Valmont prévoit que la demande ira vers les énergies propres.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "VERDE": {
+       "totalReturn": 0.12,
+       "volatility": 0.35
+      },
+      "CARBO": {
+       "totalReturn": -0.1,
+       "volatility": 0.35
+      },
+      "OBLIG": {
+       "totalReturn": 0.0,
+       "volatility": 0.03
+      }
+     }
+    },
+    {
+     "sessions": 10,
+     "title": "Le marché tranche",
+     "headline": "Les commandes de Verde augmentent, celles de Carbo baissent.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "VERDE": {
+       "totalReturn": 0.06,
+       "volatility": 0.25
+      },
+      "CARBO": {
+       "totalReturn": -0.06,
+       "volatility": 0.28
+      },
+      "OBLIG": {
+       "totalReturn": 0.0,
+       "volatility": 0.03
+      }
+     }
+    }
+   ]
+  },
+  {
+   "code": "panique-bancaire",
+   "title": "La panique bancaire",
+   "summary": "Une banque inquiète ses déposants ; la peur devient une course aux guichets.",
+   "context": "La Banque de Valmont est la première du pays. Vous détenez 40 % de vos fonds en actions de la banque et 40 % en obligations de l'État.",
+   "inspiration": "Monde fictif : entreprises, pays et chiffres inventés pour comprendre le phénomène.",
+   "lesson": "Une panique se nourrit d'elle-même : chacun retire son argent parce que les autres le font. Ne pas tout miser sur une seule entreprise limite la perte quand elle vacille.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "BANQUE",
+     "name": "Actions de la Banque de Valmont",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OBLIG",
+     "name": "Obligation de l'État de Valmont à 10 ans",
+     "assetClass": "BOND"
+    },
+    {
+     "code": "OR",
+     "name": "Or",
+     "assetClass": "COMMODITY"
+    }
+   ],
+   "allocation": {
+    "BANQUE": 0.4,
+    "OBLIG": 0.4
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 5,
+     "title": "Les rumeurs",
+     "headline": "On dit que la banque a trop prêté à des promoteurs en faillite.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "BANQUE": {
+       "totalReturn": -0.08,
+       "volatility": 0.4
+      },
+      "OBLIG": {
+       "totalReturn": 0.005,
+       "volatility": 0.04
+      },
+      "OR": {
+       "totalReturn": 0.02,
+       "volatility": 0.15
+      }
+     }
+    },
+    {
+     "sessions": 5,
+     "title": "La course aux guichets",
+     "headline": "Les files d'attente s'allongent devant les agences.",
+     "liquidityFactor": 3.0,
+     "moves": {
+      "BANQUE": {
+       "totalReturn": -0.4,
+       "volatility": 0.9
+      },
+      "OBLIG": {
+       "totalReturn": 0.01,
+       "volatility": 0.06
+      },
+      "OR": {
+       "totalReturn": 0.05,
+       "volatility": 0.2
+      }
+     }
+    },
+    {
+     "sessions": 10,
+     "title": "Le sauvetage",
+     "headline": "La banque centrale de Valmont garantit les dépôts.",
+     "liquidityFactor": 1.5,
+     "moves": {
+      "BANQUE": {
+       "totalReturn": 0.15,
+       "volatility": 0.5
+      },
+      "OBLIG": {
+       "totalReturn": -0.005,
+       "volatility": 0.05
+      },
+      "OR": {
+       "totalReturn": -0.02,
+       "volatility": 0.15
+      }
+     }
+    }
+   ]
+  },
+  {
+   "code": "contagion",
+   "title": "La contagion",
+   "summary": "Une crise née dans un pays voisin gagne le vôtre.",
+   "context": "L'Orientie, voisine de Valmont, ne peut plus rembourser ses dettes. Vous détenez des actions de Valmont (40 %), de l'Orientie (20 %) et des obligations de Valmont (30 %).",
+   "inspiration": "Monde fictif : entreprises, pays et chiffres inventés pour comprendre le phénomène.",
+   "lesson": "Dans une crise, les marchés qui semblaient indépendants baissent ensemble : la diversification par pays protège moins que prévu, l'or et les liquidités davantage.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "VALMONT",
+     "name": "Actions de Valmont",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "ORIENTIE",
+     "name": "Actions de l'Orientie",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OBLIG",
+     "name": "Obligation de l'État de Valmont à 10 ans",
+     "assetClass": "BOND"
+    },
+    {
+     "code": "OR",
+     "name": "Or",
+     "assetClass": "COMMODITY"
+    }
+   ],
+   "allocation": {
+    "VALMONT": 0.4,
+    "ORIENTIE": 0.2,
+    "OBLIG": 0.3
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 5,
+     "title": "La crise en Orientie",
+     "headline": "L'Orientie suspend le remboursement de sa dette.",
+     "liquidityFactor": 2.0,
+     "moves": {
+      "VALMONT": {
+       "totalReturn": -0.04,
+       "volatility": 0.25
+      },
+      "ORIENTIE": {
+       "totalReturn": -0.25,
+       "volatility": 0.7
+      },
+      "OBLIG": {
+       "totalReturn": 0.005,
+       "volatility": 0.05
+      },
+      "OR": {
+       "totalReturn": 0.03,
+       "volatility": 0.15
+      }
+     }
+    },
+    {
+     "sessions": 7,
+     "title": "La contagion",
+     "headline": "Les banques de Valmont, créancières de l'Orientie, chutent.",
+     "liquidityFactor": 2.5,
+     "moves": {
+      "VALMONT": {
+       "totalReturn": -0.15,
+       "volatility": 0.45
+      },
+      "ORIENTIE": {
+       "totalReturn": -0.1,
+       "volatility": 0.6
+      },
+      "OBLIG": {
+       "totalReturn": -0.01,
+       "volatility": 0.08
+      },
+      "OR": {
+       "totalReturn": 0.04,
+       "volatility": 0.18
+      }
+     }
+    },
+    {
+     "sessions": 8,
+     "title": "Les banques centrales",
+     "headline": "Les banques centrales baissent leurs taux ensemble.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "VALMONT": {
+       "totalReturn": 0.08,
+       "volatility": 0.3
+      },
+      "ORIENTIE": {
+       "totalReturn": 0.05,
+       "volatility": 0.5
+      },
+      "OBLIG": {
+       "totalReturn": 0.02,
+       "volatility": 0.05
+      },
+      "OR": {
+       "totalReturn": 0.0,
+       "volatility": 0.15
+      }
+     }
+    }
+   ]
+  },
+  {
+   "code": "bulle-de-valmont",
+   "title": "La bulle de Nuvola",
+   "summary": "Les actions d'une jeune entreprise s'envolent sans raison nouvelle, puis la bulle éclate.",
+   "context": "Nuvola, jeune entreprise de Valmont, promet de réinventer l'informatique en ligne. Votre portefeuille est investi à 50 % dans ses actions et à 30 % en obligations de Valmont.",
+   "inspiration": "Monde fictif : entreprises, pays et chiffres inventés pour comprendre le phénomène.",
+   "lesson": "Une bulle se reconnaît à des prix qui montent sans nouvelle raison : prendre une partie de ses gains en chemin protège de l'éclatement, qui arrive sans prévenir.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "NUVOLA",
+     "name": "Actions de Nuvola",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OBLIG",
+     "name": "Obligation de l'État de Valmont à 10 ans",
+     "assetClass": "BOND"
+    },
+    {
+     "code": "OR",
+     "name": "Or",
+     "assetClass": "COMMODITY"
+    }
+   ],
+   "allocation": {
+    "NUVOLA": 0.5,
+    "OBLIG": 0.3
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 8,
+     "title": "L'engouement",
+     "headline": "Tout Valmont parle de Nuvola ; ses actions attirent.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "NUVOLA": {
+       "totalReturn": 0.35,
+       "volatility": 0.5
+      },
+      "OBLIG": {
+       "totalReturn": 0.002,
+       "volatility": 0.03
+      },
+      "OR": {
+       "totalReturn": 0.0,
+       "volatility": 0.1
+      }
+     }
+    },
+    {
+     "sessions": 6,
+     "title": "La folie",
+     "headline": "Nuvola vaut plus que toutes les banques de Valmont réunies.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "NUVOLA": {
+       "totalReturn": 0.25,
+       "volatility": 0.7
+      },
+      "OBLIG": {
+       "totalReturn": -0.002,
+       "volatility": 0.03
+      },
+      "OR": {
+       "totalReturn": -0.01,
+       "volatility": 0.1
+      }
+     }
+    },
+    {
+     "sessions": 6,
+     "title": "L'éclatement",
+     "headline": "Nuvola annonce des ventes très inférieures aux promesses.",
+     "liquidityFactor": 2.5,
+     "moves": {
+      "NUVOLA": {
+       "totalReturn": -0.45,
+       "volatility": 0.9
+      },
+      "OBLIG": {
+       "totalReturn": 0.01,
+       "volatility": 0.05
+      },
+      "OR": {
+       "totalReturn": 0.03,
+       "volatility": 0.15
+      }
+     }
+    },
+    {
+     "sessions": 5,
+     "title": "Le réveil",
+     "headline": "Les investisseurs se demandent ce que vaut vraiment Nuvola.",
+     "liquidityFactor": 1.5,
+     "moves": {
+      "NUVOLA": {
+       "totalReturn": -0.1,
+       "volatility": 0.6
+      },
+      "OBLIG": {
+       "totalReturn": 0.004,
+       "volatility": 0.03
+      },
+      "OR": {
+       "totalReturn": 0.01,
+       "volatility": 0.1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "code": "choc-de-taux-valmont",
+   "title": "Le choc de taux de Valmont",
+   "summary": "La banque centrale relève ses taux plus vite que prévu ; les obligations chutent.",
+   "context": "L'inflation surprend Valmont. Votre portefeuille est investi à 40 % en actions de Valmont et à 50 % en obligations de Valmont à 10 ans.",
+   "inspiration": "Monde fictif : entreprises, pays et chiffres inventés pour comprendre le phénomène.",
+   "lesson": "Quand les taux montent, le prix des obligations déjà émises baisse, d'autant plus que leur échéance est longue : les obligations ne protègent pas d'un choc de taux.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "VALMONT",
+     "name": "Actions de Valmont",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OBLIG",
+     "name": "Obligation de l'État de Valmont à 10 ans",
+     "assetClass": "BOND"
+    },
+    {
+     "code": "OR",
+     "name": "Or",
+     "assetClass": "COMMODITY"
+    }
+   ],
+   "allocation": {
+    "VALMONT": 0.4,
+    "OBLIG": 0.5
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 6,
+     "title": "L'inflation surprend",
+     "headline": "Les prix montent à Valmont bien plus que prévu.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "VALMONT": {
+       "totalReturn": -0.03,
+       "volatility": 0.2
+      },
+      "OBLIG": {
+       "totalReturn": -0.04,
+       "volatility": 0.1
+      },
+      "OR": {
+       "totalReturn": 0.01,
+       "volatility": 0.12
+      }
+     }
+    },
+    {
+     "sessions": 6,
+     "title": "La hausse brutale",
+     "headline": "La banque centrale de Valmont relève son taux d'un point d'un coup.",
+     "liquidityFactor": 1.5,
+     "moves": {
+      "VALMONT": {
+       "totalReturn": -0.08,
+       "volatility": 0.3
+      },
+      "OBLIG": {
+       "totalReturn": -0.09,
+       "volatility": 0.15
+      },
+      "OR": {
+       "totalReturn": -0.02,
+       "volatility": 0.15
+      }
+     }
+    },
+    {
+     "sessions": 8,
+     "title": "Le marché s'ajuste",
+     "headline": "L'inflation ralentit ; les marchés reprennent leur souffle.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "VALMONT": {
+       "totalReturn": 0.04,
+       "volatility": 0.2
+      },
+      "OBLIG": {
+       "totalReturn": 0.02,
+       "volatility": 0.08
+      },
+      "OR": {
+       "totalReturn": 0.01,
+       "volatility": 0.1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "code": "dette-2011",
+   "title": "La crise de la dette de 2011",
+   "summary": "L'été 2011 : la note des États-Unis abaissée, l'Europe inquiète pour la Grèce et l'Italie.",
+   "context": "Du 22 juillet au 4 octobre 2011, aux vrais cours. Votre portefeuille est investi en actions américaines (40 %), européennes (30 %) et en or (10 %).",
+   "inspiration": "Rejoué aux cours réels de l'historique de Floorlight (Yahoo Finance) : S&P 500, Euro Stoxx 50, or et euro contre dollar.",
+   "lesson": "Quand la confiance dans les États vacille, les actions baissent et l'or monte : un peu d'or et de liquidités amortissent le choc.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "ACTIONS",
+     "name": "S&P 500 (indice)",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "EUROPE",
+     "name": "Euro Stoxx 50 (indice)",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OR",
+     "name": "Or (contrat à terme)",
+     "assetClass": "COMMODITY"
+    },
+    {
+     "code": "EURUSD",
+     "name": "Euro contre dollar",
+     "assetClass": "FOREX"
+    }
+   ],
+   "allocation": {
+    "ACTIONS": 0.4,
+    "EUROPE": 0.3,
+    "OR": 0.1
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 8,
+     "title": "Le plafond de la dette",
+     "headline": "31 juillet 2011 : accord de dernière minute sur le plafond de la dette américaine.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": -0.063,
+       "volatility": 0.159
+      },
+      "EUROPE": {
+       "totalReturn": -0.0991,
+       "volatility": 0.253
+      },
+      "OR": {
+       "totalReturn": 0.0388,
+       "volatility": 0.113
+      },
+      "EURUSD": {
+       "totalReturn": -0.0171,
+       "volatility": 0.095
+      }
+     }
+    },
+    {
+     "sessions": 5,
+     "title": "La note abaissée",
+     "headline": "5 août 2011 : Standard & Poor's retire aux États-Unis leur note AAA ; le 8, le S&P 500 perd 6,7 %.",
+     "liquidityFactor": 2.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": -0.1107,
+       "volatility": 0.735
+      },
+      "EUROPE": {
+       "totalReturn": -0.1377,
+       "volatility": 0.397
+      },
+      "OR": {
+       "totalReturn": 0.0709,
+       "volatility": 0.285
+      },
+      "EURUSD": {
+       "totalReturn": 0.0148,
+       "volatility": 0.26
+      }
+     }
+    },
+    {
+     "sessions": 17,
+     "title": "Des rebonds nerveux",
+     "headline": "La BCE achète des obligations italiennes et espagnoles ; les marchés hésitent.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": 0.0475,
+       "volatility": 0.359
+      },
+      "EUROPE": {
+       "totalReturn": 0.0311,
+       "volatility": 0.384
+      },
+      "OR": {
+       "totalReturn": 0.0519,
+       "volatility": 0.323
+      },
+      "EURUSD": {
+       "totalReturn": -0.0158,
+       "volatility": 0.121
+      }
+     }
+    },
+    {
+     "sessions": 21,
+     "title": "La Grèce au bord du défaut",
+     "headline": "Septembre 2011 : la Grèce attend son aide, les banques européennes chutent.",
+     "liquidityFactor": 1.5,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": -0.0426,
+       "volatility": 0.306
+      },
+      "EUROPE": {
+       "totalReturn": -0.0584,
+       "volatility": 0.502
+      },
+      "OR": {
+       "totalReturn": -0.1382,
+       "volatility": 0.379
+      },
+      "EURUSD": {
+       "totalReturn": -0.0679,
+       "volatility": 0.156
+      }
+     }
+    }
+   ],
+   "history": {
+    "firstDay": "2011-07-22",
+    "lastDay": "2011-10-04",
+    "symbols": {
+     "ACTIONS": "SPX",
+     "EUROPE": "SX5E",
+     "OR": "GC",
+     "EURUSD": "EURUSD"
+    }
+   }
+  },
+  {
+   "code": "krach-eclair-2010",
+   "title": "Le krach éclair de 2010",
+   "summary": "6 mai 2010 : en quelques minutes, la Bourse américaine perd près de 9 %, puis se reprend.",
+   "context": "Une séance reconstituée : chaque « séance » du jeu dure un quart d'heure. Votre portefeuille est investi à 60 % en actions américaines et à 30 % en obligations.",
+   "inspiration": "Scénario simulé, calibré sur le rapport conjoint de la CFTC et de la SEC du 30/09/2010 (« Findings regarding the market events of May 6, 2010 ») : le Dow Jones a perdu environ 9 % dans l'après-midi avant de clôturer en baisse de 3,2 %. Les cours de la journée ne sont pas dans l'historique de Floorlight. Les autres mouvements sont des ordres de grandeur arrondis, pas des cours ; scénario étiqueté « Simulé ».",
+   "lesson": "Un krach éclair se reprend souvent aussi vite qu'il est venu : vendre au plus bas, par panique ou par un stop trop serré, fige une perte que le marché efface ensuite.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "ACTIONS",
+     "name": "Actions américaines (calibrées sur le Dow Jones)",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OBLIG",
+     "name": "Obligation du Trésor américain à 10 ans",
+     "assetClass": "BOND"
+    },
+    {
+     "code": "OR",
+     "name": "Or",
+     "assetClass": "COMMODITY"
+    }
+   ],
+   "allocation": {
+    "ACTIONS": 0.6,
+    "OBLIG": 0.3
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 10,
+     "title": "Une matinée inquiète",
+     "headline": "La Grèce inquiète : les actions reculent doucement.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": -0.02,
+       "volatility": 0.3
+      },
+      "OBLIG": {
+       "totalReturn": 0.003,
+       "volatility": 0.05
+      },
+      "OR": {
+       "totalReturn": 0.01,
+       "volatility": 0.15
+      }
+     }
+    },
+    {
+     "sessions": 2,
+     "title": "Le trou d'air",
+     "headline": "14 h 32 : un ordre de vente géant déclenche une cascade.",
+     "liquidityFactor": 10.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": -0.065,
+       "volatility": 1.5
+      },
+      "OBLIG": {
+       "totalReturn": 0.004,
+       "volatility": 0.08
+      },
+      "OR": {
+       "totalReturn": 0.01,
+       "volatility": 0.3
+      }
+     }
+    },
+    {
+     "sessions": 3,
+     "title": "La reprise",
+     "headline": "En moins d'une demi-heure, l'essentiel de la chute est effacé.",
+     "liquidityFactor": 4.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": 0.06,
+       "volatility": 1.0
+      },
+      "OBLIG": {
+       "totalReturn": -0.002,
+       "volatility": 0.08
+      },
+      "OR": {
+       "totalReturn": -0.005,
+       "volatility": 0.2
+      }
+     }
+    },
+    {
+     "sessions": 5,
+     "title": "La clôture",
+     "headline": "La séance finit en baisse de 3,2 %.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": -0.003,
+       "volatility": 0.4
+      },
+      "OBLIG": {
+       "totalReturn": 0.0,
+       "volatility": 0.05
+      },
+      "OR": {
+       "totalReturn": 0.0,
+       "volatility": 0.15
+      }
+     }
+    }
+   ]
+  },
+  {
+   "code": "bulle-internet-2000",
+   "title": "La bulle Internet de 2000",
+   "summary": "Mars 2000 : les valeurs technologiques atteignent leur sommet, puis s'effondrent.",
+   "context": "De février à mai 2000. Votre portefeuille est investi à 50 % en valeurs technologiques, à 20 % en grandes valeurs américaines et à 20 % en obligations.",
+   "inspiration": "Scénario simulé : l'historique de Floorlight commence en 2007. Calibré sur le Nasdaq Composite, 5 048,62 points le 10/03/2000 puis 3 321,29 le 14/04/2000 (-34 %), source Nasdaq ; le S&P 500 a moins reculé (environ -10 %). Les autres mouvements sont des ordres de grandeur arrondis, pas des cours ; scénario étiqueté « Simulé ».",
+   "lesson": "Une hausse portée par l'enthousiasme plus que par les bénéfices finit par se retourner ; réduire une position qui a doublé, c'est garder une partie du gain.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "TECH",
+     "name": "Valeurs technologiques (calibrées sur le Nasdaq)",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "ACTIONS",
+     "name": "Grandes valeurs américaines (calibrées sur le S&P 500)",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OBLIG",
+     "name": "Obligation du Trésor américain à 10 ans",
+     "assetClass": "BOND"
+    }
+   ],
+   "allocation": {
+    "TECH": 0.5,
+    "ACTIONS": 0.2,
+    "OBLIG": 0.2
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 15,
+     "title": "Le sommet",
+     "headline": "10 mars 2000 : le Nasdaq dépasse 5 000 points.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "TECH": {
+       "totalReturn": 0.2,
+       "volatility": 0.45
+      },
+      "ACTIONS": {
+       "totalReturn": 0.02,
+       "volatility": 0.2
+      },
+      "OBLIG": {
+       "totalReturn": 0.005,
+       "volatility": 0.05
+      }
+     }
+    },
+    {
+     "sessions": 25,
+     "title": "L'effondrement",
+     "headline": "Les sociétés Internet sans bénéfices perdent la moitié de leur valeur.",
+     "liquidityFactor": 2.0,
+     "moves": {
+      "TECH": {
+       "totalReturn": -0.34,
+       "volatility": 0.8
+      },
+      "ACTIONS": {
+       "totalReturn": -0.1,
+       "volatility": 0.3
+      },
+      "OBLIG": {
+       "totalReturn": 0.02,
+       "volatility": 0.06
+      }
+     }
+    },
+    {
+     "sessions": 15,
+     "title": "Le faux rebond",
+     "headline": "Les achats à bon compte font remonter les cours.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "TECH": {
+       "totalReturn": 0.15,
+       "volatility": 0.6
+      },
+      "ACTIONS": {
+       "totalReturn": 0.05,
+       "volatility": 0.22
+      },
+      "OBLIG": {
+       "totalReturn": 0.0,
+       "volatility": 0.05
+      }
+     }
+    }
+   ]
+  },
+  {
+   "code": "ltcm-1998",
+   "title": "La crise russe et LTCM, 1998",
+   "summary": "Août 1998 : la Russie fait défaut ; un fonds géant, LTCM, frôle la faillite.",
+   "context": "De juillet à novembre 1998. Votre portefeuille est investi à 60 % en actions américaines et à 30 % en obligations du Trésor.",
+   "inspiration": "Scénario simulé : l'historique de Floorlight commence en 2007. Calibré sur le S&P 500, 1 186,75 le 17/07/1998 puis 959,44 le 08/10/1998 (-19 %), et sur la baisse des taux de la Réserve fédérale de septembre à novembre 1998 (Federal Reserve History, « Near Failure of Long-Term Capital Management »). Les autres mouvements sont des ordres de grandeur arrondis, pas des cours ; scénario étiqueté « Simulé ».",
+   "lesson": "Quand la peur gagne, l'argent court vers les titres les plus sûrs : les obligations d'État montent pendant que les actions chutent, et compensent une partie de la perte.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "ACTIONS",
+     "name": "Actions américaines (calibrées sur le S&P 500)",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OBLIG",
+     "name": "Obligation du Trésor américain à 10 ans",
+     "assetClass": "BOND"
+    },
+    {
+     "code": "OR",
+     "name": "Or",
+     "assetClass": "COMMODITY"
+    }
+   ],
+   "allocation": {
+    "ACTIONS": 0.6,
+    "OBLIG": 0.3
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 20,
+     "title": "Le défaut russe",
+     "headline": "17 août 1998 : la Russie suspend le paiement de sa dette.",
+     "liquidityFactor": 2.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": -0.12,
+       "volatility": 0.35
+      },
+      "OBLIG": {
+       "totalReturn": 0.04,
+       "volatility": 0.08
+      },
+      "OR": {
+       "totalReturn": 0.0,
+       "volatility": 0.12
+      }
+     }
+    },
+    {
+     "sessions": 20,
+     "title": "LTCM au bord du gouffre",
+     "headline": "23 septembre 1998 : quatorze banques sauvent le fonds LTCM.",
+     "liquidityFactor": 3.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": -0.08,
+       "volatility": 0.4
+      },
+      "OBLIG": {
+       "totalReturn": 0.03,
+       "volatility": 0.1
+      },
+      "OR": {
+       "totalReturn": 0.01,
+       "volatility": 0.12
+      }
+     }
+    },
+    {
+     "sessions": 20,
+     "title": "La Réserve fédérale baisse ses taux",
+     "headline": "Trois baisses de taux en deux mois rassurent les marchés.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": 0.12,
+       "volatility": 0.25
+      },
+      "OBLIG": {
+       "totalReturn": -0.01,
+       "volatility": 0.07
+      },
+      "OR": {
+       "totalReturn": -0.01,
+       "volatility": 0.1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "code": "crise-asiatique-1997",
+   "title": "La crise asiatique de 1997",
+   "summary": "Octobre 1997 : la Bourse de Hong Kong chute, puis Wall Street.",
+   "context": "Fin octobre 1997. Votre portefeuille est investi en actions de Hong Kong (30 %), en actions américaines (40 %) et en obligations (20 %).",
+   "inspiration": "Scénario simulé : l'historique de Floorlight commence en 2007. Calibré sur le Hang Seng, -23 % du 20 au 23/10/1997, et sur le Dow Jones, -7,2 % le 27/10/1997 (Federal Reserve History, « Asian Financial Crisis »). Les autres mouvements sont des ordres de grandeur arrondis, pas des cours ; scénario étiqueté « Simulé ».",
+   "lesson": "Une crise lointaine arrive par les flux : les investisseurs vendent ce qu'ils peuvent, même loin de l'origine du choc. Un portefeuille réparti sur plusieurs régions souffre moins qu'un portefeuille concentré.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "HONGKONG",
+     "name": "Actions de Hong Kong (calibrées sur le Hang Seng)",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "ACTIONS",
+     "name": "Actions américaines (calibrées sur le Dow Jones)",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OBLIG",
+     "name": "Obligation du Trésor américain à 10 ans",
+     "assetClass": "BOND"
+    }
+   ],
+   "allocation": {
+    "HONGKONG": 0.3,
+    "ACTIONS": 0.4,
+    "OBLIG": 0.2
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 5,
+     "title": "Les devises asiatiques plongent",
+     "headline": "Le baht thaïlandais a perdu la moitié de sa valeur depuis juillet.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "HONGKONG": {
+       "totalReturn": -0.05,
+       "volatility": 0.35
+      },
+      "ACTIONS": {
+       "totalReturn": -0.01,
+       "volatility": 0.2
+      },
+      "OBLIG": {
+       "totalReturn": 0.003,
+       "volatility": 0.05
+      }
+     }
+    },
+    {
+     "sessions": 4,
+     "title": "Hong Kong décroche",
+     "headline": "Du 20 au 23 octobre, le Hang Seng perd 23 %.",
+     "liquidityFactor": 3.0,
+     "moves": {
+      "HONGKONG": {
+       "totalReturn": -0.23,
+       "volatility": 0.9
+      },
+      "ACTIONS": {
+       "totalReturn": -0.03,
+       "volatility": 0.3
+      },
+      "OBLIG": {
+       "totalReturn": 0.006,
+       "volatility": 0.06
+      }
+     }
+    },
+    {
+     "sessions": 2,
+     "title": "Wall Street suit",
+     "headline": "27 octobre : le Dow Jones perd 7,2 % dans la journée.",
+     "liquidityFactor": 4.0,
+     "moves": {
+      "HONGKONG": {
+       "totalReturn": -0.08,
+       "volatility": 1.0
+      },
+      "ACTIONS": {
+       "totalReturn": -0.07,
+       "volatility": 0.8
+      },
+      "OBLIG": {
+       "totalReturn": 0.006,
+       "volatility": 0.08
+      }
+     }
+    },
+    {
+     "sessions": 9,
+     "title": "Le rebond",
+     "headline": "Le 28 octobre, les acheteurs reviennent en force.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "HONGKONG": {
+       "totalReturn": 0.12,
+       "volatility": 0.6
+      },
+      "ACTIONS": {
+       "totalReturn": 0.06,
+       "volatility": 0.35
+      },
+      "OBLIG": {
+       "totalReturn": -0.003,
+       "volatility": 0.05
+      }
+     }
+    }
+   ]
+  },
+  {
+   "code": "lundi-noir-1987",
+   "title": "Le lundi noir de 1987",
+   "summary": "19 octobre 1987 : le Dow Jones perd 22,6 % en une seule séance.",
+   "context": "Mi-octobre 1987. Votre portefeuille est investi à 70 % en actions américaines et à 20 % en obligations.",
+   "inspiration": "Scénario simulé : l'historique de Floorlight commence en 2007. Calibré sur le Dow Jones, -22,6 % le 19/10/1987, et sur le S&P 500, -20,5 % le même jour (SEC, « The October 1987 Market Break », 1988 ; Federal Reserve History). Les autres mouvements sont des ordres de grandeur arrondis, pas des cours ; scénario étiqueté « Simulé ».",
+   "lesson": "Une baisse historique en une journée ne dit rien de la suivante : beaucoup ont vendu au plus bas, le 19 au soir, alors que le marché remontait de 10 % deux jours plus tard.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "ACTIONS",
+     "name": "Actions américaines (calibrées sur le Dow Jones)",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OBLIG",
+     "name": "Obligation du Trésor américain à 10 ans",
+     "assetClass": "BOND"
+    },
+    {
+     "code": "OR",
+     "name": "Or",
+     "assetClass": "COMMODITY"
+    }
+   ],
+   "allocation": {
+    "ACTIONS": 0.7,
+    "OBLIG": 0.2
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 8,
+     "title": "Une semaine nerveuse",
+     "headline": "Les taux montent ; le Dow Jones perd 10 % en une semaine.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": -0.1,
+       "volatility": 0.35
+      },
+      "OBLIG": {
+       "totalReturn": -0.01,
+       "volatility": 0.08
+      },
+      "OR": {
+       "totalReturn": 0.01,
+       "volatility": 0.15
+      }
+     }
+    },
+    {
+     "sessions": 1,
+     "title": "Le lundi noir",
+     "headline": "19 octobre 1987 : -22,6 % en une séance.",
+     "liquidityFactor": 8.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": -0.226,
+       "volatility": 1.5
+      },
+      "OBLIG": {
+       "totalReturn": 0.02,
+       "volatility": 0.15
+      },
+      "OR": {
+       "totalReturn": 0.02,
+       "volatility": 0.3
+      }
+     }
+    },
+    {
+     "sessions": 2,
+     "title": "Le rebond",
+     "headline": "Le 20 octobre +5,9 %, le 21 octobre +10,1 %.",
+     "liquidityFactor": 3.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": 0.166,
+       "volatility": 1.0
+      },
+      "OBLIG": {
+       "totalReturn": 0.0,
+       "volatility": 0.1
+      },
+      "OR": {
+       "totalReturn": -0.01,
+       "volatility": 0.2
+      }
+     }
+    },
+    {
+     "sessions": 10,
+     "title": "La convalescence",
+     "headline": "Les cours oscillent, bien en dessous de leur niveau d'août.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": -0.02,
+       "volatility": 0.4
+      },
+      "OBLIG": {
+       "totalReturn": 0.005,
+       "volatility": 0.06
+      },
+      "OR": {
+       "totalReturn": 0.0,
+       "volatility": 0.15
+      }
+     }
+    }
+   ]
+  },
+  {
+   "code": "jeudi-noir-1929",
+   "title": "Le jeudi noir de 1929",
+   "summary": "Octobre 1929 : le krach qui ouvre la Grande Dépression.",
+   "context": "De septembre à novembre 1929. Votre portefeuille est investi à 80 % en actions américaines et à 10 % en obligations.",
+   "inspiration": "Scénario simulé : l'historique de Floorlight commence en 2007. Calibré sur le Dow Jones, 381,17 le 03/09/1929, -12,8 % le 28/10 et -11,7 % le 29/10, puis 198,69 le 13/11/1929 (Federal Reserve History, « Stock Market Crash of 1929 »). L'or est fixe : son prix était alors garanti par l'État américain. Les autres mouvements sont des ordres de grandeur arrondis, pas des cours ; scénario étiqueté « Simulé ».",
+   "lesson": "Acheter à crédit multiplie les gains et les pertes : en 1929, les appels de marge ont forcé des milliers d'investisseurs à vendre au pire moment. Garder des liquidités, c'est rester maître de ses décisions.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "ACTIONS",
+     "name": "Actions américaines (calibrées sur le Dow Jones)",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OBLIG",
+     "name": "Obligation du Trésor américain",
+     "assetClass": "BOND"
+    },
+    {
+     "code": "OR",
+     "name": "Or (prix garanti par l'État)",
+     "assetClass": "COMMODITY"
+    }
+   ],
+   "allocation": {
+    "ACTIONS": 0.8,
+    "OBLIG": 0.1
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 25,
+     "title": "L'automne inquiet",
+     "headline": "Le marché recule depuis son sommet du 3 septembre.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": -0.2,
+       "volatility": 0.3
+      },
+      "OBLIG": {
+       "totalReturn": 0.0,
+       "volatility": 0.04
+      },
+      "OR": {
+       "totalReturn": 0.0,
+       "volatility": 0.0
+      }
+     }
+    },
+    {
+     "sessions": 1,
+     "title": "Le jeudi noir",
+     "headline": "24 octobre 1929 : panique à l'ouverture, les banquiers achètent pour enrayer la chute.",
+     "liquidityFactor": 6.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": -0.021,
+       "volatility": 1.2
+      },
+      "OBLIG": {
+       "totalReturn": 0.0,
+       "volatility": 0.05
+      },
+      "OR": {
+       "totalReturn": 0.0,
+       "volatility": 0.0
+      }
+     }
+    },
+    {
+     "sessions": 2,
+     "title": "Lundi et mardi noirs",
+     "headline": "28 et 29 octobre : -12,8 % puis -11,7 %.",
+     "liquidityFactor": 10.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": -0.23,
+       "volatility": 1.6
+      },
+      "OBLIG": {
+       "totalReturn": 0.01,
+       "volatility": 0.08
+      },
+      "OR": {
+       "totalReturn": 0.0,
+       "volatility": 0.0
+      }
+     }
+    },
+    {
+     "sessions": 11,
+     "title": "La glissade de novembre",
+     "headline": "Le 13 novembre, le Dow Jones touche 198,69.",
+     "liquidityFactor": 3.0,
+     "moves": {
+      "ACTIONS": {
+       "totalReturn": -0.14,
+       "volatility": 0.7
+      },
+      "OBLIG": {
+       "totalReturn": 0.01,
+       "volatility": 0.06
+      },
+      "OR": {
+       "totalReturn": 0.0,
+       "volatility": 0.0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "code": "tempete-parfaite",
+   "title": "La tempête parfaite",
+   "summary": "Taux qui montent, krach et marché bloqué en même temps.",
+   "context": "Tout arrive à la fois en Valmont : inflation, hausse des taux, faillite d'un grand assureur. Votre portefeuille est investi à 50 % en actions et à 40 % en obligations.",
+   "inspiration": "Monde fictif : entreprises, pays et chiffres inventés pour comprendre le phénomène.",
+   "lesson": "Quand actions et obligations baissent ensemble, seule une part de liquidités ou d'or protège ; et dans un marché bloqué, chaque ordre coûte bien plus cher.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "VALMONT",
+     "name": "Actions de Valmont",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OBLIG",
+     "name": "Obligation de l'État de Valmont à 10 ans",
+     "assetClass": "BOND"
+    },
+    {
+     "code": "OR",
+     "name": "Or",
+     "assetClass": "COMMODITY"
+    }
+   ],
+   "allocation": {
+    "VALMONT": 0.5,
+    "OBLIG": 0.4
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 8,
+     "title": "L'inflation",
+     "headline": "Les prix montent de 9 % sur un an en Valmont.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "VALMONT": {
+       "totalReturn": -0.08,
+       "volatility": 0.35
+      },
+      "OBLIG": {
+       "totalReturn": -0.06,
+       "volatility": 0.12
+      },
+      "OR": {
+       "totalReturn": 0.04,
+       "volatility": 0.2
+      }
+     }
+    },
+    {
+     "sessions": 6,
+     "title": "La hausse des taux",
+     "headline": "La banque centrale relève ses taux de 2 points d'un coup.",
+     "liquidityFactor": 3.0,
+     "moves": {
+      "VALMONT": {
+       "totalReturn": -0.15,
+       "volatility": 0.55
+      },
+      "OBLIG": {
+       "totalReturn": -0.08,
+       "volatility": 0.2
+      },
+      "OR": {
+       "totalReturn": 0.02,
+       "volatility": 0.25
+      }
+     }
+    },
+    {
+     "sessions": 6,
+     "title": "La faillite",
+     "headline": "L'assureur Atria, premier du pays, fait faillite.",
+     "liquidityFactor": 4.0,
+     "moves": {
+      "VALMONT": {
+       "totalReturn": -0.2,
+       "volatility": 0.9
+      },
+      "OBLIG": {
+       "totalReturn": 0.02,
+       "volatility": 0.15
+      },
+      "OR": {
+       "totalReturn": 0.05,
+       "volatility": 0.3
+      }
+     }
+    },
+    {
+     "sessions": 10,
+     "title": "L'accalmie",
+     "headline": "Un plan de soutien calme les marchés.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "VALMONT": {
+       "totalReturn": 0.1,
+       "volatility": 0.4
+      },
+      "OBLIG": {
+       "totalReturn": 0.02,
+       "volatility": 0.1
+      },
+      "OR": {
+       "totalReturn": -0.02,
+       "volatility": 0.2
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "chapters": [
+  {
+   "number": 1,
+   "title": "Premiers réflexes",
+   "summary": "Des marchés inventés pour apprendre à ne pas agir trop vite."
+  },
+  {
+   "number": 2,
+   "title": "Les grands mécanismes",
+   "summary": "Bulle, panique, contagion, choc de taux : ce qui fait basculer un marché."
+  },
+  {
+   "number": 3,
+   "title": "Les crises récentes",
+   "summary": "2008, 2010, 2011, 2020, 2022 : aux vrais cours quand l'historique les a."
+  },
+  {
+   "number": 4,
+   "title": "La longue histoire",
+   "summary": "De 1929 à 2000 : des crises simulées, calibrées sur les chiffres de l'époque."
+  },
+  {
+   "number": 5,
+   "title": "Maîtrise",
+   "summary": "Les pires crises, avec une perte maximale plus stricte."
+  }
+ ],
+ "levels": [
+  {
+   "code": "marche-tranquille",
+   "chapter": 1,
+   "position": 1,
+   "scenarioCode": "marche-tranquille",
+   "nature": "FICTIVE",
+   "maxDrawdown": 0.15
+  },
+  {
+   "code": "la-rumeur",
+   "chapter": 1,
+   "position": 2,
+   "scenarioCode": "la-rumeur",
+   "nature": "FICTIVE",
+   "maxDrawdown": 0.15
+  },
+  {
+   "code": "etude-de-marche",
+   "chapter": 1,
+   "position": 3,
+   "scenarioCode": "etude-de-marche",
+   "nature": "FICTIVE",
+   "maxDrawdown": 0.12
+  },
+  {
+   "code": "la-bulle",
+   "chapter": 2,
+   "position": 4,
+   "scenarioCode": "bulle-de-valmont",
+   "nature": "FICTIVE",
+   "maxDrawdown": 0.2
+  },
+  {
+   "code": "panique-bancaire",
+   "chapter": 2,
+   "position": 5,
+   "scenarioCode": "panique-bancaire",
+   "nature": "FICTIVE",
+   "maxDrawdown": 0.2
+  },
+  {
+   "code": "contagion",
+   "chapter": 2,
+   "position": 6,
+   "scenarioCode": "contagion",
+   "nature": "FICTIVE",
+   "maxDrawdown": 0.18
+  },
+  {
+   "code": "choc-de-taux",
+   "chapter": 2,
+   "position": 7,
+   "scenarioCode": "choc-de-taux-valmont",
+   "nature": "FICTIVE",
+   "maxDrawdown": 0.15
+  },
+  {
+   "code": "hausse-des-taux-2022",
+   "chapter": 3,
+   "position": 8,
+   "scenarioCode": "taux-2022",
+   "nature": "REAL",
+   "maxDrawdown": 0.15
+  },
+  {
+   "code": "covid-2020",
+   "chapter": 3,
+   "position": 9,
+   "scenarioCode": "covid-2020",
+   "nature": "REAL",
+   "maxDrawdown": 0.15
+  },
+  {
+   "code": "dette-2011",
+   "chapter": 3,
+   "position": 10,
+   "scenarioCode": "dette-2011",
+   "nature": "REAL",
+   "maxDrawdown": 0.12
+  },
+  {
+   "code": "krach-eclair-2010",
+   "chapter": 3,
+   "position": 11,
+   "scenarioCode": "krach-eclair-2010",
+   "nature": "SIMULATED",
+   "maxDrawdown": 0.08
+  },
+  {
+   "code": "crise-2008",
+   "chapter": 3,
+   "position": 12,
+   "scenarioCode": "crise-2008",
+   "nature": "REAL",
+   "maxDrawdown": 0.15
+  },
+  {
+   "code": "bulle-internet-2000",
+   "chapter": 4,
+   "position": 13,
+   "scenarioCode": "bulle-internet-2000",
+   "nature": "SIMULATED",
+   "maxDrawdown": 0.15
+  },
+  {
+   "code": "ltcm-1998",
+   "chapter": 4,
+   "position": 14,
+   "scenarioCode": "ltcm-1998",
+   "nature": "SIMULATED",
+   "maxDrawdown": 0.12
+  },
+  {
+   "code": "crise-asiatique-1997",
+   "chapter": 4,
+   "position": 15,
+   "scenarioCode": "crise-asiatique-1997",
+   "nature": "SIMULATED",
+   "maxDrawdown": 0.12
+  },
+  {
+   "code": "lundi-noir-1987",
+   "chapter": 4,
+   "position": 16,
+   "scenarioCode": "lundi-noir-1987",
+   "nature": "SIMULATED",
+   "maxDrawdown": 0.1
+  },
+  {
+   "code": "jeudi-noir-1929",
+   "chapter": 4,
+   "position": 17,
+   "scenarioCode": "jeudi-noir-1929",
+   "nature": "SIMULATED",
+   "maxDrawdown": 0.15
+  },
+  {
+   "code": "crise-2008-maitrise",
+   "chapter": 5,
+   "position": 18,
+   "scenarioCode": "crise-2008",
+   "nature": "REAL",
+   "maxDrawdown": 0.08
+  },
+  {
+   "code": "jeudi-noir-1929-maitrise",
+   "chapter": 5,
+   "position": 19,
+   "scenarioCode": "jeudi-noir-1929",
+   "nature": "SIMULATED",
+   "maxDrawdown": 0.08
+  },
+  {
+   "code": "tempete-parfaite",
+   "chapter": 5,
+   "position": 20,
+   "scenarioCode": "tempete-parfaite",
+   "nature": "FICTIVE",
+   "maxDrawdown": 0.1
+  }
+ ]
+}

@@ -385,6 +385,14 @@
       "lessonSlug": null
     },
     {
+      "code": "fictional-world",
+      "term": "Fictif",
+      "definition": "Monde fictif : marché, entreprises, pays et événements inventés pour comprendre un phénomène (bulle, panique, contagion, choc de taux). Aucun nom réel ; les chiffres sont inventés, seul le mécanisme est vrai.",
+      "example": "« Le marché tranquille » : la Brasserie Lumen, entreprise inventée de Valmont, gagne 3 % en 10 séances.",
+      "category": "DATA",
+      "lessonSlug": null
+    },
+    {
       "code": "participatory-deposits",
       "term": "Dépôts participatifs",
       "definition": "Les comptes d'investissement d'une banque islamique. Leurs titulaires partagent les profits et, sauf faute de la banque, supportent les pertes : ce ne sont pas des dépôts garantis.",

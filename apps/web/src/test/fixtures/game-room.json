@@ -1,0 +1,1692 @@
+{
+  "room": {
+    "chapters": [
+      {
+        "number": 1,
+        "title": "Premiers réflexes",
+        "summary": "Des marchés inventés pour apprendre à ne pas agir trop vite.",
+        "levels": [
+          {
+            "code": "marche-tranquille",
+            "chapter": 1,
+            "position": 1,
+            "title": "Le marché tranquille",
+            "summary": "Un marché calme qui monte doucement : apprendre à ne pas trop agir.",
+            "nature": "FICTIVE",
+            "natureLabel": "Fictif",
+            "maxDrawdown": 0.15,
+            "scenarioCode": "marche-tranquille",
+            "isOpen": true,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "la-rumeur",
+            "chapter": 1,
+            "position": 2,
+            "title": "La rumeur",
+            "summary": "Une rumeur de rachat fait bondir une action, puis elle est démentie.",
+            "nature": "FICTIVE",
+            "natureLabel": "Fictif",
+            "maxDrawdown": 0.15,
+            "scenarioCode": "la-rumeur",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "etude-de-marche",
+            "chapter": 1,
+            "position": 3,
+            "title": "L'étude de marché",
+            "summary": "Une étude change le regard sur un secteur : un gagnant, un perdant.",
+            "nature": "FICTIVE",
+            "natureLabel": "Fictif",
+            "maxDrawdown": 0.12,
+            "scenarioCode": "etude-de-marche",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "Les grands mécanismes",
+        "summary": "Bulle, panique, contagion, choc de taux : ce qui fait basculer un marché.",
+        "levels": [
+          {
+            "code": "la-bulle",
+            "chapter": 2,
+            "position": 4,
+            "title": "La bulle de Nuvola",
+            "summary": "Les actions d'une jeune entreprise s'envolent sans raison nouvelle, puis la bulle éclate.",
+            "nature": "FICTIVE",
+            "natureLabel": "Fictif",
+            "maxDrawdown": 0.2,
+            "scenarioCode": "bulle-de-valmont",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "panique-bancaire",
+            "chapter": 2,
+            "position": 5,
+            "title": "La panique bancaire",
+            "summary": "Une banque inquiète ses déposants ; la peur devient une course aux guichets.",
+            "nature": "FICTIVE",
+            "natureLabel": "Fictif",
+            "maxDrawdown": 0.2,
+            "scenarioCode": "panique-bancaire",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "contagion",
+            "chapter": 2,
+            "position": 6,
+            "title": "La contagion",
+            "summary": "Une crise née dans un pays voisin gagne le vôtre.",
+            "nature": "FICTIVE",
+            "natureLabel": "Fictif",
+            "maxDrawdown": 0.18,
+            "scenarioCode": "contagion",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "choc-de-taux",
+            "chapter": 2,
+            "position": 7,
+            "title": "Le choc de taux de Valmont",
+            "summary": "La banque centrale relève ses taux plus vite que prévu ; les obligations chutent.",
+            "nature": "FICTIVE",
+            "natureLabel": "Fictif",
+            "maxDrawdown": 0.15,
+            "scenarioCode": "choc-de-taux-valmont",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          }
+        ]
+      },
+      {
+        "number": 3,
+        "title": "Les crises récentes",
+        "summary": "2008, 2010, 2011, 2020, 2022 : aux vrais cours quand l'historique les a.",
+        "levels": [
+          {
+            "code": "hausse-des-taux-2022",
+            "chapter": 3,
+            "position": 8,
+            "title": "La hausse des taux de 2022",
+            "summary": "Rejouez la fin de l'été 2022, quand la Réserve fédérale a refroidi les marchés avec les vrais cours.",
+            "nature": "REAL",
+            "natureLabel": "Réel",
+            "maxDrawdown": 0.15,
+            "scenarioCode": "taux-2022",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": [
+              {
+                "mic": "XNYS",
+                "name": "Intercontinental Exchange, Inc.",
+                "city": "New York"
+              },
+              {
+                "mic": "XCME",
+                "name": "CME Group",
+                "city": "Chicago"
+              }
+            ]
+          },
+          {
+            "code": "covid-2020",
+            "chapter": 3,
+            "position": 9,
+            "title": "Le choc du Covid-19",
+            "summary": "Rejouez le krach le plus rapide de l'histoire récente, et le rebond qui a suivi, avec les vrais cours de 2020.",
+            "nature": "REAL",
+            "natureLabel": "Réel",
+            "maxDrawdown": 0.15,
+            "scenarioCode": "covid-2020",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": [
+              {
+                "mic": "XNYS",
+                "name": "Intercontinental Exchange, Inc.",
+                "city": "New York"
+              },
+              {
+                "mic": "XCME",
+                "name": "CME Group",
+                "city": "Chicago"
+              }
+            ]
+          },
+          {
+            "code": "dette-2011",
+            "chapter": 3,
+            "position": 10,
+            "title": "La crise de la dette de 2011",
+            "summary": "L'été 2011 : la note des États-Unis abaissée, l'Europe inquiète pour la Grèce et l'Italie.",
+            "nature": "REAL",
+            "natureLabel": "Réel",
+            "maxDrawdown": 0.12,
+            "scenarioCode": "dette-2011",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": [
+              {
+                "mic": "XNYS",
+                "name": "Intercontinental Exchange, Inc.",
+                "city": "New York"
+              },
+              {
+                "mic": "XETR",
+                "name": "Deutsche Börse AG",
+                "city": "Frankfurt"
+              },
+              {
+                "mic": "XCME",
+                "name": "CME Group",
+                "city": "Chicago"
+              }
+            ]
+          },
+          {
+            "code": "krach-eclair-2010",
+            "chapter": 3,
+            "position": 11,
+            "title": "Le krach éclair de 2010",
+            "summary": "6 mai 2010 : en quelques minutes, la Bourse américaine perd près de 9 %, puis se reprend.",
+            "nature": "SIMULATED",
+            "natureLabel": "Simulé",
+            "maxDrawdown": 0.08,
+            "scenarioCode": "krach-eclair-2010",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "crise-2008",
+            "chapter": 3,
+            "position": 12,
+            "title": "La crise de 2008",
+            "summary": "Rejouez l'automne 2008, de la veille de la faillite de Lehman Brothers au point bas de novembre, avec les vrais cours.",
+            "nature": "REAL",
+            "natureLabel": "Réel",
+            "maxDrawdown": 0.15,
+            "scenarioCode": "crise-2008",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": [
+              {
+                "mic": "XNYS",
+                "name": "Intercontinental Exchange, Inc.",
+                "city": "New York"
+              },
+              {
+                "mic": "XCME",
+                "name": "CME Group",
+                "city": "Chicago"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": 4,
+        "title": "La longue histoire",
+        "summary": "De 1929 à 2000 : des crises simulées, calibrées sur les chiffres de l'époque.",
+        "levels": [
+          {
+            "code": "bulle-internet-2000",
+            "chapter": 4,
+            "position": 13,
+            "title": "La bulle Internet de 2000",
+            "summary": "Mars 2000 : les valeurs technologiques atteignent leur sommet, puis s'effondrent.",
+            "nature": "SIMULATED",
+            "natureLabel": "Simulé",
+            "maxDrawdown": 0.15,
+            "scenarioCode": "bulle-internet-2000",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "ltcm-1998",
+            "chapter": 4,
+            "position": 14,
+            "title": "La crise russe et LTCM, 1998",
+            "summary": "Août 1998 : la Russie fait défaut ; un fonds géant, LTCM, frôle la faillite.",
+            "nature": "SIMULATED",
+            "natureLabel": "Simulé",
+            "maxDrawdown": 0.12,
+            "scenarioCode": "ltcm-1998",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "crise-asiatique-1997",
+            "chapter": 4,
+            "position": 15,
+            "title": "La crise asiatique de 1997",
+            "summary": "Octobre 1997 : la Bourse de Hong Kong chute, puis Wall Street.",
+            "nature": "SIMULATED",
+            "natureLabel": "Simulé",
+            "maxDrawdown": 0.12,
+            "scenarioCode": "crise-asiatique-1997",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "lundi-noir-1987",
+            "chapter": 4,
+            "position": 16,
+            "title": "Le lundi noir de 1987",
+            "summary": "19 octobre 1987 : le Dow Jones perd 22,6 % en une seule séance.",
+            "nature": "SIMULATED",
+            "natureLabel": "Simulé",
+            "maxDrawdown": 0.1,
+            "scenarioCode": "lundi-noir-1987",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "jeudi-noir-1929",
+            "chapter": 4,
+            "position": 17,
+            "title": "Le jeudi noir de 1929",
+            "summary": "Octobre 1929 : le krach qui ouvre la Grande Dépression.",
+            "nature": "SIMULATED",
+            "natureLabel": "Simulé",
+            "maxDrawdown": 0.15,
+            "scenarioCode": "jeudi-noir-1929",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          }
+        ]
+      },
+      {
+        "number": 5,
+        "title": "Maîtrise",
+        "summary": "Les pires crises, avec une perte maximale plus stricte.",
+        "levels": [
+          {
+            "code": "crise-2008-maitrise",
+            "chapter": 5,
+            "position": 18,
+            "title": "La crise de 2008",
+            "summary": "Rejouez l'automne 2008, de la veille de la faillite de Lehman Brothers au point bas de novembre, avec les vrais cours.",
+            "nature": "REAL",
+            "natureLabel": "Réel",
+            "maxDrawdown": 0.08,
+            "scenarioCode": "crise-2008",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": [
+              {
+                "mic": "XNYS",
+                "name": "Intercontinental Exchange, Inc.",
+                "city": "New York"
+              },
+              {
+                "mic": "XCME",
+                "name": "CME Group",
+                "city": "Chicago"
+              }
+            ]
+          },
+          {
+            "code": "jeudi-noir-1929-maitrise",
+            "chapter": 5,
+            "position": 19,
+            "title": "Le jeudi noir de 1929",
+            "summary": "Octobre 1929 : le krach qui ouvre la Grande Dépression.",
+            "nature": "SIMULATED",
+            "natureLabel": "Simulé",
+            "maxDrawdown": 0.08,
+            "scenarioCode": "jeudi-noir-1929",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "tempete-parfaite",
+            "chapter": 5,
+            "position": 20,
+            "title": "La tempête parfaite",
+            "summary": "Taux qui montent, krach et marché bloqué en même temps.",
+            "nature": "FICTIVE",
+            "natureLabel": "Fictif",
+            "maxDrawdown": 0.1,
+            "scenarioCode": "tempete-parfaite",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          }
+        ]
+      }
+    ],
+    "totalScore": 0,
+    "passedLevels": 0,
+    "levelCount": 20,
+    "disclaimer": "Simulation éducative — pas un conseil en investissement."
+  },
+  "locked": {
+    "type": "about:blank",
+    "title": "Règle non respectée",
+    "status": 422,
+    "detail": "Ce niveau s'ouvre quand le précédent est réussi.",
+    "code": "LEVEL_LOCKED"
+  },
+  "started": {
+    "id": "694b2057-0413-43bf-a15d-29aeac29a539",
+    "levelCode": "marche-tranquille",
+    "levelTitle": "Le marché tranquille",
+    "nature": "FICTIVE",
+    "natureLabel": "Fictif",
+    "maxDrawdownAllowed": 0.15,
+    "drawdownSoFar": 0.0,
+    "nextLevelCode": "la-rumeur",
+    "scenarioRunId": "9de0f937-f091-4fe7-8b31-b16802f8d2c8",
+    "status": "PLAYING",
+    "finalReturn": null,
+    "maxDrawdown": null,
+    "score": null,
+    "happened": [],
+    "better": [],
+    "startedAt": "2026-10-27T14:00:00Z",
+    "finishedAt": null,
+    "disclaimer": "Simulation éducative — pas un conseil en investissement."
+  },
+  "startedScenario": {
+    "id": "9de0f937-f091-4fe7-8b31-b16802f8d2c8",
+    "scenario": {
+      "code": "marche-tranquille",
+      "title": "Le marché tranquille",
+      "summary": "Un marché calme qui monte doucement : apprendre à ne pas trop agir.",
+      "context": "La Brasserie Lumen, entreprise de Valmont, publie des résultats réguliers. Votre portefeuille est investi à 60 % dans ses actions et à 30 % en obligations de Valmont.",
+      "inspiration": "Monde fictif : entreprises, pays et chiffres inventés pour comprendre le phénomène.",
+      "capital": "100000",
+      "currency": "USD",
+      "sessionCount": 20,
+      "assets": [
+        {
+          "code": "LUMEN",
+          "name": "Actions de la Brasserie Lumen",
+          "assetClass": "EQUITY"
+        },
+        {
+          "code": "OBLIG",
+          "name": "Obligation de l'État de Valmont à 10 ans",
+          "assetClass": "BOND"
+        },
+        {
+          "code": "OR",
+          "name": "Or",
+          "assetClass": "COMMODITY"
+        }
+      ],
+      "allocation": {
+        "LUMEN": 0.6,
+        "OBLIG": 0.3
+      },
+      "objective": {
+        "kind": "BEAT_REFERENCE",
+        "threshold": null,
+        "text": "Faire mieux que l'investisseur passif, qui garde sa répartition de départ."
+      },
+      "history": null
+    },
+    "status": "IN_PROGRESS",
+    "step": 0,
+    "sessionCount": 20,
+    "seed": 394689484,
+    "cash": "10000.00",
+    "value": "100000.00",
+    "returnSinceStart": 0.0,
+    "referenceReturnSinceStart": 0.0,
+    "positions": [
+      {
+        "asset": "LUMEN",
+        "quantity": "600",
+        "price": "100.00",
+        "value": "60000.00"
+      },
+      {
+        "asset": "OBLIG",
+        "quantity": "300",
+        "price": "100.00",
+        "value": "30000.00"
+      },
+      {
+        "asset": "OR",
+        "quantity": "0",
+        "price": "100.00",
+        "value": "0.00"
+      }
+    ],
+    "sessions": [
+      {
+        "session": 0,
+        "closes": {
+          "OR": "100.00",
+          "LUMEN": "100.00",
+          "OBLIG": "100.00"
+        },
+        "value": "100000.00",
+        "referenceValue": "100000.00"
+      }
+    ],
+    "phases": [],
+    "pending": [],
+    "trades": [],
+    "startedAt": "2026-10-27T14:00:00Z",
+    "finishedAt": null,
+    "debrief": null
+  },
+  "toolsEarly": {
+    "asset": "LUMEN",
+    "assetName": "Actions de la Brasserie Lumen",
+    "step": 0,
+    "lastClose": "100.00",
+    "horizon": 5,
+    "projections": [
+      {
+        "code": "GBM",
+        "label": "Mouvement brownien géométrique",
+        "isApplicable": false,
+        "explanation": "Encore 5 séances à jouer pour calibrer.",
+        "low": null,
+        "median": null,
+        "high": null,
+        "lossProbability": null
+      },
+      {
+        "code": "MERTON",
+        "label": "Merton, avec des sauts",
+        "isApplicable": false,
+        "explanation": "Encore 5 séances à jouer pour calibrer.",
+        "low": null,
+        "median": null,
+        "high": null,
+        "lossProbability": null
+      },
+      {
+        "code": "ORNSTEIN_UHLENBECK",
+        "label": "Ornstein-Uhlenbeck, retour à la moyenne",
+        "isApplicable": false,
+        "explanation": "Encore 5 séances à jouer pour calibrer.",
+        "low": null,
+        "median": null,
+        "high": null,
+        "lossProbability": null
+      }
+    ],
+    "strategies": [
+      {
+        "templateId": "moving-average-crossover",
+        "name": "Croisement de moyennes mobiles",
+        "settings": "Moyenne courte : 3 séances ; Moyenne longue : 8 séances",
+        "action": "WAIT",
+        "explanation": "Il faut 9 séances jouées pour décider."
+      },
+      {
+        "templateId": "rsi-reversal",
+        "name": "RSI : survente et surachat",
+        "settings": "Période du RSI : 5 séances",
+        "action": "WAIT",
+        "explanation": "Il faut 6 séances jouées pour décider."
+      },
+      {
+        "templateId": "momentum",
+        "name": "Momentum",
+        "settings": "Recul : 5 séances",
+        "action": "WAIT",
+        "explanation": "Il faut 6 séances jouées pour décider."
+      },
+      {
+        "templateId": "mean-reversion",
+        "name": "Retour à la moyenne",
+        "settings": "Période : 5 séances",
+        "action": "WAIT",
+        "explanation": "Il faut 6 séances jouées pour décider."
+      }
+    ],
+    "agent": {
+      "isApplicable": false,
+      "explanation": "L'agent attend quelques séances de plus pour s'entraîner.",
+      "shouldInvest": null,
+      "valueInvested": null,
+      "valueInCash": null,
+      "agentAverageReturn": null,
+      "referenceAverageReturn": null
+    },
+    "method": "Chaque avis est tiré des seules séances déjà jouées. Les modèles et l'agent tirent des histoires synthétiques calibrées sur ces séances : ils décrivent ce qui est plausible, pas ce qui va arriver. Vos ordres restent les vôtres, avec le même modèle d'exécution que le trading.",
+    "disclaimer": "Simulation éducative — pas un conseil en investissement."
+  },
+  "playing": {
+    "id": "694b2057-0413-43bf-a15d-29aeac29a539",
+    "levelCode": "marche-tranquille",
+    "levelTitle": "Le marché tranquille",
+    "nature": "FICTIVE",
+    "natureLabel": "Fictif",
+    "maxDrawdownAllowed": 0.15,
+    "drawdownSoFar": 0.005885051189209764,
+    "nextLevelCode": "la-rumeur",
+    "scenarioRunId": "9de0f937-f091-4fe7-8b31-b16802f8d2c8",
+    "status": "PLAYING",
+    "finalReturn": null,
+    "maxDrawdown": null,
+    "score": null,
+    "happened": [],
+    "better": [],
+    "startedAt": "2026-10-27T14:00:00Z",
+    "finishedAt": null,
+    "disclaimer": "Simulation éducative — pas un conseil en investissement."
+  },
+  "playingScenario": {
+    "id": "9de0f937-f091-4fe7-8b31-b16802f8d2c8",
+    "scenario": {
+      "code": "marche-tranquille",
+      "title": "Le marché tranquille",
+      "summary": "Un marché calme qui monte doucement : apprendre à ne pas trop agir.",
+      "context": "La Brasserie Lumen, entreprise de Valmont, publie des résultats réguliers. Votre portefeuille est investi à 60 % dans ses actions et à 30 % en obligations de Valmont.",
+      "inspiration": "Monde fictif : entreprises, pays et chiffres inventés pour comprendre le phénomène.",
+      "capital": "100000",
+      "currency": "USD",
+      "sessionCount": 20,
+      "assets": [
+        {
+          "code": "LUMEN",
+          "name": "Actions de la Brasserie Lumen",
+          "assetClass": "EQUITY"
+        },
+        {
+          "code": "OBLIG",
+          "name": "Obligation de l'État de Valmont à 10 ans",
+          "assetClass": "BOND"
+        },
+        {
+          "code": "OR",
+          "name": "Or",
+          "assetClass": "COMMODITY"
+        }
+      ],
+      "allocation": {
+        "LUMEN": 0.6,
+        "OBLIG": 0.3
+      },
+      "objective": {
+        "kind": "BEAT_REFERENCE",
+        "threshold": null,
+        "text": "Faire mieux que l'investisseur passif, qui garde sa répartition de départ."
+      },
+      "history": null
+    },
+    "status": "IN_PROGRESS",
+    "step": 10,
+    "sessionCount": 20,
+    "seed": 394689484,
+    "cash": "10000.00",
+    "value": "101860.00",
+    "returnSinceStart": 0.0186,
+    "referenceReturnSinceStart": 0.0186,
+    "positions": [
+      {
+        "asset": "LUMEN",
+        "quantity": "600",
+        "price": "103.00",
+        "value": "61800.00"
+      },
+      {
+        "asset": "OBLIG",
+        "quantity": "300",
+        "price": "100.20",
+        "value": "30060.00"
+      },
+      {
+        "asset": "OR",
+        "quantity": "0",
+        "price": "100.00",
+        "value": "0.00"
+      }
+    ],
+    "sessions": [
+      {
+        "session": 0,
+        "closes": {
+          "OR": "100.00",
+          "LUMEN": "100.00",
+          "OBLIG": "100.00"
+        },
+        "value": "100000.00",
+        "referenceValue": "100000.00"
+      },
+      {
+        "session": 1,
+        "closes": {
+          "OR": "99.65",
+          "LUMEN": "101.08",
+          "OBLIG": "99.96"
+        },
+        "value": "100636.00",
+        "referenceValue": "100636.00"
+      },
+      {
+        "session": 2,
+        "closes": {
+          "OR": "101.16",
+          "LUMEN": "101.54",
+          "OBLIG": "99.72"
+        },
+        "value": "100840.00",
+        "referenceValue": "100840.00"
+      },
+      {
+        "session": 3,
+        "closes": {
+          "OR": "101.29",
+          "LUMEN": "100.81",
+          "OBLIG": "99.80"
+        },
+        "value": "100426.00",
+        "referenceValue": "100426.00"
+      },
+      {
+        "session": 4,
+        "closes": {
+          "OR": "101.69",
+          "LUMEN": "100.87",
+          "OBLIG": "100.22"
+        },
+        "value": "100588.00",
+        "referenceValue": "100588.00"
+      },
+      {
+        "session": 5,
+        "closes": {
+          "OR": "100.99",
+          "LUMEN": "101.41",
+          "OBLIG": "100.27"
+        },
+        "value": "100927.00",
+        "referenceValue": "100927.00"
+      },
+      {
+        "session": 6,
+        "closes": {
+          "OR": "100.99",
+          "LUMEN": "101.96",
+          "OBLIG": "100.14"
+        },
+        "value": "101218.00",
+        "referenceValue": "101218.00"
+      },
+      {
+        "session": 7,
+        "closes": {
+          "OR": "101.61",
+          "LUMEN": "103.77",
+          "OBLIG": "100.24"
+        },
+        "value": "102334.00",
+        "referenceValue": "102334.00"
+      },
+      {
+        "session": 8,
+        "closes": {
+          "OR": "101.64",
+          "LUMEN": "103.56",
+          "OBLIG": "100.33"
+        },
+        "value": "102235.00",
+        "referenceValue": "102235.00"
+      },
+      {
+        "session": 9,
+        "closes": {
+          "OR": "101.20",
+          "LUMEN": "104.08",
+          "OBLIG": "100.05"
+        },
+        "value": "102463.00",
+        "referenceValue": "102463.00"
+      },
+      {
+        "session": 10,
+        "closes": {
+          "OR": "100.00",
+          "LUMEN": "103.00",
+          "OBLIG": "100.20"
+        },
+        "value": "101860.00",
+        "referenceValue": "101860.00"
+      }
+    ],
+    "phases": [
+      {
+        "firstSession": 1,
+        "title": "Des semaines sans histoire",
+        "headline": "Les ventes de Lumen progressent comme prévu.",
+        "liquidityFactor": 1.0
+      }
+    ],
+    "pending": [],
+    "trades": [],
+    "startedAt": "2026-10-27T14:00:00Z",
+    "finishedAt": null,
+    "debrief": null
+  },
+  "tools": {
+    "asset": "LUMEN",
+    "assetName": "Actions de la Brasserie Lumen",
+    "step": 10,
+    "lastClose": "103.00",
+    "horizon": 5,
+    "projections": [
+      {
+        "code": "GBM",
+        "label": "Mouvement brownien géométrique",
+        "isApplicable": true,
+        "explanation": "Dérive 0,30 % et volatilité 0,82 % par séance, tirées des séances jouées.",
+        "low": 101.36804796352048,
+        "median": 104.54124251372889,
+        "high": 107.43477434896079,
+        "lossProbability": 0.218
+      },
+      {
+        "code": "MERTON",
+        "label": "Merton, avec des sauts",
+        "isApplicable": true,
+        "explanation": "Aucune séance jouée n'est un saut (plus de 3 écarts-types) : Merton se confond ici avec le GBM.",
+        "low": 101.36804796352048,
+        "median": 104.54124251372889,
+        "high": 107.43477434896079,
+        "lossProbability": 0.218
+      },
+      {
+        "code": "ORNSTEIN_UHLENBECK",
+        "label": "Ornstein-Uhlenbeck, retour à la moyenne",
+        "isApplicable": true,
+        "explanation": "Le cours revient vers 103,01 ; demi-vie de l'écart : 2,2 séances.",
+        "low": 101.37302665188312,
+        "median": 103.01499377602224,
+        "high": 104.5975109973148,
+        "lossProbability": 0.498
+      }
+    ],
+    "strategies": [
+      {
+        "templateId": "moving-average-crossover",
+        "name": "Croisement de moyennes mobiles",
+        "settings": "Moyenne courte : 3 séances ; Moyenne longue : 8 séances",
+        "action": "HOLD",
+        "explanation": "Aucune condition de sortie : elle garderait la position."
+      },
+      {
+        "templateId": "rsi-reversal",
+        "name": "RSI : survente et surachat",
+        "settings": "Période du RSI : 5 séances",
+        "action": "HOLD",
+        "explanation": "Aucune condition de sortie : elle garderait la position."
+      },
+      {
+        "templateId": "momentum",
+        "name": "Momentum",
+        "settings": "Recul : 5 séances",
+        "action": "HOLD",
+        "explanation": "Aucune condition de sortie : elle garderait la position."
+      },
+      {
+        "templateId": "mean-reversion",
+        "name": "Retour à la moyenne",
+        "settings": "Période : 5 séances",
+        "action": "HOLD",
+        "explanation": "Aucune condition de sortie : elle garderait la position."
+      }
+    ],
+    "agent": {
+      "isApplicable": true,
+      "explanation": "Sur 200 histoires d'essai, l'agent fait en moyenne +2,5 % et « rester investi » +2,9 %.",
+      "shouldInvest": true,
+      "valueInvested": 0.048821563067297916,
+      "valueInCash": 0.03730736958756494,
+      "agentAverageReturn": 0.025216385230624985,
+      "referenceAverageReturn": 0.02864456769859924
+    },
+    "method": "Chaque avis est tiré des seules séances déjà jouées. Les modèles et l'agent tirent des histoires synthétiques calibrées sur ces séances : ils décrivent ce qui est plausible, pas ce qui va arriver. Vos ordres restent les vôtres, avec le même modèle d'exécution que le trading.",
+    "disclaimer": "Simulation éducative — pas un conseil en investissement."
+  },
+  "passed": {
+    "id": "694b2057-0413-43bf-a15d-29aeac29a539",
+    "levelCode": "marche-tranquille",
+    "levelTitle": "Le marché tranquille",
+    "nature": "FICTIVE",
+    "natureLabel": "Fictif",
+    "maxDrawdownAllowed": 0.15,
+    "drawdownSoFar": 0.012531352781003875,
+    "nextLevelCode": "la-rumeur",
+    "scenarioRunId": "9de0f937-f091-4fe7-8b31-b16802f8d2c8",
+    "status": "PASSED",
+    "finalReturn": 0.03156,
+    "maxDrawdown": 0.012531352781003875,
+    "score": 277,
+    "happened": [
+      "« Des semaines sans histoire » : Les ventes de Lumen progressent comme prévu. Actions de la Brasserie Lumen +3,0 %, Or 0,0 % ; votre portefeuille +1,9 %.",
+      "« Un trimestre solide » : Lumen confirme ses objectifs ; le marché reste calme. Actions de la Brasserie Lumen +2,0 %, Obligation de l'État de Valmont à 10 ans +0,2 % ; votre portefeuille +1,3 %.",
+      "Vous finissez à +3,2 %, l'investisseur passif à +3,2 %."
+    ],
+    "better": ["Rien à redire : gain, contrainte respectée, et aucune occasion manquée."],
+    "startedAt": "2026-10-27T14:00:00Z",
+    "finishedAt": "2026-10-27T14:00:00Z",
+    "disclaimer": "Simulation éducative — pas un conseil en investissement."
+  },
+  "finishedScenario": {
+    "id": "9de0f937-f091-4fe7-8b31-b16802f8d2c8",
+    "scenario": {
+      "code": "marche-tranquille",
+      "title": "Le marché tranquille",
+      "summary": "Un marché calme qui monte doucement : apprendre à ne pas trop agir.",
+      "context": "La Brasserie Lumen, entreprise de Valmont, publie des résultats réguliers. Votre portefeuille est investi à 60 % dans ses actions et à 30 % en obligations de Valmont.",
+      "inspiration": "Monde fictif : entreprises, pays et chiffres inventés pour comprendre le phénomène.",
+      "capital": "100000",
+      "currency": "USD",
+      "sessionCount": 20,
+      "assets": [
+        {
+          "code": "LUMEN",
+          "name": "Actions de la Brasserie Lumen",
+          "assetClass": "EQUITY"
+        },
+        {
+          "code": "OBLIG",
+          "name": "Obligation de l'État de Valmont à 10 ans",
+          "assetClass": "BOND"
+        },
+        {
+          "code": "OR",
+          "name": "Or",
+          "assetClass": "COMMODITY"
+        }
+      ],
+      "allocation": {
+        "LUMEN": 0.6,
+        "OBLIG": 0.3
+      },
+      "objective": {
+        "kind": "BEAT_REFERENCE",
+        "threshold": null,
+        "text": "Faire mieux que l'investisseur passif, qui garde sa répartition de départ."
+      },
+      "history": null
+    },
+    "status": "FINISHED",
+    "step": 20,
+    "sessionCount": 20,
+    "seed": 394689484,
+    "cash": "10000.00",
+    "value": "103156.00",
+    "returnSinceStart": 0.03156,
+    "referenceReturnSinceStart": 0.03156,
+    "positions": [
+      {
+        "asset": "LUMEN",
+        "quantity": "600",
+        "price": "105.06",
+        "value": "63036.00"
+      },
+      {
+        "asset": "OBLIG",
+        "quantity": "300",
+        "price": "100.40",
+        "value": "30120.00"
+      },
+      {
+        "asset": "OR",
+        "quantity": "0",
+        "price": "101.00",
+        "value": "0.00"
+      }
+    ],
+    "sessions": [
+      {
+        "session": 0,
+        "closes": {
+          "OR": "100.00",
+          "LUMEN": "100.00",
+          "OBLIG": "100.00"
+        },
+        "value": "100000.00",
+        "referenceValue": "100000.00"
+      },
+      {
+        "session": 1,
+        "closes": {
+          "OR": "99.65",
+          "LUMEN": "101.08",
+          "OBLIG": "99.96"
+        },
+        "value": "100636.00",
+        "referenceValue": "100636.00"
+      },
+      {
+        "session": 2,
+        "closes": {
+          "OR": "101.16",
+          "LUMEN": "101.54",
+          "OBLIG": "99.72"
+        },
+        "value": "100840.00",
+        "referenceValue": "100840.00"
+      },
+      {
+        "session": 3,
+        "closes": {
+          "OR": "101.29",
+          "LUMEN": "100.81",
+          "OBLIG": "99.80"
+        },
+        "value": "100426.00",
+        "referenceValue": "100426.00"
+      },
+      {
+        "session": 4,
+        "closes": {
+          "OR": "101.69",
+          "LUMEN": "100.87",
+          "OBLIG": "100.22"
+        },
+        "value": "100588.00",
+        "referenceValue": "100588.00"
+      },
+      {
+        "session": 5,
+        "closes": {
+          "OR": "100.99",
+          "LUMEN": "101.41",
+          "OBLIG": "100.27"
+        },
+        "value": "100927.00",
+        "referenceValue": "100927.00"
+      },
+      {
+        "session": 6,
+        "closes": {
+          "OR": "100.99",
+          "LUMEN": "101.96",
+          "OBLIG": "100.14"
+        },
+        "value": "101218.00",
+        "referenceValue": "101218.00"
+      },
+      {
+        "session": 7,
+        "closes": {
+          "OR": "101.61",
+          "LUMEN": "103.77",
+          "OBLIG": "100.24"
+        },
+        "value": "102334.00",
+        "referenceValue": "102334.00"
+      },
+      {
+        "session": 8,
+        "closes": {
+          "OR": "101.64",
+          "LUMEN": "103.56",
+          "OBLIG": "100.33"
+        },
+        "value": "102235.00",
+        "referenceValue": "102235.00"
+      },
+      {
+        "session": 9,
+        "closes": {
+          "OR": "101.20",
+          "LUMEN": "104.08",
+          "OBLIG": "100.05"
+        },
+        "value": "102463.00",
+        "referenceValue": "102463.00"
+      },
+      {
+        "session": 10,
+        "closes": {
+          "OR": "100.00",
+          "LUMEN": "103.00",
+          "OBLIG": "100.20"
+        },
+        "value": "101860.00",
+        "referenceValue": "101860.00"
+      },
+      {
+        "session": 11,
+        "closes": {
+          "OR": "100.69",
+          "LUMEN": "103.05",
+          "OBLIG": "99.98"
+        },
+        "value": "101824.00",
+        "referenceValue": "101824.00"
+      },
+      {
+        "session": 12,
+        "closes": {
+          "OR": "100.27",
+          "LUMEN": "101.80",
+          "OBLIG": "100.33"
+        },
+        "value": "101179.00",
+        "referenceValue": "101179.00"
+      },
+      {
+        "session": 13,
+        "closes": {
+          "OR": "100.91",
+          "LUMEN": "102.15",
+          "OBLIG": "100.31"
+        },
+        "value": "101383.00",
+        "referenceValue": "101383.00"
+      },
+      {
+        "session": 14,
+        "closes": {
+          "OR": "101.47",
+          "LUMEN": "102.59",
+          "OBLIG": "100.65"
+        },
+        "value": "101749.00",
+        "referenceValue": "101749.00"
+      },
+      {
+        "session": 15,
+        "closes": {
+          "OR": "101.82",
+          "LUMEN": "102.82",
+          "OBLIG": "100.57"
+        },
+        "value": "101863.00",
+        "referenceValue": "101863.00"
+      },
+      {
+        "session": 16,
+        "closes": {
+          "OR": "100.86",
+          "LUMEN": "103.95",
+          "OBLIG": "100.54"
+        },
+        "value": "102532.00",
+        "referenceValue": "102532.00"
+      },
+      {
+        "session": 17,
+        "closes": {
+          "OR": "101.56",
+          "LUMEN": "103.44",
+          "OBLIG": "100.29"
+        },
+        "value": "102151.00",
+        "referenceValue": "102151.00"
+      },
+      {
+        "session": 18,
+        "closes": {
+          "OR": "101.38",
+          "LUMEN": "103.14",
+          "OBLIG": "100.46"
+        },
+        "value": "102022.00",
+        "referenceValue": "102022.00"
+      },
+      {
+        "session": 19,
+        "closes": {
+          "OR": "101.67",
+          "LUMEN": "104.14",
+          "OBLIG": "100.54"
+        },
+        "value": "102646.00",
+        "referenceValue": "102646.00"
+      },
+      {
+        "session": 20,
+        "closes": {
+          "OR": "101.00",
+          "LUMEN": "105.06",
+          "OBLIG": "100.40"
+        },
+        "value": "103156.00",
+        "referenceValue": "103156.00"
+      }
+    ],
+    "phases": [
+      {
+        "firstSession": 1,
+        "title": "Des semaines sans histoire",
+        "headline": "Les ventes de Lumen progressent comme prévu.",
+        "liquidityFactor": 1.0
+      },
+      {
+        "firstSession": 11,
+        "title": "Un trimestre solide",
+        "headline": "Lumen confirme ses objectifs ; le marché reste calme.",
+        "liquidityFactor": 1.0
+      }
+    ],
+    "pending": [],
+    "trades": [],
+    "startedAt": "2026-10-27T14:00:00Z",
+    "finishedAt": "2026-10-27T14:00:00Z",
+    "debrief": {
+      "isObjectiveMet": false,
+      "finalValue": "103156.00",
+      "totalReturn": 0.03156,
+      "maxDrawdown": 0.012531352781003875,
+      "referenceFinalValue": "103156.00",
+      "referenceReturn": 0.03156,
+      "referenceDrawdown": 0.012531352781003875,
+      "lesson": "Sur un marché calme, chaque aller-retour coûte des frais sans rien rapporter : rester investi et laisser faire est souvent le meilleur choix.",
+      "phases": [
+        {
+          "title": "Des semaines sans histoire",
+          "headline": "Les ventes de Lumen progressent comme prévu.",
+          "firstSession": 1,
+          "lastSession": 10,
+          "moves": {
+            "LUMEN": 0.03,
+            "OBLIG": 0.002,
+            "OR": 0.0
+          },
+          "liquidityFactor": 1.0
+        },
+        {
+          "title": "Un trimestre solide",
+          "headline": "Lumen confirme ses objectifs ; le marché reste calme.",
+          "firstSession": 11,
+          "lastSession": 20,
+          "moves": {
+            "LUMEN": 0.02,
+            "OBLIG": 0.001996007984031936,
+            "OR": 0.01
+          },
+          "liquidityFactor": 1.0
+        }
+      ]
+    }
+  },
+  "roomAfterPass": {
+    "chapters": [
+      {
+        "number": 1,
+        "title": "Premiers réflexes",
+        "summary": "Des marchés inventés pour apprendre à ne pas agir trop vite.",
+        "levels": [
+          {
+            "code": "marche-tranquille",
+            "chapter": 1,
+            "position": 1,
+            "title": "Le marché tranquille",
+            "summary": "Un marché calme qui monte doucement : apprendre à ne pas trop agir.",
+            "nature": "FICTIVE",
+            "natureLabel": "Fictif",
+            "maxDrawdown": 0.15,
+            "scenarioCode": "marche-tranquille",
+            "isOpen": true,
+            "isPassed": true,
+            "bestScore": 277,
+            "attempts": 1,
+            "places": []
+          },
+          {
+            "code": "la-rumeur",
+            "chapter": 1,
+            "position": 2,
+            "title": "La rumeur",
+            "summary": "Une rumeur de rachat fait bondir une action, puis elle est démentie.",
+            "nature": "FICTIVE",
+            "natureLabel": "Fictif",
+            "maxDrawdown": 0.15,
+            "scenarioCode": "la-rumeur",
+            "isOpen": true,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "etude-de-marche",
+            "chapter": 1,
+            "position": 3,
+            "title": "L'étude de marché",
+            "summary": "Une étude change le regard sur un secteur : un gagnant, un perdant.",
+            "nature": "FICTIVE",
+            "natureLabel": "Fictif",
+            "maxDrawdown": 0.12,
+            "scenarioCode": "etude-de-marche",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "title": "Les grands mécanismes",
+        "summary": "Bulle, panique, contagion, choc de taux : ce qui fait basculer un marché.",
+        "levels": [
+          {
+            "code": "la-bulle",
+            "chapter": 2,
+            "position": 4,
+            "title": "La bulle de Nuvola",
+            "summary": "Les actions d'une jeune entreprise s'envolent sans raison nouvelle, puis la bulle éclate.",
+            "nature": "FICTIVE",
+            "natureLabel": "Fictif",
+            "maxDrawdown": 0.2,
+            "scenarioCode": "bulle-de-valmont",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "panique-bancaire",
+            "chapter": 2,
+            "position": 5,
+            "title": "La panique bancaire",
+            "summary": "Une banque inquiète ses déposants ; la peur devient une course aux guichets.",
+            "nature": "FICTIVE",
+            "natureLabel": "Fictif",
+            "maxDrawdown": 0.2,
+            "scenarioCode": "panique-bancaire",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "contagion",
+            "chapter": 2,
+            "position": 6,
+            "title": "La contagion",
+            "summary": "Une crise née dans un pays voisin gagne le vôtre.",
+            "nature": "FICTIVE",
+            "natureLabel": "Fictif",
+            "maxDrawdown": 0.18,
+            "scenarioCode": "contagion",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "choc-de-taux",
+            "chapter": 2,
+            "position": 7,
+            "title": "Le choc de taux de Valmont",
+            "summary": "La banque centrale relève ses taux plus vite que prévu ; les obligations chutent.",
+            "nature": "FICTIVE",
+            "natureLabel": "Fictif",
+            "maxDrawdown": 0.15,
+            "scenarioCode": "choc-de-taux-valmont",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          }
+        ]
+      },
+      {
+        "number": 3,
+        "title": "Les crises récentes",
+        "summary": "2008, 2010, 2011, 2020, 2022 : aux vrais cours quand l'historique les a.",
+        "levels": [
+          {
+            "code": "hausse-des-taux-2022",
+            "chapter": 3,
+            "position": 8,
+            "title": "La hausse des taux de 2022",
+            "summary": "Rejouez la fin de l'été 2022, quand la Réserve fédérale a refroidi les marchés avec les vrais cours.",
+            "nature": "REAL",
+            "natureLabel": "Réel",
+            "maxDrawdown": 0.15,
+            "scenarioCode": "taux-2022",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": [
+              {
+                "mic": "XNYS",
+                "name": "Intercontinental Exchange, Inc.",
+                "city": "New York"
+              },
+              {
+                "mic": "XCME",
+                "name": "CME Group",
+                "city": "Chicago"
+              }
+            ]
+          },
+          {
+            "code": "covid-2020",
+            "chapter": 3,
+            "position": 9,
+            "title": "Le choc du Covid-19",
+            "summary": "Rejouez le krach le plus rapide de l'histoire récente, et le rebond qui a suivi, avec les vrais cours de 2020.",
+            "nature": "REAL",
+            "natureLabel": "Réel",
+            "maxDrawdown": 0.15,
+            "scenarioCode": "covid-2020",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": [
+              {
+                "mic": "XNYS",
+                "name": "Intercontinental Exchange, Inc.",
+                "city": "New York"
+              },
+              {
+                "mic": "XCME",
+                "name": "CME Group",
+                "city": "Chicago"
+              }
+            ]
+          },
+          {
+            "code": "dette-2011",
+            "chapter": 3,
+            "position": 10,
+            "title": "La crise de la dette de 2011",
+            "summary": "L'été 2011 : la note des États-Unis abaissée, l'Europe inquiète pour la Grèce et l'Italie.",
+            "nature": "REAL",
+            "natureLabel": "Réel",
+            "maxDrawdown": 0.12,
+            "scenarioCode": "dette-2011",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": [
+              {
+                "mic": "XNYS",
+                "name": "Intercontinental Exchange, Inc.",
+                "city": "New York"
+              },
+              {
+                "mic": "XETR",
+                "name": "Deutsche Börse AG",
+                "city": "Frankfurt"
+              },
+              {
+                "mic": "XCME",
+                "name": "CME Group",
+                "city": "Chicago"
+              }
+            ]
+          },
+          {
+            "code": "krach-eclair-2010",
+            "chapter": 3,
+            "position": 11,
+            "title": "Le krach éclair de 2010",
+            "summary": "6 mai 2010 : en quelques minutes, la Bourse américaine perd près de 9 %, puis se reprend.",
+            "nature": "SIMULATED",
+            "natureLabel": "Simulé",
+            "maxDrawdown": 0.08,
+            "scenarioCode": "krach-eclair-2010",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "crise-2008",
+            "chapter": 3,
+            "position": 12,
+            "title": "La crise de 2008",
+            "summary": "Rejouez l'automne 2008, de la veille de la faillite de Lehman Brothers au point bas de novembre, avec les vrais cours.",
+            "nature": "REAL",
+            "natureLabel": "Réel",
+            "maxDrawdown": 0.15,
+            "scenarioCode": "crise-2008",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": [
+              {
+                "mic": "XNYS",
+                "name": "Intercontinental Exchange, Inc.",
+                "city": "New York"
+              },
+              {
+                "mic": "XCME",
+                "name": "CME Group",
+                "city": "Chicago"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "number": 4,
+        "title": "La longue histoire",
+        "summary": "De 1929 à 2000 : des crises simulées, calibrées sur les chiffres de l'époque.",
+        "levels": [
+          {
+            "code": "bulle-internet-2000",
+            "chapter": 4,
+            "position": 13,
+            "title": "La bulle Internet de 2000",
+            "summary": "Mars 2000 : les valeurs technologiques atteignent leur sommet, puis s'effondrent.",
+            "nature": "SIMULATED",
+            "natureLabel": "Simulé",
+            "maxDrawdown": 0.15,
+            "scenarioCode": "bulle-internet-2000",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "ltcm-1998",
+            "chapter": 4,
+            "position": 14,
+            "title": "La crise russe et LTCM, 1998",
+            "summary": "Août 1998 : la Russie fait défaut ; un fonds géant, LTCM, frôle la faillite.",
+            "nature": "SIMULATED",
+            "natureLabel": "Simulé",
+            "maxDrawdown": 0.12,
+            "scenarioCode": "ltcm-1998",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "crise-asiatique-1997",
+            "chapter": 4,
+            "position": 15,
+            "title": "La crise asiatique de 1997",
+            "summary": "Octobre 1997 : la Bourse de Hong Kong chute, puis Wall Street.",
+            "nature": "SIMULATED",
+            "natureLabel": "Simulé",
+            "maxDrawdown": 0.12,
+            "scenarioCode": "crise-asiatique-1997",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "lundi-noir-1987",
+            "chapter": 4,
+            "position": 16,
+            "title": "Le lundi noir de 1987",
+            "summary": "19 octobre 1987 : le Dow Jones perd 22,6 % en une seule séance.",
+            "nature": "SIMULATED",
+            "natureLabel": "Simulé",
+            "maxDrawdown": 0.1,
+            "scenarioCode": "lundi-noir-1987",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "jeudi-noir-1929",
+            "chapter": 4,
+            "position": 17,
+            "title": "Le jeudi noir de 1929",
+            "summary": "Octobre 1929 : le krach qui ouvre la Grande Dépression.",
+            "nature": "SIMULATED",
+            "natureLabel": "Simulé",
+            "maxDrawdown": 0.15,
+            "scenarioCode": "jeudi-noir-1929",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          }
+        ]
+      },
+      {
+        "number": 5,
+        "title": "Maîtrise",
+        "summary": "Les pires crises, avec une perte maximale plus stricte.",
+        "levels": [
+          {
+            "code": "crise-2008-maitrise",
+            "chapter": 5,
+            "position": 18,
+            "title": "La crise de 2008",
+            "summary": "Rejouez l'automne 2008, de la veille de la faillite de Lehman Brothers au point bas de novembre, avec les vrais cours.",
+            "nature": "REAL",
+            "natureLabel": "Réel",
+            "maxDrawdown": 0.08,
+            "scenarioCode": "crise-2008",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": [
+              {
+                "mic": "XNYS",
+                "name": "Intercontinental Exchange, Inc.",
+                "city": "New York"
+              },
+              {
+                "mic": "XCME",
+                "name": "CME Group",
+                "city": "Chicago"
+              }
+            ]
+          },
+          {
+            "code": "jeudi-noir-1929-maitrise",
+            "chapter": 5,
+            "position": 19,
+            "title": "Le jeudi noir de 1929",
+            "summary": "Octobre 1929 : le krach qui ouvre la Grande Dépression.",
+            "nature": "SIMULATED",
+            "natureLabel": "Simulé",
+            "maxDrawdown": 0.08,
+            "scenarioCode": "jeudi-noir-1929",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          },
+          {
+            "code": "tempete-parfaite",
+            "chapter": 5,
+            "position": 20,
+            "title": "La tempête parfaite",
+            "summary": "Taux qui montent, krach et marché bloqué en même temps.",
+            "nature": "FICTIVE",
+            "natureLabel": "Fictif",
+            "maxDrawdown": 0.1,
+            "scenarioCode": "tempete-parfaite",
+            "isOpen": false,
+            "isPassed": false,
+            "bestScore": null,
+            "attempts": 0,
+            "places": []
+          }
+        ]
+      }
+    ],
+    "totalScore": 277,
+    "passedLevels": 1,
+    "levelCount": 20,
+    "disclaimer": "Simulation éducative — pas un conseil en investissement."
+  }
+}

@@ -23,7 +23,7 @@ export function RunStatusCard({ run, isMoving, onAdvance }: RunStatusCardProps) 
   const isFinished = run.status === "FINISHED";
   return (
     <Card title={progressText(run)} headingLevel={2}>
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
         <KpiCard
           label="Votre portefeuille"
           value={formatMoney(run.value, currency)}
