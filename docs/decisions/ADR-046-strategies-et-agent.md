@@ -2,7 +2,7 @@
 
 - **Statut :** accepté le 08/11/2026 (lot 6, décisions prises en autonomie, à relire par l'utilisateur).
 - **Exigences :** EXT-32 à EXT-36.
-- **Documents liés :** [ADR-040](ADR-040-robustesse-des-strategies.md) (robustesse, EXT-14 et EXT-15), `docs/formules.md` F-STR-09 à F-STR-12, F-EXT-13 à F-EXT-17.
+- **Documents liés :** [ADR-040](ADR-040-fonctionnalites-originales.md) (robustesse, EXT-14 et EXT-15), `docs/formules.md` F-STR-09 à F-STR-12, F-EXT-13 à F-EXT-17.
 
 ## D1 — Un doublon, ce sont des règles identiques
 
