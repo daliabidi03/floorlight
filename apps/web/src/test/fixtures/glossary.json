@@ -377,6 +377,14 @@
       "lessonSlug": null
     },
     {
+      "code": "example-data",
+      "term": "Exemple",
+      "definition": "Donnée d'exemple : créée par la plateforme pour que l'écran ne soit pas vide dès la première visite. Les ordres ont été passés en argent virtuel, aux cours du fil, par le même modèle d'exécution que les vôtres ; vous pouvez la modifier ou la réinitialiser.",
+      "example": "Le « Portefeuille d'exemple » de chaque compte : 100 000 USD virtuels, des positions ouvertes et fermées, des ordres en attente et leur historique.",
+      "category": "DATA",
+      "lessonSlug": null
+    },
+    {
       "code": "participatory-deposits",
       "term": "Dépôts participatifs",
       "definition": "Les comptes d'investissement d'une banque islamique. Leurs titulaires partagent les profits et, sauf faute de la banque, supportent les pertes : ce ne sont pas des dépôts garantis.",

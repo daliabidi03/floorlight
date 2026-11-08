@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { portfolioOptionLabel } from "@/features/portfolios/utils/portfolio-label";
 import { ORDER_TYPE_LABELS, SIDE_LABELS } from "@/features/trading/utils/labels";
 import type {
   ListExecutionsOrderType,
@@ -42,7 +43,10 @@ export function HistoryFiltersBar({ filters, portfolios, onApply }: HistoryFilte
         }}
         options={[
           { value: "", label: "Tous mes portefeuilles" },
-          ...portfolios.map((portfolio) => ({ value: portfolio.id, label: portfolio.name })),
+          ...portfolios.map((portfolio) => ({
+            value: portfolio.id,
+            label: portfolioOptionLabel(portfolio),
+          })),
         ]}
       />
       <TextField

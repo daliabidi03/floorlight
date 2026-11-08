@@ -96,6 +96,7 @@ export function PortfolioPage() {
                   code="reference-currency"
                 />
                 <DataBadge kind="simulated" />
+                {portfolio.kind === "EXAMPLE" && <DataBadge kind="example" />}
               </p>
               <h1 className="text-2xl hyphens-auto">{portfolio.name}</h1>
               <p className="text-sm text-text-muted">
@@ -108,7 +109,7 @@ export function PortfolioPage() {
             </div>
             <div className="flex flex-wrap gap-3">
               <RenamePortfolioModal portfolio={portfolio} />
-              {portfolio.kind === "PERSONAL" && <ResetPortfolioModal portfolio={portfolio} />}
+              {portfolio.kind !== "COMPETITION" && <ResetPortfolioModal portfolio={portfolio} />}
             </div>
           </header>
           <section aria-label="Indicateurs du portefeuille">

@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 
+import { portfolioOptionLabel } from "@/features/portfolios/utils/portfolio-label";
 import { ProblemNotice } from "@/features/auth/components/ProblemNotice";
 import { LivePrice } from "@/features/markets/components/LivePrice";
 import { QuoteSourceMark } from "@/features/markets/components/QuoteSourceMark";
@@ -230,7 +231,7 @@ export function OrderTicket({
             glossaryCode="portfolio"
             options={portfolios.map((item) => ({
               value: item.id,
-              label: `${item.name} (${item.referenceCurrency})`,
+              label: `${portfolioOptionLabel(item)} (${item.referenceCurrency})`,
             }))}
             {...form.register("portfolioId", {
               onChange: (event: { target: { value: string } }) => {
