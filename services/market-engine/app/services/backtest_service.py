@@ -33,6 +33,8 @@ from floorlight_execution_model import MODEL_VERSION
 from floorlight_jobs import Job, JobFailedError, JobRepository, ProgressReporter
 
 BACKTEST_KIND = "backtest"
+# Mes analyses montre les derniers calculs ; les plus anciens restent dans leurs résultats
+MY_JOBS_LIMIT = 50
 MAX_STRATEGIES = 6
 # Au moins un mois de séances ; au plus 30 ans d'historique relus
 MIN_TRADING_DAYS = 20
@@ -235,6 +237,10 @@ class BacktestService:
         if job is None or job.owner_id != owner_id:
             raise NotFoundError("JOB_NOT_FOUND", "Aucun calcul de ce nom parmi les vôtres.")
         return job
+
+    def jobs_of(self, owner_id: UUID) -> list[Job]:
+        """Mes derniers calculs, du plus récent au plus ancien (Mes analyses, EXT-30)."""
+        return self.jobs.list_of_owner(owner_id, MY_JOBS_LIMIT)
 
     def cancel(self, owner_id: UUID, job_id: UUID) -> Job:
         self.job_of(owner_id, job_id)

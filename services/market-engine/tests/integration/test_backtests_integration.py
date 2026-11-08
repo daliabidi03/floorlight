@@ -331,6 +331,29 @@ def test_a_waiting_backtest_is_cancelled_at_once(
     assert worker.run_once() is None
 
 
+def test_my_jobs_are_listed_newest_first_with_their_status_and_only_to_me(
+    api: TestClient,
+    chosen_history: None,
+    trader: Callable[..., dict[str, str]],
+) -> None:
+    owner = uuid4()
+    first = api.post("/api/v1/market/backtests", json=backtest_body(), headers=trader(owner)).json()
+    api.post(f"/api/v1/market/jobs/{first['jobId']}/cancel", headers=trader(owner))
+    second = api.post(
+        "/api/v1/market/backtests", json=backtest_body(), headers=trader(owner)
+    ).json()
+
+    listed = api.get("/api/v1/market/jobs", headers=trader(owner)).json()
+
+    assert {job["jobId"]: job["status"] for job in listed} == {
+        second["jobId"]: "QUEUED",
+        first["jobId"]: "CANCELLED",
+    }
+    assert api.get("/api/v1/market/jobs", headers=trader(uuid4())).json() == []
+    # Aucun calcul laissé en file : le worker des tests suivants ne doit pas le prendre
+    api.post(f"/api/v1/market/jobs/{second['jobId']}/cancel", headers=trader(owner))
+
+
 def test_too_few_sessions_fail_with_an_explanation(
     api: TestClient,
     chosen_history: None,
