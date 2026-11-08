@@ -21144,6 +21144,31 @@
         ],
         "title": "ExecutionParametersUpdate"
       },
+      "ExplanationSectionResponse": {
+        "properties": {
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "examples": [
+              "Face à l'achat-conservation"
+            ]
+          },
+          "sentences": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Sentences"
+          }
+        },
+        "type": "object",
+        "required": [
+          "title",
+          "sentences"
+        ],
+        "title": "ExplanationSectionResponse",
+        "description": "Une partie du rapport expliqué (EXT-34) : chaque phrase est calculée à partir du résultat."
+      },
       "FacetCountResponse": {
         "properties": {
           "value": {
@@ -29031,6 +29056,14 @@
             },
             "type": "array",
             "title": "Trades"
+          },
+          "explanation": {
+            "items": {
+              "$ref": "#/components/schemas/ExplanationSectionResponse"
+            },
+            "type": "array",
+            "title": "Explanation",
+            "description": "Pourquoi ce résultat : comparaison, opérations, mois décisifs, frais, plus forte baisse et conclusion, calculés à partir des chiffres (EXT-34)"
           }
         },
         "type": "object",
@@ -29043,7 +29076,8 @@
           "rulesText",
           "metrics",
           "equity",
-          "trades"
+          "trades",
+          "explanation"
         ],
         "title": "StrategyResultResponse"
       },

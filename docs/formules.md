@@ -153,6 +153,10 @@ Copier ce bloc pour chaque nouvelle formule. Identifiant : `F-<DOMAINE>-<NN>` (d
 | F-STR-06 | Efficacité d'une couverture vérifiée hors échantillon | FOR-04 | `hedging.py::verify_hedge`, `split_sessions` | `test_hedging.py`, `test_hedge_lab_integration.py` | ✅ |
 | F-STR-07 | Modèle d'une paire et écart réduit | FOR-04 | `market-engine/app/domain/pairs/model.py::estimate_pair`, `PairModel.z_score` | `test_pairs.py` | ✅ |
 | F-STR-08 | Backtest de trading de paires | FOR-04, ANA-03, UI-09 | `pairs/engine.py::run_pairs`, `run_reference`, `services/pairs_backtest_service.py` | `test_pairs.py`, `test_pairs_backtests_integration.py` | ✅ |
+| F-STR-09 | Positions refermées au coût moyen | EXT-34 | `backtest/explanation.py::round_trips` | `test_explanation.py` | ✅ |
+| F-STR-10 | Variation mensuelle de la valeur | EXT-34 | `backtest/explanation.py::monthly_changes` | `test_explanation.py` | ✅ |
+| F-STR-11 | Plus forte baisse : sommet, creux, reprise | EXT-34 | `backtest/explanation.py::deepest_drawdown` | `test_explanation.py` | ✅ |
+| F-STR-12 | Conclusion du rapport expliqué | EXT-34 | `backtest/explanation.py::conclusion_of` | `test_explanation.py`, `test_backtest_report.py` | ✅ |
 | F-SCN-01 | Cours d'un scénario (phases, bruit centré) | FOR-05 | `market-engine/app/domain/scenarios/paths.py::generate_closes` | `test_scenarios.py` | ✅ |
 | F-SCN-02 | Partie de scénario (ordres, coûts selon la liquidité) | FOR-05 | `scenarios/game.py` (`advance`, `phase_costs`) | `test_scenarios.py`, `test_scenarios_integration.py` | ✅ |
 | F-SCN-03 | Débriefing (investisseur passif, objectif) | FOR-05 | `scenarios/debrief.py::debrief_of` | `test_scenarios.py`, `test_scenarios_integration.py` | ✅ |
@@ -1231,6 +1235,45 @@ Les mesures d'un backtest réutilisent celles du risque d'un portefeuille, appli
 - **Implémentation :** `market-engine/app/domain/pairs/engine.py::run_pairs`, `run_reference` ; `services/pairs_backtest_service.py` ; mesures `backtest/metrics.py::measure_curve`
 - **Test :** `tests/domain/pairs/test_pairs.py` (exemples ci-dessus ; frais payés sur chaque jambe ; référence achetée dans son budget malgré un fort impact ; aucune décision ne change quand les cours qui la suivent changent, avec hypothesis), `tests/integration/test_pairs_backtests_integration.py`
 - **Affichage :** courbes « la paire contre l'achat-conservation », tableau des mesures, exécutions, « Mes analyses ».
+
+### F-STR-09 — Positions refermées au coût moyen
+
+- **Exigences :** EXT-34.
+- **Définition :** les exécutions d'une stratégie sont lues dans l'ordre. Un achat ajoute $q$ titres et son coût $C \mathrel{+}= N + f$ (montant $N$, frais $f$ : courtage, fourchette et impact). Une vente de $q_v \le Q$ titres referme une position au coût moyen $\bar c = C / Q$ : résultat $R = N_v - f_v - \bar c\,q_v$ ; puis $Q \mathrel{-}= q_v$, $C \mathrel{-}= \bar c\,q_v$. La position est refermée quand $Q = 0$ ; la meilleure et la pire opération sont celles de plus grand et de plus petit $R$.
+- **Unité :** devise de cotation de l'instrument.
+- **Exemple calculé à la main :** 10 titres achetés à 100 (frais 2 : coût 1 002, $\bar c = 100{,}20$), vendus à 110 (frais 2) : $R = 1\,100 - 2 - 1\,002 =$ **+96** ; 10 achetés à 105 (coût 1 052), vendus à 100 : $R = 1\,000 - 2 - 1\,052 =$ **−54**.
+- **Implémentation :** `market-engine/app/domain/backtest/explanation.py::round_trips`
+- **Test :** `tests/domain/backtest/test_explanation.py`
+
+### F-STR-10 — Variation mensuelle de la valeur
+
+- **Exigences :** EXT-34.
+- **Définition :** $V_m$ la valeur à la dernière séance du mois $m$, $V_0 = K$ le capital de départ : $r_m = V_m / V_{m-1} - 1$. Les mois décisifs sont ceux de plus grand et de plus petit $r_m$ ; il en faut au moins deux.
+- **Unité :** fraction (affichée en %, à une décimale, avec son signe).
+- **Exemple calculé à la main :** $K = 10\,000$ ; fins de mois 10 050, 10 096, 10 042 : $r = $ **+0,5 %**, **+0,46 %**, **−0,53 %** ; le plus favorable : janvier ; le plus défavorable : mars.
+- **Implémentation :** `explanation.py::monthly_changes`
+- **Test :** `test_explanation.py`
+
+### F-STR-11 — Plus forte baisse : sommet, creux, reprise
+
+- **Exigences :** EXT-34 (renforce F-RSK sur le drawdown maximal).
+- **Définition :** pour chaque séance, $P_t = \max_{s \le t} V_s$ et $d_t = 1 - V_t / P_t$. La plus forte baisse est $\max_t d_t$ ; son sommet est la séance de $P_t$, son creux la séance $t$ ; la reprise est la première séance après le creux où $V \ge P$ (aucune : « pas retrouvé son sommet »). Le rapport dit aussi si la stratégie était investie au creux (quantité détenue $> 0$).
+- **Unité :** fraction positive (une baisse de 25 % vaut 0,25).
+- **Exemple calculé à la main :** sommet 10 096 le 27/02, creux 10 042 le 31/03 : $d = 1 - 10\,042 / 10\,096 =$ **0,53 %**, jamais reprise, en liquidités au creux.
+- **Implémentation :** `explanation.py::deepest_drawdown`
+- **Test :** `test_explanation.py`
+
+### F-STR-12 — Conclusion du rapport expliqué
+
+- **Exigences :** EXT-34.
+- **Définition :** avec $\Delta = 100\,(R_s - R_{ref})$ l'écart de rendement en points avec l'achat-conservation du même backtest, et $D_s < D_{ref}$ (baisse maximale plus faible) :
+  - $|\Delta| < 1$ : « à peu près autant » (avec ou sans meilleure protection) ;
+  - $\Delta \ge 1$ : « mieux, avec des baisses moins fortes » si $D_s < D_{ref}$, sinon « plus, au prix de baisses plus fortes » ;
+  - $\Delta \le -1$ : « moins, mais a mieux protégé » si $D_s < D_{ref}$, sinon « moins bien sur les deux ».
+  Toujours suivie de « Sur le passé seulement : ce n'est pas une promesse pour l'avenir. »
+- **Exemple calculé à la main :** $R_s = +0{,}42\,\%$, $R_{ref} = +8\,\%$ : $\Delta = -7{,}6$ ; $D_s = 0{,}53\,\% < 12\,\%$ : « a moins rapporté que garder le titre, mais a mieux protégé le capital dans les baisses ».
+- **Implémentation :** `explanation.py::conclusion_of`
+- **Test :** `test_explanation.py`, `tests/test_backtest_report.py` (phrases dans le PDF)
 
 ## Académie (F-EDU)
 

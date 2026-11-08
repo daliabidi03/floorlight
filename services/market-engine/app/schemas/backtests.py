@@ -9,6 +9,7 @@ from pydantic import Field, model_validator
 
 from app.domain.backtest.description import describe_rules
 from app.domain.backtest.engine import EquityPoint, Trade, TradeReason
+from app.domain.backtest.explanation import ExplanationSection, explain_backtest
 from app.domain.backtest.library import StrategyTemplate
 from app.domain.backtest.metrics import RISK_FREE_RATE, BacktestMetrics
 from app.domain.backtest.rules import MAX_PROTECTION, MIN_PROTECTION
@@ -163,6 +164,13 @@ class TradeResponse(CamelModel):
     impact_cost: Decimal
 
 
+class ExplanationSectionResponse(CamelModel):
+    """Une partie du rapport expliqué (EXT-34) : chaque phrase est calculée à partir du résultat."""
+
+    title: str = Field(examples=["Face à l'achat-conservation"])
+    sentences: list[str]
+
+
 class StrategyResultResponse(CamelModel):
     key: str = Field(examples=["s1"])
     name: str
@@ -173,6 +181,10 @@ class StrategyResultResponse(CamelModel):
     metrics: BacktestMetricsResponse
     equity: list[EquityPointResponse]
     trades: list[TradeResponse]
+    explanation: list[ExplanationSectionResponse] = Field(
+        description="Pourquoi ce résultat : comparaison, opérations, mois décisifs, frais, plus "
+        "forte baisse et conclusion, calculés à partir des chiffres (EXT-34)"
+    )
 
 
 class BacktestResponse(CamelModel):
@@ -251,6 +263,9 @@ def to_job_response(job: Job) -> JobResponse:
 
 
 def to_backtest_response(backtest: StoredBacktest, sources: list[DataSource]) -> BacktestResponse:
+    explanations = explain_backtest(
+        backtest.strategies, backtest.initial_capital, backtest.currency
+    )
     return BacktestResponse(
         id=backtest.id,
         job_id=backtest.job_id,
@@ -266,7 +281,10 @@ def to_backtest_response(backtest: StoredBacktest, sources: list[DataSource]) ->
         execution_parameters_version=backtest.execution_parameters_version,
         risk_free_rate=RISK_FREE_RATE,
         created_at=backtest.created_at,
-        strategies=[_strategy_response(strategy) for strategy in backtest.strategies],
+        strategies=[
+            _strategy_response(strategy, explanations[strategy.key])
+            for strategy in backtest.strategies
+        ],
     )
 
 
@@ -288,7 +306,9 @@ def to_summary_response(summary: BacktestSummary) -> BacktestSummaryResponse:
     )
 
 
-def _strategy_response(strategy: StoredStrategy) -> StrategyResultResponse:
+def _strategy_response(
+    strategy: StoredStrategy, explanation: tuple[ExplanationSection, ...]
+) -> StrategyResultResponse:
     return StrategyResultResponse(
         key=strategy.key,
         name=strategy.name,
@@ -299,6 +319,10 @@ def _strategy_response(strategy: StoredStrategy) -> StrategyResultResponse:
         metrics=to_metrics_response(strategy.metrics),
         equity=[_point_response(point) for point in strategy.equity],
         trades=[_trade_response(trade) for trade in strategy.trades],
+        explanation=[
+            ExplanationSectionResponse(title=section.title, sentences=list(section.sentences))
+            for section in explanation
+        ],
     )
 
 

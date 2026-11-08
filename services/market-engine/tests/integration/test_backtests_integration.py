@@ -356,6 +356,36 @@ def test_my_jobs_are_listed_newest_first_with_their_status_and_only_to_me(
     api.post(f"/api/v1/market/jobs/{second['jobId']}/cancel", headers=trader(owner))
 
 
+def test_each_strategy_of_a_reopened_backtest_comes_with_its_explained_report(
+    api: TestClient,
+    chosen_history: None,
+    trader: Callable[..., dict[str, str]],
+    worker: JobWorker,
+) -> None:
+    owner = uuid4()
+    job = api.post("/api/v1/market/backtests", json=backtest_body(), headers=trader(owner)).json()
+    worker.run_once()
+    result_id = api.get(f"/api/v1/market/jobs/{job['jobId']}", headers=trader(owner)).json()[
+        "resultId"
+    ]
+
+    strategies = api.get(f"/api/v1/market/backtests/{result_id}", headers=trader(owner)).json()[
+        "strategies"
+    ]
+
+    titles = [section["title"] for section in strategies[1]["explanation"]]
+    assert titles == [
+        "Face à l'achat-conservation",
+        "Meilleure et pire opération",
+        "Périodes décisives",
+        "Effet des frais",
+        "Origine de la plus forte baisse",
+        "En bref",
+    ]
+    reference = strategies[0]["explanation"][0]["sentences"][0]
+    assert reference.startswith("C'est la référence de la comparaison")
+
+
 def test_two_identical_strategies_are_refused_before_queueing(
     api: TestClient,
     chosen_history: None,

@@ -338,6 +338,18 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     ).toBeInTheDocument();
   });
 
+  it("explique le résultat de la stratégie choisie, phrase par phrase (EXT-34)", async () => {
+    stubStrategies();
+    await renderAppAt(`/strategies?backtest=${BACKTEST_ID}`);
+    const user = userEvent.setup();
+
+    expect(await screen.findByRole("heading", { name: "Pourquoi ce résultat" })).toBeVisible();
+    await user.selectOptions(screen.getByLabelText("Stratégie expliquée"), "Achat-conservation");
+    const report = screen.getByLabelText("Rapport expliqué : Achat-conservation");
+    expect(report).toHaveTextContent("Face à l'achat-conservation");
+    expect(report).toHaveTextContent("Sur le passé seulement");
+  });
+
   it("exporte mesures et courbes en CSV, nombres à la virgule décimale (Excel en français)", async () => {
     const user = userEvent.setup();
     const { files } = captureDownloads();

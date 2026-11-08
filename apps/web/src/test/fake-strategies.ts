@@ -297,6 +297,13 @@ function fakeStrategy(
       value,
     })),
     trades: [],
+    explanation: [
+      { title: "Face à l'achat-conservation", sentences: [`${name} finit à +12,1 %.`] },
+      {
+        title: "En bref",
+        sentences: ["Sur le passé seulement : ce n'est pas une promesse pour l'avenir."],
+      },
+    ],
   };
 }
 

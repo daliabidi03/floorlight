@@ -29,6 +29,7 @@ from reportlab.platypus import (
 
 from app.domain.backtest.description import describe_rules
 from app.domain.backtest.engine import EquityPoint
+from app.domain.backtest.explanation import explain_backtest
 from app.domain.backtest.metrics import RISK_FREE_RATE, BacktestMetrics
 from app.services.backtest_repository import StoredBacktest, StoredStrategy
 from app.services.data_source_repository import DataSource
@@ -114,6 +115,12 @@ def render_backtest_report(
                 ),
             ]
         ),
+        Paragraph("Pourquoi ce résultat", styles["heading"]),
+        Paragraph(
+            "Chaque phrase est calculée à partir des résultats ci-dessus (EXT-34).",
+            styles["muted"],
+        ),
+        *_explanations(backtest, styles),
         Paragraph("Règles de chaque stratégie", styles["heading"]),
         *[_rules(strategy, styles) for strategy in backtest.strategies],
     ]
@@ -382,3 +389,19 @@ def _ratio(value: float) -> str:
 
 def _optional(value: float | None, render: Callable[[float], str]) -> str:
     return NO_VALUE if value is None else render(value)
+
+
+def _explanations(backtest: StoredBacktest, styles: dict[str, ParagraphStyle]) -> list[Flowable]:
+    """Le rapport expliqué de chaque stratégie, une partie par paragraphe."""
+    explained = explain_backtest(backtest.strategies, backtest.initial_capital, backtest.currency)
+    flowables: list[Flowable] = []
+    for strategy in backtest.strategies:
+        flowables.append(Paragraph(f"<b>{xml(strategy.name)}</b>", styles["body"]))
+        flowables.extend(
+            Paragraph(
+                f"<i>{xml(section.title)}</i> : {xml(' '.join(section.sentences))}", styles["body"]
+            )
+            for section in explained[strategy.key]
+        )
+        flowables.append(Spacer(1, 2 * mm))
+    return flowables

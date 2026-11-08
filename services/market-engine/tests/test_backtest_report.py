@@ -94,6 +94,18 @@ def test_the_report_writes_the_hand_computed_figures_in_french() -> None:
     assert "Frais payés 0,00 USD 0,00 USD" in words
 
 
+def test_the_report_explains_each_result_with_computed_sentences() -> None:
+    # Momentum resté en liquidités : 0,0 % contre +10,0 % pour l'achat-conservation, 10 points
+    words = report_words([100, 100, 110])
+
+    assert "Pourquoi ce résultat" in words
+    assert (
+        "Momentum finit à +0,0 %, contre +10,0 % pour l'achat-conservation : 10,0 points de moins."
+    ) in words
+    assert "Aucune position n'a été refermée pendant la période" in words
+    assert "Sur le passé seulement : ce n'est pas une promesse pour l'avenir." in words
+
+
 @pytest.mark.parametrize(
     ("values", "better", "best"),
     [
