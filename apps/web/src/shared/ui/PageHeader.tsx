@@ -37,7 +37,9 @@ export function PageHeader({
         {children}
       </div>
       {actions !== undefined && (
-        <div className="flex shrink-0 flex-wrap items-end gap-3">{actions}</div>
+        <div className="flex min-w-0 flex-wrap items-end gap-3 md:max-w-[60%] md:shrink-0 md:justify-end">
+          {actions}
+        </div>
       )}
     </header>
   );

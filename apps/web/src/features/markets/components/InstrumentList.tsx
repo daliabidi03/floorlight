@@ -39,9 +39,12 @@ const LOADING_ROWS = 8;
 /** Les cotations suivent les lignes visibles 150 ms après la fin du défilement. */
 const SUBSCRIPTION_DELAY_MS = 150;
 const COLUMNS =
-  "grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] md:grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_minmax(0,0.9fr)_minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,0.6fr)] items-center gap-3 px-4";
+  "grid grid-cols-[minmax(0,1fr)_minmax(0,8rem)] md:grid-cols-[minmax(0,2fr)_minmax(0,1.6fr)_minmax(0,1fr)_minmax(0,1.5fr)] lg:grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_minmax(0,0.9fr)_minmax(0,1.5fr)_minmax(0,1.2fr)_minmax(0,0.6fr)] items-center gap-3 px-4";
 const NO_QUOTE = <span className="text-text-muted">—</span>;
-/** En-têtes, chacun avec sa bulle du glossaire central (EXT-08) ; 4 colonnes cachées sur mobile. */
+/**
+ * En-têtes, chacun avec sa bulle du glossaire central (EXT-08) ; 4 colonnes cachées sur mobile, le
+ * secteur et la devise sur tablette (relecture à 768 px, EXT-43 : les titres se chevauchaient).
+ */
 const HEADERS: { label: string; code: GlossaryCode; className: string; column: SortColumn }[] = [
   { label: "Instrument", code: "instrument", className: "flex", column: "NAME" },
   {
@@ -57,8 +60,8 @@ const HEADERS: { label: string; code: GlossaryCode; className: string; column: S
     column: "DAY_CHANGE",
   },
   { label: "Place de cotation", code: "exchange", className: "hidden md:flex", column: "MARKET" },
-  { label: "Secteur", code: "sector", className: "hidden md:flex", column: "SECTOR" },
-  { label: "Devise", code: "quote-currency", className: "hidden md:flex", column: "CURRENCY" },
+  { label: "Secteur", code: "sector", className: "hidden lg:flex", column: "SECTOR" },
+  { label: "Devise", code: "quote-currency", className: "hidden lg:flex", column: "CURRENCY" },
 ];
 
 interface RowProps {
@@ -123,10 +126,10 @@ const InstrumentRow = memo(function InstrumentRow({
         <span className="max-w-full truncate text-sm">{market?.name ?? instrument.marketCode}</span>
         {market !== undefined && <SessionStateBadge state={market.sessionState} />}
       </span>
-      <span role="cell" className="hidden text-sm leading-tight text-text-muted md:block">
+      <span role="cell" className="hidden text-sm leading-tight text-text-muted lg:block">
         {instrument.sectorLabel ?? ASSET_CLASS_LABELS[instrument.assetClass].singular}
       </span>
-      <span role="cell" className="hidden font-numeric text-sm md:block">
+      <span role="cell" className="hidden font-numeric text-sm lg:block">
         {instrument.currency}
       </span>
     </>
