@@ -15,7 +15,11 @@ import { TermLabel } from "@/shared/ui/TermLabel";
 
 import { useBacktest } from "../hooks/useBacktest";
 import { useFollowedJob } from "../hooks/useFollowedJob";
-import { PATHS_STUDY_PARAM, TUNING_STUDY_PARAM } from "../hooks/useRobustnessStudy";
+import {
+  PATHS_STUDY_PARAM,
+  TUNING_STUDY_PARAM,
+  UNCERTAINTY_STUDY_PARAM,
+} from "../hooks/useRobustnessStudy";
 import { useStartBacktest } from "../hooks/useStartBacktest";
 import { useStrategyTemplates } from "../hooks/useStrategyTemplates";
 import { BacktestMeasures, BacktestResultView } from "./BacktestResultView";
@@ -44,7 +48,9 @@ export function StrategiesPage() {
   const backtestId = params.get("backtest");
   const pathsStudyId = params.get(PATHS_STUDY_PARAM);
   const tuningStudyId = params.get(TUNING_STUDY_PARAM);
-  const isStudyOpen = pathsStudyId !== null || tuningStudyId !== null;
+  const uncertaintyStudyId = params.get(UNCERTAINTY_STUDY_PARAM);
+  const isStudyOpen =
+    pathsStudyId !== null || tuningStudyId !== null || uncertaintyStudyId !== null;
   const templates = useStrategyTemplates();
   const start = useStartBacktest((startedJobId) => {
     setParams({ job: startedJobId });
@@ -142,7 +148,13 @@ export function StrategiesPage() {
       {backtestId !== null && result.backtest !== null && templates.templates !== null && (
         <RobustnessCard backtest={result.backtest} templates={templates.templates} />
       )}
-      {isStudyOpen && <StrategyStudyResults pathsId={pathsStudyId} tuningId={tuningStudyId} />}
+      {isStudyOpen && (
+        <StrategyStudyResults
+          pathsId={pathsStudyId}
+          tuningId={tuningStudyId}
+          uncertaintyId={uncertaintyStudyId}
+        />
+      )}
       {canTrade && <LiveStrategiesCard />}
     </div>
   );

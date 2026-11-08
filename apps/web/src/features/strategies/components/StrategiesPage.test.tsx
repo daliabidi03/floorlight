@@ -350,6 +350,106 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     expect(report).toHaveTextContent("Sur le passé seulement");
   });
 
+  it("rouvre un test face à l'incertitude : verdict, critères, chemins synthétiques étiquetés (EXT-35)", async () => {
+    const histogram = [
+      { low: -0.2, high: 0, share: 0.3 },
+      { low: 0, high: 0.2, share: 0.7 },
+    ];
+    stubStrategies({
+      "GET /api/v1/market/strategy-studies/uncertainty/u1": () =>
+        jsonResponse(200, {
+          id: "u1",
+          createdAt: "2026-11-08T09:00:00Z",
+          symbol: "KO",
+          currency: "USD",
+          strategyName: "Momentum",
+          seed: 20261107,
+          sources: [],
+          pathsPerMethod: 100,
+          actualReturn: 0.12,
+          lossProbability: 0.3,
+          worstShareAverage: -0.18,
+          percentiles: [-0.1, 0.06, 0.2],
+          returns: histogram,
+          methods: [
+            {
+              code: "BOOTSTRAP",
+              label: "Historiques rééchantillonnés par blocs",
+              isSynthetic: false,
+              lossProbability: 0.25,
+              percentiles: [-0.08, 0.07, 0.2],
+            },
+            {
+              code: "GBM",
+              label: "Chemins GBM calibrés",
+              isSynthetic: true,
+              lossProbability: 0.3,
+              percentiles: [-0.1, 0.06, 0.21],
+            },
+            {
+              code: "MERTON",
+              label: "Chemins de Merton à sauts calibrés",
+              isSynthetic: true,
+              lossProbability: 0.35,
+              percentiles: [-0.15, 0.05, 0.2],
+            },
+          ],
+          calibration: {
+            gbm: { drift: 0.0004, volatility: 0.012 },
+            merton: {
+              drift: 0.0004,
+              volatility: 0.01,
+              jumpIntensity: 0.01,
+              jumpMean: -0.04,
+              jumpVolatility: 0.02,
+            },
+          },
+          walkForward: [
+            { firstDay: "2022-01-03", lastDay: "2022-12-30", totalReturn: 0.04 },
+            { firstDay: "2023-01-03", lastDay: "2023-12-29", totalReturn: -0.02 },
+          ],
+          fees: [
+            { multiplier: 0, totalReturn: 0.14 },
+            { multiplier: 2, totalReturn: 0.09 },
+          ],
+          neighbours: [{ label: "Recul", value: 15, totalReturn: 0.05 }],
+          verdict: {
+            isRobust: false,
+            sentence:
+              "Fragile : sous-périodes ; le résultat du backtest dépend trop de l'histoire exacte du passé.",
+            criteria: [
+              {
+                label: "Probabilité de perte",
+                isMet: true,
+                explanation: "30 % des histoires finissent en perte.",
+              },
+              {
+                label: "Sous-périodes",
+                isMet: false,
+                explanation: "1 sous-période gagnante sur 2.",
+              },
+            ],
+          },
+          method: "La stratégie est rejouée.",
+          disclaimer: "Simulation éducative — pas un conseil en investissement.",
+        }),
+    });
+    await renderAppAt("/strategies?incertitude=u1");
+
+    expect(await screen.findByText("Fragile")).toBeVisible();
+    const criteria = screen.getByRole("list", { name: "Critères du verdict" });
+    expect(within(criteria).getAllByRole("listitem")[1]).toHaveTextContent(
+      "Sous-périodes (non rempli) : 1 sous-période gagnante sur 2.",
+    );
+    const methods = screen.getByRole("table", { name: "Résultats par méthode" });
+    expect(within(methods).getByRole("row", { name: /Chemins GBM calibrés/ })).toHaveTextContent(
+      "Synthétique",
+    );
+    // La probabilité de perte et la moyenne des 5 % pires, en chiffres
+    expect(screen.getAllByText(/^30\s%$/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/^-18,0\s%$/)).toBeVisible();
+  });
+
   it("exporte mesures et courbes en CSV, nombres à la virgule décimale (Excel en français)", async () => {
     const user = userEvent.setup();
     const { files } = captureDownloads();

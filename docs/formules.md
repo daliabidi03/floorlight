@@ -2302,3 +2302,43 @@ Prix d'une obligation au coupon de 5 %, à deux ans, sur une courbe plate à 5 %
 **Exemple à la main.** « Que veut dire Sharpe ? » : Q = {sharpe}. « Ratio de Sharpe » : T = {ratio, sharpe}. Trouvés = 1 ; score = max(1/2, 1/1) = 1 : réponse. « Le ratio d'endettement » : Q = {ratio, endettement} ; score = max(1/2, 1/2) = 0,5 : pas de réponse.
 
 **Unité :** score sans unité. **Test :** `GlossaryAssistantTest`.
+
+### F-EXT-13 — La calibration du GBM (test face à l'incertitude, EXT-35)
+
+**Définition.** rₜ = ln(Pₜ / Pₜ₋₁), les rendements logarithmiques de clôture à clôture sur la période du backtest. m = moyenne(r), s = écart-type(r) (n − 1 au dénominateur). Dérive journalière μ = m + s² / 2 (correction d'Itô : le pas de `gbm_step` retire σ²/2). Volatilité journalière σ = s. Un chemin : chaque séance ouvre au cours de la veille et clôture à Pₜ₋₁ · exp((μ − σ²/2) + σ Z), Z ~ N(0, 1).
+
+**Exemple à la main.** r = (0,01 ; −0,01 ; 0,02 ; 0) : m = 0,005 ; s² = (0,005² + 0,015² + 0,015² + 0,005²) / 3 = 0,0005 / 3 = 0,00016667 ; s = 0,012910 ; μ = 0,005 + 0,00008333 = 0,0050833.
+
+**Unité :** par séance. **Source :** J. Hull, *Options, Futures, and Other Derivatives*, chapitre sur le mouvement brownien géométrique. **Test :** `tests/domain/backtest/test_uncertainty.py`.
+
+### F-EXT-14 — La calibration de Merton à sauts
+
+**Définition.** Une séance est un saut si |rₜ − m| > 3 s. λ = nombre de sauts / nombre de séances ; μJ et σJ : moyenne et écart-type des sauts (σJ = 0 s'il n'y en a qu'un). La diffusion est calibrée sur les autres séances : σ = leur écart-type, et μ = leur moyenne + σ²/2 + λκ, avec κ = exp(μJ + σJ²/2) − 1, retiré par `merton_step` : la moyenne des séances ordinaires est gardée, les sauts s'y ajoutent.
+
+**Exemple à la main.** 100 séances de ±0,01 et une de −0,20 : s ≈ 0,022 ; |−0,20 − m| > 3 s : un saut. λ = 1/101 ; μJ = −0,20 ; σJ = 0 ; σ = écart-type des 100 séances ordinaires.
+
+**Unité :** par séance. **Source :** R. C. Merton, « Option pricing when underlying stock returns are discontinuous », *Journal of Financial Economics*, 1976. **Test :** `test_uncertainty.py`.
+
+### F-EXT-15 — Les sous-périodes (walk-forward)
+
+**Définition.** Les N séances testées, à partir de la première séance f, sont coupées en 4 sous-périodes successives : bornes f + round(N × k / 4), k = 0 à 4. La stratégie y est rejouée telle quelle, avec ses séances d'amorçage d'avant, sans être réglée à nouveau ; chaque sous-période donne son rendement.
+
+**Exemple à la main.** f = 10, 50 séances au total : N = 40, bornes 10, 20, 30, 40, 50.
+
+**Unité :** séances. **Test :** `test_uncertainty.py`.
+
+### F-EXT-16 — La probabilité de perte et la moyenne des 5 % pires
+
+**Définition.** Sur les R rendements finaux de toutes les histoires (100 rééchantillonnées, 100 GBM, 100 Merton) : probabilité de perte = part des R < 0 ; moyenne des 5 % pires = moyenne des k plus petits, k = max(1, ⌈0,05 × nombre⌉).
+
+**Exemple à la main.** R = (−0,10 ; 0,05 ; 0,20 ; −0,02) : probabilité 2/4 = 50 % ; k = 1 : −0,10. Pour 40 histoires de 0,01 à 0,40 : k = 2, moyenne (0,01 + 0,02)/2 = 0,015.
+
+**Unité :** part, rendement. **Test :** `test_uncertainty.py`.
+
+### F-EXT-17 — Le verdict « robuste » ou « fragile »
+
+**Définition.** Quatre critères. (1) Probabilité de perte ≤ 40 %. (2) Au moins la moitié des sous-périodes gagnantes (F-EXT-15). (3) Rendement positif avec des frais deux fois plus élevés (fourchette, courtage et impact multipliés par 2, même modèle d'exécution). (4) Chaque réglage changé seul de ±25 %, dans ses bornes et à son pas, garde un rendement positif ; sans objet pour une stratégie sans réglage. **Robuste** si chaque critère applicable est rempli, **fragile** sinon, avec la liste des critères manqués.
+
+**Exemple à la main.** Rendements (0,05 ; 0,10 ; −0,02 ; 0,08 ; 0,01) : 20 % ≤ 40 % ; sous-périodes (0,02 ; −0,01 ; 0,03 ; 0,01) : 3 sur 4 ; frais doublés : +4 % ; voisins (+3 % ; +1 %) : robuste. Sous-périodes (0,02 ; −0,01 ; −0,03 ; −0,01) et frais doublés −0,5 % : fragile (sous-périodes, frais doublés).
+
+**Unité :** sans unité. **Source :** seuils choisis par l'équipe, à valider par l'encadrant (ADR-046). **Test :** `test_uncertainty.py`, `test_strategy_studies_integration.py`.

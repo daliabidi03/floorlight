@@ -23,9 +23,9 @@ interface RobustnessCardProps {
 }
 
 /**
- * Peut-on croire ce backtest ? Deux tests lancés à la demande (EXT-14, EXT-15) : l'éventail des
- * chemins possibles, et le réglage jugé sur des séances gardées. Une référence sans réglage n'a
- * que le premier.
+ * Peut-on croire ce backtest ? Trois tests lancés à la demande (EXT-14, EXT-15, EXT-35) : l'éventail
+ * des chemins possibles, l'épreuve face à l'incertitude (autres histoires, sous-périodes, frais et
+ * réglages, avec un verdict), et le réglage jugé sur des séances gardées, quand il y a un réglage.
  */
 export function RobustnessCard({ backtest, templates }: RobustnessCardProps) {
   const study = useRobustnessStudy();
@@ -37,7 +37,7 @@ export function RobustnessCard({ backtest, templates }: RobustnessCardProps) {
   return (
     <Card
       title="Peut-on croire ce résultat ?"
-      description="Un backtest n'est qu'une histoire parmi d'autres : ces deux tests disent quelle confiance lui accorder."
+      description="Un backtest n'est qu'une histoire parmi d'autres : ces tests disent quelle confiance lui accorder."
       headingLevel={3}
     >
       <div className="flex flex-col gap-4">
@@ -61,6 +61,15 @@ export function RobustnessCard({ backtest, templates }: RobustnessCardProps) {
             }}
           >
             Voir 200 chemins possibles
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={isBusy}
+            onClick={() => {
+              study.runUncertainty(backtest.id, strategyKey);
+            }}
+          >
+            Éprouver face à l'incertitude
           </Button>
           {canTune && (
             <Button

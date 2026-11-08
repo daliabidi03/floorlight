@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import {
   PATHS_STUDY_PARAM,
   TUNING_STUDY_PARAM,
+  UNCERTAINTY_STUDY_PARAM,
 } from "@/features/strategies/hooks/useRobustnessStudy";
 import { formatDateTime } from "@/shared/i18n/format";
 import type { StudySummaryResponse } from "@/shared/lib/api/generated/market-engine";
@@ -11,15 +12,19 @@ import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { DataTable } from "@/shared/ui/DataTable";
 import { EmptyState } from "@/shared/ui/EmptyState";
 
-const PATHS_KIND = "PATHS";
+/** Chaque sorte d'étude : son nom et le paramètre de l'adresse qui la rouvre. */
+const STUDY_KINDS: Record<string, { label: string; param: string }> = {
+  PATHS: { label: "Éventail des chemins", param: PATHS_STUDY_PARAM },
+  TUNING: { label: "Surapprentissage", param: TUNING_STUDY_PARAM },
+  UNCERTAINTY: { label: "Face à l'incertitude", param: UNCERTAINTY_STUDY_PARAM },
+};
 
 function kindLabel(kind: string): string {
-  return kind === PATHS_KIND ? "Éventail des chemins" : "Surapprentissage";
+  return STUDY_KINDS[kind]?.label ?? kind;
 }
 
 function studyAddress(study: StudySummaryResponse): string {
-  const param = study.kind === PATHS_KIND ? PATHS_STUDY_PARAM : TUNING_STUDY_PARAM;
-  return `/strategies?${param}=${study.id}`;
+  return `/strategies?${STUDY_KINDS[study.kind]?.param ?? TUNING_STUDY_PARAM}=${study.id}`;
 }
 
 /** Mes tests de robustesse (EXT-14, EXT-15) : chacun se rouvre dans l'écran Stratégies. */
