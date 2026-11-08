@@ -1,10 +1,11 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Download } from "lucide-react";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
 import { type CsvColumn, downloadCsv, toCsv } from "@/shared/lib/csv";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
+import { useScrollEdges } from "@/shared/lib/use-scroll-edges";
 
 import { Button } from "./Button";
 import { DataTableCards } from "./DataTableCards";
@@ -87,6 +88,7 @@ export function DataTable<Row>({
 }: DataTableProps<Row>) {
   const isPhone = useMediaQuery(PHONE_QUERY);
   const [sort, setSort] = useState<SortState | null>(null);
+  const scrollZone = useRef<HTMLDivElement>(null);
   const [requestedPage, setRequestedPage] = useState(0);
 
   const sortedRows = useMemo(() => {
@@ -99,6 +101,13 @@ export function DataTable<Row>({
       (first, second) => sign * compareValues(sortValue(first), sortValue(second)),
     );
   }, [rows, columns, sort]);
+
+  // Une colonne cachée à droite ou à gauche se devine à une ombre au bord (relecture à 768 px) ;
+  // relue quand les lignes, la page, le tri ou la présentation changent
+  const edges = useScrollEdges(
+    scrollZone,
+    `${String(rows.length)}:${String(requestedPage)}:${sort?.key ?? ""}:${String(isPhone)}`,
+  );
 
   if (rows.length === 0) {
     return <>{emptyState}</>;
@@ -139,76 +148,82 @@ export function DataTable<Row>({
           {/* Positionnée : un texte pour lecteurs d'écran (sr-only, en absolu) reste dans la zone qui défile.
           Atteignable au clavier : un tableau sans lien ni bouton doit pouvoir défiler aux flèches
           (WCAG 2.1.1). Un groupe, pas un repère : la carte qui l'entoure porte souvent le même nom. */}
-          <div
-            role="group"
-            aria-label={caption}
-            tabIndex={0}
-            className="relative max-h-[28rem] overflow-auto rounded-card border border-border"
-          >
-            <table className="w-full border-collapse text-sm">
-              <caption className="sr-only">{caption}</caption>
-              <thead>
-                <tr>
-                  {columns.map((column) => {
-                    const direction = sort?.key === column.key ? sort.direction : undefined;
-                    return (
-                      <th
-                        key={column.key}
-                        scope="col"
-                        aria-sort={
-                          column.sortValue === undefined ? undefined : (direction ?? "none")
-                        }
-                        className={classNames(
-                          "sticky top-0 border-b border-border bg-surface-2 px-4 py-2 font-medium text-text-muted",
-                          // Un titre de colonne de chiffres est court : il ne se coupe jamais
-                          column.isNumeric === true ? "text-right whitespace-nowrap" : "text-left",
-                        )}
-                      >
-                        <span className="inline-flex items-center gap-1">
-                          {column.sortValue === undefined ? (
-                            column.header
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                toggleSort(column.key);
-                              }}
-                              className="inline-flex min-h-10 items-center gap-1 hover:text-text"
-                            >
-                              {column.header}
-                              <SortIcon direction={direction} />
-                            </button>
+          <div className="relative">
+            <div
+              ref={scrollZone}
+              role="group"
+              aria-label={caption}
+              tabIndex={0}
+              className="relative max-h-[28rem] overflow-auto rounded-card border border-border"
+            >
+              <table className="w-full border-collapse text-sm">
+                <caption className="sr-only">{caption}</caption>
+                <thead>
+                  <tr>
+                    {columns.map((column) => {
+                      const direction = sort?.key === column.key ? sort.direction : undefined;
+                      return (
+                        <th
+                          key={column.key}
+                          scope="col"
+                          aria-sort={
+                            column.sortValue === undefined ? undefined : (direction ?? "none")
+                          }
+                          className={classNames(
+                            "sticky top-0 border-b border-border bg-surface-2 px-4 py-2 font-medium text-text-muted",
+                            // Un titre de colonne de chiffres est court : il ne se coupe jamais
+                            column.isNumeric === true
+                              ? "text-right whitespace-nowrap"
+                              : "text-left",
                           )}
-                          {column.glossaryCode !== undefined && (
-                            <InfoBubble code={column.glossaryCode} label={column.header} />
-                          )}
-                        </span>
-                      </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              <tbody>
-                {visibleRows.map((row) => (
-                  <tr
-                    key={getRowId(row)}
-                    className="border-b border-border last:border-b-0 hover:bg-surface-2"
-                  >
-                    {columns.map((column) => (
-                      <td
-                        key={column.key}
-                        className={classNames(
-                          "px-4 py-2 text-text",
-                          column.isNumeric === true ? "text-right font-numeric" : "text-left",
-                        )}
-                      >
-                        {column.render(row)}
-                      </td>
-                    ))}
+                        >
+                          <span className="inline-flex items-center gap-1">
+                            {column.sortValue === undefined ? (
+                              column.header
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  toggleSort(column.key);
+                                }}
+                                className="inline-flex min-h-10 items-center gap-1 hover:text-text"
+                              >
+                                {column.header}
+                                <SortIcon direction={direction} />
+                              </button>
+                            )}
+                            {column.glossaryCode !== undefined && (
+                              <InfoBubble code={column.glossaryCode} label={column.header} />
+                            )}
+                          </span>
+                        </th>
+                      );
+                    })}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {visibleRows.map((row) => (
+                    <tr
+                      key={getRowId(row)}
+                      className="border-b border-border last:border-b-0 hover:bg-surface-2"
+                    >
+                      {columns.map((column) => (
+                        <td
+                          key={column.key}
+                          className={classNames(
+                            "px-4 py-2 text-text",
+                            column.isNumeric === true ? "text-right font-numeric" : "text-left",
+                          )}
+                        >
+                          {column.render(row)}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <ScrollShadows edges={edges} />
           </div>
         </>
       )}
@@ -259,5 +274,30 @@ export function DataTable<Row>({
         )}
       </div>
     </div>
+  );
+}
+
+/**
+ * L'ombre du bord derrière lequel des colonnes restent cachées : sur tablette, un tableau large
+ * défile dans sa carte, et rien ne le disait (relecture à 768 px, EXT-43).
+ */
+function ScrollShadows({ edges }: { edges: { canScrollLeft: boolean; canScrollRight: boolean } }) {
+  return (
+    <>
+      {edges.canScrollLeft && (
+        <div
+          aria-hidden="true"
+          data-scroll-shadow="gauche"
+          className="pointer-events-none absolute inset-y-px left-px w-5 rounded-l-card bg-gradient-to-r from-black/25 to-transparent"
+        />
+      )}
+      {edges.canScrollRight && (
+        <div
+          aria-hidden="true"
+          data-scroll-shadow="droite"
+          className="pointer-events-none absolute inset-y-px right-px w-5 rounded-r-card bg-gradient-to-l from-black/25 to-transparent"
+        />
+      )}
+    </>
   );
 }

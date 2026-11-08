@@ -166,4 +166,18 @@ describe("DataTable", () => {
     expect(within(alpha).getByRole("definition")).toHaveTextContent("300");
     simulateWideScreen();
   });
+
+  it("montre une ombre au bord derrière lequel des colonnes restent cachées (EXT-43)", () => {
+    simulateWideScreen();
+    // Tableau de 900 px dans une carte de 600 px, au début du défilement
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(900);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(600);
+
+    renderTable();
+
+    const zone = screen.getByRole("group", { name: "Instruments" });
+    const frame = zone.parentElement as HTMLElement;
+    expect(frame.querySelector('[data-scroll-shadow="droite"]')).not.toBeNull();
+    expect(frame.querySelector('[data-scroll-shadow="gauche"]')).toBeNull();
+  });
 });

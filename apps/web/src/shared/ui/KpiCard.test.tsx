@@ -64,4 +64,14 @@ describe("KpiCard", () => {
     expect(await screen.findByText("PER (cours / bénéfice)")).toBeVisible();
     expect(screen.getByText(/Exemple : Un cours de 70 USD/)).toBeVisible();
   });
+
+  it("garde le séparateur des milliers visible dans la police des grands chiffres (EXT-43)", () => {
+    renderWithQueryClient(
+      <KpiCard label="Votre portefeuille" value={"101\u202f860,00\u00a0USD"} />,
+    );
+
+    expect(
+      screen.getByText("101\u00a0860,00\u00a0USD", { normalizer: (text) => text }),
+    ).toBeVisible();
+  });
 });

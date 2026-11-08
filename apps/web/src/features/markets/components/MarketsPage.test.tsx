@@ -138,7 +138,7 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     await user.click(within(classes).getByRole("radio", { name: /^Devises/ }));
 
     const table = await instrumentTable();
-    expect(await screen.findByText("1 affichés sur 1")).toBeInTheDocument();
+    expect(await screen.findByText("1 affiché sur 1")).toBeInTheDocument();
     expect(within(table).getAllByRole("link")).toHaveLength(1);
     expect(table).toHaveTextContent("Euro / Dollar américain");
     expect(router.state.location.search).toBe("?classe=FOREX");

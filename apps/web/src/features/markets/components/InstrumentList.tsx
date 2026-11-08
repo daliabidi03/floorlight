@@ -261,7 +261,7 @@ export function InstrumentList({
       <p className="border-t border-border px-4 py-2 text-xs text-text-muted" aria-live="polite">
         {isLoading
           ? "Chargement des instruments…"
-          : `${formatNumber(String(instruments.length), 0)} affichés sur ${formatNumber(String(totalCount), 0)}${isFetchingNextPage ? " · chargement de la suite…" : ""}`}
+          : `${formatNumber(String(instruments.length), 0)} ${instruments.length > 1 ? "affichés" : "affiché"} sur ${formatNumber(String(totalCount), 0)}${isFetchingNextPage ? " · chargement de la suite…" : ""}`}
       </p>
     </div>
   );
