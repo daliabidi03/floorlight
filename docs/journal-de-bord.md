@@ -5,6 +5,18 @@
 
 ---
 
+## 08/11/2026 — Lots 4 à 6 codés, vérification sur la plateforme en attente du disque
+
+**État :** trois branches empilées, chacune poussée ou à pousser, aucune fusionnée :
+`feature/EXT-27-utilisateurs` (lot 4) → `feature/EXT-28-pages-vivantes` (lot 5) → `feature/EXT-32-strategies-agent` (lot 6).
+Contrôles sans image verts sur le lot 5 (lint, types, 1 350 tests web, market-engine 1 322, ai-service 248, risk-lab 281, Java, parcours d'interface 201). Le parcours réel `e2e/admin-users.spec.ts` est vert sur la plateforme (lot 4).
+
+**Bloquant :** l'espace libre est sous 25 Go (23,6 Go décimaux) depuis la nuit ; la règle de l'utilisateur interdit toute construction d'image en dessous. Restent à faire dès que l'espace revient : construire core-api, risk-lab, market-engine (et ses quatre services) et web ; `task seed` (portefeuilles d'exemple, pages vivantes) ; `task test:e2e:stack` complet ; captures et critique n° 2 (marchés, trader, portefeuille) ; export OpenAPI de core-api pour confirmer les deux ajouts faits à la main dans `core-api.json` (`EXAMPLE`, `isExampleAccount`) ; fusion des trois PR dans l'ordre.
+
+**Lot 7 (Salle des jeux), décisions de départ :** l'historique de la plateforme commence en 2007 (ADR-016) ; 2008, 2011, 2020 et 2022 sont rejoués aux vrais cours, 1929, 1987, 1997, 1998, 2000 et le krach éclair de 2010 sont simulés, calibrés sur des ordres de grandeur sourcés, étiquetés « Simulé » (ADR-047). Les niveaux s'appuient sur le moteur de scénarios existant (Académie › Scénarios), sans le dupliquer.
+
+---
+
 ## 08/11/2026 — Lot 3 : toutes les places du monde, fusionné
 
 | Ma demande | Ce qui est fait | Preuve |
