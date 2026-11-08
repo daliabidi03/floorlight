@@ -1,4 +1,4 @@
-import { KeyRound, LockOpen, Mail, Power, PowerOff } from "lucide-react";
+import { KeyRound, LockOpen, LogOut, Mail, MailCheck, Power, PowerOff } from "lucide-react";
 import { useState } from "react";
 
 import { ProblemNotice } from "@/features/auth/components/ProblemNotice";
@@ -9,10 +9,13 @@ import { formatDateTime } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
 import { usePreferencesStore } from "@/shared/lib/preferences-store";
 import { Button } from "@/shared/ui/Button";
+import { Notice } from "@/shared/ui/Notice";
 import { Tabs } from "@/shared/ui/Tabs";
 import { useToastStore } from "@/shared/ui/toast-store";
 
 import { useUserActions } from "../hooks/useUserActions";
+import { DeleteUserModal } from "./DeleteUserModal";
+import { RenameUserForm } from "./RenameUserForm";
 import { RoleCheckboxes } from "./RoleCheckboxes";
 import { UserAuditHistory } from "./UserAuditHistory";
 
@@ -20,12 +23,20 @@ function isRoleCode(role: string): role is RoleCode {
   return role in ROLE_LABELS;
 }
 
+interface UserDetailProps {
+  user: AccountResponse;
+  /** Le compte vient d'être supprimé : le panneau se ferme. */
+  onDeleted: () => void;
+}
+
 /**
- * Le détail d'un compte, par onglets (ADM-01, ADR-022 D11) : identité, statut et sécurité ; rôles ;
- * journal des actions d'administration sur ce compte.
+ * Le détail d'un compte, par onglets (ADM-01, ADR-022 D11, EXT-27) : identité, statut et sécurité ;
+ * rôles ; journal des actions sur ce compte. Sur son propre compte, l'administrateur passe par
+ * Profil (ADR-044 D3) : les actions qui le couperaient de la plateforme ne sont pas proposées ici.
  */
-export function UserDetail({ user }: { user: AccountResponse }) {
-  const { hasPermission } = useCurrentUser();
+export function UserDetail({ user, onDeleted }: UserDetailProps) {
+  const { account: me, hasPermission } = useCurrentUser();
+  const isSelf = me?.id === user.id;
   const canManage = hasPermission("user:manage");
   const canReadAudit = hasPermission("audit:read");
   const timezone = usePreferencesStore((state) => state.timezone);
@@ -44,6 +55,9 @@ export function UserDetail({ user }: { user: AccountResponse }) {
     actions.unlock,
     actions.resetTotp,
     actions.resendInvitation,
+    actions.rename,
+    actions.sendPasswordReset,
+    actions.revokeSessions,
   ].find((mutation) => mutation.isError);
 
   const account = (
@@ -68,9 +82,16 @@ export function UserDetail({ user }: { user: AccountResponse }) {
             : `non (${String(user.failedLoginCount)} échec(s) récent(s))`}
         </dd>
       </dl>
+      {canManage && <RenameUserForm userId={user.id} displayName={user.displayName} />}
+      {canManage && isSelf && (
+        <Notice tone="info" title="C'est votre compte">
+          Votre mot de passe, vos sessions et la suppression de votre compte se gèrent depuis
+          Profil.
+        </Notice>
+      )}
       {canManage && (
         <div className="flex flex-wrap gap-2">
-          {user.status === "ACTIVE" && (
+          {user.status === "ACTIVE" && !isSelf && (
             <Button
               variant="danger"
               size="sm"
@@ -136,6 +157,43 @@ export function UserDetail({ user }: { user: AccountResponse }) {
               Renvoyer l'invitation
             </Button>
           )}
+          {user.status === "ACTIVE" && !isSelf && (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<MailCheck size={16} aria-hidden="true" />}
+              onClick={() => {
+                actions.sendPasswordReset.mutate(
+                  target,
+                  done("Lien de réinitialisation envoyé à l'adresse du compte"),
+                );
+              }}
+            >
+              Envoyer un lien de réinitialisation
+            </Button>
+          )}
+          {!isSelf && (
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<LogOut size={16} aria-hidden="true" />}
+              onClick={() => {
+                actions.revokeSessions.mutate(target, done("Toutes les sessions sont fermées"));
+              }}
+            >
+              Déconnecter partout
+            </Button>
+          )}
+        </div>
+      )}
+      {canManage && !isSelf && (
+        <div className="flex flex-col gap-2 border-t border-border pt-4">
+          <p className="text-sm text-text-muted">
+            Supprimer efface les données personnelles du compte ; son historique reste, sans nom.
+          </p>
+          <div>
+            <DeleteUserModal user={user} onDeleted={onDeleted} />
+          </div>
         </div>
       )}
     </div>

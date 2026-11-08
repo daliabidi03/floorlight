@@ -1,18 +1,23 @@
 import { useQueryClient } from "@tanstack/react-query";
 
 import {
+  useApplyUserBulkAction,
   useChangeUserRoles,
   useChangeUserStatus,
+  useDeleteUser,
   useInviteUser,
+  useRenameUser,
   useResendInvitation,
   useResetUserTotp,
+  useRevokeUserSessions,
+  useSendUserPasswordReset,
   useUnlockUser,
 } from "@/shared/lib/api/generated/core-api";
 
 /**
- * Actions d'administration sur un compte (ADM-01). Chacune est vérifiée par le serveur (permission
- * user:manage, règles du domaine) et inscrite au journal d'audit ; la liste, le détail et le
- * journal sont relus ensuite.
+ * Actions d'administration sur un compte (ADM-01, EXT-27). Chacune est vérifiée par le serveur
+ * (permission user:manage, règles du domaine, ADR-044) et inscrite au journal d'audit ; la liste, le
+ * détail et le journal sont relus ensuite.
  */
 export function useUserActions() {
   const queryClient = useQueryClient();
@@ -29,5 +34,10 @@ export function useUserActions() {
     unlock: useUnlockUser(options),
     resetTotp: useResetUserTotp(options),
     resendInvitation: useResendInvitation(options),
+    rename: useRenameUser(options),
+    sendPasswordReset: useSendUserPasswordReset(options),
+    revokeSessions: useRevokeUserSessions(options),
+    deleteUser: useDeleteUser(options),
+    applyBulkAction: useApplyUserBulkAction(options),
   };
 }

@@ -34,7 +34,7 @@ export function UserDetailPanel({ userId, onClose }: UserDetailPanelProps) {
       {user === null ? (
         <Skeleton className="h-64 w-full" />
       ) : (
-        <UserDetail key={user.id} user={user} />
+        <UserDetail key={user.id} user={user} onDeleted={onClose} />
       )}
     </SidePanel>
   );

@@ -1,6 +1,7 @@
 import { Lock, Search, ShieldCheck } from "lucide-react";
 import { useState } from "react";
 
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { ALL_ROLES, ROLE_LABELS } from "@/features/auth/utils/roles";
 import {
   type AccountResponse,
@@ -35,6 +36,7 @@ import {
 import { ACCOUNT_TYPE_LABELS, STATUS_LABELS } from "./accountLabels";
 import { ExportCsvButton } from "./ExportCsvButton";
 import { SavedViewsMenu } from "./SavedViewsMenu";
+import { UserBulkActions } from "./UserBulkActions";
 import { UserDetailPanel } from "./UserDetailPanel";
 
 const ANY = { value: "", label: "Tous" };
@@ -91,15 +93,28 @@ function chipsOf(filters: UserFilters): { key: string; label: string; without: U
 }
 
 /**
- * Onglet « Comptes » (ADM-01, refonte 2 ADR-022 D11) : recherche globale, filtres avancés
+ * Onglet « Comptes » (ADM-01, refonte 2 ADR-022 D11, EXT-27) : recherche globale, filtres avancés
  * repliables et en pastilles, vues enregistrées, colonnes choisies, tri et pagination par le
- * serveur, export CSV de toute la liste, détail dans un panneau latéral.
+ * serveur, export CSV de toute la liste, actions groupées sur les comptes cochés, détail dans un
+ * panneau latéral.
  */
 export function UsersAccountsTab() {
   const timezone = usePreferencesStore((state) => state.timezone);
   const table = useTableState<UserFilters>(DEFAULT_USERS_VIEW);
   const directory = useUserDirectory(table.filters, table.sort, table.page);
   const [openedUserId, setOpenedUserId] = useState<string | null>(null);
+  const canManage = useCurrentUser().hasPermission("user:manage");
+  // Les cases cochées valent pour la vue affichée : changer de filtre, de tri ou de page les
+  // décoche, pour ne jamais agir sur des comptes qu'on ne voit plus
+  const viewKey = JSON.stringify([table.filters, table.sort, table.page]);
+  const [selection, setSelection] = useState<{ viewKey: string; ids: string[] }>({
+    viewKey,
+    ids: [],
+  });
+  const selectedIds = selection.viewKey === viewKey ? selection.ids : [];
+  const selectIds = (ids: string[]) => {
+    setSelection({ viewKey, ids });
+  };
   const filters = table.filters;
   const chips = chipsOf(filters);
   const advancedCount = chips.filter((chip) => chip.key !== "query").length;
@@ -284,6 +299,14 @@ export function UsersAccountsTab() {
       )}
       {!directory.isLoading && directory.error === null && (
         <>
+          {canManage && (
+            <UserBulkActions
+              selected={directory.users.filter((user) => selectedIds.includes(user.id))}
+              onClear={() => {
+                selectIds([]);
+              }}
+            />
+          )}
           <AdminTable
             caption="Comptes utilisateurs"
             columns={columns}
@@ -296,6 +319,16 @@ export function UsersAccountsTab() {
               setOpenedUserId(user.id);
             }}
             isRefreshing={directory.isRefreshing}
+            {...(canManage
+              ? {
+                  selection: {
+                    selectedIds,
+                    onChange: selectIds,
+                    rowLabel: (user: AccountResponse) => `Sélectionner ${user.displayName}`,
+                    pageLabel: `Sélectionner les ${String(directory.users.length)} comptes de la page`,
+                  },
+                }
+              : {})}
             emptyState={
               <EmptyState
                 title="Aucun compte ne correspond"
