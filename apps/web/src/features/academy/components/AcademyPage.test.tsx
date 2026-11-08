@@ -106,4 +106,36 @@ describe("Académie (FOR-01, FOR-02)", () => {
     );
     expect(FAKE_COURSES.courses).toHaveLength(3);
   });
+
+  it("un nouveau venu sait par où commencer, et combien de temps prend le premier parcours (EXT-31)", async () => {
+    openAcademy();
+
+    const start = await screen.findByRole("region", {
+      name: "Nouveau ici ? Commencez par le début",
+    });
+    expect(start).toHaveTextContent(
+      "Parcours Débutant, leçon 1 sur 8 : Ce qui se passe sur un marché",
+    );
+    expect(
+      within(start).getByRole("link", { name: "Commencer la première leçon" }),
+    ).toHaveAttribute("href", "/academy/lessons/la-salle-de-marche");
+    expect(screen.getAllByText("Niveau Débutant")[0]).toBeVisible();
+  });
+
+  it("conseille la prochaine leçon non validée, d'après la progression réelle (EXT-31)", async () => {
+    const progress = fakeProgress();
+    const beginner = progress.courses[0];
+    const firstLesson = beginner?.lessons[0];
+    if (beginner === undefined || firstLesson === undefined) {
+      throw new Error("parcours absent");
+    }
+    beginner.passedCount = 1;
+    beginner.lessons[0] = { ...firstLesson, isPassed: true };
+    openAcademy(academyHandlers(progress));
+
+    const next = await screen.findByRole("region", { name: "Votre prochaine étape" });
+    expect(next).toHaveTextContent("leçon 2 sur 8");
+    expect(next).toHaveTextContent("Il vous reste 7 leçons dans ce parcours");
+    expect(within(next).getByRole("link", { name: "Reprendre" })).toBeVisible();
+  });
 });

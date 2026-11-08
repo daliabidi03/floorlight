@@ -12,6 +12,7 @@ import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
 
 import { durationText, evaluationPath, exercisesText } from "../utils/academy-text";
+import { LEVEL_LABELS, nextStepOf, remainingTimeText } from "../utils/next-step";
 import { CourseProgressBar } from "./CourseProgressBar";
 
 function LessonStatus({ state }: { state: LessonProgressResponse | undefined }) {
@@ -45,13 +46,15 @@ interface CourseCardProps {
 }
 
 /**
- * Un parcours (FOR-01) : son résumé, ma progression, ses leçons dans l'ordre (chacune un lien, avec
- * son état : à lire, lue, validée) et son évaluation finale (FOR-08).
+ * Un parcours (FOR-01, EXT-31) : son niveau, son résumé, sa durée, ma progression et la prochaine
+ * leçon conseillée, ses leçons dans l'ordre (chacune un lien, avec son état : à lire, lue,
+ * validée) et son évaluation finale (FOR-08).
  */
 export function CourseCard({ course, progress }: CourseCardProps) {
   const totalMinutes = course.lessons.reduce((sum, lesson) => sum + lesson.durationMinutes, 0);
   const stateOf = (slug: string) => progress?.lessons.find((state) => state.lesson.slug === slug);
   const evaluation = progress?.evaluation ?? null;
+  const next = nextStepOf(course, progress);
   return (
     <Card
       title={course.title}
@@ -62,6 +65,29 @@ export function CourseCard({ course, progress }: CourseCardProps) {
         </ButtonLink>
       }
     >
+      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm">
+        <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-text">
+          Niveau {LEVEL_LABELS[course.level]}
+        </span>
+        {next.kind === "LESSON" ? (
+          <span className="text-text-muted">
+            Prochaine leçon conseillée :{" "}
+            <Link
+              to={lessonPath(next.lesson.slug)}
+              className="relative z-10 font-medium text-accent-text underline-offset-4 hover:underline"
+            >
+              {next.lesson.title}
+            </Link>{" "}
+            · reste {remainingTimeText(next.remainingMinutes)}
+          </span>
+        ) : (
+          <span className="text-text-muted">
+            {next.kind === "EVALUATION"
+              ? "Toutes les leçons sont validées : reste l'évaluation finale."
+              : "Parcours validé."}
+          </span>
+        )}
+      </div>
       {progress !== null && (
         <div className="mb-4 flex flex-col gap-1">
           <CourseProgressBar
