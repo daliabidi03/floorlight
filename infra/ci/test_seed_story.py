@@ -10,8 +10,12 @@ from seed_story import (
     COMPETITOR_EMAILS,
     COMPETITOR_ORDERS,
     DEFICIT_PRODUCT,
+    EXAMPLE_ADMIN_PRODUCT,
+    EXAMPLE_BACKTEST,
     EXAMPLE_OWNER_EMAILS,
+    EXAMPLE_PREFIX,
     corrected_answers,
+    example_backtest_body,
     example_order_lines,
     first_guess,
     price_away,
@@ -70,6 +74,25 @@ class ExamplePortfolioTest(unittest.TestCase):
         self.assertIn("trader@floorlight.test", EXAMPLE_OWNER_EMAILS)
         self.assertNotIn("analyste@floorlight.test", EXAMPLE_OWNER_EMAILS)
         self.assertEqual(len(set(EXAMPLE_OWNER_EMAILS)), len(EXAMPLE_OWNER_EMAILS))
+
+
+class LivelyPagesTest(unittest.TestCase):
+    """Aucune page vide pour les comptes de task seed (EXT-29)."""
+
+    def test_what_has_a_name_is_labelled_example(self) -> None:
+        self.assertTrue(EXAMPLE_BACKTEST["name"].startswith(EXAMPLE_PREFIX))
+        self.assertTrue(EXAMPLE_ADMIN_PRODUCT["name"].startswith(EXAMPLE_PREFIX))
+
+    def test_the_example_backtest_covers_two_years_or_what_the_history_allows(self) -> None:
+        long_history = example_backtest_body("2000-01-03", "2026-11-06")
+        short_history = example_backtest_body("2026-01-05", "2026-11-06")
+        self.assertEqual(
+            (long_history["firstDay"], long_history["lastDay"]), ("2024-11-06", "2026-11-06")
+        )
+        self.assertEqual(short_history["firstDay"], "2026-01-05")
+
+    def test_the_example_product_has_loadings_unlike_the_deficit_one(self) -> None:
+        self.assertGreater(float(EXAMPLE_ADMIN_PRODUCT["expenseLoading"]), 0)
 
 
 if __name__ == "__main__":

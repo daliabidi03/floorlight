@@ -23,6 +23,7 @@ export function UserMenu() {
       >
         <UserRound size={18} aria-hidden="true" />
         <span className="hidden max-w-40 truncate sm:inline">{account?.displayName}</span>
+        {account?.isExampleAccount === true && <DataBadge kind="example" isCompact />}
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
@@ -35,12 +36,19 @@ export function UserMenu() {
               <p className="flex flex-wrap items-center gap-2 font-medium">
                 {account.displayName}
                 {account.isDemo && <DataBadge kind="demo" />}
+                {account.isExampleAccount && <DataBadge kind="example" />}
               </p>
               <p className="text-sm text-text-muted">{account.email}</p>
               <p className="mt-1 text-xs text-text-muted">
                 {account.roles.map((role) => ROLE_LABELS[role] ?? role).join(", ")} ·{" "}
                 {account.accountType === "COLLABORATOR" ? "collaborateur" : "client"}
               </p>
+              {account.isExampleAccount && (
+                <p className="mt-2 text-xs text-text-muted">
+                  Compte de démonstration : il arrive avec des exemples créés par la plateforme
+                  (portefeuille, backtest, partie de scénario, leçons), en argent virtuel.
+                </p>
+              )}
             </div>
           )}
           <Popover.Close asChild>

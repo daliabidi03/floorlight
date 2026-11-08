@@ -26,6 +26,18 @@ describe("Menu du compte (SEC-01)", () => {
     expect(screen.getByRole("dialog")).toHaveTextContent("Démonstration");
   });
 
+  it("dit qu'un compte de task seed arrive avec des exemples, étiquetés « Exemple » (EXT-29)", async () => {
+    stubPlatform({ ...sessionHandlers(fakeAccount({ isExampleAccount: true })) });
+    await renderAppAt("/profile");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole("button", { name: "Mon compte : Admin (démo)" }));
+
+    const menu = screen.getByRole("dialog");
+    expect(menu).toHaveTextContent("Exemple");
+    expect(menu).toHaveTextContent("il arrive avec des exemples créés par la plateforme");
+  });
+
   it("déconnecte et affiche la connexion, sans redirection vers l'écran quitté", async () => {
     const logout = vi.fn<FakeHandler>(() => new Response(null, { status: 204 }));
     stubPlatform({ ...sessionHandlers(fakeAccount()), "POST /api/v1/auth/logout": logout });

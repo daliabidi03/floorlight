@@ -61,6 +61,24 @@ class DemoAccountsAndJwksIntegrationTest {
     }
 
     @Test
+    void aSeedAccountSaysItComesWithExamplesANewClientDoesNot() {
+        mockMvc.post().uri("/internal/v1/demo-accounts").exchange();
+        String seeded = api.login("trader@floorlight.test", TestKeys.DEMO_ACCOUNTS_PASSWORD)
+                .accessToken();
+        String newcomer = api.login(api.registerVerifiedClient("neuf", "Neuf"), ApiClient.STRONG_PASSWORD)
+                .accessToken();
+
+        assertThat(api.body(api.get("/api/v1/me", seeded))
+                        .get("isExampleAccount")
+                        .asBoolean())
+                .isTrue();
+        assertThat(api.body(api.get("/api/v1/me", newcomer))
+                        .get("isExampleAccount")
+                        .asBoolean())
+                .isFalse();
+    }
+
+    @Test
     void theJwksPublishesOnlyThePublicKeyThatVerifiesTheIssuedTokens()
             throws ParseException, JOSEException, UnsupportedEncodingException {
         String email = api.registerVerifiedClient("jwks", "Jwks");

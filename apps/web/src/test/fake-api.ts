@@ -44,6 +44,7 @@ export function fakeAccount(overrides: Partial<AccountResponse> = {}): AccountRe
     isTotpEnabled: false,
     isLocked: false,
     isDemo: false,
+    isExampleAccount: false,
     lockedUntil: null,
     failedLoginCount: 0,
     createdAt: "2026-10-27T08:00:00Z",
