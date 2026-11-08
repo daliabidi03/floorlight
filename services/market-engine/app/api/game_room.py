@@ -7,7 +7,7 @@ disent les niveaux, en ouvrent un, et jugent la partie quand sa dernière séanc
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Path, Response, status
+from fastapi import APIRouter, Depends, Path, Query, Response, status
 
 from app.api.dependencies import GameRoom
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
@@ -15,8 +15,10 @@ from app.core.config import API_PREFIX
 from app.schemas.game_room import (
     GameRoomResponse,
     GameRunResponse,
+    GameToolsResponse,
     to_game_room_response,
     to_game_run_response,
+    to_game_tools_response,
 )
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, require_permission
 
@@ -29,6 +31,7 @@ router = APIRouter(
 
 LevelPath = Annotated[str, Path(alias="levelCode", max_length=40)]
 RunPath = Annotated[UUID, Path(alias="runId")]
+AssetQuery = Annotated[str, Query(min_length=1, max_length=20, examples=["LUMEN"])]
 
 
 @router.get(
@@ -66,3 +69,16 @@ def start_game_run(
 )
 def get_game_run(run_id: RunPath, user: CurrentUser, game_room: GameRoom) -> GameRunResponse:
     return to_game_run_response(game_room.run(user.user_id, run_id))
+
+
+@router.get(
+    "/runs/{runId}/tools",
+    operation_id="getGameTools",
+    summary="Les outils du joueur sur un actif : modèles, stratégies et agent (séances jouées)",
+    response_model=GameToolsResponse,
+    responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
+)
+def get_game_tools(
+    run_id: RunPath, asset: AssetQuery, user: CurrentUser, game_room: GameRoom
+) -> GameToolsResponse:
+    return to_game_tools_response(game_room.tools(user.user_id, run_id, asset))

@@ -152,3 +152,44 @@ def test_a_run_belongs_to_its_player(
     assert stranger.status_code == 404
     assert stranger.json()["code"] == "GAME_RUN_NOT_FOUND"
     assert internal_api.get(LEADERBOARD).status_code == 401
+
+
+def test_the_player_tools_read_only_the_sessions_already_played(
+    api: TestClient, learner: Callable[[UUID], dict[str, str]]
+) -> None:
+    headers = learner(uuid4())
+    run = api.post(f"{ROUTE}/levels/{FIRST_LEVEL}/runs", headers=headers).json()
+    tools_route = f"{ROUTE}/runs/{run['id']}/tools"
+
+    # Au départ, une seule séance : rien à calibrer, aucune stratégie ne peut décider
+    early = api.get(tools_route, params={"asset": "LUMEN"}, headers=headers).json()
+    assert early["step"] == 0
+    assert [item["isApplicable"] for item in early["projections"]] == [False, False, False]
+    assert {item["action"] for item in early["strategies"]} == {"WAIT"}
+    assert early["agent"]["isApplicable"] is False
+
+    for _ in range(2):
+        api.post(
+            f"{SCENARIO_RUNS}/{run['scenarioRunId']}/advance",
+            json={"sessions": SESSIONS_PER_CALL},
+            headers=headers,
+        )
+    tools = api.get(tools_route, params={"asset": "LUMEN"}, headers=headers).json()
+    played = api.get(f"{SCENARIO_RUNS}/{run['scenarioRunId']}", headers=headers).json()
+
+    # La dernière clôture lue est celle de la séance jouée : la suivante reste inconnue
+    assert tools["step"] == played["step"] == 2 * SESSIONS_PER_CALL
+    assert tools["lastClose"] == played["sessions"][-1]["closes"]["LUMEN"]
+    assert tools["assetName"] == "Actions de la Brasserie Lumen"
+    assert tools["horizon"] == 5
+    gbm = tools["projections"][0]
+    assert gbm["isApplicable"] is True
+    assert gbm["low"] < gbm["median"] < gbm["high"]
+    assert tools["agent"]["isApplicable"] is True
+    assert isinstance(tools["agent"]["shouldInvest"], bool)
+    # Relu à la même séance, l'avis ne change pas
+    assert api.get(tools_route, params={"asset": "LUMEN"}, headers=headers).json() == tools
+
+    unknown = api.get(tools_route, params={"asset": "AAPL"}, headers=headers)
+    assert unknown.status_code == 422
+    assert unknown.json()["code"] == "UNKNOWN_ASSET"

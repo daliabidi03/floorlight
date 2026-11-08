@@ -7,6 +7,7 @@ suivie d'un jugement : réussie ou non (F-GAM-01), son score (F-GAM-02) et son r
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
+from decimal import Decimal
 from uuid import UUID, uuid4
 
 from app.domain.game_room import (
@@ -16,6 +17,16 @@ from app.domain.game_room import (
     outcome_of,
     total_score,
     unlocked_levels,
+)
+from app.domain.game_tools import (
+    AgentAdvice,
+    Projection,
+    StrategyAdvice,
+    one_way_cost,
+    project,
+    revealed_closes,
+    strategy_advice,
+    train_agent,
 )
 from app.domain.scenarios.definition import Scenario
 from app.services.errors import NotFoundError, RuleViolationError
@@ -65,6 +76,19 @@ class GameRunView:
     run: GameRun
     level: Level
     scenario: RunView
+
+
+@dataclass(frozen=True, slots=True)
+class GameTools:
+    """Les outils du joueur sur un actif, à la séance jouée (EXT-39)."""
+
+    asset: str
+    asset_name: str
+    step: int
+    last_close: Decimal
+    projections: list[Projection]
+    strategies: list[StrategyAdvice]
+    agent: AgentAdvice
 
 
 class GameRoomService:
@@ -142,6 +166,29 @@ class GameRoomService:
             run = self._judged(run, level, scenario)
             self.repository.finish_run(run)
         return GameRunView(run, level, scenario)
+
+    def tools(self, owner_id: UUID, run_id: UUID, asset: str) -> GameTools:
+        """F-GAM-05 à 07 : modèles, stratégies et agent, sur les seules séances déjà jouées. Le
+        tirage dépend de la partie et de la séance : relu, l'avis ne change pas."""
+        stored = self.run(owner_id, run_id).scenario.run
+        names = {item.code: item.name for item in stored.scenario.assets}
+        if asset not in names:
+            raise RuleViolationError("UNKNOWN_ASSET", "Cet actif ne fait pas partie de la partie.")
+        step = stored.state.step
+        closes = revealed_closes(stored.closes, step, asset)
+        parameters = self.scenarios.execution_parameters_of(stored)[asset]
+        cost = one_way_cost(parameters.spread_bps, parameters.commission_bps)
+        seed = stored.seed + step
+        quantity = stored.state.quantities.get(asset, Decimal(0))
+        return GameTools(
+            asset=asset,
+            asset_name=names[asset],
+            step=step,
+            last_close=closes[-1],
+            projections=project(closes, seed),
+            strategies=strategy_advice(closes, quantity),
+            agent=train_agent(closes, quantity > 0, cost, seed),
+        )
 
     def leaderboard(self) -> list[LeaderboardLine]:
         return self.repository.leaderboard()
