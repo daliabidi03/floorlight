@@ -175,9 +175,10 @@ describe("DataTable", () => {
 
     renderTable();
 
-    const zone = screen.getByRole("group", { name: "Instruments" });
-    const frame = zone.parentElement as HTMLElement;
-    expect(frame.querySelector('[data-scroll-shadow="droite"]')).not.toBeNull();
-    expect(frame.querySelector('[data-scroll-shadow="gauche"]')).toBeNull();
+    // L'ombre du bord droit dit qu'il reste des colonnes à voir ; rien à gauche au départ
+    expect(screen.getByRole("group", { name: "Instruments" })).toHaveAttribute(
+      "data-hidden-columns",
+      "droite",
+    );
   });
 });
