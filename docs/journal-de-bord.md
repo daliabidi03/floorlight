@@ -21,6 +21,7 @@ Demande du 08/11/2026 (`docs/demandes/2026-11-08-verification-fusion-et-lot-9.md
 | `task check` | vert (`check-exit=0`), plateforme arrêtée : contrôles du dépôt 30, Vitest 1 395 (232 fichiers), Python 136 + market-engine 1 365 + ai-service 248 + risk-lab 281, Java core-api 887 et gateway 93, parcours sur l'interface seule 205, construction des 16 images | journal de la commande ; les trois parcours ajoutés ensuite à l'accueil rejoués seuls sur l'interface (17 verts) et sur la plateforme (19 verts) |
 | Lighthouse de l'accueil sur téléphone | performance 92 (93, 90, 92), accessibilité 100, décalage 0 | `task lighthouse`, `exit=0` |
 | Comptes du §13 du rapport | 4 778 tests, dont 343 cas de parcours (67 fichiers) | rapport §13, présentation |
+| `task rapport` (PDF et PPTX) | rapport technique 34 pages, présentation 17 diapositives en PDF et PPTX ; les nombres du §13 relus dans les PDF | `rapport-exit=0` |
 
 **Défaut trouvé par les parcours réels et corrigé :** la première version de `Tabs` ramenait l'onglet ouvert à l'écran avec `scrollIntoView`. Monté sous l'écran, à l'arrivée des marchés de l'accueil, il faisait descendre toute la page de 965 à 2 314 px sans que le visiteur ne touche à rien, d'où le décalage mesuré par `home.spec.ts` (pied de page déplacé, 0,34). Seule la rangée défile maintenant, à l'horizontale. Reproduit par `Tabs.test.tsx` (2 échecs sur l'ancien code, verts après) et par un parcours réel nouveau (« à l'approche des marchés, la page reste où le visiteur l'a laissée »).
 
@@ -31,6 +32,10 @@ Demande du 08/11/2026 (`docs/demandes/2026-11-08-verification-fusion-et-lot-9.md
 **Troisième défaut, trouvé par Lighthouse :** première mesure du jour à 86, avec un décalage de 0,133 (cible ≤ 0,1). Sur un téléphone, « instruments cotés en ce moment, sur — » tenait sur une ligne ; à l'arrivée de « 1 105 », la phrase passait sur deux et le bas de l'ouverture remontait de 8 px. Restait ensuite « place ouverte » devenu « places ouvertes », qui poussait le nombre de fin. Corrigé dans `HomeHero` : deux lignes réservées sous 768 px, la place du nombre réservée (5 chiffres), et la tournure « Places ouvertes : 2 sur 71 » (libellé d'abord, nombres ensuite). Reproduit par trois parcours nouveaux à 320, 390 et 412 px (0,13 sur l'ancien code, 0 après).
 
 **Échec écarté après analyse :** `risk.spec.ts` « après chaque ordre… » : la machine avait 12,2 Go d'échange mémoire, les réponses prenaient 3 à 5 s et l'estimation du coût n'est jamais arrivée dans les 5 s du test. Rejoué seul : vert.
+
+**Prochaine étape :** relancer la CI sur `main` et sur chaque PR fusionnée en local dès le retour des minutes (ADR-032) ; faire valider par l'encadrant les seuils pédagogiques qui restent (filtre islamique, hypothèses et verdict du stress testing).
+
+**Problèmes ouverts :** la machine travaille avec environ 12 Go d'échange mémoire pendant les parcours réels, ce qui ralentit certaines réponses au-delà des délais des tests ; la CI GitHub reste bloquée (minutes épuisées).
 
 ---
 

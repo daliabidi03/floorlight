@@ -16,8 +16,8 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 184 |
-| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 1 |
+| ✅ fait et testé | 185 |
+| 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
 | ⬜ à faire | 0 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
@@ -261,7 +261,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-41** | Salle des jeux : rapport de fin de niveau | P13 lot 7 | market-engine · web `game-room` | `/game-room/runs/:gameRunId` | « Ce qui s'est passé et pourquoi », « Ce que vous auriez pu mieux faire », calculés à partir de la partie, avertissement de simulation éducative (F-GAM-03 : `test_game_room.py`, `GameRunPage.test.tsx`, `e2e/game-room.spec.ts`) · ADR-047 D8 | ✅ |
 | **EXT-42** | Harmonisation au niveau de référence | P13 lots 8 et 9 | core-api (V68) · web `dashboard`, `markets`, `shared/ui` | tableau de bord · `/markets/:symbol` (« Suivre ») · `GET/PUT/DELETE /api/v1/me/watchlist` | liste de suivi (50 au plus, export et effacement avec le compte : `WatchlistIntegrationTest`, `WatchButton.test.tsx`), carte de chaleur des 62 vedettes (`heatmap.test.ts`, `MarketWidgets.test.tsx`), calendrier macro au tableau de bord, dispositions par défaut (`DashboardDefaultsTest`, `DashboardApiIntegrationTest`, `e2e/dashboard.spec.ts` mis à jour) · ADR-048 · parcours réels verts sur la plateforme le 08/11/2026 (journal, fusion des lots 4 à 8) · lot 9 : tableau de bord à 768 px, l'essentiel d'abord ; « Acheter » collé en bas de l'écran sous 1 024 px (`responsive.spec.ts`) ; « Banques à tester » jamais vide sans explication (`StressTestingPage.test.tsx`) · ADR-049 D4 à D6 | ✅ |
 | **EXT-43** | Relecture à 768 px et critique indépendante | P13 lots 8 et 9 | web | tous les écrans | 71 écrans à 768 px, sombre et clair, sans débordement horizontal (interface seule, réponses réelles exportées) ; critique indépendante sur 17 captures et la grille de `docs/02` §11 ; corrigé : en-têtes à plusieurs boutons, colonnes de la liste des marchés, ombre des tableaux qui défilent, séparateur des milliers des grands chiffres, pas de cotation 0,01, accords, bouton de l'Académie (`responsive.spec.ts`, `DataTable.test.tsx`, `KpiCard.test.tsx`, `MarketsPage.test.tsx`) ; reporté avec sa raison au journal · lot 9 : un seul composant d'onglets (`Tabs.test.tsx`), lien de retour et badge de nature à un seul emplacement de l'en-tête (`PageHeader`, `BackLink`), parcours réels de tous les écrans à onglets · ADR-049 D1 et D2 | ✅ |
-| **EXT-44** | Documentation finale à jour | P13 lot 8 | documentation | `docs/rapport` · `docs/soutenance.md` | rapport technique (chiffres du 08/11/2026, modules, couverture par section, limites, 48 ADR), présentation (Salle des jeux, chiffres), démonstration, guide de soutenance (scénario, 23 questions, limites) ; restent les comptes de tests du passage final (§13) et l'export PDF et PPTX (`task rapport`) | 🟨 rédigé ; comptes et export après la vérification finale |
+| **EXT-44** | Documentation finale à jour | P13 lots 8 et 9 | documentation | `docs/rapport` · `docs/soutenance.md` | rapport technique (chiffres du 08/11/2026, modules, couverture par section, limites, 48 ADR), présentation (Salle des jeux, chiffres), démonstration, guide de soutenance (scénario, 23 questions, limites) · lot 9 : comptes du passage final au §13 (4 778 tests, dont 343 cas de parcours ; Lighthouse 92, accessibilité 100, décalage 0), 49 ADR, 185 exigences faites ; export `task rapport` du 08/11/2026 : `rapport-technique.pdf` (34 pages), `presentation.pdf` et `presentation.pptx` (17 diapositives) | ✅ |
 
 ### 13. Exigences non fonctionnelles (ajouts de l'équipe)
 
