@@ -223,11 +223,17 @@ test.describe("tous les écrans, dans les deux thèmes", () => {
       // Un ordre exécuté ou en attente selon l'heure : les écrans ont des données dans les deux cas
       await marketOrder(page, "Acheter", "EURUSD", "1000");
       await marketOrder(page, "Acheter", "KO", "5");
+      // Une vraie partie du premier niveau de la Salle des jeux (EXT-40)
+      await page.goto("/game-room");
+      await page.getByRole("button", { name: "Jouer le niveau 1 : Le marché tranquille" }).click();
+      await page.waitForURL(/\/game-room\/runs\//);
+      const gameRunPath = new URL(page.url()).pathname;
       await setTheme(page, theme);
       await watchLoadShifts(page);
       const screens = clientScreens({
         portfolioPath,
         scenarioRunPath: `/academy/scenarios/runs/${INTERFACE_RUN_ID}`,
+        gameRunPath,
       });
       await checkScreens(page, testInfo, screens, theme);
     });

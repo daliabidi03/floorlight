@@ -8,6 +8,7 @@ import { adminScreens, clientScreens, PUBLIC_SCREENS } from "../../e2e/audited-s
 const EXAMPLE_PATHS = {
   portfolioPath: "/portfolios/exemple",
   scenarioRunPath: "/academy/scenarios/runs/exemple",
+  gameRunPath: "/game-room/runs/exemple",
   learnerPath: "/academy/learners/exemple",
   competitionPath: "/arena/competitions/exemple",
 };
