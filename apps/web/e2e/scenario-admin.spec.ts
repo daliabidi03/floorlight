@@ -56,7 +56,9 @@ test.describe(
       await page.getByRole("button", { name: `Archiver ${title}` }).click();
       await expect(page.getByRole("row", { name: new RegExp(title) })).toContainText("Archivé");
       await page.goto("/academy/scenarios");
-      await expect(page.getByRole("heading", { level: 3, name: "Le krach" })).toBeVisible();
+      await expect(
+        page.getByRole("heading", { level: 3, name: "Le krach", exact: true }),
+      ).toBeVisible();
       await expect(page.getByRole("heading", { level: 2, name: title })).toHaveCount(0);
       expect(consoleProblems).toEqual([]);
     });

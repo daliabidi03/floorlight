@@ -157,6 +157,8 @@ test.describe("trading de paires sur la plateforme démarrée", () => {
     await page.screenshot({ path: testInfo.outputPath("trading-de-paires.png"), fullPage: true });
 
     await page.goto("/my-analyses");
+    // « Mes analyses » range chaque type dans son onglet (EXT-29, lot 5)
+    await page.getByRole("tab", { name: "Paires" }).click();
     const saved = page.getByRole("table", { name: "Mes backtests de paires" });
     await expect(saved.getByRole("row")).toHaveCount(2);
     await saved.getByRole("link", { name: /Rouvrir/ }).click();

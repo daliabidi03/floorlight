@@ -132,6 +132,8 @@ describe("Mes analyses : toutes sur une liste (EXT-30)", () => {
     await renderAppAt("/my-analyses");
 
     expect(await screen.findByText("Une partie de vos analyses est indisponible")).toBeVisible();
+    // La panne se dit, et se réessaie d'ici (parcours « données indisponibles »)
+    expect(screen.getByRole("button", { name: "Réessayer" })).toBeVisible();
   });
 });
 

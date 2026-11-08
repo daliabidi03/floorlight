@@ -44,6 +44,8 @@ test.describe("histoire de démonstration sur la plateforme démarrée", () => {
     const consoleProblems = collectConsoleProblems(page);
     await signIn(page, ANALYST_EMAIL);
     await page.goto("/my-analyses");
+    // « Mes analyses » range chaque type dans son onglet (EXT-29, lot 5)
+    await page.getByRole("tab", { name: "Stress tests" }).click();
     const saved = page.getByRole("table", { name: "Mes stress tests" });
     await saved.getByRole("link", { name: "Hausse des taux", exact: true }).first().click();
     const fragileBank = page.getByRole("region", { name: "Banque conventionnelle C" });

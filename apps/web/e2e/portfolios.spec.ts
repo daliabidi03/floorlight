@@ -177,6 +177,8 @@ test.describe("portefeuilles sur la plateforme démarrée", () => {
     expect((await readFile(path)).subarray(0, 5).toString()).toBe("%PDF-");
 
     await page.goto("/my-analyses");
+    // « Mes analyses » range chaque type dans son onglet (EXT-29, lot 5)
+    await page.getByRole("tab", { name: "Rapports" }).click();
     await expect(page.getByRole("heading", { name: "Mes rapports hebdomadaires" })).toBeVisible();
     await expect(
       page.getByRole("button", { name: /^Télécharger le rapport de / }).first(),

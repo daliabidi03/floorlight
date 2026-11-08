@@ -13,6 +13,7 @@ import { AssetClassSheets } from "./AssetClassSheets";
 import { AssistantCard } from "./AssistantCard";
 import { CourseCard } from "./CourseCard";
 import { NextStepCard } from "./NextStepCard";
+import { NextStepCardPlaceholder } from "./NextStepCardPlaceholder";
 import { recommendedStep } from "../utils/next-step";
 
 const SKELETON_COURSES = 3;
@@ -70,6 +71,7 @@ export function AcademyPage() {
         }
       />
       {recommended !== null && <NextStepCard recommended={recommended} />}
+      {recommended === null && isLoading && <NextStepCardPlaceholder />}
       <AssistantCard />
       {isLoading && (
         <div aria-busy="true" className="flex flex-col gap-4">

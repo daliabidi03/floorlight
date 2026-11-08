@@ -1,9 +1,11 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { useActuarialStudies } from "@/features/actuarial/hooks/useStudies";
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { useUrlTab } from "@/shared/lib/use-url-tab";
+import { Button } from "@/shared/ui/Button";
 import { Card } from "@/shared/ui/Card";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -57,6 +59,7 @@ const COMPARE_PARAM = "compare";
  * comparée sont gardés dans l'adresse (`?onglet=`, `?compare=`) : un rechargement les garde.
  */
 export function MyAnalysesPage() {
+  const queryClient = useQueryClient();
   const { hasPermission } = useCurrentUser();
   const canBacktest = hasPermission(BACKTEST_PERMISSION);
   const canUseAi = hasPermission(AI_PERMISSION);
@@ -205,8 +208,19 @@ export function MyAnalysesPage() {
         <div className="flex flex-col gap-4">
           {hasUnavailableSource && (
             <Notice tone="warning" title="Une partie de vos analyses est indisponible">
-              La liste montre ce qui a pu être lu ; les onglets de chaque type disent ce qui manque
-              et proposent de réessayer.
+              <span className="flex flex-col items-start gap-2">
+                La liste montre ce qui a pu être lu ; les onglets de chaque type disent ce qui
+                manque.
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    void queryClient.refetchQueries({ type: "active" });
+                  }}
+                >
+                  Réessayer
+                </Button>
+              </span>
             </Notice>
           )}
           <AllAnalysesPanel
