@@ -49,15 +49,27 @@ export function Tabs<T extends string = string>({
   const edges = useScrollEdges(list, items.length);
   const isSticky = stickyTopClassName !== undefined;
   useEffect(() => {
-    const active = list.current?.querySelector('[data-state="active"]');
-    active?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const row = list.current;
+    const active = row?.querySelector<HTMLElement>('[data-state="active"]');
+    if (row === null || active === null || active === undefined) {
+      return;
+    }
+    // La rangée seule défile, à l'horizontale : jamais la page (une barre d'onglets sous la ligne
+    // de flottaison faisait descendre l'accueil au chargement, parcours réel du 08/11/2026)
+    const left = active.offsetLeft;
+    const right = left + active.offsetWidth;
+    if (left < row.scrollLeft) {
+      row.scrollLeft = left;
+    } else if (right > row.scrollLeft + row.clientWidth) {
+      row.scrollLeft = right - row.clientWidth;
+    }
   }, [value]);
   const tabList = (
     <RadixTabs.List
       ref={list}
       aria-label={label}
       className={classNames(
-        "flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]",
+        "relative flex min-w-0 gap-1 overflow-x-auto [scrollbar-width:none]",
         !isSticky && "border-b border-border",
         edgeShadowOf(edges),
       )}

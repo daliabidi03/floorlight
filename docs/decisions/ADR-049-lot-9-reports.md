@@ -12,7 +12,7 @@ Les lots 4 à 8 sont des branches empilées : la pointe du lot 8 contient les ci
 
 ## D1 — Un seul composant d'onglets
 
-`Tabs` est le seul composant d'onglets : barre soulignée, flèches au clavier (Radix), onglet ouvert ramené à l'écran, ombre au bord quand des onglets restent cachés. Il garde la barre collée de la fiche d'un instrument (`stickyTopClassName`, `aside`). `PillTabs` et `StickyTabs` sont retirés, leurs six écrans passent à `Tabs`.
+`Tabs` est le seul composant d'onglets : barre soulignée, flèches au clavier (Radix), onglet ouvert ramené dans sa rangée, ombre au bord quand des onglets restent cachés. Seule la rangée défile, à l'horizontale, jamais la page : un premier essai avec `scrollIntoView` faisait descendre l'accueil de 1 349 px quand les marchés se chargeaient sous l'écran (trouvé par le parcours réel `home.spec.ts`, reproduit par `Tabs.test.tsx`). Il garde la barre collée de la fiche d'un instrument (`stickyTopClassName`, `aside`). `PillTabs` et `StickyTabs` sont retirés, leurs six écrans passent à `Tabs`.
 
 `SegmentedControl` reste : il choisit une valeur dans un panneau (une période, un actif, une méthode), il ne change pas de panneau. Ce n'est pas un onglet.
 

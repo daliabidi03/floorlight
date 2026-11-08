@@ -171,10 +171,10 @@ Mouhamed Ali ABIDI
 ## Qualité et chiffres
 
 <div class="chiffres">
-<div><b>2 654</b>tests automatisés</div>
-<div><b>338</b>cas de parcours Playwright</div>
+<div><b>4 778</b>tests automatisés</div>
+<div><b>343</b>cas de parcours Playwright</div>
 <div><b>190</b>formules documentées</div>
-<div><b>48</b>décisions (ADR)</div>
+<div><b>49</b>décisions (ADR)</div>
 <div><b>p95 &lt; 300 ms</b>budget de l'API</div>
 <div><b>0 €</b>outils et données</div>
 </div>
@@ -188,8 +188,8 @@ CI : interface, Python, Java, **plateforme réelle** démarrée et parcourue
 ## Couverture du cahier des charges
 
 <div class="chiffres">
-<div><b>182</b>exigences faites</div>
-<div><b>3</b>à vérifier (lot 8)</div>
+<div><b>185</b>exigences faites</div>
+<div><b>0</b>à faire</div>
 <div><b>3</b>reportées (mise en ligne)</div>
 </div>
 
@@ -201,7 +201,7 @@ Faits : interface, trading, risque, analyse, formation, IA et XAI, stress testin
 
 ## La suite — merci
 
-Vérification finale des lots 4 à 8 sur la plateforme réelle · relance de la CI
+Relance de la CI dès le retour des minutes
 Validation des seuils pédagogiques par l'encadrant · mise en ligne à 0 €
 
 **Merci.** Questions ?

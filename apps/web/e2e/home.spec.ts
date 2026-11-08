@@ -4,11 +4,13 @@ import { analyzeAccessibility } from "./accessibility";
 import { mockHome } from "./interface-home";
 import { THEME_VARIANTS, usePreferences } from "./preferences";
 import {
+  loadShift,
   pageLongTasks,
   renderingReport,
   startMainThreadTrace,
   startRenderingWatch,
   stopMainThreadTrace,
+  watchLoadShifts,
 } from "./rendering";
 import { collectConsoleProblems, isAgainstRunningStack } from "./session";
 
@@ -209,6 +211,41 @@ test.describe("page d'accueil, portail de marché", () => {
     const report = await renderingReport(page);
     expect(pageLongTasks(tasks), JSON.stringify(tasks)).toEqual([]);
     expect(report.layoutShift, report.shiftedElements.join(" | ")).toBe(0);
+  });
+
+  for (const width of [320, 390, 412]) {
+    test(`${width} px : l'ouverture ne bouge pas quand ses chiffres arrivent`, async ({ page }) => {
+      // Lighthouse du 08/11/2026 (téléphone de 412 px) : « instruments cotés en ce moment, sur
+      // 1 105 » passait sur deux lignes à l'arrivée des chiffres, le bas de l'ouverture remontait
+      // de 8 px (CLS 0,133)
+      await page.setViewportSize({ width, height: 823 });
+      await watchLoadShifts(page);
+      await page.goto("/");
+      await expect(page.getByRole("heading", { level: 1, name: HERO })).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      await expect(page.getByRole("region", { name: HERO })).toContainText(/\d\s*instruments/);
+
+      expect(await loadShift(page)).toBe(0);
+    });
+  }
+
+  test("à l'approche des marchés, la page reste où le visiteur l'a laissée", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1, name: HERO })).toBeVisible();
+    await page.waitForLoadState("networkidle");
+
+    // Juste avant le portail : il se charge sans que le visiteur ne touche à rien. Parcours réel
+    // du 08/11/2026 : les onglets des classes d'actifs faisaient descendre la page de 1 349 px.
+    const stop = await page.locator("main [aria-busy='true']").evaluate((portal) => {
+      const top = portal.getBoundingClientRect().top + window.scrollY;
+      const position = Math.max(Math.round(top - window.innerHeight - 100), 0);
+      window.scrollTo(0, position);
+      return position;
+    });
+    await expect(page.getByRole("heading", { name: SUMMARY })).toBeAttached();
+    await page.waitForLoadState("networkidle");
+
+    expect(await page.evaluate(() => Math.round(window.scrollY))).toBe(stop);
   });
 
   for (const width of [1440, 768, 390]) {

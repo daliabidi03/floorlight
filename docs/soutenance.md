@@ -142,8 +142,7 @@ Mieux vaut les dire que les laisser trouver.
 - La plateforme tourne en local : la mise en ligne (NFR-11 à NFR-13) est reportée.
 - Les crises d'avant 2007 (1929, 1987, 1997, 1998, 2000) sont simulées dans la Salle des jeux : l'historique de la plateforme commence en 2007. Chacune cite ses sources et porte l'étiquette « Simulé ».
 - L'agent de la Salle des jeux est un Q-learning entraîné à l'instant sur des histoires synthétiques : une partie est trop courte pour l'agent PPO, qui demande 554 séances réelles.
-- Les pondérations du score de la Salle des jeux et le verdict « robuste » ou « fragile » sont des choix pédagogiques, à valider par l'encadrant.
-- Les lots 4 à 8 sont testés, mais leur vérification sur la plateforme réelle attendait de l'espace disque au 08/11/2026 : dire où elle en est le jour de la soutenance (journal de bord).
+- Le verdict « robuste » ou « fragile » est un choix pédagogique, à valider par l'encadrant ; les pondérations du score de la Salle des jeux ont été validées le 08/11/2026 (ADR-047).
 
 ## 5. Plan des slides
 

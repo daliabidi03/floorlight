@@ -5,6 +5,35 @@
 
 ---
 
+## 08/11/2026 — Lot 9 « reports » : vérifié sur la plateforme
+
+Demande du 08/11/2026 (`docs/demandes/2026-11-08-verification-fusion-et-lot-9.md`), étapes 3 et 4. Branche `feature/EXT-24-reports-lot-9`, décisions dans [ADR-049](decisions/ADR-049-lot-9-reports.md).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Un seul composant d'onglets | `Tabs` partout ; `PillTabs` et `StickyTabs` retirés, six écrans migrés (ADR-049 D1) | `Tabs.test.tsx`, parcours réels des 17 fichiers qui cliquent un onglet |
+| Un seul emplacement du retour et du badge de nature | `PageHeader` reçoit `backLink` (en haut à gauche) et `badges` (après le titre) ; `BackLink` remplace les liens faits à la main (D2) | captures regardées : fiche d'un instrument, portefeuilles, agent IA, arène |
+| Tableau de bord à 768 px, « Acheter » visible, « Banques à tester » jamais vide | l'invitation à la visite passe après le premier écran (D6) ; pied du ticket collé en bas sous 1 024 px (D4) ; panneau vide expliqué avec « Réessayer » (D5) | à 768 px, bas du bouton à 1 008 px sur 1 024 ; `responsive.spec.ts`, `StressTestingPage.test.tsx` ; captures |
+| Bulle ⓘ sur « Fictif » et « Historique réel » | une phrase simple chacune (V69), ouverte au clavier (D3) | `DataBadge.test.tsx`, capture de la Salle des jeux |
+| Places du monde | ADR-043 D6 explique les 115 places et les écartées (CSDC, DTCC, OCC : pas des lieux de cotation ; FMDQ : sans MIC) ; 49 places ajoutées, une bourse de valeurs par pays qui n'en avait aucune, plus MIAX Options : **164** (D7) | migration 0049, `test_place_registry_integration.py`, `e2e/places.spec.ts`, capture du registre |
+| ADR-047 et ADR-048 validées | statut mis à jour ; rapport et guide de soutenance le disent | `docs/decisions/` |
+| Parcours réels | passage complet : 197 verts, 2 échecs analysés (un défaut réel, une machine saturée), 140 sautés (interface seule) ; puis, après chaque correction : accueil et risque, 16 verts ; les 17 fichiers à onglets, 57 verts et 3 échecs (un vrai défaut, deux venus de mon faux pas, voir plus bas) ; stratégies, écrans, marchés, accueil, tableau de bord et places rejoués seuls, 41 verts ; accueil et écrans publics, 19 verts | `exit=0` sur chaque dernière relance |
+| `task check` | vert (`check-exit=0`), plateforme arrêtée : contrôles du dépôt 30, Vitest 1 395 (232 fichiers), Python 136 + market-engine 1 365 + ai-service 248 + risk-lab 281, Java core-api 887 et gateway 93, parcours sur l'interface seule 205, construction des 16 images | journal de la commande ; les trois parcours ajoutés ensuite à l'accueil rejoués seuls sur l'interface (17 verts) et sur la plateforme (19 verts) |
+| Lighthouse de l'accueil sur téléphone | performance 92 (93, 90, 92), accessibilité 100, décalage 0 | `task lighthouse`, `exit=0` |
+| Comptes du §13 du rapport | 4 778 tests, dont 343 cas de parcours (67 fichiers) | rapport §13, présentation |
+
+**Défaut trouvé par les parcours réels et corrigé :** la première version de `Tabs` ramenait l'onglet ouvert à l'écran avec `scrollIntoView`. Monté sous l'écran, à l'arrivée des marchés de l'accueil, il faisait descendre toute la page de 965 à 2 314 px sans que le visiteur ne touche à rien, d'où le décalage mesuré par `home.spec.ts` (pied de page déplacé, 0,34). Seule la rangée défile maintenant, à l'horizontale. Reproduit par `Tabs.test.tsx` (2 échecs sur l'ancien code, verts après) et par un parcours réel nouveau (« à l'approche des marchés, la page reste où le visiteur l'a laissée »).
+
+**Second défaut trouvé en rejouant les parcours à onglets :** `screens.spec.ts` (écrans d'un client, sombre) a mesuré un décalage de 0,00003 dans la liste des marchés. Un cours passé de 0,00 % à +0,01 % changeait le tiret (14 px) en triangle (10 px) ; la ligne de base du chiffre voisin bougeait de 1 px. Antérieur au lot 9 et dépendant de l'heure, il apparaît dès qu'un cours passe par zéro pendant la mesure. Corrigé dans `TrendIcon` : l'icône vit dans une boîte carrée de taille fixe, pour tous les écrans (`TrendIcon.test.tsx`, 2 échecs sur l'ancien code, verts après).
+
+**Faux pas de méthode, corrigé :** j'ai redémarré le conteneur web et lancé une seconde série de parcours pendant que la relecture des parcours à onglets tournait encore. Deux échecs des stratégies en sont venus (WebSocket refusé pendant le redémarrage, dossier de résultats vidé par l'autre série). Seconde série arrêtée, stratégies rejouées seules ensuite. Règle suivie depuis : une seule série de parcours à la fois, aucun redémarrage pendant une série.
+
+**Troisième défaut, trouvé par Lighthouse :** première mesure du jour à 86, avec un décalage de 0,133 (cible ≤ 0,1). Sur un téléphone, « instruments cotés en ce moment, sur — » tenait sur une ligne ; à l'arrivée de « 1 105 », la phrase passait sur deux et le bas de l'ouverture remontait de 8 px. Restait ensuite « place ouverte » devenu « places ouvertes », qui poussait le nombre de fin. Corrigé dans `HomeHero` : deux lignes réservées sous 768 px, la place du nombre réservée (5 chiffres), et la tournure « Places ouvertes : 2 sur 71 » (libellé d'abord, nombres ensuite). Reproduit par trois parcours nouveaux à 320, 390 et 412 px (0,13 sur l'ancien code, 0 après).
+
+**Échec écarté après analyse :** `risk.spec.ts` « après chaque ordre… » : la machine avait 12,2 Go d'échange mémoire, les réponses prenaient 3 à 5 s et l'estimation du coût n'est jamais arrivée dans les 5 s du test. Rejoué seul : vert.
+
+---
+
 ## 08/11/2026 — Vérification sur la plateforme et fusion des lots 4 à 8
 
 Demande du 08/11/2026 (`docs/demandes/2026-11-08-verification-fusion-et-lot-9.md`), étapes 1 et 2.
