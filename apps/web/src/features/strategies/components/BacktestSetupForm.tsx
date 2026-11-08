@@ -13,14 +13,15 @@ import { TextField } from "@/shared/ui/TextField";
 
 import { useHistoryRange } from "../hooks/useHistoryRange";
 import {
-  type BacktestValues,
   backtestSchema,
+  type BacktestValues,
   type BuiltChoice,
   choiceOf,
   defaultChoices,
   defaultPeriod,
   defaultValues,
   MAX_STRATEGIES,
+  strategyKeyOf,
 } from "../utils/backtest-form";
 import { BACKTEST_PRESETS, type BacktestPreset } from "../utils/backtest-presets";
 import { BuiltStrategy } from "./BuiltStrategy";
@@ -231,6 +232,7 @@ export function BacktestSetupForm({
           <StrategyLibrary
             templates={templates}
             isFull={isFull}
+            chosenKeys={choices.map(strategyKeyOf)}
             onAdd={(template) => {
               strategies.append(choiceOf(template));
             }}

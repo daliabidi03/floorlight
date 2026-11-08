@@ -39,7 +39,10 @@ class TemplateParameter:
 class StrategyTemplate:
     id: str
     name: str
+    # L'idée, quand elle marche, quand elle échoue : en langage simple (EXT-32)
     description: str
+    works_when: str
+    fails_when: str
     parameters: tuple[TemplateParameter, ...]
     rules_of: Callable[[Mapping[str, float]], StrategyRules]
 
@@ -130,6 +133,9 @@ TEMPLATES: tuple[StrategyTemplate, ...] = (
         name="Achat-conservation",
         description="Acheter le premier jour, garder jusqu'au bout : la référence de toute "
         "comparaison.",
+        works_when="Sur un marché qui monte longtemps : elle ne rate aucune hausse et ne paie "
+        "qu'un seul aller-retour de frais.",
+        fails_when="Dans une baisse longue : elle subit tout le recul sans jamais se protéger.",
         parameters=(),
         rules_of=_buy_and_hold,
     ),
@@ -138,6 +144,10 @@ TEMPLATES: tuple[StrategyTemplate, ...] = (
         name="Croisement de moyennes mobiles",
         description="Investi tant que la moyenne courte est au-dessus de la longue (tendance "
         "haussière), vendu quand elle repasse dessous.",
+        works_when="Quand une tendance s'installe et dure : elle reste investie dans les hausses "
+        "et sort des grandes baisses.",
+        fails_when="Sur un marché qui oscille sans tendance : les croisements se succèdent, chacun "
+        "coûte des frais et achète souvent trop tard.",
         parameters=(
             TemplateParameter("fast", "Moyenne courte", 20, 2, 100, 1, "séances"),
             TemplateParameter("slow", "Moyenne longue", 50, 5, 250, 1, "séances"),
@@ -149,6 +159,10 @@ TEMPLATES: tuple[StrategyTemplate, ...] = (
         name="RSI : survente et surachat",
         description="Acheter quand le RSI passe sous le seuil de survente, vendre quand il dépasse "
         "le seuil de surachat.",
+        works_when="Sur un marché qui va et vient dans une fourchette : les excès se corrigent et "
+        "elle achète bas, revend haut.",
+        fails_when="Dans une tendance forte : un actif « survendu » peut continuer de baisser "
+        "longtemps, et elle achète trop tôt.",
         parameters=(
             TemplateParameter("period", "Période du RSI", 14, 2, 50, 1, "séances"),
             TemplateParameter("oversold", "Seuil de survente", 30, 5, 50, 1, "points"),
@@ -161,6 +175,10 @@ TEMPLATES: tuple[StrategyTemplate, ...] = (
         name="Momentum",
         description="Investi tant que le cours est plus haut qu'il y a N séances, vendu dès qu'il "
         "est plus bas.",
+        works_when="Quand ce qui monte continue de monter : sur les tendances longues et "
+        "régulières.",
+        fails_when="Aux retournements brusques : elle sort après la chute et revient après le "
+        "rebond, deux fois en retard.",
         parameters=(TemplateParameter("period", "Recul", 60, 5, 250, 1, "séances"),),
         rules_of=_momentum,
     ),
@@ -169,6 +187,10 @@ TEMPLATES: tuple[StrategyTemplate, ...] = (
         name="Retour à la moyenne",
         description="Acheter quand le cours tombe sous la bande basse de Bollinger, vendre quand "
         "il remonte au-dessus de sa moyenne.",
+        works_when="Sur un marché calme, sans tendance : les écarts à la moyenne se referment "
+        "vite.",
+        fails_when="Quand une baisse devient une tendance : le cours reste sous la bande et la "
+        "position s'enfonce.",
         parameters=(
             TemplateParameter("period", "Période", 20, 5, 100, 1, "séances"),
             TemplateParameter("width", "Largeur des bandes", 2, 1, 3, 0.5, "écarts-types"),

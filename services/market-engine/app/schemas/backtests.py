@@ -42,7 +42,9 @@ class TemplateParameterResponse(CamelModel):
 class StrategyTemplateResponse(CamelModel):
     id: str = Field(examples=["moving-average-crossover"])
     name: str
-    description: str
+    description: str = Field(description="L'idée de la stratégie, en langage simple")
+    works_when: str = Field(description="Quand elle marche")
+    fails_when: str = Field(description="Quand elle échoue")
     parameters: list[TemplateParameterResponse]
     rules: StrategyRulesSchema = Field(
         description="Ses règles avec les paramètres par défaut : point de départ du constructeur"
@@ -209,6 +211,8 @@ def to_template_response(template: StrategyTemplate) -> StrategyTemplateResponse
         id=template.id,
         name=template.name,
         description=template.description,
+        works_when=template.works_when,
+        fails_when=template.fails_when,
         parameters=[
             TemplateParameterResponse(
                 name=parameter.name,

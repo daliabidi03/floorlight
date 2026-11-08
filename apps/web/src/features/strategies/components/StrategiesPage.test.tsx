@@ -76,6 +76,22 @@ describe("Stratégies et backtesting (ANA-03, ANA-04, ANA-05)", () => {
     expect(screen.getByText("Aucun backtest affiché")).toBeInTheDocument();
   });
 
+  it("chaque stratégie de la bibliothèque est expliquée, et une copie identique n'est pas proposée (EXT-32)", async () => {
+    stubStrategies();
+    await renderAppAt("/strategies");
+
+    const library = await screen.findByRole("list", { name: "Bibliothèque de stratégies" });
+    const cards = within(library).getAllByRole("listitem");
+    for (const card of cards) {
+      expect(card).toHaveTextContent("Quand elle marche");
+      expect(card).toHaveTextContent("Quand elle échoue");
+    }
+    expect(within(library).getByRole("button", { name: "Momentum : déjà choisie" })).toBeDisabled();
+    expect(
+      within(library).getByRole("button", { name: "Ajouter Retour à la moyenne" }),
+    ).toBeEnabled();
+  });
+
   it("un préréglage remplit les stratégies, la période et les protections communes", async () => {
     const user = userEvent.setup();
     const start = vi.fn<FakeHandler>(() => jsonResponse(202, fakeJob()));

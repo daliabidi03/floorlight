@@ -354,6 +354,44 @@ def test_my_jobs_are_listed_newest_first_with_their_status_and_only_to_me(
     api.post(f"/api/v1/market/jobs/{second['jobId']}/cancel", headers=trader(owner))
 
 
+def test_two_identical_strategies_are_refused_before_queueing(
+    api: TestClient,
+    chosen_history: None,
+    trader: Callable[..., dict[str, str]],
+    worker: JobWorker,
+) -> None:
+    owner = uuid4()
+    crossover = {"templateId": "moving-average-crossover"}
+    same_rules = {"templateId": "moving-average-crossover", "parameters": {"fast": 20, "slow": 50}}
+    other_rules = {"templateId": "moving-average-crossover", "parameters": {"fast": 10}}
+
+    refused = api.post(
+        "/api/v1/market/backtests",
+        json=backtest_body(strategies=[crossover, other_rules, same_rules]),
+        headers=trader(owner),
+    )
+
+    assert refused.status_code == 422
+    assert refused.json()["code"] == "DUPLICATE_STRATEGY"
+    assert "1 et 3" in refused.json()["detail"]
+    assert worker.run_once() is None
+    accepted = api.post(
+        "/api/v1/market/backtests",
+        json=backtest_body(strategies=[crossover, other_rules]),
+        headers=trader(owner),
+    )
+    assert accepted.status_code == 202
+    api.post(f"/api/v1/market/jobs/{accepted.json()['jobId']}/cancel", headers=trader(owner))
+
+
+def test_every_strategy_of_the_library_is_explained_in_plain_words(
+    api: TestClient, trader: Callable[..., dict[str, str]]
+) -> None:
+    templates = api.get("/api/v1/market/strategy-templates", headers=trader()).json()
+
+    assert all(item["worksWhen"] and item["failsWhen"] for item in templates)
+
+
 def test_too_few_sessions_fail_with_an_explanation(
     api: TestClient,
     chosen_history: None,

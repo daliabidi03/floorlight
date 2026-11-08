@@ -29249,7 +29249,18 @@
           },
           "description": {
             "type": "string",
-            "title": "Description"
+            "title": "Description",
+            "description": "L'idée de la stratégie, en langage simple"
+          },
+          "worksWhen": {
+            "type": "string",
+            "title": "Workswhen",
+            "description": "Quand elle marche"
+          },
+          "failsWhen": {
+            "type": "string",
+            "title": "Failswhen",
+            "description": "Quand elle échoue"
           },
           "parameters": {
             "items": {
@@ -29276,6 +29287,8 @@
           "id",
           "name",
           "description",
+          "worksWhen",
+          "failsWhen",
           "parameters",
           "rules",
           "rulesText"

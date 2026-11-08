@@ -246,3 +246,16 @@ def with_common_protections(
         stop_loss=rules.stop_loss if rules.stop_loss is not None else stop_loss,
         take_profit=rules.take_profit if rules.take_profit is not None else take_profit,
     )
+
+
+def first_duplicate(rules: Sequence[StrategyRules]) -> tuple[int, int] | None:
+    """Les rangs (à partir de 1) des deux premières stratégies aux règles identiques, ou None.
+
+    Deux stratégies aux mêmes règles se comportent pareil, quel que soit leur nom : les comparer ne
+    montre rien (EXT-32).
+    """
+    for later, current in enumerate(rules):
+        for earlier in range(later):
+            if rules[earlier] == current:
+                return earlier + 1, later + 1
+    return None
