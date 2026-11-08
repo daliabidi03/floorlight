@@ -377,22 +377,6 @@
       "lessonSlug": null
     },
     {
-      "code": "example-data",
-      "term": "Exemple",
-      "definition": "Donnée d'exemple : créée par la plateforme pour que l'écran ne soit pas vide dès la première visite. Les ordres ont été passés en argent virtuel, aux cours du fil, par le même modèle d'exécution que les vôtres ; vous pouvez la modifier ou la réinitialiser.",
-      "example": "Le « Portefeuille d'exemple » de chaque compte : 100 000 USD virtuels, des positions ouvertes et fermées, des ordres en attente et leur historique.",
-      "category": "DATA",
-      "lessonSlug": null
-    },
-    {
-      "code": "fictional-world",
-      "term": "Fictif",
-      "definition": "Monde fictif : marché, entreprises, pays et événements inventés pour comprendre un phénomène (bulle, panique, contagion, choc de taux). Aucun nom réel ; les chiffres sont inventés, seul le mécanisme est vrai.",
-      "example": "« Le marché tranquille » : la Brasserie Lumen, entreprise inventée de Valmont, gagne 3 % en 10 séances.",
-      "category": "DATA",
-      "lessonSlug": null
-    },
-    {
       "code": "participatory-deposits",
       "term": "Dépôts participatifs",
       "definition": "Les comptes d'investissement d'une banque islamique. Leurs titulaires partagent les profits et, sauf faute de la banque, supportent les pertes : ce ne sont pas des dépôts garantis.",
@@ -585,6 +569,14 @@
       "lessonSlug": "passer-son-premier-ordre"
     },
     {
+      "code": "example-data",
+      "term": "Exemple",
+      "definition": "Donnée d'exemple : créée par la plateforme pour que l'écran ne soit pas vide dès la première visite. Les ordres ont été passés en argent virtuel, aux cours du fil, par le même modèle d'exécution que les vôtres ; vous pouvez la modifier ou la réinitialiser.",
+      "example": "Le « Portefeuille d'exemple » de chaque compte : 100 000 USD virtuels, des positions ouvertes et fermées, des ordres en attente et leur historique.",
+      "category": "DATA",
+      "lessonSlug": null
+    },
+    {
       "code": "fiscal-year",
       "term": "Exercice",
       "definition": "Période de 12 mois couverte par les comptes annuels d'une entreprise, souvent l'année civile.",
@@ -622,6 +614,14 @@
       "definition": "Un score de 0 à 100 pour la limite la plus sollicitée, avant chaque ordre et pour le portefeuille tel qu'il est : 60 au seuil d'avertissement, 100 au seuil de blocage. Vert sous 60, orange de 60 à 99, rouge à 100 ou si l'ordre est bloqué. Trois raisons disent pourquoi.",
       "example": "Coca-Cola passerait de 30 % à 45 % du portefeuille (avertissement à 40 %, blocage à 60 %) : score 70, feu orange, l'ordre passe.",
       "category": "RISK",
+      "lessonSlug": null
+    },
+    {
+      "code": "fictional-world",
+      "term": "Fictif",
+      "definition": "Monde fictif : marché, entreprises, pays et événements inventés pour comprendre un phénomène (bulle, panique, contagion, choc de taux). Aucun nom réel ; les chiffres sont inventés, seul le mécanisme est vrai.",
+      "example": "« Le marché tranquille » : la Brasserie Lumen, entreprise inventée de Valmont, gagne 3 % en 10 séances.",
+      "category": "DATA",
       "lessonSlug": null
     },
     {
