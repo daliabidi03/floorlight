@@ -501,6 +501,218 @@
    ]
   },
   {
+   "code": "bulle-de-valmont",
+   "title": "La bulle de Nuvola",
+   "summary": "Les actions d'une jeune entreprise s'envolent sans raison nouvelle, puis la bulle éclate.",
+   "context": "Nuvola, jeune entreprise de Valmont, promet de réinventer l'informatique en ligne. Votre portefeuille est investi à 50 % dans ses actions et à 30 % en obligations de Valmont.",
+   "inspiration": "Monde fictif : entreprises, pays et chiffres inventés pour comprendre le phénomène.",
+   "lesson": "Une bulle se reconnaît à des prix qui montent sans nouvelle raison : prendre une partie de ses gains en chemin protège de l'éclatement, qui arrive sans prévenir.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "NUVOLA",
+     "name": "Actions de Nuvola",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OBLIG",
+     "name": "Obligation de l'État de Valmont à 10 ans",
+     "assetClass": "BOND"
+    },
+    {
+     "code": "OR",
+     "name": "Or",
+     "assetClass": "COMMODITY"
+    }
+   ],
+   "allocation": {
+    "NUVOLA": 0.5,
+    "OBLIG": 0.3
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 8,
+     "title": "L'engouement",
+     "headline": "Tout Valmont parle de Nuvola ; ses actions attirent.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "NUVOLA": {
+       "totalReturn": 0.35,
+       "volatility": 0.5
+      },
+      "OBLIG": {
+       "totalReturn": 0.002,
+       "volatility": 0.03
+      },
+      "OR": {
+       "totalReturn": 0.0,
+       "volatility": 0.1
+      }
+     }
+    },
+    {
+     "sessions": 6,
+     "title": "La folie",
+     "headline": "Nuvola vaut plus que toutes les banques de Valmont réunies.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "NUVOLA": {
+       "totalReturn": 0.25,
+       "volatility": 0.7
+      },
+      "OBLIG": {
+       "totalReturn": -0.002,
+       "volatility": 0.03
+      },
+      "OR": {
+       "totalReturn": -0.01,
+       "volatility": 0.1
+      }
+     }
+    },
+    {
+     "sessions": 6,
+     "title": "L'éclatement",
+     "headline": "Nuvola annonce des ventes très inférieures aux promesses.",
+     "liquidityFactor": 2.5,
+     "moves": {
+      "NUVOLA": {
+       "totalReturn": -0.45,
+       "volatility": 0.9
+      },
+      "OBLIG": {
+       "totalReturn": 0.01,
+       "volatility": 0.05
+      },
+      "OR": {
+       "totalReturn": 0.03,
+       "volatility": 0.15
+      }
+     }
+    },
+    {
+     "sessions": 5,
+     "title": "Le réveil",
+     "headline": "Les investisseurs se demandent ce que vaut vraiment Nuvola.",
+     "liquidityFactor": 1.5,
+     "moves": {
+      "NUVOLA": {
+       "totalReturn": -0.1,
+       "volatility": 0.6
+      },
+      "OBLIG": {
+       "totalReturn": 0.004,
+       "volatility": 0.03
+      },
+      "OR": {
+       "totalReturn": 0.01,
+       "volatility": 0.1
+      }
+     }
+    }
+   ]
+  },
+  {
+   "code": "choc-de-taux-valmont",
+   "title": "Le choc de taux de Valmont",
+   "summary": "La banque centrale relève ses taux plus vite que prévu ; les obligations chutent.",
+   "context": "L'inflation surprend Valmont. Votre portefeuille est investi à 40 % en actions de Valmont et à 50 % en obligations de Valmont à 10 ans.",
+   "inspiration": "Monde fictif : entreprises, pays et chiffres inventés pour comprendre le phénomène.",
+   "lesson": "Quand les taux montent, le prix des obligations déjà émises baisse, d'autant plus que leur échéance est longue : les obligations ne protègent pas d'un choc de taux.",
+   "capital": "100000",
+   "assets": [
+    {
+     "code": "VALMONT",
+     "name": "Actions de Valmont",
+     "assetClass": "EQUITY"
+    },
+    {
+     "code": "OBLIG",
+     "name": "Obligation de l'État de Valmont à 10 ans",
+     "assetClass": "BOND"
+    },
+    {
+     "code": "OR",
+     "name": "Or",
+     "assetClass": "COMMODITY"
+    }
+   ],
+   "allocation": {
+    "VALMONT": 0.4,
+    "OBLIG": 0.5
+   },
+   "objective": {
+    "kind": "BEAT_REFERENCE",
+    "threshold": null
+   },
+   "phases": [
+    {
+     "sessions": 6,
+     "title": "L'inflation surprend",
+     "headline": "Les prix montent à Valmont bien plus que prévu.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "VALMONT": {
+       "totalReturn": -0.03,
+       "volatility": 0.2
+      },
+      "OBLIG": {
+       "totalReturn": -0.04,
+       "volatility": 0.1
+      },
+      "OR": {
+       "totalReturn": 0.01,
+       "volatility": 0.12
+      }
+     }
+    },
+    {
+     "sessions": 6,
+     "title": "La hausse brutale",
+     "headline": "La banque centrale de Valmont relève son taux d'un point d'un coup.",
+     "liquidityFactor": 1.5,
+     "moves": {
+      "VALMONT": {
+       "totalReturn": -0.08,
+       "volatility": 0.3
+      },
+      "OBLIG": {
+       "totalReturn": -0.09,
+       "volatility": 0.15
+      },
+      "OR": {
+       "totalReturn": -0.02,
+       "volatility": 0.15
+      }
+     }
+    },
+    {
+     "sessions": 8,
+     "title": "Le marché s'ajuste",
+     "headline": "L'inflation ralentit ; les marchés reprennent leur souffle.",
+     "liquidityFactor": 1.0,
+     "moves": {
+      "VALMONT": {
+       "totalReturn": 0.04,
+       "volatility": 0.2
+      },
+      "OBLIG": {
+       "totalReturn": 0.02,
+       "volatility": 0.08
+      },
+      "OR": {
+       "totalReturn": 0.01,
+       "volatility": 0.1
+      }
+     }
+    }
+   ]
+  },
+  {
    "code": "dette-2011",
    "title": "La crise de la dette de 2011",
    "summary": "L'été 2011 : la note des États-Unis abaissée, l'Europe inquiète pour la Grèce et l'Italie.",
@@ -1479,7 +1691,7 @@
    "code": "la-bulle",
    "chapter": 2,
    "position": 4,
-   "scenarioCode": "bulle",
+   "scenarioCode": "bulle-de-valmont",
    "nature": "FICTIVE",
    "maxDrawdown": 0.2
   },
@@ -1503,7 +1715,7 @@
    "code": "choc-de-taux",
    "chapter": 2,
    "position": 7,
-   "scenarioCode": "hausse-des-taux",
+   "scenarioCode": "choc-de-taux-valmont",
    "nature": "FICTIVE",
    "maxDrawdown": 0.15
   },

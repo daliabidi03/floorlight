@@ -184,6 +184,54 @@ SCENARIOS = [
                    "OBLIG": move(0.02, 0.05), "OR": move(0.0, 0.15)}),
         ],
     ),
+    scenario(
+        "bulle-de-valmont",
+        "La bulle de Nuvola",
+        "Les actions d'une jeune entreprise s'envolent sans raison nouvelle, puis la bulle éclate.",
+        "Nuvola, jeune entreprise de Valmont, promet de réinventer l'informatique en ligne. Votre "
+        "portefeuille est investi à 50 % dans ses actions et à 30 % en obligations de Valmont.",
+        FICTIVE,
+        "Une bulle se reconnaît à des prix qui montent sans nouvelle raison : prendre une partie "
+        "de ses gains en chemin protège de l'éclatement, qui arrive sans prévenir.",
+        [asset("NUVOLA", "Actions de Nuvola", "EQUITY"), VALMONT_BOND, GOLD],
+        {"NUVOLA": 0.5, "OBLIG": 0.3},
+        [
+            phase(8, "L'engouement", "Tout Valmont parle de Nuvola ; ses actions attirent.",
+                  {"NUVOLA": move(0.35, 0.5), "OBLIG": move(0.002, 0.03), "OR": move(0.0, 0.1)}),
+            phase(6, "La folie", "Nuvola vaut plus que toutes les banques de Valmont réunies.",
+                  {"NUVOLA": move(0.25, 0.7), "OBLIG": move(-0.002, 0.03),
+                   "OR": move(-0.01, 0.1)}),
+            phase(6, "L'éclatement", "Nuvola annonce des ventes très inférieures aux promesses.",
+                  {"NUVOLA": move(-0.45, 0.9), "OBLIG": move(0.01, 0.05), "OR": move(0.03, 0.15)},
+                  liquidity=2.5),
+            phase(5, "Le réveil", "Les investisseurs se demandent ce que vaut vraiment Nuvola.",
+                  {"NUVOLA": move(-0.1, 0.6), "OBLIG": move(0.004, 0.03), "OR": move(0.01, 0.1)},
+                  liquidity=1.5),
+        ],
+    ),
+    scenario(
+        "choc-de-taux-valmont",
+        "Le choc de taux de Valmont",
+        "La banque centrale relève ses taux plus vite que prévu ; les obligations chutent.",
+        "L'inflation surprend Valmont. Votre portefeuille est investi à 40 % en actions de "
+        "Valmont et à 50 % en obligations de Valmont à 10 ans.",
+        FICTIVE,
+        "Quand les taux montent, le prix des obligations déjà émises baisse, d'autant plus que "
+        "leur échéance est longue : les obligations ne protègent pas d'un choc de taux.",
+        [asset("VALMONT", "Actions de Valmont", "EQUITY"), VALMONT_BOND, GOLD],
+        {"VALMONT": 0.4, "OBLIG": 0.5},
+        [
+            phase(6, "L'inflation surprend", "Les prix montent à Valmont bien plus que prévu.",
+                  {"VALMONT": move(-0.03, 0.2), "OBLIG": move(-0.04, 0.1), "OR": move(0.01, 0.12)}),
+            phase(6, "La hausse brutale", "La banque centrale de Valmont relève son taux d'un "
+                  "point d'un coup.",
+                  {"VALMONT": move(-0.08, 0.3), "OBLIG": move(-0.09, 0.15),
+                   "OR": move(-0.02, 0.15)}, liquidity=1.5),
+            phase(8, "Le marché s'ajuste", "L'inflation ralentit ; les marchés reprennent leur "
+                  "souffle.",
+                  {"VALMONT": move(0.04, 0.2), "OBLIG": move(0.02, 0.08), "OR": move(0.01, 0.1)}),
+        ],
+    ),
     # --- Chapitre 3 : les crises récentes ---------------------------------------------------
     scenario(
         "dette-2011",
@@ -453,10 +501,10 @@ LEVELS = [
     ("marche-tranquille", 1, "marche-tranquille", "FICTIVE", 0.15),
     ("la-rumeur", 1, "la-rumeur", "FICTIVE", 0.15),
     ("etude-de-marche", 1, "etude-de-marche", "FICTIVE", 0.12),
-    ("la-bulle", 2, "bulle", "FICTIVE", 0.20),
+    ("la-bulle", 2, "bulle-de-valmont", "FICTIVE", 0.20),
     ("panique-bancaire", 2, "panique-bancaire", "FICTIVE", 0.20),
     ("contagion", 2, "contagion", "FICTIVE", 0.18),
-    ("choc-de-taux", 2, "hausse-des-taux", "FICTIVE", 0.15),
+    ("choc-de-taux", 2, "choc-de-taux-valmont", "FICTIVE", 0.15),
     ("hausse-des-taux-2022", 3, "taux-2022", "REAL", 0.15),
     ("covid-2020", 3, "covid-2020", "REAL", 0.15),
     ("dette-2011", 3, "dette-2011", "REAL", 0.12),

@@ -132,7 +132,9 @@ def project(closes: Sequence[Decimal], seed: int) -> list[Projection]:
         return [
             Projection("GBM", "Mouvement brownien géométrique", False, sentence),
             Projection("MERTON", "Merton, avec des sauts", False, sentence),
-            Projection("ORNSTEIN_UHLENBECK", "Retour à la moyenne", False, sentence),
+            Projection(
+                "ORNSTEIN_UHLENBECK", "Ornstein-Uhlenbeck, retour à la moyenne", False, sentence
+            ),
         ]
     prices = np.array([float(close) for close in closes])
     returns = np.diff(np.log(prices))
@@ -152,8 +154,7 @@ def project(closes: Sequence[Decimal], seed: int) -> list[Projection]:
         _projected(
             "MERTON",
             "Merton, avec des sauts",
-            f"Volatilité ordinaire {_percent(merton.volatility, 2)} par séance ; "
-            f"{_percent(merton.jump_intensity, 0)} des séances jouées sont des sauts.",
+            _merton_explanation(merton.volatility, merton.jump_intensity),
             merton_path_step(merton),
             last,
             seed,
@@ -164,7 +165,7 @@ def project(closes: Sequence[Decimal], seed: int) -> list[Projection]:
         projections.append(
             Projection(
                 "ORNSTEIN_UHLENBECK",
-                "Retour à la moyenne",
+                "Ornstein-Uhlenbeck, retour à la moyenne",
                 False,
                 "Les cours joués ne reviennent pas vers une moyenne : le modèle ne s'applique pas.",
             )
@@ -175,7 +176,7 @@ def project(closes: Sequence[Decimal], seed: int) -> list[Projection]:
         projections.append(
             _projected(
                 "ORNSTEIN_UHLENBECK",
-                "Retour à la moyenne",
+                "Ornstein-Uhlenbeck, retour à la moyenne",
                 f"Le cours revient vers {mean:.2f} ; demi-vie de l'écart : {half_life:.1f} "
                 "séances.".replace(".", ","),
                 _mean_reversion_step(speed, mean, volatility),
@@ -301,6 +302,18 @@ def _projected(
         median=float(median),
         high=float(high),
         loss_probability=float(np.mean(finals < last)),
+    )
+
+
+def _merton_explanation(volatility: float, jump_intensity: float) -> str:
+    if jump_intensity == 0:
+        return (
+            "Aucune séance jouée n'est un saut (plus de 3 écarts-types) : Merton se confond ici "
+            "avec le GBM."
+        )
+    return (
+        f"Volatilité ordinaire {_percent(volatility, 2)} par séance ; "
+        f"{_percent(jump_intensity, 0)} des séances jouées sont des sauts."
     )
 
 

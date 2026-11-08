@@ -19,6 +19,15 @@ class Chapter:
 
 
 @dataclass(frozen=True, slots=True)
+class ListingPlace:
+    """La place où se cote un instrument du catalogue (EXT-26) : son code MIC et sa ville."""
+
+    mic: str
+    name: str
+    city: str
+
+
+@dataclass(frozen=True, slots=True)
 class GameRun:
     id: UUID
     owner_id: UUID
@@ -62,6 +71,22 @@ class GameRoomRepository:
         )
         with self.engine.connect() as connection:
             return [_level(row) for row in connection.execute(query).mappings()]
+
+    def places_of(self, symbols: list[str]) -> dict[str, ListingPlace]:
+        """La place de cotation de chaque instrument qui en a une (le change n'en a pas)."""
+        query = text(
+            """
+            SELECT instrument.symbol, place.mic, place.name, place.city
+            FROM instruments AS instrument
+            JOIN place_registry AS place ON place.market_code = instrument.market_code
+            WHERE instrument.symbol = ANY(:symbols)
+            """
+        )
+        with self.engine.connect() as connection:
+            return {
+                row.symbol: ListingPlace(row.mic, row.name, row.city)
+                for row in connection.execute(query, {"symbols": symbols})
+            }
 
     def insert_run(self, run: GameRun) -> None:
         with self.engine.begin() as connection:

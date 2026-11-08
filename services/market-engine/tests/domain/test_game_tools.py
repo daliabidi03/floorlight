@@ -131,3 +131,10 @@ def test_the_agent_waits_for_enough_sessions() -> None:
 
     assert advice.is_applicable is False
     assert advice.should_invest is None
+
+
+def test_without_a_jump_merton_says_it_is_the_gbm() -> None:
+    # Une hausse régulière : aucun rendement à plus de 3 écarts-types de la moyenne
+    merton = project(geometric(100, 1.01, 8), SEED)[1]
+
+    assert merton.explanation.startswith("Aucune séance jouée n'est un saut")

@@ -22877,6 +22877,14 @@
           "attempts": {
             "type": "integer",
             "title": "Attempts"
+          },
+          "places": {
+            "items": {
+              "$ref": "#/components/schemas/GamePlaceResponse"
+            },
+            "type": "array",
+            "title": "Places",
+            "description": "Places de cotation des instruments rejoués (crise réelle) ; aucune sinon"
           }
         },
         "type": "object",
@@ -22893,9 +22901,36 @@
           "isOpen",
           "isPassed",
           "bestScore",
-          "attempts"
+          "attempts",
+          "places"
         ],
         "title": "GameLevelResponse"
+      },
+      "GamePlaceResponse": {
+        "properties": {
+          "mic": {
+            "type": "string",
+            "title": "Mic",
+            "examples": [
+              "XNYS"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "city": {
+            "type": "string",
+            "title": "City"
+          }
+        },
+        "type": "object",
+        "required": [
+          "mic",
+          "name",
+          "city"
+        ],
+        "title": "GamePlaceResponse"
       },
       "GameRoomResponse": {
         "properties": {

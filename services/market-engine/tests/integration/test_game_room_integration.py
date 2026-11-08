@@ -76,6 +76,9 @@ def test_a_new_player_sees_five_chapters_and_only_the_first_level_open(
     assert levels[FIRST_LEVEL]["title"] == "Le marché tranquille"
     assert levels[FIRST_LEVEL]["maxDrawdown"] == pytest.approx(0.15)
     assert room["disclaimer"].startswith("Simulation éducative")
+    # Une crise réelle dit où se cotent ses instruments (EXT-26) ; le change n'a pas de place
+    assert [place["mic"] for place in levels["dette-2011"]["places"]] == ["XNYS", "XETR", "XCME"]
+    assert levels[FIRST_LEVEL]["places"] == []
 
 
 def test_a_locked_or_unknown_level_is_refused(

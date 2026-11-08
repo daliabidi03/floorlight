@@ -36,6 +36,7 @@ from app.services.game_room_repository import (
     GameRoomRepository,
     GameRun,
     LeaderboardLine,
+    ListingPlace,
 )
 from app.services.scenario_service import RunView, ScenarioService
 
@@ -63,6 +64,8 @@ class LevelProgress:
     is_passed: bool
     best_score: int | None
     attempts: int
+    # Les places des instruments rejoués, pour une crise réelle (EXT-26) ; aucune sinon
+    places: list[ListingPlace]
 
 
 @dataclass(frozen=True, slots=True)
@@ -119,6 +122,14 @@ class GameRoomService:
         definitions = {
             stored.scenario.code: stored.scenario for stored in self.scenarios.playable()
         }
+        places = self.repository.places_of(
+            [
+                symbol
+                for scenario in definitions.values()
+                if scenario.history is not None
+                for symbol in scenario.history.symbols.values()
+            ]
+        )
         return GameOverview(
             chapters=self.repository.chapters(),
             levels=[
@@ -130,6 +141,7 @@ class GameRoomService:
                     is_passed=level.code in best,
                     best_score=best.get(level.code),
                     attempts=sum(1 for run in runs if run.level_code == level.code),
+                    places=_places_of(definitions, level, places),
                 )
                 for level in levels
             ],
@@ -250,3 +262,19 @@ def _title_of(definitions: dict[str, Scenario], level: Level) -> str:
 def _summary_of(definitions: dict[str, Scenario], level: Level) -> str:
     found = definitions.get(level.scenario_code)
     return "Ce scénario est retiré pour le moment." if found is None else found.summary
+
+
+def _places_of(
+    definitions: dict[str, Scenario], level: Level, places: dict[str, ListingPlace]
+) -> list[ListingPlace]:
+    """Les places distinctes des instruments rejoués, dans l'ordre des actifs du scénario."""
+    found = definitions.get(level.scenario_code)
+    if found is None or found.history is None:
+        return []
+    listed: list[ListingPlace] = []
+    # L'ordre des actifs : celui des symboles est perdu dans le jsonb, qui trie ses clés
+    for item in found.assets:
+        place = places.get(found.history.symbols.get(item.code, ""))
+        if place is not None and place not in listed:
+            listed.append(place)
+    return listed

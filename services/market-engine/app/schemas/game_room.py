@@ -25,6 +25,12 @@ TOOLS_METHOD = (
 )
 
 
+class GamePlaceResponse(CamelModel):
+    mic: str = Field(examples=["XNYS"])
+    name: str
+    city: str
+
+
 class GameLevelResponse(CamelModel):
     code: str = Field(examples=["la-bulle"])
     chapter: int
@@ -41,6 +47,9 @@ class GameLevelResponse(CamelModel):
     is_passed: bool
     best_score: int | None
     attempts: int
+    places: list[GamePlaceResponse] = Field(
+        description="Places de cotation des instruments rejoués (crise réelle) ; aucune sinon"
+    )
 
 
 class GameChapterResponse(CamelModel):
@@ -120,6 +129,10 @@ def to_game_room_response(overview: GameOverview) -> GameRoomResponse:
                         is_passed=item.is_passed,
                         best_score=item.best_score,
                         attempts=item.attempts,
+                        places=[
+                            GamePlaceResponse(mic=place.mic, name=place.name, city=place.city)
+                            for place in item.places
+                        ],
                     )
                 )
                 for item in overview.levels
