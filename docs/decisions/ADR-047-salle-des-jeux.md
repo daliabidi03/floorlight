@@ -1,6 +1,6 @@
 # ADR-047 — La Salle des jeux
 
-- **Statut :** accepté le 08/11/2026 (lot 7, décisions prises en autonomie, à relire par l'utilisateur).
+- **Statut :** accepté le 08/11/2026 (lot 7), validé par l'utilisateur le 08/11/2026 (score, Q-learning en partie).
 - **Exigences :** EXT-37 à EXT-41, et EXT-26 pour la Salle des jeux.
 - **Documents liés :** [ADR-025](ADR-025-scenarios-de-marche.md) (scénarios de l'Académie), [ADR-040](ADR-040-fonctionnalites-originales.md) D7 (crises réelles), [ADR-046](ADR-046-strategies-et-agent.md) (stratégies, agent), `docs/formules.md` F-GAM-01 à F-GAM-07, `data/seeds/salle-des-jeux/README.md`.
 

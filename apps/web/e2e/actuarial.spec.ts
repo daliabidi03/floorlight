@@ -133,6 +133,8 @@ test.describe("actuariat sur la plateforme démarrée", () => {
     ).toContainText("Bornhuetter-Ferguson");
 
     await page.goto("/my-analyses");
+    // « Mes analyses » range chaque type dans son onglet (EXT-29, lot 5)
+    await page.getByRole("tab", { name: "Actuariat" }).click();
     const studies = page.getByRole("table", { name: "Mes études actuarielles" });
     await expect(studies).toContainText("Provisionnement");
     await studies.getByRole("link", { name: "Responsabilité civile américaine" }).first().click();

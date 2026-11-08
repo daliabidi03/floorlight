@@ -47,6 +47,8 @@ test.describe("agent de trading sur la plateforme démarrée", () => {
     await expect(page.getByText(AGREEMENT)).toBeVisible();
 
     await page.goto("/my-analyses");
+    // « Mes analyses » range chaque type dans son onglet (EXT-29, lot 5)
+    await page.getByRole("tab", { name: "Agent" }).click();
     await page
       .getByRole("table", { name: "Mes entraînements de l'agent" })
       .getByRole("link", { name: "KO" })

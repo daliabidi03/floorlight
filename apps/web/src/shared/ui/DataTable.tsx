@@ -1,10 +1,11 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight, Download } from "lucide-react";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useMemo, useRef, useState } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
 import { type CsvColumn, downloadCsv, toCsv } from "@/shared/lib/csv";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 import { useMediaQuery } from "@/shared/lib/use-media-query";
+import { type ScrollEdges, useScrollEdges } from "@/shared/lib/use-scroll-edges";
 
 import { Button } from "./Button";
 import { DataTableCards } from "./DataTableCards";
@@ -87,6 +88,7 @@ export function DataTable<Row>({
 }: DataTableProps<Row>) {
   const isPhone = useMediaQuery(PHONE_QUERY);
   const [sort, setSort] = useState<SortState | null>(null);
+  const scrollZone = useRef<HTMLDivElement>(null);
   const [requestedPage, setRequestedPage] = useState(0);
 
   const sortedRows = useMemo(() => {
@@ -99,6 +101,13 @@ export function DataTable<Row>({
       (first, second) => sign * compareValues(sortValue(first), sortValue(second)),
     );
   }, [rows, columns, sort]);
+
+  // Une colonne cachée à droite ou à gauche se devine à une ombre au bord (relecture à 768 px) ;
+  // relue quand les lignes, la page, le tri ou la présentation changent
+  const edges = useScrollEdges(
+    scrollZone,
+    `${String(rows.length)}:${String(requestedPage)}:${sort?.key ?? ""}:${String(isPhone)}`,
+  );
 
   if (rows.length === 0) {
     return <>{emptyState}</>;
@@ -140,10 +149,15 @@ export function DataTable<Row>({
           Atteignable au clavier : un tableau sans lien ni bouton doit pouvoir défiler aux flèches
           (WCAG 2.1.1). Un groupe, pas un repère : la carte qui l'entoure porte souvent le même nom. */}
           <div
+            ref={scrollZone}
             role="group"
             aria-label={caption}
             tabIndex={0}
-            className="relative max-h-[28rem] overflow-auto rounded-card border border-border"
+            data-hidden-columns={hiddenSideOf(edges)}
+            className={classNames(
+              "relative max-h-[28rem] overflow-auto rounded-card border border-border",
+              EDGE_SHADOWS[hiddenSideOf(edges) ?? "aucun"],
+            )}
           >
             <table className="w-full border-collapse text-sm">
               <caption className="sr-only">{caption}</caption>
@@ -260,4 +274,28 @@ export function DataTable<Row>({
       </div>
     </div>
   );
+}
+
+type HiddenSide = "gauche" | "droite" | "deux";
+
+/**
+ * L'ombre intérieure du bord derrière lequel des colonnes restent cachées : sur tablette, un
+ * tableau large défile dans sa carte, et rien ne le disait (relecture à 768 px, EXT-43). Une ombre
+ * intérieure reste au bord de la zone pendant le défilement.
+ */
+const EDGE_SHADOWS: Record<HiddenSide | "aucun", string> = {
+  aucun: "",
+  gauche: "shadow-[inset_14px_0_12px_-12px_rgb(0_0_0_/_0.45)]",
+  droite: "shadow-[inset_-14px_0_12px_-12px_rgb(0_0_0_/_0.45)]",
+  deux: "shadow-[inset_14px_0_12px_-12px_rgb(0_0_0_/_0.45),inset_-14px_0_12px_-12px_rgb(0_0_0_/_0.45)]",
+};
+
+function hiddenSideOf(edges: ScrollEdges): HiddenSide | undefined {
+  if (edges.canScrollLeft && edges.canScrollRight) {
+    return "deux";
+  }
+  if (edges.canScrollLeft) {
+    return "gauche";
+  }
+  return edges.canScrollRight ? "droite" : undefined;
 }

@@ -166,4 +166,19 @@ describe("DataTable", () => {
     expect(within(alpha).getByRole("definition")).toHaveTextContent("300");
     simulateWideScreen();
   });
+
+  it("montre une ombre au bord derrière lequel des colonnes restent cachées (EXT-43)", () => {
+    simulateWideScreen();
+    // Tableau de 900 px dans une carte de 600 px, au début du défilement
+    vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockReturnValue(900);
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(600);
+
+    renderTable();
+
+    // L'ombre du bord droit dit qu'il reste des colonnes à voir ; rien à gauche au départ
+    expect(screen.getByRole("group", { name: "Instruments" })).toHaveAttribute(
+      "data-hidden-columns",
+      "droite",
+    );
+  });
 });

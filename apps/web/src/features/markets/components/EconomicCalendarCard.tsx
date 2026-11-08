@@ -48,9 +48,12 @@ function calendarProvenance(source: DataSourceResponse | undefined): Provenance 
  * affichée que si la source la publie ; les calendriers non lisibles par programme sont cités.
  */
 export function EconomicCalendarCard({
+  title = "Calendrier économique",
   isCompact = false,
   headingLevel = 2,
 }: {
+  /** La question du widget, au tableau de bord (EXT-42). */
+  title?: string;
   isCompact?: boolean;
   /** 3 quand la carte est rangée sous un titre de section (page d'accueil). */
   headingLevel?: 2 | 3;
@@ -66,7 +69,7 @@ export function EconomicCalendarCard({
   const sourceOf = new Map(calendar.sources.map((source) => [source.code, source]));
   return (
     <Card
-      title="Calendrier économique"
+      title={title}
       headingLevel={headingLevel}
       description={
         isCompact

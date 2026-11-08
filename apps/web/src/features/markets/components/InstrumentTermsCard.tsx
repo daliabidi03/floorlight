@@ -3,7 +3,7 @@ import type {
   InstrumentDetail,
   ReferencePriceResponse,
 } from "@/shared/lib/api/generated/market-engine";
-import { formatDate, formatNumber, formatRate } from "@/shared/i18n/format";
+import { formatDate, formatNumber, formatPlainNumber, formatRate } from "@/shared/i18n/format";
 import type { GlossaryCode } from "@/shared/lib/glossary";
 import { Card } from "@/shared/ui/Card";
 import { TermLabel } from "@/shared/ui/TermLabel";
@@ -25,11 +25,19 @@ interface Term {
   value: string;
 }
 
+/** Décimales d'un pas de cotation : 0,00001 pour une paire de devises. */
+const TICK_SIZE_DIGITS = 8;
+
+/** « 0.01 » de l'API s'écrit « 0,01 » (format fr-FR, relecture à 768 px, EXT-43). */
+function tickSizeText(tickSize: string): string {
+  return formatPlainNumber(tickSize, TICK_SIZE_DIGITS);
+}
+
 /** Caractéristiques propres à la classe d'actif, lues dans la fiche envoyée par le serveur. */
 function termsOf(instrument: InstrumentTerms): Term[] {
   const common: Term[] = [
     { label: "Devise de cotation", code: "quote-currency", value: instrument.currency },
-    { label: "Pas de cotation", code: "tick-size", value: instrument.tickSize },
+    { label: "Pas de cotation", code: "tick-size", value: tickSizeText(instrument.tickSize) },
   ];
   if (instrument.equity !== null) {
     const equity = instrument.equity;
@@ -79,7 +87,7 @@ function termsOf(instrument: InstrumentTerms): Term[] {
         code: "quote-currency",
         value: instrument.currencyPair.quoteCurrency,
       },
-      { label: "Pas de cotation", code: "tick-size", value: instrument.tickSize },
+      { label: "Pas de cotation", code: "tick-size", value: tickSizeText(instrument.tickSize) },
     ];
   }
   if (instrument.commodity !== null) {

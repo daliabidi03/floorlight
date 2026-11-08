@@ -58,7 +58,7 @@ Mouhamed Ali ABIDI
 
 **Objectif** : une plateforme web honnête, exacte et lisible par tous
 
-<!-- _footer: docs/00-cahier-des-charges-original.pdf · docs/01-cahier-des-charges.md (160 exigences) -->
+<!-- _footer: docs/00-cahier-des-charges-original.pdf · docs/01-cahier-des-charges.md (188 exigences) -->
 
 ---
 
@@ -70,7 +70,7 @@ Mouhamed Ali ABIDI
 
 ---
 
-## Les marchés : 1 082 instruments, 30 places
+## Les marchés : 1 105 instruments, 115 places du monde
 
 ![h:500](captures/06-marches.jpg)
 
@@ -99,6 +99,22 @@ Mouhamed Ali ABIDI
 ![h:500](captures/10-strategies.jpg)
 
 <!-- _footer: services/market-engine/app/domain/backtest · F-STR-03 · ADR-021 -->
+
+---
+
+## La Salle des jeux : 20 niveaux, des crises réelles aux mondes fictifs
+
+![h:500](captures/20-salle-des-jeux.jpg)
+
+<!-- _footer: ADR-047 · F-GAM-01 à 07 · services/market-engine/app/domain/game_room.py -->
+
+---
+
+## Le rapport de fin de niveau, calculé à partir de la partie
+
+![h:500](captures/21-rapport-de-niveau.jpg)
+
+<!-- _footer: ADR-047 D8 · F-GAM-03 -->
 
 ---
 
@@ -156,9 +172,9 @@ Mouhamed Ali ABIDI
 
 <div class="chiffres">
 <div><b>2 654</b>tests automatisés</div>
-<div><b>174</b>parcours Playwright</div>
-<div><b>69</b>formules documentées</div>
-<div><b>22</b>décisions (ADR)</div>
+<div><b>338</b>cas de parcours Playwright</div>
+<div><b>190</b>formules documentées</div>
+<div><b>48</b>décisions (ADR)</div>
 <div><b>p95 &lt; 300 ms</b>budget de l'API</div>
 <div><b>0 €</b>outils et données</div>
 </div>
@@ -172,22 +188,21 @@ CI : interface, Python, Java, **plateforme réelle** démarrée et parcourue
 ## Couverture du cahier des charges
 
 <div class="chiffres">
-<div><b>48</b>exigences faites</div>
-<div><b>9</b>partielles</div>
-<div><b>100</b>à venir</div>
+<div><b>182</b>exigences faites</div>
+<div><b>3</b>à vérifier (lot 8)</div>
+<div><b>3</b>reportées (mise en ligne)</div>
 </div>
 
-Faits : interface, trading, risque, analyse, sécurité, base de l'administration
-À venir : formation, IA, stress testing, XAI, actuariat
+Faits : interface, trading, risque, analyse, formation, IA et XAI, stress testing, actuariat, sécurité, administration, fonctionnalités originales
 
-<!-- _footer: docs/matrice-tracabilite.md · 160 exigences numérotées -->
+<!-- _footer: docs/matrice-tracabilite.md · 188 exigences numérotées -->
 
 ---
 
 ## La suite — merci
 
-Phase 6 Académie et Arène · 7 IA et XAI · 8 Stress testing bancaire
-9 Actuariat · 10 Supervision · 11 Fonctionnalités originales · 12 Soutenance
+Vérification finale des lots 4 à 8 sur la plateforme réelle · relance de la CI
+Validation des seuils pédagogiques par l'encadrant · mise en ligne à 0 €
 
 **Merci.** Questions ?
 

@@ -37,6 +37,8 @@ test.describe("score des actifs sur la plateforme démarrée", () => {
     await card.getByRole("button", { name: "Garder dans Mes analyses" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Note gardée" })).toBeVisible();
     await page.goto("/my-analyses");
+    // « Mes analyses » range chaque type dans son onglet (EXT-29, lot 5)
+    await page.getByRole("tab", { name: "Signaux et notes" }).click();
     const kept = page.getByRole("table", { name: "Mes signaux et notes gardés" });
     await expect(kept).toContainText("KO");
     await kept

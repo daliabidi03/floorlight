@@ -17,7 +17,7 @@ export function NextStepCard({ recommended }: { recommended: RecommendedStep }) 
   return (
     <section
       aria-labelledby="next-step-title"
-      className="flex flex-col gap-4 rounded-card border border-accent bg-surface-2 p-6 md:flex-row md:items-center md:justify-between"
+      className="flex flex-col gap-4 rounded-card border border-accent bg-surface-2 p-6 lg:flex-row lg:items-center lg:justify-between"
     >
       <div className="flex items-start gap-4">
         <Compass size={28} aria-hidden="true" className="mt-1 shrink-0 text-accent-text" />
@@ -48,7 +48,7 @@ export function NextStepCard({ recommended }: { recommended: RecommendedStep }) 
       <ButtonLink
         to={step.kind === "LESSON" ? lessonPath(step.lesson.slug) : evaluationPath(course.level)}
         icon={<ArrowRight size={16} aria-hidden="true" />}
-        className="self-start md:self-center"
+        className="self-start whitespace-nowrap lg:self-center"
       >
         {step.kind === "LESSON"
           ? isFirstVisit

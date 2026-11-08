@@ -1,6 +1,6 @@
 # Guide de soutenance — Floorlight
 
-Ce guide sert à préparer la présentation : le scénario de démonstration en 15 minutes, 20 questions probables avec leurs réponses, et le plan des slides. Chaque réponse renvoie à la décision ou à la formule qui la prouve.
+Ce guide sert à préparer la présentation : le scénario de démonstration en 15 minutes, 23 questions probables avec leurs réponses, et le plan des slides. Chaque réponse renvoie à la décision ou à la formule qui la prouve.
 
 ## 1. Préparer la démonstration
 
@@ -19,7 +19,7 @@ Ce guide sert à préparer la présentation : le scénario de démonstration en 
 
 **Plan B.** Si la connexion Internet tombe, le fil de prix repasse seul en mode Simulé et l'interface l'affiche : continuer et le dire. Si je perds le fil, la visite guidée (menu du compte, mode démonstration) reprend les écrans principaux un par un. Si la plateforme ne démarre pas, passer aux slides et montrer les captures du guide utilisateur.
 
-**Les chiffres de ce guide** viennent de la démonstration préparée le 07/11/2026. Le tarif et le stress test se recalculent à chaque `task seed` : relire les valeurs à l'écran la veille, et annoncer celles de l'écran.
+**Les chiffres de ce guide** viennent de la démonstration préparée le 07/11/2026, complétée le 08/11/2026 (lots 4 à 8 : liste de suivi, carte de chaleur, Salle des jeux). Le tarif et le stress test se recalculent à chaque `task seed` : relire les valeurs à l'écran la veille, et annoncer celles de l'écran.
 
 ## 2. Scénario de démonstration (15 minutes)
 
@@ -28,22 +28,23 @@ Le fil rouge : **une personne qui apprend, un marché réel, puis ce que les pro
 | Temps | Écran | Ce que je montre | Ce que je dis |
 |---|---|---|---|
 | 0:00 | Accueil | la vidéo, les places ouvertes, le nombre d'instruments | « Floorlight reproduit une salle de marché pour apprendre sans risquer d'argent. » |
-| 1:00 | Fenêtre 1, tableau de bord | le haut de page : ce qui a changé, ce qui bouge, la prochaine échéance | « Le tableau de bord commence par ce qui compte maintenant, avec un lien vers l'action. » |
+| 1:00 | Fenêtre 1, tableau de bord | ce qui compte maintenant, la liste de suivi, la carte de chaleur, le calendrier | « Comme sur les grandes plateformes : ce que je suis, ce qui bouge, ce qui arrive ; chaque chiffre vient de l'API. » |
 | 2:00 | Académie › Ma progression | quatre leçons validées, un quiz raté puis réussi | « Le débutant s'est trompé, a lu la correction, puis a validé. La progression vient de ses vraies tentatives. » |
-| 3:00 | Marchés › fiche KO | badge de source, heure, lien de la place de cotation, historique | « Chaque cours dit d'où il vient : officiel, différé, calculé ou simulé. » |
+| 3:00 | Marchés › fiche KO, puis « Suivre » | badge de source, heure, lien de la place de cotation ; l'étoile ajoute KO à la liste de suivi | « Chaque cours dit d'où il vient : officiel, différé, calculé ou simulé. 115 places du monde ont leur fiche. » |
 | 4:00 | Trader › ticket d'ordre | coût estimé, feu de risque, envoi | « Le coût est estimé par le même modèle d'exécution que le backtest et l'agent. » |
 | 5:00 | Portefeuille | position, P&L latent, transaction | « Exécution, liquidités et position sont écrites dans la même transaction. » |
 | 5:30 | Trader, ordre énorme | le refus avant exécution, avec sa raison | « Le contrôle pré-trade est côté serveur : le bouton n'est pas la sécurité. » |
-| 6:30 | Arène › Concours de la promotion | classement de 5 participants | « Le classement tient compte du risque pris, pas seulement du gain. » |
-| 7:30 | Fiche KO › IA, puis Agent de trading | prévision avec intervalle, SHAP, comparaison à la référence | « Quand le modèle ne bat pas la référence, l'écran le dit. C'est le résultat attendu sur un marché presque efficient. » |
-| 9:30 | Fenêtre 2, Mes analyses › Hausse des taux | Banque conventionnelle C : solvabilité de 11,6 % à 8,2 %, sous le minimum de 10 %, besoin en capital | « Cette banque est synthétique et l'écran le dit. Elle tombe dès la première année. » |
-| 10:30 | Même résultat, Banque islamique C | même scénario, autre mécanisme de pertes | « Une banque islamique partage ses pertes avec les titulaires de comptes : c'est ce qui change le calcul. » |
-| 11:30 | Actuariat › Marges | tarif « arbres de décision », produit « Auto sans chargement » : 104,1 % de sinistres sur primes, 178,9 % chez les 61 ans et plus | « Le tarif a été mesuré sur 20 000 contrats qu'il n'a jamais vus. Sans chargement, rien n'absorbe l'écart. » |
-| 12:30 | Même écran, « Et si ? » | tarif à +10 % | « La marge se recalcule à portefeuille égal. C'est une simulation, et elle est étiquetée. » |
+| 6:30 | Salle des jeux › « Le marché tranquille » | les chapitres, un niveau joué en 4 clics, la perte depuis le plus haut, les outils du joueur, le rapport | « Un niveau est réussi en finissant en gain sans dépasser la perte annoncée. Les outils ne lisent que les séances jouées. » |
+| 7:30 | Arène › Concours, puis onglet Salle des jeux | classement ajusté au risque ; classement des joueurs | « Le classement tient compte du risque pris, pas seulement du gain. » |
+| 8:00 | Fiche KO › IA, puis Agent de trading | prévision avec intervalle, SHAP, comparaison à la référence | « Quand le modèle ne bat pas la référence, l'écran le dit. C'est le résultat attendu sur un marché presque efficient. » |
+| 9:45 | Fenêtre 2, Mes analyses › Hausse des taux | Banque conventionnelle C : solvabilité de 11,6 % à 8,2 %, sous le minimum de 10 %, besoin en capital | « Cette banque est synthétique et l'écran le dit. Elle tombe dès la première année. » |
+| 10:45 | Même résultat, Banque islamique C | même scénario, autre mécanisme de pertes | « Une banque islamique partage ses pertes avec les titulaires de comptes : c'est ce qui change le calcul. » |
+| 11:45 | Actuariat › Marges | tarif « arbres de décision », produit « Auto sans chargement » : 104,1 % de sinistres sur primes, 178,9 % chez les 61 ans et plus | « Le tarif a été mesuré sur 20 000 contrats qu'il n'a jamais vus. Sans chargement, rien n'absorbe l'écart. » |
+| 12:45 | Même écran, « Et si ? » | tarif à +10 % | « La marge se recalcule à portefeuille égal. C'est une simulation, et elle est étiquetée. » |
 | 13:00 | Fenêtre 3, Supervision puis Journal d'audit | santé des services, chaîne de hachage | « Chaque ligne contient le hash de la précédente : une modification se voit. » |
 | 14:00 | Matrice de traçabilité | exigence, écran, test | « Chaque phrase du sujet mène à un écran, une route et un test. » |
 
-## 3. Vingt questions probables
+## 3. Vingt-trois questions probables
 
 ### Architecture
 
@@ -118,6 +119,17 @@ Par la traçabilité : chaque phrase du sujet est reliée à un écran, une rout
 **Question piège : pourquoi la CI n'est-elle pas verte ?**
 Les minutes gratuites de GitHub Actions sont épuisées depuis le 05/11/2026. Le choix était de ne rien payer et de garder le dépôt privé. Chaque fusion a été vérifiée en local sur le commit exact, et le relevé est au journal. Ces fusions restent à rejouer dès que les minutes reviennent (ADR-032). À dire avant qu'on le demande.
 
+### Salle des jeux et tableau de bord
+
+**21. Comment savez-vous qu'un outil du joueur ne lit pas le futur ?**
+Le serveur ne lui donne que les cours jusqu'à la séance jouée (`revealed_closes`), et deux tests le vérifient : l'un sur la fonction, l'autre sur la plateforme, où la dernière clôture lue est celle de la dernière séance affichée. Le tirage dépend de la partie et de la séance : relu, l'avis ne change pas (ADR-047 D4, F-GAM-05 à 07).
+
+**22. Comment le score d'un niveau est-il calculé ?**
+Un niveau est réussi si la partie finit en gain sans dépasser la perte annoncée (F-GAM-01). Le score ajoute le rendement, le rendement par unité de perte, et retire la perte maximale : 1 000 R + 100 R / max(D ; 1 %) − 500 D. Exemple : +5 % avec 4 % de perte donne 155 (F-GAM-02). Le classement de l'Arène additionne le meilleur score de chaque niveau, une ligne par joueur.
+
+**23. D'où viennent les chiffres de la carte de chaleur et de la liste de suivi ?**
+Des cotations de l'API, en direct : la carte prend les 62 instruments vedettes du catalogue et les teinte par paliers (0,25 %, 1 %, 2 %), avec la flèche et le signe pour ne pas dépendre de la couleur. Une cotation d'une autre catégorie que le mode du moment porte sa marque (ADR-048).
+
 ## 4. Limites à annoncer
 
 Mieux vaut les dire que les laisser trouver.
@@ -128,6 +140,10 @@ Mieux vaut les dire que les laisser trouver.
 - Le risque de change n'entre pas dans la matrice de covariance.
 - L'agent de trading est entraîné avec une seule graine et testé sur une seule année : le résultat ne prouve rien de général.
 - La plateforme tourne en local : la mise en ligne (NFR-11 à NFR-13) est reportée.
+- Les crises d'avant 2007 (1929, 1987, 1997, 1998, 2000) sont simulées dans la Salle des jeux : l'historique de la plateforme commence en 2007. Chacune cite ses sources et porte l'étiquette « Simulé ».
+- L'agent de la Salle des jeux est un Q-learning entraîné à l'instant sur des histoires synthétiques : une partie est trop courte pour l'agent PPO, qui demande 554 séances réelles.
+- Les pondérations du score de la Salle des jeux et le verdict « robuste » ou « fragile » sont des choix pédagogiques, à valider par l'encadrant.
+- Les lots 4 à 8 sont testés, mais leur vérification sur la plateforme réelle attendait de l'espace disque au 08/11/2026 : dire où elle en est le jour de la soutenance (journal de bord).
 
 ## 5. Plan des slides
 

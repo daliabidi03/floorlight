@@ -7,6 +7,8 @@ package tn.esprit.floorlight.identity.domain;
  */
 public enum DashboardWidget {
     MARKETS_PLANET("La planète des marchés", "market:read"),
+    WATCHLIST("Ma liste de suivi", "market:read"),
+    MARKET_HEATMAP("Carte de chaleur", "market:read"),
     PORTFOLIO_SUMMARY("Mon portefeuille", "portfolio:manage"),
     PERFORMANCE("Performance", "portfolio:manage"),
     ALLOCATION("Répartition", "portfolio:manage"),
@@ -17,6 +19,7 @@ public enum DashboardWidget {
     RECENT_TRANSACTIONS("Dernières transactions", "portfolio:manage"),
     NEWS("Marchés en direct", "market:read"),
     MACRO_INDICATORS("Indicateurs macroéconomiques", "market:read"),
+    ECONOMIC_CALENDAR("Calendrier macroéconomique", "market:read"),
     SERVICES_HEALTH("État des services", "supervision:read");
 
     private final String label;

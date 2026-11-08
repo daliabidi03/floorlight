@@ -251,12 +251,14 @@ test.describe("stratégies sur la plateforme démarrée", () => {
       .getByRole("navigation", { name: "Navigation principale" })
       .getByRole("link", { name: "Mes analyses" })
       .click();
+    // « Mes analyses » range chaque type dans son onglet (EXT-29, lot 5)
+    await page.getByRole("tab", { name: "Backtests" }).click();
     const list = page.getByRole("table", { name: "Mes backtests" });
     // L'en-tête et mes deux backtests, le plus récent en premier
     await expect(list.getByRole("row")).toHaveCount(3);
     await page.getByRole("checkbox", { name: `Comparer ${fiveYears}` }).check();
     await page.getByRole("checkbox", { name: `Comparer ${twoYears}` }).check();
-    await expect(page).toHaveURL(/\?compare=/);
+    await expect(page).toHaveURL(/[?&]compare=/);
     await expect(
       page.getByRole("group", { name: "Graphique : valeur de chaque courbe, en base 100" }),
     ).toBeVisible();

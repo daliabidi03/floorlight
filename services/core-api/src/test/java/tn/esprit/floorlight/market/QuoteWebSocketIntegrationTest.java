@@ -244,13 +244,16 @@ class QuoteWebSocketIntegrationTest {
     void anOpenQuoteSubscriptionMakesItsInstrumentWatchedUntilItExpires() throws Exception {
         StompSession session = connected(token("market:read"), new RecordingHandler());
         session.subscribe("/topic/quotes/AIR", collectInto(new CopyOnWriteArrayList<>()));
+        // L'horloge suit l'heure réelle : l'échéance est encadrée par l'heure d'avant la publication
+        // et celle d'après (une seconde pouvait passer entre les deux, 08/11/2026)
+        long earliest = clock.instant().plus(Duration.ofMinutes(2)).getEpochSecond();
 
         await().atMost(WAIT).pollInterval(Duration.ofMillis(200)).until(() -> {
             watchedSymbols.publish();
             return redis.opsForZSet().score(WATCHED_KEY, "AIR") != null;
         });
-        assertThat(redis.opsForZSet().score(WATCHED_KEY, "AIR"))
-                .isEqualTo((double) clock.instant().plus(Duration.ofMinutes(2)).getEpochSecond());
+        long latest = clock.instant().plus(Duration.ofMinutes(2)).getEpochSecond();
+        assertThat(redis.opsForZSet().score(WATCHED_KEY, "AIR")).isBetween((double) earliest, (double) latest);
 
         session.disconnect();
         await().atMost(WAIT).pollInterval(Duration.ofMillis(200)).until(() -> {

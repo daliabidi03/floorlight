@@ -35,6 +35,15 @@ class CleanTestDataTest(unittest.TestCase):
         self.assertIn("name <> 'Auto sans chargement'", SQL)
         self.assertIn("scenario <> 'RATE_SHOCK'", SQL)
 
+    def test_the_example_pages_of_the_seed_are_kept(self) -> None:
+        # Les pages d'exemple de `task seed` (EXT-28) : trouvé après les parcours réels du 08/11/2026,
+        # « Mes analyses » d'un compte de démonstration n'avait plus que ce qu'un parcours avait laissé
+        self.assertEqual(SQL.count("NOT LIKE 'Exemple — %'"), 2)
+        self.assertIn("id NOT IN (SELECT id FROM seed_scenario_runs)", SQL)
+        self.assertIn("id NOT IN (SELECT id FROM seed_agent_runs)", SQL)
+        # Le calcul d'un backtest gardé reste avec lui (clé étrangère backtests.job_id)
+        self.assertIn("id NOT IN (SELECT job_id FROM market.backtests WHERE job_id IS NOT NULL)", SQL)
+
     def test_a_kept_account_is_anonymized_like_a_deletion(self) -> None:
         # ADR-044 D1 : mêmes effacements que UserAccount.anonymize et AccountErasure
         erased = re.search(r"UPDATE core\.users\s+SET (.+?)\s+WHERE (.+?);", SQL, re.DOTALL)
@@ -49,7 +58,13 @@ class CleanTestDataTest(unittest.TestCase):
         ):
             self.assertIn(assignment, erased.group(1))
         self.assertIn("retired_accounts", erased.group(2))
-        for table in ("saved_views", "user_preferences", "user_roles", "verification_tokens"):
+        for table in (
+            "saved_views",
+            "watchlist_items",
+            "user_preferences",
+            "user_roles",
+            "verification_tokens",
+        ):
             self.assertIn(
                 f"DELETE FROM core.{table} WHERE user_id IN (SELECT id FROM retired_accounts)", SQL
             )

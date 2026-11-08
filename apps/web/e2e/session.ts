@@ -117,6 +117,24 @@ async function mockAdminSession(page: Page): Promise<void> {
   await mockScenarios(page);
   await mockArena(page);
   await mockGameRoom(page);
+  // Liste de suivi de l'interface seule (EXT-42) : Coca-Cola suivi ; les changements sont
+  // acceptés et renvoient la liste, comme le serveur
+  await page.route(/\/api\/v1\/me\/watchlist/, (route) =>
+    route.fulfill({
+      json: {
+        items: [
+          {
+            symbol: "KO",
+            name: "Coca-Cola",
+            assetClass: "EQUITY",
+            currency: "USD",
+            addedAt: "2026-10-27T08:00:00Z",
+          },
+        ],
+        limit: 50,
+      },
+    }),
+  );
   await mockAi(page);
   // WebSocket simulé : la connexion s'ouvre sans serveur STOMP, donc sans cotation en direct
   // (les parcours réels, eux, utilisent le vrai WebSocket : realtime.spec.ts).

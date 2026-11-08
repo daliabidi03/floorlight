@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 
+import { EconomicCalendarCard } from "@/features/markets/components/EconomicCalendarCard";
 import { MacroIndicatorsCard } from "@/features/markets/components/MacroIndicatorsCard";
 import { MarketsPlanet } from "@/features/markets/components/MarketsPlanet";
 import { AllocationCard } from "@/features/portfolios/components/AllocationCard";
@@ -13,12 +14,14 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { PORTFOLIO_WIDGETS, WIDGET_QUESTIONS, type WidgetCode } from "../utils/dashboard-layout";
 import { LivePositionsWidget } from "./LivePositionsWidget";
+import { MarketHeatmapWidget } from "./MarketHeatmapWidget";
 import { MarketsPulseCard } from "./MarketsPulseCard";
 import { PortfolioSummaryWidget } from "./PortfolioSummaryWidget";
 import { PositionNewsWidget } from "./PositionNewsWidget";
 import { RecentTransactionsWidget } from "./RecentTransactionsWidget";
 import { RiskSummaryWidget } from "./RiskSummaryWidget";
 import { ServicesHealthWidget } from "./ServicesHealthWidget";
+import { WatchlistWidget } from "./WatchlistWidget";
 
 /** Où en est la liste des portefeuilles de l'utilisateur : une liste vide n'est sûre qu'arrivée. */
 export type PortfolioStatus = "pending" | "failed" | "ready";
@@ -44,6 +47,12 @@ function MarketWidget({ code, title }: { code: WidgetCode; title: string }) {
       return <MarketsPulseCard title={title} />;
     case "MACRO_INDICATORS":
       return <MacroIndicatorsCard title={title} />;
+    case "WATCHLIST":
+      return <WatchlistWidget title={title} />;
+    case "MARKET_HEATMAP":
+      return <MarketHeatmapWidget title={title} />;
+    case "ECONOMIC_CALENDAR":
+      return <EconomicCalendarCard title={title} isCompact />;
     case "SERVICES_HEALTH":
       return <ServicesHealthWidget title={title} />;
     default:

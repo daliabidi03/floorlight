@@ -106,6 +106,8 @@ test.describe("stress testing sur la plateforme démarrée", () => {
     expect((await report).suggestedFilename()).toBe("stress-test-rapport.pdf");
 
     await page.goto("/my-analyses");
+    // « Mes analyses » range chaque type dans son onglet (EXT-29, lot 5)
+    await page.getByRole("tab", { name: "Stress tests" }).click();
     await expect(page.getByRole("table", { name: "Mes stress tests" })).toContainText(
       "Chocs simultanés",
     );

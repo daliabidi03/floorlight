@@ -10,6 +10,15 @@ import { trendOf } from "@/shared/lib/trend";
 
 import { TrendIcon } from "./TrendIcon";
 
+/**
+ * L'espace fine insécable (U+202F) de fr-FR n'a presque pas de largeur dans la police d'affichage
+ * des grands chiffres : « 101 860,00 » s'y lisait « 101860,00 » (relecture à 768 px, EXT-43). Les
+ * grands chiffres prennent l'espace insécable ordinaire, visible dans toutes les polices.
+ */
+function displayed(value: string): string {
+  return value.replaceAll("\u202f", "\u00a0");
+}
+
 interface KpiCardProps {
   label: string;
   /** Valeur déjà formatée (montant avec devise, pourcentage…). */
@@ -95,7 +104,7 @@ export function KpiCard({
         {valueTrend !== undefined && valueTrend !== "flat" && (
           <TrendIcon trend={valueTrend} size={18} />
         )}
-        {value}
+        {displayed(value)}
       </p>
       {change !== undefined && (
         <ChangeLine

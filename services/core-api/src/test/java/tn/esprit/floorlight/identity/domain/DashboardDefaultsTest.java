@@ -15,13 +15,20 @@ class DashboardDefaultsTest {
     @Test
     void eachRoleHasItsOwnDefaultWithThePlanetOfMarketsFirst() {
         assertThat(DashboardDefaults.forRoles(Set.of(Role.TRADER)))
-                .startsWith(DashboardWidget.MARKETS_PLANET, DashboardWidget.POSITIONS, DashboardWidget.ALLOCATION)
+                .startsWith(
+                        DashboardWidget.MARKETS_PLANET,
+                        DashboardWidget.WATCHLIST,
+                        DashboardWidget.POSITIONS,
+                        DashboardWidget.ALLOCATION)
                 .contains(DashboardWidget.RISK_SUMMARY, DashboardWidget.PERFORMANCE, DashboardWidget.POSITION_NEWS)
+                .contains(DashboardWidget.MARKET_HEATMAP, DashboardWidget.ECONOMIC_CALENDAR)
                 .endsWith(DashboardWidget.NEWS);
+        // Lot 8 (EXT-42) : carte de chaleur et calendrier pour ceux qui lisent les marchés
         assertThat(DashboardDefaults.forRoles(Set.of(Role.ANALYST)))
-                .startsWith(DashboardWidget.MARKETS_PLANET, DashboardWidget.MACRO_INDICATORS);
+                .startsWith(DashboardWidget.MARKETS_PLANET, DashboardWidget.MARKET_HEATMAP, DashboardWidget.WATCHLIST)
+                .contains(DashboardWidget.ECONOMIC_CALENDAR, DashboardWidget.MACRO_INDICATORS);
         assertThat(DashboardDefaults.forRoles(Set.of(Role.INSTRUCTOR)))
-                .startsWith(DashboardWidget.MARKETS_PLANET, DashboardWidget.NEWS);
+                .startsWith(DashboardWidget.MARKETS_PLANET, DashboardWidget.MARKET_HEATMAP, DashboardWidget.NEWS);
         assertThat(DashboardDefaults.forRoles(Set.of(Role.ADMIN)))
                 .startsWith(DashboardWidget.MARKETS_PLANET, DashboardWidget.SERVICES_HEALTH);
     }

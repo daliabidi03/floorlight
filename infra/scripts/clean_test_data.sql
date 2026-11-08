@@ -49,6 +49,7 @@ WHERE status <> 'STOPPED' AND owner_id IN (SELECT id FROM retired_accounts);
 -- Anonymisé comme par l'écran des comptes (ADR-044 D1) : rien ne permet plus de retrouver le compte,
 -- qui sort des listes ; son historique en ajout seul garde son sens
 DELETE FROM core.saved_views WHERE user_id IN (SELECT id FROM retired_accounts);
+DELETE FROM core.watchlist_items WHERE user_id IN (SELECT id FROM retired_accounts);
 DELETE FROM core.user_preferences WHERE user_id IN (SELECT id FROM retired_accounts);
 DELETE FROM core.user_roles WHERE user_id IN (SELECT id FROM retired_accounts);
 DELETE FROM core.verification_tokens WHERE user_id IN (SELECT id FROM retired_accounts);
@@ -75,34 +76,52 @@ DELETE FROM core.exercise_attempts WHERE user_id IN (SELECT id FROM removed_acco
 DELETE FROM core.lesson_reads WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.quiz_attempts WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.saved_views WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.watchlist_items WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.user_preferences WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.user_roles WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.verification_tokens WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.users WHERE id IN (SELECT id FROM removed_accounts);
 
--- Le marché : `seed_story.py` n'y crée aucune analyse. Une partie de la Salle des jeux pointe sa
--- partie de scénario : elle part avant elle (EXT-40)
+-- Le marché : `seed_story.py` y crée des pages d'exemple (EXT-28, ADR-045) qui restent : un
+-- backtest « Exemple — … » et la première partie de scénario de chaque compte de `task seed` (il
+-- n'en crée une que s'il n'y en a aucune). Une partie de la Salle des jeux pointe sa partie de
+-- scénario : elle part avant elle (EXT-40)
+CREATE TEMP TABLE seed_scenario_runs ON COMMIT DROP AS
+    SELECT DISTINCT ON (owner_id) id FROM market.scenario_runs
+    WHERE owner_id IN (SELECT id FROM seed_accounts)
+    ORDER BY owner_id, started_at;
 DELETE FROM market.game_runs
 WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
 DELETE FROM market.scenario_runs
-WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts)
-   OR scenario_code ~ '^essai-[0-9]{13}$';
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR scenario_code ~ '^essai-[0-9]{13}$'
+   OR (owner_id IN (SELECT id FROM seed_accounts)
+       AND id NOT IN (SELECT id FROM seed_scenario_runs));
 DELETE FROM market.market_scenarios WHERE code ~ '^essai-[0-9]{13}$';
 DELETE FROM market.backtests
-WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND name NOT LIKE 'Exemple — %');
 DELETE FROM market.pairs_backtests
 WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
 DELETE FROM market.strategy_studies
 WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
 DELETE FROM market.tuning_trials
 WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+-- Un calcul dont le résultat reste (un backtest d'exemple) reste avec lui : sa clé étrangère le tient
 DELETE FROM market.jobs
 WHERE status IN ('SUCCEEDED', 'FAILED', 'CANCELLED')
-  AND owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+  AND owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts)
+  AND id NOT IN (SELECT job_id FROM market.backtests WHERE job_id IS NOT NULL);
 
--- L'IA : les modèles de la plateforme restent, seules les analyses par personne partent
+-- L'IA : les modèles de la plateforme restent, seules les analyses par personne partent ; le premier
+-- entraînement de l'agent de chaque compte de `task seed` est son exemple (EXT-28)
+CREATE TEMP TABLE seed_agent_runs ON COMMIT DROP AS
+    SELECT DISTINCT ON (owner_id) id FROM ai.agent_runs
+    WHERE owner_id IN (SELECT id FROM seed_accounts)
+    ORDER BY owner_id, created_at;
 DELETE FROM ai.agent_runs
-WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+WHERE owner_id IN (SELECT id FROM test_accounts)
+   OR (owner_id IN (SELECT id FROM seed_accounts) AND id NOT IN (SELECT id FROM seed_agent_runs));
 DELETE FROM ai.asset_analyses
 WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
 DELETE FROM ai.prediction_analyses
@@ -126,7 +145,8 @@ WHERE owner_id IN (SELECT id FROM test_accounts)
    OR (owner_id IN (SELECT id FROM seed_accounts) AND name <> 'Tarif par arbres de décision');
 DELETE FROM risklab.insurance_products
 WHERE owner_id IN (SELECT id FROM test_accounts)
-   OR (owner_id IN (SELECT id FROM seed_accounts) AND name <> 'Auto sans chargement');
+   OR (owner_id IN (SELECT id FROM seed_accounts)
+       AND name <> 'Auto sans chargement' AND name NOT LIKE 'Exemple — %');
 DELETE FROM risklab.actuarial_studies
 WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
 DELETE FROM risklab.claim_models

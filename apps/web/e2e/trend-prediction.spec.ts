@@ -122,6 +122,8 @@ test.describe("prédiction de tendance sur la plateforme démarrée", () => {
     await expect(trader.getByText("Prédiction gardée", { exact: true })).toBeVisible();
 
     await trader.goto("/my-analyses");
+    // « Mes analyses » range chaque type dans son onglet (EXT-29, lot 5)
+    await trader.getByRole("tab", { name: "Prédictions" }).click();
     const kept = trader.getByRole("table", { name: "Mes prédictions gardées" });
     await kept
       .getByRole("button", { name: `Rouvrir la prédiction de ${SYMBOL}` })

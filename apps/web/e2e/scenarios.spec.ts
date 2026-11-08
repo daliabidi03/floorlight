@@ -27,7 +27,7 @@ test.describe("scénarios de marché sur la plateforme démarrée", () => {
     await expect(
       page.getByRole("heading", { level: 1, name: "Scénarios de marché" }),
     ).toBeVisible();
-    await page.getByRole("button", { name: "Jouer Le krach" }).click();
+    await page.getByRole("button", { name: "Jouer Le krach", exact: true }).click();
     await expect(page).toHaveURL(/\/academy\/scenarios\/runs\//);
     await expect(
       page.getByText(`Départ, avant la séance 1 sur ${String(KRACH_SESSIONS)}`),
