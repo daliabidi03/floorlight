@@ -1,6 +1,6 @@
 # ADR-048 — Finitions : tableau de bord au niveau de référence
 
-- **Statut :** accepté le 08/11/2026 (lot 8, décisions prises en autonomie, à relire par l'utilisateur).
+- **Statut :** accepté le 08/11/2026 (lot 8), validé par l'utilisateur le 08/11/2026 (liste de suivi à 50 instruments).
 - **Exigences :** EXT-42 (harmonisation), EXT-43 (relecture à 768 px, critique indépendante), EXT-44 (documentation finale).
 - **Documents liés :** [ADR-012](ADR-012-trading-portefeuille-risque.md) D20 (tableau de bord personnalisé), [ADR-036](ADR-036-tableau-de-bord-verre-intelligent.md) (« Ce qui compte maintenant »), `docs/02-design-et-ux.md` §11.
 
