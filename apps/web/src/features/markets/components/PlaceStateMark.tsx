@@ -10,7 +10,7 @@ export function PlaceStateMark({ state }: { state: SessionState | null }) {
     return <SessionStateBadge state={state} />;
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-field border border-dashed border-border px-2 py-0.5 text-xs font-medium text-text-muted">
+    <span className="inline-flex items-center gap-1 rounded-field border border-dashed border-border px-2 py-0.5 text-xs font-medium whitespace-nowrap text-text-muted">
       <CircleHelp size={12} aria-hidden="true" />
       Horaires non connus
     </span>

@@ -214,8 +214,10 @@ const PlanetView = memo(function PlanetView({
             et défile, avec un fondu qui dit que la liste continue (passe de design 3) */}
         <div className="relative min-w-0">
           <div className="max-h-72 overflow-y-auto [mask-image:linear-gradient(to_bottom,black_85%,transparent)] lg:absolute lg:inset-0 lg:max-h-none lg:[mask-image:none]">
+            {/* Un panneau par ville : rien n'y est déplacé quand la ville change (CLS nul) */}
             {selected !== null && (
               <PlaceDetails
+                key={selected.city}
                 hub={selected}
                 now={now}
                 userTimezone={timezone}
@@ -240,10 +242,9 @@ const PlanetView = memo(function PlanetView({
               variant="secondary"
               size="sm"
               aria-pressed={hub.city === selected?.city}
+              // Ni graisse ni taille qui changent : la ville choisie ne pousse pas ses voisines
               className={
-                hub.city === selected?.city
-                  ? "border-accent bg-surface-2 font-medium text-accent-text"
-                  : ""
+                hub.city === selected?.city ? "border-accent bg-surface-2 text-accent-text" : ""
               }
               onFocus={() => {
                 setChosenCity(hub.city);

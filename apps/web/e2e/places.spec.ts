@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 import { analyzeAccessibility } from "./accessibility";
-import { collectConsoleProblems, isAgainstRunningStack } from "./session";
+import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
 
 /**
  * Toutes les places du monde (EXT-24 à EXT-26) sur la plateforme réelle : la liste importée des
@@ -39,7 +39,10 @@ test.describe("places du monde sur la plateforme démarrée", () => {
   });
 
   test("la recherche Ctrl+K trouve une place par son pays", async ({ page }) => {
+    // La recherche est dans la barre du haut du simulateur : il faut être connecté
+    await signIn(page, "trader@floorlight.test");
     await page.goto("/markets/places");
+    await expect(page.getByRole("button", { name: /Rechercher un actif/ })).toBeVisible();
     await page.keyboard.press("Control+K");
     await page.getByRole("combobox").fill("nouvelle-zélande");
 

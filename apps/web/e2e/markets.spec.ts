@@ -181,8 +181,9 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(links).toContainText(/vérifié le \d{2}\/\d{2}\/\d{4}/);
     await page.screenshot({ path: testInfo.outputPath("fiche-actif.png"), fullPage: true });
 
-    // Les places de cotation dans la barre du haut
-    await page.getByRole("button", { name: /^Marchés : \d+\/30 ouverts$/ }).click();
+    // Les places de cotation dans la barre du haut : les 30 du catalogue et les 41 places du monde
+    // dont les horaires sont connus (ADR-043 D2)
+    await page.getByRole("button", { name: /^Marchés : \d+\/71 ouverts$/ }).click();
     await expect(page.getByText("CME Globex (NYMEX, COMEX)")).toBeVisible();
     await page.keyboard.press("Escape");
 
@@ -205,7 +206,8 @@ test.describe("marchés sur la plateforme démarrée", () => {
 
     // Indices de référence : suivis, jamais négociables (étapes B et D)
     await page.goto("/markets?classe=INDEX");
-    await expect(page.getByText("26 instruments", { exact: true })).toBeVisible();
+    // 26 indices du catalogue et 23 indices principaux des places du monde (ADR-043 D3)
+    await expect(page.getByText("49 instruments", { exact: true })).toBeVisible();
     const indices = page.getByRole("table", { name: "Instruments" });
     for (const name of ["S&P 500", "Euro Stoxx 50", "TUNINDEX"]) {
       await expect(indices.getByRole("link", { name: new RegExp(name) })).toBeVisible();

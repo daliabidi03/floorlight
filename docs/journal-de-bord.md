@@ -5,6 +5,41 @@
 
 ---
 
+## 08/11/2026 — Lot 3 : toutes les places du monde, fusionné
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Toutes les places du monde, depuis des sources officielles gratuites citées avec leur date | 115 places : liste ISO 10383 des codes MIC croisée avec les membres de la WFE par `data/seeds/places/construire_places.py` ; trois sources nouvelles sur la page des sources (ISO 10383 et WFE officielles, `exchange_calendars`) | `test_place_registry.py`, `test_public_demo_integration.py` (44 sources, 22 officielles) |
+| Pour chaque place : nom, pays, MIC, fuseau, horaires et jours fériés ou « non connus », état en direct par le serveur, indice principal, site officiel | registre `/markets/places` (recherche, filtre « ouvertes maintenant ») et fiche `/markets/places/:mic`, connecté et visiteur ; 62 places avec horaires et jours fériés, 53 avec « Horaires non connus », jamais « fermée » par défaut | `PlacesRegistryPage.test.tsx`, `place-registry.test.ts`, `test_place_registry_integration.py`, parcours réel `e2e/places.spec.ts` (Sydney, Amman) |
+| Indices et composants par import, jamais à la main | 23 indices principaux importés (cours Yahoo Finance, volatilité mesurée sur un an) ; composants des neuf listes libres ; la fiche dit quand aucune liste libre n'existe | migration market 0046, `test_catalogue_api.py`, `test_place_registry.py` |
+| Places intégrées partout | filtre « Place de cotation » (53 places avec instruments), carte et horloge reliées au registre, lien du tableau de bord, recherche Ctrl+K par nom, ville, pays ou MIC | `InstrumentSearch.test.tsx`, `MarketsPlanet.test.tsx`, `e2e/markets.spec.ts`, `e2e/dashboard.spec.ts`, `e2e/places.spec.ts` |
+| ADR-016 et page des sources à jour | ADR-043, note en tête d'ADR-016, sources servies par l'API | `docs/decisions/ADR-043-places-du-monde.md` |
+
+**Reporté :** places dans Stratégies et l'Agent IA (lot 6), dans la Salle des jeux (lot 7) : ces écrans sont refaits dans leurs lots ; EXT-26 reste 🟨 jusque-là.
+
+**Décisions prises à ta place (ADR-043) :**
+- D2 : une place sans horaires connus reste listée avec « Horaires non connus » ; recopier 53 sites à la main, sans jours fériés, est écarté.
+- D3 : un indice n'entre au catalogue que si sa place a des horaires et si Yahoo Finance le cote. **Écart à ta demande** (« sans source gratuite : simulé et étiqueté ») : aucun indice n'est simulé faute de niveau de départ vérifié, ce qui violerait la règle d'or 19 ; la fiche le dit.
+- D4 : pas d'autre liste de composants que les neuf libres ; le Nikkei 225 renvoie au TOPIX Core30.
+- D5 : coordonnées Natural Earth, deux villes sans correspondance hors de la carte.
+
+**Défauts trouvés et corrigés :** paramètres de modèle absents pour les nouveaux indices (le service d'historique s'arrêtait sur AXJO), lien officiel manquant, routes publiques du registre absentes de la liste de protection, comptes du catalogue figés dans les parcours réels, puces des villes de la carte dont l'`aria-label` remplaçait le texte visible (WCAG 2.5.3, quatre parcours d'interface en échec ; test qui le reproduit dans `DashboardPage.test.tsx`).
+
+### Vérification de fusion (ADR-032 D1)
+
+| Contrôle | Résultat |
+|---|---|
+| Lint, types | verts |
+| `task test` | 1 319 tests web, 1 321 market-engine, 247 ai-service, 277 risk-lab, gateway et core-api (Maven `verify`) verts |
+| `task test:e2e` | premier passage : 7 échecs d'accessibilité (puces des villes, WCAG 2.5.3), corrigés ; rejoué : 201 passés |
+| Images | moteur de marché, ses quatre services et `web` |
+| `task test:e2e:stack` | 191 passés, 6 échecs de ce lot corrigés (décalage au chargement de la fiche publique d'une place, décalage pendant le survol de la carte, raccourci Ctrl+K pressé avant l'écran, deux comptes figés) ; `markets`, `places`, `planet`, `screens`, `discover`, `dashboard`, `home` rejoués : verts |
+| Boucle de design | registre et fiche à 1 440, 768 et 390 px, sombre et clair : badge « Horaires non connus » sur une ligne, fuseau sous le pays pour que le tableau tienne sur tablette ; console sans erreur ni avertissement |
+
+**Problème ouvert (antérieur au lot) :** juste après le démarrage, le premier calcul des marges actuarielles prend 10 à 30 s quand la machine utilise sa mémoire d'échange ; la passerelle coupe à 10 s et `task seed` échoue une fois, puis passe (résultat mis en cache, 72 ms). À traiter au lot 8 : calcul préparé au démarrage ou en tâche de fond.
+
+---
+
 ## 07/11/2026 — Lot 2 : marchés et fiche instrument, fusionné
 
 | Ma demande | Ce qui est fait | Preuve |

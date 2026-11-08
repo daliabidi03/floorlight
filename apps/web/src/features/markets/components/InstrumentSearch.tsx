@@ -22,9 +22,9 @@ const MATCHED_BY: Record<string, string> = {
 };
 
 /**
- * Recherche d'actif de la barre du haut (docs/02 §7), sur les pages publiques comme dans le
- * simulateur : bouton et raccourci Ctrl+K ; symbole, nom, ISIN ou secteur, fautes tolérées. Les
- * places du monde répondent aussi, par nom, ville, pays ou code MIC (EXT-26).
+ * Recherche d'actif de la barre du haut du simulateur (docs/02 §7) : bouton et raccourci Ctrl+K ;
+ * symbole, nom, ISIN ou secteur, fautes tolérées. Les places du monde répondent aussi, par nom,
+ * ville, pays ou code MIC (EXT-26).
  */
 export function InstrumentSearch() {
   const [isOpen, setIsOpen] = useState(false);

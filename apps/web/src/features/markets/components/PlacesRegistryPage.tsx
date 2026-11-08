@@ -97,6 +97,7 @@ export function PlacesRegistryPage() {
               rows={shown}
               getRowId={(place) => place.mic}
               csvFileName="places-boursieres"
+              csvOnlyColumns={[{ header: "Fuseau", value: (place) => place.timezone }]}
               emptyState={
                 <EmptyState
                   title="Aucune place ne correspond"
@@ -112,18 +113,17 @@ export function PlacesRegistryPage() {
                   csvValue: (place) => place.name,
                 },
                 {
+                  // Le fuseau sous le pays : le tableau tient sur tablette sans défiler
                   key: "country",
-                  header: "Pays",
-                  render: (place) => countryName(place.countryCode),
+                  header: "Pays et fuseau",
+                  render: (place) => (
+                    <span className="flex flex-col">
+                      {countryName(place.countryCode)}
+                      <span className="text-xs text-text-muted">{place.timezone}</span>
+                    </span>
+                  ),
                   sortValue: (place) => countryName(place.countryCode),
                   csvValue: (place) => countryName(place.countryCode),
-                },
-                {
-                  key: "timezone",
-                  header: "Fuseau",
-                  render: (place) => place.timezone,
-                  sortValue: (place) => place.timezone,
-                  csvValue: (place) => place.timezone,
                 },
                 {
                   key: "state",
