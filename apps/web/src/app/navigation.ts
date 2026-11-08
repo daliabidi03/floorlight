@@ -25,6 +25,7 @@ import {
   Users,
   Wallet,
   Waves,
+  Globe,
 } from "lucide-react";
 
 /**
@@ -357,6 +358,26 @@ export const OTHER_SCREENS: Screen[] = [
     phase: 4,
     icon: Wallet,
     permission: "portfolio:manage",
+  },
+  {
+    path: "/markets/places",
+    label: "Places du monde",
+    title: "Toutes les places boursières du monde",
+    description: "Codes MIC, fuseaux, horaires, indices principaux et sites officiels.",
+    requirements: ["EXT-24", "EXT-25"],
+    phase: 13,
+    icon: Globe,
+    permission: "market:read",
+  },
+  {
+    path: "/markets/places/:mic",
+    label: "Fiche d'une place",
+    title: "Fiche d'une place",
+    description: "Horaires, jours fermés, indice principal, composants et site officiel.",
+    requirements: ["EXT-24", "EXT-25"],
+    phase: 13,
+    icon: Globe,
+    permission: "market:read",
   },
   {
     path: "/markets/:symbol",

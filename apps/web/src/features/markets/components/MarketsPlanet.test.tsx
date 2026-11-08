@@ -38,7 +38,9 @@ describe("La planète des marchés sur la page Découvrir (EXT-11)", () => {
       within(planet).getByText("Coca-Cola : variation pour les connectés"),
     ).toBeInTheDocument();
     expect(
-      within(planet).getByRole("link", { name: "Se connecter pour voir ses instruments" }),
+      within(planet).getByRole("link", {
+        name: "Se connecter pour voir les instruments de ces places",
+      }),
     ).toBeInTheDocument();
     expect(normalizeSpaces(planet.textContent)).toContain(
       "2 places sur 3 sont ouvertes en ce moment ; prochaine ouverture : Paris (Euronext Paris)",

@@ -4,6 +4,7 @@ import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { MarketSentimentCard } from "@/features/predictions/components/MarketSentimentCard";
 import { RisingThemesCard } from "@/features/predictions/components/RisingThemesCard";
 import { toProblem } from "@/shared/lib/api/problem";
+import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { PillTabs } from "@/shared/ui/PillTabs";
@@ -56,6 +57,11 @@ export function MarketsPage() {
       <PageHeader
         title="Marchés"
         description="Les quatre classes d'actifs, chacune sur sa place de cotation."
+        actions={
+          <ButtonLink to="/markets/places" variant="secondary">
+            Toutes les places du monde
+          </ButtonLink>
+        }
       />
       {markets.error !== null && (
         <ErrorState

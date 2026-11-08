@@ -122,7 +122,8 @@ def test_every_source_says_what_it_provides_how_often_and_its_licence(api: TestC
     assert response.headers["cache-control"] == "public, max-age=300"
     sources = {source["code"]: source for source in response.json()}
     # Toutes les sources, pour la page « Sources et méthodologie » (ADR-029 D4)
-    assert len(sources) == 41
+    # 44 depuis le registre des places (ISO 10383, WFE, exchange_calendars ; ADR-043)
+    assert len(sources) == 44
     assert {
         "YAHOO_FINANCE",
         "REAL_DELAYED",
@@ -130,7 +131,7 @@ def test_every_source_says_what_it_provides_how_often_and_its_licence(api: TestC
         "SIMULATED",
         "US_TREASURY",
     } <= sources.keys()
-    assert sum(source["isOfficial"] for source in sources.values()) == 20
+    assert sum(source["isOfficial"] for source in sources.values()) == 22
     # Chacune dit ce qu'elle fournit, sa fréquence et son retard : aucune ligne vide
     assert all(source["provides"] and source["cadence"] for source in sources.values())
     assert "Domaine public" in sources["US_TREASURY"]["licence"]

@@ -48,17 +48,18 @@ test.describe("marchés sur la plateforme démarrée", () => {
       .getByRole("link", { name: "Marchés" })
       .click();
     await expect(page.getByRole("heading", { level: 1, name: "Marchés" })).toBeVisible();
-    // Catalogue de plus de 1 000 instruments (étape D, ADR-016) : le filtre de classe dit combien
-    // chaque classe en compte ; les indices se suivent sans se négocier
-    await expect(page.getByText(/^1\s082 instruments$/)).toBeVisible();
+    // Catalogue de plus de 1 000 instruments (étape D, ADR-016), dont les indices des places du
+    // monde (ADR-043) : le filtre de classe dit combien chaque classe en compte ; les indices se
+    // suivent sans se négocier
+    await expect(page.getByText(/^1\s105 instruments$/)).toBeVisible();
     const classes = page.getByRole("radiogroup", { name: "Classe d'actif" });
     const classNames = [
-      /^Toutes, 1\s082 résultats$/,
+      /^Toutes, 1\s105 résultats$/,
       "Actions, 956 résultats",
       "Obligations, 31 résultats",
       "Matières premières, 25 résultats",
       "Devises, 44 résultats",
-      "Indices, 26 résultats",
+      "Indices, 49 résultats",
     ];
     await expect(classes.getByRole("radio")).toHaveCount(classNames.length);
     for (const [index, name] of classNames.entries()) {
@@ -73,12 +74,18 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await filtersButton.click();
     await expect(
       filtersDialog.getByLabel("Place de cotation", { exact: true }).locator("option"),
-    ).toHaveCount(31);
+    ).toHaveCount(53);
+    // Les places du monde dont l'indice est importé entrent dans le filtre (EXT-26)
+    await expect(
+      filtersDialog
+        .getByLabel("Place de cotation", { exact: true })
+        .locator("option", { hasText: "Australian Securities Exchange" }),
+    ).toHaveCount(1);
     await expect(
       filtersDialog.getByLabel("Secteur", { exact: true }).locator("option"),
     ).toHaveCount(12);
     await expect(
-      filtersDialog.getByRole("button", { name: /^Voir 1\s082 instruments$/ }),
+      filtersDialog.getByRole("button", { name: /^Voir 1\s105 instruments$/ }),
     ).toBeVisible();
     const axeDialog = await analyzeAccessibility(page);
     expect(axeDialog.violations.map(({ id, nodes }) => ({ id, nodes: nodes.length }))).toEqual([]);
@@ -90,12 +97,12 @@ test.describe("marchés sur la plateforme démarrée", () => {
 
     // Liste virtuelle : 100 instruments reçus, une vingtaine de lignes dessinées ; la page
     // suivante arrive quand la fin approche
-    await expect(page.getByText(/^100 affichés sur 1\s082/)).toBeVisible();
+    await expect(page.getByText(/^100 affichés sur 1\s105/)).toBeVisible();
     expect(await table.getByRole("row").count()).toBeLessThan(30);
     await page.evaluate(() => {
       window.scrollTo(0, document.documentElement.scrollHeight);
     });
-    await expect(page.getByText(/^200 affichés sur 1\s082/)).toBeVisible();
+    await expect(page.getByText(/^200 affichés sur 1\s105/)).toBeVisible();
     expect(await table.getByRole("row").count()).toBeLessThan(30);
 
     // Recherche filtrée par le serveur : sans accents ni majuscules, dans le symbole ou le nom
@@ -113,7 +120,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await page.getByLabel("Rechercher un instrument").fill("zzzz");
     await expect(page.getByText("Aucun instrument ne correspond")).toBeVisible();
     await page.getByRole("button", { name: "Tout effacer" }).click();
-    await expect(page.getByText(/^1\s082 instruments$/)).toBeVisible();
+    await expect(page.getByText(/^1\s105 instruments$/)).toBeVisible();
 
     // Instruments négociables maintenant, puis en hausse depuis la veille : chaque option dit
     // combien elle en donne, la liste en montre autant ; les pastilles se retirent une à une
@@ -139,7 +146,7 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await chips.getByRole("button", { name: "Retirer le filtre : En hausse" }).click();
     await expect(page.getByText(instrumentsText(openCount))).toBeVisible();
     await chips.getByRole("button", { name: "Retirer le filtre : Ouvert maintenant" }).click();
-    await expect(page.getByText(/^1\s082 instruments$/)).toBeVisible();
+    await expect(page.getByText(/^1\s105 instruments$/)).toBeVisible();
 
     // Ctrl+K depuis n'importe quel écran, puis Entrée
     await page.keyboard.press("Control+k");
@@ -174,8 +181,9 @@ test.describe("marchés sur la plateforme démarrée", () => {
     await expect(links).toContainText(/vérifié le \d{2}\/\d{2}\/\d{4}/);
     await page.screenshot({ path: testInfo.outputPath("fiche-actif.png"), fullPage: true });
 
-    // Les places de cotation dans la barre du haut
-    await page.getByRole("button", { name: /^Marchés : \d+\/30 ouverts$/ }).click();
+    // Les places de cotation dans la barre du haut : les 30 du catalogue et les 41 places du monde
+    // dont les horaires sont connus (ADR-043 D2)
+    await page.getByRole("button", { name: /^Marchés : \d+\/71 ouverts$/ }).click();
     await expect(page.getByText("CME Globex (NYMEX, COMEX)")).toBeVisible();
     await page.keyboard.press("Escape");
 
@@ -198,7 +206,8 @@ test.describe("marchés sur la plateforme démarrée", () => {
 
     // Indices de référence : suivis, jamais négociables (étapes B et D)
     await page.goto("/markets?classe=INDEX");
-    await expect(page.getByText("26 instruments", { exact: true })).toBeVisible();
+    // 26 indices du catalogue et 23 indices principaux des places du monde (ADR-043 D3)
+    await expect(page.getByText("49 instruments", { exact: true })).toBeVisible();
     const indices = page.getByRole("table", { name: "Instruments" });
     for (const name of ["S&P 500", "Euro Stoxx 50", "TUNINDEX"]) {
       await expect(indices.getByRole("link", { name: new RegExp(name) })).toBeVisible();

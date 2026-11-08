@@ -1,3 +1,5 @@
+import { Link } from "react-router";
+
 import { SessionStateBadge } from "@/features/markets/components/SessionStateBadge";
 import { usePublicPlaces } from "@/features/markets/hooks/usePublicPlaces";
 import { formatClock } from "@/shared/i18n/format";
@@ -25,18 +27,29 @@ export function PlacesNow() {
       first.name.localeCompare(second.name, "fr"),
   );
   return (
-    <ul aria-label="Places de cotation maintenant" className="flex flex-col divide-y divide-border">
-      {sorted.map((place) => (
-        <li key={place.code} className="flex items-center justify-between gap-3 py-2 text-sm">
-          <span className="min-w-0">
-            <span className="block truncate text-text">{place.name}</span>
-            <span className="font-numeric text-sm text-text-muted">
-              {place.city ?? "gré à gré"} · {formatClock(now, place.timezone)}
+    <div className="flex flex-col gap-2">
+      <ul
+        aria-label="Places de cotation maintenant"
+        className="flex flex-col divide-y divide-border"
+      >
+        {sorted.map((place) => (
+          <li key={place.code} className="flex items-center justify-between gap-3 py-2 text-sm">
+            <span className="min-w-0">
+              <span className="block truncate text-text">{place.name}</span>
+              <span className="font-numeric text-sm text-text-muted">
+                {place.city ?? "gré à gré"} · {formatClock(now, place.timezone)}
+              </span>
             </span>
-          </span>
-          <SessionStateBadge state={place.sessionState} />
-        </li>
-      ))}
-    </ul>
+            <SessionStateBadge state={place.sessionState} />
+          </li>
+        ))}
+      </ul>
+      <Link
+        to="/markets/places"
+        className="w-fit text-sm font-medium text-accent-text underline-offset-4 hover:underline"
+      >
+        Toutes les places du monde
+      </Link>
+    </div>
   );
 }

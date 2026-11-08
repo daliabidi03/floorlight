@@ -116,6 +116,6 @@ test.describe("la planète des marchés", () => {
     const report = await renderingReport(page);
     // Plus de 50 ms de processeur de la page (ADR-013 D11) ; les durées réelles accompagnent l'échec
     expect(pageLongTasks(tasks), `durées réelles ${JSON.stringify(report.longTasks)}`).toEqual([]);
-    expect(report.layoutShift).toBe(0);
+    expect(report.layoutShift, report.shiftedElements.join(" | ")).toBe(0);
   });
 });

@@ -12,7 +12,14 @@ from sqlalchemy import Engine, text
 from app.domain.quote import DataSource, Quote, SessionStatistics
 from app.services.catalogue_repository import CatalogueRepository
 from app.services.quote_channels import latest_quote_key
-from tests.integration.catalogue_facts import CATALOGUE_SIZE, COUNT_BY_CLASS, MARKET_CODES
+from tests.integration.catalogue_facts import (
+    CATALOGUE_SIZE,
+    COUNT_BY_CLASS,
+    MARKET_CODES,
+    MARKETS_WITH_INSTRUMENTS,
+    WORLD_PLACE_CODES,
+    WORLD_PLACES_WITH_INDEX,
+)
 from tests.integration.conftest import FIXED_NOW
 
 AuthorizationHeader = Callable[..., dict[str, str]]
@@ -128,7 +135,7 @@ def test_the_catalogue_covers_every_asset_class_on_several_markets(
     per_class = Counter(instrument["assetClass"] for instrument in instruments)
     assert per_class == COUNT_BY_CLASS
     assert len(instruments) == CATALOGUE_SIZE
-    assert {instrument["marketCode"] for instrument in instruments} == set(MARKET_CODES)
+    assert {instrument["marketCode"] for instrument in instruments} == MARKETS_WITH_INSTRUMENTS
     symbols = {instrument["symbol"] for instrument in instruments}
     assert {"USDTND", "EURTND", "TN-2033", "TUNINDEX", "SPX", "SX5E"} <= symbols
     coca_cola = next(instrument for instrument in instruments if instrument["symbol"] == "KO")
@@ -240,6 +247,30 @@ def test_an_index_is_followed_but_not_tradable(
         ("NIFTY50", "INR"),
         ("NIFTYBANK", "INR"),
         ("IBOV", "BRL"),
+        # Indices principaux des places du monde (migration 0046, ADR-043)
+        ("AXJO", "AUD"),
+        ("MXX", "MXN"),
+        ("XU100", "TRY"),
+        ("KLSE", "MYR"),
+        ("JKSE", "IDR"),
+        ("J200", "ZAR"),
+        ("NZ50", "NZD"),
+        ("PSEI", "PHP"),
+        ("TASI", "SAR"),
+        ("SSEC", "CNY"),
+        ("SZSEC", "CNY"),
+        ("STI", "SGD"),
+        ("SET", "THB"),
+        ("GSPTSE", "CAD"),
+        ("WIG20", "PLN"),
+        ("PSI20", "EUR"),
+        ("ISEQ", "EUR"),
+        ("OBX", "NOK"),
+        ("ATX", "EUR"),
+        ("BUX", "HUF"),
+        ("OMX", "SEK"),
+        ("OMXC25", "DKK"),
+        ("OMXH25", "EUR"),
     ]
     assert {index["isTradable"] for index in indices} == {False}
     assert tunindex["market"]["code"] == "BVMT"
@@ -452,7 +483,11 @@ def test_each_place_has_its_city_and_reference_instrument(
         assert markets[code]["referenceSymbol"] is not None
     assert markets["NYSE"]["referenceSymbol"] == "SPX"
     assert markets["BVMT"]["referenceSymbol"] == "TUNINDEX"
-    assert all(market["referenceSymbol"] is not None for market in markets.values())
+    # Une place du monde n'a d'instrument repère que si son indice principal est coté (ADR-043)
+    without_reference = {
+        code for code, market in markets.items() if market["referenceSymbol"] is None
+    }
+    assert without_reference == set(WORLD_PLACE_CODES) - set(WORLD_PLACES_WITH_INDEX)
 
 
 def test_the_places_of_the_home_map_are_public_and_carry_no_price(api: TestClient) -> None:

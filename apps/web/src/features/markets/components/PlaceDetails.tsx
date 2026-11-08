@@ -79,7 +79,7 @@ export function PlaceDetails({
               heure locale · {nextChangeText(place, userTimezone)} (votre heure)
             </span>
             <ReferenceVariation place={place} quotes={quotes} canReadMarkets={canReadMarkets} />
-            {canReadMarkets ? (
+            {canReadMarkets && (
               <Link
                 to={`/markets?place=${place.code}`}
                 className="inline-flex w-fit items-center gap-1 font-medium text-accent-text underline-offset-4 hover:underline"
@@ -87,17 +87,18 @@ export function PlaceDetails({
                 Voir ses instruments
                 <ArrowRight size={14} aria-hidden="true" />
               </Link>
-            ) : (
-              <Link
-                to="/login"
-                className="w-fit font-medium text-accent-text underline-offset-4 hover:underline"
-              >
-                Se connecter pour voir ses instruments
-              </Link>
             )}
           </li>
         ))}
       </ul>
+      {!canReadMarkets && (
+        <Link
+          to="/login"
+          className="w-fit font-medium text-accent-text underline-offset-4 hover:underline"
+        >
+          Se connecter pour voir les instruments de ces places
+        </Link>
+      )}
     </div>
   );
 }

@@ -214,8 +214,10 @@ const PlanetView = memo(function PlanetView({
             et défile, avec un fondu qui dit que la liste continue (passe de design 3) */}
         <div className="relative min-w-0">
           <div className="max-h-72 overflow-y-auto [mask-image:linear-gradient(to_bottom,black_85%,transparent)] lg:absolute lg:inset-0 lg:max-h-none lg:[mask-image:none]">
+            {/* Un panneau par ville : rien n'y est déplacé quand la ville change (CLS nul) */}
             {selected !== null && (
               <PlaceDetails
+                key={selected.city}
                 hub={selected}
                 now={now}
                 userTimezone={timezone}
@@ -227,16 +229,23 @@ const PlanetView = memo(function PlanetView({
         </div>
       </div>
 
+      <p className="text-sm text-text-muted">
+        À côté de chaque ville : ses places ouvertes, sur toutes ses places de cotation.
+      </p>
       <div role="group" aria-label="Villes de la carte" className="flex flex-wrap gap-2">
         {hubs.map((hub) => {
           const open = hub.places.filter((place) => place.sessionState === "OPEN").length;
+          const openText = `${String(open)} ${open > 1 ? "places ouvertes" : "place ouverte"}`;
           return (
             <Button
               key={hub.city}
               variant="secondary"
               size="sm"
               aria-pressed={hub.city === selected?.city}
-              className={hub.city === selected?.city ? "border-accent text-accent-text" : ""}
+              // Ni graisse ni taille qui changent : la ville choisie ne pousse pas ses voisines
+              className={
+                hub.city === selected?.city ? "border-accent bg-surface-2 text-accent-text" : ""
+              }
               onFocus={() => {
                 setChosenCity(hub.city);
               }}
@@ -244,10 +253,12 @@ const PlanetView = memo(function PlanetView({
                 setChosenCity(hub.city);
               }}
             >
+              {/* Le nom lu commence par le texte visible (WCAG 2.5.3) ; « 1/2 » est dit en toutes lettres */}
               {hub.city}
-              <span className="font-numeric text-sm">
+              <span aria-hidden="true" className="font-numeric text-sm">
                 {String(open)}/{String(hub.places.length)}
               </span>
+              <span className="sr-only">{`, ${openText} sur ${String(hub.places.length)}`}</span>
             </Button>
           );
         })}

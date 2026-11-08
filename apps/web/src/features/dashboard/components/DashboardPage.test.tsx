@@ -476,7 +476,12 @@ describe("Tableau de bord personnalisé (UI-02)", () => {
         name: "Où les marchés sont-ils ouverts en ce moment ?",
       }),
     ).toBeInTheDocument();
-    expect(await screen.findByRole("group", { name: "Villes de la carte" })).toBeInTheDocument();
+    const cities = await screen.findByRole("group", { name: "Villes de la carte" });
+    // Le nom lu commence par le texte visible (WCAG 2.5.3) : pas d'aria-label qui le remplace
+    for (const city of within(cities).getAllByRole("button")) {
+      expect(city).not.toHaveAttribute("aria-label");
+      expect(city).toHaveAccessibleName(/^.+, \d+ places? ouvertes? sur \d+$/);
+    }
   });
 
   it("dit ce qui compte maintenant, chaque ligne menant au geste à faire", async () => {

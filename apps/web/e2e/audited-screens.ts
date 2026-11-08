@@ -24,6 +24,8 @@ export interface AdminPaths {
 export const PUBLIC_SCREENS: AuditedScreen[] = [
   { name: "accueil", path: "/", isPublic: true },
   { name: "découvrir", path: "/discover", isPublic: true },
+  { name: "places du monde", path: "/markets/places", isPublic: true },
+  { name: "fiche d'une place", path: "/markets/places/XASX", isPublic: true },
   { name: "salle de marché", path: "/discover/trading-floor", isPublic: true },
   { name: "connexion", path: "/login", isPublic: true },
   { name: "inscription", path: "/register", isPublic: true },

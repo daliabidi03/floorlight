@@ -5,27 +5,33 @@ import { useNavigate } from "react-router";
 import { CommandPalette } from "@/shared/ui/CommandPalette";
 
 import { useInstrumentSearch } from "../hooks/useInstrumentSearch";
+import { usePlaceRegistry } from "../hooks/usePlaceRegistry";
 import { ASSET_CLASS_LABELS } from "../utils/labels";
+import { countryName, matchesPlace } from "../utils/place-registry";
 
 /** Ctrl+K (ou Cmd+K sur Mac) : la recherche d'actif s'ouvre depuis n'importe quel écran. */
 function isSearchShortcut(event: KeyboardEvent): boolean {
   return (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k";
 }
 
+const PLACE_ID_PREFIX = "place:";
+const PLACES_SHOWN = 4;
 const MATCHED_BY: Record<string, string> = {
   ISIN: "trouvé par son ISIN",
   SECTOR: "trouvé par son secteur",
 };
 
 /**
- * Recherche d'actif de la barre du haut (docs/02 §7), sur les pages publiques comme dans le
- * simulateur : bouton et raccourci Ctrl+K ; symbole, nom, ISIN ou secteur, fautes tolérées.
+ * Recherche d'actif de la barre du haut du simulateur (docs/02 §7) : bouton et raccourci Ctrl+K ;
+ * symbole, nom, ISIN ou secteur, fautes tolérées. Les places du monde répondent aussi, par nom,
+ * ville, pays ou code MIC (EXT-26).
  */
 export function InstrumentSearch() {
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
   const search = useInstrumentSearch(query);
+  const { registry } = usePlaceRegistry(isOpen);
 
   useEffect(() => {
     function openOnShortcut(event: KeyboardEvent) {
@@ -40,7 +46,18 @@ export function InstrumentSearch() {
     };
   }, []);
 
-  const items = search.hits.map((hit) => ({
+  const places =
+    query.trim() === ""
+      ? []
+      : (registry?.places ?? [])
+          .filter((place) => matchesPlace(place, query))
+          .slice(0, PLACES_SHOWN)
+          .map((place) => ({
+            id: `${PLACE_ID_PREFIX}${place.mic}`,
+            title: `${place.name} · ${place.mic}`,
+            subtitle: `Place de cotation · ${countryName(place.countryCode)}`,
+          }));
+  const instruments = search.hits.map((hit) => ({
     id: hit.symbol,
     title: `${hit.name} · ${hit.symbol}`,
     subtitle: [
@@ -51,6 +68,7 @@ export function InstrumentSearch() {
       .filter((part) => part !== null)
       .join(" · "),
   }));
+  const items = [...instruments, ...places];
   const emptyMessage =
     search.error !== null
       ? "La recherche est indisponible pour le moment. Réessayez dans un instant."
@@ -92,7 +110,11 @@ export function InstrumentSearch() {
         onSelect={(item) => {
           setIsOpen(false);
           setQuery("");
-          void navigate(`/markets/${item.id}`);
+          void navigate(
+            item.id.startsWith(PLACE_ID_PREFIX)
+              ? `/markets/places/${item.id.slice(PLACE_ID_PREFIX.length)}`
+              : `/markets/${item.id}`,
+          );
         }}
         emptyMessage={emptyMessage}
       />
