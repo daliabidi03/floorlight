@@ -33,7 +33,7 @@ export function TransactionsPage() {
             frais dans la devise de cotation de l'instrument.
           </>
         }
-        actions={<DataBadge kind="simulated" />}
+        badges={<DataBadge kind="simulated" />}
       />
       <HistoryFiltersBar
         key={JSON.stringify(history.view.filters)}

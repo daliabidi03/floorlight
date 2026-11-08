@@ -1,4 +1,3 @@
-import { ArrowLeft } from "lucide-react";
 import { useParams } from "react-router";
 
 import { NewsFeed } from "@/features/scenarios/components/NewsFeed";
@@ -9,7 +8,6 @@ import { ScenarioOrderForm } from "@/features/scenarios/components/ScenarioOrder
 import { TradesCard } from "@/features/scenarios/components/TradesCard";
 import { formatRate } from "@/shared/i18n/format";
 import { toProblem } from "@/shared/lib/api/problem";
-import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { ErrorState } from "@/shared/ui/ErrorState";
@@ -39,23 +37,12 @@ export function GameRunPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={run === null ? "Partie de niveau" : run.levelTitle}
+        backLink={{ to: GAME_ROOM_PATH, label: "Salle des jeux" }}
+        badges={run === null ? undefined : <DataBadge kind={natureBadgeOf(run.nature)} />}
         description={
-          run === null ? undefined : (
-            <span className="inline-flex flex-wrap items-center gap-2">
-              Finir en gain, sans perdre plus de {formatRate(run.maxDrawdownAllowed, 0)} depuis le
-              plus haut.
-              <DataBadge kind={natureBadgeOf(run.nature)} />
-            </span>
-          )
-        }
-        actions={
-          <ButtonLink
-            to={GAME_ROOM_PATH}
-            variant="secondary"
-            icon={<ArrowLeft size={16} aria-hidden="true" />}
-          >
-            Salle des jeux
-          </ButtonLink>
+          run === null
+            ? undefined
+            : `Finir en gain, sans perdre plus de ${formatRate(run.maxDrawdownAllowed, 0)} depuis le plus haut.`
         }
       />
       {error !== null && run === null && (

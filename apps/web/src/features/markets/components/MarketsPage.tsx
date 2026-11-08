@@ -7,7 +7,7 @@ import { toProblem } from "@/shared/lib/api/problem";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
-import { PillTabs } from "@/shared/ui/PillTabs";
+import { Tabs } from "@/shared/ui/Tabs";
 
 import { useInstrumentCatalogue } from "../hooks/useInstrumentCatalogue";
 import { useMarketFeedStatus } from "../hooks/useMarketFeedStatus";
@@ -70,10 +70,10 @@ export function MarketsPage() {
           onRetry={markets.retry}
         />
       )}
-      <PillTabs
+      <Tabs
         label="Rubriques des marchés"
         value={view}
-        onChange={(next) => {
+        onValueChange={(next) => {
           void navigate({ search, hash: next === INSTRUMENTS ? "" : next }, { replace: true });
         }}
         items={[

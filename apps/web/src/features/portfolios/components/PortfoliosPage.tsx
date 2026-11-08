@@ -40,13 +40,11 @@ export function PortfoliosPage() {
             mouvements. Ouvrez-en un par stratégie pour les comparer.
           </>
         }
+        badges={<DataBadge kind="simulated" />}
         actions={
-          <>
-            <DataBadge kind="simulated" />
-            {portfolios !== null && portfolios.length > 0 && (
-              <OpenPortfolioModal triggerVariant="secondary" />
-            )}
-          </>
+          portfolios !== null && portfolios.length > 0 ? (
+            <OpenPortfolioModal triggerVariant="secondary" />
+          ) : undefined
         }
       />
 

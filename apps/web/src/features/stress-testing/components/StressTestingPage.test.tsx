@@ -497,4 +497,22 @@ describe("Stress testing : le panel de banques (ST-BNK-01)", () => {
     expect(await screen.findByText("risk-lab ne répond pas.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Réessayer/ })).toBeInTheDocument();
   });
+
+  it("ne laisse jamais « Banques à tester » vide : il dit pourquoi et propose de réessayer", async () => {
+    const user = userEvent.setup();
+    let answers = 0;
+    stubBanks({
+      "GET /api/v1/risk-lab/banks": () => {
+        answers += 1;
+        return jsonResponse(200, answers === 1 ? [] : [CONVENTIONAL, ISLAMIC, FICTIONAL]);
+      },
+    });
+    await renderAppAt("/stress-testing");
+
+    const banks = await screen.findByRole("group", { name: "Banques à tester" });
+    expect(within(banks).getByText(/Aucune banque disponible pour l'instant/)).toBeVisible();
+    await user.click(within(banks).getByRole("button", { name: "Réessayer" }));
+
+    expect(await within(banks).findAllByRole("button", { pressed: true })).not.toHaveLength(0);
+  });
 });

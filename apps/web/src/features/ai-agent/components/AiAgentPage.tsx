@@ -49,7 +49,7 @@ export function AiAgentPage() {
     range === null ? null : historyShortfall(range, AGENT_MIN_SESSIONS, "entraîner l'agent");
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Agent de trading IA" actions={<DataBadge kind="simulated" />} />
+      <PageHeader title="Agent de trading IA" badges={<DataBadge kind="simulated" />} />
       <Card title="Entraîner l'agent">
         <form
           className="flex flex-wrap items-end gap-4"

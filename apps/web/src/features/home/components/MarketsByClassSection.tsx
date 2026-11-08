@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import { classNames } from "@/shared/lib/class-names";
-import { PillTabs } from "@/shared/ui/PillTabs";
+import { Tabs } from "@/shared/ui/Tabs";
 
 import { HomeSectionTitle } from "./HomeSectionTitle";
 import { MoversPanel } from "./MoversPanel";
@@ -31,10 +31,10 @@ export function MarketsByClassSection() {
     >
       <div className="mx-auto flex max-w-[1500px] flex-col gap-8 px-4 py-20 md:px-8 md:py-28">
         <HomeSectionTitle id="marches-par-classe" title="Ce qui bouge." size="quiet" />
-        <PillTabs
+        <Tabs
           label="Marché affiché"
           value={tab}
-          onChange={setTab}
+          onValueChange={setTab}
           items={TABS.map(({ value, label, to }) => ({
             value,
             label,

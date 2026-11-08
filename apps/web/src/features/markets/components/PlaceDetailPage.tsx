@@ -1,6 +1,7 @@
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Link, useParams } from "react-router";
 
+import { BackLink } from "@/shared/ui/BackLink";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { Card } from "@/shared/ui/Card";
@@ -24,13 +25,7 @@ export function PlaceDetailPage() {
   const place = detail?.place ?? null;
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        to="/markets/places"
-        className="inline-flex w-fit items-center gap-1 text-sm text-text-muted hover:text-text"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Toutes les places
-      </Link>
+      <BackLink to="/markets/places" label="Toutes les places" />
       {isLoading && <Skeleton className="h-96 w-full" />}
       {problem?.status === 404 && (
         <EmptyState

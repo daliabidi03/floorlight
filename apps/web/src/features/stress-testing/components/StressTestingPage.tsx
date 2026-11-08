@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router";
 
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
-import { PillTabs } from "@/shared/ui/PillTabs";
+import { Tabs } from "@/shared/ui/Tabs";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { useBanks } from "../hooks/useBanks";
@@ -42,17 +42,17 @@ export function StressTestingPage() {
         description="Les banques du panel, à fin 2024, d'après la Banque centrale de Tunisie."
       />
       {banks !== null && scenarios !== null && (
-        <PillTabs<StressTab>
+        <Tabs<StressTab>
           label="Parties du stress testing"
           value={tab}
-          onChange={setTab}
+          onValueChange={setTab}
           items={[
             {
               value: "test",
               label: "Lancer un test",
               content: (
                 <div className="flex flex-col gap-6">
-                  <StressTestForm banks={banks} scenarios={scenarios} />
+                  <StressTestForm banks={banks} scenarios={scenarios} onReloadBanks={retry} />
                   {run !== null && <StressRunResult key={run.id} run={run} banks={banks} />}
                 </div>
               ),

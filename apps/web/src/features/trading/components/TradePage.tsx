@@ -46,7 +46,7 @@ export function TradePage() {
     <PageHeader
       title="Passer un ordre"
       description="Le coût estimé (fourchette, glissement, frais, conversion) s'affiche avant l'envoi."
-      actions={<DataBadge kind="simulated" />}
+      badges={<DataBadge kind="simulated" />}
     />
   );
 

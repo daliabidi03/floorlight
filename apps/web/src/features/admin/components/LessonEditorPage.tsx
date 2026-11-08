@@ -1,6 +1,7 @@
-import { Archive, ArrowLeft, Eye, Send } from "lucide-react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Archive, Eye, Send } from "lucide-react";
+import { useNavigate, useParams } from "react-router";
 
+import { BackLink } from "@/shared/ui/BackLink";
 import { formatDateTime } from "@/shared/i18n/format";
 import { lessonPath } from "@/shared/lib/academy-links";
 import { toProblem } from "@/shared/lib/api/problem";
@@ -45,13 +46,7 @@ export function LessonEditorPage() {
   const isReady = catalogue !== null && (isNew || lesson !== null);
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        to="/admin/learning-content"
-        className="inline-flex w-fit items-center gap-1 text-sm text-text-muted hover:text-text"
-      >
-        <ArrowLeft size={16} aria-hidden="true" />
-        Contenus pédagogiques
-      </Link>
+      <BackLink to="/admin/learning-content" label="Contenus pédagogiques" />
       <PageHeader
         title={isNew ? "Nouvelle leçon" : (lesson?.title ?? "Leçon")}
         description={

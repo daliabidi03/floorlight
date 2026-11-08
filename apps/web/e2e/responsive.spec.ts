@@ -239,3 +239,14 @@ test("la barre du haut tient sans chevauchement, du petit mobile au bureau", asy
     expect(gap, `${String(width)} px`).toBeGreaterThanOrEqual(0);
   }
 });
+
+test("sur tablette, « Acheter » se voit sans défiler, collé en bas de l'écran (lot 9)", async ({
+  page,
+}) => {
+  test.skip(isAgainstRunningStack, INTERFACE_STRUCTURE_ONLY);
+  await page.setViewportSize({ width: 768, height: 1024 });
+  await openAdminSession(page);
+  await page.goto("/trade?symbol=KO");
+
+  await expect(page.getByRole("button", { name: /^Acheter/ })).toBeInViewport();
+});

@@ -18,10 +18,11 @@ import { type GlossaryCode, useGlossaryTerm } from "@/shared/lib/glossary";
 import { InfoBubble } from "./InfoBubble";
 
 /**
- * Les étiquettes expliquées partout par une bulle ⓘ utilisable au clavier (EXT-36) : « Simulé »
- * revient sur de nombreux écrans, et sa phrase du glossaire dit ce qu'il veut dire.
+ * Les étiquettes expliquées partout par une bulle ⓘ utilisable au clavier (EXT-36) : « Simulé »,
+ * puis « Fictif » et « Historique réel » (lot 9, ADR-049 D3), qui disent la nature d'un niveau ou
+ * d'une crise ; la phrase du glossaire dit ce que chacune veut dire.
  */
-const EXPLAINED_KINDS: ReadonlySet<DataKind> = new Set(["simulated"]);
+const EXPLAINED_KINDS: ReadonlySet<DataKind> = new Set(["simulated", "fictional", "historical"]);
 
 export type DataKind =
   | "demo"

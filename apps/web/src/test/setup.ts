@@ -26,7 +26,7 @@ vi.mock("lightweight-charts", async (importOriginal) => ({
 // Les tests des composants de mouvement les réactivent eux-mêmes (shared/ui/motion).
 MotionGlobalConfig.skipAnimations = true;
 
-// jsdom ne fait pas défiler : les barres d'onglets y ramènent l'onglet ouvert (StickyTabs).
+// jsdom ne fait pas défiler : les barres d'onglets y ramènent l'onglet ouvert (Tabs).
 Element.prototype.scrollIntoView = vi.fn();
 
 // jsdom ne fournit pas matchMedia : on simule un écran large (barre latérale dépliée).

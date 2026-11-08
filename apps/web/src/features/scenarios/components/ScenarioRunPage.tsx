@@ -1,9 +1,7 @@
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
-import { ArrowLeft } from "lucide-react";
 import { useParams } from "react-router";
 
 import { toProblem } from "@/shared/lib/api/problem";
-import { ButtonLink } from "@/shared/ui/ButtonLink";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Notice } from "@/shared/ui/Notice";
@@ -39,23 +37,13 @@ export function ScenarioRunPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title={run === null ? "Scénario de marché" : run.scenario.title}
-        description={
+        backLink={{ to: SCENARIOS_PATH, label: "Tous les scénarios" }}
+        badges={
           run === null ? undefined : (
-            <span className="inline-flex flex-wrap items-center gap-2">
-              Objectif : {run.scenario.objective.text}
-              <DataBadge kind={(run.scenario.history ?? null) === null ? "simulated" : "replay"} />
-            </span>
+            <DataBadge kind={(run.scenario.history ?? null) === null ? "simulated" : "replay"} />
           )
         }
-        actions={
-          <ButtonLink
-            to={SCENARIOS_PATH}
-            variant="secondary"
-            icon={<ArrowLeft size={16} aria-hidden="true" />}
-          >
-            Tous les scénarios
-          </ButtonLink>
-        }
+        description={run === null ? undefined : `Objectif : ${run.scenario.objective.text}`}
       />
       {game.error !== null && run === null && (
         <ErrorState message={toProblem(game.error).detail} onRetry={game.retry} />
