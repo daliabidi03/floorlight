@@ -13,6 +13,7 @@ from uuid import UUID, uuid4
 from app.domain.game_room import (
     Level,
     LevelOutcome,
+    drawdown_of,
     level_report,
     outcome_of,
     total_score,
@@ -76,6 +77,10 @@ class GameRunView:
     run: GameRun
     level: Level
     scenario: RunView
+    # Le niveau qui suit dans l'ordre ; aucun après le dernier
+    next_level_code: str | None
+    # Perte maximale depuis le plus haut, sur les séances déjà jouées
+    drawdown_so_far: float
 
 
 @dataclass(frozen=True, slots=True)
@@ -153,7 +158,7 @@ class GameRoomService:
             finished_at=None,
         )
         self.repository.insert_run(run)
-        return GameRunView(run, level, scenario)
+        return self._view(run, level, scenario)
 
     def run(self, owner_id: UUID, run_id: UUID) -> GameRunView:
         """La partie ; à la dernière séance jouée, elle est jugée une fois pour toutes."""
@@ -165,7 +170,7 @@ class GameRoomService:
         if run.status == PLAYING and scenario.debrief is not None:
             run = self._judged(run, level, scenario)
             self.repository.finish_run(run)
-        return GameRunView(run, level, scenario)
+        return self._view(run, level, scenario)
 
     def tools(self, owner_id: UUID, run_id: UUID, asset: str) -> GameTools:
         """F-GAM-05 à 07 : modèles, stratégies et agent, sur les seules séances déjà jouées. Le
@@ -215,6 +220,19 @@ class GameRoomService:
             report={"happened": list(happened), "better": list(better)},
             started_at=run.started_at,
             finished_at=self.clock(),
+        )
+
+    def _view(self, run: GameRun, level: Level, scenario: RunView) -> GameRunView:
+        following = sorted(
+            (item for item in self.repository.levels() if item.position > level.position),
+            key=lambda item: item.position,
+        )
+        return GameRunView(
+            run=run,
+            level=level,
+            scenario=scenario,
+            next_level_code=following[0].code if following else None,
+            drawdown_so_far=drawdown_of(scenario.run.state.values),
         )
 
     def _level(self, code: str) -> Level:

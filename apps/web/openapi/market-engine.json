@@ -22960,6 +22960,23 @@
             "type": "number",
             "title": "Maxdrawdownallowed"
           },
+          "drawdownSoFar": {
+            "type": "number",
+            "title": "Drawdownsofar",
+            "description": "Perte maximale depuis le plus haut, sur les séances déjà jouées"
+          },
+          "nextLevelCode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Nextlevelcode",
+            "description": "Le niveau suivant ; aucun après le dernier"
+          },
           "scenarioRunId": {
             "type": "string",
             "format": "uuid",
@@ -23054,6 +23071,8 @@
           "nature",
           "natureLabel",
           "maxDrawdownAllowed",
+          "drawdownSoFar",
+          "nextLevelCode",
           "scenarioRunId",
           "status",
           "finalReturn",

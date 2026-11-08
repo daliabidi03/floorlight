@@ -65,6 +65,10 @@ class GameRunResponse(CamelModel):
     nature: Nature
     nature_label: str
     max_drawdown_allowed: float
+    drawdown_so_far: float = Field(
+        description="Perte maximale depuis le plus haut, sur les séances déjà jouées"
+    )
+    next_level_code: str | None = Field(description="Le niveau suivant ; aucun après le dernier")
     scenario_run_id: UUID = Field(description="La partie de scénario : ordres et séances")
     status: str = Field(examples=["PLAYING"], description="PLAYING, PASSED ou FAILED")
     final_return: float | None
@@ -142,6 +146,8 @@ def to_game_run_response(view: GameRunView) -> GameRunResponse:
         nature=level.nature,
         nature_label=NATURE_LABELS[level.nature],
         max_drawdown_allowed=level.max_drawdown,
+        drawdown_so_far=view.drawdown_so_far,
+        next_level_code=view.next_level_code,
         scenario_run_id=run.scenario_run_id,
         status=run.status,
         final_return=run.final_return,

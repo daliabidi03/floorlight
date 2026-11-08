@@ -104,6 +104,8 @@ def test_a_level_is_played_judged_once_and_opens_the_next(
     assert started.headers["Location"] == f"{ROUTE}/runs/{run['id']}"
     assert run["status"] == "PLAYING"
     assert run["natureLabel"] == "Fictif"
+    assert run["drawdownSoFar"] == 0
+    assert run["nextLevelCode"] == SECOND_LEVEL
     assert run["happened"] == []
 
     # Avant la dernière séance : rien n'est jugé
@@ -113,6 +115,7 @@ def test_a_level_is_played_judged_once_and_opens_the_next(
     assert judged["status"] == "PASSED"
     assert judged["finalReturn"] == pytest.approx(0.032, abs=0.003)
     assert judged["maxDrawdown"] < judged["maxDrawdownAllowed"]
+    assert judged["drawdownSoFar"] == pytest.approx(judged["maxDrawdown"])
     assert judged["score"] == level_score(judged["finalReturn"], judged["maxDrawdown"])
     # Une phrase par phase, puis la comparaison avec l'investisseur passif
     assert len(judged["happened"]) == 3
