@@ -28,3 +28,13 @@ Ceux qui ont Trader et Portefeuilles : administrateur, trader, débutant et les 
 
 - Relancer `task seed` ne recrée rien : l'ouverture rend l'exemple existant, et un exemple déjà rempli n'est pas rempli à nouveau.
 - Un exemple réinitialisé par son titulaire garde son badge : c'est toujours le portefeuille ouvert par la plateforme.
+
+## D4 — Les autres pages vides (EXT-29)
+
+L'inventaire `docs/inventaires/pages-vides.md` liste chaque page vide par rôle ; `task seed` les remplit par l'API publique, au nom de chaque compte (backtest, stratégie en direct, partie de scénario, deux leçons, entraînement de l'agent, produit actuariel). Ce qui a un nom porte « Exemple — … ». Ce qui n'en a pas appartient à un compte de `task seed` : `/me` le dit (`isExampleAccount`), et le menu du compte affiche le badge « Exemple » avec une phrase d'explication.
+
+**Écarté :** une colonne « exemple » dans chaque table des trois services (sept tables, trois migrations, pour une information que le compte porte déjà).
+
+## D5 — Mes analyses sur une liste (EXT-30)
+
+La liste « Toutes » réunit, dans le navigateur, les résultats que chaque service renvoie déjà et les calculs qui n'ont pas abouti (`GET /jobs`, nouveau dans les trois services). **Écarté :** une route d'agrégation dans core-api, qui aurait appelé les trois services à chaque affichage et doublé les contrats.
