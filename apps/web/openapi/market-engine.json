@@ -3632,6 +3632,438 @@
         }
       }
     },
+    "/api/v1/market/strategy-studies/uncertainty": {
+      "post": {
+        "tags": [
+          "Stratégies"
+        ],
+        "summary": "Éprouver une stratégie face à l'incertitude : autres histoires, frais et réglages",
+        "operationId": "startUncertaintyStudy",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PathsRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "title": "Type",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "default": "about:blank"
+                    },
+                    "title": {
+                      "type": "string",
+                      "title": "Title",
+                      "description": "Résumé de l'erreur, en français"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "title": "Status",
+                      "description": "Code de statut HTTP"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "title": "Detail",
+                      "description": "Explication pour l'utilisateur, en français"
+                    },
+                    "code": {
+                      "type": "string",
+                      "title": "Code",
+                      "description": "Code stable, lu par l'interface"
+                    }
+                  },
+                  "type": "object",
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "description": "Corps d'une réponse d'erreur (RFC 9457)."
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ]
+      }
+    },
+    "/api/v1/market/strategy-studies/uncertainty/{studyId}": {
+      "get": {
+        "tags": [
+          "Stratégies"
+        ],
+        "summary": "Un test face à l'incertitude, tel qu'il a été calculé",
+        "operationId": "getUncertaintyStudy",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "studyId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Studyid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UncertaintyStudyResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Jeton d'accès absent, expiré ou invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Non authentifié",
+                  "status": 401,
+                  "detail": "Jeton d'accès absent, expiré ou invalide. Reconnectez-vous.",
+                  "code": "UNAUTHENTICATED"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Clés publiques de core-api momentanément illisibles",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Authentification indisponible",
+                  "status": 503,
+                  "detail": "Impossible de vérifier le jeton d'accès pour le moment. Réessayez dans quelques instants.",
+                  "code": "AUTHENTICATION_UNAVAILABLE"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission manquante",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "description": "Corps d'une réponse d'erreur (RFC 9457).",
+                  "properties": {
+                    "type": {
+                      "default": "about:blank",
+                      "description": "Type d'erreur (RFC 9457)",
+                      "title": "Type",
+                      "type": "string"
+                    },
+                    "title": {
+                      "description": "Résumé de l'erreur, en français",
+                      "title": "Title",
+                      "type": "string"
+                    },
+                    "status": {
+                      "description": "Code de statut HTTP",
+                      "title": "Status",
+                      "type": "integer"
+                    },
+                    "detail": {
+                      "description": "Explication pour l'utilisateur, en français",
+                      "title": "Detail",
+                      "type": "string"
+                    },
+                    "code": {
+                      "description": "Code stable, lu par l'interface",
+                      "title": "Code",
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "title",
+                    "status",
+                    "detail",
+                    "code"
+                  ],
+                  "title": "ProblemDetail",
+                  "type": "object"
+                },
+                "example": {
+                  "type": "about:blank",
+                  "title": "Accès refusé",
+                  "status": 403,
+                  "detail": "Permission requise : <permission>.",
+                  "code": "FORBIDDEN"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Paramètre invalide",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/market/instruments/{symbol}/curve-lab": {
       "get": {
         "tags": [
@@ -19230,6 +19662,22 @@
         ],
         "title": "CalendarDayResponse"
       },
+      "CalibrationResponse": {
+        "properties": {
+          "gbm": {
+            "$ref": "#/components/schemas/GbmCalibrationResponse"
+          },
+          "merton": {
+            "$ref": "#/components/schemas/MertonCalibrationResponse"
+          }
+        },
+        "type": "object",
+        "required": [
+          "gbm",
+          "merton"
+        ],
+        "title": "CalibrationResponse"
+      },
       "CandleResponse": {
         "properties": {
           "time": {
@@ -19680,6 +20128,37 @@
           "percent"
         ],
         "title": "CountryInflationResponse"
+      },
+      "CriterionResponse": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "isMet": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ismet",
+            "description": "Aucun : le critère est sans objet"
+          },
+          "explanation": {
+            "type": "string",
+            "title": "Explanation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "isMet",
+          "explanation"
+        ],
+        "title": "CriterionResponse"
       },
       "CurrencyFundamentalsResponse": {
         "properties": {
@@ -21207,6 +21686,25 @@
         ],
         "title": "FallbackReason"
       },
+      "FeeOutcomeResponse": {
+        "properties": {
+          "multiplier": {
+            "type": "number",
+            "title": "Multiplier",
+            "description": "Frais réels multipliés : 0, 1, 2 ou 3"
+          },
+          "totalReturn": {
+            "type": "number",
+            "title": "Totalreturn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "multiplier",
+          "totalReturn"
+        ],
+        "title": "FeeOutcomeResponse"
+      },
       "FeedLanguage": {
         "type": "string",
         "enum": [
@@ -21352,6 +21850,26 @@
           "accountsUnavailableReason"
         ],
         "title": "FundamentalsResponse"
+      },
+      "GbmCalibrationResponse": {
+        "properties": {
+          "drift": {
+            "type": "number",
+            "title": "Drift",
+            "description": "Dérive journalière μ"
+          },
+          "volatility": {
+            "type": "number",
+            "title": "Volatility",
+            "description": "Volatilité journalière"
+          }
+        },
+        "type": "object",
+        "required": [
+          "drift",
+          "volatility"
+        ],
+        "title": "GbmCalibrationResponse"
       },
       "GreeksResponse": {
         "properties": {
@@ -23429,6 +23947,81 @@
         ],
         "title": "MatchedField"
       },
+      "MertonCalibrationResponse": {
+        "properties": {
+          "drift": {
+            "type": "number",
+            "title": "Drift"
+          },
+          "volatility": {
+            "type": "number",
+            "title": "Volatility"
+          },
+          "jumpIntensity": {
+            "type": "number",
+            "title": "Jumpintensity",
+            "description": "Sauts par séance (λ)"
+          },
+          "jumpMean": {
+            "type": "number",
+            "title": "Jumpmean"
+          },
+          "jumpVolatility": {
+            "type": "number",
+            "title": "Jumpvolatility"
+          }
+        },
+        "type": "object",
+        "required": [
+          "drift",
+          "volatility",
+          "jumpIntensity",
+          "jumpMean",
+          "jumpVolatility"
+        ],
+        "title": "MertonCalibrationResponse"
+      },
+      "MethodOutcomeResponse": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "examples": [
+              "GBM"
+            ]
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "isSynthetic": {
+            "type": "boolean",
+            "title": "Issynthetic",
+            "description": "Chemins inventés par un modèle : étiquetés « Synthétique »"
+          },
+          "lossProbability": {
+            "type": "number",
+            "title": "Lossprobability"
+          },
+          "percentiles": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Percentiles",
+            "description": "5e, 50e et 95e centiles des rendements"
+          }
+        },
+        "type": "object",
+        "required": [
+          "code",
+          "label",
+          "isSynthetic",
+          "lossProbability",
+          "percentiles"
+        ],
+        "title": "MethodOutcomeResponse"
+      },
       "ModelParametersResponse": {
         "properties": {
           "instruments": {
@@ -23642,6 +24235,29 @@
           "mostVolatile"
         ],
         "title": "MoversResponse"
+      },
+      "NeighbourOutcomeResponse": {
+        "properties": {
+          "label": {
+            "type": "string",
+            "title": "Label"
+          },
+          "value": {
+            "type": "number",
+            "title": "Value"
+          },
+          "totalReturn": {
+            "type": "number",
+            "title": "Totalreturn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "label",
+          "value",
+          "totalReturn"
+        ],
+        "title": "NeighbourOutcomeResponse"
       },
       "NelsonSiegelBody": {
         "properties": {
@@ -29709,6 +30325,142 @@
         ],
         "title": "TuningStudyResponse"
       },
+      "UncertaintyStudyResponse": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Createdat"
+          },
+          "symbol": {
+            "type": "string",
+            "title": "Symbol"
+          },
+          "currency": {
+            "type": "string",
+            "title": "Currency"
+          },
+          "strategyName": {
+            "type": "string",
+            "title": "Strategyname"
+          },
+          "seed": {
+            "type": "integer",
+            "title": "Seed"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/DataSourceResponse"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "pathsPerMethod": {
+            "type": "integer",
+            "title": "Pathspermethod"
+          },
+          "actualReturn": {
+            "type": "number",
+            "title": "Actualreturn"
+          },
+          "lossProbability": {
+            "type": "number",
+            "title": "Lossprobability",
+            "description": "Part de toutes les histoires finies en perte"
+          },
+          "worstShareAverage": {
+            "type": "number",
+            "title": "Worstshareaverage",
+            "description": "Moyenne des 5 % pires rendements"
+          },
+          "percentiles": {
+            "items": {
+              "type": "number"
+            },
+            "type": "array",
+            "title": "Percentiles"
+          },
+          "returns": {
+            "items": {
+              "$ref": "#/components/schemas/HistogramBarResponse"
+            },
+            "type": "array",
+            "title": "Returns"
+          },
+          "methods": {
+            "items": {
+              "$ref": "#/components/schemas/MethodOutcomeResponse"
+            },
+            "type": "array",
+            "title": "Methods"
+          },
+          "calibration": {
+            "$ref": "#/components/schemas/CalibrationResponse"
+          },
+          "walkForward": {
+            "items": {
+              "$ref": "#/components/schemas/WalkForwardResponse"
+            },
+            "type": "array",
+            "title": "Walkforward"
+          },
+          "fees": {
+            "items": {
+              "$ref": "#/components/schemas/FeeOutcomeResponse"
+            },
+            "type": "array",
+            "title": "Fees"
+          },
+          "neighbours": {
+            "items": {
+              "$ref": "#/components/schemas/NeighbourOutcomeResponse"
+            },
+            "type": "array",
+            "title": "Neighbours"
+          },
+          "verdict": {
+            "$ref": "#/components/schemas/VerdictResponse"
+          },
+          "method": {
+            "type": "string",
+            "title": "Method",
+            "default": "La stratégie est rejouée, avec le même modèle d'exécution, sur 100 historiques rééchantillonnés par blocs, 100 chemins GBM et 100 chemins de Merton calibrés sur le passé de l'instrument (synthétiques), puis sur quatre sous-périodes successives, avec des frais de 0 à 3 fois les vrais, et avec chaque réglage changé de ±25 %. Graine fixe : le calcul se refait à l'identique."
+          },
+          "disclaimer": {
+            "type": "string",
+            "title": "Disclaimer",
+            "default": "Simulation éducative — pas un conseil en investissement."
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "createdAt",
+          "symbol",
+          "currency",
+          "strategyName",
+          "seed",
+          "sources",
+          "pathsPerMethod",
+          "actualReturn",
+          "lossProbability",
+          "worstShareAverage",
+          "percentiles",
+          "returns",
+          "methods",
+          "calibration",
+          "walkForward",
+          "fees",
+          "neighbours",
+          "verdict"
+        ],
+        "title": "UncertaintyStudyResponse"
+      },
       "ValidationProblem": {
         "properties": {
           "type": {
@@ -29800,6 +30552,32 @@
         ],
         "title": "Verdict"
       },
+      "VerdictResponse": {
+        "properties": {
+          "isRobust": {
+            "type": "boolean",
+            "title": "Isrobust"
+          },
+          "sentence": {
+            "type": "string",
+            "title": "Sentence"
+          },
+          "criteria": {
+            "items": {
+              "$ref": "#/components/schemas/CriterionResponse"
+            },
+            "type": "array",
+            "title": "Criteria"
+          }
+        },
+        "type": "object",
+        "required": [
+          "isRobust",
+          "sentence",
+          "criteria"
+        ],
+        "title": "VerdictResponse"
+      },
       "VolatilityUsedResponse": {
         "properties": {
           "value": {
@@ -29877,6 +30655,31 @@
           "isSynthetic"
         ],
         "title": "VolatilityUsedResponse"
+      },
+      "WalkForwardResponse": {
+        "properties": {
+          "firstDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Firstday"
+          },
+          "lastDay": {
+            "type": "string",
+            "format": "date",
+            "title": "Lastday"
+          },
+          "totalReturn": {
+            "type": "number",
+            "title": "Totalreturn"
+          }
+        },
+        "type": "object",
+        "required": [
+          "firstDay",
+          "lastDay",
+          "totalReturn"
+        ],
+        "title": "WalkForwardResponse"
       },
       "WorldInflationResponse": {
         "properties": {

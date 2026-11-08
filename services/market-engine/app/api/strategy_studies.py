@@ -15,12 +15,14 @@ from app.schemas.strategy_studies import (
     StudySummaryResponse,
     TuningRequest,
     TuningStudyResponse,
+    UncertaintyStudyResponse,
     source_codes_of,
     to_paths,
     to_summary,
     to_tuning,
+    to_uncertainty,
 )
-from app.services.strategy_study_service import PATHS, TUNING
+from app.services.strategy_study_service import PATHS, TUNING, UNCERTAINTY
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, ProblemDetail, require_permission
 
 RULES: dict[int | str, dict[str, Any]] = {
@@ -117,3 +119,33 @@ def get_paths_study(
 ) -> PathsStudyResponse:
     row = studies.study(user.user_id, study_id, PATHS)
     return to_paths(row, sources.find_all(source_codes_of(row)))
+
+
+@router.post(
+    "/uncertainty",
+    operation_id="startUncertaintyStudy",
+    summary="Éprouver une stratégie face à l'incertitude : autres histoires, frais et réglages",
+    status_code=status.HTTP_202_ACCEPTED,
+    response_model=JobResponse,
+    responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
+)
+def start_uncertainty_study(
+    request: PathsRequest, user: CurrentUser, studies: StrategyStudies, response: Response
+) -> JobResponse:
+    job = studies.start_uncertainty(user.user_id, request.backtest_id, request.strategy_key)
+    response.headers["Location"] = f"{API_PREFIX}/jobs/{job.id}"
+    return to_job_response(job)
+
+
+@router.get(
+    "/uncertainty/{studyId}",
+    operation_id="getUncertaintyStudy",
+    summary="Un test face à l'incertitude, tel qu'il a été calculé",
+    response_model=UncertaintyStudyResponse,
+    responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
+)
+def get_uncertainty_study(
+    study_id: StudyPath, user: CurrentUser, studies: StrategyStudies, sources: DataSources
+) -> UncertaintyStudyResponse:
+    row = studies.study(user.user_id, study_id, UNCERTAINTY)
+    return to_uncertainty(row, sources.find_all(source_codes_of(row)))
