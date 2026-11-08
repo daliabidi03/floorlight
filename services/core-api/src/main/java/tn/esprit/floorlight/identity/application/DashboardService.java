@@ -25,8 +25,8 @@ import tn.esprit.floorlight.shared.BusinessException.Kind;
 @Service
 public class DashboardService {
 
-    /** Chaque widget ne figure qu'une fois : au plus autant que de widgets connus (contrainte de V24). */
-    public static final int MAX_WIDGETS = 12;
+    /** Chaque widget ne figure qu'une fois : au plus autant que de widgets connus (contrainte de V24, relevée par V68). */
+    public static final int MAX_WIDGETS = 16;
 
     private final DashboardLayouts layouts;
     private final Clock clock;

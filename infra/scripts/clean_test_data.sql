@@ -49,6 +49,7 @@ WHERE status <> 'STOPPED' AND owner_id IN (SELECT id FROM retired_accounts);
 -- Anonymisé comme par l'écran des comptes (ADR-044 D1) : rien ne permet plus de retrouver le compte,
 -- qui sort des listes ; son historique en ajout seul garde son sens
 DELETE FROM core.saved_views WHERE user_id IN (SELECT id FROM retired_accounts);
+DELETE FROM core.watchlist_items WHERE user_id IN (SELECT id FROM retired_accounts);
 DELETE FROM core.user_preferences WHERE user_id IN (SELECT id FROM retired_accounts);
 DELETE FROM core.user_roles WHERE user_id IN (SELECT id FROM retired_accounts);
 DELETE FROM core.verification_tokens WHERE user_id IN (SELECT id FROM retired_accounts);
@@ -75,6 +76,7 @@ DELETE FROM core.exercise_attempts WHERE user_id IN (SELECT id FROM removed_acco
 DELETE FROM core.lesson_reads WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.quiz_attempts WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.saved_views WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.watchlist_items WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.user_preferences WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.user_roles WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.verification_tokens WHERE user_id IN (SELECT id FROM removed_accounts);

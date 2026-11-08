@@ -49,7 +49,13 @@ class CleanTestDataTest(unittest.TestCase):
         ):
             self.assertIn(assignment, erased.group(1))
         self.assertIn("retired_accounts", erased.group(2))
-        for table in ("saved_views", "user_preferences", "user_roles", "verification_tokens"):
+        for table in (
+            "saved_views",
+            "watchlist_items",
+            "user_preferences",
+            "user_roles",
+            "verification_tokens",
+        ):
             self.assertIn(
                 f"DELETE FROM core.{table} WHERE user_id IN (SELECT id FROM retired_accounts)", SQL
             )
