@@ -22,6 +22,7 @@ import tn.esprit.floorlight.support.ManualTaskExecutor;
 import tn.esprit.floorlight.support.RecordingIdentityMailer;
 import tn.esprit.floorlight.support.RecordingOrderUpdates;
 import tn.esprit.floorlight.support.ScriptedExecutionModel;
+import tn.esprit.floorlight.support.ScriptedGameRoomScores;
 import tn.esprit.floorlight.support.ScriptedLiveStrategyEngine;
 import tn.esprit.floorlight.support.ScriptedPerformanceCalculator;
 import tn.esprit.floorlight.support.ScriptedReportRenderer;
@@ -124,6 +125,13 @@ public class TestcontainersConfiguration {
     @Primary
     ScriptedLiveStrategyEngine scriptedLiveStrategyEngine() {
         return new ScriptedLiveStrategyEngine();
+    }
+
+    /** Scores de la Salle des jeux scriptables (les vrais sont tenus par market-engine). */
+    @Bean
+    @Primary
+    ScriptedGameRoomScores scriptedGameRoomScores() {
+        return new ScriptedGameRoomScores();
     }
 
     @Bean
