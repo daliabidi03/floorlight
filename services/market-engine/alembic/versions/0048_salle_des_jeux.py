@@ -111,7 +111,9 @@ def downgrade() -> None:
     op.execute("DROP TABLE game_runs")
     op.execute("DROP TABLE game_levels")
     op.execute("DROP TABLE game_chapters")
+    codes = {"codes": [scenario["code"] for scenario in game["scenarios"]]}
+    # Les parties jouées sur ces scénarios partent avec eux : sinon leur clé étrangère bloque
     op.get_bind().execute(
-        sa.text("DELETE FROM market_scenarios WHERE code = ANY(:codes)"),
-        {"codes": [scenario["code"] for scenario in game["scenarios"]]},
+        sa.text("DELETE FROM scenario_runs WHERE scenario_code = ANY(:codes)"), codes
     )
+    op.get_bind().execute(sa.text("DELETE FROM market_scenarios WHERE code = ANY(:codes)"), codes)

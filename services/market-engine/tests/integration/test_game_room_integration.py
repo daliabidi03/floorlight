@@ -11,11 +11,13 @@ from uuid import UUID, uuid4
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
 
 from app.core.config import Settings
 from app.domain.game_room import level_score
 from app.main import create_app
 from floorlight_auth.testing import TokenFactory
+from tests.integration.test_news_unique_links import _migrate
 
 ROUTE = "/api/v1/market/game-room"
 SCENARIO_RUNS = "/api/v1/market/scenario-runs"
@@ -199,3 +201,24 @@ def test_the_player_tools_read_only_the_sessions_already_played(
     unknown = api.get(tools_route, params={"asset": "AAPL"}, headers=headers)
     assert unknown.status_code == 422
     assert unknown.json()["code"] == "UNKNOWN_ASSET"
+
+
+def test_rolling_back_the_game_room_removes_the_runs_of_its_scenarios(
+    api: TestClient, learner: Callable[[UUID], dict[str, str]], database_url: str
+) -> None:
+    # Une partie de niveau, donc une partie de scénario sur un scénario de la migration 0048
+    api.post(f"{ROUTE}/levels/{FIRST_LEVEL}/runs", headers=learner(uuid4()))
+
+    # Revenir à 0047 retire ces scénarios et leurs parties, puis tout revient à l'identique
+    _migrate(database_url, "0047")
+    try:
+        engine = create_engine(database_url)
+        with engine.connect() as connection:
+            left = connection.execute(
+                text("SELECT count(*) FROM scenario_runs WHERE scenario_code = :code"),
+                {"code": FIRST_LEVEL},
+            ).scalar_one()
+        engine.dispose()
+        assert left == 0
+    finally:
+        _migrate(database_url, "head")
