@@ -12,6 +12,8 @@ import { useLearningProgress } from "../hooks/useLearningProgress";
 import { AssetClassSheets } from "./AssetClassSheets";
 import { AssistantCard } from "./AssistantCard";
 import { CourseCard } from "./CourseCard";
+import { NextStepCard } from "./NextStepCard";
+import { recommendedStep } from "../utils/next-step";
 
 const SKELETON_COURSES = 3;
 
@@ -24,6 +26,8 @@ export function AcademyPage() {
   const { courses, isLoading, error, retry } = useCourses();
   // La progression enrichit les parcours ; sans elle, ils restent lisibles
   const { progress } = useLearningProgress();
+  // La prochaine étape suit la progression ; sans elle (chargement, erreur), le début du premier parcours
+  const recommended = courses === null ? null : recommendedStep(courses, progress?.courses ?? null);
   const sheets = (courses ?? [])
     .flatMap((course) => course.lessons)
     .filter((lesson) => lesson.assetClass !== null);
@@ -58,6 +62,7 @@ export function AcademyPage() {
           </div>
         }
       />
+      {recommended !== null && <NextStepCard recommended={recommended} />}
       <AssistantCard />
       {isLoading && (
         <div aria-busy="true" className="flex flex-col gap-4">

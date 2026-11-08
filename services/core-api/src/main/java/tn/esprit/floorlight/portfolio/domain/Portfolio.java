@@ -102,6 +102,14 @@ public class Portfolio {
         return portfolio;
     }
 
+    /** Portefeuille d'exemple (EXT-28, ADR-045) : 100 000 USD, tradé comme un portefeuille personnel. */
+    public static Portfolio openExample(UUID id, UUID ownerId, Instant now) {
+        Portfolio portfolio = open(
+                id, ownerId, PortfolioRules.EXAMPLE_NAME, ReferenceCurrency.USD, PortfolioRules.EXAMPLE_CAPITAL, now);
+        portfolio.kind = PortfolioKind.EXAMPLE;
+        return portfolio;
+    }
+
     public void rename(String newName) {
         name = validName(newName);
     }

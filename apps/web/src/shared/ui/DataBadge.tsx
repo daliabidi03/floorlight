@@ -7,6 +7,7 @@ import {
   FlaskConical,
   History,
   Landmark,
+  Lightbulb,
   Presentation,
   Sparkles,
 } from "lucide-react";
@@ -15,6 +16,7 @@ import { type GlossaryCode, useGlossaryTerm } from "@/shared/lib/glossary";
 
 export type DataKind =
   | "demo"
+  | "example"
   | "simulated"
   | "synthetic"
   | "replay"
@@ -32,6 +34,11 @@ const LABELS: Record<DataKind, { label: string; glossaryCode: GlossaryCode; Icon
       label: "Démonstration",
       glossaryCode: "demo-data",
       Icon: Presentation,
+    },
+    example: {
+      label: "Exemple",
+      glossaryCode: "example-data",
+      Icon: Lightbulb,
     },
     simulated: {
       label: "Simulé",

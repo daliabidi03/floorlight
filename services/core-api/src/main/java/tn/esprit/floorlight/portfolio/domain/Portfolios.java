@@ -19,6 +19,9 @@ public interface Portfolios {
 
     List<Portfolio> findByOwner(UUID ownerId);
 
+    /** Le portefeuille d'exemple du compte, s'il existe (un au plus, ADR-045). */
+    Optional<Portfolio> findExampleByOwner(UUID ownerId);
+
     /** Tous les portefeuilles de la plateforme (statistiques de l'administration, ADM-09). */
     List<Portfolio> findAll();
 

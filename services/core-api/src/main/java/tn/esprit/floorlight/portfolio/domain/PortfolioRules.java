@@ -13,6 +13,10 @@ public final class PortfolioRules {
 
     public static final BigDecimal MAX_INITIAL_CAPITAL = new BigDecimal("1000000000");
     public static final int MAX_NAME_LENGTH = 60;
+    /** Portefeuille d'exemple de {@code task seed} (EXT-28, ADR-045). */
+    public static final String EXAMPLE_NAME = "Portefeuille d'exemple";
+
+    public static final BigDecimal EXAMPLE_CAPITAL = new BigDecimal("100000");
     /** Arrondi de tout montant d'argent : au plus proche pair (CLAUDE.md §9). */
     public static final RoundingMode ROUNDING = RoundingMode.HALF_EVEN;
 

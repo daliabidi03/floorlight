@@ -46,6 +46,8 @@ public class SecurityConfiguration {
             // Réseau Docker uniquement : jamais routé par le gateway (ADR-002 D2)
             "/internal/v1/auth/jwks",
             "/internal/v1/demo-accounts",
+            // Portefeuilles d'exemple de task seed : en développement seulement, comme la ligne au-dessus
+            "/internal/v1/example-portfolios",
             // Actions d'audit des autres services : jeton de service vérifié par le contrôleur
             "/internal/v1/audit-events",
             "/internal/v1/portfolios/*/holdings",

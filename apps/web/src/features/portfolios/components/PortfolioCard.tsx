@@ -5,6 +5,7 @@ import { ValueSparkline } from "@/features/dashboard/components/ValueSparkline";
 import { formatAmount } from "@/shared/i18n/currencies";
 import { formatDate } from "@/shared/i18n/format";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
+import { DataBadge } from "@/shared/ui/DataBadge";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { TermLabel } from "@/shared/ui/TermLabel";
 
@@ -30,6 +31,7 @@ export function PortfolioCard({ portfolio }: { portfolio: PortfolioResponse }) {
           </Link>
         </h2>
         <span className="flex shrink-0 gap-2">
+          {portfolio.kind === "EXAMPLE" && <DataBadge kind="example" />}
           {portfolio.kind === "COMPETITION" && (
             <span className="rounded-full border border-border px-2 py-0.5 text-xs text-text">
               Concours

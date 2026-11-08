@@ -39,3 +39,13 @@ def get_job(job_id: JobPath, user: CurrentUser, jobs: Jobs) -> JobResponse:
 )
 def cancel_job(job_id: JobPath, user: CurrentUser, jobs: Jobs) -> JobResponse:
     return to_job_response(jobs.cancel(user.user_id, job_id))
+
+
+@router.get(
+    "/jobs",
+    operation_id="listMyAiJobs",
+    summary="Mes derniers calculs, du plus récent au plus ancien, avec leur statut",
+    response_model=list[JobResponse],
+)
+def list_my_jobs(user: CurrentUser, jobs: Jobs) -> list[JobResponse]:
+    return [to_job_response(job) for job in jobs.jobs_of(user.user_id)]

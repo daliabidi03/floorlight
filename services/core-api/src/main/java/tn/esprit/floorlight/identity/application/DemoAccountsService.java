@@ -40,6 +40,12 @@ public class DemoAccountsService {
             new DemoAccount("concurrent2@floorlight.test", "Concurrent 2 (démo)", AccountType.CLIENT, Role.TRADER),
             new DemoAccount("concurrent3@floorlight.test", "Concurrent 3 (démo)", AccountType.CLIENT, Role.TRADER));
 
+    /** Un compte créé par {@code task seed} (ADR-045) : ses exemples portent l'étiquette « Exemple ». */
+    public static boolean isSeedAccount(String email) {
+        return email != null
+                && DEMO_ACCOUNTS.stream().anyMatch(demo -> demo.email().equals(email));
+    }
+
     private final UserAccounts accounts;
     private final UserPreferencesStore preferencesStore;
     private final PasswordHasher passwordHasher;

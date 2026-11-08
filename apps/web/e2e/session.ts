@@ -100,6 +100,7 @@ async function mockAdminSession(page: Page): Promise<void> {
         isTotpEnabled: false,
         isLocked: false,
         isDemo: false,
+        isExampleAccount: false,
         lockedUntil: null,
         failedLoginCount: 0,
         createdAt: "2026-10-27T08:00:00Z",

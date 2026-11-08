@@ -171,6 +171,23 @@ describe("Un portefeuille (UI-03, TRD-04)", () => {
     expect(screen.queryByRole("button", { name: "Réinitialiser" })).toBeNull();
   });
 
+  it("le portefeuille d'exemple de task seed est étiqueté « Exemple » et se réinitialise (EXT-28)", async () => {
+    const example = fakePortfolio({
+      id: "aaaaaaaa-0000-0000-0000-0000000000e1",
+      name: "Portefeuille d'exemple",
+      kind: "EXAMPLE",
+    });
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      [`GET /api/v1/portfolios/${example.id}`]: () => jsonResponse(200, example),
+    });
+    await renderAppAt(`/portfolios/${example.id}`);
+
+    const heading = await screen.findByRole("heading", { level: 1, name: example.name });
+    expect(heading.closest("header")).toHaveTextContent("Exemple");
+    expect(screen.getByRole("button", { name: "Réinitialiser" })).toBeVisible();
+  });
+
   it("dit qu'un portefeuille est introuvable sans révéler à qui il appartient", async () => {
     stubPlatform({
       ...sessionHandlers(TRADER),

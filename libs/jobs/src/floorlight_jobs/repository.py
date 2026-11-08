@@ -90,6 +90,18 @@ class JobRepository:
             )
         return None if row is None else _job(row)
 
+    def list_of_owner(self, owner_id: UUID, limit: int) -> list[Job]:
+        """Les derniers calculs d'un utilisateur, du plus récent au plus ancien (Mes analyses)."""
+        statement = (
+            select(jobs)
+            .where(jobs.c.owner_id == owner_id)
+            .order_by(jobs.c.created_at.desc(), jobs.c.id)
+            .limit(limit)
+        )
+        with self.engine.connect() as connection:
+            rows = connection.execute(statement).mappings().all()
+        return [_job(row) for row in rows]
+
     def claim_next(self, kinds: list[str], now: datetime) -> Job | None:
         """Le plus ancien job en attente d'un de ces types, pris par un seul worker à la fois :
         `FOR UPDATE SKIP LOCKED` saute les lignes qu'un autre worker est en train de prendre."""

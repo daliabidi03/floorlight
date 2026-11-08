@@ -1,8 +1,11 @@
-"""L'histoire de démonstration de `task seed` (NFR-07) : quatre situations à montrer.
+"""L'histoire de démonstration de `task seed` (NFR-07) : cinq situations à montrer.
 
 Un débutant qui progresse, un concours en cours, une banque fragile face à une hausse des taux, un
-produit d'assurance déficitaire. Tout passe par l'API publique, comme un utilisateur : chaque
-règle métier s'applique, aucune ligne n'est écrite directement en base. Relancer le script ne
+produit d'assurance déficitaire, et un portefeuille d'exemple vivant pour chaque compte qui peut
+trader (EXT-28, ADR-045). Tout passe par l'API publique, comme un utilisateur : chaque
+règle métier s'applique, aucune ligne n'est écrite directement en base. Seule exception : le
+portefeuille d'exemple est ouvert par une route interne de développement, pour porter son
+étiquette « Exemple » ; ses ordres passent ensuite par l'API publique. Relancer le script ne
 recrée rien : chaque histoire vérifie d'abord si elle existe déjà.
 
 Exécuté dans le conteneur market-engine, comme `wait_for_price_feed.py`, par `task seed`.
@@ -17,9 +20,12 @@ import urllib.request
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from decimal import ROUND_HALF_EVEN, Decimal
 from typing import Any
 
 GATEWAY_URL = os.environ.get("STORY_GATEWAY_URL", "http://gateway:8080")
+# Route interne de développement, jamais routée par le gateway (ADR-045)
+CORE_API_INTERNAL_URL = os.environ.get("STORY_CORE_API_URL", "http://core-api:8081")
 REQUEST_TIMEOUT_SECONDS = 60
 JOB_POLL_SECONDS = 2
 JOB_TIMEOUT_SECONDS = 600
@@ -68,6 +74,74 @@ DEFICIT_PRODUCT = {
     "expenseLoading": "0.0000",
     "profitLoading": "0.0000",
     "currency": "EUR",
+}
+
+
+# Portefeuille d'exemple (EXT-28) : les comptes qui ont Trader et Portefeuilles, administrateur compris
+EXAMPLE_OWNER_EMAILS = (
+    "admin@floorlight.test",
+    "trader@floorlight.test",
+    BEGINNER_EMAIL,
+    *COMPETITOR_EMAILS[1:],
+)
+# Positions ouvertes : une action américaine, une action européenne, une devise, l'or, une obligation
+EXAMPLE_OPEN_ORDERS = (
+    ("AAPL", "15"),
+    ("MC", "4"),
+    ("EURUSD", "10000"),
+    ("GC", "1"),
+    ("UST-2031", "50"),
+)
+# Une position fermée par un aller-retour, et une position vendue de moitié
+EXAMPLE_ROUND_TRIP = ("KO", "40")
+EXAMPLE_PARTIAL_SALE = ("XOM", "30", "15")
+# Ordres en attente, assez loin du cours pour rester dans le carnet : un achat limite sous le cours,
+# une vente stop qui protège la position en actions américaines
+EXAMPLE_LIMIT_BUY = ("JPM", "10", "0.90")
+EXAMPLE_STOP_SELL = ("AAPL", "15", "0.85")
+PRICE_STEP = Decimal("0.01")
+
+# Pages vivantes (EXT-29) : chaque page vide d'un compte de task seed reçoit un exemple réaliste,
+# calculé par la plateforme ; ce qui porte un nom porte « Exemple »
+EXAMPLE_PREFIX = "Exemple — "
+ADMIN_EMAIL = "admin@floorlight.test"
+TRADER_EMAIL = "trader@floorlight.test"
+EXAMPLE_BACKTEST_OWNERS = (ADMIN_EMAIL, ANALYST_EMAIL, TRADER_EMAIL, BEGINNER_EMAIL)
+EXAMPLE_BACKTEST = {
+    "name": f"{EXAMPLE_PREFIX}quatre stratégies sur KO",
+    "symbol": "KO",
+    "initialCapital": "10000",
+    "strategies": [
+        {"templateId": "buy-and-hold"},
+        {"templateId": "moving-average-crossover", "parameters": {"fast": 20, "slow": 50}},
+        {"templateId": "rsi-reversal", "parameters": {"period": 14}},
+        {"templateId": "momentum", "parameters": {"period": 20}},
+    ],
+}
+EXAMPLE_BACKTEST_DAYS = 730
+# La stratégie branchée en direct sur le portefeuille d'exemple : le croisement de moyennes
+EXAMPLE_LIVE_TEMPLATE_INDEX = 1
+EXAMPLE_LIVE_CAPITAL = "10000"
+EXAMPLE_LIVE_OWNERS = (ADMIN_EMAIL, TRADER_EMAIL, BEGINNER_EMAIL)
+EXAMPLE_SCENARIO_PLAYERS = (
+    ADMIN_EMAIL,
+    ANALYST_EMAIL,
+    INSTRUCTOR_EMAIL,
+    TRADER_EMAIL,
+    BEGINNER_EMAIL,
+)
+EXAMPLE_SCENARIO_SESSIONS = 5
+EXAMPLE_SCENARIO_QUANTITY = 10
+# Le débutant a déjà son histoire ; les autres comptes valident deux leçons du premier parcours
+EXAMPLE_LEARNERS = (ADMIN_EMAIL, ANALYST_EMAIL, INSTRUCTOR_EMAIL, TRADER_EMAIL)
+EXAMPLE_LESSONS = 2
+EXAMPLE_AGENT_OWNERS = (ADMIN_EMAIL, ANALYST_EMAIL, TRADER_EMAIL, BEGINNER_EMAIL)
+EXAMPLE_AGENT = {"symbol": "KO", "algorithm": "PPO"}
+EXAMPLE_ADMIN_PRODUCT = {
+    **DEFICIT_PRODUCT,
+    "name": f"{EXAMPLE_PREFIX}Auto avec chargements",
+    "expenseLoading": "0.2500",
+    "profitLoading": "0.0500",
 }
 
 
@@ -121,12 +195,12 @@ def sign_in(email: str, password: str) -> Session:
     return Session(email, answer["accessToken"])
 
 
-def wait_for_job(session: Session, job: dict[str, Any]) -> str:
+def wait_for_job(session: Session, job: dict[str, Any], service: str = "risk-lab") -> str:
     """Attend la fin d'un calcul long et rend l'identifiant de son résultat."""
     limit = time.monotonic() + JOB_TIMEOUT_SECONDS
     current = job
     while time.monotonic() < limit:
-        current = session.get(f"/api/v1/risk-lab/jobs/{job['jobId']}")
+        current = session.get(f"/api/v1/{service}/jobs/{job['jobId']}")
         if current["status"] == "SUCCEEDED":
             return str(current["resultId"])
         if current["status"] in ("FAILED", "CANCELLED"):
@@ -158,6 +232,212 @@ def place_market_order(session: Session, portfolio_id: str, line: tuple[str, str
             "timeInForce": "DAY",
         },
         key=str(uuid.uuid4()),
+    )
+
+
+def price_away(price: str, ratio: str) -> str:
+    """Un prix à une fraction du cours, au centime : 0,90 × 300,00 = 270,00."""
+    return str((Decimal(price) * Decimal(ratio)).quantize(PRICE_STEP, rounding=ROUND_HALF_EVEN))
+
+
+def example_order_lines(prices: dict[str, str]) -> list[dict[str, str]]:
+    """Les ordres du portefeuille d'exemple, dans l'ordre où ils sont passés."""
+    lines = [
+        {"symbol": symbol, "side": "BUY", "orderType": "MARKET", "quantity": quantity}
+        for symbol, quantity in EXAMPLE_OPEN_ORDERS
+    ]
+    round_trip_symbol, round_trip_quantity = EXAMPLE_ROUND_TRIP
+    partial_symbol, bought, sold = EXAMPLE_PARTIAL_SALE
+    lines += [
+        {
+            "symbol": round_trip_symbol,
+            "side": side,
+            "orderType": "MARKET",
+            "quantity": round_trip_quantity,
+        }
+        for side in ("BUY", "SELL")
+    ]
+    lines += [
+        {
+            "symbol": partial_symbol,
+            "side": "BUY",
+            "orderType": "MARKET",
+            "quantity": bought,
+        },
+        {
+            "symbol": partial_symbol,
+            "side": "SELL",
+            "orderType": "MARKET",
+            "quantity": sold,
+        },
+    ]
+    limit_symbol, limit_quantity, limit_ratio = EXAMPLE_LIMIT_BUY
+    stop_symbol, stop_quantity, stop_ratio = EXAMPLE_STOP_SELL
+    lines += [
+        {
+            "symbol": limit_symbol,
+            "side": "BUY",
+            "orderType": "LIMIT",
+            "quantity": limit_quantity,
+            "limitPrice": price_away(prices[limit_symbol], limit_ratio),
+            "timeInForce": "GTC",
+        },
+        {
+            "symbol": stop_symbol,
+            "side": "SELL",
+            "orderType": "STOP",
+            "quantity": stop_quantity,
+            "stopPrice": price_away(prices[stop_symbol], stop_ratio),
+            "timeInForce": "GTC",
+        },
+    ]
+    return [{"timeInForce": "DAY", **line} for line in lines]
+
+
+def open_example_portfolio(owner_id: str) -> dict[str, Any]:
+    """Route interne de développement : rend le portefeuille d'exemple du compte, ouvert une fois."""
+    prepared = urllib.request.Request(
+        f"{CORE_API_INTERNAL_URL}/internal/v1/example-portfolios",
+        data=json.dumps({"ownerId": owner_id}).encode(),
+        headers={"Content-Type": "application/json"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(prepared, timeout=REQUEST_TIMEOUT_SECONDS) as response:
+            return dict(json.loads(response.read()))
+    except urllib.error.HTTPError as error:
+        raise StoryError(f"portefeuille d'exemple : {error.code} {error.read()[:300]!r}") from error
+
+
+def fill_example_portfolio(email: str, password: str) -> str:
+    """Positions ouvertes et fermées, ordres en attente et historique, en argent virtuel."""
+    session = sign_in(email, password)
+    owner_id = session.get("/api/v1/me")["id"]
+    portfolio_id = open_example_portfolio(owner_id)["portfolioId"]
+    if session.get(f"/api/v1/portfolios/{portfolio_id}/positions"):
+        return "déjà en place"
+    symbols = {EXAMPLE_LIMIT_BUY[0], EXAMPLE_STOP_SELL[0]}
+    prices = {symbol: session.get(f"/api/v1/quotes/{symbol}")["price"] for symbol in symbols}
+    lines = example_order_lines(prices)
+    for line in lines:
+        session.post(
+            "/api/v1/orders",
+            {"portfolioId": portfolio_id, **line},
+            key=str(uuid.uuid4()),
+        )
+    return f"{len(lines)} ordres"
+
+
+def tell_example_story(password: str) -> str:
+    filled = [
+        f"{email.split('@')[0]} {fill_example_portfolio(email, password)}"
+        for email in EXAMPLE_OWNER_EMAILS
+    ]
+    return ", ".join(filled)
+
+
+def example_backtest_body(first_day: str, last_day: str) -> dict[str, Any]:
+    """Deux ans de KO, ou ce que l'historique permet : quatre stratégies face à l'achat conservé."""
+    start = max(
+        datetime.fromisoformat(first_day).date(),
+        datetime.fromisoformat(last_day).date() - timedelta(days=EXAMPLE_BACKTEST_DAYS),
+    )
+    return {**EXAMPLE_BACKTEST, "firstDay": start.isoformat(), "lastDay": last_day}
+
+
+def example_backtest(session: Session) -> str:
+    """Le backtest d'exemple du compte : lancé une fois, attendu, puis rendu par son identifiant."""
+    known = next(
+        (
+            item
+            for item in session.get("/api/v1/market/backtests")
+            if item["name"] == EXAMPLE_BACKTEST["name"]
+        ),
+        None,
+    )
+    if known is not None:
+        return str(known["id"])
+    bounds = session.get(f"/api/v1/market/instruments/{EXAMPLE_BACKTEST['symbol']}/history-range")
+    job = session.post(
+        "/api/v1/market/backtests", example_backtest_body(bounds["firstDay"], bounds["lastDay"])
+    )
+    return wait_for_job(session, job, "market")
+
+
+def example_live_strategy(session: Session, backtest_id: str) -> None:
+    """Le croisement de moyennes du backtest d'exemple, branché sur le portefeuille d'exemple."""
+    if session.get("/api/v1/live-strategies"):
+        return
+    owner_id = session.get("/api/v1/me")["id"]
+    portfolio_id = open_example_portfolio(owner_id)["portfolioId"]
+    backtest = session.get(f"/api/v1/market/backtests/{backtest_id}")
+    strategy_key = backtest["strategies"][EXAMPLE_LIVE_TEMPLATE_INDEX]["key"]
+    session.post(
+        "/api/v1/live-strategies",
+        {
+            "backtestId": backtest_id,
+            "strategyKey": strategy_key,
+            "portfolioId": portfolio_id,
+            "allocatedCapital": EXAMPLE_LIVE_CAPITAL,
+        },
+    )
+
+
+def example_scenario_run(session: Session) -> None:
+    """Une partie de scénario : un achat sur le premier actif, puis cinq séances jouées."""
+    if session.get("/api/v1/market/scenario-runs"):
+        return
+    scenario = session.get("/api/v1/market/scenarios")[0]
+    run = session.post("/api/v1/market/scenario-runs", {"scenarioCode": scenario["code"]})
+    session.post(
+        f"/api/v1/market/scenario-runs/{run['id']}/orders",
+        {
+            "asset": scenario["assets"][0]["code"],
+            "side": "BUY",
+            "quantity": EXAMPLE_SCENARIO_QUANTITY,
+        },
+    )
+    session.post(
+        f"/api/v1/market/scenario-runs/{run['id']}/advance", {"sessions": EXAMPLE_SCENARIO_SESSIONS}
+    )
+
+
+def example_agent_run(session: Session) -> None:
+    """Un entraînement de l'agent sur KO, face à l'achat conservé."""
+    if session.get("/api/v1/ai/agent-runs"):
+        return
+    job = session.post("/api/v1/ai/agent-runs", EXAMPLE_AGENT)
+    wait_for_job(session, job, "ai")
+
+
+def tell_lively_pages_story(password: str) -> str:
+    """Aucune page vide pour les comptes de task seed (EXT-29), chaque étape une seule fois."""
+    for email in EXAMPLE_BACKTEST_OWNERS:
+        session = sign_in(email, password)
+        backtest_id = example_backtest(session)
+        if email in EXAMPLE_LIVE_OWNERS:
+            example_live_strategy(session, backtest_id)
+    for email in EXAMPLE_SCENARIO_PLAYERS:
+        example_scenario_run(sign_in(email, password))
+    for email in EXAMPLE_LEARNERS:
+        session = sign_in(email, password)
+        courses = session.get("/api/v1/courses")["courses"]
+        beginner = next(course for course in courses if course["level"] == BEGINNER_COURSE)
+        progress = session.get("/api/v1/me/learning-progress")
+        if not any(course["passedCount"] > 0 for course in progress["courses"]):
+            for lesson in beginner["lessons"][:EXAMPLE_LESSONS]:
+                finish_lesson(session, lesson["slug"])
+    for email in EXAMPLE_AGENT_OWNERS:
+        example_agent_run(sign_in(email, password))
+    admin = sign_in(ADMIN_EMAIL, password)
+    if not any(
+        product["name"] == EXAMPLE_ADMIN_PRODUCT["name"]
+        for product in admin.get("/api/v1/risk-lab/actuarial/products")
+    ):
+        admin.post("/api/v1/risk-lab/actuarial/products", EXAMPLE_ADMIN_PRODUCT)
+    return (
+        f"{len(EXAMPLE_BACKTEST_OWNERS)} backtests, {len(EXAMPLE_LIVE_OWNERS)} stratégies en direct, "
+        f"{len(EXAMPLE_SCENARIO_PLAYERS)} parties, {len(EXAMPLE_AGENT_OWNERS)} entraînements"
     )
 
 
@@ -314,6 +594,8 @@ def main() -> int:
         ("Un concours en cours", tell_competition_story),
         ("Une banque fragile, hausse des taux", tell_bank_story),
         ("Un produit d'assurance déficitaire", tell_insurance_story),
+        ("Des portefeuilles d'exemple vivants", tell_example_story),
+        ("Des pages vivantes pour chaque compte", tell_lively_pages_story),
     )
     try:
         for title, tell in stories:

@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.util.List;
 import java.util.UUID;
 import tn.esprit.floorlight.identity.application.AccountView;
+import tn.esprit.floorlight.identity.application.DemoAccountsService;
 import tn.esprit.floorlight.identity.domain.AccountStatus;
 import tn.esprit.floorlight.identity.domain.AccountType;
 import tn.esprit.floorlight.identity.domain.UserAccount;
@@ -37,6 +38,11 @@ public final class AccountContracts {
             boolean isDemo,
 
             @Schema(
+                    description = "Compte de task seed (ADR-045) : il arrive avec des exemples créés par la"
+                            + " plateforme, étiquetés « Exemple »")
+            boolean isExampleAccount,
+
+            @Schema(
                     types = {"string", "null"},
                     format = "date-time")
             Instant lockedUntil,
@@ -62,6 +68,7 @@ public final class AccountContracts {
                     account.isTotpEnabled(),
                     account.isLocked(now),
                     account.isDemo(),
+                    DemoAccountsService.isSeedAccount(account.email().orElse(null)),
                     account.lockedUntil().filter(now::isBefore).orElse(null),
                     account.failedLoginCount(),
                     account.createdAt(),

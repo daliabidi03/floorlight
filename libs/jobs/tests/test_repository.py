@@ -117,3 +117,16 @@ def test_an_unknown_job_is_not_found(engine: Engine) -> None:
     assert jobs.find(uuid4()) is None
     with pytest.raises(JobNotFoundError):
         jobs.request_cancel(uuid4(), NOW)
+
+
+def test_an_owner_sees_their_latest_jobs_first_and_never_those_of_others(engine: Engine) -> None:
+    jobs = JobRepository(engine)
+    owner = uuid4()
+    oldest = jobs.enqueue(owner, "backtest", {"symbol": "KO"}, NOW)
+    newest = jobs.enqueue(owner, "backtest", {"symbol": "IBM"}, NOW + timedelta(minutes=5))
+    jobs.enqueue(uuid4(), "backtest", {"symbol": "XOM"}, NOW + timedelta(minutes=9))
+
+    listed = jobs.list_of_owner(owner, limit=10)
+
+    assert [job.id for job in listed] == [newest.id, oldest.id]
+    assert [job.id for job in jobs.list_of_owner(owner, limit=1)] == [newest.id]

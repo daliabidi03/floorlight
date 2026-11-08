@@ -47,9 +47,93 @@ function stubAnalyses(handlers: Record<string, FakeHandler> = {}, account = TRAD
     "GET /api/v1/weekly-reports": () => jsonResponse(200, []),
     "GET /api/v1/ai/prediction-analyses": () => jsonResponse(200, []),
     "GET /api/v1/ai/asset-analyses": () => jsonResponse(200, []),
+    "GET /api/v1/market/jobs": () => jsonResponse(200, []),
+    "GET /api/v1/ai/jobs": () => jsonResponse(200, []),
     ...handlers,
   });
 }
+
+const FAILED_BACKTEST_JOB = {
+  jobId: "j-failed",
+  kind: "backtest",
+  status: "FAILED",
+  progress: 10,
+  message: "Lecture des cours",
+  resultId: null,
+  error: "Trop peu de séances sur la période choisie.",
+  createdAt: "2026-11-02T08:00:00Z",
+  startedAt: "2026-11-02T08:00:01Z",
+  finishedAt: "2026-11-02T08:00:03Z",
+};
+
+describe("Mes analyses : toutes sur une liste (EXT-30)", () => {
+  it("réunit résultats et calculs, avec un statut lisible et le résultat à rouvrir", async () => {
+    stubAnalyses({
+      "GET /api/v1/market/jobs": () => jsonResponse(200, [FAILED_BACKTEST_JOB]),
+      "GET /api/v1/ai/prediction-analyses": () =>
+        jsonResponse(200, [fakePredictionAnalysis({ id: "p1", symbol: "AAPL" })]),
+    });
+    await renderAppAt("/my-analyses");
+
+    const table = await screen.findByRole("table", { name: "Toutes mes analyses" });
+    await waitFor(() => {
+      expect(within(table).getAllByRole("row")).toHaveLength(5);
+    });
+    const failed = within(table).getByRole("row", { name: /Backtest \(calcul\)/ });
+    expect(failed).toHaveTextContent("Échoué");
+    expect(failed).toHaveTextContent("Trop peu de séances sur la période choisie.");
+    expect(within(table).getByRole("link", { name: FIRST.name })).toHaveAttribute(
+      "href",
+      "/strategies?backtest=b1",
+    );
+    expect(screen.getByRole("button", { name: /Exporter en CSV/ })).toBeInTheDocument();
+  });
+
+  it("filtre par type, statut et instrument, et garde les filtres dans l'adresse", async () => {
+    stubAnalyses({
+      "GET /api/v1/market/jobs": () => jsonResponse(200, [FAILED_BACKTEST_JOB]),
+      "GET /api/v1/ai/prediction-analyses": () =>
+        jsonResponse(200, [fakePredictionAnalysis({ id: "p1", symbol: "AAPL" })]),
+    });
+    const { router } = await renderAppAt("/my-analyses");
+    const user = userEvent.setup();
+    const table = await screen.findByRole("table", { name: "Toutes mes analyses" });
+    await waitFor(() => {
+      expect(within(table).getAllByRole("row")).toHaveLength(5);
+    });
+
+    await user.selectOptions(screen.getByLabelText("Statut"), "FAILED");
+    expect(within(table).getAllByRole("row")).toHaveLength(2);
+    expect(router.state.location.search).toContain("statut=FAILED");
+    await user.selectOptions(screen.getByLabelText("Statut"), "");
+    await user.type(screen.getByLabelText("Instrument ou titre"), "aapl");
+    expect(within(table).getAllByRole("row")).toHaveLength(2);
+    expect(within(table).getByRole("button", { name: "Tendance prévue de AAPL" })).toBeVisible();
+    await user.clear(screen.getByLabelText("Instrument ou titre"));
+    await user.type(screen.getByLabelText("Instrument ou titre"), "introuvable");
+    expect(screen.getByText("Aucune analyse ne correspond")).toBeVisible();
+    await user.click(screen.getByRole("button", { name: "Retirer les filtres" }));
+    expect(router.state.location.search).toBe("");
+  });
+
+  it("un compte neuf apprend où ses calculs apparaîtront", async () => {
+    stubAnalyses({ "GET /api/v1/market/backtests": () => jsonResponse(200, []) });
+    await renderAppAt("/my-analyses");
+
+    expect(await screen.findByText("Aucune analyse pour l'instant")).toBeVisible();
+    expect(screen.getByRole("link", { name: "Tester une stratégie" })).toHaveAttribute(
+      "href",
+      "/strategies",
+    );
+  });
+
+  it("dit quand une partie des analyses est indisponible", async () => {
+    stubAnalyses({ "GET /api/v1/market/jobs": () => jsonResponse(503, { status: 503 }) });
+    await renderAppAt("/my-analyses");
+
+    expect(await screen.findByText("Une partie de vos analyses est indisponible")).toBeVisible();
+  });
+});
 
 describe("Mes analyses (UI-09)", () => {
   it("garde mes stress tests : chacun se rouvre et part en PDF", async () => {
@@ -68,7 +152,7 @@ describe("Mes analyses (UI-09)", () => {
       },
       fakeAccount({ roles: ["ANALYST"], permissions: ["stress_test:run"] }),
     );
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=stress-tests");
 
     const row = await screen.findByRole("row", { name: /Récession/ });
     expect(row).toHaveTextContent("3 ans");
@@ -95,7 +179,7 @@ describe("Mes analyses (UI-09)", () => {
       },
       fakeAccount({ roles: ["ANALYST"], permissions: ["actuarial:use"] }),
     );
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=actuariat");
 
     const row = await screen.findByRole("row", { name: /Responsabilité civile américaine/ });
     expect(row).toHaveTextContent("Provisionnement");
@@ -109,7 +193,7 @@ describe("Mes analyses (UI-09)", () => {
       { "GET /api/v1/risk-lab/stress-tests": () => jsonResponse(200, []) },
       fakeAccount({ roles: ["ANALYST"], permissions: ["stress_test:run"] }),
     );
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=stress-tests");
 
     expect(await screen.findByText("Aucun stress test")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Ouvrir le stress testing" })).toHaveAttribute(
@@ -143,7 +227,7 @@ describe("Mes analyses (UI-09)", () => {
           },
         ]),
     });
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=recommandations");
 
     const table = await screen.findByRole("table", {
       name: "Mes recommandations de portefeuille",
@@ -158,7 +242,7 @@ describe("Mes analyses (UI-09)", () => {
     stubAnalyses({
       "GET /api/v1/ai/agent-runs": () => jsonResponse(200, [fakeAgentRunSummary(run)]),
     });
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=agent");
 
     const table = await screen.findByRole("table", { name: "Mes entraînements de l'agent" });
     const row = within(table).getByRole("row", { name: /KO/ });
@@ -172,7 +256,7 @@ describe("Mes analyses (UI-09)", () => {
 
   it("liste mes backtests : rouvrables, exportables en PDF, la meilleure stratégie de chacun", async () => {
     stubAnalyses();
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=backtests");
 
     const list = await screen.findByRole("table", { name: "Mes backtests" });
     const first = within(list).getByRole("row", { name: /KO du 26\/10\/2021/ });
@@ -200,7 +284,7 @@ describe("Mes analyses (UI-09)", () => {
     Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: () => undefined });
     vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
     stubAnalyses();
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=backtests");
 
     const list = await screen.findByRole("group", { name: "Mes backtests" });
     await user.click(
@@ -220,7 +304,7 @@ describe("Mes analyses (UI-09)", () => {
   it("compare deux backtests cochés : courbes en base 100 et mesures côte à côte", async () => {
     const user = userEvent.setup();
     stubAnalyses();
-    const { router } = await renderAppAt("/my-analyses");
+    const { router } = await renderAppAt("/my-analyses?onglet=backtests");
 
     await user.click(await screen.findByRole("checkbox", { name: "Comparer KO à 5 000 USD" }));
     await user.click(
@@ -260,12 +344,12 @@ describe("Mes analyses (UI-09)", () => {
       ),
     ).toBeInTheDocument();
     // La sélection vit dans l'adresse : un rechargement la garde
-    expect(router.state.location.search).toBe("?compare=b2%2Cb1");
+    expect(router.state.location.search).toBe("?onglet=backtests&compare=b2%2Cb1");
   });
 
   it("garde deux cases cochées coup sur coup, sans attendre l'adresse", async () => {
     stubAnalyses();
-    const { router } = await renderAppAt("/my-analyses");
+    const { router } = await renderAppAt("/my-analyses?onglet=backtests");
     const second = await screen.findByRole("checkbox", { name: "Comparer KO à 5 000 USD" });
     const first = screen.getByRole("checkbox", { name: "Comparer KO du 26/10/2021 au 26/10/2026" });
 
@@ -278,13 +362,13 @@ describe("Mes analyses (UI-09)", () => {
     expect(second).toBeChecked();
 
     await waitFor(() => {
-      expect(router.state.location.search).toBe("?compare=b2%2Cb1");
+      expect(router.state.location.search).toBe("?onglet=backtests&compare=b2%2Cb1");
     });
   });
 
   it("rouvre la comparaison depuis son adresse, et ignore un backtest inconnu", async () => {
     stubAnalyses();
-    await renderAppAt("/my-analyses?compare=b1,inconnu,b2");
+    await renderAppAt("/my-analyses?onglet=backtests&compare=b1,inconnu,b2");
 
     const metrics = await screen.findByRole("table", { name: "Mesures des courbes comparées" });
     expect(within(metrics).getAllByRole("columnheader")).toHaveLength(3);
@@ -292,7 +376,7 @@ describe("Mes analyses (UI-09)", () => {
 
   it("invite à lancer un premier backtest quand la liste est vide", async () => {
     stubAnalyses({ "GET /api/v1/market/backtests": () => jsonResponse(200, []) });
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=backtests");
 
     expect(await screen.findByText("Aucun backtest enregistré")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Lancer un backtest" })).toHaveAttribute(
@@ -315,7 +399,7 @@ describe("Mes analyses (UI-09)", () => {
       "GET /api/v1/ai/asset-analyses": () => jsonResponse(200, [kept]),
       "GET /api/v1/ai/asset-analyses/k1": () => jsonResponse(200, kept),
     });
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=signaux");
 
     const table = await screen.findByRole("table", { name: "Mes signaux et notes gardés" });
     expect(table).toHaveTextContent("Risque 72, performance 41");
@@ -345,7 +429,7 @@ describe("Mes analyses (UI-09)", () => {
           : jsonResponse(200, [kept]),
       "GET /api/v1/ai/asset-analyses/k2": () => jsonResponse(200, kept),
     });
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=signaux");
 
     const message = await screen.findByText("Vos analyses sont indisponibles pour le moment.");
     isDown = false;
@@ -368,7 +452,7 @@ describe("Mes analyses (UI-09)", () => {
       "GET /api/v1/market/backtests": () =>
         isDown ? jsonResponse(503, { status: 503 }) : jsonResponse(200, []),
     });
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=backtests");
 
     expect(
       await screen.findByText("Vos backtests sont indisponibles pour le moment."),
@@ -398,7 +482,7 @@ describe("Mes analyses (UI-09)", () => {
           },
         ]),
     });
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=robustesse");
 
     expect(await screen.findByRole("link", { name: /200 chemins/ })).toHaveAttribute(
       "href",
@@ -426,7 +510,7 @@ describe("Mes analyses (UI-09)", () => {
           },
         ]),
     });
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=rapports");
 
     expect(await screen.findByText("Du 26/10/2026 au 01/11/2026")).toBeInTheDocument();
     expect(
@@ -459,7 +543,7 @@ describe("Mes analyses (UI-09)", () => {
     stubAnalyses({
       "GET /api/v1/market/pairs-backtests": () => jsonResponse(200, [FAKE_PAIRS_SUMMARY]),
     });
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=paires");
 
     const table = await screen.findByRole("table", { name: "Mes backtests de paires" });
     const row = within(table).getByRole("row", { name: new RegExp(FAKE_PAIRS_SUMMARY.name) });
@@ -478,7 +562,7 @@ describe("Mes prédictions gardées (IA-PRD-01, UI-09)", () => {
       "GET /api/v1/ai/prediction-analyses": () => jsonResponse(200, [kept]),
       "GET /api/v1/ai/prediction-analyses/a1": () => jsonResponse(200, kept),
     });
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=predictions");
 
     const list = await screen.findByRole("table", { name: "Mes prédictions gardées" });
     const row = within(list).getByRole("row", { name: /KO/ });
@@ -493,7 +577,7 @@ describe("Mes prédictions gardées (IA-PRD-01, UI-09)", () => {
 
   it("sans prédiction gardée, dit comment en garder une", async () => {
     stubAnalyses();
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=predictions");
 
     expect(await screen.findByText("Aucune prédiction gardée")).toBeInTheDocument();
   });
@@ -503,7 +587,7 @@ describe("Mes prédictions gardées (IA-PRD-01, UI-09)", () => {
       "GET /api/v1/ai/prediction-analyses": () =>
         jsonResponse(503, { status: 503, detail: "Service indisponible" }),
     });
-    await renderAppAt("/my-analyses");
+    await renderAppAt("/my-analyses?onglet=predictions");
 
     expect(
       await screen.findByText("Vos prédictions sont indisponibles pour le moment."),
