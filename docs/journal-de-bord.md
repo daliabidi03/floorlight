@@ -5,6 +5,27 @@
 
 ---
 
+## 08/11/2026 — Vérification sur la plateforme et fusion des lots 4 à 8
+
+Demande du 08/11/2026 (`docs/demandes/2026-11-08-verification-fusion-et-lot-9.md`), étapes 1 et 2.
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Images | construites en deux familles sous surveillance du disque (arrêt prévu sous 4 Go ; plus bas relevé 10,3 Go) | `docker compose build`, `Built` pour les 16 images |
+| Plateforme | démarrée, saine ; migrations core V66 à V68, market 0047 et 0048 | `docker compose up -d --wait`, `flyway_schema_history`, `alembic_version` |
+| Répétition du nettoyage en `ROLLBACK` | sans erreur, y compris `game_runs` et `watchlist_items` | `psql -v ON_ERROR_STOP=1`, `exit=0` |
+| `task seed` | vert : portefeuilles d'exemple, pages vivantes | journal de la commande |
+| `task check` | vert après deux corrections : retour en arrière de 0048 (parties de scénario de la Salle des jeux) et course à la seconde dans `QuoteWebSocketIntegrationTest` ; Vitest 1 387, market-engine 1 363, ai-service 248, risk-lab 281, Java 887, interface 203, construction | commits `b6cb6770`, `a2cf23b3` |
+| `task test:e2e:stack` | premier passage 186 verts, 13 échoués (lots 5 et 7 : onglets de « Mes analyses », « Le krach » ambigu, adresse de comparaison, deux défauts réels) ; corrigés et rejoués : 49 cas verts | commit `b41744ff` |
+| Export OpenAPI de core-api | diff vide sur les quatre contrats ; seul l'ordre de deux termes du glossaire change | commit `a97a3f84` |
+| Fusion des PR des lots 4 à 8, dans l'ordre | #29 (lot 4), #30 (lot 5), #31 (lot 6), #32 (lot 7), #33 (lot 8), chacune après `exit=0` et les écrans du lot regardés sur la plateforme, console propre | `main` = `e2da0d67`, identique à la pointe vérifiée (`git diff` vide) |
+
+**Défaut trouvé à l'œil avant la fusion du lot 5 :** après les parcours, « Mes analyses » d'un compte de démonstration avait perdu ses exemples : le nettoyage des données de test ne connaissait pas les pages d'exemple du lot 5. Corrigé (commit `978e716d`) : répétition en `ROLLBACK`, puis nettoyage réel, les 4 backtests, 5 parties et 4 entraînements d'exemple restent.
+
+**Décision (ADR-049 D0) :** une seule vérification complète, sur la pointe du lot 8 qui contient les cinq lots, puis fusion dans l'ordre ; l'arbre final de `main` est identique à celui vérifié.
+
+---
+
 ## 08/11/2026 — Lot 8 : finitions codées ; bilan de la série « lots 0 à 8 »
 
 **Fait** (branche `feature/EXT-42-finitions`, empilée sur le lot 7, ADR-048) :

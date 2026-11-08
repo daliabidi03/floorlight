@@ -44,7 +44,7 @@
 | Mesure | Valeur | Preuve |
 |---|---|---|
 | Instruments au catalogue | **1 105** : 956 actions, 31 obligations, 25 matières premières, 44 paires de devises, 49 indices ; 62 instruments vedettes | [`catalogue_facts.py`](../../services/market-engine/tests/integration/catalogue_facts.py) · [`e2e/markets.spec.ts`](../../apps/web/e2e/markets.spec.ts) |
-| Places boursières | **115** au registre (ISO 10383 croisé avec la WFE), dont 62 avec horaires et jours fériés et 53 qui portent des instruments | [ADR-043](../decisions/ADR-043-places-du-monde.md) · [`test_place_registry.py`](../../services/market-engine/tests/domain/test_place_registry.py) |
+| Places boursières | **164** au registre : les membres et affiliés de la WFE, 29 grandes places hors de la fédération, et une bourse de valeurs (ISO 10383) pour chacun des 48 pays qui n'en avaient pas ; 62 avec horaires et jours fériés, 53 qui portent des instruments | [ADR-043](../decisions/ADR-043-places-du-monde.md) · [`test_place_registry.py`](../../services/market-engine/tests/domain/test_place_registry.py) |
 | Sources de données citées | **44** codes de source, dont **22** officielles | `GET /api/v1/market/public/sources` · [`test_public_demo_integration.py`](../../services/market-engine/tests/integration/test_public_demo_integration.py) |
 | Exigences du cahier des charges | **188** : **182** faites, **3** du lot 8 (finitions, en cours de vérification), **3** reportées (mise en ligne) | [`matrice-tracabilite.md`](../matrice-tracabilite.md) |
 | Formules documentées | **190** fiches, chacune avec son test | [`formules.md`](../formules.md) |

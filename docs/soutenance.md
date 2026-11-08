@@ -30,7 +30,7 @@ Le fil rouge : **une personne qui apprend, un marché réel, puis ce que les pro
 | 0:00 | Accueil | la vidéo, les places ouvertes, le nombre d'instruments | « Floorlight reproduit une salle de marché pour apprendre sans risquer d'argent. » |
 | 1:00 | Fenêtre 1, tableau de bord | ce qui compte maintenant, la liste de suivi, la carte de chaleur, le calendrier | « Comme sur les grandes plateformes : ce que je suis, ce qui bouge, ce qui arrive ; chaque chiffre vient de l'API. » |
 | 2:00 | Académie › Ma progression | quatre leçons validées, un quiz raté puis réussi | « Le débutant s'est trompé, a lu la correction, puis a validé. La progression vient de ses vraies tentatives. » |
-| 3:00 | Marchés › fiche KO, puis « Suivre » | badge de source, heure, lien de la place de cotation ; l'étoile ajoute KO à la liste de suivi | « Chaque cours dit d'où il vient : officiel, différé, calculé ou simulé. 115 places du monde ont leur fiche. » |
+| 3:00 | Marchés › fiche KO, puis « Suivre » | badge de source, heure, lien de la place de cotation ; l'étoile ajoute KO à la liste de suivi | « Chaque cours dit d'où il vient : officiel, différé, calculé ou simulé. 164 places du monde ont leur fiche. » |
 | 4:00 | Trader › ticket d'ordre | coût estimé, feu de risque, envoi | « Le coût est estimé par le même modèle d'exécution que le backtest et l'agent. » |
 | 5:00 | Portefeuille | position, P&L latent, transaction | « Exécution, liquidités et position sont écrites dans la même transaction. » |
 | 5:30 | Trader, ordre énorme | le refus avant exécution, avec sa raison | « Le contrôle pré-trade est côté serveur : le bouton n'est pas la sécurité. » |
