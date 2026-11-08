@@ -5,6 +5,43 @@
 
 ---
 
+## 08/11/2026 — Lot 8 : finitions codées ; bilan de la série « lots 0 à 8 »
+
+**Fait** (branche `feature/EXT-42-finitions`, empilée sur le lot 7, ADR-048) :
+
+| Ma demande (lot 8) | Ce qui est fait | Preuve |
+|---|---|---|
+| Harmoniser le tableau de bord au niveau de référence | liste de suivi (« Suivre » sur la fiche, widget en direct, 50 instruments au plus), carte de chaleur des 62 instruments vedettes, calendrier macroéconomique ; avec la planète (horloge des places) et les plus fortes variations déjà là ; nouvelles dispositions par défaut | `WatchlistIntegrationTest`, `MarketWidgets.test.tsx`, `WatchButton.test.tsx`, `heatmap.test.ts`, `DashboardApiIntegrationTest`, `e2e/dashboard.spec.ts` (mis à jour, à rejouer sur la plateforme) |
+| Relire tous les écrans à 768 px | 71 écrans, sombre et clair, aucun débordement horizontal ; en-têtes à plusieurs boutons et liste des marchés corrigés | `responsive.spec.ts` (136 cas), captures hors dépôt |
+| Critique de design indépendante | sous-agent sur 17 captures et la grille §11 ; corrigé : ombre des tableaux qui défilent, séparateur des milliers des grands chiffres (espace fine sans largeur dans la police d'affichage), pas de cotation 0,01, « 1 affiché », bouton de l'Académie, colonnes des marchés | `DataTable.test.tsx`, `KpiCard.test.tsx`, `MarketsPage.test.tsx` |
+| `docs/rapport` et `docs/soutenance.md` à l'état réel final | rapport technique (chiffres du 08/11, modules, couverture, limites, 48 ADR), présentation, démonstration, guide de soutenance (23 questions) | `docs/rapport/`, `docs/soutenance.md` |
+
+**Reporté, avec sa raison :**
+- Comptes de tests du §13 du rapport et export PDF et PPTX (`task rapport`) : ils viennent du passage complet de `task check` et des parcours réels, en attente du disque.
+- Critique : un seul composant d'onglets (quatre styles), un seul emplacement du lien de retour et du badge de nature dans l'en-tête, polices des chiffres (Sora des grands chiffres contre Plex Mono des tableaux, choix de la passe 3, ADR-030) : refonte transversale de plus de 30 écrans, à faire après la vérification sur la plateforme, pas sans les parcours réels.
+- Critique : hiérarchie du tableau de bord à 768 px, bouton « Acheter » sous le premier écran d'une tablette, « Banques à tester » vide : à juger sur la plateforme réelle (les captures étaient celles d'un administrateur en interface seule, avec des réponses manquantes).
+- Bulle ⓘ sur « Fictif » et « Historique réel » : ADR-046 D5 la garde à « Simulé » seulement.
+
+**Défaut de méthode :** un commit (2ba1d0c9) a suivi des tests rouges, lancés dans la même commande ; corrigé au commit suivant (2137a211), règle de mémoire étendue aux commits.
+
+### Bilan de la série « lots 0 à 8 » (demande du 07/11/2026)
+
+| Lot | Ma demande | Ce qui est fait | Preuve | État |
+|---|---|---|---|---|
+| 0 | Décisions : CLAUDE.md §6, filtre islamique AAOIFI, relecture de la traduction, doublons de la Banque du Japon, données de test | appliquées, sauvegarde avant suppression, contrainte d'unicité, `docs/relecture-traduction.md` | entrée « Lot 0 » de ce journal, ADR-041 | fusionné |
+| 1 | Accueil (crédit vidéo dans les sources, bouton « ? » au clic) et Découvrir réécrit | fait | entrée « Lot 1 », ADR-042 | fusionné |
+| 2 | Marchés (filtres, tri sur toutes les colonnes) et fiche à onglets | fait | entrée « Lot 2 » | fusionné |
+| 3 | Toutes les places boursières du monde | 115 places, registre et fiches, places partout | entrée « Lot 3 », ADR-043 | fusionné |
+| 4 | Gestion complète des utilisateurs (EXT-27) | cycle de vie, actions groupées, continuité de l'administrateur | `AdminUserLifecycleIntegrationTest`, `e2e/admin-users.spec.ts` (vert sur la plateforme), ADR-044 | codé, à fusionner |
+| 5 | Pages vivantes (EXT-28 à 31) | portefeuilles d'exemple, analyses d'exemple, toutes les analyses, étape suivante de l'Académie | ADR-045 | codé, à vérifier |
+| 6 | Stratégies, backtests et agent (EXT-32 à 36) | bibliothèque expliquée, rapport expliqué, test face à l'incertitude, agent expliqué | ADR-046, F-STR-09 à 12, F-EXT-13 à 17 | codé, à vérifier |
+| 7 | Salle des jeux (EXT-37 à 41), chapitres et niveaux proposés puis construits | 20 niveaux, 5 chapitres, outils, score, classement, rapport | ADR-047, F-GAM-01 à 07, `e2e/game-room.spec.ts` | codé, à vérifier |
+| 8 | Finitions (EXT-42 à 44) | ci-dessus | ADR-048 | codé, à vérifier |
+
+**Ce qui reste, dans l'ordre, dès 25 Go libres :** `docker builder prune -f` ; `task build:images` famille par famille ; `MARKET_SESSION_HOURS=ignored docker compose up -d --wait` ; répétition du nettoyage avec `ROLLBACK` (il touche désormais `game_runs` et `watchlist_items`) ; `task seed` ; `task check` (plateforme arrêtée) ; `task test:e2e:stack` ; export OpenAPI de core-api par `task api:export` (doit donner un diff vide) ; fusion des PR des lots 4 à 8 dans l'ordre, chacune après `exit=0` ; comptes de tests au §13 du rapport ; `task rapport`.
+
+---
+
 ## 08/11/2026 — Lot 7 : Salle des jeux codée, vérification sur la plateforme en attente du disque
 
 **Fait** (branche `feature/EXT-37-salle-des-jeux`, empilée sur le lot 6, ADR-047) :
