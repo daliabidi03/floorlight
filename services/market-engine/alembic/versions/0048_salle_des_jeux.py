@@ -82,7 +82,9 @@ def upgrade() -> None:
         )
         """
     )
-    op.execute("CREATE INDEX game_runs_by_owner ON game_runs (owner_id, level_code, started_at DESC)")
+    op.execute(
+        "CREATE INDEX game_runs_by_owner ON game_runs (owner_id, level_code, started_at DESC)"
+    )
     for chapter in game["chapters"]:
         connection.execute(
             sa.text(
