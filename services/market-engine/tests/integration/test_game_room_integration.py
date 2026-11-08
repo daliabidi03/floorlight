@@ -1,0 +1,154 @@
+"""La Salle des jeux sur une vraie base (EXT-37 à EXT-41, ADR-047).
+
+« Le marché tranquille » finit en gain si l'on garde la répartition de départ : chaque phase finit
+exactement sur son mouvement (+3 % puis +2 % pour Lumen, +0,2 % deux fois pour l'obligation), soit
+environ +3,2 % ; sa perte maximale depuis le plus haut reste très loin de la contrainte de 15 %.
+"""
+
+from collections.abc import Callable, Iterator
+from typing import Any
+from uuid import UUID, uuid4
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.core.config import Settings
+from app.domain.game_room import level_score
+from app.main import create_app
+from floorlight_auth.testing import TokenFactory
+
+ROUTE = "/api/v1/market/game-room"
+SCENARIO_RUNS = "/api/v1/market/scenario-runs"
+LEADERBOARD = "/internal/v1/game-room/leaderboard"
+SERVICE_TOKEN = "jeton-de-service-de-la-salle-des-jeux"  # noqa: S105 : jeton jetable des tests
+FIRST_LEVEL = "marche-tranquille"
+SECOND_LEVEL = "la-rumeur"
+THIRD_LEVEL = "etude-de-marche"
+FIRST_LEVEL_SESSIONS = 20
+SESSIONS_PER_CALL = 5
+CHAPTER_COUNT = 5
+LEVEL_COUNT = 20
+
+
+@pytest.fixture
+def learner(token_factory: TokenFactory) -> Callable[[UUID], dict[str, str]]:
+    def header(user: UUID) -> dict[str, str]:
+        token = token_factory.issue(sub=str(user), roles=["TRADER"], permissions=["academy:learn"])
+        return {"Authorization": f"Bearer {token}"}
+
+    return header
+
+
+@pytest.fixture
+def internal_api(service_settings: Settings) -> Iterator[TestClient]:
+    settings = service_settings.model_copy(update={"internal_api_token": SERVICE_TOKEN})
+    with TestClient(create_app(settings)) as client:
+        yield client
+
+
+def levels_of(room: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    return {level["code"]: level for chapter in room["chapters"] for level in chapter["levels"]}
+
+
+def play_to_the_end(api: TestClient, headers: dict[str, str], scenario_run_id: str) -> None:
+    for _ in range(FIRST_LEVEL_SESSIONS // SESSIONS_PER_CALL):
+        response = api.post(
+            f"{SCENARIO_RUNS}/{scenario_run_id}/advance",
+            json={"sessions": SESSIONS_PER_CALL},
+            headers=headers,
+        )
+        assert response.status_code == 200, response.text
+
+
+def test_a_new_player_sees_five_chapters_and_only_the_first_level_open(
+    api: TestClient, learner: Callable[[UUID], dict[str, str]]
+) -> None:
+    room = api.get(ROUTE, headers=learner(uuid4())).json()
+
+    assert len(room["chapters"]) == CHAPTER_COUNT
+    assert room["levelCount"] == LEVEL_COUNT
+    assert room["totalScore"] == 0
+    assert room["passedLevels"] == 0
+    levels = levels_of(room)
+    assert [code for code, level in levels.items() if level["isOpen"]] == [FIRST_LEVEL]
+    # Chaque niveau dit sa nature, en toutes lettres
+    assert {level["natureLabel"] for level in levels.values()} == {"Fictif", "Simulé", "Réel"}
+    assert levels[FIRST_LEVEL]["title"] == "Le marché tranquille"
+    assert levels[FIRST_LEVEL]["maxDrawdown"] == pytest.approx(0.15)
+    assert room["disclaimer"].startswith("Simulation éducative")
+
+
+def test_a_locked_or_unknown_level_is_refused(
+    api: TestClient, learner: Callable[[UUID], dict[str, str]]
+) -> None:
+    headers = learner(uuid4())
+
+    locked = api.post(f"{ROUTE}/levels/{THIRD_LEVEL}/runs", headers=headers)
+    assert locked.status_code == 422
+    assert locked.json()["code"] == "LEVEL_LOCKED"
+    unknown = api.post(f"{ROUTE}/levels/inconnu/runs", headers=headers)
+    assert unknown.status_code == 404
+    assert unknown.json()["code"] == "LEVEL_NOT_FOUND"
+
+
+def test_a_level_is_played_judged_once_and_opens_the_next(
+    api: TestClient,
+    internal_api: TestClient,
+    learner: Callable[[UUID], dict[str, str]],
+) -> None:
+    owner = uuid4()
+    headers = learner(owner)
+    started = api.post(f"{ROUTE}/levels/{FIRST_LEVEL}/runs", headers=headers)
+    assert started.status_code == 201, started.text
+    run = started.json()
+    assert started.headers["Location"] == f"{ROUTE}/runs/{run['id']}"
+    assert run["status"] == "PLAYING"
+    assert run["natureLabel"] == "Fictif"
+    assert run["happened"] == []
+
+    # Avant la dernière séance : rien n'est jugé
+    play_to_the_end(api, headers, run["scenarioRunId"])
+    judged = api.get(f"{ROUTE}/runs/{run['id']}", headers=headers).json()
+
+    assert judged["status"] == "PASSED"
+    assert judged["finalReturn"] == pytest.approx(0.032, abs=0.003)
+    assert judged["maxDrawdown"] < judged["maxDrawdownAllowed"]
+    assert judged["score"] == level_score(judged["finalReturn"], judged["maxDrawdown"])
+    # Une phrase par phase, puis la comparaison avec l'investisseur passif
+    assert len(judged["happened"]) == 3
+    assert judged["happened"][0].startswith("« Des semaines sans histoire »")
+    assert judged["better"]
+
+    # Relue, la partie garde son jugement : il n'est rendu qu'une fois
+    again = api.get(f"{ROUTE}/runs/{run['id']}", headers=headers).json()
+    assert again["finishedAt"] == judged["finishedAt"]
+    assert again["score"] == judged["score"]
+
+    room = api.get(ROUTE, headers=headers).json()
+    levels = levels_of(room)
+    assert levels[FIRST_LEVEL]["isPassed"] is True
+    assert levels[FIRST_LEVEL]["bestScore"] == judged["score"]
+    assert levels[FIRST_LEVEL]["attempts"] == 1
+    assert levels[SECOND_LEVEL]["isOpen"] is True
+    assert levels[THIRD_LEVEL]["isOpen"] is False
+    assert room["totalScore"] == judged["score"]
+    assert room["passedLevels"] == 1
+
+    board = internal_api.get(
+        LEADERBOARD, headers={"Authorization": f"Bearer {SERVICE_TOKEN}"}
+    ).json()
+    [line] = [line for line in board if line["ownerId"] == str(owner)]
+    assert line == {"ownerId": str(owner), "score": judged["score"], "passedLevels": 1}
+
+
+def test_a_run_belongs_to_its_player(
+    api: TestClient,
+    internal_api: TestClient,
+    learner: Callable[[UUID], dict[str, str]],
+) -> None:
+    run = api.post(f"{ROUTE}/levels/{FIRST_LEVEL}/runs", headers=learner(uuid4())).json()
+
+    stranger = api.get(f"{ROUTE}/runs/{run['id']}", headers=learner(uuid4()))
+    assert stranger.status_code == 404
+    assert stranger.json()["code"] == "GAME_RUN_NOT_FOUND"
+    assert internal_api.get(LEADERBOARD).status_code == 401

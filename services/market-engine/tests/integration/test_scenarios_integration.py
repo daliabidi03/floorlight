@@ -4,9 +4,11 @@ Le krach dure 20 séances (8 + 3 + 9). La répartition de départ (60 % actions,
 10 % or de 100 000) est achetée à 100 : 600, 300 et 100 unités, aucune liquidité.
 """
 
+import json
 from collections.abc import Callable, Iterator
 from datetime import date
 from decimal import Decimal
+from pathlib import Path
 from typing import Any
 from uuid import UUID, uuid4
 
@@ -21,6 +23,10 @@ from floorlight_auth.testing import TokenFactory
 from tests.integration.test_backtests_integration import candles
 
 ROUTE = "/api/v1/market/scenario-runs"
+GAME_FILE = Path(__file__).parents[2] / "alembic" / "data" / "salle_des_jeux.json"
+GAME_SCENARIO_CODES = [
+    scenario["code"] for scenario in json.loads(GAME_FILE.read_text(encoding="utf-8"))["scenarios"]
+]
 KRACH_SESSIONS = 20
 
 
@@ -57,7 +63,7 @@ def test_five_scenarios_and_three_real_crises_are_playable(
 ) -> None:
     listed = api.get("/api/v1/market/scenarios", headers=learner(uuid4())).json()
 
-    assert [item["code"] for item in listed] == [
+    assert [item["code"] for item in listed[:8]] == [
         "crise-2008",
         "covid-2020",
         "taux-2022",
@@ -67,6 +73,8 @@ def test_five_scenarios_and_three_real_crises_are_playable(
         "flash-crash",
         "crise-de-liquidite",
     ]
+    # Puis ceux de la Salle des jeux (EXT-37, EXT-38), dans l'ordre de leur fichier
+    assert [item["code"] for item in listed[8:]] == GAME_SCENARIO_CODES
     krach = listed[3]
     assert krach["sessionCount"] == KRACH_SESSIONS
     assert krach["objective"]["kind"] == "MAX_DRAWDOWN"

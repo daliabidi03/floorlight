@@ -1,0 +1,187 @@
+"""La Salle des jeux (EXT-37 à EXT-41, ADR-047) : des niveaux joués sur le moteur de scénarios.
+
+Une partie de niveau est une partie de scénario ordinaire (mêmes ordres, même modèle d'exécution),
+suivie d'un jugement : réussie ou non (F-GAM-01), son score (F-GAM-02) et son rapport (F-GAM-03).
+"""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import datetime
+from uuid import UUID, uuid4
+
+from app.domain.game_room import (
+    Level,
+    LevelOutcome,
+    level_report,
+    outcome_of,
+    total_score,
+    unlocked_levels,
+)
+from app.domain.scenarios.definition import Scenario
+from app.services.errors import NotFoundError, RuleViolationError
+from app.services.game_room_repository import (
+    Chapter,
+    GameRoomRepository,
+    GameRun,
+    LeaderboardLine,
+)
+from app.services.scenario_service import RunView, ScenarioService
+
+PLAYING = "PLAYING"
+PASSED = "PASSED"
+FAILED = "FAILED"
+
+
+class LevelNotFoundError(NotFoundError):
+    def __init__(self) -> None:
+        super().__init__("LEVEL_NOT_FOUND", "Ce niveau n'existe pas.")
+
+
+class GameRunNotFoundError(NotFoundError):
+    def __init__(self) -> None:
+        super().__init__("GAME_RUN_NOT_FOUND", "Aucune partie de ce nom parmi les vôtres.")
+
+
+@dataclass(frozen=True, slots=True)
+class LevelProgress:
+    level: Level
+    scenario_title: str
+    scenario_summary: str
+    is_open: bool
+    is_passed: bool
+    best_score: int | None
+    attempts: int
+
+
+@dataclass(frozen=True, slots=True)
+class GameOverview:
+    chapters: list[Chapter]
+    levels: list[LevelProgress]
+    total_score: int
+
+
+@dataclass(frozen=True, slots=True)
+class GameRunView:
+    run: GameRun
+    level: Level
+    scenario: RunView
+
+
+class GameRoomService:
+    def __init__(
+        self,
+        repository: GameRoomRepository,
+        scenarios: ScenarioService,
+        clock: Callable[[], datetime],
+    ) -> None:
+        self.repository = repository
+        self.scenarios = scenarios
+        self.clock = clock
+
+    def overview(self, owner_id: UUID) -> GameOverview:
+        levels = self.repository.levels()
+        runs = self.repository.runs_of(owner_id)
+        best: dict[str, int] = {}
+        for run in runs:
+            if run.status == PASSED and run.score is not None:
+                best[run.level_code] = max(best.get(run.level_code, 0), run.score)
+        opened = unlocked_levels(levels, set(best))
+        # Un scénario archivé par un administrateur ferme son niveau, sans casser la liste
+        definitions = {
+            stored.scenario.code: stored.scenario for stored in self.scenarios.playable()
+        }
+        return GameOverview(
+            chapters=self.repository.chapters(),
+            levels=[
+                LevelProgress(
+                    level=level,
+                    scenario_title=_title_of(definitions, level),
+                    scenario_summary=_summary_of(definitions, level),
+                    is_open=level.code in opened and level.scenario_code in definitions,
+                    is_passed=level.code in best,
+                    best_score=best.get(level.code),
+                    attempts=sum(1 for run in runs if run.level_code == level.code),
+                )
+                for level in levels
+            ],
+            total_score=total_score(best),
+        )
+
+    def start(self, owner_id: UUID, level_code: str) -> GameRunView:
+        level = self._level(level_code)
+        overview = self.overview(owner_id)
+        if not any(item.level.code == level_code and item.is_open for item in overview.levels):
+            raise RuleViolationError(
+                "LEVEL_LOCKED", "Ce niveau s'ouvre quand le précédent est réussi."
+            )
+        scenario = self.scenarios.start(owner_id, level.scenario_code)
+        run = GameRun(
+            id=uuid4(),
+            owner_id=owner_id,
+            level_code=level.code,
+            scenario_run_id=scenario.run.id,
+            status=PLAYING,
+            final_return=None,
+            max_drawdown=None,
+            score=None,
+            report=None,
+            started_at=self.clock(),
+            finished_at=None,
+        )
+        self.repository.insert_run(run)
+        return GameRunView(run, level, scenario)
+
+    def run(self, owner_id: UUID, run_id: UUID) -> GameRunView:
+        """La partie ; à la dernière séance jouée, elle est jugée une fois pour toutes."""
+        run = self.repository.find_run(run_id)
+        if run is None or run.owner_id != owner_id:
+            raise GameRunNotFoundError
+        level = self._level(run.level_code)
+        scenario = self.scenarios.run(owner_id, run.scenario_run_id)
+        if run.status == PLAYING and scenario.debrief is not None:
+            run = self._judged(run, level, scenario)
+            self.repository.finish_run(run)
+        return GameRunView(run, level, scenario)
+
+    def leaderboard(self) -> list[LeaderboardLine]:
+        return self.repository.leaderboard()
+
+    def _judged(self, run: GameRun, level: Level, scenario: RunView) -> GameRun:
+        debrief = scenario.debrief
+        if debrief is None:
+            return run
+        outcome: LevelOutcome = outcome_of(debrief, level)
+        stored = scenario.run
+        names = {asset.code: asset.name for asset in stored.scenario.assets}
+        happened, better = level_report(
+            debrief, stored.state.values, stored.state.trades, level, names
+        )
+        return GameRun(
+            id=run.id,
+            owner_id=run.owner_id,
+            level_code=run.level_code,
+            scenario_run_id=run.scenario_run_id,
+            status=PASSED if outcome.is_passed else FAILED,
+            final_return=outcome.final_return,
+            max_drawdown=outcome.max_drawdown,
+            score=outcome.score,
+            report={"happened": list(happened), "better": list(better)},
+            started_at=run.started_at,
+            finished_at=self.clock(),
+        )
+
+    def _level(self, code: str) -> Level:
+        level = next((level for level in self.repository.levels() if level.code == code), None)
+        if level is None:
+            raise LevelNotFoundError
+        return level
+
+
+def _title_of(definitions: dict[str, Scenario], level: Level) -> str:
+    found = definitions.get(level.scenario_code)
+    return level.code if found is None else found.title
+
+
+def _summary_of(definitions: dict[str, Scenario], level: Level) -> str:
+    found = definitions.get(level.scenario_code)
+    return "Ce scénario est retiré pour le moment." if found is None else found.summary
