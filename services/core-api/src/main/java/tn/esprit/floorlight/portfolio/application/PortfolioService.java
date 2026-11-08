@@ -6,12 +6,15 @@ import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.floorlight.portfolio.PortfolioReset;
 import tn.esprit.floorlight.portfolio.domain.Portfolio;
+import tn.esprit.floorlight.portfolio.domain.PortfolioKind;
 import tn.esprit.floorlight.portfolio.domain.PortfolioRules;
 import tn.esprit.floorlight.portfolio.domain.PortfolioTransaction;
 import tn.esprit.floorlight.portfolio.domain.PortfolioTransactions;
@@ -80,6 +83,33 @@ public class PortfolioService {
                         "initialCapital",
                         portfolio.initialCapital().toPlainString()));
         return valuation.summarize(portfolio);
+    }
+
+    /** Le portefeuille d'exemple d'un compte, et s'il vient d'être ouvert. */
+    public record ExamplePortfolio(PortfolioSummary summary, boolean isNew) {}
+
+    /**
+     * Portefeuille d'exemple de {@code task seed} (EXT-28, ADR-045) : ouvert une fois par compte ;
+     * relancer rend celui qui existe. Inscrit au journal sans acteur, avec son origine : ce n'est
+     * pas l'utilisateur qui l'a ouvert.
+     */
+    @Transactional
+    public ExamplePortfolio openExample(UUID ownerId) {
+        Optional<Portfolio> existing = portfolios.findExampleByOwner(ownerId);
+        if (existing.isPresent()) {
+            return new ExamplePortfolio(valuation.summarize(existing.get()), false);
+        }
+        Instant now = clock.instant();
+        Portfolio portfolio = portfolios.save(Portfolio.openExample(UUID.randomUUID(), ownerId, now));
+        transactions.append(PortfolioTransaction.initialCapital(UUID.randomUUID(), portfolio, now));
+        events.publishEvent(new AuditableAction(
+                null,
+                Set.of(),
+                AuditAction.PORTFOLIO_OPENED,
+                PORTFOLIO_TARGET,
+                portfolio.id().toString(),
+                Map.of("origin", "task seed", "kind", PortfolioKind.EXAMPLE.name(), "ownerId", ownerId.toString())));
+        return new ExamplePortfolio(valuation.summarize(portfolio), true);
     }
 
     @Transactional(readOnly = true)

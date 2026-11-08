@@ -115,4 +115,17 @@ class PortfolioTest {
         assertThat(open("1000").isTradingOpenAt(NOW)).isTrue();
         assertThat(open("1000").kind()).isEqualTo(PortfolioKind.PERSONAL);
     }
+
+    @Test
+    void anExamplePortfolioTradesAndResetsLikeAPersonalOne() {
+        Portfolio example = Portfolio.openExample(UUID.randomUUID(), OWNER, NOW);
+
+        assertThat(example.kind()).isEqualTo(PortfolioKind.EXAMPLE);
+        assertThat(example.name()).isEqualTo("Portefeuille d'exemple");
+        assertThat(example.cash()).isEqualByComparingTo("100000.00");
+        assertThat(example.isTradingOpenAt(NOW)).isTrue();
+        example.debit(new BigDecimal("2500"));
+        example.reset(NOW.plusSeconds(60));
+        assertThat(example.cash()).isEqualByComparingTo("100000.00");
+    }
 }

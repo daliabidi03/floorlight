@@ -10,8 +10,11 @@ from seed_story import (
     COMPETITOR_EMAILS,
     COMPETITOR_ORDERS,
     DEFICIT_PRODUCT,
+    EXAMPLE_OWNER_EMAILS,
     corrected_answers,
+    example_order_lines,
     first_guess,
+    price_away,
 )
 
 
@@ -20,7 +23,10 @@ class SeedStoryTest(unittest.TestCase):
         self.assertEqual(first_guess(3), [0, 0, 0])
 
     def test_the_second_try_uses_the_corrections_of_the_first(self) -> None:
-        graded = [{"answerIndex": 2, "isCorrect": False}, {"answerIndex": 0, "isCorrect": True}]
+        graded = [
+            {"answerIndex": 2, "isCorrect": False},
+            {"answerIndex": 0, "isCorrect": True},
+        ]
         self.assertEqual(corrected_answers(graded), [2, 0])
 
     def test_each_competitor_has_a_different_bet(self) -> None:
@@ -30,6 +36,40 @@ class SeedStoryTest(unittest.TestCase):
     def test_the_deficit_product_has_no_loading_to_absorb_a_gap(self) -> None:
         self.assertEqual(DEFICIT_PRODUCT["expenseLoading"], "0.0000")
         self.assertEqual(DEFICIT_PRODUCT["profitLoading"], "0.0000")
+
+
+EXAMPLE_PRICES = {"JPM": "300.00", "AAPL": "200.00"}
+
+
+class ExamplePortfolioTest(unittest.TestCase):
+    """Le portefeuille d'exemple de chaque compte qui peut trader (EXT-28, ADR-045)."""
+
+    def test_a_pending_price_sits_a_fraction_away_from_the_price_to_the_cent(
+        self,
+    ) -> None:
+        self.assertEqual(price_away("300.00", "0.90"), "270.00")
+        self.assertEqual(price_away("233.335", "0.85"), "198.33")
+
+    def test_the_example_has_open_and_closed_positions_and_pending_orders(self) -> None:
+        lines = example_order_lines(EXAMPLE_PRICES)
+        markets = [line for line in lines if line["orderType"] == "MARKET"]
+        pending = [line for line in lines if line["orderType"] != "MARKET"]
+        sold = {line["symbol"] for line in markets if line["side"] == "SELL"}
+        self.assertEqual(sold, {"KO", "XOM"})
+        self.assertEqual(
+            [
+                (line["orderType"], line.get("limitPrice"), line.get("stopPrice"))
+                for line in pending
+            ],
+            [("LIMIT", "270.00", None), ("STOP", None, "170.00")],
+        )
+        self.assertTrue(all(line["timeInForce"] == "GTC" for line in pending))
+
+    def test_every_account_that_can_trade_gets_one_the_administrator_too(self) -> None:
+        self.assertIn("admin@floorlight.test", EXAMPLE_OWNER_EMAILS)
+        self.assertIn("trader@floorlight.test", EXAMPLE_OWNER_EMAILS)
+        self.assertNotIn("analyste@floorlight.test", EXAMPLE_OWNER_EMAILS)
+        self.assertEqual(len(set(EXAMPLE_OWNER_EMAILS)), len(EXAMPLE_OWNER_EMAILS))
 
 
 if __name__ == "__main__":

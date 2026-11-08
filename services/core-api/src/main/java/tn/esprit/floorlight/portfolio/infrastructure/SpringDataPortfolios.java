@@ -24,6 +24,11 @@ public interface SpringDataPortfolios extends JpaRepository<Portfolio, UUID>, Po
     List<Portfolio> findByOwner(@Param("ownerId") UUID ownerId);
 
     @Override
+    @Query("SELECT portfolio FROM Portfolio portfolio WHERE portfolio.ownerId = :ownerId"
+            + " AND portfolio.kind = tn.esprit.floorlight.portfolio.domain.PortfolioKind.EXAMPLE")
+    Optional<Portfolio> findExampleByOwner(@Param("ownerId") UUID ownerId);
+
+    @Override
     @Query("SELECT count(portfolio) FROM Portfolio portfolio WHERE portfolio.ownerId = :ownerId"
             + " AND portfolio.kind = tn.esprit.floorlight.portfolio.domain.PortfolioKind.PERSONAL")
     int countPersonalByOwner(@Param("ownerId") UUID ownerId);
