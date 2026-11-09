@@ -70,7 +70,8 @@ export function GamePlayersPanel() {
   }
   return (
     <Card>
-      <div className="mb-4 grid gap-4 md:grid-cols-3">
+      {/* Champs alignés par le bas : un libellé sur deux lignes (768 px) ne décale plus son champ */}
+      <div className="mb-4 grid gap-4 md:grid-cols-3 md:items-end">
         <TextField
           label="Chercher un joueur"
           placeholder="Pseudonyme"
@@ -117,7 +118,7 @@ export function GamePlayersPanel() {
               key: "player",
               header: "Joueur",
               render: (player) => (
-                <span className="flex flex-col">
+                <span className="flex min-w-40 flex-col">
                   <span className="font-medium">{player.displayName}</span>
                   <span className="text-xs text-text-muted">
                     {rolesOf(player)}

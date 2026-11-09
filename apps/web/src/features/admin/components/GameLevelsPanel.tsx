@@ -58,7 +58,8 @@ export function GameLevelsPanel() {
               key: "title",
               header: "Niveau",
               render: (level) => (
-                <span className="flex flex-col">
+                // Largeur minimale : à 768 px, le nom ne se coupe plus sur trois lignes
+                <span className="flex min-w-44 flex-col">
                   <span className="font-medium">{level.title}</span>
                   <span className="text-xs text-text-muted">
                     Chapitre {level.chapter} · {level.natureLabel}
