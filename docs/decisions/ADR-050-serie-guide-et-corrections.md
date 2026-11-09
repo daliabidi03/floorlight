@@ -59,3 +59,7 @@
 | Capital et durée remplacent ceux du scénario ; la durée est répartie entre les phases au prorata (plus forts restes), chaque phase gardant son mouvement total | Le niveau reste la même histoire, plus courte ou plus longue. Bornes : 1 000 à 10 000 000 USD, 10 à 60 séances, 30 par phase, perte autorisée de 2 à 50 %. |
 | Une crise réelle garde sa durée (refus `REAL_LEVEL_DURATION`) | Ses séances sont celles qui ont eu lieu ; les étirer inventerait des cours (règle d'or 19). |
 | Les parties déjà commencées gardent leurs réglages | Le scénario ajusté est enregistré avec la partie. |
+
+## D6 — Une vérification pour les parties 1 et 2, puis deux fusions dans l'ordre
+
+Comme pour les lots 4 à 8 (ADR-049 D0) : la partie 2 est construite sur la partie 1. Une seule vérification complète (`task check`, plateforme arrêtée, puis `task test:e2e:stack`) est faite sur la pointe de la partie 2, qui contient les deux ; la PR #36 (partie 1) est fusionnée d'abord, la partie 2 ensuite. L'arbre final de `main` est celui qui a été vérifié.

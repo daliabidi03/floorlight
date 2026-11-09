@@ -5,6 +5,30 @@
 
 ---
 
+## 09/11/2026 — Série « guide et corrections », partie 2 : thème et Salle des jeux administrée, vérifiées
+
+Demande du 09/11/2026, partie 2. Branche `feature/EXT-46-theme-et-salle-des-jeux`, sur la partie 1 (PR #36). Décisions : [ADR-050](decisions/ADR-050-serie-guide-et-corrections.md) D2 à D5.
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Thème : trouver la cause, la reproduire, la corriger | Cause : la synchronisation du thème vivait dans le cadre de l'application, remonté en passant d'une page réservée à une page ouverte aux visiteurs ; remontée, elle réappliquait le profil gardé en cache, lu avant le choix. Elle monte maintenant une seule fois, à la racine, et met à jour le profil en cache à chaque enregistrement (D2) | `usePreferencesSync.test.tsx` et `e2e/theme.spec.ts` échouent sur l'ancien code |
+| Mémorisé (compte et visiteur), sans flash, sur toutes les routes | visiteur sur les pages publiques ; compte connecté sur les pages client, publiques et d'administration, rechargées ou non, et dans un autre navigateur ; chaque thème posé sur `<html>` relevé dès le premier octet | `e2e/theme.spec.ts`, vert sur l'interface et sur la plateforme réelle |
+| Salle des jeux : tout ouvert pour l'administrateur, hors classement | permission `game_room:manage` (V70) ; parties marquées `is_test` au départ ; « Mode test de l'administration » à l'écran (D3) | `test_game_room_admin_integration.py`, `e2e/game-room-admin.spec.ts` |
+| Écran « Suivi des joueurs » | leçons lues, niveaux joués, tentatives, score, niveau atteint, temps passé, dernière activité ; recherche, filtres, export CSV (D4) | `PlayerFollowUpIntegrationTest`, `GamePlayersPage.test.tsx` ; captures sombre et clair à 1 440, 768 et 390 px, console propre |
+| Contrôle total, vérifié côté serveur et audité | ouvrir ou fermer un niveau pour un joueur, remise à zéro (marquée, jamais effacée), activer ou désactiver, capital, durée, perte autorisée ; bornes et rôle vérifiés par market-engine ; cinq actions d'audit (D5) | `test_game_room_admin_integration.py` (13 cas, dont l'audit des cinq actions) ; après les parcours, `core.audit_logs` contient `GAME_LEVEL_ACCESS_CHANGED` (8) et `GAME_LEVEL_UPDATED` (4) |
+| `task check` (plateforme arrêtée) | contrôles du dépôt 30, Vitest 1 403 (234 fichiers), Python 136 + market-engine 1 376 + ai-service 248 + risk-lab 281, Java gateway puis core-api 893 (un échec, « 25 permissions » devenu 26 avec `game_room:manage` : test corrigé, core-api relancé seul, `exit=0`), parcours sur l'interface seule 210, construction des images | journaux des commandes, `exit=0` |
+| Parcours réels (`task test:e2e:stack`) | 205 verts, 2 échecs, 140 sautés (interface seule) ; les deux échecs analysés ci-dessous ; après correction, l'Arène et l'audit du site rejoués seuls : 5 verts, `exit=0` | journaux des commandes |
+
+**Défaut trouvé par l'audit du site (administrateur) et corrigé :** l'écran « Suivi des joueurs » affichait les codes `TRADER`, `ANALYST`, `INSTRUCTOR` et `ADMIN` (filtre « Rôle » et ligne sous chaque pseudonyme). Les rôles sont nommés en français partout, export compris (commit `31ccbd8c`). Reproduit par `GamePlayersPage.test.tsx` (échec sur l'ancien code, vert après).
+
+**Relevé sur les captures à 768 px et corrigé :** le libellé « Activité dans la Salle des jeux » passait sur deux lignes et décalait son champ ; les noms des niveaux et des joueurs se coupaient sur trois lignes. Champs alignés par le bas, largeur minimale des noms (commit `37b8b8b4`) ; recapturé, et `e2e/game-room-admin.spec.ts` rejoué : 2 verts.
+
+**Échec écarté après analyse :** `arena.spec.ts` « un concours écrit, rejoint, tradé, classé puis archivé ». La trace montre la déconnexion acceptée (204) mais en 5,4 s, derrière les requêtes du portefeuille (6 à 7 s au lieu d'environ 0,2 s) : je lançais en même temps les tests d'intégration de core-api de la partie 3 (Testcontainers), qui saturaient la machine. Rejoué seul : vert en 17 s. Règle suivie depuis : pendant une série de parcours, seulement des modifications de fichiers, ni Maven, ni Vitest, ni construction d'image.
+
+**Prochaine étape :** fusion de la PR #36 puis de la partie 2 (ADR-032) ; partie 3, connexion sociale.
+
+---
+
 ## 09/11/2026 — Série « guide et corrections », partie 1 : guide de compréhension
 
 Demande du 09/11/2026 (`docs/demandes/2026-11-09-guide-et-corrections.md`), enregistrée mot pour mot ; exigences EXT-45 à EXT-55 ajoutées à `docs/01` et à la matrice avec l'autorisation explicite de l'utilisateur. Décisions : [ADR-050](decisions/ADR-050-serie-guide-et-corrections.md).
