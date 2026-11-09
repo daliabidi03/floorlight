@@ -357,10 +357,15 @@ tasks:
       - node docs/captures/design/lighthouse.mjs
 
   rapport:
-    desc: Exporter le rapport technique (PDF) et la présentation (PDF, PPTX) de docs/rapport (environ 10 min)
+    desc: Exporter le rapport technique et le guide de compréhension (PDF) et la présentation (PDF, PPTX) de docs/rapport (environ 10 min)
     cmds:
       # Outils gratuits lancés par npx, versions figées dans le script (ADR-001)
       - node docs/rapport/exporter.mjs
+
+  guide:
+    desc: Exporter seulement le guide de compréhension en PDF (docs/rapport/guide-comprehension.pdf)
+    cmds:
+      - node docs/rapport/exporter.mjs guide
 
   # --- Développement ----------------------------------------------------------------------
   dev:web:

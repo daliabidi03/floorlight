@@ -421,6 +421,33 @@ L'administrateur gère efficacement :
 - **EXT-44 — Documentation finale à jour** : Renforce NFR-08.
   *Acceptation :* `docs/rapport` (rapport technique, présentation, démo) et `docs/soutenance.md` décrivent l'état réel final ; rien n'est inventé.
 
+### Série du 09/11/2026 (EXT-45 à EXT-55, ajoutées avec l'autorisation explicite de l'utilisateur)
+
+Demande enregistrée mot pour mot dans `docs/demandes/2026-11-09-guide-et-corrections.md`.
+
+- **EXT-45 — Guide de compréhension pour la soutenance** : Renforce NFR-08.
+  *Acceptation :* `docs/rapport/guide-comprehension.md`, exporté en PDF, 20 pages au plus, en français facile, en tableaux ; il couvre le projet en une page, l'architecture et la raison de chaque technologie, la source et la nature de chaque donnée, chaque écran rôle par rôle (10 captures au plus), chaque modèle d'IA (données, préparation, méthode, protection contre la fuite d'information, référence, résultat, XAI, où le voir), les formules clés avec un exemple chiffré, la sécurité, les tests, la chronologie, les limites, 25 questions probables du jury avec leur réponse et un glossaire ; chaque fait vient du dépôt, une colonne « D'où ça vient » cite le fichier, l'ADR ou le lien officiel.
+- **EXT-46 — Thème mémorisé sur toutes les routes** : Renforce NFR-04.
+  *Acceptation :* le thème choisi reste le même d'une page à l'autre et après rechargement, pour un visiteur comme pour un compte connecté ; il est appliqué avant le premier affichage (aucun flash du mauvais thème) ; un test le reproduit et le vérifie sur les routes publiques, client et administration.
+- **EXT-47 — Salle des jeux : accès complet de l'administrateur** : Renforce EXT-40, ADM-08.
+  *Acceptation :* pour un administrateur, tous les chapitres et tous les niveaux sont ouverts ; il peut jouer pour tester ; ses parties n'entrent jamais au classement ; vérifié côté serveur.
+- **EXT-48 — Suivi des joueurs** : Renforce ADM-09, FOR-07.
+  *Acceptation :* écran d'administration « Suivi des joueurs » : pour chaque utilisateur, leçons de l'Académie lues, niveaux joués, tentatives, score, niveau atteint, temps passé et dernière activité ; recherche, filtres et export CSV ; chaque chiffre vient de l'API.
+- **EXT-49 — Contrôle de la Salle des jeux par l'administrateur** : Renforce ADM-06, ADM-10, SEC-07.
+  *Acceptation :* l'administrateur ouvre ou ferme un niveau pour un utilisateur, remet sa progression à zéro, active ou désactive un niveau, et modifie le capital, la durée et la perte autorisée d'un niveau ; chaque action est vérifiée côté serveur (rôle, bornes) et écrite au journal d'audit.
+- **EXT-50 — Connexion avec Google et Microsoft** : Renforce SEC-01.
+  *Acceptation :* connexion OpenID Connect avec le flux code + PKCE (état et nonce vérifiés) ; un nouveau compte est créé au rôle TRADER ; un compte existant se relie depuis le profil ; aucune liaison automatique sur une adresse non vérifiée par le fournisseur (confirmation par un lien envoyé par e-mail) ; clés uniquement dans `.env` ; tests avec un faux fournisseur OIDC dans Docker ; guide `docs/guides/connexion-sociale.md` pour créer les clés gratuites.
+- **EXT-51 — Sign in with Apple préparé** : Renforce SEC-01.
+  *Acceptation :* le code existe derrière une configuration ; le bouton n'apparaît que si les clés sont présentes ; un ADR explique pourquoi il reste éteint à 0 € (programme développeur payant, domaine réel).
+- **EXT-52 — E-mails de vérification et de sécurité** : Renforce SEC-01, SEC-05.
+  *Acceptation :* confirmation de l'adresse à l'inscription, confirmation d'un changement d'adresse, confirmation de la liaison d'un compte, alerte de nouvelle connexion, alerte de changement de 2FA ; reçus dans Mailpit en local ; envoi réel optionnel par SMTP (Gmail, mot de passe d'application lu dans `.env`), documenté.
+- **EXT-53 — Notifications en temps réel** : Renforce UI-08.
+  *Acceptation :* une cloche dans la barre du haut avec le nombre de non lues ; notifications enregistrées en base et poussées par WebSocket : ordre exécuté ou rejeté, stop déclenché, alerte de prix, job terminé (backtest, stress test, entraînement), niveau réussi ou débloqué, résultat de concours, sécurité (nouvelle connexion, 2FA), annonce ; panneau avec « marquer comme lu », « tout marquer comme lu », filtre par type et lien vers l'écran concerné ; page « Toutes les notifications ».
+- **EXT-54 — Préférences de notification** : Renforce EXT-53.
+  *Acceptation :* pour chaque type, l'utilisateur choisit : dans l'application, par e-mail, ou désactivé ; le choix est respecté côté serveur.
+- **EXT-55 — Annonces de l'administration** : Renforce ADM-01, SEC-07.
+  *Acceptation :* l'administrateur envoie une annonce à tous ou à un rôle et voit ce qui a été envoyé ; chaque envoi est audité.
+
 ---
 
 ## 13. Exigences non fonctionnelles (ajouts de l'équipe)

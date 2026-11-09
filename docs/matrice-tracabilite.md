@@ -1,13 +1,13 @@
 # Matrice de traçabilité — Floorlight
 
 > Exigence → phase → service et module → écran / endpoint → tests → statut.
-> Source des exigences : [`docs/01-cahier-des-charges.md`](01-cahier-des-charges.md) (188 identifiants, tous repris ici ; NFR-11 à NFR-13 ajoutées le 27/10/2026, EXT-11 le 29/10/2026, EXT-10, EXT-12 et EXT-13 le 31/10/2026, EXT-14 à EXT-16 le 31/10/2026, EXT-17 à EXT-44 le 07/11/2026). Plan des phases : [`PROMPTS.md`](../PROMPTS.md).
+> Source des exigences : [`docs/01-cahier-des-charges.md`](01-cahier-des-charges.md) (199 identifiants, tous repris ici ; NFR-11 à NFR-13 ajoutées le 27/10/2026, EXT-11 le 29/10/2026, EXT-10, EXT-12 et EXT-13 le 31/10/2026, EXT-14 à EXT-16 le 31/10/2026, EXT-17 à EXT-44 le 07/11/2026, EXT-45 à EXT-55 le 09/11/2026). Plan des phases : [`PROMPTS.md`](../PROMPTS.md).
 > Toutes les exigences sont obligatoires, y compris celles que le sujet formule au conditionnel (décision du 26/10/2026).
 > Mise à jour à chaque fin d'étape (CLAUDE.md, règle d'or 9). Une ligne ne passe à ✅ qu'avec une preuve dans la colonne « Tests » (test automatisé, commande ou capture).
 
 **Statuts :** ⬜ à faire · 🟨 en cours · ✅ fait et testé · ⏸ reportée (ajout de l'équipe mis en attente, ne bloque pas les autres phases)
 
-**Phases :** P0 Comprendre et planifier · P1 Socle et design system · P2 Identité, sécurité, audit · P2B Mise en ligne · P3 Marchés et données · P4 Trading, portefeuille, risque · P5 Stratégies et backtesting · P6 Académie et Arène · P7 IA marchés et XAI · P8 Stress testing bancaire et XAI · P9 Actuariat · P10 Administration et supervision · P11 Fonctionnalités originales · P12 Qualité finale et soutenance · P13 Série de travaux du 07/11/2026, lots 0 à 9.
+**Phases :** P0 Comprendre et planifier · P1 Socle et design system · P2 Identité, sécurité, audit · P2B Mise en ligne · P3 Marchés et données · P4 Trading, portefeuille, risque · P5 Stratégies et backtesting · P6 Académie et Arène · P7 IA marchés et XAI · P8 Stress testing bancaire et XAI · P9 Actuariat · P10 Administration et supervision · P11 Fonctionnalités originales · P12 Qualité finale et soutenance · P13 Série de travaux du 07/11/2026, lots 0 à 9 · P14 Série du 09/11/2026 (guide, corrections, connexion sociale, notifications).
 Quand deux phases sont indiquées, la première construit l'exigence, la seconde la complète ou la vérifie.
 
 Les colonnes « Service · module » et « Écran » indiquent la **cible prévue** (voir `docs/architecture.md` et `docs/02-design-et-ux.md` §5) ; elles sont corrigées si l'implémentation diffère. Les endpoints sont ajoutés au moment de l'implémentation.
@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 185 |
+| ✅ fait et testé | 186 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 0 |
+| ⬜ à faire | 10 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -262,6 +262,17 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-42** | Harmonisation au niveau de référence | P13 lots 8 et 9 | core-api (V68) · web `dashboard`, `markets`, `shared/ui` | tableau de bord · `/markets/:symbol` (« Suivre ») · `GET/PUT/DELETE /api/v1/me/watchlist` | liste de suivi (50 au plus, export et effacement avec le compte : `WatchlistIntegrationTest`, `WatchButton.test.tsx`), carte de chaleur des 62 vedettes (`heatmap.test.ts`, `MarketWidgets.test.tsx`), calendrier macro au tableau de bord, dispositions par défaut (`DashboardDefaultsTest`, `DashboardApiIntegrationTest`, `e2e/dashboard.spec.ts` mis à jour) · ADR-048 · parcours réels verts sur la plateforme le 08/11/2026 (journal, fusion des lots 4 à 8) · lot 9 : tableau de bord à 768 px, l'essentiel d'abord ; « Acheter » collé en bas de l'écran sous 1 024 px (`responsive.spec.ts`) ; « Banques à tester » jamais vide sans explication (`StressTestingPage.test.tsx`) · ADR-049 D4 à D6 | ✅ |
 | **EXT-43** | Relecture à 768 px et critique indépendante | P13 lots 8 et 9 | web | tous les écrans | 71 écrans à 768 px, sombre et clair, sans débordement horizontal (interface seule, réponses réelles exportées) ; critique indépendante sur 17 captures et la grille de `docs/02` §11 ; corrigé : en-têtes à plusieurs boutons, colonnes de la liste des marchés, ombre des tableaux qui défilent, séparateur des milliers des grands chiffres, pas de cotation 0,01, accords, bouton de l'Académie (`responsive.spec.ts`, `DataTable.test.tsx`, `KpiCard.test.tsx`, `MarketsPage.test.tsx`) ; reporté avec sa raison au journal · lot 9 : un seul composant d'onglets (`Tabs.test.tsx`), lien de retour et badge de nature à un seul emplacement de l'en-tête (`PageHeader`, `BackLink`), parcours réels de tous les écrans à onglets · ADR-049 D1 et D2 | ✅ |
 | **EXT-44** | Documentation finale à jour | P13 lots 8 et 9 | documentation | `docs/rapport` · `docs/soutenance.md` | rapport technique (chiffres du 08/11/2026, modules, couverture par section, limites, 48 ADR), présentation (Salle des jeux, chiffres), démonstration, guide de soutenance (scénario, 23 questions, limites) · lot 9 : comptes du passage final au §13 (4 778 tests, dont 343 cas de parcours ; Lighthouse 92, accessibilité 100, décalage 0), 49 ADR, 185 exigences faites ; export `task rapport` du 08/11/2026 : `rapport-technique.pdf` (34 pages), `presentation.pdf` et `presentation.pptx` (17 diapositives) | ✅ |
+| **EXT-45** | Guide de compréhension pour la soutenance | P14 partie 1 | documentation · `docs/rapport/exporter.mjs` | `docs/rapport/guide-comprehension.md` et `.pdf` (`task guide`) | 18 pages ; 11 sections demandées ; chiffres relevés dans la base et le dépôt le 09/11/2026 ; colonne « D'où ça vient » ; 10 captures de la plateforme réelle (console propre) ; export vérifié page par page · ADR-050 D1 | ✅ |
+| **EXT-46** | Thème mémorisé sur toutes les routes | P14 partie 2 | web `shared` · core-api `identity` | toutes les routes | — | ⬜ |
+| **EXT-47** | Salle des jeux : accès complet de l'administrateur | P14 partie 2 | market-engine `game_room` · core-api | `/game-room` | — | ⬜ |
+| **EXT-48** | Suivi des joueurs | P14 partie 2 | core-api · market-engine · web `admin` | administration | — | ⬜ |
+| **EXT-49** | Contrôle de la Salle des jeux par l'administrateur | P14 partie 2 | market-engine · core-api `admin`, `audit` · web `admin` | administration | — | ⬜ |
+| **EXT-50** | Connexion avec Google et Microsoft | P14 partie 3 | core-api `identity` · web `auth`, `profile` | `/login`, profil | — | ⬜ |
+| **EXT-51** | Sign in with Apple préparé | P14 partie 3 | core-api `identity` · web `auth` | `/login` | — | ⬜ |
+| **EXT-52** | E-mails de vérification et de sécurité | P14 partie 3 | core-api `identity` | Mailpit | — | ⬜ |
+| **EXT-53** | Notifications en temps réel | P14 partie 4 | core-api `notifications` · web | barre du haut, `/notifications` | — | ⬜ |
+| **EXT-54** | Préférences de notification | P14 partie 4 | core-api · web `profile` | profil | — | ⬜ |
+| **EXT-55** | Annonces de l'administration | P14 partie 4 | core-api `admin`, `audit` · web `admin` | administration | — | ⬜ |
 
 ### 13. Exigences non fonctionnelles (ajouts de l'équipe)
 
