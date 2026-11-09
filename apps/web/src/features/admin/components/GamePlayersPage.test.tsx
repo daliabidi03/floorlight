@@ -170,6 +170,23 @@ describe("Suivi des joueurs (EXT-48, EXT-49)", () => {
     expect(within(table).queryByRole("row", { name: /Carole A\./ })).not.toBeInTheDocument();
   });
 
+  it("nomme les rôles en français, dans la liste comme dans le filtre", async () => {
+    const user = userEvent.setup();
+    openScreen();
+
+    const table = await screen.findByRole("table", { name: "Joueurs" });
+    const alice = within(table).getByRole("row", { name: /Alice B\./ });
+    expect(alice).toHaveTextContent("Trader");
+    expect(alice).not.toHaveTextContent("TRADER");
+    const roleFilter = screen.getByLabelText("Rôle");
+    expect(within(roleFilter).getByRole("option", { name: "Analyste" })).toBeInTheDocument();
+    expect(within(roleFilter).queryByRole("option", { name: "ANALYST" })).not.toBeInTheDocument();
+
+    await user.selectOptions(roleFilter, "Analyste");
+    expect(within(table).queryByRole("row", { name: /Alice B\./ })).not.toBeInTheDocument();
+    expect(within(table).getByRole("row", { name: /Carole A\./ })).toBeInTheDocument();
+  });
+
   it("ouvre un niveau pour un joueur et remet sa progression à zéro après confirmation", async () => {
     const user = userEvent.setup();
     const { sent } = openScreen();

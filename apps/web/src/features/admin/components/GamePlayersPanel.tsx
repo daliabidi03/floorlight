@@ -1,6 +1,7 @@
 import { Settings2 } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { ALL_ROLES, ROLE_LABELS } from "@/features/auth/utils/roles";
 import { formatDateTime, formatDuration, formatNumber } from "@/shared/i18n/format";
 import type { PlayerFollowUpResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
@@ -22,11 +23,13 @@ type Activity = "all" | "played" | "never";
 
 const ROLE_OPTIONS = [
   { value: "", label: "Tous les rôles" },
-  { value: "TRADER", label: "TRADER" },
-  { value: "ANALYST", label: "ANALYST" },
-  { value: "INSTRUCTOR", label: "INSTRUCTOR" },
-  { value: "ADMIN", label: "ADMIN" },
+  ...ALL_ROLES.map((role) => ({ value: role, label: ROLE_LABELS[role] ?? role })),
 ];
+
+/** Les rôles d'un joueur en français (« Trader, Analyste »), jamais leur code. */
+function rolesOf(player: PlayerFollowUpResponse): string {
+  return player.roles.map((role) => ROLE_LABELS[role] ?? role).join(", ");
+}
 
 const ACTIVITY_OPTIONS: { value: Activity; label: string }[] = [
   { value: "all", label: "Tous" },
@@ -102,7 +105,7 @@ export function GamePlayersPanel() {
           getRowId={(player) => player.playerId}
           rows={shown}
           hasCardsOnPhone
-          csvOnlyColumns={[{ header: "Rôles", value: (player) => player.roles.join(" ") }]}
+          csvOnlyColumns={[{ header: "Rôles", value: rolesOf }]}
           emptyState={
             <EmptyState
               title="Aucun joueur ne correspond"
@@ -117,7 +120,7 @@ export function GamePlayersPanel() {
                 <span className="flex flex-col">
                   <span className="font-medium">{player.displayName}</span>
                   <span className="text-xs text-text-muted">
-                    {player.roles.join(", ")}
+                    {rolesOf(player)}
                     {player.isDemo ? " · démonstration" : ""}
                   </span>
                 </span>
