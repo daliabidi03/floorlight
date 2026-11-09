@@ -8,6 +8,7 @@ import {
   formatDayWithWeekday,
   formatDateTime,
   formatDateTimeSeconds,
+  formatDuration,
   formatMoney,
   formatNumber,
   formatPercent,
@@ -111,5 +112,15 @@ describe("formatRelativeTime", () => {
 
   it("au-delà d'une semaine, donne la date", () => {
     expect(formatRelativeTime("2026-10-01T10:00:00Z", now)).toBe("01/10/2026");
+  });
+});
+
+describe("formatDuration", () => {
+  it("arrondit à la minute et passe aux heures au-delà de 60 minutes", () => {
+    expect(formatDuration(0)).toBe("0 min");
+    expect(formatDuration(45)).toBe("< 1 min");
+    expect(formatDuration(720)).toBe("12 min");
+    expect(formatDuration(3_900)).toBe("1 h 05 min");
+    expect(formatDuration(90_000)).toBe("25 h 00 min");
   });
 });

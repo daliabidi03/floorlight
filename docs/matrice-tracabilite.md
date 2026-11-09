@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 186 |
+| ✅ fait et testé | 190 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 10 |
+| ⬜ à faire | 6 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -263,10 +263,10 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-43** | Relecture à 768 px et critique indépendante | P13 lots 8 et 9 | web | tous les écrans | 71 écrans à 768 px, sombre et clair, sans débordement horizontal (interface seule, réponses réelles exportées) ; critique indépendante sur 17 captures et la grille de `docs/02` §11 ; corrigé : en-têtes à plusieurs boutons, colonnes de la liste des marchés, ombre des tableaux qui défilent, séparateur des milliers des grands chiffres, pas de cotation 0,01, accords, bouton de l'Académie (`responsive.spec.ts`, `DataTable.test.tsx`, `KpiCard.test.tsx`, `MarketsPage.test.tsx`) ; reporté avec sa raison au journal · lot 9 : un seul composant d'onglets (`Tabs.test.tsx`), lien de retour et badge de nature à un seul emplacement de l'en-tête (`PageHeader`, `BackLink`), parcours réels de tous les écrans à onglets · ADR-049 D1 et D2 | ✅ |
 | **EXT-44** | Documentation finale à jour | P13 lots 8 et 9 | documentation | `docs/rapport` · `docs/soutenance.md` | rapport technique (chiffres du 08/11/2026, modules, couverture par section, limites, 48 ADR), présentation (Salle des jeux, chiffres), démonstration, guide de soutenance (scénario, 23 questions, limites) · lot 9 : comptes du passage final au §13 (4 778 tests, dont 343 cas de parcours ; Lighthouse 92, accessibilité 100, décalage 0), 49 ADR, 185 exigences faites ; export `task rapport` du 08/11/2026 : `rapport-technique.pdf` (34 pages), `presentation.pdf` et `presentation.pptx` (17 diapositives) | ✅ |
 | **EXT-45** | Guide de compréhension pour la soutenance | P14 partie 1 | documentation · `docs/rapport/exporter.mjs` | `docs/rapport/guide-comprehension.md` et `.pdf` (`task guide`) | 18 pages ; 11 sections demandées ; chiffres relevés dans la base et le dépôt le 09/11/2026 ; colonne « D'où ça vient » ; 10 captures de la plateforme réelle (console propre) ; export vérifié page par page · ADR-050 D1 | ✅ |
-| **EXT-46** | Thème mémorisé sur toutes les routes | P14 partie 2 | web `shared` · core-api `identity` | toutes les routes | — | ⬜ |
-| **EXT-47** | Salle des jeux : accès complet de l'administrateur | P14 partie 2 | market-engine `game_room` · core-api | `/game-room` | — | ⬜ |
-| **EXT-48** | Suivi des joueurs | P14 partie 2 | core-api · market-engine · web `admin` | administration | — | ⬜ |
-| **EXT-49** | Contrôle de la Salle des jeux par l'administrateur | P14 partie 2 | market-engine · core-api `admin`, `audit` · web `admin` | administration | — | ⬜ |
+| **EXT-46** | Thème mémorisé sur toutes les routes | P14 partie 2 | web `shared` (`PreferencesSync` à la racine) · core-api `identity` | toutes les routes | `usePreferencesSync.test.tsx` (échoue sur l'ancien code) ; `e2e/theme.spec.ts` : visiteur sur les pages publiques, compte connecté sur les pages client, publiques et d'administration, rechargées ou non, autre navigateur ; chaque thème posé sur `<html>` relevé dès le premier octet (aucun éclair) ; vert sur l'interface et sur la plateforme réelle · ADR-050 D2 | ✅ |
+| **EXT-47** | Salle des jeux : accès complet de l'administrateur | P14 partie 2 | market-engine `game_room` · core-api (V70, permission `game_room:manage`) | `/game-room` | `tests/domain/test_game_room.py`, `test_game_room_admin_integration.py` (parties de test hors classement, niveau désactivé ouvert à l'administrateur) ; `UserAdministrationIntegrationTest` (26 permissions) ; `e2e/game-room-admin.spec.ts` (« Mode test de l'administration », niveau 20 jouable) · ADR-050 D3 | ✅ |
+| **EXT-48** | Suivi des joueurs | P14 partie 2 | core-api `admin` (`AccountRoster`, `LearningSummaries`) · market-engine (route interne des joueurs) · web `admin` | `/admin/players` | `PlayerFollowUpServiceTest`, `PlayerFollowUpIntegrationTest` ; `GamePlayersPage.test.tsx` (leçons, niveaux, score, temps passé, recherche, filtres, CSV, rôles en français) ; `e2e/game-room-admin.spec.ts` et l'audit du site en administrateur sur la plateforme réelle · ADR-050 D4 | ✅ |
+| **EXT-49** | Contrôle de la Salle des jeux par l'administrateur | P14 partie 2 | market-engine (`game_room_admin`, boîte d'envoi d'audit) · core-api `admin`, `audit` · web `admin` | `/admin/players` (joueur, onglet « Niveaux ») | `test_game_room_admin_integration.py` (ouvrir ou fermer pour un joueur, remise à zéro marquée sans effacement, activer ou désactiver, capital, durée, perte autorisée, bornes, rôle, audit) ; `GamePlayersPage.test.tsx` ; `e2e/game-room-admin.spec.ts` (niveau ouvert puis refermé pour un joueur, perte autorisée réglée puis rétablie) · ADR-050 D5 | ✅ |
 | **EXT-50** | Connexion avec Google et Microsoft | P14 partie 3 | core-api `identity` · web `auth`, `profile` | `/login`, profil | — | ⬜ |
 | **EXT-51** | Sign in with Apple préparé | P14 partie 3 | core-api `identity` · web `auth` | `/login` | — | ⬜ |
 | **EXT-52** | E-mails de vérification et de sécurité | P14 partie 3 | core-api `identity` | Mailpit | — | ⬜ |

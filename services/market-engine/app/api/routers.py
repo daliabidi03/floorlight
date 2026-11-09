@@ -26,6 +26,7 @@ from app.api import (
     execution_parameters,
     fundamentals,
     game_room,
+    game_room_admin,
     health,
     indicators,
     instrument_admin,
@@ -94,6 +95,7 @@ protected_router.include_router(option_lab.router)
 protected_router.include_router(pairs_backtests.router)
 protected_router.include_router(scenarios.router)
 protected_router.include_router(game_room.router)
+protected_router.include_router(game_room_admin.router)
 protected_router.include_router(scenario_admin.router)
 protected_router.include_router(jobs.router)
 protected_router.include_router(fundamentals.router)

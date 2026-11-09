@@ -181,3 +181,23 @@ export function formatRelativeTime(value: Date | string, now: Date = new Date())
   }
   return "à l'instant";
 }
+
+const SECONDS_PER_MINUTE = 60;
+const MINUTES_PER_HOUR = 60;
+
+/**
+ * Une durée en secondes, arrondie à la minute : 45 → « < 1 min », 720 → « 12 min »,
+ * 3 900 → « 1 h 05 min », 0 → « 0 min ».
+ */
+export function formatDuration(seconds: number): string {
+  if (seconds > 0 && seconds < SECONDS_PER_MINUTE) {
+    return "< 1 min";
+  }
+  const minutes = Math.round(seconds / SECONDS_PER_MINUTE);
+  const hours = Math.floor(minutes / MINUTES_PER_HOUR);
+  const rest = minutes % MINUTES_PER_HOUR;
+  if (hours === 0) {
+    return `${String(rest)} min`;
+  }
+  return `${formatPlainNumber(hours)} h ${String(rest).padStart(2, "0")} min`;
+}

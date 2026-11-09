@@ -16,7 +16,7 @@ from uuid import UUID, uuid4
 from app.domain.candles import CandleSeries, Timeframe
 from app.domain.instrument import AssetClass
 from app.domain.scenarios.debrief import Debrief, debrief_of, reference_values
-from app.domain.scenarios.definition import HistoricalReplay
+from app.domain.scenarios.definition import HistoricalReplay, Scenario
 from app.domain.scenarios.game import (
     RunState,
     ScenarioOrder,
@@ -73,11 +73,18 @@ class ScenarioService:
     def playable(self) -> list[StoredScenario]:
         return self.scenarios.list_scenarios(include_archived=False)
 
-    def start(self, owner_id: UUID, code: str) -> RunView:
+    def start(
+        self,
+        owner_id: UUID,
+        code: str,
+        adjust: Callable[[Scenario], Scenario] | None = None,
+    ) -> RunView:
+        """Une partie commence. `adjust` donne le scénario tel qu'un niveau de la Salle des jeux le
+        fait jouer (capital, durée : EXT-49) ; la partie garde cette version."""
         stored = self.scenarios.find_scenario(code)
         if stored is None or stored.is_archived:
             raise NotFoundError("SCENARIO_NOT_FOUND", "Aucun scénario jouable de ce nom.")
-        scenario = stored.scenario
+        scenario = stored.scenario if adjust is None else adjust(stored.scenario)
         seed = secrets.randbits(SEED_BITS)
         closes = (
             generate_closes(scenario, seed)

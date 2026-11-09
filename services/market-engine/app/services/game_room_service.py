@@ -13,7 +13,9 @@ from uuid import UUID, uuid4
 from app.domain.game_room import (
     Level,
     LevelOutcome,
+    adjusted_scenario,
     drawdown_of,
+    level_is_open,
     level_report,
     outcome_of,
     total_score,
@@ -64,6 +66,8 @@ class LevelProgress:
     is_passed: bool
     best_score: int | None
     attempts: int
+    # Désactivé par l'administrateur (EXT-49) : fermé à tous les joueurs
+    is_enabled: bool
     # Les places des instruments rejoués, pour une crise réelle (EXT-26) ; aucune sinon
     places: list[ListingPlace]
 
@@ -73,6 +77,8 @@ class GameOverview:
     chapters: list[Chapter]
     levels: list[LevelProgress]
     total_score: int
+    # Un administrateur qui teste (EXT-47) : tout est ouvert, rien n'est classé
+    is_tester: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,9 +116,11 @@ class GameRoomService:
         self.scenarios = scenarios
         self.clock = clock
 
-    def overview(self, owner_id: UUID) -> GameOverview:
+    def overview(self, owner_id: UUID, is_tester: bool = False) -> GameOverview:
+        """Les niveaux de ce joueur. `is_tester` : un administrateur qui teste (EXT-47)."""
         levels = self.repository.levels()
         runs = self.repository.runs_of(owner_id)
+        access = self.repository.access_of(owner_id)
         best: dict[str, int] = {}
         for run in runs:
             if run.status == PASSED and run.score is not None:
@@ -137,25 +145,42 @@ class GameRoomService:
                     level=level,
                     scenario_title=_title_of(definitions, level),
                     scenario_summary=_summary_of(definitions, level),
-                    is_open=level.code in opened and level.scenario_code in definitions,
+                    is_open=level_is_open(
+                        level,
+                        unlocked=opened,
+                        access=access,
+                        is_tester=is_tester,
+                        is_playable=level.scenario_code in definitions,
+                    ),
                     is_passed=level.code in best,
                     best_score=best.get(level.code),
                     attempts=sum(1 for run in runs if run.level_code == level.code),
+                    is_enabled=level.is_enabled,
                     places=_places_of(definitions, level, places),
                 )
                 for level in levels
             ],
             total_score=total_score(best),
+            is_tester=is_tester,
         )
 
-    def start(self, owner_id: UUID, level_code: str) -> GameRunView:
+    def start(self, owner_id: UUID, level_code: str, is_tester: bool = False) -> GameRunView:
         level = self._level(level_code)
-        overview = self.overview(owner_id)
-        if not any(item.level.code == level_code and item.is_open for item in overview.levels):
+        overview = self.overview(owner_id, is_tester)
+        progress = next(item for item in overview.levels if item.level.code == level_code)
+        if not progress.is_open:
+            if not level.is_enabled:
+                raise RuleViolationError(
+                    "LEVEL_DISABLED", "Ce niveau est fermé pour l'instant par l'administration."
+                )
             raise RuleViolationError(
                 "LEVEL_LOCKED", "Ce niveau s'ouvre quand le précédent est réussi."
             )
-        scenario = self.scenarios.start(owner_id, level.scenario_code)
+        scenario = self.scenarios.start(
+            owner_id,
+            level.scenario_code,
+            lambda definition: adjusted_scenario(definition, level),
+        )
         run = GameRun(
             id=uuid4(),
             owner_id=owner_id,
@@ -168,6 +193,7 @@ class GameRoomService:
             report=None,
             started_at=self.clock(),
             finished_at=None,
+            is_test=is_tester,
         )
         self.repository.insert_run(run)
         return self._view(run, level, scenario)
@@ -232,6 +258,7 @@ class GameRoomService:
             report={"happened": list(happened), "better": list(better)},
             started_at=run.started_at,
             finished_at=self.clock(),
+            is_test=run.is_test,
         )
 
     def _view(self, run: GameRun, level: Level, scenario: RunView) -> GameRunView:
