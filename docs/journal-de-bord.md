@@ -5,6 +5,24 @@
 
 ---
 
+## 09/11/2026 — Série « guide et corrections », partie 1 : guide de compréhension
+
+Demande du 09/11/2026 (`docs/demandes/2026-11-09-guide-et-corrections.md`), enregistrée mot pour mot ; exigences EXT-45 à EXT-55 ajoutées à `docs/01` et à la matrice avec l'autorisation explicite de l'utilisateur. Décisions : [ADR-050](decisions/ADR-050-serie-guide-et-corrections.md).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Enregistrer la demande, ajouter les exigences | `docs/demandes/2026-11-09-guide-et-corrections.md` ; EXT-45 à EXT-55 (199 exigences) | `docs/01`, matrice |
+| Guide de compréhension, PDF, 20 pages au plus | `docs/rapport/guide-comprehension.md`, PDF de 18 pages (`task guide`) | export relu page par page |
+| Les 11 sections | projet, architecture, données, écrans par rôle, IA modèle par modèle, formules, sécurité et tests, chronologie, limites, 25 questions, glossaire | sommaire du guide |
+| Chaque fait vient du dépôt | chiffres relevés dans la base (modèles d'IA, catalogue, permissions) et dans les ADR ; colonne « D'où ça vient » | tables `ai.*`, `market.*`, `core.*` |
+| 10 captures au plus | 10 captures neuves de la plateforme réelle, console propre | `docs/rapport/captures/guide/` |
+
+**Relevé en passant, pour la partie 5 :** la phrase « erreur moyenne de 2,83 % contre 2,83 % » de la prédiction IA paraît contradictoire (écart sous l'arrondi) ; des produits d'actuariat laissés par les parcours de test restent sur le compte de démonstration de l'analyste. Le rapport technique a aussi des passages du 02/11 périmés (§5, §8, §9, §17) : repris à la mise à jour finale.
+
+**Prochaine étape :** partie 2, correction du thème.
+
+---
+
 ## 08/11/2026 — Lot 9 « reports » : vérifié sur la plateforme
 
 Demande du 08/11/2026 (`docs/demandes/2026-11-08-verification-fusion-et-lot-9.md`), étapes 3 et 4. Branche `feature/EXT-24-reports-lot-9`, décisions dans [ADR-049](decisions/ADR-049-lot-9-reports.md).

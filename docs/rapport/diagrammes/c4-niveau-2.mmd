@@ -1,19 +1,23 @@
 flowchart TB
   nav["Navigateur<br/>React 19 · TypeScript"]
-  subgraph plateforme["Floorlight (Docker Compose)"]
+  subgraph plateforme["Floorlight (Docker Compose, 19 services)"]
     web["web<br/>Nginx : HTTPS, fichiers de l'interface"]
     gw["gateway<br/>Spring Cloud Gateway<br/>JWT · débit · CORS · correlation-id"]
-    core["core-api<br/>Spring Boot 4.1 · Spring Modulith<br/>identité · ordres · portefeuilles · risque · audit · WebSocket"]
-    me["market-engine<br/>FastAPI<br/>catalogue · bougies · modèle d'exécution · backtests · actualités"]
+    core["core-api<br/>Spring Boot 4.1 · Spring Modulith<br/>identité · ordres · portefeuilles · risque · formation · audit · WebSocket"]
+    me["market-engine<br/>FastAPI<br/>catalogue · bougies · modèle d'exécution · backtests · Salle des jeux"]
     feed["market-feed<br/>fil des prix (3 modes)"]
     news["news-feed<br/>collecte RSS"]
     official["official-data<br/>courbes, macro, calendriers"]
-    jobs["market-jobs<br/>calculs longs (backtests)"]
-    ai["ai-service<br/>FastAPI (Phase 7)"]
-    rl["risk-lab<br/>FastAPI (Phases 8–9)"]
+    mjobs["market-jobs<br/>backtests, calculs longs"]
+    ai["ai-service<br/>FastAPI<br/>tendance · sentiment · score · agent · XAI"]
+    aijobs["ai-jobs<br/>entraînements"]
+    rl["risk-lab<br/>FastAPI<br/>stress testing · actuariat · XAI"]
+    rljobs["risk-jobs<br/>stress tests, provisions"]
     pg[("PostgreSQL 18<br/>schémas core · market · ai · risklab")]
     redis[("Redis 8<br/>prix en direct · débit · jobs")]
     obs["Prometheus · Grafana · MLflow"]
+    mail["Mailpit<br/>e-mails en local"]
+    backup["backup<br/>sauvegarde quotidienne"]
   end
   nav -->|"HTTPS 5443"| web
   web -->|"/api, /ws"| gw
@@ -22,14 +26,21 @@ flowchart TB
   gw -->|"/api/v1/ai/**"| ai
   gw -->|"/api/v1/risk-lab/**"| rl
   core -->|"REST interne<br/>exécution, risque"| me
+  ai -->|"REST interne<br/>historique"| me
   feed -->|"publie market.ticks.SYMBOLE"| redis
   redis -->|"abonnement"| core
   core --> pg
   me --> pg
+  ai --> pg
+  rl --> pg
   feed --> pg
   news --> pg
   official --> pg
-  jobs --> pg
-  jobs -->|"jobs.events"| redis
+  mjobs --> pg
+  aijobs --> pg
+  rljobs --> pg
+  mjobs -->|"jobs.events"| redis
   gw -->|"quotas"| redis
-  obs -.->|"métriques"| core
+  core -->|"SMTP"| mail
+  backup --> pg
+  obs -.->|"métriques, modèles"| ai
