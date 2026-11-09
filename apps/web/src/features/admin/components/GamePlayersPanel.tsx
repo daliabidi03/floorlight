@@ -101,6 +101,8 @@ export function GamePlayersPanel() {
           csvFileName="suivi-des-joueurs"
           getRowId={(player) => player.playerId}
           rows={shown}
+          hasCardsOnPhone
+          csvOnlyColumns={[{ header: "Rôles", value: (player) => player.roles.join(" ") }]}
           emptyState={
             <EmptyState
               title="Aucun joueur ne correspond"
@@ -122,12 +124,6 @@ export function GamePlayersPanel() {
               ),
               sortValue: (player) => player.displayName.toLocaleLowerCase("fr"),
               csvValue: (player) => player.displayName,
-            },
-            {
-              key: "roles",
-              header: "Rôles",
-              render: (player) => player.roles.join(", "),
-              csvValue: (player) => player.roles.join(" "),
             },
             {
               key: "lessons",

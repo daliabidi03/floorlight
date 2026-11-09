@@ -76,7 +76,7 @@ test.describe("Salle des jeux administrée (plateforme réelle)", () => {
     await expect(levels.getByRole("row")).toHaveCount(21);
 
     const setLoss = async (percent: string) => {
-      await levels.getByRole("button", { name: "Régler le niveau 1" }).click();
+      await levels.getByRole("button", { name: "Régler le niveau 1", exact: true }).click();
       const dialog = page.getByRole("dialog", { name: /Régler le niveau 1/ });
       await dialog.getByLabel("Perte autorisée depuis le plus haut (%)").fill(percent);
       const saved = page.waitForResponse(

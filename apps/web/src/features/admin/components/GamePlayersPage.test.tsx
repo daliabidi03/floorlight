@@ -205,8 +205,8 @@ describe("Suivi des joueurs (EXT-48, EXT-49)", () => {
     const table = await screen.findByRole("table", { name: "Niveaux de la Salle des jeux" });
     await user.click(within(table).getByRole("button", { name: "Régler le niveau 10" }));
     let dialog = await screen.findByRole("dialog", { name: /Régler le niveau 10/ });
-    expect(within(dialog).getByLabelText(/Durée \(séances\)/)).toBeDisabled();
-    expect(within(dialog).getByText(/Une crise réelle garde sa durée/)).toBeInTheDocument();
+    expect(within(dialog).getByLabelText("Durée (séances)")).toBeDisabled();
+    expect(within(dialog).getByText(/une crise réelle garde sa durée/)).toBeInTheDocument();
     await user.click(within(dialog).getByRole("button", { name: "Annuler" }));
 
     await user.click(within(table).getByRole("button", { name: "Régler le niveau 1" }));
@@ -220,8 +220,8 @@ describe("Suivi des joueurs (EXT-48, EXT-49)", () => {
 
     await user.clear(loss);
     await user.type(loss, "20");
-    await user.type(within(dialog).getByLabelText(/Capital de départ/), "50000");
-    await user.type(within(dialog).getByLabelText(/Durée \(séances\)/), "10");
+    await user.type(within(dialog).getByLabelText("Capital de départ (USD)"), "50000");
+    await user.type(within(dialog).getByLabelText("Durée (séances)"), "10");
     await user.click(within(dialog).getByRole("button", { name: "Enregistrer" }));
     await waitFor(() => {
       expect(sent.settings).toEqual([

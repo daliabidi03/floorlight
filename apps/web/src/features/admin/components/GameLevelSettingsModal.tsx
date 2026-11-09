@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 
+import { formatNumber } from "@/shared/i18n/format";
 import type { ManagedLevelResponse } from "@/shared/lib/api/generated/market-engine";
 import { Button } from "@/shared/ui/Button";
 import { Modal } from "@/shared/ui/Modal";
@@ -127,23 +128,24 @@ export function GameLevelSettingsModal({
           {...form.register("lossPercent")}
         />
         <TextField
-          label={`Capital de départ (USD) — vide : ${level.scenarioCapital} du scénario`}
+          label="Capital de départ (USD)"
+          hint={`Vide : ${formatNumber(level.scenarioCapital, 0)} USD, celui du scénario.`}
           inputMode="numeric"
           error={errors.capital?.message}
           {...form.register("capital")}
         />
         <TextField
-          label={`Durée (séances) — vide : ${String(level.scenarioSessionCount)} du scénario`}
+          label="Durée (séances)"
+          hint={
+            level.isDurationFixed
+              ? `${String(level.scenarioSessionCount)} séances : une crise réelle garde sa durée, ses séances sont celles qui ont eu lieu.`
+              : `Vide : ${String(level.scenarioSessionCount)} séances, celle du scénario.`
+          }
           inputMode="numeric"
           disabled={level.isDurationFixed}
           error={errors.sessions?.message}
           {...form.register("sessions")}
         />
-        {level.isDurationFixed && (
-          <p className="text-sm text-text-muted">
-            Une crise réelle garde sa durée : ses séances sont celles qui ont eu lieu.
-          </p>
-        )}
       </form>
     </Modal>
   );

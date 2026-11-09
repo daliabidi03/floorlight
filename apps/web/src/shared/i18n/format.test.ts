@@ -118,7 +118,7 @@ describe("formatRelativeTime", () => {
 describe("formatDuration", () => {
   it("arrondit à la minute et passe aux heures au-delà de 60 minutes", () => {
     expect(formatDuration(0)).toBe("0 min");
-    expect(formatDuration(45)).toBe("moins d'une minute");
+    expect(formatDuration(45)).toBe("< 1 min");
     expect(formatDuration(720)).toBe("12 min");
     expect(formatDuration(3_900)).toBe("1 h 05 min");
     expect(formatDuration(90_000)).toBe("25 h 00 min");

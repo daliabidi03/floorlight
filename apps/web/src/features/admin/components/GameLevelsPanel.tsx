@@ -13,7 +13,18 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { useManagedGameLevels } from "../hooks/useGamePlayers";
 import { GameLevelSettingsModal } from "./GameLevelSettingsModal";
 
-const SCENARIO_VALUE = "du scénario";
+// Les vingt niveaux tiennent sur une page : on les compare d'un coup d'œil
+const LEVELS_PER_PAGE = 25;
+
+/** Une valeur réglée, ou celle du scénario, dite sous le chiffre. */
+function ScenarioValue({ value, isScenario }: { value: string; isScenario: boolean }) {
+  return (
+    <span className="flex flex-col items-end">
+      <span>{value}</span>
+      {isScenario && <span className="font-sans text-xs text-text-muted">du scénario</span>}
+    </span>
+  );
+}
 
 /** Les niveaux et leurs réglages : activé, perte autorisée, capital et durée (EXT-49). */
 export function GameLevelsPanel() {
@@ -30,6 +41,7 @@ export function GameLevelsPanel() {
         <DataTable
           caption="Niveaux de la Salle des jeux"
           csvFileName="niveaux-salle-des-jeux"
+          pageSize={LEVELS_PER_PAGE}
           getRowId={(level) => level.code}
           rows={levels}
           emptyState={<EmptyState title="Aucun niveau" description="La Salle des jeux est vide." />}
@@ -73,20 +85,24 @@ export function GameLevelsPanel() {
               key: "capital",
               header: "Capital (USD)",
               isNumeric: true,
-              render: (level) =>
-                level.capital === null
-                  ? `${formatNumber(level.scenarioCapital, 0)} (${SCENARIO_VALUE})`
-                  : formatNumber(level.capital, 0),
+              render: (level) => (
+                <ScenarioValue
+                  value={formatNumber(level.capital ?? level.scenarioCapital, 0)}
+                  isScenario={level.capital === null}
+                />
+              ),
               csvValue: (level) => level.capital ?? level.scenarioCapital,
             },
             {
               key: "sessions",
-              header: "Durée",
+              header: "Séances",
               isNumeric: true,
-              render: (level) =>
-                level.sessionCount === null
-                  ? `${String(level.scenarioSessionCount)} séances (${SCENARIO_VALUE})`
-                  : `${String(level.sessionCount)} séances`,
+              render: (level) => (
+                <ScenarioValue
+                  value={String(level.sessionCount ?? level.scenarioSessionCount)}
+                  isScenario={level.sessionCount === null}
+                />
+              ),
               csvValue: (level) => String(level.sessionCount ?? level.scenarioSessionCount),
             },
             {
