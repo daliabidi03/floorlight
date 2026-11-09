@@ -205,7 +205,9 @@ class UserAdministrationIntegrationTest {
 
         assertThat(roles.size()).isEqualTo(4);
         assertThat(roles.toString()).contains("Administrateur").contains("stress_test:run");
-        assertThat(api.body(api.get("/api/v1/admin/permissions", adminToken)).size())
-                .isEqualTo(25);
+        // 25 permissions, plus « game_room:manage » de la Salle des jeux administrée (V70, EXT-47)
+        JsonNode permissions = api.body(api.get("/api/v1/admin/permissions", adminToken));
+        assertThat(permissions.size()).isEqualTo(26);
+        assertThat(permissions.toString()).contains("game_room:manage");
     }
 }
