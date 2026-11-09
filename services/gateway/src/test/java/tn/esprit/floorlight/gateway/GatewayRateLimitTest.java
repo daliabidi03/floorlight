@@ -168,6 +168,38 @@ class GatewayRateLimitTest {
                 .isOk();
     }
 
+    /**
+     * La connexion sociale (ADR-051) : son départ écrit une demande, son retour appelle le fournisseur
+     * et peut envoyer un e-mail, le changement d'adresse vérifie le mot de passe. Même quota strict.
+     */
+    @Test
+    void socialSignInAndEmailChangeShareTheLoginQuota() {
+        String clientAddress = "203.0.113.40";
+        for (int attempt = 1; attempt <= LOGIN_ATTEMPTS_PER_MINUTE; attempt++) {
+            loginFrom(clientAddress).expectStatus().isOk();
+        }
+
+        client().post()
+                .uri("/api/v1/auth/oidc/google/start")
+                .header("X-Forwarded-For", clientAddress)
+                .exchange()
+                .expectStatus()
+                .isEqualTo(429);
+        client().get()
+                .uri("/api/v1/auth/oidc/google/callback?code=abc&state=def")
+                .header("X-Forwarded-For", clientAddress)
+                .exchange()
+                .expectStatus()
+                .isEqualTo(429);
+        client().post()
+                .uri("/api/v1/me/email-change")
+                .header("X-Forwarded-For", clientAddress)
+                .headers(headers -> headers.setBearerAuth(IDENTITY_PROVIDER.accessToken("carol-" + UUID.randomUUID())))
+                .exchange()
+                .expectStatus()
+                .isEqualTo(429);
+    }
+
     @Test
     void anotherAddressKeepsItsOwnLoginQuota() {
         String blockedAddress = "203.0.113.20";

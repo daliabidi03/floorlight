@@ -53,8 +53,12 @@ DELETE FROM core.watchlist_items WHERE user_id IN (SELECT id FROM retired_accoun
 DELETE FROM core.user_preferences WHERE user_id IN (SELECT id FROM retired_accounts);
 DELETE FROM core.user_roles WHERE user_id IN (SELECT id FROM retired_accounts);
 DELETE FROM core.verification_tokens WHERE user_id IN (SELECT id FROM retired_accounts);
+DELETE FROM core.external_identities WHERE user_id IN (SELECT id FROM retired_accounts);
+DELETE FROM core.known_devices WHERE user_id IN (SELECT id FROM retired_accounts);
+DELETE FROM core.oidc_requests WHERE user_id IN (SELECT id FROM retired_accounts);
 UPDATE core.users
 SET status = 'DELETED', email_lookup = NULL, email_encrypted = NULL,
+    pending_email_encrypted = NULL, pending_email_lookup = NULL,
     display_name = 'Compte supprimé', password_hash = NULL, is_totp_enabled = false,
     totp_secret_encrypted = NULL, pending_totp_secret_encrypted = NULL, last_totp_time_step = NULL,
     updated_at = now(), version = version + 1
@@ -69,6 +73,8 @@ DELETE FROM core.lessons WHERE slug ~ '^la-fourchette-en-seance-[0-9]{6}$';
 DELETE FROM core.saved_views WHERE name ~ '^Parcours [0-9]{13}$';
 DELETE FROM core.weekly_reports WHERE owner_id IN (SELECT id FROM test_accounts);
 DELETE FROM core.refresh_tokens WHERE user_id IN (SELECT id FROM test_accounts);
+-- Une demande de connexion chez un fournisseur vit 10 minutes : expirée, elle ne sert plus à rien
+DELETE FROM core.oidc_requests WHERE expires_at < now();
 
 DELETE FROM core.challenge_completions WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.dashboard_layouts WHERE user_id IN (SELECT id FROM removed_accounts);
@@ -80,6 +86,9 @@ DELETE FROM core.watchlist_items WHERE user_id IN (SELECT id FROM removed_accoun
 DELETE FROM core.user_preferences WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.user_roles WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.verification_tokens WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.external_identities WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.known_devices WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.oidc_requests WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.users WHERE id IN (SELECT id FROM removed_accounts);
 
 -- Le marché : `seed_story.py` y crée des pages d'exemple (EXT-28, ADR-045) qui restent : un

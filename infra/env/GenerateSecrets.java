@@ -36,7 +36,9 @@ public class GenerateSecrets {
             // HMAC-SHA256 de la chaîne du journal d'audit
             "AUDIT_CHAIN_KEY",
             // Jeton de service des appels internes entre services (ADR-002 D10, ADR-007 D12)
-            "INTERNAL_API_TOKEN");
+            "INTERNAL_API_TOKEN",
+            // Secret du client de Floorlight chez le faux fournisseur OIDC local (ADR-051 D5)
+            "OIDC_TEST_CLIENT_SECRET");
     private static final String JWT_SIGNING_KEY = "JWT_SIGNING_KEY";
     private static final String JWT_PUBLIC_KEY = "JWT_PUBLIC_KEY";
 

@@ -5,12 +5,15 @@ import java.time.Clock;
 import java.time.Instant;
 import java.util.Map;
 import java.util.Optional;
+import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.floorlight.identity.domain.AccountStatus;
+import tn.esprit.floorlight.identity.domain.DeviceFingerprint;
 import tn.esprit.floorlight.identity.domain.EmailFingerprint;
 import tn.esprit.floorlight.identity.domain.EmailIdentity;
 import tn.esprit.floorlight.identity.domain.IdentityMailer;
+import tn.esprit.floorlight.identity.domain.KnownDevices;
 import tn.esprit.floorlight.identity.domain.OpaqueToken;
 import tn.esprit.floorlight.identity.domain.PasswordHasher;
 import tn.esprit.floorlight.identity.domain.RefreshToken;
@@ -41,6 +44,7 @@ public class AuthenticationService {
     private final SecondFactor secondFactor;
     private final IdentityAudit audit;
     private final IdentityProperties properties;
+    private final KnownDevices devices;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
     /** Haché une fois : vérifier un mot de passe prend le même temps, que le compte existe ou non. */
@@ -57,6 +61,7 @@ public class AuthenticationService {
             SecondFactor secondFactor,
             IdentityAudit audit,
             IdentityProperties properties,
+            KnownDevices devices,
             Clock clock) {
         this.accounts = accounts;
         this.refreshTokens = refreshTokens;
@@ -68,13 +73,19 @@ public class AuthenticationService {
         this.secondFactor = secondFactor;
         this.audit = audit;
         this.properties = properties;
+        this.devices = devices;
         this.clock = clock;
         this.unknownAccountHash =
                 passwordHasher.hash(OpaqueToken.generate(random).value());
     }
 
-    @Transactional
     public LoginOutcome login(String email, String password) {
+        return login(email, password, DeviceFingerprint.UNKNOWN);
+    }
+
+    /** @param device l'appareil de la requête : inconnu de ce compte, il déclenche une alerte (EXT-52) */
+    @Transactional
+    public LoginOutcome login(String email, String password, DeviceFingerprint device) {
         Instant now = clock.instant();
         String lookup = emailFingerprint.of(EmailIdentity.normalize(email));
         // Ligne réservée : deux connexions simultanées au même compte passent l'une après l'autre
@@ -108,12 +119,16 @@ public class AuthenticationService {
             verificationTokens.save(VerificationToken.issue(user.id(), TokenPurpose.TOTP_LOGIN, challenge.hash(), now));
             return new LoginOutcome.TotpRequired(challenge.value());
         }
-        return new LoginOutcome.Authenticated(completeLogin(user, now));
+        return new LoginOutcome.Authenticated(completeLogin(user, now, device));
+    }
+
+    public LoginOutcome completeTotpLogin(String challengeToken, String code) {
+        return completeTotpLogin(challengeToken, code, DeviceFingerprint.UNKNOWN);
     }
 
     /** Seconde étape d'une connexion avec 2FA : le code de l'application d'authentification. */
     @Transactional
-    public LoginOutcome completeTotpLogin(String challengeToken, String code) {
+    public LoginOutcome completeTotpLogin(String challengeToken, String code, DeviceFingerprint device) {
         Instant now = clock.instant();
         Optional<VerificationToken> challenge = verificationTokens
                 .findByTokenHash(OpaqueToken.hashOf(challengeToken))
@@ -130,13 +145,55 @@ public class AuthenticationService {
             return registerFailure(user, now, "WRONG_TOTP_CODE");
         }
         challenge.get().markUsed(now);
-        return new LoginOutcome.Authenticated(completeLogin(user, now));
+        return new LoginOutcome.Authenticated(completeLogin(user, now, device));
     }
 
-    private SessionTokens completeLogin(UserAccount user, Instant now) {
+    /**
+     * Connexion dont l'identité a été prouvée ailleurs, par un fournisseur (ADR-051 D1) : les mêmes
+     * règles qu'avec un mot de passe (compte actif, non verrouillé, 2FA si activée).
+     */
+    @Transactional
+    public LoginOutcome continueVerifiedLogin(UUID userId, DeviceFingerprint device) {
+        Instant now = clock.instant();
+        UserAccount user = accounts.findByIdForUpdate(userId).orElseThrow(IdentityErrors::invalidToken);
+        if (user.status() == AccountStatus.PENDING_VERIFICATION) {
+            return new LoginOutcome.EmailNotVerified();
+        }
+        if (user.isLocked(now) || user.status() != AccountStatus.ACTIVE) {
+            audit.ownAction(
+                    user,
+                    AuditAction.LOGIN_FAILED,
+                    Map.of(
+                            "reason",
+                            user.isLocked(now)
+                                    ? "ACCOUNT_LOCKED"
+                                    : "ACCOUNT_" + user.status().name()));
+            return new LoginOutcome.Rejected();
+        }
+        if (user.isTotpEnabled()) {
+            OpaqueToken challenge = OpaqueToken.generate(random);
+            verificationTokens.save(VerificationToken.issue(user.id(), TokenPurpose.TOTP_LOGIN, challenge.hash(), now));
+            return new LoginOutcome.TotpRequired(challenge.value());
+        }
+        return new LoginOutcome.Authenticated(completeLogin(user, now, device));
+    }
+
+    private SessionTokens completeLogin(UserAccount user, Instant now, DeviceFingerprint device) {
         user.registerSuccessfulLogin(now);
         audit.ownAction(user, AuditAction.LOGIN_SUCCEEDED);
+        alertIfNewDevice(user, device, now);
         return sessions.open(user, now);
+    }
+
+    /** Un appareil inconnu, sur un compte qui en connaissait d'autres : le titulaire est prévenu. */
+    private void alertIfNewDevice(UserAccount user, DeviceFingerprint device, Instant now) {
+        if (device.isUnknown()) {
+            return;
+        }
+        KnownDevices.Recognition recognition = devices.remember(user.id(), emailFingerprint.of(device.material()), now);
+        if (recognition == KnownDevices.Recognition.NEW_DEVICE) {
+            user.email().ifPresent(email -> mailer.sendNewLoginAlert(email, user.displayName(), device.label(), now));
+        }
     }
 
     private LoginOutcome registerFailure(UserAccount user, Instant now, String reason) {

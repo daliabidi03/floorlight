@@ -34,6 +34,11 @@ class SelectJobsTest(unittest.TestCase):
         selection = select_jobs(["services/risk-lab/app/main.py"])
         self.assertEqual(selection.python_projects, ("services/risk-lab",))
 
+    def test_the_fake_identity_provider_runs_only_itself(self) -> None:
+        selection = select_jobs(["infra/oidc-fake/src/oidc_fake/provider.py"])
+        self.assertEqual(selection.python_projects, ("infra/oidc-fake",))
+        self.assertFalse(selection.has_web)
+
     def test_a_java_change_runs_only_that_java_service(self) -> None:
         selection = select_jobs(["services/core-api/pom.xml"])
         self.assertEqual(selection.java_services, ("core-api",))

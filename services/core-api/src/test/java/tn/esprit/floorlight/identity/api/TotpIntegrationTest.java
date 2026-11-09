@@ -74,6 +74,8 @@ class TotpIntegrationTest {
     void onceEnabledLoginRequiresTheCodeAndACodeCannotBeReplayed() {
         String email = api.registerVerifiedClient("totp", "Totp");
         String secret = enableTotp(api.login(email, ApiClient.STRONG_PASSWORD).accessToken());
+        // Le titulaire est prévenu par e-mail (EXT-52)
+        assertThat(mailer.last("TOTP_ENABLED", email)).isPresent();
 
         // Étape 1 : mot de passe correct → défi
         MvcTestResult firstStep =

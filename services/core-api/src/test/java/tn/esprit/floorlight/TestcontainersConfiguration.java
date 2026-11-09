@@ -25,6 +25,7 @@ import tn.esprit.floorlight.support.ScriptedExecutionModel;
 import tn.esprit.floorlight.support.ScriptedGameRoomPlayers;
 import tn.esprit.floorlight.support.ScriptedGameRoomScores;
 import tn.esprit.floorlight.support.ScriptedLiveStrategyEngine;
+import tn.esprit.floorlight.support.ScriptedOidcClient;
 import tn.esprit.floorlight.support.ScriptedPerformanceCalculator;
 import tn.esprit.floorlight.support.ScriptedReportRenderer;
 import tn.esprit.floorlight.support.ScriptedRiskCalculator;
@@ -133,6 +134,13 @@ public class TestcontainersConfiguration {
     @Primary
     ScriptedGameRoomScores scriptedGameRoomScores() {
         return new ScriptedGameRoomScores();
+    }
+
+    /** Fournisseur OIDC des tests : les vrais (Google, Microsoft, Apple) ne sont jamais appelés. */
+    @Bean
+    @Primary
+    ScriptedOidcClient scriptedOidcClient() {
+        return new ScriptedOidcClient();
     }
 
     /** Joueurs de la Salle des jeux scriptables, pour le suivi de l'administration (EXT-48). */

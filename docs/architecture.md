@@ -36,6 +36,7 @@ flowchart TB
     filings["Rapports annuels des sociétés<br/>[Système externe]<br/>SEC EDGAR, filings.xbrl.org (XBRL, sans clé)"]:::external
     datasets["Jeux de données et modèles publics<br/>[Système externe]<br/>OpenML freMTPL2, Hugging Face FinBERT"]:::external
     mail["Serveur e-mail<br/>[Système externe · SMTP]<br/>Mailpit en développement"]:::external
+    identity["Fournisseurs d'identité<br/>[Système externe · OpenID Connect]<br/>Google, Microsoft (Apple préparé) ;<br/>faux fournisseur oidc-fake en développement"]:::external
 
     novice -- "suit des leçons, passe des ordres" --> platform
     pro -- "trade, backteste, consulte l'IA" --> platform
@@ -48,7 +49,8 @@ flowchart TB
     platform -- "importe séries et indicateurs" --> macro
     platform -- "lit les comptes annuels" --> filings
     platform -- "télécharge à l'installation" --> datasets
-    platform -- "envoie vérification et réinitialisation" --> mail
+    platform -- "envoie vérifications, liaisons et alertes de sécurité" --> mail
+    platform -- "connexion code + PKCE, vérifie le jeton d'identité" --> identity
 ```
 
 Les comptes sont soit **collaborateurs**, soit **clients** de l'expert financier (CTX-01) ; ce type de compte s'ajoute au rôle.
@@ -137,6 +139,7 @@ Seuls l'interface, le gateway et les outils de développement sont exposés sur 
 | `market-engine` · `ai-service` · `risk-lab` | 8000 | non exposés |
 | `postgres` · `redis` | 5432 · 6379 | non exposés (`docker compose exec`) |
 | `mlflow` · `mailpit` · `grafana` · `prometheus` | 5000 · 8025 · 3000 · 9090 | 5050 · 8025 · 3000 · 9090 |
+| `oidc-fake` (faux fournisseur OpenID Connect, développement et tests, ADR-051 D5) | 9400 | **9400** (127.0.0.1) |
 
 Le navigateur charge l'interface et appelle l'API **sur la même origine** : Nginx (ou Vite en développement) relaie `/api` et `/ws` au gateway, sans logique (ADR-004 §3).
 

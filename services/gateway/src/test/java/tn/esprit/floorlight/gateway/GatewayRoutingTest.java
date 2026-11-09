@@ -23,6 +23,7 @@ import org.springframework.test.web.reactive.server.WebTestClient;
 import tn.esprit.floorlight.gateway.support.FakeIdentityProvider;
 import tn.esprit.floorlight.gateway.support.FakeServices;
 import tn.esprit.floorlight.gateway.support.RedisTestContainer;
+import tn.esprit.floorlight.gateway.web.ClientAddresses;
 import tn.esprit.floorlight.gateway.web.CorrelationIds;
 
 /**
@@ -150,6 +151,23 @@ class GatewayRoutingTest {
         assertThat(UUID.fromString(returnedToBrowser)).isNotNull();
         assertThat(result.getResponseBody()).containsEntry("correlationId", returnedToBrowser);
         assertThat(result.getResponseHeaders().get(CorrelationIds.HEADER)).hasSize(1);
+    }
+
+    /**
+     * L'adresse du client transmise aux services est celle qu'a vue le Nginx (dernière valeur de
+     * X-Forwarded-For) ; ni le début de l'en-tête ni un en-tête d'adresse écrit par le client ne
+     * passent (alerte de nouvelle connexion, ADR-051 D8).
+     */
+    @Test
+    void sendsTheServicesTheClientAddressSeenByNginxOnly() {
+        client().post()
+                .uri("/api/v1/auth/login")
+                .header("X-Forwarded-For", "198.51.100.66, 203.0.113.50")
+                .header(ClientAddresses.HEADER, "198.51.100.66")
+                .exchange()
+                .expectBody()
+                .jsonPath("$.clientAddress")
+                .isEqualTo("203.0.113.50");
     }
 
     @Test

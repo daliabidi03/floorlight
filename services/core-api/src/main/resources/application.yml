@@ -34,9 +34,16 @@ spring:
   mail:
     host: ${MAIL_HOST:localhost}
     port: ${MAIL_PORT:1025}
+    # Envoi réel facultatif (Gmail et un mot de passe d'application, docs/guides/connexion-sociale.md) ;
+    # vides : Mailpit en local, sans authentification
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
     properties:
       mail.smtp.connectiontimeout: 3000
       mail.smtp.timeout: 5000
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:false}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:false}
+      mail.smtp.starttls.required: ${MAIL_STARTTLS:false}
 
 server:
   port: 8081
@@ -84,7 +91,44 @@ floorlight:
   # Adresse publique de l'interface (liens des e-mails) et expéditeur
   mail:
     public-url: ${APP_PUBLIC_URL:https://localhost:5443}
-    from: "Floorlight <no-reply@floorlight.test>"
+    from: ${MAIL_FROM:Floorlight <no-reply@floorlight.test>}
+
+  # Connexion avec Google, Microsoft, Apple (EXT-50, EXT-51, ADR-051). Un fournisseur sans clés dans
+  # .env n'a pas de bouton. Adresses publiées par chaque fournisseur ; « {tenantid} » : le locataire
+  # Microsoft, lu dans le jeton. « test » : le faux fournisseur local (infra/oidc-fake)
+  oidc:
+    redirect-base-url: ${APP_PUBLIC_URL:https://localhost:5443}
+    providers:
+      google:
+        client-id: ${OIDC_GOOGLE_CLIENT_ID:}
+        client-secret: ${OIDC_GOOGLE_CLIENT_SECRET:}
+        issuer: https://accounts.google.com
+        authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+        token-uri: https://oauth2.googleapis.com/token
+        jwks-uri: https://www.googleapis.com/oauth2/v3/certs
+      microsoft:
+        client-id: ${OIDC_MICROSOFT_CLIENT_ID:}
+        client-secret: ${OIDC_MICROSOFT_CLIENT_SECRET:}
+        issuer: "https://login.microsoftonline.com/{tenantid}/v2.0"
+        authorization-uri: https://login.microsoftonline.com/common/oauth2/v2.0/authorize
+        token-uri: https://login.microsoftonline.com/common/oauth2/v2.0/token
+        jwks-uri: https://login.microsoftonline.com/common/discovery/v2.0/keys
+      apple:
+        client-id: ${APPLE_CLIENT_ID:}
+        issuer: https://appleid.apple.com
+        authorization-uri: https://appleid.apple.com/auth/authorize
+        token-uri: https://appleid.apple.com/auth/token
+        jwks-uri: https://appleid.apple.com/auth/keys
+        apple-team-id: ${APPLE_TEAM_ID:}
+        apple-key-id: ${APPLE_KEY_ID:}
+        apple-private-key: ${APPLE_PRIVATE_KEY:}
+      test:
+        client-id: ${OIDC_TEST_CLIENT_ID:}
+        client-secret: ${OIDC_TEST_CLIENT_SECRET:}
+        issuer: ${OIDC_TEST_ISSUER:}
+        authorization-uri: ${OIDC_TEST_AUTHORIZATION_URI:}
+        token-uri: ${OIDC_TEST_TOKEN_URI:}
+        jwks-uri: ${OIDC_TEST_JWKS_URI:}
   # Clés générées par « task env » (ADR-005 §3) : core-api refuse de démarrer si l'une manque
   security:
     field-encryption-key: ${FIELD_ENCRYPTION_KEY:}

@@ -15,6 +15,7 @@ import { showServerFieldErrors } from "../utils/form-errors";
 import { displayNameSchema, emailSchema, newPasswordSchema, PASSWORD_HINT } from "../utils/schemas";
 import { AuthPanel } from "./AuthPanel";
 import { ProblemNotice } from "./ProblemNotice";
+import { SocialLoginButtons } from "./SocialLoginButtons";
 
 const registerSchema = z
   .object({
@@ -68,40 +69,47 @@ export function RegisterPage() {
       }
     >
       {sentTo === null ? (
-        <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
-          <TextField
-            label="Pseudonyme"
-            hint="Affiché dans les classements à la place de votre nom."
-            autoComplete="nickname"
-            error={form.formState.errors.displayName?.message}
-            {...form.register("displayName")}
-          />
-          <TextField
-            label="Adresse e-mail"
-            type="email"
-            autoComplete="email"
-            hint="Chiffrée dans notre base ; elle sert à confirmer votre compte et à le récupérer."
-            error={form.formState.errors.email?.message}
-            {...form.register("email")}
-          />
-          <PasswordField
-            label="Mot de passe"
-            autoComplete="new-password"
-            hint={PASSWORD_HINT}
-            error={form.formState.errors.password?.message}
-            {...form.register("password")}
-          />
-          <PasswordField
-            label="Confirmation du mot de passe"
-            autoComplete="new-password"
-            error={form.formState.errors.confirmation?.message}
-            {...form.register("confirmation")}
-          />
-          {problem !== null && <ProblemNotice problem={problem} />}
-          <Button type="submit" disabled={register.isPending}>
-            {register.isPending ? "Création…" : "Créer mon compte"}
-          </Button>
-        </form>
+        <div className="flex flex-col gap-6">
+          <form
+            noValidate
+            onSubmit={(event) => void onSubmit(event)}
+            className="flex flex-col gap-4"
+          >
+            <TextField
+              label="Pseudonyme"
+              hint="Affiché dans les classements à la place de votre nom."
+              autoComplete="nickname"
+              error={form.formState.errors.displayName?.message}
+              {...form.register("displayName")}
+            />
+            <TextField
+              label="Adresse e-mail"
+              type="email"
+              autoComplete="email"
+              hint="Chiffrée dans notre base ; elle sert à confirmer votre compte et à le récupérer."
+              error={form.formState.errors.email?.message}
+              {...form.register("email")}
+            />
+            <PasswordField
+              label="Mot de passe"
+              autoComplete="new-password"
+              hint={PASSWORD_HINT}
+              error={form.formState.errors.password?.message}
+              {...form.register("password")}
+            />
+            <PasswordField
+              label="Confirmation du mot de passe"
+              autoComplete="new-password"
+              error={form.formState.errors.confirmation?.message}
+              {...form.register("confirmation")}
+            />
+            {problem !== null && <ProblemNotice problem={problem} />}
+            <Button type="submit" disabled={register.isPending}>
+              {register.isPending ? "Création…" : "Créer mon compte"}
+            </Button>
+          </form>
+          <SocialLoginButtons redirection="/dashboard" />
+        </div>
       ) : (
         <Notice tone="success" title="Vérifiez votre boîte aux lettres">
           <p>

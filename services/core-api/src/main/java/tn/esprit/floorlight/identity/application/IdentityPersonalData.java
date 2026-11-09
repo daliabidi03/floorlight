@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Component;
+import tn.esprit.floorlight.identity.domain.ExternalIdentities;
 import tn.esprit.floorlight.identity.domain.RefreshTokens;
 import tn.esprit.floorlight.identity.domain.SavedViews;
 import tn.esprit.floorlight.identity.domain.UserAccount;
@@ -20,16 +21,19 @@ class IdentityPersonalData implements PersonalDataSection {
     private final UserPreferencesStore preferencesStore;
     private final RefreshTokens refreshTokens;
     private final SavedViews savedViews;
+    private final ExternalIdentities externalIdentities;
 
     IdentityPersonalData(
             UserAccounts accounts,
             UserPreferencesStore preferencesStore,
             RefreshTokens refreshTokens,
-            SavedViews savedViews) {
+            SavedViews savedViews,
+            ExternalIdentities externalIdentities) {
         this.accounts = accounts;
         this.preferencesStore = preferencesStore;
         this.refreshTokens = refreshTokens;
         this.savedViews = savedViews;
+        this.externalIdentities = externalIdentities;
     }
 
     @Override
@@ -65,6 +69,16 @@ class IdentityPersonalData implements PersonalDataSection {
                         token.expiresAt().toString()))
                 .toList();
         account.put("sessions", sessions);
+        // Comptes reliés (EXT-50) : le fournisseur et l'adresse masquée, jamais l'identifiant du fournisseur
+        account.put(
+                "linkedAccounts",
+                externalIdentities.findAllOf(userId).stream()
+                        .map(link -> Map.of(
+                                "provider", link.provider().label(),
+                                "email", link.emailHint(),
+                                "status", link.status().name(),
+                                "createdAt", link.createdAt().toString()))
+                        .toList());
         List<Map<String, String>> views = savedViews.findAllOf(userId).stream()
                 .map(view -> Map.of(
                         "screen", view.screen().name(),

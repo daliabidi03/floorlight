@@ -35,4 +35,27 @@ final class IdentityErrors {
     static BusinessException userNotFound() {
         return new BusinessException(Kind.NOT_FOUND, "USER_NOT_FOUND", "Ce compte n'existe pas.");
     }
+
+    static BusinessException providerUnavailable() {
+        return new BusinessException(
+                Kind.NOT_FOUND,
+                "OIDC_PROVIDER_UNAVAILABLE",
+                "Ce fournisseur n'est pas configuré sur cette plateforme.");
+    }
+
+    static BusinessException linkNotFound() {
+        return new BusinessException(Kind.NOT_FOUND, "LINK_NOT_FOUND", "Aucune liaison de ce nom sur votre compte.");
+    }
+
+    static BusinessException lastWayIn() {
+        return new BusinessException(
+                Kind.RULE_VIOLATION,
+                "LAST_WAY_IN",
+                "C'est le seul moyen d'entrer dans votre compte : choisissez d'abord un mot de passe (« Mot de passe"
+                        + " oublié ») ou reliez un autre fournisseur.");
+    }
+
+    static BusinessException sameEmail() {
+        return new BusinessException(Kind.INVALID_REQUEST, "SAME_EMAIL", "C'est déjà l'adresse de votre compte.");
+    }
 }

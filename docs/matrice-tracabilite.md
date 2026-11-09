@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 190 |
+| ✅ fait et testé | 193 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 6 |
+| ⬜ à faire | 3 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -267,9 +267,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-47** | Salle des jeux : accès complet de l'administrateur | P14 partie 2 | market-engine `game_room` · core-api (V70, permission `game_room:manage`) | `/game-room` | `tests/domain/test_game_room.py`, `test_game_room_admin_integration.py` (parties de test hors classement, niveau désactivé ouvert à l'administrateur) ; `UserAdministrationIntegrationTest` (26 permissions) ; `e2e/game-room-admin.spec.ts` (« Mode test de l'administration », niveau 20 jouable) · ADR-050 D3 | ✅ |
 | **EXT-48** | Suivi des joueurs | P14 partie 2 | core-api `admin` (`AccountRoster`, `LearningSummaries`) · market-engine (route interne des joueurs) · web `admin` | `/admin/players` | `PlayerFollowUpServiceTest`, `PlayerFollowUpIntegrationTest` ; `GamePlayersPage.test.tsx` (leçons, niveaux, score, temps passé, recherche, filtres, CSV, rôles en français) ; `e2e/game-room-admin.spec.ts` et l'audit du site en administrateur sur la plateforme réelle · ADR-050 D4 | ✅ |
 | **EXT-49** | Contrôle de la Salle des jeux par l'administrateur | P14 partie 2 | market-engine (`game_room_admin`, boîte d'envoi d'audit) · core-api `admin`, `audit` · web `admin` | `/admin/players` (joueur, onglet « Niveaux ») | `test_game_room_admin_integration.py` (ouvrir ou fermer pour un joueur, remise à zéro marquée sans effacement, activer ou désactiver, capital, durée, perte autorisée, bornes, rôle, audit) ; `GamePlayersPage.test.tsx` ; `e2e/game-room-admin.spec.ts` (niveau ouvert puis refermé pour un joueur, perte autorisée réglée puis rétablie) · ADR-050 D5 | ✅ |
-| **EXT-50** | Connexion avec Google et Microsoft | P14 partie 3 | core-api `identity` · web `auth`, `profile` | `/login`, profil | — | ⬜ |
-| **EXT-51** | Sign in with Apple préparé | P14 partie 3 | core-api `identity` · web `auth` | `/login` | — | ⬜ |
-| **EXT-52** | E-mails de vérification et de sécurité | P14 partie 3 | core-api `identity` | Mailpit | — | ⬜ |
+| **EXT-50** | Connexion avec Google et Microsoft | P14 partie 3 | core-api `identity` (flux code + PKCE, `SocialLoginService`, V71) · gateway (quotas, adresse du client) · web `auth`, `profile` · `infra/oidc-fake` | `/login`, `/register`, `/auth/social`, `/link-account`, profil | `SocialLoginIntegrationTest` (8 cas : création TRADER, liaison vérifiée, adresse non vérifiée → lien, état et cookie, ticket unique, 2FA, retour en POST), `NimbusOidcClientTest` (signature, émetteur, audience, `nonce`), `SocialLoginDomainTest`, `DeviceOfRequestTest`, `GatewayRateLimitTest`, `GatewayRoutingTest` ; `SocialLogin.test.tsx`, `ProfileSignInMethods.test.tsx` ; `e2e/social-login.spec.ts` (4 parcours sur le faux fournisseur et Mailpit) ; faux fournisseur testé (6) ; guide `docs/guides/connexion-sociale.md` avec captures · ADR-051 | ✅ |
+| **EXT-51** | Sign in with Apple préparé | P14 partie 3 | core-api `identity` (`AppleClientSecret`, retour `form_post`) · web `auth` | `/login` | bouton absent sans les quatre clés Apple (`GET /api/v1/auth/oidc/providers` ne liste que le fournisseur de test en local) ; secret client ES256 signé pour 5 minutes (`NimbusOidcClientTest`) ; retour en POST de formulaire accepté (`SocialLoginIntegrationTest`) ; le faux fournisseur sait répondre en `form_post` (`test_provider.py`) ; ADR-051 D3 (99 USD par an, domaine réel) | ✅ |
+| **EXT-52** | E-mails de vérification et de sécurité | P14 partie 3 | core-api `identity` (`SmtpIdentityMailer`, `EmailChangeService`, `KnownDevices`) · gateway | Mailpit | `SocialLoginIntegrationTest`, `TotpIntegrationTest` (2FA activée ou désactivée), `RecordingIdentityMailer` ; sur la plateforme réelle, Mailpit a reçu : confirmation d'adresse, confirmation de liaison, compte relié, changement d'adresse demandé (ancienne), confirmation de la nouvelle adresse, alerte de nouvelle connexion (« Firefox sur Windows ») ; SMTP Gmail documenté dans le guide · ADR-051 D6 | ✅ |
 | **EXT-53** | Notifications en temps réel | P14 partie 4 | core-api `notifications` · web | barre du haut, `/notifications` | — | ⬜ |
 | **EXT-54** | Préférences de notification | P14 partie 4 | core-api · web `profile` | profil | — | ⬜ |
 | **EXT-55** | Annonces de l'administration | P14 partie 4 | core-api `admin`, `audit` · web `admin` | administration | — | ⬜ |
