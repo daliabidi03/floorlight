@@ -6,12 +6,21 @@ contrainte annoncée (F-GAM-01) ; il ouvre le suivant. Score : F-GAM-02 ; rappor
 """
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from enum import StrEnum
 
 from app.domain.risk_metrics import max_drawdown
 from app.domain.scenarios.debrief import Debrief
+from app.domain.scenarios.definition import (
+    MAX_CAPITAL,
+    MAX_PHASE_SESSIONS,
+    MAX_SESSIONS,
+    MIN_CAPITAL,
+    MIN_SESSIONS,
+    Phase,
+    Scenario,
+)
 from app.domain.scenarios.game import ScenarioTrade
 
 # F-GAM-02 : rendement, rendement rapporté à la perte maximale, perte maximale
@@ -26,6 +35,9 @@ MISSED_GAIN_FACTOR = 2.0
 MIN_MISSED_GAIN = 0.02
 # Les frais pèsent souvent moins de 0,1 % du capital : deux décimales pour qu'ils se lisent
 COST_DECIMALS = 2
+# Perte autorisée qu'un administrateur peut régler (EXT-49) : de 2 % à 50 % depuis le plus haut
+MIN_ALLOWED_LOSS = 0.02
+MAX_ALLOWED_LOSS = 0.5
 
 
 class Nature(StrEnum):
@@ -50,6 +62,31 @@ class Level:
     nature: Nature
     # Perte maximale depuis le plus haut, annoncée au départ (0,15 = 15 %)
     max_drawdown: float
+    # Réglages de l'administrateur (EXT-49) : désactivé, le niveau est fermé à tous les joueurs ;
+    # capital et durée remplacent ceux du scénario quand ils sont donnés
+    is_enabled: bool = True
+    capital: Decimal | None = None
+    session_count: int | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class LevelSettings:
+    """Ce qu'un administrateur règle sur un niveau (EXT-49), vérifié ici avant d'être enregistré."""
+
+    is_enabled: bool
+    max_drawdown: float
+    capital: Decimal | None = None
+    session_count: int | None = None
+
+    def __post_init__(self) -> None:
+        if not MIN_ALLOWED_LOSS <= self.max_drawdown <= MAX_ALLOWED_LOSS:
+            raise ValueError("La perte autorisée va de 2 % à 50 %")
+        if self.capital is not None and not MIN_CAPITAL <= self.capital <= MAX_CAPITAL:
+            raise ValueError("Le capital de départ va de 1 000 à 10 000 000")
+        if self.session_count is not None and not (
+            MIN_SESSIONS <= self.session_count <= MAX_SESSIONS
+        ):
+            raise ValueError(f"La durée va de {MIN_SESSIONS} à {MAX_SESSIONS} séances")
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,6 +127,67 @@ def unlocked_levels(levels: Sequence[Level], passed: set[str]) -> set[str]:
         if index == 0 or ordered[index - 1].code in passed:
             opened.add(level.code)
     return opened
+
+
+def level_is_open(
+    level: Level,
+    *,
+    unlocked: set[str],
+    access: Mapping[str, bool],
+    is_tester: bool,
+    is_playable: bool,
+) -> bool:
+    """Un niveau ouvert pour ce joueur (EXT-47, EXT-49). Un scénario archivé ferme tout ; un
+    administrateur qui teste a tout le reste ouvert ; sinon un niveau désactivé est fermé, puis le
+    choix de l'administrateur pour ce joueur l'emporte sur l'ordre des réussites."""
+    if not is_playable:
+        return False
+    if is_tester:
+        return True
+    if not level.is_enabled:
+        return False
+    return access.get(level.code, level.code in unlocked)
+
+
+def rescaled_phases(phases: Sequence[Phase], total: int) -> tuple[Phase, ...]:
+    """Les phases d'un scénario ramenées à `total` séances (EXT-49) : chacune garde sa part de la
+    durée (plus forts restes), au moins une séance, et son mouvement total ; seul le rythme change.
+    Exemple : 8, 6, 6, 5 (25 séances) ramenées à 10 → 3, 3, 2, 2."""
+    current = sum(phase.sessions for phase in phases)
+    if not len(phases) <= total <= len(phases) * MAX_PHASE_SESSIONS:
+        raise ValueError(
+            f"Ce scénario se joue en {len(phases)} à {len(phases) * MAX_PHASE_SESSIONS} séances"
+        )
+    shares = [phase.sessions * total / current for phase in phases]
+    sessions = [min(MAX_PHASE_SESSIONS, max(1, int(share))) for share in shares]
+    indexes = range(len(phases))
+    # Une séance de plus à la phase la plus en retard sur sa part, une de moins à la plus en avance
+    while sum(sessions) < total:
+        late = max(
+            (index for index in indexes if sessions[index] < MAX_PHASE_SESSIONS),
+            key=lambda index: shares[index] - sessions[index],
+        )
+        sessions[late] += 1
+    while sum(sessions) > total:
+        early = max(
+            (index for index in indexes if sessions[index] > 1),
+            key=lambda index: sessions[index] - shares[index],
+        )
+        sessions[early] -= 1
+    return tuple(
+        replace(phase, sessions=count) for phase, count in zip(phases, sessions, strict=True)
+    )
+
+
+def adjusted_scenario(scenario: Scenario, level: Level) -> Scenario:
+    """Le scénario tel que ce niveau le fait jouer : son capital et sa durée, s'ils sont réglés.
+    Une crise réelle garde sa durée : ses séances sont celles qui ont eu lieu (règle d'or 19)."""
+    adjusted = scenario
+    if level.capital is not None:
+        adjusted = replace(adjusted, capital=level.capital)
+    if level.session_count is not None and scenario.history is None:
+        adjusted = replace(adjusted, phases=rescaled_phases(scenario.phases, level.session_count))
+    return adjusted
 
 
 def total_score(best_scores: Mapping[str, int]) -> int:

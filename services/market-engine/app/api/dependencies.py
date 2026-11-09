@@ -28,6 +28,7 @@ from app.services.execution_parameters_service import ExecutionParametersService
 from app.services.execution_service import ExecutionService
 from app.services.fundamentals_repository import FundamentalsRepository
 from app.services.fundamentals_service import FundamentalsService, RedisLatestQuotes
+from app.services.game_room_admin_service import GameRoomAdministration
 from app.services.game_room_repository import GameRoomRepository
 from app.services.game_room_service import GameRoomService
 from app.services.hedge_lab_service import HedgeLabService
@@ -369,6 +370,14 @@ def get_game_room_service(
     return GameRoomService(GameRoomRepository(engine), scenarios, clock)
 
 
+def get_game_room_admin_service(
+    engine: Annotated[Engine, Depends(get_database_engine)],
+    scenarios: Annotated[ScenarioService, Depends(get_scenario_service)],
+    game_room: Annotated[GameRoomService, Depends(get_game_room_service)],
+) -> GameRoomAdministration:
+    return GameRoomAdministration(GameRoomRepository(engine), scenarios, game_room)
+
+
 def get_scenario_admin_service(
     engine: Annotated[Engine, Depends(get_database_engine)],
 ) -> ScenarioAdminService:
@@ -485,6 +494,7 @@ StrategyStudies = Annotated[StrategyStudyService, Depends(get_strategy_study_ser
 PairsBacktests = Annotated[PairsBacktestService, Depends(get_pairs_backtest_service)]
 Scenarios = Annotated[ScenarioService, Depends(get_scenario_service)]
 GameRoom = Annotated[GameRoomService, Depends(get_game_room_service)]
+GameRoomAdmin = Annotated[GameRoomAdministration, Depends(get_game_room_admin_service)]
 ScenarioAdmin = Annotated[ScenarioAdminService, Depends(get_scenario_admin_service)]
 
 

@@ -22,6 +22,7 @@ import tn.esprit.floorlight.support.ManualTaskExecutor;
 import tn.esprit.floorlight.support.RecordingIdentityMailer;
 import tn.esprit.floorlight.support.RecordingOrderUpdates;
 import tn.esprit.floorlight.support.ScriptedExecutionModel;
+import tn.esprit.floorlight.support.ScriptedGameRoomPlayers;
 import tn.esprit.floorlight.support.ScriptedGameRoomScores;
 import tn.esprit.floorlight.support.ScriptedLiveStrategyEngine;
 import tn.esprit.floorlight.support.ScriptedPerformanceCalculator;
@@ -132,6 +133,13 @@ public class TestcontainersConfiguration {
     @Primary
     ScriptedGameRoomScores scriptedGameRoomScores() {
         return new ScriptedGameRoomScores();
+    }
+
+    /** Joueurs de la Salle des jeux scriptables, pour le suivi de l'administration (EXT-48). */
+    @Bean
+    @Primary
+    ScriptedGameRoomPlayers scriptedGameRoomPlayers() {
+        return new ScriptedGameRoomPlayers();
     }
 
     @Bean

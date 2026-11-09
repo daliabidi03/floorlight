@@ -7,6 +7,7 @@ import { createMemoryRouter } from "react-router";
 import { RouterProvider } from "react-router/dom";
 
 import { ROUTES } from "@/app/routes";
+import { PreferencesSync } from "@/features/profile/components/PreferencesSync";
 
 function createTestQueryClient(): QueryClient {
   return new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -46,6 +47,8 @@ export async function renderAppAt(path: string) {
   const router = createMemoryRouter(ROUTES, { initialEntries: [path] });
   const result = render(
     <QueryClientProvider client={createTestQueryClient()}>
+      {/* Comme Providers dans l'application : la synchronisation des préférences est globale */}
+      <PreferencesSync />
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );

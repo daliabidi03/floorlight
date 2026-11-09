@@ -91,8 +91,14 @@ export function LevelCard({
         {isLocked ? (
           <p className="flex items-center gap-2 text-sm text-text-muted">
             <Lock size={16} aria-hidden="true" className="shrink-0" />
-            Fermé
-            <span className="sr-only"> : s'ouvre quand le niveau précédent est réussi.</span>
+            {level.isEnabled ? (
+              <>
+                Fermé
+                <span className="sr-only"> : s'ouvre quand le niveau précédent est réussi.</span>
+              </>
+            ) : (
+              "Fermé pour l'instant par l'administration"
+            )}
           </p>
         ) : (
           <>

@@ -316,6 +316,17 @@ export const NAVIGATION: NavigationGroup[] = [
         permission: "simulation_settings:manage",
       },
       {
+        path: "/admin/players",
+        label: "Suivi des joueurs",
+        title: "Suivi des joueurs",
+        description:
+          "Leçons lues, niveaux joués, score et temps passé de chaque joueur ; réglages des niveaux de la Salle des jeux.",
+        requirements: ["EXT-48", "EXT-49"],
+        phase: 14,
+        icon: Gamepad2,
+        permission: "game_room:manage",
+      },
+      {
         path: "/admin/results",
         label: "Résultats",
         title: "Résultats des simulations",

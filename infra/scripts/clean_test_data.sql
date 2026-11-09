@@ -92,6 +92,12 @@ CREATE TEMP TABLE seed_scenario_runs ON COMMIT DROP AS
     ORDER BY owner_id, started_at;
 DELETE FROM market.game_runs
 WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+-- Les choix de l'administration pour ces joueurs (EXT-49) : niveaux ouverts ou fermés, remises à
+-- zéro ; les réglages des niveaux eux-mêmes restent
+DELETE FROM market.game_level_access
+WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
+DELETE FROM market.game_progress_resets
+WHERE owner_id IN (SELECT id FROM test_accounts UNION SELECT id FROM seed_accounts);
 DELETE FROM market.scenario_runs
 WHERE owner_id IN (SELECT id FROM test_accounts)
    OR scenario_code ~ '^essai-[0-9]{13}$'

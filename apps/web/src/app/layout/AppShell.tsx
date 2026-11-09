@@ -5,7 +5,6 @@ import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 import { TickerBand } from "@/features/markets/components/TickerBand";
 import { GuidedTour } from "@/features/tour/components/GuidedTour";
 import { useRiskAlertNotices } from "@/features/portfolios/hooks/useRiskAlertNotices";
-import { usePreferencesSync } from "@/features/profile/hooks/usePreferencesSync";
 import { useOrderUpdates } from "@/features/trading/hooks/useOrderUpdates";
 import { useGlassGlow } from "@/shared/lib/useGlassGlow";
 import { useLightRenderingMark } from "@/shared/lib/useLightRenderingMark";
@@ -24,11 +23,10 @@ const PHONE_QUERY = "(max-width: 767px)";
 
 /**
  * Cadre de l'application connectée : barre latérale (en bas sur un téléphone), avertissement, barre du haut, bandeau des
- * cotations, contenu. La connexion temps réel (WebSocket) est ouverte une fois pour toute la
- * session (Providers), pages publiques comprises.
+ * cotations, contenu. La connexion temps réel (WebSocket) et la synchronisation des préférences
+ * sont ouvertes une fois pour toute la session (Providers), pages publiques comprises.
  */
 export function AppShell() {
-  usePreferencesSync();
   const { hasPermission, isAwaitingFirstAnswer } = useCurrentUser();
   const isPhone = useMediaQuery(PHONE_QUERY);
   useGlassGlow();

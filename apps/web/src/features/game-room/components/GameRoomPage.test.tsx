@@ -117,4 +117,28 @@ describe("La Salle des jeux (EXT-37, EXT-38, EXT-40)", () => {
     expect(await screen.findByText("Le moteur de marché ne répond pas.")).toBeVisible();
     expect(screen.getByRole("button", { name: "Réessayer" })).toBeVisible();
   });
+
+  it("dit à l'administrateur qu'il teste hors classement, et pourquoi un niveau désactivé est fermé", async () => {
+    const [chapter, ...others] = FAKE_ROOM.chapters;
+    if (chapter === undefined) {
+      throw new Error("La salle des jeux de test a des chapitres");
+    }
+    const [opened, disabled, ...rest] = chapter.levels;
+    if (opened === undefined || disabled === undefined) {
+      throw new Error("Le premier chapitre a deux niveaux au moins");
+    }
+    const room = {
+      ...FAKE_ROOM,
+      isTester: true,
+      chapters: [
+        { ...chapter, levels: [opened, { ...disabled, isOpen: false, isEnabled: false }, ...rest] },
+        ...others,
+      ],
+    };
+    open({ "GET /api/v1/market/game-room": () => jsonResponse(200, room) });
+
+    expect(await screen.findByText("Mode test de l'administration")).toBeVisible();
+    expect(screen.getByText(/ne comptent jamais dans le classement/)).toBeVisible();
+    expect(screen.getByText("Fermé pour l'instant par l'administration")).toBeVisible();
+  });
 });

@@ -44,6 +44,9 @@ class GameLevelResponse(CamelModel):
     )
     scenario_code: str
     is_open: bool
+    is_enabled: bool = Field(
+        description="Faux : désactivé par l'administration, fermé à tous les joueurs (EXT-49)"
+    )
     is_passed: bool
     best_score: int | None
     attempts: int
@@ -64,6 +67,9 @@ class GameRoomResponse(CamelModel):
     total_score: int = Field(description="Le meilleur score de chaque niveau réussi, additionnés")
     passed_levels: int
     level_count: int
+    is_tester: bool = Field(
+        description="Un administrateur qui teste (EXT-47) : tout est ouvert, rien n'est classé"
+    )
     disclaimer: str = DISCLAIMER
 
 
@@ -126,6 +132,7 @@ def to_game_room_response(overview: GameOverview) -> GameRoomResponse:
                         item.scenario_title,
                         item.scenario_summary,
                         is_open=item.is_open,
+                        is_enabled=item.is_enabled,
                         is_passed=item.is_passed,
                         best_score=item.best_score,
                         attempts=item.attempts,
@@ -146,6 +153,7 @@ def to_game_room_response(overview: GameOverview) -> GameRoomResponse:
         total_score=overview.total_score,
         passed_levels=sum(1 for item in overview.levels if item.is_passed),
         level_count=len(overview.levels),
+        is_tester=overview.is_tester,
     )
 
 

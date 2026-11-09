@@ -92,6 +92,7 @@ export function adminScreens(paths: AdminPaths): AuditedScreen[] {
     { name: "scénarios de marché (administration)", path: "/admin/market-scenarios" },
     { name: "scénarios de stress (administration)", path: "/admin/stress-scenarios" },
     { name: "résultats", path: "/admin/results" },
+    { name: "suivi des joueurs", path: "/admin/players" },
     { name: "statistiques", path: "/admin/statistics" },
     { name: "statistiques de l'Arène", path: "/admin/statistics?onglet=arene" },
     { name: "contenus pédagogiques", path: "/admin/learning-content" },

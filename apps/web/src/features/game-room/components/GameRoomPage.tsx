@@ -38,6 +38,12 @@ export function GameRoomPage() {
           </ButtonLink>
         }
       />
+      {room?.isTester === true && (
+        <Notice tone="info" title="Mode test de l'administration">
+          Tous les chapitres et tous les niveaux sont ouverts pour les essayer. Vos parties ne
+          comptent jamais dans le classement.
+        </Notice>
+      )}
       {starting.problem !== null && (
         <Notice tone="warning" title="Niveau non ouvert">
           {starting.problem}

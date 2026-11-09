@@ -29,6 +29,8 @@ router = APIRouter(
     responses=PERMISSION_RESPONSES,
 )
 
+# Un administrateur qui teste (EXT-47) : tous les niveaux ouverts, ses parties jamais classées
+TESTER_PERMISSION = "game_room:manage"
 LevelPath = Annotated[str, Path(alias="levelCode", max_length=40)]
 RunPath = Annotated[UUID, Path(alias="runId")]
 AssetQuery = Annotated[str, Query(min_length=1, max_length=20, examples=["LUMEN"])]
@@ -41,7 +43,9 @@ AssetQuery = Annotated[str, Query(min_length=1, max_length=20, examples=["LUMEN"
     response_model=GameRoomResponse,
 )
 def get_game_room(user: CurrentUser, game_room: GameRoom) -> GameRoomResponse:
-    return to_game_room_response(game_room.overview(user.user_id))
+    return to_game_room_response(
+        game_room.overview(user.user_id, user.has_permission(TESTER_PERMISSION))
+    )
 
 
 @router.post(
@@ -55,7 +59,7 @@ def get_game_room(user: CurrentUser, game_room: GameRoom) -> GameRoomResponse:
 def start_game_run(
     level_code: LevelPath, user: CurrentUser, game_room: GameRoom, response: Response
 ) -> GameRunResponse:
-    view = game_room.start(user.user_id, level_code)
+    view = game_room.start(user.user_id, level_code, user.has_permission(TESTER_PERMISSION))
     response.headers["Location"] = f"{API_PREFIX}/game-room/runs/{view.run.id}"
     return to_game_run_response(view)
 
