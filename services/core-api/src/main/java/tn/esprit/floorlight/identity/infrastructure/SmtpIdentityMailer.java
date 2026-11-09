@@ -1,6 +1,9 @@
 package tn.esprit.floorlight.identity.infrastructure;
 
 import java.time.Duration;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +31,10 @@ import tn.esprit.floorlight.identity.domain.IdentityMailer;
 class SmtpIdentityMailer implements IdentityMailer {
 
     private static final Logger LOGGER = LoggerFactory.getLogger(SmtpIdentityMailer.class);
+    /** Date d'une connexion, à l'heure de Tunis (fuseau par défaut de la plateforme). */
+    private static final DateTimeFormatter AT_FORMAT =
+            DateTimeFormatter.ofPattern("dd/MM/yyyy à HH:mm").withZone(ZoneId.of("Africa/Tunis"));
+
     private static final String SIGNATURE = "\n\n— Floorlight, simulateur de salle de marché pédagogique."
             + "\nSimulation éducative : aucun conseil en investissement.";
 
@@ -101,6 +108,83 @@ class SmtpIdentityMailer implements IdentityMailer {
                         + "Après plusieurs tentatives de connexion échouées, votre compte est verrouillé pendant "
                         + lockDuration.toMinutes() + " minutes.\n"
                         + "Si ce n'était pas vous, changez votre mot de passe dès que possible :\n\n"
+                        + properties.publicUrl() + "/forgot-password");
+    }
+
+    @Override
+    public void sendAccountLinkConfirmation(String email, String displayName, String providerLabel, String token) {
+        send(
+                email,
+                "Floorlight — confirmez la liaison avec " + providerLabel,
+                "Bonjour " + displayName + ",\n\n"
+                        + "Une demande veut relier un compte " + providerLabel + " à votre compte Floorlight.\n"
+                        + "Si c'est vous, confirmez en ouvrant ce lien (valable 24 heures) :\n\n"
+                        + link("/link-account", token)
+                        + "\n\nSinon, ignorez ce message : rien n'est relié tant que le lien n'est pas ouvert.");
+    }
+
+    @Override
+    public void sendAccountLinkedNotice(String email, String displayName, String providerLabel) {
+        send(
+                email,
+                "Floorlight — compte " + providerLabel + " relié",
+                "Bonjour " + displayName + ",\n\n"
+                        + "Un compte " + providerLabel + " est désormais relié à votre compte Floorlight : vous pouvez"
+                        + " vous connecter avec lui.\n"
+                        + "Si ce n'est pas vous, déliez-le dans Profil › Comptes reliés et changez votre mot de passe :\n\n"
+                        + properties.publicUrl() + "/profile");
+    }
+
+    @Override
+    public void sendEmailChangeConfirmation(String newEmail, String displayName, String token) {
+        send(
+                newEmail,
+                "Floorlight — confirmez votre nouvelle adresse",
+                "Bonjour " + displayName + ",\n\n"
+                        + "Pour que cette adresse remplace l'actuelle sur votre compte Floorlight, ouvrez ce lien"
+                        + " (valable 24 heures) :\n\n"
+                        + link("/confirm-email-change", token)
+                        + "\n\nSi vous n'avez rien demandé, ignorez ce message : l'adresse actuelle reste en place.");
+    }
+
+    @Override
+    public void sendEmailChangeNotice(String oldEmail, String displayName, String newEmailHint) {
+        send(
+                oldEmail,
+                "Floorlight — changement d'adresse demandé",
+                "Bonjour " + displayName + ",\n\n"
+                        + "Un changement d'adresse vers " + newEmailHint + " a été demandé sur votre compte. Il n'aura"
+                        + " lieu qu'une fois confirmé depuis la nouvelle adresse.\n"
+                        + "Si ce n'est pas vous, changez votre mot de passe dès maintenant :\n\n"
+                        + properties.publicUrl() + "/forgot-password");
+    }
+
+    @Override
+    public void sendNewLoginAlert(String email, String displayName, String deviceLabel, Instant at) {
+        send(
+                email,
+                "Floorlight — nouvelle connexion à votre compte",
+                "Bonjour " + displayName + ",\n\n"
+                        + "Une connexion à votre compte vient d'avoir lieu depuis un appareil que nous ne connaissions"
+                        + " pas : " + deviceLabel + ", le " + AT_FORMAT.format(at) + " (heure de Tunis).\n"
+                        + "Si c'est vous, rien à faire. Sinon, changez votre mot de passe et activez la double"
+                        + " authentification :\n\n"
+                        + properties.publicUrl() + "/profile");
+    }
+
+    @Override
+    public void sendTotpChangedAlert(String email, String displayName, boolean isEnabled) {
+        send(
+                email,
+                isEnabled
+                        ? "Floorlight — double authentification activée"
+                        : "Floorlight — double authentification désactivée",
+                "Bonjour " + displayName + ",\n\n"
+                        + (isEnabled
+                                ? "La double authentification est désormais active sur votre compte : un code vous"
+                                        + " sera demandé à chaque connexion.\n"
+                                : "La double authentification vient d'être désactivée sur votre compte.\n")
+                        + "Si ce n'est pas vous, changez votre mot de passe dès maintenant :\n\n"
                         + properties.publicUrl() + "/forgot-password");
     }
 

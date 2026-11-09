@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 import type { RouteObject } from "react-router";
 
+import { loadSocialProviders } from "@/features/auth/api/load-social-providers";
 import { RequireAuth } from "@/features/auth/components/RequireAuth";
 import { RequirePermission } from "@/features/auth/components/RequirePermission";
 import { HomePage } from "@/features/home/components/HomePage";
@@ -129,6 +130,9 @@ const PUBLIC_PAGES: Record<string, ScreenLoader> = {
   "/learn": async () => (await import("@/features/learn/components/LearnPage")).LearnPage,
 };
 
+/** Les pages qui proposent la connexion avec un fournisseur (EXT-50). */
+const SOCIAL_SIGN_IN_PAGES = ["/login", "/register"];
+
 /** Écrans publics d'authentification (SEC-01). */
 const AUTHENTICATION_ROUTES: Record<string, ScreenLoader> = {
   "/login": async () => (await import("@/features/auth/components/LoginPage")).LoginPage,
@@ -141,6 +145,12 @@ const AUTHENTICATION_ROUTES: Record<string, ScreenLoader> = {
     (await import("@/features/auth/components/ResetPasswordPage")).ResetPasswordPage,
   "/accept-invitation": async () =>
     (await import("@/features/auth/components/AcceptInvitationPage")).AcceptInvitationPage,
+  "/auth/social": async () =>
+    (await import("@/features/auth/components/SocialReturnPage")).SocialReturnPage,
+  "/link-account": async () =>
+    (await import("@/features/auth/components/LinkAccountPage")).LinkAccountPage,
+  "/confirm-email-change": async () =>
+    (await import("@/features/auth/components/ConfirmEmailChangePage")).ConfirmEmailChangePage,
 };
 
 /** Écran de l'application connectée, protégé par sa permission (masqué sans elle). */
@@ -216,6 +226,8 @@ export const ROUTES: RouteObject[] = [
           })),
           ...Object.entries(AUTHENTICATION_ROUTES).map(([path, load]) => ({
             path,
+            // Connexion et inscription : les boutons des fournisseurs sont là dès l'affichage
+            loader: SOCIAL_SIGN_IN_PAGES.includes(path) ? loadSocialProviders : undefined,
             lazy: async () => ({ Component: await load() }),
           })),
           { path: "*", element: <NotFoundPage /> },

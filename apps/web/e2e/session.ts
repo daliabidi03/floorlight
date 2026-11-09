@@ -792,6 +792,13 @@ export async function linkFromMailpit(page: Page, email: string): Promise<string
   return String(link);
 }
 
+/** Les objets des e-mails reçus à une adresse, du plus récent au plus ancien (Mailpit). */
+export async function subjectsFromMailpit(page: Page, email: string): Promise<string[]> {
+  const search = await page.request.get(`${MAILPIT_URL}/api/v1/search?query=to:${email}`);
+  const { messages } = (await search.json()) as { messages: { Subject: string }[] };
+  return messages.map((message) => message.Subject);
+}
+
 /** Attente avant de recommencer un pas refusé par le quota d'authentification (2 jetons regagnés en 2 s). */
 const RATE_LIMIT_PAUSE_MS = 3_000;
 const MAX_AUTH_ATTEMPTS = 10;
@@ -804,7 +811,7 @@ const REFUSAL_DISPLAY_MS = 5_000;
  * minute, ADR-005 §6). C'est la réponse de l'appel lui-même qui fait foi : refusé (429), le pas
  * est recommencé un peu plus tard ; le quota n'est jamais relevé pour les tests.
  */
-async function patientStep(
+export async function patientStep(
   page: Page,
   endpoint: string,
   act: () => Promise<void>,

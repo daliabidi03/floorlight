@@ -5,6 +5,35 @@
 
 ---
 
+## 09/11/2026 — Série « guide et corrections », partie 3 : connexion sociale et e-mails de sécurité
+
+Demande du 09/11/2026, partie 3. Branche `feature/EXT-50-connexion-sociale`. Décisions : [ADR-051](decisions/ADR-051-connexion-sociale.md). Avant elle, PR #36 (partie 1) puis #37 (partie 2) fusionnées dans `main` (`970e1b09`, arbre identique à la pointe vérifiée, `git diff` vide).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Google et Microsoft, OIDC code + PKCE | flux écrit dans core-api avec Nimbus : `state`, `nonce`, PKCE S256 (vérificateur recalculé par HMAC, jamais gardé), cookie de liaison, jeton d'identité vérifié (signature, émetteur, audience, expiration, `nonce`) ; ticket d'une minute dans le fragment, échangé par la page (D1) | `SocialLoginIntegrationTest`, `NimbusOidcClientTest` |
+| Compte TRADER par défaut, liaison depuis le profil | nouveau compte au rôle Trader ; carte « Comptes reliés » : relier, délier, liaison en attente (D2, D7) | `e2e/social-login.spec.ts`, `ProfileSignInMethods.test.tsx` |
+| Aucune liaison sur une adresse non vérifiée | lien de confirmation envoyé à l'adresse du compte ; Microsoft traité comme non vérifié ; depuis le profil, toujours confirmé par e-mail (D2) | parcours réel « un compte existant n'est relié… qu'après le lien reçu » |
+| Apple préparé, bouton seulement avec les clés | secret client ES256, retour `form_post` ; ADR-051 D3 explique pourquoi il reste éteint à 0 € | `GET /api/v1/auth/oidc/providers` ne liste que le fournisseur de test |
+| Clés uniquement dans `.env` | `.env.example` documenté sans valeur ; secret du fournisseur de test ajouté par `task env` (jamais affiché) | `infra/env/GenerateSecrets.java` |
+| Guide `docs/guides/connexion-sociale.md` avec captures | Google, Microsoft, Apple, Gmail ; 4 captures de la plateforme locale | `docs/guides/captures/` |
+| Faux fournisseur OIDC dans Docker | `infra/oidc-fake` (FastAPI, PKCE vérifié, adresse vérifiée ou non, `form_post`), service `oidc-fake` sur 127.0.0.1:9400 ; ajouté aux contrôles Python et à la CI (D5) | 6 tests, `test_select_jobs.py` |
+| E-mails : inscription, changement d'adresse, liaison, nouvelle connexion, 2FA | les cinq, en français, heure de Tunis ; Mailpit en local, SMTP Gmail en option (D6) | Mailpit sur la plateforme réelle (6 sortes reçues) ; `TotpIntegrationTest` |
+| `task check` (plateforme arrêtée) | contrôles du dépôt 32, Vitest 1 420 (236 fichiers), Python 136 + market-engine 1 376 + ai-service 248 + risk-lab 281 + faux fournisseur 6, Java gateway et core-api (`verify`), parcours sur l'interface seule 210, construction des images : `check-exit=0` ; ensuite, après les corrections ci-dessous, tests concernés relancés (`SocialLoginIntegrationTest` 8, authentification et profil 49, typecheck) | journal de la commande |
+| Parcours réels | premier passage arrêté : plateforme démarrée sans `MARKET_SESSION_HOURS=ignored` (mon oubli, un ordre attendait l'ouverture de sa bourse) ; second passage : 208 verts, 3 échecs, 140 sautés (interface seule) ; échecs analysés ci-dessous ; écrans dans les deux thèmes, ordres et connexion sociale rejoués : 12 verts, `exit=0` | journaux des commandes |
+
+**Défaut de sécurité trouvé en vérifiant l'alerte, corrigé :** la première version reconnaissait le réseau d'un appareil au début de `X-Forwarded-For`, que le client écrit lui-même : un en-tête forgé pouvait cacher une nouvelle connexion. Le gateway transmet maintenant l'adresse réelle (celle que le Nginx a vue, déjà utilisée pour les quotas) dans `X-Floorlight-Client-Address`, toujours réécrit ; core-api ne lit que lui. Reproduit par `DeviceOfRequestTest` (2 échecs sur l'ancien code) ; `GatewayRoutingTest` vérifie qu'un en-tête forgé ne passe pas (ADR-051 D8).
+
+**Défaut trouvé par les parcours réels et corrigé :** sur `/login` et `/register`, les boutons des fournisseurs arrivaient après la page et la décalaient (0,033 mesuré par `screens.spec.ts`, cible 0). La liste est maintenant lue par un chargeur de la route avant l'affichage (ADR-051 D7). Reproduit par `SocialLogin.test.tsx` (échec sans le chargeur).
+
+**Échec écarté après analyse :** `trading.spec.ts` « pose, modifie et annule un ordre » : la trace montre `net::ERR_NETWORK_CHANGED` sur toutes les requêtes en cours au même instant (changement de réseau de la machine) ; l'annulation avait abouti côté serveur (200). Rejoué : vert.
+
+**Renforcé en passant :** le départ chez un fournisseur, son retour et le changement d'adresse suivent le quota strict des connexions (`GatewayRateLimitTest`, échoue sur l'ancienne configuration). La carte « Adresse e-mail » répétait l'adresse déjà affichée par « Mon compte » : le parcours d'identité l'a relevé (deux éléments pour un texte), la répétition est retirée.
+
+**Prochaine étape :** partie 4, notifications.
+
+---
+
 ## 09/11/2026 — Série « guide et corrections », partie 2 : thème et Salle des jeux administrée, vérifiées
 
 Demande du 09/11/2026, partie 2. Branche `feature/EXT-46-theme-et-salle-des-jeux`, sur la partie 1 (PR #36). Décisions : [ADR-050](decisions/ADR-050-serie-guide-et-corrections.md) D2 à D5.

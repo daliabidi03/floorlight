@@ -24,6 +24,9 @@ PYTHON_LIBRARIES = (
     "libs/audit",
 )
 
+# Outils Python à part, testés comme une bibliothèque : le faux fournisseur OIDC (ADR-051 D5)
+PYTHON_TOOLS = ("infra/oidc-fake",)
+
 # Qui dépend de qui : relevé dans les `pyproject.toml`, avec les dépendances indirectes
 LIBRARY_USERS = {
     "libs/auth": ("libs/audit", *PYTHON_SERVICES),
@@ -50,7 +53,7 @@ class JobSelection:
 
 EVERY_JOB = JobSelection(
     has_web=True,
-    python_projects=(*PYTHON_LIBRARIES, *PYTHON_SERVICES),
+    python_projects=(*PYTHON_LIBRARIES, *PYTHON_SERVICES, *PYTHON_TOOLS),
     java_services=JAVA_SERVICES,
 )
 
@@ -64,9 +67,9 @@ def _python_projects_of(path: str) -> tuple[str, ...] | None:
     for library in PYTHON_LIBRARIES:
         if path.startswith(f"{library}/"):
             return (library, *LIBRARY_USERS[library])
-    for service in PYTHON_SERVICES:
-        if path.startswith(f"{service}/"):
-            return (service,)
+    for project in (*PYTHON_SERVICES, *PYTHON_TOOLS):
+        if path.startswith(f"{project}/"):
+            return (project,)
     return None
 
 

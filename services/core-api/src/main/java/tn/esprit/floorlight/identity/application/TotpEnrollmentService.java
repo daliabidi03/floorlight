@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import tn.esprit.floorlight.identity.domain.AccountStatus;
 import tn.esprit.floorlight.identity.domain.Base32;
+import tn.esprit.floorlight.identity.domain.IdentityMailer;
 import tn.esprit.floorlight.identity.domain.PasswordHasher;
 import tn.esprit.floorlight.identity.domain.Totp;
 import tn.esprit.floorlight.identity.domain.UserAccount;
@@ -30,6 +31,7 @@ public class TotpEnrollmentService {
     private final PasswordHasher passwordHasher;
     private final SecondFactor secondFactor;
     private final IdentityAudit audit;
+    private final IdentityMailer mailer;
     private final IdentityProperties properties;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
@@ -39,12 +41,14 @@ public class TotpEnrollmentService {
             PasswordHasher passwordHasher,
             SecondFactor secondFactor,
             IdentityAudit audit,
+            IdentityMailer mailer,
             IdentityProperties properties,
             Clock clock) {
         this.accounts = accounts;
         this.passwordHasher = passwordHasher;
         this.secondFactor = secondFactor;
         this.audit = audit;
+        this.mailer = mailer;
         this.properties = properties;
         this.clock = clock;
     }
@@ -76,6 +80,7 @@ public class TotpEnrollmentService {
         }
         user.confirmTotpEnrollment(timeStep.getAsLong(), now);
         audit.ownAction(user, AuditAction.TOTP_ENABLED);
+        user.email().ifPresent(email -> mailer.sendTotpChangedAlert(email, user.displayName(), true));
     }
 
     /** Désactivation : mot de passe et code actuels exigés, pour qu'une session volée ne suffise pas. */
@@ -94,6 +99,7 @@ public class TotpEnrollmentService {
         }
         user.disableTotp(now);
         audit.ownAction(user, AuditAction.TOTP_DISABLED);
+        user.email().ifPresent(email -> mailer.sendTotpChangedAlert(email, user.displayName(), false));
     }
 
     private UserAccount activeUser(UUID userId) {

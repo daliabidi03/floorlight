@@ -55,7 +55,9 @@ spring:
               uri: ${CORE_API_URL:http://core-api:8081}
               order: 0
               predicates:
-                - Path=/api/v1/auth/login,/api/v1/auth/login/totp,/api/v1/auth/register,/api/v1/auth/password-reset/**,/api/v1/auth/email-verification/**,/api/v1/auth/invitations/**
+                # Connexion sociale (ADR-051) : le départ écrit une demande, le retour appelle le
+                # fournisseur et peut envoyer un e-mail ; le changement d'adresse vérifie le mot de passe
+                - Path=/api/v1/auth/login,/api/v1/auth/login/totp,/api/v1/auth/register,/api/v1/auth/password-reset/**,/api/v1/auth/email-verification/**,/api/v1/auth/invitations/**,/api/v1/auth/oidc/*/start,/api/v1/auth/oidc/*/callback,/api/v1/me/email-change
               filters:
                 - name: RequestRateLimiter
                   args:

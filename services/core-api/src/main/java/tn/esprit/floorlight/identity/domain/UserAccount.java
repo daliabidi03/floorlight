@@ -43,6 +43,13 @@ public class UserAccount {
     @Column(name = "email_encrypted")
     private SensitiveText email;
 
+    /** Nouvelle adresse en attente de la confirmation reçue à cette adresse (EXT-52). */
+    @Column(name = "pending_email_lookup")
+    private String pendingEmailLookup;
+
+    @Column(name = "pending_email_encrypted")
+    private SensitiveText pendingEmail;
+
     @Column(name = "display_name")
     private String displayName;
 
@@ -278,12 +285,39 @@ public class UserAccount {
     public void anonymize(Instant now) {
         emailLookup = null;
         email = null;
+        pendingEmailLookup = null;
+        pendingEmail = null;
         displayName = DELETED_DISPLAY_NAME;
         passwordHash = null;
         disableTotp(now);
         roleGrants.clear();
         status = AccountStatus.DELETED;
         updatedAt = now;
+    }
+
+    // --- Changement d'adresse (EXT-52) ----------------------------------------------------------
+
+    /** La nouvelle adresse attend la confirmation reçue à cette adresse ; l'actuelle reste en place. */
+    public void requestEmailChange(EmailIdentity newEmail, Instant now) {
+        pendingEmailLookup = newEmail.lookup();
+        pendingEmail = newEmail.encryptedValue();
+        updatedAt = now;
+    }
+
+    /** La nouvelle adresse confirmée remplace l'ancienne. */
+    public void confirmEmailChange(Instant now) {
+        if (pendingEmailLookup == null || pendingEmail == null) {
+            throw new IllegalStateException("Aucun changement d'adresse en attente");
+        }
+        emailLookup = pendingEmailLookup;
+        email = pendingEmail;
+        pendingEmailLookup = null;
+        pendingEmail = null;
+        updatedAt = now;
+    }
+
+    public Optional<String> pendingEmailLookup() {
+        return Optional.ofNullable(pendingEmailLookup);
     }
 
     // --- Rôles ----------------------------------------------------------------------------------

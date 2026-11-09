@@ -23,6 +23,7 @@ import { emailSchema, safeRedirectPath } from "../utils/schemas";
 import { signInReasonOf } from "../utils/sign-in-reason";
 import { AuthPanel } from "./AuthPanel";
 import { ProblemNotice } from "./ProblemNotice";
+import { SocialLoginButtons } from "./SocialLoginButtons";
 import { TotpLoginForm } from "./TotpLoginForm";
 
 const loginSchema = z.object({
@@ -97,41 +98,48 @@ export function LoginPage() {
       }
     >
       {challengeToken === null ? (
-        <form noValidate onSubmit={(event) => void onSubmit(event)} className="flex flex-col gap-4">
-          <TextField
-            label="Adresse e-mail"
-            type="email"
-            autoComplete="email"
-            error={form.formState.errors.email?.message}
-            {...form.register("email")}
-          />
-          <PasswordField
-            label="Mot de passe"
-            autoComplete="current-password"
-            error={form.formState.errors.password?.message}
-            {...form.register("password")}
-          />
-          {problem !== null && <ProblemNotice problem={problem} />}
-          {problem?.code === "EMAIL_NOT_VERIFIED" &&
-            (resend.isSuccess ? (
-              <Notice tone="success" title="Nouveau lien envoyé">
-                Ouvrez l'e-mail reçu pour confirmer votre adresse, puis reconnectez-vous.
-              </Notice>
-            ) : (
-              <Button
-                variant="secondary"
-                disabled={resend.isPending}
-                onClick={() => {
-                  resend.mutate({ data: { email: form.getValues("email") } });
-                }}
-              >
-                Renvoyer le lien de confirmation
-              </Button>
-            ))}
-          <Button type="submit" disabled={login.isPending}>
-            {login.isPending ? "Connexion…" : "Se connecter"}
-          </Button>
-        </form>
+        <div className="flex flex-col gap-6">
+          <form
+            noValidate
+            onSubmit={(event) => void onSubmit(event)}
+            className="flex flex-col gap-4"
+          >
+            <TextField
+              label="Adresse e-mail"
+              type="email"
+              autoComplete="email"
+              error={form.formState.errors.email?.message}
+              {...form.register("email")}
+            />
+            <PasswordField
+              label="Mot de passe"
+              autoComplete="current-password"
+              error={form.formState.errors.password?.message}
+              {...form.register("password")}
+            />
+            {problem !== null && <ProblemNotice problem={problem} />}
+            {problem?.code === "EMAIL_NOT_VERIFIED" &&
+              (resend.isSuccess ? (
+                <Notice tone="success" title="Nouveau lien envoyé">
+                  Ouvrez l'e-mail reçu pour confirmer votre adresse, puis reconnectez-vous.
+                </Notice>
+              ) : (
+                <Button
+                  variant="secondary"
+                  disabled={resend.isPending}
+                  onClick={() => {
+                    resend.mutate({ data: { email: form.getValues("email") } });
+                  }}
+                >
+                  Renvoyer le lien de confirmation
+                </Button>
+              ))}
+            <Button type="submit" disabled={login.isPending}>
+              {login.isPending ? "Connexion…" : "Se connecter"}
+            </Button>
+          </form>
+          <SocialLoginButtons redirection={redirection} />
+        </div>
       ) : (
         <TotpLoginForm
           challengeToken={challengeToken}

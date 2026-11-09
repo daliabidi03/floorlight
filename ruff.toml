@@ -2,7 +2,7 @@
 target-version = "py314"
 line-length = 100
 # Dossiers dont les paquets sont « internes » au dépôt (tri des imports)
-src = ["libs/*/src", "services/*"]
+src = ["libs/*/src", "services/*", "infra/oidc-fake/src"]
 
 [lint]
 select = [

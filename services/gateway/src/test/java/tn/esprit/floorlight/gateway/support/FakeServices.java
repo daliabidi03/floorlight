@@ -11,6 +11,7 @@ import reactor.netty.DisposableServer;
 import reactor.netty.http.server.HttpServer;
 import reactor.netty.http.server.HttpServerRequest;
 import reactor.netty.http.server.HttpServerResponse;
+import tn.esprit.floorlight.gateway.web.ClientAddresses;
 import tn.esprit.floorlight.gateway.web.CorrelationIds;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -97,6 +98,7 @@ public final class FakeServices {
         body.put("service", serviceName);
         body.put("path", request.uri());
         body.put("correlationId", request.requestHeaders().get(CorrelationIds.HEADER));
+        body.put("clientAddress", request.requestHeaders().get(ClientAddresses.HEADER));
         String authorization = request.requestHeaders().get(HttpHeaders.AUTHORIZATION);
         if (authorization != null) {
             body.put("authorization", authorization);

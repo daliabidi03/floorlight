@@ -3,6 +3,7 @@ package tn.esprit.floorlight.identity.api;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -26,7 +27,6 @@ import tn.esprit.floorlight.identity.api.AuthContracts.TotpLoginRequest;
 import tn.esprit.floorlight.identity.application.AuthenticationService;
 import tn.esprit.floorlight.identity.application.IdentityProperties;
 import tn.esprit.floorlight.identity.application.InvitationService;
-import tn.esprit.floorlight.identity.application.LoginOutcome;
 import tn.esprit.floorlight.identity.application.PasswordResetService;
 import tn.esprit.floorlight.identity.application.RegistrationService;
 import tn.esprit.floorlight.identity.application.SessionTokens;
@@ -47,18 +47,21 @@ public class AuthController {
     private final PasswordResetService passwordResetService;
     private final InvitationService invitationService;
     private final IdentityProperties properties;
+    private final LoginResponder responder;
 
     public AuthController(
             RegistrationService registrationService,
             AuthenticationService authenticationService,
             PasswordResetService passwordResetService,
             InvitationService invitationService,
-            IdentityProperties properties) {
+            IdentityProperties properties,
+            LoginResponder responder) {
         this.registrationService = registrationService;
         this.authenticationService = authenticationService;
         this.passwordResetService = passwordResetService;
         this.invitationService = invitationService;
         this.properties = properties;
+        this.responder = responder;
     }
 
     @PostMapping("/register")
@@ -97,37 +100,19 @@ public class AuthController {
                         description = "E-mail ou mot de passe incorrect, ou compte verrouillé"),
                 @ApiResponse(responseCode = "403", description = "Adresse e-mail pas encore confirmée")
             })
-    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request) {
-        return toResponse(authenticationService.login(request.email(), request.password()));
+    public ResponseEntity<LoginResponse> login(@Valid @RequestBody LoginRequest request, HttpServletRequest http) {
+        return responder.respond(
+                authenticationService.login(request.email(), request.password(), DeviceOfRequest.of(http)));
     }
 
     @PostMapping("/login/totp")
     @Operation(
             operationId = "loginWithTotp",
             summary = "Terminer une connexion avec le code de double authentification")
-    public ResponseEntity<LoginResponse> loginWithTotp(@Valid @RequestBody TotpLoginRequest request) {
-        return toResponse(authenticationService.completeTotpLogin(request.challengeToken(), request.code()));
-    }
-
-    private ResponseEntity<LoginResponse> toResponse(LoginOutcome outcome) {
-        return switch (outcome) {
-            case LoginOutcome.Authenticated authenticated ->
-                ResponseEntity.ok()
-                        .header(HttpHeaders.SET_COOKIE, refreshCookie(authenticated.tokens()))
-                        .body(LoginResponse.authenticated(authenticated.tokens()));
-            case LoginOutcome.TotpRequired totpRequired ->
-                ResponseEntity.ok(LoginResponse.totpRequired(totpRequired.challengeToken()));
-            case LoginOutcome.EmailNotVerified emailNotVerified ->
-                throw new BusinessException(
-                        Kind.FORBIDDEN,
-                        "EMAIL_NOT_VERIFIED",
-                        "Confirmez d'abord votre adresse e-mail : ouvrez le lien qui vous a été envoyé.");
-            case LoginOutcome.Rejected rejected ->
-                throw new BusinessException(
-                        Kind.AUTHENTICATION_FAILED,
-                        "INVALID_CREDENTIALS",
-                        "E-mail, mot de passe ou code incorrect. Après 5 échecs, le compte est verrouillé 15 minutes.");
-        };
+    public ResponseEntity<LoginResponse> loginWithTotp(
+            @Valid @RequestBody TotpLoginRequest request, HttpServletRequest http) {
+        return responder.respond(authenticationService.completeTotpLogin(
+                request.challengeToken(), request.code(), DeviceOfRequest.of(http)));
     }
 
     @PostMapping("/refresh")

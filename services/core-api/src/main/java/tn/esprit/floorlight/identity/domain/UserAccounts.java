@@ -25,6 +25,9 @@ public interface UserAccounts {
 
     UserAccount save(UserAccount account);
 
+    /** Écrit tout de suite les comptes en attente : une écriture SQL qui les cite peut suivre. */
+    void flush();
+
     /** Recherche paginée pour l'écran « Utilisateurs & rôles » (ADM-01), du plus récent au plus ancien. */
     UserSearchResult search(UserSearchCriteria criteria, UserSort sort, int page, int size);
 

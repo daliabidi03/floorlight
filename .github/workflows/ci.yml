@@ -128,7 +128,7 @@ jobs:
       - name: Lint et formatage
         run: uv run ruff check . && uv run ruff format --check .
       - name: Types (mypy strict)
-        run: uv run mypy ${{ startsWith(matrix.project, 'libs/') && 'src tests' || 'app tests alembic' }}
+        run: uv run mypy ${{ startsWith(matrix.project, 'services/') && 'app tests alembic' || 'src tests' }}
       - name: Tests
         run: uv run pytest -q ${{ startsWith(matrix.project, 'services/') && '--cov --cov-report=term:skip-covered' || '' }}
 

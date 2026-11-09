@@ -8,7 +8,11 @@ public enum TokenPurpose {
     PASSWORD_RESET(Duration.ofMinutes(30)),
     INVITATION(Duration.ofHours(72)),
     /** Étape intermédiaire d'une connexion avec 2FA : mot de passe correct, code TOTP attendu. */
-    TOTP_LOGIN(Duration.ofMinutes(5));
+    TOTP_LOGIN(Duration.ofMinutes(5)),
+    /** Ticket qui achève une connexion sociale, échangé par la page de Floorlight (ADR-051 D1). */
+    SOCIAL_LOGIN(Duration.ofMinutes(1)),
+    /** Confirmation d'une nouvelle adresse, envoyée à cette adresse (EXT-52). */
+    EMAIL_CHANGE(Duration.ofHours(24));
 
     private final Duration lifetime;
 

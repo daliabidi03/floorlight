@@ -55,6 +55,7 @@ class CleanTestDataTest(unittest.TestCase):
             "display_name = 'Compte supprimé'",
             "password_hash = NULL",
             "totp_secret_encrypted = NULL",
+            "pending_email_lookup = NULL",
         ):
             self.assertIn(assignment, erased.group(1))
         self.assertIn("retired_accounts", erased.group(2))
@@ -64,9 +65,21 @@ class CleanTestDataTest(unittest.TestCase):
             "user_preferences",
             "user_roles",
             "verification_tokens",
+            # La connexion sociale (EXT-50) : comme AccountErasure
+            "external_identities",
+            "known_devices",
         ):
             self.assertIn(
                 f"DELETE FROM core.{table} WHERE user_id IN (SELECT id FROM retired_accounts)", SQL
+            )
+
+    def test_a_removed_account_leaves_after_what_points_to_it(self) -> None:
+        # Les tables de la connexion sociale citent core.users (clé étrangère)
+        removed = SQL.index("DELETE FROM core.users WHERE id IN (SELECT id FROM removed_accounts)")
+        for table in ("external_identities", "known_devices", "oidc_requests"):
+            self.assertLess(
+                SQL.index(f"DELETE FROM core.{table} WHERE user_id IN (SELECT id FROM removed_accounts)"),
+                removed,
             )
 
     def test_everything_runs_in_one_transaction(self) -> None:

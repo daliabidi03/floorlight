@@ -80,10 +80,33 @@ services:
       INTERNAL_API_TOKEN: ${INTERNAL_API_TOKEN:-}
       JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:-}
       JWT_PUBLIC_KEY: ${JWT_PUBLIC_KEY:-}
-      # E-mails de vérification, de réinitialisation et d'invitation, capturés par Mailpit
-      MAIL_HOST: mailpit
-      MAIL_PORT: 1025
+      # E-mails de vérification, de réinitialisation, d'invitation et de sécurité : Mailpit par
+      # défaut ; un vrai serveur SMTP (Gmail) si .env le donne (docs/guides/connexion-sociale.md)
+      MAIL_HOST: ${MAIL_HOST:-mailpit}
+      MAIL_PORT: ${MAIL_PORT:-1025}
+      MAIL_USERNAME: ${MAIL_USERNAME:-}
+      MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+      MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-false}
+      MAIL_STARTTLS: ${MAIL_STARTTLS:-false}
+      MAIL_FROM: ${MAIL_FROM:-Floorlight <no-reply@floorlight.test>}
       APP_PUBLIC_URL: ${APP_PUBLIC_URL:-https://localhost:5443}
+      # Connexion sociale (ADR-051) : un fournisseur sans clés dans .env n'a pas de bouton
+      OIDC_GOOGLE_CLIENT_ID: ${OIDC_GOOGLE_CLIENT_ID:-}
+      OIDC_GOOGLE_CLIENT_SECRET: ${OIDC_GOOGLE_CLIENT_SECRET:-}
+      OIDC_MICROSOFT_CLIENT_ID: ${OIDC_MICROSOFT_CLIENT_ID:-}
+      OIDC_MICROSOFT_CLIENT_SECRET: ${OIDC_MICROSOFT_CLIENT_SECRET:-}
+      APPLE_CLIENT_ID: ${APPLE_CLIENT_ID:-}
+      APPLE_TEAM_ID: ${APPLE_TEAM_ID:-}
+      APPLE_KEY_ID: ${APPLE_KEY_ID:-}
+      APPLE_PRIVATE_KEY: ${APPLE_PRIVATE_KEY:-}
+      # Le faux fournisseur local (service oidc-fake) : le navigateur le voit sur localhost:9400,
+      # core-api sur le réseau Docker
+      OIDC_TEST_CLIENT_ID: floorlight-local
+      OIDC_TEST_CLIENT_SECRET: ${OIDC_TEST_CLIENT_SECRET:-}
+      OIDC_TEST_ISSUER: http://localhost:9400
+      OIDC_TEST_AUTHORIZATION_URI: http://localhost:9400/authorize
+      OIDC_TEST_TOKEN_URI: http://oidc-fake:9400/token
+      OIDC_TEST_JWKS_URI: http://oidc-fake:9400/jwks
       # Comptes de démonstration de « task seed » (développement uniquement)
       DEMO_ACCOUNTS_PASSWORD: ${DEMO_ACCOUNTS_PASSWORD:-}
       # Fenêtre de grâce du jeton de rafraîchissement (ADR-005 §10)
@@ -506,6 +529,19 @@ services:
       timeout: 5s
       retries: 30
       start_period: 20s
+    networks: [backend]
+
+  # Faux fournisseur OpenID Connect (ADR-051 D5) : tests et développement uniquement, aucune vraie
+  # identité. Il n'accepte que le client de Floorlight et son adresse de retour
+  oidc-fake:
+    build: infra/oidc-fake
+    restart: unless-stopped
+    environment:
+      FAKE_OIDC_PUBLIC_URL: http://localhost:9400
+      FAKE_OIDC_INTERNAL_URL: http://oidc-fake:9400
+      FAKE_OIDC_CLIENTS: floorlight-local:${OIDC_TEST_CLIENT_SECRET:-}:${APP_PUBLIC_URL:-https://localhost:5443}/api/v1/auth/oidc/test/callback
+    ports:
+      - "127.0.0.1:9400:9400"
     networks: [backend]
 
   mailpit:

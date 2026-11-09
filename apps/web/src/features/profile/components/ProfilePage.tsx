@@ -5,6 +5,8 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { AccountCard } from "./AccountCard";
 import { ChangePasswordCard } from "./ChangePasswordCard";
+import { EmailChangeCard } from "./EmailChangeCard";
+import { LinkedAccountsCard } from "./LinkedAccountsCard";
 import { PersonalDataCard } from "./PersonalDataCard";
 import { PreferencesCard } from "./PreferencesCard";
 import { TwoFactorCard } from "./TwoFactorCard";
@@ -18,8 +20,8 @@ export function ProfilePage() {
         title="Mon profil"
         description={
           <>
-            Devise de référence, fuseau horaire, double authentification, export et suppression de
-            vos données.
+            Devise de référence, fuseau horaire, adresse e-mail, double authentification, comptes
+            reliés, export et suppression de vos données.
           </>
         }
       />
@@ -36,8 +38,10 @@ export function ProfilePage() {
         <>
           <AccountCard account={account} />
           <PreferencesCard />
+          <EmailChangeCard />
           <ChangePasswordCard />
           <TwoFactorCard account={account} />
+          <LinkedAccountsCard />
           <PersonalDataCard account={account} />
         </>
       )}
