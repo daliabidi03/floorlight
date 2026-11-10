@@ -21,6 +21,12 @@ Branche `feature/EXT-61-fondations`, une PR en fin de lot. Tranches, dans l'ordr
 
 Chaque écran touché : skills de design, boucle de captures (1 440, 768, 390 px ; sombre et clair ; console propre) ; le dernier sous-agent de la session sert à la critique indépendante des écrans majeurs.
 
+**Avancement (10/11/2026, soir) :**
+- C1 fait (65802e23) : `shared/lib/page-purposes.ts`, ligne « À quoi sert cette page » sur les 59 routes (test du routeur, parcours `screens.spec.ts`) ; descriptions redondantes retirées ; test `short-text.test.ts` (aucun paragraphe visible de plus de 220 caractères hors « Comment c'est calculé »).
+- C2 fait (0eef29ca) : Newsreader, Atkinson Hyperlegible Next et Mono, interlignes ; ADR-054 ; logo dessiné dans la barre latérale.
+- C3 fait (a89a5bc9) : 13 images d'archives (domaine public ou CC0, Wikimedia Commons), `shared/lib/archive-images.ts`, vignette à côté de l'objectif de chaque page, états vides en image, crédits sur la page des sources. Reporté aux lots D et H, avec leur refonte : une image par carte de scénario (stress testing), par chapitre (Salle des jeux) et par parcours (Académie).
+- Prochaine tranche : C4, logos des instruments.
+
 ---
 
 ## 10/11/2026 — Lot B : les prix réels (EXT-56 à EXT-60)
