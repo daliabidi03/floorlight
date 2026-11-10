@@ -16,6 +16,8 @@ import { ErrorState } from "@/shared/ui/ErrorState";
 import { Notice } from "@/shared/ui/Notice";
 import { Skeleton } from "@/shared/ui/Skeleton";
 import { SymbolLogo } from "@/features/markets/components/SymbolLogo";
+import { ASSET_CLASS_LABELS } from "@/features/markets/utils/labels";
+import { CardRow } from "@/shared/ui/CardRow";
 
 /**
  * Ma liste de suivi (EXT-42) : les instruments que je suis, au dernier cours et à la variation du
@@ -64,62 +66,71 @@ export function WatchlistWidget({ title }: { title: string }) {
         </p>
       )}
       {items.length > 0 && (
-        <ul aria-label="Instruments suivis" className="flex flex-col divide-y divide-border">
+        <CardRow label="Instruments suivis">
           {items.map((item) => {
             const live = quotes[item.symbol];
             const instrument = instrumentOf.get(item.symbol);
             return (
               <li
                 key={item.symbol}
-                className="flex items-center justify-between gap-3 py-2 text-sm"
+                className="relative flex w-56 shrink-0 snap-start flex-col gap-3 rounded-card border border-border bg-surface-1 p-4 text-sm"
               >
                 <Link
                   to={`/markets/${item.symbol}`}
-                  className="flex min-w-0 items-center gap-2 hover:underline"
+                  className="flex min-w-0 items-center gap-3 pr-8 hover:underline"
                 >
                   <SymbolLogo
                     symbol={item.symbol}
+                    size={36}
                     {...(item.name === null ? {} : { name: item.name })}
                   />
                   <span className="min-w-0">
-                    <span className="block font-numeric font-medium text-text">{item.symbol}</span>
-                    <span className="block truncate text-xs text-text-muted">
+                    <span className="block truncate font-medium text-text">
                       {item.name ?? "Retiré du catalogue"}
+                    </span>
+                    <span className="block font-numeric text-xs text-text-muted">
+                      {item.symbol}
                     </span>
                   </span>
                 </Link>
-                <span className="flex items-center gap-3">
-                  {live === undefined ? (
-                    <span className="text-text-muted">Pas encore de cours</span>
-                  ) : (
-                    <span className="flex flex-col items-end gap-0.5">
-                      <span className="inline-flex items-center gap-1">
-                        <QuoteSourceMark
-                          source={live.quote.source}
-                          provider={instrument?.quoteProvider}
-                          platformSource={platformSource}
-                        />
-                        <LivePrice live={live} tickSize={instrument?.tickSize ?? "0.01"} />
-                      </span>
-                      <PriceChange quote={live.quote} />
+                {instrument !== undefined && (
+                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-muted">
+                    <span className="rounded-full border border-border px-2 py-0.5">
+                      {ASSET_CLASS_LABELS[instrument.assetClass].singular}
                     </span>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      watchlist.unwatch(item.symbol);
-                    }}
-                    disabled={watchlist.isChanging}
-                    className="inline-flex size-8 items-center justify-center rounded-md text-text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
-                  >
-                    <X size={16} aria-hidden="true" />
-                    <span className="sr-only">Ne plus suivre {item.symbol}</span>
-                  </button>
-                </span>
+                    {instrument.marketCode}
+                  </span>
+                )}
+                {live === undefined ? (
+                  <span className="text-text-muted">Pas encore de cours</span>
+                ) : (
+                  <span className="flex flex-col gap-0.5">
+                    <span className="inline-flex items-center gap-1 text-lg font-semibold">
+                      <QuoteSourceMark
+                        source={live.quote.source}
+                        provider={instrument?.quoteProvider}
+                        platformSource={platformSource}
+                      />
+                      <LivePrice live={live} tickSize={instrument?.tickSize ?? "0.01"} />
+                    </span>
+                    <PriceChange quote={live.quote} />
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    watchlist.unwatch(item.symbol);
+                  }}
+                  disabled={watchlist.isChanging}
+                  className="absolute top-2 right-2 inline-flex size-8 items-center justify-center rounded-md text-text-muted hover:bg-surface-2 hover:text-text focus-visible:outline-2 focus-visible:outline-accent disabled:opacity-50"
+                >
+                  <X size={16} aria-hidden="true" />
+                  <span className="sr-only">Ne plus suivre {item.symbol}</span>
+                </button>
               </li>
             );
           })}
-        </ul>
+        </CardRow>
       )}
     </Card>
   );
