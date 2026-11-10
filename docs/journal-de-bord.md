@@ -25,7 +25,8 @@ Chaque écran touché : skills de design, boucle de captures (1 440, 768, 390 px
 - C1 fait (65802e23) : `shared/lib/page-purposes.ts`, ligne « À quoi sert cette page » sur les 59 routes (test du routeur, parcours `screens.spec.ts`) ; descriptions redondantes retirées ; test `short-text.test.ts` (aucun paragraphe visible de plus de 220 caractères hors « Comment c'est calculé »).
 - C2 fait (0eef29ca) : Newsreader, Atkinson Hyperlegible Next et Mono, interlignes ; ADR-054 ; logo dessiné dans la barre latérale.
 - C3 fait (a89a5bc9) : 13 images d'archives (domaine public ou CC0, Wikimedia Commons), `shared/lib/archive-images.ts`, vignette à côté de l'objectif de chaque page, états vides en image, crédits sur la page des sources. Reporté aux lots D et H, avec leur refonte : une image par carte de scénario (stress testing), par chapitre (Salle des jeux) et par parcours (Académie).
-- Prochaine tranche : C4, logos des instruments.
+- C4 fait (1a0e5864) : logos (ADR-055), migration 0051, `task data:logos` (857 images, 248 monogrammes), route publique, `InstrumentLogo` et `SymbolLogo` dans la liste des marchés, les fiches, la recherche, les positions, la liste de suivi ; crédit dans « Données et provenance ». Reste à poser le logo dans le bandeau des cotations, le ticket d'ordre et les mouvements (C7, avec la refonte des écrans concernés).
+- Prochaine tranche : C5, places sans données retirées de l'affichage.
 
 ---
 
