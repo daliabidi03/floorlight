@@ -44,7 +44,7 @@ export function PageHeader({
           </div>
         )}
         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <Heading className="text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.12] font-light tracking-[-0.03em] text-balance">
+          <Heading className="text-[clamp(1.9rem,3.6vw,2.75rem)] leading-[1.12] font-normal tracking-[-0.015em] text-balance">
             {title}
           </Heading>
           {badges !== undefined && (

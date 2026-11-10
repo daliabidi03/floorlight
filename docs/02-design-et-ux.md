@@ -107,15 +107,15 @@ Thème sombre, **pas sombres** de la même palette (décision du 31/10/2026, ADR
 
 Vérifier tous les contrastes texte/fond au niveau WCAG AA dans les deux thèmes.
 
-### Typographie (Google Fonts)
+### Typographie (ADR-054, 10/11/2026 ; auto-hébergée, licence OFL)
 
 | Rôle | Police | Graisse |
 |---|---|---|
-| Titres | **Sora** | 200 (grands chiffres et titre de l'accueil), 500 |
-| Texte d'interface | **IBM Plex Sans** | 400, 500, 600 |
-| Chiffres, prix, code | **IBM Plex Mono** avec `font-variant-numeric: tabular-nums` | 400, 500 |
+| Titres | **Newsreader** (police à empattements de la presse) | 300 (grands chiffres et titres de l'accueil), 500 |
+| Texte d'interface | **Atkinson Hyperlegible Next** | 400, 500, 600 |
+| Chiffres, prix, code | **Atkinson Hyperlegible Mono** avec `font-variant-numeric: tabular-nums` | 400, 500 |
 
-Échelle : 12 · 14 · 16 · 20 · 24 · 32 · 44 px. Aucune donnée en dessous de 14 px.
+Échelle : 12 · 14 · 16 · 20 · 24 · 32 · 44 px. Aucune donnée en dessous de 14 px. Interlignes : 1,6 pour le texte courant (16 px), 1,5 à 1,55 pour 12 et 14 px, 1,45 à 1,3 pour 20 et 24 px, 1,2 et 1,12 pour les titres de 32 et 44 px. Approche des titres : −0,01 em (−0,02 em au plus aux grandes tailles).
 
 Tailles d'affichage, **pages publiques seulement** (accueil et « Découvrir » ; ajoutées le 29/10/2026, ADR-015 D9), fluides (`clamp`) :
 - titre principal : 56 à 136 px ;
@@ -385,7 +385,7 @@ Chaque écran construit ou modifié est ouvert dans le navigateur (serveur MCP P
 | **Hiérarchie** | Une seule chose domine l'écran ; le regard va du titre à l'information principale, puis aux détails (§6.2). | Deux blocs de même poids se disputent l'attention ; un détail plus gros que l'essentiel. |
 | **Alignement** | Tout commence sur les colonnes de la grille de 12 ; les titres de section au même bord ; les chiffres alignés à droite dans les tableaux. | Un bloc décalé de quelques pixels ; un texte centré au milieu d'un écran aligné à gauche. |
 | **Espacements** | Échelle de 4 px seulement ; même écart entre sections d'une page (96 px sur grand écran, 64 px sur téléphone), même écart dans une carte (24 px). | Écarts différents entre sections sœurs ; carte serrée à côté d'une carte aérée. |
-| **Typographie** | Trois rôles (§3) ; titres en Sora ; chiffres en IBM Plex Mono à chasse fixe ; lignes de 80 caractères au plus ; aucun texte de donnée sous 14 px ; **aucune étiquette en capitales espacées** (une étiquette s'écrit en minuscules, en texte secondaire de 13 à 14 px). | Capitales espacées au-dessus d'un titre ; paragraphe sur toute la largeur ; trois tailles proches dans une même carte. |
+| **Typographie** | Trois rôles (§3) ; titres en Newsreader ; chiffres en Atkinson Hyperlegible Mono à chasse fixe ; lignes de 80 caractères au plus ; aucun texte de donnée sous 14 px ; **aucune étiquette en capitales espacées** (une étiquette s'écrit en minuscules, en texte secondaire de 13 à 14 px). | Capitales espacées au-dessus d'un titre ; paragraphe sur toute la largeur ; trois tailles proches dans une même carte. |
 | **Couleurs** | Un seul accent violet, pour l'action principale et l'élément actif ; le champagne `--gold` pour les détails précieux seulement ; le vert et le rouge sont réservés aux gains, aux pertes et aux états de succès ou d'erreur, jamais à un choix (acheter, vendre) ni à l'état d'une place ; gain et perte avec signe et triangle ; contrastes AA dans les deux thèmes. | Deux boutons colorés côte à côte ; une couleur seule pour dire un sens ; un texte gris sur gris. |
 | **Cohérence** | Mêmes composants que les autres écrans (`PageHeader`, `Card`, `DataTable`, `ChangeValue`, `DataBadge`, `InfoBubble`) ; mêmes libellés pour les mêmes actions. | Un bouton maison à côté du composant partagé ; « Valider » ici, « Enregistrer » là pour la même action. |
 | **États** | Chargement (squelette à la taille du contenu), vide (explication et action), erreur (message humain, « Réessayer »), donnée ancienne (badge et heure). | Écran blanc, texte « undefined », squelette plus haut que le contenu qui arrive. |

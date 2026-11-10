@@ -30,7 +30,7 @@ export function ActivitiesSection() {
         <dl className="grid grid-cols-1 gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8">
           {ACTIVITIES.map(({ name, description }) => (
             <div key={name} className="flex flex-col gap-2">
-              <dt className="font-display text-xl font-light">{name}</dt>
+              <dt className="font-display text-xl font-normal">{name}</dt>
               <dd className="text-text-muted">{description}</dd>
             </div>
           ))}

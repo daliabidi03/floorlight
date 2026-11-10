@@ -73,7 +73,7 @@ export function SummaryChart({
           <SourceHint
             provenance={itemProvenance(shown, places)}
             label={shown.name}
-            className="font-display text-[clamp(2rem,4vw,3.25rem)] leading-none font-extralight tracking-tight tabular-nums"
+            className="font-display text-[clamp(2rem,4vw,3.25rem)] leading-none font-light tracking-tight lining-nums tabular-nums"
           >
             {formatOverviewValue(shown)}
           </SourceHint>

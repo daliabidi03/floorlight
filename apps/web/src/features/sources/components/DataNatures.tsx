@@ -38,7 +38,7 @@ export function DataNatures() {
   return (
     <section aria-labelledby="natures" className="flex flex-col gap-6">
       <div className="flex max-w-3xl flex-col gap-2">
-        <h2 id="natures" className="font-display text-2xl font-light">
+        <h2 id="natures" className="font-display text-2xl font-normal">
           Ce que disent les badges
         </h2>
         <p className="text-text-muted">

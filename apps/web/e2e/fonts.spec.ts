@@ -4,7 +4,7 @@ import { mockHome } from "./interface-home";
 import { isAgainstRunningStack } from "./session";
 
 /**
- * Polices préchargées (index.html, src/styles/fonts.css, ADR-013 D9) : exactement les faces du
+ * Polices préchargées (index.html, src/styles/fonts.css, ADR-013 D9, ADR-054) : exactement les faces du
  * premier écran des pages d'entrée publiques, sur mobile et sur ordinateur.
  * - Une face du premier écran qui ne serait pas préchargée arriverait après le premier rendu : en
  *   « optional », le texte garderait la police de secours ; en « swap », il en changerait sous les
@@ -18,56 +18,27 @@ const VIEWPORTS = [
   { width: 1440, height: 900 },
 ];
 
-/** Graisses déclarées par famille (src/styles/fonts.css) ; la police variable les couvre toutes. */
-const DECLARED_WEIGHTS: Record<string, number[] | "variable"> = {
-  "Sora Variable": "variable",
-  "IBM Plex Sans": [400, 500, 600],
-  "IBM Plex Mono": [400, 500],
-};
+/** Le préfixe des fichiers de chaque famille : trois polices variables (ADR-054), un fichier latin
+ * chacune, qui couvre toutes les graisses. */
 const FILE_PREFIXES: Record<string, string> = {
-  "Sora Variable": "sora",
-  "IBM Plex Sans": "ibm-plex-sans",
-  "IBM Plex Mono": "ibm-plex-mono",
+  "Newsreader Variable": "newsreader",
+  "Atkinson Hyperlegible Next Variable": "atkinson-hyperlegible-next",
+  "Atkinson Hyperlegible Mono Variable": "atkinson-hyperlegible-mono",
 };
 
-/**
- * La graisse que le navigateur choisit parmi celles déclarées (CSS Fonts, correspondance des
- * graisses) : la même si elle existe ; entre 400 et 500, d'abord les plus grasses jusqu'à 500 ;
- * au-dessus de 500, d'abord les plus grasses ; en dessous de 400, d'abord les plus maigres.
- */
-function matchedWeight(desired: number, declared: number[]): number {
-  const heavier = declared.filter((weight) => weight > desired).sort((a, b) => a - b);
-  const lighter = declared.filter((weight) => weight < desired).sort((a, b) => b - a);
-  const order = declared.includes(desired)
-    ? [desired]
-    : desired >= 400 && desired <= 500
-      ? [...heavier.filter((weight) => weight <= 500), ...lighter, ...heavier]
-      : desired > 500
-        ? [...heavier, ...lighter]
-        : [...lighter, ...heavier];
-  const [chosen] = order;
-  if (chosen === undefined) {
-    throw new Error(`Aucune graisse déclarée pour ${desired}.`);
-  }
-  return chosen;
-}
-
-/** Le fichier latin qui sert une face (famille, graisse), tel que nommé par Fontsource. */
-function fontFile(family: string, weight: number): string {
-  const declared = DECLARED_WEIGHTS[family];
+/** Le fichier latin qui sert une famille, tel que nommé par Fontsource. */
+function fontFile(family: string): string {
   const prefix = FILE_PREFIXES[family];
-  if (declared === undefined || prefix === undefined) {
+  if (prefix === undefined) {
     throw new Error(`Police inattendue au premier écran : ${family}.`);
   }
-  return declared === "variable"
-    ? `${prefix}-latin-wght-normal`
-    : `${prefix}-latin-${matchedWeight(weight, declared)}-normal`;
+  return `${prefix}-latin-wght-normal`;
 }
 
-/** Famille et graisse de chaque texte visible dans le premier écran, sans défilement. */
-async function firstScreenFaces(page: Page): Promise<{ family: string; weight: number }[]> {
+/** La famille de chaque texte visible dans le premier écran, sans défilement. */
+async function firstScreenFamilies(page: Page): Promise<string[]> {
   return page.evaluate(() => {
-    const faces: { family: string; weight: number }[] = [];
+    const families: string[] = [];
     for (const element of document.body.querySelectorAll("*")) {
       const hasText = [...element.childNodes].some(
         (node) => node.nodeType === Node.TEXT_NODE && (node.textContent ?? "").trim() !== "",
@@ -77,10 +48,10 @@ async function firstScreenFaces(page: Page): Promise<{ family: string; weight: n
       if (hasText && isInFirstScreen) {
         const style = getComputedStyle(element);
         const [family = ""] = style.fontFamily.split(",");
-        faces.push({ family: family.replaceAll('"', "").trim(), weight: Number(style.fontWeight) });
+        families.push(family.replaceAll('"', "").trim());
       }
     }
-    return faces;
+    return families;
   });
 }
 
@@ -111,8 +82,8 @@ test.describe("polices préchargées", () => {
       for (const path of ENTRY_PAGES) {
         await page.goto(path);
         await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
-        for (const face of await firstScreenFaces(page)) {
-          needed.add(fontFile(face.family, face.weight));
+        for (const family of await firstScreenFamilies(page)) {
+          needed.add(fontFile(family));
         }
         preloaded = await preloadedFiles(page);
       }

@@ -11,7 +11,7 @@ export function DiscoverPlanet() {
       <div className="flex flex-col gap-2">
         <h2
           id="planet-title"
-          className="font-display text-[clamp(1.75rem,3vw,2.5rem)] font-extralight tracking-[-0.03em]"
+          className="font-display text-[clamp(1.75rem,3vw,2.5rem)] font-light tracking-[-0.02em]"
         >
           La planète des marchés
         </h2>

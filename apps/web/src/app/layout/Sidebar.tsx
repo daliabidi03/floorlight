@@ -9,6 +9,7 @@ import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 
 import { visibleNavigation } from "../navigation";
 import { BrandMark } from "./BrandMark";
+import { Logotype } from "./Logotype";
 
 /** Écrans larges (≥ 1024 px) : barre latérale complète si l'utilisateur ne l'a pas repliée. */
 const WIDE_SCREEN_QUERY = "(min-width: 1024px)";
@@ -39,10 +40,12 @@ export function Sidebar() {
     >
       <Link
         to="/"
-        className="flex h-14 items-center gap-3 border-b border-border px-5 font-display text-lg font-semibold text-text"
+        aria-label="Floorlight, page d'accueil"
+        className="flex h-14 items-center gap-3 border-b border-border px-5 text-text"
       >
         <BrandMark />
-        <span className={classNames(isCollapsed && "sr-only")}>Floorlight</span>
+        {/* Le nom dessiné, comme dans l'en-tête public : jamais dans la police des titres */}
+        {!isCollapsed && <Logotype height={19} />}
       </Link>
 
       <div className="flex-1 overflow-y-auto py-3">

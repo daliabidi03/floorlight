@@ -52,8 +52,8 @@ export function FinanceTouchGallery() {
         />
       </figure>
       <p className="max-w-3xl text-sm text-text-muted">
-        Chiffres en IBM Plex Mono, à chasse fixe : une colonne de prix ne tremble pas quand un
-        chiffre change, et les décimales s'alignent.
+        Chiffres en Atkinson Hyperlegible Mono, à chasse fixe : une colonne de prix ne tremble pas
+        quand un chiffre change, et les décimales s'alignent.
       </p>
     </div>
   );

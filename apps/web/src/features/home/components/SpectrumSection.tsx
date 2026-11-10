@@ -40,7 +40,7 @@ function RayFigure({
   const text = count === null ? NOT_KNOWN : formatPlainNumber(count);
   const share = count === null || figures === null ? 0 : (count / figures.tradable) * 100;
   const numberClasses = classNames(
-    "font-display leading-none font-extralight tracking-[-0.05em] tabular-nums",
+    "font-display leading-none font-light tracking-[-0.02em] lining-nums tabular-nums",
     isLeading ? "text-[clamp(7rem,25vw,23rem)]" : "text-[clamp(3rem,6vw,5rem)]",
   );
   return (

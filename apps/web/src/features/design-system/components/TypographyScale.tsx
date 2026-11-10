@@ -19,15 +19,15 @@ export function TypographyScale() {
       <dl className="grid gap-4 md:grid-cols-3">
         <div className="rounded-card border border-border bg-surface-1 p-4">
           <dt className="text-xs text-text-muted">Titres</dt>
-          <dd className="mt-1 font-display text-xl font-semibold">Sora</dd>
+          <dd className="mt-1 font-display text-xl font-medium">Newsreader</dd>
         </div>
         <div className="rounded-card border border-border bg-surface-1 p-4">
           <dt className="text-xs text-text-muted">Interface</dt>
-          <dd className="mt-1 font-sans text-xl">IBM Plex Sans</dd>
+          <dd className="mt-1 font-sans text-xl">Atkinson Hyperlegible Next</dd>
         </div>
         <div className="rounded-card border border-border bg-surface-1 p-4">
           <dt className="text-xs text-text-muted">Chiffres, prix, code</dt>
-          <dd className="mt-1 font-numeric text-xl">IBM Plex Mono 1 234,56</dd>
+          <dd className="mt-1 font-numeric text-xl">Atkinson Hyperlegible Mono 1 234,56</dd>
         </div>
       </dl>
       <ul className="flex flex-col gap-3">

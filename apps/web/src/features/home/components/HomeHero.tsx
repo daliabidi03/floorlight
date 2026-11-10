@@ -11,6 +11,7 @@ import { usePublicFigures } from "../hooks/usePublicFacts";
 import { catalogueProvenance, openPlacesProvenance } from "../utils/provenance";
 import { heroCountOf, NEXT_CHANGE_VERBS, roomStatusOf } from "../utils/room-status";
 import { HeroVideo } from "./HeroVideo";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 const NOT_KNOWN = "—";
 const NO_BREAK_SPACE = "\u00a0";
@@ -46,12 +47,13 @@ export function HomeHero() {
             id="hero-title"
             text="Voyez clair dans les marchés."
             isImmediate
-            className="font-display text-[clamp(3rem,7.4vw,7.25rem)] leading-[0.98] font-extralight tracking-[-0.05em] text-balance"
+            className="font-display text-[clamp(3rem,7.4vw,7.25rem)] leading-[0.98] font-light tracking-[-0.02em] text-balance"
           />
           <p className="max-w-2xl text-lg text-balance text-text md:text-xl">
             Un simulateur de salle de marché : de l'argent virtuel, de vraies règles, et le coût de
             chaque ordre sous vos yeux.
           </p>
+          <PagePurpose />
           <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
             {status === "authenticated" ? (
               <ButtonLink to="/dashboard">Ouvrir le simulateur</ButtonLink>
@@ -76,7 +78,7 @@ export function HomeHero() {
                   : openPlacesProvenance(places)
               }
               label={heroCount.label}
-              className="font-display text-[clamp(3.25rem,6.5vw,5.75rem)] leading-none font-extralight tracking-[-0.05em] tabular-nums"
+              className="font-display text-[clamp(3.25rem,6.5vw,5.75rem)] leading-none font-light tracking-[-0.02em] lining-nums tabular-nums"
             >
               {heroCount.count === null ? NOT_KNOWN : formatPlainNumber(heroCount.count)}
             </SourceHint>

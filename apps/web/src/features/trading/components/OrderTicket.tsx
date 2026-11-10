@@ -449,7 +449,7 @@ export function OrderTicket({
             {total === null || portfolio === undefined ? (
               <span className="text-sm text-text-muted">à calculer</span>
             ) : (
-              <span className="font-display text-2xl font-light tracking-tight tabular-nums">
+              <span className="font-display text-2xl font-normal tracking-tight lining-nums tabular-nums">
                 {formatAmount(total, portfolio.referenceCurrency)}
               </span>
             )}

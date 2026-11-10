@@ -11,7 +11,7 @@ export function DiscoverHero() {
     >
       <h1
         id="discover-title"
-        className="max-w-[17ch] font-display text-[clamp(2.75rem,7.2vw,6.75rem)] leading-[1.02] font-extralight tracking-[-0.045em] text-balance"
+        className="max-w-[17ch] font-display text-[clamp(2.75rem,7.2vw,6.75rem)] leading-[1.02] font-light tracking-[-0.02em] text-balance"
       >
         Une salle de marché où l'on apprend sans risque
       </h1>

@@ -38,7 +38,7 @@ function ScoreMeter({ label, code, score }: { label: string; code: GlossaryCode;
         <TermLabel label={label} code={code} />
       </p>
       <p className="flex items-baseline gap-2">
-        <span className="font-display text-[2.5rem] leading-none font-light text-text tabular-nums">
+        <span className="font-display text-[2.5rem] leading-none font-normal text-text lining-nums tabular-nums">
           {formatNumber(String(score), 0)}
         </span>
         <span className="text-sm text-text-muted">sur 100, {scoreLevel(score)}</span>

@@ -12,7 +12,7 @@ export function TradingFloorClosing() {
     >
       <h2
         id="essayer-title"
-        className="font-display text-2xl font-light tracking-[-0.02em] md:text-3xl"
+        className="font-display text-2xl font-normal tracking-[-0.01em] md:text-3xl"
       >
         À vous de passer un ordre
       </h2>

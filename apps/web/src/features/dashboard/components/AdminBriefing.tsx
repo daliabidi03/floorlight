@@ -39,7 +39,7 @@ export function AdminBriefing() {
             </dt>
             <dd
               className={classNames(
-                "font-display text-[clamp(2rem,6vw,2.5rem)] leading-none font-extralight tabular-nums",
+                "font-display text-[clamp(2rem,6vw,2.5rem)] leading-none font-light lining-nums tabular-nums",
                 TONES[reading.tone],
               )}
             >

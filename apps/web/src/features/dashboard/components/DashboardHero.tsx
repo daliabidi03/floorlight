@@ -19,7 +19,7 @@ import { ValueSparkline } from "./ValueSparkline";
 /** La valeur bouge à chaque cours ; la variation du jour est recalculée chaque minute. */
 const DAY_CHANGE_REFRESH_MS = 60_000;
 
-/** En Sora très fine, l'espace fine des milliers ne se voit plus : une espace insécable la remplace. */
+/** En graisse fine, l'espace fine des milliers se voit mal : une espace insécable la remplace. */
 const NARROW_SPACE = "\u202f";
 
 /** Bloc de la valeur : même hauteur chargé ou non, rien ne saute quand les chiffres arrivent. */
@@ -69,7 +69,7 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
               format={(value) => formatAmount(value, currency).replaceAll(NARROW_SPACE, " ")}
               decimals={MINOR_UNITS[currency]}
               isCountingFromZero
-              className="font-display text-[clamp(1.7rem,8.4vw,2.6rem)] leading-[1.05] font-extralight tracking-[-0.03em] whitespace-nowrap text-text"
+              className="font-display text-[clamp(1.7rem,8.4vw,2.6rem)] leading-[1.05] font-light tracking-[-0.02em] whitespace-nowrap text-text"
             />
           ) : (
             <ErrorState
