@@ -27,7 +27,7 @@ export function GameRoomPage() {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Salle des jeux"
-        description="Des crises réelles rejouées et des mondes inventés, en cinq chapitres. Finissez chaque niveau en gain sans dépasser la perte annoncée : le suivant s'ouvre."
+        description="Finissez chaque niveau en gain, sans dépasser la perte annoncée."
         actions={
           <ButtonLink
             to={GAME_ROOM_LEADERBOARD_PATH}

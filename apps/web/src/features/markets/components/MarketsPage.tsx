@@ -56,7 +56,6 @@ export function MarketsPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Marchés"
-        description="Les quatre classes d'actifs, chacune sur sa place de cotation."
         actions={
           <ButtonLink to="/markets/places" variant="secondary">
             Toutes les places du monde

@@ -18,6 +18,7 @@ import { LessonExercises } from "./LessonExercises";
 import { LessonKeyword } from "./LessonKeyword";
 import { LessonNavigation } from "./LessonNavigation";
 import { LessonQuiz } from "./LessonQuiz";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 const NOT_FOUND = 404;
 
@@ -80,6 +81,7 @@ export function LessonPage() {
               )}
             </p>
             <h1 className="text-3xl font-semibold text-text">{lesson.title}</h1>
+            <PagePurpose />
             <p className="text-lg text-text-muted">{lesson.summary}</p>
           </header>
           <section aria-labelledby="competences" className="flex flex-col gap-2">

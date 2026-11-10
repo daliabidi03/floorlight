@@ -195,13 +195,18 @@ export function HedgeResult({
       <Card title="Méthode" headingLevel={3}>
         <div className="flex flex-col gap-2 text-sm">
           <p>
-            Estimation du {formatDate(result.estimationFirstDay)} au {formatDate(result.hedgeDay)} (
-            {formatNumber(result.returnsPerHalf, 0)} séances) : ratio de variance minimale =
-            covariance des rendements journaliers de {result.exposure.name} et de{" "}
-            {result.hedge.name}, divisée par la variance de ceux de {result.hedge.name}. Le{" "}
-            {formatDate(result.hedgeDay)}, pour couvrir{" "}
+            Estimation du {formatDate(result.estimationFirstDay)} au {formatDate(result.hedgeDay)},
+            sur {formatNumber(result.returnsPerHalf, 0)} séances.
+          </p>
+          <p>
+            Ratio de variance minimale : covariance des rendements journaliers de{" "}
+            {result.exposure.name} et de {result.hedge.name}, divisée par la variance de ceux de{" "}
+            {result.hedge.name}.
+          </p>
+          <p>
+            Le {formatDate(result.hedgeDay)}, pour couvrir{" "}
             {formatMoney(result.exposureValue, currency)} de {result.exposure.name} :{" "}
-            {hedgeOrderText(result, currency)} ; la couverture est gardée telle quelle jusqu&apos;au{" "}
+            {hedgeOrderText(result, currency)}. La couverture reste telle quelle jusqu&apos;au{" "}
             {formatDate(result.verificationLastDay)}.
           </p>
           <p className="text-text-muted">

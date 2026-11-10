@@ -36,7 +36,6 @@ export function AcademyPage() {
     <div className="flex flex-col gap-8">
       <PageHeader
         title="Académie"
-        description="Trois parcours de leçons courtes : chacune explique un mécanisme, propose un schéma à manipuler et un quiz, puis vous envoie l'essayer dans le simulateur."
         actions={
           <div className="flex flex-wrap gap-2">
             <ButtonLink

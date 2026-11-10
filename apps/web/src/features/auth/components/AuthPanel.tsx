@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 interface AuthPanelProps {
   title: string;
@@ -14,6 +15,7 @@ export function AuthPanel({ title, description, children, footer }: AuthPanelPro
     <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 py-12">
       <header>
         <h1 className="text-2xl">{title}</h1>
+        <PagePurpose />
         {description !== undefined && <p className="mt-2 text-text-muted">{description}</p>}
       </header>
       <div className="rounded-card surface-glass border p-6">{children}</div>

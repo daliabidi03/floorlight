@@ -156,9 +156,9 @@ function RestrictedMarket({ name, restricted }: { name: string; restricted: numb
         {name} : cours réservés aux inscrits
       </p>
       <p className="max-w-2xl text-sm text-text-muted">
-        Les {String(restricted)} instruments de ce marché sont cotés par des fournisseurs (Yahoo
-        Finance, Banque centrale de Tunisie) dont les conditions ne permettent d'afficher les cours
-        qu'aux utilisateurs inscrits de la plateforme. L'inscription est gratuite.
+        Les {String(restricted)} instruments de ce marché viennent de Yahoo Finance et de la Banque
+        centrale de Tunisie. Leurs conditions réservent les cours aux inscrits. L'inscription est
+        gratuite.
       </p>
       <ButtonLink to="/register">Créer un compte gratuit</ButtonLink>
     </div>

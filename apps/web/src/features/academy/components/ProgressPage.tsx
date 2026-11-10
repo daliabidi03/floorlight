@@ -18,7 +18,7 @@ export function ProgressPage() {
       <BackLink to="/academy" label="Académie" />
       <PageHeader
         title="Ma progression"
-        description="Une leçon est validée par son quiz (80 % de bonnes réponses : 4 sur 5), un parcours par son évaluation finale."
+        description="Une leçon se valide avec 4 bonnes réponses sur 5 ; un parcours, avec son évaluation."
       />
       {isLoading && <Skeleton className="h-96 w-full" />}
       {error !== null && (

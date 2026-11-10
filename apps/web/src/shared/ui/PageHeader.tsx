@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 
 import { BackLink } from "./BackLink";
+import { PagePurpose } from "./PagePurpose";
 
 interface PageHeaderProps {
   title: ReactNode;
@@ -20,8 +21,8 @@ interface PageHeaderProps {
 
 /**
  * En-tête de chaque écran de l'application (étape C, homogénéité) : le lien de retour en haut à
- * gauche, le titre suivi de la nature des données, une description à une largeur de lecture
- * confortable, et les actions à droite, alignées sur la dernière ligne (sous le texte sur un petit
+ * gauche, le titre suivi de la nature des données, « À quoi sert cette page » (EXT-62), un
+ * complément court s'il le faut, et les actions à droite, alignées sur la dernière ligne (sous le texte sur un petit
  * écran). Le titre est équilibré : un « ? » ne reste jamais seul à la ligne.
  */
 export function PageHeader({
@@ -50,8 +51,10 @@ export function PageHeader({
             <div className="flex flex-wrap items-center gap-2">{badges}</div>
           )}
         </div>
+        {/* L'objectif de la page (EXT-62) ; pas dans un en-tête montré en exemple (/design) */}
+        {headingLevel === 1 && <PagePurpose className="mt-2" />}
         {description !== undefined && (
-          <p className="mt-2 max-w-3xl text-text-muted">{description}</p>
+          <p className="mt-1 max-w-3xl text-sm text-text-muted">{description}</p>
         )}
         {children}
       </div>

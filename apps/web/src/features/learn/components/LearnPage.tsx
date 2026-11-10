@@ -6,6 +6,7 @@ import { Skeleton } from "@/shared/ui/Skeleton";
 import { usePublicAcademy } from "../hooks/usePublicAcademy";
 import { CourseOverview } from "./CourseOverview";
 import { GlossaryBrowser } from "./GlossaryBrowser";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 const SKELETON_COURSES = 3;
 
@@ -24,6 +25,7 @@ export function LearnPage() {
           <h1 className="font-display text-[clamp(2.25rem,5vw,3.5rem)] leading-tight font-light tracking-[-0.03em]">
             Apprendre
           </h1>
+          <PagePurpose />
           <p className="text-lg text-text-muted">
             Trois parcours de leçons courtes, chacune avec son quiz et un exercice dans le
             simulateur ; et le glossaire de tous les termes de la plateforme.

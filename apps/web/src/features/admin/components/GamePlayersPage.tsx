@@ -14,7 +14,7 @@ export function GamePlayersPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Suivi des joueurs"
-        description="Où en est chaque joueur dans l'Académie et la Salle des jeux, et les réglages de chaque niveau. Chaque changement est inscrit au journal d'audit."
+        description="Chaque changement est inscrit au journal d'audit."
       />
       <Tabs
         label="Suivi des joueurs"

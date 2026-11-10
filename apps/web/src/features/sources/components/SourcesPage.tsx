@@ -8,6 +8,7 @@ import { CreditsSection } from "./CreditsSection";
 import { DataNatures } from "./DataNatures";
 import { MethodList } from "./MethodList";
 import { SourceGroupSection } from "./SourceGroupSection";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 const SKELETON_GROUPS = 3;
 
@@ -27,6 +28,7 @@ export function SourcesPage() {
         <h1 className="font-display text-[clamp(2.25rem,5vw,3.5rem)] leading-tight font-light tracking-[-0.03em] text-balance">
           Sources et méthodologie
         </h1>
+        <PagePurpose />
         <p className="text-lg text-text-muted">
           D'où vient chaque chiffre de Floorlight, à quelle fréquence, sous quelle licence, et ce
           qui est calculé ou simulé.

@@ -20,7 +20,6 @@ export function LearnerProgressPage() {
       <BackLink to="/academy/learners" label="Suivi des apprenants" />
       <PageHeader
         title={name === undefined ? "Progression d'un élève" : `Progression de ${name}`}
-        description="Ce que l'élève voit dans « Ma progression » : parcours, scores aux quiz, compétences acquises et activité."
       />
       {isLoading && <Skeleton className="h-96 w-full" />}
       {error !== null && (

@@ -132,7 +132,7 @@ export function LearningContentPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Contenus pédagogiques"
-        description="Parcours, leçons, quiz et exercices de l'Académie. Une leçon s'écrit en brouillon et se publie avec un quiz d'au moins 5 questions ; archivée, elle quitte les élèves sans rien effacer de leur historique."
+        description="Une leçon se publie avec un quiz d'au moins 5 questions."
         actions={
           <ButtonLink
             to="/admin/learning-content/new-lesson"

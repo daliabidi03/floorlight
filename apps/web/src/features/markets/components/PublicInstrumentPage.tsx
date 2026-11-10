@@ -23,6 +23,7 @@ import { PublicInstrumentOverview } from "./PublicInstrumentOverview";
 import { SessionStateBadge } from "./SessionStateBadge";
 import { SourcesLine } from "./SourcesLine";
 import { TradingHoursCard } from "./TradingHoursCard";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 const TABS = ["apercu", "actualites", "donnees", "liens"] as const;
 
@@ -86,6 +87,7 @@ export function PublicInstrumentPage() {
               <span>{instrument.name}</span>
               <span className="font-numeric text-base text-text-muted">{instrument.symbol}</span>
             </h1>
+            <PagePurpose />
             <span className="flex flex-wrap items-center gap-3">
               <SessionStateBadge state={instrument.market.sessionState} />
               {!instrument.isTradable && <NonTradableBadge />}

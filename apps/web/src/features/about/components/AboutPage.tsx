@@ -8,6 +8,7 @@ import { ErrorState } from "@/shared/ui/ErrorState";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
 import { usePlatformInfo } from "../hooks/usePlatformInfo";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 const ENVIRONMENT_LABELS: Record<string, string> = {
   development: "développement",
@@ -134,11 +135,14 @@ export function AboutPage() {
     <div className="mx-auto flex max-w-3xl flex-col gap-10 px-4 py-10 md:px-6">
       <header className="flex flex-col gap-4">
         <h1 className="text-3xl">À propos de Floorlight</h1>
+        <PagePurpose />
         <p className="text-lg text-text-muted">
-          Floorlight est une salle de marché simulée, sur le web, pour apprendre la finance de
-          marché sans risquer d'argent réel. On y passe des ordres sur des actions, des obligations,
-          des matières premières et des devises, aux cours réels quand une source publique le
-          permet, et l'on voit à chaque étape ce que coûte un ordre et le risque qu'il ajoute.
+          Floorlight est une salle de marché simulée, sur le web. On y apprend la finance de marché
+          sans risquer d'argent réel.
+        </p>
+        <p className="text-lg text-text-muted">
+          Les cours sont réels quand une source publique le permet. Avant chaque ordre, vous voyez
+          son coût et le risque qu'il ajoute.
         </p>
       </header>
 

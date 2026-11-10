@@ -14,6 +14,7 @@ import { IslamicScreeningSettingsCard } from "./IslamicScreeningSettingsCard";
 import { InstrumentModelsPanel } from "./InstrumentModelsPanel";
 import { SettingsHistory } from "./SettingsHistory";
 import { YieldCurvesPanel } from "./YieldCurvesPanel";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 /** Les onglets, par thème ; leur nom vit dans l'adresse (`?onglet=courbes`). */
 const TABS = ["mode", "modeles", "courbes", "execution", "conformite", "historique"] as const;
@@ -40,6 +41,7 @@ export function SimulationSettingsPage() {
     <div className="flex flex-col gap-6">
       <header>
         <h1 className="text-2xl">Quelles données font bouger les marchés ?</h1>
+        <PagePurpose />
         <p className="mt-2 text-text-muted">
           Chaque réglage s'applique à toute la plateforme dans la seconde, après confirmation ;
           chaque changement est inscrit au journal d'audit.

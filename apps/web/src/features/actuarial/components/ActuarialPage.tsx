@@ -28,10 +28,7 @@ export function ActuarialPage() {
   const studyId = params.get("etude");
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader
-        title="Ce produit d'assurance est-il bien tarifé ?"
-        description="Composer un produit, le tarifer, mesurer sa marge, provisionner et simuler le risque."
-      />
+      <PageHeader title="Ce produit d'assurance est-il bien tarifé ?" />
       <Tabs<ActuarialTab>
         label="Parties de l'actuariat"
         value={tab}

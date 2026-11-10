@@ -42,6 +42,7 @@ import { InstrumentTermsCard } from "./InstrumentTermsCard";
 import { SessionStateBadge } from "./SessionStateBadge";
 import { TechnicalReadingsCard } from "./TechnicalReadingsCard";
 import { TradingHoursCard } from "./TradingHoursCard";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 const AI_PERMISSION = "ai:use";
 
@@ -204,6 +205,7 @@ export function InstrumentPage() {
                   {sheet.instrument.symbol}
                 </span>
               </h1>
+              <PagePurpose />
               <span className="flex flex-wrap items-center gap-3">
                 <span className="inline-flex items-center gap-1">
                   <SessionStateBadge state={sheet.instrument.market.sessionState} />

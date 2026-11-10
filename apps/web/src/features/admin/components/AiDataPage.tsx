@@ -18,7 +18,6 @@ export function AiDataPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Données des modèles d'IA"
-        description="Ce que lit chaque modèle : d'où ça vient, sous quelle licence, et dans quel état."
         actions={
           <ButtonLink to="/admin/ai-models" variant="secondary">
             Voir les modèles

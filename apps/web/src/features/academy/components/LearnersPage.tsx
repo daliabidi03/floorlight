@@ -87,7 +87,7 @@ export function LearnersPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Où en sont mes élèves ?"
-        description="Leçons lues, quiz, évaluations et exercices réussis, comptés sur l'historique de chacun ; les plus récemment actifs d'abord. Seul le pseudonyme est montré."
+        description="Seul le pseudonyme de chaque élève est montré."
       />
       {error !== null && (
         <ErrorState

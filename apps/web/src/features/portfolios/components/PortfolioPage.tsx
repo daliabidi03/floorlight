@@ -32,6 +32,7 @@ import { RiskLimitsCard } from "./RiskLimitsCard";
 import { RiskSnapshotsCard } from "./RiskSnapshotsCard";
 import { TradingHabitsCard } from "./TradingHabitsCard";
 import { WeeklyReportCard } from "./WeeklyReportCard";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 /** Phrase « À retenir » sous les indicateurs : où est l'argent du portefeuille. */
 function summarize(portfolio: PortfolioResponse): string {
@@ -96,6 +97,7 @@ export function PortfolioPage() {
                 <DataBadge kind="simulated" />
                 {portfolio.kind === "EXAMPLE" && <DataBadge kind="example" />}
               </div>
+              <PagePurpose />
               <p className="text-sm text-text-muted">
                 Ouvert le {formatDate(portfolio.createdAt)} avec{" "}
                 {formatAmount(portfolio.initialCapital, portfolio.referenceCurrency)}

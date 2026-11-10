@@ -150,7 +150,7 @@ export function ScenariosPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Scénarios de marché"
-        description="Un krach, une bulle, une crise de liquidité… Vous gérez un portefeuille déjà investi, séance par séance, avec un objectif à tenir ; à la fin, le débriefing explique ce qui s'est passé."
+        description="Vous gérez un portefeuille déjà investi, séance par séance."
       />
       <Notice tone="info" title="Argent du scénario">
         Le capital ne touche pas vos portefeuilles. Une crise réelle rejoue les cours qui ont eu

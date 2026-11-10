@@ -50,7 +50,7 @@ export function MarketScenariosPage() {
     <div className="flex flex-col gap-6">
       <PageHeader
         title="Scénarios de marché"
-        description="Les situations que les élèves jouent dans l'Académie : un scénario archivé ne se lance plus, ses parties restent lisibles."
+        description="Un scénario archivé ne se lance plus ; ses parties restent lisibles."
         actions={
           first !== undefined && (
             <Button

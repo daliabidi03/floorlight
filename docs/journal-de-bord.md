@@ -5,6 +5,24 @@
 
 ---
 
+## 10/11/2026 — Lot C : plan (fondations, clarté et beauté, EXT-61 à EXT-68)
+
+Branche `feature/EXT-61-fondations`, une PR en fin de lot. Tranches, dans l'ordre de la demande :
+
+| Tranche | Exigences | Contenu |
+|---|---|---|
+| C1 | EXT-61, EXT-62 | « À quoi sert cette page » en haut de chaque route (`PageHeader`, pages publiques) ; pavés de texte relevés par un script, raccourcis, détail dans des bulles ⓘ ou des panneaux « Comment c'est calculé » ; test sur toutes les routes |
+| C2 | EXT-63 | polices d'affichage, de texte et mono à chiffres tabulaires (gratuites, accents français), auto-hébergées ; échelle, interlignes, espacements ; ADR |
+| C3 | EXT-64 | images réelles sous licence libre (Pexels, Unsplash, Pixabay, Wikimedia Commons), WebP, chargement différé, crédits sur la page des sources ; icônes gardées pour les commandes |
+| C4 | EXT-65 | logo de chaque instrument : Wikidata et Commons (licence, cache local), drapeaux pour les devises, image par matière première, drapeau de la place pour les indices, monogramme sinon |
+| C5 | EXT-66 | places sans instrument ni information retirées de l'affichage, registre complet gardé dans l'administration |
+| C6 | EXT-67 | connexion et inscription en écran partagé, vidéo libre (pause si `prefers-reduced-motion`), OIDC prouvé avec le faux fournisseur, ce qui attend les vraies clés dit clairement |
+| C7 | EXT-68 | références appliquées en principes : barre du haut, cartes défilantes, grilles de quatre cartes, footer à colonnes, tableau de suivi, tableau de bord, version sombre |
+
+Chaque écran touché : skills de design, boucle de captures (1 440, 768, 390 px ; sombre et clair ; console propre) ; le dernier sous-agent de la session sert à la critique indépendante des écrans majeurs.
+
+---
+
 ## 10/11/2026 — Lot B : les prix réels (EXT-56 à EXT-60)
 
 Programme de la semaine, lot B (`docs/demandes/2026-11-09-semaine.md`). Branche `feature/EXT-56-prix-reels`. Décisions : [ADR-053](decisions/ADR-053-prix-reels.md). Audit : [`docs/audit-provenance-prix.md`](audit-provenance-prix.md).

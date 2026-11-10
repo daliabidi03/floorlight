@@ -45,7 +45,7 @@ export function TradePage() {
   const header = (
     <PageHeader
       title="Passer un ordre"
-      description="Le coût estimé (fourchette, glissement, frais, conversion) s'affiche avant l'envoi."
+      description="Le coût estimé s'affiche avant l'envoi."
       badges={<DataBadge kind="simulated" />}
     />
   );

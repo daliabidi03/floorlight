@@ -33,6 +33,7 @@ import { LeaderboardTable } from "./LeaderboardTable";
 import { MyEntryCard } from "./MyEntryCard";
 import { ScoreExplanation } from "./ScoreExplanation";
 import { StatusPill } from "./StatusPill";
+import { PagePurpose } from "@/shared/ui/PagePurpose";
 
 /** Qui mène, et où j'en suis : la phrase à retenir du classement. */
 function takeaway(leaderboard: LeaderboardResponse): string | null {
@@ -99,6 +100,7 @@ export function CompetitionPage() {
             <div className="flex flex-col gap-2">
               <StatusPill competition={competition} />
               <h1 className="text-2xl hyphens-auto">{competition.title}</h1>
+              <PagePurpose />
               <p className="text-sm text-text-muted">
                 {periodText(competition)} · {capitalText(competition)} pour chacun ·{" "}
                 {participantsText(competition.participantCount)}
