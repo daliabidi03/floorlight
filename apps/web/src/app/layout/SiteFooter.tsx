@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Languages } from "lucide-react";
 import { useRef } from "react";
 import { Link } from "react-router";
 
@@ -57,6 +57,10 @@ const COLUMNS: FooterColumn[] = [
     ],
   },
 ];
+/** Titres de colonne en petites capitales grises : ils rangent, les liens se lisent. */
+const COLUMN_HEADING = "text-xs font-semibold tracking-[0.12em] text-text-muted uppercase";
+/** La phrase de la bannière finale : le nom du projet dit en français (« floor light »). */
+const CLOSING_PHRASE = "En pleine lumière";
 /** Assez pour montrer d'où viennent les données ; la liste complète est sur « Sources ». */
 const SOURCES_SHOWN = 8;
 /** La liste n'est demandée qu'à l'approche du pied de page. */
@@ -73,7 +77,7 @@ function OfficialSources() {
       aria-labelledby="footer-sources"
       className="min-h-32 border-t border-[var(--hairline)] py-8"
     >
-      <h2 id="footer-sources" className="text-sm font-semibold">
+      <h2 id="footer-sources" className={COLUMN_HEADING}>
         Sources officielles
       </h2>
       <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-1.5 text-sm text-text-muted">
@@ -119,14 +123,18 @@ export function SiteFooter() {
               La lumière sur la salle de marché : apprendre à lire les marchés, sans risquer un
               centime.
             </p>
+            <p className="inline-flex items-center gap-2 text-sm text-text-muted">
+              <Languages aria-hidden="true" className="size-4" />
+              Français · formats fr-FR
+            </p>
           </div>
           {COLUMNS.map((column) => (
             <nav key={column.title} aria-label={column.title}>
               {/* La note tient sur la ligne du titre : les premiers liens des colonnes restent alignés */}
-              <h2 className="text-sm font-semibold text-text">
+              <h2 className={COLUMN_HEADING}>
                 {column.title}
                 {column.note !== undefined && (
-                  <span className="ml-2 text-xs font-normal whitespace-nowrap text-text-muted">
+                  <span className="ml-2 font-normal tracking-normal whitespace-nowrap normal-case">
                     {column.note}
                   </span>
                 )}
@@ -164,6 +172,13 @@ export function SiteFooter() {
             </Link>
           </p>
         </div>
+        {/* Bannière finale : une phrase en grandes capitales espacées, justifiée sur toute la largeur */}
+        <p
+          lang="fr"
+          className="mt-12 font-display text-[clamp(2rem,7.2vw,6.75rem)] leading-none font-light tracking-[0.16em] text-text-muted uppercase [text-align-last:justify] text-justify"
+        >
+          {CLOSING_PHRASE}
+        </p>
       </div>
     </footer>
   );
