@@ -26,7 +26,9 @@ Chaque écran touché : skills de design, boucle de captures (1 440, 768, 390 px
 - C2 fait (0eef29ca) : Newsreader, Atkinson Hyperlegible Next et Mono, interlignes ; ADR-054 ; logo dessiné dans la barre latérale.
 - C3 fait (a89a5bc9) : 13 images d'archives (domaine public ou CC0, Wikimedia Commons), `shared/lib/archive-images.ts`, vignette à côté de l'objectif de chaque page, états vides en image, crédits sur la page des sources. Reporté aux lots D et H, avec leur refonte : une image par carte de scénario (stress testing), par chapitre (Salle des jeux) et par parcours (Académie).
 - C4 fait (1a0e5864) : logos (ADR-055), migration 0051, `task data:logos` (857 images, 248 monogrammes), route publique, `InstrumentLogo` et `SymbolLogo` dans la liste des marchés, les fiches, la recherche, les positions, la liste de suivi ; crédit dans « Données et provenance ». Reste à poser le logo dans le bandeau des cotations, le ticket d'ordre et les mouvements (C7, avec la refonte des écrans concernés).
-- Prochaine tranche : C5, places sans données retirées de l'affichage.
+- C5 fait (b8619c3e) : au public, 62 places sur 164 (instruments au catalogue ou indice suivi) ; registre complet dans Administration › Données de marché › Registre des places ; deux tests de garde de market-engine oubliés en C4 corrigés (route publique des logos, cache public).
+- Machine saturée à nouveau vers 20 h 45 (charge 240 : simulateur iOS et processus Java hors du projet) : 39 tests d'interface en échec par délai, tous verts une fois rejoués (27 fichiers) ou seuls (2 fichiers).
+- Prochaine tranche : C6, connexion et inscription en écran partagé.
 
 ---
 
