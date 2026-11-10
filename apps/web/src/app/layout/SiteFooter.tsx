@@ -172,10 +172,11 @@ export function SiteFooter() {
             </Link>
           </p>
         </div>
-        {/* Bannière finale : une phrase en grandes capitales espacées, justifiée sur toute la largeur */}
+        {/* Bannière finale : une phrase en grandes capitales espacées, sur une ligne, justifiée sur toute
+            la largeur (taille liée à la largeur de l'écran, plafonnée à celle du pied de page) */}
         <p
           lang="fr"
-          className="mt-12 font-display text-[clamp(2rem,7.2vw,6.75rem)] leading-none font-light tracking-[0.16em] text-text-muted uppercase [text-align-last:justify] text-justify"
+          className="mt-12 font-display text-[clamp(1.25rem,6vw,5.75rem)] leading-none font-light tracking-[0.16em] whitespace-nowrap text-text-muted uppercase [text-align-last:justify] text-justify"
         >
           {CLOSING_PHRASE}
         </p>

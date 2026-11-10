@@ -86,18 +86,21 @@ function openColumns(
   return [
     { key: "symbol", header: "Instrument", render: instrumentCell, sortValue: (row) => row.symbol },
     {
+      // Le prix moyen sous la quantité, l'investi sous la valeur : le tableau tient dans la largeur
+      // d'un écran de 1 440 px avec la mini-courbe et « Acheter » (EXT-68)
       key: "quantity",
       header: "Quantité",
       isNumeric: true,
-      render: (row) => formatPlainNumber(row.quantity, 8),
+      render: (row) => (
+        <span className="flex flex-col items-end gap-1">
+          {formatPlainNumber(row.quantity, 8)}
+          <span className="text-xs whitespace-nowrap text-text-muted">
+            <span className="sr-only">prix moyen </span>à{" "}
+            {priceText(row.averagePrice, tickSizes[row.symbol])} {row.currency}
+          </span>
+        </span>
+      ),
       sortValue: (row) => Number(row.quantity),
-    },
-    {
-      key: "averagePrice",
-      header: "Prix moyen",
-      glossaryCode: "average-price",
-      isNumeric: true,
-      render: (row) => `${priceText(row.averagePrice, tickSizes[row.symbol])} ${row.currency}`,
     },
     {
       key: "lastPrice",
@@ -124,20 +127,20 @@ function openColumns(
     {
       key: "week",
       header: "7 jours",
-      render: (row) => <WeekCurve symbol={row.symbol} width={80} height={28} />,
-    },
-    {
-      key: "costBasis",
-      header: "Investi",
-      isNumeric: true,
-      render: (row) => formatAmount(row.costBasis, currency),
-      sortValue: (row) => Number(row.costBasis),
+      render: (row) => <WeekCurve symbol={row.symbol} width={64} height={28} />,
     },
     {
       key: "marketValue",
       header: "Valeur actuelle",
       isNumeric: true,
-      render: (row) => (row.marketValue === null ? "—" : formatAmount(row.marketValue, currency)),
+      render: (row) => (
+        <span className="flex flex-col items-end gap-1">
+          {row.marketValue === null ? "—" : formatAmount(row.marketValue, currency)}
+          <span className="text-xs whitespace-nowrap text-text-muted">
+            investi {formatAmount(row.costBasis, currency)}
+          </span>
+        </span>
+      ),
       sortValue: (row) => Number(row.marketValue ?? row.costBasis),
     },
     {

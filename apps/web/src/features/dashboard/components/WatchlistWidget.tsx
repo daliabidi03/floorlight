@@ -8,6 +8,7 @@ import { QuoteSourceMark } from "@/features/markets/components/QuoteSourceMark";
 import { useInstrumentCatalogue } from "@/features/markets/hooks/useInstrumentCatalogue";
 import { useLiveQuotes } from "@/features/markets/hooks/useLiveQuotes";
 import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatus";
+import { useMarketStatuses } from "@/features/markets/hooks/useMarketStatuses";
 import { useWatchlist } from "@/features/markets/hooks/useWatchlist";
 import { toProblem } from "@/shared/lib/api/problem";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
@@ -31,6 +32,8 @@ export function WatchlistWidget({ title }: { title: string }) {
   const { quotes } = useLiveQuotes(items.map((item) => item.symbol));
   const platformSource = useMarketFeedStatus().status?.source;
   const instrumentOf = new Map(instruments.map((instrument) => [instrument.symbol, instrument]));
+  const { markets } = useMarketStatuses();
+  const marketNames = new Map(markets.map((market) => [market.code, market.name]));
   return (
     <Card
       title={title}
@@ -95,11 +98,13 @@ export function WatchlistWidget({ title }: { title: string }) {
                   </span>
                 </Link>
                 {instrument !== undefined && (
-                  <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-text-muted">
-                    <span className="rounded-full border border-border px-2 py-0.5">
+                  <span className="flex min-w-0 items-center gap-2 text-xs text-text-muted">
+                    <span className="shrink-0 rounded-full border border-border px-2 py-0.5">
                       {ASSET_CLASS_LABELS[instrument.assetClass].singular}
                     </span>
-                    {instrument.marketCode}
+                    <span className="truncate">
+                      {marketNames.get(instrument.marketCode) ?? instrument.marketCode}
+                    </span>
                   </span>
                 )}
                 {live === undefined ? (

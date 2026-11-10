@@ -257,7 +257,7 @@ describe("Positions et répartition (UI-03, UI-04)", () => {
     expect(row).toContain("+12,00 %");
   });
 
-  it("dit le montant investi, la valeur actuelle, et propose « Acheter » à qui peut passer un ordre (EXT-68)", async () => {
+  it("dit la valeur actuelle et le montant investi, et propose « Acheter » à qui peut passer un ordre (EXT-68)", async () => {
     stubPortfolio({
       "GET /api/v1/market/overview/series/KO": () =>
         jsonResponse(200, fakeOverviewItem({ symbol: "KO", changeRatio: 0.023 })),
@@ -268,10 +268,11 @@ describe("Positions et répartition (UI-03, UI-04)", () => {
     const headers = within(table)
       .getAllByRole("columnheader")
       .map((header) => header.textContent);
-    expect(headers).toEqual(expect.arrayContaining(["Investi", "Valeur actuelle"]));
+    expect(headers).toEqual(expect.arrayContaining(["Valeur actuelle"]));
     const row = normalizeSpaces(within(table).getAllByRole("row")[1]?.textContent ?? null);
-    expect(row).toContain("1 000,00 USD");
+    expect(row).toContain("prix moyen à 100,00 USD");
     expect(row).toContain("1 120,00 USD");
+    expect(row).toContain("investi 1 000,00 USD");
     // La mini-courbe de la semaine, dite aux lecteurs d'écran
     expect(await within(table).findByText("Sur 7 jours : +2,30 %")).toBeInTheDocument();
     expect(within(table).getByRole("link", { name: /Acheter/ })).toHaveAttribute(
