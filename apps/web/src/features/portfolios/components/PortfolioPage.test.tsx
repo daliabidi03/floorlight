@@ -256,6 +256,36 @@ describe("Positions et répartition (UI-03, UI-04)", () => {
     expect(row).toContain("+12,00 %");
   });
 
+  it("dit le montant investi, la valeur actuelle, et propose « Acheter » à qui peut passer un ordre (EXT-68)", async () => {
+    stubPortfolio();
+    await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+
+    const table = await screen.findByRole("table", { name: "Positions ouvertes" });
+    const headers = within(table)
+      .getAllByRole("columnheader")
+      .map((header) => header.textContent);
+    expect(headers).toEqual(expect.arrayContaining(["Investi", "Valeur actuelle"]));
+    const row = normalizeSpaces(within(table).getAllByRole("row")[1]?.textContent ?? null);
+    expect(row).toContain("1 000,00 USD");
+    expect(row).toContain("1 120,00 USD");
+    expect(within(table).getByRole("link", { name: /Acheter/ })).toHaveAttribute(
+      "href",
+      `/trade?portfolioId=${PORTFOLIO.id}&symbol=KO`,
+    );
+  });
+
+  it("ne propose pas « Acheter » à un compte qui ne peut pas passer d'ordre (EXT-68)", async () => {
+    const analyst = fakeAccount({
+      roles: ["ANALYST"],
+      permissions: TRADER_PERMISSIONS.filter((permission) => permission !== "order:place"),
+    });
+    stubPortfolio(sessionHandlers(analyst));
+    await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
+
+    const table = await screen.findByRole("table", { name: "Positions ouvertes" });
+    expect(within(table).queryByRole("link", { name: /Acheter/ })).not.toBeInTheDocument();
+  });
+
   it("montre les positions fermées : dates, prix d'entrée et de sortie, P&L réalisé, durée de détention", async () => {
     stubPortfolio();
     await renderAppAt(`/portfolios/${PORTFOLIO.id}`);

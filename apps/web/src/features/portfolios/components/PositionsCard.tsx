@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { DataBadge } from "@/shared/ui/DataBadge";
 import { useTickSizes } from "@/features/markets/hooks/useInstrumentCatalogue";
 import { ASSET_CLASS_LABELS, DATA_KIND_OF_SOURCE } from "@/features/markets/utils/labels";
@@ -31,6 +32,8 @@ import { debriefKey } from "../utils/debrief";
 import { formatHoldingDuration } from "../utils/holding";
 import { PositionDebriefButton } from "./PositionDebriefButton";
 import { SymbolLogo } from "@/features/markets/components/SymbolLogo";
+import { TrendIcon } from "@/shared/ui/TrendIcon";
+import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
 
 /** Un prix aux décimales du pas de l'instrument (« 191,60 »). */
 function priceText(price: string, tickSize: string | undefined): string {
@@ -68,12 +71,16 @@ function instrumentCell(position: PositionResponse) {
   );
 }
 
+/** Passer un ordre depuis une position : seulement pour un compte qui peut trader. */
+const TRADE_PERMISSION = "order:place";
+
 function openColumns(
   portfolioId: string,
   currency: ReferenceCurrency,
   timezone: string,
   tickSizes: Record<string, string>,
   protections: Record<string, ProtectionResponse>,
+  canTrade: boolean,
 ): DataTableColumn<PositionResponse>[] {
   return [
     { key: "symbol", header: "Instrument", render: instrumentCell, sortValue: (row) => row.symbol },
@@ -114,8 +121,15 @@ function openColumns(
         ),
     },
     {
+      key: "costBasis",
+      header: "Investi",
+      isNumeric: true,
+      render: (row) => formatAmount(row.costBasis, currency),
+      sortValue: (row) => Number(row.costBasis),
+    },
+    {
       key: "marketValue",
-      header: "Valeur",
+      header: "Valeur actuelle",
       isNumeric: true,
       render: (row) => (row.marketValue === null ? "—" : formatAmount(row.marketValue, currency)),
       sortValue: (row) => Number(row.marketValue ?? row.costBasis),
@@ -132,7 +146,11 @@ function openColumns(
           <span className="flex flex-col items-end">
             <SignedAmount amount={row.unrealizedPnl} currency={currency} />
             {row.unrealizedPnlRatio !== null && (
-              <span className="text-xs text-text-muted">
+              // Le rendement fléché (références de design, EXT-68) : le sens se lit sans la couleur
+              <span className="inline-flex items-center gap-1 text-xs text-text-muted">
+                {Number(row.unrealizedPnlRatio) !== 0 && (
+                  <TrendIcon trend={Number(row.unrealizedPnlRatio) > 0 ? "up" : "down"} size={12} />
+                )}
                 {formatPercent(row.unrealizedPnlRatio, 2)}
               </span>
             )}
@@ -159,6 +177,23 @@ function openColumns(
         </span>
       ),
     },
+    ...(canTrade
+      ? [
+          {
+            key: "buy",
+            header: "Ordre",
+            render: (row: PositionResponse) => (
+              <Link
+                to={`/trade?portfolioId=${portfolioId}&symbol=${encodeURIComponent(row.symbol)}`}
+                className="inline-flex min-h-9 items-center rounded-full bg-accent px-4 text-sm font-medium text-accent-contrast hover:opacity-90"
+              >
+                Acheter
+                <span className="sr-only"> {row.symbol}</span>
+              </Link>
+            ),
+          },
+        ]
+      : []),
   ];
 }
 
@@ -247,6 +282,7 @@ export function PositionsCard({
   portfolioId: string;
   currency: ReferenceCurrency;
 }) {
+  const { hasPermission } = useCurrentUser();
   const open = usePortfolioPositions(portfolioId, "OPEN");
   const closed = usePortfolioPositions(portfolioId, "CLOSED");
   const { debrief } = usePortfolioDebrief(portfolioId);
@@ -293,6 +329,7 @@ export function PositionsCard({
                     timezone,
                     tickSizes,
                     protectionBySymbol,
+                    hasPermission(TRADE_PERMISSION),
                   )}
                   rows={open.positions}
                   getRowId={(row) => row.symbol}
