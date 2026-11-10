@@ -1,5 +1,6 @@
 import { Link } from "react-router";
 import { DataBadge } from "@/shared/ui/DataBadge";
+import { WeekCurve } from "@/features/markets/components/WeekCurve";
 import { useTickSizes } from "@/features/markets/hooks/useInstrumentCatalogue";
 import { ASSET_CLASS_LABELS, DATA_KIND_OF_SOURCE } from "@/features/markets/utils/labels";
 import { formatPrice } from "@/features/markets/utils/price-format";
@@ -119,6 +120,11 @@ function openColumns(
             </span>
           </span>
         ),
+    },
+    {
+      key: "week",
+      header: "7 jours",
+      render: (row) => <WeekCurve symbol={row.symbol} width={80} height={28} />,
     },
     {
       key: "costBasis",

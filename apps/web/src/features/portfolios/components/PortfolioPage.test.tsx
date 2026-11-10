@@ -12,6 +12,7 @@ import {
 } from "@/test/fake-api";
 import { useToastStore } from "@/shared/ui/toast-store";
 import { FAKE_COMPETITION_PORTFOLIO } from "@/test/fake-arena";
+import { fakeOverviewItem } from "@/test/fake-home";
 import { marketHandlers } from "@/test/fake-market";
 import {
   fakeAllocation,
@@ -257,7 +258,10 @@ describe("Positions et répartition (UI-03, UI-04)", () => {
   });
 
   it("dit le montant investi, la valeur actuelle, et propose « Acheter » à qui peut passer un ordre (EXT-68)", async () => {
-    stubPortfolio();
+    stubPortfolio({
+      "GET /api/v1/market/overview/series/KO": () =>
+        jsonResponse(200, fakeOverviewItem({ symbol: "KO", changeRatio: 0.023 })),
+    });
     await renderAppAt(`/portfolios/${PORTFOLIO.id}`);
 
     const table = await screen.findByRole("table", { name: "Positions ouvertes" });
@@ -268,6 +272,8 @@ describe("Positions et répartition (UI-03, UI-04)", () => {
     const row = normalizeSpaces(within(table).getAllByRole("row")[1]?.textContent ?? null);
     expect(row).toContain("1 000,00 USD");
     expect(row).toContain("1 120,00 USD");
+    // La mini-courbe de la semaine, dite aux lecteurs d'écran
+    expect(await within(table).findByText("Sur 7 jours : +2,30 %")).toBeInTheDocument();
     expect(within(table).getByRole("link", { name: /Acheter/ })).toHaveAttribute(
       "href",
       `/trade?portfolioId=${PORTFOLIO.id}&symbol=KO`,

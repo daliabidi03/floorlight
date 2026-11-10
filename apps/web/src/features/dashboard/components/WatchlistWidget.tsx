@@ -3,6 +3,7 @@ import { Link } from "react-router";
 
 import { LivePrice } from "@/features/markets/components/LivePrice";
 import { PriceChange } from "@/features/markets/components/PriceChange";
+import { WeekCurve } from "@/features/markets/components/WeekCurve";
 import { QuoteSourceMark } from "@/features/markets/components/QuoteSourceMark";
 import { useInstrumentCatalogue } from "@/features/markets/hooks/useInstrumentCatalogue";
 import { useLiveQuotes } from "@/features/markets/hooks/useLiveQuotes";
@@ -104,16 +105,21 @@ export function WatchlistWidget({ title }: { title: string }) {
                 {live === undefined ? (
                   <span className="text-text-muted">Pas encore de cours</span>
                 ) : (
-                  <span className="flex flex-col gap-0.5">
-                    <span className="inline-flex items-center gap-1 text-lg font-semibold">
-                      <QuoteSourceMark
-                        source={live.quote.source}
-                        provider={instrument?.quoteProvider}
-                        platformSource={platformSource}
-                      />
-                      <LivePrice live={live} tickSize={instrument?.tickSize ?? "0.01"} />
+                  <span className="flex items-end justify-between gap-3">
+                    <span className="flex flex-col gap-0.5">
+                      <span className="inline-flex items-center gap-1 text-lg font-semibold">
+                        <QuoteSourceMark
+                          source={live.quote.source}
+                          provider={instrument?.quoteProvider}
+                          platformSource={platformSource}
+                        />
+                        <LivePrice live={live} tickSize={instrument?.tickSize ?? "0.01"} />
+                      </span>
+                      <PriceChange quote={live.quote} />
                     </span>
-                    <PriceChange quote={live.quote} />
+                    <span className="flex flex-col items-end gap-0.5 text-xs text-text-muted">
+                      <WeekCurve symbol={item.symbol} width={64} height={28} />7 jours
+                    </span>
                   </span>
                 )}
                 <button
