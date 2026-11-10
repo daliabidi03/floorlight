@@ -54,7 +54,9 @@ describe("Un concours et son classement (FOR-06)", () => {
     expect(plain(screen.getByText(/^En tête/).textContent)).toMatch(
       /Vous êtes 2e sur 2, score [-+]?0,00 pts\.$/,
     );
-    const order = screen.getByRole("link", { name: "Passer un ordre" });
+    // Le lien de la page, pas la pilule de la barre du haut (qui mène à l'écran Trader sans
+    // portefeuille choisi)
+    const order = within(screen.getByRole("main")).getByRole("link", { name: "Passer un ordre" });
     expect(order).toHaveAttribute(
       "href",
       `/trade?portfolioId=${running.myEntry?.portfolioId ?? ""}`,
@@ -68,7 +70,9 @@ describe("Un concours et son classement (FOR-06)", () => {
     expect(await screen.findByRole("heading", { name: "Classement final" })).toBeVisible();
     expect(screen.getByText(/^Vainqueur : Admin \(démo\)/)).toBeVisible();
     expect(screen.getByText(/^Classé 2e sur 2/)).toBeVisible();
-    expect(screen.queryByRole("link", { name: "Passer un ordre" })).toBeNull();
+    expect(
+      within(screen.getByRole("main")).queryByRole("link", { name: "Passer un ordre" }),
+    ).toBeNull();
   });
 
   it("un concours archivé ou inconnu est introuvable", async () => {
