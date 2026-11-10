@@ -5,6 +5,47 @@
 
 ---
 
+## 10/11/2026 — Lot A : notifications (partie 4), améliorations libres (partie 5), documents
+
+Demande du 09/11/2026 (parties 4 et 5) et programme de la semaine, lot A (`docs/demandes/2026-11-09-semaine.md`). Branche `feature/EXT-53-notifications`. Décisions : [ADR-052](decisions/ADR-052-notifications.md).
+
+**Partie 4 — notifications**
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Cloche avec le nombre de non lues | bouton « Notifications : 3 non lues » (le nombre est dans son nom, pour les lecteurs d'écran), pastille « 9+ » au-delà | `Notifications.test.tsx`, parcours réel |
+| Temps réel et base : ordre exécuté ou rejeté, stop, alerte de prix, job terminé, niveau réussi, concours, sécurité, annonce | module `notifications` de core-api (V72) ; chaque module publie son fait, écouté après la validation dans sa propre transaction (une notification qui échoue n'annule jamais un ordre) ; poussée sur `/user/queue/notifications` ; le niveau réussi vient de market-engine par la boîte d'envoi d'audit (`GAME_LEVEL_PASSED`) | `NotificationsIntegrationTest` (8), `test_game_room_integration.py`, `e2e/notifications.spec.ts` |
+| Panneau : lu, tout lu, filtre par type, lien | panneau des 20 dernières, lu seulement quand il s'ouvre ; le lien marque la notification comme lue | `Notifications.test.tsx` |
+| Page « Toutes les notifications » | `/notifications` : filtres par type et « non lues », pages de 50 | `Notifications.test.tsx`, parcours réel |
+| Préférences par type (application, e-mail, désactivé) | carte du profil ; appliquées par le serveur à la création ; l'e-mail d'une alerte de sécurité part toujours (seule la cloche se règle) | `NotificationsIntegrationTest`, parcours réel « un type désactivé » |
+| Annonces à tous ou à un rôle, historique | écran « Annonces » ; permission `announcements:send` (V72, 27 permissions) ; envoi groupé | `AnnouncementsPage.test.tsx`, `NotificationsIntegrationTest` |
+| Tout audité | `ANNOUNCEMENT_SENT`, `NOTIFICATION_PREFERENCES_CHANGED`, `PRICE_ALERT_CREATED`, `PRICE_ALERT_DELETED`, `GAME_LEVEL_PASSED` | `NotificationsIntegrationTest` (lignes de `core.audit_logs`) |
+| Alerte de prix (aucune n'existait) | carte sur la fiche d'un instrument : au-dessus ou au-dessous d'un seuil, une seule fois, 20 au plus, refusée si déjà franchie ; seuils gardés en mémoire, aucune lecture en base par cotation (ADR-052 D4) | `NotificationsIntegrationTest`, `Notifications.test.tsx`, parcours réel |
+
+**Défauts trouvés et corrigés pendant la vérification :**
+- *Annonce lente* : 205 traders prenaient 12,6 s (une notification après l'autre). Préférences lues en une fois, insertion groupée, nombres de non lues lus en une fois. Reproduit par le parcours réel ; couvert par `anAnnouncementToManyAccountsIsWrittenAtOnceAndFollowsEachChoice` (120 destinataires).
+- *Double annonce d'un ordre* : le ticket dit déjà « Ordre exécuté » ; la notification du même fait ne refait pas de message à l'écran (la cloche se met quand même à jour). Test « n'annonce pas deux fois ».
+- *Pages qui lisent un nouvel appel* : deux tests de composants (profil, fiche) ne fournissaient pas les nouveaux appels et trouvaient deux alertes ; ils les fournissent.
+
+**Partie 5 — améliorations libres**
+
+| Amélioration | Pourquoi | Preuve |
+|---|---|---|
+| Verdict de la prédiction : assez de décimales pour distinguer les deux erreurs (« 2,831 % contre 2,833 % »), « à égalité » sinon | « 2,83 % contre 2,83 % » paraissait contradictoire (relevé le 09/11) | `prediction-text.test.ts` (2 échecs sur l'ancien code) |
+| Produits d'actuariat laissés par les parcours | vérifié : le nettoyage les retire ; ne restent que les deux produits de `task seed` | requête sur `risklab.insurance_products` |
+| Rôles en français, filtres alignés à 768 px, adresse en double sur le profil, adresse du client lue par le gateway, quota strict des routes sociales, boutons de connexion sans décalage | trouvés pendant les parties 2 et 3 | journal des parties 2 et 3 |
+
+**Documents :** rapport technique (§2, §5, §8, §9, §17, §19), présentation (diapositive « Nouveautés du 09/11 », chiffres), guide de compréhension (écrans, sécurité, chronologie, chiffres), architecture et modèle de données mis à jour.
+
+| Vérification | Résultat |
+|---|---|
+| `task check` (plateforme arrêtée) | vert, en trois passes sur le même arbre : lint, types, Vitest 1 435/1 435, Python (market-engine 1 376, ai-service 248, risk-lab 281, bibliothèques 136) ; puis Java (core-api et gateway, `mvn verify`), rejoué après une collision de ports avec VS Code (`GatewaySecurityTest` : 404 sur tout, 39/39 seul, gateway 95/95) ; puis parcours d'interface 210/210 et build, après correction du cadre simulé de la Salle des jeux, qui ne répondait pas pour la cloche (f9cbe041) |
+| Parcours réels | 214 réussis sur 215 (39 min) ; la barre du haut débordait de 1,5 px à 390 px depuis l'ajout de la cloche : mode des données en icône sous 420 px (commit suivant), `responsive.spec.ts` rejoué : 30/30 sur la plateforme, 135/135 en interface seule ; plateforme remise en mode normal |
+
+**Machine saturée pendant la vérification :** les 10/11 vers 12 h 20, un autre projet de la machine (`mytrainia`, hors de ce dépôt) faisait tourner des dizaines de processus Node ; charge jusqu'à 75, 26 Go d'échange mémoire. Des parcours ont alors échoué sur des délais (estimation d'un ordre, classement) ; rejoués quand la charge est retombée. Plateforme remise en mode normal (réel différé, heures de séance appliquées) après chaque série.
+
+---
+
 ## 10/11/2026 — Programme de la semaine : plan des lots
 
 Demande du 10/11/2026, enregistrée mot pour mot dans `docs/demandes/2026-11-09-semaine.md` (nom de fichier demandé) ; exigences EXT-56 à EXT-85 ajoutées à `docs/01` et à la matrice avec l'autorisation explicite de l'utilisateur (229 identifiants). Le lot A n'ajoute pas d'exigence : il termine EXT-53 à EXT-55 et la partie 5 de la série du 09/11.

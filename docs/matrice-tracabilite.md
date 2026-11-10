@@ -16,9 +16,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 
 | Statut | Nombre |
 |---|---|
-| ✅ fait et testé | 193 |
+| ✅ fait et testé | 196 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 33 |
+| ⬜ à faire | 30 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -270,9 +270,9 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-50** | Connexion avec Google et Microsoft | P14 partie 3 | core-api `identity` (flux code + PKCE, `SocialLoginService`, V71) · gateway (quotas, adresse du client) · web `auth`, `profile` · `infra/oidc-fake` | `/login`, `/register`, `/auth/social`, `/link-account`, profil | `SocialLoginIntegrationTest` (8 cas : création TRADER, liaison vérifiée, adresse non vérifiée → lien, état et cookie, ticket unique, 2FA, retour en POST), `NimbusOidcClientTest` (signature, émetteur, audience, `nonce`), `SocialLoginDomainTest`, `DeviceOfRequestTest`, `GatewayRateLimitTest`, `GatewayRoutingTest` ; `SocialLogin.test.tsx`, `ProfileSignInMethods.test.tsx` ; `e2e/social-login.spec.ts` (4 parcours sur le faux fournisseur et Mailpit) ; faux fournisseur testé (6) ; guide `docs/guides/connexion-sociale.md` avec captures · ADR-051 | ✅ |
 | **EXT-51** | Sign in with Apple préparé | P14 partie 3 | core-api `identity` (`AppleClientSecret`, retour `form_post`) · web `auth` | `/login` | bouton absent sans les quatre clés Apple (`GET /api/v1/auth/oidc/providers` ne liste que le fournisseur de test en local) ; secret client ES256 signé pour 5 minutes (`NimbusOidcClientTest`) ; retour en POST de formulaire accepté (`SocialLoginIntegrationTest`) ; le faux fournisseur sait répondre en `form_post` (`test_provider.py`) ; ADR-051 D3 (99 USD par an, domaine réel) | ✅ |
 | **EXT-52** | E-mails de vérification et de sécurité | P14 partie 3 | core-api `identity` (`SmtpIdentityMailer`, `EmailChangeService`, `KnownDevices`) · gateway | Mailpit | `SocialLoginIntegrationTest`, `TotpIntegrationTest` (2FA activée ou désactivée), `RecordingIdentityMailer` ; sur la plateforme réelle, Mailpit a reçu : confirmation d'adresse, confirmation de liaison, compte relié, changement d'adresse demandé (ancienne), confirmation de la nouvelle adresse, alerte de nouvelle connexion (« Firefox sur Windows ») ; SMTP Gmail documenté dans le guide · ADR-051 D6 | ✅ |
-| **EXT-53** | Notifications en temps réel | P14 partie 4 | core-api `notifications` · web | barre du haut, `/notifications` | — | ⬜ |
-| **EXT-54** | Préférences de notification | P14 partie 4 | core-api · web `profile` | profil | — | ⬜ |
-| **EXT-55** | Annonces de l'administration | P14 partie 4 | core-api `admin`, `audit` · web `admin` | administration | — | ⬜ |
+| **EXT-53** | Notifications en temps réel | P14 partie 4 | core-api `notifications` (V72, écouteurs après validation) · market-engine (`GAME_LEVEL_PASSED`) · web `notifications` | barre du haut (cloche), `/notifications`, fiche instrument (alerte de prix) | `NotificationTextsTest` (10), `NotificationsIntegrationTest` (8 : ordre, préférences, sécurité, calculs, concours, niveau réussi, annonce, alerte de prix) ; `test_game_room_integration.py` ; `Notifications.test.tsx` (7) ; `e2e/notifications.spec.ts` · ADR-052 | ✅ |
+| **EXT-54** | Préférences de notification | P14 partie 4 | core-api `notifications` · web `notifications`, `profile` | profil | `NotificationsIntegrationTest` (choix appliqué par le serveur, audité ; sécurité sans « par e-mail » seul) ; `Notifications.test.tsx` ; `e2e/notifications.spec.ts` (type désactivé) · ADR-052 D3 | ✅ |
+| **EXT-55** | Annonces de l'administration | P14 partie 4 | core-api `notifications` (envoi groupé, audit `ANNOUNCEMENT_SENT`) · web `admin` | `/admin/announcements` | `NotificationsIntegrationTest` (rôle, refus d'un trader, audit, 120 destinataires en un envoi) ; `AnnouncementsPage.test.tsx` ; `e2e/notifications.spec.ts` · ADR-052 D5 | ✅ |
 | **EXT-56** | Cause du « Simulé » sur les valeurs cotées | P15 lot B | market-engine `feeds` · core-api `market` · web `markets` | Marchés, fiche instrument | — | ⬜ |
 | **EXT-57** | Santé des sources dans Supervision | P15 lot B | market-engine · core-api `admin` · web `admin` | Supervision | — | ⬜ |
 | **EXT-58** | Audit de provenance des prix | P15 lot B | documentation | `docs/audit-provenance-prix.md` | — | ⬜ |
