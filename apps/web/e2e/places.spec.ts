@@ -4,19 +4,24 @@ import { analyzeAccessibility } from "./accessibility";
 import { collectConsoleProblems, isAgainstRunningStack, signIn } from "./session";
 
 /**
- * Toutes les places du monde (EXT-24 à EXT-26) sur la plateforme réelle : la liste importée des
- * sources officielles, une fiche avec ses horaires, une fiche qui avoue ne pas les connaître, et la
- * recherche Ctrl+K.
+ * Les places du monde (EXT-24 à EXT-26, EXT-66) sur la plateforme réelle : au public, seulement les
+ * places qui ont des données, chacune avec sa fiche ; le registre complet, places sans données
+ * comprises, dans l'administration ; la recherche Ctrl+K.
  */
 test.describe("places du monde sur la plateforme démarrée", () => {
   test.skip(!isAgainstRunningStack, "Nécessite E2E_BASE_URL, par exemple https://localhost:5443.");
 
-  test("un visiteur parcourt les places, ouvre Sydney puis Amman", async ({ page }) => {
+  test("un visiteur parcourt les places qui ont des données et ouvre Sydney ; Amman reste à l'administration", async ({
+    page,
+  }) => {
     const consoleProblems = collectConsoleProblems(page);
     await page.goto("/markets/places");
 
     const table = page.getByRole("table", { name: "Places boursières du monde" });
-    await expect(page.getByRole("heading", { name: "164 places" })).toBeVisible();
+    // Au public, seulement les places qui ont des données (EXT-66) : 62 le 10/11/2026, sur 164
+    await expect(page.getByRole("heading", { name: /^\d+ places$/ })).toBeVisible();
+    await page.getByLabel("Rechercher une place").fill("jordanie");
+    await expect(page.getByText("Aucune place ne correspond")).toBeVisible();
     await page.getByLabel("Rechercher une place").fill("australie");
     await table.getByRole("link", { name: "Australian Securities Exchange" }).click();
 
@@ -27,13 +32,27 @@ test.describe("places du monde sur la plateforme démarrée", () => {
     );
     await expect(page.getByRole("list", { name: "Séances de la semaine" })).toContainText("10:00");
 
-    await page.goto("/markets/places/XAMM");
-    await expect(page.getByText("Horaires non connus")).toBeVisible();
-    await expect(page.getByText(/ne devine pas l'état de cette place/)).toBeVisible();
-    await expect(page.getByRole("link", { name: /Ouvrir le site officiel/ })).toHaveAttribute(
-      "href",
-      /exchange\.jo/,
-    );
+    expect((await analyzeAccessibility(page)).violations).toEqual([]);
+    expect(consoleProblems).toEqual([]);
+  });
+
+  test("l'administration garde le registre complet, places sans données comprises (EXT-66)", async ({
+    page,
+  }) => {
+    const consoleProblems = collectConsoleProblems(page);
+    await signIn(page, "admin@floorlight.test");
+    await page.goto("/admin/market-data");
+    await page.getByRole("tab", { name: "Registre des places" }).click();
+
+    const registry = page.getByRole("table", { name: "Registre des places" });
+    await expect(page.getByText(/^\d+ places au registre, dont \d+ au public\.$/)).toBeVisible();
+    // Le registre se lit par pages de 25, dans l'ordre d'import : on avance jusqu'à Amman
+    const amman = registry.getByRole("row").filter({ hasText: "Amman Stock Exchange" });
+    const next = page.getByRole("button", { name: "Page suivante" });
+    while ((await amman.count()) === 0 && (await next.isEnabled())) {
+      await next.click();
+    }
+    await expect(amman).toContainText("Non, aucune donnée");
     expect((await analyzeAccessibility(page)).violations).toEqual([]);
     expect(consoleProblems).toEqual([]);
   });

@@ -510,7 +510,7 @@ Les références données le 10/11/2026 servent de **principes**, jamais de mod�
 
 | Principe | Où il est appliqué |
 |---|---|
-| Barre du haut : recherche en pilule avec son raccourci, l'action principale en pilule | `TopBar` : « Rechercher un actif » et « Ctrl K » ; « Passer un ordre » dès 1 024 px, pour qui peut trader |
+| Barre du haut : recherche en pilule avec son raccourci, l'action principale en pilule | `TopBar` : « Rechercher un actif » et « Ctrl K » ; « Passer un ordre » dès 1 280 px (plus étroit, elle chevauchait l'horloge de séance), pour qui peut trader |
 | Rangée de cartes défilante : logo, nom, place, classe, dernier chiffre en gras, flèches | liste de suivi du tableau de bord (`CardRow`) ; les flèches s'effacent quand tout tient |
 | Grille de quatre cartes : titre en gras et chevron, onglets en pilules, aperçu, une ligne, information discrète | « Ce que l'on fait dans la salle » (Découvrir) : image d'archive en aperçu, filtre par thème ; sur téléphone, l'image passe en vignette à gauche |
 | Pied de page à colonnes : marque, langue, sources, titres en petites capitales grises, bannière finale | `SiteFooter` : « Français · formats fr-FR », sources officielles lues dans l'API, bannière « En pleine lumière » sur une ligne |

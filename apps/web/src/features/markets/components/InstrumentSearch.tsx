@@ -88,7 +88,7 @@ export function InstrumentSearch() {
           setIsOpen(true);
         }}
         aria-keyshortcuts="Control+K Meta+K"
-        className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-surface-1 px-3 text-sm text-text-muted hover:text-text xl:min-w-64"
+        className="inline-flex min-h-10 items-center gap-2 rounded-full border border-border bg-surface-1 px-3 text-sm text-text-muted hover:text-text 2xl:min-w-64"
       >
         <Search size={16} aria-hidden="true" />
         <span className="sr-only xl:not-sr-only">Rechercher un actif</span>{" "}

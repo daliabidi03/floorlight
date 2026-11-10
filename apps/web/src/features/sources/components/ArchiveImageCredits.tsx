@@ -7,7 +7,7 @@ import { ARCHIVE_IMAGES, archiveImageUrl, type ArchiveSlug } from "@/shared/lib/
  */
 export function ArchiveImageCredits() {
   return (
-    <div className="flex flex-col gap-3 border-t border-border pt-4 sm:col-span-2">
+    <div className="flex flex-col gap-3 border-t border-border pt-4">
       <h3 className="font-sans text-base font-medium">Images d'archives (Wikimedia Commons)</h3>
       <ul className="grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2">
         {(

@@ -56,8 +56,9 @@ export function CreditsSection() {
           <dt className="font-medium">Logotype</dt>
           <dd className="text-text-muted">Dessiné d'après Sora, licence SIL Open Font 1.1.</dd>
         </div>
-        <ArchiveImageCredits />
       </dl>
+      {/* Hors de la liste de définitions : un titre et une liste n'y ont pas leur place (axe) */}
+      <ArchiveImageCredits />
       <LibraryAttributions />
     </section>
   );

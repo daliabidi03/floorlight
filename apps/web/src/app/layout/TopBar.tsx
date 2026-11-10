@@ -11,7 +11,7 @@ import { SessionClock } from "./SessionClock";
 
 /**
  * Barre du haut (docs/02 §7) : horloge de séance et état des marchés à gauche ; recherche d'actif
- * en pilule (Ctrl+K), « Passer un ordre » en pilule dès 1 024 px (EXT-68), bouton de thème, cloche
+ * en pilule (Ctrl+K), « Passer un ordre » en pilule dès 1 280 px (EXT-68), bouton de thème, cloche
  * des notifications (EXT-53) et compte à droite. Tient sans débordement dès 320 px de large.
  */
 export function TopBar() {
@@ -27,11 +27,12 @@ export function TopBar() {
       <SessionClock canReadMarkets={canReadMarkets} />
       <div className="flex shrink-0 items-center gap-0.5 sm:gap-1">
         {canReadMarkets && <InstrumentSearch />}
-        {/* L'action principale du simulateur, en pilule, quand la barre a la place (EXT-68) */}
+        {/* L'action principale du simulateur, en pilule, dès 1 280 px : à 1 024 px, elle chevauchait
+            l'horloge de séance (parcours réel `responsive.spec.ts`, EXT-68) */}
         {canTrade && (
           <Link
             to="/trade"
-            className="mx-1 hidden min-h-10 items-center rounded-full bg-accent px-4 text-sm font-medium text-accent-contrast hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent lg:inline-flex"
+            className="mx-1 hidden min-h-10 items-center rounded-full bg-accent px-4 text-sm font-medium text-accent-contrast hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent xl:inline-flex"
           >
             Passer un ordre
           </Link>
