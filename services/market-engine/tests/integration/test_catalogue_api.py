@@ -155,6 +155,8 @@ def test_the_catalogue_covers_every_asset_class_on_several_markets(
         "quoteDelayMinutes": None,
         # Un fournisseur : aucune raison d'être simulé
         "simulatedReason": None,
+        # Aucun logo téléchargé dans cette base de test : monogramme à l'écran (EXT-65)
+        "logoUrl": None,
         "sector": "CONSUMER_STAPLES",
         "sectorLabel": "Consommation de base",
         # Catalogue d'origine : dans le bandeau des cotations

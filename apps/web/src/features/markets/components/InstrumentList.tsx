@@ -27,6 +27,7 @@ import { PriceChange } from "./PriceChange";
 import { QuoteSourceMark } from "./QuoteSourceMark";
 import { SessionStateBadge } from "./SessionStateBadge";
 import { SortHeader } from "./SortHeader";
+import { InstrumentLogo } from "./InstrumentLogo";
 
 /** Hauteur fixe d'une ligne : la liste virtuelle place chaque ligne sans la mesurer. */
 const ROW_HEIGHT_PX = 76;
@@ -82,19 +83,27 @@ const InstrumentRow = memo(function InstrumentRow({
 }: RowProps) {
   return (
     <>
-      <span role="cell" className="flex min-w-0 flex-col">
-        <Link
-          to={`/markets/${instrument.symbol}`}
-          className="truncate font-medium text-text hover:text-accent-text"
-        >
-          {/* Le nom glisse jusqu'au titre de la fiche (élément partagé, docs/02 §8 bis) */}
-          <ViewTransition name={instrumentTransitionName(instrument.symbol)}>
-            <span>{instrument.name}</span>
-          </ViewTransition>
-        </Link>
-        <span className="flex items-center gap-2">
-          <span className="font-numeric text-sm text-text-muted">{instrument.symbol}</span>
-          {!instrument.isTradable && <NonTradableBadge />}
+      <span role="cell" className="flex min-w-0 items-center gap-3">
+        <InstrumentLogo
+          logoUrl={instrument.logoUrl}
+          name={instrument.name}
+          symbol={instrument.symbol}
+          size={32}
+        />
+        <span className="flex min-w-0 flex-col">
+          <Link
+            to={`/markets/${instrument.symbol}`}
+            className="truncate font-medium text-text hover:text-accent-text"
+          >
+            {/* Le nom glisse jusqu'au titre de la fiche (élément partagé, docs/02 §8 bis) */}
+            <ViewTransition name={instrumentTransitionName(instrument.symbol)}>
+              <span>{instrument.name}</span>
+            </ViewTransition>
+          </Link>
+          <span className="flex items-center gap-2">
+            <span className="font-numeric text-sm text-text-muted">{instrument.symbol}</span>
+            {!instrument.isTradable && <NonTradableBadge />}
+          </span>
         </span>
       </span>
       <span role="cell" className="flex min-w-0 flex-col items-end gap-0.5 text-right">

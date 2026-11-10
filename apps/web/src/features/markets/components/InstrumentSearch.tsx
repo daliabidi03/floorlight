@@ -8,6 +8,7 @@ import { useInstrumentSearch } from "../hooks/useInstrumentSearch";
 import { usePlaceRegistry } from "../hooks/usePlaceRegistry";
 import { ASSET_CLASS_LABELS } from "../utils/labels";
 import { countryName, matchesPlace } from "../utils/place-registry";
+import { SymbolLogo } from "./SymbolLogo";
 
 /** Ctrl+K (ou Cmd+K sur Mac) : la recherche d'actif s'ouvre depuis n'importe quel écran. */
 function isSearchShortcut(event: KeyboardEvent): boolean {
@@ -60,6 +61,7 @@ export function InstrumentSearch() {
   const instruments = search.hits.map((hit) => ({
     id: hit.symbol,
     title: `${hit.name} · ${hit.symbol}`,
+    visual: <SymbolLogo symbol={hit.symbol} name={hit.name} size={28} />,
     subtitle: [
       ASSET_CLASS_LABELS[hit.assetClass].singular,
       hit.currency,

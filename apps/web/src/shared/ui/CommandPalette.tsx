@@ -8,6 +8,8 @@ export interface CommandPaletteItem {
   id: string;
   title: string;
   subtitle?: string;
+  /** Petite image devant le titre (logo d'un instrument, EXT-65). */
+  visual?: ReactNode;
 }
 
 interface CommandPaletteProps {
@@ -113,14 +115,17 @@ export function CommandPalette({
                   onSelect(item);
                 }}
                 className={classNames(
-                  "flex cursor-pointer flex-col rounded-field px-3 py-2",
+                  "flex cursor-pointer items-center gap-3 rounded-field px-3 py-2",
                   index === activeIndex && "bg-surface-2",
                 )}
               >
-                <span className="text-text">{item.title}</span>
-                {item.subtitle !== undefined && (
-                  <span className="text-xs text-text-muted">{item.subtitle}</span>
-                )}
+                {item.visual}
+                <span className="flex min-w-0 flex-col">
+                  <span className="text-text">{item.title}</span>
+                  {item.subtitle !== undefined && (
+                    <span className="text-xs text-text-muted">{item.subtitle}</span>
+                  )}
+                </span>
               </li>
             ))}
           </ul>

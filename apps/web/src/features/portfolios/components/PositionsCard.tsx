@@ -30,6 +30,7 @@ import { usePortfolioPositions } from "../hooks/usePortfolios";
 import { debriefKey } from "../utils/debrief";
 import { formatHoldingDuration } from "../utils/holding";
 import { PositionDebriefButton } from "./PositionDebriefButton";
+import { SymbolLogo } from "@/features/markets/components/SymbolLogo";
 
 /** Un prix aux décimales du pas de l'instrument (« 191,60 »). */
 function priceText(price: string, tickSize: string | undefined): string {
@@ -55,10 +56,13 @@ function SignedAmount({ amount, currency }: { amount: string; currency: Referenc
 
 function instrumentCell(position: PositionResponse) {
   return (
-    <span className="flex flex-col">
-      <span className="font-numeric">{position.symbol}</span>
-      <span className="text-xs text-text-muted">
-        {ASSET_CLASS_LABELS[position.assetClass as AssetClass].singular}
+    <span className="flex items-center gap-2">
+      <SymbolLogo symbol={position.symbol} />
+      <span className="flex flex-col">
+        <span className="font-numeric">{position.symbol}</span>
+        <span className="text-xs text-text-muted">
+          {ASSET_CLASS_LABELS[position.assetClass as AssetClass].singular}
+        </span>
       </span>
     </span>
   );

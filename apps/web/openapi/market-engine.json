@@ -1058,6 +1058,45 @@
         }
       }
     },
+    "/api/v1/market/public/logos/{symbol}": {
+      "get": {
+        "tags": [
+          "Public"
+        ],
+        "summary": "Petite image d'un instrument : logo, drapeau ou matière première (WebP)",
+        "operationId": "getInstrumentLogo",
+        "parameters": [
+          {
+            "name": "symbol",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z0-9][A-Z0-9-]{0,19}$",
+              "title": "Symbol"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "L'image, 96 px de côté au plus",
+            "content": {
+              "image/webp": {}
+            }
+          },
+          "404": {
+            "description": "Ressource introuvable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/market/access": {
       "get": {
         "tags": [
@@ -24973,6 +25012,21 @@
               15
             ]
           },
+          "logoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logourl",
+            "description": "Adresse de sa petite image (logo, drapeau, matière première) ; vide : monogramme à l'écran (EXT-65)",
+            "examples": [
+              "/api/v1/market/public/logos/KO"
+            ]
+          },
           "simulatedReason": {
             "anyOf": [
               {
@@ -25097,6 +25151,17 @@
               }
             ],
             "description": "Vide sans historique"
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LogoCreditResponse"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "D'où vient sa petite image (logo, drapeau, matière première) ; vide : monogramme (EXT-65)"
           }
         },
         "type": "object",
@@ -25423,6 +25488,21 @@
             "description": "Délai publié par ce fournisseur pour la place, en minutes (0 : temps réel) ; vide s'il ne le publie pas",
             "examples": [
               15
+            ]
+          },
+          "logoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logourl",
+            "description": "Adresse de sa petite image (logo, drapeau, matière première) ; vide : monogramme à l'écran (EXT-65)",
+            "examples": [
+              "/api/v1/market/public/logos/KO"
             ]
           },
           "simulatedReason": {
@@ -25974,6 +26054,54 @@
           "UNREACHABLE"
         ],
         "title": "LinkOutcome"
+      },
+      "LogoCreditResponse": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/LogoKind",
+            "description": "Logo de la société, drapeau ou image de la matière première"
+          },
+          "licence": {
+            "type": "string",
+            "title": "Licence",
+            "examples": [
+              "Public domain"
+            ]
+          },
+          "author": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Author"
+          },
+          "sourcePage": {
+            "type": "string",
+            "title": "Sourcepage",
+            "description": "Sa page sur Wikimedia Commons"
+          }
+        },
+        "type": "object",
+        "required": [
+          "kind",
+          "licence",
+          "author",
+          "sourcePage"
+        ],
+        "title": "LogoCreditResponse"
+      },
+      "LogoKind": {
+        "type": "string",
+        "enum": [
+          "COMPANY_LOGO",
+          "FLAG",
+          "COMMODITY"
+        ],
+        "title": "LogoKind"
       },
       "MacroFigureResponse": {
         "properties": {
@@ -30091,6 +30219,21 @@
             "description": "Délai publié par ce fournisseur pour la place, en minutes (0 : temps réel) ; vide s'il ne le publie pas",
             "examples": [
               15
+            ]
+          },
+          "logoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logourl",
+            "description": "Adresse de sa petite image (logo, drapeau, matière première) ; vide : monogramme à l'écran (EXT-65)",
+            "examples": [
+              "/api/v1/market/public/logos/KO"
             ]
           },
           "simulatedReason": {

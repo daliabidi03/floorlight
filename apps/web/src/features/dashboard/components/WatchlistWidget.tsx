@@ -15,6 +15,7 @@ import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { Notice } from "@/shared/ui/Notice";
 import { Skeleton } from "@/shared/ui/Skeleton";
+import { SymbolLogo } from "@/features/markets/components/SymbolLogo";
 
 /**
  * Ma liste de suivi (EXT-42) : les instruments que je suis, au dernier cours et à la variation du
@@ -72,10 +73,19 @@ export function WatchlistWidget({ title }: { title: string }) {
                 key={item.symbol}
                 className="flex items-center justify-between gap-3 py-2 text-sm"
               >
-                <Link to={`/markets/${item.symbol}`} className="min-w-0 hover:underline">
-                  <span className="block font-numeric font-medium text-text">{item.symbol}</span>
-                  <span className="block truncate text-xs text-text-muted">
-                    {item.name ?? "Retiré du catalogue"}
+                <Link
+                  to={`/markets/${item.symbol}`}
+                  className="flex min-w-0 items-center gap-2 hover:underline"
+                >
+                  <SymbolLogo
+                    symbol={item.symbol}
+                    {...(item.name === null ? {} : { name: item.name })}
+                  />
+                  <span className="min-w-0">
+                    <span className="block font-numeric font-medium text-text">{item.symbol}</span>
+                    <span className="block truncate text-xs text-text-muted">
+                      {item.name ?? "Retiré du catalogue"}
+                    </span>
                   </span>
                 </Link>
                 <span className="flex items-center gap-3">
