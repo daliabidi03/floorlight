@@ -25,7 +25,7 @@ export function DataModeBadge({
   status: MarketStatusResponse;
   source?: DataSource;
   provider?: QuoteProvider | null;
-  /** Classes du libellé (barre du haut : l'icône seule sous 380 px, le nom lu tout de même). */
+  /** Classes du libellé (barre du haut : l'icône seule sous 420 px, le nom lu tout de même). */
   labelClassName?: string;
 }) {
   const timezone = usePreferencesStore((state) => state.timezone);

@@ -114,7 +114,7 @@ export function DataBadge({
 }: {
   kind: DataKind;
   isCompact?: boolean;
-  /** Classes du libellé : « max-[379px]:sr-only » le réserve aux lecteurs d'écran sur un petit écran. */
+  /** Classes du libellé : « max-[419px]:sr-only » le réserve aux lecteurs d'écran sur un petit écran. */
   labelClassName?: string;
 }) {
   const { label, glossaryCode, Icon } = LABELS[kind];

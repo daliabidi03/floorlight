@@ -258,7 +258,7 @@ Relevée écran par écran sur les captures `docs/captures/design/avant-etape-bc
   - recherche dans les titres et période (24 h, 7 jours, 30 jours) ;
   - chaque titre mène aux fiches des instruments qu'il cite ;
   - « Voir plus de titres ».
-- **Barre du haut sur téléphone** (ADR-022 D12) : rien ne se chevauche de 320 à 1 280 px. Sous 640 px, l'heure sans les secondes, les places en icône, le thème dans le menu du compte ; sous 380 px, le mode des données en icône ; sous 1 280 px, la recherche en icône. Ce qui devient icône garde son nom pour les lecteurs d'écran.
+- **Barre du haut sur téléphone** (ADR-022 D12) : rien ne se chevauche de 320 à 1 280 px. Sous 640 px, l'heure sans les secondes, les places en icône, le thème dans le menu du compte ; sous 420 px, le mode des données en icône (380 px avant la cloche des notifications, EXT-53, qui a ajouté un bouton de 40 px) ; sous 1 280 px, la recherche en icône. Ce qui devient icône garde son nom pour les lecteurs d'écran.
 - **Tableaux d'administration** (refonte 2, ADR-022 D11 : comptes, journal d'audit, données de marché) :
   - **Barre** : la recherche globale à gauche ; à droite « Vues », « Colonnes » et « Exporter en CSV » ;
   - **Filtres** : dans la fenêtre « Filtres » pour les données de marché (B3, ADR-022 D14) ; repliés derrière « Filtres avancés » (`FilterPanel`) pour les comptes et le journal ; filtres actifs en pastilles dessous ; un tableau filtré dans le navigateur dit combien de lignes il montre (« 12 flux affichés sur 74 ») ;
