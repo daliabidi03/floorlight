@@ -107,6 +107,8 @@ describe("navigation de l'application", () => {
 
     expect(screen.getByText("Cette page n'existe pas")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Revenir à l'accueil" })).toHaveAttribute("href", "/");
+    // Elle aussi dit à quoi elle sert (EXT-62)
+    expect(screen.getByText("À quoi sert cette page :")).toBeInTheDocument();
   });
 
   it("affiche un message d'erreur humain si la plateforme ne répond pas (page À propos)", async () => {
