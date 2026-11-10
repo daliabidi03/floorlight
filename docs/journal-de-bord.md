@@ -5,6 +5,40 @@
 
 ---
 
+## 10/11/2026 — Lot B : les prix réels (EXT-56 à EXT-60)
+
+Programme de la semaine, lot B (`docs/demandes/2026-11-09-semaine.md`). Branche `feature/EXT-56-prix-reels`. Décisions : [ADR-053](decisions/ADR-053-prix-reels.md). Audit : [`docs/audit-provenance-prix.md`](audit-provenance-prix.md).
+
+| Ma demande | Ce qui est fait | Preuve |
+|---|---|---|
+| Cause racine de KO et d'autres valeurs en « Simulé » | trois causes : repli sur un prix simulé et redémarrage qui gardait un prix simulé (229 instruments servis simulés à 12:03 UTC) ; symboles omis par la question groupée comptés comme relevés ; 680 instruments regardés relus toutes les 45 min | un test qui reproduit chaque cause (ADR-053, contexte) ; KO à jour 2 min après le déploiement |
+| Fil différé tombé : dernier vrai cours, son heure, « fil interrompu », jamais simulé | `quote:real:*`, dernière journée réelle en base, `feedInterruptedSince` jusqu'à l'écran ; « Simulé (repli) » remplacé par « Fil interrompu » partout | `test_real_delayed_feed.py` (19 → 25 tests), `quote-freshness.test.ts`, `RealDelayedMode.test.tsx`, `disclaimer.test.ts`, `e2e/simulation-settings.spec.ts` |
+| Supervision : santé de chaque source (dernière réception, instruments couverts) | « 990 vrais cours sur 990 instruments couverts », fil interrompu et sa raison, symboles inconnus | `DataSourcesHealthTest`, `SupervisionApiIntegrationTest`, `SupervisionPage.test.tsx`, capture `supervision-*` |
+| KO, AAPL, MSFT et un indice en « Différé » avec leur heure, en capture | fiches à 15:10–15:11 UTC : KO « cours du 10/11/2026 16:10:23 », AAPL 16:11:49, MSFT 16:10:39, S&P 500 16:11:15 (heure de Tunis) | `docs/captures/design/lot-b/fiche-*.webp` |
+| Audit par classe et par place, raison de chaque simulé | `task audit:prices` et `docs/audit-provenance-prix.md` : 12 officielles, 990 différées, 29 calculées, 74 simulées (Bourse de Tunis : données vendues sous contrat ; BTA : aucune courbe officielle ouverte) | `test_price_provenance_audit.py` |
+| Le maximum de valeurs réelles (BCE, BCT, EIA, FRED, Trésor, Bundesbank, Yahoo pour tout symbole) | tout instrument qui a une source a un vrai cours ; question détaillée pour un omis sans vrai cours ; symbole inconnu nommé sans couper le fournisseur | tests EXT-59 ; devises, matières premières : 100 % réelles ; obligations : 29/31 calculées sur les courbes du Trésor, de la BCE et de la Bundesbank |
+| Valeur quotidienne datée, valeur différée à l'heure ; aucun mouvement simulé sur un vrai prix ; « Simulé » seulement sans source, raison dans la bulle ⓘ | BCT « cours BCT du … », courbe « courbe du … », Yahoo « cours du … hh:mm:ss » ; le fil simulé ne publie plus rien pour un instrument servi ; `simulatedReason` dans la bulle | `test_before_the_first_answer_an_instrument_with_a_provider_never_gets_a_simulated_price`, `quote-freshness.test.ts` |
+| Marchés : filtre « Nature de la valeur » et pourcentage réel en haut | « 93,3 % de valeurs réelles » ⓘ, « Voir les instruments simulés », quatre natures avec leur nombre dans la fenêtre des filtres, `?nature=…` dans l'adresse | `MarketsPage.test.tsx`, `test_catalogue_api.py`, captures `marches-*` |
+| Avant / après en chiffres | 72,6 % (12:03 UTC, 303 simulés dont 229 avec une source) → 93,3 % (15:10 UTC, 74 simulés, aucun avec une source) ; âge médian des cours à 15:06 UTC : 1,9 min (NYSE), 1,8 min (Nasdaq) | audit |
+| ADR-010, page des sources, guide de compréhension | ADR-010 D3 et D4, ADR-016 D10, ADR-034 D6 marqués remplacés ; page des sources (« Ce que disent les badges ») ; guide (§3 et question 5) | fichiers |
+
+**Défauts trouvés pendant la vérification, corrigés :**
+- *Cloche au-delà de 9 non lues* (lot A) : son nom « Notifications : 13 non lues » contredisait la pastille visible « 9+ » (axe, `label-content-name-mismatch`, sur Marchés et les fiches avec le compte analyste). Le nom vient d'un texte masqué, sans `aria-label` ; test qui échoue sur l'ancien code.
+- *Barre du haut à 320 et 640 px* : depuis la cloche, l'horloge débordait de 4 px (320) et 6 px (640) sur les boutons de droite. Thème dans le menu du compte sous 768 px, espacements resserrés sur téléphone ; `docs/02` §7 suit.
+- *Question détaillée trop large* : la première version envoyait tous les symboles omis en question détaillée ; au redémarrage avant l'ouverture de New York, des centaines de questions inutiles retardaient les vrais cours (ADR-053 D3). Puis les 680 instruments regardés prenaient toujours la place des omis (KVUE gardait « 00:00 ») : les omis passent d'abord.
+
+**Points reportés, avec leur raison :**
+- *Taux de référence de la BCE, séries EIA et FRED comme cours* : les devises et les matières premières sont déjà toutes réelles, en différé de quelques minutes ; une valeur quotidienne serait moins fraîche. Utiles seulement comme repli officiel pendant une interruption de Yahoo (ADR-053 D7).
+- *Ordre au marché pendant une interruption* : il s'exécute au dernier vrai cours, dont l'heure est affichée ; le refuser est une décision de trading, à prendre au lot F (Trader).
+- *Critique indépendante de l'écran Marchés* : le changement tient en une ligne et une section de filtre ; critique faite selon la grille de `docs/02` §11 (hiérarchie, lisibilité à 390 px, aucun décalage, console propre). Le dernier sous-agent de la session est gardé pour le lot C, qui refait la typographie de tout le site.
+
+| Vérification | Résultat |
+|---|---|
+| `task check` (plateforme arrêtée) | vert au premier passage, plateforme arrêtée : lint, types, Vitest 1 440/1 440, Python (market-engine 1 399, ai-service 248, risk-lab 281, bibliothèques 136), Java (core-api, gateway), parcours d'interface 210/210, build ; après les deux corrections ci-dessus : lint, types, Vitest 1 441/1 441, parcours d'interface 210/210 |
+| Parcours réels | 211 réussis sur 215 (35,6 min) ; les 4 échecs (cloche au-delà de 9, barre du haut à 320 px) corrigés puis rejoués : `market-signals`, `markets`, `responsive` 40/40 ; plateforme remise en mode normal |
+
+---
+
 ## 10/11/2026 — Lot A : notifications (partie 4), améliorations libres (partie 5), documents
 
 Demande du 09/11/2026 (parties 4 et 5) et programme de la semaine, lot A (`docs/demandes/2026-11-09-semaine.md`). Branche `feature/EXT-53-notifications`. Décisions : [ADR-052](decisions/ADR-052-notifications.md).
