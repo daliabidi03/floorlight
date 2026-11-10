@@ -20,6 +20,7 @@ import org.testcontainers.utility.MountableFile;
 import tn.esprit.floorlight.support.FakeInstrumentCatalogue;
 import tn.esprit.floorlight.support.ManualTaskExecutor;
 import tn.esprit.floorlight.support.RecordingIdentityMailer;
+import tn.esprit.floorlight.support.RecordingNotificationMailer;
 import tn.esprit.floorlight.support.RecordingOrderUpdates;
 import tn.esprit.floorlight.support.ScriptedExecutionModel;
 import tn.esprit.floorlight.support.ScriptedGameRoomPlayers;
@@ -77,6 +78,12 @@ public class TestcontainersConfiguration {
     }
 
     /** Avis « ordre mis à jour » envoyés aux propriétaires, gardés pour les vérifier. */
+    @Bean
+    @Primary
+    RecordingNotificationMailer recordingNotificationMailer() {
+        return new RecordingNotificationMailer();
+    }
+
     @Bean
     RecordingOrderUpdates recordingOrderUpdates() {
         return new RecordingOrderUpdates();

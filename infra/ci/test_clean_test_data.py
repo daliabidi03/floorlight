@@ -36,13 +36,15 @@ class CleanTestDataTest(unittest.TestCase):
         self.assertIn("scenario <> 'RATE_SHOCK'", SQL)
 
     def test_the_example_pages_of_the_seed_are_kept(self) -> None:
-        # Les pages d'exemple de `task seed` (EXT-28) : trouvé après les parcours réels du 08/11/2026,
-        # « Mes analyses » d'un compte de démonstration n'avait plus que ce qu'un parcours avait laissé
+        # Les pages d'exemple de `task seed` (EXT-28) : trouvé après les parcours réels du
+        # 08/11/2026, « Mes analyses » d'un compte de démonstration n'avait plus que ce qu'un
+        # parcours avait laissé
         self.assertEqual(SQL.count("NOT LIKE 'Exemple — %'"), 2)
         self.assertIn("id NOT IN (SELECT id FROM seed_scenario_runs)", SQL)
         self.assertIn("id NOT IN (SELECT id FROM seed_agent_runs)", SQL)
         # Le calcul d'un backtest gardé reste avec lui (clé étrangère backtests.job_id)
-        self.assertIn("id NOT IN (SELECT job_id FROM market.backtests WHERE job_id IS NOT NULL)", SQL)
+        kept_jobs = "id NOT IN (SELECT job_id FROM market.backtests WHERE job_id IS NOT NULL)"
+        self.assertIn(kept_jobs, SQL)
 
     def test_a_kept_account_is_anonymized_like_a_deletion(self) -> None:
         # ADR-044 D1 : mêmes effacements que UserAccount.anonymize et AccountErasure
@@ -68,6 +70,10 @@ class CleanTestDataTest(unittest.TestCase):
             # La connexion sociale (EXT-50) : comme AccountErasure
             "external_identities",
             "known_devices",
+            # Les notifications (EXT-53, EXT-54) : comme NotificationErasure
+            "notifications",
+            "notification_preferences",
+            "price_alerts",
         ):
             self.assertIn(
                 f"DELETE FROM core.{table} WHERE user_id IN (SELECT id FROM retired_accounts)", SQL
@@ -76,11 +82,16 @@ class CleanTestDataTest(unittest.TestCase):
     def test_a_removed_account_leaves_after_what_points_to_it(self) -> None:
         # Les tables de la connexion sociale citent core.users (clé étrangère)
         removed = SQL.index("DELETE FROM core.users WHERE id IN (SELECT id FROM removed_accounts)")
-        for table in ("external_identities", "known_devices", "oidc_requests"):
-            self.assertLess(
-                SQL.index(f"DELETE FROM core.{table} WHERE user_id IN (SELECT id FROM removed_accounts)"),
-                removed,
-            )
+        for table in (
+            "external_identities",
+            "known_devices",
+            "oidc_requests",
+            "notifications",
+            "notification_preferences",
+            "price_alerts",
+        ):
+            deleted = f"DELETE FROM core.{table} WHERE user_id IN (SELECT id FROM removed_accounts)"
+            self.assertLess(SQL.index(deleted), removed)
 
     def test_everything_runs_in_one_transaction(self) -> None:
         self.assertLess(SQL.index("BEGIN;"), SQL.index("DELETE"))

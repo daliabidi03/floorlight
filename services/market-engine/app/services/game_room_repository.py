@@ -1,6 +1,7 @@
 """Les chapitres, les niveaux et les parties de la Salle des jeux (EXT-37 à EXT-41)."""
 
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
@@ -155,10 +156,13 @@ class GameRoomRepository:
             rows = connection.execute(query, {"owner_id": owner_id}).mappings().all()
         return [GameRun(**row) for row in rows]
 
-    def finish_run(self, run: GameRun) -> None:
-        """Une fois seulement : une partie déjà jugée ne change plus."""
+    def finish_run(
+        self, run: GameRun, on_finished: Callable[[Connection], None] | None = None
+    ) -> None:
+        """Une fois seulement : une partie déjà jugée ne change plus. `on_finished` s'exécute dans
+        la même transaction, seulement si la partie vient d'être jugée (boîte d'envoi d'audit)."""
         with self.engine.begin() as connection:
-            connection.execute(
+            result = connection.execute(
                 text(
                     """
                     UPDATE game_runs
@@ -178,6 +182,8 @@ class GameRoomRepository:
                     "finished_at": run.finished_at,
                 },
             )
+            if result.rowcount == 1 and on_finished is not None:
+                on_finished(connection)
 
     def leaderboard(self) -> list[LeaderboardLine]:
         """Le meilleur score de chaque niveau réussi, additionnés par joueur (F-GAM-02). Les parties

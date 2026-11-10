@@ -5,6 +5,29 @@
 
 ---
 
+## 10/11/2026 — Programme de la semaine : plan des lots
+
+Demande du 10/11/2026, enregistrée mot pour mot dans `docs/demandes/2026-11-09-semaine.md` (nom de fichier demandé) ; exigences EXT-56 à EXT-85 ajoutées à `docs/01` et à la matrice avec l'autorisation explicite de l'utilisateur (229 identifiants). Le lot A n'ajoute pas d'exigence : il termine EXT-53 à EXT-55 et la partie 5 de la série du 09/11.
+
+| Lot | Contenu | Exigences | Branche prévue |
+|---|---|---|---|
+| A | Terminer la série du 09/11 : notifications (partie 4), améliorations libres (partie 5), rapport, présentation, guide, bilan | EXT-53 à EXT-55 | `feature/EXT-53-notifications` (déjà ouverte) |
+| B | Les prix réels : cause du « Simulé », santé des sources, audit de provenance, maximum de valeurs réelles, nature de la valeur sur Marchés | EXT-56 à EXT-60 | `feature/EXT-56-prix-reels` |
+| C | Fondations : texte, objectif de chaque page, typographie, images libres, logos, places, connexion en écran partagé, références de design | EXT-61 à EXT-68 | `feature/EXT-61-fondations` |
+| D | Stress testing qui répond à toutes les questions, vraies années, seuils dans la section, rapport détaillé | EXT-69 à EXT-72 | `feature/EXT-69-stress-testing` |
+| E | Marchés expliqués en un clic | EXT-73 | `feature/EXT-73-marches-expliques` |
+| F | Trader : ticket expliqué, carnet d'ordres simulé, analyse d'un ordre | EXT-74 à EXT-76 | `feature/EXT-74-trader` |
+| G | Stratégies, Agent IA, Mes analyses (CSV), Modèles d'IA | EXT-77 à EXT-80 | `feature/EXT-77-laboratoire` |
+| H | Académie, Salle des jeux en temps compressé, Arène | EXT-81 à EXT-83 | `feature/EXT-81-apprendre` |
+| I | Dali, l'assistant du site | EXT-84 | `feature/EXT-84-dali` |
+| J | Finitions, documents, tableau final | EXT-85 | `feature/EXT-85-finitions` |
+
+**Règles suivies pour chaque lot :** une branche, une PR fusionnée après `task check` (plateforme arrêtée) et `task test:e2e:stack` verts en local (ADR-032) ; après chaque série de parcours réels, plateforme remise dans son mode normal (réel différé, heures de séance appliquées), même après un échec ; tableau « Ma demande → fait → preuve » à la fin de chaque lot.
+
+**Reprise du lot A :** l'arrêt du 09/11 à 14:58 (erreur réseau ENOTFOUND) est tombé pendant le nettoyage des nouvelles tables dans `clean_test_data.sql` et la vérification des lignes trop longues de son test. Le nettoyage était écrit et son test vert ; les lignes de plus de 100 caractères du test existaient déjà avant (lignes 39, 40, 45 et 81 de `main`) : je les raccourcis, puis je continue.
+
+---
+
 ## 09/11/2026 — Série « guide et corrections », partie 3 : connexion sociale et e-mails de sécurité
 
 Demande du 09/11/2026, partie 3. Branche `feature/EXT-50-connexion-sociale`. Décisions : [ADR-051](decisions/ADR-051-connexion-sociale.md). Avant elle, PR #36 (partie 1) puis #37 (partie 2) fusionnées dans `main` (`970e1b09`, arbre identique à la pointe vérifiée, `git diff` vide).

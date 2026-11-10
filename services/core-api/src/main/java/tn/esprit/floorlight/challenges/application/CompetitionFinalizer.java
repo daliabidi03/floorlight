@@ -9,9 +9,11 @@ import java.util.Map;
 import java.util.UUID;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.floorlight.challenges.CompetitionFinished;
 import tn.esprit.floorlight.challenges.domain.Competition;
 import tn.esprit.floorlight.challenges.domain.CompetitionEntries;
 import tn.esprit.floorlight.challenges.domain.CompetitionEntry;
@@ -34,6 +36,7 @@ public class CompetitionFinalizer {
     private final CompetitionEntries entries;
     private final CompetitionSnapshots snapshots;
     private final CompetitionPortfolios portfolios;
+    private final ApplicationEventPublisher events;
     private final Clock clock;
 
     CompetitionFinalizer(
@@ -41,11 +44,13 @@ public class CompetitionFinalizer {
             CompetitionEntries entries,
             CompetitionSnapshots snapshots,
             CompetitionPortfolios portfolios,
+            ApplicationEventPublisher events,
             Clock clock) {
         this.competitions = competitions;
         this.entries = entries;
         this.snapshots = snapshots;
         this.portfolios = portfolios;
+        this.events = events;
         this.clock = clock;
     }
 
@@ -73,7 +78,9 @@ public class CompetitionFinalizer {
                     entry.joinedAt(),
                     Standing.of(capital, history.getOrDefault(entry.portfolioId(), List.of()))));
         }
-        for (Leaderboard.Ranked ranked : Leaderboard.rank(participants)) {
+        List<Leaderboard.Ranked> ranking = Leaderboard.rank(participants);
+        List<CompetitionFinished.Result> results = new ArrayList<>();
+        for (Leaderboard.Ranked ranked : ranking) {
             UUID userId = ranked.participant().userId();
             UUID portfolioId = registered.stream()
                     .filter(entry -> entry.userId().equals(userId))
@@ -87,7 +94,11 @@ public class CompetitionFinalizer {
                             ranked.rank(),
                             ranked.participant().standing(),
                             finalValues.getOrDefault(portfolioId, capital)));
+            results.add(new CompetitionFinished.Result(userId, ranked.rank(), ranking.size()));
         }
+        // Chaque inscrit apprend son rang (EXT-53), après la validation du classement
+        events.publishEvent(
+                new CompetitionFinished(competition.id(), competition.draft().title(), results));
         competitions.markFinalized(competition.id(), now);
         LOGGER.info("classement final du concours {} figé ({} inscrits)", competition.id(), registered.size());
     }

@@ -9,7 +9,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, Path, Query, Response, status
 
-from app.api.dependencies import GameRoom
+from app.api.dependencies import Clock, GameRoom
 from app.api.problems import NOT_FOUND_RESPONSES, VALIDATION_RESPONSES
 from app.core.config import API_PREFIX
 from app.schemas.game_room import (
@@ -20,7 +20,9 @@ from app.schemas.game_room import (
     to_game_run_response,
     to_game_tools_response,
 )
+from app.services.audit_outbox import Author
 from floorlight_auth import PERMISSION_RESPONSES, CurrentUser, require_permission
+from floorlight_observability import current_correlation_id
 
 router = APIRouter(
     prefix=f"{API_PREFIX}/game-room",
@@ -71,8 +73,11 @@ def start_game_run(
     response_model=GameRunResponse,
     responses={**VALIDATION_RESPONSES, **NOT_FOUND_RESPONSES},
 )
-def get_game_run(run_id: RunPath, user: CurrentUser, game_room: GameRoom) -> GameRunResponse:
-    return to_game_run_response(game_room.run(user.user_id, run_id))
+def get_game_run(
+    run_id: RunPath, user: CurrentUser, game_room: GameRoom, clock: Clock
+) -> GameRunResponse:
+    author = Author(user, current_correlation_id(), clock())
+    return to_game_run_response(game_room.run(user.user_id, run_id, author))
 
 
 @router.get(

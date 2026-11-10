@@ -1,13 +1,13 @@
 # Matrice de traçabilité — Floorlight
 
 > Exigence → phase → service et module → écran / endpoint → tests → statut.
-> Source des exigences : [`docs/01-cahier-des-charges.md`](01-cahier-des-charges.md) (199 identifiants, tous repris ici ; NFR-11 à NFR-13 ajoutées le 27/10/2026, EXT-11 le 29/10/2026, EXT-10, EXT-12 et EXT-13 le 31/10/2026, EXT-14 à EXT-16 le 31/10/2026, EXT-17 à EXT-44 le 07/11/2026, EXT-45 à EXT-55 le 09/11/2026). Plan des phases : [`PROMPTS.md`](../PROMPTS.md).
+> Source des exigences : [`docs/01-cahier-des-charges.md`](01-cahier-des-charges.md) (229 identifiants, tous repris ici ; NFR-11 à NFR-13 ajoutées le 27/10/2026, EXT-11 le 29/10/2026, EXT-10, EXT-12 et EXT-13 le 31/10/2026, EXT-14 à EXT-16 le 31/10/2026, EXT-17 à EXT-44 le 07/11/2026, EXT-45 à EXT-55 le 09/11/2026, EXT-56 à EXT-85 le 10/11/2026). Plan des phases : [`PROMPTS.md`](../PROMPTS.md).
 > Toutes les exigences sont obligatoires, y compris celles que le sujet formule au conditionnel (décision du 26/10/2026).
 > Mise à jour à chaque fin d'étape (CLAUDE.md, règle d'or 9). Une ligne ne passe à ✅ qu'avec une preuve dans la colonne « Tests » (test automatisé, commande ou capture).
 
 **Statuts :** ⬜ à faire · 🟨 en cours · ✅ fait et testé · ⏸ reportée (ajout de l'équipe mis en attente, ne bloque pas les autres phases)
 
-**Phases :** P0 Comprendre et planifier · P1 Socle et design system · P2 Identité, sécurité, audit · P2B Mise en ligne · P3 Marchés et données · P4 Trading, portefeuille, risque · P5 Stratégies et backtesting · P6 Académie et Arène · P7 IA marchés et XAI · P8 Stress testing bancaire et XAI · P9 Actuariat · P10 Administration et supervision · P11 Fonctionnalités originales · P12 Qualité finale et soutenance · P13 Série de travaux du 07/11/2026, lots 0 à 9 · P14 Série du 09/11/2026 (guide, corrections, connexion sociale, notifications).
+**Phases :** P0 Comprendre et planifier · P1 Socle et design system · P2 Identité, sécurité, audit · P2B Mise en ligne · P3 Marchés et données · P4 Trading, portefeuille, risque · P5 Stratégies et backtesting · P6 Académie et Arène · P7 IA marchés et XAI · P8 Stress testing bancaire et XAI · P9 Actuariat · P10 Administration et supervision · P11 Fonctionnalités originales · P12 Qualité finale et soutenance · P13 Série de travaux du 07/11/2026, lots 0 à 9 · P14 Série du 09/11/2026 (guide, corrections, connexion sociale, notifications) · P15 Programme de la semaine du 10/11/2026 (lots A à J).
 Quand deux phases sont indiquées, la première construit l'exigence, la seconde la complète ou la vérifie.
 
 Les colonnes « Service · module » et « Écran » indiquent la **cible prévue** (voir `docs/architecture.md` et `docs/02-design-et-ux.md` §5) ; elles sont corrigées si l'implémentation diffère. Les endpoints sont ajoutés au moment de l'implémentation.
@@ -18,7 +18,7 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 |---|---|
 | ✅ fait et testé | 193 |
 | 🟨 en cours (commencé, critère d'acceptation pas encore entièrement rempli) | 0 |
-| ⬜ à faire | 3 |
+| ⬜ à faire | 33 |
 | ⏸ reportée (Phase 2B en attente) | 3 |
 
 ## Exigences
@@ -273,6 +273,36 @@ Les colonnes « Service · module » et « Écran » indiquent la **cible prévu
 | **EXT-53** | Notifications en temps réel | P14 partie 4 | core-api `notifications` · web | barre du haut, `/notifications` | — | ⬜ |
 | **EXT-54** | Préférences de notification | P14 partie 4 | core-api · web `profile` | profil | — | ⬜ |
 | **EXT-55** | Annonces de l'administration | P14 partie 4 | core-api `admin`, `audit` · web `admin` | administration | — | ⬜ |
+| **EXT-56** | Cause du « Simulé » sur les valeurs cotées | P15 lot B | market-engine `feeds` · core-api `market` · web `markets` | Marchés, fiche instrument | — | ⬜ |
+| **EXT-57** | Santé des sources dans Supervision | P15 lot B | market-engine · core-api `admin` · web `admin` | Supervision | — | ⬜ |
+| **EXT-58** | Audit de provenance des prix | P15 lot B | documentation | `docs/audit-provenance-prix.md` | — | ⬜ |
+| **EXT-59** | Le maximum de valeurs réelles | P15 lot B | market-engine `feeds`, `official` · core-api `market` | Marchés | — | ⬜ |
+| **EXT-60** | Nature de la valeur sur Marchés | P15 lot B | web `markets` · market-engine | Marchés | — | ⬜ |
+| **EXT-61** | Texte minimaliste sur tout le site | P15 lot C | web (toutes les pages) | toutes les routes | — | ⬜ |
+| **EXT-62** | Objectif de chaque page | P15 lot C | web `shared/ui` | toutes les routes | — | ⬜ |
+| **EXT-63** | Nouvelle typographie | P15 lot C | web `styles` | toutes les routes | — | ⬜ |
+| **EXT-64** | Images réelles sous licence libre | P15 lot C | web `shared/ui`, `public` | toutes les routes, Sources | — | ⬜ |
+| **EXT-65** | Logo de chaque instrument | P15 lot C | market-engine · web `shared/ui` | partout où un instrument apparaît | — | ⬜ |
+| **EXT-66** | Seulement des places qui ont des données | P15 lot C | market-engine `places` · web `markets`, `admin` | Places | — | ⬜ |
+| **EXT-67** | Connexion et inscription en écran partagé | P15 lot C | web `auth` · core-api `identity` | `/login`, `/register` | — | ⬜ |
+| **EXT-68** | Références de design appliquées en principes | P15 lot C | web (barre du haut, cartes, footer, tableaux) | toutes les routes | — | ⬜ |
+| **EXT-69** | Stress testing qui répond à toutes les questions | P15 lot D | risk-lab · web `stress-testing` | Stress testing | — | ⬜ |
+| **EXT-70** | Les vraies années | P15 lot D | risk-lab · web `stress-testing` | Stress testing, exports, rapport | — | ⬜ |
+| **EXT-71** | Scénarios de stress et seuils dans la section Stress testing | P15 lot D | web `stress-testing`, `admin` · risk-lab | Stress testing | — | ⬜ |
+| **EXT-72** | Rapport de stress test détaillé | P15 lot D | risk-lab `reports` | PDF exporté | — | ⬜ |
+| **EXT-73** | Chaque valeur de Marchés expliquée en un clic | P15 lot E | web `markets` · ai-service | Marchés, fiche instrument | — | ⬜ |
+| **EXT-74** | « Votre ordre » expliqué | P15 lot F | web `trading` | Trader | — | ⬜ |
+| **EXT-75** | Carnet d'ordres simulé | P15 lot F | market-engine · web `trading` | Trader | — | ⬜ |
+| **EXT-76** | Analyse d'un ordre du portefeuille d'exemple | P15 lot F | core-api `trading` · web `portfolio` | Portefeuille | — | ⬜ |
+| **EXT-77** | Stratégies et backtesting expliqués | P15 lot G | web `strategies` | Stratégies | — | ⬜ |
+| **EXT-78** | Agent de trading IA expliqué | P15 lot G | web `ai-agent` | Agent IA | — | ⬜ |
+| **EXT-79** | Export CSV détaillé de « Mes analyses » | P15 lot G | web `my-analyses` · services Python | Mes analyses | — | ⬜ |
+| **EXT-80** | Modèles d'IA (administration) expliqués | P15 lot G | web `admin` | Modèles d'IA | — | ⬜ |
+| **EXT-81** | Académie guidée pour un débutant | P15 lot H | web `academy` · core-api `learning` | Académie | — | ⬜ |
+| **EXT-82** | Salle des jeux guidée, en temps compressé | P15 lot H | market-engine `game_room` · web `game-room` | Salle des jeux | — | ⬜ |
+| **EXT-83** | Arène expliquée | P15 lot H | web `arena` | Arène | — | ⬜ |
+| **EXT-84** | Dali, l'assistant du site | P15 lot I | core-api ou ai-service · web | barre du haut | — | ⬜ |
+| **EXT-85** | Finitions de tout le site | P15 lot J | web · documentation | toutes les routes | — | ⬜ |
 
 ### 13. Exigences non fonctionnelles (ajouts de l'équipe)
 

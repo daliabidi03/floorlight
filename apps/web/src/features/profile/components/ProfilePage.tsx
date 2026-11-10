@@ -1,4 +1,5 @@
 import { useCurrentUser } from "@/features/auth/hooks/useCurrentUser";
+import { NotificationPreferencesCard } from "@/features/notifications/components/NotificationPreferencesCard";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { PageHeader } from "@/shared/ui/PageHeader";
 import { Skeleton } from "@/shared/ui/Skeleton";
@@ -21,7 +22,7 @@ export function ProfilePage() {
         description={
           <>
             Devise de référence, fuseau horaire, adresse e-mail, double authentification, comptes
-            reliés, export et suppression de vos données.
+            reliés, notifications, export et suppression de vos données.
           </>
         }
       />
@@ -42,6 +43,7 @@ export function ProfilePage() {
           <ChangePasswordCard />
           <TwoFactorCard account={account} />
           <LinkedAccountsCard />
+          <NotificationPreferencesCard />
           <PersonalDataCard account={account} />
         </>
       )}

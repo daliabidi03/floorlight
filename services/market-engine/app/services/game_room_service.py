@@ -10,6 +10,8 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID, uuid4
 
+from sqlalchemy import Connection
+
 from app.domain.game_room import (
     Level,
     LevelOutcome,
@@ -32,6 +34,7 @@ from app.domain.game_tools import (
     train_agent,
 )
 from app.domain.scenarios.definition import Scenario
+from app.services.audit_outbox import Author, record_action
 from app.services.errors import NotFoundError, RuleViolationError
 from app.services.game_room_repository import (
     Chapter,
@@ -44,6 +47,9 @@ from app.services.scenario_service import RunView, ScenarioService
 
 PLAYING = "PLAYING"
 PASSED = "PASSED"
+# Le niveau réussi, au journal d'audit de core-api, qui en fait une notification (ADR-052 D2)
+LEVEL_PASSED = "GAME_LEVEL_PASSED"
+RUN_TARGET = "GAME_RUN"
 FAILED = "FAILED"
 
 
@@ -198,8 +204,9 @@ class GameRoomService:
         self.repository.insert_run(run)
         return self._view(run, level, scenario)
 
-    def run(self, owner_id: UUID, run_id: UUID) -> GameRunView:
-        """La partie ; à la dernière séance jouée, elle est jugée une fois pour toutes."""
+    def run(self, owner_id: UUID, run_id: UUID, author: Author | None = None) -> GameRunView:
+        """La partie ; à la dernière séance jouée, elle est jugée une fois pour toutes. Un niveau
+        réussi s'inscrit au journal (`GAME_LEVEL_PASSED`) : core-api prévient le joueur (EXT-53)."""
         run = self.repository.find_run(run_id)
         if run is None or run.owner_id != owner_id:
             raise GameRunNotFoundError
@@ -207,8 +214,38 @@ class GameRoomService:
         scenario = self.scenarios.run(owner_id, run.scenario_run_id)
         if run.status == PLAYING and scenario.debrief is not None:
             run = self._judged(run, level, scenario)
-            self.repository.finish_run(run)
+            passed = (
+                self._passed_recorder(run, level, author)
+                if run.status == PASSED and author is not None
+                else None
+            )
+            self.repository.finish_run(run, passed)
         return self._view(run, level, scenario)
+
+    def _passed_recorder(
+        self, run: GameRun, level: Level, author: Author
+    ) -> Callable[[Connection], None]:
+        """L'inscription du niveau réussi, dans la transaction qui juge la partie."""
+        definitions = {
+            stored.scenario.code: stored.scenario for stored in self.scenarios.playable()
+        }
+        following = sorted(
+            (item for item in self.repository.levels() if item.position > level.position),
+            key=lambda item: item.position,
+        )
+        details = {
+            "level": level.code,
+            "position": str(level.position),
+            "title": _title_of(definitions, level),
+            "score": str(run.score if run.score is not None else 0),
+            "nextTitle": _title_of(definitions, following[0]) if following else "",
+            "isTest": str(run.is_test).lower(),
+        }
+
+        def record(connection: Connection) -> None:
+            record_action(connection, author, LEVEL_PASSED, (RUN_TARGET, str(run.id)), details)
+
+        return record
 
     def tools(self, owner_id: UUID, run_id: UUID, asset: str) -> GameTools:
         """F-GAM-05 à 07 : modèles, stratégies et agent, sur les seules séances déjà jouées. Le

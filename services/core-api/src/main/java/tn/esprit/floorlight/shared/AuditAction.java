@@ -57,6 +57,7 @@ public enum AuditAction {
     GAME_LEVEL_DISABLED("Niveau de la Salle des jeux désactivé"),
     GAME_LEVEL_ACCESS_CHANGED("Niveau ouvert ou fermé pour un joueur"),
     GAME_PROGRESS_RESET("Progression d'un joueur remise à zéro"),
+    GAME_LEVEL_PASSED("Niveau de la Salle des jeux réussi"),
     STRESS_SCENARIO_CREATED("Scénario de stress publié"),
     STRESS_SCENARIO_UPDATED("Scénario de stress modifié"),
     STRESS_SCENARIO_ARCHIVED("Scénario de stress archivé"),
@@ -103,7 +104,11 @@ public enum AuditAction {
     EXERCISE_CREATED("Exercice créé"),
     EXERCISE_UPDATED("Exercice modifié"),
     EXERCISE_ARCHIVED("Exercice archivé"),
-    EXERCISE_RESTORED("Exercice rétabli");
+    EXERCISE_RESTORED("Exercice rétabli"),
+    ANNOUNCEMENT_SENT("Annonce envoyée"),
+    NOTIFICATION_PREFERENCES_CHANGED("Préférences de notification modifiées"),
+    PRICE_ALERT_CREATED("Alerte de prix créée"),
+    PRICE_ALERT_DELETED("Alerte de prix retirée");
 
     private final String label;
 

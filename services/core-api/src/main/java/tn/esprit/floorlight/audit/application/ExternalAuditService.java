@@ -11,6 +11,7 @@ import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.floorlight.audit.ExternalActionRecorded;
 import tn.esprit.floorlight.audit.domain.ExternalAuditEvents;
 import tn.esprit.floorlight.shared.AuditAction;
 import tn.esprit.floorlight.shared.AuditableAction;
@@ -48,6 +49,7 @@ public class ExternalAuditService {
             AuditAction.GAME_LEVEL_DISABLED,
             AuditAction.GAME_LEVEL_ACCESS_CHANGED,
             AuditAction.GAME_PROGRESS_RESET,
+            AuditAction.GAME_LEVEL_PASSED,
             AuditAction.STRESS_SCENARIO_CREATED,
             AuditAction.STRESS_SCENARIO_UPDATED,
             AuditAction.STRESS_SCENARIO_ARCHIVED,
@@ -111,6 +113,8 @@ public class ExternalAuditService {
                 event.targetType(),
                 event.targetId(),
                 details));
+        events.publishEvent(
+                new ExternalActionRecorded(event.service(), action.name(), event.actorId(), event.details()));
         return true;
     }
 

@@ -121,7 +121,7 @@
 
 ## 4. Chaque écran, rôle par rôle
 
-Droits vérifiés par le serveur à chaque appel ; l'interface ne fait que masquer ([`navigation.ts`](../../apps/web/src/app/navigation.ts), 25 permissions dans `core.permissions`).
+Droits vérifiés par le serveur à chaque appel ; l'interface ne fait que masquer ([`navigation.ts`](../../apps/web/src/app/navigation.ts), 27 permissions dans `core.permissions`).
 
 ### Visiteur (sans compte)
 
@@ -146,7 +146,8 @@ Droits vérifiés par le serveur à chaque appel ; l'interface ne fait que masqu
 | Académie | Parcours, leçons, quiz, évaluations, stratégies avancées, scénarios et crises rejouées | Apprendre en pratiquant | Suivre un parcours, passer un quiz |
 | Salle des jeux | 20 niveaux en 5 chapitres, outils du joueur, rapport de fin de niveau | Jouer une crise sans dépasser la perte annoncée | Jouer, consulter les outils |
 | Arène | Concours, défis, badges, classements | Le score récompense le rendement **et** la prudence | Participer |
-| Profil | Thème, 2FA, export et suppression de ses données | Mes données m'appartiennent | Régler, exporter, supprimer |
+| Profil | Thème, adresse e-mail, 2FA, comptes reliés (Google, Microsoft), préférences de notification, export et suppression | Mes données m'appartiennent | Régler, relier, exporter, supprimer |
+| Cloche · Notifications | Le nombre de non lues ; ordres, stops, alertes de prix, calculs, concours, sécurité, annonces, en temps réel | Ce qui vient de se passer, sans chercher | Marquer comme lu, filtrer, ouvrir l'écran concerné |
 
 ### INSTRUCTOR (formateur)
 
@@ -174,6 +175,7 @@ Droits vérifiés par le serveur à chaque appel ; l'interface ne fait que masqu
 | Scénarios de stress · Résultats | Scénarios publiés, seuils, résultats de tous | Ce que les analystes ont produit | Publier, archiver, régler les seuils |
 | Statistiques · Supervision | Usage de la plateforme ; santé des services | La plateforme est-elle utilisée, répond-elle ? | Lire, exporter |
 | Journal d'audit | Chaque action importante, chaînée par empreinte | Preuve qu'aucune trace n'a été modifiée | Filtrer, vérifier la chaîne |
+| Suivi des joueurs · Annonces | Leçons, niveaux, score et temps de chaque joueur ; réglages des niveaux ; annonces à tous ou à un rôle | Piloter la Salle des jeux et prévenir les utilisateurs | Ouvrir ou fermer un niveau, remettre à zéro, régler, annoncer |
 
 **Les écrans principaux** (09/11/2026, plateforme réelle) :
 
@@ -328,12 +330,13 @@ Chaque formule a sa fiche et un test avec un exemple calculé à la main ([`docs
 | Mots de passe | Hachés en Argon2id ; 12 caractères au moins | [`Argon2PasswordHasher.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/infrastructure/Argon2PasswordHasher.java) |
 | Jetons | Jeton d'accès de 15 min, en mémoire ; jeton de rafraîchissement en cookie `HttpOnly`, remplacé à chaque usage ; rejeu détecté | [rapport §6.2](rapport-technique.md) |
 | Verrouillage · 2FA | 5 échecs → 15 min de blocage ; code TOTP à 6 chiffres | `application.yml`, [`Totp.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/identity/domain/Totp.java) |
-| Rôles | 4 rôles, 25 permissions, vérifiés par chaque service | `@PreAuthorize`, `require_permission` |
+| Rôles | 4 rôles, 27 permissions, vérifiés par chaque service | `@PreAuthorize`, `require_permission` |
 | Chiffrement | AES-256-GCM des e-mails et secrets 2FA ; clés dans l'environnement | [`AesGcmFieldCipher.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/shared/infrastructure/security/AesGcmFieldCipher.java) |
 | Journal d'audit | Ajout seul garanti par la base ; chaque ligne contient l'empreinte de la précédente | [`AuditChain.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/audit/domain/AuditChain.java) |
 | Réseau | HTTPS, en-têtes (CSP, HSTS), CORS strict, débit limité au gateway | [`nginx.conf.template`](../../apps/web/nginx.conf.template) |
 | Ordres | Clé d'idempotence : un double clic ne passe jamais deux ordres | [`OrderController.java`](../../services/core-api/src/main/java/tn/esprit/floorlight/trading/api/OrderController.java) |
 | Secrets | Aucun secret dans le dépôt : `.env` hors de git, `.env.example` documenté | [`.env.example`](../../.env.example) |
+| Connexion sociale | OpenID Connect, code + PKCE, `state` et `nonce` vérifiés ; jamais de liaison sur une adresse non vérifiée sans lien reçu par e-mail ; alerte de nouvelle connexion | [ADR-051](../decisions/ADR-051-connexion-sociale.md) |
 
 ### 7.2 Tests et qualité (passage final du 08/11/2026)
 
@@ -377,7 +380,8 @@ Chaque formule a sa fiche et un test avec un exemple calculé à la main ([`docs
 | 08/11 | Lots 3 à 6 | Places du monde ; gestion des utilisateurs ; portefeuilles d'exemple ; stratégies et agent expliqués. |
 | 08/11 | Lots 7 et 8 | Salle des jeux (20 niveaux) ; finitions du tableau de bord, relecture à 768 px. |
 | 08/11 | Lot 9 | Un seul composant d'onglets, en-têtes harmonisés, 164 places, rapport final. |
-| 09/11 | Série « guide et corrections » | Ce guide, thème, Salle des jeux pour l'administrateur, connexion sociale, notifications. |
+| 09-10/11 | Série « guide et corrections » | Ce guide ; thème mémorisé partout ; Salle des jeux administrée et suivi des joueurs ; connexion Google et Microsoft, e-mails de sécurité ; notifications, alertes de prix et annonces. |
+| 10/11 | Programme de la semaine | Lots B à J en cours : prix réels, clarté et beauté du site, stress testing détaillé, marchés et ticket expliqués, Dali. |
 
 ## 9. Les limites honnêtes
 

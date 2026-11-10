@@ -7,6 +7,7 @@ import java.util.OptionalLong;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import tn.esprit.floorlight.identity.SecurityNotice;
 import tn.esprit.floorlight.identity.domain.AccountStatus;
 import tn.esprit.floorlight.identity.domain.Base32;
 import tn.esprit.floorlight.identity.domain.IdentityMailer;
@@ -32,6 +33,7 @@ public class TotpEnrollmentService {
     private final SecondFactor secondFactor;
     private final IdentityAudit audit;
     private final IdentityMailer mailer;
+    private final IdentityNotices notices;
     private final IdentityProperties properties;
     private final Clock clock;
     private final SecureRandom random = new SecureRandom();
@@ -42,6 +44,7 @@ public class TotpEnrollmentService {
             SecondFactor secondFactor,
             IdentityAudit audit,
             IdentityMailer mailer,
+            IdentityNotices notices,
             IdentityProperties properties,
             Clock clock) {
         this.accounts = accounts;
@@ -49,6 +52,7 @@ public class TotpEnrollmentService {
         this.secondFactor = secondFactor;
         this.audit = audit;
         this.mailer = mailer;
+        this.notices = notices;
         this.properties = properties;
         this.clock = clock;
     }
@@ -81,6 +85,7 @@ public class TotpEnrollmentService {
         user.confirmTotpEnrollment(timeStep.getAsLong(), now);
         audit.ownAction(user, AuditAction.TOTP_ENABLED);
         user.email().ifPresent(email -> mailer.sendTotpChangedAlert(email, user.displayName(), true));
+        notices.security(user.id(), SecurityNotice.Kind.TOTP_ENABLED, null, now);
     }
 
     /** Désactivation : mot de passe et code actuels exigés, pour qu'une session volée ne suffise pas. */
@@ -100,6 +105,7 @@ public class TotpEnrollmentService {
         user.disableTotp(now);
         audit.ownAction(user, AuditAction.TOTP_DISABLED);
         user.email().ifPresent(email -> mailer.sendTotpChangedAlert(email, user.displayName(), false));
+        notices.security(user.id(), SecurityNotice.Kind.TOTP_DISABLED, null, now);
     }
 
     private UserAccount activeUser(UUID userId) {

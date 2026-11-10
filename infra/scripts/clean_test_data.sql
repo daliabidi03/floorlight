@@ -56,6 +56,9 @@ DELETE FROM core.verification_tokens WHERE user_id IN (SELECT id FROM retired_ac
 DELETE FROM core.external_identities WHERE user_id IN (SELECT id FROM retired_accounts);
 DELETE FROM core.known_devices WHERE user_id IN (SELECT id FROM retired_accounts);
 DELETE FROM core.oidc_requests WHERE user_id IN (SELECT id FROM retired_accounts);
+DELETE FROM core.notifications WHERE user_id IN (SELECT id FROM retired_accounts);
+DELETE FROM core.notification_preferences WHERE user_id IN (SELECT id FROM retired_accounts);
+DELETE FROM core.price_alerts WHERE user_id IN (SELECT id FROM retired_accounts);
 UPDATE core.users
 SET status = 'DELETED', email_lookup = NULL, email_encrypted = NULL,
     pending_email_encrypted = NULL, pending_email_lookup = NULL,
@@ -75,6 +78,9 @@ DELETE FROM core.weekly_reports WHERE owner_id IN (SELECT id FROM test_accounts)
 DELETE FROM core.refresh_tokens WHERE user_id IN (SELECT id FROM test_accounts);
 -- Une demande de connexion chez un fournisseur vit 10 minutes : expirée, elle ne sert plus à rien
 DELETE FROM core.oidc_requests WHERE expires_at < now();
+-- Les annonces des parcours (« Parcours … », EXT-55) et leurs copies dans les cloches
+DELETE FROM core.notifications WHERE type = 'ANNOUNCEMENT' AND title LIKE 'Parcours %';
+DELETE FROM core.announcements WHERE title LIKE 'Parcours %';
 
 DELETE FROM core.challenge_completions WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.dashboard_layouts WHERE user_id IN (SELECT id FROM removed_accounts);
@@ -89,6 +95,9 @@ DELETE FROM core.verification_tokens WHERE user_id IN (SELECT id FROM removed_ac
 DELETE FROM core.external_identities WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.known_devices WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.oidc_requests WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.notifications WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.notification_preferences WHERE user_id IN (SELECT id FROM removed_accounts);
+DELETE FROM core.price_alerts WHERE user_id IN (SELECT id FROM removed_accounts);
 DELETE FROM core.users WHERE id IN (SELECT id FROM removed_accounts);
 
 -- Le marché : `seed_story.py` y crée des pages d'exemple (EXT-28, ADR-045) qui restent : un

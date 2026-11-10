@@ -50,7 +50,8 @@ public enum PlatformModule {
                     PROFILE_UPDATED,
                     ACCOUNT_EXPORTED,
                     ACCOUNT_DELETED,
-                    ACCESS_DENIED -> ACCOUNTS;
+                    ACCESS_DENIED,
+                    NOTIFICATION_PREFERENCES_CHANGED -> ACCOUNTS;
             case ORDER_PLACED,
                     ORDER_EXECUTED,
                     ORDER_REJECTED,
@@ -61,7 +62,9 @@ public enum PlatformModule {
                     PROTECTION_REMOVED,
                     LIVE_STRATEGY_STARTED,
                     LIVE_STRATEGY_STOPPED,
-                    PROTECTION_TRIGGERED -> TRADING;
+                    PROTECTION_TRIGGERED,
+                    PRICE_ALERT_CREATED,
+                    PRICE_ALERT_DELETED -> TRADING;
             case PORTFOLIO_OPENED, PORTFOLIO_RESET -> PORTFOLIOS;
             case RISK_LIMITS_CHANGED,
                     ORDER_BLOCKED_BY_RISK,
@@ -99,7 +102,8 @@ public enum PlatformModule {
                     DEMO_CLIENTS_REMOVED,
                     TECHNICAL_DATA_PURGED,
                     USERS_EXPORTED,
-                    AUDIT_LOG_EXPORTED -> ADMINISTRATION;
+                    AUDIT_LOG_EXPORTED,
+                    ANNOUNCEMENT_SENT -> ADMINISTRATION;
             case COMPETITION_CREATED, COMPETITION_UPDATED, COMPETITION_ARCHIVED, COMPETITION_JOINED -> ARENA;
             case MARKET_SCENARIO_CREATED,
                     MARKET_SCENARIO_UPDATED,
@@ -110,6 +114,7 @@ public enum PlatformModule {
                     GAME_LEVEL_DISABLED,
                     GAME_LEVEL_ACCESS_CHANGED,
                     GAME_PROGRESS_RESET,
+                    GAME_LEVEL_PASSED,
                     COURSE_UPDATED,
                     LESSON_CREATED,
                     LESSON_UPDATED,

@@ -73,9 +73,9 @@
 
 ## 2. Le cahier des charges et sa couverture
 
-Le sujet a été réécrit en exigences numérotées, chacune avec un critère d'acceptation ([`docs/01-cahier-des-charges.md`](../01-cahier-des-charges.md)) : 160 au départ, 188 avec les fonctionnalités originales (EXT-01 à EXT-16) et la série de travaux du 07/11/2026 (EXT-17 à EXT-44). La [matrice de traçabilité](../matrice-tracabilite.md) relie chaque exigence à son module, son écran, son API, ses tests et son statut.
+Le sujet a été réécrit en exigences numérotées, chacune avec un critère d'acceptation ([`docs/01-cahier-des-charges.md`](../01-cahier-des-charges.md)) : 160 au départ, 188 avec les fonctionnalités originales (EXT-01 à EXT-16) et la série du 07/11/2026 (EXT-17 à EXT-44), 199 avec la série du 09/11/2026 (EXT-45 à EXT-55 : guide, thème, Salle des jeux administrée, connexion sociale, notifications), 229 avec le programme de la semaine du 10/11/2026 (EXT-56 à EXT-85, en cours : prix réels, clarté et beauté du site, stress testing, Dali). La [matrice de traçabilité](../matrice-tracabilite.md) relie chaque exigence à son module, son écran, son API, ses tests et son statut.
 
-| Section du cahier des charges | Faites ✅ | À vérifier | Reportées ⏸ |
+| Section du cahier des charges | Faites ✅ | À faire | Reportées ⏸ |
 |---|---:|---:|---:|
 | 0. Contexte (CTX) | 6 | 0 | 0 |
 | 1. Objectifs (OBJ) | 10 | 0 | 0 |
@@ -91,11 +91,11 @@ Le sujet a été réécrit en exigences numérotées, chacune avec un critère d
 | 9. Sécurité (SEC) | 8 | 0 | 0 |
 | 10. Administration (ADM) | 12 | 0 | 0 |
 | 11. Benchmark (REF) | 1 | 0 | 0 |
-| 12. Fonctionnalités originales (EXT) | 44 | 0 | 0 |
+| 12. Fonctionnalités originales (EXT) | 55 | 30 | 0 |
 | 13. Exigences non fonctionnelles (NFR) | 10 | 0 | 3 |
-| **Total** | **185** | **0** | **3** |
+| **Total** | **196** | **30** | **3** |
 
-Les dernières, EXT-42 à EXT-44 (harmonisation du tableau de bord, relecture à 768 px, documentation finale), ont été vérifiées le 08/11/2026 par le passage complet des parcours sur la plateforme réelle (§13). **Reportées** : NFR-11 à NFR-13, qui supposent une mise en ligne ; elle attend une solution à 0 € ([ADR-006](../decisions/ADR-006-mise-en-ligne.md)).
+La série du 09/11/2026 (EXT-45 à EXT-55) a été vérifiée partie par partie sur la plateforme réelle, puis fusionnée (§13). Les 30 exigences du programme du 10/11/2026 (EXT-56 à EXT-85) sont en cours, lot par lot (journal de bord). **Reportées** : NFR-11 à NFR-13, qui supposent une mise en ligne ; elle attend une solution à 0 € ([ADR-006](../decisions/ADR-006-mise-en-ligne.md)).
 
 ---
 
@@ -174,7 +174,9 @@ Sources : [`navigation.ts`](../../apps/web/src/app/navigation.ts) (écrans et pe
 | `core-api` | Identité, rôles, ordres et exécution, portefeuilles, risque, administration, audit, WebSocket | [`services/core-api`](../../services/core-api/) |
 | `market-engine` | Catalogue, bougies, indicateurs, modèle d'exécution unique, backtests, actualités, données officielles | [`services/market-engine`](../../services/market-engine/) |
 | `market-feed`, `news-feed`, `official-data`, `market-jobs` | Processus de fond de market-engine (même image, autre commande) : fil des prix, collecte RSS, données officielles, calculs longs | [`app/workers/`](../../services/market-engine/app/workers/) |
-| `ai-service`, `risk-lab` | Squelettes prêts (santé, accès) ; construits en Phases 7 à 9 | [`services/ai-service`](../../services/ai-service/), [`services/risk-lab`](../../services/risk-lab/) |
+| `ai-service`, `ai-jobs` | IA des marchés : prédiction de tendance, sentiment, score des actifs, régimes et anomalies, recommandations, agent de trading, explications (SHAP, LIME) ; `ai-jobs` fait ses calculs longs | [`services/ai-service`](../../services/ai-service/) |
+| `risk-lab`, `risk-jobs` | Stress testing bancaire et actuariat, avec leurs explications ; `risk-jobs` fait leurs calculs longs | [`services/risk-lab`](../../services/risk-lab/) |
+| `mailpit`, `oidc-fake` | En local seulement : la boîte aux lettres de développement, et le faux fournisseur OpenID Connect des tests de connexion sociale ([ADR-051](../decisions/ADR-051-connexion-sociale.md)) | [`infra/oidc-fake`](../../infra/oidc-fake/) |
 
 **Pourquoi ce découpage** ([ADR-002](../decisions/ADR-002-architecture.md)) :
 - **Java pour l'argent et les droits** : transactions fortes, verrous, Spring Security ; les modules internes (`identity`, `trading`, `portfolio`, `risk`…) ont des frontières vérifiées par Spring Modulith et ArchUnit ([`ModularityTests.java`](../../services/core-api/src/test/java/tn/esprit/floorlight/ModularityTests.java)).
@@ -263,9 +265,10 @@ Toutes les sources sont dans la table `data_sources` avec leur licence, et affic
 
 | Schéma | Migrations | Tables | Contenu |
 |---|---|---|---|
-| `core` | Flyway, 38 fichiers ([`db/migration`](../../services/core-api/src/main/resources/db/migration/)) | 25 + 5 vues matérialisées | comptes, rôles, sessions, portefeuilles, ordres, exécutions, risque, audit, glossaire, statistiques |
-| `market` | Alembic, 31 fichiers ([`alembic/versions`](../../services/market-engine/alembic/versions/)) | 30 | places, instruments, bougies, paramètres des modèles, sources, données officielles, actualités, jobs, backtests |
-| `ai`, `risklab` | Alembic, 1 fichier chacun | 0 | créés en Phases 7 à 9 |
+| `core` | Flyway, 69 fichiers, V1 à V72 ([`db/migration`](../../services/core-api/src/main/resources/db/migration/)) | 48 + 5 vues matérialisées | comptes, rôles, sessions, comptes reliés, portefeuilles, ordres, exécutions, risque, formation, concours, notifications, audit, glossaire, statistiques |
+| `market` | Alembic, 50 fichiers ([`alembic/versions`](../../services/market-engine/alembic/versions/)) | 43 | places, instruments, bougies, paramètres des modèles, sources, données officielles, actualités, jobs, backtests, scénarios, Salle des jeux |
+| `ai` | Alembic, 12 fichiers | 14 | modèles de tendance et de score, sentiments, signaux, recommandations, agent, jobs |
+| `risklab` | Alembic, 9 fichiers | 11 | banques et leurs indicateurs, scénarios, stress tests, produits et études actuarielles, jobs |
 
 ![Schéma core, résumé](diagrammes/er-core.svg)
 
@@ -308,7 +311,7 @@ Toutes les sources sont dans la table `data_sources` avec leur licence, et affic
 
 ## 9. Les modèles financiers et les formules
 
-Chaque formule a sa fiche (définition, unité, source, test calculé à la main) dans [`docs/formules.md`](../formules.md) : **69 fiches**.
+Chaque formule a sa fiche (définition, unité, source, test calculé à la main) dans [`docs/formules.md`](../formules.md) : **190 fiches** (relevé du 10/11/2026).
 
 | Domaine | Ce qui est calculé | Fiches |
 |---|---|---|
@@ -418,7 +421,7 @@ simulateur-salle-marche/
 │   ├── 01-cahier-des-charges.md             les 160 exigences numérotées
 │   ├── 02-design-et-ux.md                   les règles de design
 │   ├── matrice-tracabilite.md               exigence → code → test → statut
-│   ├── formules.md · decisions/ (49 ADR)    formules · décisions techniques
+│   ├── formules.md · decisions/ (52 ADR)    formules · décisions techniques
 │   ├── journal-de-bord.md · planning.md     ce qui a été fait, quand
 │   └── rapport/                             ce rapport, la présentation, la démonstration
 ├── apps/web/            interface React (src/features/<écran>, src/shared/ui, e2e/)
@@ -499,16 +502,16 @@ Le détail, minute par minute, avec les comptes et les adresses, est dans [`demo
 22. *Pourquoi l'en-tête `Idempotency-Key` ?* Pour qu'un double clic ou une nouvelle tentative réseau ne passe jamais deux ordres.
 
 **L'IA et la suite**
-23. *Où est l'IA ?* Les services sont prêts ; les modèles arrivent en Phase 7 (prédiction, agent par renforcement, sentiment) et 8 (stress testing), chacun comparé à une référence simple et expliqué (SHAP, LIME).
+23. *Où est l'IA ?* Dans ai-service (prédiction de tendance, sentiment FinBERT, score des actifs, régimes et anomalies, recommandations, agent PPO) et risk-lab (stress testing, actuariat). Chaque modèle est comparé à une référence simple, entraîné en walk-forward, enregistré dans MLflow et expliqué (SHAP, LIME) ; le détail, modèle par modèle, est dans le [guide de compréhension](guide-comprehension.md) §5.
 24. *Avec quelles données entraînerez-vous les modèles ?* Des jeux sourcés et autorisés (Fed H.15, BCE, Financial PhraseBank, FDIC, EBA, freMTPL2…), téléchargés localement, jamais versionnés ([ADR-020](../decisions/ADR-020-jeux-de-donnees-de-l-ia.md)).
-25. *Que veut dire « banque non conventionnelle » ?* Une banque islamique ; le stress testing les comparera aux banques conventionnelles ([ADR-003](../decisions/ADR-003-banques-non-conventionnelles.md)).
+25. *Que veut dire « banque non conventionnelle » ?* Une banque islamique ; le stress testing les compare aux banques conventionnelles, avec leurs spécificités (partage des pertes, pas d'intérêt) ([ADR-003](../decisions/ADR-003-banques-non-conventionnelles.md)).
 
 **La qualité et l'organisation**
 26. *Comment savez-vous que ça marche ?* 4 778 tests automatiques, dont des parcours complets sur la vraie plateforme, et une CI qui démarre toute la plateforme.
 27. *Comment travaillez-vous seul sur un projet de cette taille ?* Une phase à la fois, des tranches verticales finies de bout en bout, un journal de bord et une matrice de traçabilité tenus à jour.
 28. *Le site est-il accessible ?* Clavier, lecteurs d'écran, contrastes vérifiés par test, axe-core sur chaque écran dans les deux thèmes.
 29. *Combien ça coûte ?* 0 € : outils et données gratuits ; la mise en ligne attend une solution gratuite ([ADR-006](../decisions/ADR-006-mise-en-ligne.md)).
-30. *Qu'est-ce qui reste à faire ?* Les Phases 6 à 12 (§2 et §18) ; la mise en ligne demande aussi les autorisations de la BCT et du CAS.
+30. *Qu'est-ce qui reste à faire ?* Le programme de la semaine du 10/11/2026 (EXT-56 à EXT-85 : prix réels, clarté du site, stress testing détaillé, Dali) et la mise en ligne, qui demande aussi les autorisations de la BCT et du CAS (§2 et §18).
 
 ---
 
@@ -547,7 +550,7 @@ Le détail, minute par minute, avec les comptes et les adresses, est dans [`demo
 | VaR | Valeur à risque : perte qui n'est dépassée qu'avec une faible probabilité |
 | XAI | IA explicable |
 
-**Les 49 ADR** ([`docs/decisions/`](../decisions/)) :
+**Les 52 ADR** ([`docs/decisions/`](../decisions/)) :
 [001 Versions de la stack technique](../decisions/ADR-001-stack.md) ·
 [002 Architecture : un cœur Java modulaire, trois services Python de calcul, un gateway](../decisions/ADR-002-architecture.md) ·
 [003 « Banques non conventionnelles » = banques islamiques (participatives)](../decisions/ADR-003-banques-non-conventionnelles.md) ·
@@ -596,4 +599,7 @@ Le détail, minute par minute, avec les comptes et les adresses, est dans [`demo
 [046 Stratégies expliquées, face à l'incertitude, agent expliqué](../decisions/ADR-046-strategies-et-agent.md) ·
 [047 La Salle des jeux](../decisions/ADR-047-salle-des-jeux.md) ·
 [048 Finitions : tableau de bord au niveau de référence](../decisions/ADR-048-finitions.md) ·
-[049 Lot 9 : reports de la série](../decisions/ADR-049-lot-9-reports.md)
+[049 Lot 9 : reports de la série](../decisions/ADR-049-lot-9-reports.md) ·
+[050 Série du 09/11/2026 : guide, thème, Salle des jeux administrée](../decisions/ADR-050-serie-guide-et-corrections.md) ·
+[051 Connexion avec Google, Microsoft et Apple ; e-mails de sécurité](../decisions/ADR-051-connexion-sociale.md) ·
+[052 Notifications, préférences, alertes de prix et annonces](../decisions/ADR-052-notifications.md)

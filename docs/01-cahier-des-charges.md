@@ -448,6 +448,97 @@ Demande enregistrée mot pour mot dans `docs/demandes/2026-11-09-guide-et-correc
 - **EXT-55 — Annonces de l'administration** : Renforce ADM-01, SEC-07.
   *Acceptation :* l'administrateur envoie une annonce à tous ou à un rôle et voit ce qui a été envoyé ; chaque envoi est audité.
 
+### Programme de la semaine du 10/11/2026 (EXT-56 à EXT-85, ajoutées avec l'autorisation explicite de l'utilisateur)
+
+Demande enregistrée mot pour mot dans `docs/demandes/2026-11-09-semaine.md`. Le lot A termine la série du 09/11 (EXT-53 à EXT-55 et la partie 5) et n'ajoute pas d'exigence.
+
+**Lot B — Les prix réels**
+
+- **EXT-56 — Cause du « Simulé » sur les valeurs cotées** : Renforce UI-06, règle d'or 19.
+  *Acceptation :* la cause pour laquelle KO et d'autres valeurs connues affichent « Simulé » est trouvée sur la plateforme réelle, reproduite par un test et corrigée ; si le fil différé tombe, l'écran garde le dernier vrai cours avec son heure et la mention « fil interrompu », jamais un prix simulé à la place ; KO, AAPL, MSFT et un indice montrés en « Différé » avec leur heure, en capture.
+- **EXT-57 — Santé des sources dans Supervision** : Renforce ADM-12, ADM-02.
+  *Acceptation :* pour chaque source de données : dernière réception, nombre d'instruments couverts, état ; chaque chiffre vient de l'API.
+- **EXT-58 — Audit de provenance des prix** : Renforce ADM-02, règle d'or 19.
+  *Acceptation :* `docs/audit-provenance-prix.md` donne, par classe d'actif et par place, le nombre d'instruments par nature (officielle, différée, calculée, simulée) et, pour chaque instrument simulé, la raison exacte.
+- **EXT-59 — Le maximum de valeurs réelles** : Renforce UI-06, ADM-02 (ADR-010).
+  *Acceptation :* sources gratuites et autorisées seulement (BCE et BCT pour les devises, EIA et FRED pour les matières premières, US Treasury, BCE et Bundesbank pour les taux, obligations calculées à partir des taux officiels, cotation différée pour tout instrument qui a un symbole chez le fournisseur, par requêtes groupées, avec cache et rotation, symboles manquants corrigés) ; une valeur quotidienne affiche sa date, une valeur différée son heure ; aucun mouvement simulé ajouté à un vrai prix ; « Simulé » seulement sans source gratuite et autorisée, avec la raison dans la bulle ⓘ.
+- **EXT-60 — Nature de la valeur sur Marchés** : Renforce EXT-59.
+  *Acceptation :* sur Marchés, un filtre « Nature de la valeur » et, en haut, le pourcentage d'instruments réels ; avant et après chiffrés ; ADR-010, la page des sources et le guide de compréhension à jour.
+
+**Lot C — Fondations : clarté et beauté**
+
+- **EXT-61 — Texte minimaliste sur tout le site** : Renforce UI-01, NFR-08.
+  *Acceptation :* une idée par phrase, des phrases courtes, de l'air ; le détail dans des explications à la demande (bulle ⓘ, panneau « Comment c'est calculé »), jamais en pavés.
+- **EXT-62 — Objectif de chaque page** : Renforce UI-01, NFR-08.
+  *Acceptation :* en haut de chaque page, une ligne visible « À quoi sert cette page » et ce qu'on peut y faire ; vérifié sur toutes les routes.
+- **EXT-63 — Nouvelle typographie** : Renforce UI-01 (`docs/02`).
+  *Acceptation :* une police d'affichage, une police de texte et une police mono à chiffres tabulaires, gratuites, lisibles avec les accents français ; échelle, interlignes et espacements revus ; ADR.
+- **EXT-64 — Images réelles sous licence libre** : Renforce UI-01.
+  *Acceptation :* les icônes décoratives sont remplacées par de petites images réelles (sections, cartes, états vides, Académie, Salle des jeux, stress testing) sur toutes les pages ; icônes gardées pour les commandes ; sources libres seulement (Pexels, Unsplash, Pixabay, Wikimedia Commons), crédits dans la page des sources, WebP ou AVIF, chargement différé, style cohérent.
+- **EXT-65 — Logo de chaque instrument** : Renforce UI-01, UI-06.
+  *Acceptation :* un petit logo à côté de chaque instrument partout où il apparaît : logos de Wikidata et de Wikimedia Commons avec leur licence et un cache local, drapeaux libres pour les devises, une image par matière première, drapeau de la place pour les indices, monogramme propre sinon.
+- **EXT-66 — Seulement des places qui ont des données** : Renforce EXT-24.
+  *Acceptation :* les places sans instrument ni information disparaissent de l'affichage ; le registre complet reste dans l'administration ; aucune page vide dans le site.
+- **EXT-67 — Connexion et inscription en écran partagé** : Renforce SEC-01, EXT-50.
+  *Acceptation :* page fixe, sans footer ni défilement ; formulaire d'un côté, petite vidéo libre de l'autre (en pause si `prefers-reduced-motion`) ; connexion Google et Microsoft vérifiée de bout en bout avec le faux fournisseur, puis avec les vraies clés dès qu'elles sont dans `.env` ; ce qui attend les clés est dit clairement.
+- **EXT-68 — Références de design appliquées en principes** : Renforce UI-01, UI-02 (`docs/02`).
+  *Acceptation :* barre du haut, cartes défilantes, grilles de quatre cartes, footer à colonnes, tableau de suivi, tableau de bord d'investissement et version sombre inspirés des références en principes seulement : aucune copie de nom, de slogan, d'image ou de mise en page exacte, jamais de faux badge, réseau social, auteur ou chiffre ; identité Floorlight gardée dans les deux thèmes.
+
+**Lot D — Stress testing**
+
+- **EXT-69 — Stress testing qui répond à toutes les questions** : Renforce ST-SCN-01, ST-BNK-01 à ST-BNK-03, ST-MDL-01 à ST-MDL-07, ST-RES-07.
+  *Acceptation :* le site répond lui-même, avec des schémas et peu de texte : pourquoi un stress test, ce qu'est un scénario, quels indicateurs et pourquoi, chaque variable, ce qui fait une « hausse des taux », les données (stabilité, défaut, créances douteuses, indices, références), le choix des banques avec leur site officiel et celui de chaque source, les modèles, leur test et leur base de données.
+- **EXT-70 — Les vraies années** : Renforce ST-RES-04, ST-RES-07.
+  *Acceptation :* « année 1 », « année 2 »… remplacées par les vraies années à l'écran, dans les exports et dans le rapport.
+- **EXT-71 — Scénarios de stress et seuils dans la section Stress testing** : Renforce ST-SCN-01, ADM-05.
+  *Acceptation :* l'écran est déplacé dans la section Stress testing et explique pourquoi, comment, ce qu'il fait et d'où vient chaque valeur.
+- **EXT-72 — Rapport de stress test détaillé** : Renforce ST-RES-01 à ST-RES-07.
+  *Acceptation :* le PDF exporté est très détaillé, soigné, et répond à toutes les questions d'EXT-69 ; toute la section est relue et chaque erreur corrigée.
+
+**Lot E — Marchés**
+
+- **EXT-73 — Chaque valeur de Marchés expliquée en un clic** : Renforce ANA-01, IA-PRD-01, IA-PRD-03, IA-PRD-04, UI-07.
+  *Acceptation :* chaque indicateur, tableau et valeur calculée s'explique en un clic (méthode, données, source, norme, petit exemple) ; en particulier le régime de marché et les séances inhabituelles (méthode, seuils), le Z-score, la « Tendance prévue par l'IA » et les cinq modèles (construction, entraînement, usage) ; minimaliste à l'écran.
+
+**Lot F — Trader**
+
+- **EXT-74 — « Votre ordre » expliqué** : Renforce TRD-01, TRD-02, FOR-01.
+  *Acceptation :* chaque champ du ticket expliqué (ce que c'est, d'où vient chaque valeur : prix, spread, frais) et un guide simple « comment trader ici ».
+- **EXT-75 — Carnet d'ordres simulé** : Renforce TRD-02, UI-07.
+  *Acceptation :* carnet en tableau (achat, prix, vente) avec la profondeur, un graphique de profondeur, les dernières transactions, le spread en direct et les statistiques de la séance ; simulé autour du dernier prix, cohérent avec le modèle d'exécution, étiqueté « Simulé ».
+- **EXT-76 — Analyse d'un ordre du portefeuille d'exemple** : Renforce TRD-03, EXT-28.
+  *Acceptation :* les ordres sont compréhensibles et expliqués ; un clic ouvre une fenêtre d'analyse complète : raison, moment, prix, frais, résultat, graphique avec l'entrée et la sortie, risque au moment de l'ordre.
+
+**Lot G — Stratégies, Agent IA, Mes analyses, Modèles d'IA**
+
+- **EXT-77 — Stratégies et backtesting expliqués** : Renforce ANA-03 à ANA-05.
+  *Acceptation :* quel outil, comment et pourquoi chaque résultat est obtenu, avec le moins de texte possible.
+- **EXT-78 — Agent de trading IA expliqué** : Renforce IA-AGT-01 à IA-AGT-04.
+  *Acceptation :* ce qu'est cette IA, ce qu'on en fait et pourquoi, le service où elle tourne, son fonctionnement et ses données d'apprentissage.
+- **EXT-79 — Export CSV détaillé de « Mes analyses »** : Renforce UI-09, EXT-21.
+  *Acceptation :* tous les paramètres, la provenance, les versions, les résultats étape par étape et l'horodatage, avec un dictionnaire des colonnes.
+- **EXT-80 — Modèles d'IA (administration) expliqués** : Renforce ADM-07, ADM-04.
+  *Acceptation :* pourquoi la page existe, quand on en a besoin, à quoi elle sert, comment et sur quels critères les modèles ont été choisis.
+
+**Lot H — Académie, Salle des jeux, Arène**
+
+- **EXT-81 — Académie guidée pour un débutant** : Renforce FOR-01 à FOR-03.
+  *Acceptation :* beaucoup moins de texte, des images et des graphiques partout, guidée pas à pas, compréhensible par un jeune débutant.
+- **EXT-82 — Salle des jeux guidée, en temps compressé** : Renforce FOR-05, EXT-37 à EXT-41.
+  *Acceptation :* chaque scénario guidé, avec chandeliers japonais, images et « ce qui s'est passé et pourquoi » ; temps compressé (vitesses au choix, pause) ; à la fin, le niveau suivant s'ouvre.
+- **EXT-83 — Arène expliquée** : Renforce FOR-06.
+  *Acceptation :* ce que c'est, comment ça marche, ce qu'on y trouve et pourquoi chaque choix ; l'utilisateur sait toujours où il est et ce qu'il va faire.
+
+**Lot I — Dali**
+
+- **EXT-84 — Dali, l'assistant du site** : Renforce EXT-09.
+  *Acceptation :* icône dans la barre du haut ; répond sur les écrans, les chiffres, les méthodes, les sources et la façon de faire, à partir de nos contenus (guide, glossaire, formules, ADR, objectifs des pages, sources) ; cite toujours la page ou le document ; dit quand il ne sait pas ; aucun conseil en investissement ; respecte les rôles ; moteur à 0 € justifié par un ADR, avec un repli qui marche toujours ; reprend l'assistant actuel s'il le remplace.
+
+**Lot J — Finitions**
+
+- **EXT-85 — Finitions de tout le site** : Renforce NFR-08, EXT-43, EXT-44.
+  *Acceptation :* toutes les pages repassées par la boucle de design avec les références d'EXT-68 ; chaque page a son objectif, ses explications, ses images et ses logos, et tout fonctionne ; guide de compréhension, rapport, présentation et `docs/soutenance.md` à jour ; tableau final de toute la demande, point par point.
+
 ---
 
 ## 13. Exigences non fonctionnelles (ajouts de l'équipe)

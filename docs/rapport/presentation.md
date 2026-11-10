@@ -126,6 +126,18 @@ Mouhamed Ali ABIDI
 
 ---
 
+## Nouveautés du 09/11 : connexion sociale et notifications
+
+- **Connexion avec Google et Microsoft** : OpenID Connect, code + PKCE ; jamais de liaison sur une adresse non vérifiée
+- **E-mails de sécurité** : nouvelle connexion, 2FA, changement d'adresse, liaison d'un compte
+- **Cloche en temps réel** : ordres, stops, alertes de prix, calculs, concours, annonces
+- **Préférences par type** : dans l'application, aussi par e-mail, ou désactivé
+- **Salle des jeux administrée** : suivi des joueurs, niveaux réglés, tout audité
+
+<!-- _footer: ADR-050 · ADR-051 · ADR-052 · EXT-45 à EXT-55 -->
+
+---
+
 ## Architecture
 
 ![diagramme h:480](diagrammes/architecture-diapo.svg)
@@ -174,7 +186,7 @@ Mouhamed Ali ABIDI
 <div><b>4 778</b>tests automatisés</div>
 <div><b>343</b>cas de parcours Playwright</div>
 <div><b>190</b>formules documentées</div>
-<div><b>49</b>décisions (ADR)</div>
+<div><b>52</b>décisions (ADR)</div>
 <div><b>p95 &lt; 300 ms</b>budget de l'API</div>
 <div><b>0 €</b>outils et données</div>
 </div>
@@ -188,21 +200,21 @@ CI : interface, Python, Java, **plateforme réelle** démarrée et parcourue
 ## Couverture du cahier des charges
 
 <div class="chiffres">
-<div><b>185</b>exigences faites</div>
-<div><b>0</b>à faire</div>
+<div><b>196</b>exigences faites</div>
+<div><b>30</b>en cours (semaine du 10/11)</div>
 <div><b>3</b>reportées (mise en ligne)</div>
 </div>
 
 Faits : interface, trading, risque, analyse, formation, IA et XAI, stress testing, actuariat, sécurité, administration, fonctionnalités originales
 
-<!-- _footer: docs/matrice-tracabilite.md · 188 exigences numérotées -->
+<!-- _footer: docs/matrice-tracabilite.md · 229 exigences numérotées -->
 
 ---
 
 ## La suite — merci
 
-Relance de la CI dès le retour des minutes
-Validation des seuils pédagogiques par l'encadrant · mise en ligne à 0 €
+Programme de la semaine : prix réels au maximum, site plus clair et plus beau, stress testing détaillé, Dali l'assistant
+Relance de la CI dès le retour des minutes · seuils pédagogiques validés par l'encadrant · mise en ligne à 0 €
 
 **Merci.** Questions ?
 
