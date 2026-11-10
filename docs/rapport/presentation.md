@@ -6,35 +6,36 @@ author: Mouhamed Ali ABIDI
 paginate: true
 size: 16:9
 style: |
-  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Atkinson+Hyperlegible+Next:wght@400;600&family=Atkinson+Hyperlegible+Mono:wght@400;500&display=swap');
   section {
-    background: #0a0e14;
-    color: #e8edf4;
-    font-family: "IBM Plex Sans", sans-serif;
+    background: #08070f;
+    color: #f1f0fa;
+    font-family: "Atkinson Hyperlegible Next", sans-serif;
     font-size: 26px;
     padding: 56px 72px;
   }
   h1, h2 {
-    font-family: "Bricolage Grotesque", sans-serif;
-    color: #e8edf4;
+    font-family: "Newsreader", Georgia, serif;
+    font-weight: 400;
+    color: #f1f0fa;
     letter-spacing: -0.01em;
   }
   h1 { font-size: 64px; }
   h2 { font-size: 40px; margin-bottom: 18px; }
-  h2::before { content: ""; display: inline-block; width: 10px; height: 34px; background: #f2b544; border-radius: 3px; margin-right: 14px; vertical-align: -4px; }
-  strong { color: #f2b544; }
-  em { color: #93a1b5; font-style: normal; }
+  h2::before { content: ""; display: inline-block; width: 10px; height: 34px; background: #b4a4ff; border-radius: 3px; margin-right: 14px; vertical-align: -4px; }
+  strong { color: #b4a4ff; }
+  em { color: #a5a3bd; font-style: normal; }
   a { color: #5aa9ff; }
-  code { font-family: "IBM Plex Mono", monospace; background: #171e2a; color: #e8edf4; padding: 0 6px; border-radius: 6px; }
-  section::after { color: #93a1b5; font-family: "IBM Plex Mono", monospace; font-size: 16px; }
-  footer { color: #93a1b5; font-size: 15px; font-family: "IBM Plex Mono", monospace; left: 72px; }
+  code { font-family: "Atkinson Hyperlegible Mono", monospace; background: #191828; color: #f1f0fa; padding: 0 6px; border-radius: 6px; }
+  section::after { color: #a5a3bd; font-family: "Atkinson Hyperlegible Mono", monospace; font-size: 16px; }
+  footer { color: #a5a3bd; font-size: 15px; font-family: "Atkinson Hyperlegible Mono", monospace; left: 72px; }
   img { border-radius: 10px; }
   img[alt~="diagramme"] { background: #ffffff; padding: 14px; }
   .chiffres { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 10px; }
-  .chiffres div { background: #11161f; border: 1px solid #243042; border-radius: 14px; padding: 16px 20px; }
-  .chiffres b { display: block; font-family: "IBM Plex Mono", monospace; font-size: 40px; color: #f2b544; }
+  .chiffres div { background: #100f1c; border: 1px solid #2a2840; border-radius: 14px; padding: 16px 20px; }
+  .chiffres b { display: block; font-family: "Atkinson Hyperlegible Mono", monospace; font-size: 40px; color: #b4a4ff; }
   section.titre { justify-content: center; }
-  section.titre p { color: #93a1b5; }
+  section.titre p { color: #a5a3bd; }
 ---
 
 <!-- _class: titre -->
@@ -213,7 +214,7 @@ Faits : interface, trading, risque, analyse, formation, IA et XAI, stress testin
 
 ## La suite — merci
 
-Programme de la semaine : prix réels au maximum, site plus clair et plus beau, stress testing détaillé, Dali l'assistant
+Programme de la semaine : prix réels au maximum et site plus clair (faits) ; stress testing détaillé, Dali l'assistant (en cours)
 Relance de la CI dès le retour des minutes · seuils pédagogiques validés par l'encadrant · mise en ligne à 0 €
 
 **Merci.** Questions ?

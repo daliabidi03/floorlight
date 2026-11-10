@@ -503,3 +503,19 @@ Aucune valeur de marché n'est inventée, estimée en silence ou approximée (CL
 - **Une phrase au plus sous un bloc :** « À retenir ». La description d'une carte passe dans une bulle (`CardHint`), sources et méthode dans un détail replié (`MoreDetails`).
 - **Sans portefeuille :** une seule invitation, jamais une série de cartes vides.
 - **Une couleur porte un sens :** vert et rouge sur le chiffre qui gagne ou perd, ambre sur une alerte, jamais sur la mise en page.
+
+## 16. Références de design en principes (10/11/2026, lot C, EXT-68, ADR-056)
+
+Les références données le 10/11/2026 servent de **principes**, jamais de modèles : aucun nom, slogan, image ni mise en page recopiés ; jamais de faux badge, réseau social, auteur ou chiffre ; l'identité Floorlight (couleurs, Newsreader et Atkinson Hyperlegible, images d'archives en noir et blanc) reste dans les deux thèmes.
+
+| Principe | Où il est appliqué |
+|---|---|
+| Barre du haut : recherche en pilule avec son raccourci, l'action principale en pilule | `TopBar` : « Rechercher un actif » et « Ctrl K » ; « Passer un ordre » dès 1 024 px, pour qui peut trader |
+| Rangée de cartes défilante : logo, nom, place, classe, dernier chiffre en gras, flèches | liste de suivi du tableau de bord (`CardRow`) ; les flèches s'effacent quand tout tient |
+| Grille de quatre cartes : titre en gras et chevron, onglets en pilules, aperçu, une ligne, information discrète | « Ce que l'on fait dans la salle » (Découvrir) : image d'archive en aperçu, filtre par thème ; sur téléphone, l'image passe en vignette à gauche |
+| Pied de page à colonnes : marque, langue, sources, titres en petites capitales grises, bannière finale | `SiteFooter` : « Français · formats fr-FR », sources officielles lues dans l'API, bannière « En pleine lumière » sur une ligne |
+| Tableau de suivi : logo, mini-courbe verte ou rouge, prix, investi, valeur actuelle, rendement fléché, « Acheter » en pilule | positions ouvertes : courbe de 7 jours, prix moyen sous la quantité, investi sous la valeur actuelle (le tableau tient dans 1 084 px) |
+| Tableau de bord d'investissement : valeur avec variation de la semaine et mini-courbe ; liste de suivi à mini-courbes | en-tête du tableau de bord (variation du jour, puis de la semaine près de la courbe) ; cartes de la liste de suivi |
+| Version sombre : fond profond, bordures fines, densité, bandeau des cotations, « Dernière mise à jour il y a … », grands chiffres, tableau triable | thème sombre existant (§12, §15) ; logos dans le bandeau ; « Dernière mise à jour des cours différés il y a … » sur Marchés |
+
+**Logos et pastilles :** une seule pastille à initiales pour un instrument sans image, teintée d'après son symbole (jamais vert ni rouge), de la même taille que le logo qu'elle remplace (ADR-055).

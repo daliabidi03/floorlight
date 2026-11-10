@@ -133,7 +133,7 @@ Droits vérifiés par le serveur à chaque appel ; l'interface ne fait que masqu
 | Découvrir `/discover` | Le fonctionnement d'une salle de marché, en récit | Ce qu'on apprendra | Lire, s'inscrire |
 | Places du monde `/markets/places` | les 62 places qui ont des données (les 164 du registre restent dans l'administration, EXT-66) | Où et quand on cote | Filtrer, ouvrir une place |
 | Apprendre · Sources · À propos | Aperçu de l'Académie ; chaque source et sa licence ; le projet | Honnêteté des données | Lire |
-| Inscription · Connexion | Formulaires | Compte TRADER, e-mail confirmé | Créer un compte, se connecter |
+| Inscription · Connexion | Écran partagé : le formulaire, une courte vidéo libre (en pause si l'on réduit les animations) | Compte TRADER, e-mail confirmé | Créer un compte, se connecter (aussi avec Google ou Microsoft) |
 
 ### TRADER (client)
 
@@ -383,7 +383,7 @@ Chaque formule a sa fiche et un test avec un exemple calculé à la main ([`docs
 | 08/11 | Lots 7 et 8 | Salle des jeux (20 niveaux) ; finitions du tableau de bord, relecture à 768 px. |
 | 08/11 | Lot 9 | Un seul composant d'onglets, en-têtes harmonisés, 164 places, rapport final. |
 | 09-10/11 | Série « guide et corrections » | Ce guide ; thème mémorisé partout ; Salle des jeux administrée et suivi des joueurs ; connexion Google et Microsoft, e-mails de sécurité ; notifications, alertes de prix et annonces. |
-| 10/11 | Programme de la semaine | Lots B à J en cours : prix réels, clarté et beauté du site, stress testing détaillé, marchés et ticket expliqués, Dali. |
+| 10/11 | Programme de la semaine | Lot B : prix réels au maximum. Lot C : chaque page dit à quoi elle sert, nouvelle typographie, images d'archives, un logo par instrument, seulement les places qui ont des données, connexion en écran partagé, références de design en principes. Lots D à J en cours : stress testing détaillé, marchés et ticket expliqués, Dali. |
 
 ## 9. Les limites honnêtes
 
