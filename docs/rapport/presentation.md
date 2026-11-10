@@ -201,8 +201,8 @@ CI : interface, Python, Java, **plateforme réelle** démarrée et parcourue
 ## Couverture du cahier des charges
 
 <div class="chiffres">
-<div><b>196</b>exigences faites</div>
-<div><b>30</b>en cours (semaine du 10/11)</div>
+<div><b>209</b>exigences faites</div>
+<div><b>17</b>en cours (semaine du 10/11)</div>
 <div><b>3</b>reportées (mise en ligne)</div>
 </div>
 
