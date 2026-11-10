@@ -28761,6 +28761,18 @@
             "type": "boolean",
             "title": "Hassynthetichistory"
           },
+          "logoUrl": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logourl",
+            "description": "Petite image de l'instrument (EXT-65) ; aucune : monogramme à l'écran"
+          },
           "points": {
             "items": {
               "$ref": "#/components/schemas/OverviewPointResponse"
@@ -28796,6 +28808,7 @@
           "relativeVolume",
           "isShorterThanPeriod",
           "hasSyntheticHistory",
+          "logoUrl",
           "points",
           "sources"
         ],

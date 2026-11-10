@@ -103,6 +103,8 @@ class OverviewItem:
     relative_volume: float | None = None
     is_shorter_than_period: bool = False
     has_synthetic_history: bool = False
+    # Une image gardée par Floorlight (logo, drapeau, matière première ; EXT-65)
+    has_logo: bool = False
     points: list[OverviewPoint] = field(default_factory=list)
     sources: list[DataSource] = field(default_factory=list)
 
@@ -310,6 +312,7 @@ class MarketOverviewService:
             unit=instrument.currency,
             is_restricted=False,
             provider=None if instrument.quote_route is None else instrument.quote_route.provider,
+            has_logo=instrument.has_logo,
             last_value=last_close,
             last_day=last_day,
             start_value=start,
@@ -451,4 +454,5 @@ def _without_values(instrument: Instrument, is_restricted: bool) -> OverviewItem
         unit=instrument.currency,
         is_restricted=is_restricted,
         provider=None if instrument.quote_route is None else instrument.quote_route.provider,
+        has_logo=instrument.has_logo,
     )

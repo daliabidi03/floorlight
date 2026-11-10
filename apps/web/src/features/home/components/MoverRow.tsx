@@ -7,8 +7,8 @@ import type {
 import { trendOf } from "@/shared/lib/trend";
 import { ChangeValue } from "@/shared/ui/ChangeValue";
 import { Sparkline } from "@/shared/ui/charts/Sparkline";
-import { Monogram } from "@/shared/ui/Monogram";
 import { SourceHint } from "@/shared/ui/SourceHint";
+import { InstrumentLogo } from "@/features/markets/components/InstrumentLogo";
 
 import { formatOverviewValue, unitOf } from "../utils/overview";
 import { itemProvenance } from "../utils/provenance";
@@ -38,7 +38,7 @@ export function MoverRow({
         to={`/markets/${encodeURIComponent(item.symbol)}`}
         className="flex min-w-0 items-center gap-3 rounded-field hover:text-accent-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
       >
-        <Monogram symbol={item.symbol} size="sm" />
+        <InstrumentLogo logoUrl={item.logoUrl} name={item.name} symbol={item.symbol} size={28} />
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{item.name}</span>
           <span className="flex items-center gap-2 whitespace-nowrap">

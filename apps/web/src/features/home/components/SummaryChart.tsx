@@ -8,10 +8,10 @@ import { ChangeValue } from "@/shared/ui/ChangeValue";
 import { CandleSkeleton } from "@/shared/ui/CandleSkeleton";
 import { LineChart } from "@/shared/ui/charts/LineChart";
 import { ErrorState } from "@/shared/ui/ErrorState";
-import { Monogram } from "@/shared/ui/Monogram";
 import { SourceHint } from "@/shared/ui/SourceHint";
 
 import { useElementHeight } from "@/shared/lib/use-element-height";
+import { InstrumentLogo } from "@/features/markets/components/InstrumentLogo";
 
 import { useOverviewSeries } from "../hooks/useMarketOverview";
 import {
@@ -53,7 +53,12 @@ export function SummaryChart({
     >
       <header className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Monogram symbol={shown.symbol} size="lg" />
+          <InstrumentLogo
+            logoUrl={item.logoUrl}
+            name={shown.name}
+            symbol={shown.symbol}
+            size={48}
+          />
           <h3
             id="summary-chart-title"
             className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-lg"

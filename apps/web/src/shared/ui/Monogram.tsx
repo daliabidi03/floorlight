@@ -1,28 +1,38 @@
-import { classNames } from "@/shared/lib/class-names";
-import { lettersOf, toneOf } from "@/shared/lib/monogram";
+import { toneOf } from "@/shared/lib/monogram";
+
+/** Les lettres prennent 40 % du diamètre : lisibles, jamais collées au bord. */
+const LETTER_RATIO = 0.4;
 
 /**
- * Pastille d'un instrument (refonte 2) : un monogramme généré à partir du symbole, jamais le logo
- * d'une marque. Décoratif : le nom et le symbole sont écrits à côté.
+ * Pastille d'un instrument sans image (refonte 2, EXT-65) : des initiales sur une teinte tirée du
+ * symbole, toujours la même pour un même instrument, jamais le logo d'une marque. Décorative : le
+ * nom et le symbole sont écrits à côté.
  */
-export function Monogram({ symbol, size = "md" }: { symbol: string; size?: "sm" | "md" | "lg" }) {
+export function Monogram({
+  symbol,
+  letters,
+  size,
+}: {
+  symbol: string;
+  letters: string;
+  /** Diamètre en pixels, le même que l'image qu'elle remplace : rien ne bouge. */
+  size: number;
+}) {
   const tone = toneOf(symbol);
   return (
     <span
       aria-hidden="true"
-      className={classNames(
-        "inline-flex shrink-0 items-center justify-center rounded-full font-numeric tracking-tight",
-        size === "sm" && "size-7 text-[10px]",
-        size === "md" && "size-9 text-xs",
-        size === "lg" && "size-12 text-sm",
-      )}
+      className="inline-flex shrink-0 items-center justify-center rounded-full font-numeric tracking-tight"
       style={{
+        width: size,
+        height: size,
+        fontSize: Math.round(size * LETTER_RATIO),
         backgroundColor: `color-mix(in oklab, var(${tone}) 22%, var(--surface-1))`,
         color: "var(--text)",
         boxShadow: `inset 0 0 0 1px color-mix(in oklab, var(${tone}) 55%, transparent)`,
       }}
     >
-      {lettersOf(symbol)}
+      {letters}
     </span>
   );
 }

@@ -4,6 +4,7 @@ import { Link } from "react-router";
 import type { DataSource, InstrumentSummary } from "@/shared/lib/api/generated/market-engine";
 
 import type { LiveQuote } from "../api/quote-store";
+import { InstrumentLogo } from "./InstrumentLogo";
 import { LivePrice } from "./LivePrice";
 import { PriceChange } from "./PriceChange";
 import { QuoteSourceMark } from "./QuoteSourceMark";
@@ -27,6 +28,12 @@ export const TickerItem = memo(function TickerItem({
         tabIndex={isRepeat ? -1 : undefined}
         className="flex min-h-10 items-center gap-2 px-4 whitespace-nowrap hover:bg-surface-2"
       >
+        <InstrumentLogo
+          logoUrl={instrument.logoUrl}
+          name={instrument.name}
+          symbol={instrument.symbol}
+          size={18}
+        />
         <span className="font-numeric font-medium text-text">{instrument.symbol}</span>{" "}
         {/* Places fixes, calées à gauche : un signe ou un chiffre de plus ne décale rien */}
         <span className="inline-flex min-w-[9ch] font-numeric">

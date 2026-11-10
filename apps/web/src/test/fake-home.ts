@@ -170,6 +170,7 @@ export function fakeOverviewItem(
     relativeVolume: 1.2,
     isShorterThanPeriod: false,
     hasSyntheticHistory: true,
+    logoUrl: null,
     points: [
       { at: "2026-10-30T08:00:00Z", value: 9000 },
       { at: "2026-10-30T10:00:00Z", value: 9050 },
@@ -262,6 +263,7 @@ export function fakeMovers(overrides: Partial<MoversResponse> = {}): MoversRespo
     changeRatio: 0.05,
     relativeVolume: 2.5,
     volatility: 0.03,
+    logoUrl: "/api/v1/market/public/logos/AB",
   });
   const loser = fakeOverviewItem({
     symbol: "AL",

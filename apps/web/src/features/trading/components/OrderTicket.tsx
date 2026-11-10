@@ -5,6 +5,7 @@ import { Controller, useForm, useWatch } from "react-hook-form";
 
 import { portfolioOptionLabel } from "@/features/portfolios/utils/portfolio-label";
 import { ProblemNotice } from "@/features/auth/components/ProblemNotice";
+import { InstrumentLogo } from "@/features/markets/components/InstrumentLogo";
 import { LivePrice } from "@/features/markets/components/LivePrice";
 import { QuoteSourceMark } from "@/features/markets/components/QuoteSourceMark";
 import { SessionStateBadge } from "@/features/markets/components/SessionStateBadge";
@@ -264,6 +265,14 @@ export function OrderTicket({
           />
           {instrument !== undefined && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" aria-live="polite">
+              <span className="inline-flex min-w-0 items-center gap-2 font-medium">
+                <InstrumentLogo
+                  logoUrl={instrument.logoUrl}
+                  name={instrument.name}
+                  symbol={instrument.symbol}
+                />
+                {instrument.name}
+              </span>
               <span>
                 Dernier prix :{" "}
                 {live === undefined ? (
