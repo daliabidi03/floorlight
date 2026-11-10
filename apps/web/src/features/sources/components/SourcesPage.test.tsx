@@ -36,7 +36,11 @@ describe("Sources et méthodologie (ADR-029 D4)", () => {
       "href",
       "https://www.pexels.com/video/hong-kong-city-at-night-7206746/",
     );
-    expect(within(credits).getByText(/Licence Pexels/)).toBeVisible();
+    // Les deux vidéos : l'accueil, puis la connexion et l'inscription (EXT-67)
+    expect(within(credits).getAllByText(/Licence Pexels/)).toHaveLength(2);
+    expect(
+      within(credits).getByRole("link", { name: "Tima Miroshnichenko, sur Pexels" }),
+    ).toHaveAttribute("href", "https://www.pexels.com/video/financial-market-7579577/");
     expect(within(credits).getByText(/TradingView Lightweight Charts/)).toBeVisible();
   });
 

@@ -7,6 +7,7 @@ import { RequirePermission } from "@/features/auth/components/RequirePermission"
 import { HomePage } from "@/features/home/components/HomePage";
 
 import { AppShell } from "./layout/AppShell";
+import { AuthLayout } from "./layout/AuthLayout";
 import { PublicLayout } from "./layout/PublicLayout";
 import { SessionAwareLayout } from "./layout/SessionAwareLayout";
 import { ALL_SCREENS, type Screen } from "./navigation";
@@ -228,14 +229,18 @@ export const ROUTES: RouteObject[] = [
             path,
             lazy: async () => ({ Component: await load() }),
           })),
-          ...Object.entries(AUTHENTICATION_ROUTES).map(([path, load]) => ({
-            path,
-            // Connexion et inscription : les boutons des fournisseurs sont là dès l'affichage
-            loader: SOCIAL_SIGN_IN_PAGES.includes(path) ? loadSocialProviders : undefined,
-            lazy: async () => ({ Component: await load() }),
-          })),
           { path: "*", element: <NotFoundPage /> },
         ],
+      },
+      {
+        // Connexion, inscription et liens reçus par e-mail : écran partagé, sans pied de page (EXT-67)
+        element: <AuthLayout />,
+        children: Object.entries(AUTHENTICATION_ROUTES).map(([path, load]) => ({
+          path,
+          // Connexion et inscription : les boutons des fournisseurs sont là dès l'affichage
+          loader: SOCIAL_SIGN_IN_PAGES.includes(path) ? loadSocialProviders : undefined,
+          lazy: async () => ({ Component: await load() }),
+        })),
       },
       {
         element: <SessionAwareLayout />,

@@ -1,11 +1,9 @@
-import { useQueryClient } from "@tanstack/react-query";
 import { Menu, X } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 
 import { useSession } from "@/features/auth/hooks/useSession";
 import { classNames } from "@/shared/lib/class-names";
-import { useSessionStore } from "@/shared/lib/session-store";
 import { useGlassGlow } from "@/shared/lib/useGlassGlow";
 import { useLightRenderingMark } from "@/shared/lib/useLightRenderingMark";
 import { ButtonLink } from "@/shared/ui/ButtonLink";
@@ -20,6 +18,7 @@ import { PageTransition } from "./PageTransition";
 import { NAV_LINK_CLASSES } from "./nav-link-classes";
 import { type PublicNavItem, PublicNavLink } from "./PublicNavLink";
 import { SiteFooter } from "./SiteFooter";
+import { useAcknowledgeSignOut } from "./useAcknowledgeSignOut";
 
 /** La navigation d'un visiteur (ADR-029 D1) : tout se découvre sans compte. */
 const MENU: PublicNavItem[] = [
@@ -75,9 +74,6 @@ function AccountLinks() {
  * coloré ; pied de page en colonnes.
  */
 export function PublicLayout() {
-  const acknowledgeSignOut = useSessionStore((state) => state.acknowledgeSignOut);
-  const sessionStatus = useSessionStore((state) => state.status);
-  const queryClient = useQueryClient();
   // Le menu d'un petit écran est ouvert sur une page : il se referme dès qu'on en change
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
   const menuId = useId();
@@ -85,14 +81,7 @@ export function PublicLayout() {
   const isMenuOpen = menuOpenOn === location.pathname;
   useGlassGlow();
   useLightRenderingMark();
-  // Une page publique est affichée : la déconnexion volontaire est terminée, et les données de
-  // l'utilisateur sont oubliées (aucun écran protégé n'est plus affiché pour les relire). Revenir
-  // ensuite sur un écran protégé renverra vers la connexion, comme pour toute session absente.
-  useEffect(() => {
-    if (sessionStatus === "signed-out" && acknowledgeSignOut()) {
-      queryClient.clear();
-    }
-  }, [sessionStatus, acknowledgeSignOut, queryClient]);
+  useAcknowledgeSignOut();
   return (
     <div className="relative isolate flex min-h-screen flex-col bg-bg text-text">
       <div aria-hidden="true" className="light-room fixed -z-10" />

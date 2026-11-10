@@ -76,13 +76,12 @@ export function LoginPage() {
     return <Navigate to={redirection} replace />;
   }
 
+  // La raison d'une redirection (« connectez-vous pour ouvrir… ») ; sinon, l'objectif suffit (EXT-61)
+  const reason = searchParams.has("redirection") ? signInReasonOf(redirection) : null;
   return (
     <AuthPanel
       title="Connexion"
-      description={
-        (searchParams.has("redirection") ? signInReasonOf(redirection) : null) ??
-        "Connectez-vous pour retrouver vos portefeuilles, vos analyses et votre progression."
-      }
+      {...(reason === null ? {} : { description: reason })}
       footer={
         <>
           <Link to="/forgot-password" className="underline hover:text-text">
@@ -98,7 +97,8 @@ export function LoginPage() {
       }
     >
       {challengeToken === null ? (
-        <div className="flex flex-col gap-6">
+        <div className="flex flex-col gap-5">
+          <SocialLoginButtons redirection={redirection} />
           <form
             noValidate
             onSubmit={(event) => void onSubmit(event)}
@@ -138,7 +138,6 @@ export function LoginPage() {
               {login.isPending ? "Connexion…" : "Se connecter"}
             </Button>
           </form>
-          <SocialLoginButtons redirection={redirection} />
         </div>
       ) : (
         <TotpLoginForm

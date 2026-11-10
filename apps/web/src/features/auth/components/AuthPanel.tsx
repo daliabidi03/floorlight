@@ -12,7 +12,7 @@ interface AuthPanelProps {
 /** Cadre commun des écrans d'authentification : une carte centrée, un titre, un formulaire. */
 export function AuthPanel({ title, description, children, footer }: AuthPanelProps) {
   return (
-    <div className="mx-auto flex w-full max-w-md flex-col gap-6 px-4 py-12">
+    <div className="mx-auto flex w-full max-w-md flex-col gap-5 px-6 py-8">
       <header>
         <h1 className="text-2xl">{title}</h1>
         <PagePurpose />

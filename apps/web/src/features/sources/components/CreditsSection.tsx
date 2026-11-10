@@ -1,5 +1,5 @@
 import { LibraryAttributions } from "@/features/home/components/LibraryAttributions";
-import { HERO_VIDEO_URL } from "@/features/sources/utils/credits";
+import { AUTH_VIDEO_URL, HERO_VIDEO_URL } from "@/features/sources/utils/credits";
 
 import { ArchiveImageCredits } from "./ArchiveImageCredits";
 
@@ -35,6 +35,21 @@ export function CreditsSection() {
               Lam Bill, sur Pexels
             </a>
             . Licence Pexels : usage gratuit, modification permise.
+          </dd>
+        </div>
+        <div className="flex flex-col gap-1 border-t border-border pt-4">
+          <dt className="font-medium">Vidéo de la connexion et de l'inscription</dt>
+          <dd className="text-text-muted">
+            Un carnet d'ordres sur un écran de marché, par{" "}
+            <a
+              href={AUTH_VIDEO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-accent-text underline underline-offset-4"
+            >
+              Tima Miroshnichenko, sur Pexels
+            </a>
+            . Licence Pexels : usage gratuit. Décorative : ses chiffres ne sont pas des données.
           </dd>
         </div>
         <div className="flex flex-col gap-1 border-t border-border pt-4">

@@ -21,11 +21,6 @@ export function SocialLoginButtons({ redirection }: SocialLoginButtonsProps) {
   }
   return (
     <section aria-label="Se connecter avec un fournisseur" className="flex flex-col gap-3">
-      <p className="flex items-center gap-3 text-sm text-text-muted" aria-hidden="true">
-        <span className="h-px flex-1 bg-border" />
-        ou
-        <span className="h-px flex-1 bg-border" />
-      </p>
       {providers.map((provider) => (
         <Button
           key={provider.code}
@@ -43,8 +38,13 @@ export function SocialLoginButtons({ redirection }: SocialLoginButtonsProps) {
       ))}
       {problem !== null && <ProblemNotice problem={problem} />}
       <p className="text-xs text-text-muted">
-        Un nouveau compte est ouvert au rôle Trader. Un compte existant n'est relié que si le
-        fournisseur garantit l'adresse e-mail ; sinon, un lien de confirmation vous est envoyé.
+        Un compte existant n'est relié que si le fournisseur garantit l'adresse e-mail.
+      </p>
+      {/* Écran partagé (EXT-67) : le fournisseur d'abord, puis l'adresse e-mail */}
+      <p className="flex items-center gap-3 text-sm text-text-muted" aria-hidden="true">
+        <span className="h-px flex-1 bg-border" />
+        ou avec votre adresse e-mail
+        <span className="h-px flex-1 bg-border" />
       </p>
     </section>
   );

@@ -75,3 +75,13 @@ En local, tout arrive dans Mailpit. L'envoi réel est possible par SMTP (Gmail e
 Le départ chez un fournisseur (il écrit une demande), le retour (il appelle le fournisseur et peut envoyer un e-mail) et le changement d'adresse (il vérifie le mot de passe) suivent le **quota strict par adresse IP** des routes de connexion (ADR-005 §6). L'échange du ticket et l'ouverture des liens reçus par e-mail portent un jeton impossible à deviner : ils suivent le quota général, comme `/auth/refresh`. Vérifié par `GatewayRateLimitTest`.
 
 **L'adresse du client, lue au seul endroit de confiance.** Le gateway lit l'adresse réelle (la dernière valeur de `X-Forwarded-For`, écrite par le Nginx) pour ses quotas et la transmet aux services dans `X-Floorlight-Client-Address`, toujours réécrit : la valeur envoyée par un client est remplacée. core-api ne lit que cet en-tête. Une première version prenait le début de `X-Forwarded-For`, que le client écrit lui-même : un en-tête forgé aurait pu cacher une nouvelle connexion. Trouvé en vérifiant l'alerte sur la plateforme ; reproduit par `DeviceOfRequestTest` (échec sur l'ancien code) et `GatewayRoutingTest`.
+
+## D9 — Écran partagé (lot C, EXT-67, 10/11/2026)
+
+| Choix | Pourquoi |
+|---|---|
+| Connexion, inscription et liens reçus par e-mail dans leur propre cadre (`AuthLayout`) : vidéo d'un côté, formulaire de l'autre, sans pied de page, à la hauteur de la fenêtre dès 768 px | demandé ; mesuré sur la plateforme : aucun défilement de la page à 1 440 et 768 px ; sur téléphone, le formulaire seul (l'inscription défile, plus haute que l'écran) |
+| Vidéo : un carnet d'ordres sur un écran de marché, de Tima Miroshnichenko (licence Pexels), 960 px, 1,6 Mo | libre, sur le sujet, discrète ; décorative, ses chiffres ne sont pas des données (crédit sur la page et sur la page des sources) |
+| L'image fixe d'abord, la vidéo une fois la page au repos ; rien avec « réduire les animations » ; ni chargée ni jouée sur téléphone | même règle que la vidéo de l'accueil (ADR-033 D2) ; vérifié : aucune vidéo avec `prefers-reduced-motion: reduce` |
+| Le fournisseur d'abord, puis « ou avec votre adresse e-mail », puis le formulaire | l'ordre des références de design ; **tous les fournisseurs en boutons pleine largeur**, pas en boutons carrés : sans le logo officiel (D7, posé seulement avec les vraies clés), un carré ne dirait pas quel fournisseur il ouvre |
+| La déconnexion volontaire est terminée par ce cadre comme par le cadre public (`useAcknowledgeSignOut`) | sans elle, revenir sur un écran protégé ne renvoyait plus à la connexion (`UserMenu.test.tsx`) |
