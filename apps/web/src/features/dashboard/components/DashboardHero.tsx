@@ -11,10 +11,11 @@ import { InfoBubble } from "@/shared/ui/InfoBubble";
 import { AnimatedNumber } from "@/shared/ui/motion/AnimatedNumber";
 import { Skeleton } from "@/shared/ui/Skeleton";
 
-import { dayChangeOf, liveChangeOf } from "../utils/dashboard-text";
+import { dayChangeOf, liveChangeOf, weekChangeOf } from "../utils/dashboard-text";
 import { DayChangeLine } from "./DayChangeLine";
 import { PortfolioSpectrum } from "./PortfolioSpectrum";
 import { ValueSparkline } from "./ValueSparkline";
+import { WeekChangeLine } from "./WeekChangeLine";
 
 /** La valeur bouge à chaque cours ; la variation du jour est recalculée chaque minute. */
 const DAY_CHANGE_REFRESH_MS = 60_000;
@@ -44,6 +45,11 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
     serverChange === null || performance === null
       ? null
       : liveChangeOf(serverChange, performance.points, shown.totalValue, currency);
+  const serverWeek = weekChangeOf(performance);
+  const weekChange =
+    serverWeek === null || performance === null
+      ? null
+      : liveChangeOf(serverWeek, performance.points, shown.totalValue, currency);
   const problem = live.error === null ? null : toProblem(live.error);
 
   return (
@@ -104,6 +110,7 @@ export function DashboardHero({ portfolio }: { portfolio: PortfolioResponse }) {
                 <ValueSparkline points={performance.points} />
               )}
             </div>
+            {weekChange !== null && <WeekChangeLine week={weekChange} currency={currency} />}
             <div className="flex min-h-6 flex-wrap items-center gap-2 text-xs text-text-muted">
               <Link
                 to={`/portfolios/${shown.id}`}

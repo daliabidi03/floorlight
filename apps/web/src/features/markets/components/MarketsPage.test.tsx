@@ -7,8 +7,11 @@ import { fakeAccount, sessionHandlers, stubPlatform, TRADER_PERMISSIONS } from "
 import {
   catalogueHandlers,
   FAKE_INSTRUMENTS,
+  FAKE_QUOTES,
   fakeInstrumentPage,
+  fakeMarketStatus,
   marketHandlers,
+  quoteHandlers,
 } from "@/test/fake-market";
 import { jsonResponse, renderAppAt } from "@/test/render";
 
@@ -77,6 +80,36 @@ describe("Marchés (UI-06, OBJ-02, TRD-01)", () => {
     );
     expect(screen.getByText("3 instruments")).toBeInTheDocument();
     expect(screen.getByText("3 affichés sur 3")).toBeInTheDocument();
+  });
+
+  it("dit l'heure de la dernière mise à jour des cours différés, en clair et exacte (EXT-68)", async () => {
+    const twoMinutesAgo = new Date(Date.now() - 2 * 60_000).toISOString();
+    const status = fakeMarketStatus({
+      mode: "REAL_DELAYED",
+      source: "REAL_DELAYED",
+      realDelayed: {
+        providers: [
+          {
+            provider: "YAHOO_FINANCE",
+            name: "Yahoo Finance",
+            lastSuccessAt: twoMinutesAgo,
+            fallbackReason: null,
+            fallbackSince: null,
+            retryAt: null,
+          },
+        ],
+      },
+    });
+    stubPlatform({
+      ...sessionHandlers(TRADER),
+      ...marketHandlers(),
+      ...quoteHandlers(FAKE_QUOTES, status),
+    });
+    await renderAppAt("/markets");
+
+    const note = await screen.findByText(/Dernière mise à jour des cours différés/);
+    expect(note).toHaveTextContent("il y a 2 minutes");
+    expect(note.querySelector("time")).toHaveAttribute("dateTime", twoMinutesAgo);
   });
 
   it("ne montre que les instruments d'une place choisie sur la carte des places (EXT-11)", async () => {
