@@ -89,7 +89,7 @@ export function PublicInstrumentPage() {
                 logoUrl={instrument.logoUrl}
                 name={instrument.name}
                 symbol={instrument.symbol}
-                size={40}
+                size="header"
               />
               <span>{instrument.name}</span>
               <span className="font-numeric text-base text-text-muted">{instrument.symbol}</span>

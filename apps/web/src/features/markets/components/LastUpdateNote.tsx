@@ -23,8 +23,8 @@ export function LastUpdateNote({ status }: { status: MarketStatusResponse | null
   const relative = formatRelativeTime(update.at, now);
   const when = /^\d/.test(relative) ? `le ${relative}` : relative;
   return (
-    <span className="inline-flex items-center gap-1.5 text-sm text-text-muted">
-      <Clock aria-hidden="true" className="size-3.5" />
+    <span className="text-sm text-text-muted">
+      <Clock aria-hidden="true" className="mr-1.5 inline size-3.5 align-[-0.125em]" />
       {update.label}{" "}
       <time dateTime={update.at} title={formatDateTime(update.at)}>
         {when}

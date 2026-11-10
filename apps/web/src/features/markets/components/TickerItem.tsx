@@ -32,7 +32,7 @@ export const TickerItem = memo(function TickerItem({
           logoUrl={instrument.logoUrl}
           name={instrument.name}
           symbol={instrument.symbol}
-          size={18}
+          size="inline"
         />
         <span className="font-numeric font-medium text-text">{instrument.symbol}</span>{" "}
         {/* Places fixes, calées à gauche : un signe ou un chiffre de plus ne décale rien */}

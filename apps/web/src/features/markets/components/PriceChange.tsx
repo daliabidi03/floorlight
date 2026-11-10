@@ -7,9 +7,15 @@ import { TrendIcon } from "@/shared/ui/TrendIcon";
 /** La place du signe, quand la variation est nulle : la largeur ne bouge pas à la cotation suivante. */
 const SIGN_PLACE = "\u00a0";
 
-/** Variation depuis la clôture précédente : flèche, signe et couleur (jamais la couleur seule). */
+/** Deux décimales de pourcentage : quatre décimales du rapport. */
+const SHOWN_RATIO_SCALE = 10_000;
+
+/**
+ * Variation depuis la clôture précédente : flèche, signe et couleur (jamais la couleur seule). Le
+ * sens suit le chiffre affiché : -0,001 % s'écrit « 0,00 % », sans flèche ni rouge.
+ */
 export function PriceChange({ quote }: { quote: QuoteResponse }) {
-  const ratio = Number(quote.changeRatio);
+  const ratio = Math.round(Number(quote.changeRatio) * SHOWN_RATIO_SCALE) / SHOWN_RATIO_SCALE;
   return (
     <span
       className={classNames(

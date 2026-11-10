@@ -75,6 +75,9 @@ export function AuthVideo() {
         </video>
       )}
       {/* Un voile : la vidéo reste discrète, jamais lue comme des données */}
+      {/* Un voile sur toute l'image : les chiffres de l'écran filmé se lisent comme une texture, jamais
+          comme des cours (critique de design du lot C) ; sans flou, rien à recalculer à chaque image */}
+      <div className="absolute inset-0 bg-[color-mix(in_oklab,var(--night-0)_40%,transparent)]" />
       <div className="absolute inset-0 bg-gradient-to-t from-[var(--night-0)] via-[color-mix(in_oklab,var(--night-0)_45%,transparent)] to-transparent" />
       <p className="absolute right-6 bottom-5 left-6 text-xs text-white/70">
         Vidéo d'ambiance :{" "}

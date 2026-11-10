@@ -57,7 +57,7 @@ export function SummaryChart({
             logoUrl={item.logoUrl}
             name={shown.name}
             symbol={shown.symbol}
-            size={48}
+            size="header"
           />
           <h3
             id="summary-chart-title"

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { classNames } from "@/shared/lib/class-names";
 import { Monogram } from "@/shared/ui/Monogram";
 
+import { LOGO_SIZES, type LogoSize } from "../utils/logo-sizes";
 import { monogramOf } from "../utils/monogram";
 
 /**
@@ -15,16 +16,17 @@ export function InstrumentLogo({
   logoUrl,
   name,
   symbol,
-  size = 24,
+  size: sizeName = "inline",
   className,
 }: {
   logoUrl: string | null | undefined;
   name: string;
   symbol: string;
-  size?: number;
+  size?: LogoSize;
   className?: string;
 }) {
   const [hasFailed, setHasFailed] = useState(false);
+  const size = LOGO_SIZES[sizeName];
   if (logoUrl == null || hasFailed) {
     return <Monogram symbol={symbol} letters={monogramOf(name, symbol)} size={size} />;
   }

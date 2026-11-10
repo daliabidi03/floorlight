@@ -112,7 +112,8 @@ describe("ce qui compte maintenant", () => {
       }),
     );
 
-    expect(normalized(item?.lead ?? "")).toBe("KO -3,21 %");
+    expect(item?.subject).toBe("KO");
+    expect(normalized(item?.lead ?? "")).toBe("-3,21 %");
     expect(item?.tone).toBe("loss");
     expect(item?.action.to).toBe("/markets/KO");
   });

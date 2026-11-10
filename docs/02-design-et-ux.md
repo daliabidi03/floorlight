@@ -518,4 +518,8 @@ Les références données le 10/11/2026 servent de **principes**, jamais de mod�
 | Tableau de bord d'investissement : valeur avec variation de la semaine et mini-courbe ; liste de suivi à mini-courbes | en-tête du tableau de bord (variation du jour, puis de la semaine près de la courbe) ; cartes de la liste de suivi |
 | Version sombre : fond profond, bordures fines, densité, bandeau des cotations, « Dernière mise à jour il y a … », grands chiffres, tableau triable | thème sombre existant (§12, §15) ; logos dans le bandeau ; « Dernière mise à jour des cours différés il y a … » sur Marchés |
 
-**Logos et pastilles :** une seule pastille à initiales pour un instrument sans image, teintée d'après son symbole (jamais vert ni rouge), de la même taille que le logo qu'elle remplace (ADR-055).
+**Logos et pastilles :** trois tailles seulement, 20 px dans une ligne de texte (bandeau, ticket), 32 px dans une rangée ou une carte, 48 px en tête d'une fiche ; une seule pastille à initiales pour un instrument sans image, teintée d'après son symbole (jamais vert ni rouge), de la même taille que le logo qu'elle remplace (ADR-055).
+
+**Exception à §11 (capitales espacées), limitée au pied de page :** la référence demande des titres de colonnes en petites capitales grises et une bannière finale en grandes capitales espacées. Ce sont des repères de navigation et une phrase signature, pas des étiquettes au-dessus d'un titre : ils restent, et nulle part ailleurs (ADR-056 D6).
+
+**Chiffres et couleurs (critique du lot C) :** un flux de trésorerie (achat, frais, dépôt) s'écrit avec son signe, sans vert ni rouge ; une variation arrondie à 0,00 % n'a ni flèche ni couleur ; un gain ou une perte en tête de ligne a sa flèche, et le symbole qui le précède garde la couleur du texte.

@@ -75,6 +75,11 @@ describe("Un portefeuille (UI-03, TRD-04)", () => {
     expect(normalizeSpaces(rows[2]?.textContent ?? null)).toContain(
       "Capital initial+100 000,00 USD",
     );
+    // Un flux de trésorerie n'est ni un gain ni une perte : le signe, sans vert ni rouge
+    const feeRow = rows[1];
+    if (feeRow === undefined) throw new Error("ligne des frais absente");
+    const fee = within(feeRow).getByText(/-18\s000,00\sUSD/);
+    expect(fee).not.toHaveClass("text-loss-text");
   });
 
   it("réinitialise après confirmation, puis relit le portefeuille, ses positions, sa répartition et son risque", async () => {

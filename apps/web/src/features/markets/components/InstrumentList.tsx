@@ -88,7 +88,7 @@ const InstrumentRow = memo(function InstrumentRow({
           logoUrl={instrument.logoUrl}
           name={instrument.name}
           symbol={instrument.symbol}
-          size={32}
+          size="row"
         />
         <span className="flex min-w-0 flex-col">
           <Link

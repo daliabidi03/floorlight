@@ -72,7 +72,7 @@ export function IndexList({
                   logoUrl={item.logoUrl}
                   name={item.name}
                   symbol={item.symbol}
-                  size={28}
+                  size="row"
                 />
                 <span className="min-w-0 flex-1">
                   <span className="line-clamp-2 block text-sm font-medium">{item.name}</span>

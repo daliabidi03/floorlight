@@ -265,28 +265,28 @@ export function OrderTicket({
           />
           {instrument !== undefined && (
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm" aria-live="polite">
-              <span className="inline-flex min-w-0 items-center gap-2 font-medium">
+              {/* Le logo seul : le champ au-dessus dit déjà le symbole et le nom */}
+              <span className="inline-flex items-center gap-2">
                 <InstrumentLogo
                   logoUrl={instrument.logoUrl}
                   name={instrument.name}
                   symbol={instrument.symbol}
                 />
-                {instrument.name}
-              </span>
-              <span>
-                Dernier prix :{" "}
-                {live === undefined ? (
-                  <span className="text-text-muted">pas encore reçu</span>
-                ) : (
-                  <>
-                    <LivePrice live={live} tickSize={instrument.tickSize} /> {instrument.currency}{" "}
-                    <QuoteSourceMark
-                      source={live.quote.source}
-                      provider={instrument.quoteProvider}
-                      platformSource={platformSource}
-                    />
-                  </>
-                )}
+                <span>
+                  Dernier prix :{" "}
+                  {live === undefined ? (
+                    <span className="text-text-muted">pas encore reçu</span>
+                  ) : (
+                    <>
+                      <LivePrice live={live} tickSize={instrument.tickSize} /> {instrument.currency}{" "}
+                      <QuoteSourceMark
+                        source={live.quote.source}
+                        provider={instrument.quoteProvider}
+                        platformSource={platformSource}
+                      />
+                    </>
+                  )}
+                </span>
               </span>
               {market !== undefined && <SessionStateBadge state={market.sessionState} />}
               <span className="text-text-muted">

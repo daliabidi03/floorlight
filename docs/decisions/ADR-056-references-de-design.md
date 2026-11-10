@@ -34,3 +34,13 @@ En réel différé, le dernier relevé réussi d'un fournisseur ; en simulé, le
 - **Boutons carrés des fournisseurs à la connexion :** Floorlight n'en a que deux (Google, Microsoft), en pleine largeur : un rang de carrés n'aurait servi qu'à imiter.
 - **Carrousel de portefeuilles, carte d'alerte de prix, « Demander à l'IA » :** déjà couverts (sélecteur de portefeuille, alertes du lot A) ou prévus avec Dali (lot I).
 - **Conversion rapide :** non reprise dans ce lot. Les cours de change existent (paires du catalogue, taux de la BCT) : elle pourra devenir un widget du tableau de bord, avec la source et l'heure de chaque taux.
+
+## D6 — Capitales du pied de page : une exception écrite
+
+La grille de relecture (docs/02 §11) interdit les étiquettes en capitales espacées, retirées du pied de page à la passe 3. La demande du 10/11/2026 demande explicitement des titres de colonnes en petites capitales grises et une bannière finale en grandes capitales espacées : la demande la plus récente l'emporte, et l'exception est écrite dans docs/02 §16, limitée au pied de page. La critique indépendante l'a relevée : elle est gardée en connaissance de cause.
+
+## D7 — Suites de la critique indépendante du lot C
+
+Corrigé dans le lot : flèche et couleur d'une variation arrondie à 0,00 % ; symbole neutre et flèche dans « Ce qui compte maintenant » ; flux du journal sans vert ni rouge ; « Gain depuis le début » signé et fléché ; trois tailles de logo ; logos dans les positions et les variations du tableau de bord ; devise du dernier cours des positions ; logo seul dans le ticket ; voile sur l'image de la connexion ; filtres de Découvrir sur une ligne ; espace double de « Dernière mise à jour ».
+
+Repris par le lot qui refait l'écran (journal de bord) : ticket Trader à 1 440 × 900 et tableau des ordres (lot F) ; mur des villes, axe du TUNINDEX, rythme vertical de l'accueil et de Découvrir (lot E) ; hauteurs des cartes et étiquettes du graphique face à l'indice du tableau de bord, en-tête du portefeuille à 390 px (lot J, finitions).

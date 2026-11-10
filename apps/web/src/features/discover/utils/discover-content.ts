@@ -132,7 +132,7 @@ export const ACTIVITIES: Activity[] = [
     description: "Leçons de l'Académie, scénarios de marché, défis et concours.",
     theme: "LEARN",
     to: "/academy",
-    image: "joueurs-d-echecs",
+    image: "salle-de-lecture",
     note: "Progression suivie leçon par leçon",
   },
 ];

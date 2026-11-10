@@ -1,4 +1,5 @@
 import { useInstrumentCatalogue } from "../hooks/useInstrumentCatalogue";
+import type { LogoSize } from "../utils/logo-sizes";
 import { InstrumentLogo } from "./InstrumentLogo";
 
 /**
@@ -12,7 +13,7 @@ export function SymbolLogo({
 }: {
   symbol: string;
   name?: string;
-  size?: number;
+  size?: LogoSize;
 }) {
   const { instruments } = useInstrumentCatalogue();
   const instrument = instruments.find((item) => item.symbol === symbol);

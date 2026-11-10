@@ -61,7 +61,7 @@ export function InstrumentSearch() {
   const instruments = search.hits.map((hit) => ({
     id: hit.symbol,
     title: `${hit.name} · ${hit.symbol}`,
-    visual: <SymbolLogo symbol={hit.symbol} name={hit.name} size={28} />,
+    visual: <SymbolLogo symbol={hit.symbol} name={hit.name} size="row" />,
     subtitle: [
       ASSET_CLASS_LABELS[hit.assetClass].singular,
       hit.currency,

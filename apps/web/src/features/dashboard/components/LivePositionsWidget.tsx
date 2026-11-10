@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import type { LiveQuote } from "@/features/markets/api/quote-store";
 import { LivePrice } from "@/features/markets/components/LivePrice";
 import { QuoteSourceMark } from "@/features/markets/components/QuoteSourceMark";
+import { SymbolLogo } from "@/features/markets/components/SymbolLogo";
 import { useQuoteProviders, useTickSizes } from "@/features/markets/hooks/useInstrumentCatalogue";
 import { useLiveQuotes } from "@/features/markets/hooks/useLiveQuotes";
 import { useMarketFeedStatus } from "@/features/markets/hooks/useMarketFeedStatus";
@@ -47,11 +48,14 @@ function columns(
       key: "symbol",
       header: "Instrument",
       render: (row) => (
-        <span className="flex flex-col">
-          <span className="font-numeric">{row.symbol}</span>
-          <span className="text-xs text-text-muted">
-            {ASSET_CLASS_LABELS[row.assetClass as AssetClass].singular} ·{" "}
-            {formatPlainNumber(row.quantity, 8)}
+        <span className="flex items-center gap-2">
+          <SymbolLogo symbol={row.symbol} size="row" />
+          <span className="flex flex-col">
+            <span className="font-numeric">{row.symbol}</span>
+            <span className="text-xs text-text-muted">
+              {ASSET_CLASS_LABELS[row.assetClass as AssetClass].singular} ·{" "}
+              {formatPlainNumber(row.quantity, 8)}
+            </span>
           </span>
         </span>
       ),
@@ -72,16 +76,17 @@ function columns(
                 provider={origins.providers[row.symbol]}
                 platformSource={origins.platformSource}
               />
-              <LivePrice live={live} tickSize={tickSize} />
+              <LivePrice live={live} tickSize={tickSize} /> {row.currency}
             </span>
           );
         }
+        // La devise est toujours écrite (critique de design du lot C)
         return row.lastPrice === null ? (
           <span className="text-text-muted">pas encore reçu</span>
         ) : tickSize === undefined ? (
-          formatPlainNumber(row.lastPrice, 10)
+          `${formatPlainNumber(row.lastPrice, 10)} ${row.currency}`
         ) : (
-          formatPrice(row.lastPrice, tickSize)
+          `${formatPrice(row.lastPrice, tickSize)} ${row.currency}`
         );
       },
     },

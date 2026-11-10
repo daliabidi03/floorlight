@@ -85,7 +85,7 @@ export function WatchlistWidget({ title }: { title: string }) {
                 >
                   <SymbolLogo
                     symbol={item.symbol}
-                    size={36}
+                    size="row"
                     {...(item.name === null ? {} : { name: item.name })}
                   />
                   <span className="min-w-0">

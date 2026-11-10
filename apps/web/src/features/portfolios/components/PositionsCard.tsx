@@ -61,7 +61,7 @@ function SignedAmount({ amount, currency }: { amount: string; currency: Referenc
 function instrumentCell(position: PositionResponse) {
   return (
     <span className="flex items-center gap-2">
-      <SymbolLogo symbol={position.symbol} />
+      <SymbolLogo symbol={position.symbol} size="row" />
       <span className="flex flex-col">
         <span className="font-numeric">{position.symbol}</span>
         <span className="text-xs text-text-muted">

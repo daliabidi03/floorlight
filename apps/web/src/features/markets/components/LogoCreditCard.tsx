@@ -22,7 +22,7 @@ export function LogoCreditCard({ instrument }: { instrument: InstrumentDetail })
           logoUrl={instrument.logoUrl}
           name={instrument.name}
           symbol={instrument.symbol}
-          size={48}
+          size="header"
         />
         {credit === null ? (
           <p className="text-text-muted">

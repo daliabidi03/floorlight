@@ -10,7 +10,7 @@ describe("petite image d'un instrument (EXT-65)", () => {
         logoUrl="/api/v1/market/public/logos/KO"
         name="Coca-Cola"
         symbol="KO"
-        size={32}
+        size="row"
       />,
     );
 

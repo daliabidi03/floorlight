@@ -5,6 +5,7 @@ import { formatAmount } from "@/shared/i18n/currencies";
 import { formatDate, formatRate } from "@/shared/i18n/format";
 import type { PortfolioResponse } from "@/shared/lib/api/generated/core-api";
 import { toProblem } from "@/shared/lib/api/problem";
+import { trendOf } from "@/shared/lib/trend";
 import { EmptyState } from "@/shared/ui/EmptyState";
 import { ErrorState } from "@/shared/ui/ErrorState";
 import { KpiCard } from "@/shared/ui/KpiCard";
@@ -121,7 +122,9 @@ export function PortfolioPage() {
               <KpiCard
                 label="Gain depuis le début"
                 glossaryCode="profit-since-start"
-                value={formatAmount(portfolio.profitSinceStart, portfolio.referenceCurrency)}
+                // Un gain s'écrit avec son signe et sa flèche, comme le P&L des positions
+                value={`${Number(portfolio.profitSinceStart) > 0 ? "+" : ""}${formatAmount(portfolio.profitSinceStart, portfolio.referenceCurrency)}`}
+                valueTrend={trendOf(Number(portfolio.profitSinceStart))}
                 change={profitRatio(portfolio)}
                 changeDecimals={2}
                 period="du capital initial"
